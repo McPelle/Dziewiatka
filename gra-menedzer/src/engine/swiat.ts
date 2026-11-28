@@ -78,6 +78,8 @@ function nazwiskoRegionalne(sciezka: string | undefined): string {
   if (/zachodniopomor|kujawsko/.test(s)) return wybierz(NAZWISKA); // regiony osadnicze — pula krajowa
   if (/pomor/.test(s)) return szansa(0.45) ? wybierz(NAZWISKA_KASZUBSKIE) : wybierz(NAZWISKA); // Pomorze — kaszubskie
   if (/^opolskie/.test(s)) return szansa(0.3) ? wybierz(NAZWISKA_SLASKIE) : wybierz(NAZWISKA); // Śląsk Opolski
+  if (/^śląskie/.test(s)) return szansa(/częstochow|lubliniec/.test(s) ? 0.1 : 0.35) ? wybierz(NAZWISKA_SLASKIE) : wybierz(NAZWISKA); // Górny Śląsk (Częstochowskie — Małopolska historyczna)
+  if (/^dolnośląskie/.test(s)) return wybierz(NAZWISKA); // Dolny Śląsk — region osadniczy po 1945 (pula krajowa)
   if (/^podlaskie/.test(s)) return szansa(/bielsk|hajnów|hajnow/.test(s) ? 0.4 : 0.12) ? wybierz(NAZWISKA_PODLASKIE) : wybierz(NAZWISKA);
   if (/^warmińsko|^warminsko/.test(s)) return szansa(0.12) ? wybierz(NAZWISKA_MAZURSKIE) : wybierz(NAZWISKA);
   if (/małopol|malopol/.test(s)) {

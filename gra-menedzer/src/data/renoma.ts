@@ -65,6 +65,10 @@ export const RENOMA_BONUS: Record<string, number> = {
   "Olimpia Elbląg": 0.05, "Jeziorak Iława": 0.04, "Wigry Suwałki": 0.06, "ŁKS Łomża": 0.03, "Olimpia Zambrów": 0.02,
   "Stilon Gorzów Wielkopolski": 0.07, "Dozamet Nowa Sól": 0.04, "Promień Żary": 0.03, "Carina Gubin": 0.03, "Warta Gorzów Wielkopolski": 0.03,
   "MKS Kluczbork": 0.05, "Polonia Nysa": 0.03, "Ruch Zdzieszowice": 0.03, "Małapanew Ozimek": 0.03, "Chemik Kędzierzyn-Koźle": 0.03, "Stal Brzeg": 0.03,
+  // Dolnośląskie i śląskie — historyczne marki (Ekstraklasa / dawna II liga)
+  "Górnik Wałbrzych": 0.1, "Zagłębie Wałbrzych": 0.06, "Polonia-Stal Świdnica": 0.04, "Lechia Dzierżoniów": 0.04, "Karkonosze Jelenia Góra": 0.04, "Bielawianka Bielawa": 0.02,
+  "Szombierki Bytom": 0.1, "WTS Odra Wodzisław Śląski": 0.1, "BKS Stal Bielsko-Biała": 0.05, "Ruch Radzionków": 0.05, "Concordia Knurów": 0.03,
+  "Rozwój Katowice": 0.03, "Unia Racibórz": 0.03, "Grunwald Ruda Śląska": 0.03, "Pniówek Pawłowice Śląskie": 0.03, "MKS Myszków": 0.02, "Warta Zawiercie": 0.02,
 };
 
 // Historyczny PRESTIŻ (bazowa „podłoga" renomy): marka i kibice wielkich/historycznych klubów trwają
@@ -86,6 +90,9 @@ export const PRESTIZ: Record<string, number> = {
   // Warmia i Mazury, Podlasie, Ziemia Lubuska, Opolszczyzna
   "Stomil Olsztyn": 0.4, "Olimpia Elbląg": 0.32, "Wigry Suwałki": 0.34, "Jeziorak Iława": 0.3,
   "Stilon Gorzów Wielkopolski": 0.34, "Lechia Zielona Góra": 0.32, "Dozamet Nowa Sól": 0.28, "MKS Kluczbork": 0.32,
+  // Dolny Śląsk i Górny Śląsk
+  "Górnik Wałbrzych": 0.4, "Zagłębie Wałbrzych": 0.32, "WTS Odra Wodzisław Śląski": 0.42, "Ruch Radzionków": 0.32,
+  "BKS Stal Bielsko-Biała": 0.32, "Polonia-Stal Świdnica": 0.28, "Karkonosze Jelenia Góra": 0.28, "Lechia Dzierżoniów": 0.26,
 };
 
 /** Podłoga renomy wynikająca z historycznego prestiżu (0 = brak). */

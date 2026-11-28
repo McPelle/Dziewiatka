@@ -31,7 +31,12 @@ const SYMBOLE: Record<string, string[]> = {
   Opole: ["🏰 Wieża Piastowska", "🎤 amfiteatr festiwalu", "🦅 orzeł Piastów opolskich"], Nysa: ["⛲ Piękna Studnia", "⛪ bazylika"],
   "Kędzierzyn-Koźle": ["⚗️ chemiczne Azoty", "🏰 twierdza Koźle"], Kluczbork: ["🔑 klucz z herbu"], Toruń: ["🏰 brama miejska", "🥨 pierniki z herbem", "⭐ Kopernik i gwiazdy"],
   Warszawa: ["🧜 syrenka", "🏰 Kolumna Zygmunta"], Poznań: ["🐐 koziołki", "🔑 klucze z herbu"], Łódź: ["🛶 łódź z herbu", "🏭 fabryczne kominy"],
-  Wrocław: ["🦁 lew", "🌉 mosty"], Białystok: ["🦬 żubr", "⚔️ rycerz"], Katowice: ["⛏ górnicze kilofy", "🔥 hałdy i szyby"],
+  Wrocław: ["🦁 lew", "🌉 mosty"], Wałbrzych: ["⛏ górnicze tradycje", "🏰 Zamek Książ"], Legnica: ["⚔️ bitwa pod Legnicą", "🔑 klucze z herbu"],
+  "Jelenia Góra": ["🦌 jeleń", "🏔 Karkonosze"], "Świdnica": ["⛪ Kościół Pokoju", "🦅 gryf"], Głogów: ["🏰 zamek książąt głogowskich"],
+  Bytom: ["⛏ górnicy", "🦅 orzeł piastowski"], Chorzów: ["🏟 Stadion Śląski", "⚒ hutnicze tradycje"], Zabrze: ["⛏ kopalnia Guido", "🏟 Arena Zabrze"],
+  Sosnowiec: ["⛏ Zagłębie Dąbrowskie", "🔥 piece hut"], Rybnik: ["🐟 ryby z herbu", "⛏ szyby kopalń"], Częstochowa: ["⛪ Jasna Góra", "⚒ huta"],
+  "Bielsko-Biała": ["🏔 Beskidy", "🧵 sukiennicze tradycje"], Tychy: ["🍺 Tyskie i browar", "🦌 Paprocany"], Gliwice: ["📡 radiostacja", "🏛 Ruiny Teatru Victoria"],
+  "Wodzisław Śląski": ["⛏ kopalnie", "🌳 Park Śląski"], Racibórz: ["🏰 Zamek Piastowski", "🦅 orzeł z krzyżem"], Białystok: ["🦬 żubr", "⚔️ rycerz"], Katowice: ["⛏ górnicze kilofy", "🔥 hałdy i szyby"],
 };
 const MOTYWY_OGOLNE = ["⚔️ rycerz z tarczą", "🦅 orzeł w koronie", "🧣 kibic z szalikiem nad głową", "🏟 stary stadion z dawnych lat", "👊 zaciśnięta pięść w barwach", "🔥 płonące serce", "🛡 tarcza z herbem", "🌅 wschodzące słońce nad miastem", "👨‍👦 ojciec z synem na trybunie", "🗝 klucz do miasta", "🏆 puchar w rękach kibiców", "🕯 znicz pamięci"];
 const UKLADY: UkladBarw[] = ["pasy_pion", "pasy_poziom", "szachownica", "ukos", "promienie", "srodek", "fale"];

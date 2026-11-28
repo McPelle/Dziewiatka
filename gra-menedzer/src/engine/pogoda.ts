@@ -23,6 +23,14 @@ const GORSKIE = [
   "Limanowa", "Maniowy", "Mszana Dolna", "Rabka", "Nowy Sącz", "Gorlice", "Andrychów", "Jordanów", "Sucha Beskidzka",
   // Opolskie — Góry Opawskie (przedgórze Sudetów): zimą śnieg
   "Głuchołazy", "Jarnołtówek", "Pokrzywna", "Biała", "Prudnik",
+  // Dolnośląskie — Sudety (Karkonosze, Góry Izerskie, Wałbrzyskie, Sowie, Stołowe, Kotlina Kłodzka): zimą śnieg i mróz
+  "Karpacz", "Szklarska Poręba", "Kowary", "Mysłakowice", "Podgórzyn", "Piechowice", "Jelenia Góra", "Kamienna Góra", "Lubawka",
+  "Mieroszów", "Boguszów-Gorce", "Głuszyca", "Walim", "Jedlina-Zdrój", "Wałbrzych", "Szczawno-Zdrój", "Nowa Ruda", "Radków",
+  "Kudowa-Zdrój", "Duszniki-Zdrój", "Polanica-Zdrój", "Lądek-Zdrój", "Lądek Zdrój", "Stronie Śląskie", "Międzylesie", "Bystrzyca Kłodzka",
+  "Świeradów-Zdrój", "Mirsk", "Złoty Stok",
+  // Śląskie — Beskid Śląski, Żywiecki i Mały: zimą śnieg i mróz
+  "Wisła", "Ustroń", "Istebna", "Koniaków", "Jaworzynka", "Brenna", "Szczyrk", "Żywiec", "Węgierska Górka", "Milówka", "Rajcza",
+  "Ujsoły", "Jeleśnia", "Koszarawa", "Korbielów", "Sól", "Rycerka", "Lipowa", "Radziechowy", "Łodygowice", "Wilkowice", "Buczkowice", "Bystra", "Jaworze",
 ];
 /** Czy miejscowość jest górska/podgórska (większa szansa śniegu i mrozu zimą). */
 export function gorskie(miasto: string): boolean {
@@ -59,6 +67,10 @@ const DOLINY = [
   "Międzyrzecz", "Sulęcin", "Łagów", "Lubniewice", "Świebodzin", "Sława", "Żagań", "Gubin", "Cybinka", "Drezdenko",
   // Opolskie — dolina Odry i Nysy Kłodzkiej, Jezioro Nyskie i Turawskie
   "Opole", "Brzeg", "Krapkowice", "Kędzierzyn-Koźle", "Zdzieszowice", "Gogolin", "Nysa", "Otmuchów", "Turawa", "Ozimek", "Lewin Brzeski",
+  // Dolnośląskie — dolina Odry, Baryczy i Bobru (Stawy Milickie)
+  "Wrocław", "Oława", "Jelcz-Laskowice", "Brzeg Dolny", "Wołów", "Ścinawa", "Lubiąż", "Głogów", "Milicz", "Żmigród", "Bolesławiec", "Chobienia",
+  // Śląskie — dolina Wisły, Odry i Pszczyńskie stawy, Jezioro Goczałkowickie i Żywieckie
+  "Racibórz", "Chałupki", "Krzyżanowice", "Kuźnia Raciborska", "Pszczyna", "Goczałkowice", "Strumień", "Chybie", "Skoczów", "Czechowice-Dziedzice",
 ];
 // „Polski biegun zimna": Suwalszczyzna, północne Podlasie i wschodnie Mazury — najdłuższa i najmroźniejsza zima na niżu
 // (stacja IMGW Suwałki). Późną jesienią i wczesną wiosną częściej śnieg i mróz (jak w górach, nieco łagodniej).
