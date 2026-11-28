@@ -1468,6 +1468,13 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Agra Zawada (k. Opola)": 1950,
   // Opolskie (runda 8) (runda 2) — rok założenia (regiowyniki.pl / pl.wikipedia)
   "GLKS Kamiennik": 1946,
+  // Runda 9 (stare woj.) (runda 2) — rok założenia (regiowyniki.pl / pl.wikipedia)
+  "Grodzisko Raciechowice": 1977,
+  "Unia Niedomice": 1938,
+  "Kłos Słupiec": 1954,
+  "KS Niwka": 2010,
+  "Zryw Królówka": 2017,
+  "Zjednoczeni Branice": 1939,
 };
 
 /** Rok założenia klubu (jeśli znany). */

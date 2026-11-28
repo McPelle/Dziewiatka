@@ -1572,6 +1572,18 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Sparta Dębie": 100,
   // Lubuskie (runda 8) (runda 2) — pojemność (stadiony.net / pl.wikipedia / regiowyniki.pl)
   "Czarni II Żagań": 2060,
+  // Runda 9 (stare woj.) (runda 2) — pojemność (stadiony.net / pl.wikipedia / regiowyniki.pl)
+  "Hutnik II Kraków": 1669,
+  "Zagórzanka Zagórze": 300,
+  "LKS Rybie": 959,
+  "Błękitni II Modlnica": 500,
+  "Dąbrovia II Dąbrowa Tarnowska": 1000,
+  "Orzeł II Wałcz": 3500,
+  "Olimpia II Elbląg": 3000,
+  "Polonia II Pasłęk": 1096,
+  "Drwęca II Nowe Miasto Lubawskie": 700,
+  "Warmia II Grajewo": 1740,
+  "Olimpia II Zambrów": 999,
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

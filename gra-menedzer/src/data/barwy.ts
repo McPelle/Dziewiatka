@@ -1576,6 +1576,11 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   // Lubuskie (runda 7) (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Leśnik Słone": ["#008c3a", "#ffffff"],
   "Korona Wschowa": ["#d00000", "#0047ab"],
+  // Runda 9 (stare woj.) (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
+  "Pogoń Wierzchowo": ["#0000ff", "#ffffff"],
+  "Wicher Reptowo": ["#fe7f00", "#008000"],
+  "Junior Świątki": ["#000000", "#ffffff"],
+  "GKS Grabówka": ["#0057b8", "#ffffff"],
 };
 
 // Słowa-kolory w nazwie → barwa (gdy klubu nie ma w słowniku). Sprawdzane po kolei.
