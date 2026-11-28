@@ -4667,6 +4667,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Południowcy",
    "BKS Bielsko On Tour",
    "BKS Bielsko Śródmieście"
+  ],
+  "kosy": [
+   "MKS Libiąż",
+   "Odra Opole"
   ]
  },
  "Beskid Skoczów": {
@@ -4709,6 +4713,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Ultras Chojnów - Elitarna Grupa",
    "UCH'23 - Ultras Chojnów - Nieliczni Fanatycy",
    "Duma Miasta"
+  ],
+  "zgody": [
+   "Polmo Kożuchów"
   ]
  },
  "Concordia Knurów": {
@@ -4800,6 +4807,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "KSGW",
    "Chuligani z Biedaszybów",
    "Wałbrzyski Kocioł"
+  ],
+  "kosy": [
+   "Czarni Żagań",
+   "Promień Żary",
+   "Czarni II Żagań",
+   "Karkonosze Jelenia Góra"
   ]
  },
  "Górnik Wojkowice": {
@@ -4910,6 +4923,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Olimpia Kowary 1946",
    "Kowary On Tour",
    "Kowary - Śląskiej Wiary"
+  ],
+  "zgody": [
+   "Karkonosze Jelenia Góra"
   ]
  },
  "MKP Wołów": {
@@ -5012,6 +5028,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Tylko Ruch Radzionków",
    "Sadowa i Konosały",
    "Os. Zawadzkie"
+  ],
+  "kosy": [
+   "Odra Opole"
   ]
  },
  "Slavia Ruda Śląska": {
@@ -5040,6 +5059,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stalowcy",
    "Ultras Stal",
    "Klub sportowy stal chocianów"
+  ],
+  "zgody": [
+   "Polmo Kożuchów"
+  ],
+  "kosy": [
+   "Stal Brzeg"
   ]
  },
  "Trojan Lądek Zdrój": {
@@ -5059,6 +5084,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "flagi": [
    "Unia Racibórz",
    "Racibórz - Niebieski Bastion"
+  ],
+  "kosy": [
+   "Włókniarz Kietrz",
+   "GLKS Kietrz"
   ]
  },
  "Urania Ruda Śląska": {
@@ -5116,6 +5145,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  "BKS Bolesławiec": {
   "flagi": [
    "BKS Bolesławiec FC Zagłębie Lubin"
+  ],
+  "zgody": [
+   "Polmo Kożuchów"
   ]
  },
  "Gwarek Tarnowskie Góry": {

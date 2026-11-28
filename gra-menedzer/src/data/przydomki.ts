@@ -247,6 +247,9 @@ export const PRZYDOMKI: Record<string, string> = {
   "Zagłębie Wałbrzych": "Thorez, Thoreziacy, Zielono-Czarni",
   "Zamek Kamieniec Ząbkowicki": "Zamkovia",
   "ŁTS Łabędy": "Łabędzioki, Łabędzie, Duma Dzielnicy",
+  // Dolnośląskie A (runda 2) — przydomki potwierdzone w źródłach
+  "Jaworzanka 1946 Jawor": "Kuźnia",
+  "Pogoń Oleśnica": "Pogoniarze",
 };
 
 export function przydomek(nazwa: string): string | undefined {
