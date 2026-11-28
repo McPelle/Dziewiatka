@@ -564,6 +564,7 @@ export interface Sponsor {
   typ: SponsorTyp;
   sezonDo: number; // sezon, do którego obowiązuje kontrakt
   patron?: boolean; // lokalny patron / zakład pracy związany z klubem: płaci mniej, ale lojalny i podnosi zaufanie trybun
+  premia?: { cel: "awans" | "podium" | "utrzymanie" | "puchar"; kwota: number }; // premia za cel sezonu (wypłacana po sezonie)
 }
 
 export type Trening =

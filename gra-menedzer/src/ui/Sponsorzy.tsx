@@ -58,7 +58,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                     <View style={{ flex: 1 }}>
                       <Text style={st.maly}>{nazwaSponsora(typ)}{sp?.patron ? " · patron" : ""}</Text>
                       {sp ? (
-                        <Text style={st.tekst}>{sp.nazwa} <Text style={st.maly}>· {zl(sp.wartosc)}/sezon · do {sp.sezonDo}</Text></Text>
+                        <Text style={st.tekst}>{sp.nazwa} <Text style={st.maly}>· {zl(sp.wartosc)}/sezon · do {sp.sezonDo}{sp.premia ? ` · premia ${zl(sp.premia.kwota)} za ${({ awans: "awans", podium: "podium", utrzymanie: "utrzymanie", puchar: "puchar" } as const)[sp.premia.cel]}` : ""}</Text></Text>
                       ) : blok ? (
                         <Text style={[st.maly, { color: K.szary }]}>🔒 {blok}</Text>
                       ) : (
@@ -87,7 +87,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, gap: 6 }]}>
                         <View style={[st.wiersz, { gap: 6, flex: 1 }]}>
                           <LogoMarki nazwa={o.nazwa} rozmiar={20} />
-                          <Text style={st.maly}>{o.nazwa} — {zl(o.wartosc)}/sezon, {o.sezonDo - s.sezon + 1} sez. (do {o.sezonDo})</Text>
+                          <Text style={st.maly}>{o.nazwa} — {zl(o.wartosc)}/sezon, {o.sezonDo - s.sezon + 1} sez. (do {o.sezonDo}){o.premia ? ` · premia ${zl(o.premia.kwota)} za ${({ awans: "awans", podium: "podium", utrzymanie: "utrzymanie", puchar: "puchar" } as const)[o.premia.cel]}` : ""}</Text>
                         </View>
                         <Pressable style={st.przyciskMaly} onPress={() => podpisz(o)}>
                           <Text style={st.przyciskMalyTekst}>Podpisz</Text>

@@ -1911,6 +1911,16 @@ export function nowySezon(s: StanGry) {
   const tabele = s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId));
   const mojPoziom = s.kluby[s.mojKlub].poziom;
   const mojeMiejsce = tabele[mojPoziom - 1].indexOf(s.mojKlub) + 1;
+  // Premie sponsorskie za cele sezonu (klauzule umów): awans, podium, utrzymanie, sukces w pucharze.
+  {
+    const n = tabele[mojPoziom - 1].length; const z = strefyTabeli(s, mojPoziom, n);
+    const puchar = !!s.puchar && (s.puchar.faza === "zdobyty" || (s.puchar.runda ?? 0) >= 3);
+    for (const sp of aktywniSponsorzy(s)) {
+      if (!sp.premia) continue;
+      const ok = sp.premia.cel === "awans" ? mojeMiejsce <= Math.max(1, z.awans) : sp.premia.cel === "podium" ? mojeMiejsce <= 3 : sp.premia.cel === "utrzymanie" ? mojeMiejsce <= n - z.spadek : puchar;
+      if (ok) { s.kluby[s.mojKlub].kasa += sp.premia.kwota; wiadomosc(s, `💰 ${sp.nazwa} wypłaca premię za ${({ awans: "awans", podium: "miejsce na podium", utrzymanie: "utrzymanie", puchar: "sukces w pucharze" })[sp.premia.cel]}: ${zl(sp.premia.kwota)}.`); }
+    }
+  }
   superpucharPolski(s, tabele[0] ?? []); // Superpuchar Polski: mistrz vs zdobywca Pucharu Polski (przed nowym sezonem)
   // Kwalifikacja do europejskich pucharów (wg miejsca w Ekstraklasie + zdobycia Pucharu Polski).
   const kwalEuropa = kwalifikacjaEuropejska(mojPoziom, mojeMiejsce, s.puchar?.zdobywcaGlowny === s.mojKlub);
@@ -2786,10 +2796,24 @@ function nazwaDla(typ: SponsorTyp, uzyte: Set<string>, poziom = 1, miasto = ""):
   while (uzyte.has(n) && i++ < 40) n = wybierz(pula);
   uzyte.add(n); return n;
 }
+/** Najniższa realna kwota umowy sponsorskiej na szczeblu (lokalny biznes płaci choć kilkaset złotych za sezon). */
+const SPONSOR_MIN = [150_000, 60_000, 25_000, 10_000, 4_000, 2_000, 1_200, 800, 600, 500, 400, 300];
+/** Zaokrąglenie kwoty do „ludzkiej" wartości umowy (setki zł w klasach A/B, tysiące wyżej). */
+const zaokrUmowy = (x: number) => x >= 20_000 ? Math.round(x / 1000) * 1000 : x >= 5_000 ? Math.round(x / 500) * 500 : Math.max(100, Math.round(x / 100) * 100);
 function wartoscSponsora(s: StanGry, typ: SponsorTyp, bonus = 1): number {
   const k = s.kluby[s.mojKlub];
-  const baza = SPONSOR_SEZON[k.poziom - 1] * (0.18 + k.renoma * 0.22) * bonus;
-  return Math.max(0, Math.round((baza * SPONSOR_UDZIAL[typ]) / 500) * 500);
+  const p = Math.max(0, Math.min(SPONSOR_SEZON.length - 1, k.poziom - 1));
+  const baza = SPONSOR_SEZON[p] * (0.18 + k.renoma * 0.22) * bonus * SPONSOR_UDZIAL[typ];
+  const minimum = SPONSOR_MIN[p] * (0.35 + SPONSOR_UDZIAL[typ]) * bonus; // każda umowa daje realne pieniądze
+  return zaokrUmowy(Math.max(baza, minimum));
+}
+/** Premia sponsorska za cel sezonu (klauzula w umowie) — ~25–60% wartości rocznej. */
+function premiaSponsora(s: StanGry, wartosc: number): Sponsor["premia"] {
+  const k = s.kluby[s.mojKlub];
+  if (!szansa(0.55)) return undefined;
+  const cel = (["awans", "podium", "utrzymanie", "puchar"] as const)[k.poziom <= 2 ? losInt(1, 3) : losInt(0, 3)];
+  const proc = { awans: 0.6, podium: 0.4, utrzymanie: 0.25, puchar: 0.35 }[cel];
+  return { cel, kwota: zaokrUmowy(wartosc * proc) };
 }
 
 /** Oferty sponsorów danego typu do wyboru (gdy slot wolny/wygasły). */
@@ -2798,7 +2822,7 @@ export function ofertySponsorow(s: StanGry, typ: SponsorTyp): Sponsor[] {
   const k = s.kluby[s.mojKlub];
   return [0, 1, 2].map((i) => ({
     nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto),
-    wartosc: Math.round((wartoscSponsora(s, typ) * (0.8 + i * 0.25)) / 500) * 500,
+    ...(() => { const w = zaokrUmowy(wartoscSponsora(s, typ) * (0.8 + i * 0.25)); return { wartosc: w, premia: premiaSponsora(s, w) }; })(),
     typ,
     sezonDo: s.sezon + [1, 2, 3][i],
   }));
@@ -2870,7 +2894,7 @@ export function nowiSponsorzy(s: StanGry, bonus = 1): Sponsor[] {
     // Główny slot na niższych szczeblach bywa lokalnym patronem: płaci ~85%, ale wiąże się na dłużej.
     if (typ === "glowny" && losujPatron(k.poziom)) {
       let n = wybierz(PATRONI(k.miasto)); let i = 0; while (uzyte.has(n) && i++ < 20) n = wybierz(PATRONI(k.miasto)); uzyte.add(n);
-      return { nazwa: n, wartosc: Math.round((wartoscSponsora(s, typ, bonus) * 0.85) / 500) * 500, typ, sezonDo: s.sezon + losInt(2, 4), patron: true };
+      return { nazwa: n, wartosc: zaokrUmowy(wartoscSponsora(s, typ, bonus) * 0.85), typ, sezonDo: s.sezon + losInt(2, 4), patron: true };
     }
     return { nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto), wartosc: wartoscSponsora(s, typ, bonus), typ, sezonDo: s.sezon + losInt(1, 3) };
   });
