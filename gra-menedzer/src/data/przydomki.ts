@@ -250,6 +250,13 @@ export const PRZYDOMKI: Record<string, string> = {
   // Dolnośląskie A (runda 2) — przydomki potwierdzone w źródłach
   "Jaworzanka 1946 Jawor": "Kuźnia",
   "Pogoń Oleśnica": "Pogoniarze",
+  // Śląskie A (runda 2) — przydomki potwierdzone w źródłach
+  "Sarmacja Będzin": "Sarmaci Zagłębia",
+  "Śląsk Świętochłowice": "Skałka",
+  "AKS Mikołów": "Aksa",
+  "Naprzód Lipiny": "Orły",
+  "Niwka Sosnowiec": "Niweczka",
+  "1.FC Katowice": "eFCyj",
 };
 
 export function przydomek(nazwa: string): string | undefined {
