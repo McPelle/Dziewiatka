@@ -1,8 +1,8 @@
 import { Platform } from "react-native";
 
 /** Zwraca data URI wybranego zdjęcia (pomniejszonego), null gdy anulowano, "BRAK_PICKERA" gdy natywny picker niedostępny. */
-export async function wybierzZdjecie(): Promise<string | null | "BRAK_PICKERA"> {
-  if (Platform.OS === "web") return wybierzWeb();
+export async function wybierzZdjecie(opcje: { max?: number; png?: boolean } = {}): Promise<string | null | "BRAK_PICKERA"> {
+  if (Platform.OS === "web") return wybierzWeb(opcje);
   try {
     // Dynamiczny import — działa, gdy użytkownik doda `npx expo install expo-image-picker`.
     const ImagePicker = require("expo-image-picker");
@@ -25,7 +25,7 @@ export async function wybierzZdjecie(): Promise<string | null | "BRAK_PICKERA"> 
 }
 
 /** Web: ukryty input pliku + pomniejszenie przez canvas do ~160 px (mały data URI). */
-function wybierzWeb(): Promise<string | null> {
+function wybierzWeb(opcje: { max?: number; png?: boolean } = {}): Promise<string | null> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -37,7 +37,7 @@ function wybierzWeb(): Promise<string | null> {
       r.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const max = 160;
+          const max = opcje.max ?? 160;
           const sk = Math.min(max / img.width, max / img.height, 1);
           const w = Math.max(1, Math.round(img.width * sk));
           const h = Math.max(1, Math.round(img.height * sk));
@@ -46,7 +46,7 @@ function wybierzWeb(): Promise<string | null> {
           const ctx = c.getContext("2d");
           if (!ctx) return resolve(null);
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(c.toDataURL("image/jpeg", 0.7));
+          resolve(opcje.png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.7)); // herb: PNG (przezroczystość)
         };
         img.onerror = () => resolve(null);
         img.src = r.result as string;

@@ -84,7 +84,7 @@ function szczebleWoj(woj: { sciezki: typeof SCIEZKI }) {
   const seen = new Set<string>();
   const grupy: { label: string; nazwa: string; sciezkaId: string; idx: number }[] = [];
   for (const s of woj.sciezki) {
-    for (let idx = 4; idx <= 8; idx++) {
+    for (let idx = 4; idx <= 9; idx++) { // do klasy C (śląskie: poziom 10)
       const n = s.ligi[idx]?.nazwa;
       if (n && !seen.has(n)) { seen.add(n); grupy.push({ label: poziomLabel(n), nazwa: n, sciezkaId: s.id, idx }); }
     }
@@ -106,7 +106,8 @@ type Widok =
   | { typ: "woj"; wi: number }
   | { typ: "wojLevel"; wi: number; label: string; grupy: { nazwa: string; sciezkaId: string; idx: number }[] }
   | { typ: "kluby"; sciezkaId: string; idx: number; tytul: string; powrot: Widok }
-  | { typ: "kreator"; sciezkaId: string; idx: number; powrot: Widok };
+  | { typ: "kreator"; sciezkaId: string; idx: number; powrot: Widok }
+  | { typ: "budowa" } | { typ: "budowaWoj"; wi: number };
 
 export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   const [trener, setTrener] = useState("");
@@ -170,6 +171,36 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       rozpocznijKariere(sw, id);
       onStart(sw);
     }} />;
+  }
+
+  // ——— Droga od zera: własny klub w najniższej klasie wybranego województwa → aż do Ekstraklasy ———
+  if (widok.typ === "budowa") {
+    return (
+      <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 28 }}>
+        <Pasek tytul="🏗 Droga od zera" pod="Własny klub od najniższej klasy do Ekstraklasy" onBack={() => setWidok({ typ: "root" })} />
+        <View style={[st.karta, { borderColor: K.akcent }]}>
+          <Text style={st.tekst}>Zakładasz nowy klub w swojej miejscowości i zgłaszasz go do najniższej klasy rozgrywkowej województwa (jak każdy nowy klub w Polsce). Awans po awansie — klasa B, A, okręgówka, IV liga, III liga… aż do Ekstraklasy i europejskich pucharów.</Text>
+        </View>
+        <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 10 }]}>Wybierz województwo</Text>
+        {WOJEWODZTWA.map((w, i) => (
+          <Pozycja key={w.label} herb={crestWoj(w.label)} tytul={w.label} pod={`start: ${najnizsza(w.label)} · ${new Set(w.sciezki.map((s) => s.ligi[s.ligi.length - 1].nazwa)).size} grup`} onPress={() => setWidok({ typ: "budowaWoj", wi: i })} />
+        ))}
+      </ScrollView>
+    );
+  }
+  if (widok.typ === "budowaWoj") {
+    const woj = WOJEWODZTWA[widok.wi];
+    const seen = new Set<string>();
+    const grupy = woj.sciezki.map((s) => ({ s, n: s.ligi[s.ligi.length - 1].nazwa })).filter((x) => !seen.has(x.n) && seen.add(x.n));
+    return (
+      <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 28 }}>
+        <Pasek tytul={`🏗 ${woj.label}`} pod="Wybierz grupę najniższej klasy (Twój podokręg)" onBack={() => setWidok({ typ: "budowa" })} />
+        {grupy.map(({ s, n }) => (
+          <Pozycja key={n} ikona="🌱" tytul={nazwaLigi(n)} pod={`droga: ${s.ligi.slice(4).map((l) => poziomLabel(l.nazwa)).reverse().join(" → ")} → III liga → … → Ekstraklasa`}
+            onPress={() => setWidok({ typ: "kreator", sciezkaId: s.id, idx: s.ligi.length - 1, powrot: widok })} />
+        ))}
+      </ScrollView>
+    );
   }
 
   // ——— Ekran klubów ———
@@ -268,6 +299,15 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
           <Text style={[st.maly, { color: K.niebieski, fontWeight: "700" }]}>↻ Wylosuj kadry od nowa</Text>
         </Pressable>
       </View>
+
+      <Pressable onPress={() => setWidok({ typ: "budowa" })} style={({ pressed }) => [st.karta, st.wiersz, { marginTop: 12, paddingVertical: 16, borderColor: K.akcent, borderWidth: 2, opacity: pressed ? 0.85 : 1 }]}>
+        <Text style={{ fontSize: 30, marginRight: 12 }}>🏗</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>Załóż własny klub — droga od zera</Text>
+          <Text style={st.maly}>Herb (projekt albo własny plik), barwy, stadion, kibice, rywal — start w najniższej klasie dowolnego z {WOJEWODZTWA.length} województw i marsz aż do Ekstraklasy</Text>
+        </View>
+        <Text style={{ color: K.akcent, fontSize: 20, fontWeight: "900" }}>›</Text>
+      </Pressable>
 
       <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 14 }]}>Ligi krajowe</Text>
       <Pozycja herb={crestLigi(0)} tytul={REPR.ligi[0].nazwa} pod="Najwyższy poziom" zlote onPress={() => otworzKluby(REPR.id, 0, REPR.ligi[0].nazwa, { typ: "root" })} />

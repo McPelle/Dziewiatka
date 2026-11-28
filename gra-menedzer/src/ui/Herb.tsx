@@ -22,6 +22,12 @@ export function kluczHerbu(klub: Pick<Klub, "nazwa" | "herb">): string | undefin
 }
 
 export function Herb({ klub, rozmiar = 28 }: { klub: Klub; rozmiar?: number }) {
+  if (klub.herbWlasny) // własny herb gracza (wgrany plik)
+    return (
+      <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }}>
+        <Image source={{ uri: klub.herbWlasny }} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
+      </View>
+    );
   const klucz = kluczHerbu(klub);
   const zrodlo = klucz ? HERBY[klucz] : undefined;
   if (zrodlo) {
@@ -35,5 +41,5 @@ export function Herb({ klub, rozmiar = 28 }: { klub: Klub; rozmiar?: number }) {
   // Brak pliku → oryginalny, proceduralny herb w prawdziwych barwach klubu (patrz HerbGen.tsx).
   const nazwa = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa; // rezerwy bez pliku — ten sam emblemat co pierwsza drużyna
   const [tlo, akcent] = barwyKlubu(nazwa);
-  return <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} />;
+  return <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />;
 }

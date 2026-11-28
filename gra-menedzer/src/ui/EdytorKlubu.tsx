@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { wybierzZdjecie } from "./zdjecie";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
@@ -10,6 +11,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
   const [skrot, setSkrot] = useState("");
   const [miasto, setMiasto] = useState("");
   const [herb, setHerb] = useState<string | undefined>(undefined);
+  const [herbWlasny, setHerbWlasny] = useState<string | undefined>(undefined);
   const [szukaj, setSzukaj] = useState("");
   const [stadion, setStadion] = useState("");
   const [pojemnosc, setPojemnosc] = useState("");
@@ -17,7 +19,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
 
   useEffect(() => {
     if (!klub) return;
-    setNazwa(klub.nazwa); setSkrot(klub.skrot); setMiasto(klub.miasto); setHerb(klub.herb); setSzukaj("");
+    setNazwa(klub.nazwa); setSkrot(klub.skrot); setMiasto(klub.miasto); setHerb(klub.herb); setHerbWlasny(klub.herbWlasny); setSzukaj("");
     setStadion(klub.stadion); setPojemnosc(String(klub.pojemnosc)); setAdres(klub.adres);
   }, [klubId]);
 
@@ -31,6 +33,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
     klub.skrot = (skrot.trim() || klub.skrot).slice(0, 4).toUpperCase();
     klub.miasto = miasto.trim() || klub.miasto;
     klub.herb = herb;
+    klub.herbWlasny = herbWlasny;
     klub.stadion = stadion.trim() || klub.stadion;
     const p = parseInt(pojemnosc.replace(/[^0-9]/g, ""), 10);
     if (!isNaN(p) && p > 0) klub.pojemnosc = Math.min(120000, p);
@@ -79,6 +82,13 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
               </View>
 
               <Text style={[st.naglowek, { marginTop: 16 }]}>Herb</Text>
+              <View style={[st.wiersz, { gap: 10, flexWrap: "wrap", alignItems: "center" }]}>
+                {herbWlasny ? <Image source={{ uri: herbWlasny }} style={{ width: 44, height: 44 }} resizeMode="contain" /> : null}
+                <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={async () => { const r = await wybierzZdjecie({ max: 256, png: true }); if (r && r !== "BRAK_PICKERA") setHerbWlasny(r); }}>
+                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📁 {herbWlasny ? "Zmień własny herb" : "Wgraj własny herb (plik)"}</Text>
+                </Pressable>
+                {herbWlasny ? <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => setHerbWlasny(undefined)}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń własny herb</Text></Pressable> : null}
+              </View>
               <View style={[st.wiersz, { gap: 10, flexWrap: "wrap" }]}>
                 <Pressable style={[st.przyciskMaly, { borderColor: herb ? K.linia : K.akcent }]} onPress={() => setHerb(undefined)}>
                   <Text style={[st.przyciskMalyTekst, { color: herb ? K.tekst : K.akcent }]}>Bez herbu (tarcza w barwach)</Text>

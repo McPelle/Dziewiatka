@@ -1,5 +1,8 @@
 // Własny klub: gracz zakłada nowy klub i zgłasza go do wybranej ligi (zastępuje jedną z drużyn).
 import { BARWY_WLASNE } from "../data/barwy";
+import { PRZYDOMKI } from "../data/przydomki";
+import { GRUPY_KIBICOW } from "../data/grupyKibicow";
+import { DERBY } from "../data/derby";
 import { RENOMA_POZIOM } from "../data/renoma";
 import { KADRA, KASA_START, nadajNumery, noweId, nowyZawodnik, terminarz } from "./swiat";
 import type { StanGry, WlasnoscKlubu } from "./types";
@@ -16,13 +19,27 @@ export interface OpcjeKlubu {
   budzet: "skromny" | "sredni" | "bogaty";
   zastepujeId: string; // klub, którego miejsce w lidze zajmuje nowy klub (Ekstraklasa → okręgówka: stała liczba drużyn)
   dolacz?: boolean; // klasa A/B (C): klub DOCHODZI jako dodatkowa drużyna — grupa powiększa się o jeden zespół
+  herbWlasny?: string; // wgrany plik herbu (data URI)
+  herbProjekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean };
+  tozsamosc?: { przydomek?: string; motto?: string; hymn?: string; maskotka?: string; grupaKibicow?: string; rywal?: string; historia?: string };
+  akademia?: number; // 1–3 na start (więcej = mniej pieniędzy)
+  murawa?: "podgrzewana" | "naturalna" | "sztuczna";
+  oswietlenie?: boolean;
 }
 /** Klasy A/B/C mają zmienną liczbę drużyn (nowe zgłoszenia do ZPN) — tam nowy klub dołącza, a nie zastępuje. */
 export const ligaOtwarta = (nazwaLigi: string) => /klasa [ABC]\b|[ABC] klasa|klasa-[abc]|kl\. [ABC]/i.test(nazwaLigi);
 
-/** Rejestruje barwy klubów gracza (po wczytaniu zapisu). */
+/** Rejestruje barwy i tożsamość klubów gracza (po wczytaniu zapisu): przydomek, grupa kibiców (flagi), derby z rywalem. */
 export function zarejestrujBarwy(s: StanGry) {
-  for (const k of Object.values(s.kluby)) if (k.barwyWlasne) BARWY_WLASNE[k.nazwa] = k.barwyWlasne;
+  for (const k of Object.values(s.kluby)) {
+    if (k.barwyWlasne) BARWY_WLASNE[k.nazwa] = k.barwyWlasne;
+    const t = k.tozsamosc; if (!t) continue;
+    if (t.przydomek) PRZYDOMKI[k.nazwa] = t.przydomek;
+    if (t.grupaKibicow) { const g = (GRUPY_KIBICOW[k.nazwa] ??= {}); g.ultras = [t.grupaKibicow]; g.flagi = [...new Set([...(g.flagi ?? []), t.grupaKibicow, ...(t.motto ? [t.motto] : [])])]; }
+    const r = t.rywal ? s.kluby[t.rywal] : undefined;
+    if (r && !DERBY.some((d) => (d.a === k.nazwa && d.b === r.nazwa) || (d.b === k.nazwa && d.a === r.nazwa)))
+      DERBY.push({ a: k.nazwa, b: r.nazwa, nazwa: k.miasto === r.miasto ? `Derby ${k.miasto}` : "Derby regionu" });
+  }
 }
 
 /** Tworzy własny klub w miejscu `zastepujeId` (ta sama liga). Zwraca id klubu. */
@@ -46,8 +63,13 @@ export function stworzWlasnyKlub(s: StanGry, o: OpcjeKlubu): string {
     renoma: Math.max(0.05, bazaRen * 0.6), rezerwaId: undefined, rezerwaDla: undefined, wlasciciel: o.wlasciciel,
     kasa: Math.round(KASA_START[k.poziom - 1] * { skromny: 0.6, sredni: 1, bogaty: 1.8 }[o.budzet]),
     obiekty: { gastronomia: 0, parking: 0, sklep: 0 }, zawodnicy: [], juniorzy: [], trenerReal: false, trenerHistoria: undefined,
+    herbWlasny: o.herbWlasny, herbProjekt: o.herbProjekt, tozsamosc: o.tozsamosc,
+    akademia: Math.max(1, Math.min(3, o.akademia ?? 1)), murawa: o.murawa ?? k.murawa, oswietlenie: o.oswietlenie ?? k.oswietlenie,
   });
+  // Akademia i infrastruktura na start kosztują (inwestycja z budżetu założycielskiego).
+  k.kasa = Math.max(0, k.kasa - ((k.akademia ?? 1) - 1) * Math.round(KASA_START[k.poziom - 1] * 0.12) - (o.oswietlenie ? Math.round(KASA_START[k.poziom - 1] * 0.08) : 0) - (o.murawa === "podgrzewana" ? Math.round(KASA_START[k.poziom - 1] * 0.15) : 0));
   BARWY_WLASNE[k.nazwa] = o.barwy;
+  zarejestrujBarwy(s);
   // Kadra generowana na poziomie ligi (nowy klub — bez gwiazd, ale pełny skład).
   for (const poz of KADRA) { const z = nowyZawodnik(s, k.poziom, poz); z.klubId = k.id; k.zawodnicy.push(z.id); }
   nadajNumery(s, k);

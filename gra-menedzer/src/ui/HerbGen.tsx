@@ -47,6 +47,7 @@ function sufiksRezerw(nazwa: string): string {
   return m ? m[1] : "";
 }
 
+export const WZORY_HERBU = ["pas", "slupy", "skos", "szewron", "polowa", "cwiartki", "solid", "gwiazda", "luk"] as const;
 const WZORY = ["pas", "slupy", "skos", "szewron", "polowa", "cwiartki", "solid", "gwiazda", "luk"] as const;
 
 /**
@@ -56,14 +57,14 @@ const WZORY = ["pas", "slupy", "skos", "szewron", "polowa", "cwiartki", "solid",
  * a przy większym rozmiarze wstęga z rokiem założenia.
  */
 export function HerbGenerowany({
-  nazwa, tlo, akcent, rok, rozmiar = 28,
-}: { nazwa: string; tlo: string; akcent: string; rok?: number; rozmiar?: number }) {
+  nazwa, tlo, akcent, rok, rozmiar = 28, projekt,
+}: { nazwa: string; tlo: string; akcent: string; rok?: number; rozmiar?: number; projekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean } }) {
   const R = rozmiar;
   const h = hasz(nazwa);
   const ak = akcentCzytelny(tlo, akcent);
   const akCiemny = przyciemnij(ak, 0.22);
-  const kolo = (h >> 5) % 3 === 0;            // ~1/3 klubów: okrągła odznaka
-  const wzor = WZORY[h % WZORY.length];
+  const kolo = projekt?.kolo ?? (h >> 5) % 3 === 0;            // ~1/3 klubów: okrągła odznaka (projektant: wybór gracza)
+  const wzor = (projekt?.wzor as (typeof WZORY)[number] | undefined) ?? WZORY[h % WZORY.length];
   const W = R;
   const Hh = kolo ? R : R * 1.16;
   const txt = kontrast(tlo);
@@ -76,7 +77,7 @@ export function HerbGenerowany({
 
   // roundel (środek z monogramem) — gwarantuje czytelność na każdym wzorze
   const disc = W * (kolo ? 0.64 : 0.6);
-  const mono = monogram(nazwa);
+  const mono = projekt?.mono?.trim() ? projekt.mono.trim().toUpperCase().slice(0, 3) : monogram(nazwa);
   const sufiks = sufiksRezerw(nazwa);
   const rokWstega = !kolo && !maly && R >= 44 && typeof rok === "number";
 

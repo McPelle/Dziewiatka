@@ -183,6 +183,9 @@ export interface Klub {
   pozaLiga?: boolean; // drużyna spoza rozgrywek ligowych (zgłoszona tylko do regionalnego Pucharu Polski)
   opisPozaLiga?: string; // kim jest drużyna spoza lig (orlikowa, firmowa, OSP, oldboje…)
   herb?: string;
+  herbWlasny?: string; // własny herb wgrany przez gracza (data URI, PNG z przezroczystością) — klub gracza
+  herbProjekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean }; // herb z projektanta (kształt, wzór, monogram)
+  tozsamosc?: { przydomek?: string; motto?: string; hymn?: string; maskotka?: string; grupaKibicow?: string; rywal?: string; historia?: string }; // tożsamość klubu gracza
   rezerwaId?: string; // id zespołu rezerw (dla pierwszego zespołu)
   juniorzy?: string[]; // skład U-21 (akademia) — id zawodników poza kadrą pierwszego zespołu (Twój klub)
   testowani?: string[]; // zawodnicy na testach (niższe ligi): obserwowani przed decyzją o transferze
