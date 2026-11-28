@@ -32,6 +32,8 @@ export interface DaneZpn {
   dogrywkaBaraz: boolean;
   /** Baraże o IV ligę i niżej rozgrywane jako dwumecz (mecz i rewanż; pierwszy mecz u drużyny z niższej ligi). */
   barazDwumecz?: boolean;
+  /** Rundy etapu wojewódzkiego Pucharu Polski (po etapie podokręgów) — domyślnie 1/8, ćwierćfinał, półfinał, finał. */
+  rundyWojewodzkie?: string[];
 }
 
 export const ZPN: Record<KodZpn, DaneZpn> = {
@@ -83,7 +85,7 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
     // spoza UE maks. 2 na boisku (Ukraińcy nie liczeni); zmiany: 9 na każdym szczeblu (maks. 6 w II połowie, IV liga — 3 okienka);
     // puchar (strefy w 4 podokręgach → półfinały i finał wojewódzki 19.05.2027) — przy remisie od razu karne, także w finale;
     // baraże wiceliderów okręgówek o IV ligę — pojedyncze mecze, od razu karne. Podokręgi: Wrocław, Legnica, Wałbrzych, Jelenia Góra.
-    okregi: ["Wrocław", "Legnica", "Wałbrzych", "Jelenia Góra"], mlodziezowcy: { IV: 0, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 2, OKR: 2, A: 2, B: 2 }, zmiany: { IV: 9, OKR: 9, A: 9, B: 9 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false,
+    okregi: ["Wrocław", "Legnica", "Wałbrzych", "Jelenia Góra"], mlodziezowcy: { IV: 0, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 2, OKR: 2, A: 2, B: 2 }, zmiany: { IV: 9, OKR: 9, A: 9, B: 9 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, rundyWojewodzkie: ["Półfinał", "Finał"], // zwycięzcy 4 stref (podokręgów) → półfinały i finał wojewódzki (19.05.2027)
   },
   SLA: {
     kod: "SLA", region: "slaskie", woj: "śląskie", prefiksy: ["Śląskie"], wzorLigi: /(^|[^o])[śs]l[ąa]sk|Śl\. ?ZPN/i,
@@ -92,7 +94,7 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
     // młodzieżowcy: IV liga 2, V liga 1, okręgowa i niżej 0; spoza UE: IV/V liga i okręgowa 2, klasy A/B 3 (Ukraińcy nie liczeni,
     // uchw. PZPN XI/200); zmiany 7 (maks. 4 w II połowie); puchar: 12 zwycięzców podokręgów → 4 rundy wojewódzkie, finał 8.06.2027 —
     // bez dogrywki (od razu karne); baraż wiceliderów V ligi o IV ligę — dwumecz, bez dogrywki. 12 podokręgów.
-    okregi: ["Bielsko-Biała", "Bytom", "Częstochowa", "Katowice", "Lubliniec", "Racibórz", "Rybnik", "Skoczów", "Sosnowiec", "Tychy", "Zabrze", "Żywiec"], mlodziezowcy: { IV: 2, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 2, OKR: 2, A: 3, B: 3 }, zmiany: { IV: 7, OKR: 7, A: 7, B: 7 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, barazDwumecz: true,
+    okregi: ["Bielsko-Biała", "Bytom", "Częstochowa", "Katowice", "Lubliniec", "Racibórz", "Rybnik", "Skoczów", "Sosnowiec", "Tychy", "Zabrze", "Żywiec"], mlodziezowcy: { IV: 2, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 2, OKR: 2, A: 3, B: 3 }, zmiany: { IV: 7, OKR: 7, A: 7, B: 7 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, barazDwumecz: true, rundyWojewodzkie: ["I runda etapu wojewódzkiego", "Ćwierćfinał", "Półfinał", "Finał"], // 12 zwycięzców podokręgów → 4 rundy, finał 8.06.2027
   },
   POM: {
     kod: "POM", region: "pomorskie", woj: "pomorskie", prefiksy: ["Pomorskie"], wzorLigi: /pomor/i,

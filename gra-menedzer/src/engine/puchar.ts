@@ -88,8 +88,9 @@ export function dogrywkaWRundzie(s: StanGry, runda: number): boolean {
   return tryb === "zawsze" ? true : tryb === "nigdy" ? false : tryb === "od18" ? etap2 : final;
 }
 function nazwyRegionGlowne(s: StanGry): string[] {
-  const z = zpnZnany(s.sciezka)?.dop ?? "ZPN";
-  return [`1/8 finału Pucharu Polski ${z}`, `Ćwierćfinał Pucharu Polski ${z}`, `Półfinał Pucharu Polski ${z}`, `Finał Pucharu Polski ${z}`];
+  const zp = zpnZnany(s.sciezka); const z = zp?.dop ?? "ZPN";
+  const rundy = zp?.rundyWojewodzkie ?? ["1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"];
+  return rundy.map((r) => `${r} Pucharu Polski ${z}`);
 }
 const POZIOM_ZAWODOWY = 3;
 /** Czy klub należy do województwa ZPN gracza (PP na szczeblu ZPN — tylko kluby tego związku; III liga ma kluby z 4 województw). */
@@ -108,7 +109,8 @@ export function jestRezerwa(s: StanGry, id: string): boolean {
 }
 
 // Krajowy puchar: oficjalna nazwa sezonu 2026/27 to „STS Puchar Polski" (sponsor tytularny STS, umowa z PZPN na 3 sezony od 2025/26).
-export const NAZWY_GLOWNY = ["1/32 STS Pucharu Polski", "1/16 STS Pucharu Polski", "1/8 STS Pucharu Polski", "Ćwierćfinał STS Pucharu Polski", "Półfinał STS Pucharu Polski", "Finał STS Pucharu Polski"];
+// 2026/27 (uchwała PZPN VI/79): 70 drużyn — runda wstępna (22 drużyny), 1/32 … finał 2.05.2027 na PGE Narodowym (zwycięzca 5 mln zł).
+export const NAZWY_GLOWNY = ["Runda wstępna STS Pucharu Polski", "1/32 STS Pucharu Polski", "1/16 STS Pucharu Polski", "1/8 STS Pucharu Polski", "Ćwierćfinał STS Pucharu Polski", "Półfinał STS Pucharu Polski", "Finał STS Pucharu Polski"];
 
 /** Pełna drabinka (lista rund) Twojej drogi w pucharze — amator gra regionalny + główny, zawodowiec tylko główny. */
 export function pelnaDrabinka(s: StanGry): string[] {
@@ -119,7 +121,7 @@ export function pelnaDrabinka(s: StanGry): string[] {
 // Nagrody za rundę (zł) — rosną z fazą. Indeks = numer rundy.
 const NAGRODA_REGION_GL = [1_000, 2_000, 4_000, 10_000];
 const nagrodaRegion = (s: StanGry, r: number) => { const w = ileWstepnych(s); return r < w ? [300, 500, 700, 1000, 1500][r] ?? 500 : NAGRODA_REGION_GL[Math.min(r - w, 3)]; };
-const NAGRODA_GLOWNY = [20_000, 50_000, 120_000, 300_000, 700_000, 2_000_000];
+const NAGRODA_GLOWNY = [10_000, 20_000, 50_000, 120_000, 300_000, 700_000, 5_000_000];
 
 // Drużyny spoza lig — w realiach ZPN do Pucharu Polski na szczeblu wojewódzkim może zgłosić się zespół, który nie gra
 // w żadnej lidze (orlikowa ekipa, oldboje, drużyna zakładowa, świeżo założony klub). Startują od rundy wstępnej.

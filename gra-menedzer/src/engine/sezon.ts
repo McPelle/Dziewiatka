@@ -670,6 +670,18 @@ function wycofanieKlubow(s: StanGry) {
   }
 }
 
+
+/** Ekwiwalent za wyszkolenie (uchwała PZPN V/88): E = L × W × M — suma stawek za lata szkolenia od 12. r.ż.
+ *  (12–14 l.: 500 zł/rok, 15–18: 2 000 zł/rok, 19–21: 3 000 zł/rok) × mnożnik szczebla klubu pozyskującego
+ *  (Ekstraklasa ×6, 1. i 2. Liga ×3, 3. Liga ×1, IV liga i okręgowa ×0,5, klasy A–C — 0). Od 22 lat 75%, od 23 — 50%, od 24 — 0. */
+export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number): number {
+  let suma = 0;
+  for (let w = 12; w <= Math.min(21, wiek); w++) suma += w <= 14 ? 500 : w <= 18 ? 2000 : 3000;
+  const M = poziomNabywcy <= 1 ? 6 : poziomNabywcy <= 3 ? 3 : poziomNabywcy === 4 ? 1 : poziomNabywcy <= 6 ? 0.5 : 0;
+  const red = wiek >= 24 ? 0 : wiek >= 23 ? 0.5 : wiek >= 22 ? 0.75 : 1;
+  return Math.round((suma * M * red) / 100) * 100;
+}
+
 /** Premia, jaką da zarząd za zrealizowanie celu sezonu (orientacyjnie). */
 export function premiaZaCel(s: StanGry): number {
   return Math.round((NAGRODA_LIGA[s.kluby[s.mojKlub].poziom - 1] * 0.35) / 100) * 100;
@@ -2367,10 +2379,11 @@ export function nowySezon(s: StanGry) {
     const mk = s.kluby[s.mojKlub];
     const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.potencjal - a.potencjal)[0];
     if (jun && mk.poziom >= 4 && jun.potencjal >= 72 && szansa(0.25)) {
-      const ekwiwalent = Math.round((jun.potencjal * jun.potencjal * 12) / 500) * 500; // ekwiwalent za wyszkolenie wg potencjału
+      const duzy0 = tasuj(Object.values(s.kluby).filter((k) => k.poziom <= 2 && k.id !== mk.id))[0];
+      const ekwiwalent = ekwiwalentPZPN(jun.wiek, duzy0?.poziom ?? 1); // uchwała PZPN V/88: E = L × W × M
       mk.juniorzy = (mk.juniorzy ?? []).filter((id) => id !== jun.id);
       jun.odsprzedaz = { klubId: mk.id, proc: 20 };
-      const duzy = Object.values(s.kluby).filter((k) => k.poziom <= 2 && k.id !== mk.id)[0];
+      const duzy = duzy0;
       jun.klubId = duzy?.id ?? null; if (duzy) { duzy.zawodnicy.push(jun.id); przejscieDoKlubu(s, jun, duzy.nazwa); zapiszTransfer(s, jun, mk.nazwa, duzy.nazwa, "ekwiwalent", ekwiwalent); }
       mk.kasa += ekwiwalent;
       s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 2);
@@ -3102,7 +3115,7 @@ export function oknoOtwarte(s: StanGry): boolean {
 }
 
 // Wymogi licencyjne na szczebel (minimalna pojemność stadionu, minimalny poziom akademii).
-const LIC_POJEMNOSC = [8000, 4000, 2000, 1000, 500, 200, 0, 0, 0];
+const LIC_POJEMNOSC = [4500, 2000, 900, 500, 0, 0, 0, 0, 0]; // PZPN 2026/27: Ekstraklasa 4500 (1000 zadaszonych), 1. Liga 2000, 2. Liga 900, 3. Liga 500 miejsc siedzących
 const LIC_AKADEMIA = [4, 3, 2, 2, 1, 1, 1, 1, 1];
 /** Licencja na grę w lidze (PZPN): przy awansie klub musi spełnić wymogi infrastrukturalne. */
 export function sprawdzLicencje(s: StanGry) {
@@ -3362,6 +3375,20 @@ function doplataProc(poziomMacierzysty: number, poziomDocelowy: number): number 
 }
 
 /** Wypożyczenie zawodnika z innego klubu do siebie (na jeden sezon). Wyższa liga może dopłacać do pensji. */
+/** Limity wypożyczeń krajowych (uchwała PZPN VIII/124 §26): klub może mieć jednocześnie maks. 8 zawodników wypożyczonych
+ *  DO siebie i 8 wypożyczonych Z siebie, z tym samym klubem maks. 4 w każdą stronę. Zawodnicy wypożyczeni przed końcem
+ *  sezonu, w którym kończą 21 lat, nie wliczają się do limitu. */
+function limitWypozyczen(s: StanGry, mojId: string, innyId: string, z: Zawodnik, kierunek: "do" | "z"): string | null {
+  if (z.wiek <= 21) return null;
+  const licz = (f: (x: Zawodnik) => boolean) => Object.values(s.zawodnicy).filter((x) => x.macierzysty && x.wiek > 21 && f(x)).length;
+  const doMnie = licz((x) => x.klubId === mojId), odeMnie = licz((x) => x.macierzysty === mojId);
+  const zTym = kierunek === "do" ? licz((x) => x.klubId === mojId && x.macierzysty === innyId) : licz((x) => x.macierzysty === mojId && x.klubId === innyId);
+  if (kierunek === "do" && doMnie >= 8) return "Limit PZPN: masz już 8 wypożyczonych zawodników powyżej 21 lat (uchwała VIII/124 §26).";
+  if (kierunek === "z" && odeMnie >= 8) return "Limit PZPN: wypożyczyłeś już 8 zawodników powyżej 21 lat (uchwała VIII/124 §26).";
+  if (zTym >= 4) return "Limit PZPN: z tym samym klubem możesz wymienić najwyżej 4 wypożyczenia w jedną stronę.";
+  return null;
+}
+
 export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null {
   if (zakazTransferow(s)) return "⛔ Zakaz transferów (Izba PZPN) — najpierw spłać zaległości wobec zawodników.";
 
@@ -3372,6 +3399,7 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   if (!z.klubId || z.klubId === moj.id) return "Nie możesz wypożyczyć tego zawodnika.";
   if (z.macierzysty) return `${z.nazwisko} jest już na wypożyczeniu.`;
   const parent = s.kluby[z.klubId];
+  { const l = limitWypozyczen(s, moj.id, parent.id, z, "do"); if (l) return l; }
   if (parent.zawodnicy.length <= 16) return `${parent.nazwa} nie wypożyczy — ma za małą kadrę.`;
   if (moj.poziom + 1 < parent.poziom) return `${z.imie} ${z.nazwisko} gra za wysoko, żeby zejść do Was na wypożyczenie.`;
   // Z wyższej ligi (ogranie młodego) zwykle bez opłaty; z równej/niższej — mała opłata.
@@ -3409,6 +3437,7 @@ export function wypozyczNaZewnatrz(s: StanGry, zawodnikId: string): string | nul
     ?? kandydaci.filter((k) => k.poziom >= moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
     ?? kandydaci[0];
   if (!cel) return "Żaden klub nie szuka teraz wypożyczenia.";
+  { const l = limitWypozyczen(s, moj.id, cel.id, z, "z"); if (l) return l; }
   // Dopłata: gdy wypożyczasz do niższej (biedniejszej) ligi, pokrywasz część pensji.
   const proc = doplataProc(moj.poziom, cel.poziom);
   z.pensjaPelna = z.pensja;

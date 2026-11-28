@@ -333,7 +333,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); }
       if (szansa(0.012 * emo * sedziaMn * kartkaMn)) {
         const razacy = szansa(0.3); // rażący faul / brutalność — sprawą zajmie się komisja
-        z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 6) : losInt(1, 2));
+        z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // PZPN: bezpośrednia czerwona — 2 mecze (1 za pozbawienie szansy na gola), brutalność min. 3
         kartaM.set(z.id, "czerwona");
         s.kluby[d.klubId].kasa -= KARA_CZERWONA[poziomD - 1] * (razacy ? 2 : 1);
         if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[poziomD - 1] * (razacy ? 2 : 1);
@@ -625,7 +625,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
       } else {
         const druga = k.opis === "druga żółta";
         if (druga) z.kartki++;
-        z.zawieszenie = Math.max(z.zawieszenie, druga ? 1 : szansa(0.3) ? losInt(3, 6) : losInt(1, 2));
+        z.zawieszenie = Math.max(z.zawieszenie, druga ? 1 : szansa(0.3) ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // druga żółta — 1 mecz; bezpośrednia — 2 (1 za DOGSO), brutalność min. 3
         kartaM.set(z.id, "czerwona");
         const kara = KARA_CZERWONA[pz - 1] * (z.zawieszenie >= 3 ? 2 : 1);
         s.kluby[zesp.klubId].kasa -= kara; if (zesp.klubId === s.mojKlub) karaMoja += kara;
