@@ -257,6 +257,8 @@ export const PRZYDOMKI: Record<string, string> = {
   "Naprzód Lipiny": "Orły",
   "Niwka Sosnowiec": "Niweczka",
   "1.FC Katowice": "eFCyj",
+  // Runda 10 (slaB_dane) (runda 2) — przydomki potwierdzone w źródłach
+  "Górnik Radlin": "Emma",
 };
 
 export function przydomek(nazwa: string): string | undefined {
