@@ -117,6 +117,10 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   { re: /okręgowa — opolska/i, k: { startJesien: [8, 8], startWiosna: [3, 6], urlopLato: 30, urlopZima: 66, przygLato: 32, przygZima: 52 } },
   { re: /klasa a — opolska/i, k: { startJesien: [8, 16], startWiosna: [3, 7], urlopLato: 25, urlopZima: 62, przygLato: 32, przygZima: 49 } },
   { re: /klasa b — opolska/i, k: { startJesien: [8, 30], startWiosna: [3, 14], urlopLato: 50, urlopZima: 70, przygLato: 34, przygZima: 49 } },
+  // Dolnośląski ZPN i Śląski ZPN — rytm 2026/27 (IV liga od 1. weekendu sierpnia, klasy A/B/C 2–3 tygodnie później; wiosna od marca)
+  { re: /iv liga (dolno)?śląska|v liga — śląska|okręgowa — (dolno)?śląska/i, k: { startJesien: [8, 2], startWiosna: [3, 7], urlopLato: 24, urlopZima: 70, przygLato: 30, przygZima: 52 } },
+  { re: /klasa a — (dolno)?śląska/i, k: { startJesien: [8, 16], startWiosna: [3, 14], urlopLato: 30, urlopZima: 74, przygLato: 30, przygZima: 49 } },
+  { re: /klasa [bc] — (dolno)?śląska/i, k: { startJesien: [8, 23], startWiosna: [3, 21], urlopLato: 42, urlopZima: 84, przygLato: 30, przygZima: 46 } },
   // Podlaski ZPN — terminarz jesień 2026 (podlaskizpn.org): IV liga i okręgówka od 8–9.08 do 14–15.11; klasa A od 29–30.08
   // (wiosna 2027 jeszcze nieopublikowana — przyjęty typowy rytm szczebla).
   { re: /iv liga podlaska|okręgowa — podlaska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 26, urlopZima: 60, przygLato: 30, przygZima: 52 } },

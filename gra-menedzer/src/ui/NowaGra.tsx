@@ -39,12 +39,12 @@ const KLUCZ_WOJ: Record<string, string> = { "Małopolskie": "małopolskie", "Pom
 const crestWoj = (label: string, r = 38) => <View style={{ width: r * 1.15, height: r * 1.15, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={`${label} ZPN`} rozmiar={r * 1.1} maxSzer={r * 1.15} /></View>;
 
 /** Najniższa klasa rozgrywkowa województwa (podlaskie kończy się na klasie A — brak klasy B). */
-const najnizsza = (label: string) => (label === "Podlaskie" ? "klasa A" : "klasa B");
+const najnizsza = (label: string) => (label === "Podlaskie" ? "klasa A" : label === "Śląskie" ? "klasa B / C" : "klasa B");
 // ——— Struktura wyboru: ligi krajowe + województwa (IV liga → najniższa klasa) ———
 const PREF = (n: string) => n.split(" — ")[0].trim();
 const WOJ_LABEL: Record<string, string> = {
   "Małopolska": "Małopolskie", "Pomorskie": "Pomorskie", "Zachodniopomorskie": "Zachodniopomorskie", "Kujawsko-Pomorskie": "Kujawsko-pomorskie",
-  "Warmińsko-Mazurskie": "Warmińsko-mazurskie", "Podlaskie": "Podlaskie", "Lubuskie": "Lubuskie", "Opolskie": "Opolskie",
+  "Warmińsko-Mazurskie": "Warmińsko-mazurskie", "Podlaskie": "Podlaskie", "Lubuskie": "Lubuskie", "Opolskie": "Opolskie", "Dolnośląskie": "Dolnośląskie", "Śląskie": "Śląskie",
 };
 // Województwa (alfabetycznie) → ich ścieżki.
 const WOJEWODZTWA = (() => {
