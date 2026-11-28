@@ -1475,6 +1475,23 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "KS Niwka": 2010,
   "Zryw Królówka": 2017,
   "Zjednoczeni Branice": 1939,
+  // Runda 9 (pomorskie, K-P) (runda 2) — rok założenia (regiowyniki.pl / pl.wikipedia)
+  "GLZS Sadki": 2003,
+  "Skra Paterek": 1967,
+  "Kujawiak Sukowy": 1992,
+  "Spójnia Sadlinki": 2007,
+  "Piast Bądkowo": 1956,
+  "GTS Juszkowo": 2002,
+  "Orlik Przodkowo": 2022,
+  "Jantar Pawłowo": 1963,
+  "GTS Pruszcz Gdański": 1992,
+  "KS Zaleskie": 2012,
+  "KS Damnica": 1999,
+  "Wembley Mosty": 2024,
+  "Barton Barcino": 1976,
+  "LZS Wałdowo": 2014,
+  "Tarpan Mrocza": 1947,
+  "Dąb Bąkowo/Dąbrowa Biskupia": 1960,
 };
 
 /** Rok założenia klubu (jeśli znany). */

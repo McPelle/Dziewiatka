@@ -1581,6 +1581,14 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Wicher Reptowo": ["#fe7f00", "#008000"],
   "Junior Świątki": ["#000000", "#ffffff"],
   "GKS Grabówka": ["#0057b8", "#ffffff"],
+  // Runda 9 (pomorskie, K-P) (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
+  "AP Kowale": ["#ff0000", "#ffffff"],
+  "Sparta Konarzyny": ["#ff0000", "#ffffff"],
+  "Rowokół Smołdzino": ["#ff0000", "#000000"],
+  "Sadownik Waganiec": ["#008000", "#ffff00"],
+  "Motor Zwartowo": ["#b803ff", "#808080"],
+  "Pomorzanka Skórcz": ["#008000", "#000000"],
+  "Wisła Strzelce Górne": ["#fe7f00", "#ffffff"],
 };
 
 // Słowa-kolory w nazwie → barwa (gdy klubu nie ma w słowniku). Sprawdzane po kolei.
