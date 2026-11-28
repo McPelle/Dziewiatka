@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "../engine/losuj";
 import { latDoKonca, oknoOtwarte, przedluzKontrakt, wykupKlauzula, wypozyczNaZewnatrz, zakonczWypozyczenieTeraz, zwolnijZawodnika } from "../engine/sezon";
-import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU } from "../engine/swiat";
+import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU, zmienNumer } from "../engine/swiat";
 import type { Cecha, StanGry, Zawodnik } from "../engine/types";
 import { ETYKIETA_ATRYB, kluczoweAtryby, SKILL } from "../engine/atrybuty";
 import {
@@ -110,6 +110,7 @@ function WykresRozwoju({ z }: { z: Zawodnik }) {
 export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGry; zawodnikId: string | null; onClose: () => void; odswiez: () => void }) {
   const z: Zawodnik | undefined = zawodnikId ? s.zawodnicy[zawodnikId] : undefined;
   const [edycja, setEdycja] = useState(false);
+  const [numerOkno, setNumerOkno] = useState(false);
   const [rozmowa, setRozmowa] = useState(false);
   const widoczny = !!z;
   const mojKlubowicz = z?.klubId === s.mojKlub;
@@ -170,10 +171,38 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>💬 Porozmawiaj</Text>
                   </Pressable>
                 )}
+                {mojKlubowicz && (
+                  <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.akcent }]} onPress={() => setNumerOkno(true)}>
+                    <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>👕 Numer {z.numer || "—"}</Text>
+                  </Pressable>
+                )}
                 <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.niebieski }]} onPress={() => setEdycja(true)}>
                   <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>✎ Edytuj zawodnika</Text>
                 </Pressable>
               </View>
+              {numerOkno && mojKlubowicz && z.klubId && (() => {
+                const klub = s.kluby[z.klubId!];
+                const kto = new Map(klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).map((x) => [x.numer, x] as const));
+                const zastrz = new Set(klub.numeryZastrzezone ?? []);
+                return (
+                  <View style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: K.akcent }]}>
+                    <Text style={st.naglowek}>👕 Wybierz numer dla {z.imie} {z.nazwisko}</Text>
+                    <Text style={st.maly}>Zajęty numer — zamiana z kolegą (dostanie numer {z.numer || "—"}). 🔒 — numer zastrzeżony po legendzie.</Text>
+                    <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
+                      {Array.from({ length: 99 }, (_, i) => i + 1).map((n) => {
+                        const inny = kto.get(n); const moj = n === z.numer; const zs = zastrz.has(n);
+                        return (
+                          <Pressable key={n} disabled={zs || moj} onPress={() => { const b = zmienNumer(s, z.id, n, true); if (b) komunikat(b); else { setNumerOkno(false); odswiez(); } }}
+                            style={{ width: 38, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: moj ? K.akcent : inny ? K.niebieski : K.linia, backgroundColor: moj ? "rgba(255,206,71,0.25)" : zs ? "rgba(255,255,255,0.04)" : "transparent", opacity: zs ? 0.4 : 1 }}>
+                            <Text style={{ color: moj ? K.akcent : inny ? K.niebieski : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{zs ? "🔒" : n}</Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <Pressable onPress={() => setNumerOkno(false)} style={[st.przyciskMaly, { marginTop: 8, alignItems: "center" }]}><Text style={st.przyciskMalyTekst}>Zamknij</Text></Pressable>
+                  </View>
+                );
+              })()}
 
               {!mojKlubowicz && !s.zwolniony && (z.klubId ? !s.kluby[z.klubId]?.pozaLiga : true) && (
                 <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony }]} onPress={() => setOferta(true)}>

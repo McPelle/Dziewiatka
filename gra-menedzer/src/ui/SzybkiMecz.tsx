@@ -1,4 +1,4 @@
-// Tryb „Szybki mecz": dowolne dwie drużyny (Ekstraklasa → B-klasa, 4 województwa), mecz na żywo w 3D z całą otoczką
+// Tryb „Szybki mecz": dowolne dwie drużyny (Ekstraklasa → klasa C, 10 województw), mecz na żywo w 3D z całą otoczką
 // (przedmecz, kibice, oprawy, ochrona), opcjonalnie jak w pucharze (dogrywka i karne). Nie wpływa na karierę.
 import { useMemo, useRef, useState } from "react";
 import { SCIEZKI } from "../data/sciezki";

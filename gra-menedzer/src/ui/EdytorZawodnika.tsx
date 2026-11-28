@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { Atrybuty, AtrybutKlucz, Cecha, KontraktTyp, Noga, Pozycja, PozycjaSzczegolowa, StanGry, TwarzCechy, Zawodnik } from "../engine/types";
 import { domyslneCechy, LICZBA, SKORY, Twarz, WLOSY } from "./Twarz";
-import { nowyZawodnik, zakresUmiej } from "../engine/swiat";
+import { nowyZawodnik, zakresUmiej, zmienNumer } from "../engine/swiat";
 import { generujAtrybuty, kluczoweAtryby, overall, SKILL } from "../engine/atrybuty";
 import { ETYKIETA_POZ, KAT_POZ } from "../data/pozycje";
 import { NARODOWOSCI } from "../data/narodowosci";
@@ -131,7 +131,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     z.pozS = pozS; z.poz = poz; z.pozycjeDodatkowe = dodatkowe.filter((p) => p !== pozS);
     z.noga = noga; z.wiek = liczba(wiek, 15, 45, z.wiek);
     const wz = liczba(wzrost, 150, 210, 0); if (wz) z.wzrost = wz;
-    z.numer = liczba(numer, 1, 99, z.numer || 0);
+    { const nr = liczba(numer, 1, 99, z.numer || 0); if (!nowy && z.klubId && nr !== z.numer) { const e = zmienNumer(s, z.id, nr, true); if (e) komunikat(e); } else z.numer = nr; } // zajęty → zamiana z kolegą
     z.atrybuty = { ...atr }; z.umiej = overall(poz, atr);
     z.potencjal = Math.max(z.umiej, liczba(potencjal, 1, 99, Math.round(z.potencjal)));
     z.cechy = cechy.length ? cechy : undefined;

@@ -386,6 +386,34 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; // sezonowa tabelka startuje w nowym klubie
   z.zgranie = 30; // nowy w zespole — chemia z drużyną niska, odbuduje się z meczami (C3)
   z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }];
+  // Numer na koszulce w nowym klubie: zachowuje dotychczasowy, jeśli wolny; inaczej typowy dla pozycji (nadawany zawsze, od razu).
+  const klub = Object.values(s.kluby).find((k) => k.nazwa === klubNazwa);
+  if (klub) nadajNumerNowemu(s, klub, z);
+}
+
+/** Numery preferowane wg pozycji (polska tradycja: 1 bramkarz, 2–5 obrońcy, 6/8/10 pomoc, 7/11 skrzydła, 9 napastnik). */
+const NUMERY_POZ: Record<string, number[]> = {
+  BR: [1, 12, 22, 33, 30, 99, 23], OBR: [2, 3, 4, 5, 13, 15, 16, 24, 25, 26, 28, 32], POM: [6, 8, 10, 14, 17, 18, 20, 21, 27, 7, 11], NAP: [9, 11, 7, 19, 29, 77, 99, 90],
+};
+/** Wolny numer dla zawodnika dołączającego do klubu (bez kolizji z kolegami i numerami zastrzeżonymi). */
+export function nadajNumerNowemu(s: StanGry, klub: Klub, z: Zawodnik) {
+  const uzyte = new Set<number>(klub.numeryZastrzezone ?? []);
+  for (const id of klub.zawodnicy) if (id !== z.id && s.zawodnicy[id]) uzyte.add(s.zawodnicy[id].numer);
+  if (z.numer > 0 && z.numer <= 99 && !uzyte.has(z.numer)) return;
+  const pref = NUMERY_POZ[z.poz] ?? [];
+  const n = pref.find((x) => !uzyte.has(x)) ?? Array.from({ length: 98 }, (_, i) => i + 2).find((x) => !uzyte.has(x)) ?? 99;
+  z.numer = n;
+}
+/** Zmiana numeru zawodnika w kadrze. Gdy numer zajęty — zamiana z kolegą (`zamien`) albo błąd. Zastrzeżone numery niedostępne. */
+export function zmienNumer(s: StanGry, zId: string, numer: number, zamien = true): string | null {
+  const z = s.zawodnicy[zId]; if (!z || !z.klubId) return "Brak zawodnika.";
+  const klub = s.kluby[z.klubId];
+  if (!Number.isInteger(numer) || numer < 1 || numer > 99) return "Numer musi być od 1 do 99.";
+  if ((klub.numeryZastrzezone ?? []).includes(numer)) return `Numer ${numer} jest zastrzeżony w klubie.`;
+  const inny = klub.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => x && x.id !== z.id && x.numer === numer);
+  if (inny) { if (!zamien) return `Numer ${numer} nosi ${inny.imie} ${inny.nazwisko}.`; inny.numer = z.numer; }
+  z.numer = numer;
+  return null;
 }
 
 /** Nadaje numery na koszulki całej kadrze klubu (bramkarze 1/12/22, reszta 2–33). */
