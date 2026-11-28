@@ -77,6 +77,7 @@ export function nowyPracownik(s: StanGry, rola: RolaSztabu, poziomKlubu: number,
     p.imie = wybierz(n.imiona); p.nazwisko = wybierz(n.nazwiska); p.kraj = n.kraj;
     p.polski = nisko ? losInt(50, 95) : ["Ukraina", "Słowacja", "Czechy", "Białoruś"].includes(n.kraj) ? losInt(25, 85) : losInt(0, 45);
   }
+  if (rola === "skaut") p.specjalizacja = wybierz(["młodzież", "seniorzy", "bramkarze", "zagranica", "region"]);
   if (!opts.wolny) {
     p.kontraktTyp = kontraktTyp(poziomKlubu);
     p.kontraktDo = s.sezon + dlugoscKontraktuSztabu(poziomKlubu);
@@ -231,6 +232,7 @@ export function sztabNowySezon(s: StanGry): void {
       }
     }
   }
+  karaLicencyjnaSztabu(s);
   odswiezRynekSztabu(s);
 }
 
@@ -260,3 +262,49 @@ export const modRozwoj = (s: StanGry) => 1 + poziomSztabu(s, "asystent") * 0.06;
 export const modRozwojBR = (s: StanGry) => poziomSztabu(s, "bramkarzy") * 0.08;
 /** Skrócenie kontuzji o tyle kolejek (fizjo), min efekt 0. */
 export const skrocenieKontuzji = (s: StanGry) => (poziomSztabu(s, "fizjo") >= 3 ? 1 : 0);
+
+// ——— Kwalifikacje sztabu i wymogi licencyjne PZPN (Podręcznik Licencyjny: kryteria personalne) ———
+/** Kwalifikacja/licencja specjalisty wg roli i poziomu (1–5). */
+export function kwalifikacjaSztabu(p: Pracownik): string {
+  const l = p.poziom;
+  switch (p.rola) {
+    case "asystent": return ["Grassroots C", "UEFA C", "UEFA B", "UEFA A", "UEFA Pro"][l - 1] ?? "UEFA B";
+    case "bramkarzy": return ["kurs trenera bramkarzy (ZPN)", "UEFA GK C", "UEFA GK B", "UEFA GK A", "UEFA GK A + staże zagraniczne"][l - 1] ?? "UEFA GK B";
+    case "fizjo": return ["masażysta sportowy", "technik fizjoterapii", "mgr fizjoterapii (PWZFz)", "mgr fizjoterapii + terapia manualna", "fizjoterapeuta sportowy (kadra/klub zagr.)"][l - 1] ?? "mgr fizjoterapii";
+    case "kondycja": return ["instruktor przygotowania", "trener przyg. motorycznego (AWF)", "trener przyg. motorycznego PZPN", "specjalista S&C (UEFA)", "S&C + analiza GPS"][l - 1] ?? "AWF";
+    case "analityk": return ["analityk-amator (wideo)", "kurs analizy PZPN", "certyfikat Analityk PZPN", "analityk danych (Wyscout/InStat)", "Head of Analysis"][l - 1] ?? "kurs PZPN";
+    case "skaut": return ["obserwator lokalny", "kurs skautingu ZPN", "skaut PZPN (certyfikat)", "skaut międzynarodowy", "główny skaut / dyrektor skautingu"][l - 1] ?? "kurs ZPN";
+    default: return "";
+  }
+}
+export interface WymogLicencyjny { rola: RolaSztabu; minPoziom: number; opis: string }
+/** Kryteria personalne licencji wg szczebla (uproszczenie Podręcznika Licencyjnego PZPN / regulaminów ZPN). */
+export function wymogiLicencyjne(poziomKlubu: number): WymogLicencyjny[] {
+  if (poziomKlubu <= 1) return [
+    { rola: "asystent", minPoziom: 4, opis: "II trener z licencją UEFA A" }, { rola: "bramkarzy", minPoziom: 4, opis: "trener bramkarzy UEFA GK A" },
+    { rola: "kondycja", minPoziom: 3, opis: "trener przygotowania motorycznego" }, { rola: "fizjo", minPoziom: 3, opis: "fizjoterapeuta (PWZFz)" },
+    { rola: "analityk", minPoziom: 2, opis: "analityk (Ekstraklasa — analiza wideo)" }];
+  if (poziomKlubu === 2) return [
+    { rola: "asystent", minPoziom: 3, opis: "II trener z licencją UEFA B" }, { rola: "bramkarzy", minPoziom: 3, opis: "trener bramkarzy UEFA GK B" },
+    { rola: "kondycja", minPoziom: 2, opis: "trener przygotowania motorycznego" }, { rola: "fizjo", minPoziom: 3, opis: "fizjoterapeuta (PWZFz)" }];
+  if (poziomKlubu === 3) return [
+    { rola: "asystent", minPoziom: 3, opis: "II trener z licencją UEFA B" }, { rola: "bramkarzy", minPoziom: 2, opis: "trener bramkarzy" }, { rola: "fizjo", minPoziom: 2, opis: "fizjoterapeuta/masażysta" }];
+  if (poziomKlubu === 4) return [{ rola: "fizjo", minPoziom: 1, opis: "opieka medyczna (masażysta/fizjoterapeuta)" }];
+  return [];
+}
+/** Braki w kryteriach personalnych (klub gracza). */
+export function brakiLicencyjne(s: StanGry): (WymogLicencyjny & { obecny: number })[] {
+  const k = s.kluby[s.mojKlub];
+  return wymogiLicencyjne(k.poziom).map((w) => ({ ...w, obecny: k.sztab?.[w.rola]?.poziom ?? 0 })).filter((w) => w.obecny < w.minPoziom);
+}
+/** Kara Komisji ds. Licencji za braki kadrowe (wołane na starcie sezonu — klub gracza). */
+export function karaLicencyjnaSztabu(s: StanGry): void {
+  const braki = brakiLicencyjne(s);
+  if (!braki.length) return;
+  const k = s.kluby[s.mojKlub];
+  const stawka = [40000, 15000, 6000, 2000][Math.min(3, k.poziom - 1)] ?? 0;
+  const kara = stawka * braki.length;
+  if (!kara) return;
+  k.kasa -= kara;
+  wiad(s, `📑 Komisja ds. Licencji: braki w kryteriach personalnych (${braki.map((b) => b.opis).join(", ")}) — kara ${kara.toLocaleString("pl")} zł. Uzupełnij sztab przed kolejnym sezonem.`);
+}

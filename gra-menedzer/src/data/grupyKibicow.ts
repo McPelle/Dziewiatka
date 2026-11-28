@@ -74,7 +74,28 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pogoń Szczecin",
    "Zagłębie Sosnowiec",
    "KKS 1925 Kalisz",
-   "Wisła Kraków"
+   "Wisła Kraków",
+   "BKS Stal Bielsko-Biała",
+   "GKS 62 Jastrzębie",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "Korona Kielce",
+   "Kotwica Kołobrzeg",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Olimpia Elbląg",
+   "Pelikan Łowicz",
+   "Piast Gliwice",
+   "Podlasie Biała Podlaska",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Raków Częstochowa",
+   "Resovia",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Stomil Olsztyn",
+   "Unia Oświęcim",
+   "Unia Tarnów"
   ]
  },
  "Górnik Zabrze": {
@@ -123,7 +144,34 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Raków Częstochowa",
    "Stomil Olsztyn",
    "Lechia Gdańsk",
-   "Chemik Kędzierzyn-Koźle"
+   "Chemik Kędzierzyn-Koźle",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "Beskid Andrychów",
+   "CKS Czeladź",
+   "GKS 62 Jastrzębie",
+   "Górnik Wałbrzych",
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "KKS 1925 Kalisz",
+   "MKS Myszków",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Olimpia Elbląg",
+   "Pogoń Szczecin",
+   "Radomiak Radom",
+   "Ruch Radzionków",
+   "Sandecja Nowy Sącz",
+   "Stal Mielec",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Szombierki Bytom",
+   "Unia Oświęcim",
+   "Unia Tarnów",
+   "WTS Odra Wodzisław Śląski",
+   "Wisła Płock",
+   "Zagłębie Lubin",
+   "Śląsk Wrocław"
   ],
   "flagi": [
    "Torcida Górnik",
@@ -193,7 +241,23 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stomil Olsztyn",
    "Wissa Szczuczyn",
    "Sparta Augustów",
-   "Sparta 1951 Szepietowo"
+   "Sparta 1951 Szepietowo",
+   "BKS Stal Bielsko-Biała",
+   "Granica Kętrzyn",
+   "Hetman Białystok",
+   "Korona Kielce",
+   "Olimpia Elbląg",
+   "Pelikan Łowicz",
+   "Podlasie Biała Podlaska",
+   "Pogoń Szczecin",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Resovia",
+   "Stal Stalowa Wola",
+   "Widzew Łódź",
+   "Zagłębie Sosnowiec",
+   "Śląsk Wrocław",
+   "Świt Nowy Dwór Mazowiecki"
   ]
  },
  "Raków Częstochowa": {
@@ -238,7 +302,27 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Elana Toruń",
    "Górnik Zabrze",
    "Piast Gliwice",
-   "Odra Opole"
+   "Odra Opole",
+   "Arka Gdynia",
+   "Concordia Knurów",
+   "Cracovia",
+   "GKS Katowice",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Korona Kielce",
+   "Kotwica Kołobrzeg",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "MKS Myszków",
+   "Olimpia Elbląg",
+   "Pogoń Szczecin",
+   "Polonia Bytom",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Resovia",
+   "Sandecja Nowy Sącz",
+   "Unia Tarnów",
+   "Zagłębie Lubin",
+   "ŁKS Łódź"
   ],
   "ultras": [
    "Ultras Raków"
@@ -256,7 +340,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Banik Ostrava",
    "JKS Jarosław (układ)",
    "ROW Rybnik (układ)",
-   "JKS 1909 Jarosław"
+   "JKS 1909 Jarosław",
+   "ROW 1964 Rybnik"
   ],
   "fanklub": [
    "FANKLUB Bieruń (Stary)",
@@ -293,7 +378,37 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Piast Gliwice",
    "Odra Opole",
    "Polonia Bytom",
-   "Lechia Gdańsk"
+   "Lechia Gdańsk",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "Beskid Andrychów",
+   "CKS Czeladź",
+   "Cracovia",
+   "Elana Toruń",
+   "Gwardia Koszalin",
+   "Górnik Piaski",
+   "Górnik Wałbrzych",
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "KKS 1925 Kalisz",
+   "MKS Myszków",
+   "Motor Lublin",
+   "Olimpia Elbląg",
+   "Pogoń Szczecin",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Raków Częstochowa",
+   "Sandecja Nowy Sącz",
+   "Stal Mielec",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Unia Oświęcim",
+   "Unia Skierniewice",
+   "WTS Odra Wodzisław Śląski",
+   "Wisła Kraków",
+   "Zagłębie Lubin",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ],
   "flagi": [
    "Uznani Gentelmani Ultras Gieksa 2003",
@@ -416,7 +531,39 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pelikan Łowicz",
    "Polonia Bytom",
    "Polonia Iłowo",
-   "Odra Opole"
+   "Odra Opole",
+   "Avia Świdnik",
+   "BKS Stal Bielsko-Biała",
+   "Chełmianka Chełm",
+   "Chojniczanka Chojnice",
+   "Concordia Knurów",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "Gwardia Koszalin",
+   "Górnik Wałbrzych",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "JKS 1909 Jarosław",
+   "KKS 1925 Kalisz",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Karkonosze Jelenia Góra",
+   "MKS Mazur Ełk",
+   "MKS Myszków",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Pogoń Szczecin",
+   "Raków Częstochowa",
+   "Resovia",
+   "Siarka Tarnobrzeg",
+   "Stal Mielec",
+   "Stal Stalowa Wola",
+   "Tarnovia Tarnów",
+   "Unia Oświęcim",
+   "Unia Skierniewice",
+   "Unia Tarnów",
+   "Warta Sieradz",
+   "ŁKS Łomża"
   ]
  },
  "Zagłębie Lubin": {
@@ -482,7 +629,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Chrobry Głogów",
    "Elana Toruń",
    "Stilon Gorzów Wielkopolski",
-   "Promień Żary"
+   "Promień Żary",
+   "BKS Stal Bielsko-Biała",
+   "Bielawianka Bielawa",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "Karkonosze Jelenia Góra",
+   "Lechia Dzierżoniów",
+   "MKP Wołów",
+   "Moto Jelcz Oława",
+   "Motor Lublin",
+   "Piast Nowa Ruda",
+   "Raków Częstochowa",
+   "Wisła Płock",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Wisła Płock": {
@@ -511,7 +671,23 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisła Kraków",
    "Arka Gdynia",
    "Zawisza Bydgoszcz",
-   "Znicz Pruszków"
+   "Znicz Pruszków",
+   "Elana Toruń",
+   "Górnik Zabrze",
+   "Korona Kielce",
+   "Pogoń Siedlce",
+   "Pogoń Szczecin",
+   "Radomiak Radom",
+   "Resovia",
+   "Ruch Chorzów",
+   "Sandecja Nowy Sącz",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Widzew Łódź",
+   "Zagłębie Lubin",
+   "Zagłębie Sosnowiec",
+   "ŁKS Łódź",
+   "Świt Nowy Dwór Mazowiecki"
   ]
  },
  "Pogoń Szczecin": {
@@ -555,7 +731,34 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Gryf Słupsk",
    "Gwardia Koszalin",
    "Stilon Gorzów Wielkopolski",
-   "Odra Opole"
+   "Odra Opole",
+   "BKS Stal Bielsko-Biała",
+   "Błękitni Stargard",
+   "Chełmianka Chełm",
+   "Flota Świnoujście",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Górnik Zabrze",
+   "Górnik Łęczna",
+   "Iskra Białogard",
+   "Jagiellonia Białystok",
+   "Korona Kielce",
+   "Legia Warszawa",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Olimpia Elbląg",
+   "Piast Gliwice",
+   "Polonia Bytom",
+   "Radomiak Radom",
+   "Raków Częstochowa",
+   "Sandecja Nowy Sącz",
+   "Stal Mielec",
+   "Stomil Olsztyn",
+   "Wielim Szczecinek",
+   "Wisła Płock",
+   "Zawisza Bydgoszcz",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ]
  },
  "Radomiak Radom": {
@@ -587,7 +790,35 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia Warszawa",
    "Resovia Rzeszów",
    "Resovia",
-   "Pelikan Łowicz"
+   "Pelikan Łowicz",
+   "Arka Gdynia",
+   "Avia Świdnik",
+   "Chełmianka Chełm",
+   "Cracovia",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "Gwardia Koszalin",
+   "Górnik Zabrze",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "Jagiellonia Białystok",
+   "Lech Poznań",
+   "Lechia Gdańsk",
+   "Miedź Legnica",
+   "Pogoń Szczecin",
+   "Raków Częstochowa",
+   "Ruch Chorzów",
+   "Sandecja Nowy Sącz",
+   "Stal Mielec",
+   "Stal Stalowa Wola",
+   "Stomil Olsztyn",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Wisła Płock",
+   "Zawisza Bydgoszcz",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ]
  },
  "Korona Kielce": {
@@ -629,7 +860,22 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Hutnik Kraków",
    "Motor Lublin",
    "Stal Stalowa Wola",
-   "Star Starachowice"
+   "Star Starachowice",
+   "AKS 1947 Busko Zdrój",
+   "Arka Gdynia",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "Górnik Łęczna",
+   "Jagiellonia Białystok",
+   "Lech Poznań",
+   "Pogoń Szczecin",
+   "Polonia Warszawa",
+   "Raków Częstochowa",
+   "Ruch Chorzów",
+   "Stomil Olsztyn",
+   "Wisła Płock",
+   "Zagłębie Sosnowiec",
+   "Śląsk Wrocław"
   ]
  },
  "Motor Lublin": {
@@ -678,7 +924,35 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pogoń Siedlce",
    "Radomiak Radom",
    "Stal Rzeszów",
-   "Odra Opole"
+   "Odra Opole",
+   "Chrobry Głogów",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Glinik Gorlice",
+   "Górnik Wałbrzych",
+   "Górnik Zabrze",
+   "JKS 1909 Jarosław",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Kotwica Kołobrzeg",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "MKS Myszków",
+   "Mazovia Mińsk Mazowiecki",
+   "Pelikan Łowicz",
+   "Piast Gliwice",
+   "Pogoń Grodzisk Mazowiecki",
+   "Pogoń Szczecin",
+   "Polonia Bytom",
+   "Polonia Warszawa",
+   "Sandecja Nowy Sącz",
+   "Unia Oświęcim",
+   "Unia Tarnów",
+   "Zagłębie Lubin",
+   "Zawisza Bydgoszcz",
+   "Znicz Pruszków",
+   "ŁKS Łomża",
+   "ŁKS Łódź"
   ]
  },
  "Cracovia": {
@@ -748,7 +1022,25 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Okocimski KS Brzesko",
    "Podhale Nowy Targ",
    "Unia Tarnów",
-   "BKS Bochnia"
+   "BKS Bochnia",
+   "Beskid Andrychów",
+   "Elana Toruń",
+   "GKS Katowice",
+   "Hetman Zamość",
+   "KKS 1925 Kalisz",
+   "Kotwica Kołobrzeg",
+   "MKS Fablok Chrzanów",
+   "Miedź Legnica",
+   "Pelikan Łowicz",
+   "Piast Gliwice",
+   "Radomiak Radom",
+   "Raków Częstochowa",
+   "Resovia",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Stomil Olsztyn",
+   "Unia Oświęcim",
+   "Wisłoka Dębica"
   ]
  },
  "Widzew Łódź": {
@@ -836,7 +1128,34 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zagłębie Lubin",
    "Olimpia Elbląg",
    "Stomil Olsztyn",
-   "Odra Opole"
+   "Odra Opole",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "Chojniczanka Chojnice",
+   "Concordia Knurów",
+   "Flota Świnoujście",
+   "Gwardia Koszalin",
+   "Góral 1956 Żywiec",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "JKS 1909 Jarosław",
+   "Jagiellonia Białystok",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Mazovia Mińsk Mazowiecki",
+   "Naprzód Jędrzejów",
+   "Olimpia Grudziądz",
+   "Pogoń Lębork",
+   "ROW 1964 Rybnik",
+   "Radomiak Radom",
+   "Rodło Kwidzyn",
+   "Sandecja Nowy Sącz",
+   "Siarka Tarnobrzeg",
+   "Stal Mielec",
+   "Tarnovia Tarnów",
+   "Wisła Płock",
+   "Wisłoka Dębica",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Piast Gliwice": {
@@ -868,7 +1187,21 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia Bytom",
    "ROW Rybnik",
    "Raków Częstochowa",
-   "Odra Opole"
+   "Odra Opole",
+   "Arka Gdynia",
+   "Concordia Knurów",
+   "Cracovia",
+   "GKS Tychy",
+   "Lech Poznań",
+   "Motor Lublin",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Szczecin",
+   "ROW 1964 Rybnik",
+   "Sandecja Nowy Sącz",
+   "WTS Odra Wodzisław Śląski",
+   "Wisłoka Dębica",
+   "ŁKS Łódź",
+   "ŁTS Łabędy"
   ],
   "flagi": [
    "Piast Gliwice Nasz Klub Nasze Miasto",
@@ -976,7 +1309,28 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zawisza Bydgoszcz",
    "ŁKS Łódź",
    "Stilon Gorzów Wielkopolski",
-   "Odra Opole"
+   "Odra Opole",
+   "Chełmianka Chełm",
+   "Chojniczanka Chojnice",
+   "Concordia Knurów",
+   "GKS Katowice",
+   "Góral 1956 Żywiec",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "JKS 1909 Jarosław",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Naprzód Jędrzejów",
+   "Olimpia Elbląg",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Miechów",
+   "Polonia Bytom",
+   "ROW 1964 Rybnik",
+   "Radomiak Radom",
+   "Resovia",
+   "Siarka Tarnobrzeg",
+   "Stal Mielec",
+   "Stal Rzeszów",
+   "Wisłoka Dębica"
   ]
  },
  "Śląsk Wrocław": {
@@ -1085,7 +1439,32 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Legia Warszawa",
    "Odra Opole",
    "Olimpia Elbląg",
-   "Noteć Inowrocław"
+   "Noteć Inowrocław",
+   "Avia Świdnik",
+   "BKS Bolesławiec",
+   "Chełmianka Chełm",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Górnik Wałbrzych",
+   "Górnik Zabrze",
+   "Jagiellonia Białystok",
+   "KKS 1925 Kalisz",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Korona Kielce",
+   "Lechia Dzierżoniów",
+   "Pelikan Łowicz",
+   "Pogoń Szczecin",
+   "Polonia Bytom",
+   "Polonia Warszawa",
+   "Polonia-Stal Świdnica",
+   "Radomiak Radom",
+   "Sandecja Nowy Sącz",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Unia Tarnów",
+   "Zawisza Bydgoszcz"
   ]
  },
  "Chrobry Głogów": {
@@ -1122,7 +1501,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Promień Żary",
    "Odra Opole",
    "Carina II Gubin",
-   "Górnik Polkowice"
+   "Górnik Polkowice",
+   "Arka Gdynia",
+   "Gwardia Koszalin",
+   "Karkonosze Jelenia Góra",
+   "Motor Lublin",
+   "Polonia Bytom",
+   "Polonia-Stal Świdnica",
+   "WTS Odra Wodzisław Śląski",
+   "ŁKS Łódź"
   ],
   "flagi": [
    "Chrobry Głogów",
@@ -1174,7 +1561,31 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Arka Gdynia",
    "Polonia Bydgoszcz",
    "Unia Skierniewice",
-   "Zagłębie Lubin"
+   "Zagłębie Lubin",
+   "BKS Stal Bielsko-Biała",
+   "Chrobry Głogów",
+   "GKS Katowice",
+   "KKS 1925 Kalisz",
+   "Kotwica Kołobrzeg",
+   "Lechia Gdańsk",
+   "MKS Myszków",
+   "Motor Lublin",
+   "Odra Opole",
+   "Olimpia Elbląg",
+   "Pelikan Łowicz",
+   "Piast Gliwice",
+   "Pogoń Szczecin",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Raków Częstochowa",
+   "Resovia",
+   "Stal Stalowa Wola",
+   "Star Starachowice",
+   "Stomil Olsztyn",
+   "Unia Tarnów",
+   "Warta Sieradz",
+   "Wisła Płock",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Polonia Warszawa": {
@@ -1217,7 +1628,26 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Znicz Pruszków",
    "Mazovia Mińsk Mazowiecki",
    "Świt Nowy Dwór Mazowiecki",
-   "Odra Opole"
+   "Odra Opole",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "GKS Katowice",
+   "Hetman Zamość",
+   "Jagiellonia Białystok",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Korona Kielce",
+   "Lech Poznań",
+   "Lechia Gdańsk",
+   "Legia Chełmża",
+   "Motor Lublin",
+   "Olimpia Elbląg",
+   "Podlasie Biała Podlaska",
+   "Raków Częstochowa",
+   "Sparta Brodnica",
+   "Unia Tarnów",
+   "Zagłębie Sosnowiec",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ]
  },
  "Ruch Chorzów": {
@@ -1314,7 +1744,41 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Odra Opole",
    "Chemik Kędzierzyn-Koźle",
    "Włókniarz Kietrz",
-   "GLKS Kietrz"
+   "GLKS Kietrz",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "Beskid Andrychów",
+   "CKS Czeladź",
+   "Chełmianka Chełm",
+   "Chojniczanka Chojnice",
+   "Concordia Knurów",
+   "GKS 62 Jastrzębie",
+   "Gwardia Koszalin",
+   "Góral 1956 Żywiec",
+   "Górnik 09 Mysłowice",
+   "Górnik Piaski",
+   "Górnik Wałbrzych",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "JKS 1909 Jarosław",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Korona Kielce",
+   "Naprzód Jędrzejów",
+   "Naprzód Rydułtowy",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Grodzisk Mazowiecki",
+   "Pogoń Lębork",
+   "Pogoń Siedlce",
+   "ROW 1964 Rybnik",
+   "Radomiak Radom",
+   "Sandecja Nowy Sącz",
+   "Siarka Tarnobrzeg",
+   "Slavia Ruda Śląska",
+   "Tarnovia Tarnów",
+   "WTS Odra Wodzisław Śląski",
+   "Wisła Płock",
+   "Wisłoka Dębica"
   ]
  },
  "Miedź Legnica": {
@@ -1368,7 +1832,29 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Dozamet Nowa Sól",
    "Polmo Kożuchów",
    "Czarni II Żagań",
-   "Korona II Kożuchów"
+   "Korona II Kożuchów",
+   "Arka Gdynia",
+   "Chojnowianka Chojnów",
+   "Cracovia",
+   "GKS 62 Jastrzębie",
+   "GKS Tychy",
+   "Górnik Polkowice",
+   "Górnik Zabrze",
+   "KKS 1925 Kalisz",
+   "Lech Poznań",
+   "Lechia Dzierżoniów",
+   "Legia Warszawa",
+   "Pelikan Łowicz",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Szczecin",
+   "Polonia Bytom",
+   "Polonia-Stal Świdnica",
+   "Radomiak Radom",
+   "Sandecja Nowy Sącz",
+   "Stal Mielec",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Zawisza Bydgoszcz"
   ]
  },
  "Puszcza Niepołomice": {
@@ -1394,7 +1880,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Góral Żywiec",
    "Gryf Wejherowo",
    "Zagłębie Lubin (układ)",
-   "Zagłębie Lubin"
+   "Zagłębie Lubin",
+   "Góral 1956 Żywiec"
   ],
   "fanklub": [
    "FANKLUB Cieszyn",
@@ -1414,7 +1901,29 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Lechia Gdańsk",
    "Legia Warszawa",
    "Stilon Gorzów Wielkopolski",
-   "Chemik Kędzierzyn-Koźle"
+   "Chemik Kędzierzyn-Koźle",
+   "Chojniczanka Chojnice",
+   "Chrobry Głogów",
+   "Concordia Knurów",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "JKS 1909 Jarosław",
+   "Karkonosze Jelenia Góra",
+   "Kotwica Kołobrzeg",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Siedlce",
+   "Pogoń Szczecin",
+   "ROW 1964 Rybnik",
+   "Raków Częstochowa",
+   "Ruch Radzionków",
+   "Stal Stalowa Wola",
+   "Stomil Olsztyn",
+   "Szombierki Bytom",
+   "Wisła Kraków",
+   "Wisłoka Dębica",
+   "Śląsk Wrocław"
   ],
   "flagi": [
    "PB Desperados",
@@ -1446,7 +1955,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Widzew Łódź",
    "Broń Radom",
-   "Polonia Warszawa"
+   "Polonia Warszawa",
+   "Motor Lublin",
+   "Ruch Chorzów",
+   "Unia Skierniewice"
   ]
  },
  "Odra Opole": {
@@ -1529,7 +2041,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisła Kraków",
    "Włókniarz Kietrz",
    "Start II Namysłów",
-   "GLKS Kietrz"
+   "GLKS Kietrz",
+   "Concordia Knurów",
+   "ŁKS Łódź"
   ]
  },
  "Stal Rzeszów": {
@@ -1569,7 +2083,25 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Czuwaj Przemyśl",
    "Stal Sanok",
    "JKS 1909 Jarosław",
-   "Resovia"
+   "Resovia",
+   "Chełmianka Chełm",
+   "Cracovia",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Górnik Zabrze",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Lech Poznań",
+   "Miedź Legnica",
+   "Sandecja Nowy Sącz",
+   "Tarnovia Tarnów",
+   "Unia Tarnów",
+   "Wisła Kraków",
+   "Wisła Płock",
+   "Zagłębie Sosnowiec",
+   "Zawisza Bydgoszcz",
+   "Śląsk Wrocław"
   ]
  },
  "Stal Mielec": {
@@ -1592,7 +2124,21 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisłoka Dębica",
    "Stal Rzeszów",
    "Karpaty Krosno",
-   "JKS 1909 Jarosław"
+   "JKS 1909 Jarosław",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "Legia Warszawa",
+   "Miedź Legnica",
+   "Pogoń Szczecin",
+   "ROW 1964 Rybnik",
+   "Radomiak Radom",
+   "Resovia",
+   "Stomil Olsztyn",
+   "Unia Tarnów",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Pogoń Siedlce": {
@@ -1613,7 +2159,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Motor Lublin",
    "Polonia Warszawa",
    "Górnik Łęczna",
-   "Chełmianka Chełm"
+   "Chełmianka Chełm",
+   "Arka Gdynia",
+   "Avia Świdnik",
+   "Polonia Bytom",
+   "Ruch Chorzów",
+   "Wisła Płock"
   ]
  },
  "Lechia Gdańsk": {
@@ -1687,7 +2238,25 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Zabrze",
    "Zatoka Braniewo",
    "Stilon Gorzów Wielkopolski",
-   "Odra Opole"
+   "Odra Opole",
+   "Wikęd Luzino",
+   "GKS Tychy",
+   "Górnik Wałbrzych",
+   "KKS 1925 Kalisz",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Orkan Rumia MKS",
+   "Pelikan Łowicz",
+   "Piast Człuchów",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Lębork",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Rodło Kwidzyn",
+   "Sandecja Nowy Sącz",
+   "Stal Stalowa Wola",
+   "Stolem Gniewino",
+   "Zagłębie Sosnowiec",
+   "ŁKS Łódź"
   ]
  },
  "Arka Gdynia": {
@@ -1775,7 +2344,36 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Olimpia Elbląg",
    "Stomil Olsztyn",
    "Jeziorak Iława",
-   "DKS Dobre Miasto"
+   "DKS Dobre Miasto",
+   "Żuławy Nowy Dwór Gdański",
+   "BKS Stal Bielsko-Biała",
+   "Brda Przechlewo",
+   "Bytovia Bytów",
+   "Chrobry Głogów",
+   "Elana Toruń",
+   "Flota Świnoujście",
+   "GKS Katowice",
+   "Grom Nowy Staw",
+   "Górnik Zabrze",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "KKS 1925 Kalisz",
+   "KP Starogard Gdański",
+   "Korona Kielce",
+   "Kotwica Kołobrzeg",
+   "Miedź Legnica",
+   "Moto Jelcz Oława",
+   "Pelikan Łowicz",
+   "Piast Gliwice",
+   "Pogoń Siedlce",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Raków Częstochowa",
+   "Rodło Kwidzyn",
+   "Ruch Chorzów",
+   "Stal Stalowa Wola",
+   "Unia Tarnów",
+   "Widzew Łódź"
   ]
  },
  "Bruk-Bet Termalica Nieciecza": {
@@ -1799,12 +2397,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Olimpia Grudziądz",
    "Świt Nowy Dwór Mazowiecki",
    "Mazowsze Grójec",
-   "Victoria Sulejówek"
+   "Victoria Sulejówek",
+   "GKS Katowice",
+   "Legia Warszawa",
+   "Pogoń Grodzisk Mazowiecki",
+   "Stomil Olsztyn"
   ]
  },
  "Warta Poznań": {
   "ultras": [
    "Ultras Warta"
+  ],
+  "kosy": [
+   "KKS 1925 Kalisz"
   ]
  },
  "Podbeskidzie Bielsko-Biała": {
@@ -1827,7 +2432,22 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zagłębie Sosnowiec",
    "BKS Stal Bielsko-Biała",
    "Znicz Pruszków",
-   "Odra Opole"
+   "Odra Opole",
+   "Beskid Andrychów",
+   "GKS 62 Jastrzębie",
+   "Góral 1956 Żywiec",
+   "Lechia Gdańsk",
+   "MRKS Czechowice-Dziedzice",
+   "Miedź Legnica",
+   "Olimpia Elbląg",
+   "Olimpia Grudziądz",
+   "Piast Gliwice",
+   "Polonia Bytom",
+   "Rekord Bielsko-Biała",
+   "Resovia",
+   "Ruch Chorzów",
+   "Unia Oświęcim",
+   "Wisła Kraków"
   ],
   "flagi": [
    "Wiecznie Młodzi",
@@ -1842,6 +2462,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Ultras Wiecznie Młodzi",
    "1995",
    "Górale Podbeskidzia"
+  ],
+  "zgody": [
+   "Ruch Radzionków"
   ]
  },
  "Olimpia Grudziądz": {
@@ -1871,7 +2494,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Skierniewice",
    "Unia Wąbrzeźno",
    "Włocłavia Włocławek",
-   "Sokół Ostróda"
+   "Sokół Ostróda",
+   "Chełmianka Chełm",
+   "Gryf Słupsk",
+   "Podbeskidzie Bielsko-Biała",
+   "Widzew Łódź"
   ]
  },
  "Sandecja Nowy Sącz": {
@@ -1895,7 +2522,33 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Tarnów",
    "Okocimski KS Brzesko",
    "Wisłoka Dębica",
-   "Podhale Nowy Targ"
+   "Podhale Nowy Targ",
+   "BKS Stal Bielsko-Biała",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "Hutnik Kraków",
+   "Kolejarz Stróże",
+   "Lechia Gdańsk",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Olimpia Elbląg",
+   "Piast Gliwice",
+   "Pogoń Szczecin",
+   "Radomiak Radom",
+   "Raków Częstochowa",
+   "Resovia",
+   "Ruch Chorzów",
+   "Siarka Tarnobrzeg",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Stomil Olsztyn",
+   "Unia Oświęcim",
+   "Widzew Łódź",
+   "Wisła Płock",
+   "Zagłębie Sosnowiec",
+   "Śląsk Wrocław"
   ]
  },
  "Podhale Nowy Targ": {
@@ -1910,6 +2563,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Cracovia",
    "Czuwaj Przemyśl",
    "Unia Oświęcim"
+  ],
+  "zgody": [
+   "Stoczniowiec Gdańsk"
   ]
  },
  "Chojniczanka Chojnice": {
@@ -1920,7 +2576,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "KP Starogard Gdański",
    "Gryf Słupsk",
    "Wierzyca Pelplin",
-   "Wierzyca Pelplin (układ)"
+   "Wierzyca Pelplin (układ)",
+   "Moto Jelcz Oława"
   ],
   "fanklub": [
    "FANKLUB Brusy",
@@ -1935,7 +2592,26 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Olimpia Grudziądz",
    "Pogoń Lębork",
    "Stolem Gniewino",
-   "Odra Opole"
+   "Odra Opole",
+   "Brda Rytel",
+   "Myśliwiec Tuchomie",
+   "Bałtyk Gdynia",
+   "Czarni Czarne",
+   "Elana Toruń",
+   "Gryf Wejherowo",
+   "Gwardia Koszalin",
+   "KKS 1925 Kalisz",
+   "Kaszubia Kościerzyna",
+   "Legia Warszawa",
+   "Olimpia Elbląg",
+   "Orkan Rumia MKS",
+   "Piast Człuchów",
+   "Polonia Bytom",
+   "Ruch Chorzów",
+   "Widzew Łódź",
+   "Wielim Szczecinek",
+   "Wisła Kraków",
+   "Zawisza Bydgoszcz"
   ]
  },
  "Stal Stalowa Wola": {
@@ -1978,7 +2654,31 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "JKS 1909 Jarosław",
    "Resovia",
    "Wisłoka Dębica",
-   "Odra Opole"
+   "Odra Opole",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "Cracovia",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Gwardia Koszalin",
+   "Górnik Zabrze",
+   "Jagiellonia Białystok",
+   "Lech Poznań",
+   "Lechia Gdańsk",
+   "Legia Warszawa",
+   "Miedź Legnica",
+   "Polonia Bytom",
+   "ROW 1964 Rybnik",
+   "Radomiak Radom",
+   "Sandecja Nowy Sącz",
+   "Stomil Olsztyn",
+   "Tarnovia Tarnów",
+   "Unia Tarnów",
+   "Wisła Płock",
+   "Zagłębie Sosnowiec",
+   "Zawisza Bydgoszcz",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ]
  },
  "Hutnik Kraków": {
@@ -2014,7 +2714,21 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "KSZO Ostrowiec Świętokrzyski",
    "Korona Kielce",
    "Resovia",
-   "BKS Bochnia"
+   "BKS Bochnia",
+   "Avia Świdnik",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "Kotwica Kołobrzeg",
+   "Legia Warszawa",
+   "Olimpia Elbląg",
+   "ROW 1964 Rybnik",
+   "Ruch Chorzów",
+   "Sandecja Nowy Sącz",
+   "Siarka Tarnobrzeg",
+   "Widzew Łódź",
+   "Wisłoka Dębica"
   ]
  },
  "Resovia": {
@@ -2049,7 +2763,25 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Elana Toruń",
    "Polonia Przemyśl",
    "Hutnik Kraków",
-   "Radomiak Radom"
+   "Radomiak Radom",
+   "Avia Świdnik",
+   "Cracovia",
+   "GKS 62 Jastrzębie",
+   "GKS Tychy",
+   "Hetman Zamość",
+   "Jagiellonia Białystok",
+   "KKS 1925 Kalisz",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "Olimpia Elbląg",
+   "Podbeskidzie Bielsko-Biała",
+   "Raków Częstochowa",
+   "Sandecja Nowy Sącz",
+   "Stal Mielec",
+   "Tarnovia Tarnów",
+   "Wisła Kraków",
+   "Wisła Płock",
+   "ŁKS Łódź"
   ]
  },
  "Górnik Łęczna": {
@@ -2067,7 +2799,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Avia Świdnik",
    "Stal Stalowa Wola",
    "Podlasie Biała Podlaska",
-   "Pogoń Siedlce"
+   "Pogoń Siedlce",
+   "Arka Gdynia",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "Korona Kielce",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "Pogoń Szczecin",
+   "Radomiak Radom",
+   "Ruch Chorzów",
+   "Stal Rzeszów",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Świt Nowy Dwór Mazowiecki"
   ]
  },
  "Znicz Pruszków": {
@@ -2082,7 +2827,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Polonia Warszawa",
    "Wisła Płock",
-   "Podbeskidzie Bielsko-Biała"
+   "Podbeskidzie Bielsko-Biała",
+   "Motor Lublin"
   ]
  },
  "GKS Tychy": {
@@ -2119,7 +2865,27 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Widzew Łódź",
    "Wisła Kraków",
    "Legia Warszawa",
-   "Radomiak Radom"
+   "Radomiak Radom",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "KKS 1925 Kalisz",
+   "Kotwica Kołobrzeg",
+   "Lechia Gdańsk",
+   "MKS Kluczbork",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Olimpia Elbląg",
+   "Piast Gliwice",
+   "Pogoń Szczecin",
+   "ROW 1964 Rybnik",
+   "Resovia",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Stoczniowiec Gdańsk",
+   "Stomil Olsztyn",
+   "Unia Oświęcim",
+   "Unia Tarnów",
+   "Śląsk Wrocław"
   ],
   "flagi": [
    "Górny Śląsk GKS Tychy",
@@ -2183,7 +2949,21 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Wąbrzeźno",
    "Wisła Płock",
    "Stomil Olsztyn",
-   "Wisła Nowe"
+   "Wisła Nowe",
+   "Bałtyk Gdynia",
+   "Chojniczanka Chojnice",
+   "KKS 1925 Kalisz",
+   "Kotwica Kołobrzeg",
+   "MKS Myszków",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Pogoń Szczecin",
+   "Radomiak Radom",
+   "Sparta Brodnica",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Zagłębie Sosnowiec",
+   "Śląsk Wrocław"
   ]
  },
  "Lechia Zielona Góra": {
@@ -2210,7 +2990,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Łęczna",
    "Chełmianka Chełm",
    "Orlęta Radzyń Podlaski",
-   "Hetman Zamość"
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "JKS 1909 Jarosław",
+   "Legia Warszawa",
+   "Podlasie Biała Podlaska",
+   "Pogoń Siedlce",
+   "Radomiak Radom",
+   "Resovia",
+   "Siarka Tarnobrzeg",
+   "Wisłoka Dębica",
+   "Śląsk Wrocław"
   ]
  },
  "Elana Toruń": {
@@ -2224,7 +3014,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "zgody": [
    "Widzew Łódź",
    "KS Myszków",
-   "KKS 1925 Kalisz"
+   "KKS 1925 Kalisz",
+   "MKS Myszków"
   ],
   "fanklub": [
    "FANKLUB Aleksandrów Kujawski",
@@ -2262,7 +3053,42 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Victoria Koronowo",
    "Gopło Kruszwica",
    "Unia Janikowo",
-   "Odra Opole"
+   "Odra Opole",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "Bałtyk Gdynia",
+   "Chełmianka Chełm",
+   "Chojniczanka Chojnice",
+   "Concordia Knurów",
+   "Cracovia",
+   "Flota Świnoujście",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Gryf Słupsk",
+   "Gwardia Koszalin",
+   "Góral 1956 Żywiec",
+   "Górnik Wałbrzych",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "JKS 1909 Jarosław",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Korona Kielce",
+   "Legia Warszawa",
+   "Olimpia Elbląg",
+   "Pogoń Lębork",
+   "Polonia Bytom",
+   "Polonia Środa Wielkopolska",
+   "ROW 1964 Rybnik",
+   "Radomiak Radom",
+   "Sandecja Nowy Sącz",
+   "Siarka Tarnobrzeg",
+   "Tarnovia Tarnów",
+   "Wielim Szczecinek",
+   "Wisła Płock",
+   "Wisłoka Dębica",
+   "Zagłębie Sosnowiec",
+   "Śląsk Wrocław"
   ]
  },
  "Bałtyk Gdynia": {
@@ -2275,7 +3101,22 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Arka Gdynia",
    "Kaszubia Kościerzyna",
-   "Stolem Gniewino"
+   "Stolem Gniewino",
+   "Cassubian AP",
+   "Sokół Bożepole Wielkie",
+   "Wikęd Luzino",
+   "Chojniczanka Chojnice",
+   "Elana Toruń",
+   "Gryf Słupsk",
+   "Gryf Wejherowo",
+   "Gwardia Koszalin",
+   "Jantar Ustka",
+   "KP Starogard Gdański",
+   "Kotwica Kołobrzeg",
+   "Orkan Rumia MKS",
+   "Piast Człuchów",
+   "Pogoń Lębork",
+   "Zawisza Bydgoszcz"
   ]
  },
  "Gryf Słupsk": {
@@ -2299,7 +3140,16 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "KKS 1925 Kalisz",
    "Pogoń Lębork",
    "Pogoń Szczecin",
-   "Zawisza Bydgoszcz"
+   "Zawisza Bydgoszcz",
+   "Bałtyk Gdynia",
+   "Błękitni Stargard",
+   "Czarni Czarne",
+   "Elana Toruń",
+   "Kaszubia Kościerzyna",
+   "Olimpia Grudziądz",
+   "Orkan Rumia MKS",
+   "Piast Człuchów",
+   "Wielim Szczecinek"
   ]
  },
  "Kotwica Kołobrzeg": {
@@ -2320,7 +3170,24 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Gryf Wejherowo",
    "Gwardia Koszalin",
    "Noteć Inowrocław",
-   "Stilon Gorzów Wielkopolski"
+   "Stilon Gorzów Wielkopolski",
+   "Arka Gdynia",
+   "Bałtyk Gdynia",
+   "Cracovia",
+   "GKS Tychy",
+   "Górnik Wałbrzych",
+   "Hutnik Kraków",
+   "Iskra Białogard",
+   "Kaszubia Kościerzyna",
+   "Lech Poznań",
+   "Motor Lublin",
+   "Pogoń Lębork",
+   "Polonia Bytom",
+   "Raków Częstochowa",
+   "Wielim Szczecinek",
+   "Zagłębie Sosnowiec",
+   "Zawisza Bydgoszcz",
+   "ŁKS Łódź"
   ]
  },
  "Unia Tarnów": {
@@ -2350,7 +3217,25 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Miedź Legnica",
    "Sandecja Nowy Sącz",
    "Tarnovia Tarnów",
-   "Wisłoka Dębica"
+   "Wisłoka Dębica",
+   "Arka Gdynia",
+   "BKS Stal Bielsko-Biała",
+   "Chełmianka Chełm",
+   "GKS Tychy",
+   "Górnik Zabrze",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "Motor Lublin",
+   "Okocimski KS Brzesko",
+   "Polonia Warszawa",
+   "ROW 1964 Rybnik",
+   "Raków Częstochowa",
+   "Stal Mielec",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Zagłębie Sosnowiec",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ]
  },
  "Gwardia Koszalin": {
@@ -2363,7 +3248,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "Arka Gdynia",
-   "Gryf Wejherowo"
+   "Gryf Wejherowo",
+   "Kaszubia Kościerzyna"
   ],
   "kosy": [
    "Energetyk Gryfino",
@@ -2377,7 +3263,26 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Sokół Karlino",
    "Spójnia Świdwin",
    "Darłovia Darłowo",
-   "Stilon Gorzów Wielkopolski"
+   "Stilon Gorzów Wielkopolski",
+   "Bałtyk Gdynia",
+   "Chojniczanka Chojnice",
+   "Chrobry Głogów",
+   "Dąb Dębno",
+   "Elana Toruń",
+   "GKS Katowice",
+   "Gryf Kamień Pomorski",
+   "Jantar Ustka",
+   "KKS 1925 Kalisz",
+   "Legia Warszawa",
+   "Radomiak Radom",
+   "Rega Trzebiatów",
+   "Ruch Chorzów",
+   "Sparta Gryfice",
+   "Stal Stalowa Wola",
+   "Widzew Łódź",
+   "Wielim Szczecinek",
+   "ŁKS Łomża",
+   "Świt Szczecin"
   ]
  },
  "Pogoń Lębork": {
@@ -2401,7 +3306,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Chojniczanka Chojnice",
    "Gryf Słupsk",
    "Gryf Wejherowo",
-   "Gwardia Koszalin"
+   "Gwardia Koszalin",
+   "Bałtyk Gdynia",
+   "Czarni Pruszcz Gdański",
+   "Elana Toruń",
+   "Grom Nowy Staw",
+   "Jantar Ustka",
+   "KP Starogard Gdański",
+   "Kotwica Kołobrzeg",
+   "Lechia Gdańsk",
+   "Polonia Bydgoszcz",
+   "Ruch Chorzów",
+   "Stomil Olsztyn",
+   "Widzew Łódź"
   ]
  },
  "Polonia Bydgoszcz": {
@@ -2429,7 +3346,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zawisza Bydgoszcz",
    "ŁKS Łódź",
    "Pogoń Mogilno",
-   "Chełminianka Chełmno"
+   "Chełminianka Chełmno",
+   "Olimpia Elbląg",
+   "Pogoń Lębork"
   ]
  },
  "Flota Świnoujście": {
@@ -2460,7 +3379,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Energetyk Gryfino",
    "Odra Chojna",
    "Stilon Gorzów Wielkopolski",
-   "Wybrzeże Rewalskie Rewal"
+   "Wybrzeże Rewalskie Rewal",
+   "Arka Gdynia",
+   "Dąb Dębno",
+   "Elana Toruń",
+   "KKS 1925 Kalisz",
+   "Pogoń Barlinek",
+   "Pogoń Szczecin",
+   "Rega Trzebiatów",
+   "Stolem Gniewino",
+   "Widzew Łódź",
+   "Świt Szczecin"
   ]
  },
  "Pomezania Malbork": {
@@ -2468,12 +3397,16 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Malborscy Lechiści"
   ],
   "zgody": [
-   "Gryf Słupsk"
+   "Gryf Słupsk",
+   "Żuławy Nowy Dwór Gdański"
   ],
   "kosy": [
    "Arka Gdynia",
    "Rodło Kwidzyn",
-   "Olimpia Elbląg"
+   "Olimpia Elbląg",
+   "Czarni Czarne",
+   "Gryf Wejherowo",
+   "Kaszubia Kościerzyna"
   ]
  },
  "Tarnovia Tarnów": {
@@ -2491,7 +3424,16 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisła Kraków",
    "BKS Bochnia",
    "Orzeł Dębno",
-   "Wisła Szczucin"
+   "Wisła Szczucin",
+   "Elana Toruń",
+   "KKS 1925 Kalisz",
+   "Kolejarz Stróże",
+   "Legia Warszawa",
+   "Resovia",
+   "Ruch Chorzów",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Widzew Łódź"
   ]
  },
  "Goplania Inowrocław": {
@@ -2510,7 +3452,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Wąbrzeźno",
    "Chełminianka Chełmno",
    "Pałuczanka Żnin",
-   "Notecianka Pakość"
+   "Notecianka Pakość",
+   "Cuiavia Inowrocław"
   ],
   "zgody": [
    "Czarni Nakło nad Notecią"
@@ -2542,7 +3485,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "Legia Chełmża",
-   "Mławska Wiara"
+   "Mławska Wiara",
+   "Mławianka Mława"
   ],
   "kosy": [
    "Elana Toruń",
@@ -2556,7 +3500,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pałuczanka Żnin",
    "Gopło Kruszwica",
    "Notecianka Pakość",
-   "Unia Janikowo"
+   "Unia Janikowo",
+   "Polonia Warszawa",
+   "Zawisza Bydgoszcz"
   ]
  },
  "Włocłavia Włocławek": {
@@ -2578,7 +3524,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Sparta Brodnica",
    "Widzew Łódź",
    "Wisła Kraków",
-   "Wisła Dobrzyń nad Wisłą"
+   "Wisła Dobrzyń nad Wisłą",
+   "KKS 1925 Kalisz",
+   "Unia Gniewkowo"
   ]
  },
  "GKM Grudziądz": {
@@ -2621,7 +3569,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Victoria Koronowo",
    "Pałuczanka Żnin",
    "Gopło Kruszwica",
-   "Unia Janikowo"
+   "Unia Janikowo",
+   "Drwęca Nowe Miasto Lubawskie",
+   "Polonia Warszawa"
   ]
  },
  "Unia Wąbrzeźno": {
@@ -2681,7 +3631,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "zgody": [
    "Gryf Wejherowo",
    "Wisła Tczew",
-   "Orkan Rumia MKS"
+   "Orkan Rumia MKS",
+   "Gwardia Koszalin"
   ],
   "fanklub": [
    "FC Kościerzyna (Arka Gdynia)"
@@ -2691,7 +3642,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Bytovia Bytów",
    "Cartusia Kartuzy",
    "KP Starogard Gdański",
-   "Lechia Gdańsk"
+   "Lechia Gdańsk",
+   "KS Bytów",
+   "Wietcisa Skarszewy",
+   "Chojniczanka Chojnice",
+   "Gryf Słupsk",
+   "Kotwica Kołobrzeg",
+   "Pomezania Malbork",
+   "Rodło Kwidzyn",
+   "Żuławy Nowy Dwór Gdański"
   ]
  },
  "KP Starogard Gdański": {
@@ -2704,7 +3663,14 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Kaszubia Kościerzyna",
    "Zawisza Bydgoszcz",
-   "Unia Janikowo"
+   "Unia Janikowo",
+   "Arka Gdynia",
+   "Bałtyk Gdynia",
+   "Gryf Wejherowo",
+   "Olimpia Elbląg",
+   "Pogoń Lębork",
+   "Rodło Kwidzyn",
+   "Stolem Gniewino"
   ]
  },
  "Odra Chojna": {
@@ -2721,7 +3687,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Flota Świnoujście",
    "Gwardia Koszalin",
    "Olimp Złocieniec",
-   "Stilon Gorzów Wielkopolski"
+   "Stilon Gorzów Wielkopolski",
+   "Błękitni Stargard",
+   "Mieszko Mieszkowice"
   ]
  },
  "Apator Toruń": {
@@ -2754,7 +3722,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Cracovia",
    "Okocimski KS Brzesko",
    "Sandecja Nowy Sącz",
-   "Tarnovia Tarnów"
+   "Tarnovia Tarnów",
+   "JKS 1909 Jarosław",
+   "Motor Lublin",
+   "Siarka Tarnobrzeg",
+   "Wisłoka Dębica"
   ]
  },
  "Beskid Andrychów": {
@@ -2770,7 +3742,16 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Oświęcim",
    "Unia Tarnów",
    "Wisła Kraków",
-   "BKS Bochnia"
+   "BKS Bochnia",
+   "Cracovia",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "MKS Fablok Chrzanów",
+   "Podbeskidzie Bielsko-Biała",
+   "ROW 1964 Rybnik",
+   "Ruch Chorzów",
+   "Skawa Wadowice",
+   "Victoria 1918 Jaworzno"
   ]
  },
  "Unia Oświęcim": {
@@ -2781,12 +3762,25 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Oświęcim Hooligans"
   ],
   "zgody": [
-   "Hejnał Kęty"
+   "Hejnał Kęty",
+   "KKS 1925 Kalisz"
   ],
   "kosy": [
    "Beskid Andrychów",
    "Podhale Nowy Targ",
-   "MKS Libiąż"
+   "MKS Libiąż",
+   "BKS Stal Bielsko-Biała",
+   "Concordia Knurów",
+   "Cracovia",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Górnik Zabrze",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "Motor Lublin",
+   "Podbeskidzie Bielsko-Biała",
+   "Sandecja Nowy Sącz",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Rodło Kwidzyn": {
@@ -2797,7 +3791,14 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Olimpia Grudziądz",
    "Pogoń Prabuty",
    "Pomezania Malbork",
-   "Wisła Nowe"
+   "Wisła Nowe",
+   "Wietcisa Skarszewy",
+   "Arka Gdynia",
+   "Grom Nowy Staw",
+   "KP Starogard Gdański",
+   "Kaszubia Kościerzyna",
+   "Lechia Gdańsk",
+   "Widzew Łódź"
   ]
  },
  "Gryf Wejherowo": {
@@ -2813,7 +3814,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Gryf Słupsk",
    "Kotwica Kołobrzeg",
    "Lechia Gdańsk",
-   "Pogoń Lębork"
+   "Pogoń Lębork",
+   "Bałtyk Gdynia",
+   "Bytovia Bytów",
+   "Cartusia Kartuzy",
+   "Chojniczanka Chojnice",
+   "Czarni Pruszcz Gdański",
+   "Grom Nowy Staw",
+   "KP Starogard Gdański",
+   "Pomezania Malbork"
   ]
  },
  "Orkan Rumia MKS": {
@@ -2825,7 +3834,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "Gryf Wejherowo",
-   "Kaszubia Kościerzyna"
+   "Kaszubia Kościerzyna",
+   "Orlęta Reda"
+  ],
+  "kosy": [
+   "Bałtyk Gdynia",
+   "Cartusia Kartuzy",
+   "Chojniczanka Chojnice",
+   "Gryf Słupsk",
+   "Lechia Gdańsk"
   ]
  },
  "Start Pruszcz": {
@@ -2858,7 +3875,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Olimp Złocieniec",
    "Osadnik Myślibórz",
-   "Stilon Gorzów Wielkopolski"
+   "Stilon Gorzów Wielkopolski",
+   "Flota Świnoujście",
+   "Gwardia Koszalin",
+   "Sarmata Dobra"
   ]
  },
  "Pogoń Barlinek": {
@@ -2873,13 +3893,28 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Olimp Złocieniec",
    "Osadnik Myślibórz",
-   "Stilon Gorzów Wielkopolski"
+   "Stilon Gorzów Wielkopolski",
+   "Błękitni Stargard",
+   "Flota Świnoujście",
+   "Orzeł Wałcz",
+   "Sarmata Dobra"
   ]
  },
  "Rega Trzebiatów": {
   "ultras": [
    "MO '14",
    "Fanatycy Regi"
+  ],
+  "kosy": [
+   "Błękitni Stargard",
+   "Flota Świnoujście",
+   "Gwardia Koszalin",
+   "Sarmata Dobra",
+   "Vineta Wolin"
+  ],
+  "zgody": [
+   "Chrobry Drzonowo",
+   "Wybrzeże Rewalskie Rewal"
   ]
  },
  "Okocimski KS Brzesko": {
@@ -2891,7 +3926,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Glinik Gorlice",
    "Podhale Nowy Targ",
    "Sandecja Nowy Sącz",
-   "Tarnovia Tarnów"
+   "Tarnovia Tarnów",
+   "Unia Tarnów",
+   "Wisła Szczucin"
   ],
   "fanklub": [
    "FANKLUB Jasień"
@@ -2904,12 +3941,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "zgody": [
    "Fablok Chrzanów",
    "MKS Fablok Chrzanów"
+  ],
+  "kosy": [
+   "Beskid Andrychów"
   ]
  },
  "MKS Fablok Chrzanów": {
   "zgody": [
    "Victoria Jaworzno",
    "Victoria 1918 Jaworzno"
+  ],
+  "kosy": [
+   "Beskid Andrychów",
+   "Cracovia",
+   "KS Chełmek"
   ]
  },
  "Garbarnia Kraków": {
@@ -2922,7 +3967,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pogoń Ultras'17"
   ],
   "zgody": [
-   "Spartak Wielkanoc"
+   "Spartak Wielkanoc",
+   "Wierchy Rabka-Zdrój"
+  ],
+  "kosy": [
+   "Orzeł Iwanowice",
+   "Wisła Kraków"
   ]
  },
  "KKS 1925 Kalisz": {
@@ -2932,7 +3982,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "zgody": [
    "Elana Toruń",
    "Kotwica Kołobrzeg",
-   "Widzew Łódź"
+   "Widzew Łódź",
+   "Unia Oświęcim"
   ],
   "kosy": [
    "Lech Poznań",
@@ -2940,7 +3991,38 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Motor Lublin",
    "Ostrovia Ostrów Wielkopolski",
    "Astra Krotoszyn",
-   "Gryf Słupsk"
+   "Gryf Słupsk",
+   "Arka Gdynia",
+   "Chełmianka Chełm",
+   "Chojniczanka Chojnice",
+   "Concordia Knurów",
+   "Cracovia",
+   "Flota Świnoujście",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Gwardia Koszalin",
+   "Górnik Zabrze",
+   "JKS 1909 Jarosław",
+   "Lechia Gdańsk",
+   "Legia Warszawa",
+   "Miedź Legnica",
+   "Olimpia Elbląg",
+   "Polonia Środa Wielkopolska",
+   "ROW 1964 Rybnik",
+   "Resovia",
+   "Siarka Tarnobrzeg",
+   "Stolem Gniewino",
+   "Stomil Olsztyn",
+   "Tarnovia Tarnów",
+   "Unia Janikowo",
+   "Victoria Września",
+   "Warta Poznań",
+   "Włocłavia Włocławek",
+   "Zagłębie Sosnowiec",
+   "Zawisza Bydgoszcz",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ]
  },
  "Bytovia Bytów": {
@@ -2956,7 +4038,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Czarni Słupsk"
   ],
   "kosy": [
-   "Kaszubia Kościerzyna"
+   "Kaszubia Kościerzyna",
+   "Arka Gdynia",
+   "Gryf Wejherowo",
+   "Myśliwiec Tuchomie"
   ]
  },
  "Cartusia Kartuzy": {
@@ -2965,7 +4050,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Duma Kaszub"
   ],
   "kosy": [
-   "Kaszubia Kościerzyna"
+   "Kaszubia Kościerzyna",
+   "Gryf Wejherowo",
+   "Orkan Rumia MKS"
   ]
  },
  "Start Miastko": {
@@ -2975,16 +4062,27 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "KS Bytów"
+  ],
+  "kosy": [
+   "Myśliwiec Tuchomie",
+   "Piast Człuchów"
   ]
  },
  "Piast Człuchów": {
   "zgody": [
    "Gwardia Koszalin",
-   "Myśliwiec Tuchomie"
+   "Myśliwiec Tuchomie",
+   "Orlęta Reda"
   ],
   "kosy": [
    "Gryf Słupsk",
-   "Brda Przechlewo"
+   "Brda Przechlewo",
+   "Start Miastko",
+   "Bałtyk Gdynia",
+   "Chojniczanka Chojnice",
+   "Czarni Czarne",
+   "Lechia Gdańsk",
+   "Wielim Szczecinek"
   ]
  },
  "Unia Gniewkowo": {
@@ -2999,7 +4097,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pogoń Mogilno",
    "Pałuczanka Żnin",
    "Gopło Kruszwica",
-   "Unia Janikowo"
+   "Unia Janikowo",
+   "Noteć Łabiszyn",
+   "Włocłavia Włocławek"
   ]
  },
  "Noteć Czarnków": {
@@ -3008,20 +4108,31 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia Chodzież"
   ],
   "kosy": [
-   "Jarota Jarocin"
+   "Jarota Jarocin",
+   "Grom Nowy Staw",
+   "Orzeł Wałcz"
   ]
  },
  "Błękitni Stargard": {
   "kosy": [
    "Energetyk Gryfino",
-   "Kotwica Kołobrzeg"
+   "Kotwica Kołobrzeg",
+   "Gryf Słupsk",
+   "Kluczevia Stargard",
+   "Odra Chojna",
+   "Pogoń Barlinek",
+   "Pogoń Szczecin",
+   "Rega Trzebiatów"
   ]
  },
  "Iskra Białogard": {
   "kosy": [
    "Sokół Karlino",
    "Spójnia Świdwin",
-   "Darłovia Darłowo"
+   "Darłovia Darłowo",
+   "Kotwica Kołobrzeg",
+   "Pogoń Szczecin",
+   "Wielim Szczecinek"
   ],
   "zgody": [
    "Gryf Polanów"
@@ -3032,11 +4143,16 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "This is Sparta"
   ],
   "zgody": [
-   "Pomorzanin Nowogard"
+   "Pomorzanin Nowogard",
+   "Sowianka Sowno",
+   "Światowid 63 Łobez"
   ],
   "kosy": [
    "Rega Trzebiatów",
-   "Mewa Resko"
+   "Mewa Resko",
+   "Gwardia Koszalin",
+   "Sarmata Dobra",
+   "Wielim Szczecinek"
   ]
  },
  "Olimp Złocieniec": {
@@ -3051,7 +4167,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Odra Chojna",
    "Pogoń Barlinek",
    "Dąb Dębno",
-   "Energetyk Gryfino"
+   "Energetyk Gryfino",
+   "Wielim Szczecinek"
+  ],
+  "zgody": [
+   "Gryf Polanów",
+   "Orzeł Wałcz"
   ]
  },
  "Kolejarz Stróże": {
@@ -3060,7 +4181,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "Grybovia Grybów",
-   "Tarnovia Tarnów"
+   "Tarnovia Tarnów",
+   "Sandecja Nowy Sącz"
   ]
  },
  "Limanovia Limanowa": {
@@ -3085,7 +4207,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Hrubieszów",
    "Podlasie Biała Podlaska",
    "Pogoń Siedlce",
-   "Stal Stalowa Wola"
+   "Stal Stalowa Wola",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "KKS 1925 Kalisz",
+   "Legia Warszawa",
+   "Olimpia Grudziądz",
+   "Pogoń Szczecin",
+   "Radomiak Radom",
+   "Ruch Chorzów",
+   "Stal Rzeszów",
+   "Unia Tarnów",
+   "Wisła Kraków",
+   "Wisłoka Dębica",
+   "Śląsk Wrocław"
   ],
   "fanklub": [
    "FANKLUB Krasnystaw"
@@ -3105,7 +4240,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Radomiak Radom",
    "Hutnik Kraków",
    "Naprzód Jędrzejów",
-   "Star Starachowice"
+   "Star Starachowice",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "Lechia Gdańsk",
+   "Legia Warszawa",
+   "Motor Lublin",
+   "Pelikan Łowicz",
+   "Polonia Warszawa",
+   "Raków Częstochowa",
+   "Ruch Chorzów",
+   "Stal Rzeszów",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Śląsk Wrocław"
   ]
  },
  "Hetman Zamość": {
@@ -3123,7 +4271,23 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Chełmianka Chełm",
    "Łada Biłgoraj",
    "Stal Stalowa Wola",
-   "Podlasie Biała Podlaska"
+   "Podlasie Biała Podlaska",
+   "Arka Gdynia",
+   "Cracovia",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "JKS 1909 Jarosław",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "Polonia Warszawa",
+   "Radomiak Radom",
+   "Resovia",
+   "Ruch Chorzów",
+   "Stal Rzeszów",
+   "Widzew Łódź",
+   "Wisła Kraków"
   ],
   "fanklub": [
    "FANKLUB Szczebrzeszyn",
@@ -3134,6 +4298,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Pogoń Staszów",
    "Star Starachowice"
+  ],
+  "zgody": [
+   "Siarka Tarnobrzeg"
   ]
  },
  "Wisłoka Dębica": {
@@ -3156,7 +4323,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stal Stalowa Wola",
    "Igloopol Dębica",
    "JKS 1909 Jarosław",
-   "Sandecja Nowy Sącz"
+   "Sandecja Nowy Sącz",
+   "Avia Świdnik",
+   "Chełmianka Chełm",
+   "Cracovia",
+   "Elana Toruń",
+   "Glinik Gorlice",
+   "Hutnik Kraków",
+   "MKS Myszków",
+   "Piast Gliwice",
+   "Polonia Bytom",
+   "Ruch Chorzów",
+   "Widzew Łódź",
+   "Wisła Kraków"
   ],
   "fanklub": [
    "FANKLUB Pustków",
@@ -3172,7 +4351,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "KSZO Ostrowiec Świętokrzyski",
    "Star Starachowice",
    "Granat Skarżysko-Kamienna",
-   "Pogoń Staszów"
+   "Pogoń Staszów",
+   "AKS 1947 Busko Zdrój",
+   "MKS Myszków",
+   "Ruch Chorzów",
+   "Widzew Łódź",
+   "Wisła Kraków"
   ],
   "zgody": [
    "Korona Kielce"
@@ -3187,14 +4371,28 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "Wisła Sandomierz",
-   "Wisłoka Dębica"
+   "Wisłoka Dębica",
+   "Czarni Połaniec"
   ],
   "kosy": [
    "Stal Stalowa Wola",
    "Stal Mielec",
    "Stal Rzeszów",
    "Karpaty Krosno",
-   "Podlasie Biała Podlaska"
+   "Podlasie Biała Podlaska",
+   "Avia Świdnik",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "Glinik Gorlice",
+   "Hutnik Kraków",
+   "KKS 1925 Kalisz",
+   "Legia Warszawa",
+   "Ruch Chorzów",
+   "Sandecja Nowy Sącz",
+   "Star Starachowice",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Zagłębie Sosnowiec"
   ],
   "fanklub": [
    "FANKLUB Cmolas",
@@ -3218,7 +4416,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "KSZO Ostrowiec Świętokrzyski",
    "Wisła Sandomierz",
    "Czarni Połaniec",
-   "Naprzód Jędrzejów"
+   "Naprzód Jędrzejów",
+   "Siarka Tarnobrzeg",
+   "ŁKS Łódź"
   ]
  },
  "JKS 1909 Jarosław": {
@@ -3239,7 +4439,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stal Rzeszów",
    "Stal Stalowa Wola",
    "Stal Mielec",
-   "Polonia Przemyśl"
+   "Polonia Przemyśl",
+   "Avia Świdnik",
+   "Elana Toruń",
+   "Glinik Gorlice",
+   "Hetman Zamość",
+   "KKS 1925 Kalisz",
+   "Legia Warszawa",
+   "Motor Lublin",
+   "Pogoń-Sokół Lubaczów",
+   "Polonia Bytom",
+   "Ruch Chorzów",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Podlasie Biała Podlaska": {
@@ -3258,7 +4471,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Siarka Tarnobrzeg",
    "Hetman Zamość",
    "Górnik Łęczna",
-   "Orlęta Łuków"
+   "Orlęta Łuków",
+   "Avia Świdnik",
+   "Jagiellonia Białystok",
+   "Lech Poznań",
+   "MKS Mazur Ełk",
+   "Polonia Warszawa"
   ],
   "fanklub": [
    "FANKLUB Chotyłów",
@@ -3299,7 +4517,24 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "MKS Mazur Ełk",
    "Błękitni Orneta",
    "Zatoka Braniewo",
-   "Odra Opole"
+   "Odra Opole",
+   "Syrena Młynary",
+   "Cracovia",
+   "GKS Tychy",
+   "Jeziorak Iława",
+   "KKS 1925 Kalisz",
+   "Korona Kielce",
+   "Lech Poznań",
+   "Pogoń Lębork",
+   "Pogoń Szczecin",
+   "Polonia Bytom",
+   "Radomiak Radom",
+   "Sandecja Nowy Sącz",
+   "Stal Mielec",
+   "Stal Stalowa Wola",
+   "Unia Skierniewice",
+   "Zagłębie Sosnowiec",
+   "ŁKS Łódź"
   ],
   "fanklub": [
    "FANKLUB Barczewo",
@@ -3373,7 +4608,27 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Sokół Ostróda",
    "Wisła Nowe",
    "DKS Dobre Miasto",
-   "Zatoka Braniewo"
+   "Zatoka Braniewo",
+   "Żuławy Nowy Dwór Gdański",
+   "Chojniczanka Chojnice",
+   "Elana Toruń",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Górnik Zabrze",
+   "Hutnik Kraków",
+   "Jagiellonia Białystok",
+   "KKS 1925 Kalisz",
+   "KP Starogard Gdański",
+   "Lech Poznań",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Szczecin",
+   "Polonia Bydgoszcz",
+   "Polonia Warszawa",
+   "Raków Częstochowa",
+   "Resovia",
+   "Sandecja Nowy Sącz",
+   "Wisła Kraków",
+   "ŁKS Łódź"
   ],
   "fanklub": [
    "FANKLUB Braniewo",
@@ -3459,7 +4714,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Tur Bielsk Podlaski",
    "Ruch Wysokie Mazowieckie",
    "Pogoń Łapy",
-   "Sparta Augustów"
+   "Sparta Augustów",
+   "Gwardia Koszalin",
+   "Legia Warszawa",
+   "Motor Lublin",
+   "Olimpia Zambrów"
   ]
  },
  "MKS Mazur Ełk": {
@@ -3486,7 +4745,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Sparta Augustów",
    "Granica Kętrzyn",
    "Sokół Ostróda",
-   "Mazur Pisz"
+   "Mazur Pisz",
+   "DKS Dobre Miasto",
+   "Legia Warszawa",
+   "Podlasie Biała Podlaska",
+   "Sparta 1951 Szepietowo"
   ]
  },
  "Sokół Ostróda": {
@@ -3525,7 +4788,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Motor Lubawa",
    "Arka Gdynia",
    "Zatoka Braniewo",
-   "Granica Kętrzyn"
+   "Granica Kętrzyn",
+   "Drwęca Nowe Miasto Lubawskie",
+   "Stomil Olsztyn"
   ]
  },
  "Granica Kętrzyn": {
@@ -3549,7 +4814,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Mamry Giżycko",
    "Mrągowia Mrągowo",
    "DKS Dobre Miasto",
-   "Tęcza Biskupiec"
+   "Tęcza Biskupiec",
+   "Jagiellonia Białystok",
+   "Polonia Lidzbark Warmiński"
   ]
  },
  "Warmia Grajewo": {
@@ -3606,7 +4873,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Drwęca Nowe Miasto Lubawskie",
    "Granica Kętrzyn",
    "Zatoka Braniewo",
-   "Czarni Olecko"
+   "Czarni Olecko",
+   "Constract Lubawa",
+   "Polonia Pasłęk"
   ]
  },
  "Drwęca Nowe Miasto Lubawskie": {
@@ -3620,7 +4889,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Sparta Brodnica",
    "Świt Nowy Dwór Mazowiecki",
    "DKS Dobre Miasto",
-   "Unia Susz"
+   "Unia Susz",
+   "Jeziorak Iława",
+   "Legia Chełmża"
   ]
  },
  "Orzeł Kolno": {
@@ -3645,7 +4916,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Podlasie Biała Podlaska"
   ],
   "kosy": [
-   "Polonia Warszawa"
+   "Polonia Warszawa",
+   "Motor Lublin",
+   "Widzew Łódź"
   ]
  },
  "Pelikan Łowicz": {
@@ -3662,7 +4935,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Świt Nowy Dwór Mazowiecki",
    "Legia Warszawa",
-   "Radomiak Radom"
+   "Radomiak Radom",
+   "Arka Gdynia",
+   "Cracovia",
+   "Jagiellonia Białystok",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Lech Poznań",
+   "Lechia Gdańsk",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "ŁKS Łódź",
+   "Śląsk Wrocław"
   ]
  },
  "Świt Nowy Dwór Mazowiecki": {
@@ -3677,7 +4960,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pelikan Łowicz",
    "Unia Skierniewice",
    "Lechia Tomaszów Mazowiecki",
-   "Polonia Warszawa"
+   "Polonia Warszawa",
+   "Górnik Łęczna",
+   "Jagiellonia Białystok",
+   "Wisła Płock"
   ]
  },
  "Tur Bielsk Podlaski": {
@@ -3726,7 +5012,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Mazur Ełk",
    "Orlęta Czyżew",
    "Granica Kętrzyn",
-   "Jagiellonia Białystok"
+   "Jagiellonia Białystok",
+   "MKS Mazur Ełk"
   ]
  },
  "Chełminianka Chełmno": {
@@ -3829,7 +5116,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Sparta Brodnica",
    "KP Starogard Gdański",
    "Pałuczanka Żnin",
-   "Noteć Gębice"
+   "Noteć Gębice",
+   "KKS 1925 Kalisz"
   ]
  },
  "Noteć Inowrocław": {
@@ -3872,7 +5160,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "Wałsza Pieniężno",
-   "Zatoka Braniewo"
+   "Zatoka Braniewo",
+   "Stomil Olsztyn"
   ]
  },
  "GKS Wikielec": {
@@ -3907,7 +5196,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Granica Kętrzyn",
    "Drwęca Nowe Miasto Lubawskie",
    "Arka Gdynia",
-   "Zatoka Braniewo"
+   "Zatoka Braniewo",
+   "MKS Mazur Ełk"
   ]
  },
  "Rominta Gołdap": {
@@ -3951,6 +5241,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stomil Olsztyn",
    "Olimpia Elbląg",
    "Lechia Gdańsk"
+  ],
+  "zgody": [
+   "Orlęta Reda"
   ]
  },
  "Znicz Biała Piska": {
@@ -3968,16 +5261,24 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Młode Gniewino"
   ],
   "zgody": [
-   "Sokół Bożepole Wielkie"
+   "Sokół Bożepole Wielkie",
+   "Cassubian AP"
   ],
   "kosy": [
    "Bałtyk Gdynia",
-   "Chojniczanka Chojnice"
+   "Chojniczanka Chojnice",
+   "Flota Świnoujście",
+   "KKS 1925 Kalisz",
+   "KP Starogard Gdański",
+   "Lechia Gdańsk"
   ]
  },
  "Radunia Stężyca": {
   "ultras": [
    "Raduniacy"
+  ],
+  "kosy": [
+   "Orzeł Gołubie"
   ]
  },
  "Orzeł Dębno": {
@@ -4011,7 +5312,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Okocimski Brzesko",
    "Dąbrovia Dąbrowa Tarnowska",
    "Tuchovia Tuchów",
-   "Polan Żabno"
+   "Polan Żabno",
+   "Okocimski KS Brzesko"
   ]
  },
  "Stilon Gorzów Wielkopolski": {
@@ -4209,7 +5511,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Dozamet Nowa Sól",
    "Rokita Brzeg Dolny",
    "Stilon Gorzów Wielkopolski",
-   "Rokita Brzeg Dolny"
+   "Rokita Brzeg Dolny",
+   "Rokita 1946 Brzeg Dolny"
   ]
  },
  "Polmo Kożuchów": {
@@ -4286,7 +5589,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia Świdnica",
    "Czarni II Żagań",
    "Korona II Kożuchów",
-   "Korona Kożuchów"
+   "Korona Kożuchów",
+   "Polonia-Stal Świdnica"
   ]
  },
  "Stal Jasień": {
@@ -4340,7 +5644,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia Bytom",
    "Górnik Zabrze",
    "Ruch Chorzów",
-   "ROW Rybnik"
+   "ROW Rybnik",
+   "ROW 1964 Rybnik"
   ]
  },
  "MKS Kluczbork": {
@@ -4352,7 +5657,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "Ruch Zdzieszowice",
-   "Ruch Zdzieszowice"
+   "Ruch Zdzieszowice",
+   "GKS Tychy"
   ]
  },
  "Polonia Nysa": {
@@ -4515,12 +5821,53 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "Olimpia Elbląg",
-   "Legia Warszawa"
+   "Legia Warszawa",
+   "BKS Stal Bielsko-Biała"
   ],
   "kosy": [
    "MKS Libiąż",
    "Odra Opole",
-   "GKS Katowice"
+   "GKS Katowice",
+   "Arka Gdynia",
+   "Concordia Knurów",
+   "Cracovia",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "GKS Tychy",
+   "Góral 1956 Żywiec",
+   "Górnik 09 Mysłowice",
+   "Górnik Zabrze",
+   "JKS 1909 Jarosław",
+   "Jagiellonia Białystok",
+   "KKS 1925 Kalisz",
+   "Korona Kielce",
+   "Kotwica Kołobrzeg",
+   "Lech Poznań",
+   "Lechia Gdańsk",
+   "MKS Myszków",
+   "Piast Gliwice",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Szczecin",
+   "Polonia Bytom",
+   "Polonia Warszawa",
+   "ROW 1964 Rybnik",
+   "Ruch Chorzów",
+   "Ruch Radzionków",
+   "Sandecja Nowy Sącz",
+   "Siarka Tarnobrzeg",
+   "Stal Mielec",
+   "Stal Rzeszów",
+   "Stal Stalowa Wola",
+   "Stomil Olsztyn",
+   "Szombierki Bytom",
+   "Unia Oświęcim",
+   "Unia Tarnów",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Wisła Płock",
+   "Zagłębie Lubin",
+   "Zawisza Bydgoszcz",
+   "ŁKS Łódź"
   ],
   "flagi": [
    "Barra Bravas 1997",
@@ -4542,7 +5889,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Faithful Young"
   ],
   "kosy": [
-   "Chrobry Głogów"
+   "Chrobry Głogów",
+   "Karkonosze Jelenia Góra",
+   "Miedź Legnica",
+   "Rokita 1946 Brzeg Dolny"
   ],
   "flagi": [
    "Górnik Polkowice",
@@ -4563,10 +5913,31 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Gladiators ROW Rybnik"
   ],
   "zgody": [
-   "Wisłoka Dębica"
+   "Wisłoka Dębica",
+   "GKS Katowice",
+   "Concordia Knurów"
   ],
   "kosy": [
-   "GKS 62 Jastrzębie"
+   "GKS 62 Jastrzębie",
+   "BKS Stal Bielsko-Biała",
+   "Beskid Andrychów",
+   "Chemik Kędzierzyn-Koźle",
+   "Elana Toruń",
+   "GKS Tychy",
+   "Hutnik Kraków",
+   "KKS 1925 Kalisz",
+   "MKS Myszków",
+   "Piast Gliwice",
+   "Polonia Bytom",
+   "Ruch Chorzów",
+   "Stal Mielec",
+   "Stal Stalowa Wola",
+   "Unia Racibórz",
+   "Unia Tarnów",
+   "WTS Odra Wodzisław Śląski",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Zagłębie Sosnowiec"
   ],
   "flagi": [
    "Gladiators",
@@ -4586,10 +5957,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Młoda Barycz - MB<nowiki>''</nowiki>26"
   ],
   "zgody": [
-   "PKS Wołów"
+   "PKS Wołów",
+   "MKP Wołów",
+   "Piast Żmigród"
   ],
   "kosy": [
-   "Polonia Świdnica"
+   "Polonia Świdnica",
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Polonia-Stal Świdnica"
   ],
   "flagi": [
    "Barycz Sułów - Nie mówię szeptem - Gdy pytają skąd jestem",
@@ -4615,7 +5991,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Carina Gubin",
    "Dozamet Nowa Sól",
    "Carina II Gubin",
-   "Górnik Wałbrzych"
+   "Górnik Wałbrzych",
+   "BKS Bolesławiec",
+   "Chrobry Głogów",
+   "Górnik Polkowice",
+   "Lechia Dzierżoniów",
+   "Legia Warszawa",
+   "Polonia Bytom",
+   "Polonia-Stal Świdnica",
+   "Zagłębie Lubin"
   ],
   "zgody": [
    "Olimpia Kowary"
@@ -4701,7 +6085,36 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "MKS Libiąż",
-   "Odra Opole"
+   "Odra Opole",
+   "Arka Gdynia",
+   "Concordia Knurów",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Góral 1956 Żywiec",
+   "Górnik Zabrze",
+   "Jagiellonia Białystok",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "Podbeskidzie Bielsko-Biała",
+   "Pogoń Szczecin",
+   "Polonia Bytom",
+   "Polonia Warszawa",
+   "ROW 1964 Rybnik",
+   "Ruch Chorzów",
+   "Sandecja Nowy Sącz",
+   "Stal Stalowa Wola",
+   "Unia Oświęcim",
+   "Unia Tarnów",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Zagłębie Lubin",
+   "ŁKS Łódź"
+  ],
+  "zgody": [
+   "Miedź Legnica",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Beskid Skoczów": {
@@ -4713,6 +6126,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Diablo Beskid - Tam gdzie diabeł mówi dobranoc - Official ultras Beskid Skoczów",
    "Spółka Zło - Piekiełko",
    "1923 Beskid Skoczów"
+  ],
+  "kosy": [
+   "CKS Piast Cieszyn",
+   "Tempo Puńców"
   ]
  },
  "Bielawianka Bielawa": {
@@ -4721,6 +6138,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Bielawianie"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Odra Ścinawa",
+   "Polonia-Stal Świdnica",
+   "Zagłębie Lubin"
+  ],
+  "zgody": [
+   "Rokita 1946 Brzeg Dolny",
+   "Moto Jelcz Oława",
+   "Orzeł Ząbkowice Śląskie",
+   "Piast Nowa Ruda"
   ]
  },
  "CKS Czeladź": {
@@ -4738,6 +6168,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Rodowici Zagłębiacy",
    "Osiedle Musiała",
    "United Czeladź"
+  ],
+  "kosy": [
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "MKS Myszków",
+   "Ruch Chorzów",
+   "Ruch Radzionków",
+   "Szombierki Bytom"
+  ],
+  "zgody": [
+   "Górnik Wojkowice"
   ]
  },
  "Chojnowianka Chojnów": {
@@ -4750,7 +6191,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Duma Miasta"
   ],
   "zgody": [
-   "Polmo Kożuchów"
+   "Polmo Kożuchów",
+   "BKS Bolesławiec",
+   "Stal Chocianów"
+  ],
+  "kosy": [
+   "Miedź Legnica"
   ]
  },
  "Concordia Knurów": {
@@ -4763,6 +6209,31 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Sekcja Knurów (h)",
    "Ultras Concordia Knurów (u) Concordia",
    "Concordia"
+  ],
+  "kosy": [
+   "BKS Stal Bielsko-Biała",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "KKS 1925 Kalisz",
+   "Legia Warszawa",
+   "MKS Myszków",
+   "Odra Opole",
+   "Piast Gliwice",
+   "Polonia Bytom",
+   "Raków Częstochowa",
+   "Ruch Chorzów",
+   "Ruch Radzionków",
+   "Szombierki Bytom",
+   "Unia Oświęcim",
+   "Unia Racibórz",
+   "WTS Odra Wodzisław Śląski",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Zagłębie Sosnowiec"
+  ],
+  "zgody": [
+   "ROW 1964 Rybnik",
+   "ŁTS Łabędy"
   ]
  },
  "Szombierki Bytom": {
@@ -4775,6 +6246,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Szombry",
    "Zieloni",
    "GKS"
+  ],
+  "kosy": [
+   "CKS Czeladź",
+   "Concordia Knurów",
+   "Górnik Wojkowice",
+   "Górnik Zabrze",
+   "Polonia Bytom",
+   "Ruch Radzionków",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Grunwald Ruda Śląska": {
@@ -4786,6 +6266,13 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Duma Grunwald",
    "Grunwald 1920",
    "Grunwald 1920 Ruda Śl"
+  ],
+  "kosy": [
+   "Slavia Ruda Śląska",
+   "Wawel Wirek"
+  ],
+  "zgody": [
+   "Urania Ruda Śląska"
   ]
  },
  "Góral 1956 Żywiec": {
@@ -4802,6 +6289,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Góral Ekipa Na Szlaku",
    "Fanatycy Górala Zabłocie",
    "TGŻ – Tylko Góral Żywiec"
+  ],
+  "kosy": [
+   "BKS Stal Bielsko-Biała",
+   "Elana Toruń",
+   "GKS 62 Jastrzębie",
+   "MRKS Czechowice-Dziedzice",
+   "Podbeskidzie Bielsko-Biała",
+   "Ruch Chorzów",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Zagłębie Sosnowiec"
+  ],
+  "zgody": [
+   "Polonia Bytom"
   ]
  },
  "Górnik 09 Mysłowice": {
@@ -4812,6 +6313,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Ultras - KS Górnik 09 Mysłowice",
    "Kocina",
    "Mysłowicka Gieksa"
+  ],
+  "kosy": [
+   "Niwka Sosnowiec",
+   "Ruch Chorzów",
+   "Zagłębie Dąbrowa Górnicza",
+   "Zagłębie Sosnowiec"
   ]
  },
  "Górnik Piaski": {
@@ -4826,6 +6333,13 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Dzielnica Piaski - 41-253",
    "Sekcja Piaski - Wyznawcy Zagłębia",
    "Sekcja Ultras"
+  ],
+  "kosy": [
+   "GKS Katowice",
+   "Ruch Chorzów"
+  ],
+  "zgody": [
+   "RKS Grodziec"
   ]
  },
  "Górnik Wałbrzych": {
@@ -4854,7 +6368,39 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Czarni Żagań",
    "Promień Żary",
    "Czarni II Żagań",
-   "Karkonosze Jelenia Góra"
+   "Karkonosze Jelenia Góra",
+   "Barycz Sułów",
+   "Bielawianka Bielawa",
+   "Chrobry Głogów",
+   "Elana Toruń",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "Kotwica Kołobrzeg",
+   "Kryształ Stronie Śląskie",
+   "Lechia Dzierżoniów",
+   "Lechia Gdańsk",
+   "Legia Warszawa",
+   "MKP Wołów",
+   "Miedź Legnica",
+   "Moto Jelcz Oława",
+   "Motor Lublin",
+   "Nysa Zgorzelec",
+   "Olimpia Kowary",
+   "Orzeł Ząbkowice Śląskie",
+   "Piast Nowa Ruda",
+   "Pogoń Pieszyce",
+   "Polonia Bystrzyca Kłodzka",
+   "Rokita 1946 Brzeg Dolny",
+   "Ruch Chorzów",
+   "Trojan Lądek Zdrój",
+   "Zagłębie Wałbrzych",
+   "Zamek Kamieniec Ząbkowicki",
+   "Śląsk Wrocław"
+  ],
+  "zgody": [
+   "GKS Tychy",
+   "Polonia-Stal Świdnica",
+   "Zawisza Bydgoszcz"
   ]
  },
  "Górnik Wojkowice": {
@@ -4869,6 +6415,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Wojkowice z herbami Zagłębia Dąbrowskiego i Górnika",
    "Wojkowice",
    "Niech ta sztama wiecznie trwa"
+  ],
+  "kosy": [
+   "Szombierki Bytom"
+  ],
+  "zgody": [
+   "CKS Czeladź"
   ]
  },
  "MKS Myszków": {
@@ -4884,6 +6436,27 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Blue Army",
    "Niepokonani",
    "Ś.P. Mijaczów"
+  ],
+  "kosy": [
+   "CKS Czeladź",
+   "Concordia Knurów",
+   "GKS Katowice",
+   "Górnik Zabrze",
+   "Legia Warszawa",
+   "Motor Lublin",
+   "Naprzód Jędrzejów",
+   "ROW 1964 Rybnik",
+   "Raków Częstochowa",
+   "Ruch Radzionków",
+   "Warta Zawiercie",
+   "Wisłoka Dębica",
+   "Zagłębie Sosnowiec",
+   "Zawisza Bydgoszcz",
+   "ŁKS Łódź"
+  ],
+  "zgody": [
+   "Urania Ruda Śląska",
+   "Elana Toruń"
   ]
  },
  "Kryształ Stronie Śląskie": {
@@ -4895,6 +6468,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "K.S Kryształ",
    "Wychowani na SPORTOWEJ",
    "K.S Kryształ Stronie Śl."
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Nysa Kłodzko",
+   "Polonia-Stal Świdnica",
+   "Trojan Lądek Zdrój"
+  ],
+  "zgody": [
+   "Piast Nowa Ruda",
+   "Polonia Bystrzyca Kłodzka"
   ]
  },
  "Lechia Dzierżoniów": {
@@ -4904,6 +6488,27 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Lechia Dzierżoniów 1945 on tour"
+  ],
+  "kosy": [
+   "Barycz Sułów",
+   "Bielawianka Bielawa",
+   "Górnik Wałbrzych",
+   "Karkonosze Jelenia Góra",
+   "Kryształ Stronie Śląskie",
+   "Miedź Legnica",
+   "Moto Jelcz Oława",
+   "Orzeł Ząbkowice Śląskie",
+   "Piast Nowa Ruda",
+   "Piast Żmigród",
+   "Polonia Bystrzyca Kłodzka",
+   "Polonia-Stal Świdnica",
+   "Rokita 1946 Brzeg Dolny",
+   "Zagłębie Lubin",
+   "Zamek Kamieniec Ząbkowicki",
+   "Śląsk Wrocław"
+  ],
+  "zgody": [
+   "Pogoń Pieszyce"
   ]
  },
  "Moto Jelcz Oława": {
@@ -4912,11 +6517,29 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Moja Jest Oława"
+  ],
+  "kosy": [
+   "Arka Gdynia",
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Polonia-Stal Świdnica",
+   "Zagłębie Lubin"
+  ],
+  "zgody": [
+   "Chojniczanka Chojnice",
+   "Bielawianka Bielawa",
+   "Rokita 1946 Brzeg Dolny"
   ]
  },
  "Naprzód Rydułtowy": {
   "ultras": [
    "Torcida Rydułtowy"
+  ],
+  "kosy": [
+   "Górnik Pszów",
+   "Górnik Radlin",
+   "Ruch Chorzów",
+   "Unia Racibórz"
   ]
  },
  "Nysa Zgorzelec": {
@@ -4932,6 +6555,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Nysa 1972",
    "Nysa",
    "Zgorzelec"
+  ],
+  "kosy": [
+   "BKS Bolesławiec",
+   "Górnik Wałbrzych",
+   "Polonia-Stal Świdnica"
   ]
  },
  "WTS Odra Wodzisław Śląski": {
@@ -4955,6 +6583,23 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Kokoszyce",
    "Działalność Zorganizowana",
    "Obecni"
+  ],
+  "zgody": [
+   "Włókniarz Kietrz",
+   "GLKS Kietrz"
+  ],
+  "kosy": [
+   "Stilon Gorzów Wielkopolski",
+   "Chrobry Głogów",
+   "Concordia Knurów",
+   "GKS 62 Jastrzębie",
+   "GKS Katowice",
+   "Górnik Pszów",
+   "Górnik Zabrze",
+   "Piast Gliwice",
+   "ROW 1964 Rybnik",
+   "Ruch Chorzów",
+   "Unia Racibórz"
   ]
  },
  "Odra Ścinawa": {
@@ -4963,6 +6608,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Odra"
+  ],
+  "kosy": [
+   "Bielawianka Bielawa",
+   "Legsad Kościelec",
+   "Rokita 1946 Brzeg Dolny"
+  ],
+  "zgody": [
+   "Odra Chobienia",
+   "Stal Chocianów"
   ]
  },
  "Olimpia Kowary": {
@@ -4976,7 +6630,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Kowary - Śląskiej Wiary"
   ],
   "zgody": [
-   "Karkonosze Jelenia Góra"
+   "Karkonosze Jelenia Góra",
+   "Piast Żmigród"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Polonia-Stal Świdnica"
   ]
  },
  "MKP Wołów": {
@@ -4988,6 +6647,13 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Barachło PKS",
    "Wołowianie",
    "Barachło - Banda pijanych drani"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Zagłębie Lubin"
+  ],
+  "zgody": [
+   "Barycz Sułów"
   ]
  },
  "CKS Piast Cieszyn": {
@@ -4998,6 +6664,14 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Cieszyńskie Księstwo Sportowe",
    "Piast",
    "Ultras'10"
+  ],
+  "kosy": [
+   "Beskid Skoczów",
+   "Victoria Hażlach"
+  ],
+  "zgody": [
+   "Błyskawica Kończyce Wielkie",
+   "Cukrownik Chybie"
   ]
  },
  "Piast Nowa Ruda": {
@@ -5007,6 +6681,21 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "GKS Piast Nowa Ruda"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Nysa Kłodzko",
+   "Polonia-Stal Świdnica",
+   "Stal Chocianów",
+   "Trojan Lądek Zdrój",
+   "Zagłębie Lubin"
+  ],
+  "zgody": [
+   "Bielawianka Bielawa",
+   "Kryształ Stronie Śląskie",
+   "Polonia Bystrzyca Kłodzka",
+   "Rokita 1946 Brzeg Dolny"
   ]
  },
  "Piast Żmigród": {
@@ -5016,6 +6705,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Ultras Piast"
+  ],
+  "kosy": [
+   "Lechia Dzierżoniów",
+   "Polonia Trzebnica",
+   "Polonia-Stal Świdnica"
+  ],
+  "zgody": [
+   "Barycz Sułów",
+   "Olimpia Kowary"
   ]
  },
  "ZKS Polar Wrocław": {
@@ -5025,6 +6723,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Polar Wrocław"
+  ],
+  "zgody": [
+   "Borowianka Borowa",
+   "Pogoń Oleśnica"
   ]
  },
  "Polonia-Stal Świdnica": {
@@ -5043,6 +6745,31 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia z gryfem",
    "Wielki Górnik",
    "Najstarszy Klub w Świdnicy"
+  ],
+  "kosy": [
+   "Barycz Sułów",
+   "Bielawianka Bielawa",
+   "Chrobry Głogów",
+   "Karkonosze Jelenia Góra",
+   "Kryształ Stronie Śląskie",
+   "Lechia Dzierżoniów",
+   "Miedź Legnica",
+   "Moto Jelcz Oława",
+   "Nysa Zgorzelec",
+   "Olimpia Kowary",
+   "Orzeł Ząbkowice Śląskie",
+   "Piast Nowa Ruda",
+   "Piast Żmigród",
+   "Polonia Bystrzyca Kłodzka",
+   "Promień Żary",
+   "Rokita 1946 Brzeg Dolny",
+   "Trojan Lądek Zdrój",
+   "Zagłębie Wałbrzych",
+   "Zamek Kamieniec Ząbkowicki",
+   "Śląsk Wrocław"
+  ],
+  "zgody": [
+   "Górnik Wałbrzych"
   ]
  },
  "Przemsza Siewierz": {
@@ -5055,6 +6782,12 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Księstwo Siewierskie",
    "Przemsza 1946 On Tour",
    "1946 to siewierskie LKS"
+  ],
+  "kosy": [
+   "Znicz Kłobuck"
+  ],
+  "zgody": [
+   "Niwy Brudzowice"
   ]
  },
  "Rokita 1946 Brzeg Dolny": {
@@ -5070,6 +6803,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Devils",
    "MKS Devil's Fans",
    "Brzeg Dolny"
+  ],
+  "kosy": [
+   "Górnik Polkowice",
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Odra Ścinawa",
+   "Pogoń Świebodzin",
+   "Polonia-Stal Świdnica"
+  ],
+  "zgody": [
+   "Bielawianka Bielawa",
+   "Moto Jelcz Oława",
+   "Piast Nowa Ruda"
   ]
  },
  "Ruch Radzionków": {
@@ -5098,7 +6844,18 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Warriors"
   ],
   "kosy": [
-   "Odra Opole"
+   "Odra Opole",
+   "CKS Czeladź",
+   "Concordia Knurów",
+   "Gwarek Tarnowskie Góry",
+   "Górnik Zabrze",
+   "MKS Myszków",
+   "Polonia Bytom",
+   "Szombierki Bytom",
+   "Zagłębie Sosnowiec"
+  ],
+  "zgody": [
+   "Podbeskidzie Bielsko-Biała"
   ]
  },
  "Slavia Ruda Śląska": {
@@ -5110,6 +6867,14 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Co złego to My - Ruda Śl. Norwida",
    "KS Slavia Ruda Śląska",
    "K.S. Slavia"
+  ],
+  "kosy": [
+   "Grunwald Ruda Śląska",
+   "Ruch Chorzów",
+   "Urania Ruda Śląska"
+  ],
+  "zgody": [
+   "ŁTS Łabędy"
   ]
  },
  "Stal Chocianów": {
@@ -5130,10 +6895,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Duma Tego Miasta"
   ],
   "zgody": [
-   "Polmo Kożuchów"
+   "Polmo Kożuchów",
+   "BKS Bolesławiec",
+   "Chojnowianka Chojnów",
+   "Odra Ścinawa"
   ],
   "kosy": [
-   "Stal Brzeg"
+   "Stal Brzeg",
+   "Piast Nowa Ruda",
+   "Prochowiczanka Prochowice"
   ]
  },
  "Trojan Lądek Zdrój": {
@@ -5144,6 +6914,16 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "flagi": [
    "Lądek-Zdrój",
    "Lądek Zdrój - Fanatycy z Gór"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Kryształ Stronie Śląskie",
+   "Piast Nowa Ruda",
+   "Polonia Bystrzyca Kłodzka",
+   "Polonia-Stal Świdnica"
+  ],
+  "zgody": [
+   "Sparta Ziębice"
   ]
  },
  "Unia Racibórz": {
@@ -5156,7 +6936,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "Włókniarz Kietrz",
-   "GLKS Kietrz"
+   "GLKS Kietrz",
+   "Concordia Knurów",
+   "Naprzód Rydułtowy",
+   "ROW 1964 Rybnik",
+   "WTS Odra Wodzisław Śląski"
   ]
  },
  "Urania Ruda Śląska": {
@@ -5170,6 +6954,14 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Urania 1921",
    "Ruda 1",
    "Tworzymy Jedność"
+  ],
+  "kosy": [
+   "Slavia Ruda Śląska",
+   "Wawel Wirek"
+  ],
+  "zgody": [
+   "MKS Myszków",
+   "Grunwald Ruda Śląska"
   ]
  },
  "MRKS Czechowice-Dziedzice": {
@@ -5179,6 +6971,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "flagi": [
    "Młoda Walcownia",
    "19RKS21 - Wasza nienawiść czyni nas mocnymi"
+  ],
+  "kosy": [
+   "Góral 1956 Żywiec",
+   "Podbeskidzie Bielsko-Biała"
   ]
  },
  "Warta Zawiercie": {
@@ -5188,6 +6984,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "flagi": [
    "PamiętaMY",
    "Warta Zawiercie"
+  ],
+  "kosy": [
+   "MKS Myszków"
   ]
  },
  "Zagłębie Wałbrzych": {
@@ -5198,6 +6997,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zagłębie Wałbrzych - Semper Fidelis",
    "Biały Kamień",
    "Zagłębie W-ch"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Polonia-Stal Świdnica"
   ]
  },
  "Zamek Kamieniec Ząbkowicki": {
@@ -5209,6 +7012,16 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Młoda Zamkovia",
    "chuliganka)",
    "Zamkovia - Pod dachem wychowani kamienieccy fani"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Pogoń Pieszyce",
+   "Polonia-Stal Świdnica"
+  ],
+  "zgody": [
+   "Orzeł Ząbkowice Śląskie",
+   "Sparta Ziębice"
   ]
  },
  "BKS Bolesławiec": {
@@ -5216,13 +7029,23 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "BKS Bolesławiec FC Zagłębie Lubin"
   ],
   "zgody": [
-   "Polmo Kożuchów"
+   "Polmo Kożuchów",
+   "Stal Chocianów",
+   "Chojnowianka Chojnów"
+  ],
+  "kosy": [
+   "Karkonosze Jelenia Góra",
+   "Nysa Zgorzelec",
+   "Śląsk Wrocław"
   ]
  },
  "Gwarek Tarnowskie Góry": {
   "flagi": [
    "TS Gwarek",
    "barwy klubowe)"
+  ],
+  "kosy": [
+   "Ruch Radzionków"
   ]
  },
  "Górnik Pszów": {
@@ -5235,18 +7058,36 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "KS Górnik Pszów",
    "Forever Górnik Pszów",
    "Fan Club Niebiescy Pszów"
+  ],
+  "kosy": [
+   "Naprzód Rydułtowy",
+   "WTS Odra Wodzisław Śląski"
   ]
  },
  "Polonia Bystrzyca Kłodzka": {
   "flagi": [
    "KS Polonia",
    "Polonia Bystrzyca"
+  ],
+  "kosy": [
+   "Górnik Wałbrzych",
+   "Lechia Dzierżoniów",
+   "Nysa Kłodzko",
+   "Polonia-Stal Świdnica",
+   "Trojan Lądek Zdrój"
+  ],
+  "zgody": [
+   "Kryształ Stronie Śląskie",
+   "Piast Nowa Ruda"
   ]
  },
  "Zagłębie Dąbrowa Górnicza": {
   "flagi": [
    "Zagłębiak",
    "Dąbrowskie Smyki"
+  ],
+  "kosy": [
+   "Górnik 09 Mysłowice"
   ]
  },
  "ŁTS Łabędy": {
@@ -5256,6 +7097,13 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "ŁTS Fanatics",
    "Kto kocha ten wierzy",
    "Łabędy"
+  ],
+  "kosy": [
+   "Piast Gliwice"
+  ],
+  "zgody": [
+   "Concordia Knurów",
+   "Slavia Ruda Śląska"
   ]
  },
  "GKS 62 Jastrzębie": {
@@ -5270,6 +7118,42 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "GKS 1962",
    "Jastrzębie GKS",
    "Wojownicy z Południa"
+  ],
+  "kosy": [
+   "Odra Opole",
+   "ROW 1964 Rybnik",
+   "BKS Stal Bielsko-Biała",
+   "Chełmianka Chełm",
+   "Concordia Knurów",
+   "GKS Katowice",
+   "GKS Tychy",
+   "Góral 1956 Żywiec",
+   "Górnik Zabrze",
+   "Górnik Łęczna",
+   "Hetman Zamość",
+   "Hutnik Kraków",
+   "KKS 1925 Kalisz",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Korona Kielce",
+   "Lech Poznań",
+   "Legia Warszawa",
+   "Miedź Legnica",
+   "Motor Lublin",
+   "Podbeskidzie Bielsko-Biała",
+   "Polonia Bytom",
+   "Radomiak Radom",
+   "Resovia",
+   "Ruch Chorzów",
+   "Sandecja Nowy Sącz",
+   "Siarka Tarnobrzeg",
+   "Stal Mielec",
+   "WTS Odra Wodzisław Śląski",
+   "Zagłębie Sosnowiec",
+   "Śląsk Wrocław"
+  ],
+  "zgody": [
+   "Piast Gliwice",
+   "Stal Stalowa Wola"
   ]
  },
  "Jaworzanka 1946 Jawor": {
@@ -5303,6 +7187,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  "Polonia Trzebnica": {
   "flagi": [
    "Ultras Polonia"
+  ],
+  "kosy": [
+   "Piast Żmigród"
   ]
  }
 };

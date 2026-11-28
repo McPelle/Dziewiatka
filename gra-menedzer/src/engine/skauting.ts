@@ -9,6 +9,12 @@ import { NARODOWOSCI, narodowoscKraju } from "../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
 
+import { ETYKIETA_POZ, KAT_POZ, POZ_WAGI } from "../data/pozycje";
+import { ETYKIETA_ATRYB } from "./atrybuty";
+import { wartosc, zakresUmiej } from "./swiat";
+import { wojKlubu } from "./regiony";
+import type { FiltrSkauta, MisjaSkauta, PozycjaSzczegolowa, RaportSkauta } from "./types";
+
 /** Regiony skautingu: nazwa → lista krajów (undefined dla Polski). „Moje województwo" = sieć lokalnych skautów (C4). */
 export const REGIONY_SKAUT = ["Moje województwo", "Polska", "Europa Zachodnia", "Europa Środk.-Wsch.", "Ameryka Płd.", "Afryka"] as const;
 export type RegionSkaut = (typeof REGIONY_SKAUT)[number];
@@ -81,6 +87,7 @@ function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
 
 /** Jeśli misja dobiegła końca — generuje odkrycia (wołane co kolejkę). */
 export function zakonczMisjeJesliCzas(s: StanGry): void {
+  zakonczMisjeFiltr(s);
   if (!s.skauting || s.kolejka < s.skauting.kolejkiDo) return;
   const region = s.skauting.region as RegionSkaut;
   const lvl = poziomSztabu(s, "skaut") || 1;
@@ -150,4 +157,235 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   s.odkryci = (s.odkryci ?? []).filter((x) => x !== id);
   s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) dołącza do akademii!` });
   return null;
+}
+
+// ═══════════════════════ SIEĆ SKAUTÓW (rozbudowa) ═══════════════════════
+// Misje z filtrem: cel (talenty / zawodnicy z klubów / wolni), dokładna pozycja BR→DN, wiek, min. OVR i potencjał,
+// szczebel lig, wygasający kontrakt, noga, limit ceny. Wynik = RAPORTY z przedziałem oceny (dokładność rośnie z
+// poziomem skauta, jego specjalizacją i liczbą obserwacji), mocnymi/słabymi stronami, rekomendacją A–D względem
+// Twojej kadry i statusem prawnym (FIFA art. 19, ekwiwalent PZPN, wygasający kontrakt — art. 18 ust. 3 RSTP).
+
+export const POZYCJE_SKAUT: PozycjaSzczegolowa[] = ["BR", "LO", "SO", "PO", "LWA", "PWA", "DP", "SP", "LP", "PP", "OP", "LS", "PS", "NAP", "DN"];
+export const SPECJALIZACJE_SKAUTA = ["młodzież", "seniorzy", "bramkarze", "zagranica", "region"] as const;
+export const FILTR_DOMYSLNY: FiltrSkauta = { cel: "talenty", pozycja: "dowolna", wiekOd: 15, wiekDo: 19, minOvr: 0, minPot: 0, szczebel: "wszystkie", kontrakt: "dowolny", noga: "dowolna", maxCena: 0 };
+
+/** Ile misji naraz może prowadzić sieć skautów (główny skaut + jego ludzie). */
+export function limitMisji(s: StanGry): number { const l = poziomSztabu(s, "skaut"); return l <= 0 ? 0 : l <= 2 ? 1 : l <= 4 ? 2 : 3; }
+
+/** Migracja starej pojedynczej misji do listy. */
+function misje(s: StanGry): MisjaSkauta[] {
+  s.misjeSkautow ??= [];
+  if (s.skauting) { s.misjeSkautow.push({ id: `m${s.licznikId++}`, region: s.skauting.region, kolejkiDo: s.skauting.kolejkiDo, filtr: { ...FILTR_DOMYSLNY }, koszt: 0 }); s.skauting = undefined; }
+  return s.misjeSkautow;
+}
+export const aktywneMisje = (s: StanGry) => misje(s);
+
+/** Koszt misji z filtrem: cel „kluby" (oglądanie meczów ligowych) i wąski filtr wieku = drożej; dokładna pozycja nic nie kosztuje. */
+export function kosztMisjiFiltr(s: StanGry, region: RegionSkaut, f: FiltrSkauta): number {
+  const b = kosztMisji(s, region);
+  const mn = f.cel === "kluby" ? 1.35 : f.cel === "wolni" ? 0.8 : 1;
+  return Math.max(400, Math.round((b * mn) / 100) * 100);
+}
+/** Czas misji: zawodnicy z klubów wymagają obejrzenia kilku meczów (+1 kolejka). */
+export function czasMisjiFiltr(region: RegionSkaut, f: FiltrSkauta): number { return czasMisji(region) + (f.cel === "kluby" ? 1 : 0); }
+
+/** Wysłanie misji z filtrem. */
+export function wyslijMisje(s: StanGry, region: RegionSkaut, f: FiltrSkauta): string | null {
+  const lvl = poziomSztabu(s, "skaut");
+  if (!lvl) return "Najpierw zatrudnij skauta w sztabie szkoleniowym.";
+  const lista = misje(s);
+  if (lista.length >= limitMisji(s)) return `Wszyscy skauci są w terenie (${lista.length}/${limitMisji(s)}). Lepszy skaut = większa sieć (lvl 3: 2 misje, lvl 5: 3).`;
+  if (f.cel === "kluby" && region !== "Moje województwo" && region !== "Polska") return "Zawodników z klubów obserwujesz w polskich ligach (Moje województwo / Polska). Za granicę wysyłaj po talenty lub wolnych.";
+  if (f.wiekOd > f.wiekDo) return "Wiek „od” nie może być większy niż „do”.";
+  const koszt = kosztMisjiFiltr(s, region, f);
+  const moj = s.kluby[s.mojKlub];
+  if (moj.kasa < koszt) return `Brakuje ${koszt.toLocaleString("pl")} zł na misję.`;
+  moj.kasa -= koszt;
+  lista.push({ id: `m${(s.licznikId++).toString(36)}`, region, kolejkiDo: s.kolejka + czasMisjiFiltr(region, f), filtr: { ...f }, koszt });
+  return null;
+}
+export function odwolajMisje(s: StanGry, id: string) { s.misjeSkautow = misje(s).filter((m) => m.id !== id); }
+
+/** Bonus specjalizacji skauta do dokładności/liczby znalezisk. */
+function bonusSpecjalizacji(s: StanGry, m: MisjaSkauta): number {
+  const sp = s.kluby[s.mojKlub]?.sztab?.skaut?.specjalizacja;
+  if (!sp) return 0;
+  const f = m.filtr;
+  if (sp === "młodzież" && f.wiekDo <= 21) return 1;
+  if (sp === "seniorzy" && f.wiekOd >= 21) return 1;
+  if (sp === "bramkarze" && f.pozycja === "BR") return 1.5;
+  if (sp === "zagranica" && !["Moje województwo", "Polska"].includes(m.region)) return 1;
+  if (sp === "region" && m.region === "Moje województwo") return 1;
+  return 0;
+}
+
+/** Czy zawodnik pasuje do filtra (bez celu/regionu). */
+function pasuje(s: StanGry, z: Zawodnik, f: FiltrSkauta): boolean {
+  if (z.wiek < f.wiekOd || z.wiek > f.wiekDo) return false;
+  if (f.pozycja !== "dowolna" && z.pozS !== f.pozycja && !(z.pozycjeDodatkowe ?? []).includes(f.pozycja)) return false;
+  if (f.noga !== "dowolna" && z.noga && z.noga !== f.noga && z.noga !== "obie") return false;
+  if (z.umiej < f.minOvr - 3 || z.potencjal < f.minPot - 3) return false; // skaut widzi „mniej więcej"
+  if (f.maxCena > 0 && wartosc(z) > f.maxCena * 1.1) return false;
+  if (f.kontrakt === "wygasajacy" && z.klubId && (z.kontraktDo ?? 0) > s.sezon) return false;
+  return true;
+}
+
+/** Generuje zawodnika pasującego do filtra (talent / wolny) z regionu. */
+function generujPasujacego(s: StanGry, region: RegionSkaut, m: MisjaSkauta, lvl: number): Zawodnik {
+  const f = m.filtr;
+  const pozS: PozycjaSzczegolowa = f.pozycja !== "dowolna" ? f.pozycja : wybierz(POZYCJE_SKAUT);
+  const kat = KAT_POZ[pozS];
+  const moj = s.kluby[s.mojKlub];
+  let z: Zawodnik;
+  if (f.cel === "talenty") {
+    z = talent(s, region, lvl);
+    if (z.poz !== kat) { const nz = nowyZawodnik(s, losInt(4, 6), kat, { mlody: true }); Object.assign(nz, { imie: z.imie, nazwisko: z.nazwisko, kraj: z.kraj, pochodzenie: z.pochodzenie, wiek: z.wiek, klubId: null, kontraktTyp: "amator", pensja: 0, kariera: [], numer: 0, kontuzja: 0, zawieszenie: 0 }); delete s.zawodnicy[z.id]; z = nz; z.potencjal = Math.min(94, Math.round(z.umiej + los(14, 26) + lvl * 2)); }
+    z.wiek = Math.max(Math.max(10, f.wiekOd), Math.min(f.wiekDo, z.wiek));
+  } else {
+    // wolny zawodnik (bez kontraktu): poziom wokół szczebla klubu
+    const pz = Math.max(1, Math.min(9, moj.poziom + (szansa(0.3) ? -1 : szansa(0.3) ? 1 : 0)));
+    z = nowyZawodnik(s, pz, kat, { wiek: losInt(Math.max(17, f.wiekOd), Math.max(Math.max(17, f.wiekOd), Math.min(36, f.wiekDo))) });
+    const kraje = KRAJE_REGIONU[region];
+    if (kraje) { const nk = wybierz(kraje); const n = NARODOWOSCI.find((x) => x.kraj === nk)!; z.kraj = n.kraj; z.imie = wybierz(n.imiona); z.nazwisko = wybierz(n.nazwiska); }
+    z.klubId = null; z.kontraktTyp = "amator"; z.pensja = 0; z.numer = 0;
+    if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
+  }
+  z.pozS = pozS;
+  if (f.noga !== "dowolna") z.noga = f.noga;
+  // dostosuj do minimalnych progów (skaut szukał właśnie takich)
+  if (f.minOvr > z.umiej) rozwinAtrybuty(z, Math.min(12, f.minOvr - z.umiej + los(0, 3)));
+  if (f.minPot > z.potencjal) z.potencjal = Math.min(95, f.minPot + losInt(0, 4));
+  z.potencjal = Math.max(z.potencjal, Math.ceil(z.umiej));
+  return z;
+}
+
+/** Raport skauta: przedział oceny (dokładność = poziom skauta + specjalizacja + obserwacje). */
+export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, obs = 1): RaportSkauta {
+  const w = Math.max(0, Math.round(9 - lvl * 1.3 - bonus * 1.5 - (obs - 1) * 2));
+  const wp = Math.max(1, Math.round(w * 1.4 + (z.wiek <= 17 ? 3 : z.wiek <= 20 ? 1 : 0)));
+  const off = () => los(-w / 2, w / 2); // skaut może się mylić także co do środka przedziału
+  const o = z.umiej + off(), p = z.potencjal + off();
+  const kl = (x: number) => Math.max(1, Math.min(99, Math.round(x)));
+  const a = z.atrybuty;
+  const mocne: string[] = [], slabe: string[] = [];
+  if (a) {
+    const pary = (Object.keys(ETYKIETA_ATRYB) as (keyof typeof a)[]).filter((k) => a[k] != null && (z.poz === "BR" ? true : k !== "br")).map((k) => [k, a[k] as number] as const).sort((x, y) => y[1] - x[1]);
+    for (const [k, v] of pary.slice(0, 2)) if (v >= z.umiej + 2) mocne.push(ETYKIETA_ATRYB[k]);
+    for (const [k, v] of pary.slice(-2)) if (v <= z.umiej - 4) slabe.push(ETYKIETA_ATRYB[k]);
+  }
+  for (const c of z.cechy ?? []) { if (["snajper", "lider", "mur", "szybki", "egzekutor", "bigmecz", "talent"].includes(c)) mocne.push(`cecha: ${c}`); if (["nerwowy", "kontuzjogenny"].includes(c) && lvl >= 3) slabe.push(`cecha: ${c}`); }
+  // porównanie z kadrą na tej samej pozycji (kategorii)
+  const moj = s.kluby[s.mojKlub];
+  const naPoz = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.poz === z.poz).sort((x, y) => y.umiej - x.umiej);
+  const lider = naPoz[0]?.umiej ?? 0, drugi = naPoz[1]?.umiej ?? 0;
+  const [lo, hi] = zakresUmiej(moj.poziom);
+  const sred = (kl(o - w) + kl(o + w)) / 2, potS = (kl(p - wp) + kl(p + wp)) / 2;
+  const ocena: RaportSkauta["ocena"] = sred >= lider + 2 || (potS >= hi + 6 && z.wiek <= 20) ? "A" : sred >= drugi || potS >= hi ? "B" : sred >= lo ? "C" : "D";
+  const uwagi: string[] = [];
+  if (z.klubId && z.klubId !== s.mojKlub) {
+    const k = s.kluby[z.klubId];
+    uwagi.push(`${k?.nazwa ?? "klub"} (${k?.poziom ?? "?"}. szczebel) · kontrakt do ${z.kontraktDo ?? "?"}${z.kontraktTyp === "amator" ? " (amator — bez kwoty odstępnego)" : ""}`);
+    if ((z.kontraktDo ?? 0) <= s.sezon) uwagi.push("Kontrakt wygasa po sezonie — umowa wstępna możliwa (art. 18 ust. 3 RSTP FIFA: w ostatnich 6 miesiącach umowy).");
+  } else uwagi.push("Bez przynależności klubowej — można podpisać także poza oknem (wolny zawodnik, rejestracja w Extranecie PZPN).");
+  const minW = wiekMinimalny(z);
+  if (z.wiek < minW) uwagi.push(`Za młody na kontrakt: ${minW} lat (${!z.kraj ? "PZPN" : "FIFA art. 19"}). Można obserwować i trenować w akademii.`);
+  else if (z.wiek < 18) uwagi.push("Niepełnoletni — umowa maks. 3 lata (FIFA art. 18 ust. 2), zgoda rodziców/opiekunów.");
+  if (z.wiek <= 23 && z.kariera?.length) uwagi.push("U-23: przy podpisie ekwiwalent za wyszkolenie dla poprzedniego klubu (uchwała PZPN).");
+  if (z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue) uwagi.push("Spoza UE — wymagane zezwolenie na pracę i certyfikat ITC (transfer międzynarodowy).");
+  else if (z.kraj && z.kraj !== "Polska") uwagi.push("Z UE — certyfikat ITC z federacji macierzystej (transfer międzynarodowy).");
+  if ((z.kontuzja ?? 0) > 0) uwagi.push(`Aktualnie kontuzjowany (${z.kontuzja} kol.).`);
+  return {
+    zId: z.id, sezon: s.sezon, kolejka: s.kolejka, obs,
+    ovrMin: kl(o - w), ovrMax: kl(o + w), potMin: kl(Math.max(o, p - wp)), potMax: kl(Math.max(o + w, p + wp)),
+    ocena, mocne, slabe, uwagi,
+    cena: z.klubId ? Math.round(wartosc(z) / 1000) * 1000 : 0, pensja: pensjaDla(z.umiej, moj.poziom),
+  };
+}
+
+/** Ponowna obserwacja (zawęża przedział). Koszt: 1/3 misji regionalnej. */
+export function obserwujPonownie(s: StanGry, zId: string): string | null {
+  const r = s.raportySkauta?.[zId]; const z = s.zawodnicy[zId];
+  const lvl = poziomSztabu(s, "skaut");
+  if (!lvl) return "Potrzebny skaut w sztabie.";
+  if (!r || !z) return "Brak raportu.";
+  if (r.kolejka === s.kolejka && r.sezon === s.sezon) return "Skaut już go dziś oglądał — kolejna obserwacja po następnym meczu.";
+  const koszt = Math.max(200, Math.round(kosztMisji(s, "Moje województwo") / 3 / 100) * 100);
+  const moj = s.kluby[s.mojKlub]; if (moj.kasa < koszt) return `Brakuje ${koszt} zł.`;
+  moj.kasa -= koszt;
+  s.raportySkauta![zId] = sporzadzRaport(s, z, lvl, 0, r.obs + 1);
+  return null;
+}
+
+/** Zakończenie misji z filtrem — tworzy raporty. Wołane co kolejkę (z zakonczMisjeJesliCzas). */
+function zakonczMisjeFiltr(s: StanGry): void {
+  const lista = misje(s);
+  const lvl = poziomSztabu(s, "skaut") || 1;
+  for (const m of [...lista]) {
+    if (s.kolejka < m.kolejkiDo) continue;
+    s.misjeSkautow = (s.misjeSkautow ?? []).filter((x) => x.id !== m.id);
+    const region = m.region as RegionSkaut;
+    const bonus = bonusSpecjalizacji(s, m);
+    const ile = 2 + Math.round(lvl * 0.9 + bonus) + (region === "Moje województwo" ? 1 : 0);
+    const znalezieni: Zawodnik[] = [];
+    const f = m.filtr;
+    if (f.cel === "kluby") {
+      const moj = s.kluby[s.mojKlub]; const mojWoj = wojKlubu(moj);
+      const ok = (k: (typeof s.kluby)[string]) => k.id !== s.mojKlub && !k.pozaLiga && !k.rezerwaDla &&
+        (f.szczebel === "wszystkie" || (f.szczebel === "moj" ? k.poziom === moj.poziom : f.szczebel === "wyzej" ? k.poziom < moj.poziom : k.poziom > moj.poziom)) &&
+        (region !== "Moje województwo" || (k.poziom >= 4 && wojKlubu(k) === mojWoj) || k.miasto === moj.miasto);
+      const pula = Object.values(s.kluby).filter(ok).flatMap((k) => k.zawodnicy).map((id) => s.zawodnicy[id]).filter((z) => z && pasuje(s, z, f));
+      // skaut ocenia „na oko" — lepszy skaut częściej trafia w najlepszych
+      pula.sort((a, b) => (b.umiej + (f.wiekDo <= 21 ? b.potencjal - b.umiej : 0) + los(-12 + lvl * 2, 12 - lvl * 2)) - (a.umiej + (f.wiekDo <= 21 ? a.potencjal - a.umiej : 0) + los(-12 + lvl * 2, 12 - lvl * 2)));
+      znalezieni.push(...pula.slice(0, ile));
+    } else {
+      if (f.cel === "wolni") znalezieni.push(...s.wolni.map((id) => s.zawodnicy[id]).filter((z) => z && pasuje(s, z, f) && !z.test).slice(0, Math.ceil(ile / 2)));
+      while (znalezieni.length < ile) { const z = generujPasujacego(s, region, m, lvl); znalezieni.push(z); if (f.cel === "talenty") { s.odkryci ??= []; if (!s.odkryci.includes(z.id)) s.odkryci.push(z.id); } }
+    }
+    s.raportySkauta ??= {};
+    for (const z of znalezieni) s.raportySkauta[z.id] = sporzadzRaport(s, z, lvl, bonus, 1);
+    const najl = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0];
+    const opis = `${f.pozycja === "dowolna" ? "wszystkie pozycje" : ETYKIETA_POZ[f.pozycja]}, ${f.wiekOd}–${f.wiekDo} l.`;
+    s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: znalezieni.length
+      ? `🔎 Raport skauta (${region}, ${f.cel === "kluby" ? "zawodnicy z klubów" : f.cel === "wolni" ? "wolni zawodnicy" : "talenty"}: ${opis}) — ${znalezieni.length} nazwisk. Najciekawszy: ${najl.imie} ${najl.nazwisko}. Sztab → Skauting → Raporty.`
+      : `🔎 Skaut wrócił z „${region}" (${opis}) — nikt nie spełnił kryteriów. Poluzuj filtr (wiek, OVR, cena).` });
+  }
+  // limit raportów: 60 najnowszych
+  const r = s.raportySkauta ?? {};
+  const ids = Object.keys(r);
+  if (ids.length > 60) for (const id of ids.sort((a, b) => (r[a].sezon * 100 + r[a].kolejka) - (r[b].sezon * 100 + r[b].kolejka)).slice(0, ids.length - 60)) delete r[id];
+  for (const id of Object.keys(r)) if (!s.zawodnicy[id]) delete r[id];
+}
+export function usunRaport(s: StanGry, zId: string) { if (s.raportySkauta) delete s.raportySkauta[zId]; }
+
+/** Analiza najbliższego rywala (skaut + analityk): ustawienie, groźni zawodnicy, forma. Daje bonus taktyczny w tym meczu. */
+export function analizaRywala(s: StanGry): string | null {
+  const lvlS = poziomSztabu(s, "skaut"), lvlA = poziomSztabu(s, "analityk");
+  if (!lvlS && !lvlA) return "Potrzebny skaut albo analityk w sztabie.";
+  const moj = s.kluby[s.mojKlub];
+  const liga = s.ligi.find((l) => l.kluby.includes(s.mojKlub));
+  const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
+  if (!para) return "Brak najbliższego meczu ligowego.";
+  const rId = para[0] === s.mojKlub ? para[1] : para[0];
+  if (s.raportRywala?.klubId === rId && s.raportRywala.kolejka === s.kolejka && s.raportRywala.sezon === s.sezon) return "Raport o tym rywalu już jest.";
+  const koszt = Math.max(150, Math.round(kosztMisji(s, "Moje województwo") / 4 / 50) * 50);
+  if (moj.kasa < koszt) return `Brakuje ${koszt} zł na wyjazd na mecz rywala.`;
+  moj.kasa -= koszt;
+  const r = s.kluby[rId];
+  const kadra = r.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej);
+  const tekst: string[] = [`📋 ${r.nazwa}: siła ~${Math.round(kadra.slice(0, 11).reduce((a, z) => a + z.umiej, 0) / Math.max(1, Math.min(11, kadra.length)))} OVR (Twoja: ~${Math.round(moj.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej).slice(0, 11).reduce((a, z) => a + z.umiej, 0) / 11)}).`];
+  const grozni = kadra.filter((z) => z.poz === "NAP" || z.poz === "POM").slice(0, 2);
+  if (grozni.length) tekst.push(`⚠️ Najgroźniejsi: ${grozni.map((z) => `${z.imie} ${z.nazwisko} (${z.pozS ?? z.poz}, ${z.gole} goli)`).join(", ")}.`);
+  const br = kadra.find((z) => z.poz === "BR"); if (br && lvlS + lvlA >= 3) tekst.push(`🧤 Bramkarz: ${br.imie} ${br.nazwisko} — ${br.umiej >= (kadra[5]?.umiej ?? 0) ? "pewny punkt" : "słabszy punkt, strzelać z dystansu"}.`);
+  const kontuz = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0).slice(0, 3);
+  if (kontuz.length) tekst.push(`🚑 Nie zagrają: ${kontuz.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")}.`);
+  const seria = r.seria ?? 0; tekst.push(seria > 1 ? `📈 W formie (seria ${seria} wygranych).` : seria < -1 ? `📉 Bez formy (${-seria} porażek z rzędu).` : "➖ Forma w normie.");
+  tekst.push(`🎯 Przewaga taktyczna w tym meczu: +${(1 + (lvlS + lvlA) * 0.4).toFixed(1)}% skuteczności.`);
+  s.raportRywala = { klubId: rId, sezon: s.sezon, kolejka: s.kolejka, tekst };
+  return null;
+}
+/** Mnożnik z raportu o rywalu (mecz bieżącej kolejki). */
+export function bonusRaportuRywala(s: StanGry, klubId: string, rywalId: string): number {
+  const r = s.raportRywala;
+  if (klubId !== s.mojKlub || !r || r.klubId !== rywalId || r.sezon !== s.sezon || r.kolejka !== s.kolejka) return 1;
+  return 1 + (1 + (poziomSztabu(s, "skaut") + poziomSztabu(s, "analityk")) * 0.4) / 100;
 }

@@ -4,6 +4,7 @@ import { jestMlodziezowcem, wymogMlodziezowca, liczySieJakoMlodziezowiec } from 
 import { narodowoscKraju } from "../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
 import { dopasowanieDoKategorii, dopasowanieDoSlotu, KAT_POZ } from "../data/pozycje";
+import { bonusRaportuRywala } from "./skauting";
 import { obsadaMeczu } from "../data/sedziowie";
 import { bonusRol } from "../data/role";
 
@@ -469,7 +470,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const sg = sila(gosc.sklad, pG.linia, gosc.formacja, gosc.klubId);
 
   // Sztab: analityk podnosi skuteczność Twojej drużyny, trener bramkarzy/analityk zmniejszają straty (tylko klub gracza).
-  const anBoost = (k: string) => (k === s.mojKlub ? 1 + poziomSztabu(s, "analityk") * 0.012 : 1);
+  const anBoost = (k: string, r: string) => (k === s.mojKlub ? (1 + poziomSztabu(s, "analityk") * 0.012) * bonusRaportuRywala(s, k, r) : 1);
   const obrSzt = (k: string) => (k === s.mojKlub ? 1 - (poziomSztabu(s, "bramkarzy") * 0.02 + poziomSztabu(s, "analityk") * 0.008) : 1);
   // Passa: zwycięska seria dodaje pewności, seria porażek odbiera (±5% maks.).
   const seriaMod = (k: string) => 1 + Math.max(-0.05, Math.min(0.05, (s.kluby[k]?.seria ?? 0) * 0.012));
@@ -486,8 +487,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const mojObrInstr = stylKonc * liniaKonc * szerKonc * krycieKonc;
   const instrFD = domMoj ? mojAtakInstr : goscMoj ? mojObrInstr : 1; // na atak gospodarza
   const instrFG = goscMoj ? mojAtakInstr : domMoj ? mojObrInstr : 1; // na atak gościa
-  const lamD = xg(sd.atak, sg.obrona) * domAtut * nd.swoje * ng.rywala * amator * pog * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId) * instrFD;
-  const lamG = xg(sg.atak, sd.obrona) * 0.92 * ng.swoje * nd.rywala * amator * pog * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId) * instrFG;
+  const lamD = xg(sd.atak, sg.obrona) * domAtut * nd.swoje * ng.rywala * amator * pog * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId, gosc.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId) * instrFD;
+  const lamG = xg(sg.atak, sd.obrona) * 0.92 * ng.swoje * nd.rywala * amator * pog * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId, dom.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId) * instrFG;
   // Instrukcje taktyczne mojego klubu (tempo, pressing). Rywal/AI gra na ustawieniach domyślnych.
   const tempoMn = (k: string) => { const t = k === s.mojKlub ? s.taktyka.tempo : undefined; return t === "szybkie" ? 1.08 : t === "wolne" ? 0.93 : 1; };
   const pressOwn = (k: string) => { const p = k === s.mojKlub ? s.taktyka.pressing : undefined; return p === "wysoki" ? 1.05 : p === "niski" ? 0.96 : 1; };

@@ -1988,6 +1988,23 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "LZS Brzeźnik": 1952,
   "Jaśnica Opolno Zdrój": 1964,
   "Bazalt Sulików": 1946,
+  // R11 śląskie 1 (runda 2) — rok założenia (regiowyniki.pl / pl.wikipedia)
+  "Alkas Aleksandria": 1997,
+  "Znicz Kłobuck": 1946,
+  "LKS Kamienica Polska": 1973,
+  "Start Mszana": 1986,
+  "Tempo Puńców": 1949,
+  "Warta Kamieńskie Młyny": 1950,
+  "Warta Poraj": 2022,
+  "Lotnik Kościelec": 1966,
+  "Liswarta Popów": 1998,
+  "Sokół Wręczyca Wielka": 2002,
+  "Biała Gwiazda Krasice": 2011,
+  "Grom Poczesna": 2003,
+  "GLKS Wilkowice": 1946,
+  "Inter Krostoszowice": 2002,
+  "Stadion Śląski Chorzów": 1962,
+  "GKS 62 Jastrzębie": 1961,
 };
 
 /** Rok założenia klubu (jeśli znany). */

@@ -453,6 +453,9 @@ export interface StanGry {
   kwalifikacjaPP?: number; // sezon, w którym klub gracza (zdobywca PP na szczeblu ZPN) startuje w 1/32 STS Pucharu Polski
   propozycjaTrenera?: { pensja: number; lata: number; rundy: number; status: "otwarta" | "wycofana" | "odrzucona"; ostatniaProsba?: { pensja: number; lata: number } }; // przedłużenie od zarządu (ostatni sezon umowy) // oferty pracy od innych klubów (gdy masz dobre wyniki)
   skauting?: { region: string; kolejkiDo: number }; // aktywna misja skautingowa (region + kolejka zakończenia)
+  misjeSkautow?: MisjaSkauta[]; // aktywne misje skautingowe (sieć skautów: kilka naraz wg poziomu skauta)
+  raportySkauta?: Record<string, RaportSkauta>; // raporty skautów o zawodnikach (id zawodnika → raport)
+  raportRywala?: { klubId: string; sezon: number; kolejka: number; tekst: string[] }; // analiza najbliższego rywala (bonus taktyczny)
   odkryci?: string[]; // id odkrytych talentów (bezklubowi, obserwowani — watchlista skauta)
   sciezka: string; // nazwa ścieżki (region)
   wymiana: number[]; // [i] = ile drużyn awansuje z poziomu i+2 do i+1 (= ile spada)
@@ -535,6 +538,26 @@ export interface Sedziowie {
 /** Tłumacz klubowy — osoba z konkretnymi językami, jakością 1–5 i pensją (zł/tydz.). */
 export interface Tlumacz { id: string; imie: string; nazwisko: string; jezyki: string[]; jakosc: number; pensja: number; wiek?: number }
 
+/** Cel misji skauta: talenty (młodzi bez klubu), kluby (zawodnicy z klubów — pod transfer), wolni (bez kontraktu, od zaraz). */
+export type CelMisji = "talenty" | "kluby" | "wolni";
+export interface FiltrSkauta {
+  cel: CelMisji;
+  pozycja: PozycjaSzczegolowa | "dowolna";
+  wiekOd: number; wiekDo: number;
+  minOvr: number; minPot: number;
+  szczebel: "moj" | "wyzej" | "nizej" | "wszystkie"; // dla celu „kluby": które ligi przeglądać
+  kontrakt: "dowolny" | "wygasajacy"; // wygasający = do końca sezonu (wolny transfer / umowa wstępna)
+  noga: "dowolna" | "lewa" | "prawa";
+  maxCena: number; // 0 = bez limitu (szacowana wartość)
+}
+export interface MisjaSkauta { id: string; region: string; kolejkiDo: number; filtr: FiltrSkauta; skautId?: string; koszt: number }
+export interface RaportSkauta {
+  zId: string; sezon: number; kolejka: number; obs: number; // liczba obserwacji (więcej = dokładniej)
+  ovrMin: number; ovrMax: number; potMin: number; potMax: number;
+  ocena: "A" | "B" | "C" | "D"; // rekomendacja względem Twojej kadry
+  mocne: string[]; slabe: string[]; uwagi: string[]; // w tym status prawny PZPN/FIFA
+  cena: number; pensja: number; // szacunki
+}
 export type RolaSztabu = "asystent" | "bramkarzy" | "fizjo" | "kondycja" | "skaut" | "analityk";
 /** Jeden członek sztabu — działa jak piłkarz: kontrakt (typ + do kiedy), wiek, może być bez klubu (wolny). */
 export interface Pracownik {
@@ -550,6 +573,7 @@ export interface Pracownik {
   lata?: number; // doświadczenie (sezony w zawodzie) — do opisu/rynku
   kraj?: string; // narodowość (brak = Polska)
   polski?: number; // znajomość polskiego 0–100 (cudzoziemiec w sztabie)
+  specjalizacja?: string; // specjalizacja (skaut: młodzież / seniorzy / bramkarze / zagranica / region)
 }
 /** Sztab szkoleniowy klubu — po jednym etacie na rolę (pusty = wakat). Każdy klub (Ekstraklasa→B klasa) ma swój. */
 export type Sztab = Partial<Record<RolaSztabu, Pracownik>>;

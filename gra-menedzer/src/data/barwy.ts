@@ -2078,6 +2078,9 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Jaśnica Opolno Zdrój": ["#0057b8", "#dc143c"],
   "Bazalt Sulików": ["#0057b8", "#ffffff"],
   "Zryw Bratków": ["#4fa3e0", "#ffffff"],
+  // R11 śląskie 1 (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
+  "Znicz Kłobuck": ["#008000", "#dc143c"],
+  "GKS 62 Jastrzębie": ["#006925", "#000000"],
 };
 
 // Słowa-kolory w nazwie → barwa (gdy klubu nie ma w słowniku). Sprawdzane po kolei.
