@@ -159,7 +159,6 @@ const MALOPOLSKA_REGIONY_RAW: Sciezka[] = [
       { nazwa: "Czarni Grzegorzowice", skrot: "CG", miasto: "Grzegorzowice", herb: "5834" },
       { nazwa: "Wawrzynianka Wawrzeńczyce", skrot: "WW", miasto: "Wawrzeńczyce" },
       { nazwa: "Juvenia Prandocin", skrot: "JP", miasto: "Prandocin", herb: "5838" },
-      { nazwa: "Zawisza Sulechów", skrot: "ZS", miasto: "Sulechów", herb: "6469" },
       { nazwa: "Podgórze Kraków", skrot: "PK", miasto: "Kraków", herb: "5922", adres: "ul. Dekerta 21, 30-703 Kraków" },
     ] },
     { nazwa: "Klasa B (Kraków I)", kluby: [

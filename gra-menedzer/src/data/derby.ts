@@ -664,6 +664,7 @@ export const PRZYJAZNIE: ParaDerbowa[] = [
   { a: "Zagłębie Wałbrzych", b: "Śląsk Wrocław", nazwa: "Przyjaźń kibiców" },
   { a: "Zamek Kamieniec Ząbkowicki", b: "Śląsk Wrocław", nazwa: "Przyjaźń kibiców" },
   { a: "ŁKS Łódź", b: "Łokietek Brześć Kujawski", nazwa: "Przyjaźń kibiców" },
+  { a: "Pogoń Prudnik", b: "Polonia Bytom", nazwa: "Przyjaźń kibiców" },
 ];
 
 // ——— Patronat kibicowski (afiliacje) ———
