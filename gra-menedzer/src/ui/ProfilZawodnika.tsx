@@ -1,5 +1,5 @@
 import { NegocjacjeModal } from "./Transfery";
-import { przelaczObserwowanego, wykupZWypozyczenia } from "../engine/transfery";
+import { przelaczObserwowanego, wykupZWypozyczenia, zlozPrzedluzenie } from "../engine/transfery";
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "../engine/losuj";
@@ -394,7 +394,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               {mojKlubowicz && !z.macierzysty && (
                 <View style={[st.wiersz, { marginTop: 10, gap: 10 }]}>
                   <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.akcent }]}
-                    onPress={() => { const b = przedluzKontrakt(s, z.id); odswiez(); komunikat(b ?? "Kontrakt przedłużony."); }}>
+                    onPress={() => { const b = zlozPrzedluzenie(s, z.id); odswiez(); komunikat(b ?? `📞 Rozpoczęto rozmowy o nowym kontrakcie z ${z.imie} ${z.nazwisko}${z.agent ? ` (agent: ${z.agent})` : ""}. Oczekiwania jutro — Transfery → Negocjacje.`); }}>
                     <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Przedłuż kontrakt</Text>
                   </Pressable>
                   <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.czerwony }]}

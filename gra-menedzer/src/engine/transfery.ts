@@ -17,6 +17,7 @@ export interface Negocjacja {
   id: string; zawodnikId: string; klubSprzedajacy?: string; etap: EtapNeg; odpowiedz: number; // dzień gry, w którym przyjdzie odpowiedź
   oferta: OfertaTransferu; rundyKlub: number; rundyZaw: number; zadania?: WarunkiKontraktu; propozycja?: WarunkiKontraktu;
   wstepna?: boolean; // umowa wstępna (zawodnik przyjdzie latem za darmo)
+  przedluzenie?: boolean; // przedłużenie kontraktu własnego zawodnika (te same negocjacje co z wolnym zawodnikiem)
   dziennik: string[];
   uraz?: boolean;
   koniec?: number; // dzień zamknięcia (do sprzątania listy)
@@ -60,6 +61,23 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   if (!doKlubu) n.zadania = zadaniaKontraktowe(s, z);
   n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${s.kluby[z.klubId!].nazwa} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
     : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${nazwa(s, z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${nazwa(s, z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
+  (s.negocjacje ??= []).push(n);
+  return null;
+}
+/** Przedłużenie kontraktu z WŁASNYM zawodnikiem — pełne negocjacje (zawodnik/agent przedstawia oczekiwania, rundy, kontry),
+ *  dokładnie jak z wolnym zawodnikiem. Oczekiwania zależą od roli w drużynie, formy, morale i lojalności. */
+export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
+  const z = s.zawodnicy[zId];
+  if (!z || z.klubId !== s.mojKlub) return "To nie jest Twój zawodnik.";
+  if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już rozmawiasz z tym zawodnikiem.";
+  if (z.prosiOTransfer && z.morale < 35) return `${z.imie} ${z.nazwisko} chce odejść — nie chce teraz rozmawiać o nowej umowie.`;
+  const w = zadaniaKontraktowe(s, z);
+  // Lojalność i morale obniżają żądania, obecna niska pensja kluczowego zawodnika — podnosi; „profesjonalista” twardo negocjuje.
+  let mn = 1 + (w.rola === "kluczowy" ? 0.12 : 0) - (z.cechy?.includes("lojalny") ? 0.1 : 0) - (z.morale >= 75 ? 0.05 : 0) + (z.morale < 45 ? 0.1 : 0) + (z.agent ? 0.06 : 0);
+  if (z.wychowanek === s.kluby[s.mojKlub].nazwa) mn -= 0.06;
+  w.pensja = Math.max(z.pensja, Math.round((w.pensja * mn) / 10) * 10);
+  const n: Negocjacja = { id: `n${Date.now().toString(36)}${losInt(0, 999)}`, zawodnikId: zId, etap: "zawodnik", odpowiedz: dzienGry(s) + 1, oferta: { kwota: 0, pensja: w.pensja, lata: w.lata } as OfertaTransferu, rundyKlub: 0, rundyZaw: 0, zadania: w, przedluzenie: true, dziennik: [] };
+  n.dziennik.push(`Rozmowy o przedłużeniu umowy z ${nazwa(s, z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}) — oczekiwania jutro.`);
   (s.negocjacje ??= []).push(n);
   return null;
 }
@@ -142,6 +160,15 @@ export function przetworzNegocjacje(s: StanGry) {
       const ocena = p.pensja / Math.max(1, w.pensja) + rolaPkt * 0.04 + (p.premia - w.premia) / Math.max(1, w.pensja * 20) + (p.bonusGol + p.bonusMecz * 2 - w.bonusGol - w.bonusMecz * 2) / Math.max(1, w.pensja * 4) - Math.abs(p.lata - w.lata) * 0.03 + (p.klauzula > 0 && w.klauzula === 0 ? -0.03 : 0);
       n.rundyZaw++;
       if (ocena >= 0.98) {
+        if (n.przedluzenie) { // przedłużenie: bez badań i rejestracji — nowa umowa od razu
+          const moj = s.kluby[s.mojKlub]; const prow = z.agent ? Math.round(p.pensja * 2 * p.lata / 100) * 100 : 0;
+          if (moj.kasa < p.premia + prow) { n.etap = "zerwana"; n.dziennik.push(`❌ Brak środków na premię za podpis${prow ? " i prowizję agenta" : ""} (${zl(p.premia + prow)}).`); continue; }
+          moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = Math.max(z.kontraktDo, s.sezon) + p.lata; z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
+          z.klauzula = p.klauzula || undefined; z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false;
+          if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
+          n.etap = "zakonczona"; n.dziennik.push(`✍️ Nowa umowa do ${z.kontraktDo}: ${zl(p.pensja)}/kol., premia ${zl(p.premia)}${prow ? `, prowizja agenta ${zl(prow)}` : ""}.`);
+          wiad(s, `✍️ ${nazwa(s, z)} przedłużył kontrakt do ${z.kontraktDo} (${zl(p.pensja)}/kol.).`); continue;
+        }
         n.etap = n.wstepna ? "zakonczona" : "medyczne"; n.odpowiedz = dzis + 1;
         n.dziennik.push(`🤝 ${z.agent ? `${z.agent}: „Mamy porozumienie"` : `${z.imie}: „Zgoda!"`} — ${n.wstepna ? "umowa wstępna podpisana" : "jutro badania medyczne"}.`);
         if (n.wstepna) { z.przyszlyKlub = { klubId: s.mojKlub, warunki: p }; wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
