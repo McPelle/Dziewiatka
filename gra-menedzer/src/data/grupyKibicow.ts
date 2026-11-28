@@ -288,7 +288,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zagłębie Sosnowiec",
    "GKS Tychy",
    "Legia Warszawa",
-   "GKS Jastrzębie",
+   "GKS 62 Jastrzębie",
    "Widzew Łódź",
    "Piast Gliwice",
    "Odra Opole",
@@ -841,14 +841,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  },
  "Piast Gliwice": {
   "ultras": [
-   "ASP - Anonimowi Sympatycy Piasta"
+   "ASP - Anonimowi Sympatycy Piasta",
+   "Ultras ASP"
   ],
   "chuligani": [
    "HPG - Hooligans Piast Gliwice",
    "Młode Gliwice"
   ],
   "zgody": [
-   "GKS Jastrzębie",
+   "GKS 62 Jastrzębie",
    "BATE Borysów",
    "RKS Radomsko (układ)"
   ],
@@ -881,7 +882,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "PiastoHolicy",
    "Piast Całe Życie",
    "Legion Gliwice",
-   "Okrzei 20 Home Of Football. Honor Miasta"
+   "Okrzei 20 Home Of Football. Honor Miasta",
+   "Milenium"
   ]
  },
  "Wisła Kraków": {
@@ -983,7 +985,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Ultras Silesia",
    "Fighters",
    "Nabojka",
-   "Młoda Banda Śląska"
+   "Młoda Banda Śląska",
+   "Ultras Śląsk Wrocław"
   ],
   "chuligani": [
    "Ave Silesia",
@@ -1244,7 +1247,23 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "SK 1920",
    "Niebiescy",
    "Chachary",
-   "Fabryka Chuliganów"
+   "Fabryka Chuliganów",
+   "Niebieski Strumień",
+   "Special Guest",
+   "Herman",
+   "Niebieskie Siemce",
+   "Świętochłowice",
+   "NRŚL Gang",
+   "Nakło Śląskie",
+   "Kęty",
+   "Orzesze",
+   "Niewiadom",
+   "Mysłowice on tour",
+   "Radlin",
+   "FC Świętochłowice",
+   "Radlin On Tour",
+   "FC Niebieskie Jaworzno",
+   "Niebieskie Kalety"
   ],
   "fanklub": [
    "FANKLUB Dzierżoniów",
@@ -1323,7 +1342,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Piekary Na Tej Dzielnicy Tylko Miedź Się Liczy",
    "Tarninów Byliśmy Jesteśmy Będziemy",
    "Dzielnica Cudów",
-   "Dzielnica Cudów On Tour"
+   "Dzielnica Cudów On Tour",
+   "Legnickie Koty"
   ],
   "fanklub": [
    "FANKLUB Bieniowice",
@@ -1408,7 +1428,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Jedyna Religia",
    "Polonia Bytom Zawsze Wierni",
    "Bytomska Patologia",
-   "Bobrek"
+   "Bobrek",
+   "Patologia Zorganizowana",
+   "Spodziewaj się",
+   "Pogoda On Tour",
+   "Śródmieście"
   ]
  },
  "Pogoń Grodzisk Mazowiecki": {
@@ -1485,7 +1509,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Chojniczanka Chojnice",
    "Chrobry Głogów",
    "Elana Toruń",
-   "GKS Jastrzębie",
+   "GKS 62 Jastrzębie",
    "Lechia Gdańsk",
    "Legia Warszawa",
    "Motor Lublin",
@@ -1922,7 +1946,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "STF - Stalówka The Firm"
   ],
   "zgody": [
-   "GKS Jastrzębie",
+   "GKS 62 Jastrzębie",
    "Łada Biłgoraj",
    "Inter Mediolan – Curva Nord Milano",
    "Inter Mediolan",
@@ -2109,7 +2133,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Tyski Fan",
    "Bandyckie Życie GKS Tychy",
    "Pół wieku wiary miłości walki",
-   "Miasto Oprychów"
+   "Miasto Oprychów",
+   "BYŁ, BĘDZIE, JEST, TYSKI GKS!",
+   "Trójkolorowy Bieruń",
+   "Trójkolorowy Kobiór"
   ]
  },
  "Zawisza Bydgoszcz": {
@@ -4018,7 +4045,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Miedź Legnica",
    "Odra Chojna",
    "Odra Opole",
-   "Odra Wodzisław Śląski",
+   "WTS Odra Wodzisław Śląski",
    "Pogoń Barlinek",
    "Pogoń Szczecin",
    "Pogoń Świebodzin",
@@ -4040,7 +4067,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Lechia Gdańsk",
    "Miedź Legnica",
    "Odra Chojna",
-   "Odra Wodzisław Śląski",
+   "WTS Odra Wodzisław Śląski",
    "Pogoń Barlinek",
    "Pogoń Szczecin",
    "Polonia Bytom",
@@ -4402,8 +4429,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Skiold Banda"
   ],
   "zgody": [
-   "Odra Wodzisław Śląski",
-   "Odra Wodzisław Śląski"
+   "WTS Odra Wodzisław Śląski",
+   "WTS Odra Wodzisław Śląski"
   ],
   "kosy": [
    "Odra Opole",
@@ -4483,7 +4510,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "ultras": [
    "BB'97 - Barra Bravas",
    "Nuovi Ultras'19",
-   "Młoda Wiara"
+   "Młoda Wiara",
+   "Ultras Zagłębie"
   ],
   "zgody": [
    "Olimpia Elbląg",
@@ -4530,13 +4558,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Gladiators",
    "Młody ROW",
    "Verdeneri'02",
-   "SGRR - Stowarzyszenie Gladiators ROW Rybnik"
+   "SGRR - Stowarzyszenie Gladiators ROW Rybnik",
+   "Młody ROW Rybnik",
+   "Gladiators ROW Rybnik"
   ],
   "zgody": [
    "Wisłoka Dębica"
   ],
   "kosy": [
-   "GKS Jastrzębie"
+   "GKS 62 Jastrzębie"
   ],
   "flagi": [
    "Gladiators",
@@ -4597,7 +4627,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Władcy Sudetów",
    "Hools Squad",
    "Cieplice",
-   "Chuligani Ze Starego Miasta"
+   "Chuligani Ze Starego Miasta",
+   "Karkonoski Styl Kibolski"
   ]
  },
  "Stal II Brzeg": {
@@ -4630,7 +4661,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Skiold Banda"
   ],
   "zgody": [
-   "Odra Wodzisław Śląski"
+   "WTS Odra Wodzisław Śląski"
   ],
   "kosy": [
    "Odra Opole",
@@ -4687,6 +4718,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  "Bielawianka Bielawa": {
   "ultras": [
    "MB - Młoda Bielawianka"
+  ],
+  "flagi": [
+   "Bielawianie"
   ]
  },
  "CKS Czeladź": {
@@ -4702,7 +4736,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Bloki Ekipa",
    "Bloki",
    "Rodowici Zagłębiacy",
-   "Osiedle Musiała"
+   "Osiedle Musiała",
+   "United Czeladź"
   ]
  },
  "Chojnowianka Chojnów": {
@@ -4726,7 +4761,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Sekcja Knurów (h)",
-   "Ultras Concordia Knurów (u) Concordia"
+   "Ultras Concordia Knurów (u) Concordia",
+   "Concordia"
   ]
  },
  "Szombierki Bytom": {
@@ -4737,7 +4773,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Duma Dzielnicy",
    "Górniczy Klub Sportowy Szombierki",
    "Szombry",
-   "Zieloni"
+   "Zieloni",
+   "GKS"
   ]
  },
  "Grunwald Ruda Śląska": {
@@ -4763,7 +4800,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Góral F.C",
    "Nigdy Się Nie Poddamy",
    "Góral Ekipa Na Szlaku",
-   "Fanatycy Górala Zabłocie"
+   "Fanatycy Górala Zabłocie",
+   "TGŻ – Tylko Góral Żywiec"
   ]
  },
  "Górnik 09 Mysłowice": {
@@ -4786,7 +4824,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Piaski",
    "Against Modern Football",
    "Dzielnica Piaski - 41-253",
-   "Sekcja Piaski - Wyznawcy Zagłębia"
+   "Sekcja Piaski - Wyznawcy Zagłębia",
+   "Sekcja Ultras"
   ]
  },
  "Górnik Wałbrzych": {
@@ -4806,7 +4845,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wałbrzych – Miasto Jednego Boga",
    "KSGW",
    "Chuligani z Biedaszybów",
-   "Wałbrzyski Kocioł"
+   "Wałbrzyski Kocioł",
+   "Legion Sudety",
+   "Jedna Siła – Ultras Górnik",
+   "Tylko Górnik"
   ],
   "kosy": [
    "Czarni Żagań",
@@ -4859,11 +4901,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "ultras": [
    "ML - Młoda Lechia",
    "TGR - Terror Group Reichenbach"
+  ],
+  "flagi": [
+   "Lechia Dzierżoniów 1945 on tour"
   ]
  },
  "Moto Jelcz Oława": {
   "ultras": [
    "Fanatycy z Oławy"
+  ],
+  "flagi": [
+   "Moja Jest Oława"
   ]
  },
  "Naprzód Rydułtowy": {
@@ -4889,7 +4937,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  "WTS Odra Wodzisław Śląski": {
   "ultras": [
    "Młoda Krew",
-   "UFZG"
+   "UFZG",
+   "UOW'08 – Ultras Odra Wodzisław"
   ],
   "flagi": [
    "Odra Wodzisław",
@@ -4903,7 +4952,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Os. 1 Maja",
    "Odra Wodzisław Oddanie i Wierność To Dziś Wartości w czynie",
    "Wspierać Swój Klub To Twe Przeznaczenie",
-   "Kokoszyce"
+   "Kokoszyce",
+   "Działalność Zorganizowana",
+   "Obecni"
   ]
  },
  "Odra Ścinawa": {
@@ -4953,11 +5004,18 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "ultras": [
    "Miejscowi Chuligani Piasta",
    "Ultras Nowa Ruda"
+  ],
+  "flagi": [
+   "GKS Piast Nowa Ruda"
   ]
  },
  "Piast Żmigród": {
   "ultras": [
-   "Ultras Piast’13"
+   "Ultras Piast’13",
+   "UP'13"
+  ],
+  "flagi": [
+   "Ultras Piast"
   ]
  },
  "ZKS Polar Wrocław": {
@@ -4980,7 +5038,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia Świdnica Hooligans",
    "MKS Polonia",
    "Księstwo Świdnickie",
-   "CENTRUM"
+   "CENTRUM",
+   "Skazani na zadupia",
+   "Polonia z gryfem",
+   "Wielki Górnik",
+   "Najstarszy Klub w Świdnicy"
   ]
  },
  "Przemsza Siewierz": {
@@ -5027,7 +5089,13 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Tradycjonaliści",
    "Tylko Ruch Radzionków",
    "Sadowa i Konosały",
-   "Os. Zawadzkie"
+   "Os. Zawadzkie",
+   "1919",
+   "Vitor",
+   "Sójcze",
+   "RR",
+   "Forza Cidry",
+   "Warriors"
   ],
   "kosy": [
    "Odra Opole"
@@ -5058,7 +5126,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wesoła",
    "Stalowcy",
    "Ultras Stal",
-   "Klub sportowy stal chocianów"
+   "Klub sportowy stal chocianów",
+   "Duma Tego Miasta"
   ],
   "zgody": [
    "Polmo Kożuchów"
@@ -5187,6 +5256,53 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "ŁTS Fanatics",
    "Kto kocha ten wierzy",
    "Łabędy"
+  ]
+ },
+ "GKS 62 Jastrzębie": {
+  "ultras": [
+   "Młoda Banda",
+   "Ultras Squad"
+  ],
+  "flagi": [
+   "GKS Jastrzębie GKS",
+   "Górniczy Klub Sportowy Jastrzębie",
+   "GKS 62 Jastrzębie",
+   "GKS 1962",
+   "Jastrzębie GKS",
+   "Wojownicy z Południa"
+  ]
+ },
+ "Jaworzanka 1946 Jawor": {
+  "ultras": [
+   "Dostojnicy"
+  ],
+  "flagi": [
+   "MRKS Kuźnia Jawor",
+   "MRKS"
+  ]
+ },
+ "Victoria Świebodzice": {
+  "ultras": [
+   "N.W.O.K. 1989 (Na Wschód od Kolejowej)"
+  ]
+ },
+ "Barycz Milicz": {
+  "ultras": [
+   "Banda Milicz"
+  ]
+ },
+ "Dolpasz Skokowa": {
+  "ultras": [
+   "Sekcja Skokowa"
+  ],
+  "flagi": [
+   "Ultras",
+   "Fanatycy"
+  ]
+ },
+ "Polonia Trzebnica": {
+  "flagi": [
+   "Ultras Polonia"
   ]
  }
 };

@@ -259,6 +259,7 @@ export const PRZYDOMKI: Record<string, string> = {
   "1.FC Katowice": "eFCyj",
   // Runda 10 (slaB_dane) (runda 2) — przydomki potwierdzone w źródłach
   "Górnik Radlin": "Emma",
+  "GKS 62 Jastrzębie": "Jastrzębie, Górnicze Charaktery, Wojownicy z Południa",
 };
 
 export function przydomek(nazwa: string): string | undefined {

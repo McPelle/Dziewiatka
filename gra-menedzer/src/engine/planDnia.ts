@@ -1,12 +1,14 @@
 // Planowanie dni w kalendarzu (jak w Football Managerze): w każdy dzień bez meczu możesz ustawić zajęcia drużyny —
 // trening (temat + intensywność), regeneracja, dzień wolny, analiza wideo rywala, sparing w tygodniu, wyjazd
 // integracyjny, spotkanie z zarządem, dzień otwarty dla kibiców, badania medyczne. Szablon tygodnia powiela plan.
-import { losInt, szansa, wybierz } from "./losuj";
+import { los, losInt, szansa, wybierz } from "./losuj";
+import { silaKlubu } from "./swiat";
+import { odlegloscDrogowa } from "../data/miasta";
 import { badaniaCalejKadry } from "./extranet";
 import type { Intensywnosc, StanGry, Trening } from "./types";
 
 export type RodzajAkt = "trening" | "regeneracja" | "wolne" | "wideo" | "sparing" | "integracja" | "zarzad" | "kibice" | "badania";
-export interface Aktywnosc { rodzaj: RodzajAkt; fokus?: Trening; intens?: Intensywnosc; rywal?: string }
+export interface Aktywnosc { rodzaj: RodzajAkt; fokus?: Trening; intens?: Intensywnosc; rywal?: string; rywalId?: string; uSiebie?: boolean; graja?: "rezerwowi" | "mieszany" | "pierwszy" }
 
 export const KATALOG: Record<RodzajAkt, { nazwa: string; ikona: string; opis: string; koszt?: (s: StanGry) => number }> = {
   trening: { nazwa: "Trening", ikona: "🏋", opis: "Rozwój umiejętności wg tematu. Mocny = szybszy rozwój, ale zmęczenie i ryzyko urazu." },
@@ -82,6 +84,7 @@ export function wykonajAktywnosc(s: StanGry, a: Aktywnosc, trening: () => string
       return ["📺 Analiza wideo rywala: drużyna zna jego słabe punkty i schematy — lepsze przygotowanie do najbliższego meczu."];
     }
     case "sparing": {
+      if (a.rywalId && s.kluby[a.rywalId]) return sparingZKlubem(s, a);
       const graja = zdrowi.filter((z) => !s.taktyka.sklad.includes(z.id)).slice(0, 14);
       for (const z of graja) { z.forma = Math.min(5, z.forma + 0.4); z.kondycja = Math.max(45, z.kondycja - 6); z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2); }
       const gs = losInt(0, 4), gr = losInt(0, 3);
@@ -110,5 +113,52 @@ export function wykonajAktywnosc(s: StanGry, a: Aktywnosc, trening: () => string
       for (const z of kadra) z.podatnosc = Math.max(0.7, (z.podatnosc ?? 1) * 0.96);
       return ["🩺 Badania i profilaktyka: wykryto drobne przeciążenia, zalecono indywidualne ćwiczenia — mniejsze ryzyko urazów.", badaniaCalejKadry(s)].filter(Boolean); // + odnowienie orzeczeń w Extranecie
   }
+  return wp;
+}
+
+// ——— Sparingi w trakcie sezonu z DOWOLNYM klubem gry ———
+/** Odpowiedź klubu na propozycję sparingu w danym dniu: zgoda albo odmowa z powodem (terminarz, poziom, odległość, koszty). */
+export function propozycjaSparingu(s: StanGry, rywalId: string, d: Date, uSiebie: boolean): { ok: boolean; powod: string; oplata: number } {
+  const moj = s.kluby[s.mojKlub], r = s.kluby[rywalId];
+  if (!r || r.id === moj.id) return { ok: false, powod: "Nie można zagrać z samym sobą.", oplata: 0 };
+  const roznica = moj.poziom - r.poziom; // >0: rywal wyżej
+  const km = odlegloscDrogowa(uSiebie ? r.miasto : moj.miasto, uSiebie ? moj.miasto : r.miasto) || 50;
+  const dzien = d.getDay();
+  // Kluby grają ligę w weekend — sparing w tygodniu (wt–czw) to norma, w weekend rzadko.
+  if ((dzien === 0 || dzien === 6) && szansa(0.75)) return { ok: false, powod: `${r.nazwa}: „W weekend gramy ligę — może w tygodniu?”`, oplata: 0 };
+  // Duże kluby grają z dużo niższymi tylko za opłatą (gaża) albo u siebie; mniejsze chętnie zagrają z wyżej notowanym.
+  const oplata = roznica >= 2 ? Math.round([0, 0, 2000, 8000, 30000, 80000, 150000][Math.min(6, roznica)] * (r.poziom <= 2 ? 2 : 1) / 100) * 100 : 0;
+  let p = 0.75 - Math.max(0, roznica - 1) * 0.12 + Math.max(0, -roznica) * 0.05 - (km > 250 ? 0.25 : km > 120 ? 0.1 : 0) + (uSiebie ? -0.05 : 0.05);
+  if (r.poziom <= 1 && roznica >= 3) p -= 0.2;
+  if (!szansa(Math.max(0.05, Math.min(0.95, p)))) {
+    const pow = roznica >= 2 ? `${r.nazwa}: „Termin nam nie pasuje, mamy inne plany na gry kontrolne.”` : km > 120 ? `${r.nazwa}: „Za daleko na mecz w tygodniu (${Math.round(km)} km).”` : `${r.nazwa}: „W tym tygodniu mamy pełny kalendarz.”`;
+    return { ok: false, powod: pow, oplata: 0 };
+  }
+  return { ok: true, powod: `${r.nazwa} przyjmuje zaproszenie${oplata ? ` — gaża za przyjazd ${oplata.toLocaleString("pl")} zł` : ""} (${uSiebie ? "u Ciebie" : "na wyjeździe"}, ${Math.round(km)} km).`, oplata };
+}
+/** Rozegranie sparingu z prawdziwym klubem: wynik wg siły (rotacja składu), zgranie/forma, zmęczenie, rzadki uraz, wpływy/koszty. */
+function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
+  const k = s.kluby[s.mojKlub], r = s.kluby[a.rywalId!];
+  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0 && z.zawieszenie >= 0);
+  const pierwsi = new Set(s.taktyka.sklad);
+  const graja = a.graja === "pierwszy" ? kadra.filter((z) => pierwsi.has(z.id)).concat(kadra.filter((z) => !pierwsi.has(z.id)).slice(0, 5))
+    : a.graja === "mieszany" ? kadra.slice(0, 18) : kadra.filter((z) => !pierwsi.has(z.id)).concat(kadra.filter((z) => pierwsi.has(z.id)).slice(0, 3));
+  const sm = silaKlubu(s, k.id) * (a.graja === "pierwszy" ? 1 : a.graja === "mieszany" ? 0.95 : 0.88);
+  const sr = silaKlubu(s, r.id) * los(0.85, 1); // rywal też rotuje
+  const dom = a.uSiebie !== false ? 0.15 : -0.1;
+  const l = (x: number) => { let n = 0, p = Math.exp(-x), q = p, u = Math.random(); while (u > q && n < 10) { n++; p *= x / n; q += p; } return n; };
+  const gm = l(Math.max(0.2, 1.4 * Math.exp((sm - sr) / 12 + dom))), gr = l(Math.max(0.2, 1.3 * Math.exp((sr - sm) / 12 - dom)));
+  const wp: string[] = [`🤝 Sparing: ${a.uSiebie !== false ? `${k.nazwa} — ${r.nazwa}` : `${r.nazwa} — ${k.nazwa}`} ${a.uSiebie !== false ? `${gm}:${gr}` : `${gr}:${gm}`}`];
+  const strz = graja.filter((z) => z.poz !== "BR");
+  if (gm && strz.length) wp.push(`⚽ Gole: ${Array.from({ length: gm }, () => wybierz(strz).nazwisko).join(", ")}`);
+  for (const z of graja) {
+    z.zgranie = Math.min(100, (z.zgranie ?? 70) + 2); z.forma = Math.max(-5, Math.min(5, z.forma + (gm > gr ? 0.4 : gm === gr ? 0.2 : -0.1)));
+    z.kondycja = Math.max(45, z.kondycja - (a.graja === "pierwszy" ? 12 : 8));
+    if (szansa(0.01)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${z.imie} ${z.nazwisko} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
+  }
+  // Pieniądze: gospodarz ma drobne wpływy z biletów, gość płaci za dojazd; gaża dla wyżej notowanego rywala.
+  if (a.uSiebie !== false) { const wplyw = Math.round(Math.max(200, 20000 / Math.pow(2, k.poziom - 1)) * (r.poziom < k.poziom ? 1.6 : 1) / 100) * 100; k.kasa += wplyw; wp.push(`🎟 Bilety na sparing: +${wplyw.toLocaleString("pl")} zł.`); }
+  else { const koszt = Math.round((odlegloscDrogowa(k.miasto, r.miasto) || 60) * 6 / 10) * 10; k.kasa -= koszt; wp.push(`🚌 Wyjazd na sparing: −${koszt.toLocaleString("pl")} zł.`); }
+  wp.push(`Zagrali: ${a.graja === "pierwszy" ? "podstawowy skład" : a.graja === "mieszany" ? "skład mieszany (po połowie)" : "głównie rezerwowi"} (${graja.length} zawodników) — mecz nie liczy się do statystyk ligowych.`);
   return wp;
 }

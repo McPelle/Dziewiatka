@@ -796,6 +796,18 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Naprzód GieKSiarze, ambicja każe, wygrać dziś ten mecz, bo to święta rzecz.",
 "typ": "doping"
+},
+{
+"tekst": "Każdy go zna!",
+"typ": "doping"
+},
+{
+"tekst": "Jesteśmy u siebie!",
+"typ": "doping"
+},
+{
+"tekst": "Kibolskie życie!",
+"typ": "doping"
 }
 ]
 },
@@ -850,6 +862,30 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "U nas zawsze jest czysto",
 "typ": "rywal",
 "rywal": "Ruch Chorzów"
+},
+{
+"tekst": "Był, będzie, jest, tyski GKS!",
+"typ": "doping"
+},
+{
+"tekst": "Nasza zgoda najlepsza w Polsce jest…",
+"typ": "zgoda"
+},
+{
+"tekst": "Łódzki ŁKS! Tyski GKS!",
+"typ": "zgoda"
+},
+{
+"tekst": "Płoną race, lecą dymy…",
+"typ": "zgoda"
+},
+{
+"tekst": "To tyscy fani! Zakazami zastraszani!",
+"typ": "doping"
+},
+{
+"tekst": "O cholera! Pa tera!",
+"typ": "okrzyk"
 }
 ]
 },
@@ -1012,6 +1048,22 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Bo ten klub, to my, w Górnik Zabrze wierzymy! Bo ten klub, to my, religia warta krwi!",
+"typ": "doping"
+},
+{
+"tekst": "Serca płoną wciąż, dziś nasz Górnik gra!",
+"typ": "doping"
+},
+{
+"tekst": "My, we’re the boys from Zabrze…",
+"typ": "doping"
+},
+{
+"tekst": "Na Śląsku górnicze życie…",
+"typ": "miasto"
+},
+{
+"tekst": "Wciąż nas to kręci…",
 "typ": "doping"
 }
 ],
@@ -1728,6 +1780,14 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Kilkadziesiąt rac...",
 "typ": "doping"
+},
+{
+"tekst": "Nie z pierwszej łapanki – ultrasi Śląska i Miedzianki!",
+"typ": "zgoda"
+},
+{
+"tekst": "Ona najpiękniejszym snem…",
+"typ": "doping"
 }
 ],
 "hymn": "Jedno Miasto, Jeden Klub"
@@ -2096,6 +2156,18 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Suzanna",
 "typ": "doping"
+},
+{
+"tekst": "Piast i Jastrzębie!",
+"typ": "zgoda"
+},
+{
+"tekst": "Choćby tutaj nas nie chcieli…",
+"typ": "doping"
+},
+{
+"tekst": "Szlachta to my!",
+"typ": "okrzyk"
 }
 ],
 "hymn": "Do boju Piast! („Tam gdzie orzeł śląskich Piastów dumnie strzeże miasta wrót”)"
@@ -2462,6 +2534,18 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Śląsk cały jest nasz, Śląsk do Polonii należy, nie damy nikomu, nikomu nie damy, Śląsk do Polonii należy",
 "typ": "miasto"
+},
+{
+"tekst": "Całe Szombry to Polonia!",
+"typ": "miasto"
+},
+{
+"tekst": "Polonia bytomska w całej Polsce najlepsza!",
+"typ": "doping"
+},
+{
+"tekst": "Błękit i czerwień płynie w naszych żyłach…",
+"typ": "doping"
 }
 ],
 "hymn": "Hymn Polonii Bytom (na nutę Marszu Polonii) – „Jeszcze Polonia nie zginęła, póki my żyjemy”"
@@ -2830,6 +2914,22 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Ruchu nasz ukochany, my wspieramy zawsze Cię, głośny doping, mecz wygrany, to dziś dla nas liczy się. Ijale, ijaleo, ijaleoleole... Cały świat przemierzamy, Tyś potęgą wielką jest, za te barwy zwyciężamy, płynie w nas niebieska krew.",
+"typ": "doping"
+},
+{
+"tekst": "Nasz chorzowski Ruch…",
+"typ": "doping"
+},
+{
+"tekst": "Na Górnym Śląsku…",
+"typ": "miasto"
+},
+{
+"tekst": "Chorzowskie Chachary…",
+"typ": "miasto"
+},
+{
+"tekst": "Twoimi barwami Polskę ozdobimy!",
 "typ": "doping"
 }
 ],
@@ -3554,6 +3654,14 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "W herbie mamy młoty oraz miasta Lubin znak, w żyłach krew miedziana płynie od najmłodszych lat, wspierać Cię będziemy i na dobre i na złe, NASZE WIELKIE ZAGŁĘBIE!",
 "typ": "miasto"
+},
+{
+"tekst": "Miedziowi!",
+"typ": "doping"
+},
+{
+"tekst": "Zagłębie to rodzina!",
+"typ": "doping"
 }
 ],
 "hymn": "Na zawsze (Eliteboys, 2005) – „Kiedy miałem pięć lat, wziął mnie ojciec na mecz”"
@@ -3846,6 +3954,14 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Ściągać te szmaty i wyp... do chaty",
 "typ": "rywal",
 "rywal": "Odra Opole"
+},
+{
+"tekst": "Nie z pierwszej łapanki – ultrasi Śląska i Miedzianki!",
+"typ": "zgoda"
+},
+{
+"tekst": "Przeżyj to sam!",
+"typ": "doping"
 }
 ]
 },
@@ -3875,6 +3991,14 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Wałbrzyski klub, Górnik się zwie, w sercach naszych miłość ta wre. La la la la... Ufamy mu, wierzymy też, bo to nasz klub, Górnik KaeS. La la la la...",
 "typ": "doping"
+},
+{
+"tekst": "Jedna siła – Ultras Górnik!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Nie straszny nam porażki smak!",
+"typ": "doping"
 }
 ]
 },
@@ -3895,6 +4019,10 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Klubie kochany...",
+"typ": "doping"
+},
+{
+"tekst": "Zagłębie to my!",
 "typ": "doping"
 }
 ],
@@ -3933,6 +4061,34 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Dobij tą k..rwę, Oderko!",
 "typ": "doping"
+},
+{
+"tekst": "Do przodu z uporem, pod specjalnym nadzorem!",
+"typ": "doping"
+},
+{
+"tekst": "Nie ma świętowania bez rac odpalania!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Na Alei wychowani – wodzisławscy piromani!",
+"typ": "miasto"
+},
+{
+"tekst": "Oderko, wygraj dla nas dziś!",
+"typ": "doping"
+},
+{
+"tekst": "Walczyć, grać, zapierdalać!",
+"typ": "doping"
+},
+{
+"tekst": "Degradacji przyszedł czas, 4 liga wita nas!",
+"typ": "doping"
+},
+{
+"tekst": "To jest walka!",
+"typ": "okrzyk"
 }
 ]
 },
@@ -3959,6 +4115,18 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "ROW Rybnik, jazda z k**wami!",
 "typ": "doping"
+},
+{
+"tekst": "Za ROW Rybnik, który dla nas wielki jest…",
+"typ": "doping"
+},
+{
+"tekst": "Naprzód piłkarze, ambicja każe…",
+"typ": "doping"
+},
+{
+"tekst": "Zielono-czarni!",
+"typ": "okrzyk"
 }
 ]
 },
@@ -3966,6 +4134,14 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "przyspiewki": [
 {
 "tekst": "Zieloni!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Zawsze mamy racje!",
+"typ": "okrzyk"
+},
+{
+"tekst": "To my!",
 "typ": "okrzyk"
 }
 ]
@@ -3975,6 +4151,10 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Władcy Sudetów!",
 "typ": "okrzyk"
+},
+{
+"tekst": "Miej się na baczności, KSK w pełnej gotowości!",
+"typ": "doping"
 }
 ]
 },
@@ -3991,6 +4171,184 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "W tym roku awans!",
 "typ": "okrzyk"
+}
+]
+},
+"GKS 62 Jastrzębie": {
+"przyspiewki": [
+{
+"tekst": "GKS, gooool!",
+"typ": "okrzyk"
+},
+{
+"tekst": "GKS, GKS... Jastrzębie!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Fanatyczny doping od lat, nieważne której ligi smak!",
+"typ": "doping"
+},
+{
+"tekst": "To kibole z Jastrzębia!",
+"typ": "doping"
+},
+{
+"tekst": "Z tobą na dobre i na złe!",
+"typ": "doping"
+},
+{
+"tekst": "Te szare blokowiska…",
+"typ": "miasto"
+},
+{
+"tekst": "Piast i Jastrzębie!",
+"typ": "zgoda"
+}
+]
+},
+"Sośnica Gliwice": {
+"przyspiewki": [
+{
+"tekst": "…już nie od dziś, ta przyjaźń trwa!",
+"typ": "zgoda"
+}
+]
+},
+"Górnik Wojkowice": {
+"przyspiewki": [
+{
+"tekst": "Awansu czas!",
+"typ": "doping"
+}
+]
+},
+"Piast Żmigród": {
+"przyspiewki": [
+{
+"tekst": "Piłka nożna bez policji! Piłka nożna dla kibiców!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Piast Żmigród to jest potęga!",
+"typ": "doping"
+},
+{
+"tekst": "Uzbrójcie się w cierpliwość, do nas należy przyszłość!",
+"typ": "doping"
+},
+{
+"tekst": "Bójcie się chamy, do III ligi wkraczamy!",
+"typ": "doping"
+}
+]
+},
+"Moto Jelcz Oława": {
+"przyspiewki": [
+{
+"tekst": "Czarne chmury nad Moto się zbierały, ale przekuwamy to w blask naszej chwały!",
+"typ": "doping"
+}
+]
+},
+"Piast Nowa Ruda": {
+"przyspiewki": [
+{
+"tekst": "Piast z Bielawą jest jak brat, ramię w ramię od piętnastu lat!",
+"typ": "zgoda"
+}
+]
+},
+"Ruch Radzionków": {
+"przyspiewki": [
+{
+"tekst": "Ecik, Ecik, Ecik…",
+"typ": "okrzyk"
+},
+{
+"tekst": "Forza Cidry!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Adres się zmienia – klimat nigdy!",
+"typ": "doping"
+},
+{
+"tekst": "Daję wam 10 lat i zapomni o was świat!",
+"typ": "rywal",
+"rywal": "MRKS Czechowice-Dziedzice"
+},
+{
+"tekst": "Na pohybel tej bytomskiej…",
+"typ": "rywal",
+"rywal": "Polonia Bytom"
+},
+{
+"tekst": "Setunie na trybunie!",
+"typ": "doping"
+}
+]
+},
+"Stal Chocianów": {
+"przyspiewki": [
+{
+"tekst": "Duma tego miasta!",
+"typ": "miasto"
+}
+]
+},
+"Unia Rędziny": {
+"przyspiewki": [
+{
+"tekst": "Lata minęły, ideały wciąż te same, jednej pasji życie oddane!",
+"typ": "doping"
+}
+]
+},
+"ŁTS Łabędy": {
+"przyspiewki": [
+{
+"tekst": "Gotuj z nami Łabędami!",
+"typ": "miasto"
+}
+]
+},
+"Chojnowianka Chojnów": {
+"przyspiewki": [
+{
+"tekst": "To my, chojnowscy fani…",
+"typ": "miasto"
+}
+]
+},
+"Olimpia Kowary": {
+"przyspiewki": [
+{
+"tekst": "III liga jest nasza!",
+"typ": "doping"
+}
+]
+},
+"Beskid Skoczów": {
+"przyspiewki": [
+{
+"tekst": "Biało-niebieskie to barwy czysto królewskie!",
+"typ": "doping"
+}
+]
+},
+"Tempo Puńców": {
+"przyspiewki": [
+{
+"tekst": "Żółto-zielone to barwy niezwyciężone!",
+"typ": "doping"
+}
+]
+},
+"Przemsza Okradzionów": {
+"przyspiewki": [
+{
+"tekst": "Przemsza Okradzionów nasz dom!",
+"typ": "miasto"
 }
 ]
 }

@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Herb } from "./Herb";
+import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { fmtData } from "../engine/dzien";
 import { rywaleSparingowi, zaplanujSparing } from "../engine/okres";
-import { FOKUSY, INTENSYWNOSCI, KATALOG, opisAkt, planNa, powielTygodniowo, zaplanuj, type Aktywnosc, type RodzajAkt } from "../engine/planDnia";
+import { FOKUSY, INTENSYWNOSCI, KATALOG, opisAkt, planNa, powielTygodniowo, propozycjaSparingu, zaplanuj, type Aktywnosc, type RodzajAkt } from "../engine/planDnia";
 import type { Intensywnosc, StanGry, Trening } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
 
@@ -12,6 +14,10 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
 }) {
   const [rodzaj, setRodzaj] = useState<RodzajAkt | null>(null);
   const [fokus, setFokus] = useState<Trening>("ogolny");
+  const [szukaj, setSzukaj] = useState("");
+  const [filtr, setFiltr] = useState<"moja" | "wyzej" | "nizej" | "region" | "wszystkie">("region");
+  const [uSiebie, setUSiebie] = useState(true);
+  const [graja, setGraja] = useState<"rezerwowi" | "mieszany" | "pierwszy">("rezerwowi");
   const [intens, setIntens] = useState<Intensywnosc>("normalny");
   const [kom, setKom] = useState<string | null>(null);
   if (!data) return null;
@@ -56,9 +62,52 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                       <Text style={[st.naglowek, { marginTop: 8 }]}>Intensywność</Text>
                       <View style={{ flexDirection: "row", gap: 5 }}>{INTENSYWNOSCI.map(([i, n]) => <Pressable key={i} onPress={() => setIntens(i)} style={[st.chip, { marginBottom: 0 }, intens === i && st.chipAktywny]}><Text style={{ color: intens === i ? "#17310f" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
                     </>)}
-                    <Pressable style={[st.przycisk, { marginHorizontal: 0 }]} onPress={() => ustaw(rodzaj === "trening" ? { rodzaj, fokus, intens } : rodzaj === "sparing" ? { rodzaj, rywal: rywaleSparingowi(s)[0]?.nazwa } : { rodzaj })}>
+                    {rodzaj === "sparing" ? (() => {
+                      const moj = s.kluby[s.mojKlub];
+                      const q = szukaj.trim().toLowerCase();
+                      const lista = Object.values(s.kluby).filter((k) => k.id !== moj.id && !k.pozaLiga && !k.wycofany
+                        && (q ? k.nazwa.toLowerCase().includes(q) || k.miasto.toLowerCase().includes(q)
+                          : filtr === "moja" ? k.poziom === moj.poziom : filtr === "wyzej" ? k.poziom < moj.poziom && k.poziom >= moj.poziom - 3 : filtr === "nizej" ? k.poziom > moj.poziom : filtr === "region" ? Math.abs(k.poziom - moj.poziom) <= 2 && !k.pozaPiramida : true))
+                        .sort((a, b) => a.poziom - b.poziom || a.nazwa.localeCompare(b.nazwa, "pl")).slice(0, 40);
+                      const zapros = (id: string) => {
+                        const r = s.kluby[id];
+                        if (wOkresie) { const b = zaplanujSparing(s, r.nazwa, "klub", idxOkresu); setKom(b ?? `Zaplanowano sparing z ${r.nazwa}.`); setRodzaj(null); odswiez(); return; }
+                        const odp = propozycjaSparingu(s, id, data, uSiebie);
+                        if (!odp.ok) { setKom(`❌ ${odp.powod}`); return; }
+                        if (odp.oplata && moj.kasa < odp.oplata) { setKom(`${r.nazwa} chce ${odp.oplata.toLocaleString("pl")} zł gaży — brakuje pieniędzy.`); return; }
+                        const b = zaplanuj(s, data, { rodzaj: "sparing", rywal: r.nazwa, rywalId: id, uSiebie, graja }, dzis);
+                        if (!b && odp.oplata) moj.kasa -= odp.oplata;
+                        setKom(b ?? `✅ ${odp.powod}`); setRodzaj(null); odswiez();
+                      };
+                      return (<>
+                        <Text style={[st.naglowek, { marginTop: 8 }]}>Zaproś rywala (dowolny klub z gry)</Text>
+                        <TextInput value={szukaj} onChangeText={setSzukaj} placeholder="szukaj klubu lub miasta…" placeholderTextColor={K.szary}
+                          style={{ color: K.tekst, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 6, marginTop: 4 }} />
+                        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
+                          {([["region", "Okolica"], ["moja", "Moja liga"], ["wyzej", "Wyżej"], ["nizej", "Niżej"], ["wszystkie", "Wszystkie"]] as const).map(([f, n]) => <Pressable key={f} onPress={() => setFiltr(f)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, filtr === f && st.chipAktywny]}><Text style={{ color: filtr === f ? "#17310f" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
+                        </View>
+                        {!wOkresie && (<>
+                          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
+                            <Pressable onPress={() => setUSiebie(true)} style={[st.chip, { marginBottom: 0 }, uSiebie && st.chipAktywny]}><Text style={{ color: uSiebie ? "#17310f" : K.tekst, fontSize: 12 }}>🏠 U siebie</Text></Pressable>
+                            <Pressable onPress={() => setUSiebie(false)} style={[st.chip, { marginBottom: 0 }, !uSiebie && st.chipAktywny]}><Text style={{ color: !uSiebie ? "#17310f" : K.tekst, fontSize: 12 }}>🚌 Na wyjeździe</Text></Pressable>
+                          </View>
+                          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
+                            {([["rezerwowi", "Grają rezerwowi"], ["mieszany", "Skład mieszany"], ["pierwszy", "Pierwszy skład"]] as const).map(([g, n]) => <Pressable key={g} onPress={() => setGraja(g)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, graja === g && st.chipAktywny]}><Text style={{ color: graja === g ? "#17310f" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
+                          </View>
+                          <Text style={[st.maly, { marginTop: 4 }]}>Kluby grają ligę w weekend — najłatwiej umówić sparing od wtorku do czwartku. Wyżej notowani mogą żądać gaży, daleki wyjazd kosztuje.</Text>
+                        </>)}
+                        {lista.map((k) => (
+                          <Pressable key={k.id} onPress={() => zapros(k.id)} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
+                            <Herb klub={k} rozmiar={24} />
+                            <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13 }]} numberOfLines={1}>{k.nazwa}</Text><Text style={[st.maly, { fontSize: 11 }]} numberOfLines={1}>{nazwaLigi(s.ligi[k.poziom - 1]?.nazwa ?? "")} · {k.miasto}</Text></View>
+                            <Text style={{ color: K.akcent, fontWeight: "800", fontSize: 12 }}>Zaproś ›</Text>
+                          </Pressable>))}
+                        {!lista.length && <Text style={st.maly}>Brak klubów dla tego filtra.</Text>}
+                      </>);
+                    })() : (
+                    <Pressable style={[st.przycisk, { marginHorizontal: 0 }]} onPress={() => ustaw(rodzaj === "trening" ? { rodzaj, fokus, intens } : { rodzaj })}>
                       <Text style={st.przyciskTekst}>✔ Zaplanuj</Text>
-                    </Pressable>
+                    </Pressable>)}
                   </View>
                 )}
                 {plan && (
