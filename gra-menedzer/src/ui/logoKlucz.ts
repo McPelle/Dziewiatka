@@ -1,7 +1,7 @@
 // Dobór oryginalnego logo rozgrywek po nazwie ligi/pucharu (bez zależności od React Native — testowalne).
 import { wojLigi } from "../engine/regiony";
 
-export type KluczLogo = "ekstraklasa" | "l1" | "l2" | "l3" | "superpuchar" | "pucharpolski" | "lm" | "le" | "lk" | "zpnPom" | "zpnKp" | "zpnZach" | "zpnMal" | "l4Kp" | "l4Zach" | "zpnWm" | "zpnPod" | "l4Wm" | "ppWm" | "l4Mal" | "zpnLub" | "zpnDol" | "zpnSla" | "zpnOpo" | "l4Opo" | "okrOpo" | "aOpo" | "bOpo";
+export type KluczLogo = "ekstraklasa" | "l1" | "l2" | "l3" | "superpuchar" | "pucharpolski" | "lm" | "le" | "lk" | "zpnPom" | "zpnKp" | "zpnZach" | "zpnMal" | "l4Kp" | "l4Zach" | "zpnWm" | "zpnPod" | "l4Wm" | "ppWm" | "l4Mal" | "zpnLub" | "zpnDol" | "zpnSla" | "l4Sla" | "aZyw" | "bZyw" | "l4Dol" | "okrDol" | "aDol" | "bDol" | "zpnOpo" | "l4Opo" | "okrOpo" | "aOpo" | "bOpo";
 export function kluczLogoLigi(nazwa: string, poziom?: number): KluczLogo | null {
   if (/Liga Mistrz|Champions|\bLM\b|UCL/i.test(nazwa)) return "lm";
   if (/Liga Europy|Europa League|\bLE\b|UEL/i.test(nazwa)) return "le";
@@ -23,8 +23,8 @@ export function kluczLogoLigi(nazwa: string, poziom?: number): KluczLogo | null 
   if (w === "warmińsko-mazurskie") return /Puchar/i.test(nazwa) ? "ppWm" : iv ? "l4Wm" : "zpnWm";
   if (w === "podlaskie") return "zpnPod"; // IV liga podlaska i puchar Podlaskiego ZPN nie mają własnego logo — herb związku
   if (w === "lubuskie") return "zpnLub"; // KEEZA IV liga/okręgowa/A/B nie mają własnego logo (tylko sponsor) — herb LZPN
-  if (w === "dolnośląskie") return "zpnDol"; // ligi DZPN — tylko sponsorzy (bez własnych logo w dużej rozdzielczości) → herb DZPN
-  if (w === "śląskie") return "zpnSla"; // I/II/III Liga Śląska — brak przezroczystych logo → herb Śl. ZPN
+  if (w === "dolnośląskie") return /Puchar/i.test(nazwa) ? "zpnDol" : iv ? "l4Dol" : /okręgow/i.test(nazwa) ? "okrDol" : /klasa A|A-Klasa/i.test(nazwa) ? "aDol" : /klasa B|B-Klasa/i.test(nazwa) ? "bDol" : "zpnDol"; // ligi DZPN — tylko sponsorzy (bez własnych logo w dużej rozdzielczości) → herb DZPN
+  if (w === "śląskie") return /Puchar/i.test(nazwa) ? "zpnSla" : iv ? "l4Sla" : /Żywiec/.test(nazwa) && /klasa A/i.test(nazwa) ? "aZyw" : /Żywiec/.test(nazwa) && /klasa B/i.test(nazwa) ? "bZyw" : "zpnSla"; // I/II/III Liga Śląska — brak przezroczystych logo → herb Śl. ZPN
   if (w === "opolskie") return /Puchar/i.test(nazwa) ? "zpnOpo" : iv ? "l4Opo" : /okręgow/i.test(nazwa) ? "okrOpo" : /klasa A/i.test(nazwa) ? "aOpo" : /klasa B/i.test(nazwa) ? "bOpo" : "zpnOpo";
   if (w === "pomorskie") return "zpnPom";
   if (w === "małopolskie") return iv ? "l4Mal" : "zpnMal"; // TEXOM Małopolska 4. Liga — własne logo

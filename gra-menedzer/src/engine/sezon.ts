@@ -17,6 +17,7 @@ import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi } from "./regiony";
+import { regulaGranicy, type RegulaGranicy } from "./regulyZpn";
 import { rozliczObietnice } from "./rozmowy";
 import { rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
@@ -708,6 +709,18 @@ export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: nu
   if (central && poziom === 2) return { awans: 2, barazA: [3, 6], barazU: null, spadek: 3 };
   if (central && poziom === 3) return { awans: 2, barazA: [3, 6], barazU: [n - 5, n - 4], spadek: 4 };
   if (central && poziom === 4) return { awans: 1, barazA: [2, 2], barazU: null, spadek: 4 };
+  // IV liga i niżej: strefy wg regulaminu wojewódzkiego ZPN / podokręgu (engine/regulyZpn.ts)
+  const rGora = poziom >= 6 ? regulaGranicy(s, poziom - 2) : null; // granica z ligą wyżej (awans z tej ligi)
+  const rDol = poziom >= 5 && poziom < s.ligi.length ? regulaGranicy(s, poziom - 1) : null; // granica z ligą niżej (spadek)
+  if (rGora || rDol) {
+    const bz = rGora?.baraz;
+    const awansR = rGora ? rGora.awans : (poziom > 1 ? s.wymiana[poziom - 2] : 0);
+    const barazA: [number, number] | null = bz && !bz.vsWyzsza ? [Math.max(bz.od, awansR + 1), Math.max(bz.od, bz.do)] : bz?.vsWyzsza ? [bz.od, bz.do] : null;
+    const bzD = rDol?.baraz;
+    const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : null;
+    const spadek = poziom < s.ligi.length ? (rDol ? Math.max(rDol.spadekMin, s.wymiana[poziom - 1] ?? 0) : s.wymiana[poziom - 1]) : 0;
+    return { awans: awansR, barazA, barazU, spadek };
+  }
   const awans = poziom > 1 ? s.wymiana[poziom - 2] : 0;
   const { b } = poziom > 1 ? regulyBarazy(poziom - 1, awans) : { b: 0 };
   return { awans: awans - b, barazA: b > 0 ? [awans - b + 1, awans - b + 4 * b] : null, barazU: null, spadek: poziom < s.ligi.length ? s.wymiana[poziom - 1] : 0 };
@@ -1588,17 +1601,65 @@ export function kontekstTreningu(s: StanGry, z: Zawodnik) {
 }
 /** Mistrzowie grup-rodzeństwa (spoza symulowanej piramidy) awansujący do ligi poziomu i (np. mistrz IV ligi innego województwa).
  *  Klub z danych wraca do gry (albo zostaje utworzony) z kadrą na poziomie ligi. */
-function awanseZRodzenstwa(s: StanGry, i: number, n: number): string[] {
+function awanseZRodzenstwa(s: StanGry, i: number, n: number, extra = 0): string[] {
   const nazwaG = s.ligi[i].nazwa, nazwaD = s.ligi[i + 1].nazwa;
   const out: string[] = [];
   const wGrze = new Set(s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa));
   for (const grupa of rodzenstwo(nazwaG, nazwaD)) {
     const dane = klubyLigiZDanych(grupa).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
-    for (const d of tasuj(dane).slice(0, Math.max(1, Math.min(n, 1)))) {
+    const ile = Math.max(1, Math.min(n, 3)) + (extra > 0 ? 1 : 0); if (extra > 0) extra--; // awanse wg regulaminu + zwycięzcy baraży z innych grup
+    for (const d of tasuj(dane).slice(0, ile)) {
       const id = wprowadzKlub(s, d, i + 2);
       out.push(id); wGrze.add(d.nazwa);
     }
   }
+  return out;
+}
+
+// ——— Baraże wojewódzkie wg regulaminów ZPN 2026/27 (engine/regulyZpn.ts) ———
+/** Rozgrywa baraż awansowy Twojej grupy: drużyny z miejsc `od–do` grają z rywalami z innych grup (wirtualnymi — poza
+ *  symulowaną piramidą) albo z drużyną ligi wyższej. Format: mecz (remis → dogrywka albo od razu karne), dwumecz, turniej. */
+function barazZpn(s: StanGry, reg: RegulaGranicy, i: number, gorna: string[], dolna: string[]): { awans: string[]; wymuszonySpadek: string[]; wirtualnychZwyciezcow: number } {
+  const bz = reg.baraz!; const out = { awans: [] as string[], wymuszonySpadek: [] as string[], wirtualnychZwyciezcow: 0 };
+  const moi = dolna.slice(bz.od - 1, bz.do).filter((id) => !dolna.slice(0, reg.awans).includes(id));
+  if (!moi.length) return out;
+  const silaWirt = silaWirtualna(s, dolna.slice(0, 4));
+  const mecz = (a: number, b: number, nazwaA: string, nazwaB: string, idA?: string, idB?: string): boolean => {
+    let wygrA: boolean, tekst: string;
+    if (bz.format === "dwumecz") { const d = dwumecz(a, b); wygrA = d.zwyciezcaA; tekst = d.tekst; }
+    else { const r = rozstrzygnij(a, b, { dogrywka: bz.dogrywka }); wygrA = r.zwyciezca === "dom"; tekst = r.tekst; }
+    if (idA === s.mojKlub || idB === s.mojKlub) {
+      const moj = idA === s.mojKlub ? wygrA : !wygrA;
+      wiadomosc(s, `⚽ Baraż (${bz.format === "dwumecz" ? "dwumecz" : bz.format === "turniej" ? "turniej barażowy" : "mecz"}${bz.dogrywka ? "" : ", remis → od razu karne"}): ${nazwaA} ${tekst} ${nazwaB} — ${moj ? "awans dalej!" : "odpadacie."}`);
+    }
+    return wygrA;
+  };
+  if (bz.vsWyzsza) {
+    // baraż z drużyną ligi wyższej: gospodarzem pierwszego/jedynego meczu drużyna z niższej ligi (ZZPN, WMZPN, Podlaski ZPN)
+    const n = gorna.length;
+    const cele = Array.isArray(bz.vsWyzsza) ? bz.vsWyzsza.map((m) => gorna[m - 1]) : bz.vsWyzsza === "przedostatni" ? [gorna[n - 2]] : [gorna[Math.max(0, n - reg.spadekMin - 1)]];
+    let uczestnicy = moi;
+    if (bz.uczestnikow > cele.length && moi.length) { // najpierw runda z wicemistrzami innych grup
+      uczestnicy = moi.filter((id) => mecz(silaKlubu(s, id), silaWirt, s.kluby[id].nazwa, "wicemistrz innej grupy", id));
+    }
+    uczestnicy.slice(0, cele.length).forEach((id, k) => {
+      const cel = cele[k]; if (!cel) return;
+      if (mecz(silaKlubu(s, id), silaKlubu(s, cel), s.kluby[id].nazwa, s.kluby[cel].nazwa, id, cel)) { out.awans.push(id); out.wymuszonySpadek.push(cel); }
+    });
+    return out;
+  }
+  if (bz.uczestnikow <= moi.length) { // baraż wewnątrz Twojej grupy (np. mini-baraż 2.–5.)
+    out.awans = baraz(s, moi.slice(0, bz.uczestnikow), bz.awansuje, "awans");
+    return out;
+  }
+  // baraż z drużynami innych grup: każdy nasz uczestnik musi wygrać log2(uczestników/awansujących) rund
+  const rundy = Math.max(1, Math.round(Math.log2(bz.uczestnikow / Math.max(1, bz.awansuje))));
+  for (const id of moi) {
+    let ok = true;
+    for (let r = 0; r < rundy && ok; r++) ok = mecz(silaKlubu(s, id), silaWirt * (1 + r * 0.02), s.kluby[id].nazwa, r === rundy - 1 ? "rywal w finale baraży" : "wicemistrz innej grupy", id);
+    if (ok && out.awans.length < bz.awansuje) out.awans.push(id);
+  }
+  out.wirtualnychZwyciezcow = Math.max(0, bz.awansuje - out.awans.length);
   return out;
 }
 
@@ -1867,13 +1928,15 @@ export function nowySezon(s: StanGry) {
     const dolna = tabele[i + 1];  // niższa liga (awanse)
     // PZPN: zespół rezerw nie może awansować do ligi pierwszego zespołu (ani wyżej) — pomijamy go, slot bierze kolejny klub.
     const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !(k.rezerwaDla && (i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99)); });
-    let { b, rb } = regulyBarazy(i + 1, n);
+    const reg = regulaGranicy(s, i); // regulamin wojewódzkiego ZPN / podokręgu 2026/27 (IV liga i niżej)
+    let { b, rb } = reg ? { b: 0, rb: 0 } : regulyBarazy(i + 1, n);
     if (dolnaE.length < n + b) b = 0;  // za mało drużyn na baraż awansowy
     if (gorna.length < n + rb) rb = 0; // za mało na baraż o utrzymanie
     // Awans: (n-b) bezpośrednio z czoła + b wyłonionych w barażu spośród kolejnych drużyn.
-    const directUp = n - b;
+    const directUp = reg ? Math.min(reg.awans, dolnaE.length) : n - b;
     const strefaAwans = b > 0 ? dolnaE.slice(directUp, directUp + 4 * b) : [];
-    const awansBaraz = b > 0 ? baraz(s, strefaAwans, b, "awans") : [];
+    const bz = reg?.baraz ? barazZpn(s, reg, i, gorna, dolnaE) : null;
+    const awansBaraz = bz ? bz.awans : b > 0 ? baraz(s, strefaAwans, b, "awans") : [];
     let awansuja = [...dolnaE.slice(0, directUp), ...awansBaraz];
     // Wycofania z rozgrywek (problemy finansowe) — amatorskie szczeble (V liga i niżej). W ligach o stałej liczbie drużyn
     // (do V ligi i klas okręgowych) lukę wypełnia KOLEJNA drużyna z tabeli niższej ligi tego okręgu (dodatkowy awans);
@@ -1899,7 +1962,7 @@ export function nowySezon(s: StanGry) {
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     wGore[i + 1] = awansuja;
     // Awanse z grup-rodzeństwa (spoza Twojej piramidy, np. mistrzowie pozostałych grup III ligi → II liga).
-    const wirtualni = i === 3 && wirtPZPN.length ? wirtPZPN : [...awanseZRodzenstwa(s, i, n), ...wirtPZPN];
+    const wirtualni = i === 3 && wirtPZPN.length ? wirtPZPN : [...awanseZRodzenstwa(s, i, reg ? reg.awans : n, bz?.wirtualnychZwyciezcow ?? 0), ...wirtPZPN];
     // Ilu musi spaść, by liga zachowała rozmiar: przybywają awansujący + zgodni regionalnie z góry, ubywają awansujący wyżej.
     let ileSpada = Math.max(0, Math.min(gorna.length - 2, awansuja.length + wirtualni.length + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych)));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
@@ -1914,7 +1977,11 @@ export function nowySezon(s: StanGry) {
     const strefaUtrzym = rbE > 0 ? kandydaci.slice(kandydaci.length - directDown - 2 * rbE, kandydaci.length - directDown) : [];
     const utrzymani = rbE > 0 ? baraz(s, strefaUtrzym, rbE, "utrzymanie") : [];
     const spadekBaraz = strefaUtrzym.filter((id) => !utrzymani.includes(id));
-    const spadaja = spadajaPZPN ?? [...kandydaci.slice(kandydaci.length - directDown), ...spadekBaraz];
+    let spadaja = spadajaPZPN ?? [...kandydaci.slice(kandydaci.length - directDown), ...spadekBaraz];
+    // Regulamin ZPN: obowiązkowa liczba spadających z grupy (np. „16.–18.", „zawsze ostatni") — gdy bilans dał mniej.
+    if (reg && !spadajaPZPN && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
+    // Baraż z drużyną ligi wyższej przegrany przez nią — spada w miejsce najwyżej sklasyfikowanego spadkowicza.
+    for (const id of bz?.wymuszonySpadek ?? []) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
     if (s.mojKlub && awansBaraz.includes(s.mojKlub)) wiadomosc(s, "🎉 Awans przez baraże!");
     if (s.mojKlub && spadekBaraz.includes(s.mojKlub)) wiadomosc(s, "💔 Spadek po przegranym barażu o utrzymanie.");
     // Podział spadkowiczów: do Twojej ligi niżej tylko ci z tego regionu; reszta — do swoich lig (poza symulacją).
