@@ -30,6 +30,7 @@ import { Sponsorzy } from "./Sponsorzy";
 import { Stroje } from "./Stroje";
 import { PucharEkran } from "./PucharEkran";
 import { PrzegladLig } from "./PrzegladLig";
+import { Encyklopedia } from "./Encyklopedia";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 
 // Hub „Więcej" — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
@@ -54,6 +55,7 @@ const WPISY: Wpis[] = [
   { key: "kariera", ikona: "📈", nazwa: "Kariera trenera", opis: "Historia, trofea i licencja", grupa: "Klub", tryb: "modal" },
   { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
   { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Każda liga, klub i zawodnik", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, kadra, rekordy", grupa: "Rozgrywki", tryb: "modal" },
 ];
 const GRUPY = ["Zespół", "Klub", "Rozgrywki"];
 
@@ -159,6 +161,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <KarieraTrenera s={s} widoczny={otw === "kariera"} onClose={zamknij} odswiez={odswiez} />
       <WidokKlubu s={s} klubId={otw === "klub" ? s.mojKlub : null} onClose={zamknij} odswiez={odswiez} />
       <PrzegladLig s={s} widoczny={otw === "ligi"} onClose={zamknij} odswiez={odswiez} />
+      <Encyklopedia widoczny={otw === "encyklopedia"} onClose={zamknij} />
     </View>
   );
 }
