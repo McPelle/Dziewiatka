@@ -280,11 +280,12 @@ export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, 
   const lider = naPoz[0]?.umiej ?? 0, drugi = naPoz[1]?.umiej ?? 0;
   const [lo, hi] = zakresUmiej(moj.poziom);
   const sred = (kl(o - w) + kl(o + w)) / 2, potS = (kl(p - wp) + kl(p + wp)) / 2;
-  const ocena: RaportSkauta["ocena"] = sred >= lider + 2 || (potS >= hi + 6 && z.wiek <= 20) ? "A" : sred >= drugi || potS >= hi ? "B" : sred >= lo ? "C" : "D";
+  const ocena: RaportSkauta["ocena"] = sred >= lider + 3 || (potS >= hi + 10 && z.wiek <= 19) ? "A" : sred >= drugi || (potS >= hi + 4 && z.wiek <= 21) ? "B" : sred >= lo ? "C" : "D";
   const uwagi: string[] = [];
   if (z.klubId && z.klubId !== s.mojKlub) {
     const k = s.kluby[z.klubId];
     uwagi.push(`${k?.nazwa ?? "klub"} (${k?.poziom ?? "?"}. szczebel) · kontrakt do ${z.kontraktDo ?? "?"}${z.kontraktTyp === "amator" ? " (amator — bez kwoty odstępnego)" : ""}`);
+    if (k && k.poziom < moj.poziom - 1) uwagi.push(`Mało realny: gra ${moj.poziom - k.poziom} szczeble wyżej — zejdzie niżej tylko za wyraźnie lepsze warunki.`);
     if ((z.kontraktDo ?? 0) <= s.sezon) uwagi.push("Kontrakt wygasa po sezonie — umowa wstępna możliwa (art. 18 ust. 3 RSTP FIFA: w ostatnich 6 miesiącach umowy).");
   } else uwagi.push("Bez przynależności klubowej — można podpisać także poza oknem (wolny zawodnik, rejestracja w Extranecie PZPN).");
   const minW = wiekMinimalny(z);
@@ -331,7 +332,7 @@ function zakonczMisjeFiltr(s: StanGry): void {
     if (f.cel === "kluby") {
       const moj = s.kluby[s.mojKlub]; const mojWoj = wojKlubu(moj);
       const ok = (k: (typeof s.kluby)[string]) => k.id !== s.mojKlub && !k.pozaLiga && !k.rezerwaDla &&
-        (f.szczebel === "wszystkie" || (f.szczebel === "moj" ? k.poziom === moj.poziom : f.szczebel === "wyzej" ? k.poziom < moj.poziom : k.poziom > moj.poziom)) &&
+        (f.szczebel === "wszystkie" ? Math.abs(k.poziom - moj.poziom) <= 2 : f.szczebel === "moj" ? k.poziom === moj.poziom : f.szczebel === "wyzej" ? k.poziom < moj.poziom && k.poziom >= moj.poziom - 2 : k.poziom > moj.poziom && k.poziom <= moj.poziom + 2) &&
         (region !== "Moje województwo" || (k.poziom >= 4 && wojKlubu(k) === mojWoj) || k.miasto === moj.miasto);
       const pula = Object.values(s.kluby).filter(ok).flatMap((k) => k.zawodnicy).map((id) => s.zawodnicy[id]).filter((z) => z && pasuje(s, z, f));
       // skaut ocenia „na oko" — lepszy skaut częściej trafia w najlepszych

@@ -3591,10 +3591,10 @@ function wartoscOfertyDlaKlubu(s: StanGry, z: Zawodnik, o: OfertaTransferu): num
  * Pełna negocjacja transferu zawodnika. Dwa etapy: klub (kwota/struktura) i zawodnik (warunki).
  * Zwraca wynik: ok=true → transfer sfinalizowany; inaczej powód + ewentualna kontroferta/żądanie pensji.
  */
-export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransferu): WynikNegocjacji {
+export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransferu, opc: { uzgodnione?: boolean } = {}): WynikNegocjacji {
   const z = s.zawodnicy[zawodnikId];
   const moj = s.kluby[s.mojKlub];
-  if (!oknoOtwarte(s)) return { ok: false, etap: "okno", powod: "Okno transferowe jest zamknięte." };
+  if (!oknoOtwarte(s) && z.klubId) return { ok: false, etap: "okno", powod: "Okno transferowe jest zamknięte." }; // wolny zawodnik — rejestracja także poza oknem
   if (moj.zawodnicy.length >= 26) return { ok: false, etap: "kadra", powod: "Kadra jest pełna (max 26)." };
   if (ffpStan(s).przekroczony) return { ok: false, etap: "ffp", powod: "⚖️ Finansowe fair play: najpierw zredukuj płace / sprzedaj." };
   const wolny = !z.klubId;
@@ -3620,10 +3620,10 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   // ——— Etap 2: zawodnik (chęć gry + warunki płacowe) ———
   const poziomZaw = z.klubId ? s.kluby[z.klubId].poziom : moj.poziom + 1;
   if (!wolny && moj.poziom - poziomZaw > 1) return { ok: false, etap: "zawodnik", powod: `${z.imie} ${z.nazwisko} nie zejdzie aż tak nisko.` };
-  if (moj.poziom > poziomZaw && z.umiej > zakresUmiej(moj.poziom)[1] && !szansa(0.3)) return { ok: false, etap: "zawodnik", powod: `${z.imie} ${z.nazwisko} chce grać wyżej — nie podpisze teraz.` };
+  if (!opc.uzgodnione && moj.poziom > poziomZaw && z.umiej > zakresUmiej(moj.poziom)[1] && !szansa(0.3)) return { ok: false, etap: "zawodnik", powod: `${z.imie} ${z.nazwisko} chce grać wyżej — nie podpisze teraz.` };
   const zada = zadaniePlacowe(s, z, moj.poziom);
   const bonusKlauzula = (o.klauzula ?? 0) > 0 ? 0.95 : 1; // wpisana klauzula = zawodnik akceptuje nieco niższą pensję
-  if (o.pensja < zada * 0.97 * bonusKlauzula) return { ok: false, etap: "zawodnik", powod: `${z.imie} ${z.nazwisko} oczekuje ~${zl(zada)}/kolejkę.`, oczekiwaniaPensja: zada };
+  if (!opc.uzgodnione && o.pensja < zada * 0.97 * bonusKlauzula) return { ok: false, etap: "zawodnik", powod: `${z.imie} ${z.nazwisko} oczekuje ~${zl(zada)}/kolejkę.`, oczekiwaniaPensja: zada };
 
   // ——— Budżet ———
   const dlug = Math.max(1, o.lata);

@@ -7,6 +7,7 @@ import { zakazTransferow } from "./wydzialGier";
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { cenaWywolawcza, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
 import { wartosc } from "./swiat";
+import { zmienTypOstatniego } from "./rejestrTransferow";
 import type { StanGry, Zawodnik } from "./types";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
@@ -17,7 +18,8 @@ export interface Negocjacja {
   id: string; zawodnikId: string; klubSprzedajacy?: string; etap: EtapNeg; odpowiedz: number; // dzień gry, w którym przyjdzie odpowiedź
   oferta: OfertaTransferu; rundyKlub: number; rundyZaw: number; zadania?: WarunkiKontraktu; propozycja?: WarunkiKontraktu;
   wstepna?: boolean; // umowa wstępna (zawodnik przyjdzie latem za darmo)
-  przedluzenie?: boolean; // przedłużenie kontraktu własnego zawodnika (te same negocjacje co z wolnym zawodnikiem)
+  przedluzenie?: boolean;
+  zrodlo?: "testy" | "wyroznienie" | "skauting"; // skąd zawodnik (testowany / wyróżniony w sparingu / raport skauta) // przedłużenie kontraktu własnego zawodnika (te same negocjacje co z wolnym zawodnikiem)
   dziennik: string[];
   uraz?: boolean;
   koniec?: number; // dzień zamknięcia (do sprzątania listy)
@@ -36,7 +38,7 @@ export function zadaniaKontraktowe(s: StanGry, z: Zawodnik): WarunkiKontraktu {
   const miejsce = kadra.filter((x) => x.umiej > z.umiej).length;
   const rola: Rola = z.wiek <= 20 ? "perspektywa" : miejsce < 6 ? "kluczowy" : miejsce < 14 ? "rotacja" : "rezerwowy";
   return {
-    pensja, lata: z.wiek >= 31 ? 2 : z.wiek <= 22 ? 4 : 3, premia: moj.poziom <= 5 ? Math.round(premiaPodpisu(pensja) / 100) * 100 : 0,
+    pensja, lata: z.wiek < 18 ? 3 : z.wiek >= 31 ? 2 : z.wiek <= 22 ? 4 : 3, premia: moj.poziom <= 5 ? Math.round(premiaPodpisu(pensja) / 100) * 100 : 0,
     bonusGol: moj.poziom <= 4 && (z.poz === "NAP" || z.poz === "POM") ? Math.round(pensja * 0.4 / 50) * 50 : 0,
     bonusMecz: moj.poziom <= 6 ? Math.round(pensja * 0.15 / 10) * 10 : 0,
     klauzula: z.umiej >= 60 && moj.poziom <= 3 ? Math.round(wartosc(z) * 2.5 / 10000) * 10000 : 0, rola,
@@ -44,21 +46,30 @@ export function zadaniaKontraktowe(s: StanGry, z: Zawodnik): WarunkiKontraktu {
 }
 
 /** Rozpoczęcie: oferta dla klubu (albo od razu negocjacje z zawodnikiem, gdy wolny / amator / umowa wstępna). */
-export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opcje: { wstepna?: boolean } = {}): string | null {
+export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opcje: { wstepna?: boolean; zrodlo?: Negocjacja["zrodlo"] } = {}): string | null {
   if (zakazTransferow(s)) return "⛔ Zakaz transferów (Izba PZPN) — najpierw spłać zaległości wobec zawodników.";
 
   const z = s.zawodnicy[zId];
   if (!z) return "Brak zawodnika.";
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
-  if (!opcje.wstepna && !oknoOtwarte(s)) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
+  // FIFA RSTP art. 6 ust. 1 / uchwała PZPN: zawodnik bez przynależności klubowej (wolny) może być zarejestrowany także poza oknem.
+  if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
   if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
   const doKlubu = !!z.klubId && z.kontraktTyp !== "amator" && !opcje.wstepna;
   const n: Negocjacja = {
     id: `n${Date.now().toString(36)}${losInt(0, 999)}`, zawodnikId: zId, klubSprzedajacy: z.klubId ?? undefined,
     etap: doKlubu ? "klub" : "zawodnik", odpowiedz: dzienGry(s) + (doKlubu ? losInt(1, 3) : 1), oferta, rundyKlub: 0, rundyZaw: 0,
-    wstepna: opcje.wstepna, dziennik: [],
+    wstepna: opcje.wstepna, zrodlo: opcje.zrodlo, dziennik: [],
   };
-  if (!doKlubu) n.zadania = zadaniaKontraktowe(s, z);
+  if (!doKlubu) {
+    n.zadania = zadaniaKontraktowe(s, z);
+    // Testowany / wyróżniony w sparingu: bez klubu, chce się zaczepić — skromniejsze żądania (chyba że ma agenta albo był świetny).
+    if (opcje.zrodlo === "testy" || opcje.zrodlo === "wyroznienie") {
+      const swietny = (z.test?.werdykt ?? "").includes("perełka");
+      const mn = (z.agent ? 0.97 : 0.88) + (swietny ? 0.08 : 0);
+      n.zadania.pensja = Math.max(0, Math.round((n.zadania.pensja * mn) / 10) * 10); n.zadania.premia = Math.round(n.zadania.premia * 0.5 / 100) * 100;
+    }
+  }
   n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${s.kluby[z.klubId!].nazwa} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
     : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${nazwa(s, z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${nazwa(s, z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
   (s.negocjacje ??= []).push(n);
@@ -85,6 +96,11 @@ export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
 export function zaproponujKontrakt(s: StanGry, negId: string, w: WarunkiKontraktu): string | null {
   const n = (s.negocjacje ?? []).find((x) => x.id === negId);
   if (!n || n.etap !== "zawodnik") return "Te negocjacje nie są na etapie kontraktu.";
+  const z = s.zawodnicy[n.zawodnikId];
+  // FIFA RSTP art. 18 ust. 2 + uchwała PZPN: kontrakt maks. 5 lat; zawodnik niepełnoletni — maks. 3 lata.
+  if (w.lata < 1 || w.lata > 5) return "Kontrakt: od 1 do 5 sezonów (przepisy FIFA/PZPN).";
+  if (z && z.wiek < 18 && w.lata > 3) return `${z.imie} ${z.nazwisko} jest niepełnoletni — umowa maks. na 3 lata (FIFA art. 18 ust. 2).`;
+  if (z && z.wiek < 15) return "Pierwszy kontrakt najwcześniej w wieku 15 lat (PZPN).";
   n.propozycja = w; n.odpowiedz = dzienGry(s) + 1;
   n.dziennik.push(`Propozycja: ${zl(w.pensja)}/kol., ${w.lata} sez., premia ${zl(w.premia)}, rola: ${ROLA_NAZWA[w.rola]} — czekamy na odpowiedź.`);
   return null;
@@ -186,7 +202,7 @@ export function przetworzNegocjacje(s: StanGry) {
       n.etap = "rejestracja"; n.odpowiedz = dzis + 1; n.dziennik.push("🩺 Badania medyczne OK. Jutro rejestracja w Extranecie PZPN.");
     } else if (n.etap === "rejestracja") {
       const p = n.propozycja!;
-      const r = negocjujTransfer(s, z.id, { ...n.oferta, pensja: p.pensja, lata: p.lata, premia: p.premia, klauzula: p.klauzula || undefined });
+      const r = negocjujTransfer(s, z.id, { ...n.oferta, pensja: p.pensja, lata: p.lata, premia: p.premia, klauzula: p.klauzula || undefined }, { uzgodnione: true }); // warunki już uzgodnione z zawodnikiem/agentem
       if (!r.ok) { n.etap = "zerwana"; n.dziennik.push(`❌ Nie udało się sfinalizować: ${r.powod}`); wiad(s, `❌ Transfer ${nazwa(s, z)} nie doszedł do skutku: ${r.powod}`); continue; }
       z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
       if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
@@ -196,7 +212,15 @@ export function przetworzNegocjacje(s: StanGry) {
         const k = Object.values(s.kluby).find((x) => x.nazwa === ekw.klub); if (k) k.kasa += ekw.kwota;
         wiad(s, `🎓 Ekwiwalent za wyszkolenie (PZPN): ${zl(ekw.kwota)} dla ${ekw.klub}.`);
       }
-      n.etap = "zakonczona"; n.dziennik.push("✅ Zarejestrowany w Extranecie — zawodnik w klubie!");
+      if (n.zrodlo) {
+        const moj = s.kluby[s.mojKlub];
+        moj.testowani = (moj.testowani ?? []).filter((x) => x !== z.id); z.test = undefined;
+        if (s.okres) s.okres.kandydaci = (s.okres.kandydaci ?? []).filter((x) => x !== z.id);
+        s.odkryci = (s.odkryci ?? []).filter((x) => x !== z.id);
+        if (s.raportySkauta) delete s.raportySkauta[z.id];
+        zmienTypOstatniego(s, z.id, n.zrodlo);
+      }
+      n.etap = "zakonczona"; n.dziennik.push(`✅ Zarejestrowany w Extranecie${z.wiek < 18 ? " (zgoda rodziców/opiekunów dołączona)" : ""}${z.kraj && z.kraj !== "Polska" ? " · certyfikat ITC otrzymany" : ""} — zawodnik w klubie!`);
     }
   }
   // sprzątanie starych

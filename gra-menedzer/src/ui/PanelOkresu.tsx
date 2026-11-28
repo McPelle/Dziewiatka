@@ -97,8 +97,8 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
                 <Text style={[st.tekst, { fontSize: 13.5 }]}>{z.imie} {z.nazwisko}</Text>
                 <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR ~{Math.floor(z.umiej)}{z.wiek <= 21 ? " · młodzieżowiec" : ""}</Text>
               </View>
-              <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = pozyskajKandydata(s, z.id); odswiez(); komunikat(b ?? `${z.imie} ${z.nazwisko} dołącza do klubu.`); }}>
-                <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>Podpisz</Text>
+              <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = pozyskajKandydata(s, z.id); odswiez(); komunikat(b ?? `Rozmowy kontraktowe z ${z.imie} ${z.nazwisko} — oczekiwania jutro (Transfery → Negocjacje).`); }}>
+                <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>🤝 Negocjuj</Text>
               </Pressable>
               {testySzczebel(s) && (
                 <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = kandydatNaTesty(s, z.id); odswiez(); komunikat(b ?? `${z.imie} ${z.nazwisko} na testach (Transfery → Testy).`); }}>

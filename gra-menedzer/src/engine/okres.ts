@@ -3,6 +3,7 @@
 // niezadowoleni). Obozy tylko w okresie przygotowawczym. Sparingi: kluby z różnych lig, zagraniczne, a w klasach B–okręgowej
 // także ekipy orlikowe / „znajomych" (wyróżnieni do pozyskania za darmo); mecze testowe (nabór wolnych zawodników).
 import { los, losInt, poisson, szansa, tasuj, wybierz, zl } from "./losuj";
+import { zlozOferte } from "./transfery";
 import { autoSklad, silaSkladu } from "./mecz";
 import { kontekstTreningu, rozwojTreningowy } from "./sezon";
 import { generujKariere, kontraktTyp, dlugoscKontraktu, nowyZawodnik, pensjaDla, przejscieDoKlubu, KADRA } from "./swiat";
@@ -135,19 +136,17 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
   }
   return wp;
 }
-/** Pozyskanie wyróżnionego (orlik / mecz testowy) — za darmo, umowa wg szczebla. */
+/** Pozyskanie wyróżnionego (orlik / mecz testowy) — pełne negocjacje kontraktu jak z wolnym zawodnikiem (bez kwoty odstępnego). */
 export function pozyskajKandydata(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id]; const moj = s.kluby[s.mojKlub];
   if (!z || z.klubId) return "Zawodnik niedostępny.";
   if (moj.zawodnicy.length >= 26) return "Kadra pełna (max 26).";
-  z.klubId = moj.id; z.kontraktTyp = kontraktTyp(moj.poziom); z.kontraktDo = s.sezon + dlugoscKontraktu(moj.poziom, false, z.wiek);
-  z.pensja = pensjaDla(z.umiej, moj.poziom); moj.zawodnicy.push(z.id);
-  s.wolni = s.wolni.filter((x) => x !== id);
+  const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "wyroznienie" });
+  if (b) return b;
   if (s.okres) s.okres.kandydaci = (s.okres.kandydaci ?? []).filter((x) => x !== id);
-  z.kariera = generujKariere(s, z, moj.nazwa); przejscieDoKlubu(s, z, moj.nazwa);
-  zapiszTransfer(s, z, ostatniKlub({ ...z, kariera: z.kariera.slice(0, -1) }), moj.nazwa, "wyroznienie");
   return null;
 }
+void kontraktTyp; void generujKariere; void przejscieDoKlubu; void zapiszTransfer; void ostatniKlub;
 
 /** Odrzucenie wyróżnionego — znika z listy (zostaje wolnym zawodnikiem na rynku; może go podpisać inny klub). */
 export function odrzucKandydata(s: StanGry, id: string): void {

@@ -170,7 +170,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 <Text style={st.maly}>{raportTestu(z)}</Text>
                 <View style={[st.wiersz, { gap: 6, marginTop: 4 }]}>
                   <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = podpiszZTestow(s, z.id); dzwiekUI("kartka"); odswiez(); if (b) komunikat(b); }}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✍️ Podpisz</Text>
+                    <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>{(s.negocjacje ?? []).some((n) => n.zawodnikId === z.id && n.etap !== "zakonczona" && n.etap !== "zerwana") ? "⏳ W negocjacjach" : "🤝 Negocjuj kontrakt"}</Text>
                   </Pressable>
                   <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { odeslijZTestow(s, z.id); odswiez(); }}>
                     <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Odeślij</Text>

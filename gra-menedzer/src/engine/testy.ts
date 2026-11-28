@@ -6,10 +6,12 @@ import { zakazTransferow } from "./wydzialGier";
 import { los, losInt, szansa, wybierz } from "./losuj";
 import { dlugoscKontraktu, generujKariere, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, przejscieDoKlubu, zakresUmiej } from "./swiat";
 import { poziomSztabu } from "./sztab";
+import { NARODOWOSCI } from "../data/narodowosci";
+import { zlozOferte } from "./transfery";
 import { oknoTransferowe } from "./kalendarz";
 import type { Pozycja, StanGry, Zawodnik } from "./types";
 
-const POZIOM_TESTY_MIN = 5; // IV liga i niżej (amatorzy/półprofesjonaliści)
+const POZIOM_TESTY_MIN = 1; // testy na każdym szczeblu (Ekstraklasa: zagraniczni i bezrobotni zawodowcy; niżej: lokalni bez klubu)
 const klamp = (x: number) => Math.max(1, Math.min(99, Math.round(x)));
 function wiad(s: StanGry, tekst: string) { s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst }); }
 function kolejekSezonu(s: StanGry): number { return s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30; }
@@ -17,7 +19,9 @@ function kolejekSezonu(s: StanGry): number { return s.ligi[s.kluby[s.mojKlub].po
 /** Czy mój klub może teraz testować (niższa liga + otwarte okno transferowe). */
 export function mozeTesty(s: StanGry): boolean {
   const p = s.kluby[s.mojKlub]?.poziom ?? 1;
-  return p >= POZIOM_TESTY_MIN && oknoTransferowe(s.sezon, kolejekSezonu(s), s.kolejka, s.koniecSezonu).otwarte;
+  // Testowani to zawodnicy bez przynależności klubowej — można ich sprawdzać i rejestrować także poza oknem (FIFA RSTP art. 6 ust. 1).
+  void oknoTransferowe; void kolejekSezonu;
+  return p >= POZIOM_TESTY_MIN && !s.koniecSezonu;
 }
 /** Limit jednoczesnych testowanych (rośnie ze skautem w sztabie). */
 export function limitTestow(s: StanGry): number { return 2 + poziomSztabu(s, "skaut"); }
@@ -66,6 +70,8 @@ export function odswiezRynekTestow(s: StanGry): void {
   // 2) dopełnij lokalnymi zawodnikami bez klubu (wolna karta)
   while (s.testRynek.length < 8) {
     const z = nowyZawodnik(s, moj.poziom, wybierz(KADRA) as Pozycja, szansa(0.4) ? { mlody: true } : {});
+    // wyżej (Ekstraklasa–II liga) na testy często przyjeżdżają obcokrajowcy bez klubu
+    if (moj.poziom <= 3 && szansa(0.45)) { const n = wybierz(NARODOWOSCI.filter((x) => x.kraj !== "Polska")); z.kraj = n.kraj; z.imie = wybierz(n.imiona); z.nazwisko = wybierz(n.nazwiska); }
     z.klubId = null; z.kontraktTyp = "amator"; z.pensja = 0; z.numer = 0; z.kariera = [];
     ustawBand(z, 0, skaut);
     s.testRynek.push(z.id);
@@ -103,7 +109,7 @@ export function rozwojTestow(s: StanGry): void {
     const doKol = z.test.do;
     ustawBand(z, z.test.obs, skaut);
     if (s.kolejka === doKol) wiad(s, `🧪 Testy ${z.imie} ${z.nazwisko} dobiegły końca — zdecyduj: podpisać czy odesłać. ${raportTestu(z)}`);
-    else if (s.kolejka > z.test.do + 4) { // zwłoka = zawodnik szuka klubu gdzie indziej
+    else if (s.kolejka > z.test.do + 4 && !(s.negocjacje ?? []).some((n) => n.zawodnikId === id && n.etap !== "zakonczona" && n.etap !== "zerwana")) { // zwłoka = zawodnik szuka klubu gdzie indziej
       moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
       z.test = undefined;
       s.wolni.push(id);
@@ -112,27 +118,21 @@ export function rozwojTestow(s: StanGry): void {
   }
 }
 
-/** Podpisz testowanego do kadry. */
+/** Podpisanie testowanego = pełne negocjacje (oczekiwania zawodnika/agenta, rundy, kontry, badania, rejestracja w Extranecie).
+ *  Testowany jest bez klubu, więc zwykle skromniejszy w żądaniach; „perełka" wie, ile jest warta. */
 export function podpiszZTestow(s: StanGry, id: string): string | null {
   if (zakazTransferow(s)) return "⛔ Zakaz transferów (Izba PZPN) — najpierw spłać zaległości wobec zawodników.";
-
   const moj = s.kluby[s.mojKlub];
   if (!(moj.testowani ?? []).includes(id)) return "Ten zawodnik nie jest na testach.";
   if (moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
   const z = s.zawodnicy[id];
-  moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
-  z.test = undefined;
-  z.klubId = moj.id;
-  z.kontraktTyp = kontraktTyp(moj.poziom);
-  z.kontraktDo = s.sezon + dlugoscKontraktu(moj.poziom, false, z.wiek);
-  z.pensja = pensjaDla(z.umiej, moj.poziom);
-  { const uzyte = new Set(moj.zawodnicy.map((x) => s.zawodnicy[x].numer).filter((n) => n > 0)); let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n; }
-  moj.zawodnicy.push(z.id);
-  { const skad = ostatniKlub(z); z.kariera = generujKariere(s, z, moj.nazwa); zapiszTransfer(s, z, skad, moj.nazwa, "testy"); }
-  przejscieDoKlubu(s, z, moj.nazwa);
-  wiad(s, `✍️ Po testach podpisujesz ${z.imie} ${z.nazwisko} (OVR ${Math.floor(z.umiej)}) — kontrakt do ${z.kontraktDo}.`);
+  if ((z.test?.obs ?? 0) < 1) return "Za wcześnie — obejrzyj go przynajmniej na jednym treningu/sparingu.";
+  const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "testy" });
+  if (b) return b;
+  wiad(s, `🤝 Rozmowy kontraktowe z testowanym ${z.imie} ${z.nazwisko}${z.agent ? ` (agent: ${z.agent})` : ""} — oczekiwania jutro (Transfery → Negocjacje).`);
   return null;
 }
+void ostatniKlub; void zapiszTransfer; void generujKariere; void kontraktTyp; void przejscieDoKlubu;
 
 /** Odeślij testowanego (wraca na rynek wolnych). */
 export function odeslijZTestow(s: StanGry, id: string): void {

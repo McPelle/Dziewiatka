@@ -127,3 +127,8 @@ export function zasiejRejestr(s: StanGry): void {
     }
   }
 }
+/** Zmienia typ ostatniego wpisu zawodnika (np. „wolny" → „testy" po negocjacjach z testowanym). */
+export function zmienTypOstatniego(s: StanGry, zId: string, t: TypTransferu): void {
+  const r = rej(s);
+  for (let i = r.w.length - 1; i >= 0; i--) if (r.w[i][3] === zId) { r.w[i][10] = Math.max(0, TYPY.indexOf(t)); _cache = null; return; }
+}

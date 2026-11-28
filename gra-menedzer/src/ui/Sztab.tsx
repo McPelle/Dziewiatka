@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "../engine/losuj";
-import { kosztSztabuNaKolejke, poziomSztabu, przedluzSztab, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
-import { kosztMisji, REGIONY_SKAUT, sciagnijTalent, wiekMinimalny, wyslijSkauta } from "../engine/skauting";
+import { brakiLicencyjne, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
+import { sciagnijTalent, wiekMinimalny } from "../engine/skauting";
+import { SkautPanel } from "./SkautPanel";
 import { NAZWA_KONTRAKTU, urodzony } from "../engine/swiat";
 import { narodowoscKraju } from "../data/narodowosci";
 import { KURSY, nastepnaLicencja, punktyDorobku, wymaganaLicencja, zapiszNaKurs } from "../engine/licencje";
@@ -97,6 +98,12 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                 </View>
               );
             })()}
+            {(() => { const br = brakiLicencyjne(s); const w = wymogiLicencyjne(klub.poziom); if (!w.length) return <Text style={[st.maly, { marginBottom: 8 }]}>📑 Na tym szczeblu ZPN nie wymaga etatowego sztabu (licencja: tylko trener z uprawnieniami). Specjaliści dają przewagę sportową.</Text>; return (
+              <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10, borderColor: br.length ? K.czerwony : K.zielony, borderWidth: 1 }]}>
+                <Text style={st.naglowek}>📑 Kryteria personalne licencji (PZPN)</Text>
+                {w.map((x) => { const ob = klub.sztab?.[x.rola]?.poziom ?? 0; return <Text key={x.rola} style={[st.maly, { color: ob >= x.minPoziom ? K.zielony : K.czerwony }]}>{ob >= x.minPoziom ? "✅" : "❌"} {NAZWA_ROLI[x.rola]} — {x.opis}</Text>; })}
+                {br.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Braki na starcie sezonu = kara finansowa Komisji ds. Licencji.</Text>}
+              </View>); })()}
             {ROLE_SZTABU.map((r) => {
               const czlonek = sztab[r.rola];
               const otwarty = rynek?.rola === r.rola;
@@ -106,6 +113,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                     <View style={{ flex: 1, marginRight: 8 }}>
                       <Text style={[st.tekst, { fontWeight: "800" }]}>{r.ikona} {r.nazwa}</Text>
                       <Text style={st.maly}>{r.opis}</Text>
+                      {(() => { const w = wymogiLicencyjne(klub.poziom).find((x) => x.rola === r.rola); if (!w) return null; const ok = (czlonek?.poziom ?? 0) >= w.minPoziom; return <Text style={[st.maly, { fontSize: 11, color: ok ? K.zielony : K.czerwony }]}>{ok ? "✅" : "⚠️"} Wymóg licencyjny: {w.opis} (min. {gwiazdki(w.minPoziom)})</Text>; })()}
                       {czlonek ? (
                         <View style={[st.wiersz, { gap: 8, marginTop: 6, alignItems: "flex-start" }]}>
                           <Twarz seed={`${czlonek.imie} ${czlonek.nazwisko}`} rozmiar={34} jersey="#2a2f3a" />
@@ -113,6 +121,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                             <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(czlonek.kraj)?.flaga ?? "🇵🇱"} {czlonek.imie} {czlonek.nazwisko}</Text>
                             <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(czlonek.id ?? czlonek.imie + czlonek.nazwisko, czlonek.wiek, s.sezon)}{czlonek.kraj && czlonek.kraj !== "Polska" ? ` · ${czlonek.kraj} · ${NAZWA_JEZYKA[jezykKraju(czlonek.kraj)]}, polski ${Math.round(czlonek.polski ?? 0)}%${(czlonek.polski ?? 0) < 55 ? " — bez tłumacza pracuje słabiej" : ""}` : ""}</Text>
                             <Text style={st.maly}><Text style={{ color: K.akcent }}>{gwiazdki(czlonek.poziom)}</Text> · {zl(czlonek.pensja)}/kol.</Text>
+                            <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...czlonek, rola: r.rola })}{czlonek.specjalizacja ? ` · specjalizacja: ${czlonek.specjalizacja}` : ""}</Text>
                             <Text style={st.maly}>
                               {NAZWA_KONTRAKTU[czlonek.kontraktTyp ?? "amator"]}{czlonek.kontraktDo != null ? ` · umowa do ${czlonek.kontraktDo}` : ""}
                               {czlonek.kontraktDo != null && czlonek.kontraktDo <= s.sezon ? <Text style={{ color: K.czerwony }}> ⚠ wygasa</Text> : null}
@@ -150,6 +159,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                               <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(kand.kraj)?.flaga ?? "🇵🇱"} {kand.imie} {kand.nazwisko}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(kand.id ?? kand.imie + kand.nazwisko, kand.wiek, s.sezon)}{kand.kraj && kand.kraj !== "Polska" ? ` · ${NAZWA_JEZYKA[jezykKraju(kand.kraj)]}, polski ${Math.round(kand.polski ?? 0)}%` : ""}</Text>
                               <Text style={st.maly}><Text style={{ color: K.akcent }}>{gwiazdki(kand.poziom)}</Text> · {zl(kand.pensja)}/kol. · podpis {zl(kand.pensja * 4)}</Text>
+                              <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...kand, rola: r.rola })}{kand.specjalizacja ? ` · ${kand.specjalizacja}` : ""}</Text>
                             </View>
                           </View>
                           <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
@@ -170,29 +180,10 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               );
             })}
 
-            {/* ——— Skauting talentów ——— */}
-            <Text style={[st.naglowek, { marginTop: 14 }]}>🔎 Skauting talentów</Text>
-            {poziomSztabu(s, "skaut") ? (
-              s.skauting ? (
-                <Text style={[st.maly, { marginBottom: 6 }]}>Skaut w regionie „{s.skauting.region}" — wróci za {Math.max(0, s.skauting.kolejkiDo - s.kolejka)} kol.</Text>
-              ) : (
-                <View style={{ marginBottom: 6 }}>
-                  <Text style={[st.maly, { marginBottom: 4 }]}>Wyślij skauta po ukryte talenty (nawet nastolatków bez klubu z całego świata):</Text>
-                  <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>
-                    {REGIONY_SKAUT.map((r) => (
-                      <Pressable key={r} style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = wyslijSkauta(s, r); if (b) info(b); else odswiez(); }}>
-                        <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{r} ({zl(kosztMisji(s, r))})</Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                </View>
-              )
-            ) : (
-              <Text style={[st.maly, { marginBottom: 6 }]}>Zatrudnij skauta (wyżej), aby wysyłać go po talenty z całego świata.</Text>
-            )}
+            <SkautPanel s={s} odswiez={odswiez} profil={setProfil} />
             {(s.odkryci ?? []).length > 0 && (
               <View style={[st.karta, { marginBottom: 8 }]}>
-                <Text style={[st.maly, { marginBottom: 4 }]}>Odkryte talenty (obserwowani):</Text>
+                <Text style={[st.maly, { marginBottom: 4 }]}>🌱 Odkryte talenty (watchlista akademii — dorastają co sezon):</Text>
                 {(s.odkryci ?? []).map((id) => {
                   const z = s.zawodnicy[id];
                   if (!z) return null;
