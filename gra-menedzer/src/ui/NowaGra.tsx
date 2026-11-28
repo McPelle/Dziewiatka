@@ -109,6 +109,9 @@ type Widok =
   | { typ: "kreator"; sciezkaId: string; idx: number; powrot: Widok }
   | { typ: "budowa" } | { typ: "budowaWoj"; wi: number };
 
+/** Odmiana: 1 grupa, 2–4 grupy, 5+ grup (12–14 grup). */
+const grupyTxt = (n: number) => `${n} ${n === 1 ? "grupa" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "grupy" : "grup"}`;
+
 export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   const [trener, setTrener] = useState("");
   const [ziarno, setZiarno] = useState(0);
@@ -183,7 +186,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
         </View>
         <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 10 }]}>Wybierz województwo</Text>
         {WOJEWODZTWA.map((w, i) => (
-          <Pozycja key={w.label} herb={crestWoj(w.label)} tytul={w.label} pod={`start: ${najnizsza(w.label)} · ${new Set(w.sciezki.map((s) => s.ligi[s.ligi.length - 1].nazwa)).size} grup`} onPress={() => setWidok({ typ: "budowaWoj", wi: i })} />
+          <Pozycja key={w.label} herb={crestWoj(w.label)} tytul={w.label} pod={`start: ${najnizsza(w.label)} · ${grupyTxt(new Set(w.sciezki.map((s) => s.ligi[s.ligi.length - 1].nazwa)).size)}`} onPress={() => setWidok({ typ: "budowaWoj", wi: i })} />
         ))}
       </ScrollView>
     );
@@ -266,7 +269,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
         <Pasek tytul={woj.label} pod={`Wybierz szczebel (IV liga → ${najnizsza(woj.label)})`} onBack={() => setWidok({ typ: "root" })} />
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 26 }}>
           {poziomy.map((p) => (
-            <Pozycja key={p.label} herb={<View style={{ width: 46, height: 38, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={`${p.label} ${woj.label}`} rozmiar={30} maxSzer={46} /></View>} tytul={p.label} pod={p.grupy.length > 1 ? `${p.grupy.length} grup` : nazwaLigi(p.grupy[0].nazwa)}
+            <Pozycja key={p.label} herb={<View style={{ width: 46, height: 38, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={`${p.label} ${woj.label}`} rozmiar={30} maxSzer={46} /></View>} tytul={p.label} pod={p.grupy.length > 1 ? grupyTxt(p.grupy.length) : nazwaLigi(p.grupy[0].nazwa)}
               onPress={() => p.grupy.length > 1 ? setWidok({ typ: "wojLevel", wi: widok.wi, label: p.label, grupy: p.grupy }) : otworzKluby(p.grupy[0].sciezkaId, p.grupy[0].idx, p.grupy[0].nazwa, { typ: "woj", wi: widok.wi })} />
           ))}
         </ScrollView>
