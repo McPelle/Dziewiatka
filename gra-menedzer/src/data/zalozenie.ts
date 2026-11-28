@@ -1613,6 +1613,15 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Start Kleszczów": 1946,
   "LKS 35 Gierałtowice": 1935,
   "Piast Pawłów": 1928,
+  // Opolskie (runda 10) (runda 2) — rok założenia (regiowyniki.pl / pl.wikipedia)
+  "Victoria Łany": 1900,
+  "LZS Przedmość": 1949,
+  "LZS Ligota Oleska": 1948,
+  "Polonia Smardy": 1947,
+  "Otmęt Krapkowice": 1934,
+  "LZS Kujakowice": 1947,
+  "Odrzanka Dziergowice": 1948,
+  "Prosna Zdziechowice": 1955,
 };
 
 /** Rok założenia klubu (jeśli znany). */
