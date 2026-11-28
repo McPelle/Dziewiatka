@@ -50,6 +50,7 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
     t.sklad = pelny ? (next as string[]) : (next.filter(Boolean) as string[]); // pełny skład: kolejność = sloty (ręczne ustawienie)
     t.reczneSloty = pelny;
     t.auto = false;
+    t.plan = { formacja, sklad: [...t.sklad], reczneSloty: pelny }; // Twój skład — zostaje po kolejce
     odswiez();
   };
   const naLawke = (id: string) => { const next = ustaw.map((x) => (x === id ? null : x)); zapisz(next); };

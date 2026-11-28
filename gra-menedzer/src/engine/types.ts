@@ -267,6 +267,8 @@ export interface Taktyka {
   szerokosc?: "waska" | "normalna" | "szeroka"; // szerokość gry
   krycie?: "strefowe" | "za_czlowiekiem"; // sposób krycia w obronie
   role?: Record<string, string>; // rola taktyczna zawodnika: id → kod roli (np. NAP: "falszywa9", SP: "box2box")
+  plan?: { formacja: string; sklad: string[]; reczneSloty?: boolean }; // skład ustawiony ręcznie — wraca po każdej kolejce (zmienia go tylko gracz)
+  zapisane?: { nazwa: string; formacja: string; sklad: string[] }[]; // zapisane składy gracza (wczytywane jednym kliknięciem)
 }
 
 export interface Wiadomosc {

@@ -23,7 +23,7 @@ import { rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { nrZespolu, powolaniaAI, zespolyKlubu } from "./rezerwy";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
-import { autoSklad, raportAsystenta, dostepny, FORMACJE, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
+import { autoSklad, raportAsystenta, skladZPlanu, dostepny, FORMACJE, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { pogodaMeczu, pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { rozwinAtrybuty } from "./atrybuty";
 import { bonusRegeneracji, kosztSztabuNaKolejke, modRozwoj, modRozwojBR, sztabNowySezon } from "./sztab";
@@ -386,6 +386,11 @@ export function przygotujKolejke(s: StanGry) {
     s.taktyka.reczneSloty = true; // asystent ustawia zawodników dokładnie na slotach formacji
     const rap = raportAsystenta(s, przed, s.taktyka.sklad, s.taktyka.formacja);
     if (rap.length && przed.length === 11) wiadomosc(s, `🧑‍🏫 Asystent ustalił skład na mecz:\n${rap.join("\n")}`);
+  } else if (s.taktyka.plan && s.taktyka.plan.sklad.length) {
+    // Ręczny skład gracza: wraca co kolejkę dokładnie tak, jak go ustawiłeś; tylko niedostępni są zastępowani na swojej pozycji.
+    const { sklad, zmiany } = skladZPlanu(s, s.taktyka.plan);
+    s.taktyka.formacja = s.taktyka.plan.formacja; s.taktyka.sklad = sklad; s.taktyka.reczneSloty = !!s.taktyka.plan.reczneSloty && sklad.length === 11;
+    if (zmiany.length) wiadomosc(s, `🧑‍🏫 Twój skład na mecz — zastępstwa za niedostępnych (na tych samych pozycjach): ${zmiany.join("; ")}. Po meczu wraca Twoja jedenastka.`);
   } else if (s.taktyka.sklad.length !== 11 || zle.length) {
     // zostaw dobrych, dopełnij automatem
     const zostaja = s.taktyka.sklad.filter((id) => !zle.includes(id));

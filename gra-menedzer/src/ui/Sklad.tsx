@@ -1,7 +1,7 @@
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { ZespolyKlubu } from "./ZespolyKlubu";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { zl } from "../engine/losuj";
 import { autoSklad, FORMACJE, POZYCJE, przydzielSloty, silaSkladu } from "../engine/mecz";
 import { SKROT_POZ, ETYKIETA_POZ, opisDopasowania } from "../data/pozycje";
@@ -21,6 +21,7 @@ const NASTAWIENIA: [Nastawienie, string][] = [["autobus", "Autobus"], ["obronne"
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [tworz, setTworz] = useState(false);
+  const [nazwaSkladu, setNazwaSkladu] = useState("");
   const [profil, setProfil] = useState<string | null>(null);
   const [akademia, setAkademia] = useState(false);
   const [trening, setTrening] = useState(false);
@@ -41,6 +42,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     t.reczneSloty = false;
     if (t.sklad.includes(z.id)) t.sklad = t.sklad.filter((x) => x !== z.id);
     else if (t.sklad.length < 11) t.sklad = [...t.sklad, z.id];
+    t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false }; // ręczny wybór — zostaje po kolejce
     odswiez();
   };
 
@@ -185,11 +187,57 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           </Text>
           <Pressable
             style={[st.przyciskMaly, t.auto && { borderColor: K.akcent }]}
-            onPress={() => { t.auto = !t.auto; t.reczneSloty = false; if (t.auto) { t.sklad = autoSklad(s, s.mojKlub, t.formacja); t.reczneSloty = true; } odswiez(); }}
+            onPress={() => { t.auto = !t.auto; t.reczneSloty = false; if (t.auto) { t.sklad = autoSklad(s, s.mojKlub, t.formacja); t.reczneSloty = true; t.plan = undefined; } else t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false }; odswiez(); }}
           >
             <Text style={[st.przyciskMalyTekst, t.auto && { color: K.akcent }]}>{t.auto ? "✓ Auto skład" : "Auto skład"}</Text>
           </Pressable>
         </View>
+        <Text style={[st.maly, { marginTop: 4, color: t.auto ? K.akcent : K.zielony }]}>
+          {t.auto ? "🤖 Asystent wybiera jedenastkę przed każdym meczem (forma, kondycja, pozycje, przepisy PZPN)." : t.plan ? "📌 Twój skład jest zapamiętany — po każdej kolejce wraca dokładnie ten sam. Za niedostępnych (kontuzja, kartki) wchodzi rezerwowy na tę samą pozycję, a po meczu Twoja jedenastka wraca." : "Ustaw skład ręcznie albo włącz auto skład."}
+        </Text>
+        {/* Szybkie warianty składu (od asystenta) */}
+        <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
+          {([
+            ["💪 Najmocniejszy", () => autoSklad(s, s.mojKlub, t.formacja)],
+            ["🔄 Rotacja (świeży)", () => { const kop = { ...s.niedostepni }; for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; if (z && z.kondycja < 82 && z.poz !== "BR") s.niedostepni[id] = "odpoczynek"; } const x = autoSklad(s, s.mojKlub, t.formacja); s.niedostepni = kop; return x; }],
+            ["🧒 Szansa dla młodych", () => { const kop = { ...s.niedostepni }; const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean); const mlodzi = kadra.filter((z) => z.wiek <= 21 && z.poz !== "BR").length; if (mlodzi >= 4) for (const z of kadra) if (z.wiek >= 29 && z.poz !== "BR") s.niedostepni[z.id] = "odpoczynek"; const x = autoSklad(s, s.mojKlub, t.formacja); s.niedostepni = kop; return x; }],
+          ] as [string, () => string[]][]).map(([n, f]) => (
+            <Pressable key={n} style={st.przyciskMaly} onPress={() => { t.sklad = f(); t.auto = false; t.reczneSloty = true; t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: true }; odswiez(); }}>
+              <Text style={st.przyciskMalyTekst}>{n}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {/* Zapisane składy */}
+        <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
+          <Text style={st.naglowek}>💾 Zapisane składy</Text>
+          <View style={[st.wiersz, { gap: 6 }]}>
+            <TextInput value={nazwaSkladu} onChangeText={setNazwaSkladu} placeholder="nazwa, np. Na derby" placeholderTextColor={K.szary} maxLength={24}
+              style={{ flex: 1, color: K.tekst, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 6 }} />
+            <Pressable style={[st.przyciskMaly, { opacity: t.sklad.length === 11 ? 1 : 0.4 }]} disabled={t.sklad.length !== 11} onPress={() => {
+              const nazwa = nazwaSkladu.trim() || `Skład ${(t.zapisane?.length ?? 0) + 1}`;
+              t.zapisane = [...(t.zapisane ?? []).filter((x) => x.nazwa !== nazwa), { nazwa, formacja: t.formacja, sklad: [...t.sklad] }].slice(-10);
+              setNazwaSkladu(""); odswiez();
+            }}><Text style={st.przyciskMalyTekst}>Zapisz obecny</Text></Pressable>
+          </View>
+          {(t.zapisane ?? []).length === 0 ? <Text style={[st.maly, { marginTop: 4 }]}>Brak zapisanych składów — ustaw jedenastkę i zapisz ją pod nazwą (np. „Liga”, „Puchar”, „Rotacja”).</Text> : null}
+          {(t.zapisane ?? []).map((zs) => {
+            const brak = zs.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id)).length;
+            return (
+              <View key={zs.nazwa} style={[st.wiersz, { gap: 6, marginTop: 6 }]}>
+                <Text style={[st.tekst, { flex: 1 }]} numberOfLines={1}>{zs.nazwa} <Text style={st.maly}>· {zs.formacja}{brak ? ` · ${brak} już poza klubem` : ""}</Text></Text>
+                <Pressable style={st.przyciskMaly} onPress={() => { t.formacja = zs.formacja; t.sklad = zs.sklad.filter((id) => s.kluby[s.mojKlub].zawodnicy.includes(id)); t.auto = false; t.reczneSloty = t.sklad.length === 11; t.plan = { formacja: zs.formacja, sklad: [...t.sklad], reczneSloty: t.reczneSloty }; odswiez(); }}><Text style={st.przyciskMalyTekst}>Wczytaj</Text></Pressable>
+                <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { t.zapisane = (t.zapisane ?? []).filter((x) => x !== zs); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>✕</Text></Pressable>
+              </View>
+            );
+          })}
+        </View>
+        {(() => { // ostrzeżenia o ustawieniu
+          const pr = przydzielSloty(s, t.sklad, t.formacja, !!t.reczneSloty);
+          const zle = pr.filter((r) => r.id && ((s.zawodnicy[r.id]?.poz === "BR") !== (r.slot === "BR")));
+          const bezBr = !t.sklad.some((id) => s.zawodnicy[id]?.poz === "BR");
+          if (!zle.length && !bezBr) return null;
+          return <Text style={[st.maly, { marginTop: 6, color: K.czerwony, fontWeight: "700" }]}>⚠ {bezBr ? "W składzie nie ma bramkarza! " : ""}{zle.map((r) => `${s.zawodnicy[r.id!].nazwisko} gra na pozycji ${r.slot}`).join(", ")}{zle.length ? " — bramkarz w polu albo zawodnik z pola w bramce traci większość umiejętności." : ""}</Text>;
+        })()}
         <Text style={[st.maly, { marginTop: 8 }]}>
           Potrzeba: {POZYCJE.map((p) => `${p} ${wSkladzie(p)}/${f[p]}`).join(" · ")}. Dotknij zawodnika, żeby go wstawić lub zdjąć
           (wyłącza auto skład).

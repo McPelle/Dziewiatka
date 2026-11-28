@@ -127,14 +127,16 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
   const sloty = FORMACJE_SLOTY[formacja] ?? FORMACJE_SLOTY["4-4-2"];
   const pula = dodatkowi?.length ? [...new Set([...s.kluby[klubId].zawodnicy, ...dodatkowi])] : s.kluby[klubId].zawodnicy;
   const kadra = pula.map((id) => s.zawodnicy[id]).filter((z) => z && dostepny(s, z));
-  const wart = (z: Zawodnik, slot: PozycjaSzczegolowa) => ocenaNaMecz(z) * dopasowanieDoSlotu(z, slot);
+  // Twarda zasada: bramkarz tylko w bramce, zawodnik z pola nigdy w bramce (wyjątek: brak dostępnych zawodników danego typu).
+  const wart = (z: Zawodnik, slot: PozycjaSzczegolowa) => ((z.poz === "BR") !== (slot === "BR") ? -1000 : 0) + ocenaNaMecz(z) * dopasowanieDoSlotu(z, slot);
   // Przydział: najpierw najcenniejsze pary (zawodnik, slot); bramkarza na bramkę i nikogo z pola na bramkę.
   const pary: { i: number; z: Zawodnik; v: number }[] = [];
   sloty.forEach((slot, i) => { for (const z of kadra) pary.push({ i, z, v: wart(z, slot) }); });
   pary.sort((a, b) => b.v - a.v);
   const sklad: (string | null)[] = sloty.map(() => null);
   const uzyci = new Set<string>();
-  for (const p of pary) { if (sklad[p.i] || uzyci.has(p.z.id)) continue; sklad[p.i] = p.z.id; uzyci.add(p.z.id); }
+  for (const p of pary) { if (sklad[p.i] || uzyci.has(p.z.id) || p.v < 0) continue; sklad[p.i] = p.z.id; uzyci.add(p.z.id); }
+  for (const p of pary) { if (sklad[p.i] || uzyci.has(p.z.id)) continue; sklad[p.i] = p.z.id; uzyci.add(p.z.id); } // awaryjnie (brak bramkarza / zawodników z pola)
   // Przepis PZPN: wymagana LICZBA młodzieżowców (U-21) na boisku wg szczebla — wymiana z najmniejszą stratą.
   const pz = s.kluby[klubId].poziom; const wymog = wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
   const ile = () => sklad.filter((id) => id && liczySieJakoMlodziezowiec(s.zawodnicy[id], pz, s.sciezka)).length;
@@ -172,6 +174,28 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
     uzyci.delete(sklad[b.i]!); sklad[b.i] = b.z.id; uzyci.add(b.z.id);
   }
   return sklad.filter(Boolean) as string[];
+}
+
+/** Skład z planu gracza na mecz: ręcznie ustawiona jedenastka zostaje; niedostępnych (kontuzja, kartki, nieobecność)
+ *  zastępuje najlepszy dostępny rezerwowy NA TEJ SAMEJ POZYCJI — bramkarza tylko bramkarz. Plan się nie zmienia. */
+export function skladZPlanu(s: StanGry, plan: { formacja: string; sklad: string[]; reczneSloty?: boolean }): { sklad: string[]; zmiany: string[] } {
+  const k = s.kluby[s.mojKlub];
+  const sloty = FORMACJE_SLOTY[plan.formacja] ?? FORMACJE_SLOTY["4-4-2"];
+  const ok = (id: string) => k.zawodnicy.includes(id) && s.zawodnicy[id] && dostepny(s, s.zawodnicy[id]);
+  const sklad = plan.sklad.map((id) => (ok(id) ? id : null));
+  const uzyci = new Set(sklad.filter(Boolean) as string[]);
+  const zmiany: string[] = [];
+  sklad.forEach((id, i) => {
+    if (id) return;
+    const byl = s.zawodnicy[plan.sklad[i]];
+    const slot: PozycjaSzczegolowa = plan.reczneSloty ? sloty[i] : (byl?.pozS ?? (byl?.poz === "BR" ? "BR" : "SP"));
+    const kandydaci = k.zawodnicy.map((x) => s.zawodnicy[x]).filter((z) => z && !uzyci.has(z.id) && dostepny(s, z));
+    const zgodni = kandydaci.filter((z) => (z.poz === "BR") === (slot === "BR"));
+    const pula = zgodni.length ? zgodni : kandydaci;
+    const best = pula.sort((a, b) => ocenaNaMecz(b) * dopasowanieDoSlotu(b, slot) - ocenaNaMecz(a) * dopasowanieDoSlotu(a, slot))[0];
+    if (best) { sklad[i] = best.id; uzyci.add(best.id); if (byl) zmiany.push(`${byl.imie} ${byl.nazwisko} → ${best.imie} ${best.nazwisko}`); }
+  });
+  return { sklad: sklad.filter(Boolean) as string[], zmiany };
 }
 
 /** Raport asystenta: kto wypadł / wszedł względem poprzedniego składu i dlaczego. */
