@@ -2454,6 +2454,14 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Wisła to stara...",
 "typ": "rywal",
 "rywal": "Wisła Kraków"
+},
+{
+"tekst": "Królową Śląska tylko Polonia, Ona na zawsze w sercach naszych jest, na wieki będzie przez nas wielbiona, dumą Bytomia Ona jest!",
+"typ": "doping"
+},
+{
+"tekst": "Śląsk cały jest nasz, Śląsk do Polonii należy, nie damy nikomu, nikomu nie damy, Śląsk do Polonii należy",
+"typ": "miasto"
 }
 ],
 "hymn": "Hymn Polonii Bytom (na nutę Marszu Polonii) – „Jeszcze Polonia nie zginęła, póki my żyjemy”"
@@ -3859,6 +3867,130 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Jedno miasto, jeden klub!",
 "typ": "doping"
+}
+]
+},
+"Górnik Wałbrzych": {
+"przyspiewki": [
+{
+"tekst": "Wałbrzyski klub, Górnik się zwie, w sercach naszych miłość ta wre. La la la la... Ufamy mu, wierzymy też, bo to nasz klub, Górnik KaeS. La la la la...",
+"typ": "doping"
+}
+]
+},
+"Zagłębie Sosnowiec": {
+"przyspiewki": [
+{
+"tekst": "Jesteśmy zawsze tam...",
+"typ": "doping"
+},
+{
+"tekst": "Wstawaj, wstawaj, wstawaj...",
+"typ": "doping"
+},
+{
+"tekst": "Tak się k**wy napinacie...",
+"typ": "rywal",
+"rywal": "Podbeskidzie Bielsko-Biała"
+},
+{
+"tekst": "Klubie kochany...",
+"typ": "doping"
+}
+],
+"hymn": "Zawsze wierni (Horrorshow, oficjalny hymn od 2023); wcześniej kibice śpiewali „Na zawsze Zagłębie” (Horrorshow)"
+},
+"WTS Odra Wodzisław Śląski": {
+"przyspiewki": [
+{
+"tekst": "Leo, leo, dwa kolory mienią się",
+"typ": "doping"
+},
+{
+"tekst": "Wszyscy wstają i śpiewają – Odra to jest potęga!",
+"typ": "doping"
+},
+{
+"tekst": "Fanatycy znad granicy!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Mamy awans w kieszeni!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Ilu jest ludzi...",
+"typ": "rywal"
+},
+{
+"tekst": "Jesteśmy tu! Śpiewamy to!",
+"typ": "doping"
+},
+{
+"tekst": "Auuuu!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Dobij tą k..rwę, Oderko!",
+"typ": "doping"
+}
+]
+},
+"ROW 1964 Rybnik": {
+"przyspiewki": [
+{
+"tekst": "Wojna! Auu!",
+"typ": "rywal",
+"rywal": "Ruch Chorzów"
+},
+{
+"tekst": "Gladiators!",
+"typ": "okrzyk"
+},
+{
+"tekst": "Je**ć Zagłębie Sosnowiec!",
+"typ": "rywal",
+"rywal": "Zagłębie Sosnowiec"
+},
+{
+"tekst": "ROW Rybnik zielono-czarny!",
+"typ": "doping"
+},
+{
+"tekst": "ROW Rybnik, jazda z k**wami!",
+"typ": "doping"
+}
+]
+},
+"Szombierki Bytom": {
+"przyspiewki": [
+{
+"tekst": "Zieloni!",
+"typ": "okrzyk"
+}
+]
+},
+"Karkonosze Jelenia Góra": {
+"przyspiewki": [
+{
+"tekst": "Władcy Sudetów!",
+"typ": "okrzyk"
+}
+]
+},
+"Warta Zawiercie": {
+"przyspiewki": [
+{
+"tekst": "Zawierciański koń trojański!",
+"typ": "okrzyk"
+}
+]
+},
+"CKS Czeladź": {
+"przyspiewki": [
+{
+"tekst": "W tym roku awans!",
+"typ": "okrzyk"
 }
 ]
 }

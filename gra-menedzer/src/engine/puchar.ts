@@ -85,7 +85,7 @@ export function dogrywkaWRundzie(s: StanGry, runda: number): boolean {
   const n = nazwyRegion(s).length, w = ileWstepnych(s);
   const final = runda === n - 1, etap2 = runda >= w;
   const tryb = zpnZnany(s.sciezka)?.dogrywkaPuchar ?? "final";
-  return tryb === "zawsze" ? true : tryb === "od18" ? etap2 : final;
+  return tryb === "zawsze" ? true : tryb === "nigdy" ? false : tryb === "od18" ? etap2 : final;
 }
 function nazwyRegionGlowne(s: StanGry): string[] {
   const z = zpnZnany(s.sciezka)?.dop ?? "ZPN";

@@ -5,8 +5,8 @@
 // Rozpoznanie po nazwie ścieżki (np. „Kujawsko-Pomorskie — Toruń I") albo po nazwach lig świata gry.
 import type { StanGry } from "./types";
 
-export type KodZpn = "MZPN" | "POM" | "ZZPN" | "KP" | "WM" | "POD" | "LUB" | "OPO";
-export type RegionZpn = "malopolskie" | "pomorskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie";
+export type KodZpn = "MZPN" | "POM" | "ZZPN" | "KP" | "WM" | "POD" | "LUB" | "OPO" | "DOL" | "SLA";
+export type RegionZpn = "malopolskie" | "pomorskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie";
 
 export interface DaneZpn {
   kod: KodZpn;
@@ -27,7 +27,7 @@ export interface DaneZpn {
   /** Limit zmian wg szczebla (99 = zmiany powrotne bez limitu). */
   zmiany: { IV: number; OKR: number; A: number; B: number };
   /** Dogrywka w pucharze wojewódzkim: każdy mecz / od 1/8 finału / tylko finał. */
-  dogrywkaPuchar: "zawsze" | "od18" | "final";
+  dogrywkaPuchar: "zawsze" | "od18" | "final" | "nigdy";
   /** Dogrywka w barażach o IV ligę i niżej (inaczej od razu karne). */
   dogrywkaBaraz: boolean;
   /** Baraże o IV ligę i niżej rozgrywane jako dwumecz (mecz i rewanż; pierwszy mecz u drużyny z niższej ligi). */
@@ -76,6 +76,24 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
     // Kolegium Sędziów działa w regionach: Opole, Kluczbork, Nysa, Kędzierzyn-Koźle.
     okregi: ["Opole", "Kluczbork", "Nysa", "Kędzierzyn-Koźle"], mlodziezowcy: { IV: 0, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 3, OKR: 3, A: 3, B: 3 }, zmiany: { IV: 6, OKR: 6, A: 7, B: 99 }, dogrywkaPuchar: "zawsze", dogrywkaBaraz: true, barazDwumecz: true,
   },
+  DOL: {
+    kod: "DOL", region: "dolnoslaskie", woj: "dolnośląskie", prefiksy: ["Dolnośląskie"], wzorLigi: /dolno[śs]l[ąa]sk|DZPN/i,
+    mian: "Dolnośląski ZPN", dop: "Dolnośląskiego ZPN", skrot: "DZPN", przymiotnik: "Dolnośląska", pucharKrotki: "Dolnośląski Puchar Polski",
+    // Regulamin Rozgrywek DZPN 2026/27 v1.3 (uchwała Zarządu 29.05.2026): młodzieżowiec zniesiony od IV ligi w dół (§ 12 ust. 2);
+    // spoza UE maks. 2 na boisku (Ukraińcy nie liczeni); zmiany: 9 na każdym szczeblu (maks. 6 w II połowie, IV liga — 3 okienka);
+    // puchar (strefy w 4 podokręgach → półfinały i finał wojewódzki 19.05.2027) — przy remisie od razu karne, także w finale;
+    // baraże wiceliderów okręgówek o IV ligę — pojedyncze mecze, od razu karne. Podokręgi: Wrocław, Legnica, Wałbrzych, Jelenia Góra.
+    okregi: ["Wrocław", "Legnica", "Wałbrzych", "Jelenia Góra"], mlodziezowcy: { IV: 0, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 2, OKR: 2, A: 2, B: 2 }, zmiany: { IV: 9, OKR: 9, A: 9, B: 9 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false,
+  },
+  SLA: {
+    kod: "SLA", region: "slaskie", woj: "śląskie", prefiksy: ["Śląskie"], wzorLigi: /(^|[^o])[śs]l[ąa]sk|Śl\. ?ZPN/i,
+    mian: "Śląski ZPN", dop: "Śląskiego ZPN", skrot: "Śl. ZPN", przymiotnik: "Śląska", pucharKrotki: "Poltent Puchar Polski Śl. ZPN",
+    // Regulaminy Śl. ZPN 2026/27 (IV liga — uchw. 42/26/Z, V liga — 43/26/Z, Przepisy 33/24/Z ze zm. 50/26/Z, puchar 46/26/Z):
+    // młodzieżowcy: IV liga 2, V liga 1, okręgowa i niżej 0; spoza UE: IV/V liga i okręgowa 2, klasy A/B 3 (Ukraińcy nie liczeni,
+    // uchw. PZPN XI/200); zmiany 7 (maks. 4 w II połowie); puchar: 12 zwycięzców podokręgów → 4 rundy wojewódzkie, finał 8.06.2027 —
+    // bez dogrywki (od razu karne); baraż wiceliderów V ligi o IV ligę — dwumecz, bez dogrywki. 12 podokręgów.
+    okregi: ["Bielsko-Biała", "Bytom", "Częstochowa", "Katowice", "Lubliniec", "Racibórz", "Rybnik", "Skoczów", "Sosnowiec", "Tychy", "Zabrze", "Żywiec"], mlodziezowcy: { IV: 2, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 2, OKR: 2, A: 3, B: 3 }, zmiany: { IV: 7, OKR: 7, A: 7, B: 7 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, barazDwumecz: true,
+  },
   POM: {
     kod: "POM", region: "pomorskie", woj: "pomorskie", prefiksy: ["Pomorskie"], wzorLigi: /pomor/i,
     mian: "Pomorski ZPN", dop: "Pomorskiego ZPN", skrot: "Pomorski ZPN", przymiotnik: "Pomorska", pucharKrotki: "Puchar Pomorski",
@@ -89,7 +107,7 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
 };
 
 // Kolejność sprawdzania ważna: „Zachodniopomorskie" i „Kujawsko-Pomorskie" zawierają „pomor".
-const KOLEJNOSC: KodZpn[] = ["ZZPN", "KP", "WM", "POD", "LUB", "OPO", "POM", "MZPN"];
+const KOLEJNOSC: KodZpn[] = ["ZZPN", "KP", "WM", "POD", "LUB", "OPO", "DOL", "SLA", "POM", "MZPN"]; // DOL przed SLA („dolnośląsk" zawiera „śląsk")
 
 /** ZPN po nazwie ścieżki (regionu gracza). Domyślnie Małopolski (zachowanie sprzed rejestru). */
 export function zpnSciezki(sciezka: string | undefined): DaneZpn {

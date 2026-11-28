@@ -79,7 +79,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  },
  "Górnik Zabrze": {
   "ultras": [
-   "Ultras Górnik Zabrze"
+   "Ultras Górnik Zabrze",
+   "Młoda Torca"
   ],
   "chuligani": [
    "Torcida Górnik"
@@ -123,6 +124,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stomil Olsztyn",
    "Lechia Gdańsk",
    "Chemik Kędzierzyn-Koźle"
+  ],
+  "flagi": [
+   "Torcida Górnik",
+   "Torcida",
+   "Torcida Crew",
+   "Ultras Górnik Zabrze",
+   "Supporters",
+   "1948 Górnik Zabrze",
+   "Będziemy z Tobą Aż Do Śmierci",
+   "Klub Sportowy Górnik Zabrze Naszym Życiem",
+   "Szacunek Się Należy",
+   "Wyznawcy Górnika",
+   "Władcy Górnego Śląska",
+   "14.12. 1948 Górnik Zabrze"
   ]
  },
  "Jagiellonia Białystok": {
@@ -196,7 +211,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stomil Olsztyn"
   ],
   "flagi": [
-   "Wieczny Raków"
+   "Wieczny Raków",
+   "Berzowcy'98",
+   "Berzowcy'98 On Tour",
+   "Red Blue Youngs",
+   "Cosa Nostra'03 Raków",
+   "CN'03",
+   "Robotniczy Klub Sportowy Raków Częstochowa",
+   "Sportowcy",
+   "Krzyżowcy",
+   "Fanatycy Czerwono-Niebieskich",
+   "Święci Grzesznicy",
+   "Raków The Religion",
+   "Rosso Azzurri"
   ],
   "fanklub": [
    "FANKLUB Herby",
@@ -212,11 +239,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Zabrze",
    "Piast Gliwice",
    "Odra Opole"
+  ],
+  "ultras": [
+   "Ultras Raków"
   ]
  },
  "GKS Katowice": {
   "ultras": [
-   "Ultras GieKSa'03"
+   "Ultras GieKSa'03",
+   "Młode Katowice"
   ],
   "chuligani": [
    "Persona Non Grata"
@@ -263,6 +294,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Odra Opole",
    "Polonia Bytom",
    "Lechia Gdańsk"
+  ],
+  "flagi": [
+   "Uznani Gentelmani Ultras Gieksa 2003",
+   "Persona Non Grata (h)",
+   "Górniczy Klub Sportowy",
+   "GKS Katowice",
+   "Duma Śląska",
+   "Crazy Boys",
+   "Pseudokibice",
+   "Git Banda",
+   "One Nine Six Four Ultras Katowice",
+   "Nasze Katowice",
+   "Banditen",
+   "Nie Dla Nas Forma Zła"
   ]
  },
  "Legia Warszawa": {
@@ -377,7 +422,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  "Zagłębie Lubin": {
   "ultras": [
    "OCB'03 – Orange City Boys'03",
-   "OCB'03 - Orange City Boys'03"
+   "OCB'03 - Orange City Boys'03",
+   "SSZL Zagłębie Fanatyków'09",
+   "TT'07 - Trupek Team'07"
   ],
   "chuligani": [
    "HZL – Hooligans Zagłębie Lubin",
@@ -391,7 +438,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Polonia Bytom"
   ],
   "flagi": [
-   "Zagłębie Fanatyków"
+   "Zagłębie Fanatyków",
+   "Zagłębie Po Kres Życia HZL",
+   "HZL Zagłębie",
+   "Orange City Boys",
+   "OCB 03",
+   "SZL z Nami Zawsze Wesoło",
+   "SZL09",
+   "TT'07",
+   "Zagłębie Lubin",
+   "Lubinki Na Przekór Wszystkim",
+   "Wielkie Zagłębie",
+   "Zagłębie Lubin Ponad Wszystko",
+   "Przodek"
   ],
   "fanklub": [
    "FANKLUB Bolesławiec",
@@ -809,6 +868,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "ROW Rybnik",
    "Raków Częstochowa",
    "Odra Opole"
+  ],
+  "flagi": [
+   "Piast Gliwice Nasz Klub Nasze Miasto",
+   "Szlachta Gliwic",
+   "Gliwiczanie",
+   "19 Piast Gliwice 45",
+   "Piast Gliwicki Klub Sportowy",
+   "Całe Życie Piast Gliwice",
+   "Full Of Hate",
+   "Strażnicy Miasta Gliwickiego Piasta",
+   "PiastoHolicy",
+   "Piast Całe Życie",
+   "Legion Gliwice",
+   "Okrzei 20 Home Of Football. Honor Miasta"
   ]
  },
  "Wisła Kraków": {
@@ -907,7 +980,10 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  "Śląsk Wrocław": {
   "ultras": [
    "Ultravaganza",
-   "Ultras Silesia"
+   "Ultras Silesia",
+   "Fighters",
+   "Nabojka",
+   "Młoda Banda Śląska"
   ],
   "chuligani": [
    "Ave Silesia",
@@ -921,7 +997,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Ferencváros"
   ],
   "flagi": [
-   "Wielki Śląsk"
+   "Wielki Śląsk",
+   "Łaziory99",
+   "Ultras Silesia",
+   "Śląsk Wrocław",
+   "WKS Śląsk Wrocław",
+   "WKS Śląsk",
+   "WKS Śląsk w Delegacji",
+   "Szlachta z Wrocławia",
+   "Wojskowi",
+   "Nasz Honor To Bronić Tych Barw",
+   "Wrocławianie",
+   "Furiaci",
+   "Legiony Wrocławia"
   ],
   "fanklub": [
    "FANKLUB Bielawa",
@@ -999,7 +1087,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  },
  "Chrobry Głogów": {
   "ultras": [
-   "Ultras Chrobry"
+   "Ultras Chrobry",
+   "Młody Chrobry'26"
   ],
   "chuligani": [
    "Głogowscy Hooltaje"
@@ -1031,6 +1120,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Odra Opole",
    "Carina II Gubin",
    "Górnik Polkowice"
+  ],
+  "flagi": [
+   "Chrobry Głogów",
+   "Chrobry - Dla nas najlepszy klub na świecie",
+   "Fanatycy Twierdzy Głogów",
+   "FC Białołęka",
+   "os. Kopernik",
+   "Chrobry - 1946 - 2006 - Głogów",
+   "Chrobry - only for winners",
+   "Młodzi Fanatycy",
+   "Głogowscy (H)ooltaje",
+   "Chrobry - Pomarańczowy Styl",
+   "Wyznawcy Pomarańczowej Religii",
+   "Chrobry Głogów - Nieliczni którzy przetrwali - Od wielu lat zawsze z Wami"
   ]
  },
  "ŁKS Łódź": {
@@ -1116,7 +1219,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  },
  "Ruch Chorzów": {
   "ultras": [
-   "Ultras Niebiescy"
+   "Ultras Niebiescy",
+   "UN'08 - Ultras Niebiescy"
   ],
   "chuligani": [
    "PF - Psycho Fans"
@@ -1128,7 +1232,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "flagi": [
    "Wielki Ruch",
-   "Najważniejsza jest tradycja"
+   "Najważniejsza jest tradycja",
+   "Psycho Fans",
+   "PF Psycho Fans Wyjazdówka",
+   "UN Ultras Niebiescy",
+   "Ultras 1920",
+   "Ruch Chorzów",
+   "Blue Elite",
+   "Persona Non Grata",
+   "Fanatyczny Styl Życia",
+   "SK 1920",
+   "Niebiescy",
+   "Chachary",
+   "Fabryka Chuliganów"
   ],
   "fanklub": [
    "FANKLUB Dzierżoniów",
@@ -1195,7 +1311,19 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Promień Żary"
   ],
   "flagi": [
-   "Tylko Miedź"
+   "Tylko Miedź",
+   "Cuprum Invictus",
+   "Pozostali Najwierniejsi Dołączają Najlepsi CI Cuprum Invictus",
+   "UML Ultras Miedź Legnica",
+   "MKS Miedź Legnica",
+   "Miedzianka",
+   "Forever Miedź",
+   "OldSchool 1971 Miedź Legnica",
+   "Piekary",
+   "Piekary Na Tej Dzielnicy Tylko Miedź Się Liczy",
+   "Tarninów Byliśmy Jesteśmy Będziemy",
+   "Dzielnica Cudów",
+   "Dzielnica Cudów On Tour"
   ],
   "fanklub": [
    "FANKLUB Bieniowice",
@@ -1267,6 +1395,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Legia Warszawa",
    "Stilon Gorzów Wielkopolski",
    "Chemik Kędzierzyn-Koźle"
+  ],
+  "flagi": [
+   "PB Desperados",
+   "Polonia Bytom MCHPB Młoda Polonia",
+   "Banda Jednego Miasta Polonia Bytom",
+   "Polonia Bytom",
+   "Spodziewaj Się Najlepszego  Przygotuj Się Na Najgorsze Polonia Bytom",
+   "Księstwo Bytomskie",
+   "1920",
+   "Polonia Ponad Zycie",
+   "Jedyna Religia",
+   "Polonia Bytom Zawsze Wierni",
+   "Bytomska Patologia",
+   "Bobrek"
   ]
  },
  "Pogoń Grodzisk Mazowiecki": {
@@ -1662,6 +1804,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "BKS Stal Bielsko-Biała",
    "Znicz Pruszków",
    "Odra Opole"
+  ],
+  "flagi": [
+   "Wiecznie Młodzi",
+   "Podbeskidzie",
+   "Bielska Duma",
+   "1.3.1.2",
+   "CeramedSCI logo",
+   "Bielska Twierdza",
+   "Fanatycy z Podbeskidzia",
+   "Rychlińskiego21",
+   "Bielszczanie",
+   "Ultras Wiecznie Młodzi",
+   "1995",
+   "Górale Podbeskidzia"
   ]
  },
  "Olimpia Grudziądz": {
@@ -1907,7 +2063,11 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  },
  "GKS Tychy": {
   "ultras": [
-   "TNG'03 - Tyszanie Net Group"
+   "TNG'03 - Tyszanie Net Group",
+   "Młode Tychy",
+   "Kinder Gang",
+   "H-Brigade",
+   "GTU'24 - GKS Tychy Ultras"
   ],
   "chuligani": [
    "YRH – Young Rats Hooligans",
@@ -1936,6 +2096,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisła Kraków",
    "Legia Warszawa",
    "Radomiak Radom"
+  ],
+  "flagi": [
+   "Górny Śląsk GKS Tychy",
+   "GKS Tychy",
+   "GKS Tychy Synowie Ulicy z Miasta Sypialni Wojownicy",
+   "Tyszanie GKS Tychy",
+   "Chuligani Miasta Sypialni",
+   "CHMS",
+   "Ultras GKS Tychy 1971",
+   "GKS Tychy Ultras",
+   "Tyski Fan",
+   "Bandyckie Życie GKS Tychy",
+   "Pół wieku wiary miłości walki",
+   "Miasto Oprychów"
   ]
  },
  "Zawisza Bydgoszcz": {
@@ -4319,6 +4493,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "MKS Libiąż",
    "Odra Opole",
    "GKS Katowice"
+  ],
+  "flagi": [
+   "Barra Bravas 1997",
+   "Barra Barvas",
+   "Zagłębie Sosnowiec",
+   "Zagłębie 1906 Sosnowiec",
+   "Wiara Która Przetrwała Zagłębie",
+   "Zagłębie Sosnowiec Wiara Która Przetrwała",
+   "Adventure Group",
+   "Sekcja Turystyczna Zagłębie",
+   "Duma Braterstwo Zagłębie",
+   "Zagłębie Ponad Wszystko Fanatycy",
+   "Łowcy Flag",
+   "Official Hooligans Fighting Club"
   ]
  },
  "Górnik Polkowice": {
@@ -4327,6 +4515,14 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "Chrobry Głogów"
+  ],
+  "flagi": [
+   "Górnik Polkowice",
+   "Górnik Fanatics - Naszą wiarą jest Górnik - Tworzymy nowe oblicze",
+   "Polkowice",
+   "Ultras Polkowice",
+   "KSG Fans",
+   "KS Polkowice"
   ]
  },
  "ROW 1964 Rybnik": {
@@ -4341,6 +4537,17 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "GKS Jastrzębie"
+  ],
+  "flagi": [
+   "Gladiators",
+   "Gladiators from ROW rybnik",
+   "ROW Rybnik",
+   "Maroko-Nowiny",
+   "Hasta la muerte DoboROWe Towarzystwo",
+   "Grubiorze",
+   "Chwałowice",
+   "(Dzielnicowa)",
+   "ROW King"
   ]
  },
  "Barycz Sułów": {
@@ -4353,6 +4560,20 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "kosy": [
    "Polonia Świdnica"
+  ],
+  "flagi": [
+   "Barycz Sułów - Nie mówię szeptem - Gdy pytają skąd jestem",
+   "Fanatycy znad Baryczy",
+   "Barycz Racing Team",
+   "SF47",
+   "Fanatycy z Kabanosów Stolicy",
+   "Sułów Volleyball",
+   "Barycz Sułów",
+   "SF'47",
+   "SF'47 On Tour",
+   "Baryczanie",
+   "SF 47 - Barycz Racing Team",
+   "Duża BARYCZ"
   ]
  },
  "Karkonosze Jelenia Góra": {
@@ -4368,6 +4589,15 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "Olimpia Kowary"
+  ],
+  "flagi": [
+   "Karkonosze Jelenia Góra",
+   "KS Karkonosze Jelenia Góra",
+   "Fanatycy Klub Sportowy Karkonosze Jelenia Gora",
+   "Władcy Sudetów",
+   "Hools Squad",
+   "Cieplice",
+   "Chuligani Ze Starego Miasta"
   ]
  },
  "Stal II Brzeg": {
@@ -4418,6 +4648,513 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Stilon Gorzów Wielkopolski",
    "Czarni Żagań",
    "MKS Nowe Miasteczko"
+  ]
+ },
+ "BKS Stal Bielsko-Biała": {
+  "ultras": [
+   "No Ultra'98",
+   "South Boys'99",
+   "Ultras Bialska Stal"
+  ],
+  "flagi": [
+   "No Ultra '98",
+   "South Boys",
+   "NU’98",
+   "BKS Bielsko",
+   "Bielszczanie",
+   "BKS 1922",
+   "Bialski Klub Sportowy",
+   "Południowcy",
+   "BKS Bielsko On Tour",
+   "BKS Bielsko Śródmieście"
+  ]
+ },
+ "Beskid Skoczów": {
+  "ultras": [
+   "Diablo Beskid"
+  ],
+  "flagi": [
+   "Forza Beskid",
+   "Diablo Beskid - Tam gdzie diabeł mówi dobranoc - Official ultras Beskid Skoczów",
+   "Spółka Zło - Piekiełko",
+   "1923 Beskid Skoczów"
+  ]
+ },
+ "Bielawianka Bielawa": {
+  "ultras": [
+   "MB - Młoda Bielawianka"
+  ]
+ },
+ "CKS Czeladź": {
+  "ultras": [
+   "Fanatyczna Czeladź"
+  ],
+  "flagi": [
+   "Czeladzianie",
+   "CKS Czeladź",
+   "Musiała",
+   "Brygada Rożka 92",
+   "Rożka Squad",
+   "Bloki Ekipa",
+   "Bloki",
+   "Rodowici Zagłębiacy",
+   "Osiedle Musiała"
+  ]
+ },
+ "Chojnowianka Chojnów": {
+  "ultras": [
+   "UCH'23 - Ultras Chojnowianka"
+  ],
+  "flagi": [
+   "Ultras Chojnów - Elitarna Grupa",
+   "UCH'23 - Ultras Chojnów - Nieliczni Fanatycy",
+   "Duma Miasta"
+  ]
+ },
+ "Concordia Knurów": {
+  "ultras": [
+   "Bestials Boys",
+   "Torcida Knurów",
+   "Ultras Concordia Knurów"
+  ],
+  "flagi": [
+   "Sekcja Knurów (h)",
+   "Ultras Concordia Knurów (u) Concordia"
+  ]
+ },
+ "Szombierki Bytom": {
+  "ultras": [
+   "ZH - Zielona Hołota"
+  ],
+  "flagi": [
+   "Duma Dzielnicy",
+   "Górniczy Klub Sportowy Szombierki",
+   "Szombry",
+   "Zieloni"
+  ]
+ },
+ "Grunwald Ruda Śląska": {
+  "ultras": [
+   "Ultras Green'09"
+  ],
+  "flagi": [
+   "GKS - Grunwald Ruda Śląska",
+   "Duma Grunwald",
+   "Grunwald 1920",
+   "Grunwald 1920 Ruda Śl"
+  ]
+ },
+ "Góral 1956 Żywiec": {
+  "ultras": [
+   "Zakapiory"
+  ],
+  "flagi": [
+   "Góral Żywiec",
+   "Góral Football Club",
+   "Góral Żywiec FC",
+   "Góral Żywiec 1956",
+   "Góral F.C",
+   "Nigdy Się Nie Poddamy",
+   "Góral Ekipa Na Szlaku",
+   "Fanatycy Górala Zabłocie"
+  ]
+ },
+ "Górnik 09 Mysłowice": {
+  "ultras": [
+   "Ultras G09"
+  ],
+  "flagi": [
+   "Ultras - KS Górnik 09 Mysłowice",
+   "Kocina",
+   "Mysłowicka Gieksa"
+  ]
+ },
+ "Górnik Piaski": {
+  "ultras": [
+   "Wiśnia Boyz'98",
+   "Młoda Wiara'09"
+  ],
+  "flagi": [
+   "Górnik Piaski - Młoda Wiara",
+   "Górnik Piaski",
+   "Against Modern Football",
+   "Dzielnica Piaski - 41-253",
+   "Sekcja Piaski - Wyznawcy Zagłębia"
+  ]
+ },
+ "Górnik Wałbrzych": {
+  "ultras": [
+   "Albicelestes",
+   "UGW – Ultras Górnik Wałbrzych"
+  ],
+  "flagi": [
+   "Wielki Górnik",
+   "KS Górnik Wałbrzych",
+   "Górnik Wałbrzych",
+   "Biało-Niebiescy",
+   "Biało-niebieska definicja Górnik Wałbrzych",
+   "GOODS OF WAR",
+   "Zawsze z Górnikiem",
+   "Klan Urwisów",
+   "Wałbrzych – Miasto Jednego Boga",
+   "KSGW",
+   "Chuligani z Biedaszybów",
+   "Wałbrzyski Kocioł"
+  ]
+ },
+ "Górnik Wojkowice": {
+  "ultras": [
+   "Fanatyczne Wojkowice 1925"
+  ],
+  "flagi": [
+   "Sobieskiego",
+   "Plaka 1925",
+   "Górnik Wojkowice 1925",
+   "Stara Wiara Wojkowice",
+   "Górnik Wojkowice z herbami Zagłębia Dąbrowskiego i Górnika",
+   "Wojkowice",
+   "Niech ta sztama wiecznie trwa"
+  ]
+ },
+ "MKS Myszków": {
+  "ultras": [
+   "Baku Boys",
+   "Młode Pokolenie",
+   "Mijaczów Young Boys"
+  ],
+  "flagi": [
+   "Baku Boys (h)",
+   "KS Myszków",
+   "Chłopaki z Myszkowa",
+   "Blue Army",
+   "Niepokonani",
+   "Ś.P. Mijaczów"
+  ]
+ },
+ "Kryształ Stronie Śląskie": {
+  "ultras": [
+   "Ludzie z Kryształu"
+  ],
+  "flagi": [
+   "KS Kryształ Stronie Śląskie",
+   "K.S Kryształ",
+   "Wychowani na SPORTOWEJ",
+   "K.S Kryształ Stronie Śl."
+  ]
+ },
+ "Lechia Dzierżoniów": {
+  "ultras": [
+   "ML - Młoda Lechia",
+   "TGR - Terror Group Reichenbach"
+  ]
+ },
+ "Moto Jelcz Oława": {
+  "ultras": [
+   "Fanatycy z Oławy"
+  ]
+ },
+ "Naprzód Rydułtowy": {
+  "ultras": [
+   "Torcida Rydułtowy"
+  ]
+ },
+ "Nysa Zgorzelec": {
+  "ultras": [
+   "Valhalla"
+  ],
+  "flagi": [
+   "Fanatyzm nas nakręca",
+   "blask bijący z głębi serca - Nysa Zgorzelec",
+   "Old School Family",
+   "Nysa Zgorzelec - Manhattan",
+   "MKS Nysa",
+   "Nysa 1972",
+   "Nysa",
+   "Zgorzelec"
+  ]
+ },
+ "WTS Odra Wodzisław Śląski": {
+  "ultras": [
+   "Młoda Krew",
+   "UFZG"
+  ],
+  "flagi": [
+   "Odra Wodzisław",
+   "MKS Odra",
+   "Odra Wodzisław Bez Względu Na Okoliczności",
+   "Ultras Boys 1922",
+   "The Family",
+   "Odra Wodzisław On Tour Fanatycy Znad Granicy Obecni",
+   "Fanatycy Znad Granicy",
+   "Wychowani Na Bogumińskiej",
+   "Os. 1 Maja",
+   "Odra Wodzisław Oddanie i Wierność To Dziś Wartości w czynie",
+   "Wspierać Swój Klub To Twe Przeznaczenie",
+   "Kokoszyce"
+  ]
+ },
+ "Odra Ścinawa": {
+  "ultras": [
+   "Oderka Fans"
+  ],
+  "flagi": [
+   "Odra"
+  ]
+ },
+ "Olimpia Kowary": {
+  "ultras": [
+   "Fanatycy Znad Jedlicy"
+  ],
+  "flagi": [
+   "Twierdza Kowary",
+   "Olimpia Kowary 1946",
+   "Kowary On Tour",
+   "Kowary - Śląskiej Wiary"
+  ]
+ },
+ "MKP Wołów": {
+  "ultras": [
+   "Barachło Wołów"
+  ],
+  "flagi": [
+   "Barachło - Tam gdzie wy gracie - Tam zawsze my będziemy",
+   "Barachło PKS",
+   "Wołowianie",
+   "Barachło - Banda pijanych drani"
+  ]
+ },
+ "CKS Piast Cieszyn": {
+  "ultras": [
+   "Stelaki"
+  ],
+  "flagi": [
+   "Cieszyńskie Księstwo Sportowe",
+   "Piast",
+   "Ultras'10"
+  ]
+ },
+ "Piast Nowa Ruda": {
+  "ultras": [
+   "Miejscowi Chuligani Piasta",
+   "Ultras Nowa Ruda"
+  ]
+ },
+ "Piast Żmigród": {
+  "ultras": [
+   "Ultras Piast’13"
+  ]
+ },
+ "ZKS Polar Wrocław": {
+  "ultras": [
+   "Ultras Polar",
+   "Sport Ekipa"
+  ],
+  "flagi": [
+   "Polar Wrocław"
+  ]
+ },
+ "Polonia-Stal Świdnica": {
+  "ultras": [
+   "Legion Sudety",
+   "Ultras Polonia",
+   "Chlor Gang"
+  ],
+  "flagi": [
+   "Polonia Świdnica",
+   "Polonia Świdnica Hooligans",
+   "MKS Polonia",
+   "Księstwo Świdnickie",
+   "CENTRUM"
+  ]
+ },
+ "Przemsza Siewierz": {
+  "ultras": [
+   "UMP - Ultras Młoda Przemsza"
+  ],
+  "flagi": [
+   "Przemsza Siewierz",
+   "Siewierz",
+   "Księstwo Siewierskie",
+   "Przemsza 1946 On Tour",
+   "1946 to siewierskie LKS"
+  ]
+ },
+ "Rokita 1946 Brzeg Dolny": {
+  "ultras": [
+   "Blue Devils"
+  ],
+  "flagi": [
+   "Rokita 1946 Brzeg Dolny",
+   "Rokita",
+   "Diabelski Młyn",
+   "Devils MKS Rokita",
+   "MKS Rokita Brzeg Dolny",
+   "Devils",
+   "MKS Devil's Fans",
+   "Brzeg Dolny"
+  ]
+ },
+ "Ruch Radzionków": {
+  "ultras": [
+   "South Inferno '04",
+   "Brygada RR"
+  ],
+  "flagi": [
+   "South Inferno 04",
+   "Ruch Radzionków",
+   "Cidry",
+   "Cidry Fans",
+   "1919 CiderLand",
+   "CiderLand",
+   "Młoda Wiara",
+   "góRRka",
+   "Tradycjonaliści",
+   "Tylko Ruch Radzionków",
+   "Sadowa i Konosały",
+   "Os. Zawadzkie"
+  ]
+ },
+ "Slavia Ruda Śląska": {
+  "ultras": [
+   "Młoda Slavia"
+  ],
+  "flagi": [
+   "Slavia (H)",
+   "Co złego to My - Ruda Śl. Norwida",
+   "KS Slavia Ruda Śląska",
+   "K.S. Slavia"
+  ]
+ },
+ "Stal Chocianów": {
+  "ultras": [
+   "Klub Kibica \"Stalowcy\""
+  ],
+  "flagi": [
+   "STAL",
+   "Stal Chocianów",
+   "Stal",
+   "Ratuszowa 18",
+   "1950",
+   "STAL 1950",
+   "Wesoła",
+   "Stalowcy",
+   "Ultras Stal",
+   "Klub sportowy stal chocianów"
+  ]
+ },
+ "Trojan Lądek Zdrój": {
+  "ultras": [
+   "Fanatycy z Gór",
+   "Młody Trojan"
+  ],
+  "flagi": [
+   "Lądek-Zdrój",
+   "Lądek Zdrój - Fanatycy z Gór"
+  ]
+ },
+ "Unia Racibórz": {
+  "ultras": [
+   "PSC - Patrol Stadionowych Chuliganów'97"
+  ],
+  "flagi": [
+   "Unia Racibórz",
+   "Racibórz - Niebieski Bastion"
+  ]
+ },
+ "Urania Ruda Śląska": {
+  "ultras": [
+   "Urania Kochłowice Hooligans"
+  ],
+  "flagi": [
+   "Urania Ruda Śląska",
+   "Duma Kochłowic",
+   "Bykowina",
+   "Urania 1921",
+   "Ruda 1",
+   "Tworzymy Jedność"
+  ]
+ },
+ "MRKS Czechowice-Dziedzice": {
+  "ultras": [
+   "MWU - Młoda Walcownia Ultras"
+  ],
+  "flagi": [
+   "Młoda Walcownia",
+   "19RKS21 - Wasza nienawiść czyni nas mocnymi"
+  ]
+ },
+ "Warta Zawiercie": {
+  "ultras": [
+   "Green Gang"
+  ],
+  "flagi": [
+   "PamiętaMY",
+   "Warta Zawiercie"
+  ]
+ },
+ "Zagłębie Wałbrzych": {
+  "ultras": [
+   "Thorez'06"
+  ],
+  "flagi": [
+   "Zagłębie Wałbrzych - Semper Fidelis",
+   "Biały Kamień",
+   "Zagłębie W-ch"
+  ]
+ },
+ "Zamek Kamieniec Ząbkowicki": {
+  "ultras": [
+   "MZ - Młoda Zamkovia",
+   "UZ - Ultras Zamkovia"
+  ],
+  "flagi": [
+   "Młoda Zamkovia",
+   "chuliganka)",
+   "Zamkovia - Pod dachem wychowani kamienieccy fani"
+  ]
+ },
+ "BKS Bolesławiec": {
+  "flagi": [
+   "BKS Bolesławiec FC Zagłębie Lubin"
+  ]
+ },
+ "Gwarek Tarnowskie Góry": {
+  "flagi": [
+   "TS Gwarek",
+   "barwy klubowe)"
+  ]
+ },
+ "Górnik Pszów": {
+  "flagi": [
+   "Pszów Górny Śląsk",
+   "Forever Pszów",
+   "Pszów",
+   "Blues Pszów",
+   "KS Pszów",
+   "KS Górnik Pszów",
+   "Forever Górnik Pszów",
+   "Fan Club Niebiescy Pszów"
+  ]
+ },
+ "Polonia Bystrzyca Kłodzka": {
+  "flagi": [
+   "KS Polonia",
+   "Polonia Bystrzyca"
+  ]
+ },
+ "Zagłębie Dąbrowa Górnicza": {
+  "flagi": [
+   "Zagłębiak",
+   "Dąbrowskie Smyki"
+  ]
+ },
+ "ŁTS Łabędy": {
+  "flagi": [
+   "Łabędzcy Fanatycy",
+   "ŁTS Łabędy",
+   "ŁTS Fanatics",
+   "Kto kocha ten wierzy",
+   "Łabędy"
   ]
  }
 };

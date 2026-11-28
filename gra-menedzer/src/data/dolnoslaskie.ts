@@ -893,7 +893,7 @@ export const DOLSC_B_WALBRZYCH2: Sciezka = {
   id: "dolnoslaskie-b-walbrzych2", nazwa: "Dolnośląskie — Wałbrzych II",
   ligi: [...GORA,
     { nazwa: "Klasa okręgowa — dolnośląska (Wałbrzych)", kluby: DOL_OKR_WALBRZYCH },
-    { nazwa: "Klasa A — dolnośląska (Wałbrzych 2)", kluby: DOL_A_WALBRZYCH2 },
+    { nazwa: "Klasa A — dolnośląska (Wałbrzych 1)", kluby: DOL_A_WALBRZYCH1 },
     { nazwa: "Klasa B — dolnośląska (Wałbrzych 2)", kluby: DOL_B_WALBRZYCH2 },
   ],
 };
@@ -941,7 +941,7 @@ export const DOLSC_B_JELENIAGORA3: Sciezka = {
   id: "dolnoslaskie-b-jeleniagora3", nazwa: "Dolnośląskie — Jelenia Góra III",
   ligi: [...GORA,
     { nazwa: "Klasa okręgowa — dolnośląska (Jelenia Góra)", kluby: DOL_OKR_JELENIAGORA },
-    { nazwa: "Klasa A — dolnośląska (Jelenia Góra 3)", kluby: DOL_A_JELENIAGORA3 },
+    { nazwa: "Klasa A — dolnośląska (Jelenia Góra 2)", kluby: DOL_A_JELENIAGORA2 },
     { nazwa: "Klasa B — dolnośląska (Jelenia Góra 3)", kluby: DOL_B_JELENIAGORA3 },
   ],
 };
@@ -978,13 +978,13 @@ export const DOLSC_B_JELENIAGORA5: Sciezka = {
 // Klasa B — dolnośląska (Legnica 4) → Klasa A — dolnośląska (Legnica 2) → Klasa okręgowa — dolnośląska (Legnica)
 // Klasa B — dolnośląska (Legnica 5) → Klasa A — dolnośląska (Legnica 3) → Klasa okręgowa — dolnośląska (Legnica)
 // Klasa B — dolnośląska (Wałbrzych 1) → Klasa A — dolnośląska (Wałbrzych 1) → Klasa okręgowa — dolnośląska (Wałbrzych)
-// Klasa B — dolnośląska (Wałbrzych 2) → Klasa A — dolnośląska (Wałbrzych 2) → Klasa okręgowa — dolnośląska (Wałbrzych)
+// Klasa B — dolnośląska (Wałbrzych 2) → Klasa A — dolnośląska (Wałbrzych 1) → Klasa okręgowa — dolnośląska (Wałbrzych)
 // Klasa B — dolnośląska (Wałbrzych 3) → Klasa A — dolnośląska (Wałbrzych 2) → Klasa okręgowa — dolnośląska (Wałbrzych)
 // Klasa B — dolnośląska (Wałbrzych 4) → Klasa A — dolnośląska (Wałbrzych 2) → Klasa okręgowa — dolnośląska (Wałbrzych)
 // Klasa B — dolnośląska (Wałbrzych 5) → Klasa A — dolnośląska (Wałbrzych 3) → Klasa okręgowa — dolnośląska (Wałbrzych)
 // Klasa B — dolnośląska (Jelenia Góra 1) → Klasa A — dolnośląska (Jelenia Góra 1) → Klasa okręgowa — dolnośląska (Jelenia Góra)
 // Klasa B — dolnośląska (Jelenia Góra 2) → Klasa A — dolnośląska (Jelenia Góra 1) → Klasa okręgowa — dolnośląska (Jelenia Góra)
-// Klasa B — dolnośląska (Jelenia Góra 3) → Klasa A — dolnośląska (Jelenia Góra 3) → Klasa okręgowa — dolnośląska (Jelenia Góra)
+// Klasa B — dolnośląska (Jelenia Góra 3) → Klasa A — dolnośląska (Jelenia Góra 2) → Klasa okręgowa — dolnośląska (Jelenia Góra)
 // Klasa B — dolnośląska (Jelenia Góra 4) → Klasa A — dolnośląska (Jelenia Góra 3) → Klasa okręgowa — dolnośląska (Jelenia Góra)
 // Klasa B — dolnośląska (Jelenia Góra 5) → Klasa A — dolnośląska (Jelenia Góra 2) → Klasa okręgowa — dolnośląska (Jelenia Góra)
 // [Ekstra↔I, I↔II, II↔III, III↔IV, IV↔…]
