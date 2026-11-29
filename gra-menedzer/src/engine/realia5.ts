@@ -4,6 +4,7 @@ import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { wpisKarieryOtwarty, naliczSezonDoKariery } from "./swiat";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
+import { narzKlubu } from "./odmiana";
 import { typLigi } from "./regulyZpn";
 import { IMIONA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
@@ -146,5 +147,175 @@ export function tydzienListy2b(s: StanGry, r: number, n: number): string[] {
     p.naming = { firma, kwota, sezon: s.sezon }; k.kasa += kwota;
     out.push(`🏟 Umowa na nazwę stadionu: przez 3 sezony obiekt nazywa się „${firma} ${wybierz(FIRMY_NAMING)}” — ${zl(kwota)} za pierwszy sezon (kolejne raty przy starcie sezonu).`);
   } else if (r === 0 && p.naming && p.naming.sezon < s.sezon && p.naming.sezon >= s.sezon - 2) { k.kasa += p.naming.kwota; out.push(`🏟 Rata za nazwę stadionu od „${p.naming.firma}”: ${zl(p.naming.kwota)}.`); }
+  return out;
+}
+
+// ——— Partia 3: finanse i formalności (lista 2: 117–135) ———
+type Pamiec3 = { sprzet?: number; oc?: number; gala?: number; mecz?: number; licFin?: number; komornik?: number; bo?: { sezon: number; kwota: number }; sedz?: number };
+const pam3 = (s: StanGry): Pamiec3 => ((s as unknown as { _lista2c?: Pamiec3 })._lista2c ??= {});
+const DUZE_KLUBY = ["Lech Poznań", "Legia Warszawa", "Raków Częstochowa", "Jagiellonia Białystok", "Pogoń Szczecin", "Górnik Zabrze", "Wisła Kraków", "Śląsk Wrocław"];
+
+export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam3(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const dlug = -k.kasa;
+
+  // #129 Sprzęt sportowy co sezon: piłki, stroje, znaczniki, siatki — koszt rośnie ze szczeblem.
+  if (r === 0 && p.sprzet !== s.sezon) { p.sprzet = s.sezon; const kw = [0, 90000, 45000, 22000, 9000, 5000, 3200, 2200, 1500, 1100][Math.min(9, k.poziom)] ?? 1100; k.kasa -= kw; out.push(`⚽ Sprzęt na sezon (piłki meczowe i treningowe, komplety strojów, siatki, apteczka): ${zl(kw)}.`); }
+  // #135 Ubezpieczenie OC organizatora imprezy (wymóg przy zgłoszeniu meczów).
+  if (r === 0 && p.oc !== s.sezon) { p.oc = s.sezon; const kw = Math.max(300, Math.round(k.pojemnosc * (k.poziom <= 3 ? 1.2 : 0.6) / 10) * 10); k.kasa -= kw; out.push(`📑 Polisa OC organizatora imprez sportowych na sezon (${k.pojemnosc.toLocaleString("pl")} miejsc): ${zl(kw)}.`); }
+  // #130 Ryczałty sędziowskie na szczeblu centralnym rozlicza PZPN (w rozgrywkach wojewódzkich — gospodarz).
+  if (r === 0 && k.poziom <= 3 && p.sedz !== s.sezon) { p.sedz = s.sezon; out.push(`🧑‍⚖️ Na szczeblu centralnym ryczałty i delegacje sędziów rozlicza PZPN — klub nie płaci ekwiwalentu za mecz u siebie.`); }
+  // #124 Sparing z dużym klubem w okresie przygotowawczym: wpływy z biletów i promocja.
+  if ((r === 0 || r === pol) && k.poziom >= 4 && k.poziom <= 6 && p.mecz !== s.sezon && szansa(0.15)) {
+    p.mecz = s.sezon; const rywal = wybierz(DUZE_KLUBY.filter((x) => x !== k.nazwa)); const kw = Math.round(los(3000, k.poziom === 4 ? 20000 : 9000) / 100) * 100; k.kasa += kw;
+    s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2);
+    out.push(`🤝 Sparing z ${narzKlubu(rywal)} w ramach obozu przygotowawczego rywala — komplet na trybunach, wpływy z biletów i bufetu: ${zl(kw)}.`);
+  }
+  // #128 Zwrot kosztów dojazdu zawodnikom-amatorom (mecze wyjazdowe i treningi).
+  if (wynik && wynik.gosc === k.id && k.poziom >= 6) { const kw = Math.min(kadra.length, 16) * (k.poziom >= 8 ? 15 : 25); k.kasa -= kw; if (r % 6 === 2) out.push(`⛽ Zwrot kosztów dojazdu dla zawodników (wyjazd, auta prywatne): ${zl(kw)} — w klasach amatorskich to zamiast pensji.`); }
+  // #117 Licencja / zgłoszenie: zaświadczenia o niezaleganiu z ZUS i US (szczebel centralny i IV liga).
+  if (r === pol && k.poziom <= 4 && p.licFin !== s.sezon) {
+    p.licFin = s.sezon;
+    if (k.kasa < 0) { s.zarzad = Math.max(0, s.zarzad - 4); out.push(`🏛 Procedura licencyjna: brak zaświadczeń o niezaleganiu z ZUS i US (zadłużenie ${zl(dlug)}). Licencja na kolejny sezon tylko z nadzorem finansowym — trzeba spłacić zaległości.`); }
+    else out.push(`🏛 Procedura licencyjna: zaświadczenia o niezaleganiu z ZUS i US złożone — kryteria finansowe licencji spełnione.`);
+  }
+  // #118 Komornik na koncie przy długach: koszty egzekucji (raz w sezonie).
+  if (dlug > Math.max(15000, (k.poziom <= 3 ? 400000 : k.poziom <= 5 ? 60000 : 15000)) && p.komornik !== s.sezon && szansa(0.25)) {
+    p.komornik = s.sezon; const kw = Math.round(dlug * 0.05 / 100) * 100; k.kasa -= kw; s.zarzad = Math.max(0, s.zarzad - 5);
+    out.push(`⚖️ Komornik zajął rachunek klubu na wniosek wierzyciela (zadłużenie ${zl(dlug)}). Koszty egzekucji: ${zl(kw)}. Pensje i faktury idą teraz przez komornika.`);
+  }
+  // #123 Budżet obywatelski gminy: projekt „Nowa szatnia/oświetlenie boiska” — głosowanie mieszkańców.
+  if (r === pol - 2 && k.poziom >= 5 && (!p.bo || p.bo.sezon < s.sezon - 1) && szansa(0.4)) { p.bo = { sezon: s.sezon, kwota: 0 }; out.push(`🗳 Klub zgłosił do budżetu obywatelskiego gminy projekt „Modernizacja szatni i oświetlenia boiska”. Głosowanie mieszkańców po przerwie zimowej.`); }
+  if (r === pol + 2 && p.bo?.sezon === s.sezon && !p.bo.kwota) {
+    const wygral = szansa(0.15 + (s.zaufanieKibicow ?? 60) / 400);
+    if (wygral) { const kw = Math.round(los(15000, 45000) / 1000) * 1000; p.bo.kwota = kw; k.kasa += kw; out.push(`🎉 Projekt klubu wygrał w budżecie obywatelskim — gmina przekazuje ${zl(kw)} na szatnię i oświetlenie.`); }
+    else { p.bo.kwota = -1; out.push(`🗳 Projekt klubu w budżecie obywatelskim przegrał minimalnie z placem zabaw. Za rok kolejna próba.`); }
+  }
+  // #134 Gala sponsorów na koniec sezonu — podziękowania, przedłużenie umów.
+  if (r === n - 1 && p.gala !== s.sezon && k.poziom <= 6) { p.gala = s.sezon; const kw = k.poziom <= 3 ? 25000 : 2500; k.kasa -= kw; s.zarzad = Math.min(100, s.zarzad + 2); out.push(`🥂 Gala sponsorów na zakończenie sezonu (${zl(kw)}) — partnerzy dostali podziękowania i zdjęcie z drużyną; łatwiej o przedłużenie umów.`); }
+  // #133 Nieuregulowane opłaty związkowe: ostrzeżenie Wydziału Gier przed zawieszeniem.
+  if (r === pol + 1 && k.kasa < -5000 && k.poziom >= 4) out.push(`📮 Wydział Gier ${z.skrot}: wezwanie do uregulowania opłat związkowych w 14 dni — inaczej drużyna może zostać zawieszona w rozgrywkach.`);
+  return out;
+}
+
+// ——— Partia 4: kadra i rozwój (lista 2: 136–160) ———
+type Pamiec4 = { bracia?: number; ojciec?: number; seria?: number; konflikt?: number; dieta?: number; zima?: number; przyg?: number };
+const pam4 = (s: StanGry): Pamiec4 => ((s as unknown as { _lista2d?: Pamiec4 })._lista2d ??= {});
+
+export function tydzienListy2d(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam4(s); const pol = Math.ceil(n / 2);
+  const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const typ = typMojej(s); const amator = k.poziom >= 6;
+
+  // #145/#146 Bracia albo ojciec i syn w jednej drużynie (to samo nazwisko, Polacy).
+  if (r === 1 && p.bracia !== s.sezon) {
+    p.bracia = s.sezon;
+    const wg = new Map<string, Zawodnik[]>();
+    for (const x of kadra) if (!x.kraj) wg.set(x.nazwisko, [...(wg.get(x.nazwisko) ?? []), x]);
+    for (const [, l] of wg) {
+      if (l.length < 2) continue;
+      const [a, b] = l.sort((x, y) => y.wiek - x.wiek);
+      for (const x of l) x.morale = Math.min(100, x.morale + 3);
+      if (a.wiek - b.wiek >= 18 && (typ === "B" || typ === "C" || typ === "A")) out.push(`👨‍👦 ${a.imie} i ${b.imie} ${a.nazwisko} — ojciec (${a.wiek} l.) i syn (${b.wiek} l.) w jednej drużynie. W szatni żarty, na boisku ojciec ustawia syna.`);
+      else if (a.wiek - b.wiek <= 8) out.push(`👬 W kadrze grają ${a.imie} i ${b.imie} ${a.nazwisko} — rodzinna więź, rozumieją się bez słów.`);
+      break;
+    }
+  }
+  // #142 Zmęczenie psychiczne po serii porażek.
+  if ((k.seria ?? 0) <= -4 && p.seria !== s.kolejka - ((k.seria ?? 0) + 4)) {
+    p.seria = s.kolejka - ((k.seria ?? 0) + 4);
+    for (const x of kadra) x.morale = Math.max(0, x.morale - 3);
+    out.push(`😞 Seria ${-(k.seria ?? 0)} porażek ciąży drużynie — zawodnicy grają spięci, brakuje pewności w prostych zagraniach. Przydałaby się rozmowa z zespołem.`);
+  }
+  // #143 Konflikt w szatni między liderami.
+  if (r > 2 && p.konflikt !== s.sezon && szansa(0.012)) {
+    const lid = kadra.filter((x) => x.wiek >= 26).sort((a, b) => b.umiej - a.umiej).slice(0, 4);
+    if (lid.length >= 2) { p.konflikt = s.sezon; const [a, b] = tasujDwa(lid); a.morale = Math.max(0, a.morale - 8); b.morale = Math.max(0, b.morale - 8);
+      out.push(`💢 Konflikt w szatni: ${a.imie} ${a.nazwisko} i ${b.imie} ${b.nazwisko} pokłócili się po treningu o rolę w drużynie. Atmosfera siada — warto porozmawiać z oboma.`); }
+  }
+  // #139 Kontuzje przeciążeniowe w okresie przygotowawczym (pierwsza kolejka po przerwie).
+  if ((r === 0 || r === pol) && p.przyg !== s.kolejka && szansa(0.5)) {
+    p.przyg = s.kolejka; const x = wybierz(kadra.filter((y) => y.kontuzja === 0));
+    if (x) { x.kontuzja = losInt(1, 2); out.push(`🦵 ${x.imie} ${x.nazwisko} naciągnął mięsień dwugłowy po mocnym okresie przygotowawczym — pauza ${x.kontuzja} ${x.kontuzja === 1 ? "kolejka" : "kolejki"}.`); }
+  }
+  // #159 Nadwaga po przerwie zimowej u amatorów.
+  if (r === pol && amator && p.zima !== s.sezon) {
+    p.zima = s.sezon; const ciezcy = kadra.filter(() => szansa(0.25));
+    for (const x of ciezcy) { x.kondycja = Math.max(0, x.kondycja - 8); x.forma = Math.max(-5, x.forma - 1); }
+    if (ciezcy.length) out.push(`🍖 Po świętach i przerwie zimowej ${ciezcy.length} zawodników wróciło z kilkoma kilogramami za dużo — kondycja i forma spadły.`);
+  }
+  // #160 Dietetyk i plan żywieniowy od II ligi.
+  if (k.poziom <= 3) {
+    if (r === 0 && p.dieta !== s.sezon) { p.dieta = s.sezon; const kw = k.poziom === 1 ? 40000 : 18000; k.kasa -= kw; out.push(`🥗 Dietetyk sportowy i plany żywieniowe na sezon: ${zl(kw)} — szybsza regeneracja między meczami.`); }
+    if (p.dieta === s.sezon) for (const x of kadra) x.kondycja = Math.min(100, x.kondycja + 1);
+  }
+  return out;
+}
+function tasujDwa<T>(l: T[]): [T, T] { const a = Math.floor(Math.random() * l.length); let b = Math.floor(Math.random() * (l.length - 1)); if (b >= a) b++; return [l[a], l[b]]; }
+
+/** #148/#179 Nieobecności zawodowe przed kolejką: dyżury policjantów i strażaków, sesja studentów AZS. */
+export function nieobecnosciListy2(s: StanGry, n: number): void {
+  const k = s.kluby[s.mojKlub]; if (!k || k.poziom < 6) return;
+  const r = s.kolejka; const pol = Math.ceil(n / 2);
+  const wolni = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && !s.niedostepni[x.id] && x.wiek >= 22);
+  if (wolni.length > 14 && szansa(0.05)) s.niedostepni[wybierz(wolni).id] = wybierz(["dyżur w komendzie policji", "służba w straży pożarnej (dyżur 24 h)", "zmiana w szpitalu — ratownik medyczny"]);
+  if (/^AZS\b/.test(k.nazwa) && (r === pol + 1 || r === n - 2)) { const st = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.wiek <= 25 && !s.niedostepni[x.id]); for (const x of st.slice(0, 2)) s.niedostepni[x.id] = "sesja egzaminacyjna na uczelni"; }
+}
+
+// ——— Partia 5: region i 10 województw (lista 2: 176–190) ———
+type Pamiec5 = { swieto?: number; zaklad?: number; mniejszosc?: number };
+const pam5 = (s: StanGry): Pamiec5 => ((s as unknown as { _lista2e?: Pamiec5 })._lista2e ??= {});
+
+export function tydzienListy2e(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam5(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+
+  // #184 Regionalne święta: Barbórka (Śląsk), Kaziuki (Podlasie), Jarmark Dominikański (Pomorze), Dni Morza (Zach.-Pom.).
+  const SWIETA: Partial<Record<string, [number, string]>> = {
+    SLA: [pol - 1, `⛏ Barbórka — górnicza orkiestra przed meczem, kibice w mundurach galowych. Krupnioki i żur w bufecie schodzą na pniu.`],
+    POD: [pol + 1, `🧺 Kaziuki — jarmark z palmami wileńskimi i sękaczem w mieście. Część kibiców przyszła na mecz prosto z jarmarku.`],
+    POM: [1, `🎪 Jarmark Dominikański — tłum turystów w regionie, a na meczu kilku gości z koszulkami z Gdańska.`],
+    ZZPN: [n - 2, `⚓ Dni Morza — festyn w mieście, mecz wpisany w program imprezy; bufet ma rekordowy utarg.`],
+    MZPN: [pol - 2, `🎄 Jarmark bożonarodzeniowy na Rynku — drużyna rozdawała kibicom kalendarze klubowe na nowy rok.`],
+    DOL: [3, `🍷 Winobranie w regionie — lokalna winnica dorzuciła nagrody dla zawodnika meczu.`],
+    OPO: [2, `🎶 Festiwal w Opolu — w mieście tłoczno, na trybunach kilku kibiców z całej Polski.`],
+    LUB: [3, `🍇 Winobranie w Zielonej Górze — korowód Bachusa w mieście; mecz na tle festynu.`],
+    KP: [n - 3, `🥖 Święto chleba i dożynki w gminie — drużyna wystąpiła w korowodzie dożynkowym.`],
+    WM: [n - 1, `⛵ Sezon żeglarski na Mazurach — w mieście tłum turystów, część zajrzała na mecz.`],
+  };
+  const sw = SWIETA[z.kod];
+  if (sw && r === sw[0] && p.swieto !== s.sezon && uSiebie) { p.swieto = s.sezon; k.kasa += Math.round(los(400, 2500) / 50) * 50; out.push(sw[1]); }
+
+  // #186 Wybrzeże: silny wiatr od morza — długie podania lecą w aut, gra po ziemi.
+  if (wynik && (z.kod === "POM" || z.kod === "ZZPN") && szansa(0.1)) out.push(`🌬 Silny wiatr od morza — długie piłki uciekały za linię, drużyny grały krótko po ziemi.`);
+  // #185 Góry: wcześniejsza zima na Podhalu i w Sudetach.
+  if (wynik && (r === pol - 1 || r === pol) && (z.kod === "MZPN" || z.kod === "DOL") && szansa(0.25)) out.push(`🏔 W górach już zima — rano przymrozek, twarda murawa i oddech jak para. Kibice w czapkach i szalikach.`);
+  // #188 Daleki wyjazd w dużym województwie: zmęczenie po podróży.
+  if (wynik && !uSiebie && (z.kod === "WM" || z.kod === "POD" || z.kod === "ZZPN") && k.poziom >= 4 && szansa(0.3)) {
+    for (const x of kadra) x.kondycja = Math.max(0, x.kondycja - 2);
+    out.push(`🚌 Trzy godziny autokarem w jedną stronę przez pół województwa — zawodnicy wysiedli zesztywniali.`);
+  }
+  // #177 Kluby zakładowe (górnicze, hutnicze, kolejowe) — wsparcie dawnego zakładu.
+  if (r === 0 && p.zaklad !== s.sezon && /^(Górnik|Hutnik|Kolejarz|Stal|Włókniarz|Energetyk|Chemik)\b/.test(k.nazwa)) {
+    p.zaklad = s.sezon; const kw = Math.round((k.poziom <= 3 ? los(40, 120) : los(3, 15)) * 1000);
+    k.kasa += kw; out.push(`🏭 Tradycje zakładowe: firma, która wyrosła z dawnego zakładu patronackiego, dorzuca klubowi ${zl(kw)} — „bo to nasz klub od pokoleń”.`);
+  }
+  // #180/#181 Mniejszości narodowe: Opolszczyzna (niemiecka), Sejneńszczyzna (litewska) — dwujęzyczne tablice.
+  if (r === 2 && p.mniejszosc !== s.sezon && (z.kod === "OPO" || z.kod === "POD") && szansa(0.5)) {
+    p.mniejszosc = s.sezon;
+    out.push(z.kod === "OPO" ? `🪧 Na wyjeździe dwujęzyczne tablice z nazwą miejscowości (polska i niemiecka) — na Opolszczyźnie to codzienność gmin z mniejszością niemiecką.` : `🪧 Mecz w okolicach Sejn — dwujęzyczne tablice (polska i litewska nazwa), w bufecie kibice rozmawiają po litewsku.`);
+  }
   return out;
 }
