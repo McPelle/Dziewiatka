@@ -3,6 +3,7 @@
 //    regionu (styczeń), gala podsumowania sezonu w wojewódzkim ZPN (koniec sezonu);
 //  • #51 dni klubu organizowane przez Ciebie: festyn, dzień otwarty, turniej dla dzieci — koszt, przychód, zaufanie kibiców.
 import type { StanGry, Zawodnik } from "./types";
+import { mediaRegionu } from "./region";
 
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -22,7 +23,7 @@ export function wydarzeniaSezonowe(s: StanGry, r: number, n: number): string[] {
     const g = gwiazda(s); if (g) {
       const miejsce = Math.max(1, Math.round(1 + Math.random() * 8 - (g.gole + g.asysty) / 6 - (k.poziom <= 3 ? 2 : 0)));
       if (miejsce <= 3) { g.morale = Math.min(100, g.morale + 8); kibice(s, 2); }
-      out.push(`📰 Plebiscyt lokalnej gazety na Najpopularniejszego Sportowca Regionu: ${g.imie} ${g.nazwisko} z ${k.nazwa} na ${miejsce}. miejscu${miejsce === 1 ? " — WYGRYWA! Statuetka trafia do klubowej gabloty" : miejsce <= 3 ? " — na podium!" : ""}.`);
+      out.push(`📰 Plebiscyt „${mediaRegionu(s).gazeta}” na Najpopularniejszego Sportowca Regionu: ${g.imie} ${g.nazwisko} z ${k.nazwa} na ${miejsce}. miejscu${miejsce === 1 ? " — WYGRYWA! Statuetka trafia do klubowej gabloty" : miejsce <= 3 ? " — na podium!" : ""}.`);
     }
   }
   if (r === n - 1) { // gala ZPN na koniec sezonu

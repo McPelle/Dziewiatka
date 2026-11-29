@@ -12,6 +12,7 @@ import { kwartalZarzadu } from "./budzetZarzadu";
 import { poMeczuWydzial, tydzienWydzialu } from "./wydzialGier";
 import { sprawdzWyzwanieKolejka, sprawdzWyzwanieSezon } from "./wyzwania";
 import { dotacjaGminy, poMeczu, wyjazdBusem } from "./zywySwiat";
+import { mediaRegionu, transmisjaRegionalna, tydzienRegionu } from "./region";
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
@@ -55,7 +56,7 @@ import { planOpraw, wedrownaOprawaTydzien } from "./oprawy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { kulturaTrybun, noweFlagiTydzien } from "./flagi";
 import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sponsor, SponsorTyp, StanGry, WlasnoscKlubu, WpisTrenera, Zawodnik } from "./types";
-import { zpnSciezki } from "./zpn";
+import { zpnSciezki, zpnGracza } from "./zpn";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -906,6 +907,7 @@ export function zagrajKolejke(s: StanGry) {
         if (kd.trybunaImienia) widzowie = Math.round(widzowie * 1.02); // trybuna legendy — duma, komplet częściej
         if (kd.poziom >= 3 && kd.oswietlenie) widzowie = Math.round(widzowie * 1.02); // mecze pod światłami — więcej chętnych wieczorem
         if (terminWieczorny) widzowie = Math.round(widzowie * 1.03); // wieczorna transmisja prime time ściąga więcej widzów
+        { const tv3 = transmisjaRegionalna(s, kd.id, gosc); if (tv3.frek > 1) { widzowie = Math.round(widzowie * tv3.frek); if (kd.id === s.mojKlub) { kd.kasa += tv3.premia; wiadomosc(s, `📺 Mecz w ${tv3.stacja} — premia za transmisję ${zl(tv3.premia)}, kamery ściągnęły kibiców.`); } } }
         widzowie = Math.round(widzowie * mnoznikKomfortu(kd.obiekty, mrozSnieg || /deszcz|ulew|burz/i.test(pog.nazwa)));
         // Budowy na stadionie: zamknięte sektory i mniej chętnych (hałas, brak parkingu, kolejki).
         const ut = utrudnieniaMeczu(s);
@@ -1113,6 +1115,7 @@ export function zagrajKolejke(s: StanGry) {
   tydzienWydzialu(s); // Wydział Gier, Kolegium Sędziów, Izba PZPN (zaległości płacowe)
   { const t = tydzienZgod(s, s.kluby[s.mojKlub]); if (t) wiadomosc(s, t); }
   { const t = tydzienLicencji(s); if (t) wiadomosc(s, t); } // kurs UEFA, egzamin, wymogi licencyjne ligi // życie zgód: jubileusze, zerwania, nowe układy
+  for (const w of tydzienRegionu(s, r, ileKolejek(s))) wiadomosc(s, w); // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
   { // wędrująca oprawa z orłami — po stadionach scen kibicowskich (przez zgody)
@@ -2223,14 +2226,14 @@ export function nowySezon(s: StanGry) {
       .flatMap((kid) => s.kluby[kid].zawodnicy.map((id) => s.zawodnicy[id])).filter(Boolean);
     const best = [...regZaw].sort((a, b) => ocena(b) - ocena(a))[0];
     if (best && (best.gole > 0 || best.asysty > 0 || best.mecze >= 10)) {
-      wiadomosc(s, `🏅 Piłkarz Roku województwa (${woj}) ${stara}: ${best.imie} ${best.nazwisko} (${s.kluby[best.klubId!]?.nazwa ?? "?"}) — plebiscyt regionalnego ZPN.`);
+      wiadomosc(s, `🏅 Piłkarz Roku województwa (${woj}) ${stara}: ${best.imie} ${best.nazwisko} (${s.kluby[best.klubId!]?.nazwa ?? "?"}) — plebiscyt ${zpnGracza(s).dop} i „${mediaRegionu(s).gazeta}”.`);
       if (best.klubId === s.mojKlub) { best.morale = Math.min(100, best.morale + 8); s.zarzad = Math.min(100, s.zarzad + 3); moiLaury.push(`🏅 Piłkarz Roku województwa: ${best.imie} ${best.nazwisko}`); }
     }
     // Drużyna Sezonu województwa — najlepsza jedenastka (1-4-4-2) z całej piramidy wojewódzkiej (IV liga → klasa B).
     const regNa = (poz: Zawodnik["poz"], ile: number) => regZaw.filter((z) => z.poz === poz && z.mecze >= 8).sort((a, b) => ocena(b) - ocena(a)).slice(0, ile);
     const druzynaWoj = [...regNa("BR", 1), ...regNa("OBR", 4), ...regNa("POM", 4), ...regNa("NAP", 2)];
     if (druzynaWoj.length === 11) {
-      wiadomosc(s, `🗺 Drużyna Sezonu województwa (${woj}) ${stara}: ${druzynaWoj.map((z) => z.nazwisko).join(", ")} — wybór regionalnego ZPN.`);
+      wiadomosc(s, `🗺 Drużyna Sezonu województwa (${woj}) ${stara}: ${druzynaWoj.map((z) => z.nazwisko).join(", ")} — wybór ${zpnGracza(s).dop} (relacja: ${mediaRegionu(s).tv}).`);
       const moiWoj = druzynaWoj.filter((z) => z.klubId === s.mojKlub);
       for (const z of moiWoj) z.morale = Math.min(100, z.morale + 6); // nobilitacja — pewność siebie na start nowego sezonu
       if (moiWoj.length) { s.zarzad = Math.min(100, s.zarzad + 2); moiLaury.push(`🗺 Drużyna Sezonu województwa: ${moiWoj.map((z) => z.nazwisko).join(", ")}`); }
