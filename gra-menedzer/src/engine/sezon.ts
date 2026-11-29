@@ -1,4 +1,5 @@
 import { dwumecz, opisWyniku, rozstrzygnij } from "./rozstrzygniecie";
+import { sezonoweNieobecnosci, tydzienRealiow } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
@@ -382,6 +383,7 @@ export function przygotujKolejke(s: StanGry) {
     const p = poziom >= 8 ? 0.14 : poziom >= 7 ? 0.09 : 0.07; // poziom 6 = V liga
     for (const id of s.kluby[s.mojKlub].zawodnicy) if (szansa(p)) s.niedostepni[id] = losujPowod(poziom);
   }
+  sezonoweNieobecnosci(s, ileKolejek(s)); // żniwa, matura, wesela, praca sezonowa
   pzpnPrzedSkladem(s); // Extranet: badania lekarskie, ITC, potwierdzenia — niedostępni
   const zle = s.taktyka.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id) || !dostepny(s, s.zawodnicy[id]));
   if (s.taktyka.auto) {
@@ -1137,7 +1139,8 @@ export function zagrajKolejke(s: StanGry) {
   { const t = tydzienZgod(s, s.kluby[s.mojKlub]); if (t) wiadomosc(s, t); }
   { const t = tydzienLicencji(s); if (t) wiadomosc(s, t); } // kurs UEFA, egzamin, wymogi licencyjne ligi // życie zgód: jubileusze, zerwania, nowe układy
   for (const w of tydzienRegionu(s, r, ileKolejek(s))) wiadomosc(s, w);
-  for (const w of realiaNizszychLig(s, r, ileKolejek(s))) wiadomosc(s, w); // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
+  for (const w of realiaNizszychLig(s, r, ileKolejek(s))) wiadomosc(s, w);
+  for (const w of tydzienRealiow(s, r, ileKolejek(s))) wiadomosc(s, w); // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
   { // wędrująca oprawa z orłami — po stadionach scen kibicowskich (przez zgody)
@@ -1906,13 +1909,15 @@ function opuscPiramide(s: StanGry, id: string) {
   s.wolni = s.wolni.filter((x) => !ids.has(x));
 }
 /** Nowe zgłoszenia do najniższej ligi: kluby z grup tej samej klasy w regionie (z danych), których nie ma w grze. */
+/** Nazwy klubów wprowadzonych w bieżącym przebiegu nowySezon (jeszcze nie w s.ligi) — bez dublowania tego samego klubu. */
+let wprowadzoneTeraz = new Set<string>();
 function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   const nazwa = s.ligi[ost].nazwa;
-  const wGrze = new Set(s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa));
+  const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
   const kandydaci = [...klubyLigiZDanych(nazwa), ...(s.ligi[ost - 1] ? rodzenstwo(s.ligi[ost - 1].nazwa, nazwa).flatMap((g) => klubyLigiZDanych(g)) : [])]
     .filter((d) => !wGrze.has(d.nazwa) && trafiaDo(d, s.ligi[ost - 1]?.nazwa ?? nazwa, nazwa));
   const out: string[] = [];
-  for (const d of tasuj(kandydaci).slice(0, ile)) out.push(wprowadzKlub(s, d, ost + 1));
+  for (const d of tasuj(kandydaci).slice(0, ile)) { out.push(wprowadzKlub(s, d, ost + 1)); wprowadzoneTeraz.add(d.nazwa); }
   while (out.length < ile) {
     const miasto = s.kluby[s.ligi[ost].kluby[out.length % s.ligi[ost].kluby.length]]?.miasto ?? "Gmina";
     out.push(wprowadzKlub(s, { nazwa: `${wybierz(RDZEN_AMATOR)} ${miasto}`, skrot: "NOW", miasto }, ost + 1));
@@ -1921,6 +1926,7 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 }
 
 export function nowySezon(s: StanGry) {
+  wprowadzoneTeraz = new Set();
   for (let i = 0; i < 4 && barazDoRozegrania(s); i++) symulujBarazGracza(s); // nierozegrane Twoje baraże → symulacja
   // dogranie pozostałych kolejek w dłuższych ligach
   const max = Math.max(...s.ligi.map((l) => l.terminarz.length));

@@ -41,6 +41,7 @@ export function wyjazdBusem(s: StanGry, domId: string): string | null {
   const koszt = Math.round(km * 2 * stawka / 10) * 10;
   moj.kasa -= koszt;
   let tekst = `🚌 Wyjazd do ${dom.miasto} (${km} km): koszt busa ${koszt.toLocaleString("pl")} zł.`;
+  if (km > 200) { for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(45, z.kondycja - (km > 350 ? 4 : 2)); } tekst += ` Długa podróż (${Math.round(km / 70)} h w busie) — nogi ciężkie w drugiej połowie.`; }
   if (szansa(km > 120 ? 0.12 : 0.05)) {
     const powod = wybierz(["korek na obwodnicy", "awaria busa — zastępczy przyjechał po godzinie", "objazd przez remont drogi", "zamknięty przejazd kolejowy"]);
     for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(40, z.kondycja - losInt(2, 5)); }
