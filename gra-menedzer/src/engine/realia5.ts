@@ -599,3 +599,29 @@ export function tydzienListy2k(s: StanGry, r: number, n: number): string[] {
   if (uSiebie && z.kod === "WM" && (r <= 1 || r >= n - 2) && p.mazury !== s.kolejka && szansa(0.4)) { p.mazury = s.kolejka; k.kasa += 300; out.push(`⛵ Na trybunach sporo turystów spędzających wakacje na Mazurach — bufet i sklepik zarobiły więcej niż zwykle.`); }
   return out;
 }
+
+// ——— Partia 12: kariera trenera i klubu (lista 2: 55, 119, 174) ———
+type Pamiec12 = { zagr?: number; degr?: number; upadl?: number };
+const pam12 = (s: StanGry): Pamiec12 => ((s as unknown as { _lista2l?: Pamiec12 })._lista2l ??= {});
+const ZAGR_KLUBY = ["klub z czeskiej Fortuna Ligi", "klub ze słowackiej Niké Ligi", "klub z 2. Bundesligi", "klub z litewskiej A Lygi", "klub z cypryjskiej ekstraklasy"];
+
+export function tydzienListy2m(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam12(s); const pol = Math.ceil(n / 2);
+  // #174 Zainteresowanie z zagranicy: trener z licencją UEFA Pro i sukcesami na szczeblu centralnym.
+  const dorobek = (s.trenerKariera ?? []).reduce((a, w) => a + w.tytuly + w.awanse, 0);
+  if (r === n - 2 && k.poziom <= 2 && s.trenerLicencja === "PRO" && dorobek >= 2 && p.zagr !== s.sezon && szansa(0.3)) {
+    p.zagr = s.sezon; out.push(`🌍 Media: ${wybierz(ZAGR_KLUBY)} pyta o Twoją dostępność po sezonie. Agent twierdzi, że to poważna rozmowa — na razie skupiasz się na lidze (oferty z zagranicy nie są jeszcze obsługiwane w grze).`);
+  }
+  // #55 Dobrowolna degradacja: przy dużym długu w niższych ligach zarząd rozważa zgłoszenie drużyny do niższej klasy.
+  if (r === n - 3 && k.poziom >= 5 && k.kasa < -Math.max(20000, k.zawodnicy.length * 2000) && p.degr !== s.sezon) {
+    p.degr = s.sezon; out.push(`📉 Zarząd rozważa wycofanie drużyny z obecnej klasy i zgłoszenie jej do niższej (dobrowolna degradacja wg regulaminu ZPN) — długi przekraczają możliwości klubu. Spłać zaległości do końca sezonu, a sprawa ucichnie.`);
+  }
+  // #119 Groźba upadłości: długotrwałe, głębokie zadłużenie.
+  if (r === pol && k.kasa < -Math.max(150000, k.zawodnicy.length * 10000) && p.upadl !== s.sezon) {
+    p.upadl = s.sezon; s.zarzad = Math.max(0, s.zarzad - 6);
+    out.push(`⚖️ Wierzyciele złożyli wniosek o ogłoszenie upadłości klubu. W polskich realiach kończy się to często założeniem nowego klubu-spadkobiercy od najniższej klasy — trzeba pilnie poprawić finanse (sprzedaż zawodników, sponsorzy, cięcie pensji).`);
+  }
+  return out;
+}

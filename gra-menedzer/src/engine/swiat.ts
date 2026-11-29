@@ -64,7 +64,7 @@ export function wiekNaStartSezonu(dataUr: string, sezon: number): number {
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone } from "./losuj";
 import { generujAtrybuty, overall, rozwinAtrybuty } from "./atrybuty";
 import { KAT_POZ, POZ_WAGI } from "../data/pozycje";
-import { losujNarodowosc } from "../data/narodowosci";
+import { losujNarodowosc, NARODOWOSCI } from "../data/narodowosci";
 import type { Cecha, Klub, KontraktTyp, Liga, Pozycja, PozycjaSzczegolowa, StanGry, WpisKariery, Zawodnik } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
 
@@ -163,7 +163,11 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
   const szansaObcy = [0.45, 0.33, 0.3, 0.18, 0.1, 0.06, 0.04, 0.03, 0.03][Math.min(poziom - 1, 8)] ?? 0.03;
   let imie: string, nazwisko: string, kraj: string | undefined;
   if (szansa(szansaObcy)) {
-    const n = losujNarodowosc(los);
+    // #183 kluby przygraniczne: w niższych ligach obcokrajowcy to najczęściej sąsiedzi zza granicy (dojazd do pracy, rodziny)
+    const sasiad: Record<string, string> = { dolnośląskie: "Czechy", opolskie: "Czechy", śląskie: "Czechy", małopolskie: "Słowacja", lubuskie: "Niemcy", zachodniopomorskie: "Niemcy", podlaskie: "Litwa", "warmińsko-mazurskie": "Litwa" };
+    const ks = poziom >= 5 ? sasiad[zpnSciezki(s.sciezka).woj ?? ""] : undefined;
+    const nz = ks && szansa(0.45) ? NARODOWOSCI.find((x) => x.kraj === ks) : undefined;
+    const n = nz ?? losujNarodowosc(los);
     kraj = n.kraj; imie = wybierz(n.imiona); nazwisko = wybierz(n.nazwiska);
   } else {
     imie = wybierz(IMIONA); nazwisko = nazwiskoRegionalne(s.sciezka);

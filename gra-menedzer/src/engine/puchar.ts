@@ -208,10 +208,14 @@ export function nowyPuchar(s: StanGry): Puchar {
 /** Szybkie rozegranie pary pucharowej (bez symulacji minuta-po-minucie): 90 min wg siły składów (+ renoma),
  *  przy remisie dogrywka (gdy regulamin rundy ją przewiduje) i seria rzutów karnych — z pełnym zapisem wyniku. */
 function rozegrajPare(s: StanGry, aId: string, bId: string, dogrywka = true, neutralny = false): { winner: string; tekst: string } {
+  // (kolejność gospodarz/gość ustala gospodarzNizszy — drużyna z niższej klasy gra u siebie)
   const sila = (id: string) => (s.kluby[id] ? silaKlubu(s, id) : 40) + (s.kluby[id]?.renoma ?? 0.3) * 6;
   const r = rozstrzygnij(sila(aId), sila(bId), { dogrywka, neutralny });
   return { winner: r.zwyciezca === "dom" ? aId : bId, tekst: r.tekst };
 }
+
+/** Regulamin PP (PZPN/ZPN): gospodarzem jest drużyna z niższej klasy rozgrywkowej; przy równych — kolejność z losowania. */
+function gospodarzNizszy(s: StanGry, a: string, b: string): [string, string] { const pa = s.kluby[a]?.pozaLiga ? 99 : s.kluby[a]?.poziom ?? 0, pb = s.kluby[b]?.pozaLiga ? 99 : s.kluby[b]?.poziom ?? 0; return pb > pa ? [b, a] : [a, b]; }
 
 /** Losuje rywala pucharowego z właściwej puli (regionalny = amatorzy regionu; główny = zawodowcy, coraz mocniejsi). */
 function losujRywala(s: StanGry, faza: "regionalny" | "glowny", runda: number): string {
@@ -368,6 +372,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const pary: { dom: string; gosc: string; wynik: string }[] = [{ dom: uSiebie ? s.mojKlub : rywalId, gosc: uSiebie ? rywalId : s.mojKlub, wynik: wynikTekst }];
     const zwyciezcy: string[] = [awans ? s.mojKlub : rywalId];
     for (let i = 0; i + 1 < pozostali.length; i += 2) {
+      [pozostali[i], pozostali[i + 1]] = gospodarzNizszy(s, pozostali[i], pozostali[i + 1]);
       const r = rozegrajPare(s, pozostali[i], pozostali[i + 1], p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), finalGlowny);
       pary.push({ dom: pozostali[i], gosc: pozostali[i + 1], wynik: r.tekst });
       zwyciezcy.push(r.winner);
@@ -444,7 +449,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
   const r = Math.min(p.rundaAI ?? 0, nazwy.length - 1); const nazwa = nazwy[r];
   const fin = r >= nazwy.length - 1 || (pole.length === 2 && r >= nazwy.length - 2);
   const lista = tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
-  for (let i = 0; i + 1 < lista.length; i += 2) { const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
+  for (let i = 0; i + 1 < lista.length; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
   if (zw.length === 1 || fin) {

@@ -3,7 +3,7 @@ import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
-import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
+import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -1169,7 +1169,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
   tydzienOfert(s, r, ileKolejek(s)); // oferty pracy w trakcie sezonu, wygasanie, przecieki
-  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
+  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
   for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
@@ -1229,7 +1229,9 @@ export function trenerzyWTrakcie(s: StanGry) {
       zwolnien++;
       // wiadomość tylko dla Twojej ligi i czołowych szczebli (reszta cicho, by nie spamować)
       if (liga === mL || klub.poziom <= 2) {
-        wiadomosc(s, `🔴 ${klub.nazwa} zwalnia trenera (${staryImie}) po słabych wynikach — ${rank}. miejsce. Następca: ${nast.imie} ${nast.nazwisko}.`);
+        // #173 w niższych ligach często drużynę do końca rundy prowadzi tymczasowo asystent / grający trener
+        const tymcz = klub.poziom >= 4 && szansa(0.35);
+        wiadomosc(s, tymcz ? `🔴 ${klub.nazwa} rozstaje się z trenerem (${staryImie}) — ${rank}. miejsce. Do końca rundy drużynę tymczasowo poprowadzi ${nast.imie} ${nast.nazwisko} (dotychczasowy asystent), zarząd szuka następcy z licencją wymaganą przez ${klub.poziom <= 4 ? "PZPN" : "ZPN"}.` : `🔴 ${klub.nazwa} zwalnia trenera (${staryImie}) po słabych wynikach — ${rank}. miejsce. Następca: ${nast.imie} ${nast.nazwisko}.`);
       }
       if (zwolnien >= 2) return; // maks. 2 zwolnienia na kolejkę w całym świecie
     }
@@ -2501,6 +2503,12 @@ function nowySezonWlasciwy(s: StanGry) {
       if (!z.rozwoj) z.rozwoj = []; // próbka umiejętności na koniec sezonu (do wykresu rozwoju)
       z.rozwoj.push(Math.round(z.umiej * 10) / 10);
       if (z.rozwoj.length > 15) z.rozwoj = z.rozwoj.slice(-15);
+      // Lista 2 #136–#137: rozwój zależny od minut w meczach o stawkę (ograny młody rośnie, „ławkowicz” stoi w miejscu)
+      // i „późni” zawodnicy (część rozwija się dopiero po 24. roku życia) — wszystko w granicy potencjału.
+      { const kol = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30); const udzial = (z.mecze ?? 0) / kol; const zapas = z.potencjal - z.umiej;
+        if (zapas > 0.5 && z.wiek <= 23) { if (udzial >= 0.5) rozwinAtrybuty(z, Math.min(zapas, los(0.4, 1.4))); else if (udzial < 0.15 && szansa(0.5)) rozwinAtrybuty(z, -los(0, 0.4)); }
+        const pozny = (z.id.charCodeAt(z.id.length - 1) + z.id.length) % 12 === 0; // ok. 8% zawodników — późny rozwój (stała cecha)
+        if (pozny && z.wiek >= 24 && z.wiek <= 27 && zapas > 1 && udzial >= 0.3) rozwinAtrybuty(z, Math.min(zapas, los(0.6, 1.8))); }
       z.wiek++;
       z.gole = 0;
       z.asysty = 0;
@@ -2512,9 +2520,10 @@ function nowySezonWlasciwy(s: StanGry) {
       z.kontuzja = 0;
       z.kartki = 0;
       z.zawieszenie = 0;
-      if (z.wiek >= 30) {
+      if (z.wiek >= (z.poz === "BR" ? 32 : 30)) {
         const profMn = z.cechy?.includes("profesjonalista") ? 0.6 : 1; // dba o formę — wolniej słabnie z wiekiem
-        rozwinAtrybuty(z, -los(0.5, z.wiek >= 33 ? 4 : 2) * profMn); // spadek wiekowy — przez atrybuty
+        const brMn = z.poz === "BR" ? 0.55 : 1; // #138 bramkarze starzeją się wolniej (doświadczenie, ustawianie się)
+        rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? 4 : 2) * profMn * brMn); // spadek wiekowy — przez atrybuty
       }
       if (konczyKariere(z, k.poziom)) {
         const meczeK = (z.kariera || []).reduce((a, w) => a + (w.mecze || 0), 0);

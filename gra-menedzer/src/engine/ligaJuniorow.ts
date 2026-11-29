@@ -108,6 +108,14 @@ export function awanseSpadkiJun(s: StanGry): void {
     if (!liga.wyniki.some(Boolean)) continue;
     const tab = tabelaJun(liga, s.kluby);
     const gora = tab[0], dol = tab[tab.length - 1];
+    // Lista 2 #49: awans do Centralnej Ligi Juniorów przez baraże (mistrz ligi makroregionalnej z mistrzem innej grupy, dwumecz)
+    if (gora && liga.poziom === 3) {
+      const moj = gora.klubId === s.mojKlub;
+      const p = Math.max(0.2, Math.min(0.8, 0.5 + (silaJun(s, gora.klubId, "U19") - bazaJun(2)) / 40));
+      const wygrana = Math.random() < p;
+      if (moj) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: wygrana ? `🎉 Juniorzy wygrali dwumecz barażowy o Centralną Ligę Juniorów U-19 — od nowego sezonu gramy w CLJ!` : `💔 Juniorzy przegrali dwumecz barażowy o Centralną Ligę Juniorów U-19 — zostają w lidze makroregionalnej.` });
+      if (!wygrana) { if (dol && liga.poziom < maxP) { const k = s.kluby[dol.klubId]; if (k) k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); } continue; }
+    }
     if (gora && liga.poziom > 1) {
       const k = s.kluby[gora.klubId]; if (k) { k.juniorPoziom = Math.max(1, (k.juniorPoziom ?? liga.poziom) - 1); if (gora.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎉 Wasi juniorzy wygrali ${liga.nazwa} — AWANS do wyższej ligi juniorskiej!` }); }
     }
