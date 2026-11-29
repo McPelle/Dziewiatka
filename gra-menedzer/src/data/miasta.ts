@@ -1,6 +1,7 @@
 // Przybliżone współrzędne miast (pomorskie i małopolskie) do liczenia odległości wyjazdów.
 // Wartości orientacyjne (stopnie) — wystarczające do kosztu/zmęczenia dalekich wyjazdów.
 import { gorskie } from "../engine/pogoda";
+import { MIASTA_WOJ } from "./miastaWoj";
 import { MIASTA_DODATKOWE } from "./miastaDodatkowe";
 
 export const MIASTA: Record<string, [number, number]> = {
@@ -405,8 +406,12 @@ for (const [m, w] of Object.entries(MIASTA_DODATKOWE)) if (!MIASTA[m]) MIASTA[m]
 const SRODEK: [number, number] = [50.3, 19.5]; // domyślny środek (gdy brak miasta)
 
 /** Odległość między miastami w km (haversine). Brak miasta → środek regionu. */
-export function odlegloscMiast(a: string, b: string): number {
-  const p = MIASTA[a] ?? SRODEK, q = MIASTA[b] ?? SRODEK;
+/** Współrzędne miejscowości — z uwzględnieniem województwa (nazwy wsi powtarzają się w Polsce). */
+export function wspolrzedneMiasta(m: string, woj?: string): [number, number] | undefined {
+  return (woj ? MIASTA_WOJ[`${woj}|${m}`] : undefined) ?? MIASTA[m];
+}
+export function odlegloscMiast(a: string, b: string, wa?: string, wb?: string): number {
+  const p = wspolrzedneMiasta(a, wa) ?? SRODEK, q = wspolrzedneMiasta(b, wb) ?? SRODEK;
   const R = 6371, rad = Math.PI / 180;
   const dLat = (q[0] - p[0]) * rad, dLon = (q[1] - p[1]) * rad;
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(p[0] * rad) * Math.cos(q[0] * rad) * Math.sin(dLon / 2) ** 2;
@@ -418,8 +423,8 @@ export function odlegloscMiast(a: string, b: string): number {
  * ~1.27 na nizinach (typowe nadłożenie tras w Polsce), ~1.42 gdy trasa prowadzi przez tereny górskie
  * (serpentyny, brak autostrad) — bliżej realnego czasu dojazdu niż odległość „w linii prostej".
  */
-export function odlegloscDrogowa(a: string, b: string): number {
-  const prosta = odlegloscMiast(a, b);
+export function odlegloscDrogowa(a: string, b: string, wa?: string, wb?: string): number {
+  const prosta = odlegloscMiast(a, b, wa, wb);
   const gory = gorskie(a) || gorskie(b);
   return Math.round(prosta * (gory ? 1.42 : 1.27));
 }

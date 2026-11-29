@@ -248,13 +248,13 @@ function promienRynku(poziom: number): number {
 }
 /** Waga zainteresowania kupca wg odległości od klubu sprzedającego (bliżej = chętniej; słabiej na niskich szczeblach). */
 function wagaBliskosci(s: StanGry, sprzedajacy: Klub, kupiec: Klub): number {
-  const dist = odlegloscDrogowa(sprzedajacy.miasto, kupiec.miasto);
+  const dist = odlegloscDrogowa(sprzedajacy.miasto, kupiec.miasto, sprzedajacy.woj, kupiec.woj);
   const skala = promienRynku(Math.max(sprzedajacy.poziom, kupiec.poziom));
   return 1 / (1 + dist / skala);
 }
 /** Opis zasięgu zainteresowania (do komunikatu): lokalne / regionalne / ogólnopolskie. */
 function zasiegOferty(s: StanGry, a: Klub, b: Klub): string {
-  const d = odlegloscDrogowa(a.miasto, b.miasto);
+  const d = odlegloscDrogowa(a.miasto, b.miasto, a.woj, b.woj);
   return d <= 60 ? "lokalny rywal" : d <= 160 ? "klub z regionu" : d <= 350 ? "klub z sąsiedniego regionu" : "klub z drugiego końca Polski";
 }
 
@@ -294,6 +294,7 @@ function ustawCelDlugo(s: StanGry, klubId: string) {
   if (p === 1) { s.celDlugo = { opis: "utrzymać klub w górnej połowie Ekstraklasy przez 3 sezony", typ: "gornapolowa", doSezonu: s.sezon + 3, startPoziom: p }; return; }
   const ambitny = k.renoma >= 0.5;
   if (ambitny) { const lata = k.renoma >= 0.6 ? 2 : 3; s.celDlugo = { opis: `awans o szczebel wyżej w ciągu ${lata} sezonów`, typ: "awans", doSezonu: s.sezon + lata, startPoziom: p }; }
+  else if (p >= s.ligi.length) { s.celDlugo = { opis: "awans z najniższej klasy w ciągu 3 sezonów i budowa klubu", typ: "awans", doSezonu: s.sezon + 3, startPoziom: p }; } // z najniższej klasy nie ma spadku
   else { s.celDlugo = { opis: "stabilizacja — żadnego spadku przez 3 sezony i budowa klubu", typ: "stabilizacja", doSezonu: s.sezon + 3, startPoziom: p }; }
 }
 
@@ -357,7 +358,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   s.kapitan = [...s.kluby[klubId].zawodnicy].sort((a, b) => kapitanScore(s.zawodnicy[b]) - kapitanScore(s.zawodnicy[a]))[0] ?? null;
   const k = s.kluby[klubId];
   const w = ustalWlasciciela(s, k);
-  wiadomosc(s, `Witaj w klubie ${k.nazwa}! Zarząd oczekuje: ${s.cel}. Budżet: ${zl(k.kasa)}.`);
+  wiadomosc(s, `Witaj w klubie ${k.nazwa}! Cel zarządu: „${s.cel}”. Budżet: ${zl(k.kasa)}.`);
   wiadomosc(s, `🏷 Właściciel klubu: ${opisWlasciciela(w)}${w === "inwestor" ? " — pieniądze są, ale inwestor patrzy na wyniki." : w === "stowarzyszenie" ? " — kasy mało, ale kibice stoją za Wami murem." : w === "samorzad" ? " — stabilna dotacja, bez wielkich ambicji." : " — profesjonalne zarządzanie i stabilne wpływy."}`);
   if (s.celDlugo) wiadomosc(s, `🎯 Długofalowy cel zarządu: ${s.celDlugo.opis}.`);
 }
@@ -937,7 +938,7 @@ export function zagrajKolejke(s: StanGry) {
         if (ulub > 0) widzowie = Math.round(widzowie * (1 + Math.min(0.09, ulub * 0.03)));
         // Regionalny dzień meczowy: bliski rywal = większe zainteresowanie + kibice gości z dojazdu (poza formalnym derbym/zgodą).
         if (!derbyNazwa && !przyjaznNazwa) {
-          const dG = odlegloscDrogowa(kd.miasto, s.kluby[gosc].miasto);
+          const dG = odlegloscDrogowa(kd.miasto, s.kluby[gosc].miasto, kd.woj, s.kluby[gosc].woj);
           if (dG <= 70) widzowie = Math.round(widzowie * 1.08);
           else if (dG <= 150) widzowie = Math.round(widzowie * 1.04);
         }
@@ -984,7 +985,7 @@ export function zagrajKolejke(s: StanGry) {
       if (moj && (sektorZamk || zakazWyj)) wiadomosc(s, sektorZamk ? `🧱 Sektor gości na stadionie ${kd.nazwa} zamknięty decyzją wojewody — kibice ${kg.nazwa} zostają w domach.` : `🚫 Kibice ${kg.nazwa} mają zakaz wyjazdowy — sektor gości pusty.`);
       let gosci = 0;
       if (!zakazTeraz && !sektorZamk && !zakazWyj) {
-        const dist = odlegloscDrogowa(kd.miasto, kg.miasto);
+        const dist = odlegloscDrogowa(kd.miasto, kg.miasto, kd.woj, kg.woj);
         const distMn = dist <= 0 ? 1 : Math.max(0.22, 1 - dist / 600);
         const baza = WIDZOWIE[kd.poziom - 1] * (0.04 + kg.renoma * 0.06) * distMn;
         gosci = Math.round(baza * (derbyNazwa ? 2.3 : przyjaznNazwa ? 1.4 : 1) * pog.frek);
@@ -1063,7 +1064,7 @@ export function zagrajKolejke(s: StanGry) {
         }
         // Wyjazd: koszt transportu i zmęczenie wg odległości.
         if (w.gosc === s.mojKlub) {
-          const dist = odlegloscDrogowa(s.kluby[s.mojKlub].miasto, kd.miasto);
+          const dist = odlegloscDrogowa(s.kluby[s.mojKlub].miasto, kd.miasto, s.kluby[s.mojKlub].woj, kd.woj);
           // koszt busa niższych lig liczy już wyjazdBusem — tu tylko kluby zawodowe (autokar/samolot, hotel)
           const koszt = s.kluby[s.mojKlub].poziom <= 2 ? Math.round(dist * (6 + s.kluby[s.mojKlub].poziom * 0.5) / 10) * 10 : 0;
           s.kluby[s.mojKlub].kasa -= koszt;
@@ -2538,7 +2539,7 @@ export function nowySezon(s: StanGry) {
         // Twoja akademia zasila zespół U-21 (nie od razu pierwszy skład).
         (z as { _nabor?: number })._nabor = s.sezon; naborAkademiiDoJuniorow(s, z);
         const ocena = z.potencjal - z.umiej > 22 ? " — duży talent! 🌟" : z.potencjal - z.umiej > 14 ? " — zapowiada się dobrze" : "";
-        wiadomosc(s, `Z akademii do U-21 dołącza ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, umiej. ${Math.floor(z.umiej)}/pot. ${Math.floor(z.potencjal)})${ocena}.`);
+        wiadomosc(s, `Z akademii do drużyny juniorów (U-19) dołącza ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, umiej. ${Math.floor(z.umiej)}/pot. ${Math.floor(z.potencjal)})${ocena}.`);
       } else {
         k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
         nadajNumerNowemu(s, k, z);

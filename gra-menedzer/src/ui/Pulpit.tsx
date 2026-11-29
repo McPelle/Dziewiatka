@@ -1,4 +1,5 @@
 import { CoDzisWazne } from "./ZywySwiat";
+import { odm } from "../engine/losuj";
 import { Feta3D } from "./three/Trofea3D";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { bilansZRywalem } from "../engine/zywySwiat";
@@ -244,7 +245,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                     <Text style={st.maly}>Pozycja: {tab.findIndex((w) => w.klubId === rywalId) + 1}. ({wierszR?.pkt ?? 0} pkt) · Ty: {tab.findIndex((w) => w.klubId === s.mojKlub) + 1}. ({wierszMoj?.pkt ?? 0} pkt)</Text>
                     <Text style={st.maly}>Forma rywala: <Text style={{ color: K.tekst, fontWeight: "700" }}>{forma(wierszR)}</Text> · Twoja: {forma(wierszMoj)}</Text>
                     <Text style={st.maly}>Styl gry rywala: <Text style={{ color: K.tekst, fontWeight: "700" }}>{stylRywala(s, rywalId)}</Text></Text>
-                    {seriaR !== 0 && <Text style={[st.maly, { color: seriaR > 0 ? K.zielony : K.czerwony }]}>Passa rywala: {seriaR > 0 ? `🔥 ${seriaR} zwycięstw z rzędu` : `🥶 ${-seriaR} porażek z rzędu`}</Text>}
+                    {seriaR !== 0 && <Text style={[st.maly, { color: seriaR > 0 ? K.zielony : K.czerwony }]}>Passa rywala: {seriaR > 0 ? `🔥 ${odm(seriaR, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu` : `🥶 ${odm(-seriaR, "porażka", "porażki", "porażek")} z rzędu`}</Text>}
                     <Text style={st.maly}>Prognoza u gospodarza ({s.kluby[gospodarz].miasto}): {pog.ikona} {pog.nazwa}, {prog.temp}°C · pewność {prog.pewnosc}%{pog.gole < 1 ? " — trudne warunki" : ""}</Text>
                     <Text style={st.maly}>Mecze w tym sezonie: {h2h.length ? h2h.join(", ") : "jeszcze nie graliście"}</Text>
                     <Text style={[st.maly, { marginTop: 4 }]}>Kluczowi zawodnicy rywala:</Text>
@@ -289,18 +290,18 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
             <View style={st.wiersz}>
               <Herb klub={ryw} />
               <View style={{ marginLeft: 10, flex: 1 }}>
-                <Text style={st.tekst}>{ryw.nazwa}{teraz ? " — gracie w tej kolejce" : ""}</Text>
+                <Text style={st.tekst}>{teraz ? `${ryw.nazwa} — gracie w tej kolejce` : `Ostatni rywal: ${ryw.nazwa} · kolejny po losowaniu rundy`}</Text>
                 <Text style={st.maly}>{ligaR?.nazwa ?? "?"}{wR ? ` · ${tabR.findIndex((w) => w.klubId === rid) + 1}. miejsce` : ""}</Text>
               </View>
             </View>
             {podgladP && (
               <View style={[st.karta, { marginTop: 8, backgroundColor: "rgba(255,255,255,0.03)" }]}>
                 <Text style={st.maly}>Forma rywala: <Text style={{ color: K.tekst, fontWeight: "700" }}>{forma}</Text></Text>
-                {seriaR !== 0 && <Text style={[st.maly, { color: seriaR > 0 ? K.zielony : K.czerwony }]}>Passa rywala: {seriaR > 0 ? `🔥 ${seriaR} zwycięstw z rzędu` : `🥶 ${-seriaR} porażek z rzędu`}</Text>}
+                {seriaR !== 0 && <Text style={[st.maly, { color: seriaR > 0 ? K.zielony : K.czerwony }]}>Passa rywala: {seriaR > 0 ? `🔥 ${odm(seriaR, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu` : `🥶 ${odm(-seriaR, "porażka", "porażki", "porażek")} z rzędu`}</Text>}
                 <Text style={st.maly}>Siła rywala (śr. OVR XI): {Math.round(kluczowi.reduce((a, z) => a + z.umiej, 0) / Math.max(1, kluczowi.length))}</Text>
                 <Text style={st.maly}>Pogoda ({ryw.miasto}): {pog.ikona} {pog.nazwa}</Text>
                 {s.puchar.sciezka && s.puchar.sciezka.length > 0 && (
-                  <Text style={st.maly}>Wasza droga w pucharze: {s.puchar.sciezka.length} rund za sobą</Text>
+                  <Text style={st.maly}>Wasza droga w pucharze: {odm(s.puchar.sciezka.length, "runda", "rundy", "rund")} za sobą</Text>
                 )}
                 <Text style={[st.maly, { marginTop: 4 }]}>Kluczowi zawodnicy rywala:</Text>
                 {kluczowi.map((z) => (

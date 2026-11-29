@@ -214,7 +214,7 @@ export function PucharEkran({ s }: { s: StanGry }) {
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={st.maly}>{p.ostatniMecz ? "Ostatni rywal" : "Rywal"}</Text>
             <Text style={st.tekst}>{s.kluby[p.przeciwnik].nazwa}</Text>
-            <Text style={st.maly}>{s.ligi[s.kluby[p.przeciwnik].poziom - 1]?.nazwa}</Text>
+            <Text style={st.maly}>{s.kluby[p.przeciwnik].pozaLiga ? "drużyna spoza lig" : s.ligi[s.kluby[p.przeciwnik].poziom - 1]?.nazwa}</Text>
           </View>
         </View>
       )}

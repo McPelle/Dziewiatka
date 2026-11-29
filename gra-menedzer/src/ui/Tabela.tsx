@@ -117,7 +117,7 @@ export function Tabela({ s }: { s: StanGry }) {
             <View style={st.karta}>
               <Text style={st.naglowek}>Najlepsza obrona</Text>
               {[...tabela].sort((a, b) => a.bs - b.bs).slice(0, 3).map((w, i) => (
-                <Text key={w.klubId} style={st.maly}>{i + 1}. {s.kluby[w.klubId].nazwa} — {w.bs} straconych</Text>
+                <Text key={w.klubId} style={st.maly}>{i + 1}. {s.kluby[w.klubId].nazwa} — straconych bramek: {w.bs}</Text>
               ))}
             </View>
           </>

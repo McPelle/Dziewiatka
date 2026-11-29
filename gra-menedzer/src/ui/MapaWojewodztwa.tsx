@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PanResponder, Pressable, Text, View } from "react-native";
 import Svg, { Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { GRANICE, kontur } from "../data/granice";
-import { MIASTA, odlegloscDrogowa } from "../data/miasta";
+import { MIASTA, odlegloscDrogowa, wspolrzedneMiasta } from "../data/miasta";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { wojKlubu, wojLigi } from "../engine/regiony";
 import { jestDerby } from "../engine/derby";
@@ -87,9 +87,9 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
       if (woj === "polska" ? k.poziom === moj.poziom : zDanych.has(k.nazwa) || wojMapy(s, k) === woj) zDanych.set(k.nazwa, { k, liga: s.ligi[k.poziom - 1]?.nazwa ?? NAZWY_POZ[Math.min(8, k.poziom - 1)] });
     }
     const wszystkie = [...zDanych.values()];
-    const znane = wszystkie.filter((x) => MIASTA[x.k.miasto]);
-    const srodekLigi = (p: number): [number, number] => { const z = znane.filter((x) => x.k.poziom === p); const zz = z.length ? z : znane; return zz.length ? [zz.reduce((a, x) => a + MIASTA[x.k.miasto][0], 0) / zz.length, zz.reduce((a, x) => a + MIASTA[x.k.miasto][1], 0) / zz.length] : [0, 0]; };
-    return wszystkie.map(({ k, liga }) => { const znana = !!MIASTA[k.miasto]; const [a, b] = znana ? MIASTA[k.miasto] : srodekLigi(k.poziom); const [x, y] = geo.xy(a, b); return { k, liga, x, y, znana }; });
+    const znane = wszystkie.filter((x) => !!wspolrzedneMiasta(x.k.miasto, x.k.woj));
+    const srodekLigi = (p: number): [number, number] => { const z = znane.filter((x) => x.k.poziom === p); const zz = z.length ? z : znane; return zz.length ? [zz.reduce((a, x) => a + wspolrzedneMiasta(x.k.miasto, x.k.woj)![0], 0) / zz.length, zz.reduce((a, x) => a + wspolrzedneMiasta(x.k.miasto, x.k.woj)![1], 0) / zz.length] : [0, 0]; };
+    return wszystkie.map(({ k, liga }) => { const znana = !!wspolrzedneMiasta(k.miasto, k.woj); const [a, b] = znana ? wspolrzedneMiasta(k.miasto, k.woj)! : srodekLigi(k.poziom); const [x, y] = geo.xy(a, b); return { k, liga, x, y, znana }; });
   }, [geo, woj, s]);
 
   const mojaLiga = s.ligi[moj.poziom - 1]?.nazwa ?? "";
@@ -116,7 +116,7 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
   const wGrupie = (p: { liga: string; k: Klub }) => p.k.id === s.mojKlub || p.liga === mojaLiga;
   const trybGrupy = grupa && kluby.some((p) => p.liga === mojaLiga && p.k.id !== s.mojKlub);
   const widoczne = kluby.filter((p) => (trybGrupy ? wGrupie(p) : poziom == null || p.k.poziom === poziom || p.k.id === s.mojKlub));
-  const kmDo = useMemo(() => new Map(kluby.filter(wGrupie).map((p) => [p.k.id, odlegloscDrogowa(moj.miasto, p.k.miasto)])), [kluby, mojaLiga]);
+  const kmDo = useMemo(() => new Map(kluby.filter(wGrupie).map((p) => [p.k.id, odlegloscDrogowa(moj.miasto, p.k.miasto, moj.woj, p.k.woj)])), [kluby, mojaLiga]);
   // dopasowanie widoku do całej grupy (po wejściu w tryb „Moja grupa” / zmianie mapy)
   useEffect(() => {
     if (!trybGrupy || !geo) return;
@@ -231,7 +231,7 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
       {/* filtr szczebla = legenda */}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
         {chip(poziom == null, "Wszystkie", () => setPoziom(null))}
-        {poziomy.map((p) => chip(poziom === p, `${NAZWY_POZ[Math.min(8, p - 1)]}${p === moj.poziom && kluby.some((q) => q.liga === mojaLiga) ? " (Twoja)" : ""}`, () => setPoziom(poziom === p ? null : p), KOLOR_POZ[Math.min(8, p - 1)]))}
+        {poziomy.map((p) => chip(poziom === p, `${s.ligi[p - 1] ? nazwaLigi(s.ligi[p - 1].nazwa).replace(/ — .*$/, "") : NAZWY_POZ[Math.min(8, p - 1)]}${p === moj.poziom && kluby.some((q) => q.liga === mojaLiga) ? " (Twoja)" : ""}`, () => setPoziom(poziom === p ? null : p), KOLOR_POZ[Math.min(8, p - 1)]))}
         {chip(relacje, "Zgody / kosy", () => setRelacje(!relacje))}
         {chip(tryb3d, "🏔 Widok 3D", () => setTryb3d(!tryb3d))}
       </View>
@@ -241,14 +241,14 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
         <Herb klub={fokus} rozmiar={44} />
         <View style={{ flex: 1 }}>
           <Text style={[st.tekst, { fontSize: 15, fontWeight: "800" }]}>{fokus.nazwa}{fokus.id === s.mojKlub ? " · Twój klub" : ""}</Text>
-          <Text style={[st.maly, { fontSize: 12 }]}>📍 {fokus.miasto}{MIASTA[fokus.miasto] ? "" : " (≈)"} · {nazwaLigi(fokusP?.liga ?? s.ligi[fokus.poziom - 1]?.nazwa) || NAZWY_POZ[fokus.poziom - 1]}{fokus.id !== s.mojKlub ? ` · 🚌 ${odlegloscDrogowa(moj.miasto, fokus.miasto)} km` : ""}</Text>
+          <Text style={[st.maly, { fontSize: 12 }]}>📍 {fokus.miasto}{MIASTA[fokus.miasto] ? "" : " (≈)"} · {nazwaLigi(fokusP?.liga ?? s.ligi[fokus.poziom - 1]?.nazwa) || NAZWY_POZ[fokus.poziom - 1]}{fokus.id !== s.mojKlub ? ` · 🚌 ${odlegloscDrogowa(moj.miasto, fokus.miasto, moj.woj, fokus.woj)} km` : ""}</Text>
           {relKlubu(fokus.nazwa).length > 0 && <Text style={[st.maly, { fontSize: 12, marginTop: 2 }]}>{relKlubu(fokus.nazwa).slice(0, 8).map((r) => `${r.typ === "kosa" ? "⚔️" : r.typ === "uklad" ? "🤜🤛" : "🤝"} ${r.a === fokus.nazwa ? r.b : r.a}`).join("  ")}</Text>}
         </View>
       </View>
       <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}><Text style={{ color: "#3fe08a" }}>━ zgoda</Text>  <Text style={{ color: "#5aa9ff" }}>┅ układ</Text>  <Text style={{ color: "#ff5a5a" }}>━ kosa</Text>  (linie dla wybranego klubu)  <Text style={{ color: "#ff3b30" }}>┅ derby Twojego klubu</Text></Text>
 
       {kluby.some((p) => p.liga === mojaLiga && p.k.id !== s.mojKlub) && <Text style={[st.naglowek, { marginTop: 12 }]}>Twoja liga — odległości od stadionu</Text>}
-      {kluby.filter((p) => p.liga === mojaLiga && p.k.id !== s.mojKlub).map((p) => ({ p, d: odlegloscDrogowa(moj.miasto, p.k.miasto) })).sort((a, b) => a.d - b.d).map(({ p, d }) => (
+      {kluby.filter((p) => p.liga === mojaLiga && p.k.id !== s.mojKlub).map((p) => ({ p, d: odlegloscDrogowa(moj.miasto, p.k.miasto, moj.woj, p.k.woj) })).sort((a, b) => a.d - b.d).map(({ p, d }) => (
         <Pressable key={p.k.id} onPress={() => doKlubu(p.k.id)} style={[st.wiersz, { gap: 10, paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: p.k.id === wyb ? "rgba(255,206,71,0.1)" : "transparent" }]}>
           <Herb klub={p.k} rozmiar={24} />
           <Text style={[st.tekst, { fontSize: 13, flex: 1 }]} numberOfLines={1}>{p.k.nazwa}</Text>

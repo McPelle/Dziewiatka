@@ -123,7 +123,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string):
     m.oceny[id] = z ? 6.0 + (z.umiej - 50) / 100 * 0.8 + z.forma * 0.06 : 6;
   }
   const kd = s.kluby[domId], kg = s.kluby[goscId];
-  m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy na ${kd.stadion ?? `stadionie w ${kd.miasto}`}! ${kd.nazwa} podejmuje ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
+  m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy! Obiekt: ${kd.stadion ?? `stadion w ${kd.miasto}`}. ${kd.nazwa} podejmuje ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
   if (!m.var && bledySpalonego(s, poziom)) m.komentarz.unshift({ min: "0'", typ: "info", tekst: "🚩 ZPN delegował tylko sędziego głównego — przy liniach asystenci społeczni z obu klubów (sygnalizują wyłącznie auty, spalone ocenia sam arbiter)." });
   m.komentarz.unshift({ min: "1'", typ: "info", tekst: `Sędzia ${m.var ? "(z wozem VAR) " : ""}gwiżdże — zaczynamy! ${poziom >= 7 ? "Kameralna atmosfera, kibice przy barierkach." : poziom <= 3 ? "Trybuny pełne, doping niesie się po stadionie." : "Na trybunach spora grupa miejscowych kibiców."}` });
   for (const k of [kd, kg]) if (k.trenerKraj && k.id !== s.mojKlub && (k.trenerPolski ?? 0) < 55) {

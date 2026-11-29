@@ -68,7 +68,7 @@ export function wejscieDoPucharu(s: StanGry, klubId: string): number {
 }
 /** Faza okręgowa/podokręgowa (regulaminy ZPN 2026/27): klasa B + drużyny spoza lig zaczynają, wyższe klasy dochodzą później,
  *  III liga wchodzi na koniec etapu. Liczba rund zależy od tego, jak nisko gra klub gracza. */
-const RUNDY_OKREGOWE = ["I runda (klasa B, drużyny spoza lig)", "II runda — wchodzi klasa A", "III runda — wchodzą klasa okręgowa i V liga", "IV runda — wchodzi IV liga", "Finał etapu okręgowego — wchodzi III liga"];
+const RUNDY_OKREGOWE = ["I runda (klasa B, drużyny spoza lig)", "II runda — wchodzi klasa A", "III runda — wchodzi klasa okręgowa (i V liga, gdzie jest)", "IV runda — wchodzi IV liga", "Finał etapu okręgowego — wchodzi III liga"];
 function wstepneDla(s: StanGry): string[] {
   const w = wejscieDoPucharu(s, s.mojKlub);
   const ok = okregPomorski(s) || okregMalopolski(s) || okregKujawski(s) || (/^(Warmińsko|Podlaskie|Lubuskie|Opolskie|Dolnośląskie|Śląskie)/.test(s.sciezka ?? "") ? podokregSciezki(s.sciezka) : "");
@@ -328,7 +328,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const rw = s.kluby[rywalId];
     const wielki = rw.poziom < kd.poziom; // gość z wyższej ligi — święto dla miasta
     // derby w pucharze (to samo miasto albo bliski sąsiad) — trybuny pełniejsze niż w lidze
-    const derbyP = !wielki && (rw.miasto === kd.miasto || odlegloscDrogowa(kd.miasto, rw.miasto) <= 25);
+    const derbyP = !wielki && (rw.miasto === kd.miasto || odlegloscDrogowa(kd.miasto, rw.miasto, kd.woj, rw.woj) <= 25);
     const widzowie = wielki ? Math.round(kd.pojemnosc * (0.94 + Math.random() * 0.06))
       : derbyP ? Math.min(kd.pojemnosc, Math.round(frekwencja(s, s.mojKlub, rywalId, 0.15) * 1.3)) : frekwencja(s, s.mojKlub, rywalId, 0.15);
     if (derbyP) wiadomosc(s, `🔥 Pucharowe derby z ${rw.nazwa} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
@@ -342,7 +342,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     }
   } else if (p.faza === "glowny") {
     // Kibicowski wyjazd życia na daleki mecz pucharowy (realny rywal w głównym PP): dojazd przez pół Polski, oprawa, koszt.
-    const d = odlegloscDrogowa(s.kluby[s.mojKlub].miasto, s.kluby[rywalId].miasto);
+    const d = odlegloscDrogowa(s.kluby[s.mojKlub].miasto, s.kluby[rywalId].miasto, s.kluby[s.mojKlub].woj, s.kluby[rywalId].woj);
     if (d > 220) {
       s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 3);
       const koszt = Math.round((d * 8) / 100) * 100;

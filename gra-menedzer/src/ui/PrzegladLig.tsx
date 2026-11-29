@@ -42,6 +42,9 @@ function katalog() {
       ((woj[w] ??= {})[szczebel] ??= []).push(lk);
     });
   }
+  const rzym = (n: string) => { const m = n.match(/gr(?:upa|\.)?\s*([IVX]+|\d+)/i); if (!m) return 99; const r = m[1].toUpperCase(); const R: Record<string, number> = { I: 1, V: 5, X: 10 }; if (/^\d+$/.test(r)) return +r; let v = 0; for (let i = 0; i < r.length; i++) { const a = R[r[i]] ?? 0, b = R[r[i + 1]] ?? 0; v += a < b ? -a : a; } return v; };
+  const sortuj = (lista: { nazwa: string }[]) => lista.sort((a, b) => rzym(a.nazwa) - rzym(b.nazwa) || a.nazwa.localeCompare(b.nazwa, "pl"));
+  sortuj(trzecia as { nazwa: string }[]); for (const w of Object.values(woj)) for (const l of Object.values(w)) sortuj(l as { nazwa: string }[]);
   return { centralne: centralne.sort((a, b) => a.poziom - b.poziom), trzecia, woj };
 }
 function szczebelNazwy(n: string): string {

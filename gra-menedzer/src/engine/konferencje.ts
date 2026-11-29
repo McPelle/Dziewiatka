@@ -2,6 +2,7 @@
 // Odpowiedzi wpływają na: morale całej szatni, morale konkretnego zawodnika, zaufanie zarządu i kibiców,
 // motywację przed najbliższym meczem (±) oraz nagłówki prasy.
 import { jestDerby } from "./derby";
+import { mediaRegionu } from "./region";
 import { szansa, tasuj, wybierz } from "./losuj";
 import { tabelaLigi } from "./swiat";
 import type { StanGry, Wynik } from "./types";
@@ -10,6 +11,12 @@ import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla } from "./jezyki";
 export interface OpcjaKonf { tekst: string; morale: number; zarzad: number; kibice?: number; motywacja?: number; zawodnik?: { id: string; morale: number }; odzew: string }
 export interface PytanieKonf { kontekst: string; pytanie: string; opcje: OpcjaKonf[] }
 
+/** Media na konferencji: szczebel centralny — media ogólnopolskie; IV liga i niżej — prawdziwe media regionu (dziennik, radio, TVP3, portal). */
+function mediaKonferencji(s: StanGry): string {
+  const p = s.kluby[s.mojKlub]?.poziom ?? 1;
+  if (p >= 4) { const m = mediaRegionu(s); return wybierz(p >= 7 ? [m.gazeta, m.portal, m.radio] : [m.gazeta, m.radio, m.tv, m.portal]); }
+  return wybierz(MEDIA);
+}
 const MEDIA = ["Przegląd Sportowy", "Sport.pl", "lokalna gazeta", "Radio Region", "portal Łączy Nas Piłka", "TV Sport", "Weszło", "Meczyki.pl", "kanał kibiców na YouTube"];
 
 /** Konferencja PRZED meczem gracza (nie zawsze — częściej przed derbami, hitami i w kryzysie). */
@@ -69,7 +76,7 @@ export function konferencjaPrzed(s: StanGry, rywalId: string, puchar: boolean): 
     { tekst: "Każdy ma prawo do opinii. My robimy swoje.", morale: 1, zarzad: 1, odzew: "Spokój i klasa." } ] });
   // Ogólne — zawsze coś na koniec
   pyt.push(wybierz([
-    { kontekst: "Cel sezonu", pytanie: `Zarząd oczekuje: ${s.cel}. Realne?`, opcje: [
+    { kontekst: "Cel sezonu", pytanie: `Cel zarządu na sezon: „${s.cel}”. Realne?`, opcje: [
       { tekst: "Zrobimy to — i więcej.", morale: 2, zarzad: 3, odzew: "Ambitna deklaracja zapisana przez zarząd." },
       { tekst: "Krok po kroku, nie składam obietnic.", morale: 1, zarzad: 0, odzew: "Ostrożnie." } ] },
     { kontekst: "Kibice", pytanie: "Kibice apelują o więcej ofensywnej gry. Słyszysz ich?", opcje: [
@@ -80,7 +87,7 @@ export function konferencjaPrzed(s: StanGry, rywalId: string, puchar: boolean): 
       { tekst: "Niech mówią — my gramy swoje.", morale: 2, zarzad: 0, motywacja: 0.01, odzew: "Pewność siebie udzieliła się szatni." },
       { tekst: "Zobaczymy, czy będzie taki pewny po meczu.", morale: 2, zarzad: -1, kibice: 2, motywacja: 0.02, odzew: "Wojna słowna! Media mają nagłówek." } ] },
   ] as PytanieKonf[]));
-  return { media: wybierz(MEDIA), pytania: tasuj(pyt).slice(0, 4) };
+  return { media: mediaKonferencji(s), pytania: tasuj(pyt).slice(0, 4) };
 }
 
 /** Pytania POMECZOWE: wynik (z puli szablonów) + sędzia + zawodnik meczu / najsłabszy + kibice. */
@@ -120,5 +127,5 @@ export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, p
       { tekst: "Regeneracja i pełna koncentracja na następnym rywalu.", morale: 1, zarzad: 1, motywacja: 0.01, odzew: "Profesjonalizm." },
       { tekst: "Najpierw chwila radości / oddechu — potem praca.", morale: 2, zarzad: 0, odzew: "Szatnia złapała oddech." } ] },
   ] as PytanieKonf[]));
-  return { media: wybierz(MEDIA), pytania: pyt.slice(0, 4) };
+  return { media: mediaKonferencji(s), pytania: pyt.slice(0, 4) };
 }

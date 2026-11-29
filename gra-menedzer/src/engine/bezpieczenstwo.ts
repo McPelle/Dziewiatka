@@ -17,7 +17,7 @@ export const FIRMY_OCHRONY: Record<FirmaOchrony, { nazwa: string; stawka: number
   premium: { nazwa: "„Tarcza Arena Services” — firma stadionowa", stawka: 320, jakosc: 0.88, opis: "Specjaliści od meczów podwyższonego ryzyka: wywiad kibicowski, monitoring, grupy interwencyjne.", licencja: true },
 };
 export interface UstawieniaOchrony { firma: FirmaOchrony; obsada: number /* 1 = minimum ustawowe */; wsparcieOpraw?: boolean }
-export const ustawieniaOchrony = (s: StanGry): UstawieniaOchrony => (s.ochrona ??= { firma: "lokalna", obsada: 1.1 });
+export const ustawieniaOchrony = (s: StanGry): UstawieniaOchrony => (s.ochrona ??= { firma: (s.kluby[s.mojKlub]?.pojemnosc ?? 0) < 1000 ? "wolontariusze" : "lokalna", obsada: 1.1 }); // małe boiska: porządkowi-wolontariusze (bez imprezy masowej)
 
 export interface Zabezpieczenie {
   masowa: boolean; podwyzszoneRyzyko: boolean; minimum: number; ochroniarze: number; koordynatorzy: number;

@@ -102,10 +102,10 @@ export function wsparcieKibicow(s: StanGry, klub: Klub, miastoMeczu: string, der
 /** Opis wyjazdu kibiców (środek transportu, eskorta, spotkania ze zgodami na trasie). */
 export function dojazdKibicow(s: StanGry, gosc: Klub, gospodarz: Klub, ilu: number, derby: boolean): string | null {
   if (ilu <= 0) return null;
-  const d = odlegloscDrogowa(gosc.miasto, gospodarz.miasto);
+  const d = odlegloscDrogowa(gosc.miasto, gospodarz.miasto, gosc.woj, gospodarz.woj);
   const srodek = ilu >= 1200 && d > 120 ? "pociągiem specjalnym" : ilu >= 300 ? `kolumną ${Math.ceil(ilu / 50)} autokarów` : ilu >= 60 ? `${Math.ceil(ilu / 9)} busami` : "prywatnymi autami";
   const eskorta = derby || ilu >= 300 ? " pod eskortą policji (radiowozy z przodu i z tyłu, przystanek tylko na wyznaczonej stacji)" : "";
-  const zgodaNaTrasie = wsparcieKibicow(s, gosc, gospodarz.miasto, false).find((k) => odlegloscDrogowa(k.miasto, gospodarz.miasto) < d);
+  const zgodaNaTrasie = wsparcieKibicow(s, gosc, gospodarz.miasto, false).find((k) => odlegloscDrogowa(k.miasto, gospodarz.miasto, k.woj, gospodarz.woj) < d);
   const extra = zgodaNaTrasie ? ` Po drodze dosiadają się kibice ${zgodaNaTrasie.nazwa} — wspólny przejazd zgody.` : "";
   const smaczek = d > 400 ? " Wyjazd na drugi koniec Polski — wyjazd sezonu, kilkanaście godzin w trasie." : d < 40 ? " Część kibiców przyszła pieszo, zwartą grupą." : "";
   return `🚌 Kibice ${gosc.nazwa} (${ilu.toLocaleString("pl")}) przyjechali ${srodek}${eskorta}.${extra}${smaczek}`;

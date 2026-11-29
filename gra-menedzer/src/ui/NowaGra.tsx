@@ -112,6 +112,9 @@ type Widok =
 /** Odmiana: 1 grupa, 2–4 grupy, 5+ grup (12–14 grup). */
 const grupyTxt = (n: number) => `${n} ${n === 1 ? "grupa" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "grupy" : "grup"}`;
 
+/** Trener bez wpisanego nazwiska — losowe polskie imię i nazwisko (zamiast „Trener"). */
+const domyslnyTrener = () => { const I = ["Marek", "Tomasz", "Piotr", "Krzysztof", "Andrzej", "Paweł", "Michał", "Jarosław"], N = ["Nowak", "Kowalczyk", "Zieliński", "Wójcik", "Lewandowski", "Kamiński", "Dąbrowski", "Mazur"]; return `${I[Math.floor(Math.random() * I.length)]} ${N[Math.floor(Math.random() * N.length)]}`; };
+
 export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   const [trener, setTrener] = useState("");
   const [ziarno, setZiarno] = useState(0);
@@ -146,7 +149,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       }
     }
     const sw = budujSwiat(sciezkaId);
-    sw.trener = trener.trim() || "Trener";
+    sw.trener = trener.trim() || domyslnyTrener();
     rozpocznijKariere(sw, klubId);
     onStart(sw);
   };
@@ -180,7 +183,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   if (widok.typ === "kreator") {
     const sw = budujSwiat(widok.sciezkaId);
     return <KreatorKlubu sw={sw} idx={widok.idx} onWstecz={() => setWidok(widok.powrot)} onUtworz={(o) => {
-      sw.trener = trener.trim() || "Trener";
+      sw.trener = trener.trim() || domyslnyTrener();
       const id = stworzWlasnyKlub(sw, o);
       rozpocznijKariere(sw, id);
       onStart(sw);

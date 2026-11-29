@@ -29,7 +29,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
     odpowiedzKonferencja(s, i); odswiez();
   };
   return (
-    <Modal visible={!!k} transparent animationType="slide" onRequestClose={() => { odpowiedzKonferencja(s, -1); odswiez(); }}>
+    <Modal visible={!!k} transparent animationType="slide" onRequestClose={() => { /* zamknięcie wstecz nie jest odmową odpowiedzi — wybierz odpowiedź albo „Odmów" */ }}>
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "90%", paddingBottom: 20 }]}>
           {k && (

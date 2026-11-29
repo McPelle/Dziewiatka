@@ -169,7 +169,7 @@ function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
   }
   // Pieniądze: gospodarz ma drobne wpływy z biletów, gość płaci za dojazd; gaża dla wyżej notowanego rywala.
   if (a.uSiebie !== false) { const wplyw = Math.round(Math.max(200, 20000 / Math.pow(2, k.poziom - 1)) * (r.poziom < k.poziom ? 1.6 : 1) / 100) * 100; k.kasa += wplyw; wp.push(`🎟 Bilety na sparing: +${wplyw.toLocaleString("pl")} zł.`); }
-  else { const koszt = Math.round((odlegloscDrogowa(k.miasto, r.miasto) || 60) * 6 / 10) * 10; k.kasa -= koszt; wp.push(`🚌 Wyjazd na sparing: −${koszt.toLocaleString("pl")} zł.`); }
+  else { const koszt = Math.round((odlegloscDrogowa(k.miasto, r.miasto, k.woj, r.woj) || 60) * 6 / 10) * 10; k.kasa -= koszt; wp.push(`🚌 Wyjazd na sparing: −${koszt.toLocaleString("pl")} zł.`); }
   // Mecz przyjaźni: sparing z klubem, z którym kibice mają zgodę/układ — wspólna oprawa, wymiana szalików, kibice zadowoleni.
   { const zg = zgodaKibicow(s, k, r); if (zg) { s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); if (a.uSiebie !== false) k.kasa += Math.round(Math.max(300, 6000 / Math.pow(2, k.poziom - 1)) / 100) * 100; wp.push(`🤝 Mecz przyjaźni (${zg}) — kibice obu klubów razem na trybunie, wymiana szalików i wspólna oprawa. Zaufanie kibiców w górę.`); } }
   // Wypatrzeni u rywala: 1–2 wyróżniających się zawodników trafia do raportów (z obserwacji na żywo — dokładniej niż „na oko").

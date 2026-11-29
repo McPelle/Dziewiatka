@@ -98,7 +98,7 @@ export function Relacja({ s, w }: { s: StanGry; w: Wynik }) {
           });
         })()}
         {(w.zdarzenia ?? []).length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Bez bramek i kontuzji.</Text>}
-        {w.kara ? <Text style={[st.maly, { textAlign: "center", marginTop: 6, color: K.czerwony }]}>Kary dyscyplinarne PZPN za kartki: {zl(-w.kara)}</Text> : null}
+        {w.kara ? <Text style={[st.maly, { textAlign: "center", marginTop: 6, color: K.czerwony }]}>Kary dyscyplinarne za kartki (taryfikator PZPN/ZPN): {zl(-w.kara)}</Text> : null}
       </View>
       {w.sedzia && (
         <View style={{ marginTop: 6 }}>
@@ -150,7 +150,7 @@ function OcenyMeczu({ s }: { s: StanGry }) {
       {best && (
         <View style={[st.wiersz, { backgroundColor: "rgba(255,206,71,0.14)", borderRadius: 10, padding: 8, marginBottom: 6 }]}>
           <Text style={{ fontSize: 18, marginRight: 6 }}>⭐</Text>
-          <Text style={[st.tekst, { flex: 1, fontWeight: "800" }]}>Zawodnik meczu: {s.zawodnicy[best.id].imie} {s.zawodnicy[best.id].nazwisko}</Text>
+          <Text style={[st.tekst, { flex: 1, fontWeight: "800" }]}>Najlepszy w drużynie: {s.zawodnicy[best.id].imie} {s.zawodnicy[best.id].nazwisko}</Text>
           <Text style={{ color: KOLOR_OCENY(best.ocena), fontWeight: "900", fontSize: 18 }}>{dec(best.ocena, 1)}</Text>
         </View>
       )}

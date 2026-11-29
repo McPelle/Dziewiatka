@@ -37,7 +37,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
       <View style={{ height: 6, backgroundColor: K.karta2, borderRadius: 3, marginTop: 8, overflow: "hidden", ...pasek3D }}>
         <View style={{ width: `${(o.dzien / razem) * 100}%`, height: 6, backgroundColor: K.niebieski }} />
       </View>
-      <Text style={[st.maly, { marginTop: 4 }]}>Start {o.rodzaj === "lato" ? "sezonu" : "rundy wiosennej"} za {razem - o.dzien} dni.{o.skroconyUrlop ? ` Urlop skrócony o ${o.skroconyUrlop} dni.` : ""}</Text>
+      <Text style={[st.maly, { marginTop: 4 }]}>Start {o.rodzaj === "lato" ? "sezonu" : "rundy wiosennej"} za {razem - o.dzien === 1 ? "1 dzień" : `${razem - o.dzien} dni`}.{o.skroconyUrlop ? ` Urlop skrócony o ${o.skroconyUrlop} dni.` : ""}</Text>
 
       {o.faza === "urlop" && o.dzien < o.dniUrlopu && (
         <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>

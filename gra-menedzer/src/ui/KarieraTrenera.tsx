@@ -1,4 +1,5 @@
 import { Gablota3D } from "./three/Trofea3D";
+import { odm } from "../engine/losuj";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { rekordyKlubu } from "../engine/zywySwiat";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -52,7 +53,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 <Text style={st.maly}>Mecze: {r.mecze} · najdłuższa seria zwycięstw: {r.maxSeria} · bez porażki: {r.maxBez}</Text>
                 {r.najwyzszaWygrana && <Text style={st.maly}>Najwyższa wygrana: {r.najwyzszaWygrana.my}:{r.najwyzszaWygrana.oni} z {r.najwyzszaWygrana.rywal} ({r.najwyzszaWygrana.sezon})</Text>}
                 {r.najwyzszaPorazka && <Text style={st.maly}>Najwyższa porażka: {r.najwyzszaPorazka.my}:{r.najwyzszaPorazka.oni} z {r.najwyzszaPorazka.rywal} ({r.najwyzszaPorazka.sezon})</Text>}
-                {r.krol && <Text style={st.maly}>Najlepszy strzelec za Twojej kadencji: {r.krol[0]} — {r.krol[1]} goli</Text>}
+                {r.krol && <Text style={st.maly}>Najlepszy strzelec za Twojej kadencji: {r.krol[0]} — {odm(r.krol[1], "gol", "gole", "goli")}</Text>}
               </View>) : null; })()}
             <View style={[st.wiersz, { gap: 14 }]}>
               <Twarz seed={s.trener} rozmiar={54} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
