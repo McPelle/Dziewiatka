@@ -4,7 +4,8 @@ import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi } from "./swiat";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
-import { narzKlubu } from "./odmiana";
+import { narzKlubu, dopKlubu } from "./odmiana";
+import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { typLigi } from "./regulyZpn";
 import { IMIONA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
@@ -410,3 +411,41 @@ export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
   }
   return out;
 }
+
+// ——— Partia 8: kibice (lista 2: 92–105) — bez przypisywania incydentów konkretnym grupom ———
+type Pamiec8 = { zgoda?: number; turniej?: number; jubileusz?: number; karnetUlga?: number; dymisja?: number; strefa?: number };
+const pam8 = (s: StanGry): Pamiec8 => ((s as unknown as { _lista2h?: Pamiec8 })._lista2h ??= {});
+
+export function tydzienListy2h(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam8(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  const rywal = wynik ? s.kluby[uSiebie ? wynik.gosc : wynik.dom] : undefined;
+
+  // #97/#103 Zgoda kibicowska (potwierdzona w źródłach): przyjaciele przyjeżdżają na mecz u siebie, wspólny doping.
+  const zgody = RELACJE_KIBICOW.filter((x) => (x.typ === "zgoda" || x.typ === "uklad") && (x.a === k.nazwa || x.b === k.nazwa));
+  if (uSiebie && zgody.length && p.zgoda !== s.sezon && r > 2 && szansa(0.15)) {
+    p.zgoda = s.sezon; const z = wybierz(zgody); const przyj = z.a === k.nazwa ? z.b : z.a;
+    s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 1);
+    out.push(`🤝 Na mecz przyjechała grupa kibiców ${dopKlubu(przyj)} (zgoda kibicowska) — wspólny doping i wymiana szalików w przerwie.`);
+  }
+  // #93 Strefa kibica przy wyjazdowych derbach: telebim przy stadionie / w klubowej świetlicy.
+  if (wynik && !uSiebie && rywal && rywal.miasto !== k.miasto && jestDerbyLok(s, k.id, rywal.id) && p.strefa !== s.kolejka) {
+    p.strefa = s.kolejka; out.push(`📺 Na wyjazdowe derby z ${narzKlubu(rywal.nazwa)} nie wszyscy dostali bilety — klub zorganizował strefę kibica z telebimem przy swoim stadionie.`);
+  }
+  // #92 Kibice z zakazem stadionowym oglądający mecz zza płotu (koloryt, bez wskazywania osób ani grup).
+  if (uSiebie && (k.sankcje?.zakazyStadionowe ?? 0) > 0 && szansa(0.2)) out.push(`👀 Za płotem przy ulicy stało kilku kibiców z zakazami stadionowymi — oglądali mecz przez siatkę, zgodnie z przepisami poza terenem imprezy.`);
+  // #98 Zimowy turniej kibiców (liga ekip, hala) — integracja środowiska.
+  if (r === pol && p.turniej !== s.sezon && k.poziom <= 6 && szansa(0.5)) { p.turniej = s.sezon; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 1); out.push(`🏟 Zimowy turniej kibiców w hali — kibice w barwach klubu grają mecze z ekipami z regionu; drużyna wręczała puchary.`); }
+  // #99 Jubileusz klubu (okrągła rocznica założenia) — spotkanie dawnych zawodników i kibiców-seniorów.
+  if (r === 3 && k.zalozony && (s.sezon - k.zalozony) % 25 === 0 && p.jubileusz !== s.sezon) { p.jubileusz = s.sezon; const lat = s.sezon - k.zalozony; k.kasa += 3000; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 3); out.push(`🎂 ${lat}-lecie klubu (zał. ${k.zalozony}) — przed meczem spotkanie byłych zawodników i najstarszych kibiców, okolicznościowe szaliki rozeszły się w godzinę.`); }
+  // #101 Karnety ze zniżką dla członków stowarzyszenia kibiców.
+  if (r === 0 && p.karnetUlga !== s.sezon && (s.karnety ?? 0) > 0) { p.karnetUlga = s.sezon; out.push(`🎫 Członkowie stowarzyszenia kibiców kupili karnety ze zniżką 20% — więcej karnetów, pewniejsza frekwencja.`); s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 1); }
+  // #105 Konflikt kibiców z zarządem po fatalnej serii („Zarząd do dymisji”) — presja na prezesa, nie na drużynę.
+  if (uSiebie && (k.seria ?? 0) <= -5 && p.dymisja !== s.sezon) { p.dymisja = s.sezon; s.zarzad = Math.max(0, s.zarzad - 3); s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 3); out.push(`📢 Po kolejnej porażce na trybunie pojawił się transparent „Zarząd do dymisji” — kibice żądają spotkania z prezesem.`); }
+  return out;
+}
+function jestDerbyLok(s: StanGry, a: string, b: string): boolean { const ka = s.kluby[a], kb = s.kluby[b]; return !!ka && !!kb && (RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === ka.nazwa && x.b === kb.nazwa) || (x.b === ka.nazwa && x.a === kb.nazwa)))); }
