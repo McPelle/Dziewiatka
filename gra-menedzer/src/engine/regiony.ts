@@ -44,7 +44,7 @@ const GRUPY_III: { re: RegExp; woj: Woj[] }[] = [
   { re: /gr(upa)?\.?\s*IV\b/i, woj: ["małopolskie", "świętokrzyskie", "podkarpackie", "lubelskie"] },
 ];
 const PREFIKS_WOJ: [string, Woj][] = [["Zachodniopomorskie", "zachodniopomorskie"], ["Kujawsko-Pomorskie", "kujawsko-pomorskie"], ["Pomorskie", "pomorskie"], ["Warmińsko-Mazurskie", "warmińsko-mazurskie"], ["Podlaskie", "podlaskie"], ["Lubuskie", "lubuskie"], ["Opolskie", "opolskie"], ["Dolnośląskie", "dolnośląskie"], ["Śląskie", "śląskie"], ["Małopolska", "małopolskie"]];
-const wojSciezki = (nazwa: string): Woj | undefined => PREFIKS_WOJ.find(([p]) => nazwa.startsWith(p))?.[1];
+export const wojSciezki = (nazwa: string): Woj | undefined => PREFIKS_WOJ.find(([p]) => nazwa.startsWith(p))?.[1];
 
 // ——— Drzewo lig z danych (wszystkie ścieżki 4 województw) ———
 type Wezel = { nazwa: string; poziom: number; woj?: Woj; dzieci: Set<string>; miasta: Set<string>; kluby: Set<string> };
@@ -80,9 +80,10 @@ function drzewo(): Map<string, Wezel> {
 }
 
 /** Województwo klubu (miasto lig centralnych/III ligi albo liga regionalna, w której występuje w danych). */
-export function wojKlubu(k: Pick<Klub, "nazwa" | "miasto">): Woj | undefined {
+export function wojKlubu(k: Pick<Klub, "nazwa" | "miasto"> & { woj?: string }): Woj | undefined {
   drzewo();
-  return WOJ_MIASTA[k.miasto] ?? _klubWoj!.get(k.nazwa) ?? _klubWoj!.get(k.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "")) ?? _miastoWoj!.get(k.miasto);
+  if (k.woj) return k.woj as Woj; // zapisane przy tworzeniu klubu (pewne)
+  return _klubWoj!.get(k.nazwa) ?? WOJ_MIASTA[k.miasto] ?? _klubWoj!.get(k.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "")) ?? _miastoWoj!.get(k.miasto);
 }
 /** Województwa obsługiwane przez ligę (III liga: grupa; IV liga i niżej: jedno). */
 export function wojLigi(nazwaLigi: string): Woj[] | null {

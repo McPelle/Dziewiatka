@@ -19,7 +19,7 @@ import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
-import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi } from "./regiony";
+import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { regulaGranicy, type RegulaGranicy } from "./regulyZpn";
 import { rozliczObietnice } from "./rozmowy";
 import { rozpocznijOkres } from "./okres";
@@ -326,6 +326,8 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   s.startPoziom ??= s.kluby[klubId]?.poziom;
   // Początek sezonu (nowa kariera) vs przejęcie klubu w trakcie / po sezonie — wtedy NIE restartujemy sezonu, pucharu i juniorów.
   const poczatek = s.kolejka === 0 && !s.koniecSezonu;
+  // województwo klubów regionalnych z danych ścieżki (nazwy wsi powtarzają się w różnych województwach)
+  { const wj = wojSciezki(s.sciezka ?? ""); if (wj) for (const l of s.ligi) if (l.poziom >= 5) for (const id of l.kluby) { const kk = s.kluby[id]; if (kk && !kk.woj) kk.woj = wj; } }
   const zmianaKlubu = s.mojKlub !== klubId;
   // Odchodząc z klubu zostawiasz jego akademię: juniorzy poprzedniego klubu nie są już prowadzeni przez grę (nie „zamarzają").
   if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub]) { const stary = s.kluby[s.mojKlub]; for (const id of stary.juniorzy ?? []) delete s.zawodnicy[id]; stary.juniorzy = []; for (const id of stary.testowani ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } } stary.testowani = []; if (s.budowy?.length) { wiadomosc(s, `🏗 Budowy na stadionie ${stary.nazwa} prowadzi dalej tamtejszy zarząd — nie przechodzą z Tobą do nowego klubu.`); s.budowy = []; } }
@@ -1736,7 +1738,7 @@ function silaWirtualna(s: StanGry, ids: string[]): number {
 /** Prawdziwy klub z danego województwa, który „przychodzi" z rozgrywek spoza symulacji (mistrz IV ligi innego województwa,
  *  zwycięzca baraży innej grupy): najpierw kluby, które wcześniej wypadły z piramidy, potem kluby z danych (IV liga, III liga). */
 function klubZWojewodztwa(s: StanGry, woj: string, poziom: number, zrodla: string[] = []): string | null {
-  const wGrze = new Set(s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa));
+  const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
   const poza = Object.values(s.kluby).filter((k) => k.pozaPiramida && !k.wycofany && !k.rezerwaDla && !/\s(II|III|IV)(\s|$)/.test(k.nazwa) && wojKlubu(k) === woj && !wGrze.has(k.nazwa));
   if (poza.length) { const k = [...poza].sort((a, b) => b.renoma - a.renoma)[Math.min(poza.length - 1, losInt(0, 2))]; return wprowadzKlub(s, k, poziom); }
   for (const lg of zrodla) {
@@ -1747,7 +1749,7 @@ function klubZWojewodztwa(s: StanGry, woj: string, poziom: number, zrodla: strin
 }
 /** Klub z innej grupy III ligi (zwycięzca baraży spoza symulacji). */
 function klubZGrupy(s: StanGry, grupy: string[], poziom: number): string | null {
-  const wGrze = new Set(s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa));
+  const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
   const dane = tasuj(grupy.flatMap((g) => klubyLigiZDanych(g))).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
   return dane.length ? wprowadzKlub(s, dane[0], poziom) : null;
 }
@@ -1878,9 +1880,11 @@ function granicaIIIiIV(s: StanGry, dolnaE: string[]): { awans: string[]; wirt: s
 }
 /** Wprowadza do piramidy klub z danych (reaktywuje go, jeśli wcześniej z niej wypadł). Kadra generowana na poziomie `poziom`. */
 function wprowadzKlub(s: StanGry, d: { nazwa: string; skrot: string; miasto: string; herb?: string; stadion?: string; adres?: string }, poziom: number): string {
+  wprowadzoneTeraz.add(d.nazwa);
+  const wojDocel = (() => { const w = wojLigi(s.ligi[poziom - 1]?.nazwa ?? ""); return w && w.length === 1 ? w[0] : undefined; })();
   const stary = Object.values(s.kluby).find((k) => k.nazwa === d.nazwa && k.pozaPiramida);
   if (stary) {
-    stary.pozaPiramida = false; stary.poziom = poziom;
+    stary.pozaPiramida = false; stary.poziom = poziom; if (!stary.woj && wojDocel) stary.woj = wojDocel;
     if (stary.zawodnicy.length < 15) { for (const poz of KADRA) { const z = nowyZawodnik(s, poziom, poz); z.klubId = stary.id; stary.zawodnicy.push(z.id); } nadajNumery(s, stary); }
     return stary.id;
   }
@@ -1889,6 +1893,7 @@ function wprowadzKlub(s: StanGry, d: { nazwa: string; skrot: string; miasto: str
   const k: Klub = { ...wzor, id, nazwa: d.nazwa, skrot: d.skrot, miasto: d.miasto, herb: d.herb, poziom, zawodnicy: [], prawdziwy: true,
     rezerwaId: undefined, rezerwaDla: undefined, pozaLiga: false, pozaPiramida: false, renoma: Math.max(0.1, wzor.renoma * 0.9),
     stadion: d.stadion ?? `Stadion w ${d.miasto}`, adres: d.adres, obiekty: { gastronomia: 0, parking: 0, sklep: 0 }, juniorzy: [], historia: undefined } as Klub;
+  if (wojDocel) k.woj = wojDocel;
   s.kluby[id] = k;
   for (const poz of KADRA) { const z = nowyZawodnik(s, poziom, poz); z.klubId = id; k.zawodnicy.push(z.id); }
   nadajNumery(s, k);
@@ -1938,7 +1943,10 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   for (const d of tasuj(kandydaci).slice(0, ile)) { out.push(wprowadzKlub(s, d, ost + 1)); wprowadzoneTeraz.add(d.nazwa); }
   while (out.length < ile) {
     const miasto = s.kluby[s.ligi[ost].kluby[out.length % s.ligi[ost].kluby.length]]?.miasto ?? "Gmina";
-    out.push(wprowadzKlub(s, { nazwa: `${wybierz(RDZEN_AMATOR)} ${miasto}`, skrot: "NOW", miasto }, ost + 1));
+    const zajete = new Set([...Object.values(s.kluby).map((k) => k.nazwa), ...wprowadzoneTeraz]);
+    let nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto}`; for (let p = 0; p < 20 && zajete.has(nazwaN); p++) nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto}`;
+    if (zajete.has(nazwaN)) nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto} ${s.sezon % 100}`;
+    out.push(wprowadzKlub(s, { nazwa: nazwaN, skrot: "NOW", miasto }, ost + 1));
   }
   return out;
 }
@@ -2125,7 +2133,7 @@ export function nowySezon(s: StanGry) {
   // uzupełniają ją nowe zgłoszenia klubów z tego okręgu (z danych), gdy za bardzo urośnie — nadmiar spada niżej.
   if (!s.rozmiaryStart) s.rozmiaryStart = tabele.map((t) => t.length);
   for (let i = 0; i < s.ligi.length - 1; i++) {
-    if (!klasaZmienna(s.ligi[i].nazwa)) continue;
+    if (!klasaZmienna(s.ligi[i].nazwa) && i < 4) continue; // od IV ligi w dół: luki po wymuszonych spadkach uzupełniają nowe zgłoszenia / kolejne drużyny z regionu
     const typowa = s.rozmiaryStart[i] ?? tabele[i].length;
     if (nowe[i].length < typowa - 1) nowe[i] = nowe[i].concat(uzupelnijLige(s, i, typowa - 1 - nowe[i].length + (szansa(0.5) ? 1 : 0)));
   }
@@ -2139,7 +2147,7 @@ export function nowySezon(s: StanGry) {
       // Reaktywacje: kluby wycofane z rozgrywek wracają pod tą samą nazwą (herb, barwy, stadion, historia) — od najniższej klasy.
       const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && k.wycofany.powrot <= s.sezon + 1 && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
       for (const k of doReaktywacji.slice(0, 2)) {
-        if (nowe[ost].length >= typowa + 3) break;
+        if (nowe[ost].length >= typowa + 2) break;
         const przerwa = s.sezon + 1 - k.wycofany!.sezon;
         k.wycofany = undefined;
         const id = wprowadzKlub(s, { nazwa: k.nazwa, skrot: k.skrot, miasto: k.miasto, herb: k.herb }, ost + 1);

@@ -178,6 +178,7 @@ export interface Klub {
   prawdziwy: boolean;
   wycofany?: { sezon: number; powrot: number }; // wycofał się z rozgrywek (finanse) — może reaktywować się w sezonie `powrot` (od najniższej klasy)
   wlasny?: boolean; // klub stworzony przez gracza
+  woj?: string; // województwo klubu (ustalone przy tworzeniu z danych ligi — nazwy wsi powtarzają się w różnych województwach)
   barwyWlasne?: [string, string]; // barwy klubu gracza (podstawowa, dodatkowa)
   pozaPiramida?: boolean; // klub spadł/awansował do ligi swojego regionu poza symulowaną piramidą (gra dalej, ale nie w Twoich ligach)
   pozaLiga?: boolean; // drużyna spoza rozgrywek ligowych (zgłoszona tylko do regionalnego Pucharu Polski)
