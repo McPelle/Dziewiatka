@@ -141,20 +141,21 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id];
   const moj = s.kluby[s.mojKlub];
   if (!z || !(s.odkryci ?? []).includes(id)) return "Ten talent nie jest już dostępny.";
-  if (moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
-  const minW = wiekMinimalny(z);
+  const doAkademii = z.wiek <= 18;
+  if (!doAkademii && moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  const minW = !z.kraj || z.kraj === "Polska" ? 0 : wiekMinimalny(z); // Polak — rejestracja amatorska w akademii w każdym wieku (kontrakt zawodowy od 15 lat)
   if (z.wiek < minW) {
     const powod = !z.kraj ? "przepisy PZPN (pierwszy kontrakt od 15 lat)" : narodowoscKraju(z.kraj)?.ue ? "FIFA art. 19 (UE: od 16 lat)" : "FIFA art. 19 (spoza UE: od 18 lat)";
     return `${z.imie} ${z.nazwisko} ma dopiero ${z.wiek} lat — ${powod}. Na razie go obserwujecie; podpiszecie, gdy dorośnie.`;
   }
   z.klubId = moj.id;
-  z.kontraktTyp = moj.poziom <= 3 ? "polprofesjonalny" : "amator";
+  z.kontraktTyp = doAkademii ? "amator" : moj.poziom <= 3 ? "polprofesjonalny" : "amator";
   z.kontraktDo = s.sezon + 3;
-  z.pensja = Math.round(pensjaDla(z.umiej, moj.poziom) * 0.5);
-  moj.zawodnicy.push(z.id);
+  z.pensja = doAkademii ? 0 : Math.round(pensjaDla(z.umiej, moj.poziom) * 0.5);
+  if (doAkademii) moj.juniorzy = [...(moj.juniorzy ?? []), z.id]; else moj.zawodnicy.push(z.id);
   { const skad = ostatniKlub(z); z.kariera = generujKariere(s, z, moj.nazwa); zapiszTransfer(s, z, skad, moj.nazwa, "skauting"); }
   przejscieDoKlubu(s, z, moj.nazwa);
-  nadajNumerNowemu(s, moj, z);
+  if (!doAkademii) nadajNumerNowemu(s, moj, z);
   s.odkryci = (s.odkryci ?? []).filter((x) => x !== id);
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) dołącza do akademii!` });
   return null;
@@ -194,6 +195,7 @@ export function czasMisjiFiltr(region: RegionSkaut, f: FiltrSkauta): number { re
 export function wyslijMisje(s: StanGry, region: RegionSkaut, f: FiltrSkauta): string | null {
   const lvl = poziomSztabu(s, "skaut");
   if (!lvl) return "Najpierw zatrudnij skauta w sztabie szkoleniowym.";
+  if (s.koniecSezonu) return "Sezon się skończył — misje skautów wyślesz po starcie nowego sezonu (okres przygotowawczy też się liczy).";
   const lista = misje(s);
   if (lista.length >= limitMisji(s)) return `Wszyscy skauci są w terenie (${lista.length}/${limitMisji(s)}). Lepszy skaut = większa sieć (lvl 3: 2 misje, lvl 5: 3).`;
   if (f.cel === "kluby" && region !== "Moje województwo" && region !== "Polska") return "Zawodników z klubów obserwujesz w polskich ligach (Moje województwo / Polska). Za granicę wysyłaj po talenty lub wolnych.";
@@ -202,7 +204,8 @@ export function wyslijMisje(s: StanGry, region: RegionSkaut, f: FiltrSkauta): st
   const moj = s.kluby[s.mojKlub];
   if (moj.kasa < koszt) return `Brakuje ${koszt.toLocaleString("pl")} zł na misję.`;
   moj.kasa -= koszt;
-  lista.push({ id: `m${(s.licznikId++).toString(36)}`, region, kolejkiDo: s.kolejka + czasMisjiFiltr(region, f), filtr: { ...f }, koszt });
+  const nK = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]?.terminarz.length ?? 30;
+  lista.push({ id: `m${(s.licznikId++).toString(36)}`, region, kolejkiDo: Math.min(nK - 1, s.kolejka + czasMisjiFiltr(region, f)), filtr: { ...f }, koszt });
   return null;
 }
 export function odwolajMisje(s: StanGry, id: string) { s.misjeSkautow = misje(s).filter((m) => m.id !== id); }
@@ -351,6 +354,7 @@ function zakonczMisjeFiltr(s: StanGry): void {
       ? `🔎 Raport skauta (${region}, ${f.cel === "kluby" ? "zawodnicy z klubów" : f.cel === "wolni" ? "wolni zawodnicy" : "talenty"}: ${opis}) — ${znalezieni.length} nazwisk. Najciekawszy: ${najl.imie} ${najl.nazwisko}. Sztab → Skauting → Raporty.`
       : `🔎 Skaut wrócił z „${region}" (${opis}) — nikt nie spełnił kryteriów. Poluzuj filtr (wiek, OVR, cena).` });
   }
+  przytnijTalenty(s);
   // limit raportów: 60 najnowszych
   const r = s.raportySkauta ?? {};
   const ids = Object.keys(r);
@@ -390,4 +394,17 @@ export function bonusRaportuRywala(s: StanGry, klubId: string, rywalId: string):
   const r = s.raportRywala;
   if (klubId !== s.mojKlub || !r || r.klubId !== rywalId || r.sezon !== s.sezon || r.kolejka !== s.kolejka) return 1;
   return 1 + (1 + (poziomSztabu(s, "skaut") + poziomSztabu(s, "analityk")) * 0.4) / 100;
+}
+
+/** Nowy sezon: misje w terenie kończą się na starcie (licznik kolejek wraca do zera), lista talentów i raporty są przycinane. */
+export function skautingNowySezon(s: StanGry): void {
+  for (const m of s.misjeSkautow ?? []) m.kolejkiDo = 0;
+  przytnijTalenty(s);
+}
+/** Lista talentów maks. 30; starszych niż 23 lata i niepodpisanych usuwamy z gry (nie są w puli wolnych, nie mają raportu). */
+export function przytnijTalenty(s: StanGry): void {
+  const r = s.raportySkauta ?? {};
+  const usun = (id: string) => { const z = s.zawodnicy[id]; if (z && !z.klubId && !s.wolni.includes(id) && !r[id]) delete s.zawodnicy[id]; };
+  s.odkryci = (s.odkryci ?? []).filter((id) => { const z = s.zawodnicy[id]; if (!z || z.klubId) return false; if (z.wiek > 23) { usun(id); return false; } return true; });
+  if (s.odkryci.length > 30) { s.odkryci.sort((a, b) => (s.zawodnicy[b]?.potencjal ?? 0) - (s.zawodnicy[a]?.potencjal ?? 0)); for (const id of s.odkryci.slice(30)) usun(id); s.odkryci = s.odkryci.slice(0, 30); }
 }

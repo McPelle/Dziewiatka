@@ -50,6 +50,7 @@ export function tydzienLicencji(s: StanGry): string | null {
     if (s.kolejka === 1) return `📋 Liga wymaga licencji UEFA ${wym}, a Ty masz ${ma}. Prowadzisz zespół warunkowo — zbierz dorobek (sezony, awanse), by zapisać się na kurs.`;
     return null;
   }
+  if (RANGA[ma] < RANGA[wym] && cel && klub.kasa < KURSY[cel].koszt) return null; // klub nie stać na kurs — prowadzenie warunkowe bez kary
   if (RANGA[ma] < RANGA[wym] && s.kolejka % 4 === 0 && s.kolejka > 0) {
     const kara = [20000, 12000, 6000, 3000, 1500, 800, 400, 300, 200][Math.min(8, klub.poziom - 1)];
     klub.kasa -= kara; return `⚖️ Komisja Licencyjna: liga wymaga licencji UEFA ${wym}, a Ty masz ${ma} i nie jesteś na kursie — kara ${kara.toLocaleString("pl")} zł. Zapisz się na kurs (Sztab → Licencja).`;

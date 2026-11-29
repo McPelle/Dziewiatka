@@ -10,6 +10,7 @@ import { cenaWywolawcza, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpis
 import { wartosc } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
+import { typLigi } from "./regulyZpn";
 import type { StanGry, Zawodnik } from "./types";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
@@ -40,6 +41,13 @@ export function typAgenta(agent?: string): "rzetelny" | "szybki" | "twardy" | "p
 }
 const OPIS_AGENTA = { rzetelny: "rzetelny, dotrzymuje słowa", szybki: "działa szybko", twardy: "twardy negocjator — wyśrubowane żądania", przeciaga: "przeciąga rozmowy" } as const;
 
+/** Czy transfer jest międzynarodowy (zawodnik nie był dotąd zarejestrowany w polskim klubie z gry) — wtedy ITC i FIFA art. 19. */
+export function transferMiedzynarodowy(s: StanGry, z: Zawodnik): boolean {
+  if (z.klubId) return false; // przechodzi z polskiego klubu
+  if (!z.kraj || z.kraj === "Polska") return false;
+  const pl = new Set(Object.values(s.kluby).map((k) => k.nazwa));
+  return !(z.kariera ?? []).some((w) => w.klub && pl.has(w.klub));
+}
 /** Oczekiwania zawodnika/agenta wobec kontraktu. */
 export function zadaniaKontraktowe(s: StanGry, z: Zawodnik): WarunkiKontraktu {
   const moj = s.kluby[s.mojKlub];
@@ -63,10 +71,11 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   if (!z) return "Brak zawodnika.";
   if (z.klubId === s.mojKlub || z.macierzysty === s.mojKlub) return "To Twój zawodnik (także wypożyczony z Twojego klubu).";
   if (z.macierzysty) return `${z.imie} ${z.nazwisko} jest tylko wypożyczony — oferta do klubu macierzystego po powrocie.`;
-  { const minW = wiekMinimalny(z); if (z.wiek < minW) return `${z.imie} ${z.nazwisko} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat (${!z.kraj || z.kraj === "Polska" ? "PZPN" : "FIFA art. 19"}).`; }
+  { const minW = transferMiedzynarodowy(s, z) ? wiekMinimalny(z) : 15; if (z.wiek < minW) return `${z.imie} ${z.nazwisko} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat (${!z.kraj || z.kraj === "Polska" ? "PZPN" : "FIFA art. 19"}).`; }
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
   // FIFA RSTP art. 6 ust. 1 / uchwała PZPN: zawodnik bez przynależności klubowej (wolny) może być zarejestrowany także poza oknem.
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
+  if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej — art. 18 ust. 3 RSTP FIFA).";
   if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
   const doKlubu = !!z.klubId && z.kontraktTyp !== "amator" && !opcje.wstepna;
   const n: Negocjacja = {
@@ -151,8 +160,9 @@ export function ekwiwalentZaWyszkolenie(s: StanGry, z: Zawodnik): { kwota: numbe
   const ostatni = [...(z.kariera ?? [])].reverse().find((w) => w.klub && w.klub !== s.kluby[s.mojKlub].nazwa);
   if (!ostatni) return { kwota: 0 };
   const poz = s.kluby[s.mojKlub].poziom;
-  const baza = [60000, 30000, 15000, 8000, 4000, 2000, 0, 0, 0][Math.min(8, poz - 1)]; // klasy A–C: bez ekwiwalentu (uchwała PZPN — tylko od klasy okręgowej w górę)
-  if (!baza) return { kwota: 0 };
+  const typ = typLigi(s.ligi[poz - 1]?.nazwa ?? "");
+  if (typ === "A" || typ === "B" || typ === "C") return { kwota: 0 }; // klasy A–C: bez ekwiwalentu (tylko od klasy okręgowej w górę)
+  const baza = [60000, 30000, 15000, 8000, 4000, 2000, 1000, 1000, 1000][Math.min(8, poz - 1)];
   return { kwota: Math.round(baza * (z.wiek <= 19 ? 1.3 : 1) / 100) * 100, klub: ostatni.klub };
 }
 
@@ -221,9 +231,11 @@ export function przetworzNegocjacje(s: StanGry) {
       if (n.uraz) continue;
       if (szansa(0.05)) { n.uraz = true; n.odpowiedz = dzis + 1e9; n.dziennik.push("🩺 Badania wykazały uraz — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij."); wiad(s, `🩺 Badania medyczne ${nazwa(s, z)} wykazały uraz — decyzja w Transfery → Negocjacje.`); continue; }
       { // zawodnik spoza UE: zezwolenie na pracę (wojewoda) i certyfikat ITC z FIFA TMS — kilka dni dłużej
-        const spozaUE = !!z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue;
-        const zagr = !!z.kraj && z.kraj !== "Polska";
-        n.etap = "rejestracja"; n.odpowiedz = dzis + (spozaUE ? losInt(5, 9) : zagr ? losInt(2, 3) : 1);
+        const miedzyn = transferMiedzynarodowy(s, z); // ITC potrzebny, gdy zawodnik przychodzi z federacji zagranicznej (nie z polskiego klubu)
+        const ukr = z.kraj === "Ukraina";
+        const spozaUE = !!z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue && !z.klubId && !ukr; // zezwolenie na pracę; obywatele Ukrainy — uproszczone powiadomienie
+        const zagr = miedzyn;
+        n.etap = "rejestracja"; n.odpowiedz = dzis + (spozaUE ? losInt(14, 30) : ukr && miedzyn ? losInt(3, 7) : zagr ? losInt(2, 4) : 1);
         n.dziennik.push(spozaUE ? `🩺 Badania OK. Wniosek o zezwolenie na pracę i certyfikat ITC (FIFA TMS) — rejestracja za ${n.odpowiedz - dzis} dni.` : zagr ? `🩺 Badania OK. Czekamy na certyfikat ITC z federacji macierzystej (${n.odpowiedz - dzis} dni).` : "🩺 Badania medyczne OK. Jutro rejestracja w Extranecie PZPN.");
       }
     } else if (n.etap === "rejestracja") {

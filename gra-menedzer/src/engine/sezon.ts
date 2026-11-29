@@ -33,7 +33,7 @@ import { bonusRegeneracji, kosztSztabuNaKolejke, modRozwoj, modRozwojBR, sztabNo
 import { trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { obsadaMiedzynarodowa, obsadaMeczu } from "../data/sedziowie";
 import { prestizKlubu } from "../data/renoma";
-import { dojrzewanieTalentow, zakonczMisjeJesliCzas } from "./skauting";
+import { dojrzewanieTalentow, zakonczMisjeJesliCzas, skautingNowySezon } from "./skauting";
 import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIntensywnosci } from "./trening";
 import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
 import { awanseSpadkiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJuniorow";
@@ -328,7 +328,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   const poczatek = s.kolejka === 0 && !s.koniecSezonu;
   const zmianaKlubu = s.mojKlub !== klubId;
   // Odchodząc z klubu zostawiasz jego akademię: juniorzy poprzedniego klubu nie są już prowadzeni przez grę (nie „zamarzają").
-  if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub]) { const stary = s.kluby[s.mojKlub]; for (const id of stary.juniorzy ?? []) delete s.zawodnicy[id]; stary.juniorzy = []; if (s.budowy?.length) { wiadomosc(s, `🏗 Budowy na stadionie ${stary.nazwa} prowadzi dalej tamtejszy zarząd — nie przechodzą z Tobą do nowego klubu.`); s.budowy = []; } }
+  if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub]) { const stary = s.kluby[s.mojKlub]; for (const id of stary.juniorzy ?? []) delete s.zawodnicy[id]; stary.juniorzy = []; for (const id of stary.testowani ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } } stary.testowani = []; if (s.budowy?.length) { wiadomosc(s, `🏗 Budowy na stadionie ${stary.nazwa} prowadzi dalej tamtejszy zarząd — nie przechodzą z Tobą do nowego klubu.`); s.budowy = []; } }
   s.mojKlub = klubId;
   if (!s.trenerAgent) s.trenerAgent = losujAgenta(s.kluby[klubId]?.poziom);
   otworzKarieraTrenera(s, s.kluby[klubId].nazwa);
@@ -1945,6 +1945,11 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 
 export function nowySezon(s: StanGry) {
   wprowadzoneTeraz = new Set();
+  skautingNowySezon(s);
+  { // rynek testów rotuje co sezon (kandydaci wracają do puli wolnych)
+    for (const id of s.testRynek ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } }
+    s.testRynek = [];
+  }
   for (let i = 0; i < 4 && barazDoRozegrania(s); i++) symulujBarazGracza(s); // nierozegrane Twoje baraże → symulacja
   // dogranie pozostałych kolejek w dłuższych ligach
   const max = Math.max(...s.ligi.map((l) => l.terminarz.length));

@@ -7,6 +7,7 @@
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { zpnGracza } from "./zpn";
 import { tabelaLigi } from "./swiat";
+import { typLigi } from "./regulyZpn";
 import type { StanGry, Zawodnik } from "./types";
 
 export interface MediaRegionu { gazeta: string; tv: string; radio: string; portal: string }
@@ -108,7 +109,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   }
 
   // 6) 1,5% podatku dla stowarzyszeń z OPP (niższe ligi) — wpływ wiosną.
-  if (k.poziom >= 4 && (k.wlasciciel === "stowarzyszenie" || k.wlasciciel === undefined) && r === Math.min(n - 1, pol + 4)) {
+  if (k.poziom >= 4 && (k.wlasciciel === "stowarzyszenie" || k.wlasciciel === undefined) && r === 1 && (s.historia ?? []).length > 0) { // przelew z urzędów skarbowych w lipcu (za poprzedni rok)
     const kib = s.zaufanieKibicow ?? 60;
     const kw = Math.round((k.poziom <= 5 ? losInt(3000, 9000) : losInt(600, 3500)) * (0.6 + kib / 100) / 100) * 100;
     k.kasa += kw; out.push(`💚 1,5% podatku: kibice i mieszkańcy przekazali klubowi (OPP) ${zl(kw)}. ${kib >= 70 ? "Rekordowa kampania „Twój podatek zostaje w klubie”." : "Akcja na festynie i w mediach społecznościowych pomogła."}`);
@@ -165,9 +166,11 @@ export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
   // 3) Ryczałt sędziowski: w klasach A–C gospodarz płaci obsadzie sędziowskiej (ekwiwalent + dojazd) — wg ZPN.
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === k.id || b === k.id);
-  if (para && para[0] === k.id && k.poziom >= 7) {
-    const kw = k.poziom >= 9 ? 280 : k.poziom === 8 ? 330 : 420;
-    k.kasa -= kw; if (r % 6 === 1) out.push(`🧑‍⚖️ Ryczałt dla sędziów (${z.skrot}) za mecz u siebie: ${zl(kw)} — w klasach A–C płaci gospodarz.`);
+  const typ = liga ? typLigi(liga.nazwa) : null;
+  if (para && para[0] === k.id && typ) {
+    // ekwiwalent sędziowski płaci gospodarz (rozgrywki prowadzone przez ZPN); w klasach B/C często jeden sędzia
+    const kw = typ === "IV" ? 900 : typ === "V" || typ === "OKR" ? 600 : typ === "A" ? 360 : 220;
+    k.kasa -= kw; if (r % 6 === 1) out.push(`🧑‍⚖️ Ekwiwalent dla sędziów (${z.skrot}) za mecz u siebie: ${zl(kw)} — w rozgrywkach wojewódzkich płaci gospodarz.`);
   }
   // 4) Zimą: halowy turniej (niższe ligi) — morale, zgranie, czasem nagroda.
   if (r === pol - 1 && k.poziom >= 4) {

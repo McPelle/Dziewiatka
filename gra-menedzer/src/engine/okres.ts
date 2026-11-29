@@ -160,7 +160,7 @@ export function odrzucWszystkichKandydatow(s: StanGry): number {
 }
 /** Wyróżniony na testy (IV liga i niżej, otwarte okno) — zamiast podpisywać od razu, sprawdzasz go na treningach. */
 export function kandydatNaTesty(s: StanGry, id: string): string | null {
-  if (!mozeTesty(s)) return "Testy możliwe tylko w niższych ligach (IV liga i niżej) i w otwartym oknie transferowym.";
+  if (!mozeTesty(s)) return "Testy są możliwe w trakcie sezonu i okresu przygotowawczego (nie po zakończeniu rozgrywek).";
   s.testRynek = [...new Set([...(s.testRynek ?? []), id])];
   const b = wezNaTesty(s, id);
   if (b) { s.testRynek = (s.testRynek ?? []).filter((x) => x !== id); return b; }

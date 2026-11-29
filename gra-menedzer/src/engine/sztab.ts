@@ -199,6 +199,7 @@ function oddajNaRynek(s: StanGry, p: Pracownik, odprawa: boolean) {
   const wolny: Pracownik = { ...p, kontraktTyp: undefined, kontraktDo: undefined };
   s.sztabWolni ??= [];
   if (!s.sztabWolni.some((x) => x.id === wolny.id)) s.sztabWolni.push(wolny);
+  if (s.sztabWolni.length > 30) s.sztabWolni = s.sztabWolni.slice(-30); // rynek wolnych specjalistów nie rośnie w nieskończoność
 }
 
 /** Nowy sezon dla sztabu WSZYSTKICH klubów: wygaśnięcia, przedłużenia, rotacja, starzenie. Wołane po s.sezon++. */
@@ -232,8 +233,7 @@ export function sztabNowySezon(s: StanGry): void {
       }
     }
   }
-  karaLicencyjnaSztabu(s);
-  odswiezRynekSztabu(s);
+  odswiezRynekSztabu(s); // kara licencyjna za braki w sztabie sprawdzana dopiero w trakcie sezonu (czas na zatrudnienie)
 }
 
 function wiad(s: StanGry, tekst: string) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); }
@@ -269,7 +269,7 @@ export function kwalifikacjaSztabu(p: Pracownik): string {
   const l = p.poziom;
   switch (p.rola) {
     case "asystent": return ["Grassroots C", "UEFA C", "UEFA B", "UEFA A", "UEFA Pro"][l - 1] ?? "UEFA B";
-    case "bramkarzy": return ["kurs trenera bramkarzy (ZPN)", "UEFA GK C", "UEFA GK B", "UEFA GK A", "UEFA GK A + staże zagraniczne"][l - 1] ?? "UEFA GK B";
+    case "bramkarzy": return ["kurs trenera bramkarzy (ZPN)", "Grassroots C + kurs bramkarski", "UEFA GK B", "UEFA GK A", "UEFA GK A + staże zagraniczne"][l - 1] ?? "UEFA GK B";
     case "fizjo": return ["masażysta sportowy", "technik fizjoterapii", "mgr fizjoterapii (PWZFz)", "mgr fizjoterapii + terapia manualna", "fizjoterapeuta sportowy (kadra/klub zagr.)"][l - 1] ?? "mgr fizjoterapii";
     case "kondycja": return ["instruktor przygotowania", "trener przyg. motorycznego (AWF)", "trener przyg. motorycznego PZPN", "specjalista S&C (UEFA)", "S&C + analiza GPS"][l - 1] ?? "AWF";
     case "analityk": return ["analityk-amator (wideo)", "kurs analizy PZPN", "certyfikat Analityk PZPN", "analityk danych (Wyscout/InStat)", "Head of Analysis"][l - 1] ?? "kurs PZPN";

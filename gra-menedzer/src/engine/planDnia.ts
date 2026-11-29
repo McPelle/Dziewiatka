@@ -45,12 +45,14 @@ export function zaplanuj(s: StanGry, d: Date, a: Aktywnosc | null, dzisiajData: 
   }
   if (stary !== a) zwrot();
   (s.planDni ??= {})[k] = a;
+  { const graniczna = kluczDnia(new Date(dzisiajData.getFullYear(), dzisiajData.getMonth(), dzisiajData.getDate() - 14)); for (const kk of Object.keys(s.planDni)) if (kk < graniczna) delete s.planDni[kk]; } // stare dni z planu
   return null;
 }
 /** Powiel plan dnia na ten sam dzień tygodnia przez kolejne `tygodni` tygodni (szablon tygodnia). */
 export function powielTygodniowo(s: StanGry, d: Date, tygodni: number) {
   const a = planNa(s, d); if (!a) return 0;
-  if (a.rodzaj === "sparing" && a.oplata) return 0; // sparing z gażą umawiasz osobno (rywal chce zapłaty za każdy mecz)
+  if (a.rodzaj === "sparing" && (a.oplata || a.rywalId)) return 0; // sparing z konkretnym klubem umawia się osobno (rywal musi się zgodzić)
+  if (a.rodzaj === "kibice") return 0; // dzień otwarty — najwyżej raz w miesiącu // sparing z gażą umawiasz osobno (rywal chce zapłaty za każdy mecz)
   let n = 0;
   for (let i = 1; i <= tygodni; i++) { const x = new Date(d); x.setDate(x.getDate() + i * 7); if (!s.planDni![kluczDnia(x)]) { s.planDni![kluczDnia(x)] = { ...a, oplata: undefined }; n++; } }
   return n;
@@ -148,7 +150,7 @@ export function propozycjaSparingu(s: StanGry, rywalId: string, d: Date, uSiebie
 /** Rozegranie sparingu z prawdziwym klubem: wynik wg siły (rotacja składu), zgranie/forma, zmęczenie, rzadki uraz, wpływy/koszty. */
 function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
   const k = s.kluby[s.mojKlub], r = s.kluby[a.rywalId!];
-  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0 && z.zawieszenie >= 0);
+  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0 && z.zawieszenie === 0);
   const pierwsi = new Set(s.taktyka.sklad);
   const graja = a.graja === "pierwszy" ? kadra.filter((z) => pierwsi.has(z.id)).concat(kadra.filter((z) => !pierwsi.has(z.id)).slice(0, 5))
     : a.graja === "mieszany" ? kadra.slice(0, 18) : kadra.filter((z) => !pierwsi.has(z.id)).concat(kadra.filter((z) => pierwsi.has(z.id)).slice(0, 3));

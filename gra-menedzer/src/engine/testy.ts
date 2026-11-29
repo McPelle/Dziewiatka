@@ -85,7 +85,7 @@ export function rynekTestow(s: StanGry): Zawodnik[] {
 
 /** Weź zawodnika na testy. */
 export function wezNaTesty(s: StanGry, id: string): string | null {
-  if (!mozeTesty(s)) return "Testy możliwe tylko w niższych ligach (IV liga i niżej) i w otwartym oknie transferowym.";
+  if (!mozeTesty(s)) return "Testy są możliwe w trakcie sezonu i okresu przygotowawczego (nie po zakończeniu rozgrywek).";
   if (ileTestowanych(s) >= limitTestow(s)) return `Limit testowanych (${limitTestow(s)}). Zatrudnij skauta albo zakończ inny test.`;
   const z = s.zawodnicy[id];
   if (!z || !(s.testRynek ?? []).includes(id)) return "Ten zawodnik nie jest już dostępny na testy.";
