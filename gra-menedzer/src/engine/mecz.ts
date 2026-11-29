@@ -424,7 +424,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       if (!zm) return;
       const i = linia.indexOf(zaId); if (i < 0) return;
       linia[i] = zm.id; naBoisku.add(zm.id); sloty--;
-      zm.mecze++; zm.kondycja = Math.max(35, zm.kondycja - los(5, 12)); // wchodzi na część meczu
+      zm.mecze++; zm.meczeKariera = (zm.meczeKariera ?? 0) + 1; zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(5, 12)); // wchodzi na część meczu
       zdarzenia.push({ min, klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, opis: powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
     };
     for (const id of kontuzjowani) { if (sloty <= 0) break; if (linia.includes(id)) wejdzie(id, losInt(20, 80), "kontuzja"); }
@@ -434,7 +434,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     for (const z of polowi) {
       if (sloty <= 0 || takt >= 3) break;
       const idx = bench.findIndex((b) => b.poz === z.poz && efektywna(b) > efektywna(z) + 1);
-      if (idx >= 0) { const zm = bench[idx]; bench.splice(idx, 1); const i = linia.indexOf(z.id); if (i >= 0) { linia[i] = zm.id; naBoisku.add(zm.id); sloty--; takt++; zm.mecze++; zm.kondycja = Math.max(35, zm.kondycja - los(5, 12)); zdarzenia.push({ min: losInt(55, 85), klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, opis: "zmiana" }); } }
+      if (idx >= 0) { const zm = bench[idx]; bench.splice(idx, 1); const i = linia.indexOf(z.id); if (i >= 0) { linia[i] = zm.id; naBoisku.add(zm.id); sloty--; takt++; zm.mecze++; zm.meczeKariera = (zm.meczeKariera ?? 0) + 1; zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(5, 12)); zdarzenia.push({ min: losInt(55, 85), klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, opis: "zmiana" }); } }
     }
     // Znajomość ustawienia (C3): klub gracza „oswaja" formację z każdym meczem w niej rozegranym.
     if (d.klubId === s.mojKlub) {

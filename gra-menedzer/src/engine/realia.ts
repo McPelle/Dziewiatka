@@ -2,7 +2,8 @@
 // wiejski i szkolny, zebrania stowarzyszeń, bufet meczowy, kierownik ds. bezpieczeństwa, prąd przy oświetleniu,
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { nowyZawodnik, KADRA } from "./swiat";
+import { nowyZawodnik, KADRA, tabelaLigi } from "./swiat";
+import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { NARODOWOSCI } from "../data/narodowosci";
 import { zpnGracza } from "./zpn";
 import type { StanGry, Zawodnik } from "./types";
@@ -104,5 +105,91 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
   }
 
   void NARODOWOSCI;
+  return out;
+}
+
+// ═══════════ Partia 2 urealnień (lista 100): kibice, finanse klubu, kadra, sztab, media ═══════════
+
+/** Tydzień — partia 2 (po kolejce r z n). */
+export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = moj(s); if (!k) return out;
+  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[s.kolejka]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  const moje = wynik ? (uSiebie ? wynik.gd : wynik.gg) : 0, ich = wynik ? (uSiebie ? wynik.gg : wynik.gd) : 0;
+  const kib = s.zaufanieKibicow ?? 60;
+  const zmienKib = (d: number) => { s.zaufanieKibicow = Math.max(0, Math.min(100, kib + d)); };
+
+  // #9 Zakaz prowadzenia zespołu: dwie czerwone kartki w jednym meczu = sprawozdanie sędziego i kara dla trenera (Komisja Dyscyplinarna).
+  if (wynik?.zdarzenia && wynik.zdarzenia.filter((e) => e.typ === "czerwona" && e.klubId === k.id).length >= 2) {
+    const kara = k.poziom <= 3 ? 5000 : k.poziom <= 5 ? 800 : 300;
+    k.kasa -= kara; s.zarzad = Math.max(0, s.zarzad - 2);
+    out.push(`⚖️ Komisja Dyscyplinarna ${k.poziom <= 4 ? "PZPN" : z.dop}: dwie czerwone kartki i brak kontroli nad drużyną — trener z naganą i karą ${zl(kara)}; przy kolejnym incydencie zakaz prowadzenia zespołu z ławki.`);
+  }
+  // #19 Sędzia „z łapanki": w klasach A–C delegowany arbiter czasem nie dojeżdża — mecz prowadzi sędzia rezerwowy z okręgu.
+  if (wynik && k.poziom >= 7 && szansa(0.04)) out.push(`🧑‍⚖️ Delegowany sędzia nie dojechał (awaria auta) — Kolegium Sędziów ${z.skrot} przysłało arbitra z rezerwy, mecz zaczął się z 30-minutowym opóźnieniem.`);
+  // #26 Klub Kibica (stowarzyszenie): składki i gadżety, gdy kibice ufają klubowi.
+  if (r % 6 === 3 && kib >= 65 && k.poziom <= 6) { const kw = Math.round((k.poziom <= 3 ? 6000 : k.poziom <= 5 ? 1200 : 400) * (kib / 70) / 50) * 50; k.kasa += kw; out.push(`🧣 Stowarzyszenie Klub Kibica przekazuje klubowi ${zl(kw)} ze składek członkowskich i sprzedaży gadżetów.`); }
+  // #28 Zakaz wyjazdowy (decyzja wojewody/policji) przed meczem podwyższonego ryzyka z „kosą" — szczebel centralny i IV liga.
+  const nast = liga?.terminarz[s.kolejka + 1]?.find(([a, b]) => a === k.id || b === k.id);
+  if (nast && k.poziom <= 5) {
+    const ryw = s.kluby[nast[0] === k.id ? nast[1] : nast[0]];
+    const kosa = ryw && RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === k.nazwa && x.b === ryw.nazwa) || (x.b === k.nazwa && x.a === ryw.nazwa)));
+    if (kosa && szansa(0.35)) out.push(`🚓 Mecz podwyższonego ryzyka z ${ryw.nazwa}: decyzją wojewody (na wniosek policji) kibice gości nie zostaną wpuszczeni — sektor gości zamknięty.`);
+  }
+  // #31 Bojkot dopingu po fatalnej serii.
+  if ((k.seria ?? 0) <= -4 && kib < 45 && szansa(0.5)) { zmienKib(-2); out.push(`🤐 Kibice ogłaszają bojkot dopingu na najbliższym meczu: „Za postawę drużyny w ostatnich meczach". Na trybunach cisza, transparent na płocie.`); }
+  // #32 Dzień Dziecka (czerwiec) i Mikołajki z akademią (grudzień).
+  if (r === n - 2 || r === pol - 2) { zmienKib(2); out.push(r === n - 2 ? `🎈 Dzień Dziecka na stadionie: turniej żaków, dmuchańce, autografy piłkarzy — nowe zapisy do akademii.` : `🎅 Mikołajki z akademią: piłkarze pierwszego zespołu rozdają prezenty najmłodszym adeptom.`); }
+  // #37 Pożyczka od prezesa / sponsora przy zatorze płatniczym (zamiast zaległości wobec zawodników).
+  if (k.kasa < 0 && k.poziom >= 4 && szansa(0.35) && (k as { _pozyczka?: number })._pozyczka !== s.sezon) {
+    (k as { _pozyczka?: number })._pozyczka = s.sezon; // najwyżej jedna pożyczka prezesa na sezon
+    const kw = Math.round(Math.min(60000, Math.max(3000, -k.kasa * 0.8)) / 500) * 500;
+    k.kasa += kw; k.raty = [...(k.raty ?? []), { kwota: Math.round(kw / 2 / 100) * 100, sezonow: 2 }];
+    out.push(`💼 Zator płatniczy: prezes klubu pożycza ${zl(kw)} z prywatnych środków — spłata w dwóch ratach w kolejnych sezonach (zawodnicy dostają wypłaty na czas).`);
+  }
+  // #40 Zbiórka internetowa kibiców (np. na nowe bramki, siatki, autokar).
+  if (r === 7 && k.poziom >= 5 && szansa(0.5)) { const kw = Math.round((k.poziom >= 7 ? losInt(800, 3000) : losInt(2000, 8000)) * (kib / 60) / 100) * 100; k.kasa += kw; out.push(`💻 Zbiórka internetowa „${wybierz(["Nowe bramki dla klubu", "Autokar na wyjazdy", "Siatki i piłki dla juniorów", "Kontener-szatnia"])}" — kibice i mieszkańcy zebrali ${zl(kw)}.`); }
+  // #41 Wynajem obiektu od MOSiR/gminy (klub nie jest właścicielem boiska).
+  if (uSiebie && k.poziom >= 5 && k.wlasciciel !== "samorzad") { const kw = k.poziom <= 5 ? 700 : k.poziom === 6 ? 350 : 150; k.kasa -= kw; if (r % 7 === 4) out.push(`🏟 Opłata za wynajem obiektu (MOSiR/gmina) za mecz u siebie: ${zl(kw)}.`); }
+  // #49 Futsal zimą: część zawodników gra w lidze futsalu ZPN — rytm meczowy, ale ryzyko urazu.
+  if (r === pol - 1 && k.poziom >= 5) {
+    const gr = kadra(s).filter((x) => x.poz !== "BR" && x.wiek <= 28).slice(0, losInt(2, 4));
+    for (const x of gr) { x.kondycja = Math.min(100, x.kondycja + 5); if (szansa(0.08)) x.kontuzja = Math.max(x.kontuzja, losInt(1, 2)); }
+    if (gr.length) out.push(`🏐 Przerwa zimowa: ${gr.map((x) => x.nazwisko).join(", ")} grają w lidze futsalu ${z.skrot} — trzymają formę, ale trener drży o kontuzje.`);
+  }
+  // #54 Mentor: weteran z cechą lidera opiekuje się młodym zawodnikiem tej samej formacji (raz na sezon).
+  if (r === 3) {
+    const wet = kadra(s).find((x) => x.wiek >= 30 && (x.cechy?.includes("lider") || (x.atrybuty?.prz ?? 0) >= 70));
+    const mlody = wet && kadra(s).filter((x) => x.wiek <= 20 && x.poz === wet.poz).sort((a, b) => b.potencjal - a.potencjal)[0];
+    if (wet && mlody) { mlody.potencjal = Math.min(99, mlody.potencjal + 1); mlody.morale = Math.min(100, mlody.morale + 5); out.push(`🧓 ${wet.imie} ${wet.nazwisko} bierze pod opiekę ${mlody.imie} ${mlody.nazwisko} — dodatkowe treningi po zajęciach, rady na boisku i w szatni.`); }
+  }
+  // #55 Wychowanek wraca na koniec kariery do macierzystego klubu (wolny zawodnik po wygaśnięciu kontraktu).
+  if (r === 1) {
+    const wr = Object.values(s.zawodnicy).find((x) => x.wychowanek === k.nazwa && x.klubId === null && x.wiek >= 31 && s.wolni.includes(x.id));
+    if (wr) out.push(`🏠 ${wr.imie} ${wr.nazwisko} (${wr.wiek} l.), wychowanek klubu, jest bez kontraktu i chce zakończyć karierę „u siebie" — oczekuje skromnych warunków (Transfery → Wolni).`);
+  }
+  // #65 Premie za zwycięstwa w klasach A–C (zamiast pensji): zarząd wypłaca „za wygraną".
+  if (wynik && k.poziom >= 7 && moje > ich) { const kw = 14 * (k.poziom >= 8 ? 40 : 60); k.kasa -= kw; for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
+  // #68 Konflikt z prezesem: ultimatum po serii porażek.
+  if ((k.seria ?? 0) <= -5 && s.zarzad < 40 && szansa(0.6)) { s.zarzad = Math.max(0, s.zarzad - 3); out.push(`📞 Prezes stawia ultimatum: „Dwa najbliższe mecze muszą przynieść punkty, inaczej rozmawiamy o przyszłości trenera."`); }
+  // #73 Zebranie z rodzicami juniorów (jesień): zaangażowanie albo rezygnacje.
+  if (r === 4 && (k.juniorzy ?? []).length) {
+    const zly = (k.juniorzy ?? []).length > 22 && szansa(0.4);
+    if (zly) { const odch = (k.juniorzy ?? []).slice(-1)[0]; const x = s.zawodnicy[odch]; k.juniorzy = (k.juniorzy ?? []).filter((id) => id !== odch); if (x) { x.klubId = null; if (!s.wolni.includes(x.id)) s.wolni.push(x.id); } out.push(`👪 Zebranie z rodzicami juniorów: za mało minut dla wszystkich — ${x ? `${x.imie} ${x.nazwisko} odchodzi do innego klubu` : "jeden junior rezygnuje"}.`); }
+    else out.push(`👪 Zebranie z rodzicami juniorów: plan treningów, wyjazdy na turnieje, składki — rodzice zadowoleni, deklarują pomoc przy dowozach.`);
+  }
+  // #82 Media społecznościowe po derbach / efektownym zwycięstwie.
+  if (wynik && moje - ich >= 3) { zmienKib(2); out.push(`📱 Skrót meczu (${moje}:${ich}) krąży po lokalnych grupach — kilkadziesiąt tysięcy wyświetleń, memy z rywala, nowi obserwujący profil klubu.`); }
+  // #84 Mecz charytatywny oldbojów i legend regionu (zima).
+  if (r === pol - 2 && k.poziom >= 4 && szansa(0.6)) { zmienKib(1); out.push(`❤️ Mecz charytatywny oldbojów i legend regionu na rzecz chorego dziecka z ${k.miasto} — zebrano ${zl(losInt(5, 40) * 1000)} (cały dochód dla rodziny).`); }
+  // #94 Ranking trenerów województwa (koniec sezonu).
+  if (r === n - 1 && liga && k.poziom >= 4) {
+    const t = tabelaLigi(s, liga); const poz = t.findIndex((w) => w.klubId === k.id) + 1;
+    const miejsceRank = Math.max(1, Math.round(poz * (k.poziom >= 6 ? 3 : 1.5) + los(-2, 2)));
+    out.push(`📊 Ranking trenerów ${z.dop} (wg punktów i stylu gry): ${miejsceRank}. miejsce${miejsceRank <= 3 ? " — w czołówce regionu, pojawią się oferty" : ""}.`);
+  }
   return out;
 }
