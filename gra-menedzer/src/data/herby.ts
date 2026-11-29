@@ -2,6 +2,12 @@
 import type { ImageSourcePropType } from "react-native";
 
 export const HERBY: Record<string, ImageSourcePropType> = {
+  "nowy-promien-strzemieszyce-male": require("../../assets/herby/nowy-promien-strzemieszyce-male.png"),
+  "nowy-dol-polonia-wroclaw": require("../../assets/herby/nowy-dol-polonia-wroclaw.png"),
+  "nowy-sokol-wielka-lipa": require("../../assets/herby/nowy-sokol-wielka-lipa.png"),
+  "nowy-piast-rzeczyca": require("../../assets/herby/nowy-piast-rzeczyca.png"),
+  "nowy-lzs-budziszow-wielki": require("../../assets/herby/nowy-lzs-budziszow-wielki.png"),
+  "nowy-feniks-plawna": require("../../assets/herby/nowy-feniks-plawna.png"),
   "nowy-dol-lzs-brzeznik": require("../../assets/herby/nowy-dol-lzs-brzeznik.png"),
   "nowy-dol-lesnik-osiecznica": require("../../assets/herby/nowy-dol-lesnik-osiecznica.png"),
   "nowy-dol-fatma-pobiedna": require("../../assets/herby/nowy-dol-fatma-pobiedna.png"),

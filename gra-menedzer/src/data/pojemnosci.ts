@@ -2626,6 +2626,9 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Jagiellonia III Białystok": 500,
   "UKS Rozwój Iława": 150,
   "Victoria II/KS Skibno": 250,
+  // R12 sla1 (runda 2) — pojemność (stadiony.net / pl.wikipedia / regiowyniki.pl)
+  "KS Bystra (k. Bielska-Białej)": 500,
+  "KS II Bystra (k. Bielska-Białej)": 500,
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

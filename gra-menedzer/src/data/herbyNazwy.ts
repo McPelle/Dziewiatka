@@ -2,6 +2,12 @@
 // Dzięki temu oryginalny herb pokazuje się w KAŻDEJ karierze i na każdej liście (nie tylko tam, gdzie dane klubu mają pole `herb`).
 // Kluby bez pliku herbu (brak w nadesłanych herbach) dostają generowany emblemat w barwach klubu.
 export const HERB_PO_NAZWIE: Record<string, string> = {
+  "Promień Strzemieszyce Małe": "nowy-promien-strzemieszyce-male",
+  "Polonia Wrocław": "nowy-dol-polonia-wroclaw",
+  "Sokół Wielka Lipa": "nowy-sokol-wielka-lipa",
+  "Piast Rzeczyca": "nowy-piast-rzeczyca",
+  "LZS Budziszów Wielki": "nowy-lzs-budziszow-wielki",
+  "Feniks Pławna": "nowy-feniks-plawna",
   "LZS Brzeźnik": "nowy-dol-lzs-brzeznik",
   "Leśnik Osiecznica": "nowy-dol-lesnik-osiecznica",
   "Fatma Pobiedna": "nowy-dol-fatma-pobiedna",
