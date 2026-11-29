@@ -2,7 +2,7 @@
 // odkrywanie ukrytych, młodych, bezklubowych talentów; ściąganie zgodne z przepisami FIFA/PZPN.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { los, losInt, szansa, wybierz } from "./losuj";
-import { generujKariere, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, przejscieDoKlubu } from "./swiat";
+import { generujKariere, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, przejscieDoKlubu , nadajNumerNowemu } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
 import { poziomSztabu } from "./sztab";
 import { NARODOWOSCI, narodowoscKraju } from "../data/narodowosci";
@@ -109,16 +109,17 @@ export function zakonczMisjeJesliCzas(s: StanGry): void {
     ? `🔎 Lokalni skauci przejrzeli boiska województwa — ${ile} młodych talentów z regionu na liście. Zobacz Sztab → Talenty.`
     : `🔎 Skaut wrócił z regionu „${region}" — odkryto ${ile} talentów. Zobacz Sztab → Talenty.` });
   // sprzątanie watchlisty (trzymaj najlepsze 30 wg potencjału)
+  s.odkryci = s.odkryci.filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId); // podpisani (u nas lub gdzie indziej) schodzą z listy
   if (s.odkryci.length > 30) {
     s.odkryci.sort((a, b) => (s.zawodnicy[b]?.potencjal ?? 0) - (s.zawodnicy[a]?.potencjal ?? 0));
-    for (const id of s.odkryci.slice(30)) delete s.zawodnicy[id];
+    for (const id of s.odkryci.slice(30)) if (!s.zawodnicy[id]?.klubId && !Object.values(s.raportySkauta ?? {}).some((r) => r.zId === id)) delete s.zawodnicy[id];
     s.odkryci = s.odkryci.slice(0, 30);
   }
 }
 
 /** Dojrzewanie obserwowanych talentów co sezon (starzeją się i rozwijają). */
 export function dojrzewanieTalentow(s: StanGry): void {
-  const lista = s.odkryci ?? [];
+  const lista = (s.odkryci ?? []).filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId); // podpisani starzeją się już w pętli sezonu
   for (const id of lista) {
     const z = s.zawodnicy[id];
     if (!z) continue;
@@ -153,7 +154,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   moj.zawodnicy.push(z.id);
   { const skad = ostatniKlub(z); z.kariera = generujKariere(s, z, moj.nazwa); zapiszTransfer(s, z, skad, moj.nazwa, "skauting"); }
   przejscieDoKlubu(s, z, moj.nazwa);
-  { const uzyte = new Set(moj.zawodnicy.map((x) => s.zawodnicy[x].numer)); let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n; }
+  nadajNumerNowemu(s, moj, z);
   s.odkryci = (s.odkryci ?? []).filter((x) => x !== id);
   s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) dołącza do akademii!` });
   return null;

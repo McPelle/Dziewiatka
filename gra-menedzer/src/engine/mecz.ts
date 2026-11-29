@@ -146,7 +146,7 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
     for (const z of kadra) {
       if (uzyci.has(z.id) || !liczySieJakoMlodziezowiec(z, pz, s.sciezka)) continue;
       sklad.forEach((id, i) => {
-        if (!id || sloty[i] === "BR") return;
+        if (!id || (z.poz === "BR") !== (sloty[i] === "BR")) return; // bramkarz tylko za bramkarza, z pola tylko w polu
         const obecny = s.zawodnicy[id];
         if (liczySieJakoMlodziezowiec(obecny, pz, s.sciezka)) return;
         const strata = wart(obecny, sloty[i]) - wart(z, sloty[i]);
@@ -165,7 +165,7 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
     for (const z of kadra) {
       if (uzyci.has(z.id) || !czyUE(z)) continue;
       sklad.forEach((id, i) => {
-        if (!id || czyUE(s.zawodnicy[id])) return;
+        if (!id || czyUE(s.zawodnicy[id]) || (z.poz === "BR") !== (sloty[i] === "BR")) return;
         const strata = wart(s.zawodnicy[id], sloty[i]) - wart(z, sloty[i]);
         if (!best || strata < best.strata) best = { i, z, strata };
       });

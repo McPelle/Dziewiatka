@@ -8,6 +8,7 @@ import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { cenaWywolawcza, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
 import { wartosc } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
+import { wiekMinimalny } from "./skauting";
 import type { StanGry, Zawodnik } from "./types";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
@@ -51,6 +52,9 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
 
   const z = s.zawodnicy[zId];
   if (!z) return "Brak zawodnika.";
+  if (z.klubId === s.mojKlub || z.macierzysty === s.mojKlub) return "To Twój zawodnik (także wypożyczony z Twojego klubu).";
+  if (z.macierzysty) return `${z.imie} ${z.nazwisko} jest tylko wypożyczony — oferta do klubu macierzystego po powrocie.`;
+  { const minW = wiekMinimalny(z); if (z.wiek < minW) return `${z.imie} ${z.nazwisko} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat (${!z.kraj || z.kraj === "Polska" ? "PZPN" : "FIFA art. 19"}).`; }
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
   // FIFA RSTP art. 6 ust. 1 / uchwała PZPN: zawodnik bez przynależności klubowej (wolny) może być zarejestrowany także poza oknem.
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
@@ -80,6 +84,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
 export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
   const z = s.zawodnicy[zId];
   if (!z || z.klubId !== s.mojKlub) return "To nie jest Twój zawodnik.";
+  if (z.macierzysty) return `${z.nazwisko} jest tylko wypożyczony — kontrakt przedłuża klub macierzysty.`;
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już rozmawiasz z tym zawodnikiem.";
   if (z.prosiOTransfer && z.morale < 35) return `${z.imie} ${z.nazwisko} chce odejść — nie chce teraz rozmawiać o nowej umowie.`;
   const w = zadaniaKontraktowe(s, z);
@@ -133,7 +138,8 @@ export function ekwiwalentZaWyszkolenie(s: StanGry, z: Zawodnik): { kwota: numbe
   const ostatni = [...(z.kariera ?? [])].reverse().find((w) => w.klub && w.klub !== s.kluby[s.mojKlub].nazwa);
   if (!ostatni) return { kwota: 0 };
   const poz = s.kluby[s.mojKlub].poziom;
-  const baza = [60000, 30000, 15000, 8000, 4000, 2000, 1000, 600, 400][Math.min(8, poz - 1)];
+  const baza = [60000, 30000, 15000, 8000, 4000, 2000, 0, 0, 0][Math.min(8, poz - 1)]; // klasy A–C: bez ekwiwalentu (uchwała PZPN — tylko od klasy okręgowej w górę)
+  if (!baza) return { kwota: 0 };
   return { kwota: Math.round(baza * (z.wiek <= 19 ? 1.3 : 1) / 100) * 100, klub: ostatni.klub };
 }
 
@@ -169,6 +175,7 @@ export function przetworzNegocjacje(s: StanGry) {
         wiad(s, `❌ ${stary.nazwa} odrzucił ofertę za ${nazwa(s, z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
       }
     } else if (n.etap === "zawodnik") {
+      if (!n.zadania) n.zadania = zadaniaKontraktowe(s, z); // starszy zapis gry bez oczekiwań
       if (!n.propozycja) { n.odpowiedz = dzis + 1e9; n.dziennik.push(`📋 Oczekiwania: ${zl(n.zadania!.pensja)}/kol., ${n.zadania!.lata} sez., premia ${zl(n.zadania!.premia)}${n.zadania!.bonusGol ? `, ${zl(n.zadania!.bonusGol)} za gola` : ""}${n.zadania!.bonusMecz ? `, ${zl(n.zadania!.bonusMecz)} za mecz` : ""}${n.zadania!.klauzula ? `, klauzula ${zl(n.zadania!.klauzula)}` : ""}, rola: ${ROLA_NAZWA[n.zadania!.rola]}.`); continue; }
       const p = n.propozycja, w = n.zadania!;
       // ocena propozycji: pensja najważniejsza, potem rola, premia, bonusy, długość
@@ -176,10 +183,11 @@ export function przetworzNegocjacje(s: StanGry) {
       const ocena = p.pensja / Math.max(1, w.pensja) + rolaPkt * 0.04 + (p.premia - w.premia) / Math.max(1, w.pensja * 20) + (p.bonusGol + p.bonusMecz * 2 - w.bonusGol - w.bonusMecz * 2) / Math.max(1, w.pensja * 4) - Math.abs(p.lata - w.lata) * 0.03 + (p.klauzula > 0 && w.klauzula === 0 ? -0.03 : 0);
       n.rundyZaw++;
       if (ocena >= 0.98) {
+        if (n.przedluzenie && (z.klubId !== s.mojKlub || z.macierzysty)) { n.etap = "zerwana"; n.dziennik.push("❌ Zawodnik nie jest już w klubie — rozmowy o przedłużeniu nieaktualne."); continue; }
         if (n.przedluzenie) { // przedłużenie: bez badań i rejestracji — nowa umowa od razu
           const moj = s.kluby[s.mojKlub]; const prow = z.agent ? Math.round(p.pensja * 2 * p.lata / 100) * 100 : 0;
           if (moj.kasa < p.premia + prow) { n.etap = "zerwana"; n.dziennik.push(`❌ Brak środków na premię za podpis${prow ? " i prowizję agenta" : ""} (${zl(p.premia + prow)}).`); continue; }
-          moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = Math.max(z.kontraktDo, s.sezon) + p.lata; z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
+          moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = s.sezon + Math.min(z.wiek < 18 ? 3 : 5, p.lata); z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
           z.klauzula = p.klauzula || undefined; z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false;
           if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
           n.etap = "zakonczona"; n.dziennik.push(`✍️ Nowa umowa do ${z.kontraktDo}: ${zl(p.pensja)}/kol., premia ${zl(p.premia)}${prow ? `, prowizja agenta ${zl(prow)}` : ""}.`);
@@ -212,13 +220,14 @@ export function przetworzNegocjacje(s: StanGry) {
         const k = Object.values(s.kluby).find((x) => x.nazwa === ekw.klub); if (k) k.kasa += ekw.kwota;
         wiad(s, `🎓 Ekwiwalent za wyszkolenie (PZPN): ${zl(ekw.kwota)} dla ${ekw.klub}.`);
       }
-      if (n.zrodlo) {
+      {
         const moj = s.kluby[s.mojKlub];
         moj.testowani = (moj.testowani ?? []).filter((x) => x !== z.id); z.test = undefined;
         if (s.okres) s.okres.kandydaci = (s.okres.kandydaci ?? []).filter((x) => x !== z.id);
         s.odkryci = (s.odkryci ?? []).filter((x) => x !== z.id);
         if (s.raportySkauta) delete s.raportySkauta[z.id];
-        zmienTypOstatniego(s, z.id, n.zrodlo);
+        s.obserwowani = (s.obserwowani ?? []).filter((x) => x !== z.id);
+        if (n.zrodlo) zmienTypOstatniego(s, z.id, n.zrodlo);
       }
       n.etap = "zakonczona"; n.dziennik.push(`✅ Zarejestrowany w Extranecie${z.wiek < 18 ? " (zgoda rodziców/opiekunów dołączona)" : ""}${z.kraj && z.kraj !== "Polska" ? " · certyfikat ITC otrzymany" : ""} — zawodnik w klubie!`);
     }

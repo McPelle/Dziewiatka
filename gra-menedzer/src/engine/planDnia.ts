@@ -10,7 +10,7 @@ import { badaniaCalejKadry } from "./extranet";
 import type { Intensywnosc, StanGry, Trening } from "./types";
 
 export type RodzajAkt = "trening" | "regeneracja" | "wolne" | "wideo" | "sparing" | "integracja" | "zarzad" | "kibice" | "badania";
-export interface Aktywnosc { rodzaj: RodzajAkt; fokus?: Trening; intens?: Intensywnosc; rywal?: string; rywalId?: string; uSiebie?: boolean; graja?: "rezerwowi" | "mieszany" | "pierwszy" }
+export interface Aktywnosc { rodzaj: RodzajAkt; fokus?: Trening; intens?: Intensywnosc; rywal?: string; rywalId?: string; uSiebie?: boolean; graja?: "rezerwowi" | "mieszany" | "pierwszy"; oplata?: number }
 
 export const KATALOG: Record<RodzajAkt, { nazwa: string; ikona: string; opis: string; koszt?: (s: StanGry) => number }> = {
   trening: { nazwa: "Trening", ikona: "🏋", opis: "Rozwój umiejętności wg tematu. Mocny = szybszy rozwój, ale zmęczenie i ryzyko urazu." },
@@ -32,12 +32,16 @@ export const planNa = (s: StanGry, d: Date): Aktywnosc | undefined => s.planDni?
 export function zaplanuj(s: StanGry, d: Date, a: Aktywnosc | null, dzisiajData: Date): string | null {
   if (d < new Date(dzisiajData.getFullYear(), dzisiajData.getMonth(), dzisiajData.getDate())) return "Nie można planować przeszłości.";
   const k = kluczDnia(d);
-  if (!a) { if (s.planDni) delete s.planDni[k]; return null; }
+  // odwołany/nadpisany sparing z gażą — klub rywala zwraca pieniądze
+  const stary = s.planDni?.[k];
+  const zwrot = () => { if (stary?.oplata) { s.kluby[s.mojKlub].kasa += stary.oplata; stary.oplata = 0; } };
+  if (!a) { zwrot(); if (s.planDni) delete s.planDni[k]; return null; }
   if (a.rodzaj === "kibice") {
     const mies = `${d.getFullYear()}-${d.getMonth()}`;
     if (Object.entries(s.planDni ?? {}).some(([kk, x]) => x.rodzaj === "kibice" && kk !== k && kk.startsWith(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`))) return "Dzień otwarty — najwyżej raz w miesiącu.";
     void mies;
   }
+  if (stary !== a) zwrot();
   (s.planDni ??= {})[k] = a;
   return null;
 }
@@ -45,7 +49,7 @@ export function zaplanuj(s: StanGry, d: Date, a: Aktywnosc | null, dzisiajData: 
 export function powielTygodniowo(s: StanGry, d: Date, tygodni: number) {
   const a = planNa(s, d); if (!a) return 0;
   let n = 0;
-  for (let i = 1; i <= tygodni; i++) { const x = new Date(d); x.setDate(x.getDate() + i * 7); if (!s.planDni![kluczDnia(x)]) { s.planDni![kluczDnia(x)] = { ...a }; n++; } }
+  for (let i = 1; i <= tygodni; i++) { const x = new Date(d); x.setDate(x.getDate() + i * 7); if (!s.planDni![kluczDnia(x)]) { s.planDni![kluczDnia(x)] = { ...a, oplata: undefined }; n++; } }
   return n;
 }
 export function opisAkt(a: Aktywnosc): string {

@@ -63,7 +63,7 @@ export interface Zawodnik {
   kadry?: { druzyna: string; od?: number; do: number | null; mecze: number; gole: number }[]; // prawdziwe występy w reprezentacjach (seniorska + młodzieżowe)
   reprezentant?: string; // ostatnie powołanie do kadry (np. „Polska", „Polska U-21", kraj) — prestiż
   wychowanek?: string; // klub, którego jest wychowankiem (homegrown) — prestiż i premia zarządu
-  test?: { do: number; obs: number; min: number; max: number; werdykt?: string }; // okres testowy: narastająca ocena skauta (przedział szac. OVR zwęża się z obserwacjami)
+  test?: { do: number; sezon?: number; obs: number; min: number; max: number; werdykt?: string }; // okres testowy: narastająca ocena skauta (przedział szac. OVR zwęża się z obserwacjami)
   meczeKariera?: number; // łączne mecze w karierze (do jubileuszy)
   goleKariera?: number; // łączne gole w karierze (do jubileuszy)
   cechy?: Cecha[]; // cechy specjalne (snajper, egzekutor, lider…)

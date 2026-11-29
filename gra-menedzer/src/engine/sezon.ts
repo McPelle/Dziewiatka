@@ -38,7 +38,7 @@ import { awanseSpadkiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJunio
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
-import { BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec } from "./swiat";
+import { BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
 export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
@@ -396,7 +396,11 @@ export function przygotujKolejke(s: StanGry) {
     // zostaw dobrych, dopełnij automatem
     const zostaja = s.taktyka.sklad.filter((id) => !zle.includes(id));
     const auto = autoSklad(s, s.mojKlub, s.taktyka.formacja).filter((id) => !zostaja.includes(id));
-    s.taktyka.sklad = [...zostaja, ...auto].slice(0, 11);
+    // dokładnie jeden bramkarz: gdy zostaje bramkarz gracza, automat nie dokłada drugiego (i odwrotnie)
+    const maBR = zostaja.some((id) => s.zawodnicy[id]?.poz === "BR");
+    const dop = auto.filter((id) => (s.zawodnicy[id]?.poz === "BR") !== maBR || s.zawodnicy[id]?.poz !== "BR");
+    const brAuto = auto.find((id) => s.zawodnicy[id]?.poz === "BR");
+    s.taktyka.sklad = [...zostaja, ...(maBR ? dop.filter((id) => s.zawodnicy[id]?.poz !== "BR") : [...(brAuto ? [brAuto] : []), ...dop.filter((id) => id !== brAuto && s.zawodnicy[id]?.poz !== "BR")])].slice(0, 11);
     s.taktyka.reczneSloty = false;
   }
   // Przepis PZPN o młodzieżowcu: gdy po zmianach w składzie brakuje wymaganych U-21, asystent wstawia dostępnego młodzieżowca
@@ -1435,7 +1439,7 @@ function tydzien(s: StanGry) {
     }
   }
   // Aktywacja KLAUZULI WYKUPU Twojego zawodnika przez bogatszy/wyżej grający klub — klub nie może zablokować.
-  if (szansa(0.16) && moj.zawodnicy.length > 15) {
+  if (oknoOtwarte(s) && szansa(0.16) && moj.zawodnicy.length > 15) {
     const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty);
     if (zKl.length) {
       const zz = s.zawodnicy[wybierz(zKl.map((z) => z.id))];
@@ -2469,7 +2473,7 @@ export function nowySezon(s: StanGry) {
         wiadomosc(s, `Z akademii do U-21 dołącza ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, umiej. ${Math.floor(z.umiej)}/pot. ${Math.floor(z.potencjal)})${ocena}.`);
       } else {
         k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
-        const uzyte = new Set(k.zawodnicy.map((x) => s.zawodnicy[x].numer).filter((n) => n > 0)); let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n;
+        nadajNumerNowemu(s, k, z);
       }
     }
     if (k.id !== s.mojKlub) odswiezAI(s, k.id);
@@ -2628,22 +2632,24 @@ export function rynekAI(s: StanGry) {
     kand.klubId = buyer.id; buyer.zawodnicy.push(kand.id);
     przejscieDoKlubu(s, kand, buyer.nazwa); zapiszTransfer(s, kand, seller.nazwa, buyer.nazwa, "kupno", cena);
     kand.pensja = pensjaDla(kand.umiej, buyer.poziom);
-    const uzyte = new Set(buyer.zawodnicy.map((x) => s.zawodnicy[x].numer).filter((n) => n > 0));
-    let n = kand.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; kand.numer = n;
+    kand.kontraktTyp = kontraktTyp(buyer.poziom); kand.kontraktDo = s.sezon + dlugoscKontraktu(buyer.poziom, false, kand.wiek);
+    nadajNumerNowemu(s, buyer, kand);
     // Głośniejszy transfer (wyższa kwota) trafia do wiadomości jako koloryt rynku.
     if (cena >= 400000) wiadomosc(s, `💬 Transfer: ${kand.imie} ${kand.nazwisko} (${Math.floor(kand.umiej)}) z ${seller.nazwa} do ${buyer.nazwa} za ${zl(cena)}.`);
   }
   // Wolni transferzy — kilka klubów AI dobiera z rynku wolnych.
   for (let i = 0; i < losInt(3, 8) && s.wolni.length; i++) {
-    const buyer = kluby.filter((k) => k.zawodnicy.length < 22)[losInt(0, Math.max(0, kluby.length - 1))];
+    const chetni = kluby.filter((k) => k.zawodnicy.length < 22);
+    const buyer = chetni[losInt(0, Math.max(0, chetni.length - 1))];
     if (!buyer) break;
-    const idx = s.wolni.findIndex((id) => { const z = s.zawodnicy[id]; return z && z.umiej >= zakresUmiej(buyer.poziom)[0] - 6; });
+    const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
+    const idx = s.wolni.findIndex((id) => { const z = s.zawodnicy[id]; return z && !z.klubId && !z.test && !wNeg.has(id) && z.umiej >= zakresUmiej(buyer.poziom)[0] - 6; });
     if (idx < 0) continue;
     const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
     zapiszTransfer(s, z, ostatniKlub(z), buyer.nazwa, "wolny");
     z.klubId = buyer.id; buyer.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, buyer.poziom); przejscieDoKlubu(s, z, buyer.nazwa);
-    const uzyte = new Set(buyer.zawodnicy.map((x) => s.zawodnicy[x].numer).filter((nn) => nn > 0));
-    let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n;
+    z.kontraktTyp = kontraktTyp(buyer.poziom); z.kontraktDo = s.sezon + dlugoscKontraktu(buyer.poziom, false, z.wiek);
+    nadajNumerNowemu(s, buyer, z);
   }
 }
 
@@ -3137,7 +3143,8 @@ export function cenaKupna(s: StanGry, zawodnikId: string): number {
   if (!z.klubId) return 0; // wolny zawodnik
   if (z.kontraktTyp === "amator") return 0; // amatorzy zmieniają kluby bez kwot
   const lata = latDoKonca(s, z);
-  const wsp = lata <= 0 ? 0 : lata === 1 ? 0.35 : lata === 2 ? 0.7 : lata === 3 ? 1.05 : 1.3;
+  // ostatni rok umowy: latem (cały sezon przed nim) ~20% wartości, zimą ~10% — za darmo dopiero po wygaśnięciu (Bosman)
+  const wsp = lata < 0 ? 0 : lata === 0 ? (s.kolejka >= Math.ceil(ileKolejek(s) / 2) ? 0.1 : 0.2) : lata === 1 ? 0.35 : lata === 2 ? 0.7 : lata === 3 ? 1.05 : 1.3;
   return Math.round((wartosc(z) * wsp) / 100) * 100;
 }
 
@@ -3449,7 +3456,7 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   z.klubId = moj.id;
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa); zapiszTransfer(s, z, parent.nazwa, moj.nazwa, "wypozyczenie", oplata);
-  { const uzyte = new Set(moj.zawodnicy.map((x) => s.zawodnicy[x].numer)); let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n; }
+  nadajNumerNowemu(s, moj, z);
   const dop = z.doplataMacierzystego ? `, ${parent.nazwa} dopłaca ${zl(z.doplataMacierzystego)}/kol. do pensji` : "";
   wiadomosc(s, `Wypożyczono ${z.imie} ${z.nazwisko} z ${parent.nazwa} do końca sezonu${oplata ? ` (opłata ${zl(oplata)})` : ""}${dop}.`);
   return null;
@@ -3464,7 +3471,7 @@ export function wypozyczNaZewnatrz(s: StanGry, zawodnikId: string): string | nul
   if (z.macierzysty) return "Tego zawodnika sam masz na wypożyczeniu — nie możesz go podnająć.";
   if (moj.zawodnicy.length <= 15) return "Za mała kadra, żeby wypożyczać (min 15).";
   // Klub docelowy: najchętniej mniejszy (niższa liga), z miejscem w kadrze.
-  const kandydaci = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== moj.id && k.zawodnicy.length < 24);
+  const kandydaci = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== moj.id && k.rezerwaDla !== moj.id && k.zawodnicy.length < 24);
   const cel = kandydaci.filter((k) => k.poziom > moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
     ?? kandydaci.filter((k) => k.poziom >= moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
     ?? kandydaci[0];
@@ -3481,10 +3488,18 @@ export function wypozyczNaZewnatrz(s: StanGry, zawodnikId: string): string | nul
   s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id);
   if (s.kapitan === z.id) s.kapitan = null;
   z.klubId = cel.id;
+  uzupelnijSkladPoOdejsciu(s);
   cel.zawodnicy.push(z.id); przejscieDoKlubu(s, z, cel.nazwa); zapiszTransfer(s, z, moj.nazwa, cel.nazwa, "wypozyczenie");
   const dop = z.doplataMacierzystego ? ` (dopłacasz ${zl(z.doplataMacierzystego)}/kol. do pensji)` : "";
   wiadomosc(s, `${z.imie} ${z.nazwisko} wypożyczony do ${cel.nazwa}${cel.poziom > moj.poziom ? " (niższa liga)" : ""} na sezon${dop} — będzie grał i się rozwijał.`);
   return null;
+}
+
+/** Po odejściu zawodnika w trakcie tygodnia: dopełnij jedenastkę (bez czekania na przygotowanie kolejki). */
+function uzupelnijSkladPoOdejsciu(s: StanGry) {
+  const moj = s.kluby[s.mojKlub];
+  s.taktyka.sklad = s.taktyka.sklad.filter((id) => moj.zawodnicy.includes(id));
+  if (s.taktyka.sklad.length !== 11) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = false; }
 }
 
 /** Powrót jednego zawodnika z wypożyczenia do klubu macierzystego (przywraca pensję, numer, rozwój). */
@@ -3510,8 +3525,7 @@ function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
   if (!wrocDo.zawodnicy.includes(z.id)) wrocDo.zawodnicy.push(z.id);
   z.macierzysty = undefined;
   z.wypozyczenieDo = undefined;
-  const uzyte = new Set(wrocDo.zawodnicy.map((x) => s.zawodnicy[x].numer).filter((n) => n > 0));
-  let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n;
+  nadajNumerNowemu(s, wrocDo, z);
   if (wrocDo.id === s.mojKlub) przejscieDoKlubu(s, z, wrocDo.nazwa);
 }
 
@@ -3523,7 +3537,8 @@ function zakonczWypozyczenia(s: StanGry) {
     if (z.wykup?.obowiazek && z.klubId === s.mojKlub) { const b = wykupZWypozyczenia(s, z.id); if (!b) continue; wiadomosc(s, `⚠ Obowiązkowy wykup ${z.imie} ${z.nazwisko} nieudany: ${b}`); }
     if (z.wykup && z.klubId === s.mojKlub) { wiadomosc(s, `🔁 Nie skorzystałeś z opcji wykupu ${z.imie} ${z.nazwisko} — wraca do klubu macierzystego.`); z.wykup = undefined; }
     wrocZWypozyczenia(s, z);
-    if (moj) wiadomosc(s, `${z.imie} ${z.nazwisko} wrócił z wypożyczenia.`);
+    if (moj) { const n = s.kluby[s.mojKlub].zawodnicy.length; wiadomosc(s, `${z.imie} ${z.nazwisko} wrócił z wypożyczenia.${n > 26 ? ` ⚠ Kadra ${n}/26 — przed startem rozgrywek zwolnij, sprzedaj albo wypożycz zawodnika (limit zgłoszenia).` : ""}`); }
+    else if (s.kapitan === z.id) s.kapitan = null;
   }
 }
 
@@ -3537,6 +3552,7 @@ export function zakonczWypozyczenieTeraz(s: StanGry, zawodnikId: string): string
   if (moje && s.kluby[s.mojKlub].zawodnicy.length >= 26) return "Kadra jest pełna (max 26) — zrób miejsce przed powrotem.";
   const docelowy = moje ? s.kluby[s.mojKlub].nazwa : (z.macierzysty ? s.kluby[z.macierzysty].nazwa : "klub macierzysty");
   wrocZWypozyczenia(s, z);
+  if (uCiebie) { s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null; uzupelnijSkladPoOdejsciu(s); }
   wiadomosc(s, moje
     ? `${z.imie} ${z.nazwisko} odwołany z wypożyczenia i wraca do Was.`
     : `${z.imie} ${z.nazwisko} wraca wcześniej do ${docelowy} — zakończyłeś wypożyczenie.`);
@@ -3603,8 +3619,9 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   const wolny = !z.klubId;
   const raty = Math.max(1, Math.min(4, o.ratySezony ?? 1));
 
-  // ——— Etap 1: klub sprzedający (tylko gdy zawodnik ma klub i nie jest amatorem) ———
-  if (z.klubId && z.kontraktTyp !== "amator") {
+  if (z.macierzysty) return { ok: false, etap: "klub", powod: `${z.imie} ${z.nazwisko} jest tylko wypożyczony — negocjuj z klubem macierzystym po powrocie.` };
+  // ——— Etap 1: klub sprzedający (tylko gdy zawodnik ma klub i nie jest amatorem; pominięty, gdy kwota już uzgodniona) ———
+  if (z.klubId && z.kontraktTyp !== "amator" && !opc.uzgodnione) {
     const stary = s.kluby[z.klubId];
     if (stary.zawodnicy.length <= 16) return { ok: false, etap: "klub", powod: `${stary.nazwa} nie sprzeda — ma za małą kadrę.` };
     const asking = cenaWywolawcza(s, zawodnikId);
@@ -3648,9 +3665,11 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
       const perSezon = Math.round(reszta / (raty - 1) / 100) * 100;
       moj.raty = [...(moj.raty ?? []), { kwota: perSezon, sezonow: raty - 1 }];
     }
-  } else if (wolny) {
-    s.wolni = s.wolni.filter((x) => x !== z.id);
+  } else if (z.klubId && s.kluby[z.klubId]) {
+    // amator z innego klubu (karta zawodnika amatora — bez kwoty odstępnego): zawsze znika z kadry dotychczasowego klubu
+    const stary = s.kluby[z.klubId]; stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
   }
+  s.wolni = s.wolni.filter((x) => x !== z.id);
   { const st = z.klubId && z.kontraktTyp !== "amator" ? s.kluby[z.klubId] : undefined; zapiszTransfer(s, z, st?.nazwa ?? (z.klubId ? s.kluby[z.klubId]?.nazwa : ostatniKlub(z)), moj.nazwa, st && o.kwota > 0 ? "kupno" : (z as { _umowaWstepna?: boolean })._umowaWstepna ? "umowaWstepna" : "wolny", st ? o.kwota : undefined); }
   moj.kasa -= terazRazem;
   z.klubId = moj.id;
@@ -3661,7 +3680,7 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   if (!z.agent && maAgenta(moj.poziom)) z.agent = losujAgenta(moj.poziom);
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);
-  { const uzyte = new Set(moj.zawodnicy.map((x) => s.zawodnicy[x].numer)); let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n; }
+  nadajNumerNowemu(s, moj, z);
   const czScheme = wolny ? `wolny transfer${premia ? `, premia ${zl(premia)}` : ""}` : raty > 1 ? `${zl(o.kwota)} w ${raty} ratach` : `za ${zl(o.kwota)}`;
   const dod = [(o.odsprzedazProc ?? 0) > 0 ? `odsprzedaż ${o.odsprzedazProc}%` : "", (o.klauzula ?? 0) > 0 ? `klauzula ${zl(o.klauzula!)}` : ""].filter(Boolean).join(", ");
   wiadomosc(s, `✍️ Transfer dobity: ${z.imie} ${z.nazwisko} (${z.poz}) — ${czScheme}, pensja ${zl(o.pensja)}/kol., umowa do ${z.kontraktDo}${dod ? ` (${dod})` : ""}${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}.`);
@@ -3771,7 +3790,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
   if (!z.agent && maAgenta(moj.poziom)) z.agent = losujAgenta(moj.poziom); // u zawodowców pojawia się agent
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);
-  { const uzyte = new Set(moj.zawodnicy.map((x) => s.zawodnicy[x].numer)); let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n; }
+  nadajNumerNowemu(s, moj, z);
   const jak = wolny ? `wolny transfer${pozaOknem ? " (poza oknem — dozwolone dla wolnych zawodników)" : ""}${premia ? `, premia za podpis ${zl(premia)}` : ""}` : `za ${zl(cena)}`;
   wiadomosc(s, `Podpisano ${z.imie} ${z.nazwisko} (${z.poz}, ${NAZWA_KONTRAKTU[z.kontraktTyp]}, do ${z.kontraktDo}) — ${jak}, pensja ${zl(pensja)}/kolejkę${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}.`);
   return null;
@@ -3806,7 +3825,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
   if (!z.agent && maAgenta(moj.poziom)) z.agent = losujAgenta(moj.poziom);
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);
-  { const uzyte = new Set(moj.zawodnicy.map((x) => s.zawodnicy[x].numer)); let n = z.poz === "BR" ? 1 : 2; while (uzyte.has(n) && n < 99) n++; z.numer = n; }
+  nadajNumerNowemu(s, moj, z);
   wiadomosc(s, `💸 Aktywowano klauzulę wykupu ${z.imie} ${z.nazwisko} (${zl(kwota)}) — dołącza z ${stary.nazwa}, pensja ${zl(pensja)}/kolejkę.`);
   return null;
 }
@@ -3816,6 +3835,7 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
   const moj = s.kluby[s.mojKlub];
   const z = s.zawodnicy[zawodnikId];
   if (z.klubId !== moj.id) return "To nie jest Twój zawodnik.";
+  if (z.macierzysty) return `${z.nazwisko} jest u Was tylko na wypożyczeniu — kontrakt przedłuża klub macierzysty.`;
   const nowaPensja = zadaniePlacowe(s, z, moj.poziom);
   const premia = premiaPodpisu(nowaPensja);
   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
@@ -3825,7 +3845,7 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
     return `Nowa pensja (${zl(nowaPensja)}/kolejkę) rozwali budżet.`;
   moj.kasa -= premia + prowizja;
   z.pensja = nowaPensja;
-  z.kontraktDo = Math.max(z.kontraktDo, s.sezon) + dlug;
+  z.kontraktDo = s.sezon + Math.min(z.wiek < 18 ? 3 : 5, dlug); // nowa umowa od teraz (maks. 5 lat, U-18: 3 — FIFA art. 18)
   // Bonus lojalnościowy: przedłużenie poprawia morale (zwłaszcza młodych i chcących zostać).
   z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7));
   z.prosiOTransfer = false;
@@ -3839,6 +3859,8 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   const moj = s.kluby[s.mojKlub];
   if (moj.zawodnicy.length <= 14) return "Za mała kadra, żeby sprzedawać (min 14).";
   const z = s.zawodnicy[o.zawodnikId];
+  if (!z || z.klubId !== moj.id || !moj.zawodnicy.includes(z.id)) { s.oferty.splice(idx, 1); return "Oferta nieaktualna — zawodnik nie jest już w Twoim klubie."; }
+  if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
   if (z.macierzysty) return `${z.nazwisko} jest u Was na wypożyczeniu — nie możesz go sprzedać.`;
   const ulubiony = ulubieniecTrybun(s, z, moj.id); // wychowanek-ulubieniec → sprzedaż rozgniewa trybuny
   const kupiec = s.kluby[o.klubId];

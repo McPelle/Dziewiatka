@@ -75,7 +75,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                         const odp = propozycjaSparingu(s, id, data, uSiebie);
                         if (!odp.ok) { setKom(`❌ ${odp.powod}`); return; }
                         if (odp.oplata && moj.kasa < odp.oplata) { setKom(`${r.nazwa} chce ${odp.oplata.toLocaleString("pl")} zł gaży — brakuje pieniędzy.`); return; }
-                        const b = zaplanuj(s, data, { rodzaj: "sparing", rywal: r.nazwa, rywalId: id, uSiebie, graja }, dzis);
+                        const b = zaplanuj(s, data, { rodzaj: "sparing", rywal: r.nazwa, rywalId: id, uSiebie, graja, oplata: odp.oplata || undefined }, dzis);
                         if (!b && odp.oplata) moj.kasa -= odp.oplata;
                         setKom(b ?? `✅ ${odp.powod}`); setRodzaj(null); odswiez();
                       };

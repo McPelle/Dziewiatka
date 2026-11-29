@@ -33,7 +33,7 @@ function szerokosc(obs: number, skaut: number): number {
 }
 function ustawBand(z: Zawodnik, obs: number, skaut: number) {
   const w = szerokosc(obs, skaut);
-  z.test = { do: z.test?.do ?? 0, obs, min: klamp(z.umiej - w), max: klamp(z.umiej + w), werdykt: werdyktTekst(z, w) };
+  z.test = { do: z.test?.do ?? 0, sezon: z.test?.sezon, obs, min: klamp(z.umiej - w), max: klamp(z.umiej + w), werdykt: werdyktTekst(z, w) };
 }
 function werdyktTekst(z: Zawodnik, w: number): string {
   if (w > 5) return "za wcześnie na ocenę";
@@ -89,10 +89,12 @@ export function wezNaTesty(s: StanGry, id: string): string | null {
   if (ileTestowanych(s) >= limitTestow(s)) return `Limit testowanych (${limitTestow(s)}). Zatrudnij skauta albo zakończ inny test.`;
   const z = s.zawodnicy[id];
   if (!z || !(s.testRynek ?? []).includes(id)) return "Ten zawodnik nie jest już dostępny na testy.";
+  if (z.klubId) return `${z.imie} ${z.nazwisko} ma już klub.`;
   s.testRynek = (s.testRynek ?? []).filter((x) => x !== id);
+  s.wolni = s.wolni.filter((x) => x !== id); // na testach u Ciebie — inne kluby go nie podpiszą w tym czasie
   s.kluby[s.mojKlub].testowani = [...(s.kluby[s.mojKlub].testowani ?? []), id];
   const skaut = poziomSztabu(s, "skaut");
-  z.test = { do: s.kolejka + losInt(8, 12), obs: 0, min: klamp(z.umiej - szerokosc(0, skaut)), max: klamp(z.umiej + szerokosc(0, skaut)), werdykt: werdyktTekst(z, szerokosc(0, skaut)) };
+  z.test = { do: s.kolejka + losInt(8, 12), sezon: s.sezon, obs: 0, min: klamp(z.umiej - szerokosc(0, skaut)), max: klamp(z.umiej + szerokosc(0, skaut)), werdykt: werdyktTekst(z, szerokosc(0, skaut)) };
   wiad(s, `🧪 ${z.imie} ${z.nazwisko} (${z.poz}, ${z.wiek} l.) dołączył na testy — ocenisz go przez ~${z.test.do - s.kolejka} kolejek treningów i gier.`);
   return null;
 }
@@ -109,10 +111,10 @@ export function rozwojTestow(s: StanGry): void {
     const doKol = z.test.do;
     ustawBand(z, z.test.obs, skaut);
     if (s.kolejka === doKol) wiad(s, `🧪 Testy ${z.imie} ${z.nazwisko} dobiegły końca — zdecyduj: podpisać czy odesłać. ${raportTestu(z)}`);
-    else if (s.kolejka > z.test.do + 4 && !(s.negocjacje ?? []).some((n) => n.zawodnikId === id && n.etap !== "zakonczona" && n.etap !== "zerwana")) { // zwłoka = zawodnik szuka klubu gdzie indziej
+    else if (((z.test.sezon ?? s.sezon) !== s.sezon || s.kolejka > z.test.do + 4) && !(s.negocjacje ?? []).some((n) => n.zawodnikId === id && n.etap !== "zakonczona" && n.etap !== "zerwana")) { // zwłoka = zawodnik szuka klubu gdzie indziej
       moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
       z.test = undefined;
-      s.wolni.push(id);
+      if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id);
       wiad(s, `${z.imie} ${z.nazwisko} zakończył testy bez decyzji i odszedł wolny — inny klub może go wziąć.`);
     }
   }
@@ -140,7 +142,7 @@ export function odeslijZTestow(s: StanGry, id: string): void {
   if (!(moj.testowani ?? []).includes(id)) return;
   moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
   const z = s.zawodnicy[id];
-  if (z) { z.test = undefined; z.klubId = null; if (!s.wolni.includes(id)) s.wolni.push(id); }
+  if (z) { z.test = undefined; if (!z.klubId) { if (!s.wolni.includes(id)) s.wolni.push(id); } }
 }
 
 /** Sprząta pulę rynku testów (gdy okno zamknięte) — kandydaci wracają na rynek wolnych. */
