@@ -193,3 +193,44 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   }
   return out;
 }
+
+// ═══════════ Partia 3: boisko, przygotowania, region, amatorzy ═══════════
+/** Okrzyki i powiedzonka kibiców wg regionu (koloryt relacji po wygranej). */
+const GWARA: Record<string, string[]> = {
+  SLA: ["„Ale to była gra, pieronie!”", "„Grubo zagrali, jak na grubie!”"],
+  MZPN: ["„Ale bajtle dziś pograły!”", "„Hej, górale, jak żeście grali!”"],
+  POM: ["„Ale to było tęgie granie!”", "„Kaszuby górą!”"],
+  ZZPN: ["„Pomorze Zachodnie walczy do końca!”"],
+  POD: ["„Ot, jak nasze zagrali!”"],
+  WM: ["„Mazury górą!”"],
+  KP: ["„Kujawy grają, Kujawy wygrywają!”"],
+  LUB: ["„Lubuskie się nie poddaje!”"],
+  OPO: ["„Opolanie, nie odpuszczajcie!”"],
+  DOL: ["„Dolny Śląsk na tak!”"],
+};
+export function tydzienRealiow3(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = moj(s); if (!k) return out;
+  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[s.kolejka]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const moje = wynik ? (wynik.dom === k.id ? wynik.gd : wynik.gg) : 0, ich = wynik ? (wynik.dom === k.id ? wynik.gg : wynik.gd) : 0;
+  // #75 Gwara/koloryt regionu po zwycięstwie u siebie (rzadko, by nie nużyło).
+  if (wynik && wynik.dom === k.id && moje > ich && szansa(0.12)) out.push(`🗣 Z trybun po końcowym gwizdku: ${wybierz(GWARA[z.kod] ?? ["„Brawo!”"])}`);
+  // #16 Stan murawy: naturalna trawa jesienią grząska, wczesną wiosną nierówna — więcej urazów, gra „po ziemi" trudniejsza.
+  if (k.murawa === "naturalna" && (r === pol - 2 || r === pol + 1)) {
+    const x = kadra(s).filter((y) => y.kontuzja === 0)[0];
+    if (x && szansa(0.25)) { x.kontuzja = 1; out.push(`🌧 Grząskie, rozjeżdżone boisko — ${x.imie} ${x.nazwisko} skręcił kostkę na nierównej murawie (1 kol.). Zarząd myśli o drenażu albo sztucznej nawierzchni.`); }
+    else out.push(`🌧 ${r < pol ? "Jesienne deszcze" : "Roztopy"}: murawa grząska i nierówna — trudniej o szybką grę po ziemi.`);
+  }
+  // #76 Boisko przy remizie i szatnia w kontenerze (klasy B/C): drobne naprawy po sezonie zimowym.
+  if (k.poziom >= 8 && r === pol) { const kw = losInt(300, 1200); k.kasa -= kw; out.push(`🔧 Wiosenne porządki: naprawa siatek, malowanie linii i nowe zamki w kontenerze-szatni przy boisku — ${zl(kw)} (pomagają strażacy z OSP i rodzice).`); }
+  // #50 Badania wydolnościowe na starcie przygotowań (od IV ligi w górę): plan indywidualny, mniej urazów przeciążeniowych.
+  if (r === 0 && k.poziom <= 5) { const kw = kadra(s).length * (k.poziom <= 3 ? 400 : 120); k.kasa -= kw; for (const x of kadra(s)) x.kondycja = Math.min(100, x.kondycja + 2); out.push(`🧪 Badania wydolnościowe (VO2max, test szybkościowy) dla całej kadry — ${zl(kw)}. Sztab ustawia indywidualne obciążenia.`); }
+  // #1 Amatorzy (klasy A–C): po sezonie część zawodników odchodzi do innych klubów (deklaracja gry amatora — bez kwoty odstępnego).
+  if (r === n - 1 && k.poziom >= 7 && k.zawodnicy.length > 18) {
+    const odch = kadra(s).filter((x) => x.kontraktTyp === "amator" && x.wiek >= 22 && x.morale < 45 && x.id !== s.kapitan).slice(0, 1);
+    for (const x of odch) { k.zawodnicy = k.zawodnicy.filter((id) => id !== x.id); s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== x.id); x.klubId = null; if (!s.wolni.includes(x.id)) s.wolni.push(x.id); out.push(`👋 ${x.imie} ${x.nazwisko} (amator, mało grał) zgłasza odejście po sezonie — jako amator może zmienić klub bez kwoty odstępnego.`); }
+  }
+  return out;
+}

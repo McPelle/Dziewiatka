@@ -1,5 +1,5 @@
 import { dwumecz, opisWyniku, rozstrzygnij } from "./rozstrzygniecie";
-import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2 } from "./realia";
+import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
@@ -1155,7 +1155,8 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRegionu(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of realiaNizszychLig(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow(s, r, ileKolejek(s))) wiadomosc(s, w);
-  for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
+  for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
+  for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
   { // wędrująca oprawa z orłami — po stadionach scen kibicowskich (przez zgody)

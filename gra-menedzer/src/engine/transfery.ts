@@ -1,4 +1,5 @@
 import { zakazTransferow } from "./wydzialGier";
+import { narodowoscKraju } from "../data/narodowosci";
 // Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
 // oferta → odpowiedź klubu po 1–3 dniach (akceptacja / kontra / odmowa / konkurencja) → negocjacje z zawodnikiem lub agentem
 // (pensja, długość, premia za podpis, premie za gole i występy, klauzula, obiecana rola) → badania medyczne →
@@ -207,7 +208,12 @@ export function przetworzNegocjacje(s: StanGry) {
     } else if (n.etap === "medyczne") {
       if (n.uraz) continue;
       if (szansa(0.05)) { n.uraz = true; n.odpowiedz = dzis + 1e9; n.dziennik.push("🩺 Badania wykazały uraz — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij."); wiad(s, `🩺 Badania medyczne ${nazwa(s, z)} wykazały uraz — decyzja w Transfery → Negocjacje.`); continue; }
-      n.etap = "rejestracja"; n.odpowiedz = dzis + 1; n.dziennik.push("🩺 Badania medyczne OK. Jutro rejestracja w Extranecie PZPN.");
+      { // zawodnik spoza UE: zezwolenie na pracę (wojewoda) i certyfikat ITC z FIFA TMS — kilka dni dłużej
+        const spozaUE = !!z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue;
+        const zagr = !!z.kraj && z.kraj !== "Polska";
+        n.etap = "rejestracja"; n.odpowiedz = dzis + (spozaUE ? losInt(5, 9) : zagr ? losInt(2, 3) : 1);
+        n.dziennik.push(spozaUE ? `🩺 Badania OK. Wniosek o zezwolenie na pracę i certyfikat ITC (FIFA TMS) — rejestracja za ${n.odpowiedz - dzis} dni.` : zagr ? `🩺 Badania OK. Czekamy na certyfikat ITC z federacji macierzystej (${n.odpowiedz - dzis} dni).` : "🩺 Badania medyczne OK. Jutro rejestracja w Extranecie PZPN.");
+      }
     } else if (n.etap === "rejestracja") {
       const p = n.propozycja!;
       const r = negocjujTransfer(s, z.id, { ...n.oferta, pensja: p.pensja, lata: p.lata, premia: p.premia, klauzula: p.klauzula || undefined }, { uzgodnione: true }); // warunki już uzgodnione z zawodnikiem/agentem
