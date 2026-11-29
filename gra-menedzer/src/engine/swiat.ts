@@ -803,6 +803,7 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
   for (const id of liga.kluby) t[id] = { klubId: id, m: 0, w: 0, r: 0, p: 0, bz: 0, bs: 0, pkt: 0, forma: [] };
   for (const kolejka of liga.wyniki) {
     for (const w of kolejka) {
+      if (w.anulowany) continue; // drużyna wycofana w rundzie jesiennej — wyniki anulowane (regulamin ZPN)
       const d = t[w.dom];
       const g = t[w.gosc];
       if (!d || !g) continue;

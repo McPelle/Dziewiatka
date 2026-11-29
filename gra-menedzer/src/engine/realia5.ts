@@ -449,3 +449,97 @@ export function tydzienListy2h(s: StanGry, r: number, n: number): string[] {
   return out;
 }
 function jestDerbyLok(s: StanGry, a: string, b: string): boolean { const ka = s.kluby[a], kb = s.kluby[b]; return !!ka && !!kb && (RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === ka.nazwa && x.b === kb.nazwa) || (x.b === ka.nazwa && x.a === kb.nazwa)))); }
+
+// ——— Partia 9: rozgrywki, boisko, kadra (lista 2: 13, 23, 64, 74, 81, 144, 147) ———
+type Pamiec9 = { wycof?: { id: string; sezon: number; od: number; jesien: boolean }; spiker?: number; sparing?: number };
+const pam9 = (s: StanGry): Pamiec9 => ((s as unknown as { _lista2i?: Pamiec9 })._lista2i ??= {});
+const SASIAD: Partial<Record<string, [string, string]>> = {
+  DOL: ["Czech", "czeskim"], OPO: ["Czech", "czeskim"], SLA: ["Czech", "czeskim"], MZPN: ["Słowacji", "słowackim"],
+  LUB: ["Niemiec", "niemieckim"], ZZPN: ["Niemiec", "niemieckim"], POD: ["Litwy", "litewskim"], WM: ["Litwy", "litewskim"],
+};
+
+/** Przed kolejką: #13 wypożyczony nie gra przeciw klubowi macierzystemu (standardowa klauzula umowy wypożyczenia). */
+export function przedKolejkaListy2(s: StanGry): void {
+  const k = s.kluby[s.mojKlub]; if (!k) return;
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id)); if (!liga) return;
+  const para = liga.terminarz[s.kolejka]?.find(([a, b]) => a === k.id || b === k.id); if (!para) return;
+  const rywal = para[0] === k.id ? para[1] : para[0];
+  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z?.macierzysty === rywal && !s.niedostepni[id]) s.niedostepni[id] = "wypożyczony — umowa zakazuje gry przeciw klubowi macierzystemu"; }
+  // #144 student z innego miasta (trenuje tylko w weekendy) i #147 urlop tacierzyński — klasy amatorskie
+  if (k.poziom >= 6) {
+    const kand = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && !s.niedostepni[x.id]);
+    if (szansa(0.03)) { const x = kand.find((y) => y.wiek >= 19 && y.wiek <= 24); if (x) s.niedostepni[x.id] = "kolokwium na uczelni w innym mieście"; }
+    if (szansa(0.01)) { const x = kand.find((y) => y.wiek >= 26); if (x) s.niedostepni[x.id] = "urlop tacierzyński — urodził mu się syn"; }
+  }
+}
+
+export function tydzienListy2i(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam9(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id)); if (!liga) return out;
+  const wynik = liga.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  const typ = typMojej(s);
+
+  // #23 Wycofanie drużyny w trakcie sezonu (klasy A–C): wg regulaminów ZPN — w rundzie jesiennej wyniki są anulowane,
+  // w rundzie wiosennej pozostałe mecze weryfikuje się jako walkowery 3:0 dla rywali.
+  if (!p.wycof || p.wycof.sezon !== s.sezon) {
+    if ((typ === "A" || typ === "B" || typ === "C") && (r === pol - 2 || r === pol + 3) && szansa(0.06)) {
+      const kand = liga.kluby.filter((id) => id !== k.id && !s.kluby[id]?.rezerwaDla);
+      const id = kand.length ? wybierz(kand) : undefined;
+      if (id) {
+        const jesien = r < pol; p.wycof = { id, sezon: s.sezon, od: r + 1, jesien };
+        if (jesien) for (const kol of liga.wyniki) for (const w of kol) if (w.dom === id || w.gosc === id) { w.gd = 0; w.gg = 0; w.walkower = true; w.anulowany = true; }
+        out.push(`📉 ${s.kluby[id].nazwa} wycofał się z rozgrywek (brak składu i pieniędzy). Wydział Gier ${z.skrot}: ${jesien ? "w rundzie jesiennej — wyniki z udziałem drużyny zostają anulowane, a drużyna spada w tabeli na ostatnie miejsce" : "w rundzie wiosennej — pozostałe mecze zostaną zweryfikowane jako walkowery 3:0 dla rywali"}.`);
+      }
+    }
+  }
+  if (p.wycof?.sezon === s.sezon && r >= p.wycof.od) {
+    const id = p.wycof.id;
+    for (const w of liga.wyniki[r] ?? []) if (w.dom === id || w.gosc === id) {
+      if (p.wycof.jesien) { w.gd = 0; w.gg = 0; w.anulowany = true; }
+      else { w.gd = w.dom === id ? 0 : 3; w.gg = w.dom === id ? 3 : 0; }
+      w.walkower = true;
+    }
+  }
+
+  // #64 Spiker i oprawa muzyczna na stadionie (od IV ligi w górę).
+  if (r === 0 && k.poziom <= 5 && p.spiker !== s.sezon) { p.spiker = s.sezon; const kw = k.poziom <= 3 ? 12000 : 2500; k.kasa -= kw; out.push(`🎙 Spiker i nagłośnienie na sezon (zapowiedzi składów, muzyka po golach, hymn klubu): ${zl(kw)}.`); }
+  // #74 Delegat meczowy ZPN/PZPN na meczu podwyższonego ryzyka (u siebie) — koszt delegacji pokrywa gospodarz.
+  if (uSiebie && wynik) { const ryw = s.kluby[wynik.gosc]; if (ryw && RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === k.nazwa && x.b === ryw.nazwa) || (x.b === k.nazwa && x.a === ryw.nazwa)))) { const kw = k.poziom <= 3 ? 1200 : 450; k.kasa -= kw; out.push(`🧾 Mecz podwyższonego ryzyka: ${k.poziom <= 3 ? "PZPN" : z.skrot} wyznaczył delegata meczowego (koszt delegacji ${zl(kw)} po stronie gospodarza).`); } }
+  // #81 Sparing z klubem zza granicy w okresie przygotowawczym (województwa przygraniczne).
+  const sas = SASIAD[z.kod];
+  if (sas && r === pol - 1 && p.sparing !== s.sezon && k.poziom >= 3 && k.poziom <= 7 && szansa(0.35)) { p.sparing = s.sezon; out.push(`🌐 W przerwie zimowej zaplanowano sparing z klubem z ${sas[0]} (po ${sas[1]} stronie granicy) — wymiana doświadczeń i inny styl gry.`); }
+  return out;
+}
+
+// ——— Partia 10: finanse po sezonie i licencje (lista 2: 116, 126, 198) ———
+type Pamiec10 = { poSez?: number; lic?: number[] };
+const pam10 = (s: StanGry): Pamiec10 => ((s as unknown as { _lista2j?: Pamiec10 })._lista2j ??= {});
+
+export function tydzienListy2j(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam10(s); const pol = Math.ceil(n / 2);
+  const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const ost = s.historia?.[s.historia.length - 1];
+  if (r === 0 && p.poSez !== s.sezon && ost && ost.sezon === s.sezon - 1) {
+    p.poSez = s.sezon;
+    // #116 Kara umowna / obniżka kwoty sponsorskiej po spadku (klauzula ligowa w umowie sponsorskiej).
+    if (ost.wynik === "spadek") { const kw = Math.round((k.poziom <= 3 ? 150000 : k.poziom <= 5 ? 15000 : 2500) / 100) * 100; k.kasa -= kw; out.push(`📉 Klauzula ligowa w umowie sponsorskiej: po spadku sponsor główny obniża kwotę na sezon o ${zl(kw)}.`); }
+    // #126 Premie za awans zapisane w kontraktach — wypłata po sezonie (zawodowcy i półprofesjonaliści).
+    if (ost.wynik === "awans" || ost.wynik === "mistrz") {
+      const upr = kadra.filter((x) => x.kontraktTyp !== "amator");
+      const kw = upr.reduce((a, x) => a + Math.round(x.pensja * 3), 0);
+      if (kw > 0) { k.kasa -= kw; for (const x of upr) x.morale = Math.min(100, x.morale + 4); out.push(`💰 Premie za awans zapisane w kontraktach (${upr.length} zawodników, równowartość 3 pensji): ${zl(kw)}.`); }
+      else if (kadra.length) { const kw2 = Math.min(kadra.length, 20) * 150; k.kasa -= kw2; out.push(`🍺 Amatorzy nie mają premii w umowach — zarząd ufundował wyjazd integracyjny za awans (${zl(kw2)}).`); }
+    }
+  }
+  // #198 Kalendarz licencyjny / zgłoszeniowy (szczebel centralny: licencja PZPN; niżej: zgłoszenie do rozgrywek ZPN).
+  const terminy: [number, string][] = k.poziom <= 4
+    ? [[pol + 1, "termin złożenia wniosku licencyjnego (Podręcznik Licencyjny PZPN) — dokumenty prawne, finansowe, infrastrukturalne i kadrowe"], [n - 4, "decyzje Komisji ds. Licencji Klubowych I instancji — ewentualne odwołanie w ciągu 7 dni"], [n - 1, "przegląd stadionu przed nowym sezonem (kryteria infrastrukturalne)"]]
+    : [[n - 3, "zgłoszenie drużyny do rozgrywek na nowy sezon (Extranet) i opłata wpisowego"], [n - 1, "aktualne badania lekarskie zawodników na nowy sezon"]];
+  for (const [rr, txt] of terminy) if (r === rr - 1 && !(p.lic ?? []).includes(s.sezon * 100 + rr)) { (p.lic ??= []).push(s.sezon * 100 + rr); out.push(`📅 Przypomnienie: za tydzień ${txt}.`); }
+  return out;
+}

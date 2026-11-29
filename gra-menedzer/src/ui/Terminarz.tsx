@@ -41,7 +41,7 @@ export function Terminarz({ s }: { s: StanGry }) {
             <View style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.9 : 0.6 }]}>
               <Text style={[st.maly, { width: 24 }]}>{r + 1}.</Text>
               <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 14, textAlign: "right" }]}>{dom.nazwa}</Text>
-              <Text style={{ color: kolor, fontWeight: "800", width: 52, textAlign: "center" }}>{wynik ? `${wynik.gd}:${wynik.gg}` : r === s.kolejka ? "▶" : "–"}</Text>
+              <Text style={{ color: kolor, fontWeight: "800", width: 52, textAlign: "center" }}>{wynik ? (wynik.anulowany ? "anul." : `${wynik.gd}:${wynik.gg}${wynik.walkower ? " vo" : ""}`) : r === s.kolejka ? "▶" : "–"}</Text>
               <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 14 }]}>{gosc.nazwa}</Text>
             </View>
             </React.Fragment>
