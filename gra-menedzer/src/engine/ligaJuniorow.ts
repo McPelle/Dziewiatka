@@ -2,7 +2,7 @@
 // wzorowane na realiach (Pomorska/Małopolska Liga Juniorów + Puchar ZPN Juniorów). Zgodnie z PZPN kluby od
 // klasy A wzwyż mają zespoły juniorskie — uczestnikami są kluby Twojego szczebla (bez najniższej klasy B).
 // Twój zespół wystawia realny skład akademii; rywale — siła z renomy i akademii klubu.
-import { los, poisson, szansa, tasuj, wybierzWazone } from "./losuj";
+import { los, poisson, szansa, tasuj, wybierzWazone, odm } from "./losuj";
 import { zakresUmiej } from "./swiat";
 import { skladJun } from "./juniorzy";
 import type { KatJun, LigaJun, PucharJun, StanGry, WierszJun, WynikJun, Zawodnik } from "./types";
@@ -259,7 +259,7 @@ function juniorMiesiaca(s: StanGry, kat: KatJun) {
   if (!xi.length) return;
   const z = xi.sort((a, b) => b.jun!.oc / b.jun!.m - a.jun!.oc / a.jun!.m)[0];
   z.morale = Math.min(100, z.morale + 6);
-  s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${z.imie} ${z.nazwisko} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1)}, ${z.jun!.g} goli, ${z.jun!.a} asyst. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}"` });
+  s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${z.imie} ${z.nazwisko} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1)}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}"` });
 }
 /** Raport trenera akademii: najwięksi talenci kategorii z oceną perspektyw. */
 export function raportAkademii(s: StanGry, kat: KatJun): { id: string; tekst: string }[] {

@@ -28,7 +28,7 @@ const POWODY = [
   { p: "nie był uprawniony do gry — brak potwierdzenia w Extranecie", pr: 0.7 },
   { p: "wpisany do protokołu pod innym nazwiskiem", pr: 0.45 },
   { p: "pauzował za czerwoną kartkę z rezerw, a zagrał w pierwszym zespole", pr: 0.6 },
-  { p: "przekroczono limit zawodników spoza UE", pr: 0.65 },
+  { p: "zagrał, choć drużyna przekroczyła limit zawodników spoza UE", pr: 0.65 },
   { p: "zgłoszony po terminie okna transferowego", pr: 0.55 },
   { p: "bez ważnych badań lekarskich", pr: 0.5 },
 ];

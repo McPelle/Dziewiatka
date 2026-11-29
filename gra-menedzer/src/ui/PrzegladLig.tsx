@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { odm } from "../engine/losuj";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SCIEZKI } from "../data/sciezki";
 import type { KlubDane } from "../data/kluby";
@@ -108,7 +109,7 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
         <Text style={[st.naglowek, { marginTop: 12 }]}>Betclic 3. Liga</Text>
         {kat.trzecia.map((l) => <Wiersz key={l.nazwa} tytul={l.nazwa} pod={`${l.kluby.length} klubów${zyjaca(l) ? " ★ Twoja grupa" : ""}`} onPress={() => idz({ t: "liga", l })} />)}
         <Text style={[st.naglowek, { marginTop: 12 }]}>Województwa — IV liga → klasa B</Text>
-        {WOJ.filter((x) => kat.woj[x]).map((x) => <Wiersz key={x} tytul={WOJ_ETYK[x]} pod={`${Object.values(kat.woj[x]).flat().length} lig`} onPress={() => idz({ t: "woj", w: x })} />)}
+        {WOJ.filter((x) => kat.woj[x]).map((x) => <Wiersz key={x} tytul={WOJ_ETYK[x]} pod={odm(Object.values(kat.woj[x]).flat().length, "liga", "ligi", "lig")} onPress={() => idz({ t: "woj", w: x })} />)}
       </View>
     );
   } else if (w.t === "woj") {

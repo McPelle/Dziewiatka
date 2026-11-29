@@ -1,4 +1,5 @@
 import { dwumecz, opisWyniku, rozstrzygnij } from "./rozstrzygniecie";
+import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
 import { zakazTransferow } from "./wydzialGier";
@@ -337,6 +338,8 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   s.puchar = nowyPuchar(s);
   s.trening = "ogolny";
   rozpocznijOkres(s, "lato"); if (s.okres) { const st0 = new Date(s.okres.start); st0.setDate(st0.getDate() + s.okres.dniUrlopu); s.okres.start = st0.toISOString(); s.okres.dniUrlopu = 0; } // nowa kariera zaczyna się od okresu przygotowawczego
+  // Start kariery w okresie przygotowawczym: zdarzenia „przed meczem" z przygotowania 1. kolejki nie dotyczą jeszcze tego dnia.
+  if (s.okres) { s.konferencja = undefined; s.niedostepni = {}; if (s.extranet) s.extranet.dzis = 0; aktualizujExtranet(s); }
   zasiejAkademie(s);          // startowy skład akademii U-19/U-17
   inicjujRozgrywkiJun(s);     // ligi i puchary juniorów w regionie
   s.sponsorzy = sponsorzyStartowi(s);
@@ -410,7 +413,20 @@ export function przygotujKolejke(s: StanGry) {
     while (mlodzi() < wym) {
       const kandydat = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && liczySieJakoMlodziezowiec(z, poziom, s.sciezka) && z.poz !== "BR" && !s.taktyka.sklad.includes(z.id) && dostepny(s, z)).sort((a, b) => b.umiej - a.umiej)[0];
       const slaby = s.taktyka.sklad.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR" && !liczySieJakoMlodziezowiec(z, poziom, s.sciezka)).sort((a, b) => a.umiej - b.umiej)[0];
-      if (!kandydat || !slaby) break;
+      if (!slaby) break;
+      if (!kandydat) {
+        // brak młodzieżowca w kadrze — asystent powołuje najlepszego uprawnionego juniora z akademii (zgłoszonego do rozgrywek seniorów)
+        const mk = s.kluby[s.mojKlub];
+        const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR" && liczySieJakoMlodziezowiec(z, poziom, s.sciezka) && dostepny(s, z)).sort((a, b) => b.umiej - a.umiej)[0];
+        if (!jun || mk.zawodnicy.length >= 26) {
+          wiadomosc(s, `⚠️ Brakuje uprawnionego młodzieżowca (wymóg: ${wym}) — grozi walkower 0:3! Ściągnij młodzieżowca (transfery/akademia) albo zwolnij miejsce w kadrze dla juniora.`);
+          break;
+        }
+        mk.juniorzy = (mk.juniorzy ?? []).filter((x) => x !== jun.id); mk.zawodnicy.push(jun.id); nadajNumerNowemu(s, mk, jun);
+        s.taktyka.sklad = s.taktyka.sklad.map((id) => (id === slaby.id ? jun.id : id)); zmiana++;
+        wiadomosc(s, `🎓 Asystent: brak młodzieżowca w kadrze — z akademii do pierwszego zespołu dołącza ${jun.imie} ${jun.nazwisko} (${jun.wiek} l.) i zagra zamiast ${slaby.imie} ${slaby.nazwisko}.`);
+        continue;
+      }
       s.taktyka.sklad = s.taktyka.sklad.map((id) => (id === slaby.id ? kandydat.id : id)); zmiana++;
       wiadomosc(s, `🧑‍🏫 Asystent: w składzie zabrakło młodzieżowca (przepis PZPN) — ${kandydat.imie} ${kandydat.nazwisko} zagra zamiast ${slaby.imie} ${slaby.nazwisko}.`);
     }
@@ -1627,10 +1643,10 @@ export function kontekstTreningu(s: StanGry, z: Zawodnik) {
 }
 /** Mistrzowie grup-rodzeństwa (spoza symulowanej piramidy) awansujący do ligi poziomu i (np. mistrz IV ligi innego województwa).
  *  Klub z danych wraca do gry (albo zostaje utworzony) z kadrą na poziomie ligi. */
-function awanseZRodzenstwa(s: StanGry, i: number, n: number, extra = 0): string[] {
+function awanseZRodzenstwa(s: StanGry, i: number, n: number, extra = 0, juzDodani: string[] = []): string[] {
   const nazwaG = s.ligi[i].nazwa, nazwaD = s.ligi[i + 1].nazwa;
   const out: string[] = [];
-  const wGrze = new Set(s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa));
+  const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby), ...juzDodani].map((id) => s.kluby[id]?.nazwa)); // także kluby dodane w tym przebiegu (bez duplikatów)
   for (const grupa of rodzenstwo(nazwaG, nazwaD)) {
     const dane = klubyLigiZDanych(grupa).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
     const ile = Math.max(1, Math.min(n, 3)) + (extra > 0 ? 1 : 0); if (extra > 0) extra--; // awanse wg regulaminu + zwycięzcy baraży z innych grup
@@ -1999,7 +2015,9 @@ export function nowySezon(s: StanGry) {
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     wGore[i + 1] = awansuja;
     // Awanse z grup-rodzeństwa (spoza Twojej piramidy, np. mistrzowie pozostałych grup III ligi → II liga).
-    const wirtualni = (i === 3 && wirtPZPN.length) || (i === 2 && spadajaPZPN !== null) ? wirtPZPN /* granice centralne: awanse z pozostałych grup liczy już granicaIIiIII/IIIiIV */ : [...awanseZRodzenstwa(s, i, reg ? reg.awans : n, bz?.wirtualnychZwyciezcow ?? 0), ...wirtPZPN];
+    const wirtualni = i === 3 && wirtPZPN.length ? wirtPZPN
+      : i === 2 && spadajaPZPN !== null ? [...awanseZRodzenstwa(s, i, 1, 0, wirtPZPN), ...wirtPZPN] // mistrzowie pozostałych grup III ligi + zwycięzcy baraży spoza symulacji
+      : [...awanseZRodzenstwa(s, i, reg ? reg.awans : n, bz?.wirtualnychZwyciezcow ?? 0), ...wirtPZPN];
     // Ilu musi spaść, by liga zachowała rozmiar: przybywają awansujący + zgodni regionalnie z góry, ubywają awansujący wyżej.
     let ileSpada = Math.max(0, Math.min(gorna.length - 2, awansuja.length + wirtualni.length + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych)));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.

@@ -117,7 +117,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   // 7) Dziennik regionalny: podsumowanie rundy jesiennej (ostatnia kolejka jesieni).
   if (regionalny && r === pol - 1 && liga) {
     const poz = tabelaLigi(s, liga).findIndex((w) => w.klubId === k.id) + 1;
-    if (poz > 0) out.push(`📰 ${m.gazeta} podsumowuje jesień w ${liga.nazwa}: ${k.nazwa} na ${poz}. miejscu — ${poz <= 2 ? "faworyt do awansu" : poz >= liga.kluby.length - 2 ? "w strefie spadkowej, potrzebne wzmocnienia" : "środek tabeli, wiosna zdecyduje"}.`);
+    if (poz > 0) out.push(`📰 ${m.gazeta} podsumowuje jesień (${liga.nazwa}): ${k.nazwa} na ${poz}. miejscu — ${poz <= 2 ? "faworyt do awansu" : poz >= liga.kluby.length - 2 ? "w strefie spadkowej, potrzebne wzmocnienia" : "środek tabeli, wiosna zdecyduje"}.`);
   }
   return out;
 }

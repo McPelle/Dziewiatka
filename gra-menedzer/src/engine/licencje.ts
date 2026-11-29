@@ -1,6 +1,7 @@
 // Licencje trenerskie UEFA (C → B → A → PRO): doświadczenie daje prawo zapisu, licencję zdobywa się na płatnym kursie
 // (kilka miesięcy, egzamin). Liga wymaga odpowiedniej licencji — bez niej: prowadzenie warunkowe w trakcie kursu albo kara.
 import type { StanGry } from "./types";
+import { typLigi } from "./regulyZpn";
 
 export type Licencja = "C" | "B" | "A" | "PRO";
 const RANGA: Record<Licencja, number> = { C: 0, B: 1, A: 2, PRO: 3 };
@@ -9,7 +10,14 @@ export const KURSY: Record<Exclude<Licencja, "C">, { koszt: number; tygodnie: nu
   A: { koszt: 18000, tygodnie: 24, pkt: 9, opis: "Kurs UEFA A — PZPN: moduły w Szkole Trenerów, staż w klubie centralnym, praca dyplomowa." },
   PRO: { koszt: 45000, tygodnie: 40, pkt: 16, opis: "Kurs UEFA Pro — elita: staże zagraniczne, analityka, zarządzanie sztabem; egzamin przed komisją." },
 };
-export const wymaganaLicencja = (poziom: number): Licencja => (poziom <= 2 ? "PRO" : poziom <= 5 ? "A" : poziom <= 7 ? "B" : "C");
+/** Wymagana licencja wg typu ligi (uchwały PZPN/ZPN): Ekstraklasa, I liga — UEFA Pro; II i III liga — UEFA A;
+ *  IV liga — UEFA B; V liga / okręgówka — UEFA B; klasy A, B, C — UEFA C. Typ z nazwy ligi (numer szczebla różni się między województwami). */
+export function wymaganaLicencja(poziom: number, nazwaLigi?: string): Licencja {
+  const typ = nazwaLigi ? typLigi(nazwaLigi) : null;
+  if (typ === "A" || typ === "B" || typ === "C") return "C";
+  if (typ === "IV" || typ === "V" || typ === "OKR") return "B";
+  return poziom <= 2 ? "PRO" : poziom <= 4 ? "A" : poziom <= 6 ? "B" : "C";
+}
 export function punktyDorobku(s: StanGry): number {
   const h = s.historia ?? []; return h.length + h.filter((x) => x.wynik === "awans" || x.wynik === "mistrz").length * 2 + h.filter((x) => x.wynik === "mistrz").length * 3;
 }
@@ -35,8 +43,14 @@ export function tydzienLicencji(s: StanGry): string | null {
     }
     return null;
   }
-  const wym = wymaganaLicencja(klub.poziom), ma = (s.trenerLicencja ?? "C") as Licencja;
-  if (RANGA[ma] < RANGA[wym] && s.kolejka % 4 === 0) {
+  const wym = wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa), ma = (s.trenerLicencja ?? "C") as Licencja;
+  // Bez dorobku nie można zapisać się na kurs — wtedy ZPN pozwala prowadzić drużynę warunkowo (z trenerem z licencją w sztabie), bez kar.
+  const cel = nastepnaLicencja(s); const mozeKurs = !!cel && punktyDorobku(s) >= KURSY[cel].pkt;
+  if (RANGA[ma] < RANGA[wym] && !mozeKurs) {
+    if (s.kolejka === 1) return `📋 Liga wymaga licencji UEFA ${wym}, a Ty masz ${ma}. Prowadzisz zespół warunkowo — zbierz dorobek (sezony, awanse), by zapisać się na kurs.`;
+    return null;
+  }
+  if (RANGA[ma] < RANGA[wym] && s.kolejka % 4 === 0 && s.kolejka > 0) {
     const kara = [20000, 12000, 6000, 3000, 1500, 800, 400, 300, 200][Math.min(8, klub.poziom - 1)];
     klub.kasa -= kara; return `⚖️ Komisja Licencyjna: liga wymaga licencji UEFA ${wym}, a Ty masz ${ma} i nie jesteś na kursie — kara ${kara.toLocaleString("pl")} zł. Zapisz się na kurs (Sztab → Licencja).`;
   }

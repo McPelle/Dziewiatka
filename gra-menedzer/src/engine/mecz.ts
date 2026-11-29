@@ -360,16 +360,16 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         const razacy = szansa(0.3); // rażący faul / brutalność — sprawą zajmie się komisja
         z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // PZPN: bezpośrednia czerwona — 2 mecze (1 za pozbawienie szansy na gola), brutalność min. 3
         kartaM.set(z.id, "czerwona");
-        s.kluby[d.klubId].kasa -= KARA_CZERWONA[poziomD - 1] * (razacy ? 2 : 1);
-        if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[poziomD - 1] * (razacy ? 2 : 1);
+        s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
+        if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
         zdarzenia.push({ min: losInt(20, 90), klubId: d.klubId, typ: "czerwona", zawodnikId: z.id, opis: `pauza ${z.zawieszenie}` });
         if (d.klubId === s.mojKlub && razacy) s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Komisja Ligi PZPN: ${z.imie} ${z.nazwisko} za rażący faul — ${z.zawieszenie} meczów dyskwalifikacji i podwyższona kara finansowa.` });
         czerwoni.push(z.id);
       } else if (szansa(0.16 * emo * sedziaMn * kartkaMn)) {
         z.kartki++;
         if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, "zolta");
-        s.kluby[d.klubId].kasa -= KARA_ZOLTA[poziomD - 1];
-        if (d.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[poziomD - 1];
+        s.kluby[d.klubId].kasa -= KARA_ZOLTA[Math.min(8, poziomD - 1)];
+        if (d.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, poziomD - 1)];
         zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta` });
         if (z.kartki % 4 === 0) {
           // Przepisy PZPN: 4. i 8. żółta = 1 mecz; od 12. (każda kolejna wielokrotność 4) = 2 mecze.
@@ -382,8 +382,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
           z.kartki++;
           z.zawieszenie = Math.max(z.zawieszenie, 1);
           kartaM.set(z.id, "czerwona");
-          s.kluby[d.klubId].kasa -= KARA_CZERWONA[poziomD - 1];
-          if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[poziomD - 1];
+          s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)];
+          if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)];
           zdarzenia.push({ min: losInt(40, 90), klubId: d.klubId, typ: "czerwona", zawodnikId: z.id, opis: "druga żółta — pauza 1 kol." });
           czerwoni.push(z.id);
         }
@@ -644,7 +644,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     for (const k of m.kartki.filter((x) => x.klubId === zesp.klubId)) {
       const z = s.zawodnicy[k.id]; if (!z) continue;
       if (k.typ === "zolta") {
-        z.kartki++; kartaM.set(z.id, "zolta"); s.kluby[zesp.klubId].kasa -= KARA_ZOLTA[pz - 1]; if (zesp.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[pz - 1];
+        z.kartki++; kartaM.set(z.id, "zolta"); s.kluby[zesp.klubId].kasa -= KARA_ZOLTA[Math.min(8, pz - 1)]; if (zesp.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, pz - 1)];
         zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta` });
         if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: zesp.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
       } else {
@@ -652,7 +652,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
         if (druga) z.kartki++;
         z.zawieszenie = Math.max(z.zawieszenie, druga ? 1 : szansa(0.3) ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // druga żółta — 1 mecz; bezpośrednia — 2 (1 za DOGSO), brutalność min. 3
         kartaM.set(z.id, "czerwona");
-        const kara = KARA_CZERWONA[pz - 1] * (z.zawieszenie >= 3 ? 2 : 1);
+        const kara = KARA_CZERWONA[Math.min(8, pz - 1)] * (z.zawieszenie >= 3 ? 2 : 1);
         s.kluby[zesp.klubId].kasa -= kara; if (zesp.klubId === s.mojKlub) karaMoja += kara;
         zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "czerwona", zawodnikId: z.id, opis: druga ? "druga żółta — pauza 1 kol." : `pauza ${z.zawieszenie}` });
       }

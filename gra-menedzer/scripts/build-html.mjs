@@ -33,7 +33,7 @@ chodz(join(DIST, "assets"), "/assets");
 
 // 3) Podmień URL-e herbów na data URI.
 let trafione = 0, pominiete = 0;
-js = js.replace(/\/assets\/assets\/herby\/[A-Za-z0-9._/-]+\.png/g, (m) => {
+js = js.replace(/\/assets\/assets\/(?:herby|ligi|zpn|[A-Za-z0-9_-]+)\/[A-Za-z0-9._/-]+\.png/g, (m) => {
   const d = mapa.get(m);
   if (d) { trafione++; return d; }
   pominiete++; return m;

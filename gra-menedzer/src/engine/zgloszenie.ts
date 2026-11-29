@@ -73,7 +73,7 @@ export function zaplacWpisowe(s: StanGry): string {
   if (z.wycofania.some((w) => w.klubId === s.mojKlub)) return "Drużyna została wycofana z rozgrywek.";
   const kwota = z.oplata + z.kara;
   k.kasa -= kwota; z.zaplacono = true;
-  return `✅ Wpłacono ${zl(kwota)} na konto ${z.organ} — drużyna zgłoszona do rozgrywek (${NAZWA_SZCZEBLA[z.szczebel]}).`;
+  return `✅ Wpłacono ${zl(kwota)} na konto ${z.organ.startsWith("PZPN") ? "PZPN" : zpnSciezki(s.sciezka ?? "").dop} — drużyna zgłoszona do rozgrywek (${NAZWA_SZCZEBLA[z.szczebel]}).`;
 }
 
 /** Hak przed kolejką (Twoja drużyna): termin płatności, wezwanie, skreślenie. */

@@ -113,7 +113,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "protest_milczenia", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: -2, kara: 0,
-    tekst: c => `🤐 Protest milczenia – przez pierwsze 15 minut ${c.mlyn} nie śpiewa, a na płocie wisi tylko jeden transparent.`,
+    tekst: c => `🤐 Protest milczenia – przez pierwsze 15 minut doping ${c.mlyn} milczy, a na płocie wisi tylko jeden transparent.`,
     transparent: () => "DOŚĆ ZAKAZÓW – MILCZYMY",
   },
   {

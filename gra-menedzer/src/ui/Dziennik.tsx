@@ -1,5 +1,6 @@
 // Dziennik kariery trenera — oś czasu kluczowych momentów (dane: src/engine/dziennik.ts).
 import { useEffect, useMemo, useState } from "react";
+import { odm } from "../engine/losuj";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { aktualizujKronike, momentyDziennika, type MomentKariery, type TypMomentu } from "../engine/dziennik";
 import type { StanGry } from "../engine/types";
@@ -86,7 +87,7 @@ export function DziennikSkrot({ s, ile = 4, onWiecej }: { s: StanGry; ile?: numb
         </View>
       ))}
       {onWiecej && (
-        <Pressable onPress={onWiecej} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski }]}>Cały dziennik ({momentyDziennika(s).length} wpisów) →</Text></Pressable>
+        <Pressable onPress={onWiecej} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski }]}>Cały dziennik ({odm(momentyDziennika(s).length, "wpis", "wpisy", "wpisów")}) →</Text></Pressable>
       )}
     </View>
   );

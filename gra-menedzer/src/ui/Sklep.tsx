@@ -227,7 +227,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       {/* ——— PROGNOZA ——— */}
       <View style={st.karta}>
         <Text style={st.naglowek}>📊 Prognoza na tydzień</Text>
-        <Text style={st.tekst}>~{prog.szaliki.toFixed(1)} szalików · ~{prog.koszulki.toFixed(1)} koszulek · zysk ~{zl(zysk)}</Text>
+        <Text style={st.tekst}>~{prog.szaliki.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} szal. · ~{prog.koszulki.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} kosz. · zysk ~{zl(zysk)}</Text>
         <Text style={st.maly}>Odbiór projektu: szalik ×{oc.szalik.toFixed(2)}, koszulka ×{oc.koszulka.toFixed(2)}</Text>
         {oc.uwagi.map((u) => <Text key={u} style={[st.maly, { fontSize: 12 }]}>• {u}</Text>)}
         {prog.powody.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Czynniki: {prog.powody.join(", ")}</Text>}

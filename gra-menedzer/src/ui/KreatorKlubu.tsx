@@ -229,9 +229,9 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
 
         {zak === "liga" && (otwarta ? (
           <View style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: K.akcent }]}>
-            <Text style={st.naglowek}>Zgłoszenie do {nazwaLigi(liga.nazwa)}</Text>
+            <Text style={st.naglowek}>Zgłoszenie do rozgrywek: {nazwaLigi(liga.nazwa)}</Text>
             <Text style={st.tekst}>➕ Twój klub dołączy jako NOWA, dodatkowa drużyna — nikogo nie zastępuje.</Text>
-            <Text style={[st.maly, { marginTop: 4 }]}>W klasach A i B liczba drużyn nie jest stała (nowe zgłoszenia do ZPN): grupa powiększy się z {kluby.length} do {kluby.length + 1} zespołów.</Text>
+            <Text style={[st.maly, { marginTop: 4 }]}>W klasach A, B i C liczba drużyn nie jest stała (nowe zgłoszenia do ZPN): grupa powiększy się z {kluby.length} do {kluby.length + 1} zespołów.</Text>
           </View>
         ) : (<>
           <Text style={[st.naglowek, { marginTop: 14 }]}>Którą drużynę zastępujesz w lidze?</Text>

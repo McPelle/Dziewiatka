@@ -1,6 +1,7 @@
 // Muzeum klubu: gablota trofeów, zastrzeżone numery, legendy (mecze / gole w barwach klubu), historia sezonów,
 // rekordy i galeria zdjęć drużyny. Dane: src/engine/muzeum.ts (+ dziennik, zdjęcia drużyny).
 import { useEffect, useState } from "react";
+import { odm } from "../engine/losuj";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { aktualizujKronike } from "../engine/dziennik";
 import { legendyKlubu, mozeZastrzec, muzeumOdczyt, sezonyKlubu, trofeaKlubu, zastrzezNumer, type LegendaKlubu } from "../engine/muzeum";
@@ -53,7 +54,7 @@ function WierszLegendy({ s, klubId, l, miejsce, miara, odswiez }: { s: StanGry; 
       </View>
       <View style={{ alignItems: "flex-end" }}>
         <Text style={{ color: K.tekst, fontWeight: "900", fontSize: 16 }}>{miara === "mecze" ? l.mecze : l.gole}</Text>
-        <Text style={[st.maly, { fontSize: 10.5 }]}>{miara === "mecze" ? `mecz. · ${l.gole} goli` : `goli · ${l.mecze} mecz.`}</Text>
+        <Text style={[st.maly, { fontSize: 10.5 }]}>{miara === "mecze" ? `mecz. · ${odm(l.gole, "gol", "gole", "goli")}` : `${l.gole === 1 ? "gol" : [2, 3, 4].includes(l.gole % 10) && ![12, 13, 14].includes(l.gole % 100) ? "gole" : "goli"} · ${l.mecze} mecz.`}</Text>
         {!blad && (
           <Pressable onPress={() => { const b = zastrzezNumer(s, klubId, l.id); odswiez(); komunikat(b ?? `Numer ${l.numer} zastrzeżony na cześć ${l.imie} ${l.nazwisko}.`); }}>
             <Text style={[st.maly, { fontSize: 11, color: K.akcent }]}>🏛 Zastrzeż nr {l.numer}</Text>

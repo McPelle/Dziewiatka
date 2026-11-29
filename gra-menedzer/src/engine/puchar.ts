@@ -4,7 +4,7 @@ import { silaKlubu } from "./swiat";
 // jego zdobywca awansuje do głównego (centralnego) Pucharu Polski, gdzie grają zawodowcy
 // (Ekstraklasa, I–II liga). Kluby zawodowe startują od razu w fazie głównej.
 import { frekwencja } from "./derby";
-import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
+import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl, odm } from "./losuj";
 import { autoSklad, meczZeScenariusza, zagrajMecz } from "./mecz";
 import { planOpraw } from "./oprawy";
 import { zgodaKibicow } from "./kibice";
@@ -150,7 +150,7 @@ function druzynyPozaLiga(s: StanGry): string[] {
   for (let i = 0; i < ile * 3 && out.length < ile; i++) {
     const typ = wybierz(TYPY_POZA_LIGA);
     const miasto = wybierz(miasta);
-    const nazwa = wybierz(typ.nazwy).replace("M", miasto);
+    const nazwa = wybierz(typ.nazwy).replace(/ M$/, " " + miasto);
     if (Object.values(s.kluby).some((k) => k.nazwa === nazwa)) continue;
     const id = noweId(s, "k");
     const k = { ...wzor, id, nazwa, skrot: nazwa.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(), miasto,
@@ -167,7 +167,7 @@ function druzynyPozaLiga(s: StanGry): string[] {
     nadajNumery(s, k);
     out.push(id);
   }
-  if (out.length) wiadomosc(s, `📋 Do ${pucharRegion(s).gen} zgłosiło się ${out.length} drużyn spoza lig — grają od rundy wstępnej:\n${out.map((id) => `• ${s.kluby[id].nazwa} — ${s.kluby[id].opisPozaLiga}`).join("\n")}`);
+  if (out.length) wiadomosc(s, `📋 Do ${pucharRegion(s).gen} ${out.length === 1 ? "zgłosiła" : [2,3,4].includes(out.length % 10) && ![12,13,14].includes(out.length % 100) ? "zgłosiły" : "zgłosiło"} się ${odm(out.length, "drużyna", "drużyny", "drużyn")} spoza lig — grają od rundy wstępnej:\n${out.map((id) => `• ${s.kluby[id].nazwa} — ${s.kluby[id].opisPozaLiga}`).join("\n")}`);
   return out;
 }
 

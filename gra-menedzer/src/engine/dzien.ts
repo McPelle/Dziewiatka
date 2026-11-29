@@ -1,4 +1,5 @@
 import { pzpnDzien } from "./pzpnCykl";
+import { dataGry, nrDnia } from "./extranet";
 // Kalendarz dzień po dniu (jak w Football Managerze). Silnik rozgrywek pozostaje „kolejkowy" (1 kolejka = 1 tydzień),
 // a gracz przechodzi przez dni tygodnia: regeneracja → treningi (z raportami) → [środa: puchar] → odprawa → MECZ → odpoczynek.
 // Każdy dzień treningowy nalicza 1/3 tygodniowego treningu (reszta dolicza się przy meczu, gdy przeskoczysz do meczu).
@@ -83,7 +84,7 @@ function treningDnia(s: StanGry, d: Dzien): string[] {
     const atr = Object.keys(p.a).map((k) => ({ k, d: ((z.atrybuty as unknown as Record<string, number> | undefined)?.[k] ?? 0) - p.a[k] })).filter((x) => x.d >= 0.15).sort((a, b) => b.d - a.d);
     return { z, du: z.umiej - p.u, atr };
   }).filter((x) => x.du > 0.02 || x.atr.length).sort((a, b) => b.du - a.du);
-  const wpisy: string[] = [live ? `📺 Byłeś na zajęciach: ${live.bloki.length} ćwiczeń · intensywność ${live.intens} · rozwój ×${mn.toFixed(2)}${live.wyroznieni.length ? ` · indywidualnie: ${live.wyroznieni.map((id) => s.zawodnicy[id]?.nazwisko).join(", ")}` : ""}` : `Fokus: ${s.trening} · intensywność: ${s.treningIntensywnosc ?? "normalna"} · na zajęciach ${kadra.length} zawodników.`, ...(live?.wpisy ?? [])];
+  const wpisy: string[] = [live ? `📺 Byłeś na zajęciach: ${live.bloki.length} ćwiczeń · intensywność ${live.intens} · rozwój ×${mn.toFixed(2)}${live.wyroznieni.length ? ` · indywidualnie: ${live.wyroznieni.map((id) => s.zawodnicy[id]?.nazwisko).join(", ")}` : ""}` : `Fokus: ${(({ ogolny: "ogólny", atak: "atak", obrona: "obrona", mlodziez: "młodzież", kondycja: "kondycja", stale: "stałe fragmenty", technika: "technika", zgranie: "zgranie", wykonczenie: "wykończenie", podania: "podania", drybling: "drybling", szybkosc: "szybkość", fizycznosc: "fizyczność", czytanie: "czytanie gry", bramkarski: "bramkarski" }) as Record<string, string>)[s.trening] ?? s.trening} · intensywność: ${s.treningIntensywnosc ?? "normalna"} · na zajęciach ${kadra.length} zawodników.`, ...(live?.wpisy ?? [])];
   for (const x of zmiany.slice(0, 6)) {
     const atr = x.atr.slice(0, 2).map((a) => `${ETYKIETA_ATRYB[a.k as keyof typeof ETYKIETA_ATRYB] ?? a.k} +${a.d.toFixed(1)}`).join(", ");
     wpisy.push(`📈 ${x.z.imie[0]}. ${x.z.nazwisko}: OVR ${x.z.umiej.toFixed(1)} (+${x.du.toFixed(2)})${atr ? ` · ${atr}` : ""}`);
@@ -124,6 +125,12 @@ export function dalejDzien(s: StanGry): boolean {
     const dzO = dataOkresu(s);
     const r = dzienOkresu(s);
     if (r) zapiszRaport(s, { idx: 0, nazwa: nazwaDnia(dzO), data: dzO, typ: "wolne", tytul: r.tytul, ikona: r.ikona }, r.wpisy);
+    else if (!s.okres) {
+      // koniec okresu przygotowawczego: tydzień meczowy rusza od następnego dnia (bez cofania kalendarza)
+      const dz0 = s.dzien; s.dzien = 0; const pon = dataGry(s);
+      const roz = nrDnia(dzO) - nrDnia(pon);
+      s.dzien = roz > 0 ? Math.min(5, roz) : (dz0 ?? 0);
+    }
     return false;
   }
   const d = dzisiaj(s);
@@ -140,7 +147,7 @@ export function dalejDzien(s: StanGry): boolean {
   else if (d.typ === "regeneracja") wpisy = raportMedyczny(s);
   else if (d.typ === "trening") wpisy = treningDnia(s, d);
   else if (d.typ === "puchar") wpisy = s.meczLivePuchar ? [`🏆 Mecz pucharowy obejrzany na żywo: ${s.kluby[s.meczLivePuchar.dom.klubId]?.nazwa} ${s.meczLivePuchar.gd}:${s.meczLivePuchar.gg} ${s.kluby[s.meczLivePuchar.gosc.klubId]?.nazwa}${s.meczLivePuchar.karne ? ` (karne ${s.meczLivePuchar.karne.d.filter(Boolean).length}:${s.meczLivePuchar.karne.g.filter(Boolean).length})` : ""} — wynik trafi do drabinki razem z kolejką.`] : ["Mecz pucharowy zostanie rozegrany w ramach tej kolejki — wynik w wiadomościach po weekendzie."];
-  else if (d.typ === "odprawa") wpisy = [`Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
+  else if (d.typ === "odprawa") wpisy = [`Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
   s.dzien = (s.dzien ?? 0) + 1;

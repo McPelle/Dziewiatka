@@ -35,3 +35,10 @@ export function tasuj<T>(t: T[]): T[] {
 
 export const zl = (n: number) =>
   `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} zł`;
+
+/** Polska odmiana rzeczownika po liczebniku: odm(1,"gol","gole","goli") → „1 gol", 3 → „3 gole", 5 → „5 goli". */
+export function odm(n: number, jeden: string, dwa: string, piec: string): string {
+  const a = Math.abs(Math.round(n)), d = a % 10, s = a % 100;
+  const w = a === 1 ? jeden : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? dwa : piec;
+  return `${n.toLocaleString("pl-PL")} ${w}`;
+}

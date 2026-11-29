@@ -181,6 +181,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             {!pelno && (
               <>
                 <Text style={[st.maly, { marginTop: 8, color: K.szary }]}>Dostępni na testy (szac. OVR):</Text>
+                {!kandydaci.length && <Text style={st.maly}>Brak kandydatów — lista zawodników bez klubu odświeży się w najbliższych dniach (albo poślij skauta po wolnych zawodników).</Text>}
                 {kandydaci.slice(0, 8).map((z) => (
                   <View key={z.id} style={[st.wiersz, { paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
                     <Text style={[st.maly, { flex: 1, color: K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko} · {z.wiek} l. · ~{z.test?.min ?? "?"}–{z.test?.max ?? "?"}</Text>

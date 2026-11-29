@@ -5,7 +5,7 @@ import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
 
 const KROKI: [string, string, string][] = [
-  ["👋", "Witaj, trenerze!", "Prowadzisz polski klub — od B-klasy po Ekstraklasę. Grasz dzień po dniu: treningi, mecze, transfery, budowy, kibice, media."],
+  ["👋", "Witaj, trenerze!", "Prowadzisz polski klub — od klasy C po Ekstraklasę, w 10 województwach. Grasz dzień po dniu: treningi, mecze, transfery, budowy, kibice, media."],
   ["📅", "Kalendarz jak w Football Managerze", "Pasek tygodnia na pulpicie i 📅 Miesiąc. Dotknij dnia, by zaplanować zajęcia (trening, odnowa, wideo, sparing, integracja…). Widok roku i kolejne sezony — dotknij nazwy miesiąca."],
   ["🏋", "Trening — na żywo albo symulacja", "W dzień treningu wybierz 📺 Trening na żywo: boisko 3D, cały sztab, ćwiczenia, intensywność, pochwały i decyzje. Albo po prostu „Dalej” — sztab poprowadzi zajęcia."],
   ["⏳", "Przed meczem", "📺 Na żywo → szatnia (przebranie, rozmowy), rozgrzewka 3D, Twoja mowa — albo „Zasymuluj przedmecz”. Potem wyjście z tunelu i mecz w 3D."],

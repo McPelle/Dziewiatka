@@ -182,7 +182,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 28 }}>
         <Pasek tytul="🏗 Droga od zera" pod="Własny klub od najniższej klasy do Ekstraklasy" onBack={() => setWidok({ typ: "root" })} />
         <View style={[st.karta, { borderColor: K.akcent }]}>
-          <Text style={st.tekst}>Zakładasz nowy klub w swojej miejscowości i zgłaszasz go do najniższej klasy rozgrywkowej województwa (jak każdy nowy klub w Polsce). Awans po awansie — klasa B, A, okręgówka, IV liga, III liga… aż do Ekstraklasy i europejskich pucharów.</Text>
+          <Text style={st.tekst}>Zakładasz nowy klub w swojej miejscowości i zgłaszasz go do najniższej klasy rozgrywkowej województwa (jak każdy nowy klub w Polsce). Awans po awansie — klasa C (gdzie istnieje), B, A, okręgówka, IV liga, III liga… aż do Ekstraklasy i europejskich pucharów.</Text>
         </View>
         <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 10 }]}>Wybierz województwo</Text>
         {WOJEWODZTWA.map((w, i) => (
