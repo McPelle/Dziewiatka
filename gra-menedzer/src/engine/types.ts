@@ -324,7 +324,12 @@ export interface Puchar {
   sciezka?: { nazwa: string; przeciwnik: string; wynik: string; awans: boolean; uSiebie: boolean }[]; // drabinka: przebyte rundy
   pole?: string[]; // pełne pole uczestników (id klubów) wciąż w grze — do losowania par
   pary?: { dom: string; gosc: string; wynik: string }[]; // pełne losowanie par ostatniej rundy (wszystkie mecze, nie tylko mój)
-  najblizszy?: { sezon: number; kolejka: number; runda: number; faza: string; rywal: string; uSiebie: boolean }; // rozlosowany mój następny mecz (przed rozegraniem)
+  najblizszy?: { sezon: number; kolejka: number; runda: number; faza: string; rywal: string; uSiebie: boolean };
+  historia?: { nazwa: string; faza: string; pary: { dom: string; gosc: string; wynik: string }[] }[]; // wszystkie rozegrane rundy (pełna drabinka)
+  grano?: number; // klucz sezon*100+kolejka — runda gracza rozegrana już w dniu pucharowym
+  fazaGry?: "regionalny" | "glowny"; // w której fazie gracz odpadł (dalsze rundy toczą się bez niego)
+  rundaAI?: number; // numer rundy rozgrywanej bez gracza
+  zdobywcaAI?: string; // zdobywca pucharu (gdy gracz odpadł wcześniej) // rozlosowany mój następny mecz (przed rozegraniem)
 }
 
 /** Jeden etap pracy trenera: klub, sezony i statystyki (narasta w trakcie gry). */
@@ -436,6 +441,7 @@ export interface StanGry {
   jezykiTrenera?: Record<string, number>; // języki obce trenera gracza: kod → poziom 0–100
   naukaJezykaTrenera?: string; // język, którego trener gracza aktualnie się uczy (kurs)
   treningLive?: import("./treningLive").SesjaTreningu; // trening obejrzany na żywo — rozliczany w raporcie dnia
+  meczLiveSparing?: import("./meczNaZywo").MeczLive; // sparing obejrzany na żywo — wynik przejmuje rozliczenie sparingu
   meczLivePuchar?: import("./meczNaZywo").MeczLive; // mecz pucharowy obejrzany na żywo — rozliczany z rundą pucharu
   meczLive?: import("./meczNaZywo").MeczLive; // mecz obejrzany na żywo — czeka na rozliczenie w kolejce
   przetarg?: import("./budowy").Przetarg; // otwarty przetarg na budowę
@@ -506,6 +512,7 @@ export interface StanGry {
   rozmiaryStart?: number[];
   meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string }[]; // ostatnie mecze juniorów Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
   europa?: Europa; // europejska kampania w tym sezonie (jeśli zakwalifikowani)
+  relacjaPuchar?: { w: Wynik; nazwa: string; licznik: number; sezon: number }; // ostatni mecz pucharowy / sparing (relacja w zakładce Mecze)
   ostatnieOceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników z ostatniego meczu
   zwolniony: boolean;
   licznikId: number;

@@ -53,7 +53,7 @@ export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
 }
 import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
 import { europaNaKolejke, kwalifikacjaEuropejska, nowaEuropa, rundaEuropy } from "./europa";
-import { moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar";
+import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar";
 import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji } from "./licencje";
 import { bonusTrudnosci, sprawdzOsiagniecia } from "./osiagniecia";
@@ -631,7 +631,7 @@ const KONF_DERBY_P: KonfSzablon[] = [
 ];
 
 /** Po meczu gracza czasem pojawia się konferencja prasowa — 3–4 pytania: wynik, sędzia, zawodnik meczu, kibice. */
-function generujKonferencje(s: StanGry, moje: number, ich: number, derby: boolean, w?: Wynik) {
+export function generujKonferencje(s: StanGry, moje: number, ich: number, derby: boolean, w?: Wynik) {
   s.motywacjaMeczu = 0; // efekt konferencji przedmeczowej wykorzystany
   if (s.konferencja) return;
   const roznica = moje - ich;
@@ -1152,7 +1152,8 @@ export function zagrajKolejke(s: StanGry) {
   { const gralem = mojaL.terminarz[r]?.some(([a, b]) => a === s.mojKlub || b === s.mojKlub); // licznik występów młodzieżowca
     if (gralem && s.taktyka.sklad.some((id) => s.zawodnicy[id] && jestMlodziezowcem(s.zawodnicy[id]))) s.mlodziezoweWystepy = (s.mlodziezoweWystepy ?? 0) + 1; }
   liczXIKolejki(s, mojaL, przedMecze, r + 1);
-  if (moznaPuchar(s)) rundaPucharu(s);
+  if (moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) { rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka; } // (zwykle już rozegrana w środę)
+  else rundaPucharuAI(s); // po odpadnięciu reszta drabinki toczy się dalej
   for (const w of tydzienJezykow(s)) wiadomosc(s, w); // nauka polskiego cudzoziemców, kurs, tłumacz
   for (const w of sprawdzOsiagniecia(s)) wiadomosc(s, w); // osiągnięcia trenera
   { const t = sprawdzWyzwanieKolejka(s); if (t) wiadomosc(s, t); } // tryb Wyzwania

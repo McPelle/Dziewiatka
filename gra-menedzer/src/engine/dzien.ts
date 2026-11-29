@@ -8,7 +8,8 @@ import { postepBudow } from "./budowy";
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
-import { moznaPuchar } from "./puchar";
+import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
+import { generujKonferencje } from "./sezon";
 import { ileKolejek, kontekstTreningu, rozwojTreningowy, zagrajKolejke } from "./sezon";
 import { ETYKIETA_ATRYB } from "./atrybuty";
 import { dataOkresu, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
@@ -133,7 +134,7 @@ export function dalejDzien(s: StanGry): boolean {
       const roz = nrDnia(dzO) - nrDnia(pon);
       s.dzien = roz > 0 ? Math.min(5, roz) : (dz0 ?? 0);
     }
-    return false;
+    return s.relacjaPuchar?.licznik === s.licznikDni; // sparing rozegrany dziś — pokaż relację
   }
   const d = dzisiaj(s);
   if (d.typ === "mecz") {
@@ -148,12 +149,28 @@ export function dalejDzien(s: StanGry): boolean {
   if (d.akt) { wpisy = wykonajAktywnosc(s, d.akt, () => treningDnia(s, d)); if (d.akt.rodzaj !== "trening") s.treningiDni = Math.min(3, (s.treningiDni ?? 0) + 1); } // dzień bez treningu nie „dolicza się" przy meczu
   else if (d.typ === "regeneracja") wpisy = raportMedyczny(s);
   else if (d.typ === "trening") wpisy = treningDnia(s, d);
+  else if (d.typ === "puchar" && moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) {
+    // Mecz pucharowy rozgrywany w swoim dniu (środa) — jak mecz ligowy: szybka symulacja albo wcześniej obejrzany na żywo.
+    const zLive = !!s.meczLivePuchar;
+    const r = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka;
+    if (r.rozegrano && r.wynik) {
+      const w = r.wynik; const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;
+      s.ostatnieOceny = s.taktyka.sklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
+      s.relacjaPuchar = { w, nazwa: r.nazwa ?? "Puchar Polski", licznik: (s.licznikDni ?? 0), sezon: s.sezon };
+      generujKonferencje(s, moje, ich, false, w);
+      zapiszRaport(s, d, [`🏆 ${r.nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""} — ${r.awans ? "awans!" : "koniec przygody z pucharem"}.`, "Relacja, oceny i konferencja — zakładka Mecze."]);
+      s.dzien = (s.dzien ?? 0) + 1;
+      return true;
+    }
+    wpisy = ["Mecz pucharowy nie odbył się."];
+  }
+  else if (d.typ === "puchar" && rundaPucharuAI(s)) wpisy = ["🏆 Kolejna runda pucharu (bez naszego udziału) — wyniki w zakładce Puchary."];
   else if (d.typ === "puchar") wpisy = s.meczLivePuchar ? [`🏆 Mecz pucharowy obejrzany na żywo: ${s.kluby[s.meczLivePuchar.dom.klubId]?.nazwa} ${s.meczLivePuchar.gd}:${s.meczLivePuchar.gg} ${s.kluby[s.meczLivePuchar.gosc.klubId]?.nazwa}${s.meczLivePuchar.karne ? ` (karne ${s.meczLivePuchar.karne.d.filter(Boolean).length}:${s.meczLivePuchar.karne.g.filter(Boolean).length})` : ""} — wynik trafi do drabinki razem z kolejką.`] : ["Mecz pucharowy zostanie rozegrany w ramach tej kolejki — wynik w wiadomościach po weekendzie."];
   else if (d.typ === "odprawa") wpisy = [`Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
   s.dzien = (s.dzien ?? 0) + 1;
-  return false;
+  return s.relacjaPuchar?.licznik === s.licznikDni; // sparing w tygodniu — relacja w zakładce Mecze
 }
 /** Przeskocz do dnia meczu (pozostałe dni treningowe wykonują się w tle). */
 export function doMeczu(s: StanGry) {

@@ -4,6 +4,7 @@ import { PrzejscieDnia, type DzienKarty } from "./PrzejscieDnia";
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { KalendarzMiesiac } from "./KalendarzMiesiac";
+import { MeczNaZywo } from "./MeczNaZywo";
 import { zl } from "./format";
 import { dalejDzien, doMeczu, fmtData } from "../engine/dzien";
 import { dataOkresu, dniRazem, kosztObozuPrzyg, nazwaDnia, OBOZY_PRZYG, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, rywaleSparingowi, skrocUrlop, testySzczebel, wybierzOboz, zaplanujSparing } from "../engine/okres";
@@ -21,6 +22,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
   const razem = dniRazem(o);
   const raport = s.raportyDni?.[0];
   const [miesiac, setMiesiac] = useState(false);
+  const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);
   const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy: DzienKarty } | null>(null);
   const dzienSparingu = Math.max(o.dzien + 1, o.dniUrlopu + 2);
   const kand = (o.kandydaci ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !z.klubId);
@@ -130,6 +132,12 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         }}>
           <Text style={st.przyciskTekst}>Dalej ›</Text>
         </Pressable>
+        {(() => { const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); const rk = sp && Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!sp) return null;
+          return (
+            <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => { if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
+              <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{rk ? "📺 Sparing na żywo" : "🤝 Sparing dziś"}</Text>
+            </Pressable>
+          ); })()}
         <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.niebieski }]} onPress={() => {
           if (o.dzien < o.dniUrlopu) { let g = 0; while (s.okres && s.okres.dzien < s.okres.dniUrlopu && g++ < 200) dalejDzien(s); }
           else doMeczu(s);
@@ -139,6 +147,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         </Pressable>
       </View>
       <View style={{ marginTop: 8 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} /></View>
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[1]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { s.meczLiveSparing = m; setSparingLive(null); dalejDzien(s); odswiez(); komunikat("Sparing rozegrany — relacja w zakładce Mecze."); }} />}
     </View>
   );
 }

@@ -374,6 +374,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     }
     if (pozostali.length % 2 === 1) zwyciezcy.push(pozostali[pozostali.length - 1]); // wolny los (bye)
     p.pary = pary;
+    (p.historia ??= []).push({ nazwa, faza: p.faza, pary: pary.map((x) => ({ ...x })) });
     p.pole = zwyciezcy; // zwycięzcy par przechodzą do następnej rundy
   }
 
@@ -383,6 +384,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       if (p.runda === n - 1) { s.kluby[s.mojKlub].kasa += 25_000; wiadomosc(s, `🥈 Finalista Pucharu Polski na szczeblu ZPN — nagroda PZPN 25 000 zł.`); }
       else if (p.runda === n - 2 && zpnSciezki(s.sciezka).kod === "POM") { s.kluby[s.mojKlub].kasa += 1_500; wiadomosc(s, "Półfinalista Pucharu Polski Pomorskiego ZPN — nagroda 1 500 zł."); }
     }
+    p.fazaGry = p.faza as "regionalny" | "glowny"; p.rundaAI = p.runda + 1;
     p.faza = "odpadl";
     wiadomosc(s, `Puchar: odpadliście z ${rywalNazwa} (${wynikTekst}) w rundzie „${nazwa}". Premia ${zl(nagroda)}.`);
     return { rozegrano: true, wynik: w, awans: false, nazwa };
@@ -419,6 +421,38 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     s.historia.push({ sezon: s.sezon, liga: "STS Puchar Polski", miejsce: 1, wynik: "mistrz" });
     return { rozegrano: true, wynik: w, awans: true, nazwa: "Zdobywca STS Pucharu Polski" };
   }
+}
+
+/** Runda pucharu bez udziału gracza (po odpadnięciu): reszta drabinki toczy się do finału — pełny podgląd w zakładce Puchary. */
+export function rundaPucharuAI(s: StanGry): boolean {
+  const p = s.puchar;
+  if (!p || p.faza !== "odpadl" || !p.fazaGry || !p.harmonogram.includes(s.kolejka) || p.grano === s.sezon * 100 + s.kolejka) return false;
+  let pole = p.pole ?? [];
+  // etap ZPN: w kolejnych rundach dochodzą wyższe szczeble (jak przy losowaniu z udziałem gracza)
+  if (p.fazaGry === "regionalny") {
+    const prog = wejscieDoPucharu(s, s.mojKlub) + (p.rundaAI ?? 0);
+    if (prog <= 4) {
+      const grali = new Set((p.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
+      const dochodza = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby)
+        .filter((id) => id !== s.mojKlub && wRegionie(s, id) && wejscieDoPucharu(s, id) === prog && !pole.includes(id) && !grali.has(id));
+      pole = [...pole, ...tasuj(dochodza).slice(0, 16)];
+    }
+  }
+  if (pole.length < 2) return false;
+  p.grano = s.sezon * 100 + s.kolejka;
+  const nazwy = p.fazaGry === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
+  const r = Math.min(p.rundaAI ?? 0, nazwy.length - 1); const nazwa = nazwy[r];
+  const fin = r >= nazwy.length - 1 || (pole.length === 2 && r >= nazwy.length - 2);
+  const lista = tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
+  for (let i = 0; i + 1 < lista.length; i += 2) { const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
+  if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
+  (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
+  if (zw.length === 1 || fin) {
+    const z = zw[0]; p.zdobywcaAI = z;
+    if (p.fazaGry === "regionalny") p.zdobywcaRegion = z; else p.zdobywcaGlowny = z;
+    wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"}: finał ${pary[0] ? `${s.kluby[pary[0].dom]?.nazwa} — ${s.kluby[pary[0].gosc]?.nazwa} ${pary[0].wynik}` : ""}. Trofeum zdobywa ${s.kluby[z]?.nazwa}${p.fazaGry === "regionalny" ? " — w przyszłym sezonie zagra w STS Pucharze Polski na szczeblu centralnym" : " — przepustka do europejskich pucharów"}.`);
+  } else wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"} — ${nazwa}: rozegrano ${pary.length} ${pary.length === 1 ? "mecz" : "mecze"}, w grze zostało ${zw.length} drużyn (zakładka Puchary).`);
+  return true;
 }
 
 // import opóźniony, by uniknąć cyklu z sezon.ts

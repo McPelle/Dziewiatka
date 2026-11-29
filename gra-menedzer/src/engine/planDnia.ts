@@ -1,3 +1,4 @@
+import { wynikLiveSparingu, zapiszRelacjeSparingu } from "./sparingRelacja";
 // Planowanie dni w kalendarzu (jak w Football Managerze): w każdy dzień bez meczu możesz ustawić zajęcia drużyny —
 // trening (temat + intensywność), regeneracja, dzień wolny, analiza wideo rywala, sparing w tygodniu, wyjazd
 // integracyjny, spotkanie z zarządem, dzień otwarty dla kibiców, badania medyczne. Szablon tygodnia powiela plan.
@@ -158,10 +159,14 @@ function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
   const sr = silaKlubu(s, r.id) * los(0.85, 1); // rywal też rotuje
   const dom = a.uSiebie !== false ? 0.15 : -0.1;
   const l = (x: number) => { let n = 0, p = Math.exp(-x), q = p, u = Math.random(); while (u > q && n < 10) { n++; p *= x / n; q += p; } return n; };
-  const gm = l(Math.max(0.2, 1.4 * Math.exp((sm - sr) / 12 + dom))), gr = l(Math.max(0.2, 1.3 * Math.exp((sr - sm) / 12 - dom)));
+  const live = wynikLiveSparingu(s, r.id);
+  const gm = live ? live[0] : l(Math.max(0.2, 1.4 * Math.exp((sm - sr) / 12 + dom))), gr = live ? live[1] : l(Math.max(0.2, 1.3 * Math.exp((sr - sm) / 12 - dom)));
   const wp: string[] = [`🤝 Sparing: ${a.uSiebie !== false ? `${k.nazwa} — ${r.nazwa}` : `${r.nazwa} — ${k.nazwa}`} ${a.uSiebie !== false ? `${gm}:${gr}` : `${gr}:${gm}`}`];
   const strz = graja.filter((z) => z.poz !== "BR");
-  if (gm && strz.length) wp.push(`⚽ Gole: ${Array.from({ length: gm }, () => wybierz(strz).nazwisko).join(", ")}`);
+  const strzelcy = gm && strz.length ? Array.from({ length: gm }, () => wybierz(strz).id) : [];
+  if (strzelcy.length) wp.push(`⚽ Gole: ${strzelcy.map((id) => s.zawodnicy[id].nazwisko).join(", ")}`);
+  if (live) wp.push("📺 Sparing obejrzany na żywo.");
+  zapiszRelacjeSparingu(s, r.id, a.uSiebie !== false, gm, gr, strzelcy);
   for (const z of graja) {
     z.zgranie = Math.min(100, (z.zgranie ?? 70) + 2); z.forma = Math.max(-5, Math.min(5, z.forma + (gm > gr ? 0.4 : gm === gr ? 0.2 : -0.1)));
     z.kondycja = Math.max(45, z.kondycja - (a.graja === "pierwszy" ? 12 : 8));

@@ -19,6 +19,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
   const [rozwin, setRozwin] = useState(true);
   const [naZywo, setNaZywo] = useState<[string, string] | null>(null);
   const [pucharLive, setPucharLive] = useState<ReturnType<typeof meczPucharuGracza>>(null);
+  const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);
   const [miesiac, setMiesiac] = useState(false);
   const [treningLive, setTreningLive] = useState(false);
   const [karta, setKarta] = useState<number | null>(null);
@@ -64,8 +65,8 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
         </Pressable>
       )}
       <View style={[st.wiersz, { gap: 8, marginTop: 12 }]}>
-        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" ? "gwizdek" : "klik"); dalej(); }}>
-          <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
+        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || (d.typ === "puchar" && meczPucharuGracza(s)) ? "gwizdek" : "klik"); dalej(); }}>
+          <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : d.typ === "puchar" && meczPucharuGracza(s) ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
         </Pressable>
         {d.typ === "mecz" && paraMojegoMeczu(s) && (
           <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setNaZywo(paraMojegoMeczu(s))}>
@@ -80,6 +81,11 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
         {d.typ === "puchar" && !s.meczLivePuchar && meczPucharuGracza(s) && (
           <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setPucharLive(meczPucharuGracza(s))}>
             <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{zapisanyMecz(s, meczPucharuGracza(s)!.para) ? "▶ Wznów puchar" : "🏆 Puchar na żywo"}</Text>
+          </Pressable>
+        )}
+        {d.akt?.rodzaj === "sparing" && d.akt.rywalId && s.kluby[d.akt.rywalId] && (
+          <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setSparingLive(d.akt!.uSiebie !== false ? [s.mojKlub, d.akt!.rywalId!] : [d.akt!.rywalId!, s.mojKlub])}>
+            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>📺 Sparing na żywo</Text>
           </Pressable>
         )}
         {d.typ !== "mecz" && (
@@ -97,7 +103,8 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
         zablokowany={plan[karta]?.typ === "mecz" ? "Dzień meczu — rozruch i mecz." : plan[karta]?.typ === "puchar" ? "Mecz pucharowy." : karta < d.idx ? "Ten dzień już minął." : null}
         onClose={() => setKarta(null)} />}
       {treningLive && <TreningNaZywo s={s} dzien={d} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), trening: true }; setTreningLive(false); dalejDzien(s); odswiez(); }} />}
-      {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { s.meczLivePuchar = m; setPucharLive(null); dalejDzien(s); odswiez(); }} />}
+      {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { s.meczLivePuchar = m; setPucharLive(null); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[0] === s.mojKlub ? sparingLive[1] : sparingLive[0]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { s.meczLiveSparing = m; setSparingLive(null); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
       {naZywo && <MeczNaZywo s={s} para={naZywo} onAnuluj={() => setNaZywo(null)} onKoniec={(m) => { s.meczLive = m; setNaZywo(null); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
     </View>
   );

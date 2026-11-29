@@ -17,6 +17,7 @@ export function Terminarz({ s }: { s: StanGry }) {
 
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
+      {s.relacjaPuchar && s.relacjaPuchar.sezon === s.sezon && (s.licznikDni ?? 0) - s.relacjaPuchar.licznik <= 4 && <Relacja s={s} w={s.relacjaPuchar.w} tytul={`🏆 ${s.relacjaPuchar.nazwa}`} />}
       {ostatni && <Relacja s={s} w={ostatni} />}
       <View style={st.karta}>
         <Text style={st.naglowek}>Terminarz — {nazwaLigi(liga.nazwa)}</Text>
@@ -61,12 +62,12 @@ export function ostatniMecz(s: StanGry): Wynik | null {
   return null;
 }
 
-export function Relacja({ s, w }: { s: StanGry; w: Wynik }) {
+export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string }) {
   const dom = s.kluby[w.dom];
   const gosc = s.kluby[w.gosc];
   return (
     <View style={st.karta}>
-      <Text style={st.naglowek}>Ostatni mecz</Text>
+      <Text style={st.naglowek}>{tytul ?? "Ostatni mecz"}</Text>
       <View style={[st.wiersz, { justifyContent: "space-between" }]}>
         <View style={{ alignItems: "center", flex: 1 }}>
           <Herb klub={dom} rozmiar={44} />

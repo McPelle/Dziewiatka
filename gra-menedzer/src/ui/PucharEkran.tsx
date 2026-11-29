@@ -1,6 +1,7 @@
-import { ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { drabinkaEuropy, NAZWA_ROZGRYWEK } from "../engine/europa";
-import { etapPucharu, pelnaDrabinka, pucharRegion } from "../engine/puchar";
+import { etapPucharu, NAZWY_GLOWNY, pelnaDrabinka, pucharRegion } from "../engine/puchar";
 import { LogoLigi } from "./LogoLigi";
 import { zpnZnany } from "../engine/zpn";
 import type { EuroRywal, StanGry } from "../engine/types";
@@ -159,6 +160,61 @@ function Drabinka({ s }: { s: StanGry }) {
   );
 }
 
+
+/** Pełna drabinka sezonu: każda runda (wszystkie pary i wyniki), rundy do rozegrania z terminami, zdobywca. */
+function PelnaDrabinka({ s }: { s: StanGry }) {
+  const p = s.puchar!; const [otwarta, setOtwarta] = useState<number | null>(null);
+  const historia = p.historia ?? [];
+  const faza = p.fazaGry ?? (p.faza === "glowny" || p.faza === "zdobyty" ? "glowny" : "regionalny");
+  const nazwy = faza === "glowny" ? NAZWY_GLOWNY : pelnaDrabinka(s);
+  const rozegrane = new Set(historia.map((h) => h.nazwa));
+  const przyszle = nazwy.filter((n) => !rozegrane.has(n));
+  const nazwaKlubu = (id: string) => s.kluby[id]?.nazwa ?? "?";
+  const zdobywca = p.zdobywcaAI ?? (faza === "glowny" ? p.zdobywcaGlowny : p.zdobywcaRegion);
+  return (
+    <View style={st.karta}>
+      <Text style={st.naglowek}>📋 Cały puchar — wszystkie rundy ({faza === "glowny" ? "STS Puchar Polski" : pucharRegion(s).nom})</Text>
+      <Text style={[st.maly, { marginBottom: 6 }]}>Dotknij rundy, żeby zobaczyć wszystkie pary i wyniki. {faza === "regionalny" ? "Na etapie ZPN kluby wyższych klas dochodzą w kolejnych rundach; zdobywca gra w kolejnym sezonie w STS Pucharze Polski (szczebel centralny)." : "Szczebel centralny PZPN: zdobywca zagra w europejskich pucharach i w Superpucharze Polski."}</Text>
+      {historia.map((h, i) => {
+        const moja = h.pary.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub);
+        return (
+          <View key={i} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 6 }}>
+            <Pressable onPress={() => setOtwarta(otwarta === i ? null : i)}>
+              <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]}>{otwarta === i ? "▾" : "▸"} {h.nazwa}</Text>
+              <Text style={st.maly}>{h.pary.length} {h.pary.length === 1 ? "mecz" : h.pary.length < 5 ? "mecze" : "meczów"}{moja ? ` · nasz mecz: ${nazwaKlubu(moja.dom)} ${moja.wynik} ${nazwaKlubu(moja.gosc)}` : ""}</Text>
+            </Pressable>
+            {otwarta === i && h.pary.map((x, j) => {
+              const nasz = x.dom === s.mojKlub || x.gosc === s.mojKlub;
+              return <Text key={j} numberOfLines={1} style={[st.maly, { paddingVertical: 1, color: nasz ? K.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>{nazwaKlubu(x.dom)} {x.wynik} {nazwaKlubu(x.gosc)}</Text>;
+            })}
+          </View>
+        );
+      })}
+      {!zdobywca && przyszle.map((n, i) => {
+        const idx = nazwy.indexOf(n); const kol = p.harmonogram[Math.min(idx, p.harmonogram.length - 1)];
+        return (
+          <View key={"f" + i} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 6, opacity: 0.7 }}>
+            <Text style={[st.tekst, { fontSize: 14 }]}>⏳ {n}</Text>
+            <Text style={st.maly}>do rozegrania{kol != null ? ` · w tygodniu ${kol + 1}. kolejki (środa)` : ""}{i === 0 && p.pole?.length ? ` · w grze ${p.pole.length + (p.faza === "regionalny" || p.faza === "glowny" ? 1 : 0)} drużyn` : ""}</Text>
+          </View>
+        );
+      })}
+      {zdobywca && (
+        <View style={[st.wiersz, { borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 8, gap: 10 }]}>
+          <Herb klub={s.kluby[zdobywca]} rozmiar={34} />
+          <Text style={[st.tekst, { fontWeight: "800", flex: 1 }]}>🏆 Zdobywca: {nazwaKlubu(zdobywca)}</Text>
+        </View>
+      )}
+      {faza === "regionalny" && (
+        <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 8 }}>
+          <Text style={[st.maly, { fontWeight: "800" }]}>Dalsza droga zdobywcy (kolejny sezon) — STS Puchar Polski:</Text>
+          <Text style={st.maly}>{NAZWY_GLOWNY.join(" → ")}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
 export function PucharEkran({ s }: { s: StanGry }) {
   const p = s.puchar;
   if (!p) {
@@ -222,6 +278,7 @@ export function PucharEkran({ s }: { s: StanGry }) {
       {p.ostatniMecz && <Relacja s={s} w={p.ostatniMecz} />}
 
       <Drabinka s={s} />
+      <PelnaDrabinka s={s} />
 
       <View style={st.karta}>
         <Text style={st.naglowek}>Jak to działa</Text>

@@ -1,3 +1,4 @@
+import { wynikLiveSparingu, zapiszRelacjeSparingu } from "./sparingRelacja";
 import { uzupelnijNumery } from "./swiat";
 // Okresy przygotowawcze: LATO (po sezonie) i ZIMA (po rundzie jesiennej) — urlop, przygotowania, sparingi, obozy, mecze testowe.
 // Długości zależą od szczebla (KALENDARZ_SZCZEBLI w kalendarz.ts). Urlop można skrócić (dłuższe przygotowania, ale zawodnicy
@@ -112,7 +113,10 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
   const moja = (sila.atak + sila.obrona) / 2;
   const ryw = sp.typ === "zagraniczny" ? moja + los(-4, 8) : sp.typ === "orlik" ? moja - los(4, 14) : sp.typ === "test" ? moja - los(8, 16)
     : (() => { const r = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal); return r ? moja + (k.poziom - r.poziom) * 4 + los(-3, 3) : moja; })();
-  const gd = poisson(Math.max(0.3, 1.4 * Math.exp((moja - ryw) / 12))), gg = poisson(Math.max(0.2, 1.3 * Math.exp((ryw - moja) / 12)));
+  const rk = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== k.id);
+  const live = rk ? wynikLiveSparingu(s, rk.id) : null;
+  const gd = live ? live[0] : poisson(Math.max(0.3, 1.4 * Math.exp((moja - ryw) / 12))), gg = live ? live[1] : poisson(Math.max(0.2, 1.3 * Math.exp((ryw - moja) / 12)));
+  if (rk) { const pole = sklad.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); zapiszRelacjeSparingu(s, rk.id, true, gd, gg, Array.from({ length: gd }, () => wybierz(pole)), sp.typ === "zagraniczny" ? "Sparing międzynarodowy" : "Sparing kontrolny"); }
   sp.wynik = `${gd}:${gg}`;
   const wp: string[] = [`🤝 Sparing: ${k.nazwa} — ${sp.rywal} ${gd}:${gg}`];
   for (const id of sklad) {
