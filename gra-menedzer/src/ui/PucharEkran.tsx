@@ -8,6 +8,7 @@ import { Relacja } from "./Terminarz";
 import { Herb } from "./Herb";
 import { EmblematRozgrywek, HerbEuro } from "./HerbEuro";
 import { K, st, web } from "./styl";
+import { liczba } from "./format";
 
 /** Karta z prawdziwymi danymi europejskiego rywala (bez herbu — oryginalny emblemat). */
 function KartaRywala({ r }: { r: EuroRywal }) {
@@ -17,7 +18,7 @@ function KartaRywala({ r }: { r: EuroRywal }) {
       <View style={{ flex: 1 }}>
         <Text style={[st.tekst, { fontWeight: "800" }]} numberOfLines={1}>{r.nazwa}</Text>
         <Text style={st.maly} numberOfLines={1}>{r.miasto}, {r.kraj} · zał. {r.zalozony}</Text>
-        <Text style={st.maly} numberOfLines={1}>🏟 {r.stadion} ({r.pojemnosc.toLocaleString("pl-PL")})</Text>
+        <Text style={st.maly} numberOfLines={1}>🏟 {r.stadion} ({liczba(r.pojemnosc)})</Text>
       </View>
     </View>
   );

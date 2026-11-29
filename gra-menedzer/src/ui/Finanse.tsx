@@ -1,5 +1,5 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { aktywniSponsorzy, bilansKolejki, ileKolejek, nazwaSponsora } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { K, st, web } from "./styl";

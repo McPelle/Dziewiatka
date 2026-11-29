@@ -28,6 +28,7 @@ import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./three/Stadion3DWidok";
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
+import { liczba, dec } from "./format";
 
 type Zakl = "relacja" | "staty" | "sklady" | "taktyka" | "zmiany";
 const KAMERY: [Kamera, string][] = [["auto", "🎬 Reżyser"], ["tv", "📺 TV"], ["bramka", "🥅 Zza bramki"], ["gora", "🛰 Z góry"], ["blisko", "🔍 Zbliżenie"], ["zawodnik", "👁 Kamera zawodnika"], ["obrot", "🔄 Obrotowa (przeciągnij)"]];
@@ -121,7 +122,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       }
       { const t = dojazdKibicow(s, kg0, kd0, gosci, !!u.derby); if (t) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: t }); }
       { const pz = pozdrowieniaZgod(s, kd0, s.kolejka); if (pz && u.widzowie > 0) (nm.akcjeKibicow ??= []).push({ min: 20 + Math.floor(Math.random() * 50), sektor: "gospodarzy", tekst: pz }); }
-      if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${gosci.toLocaleString("pl")} kibiców ${kg0.nazwa} na ${sg.miejsca.toLocaleString("pl")} miejsc (${Math.round(sg.procent * 100)}% stadionu; PZPN wymaga min. 5%).` });
+      if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${kg0.nazwa} na ${liczba(sg.miejsca)} miejsc (${Math.round(sg.procent * 100)}% stadionu; PZPN wymaga min. 5%).` });
       if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
     }
     if (puchar) {
@@ -220,7 +221,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           <View key={id} style={{ paddingVertical: 2.5, opacity: cz ? 0.5 : 1 }}>
             <Text style={{ color: K.tekst, fontSize: 12, fontFamily: CZCIONKA }} numberOfLines={1}>
               <Text style={{ color: K.szary }}>{p.numer} </Text>{p.nazwisko}{z.zolte.includes(id) ? " 🟨" : ""}{cz ? " 🟥" : ""}{m.gole.filter((g) => g.strzelec === id && g.typ !== "samoboj").map(() => " ⚽").join("")}{m.urazy.some((u) => u.id === id) ? " 🚑" : ""}
-              <Text style={{ color: oc >= 7.5 ? K.zielony : oc < 5.5 ? K.czerwony : K.akcent, fontWeight: "800" }}>  {oc.toFixed(1)}</Text>
+              <Text style={{ color: oc >= 7.5 ? K.zielony : oc < 5.5 ? K.czerwony : K.akcent, fontWeight: "800" }}>  {dec(oc, 1)}</Text>
             </Text>
             <View style={{ height: 3, backgroundColor: K.karta2, borderRadius: 2, marginTop: 1 }}><View style={{ width: `${Math.round(p.kondycja)}%`, height: 3, borderRadius: 2, backgroundColor: p.kondycja < 55 ? K.czerwony : p.kondycja < 70 ? K.akcent : K.zielony }} /></View>
           </View>
@@ -243,7 +244,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
         <View style={[st.wiersz, { justifyContent: "center", gap: 10, paddingVertical: 4, backgroundColor: "#071710" }]}>
           {m.puchar ? <Text style={{ color: K.akcent, fontSize: 11, fontWeight: "800" }}>🏆 {m.puchar.nazwa}</Text> : <LogoLigi nazwa={s.ligi[kd.poziom - 1]?.nazwa ?? ""} poziom={kd.poziom} rozmiar={18} />}
           <Text style={{ color: K.akcent, fontWeight: "900", fontFamily: CZCIONKA }}>{minuta}</Text>
-          <Text style={st.maly}>🕒 {ust.godz} · {ust.noc ? "🌙 pod reflektorami" : ust.wieczor ? "🌇 zachód słońca" : "☀️ dzień"} · {{ slonce: "pogodnie", deszcz: "🌧 deszcz", snieg: "❄️ śnieg (pomarańczowa piłka)", mgla: "🌫 mgła" }[ust.pogoda]} · {ust.pusto ? "🚷 puste trybuny (kara ZPN)" : `${ust.widzowie.toLocaleString("pl")} widzów`}{ust.derby ? " · ⚔ DERBY" : ""}</Text>
+          <Text style={st.maly}>🕒 {ust.godz} · {ust.noc ? "🌙 pod reflektorami" : ust.wieczor ? "🌇 zachód słońca" : "☀️ dzień"} · {{ slonce: "pogodnie", deszcz: "🌧 deszcz", snieg: "❄️ śnieg (pomarańczowa piłka)", mgla: "🌫 mgła" }[ust.pogoda]} · {ust.pusto ? "🚷 puste trybuny (kara ZPN)" : `${liczba(ust.widzowie)} widzów`}{ust.derby ? " · ⚔ DERBY" : ""}</Text>
         </View>
         {/* pasek przewagi */}
         <View style={{ flexDirection: "row", height: 4 }}><View style={{ flex: Math.max(0.05, 0.5 + m.momentum * 0.5), backgroundColor: K.akcent }} /><View style={{ flex: Math.max(0.05, 0.5 - m.momentum * 0.5), backgroundColor: K.niebieski }} /></View>

@@ -2,7 +2,7 @@ import { NegocjacjeModal } from "./Transfery";
 import { przelaczObserwowanego, wykupZWypozyczenia, zlozPrzedluzenie } from "../engine/transfery";
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { liczba, dec, zl } from "./format";
 import { latDoKonca, oknoOtwarte, przedluzKontrakt, wykupKlauzula, wypozyczNaZewnatrz, zakonczWypozyczenieTeraz, zwolnijZawodnika } from "../engine/sezon";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU, zmienNumer } from "../engine/swiat";
 import type { Cecha, StanGry, Zawodnik } from "../engine/types";
@@ -138,7 +138,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     </View>
                   )}
                   <Text style={[st.maly, { marginTop: 2 }]}>
-                    🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({z.wiek} {z.wiek % 10 >= 2 && z.wiek % 10 <= 4 && (z.wiek % 100 < 12 || z.wiek % 100 > 14) ? "lata" : "lat"}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? (z.wartoscReal / 1e6).toLocaleString("pl-PL") + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
+                    🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({z.wiek} {z.wiek % 10 >= 2 && z.wiek % 10 <= 4 && (z.wiek % 100 < 12 || z.wiek % 100 > 14) ? "lata" : "lat"}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
                   <View style={[st.wiersz, { marginTop: 10, gap: 10, alignItems: "center" }]}>
                     <View style={[{ width: 58, height: 64, borderRadius: 12, borderBottomLeftRadius: 29, borderBottomRightRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: K.akcent, borderWidth: 1, borderColor: "#b47a08" },
@@ -234,13 +234,13 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 {!z.wychowanek && z.pochodzenie && <Wiersz etyk="Pochodzenie" wart={z.pochodzenie} />}
                 {z.reprezentant && <Wiersz etyk="Reprezentacja" wart={`🏟 ${z.reprezentant}${z.kadraStat?.mecze ? ` · ${z.kadraStat.mecze} m., ${z.kadraStat.gole} g.` : ""}`} kolor={K.akcent} />}
                 {z.kadraStat?.debiut && <Wiersz etyk="Debiut w kadrze" wart={z.kadraStat.debiut} />}
-                {z.jun && z.jun.m > 0 && <Wiersz etyk={`Liga juniorów ${z.jun.kat} (sezon)`} wart={`${z.jun.m} m. · ${z.jun.g} g. · ${z.jun.a} as. · śr. ${(z.jun.oc / z.jun.m).toFixed(1)}${z.jun.wyr ? ` · ⭐×${z.jun.wyr}` : ""}`} kolor={K.zielony} />}
+                {z.jun && z.jun.m > 0 && <Wiersz etyk={`Liga juniorów ${z.jun.kat} (sezon)`} wart={`${z.jun.m} m. · ${z.jun.g} g. · ${z.jun.a} as. · śr. ${dec(z.jun.oc / z.jun.m, 1)}${z.jun.wyr ? ` · ⭐×${z.jun.wyr}` : ""}`} kolor={K.zielony} />}
                 {(z.junKariera ?? []).map((j, i) => <Wiersz key={i} etyk={`Juniorzy ${j.kat} ${j.sezon}/${(j.sezon + 1) % 100}`} wart={`${j.m} m. · ${j.g} g. · ${j.a} as. · śr. ${j.sr}`} />)}
                 <Wiersz etyk="Morale" wart={`${Math.round(z.morale)}%${z.prosiOTransfer ? " — chce odejść" : ""}`} kolor={moraleKolor} />
                 <Wiersz etyk="Kondycja" wart={`${Math.round(z.kondycja)}%`} />
                 {z.klubId === s.mojKlub && <Wiersz etyk="Zgranie z drużyną" wart={`${Math.round(z.zgranie ?? 80)}%${(z.zgranie ?? 80) < 55 ? "  — wciąż się wgrywa" : (z.zgranie ?? 80) >= 90 ? "  — w pełni zgrany" : ""}`} kolor={(z.zgranie ?? 80) >= 75 ? K.zielony : (z.zgranie ?? 80) >= 50 ? K.akcent : K.czerwony} />}
-                <Wiersz etyk="Forma" wart={`${z.forma > 0 ? "+" : ""}${z.forma.toFixed(1)}${z.forma >= 3 ? "  🔥 gorąca passa" : z.forma <= -3 ? "  🥶 słaba passa" : ""}`} kolor={z.forma >= 3 ? K.zielony : z.forma <= -3 ? K.czerwony : K.tekst} />
-                {z.ocenaMeczu != null && <Wiersz etyk="Ocena ostatniego meczu" wart={`${z.ocenaMeczu.toFixed(1)} / 10`} kolor={z.ocenaMeczu >= 7 ? K.zielony : z.ocenaMeczu >= 5.5 ? K.akcent : K.czerwony} />}
+                <Wiersz etyk="Forma" wart={`${z.forma > 0 ? "+" : ""}${dec(z.forma, 1)}${z.forma >= 3 ? "  🔥 gorąca passa" : z.forma <= -3 ? "  🥶 słaba passa" : ""}`} kolor={z.forma >= 3 ? K.zielony : z.forma <= -3 ? K.czerwony : K.tekst} />
+                {z.ocenaMeczu != null && <Wiersz etyk="Ocena ostatniego meczu" wart={`${dec(z.ocenaMeczu, 1)} / 10`} kolor={z.ocenaMeczu >= 7 ? K.zielony : z.ocenaMeczu >= 5.5 ? K.akcent : K.czerwony} />}
                 <Wiersz etyk="Kontrakt" wart={`${NAZWA_KONTRAKTU[z.kontraktTyp]} · do ${dataKontraktu(z.kontraktDo)}${latDoKonca(s, z) <= 1 && z.klubId ? " (ostatni sezon)" : ""}`} />
                 <Wiersz etyk="Pensja" wart={`${zl(z.pensja)}/kolejkę`} />
                 <Wiersz etyk="Agent" wart={z.agent ?? "brak (zawodnik bez agenta)"} kolor={z.agent ? K.tekst : K.szary} />

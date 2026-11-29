@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { czekaNaCiebie, decyzjaMedyczna, dzienGry, podbijOferte, ROLA_NAZWA, zaproponujKontrakt, zerwijNegocjacje, type Negocjacja, type Rola, type WarunkiKontraktu } from "../engine/transfery";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";

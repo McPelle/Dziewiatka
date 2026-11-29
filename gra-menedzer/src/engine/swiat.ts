@@ -729,13 +729,17 @@ export function uzupelnijWolnych(s: StanGry) {
   // Pula zawodników bez klubu (do podpisania za darmo), z dolnych poziomów.
   s.wolni = s.wolni.filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId);
   // Trzymaj najwyżej 120 (najlepszych); resztę usuń z gry, żeby zapis nie puchł.
+  // Pula realna dla Twojego szczebla: bezrobotni zwykle grali ostatnio ±2 szczeble od Ciebie (najlepsi dawno mają kluby).
+  const mojP = s.kluby[s.mojKlub]?.poziom ?? 5;
+  const [loM, hiM] = zakresUmiej(mojP);
+  const dopas = (id: string) => { const u = s.zawodnicy[id].umiej; return u < loM - 12 ? loM - 12 - u : u > hiM + 6 ? u - hiM - 6 : 0; };
   if (s.wolni.length > 120) {
-    s.wolni.sort((a, b) => s.zawodnicy[b].umiej - s.zawodnicy[a].umiej);
-    for (const id of s.wolni.slice(120)) delete s.zawodnicy[id];
+    s.wolni.sort((a, b) => dopas(a) - dopas(b) || s.zawodnicy[b].umiej - s.zawodnicy[a].umiej);
+    for (const id of s.wolni.slice(120)) { const z = s.zawodnicy[id]; if (z && !z.test && !z.klubId) delete s.zawodnicy[id]; }
     s.wolni = s.wolni.slice(0, 120);
   }
   while (s.wolni.length < 60) {
-    const poziom = losInt(3, s.ligi.length);
+    const poziom = Math.max(1, Math.min(s.ligi.length, mojP + losInt(-1, 2)));
     const z = nowyZawodnik(s, poziom, wybierz(KADRA));
     rozwinAtrybuty(z, -los(1, 5));
     z.pensja = pensjaDla(z.umiej, poziom);

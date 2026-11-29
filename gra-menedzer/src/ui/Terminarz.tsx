@@ -4,6 +4,7 @@ import type { StanGry, Wynik } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, KOLOR_POZ, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { dec, zl } from "./format";
 
 const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#8fb6a1" : "#ff6470");
 
@@ -97,7 +98,7 @@ export function Relacja({ s, w }: { s: StanGry; w: Wynik }) {
           });
         })()}
         {(w.zdarzenia ?? []).length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Bez bramek i kontuzji.</Text>}
-        {w.kara ? <Text style={[st.maly, { textAlign: "center", marginTop: 6, color: K.czerwony }]}>Kary dyscyplinarne PZPN za kartki: −{w.kara.toLocaleString("pl")} zł</Text> : null}
+        {w.kara ? <Text style={[st.maly, { textAlign: "center", marginTop: 6, color: K.czerwony }]}>Kary dyscyplinarne PZPN za kartki: {zl(-w.kara)}</Text> : null}
       </View>
       {w.sedzia && (
         <View style={{ marginTop: 6 }}>
@@ -116,7 +117,7 @@ export function Relacja({ s, w }: { s: StanGry; w: Wynik }) {
         <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 8 }}>
           {([
             ["Posiadanie", `${w.staty.pos[0]}%`, `${w.staty.pos[1]}%`],
-            ...(w.staty.xg ? [["xG (oczek. gole)", w.staty.xg[0].toFixed(1), w.staty.xg[1].toFixed(1)] as const] : []),
+            ...(w.staty.xg ? [["xG (oczek. gole)", dec(w.staty.xg[0], 1), dec(w.staty.xg[1], 1)] as const] : []),
             ["Strzały", w.staty.strz[0], w.staty.strz[1]],
             ["Celne", w.staty.celne[0], w.staty.celne[1]],
             ...(w.staty.obronione ? [["Obrony bramkarza", w.staty.obronione[0], w.staty.obronione[1]] as const] : []),
@@ -150,7 +151,7 @@ function OcenyMeczu({ s }: { s: StanGry }) {
         <View style={[st.wiersz, { backgroundColor: "rgba(255,206,71,0.14)", borderRadius: 10, padding: 8, marginBottom: 6 }]}>
           <Text style={{ fontSize: 18, marginRight: 6 }}>⭐</Text>
           <Text style={[st.tekst, { flex: 1, fontWeight: "800" }]}>Zawodnik meczu: {s.zawodnicy[best.id].imie} {s.zawodnicy[best.id].nazwisko}</Text>
-          <Text style={{ color: KOLOR_OCENY(best.ocena), fontWeight: "900", fontSize: 18 }}>{best.ocena.toFixed(1)}</Text>
+          <Text style={{ color: KOLOR_OCENY(best.ocena), fontWeight: "900", fontSize: 18 }}>{dec(best.ocena, 1)}</Text>
         </View>
       )}
       {oceny.map((o) => {
@@ -160,7 +161,7 @@ function OcenyMeczu({ s }: { s: StanGry }) {
             <Text style={{ color: KOLOR_POZ[z.poz], width: 36, fontWeight: "700", fontSize: 12 }}>{z.poz}</Text>
             <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
             <View style={{ width: 40, height: 24, borderRadius: 6, backgroundColor: KOLOR_OCENY(o.ocena), alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: "#10231a", fontWeight: "900", fontSize: 13 }}>{o.ocena.toFixed(1)}</Text>
+              <Text style={{ color: "#10231a", fontWeight: "900", fontSize: 13 }}>{dec(o.ocena, 1)}</Text>
             </View>
           </View>
         );

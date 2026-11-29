@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { brakiLicencyjne, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
 import { sciagnijTalent, wiekMinimalny } from "../engine/skauting";
 import { SkautPanel } from "./SkautPanel";

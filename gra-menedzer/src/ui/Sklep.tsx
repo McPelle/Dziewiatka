@@ -10,7 +10,7 @@ import { barwyKlubu, odcien } from "./barwy";
 import { K, st } from "./styl";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
-const zl = (n: number) => `${Math.round(n).toLocaleString("pl")} zł`;
+import { liczba, dec, zl } from "./format";
 const PALETA = ["#ffffff", "#111111", "#d4001a", "#0a3d91", "#1b8a3a", "#f6c700", "#ff7a00", "#6a1b9a", "#7a0019", "#5aa9ff", "#8a8a8a", "#00a0a0"];
 const jasny = (hex: string) => {
   const n = hex.replace("#", "");
@@ -172,7 +172,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <View style={st.karta}>
         <Text style={st.naglowek}>🛍 Sklep klubowy — {klub.nazwa}</Text>
         <Text style={st.maly}>Status: {stan.otwarty ? "✅ sprzedaż trwa" : "⏸ sprzedaż wstrzymana"} · obiekt „sklep" przy stadionie: poziom {klub.obiekty.sklep ?? 0}{(klub.obiekty.sklep ?? 0) === 0 ? " (tylko stoisko i internet)" : ""}</Text>
-        <Text style={st.maly}>Baza kibiców-klientów: ok. {prog.fani.toLocaleString("pl")} · koszt sztuki: szalik {zl(koszt.szalik)}, koszulka {zl(koszt.koszulka)}</Text>
+        <Text style={st.maly}>Baza kibiców-klientów: ok. {liczba(prog.fani)} · koszt sztuki: szalik {zl(koszt.szalik)}, koszulka {zl(koszt.koszulka)}</Text>
         <Pressable onPress={przelacz} style={[st.przycisk, { marginHorizontal: 0, backgroundColor: stan.otwarty ? K.karta2 : K.akcent }]}>
           <Text style={[st.przyciskTekst, stan.otwarty && { color: K.tekst }]}>{stan.otwarty ? "Wstrzymaj sprzedaż" : `Uruchom sprzedaż (pierwsza seria ${zl(kosztProjektu(s))})`}</Text>
         </Pressable>
@@ -227,8 +227,8 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       {/* ——— PROGNOZA ——— */}
       <View style={st.karta}>
         <Text style={st.naglowek}>📊 Prognoza na tydzień</Text>
-        <Text style={st.tekst}>~{prog.szaliki.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} szal. · ~{prog.koszulki.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} kosz. · zysk ~{zl(zysk)}</Text>
-        <Text style={st.maly}>Odbiór projektu: szalik ×{oc.szalik.toFixed(2)}, koszulka ×{oc.koszulka.toFixed(2)}</Text>
+        <Text style={st.tekst}>~{liczba(prog.szaliki, 1)} szal. · ~{liczba(prog.koszulki, 1)} kosz. · zysk ~{zl(zysk)}</Text>
+        <Text style={st.maly}>Odbiór projektu: szalik ×{dec(oc.szalik, 2)}, koszulka ×{dec(oc.koszulka, 2)}</Text>
         {oc.uwagi.map((u) => <Text key={u} style={[st.maly, { fontSize: 12 }]}>• {u}</Text>)}
         {prog.powody.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Czynniki: {prog.powody.join(", ")}</Text>}
         {klub.poziom >= 8 && <Text style={[st.maly, { marginTop: 4, color: K.akcent }]}>Na tym szczeblu kibiców jest garstka — sklep to raczej pamiątka niż biznes. Awans podniesie sprzedaż.</Text>}

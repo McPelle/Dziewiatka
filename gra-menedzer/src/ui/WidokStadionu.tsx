@@ -3,6 +3,7 @@ import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from "react-nati
 import type { Klub } from "../engine/types";
 import type { Budowa } from "../engine/budowy";
 import { barwyKlubu } from "../data/barwy";
+import { liczba } from "./format";
 
 // Rysunek stadionu z lotu ptaka. Wszystko liczone z danych klubu:
 // – trybuny rosną z pojemnością (mała ławka w klasie B → 4 trybuny + narożniki + drugi poziom w Ekstraklasie),
@@ -115,7 +116,7 @@ export function WidokStadionu({ klub, oswietlenie, budowy }: { klub: Klub; oswie
     // podpis liczby miejsc
     const tx = x + w / 2, ty = y + h / 2 + 2.5;
     el.push(<SvgText key={k()} x={tx} y={ty} fontSize={pion ? 6.5 : 7.5} fontWeight="bold" fill="#ffffff" stroke="#000" strokeWidth={0.25} textAnchor="middle"
-      transform={pion ? `rotate(${strona === "W" ? -90 : 90} ${tx} ${ty - 2.5})` : undefined}>{miejsca.toLocaleString("pl")}</SvgText>);
+      transform={pion ? `rotate(${strona === "W" ? -90 : 90} ${tx} ${ty - 2.5})` : undefined}>{liczba(miejsca)}</SvgText>);
     return { x, y, w, h };
   };
   const ramki: Partial<Record<Strona, { x: number; y: number; w: number; h: number }>> = {};

@@ -2,7 +2,7 @@
 // skąd i dokąd, na jakich zasadach (kupno, wolny, wypożyczenie, powrót, klauzula, Bosman, akademia…), kwoty i bilans.
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { IKONA_TYPU, ileTransferow, OPIS_TYPU, sezonyTransferow, transferyKlubu, type TypTransferu, type WpisTransferu } from "../engine/rejestrTransferow";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";

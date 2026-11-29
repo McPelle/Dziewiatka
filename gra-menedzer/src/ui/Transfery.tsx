@@ -3,7 +3,7 @@ import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte } from "../engine/t
 import { NegocjacjePanel } from "./NegocjacjePanel";
 import { useState } from "react";
 import { Alert, FlatList, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
 import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, przedluzKontrakt, przyjmijOferte, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
 import { ileTestowanych, limitTestow, mozeTesty, odeslijZTestow, podpiszZTestow, raportTestu, rynekTestow, wezNaTesty } from "../engine/testy";

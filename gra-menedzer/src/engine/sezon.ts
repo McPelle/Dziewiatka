@@ -13,7 +13,7 @@ import { kwartalZarzadu } from "./budzetZarzadu";
 import { poMeczuWydzial, tydzienWydzialu } from "./wydzialGier";
 import { sprawdzWyzwanieKolejka, sprawdzWyzwanieSezon } from "./wyzwania";
 import { dotacjaGminy, poMeczu, wyjazdBusem } from "./zywySwiat";
-import { mediaRegionu, transmisjaRegionalna, tydzienRegionu } from "./region";
+import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu } from "./region";
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
@@ -1136,7 +1136,8 @@ export function zagrajKolejke(s: StanGry) {
   tydzienWydzialu(s); // Wydział Gier, Kolegium Sędziów, Izba PZPN (zaległości płacowe)
   { const t = tydzienZgod(s, s.kluby[s.mojKlub]); if (t) wiadomosc(s, t); }
   { const t = tydzienLicencji(s); if (t) wiadomosc(s, t); } // kurs UEFA, egzamin, wymogi licencyjne ligi // życie zgód: jubileusze, zerwania, nowe układy
-  for (const w of tydzienRegionu(s, r, ileKolejek(s))) wiadomosc(s, w); // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
+  for (const w of tydzienRegionu(s, r, ileKolejek(s))) wiadomosc(s, w);
+  for (const w of realiaNizszychLig(s, r, ileKolejek(s))) wiadomosc(s, w); // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
   { // wędrująca oprawa z orłami — po stadionach scen kibicowskich (przez zgody)
@@ -3597,7 +3598,9 @@ export function ffpStan(s: StanGry) {
   const k = s.kluby[s.mojKlub];
   const kolejek = s.ligi[k.poziom - 1].terminarz.length;
   const place = k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0) * kolejek;
-  const przychod = SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) + (PRAWA_TV[k.poziom - 1] ?? 0);
+  // przychody jak w Finansach: sponsor ligi + umowy sponsorskie + prawa TV + bilety (co drugi mecz u siebie)
+  const bilety = (WIDZOWIE[k.poziom - 1] * (0.6 + k.renoma * 0.8) * BILET[k.poziom - 1]) / 2 * kolejek;
+  const przychod = SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) + przychodSponsorow(s) + (PRAWA_TV[k.poziom - 1] ?? 0) + bilety;
   const ratio = przychod > 0 ? place / przychod : 99;
   return { place, przychod, ratio, przekroczony: ratio > 1.3 };
 }

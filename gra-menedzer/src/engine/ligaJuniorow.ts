@@ -3,6 +3,7 @@
 // klasy A wzwyż mają zespoły juniorskie — uczestnikami są kluby Twojego szczebla (bez najniższej klasy B).
 // Twój zespół wystawia realny skład akademii; rywale — siła z renomy i akademii klubu.
 import { los, poisson, szansa, tasuj, wybierzWazone, odm } from "./losuj";
+import { wojKlubu } from "./regiony";
 import { zakresUmiej } from "./swiat";
 import { skladJun } from "./juniorzy";
 import type { KatJun, LigaJun, PucharJun, StanGry, WierszJun, WynikJun, Zawodnik } from "./types";
@@ -69,7 +70,9 @@ export function tabelaJun(liga: LigaJun, kluby: Record<string, { nazwa: string }
 
 /** Wszystkie kluby regionu (cała piramida seniorska). */
 function regionKluby(s: StanGry): string[] {
-  return s.ligi.flatMap((l) => l.kluby);
+  // Rozgrywki juniorów prowadzi wojewódzki ZPN: kluby szczebla centralnego tylko z województwa gracza (np. bez Miedzi Legnica w Pomorskiem).
+  const woj = zpnGracza(s).woj;
+  return s.ligi.flatMap((l) => l.kluby).filter((id) => { const k = s.kluby[id]; if (!k) return false; if (k.poziom >= 5 || id === s.mojKlub) return true; const w = wojKlubu(k); return !w || w === woj; });
 }
 /** Ustawia startowy szczebel juniorski = szczebel seniorów (raz na klub; potem rusza go wynik juniorów). */
 export function inicjalizujJuniorPoziom(s: StanGry): void {

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import STADIONY_JSON from "../../assets/stadiony.json";
-import { zl } from "../engine/losuj";
+import { liczba, zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
 import {
   kosztObiektu, maOswietlenie, MAX_POZIOM_OBIEKTU, OBIEKTY_IKONY, OBIEKTY_NAZWY, OBIEKTY_OPIS, przychodObiektow, rozbudujObiekt, rozbudujStadion,
@@ -81,7 +81,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 {real?.pelna && <Info etyk="Pełna nazwa" wart={real.pelna} />}
                 <Info etyk="Miasto" wart={klub.miasto} />
                 <Info etyk="Stadion" wart={real?.stadion ?? klub.stadion} />
-                <Info etyk="Pojemność" wart={`${(real?.pojemnosc ?? klub.pojemnosc).toLocaleString("pl")} miejsc`} />
+                <Info etyk="Pojemność" wart={`${liczba(real?.pojemnosc ?? klub.pojemnosc)} miejsc`} />
                 {klub.murawa ? <Info etyk="Murawa" wart={klub.murawa === "podgrzewana" ? "naturalna (podgrzewana)" : klub.murawa === "sztuczna" ? "sztuczna" : "naturalna"} /> : null}
                 {(real?.adres || klub.adres) ? <Info etyk="Adres" wart={real?.adres ?? klub.adres} /> : null}
                 {(real?.rok || klub.zalozony) ? <Info etyk="Rok założenia" wart={String(real?.rok ?? klub.zalozony)} /> : null}
@@ -160,7 +160,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
 
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>🏟 Stadion z lotu ptaka</Text>
-                <Text style={[st.maly, { marginBottom: 6 }]}>{klub.pojemnosc.toLocaleString("pl")} miejsc · trybuny i obiekty rosną razem z rozbudową</Text>
+                <Text style={[st.maly, { marginBottom: 6 }]}>{liczba(klub.pojemnosc)} miejsc · trybuny i obiekty rosną razem z rozbudową</Text>
                 {widok3D && Platform.OS === "web" && grafika3D()
                   ? <Stadion3DWidok s={moj ? s : null} klub={klub} />
                   : <WidokStadionu klub={klub} oswietlenie={maOswietlenie(klub)} budowy={moj ? budowyKlubu(s) : undefined} />}
@@ -184,7 +184,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     <View key={w.nazwa} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                       <View style={{ flex: 1 }}>
                         <Text style={st.tekst}>{w.nazwa}</Text>
-                        <Text style={st.maly}>+{w.miejsca.toLocaleString("pl")} miejsc → {(klub.pojemnosc + w.miejsca).toLocaleString("pl")} · ok. {zl(w.koszt)}</Text>
+                        <Text style={st.maly}>+{liczba(w.miejsca)} miejsc → {liczba(klub.pojemnosc + w.miejsca)} · ok. {zl(w.koszt)}</Text>
                         <Text style={[st.maly, { fontSize: 11 }]}>W trakcie: {opisUtrudnien({ rodzaj: "stadion", wariant: i })}</Text>
                       </View>
                       <Pressable style={[st.przyciskMaly, trwaBudowa(s, { rodzaj: "stadion", wariant: i }) ? { opacity: 0.4 } : null]} onPress={() => akcja(() => oglosPrzetarg(s, { rodzaj: "stadion", wariant: i }))}>

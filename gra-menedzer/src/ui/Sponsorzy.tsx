@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import {
   blokadaSlotu, karaZaZerwanie, nazwaSponsora, ofertySponsorow, podpiszSponsora, przychodSponsorow, SPONSOR_GRUPY, umowaSponsora, zerwijSponsora,
 } from "../engine/sezon";

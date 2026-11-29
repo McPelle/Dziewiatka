@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
 import { promujJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
 import { oknoOtwarte } from "../engine/sezon";
@@ -155,7 +155,7 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
                 <Text style={[st.maly, { width: 34, textAlign: "center" }]}>{z.jun!.m}</Text>
                 <Text style={[st.tekst, { width: 34, textAlign: "center", fontWeight: "800" }]}>{z.jun!.g}</Text>
                 <Text style={[st.maly, { width: 34, textAlign: "center" }]}>{z.jun!.a}</Text>
-                <Text style={[st.maly, { width: 34, textAlign: "center", color: z.jun!.oc / z.jun!.m >= 7 ? K.zielony : K.szary }]}>{(z.jun!.oc / z.jun!.m).toFixed(1)}</Text>
+                <Text style={[st.maly, { width: 34, textAlign: "center", color: z.jun!.oc / z.jun!.m >= 7 ? K.zielony : K.szary }]}>{dec(z.jun!.oc / z.jun!.m, 1)}</Text>
                 <Text style={[st.maly, { width: 34, textAlign: "center", color: K.akcent }]}>{z.jun!.wyr || ""}</Text>
               </Pressable>
             ))}

@@ -2,7 +2,7 @@ import { Gablota3D } from "./three/Trofea3D";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { rekordyKlubu } from "../engine/zywySwiat";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { dec, zl } from "./format";
 import { latTrenera, przedluzKontraktTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { Twarz } from "./Twarz";
@@ -138,7 +138,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
               <View style={{ marginTop: 12 }}>
                 <Text style={st.naglowek}>Łącznie w karierze</Text>
                 <Info etyk="Mecze" wart={`${sum.mecze} (${sum.w} wyg. · ${sum.r} rem. · ${sum.p} por.)`} />
-                <Info etyk="Punkty na mecz" wart={sum.mecze ? ((sum.w * 3 + sum.r) / sum.mecze).toFixed(2) : "—"} />
+                <Info etyk="Punkty na mecz" wart={sum.mecze ? dec((sum.w * 3 + sum.r) / sum.mecze, 2) : "—"} />
                 <Info etyk="Skuteczność" wart={`${pktProc}%`} kolor={pktProc >= 55 ? K.zielony : pktProc >= 40 ? K.akcent : K.czerwony} />
                 <Info etyk="Bramki" wart={`${sum.bz} : ${sum.bp}`} />
                 <Info etyk="Osiągnięcia" wart={`🏆 ${sum.tytuly} · ⬆ ${sum.awanse} · ⬇ ${sum.spadki}`} />

@@ -7,6 +7,7 @@ import { rywaleSparingowi, zaplanujSparing } from "../engine/okres";
 import { FOKUSY, INTENSYWNOSCI, KATALOG, opisAkt, planNa, powielTygodniowo, propozycjaSparingu, zaplanuj, type Aktywnosc, type RodzajAkt } from "../engine/planDnia";
 import type { Intensywnosc, StanGry, Trening } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
+import { zl } from "./format";
 
 /** Karta dnia (jak w Football Managerze): co się dzieje danego dnia i planowanie zajęć drużyny. */
 export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, odswiez }: {
@@ -55,7 +56,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                 {rodzaj && (
                   <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
                     <Text style={[st.tekst, { fontWeight: "800" }]}>{KATALOG[rodzaj].ikona} {KATALOG[rodzaj].nazwa}</Text>
-                    <Text style={st.maly}>{KATALOG[rodzaj].opis}{KATALOG[rodzaj].koszt ? ` Koszt: ${KATALOG[rodzaj].koszt!(s).toLocaleString("pl")} zł.` : ""}</Text>
+                    <Text style={st.maly}>{KATALOG[rodzaj].opis}{KATALOG[rodzaj].koszt ? ` Koszt: ${zl(KATALOG[rodzaj].koszt!(s))}.` : ""}</Text>
                     {rodzaj === "trening" && (<>
                       <Text style={[st.naglowek, { marginTop: 8 }]}>Temat</Text>
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>{FOKUSY.map(([f, n]) => <Pressable key={f} onPress={() => setFokus(f)} style={[st.chip, { marginBottom: 0, paddingVertical: 5 }, fokus === f && st.chipAktywny]}><Text style={{ color: fokus === f ? "#17310f" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
@@ -74,7 +75,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                         if (wOkresie) { const b = zaplanujSparing(s, r.nazwa, "klub", idxOkresu); setKom(b ?? `Zaplanowano sparing z ${r.nazwa}.`); setRodzaj(null); odswiez(); return; }
                         const odp = propozycjaSparingu(s, id, data, uSiebie);
                         if (!odp.ok) { setKom(`❌ ${odp.powod}`); return; }
-                        if (odp.oplata && moj.kasa < odp.oplata) { setKom(`${r.nazwa} chce ${odp.oplata.toLocaleString("pl")} zł gaży — brakuje pieniędzy.`); return; }
+                        if (odp.oplata && moj.kasa < odp.oplata) { setKom(`${r.nazwa} chce ${zl(odp.oplata)} gaży — brakuje pieniędzy.`); return; }
                         const b = zaplanuj(s, data, { rodzaj: "sparing", rywal: r.nazwa, rywalId: id, uSiebie, graja, oplata: odp.oplata || undefined }, dzis);
                         if (!b && odp.oplata) moj.kasa -= odp.oplata;
                         setKom(b ?? `✅ ${odp.powod}`); setRodzaj(null); odswiez();

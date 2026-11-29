@@ -3,7 +3,7 @@ import { PrzejscieDnia, type DzienKarty } from "./PrzejscieDnia";
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { KalendarzMiesiac } from "./KalendarzMiesiac";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { dalejDzien, doMeczu, fmtData } from "../engine/dzien";
 import { dataOkresu, dniRazem, kosztObozuPrzyg, nazwaDnia, OBOZY_PRZYG, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, rywaleSparingowi, skrocUrlop, testySzczebel, wybierzOboz, zaplanujSparing } from "../engine/okres";
 import type { StanGry } from "../engine/types";

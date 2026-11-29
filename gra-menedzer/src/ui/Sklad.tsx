@@ -2,7 +2,7 @@ import { EdytorZawodnika } from "./EdytorZawodnika";
 import { ZespolyKlubu } from "./ZespolyKlubu";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { autoSklad, FORMACJE, POZYCJE, przydzielSloty, silaSkladu } from "../engine/mecz";
 import { SKROT_POZ, ETYKIETA_POZ, opisDopasowania } from "../data/pozycje";
 import { dataKontraktu, jestMlodziezowcem, liczySieJakoMlodziezowiec, NAZWA_KONTRAKTU, wymogMlodziezowca } from "../engine/swiat";

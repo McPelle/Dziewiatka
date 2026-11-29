@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { aktualizujExtranet, dataZNr, extranetStan, kartyKadry, OPIS_POWODU, ustawAutoBadania, zaplanujBadania } from "../engine/extranet";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import { NAZWA_SZCZEBLA, opisObsady } from "../engine/obsadaSedziowska";
 import { wycofajMojaDruzyne, zaplacWpisowe, zgloszenie } from "../engine/zgloszenie";
 import type { StanGry } from "../engine/types";

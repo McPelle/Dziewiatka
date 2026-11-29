@@ -5,7 +5,7 @@ import { budzetSezonu, placeTygodnia, WARIANTY, wybierzWariant, type Wariant } f
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 
-const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
+import { zl } from "./format";
 export function BudzetZarzadu({ s }: { s: StanGry }) {
   const [, setT] = useState(0);
   const b = budzetSezonu(s); const place = placeTygodnia(s);

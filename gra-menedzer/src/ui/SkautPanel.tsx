@@ -2,7 +2,7 @@
 // noga, limit ceny), aktywne misje, analiza najbliższego rywala i raporty z przedziałem oceny + akcje (oferta, testy, obserwacja).
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import {
   aktywneMisje, analizaRywala, czasMisjiFiltr, FILTR_DOMYSLNY, kosztMisjiFiltr, limitMisji, obserwujPonownie, odwolajMisje,
   POZYCJE_SKAUT, REGIONY_SKAUT, sciagnijTalent, usunRaport, wiekMinimalny, wyslijMisje, type RegionSkaut,

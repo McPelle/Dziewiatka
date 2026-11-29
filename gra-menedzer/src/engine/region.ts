@@ -129,3 +129,51 @@ export function transmisjaRegionalna(s: StanGry, domId: string, goscId: string):
   const p = s.kluby[domId]?.poziom ?? 9;
   return { premia: PREMIA_TVP3[p] ?? 0, frek: 1.08, stacja: t.stacja };
 }
+
+// ——— Realia niższych lig (wołane co kolejkę razem z tydzienRegionu) ———
+/** Typowe branże lokalnych sponsorów w regionie (realia gospodarcze województw). */
+export const BRANZE_REGIONU: Record<string, string[]> = {
+  MZPN: ["piekarnia", "tartak", "pensjonat z Podhala", "hurtownia budowlana", "firma transportowa"],
+  POM: ["przetwórnia ryb", "stocznia remontowa", "port jachtowy", "pensjonat nad morzem", "firma logistyczna"],
+  ZZPN: ["port i logistyka", "przetwórnia ryb", "firma budowlana", "hotel nad Bałtykiem", "skład drewna"],
+  KP: ["cukrownia", "zakład mięsny", "producent okien", "gospodarstwo sadownicze", "firma transportowa"],
+  WM: ["tartak", "mleczarnia", "gospodarstwo agroturystyczne", "stocznia jachtowa", "producent mebli"],
+  POD: ["mleczarnia", "tartak", "przetwórnia owoców", "firma transportowa", "producent mebli"],
+  LUB: ["firma logistyczna przy granicy", "winnica", "producent mebli", "zakład drzewny", "hurtownia"],
+  OPO: ["cementownia", "zakład chemiczny", "producent okien", "firma budowlana", "gospodarstwo rolne"],
+  DOL: ["kopalnia miedzi", "kamieniołom", "uzdrowisko", "firma budowlana", "producent szkła"],
+  SLA: ["kopalnia", "huta", "zakład energetyczny", "firma transportowa", "producent części samochodowych"],
+};
+
+export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = moj(s); if (!k) return out;
+  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const kadra = kadraMoja(s);
+  // 1) Start sezonu: badania lekarskie (orzeczenia) i ubezpieczenie NNW zawodników — wymóg zgłoszenia w Extranecie (amatorzy).
+  if (r === 1 && k.poziom >= 4) {
+    const koszt = kadra.length * (k.poziom >= 7 ? 90 : 140) + kadra.length * 35;
+    k.kasa -= koszt; out.push(`🩺 Badania lekarskie (orzeczenia sportowe) i ubezpieczenie NNW dla ${kadra.length} zawodników — ${zl(koszt)}. Bez ważnych badań zawodnik nie może zagrać.`);
+  }
+  // 2) Lokalny sponsor z branży regionu — niższe ligi żyją z miejscowych firm.
+  if (r === 2 && k.poziom >= 5 && szansa(0.7)) {
+    const br = wybierz(BRANZE_REGIONU[z.kod] ?? BRANZE_REGIONU.MZPN);
+    const kw = Math.round((k.poziom <= 5 ? losInt(4000, 12000) : k.poziom <= 6 ? losInt(2000, 6000) : losInt(500, 2500)) / 100) * 100;
+    k.kasa += kw; out.push(`🤝 Lokalny sponsor: ${br} z okolic ${k.miasto} wspiera klub kwotą ${zl(kw)} na sezon (baner przy boisku, logo na dresach).`);
+  }
+  // 3) Ryczałt sędziowski: w klasach A–C gospodarz płaci obsadzie sędziowskiej (ekwiwalent + dojazd) — wg ZPN.
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === k.id || b === k.id);
+  if (para && para[0] === k.id && k.poziom >= 7) {
+    const kw = k.poziom >= 9 ? 280 : k.poziom === 8 ? 330 : 420;
+    k.kasa -= kw; if (r % 6 === 1) out.push(`🧑‍⚖️ Ryczałt dla sędziów (${z.skrot}) za mecz u siebie: ${zl(kw)} — w klasach A–C płaci gospodarz.`);
+  }
+  // 4) Zimą: halowy turniej (niższe ligi) — morale, zgranie, czasem nagroda.
+  if (r === pol && k.poziom >= 4) {
+    const miejsce = losInt(1, 6);
+    for (const x of kadra) { x.zgranie = Math.min(100, (x.zgranie ?? 70) + 2); if (miejsce <= 2) x.morale = Math.min(100, x.morale + 4); }
+    const nagroda = miejsce === 1 ? (k.poziom <= 5 ? 3000 : 1000) : 0; k.kasa += nagroda;
+    out.push(`🏟 Halowy turniej piłkarski w przerwie zimowej (${k.miasto} i okolice): ${miejsce}. miejsce${nagroda ? ` — puchar i ${zl(nagroda)} nagrody` : ""}. Drużyna trzyma rytm meczowy.`);
+  }
+  return out;
+}

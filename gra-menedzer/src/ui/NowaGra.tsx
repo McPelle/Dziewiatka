@@ -132,7 +132,18 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
     if (k0 && sc && sc.id !== sciezkaId0) {
       const nowy = budujSwiat(sc.id);
       const id = Object.values(nowy.kluby).find((x) => x.nazwa === k0.nazwa)?.id;
-      if (id) { sciezkaId = sc.id; klubId = id; }
+      if (id) {
+        sciezkaId = sc.id; klubId = id;
+        // ta sama kadra, którą widziałeś na liście (bez ponownego losowania): kopiujemy zawodników ze świata podglądu
+        const stary = budujSwiat(sciezkaId0); const nk = nowy.kluby[id];
+        if (!nk.wlasny && !(nk as { _kadraZListy?: boolean })._kadraZListy) {
+          for (const zid of nk.zawodnicy) delete nowy.zawodnicy[zid];
+          nk.zawodnicy = k0.zawodnicy.filter((zid) => stary.zawodnicy[zid]).map((zid) => {
+            const nid = `l${zid}`; nowy.zawodnicy[nid] = { ...JSON.parse(JSON.stringify(stary.zawodnicy[zid])), id: nid, klubId: id }; return nid;
+          });
+          (nk as { _kadraZListy?: boolean })._kadraZListy = true;
+        }
+      }
     }
     const sw = budujSwiat(sciezkaId);
     sw.trener = trener.trim() || "Trener";

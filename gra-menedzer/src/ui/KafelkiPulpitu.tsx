@@ -8,7 +8,7 @@ import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
 
-const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
+import { zl } from "./format";
 /** Liczba, która płynnie dobiega do nowej wartości (np. kasa po transferze). */
 export function AnimLiczba({ wartosc, format = (n: number) => `${Math.round(n)}`, style }: { wartosc: number; format?: (n: number) => string; style?: object }) {
   const [v, setV] = useState(wartosc); const od = useRef(wartosc);

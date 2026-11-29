@@ -12,6 +12,7 @@ import { Herb } from "./Herb";
 import { K, KOLOR_POZ, st } from "./styl";
 import { Twarz } from "./Twarz";
 import { GaleriaZdjec, ZdjecieDruzyny } from "./ZdjecieDruzyny";
+import { liczba } from "./format";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -198,7 +199,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
                 {rekordy.najwiecejPkt && <Text style={st.maly}>Najwięcej punktów: {rekordy.najwiecejPkt.pkt} ({rekordy.najwiecejPkt.liga}, {sezTxt(rekordy.najwiecejPkt.sezon)})</Text>}
                 {rekordy.topStrzelec && <Text style={st.maly}>Rekord strzelecki sezonu: {rekordy.topStrzelec.imie} {rekordy.topStrzelec.nazwisko} — {rekordy.topStrzelec.gole} goli</Text>}
                 {rekordy.najwieksza && <Text style={st.maly}>Najwyższa wygrana: {rekordy.najwieksza.wynik} z {rekordy.najwieksza.rywal}</Text>}
-                {rekordy.rekordFrekwencji && <Text style={st.maly}>Rekord frekwencji: {rekordy.rekordFrekwencji.widzowie.toLocaleString("pl")} widzów ({rekordy.rekordFrekwencji.rywal})</Text>}
+                {rekordy.rekordFrekwencji && <Text style={st.maly}>Rekord frekwencji: {liczba(rekordy.rekordFrekwencji.widzowie)} widzów ({rekordy.rekordFrekwencji.rywal})</Text>}
               </View>
             )}
 

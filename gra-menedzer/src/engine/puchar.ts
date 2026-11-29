@@ -323,7 +323,11 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const kd = s.kluby[s.mojKlub];
     const rw = s.kluby[rywalId];
     const wielki = rw.poziom < kd.poziom; // gość z wyższej ligi — święto dla miasta
-    const widzowie = wielki ? Math.round(kd.pojemnosc * (0.94 + Math.random() * 0.06)) : frekwencja(s, s.mojKlub, rywalId, 0.15);
+    // derby w pucharze (to samo miasto albo bliski sąsiad) — trybuny pełniejsze niż w lidze
+    const derbyP = !wielki && (rw.miasto === kd.miasto || odlegloscDrogowa(kd.miasto, rw.miasto) <= 25);
+    const widzowie = wielki ? Math.round(kd.pojemnosc * (0.94 + Math.random() * 0.06))
+      : derbyP ? Math.min(kd.pojemnosc, Math.round(frekwencja(s, s.mojKlub, rywalId, 0.15) * 1.3)) : frekwencja(s, s.mojKlub, rywalId, 0.15);
+    if (derbyP) wiadomosc(s, `🔥 Pucharowe derby z ${rw.nazwa} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
     const bilet = BILET[kd.poziom - 1] * (wielki ? 1.5 : 1); // podwyższone ceny na wielki mecz
     kd.kasa += Math.round(widzowie * bilet);
     if (wielki) {

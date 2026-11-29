@@ -11,6 +11,7 @@ import { Herb } from "./Herb";
 import { MeczNaZywo } from "./MeczNaZywo";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { dec } from "./format";
 
 export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
   // świat gry per region (podokręg) — prawdziwe kluby od Ekstraklasy po B-klasę z oryginalnymi herbami; tworzony na żądanie
@@ -91,7 +92,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
             <Text style={[st.tytul, { textAlign: "center" }]}>🏁 Koniec meczu</Text>
             <Text style={[st.tytul, { fontSize: 26, textAlign: "center", marginVertical: 8 }]}>{gra?.kluby[wynik.dom.klubId]?.nazwa} {wynik.gd}:{wynik.gg} {gra?.kluby[wynik.gosc.klubId]?.nazwa}</Text>
             {wynik.karne && <Text style={[st.tekst, { textAlign: "center" }]}>Karne {wynik.karne.d.filter(Boolean).length}:{wynik.karne.g.filter(Boolean).length}</Text>}
-            <Text style={[st.maly, { textAlign: "center" }]}>Strzały {wynik.staty.strz[0]}:{wynik.staty.strz[1]} · xG {wynik.staty.xg[0].toFixed(1)}:{wynik.staty.xg[1].toFixed(1)}</Text>
+            <Text style={[st.maly, { textAlign: "center" }]}>Strzały {wynik.staty.strz[0]}:{wynik.staty.strz[1]} · xG {dec(wynik.staty.xg[0], 1)}:{dec(wynik.staty.xg[1], 1)}</Text>
             <Pressable style={st.przycisk} onPress={() => { setWynik(null); }}><Text style={st.przyciskTekst}>Rewanż / inny mecz</Text></Pressable>
             <Pressable style={[st.przycisk, { backgroundColor: "transparent", borderWidth: 1, borderColor: K.linia }]} onPress={onWstecz}><Text style={[st.przyciskTekst, { color: K.tekst }]}>Menu główne</Text></Pressable>
           </View>}

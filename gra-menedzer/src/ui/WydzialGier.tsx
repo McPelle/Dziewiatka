@@ -5,7 +5,7 @@ import type { StanGry } from "../engine/types";
 import { oplataSkargi, wydzial, zlozProtest, zlozSkarge } from "../engine/wydzialGier";
 import { K, st } from "./styl";
 
-const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
+import { dec, zl } from "./format";
 const STATUS: Record<string, string> = { mozliwy: "możesz złożyć", zlozony: "⏳ rozpatrywany", uwzgledniony: "✅ uwzględniony — walkower 3:0", odrzucony: "❌ oddalony", przepadl: "⌛ termin minął" };
 
 export function WydzialGier({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -34,7 +34,7 @@ export function WydzialGier({ s, odswiez }: { s: StanGry; odswiez: () => void })
           <View key={`${o.kolejka}_${i}`} style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: K.linia }}>
             <View style={[st.wiersz, { justifyContent: "space-between" }]}>
               <Text style={[st.tekst, { flex: 1 }]} numberOfLines={1}>{o.sedzia} · vs {o.rywal}</Text>
-              <Text style={{ color: o.ocena >= 8.2 ? K.zielony : o.ocena < 7.6 ? K.czerwony : K.akcent, fontWeight: "900" }}>{o.ocena.toFixed(1)}</Text>
+              <Text style={{ color: o.ocena >= 8.2 ? K.zielony : o.ocena < 7.6 ? K.czerwony : K.akcent, fontWeight: "900" }}>{dec(o.ocena, 1)}</Text>
             </View>
             {o.uwagi.length > 0 && <Text style={st.maly}>{o.uwagi.join(" · ")}</Text>}
             {o.skarga ? <Text style={st.maly}>Skarga: {o.skarga === "zlozona" ? "⏳ rozpatrywana" : o.skarga === "uznana" ? "✅ uznana" : "❌ oddalona"}</Text>

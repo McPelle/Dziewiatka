@@ -1,6 +1,6 @@
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { anulujPrzetarg, budowyKlubu, firma, opisUtrudnien, wybierzOferte } from "../engine/budowy";
-import { zl } from "../engine/losuj";
+import { zl } from "./format";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 
