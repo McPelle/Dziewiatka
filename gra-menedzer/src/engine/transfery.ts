@@ -32,6 +32,14 @@ export const dzienGry = (s: StanGry) => s.licznikDni ?? 0;
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
 const nazwa = (s: StanGry, z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 
+
+/** Charakter agenta (stały dla danego nazwiska): rzetelny, szybki, twardy negocjator albo „przeciągacz". */
+export function typAgenta(agent?: string): "rzetelny" | "szybki" | "twardy" | "przeciaga" | null {
+  if (!agent) return null; let h = 0; for (let i = 0; i < agent.length; i++) h = (h * 31 + agent.charCodeAt(i)) >>> 0;
+  return (["rzetelny", "szybki", "twardy", "przeciaga"] as const)[h % 4];
+}
+const OPIS_AGENTA = { rzetelny: "rzetelny, dotrzymuje słowa", szybki: "działa szybko", twardy: "twardy negocjator — wyśrubowane żądania", przeciaga: "przeciąga rozmowy" } as const;
+
 /** Oczekiwania zawodnika/agenta wobec kontraktu. */
 export function zadaniaKontraktowe(s: StanGry, z: Zawodnik): WarunkiKontraktu {
   const moj = s.kluby[s.mojKlub];
@@ -66,8 +74,11 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
     etap: doKlubu ? "klub" : "zawodnik", odpowiedz: dzienGry(s) + (doKlubu ? losInt(1, 3) : 1), oferta, rundyKlub: 0, rundyZaw: 0,
     wstepna: opcje.wstepna, zrodlo: opcje.zrodlo, dziennik: [],
   };
+  const ta = typAgenta(z.agent);
   if (!doKlubu) {
     n.zadania = zadaniaKontraktowe(s, z);
+    if (ta === "twardy") n.zadania.pensja = Math.round(n.zadania.pensja * 1.08 / 10) * 10;
+    if (ta === "przeciaga") n.odpowiedz += 2; else if (ta === "szybki") n.odpowiedz = Math.max(dzienGry(s) + 1, n.odpowiedz - 1);
     // Testowany / wyróżniony w sparingu: bez klubu, chce się zaczepić — skromniejsze żądania (chyba że ma agenta albo był świetny).
     if (opcje.zrodlo === "testy" || opcje.zrodlo === "wyroznienie") {
       const swietny = (z.test?.werdykt ?? "").includes("perełka");
@@ -77,6 +88,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   }
   n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${s.kluby[z.klubId!].nazwa} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
     : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${nazwa(s, z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${nazwa(s, z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
+  if (ta) n.dziennik.push(`🕴 Agent ${z.agent}: ${OPIS_AGENTA[ta]}.`);
   (s.negocjacje ??= []).push(n);
   return null;
 }

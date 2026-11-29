@@ -102,6 +102,9 @@ export function ovrNaPozycji(z: Zawodnik, slot: PozycjaSzczegolowa): number {
 export const POZYCJE: Pozycja[] = ["BR", "OBR", "POM", "NAP"];
 
 export function dostepny(s: StanGry, z: Zawodnik): boolean {
+  if (z.wiek < 16) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia
+  const kar = (z as { karencja?: { sezon: number; do: number } }).karencja;
+  if (kar && kar.sezon === s.sezon && s.kolejka < kar.do) return false; // okres karencji po zmianie przynależności amatora w trakcie rundy
   return z.kontuzja === 0 && z.zawieszenie === 0 && !s.niedostepni[z.id];
 }
 
@@ -354,7 +357,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       z.meczeKariera = (z.meczeKariera ?? 0) + 1;
       z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2.5); // chemia rośnie z każdym meczem w drużynie (C3)
       // Cechy behawioralne: nerwowy łapie więcej kartek, profesjonalista mniej.
-      const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1);
+      const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1)
+        * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1); // kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
       if (d.klubId === s.mojKlub && z.meczeKariera % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = d.klubId === s.mojKlub ? (1 + (s.taktyka.pressing === "wysoki" ? 0.18 : 0) + (s.taktyka.tempo === "szybkie" ? 0.12 : 0) - (s.taktyka.tempo === "wolne" ? 0.08 : 0)) : 1;
         z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); }

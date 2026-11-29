@@ -2,7 +2,8 @@
 // wiejski i szkolny, zebrania stowarzyszeń, bufet meczowy, kierownik ds. bezpieczeństwa, prąd przy oświetleniu,
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { nowyZawodnik, KADRA, tabelaLigi } from "./swiat";
+import { nowyZawodnik, KADRA, tabelaLigi, silaKlubu } from "./swiat";
+import { mediaRegionu } from "./region";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { NARODOWOSCI } from "../data/narodowosci";
 import { zpnGracza } from "./zpn";
@@ -232,5 +233,66 @@ export function tydzienRealiow3(s: StanGry, r: number, n: number): string[] {
     const odch = kadra(s).filter((x) => x.kontraktTyp === "amator" && x.wiek >= 22 && x.morale < 45 && x.id !== s.kapitan).slice(0, 1);
     for (const x of odch) { k.zawodnicy = k.zawodnicy.filter((id) => id !== x.id); s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== x.id); x.klubId = null; if (!s.wolni.includes(x.id)) s.wolni.push(x.id); out.push(`👋 ${x.imie} ${x.nazwisko} (amator, mało grał) zgłasza odejście po sezonie — jako amator może zmienić klub bez kwoty odstępnego.`); }
   }
+  return out;
+}
+
+// ═══════════ Partia 4: przepisy, zdrowie, finanse meczowe, media ═══════════
+
+export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = moj(s); if (!k) return out;
+  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[s.kolejka]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  // #7 Nieodbyty mecz w niższych ligach: drużyna nie przyjechała — weryfikacja walkowerem 3:0, grzywna i zwrot kosztów (Wydział Gier ZPN).
+  if (liga && k.poziom >= 7 && szansa(0.05)) {
+    const cudze = (liga.wyniki[s.kolejka] ?? []).filter((w) => w.dom !== k.id && w.gosc !== k.id && !w.walkower);
+    const w = cudze.length ? wybierz(cudze) : null;
+    if (w) { w.gd = 3; w.gg = 0; w.walkower = true; const g = s.kluby[w.gosc]; if (g) g.kasa -= k.poziom >= 8 ? 400 : 600;
+      out.push(`📋 Wydział Gier ${z.skrot}: ${g?.nazwa} nie przyjechał na mecz do ${s.kluby[w.dom]?.miasto} (brak składu) — walkower 3:0, grzywna i zwrot kosztów organizacji meczu gospodarzowi.`); }
+  }
+  // #11 Superpuchar regionu (zdobywca pucharu ZPN vs mistrz IV ligi) — tam, gdzie ZPN go organizuje; na otwarcie sezonu.
+  if (r === 0 && s.kwalifikacjaPP === s.sezon && k.poziom >= 5) {
+    const wygr = Math.random() < 0.45 + (silaKlubu(s, k.id) - 50) / 200;
+    const nagroda = wygr ? 5000 : 2000; k.kasa += nagroda;
+    out.push(`🏆 Superpuchar ${z.dop}: zdobywca Pucharu ${z.pucharKrotki ? "regionu" : "ZPN"} kontra mistrz IV ligi — ${wygr ? "WYGRANA! Trofeum dla klubu" : "porażka po zaciętym meczu"} (+${zl(nagroda)}).`);
+    if (wygr) s.zarzad = Math.min(100, s.zarzad + 2);
+  }
+  // #13 Procedura licencyjna (III liga i wyżej): termin złożenia wniosku zimą, decyzja wiosną.
+  if (k.poziom <= 4 && r === pol - 1) out.push(`📑 Termin złożenia wniosku licencyjnego na kolejny sezon (${k.poziom <= 3 ? "Komisja ds. Licencji Klubowych PZPN" : "Komisja Licencyjna ZPN"}): dokumenty prawne, finansowe, stadion i sztab — uzupełnij braki przed decyzją wiosną.`);
+  if (k.poziom <= 4 && r === n - 4) out.push(`📑 Decyzja licencyjna: ${k.kasa >= 0 ? "licencja przyznana na kolejny sezon" : "licencja z nadzorem finansowym — zarząd musi przedstawić plan spłaty zobowiązań"}.`);
+  // #18 Burza w trakcie meczu: sędzia przerywa grę na 30 minut (decyzja sędziego wg przepisów gry), potem mecz dokończony.
+  if (wynik && (r <= 3 || r >= n - 4) && szansa(0.03)) { for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.kondycja = Math.max(40, x.kondycja - 3); } out.push(`⛈ Burza nad stadionem — sędzia przerwał mecz na 30 minut i sprowadził zespoły do szatni. Po przerwie spotkanie dokończono.`); }
+  // #23 Sztuczna murawa: częstsze urazy stawu skokowego i otarcia.
+  if (k.murawa === "sztuczna" && wynik && uSiebie && szansa(0.05)) { const x = kadra(s).filter((y) => y.kontuzja === 0 && s.taktyka.sklad.includes(y.id))[0]; if (x) { x.kontuzja = losInt(1, 2); out.push(`🩹 Sztuczna murawa daje się we znaki: ${x.imie} ${x.nazwisko} — uraz stawu skokowego (${x.kontuzja} kol.).`); } }
+  // #24 Spóźnienie przed meczem (praca na zmianie) — niższe ligi: zawodnik dojeżdża na drugą połowę.
+  if (wynik && k.poziom >= 7 && szansa(0.08)) { const x = kadra(s).find((y) => s.taktyka.sklad.includes(y.id) && y.poz !== "BR"); if (x) { x.morale = Math.max(0, x.morale - 2); out.push(`⏰ ${x.imie} ${x.nazwisko} dojechał prosto z nocnej zmiany — rozgrzewka w biegu, trener przesunął go na drugą połowę.`); } }
+  // #29 Identyfikacja kibiców (karta kibica / bilety imienne) na stadionach Ekstraklasy i I ligi — mniej spontanicznych widzów.
+  if (r === 0 && k.poziom <= 2) out.push(`🎫 Bilety imienne i identyfikacja kibiców (ustawa o bezpieczeństwie imprez masowych): sprzedaż przez system klubowy — kibice muszą mieć kartę/konto, część spontanicznych widzów odpada.`);
+  // #33 Sektor rodzinny i bilety ulgowe (dzieci, emeryci): więcej rodzin, mniejsza średnia cena.
+  if (r === 1 && k.poziom <= 6) { s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); out.push(`👨‍👩‍👧 Sektor rodzinny i bilety ulgowe (dzieci do lat 16, emeryci, kobiety w dniu meczu) — więcej rodzin na trybunach.`); }
+  // #45 Sponsor tytularny w nazwie drużyny (realia klas A–C, np. „LKS Firma Wieś") — tylko w nazwie marketingowej.
+  if (r === 2 && k.poziom >= 7 && !(k as { sponsorTytularny?: string }).sponsorTytularny && szansa(0.3)) {
+    const firma = wybierz(["Agro", "Bud-Mar", "Trans-Pol", "Drewmax", "Elektro-Serwis", "Piekarnia Kłos"]);
+    (k as { sponsorTytularny?: string }).sponsorTytularny = firma; const kw = losInt(3, 8) * 500; k.kasa += kw;
+    out.push(`🏷 Sponsor tytularny: firma „${firma}" dopisuje się do nazwy drużyny w rozgrywkach (${firma} ${k.nazwa}) — ${zl(kw)} za sezon. Nazwa klubu w KRS bez zmian.`);
+  }
+  // #51 Długa kontuzja (zerwane więzadło): etapy — operacja, rehabilitacja, trening indywidualny, powrót.
+  for (const x of kadra(s)) {
+    const dl = (x as { urazDlugi?: number }).urazDlugi;
+    if (x.kontuzja >= 15 && !dl) { (x as { urazDlugi?: number }).urazDlugi = x.kontuzja; out.push(`🏥 ${x.imie} ${x.nazwisko}: zerwane więzadło krzyżowe — operacja rekonstrukcji, przerwa ok. ${x.kontuzja} tygodni. Plan: rehabilitacja → trening indywidualny → powrót do gry.`); }
+    else if (dl && x.kontuzja === Math.round(dl / 2)) out.push(`🏥 ${x.imie} ${x.nazwisko}: półmetek rehabilitacji — biega, pracuje na siłowni, bez kontaktu z piłką.`);
+    else if (dl && x.kontuzja === 2) out.push(`🏥 ${x.imie} ${x.nazwisko}: trening indywidualny z piłką — powrót do składu za 2 tygodnie.`);
+    else if (dl && x.kontuzja === 0) { (x as { urazDlugi?: number }).urazDlugi = undefined; x.forma = Math.max(-5, x.forma - 2); out.push(`🏥 ${x.imie} ${x.nazwisko} wraca po długiej kontuzji — potrzebuje kilku meczów, by odzyskać rytm.`); }
+  }
+  // #53 Nawyki pozaboiskowe: impreza w tygodniu przed meczem — kara regulaminowa klubu, spadek formy.
+  if (szansa(k.poziom >= 6 ? 0.05 : 0.025)) { const x = kadra(s).filter((y) => y.wiek >= 19 && y.wiek <= 30).sort(() => Math.random() - 0.5)[0]; if (x) { x.forma = Math.max(-5, x.forma - 1.5); x.morale = Math.max(0, x.morale - 4); out.push(`🍻 ${x.imie} ${x.nazwisko} widziany na imprezie dwa dni przed meczem — kara z regulaminu wewnętrznego drużyny, spadek formy.`); } }
+  // #67 Kurs trenerski (zjazdy weekendowe) koliduje z zajęciami — trener opuszcza trening w tygodniu zjazdu.
+  if (s.kursLicencji && r % 3 === 1) { for (const x of kadra(s)) x.zgranie = Math.max(0, (x.zgranie ?? 70) - 1); out.push(`🎓 Zjazd kursu UEFA ${s.kursLicencji.cel} — trening prowadzi asystent, zespół traci trochę na zgraniu.`); }
+  // #71 Lekarz i zabezpieczenie medyczne meczu (wymóg od III ligi; niżej ratownik) — koszt meczu u siebie.
+  if (uSiebie) { const kw = k.poziom <= 2 ? 3000 : k.poziom <= 4 ? 800 : k.poziom <= 6 ? 250 : 0; if (kw) { k.kasa -= kw; if (r % 8 === 1) out.push(`🚑 Zabezpieczenie medyczne meczu (${k.poziom <= 4 ? "lekarz i karetka" : "ratownik medyczny"}): ${zl(kw)}.`); } }
+  // #93 Wywiad pomeczowy dla radia regionalnego (po meczu na szczycie lub derbach).
+  if (wynik && k.poziom >= 4 && szansa(0.12)) { const moje = uSiebie ? wynik.gd : wynik.gg, ich = uSiebie ? wynik.gg : wynik.gd; s.zaufanieKibicow = Math.max(0, Math.min(100, (s.zaufanieKibicow ?? 60) + (moje >= ich ? 1 : -1))); out.push(`🎙 Pomeczowy wywiad dla ${mediaRegionu(s).radio}: ${moje > ich ? "trener chwali charakter drużyny" : moje === ich ? "„punkt szanujemy, ale chcieliśmy więcej”" : "„musimy przeanalizować błędy i wziąć się do pracy”"}.`); }
   return out;
 }

@@ -1,5 +1,5 @@
 import { dwumecz, opisWyniku, rozstrzygnij } from "./rozstrzygniecie";
-import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3 } from "./realia";
+import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
@@ -1156,7 +1156,8 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of realiaNizszychLig(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
-  for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
+  for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
+  for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
   { // wędrująca oprawa z orłami — po stadionach scen kibicowskich (przez zgody)
@@ -3530,7 +3531,8 @@ export function wypozyczNaZewnatrz(s: StanGry, zawodnikId: string): string | nul
   if (moj.zawodnicy.length <= 15) return "Za mała kadra, żeby wypożyczać (min 15).";
   // Klub docelowy: najchętniej mniejszy (niższa liga), z miejscem w kadrze.
   const kandydaci = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== moj.id && k.rezerwaDla !== moj.id && k.zawodnicy.length < 24);
-  const cel = kandydaci.filter((k) => k.poziom > moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
+  const zgodny = kandydaci.find((k) => k.poziom > moj.poziom && k.poziom <= moj.poziom + 2 && !!zgodaKibicow(s, moj, k)); // klub zaprzyjaźniony (zgoda kibiców) chętniej przyjmuje
+  const cel = zgodny ?? kandydaci.filter((k) => k.poziom > moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
     ?? kandydaci.filter((k) => k.poziom >= moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
     ?? kandydaci[0];
   if (!cel) return "Żaden klub nie szuka teraz wypożyczenia.";
@@ -3732,6 +3734,8 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   s.wolni = s.wolni.filter((x) => x !== z.id);
   { const st = z.klubId && z.kontraktTyp !== "amator" ? s.kluby[z.klubId] : undefined; zapiszTransfer(s, z, st?.nazwa ?? (z.klubId ? s.kluby[z.klubId]?.nazwa : ostatniKlub(z)), moj.nazwa, st && o.kwota > 0 ? "kupno" : (z as { _umowaWstepna?: boolean })._umowaWstepna ? "umowaWstepna" : "wolny", st ? o.kwota : undefined); }
   moj.kasa -= terazRazem;
+  // Amator, który w tym sezonie grał już w innym klubie i zmienia barwy poza oknem — karencja (kilka kolejek bez prawa gry).
+  if (!oknoOtwarte(s) && z.klubId && z.kontraktTyp === "amator" && z.mecze > 0) (z as { karencja?: { sezon: number; do: number } }).karencja = { sezon: s.sezon, do: s.kolejka + 4 };
   z.klubId = moj.id;
   z.pensja = o.pensja;
   z.kontraktTyp = kontraktTyp(moj.poziom);

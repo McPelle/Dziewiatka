@@ -289,7 +289,11 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   if (finalGlowny) wiadomosc(s, `🏟 Finał STS Pucharu Polski na PGE Narodowym w Warszawie — przeciwnik: ${s.kluby[rywalId].nazwa}!`);
   const moj = { klubId: s.mojKlub, sklad: s.taktyka.sklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
   const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+  // Regulamin PZPN: żółte kartki w Pucharze Polski nie sumują się z ligowymi (osobna ewidencja rozgrywek pucharowych).
+  const kartkiPrzed = new Map<string, [number, number]>();
+  for (const id of [...(s.kluby[moj.klubId]?.zawodnicy ?? []), ...(s.kluby[ryw.klubId]?.zawodnicy ?? [])]) { const z0 = s.zawodnicy[id]; if (z0) kartkiPrzed.set(id, [z0.kartki, z0.zawieszenie]); }
   let w = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? moj : ryw, uSiebie ? ryw : moj, true, { ...(finalGlowny ? { domAtut: 1 } : {}), puchar: "polski" });
+  { const czerw = new Set((w.zdarzenia ?? []).filter((e) => e.typ === "czerwona").map((e) => e.zawodnikId)); for (const [id, [k0, zw0]] of kartkiPrzed) { const z0 = s.zawodnicy[id]; if (!z0) continue; z0.kartki = k0; if (!czerw.has(id)) z0.zawieszenie = zw0; } } // pauza ligowa tylko za czerwoną
   // Puchar nie ma remisów — najpierw dogrywka, jeśli dalej remis to rzuty karne (lepszy lekko faworytem).
   let karne = false, dogrywka = false, karneTxt = "";
   if (liveOk) {
