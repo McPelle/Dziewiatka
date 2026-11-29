@@ -736,10 +736,11 @@ export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: nu
   const rDol = poziom >= 5 && poziom < s.ligi.length ? regulaGranicy(s, poziom - 1) : null; // granica z ligą niżej (spadek)
   if (rGora || rDol) {
     const bz = rGora?.baraz;
-    const awansR = rGora ? rGora.awans : (poziom > 1 ? s.wymiana[poziom - 2] : 0);
-    const barazA: [number, number] | null = bz && !bz.vsWyzsza ? [Math.max(bz.od, awansR + 1), Math.max(bz.od, bz.do)] : bz?.vsWyzsza ? [bz.od, bz.do] : null;
+    const zCentralnej = poziom === 5 && /3\.? ?Liga|III liga/i.test(s.ligi[3]?.nazwa ?? ""); // IV liga → III liga: mistrz awansuje, wicemistrz gra baraż PZPN
+    const awansR = rGora ? rGora.awans : zCentralnej ? 1 : (poziom > 1 ? s.wymiana[poziom - 2] : 0);
+    const barazA: [number, number] | null = !rGora && zCentralnej ? [2, 2] : bz && !bz.vsWyzsza ? [Math.max(bz.od, awansR + 1), Math.max(bz.od, bz.do)] : bz?.vsWyzsza ? [bz.od, bz.do] : null;
     const bzD = rDol?.baraz;
-    const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : null;
+    const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : bzD.vsWyzsza === "pierwszySpadkowy" ? [n - rDol!.spadekMin + 1, n - rDol!.spadekMin + 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : null;
     const spadek = poziom < s.ligi.length ? (rDol ? Math.max(rDol.spadekMin, s.wymiana[poziom - 1] ?? 0) : s.wymiana[poziom - 1]) : 0;
     return { awans: awansR, barazA, barazU, spadek };
   }
@@ -757,11 +758,11 @@ export function dogrywkaWBarazu(s: StanGry, poziomGorny: number): boolean {
   if (poziomGorny <= 4) return true;
   return zpnSciezki(s.sciezka).dogrywkaBaraz;
 }
-function meczBarazowy(s: StanGry, wyzej: string, nizej: string, poziomGorny = 1): string {
+function meczBarazowy(s: StanGry, wyzej: string, nizej: string, poziomGorny = 1, format?: string): string {
   // mecz rozegrany wcześniej przez gracza (na żywo albo symulowany z ekranu baraży) — liczy się jego wynik
   const z = s.barazeGracza?.mecze.find((m) => m.dom === wyzej && m.gosc === nizej && m.zwyc);
   if (z) { ostatniBaraz = z.wynik ?? ""; return z.zwyc!; }
-  if (poziomGorny >= 5 && zpnSciezki(s.sciezka).barazDwumecz) {
+  if (format === "dwumecz" || (format !== "mecz" && poziomGorny >= 5 && zpnSciezki(s.sciezka).barazDwumecz)) {
     // WMZPN / Podlaski ZPN: baraż jako dwumecz — pierwszy mecz u drużyny z niższej ligi, dogrywka i karne na koniec rewanżu
     const d = dwumecz(silaKlubu(s, nizej), silaKlubu(s, wyzej));
     ostatniBaraz = d.tekst; return d.zwyciezcaA ? nizej : wyzej;
@@ -774,14 +775,14 @@ function meczBarazowy(s: StanGry, wyzej: string, nizej: string, poziomGorny = 1)
 /** Baraż (play-off) PZPN — mecze JEDNOMECZOWE u wyżej sklasyfikowanego, rozstawienie najlepszy↔najgorszy
  * (np. 3–6, 4–5), zwycięzcy grają dalej u lepiej rozstawionego. Zwraca `ileZostaje` zwycięzców.
  * `klubIds` MUSZĄ być w kolejności tabeli (najlepszy pierwszy) — to decyduje o rozstawieniu i gospodarzu. */
-function baraz(s: StanGry, klubIds: string[], ileZostaje: number, kontekst: "awans" | "utrzymanie"): string[] {
+function baraz(s: StanGry, klubIds: string[], ileZostaje: number, kontekst: "awans" | "utrzymanie", format?: string): string[] {
   let pula = klubIds.filter(Boolean);
   while (pula.length > ileZostaje) {
     const polowa = Math.floor(pula.length / 2);
     const next: string[] = [];
     for (let i = 0; i < polowa; i++) {
       const wyzej = pula[i], nizej = pula[pula.length - 1 - i]; // rozstawienie: lepszy ↔ gorszy
-      const zwyc = meczBarazowy(s, wyzej, nizej, kontekst === "awans" ? s.kluby[wyzej].poziom - 1 : s.kluby[wyzej].poziom);
+      const zwyc = meczBarazowy(s, wyzej, nizej, kontekst === "awans" ? s.kluby[wyzej].poziom - 1 : s.kluby[wyzej].poziom, format);
       if (s.mojKlub === wyzej || s.mojKlub === nizej) {
         const rywal = s.mojKlub === wyzej ? nizej : wyzej;
         const uSiebie = s.mojKlub === wyzej;
@@ -1290,7 +1291,8 @@ const PRAWA_TV = [15_000_000, 3_000_000, 800_000, 250_000, 0, 0, 0, 0, 0, 0, 0, 
 
 function tydzien(s: StanGry) {
   for (const k of Object.values(s.kluby)) {
-    const kolejek = s.ligi[k.poziom - 1].terminarz.length;
+    if ((k.pozaPiramida || k.pozaLiga || k.wycofany) && k.id !== s.mojKlub) continue; // poza symulowanymi ligami: bez wpływów i kosztów (nie rośnie im kasa w nieskończoność)
+    const kolejek = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
     k.kasa += SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) / kolejek;
     k.kasa += (PRAWA_TV[k.poziom - 1] ?? 0) / kolejek; // przychody z praw TV/transmisji (wyższe ligi)
     for (const id of k.zawodnicy) k.kasa -= s.zawodnicy[id].pensja;
@@ -1385,7 +1387,7 @@ function tydzien(s: StanGry) {
   // Oferty za moich zawodników. Wystawieni na sprzedaż dostają je dużo chętniej (blisko ceny wywoławczej).
   s.oferty = s.oferty.filter((o) => moj.zawodnicy.includes(o.zawodnikId)).slice(0, 8);
   // Deadline day: w ostatniej kolejce otwartego okna ofert jest więcej (gorączka transferowa).
-  const deadline = oknoOtwarte(s) && !oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka + 1, false, moj.poziom).otwarte;
+  const deadline = oknoOtwarte(s) && !oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka + 1, false, moj.poziom, kalMojejLigi(s)).otwarte;
   if (oknoOtwarte(s) && moj.zawodnicy.length > 14) {
     const kupcyZa = (z: Zawodnik) => Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.poziom >= moj.poziom - 2 && k.zawodnicy.length < 25);
     // 1) Wystawieni na sprzedaż — oferty tym chętniej, im rozsądniejsza cena wywoławcza.
@@ -1643,8 +1645,8 @@ function awanseZRodzenstwa(s: StanGry, i: number, n: number, extra = 0): string[
 // ——— Baraże wojewódzkie wg regulaminów ZPN 2026/27 (engine/regulyZpn.ts) ———
 /** Rozgrywa baraż awansowy Twojej grupy: drużyny z miejsc `od–do` grają z rywalami z innych grup (wirtualnymi — poza
  *  symulowaną piramidą) albo z drużyną ligi wyższej. Format: mecz (remis → dogrywka albo od razu karne), dwumecz, turniej. */
-function barazZpn(s: StanGry, reg: RegulaGranicy, i: number, gorna: string[], dolna: string[]): { awans: string[]; wymuszonySpadek: string[]; wirtualnychZwyciezcow: number } {
-  const bz = reg.baraz!; const out = { awans: [] as string[], wymuszonySpadek: [] as string[], wirtualnychZwyciezcow: 0 };
+function barazZpn(s: StanGry, reg: RegulaGranicy, i: number, gorna: string[], dolna: string[]): { awans: string[]; wymuszonySpadek: string[]; wirtualnychZwyciezcow: number; uratowani: string[] } {
+  const bz = reg.baraz!; const out = { awans: [] as string[], wymuszonySpadek: [] as string[], wirtualnychZwyciezcow: 0, uratowani: [] as string[] };
   const moi = dolna.slice(bz.od - 1, bz.do).filter((id) => !dolna.slice(0, reg.awans).includes(id));
   if (!moi.length) return out;
   const silaWirt = silaWirtualna(s, dolna.slice(0, 4));
@@ -1661,7 +1663,7 @@ function barazZpn(s: StanGry, reg: RegulaGranicy, i: number, gorna: string[], do
   if (bz.vsWyzsza) {
     // baraż z drużyną ligi wyższej: gospodarzem pierwszego/jedynego meczu drużyna z niższej ligi (ZZPN, WMZPN, Podlaski ZPN)
     const n = gorna.length;
-    const cele = Array.isArray(bz.vsWyzsza) ? bz.vsWyzsza.map((m) => gorna[m - 1]) : bz.vsWyzsza === "przedostatni" ? [gorna[n - 2]] : [gorna[Math.max(0, n - reg.spadekMin - 1)]];
+    const cele = Array.isArray(bz.vsWyzsza) ? bz.vsWyzsza.map((m) => gorna[m - 1]) : bz.vsWyzsza === "przedostatni" ? [gorna[n - 2]] : bz.vsWyzsza === "pierwszySpadkowy" ? [gorna[Math.max(0, n - reg.spadekMin)]] : [gorna[Math.max(0, n - reg.spadekMin - 1)]];
     let uczestnicy = moi;
     if (bz.uczestnikow > cele.length && moi.length) { // najpierw runda z wicemistrzami innych grup
       uczestnicy = moi.filter((id) => mecz(silaKlubu(s, id), silaWirt, s.kluby[id].nazwa, "wicemistrz innej grupy", id));
@@ -1669,11 +1671,12 @@ function barazZpn(s: StanGry, reg: RegulaGranicy, i: number, gorna: string[], do
     uczestnicy.slice(0, cele.length).forEach((id, k) => {
       const cel = cele[k]; if (!cel) return;
       if (mecz(silaKlubu(s, id), silaKlubu(s, cel), s.kluby[id].nazwa, s.kluby[cel].nazwa, id, cel)) { out.awans.push(id); out.wymuszonySpadek.push(cel); }
+      else if (bz.vsWyzsza === "pierwszySpadkowy") out.uratowani.push(cel); // najwyżej sklasyfikowany spadkowicz obronił się w barażu
     });
     return out;
   }
   if (bz.uczestnikow <= moi.length) { // baraż wewnątrz Twojej grupy (np. mini-baraż 2.–5.)
-    out.awans = baraz(s, moi.slice(0, bz.uczestnikow), bz.awansuje, "awans");
+    out.awans = baraz(s, moi.slice(0, bz.uczestnikow), bz.awansuje, "awans", bz.format);
     return out;
   }
   // baraż z drużynami innych grup: każdy nasz uczestnik musi wygrać log2(uczestników/awansujących) rund
@@ -1961,7 +1964,7 @@ export function nowySezon(s: StanGry) {
     const gorna = tabele[i];      // wyższa liga (spadki)
     const dolna = tabele[i + 1];  // niższa liga (awanse)
     // PZPN: zespół rezerw nie może awansować do ligi pierwszego zespołu (ani wyżej) — pomijamy go, slot bierze kolejny klub.
-    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !(k.rezerwaDla && (i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99)); });
+    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !(k.rezerwaDla && ((i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); }); // rezerwy: najwyżej II liga (PZPN) i zawsze niżej niż pierwszy zespół
     const reg = regulaGranicy(s, i); // regulamin wojewódzkiego ZPN / podokręgu 2026/27 (IV liga i niżej)
     let { b, rb } = reg ? { b: 0, rb: 0 } : regulyBarazy(i + 1, n);
     if (dolnaE.length < n + b) b = 0;  // za mało drużyn na baraż awansowy
@@ -1996,7 +1999,7 @@ export function nowySezon(s: StanGry) {
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     wGore[i + 1] = awansuja;
     // Awanse z grup-rodzeństwa (spoza Twojej piramidy, np. mistrzowie pozostałych grup III ligi → II liga).
-    const wirtualni = i === 3 && wirtPZPN.length ? wirtPZPN : [...awanseZRodzenstwa(s, i, reg ? reg.awans : n, bz?.wirtualnychZwyciezcow ?? 0), ...wirtPZPN];
+    const wirtualni = (i === 3 && wirtPZPN.length) || (i === 2 && spadajaPZPN !== null) ? wirtPZPN /* granice centralne: awanse z pozostałych grup liczy już granicaIIiIII/IIIiIV */ : [...awanseZRodzenstwa(s, i, reg ? reg.awans : n, bz?.wirtualnychZwyciezcow ?? 0), ...wirtPZPN];
     // Ilu musi spaść, by liga zachowała rozmiar: przybywają awansujący + zgodni regionalnie z góry, ubywają awansujący wyżej.
     let ileSpada = Math.max(0, Math.min(gorna.length - 2, awansuja.length + wirtualni.length + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych)));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
@@ -2015,6 +2018,7 @@ export function nowySezon(s: StanGry) {
     // Regulamin ZPN: obowiązkowa liczba spadających z grupy (np. „16.–18.", „zawsze ostatni") — gdy bilans dał mniej.
     if (reg && !spadajaPZPN && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
     // Baraż z drużyną ligi wyższej przegrany przez nią — spada w miejsce najwyżej sklasyfikowanego spadkowicza.
+    if (bz?.uratowani?.length) spadaja = spadaja.filter((id) => !bz.uratowani.includes(id));
     for (const id of bz?.wymuszonySpadek ?? []) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
     if (s.mojKlub && awansBaraz.includes(s.mojKlub)) wiadomosc(s, "🎉 Awans przez baraże!");
     if (s.mojKlub && spadekBaraz.includes(s.mojKlub)) wiadomosc(s, "💔 Spadek po przegranym barażu o utrzymanie.");
@@ -2057,9 +2061,15 @@ export function nowySezon(s: StanGry) {
     const typowaOst = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
     let docel = tabele[ost].length;
     if (klasaZmienna(s.ligi[ost].nazwa) && szansa(0.4)) docel += szansa(0.5) ? 1 : -1; // nowe zgłoszenia / wycofania
-    docel = Math.max(Math.max(8, typowaOst - 2), Math.min(Math.min(16, typowaOst + 2), docel));
+    docel = Math.max(Math.max(8, typowaOst - 2), Math.min(Math.max(16, typowaOst), typowaOst + 2, docel));
     let lista = nowe[ost].filter((id) => !wGore[ost].includes(id));
-    while (lista.length > docel) { const id = lista[lista.length - 1]; if (id === s.mojKlub) break; lista = lista.slice(0, -1); wychodza.push(id); }
+    // Nadmiar odpada z DOŁU tabeli tej ligi (nie spadkowicze, którzy właśnie do niej trafili) — jak wycofania/degradacje w ZPN.
+    const kolejnoscOst = tabele[ost];
+    while (lista.length > docel) {
+      const ofiara = [...kolejnoscOst].reverse().find((id) => lista.includes(id) && id !== s.mojKlub);
+      if (!ofiara) break;
+      lista = lista.filter((x) => x !== ofiara); wychodza.push(ofiara);
+    }
     if (lista.length < docel) lista = lista.concat(uzupelnijLige(s, ost, docel - lista.length));
     nowe[ost] = lista;
   }
@@ -2323,9 +2333,10 @@ export function nowySezon(s: StanGry) {
   }
 
   // Sponsorzy: usuń tych z wygasłym kontraktem, uzupełnij brakujące role (lepsze warunki po awansie).
-  const wygasli = s.sponsorzy.filter((sp) => sp.sezonDo < s.sezon);
+  // (wołane jeszcze przed s.sezon++: umowa kończąca się w tym sezonie wygasa teraz, by slot od razu dostał nowego sponsora)
+  const wygasli = s.sponsorzy.filter((sp) => sp.sezonDo <= s.sezon);
   for (const sp of wygasli) wiadomosc(s, `Wygasł kontrakt ze sponsorem ${sp.nazwa} — zniknął ze strojów.`);
-  s.sponsorzy = s.sponsorzy.filter((sp) => sp.sezonDo >= s.sezon);
+  s.sponsorzy = s.sponsorzy.filter((sp) => sp.sezonDo > s.sezon);
   const bonusSpon = wynik === "mistrz" ? 1.3 : wynik === "awans" ? 1.2 : wynik === "spadek" ? 0.8 : 1;
   const noweOferty = nowiSponsorzy(s, bonusSpon);
   for (const n of noweOferty) {
@@ -3149,8 +3160,11 @@ export function cenaKupna(s: StanGry, zawodnikId: string): number {
 }
 
 // ——— Okna transferowe ———
+/** Kalendarz szczebla mojej ligi (start jesieni/wiosny wg ZPN/PZPN) — do okien transferowych i dat. */
+export function kalMojejLigi(s: StanGry) { const p = s.kluby[s.mojKlub]?.poziom ?? 1; return kalendarzSzczebla(s.ligi[p - 1]?.nazwa ?? "", p); }
+
 export function oknoOtwarte(s: StanGry): boolean {
-  return oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka, s.koniecSezonu, s.kluby[s.mojKlub].poziom).otwarte;
+  return oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka, s.koniecSezonu, s.kluby[s.mojKlub].poziom, kalMojejLigi(s)).otwarte;
 }
 
 // Wymogi licencyjne na szczebel (minimalna pojemność stadionu, minimalny poziom akademii).
@@ -3163,7 +3177,8 @@ export function sprawdzLicencje(s: StanGry) {
   const nazwa = s.ligi[p - 1]?.nazwa ?? `poziom ${p}`;
   const minPoj = LIC_POJEMNOSC[Math.min(p - 1, 8)];
   if ((k.pojemnosc ?? 0) < minPoj) {
-    const koszt = Math.min(Math.max(0, Math.round((minPoj - (k.pojemnosc ?? 0)) * 300 / 100) * 100), Math.max(0, Math.round(k.kasa * 0.6)));
+    const pelny = Math.max(0, Math.round((minPoj - (k.pojemnosc ?? 0)) * 300 / 100) * 100);
+    const koszt = k.kasa > 0 ? Math.max(Math.min(pelny, Math.round(k.kasa * 0.6)), Math.round(pelny * 0.5)) : Math.round(pelny * 0.5); // reszta: dotacja gminy/miasta; bez pieniędzy — dług (połowa kosztu)
     k.kasa -= koszt;
     k.pojemnosc = minPoj;
     wiadomosc(s, `📋 Licencja na ${nazwa}: stadion musiał spełnić minimum ${minPoj.toLocaleString("pl")} miejsc — zarząd zmodernizował trybuny (koszt ${zl(koszt)}).`);
@@ -3362,7 +3377,7 @@ export function powolaniaReprezentacji(s: StanGry) {
 }
 /** Pełna informacja o oknie transferowym dla klubu gracza (do UI). */
 export function oknoInfo(s: StanGry): InfoOkna {
-  return oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka, s.koniecSezonu, s.kluby[s.mojKlub].poziom);
+  return oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka, s.koniecSezonu, s.kluby[s.mojKlub].poziom, kalMojejLigi(s));
 }
 
 /** Nazwa aktywnego okna transferowego (do UI): „letnie" / „zimowe" / null. */
@@ -3960,11 +3975,21 @@ export function przygotujBarazeGracza(s: StanGry) {
   let pula: string[] = [], kontekst: "awans" | "utrzymanie" = "awans", nazwa = "";
   if (p >= 2) { // baraż o awans: moja liga = dolna, wyższa liga = poziom p-1
     const i = p - 2, n = s.wymiana[i] ?? 0; const dolna = tab(p);
-    const dolnaE = dolna.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && (i + 1) <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99)); });
-    const { b } = regulyBarazy(i + 1, n);
-    if (b > 0 && dolnaE.length >= n + b) { const strefa = dolnaE.slice(n - b, n - b + 4 * b); if (strefa.includes(s.mojKlub)) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2]?.nazwa ?? "wyższej ligi"}`; } }
+    const dolnaE = dolna.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && ((i + 1) <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); });
+    const regZ = regulaGranicy(s, i); // granice wojewódzkie: format wg regulaminu ZPN/podokręgu
+    if (regZ) {
+      const bz = regZ.baraz;
+      // grywalny jest baraż wewnątrz Twojej grupy (np. mini-baraż 2.–5.); turnieje z innymi grupami i mecze z ligą wyżej rozgrywa symulacja
+      if (bz && !bz.vsWyzsza && bz.uczestnikow <= bz.do - bz.od + 1) {
+        const strefa = dolnaE.slice(bz.od - 1, bz.do).filter((id) => !dolnaE.slice(0, regZ.awans).includes(id));
+        if (strefa.includes(s.mojKlub) && strefa.length >= 2) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2]?.nazwa ?? "wyższej ligi"} (${zpnSciezki(s.sciezka).skrot})`; }
+      }
+    } else {
+      const { b } = regulyBarazy(i + 1, n);
+      if (b > 0 && dolnaE.length >= n + b) { const strefa = dolnaE.slice(n - b, n - b + 4 * b); if (strefa.includes(s.mojKlub)) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2]?.nazwa ?? "wyższej ligi"}`; } }
+    }
   }
-  if (!pula.length && p < s.ligi.length) { // baraż o utrzymanie (np. II liga): drużyny tuż nad strefą bezpośredniego spadku
+  if (!pula.length && p < s.ligi.length && !regulaGranicy(s, p - 1)) { // baraż o utrzymanie (np. II liga): drużyny tuż nad strefą bezpośredniego spadku
     const n = s.wymiana[p - 1] ?? 0; const { rb } = regulyBarazy(p, n);
     if (rb > 0) { const g = tab(p); const directDown = Math.max(0, n - rb); const strefa = g.slice(g.length - directDown - 2 * rb, g.length - directDown);
       if (strefa.includes(s.mojKlub)) { pula = strefa; kontekst = "utrzymanie"; nazwa = `Baraż o utrzymanie w ${s.ligi[p - 1].nazwa}`; } }
@@ -3984,7 +4009,7 @@ export function przygotujBarazeGracza(s: StanGry) {
  *  prawdziwe kluby z danych (dołączają do gry tylko na czas baraży, a przy awansie — na stałe). */
 function przygotujBarazePZPN(s: StanGry, p: number, tab: (lv: number) => string[]): boolean {
   const moj = s.mojKlub;
-  const bezRez = (lista: string[], doPoziomu: number) => lista.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && doPoziomu <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99)); });
+  const bezRez = (lista: string[], doPoziomu: number) => lista.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && (doPoziomu <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99) || doPoziomu <= 2)); });
   const tymczasowy = (id: string | null) => { if (id) s.kluby[id].pozaPiramida = true; return id; };
   // wicemistrz grupy III ligi → I etap
   if (p === 4 && /3\.? ?Liga|III liga/i.test(s.ligi[3]?.nazwa ?? "") && bezRez(tab(4), 3)[1] === moj) {

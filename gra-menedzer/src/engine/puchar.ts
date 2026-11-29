@@ -173,12 +173,13 @@ function druzynyPozaLiga(s: StanGry): string[] {
 
 export function nowyPuchar(s: StanGry): Puchar {
   const poziom = s.kluby[s.mojKlub].poziom;
-  const kwal = s.kwalifikacjaPP === s.sezon; // zdobywca PP ZPN z zeszłego sezonu → od razu 1/32 STS PP
+  const kwal = s.kwalifikacjaPP === s.sezon; // zdobywca PP ZPN z zeszłego sezonu → STS PP na szczeblu centralnym (od rundy wstępnej)
   const pozaLiga = poziom > POZIOM_ZAWODOWY ? druzynyPozaLiga(s) : [];
   const zawodowy = poziom <= POZIOM_ZAWODOWY || kwal;
   // Rundy pucharowe rozłożone na sezon (co ~2–3 kolejki).
   const kolejek = s.ligi[poziom - 1].terminarz.length;
-  const ile = zawodowy ? NAZWY_GLOWNY.length : nazwyRegion(s).length + NAZWY_GLOWNY.length;
+  // amator gra w sezonie tylko etap regionalny (zdobywca wchodzi do STS PP w kolejnym sezonie) — nie rezerwujemy terminów na rundy centralne
+  const ile = zawodowy ? NAZWY_GLOWNY.length : nazwyRegion(s).length;
   const krok = Math.max(1, Math.floor((kolejek - 2) / ile)); // przy długiej drabince rundy także w środku tygodnia
   const harmonogram: number[] = [];
   const krokOk = 2 + (ile - 1) * krok <= kolejek - 1 ? krok : 1;
@@ -219,8 +220,9 @@ function losujRywala(s: StanGry, faza: "regionalny" | "glowny", runda: number): 
   let poleAkt = (s.puchar?.pole ?? []).filter((id) => id !== moj && (faza === "regionalny" || !jestRezerwa(s, id)));
   if (faza === "regionalny") {
     // Wejście wyższych szczebli: w rundzie (startGracza + runda) dołączają kluby z tym progiem wejścia.
-    const prog = Math.min(4, wejscieDoPucharu(s, moj) + runda);
-    const dochodza = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby)
+    const progSurowy = wejscieDoPucharu(s, moj) + runda, prog = Math.min(4, progSurowy);
+    // nowi uczestnicy wchodzą tylko w swojej rundzie (raz) — wyeliminowani nie wracają w kolejnych rundach
+    const dochodza = progSurowy > 4 ? [] : s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby)
       .filter((id) => id !== moj && wRegionie(s, id) && wejscieDoPucharu(s, id) === prog && !poleAkt.includes(id));
     if (dochodza.length && s.puchar) { s.puchar.pole = [...poleAkt, ...tasuj(dochodza).slice(0, 16)]; poleAkt = s.puchar.pole; }
     // Rywal z tej samej lub sąsiedniej rangi częściej (losowanie w podokręgach).
@@ -395,7 +397,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     s.kwalifikacjaPP = s.sezon + 1;
     s.kluby[s.mojKlub].kasa += 50_000;
     s.zarzad = Math.min(100, s.zarzad + 8);
-    wiadomosc(s, `🏆 Zdobyliście ${pucharRegion(s).nom}! Nagroda PZPN 50 000 zł. W przyszłym sezonie gracie w 1/32 STS Pucharu Polski z klubami Ekstraklasy i I ligi.`);
+    wiadomosc(s, `🏆 Zdobyliście ${pucharRegion(s).nom}! Nagroda PZPN 50 000 zł. W przyszłym sezonie gracie w STS Pucharze Polski na szczeblu centralnym (od rundy wstępnej) — z szansą na kluby Ekstraklasy i I ligi.`);
     s.historia.push({ sezon: s.sezon, liga: pucharRegion(s).nom, miejsce: 1, wynik: "mistrz" });
     return { rozegrano: true, wynik: w, awans: true, nazwa: `Zdobywca ${pucharRegion(s).gen}` };
   } else {

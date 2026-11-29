@@ -24,8 +24,8 @@ export function dateKolejki(sezon: number, liczbaKolejek: number, kolejka: numbe
 }
 
 /** Data (tekst) danej kolejki wg rytmu jesień/wiosna. */
-export function dataKolejki(sezon: number, liczbaKolejek: number, kolejka: number): { tekst: string; runda: "jesienna" | "wiosenna"; pierwszaWiosenna: boolean } {
-  const d = dateKolejki(sezon, liczbaKolejek, kolejka);
+export function dataKolejki(sezon: number, liczbaKolejek: number, kolejka: number, kal?: KalSzczebla): { tekst: string; runda: "jesienna" | "wiosenna"; pierwszaWiosenna: boolean } {
+  const d = dateKolejki(sezon, liczbaKolejek, kolejka, kal);
   const runda = kolejka < Math.ceil(liczbaKolejek / 2) ? "jesienna" : "wiosenna";
   return { tekst: fmt(d), runda, pierwszaWiosenna: kolejka === Math.ceil(liczbaKolejek / 2) };
 }
@@ -64,10 +64,11 @@ export function oknoTransferowe(
   kolejka: number,
   koniecSezonu: boolean,
   poziom = 1,
+  kal?: KalSzczebla,
 ): InfoOkna {
   const zawodowe = ligaZawodowa(poziom);
   if (koniecSezonu) return { otwarte: true, nazwa: "letnie", zawodowe, zakres: zakresOkna("letnie", zawodowe) };
-  const d = dateKolejki(sezon, liczbaKolejek, kolejka);
+  const d = dateKolejki(sezon, liczbaKolejek, kolejka, kal);
   const m = d.getMonth(); // 0 = styczeń
   const dz = d.getDate();
   const otw = (nazwa: Exclude<RodzajOkna, null>): InfoOkna => ({ otwarte: true, nazwa, zawodowe, zakres: zakresOkna(nazwa, zawodowe) });
@@ -86,7 +87,8 @@ export function oknoTransferowe(
 
 /** Pomocniczo ze stanu gry: data najbliższej kolejki mojej ligi. */
 export function dataNajblizszej(s: StanGry, liczbaKolejek: number): { tekst: string; runda: "jesienna" | "wiosenna"; pierwszaWiosenna: boolean } {
-  return dataKolejki(s.sezon, liczbaKolejek, s.kolejka);
+  const p = s.kluby[s.mojKlub]?.poziom ?? 1;
+  return dataKolejki(s.sezon, liczbaKolejek, s.kolejka, kalendarzSzczebla(s.ligi[p - 1]?.nazwa ?? "", p));
 }
 
 /** Czy właśnie zaczyna się runda wiosenna (po przerwie zimowej). */

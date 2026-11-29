@@ -104,7 +104,7 @@ export const BILET = [45, 30, 20, 15, 10, 10, 8, 5, 5, 5, 5, 5];
 // zł za kolejkę dla średniaka — ok. 55% przychodów klubu idzie na pensje
 export const PENSJA_BAZA = [16000, 3300, 900, 280, 100, 50, 25, 12, 8, 6, 5, 4];
 // Premia za awans DO poziomu (indeks 0 = awans do Ekstraklasy).
-export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 0, 800, 600, 0];
+export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 800, 600, 0, 0];
 export const KASA_START = [6_000_000, 1_500_000, 400_000, 120_000, 40_000, 15_000, 6_000, 3_000, 1_500, 1_200, 900, 700];
 
 export function pensjaDla(umiej: number, poziom: number): number {
@@ -793,8 +793,28 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
     }
   }
   // Kara punktowa PZPN (zadłużenie/licencja) — odejmowana od dorobku, punkty nie schodzą poniżej 0.
-  for (const id of liga.kluby) { const kp = s.kluby[id]?.karaPunktowa ?? 0; if (kp && t[id]) t[id].pkt = Math.max(0, t[id].pkt - kp); }
-  return Object.values(t).sort(
-    (a, b) => b.pkt - a.pkt || b.bz - b.bs - (a.bz - a.bs) || b.bz - a.bz || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa),
-  );
+  for (const id of liga.kluby) { const kp = s.kluby[id]?.karaPunktowa ?? 0; if (kp && t[id]) t[id].pkt = t[id].pkt - kp; } // PZPN: dorobek może być ujemny
+  // Regulaminy PZPN/ZPN: przy równej liczbie punktów decydują najpierw mecze bezpośrednie (mała tabela: punkty, bramki,
+  // bramki zdobyte), dopiero potem bilans i bramki z całego sezonu.
+  const grupy = new Map<number, string[]>();
+  for (const w of Object.values(t)) grupy.set(w.pkt, [...(grupy.get(w.pkt) ?? []), w.klubId]);
+  const mala: Record<string, { pkt: number; bil: number; bz: number }> = {};
+  for (const ids of grupy.values()) {
+    if (ids.length < 2) continue;
+    const zbior = new Set(ids);
+    for (const id of ids) mala[id] = { pkt: 0, bil: 0, bz: 0 };
+    for (const kolejka of liga.wyniki) for (const w of kolejka) {
+      if (!zbior.has(w.dom) || !zbior.has(w.gosc)) continue;
+      const d = mala[w.dom], g = mala[w.gosc];
+      d.bz += w.gd; g.bz += w.gg; d.bil += w.gd - w.gg; g.bil += w.gg - w.gd;
+      if (w.gd > w.gg) d.pkt += 3; else if (w.gd < w.gg) g.pkt += 3; else { d.pkt++; g.pkt++; }
+    }
+  }
+  const m0 = { pkt: 0, bil: 0, bz: 0 };
+  return Object.values(t).sort((a, b) => {
+    if (b.pkt !== a.pkt) return b.pkt - a.pkt;
+    const ma = mala[a.klubId] ?? m0, mb = mala[b.klubId] ?? m0;
+    return mb.pkt - ma.pkt || mb.bil - ma.bil || mb.bz - ma.bz
+      || b.bz - b.bs - (a.bz - a.bs) || b.bz - a.bz || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa);
+  });
 }

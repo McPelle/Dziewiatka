@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe } from "../engine/kalendarz";
 import { dzisiaj } from "../engine/dzien";
 import { dataOkresu } from "../engine/okres";
-import { ileKolejek } from "../engine/sezon";
+import { ileKolejek, kalMojejLigi } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, web } from "./styl";
 import { KartaDnia } from "./KartaDnia";
@@ -41,7 +41,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose }: { s: StanGry; widoczn
       const w = liga.wyniki[kol]?.find((x) => x && (x.dom === s.mojKlub || x.gosc === s.mojKlub));
       const wynik = w ? ` — ${w.gd}:${w.gg}` : "";
       dodaj(sob, { ikona: dom ? "🏟" : "🚌", tekst: `${kol + 1}. kolejka: ${dom ? "u siebie z" : "na wyjeździe:"} ${rywal?.nazwa ?? "?"}${wynik}`, kolor: w ? (dom ? (w.gd > w.gg ? K.zielony : w.gd < w.gg ? K.czerwony : K.akcent) : (w.gg > w.gd ? K.zielony : w.gg < w.gd ? K.czerwony : K.akcent)) : undefined });
-      if (oknoTransferowe(s.sezon, n, kol, false, k.poziom).otwarte && !oknoTransferowe(s.sezon, n, kol + 1, false, k.poziom).otwarte) dodaj(sob, { ikona: "🔒", tekst: "Ostatni tydzień okna transferowego" });
+      if (oknoTransferowe(s.sezon, n, kol, false, k.poziom, kalMojejLigi(s)).otwarte && !oknoTransferowe(s.sezon, n, kol + 1, false, k.poziom, kalMojejLigi(s)).otwarte) dodaj(sob, { ikona: "🔒", tekst: "Ostatni tydzień okna transferowego" });
     }
     // kolejne sezony: planowe terminy kolejek (wg kalendarza szczebla) — pary po losowaniu terminarza
     for (let dz = 1; dz <= 3; dz++) {

@@ -7,7 +7,7 @@ import { PodsumowanieSezonu } from "./PodsumowanieSezonu";
 import { KartaWyzwania } from "./Wyzwania";
 import { KafelkiPulpitu } from "./KafelkiPulpitu";
 import { MeczNaZywo } from "./MeczNaZywo";
-import { barazDoRozegrania, symulujBarazGracza, zapiszBaraz } from "../engine/sezon";
+import { barazDoRozegrania, symulujBarazGracza, zapiszBaraz, kalMojejLigi } from "../engine/sezon";
 import { nowiWKlubie, Prezentacja } from "./Prezentacja";
 import { prognozaMeczu } from "../engine/pogoda";
 import { useState } from "react";
@@ -187,7 +187,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       <View style={st.karta}>
         <Text style={st.naglowek}>{s.koniecSezonu ? "Koniec sezonu" : `Kolejka ${s.kolejka + 1} z ${ileKolejek(s)}`}</Text>
         {!s.koniecSezonu && (() => {
-          const kal = dataKolejki(s.sezon, ileKolejek(s), s.kolejka);
+          const kal = dataKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s));
           return (
             <Text style={[st.maly, { marginTop: -2, marginBottom: 4 }]}>
               {kal.pierwszaWiosenna ? "❄️ Po przerwie zimowej · " : ""}{kal.tekst} · runda {kal.runda}

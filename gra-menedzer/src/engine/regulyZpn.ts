@@ -30,7 +30,8 @@ const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, Reg
   // ——— Zachodniopomorski ZPN ———
   "ZZPN:IV>OKR": { domyslna: R(1, 3, "Mistrz okręgówki awansuje; 4 wicemistrzów gra baraż (mecze), zwycięzcy grają z 12. i 13. drużyną IV ligi (gospodarz niższy, remis → karne). Spadają 14.–16.", B(2, 2, "mecz", false, 4, 2, [12, 13])) },
   "ZZPN:OKR>A": { domyslna: R(1, 2, "Mistrz klasy A awansuje; 8 wicemistrzów gra dwie rundy pojedynczych meczów o 2 miejsca. Spadają 2 ostatnie.", B(2, 2, "mecz", false, 8, 2)) },
-  "ZZPN:A>B": { domyslna: R(1, 1, "Mistrz klasy B awansuje (gr. 1–5 także wicemistrz); pozostali wicemistrzowie grają z przedostatnimi klasy A. Spada ostatni.", B(2, 2, "mecz", false, 2, 1, "przedostatni")) },
+  "ZZPN:A>B": { domyslna: R(1, 1, "Mistrz klasy B awansuje (gr. 1–5 także wicemistrz); pozostali wicemistrzowie grają z przedostatnimi klasy A. Spada ostatni.", B(2, 2, "mecz", false, 2, 1, "przedostatni")),
+    podokregi: [[/zachodniopomorska (I|II|III|IV|V)$/, R(2, 1, "Klasa B gr. 1–5: mistrz i wicemistrz awansują bezpośrednio do klasy A. Spada ostatni.")]] },
   // ——— Kujawsko-Pomorski ZPN ———
   "KP:IV>OKR": { domyslna: R(2, 1, "Miejsca 1–2 okręgówki awansują bez baraży; spadek zmienny (IV liga 18 drużyn).") },
   "KP:OKR>A": { domyslna: R(1, 1, "Mistrz klasy A awansuje; wicemistrzowie grają baraż (A I–A III, A II–A IV) — dogrywka i karne (§31.6).", B(2, 2, "dwumecz", true, 2, 1)) },
