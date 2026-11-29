@@ -134,14 +134,17 @@ export function Relacja({ s, w }: { s: StanGry; w: Wynik }) {
           ))}
         </View>
       )}
-      <OcenyMeczu s={s} />
+      <OcenyMeczu s={s} w={w} />
     </View>
   );
 }
 
 /** Oceny Twoich zawodników z ostatniego meczu (1–10) + zawodnik meczu. */
-function OcenyMeczu({ s }: { s: StanGry }) {
-  const oceny = (s.ostatnieOceny ?? []).filter((o) => s.zawodnicy[o.id]).sort((a, b) => b.ocena - a.ocena);
+function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
+  // oceny zapisane przy tym meczu; starsze zapisy gry — tylko gdy to ostatni mecz
+  const ost = ostatniMecz(s);
+  const zrodlo = w.oceny ?? (ost && ost.dom === w.dom && ost.gosc === w.gosc && ost.gd === w.gd && ost.gg === w.gg ? s.ostatnieOceny : undefined);
+  const oceny = (zrodlo ?? []).filter((o) => s.zawodnicy[o.id]).sort((a, b) => b.ocena - a.ocena);
   if (!oceny.length) return null;
   const best = oceny[0];
   return (

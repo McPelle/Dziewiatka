@@ -4,6 +4,7 @@
 // rok założenia, kibic z szalikiem), hasło, układ barw i okazja (derby, urodziny klubu, start sezonu, pamięć…).
 // Każda pokazana oprawa jest zapamiętana dla klubu (podpis) — następna musi się różnić.
 import { rokZalozenia } from "../data/zalozenie";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import { barwyKlubu } from "../data/barwy";
 import type { Klub, StanGry } from "./types";
 
@@ -136,7 +137,7 @@ export function nowaOprawa(s: StanGry, k: Klub, okazja: string, rywal?: Klub, si
     const kolory: [string, string] = odwr ? [kol[1], kol[0]] : [kol[0], kol[1]];
     const pir = rodzaj === "pirotechniczna" || (sila > 0.5 && Math.random() < 0.35);
     o = { id: podpis, klub: k.nazwa, rodzaj, motyw, haslo, uklad, okazja, kolory, herb: motyw.includes("herb") && !prowo, sezon: s.sezon, pirotechnika: pir, obrazliwa: prowo, rywalKolory: rywal ? barwyKlubu(rywal.nazwa) : undefined,
-      opis: `${NAZWA_RODZAJU[rodzaj]} — motyw: ${motyw.replace(/^\S+\s/, "")}, hasło „${bezNawiasow(haslo)}”${pir ? ", na koniec race i stroboskopy" : ""} (${okazja}).${prowo ? ` To prowokacja wobec ${rywal!.nazwa} — druga trybuna gwiżdże i odpowiada przyśpiewkami, delegat odnotowuje w protokole.` : ""}` };
+      opis: `${NAZWA_RODZAJU[rodzaj]} — motyw: ${motyw.replace(/^\S+\s/, "")}, hasło „${bezNawiasow(haslo)}”${pir ? ", na koniec race i stroboskopy" : ""} (${okazja}).${prowo ? ` To prowokacja wobec ${dopKlubu(rywal!.nazwa)} — druga trybuna gwiżdże i odpowiada przyśpiewkami, delegat odnotowuje w protokole.` : ""}` };
   }
   if (!o) { const n = (s.oprawyUzyte[k.nazwa] ?? []).length + 1; o = { id: `nr${n}`, klub: k.nazwa, rodzaj: "transparent_malowany", motyw: "🧣 kibic z szalikiem nad głową", haslo: `Oprawa nr ${n} — zawsze inna, zawsze nasza`, uklad: "srodek", okazja, kolory: kol, herb: false, sezon: s.sezon, pirotechnika: false, opis: `ręcznie malowany transparent nr ${n}` }; }
   (s.oprawyUzyte[k.nazwa] ??= []).push(o.id);
@@ -149,7 +150,7 @@ export function okazjaOprawy(s: StanGry, k: Klub, derbyNazwa: string | null, kol
   const rok = rokZalozenia(k.nazwa);
   if (derbyNazwa) return `derby: ${derbyNazwa}`;
   if (zgoda) return `zgoda: ${zgoda}`;
-  if (rywal && (puchar || rywal.poziom < k.poziom || (rywal.renoma ?? 0) > 0.75)) return puchar ? `wielki mecz w Pucharze Polski z ${rywal.nazwa}` : `wielki mecz z ${rywal.nazwa}`;
+  if (rywal && (puchar || rywal.poziom < k.poziom || (rywal.renoma ?? 0) > 0.75)) return puchar ? `wielki mecz w Pucharze Polski z ${narzKlubu(rywal.nazwa)}` : `wielki mecz z ${narzKlubu(rywal.nazwa)}`;
   if (kolejka === 0) return "start sezonu";
   if (rok && (s.sezon - rok) % 5 === 0 && kolejka <= 3) return `urodziny klubu — ${s.sezon - rok} lat`;
   if (Math.random() < 0.04) return "pamięć zmarłego kibica";
@@ -165,7 +166,7 @@ export interface PokazOprawy { o: Oprawa; min: number; sektor: "gospodarzy" | "g
 export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | null; zgoda: string | null; puchar?: boolean; gosci: number; silaD: number; silaG: number }): PokazOprawy[] {
   const out: PokazOprawy[] = [];
   const okD = okazjaOprawy(s, kd, o.derby, s.kolejka, kg, o.zgoda, o.puchar);
-  const okG = o.gosci > 0 ? (o.derby ? `derby: ${o.derby} (wyjazd)` : o.zgoda ? `zgoda: ${o.zgoda}` : (o.puchar || kd.poziom < kg.poziom) ? `wielki mecz z ${kd.nazwa}` : null) : null;
+  const okG = o.gosci > 0 ? (o.derby ? `derby: ${o.derby} (wyjazd)` : o.zgoda ? `zgoda: ${o.zgoda}` : (o.puchar || kd.poziom < kg.poziom) ? `wielki mecz z ${narzKlubu(kd.nazwa)}` : null) : null;
   // ile opraw: derby 2–4 u gospodarzy, zgoda 1–2 każdej stronie, wielki mecz 1–2, zwykły — zależnie od siły sceny
   const ileD = !okD ? 0 : o.derby ? 2 + Math.floor(Math.random() * 3) : o.zgoda ? 1 + Math.floor(Math.random() * 2) : okD.startsWith("wielki") ? (o.puchar ? 2 : 1) + (Math.random() < o.silaD ? 1 : 0) : Math.random() < 0.3 + o.silaD * 0.5 ? 1 : 0; // puchar z silniejszym — 2–3 oprawy
   const ileG = !okG ? 0 : o.derby ? 1 + Math.floor(Math.random() * 2) : o.zgoda ? 1 + Math.floor(Math.random() * 2) : Math.random() < o.silaG * 0.7 ? 1 : 0;
@@ -203,5 +204,5 @@ export function wedrownaOprawaTydzien(s: StanGry, kandydaci: Klub[], zgody: (a: 
   const nast = (Math.random() < 0.6 ? zg[0] : undefined) ?? kandydaci.filter((k) => !w.trasa.slice(-30).includes(k.nazwa) && k.poziom <= 5).sort(() => Math.random() - 0.5)[0]; // Ekstraklasa → IV liga
   if (!nast) return null;
   s.wedrujacaOprawa = { klub: nast.nazwa, odKolejki: s.kolejka, sezon: s.sezon, trasa: [...w.trasa, nast.nazwa].slice(-40), pokazana: false };
-  return `🦅 Oprawa „Do boju Polsko!” przechodzi z ${w.klub} do ${nast.nazwa}${zg.length ? " (przekazana przez zgodę)" : ""} — trasa: ${[...w.trasa, nast.nazwa].slice(-5).join(" → ")}.`;
+  return `🦅 Oprawa „Do boju Polsko!” przechodzi z ${w.klub} do ${dopKlubu(nast.nazwa)}${zg.length ? " (przekazana przez zgodę)" : ""} — trasa: ${[...w.trasa, nast.nazwa].slice(-5).join(" → ")}.`;
 }

@@ -228,7 +228,7 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
                 {lista.map((z, i) => (
                   <Pressable key={`${z.sezon}-${z.klubId}`} onPress={() => setWybrane(i)} style={[st.chip, i === idx && st.chipAktywny]}>
-                    <Text style={{ color: i === idx ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{sezTxt(z.sezon)} · {s.kluby[z.klubId]?.skrot ?? z.klubNazwa}</Text>
+                    <Text style={{ color: i === idx ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{sezTxt(z.sezon)} · {s.kluby[z.klubId]?.nazwa ?? z.klubNazwa}</Text>
                   </Pressable>
                 ))}
               </ScrollView>

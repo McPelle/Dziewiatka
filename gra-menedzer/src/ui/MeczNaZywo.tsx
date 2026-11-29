@@ -1,4 +1,5 @@
 import { wycisz as wyciszMuzyke } from "./muzyka";
+import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { useEffect, useMemo, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
@@ -91,7 +92,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       nm.oprawyPlan = planOp; nm.incydenty = [];
       if (zg) {
         nm.zgodaMecz = true; nm.bezp.ryzyko *= 0.08; // przyjaciele nie robią sobie zadym
-        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 ${zg} — mecz przyjaźni! Kibice ${kd0.nazwa} i ${kg0.nazwa} siedzą razem, przemieszani w swoich barwach: szaliki obu klubów, flagi obok siebie na jednym płocie, klatka gości otwarta i pusta.` });
+        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 ${zg} — mecz przyjaźni! Kibice ${dopKlubu(kd0.nazwa)} i ${kg0.nazwa} siedzą razem, przemieszani w swoich barwach: szaliki obu klubów, flagi obok siebie na jednym płocie, klatka gości otwarta i pusta.` });
         nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🎵 Wspólny okrzyk przed gwizdkiem: „${kd0.nazwa.split(" ")[0]} i ${kg0.nazwa.split(" ")[0]} — zgoda na wieki!”` });
       }
       for (const p of planOp) {
@@ -114,7 +115,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
         const rodz = zg ? "przyjazn" as const : u.derby ? "derby" as const : "zwykly" as const;
         nm.wsparcie = { dom: wd.map((k) => ({ nazwa: k.nazwa, kolory: barwyKlubu(k.nazwa) })), gosc: wg.map((k) => ({ nazwa: k.nazwa, kolory: barwyKlubu(k.nazwa) })) };
         if (wd.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 Na trybunie gospodarzy także kibice ${wd.slice(0, 6).map((k) => `${k.nazwa} (ok. ${liczbaDelegacji(rodz, kulturaTrybun(s, k).pirotechnika)})`).join(", ")}${wd.length > 6 ? ` i inni (${wd.length})` : ""} — zgody i sympatycy stoją w młynie razem z gospodarzami.` });
-        if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 W klatce gości obok ${kg0.nazwa} stoją też kibice ${wg.slice(0, 6).map((k) => `${k.nazwa} (ok. ${liczbaDelegacji(rodz, kulturaTrybun(s, k).pirotechnika)})`).join(", ")} — zgoda staje razem z gośćmi w ich sektorze.` });
+        if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 W klatce gości obok ${dopKlubu(kg0.nazwa)} stoją też kibice ${wg.slice(0, 6).map((k) => `${k.nazwa} (ok. ${liczbaDelegacji(rodz, kulturaTrybun(s, k).pirotechnika)})`).join(", ")} — zgoda staje razem z gośćmi w ich sektorze.` });
         if (wg.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧣 W klatce szaliki zgodowe pół na pół (${kg0.nazwa.split(" ")[0]} – ${wg[0].nazwa.split(" ")[0]}), bluzy z herbami obu klubów, wspólna flaga „ZGODA” na płocie.` });
         if (wd.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🧣 Na trybunie gospodarzy obok barw ${kd0.nazwa} widać też szaliki i koszulki ${wd.slice(0, 3).map((k) => k.nazwa).join(", ")} — przed meczem wymiana szali na znak przyjaźni.` });
         if (u.derby && wd.length + wg.length > 3) nm.bezp.ryzyko = Math.min(0.95, nm.bezp.ryzyko * 1.2);
@@ -123,7 +124,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       { const t = dojazdKibicow(s, kg0, kd0, gosci, !!u.derby); if (t) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: t }); }
       { const pz = pozdrowieniaZgod(s, kd0, s.kolejka); if (pz && u.widzowie > 0) (nm.akcjeKibicow ??= []).push({ min: 20 + Math.floor(Math.random() * 50), sektor: "gospodarzy", tekst: pz }); }
       const kd0Poz = s.kluby[s.mojKlub]?.poziom ?? 9;
-      if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: (kd0Poz <= 4) ? `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${kg0.nazwa} na ${liczba(sg.miejsca)} miejsc (${Math.round(sg.procent * 100)}% stadionu; wymóg licencyjny min. 5%).` : `🧱 Kibice gości: ${liczba(gosci)} z ${kg0.nazwa} w wydzielonej części trybuny.` });
+      if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: (kd0Poz <= 4) ? `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${dopKlubu(kg0.nazwa)} na ${liczba(sg.miejsca)} miejsc (${Math.round(sg.procent * 100)}% stadionu; wymóg licencyjny min. 5%).` : `🧱 Kibice gości: ${liczba(gosci)} z ${narzKlubu(kg0.nazwa)} w wydzielonej części trybuny.` });
       if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
     }
     if (puchar) {
@@ -170,7 +171,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     }
     if (m.wazne?.typ === "gol" && m.wazne.strona === "dom" && m.wazne.id) {
       const z = s.zawodnicy[m.wazne.id];
-      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj") setTimeout(() => mow(`Bramkę dla ${kd.nazwa} zdobył zawodnik z numerem ${z.numer}… ${z.imie}… ${z.nazwisko}!`, "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M" }), 3500);
+      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj") setTimeout(() => mow(`Bramkę dla ${dopKlubu(kd.nazwa)} zdobył zawodnik z numerem ${z.numer}… ${z.imie}… ${z.nazwisko}!`, "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M" }), 3500);
     }
     const w = m.wazne;
     if (w) {

@@ -7,6 +7,7 @@
 //    do Izby PZPN (zakaz transferów do spłaty) i mogą rozwiązać umowę z winy klubu; amatorzy po prostu odchodzą.
 // Uproszczenia gry: kwoty opłat orientacyjne wg szczebla; jedna kolejka ≈ tydzień.
 import type { StanGry, Wynik, Zawodnik } from "./types";
+import { dopKlubu, narzKlubu } from "./odmiana";
 
 const los = Math.random;
 const pick = <T,>(a: T[]) => a[Math.floor(los() * a.length)];
@@ -59,7 +60,7 @@ export function poMeczuWydzial(s: StanGry, w: Wynik, ligaIdx: number, kolejka: n
   const dowody = Math.round((0.35 + los() * 0.6) * 100) / 100;
   const o: OkazjaProtestu = { id: `pr${s.sezon}_${kolejka}`, kolejka, liga: ligaIdx, rywal: rywalId, dom, wynik: `${my}:${oni}`, zawodnik: `${z.imie} ${z.nazwisko}`, powod: pw.p, dowody, prawda: los() < pw.pr * (0.5 + dowody / 2), wazneDo: s.kolejka + 2, status: "mozliwy", oplata: oplataProtestu(mk.poziom) };
   W.protesty.unshift(o); W.protesty = W.protesty.slice(0, 10);
-  msg(s, `📋 Kierownik drużyny po meczu z ${rywal.nazwa} (${o.wynik}): „${o.zawodnik} ${o.powod}”. Dowody: ${dowody >= 0.75 ? "mocne" : dowody >= 0.55 ? "średnie" : "słabe"}. Możesz złożyć protest do Wydziału Gier (opłata ${zl(o.oplata)}) — Więcej → Wydział Gier.`);
+  msg(s, `📋 Kierownik drużyny po meczu z ${narzKlubu(rywal.nazwa)} (${o.wynik}): „${o.zawodnik} ${o.powod}”. Dowody: ${dowody >= 0.75 ? "mocne" : dowody >= 0.55 ? "średnie" : "słabe"}. Możesz złożyć protest do Wydziału Gier (opłata ${zl(o.oplata)}) — Więcej → Wydział Gier.`);
 }
 
 export function zlozProtest(s: StanGry, id: string): string {
@@ -87,7 +88,7 @@ export function tydzienWydzialu(s: StanGry) {
     if ((o as { odwolanie?: boolean }).odwolanie) { // drugi stopień: Związkowa Komisja Odwoławcza
       (o as { odwolanie?: boolean }).odwolanie = false;
       if (o.prawda && Math.random() < 0.7) { o.status = "zlozony"; o.decyzja = s.kolejka; (o as { wygrane?: boolean }).wygrane = true; }
-      else { o.status = "odrzucony"; msg(s, `⚖️ Związkowa Komisja Odwoławcza utrzymała decyzję Wydziału Gier w sprawie meczu z ${rywal?.nazwa} — orzeczenie jest prawomocne.`); continue; }
+      else { o.status = "odrzucony"; msg(s, `⚖️ Związkowa Komisja Odwoławcza utrzymała decyzję Wydziału Gier w sprawie meczu z ${narzKlubu(rywal?.nazwa)} — orzeczenie jest prawomocne.`); continue; }
     }
     const wygrane = !!(o as { wygrane?: boolean }).wygrane || (o.prawda && Math.random() < 0.85); // I instancja może się pomylić
     if (o.prawda && wygrane) {
@@ -96,14 +97,14 @@ export function tydzienWydzialu(s: StanGry) {
       if (w) { w.gd = w.dom === s.mojKlub ? 3 : 0; w.gg = w.dom === s.mojKlub ? 0 : 3; }
       const a = (s.archiwumMeczow ?? []).find((m) => m.sezon === s.sezon && m.kolejka === o.kolejka && m.rywal === rywal?.nazwa); if (a) { a.my = 3; a.oni = 0; }
       if (rywal) rywal.kasa -= o.oplata * 2;
-      msg(s, `⚖️ Wydział Gier UWZGLĘDNIŁ protest: mecz z ${rywal?.nazwa} zweryfikowany jako walkower 3:0 dla Was (${o.zawodnik} ${o.powod}). Rywal ukarany grzywną, opłata protestowa zwrócona.`);
+      msg(s, `⚖️ Wydział Gier UWZGLĘDNIŁ protest: mecz z ${narzKlubu(rywal?.nazwa)} zweryfikowany jako walkower 3:0 dla Was (${o.zawodnik} ${o.powod}). Rywal ukarany grzywną, opłata protestowa zwrócona.`);
     } else if (o.prawda && o.dowody >= 0.6 && mk.kasa >= o.oplata) {
       // klub odwołuje się do Związkowej Komisji Odwoławczej (opłata od odwołania), decyzja w kolejnej kolejce
       mk.kasa -= o.oplata; (o as { odwolanie?: boolean }).odwolanie = true; o.decyzja = s.kolejka + 1;
-      msg(s, `⚖️ Wydział Gier oddalił protest w sprawie meczu z ${rywal?.nazwa}, ale dowody są mocne — klub składa odwołanie do Związkowej Komisji Odwoławczej (opłata ${zl(o.oplata)}). Decyzja za tydzień.`);
+      msg(s, `⚖️ Wydział Gier oddalił protest w sprawie meczu z ${narzKlubu(rywal?.nazwa)}, ale dowody są mocne — klub składa odwołanie do Związkowej Komisji Odwoławczej (opłata ${zl(o.oplata)}). Decyzja za tydzień.`);
     } else {
       o.status = "odrzucony";
-      msg(s, `⚖️ Wydział Gier ODDALIŁ protest w sprawie meczu z ${rywal?.nazwa} — ${pick(["zawodnik był uprawniony do gry", "brak wystarczających dowodów", "protest złożony z uchybieniem formalnym", "kartki z innych rozgrywek nie sumują się"])}. Opłata ${zl(o.oplata)} przepada.`);
+      msg(s, `⚖️ Wydział Gier ODDALIŁ protest w sprawie meczu z ${narzKlubu(rywal?.nazwa)} — ${pick(["zawodnik był uprawniony do gry", "brak wystarczających dowodów", "protest złożony z uchybieniem formalnym", "kartki z innych rozgrywek nie sumują się"])}. Opłata ${zl(o.oplata)} przepada.`);
     }
   }
   for (const o of W.sedziowie) {

@@ -4,6 +4,7 @@
 // Sektor gości wg przepisów PZPN: co najmniej 5% udostępnionych miejsc dla zorganizowanej grupy gości
 // (uchwała PZPN II/85), wydzielony sektor z trwałym ogrodzeniem min. 2,2 m (podręczniki licencyjne I–II ligi).
 import { losInt, szansa, wybierz } from "./losuj";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
 import { kulturaTrybun } from "./flagi";
 import { losujAkcje, type Ctx } from "./akcjeKatalog";
@@ -38,7 +39,7 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
   // oflagowanie płotu: flagi dzielnic, fanklubów, grup; młyn z gniazdowym
   const kd0 = kulturaTrybun(s, kd), kg0 = kulturaTrybun(s, kg);
   if (kd0.flagi.length >= 3) out.push({ min: 0, sektor: "gospodarzy", tekst: `🚩 Płot obwieszony flagami (${kd0.flagi.length}): ${kd0.flagi.slice(1, 5).map((f) => `„${f.tekst}”`).join(", ")}… ${kd0.gniazdowy ? `W ${kd0.mlyn.toLowerCase()} gniazdowy z megafonem i bęben.` : ""}` });
-  if (goscie && kg0.flagi.length >= 1) { const ek = kg0.flagi.filter((f) => f.typ === "ekipa"); const fl = [...ek, ...kg0.flagi.filter((f) => f.typ !== "ekipa").slice(0, Math.max(1, 3 - ek.length))]; out.push({ min: 0, sektor: "gosci", tekst: `🚩 W klatce gości zawisły flagi ${kg.nazwa}: ${fl.map((f) => `„${f.tekst}”`).join(", ")}${ek.length ? " — ekipa jak zawsze na wyjeździe" : ""}.` }); }
+  if (goscie && kg0.flagi.length >= 1) { const ek = kg0.flagi.filter((f) => f.typ === "ekipa"); const fl = [...ek, ...kg0.flagi.filter((f) => f.typ !== "ekipa").slice(0, Math.max(1, 3 - ek.length))]; out.push({ min: 0, sektor: "gosci", tekst: `🚩 W klatce gości zawisły flagi ${dopKlubu(kg.nazwa)}: ${fl.map((f) => `„${f.tekst}”`).join(", ")}${ek.length ? " — ekipa jak zawsze na wyjeździe" : ""}.` }); }
   if (derby && szansa(0.12)) {
     const kto = szansa(0.5) ? "gosci" : "gospodarzy";
     const fl = (kto === "gosci" ? kd0 : kg0).flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub") ?? (kto === "gosci" ? kd0 : kg0).flagi[0];
@@ -106,9 +107,9 @@ export function dojazdKibicow(s: StanGry, gosc: Klub, gospodarz: Klub, ilu: numb
   const srodek = ilu >= 1200 && d > 120 ? "pociągiem specjalnym" : ilu >= 300 ? `kolumną ${Math.ceil(ilu / 50)} autokarów` : ilu >= 60 ? `${Math.ceil(ilu / 9)} busami` : "prywatnymi autami";
   const eskorta = derby || ilu >= 300 ? " pod eskortą policji (radiowozy z przodu i z tyłu, przystanek tylko na wyznaczonej stacji)" : "";
   const zgodaNaTrasie = wsparcieKibicow(s, gosc, gospodarz.miasto, false).find((k) => odlegloscDrogowa(k.miasto, gospodarz.miasto, k.woj, gospodarz.woj) < d);
-  const extra = zgodaNaTrasie ? ` Po drodze dosiadają się kibice ${zgodaNaTrasie.nazwa} — wspólny przejazd zgody.` : "";
+  const extra = zgodaNaTrasie ? ` Po drodze dosiadają się kibice ${dopKlubu(zgodaNaTrasie.nazwa)} — wspólny przejazd zgody.` : "";
   const smaczek = d > 400 ? " Wyjazd na drugi koniec Polski — wyjazd sezonu, kilkanaście godzin w trasie." : d < 40 ? " Część kibiców przyszła pieszo, zwartą grupą." : "";
-  return `🚌 Kibice ${gosc.nazwa} (${ilu.toLocaleString("pl")}) przyjechali ${srodek}${eskorta}.${extra}${smaczek}`;
+  return `🚌 Kibice ${dopKlubu(gosc.nazwa)} (${ilu.toLocaleString("pl")}) przyjechali ${srodek}${eskorta}.${extra}${smaczek}`;
 }
 
 /** Tydzień życia zgód: jubileusze, wspólne akcje, rzadko zerwanie zgody lub zawarcie nowej (dynamiczne relacje). */
@@ -117,9 +118,9 @@ export function tydzienZgod(s: StanGry, mojKlub: Klub): string | null {
   const dyn = (s.relacjeDyn ??= []);
   const r = Math.random();
   if (moje.length && r < 0.04) { const z = moje[Math.floor(Math.random() * moje.length)]; const inny = z.a === mojKlub.nazwa ? z.b : z.a;
-    return `🎉 ${["Jubileusz zgody", "Wspólny turniej halowy", "Wspólna zbiórka charytatywna", "Wspólny wyjazd na mecz reprezentacji"][Math.floor(Math.random() * 4)]}: kibice ${mojKlub.nazwa} i ${inny}${Math.random() < 0.5 ? " — wymiana szalików i wspólna flaga „Zgoda na zawsze”" : ""}.`; }
+    return `🎉 ${["Jubileusz zgody", "Wspólny turniej halowy", "Wspólna zbiórka charytatywna", "Wspólny wyjazd na mecz reprezentacji"][Math.floor(Math.random() * 4)]}: kibice ${dopKlubu(mojKlub.nazwa)} i ${inny}${Math.random() < 0.5 ? " — wymiana szalików i wspólna flaga „Zgoda na zawsze”" : ""}.`; }
   if (moje.length && r < 0.045) { const z = moje[Math.floor(Math.random() * moje.length)]; const inny = z.a === mojKlub.nazwa ? z.b : z.a;
-    if (!dyn.some((x) => x.b === inny)) { dyn.push({ a: mojKlub.nazwa, b: inny, typ: "kosa", od: s.sezon }); return `💔 Zgoda zerwana! Kibice ${mojKlub.nazwa} wydają oświadczenie: ${inny} ${["zbliżył się z naszym wrogiem", "nie stanął po naszej stronie na wyjeździe", "zawarł układ z ekipą, z którą mamy kosę"][Math.floor(Math.random() * 3)]} — koniec przyjaźni, od teraz to kosa.`; } }
+    if (!dyn.some((x) => x.b === inny)) { dyn.push({ a: mojKlub.nazwa, b: inny, typ: "kosa", od: s.sezon }); return `💔 Zgoda zerwana! Kibice ${dopKlubu(mojKlub.nazwa)} wydają oświadczenie: ${inny} ${["zbliżył się z naszym wrogiem", "nie stanął po naszej stronie na wyjeździe", "zawarł układ z ekipą, z którą mamy kosę"][Math.floor(Math.random() * 3)]} — koniec przyjaźni, od teraz to kosa.`; } }
   if (r > 0.993) { // nowa zgoda: klub, który ma wspólnego wroga
     const wrogowie = new Set(RELACJE_KIBICOW.filter((x) => x.typ === "kosa" && (x.a === mojKlub.nazwa || x.b === mojKlub.nazwa)).map((x) => (x.a === mojKlub.nazwa ? x.b : x.a)));
     const kand = RELACJE_KIBICOW.filter((x) => x.typ === "kosa" && (wrogowie.has(x.a) || wrogowie.has(x.b))).map((x) => (wrogowie.has(x.a) ? x.b : x.a)).filter((n) => n !== mojKlub.nazwa && !moje.some((m) => m.a === n || m.b === n));

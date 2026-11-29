@@ -29,7 +29,7 @@ function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl }
           <View style={{ position: "absolute", left: -6, top: 16, width: 26, height: 30, borderTopLeftRadius: 10, borderBottomLeftRadius: 4, backgroundColor: kit.wzor === "rekaw" ? kit.dodatek : kit.baza, borderWidth: 1, borderColor: "rgba(0,0,0,0.22)", transform: [{ rotate: "-16deg" }], alignItems: "center", justifyContent: "center" }}>
             {/* emblemat ligi — naszywka na rękawie */}
             <View style={{ width: 13, height: 13, borderRadius: 3, backgroundColor: emb.kolor, alignItems: "center", justifyContent: "center", transform: [{ rotate: "16deg" }] }}>
-              <Text style={{ color: "#fff", fontSize: 7, fontWeight: "900" }}>{emb.skrot}</Text>
+              <Text style={{ color: "#fff", fontSize: 7, fontWeight: "900" }}>{emb.skrot.replace(/\d+$/, "")}</Text>
             </View>
           </View>
           <View style={{ position: "absolute", right: -6, top: 16, width: 26, height: 30, borderTopRightRadius: 10, borderBottomRightRadius: 4, backgroundColor: kit.wzor === "rekaw" ? kit.dodatek : kit.baza, borderWidth: 1, borderColor: "rgba(0,0,0,0.22)", transform: [{ rotate: "16deg" }] }} />
@@ -95,7 +95,7 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
   const moj = klub.id === s.mojKlub;
   const sponsorGlowny = moj ? aktywniSponsorzy(s).find((sp) => sp.typ === "glowny")?.nazwa : undefined;
   const producent = moj ? producentStrojow(s) : undefined;
-  return <Koszulka kit={kit} klub={klub} sponsor={sponsorGlowny} producent={producent} skrot={klub.skrot} numer={numer} nazwisko={nazwisko} tyl />;
+  return <Koszulka kit={kit} klub={klub} sponsor={sponsorGlowny} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} numer={numer} nazwisko={nazwisko} tyl />;
 }
 
 export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
@@ -106,7 +106,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
   const rzad = (kits: typeof kit.pole) => (
     <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
       {kits.map((kt) => (
-        <Koszulka key={kt.nazwa} kit={kt} klub={klub} sponsor={sponsorGlowny} producent={producent} skrot={klub.skrot} />
+        <Koszulka key={kt.nazwa} kit={kt} klub={klub} sponsor={sponsorGlowny} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} />
       ))}
     </View>
   );

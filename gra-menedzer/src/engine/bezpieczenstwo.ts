@@ -6,6 +6,7 @@
 // • poniżej 1000 miejsc to nie impreza masowa — wystarczą porządkowi (wolontariusze klubu).
 // Jakość firmy i liczebność obsady decydują o incydentach: race, rzucanie przedmiotów, wtargnięcia, bójki → kary.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
 
 export type FirmaOchrony = "wolontariusze" | "lokalna" | "standard" | "premium";
@@ -103,7 +104,7 @@ export function rozliczBezpieczenstwo(s: StanGry, kd: Klub, kg: Klub, widzowie: 
     if (i.typ === "oprawa") { wp.push(`🎆 ${i.opis}`); continue; }
     const k = kara(kd, i);
     // kibice gości: karę płaci klub gości; gospodarz — tylko gdy jego ochrona zawiodła (organizator imprezy)
-    if (i.sektor === "gosci" && i.opanowany) { kg.kasa = Math.max(0, kg.kasa - k); wp.push(`🚨 ${i.min}' ${i.opis} Ochrona szybko opanowała sytuację. Kara dla ${kg.nazwa}: ${zl(k)}.`); continue; }
+    if (i.sektor === "gosci" && i.opanowany) { kg.kasa = Math.max(0, kg.kasa - k); wp.push(`🚨 ${i.min}' ${i.opis} Ochrona szybko opanowała sytuację. Kara dla ${dopKlubu(kg.nazwa)}: ${zl(k)}.`); continue; }
     if (i.sektor === "gosci") kg.kasa = Math.max(0, kg.kasa - k);
     suma += i.sektor === "gosci" ? Math.round(k * 0.4 / 100) * 100 : k;
     wp.push(`🚨 ${i.min}' ${i.opis} ${i.opanowany ? "Ochrona szybko opanowała sytuację." : derby && i.typ === "bojka" ? "Ochrona nie dała rady — policja użyła armatki wodnej, są zatrzymani." : "Ochrona nie dała rady — interweniowała policja."} Kara dla ${i.sektor === "gosci" ? `${kg.nazwa} (i dla nas jako organizatora — ${zl(Math.round(k * 0.4 / 100) * 100)})` : "naszego klubu"}: ${zl(k)}.`);

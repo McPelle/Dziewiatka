@@ -108,7 +108,7 @@ export function obsadaPoMeczu(s: StanGry, w: Wynik | undefined, wiad: (t: string
   const osoba = () => `${wybierz(IMIONA)} ${wybierz(NAZWISKA)}`;
   w.sedzia = {
     ...w.sedzia,
-    asystenci: [`${osoba()} (${ZNACZNIK} — ${dom.skrot || dom.nazwa})`, `${osoba()} (${ZNACZNIK} — ${gosc.skrot || gosc.nazwa})`],
+    asystenci: [`${osoba()} (${ZNACZNIK} — ${dom.nazwa})`, `${osoba()} (${ZNACZNIK} — ${gosc.nazwa})`],
     klasa: `${w.sedzia.klasa ?? NAZWA_SZCZEBLA[szczebelPoziomu(s, poziom)]} · ZPN delegował tylko sędziego głównego`,
   };
   if (w.staty?.spalone) w.staty.spalone = [Math.round(w.staty.spalone[0] * 0.55), Math.round(w.staty.spalone[1] * 0.55)];

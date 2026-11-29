@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { zl } from "./format";
 import {
@@ -31,12 +32,12 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     const dalej = () => { const b = podpiszSponsora(s, o); setOtwarty(null); odswiez(); if (b) komunikat(b); };
     if (kara > 0) {
       const obecny = umowaSponsora(s, o.typ)!;
-      potwierdz(`Umowa z ${obecny.nazwa} trwa do ${obecny.sezonDo}. Zerwanie przed terminem = kara umowna ${zl(kara)}.\n\nZapłacić karę i podpisać ${o.nazwa} (${zl(o.wartosc)}/sezon)?`, dalej);
+      potwierdz(`Umowa z ${narzKlubu(obecny.nazwa)} trwa do ${obecny.sezonDo}. Zerwanie przed terminem = kara umowna ${zl(kara)}.\n\nZapłacić karę i podpisać ${o.nazwa} (${zl(o.wartosc)}/sezon)?`, dalej);
     } else dalej();
   };
   const zerwij = (typ: SponsorTyp) => {
     const u = umowaSponsora(s, typ)!;
-    potwierdz(`Zerwać umowę z ${u.nazwa}? Kara umowna: ${zl(karaZaZerwanie(s, typ))}.`, () => { const b = zerwijSponsora(s, typ); odswiez(); if (b) komunikat(b); });
+    potwierdz(`Zerwać umowę z ${narzKlubu(u.nazwa)}? Kara umowna: ${zl(karaZaZerwanie(s, typ))}.`, () => { const b = zerwijSponsora(s, typ); odswiez(); if (b) komunikat(b); });
   };
 
   return (

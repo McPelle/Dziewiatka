@@ -1,4 +1,5 @@
 import { CoDzisWazne } from "./ZywySwiat";
+import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { Feta3D } from "./three/Trofea3D";
 import { grafika3D } from "./three/Stadion3DWidok";
@@ -173,9 +174,9 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                   <Text style={st.maly}>{nazwaLigi(s.ligi[kl.poziom - 1]?.nazwa)} · {zl(o.pensja)}/sezon</Text>
                 </View>
                 <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => {
-                  const przejdz = () => { const b = przyjmijOferteTrenera(s, i); komunikat(b ?? `Przeniosłeś się do ${kl.nazwa}.`); odswiez(); };
-                  if (Platform.OS === "web") { if (window.confirm(`Przyjąć ofertę ${kl.nazwa} i odejść z ${klub.nazwa}?`)) przejdz(); }
-                  else Alert.alert("Zmiana klubu", `Przyjąć ofertę ${kl.nazwa} i odejść z ${klub.nazwa}?`, [{ text: "Anuluj", style: "cancel" }, { text: "Przyjmij", onPress: przejdz }]);
+                  const przejdz = () => { const b = przyjmijOferteTrenera(s, i); komunikat(b ?? `Przeniosłeś się do ${dopKlubu(kl.nazwa)}.`); odswiez(); };
+                  if (Platform.OS === "web") { if (window.confirm(`Przyjąć ofertę ${kl.nazwa} i odejść z ${narzKlubu(klub.nazwa)}?`)) przejdz(); }
+                  else Alert.alert("Zmiana klubu", `Przyjąć ofertę ${kl.nazwa} i odejść z ${narzKlubu(klub.nazwa)}?`, [{ text: "Anuluj", style: "cancel" }, { text: "Przyjmij", onPress: przejdz }]);
                 }}>
                   <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Przyjmij ›</Text>
                 </Pressable>
@@ -202,7 +203,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
             <Herb klub={s.kluby[rywalId]} />
             <View style={{ marginLeft: 10, flex: 1 }}>
               <Text style={st.tekst}>{para![0] === s.mojKlub ? "u siebie" : "na wyjeździe"}: {s.kluby[rywalId].nazwa}</Text>
-              <Text style={st.maly}>rywal na {tabela.findIndex((w) => w.klubId === rywalId) + 1}. miejscu</Text>
+              <Text style={st.maly}>{s.kolejka === 0 ? `inauguracja sezonu · ${s.kluby[rywalId].miasto}` : `rywal na ${tabela.findIndex((w) => w.klubId === rywalId) + 1}. miejscu`}</Text>
               {(() => { const b = bilansZRywalem(s, s.kluby[rywalId]?.nazwa ?? ""); return b.mecze ? <Text style={st.maly}>📜 Bilans: {b.w}W {b.r}R {b.p}P{b.ostatni ? ` · ostatnio ${b.ostatni.my}:${b.ostatni.oni}` : ""}</Text> : <Text style={st.maly}>📜 Pierwszy mecz z tym rywalem w Twojej karierze</Text>; })()}
               {jestDerby(s, s.mojKlub, rywalId) ? (
                 <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: "rgba(255,100,112,0.16)", borderWidth: 1, borderColor: K.czerwony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Herb } from "./Herb";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -72,7 +73,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                         .sort((a, b) => a.poziom - b.poziom || a.nazwa.localeCompare(b.nazwa, "pl")).slice(0, 40);
                       const zapros = (id: string) => {
                         const r = s.kluby[id];
-                        if (wOkresie) { const b = zaplanujSparing(s, r.nazwa, "klub", idxOkresu); setKom(b ?? `Zaplanowano sparing z ${r.nazwa}.`); setRodzaj(null); odswiez(); return; }
+                        if (wOkresie) { const b = zaplanujSparing(s, r.nazwa, "klub", idxOkresu); setKom(b ?? `Zaplanowano sparing z ${narzKlubu(r.nazwa)}.`); setRodzaj(null); odswiez(); return; }
                         const odp = propozycjaSparingu(s, id, data, uSiebie);
                         if (!odp.ok) { setKom(`❌ ${odp.powod}`); return; }
                         if (odp.oplata && moj.kasa < odp.oplata) { setKom(`${r.nazwa} chce ${zl(odp.oplata)} gaży — brakuje pieniędzy.`); return; }

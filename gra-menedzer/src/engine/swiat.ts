@@ -128,6 +128,18 @@ export function noweId(s: StanGry, pref: string): string {
   return `${pref}${s.licznikId.toString(36)}`;
 }
 
+/** Dwóch zawodników o identycznym imieniu i nazwisku w jednej kadrze to rzadkość — zmieniamy imię (nazwisko zostaje regionalne). */
+export function unikalneNazwiska(s: StanGry, klubId: string) {
+  const k = s.kluby[klubId]; if (!k) return;
+  const zajete = new Set<string>();
+  for (const id of k.zawodnicy) {
+    const z = s.zawodnicy[id]; if (!z) continue;
+    let klucz = `${z.imie} ${z.nazwisko}`;
+    for (let p = 0; p < 12 && zajete.has(klucz) && !z.kraj; p++) { z.imie = wybierz(IMIONA); klucz = `${z.imie} ${z.nazwisko}`; }
+    zajete.add(klucz);
+  }
+}
+
 export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { wiek?: number; mlody?: boolean } = {}): Zawodnik {
   const [a, b] = zakresUmiej(poziom);
   const wiek = opcje.wiek ?? (opcje.mlody ? losInt(16, 18) : losInt(18, 34));

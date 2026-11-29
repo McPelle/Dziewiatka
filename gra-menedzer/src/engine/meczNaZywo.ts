@@ -7,6 +7,7 @@
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import { losujIncydent } from "./bezpieczenstwo";
 import { krokZadymy, moznaZadyma, startZadymy } from "./zadyma";
 import { okrzykMlyna } from "./flagi";
@@ -211,7 +212,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     const goscie = (m.zgodaMecz || m.komentarz.some((c) => c.tekst.startsWith("🧱"))) && Math.random() < (m.zgodaMecz ? 0.5 : 0.35); // na meczu zgody — doping na zmianę dla obu drużyn
     const k = s.kluby[goscie ? m.gosc.klubId : m.dom.klubId], r = s.kluby[goscie ? m.dom.klubId : m.gosc.klubId];
     const p = przyspiewka(k, r, { derby: m.bezp.derby, zgoda: !!m.komentarz.find((c) => c.tekst.startsWith("🤝")), wynik: goscie ? m.gg - m.gd : m.gd - m.gg });
-    if (p) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎵 ${m.zgodaMecz ? `Wspólna trybuna (dla ${k.nazwa})` : goscie ? "Klatka gości" : "Młyn"}: „${p}”` });
+    if (p) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎵 ${m.zgodaMecz ? `Wspólna trybuna (dla ${dopKlubu(k.nazwa)})` : goscie ? "Klatka gości" : "Młyn"}: „${p}”` });
     else if (!goscie && m.kultura?.dom.gniazdowy) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: okrzykMlyna(s.kluby[m.dom.klubId], m.kultura.dom, m.gd - m.gg) });
   }
   for (const p of m.oprawyPlan ?? []) if (p.min > 1 && p.min === m.min) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎆 ${p.sektor === "gosci" ? "Klatka gości" : "Trybuna gospodarzy"} — kolejna oprawa: ${p.o.opis}` });
@@ -268,7 +269,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     const faulujacy = wybierzZ(s, obr.naBoisku, (z) => (z.poz === "OBR" ? 3 : 1));
     const wyk = wykonawca(s, atak, "karne"), gk = bramkarz(s, obr);
     sek.push({ x: X(86), y: los(40, 60), nosnik: nosnik(["NAP"]), zdarzenie: "faul" });
-    m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: `❗ Faul w polu karnym — ${faulujacy ? nz(s, faulujacy.id) : "obrońca"} przewraca rywala. RZUT KARNY dla ${s.kluby[atak.klubId].nazwa}!` });
+    m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: `❗ Faul w polu karnym — ${faulujacy ? nz(s, faulujacy.id) : "obrońca"} przewraca rywala. RZUT KARNY dla ${dopKlubu(s.kluby[atak.klubId].nazwa)}!` });
     if (faulujacy && szansa(0.35)) dajKartke(s, m, obr, faulujacy.id, minZap, minTxt, szansa(0.12) ? "czerwona" : "zolta", "faul w polu karnym");
     pamiec(m, faulujacy?.id, -0.55, s, minTxt);
     if (wyk) {
@@ -370,7 +371,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     else if (r < 0.3) sek.push({ x: X(los(40, 75)), y: szansa(0.5) ? 0 : 100, zdarzenie: "aut" });
     else sek.push({ x: X(los(55, 75)), y: los(15, 85), nosnik: nosnik(["POM", "NAP"]) });
     if (szansa(0.04)) m.komentarz.unshift({ min: minTxt, typ: "kibice", tekst: wybierz([
-      `📣 Kibice ${s.kluby[m.dom.klubId].nazwa} niosą drużynę dopingiem.`, "🎵 Z trybun słychać przyśpiewki.", `Spokojniejszy fragment — ${s.kluby[atak.klubId].nazwa} rozgrywa piłkę w środku pola.`,
+      `📣 Kibice ${dopKlubu(s.kluby[m.dom.klubId].nazwa)} niosą drużynę dopingiem.`, "🎵 Z trybun słychać przyśpiewki.", `Spokojniejszy fragment — ${s.kluby[atak.klubId].nazwa} rozgrywa piłkę w środku pola.`,
       "Gwizdy trybun po decyzji sędziego.", m.poziom >= 7 ? "Piłka wylądowała za płotem — chwila przerwy, zanim ktoś ją odrzuci." : "Kamera pokazuje ławkę rezerwowych — trener daje wskazówki."]) });
   }
   for (const p of sek) dotknij(m, p.nosnik);

@@ -4,6 +4,7 @@
 //  - możesz promować juniora do pierwszego zespołu; absolwenci (>21 l.) awansują albo odchodzą.
 // Juniorzy mają klubId = Twój klub, ale NIE są w k.zawodnicy (dopóki ich nie promujesz) — stąd osobna lista k.juniorzy.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import { los, losInt, szansa, wybierz } from "./losuj";
 import { KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
@@ -85,7 +86,7 @@ export function naborUlicy(s: StanGry): void {
   if (!szansa(0.04 + aN * 0.08)) return; // ~5–12%/tydz. zależnie od akademii
   const z = adept(s, k);
   k.juniorzy.push(z.id);
-  const ocena = z.potencjal - z.umiej >= 22 ? " — wygląda na duży talent! 🌟" : z.potencjal - z.umiej >= 14 ? " — obiecujący" : "";
+  const ocena = z.potencjal - z.umiej >= 22 && z.potencjal >= 60 ? " — wygląda na duży talent! 🌟" : z.potencjal - z.umiej >= 14 && z.potencjal >= 45 ? " — obiecujący" : "";
   wiadomosc(s, `⚽ Skaut akademii wypatrzył na okolicznych boiskach ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)})${ocena}. Dołącza do U-21.`);
 }
 
@@ -143,7 +144,7 @@ export function wypozyczJuniora(s: StanGry, id: string): string | null {
   z.klubId = cel.id;
   z.numer = numerWolny(s, cel, z);
   cel.zawodnicy.push(z.id); zapiszTransfer(s, z, k.nazwa, cel.nazwa, "wypozyczenie");
-  wiadomosc(s, `🧳 ${z.imie} ${z.nazwisko} (${z.wiek} l.) wypożyczony z akademii do ${cel.nazwa} (${cel.poziom > k.poziom ? "niższa liga" : "inna liga"}) — ogra się w seniorach i wróci silniejszy.`);
+  wiadomosc(s, `🧳 ${z.imie} ${z.nazwisko} (${z.wiek} l.) wypożyczony z akademii do ${dopKlubu(cel.nazwa)} (${cel.poziom > k.poziom ? "niższa liga" : "inna liga"}) — ogra się w seniorach i wróci silniejszy.`);
   return null;
 }
 

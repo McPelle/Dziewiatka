@@ -2,6 +2,7 @@
 // likwidacja grupy klasy okręgowej) — zmienia się liczba awansów i spadków między szczeblami. Ogłoszenie zapada
 // w trakcie sezonu (jak uchwały zarządów ZPN), a gra stosuje je przy awansach i spadkach po sezonie.
 import type { StanGry } from "./types";
+import { dopKlubu, narzKlubu } from "./odmiana";
 
 interface Reorg { sezon: number; i: number; z: number; na: number; opis: string }
 const R = (s: StanGry) => s as unknown as { reorganizacja?: Reorg };
@@ -23,5 +24,5 @@ export function ogloszenieReorganizacji(s: StanGry, r: number, n: number): strin
 export function zastosujReorganizacje(s: StanGry): string | null {
   const r = R(s).reorganizacja; if (!r || r.sezon !== s.sezon || s.wymiana[r.i] === r.na) return null;
   s.wymiana[r.i] = r.na;
-  return `🏛 Reorganizacja weszła w życie (${r.opis}): liczba awansów z ${s.ligi[r.i + 1]?.nazwa} — ${r.na}.`;
+  return `🏛 Reorganizacja weszła w życie (${r.opis}): liczba awansów z ${narzKlubu(s.ligi[r.i + 1]?.nazwa)} — ${r.na}.`;
 }

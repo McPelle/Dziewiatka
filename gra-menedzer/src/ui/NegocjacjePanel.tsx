@@ -58,7 +58,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
           <Step et="Premia za podpis" v={w.premia} set={(x) => setW({ ...w, premia: x })} krok={Math.max(100, krokP * 4)} />
           <Step et="Premia za gola" v={w.bonusGol} set={(x) => setW({ ...w, bonusGol: x })} krok={Math.max(50, krokP)} />
           <Step et="Premia za występ" v={w.bonusMecz} set={(x) => setW({ ...w, bonusMecz: x })} krok={Math.max(10, Math.round(krokP / 2))} />
-          <Step et="Klauzula odstępnego (0 = brak)" v={w.klauzula} set={(x) => setW({ ...w, klauzula: x })} krok={Math.max(10000, Math.round((w0!.klauzula || 100000) * 0.1 / 10000) * 10000)} />
+          {(s.kluby[s.mojKlub]?.poziom ?? 9) <= 4 && <Step et="Klauzula odstępnego (0 = brak)" v={w.klauzula} set={(x) => setW({ ...w, klauzula: x })} krok={Math.max(10000, Math.round((w0!.klauzula || 100000) * 0.1 / 10000) * 10000)} />}
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
             {[1, 2, 3, 4, 5].map((l) => <Pressable key={l} onPress={() => setW({ ...w, lata: l })} style={[st.chip, w.lata === l && st.chipAktywny]}><Text style={{ color: w.lata === l ? "#17310f" : K.tekst, fontSize: 12 }}>{l} sez.</Text></Pressable>)}
           </View>

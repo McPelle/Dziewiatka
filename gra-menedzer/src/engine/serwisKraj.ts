@@ -2,6 +2,7 @@
 // kolejki), zmiany trenerów w klubach szczebla centralnego, głośne transfery w oknach, mecze reprezentacji.
 // Wszystko to zdarzenia symulowanego świata gry (nie prawdziwe newsy).
 import { tabelaLigi } from "./swiat";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import type { StanGry } from "./types";
 
 export interface News { sezon: number; kolejka: number; ikona: string; tytul: string; tekst: string }
@@ -15,7 +16,7 @@ export function serwisKolejki(s: StanGry, r: number, okno: boolean) {
     const liga = s.ligi[p]; const wyn = liga?.wyniki[r]; if (!liga || !wyn?.length) continue;
     const hit = [...wyn].sort((a, b) => Math.abs(b.gd - b.gg) + (b.gd + b.gg) * 0.3 - (Math.abs(a.gd - a.gg) + (a.gd + a.gg) * 0.3))[0];
     const t = tabelaLigi(s, liga); const l = t[0];
-    if (hit) add(p === 0 ? "⭐" : "1️⃣", `${liga.nazwa}: ${s.kluby[hit.dom]?.nazwa} ${hit.gd}:${hit.gg} ${s.kluby[hit.gosc]?.nazwa}`, `Hit ${r + 1}. kolejki. Liderem ${s.kluby[l.klubId]?.nazwa} (${l.pkt} pkt)${t[1] ? `, ${l.pkt - t[1].pkt} pkt przewagi nad ${s.kluby[t[1].klubId]?.nazwa}` : ""}.`);
+    if (hit) add(p === 0 ? "⭐" : "1️⃣", `${liga.nazwa}: ${s.kluby[hit.dom]?.nazwa} ${hit.gd}:${hit.gg} ${s.kluby[hit.gosc]?.nazwa}`, `Hit ${r + 1}. kolejki. Liderem ${s.kluby[l.klubId]?.nazwa} (${l.pkt} pkt)${t[1] ? `, ${l.pkt - t[1].pkt} pkt przewagi nad ${narzKlubu(s.kluby[t[1].klubId]?.nazwa)}` : ""}.`);
   }
   // zmiany trenerów na szczeblu centralnym
   const pam = (S.pam ??= { trenerzy: {}, gwiazdy: {}, kadra: (s.kadraMecze ?? []).length });
@@ -28,7 +29,7 @@ export function serwisKolejki(s: StanGry, r: number, okno: boolean) {
   // głośne transfery (tylko w rundach okien — tanio)
   if (okno) {
     const zn = Object.values(s.zawodnicy).filter((z) => z.umiej >= 68);
-    for (const z of zn) { const by = pam.gwiazdy[z.id]; if (by !== undefined && by !== z.klubId && z.klubId && by) { const a = s.kluby[by], b = s.kluby[z.klubId]; if (a && b && out.length < 12) add("💸", `Transfer: ${z.imie} ${z.nazwisko}`, `Z ${a.nazwa} do ${b.nazwa} (OVR ${Math.floor(z.umiej)}, ${z.poz}).`); } pam.gwiazdy[z.id] = z.klubId; }
+    for (const z of zn) { const by = pam.gwiazdy[z.id]; if (by !== undefined && by !== z.klubId && z.klubId && by) { const a = s.kluby[by], b = s.kluby[z.klubId]; if (a && b && out.length < 12) add("💸", `Transfer: ${z.imie} ${z.nazwisko}`, `Z ${a.nazwa} do ${dopKlubu(b.nazwa)} (OVR ${Math.floor(z.umiej)}, ${z.poz}).`); } pam.gwiazdy[z.id] = z.klubId; }
   } else if (!Object.keys(pam.gwiazdy).length) for (const z of Object.values(s.zawodnicy)) if (z.umiej >= 68) pam.gwiazdy[z.id] = z.klubId;
   // reprezentacja
   const km = s.kadraMecze ?? [];

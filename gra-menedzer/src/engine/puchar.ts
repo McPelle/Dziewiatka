@@ -1,4 +1,5 @@
 import { lambdy, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import { silaKlubu } from "./swiat";
 // Puchar — jak w Polsce: najpierw wojewódzki (regionalny) Puchar Polski dla amatorów,
 // jego zdobywca awansuje do głównego (centralnego) Pucharu Polski, gdzie grają zawodowcy
@@ -331,13 +332,13 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const derbyP = !wielki && (rw.miasto === kd.miasto || odlegloscDrogowa(kd.miasto, rw.miasto, kd.woj, rw.woj) <= 25);
     const widzowie = wielki ? Math.round(kd.pojemnosc * (0.94 + Math.random() * 0.06))
       : derbyP ? Math.min(kd.pojemnosc, Math.round(frekwencja(s, s.mojKlub, rywalId, 0.15) * 1.3)) : frekwencja(s, s.mojKlub, rywalId, 0.15);
-    if (derbyP) wiadomosc(s, `🔥 Pucharowe derby z ${rw.nazwa} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
+    if (derbyP) wiadomosc(s, `🔥 Pucharowe derby z ${narzKlubu(rw.nazwa)} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
     const bilet = BILET[kd.poziom - 1] * (wielki ? 1.5 : 1); // podwyższone ceny na wielki mecz
     kd.kasa += Math.round(widzowie * bilet);
     if (wielki) {
       wiadomosc(s, `🏟 Puchar: ${rw.nazwa} (${rw.poziom === 1 ? "Ekstraklasa" : `${rw.poziom}. poziom`}) w gościach — KOMPLET! ${widzowie.toLocaleString("pl")} widzów, bilety wyprzedane w kilka godzin, wpływy ${zl(Math.round(widzowie * bilet))}. Sektor gości wypełniony po brzegi.`);
       for (const p of planOpraw(s, kd, rw, { derby: null, zgoda: zgodaKibicow(s, kd, rw), puchar: true, gosci: Math.round(kd.pojemnosc * 0.06), silaD: Math.max(0.4, kulturaTrybun(s, kd).pirotechnika), silaG: kulturaTrybun(s, rw).pirotechnika }))
-        wiadomosc(s, `🎆 ${p.min >= 46 ? "Po przerwie — " : ""}Oprawa kibiców ${p.sektor === "gospodarzy" ? kd.nazwa : rw.nazwa}: ${p.o.opis}`);
+        wiadomosc(s, `🎆 ${p.min >= 46 ? "Po przerwie — " : ""}Oprawa kibiców ${dopKlubu(p.sektor === "gospodarzy" ? kd.nazwa : rw.nazwa)}: ${p.o.opis}`);
       s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 3);
     }
   } else if (p.faza === "glowny") {

@@ -1,4 +1,5 @@
 import { zakazTransferow } from "./wydzialGier";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import { narodowoscKraju } from "../data/narodowosci";
 // Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
 // oferta → odpowiedź klubu po 1–3 dniach (akceptacja / kontra / odmowa / konkurencja) → negocjacje z zawodnikiem lub agentem
@@ -95,7 +96,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
       n.zadania.pensja = Math.max(0, Math.round((n.zadania.pensja * mn) / 10) * 10); n.zadania.premia = Math.round(n.zadania.premia * 0.5 / 100) * 100;
     }
   }
-  n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${s.kluby[z.klubId!].nazwa} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
+  n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
     : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${nazwa(s, z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${nazwa(s, z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
   if (ta) n.dziennik.push(`🕴 Agent ${z.agent}: ${OPIS_AGENTA[ta]}.`);
   (s.negocjacje ??= []).push(n);
@@ -211,7 +212,7 @@ export function przetworzNegocjacje(s: StanGry) {
           const moj = s.kluby[s.mojKlub]; const prow = z.agent ? Math.round(p.pensja * 2 * p.lata / 100) * 100 : 0;
           if (moj.kasa < p.premia + prow) { n.etap = "zerwana"; n.dziennik.push(`❌ Brak środków na premię za podpis${prow ? " i prowizję agenta" : ""} (${zl(p.premia + prow)}).`); continue; }
           moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = s.sezon + Math.min(z.wiek < 18 ? 3 : 5, p.lata); z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
-          z.klauzula = p.klauzula || undefined; z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false;
+          z.klauzula = moj.poziom <= 4 ? p.klauzula || undefined : undefined; // amatorzy (V liga i niżej) nie mają klauzul odstępnego z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false;
           if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
           n.etap = "zakonczona"; n.dziennik.push(`✍️ Nowa umowa do ${z.kontraktDo}: ${zl(p.pensja)}/kol., premia ${zl(p.premia)}${prow ? `, prowizja agenta ${zl(prow)}` : ""}.`);
           wiad(s, `✍️ ${nazwa(s, z)} przedłużył kontrakt do ${z.kontraktDo} (${zl(p.pensja)}/kol.).`); continue;

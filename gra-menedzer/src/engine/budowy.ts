@@ -1,6 +1,7 @@
 // Budowy jako projekty: przetarg (fikcyjne firmy budowlane), czas budowy w dniach, zaliczka i rozliczenie,
 // opóźnienia, aneksy, usterki oraz utrudnienia dla kibiców w trakcie prac (zamknięte sektory, mniejsza frekwencja).
 import { losInt, szansa, wybierz, zl } from "./losuj";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import { kosztObiektu, OBIEKTY_NAZWY, poziomObiektu, MAX_POZIOM_OBIEKTU, wariantyRozbudowy, wymogObiektu } from "./sezon";
 import type { Obiekty, StanGry } from "./types";
 type TypObiektu = keyof Obiekty;
@@ -151,12 +152,12 @@ function zakonczBudowe(s: StanGry, b: Budowa) {
     const w = wariantyRozbudowy(s)[b.cel.wariant];
     k.pojemnosc += w.miejsca;
     k.renoma = Math.min(1, k.renoma + (b.cel.wariant === 2 ? 0.015 : 0.008) * (usterki ? 0.5 : 1));
-    wiad(s, `🏟 Oddano do użytku: ${b.nazwa} (+${w.miejsca.toLocaleString("pl")} miejsc, teraz ${k.pojemnosc.toLocaleString("pl")}). Rozliczenie z ${f.nazwa}: ${zl(reszta)}.`);
+    wiad(s, `🏟 Oddano do użytku: ${b.nazwa} (+${w.miejsca.toLocaleString("pl")} miejsc, teraz ${k.pojemnosc.toLocaleString("pl")}). Rozliczenie z ${narzKlubu(f.nazwa)}: ${zl(reszta)}.`);
   } else {
     const t = b.cel.typ;
     k.obiekty[t] = poziomObiektu(k, t) + 1;
     k.renoma = Math.min(1, k.renoma + (t === "muzeum" || t === "zadaszenie" ? 0.01 : 0.005) * (usterki ? 0.5 : 1));
-    wiad(s, `🏗 Oddano do użytku: ${b.nazwa}. Rozliczenie z ${f.nazwa}: ${zl(reszta)}.`);
+    wiad(s, `🏗 Oddano do użytku: ${b.nazwa}. Rozliczenie z ${narzKlubu(f.nazwa)}: ${zl(reszta)}.`);
   }
   if (usterki) {
     const nap = Math.round(b.koszt * 0.05 / 100) * 100; k.kasa -= nap;
@@ -164,7 +165,7 @@ function zakonczBudowe(s: StanGry, b: Budowa) {
   }
   if (b.opoznienie > 0 && f.rzetelnosc < 0.9) {
     const kara = Math.round(b.koszt * Math.min(0.1, b.opoznienie * 0.003) / 100) * 100;
-    if (kara > 0) { k.kasa += kara; wiad(s, `⚖️ Kara umowna od ${f.nazwa} za ${b.opoznienie} dni opóźnienia: +${zl(kara)}.`); }
+    if (kara > 0) { k.kasa += kara; wiad(s, `⚖️ Kara umowna od ${dopKlubu(f.nazwa)} za ${b.opoznienie} dni opóźnienia: +${zl(kara)}.`); }
   }
   s.budowy = budowyKlubu(s).filter((x) => x.id !== b.id);
 }

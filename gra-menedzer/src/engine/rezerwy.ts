@@ -9,6 +9,7 @@
 //   zawodnik traci prawo gry w niższym (Pomorski ZPN: zawodnicy do 21 lat bez tego limitu);
 // • po zakończeniu sezonu wyższego zespołu w niższym zagra tylko ten, kto rozegrał w nim ponad 50% meczów.
 import { jestMlodziezowcem } from "./swiat";
+import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry, Zawodnik } from "./types";
 
 const RE = /\s+(II|III|IV|2|3)(?=\s|\/|$)/;
@@ -79,7 +80,7 @@ export function powolajZZespolu(s: StanGry, zId: string): string | null {
   const b = blokadaPowolania(s, z, s.mojKlub, lista);
   if (b) return b;
   s.powolaniKlubowi = [...lista, zId];
-  s.niedostepni[zId] = `powołany do ${s.kluby[s.mojKlub].nazwa}`; // nie zagra w swoim zespole w tej kolejce
+  s.niedostepni[zId] = `powołany do ${dopKlubu(s.kluby[s.mojKlub].nazwa)}`; // nie zagra w swoim zespole w tej kolejce
   return null;
 }
 export function odeslijDoZespolu(s: StanGry, zId: string) {
