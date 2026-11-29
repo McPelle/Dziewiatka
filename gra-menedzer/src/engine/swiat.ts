@@ -744,6 +744,11 @@ export function uzupelnijWolnych(s: StanGry) {
   // Pula realna dla Twojego szczebla: bezrobotni zwykle grali ostatnio ±2 szczeble od Ciebie (najlepsi dawno mają kluby).
   const mojP = s.kluby[s.mojKlub]?.poziom ?? 5;
   const [loM, hiM] = zakresUmiej(mojP);
+  // Klasy amatorskie (V liga i niżej): zawodnik wyraźnie za mocny na Twój szczebel nie siedzi bez klubu — szybko bierze go ktoś wyżej.
+  if (mojP >= 6) {
+    const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
+    s.wolni = s.wolni.filter((id) => { const z = s.zawodnicy[id]; if (!z || z.test || wNeg.has(id) || z.umiej <= hiM + 8) return true; if (!z.klubId) delete s.zawodnicy[id]; return false; });
+  }
   const dopas = (id: string) => { const u = s.zawodnicy[id].umiej; return u < loM - 12 ? loM - 12 - u : u > hiM + 6 ? u - hiM - 6 : 0; };
   if (s.wolni.length > 120) {
     s.wolni.sort((a, b) => dopas(a) - dopas(b) || s.zawodnicy[b].umiej - s.zawodnicy[a].umiej);
@@ -751,7 +756,7 @@ export function uzupelnijWolnych(s: StanGry) {
     s.wolni = s.wolni.slice(0, 120);
   }
   while (s.wolni.length < 60) {
-    const poziom = Math.max(1, Math.min(s.ligi.length, mojP + losInt(-1, 2)));
+    const poziom = Math.max(1, Math.min(s.ligi.length, mojP + losInt(mojP >= 6 ? 0 : -1, 2)));
     const z = nowyZawodnik(s, poziom, wybierz(KADRA));
     rozwinAtrybuty(z, -los(1, 5));
     z.pensja = pensjaDla(z.umiej, poziom);

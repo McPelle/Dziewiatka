@@ -1,6 +1,6 @@
 import { dwumecz, opisWyniku, rozstrzygnij } from "./rozstrzygniecie";
-import { dopKlubu, narzKlubu } from "./odmiana";
-import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, nieobecnosciListy2 } from "./realia5";
+import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
+import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, nieobecnosciListy2 } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -1163,7 +1163,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRealiow(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
-  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
+  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
   for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
@@ -1478,7 +1478,7 @@ function tydzien(s: StanGry) {
           const kwota = Math.round((wartosc(z) * los(0.7, 1.3) * (deadline ? 1.1 : 1)) / 100) * 100;
           if (kupiec.kasa > kwota) {
             s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota });
-            wiadomosc(s, `${deadline ? "⏳ Deadline day! " : ""}${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za ${z.imie} ${z.nazwisko}.`);
+            wiadomosc(s, `${deadline ? "⏳ Deadline day! " : ""}${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za ${dopOsoby(z)}.`);
           }
         }
       }
@@ -2081,6 +2081,13 @@ function nowySezonWlasciwy(s: StanGry) {
     let spadaja = spadajaPZPN ?? [...kandydaci.slice(kandydaci.length - directDown), ...spadekBaraz];
     // Regulamin ZPN: obowiązkowa liczba spadających z grupy (np. „16.–18.", „zawsze ostatni") — gdy bilans dał mniej.
     if (reg && !spadajaPZPN && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
+    // Spadki zależne: gdy obowiązkowych spadkowiczów jest więcej, niż wynika z bilansu (mniej drużyn z regionu spadło z ligi wyżej),
+    // wolne miejsce zajmuje kolejna drużyna z ligi niżej — liga zachowuje regulaminowy rozmiar.
+    if (reg && !spadajaPZPN && !klasaZmienna(s.ligi[i].nazwa) && spadaja.length > ileSpada) {
+      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x)).slice(0, spadaja.length - ileSpada);
+      if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
+        if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }
+    }
     // Baraż z drużyną ligi wyższej przegrany przez nią — spada w miejsce najwyżej sklasyfikowanego spadkowicza.
     if (bz?.uratowani?.length) spadaja = spadaja.filter((id) => !bz.uratowani.includes(id));
     for (const id of bz?.wymuszonySpadek ?? []) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
@@ -2182,6 +2189,11 @@ function nowySezonWlasciwy(s: StanGry) {
         nowe[i + 1] = [...nowe[i + 1], id];
         k.poziom = i + 2;
         wiadomosc(s, `⚖ ${k.nazwa} przesunięty do ${dopKlubu(s.ligi[i + 1].nazwa)} — przepis PZPN: dwa zespoły klubu nie mogą grać w jednej klasie.`);
+        // zwolnione miejsce zajmuje najwyżej sklasyfikowana drużyna ligi niżej, która nie awansowała (liga trzyma rozmiar)
+        if (!klasaZmienna(s.ligi[i].nazwa)) {
+          const nast = (tabele[i + 1] ?? []).find((x) => x !== id && nowe[i + 1].includes(x) && x !== s.mojKlub && !(s.kluby[x]?.rezerwaDla && (s.kluby[s.kluby[x].rezerwaDla!]?.poziom ?? 99) <= i + 1));
+          if (nast) { nowe[i + 1] = nowe[i + 1].filter((x) => x !== nast); nowe[i] = [...nowe[i], nast]; s.kluby[nast].poziom = i + 1; s.kluby[nast].renoma = Math.min(1, s.kluby[nast].renoma + 0.05); }
+        }
       }
     }
   }
@@ -3934,7 +3946,7 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
   // Bonus lojalnościowy: przedłużenie poprawia morale (zwłaszcza młodych i chcących zostać).
   z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7));
   z.prosiOTransfer = false;
-  wiadomosc(s, `Przedłużono kontrakt z ${z.imie} ${z.nazwisko} do ${z.kontraktDo} (pensja ${zl(nowaPensja)}, premia ${zl(premia)}${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}). Zawodnik zadowolony z zaufania.`);
+  wiadomosc(s, `Przedłużono kontrakt z ${narzOsoby(z)} do ${z.kontraktDo} (pensja ${zl(nowaPensja)}, premia ${zl(premia)}${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}). Zawodnik zadowolony z zaufania.`);
   return null;
 }
 
@@ -3994,7 +4006,7 @@ export function zwolnijZawodnika(s: StanGry, zawodnikId: string): string | null 
   s.wolni.push(z.id);
   s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id);
   przygotujKolejke(s);
-  wiadomosc(s, `Rozwiązano umowę z ${z.imie} ${z.nazwisko}${odprawa ? ` (odprawa ${zl(odprawa)})` : ""}. Jest teraz wolnym zawodnikiem.`);
+  wiadomosc(s, `Rozwiązano umowę z ${narzOsoby(z)}${odprawa ? ` (odprawa ${zl(odprawa)})` : ""}. Jest teraz wolnym zawodnikiem.`);
   return null;
 }
 

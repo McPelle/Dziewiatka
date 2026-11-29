@@ -165,7 +165,10 @@ export function rodzenstwo(gorna: string, dolna: string): string[] {
   const g = drzewo().get(gorna);
   if (!g) return [];
   const wd = wojLigi(gorna);
-  return [...g.dzieci].filter((n) => n !== dolna && (!wd || (wojLigi(n) ?? wd).some((x) => wd.includes(x))));
+  const lista = [...g.dzieci].filter((n) => n !== dolna && (!wd || (wojLigi(n) ?? wd).some((x) => wd.includes(x))));
+  // liga niżej spoza danych (np. ogólna „3. Liga” w losowym regionie) sama zastępuje jedną z grup — o jedną siostrę mniej
+  const ogolna = !/gr\.|grupa/i.test(dolna) && lista.length > 1 && lista.every((x) => /gr\./.test(x)); // ogólna liga zamiast jednej z grup
+  return (g.dzieci.has(dolna) && !ogolna) || lista.length <= 1 ? lista : lista.slice(1);
 }
 /** Kluby z danych danej ligi (do „wirtualnych" awansów z grup spoza symulacji). */
 export function klubyLigiZDanych(nazwaLigi: string) {

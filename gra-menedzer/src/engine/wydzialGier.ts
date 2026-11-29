@@ -15,7 +15,7 @@ const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const msg = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
 
 export interface OkazjaProtestu { id: string; kolejka: number; liga: number; rywal: string; dom: boolean; wynik: string; zawodnik: string; powod: string; dowody: number; prawda: boolean; wazneDo: number; status: "mozliwy" | "zlozony" | "uwzgledniony" | "odrzucony" | "przepadl"; decyzja?: number; oplata: number }
-export interface OcenaSedziego { kolejka: number; sedzia: string; rywal: string; ocena: number; uwagi: string[]; skarga?: "zlozona" | "uznana" | "oddalona"; decyzja?: number }
+export interface OcenaSedziego { kolejka: number; sedzia: string; rywal: string; ocena: number; uwagi: string[]; skarga?: "zlozona" | "uznana" | "oddalona"; decyzja?: number; odsunietyDo?: number; sezonKary?: number }
 export interface StanWydzialu { protesty: OkazjaProtestu[]; sedziowie: OcenaSedziego[]; zaleglosci: number; izba?: { zawodnik: string; decyzja: number }[]; zakazTransferow?: boolean }
 
 export const wydzial = (s: StanGry): StanWydzialu => ((s as unknown as { wydzial?: StanWydzialu }).wydzial ??= { protesty: [], sedziowie: [], zaleglosci: 0 });
@@ -109,7 +109,7 @@ export function tydzienWydzialu(s: StanGry) {
   }
   for (const o of W.sedziowie) {
     if (o.skarga !== "zlozona" || (o.decyzja ?? 0) > s.kolejka) continue;
-    if (o.ocena < 7.4 || (o.ocena < 7.8 && los() < 0.5)) { o.skarga = "uznana"; msg(s, `🧑‍⚖️ Kolegium Sędziów przyznało rację: ${o.sedzia} (ocena obserwatora ${o.ocena.toFixed(1)}) odsunięty od prowadzenia meczów na ${1 + Math.floor(los() * 3)} kolejki.`); }
+    if (o.ocena < 7.4 || (o.ocena < 7.8 && los() < 0.5)) { o.skarga = "uznana"; const ile = 1 + Math.floor(los() * 3); o.odsunietyDo = s.kolejka + ile; o.sezonKary = s.sezon; msg(s, `🧑‍⚖️ Kolegium Sędziów przyznało rację: ${o.sedzia} (ocena obserwatora ${o.ocena.toFixed(1)}) odsunięty od prowadzenia meczów na ${ile} ${ile === 1 ? "kolejkę" : "kolejki"} — w tym czasie nie dostanie obsady.`); }
     else { o.skarga = "oddalona"; const kara = Math.round(oplataSkargi(mk.poziom) / 2); mk.kasa -= kara; msg(s, `🧑‍⚖️ Kolegium oddaliło skargę na ${o.sedzia} — ocena obserwatora ${o.ocena.toFixed(1)}. Komisja Dyscyplinarna: upomnienie i ${zl(kara)} kary za publiczną krytykę sędziów.`); }
   }
   // zaległości płacowe (kasa pod kreską = pensje nie są wypłacane na czas)
@@ -145,4 +145,9 @@ function odejdz(s: StanGry, z: Zawodnik) {
   mk.zawodnicy = mk.zawodnicy.filter((id) => id !== z.id); z.klubId = null;
   s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== z.id);
   if ((s.taktyka as { rezerwowi?: string[] }).rezerwowi) (s.taktyka as { rezerwowi?: string[] }).rezerwowi = (s.taktyka as { rezerwowi?: string[] }).rezerwowi!.filter((id) => id !== z.id);
+}
+
+/** Sędzia odsunięty decyzją Kolegium Sędziów (skarga uznana) — do końca kary nie może prowadzić meczów. */
+export function sedziaOdsuniety(s: StanGry, nazwisko: string): boolean {
+  return wydzial(s).sedziowie.some((o) => o.skarga === "uznana" && o.sedzia === nazwisko && o.sezonKary === s.sezon && (o.odsunietyDo ?? 0) > s.kolejka);
 }

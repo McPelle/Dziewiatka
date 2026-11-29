@@ -51,3 +51,42 @@ function odmien(nazwa: string, i: 0 | 1): string {
 export const dopKlubu = (nazwa: string) => odmien(nazwa, 0);
 /** Narzędnik nazwy klubu: „mecz z Olimpią Godzięcin”, „przewaga nad Koroną Kielce”. */
 export const narzKlubu = (nazwa: string) => odmien(nazwa, 1);
+
+// ——— Odmiana imion i nazwisk (mężczyźni: zawodnicy, trenerzy, działacze) ———
+// Odmieniamy tylko polskie, pewne wzorce; nazwiska obce i nieregularne zostają w mianowniku (bezpieczniej niż zła końcówka).
+const IMIE_WYJ: Record<string, [string, string]> = {
+  Paweł: ["Pawła", "Pawłem"], Marek: ["Marka", "Markiem"], Jacek: ["Jacka", "Jackiem"], Bartek: ["Bartka", "Bartkiem"], Franek: ["Franka", "Frankiem"],
+  Antek: ["Antka", "Antkiem"], Józef: ["Józefa", "Józefem"], Karol: ["Karola", "Karolem"], Wojciech: ["Wojciecha", "Wojciechem"], Bogusław: ["Bogusława", "Bogusławem"],
+  Jerzy: ["Jerzego", "Jerzym"], Antoni: ["Antoniego", "Antonim"], Ignacy: ["Ignacego", "Ignacym"], Kuba: ["Kuby", "Kubą"], Lew: ["Lwa", "Lwem"],
+};
+function odmienImie(w: string, i: 0 | 1): string {
+  if (IMIE_WYJ[w]) return IMIE_WYJ[w][i];
+  if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+$/.test(w) === false) return w;
+  if (/a$/.test(w)) return w; // imiona na -a (rzadkie u mężczyzn, częste u kobiet) — bez zmian
+  if (/[yi]$/.test(w)) return i === 0 ? w + "ego" : w + "m";
+  if (/[kg]$/.test(w)) return i === 0 ? w + "a" : w + "iem";
+  if (/[bcćdfhjlłmnńprsśtwzźż]$/.test(w)) return i === 0 ? w + "a" : w + "em";
+  return w;
+}
+function odmienNazwisko(w: string, i: 0 | 1): string {
+  if (w.includes("-")) return w.split("-").map((x) => odmienNazwisko(x, i)).join("-");
+  if (!/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+$/.test(w)) return w;
+  if (/(ski|cki|dzki)$/.test(w)) return i === 0 ? w.slice(0, -1) + "iego" : w + "m";
+  if (/(ny|ty|ry|wy|ły)$/.test(w) && w.length > 5) return w; // przymiotnikowe (Wesoły, Bury) — pomijamy
+  if (/(ec|eł|ąb|ęb|ew|ieć)$/.test(w) || /ó[^aeiouyąęó]$/.test(w)) return w; // ruchome e / wymiany ó→o (Kozieł, Mróz…) — bez ryzyka
+  if (/ia$/.test(w)) return i === 0 ? w.slice(0, -1) : w.slice(0, -1) + "ą"; // Kandzia → Kandzi, Kandzią
+  if (/[kg]a$/.test(w)) return i === 0 ? w.slice(0, -1) + "i" : w.slice(0, -1) + "ą"; // Kamińska? (żeńskie -ska wyżej), Wilga → Wilgi
+  if (/[lj]a$/.test(w)) return i === 0 ? w.slice(0, -1) + "i" : w.slice(0, -1) + "ą"; // Kubala → Kubali
+  if (/[^i]a$/.test(w)) return i === 0 ? w.slice(0, -1) + "y" : w.slice(0, -1) + "ą"; // Zawisza → Zawiszy, Kubala → Kubali? (zostaje -y) // ruchome e / wymiany (Kozieł, Wróbel…) — bez ryzyka
+  if (/[^aeiouyąęó]ek$/.test(w)) { const rdz = w.slice(0, -2) + "k"; return i === 0 ? rdz + "a" : rdz + "iem"; } // Wieczorek → Wieczorka
+  if (/[kg]$/.test(w)) return i === 0 ? w + "a" : w + "iem";
+  if (/(cz|sz|rz|ż|dż|c|dz)$/.test(w)) return i === 0 ? w + "a" : w + "em";
+  if (/[bdfhlłmnprstwz]$/.test(w)) return i === 0 ? w + "a" : w + "em";
+  return w;
+}
+type Osoba = { imie: string; nazwisko: string; kraj?: string };
+const odmienOsobe = (o: Osoba, i: 0 | 1) => o.kraj && o.kraj !== "Polska" ? `${o.imie} ${o.nazwisko}` : `${odmienImie(o.imie, i)} ${odmienNazwisko(o.nazwisko, i)}`;
+/** Dopełniacz imienia i nazwiska: „transfer Jana Wieczorka”. Cudzoziemcy — bez odmiany. */
+export const dopOsoby = (o: Osoba) => odmienOsobe(o, 0);
+/** Narzędnik imienia i nazwiska: „rozmowy z Janem Wieczorkiem”. Cudzoziemcy — bez odmiany. */
+export const narzOsoby = (o: Osoba) => odmienOsobe(o, 1);

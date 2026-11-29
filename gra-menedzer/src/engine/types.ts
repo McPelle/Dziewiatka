@@ -246,6 +246,7 @@ export interface Zdarzenie {
   klubId: string;
   typ: "gol" | "kontuzja" | "zolta" | "czerwona" | "zawieszenie" | "zmiana" | "karny" | "samoboj" | "var";
   zawodnikId: string;
+  za?: string; // przy zmianie: zawodnik schodzący z boiska
   opis: string;
 }
 

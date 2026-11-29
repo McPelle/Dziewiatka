@@ -1,3 +1,4 @@
+import { narzOsoby } from "../engine/odmiana";
 import { PrzyciskPrzewijania } from "./Przewijanie";
 import { PrzejscieDnia, type DzienKarty } from "./PrzejscieDnia";
 import { useState } from "react";
@@ -97,7 +98,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
                 <Text style={[st.tekst, { fontSize: 13.5 }]}>{z.imie} {z.nazwisko}</Text>
                 <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR ~{Math.floor(z.umiej)}{z.wiek <= 21 ? " · młodzieżowiec" : ""}</Text>
               </View>
-              <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = pozyskajKandydata(s, z.id); odswiez(); komunikat(b ?? `Rozmowy kontraktowe z ${z.imie} ${z.nazwisko} — oczekiwania jutro (Transfery → Negocjacje).`); }}>
+              <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = pozyskajKandydata(s, z.id); odswiez(); komunikat(b ?? `Rozmowy kontraktowe z ${narzOsoby(z)} — oczekiwania jutro (Transfery → Negocjacje).`); }}>
                 <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>🤝 Negocjuj</Text>
               </Pressable>
               {testySzczebel(s) && (

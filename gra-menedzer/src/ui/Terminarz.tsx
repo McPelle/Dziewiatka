@@ -1,3 +1,4 @@
+import React from "react";
 import { ScrollView, Text, View } from "react-native";
 import { mojaLiga } from "../engine/sezon";
 import type { StanGry, Wynik } from "../engine/types";
@@ -9,6 +10,7 @@ import { dec, zl } from "./format";
 const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#8fb6a1" : "#ff6470");
 
 /** Relacja z ostatniego meczu + terminarz sezonu. */
+import { oknoFifa } from "../engine/realia5";
 export function Terminarz({ s }: { s: StanGry }) {
   const liga = mojaLiga(s);
   const ostatni = ostatniMecz(s);
@@ -32,13 +34,17 @@ export function Terminarz({ s }: { s: StanGry }) {
             const ich = wynik.dom === s.mojKlub ? wynik.gg : wynik.gd;
             kolor = moje > ich ? K.zielony : moje < ich ? K.czerwony : K.akcent;
           }
+          const okno = (s.kluby[s.mojKlub]?.poziom ?? 9) <= 2 ? oknoFifa(r, liga.terminarz.length) : null;
           return (
-            <View key={r} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.9 : 0.6 }]}>
+            <React.Fragment key={r}>
+            {okno && <Text style={[st.maly, { paddingVertical: 4, color: K.akcent, textAlign: "center" }]}>🌍 Okno FIFA ({okno}) — przerwa reprezentacyjna</Text>}
+            <View style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.9 : 0.6 }]}>
               <Text style={[st.maly, { width: 24 }]}>{r + 1}.</Text>
               <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 14, textAlign: "right" }]}>{dom.nazwa}</Text>
               <Text style={{ color: kolor, fontWeight: "800", width: 52, textAlign: "center" }}>{wynik ? `${wynik.gd}:${wynik.gg}` : r === s.kolejka ? "▶" : "–"}</Text>
               <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 14 }]}>{gosc.nazwa}</Text>
             </View>
+            </React.Fragment>
           );
         })}
       </View>

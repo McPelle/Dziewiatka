@@ -1,3 +1,4 @@
+import { sedziaOdsuniety } from "./wydzialGier";
 import { bonusTrudnosci } from "./osiagniecia";
 import { los, losInt, poisson, szansa, wybierz, wybierzWazone } from "./losuj";
 import { jestMlodziezowcem, wymogMlodziezowca, liczySieJakoMlodziezowiec } from "./swiat";
@@ -316,6 +317,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const jitter = pObsady <= 3 ? 0.04 : pObsady <= 5 ? 0.09 : pObsady <= 6 ? 0.13 : 0.18; // B klasa = największa losowość decyzji
   if (zZdarzeniami) {
     sedzia = obsadaMeczu(s, pObsady, 1, { cupPolski: opcje?.puchar === "polski", cupWoj: opcje?.puchar === "woj" });
+    for (let p = 0; p < 8 && sedziaOdsuniety(s, sedzia.glowny); p++) sedzia = obsadaMeczu(s, pObsady, 1, { cupPolski: opcje?.puchar === "polski", cupWoj: opcje?.puchar === "woj" }); // odsunięty przez Kolegium — inna obsada
     const h = hashTekst(sedzia.glowny); // stała tendencja arbitra z nazwiska + szum meczowy (większy w niższych ligach)
     sedziaSur = Math.max(0.55, Math.min(1.5, 0.72 + (h % 1000) / 1000 * 0.56 + los(-jitter, jitter)));
     const styl: "łagodny" | "normalny" | "surowy" = sedziaSur >= 1.15 ? "surowy" : sedziaSur <= 0.85 ? "łagodny" : "normalny";
@@ -429,7 +431,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       const i = linia.indexOf(zaId); if (i < 0) return;
       linia[i] = zm.id; naBoisku.add(zm.id); sloty--;
       zm.mecze++; zm.meczeKariera = (zm.meczeKariera ?? 0) + 1; zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(5, 12)); // wchodzi na część meczu
-      zdarzenia.push({ min, klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, opis: powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
+      zdarzenia.push({ min, klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, za: zaId, opis: powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
     };
     for (const id of kontuzjowani) { if (sloty <= 0) break; if (linia.includes(id)) wejdzie(id, losInt(20, 80), "kontuzja"); }
     // taktyczne: najsłabsi/zmęczeni z pola na świeższych lepszych (max ~3)
@@ -438,7 +440,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     for (const z of polowi) {
       if (sloty <= 0 || takt >= 3) break;
       const idx = bench.findIndex((b) => b.poz === z.poz && efektywna(b) > efektywna(z) + 1);
-      if (idx >= 0) { const zm = bench[idx]; bench.splice(idx, 1); const i = linia.indexOf(z.id); if (i >= 0) { linia[i] = zm.id; naBoisku.add(zm.id); sloty--; takt++; zm.mecze++; zm.meczeKariera = (zm.meczeKariera ?? 0) + 1; zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(5, 12)); zdarzenia.push({ min: losInt(55, 85), klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, opis: "zmiana" }); } }
+      if (idx >= 0) { const zm = bench[idx]; bench.splice(idx, 1); const i = linia.indexOf(z.id); if (i >= 0) { linia[i] = zm.id; naBoisku.add(zm.id); sloty--; takt++; zm.mecze++; zm.meczeKariera = (zm.meczeKariera ?? 0) + 1; zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(5, 12)); zdarzenia.push({ min: losInt(55, 85), klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, za: z.id, opis: "zmiana" }); } }
     }
     // Znajomość ustawienia (C3): klub gracza „oswaja" formację z każdym meczem w niej rozegranym.
     if (d.klubId === s.mojKlub) {
@@ -508,7 +510,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
 
   // Strzelcy z zawodników, którzy byli na boisku (XI + wchodzący). Snajper strzela częściej; egzekutor bierze karne.
   const gole = (d: Druzyna, naBoisku: Set<string>, rywalBoisku: Set<string>, ile: number) => {
-    const zs = [...naBoisku].map((id) => s.zawodnicy[id]).filter(Boolean);
+    const wszyscy = [...naBoisku].map((id) => s.zawodnicy[id]).filter(Boolean);
+    let zs = wszyscy;
+    // Kto był na boisku w danej minucie: wchodzący od minuty zmiany, zmieniony i wyrzucony (czerwona) — do minuty zejścia.
+    const wejscie = (id: string) => zdarzenia.find((e) => e.klubId === d.klubId && e.typ === "zmiana" && e.zawodnikId === id)?.min ?? 0;
+    const zejscie = (id: string) => Math.min(...zdarzenia.filter((e) => e.klubId === d.klubId && ((e.typ === "zmiana" && e.za === id) || (e.typ === "czerwona" && e.zawodnikId === id))).map((e) => e.min), 91);
+    const naBoiskuW = (min: number) => { const l = wszyscy.filter((z) => wejscie(z.id) <= min && zejscie(z.id) > min); return l.length ? l : wszyscy; };
     if (!zs.length) return; // brak uprawnionych zawodników na boisku (skrajny przypadek) — bez strzelców
     // Wykonawcy stałych fragmentów: klub gracza — wyznaczeni (jeśli na boisku), inaczej/AI — najlepszy wg cechy fragmentu.
     const mojTeam = d.klubId === s.mojKlub;
@@ -524,6 +531,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "samoboj", zawodnikId: so?.id ?? "", opis: so ? `gol samobójczy (${so.imie} ${so.nazwisko})` : "gol samobójczy" });
         continue;
       }
+      const min = losInt(1, 90);
+      zs = naBoiskuW(min); // strzelec, asystent i wykonawca SFG — tylko spośród grających w tej minucie
       const karny = szansa(0.09); // część goli to rzuty karne
       const wolny = !karny && szansa(0.05); // gol z rzutu wolnego
       const rozny = !karny && !wolny && szansa(0.1); // gol po rzucie rożnym (główką) — wykonawca dośrodkowania asystuje
@@ -543,7 +552,6 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       { const pr = [25000, 12000, 5000, 2000][s.kluby[d.klubId].poziom - 1] ?? 0;
         if (pr) { s.kluby[d.klubId].kasa -= pr; strzelec.morale = Math.min(100, strzelec.morale + 1); } }
       goleM.set(strzelec.id, (goleM.get(strzelec.id) ?? 0) + 1);
-      const min = losInt(1, 90);
       zdarzenia.push({ min, klubId: d.klubId, typ: "gol", zawodnikId: strzelec.id, opis: karny ? "rzut karny" : "" });
       if (karny) zdarzenia.push({ min, klubId: d.klubId, typ: "karny", zawodnikId: strzelec.id, opis: "wykorzystany" });
       if (!karny && !wolny && !asystaZRoznego && szansa(0.65)) {

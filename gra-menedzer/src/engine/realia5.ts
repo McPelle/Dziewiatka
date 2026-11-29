@@ -1,7 +1,7 @@
 // Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
 // Wołane co tydzień z sezon.ts (zagrajKolejke, przed s.kolejka++). r = indeks właśnie rozegranej kolejki (0-based).
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { wpisKarieryOtwarty, naliczSezonDoKariery } from "./swiat";
+import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi } from "./swiat";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
 import { narzKlubu } from "./odmiana";
@@ -316,6 +316,97 @@ export function tydzienListy2e(s: StanGry, r: number, n: number): string[] {
   if (r === 2 && p.mniejszosc !== s.sezon && (z.kod === "OPO" || z.kod === "POD") && szansa(0.5)) {
     p.mniejszosc = s.sezon;
     out.push(z.kod === "OPO" ? `🪧 Na wyjeździe dwujęzyczne tablice z nazwą miejscowości (polska i niemiecka) — na Opolszczyźnie to codzienność gmin z mniejszością niemiecką.` : `🪧 Mecz w okolicach Sejn — dwujęzyczne tablice (polska i litewska nazwa), w bufecie kibice rozmawiają po litewsku.`);
+  }
+  return out;
+}
+
+// ——— Partia 6: sztab i trener (lista 2: 161–175) ———
+type Pamiec6 = { doszk?: number; fizjo?: number; psych?: number; cert?: number; konfl?: number; selek?: number };
+const pam6 = (s: StanGry): Pamiec6 => ((s as unknown as { _lista2f?: Pamiec6 })._lista2f ??= {});
+const GWIAZDKI = ["brązowa", "srebrna", "złota", "platynowa"];
+
+export function tydzienListy2f(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam6(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const lic = s.trenerLicencja;
+
+  // #163/#164 Ważność licencji trenerskiej: obowiązkowe doszkolenie (konferencja szkoleniowa ZPN/PZPN) co sezon.
+  if (r === pol - 1 && lic && p.doszk !== s.sezon) {
+    p.doszk = s.sezon; const kw = lic === "PRO" ? 1500 : lic === "A" ? 600 : 300; k.kasa -= kw;
+    out.push(`🎓 Konferencja doszkoleniowa trenerów ${lic === "PRO" || lic === "A" ? "PZPN" : z.skrot} (punkty do przedłużenia licencji UEFA ${lic}): ${zl(kw)}. Bez doszkolenia licencja traci ważność.`);
+  }
+  // #166 Fizjoterapeuta z prawem wykonywania zawodu — wymóg licencyjny szczebla centralnego.
+  if (r === 1 && k.poziom <= 3 && !k.sztab?.fizjo && p.fizjo !== s.sezon) { p.fizjo = s.sezon; s.zarzad = Math.max(0, s.zarzad - 2); out.push(`🩹 Komisja licencyjna: brak fizjoterapeuty z prawem wykonywania zawodu w sztabie — wymóg licencyjny. Zatrudnij fizjoterapeutę (Sztab).`); }
+  // #167 Psycholog sportowy w klubach centralnych — łagodzi skutki serii porażek.
+  if (k.poziom <= 2) {
+    if (r === 0 && p.psych !== s.sezon) { p.psych = s.sezon; const kw = k.poziom === 1 ? 30000 : 15000; k.kasa -= kw; out.push(`🧠 Psycholog sportowy na sezon (konsultacje indywidualne i drużynowe): ${zl(kw)}.`); }
+    if (p.psych === s.sezon && (k.seria ?? 0) <= -2) for (const x of kadra) x.morale = Math.min(100, x.morale + 1);
+  }
+  // #169 Certyfikacja szkółek PZPN (gwiazdki) — wg poziomu akademii; od złotej dofinansowanie PZPN.
+  if (r === 2 && (k.akademia ?? 0) >= 2 && p.cert !== s.sezon) {
+    p.cert = s.sezon; const g = Math.min(3, Math.max(0, (k.akademia ?? 2) - 2));
+    const dot = g >= 2 ? (g === 3 ? 60000 : 25000) : 0; k.kasa += dot;
+    out.push(`⭐ Certyfikacja PZPN dla szkółek: akademia otrzymała ${GWIAZDKI[g]} gwiazdkę${dot ? ` — dofinansowanie programu szkolenia ${zl(dot)}` : ""}.`);
+  }
+  // #172 Konflikt trenera z asystentem — asystent odchodzi (rzadko).
+  if (r > 3 && k.sztab?.asystent && p.konfl !== s.sezon && (k.seria ?? 0) <= -3 && szansa(0.15)) {
+    p.konfl = s.sezon; const a = k.sztab.asystent; delete k.sztab.asystent;
+    out.push(`🚪 Po serii porażek doszło do spięcia na odprawie — asystent ${a.imie} ${a.nazwisko} złożył rezygnację. Etat asystenta jest wolny (Sztab).`);
+  }
+  // #175 Trener-selekcjoner kadry wojewódzkiej (dodatkowa rola dla trenera z licencją UEFA A lub wyższą).
+  if (r === 4 && (lic === "A" || lic === "PRO") && k.poziom >= 4 && p.selek !== s.sezon && szansa(0.2)) {
+    p.selek = s.sezon; s.zarzad = Math.min(100, s.zarzad + 2); k.kasa += 2000;
+    out.push(`🏅 ${z.skrot} powierzył Ci prowadzenie kadry wojewódzkiej U-15 na turniejach Pucharu Kadr (dodatkowa rola, ryczałt ${zl(2000)}). Zarząd dumny, a Ty masz wgląd w najlepsze talenty regionu.`);
+  }
+  return out;
+}
+
+// ——— Partia 7: kariera i interfejs (lista 2: 191–193) ———
+type Pamiec7 = { kasaStart?: number; sezonStart?: number; polowa?: number; raport?: number };
+const pam7 = (s: StanGry): Pamiec7 => ((s as unknown as { _lista2g?: Pamiec7 })._lista2g ??= {});
+
+/** #191 Okna FIFA (przerwy reprezentacyjne) — po której kolejce sezonu wypada przerwa: wrzesień, październik, listopad, marzec. */
+export function oknoFifa(r: number, n: number): string | null {
+  const pol = Math.ceil(n / 2);
+  const okna: [number, string][] = [[Math.round(pol * 0.35), "wrzesień"], [Math.round(pol * 0.6), "październik"], [Math.round(pol * 0.85), "listopad"], [pol + Math.round(pol * 0.2), "marzec"]];
+  return okna.find(([k]) => k === r)?.[1] ?? null;
+}
+
+export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam7(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id)); if (!liga) return out;
+  if (p.sezonStart !== s.sezon) { p.sezonStart = s.sezon; p.kasaStart = k.kasa; }
+  const tab = tabelaLigi(s, liga); const poz = tab.findIndex((w) => w.klubId === k.id) + 1; const w = tab[poz - 1];
+  const cel = s.cel ?? "Utrzymanie";
+  const ocena = () => {
+    const strefa = Math.max(1, tab.length - 3);
+    if (/Awans/i.test(cel)) return poz <= 2 ? 2 : poz <= 4 ? 1 : poz <= tab.length / 2 ? 0 : -1;
+    if (/Górna/i.test(cel)) return poz <= 3 ? 2 : poz <= tab.length / 2 ? 1 : poz < strefa ? 0 : -1;
+    return poz <= tab.length / 2 ? 2 : poz < strefa ? 1 : poz === strefa ? 0 : -1;
+  };
+
+  // #191 Okna FIFA: przerwa reprezentacyjna w ligach centralnych (Ekstraklasa, I liga); niżej gra się normalnie.
+  const okno = oknoFifa(r + 1, n);
+  if (okno && k.poziom <= 2) out.push(`🌍 Przed nami okno FIFA (${okno}) — przerwa reprezentacyjna w ${k.poziom === 1 ? "Ekstraklasie" : "I lidze"}. Powołani zawodnicy jadą na zgrupowania kadr; klub ma obowiązek ich zwolnić.`);
+
+  // #193 Ocena pracy trenera przez zarząd po rundzie jesiennej.
+  if (r === pol - 1 && p.polowa !== s.sezon && w) {
+    p.polowa = s.sezon; const o = ocena();
+    s.zarzad = Math.max(0, Math.min(100, s.zarzad + [-6, -2, 3, 6][o + 1]));
+    const werdykt = ["jest daleko od celu — zarząd oczekuje szybkiej poprawy wiosną, inaczej rozważy zmianę trenera", "jest poniżej oczekiwań — wiosną potrzeba więcej punktów", "jest zgodny z planem — zarząd jest zadowolony", "przerasta oczekiwania — zarząd jest zachwycony"][o + 1];
+    out.push(`🏛 Ocena półroczna zarządu: po rundzie jesiennej ${poz}. miejsce (${w.pkt} pkt, ${w.w}-${w.r}-${w.p}). Cel sezonu: „${cel}” — wynik ${werdykt}.`);
+  }
+
+  // #192 Raport sezonu dla zarządu: wynik sportowy, finanse, akademia, kibice.
+  if (r === n - 1 && p.raport !== s.sezon && w) {
+    p.raport = s.sezon; const o = ocena();
+    const bilans = k.kasa - (p.kasaStart ?? k.kasa);
+    const mlodzi = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.wiek <= 21).length;
+    out.push(`📊 Raport sezonu dla zarządu: ${poz}. miejsce — ${liga.nazwa} (${w.pkt} pkt, bramki ${w.bz}:${w.bs}). Cel „${cel}”: ${o >= 1 ? "zrealizowany" : o === 0 ? "na granicy" : "niezrealizowany"}. Finanse: ${bilans >= 0 ? "+" : "−"}${zl(Math.abs(bilans))} w sezonie, stan konta ${zl(k.kasa)}. W kadrze ${mlodzi} zawodników do 21 lat. Zaufanie kibiców: ${Math.round(s.zaufanieKibicow ?? 60)}/100.`);
   }
   return out;
 }

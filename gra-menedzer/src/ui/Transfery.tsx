@@ -1,5 +1,5 @@
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import { dopKlubu, narzKlubu } from "../engine/odmiana";
+import { dopKlubu, narzKlubu, narzOsoby } from "../engine/odmiana";
 import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte } from "../engine/transfery";
 import { NegocjacjePanel } from "./NegocjacjePanel";
 import { useState } from "react";
@@ -433,7 +433,7 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
     const b = zlozOferte(s, z.id, o, { wstepna });
     if (b) { setWynik({ ok: false, powod: b }); return; }
     odswiez();
-    komunikat(wolny || z.kontraktTyp === "amator" || wstepna ? `📞 Rozpoczęto rozmowy z ${z.imie} ${z.nazwisko}. Oczekiwania poznasz jutro (Transfery → Negocjacje).` : `📨 Oferta wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)}. Odpowiedź w ciągu 1–3 dni.`);
+    komunikat(wolny || z.kontraktTyp === "amator" || wstepna ? `📞 Rozpoczęto rozmowy z ${narzOsoby(z)}. Oczekiwania poznasz jutro (Transfery → Negocjacje).` : `📨 Oferta wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)}. Odpowiedź w ciągu 1–3 dni.`);
     onClose();
   };
 

@@ -1,5 +1,5 @@
 import { zakazTransferow } from "./wydzialGier";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
 import { narodowoscKraju } from "../data/narodowosci";
 // Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
 // oferta → odpowiedź klubu po 1–3 dniach (akceptacja / kontra / odmowa / konkurencja) → negocjacje z zawodnikiem lub agentem
@@ -97,7 +97,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
     }
   }
   n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
-    : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${nazwa(s, z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${nazwa(s, z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
+    : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${narzOsoby(z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${narzOsoby(z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
   if (ta) n.dziennik.push(`🕴 Agent ${z.agent}: ${OPIS_AGENTA[ta]}.`);
   (s.negocjacje ??= []).push(n);
   return null;
@@ -116,7 +116,7 @@ export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
   if (z.wychowanek === s.kluby[s.mojKlub].nazwa) mn -= 0.06;
   w.pensja = Math.max(z.pensja, Math.round((w.pensja * mn) / 10) * 10);
   const n: Negocjacja = { id: `n${Date.now().toString(36)}${losInt(0, 999)}`, zawodnikId: zId, etap: "zawodnik", odpowiedz: dzienGry(s) + 1, oferta: { kwota: 0, pensja: w.pensja, lata: w.lata } as OfertaTransferu, rundyKlub: 0, rundyZaw: 0, zadania: w, przedluzenie: true, dziennik: [] };
-  n.dziennik.push(`Rozmowy o przedłużeniu umowy z ${nazwa(s, z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}) — oczekiwania jutro.`);
+  n.dziennik.push(`Rozmowy o przedłużeniu umowy z ${narzOsoby(z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}) — oczekiwania jutro.`);
   (s.negocjacje ??= []).push(n);
   return null;
 }
@@ -183,20 +183,20 @@ export function przetworzNegocjacje(s: StanGry) {
       if (szansa(0.12) && n.rundyKlub === 1) {
         const konk = wybierz(Object.values(s.kluby).filter((k) => k.poziom <= s.kluby[s.mojKlub].poziom + 1 && k.id !== s.mojKlub && k.id !== stary.id && !k.pozaLiga && !k.pozaPiramida));
         n.dziennik.push(`⚔️ ${konk?.nazwa ?? "Inny klub"} też złożył ofertę — ${stary.nazwa} czeka na lepszą propozycję.`);
-        wiad(s, `⚔️ Konkurencja o ${nazwa(s, z)}: ${konk?.nazwa ?? "inny klub"} też jest zainteresowany. Rozważ podbicie oferty.`);
+        wiad(s, `⚔️ Konkurencja o ${dopOsoby(z)}: ${konk?.nazwa ?? "inny klub"} też jest zainteresowany. Rozważ podbicie oferty.`);
         n.odpowiedz = dzis + 1e9; continue; // czeka na Twój ruch (podbij / zerwij)
       }
       if (eff >= ask) {
         n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); n.odpowiedz = dzis + 1;
         n.dziennik.push(`✅ ${stary.nazwa} przyjął ofertę ${zl(n.oferta.kwota)}. Teraz rozmowy z zawodnikiem${z.agent ? ` i agentem (${z.agent})` : ""}.`);
-        wiad(s, `✅ ${stary.nazwa} zgadza się sprzedać ${nazwa(s, z)} za ${zl(n.oferta.kwota)} — przejdź do negocjacji kontraktu (Transfery → Negocjacje).`);
+        wiad(s, `✅ ${stary.nazwa} zgadza się sprzedać ${dopOsoby(z)} za ${zl(n.oferta.kwota)} — przejdź do negocjacji kontraktu (Transfery → Negocjacje).`);
       } else if (eff >= ask * 0.8 && n.rundyKlub < 4) {
         const kontra = Math.round((ask + eff) / 2 / 100) * 100;
         n.dziennik.push(`↩ ${stary.nazwa}: kontroferta ${zl(kontra)}.`); n.odpowiedz = dzis + 1e9;
-        wiad(s, `↩ ${stary.nazwa} odpowiada na ofertę za ${nazwa(s, z)}: chce ${zl(kontra)}.`);
+        wiad(s, `↩ ${stary.nazwa} odpowiada na ofertę za ${dopOsoby(z)}: chce ${zl(kontra)}.`);
       } else {
         n.etap = "zerwana"; n.dziennik.push(`❌ ${stary.nazwa} odrzuca — oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}.`);
-        wiad(s, `❌ ${stary.nazwa} odrzucił ofertę za ${nazwa(s, z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
+        wiad(s, `❌ ${stary.nazwa} odrzucił ofertę za ${dopOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
       }
     } else if (n.etap === "zawodnik") {
       if (!n.zadania) n.zadania = zadaniaKontraktowe(s, z); // starszy zapis gry bez oczekiwań
@@ -282,7 +282,7 @@ export function realizujUmowyWstepne(s: StanGry) {
     z.klubId = null; s.wolni.push(z.id);
     (z as { _umowaWstepna?: boolean })._umowaWstepna = true;
     const r = negocjujTransfer(s, z.id, { kwota: 0, pensja: warunki.pensja, lata: warunki.lata, premia: warunki.premia, klauzula: warunki.klauzula || undefined });
-    wiad(s, r.ok ? `✈️ ${z.imie} ${z.nazwisko} dołącza na mocy umowy wstępnej (wolny transfer).` : `⚠ Umowa wstępna z ${z.imie} ${z.nazwisko} nie doszła do skutku: ${r.powod}`);
+    wiad(s, r.ok ? `✈️ ${z.imie} ${z.nazwisko} dołącza na mocy umowy wstępnej (wolny transfer).` : `⚠ Umowa wstępna z ${narzOsoby(z)} nie doszła do skutku: ${r.powod}`);
   }
 }
 
