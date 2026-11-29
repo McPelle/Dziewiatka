@@ -230,6 +230,26 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 </Pressable>
               )}
 
+              {z.klubId && (() => {
+                // #195 porównanie z zawodnikami ligi (percentyle): OVR, gole i asysty na tle tej samej ligi i pozycji
+                const liga = s.ligi.find((l) => l.kluby.includes(z.klubId!)); if (!liga) return null;
+                const pula = liga.kluby.flatMap((id) => s.kluby[id]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((x): x is NonNullable<typeof z> => !!x && x.poz === z.poz);
+                if (pula.length < 5) return null;
+                const pc = (f: (x: NonNullable<typeof z>) => number) => Math.round((pula.filter((x) => f(x) < f(z)).length / (pula.length - 1 || 1)) * 100);
+                const wiersze: [string, number][] = [["Umiejętności (OVR)", pc((x) => x.umiej)], ["Gole w sezonie", pc((x) => x.gole)], ["Asysty w sezonie", pc((x) => x.asysty)], ["Forma", pc((x) => x.forma)]];
+                return (
+                  <View style={{ marginTop: 14 }}>
+                    <Text style={[st.maly, { fontWeight: "800" }]}>Na tle ligi ({pula.length} zawodników na pozycji {z.poz})</Text>
+                    {wiersze.map(([et, v]) => (
+                      <View key={et} style={[st.wiersz, { marginTop: 4 }]}>
+                        <Text style={[st.maly, { width: 130 }]}>{et}</Text>
+                        <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4 }}><View style={{ width: `${Math.max(2, v)}%`, height: 8, borderRadius: 4, backgroundColor: v >= 75 ? K.zielony : v >= 40 ? K.akcent : K.czerwony }} /></View>
+                        <Text style={[st.maly, { width: 70, textAlign: "right" }]}>lepszy od {v}%</Text>
+                      </View>
+                    ))}
+                  </View>
+                );
+              })()}
               <View style={{ marginTop: 14 }}>
                 {z.wychowanek && <Wiersz etyk="Wychowanek" wart={`🎓 ${z.wychowanek}${z.pochodzenie ? ` · ${z.pochodzenie}` : ""}`} kolor={K.zielony} />}
                 {!z.wychowanek && z.pochodzenie && <Wiersz etyk="Pochodzenie" wart={z.pochodzenie} />}

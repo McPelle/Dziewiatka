@@ -416,6 +416,19 @@ export function nadajNumerNowemu(s: StanGry, klub: Klub, z: Zawodnik) {
   const n = pref.find((x) => !uzyte.has(x)) ?? Array.from({ length: 98 }, (_, i) => i + 2).find((x) => !uzyte.has(x)) ?? 99;
   z.numer = n;
 }
+/** Strażnik numerów: każdy zawodnik kadry ma numer 1–99, bez duplikatów i bez numerów zastrzeżonych (pierwszeństwo
+ *  ma numer nadany wcześniej — ręcznie albo przy transferze; brakujące i zdublowane dostają wolny numer wg pozycji). */
+export function uzupelnijNumery(s: StanGry, klub: Klub): number {
+  const zastrz = new Set(klub.numeryZastrzezone ?? []);
+  const uzyte = new Set<number>(); const doNadania: Zawodnik[] = [];
+  for (const id of klub.zawodnicy) {
+    const z = s.zawodnicy[id]; if (!z) continue;
+    const n = z.numer;
+    if (Number.isInteger(n) && n >= 1 && n <= 99 && !uzyte.has(n) && !zastrz.has(n)) uzyte.add(n); else doNadania.push(z);
+  }
+  for (const z of doNadania) { z.numer = 0; nadajNumerNowemu(s, klub, z); }
+  return doNadania.length;
+}
 /** Zmiana numeru zawodnika w kadrze. Gdy numer zajęty — zamiana z kolegą (`zamien`) albo błąd. Zastrzeżone numery niedostępne. */
 export function zmienNumer(s: StanGry, zId: string, numer: number, zamien = true): string | null {
   const z = s.zawodnicy[zId]; if (!z || !z.klubId) return "Brak zawodnika.";

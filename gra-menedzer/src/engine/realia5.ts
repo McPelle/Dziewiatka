@@ -543,3 +543,59 @@ export function tydzienListy2j(s: StanGry, r: number, n: number): string[] {
   for (const [rr, txt] of terminy) if (r === rr - 1 && !(p.lic ?? []).includes(s.sezon * 100 + rr)) { (p.lic ??= []).push(s.sezon * 100 + rr); out.push(`📅 Przypomnienie: za tydzień ${txt}.`); }
   return out;
 }
+
+// ——— Partia 11: kadra, boisko, infrastruktura, region (lista 2: 7, 52, 58, 78, 109–111, 150, 162, 168, 178, 187) ———
+type Pamiec11 = { zaw?: { id: string; do: number }; zawSez?: number; hala?: number; orlik?: number; niedz?: number; dzierz?: number; dot?: number; orzecz?: number; gk?: number; mot?: number; lzs?: number; mazury?: number };
+const pam11 = (s: StanGry): Pamiec11 => ((s as unknown as { _lista2k?: Pamiec11 })._lista2k ??= {});
+
+/** Przed kolejką: #7 zawodnik zawieszony przez klub (regulamin wewnętrzny) nie gra. */
+export function przedKolejkaListy2b(s: StanGry): void {
+  const p = pam11(s);
+  if (p.zaw && p.zaw.do > s.kolejka && s.zawodnicy[p.zaw.id]?.klubId === s.mojKlub) s.niedostepni[p.zaw.id] = "zawieszony przez klub (regulamin wewnętrzny drużyny)";
+}
+
+export function tydzienListy2k(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam11(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  const typ = typMojej(s);
+
+  // #7 Zawieszenie zawodnika przez klub (niestawiennictwo, alkohol) — odwołanie przysługuje do Izby ds. Rozwiązywania Sporów.
+  if (p.zawSez !== s.sezon && r > 2 && szansa(0.01)) {
+    const x = kadra.filter((y) => y.morale < 35 && y.wiek >= 20).sort((a, b) => a.morale - b.morale)[0];
+    if (x) { p.zawSez = s.sezon; const ile = losInt(1, 2); p.zaw = { id: x.id, do: s.kolejka + 1 + ile };
+      out.push(`🚫 ${x.imie} ${x.nazwisko} nie stawił się na dwóch treningach bez usprawiedliwienia — zarząd zawiesił go w prawach zawodnika na ${ile} ${ile === 1 ? "mecz" : "mecze"}${x.kontraktTyp === "zawodowy" ? " (zawodnik może odwołać się do Izby ds. Rozwiązywania Sporów PZPN)" : ""}.`); }
+  }
+  // #150 Orzeczenie o niezdolności do gry — koniec kariery po ciężkim urazie (starszy zawodnik).
+  if (p.orzecz !== s.sezon) {
+    const x = kadra.find((y) => y.wiek >= 32 && y.kontuzja >= 12);
+    if (x && szansa(0.3)) { p.orzecz = s.sezon; x.kontuzja = 99; (x as { koniecKariery?: boolean }).koniecKariery = true;
+      out.push(`🩺 Lekarz orzecznik wydał ${x.imie} ${x.nazwisko} orzeczenie o niezdolności do gry po ciężkim urazie — zawodnik (${x.wiek} l.) kończy karierę po sezonie. Klub zaprosi go na pożegnanie przed meczem.`); }
+  }
+  // #52 Halowe turnieje juniorów ZPN zimą.
+  if (r === pol && (k.akademia ?? 0) >= 1 && p.hala !== s.sezon) { p.hala = s.sezon; out.push(`🏐 Juniorzy grają w halowych turniejach ${z.skrot} podczas przerwy zimowej — ${wybierz(["awans do finału wojewódzkiego", "3. miejsce w turnieju", "porażka w półfinale po karnych"])}.`); }
+  // #58 Zima: mecz ligowy przeniesiony na boisko ze sztuczną nawierzchnią (orlik/sztuczne boisko) za zgodą Wydziału Gier.
+  if (uSiebie && (r === pol || r === pol + 1) && k.poziom >= 5 && k.murawa === "naturalna" && p.orlik !== s.sezon && szansa(0.4)) { p.orlik = s.sezon; out.push(`🧊 Murawa zamarznięta — za zgodą Wydziału Gier ${z.skrot} mecz przeniesiono na boisko ze sztuczną nawierzchnią obok stadionu.`); }
+  // #78 Mecze w niedzielę o 11:00 w klasach B/C (kolizja z mszą i obiadem — mniej widzów).
+  if (uSiebie && (typ === "B" || typ === "C") && p.niedz !== s.sezon && r > 1 && szansa(0.2)) { p.niedz = s.sezon; out.push(`⛪ Mecz w niedzielę o 11:00 — część kibiców poszła na sumę, przyszli głównie najwierniejsi.`); }
+  // #109 Dzierżawa stadionu od gminy za symboliczną kwotę (kluby niższych lig zwykle nie są właścicielami obiektów).
+  if (r === 0 && k.poziom >= 5 && p.dzierz !== s.sezon) { p.dzierz = s.sezon; out.push(`🏛 Gmina przedłużyła umowę użyczenia stadionu za symboliczną opłatę — w zamian klub dba o murawę i udostępnia boisko szkołom.`); }
+  // #110/#111 Dofinansowanie infrastruktury: program ministerialny („Sportowa Polska”) albo LGD (fundusze unijne) — wkład własny gminy.
+  if (r === pol + 2 && k.poziom >= 4 && p.dot !== s.sezon && szansa(0.2)) {
+    p.dot = s.sezon; const kw = Math.round(los(20000, 80000) / 1000) * 1000; k.kasa += kw;
+    out.push(`🏗 ${k.poziom >= 7 ? "Lokalna Grupa Działania (fundusze unijne)" : "Program „Sportowa Polska”"} przyznał dofinansowanie modernizacji obiektu — klub dostaje ${zl(kw)} (reszta to wkład własny gminy).`);
+  }
+  // #162 Trener bramkarzy z licencją UEFA GK — wymóg licencyjny I ligi i Ekstraklasy.
+  if (r === 1 && k.poziom <= 2 && !k.sztab?.bramkarzy && p.gk !== s.sezon) { p.gk = s.sezon; s.zarzad = Math.max(0, s.zarzad - 2); out.push(`🧤 Komisja licencyjna: brak trenera bramkarzy z licencją UEFA GK w sztabie — wymóg licencyjny ${k.poziom === 1 ? "Ekstraklasy" : "I ligi"}. Zatrudnij go w zakładce Sztab.`); }
+  // #168 Trener przygotowania motorycznego z certyfikatem (kluby centralne).
+  if (r === 1 && k.poziom <= 2 && !k.sztab?.kondycja && p.mot !== s.sezon) { p.mot = s.sezon; out.push(`🏋 Brak trenera przygotowania motorycznego w sztabie — kluby centralne zatrudniają certyfikowanych specjalistów (zakładka Sztab).`); }
+  // #178 Zrzeszenie LZS: kluby ludowe grają w turniejach i pucharach LZS.
+  if (r === pol - 1 && /\bLZS\b|Ludowy/.test(k.nazwa) && p.lzs !== s.sezon) { p.lzs = s.sezon; k.kasa += 800; out.push(`🌾 Zrzeszenie LZS zaprosiło drużynę na powiatowy turniej klubów ludowych — puchar, dyplom i ${zl(800)} dofinansowania na sprzęt.`); }
+  // #187 Mazury: sezonowa frekwencja w małych miejscowościach (turyści latem).
+  if (uSiebie && z.kod === "WM" && (r <= 1 || r >= n - 2) && p.mazury !== s.kolejka && szansa(0.4)) { p.mazury = s.kolejka; k.kasa += 300; out.push(`⛵ Na trybunach sporo turystów spędzających wakacje na Mazurach — bufet i sklepik zarobiły więcej niż zwykle.`); }
+  return out;
+}

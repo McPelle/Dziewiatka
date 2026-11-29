@@ -100,11 +100,22 @@ const odl = (a: string, b: string) => { const p = MIASTA[a], q = MIASTA[b]; if (
  *  2) grupa, w której poddrzewie gra najwięcej klubów z jego miejscowości (np. Kraków → podokręg Kraków);
  *  3) najbliższa geograficznie grupa jego województwa. Inne województwo — nigdy. */
 const _grupa = new Map<string, string | null>();
+/** Podokręg z nazwy grupy: „Klasa A pomorska (Gdańsk III)” → „Gdańsk”, „Klasa B — Toruń I” → „Toruń”; brak (np. „gr. 3”) → null. */
+export function podokregLigi(nazwa: string): string | null {
+  const m = nazwa.match(/\(([A-ZŁŚŻŹĆ][^\s)\d-]*)/) ?? nazwa.match(/—\s+([A-ZŁŚŻŹĆ][^\s)\d-]*)/);
+  return m ? m[1] : null;
+}
+/** Granica w obrębie podokręgu (A→B, B→C): grupy muszą być z tego samego podokręgu (mieszanie dopiero od okręgówki wzwyż). */
+export function zgodnyPodokreg(gorna: string, dolna: string): boolean {
+  if (!/^Klasa [AB]\b/.test(gorna)) return true;
+  const a = podokregLigi(gorna), b = podokregLigi(dolna);
+  return !a || !b || a === b;
+}
 export function grupaSpadku(k: Pick<Klub, "nazwa" | "miasto">, gorna: string): string | null {
   const klucz = `${k.nazwa}|${k.miasto}|${gorna}`;
   if (_grupa.has(klucz)) return _grupa.get(klucz)!;
   const woj = wojKlubu(k);
-  const dz0 = [...(drzewo().get(gorna)?.dzieci ?? [])].filter((n) => { const x = wojLigi(n); return !x || (!!woj && x.includes(woj)); });
+  const dz0 = [...(drzewo().get(gorna)?.dzieci ?? [])].filter((n) => { const x = wojLigi(n); return (!x || (!!woj && x.includes(woj))) && zgodnyPodokreg(gorna, n); });
   // grupy przypisane do województwa klubu mają pierwszeństwo przed ligami bez przypisania (np. losowy region)
   const wlasne = dz0.filter((n) => !!wojLigi(n));
   const dz = wlasne.length ? wlasne : dz0;
@@ -165,7 +176,7 @@ export function rodzenstwo(gorna: string, dolna: string): string[] {
   const g = drzewo().get(gorna);
   if (!g) return [];
   const wd = wojLigi(gorna);
-  const lista = [...g.dzieci].filter((n) => n !== dolna && (!wd || (wojLigi(n) ?? wd).some((x) => wd.includes(x))));
+  const lista = [...g.dzieci].filter((n) => n !== dolna && (!wd || (wojLigi(n) ?? wd).some((x) => wd.includes(x))) && zgodnyPodokreg(gorna, n));
   // liga niżej spoza danych (np. ogólna „3. Liga” w losowym regionie) sama zastępuje jedną z grup — o jedną siostrę mniej
   const ogolna = !/gr\.|grupa/i.test(dolna) && lista.length > 1 && lista.every((x) => /gr\./.test(x)); // ogólna liga zamiast jednej z grup
   return (g.dzieci.has(dolna) && !ogolna) || lista.length <= 1 ? lista : lista.slice(1);

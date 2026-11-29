@@ -1,3 +1,4 @@
+import { uzupelnijNumery } from "./swiat";
 // Okresy przygotowawcze: LATO (po sezonie) i ZIMA (po rundzie jesiennej) — urlop, przygotowania, sparingi, obozy, mecze testowe.
 // Długości zależą od szczebla (KALENDARZ_SZCZEBLI w kalendarz.ts). Urlop można skrócić (dłuższe przygotowania, ale zawodnicy
 // niezadowoleni). Obozy tylko w okresie przygotowawczym. Sparingi: kluby z różnych lig, zagraniczne, a w klasach B–okręgowej
@@ -170,6 +171,7 @@ export function kandydatNaTesty(s: StanGry, id: string): string | null {
 
 /** Jeden dzień okresu: urlop (odpoczynek) / przygotowania (trening, obóz, sparing). Zwraca wpisy raportu; null = koniec okresu. */
 export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: string[] } | null {
+  { const mk = s.kluby[s.mojKlub]; if (mk) uzupelnijNumery(s, mk); } // nowi zawodnicy z okna transferowego dostają numery
   const o = s.okres; if (!o) return null;
   if (o.dzien >= dniRazem(o)) { s.okres = undefined; return null; }
   const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];

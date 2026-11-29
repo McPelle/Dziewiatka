@@ -454,7 +454,7 @@ export interface StanGry {
   trenerLicencja?: "C" | "B" | "A" | "PRO"; // licencja trenerska UEFA (rośnie z doświadczeniem)
   wypadlZPiramidy?: string; // Twój klub spadł do ligi województwa spoza gry (opis)
   powodWolny?: "zwolniony" | "wygasl"; // dlaczego trener jest bez klubu
-  ofertyTrenera?: { klubId: string; sezon: number; pensja: number; lata?: number; obecny?: boolean }[];
+  ofertyTrenera?: { klubId: string; sezon: number; pensja: number; lata?: number; obecny?: boolean; kiedy?: "teraz" | "latem"; wazneDo?: number; odstepne?: number; negocjowana?: boolean; kontra?: boolean }[];
   kwalifikacjaPP?: number; // sezon, w którym klub gracza (zdobywca PP na szczeblu ZPN) startuje w 1/32 STS Pucharu Polski
   propozycjaTrenera?: { pensja: number; lata: number; rundy: number; status: "otwarta" | "wycofana" | "odrzucona"; ostatniaProsba?: { pensja: number; lata: number } }; // przedłużenie od zarządu (ostatni sezon umowy) // oferty pracy od innych klubów (gdy masz dobre wyniki)
   skauting?: { region: string; kolejkiDo: number }; // aktywna misja skautingowa (region + kolejka zakończenia)

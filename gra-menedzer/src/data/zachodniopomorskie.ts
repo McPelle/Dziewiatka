@@ -374,8 +374,8 @@ const GORA: { nazwa: string; kluby: KlubDane[] }[] = [
 export const ZACHODNIOPOMORSKIE_S1: Sciezka = {
   id: "zachodniopomorskie-b1", nazwa: "Zachodniopomorskie — zachodniopomorska I",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa zachodniopomorska — grupa I", kluby: Z_OKR_I },
-    { nazwa: "Klasa A zachodniopomorska — grupa I", kluby: Z_A_I },
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa II", kluby: Z_OKR_II },
+    { nazwa: "Klasa A zachodniopomorska — grupa II", kluby: Z_A_II },
     { nazwa: "Klasa B zachodniopomorska — grupa I", kluby: Z_B_I },
   ],
 };
@@ -390,7 +390,7 @@ export const ZACHODNIOPOMORSKIE_S2: Sciezka = {
 export const ZACHODNIOPOMORSKIE_S3: Sciezka = {
   id: "zachodniopomorskie-b3", nazwa: "Zachodniopomorskie — zachodniopomorska III",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa zachodniopomorska — grupa III", kluby: Z_OKR_III },
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa II", kluby: Z_OKR_II },
     { nazwa: "Klasa A zachodniopomorska — grupa III", kluby: Z_A_III },
     { nazwa: "Klasa B zachodniopomorska — grupa III", kluby: Z_B_III },
   ],
@@ -406,7 +406,7 @@ export const ZACHODNIOPOMORSKIE_S4: Sciezka = {
 export const ZACHODNIOPOMORSKIE_S5: Sciezka = {
   id: "zachodniopomorskie-b5", nazwa: "Zachodniopomorskie — zachodniopomorska V",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa zachodniopomorska — grupa I", kluby: Z_OKR_I },
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa IV", kluby: Z_OKR_IV },
     { nazwa: "Klasa A zachodniopomorska — grupa V", kluby: Z_A_V },
     { nazwa: "Klasa B zachodniopomorska — grupa V", kluby: Z_B_V },
   ],
@@ -414,23 +414,23 @@ export const ZACHODNIOPOMORSKIE_S5: Sciezka = {
 export const ZACHODNIOPOMORSKIE_S6: Sciezka = {
   id: "zachodniopomorskie-b6", nazwa: "Zachodniopomorskie — zachodniopomorska VI",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa zachodniopomorska — grupa II", kluby: Z_OKR_II },
-    { nazwa: "Klasa A zachodniopomorska — grupa VI", kluby: Z_A_VI },
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa I", kluby: Z_OKR_I },
+    { nazwa: "Klasa A zachodniopomorska — grupa I", kluby: Z_A_I },
     { nazwa: "Klasa B zachodniopomorska — grupa VI", kluby: Z_B_VI },
   ],
 };
 export const ZACHODNIOPOMORSKIE_S7: Sciezka = {
   id: "zachodniopomorskie-b7", nazwa: "Zachodniopomorskie — zachodniopomorska VII",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa zachodniopomorska — grupa III", kluby: Z_OKR_III },
-    { nazwa: "Klasa A zachodniopomorska — grupa VII", kluby: Z_A_VII },
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa I", kluby: Z_OKR_I },
+    { nazwa: "Klasa A zachodniopomorska — grupa VI", kluby: Z_A_VI },
     { nazwa: "Klasa B zachodniopomorska — grupa VII", kluby: Z_B_VII },
   ],
 };
 export const ZACHODNIOPOMORSKIE_S8: Sciezka = {
   id: "zachodniopomorskie-b8", nazwa: "Zachodniopomorskie — zachodniopomorska VIII",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa zachodniopomorska — grupa IV", kluby: Z_OKR_IV },
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa III", kluby: Z_OKR_III },
     { nazwa: "Klasa A zachodniopomorska — grupa VIII", kluby: Z_A_VIII },
     { nazwa: "Klasa B zachodniopomorska — grupa VIII", kluby: Z_B_VIII },
   ],
@@ -438,8 +438,8 @@ export const ZACHODNIOPOMORSKIE_S8: Sciezka = {
 export const ZACHODNIOPOMORSKIE_S9: Sciezka = {
   id: "zachodniopomorskie-b9", nazwa: "Zachodniopomorskie — zachodniopomorska IX",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa zachodniopomorska — grupa I", kluby: Z_OKR_I },
-    { nazwa: "Klasa A zachodniopomorska — grupa I", kluby: Z_A_I },
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa III", kluby: Z_OKR_III },
+    { nazwa: "Klasa A zachodniopomorska — grupa VIII", kluby: Z_A_VIII },
     { nazwa: "Klasa B zachodniopomorska — grupa IX", kluby: Z_B_IX },
   ],
 };
@@ -451,9 +451,16 @@ export const ZACHODNIOPOMORSKIE_S9: Sciezka = {
 // Liczby churn są z natury zmienne co sezon (WGiD wyrównuje grupy do 16) — ustawione na realny poziom ustalony.
 // [Ekstra↔I, I↔II, II↔III, III↔IV, IV↔okręgowa, okręgowa↔A, A↔B]
 const WYMIANA = [3, 3, 2, 2, 3, 2, 2];
+export const ZACHODNIOPOMORSKIE_S10: Sciezka = {
+  id: "zachodniopomorskie-b10", nazwa: "Zachodniopomorskie — zachodniopomorska X (Koszalin)",
+  ligi: [...GORA,
+    { nazwa: "Klasa okręgowa zachodniopomorska — grupa III", kluby: Z_OKR_III },
+    { nazwa: "Klasa A zachodniopomorska — grupa VII", kluby: Z_A_VII },
+  ],
+};
+
 export const ZACHODNIOPOMORSKIE_REGIONY: Sciezka[] = [
-  ZACHODNIOPOMORSKIE_S1, ZACHODNIOPOMORSKIE_S2, ZACHODNIOPOMORSKIE_S3, ZACHODNIOPOMORSKIE_S4, ZACHODNIOPOMORSKIE_S5, ZACHODNIOPOMORSKIE_S6, ZACHODNIOPOMORSKIE_S7, ZACHODNIOPOMORSKIE_S8, ZACHODNIOPOMORSKIE_S9,
-].map((sc) => ({ ...sc, wymiana: WYMIANA }));
+  ZACHODNIOPOMORSKIE_S1, ZACHODNIOPOMORSKIE_S2, ZACHODNIOPOMORSKIE_S3, ZACHODNIOPOMORSKIE_S4, ZACHODNIOPOMORSKIE_S5, ZACHODNIOPOMORSKIE_S6, ZACHODNIOPOMORSKIE_S7, ZACHODNIOPOMORSKIE_S8, ZACHODNIOPOMORSKIE_S9, ZACHODNIOPOMORSKIE_S10].map((sc) => ({ ...sc, wymiana: WYMIANA }));
 
 // ——— Herby wgrane przez właściciela (IV liga → klasa B) — przypisanie po nazwie klubu ———
 const HERBY_ZP: Record<string, string> = {

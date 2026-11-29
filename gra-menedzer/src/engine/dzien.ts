@@ -1,3 +1,4 @@
+import { uzupelnijNumery } from "./swiat";
 import { pzpnDzien } from "./pzpnCykl";
 import { dataGry, nrDnia } from "./extranet";
 // Kalendarz dzień po dniu (jak w Football Managerze). Silnik rozgrywek pozostaje „kolejkowy" (1 kolejka = 1 tydzień),
@@ -115,6 +116,7 @@ function raportMedyczny(s: StanGry): string[] {
 /** Przejdź do następnego dnia. Zwraca true, jeśli tego dnia rozegrano mecz Twojej drużyny (UI pokazuje relację). */
 export function dalejDzien(s: StanGry): boolean {
   if (s.koniecSezonu || s.zwolniony) return false;
+  { const mk = s.kluby[s.mojKlub]; if (mk) { uzupelnijNumery(s, mk); if (mk.rezerwaId && s.kluby[mk.rezerwaId]) uzupelnijNumery(s, s.kluby[mk.rezerwaId]); } } // numery na koszulkach dla nowych zawodników
   s.licznikDni = (s.licznikDni ?? 0) + 1;
   przetworzNegocjacje(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu

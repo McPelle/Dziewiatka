@@ -148,6 +148,23 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
 
             {historia.length > 0 && (
               <View style={{ marginTop: 18 }}>
+                <Text style={st.naglowek}>Pozycja w tabeli — sezon po sezonie</Text>
+                {/* wykres słupkowy: im wyżej w tabeli i wyższa liga, tym wyższy słupek (szczebel × miejsce) */}
+                <View style={{ flexDirection: "row", alignItems: "flex-end", height: 110, gap: 4, marginTop: 6, marginBottom: 4 }}>
+                  {(s.historia ?? []).slice(-16).map((h, i) => {
+                    const lvl = Math.max(0, s.ligi.findIndex((l) => l.nazwa === h.liga));
+                    const ocena = Math.max(0.06, (s.ligi.length - lvl - (h.miejsce - 1) / 18) / s.ligi.length);
+                    const kol = h.wynik === "awans" || h.wynik === "mistrz" ? K.zielony : h.wynik === "spadek" ? K.czerwony : K.akcent;
+                    return (
+                      <View key={i} style={{ flex: 1, alignItems: "center" }}>
+                        <Text style={{ color: K.tekst, fontSize: 9 }}>{h.miejsce}.</Text>
+                        <View style={{ width: "80%", height: 80 * ocena, backgroundColor: kol, borderRadius: 3 }} />
+                        <Text style={{ color: K.szary, fontSize: 9 }}>{String(h.sezon).slice(2)}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+                <Text style={[st.maly, { marginBottom: 8 }]}>Zielony — awans, czerwony — spadek. Wysokość słupka: szczebel ligi i miejsce w tabeli.</Text>
                 <Text style={st.naglowek}>Historia sezonów</Text>
                 {historia.map((h, i) => {
                   const w = WYNIK[h.wynik] ?? { t: h.wynik, k: K.tekst };

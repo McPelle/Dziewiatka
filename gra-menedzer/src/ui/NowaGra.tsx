@@ -4,6 +4,7 @@ import { SCIEZKI } from "../data/sciezki";
 import { sciezkaDlaKlubu } from "../engine/regiony";
 import { nowaGra, silaKlubu } from "../engine/swiat";
 import { rozpocznijKariere } from "../engine/sezon";
+import { ustawTryb, type TrybGry } from "../engine/tryby";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
@@ -117,6 +118,7 @@ const domyslnyTrener = () => { const I = ["Marek", "Tomasz", "Piotr", "Krzysztof
 
 export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   const [trener, setTrener] = useState("");
+  const [tryb, setTryb] = useState<TrybGry>("kariera");
   const [ziarno, setZiarno] = useState(0);
   const [widok, setWidok] = useState<Widok>({ typ: "root" });
   const cache = useRef<Map<string, StanGry>>(new Map());
@@ -151,6 +153,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
     const sw = budujSwiat(sciezkaId);
     sw.trener = trener.trim() || domyslnyTrener();
     rozpocznijKariere(sw, klubId);
+    ustawTryb(sw, tryb);
     onStart(sw);
   };
 
@@ -186,6 +189,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       sw.trener = trener.trim() || domyslnyTrener();
       const id = stworzWlasnyKlub(sw, o);
       rozpocznijKariere(sw, id);
+      ustawTryb(sw, tryb);
       onStart(sw);
     }} />;
   }
@@ -312,6 +316,15 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       <View style={st.karta}>
         <Text style={st.naglowek}>Imię i nazwisko trenera</Text>
         <TextInput style={st.input} value={trener} onChangeText={setTrener} placeholder="np. Jan Kowalski" placeholderTextColor={K.szary} />
+        <Text style={[st.naglowek, { marginTop: 12 }]}>Tryb gry</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+          {([["kariera", "🏟 Kariera", "pełne sezony"], ["runda", "⚡ Sezon jednej rundy", "każdy z każdym raz"], ["ratuj", "🆘 Ratuj klub", "start z długiem"]] as [TrybGry, string, string][]).map(([t, et, op]) => (
+            <Pressable key={t} onPress={() => setTryb(t)} style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: tryb === t ? K.akcent : K.linia, backgroundColor: tryb === t ? "rgba(255,206,71,0.12)" : K.karta2 }}>
+              <Text style={{ color: tryb === t ? K.akcent : K.tekst, fontWeight: "800", fontSize: 13 }}>{et}</Text>
+              <Text style={{ color: K.szary, fontSize: 11 }}>{op}</Text>
+            </Pressable>
+          ))}
+        </View>
         <Pressable onPress={() => { cache.current.clear(); setZiarno(ziarno + 1); }} style={{ marginTop: 10 }}>
           <Text style={[st.maly, { color: K.niebieski, fontWeight: "700" }]}>↻ Wylosuj kadry od nowa</Text>
         </Pressable>

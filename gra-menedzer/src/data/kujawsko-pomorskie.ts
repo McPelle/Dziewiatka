@@ -282,16 +282,16 @@ export const KUJAWSKO_POMORSKIE_S1: Sciezka = {
 export const KUJAWSKO_POMORSKIE_S2: Sciezka = {
   id: "kujawsko-pomorskie-b2", nazwa: "Kujawsko-Pomorskie — Bydgoszcz II",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa — kujawsko-pomorska II", kluby: KP_OKR_II },
-    { nazwa: "Klasa A — Bydgoszcz II", kluby: KP_A_BYDGOSZCZ_II },
+    { nazwa: "Klasa okręgowa — kujawsko-pomorska I", kluby: KP_OKR_I },
+    { nazwa: "Klasa A — Bydgoszcz I", kluby: KP_A_BYDGOSZCZ_I },
     { nazwa: "Klasa B — Bydgoszcz II", kluby: KP_B_BYDGOSZCZ_II },
   ],
 };
 export const KUJAWSKO_POMORSKIE_S3: Sciezka = {
   id: "kujawsko-pomorskie-b3", nazwa: "Kujawsko-Pomorskie — Bydgoszcz III",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa — kujawsko-pomorska I", kluby: KP_OKR_I },
-    { nazwa: "Klasa A — Toruń", kluby: KP_A_TORUN },
+    { nazwa: "Klasa okręgowa — kujawsko-pomorska II", kluby: KP_OKR_II },
+    { nazwa: "Klasa A — Bydgoszcz II", kluby: KP_A_BYDGOSZCZ_II },
     { nazwa: "Klasa B — Bydgoszcz III", kluby: KP_B_BYDGOSZCZ_III },
   ],
 };
@@ -299,23 +299,23 @@ export const KUJAWSKO_POMORSKIE_S4: Sciezka = {
   id: "kujawsko-pomorskie-b4", nazwa: "Kujawsko-Pomorskie — Bydgoszcz IV",
   ligi: [...GORA,
     { nazwa: "Klasa okręgowa — kujawsko-pomorska II", kluby: KP_OKR_II },
-    { nazwa: "Klasa A — Włocławek", kluby: KP_A_WLOCLAWEK },
+    { nazwa: "Klasa A — Bydgoszcz II", kluby: KP_A_BYDGOSZCZ_II },
     { nazwa: "Klasa B — Bydgoszcz IV", kluby: KP_B_BYDGOSZCZ_IV },
   ],
 };
 export const KUJAWSKO_POMORSKIE_S5: Sciezka = {
   id: "kujawsko-pomorskie-b5", nazwa: "Kujawsko-Pomorskie — Bydgoszcz V",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa — kujawsko-pomorska I", kluby: KP_OKR_I },
-    { nazwa: "Klasa A — Bydgoszcz I", kluby: KP_A_BYDGOSZCZ_I },
+    { nazwa: "Klasa okręgowa — kujawsko-pomorska II", kluby: KP_OKR_II },
+    { nazwa: "Klasa A — Bydgoszcz II", kluby: KP_A_BYDGOSZCZ_II },
     { nazwa: "Klasa B — Bydgoszcz V", kluby: KP_B_BYDGOSZCZ_V },
   ],
 };
 export const KUJAWSKO_POMORSKIE_S6: Sciezka = {
   id: "kujawsko-pomorskie-b6", nazwa: "Kujawsko-Pomorskie — Toruń I",
   ligi: [...GORA,
-    { nazwa: "Klasa okręgowa — kujawsko-pomorska II", kluby: KP_OKR_II },
-    { nazwa: "Klasa A — Bydgoszcz II", kluby: KP_A_BYDGOSZCZ_II },
+    { nazwa: "Klasa okręgowa — kujawsko-pomorska I", kluby: KP_OKR_I },
+    { nazwa: "Klasa A — Toruń", kluby: KP_A_TORUN },
     { nazwa: "Klasa B — Toruń I", kluby: KP_B_TORUN_I },
   ],
 };

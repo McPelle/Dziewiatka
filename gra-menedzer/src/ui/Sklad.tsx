@@ -1,3 +1,4 @@
+import { czyUE, limitSpozaUE } from "../engine/mecz";
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { ZespolyKlubu } from "./ZespolyKlubu";
 import { useState } from "react";
@@ -242,6 +243,10 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           Potrzeba: {POZYCJE.map((p) => `${p} ${wSkladzie(p)}/${f[p]}`).join(" · ")}. Dotknij zawodnika, żeby go wstawić lub zdjąć
           (wyłącza auto skład).
         </Text>
+        {(() => { const pz = s.kluby[s.mojKlub].poziom; const lim = limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa); if (lim >= 99) return null;
+          const ile = s.taktyka.sklad.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(pz >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
+          if (!ile && !s.kluby[s.mojKlub].zawodnicy.some((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]))) return null;
+          return <Text style={[st.maly, { marginTop: 6, color: ile <= lim ? K.zielony : K.czerwony, fontWeight: "700" }]}>{ile <= lim ? `🟢 Zawodnicy spoza UE na boisku: ${ile}/${lim} — OK` : `⚠ Zawodników spoza UE na boisku: ${ile}, limit ${lim} — asystent wymieni nadmiarowych przed meczem`}{pz >= 5 ? " (Ukraińcy nie liczą się do limitu ZPN)" : ""}</Text>; })()}
         {wymM > 0 && (
           <Text style={[st.maly, { marginTop: 6, color: maMlodziezowca ? K.zielony : K.czerwony, fontWeight: "700" }]}>
             {maMlodziezowca ? `🟢 Młodzieżowcy (rocznik 2006 i młodsi) w składzie: ${ileM}/${wymM} — OK` : `⚠ Młodzieżowcy w składzie: ${ileM}/${wymM}! Muszą grać cały mecz — inaczej walkower 0:3 (przepis PZPN).`}

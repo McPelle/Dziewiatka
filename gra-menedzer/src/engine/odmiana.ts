@@ -17,6 +17,8 @@ const SLOWNIK: Record<string, [string, string]> = {
   Iskra: ["Iskry", "Iskrą"], Korona: ["Korony", "Koroną"], Arka: ["Arki", "Arką"], Legia: ["Legii", "Legią"], Cracovia: ["Cracovii", "Cracovią"],
   Wierzyca: ["Wierzycy", "Wierzycą"], Pilica: ["Pilicy", "Pilicą"], Nida: ["Nidy", "Nidą"], Bóbr: ["Bobra", "Bobrem"], Dąb: ["Dębu", "Dębem"],
   Jeziorak: ["Jezioraka", "Jeziorakiem"], Chrobry: ["Chrobrego", "Chrobrym"], Wybrzeże: ["Wybrzeża", "Wybrzeżem"], Karpaty: ["Karpat", "Karpatami"],
+  Zenit: ["Zenitu", "Zenitem"], Gryf: ["Gryfa", "Gryfem"], Bałtyk: ["Bałtyku", "Bałtykiem"], Radomiak: ["Radomiaka", "Radomiakiem"], Rekord: ["Rekordu", "Rekordem"],
+  Wieczysta: ["Wieczystej", "Wieczystą"], Puszcza: ["Puszczy", "Puszczą"], Termalica: ["Termaliki", "Termaliką"], Garbarnia: ["Garbarni", "Garbarnią"], Granica: ["Granicy", "Granicą"],
   Tatry: ["Tatr", "Tatrami"], Beskid: ["Beskidu", "Beskidem"], Pomorze: ["Pomorza", "Pomorzem"], Mazur: ["Mazura", "Mazurem"], Zawisza: ["Zawiszy", "Zawiszą"],
 };
 
@@ -29,7 +31,7 @@ function wzorzec(w: string): [string, string] | null {
   if (PRZYMIOTNIKI.has(w) || /(owa|ska|cka|zka|ina|yna)$/.test(w)) return null;
   if (!/^[A-ZŁŚŻŹĆŃÓ][a-ząćęłńóśźż]+a$/.test(w)) return null; // tylko „Wyraz…a" (rzeczownik żeński)
   const narz = w.slice(0, -1) + "ą";
-  const dop = /ia$/.test(w) ? w.slice(0, -1) + "i" : /[kg]a$/.test(w) ? w.slice(0, -1) + "i" : /(cz|sz|rz|ż|c|dz|j|l)a$/.test(w) ? w.slice(0, -1) + "y" : w.slice(0, -1) + "y";
+  const dop = /[ij]a$/.test(w) ? w.slice(0, -1) + "i" : /[kg]a$/.test(w) ? w.slice(0, -1) + "i" : /(cz|sz|rz|ż|c|dz|j|l)a$/.test(w) ? w.slice(0, -1) + "y" : w.slice(0, -1) + "y";
   return [dop, narz];
 }
 

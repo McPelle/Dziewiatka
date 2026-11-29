@@ -1,4 +1,5 @@
 import { CoDzisWazne } from "./ZywySwiat";
+import { OfertyPracyKarta } from "./OfertyPracy";
 import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { Feta3D } from "./three/Trofea3D";
@@ -159,32 +160,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       <KontraktTrenera s={s} odswiez={odswiez} />
 
-      {s.ofertyTrenera && s.ofertyTrenera.length > 0 && (
-        <View style={[st.karta, { borderColor: K.akcent, borderWidth: 1 }]}>
-          <Text style={st.naglowek}>📨 Oferty pracy dla Ciebie</Text>
-          <Text style={[st.maly, { marginBottom: 6 }]}>Twoje wyniki zwróciły uwagę innych klubów. Przyjęcie oznacza odejście z {klub.nazwa}.</Text>
-          {s.ofertyTrenera.map((o, i) => {
-            const kl = s.kluby[o.klubId];
-            if (!kl) return null;
-            return (
-              <View key={o.klubId} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
-                <Herb klub={kl} rozmiar={28} />
-                <View style={{ flex: 1, marginLeft: 8 }}>
-                  <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{kl.nazwa}</Text>
-                  <Text style={st.maly}>{nazwaLigi(s.ligi[kl.poziom - 1]?.nazwa)} · {zl(o.pensja)}/sezon</Text>
-                </View>
-                <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => {
-                  const przejdz = () => { const b = przyjmijOferteTrenera(s, i); komunikat(b ?? `Przeniosłeś się do ${dopKlubu(kl.nazwa)}.`); odswiez(); };
-                  if (Platform.OS === "web") { if (window.confirm(`Przyjąć ofertę ${kl.nazwa} i odejść z ${narzKlubu(klub.nazwa)}?`)) przejdz(); }
-                  else Alert.alert("Zmiana klubu", `Przyjąć ofertę ${kl.nazwa} i odejść z ${narzKlubu(klub.nazwa)}?`, [{ text: "Anuluj", style: "cancel" }, { text: "Przyjmij", onPress: przejdz }]);
-                }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Przyjmij ›</Text>
-                </Pressable>
-              </View>
-            );
-          })}
-        </View>
-      )}
+      <OfertyPracyKarta s={s} odswiez={odswiez} />
 
       <View style={st.karta}>
         <Text style={st.naglowek}>{s.koniecSezonu ? "Koniec sezonu" : `Kolejka ${s.kolejka + 1} z ${ileKolejek(s)}`}</Text>
