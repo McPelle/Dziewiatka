@@ -166,6 +166,8 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
       if (uzyci.has(z.id) || !czyUE(z)) continue;
       sklad.forEach((id, i) => {
         if (!id || czyUE(s.zawodnicy[id]) || (z.poz === "BR") !== (sloty[i] === "BR")) return;
+        // nie łam przepisu o młodzieżowcu: młodzieżowca spoza UE zastąp tylko młodzieżowcem (gdy bez niego zabraknie wymaganej liczby)
+        if (liczySieJakoMlodziezowiec(s.zawodnicy[id], pz, s.sciezka) && !liczySieJakoMlodziezowiec(z, pz, s.sciezka) && ile() <= wymog) return;
         const strata = wart(s.zawodnicy[id], sloty[i]) - wart(z, sloty[i]);
         if (!best || strata < best.strata) best = { i, z, strata };
       });
@@ -353,7 +355,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2.5); // chemia rośnie z każdym meczem w drużynie (C3)
       // Cechy behawioralne: nerwowy łapie więcej kartek, profesjonalista mniej.
       const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1);
-      if (d.klubId === s.mojKlub && z.meczeKariera % 100 === 0) s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
+      if (d.klubId === s.mojKlub && z.meczeKariera % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = d.klubId === s.mojKlub ? (1 + (s.taktyka.pressing === "wysoki" ? 0.18 : 0) + (s.taktyka.tempo === "szybkie" ? 0.12 : 0) - (s.taktyka.tempo === "wolne" ? 0.08 : 0)) : 1;
         z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); }
       if (szansa(0.012 * emo * sedziaMn * kartkaMn)) {
@@ -363,9 +365,10 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
         if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
         zdarzenia.push({ min: losInt(20, 90), klubId: d.klubId, typ: "czerwona", zawodnikId: z.id, opis: `pauza ${z.zawieszenie}` });
-        if (d.klubId === s.mojKlub && razacy) s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Komisja Ligi PZPN: ${z.imie} ${z.nazwisko} za rażący faul — ${z.zawieszenie} meczów dyskwalifikacji i podwyższona kara finansowa.` });
+        if (d.klubId === s.mojKlub && razacy) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Komisja Ligi PZPN: ${z.imie} ${z.nazwisko} za rażący faul — ${z.zawieszenie} meczów dyskwalifikacji i podwyższona kara finansowa.` });
         czerwoni.push(z.id);
       } else if (szansa(0.16 * emo * sedziaMn * kartkaMn)) {
+        const przedK = z.kartki, przedZ = z.zawieszenie;
         z.kartki++;
         if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, "zolta");
         s.kluby[d.klubId].kasa -= KARA_ZOLTA[Math.min(8, poziomD - 1)];
@@ -379,8 +382,9 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         }
         // Druga żółta w tym samym meczu = czerwień (pauza 1 mecz) — częściej u surowego arbitra.
         if (szansa(0.07 * emo * sedziaSur)) {
-          z.kartki++;
-          z.zawieszenie = Math.max(z.zawieszenie, 1);
+          // PZPN: napomnienia z meczu zakończonego czerwoną kartką za drugą żółtą nie wliczają się do sumy żółtych kartek;
+          // pauza za czerwień dolicza się do już orzeczonej.
+          z.kartki = przedK; z.zawieszenie = przedZ + 1;
           kartaM.set(z.id, "czerwona");
           s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)];
           if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)];
@@ -406,7 +410,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
           : wybierz(["stłuczenie", "naciągnięcie mięśnia", "uraz kostki", "przeciążenie", "uraz kolana"]);
         zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${opis} — ${tyg} kol.` });
         kontuzjowani.push(z.id);
-        if (d.klubId === s.mojKlub && ciezka) s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 Poważny uraz: ${z.imie} ${z.nazwisko} — ${opis}, pauza ok. ${tyg} kolejek. Rehabilitacja ${skrocenieKontuzji(s) ? "skrócona dzięki fizjoterapeucie" : "— rozważ zatrudnienie fizjoterapeuty"}.` });
+        if (d.klubId === s.mojKlub && ciezka) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 Poważny uraz: ${z.imie} ${z.nazwisko} — ${opis}, pauza ok. ${tyg} kolejek. Rehabilitacja ${skrocenieKontuzji(s) ? "skrócona dzięki fizjoterapeucie" : "— rozważ zatrudnienie fizjoterapeuty"}.` });
       }
     }
     // ZMIANY (do 5): czerwoni schodzą bez zmiennika; kontuzjowani i zmęczeni zastępowani świeższymi z ławki.
@@ -525,10 +529,11 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       else if (rozny) strzelec = wybierzWazone(zs, (z) => ({ OBR: 3, NAP: 3.2, POM: 1, BR: 0 })[z.poz] * Math.max(5, (z.atrybuty?.fiz ?? 10)));
       else strzelec = wybierzWazone(zs, (z) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * Math.max(5, z.umiej));
       // Asysta z rożnego dla wyznaczonego wykonawcy dośrodkowań.
-      if (rozny) { const as = wykonawcaSFG("rozne"); if (as && as.id !== strzelec.id) as.asysty++; }
+      let asystaZRoznego = false;
+      if (rozny) { const as = wykonawcaSFG("rozne"); if (as && as.id !== strzelec.id) { as.asysty++; asyM.set(as.id, (asyM.get(as.id) ?? 0) + 1); asystaZRoznego = true; } }
       strzelec.gole++;
       strzelec.goleKariera = (strzelec.goleKariera ?? 0) + 1;
-      if (d.klubId === s.mojKlub && [25, 50, 100, 150, 200].includes(strzelec.goleKariera)) s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚽ Rekord: ${strzelec.imie} ${strzelec.nazwisko} strzelił ${strzelec.goleKariera}. gola w karierze!` });
+      if (d.klubId === s.mojKlub && [25, 50, 100, 150, 200].includes(strzelec.goleKariera)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚽ Rekord: ${strzelec.imie} ${strzelec.nazwisko} strzelił ${strzelec.goleKariera}. gola w karierze!` });
       strzelec.forma = Math.min(5, strzelec.forma + 0.6); // gol napędza gorącą passę
       // Premia kontraktowa za gola (zawodowcy, poziom 1–4) — wypłacana z kasy klubu, podnosi morale.
       { const pr = [25000, 12000, 5000, 2000][s.kluby[d.klubId].poziom - 1] ?? 0;
@@ -537,7 +542,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       const min = losInt(1, 90);
       zdarzenia.push({ min, klubId: d.klubId, typ: "gol", zawodnikId: strzelec.id, opis: karny ? "rzut karny" : "" });
       if (karny) zdarzenia.push({ min, klubId: d.klubId, typ: "karny", zawodnikId: strzelec.id, opis: "wykorzystany" });
-      if (!karny && szansa(0.65)) {
+      if (!karny && !wolny && !asystaZRoznego && szansa(0.65)) {
         const kandydaci = zs.filter((z) => z.id !== strzelec.id);
         if (kandydaci.length) { const a = wybierzWazone(kandydaci, (z) => ({ NAP: 3, POM: 4, OBR: 1.2, BR: 0.05 })[z.poz] * Math.max(5, z.umiej)); a.asysty++; asyM.set(a.id, (asyM.get(a.id) ?? 0) + 1); }
       }
@@ -551,8 +556,9 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const br = linia.map((id) => s.zawodnicy[id]).find((z) => z && z.poz === "BR");
     if (br) br.czysteKonta++;
   };
-  czysteKonto(pD.linia, gg);
-  czysteKonto(pG.linia, gd);
+  // bramkarz z wyjściowego składu (gdy dostał czerwoną kartkę, czyste konto i tak należy do bramkarza, który grał)
+  czysteKonto([...pD.linia, ...dom.sklad], gg);
+  czysteKonto([...pG.linia, ...gosc.sklad], gd);
 
   // Ocena meczu 1–10 dla wszystkich, którzy zagrali (XI + wchodzący).
   const ocenDruzyne = (naBoisku: Set<string>, strzelone: number, stracone: number) => {
@@ -649,8 +655,12 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
         if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: zesp.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
       } else {
         const druga = k.opis === "druga żółta";
-        if (druga) z.kartki++;
-        z.zawieszenie = Math.max(z.zawieszenie, druga ? 1 : szansa(0.3) ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // druga żółta — 1 mecz; bezpośrednia — 2 (1 za DOGSO), brutalność min. 3
+        if (druga) {
+          // PZPN: pierwsza żółta z tego meczu nie wlicza się do sumy — cofnij ją (i ewentualną pauzę za 4./8./12. żółtą)
+          if (z.kartki > 0 && z.kartki % 4 === 0) z.zawieszenie = Math.max(0, z.zawieszenie - (z.kartki >= 12 ? 2 : 1));
+          z.kartki = Math.max(0, z.kartki - 1);
+          z.zawieszenie += 1;
+        } else z.zawieszenie = Math.max(z.zawieszenie, szansa(0.3) ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // druga żółta — 1 mecz; bezpośrednia — 2 (1 za DOGSO), brutalność min. 3
         kartaM.set(z.id, "czerwona");
         const kara = KARA_CZERWONA[Math.min(8, pz - 1)] * (z.zawieszenie >= 3 ? 2 : 1);
         s.kluby[zesp.klubId].kasa -= kara; if (zesp.klubId === s.mojKlub) karaMoja += kara;

@@ -25,7 +25,7 @@ export const MEDIA_REGIONU: Record<string, MediaRegionu> = {
 };
 export function mediaRegionu(s: StanGry): MediaRegionu { return MEDIA_REGIONU[zpnGracza(s).kod] ?? MEDIA_REGIONU.MZPN; }
 
-const wiad = (s: StanGry, t: string) => s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
+const wiad = (s: StanGry, t: string) => s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadraMoja = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
 
@@ -94,21 +94,21 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   }
 
   // 5) Program „KLUB" (MSiT): wniosek zimą, decyzja wiosną — dla klubów amatorskich i półzawodowych.
-  if (k.poziom >= 5 && r === pol + 1) {
+  if (k.poziom >= 5 && r === pol - 1) {
     s.programKlub = { sezon: s.sezon, zlozony: true };
     out.push(`🏛 Złożyliście wniosek do Programu „KLUB" Ministerstwa Sportu i Turystyki (wsparcie trenerów i sprzętu w małych klubach). Decyzja po ocenie formalnej — za kilka tygodni.`);
   }
-  if (k.poziom >= 5 && r === pol + 5 && s.programKlub?.sezon === s.sezon && s.programKlub.zlozony) {
+  if (k.poziom >= 5 && r === Math.min(n - 1, pol + 3) && s.programKlub?.sezon === s.sezon && s.programKlub.zlozony) {
     const mlodziez = (k.juniorzy ?? []).length >= 5;
     s.programKlub.zlozony = false;
     if (szansa(mlodziez ? 0.7 : 0.5)) {
-      const kw = mlodziez ? wybierz([15000, 20000]) : 10000;
+      const kw = Math.round((mlodziez ? wybierz([15000, 20000]) : 10000) * (k.poziom <= 5 ? 1 : k.poziom === 6 ? 0.7 : 0.45) / 500) * 500;
       k.kasa += kw; out.push(`✅ Program „KLUB": przyznano ${zl(kw)} — na wynagrodzenia trenerów i sprzęt${mlodziez ? " (dodatkowo za szkolenie dzieci i młodzieży)" : ""}.`);
     } else out.push(`❌ Program „KLUB": wniosek nie zmieścił się na liście rankingowej. Spróbujcie za rok — ministerstwo premiuje kluby z grupami młodzieżowymi.`);
   }
 
   // 6) 1,5% podatku dla stowarzyszeń z OPP (niższe ligi) — wpływ wiosną.
-  if (k.poziom >= 4 && (k.wlasciciel === "stowarzyszenie" || k.wlasciciel === undefined) && r === pol + 6) {
+  if (k.poziom >= 4 && (k.wlasciciel === "stowarzyszenie" || k.wlasciciel === undefined) && r === Math.min(n - 1, pol + 4)) {
     const kib = s.zaufanieKibicow ?? 60;
     const kw = Math.round((k.poziom <= 5 ? losInt(3000, 9000) : losInt(600, 3500)) * (0.6 + kib / 100) / 100) * 100;
     k.kasa += kw; out.push(`💚 1,5% podatku: kibice i mieszkańcy przekazali klubowi (OPP) ${zl(kw)}. ${kib >= 70 ? "Rekordowa kampania „Twój podatek zostaje w klubie”." : "Akcja na festynie i w mediach społecznościowych pomogła."}`);
@@ -152,8 +152,9 @@ export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
   const kadra = kadraMoja(s);
   // 1) Start sezonu: badania lekarskie (orzeczenia) i ubezpieczenie NNW zawodników — wymóg zgłoszenia w Extranecie (amatorzy).
   if (r === 1 && k.poziom >= 4) {
-    const koszt = kadra.length * (k.poziom >= 7 ? 90 : 140) + kadra.length * 35;
-    k.kasa -= koszt; out.push(`🩺 Badania lekarskie (orzeczenia sportowe) i ubezpieczenie NNW dla ${kadra.length} zawodników — ${zl(koszt)}. Bez ważnych badań zawodnik nie może zagrać.`);
+    // badania lekarskie rozlicza Extranet (ważność orzeczeń) — tu tylko obowiązkowe ubezpieczenie NNW zawodników
+    const koszt = kadra.length * 35;
+    k.kasa -= koszt; out.push(`🛡 Ubezpieczenie NNW dla ${kadra.length} zawodników na sezon — ${zl(koszt)} (wymóg zgłoszenia do rozgrywek; badania lekarskie — w Extranecie).`);
   }
   // 2) Lokalny sponsor z branży regionu — niższe ligi żyją z miejscowych firm.
   if (r === 2 && k.poziom >= 5 && szansa(0.7)) {
@@ -169,7 +170,7 @@ export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
     k.kasa -= kw; if (r % 6 === 1) out.push(`🧑‍⚖️ Ryczałt dla sędziów (${z.skrot}) za mecz u siebie: ${zl(kw)} — w klasach A–C płaci gospodarz.`);
   }
   // 4) Zimą: halowy turniej (niższe ligi) — morale, zgranie, czasem nagroda.
-  if (r === pol && k.poziom >= 4) {
+  if (r === pol - 1 && k.poziom >= 4) {
     const miejsce = losInt(1, 6);
     for (const x of kadra) { x.zgranie = Math.min(100, (x.zgranie ?? 70) + 2); if (miejsce <= 2) x.morale = Math.min(100, x.morale + 4); }
     const nagroda = miejsce === 1 ? (k.poziom <= 5 ? 3000 : 1000) : 0; k.kasa += nagroda;

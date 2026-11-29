@@ -1,7 +1,7 @@
 // Haki cyklu gry dla realiów PZPN: Extranet/badania/ITC (#79, #126), zgłoszenie drużyny i wycofania (#133),
 // obsada sędziowska po meczu (#135). Wszystkie tanie (tylko kadra Twojego klubu + jeden mecz), wołane z sezon.ts/dzien.ts.
 import { aktualizujExtranet, powodNieuprawnienia } from "./extranet";
-import { autoSklad } from "./mecz";
+import { autoSklad, dostepny, skladZPlanu } from "./mecz";
 import { obsadaPoMeczu } from "./obsadaSedziowska";
 import { zgloszeniePoKolejce, zgloszeniePrzedKolejka } from "./zgloszenie";
 import type { StanGry } from "./types";
@@ -19,13 +19,19 @@ export function pzpnPrzedKolejka(s: StanGry) {
   if (s.zwolniony || !s.kluby[s.mojKlub]) return;
   aktualizujExtranet(s);
   zgloszeniePrzedKolejka(s);
-  const zle = s.taktyka.sklad.filter((id) => { const z = s.zawodnicy[id]; return z && powodNieuprawnienia(s, z); });
-  if (!zle.length) return;
-  const zostaja = s.taktyka.sklad.filter((id) => !zle.includes(id));
-  const dopelnij = autoSklad(s, s.mojKlub, s.taktyka.formacja).filter((id) => !zostaja.includes(id));
-  s.taktyka.sklad = [...zostaja, ...dopelnij].slice(0, 11);
-  s.taktyka.reczneSloty = false;
-  wiad(s, `📋 Kierownik drużyny skreślił z protokołu: ${zle.map((id) => s.zawodnicy[id]?.nazwisko).join(", ")} — brak uprawnień w Extranecie (badania / ITC / potwierdzenie). Skład uzupełniony.`);
+  // Ostatnia kontrola w dniu meczu: uprawnienia w Extranecie, ale też urazy/kartki z tygodnia i zawodnicy, którzy odeszli.
+  const kadra = new Set(s.kluby[s.mojKlub].zawodnicy);
+  const zle = s.taktyka.sklad.filter((id) => { const z = s.zawodnicy[id]; return !z || !kadra.has(id) || !dostepny(s, z) || !!powodNieuprawnienia(s, z); });
+  if (!zle.length && s.taktyka.sklad.length === 11) return;
+  const ext = zle.filter((id) => s.zawodnicy[id] && powodNieuprawnienia(s, s.zawodnicy[id]));
+  if (s.taktyka.auto) s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); // asystent układa od nowa (przepisy o młodzieżowcu i cudzoziemcach)
+  else {
+    // ręczny skład: zastępstwo na tej samej pozycji (bramkarz za bramkarza), jak przy zapisanym planie
+    const { sklad } = skladZPlanu(s, { formacja: s.taktyka.formacja, sklad: s.taktyka.sklad, reczneSloty: s.taktyka.reczneSloty });
+    s.taktyka.sklad = sklad.length === 11 ? sklad : autoSklad(s, s.mojKlub, s.taktyka.formacja);
+  }
+  if (!s.taktyka.auto) s.taktyka.reczneSloty = s.taktyka.sklad.length === 11 && !!s.taktyka.reczneSloty;
+  wiad(s, `📋 Kierownik drużyny przed meczem: ${zle.map((id) => s.zawodnicy[id]?.nazwisko ?? "?").join(", ")} — ${ext.length ? "brak uprawnień w Extranecie (badania / ITC / potwierdzenie)" : "niedostępni (uraz, kartki lub odejście w tygodniu)"}. Skład uzupełniony na tych samych pozycjach.`);
 }
 
 /** Na końcu zagrajKolejke (s.kolejka wskazuje już następną kolejkę). */

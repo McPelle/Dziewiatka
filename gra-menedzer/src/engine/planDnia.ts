@@ -35,7 +35,8 @@ export function zaplanuj(s: StanGry, d: Date, a: Aktywnosc | null, dzisiajData: 
   const k = kluczDnia(d);
   // odwołany/nadpisany sparing z gażą — klub rywala zwraca pieniądze
   const stary = s.planDni?.[k];
-  const zwrot = () => { if (stary?.oplata) { s.kluby[s.mojKlub].kasa += stary.oplata; stary.oplata = 0; } };
+  const dzis = kluczDnia(dzisiajData) === k; // dzisiejszy sparing mógł się już odbyć — bez zwrotu
+  const zwrot = () => { if (stary?.oplata && !dzis) { s.kluby[s.mojKlub].kasa += stary.oplata; stary.oplata = 0; } };
   if (!a) { zwrot(); if (s.planDni) delete s.planDni[k]; return null; }
   if (a.rodzaj === "kibice") {
     const mies = `${d.getFullYear()}-${d.getMonth()}`;
@@ -49,6 +50,7 @@ export function zaplanuj(s: StanGry, d: Date, a: Aktywnosc | null, dzisiajData: 
 /** Powiel plan dnia na ten sam dzień tygodnia przez kolejne `tygodni` tygodni (szablon tygodnia). */
 export function powielTygodniowo(s: StanGry, d: Date, tygodni: number) {
   const a = planNa(s, d); if (!a) return 0;
+  if (a.rodzaj === "sparing" && a.oplata) return 0; // sparing z gażą umawiasz osobno (rywal chce zapłaty za każdy mecz)
   let n = 0;
   for (let i = 1; i <= tygodni; i++) { const x = new Date(d); x.setDate(x.getDate() + i * 7); if (!s.planDni![kluczDnia(x)]) { s.planDni![kluczDnia(x)] = { ...a, oplata: undefined }; n++; } }
   return n;

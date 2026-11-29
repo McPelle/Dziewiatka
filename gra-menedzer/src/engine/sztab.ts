@@ -236,7 +236,7 @@ export function sztabNowySezon(s: StanGry): void {
   odswiezRynekSztabu(s);
 }
 
-function wiad(s: StanGry, tekst: string) { s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst }); }
+function wiad(s: StanGry, tekst: string) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); }
 
 /** Specjaliści klubu gracza z wygasającą umową (kontrakt kończy się w tym sezonie). */
 export function sztabWygasajacy(s: StanGry): { rola: RolaSztabu; p: Pracownik }[] {

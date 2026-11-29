@@ -101,11 +101,11 @@ export function zakonczMisjeJesliCzas(s: StanGry): void {
     const gem = nowi.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.potencjal - a.potencjal)[0];
     if (gem) {
       gem.potencjal = Math.min(99, gem.potencjal + losInt(4, 8));
-      s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! Lokalny skaut wypatrzył wyjątkowy talent z regionu: ${gem.imie} ${gem.nazwisko} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! Lokalny skaut wypatrzył wyjątkowy talent z regionu: ${gem.imie} ${gem.nazwisko} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
     }
   }
   s.skauting = undefined;
-  s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: regionalny
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: regionalny
     ? `🔎 Lokalni skauci przejrzeli boiska województwa — ${ile} młodych talentów z regionu na liście. Zobacz Sztab → Talenty.`
     : `🔎 Skaut wrócił z regionu „${region}" — odkryto ${ile} talentów. Zobacz Sztab → Talenty.` });
   // sprzątanie watchlisty (trzymaj najlepsze 30 wg potencjału)
@@ -156,7 +156,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   przejscieDoKlubu(s, z, moj.nazwa);
   nadajNumerNowemu(s, moj, z);
   s.odkryci = (s.odkryci ?? []).filter((x) => x !== id);
-  s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) dołącza do akademii!` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) dołącza do akademii!` });
   return null;
 }
 
@@ -347,7 +347,7 @@ function zakonczMisjeFiltr(s: StanGry): void {
     for (const z of znalezieni) s.raportySkauta[z.id] = sporzadzRaport(s, z, lvl, bonus, 1);
     const najl = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0];
     const opis = `${f.pozycja === "dowolna" ? "wszystkie pozycje" : ETYKIETA_POZ[f.pozycja]}, ${f.wiekOd}–${f.wiekDo} l.`;
-    s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst: znalezieni.length
+    s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: znalezieni.length
       ? `🔎 Raport skauta (${region}, ${f.cel === "kluby" ? "zawodnicy z klubów" : f.cel === "wolni" ? "wolni zawodnicy" : "talenty"}: ${opis}) — ${znalezieni.length} nazwisk. Najciekawszy: ${najl.imie} ${najl.nazwisko}. Sztab → Skauting → Raporty.`
       : `🔎 Skaut wrócił z „${region}" (${opis}) — nikt nie spełnił kryteriów. Poluzuj filtr (wiek, OVR, cena).` });
   }

@@ -124,7 +124,7 @@ const WAGI_KOTLINA: [Kod, number][] = [["slonce", 14], ["pochmurno", 28], ["wiat
 
 /** Mnożnik „złej pogody" wg pory sezonu (z numeru kolejki): lato spokojnie, jesień/wczesna wiosna — wichury. */
 function sezonowyMnoznik(kolejka?: number, liczba?: number): number {
-  if (!kolejka || !liczba || liczba < 4) return 1;
+  if (kolejka == null || !liczba || liczba < 4) return 1;
   const frac = kolejka / liczba;
   if (frac < 0.2) return 0.55;   // start sezonu = lato (lipiec–sierpień) — sucho
   if (frac < 0.5) return 1.35;   // jesień (wrzesień–listopad) — najwięcej wiatru/deszczu/wichur
@@ -135,7 +135,7 @@ function sezonowyMnoznik(kolejka?: number, liczba?: number): number {
 /** Pogoda na mecz u siebie (wg miejscowości gospodarza i pory sezonu). Nadmorskie = więcej wiatru/sztormu. */
 export function pogodaMeczu(miastoGospodarza: string, kolejka?: number, liczbaKolejek?: number): Pogoda {
   // Zimne okno (późna jesień / wczesna wiosna) w górach = śnieg i mróz.
-  const frac = kolejka && liczbaKolejek && liczbaKolejek >= 4 ? kolejka / liczbaKolejek : 0.3;
+  const frac = kolejka != null && liczbaKolejek && liczbaKolejek >= 4 ? kolejka / liczbaKolejek : 0.3;
   // Upał na starcie sezonu (lipiec–sierpień): częstszy w głębi lądu; wybrzeże chłodzi bryza znad Bałtyku.
   if (frac < 0.18 && !nadmorskie(miastoGospodarza) && los(0, 1) < (gorskie(miastoGospodarza) ? 0.2 : 0.32)) return { ...POGODY.upal, kod: "upal" };
   const zimaGorska = gorskie(miastoGospodarza) && (frac >= 0.4 && frac <= 0.64);

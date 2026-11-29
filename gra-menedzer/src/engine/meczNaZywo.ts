@@ -12,7 +12,7 @@ import { krokZadymy, moznaZadyma, startZadymy } from "./zadyma";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
-import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu } from "./mecz";
+import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, czyUE, limitSpozaUE } from "./mecz";
 import { bledySpalonego } from "./obsadaSedziowska";
 import { formacjaAI } from "./sezon";
 import type { Nastawienie, Pozycja, StanGry, Zawodnik } from "./types";
@@ -300,7 +300,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     let st = wybierzZ(s, atak.naBoisku, (z) => ({ NAP: 5, POM: 2.2, OBR: rodz === "glowka" ? 2 : 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * (1 + 0.5 * pew(z.id)) * Math.max(5, rodz === "glowka" ? at(z, "fiz") : at(z, "str")));
     const gk = bramkarz(s, obr);
     const kandA = atak.naBoisku.filter((x) => x !== st?.id);
-    const asystent = wybierzZ(s, kandA, (z) => ({ NAP: 3, POM: 4, OBR: rodz === "glowka" ? 2.5 : 1.2, BR: 0.05 })[z.poz] * Math.max(5, at(z, "pod")));
+    let asystent = wybierzZ(s, kandA, (z) => ({ NAP: 3, POM: 4, OBR: rodz === "glowka" ? 2.5 : 1.2, BR: 0.05 })[z.poz] * Math.max(5, at(z, "pod")));
     // tor: podanie/dośrodkowanie → strzał
     if (rodz === "glowka") sek.push({ x: X(los(82, 92)), y: szansa(0.5) ? los(4, 14) : los(86, 96), nosnik: asystent?.id });
     else if (rodz === "samnasam") sek.push({ x: X(los(68, 76)), y: los(30, 70), nosnik: asystent?.id });
@@ -313,7 +313,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       if (rodz === "dalekie" && strz < 55 && pod > strz + 8 && lepszy && at(lepszy, "str") > strz + 5) { // słaby strzelec z dystansu wybiera podanie
         sek.push({ x: X(los(80, 88)), y: los(30, 70), nosnik: lepszy.id }); xgB = Math.min(0.7, xgB + 0.05);
         if (Math.random() < 0.5) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: `👀 ${nz(s, st.id)} nie ryzykuje strzału z daleka — dogrywa do lepiej ustawionego ${nz(s, lepszy.id)}.` });
-        st = lepszy;
+        asystent = st; st = lepszy; // podający zostaje asystentem, strzela lepiej ustawiony
       } else if (dry > 58 && dry > krycie - 5 && Math.random() < dry / 180) { // drybler idzie na obrońcę
         const udany = Math.random() < 0.35 + (dry - krycie) / 120;
         sek.push({ x: X(los(78, 86)), y: los(25, 75), nosnik: st.id });
@@ -602,6 +602,12 @@ export function zmianaGracza(s: StanGry, m: MeczLive, schodzi: string, wchodzi: 
     const k = s.kluby[z.klubId]; const pz = k.poziom; const wym = m.puchar ? 0 : wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
     const mlody = (id: string) => !!s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], pz, s.sciezka);
     if (wym > 0 && mlody(schodzi) && !mlody(wchodzi) && z.naBoisku.filter(mlody).length <= wym) return `Przepis PZPN: młodzieżowiec musi grać cały mecz — zmień go tylko na innego młodzieżowca (wymagani: ${wym}).`;
+  }
+  { // limit zawodników spoza UE na boisku (regulaminy PZPN/ZPN; Ukraińcy niżej nie liczeni)
+    const k = s.kluby[z.klubId]; const pz = k.poziom; const limit = limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
+    const spoza = (id: string) => { const x = s.zawodnicy[id]; return !!x && !czyUE(x) && !(pz >= 5 && x.kraj === "Ukraina"); };
+    const po = z.naBoisku.filter((id) => id !== schodzi).concat(wchodzi).filter(spoza).length;
+    if (spoza(wchodzi) && po > limit) return `Przepis o cudzoziemcach: na boisku może być najwyżej ${limit} zawodników spoza UE.`;
   }
   wykonajZmiane(s, m, z, schodzi, wchodzi, "taktyczna");
   return null;

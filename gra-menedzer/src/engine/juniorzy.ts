@@ -25,7 +25,7 @@ function poziomAkad(k: Klub): number {
   return k.akademia ?? Math.max(1, Math.min(5, Math.round(k.renoma * 5) || 1));
 }
 function wiadomosc(s: StanGry, tekst: string) {
-  s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
 }
 function numerWolny(s: StanGry, k: Klub, z: Zawodnik): number {
   const uzyte = new Set(k.zawodnicy.map((x) => s.zawodnicy[x]?.numer).filter((n) => n && n > 0));
@@ -113,7 +113,7 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id];
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
   k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
-  z.kontraktTyp = k.poziom <= 3 ? "polprofesjonalny" : kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla
+  z.kontraktTyp = kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla
   z.kontraktDo = s.sezon + 3;
   z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.6);
   z.numer = numerWolny(s, k, z);
@@ -161,6 +161,7 @@ export function juniorzyNowySezon(s: StanGry): void {
   for (const id of [...(k.juniorzy ?? [])]) {
     const z = s.zawodnicy[id];
     if (!z) { k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id); continue; }
+    if ((z as { _nabor?: number })._nabor === s.sezon) continue; // nabór z tego lata — wiek już aktualny
     z.wiek++;
     rozwinAtrybuty(z, z.wiek <= 18 ? los(2, 5) : los(0, 2));
     if (z.wiek > 19) {
@@ -168,7 +169,7 @@ export function juniorzyNowySezon(s: StanGry): void {
       const prog = zakresUmiej(k.poziom)[0];
       if (z.umiej >= prog - 4 && k.zawodnicy.length < 26) {
         k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
-        z.kontraktTyp = k.poziom <= 3 ? "polprofesjonalny" : "amator";
+        z.kontraktTyp = kontraktTyp(k.poziom);
         z.kontraktDo = s.sezon + 2;
         z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.7);
         z.numer = numerWolny(s, k, z);

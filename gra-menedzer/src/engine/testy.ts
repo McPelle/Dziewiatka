@@ -13,7 +13,7 @@ import type { Pozycja, StanGry, Zawodnik } from "./types";
 
 const POZIOM_TESTY_MIN = 1; // testy na każdym szczeblu (Ekstraklasa: zagraniczni i bezrobotni zawodowcy; niżej: lokalni bez klubu)
 const klamp = (x: number) => Math.max(1, Math.min(99, Math.round(x)));
-function wiad(s: StanGry, tekst: string) { s.wiadomosci.push({ sezon: s.sezon, kolejka: s.kolejka, tekst }); }
+function wiad(s: StanGry, tekst: string) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); }
 function kolejekSezonu(s: StanGry): number { return s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30; }
 
 /** Czy mój klub może teraz testować (niższa liga + otwarte okno transferowe). */

@@ -233,6 +233,7 @@ export interface Wynik {
   gg: number;
   zdarzenia?: Zdarzenie[]; // tylko mecze gracza
   kara?: number; // kara dyscyplinarna Twojego klubu za kartki w tym meczu (zł, PZPN)
+  walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
   staty?: { pos: [number, number]; strz: [number, number]; celne: [number, number]; rozne: [number, number]; xg?: [number, number]; faule?: [number, number]; spalone?: [number, number]; slupki?: [number, number]; obronione?: [number, number] }; // statystyki meczu (posiadanie %, strzały, celne, rożne, xG, faule, spalone, słupki, obrony)
   sedzia?: { glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   doliczony?: [number, number]; // doliczony czas gry [I połowa, II połowa] w minutach
