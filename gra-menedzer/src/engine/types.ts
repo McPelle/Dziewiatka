@@ -88,6 +88,7 @@ export interface Zawodnik {
   mecze: number;
   kontraktTyp: KontraktTyp;
   kontraktDo: number;
+  wystawionyWyp?: boolean; // wystawiony na wypożyczenie (kluby składają oferty wypożyczenia)
   wystawiony?: number; // kwota wywoławcza, gdy klub gracza wystawił go na sprzedaż (brak = nie na rynku)
   kartki: number; // żółte kartki w sezonie
   zawieszenie: number; // kolejki zawieszenia (czerwona / kumulacja żółtych)
@@ -286,6 +287,11 @@ export interface Oferta {
   zawodnikId: string;
   klubId: string;
   kwota: number;
+  typ?: "kupno" | "wypozyczenie"; // brak = kupno
+  procPensji?: number; // wypożyczenie: ile % pensji płaci klub wypożyczający
+  opcjaWykupu?: number; // wypożyczenie z opcją wykupu (kwota)
+  waznaDo?: number; // kolejka, do której oferta jest ważna
+  kontra?: boolean; // już złożono kontrofertę
 }
 
 export interface Historia {

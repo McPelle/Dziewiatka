@@ -2,6 +2,7 @@ import { dwumecz, opisWyniku, rozstrzygnij } from "./rozstrzygniecie";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
+import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
@@ -1145,7 +1146,7 @@ export function zagrajKolejke(s: StanGry) {
     const dk = dateKolejki(s.sezon, ileKolejek(s), r, kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
     if (czasNaKadre(s, dk)) przerwaNaKadre(s, dk);
   }
-  { const half = Math.ceil(ileKolejek(s) / 2); if (r === 1 || r === half) rynekAI(s); } // żywy rynek AI w oknach (lato/zima)
+  { const half = Math.ceil(ileKolejek(s) / 2); if (r === 1 || r === half) rynekAI(s); else if (oknoOtwarte(s)) rynekAI(s, 0.35); } // żywy rynek AI przez całe okno (lato/zima)
   if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc
   if (r > 0 && r % 5 === 4) szatnia(s); // wydarzenia w szatni
   { const half = Math.ceil(ileKolejek(s) / 2); if (r === half - 1) dynamiczneCele(s); } // zarząd podnosi cel po 1. części sezonu
@@ -1438,7 +1439,10 @@ function tydzien(s: StanGry) {
     z.forma = Math.max(-5, Math.min(5, z.forma + (z.morale > 70 ? 0.1 : z.morale < 35 ? -0.1 : 0)));
   }
   // Oferty za moich zawodników. Wystawieni na sprzedaż dostają je dużo chętniej (blisko ceny wywoławczej).
-  s.oferty = s.oferty.filter((o) => moj.zawodnicy.includes(o.zawodnikId)).slice(0, 8);
+  { const wygasle = s.oferty.filter((o) => o.waznaDo != null && o.waznaDo < s.kolejka);
+    for (const o of wygasle.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${z.imie} ${z.nazwisko} wygasła bez odpowiedzi.`); } }
+  s.oferty = s.oferty.filter((o) => moj.zawodnicy.includes(o.zawodnikId) && (o.waznaDo == null || o.waznaDo >= s.kolejka)).slice(0, 12);
+  ofertyRynkuGracza(s); // wypożyczenia, licytacje, oferty za amatorów (engine/rynekGracza.ts)
   // Deadline day: w ostatniej kolejce otwartego okna ofert jest więcej (gorączka transferowa).
   const deadline = oknoOtwarte(s) && !oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka + 1, false, moj.poziom, kalMojejLigi(s)).otwarte;
   if (oknoOtwarte(s) && moj.zawodnicy.length > 14) {
@@ -1459,8 +1463,10 @@ function tydzien(s: StanGry) {
       const mnoznik = stos <= 1 ? los(0.9, 1.0) : stos <= 1.3 ? los(0.8, 0.96) : los(0.65, 0.85);
       let kwota = Math.round((ask * mnoznik) / 100) * 100;
       if (kupiec.kasa < kwota) kwota = Math.round((kupiec.kasa * 0.9) / 100) * 100;
-      if (kwota < rynkowa * 0.4 || kwota < 1000) continue; // za niska — kupiec odpuszcza
-      s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota });
+      if (kwota < rynkowa * 0.4 || kwota < (moj.poziom <= 3 ? 1000 : 50)) continue; // za niska — kupiec odpuszcza (w klasach amatorskich kwoty są symboliczne)
+      // ambitny zawodnik w sile wieku nie chce schodzić o 2+ szczeble — kupiec z niższej ligi dostaje odmowę od samego zawodnika
+      if (kupiec.poziom >= moj.poziom + 2 && z.wiek <= 29 && !z.prosiOTransfer && szansa(0.6)) continue;
+      s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota, waznaDo: s.kolejka + 2 });
       wiadomosc(s, `🏷 ${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za wystawionego ${z.imie} ${z.nazwisko} — wywoławcza ${zl(ask)}.`);
     }
     // 1b) Talent przerasta ligę: kluby z wyższych szczebli zgłaszają się same (również po amatorów — odstępne).
@@ -2715,10 +2721,10 @@ function odswiezAI(s: StanGry, klubId: string) {
 }
 
 /** Żywy rynek: kluby AI handlują między sobą i biorą wolnych w otwartym oknie (nie dotyka Twojego klubu). */
-export function rynekAI(s: StanGry) {
+export function rynekAI(s: StanGry, skala = 1) {
   const kluby = Object.values(s.kluby).filter((k) => k.id !== s.mojKlub && !k.rezerwaDla);
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []);
-  const ile = losInt(6, 16);
+  const ile = Math.max(1, Math.round(losInt(6, 16) * skala));
   for (let t = 0; t < ile; t++) {
     const kupcy = kluby.filter((k) => k.zawodnicy.length < 23 && k.kasa > 60000);
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
@@ -3636,9 +3642,18 @@ export function wypozyczNaZewnatrz(s: StanGry, zawodnikId: string): string | nul
     ?? kandydaci.filter((k) => k.poziom >= moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
     ?? kandydaci[0];
   if (!cel) return "Żaden klub nie szuka teraz wypożyczenia.";
+  return wypozyczDoKlubu(s, z.id, cel.id);
+}
+
+/** Wypożyczenie Twojego zawodnika do wskazanego klubu (także z oferty). procKlubu = ile % pensji płaci klub wypożyczający. */
+export function wypozyczDoKlubu(s: StanGry, zawodnikId: string, celId: string, procKlubu?: number): string | null {
+  const z = s.zawodnicy[zawodnikId]; const moj = s.kluby[s.mojKlub]; const cel = s.kluby[celId];
+  if (!z || !cel || z.klubId !== moj.id) return "Wypożyczenie nieaktualne.";
+  if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
+  if (moj.zawodnicy.length <= 15) return "Za mała kadra, żeby wypożyczać (min 15).";
   { const l = limitWypozyczen(s, moj.id, cel.id, z, "z"); if (l) return l; }
   // Dopłata: gdy wypożyczasz do niższej (biedniejszej) ligi, pokrywasz część pensji.
-  const proc = doplataProc(moj.poziom, cel.poziom);
+  const proc = procKlubu != null ? Math.max(0, Math.min(1, 1 - procKlubu / 100)) : doplataProc(moj.poziom, cel.poziom);
   z.pensjaPelna = z.pensja;
   z.doplataMacierzystego = Math.round((z.pensja * proc) / 10) * 10;
   z.pensja = Math.max(0, z.pensja - z.doplataMacierzystego); // tyle płaci klub goszczący
@@ -3890,7 +3905,7 @@ export function wystawNaSprzedaz(s: StanGry, zawodnikId: string, kwota: number):
   const moj = s.kluby[s.mojKlub];
   if (!z || z.klubId !== moj.id) return "To nie jest zawodnik Twojego klubu.";
   if (z.macierzysty) return "Zawodnik jest u Was na wypożyczeniu — nie możesz go sprzedać.";
-  if (z.kontraktTyp === "amator") return "Amatora nie sprzedasz za kwotę (umowa amatorska). Po awansie na szczebel półprofesjonalny (IV liga) dostanie kontrakt półprofesjonalny i wtedy można go sprzedać.";
+  // amator: „sprzedaż” = zgoda na zmianę barw za ekwiwalent / opłatę (uchwała PZPN o ekwiwalencie za wyszkolenie)
   if (!(kwota > 0)) return "Podaj kwotę wywoławczą większą od zera.";
   z.wystawiony = Math.round(kwota / 100) * 100;
   wiadomosc(s, `🏷 Wystawiono ${z.imie} ${z.nazwisko} na sprzedaż — cena wywoławcza ${zl(z.wystawiony)}.`);
@@ -4020,6 +4035,7 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
 export function przyjmijOferte(s: StanGry, idx: number): string | null {
   const o = s.oferty[idx];
   if (!o) return "Oferta wygasła.";
+  if (o.typ === "wypozyczenie") return przyjmijWypozyczenie(s, idx);
   const moj = s.kluby[s.mojKlub];
   if (moj.zawodnicy.length <= 14) return "Za mała kadra, żeby sprzedawać (min 14).";
   const z = s.zawodnicy[o.zawodnikId];

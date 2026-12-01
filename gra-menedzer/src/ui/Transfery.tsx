@@ -1,3 +1,4 @@
+import { kontrofertaZa, odrzucOferteZa, przelaczWypozyczenie } from "../engine/rynekGracza";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { dopKlubu, narzKlubu, narzOsoby } from "../engine/odmiana";
 import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte } from "../engine/transfery";
@@ -117,11 +118,15 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             return (
               <View key={i} style={[st.wiersz, { paddingVertical: 6 }]}>
                 <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
-                  {s.kluby[o.klubId].nazwa}: {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) za {zl(o.kwota)}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}
+                  {s.kluby[o.klubId].nazwa} ({s.ligi[s.kluby[o.klubId].poziom - 1]?.nazwa ?? ""}): {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) — {o.typ === "wypozyczenie" ? `🔁 wypożyczenie, pokrywa ${o.procPensji ?? 50}% pensji` : `za ${zl(o.kwota)}`}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}{o.waznaDo != null ? ` · ważna do ${o.waznaDo + 1}. kol.` : ""}
                 </Text>
-                <Pressable style={st.przyciskMaly} onPress={() => { const b = przyjmijOferte(s, i); dzwiekUI("kasa"); odswiez(); if (b) komunikat(b); }}>
-                  <Text style={st.przyciskMalyTekst}>Sprzedaj</Text>
-                </Pressable>
+                <View style={{ gap: 4 }}>
+                  <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przyjmijOferte(s, i); dzwiekUI("kasa"); odswiez(); if (b) komunikat(b); }}>
+                    <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>{o.typ === "wypozyczenie" ? "Wypożycz" : "Sprzedaj"}</Text>
+                  </Pressable>
+                  <Pressable style={st.przyciskMaly} onPress={() => { komunikat(kontrofertaZa(s, i)); odswiez(); }}><Text style={st.przyciskMalyTekst}>Kontroferta</Text></Pressable>
+                  <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { komunikat(odrzucOferteZa(s, i)); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Odrzuć</Text></Pressable>
+                </View>
               </View>
             );
           })}
@@ -368,18 +373,20 @@ function WierszSprzedazy({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: 
           <Text style={[st.maly, { fontSize: 11 }]}>pot. {Math.floor(z.potencjal)}</Text>
         </View>
       </View>
-      {amator ? (
-        <Text style={[st.maly, { marginTop: 8, color: K.szary }]}>Umowa amatorska — nie sprzedasz go za kwotę. Po awansie klubu na szczebel półprofesjonalny (IV liga) kontrakt zmieni się na półprofesjonalny i wtedy będzie można go sprzedać.</Text>
-      ) : (
+      {amator && <Text style={[st.maly, { marginTop: 6, color: K.szary }]}>Umowa amatorska — zamiast kwoty transferowej klub dostaje symboliczną opłatę / ekwiwalent za wyszkolenie (uchwała PZPN) za zgodę na zmianę barw.</Text>}
+      {(
         <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "center", marginTop: 8 }]}>
           <View style={[st.wiersz, { gap: 8, alignItems: "center" }]}>
-            <Pressable style={st.przyciskMaly} onPress={() => setKwota((k) => Math.max(amator ? 100 : 1000, k - krok))}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
+            <Pressable style={st.przyciskMaly} onPress={() => setKwota((k) => Math.max(amator ? 50 : 1000, k - krok))}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
             <Text style={[st.tekst, { fontWeight: "800", minWidth: 96, textAlign: "center" }]}>{zl(kwota)}</Text>
             <Pressable style={st.przyciskMaly} onPress={() => setKwota((k) => k + krok)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
           </View>
           <View style={[st.wiersz, { gap: 6 }]}>
             <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={wystaw}>
               <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>{(z.wystawiony ?? 0) > 0 ? "Zmień" : "🏷 Wystaw"}</Text>
+            </Pressable>
+            <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = przelaczWypozyczenie(s, z.id); odswiez(); if (b) komunikat(b); }}>
+              <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{z.wystawionyWyp ? "🔁 Zdejmij z wyp." : "🔁 Na wypożyczenie"}</Text>
             </Pressable>
             {(z.wystawiony ?? 0) > 0 && (
               <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={zdejmij}>
