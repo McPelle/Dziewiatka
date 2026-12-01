@@ -8,6 +8,7 @@
 // Uproszczenia gry: kwoty opłat orientacyjne wg szczebla; jedna kolejka ≈ tydzień.
 import type { StanGry, Wynik, Zawodnik } from "./types";
 import { dopKlubu, narzKlubu } from "./odmiana";
+import { autoSklad, zagrajMecz } from "./mecz";
 
 const los = Math.random;
 const pick = <T,>(a: T[]) => a[Math.floor(los() * a.length)];
@@ -56,9 +57,11 @@ export function poMeczuWydzial(s: StanGry, w: Wynik, ligaIdx: number, kolejka: n
   if (los() > p) return;
   const kadra = rywal.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const z = kadra.length ? pick(kadra) : null; if (!z) return;
-  const pw = pick(POWODY);
+  // #44 błąd techniczny sędziego (naruszenie przepisów gry, nie ocena sytuacji) — uwzględniony protest = powtórzenie meczu
+  const techniczny = w.sedzia?.glowny && los() < 0.25;
+  const pw = techniczny ? pick([{ p: "dopuścił do zmiany ponad limit regulaminowy", pr: 0.8 }, { p: "zakończył mecz przed upływem regulaminowego czasu gry", pr: 0.75 }, { p: "nie zarządził powtórzenia rzutu karnego mimo naruszenia przepisów przez bramkarza", pr: 0.4 }]) : pick(POWODY);
   const dowody = Math.round((0.35 + los() * 0.6) * 100) / 100;
-  const o: OkazjaProtestu = { id: `pr${s.sezon}_${kolejka}`, kolejka, liga: ligaIdx, rywal: rywalId, dom, wynik: `${my}:${oni}`, zawodnik: `${z.imie} ${z.nazwisko}`, powod: pw.p, dowody, prawda: los() < pw.pr * (0.5 + dowody / 2), wazneDo: s.kolejka + 2, status: "mozliwy", oplata: oplataProtestu(mk.poziom) };
+  const o: OkazjaProtestu = { id: `pr${s.sezon}_${kolejka}`, kolejka, liga: ligaIdx, rywal: rywalId, dom, wynik: `${my}:${oni}`, zawodnik: techniczny ? `sędzia ${w.sedzia!.glowny}` : `${z.imie} ${z.nazwisko}`, powod: pw.p, dowody, prawda: los() < pw.pr * (0.5 + dowody / 2), wazneDo: s.kolejka + 2, status: "mozliwy", oplata: oplataProtestu(mk.poziom) };
   W.protesty.unshift(o); W.protesty = W.protesty.slice(0, 10);
   msg(s, `📋 Kierownik drużyny po meczu z ${narzKlubu(rywal.nazwa)} (${o.wynik}): „${o.zawodnik} ${o.powod}”. Dowody: ${dowody >= 0.75 ? "mocne" : dowody >= 0.55 ? "średnie" : "słabe"}. Możesz złożyć protest do Wydziału Gier (opłata ${zl(o.oplata)}) — Więcej → Wydział Gier.`);
 }
@@ -91,6 +94,20 @@ export function tydzienWydzialu(s: StanGry) {
       else { o.status = "odrzucony"; msg(s, `⚖️ Związkowa Komisja Odwoławcza utrzymała decyzję Wydziału Gier w sprawie meczu z ${narzKlubu(rywal?.nazwa)} — orzeczenie jest prawomocne.`); continue; }
     }
     const wygrane = !!(o as { wygrane?: boolean }).wygrane || (o.prawda && Math.random() < 0.85); // I instancja może się pomylić
+    if (o.prawda && wygrane && o.zawodnik.startsWith("sędzia ")) {
+      // błąd techniczny sędziego: Wydział Gier unieważnia wynik i zarządza powtórzenie meczu (rozegrane w najbliższym terminie)
+      o.status = "uwzgledniony"; mk.kasa += o.oplata;
+      const w = s.ligi[o.liga]?.wyniki[o.kolejka]?.find((x) => (x.dom === s.mojKlub && x.gosc === o.rywal) || (x.gosc === s.mojKlub && x.dom === o.rywal));
+      if (w) {
+        const sk = (id: string) => ({ klubId: id, sklad: id === s.mojKlub ? s.taktyka.sklad : autoSklad(s, id, "4-4-2"), formacja: id === s.mojKlub ? s.taktyka.formacja : "4-4-2", nastawienie: "zrownowazone" as const });
+        const nowy = zagrajMecz(s, sk(w.dom), sk(w.gosc), false);
+        const stary = `${w.gd}:${w.gg}`; w.gd = nowy.gd; w.gg = nowy.gg;
+        const my = w.dom === s.mojKlub ? w.gd : w.gg, oni = w.dom === s.mojKlub ? w.gg : w.gd;
+        const a = (s.archiwumMeczow ?? []).find((m) => m.sezon === s.sezon && m.kolejka === o.kolejka && m.rywal === rywal?.nazwa); if (a) { a.my = my; a.oni = oni; }
+        msg(s, `⚖️ Wydział Gier UWZGLĘDNIŁ protest: ${o.zawodnik} ${o.powod} (błąd techniczny). Wynik ${stary} unieważniony, mecz z ${narzKlubu(rywal?.nazwa)} powtórzono w tygodniu — ${my}:${oni}. Opłata protestowa zwrócona, sędzia odsunięty od prowadzenia meczów.`);
+      }
+      continue;
+    }
     if (o.prawda && wygrane) {
       o.status = "uwzgledniony"; mk.kasa += o.oplata; // opłata zwrócona
       const w = s.ligi[o.liga]?.wyniki[o.kolejka]?.find((x) => (x.dom === s.mojKlub && x.gosc === o.rywal) || (x.gosc === s.mojKlub && x.dom === o.rywal));

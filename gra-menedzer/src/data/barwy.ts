@@ -3,6 +3,10 @@ import { BARWY_Z_HERBU } from "./stroje";
 // Para [tło, akcent] — akcent = obwódka i napis (kontrast do tła). Brak w słowniku → barwy z nazwy → z hasza.
 
 export const BARWY_KLUBOW: Record<string, [string, string]> = {
+  "Cis Brzeźnica": ["#409329", "#f4e420"],
+  "Hutnik Tur": ["#1f4fc8", "#0a1140"],
+  "LZS Zawada": ["#f2e21b", "#141414"],
+  "Zawisza Serby": ["#15171c", "#2e7dd1"],
   "Amator Golce": ["#1e8c3a", "#111111"],
   "Arka Trzebnice": ["#1d1717", "#ffffff"],
   "Beskid Gilowice": ["#1e8c3a", "#1f4fa3"],
