@@ -2,6 +2,7 @@ import { Image, View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import type { TwarzCechy } from "../engine/types";
 import { hashNazwy } from "./barwy";
+import { web } from "./styl";
 import { PORTRETY, PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
 import { ZDJECIA } from "./zasoby/zdjecia";
 const normN = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[\s-]/g, "");
@@ -112,7 +113,10 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
           <Defs><RadialGradient id={`${id}tl`} cx="35%" cy="25%" r="85%"><Stop offset="0" stopColor="#3b5d7c" /><Stop offset="1" stopColor="#172736" /></RadialGradient></Defs>
           <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}tl)`} />
         </Svg>
-        <Image source={{ uri: portret }} style={{ position: "absolute", left: -R * 0.04, top: -R * 0.02, width: R * 1.08, height: R * 1.08 }} resizeMode="cover" />
+        {/* unikalność: każda osoba ma własne odbicie, proporcje twarzy, odcień skóry i kontrast (z nazwiska) */}
+        {(() => { const v = (n: number, z: number) => ((h >> n) % 1000) / 1000 * z; const sx = 0.93 + v(2, 0.14), sy = 0.95 + v(9, 0.1), lustro = (h >> 4) % 2 === 1;
+          const filtr = `hue-rotate(${(v(13, 16) - 8).toFixed(1)}deg) saturate(${(0.92 + v(17, 0.3)).toFixed(2)}) brightness(${(0.92 + v(21, 0.16)).toFixed(2)}) contrast(${(1.0 + v(5, 0.14)).toFixed(2)})`;
+          return <Image source={{ uri: portret }} style={[{ position: "absolute", left: -R * 0.04, top: -R * 0.02 + (1 - sy) * R * 0.5, width: R * 1.08, height: R * 1.08, transform: [{ scaleX: lustro ? -sx : sx }, { scaleY: sy }] }, web({ filter: filtr })]} resizeMode="cover" />; })()}
         <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: "absolute" }}>
           <Defs><LinearGradient id={`${id}ko`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={mix(jersey, "#ffffff", 0.18)} /><Stop offset="1" stopColor={mix(jersey, "#000000", 0.3)} /></LinearGradient></Defs>
           <Path d="M0,104 L0,88 Q8,80 30,78 L40,76 Q50,84 60,76 L70,78 Q92,80 100,88 L100,104 Z" fill={`url(#${id}ko)`} />

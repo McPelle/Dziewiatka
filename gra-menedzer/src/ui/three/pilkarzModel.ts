@@ -180,7 +180,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     if (!["trucht", "sprint", "stoi", "radosc", "siedzi", "klaszcze"].includes(clip.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   }
   for (const n of ["stoi", "trucht", "sprint"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = (o.seed % 17) / 17 * a.getClip().duration; } }
-  g.scale.setScalar(0.96 + ((o.seed >> 3) % 5) * 0.02); // wzrost ok. 1,75–1,90 m
+  // każda postać inna: wzrost 1,68–1,96 m i budowa (smukła ↔ krępa) z nasionka osoby
+  const wz = 0.92 + ((o.seed >> 3) % 11) * 0.014, bud = 0.92 + ((o.seed >> 7) % 9) * 0.02;
+  g.scale.set(wz * bud, wz, wz * (0.96 + (bud - 0.92) * 0.6));
   const kosci: Record<string, THREE.Bone | undefined> = {};
   for (const n of ["spine_01", "upperarm_l", "upperarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
   const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0 };
