@@ -745,3 +745,50 @@ export function tydzienListy2p(s: StanGry, r: number, n: number, oknoOtwarte: bo
   void r;
   return out;
 }
+
+// ——— Partia 16: trybuny, region, prasa (lista 2: 90, 91, 95, 96, 149, 182, 190) ———
+// Zdarzenia kibicowskie są anonimowe — nigdy nie przypisujemy ich konkretnym grupom kibiców.
+type Pamiec16 = { zakaz?: number; oprawa?: number; transp?: number; futsal?: number; uzdr?: number; prasa?: number };
+const pam16 = (s: StanGry): Pamiec16 => ((s as unknown as { _lista2q?: Pamiec16 })._lista2q ??= {});
+const UZDROWISKA = ["Ciechocinek", "Inowrocław", "Kołobrzeg", "Połczyn-Zdrój", "Krynica-Zdrój", "Rabka-Zdrój", "Szczawnica", "Muszyna", "Polanica-Zdrój", "Kudowa-Zdrój", "Szczawno-Zdrój", "Świeradów-Zdrój", "Lądek-Zdrój", "Duszniki-Zdrój", "Ustroń", "Goczałkowice-Zdrój", "Supraśl", "Augustów", "Gołdap", "Głuchołazy", "Sopot", "Kamień Pomorski", "Świnoujście", "Iwonicz-Zdrój", "Busko-Zdrój", "Nałęczów"];
+
+export function tydzienListy2q(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam16(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  // #91/#90 Pirotechnika zidentyfikowana z monitoringu → zakaz klubowy; sąd może orzec zakaz stadionowy
+  if (uSiebie && k.poziom <= 4 && k.pojemnosc > 1000 && p.zakaz !== s.sezon && szansa(0.05)) {
+    p.zakaz = s.sezon; const kw = k.poziom <= 2 ? 20000 : 5000; k.kasa -= kw;
+    out.push(`🚫 Po odpaleniu rac monitoring pozwolił zidentyfikować dwie osoby. Klub nałożył zakazy klubowe (wstęp na stadion wstrzymany), a sprawę przekazano policji — sąd może orzec zakaz stadionowy. Kara od Komisji Ligi dla klubu: ${zl(kw)}.`);
+  }
+  // #95 Oprawa choreograficzna zgłoszona i zatwierdzona przez organizatora (kierownik ds. bezpieczeństwa)
+  if (uSiebie && k.poziom <= 5 && r === 1 && p.oprawa !== s.sezon) {
+    p.oprawa = s.sezon; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 1);
+    out.push(`🎨 Kibice zgłosili oprawę na inaugurację sezonu. Kierownik ds. bezpieczeństwa zatwierdził projekt (materiały niepalne, bez elementów zakazanych regulaminem imprezy) — sektorówka w barwach klubu przykryła trybunę.`);
+  }
+  // #96 Transparent niezgodny z regulaminem imprezy (obraźliwy) — kara dla organizatora
+  if (uSiebie && k.poziom <= 4 && p.transp !== s.sezon && szansa(0.03)) {
+    p.transp = s.sezon; const kw = k.poziom <= 2 ? 10000 : 3000; k.kasa -= kw;
+    out.push(`🏳️ Delegat odnotował w sprawozdaniu transparent obraźliwy wobec drużyny gości, niezgodny z regulaminem imprezy. Służby nie usunęły go na czas — kara dla organizatora ${zl(kw)}.`);
+  }
+  // #149 Zawodnik grający także w futsalu — kolizja terminów (zimą, niższe ligi)
+  if (k.poziom >= 4 && (r === pol - 1 || r === pol) && p.futsal !== s.sezon && szansa(0.3)) {
+    const x = k.zawodnicy.map((id) => s.zawodnicy[id]).find((q) => q && q.wiek <= 28 && q.poz !== "BR" && !s.niedostepni[q.id]);
+    if (x) { p.futsal = s.sezon; out.push(`🥅 ${x.imie} ${x.nazwisko} gra zimą także w lidze futsalu (${z.skrot}). Terminy się nakładają — w przyszłym tygodniu może wybrać halę zamiast treningu. Zawodnik może być uprawniony w obu dyscyplinach (osobne karty w Extranecie).`); }
+  }
+  // #182 Klub z miasta uzdrowiskowego — latem kuracjusze na trybunach
+  if (uSiebie && UZDROWISKA.includes(k.miasto) && r <= 2 && p.uzdr !== s.sezon) {
+    p.uzdr = s.sezon; const ekstra = Math.round(Math.min(800, k.pojemnosc * 0.1)); k.kasa += ekstra * 8;
+    out.push(`♨️ Sezon w uzdrowisku — na trybunach kilkuset kuracjuszy i turystów (ok. ${ekstra} osób więcej niż zwykle, dodatkowe wpływy z biletów).`);
+  }
+  // #190 Lokalny tygodnik powiatowy relacjonuje mecze klas A–C
+  if (k.poziom >= 6 && wynik && p.prasa !== s.kolejka && szansa(0.15)) {
+    p.prasa = s.kolejka; const moje = uSiebie ? wynik.gd : wynik.gg; const ich = uSiebie ? wynik.gg : wynik.gd;
+    const ryw = s.kluby[uSiebie ? wynik.gosc : wynik.dom];
+    out.push(`📰 Tygodnik powiatowy: „${moje > ich ? `Pewne zwycięstwo ${dopKlubu(k.nazwa)}` : moje === ich ? `Podział punktów w meczu z ${narzKlubu(ryw?.nazwa ?? "rywalem")}` : `Porażka ${dopKlubu(k.nazwa)} — trener zapowiada zmiany`}” — relacja z wynikiem ${moje}:${ich}, składami i zdjęciem z trybun.`);
+  }
+  return out;
+}
