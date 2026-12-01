@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DOMY_GLB, DRZEWA_ATLAS, DRZEWA_GATUNKI } from "./zasoby/otoczenie";
 import { OBIEKTY_GLB } from "./zasoby/obiekty";
 import { TROFEA_GLB } from "./zasoby/trofea";
+import { MEDALE_GLB } from "./zasoby/medale";
 
 export type TypDomu = "kostka" | "dwuspad" | "blok" | "stodola" | "pawilon" | "kamienica";
 let domy: Partial<Record<TypDomu, { geo: THREE.BufferGeometry; mat: THREE.Material; rozm: THREE.Vector3 }>> | null = null;
@@ -36,6 +37,10 @@ export function ladujZasobyOtoczenia(): Promise<void> {
           const b3 = atob(TROFEA_GLB); const u3 = new Uint8Array(b3.length); for (let i = 0; i < b3.length; i++) u3[i] = b3.charCodeAt(i);
           new GLTFLoader().parse(u3.buffer, "", (o3) => { for (const ch of [...o3.scene.children]) { ch.position.set(0, 0, 0); trofea[ch.name.toLowerCase()] = ch; } }, () => undefined);
         } catch { /* zostają proste puchary */ }
+        try { // medale
+          const b4 = atob(MEDALE_GLB); const u4 = new Uint8Array(b4.length); for (let i = 0; i < b4.length; i++) u4[i] = b4.charCodeAt(i);
+          new GLTFLoader().parse(u4.buffer, "", (o4) => { for (const ch of [...o4.scene.children]) { ch.position.set(0, 0, 0); trofea[ch.name.toLowerCase()] = ch; } }, () => undefined);
+        } catch { /* proste medale */ }
       }, () => ok());
     } catch { ok(); }
   });
@@ -48,6 +53,12 @@ const obiekty: Record<string, THREE.Object3D> = {};
 const trofea: Record<string, THREE.Object3D> = {};
 export type Trofeum = "ekstraklasa" | "liga1" | "liga23" | "pp" | "superpuchar" | "zpn" | "wegiel";
 /** Trofeum z Blendera (wysokość ok. 0,55–0,7 m, podstawa w y=0) albo null, gdy jeszcze niewczytane. */
+/** Medal z Blendera; wstążka barwiona kolorem (np. barwy rozgrywek). */
+export function medal(rodzaj: "zloty" | "srebrny" | "brazowy", wstazka = "#c8102e"): THREE.Object3D | null {
+  const o = trofea["medal_" + rodzaj]; if (!o) return null; const k = o.clone(true);
+  k.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).name === "wstazka") m.material = new THREE.MeshStandardMaterial({ color: wstazka, roughness: 0.7, side: THREE.DoubleSide }); });
+  return k;
+}
 export function trofeum(t: Trofeum): THREE.Object3D | null { const o = trofea[t]; return o ? o.clone() : null; }
 /** Jakie trofeum za dany sukces (nazwa ligi z historii, rodzaj). */
 export function rodzajTrofeum(liga: string, typ: "mistrz" | "awans" | "glowny" | "region" | "superpuchar"): Trofeum {

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
-import { rodzajTrofeum, trofeum, type Trofeum } from "./zasobyBlender";
+import { medal, rodzajTrofeum, trofeum, type Trofeum } from "./zasobyBlender";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -79,7 +79,7 @@ export function Gablota3D({ historia }: { historia: Historia[] }) {
           if (h.wynik === "mistrz") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "mistrz"), 1.0) ?? puchar(0xd4af37, 1.5), tekst: `Mistrz ${sez}` });
           else if (h.wynik === "awans") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "awans"), 0.8) ?? puchar(0xc0c0c8, 1.1), tekst: `Awans ${sez}` });
           if (h.puchar) out.push({ obj: zBlendera(rodzajTrofeum(h.liga, h.puchar), h.puchar === "glowny" ? 1.05 : 0.8) ?? puchar(h.puchar === "glowny" ? 0xd4af37 : 0xcd7f32, h.puchar === "glowny" ? 1.6 : 1.0), tekst: h.puchar === "glowny" ? `Puchar Polski ${sez}` : `Puchar ZPN ${sez}` });
-          for (const w of (h.wyroznienia ?? []).slice(0, 2)) { const med = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.25 })); med.rotation.x = Math.PI / 2; med.position.y = 0.2; const g = new THREE.Group(); g.add(med); out.push({ obj: g, tekst: w.replace(/^\S+\s/, "").slice(0, 20) }); }
+          for (const w of (h.wyroznienia ?? []).slice(0, 2)) { const g = new THREE.Group(); const mb = medal("zloty", "#c8102e"); if (mb) { mb.scale.setScalar(2.2); mb.position.y = 0.12; g.add(mb); } else { const med = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.25 })); med.rotation.x = Math.PI / 2; med.position.y = 0.2; g.add(med); } out.push({ obj: g, tekst: w.replace(/^\S+\s/, "").slice(0, 20) }); }
           return out;
         });
         if (!trofea.length) { const pusta = tabliczka("Miejsce na pierwsze trofeum"); pusta.position.set(0, 1.4, 0.2); pusta.scale.setScalar(2.5); scena.add(pusta); }
