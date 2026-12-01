@@ -36,6 +36,38 @@ if (typeof window !== "undefined") setTimeout(() => { void ladujModelPilkarza();
 export interface Rig {
   korzen: THREE.Object3D; mixer: THREE.AnimationMixer; akcje: Record<string, THREE.AnimationAction>;
   jednorazowa?: string; lustro: boolean;
+  /** Adapter gestów: obroty „starych” stawów postaci (tułów, ramiona, uda, łydki) nakładane na kości modelu po animacji. */
+  gest?: { g: THREE.Object3D; tulow: THREE.Object3D; ramiona: [THREE.Object3D, THREE.Object3D]; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D] };
+  kosci: Record<string, THREE.Bone | undefined>; ost: number;
+}
+
+const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qg = new THREE.Quaternion(), _e = new THREE.Euler();
+const zero = (o: THREE.Object3D) => !o.rotation.x && !o.rotation.y && !o.rotation.z;
+/** Obrót R (w przestrzeni postaci) wokół stawu kości: q_lok' = qp⁻¹·R·qp·q_lok (qp — obrót rodzica względem postaci). */
+function obrocKosc(k: THREE.Bone | undefined, R: THREE.Quaternion) {
+  if (!k || !k.parent) return;
+  k.parent.getWorldQuaternion(_qp); _qp.premultiply(_qg.clone().invert());
+  const inv = _qp.clone().invert();
+  k.quaternion.premultiply(inv.multiply(R).multiply(_qp)); k.updateMatrixWorld(true);
+}
+/** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj(). */
+export function klatkaRig(r: Rig) {
+  const t = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
+  r.mixer.update(dt);
+  const gs = r.gest; if (!gs) return;
+  if (zero(gs.tulow) && gs.ramiona.every(zero) && gs.uda.every(zero) && gs.lydki.every(zero)) return;
+  r.korzen.updateMatrixWorld(true); gs.g.getWorldQuaternion(_qg);
+  const Q = (o: THREE.Object3D) => new THREE.Quaternion().setFromEuler(_e.set(o.rotation.x, o.rotation.y, o.rotation.z));
+  const sprz = (A: THREE.Quaternion, B: THREE.Quaternion) => A.clone().multiply(B).multiply(A.clone().invert()); // B w układzie obróconym przez A
+  const Rt = Q(gs.tulow);
+  if (!zero(gs.tulow)) obrocKosc(r.kosci.spine_01, Rt);
+  if (!zero(gs.ramiona[0])) obrocKosc(r.kosci.upperarm_r, sprz(Rt, Q(gs.ramiona[0])));
+  if (!zero(gs.ramiona[1])) obrocKosc(r.kosci.upperarm_l, sprz(Rt, Q(gs.ramiona[1])));
+  for (const [i, s] of [[0, "r"], [1, "l"]] as const) {
+    const Ru = Q(gs.uda[i]);
+    if (!zero(gs.uda[i])) obrocKosc(r.kosci["thigh_" + s], Ru);
+    if (!zero(gs.lydki[i])) obrocKosc(r.kosci["calf_" + s], sprz(Ru, Q(gs.lydki[i])));
+  }
 }
 
 const BAZA_SKORY = new THREE.Color("#e6c2a6");
@@ -149,7 +181,13 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   for (const n of ["stoi", "trucht", "sprint"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = (o.seed % 17) / 17 * a.getClip().duration; } }
   g.scale.setScalar(0.96 + ((o.seed >> 3) % 5) * 0.02); // wzrost ok. 1,75–1,90 m
-  return { g, rig: { korzen, mixer, akcje, lustro: false } };
+  const kosci: Record<string, THREE.Bone | undefined> = {};
+  for (const n of ["spine_01", "upperarm_l", "upperarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
+  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0 };
+  let pierwsza: THREE.Object3D | null = null;
+  korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
+  if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig); } }; }
+  return { g, rig };
 }
 
 const POZA_KLIP: Record<string, string> = { strzal: "strzal", podanie: "podanie", glowka: "glowka", wslizg: "wslizg", radosc: "radosc", rzut: "parada", lezy: "lezy", aut: "aut", siedzi: "siedzi", klaszcze: "klaszcze" };
@@ -177,5 +215,5 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.6, Math.min(1.5, v / 3.2));
     if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.8, Math.min(1.3, v / 6.5));
   }
-  r.mixer.update(dt);
+  void dt; // czas animacji liczy klatkaRig() przy rysowaniu
 }

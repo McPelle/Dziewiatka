@@ -27,7 +27,9 @@ export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean
       const tul = new THREE.Object3D(); tul.position.y = 1.0; md.g.add(tul);
       const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
       cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; md.g.add(cien);
-      return { g: md.g, uda: [atrapa(), atrapa()], lydki: [atrapa(), atrapa()], ramiona: [bark(-0.22), bark(0.22)], tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig };
+      const uda: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], lydki: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], ramiona: [THREE.Object3D, THREE.Object3D] = [bark(-0.22), bark(0.22)];
+      md.rig.gest = { g: md.g, tulow: tul, ramiona, uda, lydki }; // gesty scen (siedzenie, ręce, pochylenie) przenoszone na kości modelu
+      return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig };
     }
   }
   const g = new THREE.Group();
@@ -121,7 +123,7 @@ export function animuj(p: Postac, vSur: number, dt: number) {
   p.vS = (p.vS ?? vSur) + (vSur - (p.vS ?? vSur)) * (1 - Math.exp(-dt * 7)); const v = p.vS;
   p.pozaT = Math.max(0, p.pozaT - dt);
   if (p.pozaT <= 0 && p.poza !== "lezy") p.poza = v > 0.4 ? "bieg" : "stoi";
-  if (p.rig) { animujModel(p.rig, p.poza, v, dt, p.faza < 0); if (p.poza !== "radosc") p.g.position.y = 0; return; }
+  if (p.rig) { for (const o of [p.tulow, ...p.ramiona, ...p.uda, ...p.lydki]) o.rotation.set(0, 0, 0); animujModel(p.rig, p.poza, v, dt, p.faza < 0); if (p.poza !== "radosc") p.g.position.y = 0; return; } // gesty sceny ustawiane po animuj() działają tylko w tej klatce
   const grupaPozy = p.poza === "stoi" ? "bieg" : p.poza;
   if (p.ostPoza !== undefined && p.ostPoza !== grupaPozy) { p.snap = STAWY(p).flatMap((r) => [r.x, r.y, r.z]); p.snap.push(p.g.position.y); p.przejT = PRZEJSCIE; }
   p.ostPoza = grupaPozy;
