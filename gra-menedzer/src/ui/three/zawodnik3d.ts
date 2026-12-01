@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { animujModel, stworzModel, type Rig } from "./pilkarzModel";
 
 export interface Twarz3D { usta: THREE.Mesh; brwi: [THREE.Mesh, THREE.Mesh]; oczy: [THREE.Mesh, THREE.Mesh]; glowa: THREE.Object3D }
-export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig }
+export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig }
 const SKORA = [0xf1c9a5, 0xe8b48c, 0xd29b74, 0xb07a52, 0x7a4e30, 0x4e3220];
 const WLOSY = [0x2b1d12, 0x4a3020, 0x8a6a3a, 0xc9a35a, 0x111111, 0x6b4a2a];
 
@@ -18,14 +18,16 @@ function teksturaNumeru(nr: number, kolor: string, tlo: string, nazwisko?: strin
 }
 const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; };
 
-export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean }): Postac {
+export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string }): Postac {
   if (o.model) {
     const md = stworzModel({ ...o, skora: o.skora, wlosy: o.siwy ? "#a7a7a2" : o.wlosy });
     if (md) {
       const atrapa = () => new THREE.Object3D(); // stawy zastąpione szkieletem — gesty proceduralne nie działają na modelu
+      const bark = (x: number) => { const b = new THREE.Object3D(); b.position.set(x, 1.5, 0); md.g.add(b); return b; }; // rekwizyty (flaga, megafon, torba) przy barku
+      const tul = new THREE.Object3D(); tul.position.y = 1.0; md.g.add(tul);
       const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
       cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; md.g.add(cien);
-      return { g: md.g, uda: [atrapa(), atrapa()], lydki: [atrapa(), atrapa()], ramiona: [atrapa(), atrapa()], tulow: atrapa(), faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig };
+      return { g: md.g, uda: [atrapa(), atrapa()], lydki: [atrapa(), atrapa()], ramiona: [bark(-0.22), bark(0.22)], tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig };
     }
   }
   const g = new THREE.Group();

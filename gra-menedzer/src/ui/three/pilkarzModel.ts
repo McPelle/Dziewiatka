@@ -6,8 +6,10 @@ import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
+import { CYWIL_GLB } from "./zasoby/cywil";
 
 let gltf: GLTF | null = null;
+let gltfCywil: GLTF | null = null;
 let ladowanie: Promise<boolean> | null = null;
 
 export const modelGotowy = () => !!gltf;
@@ -20,11 +22,16 @@ export function ladujModelPilkarza(): Promise<boolean> {
     try {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      new GLTFLoader().parse(buf.buffer, "", (g) => { gltf = g; ok(true); }, () => ok(false));
+      new GLTFLoader().parse(buf.buffer, "", (g) => {
+        gltf = g; ok(true);
+        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+      }, () => ok(false));
     } catch { ok(false); }
   });
   return ladowanie;
 }
+
+if (typeof window !== "undefined") setTimeout(() => { void ladujModelPilkarza(); }, 2500); // wczytanie w tle po starcie gry
 
 export interface Rig {
   korzen: THREE.Object3D; mixer: THREE.AnimationMixer; akcje: Record<string, THREE.AnimationAction>;
@@ -65,36 +72,67 @@ function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string)
 }
 const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; };
 
-export interface OpcjeModelu { koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
+// korki w realnych kolorach kolekcji producentów: czarne, białe, neonowe, pomarańczowe, różowe, niebieskie, czerwone, złote, srebrne, turkusowe
+const KORKI = ["#111111", "#f4f4f4", "#d4ff1e", "#ff5a1f", "#ff3d8b", "#1e88e5", "#d81e2a", "#c9a227", "#b9bec4", "#14c8c0", "#111111", "#f4f4f4", "#6a2cd8", "#ffe600"];
+export interface OpcjeModelu { naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
 
 /** Tworzy postać z modelu (zwraca null, gdy model nie jest jeszcze wczytany). */
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
-  if (!gltf) return null;
+  const zrodlo = o.cywil ? gltfCywil : gltf;
+  if (!zrodlo) return null;
   const g = new THREE.Group();
-  const korzen = SkeletonUtils.clone(gltf.scene); g.add(korzen);
+  const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen);
   const lekka = !!o.lekka;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
+  const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka); // wspólny dla tułowia i (przy długim rękawie) przedramion
   korzen.traverse((ob) => {
     const sm = ob as THREE.SkinnedMesh; if (!sm.isMesh) return;
     sm.castShadow = !lekka; sm.receiveShadow = false; sm.frustumCulled = false;
     const nazwa = (sm.material as THREE.Material).name;
-    if (nazwa === "Koszulka") sm.material = materialStroju(o.koszulka, dod, o.wzor, lekka);
+    if (nazwa === "Koszulka") sm.material = matKosz;
     else if (nazwa === "Spodenki") sm.material = new M({ color: o.spodenki });
     else if (nazwa === "Getry") sm.material = new M({ color: o.getry });
-    else if (nazwa === "Buty") sm.material = new M({ color: o.buty ?? ["#111111", "#f4f4f4", "#ff5a1f", "#1e88e5"][o.seed % 4] });
+    else if (nazwa === "Buty") sm.material = new M({ color: o.buty ?? KORKI[(o.seed >> 2) % KORKI.length] });
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
+    else if (nazwa === "Lajkry") sm.material = new M({ color: o.lajkry ?? o.spodenki }); // lajkry w kolorze spodenek
+    else if (nazwa === "Skarpety") sm.material = new M({ color: o.skarpety ?? "#f4f4f4" }); // skarpety antypoślizgowe pod getrami bez stopy
+    else if (nazwa === "Przedramie") sm.material = o.dlugiRekaw ? matKosz : o.termo ? new M({ color: o.termo }) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
+    else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? new M({ color: o.rekawiczki }) : skora();
     for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka") { mm.roughness = nazwa === "Buty" ? 0.35 : 0.75; mm.metalness = 0; }
   });
   function skora() {
     const zr = gltf!.scene.getObjectByProperty("name", "Human") as THREE.Mesh | undefined;
     let mapa: THREE.Texture | null = null;
-    gltf!.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) mapa = mm.map; });
+    zrodlo!.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) mapa = mm.map; });
     void zr;
     const m = new M({ color: odcienSkory(o.skora), map: mapa }); return m;
   }
   // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)
+  if (o.naszywka) { // emblemat Kolegium Sędziów na piersi (tarcza z herbem PZPN)
+    korzen.updateMatrixWorld(true);
+    const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
+    if (kosc) {
+      const c = document.createElement("canvas"); c.width = 64; c.height = 80; const x = c.getContext("2d")!;
+      x.fillStyle = "#ffffff"; x.beginPath(); x.moveTo(4, 4); x.lineTo(60, 4); x.lineTo(60, 46); x.quadraticCurveTo(32, 78, 4, 46); x.closePath(); x.fill();
+      x.fillStyle = "#c8102e"; x.fillRect(10, 10, 44, 18); x.fillStyle = "#ffffff"; x.font = "bold 11px Arial"; x.textAlign = "center"; x.fillText("PZPN", 32, 23);
+      x.fillStyle = "#111111"; x.font = "bold 8px Arial"; x.fillText("KOLEGIUM", 32, 40); x.fillText("SĘDZIÓW", 32, 50);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.094), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      pl.position.set(0.085, 1.43, 0.145); g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+    }
+  }
+  if (o.napis) { // napis na plecach: POLICJA, OCHRONA, MEDIA…
+    korzen.updateMatrixWorld(true);
+    const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
+    if (kosc) {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d")!; x.fillStyle = o.napisKolor ?? "#ffffff"; x.font = "bold 40px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(o.napis, 128, 34);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.09), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      pl.position.set(0, 1.38, -0.16); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+    }
+  }
   if (o.nr > 0) {
     korzen.updateMatrixWorld(true);
     const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
@@ -105,16 +143,16 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   const mixer = new THREE.AnimationMixer(korzen);
   const akcje: Record<string, THREE.AnimationAction> = {};
-  for (const clip of gltf.animations) {
+  for (const clip of zrodlo.animations) {
     const a = mixer.clipAction(clip); akcje[clip.name] = a;
-    if (!["trucht", "sprint", "stoi", "radosc"].includes(clip.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (!["trucht", "sprint", "stoi", "radosc", "siedzi", "klaszcze"].includes(clip.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   }
   for (const n of ["stoi", "trucht", "sprint"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = (o.seed % 17) / 17 * a.getClip().duration; } }
   g.scale.setScalar(0.96 + ((o.seed >> 3) % 5) * 0.02); // wzrost ok. 1,75–1,90 m
   return { g, rig: { korzen, mixer, akcje, lustro: false } };
 }
 
-const POZA_KLIP: Record<string, string> = { strzal: "strzal", podanie: "podanie", glowka: "glowka", wslizg: "wslizg", radosc: "radosc", rzut: "parada", lezy: "lezy", aut: "aut" };
+const POZA_KLIP: Record<string, string> = { strzal: "strzal", podanie: "podanie", glowka: "glowka", wslizg: "wslizg", radosc: "radosc", rzut: "parada", lezy: "lezy", aut: "aut", siedzi: "siedzi", klaszcze: "klaszcze" };
 
 /** Steruje animacją: poza jednorazowa (strzał, parada…) albo mieszanie stoi/trucht/sprint wg prędkości (m/s). */
 export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro = false) {

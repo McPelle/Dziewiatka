@@ -2,6 +2,7 @@ import { Image, View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import type { TwarzCechy } from "../engine/types";
 import { hashNazwy } from "./barwy";
+import { PORTRETY, PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
 
 // Generowany awatar — realistyczny portret wektorowy (światłocień, rysy zależne od wieku, fryzury, zarost).
 // Oryginalny, deterministyczny z nazwiska: ta sama osoba zawsze wygląda tak samo. NIE jest zdjęciem realnej osoby.
@@ -58,6 +59,16 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   let wlosy = WLOSY[Math.abs(Math.floor(c.wlosy || 0)) % WLOSY.length];
   if (lata >= 50) wlosy = mix(wlosy, "#b9b6b2", 0.75); else if (lata >= 40) wlosy = mix(wlosy, "#9d9a96", 0.35);
   const styl = Math.abs(Math.floor(c.stylWlosow || 0)) % 8;
+  // ——— portret z Blendera (realistyczna twarz tej samej osoby w kolejnych latach życia) ———
+  const portret = (() => {
+    if (!PORTRETY_RASY.length || cechy?.wektor) return null;
+    const sk = Math.abs(Math.floor(c.skora || 0)) % SKORY.length, rasa = sk >= 5 ? "a" : sk >= 3 ? (h % 3 === 0 ? "s" : "c") : "c";
+    const ids: number[] = []; for (let i = 0; i < PORTRETY_RASY.length; i++) if (PORTRETY_RASY[i] === rasa) ids.push(i);
+    if (!ids.length) return null;
+    const id = ids[(h >> 3) % ids.length];
+    const wiekP = PORTRETY_WIEK.reduce((a, b) => (Math.abs(b - lata) < Math.abs(a - lata) ? b : a), PORTRETY_WIEK[0]);
+    return PORTRETY[`o${String(id).padStart(2, "0")}_${wiekP}`] ?? null;
+  })();
   // wiek zmienia twarz: junior — bez zarostu, krąglejsza twarz; z wiekiem mocniejsza szczęka, zmarszczki, siwizna, łysienie
   const zarost = lata < 18 ? 0 : lata < 20 ? Math.min(1, (c.zarost || 0) % 4) : (c.zarost || 0) % 4;
   const lysienie = (lata >= 38 && (h >> 13) % 3 === 0) || (lata >= 52 && (h >> 13) % 3 === 1);
@@ -89,6 +100,25 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
       </G>
     );
   };
+  if (portret) {
+    const kol = dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55);
+    return (
+      <View style={ramka}>
+        <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: "absolute" }}>
+          <Defs><RadialGradient id={`${id}tl`} cx="35%" cy="25%" r="85%"><Stop offset="0" stopColor="#3b5d7c" /><Stop offset="1" stopColor="#172736" /></RadialGradient></Defs>
+          <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}tl)`} />
+        </Svg>
+        <Image source={{ uri: portret }} style={{ position: "absolute", left: -R * 0.04, top: -R * 0.02, width: R * 1.08, height: R * 1.08 }} resizeMode="cover" />
+        <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: "absolute" }}>
+          <Defs><LinearGradient id={`${id}ko`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={mix(jersey, "#ffffff", 0.18)} /><Stop offset="1" stopColor={mix(jersey, "#000000", 0.3)} /></LinearGradient></Defs>
+          <Path d="M0,104 L0,88 Q8,80 30,78 L40,76 Q50,84 60,76 L70,78 Q92,80 100,88 L100,104 Z" fill={`url(#${id}ko)`} />
+          {wzor === "pasy" && dodatek && [18, 36, 64, 82].map((x) => <Path key={`p${x}`} d={`M${x - 4},79 L${x + 4},79 L${x + 5},104 L${x - 5},104 Z`} fill={dodatek} opacity={0.92} />)}
+          {wzor === "rekaw" && dodatek && <><Path d="M0,104 L0,88 Q8,81 18,79 L22,104 Z" fill={dodatek} /><Path d="M100,104 L100,88 Q92,81 82,79 L78,104 Z" fill={dodatek} /></>}
+          <Path d="M38,76.5 Q50,86 62,76.5" stroke={kol} strokeWidth={2.4} fill="none" />
+        </Svg>
+      </View>
+    );
+  }
   return (
     <View style={ramka}>
       <Svg width={R} height={R} viewBox="0 0 100 100">

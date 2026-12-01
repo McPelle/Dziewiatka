@@ -3,6 +3,8 @@
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import * as THREE from "three";
 import { KIBICE_ATLAS, KIBICE_MASKA, KIBICE_N } from "./zasoby/kibice";
+import { obiekt } from "./zasobyBlender";
+import { KRZESLA_TEX } from "./zasoby/krzesla";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
@@ -282,6 +284,8 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   }
   // ławki rezerwowych + strefa techniczna
   for (const sx of [-1, 1]) {
+    const lb = obiekt("lawka"); // ławka z Blendera: wiata z pleksi i krzesełka kubełkowe
+    if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); grupa.add(lb); continue; }
     const lawka = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a3340, transparent: true, opacity: 0.85, roughness: 0.3 }));
     lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; grupa.add(lawka);
   }
@@ -300,6 +304,22 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   }
   // ——— trybuny: prawdziwy kształt stadionu (#31) albo typowy wg pojemności ———
   const matTryb = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+  // rzędy krzesełek z Blendera nakładane w shaderze na skośne płaszczyzny trybun (bez UV): u wzdłuż trybuny, v wzdłuż wysokości
+  { const tk = new THREE.TextureLoader().load(KRZESLA_TEX); tk.wrapS = tk.wrapT = THREE.RepeatWrapping; tk.anisotropy = 4;
+    matTryb.onBeforeCompile = (sh) => {
+      sh.uniforms.uKrz = { value: tk };
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
+        .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal);");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; uniform sampler2D uKrz;")
+        .replace("#include <color_fragment>", `#include <color_fragment>
+float ny = abs(vNorW.y);
+if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
+  float u = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
+  float krz = texture2D(uKrz, vec2(u / 4.0, vPosW.y / 0.8)).r;
+  diffuseColor.rgb *= 0.45 + krz * 1.1;
+}`);
+    };
+    matTryb.customProgramCacheKey = () => "trybuna-krzesla"; }
   const zrodla: MiejscaKibicow[] = [];
   let tryb: Trybuny3D | undefined;
   if (poj < 150) {
@@ -404,6 +424,12 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
     const matPanel = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: new THREE.Color(o.noc || o.wieczor ? 0xfff6d8 : 0x000000), emissiveIntensity: o.noc ? 3 : o.wieczor ? 2 : 0 });
     for (const mp of maszty) {
       const h = Math.max(mp.h, klub.poziom <= 2 ? 40 : 26);
+      const mb = obiekt("maszt"); // maszt z Blendera: stożkowa rura, drabina, rama z 12 naświetlaczami skierowanymi na boisko
+      if (mb) {
+        mb.scale.setScalar(h / 30); mb.position.set(mp.x, 0, mp.z); mb.rotation.y = Math.atan2(mp.x, mp.z); grupa.add(mb); // naświetlacze (lokalne -Z) skierowane na środek boiska
+        mb.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "lampa") { mm.emissiveIntensity = o.noc ? 3 : o.wieczor ? 2 : 0.15; } });
+        const glowa = new THREE.Object3D(); glowa.position.set(mp.x, h + 1, mp.z); grupa.add(glowa); reflektory.push(glowa); continue;
+      }
       const maszt = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, h), matMaszt);
       maszt.position.set(mp.x, h / 2, mp.z); maszt.castShadow = !o.lekka; grupa.add(maszt);
       const panel = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 0.5), matPanel);

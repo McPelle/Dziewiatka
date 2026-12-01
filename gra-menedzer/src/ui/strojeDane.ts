@@ -110,9 +110,11 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
   if (g1 < 0) g1 = 1;
   if (mojaStrona === "gosc" && moj && g1 !== moj[1]) uwagi.push("🧤 Koszulka Twojego bramkarza nie kontrastowała z drużynami — bramkarz zmienił ją na polecenie sędziego (§ 13 ust. 3).");
   const wszystkie = [kd.pole[d0], kg.pole[g0], kd.bramkarz[d1], kg.bramkarz[g1]];
+  // Stroje sędziowskie PZPN (dostawca ZINA, model TERRA): czarny z limonkowymi, żółty neon z czarnymi, turkusowy z czarnymi,
+  // pomarańczowy z turkusowymi wstawkami; spodenki czarne. Cały zespół sędziowski w tym samym kolorze (Postanowienia PZPN art. 5).
   const SEDZIA: Kit[] = [
-    { baza: "#111111", dodatek: "#111111", wzor: "jednolity", nazwa: "czarny" }, { baza: "#f5e100", dodatek: "#111111", wzor: "jednolity", nazwa: "żółty" },
-    { baza: "#e8345a", dodatek: "#111111", wzor: "jednolity", nazwa: "różowy" }, { baza: "#2fb5e8", dodatek: "#111111", wzor: "jednolity", nazwa: "błękitny" }, { baza: "#7a3fd6", dodatek: "#111111", wzor: "jednolity", nazwa: "fioletowy" },
+    { baza: "#141414", dodatek: "#b5f23a", wzor: "rekaw", nazwa: "czarny" }, { baza: "#e6f52a", dodatek: "#141414", wzor: "rekaw", nazwa: "żółty neon" },
+    { baza: "#16b6b0", dodatek: "#141414", wzor: "rekaw", nazwa: "turkusowy" }, { baza: "#ff7a1a", dodatek: "#16b6b0", wzor: "rekaw", nazwa: "pomarańczowy" },
   ];
   const sedzia = SEDZIA.find((k) => !wszystkie.some((w) => zlewaSie(k, w))) ?? SEDZIA[0];
   return { dom: { pole: kd.pole[d0], br: kd.bramkarz[d1] }, gosc: { pole: kg.pole[g0], br: kg.bramkarz[g1] }, sedzia, wyborDom: [d0, d1], wyborGosc: [g0, g1], kolizja, uwagi };

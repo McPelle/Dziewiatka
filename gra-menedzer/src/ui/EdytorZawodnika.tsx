@@ -84,7 +84,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const [wychowanek, setWychowanek] = useState(false);
   const [realizm, setRealizm] = useState(true);
   const [zdjecie, setZdjecie] = useState<string | undefined>(undefined);
-  const [twarz, setTwarz] = useState<TwarzCechy>({ skora: 0, wlosy: 0, stylWlosow: 0, zarost: 0 });
+  const [twarz, setTwarz] = useState<TwarzCechy>({ skora: 0, wlosy: 0, stylWlosow: 0, zarost: 0, wektor: true });
 
   useEffect(() => {
     if (!z) return;
@@ -212,14 +212,14 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                   {tryb === "kreator" ? (
                     <View style={{ flex: 1, gap: 8 }}>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Karnacja</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{SKORY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, skora: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.skora === i ? 3 : 1, borderColor: twarz.skora === i ? K.akcent : K.liniaMocna }} />)}</View>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{SKORY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, skora: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.skora === i ? 3 : 1, borderColor: twarz.skora === i ? K.akcent : K.liniaMocna }} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Kolor włosów</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{WLOSY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wlosy: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.wlosy === i ? 3 : 1, borderColor: twarz.wlosy === i ? K.akcent : K.liniaMocna }} />)}</View>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{WLOSY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, wlosy: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.wlosy === i ? 3 : 1, borderColor: twarz.wlosy === i ? K.akcent : K.liniaMocna }} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Fryzura</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{STYLE.slice(0, LICZBA.style).map((n, i) => <Chip key={n} akt={twarz.stylWlosow === i} t={n} onP={() => setTwarz({ ...twarz, stylWlosow: i })} />)}</View>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{STYLE.slice(0, LICZBA.style).map((n, i) => <Chip key={n} akt={twarz.stylWlosow === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, stylWlosow: i })} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Zarost</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{ZAROST.slice(0, LICZBA.zarost).map((n, i) => <Chip key={n} akt={twarz.zarost === i} t={n} onP={() => setTwarz({ ...twarz, zarost: i })} />)}</View>
-                      <Pressable onPress={() => setTwarz(domyslneCechy(imie + nazwisko + Math.random(), kraj))} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>🎲 Losuj twarz</Text></Pressable>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{ZAROST.slice(0, LICZBA.zarost).map((n, i) => <Chip key={n} akt={twarz.zarost === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, zarost: i })} />)}</View>
+                      <Pressable onPress={() => setTwarz({ ...domyslneCechy(imie + nazwisko + Math.random(), kraj), wektor: true })} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>🎲 Losuj twarz</Text></Pressable>
                     </View>
                   ) : (
                     <View style={{ flex: 1, gap: 8 }}>

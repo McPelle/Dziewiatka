@@ -3,6 +3,7 @@
 // siatki z kolorami wierzchołków (pola, drogi, tory, kościół) — ok. 9 wywołań rysowania na całe otoczenie.
 // Deterministyczne dla klubu (rng z nazwy); w trybie lekkim mniejszy zasięg i mniej obiektów.
 import * as THREE from "three";
+import { dom, geoImpostora, kafleGatunku, materialDrzewa, WYS_DRZEWA, type TypDomu } from "./zasobyBlender";
 import type { Klub, StanGry } from "../../engine/types";
 import type { KsztaltStadionu } from "../../data/ksztaltyStadionow";
 import { Geo, kolor } from "./trybuny3d";
@@ -217,26 +218,49 @@ export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, 
   for (const t of [0, 1, 2] as const) {
     const lista = bloki.filter((b) => b.typ === t); if (!lista.length) continue;
     const [w, h, d] = wymiary[t];
+    const mb = t === 0 && !o.noc ? dom("blok") : null; // blok z wielkiej płyty z Blendera (nocą zostaje wersja ze świecącymi oknami)
+    if (mb) { const im = new THREE.InstancedMesh(mb.geo, mb.mat, lista.length); lista.forEach((b, i) => { q.setFromAxisAngle(osY, b.rot); mtx.compose(v.set(b.x, 0, b.z), q, sc.set(w / mb.rozm.x, h / mb.rozm.y, d / mb.rozm.z)); im.setMatrixAt(i, mtx); }); im.castShadow = !o.lekka; grupa.add(im); continue; }
     const im = new THREE.InstancedMesh(geoBloku(w, h, d), matBlok, lista.length);
     lista.forEach((b, i) => { q.setFromAxisAngle(osY, b.rot); mtx.compose(v.set(b.x, 0, b.z), q, sc.set(1, 1, 1)); im.setMatrixAt(i, mtx); im.setColorAt(i, b.k); });
     grupa.add(im);
   }
-  // ——— domy ———
+  // ——— domy (modele z Blendera; zapas: proste bryły) ———
   if (domy.length) {
-    const sciany = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.95 }), domy.length);
-    const dachy = new THREE.InstancedMesh(geoDachu(), new THREE.MeshStandardMaterial({ roughness: 0.85 }), domy.length);
-    domy.forEach((d, i) => {
-      q.setFromAxisAngle(osY, d.rot);
-      mtx.compose(v.set(d.x, 0, d.z), q, sc.set(d.sx, d.sy, d.sz)); sciany.setMatrixAt(i, mtx); sciany.setColorAt(i, d.kw);
-      mtx.compose(v.set(d.x, d.sy, d.z), q, sc.set(d.sx, d.sz * 0.42, d.sz)); dachy.setMatrixAt(i, mtx); dachy.setColorAt(i, d.kd);
-    });
-    grupa.add(sciany, dachy);
+    const typyDomow: TypDomu[] = typ === "wies" ? ["dwuspad", "kostka", "dwuspad", "kostka", "pawilon"] : typ === "metropolia" ? ["kamienica", "kostka", "pawilon", "kamienica"] : ["kostka", "dwuspad", "kamienica", "pawilon", "kostka"];
+    const wybor = domy.map((d, i) => (d.sx >= 13 ? "stodola" : typyDomow[(i * 7 + Math.floor(Math.abs(d.x))) % typyDomow.length]) as TypDomu);
+    const zModelem = new Set<number>();
+    for (const t of ["kostka", "dwuspad", "blok", "stodola", "pawilon", "kamienica"] as TypDomu[]) {
+      const md = dom(t); if (!md) continue;
+      const idx = wybor.map((w, i) => (w === t ? i : -1)).filter((i) => i >= 0); if (!idx.length) continue;
+      const im = new THREE.InstancedMesh(md.geo, md.mat, idx.length); const bialy = new THREE.Color(1, 1, 1);
+      idx.forEach((di, k) => { const d = domy[di]; zModelem.add(di); q.setFromAxisAngle(osY, d.rot + Math.PI / 2); const s0 = 0.9 + ((di * 13) % 7) * 0.035;
+        mtx.compose(v.set(d.x, 0, d.z), q, sc.set(s0, s0, s0)); im.setMatrixAt(k, mtx); im.setColorAt(k, bialy.clone().lerp(d.kw, 0.25)); });
+      im.castShadow = !o.lekka; im.receiveShadow = !o.lekka; grupa.add(im);
+    }
+    const reszta = domy.filter((_, i) => !zModelem.has(i));
+    if (reszta.length) {
+      const sciany = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.95 }), reszta.length);
+      const dachy = new THREE.InstancedMesh(geoDachu(), new THREE.MeshStandardMaterial({ roughness: 0.85 }), reszta.length);
+      reszta.forEach((d, i) => {
+        q.setFromAxisAngle(osY, d.rot);
+        mtx.compose(v.set(d.x, 0, d.z), q, sc.set(d.sx, d.sy, d.sz)); sciany.setMatrixAt(i, mtx); sciany.setColorAt(i, d.kw);
+        mtx.compose(v.set(d.x, d.sy, d.z), q, sc.set(d.sx, d.sz * 0.42, d.sz)); dachy.setMatrixAt(i, mtx); dachy.setColorAt(i, d.kd);
+      });
+      grupa.add(sciany, dachy);
+    }
   }
-  // ——— drzewa ———
-  for (const igl of [true, false]) {
-    const lista = drzewa.filter((d) => d.igl === igl); if (!lista.length) continue;
-    const im = new THREE.InstancedMesh(geoDrzewa(igl), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), lista.length);
-    lista.forEach((d, i) => { q.setFromAxisAngle(osY, d.x * 0.37); mtx.compose(v.set(d.x, 0, d.z), q, sc.set(d.s, d.s * (0.85 + ((i * 7) % 5) * 0.08), d.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, d.k); });
+  // ——— drzewa (impostory z Blendera: brzoza, klon, wierzba, sosna, świerk) ———
+  if (drzewa.length) {
+    const geo = geoImpostora(), n = drzewa.length, kafel = new Float32Array(n);
+    const im = new THREE.InstancedMesh(geo, materialDrzewa(o.noc, o.snieg), n);
+    const LIS = ["brzoza", "klon", "klon", "wierzba", "brzoza"], IGL = ["sosna", "swierk", "sosna"];
+    drzewa.forEach((d, i) => {
+      const gat = d.igl ? IGL[i % IGL.length] : LIS[(i * 3 + Math.floor(Math.abs(d.z))) % LIS.length];
+      const kafle = kafleGatunku(gat); kafel[i] = kafle[i % kafle.length];
+      const h = WYS_DRZEWA[gat] * d.s * (0.85 + ((i * 7) % 5) * 0.07);
+      q.setFromAxisAngle(osY, d.x * 0.37); mtx.compose(v.set(d.x, 0, d.z), q, sc.set(h, h, h)); im.setMatrixAt(i, mtx);
+    });
+    const g2 = geo.clone(); g2.setAttribute("aKafel", new THREE.InstancedBufferAttribute(kafel, 1)); im.geometry = g2;
     grupa.add(im);
   }
   return grupa;

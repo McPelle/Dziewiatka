@@ -130,6 +130,7 @@ export interface Zawodnik {
 /** Cechy generowanego awatara (indeksy do palet w Twarz.tsx). */
 export interface TwarzCechy {
   skora: number;
+  wektor?: boolean; // twarz zaprojektowana ręcznie w edytorze (rysunek wektorowy zamiast portretu z Blendera)
   wlosy: number;
   stylWlosow: number;
   zarost: number;
