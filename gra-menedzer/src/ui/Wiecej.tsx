@@ -61,6 +61,8 @@ const WPISY: Wpis[] = [
 ];
 const GRUPY = ["Zespół", "Klub", "Rozgrywki"];
 
+// kolor akcentu grup kafelków (jak sekcje menu w grach konsolowych)
+const KOLOR_GRUPY: Record<string, string> = { "Zespół": "#1ee68f", "Klub": "#ffce47", "Rozgrywki": "#5aa9ff" };
 export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [otw, setOtw] = useState<string | null>(null);
   const [oknoZapisu, setOknoZapisu] = useState(false);
@@ -131,9 +133,9 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                   <Pressable
                     onPress={() => setOtw(w.key)}
                     style={({ pressed }) => [{
-                      backgroundColor: K.karta, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: K.linia,
+                      backgroundColor: K.karta, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: K.linia, borderTopWidth: 3, borderTopColor: KOLOR_GRUPY[grupa] ?? K.akcent2,
                       opacity: pressed ? 0.9 : 1, minHeight: 112, ...cien,
-                      ...web({ backgroundImage: G.karta, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)", transform: pressed ? "translateY(3px)" : "none", transition: "transform 80ms, box-shadow 80ms" }),
+                      ...web({ backgroundColor: "rgba(16,27,42,0.72)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)", transform: pressed ? "translateY(3px)" : "none", transition: "transform 80ms, box-shadow 80ms" }),
                     }]}
                   >
                     <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna, alignItems: "center", justifyContent: "center", marginBottom: 10, ...web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 10px rgba(255,206,71,0.12)" }) }}>

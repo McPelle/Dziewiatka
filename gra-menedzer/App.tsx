@@ -200,7 +200,7 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
 
 function PasekZakladek({ zakladka, na, akcent = K.akcent }: { zakladka: Zakladka; na: (z: Zakladka) => void; akcent?: string }) {
   return (
-    <View style={[st.wiersz, { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)", backgroundColor: K.pas, paddingTop: 0, paddingBottom: Platform.OS === "ios" ? 2 : 8, paddingHorizontal: 4 }, web({ backgroundImage: "linear-gradient(180deg, #123423 0%, #081a10 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" })]}>
+    <View style={[st.wiersz, { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)", backgroundColor: K.pas, paddingTop: 0, paddingBottom: Platform.OS === "ios" ? 2 : 8, paddingHorizontal: 4 }, web({ backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.96) 0%, rgba(6,10,17,0.99) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" })]}>
       {ZAKLADKI.map(([id, ikona, nazwa]) => {
         const akt = zakladka === id;
         return (
