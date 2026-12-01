@@ -792,3 +792,30 @@ export function tydzienListy2q(s: StanGry, r: number, n: number): string[] {
   }
   return out;
 }
+
+// ——— Partia 17: status OPP i 1,5% podatku (lista 2: 107) ———
+// Ustawa o działalności pożytku publicznego: OPP może otrzymywać 1,5% podatku dochodowego (PIT) wskazane przez podatników;
+// środki przekazuje urząd skarbowy latem (lipiec–sierpień); OPP ma obowiązek publikować roczne sprawozdanie (do 15 lipca).
+type Pamiec17 = { opp?: number; spraw?: number };
+const pam17 = (s: StanGry): Pamiec17 => ((s as unknown as { _lista2r?: Pamiec17 })._lista2r ??= {});
+function maOpp(s: StanGry): boolean {
+  const k = s.kluby[s.mojKlub]; if (!k || k.poziom <= 2) return false; // kluby szczebla centralnego — zwykle spółki akcyjne
+  let h = 0; for (const c of k.nazwa) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 100 < 22; // część klubów-stowarzyszeń ma status OPP
+}
+export function tydzienListy2r(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k || !maOpp(s)) return out;
+  const p = pam17(s);
+  if (r === 0 && p.opp !== s.sezon) {
+    p.opp = s.sezon;
+    const kw = Math.round((k.pojemnosc * (k.poziom <= 4 ? 4 : 2.5) + losInt(500, 3000)) / 100) * 100;
+    k.kasa += kw;
+    out.push(`💚 Urząd skarbowy przelał środki z 1,5% podatku przekazanego przez kibiców i mieszkańców w zeznaniach PIT — ${zl(kw)} dla klubu (status organizacji pożytku publicznego).`);
+  }
+  if (r === Math.ceil(n / 2) + 2 && p.spraw !== s.sezon) {
+    p.spraw = s.sezon;
+    out.push(`📑 Klub jako OPP musi do 15 lipca opublikować roczne sprawozdanie merytoryczne i finansowe — zarząd przygotowuje dokumenty, żeby nie stracić prawa do 1,5% podatku. Warto przypomnieć kibicom o numerze KRS klubu przy rozliczeniu PIT.`);
+  }
+  return out;
+}

@@ -190,7 +190,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 {!kandydaci.length && <Text style={st.maly}>Brak kandydatów — lista zawodników bez klubu odświeży się w najbliższych dniach (albo poślij skauta po wolnych zawodników).</Text>}
                 {kandydaci.slice(0, 8).map((z) => (
                   <View key={z.id} style={[st.wiersz, { paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                    <Text style={[st.maly, { flex: 1, color: K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko} · {z.wiek} l. · ~{z.test?.min ?? "?"}–{z.test?.max ?? "?"}</Text>
+                    <Text style={[st.maly, { flex: 1, color: K.tekst }]} numberOfLines={2}>{z.poz} {z.imie} {z.nazwisko} · {z.wiek} l. · ~{z.test?.min ?? "?"}–{z.test?.max ?? "?"}{(z as { poKontuzji?: string }).poKontuzji ? ` · 🩹 po kontuzji (${(z as { poKontuzji?: string }).poKontuzji}) — wraca do gry, był w wyższej lidze` : ""}</Text>
                     <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = wezNaTesty(s, z.id); odswiez(); if (b) komunikat(b); }}>
                       <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>Na testy ›</Text>
                     </Pressable>

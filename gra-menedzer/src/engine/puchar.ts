@@ -390,6 +390,12 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   }
   const moj = { klubId: s.mojKlub, sklad: skladMoj, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
   const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+  // #155 Rotacja bramkarzy w pucharze: kluby Ekstraklasy i I ligi we wczesnych rundach często dają szansę drugiemu bramkarzowi
+  if (p.faza === "glowny" && p.runda <= 2 && (s.kluby[rywalId]?.poziom ?? 9) <= 2 && szansa(0.55)) {
+    const bramkarze = s.kluby[rywalId].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "BR" && z.kontuzja === 0 && z.zawieszenie === 0).sort((a, b) => b.umiej - a.umiej);
+    const i1 = ryw.sklad.indexOf(bramkarze[0]?.id ?? "");
+    if (bramkarze[1] && i1 >= 0) { ryw.sklad = [...ryw.sklad]; ryw.sklad[i1] = bramkarze[1].id; wiadomosc(s, `🧤 ${s.kluby[rywalId].nazwa} rotuje w pucharze: w bramce zagra ${bramkarze[1].imie} ${bramkarze[1].nazwisko}, numer dwa — pucharowa szansa dla rezerwowego bramkarza.`); }
+  }
   // Regulamin PZPN: żółte kartki w Pucharze Polski nie sumują się z ligowymi (osobna ewidencja rozgrywek pucharowych).
   const kartkiPrzed = new Map<string, [number, number]>();
   for (const id of [...(s.kluby[moj.klubId]?.zawodnicy ?? []), ...(s.kluby[ryw.klubId]?.zawodnicy ?? [])]) { const z0 = s.zawodnicy[id]; if (z0) kartkiPrzed.set(id, [z0.kartki, z0.zawieszenie]); }
