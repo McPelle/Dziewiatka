@@ -88,10 +88,10 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshStandardMaterial({ color: [0xc8102e, 0x1e3d8f, 0xf2c230, 0x0d8a4a, 0x222222][i] })); m.position.set(-0.35 + i * 0.14, 1.27, -0.62); scena.add(m); }
     // trener (garnitur) i rzecznik klubu — siedzą za stołem
     const siedz = (p: Postac) => { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); p.g.position.y = -0.38; };
-    const trener = stworzPostac({ koszulka: "#1d2536", dodatek: "#e8e8e8", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
+    const trener = stworzPostac({ koszulka: "#1d2536", dodatek: "#e8e8e8", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity" });
     trener.g.position.set(-0.75, 0.3, -1.65); scena.add(trener.g); siedz(trener);
     const krawat = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.02), new THREE.MeshStandardMaterial({ color: k1 })); krawat.position.set(0, 0.45, 0.16); trener.tulow.add(krawat);
-    const rzecznik = stworzPostac({ koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
+    const rzecznik = stworzPostac({ koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity" });
     rzecznik.g.position.set(0.75, 0.3, -1.65); scena.add(rzecznik.g); siedz(rzecznik);
     // dziennikarze (rzędy krzeseł), aparaty, kamery TV na statywach
     const dzienn: { p: Postac; aparat: THREE.Mesh; lampa: THREE.PointLight }[] = [];
@@ -99,7 +99,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     const ilu = lekka ? 8 : 14;
     for (let i = 0; i < ilu; i++) {
       const rz = Math.floor(i / 5), kol = i % 5;
-      const p = stworzPostac({ koszulka: ubrania[i % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity", model: true, cywil: true });
+      const p = stworzPostac({ koszulka: ubrania[i % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity" });
       p.g.position.set(-2.6 + kol * 1.3 + (rz % 2) * 0.4, 0, 1.6 + rz * 1.3); p.g.rotation.y = Math.PI; siedz(p); scena.add(p.g);
       const krzeslo = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x8c1d1d })); krzeslo.position.set(p.g.position.x, 0.48, p.g.position.z + 0.05); scena.add(krzeslo);
       const aparat = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.1), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 }));

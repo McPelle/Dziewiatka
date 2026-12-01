@@ -1,4 +1,6 @@
 import { IKONY_MENU } from "./src/ui/zasoby/ikonyMenu";
+import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./src/ui/zasoby/logo";
+import { EkranLadowania } from "./src/ui/EkranLadowania";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Image, PanResponder, Platform, Pressable, SafeAreaView, Text, View } from "react-native";
@@ -94,7 +96,7 @@ export default function App() {
     } else setEkran("menu");
   };
 
-  if (laduje && ekran !== "menu") return <View style={[st.ekran, { justifyContent: "center" }]}><ActivityIndicator color={K.akcent} /></View>;
+  if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (wczytywanie) return <EkranWczytywania />;
 
   return (
@@ -133,8 +135,8 @@ function EkranWczytywania() {
   return (
     <View style={{ flex: 1, backgroundColor: K.murawa, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
       <MurawaTlo pasy={14} mocne />
-      <HerbGry rozmiar={150} />
-      <Text style={{ color: "#fff", fontWeight: "900", fontSize: 30, letterSpacing: 2, marginTop: 14, fontFamily: CZCIONKA }}>DZIEWIĄTKA</Text>
+      <Image source={{ uri: LOGO_TARCZA }} style={{ width: 130, height: 130 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
+      <Image source={{ uri: LOGO_NAPIS }} style={{ width: 280, height: 280 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 10 }} resizeMode="contain" />
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 16 }}>
         <ActivityIndicator color={K.akcent} />
         <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, marginLeft: 10, fontWeight: "700", fontFamily: CZCIONKA }}>Wczytywanie…</Text>

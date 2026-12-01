@@ -1,4 +1,4 @@
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { mojaLiga } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { HerbGry, PlakietkaBeta } from "./Grafika";
@@ -6,6 +6,7 @@ import { Herb } from "./Herb";
 import { TloStadion } from "./TloStadion";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { Stadion3DMenu } from "./three/Stadion3DMenu";
+import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./zasoby/logo";
 import { Biuro3D } from "./three/Biuro3D";
 import type { Klub } from "../engine/types";
 
@@ -41,13 +42,9 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{Platform.OS === "web" ? (stan && biuro ? <Biuro3D s={stan} klub={klub!} /> : <Stadion3DMenu s={stan} klub={stan ? klub! : KLUB_DEMO} />) : <TloStadion />}</View>
         <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(4,12,8,0.35)" }} />
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: Platform.OS === "android" ? 20 : 0 }}>
-          <HerbGry rozmiar={150} />
-          <Text style={{ color: "#fff", fontWeight: "900", fontSize: 46, letterSpacing: 2, marginTop: 10, fontFamily: CZCIONKA, textShadowColor: "rgba(0,0,0,0.6)", textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 8 }}>DZIEWIĄTKA</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-            <View style={{ height: 1, width: 26, backgroundColor: K.akcent, opacity: 0.7 }} />
-            <Text style={{ color: K.akcent, fontSize: 12.5, fontWeight: "800", letterSpacing: 4, textTransform: "uppercase", marginHorizontal: 10, fontFamily: CZCIONKA }}>Menedżer Piłkarski</Text>
-            <View style={{ height: 1, width: 26, backgroundColor: K.akcent, opacity: 0.7 }} />
-          </View>
+          {/* logo gry (Inkscape): tarcza z „9” i napis */}
+          <Image source={{ uri: LOGO_TARCZA }} style={{ width: 132, height: 132 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
+          <Image source={{ uri: LOGO_NAPIS }} style={{ width: 300, height: 300 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 8 }} resizeMode="contain" />
           <View style={{ marginTop: 12 }}><PlakietkaBeta /></View>
         </View>
       </View>

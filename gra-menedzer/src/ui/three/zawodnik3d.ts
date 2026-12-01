@@ -28,7 +28,7 @@ export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean
       const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
       cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; md.g.add(cien);
       const uda: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], lydki: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], ramiona: [THREE.Object3D, THREE.Object3D] = [bark(-0.22), bark(0.22)];
-      md.rig.gest = { g: md.g, tulow: tul, ramiona, uda, lydki }; // gesty scen (siedzenie, ręce, pochylenie) przenoszone na kości modelu
+      // adapter gestów wyłączony do czasu dopracowania (gesty jako animacje z Blendera)
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig };
     }
   }
