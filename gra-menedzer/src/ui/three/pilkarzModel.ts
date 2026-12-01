@@ -39,6 +39,7 @@ export interface Rig {
   /** Adapter gestów: obroty „starych” stawów postaci (tułów, ramiona, uda, łydki) nakładane na kości modelu po animacji. */
   gest?: { g: THREE.Object3D; tulow: THREE.Object3D; ramiona: [THREE.Object3D, THREE.Object3D]; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D] };
   kosci: Record<string, THREE.Bone | undefined>; ost: number;
+  tempo: number; // własny rytm kroku postaci (0,9–1,12)
 }
 
 const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qg = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -183,9 +184,18 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // każda postać inna: wzrost 1,68–1,96 m i budowa (smukła ↔ krępa) z nasionka osoby
   const wz = 0.92 + ((o.seed >> 3) % 11) * 0.014, bud = 0.92 + ((o.seed >> 7) % 9) * 0.02;
   g.scale.set(wz * bud, wz, wz * (0.96 + (bud - 0.92) * 0.6));
+  // unikalna sylwetka: skale kości z nasionka (głowa, barki, klatka, brzuch, ręce, nogi) — animacje nie ruszają skali
+  { let h = o.seed * 2654435761 >>> 0; const los = (a: number, b: number) => { h = (h ^ (h << 13)) >>> 0; h = (h ^ (h >>> 17)) >>> 0; h = (h ^ (h << 5)) >>> 0; return a + (h % 1000) / 1000 * (b - a); };
+    const sk = (n: string, x: number, y: number, z: number) => { const b = korzen.getObjectByName(n); if (b) b.scale.set(x, y, z); };
+    const glowa = los(0.93, 1.07), barki = los(0.92, 1.1), brzuch = los(0.95, 1.14), nogi = los(0.96, 1.05), rece = los(0.95, 1.06);
+    sk("head", glowa, glowa * los(0.97, 1.04), glowa);
+    sk("spine_03", barki, 1, los(0.95, 1.08));
+    sk("spine_01", brzuch, 1, brzuch);
+    for (const st of ["l", "r"]) { sk("thigh_" + st, los(0.95, 1.08), nogi, los(0.95, 1.08)); sk("upperarm_" + st, los(0.94, 1.08), rece, los(0.94, 1.08)); sk("neck_01", los(0.94, 1.1), 1, los(0.94, 1.1)); }
+  }
   const kosci: Record<string, THREE.Bone | undefined> = {};
   for (const n of ["spine_01", "upperarm_l", "upperarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
-  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0 };
+  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: 0.9 + ((o.seed >> 5) % 23) / 100 };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig); } }; }
@@ -214,8 +224,9 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     const wT = Math.min(1, Math.max(0, v / 2.5)), wS = Math.min(1, Math.max(0, (v - 3.5) / 3.5));
     const ws = { stoi: 1 - wT, trucht: wT * (1 - wS), sprint: wT * wS };
     for (const [n, w] of Object.entries(ws)) { const a = r.akcje[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !a.isScheduled()) a.setEffectiveWeight(w); }
-    if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.6, Math.min(1.5, v / 3.2));
-    if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.8, Math.min(1.3, v / 6.5));
+    if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.6, Math.min(1.5, v / 3.2)) * r.tempo;
+    if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.8, Math.min(1.3, v / 6.5)) * r.tempo;
+    if (r.akcje.stoi) r.akcje.stoi.timeScale = r.tempo;
   }
   void dt; // czas animacji liczy klatkaRig() przy rysowaniu
 }

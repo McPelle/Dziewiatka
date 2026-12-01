@@ -2,7 +2,7 @@
 // (klasa B — ławeczka i barierki, Ekstraklasa — 4 trybuny + narożniki + drugi poziom), dach, maszty oświetleniowe,
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import * as THREE from "three";
-import { KIBICE_ATLAS, KIBICE_MASKA, KIBICE_N } from "./zasoby/kibice";
+import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
 import { TRAWA_TEX } from "./zasoby/trawa";
@@ -221,11 +221,11 @@ function materialKibica(): THREE.MeshLambertMaterial {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMaska = { value: maska };
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel;")
-      .replace("#include <uv_vertex>", `#include <uv_vertex>\nvMapUv.x = (vMapUv.x + aKafel) / ${KIBICE_N}.0;`);
+      .replace("#include <uv_vertex>", `#include <uv_vertex>\nfloat kx = mod(aKafel, ${KIBICE_KOL}.0), ky = floor(aKafel / ${KIBICE_KOL}.0);\nfloat ux = aKafel >= 1000.0 ? 1.0 - vMapUv.x : vMapUv.x; kx = mod(mod(aKafel, 1000.0), ${KIBICE_KOL}.0); ky = floor(mod(aKafel, 1000.0) / ${KIBICE_KOL}.0);\nvMapUv = vec2((ux + kx) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0);`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska;")
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
 #ifdef USE_INSTANCING_COLOR
-float gora = smoothstep(0.38, 0.44, vMapUv.y);
+float gora = smoothstep(0.38, 0.44, fract(vMapUv.y * ${KIBICE_WIER}.0));
 vec3 ubr = mix(vec3(0.16, 0.19, 0.26), vColor, gora);
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, mk);
 #endif`);
@@ -387,14 +387,14 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       const dol = wybrane[zi].dol, gor = wybrane[zi].gor, n = dol.length + gor.length;
       if (!n) continue;
       const im = new THREE.InstancedMesh(geoK, matK, n), baza = new Float32Array(n * 3), yaw = new Float32Array(n);
-      const kafel = new Float32Array(n); for (let i = 0; i < n; i++) kafel[i] = Math.floor(r() * KIBICE_N);
+      const kafel = new Float32Array(n); for (let i = 0; i < n; i++) kafel[i] = Math.floor(r() * KIBICE_N) + (r() < 0.5 ? 1000 : 0); // +1000 = odbicie lustrzane
       const gK = geoK.clone(); gK.setAttribute("aKafel", new THREE.InstancedBufferAttribute(kafel, 1)); im.geometry = gK;
       let k = 0;
       for (const [arr, lista] of [[z.dolne, dol], [z.gorne, gor]] as [number[], number[]][]) for (const i of lista) {
         v.set(arr[i * 3] + (r() - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (r() - 0.5) * 0.3; q.setFromAxisAngle(OS_Y, yaw[k]);
-        sc.set(1, 1, 1); v.y -= 0.05; mtx.compose(v, q, sc); im.setMatrixAt(k, mtx); im.setColorAt(k, col.set(kolory[Math.floor(r() * kolory.length)])); k++;
+        { const wz = 0.88 + r() * 0.24, sz = 0.9 + r() * 0.2; sc.set(sz, wz, 1); v.y -= 0.05 + (1 - wz) * 0.5; } mtx.compose(v, q, sc); // każdy kibic inny: wzrost i tusza im.setMatrixAt(k, mtx); im.setColorAt(k, col.set(kolory[Math.floor(r() * kolory.length)])); k++;
       }
       q.identity(); sc.set(1, 1, 1);
       const nDol = dol.length, ukryj = z.ukryj;
