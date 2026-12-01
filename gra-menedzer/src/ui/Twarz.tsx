@@ -1,10 +1,13 @@
 import { Image, View } from "react-native";
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import type { TwarzCechy } from "../engine/types";
 import { hashNazwy } from "./barwy";
 
-// Generowany awatar (oryginalny, deterministyczny z nazwiska) — NIE jest zdjęciem realnej osoby.
-export const SKORY = ["#f6d3ab", "#f0c49b", "#e4ac82", "#d49a6a", "#c08457", "#a56a3f", "#8a5230", "#6b3d22"];
-export const WLOSY = ["#14110f", "#241a12", "#3b2a1a", "#5a3d22", "#7a5a30", "#a07c3e", "#c8a86a", "#7a7a7a", "#b8b8b8", "#d9c08a"];
+// Generowany awatar — realistyczny portret wektorowy (światłocień, rysy zależne od wieku, fryzury, zarost).
+// Oryginalny, deterministyczny z nazwiska: ta sama osoba zawsze wygląda tak samo. NIE jest zdjęciem realnej osoby.
+export const SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#bd825a", "#9f6842", "#7f4f31", "#5e3922"];
+export const WLOSY = ["#16110d", "#2a1d14", "#3d2b1c", "#5b3f26", "#7c5a35", "#a27b48", "#cdb07a", "#6f6a66", "#a9a6a2", "#d8c49a"];
+const OCZY = ["#4b3424", "#5e4630", "#3c5f7d", "#5a7a5a", "#6d8aa8", "#2f2a26"];
 
 // Karnacja wg kraju (realia polskich lig: większość zawodników to Polacy i Europejczycy) — zakres indeksów SKORY.
 const AFRYKA = /Nigeria|Senegal|Ghana|Kamerun|Gwinea|Gambia|Angola|Kongo|Mali|Burkina|Wybrzeże|Uganda|Kenia|Erytrea|Komory|Zielonego|Tomasza|Mauretania|Martynika|Surinam|Dominikana|Honduras|Salwador/;
@@ -19,97 +22,125 @@ export function zakresSkory(kraj?: string): [number, number] {
 export function domyslneCechy(seed: string, kraj?: string): TwarzCechy {
   const h = hashNazwy(seed);
   const [a, b] = zakresSkory(kraj);
-  // w krajach mieszanych (np. Francja) i tak częściej jaśniejsza karnacja — rozkład ważony
   const sk = b - a >= 6 ? ((h % 10) < 6 ? h % 3 : a + (h % (b - a + 1))) : a + (h % (b - a + 1));
+  const ciemna = sk >= 5;
   return {
     skora: sk,
-    wlosy: (h >> 3) % WLOSY.length,
-    stylWlosow: (h >> 7) % 5, // 0 krótkie, 1 bardzo krótkie, 2 przedziałek, 3 łysy, 4 kręcone
-    zarost: (h >> 11) % 3 === 0 ? 1 : 0, // ~1/3 z brodą
+    wlosy: ciemna ? (h >> 3) % 2 : (h >> 3) % 7, // siwizna dochodzi z wiekiem
+    stylWlosow: (h >> 7) % 8,
+    zarost: (h >> 11) % 4, // 0 gładko, 1 kilkudniowy, 2 broda, 3 wąsy + zarost
   };
 }
 
-export const LICZBA = { skory: SKORY.length, wlosy: WLOSY.length, style: 5, zarost: 2 };
+export const LICZBA = { skory: SKORY.length, wlosy: WLOSY.length, style: 8, zarost: 4 };
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj }: {
-  seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string;
+const mix = (a: string, b: string, t: number) => {
+  const p = (x: string, i: number) => parseInt(x.replace("#", "").slice(i, i + 2), 16);
+  const c = [0, 2, 4].map((i) => Math.round(p(a, i) * (1 - t) + p(b, i) * t).toString(16).padStart(2, "0"));
+  return `#${c.join("")}`;
+};
+
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek }: {
+  seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number;
 }) {
   const R = rozmiar;
-  const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#24405a" };
+  const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
+  if (zdjecie) return <Image source={{ uri: zdjecie }} style={{ ...ramka }} resizeMode="cover" />;
 
-  if (zdjecie) {
-    return <Image source={{ uri: zdjecie }} style={{ ...ramka }} resizeMode="cover" />;
-  }
-
+  const h = hashNazwy(seed);
   const c = cechy ?? domyslneCechy(seed, kraj);
+  const lata = wiek ?? 18 + (h % 20);
   const skora = SKORY[c.skora % SKORY.length];
-  const wlosy = WLOSY[c.wlosy % WLOSY.length];
-  const styl = c.stylWlosow % 5;
-  const broda = c.zarost % 2 === 1;
-  const lysy = styl === 3;
-
-  const glowaW = R * 0.56, glowaH = R * 0.64;
-  const glowaX = (R - glowaW) / 2, glowaY = R * 0.2;
-  const ciemniej = cieniej(skora);
-
+  const cien = mix(skora, "#3a2418", 0.32), swiatlo = mix(skora, "#ffffff", 0.22), rumieniec = mix(skora, "#c4574a", 0.18);
+  let wlosy = WLOSY[c.wlosy % WLOSY.length];
+  if (lata >= 50) wlosy = mix(wlosy, "#b9b6b2", 0.75); else if (lata >= 40) wlosy = mix(wlosy, "#9d9a96", 0.35);
+  const styl = c.stylWlosow % 8;
+  // wiek zmienia twarz: junior — bez zarostu, krąglejsza twarz; z wiekiem mocniejsza szczęka, zmarszczki, siwizna, łysienie
+  const zarost = lata < 18 ? 0 : lata < 20 ? Math.min(1, c.zarost % 4) : c.zarost % 4;
+  const lysienie = (lata >= 38 && (h >> 13) % 3 === 0) || (lata >= 52 && (h >> 13) % 3 === 1);
+  if (lata >= 58) wlosy = mix(wlosy, "#e2e0dc", 0.6);
+  const oko = OCZY[c.skora >= 4 ? (h >> 5) % 2 : (h >> 5) % OCZY.length];
+  const id = `t${h % 100000}`;
+  // proporcje (siatka 100×100)
+  const mlody = lata <= 19, dojrz = Math.max(0, Math.min(1, (lata - 18) / 14));
+  const szer = 34 + ((h >> 9) % 5) + (mlody ? 1.5 : 0), szczeka = 22 + ((h >> 15) % 6) + dojrz * 3, dlug = 45 + ((h >> 17) % 5) + dojrz * 2.5;
+  const top = 22, cx = 50, oczyY = top + dlug * 0.47, nosY = top + dlug * 0.66, ustaY = top + dlug * 0.8;
+  const glowa = `M${cx - szer / 2},${top + dlug * 0.38} C${cx - szer / 2},${top + 4} ${cx + szer / 2},${top + 4} ${cx + szer / 2},${top + dlug * 0.38} C${cx + szer / 2},${top + dlug * 0.7} ${cx + szczeka / 2},${top + dlug * 0.95} ${cx},${top + dlug} C${cx - szczeka / 2},${top + dlug * 0.95} ${cx - szer / 2},${top + dlug * 0.7} ${cx - szer / 2},${top + dlug * 0.38} Z`;
+  const kark = mix(jersey, "#000000", 0.25);
+  const fryzura = () => {
+    const L = cx - szer / 2 - 1.5, P = cx + szer / 2 + 1.5, g = top - 1;
+    if (styl === 3 || (lysienie && styl !== 4)) return <Path d={`M${L},${top + 20} Q${L - 1},${top + 26} ${L + 2},${top + 30} L${L + 3},${top + 20} Z M${P},${top + 20} Q${P + 1},${top + 26} ${P - 2},${top + 30} L${P - 3},${top + 20} Z`} fill={wlosy} opacity={0.85} />;
+    const fade = styl === 1 || styl === 7;
+    const korona = styl === 4 ? `M${L - 3},${top + 18} Q${L - 5},${g - 6} ${cx},${g - 9} Q${P + 5},${g - 6} ${P + 3},${top + 18} Z`
+      : styl === 5 ? `M${L - 2},${top + 34} Q${L - 4},${g - 4} ${cx},${g - 5} Q${P + 4},${g - 4} ${P + 2},${top + 34} L${P - 1},${top + 16} Q${cx},${top + 6} ${L + 1},${top + 16} Z`
+      : styl === 6 ? `M${L},${top + 17} Q${L - 1},${g - 3} ${cx},${g - 3} Q${P + 1},${g - 3} ${P},${top + 17} Q${cx + 8},${top + 13} ${cx - 4},${top + 16} Q${cx - 10},${top + 18} ${L},${top + 17} Z`
+      : styl === 7 ? `M${cx - 6},${top + 12} Q${cx - 6},${g - 7} ${cx},${g - 8} Q${cx + 6},${g - 7} ${cx + 6},${top + 12} Z`
+      : `M${L},${top + 17} Q${L - 1},${g - (styl === 0 ? 3 : 1)} ${cx},${g - (styl === 0 ? 3 : 1)} Q${P + 1},${g - (styl === 0 ? 3 : 1)} ${P},${top + 17} Q${cx},${top + (styl === 2 ? 9 : 11)} ${L},${top + 17} Z`;
+    return (
+      <G>
+        <Path d={`M${L},${top + 17} Q${L - 1},${g} ${cx},${g} Q${P + 1},${g} ${P},${top + 17} L${P},${top + 27} L${P - 2},${top + 18} Q${cx},${top + 10} ${L + 2},${top + 18} L${L},${top + 27} Z`} fill={wlosy} opacity={fade ? 0.45 : 0.95} />
+        <Path d={korona} fill={wlosy} />
+        {styl === 4 && [0, 1, 2, 3, 4, 5].map((i) => <Circle key={i} cx={L + 2 + i * (P - L - 4) / 5} cy={g - 4 + (i % 2) * 2} r={4.2} fill={wlosy} />)}
+        {styl === 2 && <Path d={`M${cx - 6},${g + 1} L${cx - 4},${top + 13}`} stroke={mix(wlosy, "#000", 0.4)} strokeWidth={0.8} />}
+        <Path d={`M${L + 4},${g + 3} Q${cx},${g - 1} ${P - 6},${g + 4}`} stroke={mix(wlosy, "#ffffff", 0.25)} strokeWidth={1.2} fill="none" opacity={0.5} />
+      </G>
+    );
+  };
   return (
     <View style={ramka}>
-      {/* tło gradientowe (dwa pasy) */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#2b4a66" }} />
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: R * 0.5, backgroundColor: "#22384d" }} />
-      {/* koszulka / ramiona */}
-      <View style={{ position: "absolute", bottom: -R * 0.06, left: R * 0.1, right: R * 0.1, height: R * 0.42, borderTopLeftRadius: R * 0.3, borderTopRightRadius: R * 0.3, backgroundColor: jersey }} />
-      <View style={{ position: "absolute", bottom: 0, left: R * 0.4, right: R * 0.4, height: R * 0.18, backgroundColor: cieniej(jersey) }} />
-      {/* szyja */}
-      <View style={{ position: "absolute", left: R * 0.42, width: R * 0.16, top: R * 0.6, height: R * 0.2, backgroundColor: ciemniej }} />
-      {/* głowa */}
-      <View style={{ position: "absolute", left: glowaX, top: glowaY, width: glowaW, height: glowaH, borderRadius: glowaW / 2, backgroundColor: skora }} />
-      {/* uszy */}
-      <View style={{ position: "absolute", left: glowaX - R * 0.03, top: glowaY + glowaH * 0.42, width: R * 0.08, height: R * 0.12, borderRadius: R * 0.04, backgroundColor: skora }} />
-      <View style={{ position: "absolute", left: glowaX + glowaW - R * 0.05, top: glowaY + glowaH * 0.42, width: R * 0.08, height: R * 0.12, borderRadius: R * 0.04, backgroundColor: skora }} />
-      {/* włosy */}
-      {!lysy && (
-        <>
-          {/* czupryna na czubku */}
-          <View style={{ position: "absolute", left: glowaX - R * 0.02, top: glowaY - (styl === 4 ? R * 0.1 : R * 0.04), width: glowaW + R * 0.04, height: styl === 4 ? glowaH * 0.5 : glowaH * 0.36, borderTopLeftRadius: glowaW, borderTopRightRadius: glowaW, borderBottomLeftRadius: styl === 1 ? glowaW : R * 0.06, borderBottomRightRadius: styl === 1 ? glowaW : R * 0.06, backgroundColor: wlosy }} />
-          {/* loki (kręcone) */}
-          {styl === 4 && [0, 1, 2, 3, 4].map((i) => <View key={`l${i}`} style={{ position: "absolute", left: glowaX - R * 0.04 + i * (glowaW + R * 0.08) / 5, top: glowaY - R * 0.13 + (i % 2) * R * 0.03, width: R * 0.15, height: R * 0.15, borderRadius: R * 0.075, backgroundColor: wlosy }} />)}
-          {/* przedziałek */}
-          {styl === 2 && <View style={{ position: "absolute", left: glowaX + glowaW * 0.34, top: glowaY - R * 0.02, width: R * 0.03, height: glowaH * 0.2, backgroundColor: skora }} />}
-          {/* boki */}
-          {styl !== 1 && <>
-            <View style={{ position: "absolute", left: glowaX - R * 0.01, top: glowaY + glowaH * 0.14, width: R * 0.06, height: glowaH * 0.34, backgroundColor: wlosy }} />
-            <View style={{ position: "absolute", left: glowaX + glowaW - R * 0.05, top: glowaY + glowaH * 0.14, width: R * 0.06, height: glowaH * 0.34, backgroundColor: wlosy }} />
-          </>}
-        </>
-      )}
-      {/* łysy — lekka linia włosów po bokach */}
-      {lysy && <>
-        <View style={{ position: "absolute", left: glowaX, top: glowaY + glowaH * 0.34, width: R * 0.05, height: glowaH * 0.2, backgroundColor: wlosy, opacity: 0.6 }} />
-        <View style={{ position: "absolute", left: glowaX + glowaW - R * 0.05, top: glowaY + glowaH * 0.34, width: R * 0.05, height: glowaH * 0.2, backgroundColor: wlosy, opacity: 0.6 }} />
-      </>}
-      {/* brwi */}
-      <View style={{ position: "absolute", left: glowaX + glowaW * 0.2, top: glowaY + glowaH * 0.42, width: glowaW * 0.22, height: R * 0.03, borderRadius: 2, backgroundColor: wlosy }} />
-      <View style={{ position: "absolute", left: glowaX + glowaW * 0.58, top: glowaY + glowaH * 0.42, width: glowaW * 0.22, height: R * 0.03, borderRadius: 2, backgroundColor: wlosy }} />
-      {/* oczy */}
-      <View style={{ position: "absolute", left: glowaX + glowaW * 0.26, top: glowaY + glowaH * 0.5, width: R * 0.06, height: R * 0.06, borderRadius: R * 0.03, backgroundColor: "#2a2a2a" }} />
-      <View style={{ position: "absolute", left: glowaX + glowaW * 0.62, top: glowaY + glowaH * 0.5, width: R * 0.06, height: R * 0.06, borderRadius: R * 0.03, backgroundColor: "#2a2a2a" }} />
-      {/* nos */}
-      <View style={{ position: "absolute", left: glowaX + glowaW * 0.46, top: glowaY + glowaH * 0.56, width: R * 0.05, height: R * 0.1, borderRadius: R * 0.02, backgroundColor: ciemniej }} />
-      {/* broda / usta */}
-      {broda ? (
-        <View style={{ position: "absolute", left: glowaX + glowaW * 0.1, top: glowaY + glowaH * 0.64, width: glowaW * 0.8, height: glowaH * 0.34, borderBottomLeftRadius: glowaW, borderBottomRightRadius: glowaW, backgroundColor: wlosy, opacity: 0.92 }} />
-      ) : (
-        <View style={{ position: "absolute", left: glowaX + glowaW * 0.32, top: glowaY + glowaH * 0.74, width: glowaW * 0.36, height: R * 0.03, borderRadius: 2, backgroundColor: cieniej(skora) }} />
-      )}
+      <Svg width={R} height={R} viewBox="0 0 100 100">
+        <Defs>
+          <RadialGradient id={`${id}tlo`} cx="35%" cy="25%" r="85%"><Stop offset="0" stopColor="#3b5d7c" /><Stop offset="1" stopColor="#172736" /></RadialGradient>
+          <RadialGradient id={`${id}sk`} cx="38%" cy="35%" r="70%"><Stop offset="0" stopColor={swiatlo} /><Stop offset="0.55" stopColor={skora} /><Stop offset="1" stopColor={cien} /></RadialGradient>
+          <LinearGradient id={`${id}kosz`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={mix(jersey, "#ffffff", 0.18)} /><Stop offset="1" stopColor={mix(jersey, "#000000", 0.3)} /></LinearGradient>
+          <LinearGradient id={`${id}szyja`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={cien} /><Stop offset="1" stopColor={skora} /></LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}tlo)`} />
+        {/* ramiona i koszulka z kołnierzykiem */}
+        <Path d={`M8,104 Q10,78 30,74 L42,70 L58,70 L70,74 Q90,78 92,104 Z`} fill={`url(#${id}kosz)`} />
+        <Path d={`M42,70 L50,80 L58,70`} fill={kark} />
+        <Path d={`M40,70 L50,83 L60,70`} stroke={mix(jersey, "#ffffff", 0.55)} strokeWidth={1.6} fill="none" />
+        {/* szyja z cieniem pod brodą */}
+        <Path d={`M${cx - 8},${top + dlug - 6} L${cx - 9},71 Q${cx},76 ${cx + 9},71 L${cx + 8},${top + dlug - 6} Z`} fill={`url(#${id}szyja)`} />
+        {/* uszy */}
+        <Ellipse cx={cx - szer / 2 - 1} cy={oczyY + 3} rx={3.2} ry={5.5} fill={cien} />
+        <Ellipse cx={cx + szer / 2 + 1} cy={oczyY + 3} rx={3.2} ry={5.5} fill={skora} />
+        {/* głowa */}
+        <Path d={glowa} fill={`url(#${id}sk)`} />
+        {/* cień policzka (światło z lewej góry) */}
+        <Path d={`M${cx + szer / 2 - 6},${oczyY + 2} Q${cx + szer / 2 - 2},${nosY + 6} ${cx + 6},${top + dlug - 2}`} stroke={cien} strokeWidth={5} opacity={0.22} fill="none" />
+        <Ellipse cx={cx - 10} cy={nosY + 1} rx={5} ry={3} fill={rumieniec} opacity={0.35} />
+        {/* zmarszczki z wiekiem */}
+        {lata >= 33 && <Path d={`M${cx - 9},${top + 15} Q${cx},${top + 13} ${cx + 9},${top + 15}`} stroke={cien} strokeWidth={0.7} fill="none" opacity={Math.min(0.6, (lata - 30) / 40)} />}
+        {lata >= 35 && [-9, 9].map((dx) => <Path key={`w${dx}`} d={`M${cx + dx - 4},${oczyY + 3} Q${cx + dx},${oczyY + 5.2} ${cx + dx + 4},${oczyY + 3}`} stroke={cien} strokeWidth={0.7} fill="none" opacity={Math.min(0.55, (lata - 32) / 30)} />)}
+        {lata >= 45 && [[-14, -1], [14, 1]].map(([dx, k]) => <Path key={`k${dx}`} d={`M${cx + dx},${oczyY - 1} l${k * 3},-1.5 M${cx + dx},${oczyY + 0.5} l${k * 3},0.5 M${cx + dx},${oczyY + 2} l${k * 3},2`} stroke={cien} strokeWidth={0.6} opacity={0.45} />)}
+        {lata >= 55 && <Path d={`M${cx - 10},${top + 18.5} Q${cx},${top + 16.5} ${cx + 10},${top + 18.5}`} stroke={cien} strokeWidth={0.6} fill="none" opacity={0.45} />}
+        {mlody && <Ellipse cx={cx} cy={ustaY + 5} rx={szczeka / 2} ry={3} fill={swiatlo} opacity={0.25} />}
+        {lata >= 40 && <Path d={`M${cx - 7},${nosY + 3} Q${cx - 9},${ustaY - 2} ${cx - 7},${ustaY + 1} M${cx + 7},${nosY + 3} Q${cx + 9},${ustaY - 2} ${cx + 7},${ustaY + 1}`} stroke={cien} strokeWidth={0.8} fill="none" opacity={0.45} />}
+        {/* brwi */}
+        <Path d={`M${cx - 15},${oczyY - 5} Q${cx - 9},${oczyY - 8} ${cx - 3},${oczyY - 5.5}`} stroke={mix(wlosy, "#000", 0.2)} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+        <Path d={`M${cx + 3},${oczyY - 5.5} Q${cx + 9},${oczyY - 8} ${cx + 15},${oczyY - 5}`} stroke={mix(wlosy, "#000", 0.2)} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+        {/* oczy */}
+        {[-9, 9].map((dx) => (
+          <G key={dx}>
+            <Ellipse cx={cx + dx} cy={oczyY} rx={4.4} ry={2.4} fill="#f4efe9" />
+            <Circle cx={cx + dx + 0.3} cy={oczyY} r={1.9} fill={oko} />
+            <Circle cx={cx + dx + 0.3} cy={oczyY} r={0.9} fill="#120d0a" />
+            <Circle cx={cx + dx - 0.4} cy={oczyY - 0.6} r={0.45} fill="#ffffff" />
+            <Path d={`M${cx + dx - 4.6},${oczyY - 0.4} Q${cx + dx},${oczyY - 3.4} ${cx + dx + 4.6},${oczyY - 0.4}`} stroke={mix(skora, "#2a1a12", 0.6)} strokeWidth={0.9} fill="none" />
+          </G>
+        ))}
+        {/* nos */}
+        <Path d={`M${cx - 1},${oczyY + 2} Q${cx - 2},${nosY - 2} ${cx - 4},${nosY + 1} Q${cx},${nosY + 3.5} ${cx + 4},${nosY + 1}`} stroke={cien} strokeWidth={1.1} fill="none" opacity={0.8} />
+        <Ellipse cx={cx + 2} cy={nosY - 3} rx={1.6} ry={4} fill={swiatlo} opacity={0.35} />
+        {/* zarost */}
+        {zarost >= 1 && <Path d={`M${cx - szer / 2 + 3},${oczyY + 8} C${cx - szer / 2 + 3},${top + dlug * 0.82} ${cx - szczeka / 2},${top + dlug} ${cx},${top + dlug + (zarost === 2 ? 3 : 0)} C${cx + szczeka / 2},${top + dlug} ${cx + szer / 2 - 3},${top + dlug * 0.82} ${cx + szer / 2 - 3},${oczyY + 8} Q${cx},${nosY + 10} ${cx - szer / 2 + 3},${oczyY + 8} Z`} fill={wlosy} opacity={zarost === 2 ? 0.85 : 0.28} />}
+        {zarost === 3 && <Path d={`M${cx - 7},${ustaY - 3} Q${cx},${ustaY - 6} ${cx + 7},${ustaY - 3} L${cx + 6},${ustaY - 1.5} Q${cx},${ustaY - 3.5} ${cx - 6},${ustaY - 1.5} Z`} fill={wlosy} opacity={0.9} />}
+        {/* usta */}
+        <Path d={`M${cx - 6},${ustaY} Q${cx},${ustaY + 2.2} ${cx + 6},${ustaY}`} stroke={mix(skora, "#7a3a32", 0.55)} strokeWidth={1.4} strokeLinecap="round" fill="none" />
+        <Path d={`M${cx - 4},${ustaY + 1.8} Q${cx},${ustaY + 3.6} ${cx + 4},${ustaY + 1.8}`} stroke={mix(skora, "#ffffff", 0.15)} strokeWidth={1} fill="none" opacity={0.5} />
+        {fryzura()}
+      </Svg>
     </View>
   );
-}
-
-/** Przyciemnia kolor hex o ~18%. */
-function cieniej(hex: string): string {
-  const n = hex.replace("#", "");
-  if (n.length < 6) return hex;
-  const f = (i: number) => Math.max(0, Math.round(parseInt(n.slice(i, i + 2), 16) * 0.82)).toString(16).padStart(2, "0");
-  return `#${f(0)}${f(2)}${f(4)}`;
 }

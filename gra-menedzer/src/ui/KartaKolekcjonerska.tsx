@@ -63,7 +63,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
 
       {/* twarz */}
       <View style={{ position: "absolute", left: (W - 72 * f) / 2 + 6 * f, top: 16 * f }}>
-        <Twarz seed={z.id} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} jersey={jersey} kraj={z.kraj} />
+        <Twarz seed={z.id} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} jersey={jersey} kraj={z.kraj} wiek={z.wiek} />
       </View>
 
       {/* nazwisko */}

@@ -854,3 +854,28 @@ export function tydzienListy2s(s: StanGry, r: number, n: number): string[] {
   void pol;
   return out;
 }
+
+// ——— Partia 19: szkolenie młodzieży (lista 2: 161) ———
+const pam19 = (s: StanGry): { clj?: number } => ((s as unknown as { _lista2t?: { clj?: number } })._lista2t ??= {});
+/** #161 Centralna Liga Juniorów: drużyny prowadzą trenerzy z licencją UEFA Elite Youth A (wymóg PZPN dla CLJ). */
+export function tydzienListy2t(s: StanGry, r: number): string[] {
+  const k = s.kluby[s.mojKlub]; if (!k) return [];
+  const p = pam19(s);
+  if (r !== 0 || p.clj === s.sezon || (k.juniorPoziom ?? k.poziom) > 2) return [];
+  p.clj = s.sezon;
+  return [`🎓 Juniorzy grają w Centralnej Lidze Juniorów — PZPN wymaga, by trenerzy drużyn CLJ mieli licencję UEFA Elite Youth A. Akademia zgłosiła trenerów U-19 i U-17 z wymaganymi uprawnieniami (ich szkolenie i doszkalanie to koszt utrzymania akademii).`];
+}
+
+// ——— Partia 20: reprezentacje (lista 2: 8) ———
+const KRAJE_PODWOJNE: [string, string][] = [["niemieckie", "Niemiec"], ["brytyjskie", "Anglii"], ["francuskie", "Francji"], ["holenderskie", "Holandii"], ["belgijskie", "Belgii"], ["irlandzkie", "Irlandii"], ["szwedzkie", "Szwecji"], ["norweskie", "Norwegii"], ["austriackie", "Austrii"], ["kanadyjskie", "Kanady"], ["amerykańskie", "USA"]];
+/** #8 Podwójne obywatelstwo: wybór federacji (zasady FIFA — zmiana możliwa raz, gdy przed 21. r.ż. zagrał maks. 3 oficjalne mecze
+ *  pierwszej reprezentacji, żadnego w turnieju finałowym, i minęły 3 lata od ostatniego występu). */
+export function tydzienListy2u(s: StanGry, r: number, n: number): string[] {
+  const k = s.kluby[s.mojKlub]; if (!k || k.poziom > 3 || r !== Math.ceil(n / 2)) return [];
+  const p = ((s as unknown as { _lista2u?: { sez?: number } })._lista2u ??= {});
+  if (p.sez === s.sezon || !szansa(0.15)) return [];
+  const mlody = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.kraj && z.wiek <= 21 && z.potencjal >= 70).sort((a, b) => b.potencjal - a.potencjal)[0];
+  if (!mlody) return [];
+  p.sez = s.sezon; const [obyw, dop] = wybierz(KRAJE_PODWOJNE);
+  return [`🛂 ${mlody.imie} ${mlody.nazwisko} ma także obywatelstwo ${obyw} (urodził się w rodzinie emigrantów). Federacja z ${dop} pyta o jego powołanie do młodzieżowej kadry. Wybór jest ważny: wg przepisów FIFA zmienić federację można tylko raz i tylko gdy w pierwszej reprezentacji zagrał maks. 3 oficjalne mecze przed 21. urodzinami. PZPN też monitoruje jego rozwój.`];
+}
