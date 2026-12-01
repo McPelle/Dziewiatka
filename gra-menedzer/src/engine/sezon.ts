@@ -4,7 +4,7 @@ import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
-import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
+import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -401,7 +401,7 @@ export function przygotujKolejke(s: StanGry) {
     const p = poziom >= 8 ? 0.14 : poziom >= 7 ? 0.09 : 0.07; // poziom 6 = V liga
     for (const id of s.kluby[s.mojKlub].zawodnicy) if (szansa(p)) s.niedostepni[id] = losujPowod(poziom);
   }
-  sezonoweNieobecnosci(s, ileKolejek(s)); nieobecnosciListy2(s, ileKolejek(s)); przedKolejkaListy2(s); przedKolejkaListy2b(s); // żniwa, matura, wesela, praca sezonowa
+  sezonoweNieobecnosci(s, ileKolejek(s)); nieobecnosciListy2(s, ileKolejek(s)); for (const w of nieobecnosciListy2o(s, ileKolejek(s))) wiadomosc(s, w); przedKolejkaListy2(s); przedKolejkaListy2b(s); // żniwa, matura, wesela, praca sezonowa
   pzpnPrzedSkladem(s); // Extranet: badania lekarskie, ITC, potwierdzenia — niedostępni
   const zle = s.taktyka.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id) || !dostepny(s, s.zawodnicy[id]));
   if (s.taktyka.auto) {
@@ -1170,7 +1170,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
   tydzienOfert(s, r, ileKolejek(s)); // oferty pracy w trakcie sezonu, wygasanie, przecieki
-  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
+  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s)), ...tydzienListy2o(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
   for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)

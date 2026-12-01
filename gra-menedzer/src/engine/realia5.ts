@@ -647,3 +647,70 @@ export function tydzienListy2n(s: StanGry, r: number, n: number): string[] {
   if (uSiebie && rywal && p.pomoc !== s.kolejka && szansa(0.03)) { p.pomoc = s.kolejka; out.push(`🚑 Ratownicy medyczni gospodarza szybko pomogli kontuzjowanemu zawodnikowi ${dopKlubu(rywal.nazwa)} — klub gości podziękował w mediach społecznościowych.`); }
   return out;
 }
+
+// ——— Partia 14: dzień meczu, ustawa o imprezach masowych, podatki, kadra (lista 2: 59, 77, 86–89, 108, 140, 141, 151) ———
+type Pamiec14 = { imprez?: number; podatek?: number; murawa?: number; sedzia?: number; pozeg?: number; grypa?: number; kwar?: number };
+const pam14 = (s: StanGry): Pamiec14 => ((s as unknown as { _lista2o?: Pamiec14 })._lista2o ??= {});
+
+export function tydzienListy2o(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam14(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  // #86–#89 Ustawa o bezpieczeństwie imprez masowych: powyżej 1000 miejsc na stadionie mecz jest imprezą masową —
+  // zgoda wójta/burmistrza (#87), służba informacyjna i porządkowa wg liczby widzów (#88), monitoring z rejestracją (#89).
+  if (uSiebie && r <= 1 && p.imprez !== s.sezon) {
+    p.imprez = s.sezon;
+    if (k.pojemnosc > 1000) {
+      const sluzby = Math.max(10, Math.ceil((k.pojemnosc * 0.6) / 300) * 10); // rozporządzenie do ustawy: min. 10 członków służby porządkowej na każde 300 osób (prognoza ~60% pojemności)
+      const koszt = Math.round(sluzby * (k.poziom <= 2 ? 250 : 120));
+      k.kasa -= koszt;
+      out.push(`🛡 Impreza masowa (pojemność ${k.pojemnosc.toLocaleString("pl")} > 1000 miejsc): ${k.miasto ? `burmistrz/wójt (${k.miasto})` : "gmina"} wydał zgodę na sezon po opinii policji i straży pożarnej. Wymagany monitoring z rejestracją wizerunku i ${Math.round(sluzby)} osób służby informacyjnej i porządkowej — koszt ok. ${zl(koszt)} na pierwszy mecz.`);
+    } else out.push(`🏟 Stadion do 1000 miejsc — mecze nie są imprezą masową w rozumieniu ustawy; wystarczą porządkowi z klubu i zgłoszenie meczu w ${z.skrot}.`);
+  }
+  // #108 Podatek od nieruchomości za obiekt sportowy (gdy jest własnością klubu; obiekty gminne — umowa użyczenia)
+  if (r === 2 && p.podatek !== s.sezon && k.poziom <= 4) {
+    p.podatek = s.sezon; const kw = Math.round(k.pojemnosc * (k.poziom <= 2 ? 4 : 2));
+    k.kasa -= kw; out.push(`🧾 Podatek od nieruchomości za obiekty klubowe (budynki i budowle stadionu) — ${zl(kw)} za rok. Część gmin zwalnia kluby z podatku uchwałą rady; Twoja w tym roku tego nie zrobiła.`);
+  }
+  // #59 Kontrola stanu boiska przez sędziego zimą — mecz może być przełożony (decyzja sędziego przed meczem)
+  if (k.poziom >= 4 && (r === pol || r === pol + 1) && p.murawa !== s.sezon && szansa(0.25)) {
+    p.murawa = s.sezon; out.push(`❄️ Sędzia przed meczem obszedł boisko, sprawdził odbicie piłki i linie pod śniegiem. Uznał, że murawa nadaje się do gry — ale jeszcze kilka cm śniegu i spotkanie zostałoby przełożone przez Wydział Gier.`);
+  }
+  // #77 Spóźniony przyjazd sędziego — późniejszy początek meczu (regulamin: czekamy, potem zastępstwo z listy)
+  if (k.poziom >= 6 && p.sedzia !== s.sezon && szansa(0.025)) {
+    p.sedzia = s.sezon; out.push(`⏰ Sędzia utknął w korku i dotarł 25 minut po czasie. Zgodnie z regulaminem ${z.skrot} mecz zaczął się z opóźnieniem — kapitanowie podpisali adnotację w protokole.`);
+  }
+  // #151 Pożegnalny mecz legendy klubu — weteran z wieloma meczami kończy karierę
+  if (r === n - 1 && p.pozeg !== s.sezon) {
+    const leg = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.wiek >= 35 && (x.meczeKariera ?? 0) >= 250).sort((a, b) => (b.meczeKariera ?? 0) - (a.meczeKariera ?? 0))[0];
+    if (leg) {
+      p.pozeg = s.sezon; const wp = Math.round(k.pojemnosc * 0.6 * (k.poziom <= 3 ? 30 : 10));
+      k.kasa += wp; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2);
+      out.push(`👏 ${leg.imie} ${leg.nazwisko} (${leg.meczeKariera} meczów w karierze) zapowiada koniec kariery. Klub organizuje mecz pożegnalny z dawnymi kolegami — wpływy z biletów ${zl(wp)}, kibice przygotowali sektorówkę.`);
+    }
+  }
+  return out;
+}
+
+/** Przed kolejką: #140 grypa sezonowa zimą (kilku zawodników), #141 rzadka kwarantanna (choroba zakaźna w szatni). */
+export function nieobecnosciListy2o(s: StanGry, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam14(s); const r = s.kolejka; const pol = Math.ceil(n / 2);
+  const zdrowi = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && !s.niedostepni[x.id] && x.kontuzja === 0);
+  if ((r === pol || r === pol + 1 || r === pol + 2) && p.grypa !== s.sezon && zdrowi.length > 16 && szansa(0.3)) {
+    p.grypa = s.sezon; const ile = losInt(2, 4);
+    const chorzy = [...zdrowi].sort(() => Math.random() - 0.5).slice(0, ile);
+    for (const x of chorzy) { s.niedostepni[x.id] = "grypa sezonowa (gorączka)"; x.kondycja = Math.max(50, x.kondycja - 10); }
+    out.push(`🤒 Grypa w szatni: ${chorzy.map((x) => `${x.imie[0]}. ${x.nazwisko}`).join(", ")} — z gorączką, nie zagrają w tej kolejce. Lekarz zaleca szczepienia przed kolejnym sezonem.`);
+  } else if (p.kwar !== s.sezon && zdrowi.length > 18 && szansa(0.004)) {
+    p.kwar = s.sezon; const chorzy = [...zdrowi].sort(() => Math.random() - 0.5).slice(0, 3);
+    for (const x of chorzy) s.niedostepni[x.id] = "izolacja (choroba zakaźna)";
+    out.push(`🦠 Sanepid: trzech zawodników z dodatnim wynikiem testu na chorobę zakaźną — izolacja domowa, nie zagrają w tej kolejce.`);
+  }
+  void los; void wybierz; void IMIONA;
+  return out;
+}

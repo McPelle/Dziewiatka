@@ -328,6 +328,9 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     }
   }
   p.ostatniMecz = w;
+  // #80 Zmęczenie po meczu pucharowym w środku tygodnia — mniej czasu na regenerację przed ligą (dogrywka męczy mocniej)
+  { const zm = dogrywka ? 12 : 7; let ile = 0; for (const id of moj.sklad) { const z0 = s.zawodnicy[id]; if (z0) { z0.kondycja = Math.max(45, z0.kondycja - zm); ile++; } }
+    if (ile && s.kluby[s.mojKlub].poziom <= 6) wiadomosc(s, `🔋 Mecz pucharowy w tygodniu${dogrywka ? " z dogrywką" : ""} kosztował siły — wyjściowa jedenastka straciła ok. ${zm} pkt kondycji przed kolejką ligową. Rozważ rotację.`); }
   // Frekwencja pucharowa: gdy gościsz u siebie (zwłaszcza wyżej notowany rywal), przychodzi więcej kibiców.
   if (uSiebie) {
     const kd = s.kluby[s.mojKlub];
