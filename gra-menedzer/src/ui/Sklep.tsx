@@ -186,7 +186,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
           {WZORY_SZALIKA.map((w) => (
             <Pressable key={w.id} onPress={() => setSz({ ...sz, wzor: w.id as WzorSzalika })} style={[st.chip, sz.wzor === w.id && st.chipAktywny, { paddingVertical: 5 }]}>
-              <Text style={{ color: sz.wzor === w.id ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
+              <Text style={{ color: sz.wzor === w.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
             </Pressable>
           ))}
         </View>
@@ -212,7 +212,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
           {WZORY_KOSZULKI.map((w) => (
             <Pressable key={w.id} onPress={() => setKo({ ...ko, wzor: w.id as WzorKoszulki })} style={[st.chip, ko.wzor === w.id && st.chipAktywny, { paddingVertical: 5 }]}>
-              <Text style={{ color: ko.wzor === w.id ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
+              <Text style={{ color: ko.wzor === w.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
             </Pressable>
           ))}
         </View>

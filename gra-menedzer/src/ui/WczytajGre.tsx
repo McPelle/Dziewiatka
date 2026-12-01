@@ -75,7 +75,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
                 <Text style={{ color: K.szary, fontSize: 10.5, opacity: 0.8, marginTop: 1, fontFamily: CZCIONKA }}>zapisano {kiedyTekst(m.kiedy)}</Text>
               </Pressable>
               <Pressable onPress={() => wczytaj(m)} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 11, paddingHorizontal: 13, paddingVertical: 8, marginLeft: 8, opacity: pressed ? 0.9 : 1 }]}>
-                <Text style={{ color: "#15300c", fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>Wczytaj</Text>
+                <Text style={{ color: "#1d1405", fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>Wczytaj</Text>
               </Pressable>
               <Pressable onPress={() => usun(m)} style={({ pressed }) => [{ paddingHorizontal: 8, paddingVertical: 8, marginLeft: 2, opacity: pressed ? 0.6 : 1 }]}>
                 <Text style={{ color: K.czerwony, fontSize: 16, fontWeight: "900" }}>✕</Text>

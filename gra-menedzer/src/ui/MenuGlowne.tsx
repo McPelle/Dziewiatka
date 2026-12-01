@@ -55,23 +55,23 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           <Pressable onPress={naKontynuuj} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", opacity: pressed ? 0.96 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 6px 0 #9c6a07, 0 16px 30px rgba(0,0,0,0.5), 0 0 24px rgba(255,206,71,0.35), inset 0 2px 0 rgba(255,255,255,0.75)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
             <View style={{ borderRadius: 10, backgroundColor: "rgba(0,0,0,0.12)", padding: 3 }}><Herb klub={klub} rozmiar={36} /></View>
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={{ color: "#15300c", fontSize: 11.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Kontynuuj karierę</Text>
-              <Text numberOfLines={1} style={{ color: "#15300c", fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>{klub.nazwa}</Text>
-              <Text numberOfLines={1} style={{ color: "rgba(21,48,12,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>{liga?.nazwa ?? ""} · sezon {sezonMenu}{czeka ? " · wczytywanie…" : ""}</Text>
+              <Text style={{ color: "#1d1405", fontSize: 11.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Kontynuuj karierę</Text>
+              <Text numberOfLines={1} style={{ color: "#1d1405", fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>{klub.nazwa}</Text>
+              <Text numberOfLines={1} style={{ color: "rgba(29,20,5,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>{liga?.nazwa ?? ""} · sezon {sezonMenu}{czeka ? " · wczytywanie…" : ""}</Text>
             </View>
-            <Text style={{ color: "#15300c", fontSize: 24, fontWeight: "900" }}>▶</Text>
+            <Text style={{ color: "#1d1405", fontSize: 24, fontWeight: "900" }}>▶</Text>
           </Pressable>
         ) : null}
 
         <Pressable onPress={naNowa} style={({ pressed }) => [{ marginTop: stan ? 12 : 0, backgroundColor: stan ? K.karta : K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: stan ? K.liniaMocna : K.akcent, opacity: pressed ? 0.9 : 1, ...cien }]}>
           <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: stan ? K.karta2 : "rgba(0,0,0,0.12)", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: stan ? K.linia : "transparent" }}>
-            <Text style={{ fontSize: 22, color: stan ? K.akcent : "#15300c", fontWeight: "900" }}>＋</Text>
+            <Text style={{ fontSize: 22, color: stan ? K.akcent : "#1d1405", fontWeight: "900" }}>＋</Text>
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: stan ? K.tekst : "#15300c", fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Nowa kariera</Text>
-            <Text style={{ color: stan ? K.szary : "rgba(21,48,12,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>Wybierz ligę, województwo i klub</Text>
+            <Text style={{ color: stan ? K.tekst : "#1d1405", fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Nowa kariera</Text>
+            <Text style={{ color: stan ? K.szary : "rgba(29,20,5,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>Wybierz ligę, województwo i klub</Text>
           </View>
-          <Text style={{ color: stan ? K.akcent : "#15300c", fontSize: 22, fontWeight: "900" }}>›</Text>
+          <Text style={{ color: stan ? K.akcent : "#1d1405", fontSize: 22, fontWeight: "900" }}>›</Text>
         </Pressable>
 
         {/* Wczytaj grę */}

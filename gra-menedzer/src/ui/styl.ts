@@ -1,17 +1,19 @@
 import { Platform, StyleSheet } from "react-native";
 
 // Profesjonalny motyw „nocna murawa" — głęboka zieleń, subtelne linie, złoto jako akcent.
+// Motyw „noc meczowa” (przebudowa 2026): grafitowo-granatowa baza jak w menu konsolowych gier piłkarskich, karty z matowego
+// szkła nad wyrenderowanym w Blenderze stadionem, złoto dla głównych akcji, neonowa zieleń dla aktywnych elementów.
 export const K = {
-  tlo: "#06130d", // niemal czerń z zielonym tonem (premium tło)
-  pas: "#0a1c13", // subtelny pas skoszonej trawy
-  karta: "#0e2418", // wyniesiona powierzchnia (karty)
-  karta2: "#153726", // interaktywne elementy / chipy
-  linia: "rgba(255,255,255,0.07)", // delikatny podział
-  liniaMocna: "rgba(255,255,255,0.16)",
-  tekst: "#eefbf1",
-  szary: "#8fb6a1", // stonowany zielono-szary
+  tlo: "#070c14", // głęboki granat-grafit
+  pas: "#0b1420",
+  karta: "#101b2a", // szkło kart (na natywnych pełny kolor)
+  karta2: "#17263a", // chipy / małe przyciski
+  linia: "rgba(255,255,255,0.08)",
+  liniaMocna: "rgba(255,255,255,0.18)",
+  tekst: "#f1f6fc",
+  szary: "#9db0c6", // chłodny szary
   akcent: "#ffce47", // złoto (CTA, aktywne)
-  akcent2: "#36d989", // szmaragd (druga akcja / dodatnie)
+  akcent2: "#1ee68f", // neonowa zieleń (aktywne / dodatnie)
   zielony: "#3fd47f",
   czerwony: "#ff6470",
   niebieski: "#5aa9ff",
@@ -38,11 +40,18 @@ const W = Platform.OS === "web";
 /** Styl tylko dla web (gradienty/cienie CSS) — na natywnych pomijany. */
 export const web = (o: Record<string, unknown>) => (W ? (o as object) : {});
 export const G = {
-  tlo: "radial-gradient(120% 70% at 50% -10%, #1c5a37 0%, #0a2416 45%, #04100a 100%)",
-  karta: "linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.015) 38%, rgba(0,0,0,0.12) 100%)",
+  tlo: "radial-gradient(120% 70% at 50% -10%, #17324d 0%, #0a1422 45%, #05080e 100%)",
+  karta: "linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 40%, rgba(10,16,26,0.35) 100%)",
   zloto: "linear-gradient(180deg, #fff0a6 0%, #ffd54a 28%, #f2b322 62%, #d6930f 100%)",
   szklo: "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.18) 100%)",
-  ciemny: "linear-gradient(180deg, #1a4430 0%, #10301f 100%)",
+  ciemny: "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)",
+};
+import { TLO_PION, TLO_POZIOM } from "./zasoby/tloMenu";
+/** Tło ekranów: render stadionu z Blendera pod przyciemniającym gradientem (web); dopasowane do orientacji ekranu. */
+const tloObraz = () => {
+  if (!W || typeof window === "undefined") return G.tlo;
+  const poz = window.innerWidth > window.innerHeight; const u = poz ? TLO_POZIOM : TLO_PION;
+  return u ? `linear-gradient(180deg, rgba(5,8,14,0.55) 0%, rgba(5,8,14,0.82) 45%, rgba(5,8,14,0.94) 100%), url(${u})` : G.tlo;
 };
 const cienKarty = "0 14px 28px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.35)";
 const cienPrzycisku = "0 5px 0 #9c6a07, 0 12px 20px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(0,0,0,0.18)";
@@ -55,10 +64,10 @@ export const ikona3D = web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba
 export const pasek3D = web({ boxShadow: "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)" });
 
 export const st = StyleSheet.create({
-  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: G.tlo }) },
-  karta: { backgroundColor: K.karta, borderRadius: 18, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", ...cien, ...web({ backgroundImage: G.karta, boxShadow: cienKarty }) },
+  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloObraz(), backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "fixed" }) },
+  karta: { backgroundColor: K.karta, borderRadius: 16, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.72)", backgroundImage: G.karta, boxShadow: cienKarty, backdropFilter: "blur(14px) saturate(140%)", WebkitBackdropFilter: "blur(14px) saturate(140%)" }) },
   tytul: { color: K.tekst, fontSize: 21, fontWeight: "800", letterSpacing: -0.3, fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 6px rgba(0,0,0,0.5)" }) },
-  naglowek: { color: "#b8d9c5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 9, fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },
+  naglowek: { color: "#dce8f5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.8, textTransform: "uppercase", marginBottom: 10, fontFamily: CZCIONKA, borderLeftWidth: 3, borderLeftColor: "#1ee68f", paddingLeft: 8, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },
   tekst: { color: K.tekst, fontSize: 15, fontFamily: CZCIONKA },
   maly: { color: K.szary, fontSize: 13, fontFamily: CZCIONKA },
   wiersz: { flexDirection: "row", alignItems: "center" },

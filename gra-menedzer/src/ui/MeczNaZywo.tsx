@@ -204,7 +204,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
 
   const Btn = ({ t, on, akt, kol }: { t: string; on: () => void; akt?: boolean; kol?: string }) => (
     <Pressable onPress={on} style={[st.chip, { marginBottom: 6, paddingVertical: 6, paddingHorizontal: 11 }, akt && st.chipAktywny, kol ? { borderColor: kol } : null]}>
-      <Text style={{ color: akt ? "#17310f" : kol ?? K.tekst, fontSize: 12.5, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
+      <Text style={{ color: akt ? "#1d1405" : kol ?? K.tekst, fontSize: 12.5, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
     </Pressable>
   );
   const Stat = ({ et, a, b, proc }: { et: string; a: number; b: number; proc?: boolean }) => {

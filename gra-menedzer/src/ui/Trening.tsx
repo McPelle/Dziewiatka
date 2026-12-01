@@ -67,7 +67,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
                     return (
                       <Pressable key={x.klucz} disabled={auto} onPress={() => { ustawFokus(s, x.klucz as TreningT); odswiez(); }}
                         style={[st.chip, akt && st.chipAktywny]}>
-                        <Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600", fontSize: 13 }}>{x.ikona} {x.etykieta}</Text>
+                        <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 13 }}>{x.ikona} {x.etykieta}</Text>
                       </Pressable>
                     );
                   })}
@@ -92,7 +92,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
                 const akt = (s.treningIntensywnosc ?? "normalny") === i.klucz;
                 return (
                   <Pressable key={i.klucz} onPress={() => { ustawIntensywnosc(s, i.klucz); odswiez(); }} style={[st.chip, akt && st.chipAktywny]}>
-                    <Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600", fontSize: 13 }}>{i.ikona} {i.etykieta}</Text>
+                    <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 13 }}>{i.ikona} {i.etykieta}</Text>
                   </Pressable>
                 );
               })}

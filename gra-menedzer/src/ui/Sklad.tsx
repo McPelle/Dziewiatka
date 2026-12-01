@@ -102,7 +102,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {NASTAWIENIA.map(([n, opis]) => (
             <Pressable key={n} onPress={() => { t.nastawienie = n; odswiez(); }} style={[st.chip, n === t.nastawienie && st.chipAktywny]}>
-              <Text style={{ color: n === t.nastawienie ? "#17310f" : K.tekst, fontWeight: "600" }}>{opis}</Text>
+              <Text style={{ color: n === t.nastawienie ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text>
             </Pressable>
           ))}
         </View>
@@ -110,14 +110,14 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["wolne", "Wolne"], ["normalne", "Normalne"], ["szybkie", "Szybkie"]] as const).map(([n, opis]) => {
             const akt = (t.tempo ?? "normalne") === n;
-            return <Pressable key={n} onPress={() => { t.tempo = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.tempo = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Pressing</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["niski", "Niski"], ["sredni", "Średni"], ["wysoki", "Wysoki"]] as const).map(([n, opis]) => {
             const akt = (t.pressing ?? "sredni") === n;
-            return <Pressable key={n} onPress={() => { t.pressing = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.pressing = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={[st.maly, { marginTop: 2 }]}>Szybkie tempo = więcej bramek, większe zmęczenie. Wysoki pressing = więcej odbiorów, ale ryzyko z tyłu i zmęczenie.</Text>
@@ -125,28 +125,28 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["normalny", "Zbalansowany"], ["posiadanie", "Posiadanie"], ["skrzydla", "Skrzydłami"], ["dlugie", "Długie piłki"], ["kontra", "Z kontry"]] as const).map(([n, opis]) => {
             const akt = (t.stylAtaku ?? "normalny") === n;
-            return <Pressable key={n} onPress={() => { t.stylAtaku = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.stylAtaku = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Linia obrony</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["niska", "Niska (blok)"], ["normalna", "Normalna"], ["wysoka", "Wysoka (pułapka ofsajdowa)"]] as const).map(([n, opis]) => {
             const akt = (t.liniaObrony ?? "normalna") === n;
-            return <Pressable key={n} onPress={() => { t.liniaObrony = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.liniaObrony = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Szerokość</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["waska", "Wąska"], ["normalna", "Normalna"], ["szeroka", "Szeroka"]] as const).map(([n, opis]) => {
             const akt = (t.szerokosc ?? "normalna") === n;
-            return <Pressable key={n} onPress={() => { t.szerokosc = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.szerokosc = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Krycie</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["strefowe", "Strefowe"], ["za_czlowiekiem", "Za człowiekiem"]] as const).map(([n, opis]) => {
             const akt = (t.krycie ?? "strefowe") === n;
-            return <Pressable key={n} onPress={() => { t.krycie = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.krycie = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={[st.maly, { marginTop: 2 }]}>Posiadanie/kontra kontrolują mecz; wysoka linia podnosi atak, ale odkrywa tyły; szeroko = więcej miejsca z przodu i z tyłu.</Text>

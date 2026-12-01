@@ -121,7 +121,7 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
             <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 6 }}>
               {FILTRY.map((x) => (
                 <Pressable key={x.id} onPress={() => setFiltr(x.id)} style={[st.chip, filtr === x.id && st.chipAktywny]}>
-                  <Text style={{ color: filtr === x.id ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{x.nazwa}</Text>
+                  <Text style={{ color: filtr === x.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{x.nazwa}</Text>
                 </Pressable>
               ))}
             </View>

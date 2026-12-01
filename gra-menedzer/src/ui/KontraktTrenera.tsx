@@ -64,7 +64,7 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
             <Text style={[st.maly, { width: 60 }]}>Długość</Text>
             {[1, 2, 3, 4].map((n) => (
               <Pressable key={n} style={[st.przyciskMaly, lata === n && { backgroundColor: K.akcent }]} onPress={() => setLata(n)}>
-                <Text style={[st.przyciskMalyTekst, lata === n && { color: "#17310f" }]}>{n} {n === 1 ? "sez." : "sez."}</Text>
+                <Text style={[st.przyciskMalyTekst, lata === n && { color: "#1d1405" }]}>{n} {n === 1 ? "sez." : "sez."}</Text>
               </Pressable>
             ))}
           </View>

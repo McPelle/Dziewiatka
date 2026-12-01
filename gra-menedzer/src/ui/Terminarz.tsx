@@ -7,7 +7,7 @@ import { K, KOLOR_POZ, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { dec, zl } from "./format";
 
-const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#8fb6a1" : "#ff6470");
+const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#9db0c6" : "#ff6470");
 
 /** Relacja z ostatniego meczu + terminarz sezonu. */
 import { oknoFifa } from "../engine/realia5";

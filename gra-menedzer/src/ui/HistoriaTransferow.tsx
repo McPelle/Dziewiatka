@@ -60,16 +60,16 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
         {sezony.map((x) => (
           <Pressable key={x} onPress={() => setSezon(x)} style={[st.chip, x === sezon && st.chipAktywny]}>
-            <Text style={{ color: x === sezon ? "#17310f" : K.tekst, fontWeight: "700", fontSize: 12.5 }}>{x}/{String((x + 1) % 100).padStart(2, "0")}</Text>
+            <Text style={{ color: x === sezon ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 12.5 }}>{x}/{String((x + 1) % 100).padStart(2, "0")}</Text>
           </Pressable>
         ))}
       </View>
       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 6 }]}>
         {([["oba", "Oba okna"], ["L", "☀️ Lato"], ["Z", "❄️ Zima"]] as const).map(([id, n]) => (
-          <Pressable key={id} onPress={() => setOkno(id)} style={[st.chip, okno === id && st.chipAktywny]}><Text style={{ color: okno === id ? "#17310f" : K.tekst, fontWeight: "700", fontSize: 12 }}>{n}</Text></Pressable>
+          <Pressable key={id} onPress={() => setOkno(id)} style={[st.chip, okno === id && st.chipAktywny]}><Text style={{ color: okno === id ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 12 }}>{n}</Text></Pressable>
         ))}
         {FILTRY.map(([id, n]) => (
-          <Pressable key={id} onPress={() => setFiltr(id)} style={[st.chip, filtr === id && st.chipAktywny]}><Text style={{ color: filtr === id ? "#17310f" : K.tekst, fontWeight: "700", fontSize: 12 }}>{n}</Text></Pressable>
+          <Pressable key={id} onPress={() => setFiltr(id)} style={[st.chip, filtr === id && st.chipAktywny]}><Text style={{ color: filtr === id ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 12 }}>{n}</Text></Pressable>
         ))}
       </View>
 

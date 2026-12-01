@@ -246,7 +246,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                       const akt = Math.abs((s.cenaBiletu ?? 1) - v) < 0.01;
                       return (
                         <Pressable key={et} style={[st.przyciskMaly, { backgroundColor: akt ? K.akcent : K.karta }]} onPress={() => akcja(() => { s.cenaBiletu = v; return null; })}>
-                          <Text style={[st.przyciskMalyTekst, { color: akt ? "#17310f" : K.tekst }]}>{et}</Text>
+                          <Text style={[st.przyciskMalyTekst, { color: akt ? "#1d1405" : K.tekst }]}>{et}</Text>
                         </Pressable>
                       );
                     })}
@@ -257,7 +257,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                       const akt = Math.abs((s.karnety ?? 0) - v) < 0.01;
                       return (
                         <Pressable key={et} style={[st.przyciskMaly, { backgroundColor: akt ? K.akcent : K.karta }]} onPress={() => akcja(() => { s.karnety = v; return null; })}>
-                          <Text style={[st.przyciskMalyTekst, { color: akt ? "#17310f" : K.tekst }]}>{et}</Text>
+                          <Text style={[st.przyciskMalyTekst, { color: akt ? "#1d1405" : K.tekst }]}>{et}</Text>
                         </Pressable>
                       );
                     })}

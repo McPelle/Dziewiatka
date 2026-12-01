@@ -178,7 +178,7 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
   const doKlubu = (id: string) => { const p = kluby.find((q) => q.k.id === id); if (!p) return; setWyb(id); if (zoom < 2) setZoom(2.4); setSrodek([p.x, p.y]); };
   const chip = (akt: boolean, t: string, on: () => void, kolor?: string) => (
     <Pressable key={t} onPress={on} style={[st.chip, { marginBottom: 0, marginRight: 0, paddingVertical: 5, paddingHorizontal: 10 }, akt && st.chipAktywny]}>
-      <Text style={{ color: akt ? "#17310f" : K.tekst, fontSize: 11.5, fontFamily: CZCIONKA }}>{kolor && <Text style={{ color: akt ? "#17310f" : kolor }}>● </Text>}{t}</Text>
+      <Text style={{ color: akt ? "#1d1405" : K.tekst, fontSize: 11.5, fontFamily: CZCIONKA }}>{kolor && <Text style={{ color: akt ? "#1d1405" : kolor }}>● </Text>}{t}</Text>
     </Pressable>);
 
   return (
@@ -204,14 +204,14 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
           {linie.map((l, i) => <Line key={i} x1={l.a!.x} y1={l.a!.y} x2={l.b!.x} y2={l.b!.y} stroke={l.r.typ === "kosa" ? "#ff5a5a" : l.r.typ === "uklad" ? "#5aa9ff" : "#3fe08a"} strokeWidth={2.4 / skala} strokeDasharray={l.r.typ === "uklad" ? `${6 / skala},${4 / skala}` : undefined} opacity={0.9} />)}
         </Svg>
         {znaczniki.filter((z) => !z.herb).map((z) => (
-          <Pressable key={z.p.k.id} onPress={() => wybierz(z.p.k.id)} hitSlop={6} style={{ position: "absolute", left: z.sx - z.r, top: z.sy - z.r, width: z.r * 2, height: z.r * 2, borderRadius: z.r, backgroundColor: KOLOR_POZ[Math.min(8, z.p.k.poziom - 1)], borderWidth: derby.has(z.p.k.id) ? 2.2 : 1.2, borderColor: z.p.k.id === wyb ? K.akcent : derby.has(z.p.k.id) ? "#ff3b30" : "#06130d", opacity: z.p.znana ? 1 : 0.7 }} />))}
+          <Pressable key={z.p.k.id} onPress={() => wybierz(z.p.k.id)} hitSlop={6} style={{ position: "absolute", left: z.sx - z.r, top: z.sy - z.r, width: z.r * 2, height: z.r * 2, borderRadius: z.r, backgroundColor: KOLOR_POZ[Math.min(8, z.p.k.poziom - 1)], borderWidth: derby.has(z.p.k.id) ? 2.2 : 1.2, borderColor: z.p.k.id === wyb ? K.akcent : derby.has(z.p.k.id) ? "#ff3b30" : "#070c14", opacity: z.p.znana ? 1 : 0.7 }} />))}
         {znaczniki.filter((z) => z.herb).map((z) => { const mj = z.p.k.id === s.mojKlub, sel = z.p.k.id === wyb; return (
           <Pressable key={z.p.k.id} onPress={() => wybierz(z.p.k.id)} style={{ position: "absolute", left: z.sx - z.r, top: z.sy - z.r, width: z.r * 2, height: z.r * 2, borderRadius: z.r, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(6,19,13,0.78)", borderWidth: mj || sel ? 2 : 1.5, borderColor: mj ? K.akcent : sel ? "#ffffff" : derby.has(z.p.k.id) ? "#ff3b30" : KOLOR_POZ[Math.min(8, z.p.k.poziom - 1)] }}>
             <Herb klub={z.p.k} rozmiar={z.r * 1.45} />
           </Pressable>); })}
         {podpisy.map(({ z, x, y, t }) => { const mj = z.p.k.id === s.mojKlub; return (
           <View key={`p${z.p.k.id}`} pointerEvents="none" style={{ position: "absolute", left: x, top: y, height: 15, paddingHorizontal: 4, borderRadius: 4, justifyContent: "center", backgroundColor: mj ? "rgba(255,206,71,0.92)" : "rgba(6,19,13,0.72)" }}>
-            <Text numberOfLines={1} style={{ color: mj ? "#17310f" : z.p.liga === mojaLiga ? "#ffffff" : "#cfe3d8", fontSize: 10, fontWeight: mj || z.p.liga === mojaLiga ? "800" : "500", fontFamily: CZCIONKA }}>{t}</Text>
+            <Text numberOfLines={1} style={{ color: mj ? "#1d1405" : z.p.liga === mojaLiga ? "#ffffff" : "#cfe3d8", fontSize: 10, fontWeight: mj || z.p.liga === mojaLiga ? "800" : "500", fontFamily: CZCIONKA }}>{t}</Text>
           </View>); })}
         {/* skala, róża, przybliżenie */}
         <View pointerEvents="none" style={{ position: "absolute", left: 10, bottom: 10 }}>

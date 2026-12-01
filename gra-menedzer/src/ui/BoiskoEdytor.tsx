@@ -108,7 +108,7 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
             </View>
           </View>
           <Pressable onPress={onClose} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 9, opacity: pressed ? 0.9 : 1 }]}>
-            <Text style={{ color: "#15300c", fontWeight: "900", fontSize: 14, fontFamily: CZCIONKA }}>Gotowe</Text>
+            <Text style={{ color: "#1d1405", fontWeight: "900", fontSize: 14, fontFamily: CZCIONKA }}>Gotowe</Text>
           </Pressable>
         </View>
 
@@ -124,7 +124,7 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
             return (
               <Pressable key={nazwa} onPress={() => { setFormacja(nazwa); const re = przydzielSloty(s, t.sklad, nazwa).map((r) => r.id); setUstaw(re); setWybrany(null); t.formacja = nazwa; t.sklad = re.filter(Boolean) as string[]; t.reczneSloty = false; odswiez(); }}
                 style={{ backgroundColor: akt ? K.akcent : K.karta2, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 7, marginRight: 8, borderWidth: 1, borderColor: akt ? K.akcent : K.linia }}>
-                <Text style={{ color: akt ? "#15300c" : K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>{nazwa}</Text>
+                <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>{nazwa}</Text>
               </Pressable>
             );
           })}

@@ -304,7 +304,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                             else { const b = ustawTreningIndywidualny(s, z.id, k); if (b) komunikat(b); }
                             odswiez();
                           }}>
-                            <Text style={{ color: akt ? "#17310f" : K.tekst, fontWeight: "600", fontSize: 12 }}>{ETYKIETA_ATRYB[k]}</Text>
+                            <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 12 }}>{ETYKIETA_ATRYB[k]}</Text>
                           </Pressable>
                         );
                       })}
@@ -403,7 +403,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                         const wybrana = akt?.kod === r.kod;
                         return (
                           <Pressable key={r.kod} onPress={() => { s.taktyka.role = { ...(s.taktyka.role ?? {}), [z.id]: r.kod }; odswiez(); }} style={[st.chip, wybrana && st.chipAktywny]}>
-                            <Text style={{ color: wybrana ? "#17310f" : K.tekst, fontWeight: "600", fontSize: 12 }}>{r.nazwa}</Text>
+                            <Text style={{ color: wybrana ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 12 }}>{r.nazwa}</Text>
                           </Pressable>
                         );
                       })}

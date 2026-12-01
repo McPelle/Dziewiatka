@@ -175,20 +175,19 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
   const kol = Math.min(ile, (s.kolejka ?? 0) + 1);
   const mot = koloryMotywu(s.kluby[s.mojKlub]?.nazwa ?? "");
   return (
-    <View style={[st.wiersz, { paddingHorizontal: 12, paddingTop: Platform.OS === "android" ? 32 : 8, paddingBottom: 10, backgroundColor: mot.tlo, borderBottomWidth: 2, borderBottomColor: mot.akcent, overflow: "hidden", ...cien, ...web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 45%, rgba(0,0,0,0.35) 100%)", boxShadow: `0 6px 18px rgba(0,0,0,0.55), 0 2px 12px ${mot.akcent}55` }) }]}>
-      <MurawaTlo pasy={14} />
+    <View style={[st.wiersz, { paddingHorizontal: 12, paddingTop: Platform.OS === "android" ? 32 : 9, paddingBottom: 10, backgroundColor: K.tlo, borderBottomWidth: 2, borderBottomColor: mot.akcent, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}ee 0%, ${mot.tlo}88 22%, rgba(8,13,22,0.94) 48%, rgba(6,10,17,0.98) 100%)`, boxShadow: `0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 ${mot.akcent}55`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }) }]}>
       <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", marginRight: 2 }}>‹</Text>
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
       </Pressable>
-      <View style={{ borderRadius: 11, borderWidth: 1.5, borderColor: "rgba(255,206,71,0.5)", padding: 2, backgroundColor: "rgba(0,0,0,0.18)" }}>
-        <Herb klub={klub} rozmiar={30} />
+      <View style={{ borderRadius: 12, padding: 3, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)", ...web({ boxShadow: `0 0 16px ${mot.akcent}55` }) }}>
+        <Herb klub={klub} rozmiar={36} />
       </View>
       <View style={{ flex: 1, marginLeft: 10 }}>
-        <Text numberOfLines={1} style={{ color: "#fff", fontWeight: "900", fontSize: 16, letterSpacing: 0.2, fontFamily: CZCIONKA }}>{klub.nazwa}</Text>
+        <Text numberOfLines={1} style={{ color: "#fff", fontWeight: "900", fontSize: 17, letterSpacing: 0.3, textTransform: "uppercase", fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 8px rgba(0,0,0,0.7)" }) }}>{klub.nazwa}</Text>
         <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.72)", fontSize: 11, fontWeight: "700", marginTop: 1, fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"} · kolejka {kol}/{ile} · sezon {s.sezon}</Text>
       </View>
-      <View style={{ alignItems: "flex-end", marginRight: 10 }}>
+      <View style={{ alignItems: "flex-end", marginRight: 10, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: "rgba(255,206,71,0.10)", borderWidth: 1, borderColor: "rgba(255,206,71,0.35)" }}>
         <AnimLiczba wartosc={klub.kasa} format={zl} style={{ color: K.akcent, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA }} />
         <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 9.5, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Budżet</Text>
       </View>

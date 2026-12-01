@@ -33,7 +33,7 @@ const SORT_OPCJE: [string, string][] = [["ovr", "OVR"], ["pot", "Potencjał"], [
 function FChip({ akt, label, onPress }: { akt: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[st.chip, { paddingVertical: 5, paddingHorizontal: 10, marginRight: 6, marginBottom: 6 }, akt && st.chipAktywny]}>
-      <Text style={{ color: akt ? "#15300c" : K.tekst, fontWeight: "700", fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 12 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -272,7 +272,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         {zrodlo === "kluby" && (
           <Pressable onPress={() => setTylkoWygasa((v) => !v)} style={[st.wiersz, { alignItems: "center", marginTop: 4 }]}>
             <View style={{ width: 18, height: 18, borderRadius: 4, borderWidth: 2, borderColor: tylkoWygasa ? K.akcent : K.linia, backgroundColor: tylkoWygasa ? K.akcent : "transparent", marginRight: 8, alignItems: "center", justifyContent: "center" }}>
-              {tylkoWygasa && <Text style={{ color: "#15300c", fontWeight: "900", fontSize: 12 }}>✓</Text>}
+              {tylkoWygasa && <Text style={{ color: "#1d1405", fontWeight: "900", fontSize: 12 }}>✓</Text>}
             </View>
             <Text style={st.maly}>Tylko z wygasającym kontraktem (tani/okazje)</Text>
           </Pressable>

@@ -18,7 +18,7 @@ export function Odtwarzacz({ kompakt }: { kompakt?: boolean }) {
   const a = aktualny(); const wl = muzykaWlaczona() && gra();
   const Btn = ({ t, onP, akt }: { t: string; onP: () => void; akt?: boolean }) => (
     <Pressable onPress={onP} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: akt ? K.akcent : K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}>
-      <Text style={{ fontSize: 18, color: akt ? "#17310f" : K.tekst }}>{t}</Text>
+      <Text style={{ fontSize: 18, color: akt ? "#1d1405" : K.tekst }}>{t}</Text>
     </Pressable>
   );
   return (

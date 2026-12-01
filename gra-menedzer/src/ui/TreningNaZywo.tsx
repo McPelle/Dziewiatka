@@ -77,25 +77,25 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
             {ses.bloki.map((b, i) => (
               <View key={i} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, i === blok && !koniec && st.chipAktywny, i < blok || koniec ? { opacity: 0.5 } : null]}>
-                <Text style={{ color: i === blok && !koniec ? "#17310f" : K.tekst, fontSize: 11.5, fontWeight: "700" }}>{i < blok || koniec ? "✓ " : ""}{CWICZENIA[b].ikona} {CWICZENIA[b].nazwa}</Text>
+                <Text style={{ color: i === blok && !koniec ? "#1d1405" : K.tekst, fontSize: 11.5, fontWeight: "700" }}>{i < blok || koniec ? "✓ " : ""}{CWICZENIA[b].ikona} {CWICZENIA[b].nazwa}</Text>
               </View>))}
           </View>
           {!koniec && (<>
             <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
-              {[0, 1, 2, 4].map((v) => <Pressable key={v} onPress={() => setPr(v)} style={[st.chip, { marginBottom: 0 }, pr === v && st.chipAktywny]}><Text style={{ color: pr === v ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{v === 0 ? "⏸ Pauza" : `${v}×`}</Text></Pressable>)}
+              {[0, 1, 2, 4].map((v) => <Pressable key={v} onPress={() => setPr(v)} style={[st.chip, { marginBottom: 0 }, pr === v && st.chipAktywny]}><Text style={{ color: pr === v ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{v === 0 ? "⏸ Pauza" : `${v}×`}</Text></Pressable>)}
               <Pressable onPress={() => { if (blok + 1 >= ses.bloki.length) setKoniec(true); else { setBlok(blok + 1); setPostep(0); } }} style={[st.chip, { marginBottom: 0 }]}><Text style={{ color: K.tekst, fontSize: 12 }}>⏭ Następne ćwiczenie</Text></Pressable>
             </View>
             <Text style={[st.naglowek, { marginTop: 10 }]}>Intensywność</Text>
-            <View style={[st.wiersz, { gap: 6 }]}>{INTENSYWNOSCI.map(([i, n]) => <Pressable key={i} onPress={() => { ses.intens = i; dopisz(`⚙ Intensywność: ${n}`); powiedz(i === "intensywny" ? "Podkręcamy tempo, panowie! Szybciej!" : i === "lekki" ? "Spokojnie, dziś lżej — jakość, nie ilość." : "Normalne tempo, skupienie."); odsw(); }} style={[st.chip, { marginBottom: 0 }, ses.intens === i && st.chipAktywny]}><Text style={{ color: ses.intens === i ? "#17310f" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
+            <View style={[st.wiersz, { gap: 6 }]}>{INTENSYWNOSCI.map(([i, n]) => <Pressable key={i} onPress={() => { ses.intens = i; dopisz(`⚙ Intensywność: ${n}`); powiedz(i === "intensywny" ? "Podkręcamy tempo, panowie! Szybciej!" : i === "lekki" ? "Spokojnie, dziś lżej — jakość, nie ilość." : "Normalne tempo, skupienie."); odsw(); }} style={[st.chip, { marginBottom: 0 }, ses.intens === i && st.chipAktywny]}><Text style={{ color: ses.intens === i ? "#1d1405" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
             <Text style={[st.naglowek, { marginTop: 10 }]}>Zmień bieżące ćwiczenie</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>{(Object.keys(CWICZENIA) as Cwiczenie[]).map((c) => <Pressable key={c} onPress={() => { ses.bloki[blok] = c; dopisz(`🔁 Zmiana: ${CWICZENIA[c].nazwa}`); odsw(); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, cw === c && st.chipAktywny]}><Text style={{ color: cw === c ? "#17310f" : K.tekst, fontSize: 11.5 }}>{CWICZENIA[c].ikona} {CWICZENIA[c].nazwa}</Text></Pressable>)}</View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>{(Object.keys(CWICZENIA) as Cwiczenie[]).map((c) => <Pressable key={c} onPress={() => { ses.bloki[blok] = c; dopisz(`🔁 Zmiana: ${CWICZENIA[c].nazwa}`); odsw(); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, cw === c && st.chipAktywny]}><Text style={{ color: cw === c ? "#1d1405" : K.tekst, fontSize: 11.5 }}>{CWICZENIA[c].ikona} {CWICZENIA[c].nazwa}</Text></Pressable>)}</View>
           </>)}
           {/* zawodnicy: pochwała / upomnienie / indywidualna praca */}
           <Text style={[st.naglowek, { marginTop: 10 }]}>Zawodnicy na zajęciach ({naBoisku.length})</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
             {obecni.map((id) => { const z = s.zawodnicy[id]; const zdj = ses.zdjeci.includes(id); return (
               <Pressable key={id} onPress={() => setWybrany(wybrany === id ? null : id)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, wybrany === id && st.chipAktywny, zdj && { opacity: 0.4 }]}>
-                <Text style={{ color: wybrany === id ? "#17310f" : K.tekst, fontSize: 11.5 }}>{ses.wyroznieni.includes(id) ? "🎯 " : ""}{z?.numer} {z?.nazwisko}{zdj ? " ✖" : ""}</Text>
+                <Text style={{ color: wybrany === id ? "#1d1405" : K.tekst, fontSize: 11.5 }}>{ses.wyroznieni.includes(id) ? "🎯 " : ""}{z?.numer} {z?.nazwisko}{zdj ? " ✖" : ""}</Text>
               </Pressable>); })}
           </View>
           {wybrany && (

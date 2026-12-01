@@ -118,7 +118,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
                 {prowadzone.map((id) => (
                   <Pressable key={id} onPress={() => setKlubId(id)} style={[st.chip, id === klub.id && st.chipAktywny]}>
-                    <Text style={{ color: id === klub.id ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{s.kluby[id]?.nazwa}</Text>
+                    <Text style={{ color: id === klub.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{s.kluby[id]?.nazwa}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -165,7 +165,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
               <View style={{ flexDirection: "row", marginBottom: 4 }}>
                 {(["mecze", "gole"] as const).map((m) => (
                   <Pressable key={m} onPress={() => setMiara(m)} style={[st.chip, miara === m && st.chipAktywny]}>
-                    <Text style={{ color: miara === m ? "#17310f" : K.tekst, fontSize: 12, fontWeight: "700" }}>{m === "mecze" ? "Najwięcej meczów" : "Najwięcej goli"}</Text>
+                    <Text style={{ color: miara === m ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{m === "mecze" ? "Najwięcej meczów" : "Najwięcej goli"}</Text>
                   </Pressable>
                 ))}
               </View>

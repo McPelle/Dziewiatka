@@ -34,7 +34,7 @@ import { WidokKlubu } from "./WidokKlubu";
 import { Herb } from "./Herb";
 import { Twarz } from "./Twarz";
 import { wybierzZdjecie } from "./zdjecie";
-import { K, pasek3D, st } from "./styl";
+import { K, pasek3D, st, web, CZCIONKA } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -183,7 +183,22 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         })()}
         {s.koniecSezonu ? (
           <Text style={st.tekst}>Zajęliście {miejsce}. miejsce ({wiersz.pkt} pkt).</Text>
-        ) : rywalId ? (
+        ) : rywalId ? (<>
+          {/* zapowiedź jak w transmisji: gospodarz — VS — gość */}
+          {(() => { const dom = s.kluby[para![0]], gosc = s.kluby[para![1]]; const blok = (k: typeof dom, moj: boolean) => (
+            <View style={{ flex: 1, alignItems: "center" }}>
+              <View style={{ padding: 6, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: moj ? "rgba(30,230,143,0.6)" : "rgba(255,255,255,0.14)", ...web({ boxShadow: moj ? "0 0 18px rgba(30,230,143,0.35)" : "0 6px 16px rgba(0,0,0,0.4)" }) }}><Herb klub={k} rozmiar={62} /></View>
+              <Text numberOfLines={2} style={{ color: K.tekst, fontWeight: "900", fontSize: 13.5, textAlign: "center", marginTop: 6, textTransform: "uppercase", letterSpacing: 0.3, fontFamily: CZCIONKA }}>{k.nazwa}</Text>
+            </View>);
+            return (
+              <View style={[st.wiersz, { alignItems: "center", marginTop: 4, marginBottom: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.25)", ...web({ backgroundImage: "radial-gradient(80% 120% at 50% 50%, rgba(255,206,71,0.10) 0%, rgba(0,0,0,0) 60%)" }) }]}>
+                {blok(dom, dom.id === s.mojKlub)}
+                <View style={{ alignItems: "center", paddingHorizontal: 6 }}>
+                  <Text style={{ color: K.akcent, fontSize: 26, fontWeight: "900", fontStyle: "italic", fontFamily: CZCIONKA, ...web({ textShadow: "0 0 14px rgba(255,206,71,0.5)" }) }}>VS</Text>
+                </View>
+                {blok(gosc, gosc.id === s.mojKlub)}
+              </View>);
+          })()}
           <View style={st.wiersz}>
             <Herb klub={s.kluby[rywalId]} />
             <View style={{ marginLeft: 10, flex: 1 }}>
@@ -243,7 +258,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               })()}
             </View>
           </View>
-        ) : (
+        </>) : (
           <Text style={st.tekst}>W tej kolejce pauzujecie.</Text>
         )}
         {niedostepni.length > 0 && !s.koniecSezonu && (

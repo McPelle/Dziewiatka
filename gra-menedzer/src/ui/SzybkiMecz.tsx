@@ -71,11 +71,11 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
         <Pressable disabled={!dom || !gosc} onPress={start} style={[st.przycisk, { opacity: dom && gosc ? 1 : 0.4 }]}><Text style={st.przyciskTekst}>▶ Graj mecz</Text></Pressable>
         <Text style={[st.naglowek, { marginTop: 12 }]}>Region (województwo / podokręg)</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
-          {SCIEZKI.map((x, i) => x.nazwa).map((n, i) => <Pressable key={i} onPress={() => { setRegion(i); setLiga(0); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, region === i && st.chipAktywny]}><Text style={{ color: region === i ? "#17310f" : K.tekst, fontSize: 10.5 }}>{n}</Text></Pressable>)}
+          {SCIEZKI.map((x, i) => x.nazwa).map((n, i) => <Pressable key={i} onPress={() => { setRegion(i); setLiga(0); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, region === i && st.chipAktywny]}><Text style={{ color: region === i ? "#1d1405" : K.tekst, fontSize: 10.5 }}>{n}</Text></Pressable>)}
         </View>
         <TextInput value={szukaj} onChangeText={setSzukaj} placeholder="Szukaj klubu lub miasta…" placeholderTextColor={K.szary} style={{ backgroundColor: K.karta, color: K.tekst, borderRadius: 10, padding: 10, marginTop: 12, borderWidth: 1, borderColor: K.linia }} />
         {!szukaj && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
-          {s.ligi.map((l, i) => <Pressable key={i} onPress={() => setLiga(i)} style={[st.chip, { marginBottom: 0 }, liga === i && st.chipAktywny]}><Text style={{ color: liga === i ? "#17310f" : K.tekst, fontSize: 11.5 }}>{l.nazwa}</Text></Pressable>)}
+          {s.ligi.map((l, i) => <Pressable key={i} onPress={() => setLiga(i)} style={[st.chip, { marginBottom: 0 }, liga === i && st.chipAktywny]}><Text style={{ color: liga === i ? "#1d1405" : K.tekst, fontSize: 11.5 }}>{l.nazwa}</Text></Pressable>)}
         </View>}
         {kluby.map((k) => (
           <Pressable key={k.id} onPress={() => wybierz(k.id)} style={[st.wiersz, { gap: 10, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: k.id === dom || k.id === gosc ? "rgba(255,206,71,0.12)" : "transparent" }]}>

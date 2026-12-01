@@ -3,7 +3,7 @@ import type { GraczXI, Pozycja } from "../engine/types";
 import { K } from "./styl";
 import { dec } from "./format";
 
-const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#8fb6a1" : "#ff6470");
+const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#9db0c6" : "#ff6470");
 // y (% od góry) dla każdej linii — atak u góry, bramkarz na dole.
 const LINIA_Y: Record<Pozycja, number> = { NAP: 13, POM: 38, OBR: 64, BR: 87 };
 const KOLOR_POZ: Record<Pozycja, string> = { BR: "#ffce47", OBR: "#5aa9ff", POM: "#3fd47f", NAP: "#ff6470" };

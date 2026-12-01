@@ -35,7 +35,7 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 10 }]}>
               {WIDOKI.map(([w, etk]) => (
                 <Pressable key={w} onPress={() => setWidok(w)} style={[st.chip, w === widok && st.chipAktywny]}>
-                  <Text style={{ color: w === widok ? "#17310f" : K.tekst, fontWeight: "700", fontSize: 13 }}>{etk}</Text>
+                  <Text style={{ color: w === widok ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 13 }}>{etk}</Text>
                 </Pressable>
               ))}
             </View>

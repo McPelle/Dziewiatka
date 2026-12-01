@@ -93,7 +93,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                     </View>))}
                   <Text style={[st.maly, { marginTop: 6 }]}>Ucz się języka (kurs {zl(kosztKursuTrenera(k.poziom))}/tydz., szybciej, gdy masz w kadrze zawodników mówiących tym językiem). Im lepiej znasz język zawodnika, tym lepiej rozumie Twoje odprawy i rozmowy.</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
-                    {JEZYKI_DO_NAUKI.map((j) => <Pressable key={j} onPress={() => { s.naukaJezykaTrenera = s.naukaJezykaTrenera === j ? undefined : j; jezykiTrenera(s); odswiez(); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, s.naukaJezykaTrenera === j && st.chipAktywny]}><Text style={{ color: s.naukaJezykaTrenera === j ? "#17310f" : K.tekst, fontSize: 11.5 }}>{NAZWA_JEZYKA[j]}{obcy.some((z) => jezykZawodnika(z!) === j) ? " ★" : ""}</Text></Pressable>)}
+                    {JEZYKI_DO_NAUKI.map((j) => <Pressable key={j} onPress={() => { s.naukaJezykaTrenera = s.naukaJezykaTrenera === j ? undefined : j; jezykiTrenera(s); odswiez(); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, s.naukaJezykaTrenera === j && st.chipAktywny]}><Text style={{ color: s.naukaJezykaTrenera === j ? "#1d1405" : K.tekst, fontSize: 11.5 }}>{NAZWA_JEZYKA[j]}{obcy.some((z) => jezykZawodnika(z!) === j) ? " ★" : ""}</Text></Pressable>)}
                   </View>
                   <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>★ — język, którym mówi ktoś z Twojej kadry. Jeden kurs naraz; dotknij ponownie, by przerwać.</Text>
                 </View>
