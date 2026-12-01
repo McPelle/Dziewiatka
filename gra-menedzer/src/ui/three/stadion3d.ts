@@ -6,6 +6,7 @@ import { KIBICE_ATLAS, KIBICE_MASKA, KIBICE_N } from "./zasoby/kibice";
 import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
 import { TRAWA_TEX } from "./zasoby/trawa";
+import { BETON_TEX, BLACHA_TEX } from "./zasoby/konstrukcje";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
@@ -305,17 +306,24 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const matTryb = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
   // rzędy krzesełek z Blendera nakładane w shaderze na skośne płaszczyzny trybun (bez UV): u wzdłuż trybuny, v wzdłuż wysokości
   { const tk = new THREE.TextureLoader().load(KRZESLA_TEX); tk.wrapS = tk.wrapT = THREE.RepeatWrapping; tk.anisotropy = 4;
+    const tb = new THREE.TextureLoader().load(BETON_TEX); tb.wrapS = tb.wrapT = THREE.RepeatWrapping;
+    const tm = new THREE.TextureLoader().load(BLACHA_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping;
     matTryb.onBeforeCompile = (sh) => {
-      sh.uniforms.uKrz = { value: tk };
+      sh.uniforms.uKrz = { value: tk }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal);");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; uniform sampler2D uKrz;")
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
         .replace("#include <color_fragment>", `#include <color_fragment>
 float ny = abs(vNorW.y);
 if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   float u = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   float krz = texture2D(uKrz, vec2(u / 4.0, vPosW.y / 0.8)).r;
   diffuseColor.rgb *= 0.45 + krz * 1.1;
+} else if (ny < 0.3 && vPosW.y > 0.2) { // ściany, elewacje, filary — beton z zaciekami (rzut boczny)
+  float u2 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
+  diffuseColor.rgb *= 0.7 + texture2D(uBet, vec2(u2 / 6.0, vPosW.y / 6.0)).r * 0.5;
+} else if (ny >= 0.935 && vPosW.y > 5.0) { // dachy trybun — blacha falista (rzut z góry)
+  diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }`);
     };
     matTryb.customProgramCacheKey = () => "trybuna-krzesla"; }
