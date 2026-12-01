@@ -88,6 +88,14 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           <Rzad tytul="Minimalny potencjał">
             {POT.map((o) => <Chip key={o} on={f.minPot === o} t={o ? `${o}+` : "bez progu"} onPress={() => ust({ minPot: o })} />)}
           </Rzad>
+          <Rzad tytul="Maksymalny OVR (do)">
+            {[0, 40, 50, 60, 70, 80].map((o) => <Chip key={o} on={(f.maxOvr ?? 0) === o} t={o ? `do ${o}` : "bez limitu"} onPress={() => ust({ maxOvr: o })} />)}
+          </Rzad>
+          <Rzad tytul="Maksymalny potencjał (do)">
+            {[0, 60, 70, 80, 90].map((o) => <Chip key={o} on={(f.maxPot ?? 0) === o} t={o ? `do ${o}` : "bez limitu"} onPress={() => ust({ maxPot: o })} />)}
+          </Rzad>
+          {(((f.maxOvr ?? 0) > 0 && f.maxOvr! < f.minOvr) || ((f.maxPot ?? 0) > 0 && f.maxPot! < f.minPot)) && <Text style={[st.maly, { color: K.czerwony }]}>⚠ Górna granica jest niższa od dolnej — popraw widełki.</Text>}
+          <Text style={st.maly}>Skaut przywiezie zawodników mieszczących się w widełkach: obecny OVR {f.minOvr || "dowolny"}{(f.maxOvr ?? 0) > 0 ? `–${f.maxOvr}` : "+"}, potencjał {f.minPot || "dowolny"}{(f.maxPot ?? 0) > 0 ? `–${f.maxPot}` : "+"}. Raport podaje przedział — skaut może się pomylić o kilka punktów.</Text>
           {f.cel === "kluby" && (
             <>
               <Rzad tytul="Szczebel lig">

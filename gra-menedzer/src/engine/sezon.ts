@@ -2572,6 +2572,27 @@ function nowySezonWlasciwy(s: StanGry) {
     }
   }
 
+  // Strażnik regionów (PZPN/ZPN): w ligach wojewódzkich (IV liga i niżej) grają tylko kluby z tego województwa.
+  // Naprawia także stare zapisy gry: obcy klub wraca do rozgrywek swojego województwa (poza symulacją),
+  // a jego miejsce zajmuje klub z danych tej ligi albo najlepszy klub ligi niżej z właściwego regionu.
+  for (let i = 0; i < s.ligi.length; i++) {
+    const w = wojLigi(s.ligi[i].nazwa); if (!w) continue;
+    const obcy = nowe[i].filter((id) => { if (id === s.mojKlub) return false; const k = s.kluby[id]; const kw = k ? wojKlubu(k) : undefined; return !!kw && !w.includes(kw); });
+    if (!obcy.length) continue;
+    const wGrze = new Set(nowe.flat().map((id) => s.kluby[id]?.nazwa));
+    const zDanych = klubyLigiZDanych(s.ligi[i].nazwa).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
+    for (const id of obcy) {
+      nowe[i] = nowe[i].filter((x) => x !== id);
+      const k = s.kluby[id];
+      opuscPiramide(s, id);
+      const d = zDanych.shift();
+      let nowy: string | undefined;
+      if (d) nowy = wprowadzKlub(s, d, i + 1);
+      else if (nowe[i + 1]) { nowy = (tabele[i + 1] ?? []).find((x) => nowe[i + 1].includes(x) && x !== s.mojKlub && !s.kluby[x]?.rezerwaDla); if (nowy) nowe[i + 1] = nowe[i + 1].filter((x) => x !== nowy); }
+      if (nowy) { nowe[i].push(nowy); s.kluby[nowy].poziom = i + 1; }
+      if (k && (i === s.kluby[s.mojKlub].poziom - 1)) wiadomosc(s, `🗺 ${k.nazwa} gra w rozgrywkach swojego województwa (${wojKlubu(k)}) — korekta Wydziału Gier${nowy ? `; miejsce w ${dopKlubu(s.ligi[i].nazwa)} zajmuje ${s.kluby[nowy].nazwa}` : ""}.`);
+    }
+  }
   for (let i = 0; i < s.ligi.length; i++) {
     const liga = s.ligi[i];
     liga.kluby = nowe[i];
@@ -4036,6 +4057,16 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
 
 export function zwolnijZawodnika(s: StanGry, zawodnikId: string): string | null {
   const moj = s.kluby[s.mojKlub];
+  // Junior z akademii (poza kadrą pierwszej drużyny): rozwiązanie umowy szkoleniowej / deklaracji — zwalnia miejsce w akademii.
+  if ((moj.juniorzy ?? []).includes(zawodnikId) && !moj.zawodnicy.includes(zawodnikId)) {
+    const zj = s.zawodnicy[zawodnikId]; if (!zj) return "Brak zawodnika.";
+    moj.juniorzy = (moj.juniorzy ?? []).filter((x) => x !== zawodnikId);
+    zapiszTransfer(s, zj, moj.nazwa, undefined, "rozwiazanie");
+    zj.klubId = null; zj.kontraktDo = s.sezon; zj.juniorMacierzysty = undefined;
+    if (!s.wolni.includes(zj.id)) s.wolni.push(zj.id);
+    wiadomosc(s, `🎓 ${zj.imie} ${zj.nazwisko} (${zj.wiek} l.) opuszcza akademię — ${zj.wiek < 18 ? "rodzice odebrali kartę zawodnika (zgoda opiekunów), może dołączyć do innej szkółki" : "otrzymał kartę na wolny transfer"}. Miejsc w akademii: ${(moj.juniorzy ?? []).length}.`);
+    return null;
+  }
   if (moj.zawodnicy.length <= 14) return "Za mała kadra (min 14).";
   const z = s.zawodnicy[zawodnikId];
   if (z.macierzysty) return `${z.nazwisko} jest u Was na wypożyczeniu — wraca do klubu macierzystego po sezonie.`;

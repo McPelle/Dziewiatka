@@ -18,7 +18,7 @@ export function eligibleJun(z: Zawodnik, kat: "U19" | "U17"): boolean {
 }
 /** Juniorzy klubu w danej kategorii, posortowani wg OVERALL (do wystawienia w lidze juniorów). */
 export function skladJun(s: StanGry, klubId: string, kat: "U19" | "U17"): Zawodnik[] {
-  return (s.kluby[klubId]?.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && eligibleJun(z, kat)).sort((a, b) => b.umiej - a.umiej);
+  return (s.kluby[klubId]?.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.klubId === klubId && eligibleJun(z, kat)).sort((a, b) => b.umiej - a.umiej);
 }
 
 /** Poziom akademii 1–5 (lokalnie, bez importu z sezon.ts — unika cyklu). */

@@ -228,7 +228,9 @@ function pasuje(s: StanGry, z: Zawodnik, f: FiltrSkauta): boolean {
   if (z.wiek < f.wiekOd || z.wiek > f.wiekDo) return false;
   if (f.pozycja !== "dowolna" && z.pozS !== f.pozycja && !(z.pozycjeDodatkowe ?? []).includes(f.pozycja)) return false;
   if (f.noga !== "dowolna" && z.noga && z.noga !== f.noga && z.noga !== "obie") return false;
-  if (z.umiej < f.minOvr - 3 || z.potencjal < f.minPot - 3) return false; // skaut widzi „mniej więcej"
+  if (z.umiej < f.minOvr || z.potencjal < f.minPot) return false; // dokładnie w wybranych widełkach
+  if ((f.maxOvr ?? 0) > 0 && z.umiej > f.maxOvr!) return false;
+  if ((f.maxPot ?? 0) > 0 && z.potencjal > f.maxPot!) return false;
   if (f.maxCena > 0 && wartosc(z) > f.maxCena * 1.1) return false;
   if (f.kontrakt === "wygasajacy" && z.klubId && (z.kontraktDo ?? 0) > s.sezon) return false;
   return true;
@@ -257,8 +259,14 @@ function generujPasujacego(s: StanGry, region: RegionSkaut, m: MisjaSkauta, lvl:
   z.pozS = pozS;
   if (f.noga !== "dowolna") z.noga = f.noga;
   // dostosuj do minimalnych progów (skaut szukał właśnie takich)
-  if (f.minOvr > z.umiej) rozwinAtrybuty(z, Math.min(12, f.minOvr - z.umiej + los(0, 3)));
-  if (f.minPot > z.potencjal) z.potencjal = Math.min(95, f.minPot + losInt(0, 4));
+  // dostosuj do widełek filtra — zawodnik MUSI się w nich mieścić (skaut szukał właśnie takich)
+  const maxO = (f.maxOvr ?? 0) > 0 ? f.maxOvr! : 99, maxP = (f.maxPot ?? 0) > 0 ? f.maxPot! : 95;
+  const celO = Math.min(maxO, Math.max(f.minOvr, Math.min(maxO, z.umiej))) + (f.minOvr > z.umiej ? los(0, Math.max(0, Math.min(4, maxO - f.minOvr))) : 0);
+  // najpierw potencjał (sufit rozwoju) w widełkach i nie niższy niż docelowy OVR, potem obecne umiejętności
+  const potLo = Math.max(f.minPot, Math.ceil(celO)), potHi = Math.max(potLo, maxP);
+  if (z.potencjal < potLo || z.potencjal > potHi) z.potencjal = Math.min(potHi, potLo + losInt(0, Math.max(0, Math.min(8, potHi - potLo))));
+  for (let i = 0; i < 20 && z.umiej < celO - 0.5; i++) rozwinAtrybuty(z, Math.max(0.5, celO - z.umiej));
+  for (let i = 0; i < 20 && z.umiej > maxO + 0.5; i++) rozwinAtrybuty(z, -Math.max(0.5, z.umiej - maxO));
   z.potencjal = Math.max(z.potencjal, Math.ceil(z.umiej));
   return z;
 }
@@ -299,6 +307,9 @@ export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, 
   if (z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue) uwagi.push("Spoza UE — wymagane zezwolenie na pracę i certyfikat ITC (transfer międzynarodowy).");
   else if (z.kraj && z.kraj !== "Polska") uwagi.push("Z UE — certyfikat ITC z federacji macierzystej (transfer międzynarodowy).");
   if ((z.kontuzja ?? 0) > 0) uwagi.push(`Aktualnie kontuzjowany (${z.kontuzja} kol.).`);
+  if (z.wiek <= 21 && z.potencjal >= hi + 8 && szansa(0.45)) { const kon = Object.values(s.kluby).filter((k) => k.poziom < moj.poziom && k.poziom <= 3 && !k.pozaLiga); if (kon.length) uwagi.push(`👀 Na trybunach widziano też skautów ${wybierz(kon).nazwa} — trzeba działać szybko.`); }
+  if ((z.urazy ?? 0) >= 3) uwagi.push(`🩺 Historia urazów (${z.urazy}) — przed podpisem warto zlecić szczegółowe badania.`);
+  if (z.cechy?.includes("profesjonalista")) uwagi.push("💼 Opinia trenerów: profesjonalista, sam zostaje po treningach.");
   return {
     zId: z.id, sezon: s.sezon, kolejka: s.kolejka, obs,
     ovrMin: kl(o - w), ovrMax: kl(o + w), potMin: kl(Math.max(o, p - wp)), potMax: kl(Math.max(o + w, p + wp)),
@@ -319,6 +330,21 @@ export function obserwujPonownie(s: StanGry, zId: string): string | null {
   moj.kasa -= koszt;
   s.raportySkauta![zId] = sporzadzRaport(s, z, lvl, 0, r.obs + 1);
   return null;
+}
+
+/** Przedział z raportu w widełkach filtra: skaut może się mylić o kilka punktów, ale środek oceny nie wypada poza wybrane progi. */
+function dopasujDoFiltra(r: RaportSkauta, f: FiltrSkauta): RaportSkauta {
+  const przesun = (lo: number, hi: number, min: number, max: number): [number, number] => {
+    let c = (lo + hi) / 2; const pol = (hi - lo) / 2;
+    if (min > 0 && c < min) c = min + Math.min(2, pol / 2);
+    if (max > 0 && c > max) c = max - Math.min(2, pol / 2);
+    let a = Math.round(c - pol), b = Math.round(c + pol);
+    if (min > 0) a = Math.max(a, min - 3); if (max > 0) b = Math.min(b, max + 3);
+    return [Math.max(1, a), Math.min(99, Math.max(a, b))];
+  };
+  const [o1, o2] = przesun(r.ovrMin, r.ovrMax, f.minOvr, f.maxOvr ?? 0);
+  const [p1, p2] = przesun(r.potMin, r.potMax, f.minPot, f.maxPot ?? 0);
+  return { ...r, ovrMin: o1, ovrMax: o2, potMin: Math.max(p1, o1), potMax: Math.max(p2, o2) };
 }
 
 /** Zakończenie misji z filtrem — tworzy raporty. Wołane co kolejkę (z zakonczMisjeJesliCzas). */
@@ -347,7 +373,7 @@ function zakonczMisjeFiltr(s: StanGry): void {
       while (znalezieni.length < ile) { const z = generujPasujacego(s, region, m, lvl); znalezieni.push(z); if (f.cel === "talenty") { s.odkryci ??= []; if (!s.odkryci.includes(z.id)) s.odkryci.push(z.id); } }
     }
     s.raportySkauta ??= {};
-    for (const z of znalezieni) s.raportySkauta[z.id] = sporzadzRaport(s, z, lvl, bonus, 1);
+    for (const z of znalezieni) s.raportySkauta[z.id] = dopasujDoFiltra(sporzadzRaport(s, z, lvl, bonus, 1), f);
     const najl = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0];
     const opis = `${f.pozycja === "dowolna" ? "wszystkie pozycje" : ETYKIETA_POZ[f.pozycja]}, ${f.wiekOd}–${f.wiekDo} l.`;
     s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: znalezieni.length

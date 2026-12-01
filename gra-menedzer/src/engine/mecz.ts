@@ -429,8 +429,10 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     let sloty = rz.limit;
     for (const id of czerwoni) { const i = linia.indexOf(id); if (i >= 0) linia.splice(i, 1); } // gra w osłabieniu
     const okna: number[] = []; // minuty wykorzystanych przerw (bez przerwy między połowami)
+    let wIIpol = 0; // zmiany w II połowie (bez przerwy między połowami) — niektóre ZPN je ograniczają
     const termin = (m: number): number | null => {
       if (m === 46 || rz.powrotne) return m;
+      if (rz.maxIIpol != null && m > 46 && wIIpol >= rz.maxIIpol) return null;
       const bliskie = okna.find((x) => x >= m && x <= m + 4); if (bliskie != null) return bliskie;
       if (okna.length < rz.okienka) { okna.push(m); return m; }
       const pozn = okna.filter((x) => x >= m).sort((a, b) => a - b)[0]; return pozn ?? (okna.length ? Math.max(...okna) : null); // wszystkie przerwy zajęte — zmiana w ostatniej z nich
@@ -464,7 +466,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       }
       const zm = bench.splice(idx, 1)[0];
       const debiut = (zm.meczeKariera ?? 0) === 0 && zm.wiek <= 20 && !(zm.kariera ?? []).some((w) => (w.mecze ?? 0) > 0);
-      linia[i] = zm.id; naBoisku.add(zm.id); sloty--;
+      linia[i] = zm.id; naBoisku.add(zm.id); sloty--; if (min > 46) wIIpol++;
       zm.mecze++; zm.meczeKariera = (zm.meczeKariera ?? 0) + 1; zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(3, 10) * (90 - min) / 45);
       const opisy: Record<string, string> = { kontuzja: out.poz === "BR" ? "za kontuzjowanego bramkarza" : "za kontuzjowanego", przerwa: "zmiana w przerwie", zmeczenie: "zmiana — zmęczenie", kartka: "zmiana — ochrona przed drugą żółtą", ofensywa: "zmiana ofensywna", czas: "zmiana w końcówce (gra na czas)" };
       zdarzenia.push({ min, klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, za: zaId, opis: (opisy[powod] ?? "zmiana") + (rz.powrotne ? " (zmiany powrotne)" : "") + (debiut ? " — DEBIUT" : "") });

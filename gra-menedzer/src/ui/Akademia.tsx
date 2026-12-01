@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
-import { promujJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
+import { LIMIT_JUNIOROW, promujJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
 import { oknoOtwarte } from "../engine/sezon";
 import { mojPucharJun, mojaLigaJun, mojeWynikiJun, najblizszeMeczeJun, raportAkademii, tabelaJun, wPucharzeJun } from "../engine/ligaJuniorow";
 import type { KatJun, StanGry } from "../engine/types";
@@ -79,7 +79,7 @@ function AkademiaWidok({ s, poziom, nabor, kosztAk, rozbuduj, otworz }: any) {
       </View>
 
       <View style={{ marginTop: 16 }}>
-        <Text style={st.naglowek}>Akademia (U-19 / U-17) — {ileJun} zawodników</Text>
+        <Text style={st.naglowek}>Akademia (U-19 / U-17) — {ileJun}/{LIMIT_JUNIOROW} miejsc{ileJun < LIMIT_JUNIOROW ? ` · wolne: ${LIMIT_JUNIOROW - ileJun}` : " · komplet"}</Text>
         <Text style={st.maly}>Adepci „z ulicy" dołączają w trakcie sezonu (lepsza akademia = częściej i zdolniejsi). Nabór rocznikowy zasila U-19/U-17 na starcie sezonu.</Text>
         <Text style={[st.maly, { marginTop: 4 }]}>Nabór rocznikowy: {nabor.minIlu}–{nabor.maxIlu} · potencjał do <Text style={{ fontWeight: "800" }}>{nabor.potencjalDo}</Text> · talent {nabor.szansaTalentu}%</Text>
       </View>

@@ -558,7 +558,7 @@ export interface FiltrSkauta {
   cel: CelMisji;
   pozycja: PozycjaSzczegolowa | "dowolna";
   wiekOd: number; wiekDo: number;
-  minOvr: number; minPot: number;
+  minOvr: number; minPot: number; maxOvr?: number; maxPot?: number; // 0/brak = bez górnej granicy
   szczebel: "moj" | "wyzej" | "nizej" | "wszystkie"; // dla celu „kluby": które ligi przeglądać
   kontrakt: "dowolny" | "wygasajacy"; // wygasający = do końca sezonu (wolny transfer / umowa wstępna)
   noga: "dowolna" | "lewa" | "prawa";
