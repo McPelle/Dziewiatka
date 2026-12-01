@@ -4,7 +4,8 @@
 // kibice reagujący na akcje i dźwięk przestrzenny.
 import { useEffect, useRef, useState } from "react";
 import { dzisiaj } from "../../engine/dzien";
-import { PILKA_TEX } from "./zasoby/pilka";
+import { PILKA_MASKA } from "./zasoby/pilkaMaska";
+import { pilkaMeczu } from "../../engine/pilki";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
 import { ladujModelPilkarza, modelGotowy } from "./pilkarzModel";
 import { View } from "react-native";
@@ -111,9 +112,17 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
       dym.scale.set(2.6, 0.7, 0.9); dym.position.set(0, 12, SZ / 2 + 14); scena.add(dym);
     }
     // piłka (zimą pomarańczowa) + cień
-    const texPilki = new THREE.TextureLoader().load(PILKA_TEX); texPilki.colorSpace = THREE.SRGBColorSpace;
-    // piłka z Blendera (panele + grafika); zimą przy śniegu pomarańczowa (barwienie tekstury)
-    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), new THREE.MeshStandardMaterial({ map: texPilki, color: ust.pogoda === "snieg" ? 0xff8a3a : 0xffffff, roughness: 0.38 }));
+    // piłka meczowa wg rozgrywek (oficjalna piłka ligi/pucharu albo gospodarza) — wzór z Blendera przebarwiony shaderem
+    const pm = pilkaMeczu(s, m.poziom, { gospodarz: kd.nazwa, klubGosp: kd, puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" });
+    const pz = ust.pogoda === "snieg" ? (pm.zimowa ?? { baza: "#ff7a1a", pas1: pm.pas1, pas2: pm.pas2 }) : pm;
+    const texPilki = new THREE.TextureLoader().load(PILKA_MASKA);
+    const matPilki = new THREE.MeshStandardMaterial({ map: texPilki, roughness: 0.38 });
+    matPilki.onBeforeCompile = (sh) => {
+      sh.uniforms.uB = { value: new THREE.Color(pz.baza) }; sh.uniforms.uP1 = { value: new THREE.Color(pz.pas1) }; sh.uniforms.uP2 = { value: new THREE.Color(pz.pas2) }; sh.uniforms.uS = { value: new THREE.Color(pm.szwy) };
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uB; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uS;")
+        .replace("#include <map_fragment>", "vec4 mk = texture2D(map, vMapUv); vec3 kol = uB * (1.0 - mk.r - mk.g) + uP1 * mk.r + uP2 * mk.g; kol = mix(kol, uS, mk.b); diffuseColor.rgb *= kol;");
+    };
+    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), matPilki);
     pilka.castShadow = true; scena.add(pilka);
     { const c = document.createElement("canvas"); c.width = 64; c.height = 32; const g = c.getContext("2d")!; g.fillStyle = ust.pogoda === "snieg" ? "#ff6a1a" : "#ffffff"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#222"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(8 + i * 11, i % 2 ? 10 : 22, 4, 0, 7); g.fill(); }
       (pilka.material as THREE.MeshStandardMaterial).map = new THREE.CanvasTexture(c); }

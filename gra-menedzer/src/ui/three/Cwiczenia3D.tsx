@@ -55,13 +55,13 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
     grupy.forEach((gr, gi) => gr.ids.forEach((id, i) => {
       const z = s.zawodnicy[id]; if (!z) return;
       const br = z.poz === "BR", k = br ? gr.kitBr : gr.kit;
-      const p = stworzPostac({ ...wyglad3D(z), koszulka: br ? k.baza : "#262b33", dodatek: k.baza, wzor: br ? k.wzor : "rekaw", spodenki: br ? k.dodatek : "#262b33", getry: br ? k.baza : k.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) });
+      const p = stworzPostac({ ...wyglad3D(z), koszulka: br ? k.baza : "#262b33", dodatek: k.baza, wzor: br ? k.wzor : "rekaw", spodenki: br ? k.dodatek : "#262b33", getry: br ? k.baza : k.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true });
       const zn = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.52, 0.36), mZn); zn.position.y = 0.33; zn.visible = false; p.tulow.add(zn);
       p.g.position.set(gr.strona * (8 + i * 1.2), 0, SZ / 2 - 2); scena.add(p.g);
       zaw.push({ id, p, br, cel: new THREE.Vector3(), bieg: 6, znacznik: zn, grupa: gi, i, cien: p.g.children.find((c) => (c as THREE.Mesh).geometry instanceof THREE.CircleGeometry) as THREE.Mesh | undefined });
     }));
     // sztab: trener (Ty), asystent, trener bramkarzy, trener przygotowania fizycznego
-    const dres = (seed: number, kol: string) => { const t = stworzPostac({ koszulka: kol, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed }); scena.add(t.g); return t; };
+    const dres = (seed: number, kol: string) => { const t = stworzPostac({ koszulka: kol, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed, model: true, cywil: true }); scena.add(t.g); return t; };
     const sztab = grupy.map((gr) => ({ trener: dres(21 + gr.strona, "#1d2536"), asystent: dres(55 + gr.strona, "#33415c"), tbr: dres(70 + gr.strona, "#2a4a3a"), kond: dres(90 + gr.strona, "#4a2a2a") }));
     sztab.forEach((sz) => { const tab = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.02), new THREE.MeshLambertMaterial({ color: 0xf4f4f4 })); tab.position.set(0, -0.45, 0.12); tab.rotation.x = -0.6; sz.asystent.ramiona[0].add(tab); });
     uproscMaterialy(scena);

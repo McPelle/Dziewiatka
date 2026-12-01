@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { KIBICE_ATLAS, KIBICE_MASKA, KIBICE_N } from "./zasoby/kibice";
 import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
+import { TRAWA_TEX } from "./zasoby/trawa";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
@@ -82,11 +83,9 @@ function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekk
 }
 
 /** Wypukłość trawy (bump) — drobny szum, powtarzany; nadaje murawie fakturę w świetle reflektorów i niskiego słońca. */
-function teksturaFaktury(): THREE.CanvasTexture {
-  const c = canvas(256, 256), g = c.getContext("2d")!; const img = g.createImageData(256, 256);
-  for (let i = 0; i < img.data.length; i += 4) { const v = 110 + Math.random() * 90; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 40); return t;
+function teksturaFaktury(): THREE.Texture {
+  // źdźbła trawy wyrenderowane w Blenderze (mapa wysokości) — powtarzane na całym boisku
+  const t = new THREE.TextureLoader().load(TRAWA_TEX); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 45); t.anisotropy = 8; return t;
 }
 
 /** Trawa wokół boiska: pasy koszenia i szum (powtarzana). */

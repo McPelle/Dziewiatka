@@ -3,6 +3,8 @@ import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Re
 import type { TwarzCechy } from "../engine/types";
 import { hashNazwy } from "./barwy";
 import { PORTRETY, PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
+import { ZDJECIA } from "./zasoby/zdjecia";
+const normN = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[\s-]/g, "");
 
 // Generowany awatar — realistyczny portret wektorowy (światłocień, rysy zależne od wieku, fryzury, zarost).
 // Oryginalny, deterministyczny z nazwiska: ta sama osoba zawsze wygląda tak samo. NIE jest zdjęciem realnej osoby.
@@ -49,6 +51,8 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
+  // prawdziwe zdjęcie na wolnej licencji (Commons/Openverse) — gdy gracz nie wgrał własnego
+  if (!zdjecie && seed && !cechy?.wektor) zdjecie = ZDJECIA[normN(seed)];
   if (zdjecie) return <Image source={{ uri: zdjecie }} style={{ ...ramka }} resizeMode="cover" />;
 
   const h = hashNazwy(seed || "?");

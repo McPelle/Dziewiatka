@@ -111,7 +111,7 @@ export function Feta3D({ s, klub, tytul }: { s: StanGry; klub: Klub; tytul: stri
         const kadra = (s.taktyka.sklad.length ? s.taktyka.sklad : klub.zawodnicy).slice(0, 11);
         kadra.forEach((id, i) => {
           const z = s.zawodnicy[id]; if (!z) return;
-          const p = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 37 + 11 });
+          const p = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 37 + 11, model: true });
           const kat = (i / kadra.length) * Math.PI * 2; p.g.position.set(Math.cos(kat) * 3.2, 0, Math.sin(kat) * 2.4 + 2); scena.add(p.g); gracze.push(p);
         });
         const kapitan = gracze[0]; const cup = puchar(0xd4af37, 2.2);

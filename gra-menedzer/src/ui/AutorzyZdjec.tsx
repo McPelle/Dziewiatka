@@ -1,0 +1,27 @@
+// Autorzy zdjęć prawdziwych zawodników i trenerów (licencje CC wymagają podania autora i licencji).
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { AUTORZY_ZDJEC } from "./zasoby/zdjecia";
+import { K, st } from "./styl";
+
+export function AutorzyZdjec({ widoczny, onClose }: { widoczny: boolean; onClose: () => void }) {
+  if (!widoczny) return null;
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View style={st.zaslona}>
+        <View style={[st.arkusz, { maxHeight: "90%" }]}>
+          <ScrollView contentContainerStyle={{ padding: 18 }}>
+            <Text style={st.tytul}>📷 Autorzy zdjęć</Text>
+            <Text style={st.maly}>Zdjęcia prawdziwych osób pochodzą z Wikimedia Commons i innych zbiorów na wolnych licencjach (CC BY, CC BY-SA, CC0, domena publiczna). Pozostałe twarze to portrety wygenerowane dla gry. Własne zdjęcie możesz wgrać w edytorze zawodnika — zostaje tylko na Twoim urządzeniu.</Text>
+            {AUTORZY_ZDJEC.map((a) => (
+              <View key={a.osoba + a.klub} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }}>
+                <Text style={[st.tekst, { fontWeight: "700" }]}>{a.osoba} <Text style={st.maly}>· {a.klub}</Text></Text>
+                <Text style={st.maly}>fot. {a.autor || "autor nieznany"} · {a.licencja}{a.zrodlo ? ` · ${a.zrodlo}` : ""}</Text>
+              </View>
+            ))}
+            <Pressable style={[st.przyciskMaly, { marginTop: 14, alignSelf: "center" }]} onPress={onClose}><Text style={st.przyciskMalyTekst}>Zamknij</Text></Pressable>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
