@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
+import { rodzajTrofeum, trofeum, type Trofeum } from "./zasobyBlender";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -15,6 +16,8 @@ import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d
 import { reakcjaTrybun, startDzwieku } from "./dzwiek";
 import { mow } from "./glos";
 
+/** Trofeum z Blendera przeskalowane do gabloty (puchary w gablocie ok. 0,6 m). */
+function zBlendera(t: Trofeum, skala: number): THREE.Object3D | null { const o = trofeum(t); if (!o) return null; o.scale.setScalar(skala); return o; }
 function puchar(kolor: number, skala = 1): THREE.Group {
   const g = new THREE.Group();
   const m = new THREE.MeshStandardMaterial({ color: kolor, metalness: 0.95, roughness: 0.18 });
@@ -73,9 +76,9 @@ export function Gablota3D({ historia }: { historia: Historia[] }) {
         const trofea = historia.flatMap((h) => {
           const sez = `${h.sezon}/${String((h.sezon + 1) % 100).padStart(2, "0")}`;
           const out: { obj: THREE.Object3D; tekst: string }[] = [];
-          if (h.wynik === "mistrz") out.push({ obj: puchar(0xd4af37, 1.5), tekst: `Mistrz ${sez}` });
-          else if (h.wynik === "awans") out.push({ obj: puchar(0xc0c0c8, 1.1), tekst: `Awans ${sez}` });
-          if (h.puchar) out.push({ obj: puchar(h.puchar === "glowny" ? 0xd4af37 : 0xcd7f32, h.puchar === "glowny" ? 1.6 : 1.0), tekst: h.puchar === "glowny" ? `Puchar Polski ${sez}` : `Puchar ZPN ${sez}` });
+          if (h.wynik === "mistrz") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "mistrz"), 1.0) ?? puchar(0xd4af37, 1.5), tekst: `Mistrz ${sez}` });
+          else if (h.wynik === "awans") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "awans"), 0.8) ?? puchar(0xc0c0c8, 1.1), tekst: `Awans ${sez}` });
+          if (h.puchar) out.push({ obj: zBlendera(rodzajTrofeum(h.liga, h.puchar), h.puchar === "glowny" ? 1.05 : 0.8) ?? puchar(h.puchar === "glowny" ? 0xd4af37 : 0xcd7f32, h.puchar === "glowny" ? 1.6 : 1.0), tekst: h.puchar === "glowny" ? `Puchar Polski ${sez}` : `Puchar ZPN ${sez}` });
           for (const w of (h.wyroznienia ?? []).slice(0, 2)) { const med = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.25 })); med.rotation.x = Math.PI / 2; med.position.y = 0.2; const g = new THREE.Group(); g.add(med); out.push({ obj: g, tekst: w.replace(/^\S+\s/, "").slice(0, 20) }); }
           return out;
         });

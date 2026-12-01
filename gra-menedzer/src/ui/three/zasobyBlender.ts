@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DOMY_GLB, DRZEWA_ATLAS, DRZEWA_GATUNKI } from "./zasoby/otoczenie";
 import { OBIEKTY_GLB } from "./zasoby/obiekty";
+import { TROFEA_GLB } from "./zasoby/trofea";
 
 export type TypDomu = "kostka" | "dwuspad" | "blok" | "stodola" | "pawilon" | "kamienica";
 let domy: Partial<Record<TypDomu, { geo: THREE.BufferGeometry; mat: THREE.Material; rozm: THREE.Vector3 }>> | null = null;
@@ -31,6 +32,10 @@ export function ladujZasobyOtoczenia(): Promise<void> {
           const b2 = atob(OBIEKTY_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i);
           new GLTFLoader().parse(u2.buffer, "", (o2) => { o2.scene.updateMatrixWorld(true); for (const ch of [...o2.scene.children]) { ch.position.set(0, 0, 0); obiekty[ch.name.toLowerCase()] = ch; } }, () => undefined);
         } catch { /* zostają proste bryły */ }
+        try { // trofea
+          const b3 = atob(TROFEA_GLB); const u3 = new Uint8Array(b3.length); for (let i = 0; i < b3.length; i++) u3[i] = b3.charCodeAt(i);
+          new GLTFLoader().parse(u3.buffer, "", (o3) => { for (const ch of [...o3.scene.children]) { ch.position.set(0, 0, 0); trofea[ch.name.toLowerCase()] = ch; } }, () => undefined);
+        } catch { /* zostają proste puchary */ }
       }, () => ok());
     } catch { ok(); }
   });
@@ -40,6 +45,17 @@ if (typeof window !== "undefined") setTimeout(() => { void ladujZasobyOtoczenia(
 
 export const dom = (t: TypDomu) => domy?.[t] ?? null;
 const obiekty: Record<string, THREE.Object3D> = {};
+const trofea: Record<string, THREE.Object3D> = {};
+export type Trofeum = "ekstraklasa" | "liga1" | "liga23" | "pp" | "superpuchar" | "zpn" | "wegiel";
+/** Trofeum z Blendera (wysokość ok. 0,55–0,7 m, podstawa w y=0) albo null, gdy jeszcze niewczytane. */
+export function trofeum(t: Trofeum): THREE.Object3D | null { const o = trofea[t]; return o ? o.clone() : null; }
+/** Jakie trofeum za dany sukces (nazwa ligi z historii, rodzaj). */
+export function rodzajTrofeum(liga: string, typ: "mistrz" | "awans" | "glowny" | "region" | "superpuchar"): Trofeum {
+  if (typ === "glowny") return "pp"; if (typ === "superpuchar") return "superpuchar"; if (typ === "region") return /rybnik/i.test(liga) ? "wegiel" : "zpn";
+  const l = liga.toLowerCase();
+  if (/ekstraklasa/.test(l)) return "ekstraklasa"; if (/1\.? ?liga|i liga/.test(l) && !/ii|iii|iv/.test(l)) return "liga1"; if (/2\.? ?liga|3\.? ?liga|ii liga|iii liga/.test(l)) return "liga23";
+  return "zpn";
+}
 /** Kopia obiektu z Blendera (maszt, lawka) albo null, gdy jeszcze niewczytany. */
 export function obiekt(n: "maszt" | "lawka"): THREE.Object3D | null { const o = obiekty[n]; if (!o) return null; const k = o.clone(); k.traverse((x) => { (x as THREE.Mesh).castShadow = true; }); return k; }
 
