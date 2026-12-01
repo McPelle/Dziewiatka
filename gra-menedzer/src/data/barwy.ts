@@ -3,6 +3,42 @@ import { BARWY_Z_HERBU } from "./stroje";
 // Para [tło, akcent] — akcent = obwódka i napis (kontrast do tła). Brak w słowniku → barwy z nazwy → z hasza.
 
 export const BARWY_KLUBOW: Record<string, [string, string]> = {
+  "Błyskawica Lenartowice": ["#d7141a", "#000000"],
+  "Dąb Pruszowice": ["#ffd700", "#1b8a3a"],
+  "Granica Miłoszów": ["#0057b8", "#ffffff"],
+  "KP Sarnów": ["#007fff", "#ffffff"],
+  "KS Kotowice": ["#ffd700", "#1b8a3a"],
+  "LKS Studzienice": ["#0057b8", "#d7141a"],
+  "LKS Wierzbie": ["#1b8a3a", "#ffffff"],
+  "LZS Kujakowice": ["#0057b8", "#ffffff"],
+  "Lotnik Jeżów Sudecki": ["#ffffff", "#5bb5e8"],
+  "Piast Jawor": ["#0057b8", "#ffd700"],
+  "Pionier Ujejsce": ["#1b8a3a", "#ffffff"],
+  "Płomień Połomia": ["#ffd700", "#d7141a"],
+  "Sokół Zbrosławice": ["#ffd700", "#0057b8"],
+  "Zjednoczeni Łowęcice": ["#1b8a3a", "#ffffff"],
+  "Bytyń Nakielno": ["#1b8a3a", "#1e5aa8"],
+  "CSP Unia 1976 Ciechanowiec": ["#ffd400", "#1e5aa8"],
+  "Jaguar IV Gdańsk": ["#ffffff", "#1b8a3a"],
+  "Jakub Proślice": ["#ffd400", "#1e5aa8"],
+  "KP Kamień": ["#ffffff", "#1e5aa8"],
+  "KS Dziadowa Kłoda": ["#1b8a3a", "#ffffff"],
+  "Kryształ Chocianowiec": ["#1e5aa8", "#ffd400"],
+  "Motława Suchy Dąb": ["#ffffff", "#1b8a3a"],
+  "Orzeł Konin Żagański": ["#ffffff", "#1e5aa8"],
+  "Orzeł Kozy": ["#d7141a", "#1b8a3a"],
+  "Pierwszy Chwałowice": ["#1e5aa8", "#ffffff"],
+  "Plon Skoroszyce": ["#1b8a3a", "#d7141a"],
+  "Płomień Czarny Las": ["#ffffff", "#1b8a3a"],
+  "Płomień Niegowonice": ["#7b1e2b", "#1b2a4a"],
+  "Skalniak Kroczyce": ["#1b8a3a", "#ffffff"],
+  "Sokół Łany Wielkie": ["#1b8a3a", "#ffd400"],
+  "Sparta Tworóg": ["#d7141a", "#111111"],
+  "Sparta Wrocław": ["#d7141a", "#ffd400"],
+  "Zew Sosnowiec": ["#1b8a3a", "#111111"],
+  "Zorza Pęgów": ["#1b8a3a", "#ffffff"],
+  "Czarni Pałck": ["#f4d20f", "#111111"],
+  "Grom Poczesna": ["#d32027", "#f4d20f"],
   "Cis Brzeźnica": ["#409329", "#f4e420"],
   "Hutnik Tur": ["#1f4fc8", "#0a1140"],
   "LZS Zawada": ["#f2e21b", "#141414"],
@@ -104,23 +140,23 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   // Pomorskie — kluby III/IV/V ligi i rozpoznawalne (barwy wg infoboksów pl.wikipedia, listopad 2026)
   "Zawisza Bydgoszcz": ["#0047ab", "#ffffff"],
   "Elana Toruń": ["#f6c700", "#003c80"],
-  "Gedania Gdańsk": ["#c8102e", "#ffffff"],          // biało-czerwono-niebieskie
+  "Gedania Gdańsk": ["#ffffff", "#c8102e"],          // biało-czerwono-niebieskie
   "Jaguar Gdańsk": ["#007a3d", "#1a1a1a"],
   "Gryf Wejherowo": ["#1a1a1a", "#f6c700"],           // żółto-czarne
-  "Gryf Słupsk": ["#c8102e", "#ffffff"],              // czerwono-biało-niebieskie
+  "Gryf Słupsk": ["#dd0000", "#ffffff"],              // czerwono-biało-niebieskie
   "Bałtyk Gdynia": ["#1560bd", "#ffffff"],            // biało-niebieskie
   "Bałtyk Koszalin": ["#1560bd", "#ffffff"],          // niebiesko-białe
   "Chojniczanka II Chojnice": ["#007a3d", "#1a1a1a"],
   "Chojniczanka III Chojnice": ["#007a3d", "#1a1a1a"],
   "Bytovia Bytów": ["#1a1a1a", "#c8102e"],            // czarno-biało-czerwone
   "Pomezania Malbork": ["#1a3fa0", "#ffffff"],
-  "KP Starogard Gdański": ["#1a1a1a", "#ffffff"],
-  "Cartusia Kartuzy": ["#1a4aa0", "#ffffff"],         // niebiesko-biało-czarne
+  "KP Starogard Gdański": ["#ffffff", "#008000"],
+  "Cartusia Kartuzy": ["#0057b8", "#ffffff"],         // niebiesko-biało-czarne
   "Pogoń Lębork": ["#13184a", "#ffffff"],
   "Kaszubia Kościerzyna": ["#7a1420", "#ffffff"],     // bordowo-białe
   "Radunia Stężyca": ["#1a4aa0", "#ffffff"],
   "Gryf Tczew KP": ["#1a1a1a", "#f6c700"],
-  "Flota Świnoujście": ["#1560bd", "#ffffff"],        // biało-niebieskie
+  "Flota Świnoujście": ["#ffffff", "#0057b8"],        // biało-niebieskie
   "Błękitni Stargard": ["#3aa0dc", "#ffffff"],        // błękitno-białe
   "Unia Swarzędz": ["#1560bd", "#ffffff"],            // niebiesko-białe
   "Victoria Września": ["#0a7d3b", "#ffffff"],        // zielono-białe
@@ -134,7 +170,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Beskid Andrychów": ["#c8102e", "#ffffff"],  // biało-czerwone
   "Bronowianka Kraków": ["#0a7d3b", "#ffffff"],  // zielono–biało–czerwone
   "Chełmianka Chełm": ["#0a7d3b", "#ffffff"],  // biało-zielone
-  "Glinik Gorlice": ["#1560bd", "#ffffff"],  // biało-niebieskie
+  "Glinik Gorlice": ["#ffffff", "#0057b8"],  // biało-niebieskie
   "Górnik Wieliczka": ["#1a1a1a", "#ffffff"],  // zielono-żółto-czarne
   "Harnaś Tymbark": ["#0a7d3b", "#f6c700"],  // żółto-zielone
   "Hetman Zamość": ["#0a7d3b", "#ffffff"],  // biało-zielono-czerwone
@@ -142,7 +178,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "KS Chełmek": ["#0a7d3b", "#ffffff"],  // biało-zielone
   "Karpaty Siepraw": ["#c8102e", "#ffffff"],  // czerwono-zielono-białe
   "Kolejarz Stróże": ["#7a1420", "#ffffff"],  // biało-niebiesko-bordowe
-  "Limanovia Limanowa": ["#f6c700", "#1a1a1a"],  // Barwa żółta
+  "Limanovia Limanowa": ["#f7d117", "#d7141a"],  // Barwa żółta
   "MKS Trzebinia": ["#1a1a1a", "#f6c700"],  // żółto-czarne
   "Naprzód Jędrzejów": ["#1a1a1a", "#f6c700"],  // żółto-czarne
   "Okocimski KS Brzesko": ["#0a7d3b", "#ffffff"],  // biało-zielone
@@ -179,7 +215,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Chemik II Bydgoszcz": ["#fcfcfc", "#240c6c"],
   "Chemik II Police": ["#fce43c", "#0c9c3c"],
   "Chemik III Police": ["#0c5424", "#fcfcfc"],
-  "Chemik Police": ["#0c5424", "#fcfcfc"],
+  "Chemik Police": ["#f2d21b", "#1c8a3c"],
   "Chełminianka Chełmno": ["#fc0c0c", "#fcfcfc"],
   "Chrobry Boleszkowice": ["#0c0c0c", "#fc0c0c"],
   "Chrobry Drzonowo": ["#0c0c0c", "#e4fce4"],
@@ -253,7 +289,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Gryf Polanów": ["#0c0c0c", "#fce4e4"],
   "Gryf Sicienko": ["#0c0c0c", "#cc3c3c"],
   "Gwardia II Koszalin": ["#fcfcfc", "#cc9c54"],
-  "Gwardia Koszalin": ["#fcfcfc", "#cc9c54"],
+  "Gwardia Koszalin": ["#d7141a", "#ffffff"],
   "Gwiazda Bukowiec": ["#0c84fc", "#fcfc0c"],
   "Gwiazda Bydgoszcz": ["#0c549c", "#fcfcfc"],
   "Gwiazda Starogród": ["#fcfcfc", "#24240c"],
@@ -401,7 +437,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Pionier Borne Sulinowo": ["#fcfcfc", "#0c6cfc"],
   "Pionier Szczecin": ["#0c0c24", "#fccc0c"],
   "Pionier Żarnowo": ["#fcfc0c", "#0c840c"],
-  "Pogoń Barlinek": ["#0c549c", "#fcfc0c"],
+  "Pogoń Barlinek": ["#0e4f95", "#ffffff"],
   "Pogoń II Barlinek": ["#0c549c", "#fcfc0c"],
   "Pogoń II Szczecin": ["#6c240c", "#0c243c"],
   "Pogoń Mogilno": ["#fcfcfc", "#24549c"],
@@ -415,7 +451,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Pomorzanin Przybiernów": ["#fcfcfc", "#0c9cfc"],
   "Pomorzanin Serock": ["#5454fc", "#fc0c24"],
   "Pomorzanin Sławoborze": ["#6c0c9c", "#cc9c6c"],
-  "Pomorzanin Toruń": ["#243c84", "#fcfcfc"],
+  "Pomorzanin Toruń": ["#025bab", "#ffffff"],
   "Pomorzanin Zamęcin": ["#84cc84", "#fcfcfc"],
   "Pomowiec Kijewo Królewskie": ["#fcfc0c", "#e42424"],
   "Prawobrzeże Świnoujście": ["#0c0c0c", "#9c3c0c"],
@@ -452,7 +488,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Sokół Suliszewo": ["#fcfcfc", "#3c9c54"],
   "Sowianka Sowno": ["#cc2424", "#fcfcfc"],
   "Sparta Brodnica": ["#0c0c0c", "#fccc0c"],
-  "Sparta Gryfice": ["#0c0c0c", "#0c6cb4"],
+  "Sparta Gryfice": ["#000000", "#0057b8"],
   "Sparta II Brodnica": ["#0c0c0c", "#fcfce4"],
   "Sparta II Gryfice": ["#0c0c0c", "#0c6cb4"],
   "Sparta Janowiec Wielkopolski": ["#fcfcfc", "#9ccce4"],
@@ -732,7 +768,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Liszczanka Liszki": ["#0c549c", "#ffffff"],
   "Lotnik Kryspinów": ["#cc2424", "#ffffff"],
   "Lubań II Maniowy/Kluszkowce": ["#0c9ce4", "#ffffff"],
-  "Lubań Maniowy": ["#fcfc0c", "#0c3c24"],
+  "Lubań Maniowy": ["#f2d320", "#1f9a4b"],
   "Lubań Tylmanowa": ["#e4e43c", "#111111"],
   "Lubomir Wiśniowa": ["#2454fc", "#ffffff"],
   "MKP Pogoń Siedlce": ["#e40c0c", "#ffffff"],
@@ -896,7 +932,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Victoria 1918 Jaworzno": ["#0c6c3c", "#ffffff"],
   "Victoria Zalas": ["#0c3c84", "#ffffff"],
   "Wanda Kraków": ["#243c9c", "#ffffff"],
-  "Watra Białka Tatrzańska": ["#e42424", "#ffffff"],
+  "Watra Białka Tatrzańska": ["#c8102e", "#ffffff"],
   "Wiarusy Igołomia": ["#e4b424", "#e42424"],
   "Wicher Mogilno": ["#246c0c", "#ffffff"],
   "Wicher Stróża": ["#0c0c84", "#ffffff"],
@@ -1035,7 +1071,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Kaszubia II Studzienice": ["#fcfc0c", "#111111"],
   "Kaszubia Starzyno": ["#840c0c", "#ffffff"],
   "Kaszubia Studzienice": ["#fcfc0c", "#111111"],
-  "Kluczevia Stargard": ["#fccc0c", "#ffffff"],
+  "Kluczevia Stargard": ["#f1b10c", "#0b2055"],
   "Kolejarz Chojnice": ["#0c0c6c", "#ffffff"],
   "Kolejarz II Chojnice": ["#cccccc", "#111111"],
   "Korona Cedry Małe": ["#cccc6c", "#ffffff"],
@@ -1108,7 +1144,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Start Mrzezino": ["#fcfc0c", "#b4b424"],
   "Start Łeba": ["#cc2424", "#ffffff"],
   "Stoczniowiec II Gdańsk": ["#0c9ccc", "#ffffff"],
-  "Stolem Gniewino": ["#243c9c", "#fce40c"],
+  "Stolem Gniewino": ["#d7141a", "#f7d117"],
   "Stolem II Gniewino": ["#243c9c", "#fce40c"],
   "Stolem III Gniewino": ["#243c9c", "#fce40c"],
   "Styna Godziszewo": ["#cc2424", "#ffffff"],
@@ -1130,7 +1166,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "WKS Lignowy Szlacheckie": ["#b4ccb4", "#ffffff"],
   "WKS Nożyno": ["#cccccc", "#111111"],
   "Wda Lipusz": ["#fcfc0c", "#111111"],
-  "Wierzyca Pelplin": ["#cc9c9c", "#ffffff"],
+  "Wierzyca Pelplin": ["#7f1734", "#000000"],
   "Wierzyca Stara Kiszewa": ["#0c843c", "#ffffff"],
   "Wietcisa II Skarszewy": ["#0cb4e4", "#ffffff"],
   "Wietcisa Skarszewy": ["#0cb4e4", "#ffffff"],
@@ -1149,16 +1185,16 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Warta Sieradz": ["#1b8a3a", "#ffffff"],
   "Pelikan Łowicz": ["#1b8a3a", "#ffffff"],
   "Ząbkovia Ząbki": ["#d21f2b", "#ffffff"],
-  "Olimpia Zambrów": ["#1e5aa8", "#ffffff"],
-  "Olimpia Elbląg": ["#f7d117", "#ffffff"],
+  "Olimpia Zambrów": ["#ffffff", "#1e3a9a"],
+  "Olimpia Elbląg": ["#f2c300", "#1c4fa0"],
   "Polonia Lidzbark Warmiński": ["#000000", "#ffffff"],
   "Lechia Tomaszów Mazowiecki": ["#1b8a3a", "#d21f2b"],
   "Mławianka Mława": ["#1b8a3a", "#ffffff"],
   "ŁKS Łomża": ["#d21f2b", "#ffffff"],
   "KS Wasilków": ["#1e5aa8", "#d21f2b"],
-  "Warmia Grajewo": ["#1e5aa8", "#d21f2b"],
+  "Warmia Grajewo": ["#000053", "#d7141a"],
   "Tur Bielsk Podlaski": ["#2490d0", "#ffffff"],
-  "Ruch Wysokie Mazowieckie": ["#1e5aa8", "#ffffff"],
+  "Ruch Wysokie Mazowieckie": ["#3399ff", "#ffffff"],
   "KS Michałowo": ["#000000", "#d21f2b"],
   "Promień Mońki": ["#f7d117", "#d21f2b"],
   "Hetman Tykocin": ["#d21f2b", "#ffffff"],
@@ -1200,15 +1236,15 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Husar Nurzec": ["#1b8a3a", "#ffffff"],
   // Warmińsko-mazurskie — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Stomil Olsztyn": ["#0050b5", "#ffffff"],
-  "Concordia Elbląg": ["#ff7f00", "#000000"],
+  "Concordia Elbląg": ["#fe7f00", "#000000"],
   "Granica Kętrzyn": ["#0050b5", "#ffffff"],
   "Tęcza Biskupiec": ["#008000", "#0050b5"],
   "Sokół Ostróda": ["#c30f32", "#ffffff"],
   "Pisa Barczewo": ["#008000", "#ffffff"],
-  "DKS Dobre Miasto": ["#0050b5", "#000000"],
+  "DKS Dobre Miasto": ["#0057b8", "#000000"],
   "Rominta Gołdap": ["#008000", "#ffffff"],
   "Start Nidzica": ["#d00000", "#ffffff"],
-  "MKS Mazur Ełk": ["#800020", "#ffffff"],
+  "MKS Mazur Ełk": ["#8b1e2e", "#ffffff"],
   "Znicz Biała Piska": ["#d00000", "#008000"],
   "Mamry Giżycko": ["#000000", "#ffffff"],
   "Zatoka Braniewo": ["#008000", "#ffffff"],
@@ -1359,13 +1395,13 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Klon Babimost": ["#dc143c", "#ffff00"],
   "Polonia Nowe Kramsko": ["#0000ff", "#ffffff"],
   // Lubuskie — Gorzów / III liga gr. III (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
-  "Polonia Słubice": ["#094fa4", "#ffffff"],
+  "Polonia Słubice": ["#ffffff", "#0057b8"],
   "Piast Karnin": ["#e30613", "#000000"],
   "Pogoń Świebodzin": ["#e30613", "#ffd700"],
   "Celuloza Kostrzyn nad Odrą": ["#0057b8", "#ffffff"],
   "Czarni Żagań": ["#000000", "#ffffff"],
   "Ilanka Rzepin": ["#0057b8", "#ffffff"],
-  "Promień Żary": ["#000000", "#008000"],
+  "Promień Żary": ["#000000", "#3cb371"],
   "Piast Iłowa": ["#0057b8", "#ffffff"],
   "Dozamet Nowa Sól": ["#e30613", "#ffffff"],
   "Lubuszanin Drezdenko": ["#0057b8", "#ffd700"],
@@ -1391,14 +1427,14 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "ROW 1964 Rybnik": ["#008000", "#000000"],
   "Barycz Sułów": ["#ff7f00", "#ffffff"],
   "LKS Goczałkowice-Zdrój": ["#0057b8", "#ffffff"],
-  "Karkonosze Jelenia Góra": ["#0057b8", "#ffffff"],
+  "Karkonosze Jelenia Góra": ["#ffffff", "#0057b8"],
   "MKS Kluczbork": ["#0057b8", "#ffffff"],
   "Stal Brzeg": ["#0057b8", "#ffd700"],
   "Ślęza Wrocław": ["#e30613", "#ffd700"],
   "Stilon Gorzów Wielkopolski": ["#0e4f95", "#ffffff"],
-  "Carina Gubin": ["#000000", "#008000"],
+  "Carina Gubin": ["#007f44", "#000000"],
   "Warta Gorzów Wielkopolski": ["#800000", "#000080"],
-  "Polonia Nysa": ["#e30613", "#ffffff"],
+  "Polonia Nysa": ["#e30613", "#0057b8"],
   // Lubuskie — Zielona Góra (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Zjednoczeni Lubrza": ["#008c45", "#ffd700"],
   // Opolskie — północ (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
@@ -1465,7 +1501,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Victoria Szczaniec": ["#d7182a", "#008c45"],
   "Odra Nietków": ["#0050b5", "#ffffff"],
   "Sprotavia Szprotawa": ["#0050b5", "#d7182a"],
-  "Łucznik Strzelce Krajeńskie": ["#1b2a5b", "#5dade2"],
+  "Łucznik Strzelce Krajeńskie": ["#000080", "#5dade2"],
   "Stal Sulęcin": ["#0050b5", "#ffd700"],
   "Uran Trzebicz": ["#008c45", "#ffffff"],
   "Spartak Deszczno": ["#0050b5", "#ffffff"],
@@ -1644,12 +1680,12 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   // Dolnośląskie A (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Lechia Dzierżoniów": ["#ff0000", "#ffff00"],
   "Górnik Złotoryja": ["#008000", "#ffd700"],
-  "Orzeł Ząbkowice Śląskie": ["#0057b8", "#ffffff"],
+  "Orzeł Ząbkowice Śląskie": ["#ffffff", "#0057b8"],
   "Moto Jelcz Oława": ["#000000", "#ffffff"],
   "Polonia Bielany Wrocławskie": ["#0000ff", "#ff0000"],
   "Piast Nowa Ruda": ["#008000", "#ffffff"],
   "Iskra Księginice": ["#008000", "#ffffff"],
-  "Polonia-Stal Świdnica": ["#00a550", "#ffffff"],
+  "Polonia-Stal Świdnica": ["#ffffff", "#00a550"],
   "ZKS Polar Wrocław": ["#0057b8", "#ffd700"],
   "Parasol Wrocław": ["#dc143c", "#000000"],
   "Orzeł Marszowice": ["#0000ff", "#ffffff"],
@@ -1832,9 +1868,9 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "KS Damianowo": ["#0057b8", "#ffd700"],
   // Runda 10 (r10_slaA1) (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Unia Turza Śląska": ["#008000", "#dc143c"],
-  "Przemsza Siewierz": ["#dc143c", "#ffffff"],
+  "Przemsza Siewierz": ["#d7141a", "#1b8a3a"],
   "Polonia Łaziska Górne": ["#0057b8", "#ffd700"],
-  "KS Decor Bełk": ["#008000", "#dc143c"],
+  "KS Decor Bełk": ["#008000", "#d7141a"],
   "Spójnia Landek": ["#0057b8", "#ffffff"],
   "Gwarek Tarnowskie Góry": ["#008000", "#ffd700"],
   "Gwarek Ornontowice": ["#0057b8", "#ffffff"],

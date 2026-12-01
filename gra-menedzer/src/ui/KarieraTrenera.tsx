@@ -13,6 +13,7 @@ import { aktualizujKronike } from "../engine/dziennik";
 import { Dziennik, DziennikSkrot } from "./Dziennik";
 import { Muzeum } from "./Muzeum";
 import { GaleriaZdjec } from "./ZdjecieDruzyny";
+import { ProfilTrenera } from "./ProfilTrenera";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -38,6 +39,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
   };
 
   const [okno, setOkno] = useState<null | "dziennik" | "muzeum" | "zdjecia">(null);
+  const [profil, setProfil] = useState(false);
   useEffect(() => { if (widoczny) aktualizujKronike(s); }, [widoczny, s]);
   const przedluz = () => { const b = przedluzKontraktTrenera(s); odswiez(); komunikat(b ?? "Kontrakt przedłużony."); };
 
@@ -46,6 +48,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
+            {profil && <ProfilTrenera s={s} widoczny={profil} onClose={() => setProfil(false)} odswiez={odswiez} />}
             {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} /></View>}
             {(() => { const r = rekordyKlubu(s); return r.mecze > 0 ? (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
@@ -56,11 +59,13 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 {r.krol && <Text style={st.maly}>Najlepszy strzelec za Twojej kadencji: {r.krol[0]} — {odm(r.krol[1], "gol", "gole", "goli")}</Text>}
               </View>) : null; })()}
             <View style={[st.wiersz, { gap: 14 }]}>
-              <Twarz seed={s.trener} rozmiar={54} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
+              <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={54} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
               <View style={{ flex: 1 }}>
                 <Text style={st.tytul}>{s.trener}</Text>
                 <Text style={st.maly}>Trener · {kariera.length} {kariera.length === 1 ? "klub" : "kluby/klubów"} w karierze</Text>
                 {s.trenerAgent ? <Text style={st.maly}>Agent: {s.trenerAgent}</Text> : null}
+                {s.trenerMiasto || s.trenerBylyPilkarz ? <Text style={st.maly}>{[s.trenerMiasto ? `z ${s.trenerMiasto}` : "", s.trenerBylyPilkarz ? `były piłkarz: ${s.trenerBylyPilkarz}` : ""].filter(Boolean).join(" · ")}</Text> : null}
+                <Pressable onPress={() => setProfil(true)}><Text style={[st.maly, { color: K.akcent, marginTop: 2 }]}>✏️ Edytuj profil i licencję ›</Text></Pressable>
               </View>
             </View>
 

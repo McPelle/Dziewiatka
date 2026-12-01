@@ -94,7 +94,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 14 }}>
                 <Text style={st.naglowek}>👔 Trener</Text>
                 <View style={[st.wiersz, { gap: 12, marginTop: 4 }]}>
-                  <Twarz seed={moj ? (s.trener || "Trener") : trenerKlubu(klub)} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} jersey="#2a2f3a" />
+                  <Twarz seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} jersey="#2a2f3a" />
                   <View style={{ flex: 1 }}>
                     <Text style={[st.tekst, { fontSize: 15, fontWeight: "700" }]}>{moj ? `${s.trener} (Ty)` : trenerKlubu(klub)}</Text>
                     <Text style={st.maly}>

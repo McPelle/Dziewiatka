@@ -1,3 +1,4 @@
+import { ProfilTrenera } from "./ProfilTrenera";
 import { CoDzisWazne } from "./ZywySwiat";
 import { OfertyPracyKarta } from "./OfertyPracy";
 import { dopKlubu, narzKlubu } from "../engine/odmiana";
@@ -44,6 +45,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
   const [barazLive, setBarazLive] = useState<[string, string] | null>(null);
   const [widokKlub, setWidokKlub] = useState<string | null>(null);
   const [kariera, setKariera] = useState(false);
+  const [profilTr, setProfilTr] = useState(false);
   const [scout, setScout] = useState<string | null>(null);
   const [sztabOtw, setSztabOtw] = useState(false);
   const [finanse, setFinanse] = useState(false);
@@ -103,6 +105,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           </Pressable>
         ))}
         <KarieraTrenera s={s} widoczny={kariera} onClose={() => setKariera(false)} odswiez={odswiez} />
+      {profilTr && <ProfilTrenera s={s} widoczny={profilTr} onClose={() => setProfilTr(false)} odswiez={odswiez} />}
       </ScrollView>
     );
   }
@@ -127,7 +130,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       <View style={[st.karta, st.wiersz, { marginTop: 8 }]}>
         <Pressable style={[st.wiersz, { flex: 1 }]} onPress={() => setKariera(true)}>
-          <Twarz seed={s.trener} rozmiar={44} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
+          <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={44} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={st.maly}>Trener · zobacz karierę ›</Text>
             <Text style={[st.tekst, { fontWeight: "700" }]}>{s.trener}{s.trenerLicencja ? <Text style={{ color: K.akcent }}>  🎓 UEFA {s.trenerLicencja}</Text> : null}</Text>
@@ -140,6 +143,9 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           if (r) { s.trenerZdjecie = r; odswiez(); }
         }}>
           <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📷 {s.trenerZdjecie ? "Zmień" : "Wgraj"}</Text>
+        </Pressable>
+        <Pressable style={[st.przyciskMaly, { marginLeft: 6, borderColor: K.akcent }]} onPress={() => setProfilTr(true)}>
+          <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>✏️ Edytuj</Text>
         </Pressable>
         {s.trenerZdjecie ? (
           <Pressable style={[st.przyciskMaly, { marginLeft: 6, borderColor: K.czerwony }]} onPress={() => { s.trenerZdjecie = undefined; odswiez(); }}>
@@ -404,6 +410,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       )}
       <WidokKlubu s={s} klubId={widokKlub} onClose={() => setWidokKlub(null)} odswiez={odswiez} />
       <KarieraTrenera s={s} widoczny={kariera} onClose={() => setKariera(false)} odswiez={odswiez} />
+      {profilTr && <ProfilTrenera s={s} widoczny={profilTr} onClose={() => setProfilTr(false)} odswiez={odswiez} />}
       <Scouting s={s} rywalId={scout} onClose={() => setScout(null)} />
       <Sztab s={s} widoczny={sztabOtw} onClose={() => setSztabOtw(false)} odswiez={odswiez} />
       <Finanse s={s} widoczny={finanse} onClose={() => setFinanse(false)} />

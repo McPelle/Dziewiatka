@@ -38,12 +38,20 @@ export function tydzienLicencji(s: StanGry): string | null {
   if (kurs) {
     kurs.pozostalo--;
     if (kurs.pozostalo <= 0) {
-      if (Math.random() < 0.88) { s.trenerLicencja = kurs.cel; s.kursLicencji = undefined; return `🎓 Egzamin zdany! Masz licencję trenerską UEFA ${kurs.cel}.`; }
+      if (Math.random() < 0.88) { s.trenerLicencja = kurs.cel; s.trenerLicencjaOd = s.sezon; s.kursLicencji = undefined; return `🎓 Egzamin zdany! Masz licencję trenerską UEFA ${kurs.cel}.`; }
       kurs.pozostalo = 4; return `📝 Egzamin na UEFA ${kurs.cel} niezdany — poprawka za 4 tygodnie.`;
     }
     return null;
   }
   const wym = wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa), ma = (s.trenerLicencja ?? "C") as Licencja;
+  // Ważność licencji: 3 lata, przedłużenie po doszkalaniu (konferencja szkoleniowa) — po wygaśnięciu jak brak licencji
+  const od = (s.trenerLicencjaOd ??= s.sezon);
+  if (s.sezon > od + 3) {
+    if (s.kolejka === 1) return `🪪 Twoja licencja UEFA ${ma} wygasła (ważna do ${od + 3} r.). Zalicz doszkalanie — konferencję szkoleniową trenerów (Kariera trenera → Profil) — inaczej Komisja Licencyjna nałoży kary.`;
+    if (s.kolejka % 4 === 0 && s.kolejka > 0) { const kara = [20000, 12000, 6000, 3000, 1500, 800, 400, 300, 200][Math.min(8, klub.poziom - 1)]; klub.kasa -= kara; return `⚖️ Komisja Licencyjna: licencja trenera wygasła, brak doszkalania — kara ${kara.toLocaleString("pl")} zł.`; }
+    return null;
+  }
+  if (s.sezon === od + 3 && s.kolejka === 1) return `🪪 W tym roku kończy się ważność Twojej licencji UEFA ${ma}. Zalicz doszkalanie (konferencja szkoleniowa trenerów), żeby przedłużyć ją o kolejne 3 lata.`;
   // Bez dorobku nie można zapisać się na kurs — wtedy ZPN pozwala prowadzić drużynę warunkowo (z trenerem z licencją w sztabie), bez kar.
   const cel = nastepnaLicencja(s); const mozeKurs = !!cel && punktyDorobku(s) >= KURSY[cel].pkt;
   if (RANGA[ma] < RANGA[wym] && !mozeKurs) {

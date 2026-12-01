@@ -459,6 +459,11 @@ export interface StanGry {
   wersja: 1;
   trener: string;
   trenerDataUr?: string; // data urodzenia trenera gracza (DD.MM.RRRR)
+  trenerSeed?: string; // stałe „ziarno” wyglądu trenera (twarz nie zmienia się po edycji nazwiska)
+  trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza
+  trenerNarodowosc?: string; // narodowość trenera gracza (brak = Polska)
+  trenerBylyPilkarz?: string; // kariera zawodnicza trenera (opis, np. „III liga, obrońca”)
+  trenerLicencjaOd?: number; // sezon uzyskania / ostatniego przedłużenia licencji trenerskiej
   trenerZdjecie?: string; // wgrane zdjęcie trenera (data URI) — lokalnie
   trenerKariera?: WpisTrenera[]; // historia prowadzonych klubów ze statystykami
   treningiTydzien?: number; // wybrana liczba treningów w tygodniu Twojego klubu (domyślnie wg poziomu)
