@@ -244,6 +244,10 @@ export function przetworzNegocjacje(s: StanGry) {
       const r = negocjujTransfer(s, z.id, { ...n.oferta, pensja: p.pensja, lata: p.lata, premia: p.premia, klauzula: p.klauzula || undefined }, { uzgodnione: true }); // warunki już uzgodnione z zawodnikiem/agentem
       if (!r.ok) { n.etap = "zerwana"; n.dziennik.push(`❌ Nie udało się sfinalizować: ${r.powod}`); wiad(s, `❌ Transfer ${nazwa(s, z)} nie doszedł do skutku: ${r.powod}`); continue; }
       z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
+      // Lista 2 #19/#20: opłata za potwierdzenie/zmianę barw w Extranecie wg taryfikatora ZPN (szczebel centralny — PZPN)
+      { const mk = s.kluby[s.mojKlub]; const opl = mk.poziom <= 3 ? 500 : mk.poziom <= 5 ? 150 : 50; mk.kasa -= opl; n.dziennik.push(`🖥 Potwierdzenie zawodnika w Extranecie — opłata ${opl} zł (${mk.poziom <= 3 ? "PZPN" : "taryfikator ZPN"}).`); }
+      // #17 niepełnoletni: zgoda rodziców/opiekunów prawnych na zmianę klubu (podpis na wniosku w Extranecie)
+      if (z.wiek < 18) n.dziennik.push("👨‍👩‍👦 Zawodnik niepełnoletni — rodzice/opiekunowie podpisali zgodę na zmianę przynależności klubowej.");
       if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
       const ekw = ekwiwalentZaWyszkolenie(s, z);
       if (ekw.kwota > 0 && n.oferta.kwota === 0) {

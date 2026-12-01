@@ -317,6 +317,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const sD = silaKlubu(s, w.dom), sG = silaKlubu(s, w.gosc);
     if (mozeDogrywka) { // dogrywka 2×15 (IFAB) — gole liczone jak w meczu, z mniejszą intensywnością
       dogrywka = true; const [lD, lG] = lambdy(sD, sG, !finalGlowny);
+      if (s.kluby[s.mojKlub].poziom <= 4 || p.faza === "glowny") wiadomosc(s, "⏱ Dogrywka — zgodnie z przepisami gry obie drużyny mogą przeprowadzić dodatkową (szóstą) zmianę.");
       const pois = (l: number) => { const L = Math.exp(-l); let k = 0, q = 1; do { k++; q *= Math.random(); } while (q > L); return k - 1; };
       w = { ...w, gd: w.gd + pois(lD / 3 * 0.9), gg: w.gg + pois(lG / 3 * 0.9) };
     }

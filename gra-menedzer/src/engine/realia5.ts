@@ -625,3 +625,25 @@ export function tydzienListy2m(s: StanGry, r: number, n: number): string[] {
   }
   return out;
 }
+
+// ——— Partia 13: boisko i dzień meczu (lista 2: 30, 40, 63, 76) ———
+type Pamiec13 = { zast?: number; bilety?: number; pomoc?: number };
+const pam13 = (s: StanGry): Pamiec13 => ((s as unknown as { _lista2n?: Pamiec13 })._lista2n ??= {});
+
+export function tydzienListy2n(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam13(s); const z = zpnGracza(s);
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id));
+  const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
+  const uSiebie = !!wynik && wynik.dom === k.id;
+  const rywal = wynik ? s.kluby[uSiebie ? wynik.gosc : wynik.dom] : undefined;
+  // #30 Zmiana gospodarza / boisko zastępcze w czasie przebudowy stadionu (za zgodą Wydziału Gier)
+  const budStad = (s.budowy ?? []).find((b) => b.cel.rodzaj === "stadion" && b.cel.wariant === 2);
+  if (uSiebie && budStad && p.zast !== s.sezon) { p.zast = s.sezon; out.push(`🏗 Na czas budowy nowej trybuny Wydział Gier ${z.skrot} zgodził się na rozgrywanie meczów domowych na boisku zastępczym — mniej miejsc, ale bez walkowerów.`); }
+  // #63 Kibice gości wpuszczeni bez biletów (brak sprzedaży imiennej) — kara dla organizatora
+  if (uSiebie && k.poziom <= 4 && rywal && rywal.renoma > 0.5 && p.bilety !== s.sezon && szansa(0.04)) { p.bilety = s.sezon; const kw = k.poziom <= 2 ? 15000 : 4000; k.kasa -= kw; out.push(`🎫 Komisja Dyscyplinarna: część kibiców ${dopKlubu(rywal.nazwa)} weszła na stadion bez imiennych biletów — kara dla organizatora ${zl(kw)}.`); }
+  // #76 Pierwsza pomoc dla zawodnika gości — fair play gospodarza
+  if (uSiebie && rywal && p.pomoc !== s.kolejka && szansa(0.03)) { p.pomoc = s.kolejka; out.push(`🚑 Ratownicy medyczni gospodarza szybko pomogli kontuzjowanemu zawodnikowi ${dopKlubu(rywal.nazwa)} — klub gości podziękował w mediach społecznościowych.`); }
+  return out;
+}

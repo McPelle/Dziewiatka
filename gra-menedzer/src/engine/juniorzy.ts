@@ -119,6 +119,8 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.6);
   z.numer = numerWolny(s, k, z);
   wiadomosc(s, `⬆ ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
+  // Lista 2 #153: pierwszy kontrakt zawodowy wychowanka (szczebel centralny) — wydarzenie medialne
+  if (z.kontraktTyp === "zawodowy") { z.wychowanek ??= k.nazwa; wiadomosc(s, `✍️ ${z.imie} ${z.nazwisko} podpisał pierwszy profesjonalny kontrakt w karierze — zdjęcie z rodzicami w klubowej koszulce obiegło media społecznościowe.`); }
   return null;
 }
 
