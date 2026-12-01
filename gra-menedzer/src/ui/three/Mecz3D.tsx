@@ -4,6 +4,7 @@
 // kibice reagujący na akcje i dźwięk przestrzenny.
 import { useEffect, useRef, useState } from "react";
 import { dzisiaj } from "../../engine/dzien";
+import { PILKA_TEX } from "./zasoby/pilka";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
 import { ladujModelPilkarza, modelGotowy } from "./pilkarzModel";
 import { View } from "react-native";
@@ -110,7 +111,9 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
       dym.scale.set(2.6, 0.7, 0.9); dym.position.set(0, 12, SZ / 2 + 14); scena.add(dym);
     }
     // piłka (zimą pomarańczowa) + cień
-    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), new THREE.MeshStandardMaterial({ color: ust.pogoda === "snieg" ? 0xff6a1a : 0xffffff, roughness: 0.4 }));
+    const texPilki = new THREE.TextureLoader().load(PILKA_TEX); texPilki.colorSpace = THREE.SRGBColorSpace;
+    // piłka z Blendera (panele + grafika); zimą przy śniegu pomarańczowa (barwienie tekstury)
+    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), new THREE.MeshStandardMaterial({ map: texPilki, color: ust.pogoda === "snieg" ? 0xff8a3a : 0xffffff, roughness: 0.38 }));
     pilka.castShadow = true; scena.add(pilka);
     { const c = document.createElement("canvas"); c.width = 64; c.height = 32; const g = c.getContext("2d")!; g.fillStyle = ust.pogoda === "snieg" ? "#ff6a1a" : "#ffffff"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#222"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(8 + i * 11, i % 2 ? 10 : 22, 4, 0, 7); g.fill(); }
       (pilka.material as THREE.MeshStandardMaterial).map = new THREE.CanvasTexture(c); }

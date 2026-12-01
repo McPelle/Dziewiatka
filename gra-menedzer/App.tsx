@@ -1,6 +1,7 @@
+import { IKONY_MENU } from "./src/ui/zasoby/ikonyMenu";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, PanResponder, Platform, Pressable, SafeAreaView, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Image, PanResponder, Platform, Pressable, SafeAreaView, Text, View } from "react-native";
 import { zl } from "./src/engine/losuj";
 import { ileKolejek, mojaLiga } from "./src/engine/sezon";
 import type { StanGry } from "./src/engine/types";
@@ -37,6 +38,9 @@ const ZAKLADKI: [Zakladka, string, string][] = [
   ["transfery", "🔁", "Transfery"],
   ["wiecej", "⋯", "Więcej"],
 ];
+
+// ikony 3D z Blendera dla zakładek dolnego paska
+const KLUCZ_IKONY: Record<Zakladka, string> = { pulpit: "klub", sklad: "sklad", tabela: "tabela", mecze: "mecze", transfery: "transfery", wiecej: "wiecej" };
 
 export default function App() {
   useEffect(() => { // soundtrack startuje po pierwszym dotknięciu (zasady autoodtwarzania przeglądarek) i gra w całej grze
@@ -202,7 +206,7 @@ function PasekZakladek({ zakladka, na, akcent = K.akcent }: { zakladka: Zakladka
           <Pressable key={id} onPress={() => na(id)} style={{ flex: 1, alignItems: "center" }}>
             <View style={{ height: 3, alignSelf: "stretch", marginHorizontal: 10, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: akt ? akcent : "transparent" }} />
             <View style={[{ alignItems: "center", paddingTop: 6, paddingBottom: 4, paddingHorizontal: 8, borderRadius: 14, minWidth: 50, marginTop: 3 }, akt ? web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03))", boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px ${akcent}44` }) : {}]}>
-              <Text style={{ fontSize: 19, opacity: akt ? 1 : 0.5, marginBottom: 2 }}>{ikona}</Text>
+              {IKONY_MENU[KLUCZ_IKONY[id]] ? <Image source={{ uri: IKONY_MENU[KLUCZ_IKONY[id]] }} style={{ width: 28, height: 28, marginBottom: 1, opacity: akt ? 1 : 0.55, transform: [{ scale: akt ? 1.1 : 1 }] }} /> : <Text style={{ fontSize: 19, opacity: akt ? 1 : 0.5, marginBottom: 2 }}>{ikona}</Text>}
               <Text style={{ color: akt ? akcent : K.szary, fontSize: 10, fontWeight: akt ? "800" : "600", letterSpacing: 0.1, fontFamily: CZCIONKA }}>{nazwa}</Text>
             </View>
           </Pressable>
