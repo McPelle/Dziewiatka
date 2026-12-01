@@ -1,3 +1,4 @@
+import { dlaczegoNieGra, wymogiPrzedMeczem } from "../engine/asystentPrzepisow";
 import { czyUE, limitSpozaUE } from "../engine/mecz";
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { ZespolyKlubu } from "./ZespolyKlubu";
@@ -37,8 +38,9 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const f = FORMACJE[t.formacja];
   const wSkladzie = (poz: string) => t.sklad.filter((id) => s.zawodnicy[id]?.poz === poz).length;
 
+  const [powod, setPowod] = useState<ReturnType<typeof dlaczegoNieGra>>(null);
   const przelacz = (z: Zawodnik) => {
-    if (z.kontuzja > 0 || s.niedostepni[z.id]) return;
+    if (z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]) { setPowod(dlaczegoNieGra(s, z)); return; }
     t.auto = false;
     t.reczneSloty = false;
     if (t.sklad.includes(z.id)) t.sklad = t.sklad.filter((x) => x !== z.id);
@@ -294,6 +296,21 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         </View>
       ))}
       <Text style={[st.maly, { marginHorizontal: 12, marginTop: 10 }]}>Dotknij kółka, by wstawić/zdjąć ze składu. Dotknij nazwiska, by otworzyć profil (kontrakt, morale, kariera).</Text>
+      <Modal visible={!!powod} transparent animationType="fade" onRequestClose={() => setPowod(null)}>
+        <Pressable onPress={() => setPowod(null)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center", padding: 20 }}>
+          <View style={[st.karta, { margin: 0 }]}>
+            <Text style={[st.naglowek, { marginBottom: 6 }]}>⚖️ {powod?.tytul}</Text>
+            <Text style={st.tekst}>{powod?.wyjasnienie}</Text>
+            <Text style={[st.maly, { marginTop: 8 }]}>Podstawa: {powod?.podstawa}</Text>
+            <Text style={[st.maly, { marginTop: 10, color: K.akcent }]}>Dotknij, by zamknąć</Text>
+          </View>
+        </Pressable>
+      </Modal>
+      <View style={[st.karta]}>
+        <Text style={[st.naglowek, { fontSize: 14 }]}>📋 Przepisy przed meczem</Text>
+        {wymogiPrzedMeczem(s).map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {w}</Text>)}
+        <Text style={[st.maly, { marginTop: 3 }]}>• Dotknij kółka przy niedostępnym zawodniku — asystent wyjaśni, dlaczego nie może zagrać.</Text>
+      </View>
       <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
       <Akademia s={s} widoczny={akademia} onClose={() => setAkademia(false)} odswiez={odswiez} />
       <Trening s={s} widoczny={trening} onClose={() => setTrening(false)} odswiez={odswiez} otworzProfil={(id) => { setTrening(false); setProfil(id); }} />
