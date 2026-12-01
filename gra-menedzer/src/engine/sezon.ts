@@ -2002,6 +2002,8 @@ function nowySezonWlasciwy(s: StanGry) {
   }
 
   const tabele = s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId));
+  // STS Puchar Polski 2026/27 (uchwała PZPN VI/79): runda wejścia zależy od miejsca w POPRZEDNIM sezonie — zapamiętujemy tabele końcowe
+  (s as unknown as { _ppPoprz?: { e: string[]; l1: string[]; l2: string[]; sezon: number } })._ppPoprz = { e: tabele[0] ?? [], l1: tabele[1] ?? [], l2: tabele[2] ?? [], sezon: s.sezon };
   const mojPoziom = s.kluby[s.mojKlub].poziom;
   const mojeMiejsce = tabele[mojPoziom - 1].indexOf(s.mojKlub) + 1;
   // Premie sponsorskie za cele sezonu (klauzule umów): awans, podium, utrzymanie, sukces w pucharze.
@@ -2658,6 +2660,7 @@ function nowySezonWlasciwy(s: StanGry) {
   wygasanieKontraktow(s);
   uzupelnijWolnych(s);
   s.cel = celSezonu(s, s.mojKlub);
+  (s as unknown as { _ppObronca?: string })._ppObronca = s.puchar?.zdobywcaRegion ?? undefined; // obrońca trofeum PP ZPN (MZPN, K-PZPN — od 1/8)
   s.puchar = nowyPuchar(s);
   awanseSpadkiJun(s);     // awanse/spadki w piramidzie juniorskiej wg minionych tabel (PZPN)
   inicjujRozgrywkiJun(s); // nowe ligi/puchary juniorów wg zaktualizowanych szczebli juniorskich

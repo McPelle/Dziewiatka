@@ -78,7 +78,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "sklep" && <Sklep s={s} odswiez={odswiez} />}
           {inlineOtwarte === "karty" && <AlbumKart s={s} />}
           {inlineOtwarte === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
-          {inlineOtwarte === "puchar" && <PucharEkran s={s} />}
+          {inlineOtwarte === "puchar" && <PucharEkran s={s} odswiez={odswiez} />}
         </View>
       </View>
     );

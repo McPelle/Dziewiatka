@@ -191,3 +191,15 @@ export function opisRegionu(s: StanGry, k: Klub): string {
   const w = wojKlubu(k);
   return w ? `woj. ${w}` : "";
 }
+
+/** Podokręg (okręg) klubu — do etapu terytorialnego Pucharu Polski na szczeblu ZPN. Idziemy w dół drzewa lig
+ *  (ta sama zasada co przy spadkach: grupa jego województwa i miejscowości), aż trafimy na grupę z podokręgiem w nazwie. */
+const _podokr = new Map<string, string | null>();
+export function podokregKlubu(k: Pick<Klub, "nazwa" | "miasto">, nazwaLigi: string): string | null {
+  const klucz = `${k.nazwa}|${k.miasto}|${nazwaLigi}`;
+  if (_podokr.has(klucz)) return _podokr.get(klucz)!;
+  let cur: string | null = nazwaLigi; let wynik: string | null = null;
+  for (let i = 0; i < 8 && cur; i++) { const p = podokregLigi(cur); if (p) { wynik = p; break; } cur = grupaSpadku(k, cur); }
+  _podokr.set(klucz, wynik);
+  return wynik;
+}

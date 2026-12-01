@@ -11,10 +11,11 @@ import { planOpraw } from "./oprawy";
 import { zgodaKibicow } from "./kibice";
 import { kulturaTrybun } from "./flagi";
 import { BILET, nadajNumery, noweId, nowyZawodnik } from "./swiat";
-import { wojKlubu } from "./regiony";
-import { odlegloscDrogowa } from "../data/miasta";
+import { wojKlubu, podokregKlubu } from "./regiony";
+import { odlegloscDrogowa, odlegloscMiast } from "../data/miasta";
 import type { Puchar, StanGry, Wynik } from "./types";
-import { podokregSciezki, zpnSciezki, zpnZnany } from "./zpn";
+import { zpnSciezki, zpnZnany } from "./zpn";
+import { regPP, gra, planEtapuI, kwotaOkregu, dogrywkaPP, warstwaKlubu, klasaPP, dobrowolny } from "./ppZpn";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
 // Poziomy 5+ (IV liga i niżej) grają najpierw wojewódzki (regionalny) Puchar Polski — nazwa zależna od regionu.
@@ -54,46 +55,48 @@ export function okregKujawski(s: StanGry): string {
   return r.slice(i + sep.length).replace(/\s+[IVX]+$/, "").split(" / ")[0].trim();
 }
 
-/** Rundy pucharu regionalnego. Eliminacje okręgowe (podokręg gracza) → finał wojewódzki danego ZPN. */
-/** Od której rundy pucharu regionalnego klub wchodzi do gry — wg ligi (regulaminy ZPN: najniższe klasy grają rundy
- *  wstępne w podokręgach, wyższe szczeble dołączają później). 0 = klasa B/C, 1 = klasa A, 2 = klasa okręgowa / V liga, 3 = IV liga. */
+/** Od której rundy etapu I klub wchodzi do gry (warstwa wg regulaminu PP danego ZPN — engine/ppZpn.ts). */
 export function wejscieDoPucharu(s: StanGry, klubId: string): number {
-  const k = s.kluby[klubId];
-  if (k.pozaLiga) return 0;
-  if (k.poziom <= 4) return 4; // III liga — dołącza na końcu fazy okręgowej
-  const n = (s.ligi[k.poziom - 1]?.nazwa ?? "").toLowerCase();
-  if (/klasa (b|c)/.test(n)) return 0;
-  if (/klasa a/.test(n)) return 1;
-  if (/okręgow|v liga/.test(n) && !/iv liga/.test(n)) return 2;
-  return 3;
+  if ((s.kluby[klubId]?.poziom ?? 9) <= POZIOM_ZAWODOWY) return 99;
+  return warstwaKlubu(s, klubId);
 }
-/** Faza okręgowa/podokręgowa (regulaminy ZPN 2026/27): klasa B + drużyny spoza lig zaczynają, wyższe klasy dochodzą później,
- *  III liga wchodzi na koniec etapu. Liczba rund zależy od tego, jak nisko gra klub gracza. */
-const RUNDY_OKREGOWE = ["I runda (klasa B, drużyny spoza lig)", "II runda — wchodzi klasa A", "III runda — wchodzi klasa okręgowa (i V liga, gdzie jest)", "IV runda — wchodzi IV liga", "Finał etapu okręgowego — wchodzi III liga"];
-function wstepneDla(s: StanGry): string[] {
-  const w = wejscieDoPucharu(s, s.mojKlub);
-  const ok = okregPomorski(s) || okregMalopolski(s) || okregKujawski(s) || (/^(Warmińsko|Podlaskie|Lubuskie|Opolskie|Dolnośląskie|Śląskie)/.test(s.sciezka ?? "") ? podokregSciezki(s.sciezka) : "");
-  return RUNDY_OKREGOWE.slice(Math.min(w, 4)).map((r) => (ok ? `${r} — okręg ${ok}` : r));
+type PlanI = { nazwa: string; wchodza: string[] }[];
+/** Rundy etapu I (podokręg/strefa/region) przed klubem gracza. */
+function wstepneDla(s: StanGry, p?: Puchar): string[] {
+  const pp = p ?? s.puchar; const plan = (pp as Puchar & { planI?: PlanI })?.planI; const st = (pp as Puchar & { startI?: number })?.startI ?? 0;
+  if (!plan) return [];
+  const ok = (pp as Puchar & { okreg?: string })?.okreg;
+  const r = regPP(s);
+  return plan.slice(st).map((x) => (ok && r.etapI === "podokreg" ? `${x.nazwa} — ${r.nazwaEtapuI}, ${ok}` : `${x.nazwa} — ${r.nazwaEtapuI}`));
 }
-/** Ile rund fazy okręgowej ma przed sobą klub gracza. */
-export function ileWstepnych(s: StanGry): number { return wstepneDla(s).length; }
+/** Ile rund etapu I ma przed sobą klub gracza. */
+export function ileWstepnych(s: StanGry, p?: Puchar): number { return wstepneDla(s, p).length; }
 
-export function nazwyRegion(s: StanGry): string[] {
-  return [...wstepneDla(s), ...nazwyRegionGlowne(s)];
+export function nazwyRegion(s: StanGry, p?: Puchar): string[] {
+  return [...wstepneDla(s, p), ...nazwyRegionGlowne(s)];
 }
-/** Czy przy remisie gra się dogrywkę (2×15), czy od razu rzuty karne — wg regulaminu danego ZPN (engine/zpn.ts). */
+/** Dogrywka czy od razu karne — wg regulaminu PP danego ZPN (etap I / etap II od wskazanej rundy). */
 export function dogrywkaWRundzie(s: StanGry, runda: number): boolean {
-  const n = nazwyRegion(s).length, w = ileWstepnych(s);
-  const final = runda === n - 1, etap2 = runda >= w;
-  const tryb = zpnZnany(s.sciezka)?.dogrywkaPuchar ?? "final";
-  return tryb === "zawsze" ? true : tryb === "nigdy" ? false : tryb === "od18" ? etap2 : final;
+  const w = ileWstepnych(s);
+  return dogrywkaPP(s, runda >= w, runda - w);
 }
 function nazwyRegionGlowne(s: StanGry): string[] {
   const zp = zpnZnany(s.sciezka); const z = zp?.dop ?? "ZPN";
-  const rundy = zp?.rundyWojewodzkie ?? ["1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"];
-  return rundy.map((r) => `${r} Pucharu Polski ${z}`);
+  return regPP(s).rundyII.map((r) => `${r} Pucharu Polski ${z}`);
 }
 const POZIOM_ZAWODOWY = 3;
+/** Okręg/podokręg klubu na potrzeby etapu terytorialnego PP ZPN: z nazwy grupy (np. „Klasa A (Gdańsk II)”) dopasowany do listy
+ *  okręgów ZPN, a gdy grupy nie mają podokręgu w nazwie (ZZPN, WMZPN, Podlaski, OZPN) — najbliższy geograficznie okręg z tej listy. */
+export function okregPP(s: StanGry, id: string): string {
+  const k = s.kluby[id]; if (!k) return "";
+  const z = zpnZnany(s.sciezka); const kw = Object.keys(regPP(s).kwoty ?? {}); const okregi = kw.length ? kw : z?.okregi ?? [];
+  const liga = s.ligi[k.poziom - 1]?.nazwa ?? "";
+  const tok = k.pozaLiga ? null : podokregKlubu(k, liga);
+  if (tok) { const m = okregi.find((o) => o === tok || o.startsWith(tok)); if (m) return m; if (!kw.length) return tok; }
+  if (!okregi.length) return "";
+  const woj = wojKlubu(k) ?? z?.woj;
+  return [...okregi].sort((a, b) => odlegloscMiast(k.miasto, a.replace(/ Wlkp\.$/, " Wielkopolski"), woj, woj) - odlegloscMiast(k.miasto, b.replace(/ Wlkp\.$/, " Wielkopolski"), woj, woj))[0];
+}
 /** Czy klub należy do województwa ZPN gracza (PP na szczeblu ZPN — tylko kluby tego związku; III liga ma kluby z 4 województw). */
 function wRegionie(s: StanGry, id: string): boolean {
   const k = s.kluby[id];
@@ -113,10 +116,28 @@ export function jestRezerwa(s: StanGry, id: string): boolean {
 // 2026/27 (uchwała PZPN VI/79): 70 drużyn — runda wstępna (22 drużyny), 1/32 … finał 2.05.2027 na PGE Narodowym (zwycięzca 5 mln zł).
 export const NAZWY_GLOWNY = ["Runda wstępna STS Pucharu Polski", "1/32 STS Pucharu Polski", "1/16 STS Pucharu Polski", "1/8 STS Pucharu Polski", "Ćwierćfinał STS Pucharu Polski", "Półfinał STS Pucharu Polski", "Finał STS Pucharu Polski"];
 
+/** Runda wejścia do STS Pucharu Polski (regulamin PZPN 2026/27, uchwała VI/79, wg tabel POPRZEDNIEGO sezonu):
+ *  0 = runda wstępna (drużyny 2. ligi + miejsca 15–18 1. ligi), 1 = I runda (Ekstraklasa, miejsca 1–14 1. ligi, 16 zdobywców PP ZPN),
+ *  2 = 1/16 finału (kluby grające w pucharach UEFA). Bez zapisanej tabeli (pierwszy sezon gry): wg obecnego szczebla. */
+export function startCentralny(s: StanGry, id: string): number {
+  if (id === s.mojKlub && s.europa) return 2;
+  if (id === s.mojKlub && s.kwalifikacjaPP === s.sezon) return 1;
+  const t = (s as unknown as { _ppPoprz?: { e: string[]; l1: string[]; l2: string[] } })._ppPoprz;
+  if (t && (t.e.length || t.l1.length)) {
+    if (t.e.includes(id)) return 1;
+    const i = t.l1.indexOf(id); if (i >= 0) return i >= 14 ? 0 : 1;
+    if (t.l2.includes(id)) return 0;
+  }
+  const k = s.kluby[id]; if (!k) return 0;
+  if (k.poziom === 1) return 1;
+  if (k.poziom === 2) { const l = s.ligi[1]?.kluby ?? []; const slabi = [...l].sort((a, b) => (s.kluby[a]?.renoma ?? 0) - (s.kluby[b]?.renoma ?? 0)).slice(0, 4); return slabi.includes(id) ? 0 : 1; }
+  return 0;
+}
+
 /** Pełna drabinka (lista rund) Twojej drogi w pucharze — amator gra regionalny + główny, zawodowiec tylko główny. */
 export function pelnaDrabinka(s: StanGry): string[] {
   const amator = s.kluby[s.mojKlub] && s.kluby[s.mojKlub].poziom > POZIOM_ZAWODOWY && s.kwalifikacjaPP !== s.sezon;
-  return amator ? [...nazwyRegion(s)] : [...NAZWY_GLOWNY];
+  return amator ? [...nazwyRegion(s)] : NAZWY_GLOWNY.slice(startCentralny(s, s.mojKlub));
 }
 
 // Nagrody za rundę (zł) — rosną z fazą. Indeks = numer rundy.
@@ -125,7 +146,7 @@ const nagrodaRegion = (s: StanGry, r: number) => { const w = ileWstepnych(s); re
 const NAGRODA_GLOWNY = [10_000, 20_000, 50_000, 120_000, 300_000, 700_000, 5_000_000];
 
 // Drużyny spoza lig — w realiach ZPN do Pucharu Polski na szczeblu wojewódzkim może zgłosić się zespół, który nie gra
-// w żadnej lidze (orlikowa ekipa, oldboje, drużyna zakładowa, świeżo założony klub). Startują od rundy wstępnej.
+// w żadnej lidze (orlikowa ekipa, oldboje, drużyna zakładowa, świeżo założony klub) — tylko tam, gdzie regulamin PP ZPN dopuszcza niezrzeszonych.
 /** Typy drużyn spoza lig: nazwa (M = miasto), opis i siła względem najniższej klasy (+ = słabsi). */
 const TYPY_POZA_LIGA: { nazwy: string[]; opis: string; slabsi: number }[] = [
   { nazwy: ["Orlik M", "Orlikowcy M", "Szóstka M", "Dzikie Orły M", "FC Osiedle M", "Podwórko M"], opis: "ekipa z orlika — grają na co dzień w lidze szóstek, do pucharu zgłosili się dla przygody", slabsi: 1 },
@@ -138,9 +159,10 @@ const TYPY_POZA_LIGA: { nazwy: string[]; opis: string; slabsi: number }[] = [
   { nazwy: ["Policja M", "Mundurowi M"], opis: "drużyna mundurowa (policja, służba więzienna) — kondycja na plus", slabsi: 1 },
   { nazwy: ["Gmina Team M", "Samorządowcy M"], opis: "drużyna urzędników gminy z wójtem w składzie — bardziej dla zabawy", slabsi: 2 },
 ];
-function druzynyPozaLiga(s: StanGry): string[] {
+function druzynyPozaLiga(s: StanGry, limit?: number): string[] {
   // sprzątnij zeszłoroczne
   for (const [id, k] of Object.entries(s.kluby)) if (k.pozaLiga) { for (const z of k.zawodnicy) delete s.zawodnicy[z]; delete s.kluby[id]; }
+  if (limit === 0) return []; // regulamin ZPN nie dopuszcza drużyn niezrzeszonych
   const amat = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY);
   const najnizsza = amat[amat.length - 1];
   if (!najnizsza) return [];
@@ -168,41 +190,110 @@ function druzynyPozaLiga(s: StanGry): string[] {
     nadajNumery(s, k);
     out.push(id);
   }
-  if (out.length) wiadomosc(s, `📋 Do ${pucharRegion(s).gen} ${out.length === 1 ? "zgłosiła" : [2,3,4].includes(out.length % 10) && ![12,13,14].includes(out.length % 100) ? "zgłosiły" : "zgłosiło"} się ${odm(out.length, "drużyna", "drużyny", "drużyn")} spoza lig — grają od rundy wstępnej:\n${out.map((id) => `• ${s.kluby[id].nazwa} — ${s.kluby[id].opisPozaLiga}`).join("\n")}`);
+  if (out.length) wiadomosc(s, `📋 Do ${pucharRegion(s).gen} ${out.length === 1 ? "zgłosiła" : [2,3,4].includes(out.length % 10) && ![12,13,14].includes(out.length % 100) ? "zgłosiły" : "zgłosiło"} się ${odm(out.length, "drużyna", "drużyny", "drużyn")} spoza lig — regulamin związku dopuszcza drużyny niezrzeszone, grają od pierwszej rundy:\n${out.map((id) => `• ${s.kluby[id].nazwa} — ${s.kluby[id].opisPozaLiga}`).join("\n")}`);
   return out;
 }
 
 export function nowyPuchar(s: StanGry): Puchar {
   const poziom = s.kluby[s.mojKlub].poziom;
-  const kwal = s.kwalifikacjaPP === s.sezon; // zdobywca PP ZPN z zeszłego sezonu → STS PP na szczeblu centralnym (od rundy wstępnej)
-  const pozaLiga = poziom > POZIOM_ZAWODOWY ? druzynyPozaLiga(s) : [];
+  const kwal = s.kwalifikacjaPP === s.sezon; // zdobywca PP ZPN z zeszłego sezonu → STS PP na szczeblu centralnym (od I rundy, zawsze u siebie — uchwała PZPN VI/79)
   const zawodowy = poziom <= POZIOM_ZAWODOWY || kwal;
-  // Rundy pucharowe rozłożone na sezon (co ~2–3 kolejki).
   const kolejek = s.ligi[poziom - 1].terminarz.length;
-  // amator gra w sezonie tylko etap regionalny (zdobywca wchodzi do STS PP w kolejnym sezonie) — nie rezerwujemy terminów na rundy centralne
-  const ile = zawodowy ? NAZWY_GLOWNY.length : nazwyRegion(s).length;
-  const krok = Math.max(1, Math.floor((kolejek - 2) / ile)); // przy długiej drabince rundy także w środku tygodnia
-  const harmonogram: number[] = [];
-  const krokOk = 2 + (ile - 1) * krok <= kolejek - 1 ? krok : 1;
-  for (let i = 0; i < ile; i++) harmonogram.push(Math.min(kolejek - 1, 2 + i * krokOk));
-  // Pole uczestników do pełnego losowania par (bez mojego klubu — dokładany przy losowaniu rundy).
-  const poleFaza = zawodowy
-    ? s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby)
-    : s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby);
-  // Regionalny: w pierwszej rundzie gracza grają tylko kluby, które już weszły do rozgrywek (niższe klasy najpierw).
-  const startW = zawodowy ? 99 : wejscieDoPucharu(s, s.mojKlub);
-  const pole = tasuj([...pozaLiga, ...poleFaza].filter((id) => id !== s.mojKlub && (zawodowy ? !jestRezerwa(s, id) : wRegionie(s, id)) && (zawodowy || wejscieDoPucharu(s, id) <= Math.min(4, startW)))).slice(0, 31);
-  return {
-    faza: zawodowy ? "glowny" : "regionalny",
-    runda: 0,
-    harmonogram,
-    przeciwnik: null,
-    ostatniMecz: null,
-    nazwaRundy: zawodowy ? NAZWY_GLOWNY[0] : nazwyRegion(s)[0],
-    zdobywcaRegion: null,
-    zdobywcaGlowny: null,
-    pole,
+  const p: Puchar & { planI?: PlanI; startI?: number; okreg?: string } = {
+    faza: zawodowy ? "glowny" : "regionalny", runda: 0, harmonogram: [], przeciwnik: null, ostatniMecz: null, nazwaRundy: "",
+    zdobywcaRegion: null, zdobywcaGlowny: null, pole: [], historia: [],
   };
+  if (zawodowy) {
+    const start = startCentralny(s, s.mojKlub);
+    p.runda = start; p.nazwaRundy = NAZWY_GLOWNY[start];
+    // rundy rozegrane przed wejściem gracza (np. runda wstępna, gdy klub startuje od I rundy) — zwycięzcy są już w polu
+    let pole = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && startCentralny(s, id) === 0);
+    for (let r = 0; r < start; r++) {
+      if (r > 0) pole = [...pole, ...s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && startCentralny(s, id) === r)];
+      const { zw, pary } = rozegrajRunde(s, pole, true, false);
+      p.historia!.push({ nazwa: NAZWY_GLOWNY[r], faza: "glowny", pary }); pole = zw;
+    }
+    p.pole = tasuj([...pole, ...s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && start > 0 && startCentralny(s, id) === start)]);
+    p.harmonogram = harmonogramRund(NAZWY_GLOWNY.length - start, kolejek);
+    return p;
+  }
+  // ——— Puchar Polski na szczeblu ZPN (regulamin związku: engine/ppZpn.ts) ———
+  const r = regPP(s);
+  const pozaLiga = r.nz ? druzynyPozaLiga(s) : (druzynyPozaLiga(s, 0), []);
+  const mojOkreg = okregPP(s, s.mojKlub);
+  p.okreg = r.etapI === "podokreg" ? mojOkreg : undefined;
+  const wszyscy = [...pozaLiga, ...s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby)].filter((id) => id !== s.mojKlub && wRegionie(s, id) && gra(s, id));
+  const moiLudzie = r.etapI === "podokreg" ? wszyscy.filter((id) => okregPP(s, id) === mojOkreg) : wszyscy;
+  const kwota = kwotaOkregu(r, mojOkreg);
+  const plan = planEtapuI(s, [...moiLudzie, s.mojKlub], kwota);
+  const mojaRunda = plan.findIndex((x) => x.wchodza.includes(s.mojKlub));
+  const startI = mojaRunda < 0 ? plan.length : mojaRunda;
+  p.planI = plan; p.startI = startI;
+  // rundy etapu I rozegrane przed wejściem mojego klubu
+  let pole: string[] = [];
+  for (let i = 0; i < startI; i++) {
+    pole = [...pole, ...plan[i].wchodza.filter((id) => id !== s.mojKlub)];
+    const { zw, pary } = rozegrajRunde(s, pole, r.dogI, false);
+    p.historia!.push({ nazwa: `${plan[i].nazwa} — ${r.nazwaEtapuI}${p.okreg ? `, ${p.okreg}` : ""}`, faza: "regionalny", pary }); pole = zw;
+  }
+  p.pole = pole;
+  s.puchar = p; // nazwy rund zależą od planu
+  if (dobrowolny(s, s.mojKlub)) wiadomosc(s, `📝 ${klasaPP(s, s.mojKlub) === "NZ" ? "" : `Klasa ${klasaPP(s, s.mojKlub)}: `}udział w ${pucharRegion(s).gen} jest dobrowolny (${r.zrodlo}) — zarząd zgłosił drużynę. Zgłoszenie można wycofać w zakładce Puchary przed pierwszym meczem.`);
+  if (startI >= plan.length) przejdzDoEtapuII(s, p);
+  const nazwy = nazwyRegion(s, p);
+  p.nazwaRundy = nazwy[0];
+  p.harmonogram = harmonogramRund(nazwy.length, kolejek);
+  return p;
+}
+/** Rundy rozłożone na sezon (co ~2–3 kolejki; przy długiej drabince także w środku tygodnia). */
+function harmonogramRund(ile: number, kolejek: number): number[] {
+  const krok = Math.max(1, Math.floor((kolejek - 2) / Math.max(1, ile)));
+  const krokOk = 2 + (ile - 1) * krok <= kolejek - 1 ? krok : 1;
+  return Array.from({ length: ile }, (_, i) => Math.min(kolejek - 1, 2 + i * krokOk));
+}
+/** Rozegranie całej rundy (pary losowane, gospodarz — niższa klasa); nieparzysta liczba — wolny los. */
+function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny: boolean): { zw: string[]; pary: { dom: string; gosc: string; wynik: string }[] } {
+  const lista = tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
+  for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
+  if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
+  return { zw, pary };
+}
+/** Koniec etapu I: do etapu wojewódzkiego wchodzą drużyny z mojego (pod)okręgu, zwycięzcy pozostałych podokręgów (kwoty z regulaminu),
+ *  klasy grające od etapu II (OZPN: III, IV, okręgowa) i obrońca trofeum (MZPN, K-PZPN — od 1/8). */
+function przejdzDoEtapuII(s: StanGry, p: Puchar & { okreg?: string; etap2?: boolean }) {
+  if (p.etap2) return; p.etap2 = true;
+  const r = regPP(s);
+  const grali = new Set((p.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
+  let pole = [...(p.pole ?? [])];
+  const inni: string[] = [];
+  if (r.etapI === "podokreg") {
+    const kandydaci = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && wRegionie(s, id) && gra(s, id) && !grali.has(id) && !pole.includes(id) && !(r.wejscieII ?? []).includes(klasaPP(s, id) ?? "B"));
+    const okregi = new Map<string, string[]>();
+    for (const id of kandydaci) { const o = okregPP(s, id); if (!o || o === p.okreg) continue; okregi.set(o, [...(okregi.get(o) ?? []), id]); }
+    for (const [o, ids] of okregi) {
+      const q = Math.min(ids.length, kwotaOkregu(r, o));
+      const wybrani = [...ids].sort((a, b) => (silaKlubu(s, b) + Math.random() * 12) - (silaKlubu(s, a) + Math.random() * 12)).slice(0, q); // wyłonieni w etapie I swoich podokręgów
+      inni.push(...wybrani);
+    }
+  }
+  const odII = (r.wejscieII?.length ? s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && wRegionie(s, id) && gra(s, id) && r.wejscieII!.includes(klasaPP(s, id) ?? "B")) : []);
+  const ob = (s as unknown as { _ppObronca?: string })._ppObronca;
+  const obronca = r.obronca === "1/8" && ob && ob !== s.mojKlub && s.kluby[ob] && wRegionie(s, ob) && !pole.includes(ob) && !inni.includes(ob) ? [ob] : [];
+  pole = tasuj([...new Set([...pole, ...inni, ...odII, ...obronca])]);
+  const rozm = 2 ** r.rundyII.length;
+  if (pole.length + 1 > rozm) pole = pole.sort((a, b) => silaKlubu(s, b) - silaKlubu(s, a)).slice(0, rozm - 1);
+  p.pole = pole;
+  if (inni.length) wiadomosc(s, `🗺 ${pucharRegion(s).nom}: zakończył się ${r.nazwaEtapuI}. Do etapu wojewódzkiego awansowały m.in.: ${inni.slice(0, 8).map((id) => s.kluby[id]?.nazwa).join(", ")}${inni.length > 8 ? "…" : ""}.`);
+}
+/** Przed rundą `runda` (indeks w drabince gracza): w etapie I dochodzą klasy z planu, na początku etapu II — przejście. */
+function przygotujRunde(s: StanGry, p: Puchar & { planI?: PlanI; startI?: number }, runda: number) {
+  if (p.faza === "glowny" || p.fazaGry === "glowny" || !p.planI) return;
+  const w = ileWstepnych(s, p);
+  if (runda >= w) { przejdzDoEtapuII(s, p); return; }
+  const idx = (p.startI ?? 0) + runda;
+  const grali = new Set((p.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
+  const dochodza = (p.planI[idx]?.wchodza ?? []).filter((id) => id !== s.mojKlub && !(p.pole ?? []).includes(id) && !grali.has(id) && s.kluby[id]);
+  if (dochodza.length) p.pole = [...(p.pole ?? []), ...dochodza];
 }
 
 /** Szybkie rozegranie pary pucharowej (bez symulacji minuta-po-minucie): 90 min wg siły składów (+ renoma),
@@ -223,17 +314,12 @@ function losujRywala(s: StanGry, faza: "regionalny" | "glowny", runda: number): 
   const mojPoziom = s.kluby[moj].poziom;
   // Rywal pochodzi z pola uczestników wciąż w grze (pełne losowanie par), jeśli jest dostępne.
   let poleAkt = (s.puchar?.pole ?? []).filter((id) => id !== moj && (faza === "regionalny" || !jestRezerwa(s, id)));
-  if (faza === "regionalny") {
-    // Wejście wyższych szczebli: w rundzie (startGracza + runda) dołączają kluby z tym progiem wejścia.
-    const progSurowy = wejscieDoPucharu(s, moj) + runda, prog = Math.min(4, progSurowy);
-    // nowi uczestnicy wchodzą tylko w swojej rundzie (raz) — wyeliminowani nie wracają w kolejnych rundach
-    const dochodza = progSurowy > 4 ? [] : s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby)
-      .filter((id) => id !== moj && wRegionie(s, id) && wejscieDoPucharu(s, id) === prog && !poleAkt.includes(id));
-    if (dochodza.length && s.puchar) { s.puchar.pole = [...poleAkt, ...tasuj(dochodza).slice(0, 16)]; poleAkt = s.puchar.pole; }
-    // Rywal z tej samej lub sąsiedniej rangi częściej (losowanie w podokręgach).
-    const dost = poleAkt.filter((id) => wejscieDoPucharu(s, id) <= prog);
-    if (dost.length) poleAkt = dost;
+  if (faza === "glowny" && s.puchar) { // I runda: dochodzą Ekstraklasa i 1. liga (1–14); 1/16: kluby z pucharów UEFA (uchwała VI/79)
+    const grali = new Set((s.puchar.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
+    const doch = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== moj && !jestRezerwa(s, id) && startCentralny(s, id) === runda && !poleAkt.includes(id) && !grali.has(id));
+    if (doch.length) { s.puchar.pole = [...poleAkt, ...doch]; poleAkt = s.puchar.pole; }
   }
+  if (faza === "regionalny" && s.puchar) { przygotujRunde(s, s.puchar, runda); poleAkt = (s.puchar.pole ?? []).filter((id) => id !== moj); }
   if (poleAkt.length) {
     const mojaR = s.kluby[moj].renoma;
     return wybierzWazone(poleAkt, (id) => {
@@ -417,7 +503,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     s.kwalifikacjaPP = s.sezon + 1;
     s.kluby[s.mojKlub].kasa += 50_000;
     s.zarzad = Math.min(100, s.zarzad + 8);
-    wiadomosc(s, `🏆 Zdobyliście ${pucharRegion(s).nom}! Nagroda PZPN 50 000 zł. W przyszłym sezonie gracie w STS Pucharze Polski na szczeblu centralnym (od rundy wstępnej) — z szansą na kluby Ekstraklasy i I ligi.`);
+    wiadomosc(s, `🏆 Zdobyliście ${pucharRegion(s).nom}! Nagroda PZPN 50 000 zł. W przyszłym sezonie gracie w STS Pucharze Polski na szczeblu centralnym (od I rundy, zawsze u siebie) — z szansą na kluby Ekstraklasy i I ligi.`);
     s.historia.push({ sezon: s.sezon, liga: pucharRegion(s).nom, miejsce: 1, wynik: "mistrz" });
     return { rozegrano: true, wynik: w, awans: true, nazwa: `Zdobywca ${pucharRegion(s).gen}` };
   } else {
@@ -437,15 +523,12 @@ export function rundaPucharuAI(s: StanGry): boolean {
   const p = s.puchar;
   if (!p || p.faza !== "odpadl" || !p.fazaGry || !p.harmonogram.includes(s.kolejka) || p.grano === s.sezon * 100 + s.kolejka) return false;
   let pole = p.pole ?? [];
-  // etap ZPN: w kolejnych rundach dochodzą wyższe szczeble (jak przy losowaniu z udziałem gracza)
-  if (p.fazaGry === "regionalny") {
-    const prog = wejscieDoPucharu(s, s.mojKlub) + (p.rundaAI ?? 0);
-    if (prog <= 4) {
-      const grali = new Set((p.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
-      const dochodza = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby)
-        .filter((id) => id !== s.mojKlub && wRegionie(s, id) && wejscieDoPucharu(s, id) === prog && !pole.includes(id) && !grali.has(id));
-      pole = [...pole, ...tasuj(dochodza).slice(0, 16)];
-    }
+  // etap ZPN: w kolejnych rundach dochodzą wyższe klasy z planu, a po etapie I — przejście do etapu wojewódzkiego
+  if (p.fazaGry === "regionalny") { const f0 = p.faza; p.faza = "regionalny"; przygotujRunde(s, p, p.rundaAI ?? 0); p.faza = f0; pole = p.pole ?? []; }
+  if (p.fazaGry === "glowny") {
+    const r0 = p.rundaAI ?? 0; const grali = new Set((p.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
+    const doch = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && startCentralny(s, id) === r0 && !pole.includes(id) && !grali.has(id));
+    pole = [...pole, ...doch];
   }
   if (pole.length < 2) return false;
   p.grano = s.sezon * 100 + s.kolejka;
@@ -500,4 +583,17 @@ export function meczPucharuGracza(s: StanGry): { para: [string, string]; nazwa: 
   const nazwyFazy = p.faza === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
   const nazwa = `${p.faza === "glowny" ? "STS Puchar Polski" : "Puchar Polski (ZPN)"} — ${nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)]}`;
   return { para: uSiebie ? [s.mojKlub, rywal] : [rywal, s.mojKlub], nazwa, dogrywka: p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), neutralny: p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1 };
+}
+
+/** Wycofanie zgłoszenia do PP ZPN (tylko klasy z udziałem dobrowolnym i tylko przed pierwszym meczem). */
+export function moznaWycofacZgloszenie(s: StanGry): boolean {
+  const p = s.puchar;
+  return !!p && p.faza === "regionalny" && !(p.sciezka?.length) && dobrowolny(s, s.mojKlub);
+}
+export function wycofajZgloszenie(s: StanGry): string | null {
+  const p = s.puchar; if (!p || !moznaWycofacZgloszenie(s)) return "Nie można już wycofać zgłoszenia.";
+  (s as unknown as { ppWycofany?: number }).ppWycofany = s.sezon;
+  p.fazaGry = "regionalny"; p.rundaAI = p.runda; p.faza = "odpadl"; p.najblizszy = undefined;
+  wiadomosc(s, `📝 Klub wycofał zgłoszenie do ${pucharRegion(s).gen} przed rozpoczęciem rozgrywek — bez kar (udział Twojej klasy jest dobrowolny).`);
+  return null;
 }

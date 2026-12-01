@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { drabinkaEuropy, NAZWA_ROZGRYWEK } from "../engine/europa";
-import { etapPucharu, NAZWY_GLOWNY, pelnaDrabinka, pucharRegion } from "../engine/puchar";
+import { etapPucharu, NAZWY_GLOWNY, pelnaDrabinka, pucharRegion, moznaWycofacZgloszenie, wycofajZgloszenie } from "../engine/puchar";
+import { regPP, klasaPP } from "../engine/ppZpn";
 import { LogoLigi } from "./LogoLigi";
 import { zpnZnany } from "../engine/zpn";
 import type { EuroRywal, StanGry } from "../engine/types";
@@ -215,7 +216,7 @@ function PelnaDrabinka({ s }: { s: StanGry }) {
   );
 }
 
-export function PucharEkran({ s }: { s: StanGry }) {
+export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }) {
   const p = s.puchar;
   if (!p) {
     return (
@@ -249,10 +250,29 @@ export function PucharEkran({ s }: { s: StanGry }) {
         </View>
         {p.faza === "regionalny" && (
           <Text style={[st.maly, { marginTop: 6 }]}>
-            Grasz wojewódzki {pucharRegion(s).nom}. Zdobywca awansuje do głównego Pucharu Polski i zagra z zawodowcami
-            (Ekstraklasa, I–III liga).
+            Grasz {pucharRegion(s).nom} (etap I STS Pucharu Polski). Zdobywca w kolejnym sezonie wchodzi do szczebla centralnego od I rundy —
+            zawsze u siebie — i może trafić na Ekstraklasę albo I ligę.
           </Text>
         )}
+        {(p.faza === "regionalny" || (p.faza === "odpadl" && p.fazaGry === "regionalny")) && (() => {
+          const r = regPP(s); const kl = klasaPP(s, s.mojKlub);
+          const nazwa = (x: string) => ({ III: "III liga", IV: "IV liga", V: "V liga", OKR: "klasa okręgowa", A: "klasa A", B: "klasa B", C: "klasa C", NZ: "drużyny niezrzeszone" } as Record<string, string>)[x] ?? x;
+          return (
+            <View style={{ marginTop: 8, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 8 }}>
+              <Text style={[st.maly, { fontWeight: "800" }]}>📜 Regulamin ({r.zrodlo})</Text>
+              <Text style={st.maly}>• Udział obowiązkowy: {r.obow.map(nazwa).join(", ")}{r.obow.includes("OKR") && !r.obow.includes("V") ? "" : ""}</Text>
+              <Text style={st.maly}>• Udział dobrowolny (zgłoszenie): {[...r.dobr.map(nazwa), ...(r.nz ? ["drużyny niezrzeszone"] : [])].join(", ")}</Text>
+              <Text style={st.maly}>• {r.etapI === "podokreg" ? `Etap I (${r.nazwaEtapuI}) w podokręgach — potem etap wojewódzki: ${r.rundyII.join(" → ")}` : `Jedna drabinka województwa (${r.nazwaEtapuI}), potem ${r.rundyII.join(" → ")}`}</Text>
+              <Text style={st.maly}>• Remis: {r.dogI ? "dogrywka 2×15, potem karne" : "od razu rzuty karne"} w etapie I; w etapie II {r.dogIIod >= 99 ? "od razu karne" : r.dogIIod === 0 ? "dogrywka i karne" : `dogrywka od rundy „${r.rundyII[r.dogIIod]}”`}. Gospodarz — drużyna z niższej klasy.</Text>
+              {kl && <Text style={st.maly}>• Twoja klasa: {nazwa(kl)} — {r.obow.includes(kl) ? "udział obowiązkowy" : "udział dobrowolny"}.</Text>}
+              {moznaWycofacZgloszenie(s) && (
+                <Pressable onPress={() => { wycofajZgloszenie(s); odswiez?.(); }} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}>
+                  <Text style={st.przyciskMalyTekst}>Wycofaj zgłoszenie (przed pierwszym meczem, bez kary)</Text>
+                </Pressable>
+              )}
+            </View>
+          );
+        })()}
         {p.faza === "glowny" && (
           <Text style={[st.maly, { marginTop: 6 }]}>
             {p.zdobywcaRegion === s.mojKlub

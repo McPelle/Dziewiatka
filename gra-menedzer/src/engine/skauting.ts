@@ -1,3 +1,4 @@
+import { LIMIT_JUNIOROW } from "./juniorzy";
 // Rozbudowany scouting talentów — serce pracy skauta. Wysyłanie w regiony świata,
 // odkrywanie ukrytych, młodych, bezklubowych talentów; ściąganie zgodne z przepisami FIFA/PZPN.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -141,8 +142,10 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id];
   const moj = s.kluby[s.mojKlub];
   if (!z || !(s.odkryci ?? []).includes(id)) return "Ten talent nie jest już dostępny.";
-  const doAkademii = z.wiek <= 18;
-  if (!doAkademii && moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  const doAkademii = z.wiek <= 19; // U-19 (rocznikowo do 19 lat) — miejsce w akademii, nie w kadrze pierwszego zespołu
+  const ileJun = (moj.juniorzy ?? []).filter((id) => s.zawodnicy[id]).length;
+  if (doAkademii && ileJun >= LIMIT_JUNIOROW) return `Akademia jest pełna (${ileJun}/${LIMIT_JUNIOROW}) — zwolnij lub promuj juniora, żeby zrobić miejsce.`;
+  if (!doAkademii && moj.zawodnicy.length >= 26) return `Ma już ${z.wiek} lat — nie może trafić do akademii (U-19), a kadra pierwszego zespołu jest pełna (max 26).`;
   const minW = !z.kraj || z.kraj === "Polska" ? 0 : wiekMinimalny(z); // Polak — rejestracja amatorska w akademii w każdym wieku (kontrakt zawodowy od 15 lat)
   if (z.wiek < minW) {
     const powod = !z.kraj ? "przepisy PZPN (pierwszy kontrakt od 15 lat)" : narodowoscKraju(z.kraj)?.ue ? "FIFA art. 19 (UE: od 16 lat)" : "FIFA art. 19 (spoza UE: od 18 lat)";
@@ -157,7 +160,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   przejscieDoKlubu(s, z, moj.nazwa);
   if (!doAkademii) nadajNumerNowemu(s, moj, z);
   s.odkryci = (s.odkryci ?? []).filter((x) => x !== id);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) dołącza do akademii!` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) ${doAkademii ? "dołącza do akademii" : "dołącza do kadry pierwszego zespołu"}!` });
   return null;
 }
 
