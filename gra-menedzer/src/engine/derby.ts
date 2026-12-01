@@ -1,3 +1,4 @@
+import { wplywProjektu } from "./projektTrybuny";
 import { AFILIACJE, DERBY, PRZYJAZNIE, RYWALE_PATRONOW } from "../data/derby";
 import type { StanGry } from "./types";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
@@ -67,7 +68,8 @@ export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0)
   const g = s.kluby[goscId];
   const przeciwnikF = g ? g.renoma * 0.3 + Math.max(0, k.poziom - g.poziom) * 0.18 : 0;
   const base = WIDZOWIE[k.poziom - 1] * (0.5 + k.renoma * 0.7);
-  const mult = 0.55 + posF * 0.35 + ppg * 0.35 + bonus + przeciwnikF;
+  const trybF = (k.trybuny ?? []).reduce((a, t) => a + wplywProjektu(t).frek * Math.min(1, t.miejsca / Math.max(1, k.pojemnosc)) * 2, 0); // zadaszenie, sektor rodzinny, komfort
+  const mult = 0.55 + posF * 0.35 + ppg * 0.35 + bonus + przeciwnikF + Math.min(0.08, trybF);
   // B3 (tylko klub gracza): cena biletu wpływa na frekwencję „z bramki" (elastyczność), karnety dają próg obecności.
   const moj = domId === s.mojKlub;
   const cena = moj ? (s.cenaBiletu ?? 1) : 1;

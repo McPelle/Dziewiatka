@@ -5,6 +5,8 @@ import { Extranet } from "./Extranet";
 import { budowyKlubu, oglosPrzetarg, opisUtrudnien, trwaBudowa } from "../engine/budowy";
 import { PrzetargPanel, TrwajaceBudowy } from "./Budowy";
 import { useState } from "react";
+import { ListaTrybun, ProjektTrybunyModal } from "./ProjektTrybuny";
+import { OPIS_STANDARDU, STANDARD_MN } from "../engine/projektTrybuny";
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import STADIONY_JSON from "../../assets/stadiony.json";
@@ -46,6 +48,8 @@ function Info({ etyk, wart }: { etyk: string; wart: string }) {
 
 export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: StanGry; klubId: string | null; onClose: () => void; odswiez: () => void; onZawodnik?: (id: string) => void }) {
   const [edycja, setEdycja] = useState(false);
+  const [projektW, setProjektW] = useState<number | null>(null);
+  const [stdTyp, setStdTyp] = useState<keyof Obiekty | null>(null); // wybór standardu wykonania obiektu // okno projektu trybuny (wariant rozbudowy)
   const [profil, setProfil] = useState<string | null>(null); // podgląd zawodnika (pełne dane, kariera, oferta) — gdy wywołujący nie obsługuje sam
   const [, setT] = useState(0);
   const odsw = () => { odswiez(); setT((x) => x + 1); };
@@ -187,12 +191,28 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                         <Text style={st.maly}>+{liczba(w.miejsca)} miejsc → {liczba(klub.pojemnosc + w.miejsca)} · ok. {zl(w.koszt)}</Text>
                         <Text style={[st.maly, { fontSize: 11 }]}>W trakcie: {opisUtrudnien({ rodzaj: "stadion", wariant: i })}</Text>
                       </View>
-                      <Pressable style={[st.przyciskMaly, trwaBudowa(s, { rodzaj: "stadion", wariant: i }) ? { opacity: 0.4 } : null]} onPress={() => akcja(() => oglosPrzetarg(s, { rodzaj: "stadion", wariant: i }))}>
-                        <Text style={st.przyciskMalyTekst}>{trwaBudowa(s, { rodzaj: "stadion", wariant: i }) ? "🚧 w budowie" : "📑 Przetarg"}</Text>
+                      <Pressable style={[st.przyciskMaly, trwaBudowa(s, { rodzaj: "stadion", wariant: i }) ? { opacity: 0.4 } : null]} onPress={() => { if (trwaBudowa(s, { rodzaj: "stadion", wariant: i })) komunikat("Na stadionie trwa już budowa."); else setProjektW(i); }}>
+                        <Text style={st.przyciskMalyTekst}>{trwaBudowa(s, { rodzaj: "stadion", wariant: i }) ? "🚧 w budowie" : "🎨 Projekt trybuny"}</Text>
                       </Pressable>
                     </View>
                   ))}
 
+                  <ListaTrybun s={s} />
+                  <Modal visible={!!stdTyp} transparent animationType="fade" onRequestClose={() => setStdTyp(null)}>
+                    <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center", padding: 16 }}>
+                      <View style={st.karta}>
+                        <Text style={st.naglowek}>{stdTyp ? `${OBIEKTY_IKONY[stdTyp]} ${OBIEKTY_NAZWY[stdTyp]} — standard wykonania` : ""}</Text>
+                        {stdTyp && (["ekonomiczny", "standard", "premium"] as const).map((sd) => (
+                          <Pressable key={sd} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: K.linia }} onPress={() => { const t = stdTyp; setStdTyp(null); akcja(() => oglosPrzetarg(s, { rodzaj: "obiekt", typ: t, standard: sd })); }}>
+                            <Text style={[st.tekst, { fontWeight: "800" }]}>{sd === "ekonomiczny" ? "💰 Ekonomiczny" : sd === "standard" ? "⚖️ Standard" : "⭐ Premium"} · ok. {zl(Math.round(kosztObiektu(s, stdTyp) * STANDARD_MN[sd].koszt / 100) * 100)}</Text>
+                            <Text style={st.maly}>{OPIS_STANDARDU[stdTyp]?.[sd] ?? ""}</Text>
+                          </Pressable>
+                        ))}
+                        <Pressable style={[st.przyciskMaly, { marginTop: 8, alignSelf: "flex-end" }]} onPress={() => setStdTyp(null)}><Text style={st.przyciskMalyTekst}>Anuluj</Text></Pressable>
+                      </View>
+                    </View>
+                  </Modal>
+                  <ProjektTrybunyModal s={s} wariant={projektW} onAnuluj={() => setProjektW(null)} onOglos={(p) => { const w = projektW!; setProjektW(null); akcja(() => oglosPrzetarg(s, { rodzaj: "stadion", wariant: w, projekt: p })); }} />
                   <Text style={[st.naglowek, { marginTop: 14 }]}>🏘 Obiekty wokół stadionu</Text>
                   {(Object.keys(OBIEKTY_NAZWY) as (keyof Obiekty)[]).map((typ) => {
                     const poz = klub.obiekty[typ] ?? 0;
@@ -208,7 +228,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                           <Text style={st.maly}>max</Text>
                         ) : (
                           trwaBudowa(s, { rodzaj: "obiekt", typ }) ? <Text style={[st.maly, { color: "#e0a030" }]}>🚧 w budowie</Text> :
-                          <Pressable style={[st.przyciskMaly, wym ? { opacity: 0.4 } : null]} onPress={() => akcja(() => oglosPrzetarg(s, { rodzaj: "obiekt", typ }))}>
+                          <Pressable style={[st.przyciskMaly, wym ? { opacity: 0.4 } : null]} onPress={() => setStdTyp(typ)}>
                             <Text style={st.przyciskMalyTekst}>📑 {poz ? "Rozbuduj" : "Zbuduj"} · ok. {zl(kosztObiektu(s, typ))}</Text>
                           </Pressable>
                         )}

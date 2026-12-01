@@ -203,6 +203,7 @@ export interface Klub {
   obiekty: Obiekty; // obiekty wokół stadionu (poziomy 0–4)
   akademia?: number; // poziom akademii młodzieży 1–5 (wpływa na liczbę i jakość wychowanków)
   numeryZastrzezone?: number[]; // numery zastrzeżone po legendach klubu (nie nadawane nowym zawodnikom)
+  trybuny?: import("./projektTrybuny").Trybuna[]; // zaprojektowane i zbudowane trybuny (lokalizacja, krzesełka, kolory, wzór)
   trybunaImienia?: string; // trybuna/stadion nazwany po zasłużonej legendzie (duma, atmosfera)
   wlasciciel?: WlasnoscKlubu; // model własności klubu (realia PL): wpływa na kasę, nastroje kibiców i ryzyka
   inwestorCierpliwosc?: number; // 0–100, tylko dla inwestora: wyniki poniżej celu obniżają; przy 0 wycofuje się z klubu

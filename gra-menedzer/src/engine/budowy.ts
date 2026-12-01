@@ -4,9 +4,10 @@ import { losInt, szansa, wybierz, zl } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { kosztObiektu, OBIEKTY_NAZWY, poziomObiektu, MAX_POZIOM_OBIEKTU, wariantyRozbudowy, wymogObiektu } from "./sezon";
 import type { Obiekty, StanGry } from "./types";
+import { bladLicencyjny, NAZWY, STANDARD_MN, OPIS_STANDARDU, wplywProjektu, type ProjektTrybuny, type Standard } from "./projektTrybuny";
 type TypObiektu = keyof Obiekty;
 
-export type CelBudowy = { rodzaj: "stadion"; wariant: number } | { rodzaj: "obiekt"; typ: TypObiektu };
+export type CelBudowy = { rodzaj: "stadion"; wariant: number; projekt?: ProjektTrybuny } | { rodzaj: "obiekt"; typ: TypObiektu; standard?: Standard };
 export interface Firma { id: string; nazwa: string; opis: string; cena: number; tempo: number; rzetelnosc: number; jakosc: number; tylko?: TypObiektu[] | "male" | "duze"; spec?: (TypObiektu | "stadion")[] }
 export interface OfertaPrzetargu { firmaId: string; koszt: number; dni: number; gwarancja: number }
 export interface Przetarg { cel: CelBudowy; nazwa: string; oferty: OfertaPrzetargu[]; waznyDo: number }
@@ -54,9 +55,9 @@ export function opisUtrudnien(c: CelBudowy): string {
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
 export const dzienBud = (s: StanGry) => s.licznikDni ?? 0;
 export function nazwaCelu(s: StanGry, c: CelBudowy): string {
-  if (c.rodzaj === "stadion") return wariantyRozbudowy(s)[c.wariant]?.nazwa ?? "Rozbudowa stadionu";
+  if (c.rodzaj === "stadion") return `${wariantyRozbudowy(s)[c.wariant]?.nazwa ?? "Rozbudowa stadionu"}${c.projekt ? ` — trybuna ${NAZWY.strona[c.projekt.strona].toLowerCase()}${c.projekt.nazwa ? ` „${c.projekt.nazwa}”` : ""}` : ""}`;
   const poz = poziomObiektu(s.kluby[s.mojKlub], c.typ);
-  return `${OBIEKTY_NAZWY[c.typ]} — ${poz ? `poziom ${poz + 1}` : "budowa"}`;
+  return `${OBIEKTY_NAZWY[c.typ]} — ${poz ? `poziom ${poz + 1}` : "budowa"}${c.standard && c.standard !== "standard" ? ` (${c.standard}: ${OPIS_STANDARDU[c.typ]?.[c.standard] ?? ""})` : ""}`;
 }
 const takiSam = (a: CelBudowy, b: CelBudowy) => a.rodzaj === b.rodzaj && (a.rodzaj === "stadion" || (b.rodzaj === "obiekt" && a.typ === b.typ));
 export const budowyKlubu = (s: StanGry) => s.budowy ?? [];
@@ -73,10 +74,12 @@ export function oglosPrzetarg(s: StanGry, c: CelBudowy): string | null {
   if (c.rodzaj === "stadion") {
     const w = wariantyRozbudowy(s)[c.wariant]; if (!w) return "Nieznany wariant.";
     bazaKoszt = w.koszt; bazaDni = DNI_STADIONU[c.wariant] + Math.round(Math.sqrt(k.pojemnosc) * 0.15);
+    if (c.projekt) { const bl = bladLicencyjny(s, c.projekt); if (bl) return bl; const wp = wplywProjektu(c.projekt); bazaKoszt = Math.round(bazaKoszt * wp.koszt / 100) * 100; bazaDni = Math.round(bazaDni * wp.dni); }
   } else {
     if (poziomObiektu(k, c.typ) >= MAX_POZIOM_OBIEKTU) return "Osiągnięto maksymalny poziom.";
     const wym = wymogObiektu(k, c.typ); if (wym) return `Nie można budować: ${wym}.`;
     bazaKoszt = kosztObiektu(s, c.typ); bazaDni = Math.round(DNI_OBIEKTU[c.typ] * (1 + poziomObiektu(k, c.typ) * 0.12));
+    if (c.standard) { bazaKoszt = Math.round(bazaKoszt * STANDARD_MN[c.standard].koszt / 100) * 100; bazaDni = Math.round(bazaDni * STANDARD_MN[c.standard].dni); }
   }
   const typ = c.rodzaj === "stadion" ? "stadion" : c.typ;
   const duza = bazaKoszt >= 150000 || c.rodzaj === "stadion" && c.wariant === 2 || k.poziom <= 4;
@@ -151,11 +154,13 @@ function zakonczBudowe(s: StanGry, b: Budowa) {
   if (b.cel.rodzaj === "stadion") {
     const w = wariantyRozbudowy(s)[b.cel.wariant];
     k.pojemnosc += w.miejsca;
+    if (b.cel.projekt) { (k.trybuny ??= []).push({ ...b.cel.projekt, miejsca: w.miejsca, sezon: s.sezon }); k.renoma = Math.min(1, k.renoma + wplywProjektu(b.cel.projekt).renoma); if (b.cel.projekt.wzor !== "jednolity") wiad(s, `📸 Zdjęcie z drona nowej trybuny obiegło lokalne media — wzór z krzesełek (${NAZWY.wzor[b.cel.projekt.wzor].toLowerCase()}) robi wrażenie.`); }
     k.renoma = Math.min(1, k.renoma + (b.cel.wariant === 2 ? 0.015 : 0.008) * (usterki ? 0.5 : 1));
     wiad(s, `🏟 Oddano do użytku: ${b.nazwa} (+${w.miejsca.toLocaleString("pl")} miejsc, teraz ${k.pojemnosc.toLocaleString("pl")}). Rozliczenie z ${narzKlubu(f.nazwa)}: ${zl(reszta)}.`);
   } else {
     const t = b.cel.typ;
     k.obiekty[t] = poziomObiektu(k, t) + 1;
+    if (b.cel.standard) { k.renoma = Math.min(1, k.renoma + STANDARD_MN[b.cel.standard].renoma); if (b.cel.standard === "premium") s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); }
     k.renoma = Math.min(1, k.renoma + (t === "muzeum" || t === "zadaszenie" ? 0.01 : 0.005) * (usterki ? 0.5 : 1));
     wiad(s, `🏗 Oddano do użytku: ${b.nazwa}. Rozliczenie z ${narzKlubu(f.nazwa)}: ${zl(reszta)}.`);
   }
