@@ -33,20 +33,32 @@ export function Tabela({ s }: { s: StanGry }) {
 
   return (
     <View style={st.ekran}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, paddingTop: 10, paddingLeft: 12 }}>
-        {s.ligi.map((l) => (
-          <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)} style={[st.chip, l.poziom === poziom && st.chipAktywny]}>
-            <Text style={{ color: l.poziom === poziom ? "#17310f" : K.tekst, fontWeight: "700" }}>{nazwaLigi(l.nazwa)}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <View style={[st.wiersz, { paddingHorizontal: 12, paddingTop: 2, flexWrap: "wrap" }]}>
-        {WIDOKI.map(([id, n]) => (
-          <Pressable key={id} onPress={() => setWidok(id)} style={[st.chip, { marginBottom: 6 }, widok === id && st.chipAktywny]}>
-            <Text style={{ color: widok === id ? "#17310f" : K.tekst, fontWeight: "700", fontSize: 13 }}>{n}</Text>
-          </Pressable>
-        ))}
+      {/* wybór ligi — osobny pasek z logo ligi */}
+      <View style={{ backgroundColor: "rgba(0,0,0,0.25)", borderBottomWidth: 1, borderBottomColor: K.linia }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 8, alignItems: "center" }}>
+          {s.ligi.map((l) => {
+            const ak = l.poziom === poziom;
+            return (
+              <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)}
+                style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: ak ? K.akcent : K.linia, backgroundColor: ak ? "rgba(255,196,0,0.16)" : "rgba(255,255,255,0.04)" }}>
+                <LogoLigi nazwa={l.nazwa} poziom={l.poziom} rozmiar={20} />
+                <Text style={{ color: ak ? K.akcent : K.tekst, fontWeight: ak ? "900" : "700", fontSize: 13 }}>{nazwaLigi(l.nazwa)}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
+      {/* widoki — zakładki z podkreśleniem (inny wygląd niż wybór ligi, nic się nie zlewa) */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: K.linia }} contentContainerStyle={{ paddingHorizontal: 8 }}>
+        {WIDOKI.map(([id, n]) => {
+          const ak = widok === id;
+          return (
+            <Pressable key={id} onPress={() => setWidok(id)} style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 8, borderBottomWidth: 3, borderBottomColor: ak ? K.akcent : "transparent" }}>
+              <Text style={{ color: ak ? K.tekst : K.szary, fontWeight: ak ? "900" : "600", fontSize: 14 }}>{n}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         <View style={[st.wiersz, { gap: 10, paddingHorizontal: 14, paddingTop: 8 }]}>

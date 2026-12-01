@@ -29,12 +29,14 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
   return (
     <View style={[st.karta, { borderColor: K.niebieski, borderWidth: 1 }]}>
       {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} onKoniec={() => setPrzejscie(null)} />}
-      <Text style={{ color: K.niebieski, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>
-        {o.rodzaj === "lato" ? "☀️ OKRES LETNI" : "❄️ PRZERWA ZIMOWA"} · {nazwaDnia(d).toUpperCase()} {fmtData(d)}
-      </Text>
-      <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { position: "absolute", right: 12, top: 10, paddingVertical: 6 }]}><Text style={st.przyciskMalyTekst}>📅 Miesiąc</Text></Pressable>
+      <View style={[st.wiersz, { alignItems: "flex-start", gap: 10 }]}>
+        <Text style={{ flex: 1, color: K.niebieski, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA, lineHeight: 17 }}>
+          {o.rodzaj === "lato" ? "☀️ OKRES LETNI" : "❄️ PRZERWA ZIMOWA"}{"\n"}{nazwaDnia(d).toUpperCase()} {fmtData(d)}
+        </Text>
+        <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { paddingVertical: 6 }]}><Text style={st.przyciskMalyTekst}>📅 Miesiąc</Text></Pressable>
+      </View>
       <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} />
-      <Text style={[st.tekst, { fontSize: 17, fontWeight: "900", marginTop: 2 }]}>
+      <Text style={[st.tekst, { fontSize: 17, fontWeight: "900", marginTop: 6 }]}>
         {o.dzien < o.dniUrlopu ? `🏖 Urlop — dzień ${o.dzien + 1} z ${o.dniUrlopu}` : `🏃 Przygotowania — dzień ${o.dzien - o.dniUrlopu + 1} z ${o.dniPrzygotowan}`}
       </Text>
       <View style={{ height: 6, backgroundColor: K.karta2, borderRadius: 3, marginTop: 8, overflow: "hidden", ...pasek3D }}>

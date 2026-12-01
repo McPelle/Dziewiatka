@@ -131,3 +131,19 @@ export function dostepneStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc"
   const br = moje.bramkarz.map((k) => (pola.some((p) => zlewaSie(k, p)) ? "nie kontrastuje z koszulkami drużyn (§ 13 ust. 3)" : null));
   return { pole, br };
 }
+
+// Strój na portrecie: zawsze aktualny klub (po transferze automatycznie nowy komplet). Pole → 1. strój, bramkarz → 1. strój
+// bramkarski. Junior z akademii → komplet treningowy klubu (odwrócone barwy). Bez klubu / testowany → losowa koszulka
+// treningowa z nasionka (każdy chodzi w czymś innym, jak na prawdziwych testach i obozach dla bezrobotnych).
+const TRENINGOWE: [string, string][] = [["#1d2536", "#ffffff"], ["#3a3f47", "#ff7a00"], ["#0f4c81", "#ffffff"], ["#2e7d32", "#ffffff"], ["#b71c1c", "#111111"], ["#f5f5f5", "#1d2536"], ["#6a1b9a", "#ffffff"], ["#ffb300", "#111111"], ["#00838f", "#ffffff"], ["#212121", "#c6ff00"]];
+export function strojPortretu(s: { kluby: Record<string, Klub>; juniorzy?: string[]; mojKlub?: string }, z: { id: string; klubId?: string | null; poz?: string; wiek?: number }): Kit {
+  const k = z.klubId ? s.kluby[z.klubId] : undefined;
+  if (k) {
+    const kt = kity(k);
+    if (z.klubId === s.mojKlub && s.juniorzy?.includes(z.id)) { const p = kt.pole[0]; return { baza: p.dodatek, dodatek: p.baza, wzor: "jednolity", nazwa: "treningowy" }; }
+    return (z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]) ?? kt.pole[0];
+  }
+  let h = 0; for (const c of z.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [b, d] = TRENINGOWE[h % TRENINGOWE.length];
+  return { baza: b, dodatek: d, wzor: h % 3 === 0 ? "rekaw" : "jednolity", nazwa: "treningowy" };
+}

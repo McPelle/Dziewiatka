@@ -21,7 +21,7 @@ import { barwyKlubu } from "./barwy";
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { Rozmowa } from "./Rozmowa";
 import { StrojZawodnika } from "./Stroje";
-import { Twarz } from "./Twarz";
+import { Twarz, TwarzZawodnika } from "./Twarz";
 import { K, KOLOR_POZ, st, G, web } from "./styl";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -126,7 +126,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start", gap: 10, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
                 web({ backgroundImage: `linear-gradient(135deg, ${(z.klubId && s.kluby[z.klubId] ? barwyKlubu(s.kluby[z.klubId].nazwa)[0] : "#1f7a43")}88 0%, rgba(0,0,0,0) 55%), ${G.karta}`, boxShadow: "0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15)" })]}>
-                <Twarz seed={z.imie + z.nazwisko} rozmiar={64} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={z.klubId && s.kluby[z.klubId] ? barwyKlubu(s.kluby[z.klubId].nazwa)[0] : "#1f7a43"} />
+                <TwarzZawodnika s={s} z={z} rozmiar={64} />
                 <View style={{ flex: 1 }}>
                   <Text style={st.tytul}>#{z.numer || "—"} {z.imie} {z.nazwisko}</Text>
                   <Text style={[st.maly, { marginTop: 2 }]}>

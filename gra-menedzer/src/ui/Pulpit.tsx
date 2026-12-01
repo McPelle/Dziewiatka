@@ -128,15 +128,17 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         <Text style={[st.maly, { color: K.niebieski }]}>✎</Text>
       </Pressable>
 
-      <View style={[st.karta, st.wiersz, { marginTop: 8 }]}>
-        <Pressable style={[st.wiersz, { flex: 1 }]} onPress={() => setKariera(true)}>
-          <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={44} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
+      <View style={[st.karta, { marginTop: 8 }]}>
+        <Pressable style={[st.wiersz, { alignItems: "center" }]} onPress={() => setKariera(true)}>
+          <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
           <View style={{ marginLeft: 12, flex: 1 }}>
-            <Text style={st.maly}>Trener · zobacz karierę ›</Text>
-            <Text style={[st.tekst, { fontWeight: "700" }]}>{s.trener}{s.trenerLicencja ? <Text style={{ color: K.akcent }}>  🎓 UEFA {s.trenerLicencja}</Text> : null}</Text>
-            <Text style={st.maly}>kontrakt do {s.trenerKontraktDo ?? "—"}{latTrenera(s) === 0 ? " (ostatni sezon)" : ""} · {zl(s.trenerPensja ?? 0)}/sezon</Text>
+            <Text style={[st.tekst, { fontWeight: "800", fontSize: 17 }]} numberOfLines={1}>{s.trener}</Text>
+            {s.trenerLicencja ? <Text style={{ color: K.akcent, fontWeight: "700", marginTop: 1 }}>🎓 Licencja UEFA {s.trenerLicencja}</Text> : null}
+            <Text style={[st.maly, { marginTop: 1 }]}>Kontrakt do {s.trenerKontraktDo ?? "—"}{latTrenera(s) === 0 ? " (ostatni sezon)" : ""} · {zl(s.trenerPensja ?? 0)}/sezon</Text>
           </View>
+          <Text style={{ color: K.akcent, fontSize: 20, fontWeight: "900" }}>›</Text>
         </Pressable>
+        <View style={[st.wiersz, { gap: 8, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: K.linia, flexWrap: "wrap" }]}>
         <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={async () => {
           const r = await wybierzZdjecie();
           if (r === "BRAK_PICKERA") { komunikat("Wgrywanie zdjęcia z telefonu wymaga pakietu expo-image-picker. Na komputerze (web) działa od razu."); return; }
@@ -144,14 +146,15 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         }}>
           <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📷 {s.trenerZdjecie ? "Zmień" : "Wgraj"}</Text>
         </Pressable>
-        <Pressable style={[st.przyciskMaly, { marginLeft: 6, borderColor: K.akcent }]} onPress={() => setProfilTr(true)}>
+        <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => setProfilTr(true)}>
           <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>✏️ Edytuj</Text>
         </Pressable>
         {s.trenerZdjecie ? (
-          <Pressable style={[st.przyciskMaly, { marginLeft: 6, borderColor: K.czerwony }]} onPress={() => { s.trenerZdjecie = undefined; odswiez(); }}>
+          <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { s.trenerZdjecie = undefined; odswiez(); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń</Text>
           </Pressable>
         ) : null}
+        </View>
       </View>
 
       <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setSztabOtw(true)}>

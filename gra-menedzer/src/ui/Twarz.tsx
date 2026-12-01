@@ -42,8 +42,8 @@ const mix = (a: string, b: string, t: number) => {
   return `#${c.join("")}`;
 };
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek }: {
-  seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number;
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor }: {
+  seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: "jednolity" | "pasy" | "rekaw";
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
   const R = rozmiar;
@@ -101,8 +101,10 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
         <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}tlo)`} />
         {/* ramiona i koszulka z kołnierzykiem */}
         <Path d={`M8,104 Q10,78 30,74 L42,70 L58,70 L70,74 Q90,78 92,104 Z`} fill={`url(#${id}kosz)`} />
+        {wzor === "pasy" && dodatek && [22, 38, 62, 78].map((x) => <Path key={`p${x}`} d={`M${x - 4},${x < 50 ? 76 : 73} L${x + 4},${x < 50 ? 73 : 76} L${x + 5},104 L${x - 5},104 Z`} fill={dodatek} opacity={0.92} />)}
+        {wzor === "rekaw" && dodatek && <><Path d="M8,104 Q10,80 22,76 L26,104 Z" fill={dodatek} /><Path d="M92,104 Q90,80 78,76 L74,104 Z" fill={dodatek} /></>}
         <Path d={`M42,70 L50,80 L58,70`} fill={kark} />
-        <Path d={`M40,70 L50,83 L60,70`} stroke={mix(jersey, "#ffffff", 0.55)} strokeWidth={1.6} fill="none" />
+        <Path d={`M40,70 L50,83 L60,70`} stroke={dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55)} strokeWidth={2} fill="none" />
         {/* szyja z cieniem pod brodą */}
         <Path d={`M${cx - 8},${top + dlug - 6} L${cx - 9},71 Q${cx},76 ${cx + 9},71 L${cx + 8},${top + dlug - 6} Z`} fill={`url(#${id}szyja)`} />
         {/* uszy */}
@@ -146,4 +148,12 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
       </Svg>
     </View>
   );
+}
+
+import type { StanGry, Zawodnik } from "../engine/types";
+import { strojPortretu } from "./strojeDane";
+/** Portret zawodnika w aktualnym stroju klubu (bramkarz — bramkarskim; bez klubu — treningowym). */
+export function TwarzZawodnika({ s, z, rozmiar }: { s: StanGry; z: Zawodnik; rozmiar?: number }) {
+  const k = strojPortretu(s, z);
+  return <Twarz seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={k.baza} dodatek={k.dodatek} wzor={k.wzor} />;
 }

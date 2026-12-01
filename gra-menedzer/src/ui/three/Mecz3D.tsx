@@ -2,7 +2,8 @@
 // realizacja jak w TV (kamera z boku / zza bramki / z góry / zbliżenie, automatyczny reżyser), powtórka gola w zwolnionym
 // tempie, poświata reflektorów (bloom), głębia ostrości przy zbliżeniach, pogoda (deszcz, śnieg = pomarańczowa piłka, mgła),
 // kibice reagujący na akcje i dźwięk przestrzenny.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ladujModelPilkarza, modelGotowy } from "./pilkarzModel";
 import { View } from "react-native";
 import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
@@ -44,10 +45,12 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
   const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka });
   stan.current.predkosc = predkosc; stan.current.kamera = kamera; stan.current.onKoniecSekwencji = onKoniecSekwencji; stan.current.onPowtorka = onPowtorka;
   const sterowanie = useRef<{ nowaSekwencja: () => void } | null>(null);
+  const [model, setModel] = useState(modelGotowy());
+  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 4000); ladujModelPilkarza().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
 
   useEffect(() => {
     const el = host.current as unknown as HTMLElement | null;
-    if (!el || typeof document === "undefined") return;
+    if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !ust.lekka, powerPreference: "high-performance" }); } catch { onBlad(); return; }
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
@@ -134,15 +137,15 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
         const z = s.zawodnicy[id];
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
-        p = stworzPostac({ ...wyglad3D(z), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) });
-        if (ust.lekka) uproscMaterialy(p.g);
+        p = stworzPostac({ ...wyglad3D(z), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka });
+        if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         const startX = sd === "dom" ? -6 : 6;
         p.g.position.set(startX, 0, 0); scena.add(p.g); postacie.set(id, p); strona.set(id, sd);
       }
       return p;
     };
     const kS = { koszulka: stroje.sedzia.baza, spodenki: "#111111", getry: "#111111" };
-    const sedzia = stworzPostac({ ...kS, nr: 0, seed: 5, sedzia: true }); scena.add(sedzia.g);
+    const sedzia = stworzPostac({ ...kS, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
     const asystenci = [stworzPostac({ ...kS, nr: 0, seed: 11 }), stworzPostac({ ...kS, nr: 0, seed: 17 })];
     asystenci.forEach((a, i) => { a.g.position.set(i ? 25 : -25, 0, i ? -SZ / 2 - 1 : SZ / 2 + 1); scena.add(a.g); });
     // chorągiewki asystentów (podnoszone przy spalonym)
@@ -517,7 +520,8 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
         const sg = segs[si];
         if (sg) {
           if (sg.t === 0) { const n = sg.p.nosnik ? postacie.get(sg.p.nosnik) : undefined; kopniecie(sg.p.zdarzenie === "strzal" || sg.p.zdarzenie === "gol" ? 1 : 0.4);
-            if (n && (sg.p.zdarzenie === "strzal" || sg.p.zdarzenie === "gol" || sg.p.zdarzenie === "spalony")) { n.poza = "strzal"; n.pozaT = 0.45; } }
+            if (n && (sg.p.zdarzenie === "strzal" || sg.p.zdarzenie === "gol" || sg.p.zdarzenie === "spalony")) { n.poza = "strzal"; n.pozaT = 0.45; }
+            else if (n?.rig) { n.poza = "podanie" as Postac["poza"]; n.pozaT = 0.4; } }
           sg.t += dtg / sg.dur * 1.6;
           const t = Math.min(1, sg.t);
           pilka.position.lerpVectors(sg.a, sg.b, t);
@@ -767,7 +771,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     gwizdek(false, 1);
     return () => { anul = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); composer.dispose?.(); if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); scena.clear(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m]);
+  }, [m, model]);
   // nowa minuta z silnika → nowa sekwencja
   useEffect(() => { const w = (sterowanie.current as any)?.wersjaRef; if (w) w.current = wersja; }, [wersja]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#0b1226", borderRadius: 10, overflow: "hidden" }} />;

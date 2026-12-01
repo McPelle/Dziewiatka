@@ -2629,6 +2629,30 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   // R12 sla1 (runda 2) — pojemność (stadiony.net / pl.wikipedia / regiowyniki.pl)
   "KS Bystra (k. Bielska-Białej)": 500,
   "KS II Bystra (k. Bielska-Białej)": 500,
+  // audyt danych klubów (runda 10 woj.)
+  "GAP Ślęza Borów": 500,
+  "Grom Kryniczno - Ligota Piękna": 200,
+  "LZS Break Farm Roztocznik": 250,
+  "Wikęd Luzino": 200,
+  "Grom Nowy Staw": 500,
+  "Powiśle Bolesław": 164,
+  "LKS Ładna": 500,
+  "Chemik Bydgoszcz": 15000,
+  "LKS Goleszów": 200,
+  "Iskra Iskrzyczyn": 200,
+  "Orzeł Kozy": 700,
+  "Strażak Pielgrzymowice": 800,
+  "Odra Bytom Odrzański": 1560,
+  "Sparta Katowice": 2000,
+  "LKS Kończyce Małe": 500,
+  "Karkonosze Jelenia Góra": 1558,
+  "Wda Świecie": 3500,
+  "Orzeł Paczyna": 200,
+  // audyt danych klubów (runda 10 woj.)
+  "Nadzieja Bytom": 150,
+  "Jurand Lasowice": 50,
+  // audyt danych klubów (runda 10 woj.)
+  "Olza Pogwizdów": 570,
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */
