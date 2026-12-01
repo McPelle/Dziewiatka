@@ -764,8 +764,9 @@ export function uzupelnijWolnych(s: StanGry) {
   // Klasy amatorskie (V liga i niżej): zawodnik wyraźnie za mocny na Twój szczebel nie siedzi bez klubu — szybko bierze go ktoś wyżej.
   if (mojP >= 6) {
     const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
-    s.wolni = s.wolni.filter((id) => { const z = s.zawodnicy[id]; if (!z || z.test || wNeg.has(id) || z.umiej <= hiM + 8) return true; if (!z.klubId) delete s.zawodnicy[id]; return false; });
+    s.wolni = s.wolni.filter((id) => { const z = s.zawodnicy[id]; if (!z) return false; if (z.test || wNeg.has(id) || z.umiej <= hiM + 8) return true; if (!z.klubId) delete s.zawodnicy[id]; return false; });
   }
+  s.wolni = [...new Set(s.wolni)].filter((id) => s.zawodnicy[id]); // bez duplikatów i usuniętych
   const dopas = (id: string) => { const u = s.zawodnicy[id].umiej; return u < loM - 12 ? loM - 12 - u : u > hiM + 6 ? u - hiM - 6 : 0; };
   if (s.wolni.length > 120) {
     s.wolni.sort((a, b) => dopas(a) - dopas(b) || s.zawodnicy[b].umiej - s.zawodnicy[a].umiej);
