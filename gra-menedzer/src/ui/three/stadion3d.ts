@@ -2,6 +2,7 @@
 // (klasa B — ławeczka i barierki, Ekstraklasa — 4 trybuny + narożniki + drugi poziom), dach, maszty oświetleniowe,
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import * as THREE from "three";
+import { KIBICE_ATLAS, KIBICE_MASKA, KIBICE_N } from "./zasoby/kibice";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
@@ -206,6 +207,30 @@ function teksturaKibica(): THREE.Texture {
   g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(4, 40, 24, 3); // cień kołnierza
   _tekstKib = new THREE.CanvasTexture(c); _tekstKib.colorSpace = THREE.SRGBColorSpace; return _tekstKib;
 }
+/** Kibice z Blendera: atlas 16 osób (kobiety/mężczyźni, różny wiek i karnacja); ubranie góry barwione kolorem instancji
+ *  (barwy klubu, szaliki, koszulki), spodnie ciemne, twarz i włosy bez zmian. aKafel = numer osoby w atlasie. */
+let _matKib: THREE.MeshLambertMaterial | null = null;
+function materialKibica(): THREE.MeshLambertMaterial {
+  if (_matKib) return _matKib;
+  const ld = new THREE.TextureLoader();
+  const mapa = ld.load(KIBICE_ATLAS); mapa.colorSpace = THREE.SRGBColorSpace; mapa.magFilter = THREE.LinearFilter;
+  const maska = ld.load(KIBICE_MASKA);
+  const m = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uMaska = { value: maska };
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel;")
+      .replace("#include <uv_vertex>", `#include <uv_vertex>\nvMapUv.x = (vMapUv.x + aKafel) / ${KIBICE_N}.0;`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska;")
+      .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
+#ifdef USE_INSTANCING_COLOR
+float gora = smoothstep(0.38, 0.44, vMapUv.y);
+vec3 ubr = mix(vec3(0.16, 0.19, 0.26), vColor, gora);
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, mk);
+#endif`);
+  };
+  m.customProgramCacheKey = () => "kibic-atlas";
+  _matKib = m; return m;
+}
 export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number) => void; ledy?: Ledy }
 
 /** Typowy stadion (kluby bez prawdziwego kształtu): trybuny wg pojemności — jak dotąd (podzialTrybun). */
@@ -302,7 +327,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const ile = Math.min(o.lekka ? 9000 : 22000, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
   if (ile > 0) {
     const frac = ile / wsz;
-    const geoK = new THREE.PlaneGeometry(0.5, 0.9), matK = new THREE.MeshLambertMaterial({ map: teksturaKibica(), alphaTest: 0.45, side: THREE.DoubleSide });
+    const geoK = new THREE.PlaneGeometry(0.52, 1.04), matK = materialKibica();
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     const kolory = [kol1, kol2, "#222222", "#3a4a6a", "#d0d0d0", "#7a2a2a", kol1];
@@ -335,12 +360,14 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
       const dol = wybrane[zi].dol, gor = wybrane[zi].gor, n = dol.length + gor.length;
       if (!n) continue;
       const im = new THREE.InstancedMesh(geoK, matK, n), baza = new Float32Array(n * 3), yaw = new Float32Array(n);
+      const kafel = new Float32Array(n); for (let i = 0; i < n; i++) kafel[i] = Math.floor(r() * KIBICE_N);
+      const gK = geoK.clone(); gK.setAttribute("aKafel", new THREE.InstancedBufferAttribute(kafel, 1)); im.geometry = gK;
       let k = 0;
       for (const [arr, lista] of [[z.dolne, dol], [z.gorne, gor]] as [number[], number[]][]) for (const i of lista) {
         v.set(arr[i * 3] + (r() - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (r() - 0.5) * 0.3; q.setFromAxisAngle(OS_Y, yaw[k]);
-        sc.set(1, 0.66, 1); v.y -= 0.15; mtx.compose(v, q, sc); im.setMatrixAt(k, mtx); im.setColorAt(k, col.set(kolory[Math.floor(r() * kolory.length)])); k++;
+        sc.set(1, 1, 1); v.y -= 0.05; mtx.compose(v, q, sc); im.setMatrixAt(k, mtx); im.setColorAt(k, col.set(kolory[Math.floor(r() * kolory.length)])); k++;
       }
       q.identity(); sc.set(1, 1, 1);
       const nDol = dol.length, ukryj = z.ukryj;
@@ -356,7 +383,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
       if (ileSz && !o.lekka) {
         szal = new THREE.InstancedMesh(new THREE.BoxGeometry(0.95, 0.12, 0.02), new THREE.MeshBasicMaterial({ color: kol1 }), ileSz);
         for (let i = 0; i < ileSz; i++) { szal.setColorAt(i, col.set(i % 2 ? kol1 : kol2)); mtx.makeScale(0, 0, 0); szal.setMatrixAt(i, mtx); }
-        szal.frustumCulled = false; if (ukryj) szal.onBeforeRender = (_r, _s, cam) => { szal!.count = ukryj(cam) === 2 ? 0 : ileSz; };
+        szal.frustumCulled = false; if (ukryj) szal.onBeforeRender = (_r, _s, cam) => { szal!.count = ukryj(cam) === 0 ? ileSz : 0; }; // trybuna przy kamerze schowana → bez „latających” szalików
         grupa.add(szal);
       }
       grupyKibicow.push({ im, baza, prog, mlyn, szal, szalIdx, yaw });

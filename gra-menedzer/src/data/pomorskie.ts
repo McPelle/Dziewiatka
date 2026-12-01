@@ -572,7 +572,7 @@ const HERBY_POMORSKIE: Record<string, string> = {
   "LKS Waplewo": "pom-lks-waplewo",
   "Latarnik Choczewo": "pom-latarnik-choczewo",
   "Latarnik II Choczewo": "pom-latarnik-ii-choczewo",
-  "Lech II Poznań": "pom-lech-ii-poznan",
+  "Lech II Poznań": "307",
   "Lew Lębork": "pom-lew-lebork",
   "Lipniczanka Lipnica": "pom-lipniczanka-lipnica",
   "Lipno Stęszew": "pom-lipno-steszew",
