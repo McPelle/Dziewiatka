@@ -35,6 +35,8 @@ export function domyslneCechy(seed: string, kraj?: string): TwarzCechy {
 export const LICZBA = { skory: SKORY.length, wlosy: WLOSY.length, style: 8, zarost: 4 };
 
 const mix = (a: string, b: string, t: number) => {
+  const ok = (x: unknown) => typeof x === "string" && /^#[0-9a-fA-F]{6}$/.test(x);
+  if (!ok(a)) a = ok(b) ? b : "#888888"; if (!ok(b)) b = a;
   const p = (x: string, i: number) => parseInt(x.replace("#", "").slice(i, i + 2), 16);
   const c = [0, 2, 4].map((i) => Math.round(p(a, i) * (1 - t) + p(b, i) * t).toString(16).padStart(2, "0"));
   return `#${c.join("")}`;
@@ -43,23 +45,24 @@ const mix = (a: string, b: string, t: number) => {
 export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek }: {
   seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number;
 }) {
+  if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
   if (zdjecie) return <Image source={{ uri: zdjecie }} style={{ ...ramka }} resizeMode="cover" />;
 
-  const h = hashNazwy(seed);
-  const c = cechy ?? domyslneCechy(seed, kraj);
+  const h = hashNazwy(seed || "?");
+  const c = { ...domyslneCechy(seed || "?", kraj), ...(cechy ?? {}) };
   const lata = wiek ?? 18 + (h % 20);
-  const skora = SKORY[c.skora % SKORY.length];
+  const skora = SKORY[Math.abs(Math.floor(c.skora || 0)) % SKORY.length];
   const cien = mix(skora, "#3a2418", 0.32), swiatlo = mix(skora, "#ffffff", 0.22), rumieniec = mix(skora, "#c4574a", 0.18);
-  let wlosy = WLOSY[c.wlosy % WLOSY.length];
+  let wlosy = WLOSY[Math.abs(Math.floor(c.wlosy || 0)) % WLOSY.length];
   if (lata >= 50) wlosy = mix(wlosy, "#b9b6b2", 0.75); else if (lata >= 40) wlosy = mix(wlosy, "#9d9a96", 0.35);
-  const styl = c.stylWlosow % 8;
+  const styl = Math.abs(Math.floor(c.stylWlosow || 0)) % 8;
   // wiek zmienia twarz: junior — bez zarostu, krąglejsza twarz; z wiekiem mocniejsza szczęka, zmarszczki, siwizna, łysienie
-  const zarost = lata < 18 ? 0 : lata < 20 ? Math.min(1, c.zarost % 4) : c.zarost % 4;
+  const zarost = lata < 18 ? 0 : lata < 20 ? Math.min(1, (c.zarost || 0) % 4) : (c.zarost || 0) % 4;
   const lysienie = (lata >= 38 && (h >> 13) % 3 === 0) || (lata >= 52 && (h >> 13) % 3 === 1);
   if (lata >= 58) wlosy = mix(wlosy, "#e2e0dc", 0.6);
-  const oko = OCZY[c.skora >= 4 ? (h >> 5) % 2 : (h >> 5) % OCZY.length];
+  const oko = OCZY[(c.skora || 0) >= 4 ? (h >> 5) % 2 : (h >> 5) % OCZY.length];
   const id = `t${h % 100000}`;
   // proporcje (siatka 100×100)
   const mlody = lata <= 19, dojrz = Math.max(0, Math.min(1, (lata - 18) / 14));
