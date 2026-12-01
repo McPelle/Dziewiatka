@@ -1,5 +1,6 @@
 import { wiekOsoby } from "./wiekOsoby";
 import { useState } from "react";
+import { charakterOsoby } from "../engine/charakter";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "./format";
 import { brakiLicencyjne, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
@@ -122,6 +123,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                             <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(czlonek.kraj)?.flaga ?? "🇵🇱"} {czlonek.imie} {czlonek.nazwisko}</Text>
                             <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(czlonek.id ?? czlonek.imie + czlonek.nazwisko, czlonek.wiek, s.sezon)}{czlonek.kraj && czlonek.kraj !== "Polska" ? ` · ${czlonek.kraj} · ${NAZWA_JEZYKA[jezykKraju(czlonek.kraj)]}, polski ${Math.round(czlonek.polski ?? 0)}%${(czlonek.polski ?? 0) < 55 ? " — bez tłumacza pracuje słabiej" : ""}` : ""}</Text>
                             <Text style={st.maly}><Text style={{ color: K.akcent }}>{gwiazdki(czlonek.poziom)}</Text> · {zl(czlonek.pensja)}/kol.</Text>
+                            {(() => { const ch = charakterOsoby(czlonek); return <Text style={[st.maly, { fontSize: 11, color: "#c9d6e6" }]}>🧠 {ch.temperament} · {ch.styl}{"\n"}➕ {ch.mocna} · ➖ {ch.slaba}</Text>; })()}
                             <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...czlonek, rola: r.rola })}{czlonek.specjalizacja ? ` · specjalizacja: ${czlonek.specjalizacja}` : ""}</Text>
                             <Text style={st.maly}>
                               {NAZWA_KONTRAKTU[czlonek.kontraktTyp ?? "amator"]}{czlonek.kontraktDo != null ? ` · umowa do ${czlonek.kontraktDo}` : ""}

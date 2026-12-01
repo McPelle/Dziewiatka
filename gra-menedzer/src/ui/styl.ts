@@ -51,7 +51,7 @@ import { TLO_PION, TLO_POZIOM } from "./zasoby/tloMenu";
 const tloObraz = () => {
   if (!W || typeof window === "undefined") return G.tlo;
   const poz = window.innerWidth > window.innerHeight; const u = poz ? TLO_POZIOM : TLO_PION;
-  return u ? `linear-gradient(180deg, rgba(5,8,14,0.55) 0%, rgba(5,8,14,0.82) 45%, rgba(5,8,14,0.94) 100%), url(${u})` : G.tlo;
+  return u ? `linear-gradient(180deg, rgba(5,8,14,0.25) 0%, rgba(5,8,14,0.62) 40%, rgba(5,8,14,0.86) 100%), url(${u})` : G.tlo;
 };
 const cienKarty = "0 14px 28px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.35)";
 const cienPrzycisku = "0 5px 0 #9c6a07, 0 12px 20px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(0,0,0,0.18)";
