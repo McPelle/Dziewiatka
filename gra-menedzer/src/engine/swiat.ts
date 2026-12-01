@@ -1,3 +1,4 @@
+import { OBIEKTY_OSM } from "../data/stadionyOsm";
 import { zasiejRejestr } from "./rejestrTransferow";
 import { KLUBY_PRAWDZIWE, LIGI_NAZWY, ROZMIAR_LIGI, WYMIANA_DOMYSLNA, type Sciezka } from "../data/kluby";
 import { RENOMA_BONUS, RENOMA_POZIOM } from "../data/renoma";
@@ -618,6 +619,9 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
       }
       // Rodzaj murawy wg szczebla: Ekstraklasa/I liga — podgrzewana; II–III liga — naturalna; IV liga i niżej — często sztuczna (gra zimą).
       klub.murawa = poziom <= 2 ? "podgrzewana" : poziom <= 4 ? "naturalna" : szansa(0.7) ? "sztuczna" : "naturalna";
+      { const ob = OBIEKTY_OSM[klub.nazwa.replace(/\s+(II|III)$/, "")]; // prawdziwy obiekt (OpenStreetMap): nawierzchnia i maszty
+        if (ob?.murawa && poziom > 2) klub.murawa = ob.murawa;
+        if (ob?.oswietlenie) klub.oswietlenie = true; }
       przypiszTrenera(s, klub);
       obsadzSztabKlubu(s, klub);
       s.kluby[klub.id] = klub;

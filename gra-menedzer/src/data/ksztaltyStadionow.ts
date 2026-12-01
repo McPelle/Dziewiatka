@@ -7,6 +7,7 @@
 // Układ boków w 3D: S = trybuna główna (po stronie ławek rezerwowych i kamery TV), N = naprzeciw głównej,
 // W i E = trybuny za bramkami.
 
+import { KSZTALTY_OSM } from "./stadionyOsm";
 export type BokTrybuny = "S" | "N" | "W" | "E";
 
 export interface TrybunaKsztalt {
@@ -456,5 +457,5 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
 
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
 export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {
-  return KSZTALTY_STADIONOW[nazwa];
+  return KSZTALTY_STADIONOW[nazwa] ?? KSZTALTY_OSM[nazwa];
 }
