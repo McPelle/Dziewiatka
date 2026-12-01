@@ -190,7 +190,7 @@ function druzynyPozaLiga(s: StanGry, limit?: number): string[] {
     nadajNumery(s, k);
     out.push(id);
   }
-  if (out.length) wiadomosc(s, `📋 Do ${pucharRegion(s).gen} ${out.length === 1 ? "zgłosiła" : [2,3,4].includes(out.length % 10) && ![12,13,14].includes(out.length % 100) ? "zgłosiły" : "zgłosiło"} się ${odm(out.length, "drużyna", "drużyny", "drużyn")} spoza lig — regulamin związku dopuszcza drużyny niezrzeszone, grają od pierwszej rundy:\n${out.map((id) => `• ${s.kluby[id].nazwa} — ${s.kluby[id].opisPozaLiga}`).join("\n")}`);
+  if (out.length) wiadomosc(s, `📋 Do ${pucharRegion(s).gen} ${out.length === 1 ? "zgłosiła" : [2,3,4].includes(out.length % 10) && ![12,13,14].includes(out.length % 100) ? "zgłosiły" : "zgłosiło"} się ${odm(out.length, "drużyna", "drużyny", "drużyn")} spoza lig — regulamin związku dopuszcza drużyny niezrzeszone${({ LUB: " (opłata startowa 100 zł)", POD: " (wpisowe 350 zł)", WM: " (kaucja 500 zł, przepada przy odmowie gry)" } as Record<string, string>)[zpnSciezki(s.sciezka).kod] ?? ""}, grają od pierwszej rundy:\n${out.map((id) => `• ${s.kluby[id].nazwa} — ${s.kluby[id].opisPozaLiga}`).join("\n")}`);
   return out;
 }
 

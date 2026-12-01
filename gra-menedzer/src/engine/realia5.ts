@@ -819,3 +819,38 @@ export function tydzienListy2r(s: StanGry, r: number, n: number): string[] {
   }
   return out;
 }
+
+// ——— Partia 18: właściciele, boiska, sztab (lista 2: 70, 121, 122, 171) ———
+type Pamiec18 = { inw?: number; akcje?: number; boisko?: number; asyst?: number };
+const pam18 = (s: StanGry): Pamiec18 => ((s as unknown as { _lista2s?: Pamiec18 })._lista2s ??= {});
+const BOISKA = ["wąskie boisko (ok. 60 m szerokości) — mało miejsca na skrzydłach", "boisko ze spadkiem w stronę jednej z bramek", "nierówna murawa przy linii bocznej", "krótkie boisko (ok. 95 m) — dużo dośrodkowań w pole karne"];
+
+export function tydzienListy2s(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k) return out;
+  const p = pam18(s); const pol = Math.ceil(n / 2);
+  // #121 Inwestor z zagranicy kupuje udziały w spółce — wymaga ujawnienia struktury właścicielskiej w procesie licencyjnym PZPN
+  if ((k.wlasciciel === "spolka" || k.wlasciciel === "inwestor") && k.poziom <= 3 && r === pol && p.inw !== s.sezon && szansa(0.08)) {
+    p.inw = s.sezon; const kw = Math.round(k.poziom === 1 ? losInt(8, 20) * 1e6 : k.poziom === 2 ? losInt(2, 6) * 1e6 : losInt(4, 12) * 1e5);
+    k.kasa += kw; s.zarzad = Math.min(100, s.zarzad + 4); s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 3);
+    out.push(`🌍 Zagraniczny fundusz obejmuje mniejszościowy pakiet akcji klubu za ${zl(kw)}. Zmiana struktury właścicielskiej musi zostać zgłoszona w procesie licencyjnym PZPN (weryfikacja źródła finansowania). Kibice podchodzą do inwestora z rezerwą.`);
+  }
+  // #122 Akcjonariat kibicowski — emisja akcji dla kibiców (spółka akcyjna)
+  if (k.wlasciciel === "spolka" && r === 2 && p.akcje !== s.sezon && szansa(0.12)) {
+    p.akcje = s.sezon; const kw = Math.round((k.pojemnosc * losInt(8, 25)) / 1000) * 1000;
+    k.kasa += kw; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 6);
+    out.push(`📈 Emisja akcji dla kibiców zakończona — ${zl(kw)} z zapisów. Stowarzyszenie kibiców ma teraz swojego przedstawiciela na walnym zgromadzeniu akcjonariuszy.`);
+  }
+  // #70 Nietypowe boisko rywala w niższych ligach (wymiary w granicach przepisów, ale „trudny teren”)
+  const liga = s.ligi.find((l) => l.kluby.includes(k.id)); const nast = liga?.terminarz[r + 1]?.find(([d, g]) => d === k.id || g === k.id);
+  if (k.poziom >= 6 && nast && nast[1] === k.id && p.boisko !== s.kolejka) {
+    const gosp = s.kluby[nast[0]]; let h = 0; for (const c of gosp?.nazwa ?? "") h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    if (gosp && h % 5 === 0) { p.boisko = s.kolejka; out.push(`🏟 Przed wyjazdem do ${dopKlubu(gosp.nazwa)}: ${BOISKA[h % BOISKA.length]}. Gospodarze znają ten teren na pamięć — warto ustawić taktykę pod warunki.`); }
+  }
+  // #171 Asystent trenera wciąż gra — występuje w drużynie rezerw (realia niższych lig)
+  if (k.poziom >= 4 && k.rezerwaId && r === 1 && p.asyst !== s.sezon && szansa(0.3)) {
+    p.asyst = s.sezon; out.push(`🧑‍🏫 Asystent trenera ma ważną kartę zawodnika i w tym sezonie dalej występuje w drużynie rezerw — w szatni rezerw jest „trenerem na boisku”.`);
+  }
+  void pol;
+  return out;
+}
