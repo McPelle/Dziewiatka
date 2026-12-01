@@ -4,7 +4,7 @@ import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
-import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
+import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -1170,7 +1170,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
   tydzienOfert(s, r, ileKolejek(s)); // oferty pracy w trakcie sezonu, wygasanie, przecieki
-  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s)), ...tydzienListy2o(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
+  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s)), ...tydzienListy2o(s, r, ileKolejek(s)), ...tydzienListy2p(s, r, ileKolejek(s), oknoOtwarte(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
   for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
@@ -2838,6 +2838,12 @@ function wygasanieKontraktow(s: StanGry) {
     for (const id of [...k.zawodnicy]) {
       const z = s.zawodnicy[id];
       if (z.kontraktDo >= s.sezon) continue; // kontrakt wciąż ważny
+      // #3 Opcja klubu: jednostronne przedłużenie zapisane w umowie — klub korzysta, gdy zawodnik jest przydatny
+      if (z.opcjaKlubu && z.kontraktTyp === "zawodowy" && miejsceWKadrze(s, z) <= ({ BR: 2, OBR: 6, POM: 6, NAP: 4 } as Record<string, number>)[z.poz]) {
+        z.kontraktDo = s.sezon + z.opcjaKlubu; z.opcjaKlubu = undefined;
+        if (k.id === s.mojKlub) wiadomosc(s, `🖊 Klub skorzystał z opcji jednostronnego przedłużenia umowy ${dopOsoby(z)} — kontrakt ważny do ${z.kontraktDo} na dotychczasowych warunkach (opcja zapisana w kontrakcie).`);
+        continue;
+      }
       if (k.id === s.mojKlub) {
         // nie przedłużyłeś — zawodnik odchodzi za darmo (prawo Bosmana)
         k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
@@ -4025,6 +4031,9 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
   moj.kasa -= premia + prowizja;
   z.pensja = nowaPensja;
   z.kontraktDo = s.sezon + Math.min(z.wiek < 18 ? 3 : 5, dlug); // nowa umowa od teraz (maks. 5 lat, U-18: 3 — FIFA art. 18)
+  z.kontraktOd = s.sezon;
+  // #3 Jednostronna opcja przedłużenia (o rok) — tylko w umowie zawodowej i gdy łączny czas nie przekroczy 5 lat
+  if (z.kontraktTyp === "zawodowy" && z.wiek >= 18 && z.kontraktDo - s.sezon <= 4 && z.wiek <= 27) z.opcjaKlubu = 1; else z.opcjaKlubu = undefined;
   // Bonus lojalnościowy: przedłużenie poprawia morale (zwłaszcza młodych i chcących zostać).
   z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7));
   z.prosiOTransfer = false;

@@ -88,6 +88,8 @@ export interface Zawodnik {
   mecze: number;
   kontraktTyp: KontraktTyp;
   kontraktDo: number;
+  kontraktOd?: number; // sezon podpisania obecnej umowy (okres ochronny — art. 17 RSTP FIFA)
+  opcjaKlubu?: number; // jednostronna opcja przedłużenia (lata) zapisana w kontrakcie — tylko klub może ją uruchomić
   wystawionyWyp?: boolean; // wystawiony na wypożyczenie (kluby składają oferty wypożyczenia)
   wystawiony?: number; // kwota wywoławcza, gdy klub gracza wystawił go na sprzedaż (brak = nie na rynku)
   kartki: number; // żółte kartki w sezonie

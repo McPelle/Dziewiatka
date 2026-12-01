@@ -262,7 +262,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 {z.klubId === s.mojKlub && <Wiersz etyk="Zgranie z drużyną" wart={`${Math.round(z.zgranie ?? 80)}%${(z.zgranie ?? 80) < 55 ? "  — wciąż się wgrywa" : (z.zgranie ?? 80) >= 90 ? "  — w pełni zgrany" : ""}`} kolor={(z.zgranie ?? 80) >= 75 ? K.zielony : (z.zgranie ?? 80) >= 50 ? K.akcent : K.czerwony} />}
                 <Wiersz etyk="Forma" wart={`${z.forma > 0 ? "+" : ""}${dec(z.forma, 1)}${z.forma >= 3 ? "  🔥 gorąca passa" : z.forma <= -3 ? "  🥶 słaba passa" : ""}`} kolor={z.forma >= 3 ? K.zielony : z.forma <= -3 ? K.czerwony : K.tekst} />
                 {z.ocenaMeczu != null && <Wiersz etyk="Ocena ostatniego meczu" wart={`${dec(z.ocenaMeczu, 1)} / 10`} kolor={z.ocenaMeczu >= 7 ? K.zielony : z.ocenaMeczu >= 5.5 ? K.akcent : K.czerwony} />}
-                <Wiersz etyk="Kontrakt" wart={`${NAZWA_KONTRAKTU[z.kontraktTyp]} · do ${dataKontraktu(z.kontraktDo)}${latDoKonca(s, z) <= 1 && z.klubId ? " (ostatni sezon)" : ""}`} />
+                <Wiersz etyk="Kontrakt" wart={`${NAZWA_KONTRAKTU[z.kontraktTyp]} · do ${dataKontraktu(z.kontraktDo)}${latDoKonca(s, z) <= 1 && z.klubId ? " (ostatni sezon)" : ""}${z.opcjaKlubu ? ` · opcja klubu +${z.opcjaKlubu} rok` : ""}${z.kontraktTyp === "zawodowy" && z.kontraktOd != null && s.sezon - z.kontraktOd < (z.wiek - (s.sezon - z.kontraktOd) < 28 ? 3 : 2) ? " · okres ochronny" : ""}`} />
                 <Wiersz etyk="Pensja" wart={`${zl(z.pensja)}/kolejkę`} />
                 <Wiersz etyk="Agent" wart={z.agent ?? "brak (zawodnik bez agenta)"} kolor={z.agent ? K.tekst : K.szary} />
                 {z.podatnosc != null && (

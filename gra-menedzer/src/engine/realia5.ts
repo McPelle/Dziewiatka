@@ -714,3 +714,34 @@ export function nieobecnosciListy2o(s: StanGry, n: number): string[] {
   void los; void wybierz; void IMIONA;
   return out;
 }
+
+// ——— Partia 15: kontrakty (lista 2: 3, 5, 6) ———
+type Pamiec15 = { zerw?: number };
+const pam15 = (s: StanGry): Pamiec15 => ((s as unknown as { _lista2p?: Pamiec15 })._lista2p ??= {});
+
+/** #5/#6 Zerwanie umowy przez zawodnika bez uzasadnionej przyczyny (art. 17 RSTP FIFA; w kraju — Izba ds. Rozwiązywania
+ *  Sporów Sportowych PZPN): odszkodowanie dla klubu, a w okresie ochronnym (3 lata do 28. r.ż., potem 2) także kara sportowa. */
+export function tydzienListy2p(s: StanGry, r: number, n: number, oknoOtwarte: boolean): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k || !oknoOtwarte) return out;
+  const p = pam15(s); if (p.zerw === s.sezon) return out;
+  const kandydat = k.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => x && x.kontraktTyp === "zawodowy" && x.prosiOTransfer && x.morale < 15 && !x.macierzysty && x.kontraktDo > s.sezon);
+  if (!kandydat || k.zawodnicy.length <= 16 || !szansa(0.06)) return out;
+  p.zerw = s.sezon;
+  const z = kandydat;
+  const od = z.kontraktOd ?? z.kontraktDo - 3;
+  const wiekPrzyPodpisie = z.wiek - (s.sezon - od);
+  const ochrona = wiekPrzyPodpisie < 28 ? 3 : 2;
+  const wOchronie = s.sezon - od < ochrona;
+  const pozostalo = Math.max(1, z.kontraktDo - s.sezon) * n * z.pensja;
+  const odszk = Math.round(pozostalo * (wOchronie ? 0.9 : 0.6) / 1000) * 1000;
+  k.zawodnicy = k.zawodnicy.filter((id) => id !== z.id);
+  s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== z.id);
+  z.klubId = null; z.kontraktDo = s.sezon; z.prosiOTransfer = false; z.opcjaKlubu = undefined;
+  s.wolni.push(z.id); k.kasa += odszk;
+  if (wOchronie) z.zawieszenie = Math.max(z.zawieszenie, Math.round(n * 0.35)); // ok. 4 miesiące zakazu gry
+  zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
+  out.push(`⚖️ ${z.imie} ${z.nazwisko} jednostronnie rozwiązał kontrakt bez uzasadnionej przyczyny. Izba ds. Rozwiązywania Sporów Sportowych PZPN zasądziła odszkodowanie dla klubu: ${zl(odszk)} (pozostała wartość umowy, art. 17 RSTP FIFA).${wOchronie ? ` Zerwanie w okresie ochronnym (${ochrona} lata od podpisania) — dodatkowo kara sportowa: ok. 4 miesiące zakazu gry.` : " Okres ochronny już minął — bez kary sportowej."}`);
+  void r;
+  return out;
+}
