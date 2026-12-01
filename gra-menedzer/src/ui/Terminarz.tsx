@@ -110,7 +110,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
       {w.sedzia && (
         <View style={{ marginTop: 6 }}>
           <Text style={[st.maly, { textAlign: "center" }]}>🧑‍⚖️ Sędzia: {w.sedzia.glowny}{w.sedzia.fifa ? " 🌐FIFA" : ""} ({w.sedzia.styl})</Text>
-          {w.sedzia.klasa && <Text style={[st.maly, { textAlign: "center", color: w.sedzia.real ? K.zielony : K.szary }]}>{w.sedzia.real ? "✓ " : ""}{w.sedzia.klasa}</Text>}
+          {w.sedzia.klasa && <Text style={[st.maly, { textAlign: "center", color: w.sedzia.real ? K.zielony : K.szary }]}>{w.sedzia.klasa}</Text>}
           {w.sedzia.asystenci.length > 0 && <Text style={[st.maly, { textAlign: "center" }]}>Asystenci: {w.sedzia.asystenci.join(", ")}</Text>}
           {w.sedzia.techniczny && <Text style={[st.maly, { textAlign: "center" }]}>Techniczny (4.): {w.sedzia.techniczny}</Text>}
           {w.sedzia.var && (

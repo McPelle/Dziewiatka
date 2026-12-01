@@ -24,7 +24,7 @@ export function wymogiPrzedMeczem(s: StanGry): string[] {
   const k = s.kluby[s.mojKlub]; if (!k) return [];
   const rz = regulaZmian(s, k.poziom);
   return [
-    `Zmiany: ${rz.opis}; rezerwowych w protokole: ${rz.rezerwowi} (${rz.zrodlo}).`,
+    `Zmiany: ${rz.opis}; rezerwowych w protokole: ${rz.rezerwowi}.`,
     k.poziom <= 4 ? "Cudzoziemcy spoza UE: limit wg regulaminu rozgrywek PZPN — sprawdzany przy ustawianiu składu." : "Cudzoziemcy: zgłoszenie wymaga certyfikatu ITC; limitów spoza UE w ligach ZPN pilnuje regulamin wojewódzki.",
   ];
 }

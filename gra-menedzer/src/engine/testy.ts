@@ -60,7 +60,9 @@ export function odswiezRynekTestow(s: StanGry): void {
   const skaut = poziomSztabu(s, "skaut");
   const [lo, hi] = zakresUmiej(moj.poziom);
   // 1) wolni zawodnicy z rynku pasujący poziomem
-  const wolni = s.wolni.filter((id) => { const z = s.zawodnicy[id]; return z && z.umiej >= lo - 8 && z.umiej <= hi + 2; });
+  const odr = (s as unknown as { _odrzTesty?: { sezon: number; ids: string[] } })._odrzTesty;
+  const odrzuceni = new Set(odr && odr.sezon === s.sezon ? odr.ids : []);
+  const wolni = s.wolni.filter((id) => { const z = s.zawodnicy[id]; return z && !odrzuceni.has(id) && z.umiej >= lo - 8 && z.umiej <= hi + 2; });
   for (const id of wolni.slice(0, 5)) {
     if (s.testRynek.includes(id)) continue;
     s.wolni = s.wolni.filter((x) => x !== id);
@@ -166,3 +168,16 @@ export function obserwujTestowanych(s: StanGry, ile: number): string[] {
   }
   return out;
 }
+
+/** Odrzucenie kandydata na testy — znika z listy i nie wraca do końca sezonu (wraca na rynek wolnych zawodników). */
+export function odrzucKandydata(s: StanGry, id: string): void {
+  s.testRynek = (s.testRynek ?? []).filter((x) => x !== id);
+  const odr = ((s as unknown as { _odrzTesty?: { sezon: number; ids: string[] } })._odrzTesty ??= { sezon: s.sezon, ids: [] });
+  if (odr.sezon !== s.sezon) { odr.sezon = s.sezon; odr.ids = []; }
+  odr.ids.push(id);
+  const z = s.zawodnicy[id]; if (!z) return;
+  z.test = undefined;
+  if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id);
+}
+/** Odrzuca wszystkich obecnych kandydatów (lista odświeży się nowymi w kolejnych dniach). */
+export function odrzucWszystkichKandydatow(s: StanGry, ids: string[]): void { for (const id of ids) odrzucKandydata(s, id); }

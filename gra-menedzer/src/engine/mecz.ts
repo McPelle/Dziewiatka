@@ -107,6 +107,7 @@ export function dostepny(s: StanGry, z: Zawodnik): boolean {
   if (z.wiek < 16) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia
   const kar = (z as { karencja?: { sezon: number; do: number } }).karencja;
   if (kar && kar.sezon === s.sezon && s.kolejka < kar.do) return false; // okres karencji po zmianie przynależności amatora w trakcie rundy
+  if ((s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP?.[z.id]) return false; // pauza za kartki w Pucharze Polski (dzień meczu pucharowego)
   return z.kontuzja === 0 && z.zawieszenie === 0 && !s.niedostepni[z.id];
 }
 

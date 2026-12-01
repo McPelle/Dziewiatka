@@ -4,6 +4,7 @@
 import type { Klub } from "../engine/types";
 import { barwyKlubu, barwyWyjazdowe, hashNazwy, odcien } from "./barwy";
 import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
+import { STROJE_KLUBOW } from "../data/stroje";
 
 export type Wzor = "jednolity" | "pasy" | "rekaw";
 export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string }
@@ -31,17 +32,31 @@ function strojeBramkarza(nazwa: string, dom: string, wyj: string): Kit[] {
   return wynik;
 }
 
+/** Trzeci komplet: w niższych ligach zwykle kolor uzupełniający barw klubu (drugi kolor herbu) albo czerń/szarość. */
+function trzeciKomplet(nazwa: string, p: string, d: string): Kit {
+  const h = hashNazwy(nazwa);
+  if (roznicaKolorow(d, "#ffffff") > 120 && roznicaKolorow(d, p) > 150) return { baza: d, dodatek: p, wzor: "jednolity", nazwa: "Trzeci" };
+  const opcje: [string, string][] = [["#111111", p], ["#3b3f45", p], [odcien(p, -0.35), d]];
+  const [b, a] = opcje[h % opcje.length];
+  return { baza: b, dodatek: a, wzor: h % 2 ? "rekaw" : "jednolity", nazwa: "Trzeci" };
+}
+
 export function kity(klub: Klub): { pole: Kit[]; bramkarz: Kit[] } {
   const [p, d] = barwyKlubu(klub.nazwa);
   const wzorPole: Wzor = hashNazwy(klub.nazwa) % 3 === 0 ? "pasy" : hashNazwy(klub.nazwa) % 3 === 1 ? "rekaw" : "jednolity";
-  return {
-    pole: [
-      { baza: p, dodatek: d, wzor: wzorPole, nazwa: "Domowy" },
-      { baza: barwyWyjazdowe(klub.nazwa)[0], dodatek: barwyWyjazdowe(klub.nazwa)[1], wzor: "rekaw", nazwa: "Wyjazdowy" },
-      { baza: odcien(p, -0.25), dodatek: d, wzor: "jednolity", nazwa: "Trzeci" },
-    ],
-    bramkarz: strojeBramkarza(klub.nazwa, p, barwyWyjazdowe(klub.nazwa)[0]),
-  };
+  const gen: Kit[] = [
+    { baza: p, dodatek: d, wzor: wzorPole, nazwa: "Domowy" },
+    { baza: barwyWyjazdowe(klub.nazwa)[0], dodatek: barwyWyjazdowe(klub.nazwa)[1], wzor: "rekaw", nazwa: "Wyjazdowy" },
+    trzeciKomplet(klub.nazwa, p, d),
+  ];
+  // prawdziwe komplety z pola (rezerwy — jak pierwsza drużyna); brakujące uzupełnia generator z barw klubu
+  const bazaN = klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "");
+  const real = STROJE_KLUBOW[klub.nazwa] ?? STROJE_KLUBOW[bazaN];
+  const pole: Kit[] = real?.length ? real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa })) : [];
+  for (const g of gen) { if (pole.length >= 3) break; if (!pole.some((x) => roznicaKolorow(x.baza, g.baza) < 110)) pole.push(g); }
+  for (const c of ["#ffffff", "#111111", "#7f8c8d"]) { if (pole.length >= 3) break; if (!pole.some((x) => roznicaKolorow(x.baza, c) < 110)) pole.push({ baza: c, dodatek: p, wzor: "jednolity", nazwa: "Trzeci" }); }
+  const dom = pole[0]?.baza ?? p, wyj = pole[1]?.baza ?? barwyWyjazdowe(klub.nazwa)[0];
+  return { pole, bramkarz: strojeBramkarza(klub.nazwa, dom, wyj) };
 }
 
 const rgb = (hex: string) => { const h = hex.replace("#", ""); const v = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };

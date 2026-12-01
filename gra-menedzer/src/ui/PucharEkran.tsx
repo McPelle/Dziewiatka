@@ -259,7 +259,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
           const nazwa = (x: string) => ({ III: "III liga", IV: "IV liga", V: "V liga", OKR: "klasa okręgowa", A: "klasa A", B: "klasa B", C: "klasa C", NZ: "drużyny niezrzeszone" } as Record<string, string>)[x] ?? x;
           return (
             <View style={{ marginTop: 8, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 8 }}>
-              <Text style={[st.maly, { fontWeight: "800" }]}>📜 Regulamin ({r.zrodlo})</Text>
+              <Text style={[st.maly, { fontWeight: "800" }]}>📜 Regulamin</Text>
               <Text style={st.maly}>• Udział obowiązkowy: {r.obow.map(nazwa).join(", ")}{r.obow.includes("OKR") && !r.obow.includes("V") ? "" : ""}</Text>
               <Text style={st.maly}>• Udział dobrowolny (zgłoszenie): {[...r.dobr.map(nazwa), ...(r.nz ? ["drużyny niezrzeszone"] : [])].join(", ")}</Text>
               <Text style={st.maly}>• {r.etapI === "podokreg" ? `Etap I (${r.nazwaEtapuI}) w podokręgach — potem etap wojewódzki: ${r.rundyII.join(" → ")}` : `Jedna drabinka województwa (${r.nazwaEtapuI}), potem ${r.rundyII.join(" → ")}`}</Text>
@@ -267,7 +267,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
               {kl && <Text style={st.maly}>• Twoja klasa: {nazwa(kl)} — {r.obow.includes(kl) ? "udział obowiązkowy" : "udział dobrowolny"}.</Text>}
               {moznaWycofacZgloszenie(s) && (
                 <Pressable onPress={() => { wycofajZgloszenie(s); odswiez?.(); }} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}>
-                  <Text style={st.przyciskMalyTekst}>Wycofaj zgłoszenie (przed pierwszym meczem, bez kary)</Text>
+                  <Text style={st.przyciskMalyTekst}>Wycofaj zgłoszenie (przed pierwszym meczem)</Text>
                 </Pressable>
               )}
             </View>

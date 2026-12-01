@@ -1,3 +1,4 @@
+import { BARWY_Z_HERBU } from "./stroje";
 // Prawdziwe barwy klubów (fakt publiczny). Emblemat rysuje się w tych kolorach.
 // Para [tło, akcent] — akcent = obwódka i napis (kontrast do tła). Brak w słowniku → barwy z nazwy → z hasza.
 
@@ -2214,6 +2215,8 @@ export function barwyKlubu(nazwa: string): [string, string] {
   // Rezerwy („X II", „X III", „X 2") dziedziczą barwy pierwszego zespołu.
   const bezRezerw = nazwa.replace(/\s+(II|III|IV|2)\b/g, "").replace(/\s+/g, " ").trim();
   if (bezRezerw !== nazwa && BARWY_KLUBOW[bezRezerw]) return BARWY_KLUBOW[bezRezerw];
+  const zHerbu = BARWY_Z_HERBU[nazwa] ?? BARWY_Z_HERBU[bezRezerw]; // ostateczność: barwy z herbu klubu
+  if (zHerbu) return zHerbu;
   for (const [re, para] of SLOWA_BARW) if (re.test(nazwa)) return para;
   let h = 0;
   for (const c of nazwa) h = (h * 31 + c.charCodeAt(0)) >>> 0;

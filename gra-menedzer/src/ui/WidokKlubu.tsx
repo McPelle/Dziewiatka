@@ -89,7 +89,6 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 {klub.murawa ? <Info etyk="Murawa" wart={klub.murawa === "podgrzewana" ? "naturalna (podgrzewana)" : klub.murawa === "sztuczna" ? "sztuczna" : "naturalna"} /> : null}
                 {(real?.adres || klub.adres) ? <Info etyk="Adres" wart={real?.adres ?? klub.adres} /> : null}
                 {(real?.rok || klub.zalozony) ? <Info etyk="Rok założenia" wart={String(real?.rok ?? klub.zalozony)} /> : null}
-                {real && <Text style={[st.maly, { marginTop: 6, color: K.zielony }]}>✓ Dane z Wikipedii</Text>}
               </View>
 
               <View style={{ marginTop: 14 }}>
@@ -106,9 +105,8 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                         <Text style={st.maly}>🎂 {s.trenerDataUr ? `ur. ${s.trenerDataUr} (${s.sezon - Number(s.trenerDataUr.split(".")[2])} lat)` : "data urodzenia — dotknij, aby ustawić"} ✎</Text>
                       </Pressable>
                     ) : (
-                      <Text style={st.maly}>🎂 {klub.trenerReal ? "data urodzenia: brak zweryfikowanych danych w grze" : urodzony(`${klub.trenerImie}${klub.trenerNazwisko}`, klub.trenerWiek, s.sezon)}{klub.trenerKraj ? ` · ${narodowoscKraju(klub.trenerKraj)?.flaga ?? "🌍"} ${klub.trenerKraj} · ${NAZWA_JEZYKA[jezykKraju(klub.trenerKraj)]}, polski ${Math.round(klub.trenerPolski ?? 0)}%` : " · 🇵🇱 Polska"}</Text>
+                      <Text style={st.maly}>{klub.trenerReal ? "" : `🎂 ${urodzony(`${klub.trenerImie}${klub.trenerNazwisko}`, klub.trenerWiek, s.sezon)}`}{klub.trenerKraj ? `${klub.trenerReal ? "" : " · "}${narodowoscKraju(klub.trenerKraj)?.flaga ?? "🌍"} ${klub.trenerKraj} · ${NAZWA_JEZYKA[jezykKraju(klub.trenerKraj)]}, polski ${Math.round(klub.trenerPolski ?? 0)}%` : `${klub.trenerReal ? "" : " · "}🇵🇱 Polska`}</Text>
                     )}
-                    {!moj && klub.trenerReal ? <Text style={[st.maly, { color: K.zielony }]}>✓ realny szkoleniowiec</Text> : null}
                   </View>
                 </View>
                 {!moj && klub.trenerHistoria && klub.trenerHistoria.length ? (

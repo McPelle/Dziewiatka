@@ -8,7 +8,7 @@ import { Alert, FlatList, Modal, Platform, Pressable, ScrollView, Text, View } f
 import { zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
 import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, przedluzKontrakt, przyjmijOferte, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
-import { ileTestowanych, limitTestow, mozeTesty, odeslijZTestow, podpiszZTestow, raportTestu, rynekTestow, wezNaTesty } from "../engine/testy";
+import { ileTestowanych, limitTestow, mozeTesty, odeslijZTestow, podpiszZTestow, raportTestu, rynekTestow, wezNaTesty, odrzucKandydata, odrzucWszystkichKandydatow } from "../engine/testy";
 import { dataKontraktu, NAZWA_KONTRAKTU, wartosc } from "../engine/swiat";
 import { KAT_POZ, SKROT_POZ, ETYKIETA_POZ } from "../data/pozycje";
 import type { OfertaTransferu, WynikNegocjacji } from "../engine/sezon";
@@ -194,8 +194,16 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                     <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = wezNaTesty(s, z.id); odswiez(); if (b) komunikat(b); }}>
                       <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>Na testy ›</Text>
                     </Pressable>
+                    <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony, marginLeft: 6, paddingHorizontal: 10 }]} onPress={() => { odrzucKandydata(s, z.id); odswiez(); }}>
+                      <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>✕</Text>
+                    </Pressable>
                   </View>
                 ))}
+                {kandydaci.length > 0 && (
+                  <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony, marginTop: 8, alignSelf: "flex-start" }]} onPress={() => { odrzucWszystkichKandydatow(s, kandydaci.slice(0, 8).map((z) => z.id)); odswiez(); }}>
+                    <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>✕ Odrzuć wszystkich (nowi kandydaci pojawią się w kolejnych dniach)</Text>
+                  </Pressable>
+                )}
               </>
             )}
           </View>
@@ -375,21 +383,21 @@ function WierszSprzedazy({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: 
       </View>
       {amator && <Text style={[st.maly, { marginTop: 6, color: K.szary }]}>Umowa amatorska — zamiast kwoty transferowej klub dostaje symboliczną opłatę / ekwiwalent za wyszkolenie (uchwała PZPN) za zgodę na zmianę barw.</Text>}
       {(
-        <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "center", marginTop: 8 }]}>
-          <View style={[st.wiersz, { gap: 8, alignItems: "center" }]}>
+        <View style={{ marginTop: 8, gap: 8 }}>
+          <View style={[st.wiersz, { gap: 8, alignItems: "center", justifyContent: "center" }]}>
             <Pressable style={st.przyciskMaly} onPress={() => setKwota((k) => Math.max(amator ? 50 : 1000, k - krok))}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
             <Text style={[st.tekst, { fontWeight: "800", minWidth: 96, textAlign: "center" }]}>{zl(kwota)}</Text>
             <Pressable style={st.przyciskMaly} onPress={() => setKwota((k) => k + krok)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
           </View>
-          <View style={[st.wiersz, { gap: 6 }]}>
-            <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={wystaw}>
+          <View style={[st.wiersz, { gap: 6, flexWrap: "wrap" }]}>
+            <Pressable style={[st.przyciskMaly, { borderColor: K.zielony, flex: 1, alignItems: "center" }]} onPress={wystaw}>
               <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>{(z.wystawiony ?? 0) > 0 ? "Zmień" : "🏷 Wystaw"}</Text>
             </Pressable>
-            <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = przelaczWypozyczenie(s, z.id); odswiez(); if (b) komunikat(b); }}>
+            <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski, flex: 1, alignItems: "center" }]} onPress={() => { const b = przelaczWypozyczenie(s, z.id); odswiez(); if (b) komunikat(b); }}>
               <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{z.wystawionyWyp ? "🔁 Zdejmij z wyp." : "🔁 Na wypożyczenie"}</Text>
             </Pressable>
             {(z.wystawiony ?? 0) > 0 && (
-              <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={zdejmij}>
+              <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony, flex: 1, alignItems: "center" }]} onPress={zdejmij}>
                 <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zdejmij</Text>
               </Pressable>
             )}

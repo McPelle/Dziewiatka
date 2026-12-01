@@ -199,6 +199,9 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       <Pressable disabled={!moze} style={[st.przyciskMaly, { borderColor: moze ? K.zielony : K.szary, opacity: moze ? 1 : 0.5 }]} onPress={() => { const b = sciagnijTalent(s, id); if (b) info(b); else odswiez(); }}>
                         <Text style={[st.przyciskMalyTekst, { color: moze ? K.zielony : K.szary }]}>{moze ? "Ściągnij ›" : `od ${minW} l.`}</Text>
                       </Pressable>
+                      <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony, marginLeft: 6, paddingHorizontal: 10 }]} onPress={() => { s.odkryci = (s.odkryci ?? []).filter((x) => x !== id); if (!s.zawodnicy[id]?.klubId && !s.wolni.includes(id)) s.wolni.push(id); odswiez(); }}>
+                        <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>✕</Text>
+                      </Pressable>
                     </View>
                   );
                 })}

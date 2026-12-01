@@ -36,7 +36,7 @@ function Zrodla({ v }: { v: unknown }) {
   const lista = (Array.isArray(v) ? v : v ? [v] : []).map(String);
   if (!lista.length) return null;
   const dom = [...new Set(lista.map((u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }))];
-  return <Text style={[st.maly, { fontSize: 10, opacity: 0.7, marginTop: 2 }]}>📎 Źródła: {dom.join(", ")}</Text>;
+  void dom; return null; // źródeł danych nie pokazujemy w grze
 }
 
 function Element({ x, q }: { x: unknown; q: string }) {

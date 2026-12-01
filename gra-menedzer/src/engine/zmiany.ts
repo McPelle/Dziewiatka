@@ -33,7 +33,26 @@ const TAB: Record<string, { IV: Wpis; V?: Wpis; OKR: Wpis; A: Wpis; B: Wpis; C?:
   OPO: { IV: 5, OKR: 7, A: 7, B: 7, zrodlo: "Opolski ZPN — przyjęto (regulamin niedostępny)" },
 };
 
+// Puchar Polski na szczeblu ZPN — zmiany wg regulaminów pucharowych 2026/27 (dogrywka: +1 tam, gdzie regulamin to przewiduje).
+const PUCHAR_ZPN: Record<string, { limit: number; dogr: number; okienka?: number; maxIIpol?: number; zrodlo: string }> = {
+  POM: { limit: 5, dogr: 1, zrodlo: "Regulamin PP Pomorskiego ZPN 2026/27" },
+  KP: { limit: 5, dogr: 1, zrodlo: "Regulamin PP K-PZPN 2026/27" },
+  ZZPN: { limit: 7, dogr: 0, zrodlo: "Regulamin PP ZZPN 2026/27" },
+  MZPN: { limit: 7, dogr: 0, zrodlo: "Regulamin pucharowy MZPN 2026/27, § 7.3" },
+  SLA: { limit: 7, dogr: 0, okienka: 4, maxIIpol: 4, zrodlo: "Regulamin PP Śl. ZPN 2026/27, § 7" },
+  DOL: { limit: 9, dogr: 0, okienka: 99, maxIIpol: 6, zrodlo: "Regulamin PP DZPN 2026/27, § 9.4" },
+  LUB: { limit: 6, dogr: 0, zrodlo: "Regulamin PP LZPN 2026/27, § 11.3" },
+  OPO: { limit: 6, dogr: 1, zrodlo: "Regulamin PP OZPN, § 8 (7. zmiana tylko w dogrywce)" },
+  POD: { limit: 6, dogr: 0, zrodlo: "Regulamin PP Podlaskiego ZPN, § 5.4" },
+  WM: { limit: 9, dogr: 0, okienka: 5, zrodlo: "Regulamin WPP WMZPN 2026/27, pkt 6.3" },
+};
+
 export function regulaZmian(s: StanGry, poziom: number, puchar = false, dogrywka = false): RegulaZmian {
+  if (puchar && s.puchar?.faza === "regionalny") {
+    const kod0 = zpnSciezki(s.sciezka).kod; const c = PUCHAR_ZPN[kod0];
+    if (c) { const lim = c.limit + (dogrywka ? c.dogr : 0); const ok = c.okienka ?? 3;
+      return { limit: lim, okienka: ok, powrotne: false, rezerwowi: 9, maxIIpol: c.maxIIpol, opis: `${lim} zmian${c.maxIIpol ? `, w II połowie maks. ${c.maxIIpol}` : ""}${ok < 99 ? `, przerwa + maks. ${ok} przerwy w grze` : ""}${c.dogr ? ` (w dogrywce +${c.dogr})` : ""}`, zrodlo: c.zrodlo }; }
+  }
   const nazwa = s.ligi[poziom - 1]?.nazwa ?? "";
   const t = typLigi(nazwa);
   if (!t || poziom <= 4) {

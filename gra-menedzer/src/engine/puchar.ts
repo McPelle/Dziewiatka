@@ -378,13 +378,38 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   const live = s.meczLivePuchar; s.meczLivePuchar = undefined;
   const liveOk = !!live?.koniec && live.dom.klubId === (uSiebie ? s.mojKlub : rywalId) && live.gosc.klubId === (uSiebie ? rywalId : s.mojKlub);
   if (finalGlowny) wiadomosc(s, `🏟 Finał STS Pucharu Polski na PGE Narodowym w Warszawie — przeciwnik: ${s.kluby[rywalId].nazwa}!`);
-  const moj = { klubId: s.mojKlub, sklad: s.taktyka.sklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
+  // Pauzy pucharowe (kartki z Pucharu Polski odbywa się w pucharze): pauzujący nie wchodzą do składu
+  (s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP = undefined;
+  const pk = kartkiPP(p);
+  const pauzuja = Object.entries(pk.pauza).filter(([, n]) => n > 0).map(([id]) => id);
+  let skladMoj = s.taktyka.sklad;
+  if (pauzuja.some((id) => skladMoj.includes(id))) {
+    const kop = { ...s.niedostepni }; for (const id of pauzuja) s.niedostepni[id] = "pauza za kartki w Pucharze Polski";
+    skladMoj = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.niedostepni = kop;
+    wiadomosc(s, `🟨 Puchar: pauzę za kartki odbywa ${pauzuja.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean).join(", ")} — asystent uzupełnił skład.`);
+  }
+  const moj = { klubId: s.mojKlub, sklad: skladMoj, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
   const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
   // Regulamin PZPN: żółte kartki w Pucharze Polski nie sumują się z ligowymi (osobna ewidencja rozgrywek pucharowych).
   const kartkiPrzed = new Map<string, [number, number]>();
   for (const id of [...(s.kluby[moj.klubId]?.zawodnicy ?? []), ...(s.kluby[ryw.klubId]?.zawodnicy ?? [])]) { const z0 = s.zawodnicy[id]; if (z0) kartkiPrzed.set(id, [z0.kartki, z0.zawieszenie]); }
   let w = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? moj : ryw, uSiebie ? ryw : moj, true, { ...(finalGlowny ? { domAtut: 1 } : {}), puchar: "polski" });
-  { const czerw = new Set((w.zdarzenia ?? []).filter((e) => e.typ === "czerwona").map((e) => e.zawodnikId)); for (const [id, [k0, zw0]] of kartkiPrzed) { const z0 = s.zawodnicy[id]; if (!z0) continue; z0.kartki = k0; if (!czerw.has(id)) z0.zawieszenie = zw0; } } // pauza ligowa tylko za czerwoną
+  // Kartki w pucharze: osobna ewidencja; kara za czerwoną odbywana w rozgrywkach, w których ją nałożono (Regulamin Dyscyplinarny PZPN)
+  { for (const [id, [k0, zw0]] of kartkiPrzed) { const z0 = s.zawodnicy[id]; if (!z0) continue; z0.kartki = k0; z0.zawieszenie = zw0; }
+    for (const id of pauzuja) pk.pauza[id] = Math.max(0, (pk.pauza[id] ?? 0) - 1);
+    const mojeId = new Set(s.kluby[s.mojKlub].zawodnicy);
+    const wm = zpnSciezki(s.sciezka).kod === "WM" && p.faza === "regionalny";
+    for (const e of w.zdarzenia ?? []) {
+      if (!e.zawodnikId || !mojeId.has(e.zawodnikId)) continue;
+      if (e.typ === "czerwona") { pk.pauza[e.zawodnikId] = (pk.pauza[e.zawodnikId] ?? 0) + 1; continue; }
+      if (e.typ !== "zolta") continue;
+      const n = (pk.zolte[e.zawodnikId] = (pk.zolte[e.zawodnikId] ?? 0) + 1);
+      const kara = n === 2 ? 1 : n === 4 ? (wm ? 1 : 2) : n >= 6 && n % 2 === 0 ? 2 : 0; // 2. ŻK — 1 mecz, 4. — 2 (WMZPN: 1), każda kolejna parzysta — 2
+      if (kara) { pk.pauza[e.zawodnikId] = (pk.pauza[e.zawodnikId] ?? 0) + kara; const z0 = s.zawodnicy[e.zawodnikId]; wiadomosc(s, `🟨 ${z0?.imie} ${z0?.nazwisko}: ${n}. żółta kartka w Pucharze Polski — pauza w ${kara === 1 ? "najbliższym meczu" : `${kara} najbliższych meczach`} pucharowych.`); }
+    }
+    // zerowanie żółtych kartek po ćwierćfinale (PZPN, WMZPN, MZPN, OZPN)
+    if (/Ćwierćfinał/.test(nazwa) && (p.faza === "glowny" || ["WM", "MZPN", "OPO"].includes(zpnSciezki(s.sciezka).kod))) pk.zolte = {};
+  }
   // Puchar nie ma remisów — najpierw dogrywka, jeśli dalej remis to rzuty karne (lepszy lekko faworytem).
   let karne = false, dogrywka = false, karneTxt = "";
   if (liveOk) {
@@ -580,9 +605,16 @@ function losowanieMojegoMeczu(s: StanGry, p: Puchar): { rywal: string; uSiebie: 
 export function meczPucharuGracza(s: StanGry): { para: [string, string]; nazwa: string; dogrywka: boolean; neutralny: boolean } | null {
   const p = s.puchar; if (!p || !moznaPuchar(s)) return null;
   const { rywal, uSiebie } = losowanieMojegoMeczu(s, p);
+  (s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP = { ...kartkiPP(p).pauza }; // mecz na żywo: pauzujący za kartki pucharowe niedostępni
   const nazwyFazy = p.faza === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
   const nazwa = `${p.faza === "glowny" ? "STS Puchar Polski" : "Puchar Polski (ZPN)"} — ${nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)]}`;
   return { para: uSiebie ? [s.mojKlub, rywal] : [rywal, s.mojKlub], nazwa, dogrywka: p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), neutralny: p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1 };
+}
+
+/** Ewidencja kartek pucharowych zawodników klubu gracza (żółte w sezonie pucharu + mecze pauzy). */
+function kartkiPP(p: Puchar): { zolte: Record<string, number>; pauza: Record<string, number> } {
+  const x = p as Puchar & { kartki?: { zolte: Record<string, number>; pauza: Record<string, number> } };
+  return (x.kartki ??= { zolte: {}, pauza: {} });
 }
 
 /** Wycofanie zgłoszenia do PP ZPN (tylko klasy z udziałem dobrowolnym i tylko przed pierwszym meczem). */
@@ -594,6 +626,10 @@ export function wycofajZgloszenie(s: StanGry): string | null {
   const p = s.puchar; if (!p || !moznaWycofacZgloszenie(s)) return "Nie można już wycofać zgłoszenia.";
   (s as unknown as { ppWycofany?: number }).ppWycofany = s.sezon;
   p.fazaGry = "regionalny"; p.rundaAI = p.runda; p.faza = "odpadl"; p.najblizszy = undefined;
-  wiadomosc(s, `📝 Klub wycofał zgłoszenie do ${pucharRegion(s).gen} przed rozpoczęciem rozgrywek — bez kar (udział Twojej klasy jest dobrowolny).`);
+  // WMZPN (pkt 10.2 regulaminu WPP): wycofanie zgłoszonej drużyny — kara wg klasy; inne ZPN nie przewidują kary za wycofanie przed meczem
+  const kod = zpnSciezki(s.sciezka).kod; const kl = klasaPP(s, s.mojKlub);
+  const kara = kod === "WM" ? ({ III: 3000, IV: 2500, OKR: 2000 } as Record<string, number>)[kl ?? ""] ?? 500 : 0;
+  if (kara) s.kluby[s.mojKlub].kasa -= kara;
+  wiadomosc(s, `📝 Klub wycofał zgłoszenie do ${pucharRegion(s).gen} przed rozpoczęciem rozgrywek${kara ? ` — kara ${zl(kara)} (regulamin WPP WMZPN, pkt 10.2).` : " — bez kar (udział Twojej klasy jest dobrowolny)."}`);
   return null;
 }
