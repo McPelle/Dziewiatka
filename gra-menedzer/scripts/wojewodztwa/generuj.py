@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import GRA, KATALOG, DANE, katalog_woj, konfig, log, norm, pobierz, slug, wczytaj_json, zapisz_json, bez_ogonkow
 import regio, geo, wiki, herby as herbylib
 
-ETAPY = ["struktura", "kluby", "geo", "wiki", "futbolowo", "herby", "stroje", "model", "ts", "walidacja"]
+ETAPY = ["struktura", "kluby", "geo", "wiki", "futbolowo", "europlan", "herby", "stroje", "model", "ts", "walidacja"]
 POZIOMY = ["IV", "V", "OKR", "A", "B", "C"]
 RZYM = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16, "XVII": 17, "XVIII": 18, "XIX": 19, "XX": 20}
 
@@ -251,6 +251,46 @@ def etap_futbolowo(woj, kf, odswiez=False):
     log(f"futbolowo: {sum(1 for v in fw.values() if v)} profili (rok {sum(1 for v in fw.values() if v.get('rok'))}, barwy {sum(1 for v in fw.values() if len(v.get('barwy', [])) >= 2)}, herb {sum(1 for v in fw.values() if v.get('herb'))})")
 
 
+# ——————————————————————————————————————— 4c. EUROPLAN (stadiony: pojemność, nawierzchnia, oświetlenie) ———————————————————————————————————————
+def europlan_obiekt(e):
+    """Nazwa obiektu z karty europlan (pierwsza część adresu)."""
+    a = (e.get("adres") or "").strip()
+    return a.split(" ")[0:0] and a or None
+
+
+def etap_europlan(woj, kf, odswiez=False):
+    """Obiekt klubu na europlan-online.de: wyszukiwarka po miejscowości klubu, dopasowanie po nazwie klubu
+    (słowo nazwy inne niż miejscowość musi się zgadzać); karta obiektu → pojemność (wg związku), nawierzchnia, oświetlenie."""
+    import europlan as ep, futbolowo as fb
+    c = cache(woj)
+    kl = wczytaj_json(P(woj, "kluby.json")); gw = wczytaj_json(P(woj, "geo.json"), {})
+    out = wczytaj_json(P(woj, "europlan.json"), {}) if not odswiez else {}
+    for fid, k in kl.items():
+        if out.get(fid):
+            continue
+        baza = re.sub(r"\s+(II|III|IV)(?=\s|$)", "", k["nazwaZrodlo"])
+        miasto = (gw.get(fid) or {}).get("miasto") or k.get("miejscowoscStadionu") or ""
+        if not miasto:
+            out[fid] = {}; continue
+        mt = set(fb.klucz(miasto).split())
+        nasz = set(fb.klucz(baza).split()) - mt
+        traf = None
+        for r in ep.szukaj(miasto, c):
+            ich = set(fb.klucz(r["klub"]).split())
+            if not (fb.klucz(miasto) and mt <= ich):
+                continue
+            if (nasz and nasz & (ich - mt)) or (not nasz and ich - mt == set()):
+                traf = r; break
+        if not traf:
+            out[fid] = {}; continue
+        st = ep.stadion(traf["url"], c) or {}
+        st.pop("okolica", None)
+        out[fid] = {**st, "klub": traf["klub"], "url": traf["url"]}
+        zapisz_json(P(woj, "europlan.json"), out)
+    zapisz_json(P(woj, "europlan.json"), out)
+    log(f"europlan: {sum(1 for v in out.values() if v)} obiektów, z pojemnością {sum(1 for v in out.values() if v.get('pojemnosc'))}")
+
+
 # ——————————————————————————————————————— 5. HERBY ———————————————————————————————————————
 def istniejace_herby():
     t = open(os.path.join(GRA, "src/data/herby.ts"), encoding="utf-8").read()
@@ -447,10 +487,14 @@ def etap_model(woj, kf, odswiez=False):
         fb = (wczytaj_json(P(woj, "futbolowo.json"), {}) or {}).get(fid) or {}
         if not w.get("rokZalozenia") and fb.get("rok") and fb["rok"] < 2009:
             w["rokZalozenia"] = fb["rok"]; w["rokZ"] = "futbolowo.pl: " + fb["url"]
+        ep_ = (wczytaj_json(P(woj, "europlan.json"), {}) or {}).get(fid) or {}
+        if re.search(r"\s(II|III|IV)(\s|$)", k["nazwaZrodlo"]) and ep_.get("klub") and not re.search(r"\b(II|III|IV)\b", ep_["klub"]):
+            pass  # obiekt pierwszej drużyny — rezerwy zwykle grają tam samo, ale pojemność bierzemy tylko z protokołu
         kluby[fid] = {
             "id": fid, "nazwa": nazwa, "nazwaZrodlo": k["nazwaZrodlo"], "kolizja": bool(kolizja), "miasto": miasto,
-            "lat": g.get("lat"), "lon": g.get("lon"), "stadion": k.get("stadion"), "adres": adres or None,
-            "pojemnosc": s.get("pojemnosc") or w.get("pojemnosc"), "pojemnoscZ": ("regiowyniki.pl: " + s["url"]) if s.get("pojemnosc") else (("pl.wikipedia: " + (w.get("pojemnoscZ") or w.get("artykul", ""))) if w.get("pojemnosc") else None),
+            "lat": g.get("lat"), "lon": g.get("lon"), "stadion": k.get("stadion") or (ep_.get("klub") and (europlan_obiekt(ep_) or None)), "adres": adres or ep_.get("adres") or None,
+            "pojemnosc": s.get("pojemnosc") or ep_.get("pojemnosc") or w.get("pojemnosc"),
+            "oswietlenie": ep_.get("oswietlenie") or s.get("oswietlenie") or None, "nawierzchnia": ep_.get("nawierzchnia") or None, "pojemnoscZ": ("regiowyniki.pl: " + s["url"]) if s.get("pojemnosc") else ("europlan-online.de (pojemność wg związku): " + ep_["url"]) if ep_.get("pojemnosc") else (("pl.wikipedia: " + (w.get("pojemnoscZ") or w.get("artykul", ""))) if w.get("pojemnosc") else None),
             "wymiary": s.get("wymiary") if re.search(r"\d", s.get("wymiary") or "") else None, "rok": w.get("rokZalozenia"), "przydomek": w.get("przydomek"), "wiki": w.get("artykul"),
             "herb": (hw.get(fid) or {}).get("klucz"), **({k2: v for k2, v in (sw.get(fid) or {}).items()}),
         }
@@ -565,7 +609,7 @@ def etap_stadiony3d(woj, kf, odswiez=False):
     subprocess.run(cmd, cwd=GRA)
 
 
-FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "herby": etap_herby,
+FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "europlan": etap_europlan, "herby": etap_herby,
        "stroje": etap_stroje, "model": etap_model, "ts": etap_ts, "walidacja": etap_walidacja, "stadiony3d": etap_stadiony3d}
 
 
