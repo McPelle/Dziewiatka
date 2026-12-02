@@ -216,9 +216,9 @@ void main(){
   float region = smoothstep(-0.003, 0.012, poleB + (szB - 0.5) * 0.008) * smoothstep(-0.003, 0.012, gora + 0.006);
   float usta = length(vec2(ax / 0.028, (p.y + 0.071) / (p.y > -0.071 ? 0.0085 : 0.0105)));
   region *= smoothstep(1.0, 1.25, usta);
-  float wasy = smoothstep(0.03, 0.024, ax) * smoothstep(-0.066, -0.062, p.y) * smoothstep(-0.047, -0.052, p.y) * smoothstep(-0.005, 0.01, p.z);
+  float wasy = smoothstep(0.034, 0.022, ax + (szum(p * 300.0) - 0.5) * 0.006) * smoothstep(-0.067, -0.061, p.y) * smoothstep(-0.045, -0.053, p.y) * smoothstep(-0.005, 0.01, p.z);
   float wasyK = smoothstep(0.036, 0.03, ax) * step(-0.095, p.y) * step(p.y, -0.05) * smoothstep(-0.01, 0.01, p.z);
-  float brodka = smoothstep(0.026, 0.019, ax) * smoothstep(-0.076, -0.082, p.y) * step(-0.14, p.y) * smoothstep(-0.05, -0.03, p.z);
+  float brodka = smoothstep(0.031, 0.016, ax + (szum(p * 300.0) - 0.5) * 0.008) * smoothstep(-0.072, -0.085, p.y) * step(-0.14, p.y) * smoothstep(-0.05, -0.03, p.z);
   float z = 0.0, gest = 0.0;
   if (zs < 0.5) { z = 0.0; }
   else if (zs < 1.5) { z = region; gest = 0.3; }

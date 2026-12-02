@@ -47,16 +47,18 @@ interface Seg { a: THREE.Vector3; b: THREE.Vector3; h: number; hk: number; t: nu
 /** Powtórka akcji na żądanie (przycisk „Powtórka gola”, skróty po meczu): bez efektów meczu i bez rozgrywania kolejnej minuty. */
 export interface PowtorkaAkcji { sek: PunktAkcji[]; id: number }
 
-export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSekwencji, onPowtorka, onBlad, aktywny = true, powtorkaAkcji = null }: {
+export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSekwencji, onPowtorka, onBlad, onGol, aktywny = true, powtorkaAkcji = null }: {
   s: StanGry; m: MeczLive; wersja: number; predkosc: number; kamera: Kamera; ust: Ustawienia3D; stroje: StrojeMeczu;
   onKoniecSekwencji: () => void; onPowtorka: (p: boolean) => void; onBlad: () => void;
   /** false = scena wstrzymana (np. szatnia 3D w przerwie — jeden kontekst WebGL naraz rysuje). */
   aktywny?: boolean; powtorkaAkcji?: PowtorkaAkcji | null;
+  /** Piłka wpadła do siatki (nie w powtórce) — UI odsłania wynik, napis i lektora dopiero teraz. */
+  onGol?: () => void;
 }) {
   const host = useRef<any>(null);
-  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji });
+  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji, onGol });
   stan.current.predkosc = predkosc; stan.current.kamera = kamera; stan.current.onKoniecSekwencji = onKoniecSekwencji; stan.current.onPowtorka = onPowtorka;
-  stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji;
+  stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji; stan.current.onGol = onGol;
   const [proba, setProba] = useState(0); // odbudowa sceny po utracie kontekstu WebGL (iPhone przy braku pamięci)
   const sterowanie = useRef<{ nowaSekwencja: () => void } | null>(null);
   const [model, setModel] = useState(modelGotowy());
@@ -786,6 +788,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             if (z === "gol") {
               if (wPowt) { for (const n of stad.siatki) n.scale.x = 1.08; }
               else {
+                stan.current.onGol?.();
                 const domGol = m.karne ? m.pilka.strona === "dom" : sg.p.x > 50; golSd = domGol ? "dom" : "gosc"; strzelec = sg.p.nosnik; celebracja = m.karne ? 1.3 : 4.2; celebrT = 0; if (!m.karne) gwizdek();
                 { const scP = strzelec ? postacie.get(strzelec) : undefined; cieszynka = scP ? (stylPostaci(scP)?.cieszynka ?? [...strzelec!].reduce((a, c) => a + c.charCodeAt(0), 0) % 6) : 0; } // firmowa cieszynka zawodnika
                 radoscTrenera = golSd; radoscT = 4; if (domGol && race) raceT = 7;
@@ -1129,9 +1132,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       if (spokojnie && klatkaNr % 3 !== 0) return;
       if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(dt);
     };
-    // uchwyt testowy (smoke testy w przeglądarce): podgląd stanu meczu i kamera ustawiona na wskazany punkt
+    // uchwyt testowy tylko w buildzie deweloperskim (smoke testy w przeglądarce): podgląd stanu meczu i kamera ustawiona na wskazany punkt
     let debugKam: { poz: THREE.Vector3; cel: THREE.Vector3; t: number } | null = null;
-    if (typeof window !== "undefined") (window as any).__mecz3d = { m, patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
+    if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
       postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
     const ustawJakosc = () => {
       const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);

@@ -36,7 +36,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               {Platform.OS === "web" && grafika3D() && (
                 <View style={{ marginBottom: 12 }}>
-                  <Konferencja3D klub={mojKlub} sponsorzy={(s.sponsorzy ?? []).map((x) => x.nazwa)} typ={k.typ ?? "przed"} nastroj={k.typ === "po" ? nastroj : 0} nrPytania={(k.nr ?? 0) * 100 + k.pytanie.length} nrOdpowiedzi={nrOdp} />
+                  <Konferencja3D trenerDna={s.trenerDna} klub={mojKlub} sponsorzy={(s.sponsorzy ?? []).map((x) => x.nazwa)} typ={k.typ ?? "przed"} nastroj={k.typ === "po" ? nastroj : 0} nrPytania={(k.nr ?? 0) * 100 + k.pytanie.length} nrOdpowiedzi={nrOdp} />
                   <View style={{ position: "absolute", left: 8, bottom: 8, backgroundColor: "rgba(0,0,0,0.65)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
                     <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>🔴 NA ŻYWO · {k.media ?? "Media"}</Text>
                   </View>

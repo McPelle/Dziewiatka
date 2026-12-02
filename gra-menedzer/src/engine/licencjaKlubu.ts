@@ -1,0 +1,74 @@
+// Licencja klubowa jako warunek awansu (R101) i stadion zastępczy (R102) — realia PZPN.
+// • Podręczniki licencyjne PZPN (Ekstraklasa 2026/27 — uchwała VI/133 z 10.12.2025; 1. Liga 2025/26; 2. Liga 2025/26):
+//   klub ubiega się o licencję na szczebel, na którym może grać w kolejnym sezonie — także wyższy (awans). Wniosek składa się
+//   zimą, Komisja ds. Licencji Klubowych decyduje wiosną (w kwietniu, z prawem odwołania).
+// • Klub bez licencji na wyższy szczebel nie awansuje i nie może przystąpić do baraży o awans (np. kwiecień 2026 — Wieczysta
+//   Kraków bez licencji na Ekstraklasę za kryterium infrastrukturalne; PAP, Flashscore) — miejsce zajmuje kolejna drużyna.
+// • Obiekt nie musi być własny: klub wskazuje stadion, z którego korzysta na podstawie umowy (np. Puszcza Niepołomice grała
+//   w Ekstraklasie na stadionie Cracovii; dwa krakowskie kluby wskazały ten sam stadion we wnioskach na 2026/27).
+//   Licencja bywa przyznawana z nadzorem infrastrukturalnym.
+// Gra sprawdza kryterium pojemności stadionu (miejsca siedzące) wobec szczebla, o który klub gracza może walczyć.
+import type { Klub, StanGry } from "./types";
+import { odlegloscDrogowa } from "../data/miasta";
+import { wojKlubu } from "./regiony";
+
+/** Minimalna liczba miejsc siedzących wg szczebla (1 = Ekstraklasa): PZPN 2026/27 — ESA 4500 (1000 zadaszonych),
+ *  1. Liga 2000, 2. Liga 900, 3. Liga 500. Niżej — bez wymogu pojemności w licencji. */
+export const LIC_POJEMNOSC = [4500, 2000, 900, 500, 0, 0, 0, 0, 0];
+export const minPojemnoscLicencji = (poziom: number) => LIC_POJEMNOSC[Math.max(0, Math.min(poziom - 1, LIC_POJEMNOSC.length - 1))];
+
+/** Najbliższy stadion w tym samym województwie spełniający wymóg pojemności (umowa na korzystanie ze stadionu). */
+export function znajdzStadionZastepczy(s: StanGry, k: Klub, minPoj: number): Klub | undefined {
+  const woj = wojKlubu(k);
+  let best: Klub | undefined; let bestD = Infinity;
+  for (const x of Object.values(s.kluby)) {
+    if (x.id === k.id || x.rezerwaDla === k.id || x.pozaLiga || (x.pojemnosc ?? 0) < minPoj) continue;
+    if (woj && wojKlubu(x) !== woj) continue;
+    const d = x.miasto === k.miasto ? 0 : odlegloscDrogowa(k.miasto, x.miasto, k.woj, x.woj);
+    if (d < bestD) { bestD = d; best = x; }
+  }
+  return best;
+}
+
+/** Pojemność obiektu, na którym klub rozgrywa mecze u siebie (własny albo zastępczy). */
+export function pojemnoscMeczowa(s: StanGry, k: Klub): number {
+  const z = k.stadionZastepczy ? s.kluby[k.stadionZastepczy.klubId] : undefined;
+  return z ? Math.max(k.pojemnosc ?? 0, z.pojemnosc ?? 0) : k.pojemnosc ?? 0;
+}
+
+/** Procedura licencyjna klubu gracza na wyższy szczebel (wołana co kolejkę z tydzienRealiow): zimą informacja o wymogach,
+ *  wiosną decyzja. Wynik zapisany w s.licencjaAwans (sezon, przyznana, stadion zastępczy). */
+export function proceduraLicencyjna(s: StanGry, r: number, n: number): string[] {
+  const out: string[] = [];
+  const k = s.kluby[s.mojKlub]; if (!k || k.poziom < 2 || k.poziom > 4) return out; // awans na szczebel centralny (ESA, 1. i 2. Liga)
+  const cel = k.poziom - 1, min = minPojemnoscLicencji(cel), ma = k.pojemnosc ?? 0;
+  const nazwaCel = s.ligi[cel - 1]?.nazwa ?? `${cel}. poziom`;
+  const komisja = "Komisja ds. Licencji Klubowych PZPN";
+  const pol = Math.ceil(n / 2);
+  if (r === pol - 1) {
+    out.push(ma >= min
+      ? `📑 Wniosek licencyjny (${komisja}): klub ubiega się także o licencję na ${nazwaCel} — stadion (${ma.toLocaleString("pl")} miejsc) spełnia wymóg ${min.toLocaleString("pl")} miejsc.`
+      : `📑 Wniosek licencyjny (${komisja}): licencja na ${nazwaCel} wymaga stadionu z min. ${min.toLocaleString("pl")} miejscami siedzącymi — wasz ma ${ma.toLocaleString("pl")}. Do decyzji wiosną rozbudujcie trybuny (Stadion → budowy) albo komisja oceni umowę na stadion zastępczy w województwie. Bez licencji nie ma awansu ani baraży o awans.`);
+  }
+  if (r === n - 6 && s.licencjaAwans?.sezon !== s.sezon) {
+    if (ma >= min) {
+      s.licencjaAwans = { sezon: s.sezon, przyznana: true };
+      out.push(`✅ ${komisja}: licencja na ${nazwaCel} przyznana — w razie awansu klub może grać na własnym stadionie.`);
+    } else {
+      const zast = znajdzStadionZastepczy(s, k, min);
+      if (zast) {
+        s.licencjaAwans = { sezon: s.sezon, przyznana: true, zastepczyId: zast.id };
+        out.push(`🟡 ${komisja}: licencja na ${nazwaCel} przyznana z nadzorem infrastrukturalnym — wasz stadion (${ma.toLocaleString("pl")} miejsc) nie spełnia wymogu ${min.toLocaleString("pl")}, więc w razie awansu mecze u siebie rozegracie na stadionie ${zast.stadion} (${zast.miasto}, ${(zast.pojemnosc ?? 0).toLocaleString("pl")} miejsc) na podstawie umowy z ${zast.nazwa} — do czasu rozbudowy własnego obiektu.`);
+      } else {
+        s.licencjaAwans = { sezon: s.sezon, przyznana: false };
+        out.push(`⛔ ${komisja}: odmowa licencji na ${nazwaCel} — stadion ma ${ma.toLocaleString("pl")} miejsc (wymóg ${min.toLocaleString("pl")}), a w województwie nie ma obiektu, z którego klub mógłby korzystać. Nawet zajmując miejsce premiowane awansem, nie awansujecie ani nie zagracie w barażach — miejsce przejdzie na kolejną drużynę.`);
+      }
+    }
+  }
+  return out;
+}
+
+/** Czy klub gracza ma w tym sezonie prawo do awansu (licencja). Brak decyzji = brak przeszkód (stare zapisy, niższe szczeble). */
+export function brakLicencjiNaAwans(s: StanGry): boolean {
+  return s.licencjaAwans?.sezon === s.sezon && !s.licencjaAwans.przyznana;
+}

@@ -213,6 +213,7 @@ export interface Klub {
   wlasciciel?: WlasnoscKlubu; // model własności klubu (realia PL): wpływa na kasę, nastroje kibiców i ryzyka
   inwestorCierpliwosc?: number; // 0–100, tylko dla inwestora: wyniki poniżej celu obniżają; przy 0 wycofuje się z klubu
   oswietlenie?: boolean; // maszty oświetleniowe (wymóg licencyjny II ligi+; umożliwiają mecze pod światłami)
+  stadionZastepczy?: { klubId: string; od: number }; // R102: mecze u siebie na cudzym stadionie (umowa) — własny nie spełnia wymogu licencji
   monitoring?: boolean; // monitoring stadionu / system identyfikacji kibiców (wymóg licencyjny wyższych szczebli)
   zalozony?: number; // rok założenia klubu (jeśli znany — fakt publiczny)
   seria?: number; // passa: dodatnia = seria zwycięstw, ujemna = seria porażek (0 = brak / po remisie)
@@ -419,6 +420,7 @@ export interface StanGry {
   kadraMecze?: import("./reprezentacje").MeczKadry[]; // ostatnie mecze reprezentacji
   tlumacz?: boolean; // tłumacz klubowy (szatnia, konferencje, rozmowy)
   ochrona?: import("./bezpieczenstwo").UstawieniaOchrony; // firma ochroniarska i obsada meczów u siebie
+  licencjaAwans?: { sezon: number; przyznana: boolean; zastepczyId?: string }; // R101: decyzja licencyjna na wyższy szczebel (klub gracza)
   widzowieOstatniDom?: { sezon: number; kolejka: number; widzowie: number }; // frekwencja ostatniego meczu ligowego u siebie (bufet w niższych ligach)
   ostatnieZabezpieczenie?: import("./bezpieczenstwo").Zabezpieczenie & { widzowie: number; rywal: string; incydenty: import("./bezpieczenstwo").Incydent[] };
   sektorGosciProcent?: number; // wielkość sektora gości na Twoim stadionie (min. 5% wg PZPN; 0 = zamknięty)

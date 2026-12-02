@@ -9,6 +9,8 @@ import type { KsztaltStadionu } from "../../data/ksztaltyStadionow";
 import { Geo, kolor } from "./trybuny3d";
 import { otoczenieKlubu } from "./otoczenieDane";
 import { zbudujOtoczenieOsm, type StrefaStadionu } from "./otoczenieOsm3d";
+import { cechyRegionu, dalekiTeren, zbudujGory, zbudujHalde } from "./regiony3d";
+import { haszDna, losDna } from "../../engine/dna";
 
 export type TypOtoczenia = "metropolia" | "miasto" | "wies";
 
@@ -92,25 +94,30 @@ function geoDrzewa(iglaste: boolean): THREE.BufferGeometry {
 /** Otoczenie klubu: PRAWDZIWE z OpenStreetMap (dane z pipeline'u scripts/stadiony → src/data/otoczenieOsm.ts), a gdy klub
  *  danych nie ma — proceduralne, deterministycznie unikalne (ziarno z nazwy klubu + cechy regionu). `osm` = użyto danych OSM. */
 export function zbudujOtoczenieKlubu(klub: Klub, typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita: number, strefa: StrefaStadionu): { grupa: THREE.Group; osm: boolean } {
-  const d = otoczenieKlubu(klub.nazwa);
-  if (d) {
-    let h = 2166136261; for (let i = 0; i < klub.nazwa.length; i++) h = Math.imul(h ^ klub.nazwa.charCodeAt(i), 16777619);
-    return { grupa: zbudujOtoczenieOsm(d, strefa, { noc: o.noc, snieg: o.snieg, lekka: o.lekka, wies: typ === "wies" }, h >>> 0), osm: true };
-  }
-  return { grupa: zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub), osm: false };
+  const d = otoczenieKlubu(klub.nazwa), reg = cechyRegionu(klub), dna = losDna(haszDna("stadion-tlo:" + klub.nazwa));
+  const grupa = d ? zbudujOtoczenieOsm(d, strefa, { noc: o.noc, snieg: o.snieg, lekka: o.lekka, wies: typ === "wies" }, haszDna("stadion:" + klub.nazwa)) : zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub);
+  // góry na południowym horyzoncie (Beskidy, Tatry, Sudety…) — kierunek z danych OSM albo umownie +z
+  const pd: [number, number] = d ? [-d.polnoc[0], -d.polnoc[1]] : [0, 1];
+  const gory = zbudujGory(reg, pd, dna, o); if (gory) grupa.add(gory);
+  grupa.add(dalekiTeren(o.snieg, typ === "wies"));
+  return { grupa, osm: !!d };
 }
 
 /** Buduje otoczenie wokół stadionu. R0 — promień wolny od zabudowy (stadion + plac). */
 export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita = 0, klub?: Klub): THREE.Group {
   void klub;
   const grupa = new THREE.Group(); grupa.name = "otoczenie";
-  const C = 28, RMAX = o.lekka ? Math.min(300, R0 + 150) : 300;
+  const reg = klub ? cechyRegionu(klub) : null, rd = losDna(haszDna("stadion:" + (klub?.nazwa ?? "")));
+  const C = 26 + Math.floor(rd() * 6), RMAX = o.lekka ? Math.min(300, R0 + 150) : 300;
   const snieg = o.snieg;
   const rozne = new Geo(); // drogi, tory, pola, kościół, pociąg
   const asfalt = kolor(snieg ? 0xc9ced3 : 0x4a4d52), pobocze = kolor(snieg ? 0xe9eef2 : 0x8a8f86);
   // ——— strefy: kilka „ziaren" kąta z typem zabudowy ———
   const typy: Strefa[] = typ === "metropolia" ? ["bloki", "wiezowce", "bloki", "park", "bloki", "domki"]
     : typ === "miasto" ? ["bloki", "domki", "domki", "park", "bloki", "domki"] : ["pola", "pola", "las", "domki", "pola", "las"];
+  // DNA stadionu: inna kolejność stref; region: więcej lasu (bory lubuskie, Podlasie, Pomorze)
+  for (let i = typy.length - 1; i > 0; i--) { const j = Math.floor(rd() * (i + 1)); [typy[i], typy[j]] = [typy[j], typy[i]]; }
+  if (reg && rd() < reg.lasy) { const i = typy.indexOf("pola"); if (i >= 0) typy[i] = "las"; else { const k = typy.indexOf("park"); if (k >= 0) typy[k] = "las"; } }
   const ziarna = typy.map((t, i) => ({ kat: (i / typy.length) * Math.PI * 2 + (r() - 0.5) * 0.8, t }));
   const strefa = (x: number, z: number): Strefa => {
     const a = Math.atan2(z, x); let best = ziarna[0], bd = 9;
@@ -202,7 +209,7 @@ export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, 
       if (r() < 0.7) drzewa.push({ x: cx + (r() - 0.5) * C * 0.8, z: cz + (r() - 0.5) * C * 0.8, s: 0.7 + r() * 0.5, igl: r() < 0.3, k: kolDrz[Math.floor(r() * kolDrz.length)] });
     } else if (st === "park" || st === "las") {
       const n = st === "las" ? (o.lekka ? 4 : 7) : (o.lekka ? 2 : 4);
-      for (let q = 0; q < n; q++) drzewa.push({ x: cx + (r() - 0.5) * C, z: cz + (r() - 0.5) * C, s: 0.8 + r() * 0.6, igl: st === "las" ? r() < 0.75 : r() < 0.2, k: kolDrz[Math.floor(r() * kolDrz.length)] });
+      for (let q = 0; q < n; q++) drzewa.push({ x: cx + (r() - 0.5) * C, z: cz + (r() - 0.5) * C, s: 0.8 + r() * 0.6, igl: st === "las" ? r() < Math.min(0.95, (reg?.sosny ?? 0.55) + 0.2) : r() < 0.2, k: kolDrz[Math.floor(r() * kolDrz.length)] });
     } else { // pola: prostokąt uprawy (czasem z miedzą i samotnym drzewem)
       const k = kolPola[Math.floor(r() * kolPola.length)], a = C / 2 - 0.6;
       const v = (dx: number, dz: number): [number, number, number] => [i * C + dx, 0.03, j * C + dz]; // pola w siatce — bez nakładania
@@ -214,6 +221,25 @@ export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, 
   if (!kosciol && typ !== "metropolia") {
     const dr = drogi[0], tx = -dr.nz, tz = dr.nx, s = (r() - 0.5) * 120, off = dr.d + dr.w / 2 + 14;
     zbudujKosciol(rozne, dr.nx * off + tx * s, dr.nz * off + tz * s, katDrogi + Math.PI / 2, typ !== "wies", kolKosciol);
+  }
+  // ——— region: jezioro (Kaszuby, Mazury, Pomorze), hałda z wieżą szybową (Górny Śląsk) ———
+  const usun = (f: (x: number, z: number) => boolean) => {
+    for (const lista of [bloki, domy, drzewa] as { x: number; z: number }[][]) for (let i = lista.length - 1; i >= 0; i--) if (f(lista[i].x, lista[i].z)) lista.splice(i, 1);
+  };
+  if (reg && rd() < reg.jeziora) {
+    const a = rd() * Math.PI * 2, d = R0 + 110 + rd() * 90, lx = Math.cos(a) * d, lz = Math.sin(a) * d, rx = 30 + rd() * 45, rz = 20 + rd() * 30;
+    const woda = kolor(snieg ? 0xc9d8e2 : 0x3d6f8f), brzeg = kolor(snieg ? 0xe6ebee : 0x9aa06a), n = 22, prom: number[] = [];
+    for (let i = 0; i < n; i++) prom.push(0.8 + rd() * 0.35);
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2, p0 = prom[i], p1 = prom[(i + 1) % n];
+      rozne.tri([lx, 0.05, lz], [lx + Math.cos(a0) * rx * p0 * 1.12, 0.05, lz + Math.sin(a0) * rz * p0 * 1.12], [lx + Math.cos(a1) * rx * p1 * 1.12, 0.05, lz + Math.sin(a1) * rz * p1 * 1.12], brzeg);
+      rozne.tri([lx, 0.07, lz], [lx + Math.cos(a0) * rx * p0, 0.07, lz + Math.sin(a0) * rz * p0], [lx + Math.cos(a1) * rx * p1, 0.07, lz + Math.sin(a1) * rz * p1], woda);
+    }
+    usun((x, z) => ((x - lx) / (rx * 1.3)) ** 2 + ((z - lz) / (rz * 1.3)) ** 2 < 1);
+  }
+  if (reg?.haldy && typ !== "wies" && rd() < 0.75) {
+    const a = rd() * Math.PI * 2, hx = Math.cos(a) * 265, hz = Math.sin(a) * 265;
+    grupa.add(zbudujHalde(hx, hz, rd, snieg)); usun((x, z) => Math.hypot(x - hx, z - hz) < 115);
   }
   // parking przy stadionie (miasto)
   if (typ !== "wies") {
@@ -240,7 +266,9 @@ export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, 
   }
   // ——— domy (modele z Blendera; zapas: proste bryły) ———
   if (domy.length) {
-    const typyDomow: TypDomu[] = typ === "wies" ? ["dwuspad", "kostka", "dwuspad", "kostka", "pawilon"] : typ === "metropolia" ? ["kamienica", "kostka", "pawilon", "kamienica"] : ["kostka", "dwuspad", "kamienica", "pawilon", "kostka"];
+    const regKol = !!reg && (reg.familoki && typ !== "wies" || reg.drewniane);
+    if (regKol) for (const d of domy) if (d.sx < 13) d.kw = kolor(reg!.familoki && typ !== "wies" ? ["#9a4a36", "#a8563e", "#8a3f2e", "#b0603f"][Math.floor(rd() * 4)] : ["#7a5236", "#8a6040", "#6a4a30", "#a07850", "#5f7a8a"][Math.floor(rd() * 5)]);
+    const typyDomow: TypDomu[] = reg?.familoki && typ !== "wies" ? ["kamienica", "kamienica", "kostka"] : typ === "wies" ? ["dwuspad", "kostka", "dwuspad", "kostka", "pawilon"] : typ === "metropolia" ? ["kamienica", "kostka", "pawilon", "kamienica"] : ["kostka", "dwuspad", "kamienica", "pawilon", "kostka"];
     const wybor = domy.map((d, i) => (d.sx >= 13 ? "stodola" : typyDomow[(i * 7 + Math.floor(Math.abs(d.x))) % typyDomow.length]) as TypDomu);
     const zModelem = new Set<number>();
     for (const t of ["kostka", "dwuspad", "blok", "stodola", "pawilon", "kamienica"] as TypDomu[]) {
@@ -248,7 +276,7 @@ export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, 
       const idx = wybor.map((w, i) => (w === t ? i : -1)).filter((i) => i >= 0); if (!idx.length) continue;
       const im = new THREE.InstancedMesh(md.geo, md.mat, idx.length); const bialy = new THREE.Color(1, 1, 1);
       idx.forEach((di, k) => { const d = domy[di]; zModelem.add(di); q.setFromAxisAngle(osY, d.rot + Math.PI / 2); const s0 = 0.9 + ((di * 13) % 7) * 0.035;
-        mtx.compose(v.set(d.x, 0, d.z), q, sc.set(s0, s0, s0)); im.setMatrixAt(k, mtx); im.setColorAt(k, bialy.clone().lerp(d.kw, 0.25)); });
+        mtx.compose(v.set(d.x, 0, d.z), q, sc.set(s0, s0, s0)); im.setMatrixAt(k, mtx); im.setColorAt(k, bialy.clone().lerp(d.kw, regKol ? 0.6 : 0.25)); });
       im.castShadow = !o.lekka; im.receiveShadow = !o.lekka; grupa.add(im);
     }
     const reszta = domy.filter((_, i) => !zModelem.has(i));

@@ -27,6 +27,7 @@ import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj"
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
+import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
 import { rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
@@ -2228,6 +2229,12 @@ function nowySezonWlasciwy(s: StanGry) {
     let spadajaPZPN: string[] | null = null, wirtPZPN: string[] = [];
     if (i === 2 && /2\.? ?Liga|II liga/i.test(s.ligi[2].nazwa) && rodzenstwo(s.ligi[2].nazwa, s.ligi[3].nazwa).length) { /* bez grup-rodzeństwa (np. „Losowy region") — ogólny bilans */ const g = granicaIIiIII(s, gorna, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; spadajaPZPN = g.spadaja; }
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
+    // R101: klub gracza bez licencji na wyższy szczebel nie awansuje — miejsce przechodzi na kolejną drużynę tabeli
+    if (i <= 2 && awansuja.includes(s.mojKlub) && brakLicencjiNaAwans(s)) {
+      const kolejny = dolnaE.find((x) => x !== s.mojKlub && !awansuja.includes(x));
+      awansuja = awansuja.filter((x) => x !== s.mojKlub).concat(kolejny ? [kolejny] : []);
+      wiadomosc(s, `⛔ Brak licencji na ${s.ligi[i].nazwa}: mimo miejsca premiowanego awansem ${s.kluby[s.mojKlub].nazwa} zostaje w ${narzKlubu(s.ligi[i + 1].nazwa)}${kolejny ? ` — awansuje ${s.kluby[kolejny].nazwa}` : ""}.`);
+    }
     wGore[i + 1] = awansuja;
     // Awanse z grup-rodzeństwa (spoza Twojej piramidy, np. mistrzowie pozostałych grup III ligi → II liga).
     const wirtualni = i === 3 && wirtPZPN.length ? wirtPZPN
@@ -3504,15 +3511,20 @@ export function oknoOtwarte(s: StanGry): boolean {
 }
 
 // Wymogi licencyjne na szczebel (minimalna pojemność stadionu, minimalny poziom akademii).
-const LIC_POJEMNOSC = [4500, 2000, 900, 500, 0, 0, 0, 0, 0]; // PZPN 2026/27: Ekstraklasa 4500 (1000 zadaszonych), 1. Liga 2000, 2. Liga 900, 3. Liga 500 miejsc siedzących
 const LIC_AKADEMIA = [4, 3, 2, 2, 1, 1, 1, 1, 1];
+const LIC_POJEMNOSC = LIC_POJEMNOSC_PZPN;
 /** Licencja na grę w lidze (PZPN): przy awansie klub musi spełnić wymogi infrastrukturalne. */
 export function sprawdzLicencje(s: StanGry) {
   const k = s.kluby[s.mojKlub];
   const p = k.poziom;
   const nazwa = s.ligi[p - 1]?.nazwa ?? `poziom ${p}`;
   const minPoj = LIC_POJEMNOSC[Math.min(p - 1, 8)];
-  if ((k.pojemnosc ?? 0) < minPoj) {
+  // R102: licencja przyznana ze stadionem zastępczym — klub gra u siebie na cudzym obiekcie (bez „magicznej” rozbudowy)
+  if ((k.pojemnosc ?? 0) < minPoj && s.licencjaAwans?.zastepczyId && s.kluby[s.licencjaAwans.zastepczyId]) {
+    const z = s.kluby[s.licencjaAwans.zastepczyId];
+    k.stadionZastepczy = { klubId: z.id, od: s.sezon + 1 };
+    wiadomosc(s, `🏟 ${nazwa}: wasz stadion nie spełnia wymogu ${minPoj.toLocaleString("pl")} miejsc — mecze u siebie rozgrywacie na stadionie ${z.stadion} (${z.miasto}) na podstawie umowy z ${z.nazwa}. Po rozbudowie własnych trybun wrócicie do siebie.`);
+  } else if ((k.pojemnosc ?? 0) < minPoj) {
     const pelny = Math.max(0, Math.round((minPoj - (k.pojemnosc ?? 0)) * 300 / 100) * 100);
     const koszt = k.kasa > 0 ? Math.max(Math.min(pelny, Math.round(k.kasa * 0.6)), Math.round(pelny * 0.5)) : Math.round(pelny * 0.5); // reszta: dotacja gminy/miasta; bez pieniędzy — dług (połowa kosztu)
     k.kasa -= koszt;

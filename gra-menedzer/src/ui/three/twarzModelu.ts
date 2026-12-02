@@ -61,8 +61,8 @@ vec3 twarzKolor(vec3 alb){
   float region = smoothstep(-0.003, 0.012, min(min(gora, p.y + 0.135), p.z + 0.068));
   float usta = length(vec2(ax / 0.028, (p.y + 0.071) / 0.0095));
   region *= smoothstep(1.0, 1.3, usta);
-  float wasy = smoothstep(0.03, 0.024, ax) * smoothstep(-0.066, -0.062, p.y) * smoothstep(-0.047, -0.052, p.y);
-  float brodka = smoothstep(0.026, 0.019, ax) * smoothstep(-0.076, -0.082, p.y) * step(-0.14, p.y);
+  float wasy = smoothstep(0.034, 0.022, ax + (szumT(p * 300.0) - 0.5) * 0.006) * smoothstep(-0.067, -0.061, p.y) * smoothstep(-0.045, -0.053, p.y);
+  float brodka = smoothstep(0.031, 0.016, ax + (szumT(p * 300.0) - 0.5) * 0.008) * smoothstep(-0.072, -0.085, p.y) * step(-0.14, p.y);
   float z = zs < 0.5 ? 0.0 : zs < 3.5 ? region : zs < 4.5 ? max(brodka, wasy) : zs < 5.5 ? max(region * 0.45, wasy) : wasy;
   float g = zs < 1.5 ? 0.3 : zs < 2.5 ? 0.75 : 0.95;
   float n = mix(0.6, 1.0, szumT(p * 420.0));

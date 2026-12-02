@@ -12,6 +12,7 @@ import { zpnGracza } from "./zpn";
 import { typLigi } from "./regulyZpn";
 import type { StanGry, Zawodnik } from "./types";
 import { LIMIT_JUNIOROW } from "./juniorzy";
+import { proceduraLicencyjna } from "./licencjaKlubu";
 
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
@@ -269,8 +270,9 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
     if (wygr) s.zarzad = Math.min(100, s.zarzad + 2);
   }
   // #13 Procedura licencyjna (III liga i wyżej): termin złożenia wniosku zimą, decyzja wiosną.
+  out.push(...proceduraLicencyjna(s, r, n)); // R101/R102: licencja na wyższy szczebel (stadion, stadion zastępczy, brak awansu)
   if (k.poziom <= 4 && r === pol - 1) out.push(`📑 Termin złożenia wniosku licencyjnego na kolejny sezon (${k.poziom <= 3 ? "Komisja ds. Licencji Klubowych PZPN" : "Komisja Licencyjna ZPN"}): dokumenty prawne, finansowe, stadion i sztab — uzupełnij braki przed decyzją wiosną.`);
-  if (k.poziom <= 4 && r === n - 4) out.push(`📑 Decyzja licencyjna: ${k.kasa >= 0 ? "licencja przyznana na kolejny sezon" : "licencja z nadzorem finansowym — zarząd musi przedstawić plan spłaty zobowiązań"}.`);
+  if (k.poziom <= 4 && r === n - 4) out.push(`📑 Decyzja licencyjna (obecny szczebel): ${k.kasa >= 0 ? "licencja przyznana na kolejny sezon" : "licencja z nadzorem finansowym — zarząd musi przedstawić plan spłaty zobowiązań"}.`);
   // #18 Burza w trakcie meczu: sędzia przerywa grę na 30 minut (decyzja sędziego wg przepisów gry), potem mecz dokończony.
   if (wynik && (r <= 3 || r >= n - 4) && szansa(0.03)) { for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.kondycja = Math.max(40, x.kondycja - 3); } out.push(`⛈ Burza nad stadionem — sędzia przerwał mecz na 30 minut i sprowadził zespoły do szatni. Po przerwie spotkanie dokończono.`); }
   // #23 Sztuczna murawa: częstsze urazy stawu skokowego i otarcia.

@@ -1,6 +1,6 @@
 import { wycisz as wyciszMuzyke } from "./muzyka";
 import { dopKlubu, narzKlubu } from "../engine/odmiana";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { dzisiaj } from "../engine/dzien";
@@ -69,7 +69,14 @@ export function zapisanyMecz(s: StanGry, para: [string, string]): { m: MeczLive;
   } catch { return null; }
 }
 export const usunZapisMeczu = () => { try { window.localStorage.removeItem(KLUCZ_LIVE); } catch { /* */ } };
+let zapisT: ReturnType<typeof setTimeout> | undefined;
+/** Zapis meczu w trakcie: okrojony (ostatnie 40 komentarzy, tylko skróty z golami) i odroczony — bez przycięcia obrazu po golu. */
 function zapiszMecz(s: StanGry, para: [string, string], m: MeczLive) {
+  if (zapisT) clearTimeout(zapisT);
+  zapisT = setTimeout(() => { zapisT = undefined; zapiszTeraz(s, para, m); }, 400);
+}
+function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
+  const m: MeczLive = { ...m0, komentarz: m0.komentarz.slice(0, 40), skroty: (m0.skroty ?? []).filter((k) => k.gol).slice(-8) };
   try {
     const kond: Record<string, number> = {};
     for (const id of [...m.dom.zagrali, ...m.dom.lawka, ...m.gosc.zagrali, ...m.gosc.lawka]) kond[id] = s.zawodnicy[id]?.kondycja ?? 0;
@@ -159,23 +166,36 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   const moj = m.moja === "dom" ? m.dom : m.gosc;
   const odswiez = () => setWersja((v) => v + 1);
+  // B18: wynik, „GOOOL!”, komentarz i lektor dopiero, gdy piłka wpadnie do siatki w 3D (sygnał onGol z Mecz3D)
+  const [odslon, setOdslon] = useState<{ gd: number; gg: number; ukryj: number } | null>(null);
+  const [golNapis, setGolNapis] = useState(false);
+  const zalegle = useRef<(() => void)[]>([]), czekaGol = useRef(false);
+  const timery = useRef<ReturnType<typeof setTimeout>[]>([]); // B68: timery spikera/napisów czyszczone przy wyjściu
+  useEffect(() => () => { timery.current.forEach(clearTimeout); }, []);
+  const pozniej = (f: () => void, ms: number) => { timery.current.push(setTimeout(f, ms)); };
+  const odslonGol = () => { if (!czekaGol.current) return; czekaGol.current = false; setOdslon(null); const z = zalegle.current; zalegle.current = []; z.forEach((f) => f()); setGolNapis(true); pozniej(() => setGolNapis(false), 3200); };
 
   const krok = () => {
     if (m.koniec) return;
-    const przed = m.komentarz.length;
+    if (czekaGol.current) odslonGol(); // sygnał z 3D nie przyszedł — odsłoń przed kolejną minutą
+    const przed = m.komentarz.length, gdP = m.gd, ggP = m.gg;
     krokMinuty(s, m);
     if (m.min % 3 === 0 || m.wazne) zapiszMecz(s, para, m); // zapis w trakcie meczu
     if (tylkoAkcje) { let n = 0; while (!m.koniec && !m.wazne && n++ < 12 && !m.sekwencja.some((p) => p.zdarzenie && p.zdarzenie !== "aut")) krokMinuty(s, m); }
     // komentator na głos: gole, karne, czerwone, VAR, przerwa i koniec; przy wolnym tempie także groźne akcje
     const nowe = m.komentarz.slice(0, Math.max(0, m.komentarz.length - przed)).reverse();
+    const czekajNa3D = !bez3D && predkosc > 0 && (m.gd !== gdP || m.gg !== ggP);
+    if (czekajNa3D) { czekaGol.current = true; setOdslon({ gd: gdP, gg: ggP, ukryj: nowe.length }); pozniej(() => odslonGol(), 15000); } // awaryjnie po 15 s
+    else if (m.gd !== gdP || m.gg !== ggP) { setGolNapis(true); pozniej(() => setGolNapis(false), 3200); }
+    const mowNa = (f: () => void) => { if (czekajNa3D) zalegle.current.push(f); else f(); };
     for (const c of nowe) {
       if ((c.tekst.startsWith("🎵") || c.tekst.startsWith("🎤")) && predkosc <= 2) { mow(doGlosu(c.tekst.replace(/^(🎵|🎤)[^„]*„|”$/gu, "")), "spiker", { kto: "kibice-trybuna", plec: "M", emocje: 0.6 }); continue; }
       const wazny = c.typ === "gol" || c.typ === "karny" || c.typ === "var" || (c.typ === "kartka" && c.tekst.includes("🟥")) || (c.typ === "info" && /Koniec|Przerwa/.test(c.tekst));
-      if (wazny || (predkosc <= 2 && (c.typ === "akcja" || c.typ === "kartka") && Math.random() < 0.5)) mow(c.tekst.replace(/\d+:\d+.*$/, ""), "komentator", { emocje: c.typ === "gol" ? 1 : c.typ === "karny" ? 0.6 : 0, przerwij: c.typ === "gol", kto: "komentator", plec: "M" });
+      if (wazny || (predkosc <= 2 && (c.typ === "akcja" || c.typ === "kartka") && Math.random() < 0.5)) mowNa(() => mow(c.tekst.replace(/\d+:\d+.*$/, ""), "komentator", { emocje: c.typ === "gol" ? 1 : c.typ === "karny" ? 0.6 : 0, przerwij: c.typ === "gol", kto: "komentator", plec: "M" }));
     }
     if (m.wazne?.typ === "gol" && m.wazne.strona === "dom" && m.wazne.id) {
       const z = s.zawodnicy[m.wazne.id];
-      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj") setTimeout(() => mow(`Bramkę dla ${dopKlubu(kd.nazwa)} zdobył zawodnik z numerem ${z.numer}… ${z.imie}… ${z.nazwisko}!`, "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M" }), 3500);
+      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj") mowNa(() => pozniej(() => mow(`Bramkę dla ${dopKlubu(kd.nazwa)} zdobył zawodnik z numerem ${z.numer}… ${z.imie}… ${z.nazwisko}!`, "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M" }), 3500));
     }
     const w = m.wazne;
     if (w) {
@@ -199,7 +219,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       m.komentarz.unshift({ min: "0'", typ: "info", tekst: `👕 Stroje: ${kd.nazwa} — ${stroje.dom.pole.nazwa.toLowerCase()}, ${kg.nazwa} — ${stroje.gosc.pole.nazwa.toLowerCase()}. Sędzia w kolorze: ${stroje.sedzia.nazwa}.` });
     }
   };
-  const dograj = (doPrzerwy: boolean) => { dograjDoKonca(s, m, doPrzerwy); setPredkosc(0); zapiszMecz(s, para, m); odswiez(); };
+  const dograj = (doPrzerwy: boolean) => { czekaGol.current = false; setOdslon(null); zalegle.current = []; dograjDoKonca(s, m, doPrzerwy); setPredkosc(0); zapiszMecz(s, para, m); odswiez(); };
   const karneW = wynikKarnych(m);
   const minuta = m.koniec ? (karneW ? `KONIEC · karne ${karneW[0]}:${karneW[1]}` : m.polowa >= 3 ? "KONIEC PO DOGRYWCE" : "KONIEC") : karneW ? `🎯 RZUTY KARNE ${karneW[0]}:${karneW[1]}` : przerwa(m) ? "PRZERWA" : m.polowa >= 3 ? `${tekstMinuty(m)} DOGRYWKA` : tekstMinuty(m);
   const posD = m.staty.posN ? Math.round((m.staty.posD / m.staty.posN) * 100) : 50;
@@ -243,7 +263,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           web({ backgroundImage: `linear-gradient(90deg, ${barwyKlubu(kd.nazwa)[0]}99 0%, rgba(11,20,32,0.9) 32%, rgba(11,20,32,0.9) 68%, ${barwyKlubu(kg.nazwa)[0]}99 100%)`, boxShadow: "0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)" })]}>
           <Herb klub={kd} rozmiar={34} />
           <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }} numberOfLines={1}>{kd.nazwa}</Text>
-          <View style={[{ backgroundColor: "#000", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }, web({ backgroundImage: "linear-gradient(180deg, #2a2f36 0%, #07090c 55%, #000 100%)", boxShadow: "0 4px 0 #000, 0 8px 16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25)" })]}><Text style={[{ color: "#fff", fontWeight: "900", fontSize: 24, fontFamily: CZCIONKA, letterSpacing: 1 }, web({ textShadow: "0 0 10px rgba(255,255,255,0.35)" })]}>{m.gd}:{m.gg}</Text></View>
+          <View style={[{ backgroundColor: "#000", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }, web({ backgroundImage: "linear-gradient(180deg, #2a2f36 0%, #07090c 55%, #000 100%)", boxShadow: "0 4px 0 #000, 0 8px 16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25)" })]}><Text style={[{ color: "#fff", fontWeight: "900", fontSize: 24, fontFamily: CZCIONKA, letterSpacing: 1 }, web({ textShadow: "0 0 10px rgba(255,255,255,0.35)" })]}>{odslon ? odslon.gd : m.gd}:{odslon ? odslon.gg : m.gg}</Text></View>
           <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: 13, textAlign: "right", fontFamily: CZCIONKA }} numberOfLines={1}>{kg.nazwa}</Text>
           <Herb klub={kg} rozmiar={34} />
         </View>
@@ -264,7 +284,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {/* obraz meczu */}
           <View>
             {!bez3D ? (
-              <Mecz3D key={wyborStroju.join("-")} s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
+              <Mecz3D key={wyborStroju.join("-")} s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
             ) : <Boisko2D s={s} m={m} />}
             {(() => {
               const k = m.kartki[m.kartki.length - 1], z = m.zmianyLog[m.zmianyLog.length - 1];
@@ -288,7 +308,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               );
             })()}
             {powt && <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: "#c8102e", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 11 }}>⟲ POWTÓRKA</Text></View>}
-            {m.wazne?.typ === "gol" && predkosc > 0 && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: K.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text></View>}
+            {golNapis && predkosc > 0 && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: K.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text></View>}
             {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text><Text style={[st.maly, { color: "#ddd" }]}>⚽ {pilkaMeczu(s, m.poziom, { gospodarz: s.kluby[m.dom.klubId]?.nazwa, klubGosp: s.kluby[m.dom.klubId], puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" }).nazwa}</Text></Pressable>}
           </View>
           {startTxt && !m.przedmecz?.gotowe && <WyborStrojow s={s} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />}
@@ -348,7 +368,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
             {([["relacja", "📝 Relacja"], ["staty", "📊 Statystyki"], ["sklady", "👥 Składy"], ["taktyka", "📋 Taktyka"], ["zmiany", `🔄 Zmiany ${moj.zmiany}/${m.zasady.limit >= 99 ? "∞" : m.zasady.limit}`]] as [Zakl, string][]).map(([z, t]) => <Btn key={z} t={t} on={() => setZakl(z)} akt={zakl === z} />)}
           </View>
           <View style={[st.karta, { marginHorizontal: 0 }]}>
-            {zakl === "relacja" && m.komentarz.slice(0, 40).map((c, i) => (
+            {zakl === "relacja" && m.komentarz.slice(odslon?.ukryj ?? 0, 40 + (odslon?.ukryj ?? 0)).map((c, i) => (
               <Text key={i} style={{ color: c.typ === "gol" ? K.akcent : c.typ === "kartka" ? "#ffd84d" : c.typ === "var" ? K.niebieski : K.tekst, fontSize: 12.5, marginVertical: 2.5, fontWeight: c.typ === "gol" ? "800" : "400", fontFamily: CZCIONKA }}>
                 <Text style={{ color: K.szary, fontWeight: "800" }}>{c.min} </Text>{c.tekst}
               </Text>))}

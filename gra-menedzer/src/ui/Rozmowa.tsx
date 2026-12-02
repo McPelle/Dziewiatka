@@ -56,7 +56,7 @@ export function Rozmowa({ s, z, widoczny, onClose, odswiez }: { s: StanGry; z: Z
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "88%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Rozmowa3D klub={s.kluby[s.mojKlub]} z={z} emocja={emocja} mowi={mowi} trofea={0} /></View>}
+            {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Rozmowa3D trenerDna={s.trenerDna} klub={s.kluby[s.mojKlub]} z={z} emocja={emocja} mowi={mowi} trofea={0} /></View>}
             <View style={[st.wiersz, { gap: 12 }]}>
               <TwarzZawodnika s={s} z={z} rozmiar={44} />
               <View style={{ flex: 1 }}>
