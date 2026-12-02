@@ -376,18 +376,23 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
       p.g.visible = false; scena.add(p.g); pirotechnicy.push({ p, raca: blask });
     }
     // akcje specjalne kibiców: dach trybuny, dron z flagą, balony z transparentem, płonąca kukła
-    const efekty: { obj: THREE.Object3D; t: number; typ: string }[] = [];
+    const efekty: { obj: THREE.Object3D; t: number; typ: string; g: THREE.Object3D }[] = [];
+    const timery: ReturnType<typeof setTimeout>[] = [];
+    const usunGrupe = (g: THREE.Object3D) => { // koniec akcji kibiców: z efektów, ze sceny i z pamięci GPU
+      for (let i = efekty.length - 1; i >= 0; i--) if (efekty[i].g === g) efekty.splice(i, 1);
+      scena.remove(g); const tmpS = new THREE.Scene(); tmpS.add(g); zwolnijWidok(undefined, tmpS);
+    };
     let ostWiz = "";
     const pokazWizual = (typ: string, sektor: "gospodarzy" | "gosci") => {
       const kol = sektor === "gosci" ? stroje.gosc.pole : stroje.dom.pole;
       const zS = sektor === "gosci" ? -SZ / 2 - 10 : SZ / 2 + 12, xS = sektor === "gosci" ? DL / 2 - 8 : -6;
       const g = new THREE.Group();
-      if (typ === "dach") { for (let i = 0; i < 6; i++) { const p = stworzPostac({ koszulka: kol.baza, spodenki: "#222", getry: "#222", nr: 0, seed: 900 + i }); p.g.position.set(xS - 5 + i * 1.6, 15, zS + Math.sign(zS) * 6); p.poza = "radosc"; p.pozaT = 999; g.add(p.g); efekty.push({ obj: p.g, t: 0, typ: "postac" }); } const fl = flagaMesh(sektor === "gosci" ? (m.kultura?.gosc.flagi[0]?.tekst ?? "") : (m.kultura?.dom.flagi[0]?.tekst ?? ""), kol.baza, kol.dodatek, 7); fl.position.set(xS, 17.6, zS + Math.sign(zS) * 6); g.add(fl); }
-      if (typ === "dron") { const d = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.15, 0.6), new THREE.MeshLambertMaterial({ color: 0x222222 })); d.add(b); for (const [x, z] of [[0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.02, 12), new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.5 })); r.position.set(x, 0.1, z); d.add(r); } const fl = flagaMesh(m.kultura?.[sektor === "gosci" ? "gosc" : "dom"].flagi[0]?.tekst ?? "", kol.baza, kol.dodatek, 3); fl.position.y = -1.2; d.add(fl); d.position.set(0, 9, 0); g.add(d); efekty.push({ obj: d, t: 0, typ: "dron" }); }
-      if (typ === "balony") { for (let i = 0; i < 18; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), new THREE.MeshLambertMaterial({ color: i % 2 ? kol.baza : kol.dodatek })); b.position.set(xS - 6 + Math.random() * 12, 4 + Math.random() * 2, zS); g.add(b); efekty.push({ obj: b, t: Math.random(), typ: "balon" }); } }
-      if (typ === "kukla") { const p = stworzPostac({ koszulka: sektor === "gosci" ? stroje.dom.pole.baza : stroje.gosc.pole.baza, spodenki: "#333", getry: "#333", nr: 0, seed: 950 }); p.g.position.set(xS, 4, zS); g.add(p.g); const ogien = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.6, 10), new THREE.MeshBasicMaterial({ color: 0xff6a00, transparent: true, opacity: 0.8 })); ogien.position.set(xS, 5, zS); g.add(ogien); efekty.push({ obj: ogien, t: 0, typ: "ogien" }); }
+      if (typ === "dach") { for (let i = 0; i < 6; i++) { const p = stworzPostac({ koszulka: kol.baza, spodenki: "#222", getry: "#222", nr: 0, seed: 900 + i }); p.g.position.set(xS - 5 + i * 1.6, 15, zS + Math.sign(zS) * 6); p.poza = "radosc"; p.pozaT = 999; g.add(p.g); efekty.push({ obj: p.g, t: 0, typ: "postac", g }); } const fl = flagaMesh(sektor === "gosci" ? (m.kultura?.gosc.flagi[0]?.tekst ?? "") : (m.kultura?.dom.flagi[0]?.tekst ?? ""), kol.baza, kol.dodatek, 7); fl.position.set(xS, 17.6, zS + Math.sign(zS) * 6); g.add(fl); }
+      if (typ === "dron") { const d = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.15, 0.6), new THREE.MeshLambertMaterial({ color: 0x222222 })); d.add(b); for (const [x, z] of [[0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.02, 12), new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.5 })); r.position.set(x, 0.1, z); d.add(r); } const fl = flagaMesh(m.kultura?.[sektor === "gosci" ? "gosc" : "dom"].flagi[0]?.tekst ?? "", kol.baza, kol.dodatek, 3); fl.position.y = -1.2; d.add(fl); d.position.set(0, 9, 0); g.add(d); efekty.push({ obj: d, t: 0, typ: "dron", g }); }
+      if (typ === "balony") { for (let i = 0; i < 18; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), new THREE.MeshLambertMaterial({ color: i % 2 ? kol.baza : kol.dodatek })); b.position.set(xS - 6 + Math.random() * 12, 4 + Math.random() * 2, zS); g.add(b); efekty.push({ obj: b, t: Math.random(), typ: "balon", g }); } }
+      if (typ === "kukla") { const p = stworzPostac({ koszulka: sektor === "gosci" ? stroje.dom.pole.baza : stroje.gosc.pole.baza, spodenki: "#333", getry: "#333", nr: 0, seed: 950 }); p.g.position.set(xS, 4, zS); g.add(p.g); const ogien = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.6, 10), new THREE.MeshBasicMaterial({ color: 0xff6a00, transparent: true, opacity: 0.8 })); ogien.position.set(xS, 5, zS); g.add(ogien); efekty.push({ obj: ogien, t: 0, typ: "ogien", g }); }
       if (typ === "pirotechnika" && race && dym) { raceT = 9; }
-      scena.add(g); setTimeout(() => scena.remove(g), 30000);
+      scena.add(g); timery.push(setTimeout(() => usunGrupe(g), 30000));
     };
     // mecz zgody: wspólny blok kibiców obu klubów za bramką (przemieszani w swoich barwach), flagi gości na płocie gospodarzy
     let wspolny: THREE.InstancedMesh | undefined;
@@ -401,7 +406,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     // transparent kibiców (wieszany na trybunie danego sektora)
     let transparent: THREE.Mesh | undefined, transT = 0, ostTrans = "";
     const pokazTransparent = (tekst: string, sektor: "gospodarzy" | "gosci") => {
-      if (transparent) { scena.remove(transparent); transparent.geometry.dispose(); }
+      if (transparent) { scena.remove(transparent); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); }
       const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
       g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = sektor === "gosci" ? stroje.gosc.pole.baza : stroje.dom.pole.baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
       g.fillStyle = "#111"; g.font = "bold 58px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekst.slice(0, 32), 512, 66);

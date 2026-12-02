@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
-import { zl } from "./format";
+import { zl, sezonTxt } from "./format";
 import { latTrenera, negocjujKontraktTrenera, odrzucPropozycjeTrenera, przyjmijPropozycjeTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
@@ -21,7 +21,7 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
     return (
       <View style={[st.karta, { borderColor: K.akcent, borderWidth: 1 }]}>
         <Text style={st.naglowek}>⏳ Ostatni sezon Twojego kontraktu</Text>
-        <Text style={st.maly}>Umowa obowiązuje do końca sezonu {s.sezon}/{(s.sezon + 1) % 100}. Zarząd zdecyduje o przedłużeniu po półmetku rozgrywek (zaufanie: {Math.round(s.zarzad)}%).</Text>
+        <Text style={st.maly}>Umowa obowiązuje do końca sezonu {sezonTxt(s.sezon)}. Zarząd zdecyduje o przedłużeniu po półmetku rozgrywek (zaufanie: {Math.round(s.zarzad)}%).</Text>
       </View>
     );
   }

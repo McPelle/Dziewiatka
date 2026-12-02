@@ -4,7 +4,7 @@ import { odm } from "../engine/losuj";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { rekordyKlubu } from "../engine/zywySwiat";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { dec, zl } from "./format";
+import { dec, sezonTxt, zl } from "./format";
 import { latTrenera, przedluzKontraktTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { Twarz } from "./Twarz";
@@ -84,7 +84,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
             {s.rekordy && (s.rekordy.najlepszeMiejsce || s.rekordy.najwiecejPkt || s.rekordy.topStrzelec || s.rekordy.najwieksza) && (
               <View style={{ marginTop: 16 }}>
                 <Text style={st.naglowek}>📜 Rekordy klubu</Text>
-                {s.rekordy.najlepszeMiejsce && <Text style={st.maly}>Najlepsze miejsce: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najlepszeMiejsce.miejsce}. w {s.rekordy.najlepszeMiejsce.liga}</Text> (sezon {s.rekordy.najlepszeMiejsce.sezon}/{(s.rekordy.najlepszeMiejsce.sezon + 1) % 100})</Text>}
+                {s.rekordy.najlepszeMiejsce && <Text style={st.maly}>Najlepsze miejsce: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najlepszeMiejsce.miejsce}. w {s.rekordy.najlepszeMiejsce.liga}</Text> (sezon {sezonTxt(s.rekordy.najlepszeMiejsce.sezon)})</Text>}
                 {s.rekordy.najwiecejPkt && <Text style={st.maly}>Najwięcej punktów w sezonie: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najwiecejPkt.pkt}</Text> ({s.rekordy.najwiecejPkt.liga})</Text>}
                 {s.rekordy.topStrzelec && <Text style={st.maly}>Rekord strzelecki sezonu: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.topStrzelec.imie} {s.rekordy.topStrzelec.nazwisko} — {s.rekordy.topStrzelec.gole} goli</Text></Text>}
                 {s.rekordy.najwieksza && <Text style={st.maly}>Najwyższa wygrana: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najwieksza.wynik}</Text> z {s.rekordy.najwieksza.rywal} ({s.rekordy.najwieksza.uSiebie ? "u siebie" : "na wyjeździe"})</Text>}

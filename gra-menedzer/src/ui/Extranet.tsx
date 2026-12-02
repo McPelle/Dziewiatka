@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { aktualizujExtranet, dataZNr, extranetStan, kartyKadry, OPIS_POWODU, ustawAutoBadania, zaplanujBadania } from "../engine/extranet";
-import { zl } from "./format";
+import { zl, sezonTxt } from "./format";
 import { NAZWA_SZCZEBLA, opisObsady } from "../engine/obsadaSedziowska";
 import { wycofajMojaDruzyne, zaplacWpisowe, zgloszenie } from "../engine/zgloszenie";
 import type { StanGry } from "../engine/types";
@@ -30,7 +30,7 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       {/* ——— zgłoszenie do rozgrywek ——— */}
       {z && (
         <View style={{ marginTop: 10 }}>
-          <Text style={st.naglowek}>📝 Zgłoszenie drużyny — sezon {s.sezon}/{(s.sezon + 1) % 100}</Text>
+          <Text style={st.naglowek}>📝 Zgłoszenie drużyny — sezon {sezonTxt(s.sezon)}</Text>
           <Text style={st.maly}>{NAZWA_SZCZEBLA[z.szczebel]} · organ prowadzący: {z.organ} · opłata za udział: {zl(z.oplata)}{z.kara ? ` + kara ${zl(z.kara)}` : ""}</Text>
           <Text style={[st.maly, { color: wycofany ? K.czerwony : z.zaplacono ? K.zielony : K.akcent }]}>
             {wycofany ? "🚫 Drużyna wycofana z rozgrywek w tym sezonie." : z.zaplacono ? "✅ Opłacone — drużyna zgłoszona." : `⏳ Do zapłaty przed ${z.termin + 1}. kolejką${z.wezwanie ? " (WEZWANIE — ostatni termin, potem skreślenie)" : ""}.`}

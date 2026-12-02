@@ -1357,17 +1357,28 @@ function tvEkstraklasy(s: StanGry): Map<string, number> {
   return out;
 }
 
+/** SIL-003: wpływy (sponsor, TV) i pensje klubu AI za jedną kolejkę jego ligi — wołane z tydzien() i przy dograwaniu
+ *  kolejek dłuższych lig w nowySezon (dzięki temu każdy klub dostaje i płaci dokładnie roczną kwotę). */
+function finanseKolejkiAI(s: StanGry, k: Klub, kolejek: number, tvE: Map<string, number>) {
+  if (k.id === s.mojKlub) return;
+  k.kasa += SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) / kolejek;
+  k.kasa += (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek;
+  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z) k.kasa -= z.pensja; }
+}
 function tydzien(s: StanGry) {
   const tvE = tvEkstraklasy(s);
   for (const k of Object.values(s.kluby)) {
     if ((k.pozaPiramida || k.pozaLiga || k.wycofany) && k.id !== s.mojKlub) continue; // poza symulowanymi ligami: bez wpływów i kosztów (nie rośnie im kasa w nieskończoność)
     const kolejek = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
+    if (k.id !== s.mojKlub && s.kolejka >= kolejek) continue; // SIL-003: liga klubu skończyła już sezon — roczne kwoty dzielone na JEGO liczbę kolejek
+    finanseKolejkiAI(s, k, kolejek, tvE);
+    if (k.id !== s.mojKlub) continue;
     k.kasa += SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) / kolejek;
     k.kasa += (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek; // prawa TV (Ekstraklasa wg podziału ESA, niżej ryczałt)
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
     for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (!z) continue; k.kasa -= zaMecz && z.kontraktTyp === "amator" && !s.taktyka.sklad.includes(id) ? Math.round(z.pensja * 0.3) : z.pensja; }
-    if (zaMecz && s.kolejka === 1) wiadomosc(s, "💵 W klubie amatorskim nie ma stałych pensji: zawodnicy dostają „dietę” za mecz, w którym zagrali, a pozostali — zwrot kosztów dojazdu na trening i mecz.");
+    if (zaMecz && s.kolejka === 0 && !(s as { _dietaInfo?: boolean })._dietaInfo && ((s as { _dietaInfo?: boolean })._dietaInfo = true)) wiadomosc(s, "💵 W klubie amatorskim nie ma stałych pensji: zawodnicy dostają „dietę” za mecz, w którym zagrali, a pozostali — zwrot kosztów dojazdu na trening i mecz."); // SIL-070: raz, po 1. kolejce
     if (k.id === s.mojKlub) { k.kasa -= kosztSztabuNaKolejke(s); k.kasa += przychodSponsorow(s) / kolejek; } // pensje sztabu; raty umów sponsorskich
   }
   if (s.treningAuto) autoFokus(s); // asystent dobiera fokus treningu wg słabości kadry
@@ -1376,8 +1387,10 @@ function tydzien(s: StanGry) {
   const aMoj = poziomAkademii(s.kluby[s.mojKlub]) / 5; // poziom akademii (do treningu młodzieży)
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []); // juniorów rozwijamy osobno (rozwojJuniorow)
   const maWeterana = s.kluby[s.mojKlub].zawodnicy.some((id) => s.zawodnicy[id]?.cechy?.includes("weteran")); // mentor przyspiesza młodych
+  const koniecLigi = (kid: string) => { const kk = s.kluby[kid]; return !!kk && s.kolejka >= (s.ligi[kk.poziom - 1]?.terminarz.length ?? Infinity); };
   for (const z of Object.values(s.zawodnicy)) {
     if (juniorSet.has(z.id)) continue;
+    if (z.klubId && z.klubId !== s.mojKlub && koniecLigi(z.klubId)) continue; // SIL-003: liga zawodnika już nie gra — bez dodatkowych tygodni treningu
     const moj = z.klubId === s.mojKlub;
     const wSkladzie = s.taktyka.sklad.includes(z.id);
     const graWRezerwach = !wSkladzie && moj && mamRezerwy && z.zawieszenie === 0 && z.kontuzja === 0;
@@ -2013,10 +2026,12 @@ function nowySezonWlasciwy(s: StanGry) {
   for (let i = 0; i < 4 && barazDoRozegrania(s); i++) symulujBarazGracza(s); // nierozegrane Twoje baraże → symulacja
   // dogranie pozostałych kolejek w dłuższych ligach
   const max = Math.max(...s.ligi.map((l) => l.terminarz.length));
+  const tvDogr = s.kolejka < max ? tvEkstraklasy(s) : new Map<string, number>();
   while (s.kolejka < max) {
     const r = s.kolejka;
     for (const liga of s.ligi) {
       if (r >= liga.terminarz.length) continue;
+      for (const id of liga.kluby) { const k = s.kluby[id]; if (k && !k.pozaPiramida && !k.pozaLiga && !k.wycofany) finanseKolejkiAI(s, k, Math.max(1, liga.terminarz.length), tvDogr); } // SIL-003
       liga.wyniki[r] = liga.terminarz[r].map(([dom, gosc]) =>
         zagrajMecz(
           s,
