@@ -2,6 +2,7 @@
 // wzorowane na realiach (Pomorska/Małopolska Liga Juniorów + Puchar ZPN Juniorów). Zgodnie z PZPN kluby od
 // klasy A wzwyż mają zespoły juniorskie — uczestnikami są kluby Twojego szczebla (bez najniższej klasy B).
 // Twój zespół wystawia realny skład akademii; rywale — siła z renomy i akademii klubu.
+import { pucharJuniorow, tytulJuniorow } from "./nagrody";
 import { los, poisson, szansa, tasuj, wybierzWazone, odm } from "./losuj";
 import { wojKlubu } from "./regiony";
 import { zakresUmiej } from "./swiat";
@@ -105,6 +106,12 @@ export function inicjujRozgrywkiJun(s: StanGry): void {
 export function awanseSpadkiJun(s: StanGry): void {
   const rg = s.juniorRozgrywki; if (!rg) return;
   const maxP = s.ligi.length;
+  // Tytuły mistrzowskie juniorów (historia trofeów): klub gracza we wszystkich kategoriach + mistrzowie CLJ (szczebel centralny).
+  for (const liga of rg.ligi) {
+    if (!liga.wyniki.some(Boolean)) continue;
+    const m = tabelaJun(liga, s.kluby)[0];
+    if (m && (m.klubId === s.mojKlub || liga.poziom <= 2)) { const sz = s.sezon; s.sezon = sz - 1; tytulJuniorow(s, m.klubId, liga.nazwa); s.sezon = sz; } // tabela minionego sezonu
+  }
   for (const liga of rg.ligi.filter((l) => l.kat === "U19")) { // kategoria wiodąca A1 decyduje o szczeblu klubu
     if (!liga.wyniki.some(Boolean)) continue;
     const tab = tabelaJun(liga, s.kluby);
@@ -201,7 +208,7 @@ function rundaPucharuJun(s: StanGry, puchar: PucharJun): void {
   const zwyciezcy = puchar.pary.map((p) => (p.b == null ? p.a : (p.gd! >= p.gg! ? p.a : p.b!)));
   puchar.runda++;
   if (zwyciezcy.length <= 1) { puchar.zwyciezca = zwyciezcy[0];
-    if (zwyciezcy[0] === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🥇 Zdobyliście ${puchar.nazwa}!` });
+    if (zwyciezcy[0] === s.mojKlub) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🥇 Zdobyliście ${puchar.nazwa}!` }); pucharJuniorow(s, s.mojKlub, puchar.nazwa); }
     return;
   }
   puchar.pary = [];

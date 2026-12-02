@@ -79,7 +79,7 @@ export interface Rig {
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
   pochylenie?: number; maniera?: boolean; czasW?: number;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
-  /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material };
+  /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; nr?: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
 }
 
@@ -141,7 +141,7 @@ const _H = new THREE.Vector3(), _K = new THREE.Vector3(), _A = new THREE.Vector3
 /** IK stóp (foot locking): w staniu i wolnym ruchu stopa dotykająca murawy zostaje w miejscu w świecie, a biodro–kolano–kostka
  *  dopasowują się analitycznym IK dwóch kości (kolano w stronę bieguna z animacji). Gdy stopa odjedzie > 0,28 m — „krok” (nowa blokada). */
 function stopyIK(r: Rig) {
-  if (!r.stopyIK || !r.blisko || r.jednorazowa || !r.g) { r.lockStopy = undefined; return; }
+  if (!r.stopyIK || !r.blisko || r.jednorazowa || !r.g || oszczednosc >= 1) { r.lockStopy = undefined; return; }
   const wBieg = (r.akcje.trucht?.getEffectiveWeight() ?? 0) + (r.akcje.sprint?.getEffectiveWeight() ?? 0) + (r.akcje.biegTylem?.getEffectiveWeight() ?? 0);
   if (wBieg > 0.45) { r.lockStopy = undefined; return; }
   r.korzen.updateMatrixWorld(true);
@@ -165,6 +165,11 @@ function stopyIK(r: Rig) {
   }
 }
 
+/** Tryb oszczędny (automatyczna jakość meczu): 0 pełny, 1 bez IK stóp i rzadszy mikser dalej, 2 jeszcze rzadszy mikser. */
+let oszczednosc = 0;
+const OSZCZ_ODL: [number, number][] = [[85, 45], [60, 30], [40, 18]];
+export function ustawOszczednosc(poziom: number) { oszczednosc = Math.max(0, Math.min(2, Math.round(poziom))); }
+
 /** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj().
  *  Daleko od kamery mikser liczony rzadziej (co 2.–3. klatkę) — mniej pracy procesora na iPhonie przy ~100 postaciach. */
 export function klatkaRig(r: Rig, cam?: THREE.Camera) {
@@ -173,7 +178,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   if (cam && r.g) {
     r.klatkaNr = (r.klatkaNr ?? 0) + 1;
     const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position); r.blisko = d2 < 38 * 38;
-    const co = d2 > 85 * 85 ? 3 : d2 > 45 * 45 ? 2 : 1;
+    const [d3, d2p] = OSZCZ_ODL[oszczednosc]; const co = d2 > d3 * d3 ? 3 : d2 > d2p * d2p ? 2 : 1;
     if (co > 1 && r.klatkaNr % co !== 0 && r.dtZal < 0.15) return;
   }
   const dt = Math.min(0.15, r.dtZal); r.dtZal = 0;
@@ -310,6 +315,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const dod = o.dodatek ?? o.spodenki;
   const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka); // wspólny dla tułowia i (przy długim rękawie) przedramion
   let matSpod: THREE.Material | undefined, matGetry: THREE.Material | undefined;
+  let matNr: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string } | undefined;
   // jeden materiał skóry na postać (skóra, przedramiona, dłonie, „włosy” łysych); mapa skóry szukana raz na model
   let matSkory: THREE.Material | null = null;
   function skora() {
@@ -365,6 +371,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
     if (kosc) {
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: teksturaPlecow(o.nr, o.nazwisko, kontrast(o.koszulka)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      matNr = { mat: pl.material as THREE.MeshBasicMaterial, nr: o.nr, nazwisko: o.nazwisko, kolor: kontrast(o.koszulka) };
       pl.position.set(0, 1.36, -0.155); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
     }
   }
@@ -399,7 +406,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   const zapK = KOSCI_DYN.map((n) => kosci[n]).filter(Boolean) as THREE.Object3D[];
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
-  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry } };
+  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr } };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend, _s, cam) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } }; }
@@ -452,4 +459,6 @@ export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: s
   const kz = r.stroj.kosz as THREE.MeshStandardMaterial; kz.color.set(k.koszulka); (kz.userData.uDod as THREE.Color | undefined)?.set(k.dodatek);
   const uw = kz.userData.uWzor as { value: number } | undefined; if (uw) uw.value = k.wzor === "pasy" ? 1 : k.wzor === "rekaw" ? 2 : 0;
   (r.stroj.spod as THREE.MeshStandardMaterial | undefined)?.color.set(k.spodenki); (r.stroj.getry as THREE.MeshStandardMaterial | undefined)?.color.set(k.getry);
+  // numer i nazwisko na plecach: kolor kontrastowy do nowej koszulki (nowa tekstura tylko przy zmianie koloru)
+  const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); if (kol !== n.kolor) { n.mat.map?.dispose(); n.mat.map = teksturaPlecow(n.nr, n.nazwisko, kol); n.mat.needsUpdate = true; n.kolor = kol; } }
 }
