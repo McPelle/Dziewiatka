@@ -68,7 +68,8 @@ export interface Zawodnik {
   meczeKariera?: number; // łączne mecze w karierze (do jubileuszy)
   goleKariera?: number; // łączne gole w karierze (do jubileuszy)
   cechy?: Cecha[]; // cechy specjalne (snajper, egzekutor, lider…)
-  atrybuty?: Atrybuty; // oceny składowe (overall = ich ważone złożenie wg pozycji)
+  atrybuty?: Atrybuty; // podsumowanie grup umiejętności (pamięć podręczna; liczone z `at`) — dawne 9 atrybutów
+  at?: string; // umiejętności szczegółowe (engine/umiejetnosci.ts): 57 wartości, 2 znaki base64 na wartość — źródło prawdy dla OVR
   wiek: number;
   realny?: boolean; // prawdziwy zawodnik (Ekstraklasa → II liga) — oryginalne dane osobowe i numer
   dataUr?: string; // prawdziwa data urodzenia „DD.MM.RRRR" (zawodnicy Ekstraklasa → II liga; źródło: Transfermarkt)

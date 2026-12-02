@@ -26,10 +26,10 @@ const rzad = (r: number, y: number, lewa: [string, PozycjaSzczegolowa, string] |
 /** Wszystkie sloty siatki FM. */
 export const SIATKA: SlotSiatki[] = [
   ...rzad(0, 11, null, ["N", "NAP", "NAP"], null),
-  ...rzad(1, 27, ["OL", "LS", "LS"], ["O", "OP", "ŚPO"], ["OP", "PS", "PS"]),
-  ...rzad(2, 43, ["PL", "LP", "LP"], ["P", "SP", "ŚP"], ["PP", "PP", "PP"]),
-  ...rzad(3, 59, ["WL", "LWA", "LWA"], ["D", "DP", "ŚPD"], ["WP", "PWA", "PWA"], 8, 92),
-  ...rzad(4, 75, ["BL", "LO", "LO"], ["S", "SO", "ŚO"], ["BP", "PO", "PO"]),
+  ...rzad(1, 27, ["OL", "LS", "LS"], ["O", "OP", "ŚPO"], ["OR", "PS", "PS"]),
+  ...rzad(2, 43, ["ML", "LP", "LP"], ["P", "SP", "ŚP"], ["MR", "PP", "PP"]),
+  ...rzad(3, 59, ["WL", "LWA", "LWA"], ["D", "DP", "ŚPD"], ["WR", "PWA", "PWA"], 8, 92),
+  ...rzad(4, 75, ["DL", "LO", "LO"], ["S", "SO", "ŚO"], ["DR", "PO", "PO"]),
   { id: "BR", poz: "BR", x: 50, y: 91, rzad: 5, etykieta: "BR" },
 ];
 export const SLOT: Record<string, SlotSiatki> = Object.fromEntries(SIATKA.map((s) => [s.id, s]));
@@ -41,7 +41,7 @@ export function slotyDostepne(siatka: string[], indeks: number): string[] {
 }
 
 const CENTRALNE: Partial<Record<PozycjaSzczegolowa, string>> = { NAP: "N", OP: "O", SP: "P", DP: "D", SO: "S" };
-const BOK: Partial<Record<PozycjaSzczegolowa, string>> = { LS: "OL", PS: "OP", LP: "PL", PP: "PP", LWA: "WL", PWA: "WP", LO: "BL", PO: "BP", BR: "BR" };
+const BOK: Partial<Record<PozycjaSzczegolowa, string>> = { LS: "OL", PS: "OR", LP: "ML", PP: "MR", LWA: "WL", PWA: "WR", LO: "DL", PO: "DR", BR: "BR" };
 /** Sloty siatki dla formacji standardowej (w kolejności FORMACJE_SLOTY) albo zapisanej własnej. */
 export function siatkaFormacji(s: StanGry | null, formacja: string): string[] {
   const wl = s ? ((s.taktyka as TaktykaZFormacjami).wlasneFormacje ?? []).find((f) => f.nazwa === formacja) : undefined;
@@ -67,7 +67,7 @@ export function nazwaUstawienia(siatka: string[]): string {
   const l = [0, 0, 0, 0, 0];
   for (const id of siatka) {
     const s = SLOT[id]; if (!s || s.id === "BR") continue;
-    if (s.rzad === 4 || s.id === "WL" || s.id === "WP") l[0]++;
+    if (s.rzad === 4 || s.id === "WL" || s.id === "WR") l[0]++;
     else if (s.rzad === 3) l[1]++; else if (s.rzad === 2) l[2]++; else if (s.rzad === 1) l[3]++; else l[4]++;
   }
   return l.filter((x) => x > 0).join("-");

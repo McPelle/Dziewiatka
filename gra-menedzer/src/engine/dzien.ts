@@ -1,4 +1,6 @@
 import { zapewnijDna } from "./dna";
+import { zapewnijUmiejetnosci } from "./umiejetnosci";
+import { zarejestrujFormacjeWlasne } from "./taktyka";
 import { ofertyRynkuGracza } from "./rynekGracza";
 import { uzupelnijNumery } from "./swiat";
 import { pzpnDzien } from "./pzpnCykl";
@@ -119,6 +121,7 @@ function raportMedyczny(s: StanGry): string[] {
 
 /** Przejdź do następnego dnia. Zwraca true, jeśli tego dnia rozegrano mecz Twojej drużyny (UI pokazuje relację). */
 export function dalejDzien(s: StanGry): boolean {
+  zapewnijUmiejetnosci(s); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   zapewnijDna(s as any); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu
   if (s.koniecSezonu || s.zwolniony) return false;
   { const mk = s.kluby[s.mojKlub]; if (mk?.juniorzy) mk.juniorzy = mk.juniorzy.filter((id, i, t) => t.indexOf(id) === i && s.zawodnicy[id]?.klubId === mk.id && !mk.zawodnicy.includes(id)); } // akademia: bez zwolnionych/promowanych (naprawia też stare zapisy)

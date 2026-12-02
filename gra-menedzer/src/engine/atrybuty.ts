@@ -2,17 +2,19 @@
 // Overall (umiej) = ważone złożenie atrybutów piłkarskich wg pozycji. „prz" (przywództwo) jest poza overall.
 import { los, losInt } from "./losuj";
 import type { Atrybuty, Pozycja, Zawodnik } from "./types";
+import { rozwinDetale, rozwinGrupe, wagiKompozytow } from "./umiejetnosci";
 
 /** Atrybuty piłkarskie wchodzące do overall (bez przywództwa). */
 export const SKILL = ["br", "obr", "czy", "pod", "dry", "str", "szy", "fiz"] as const;
 export type SkillKey = (typeof SKILL)[number];
 
-/** Wagi atrybutów w overall wg pozycji (suma = 1). Kluczowe atrybuty mają największą wagę. */
+/** Wagi atrybutów-podsumowań w overall wg kategorii (suma = 1) — agregat wag umiejętności szczegółowych typowej
+ *  pozycji kategorii (ŚO / ŚP / NAP / BR). Dokładny OVR liczy `umiejetnosci.ovrDetali` z umiejętności i pozycji szczegółowej. */
 export const WAGI: Record<Pozycja, Partial<Record<SkillKey, number>>> = {
-  BR:  { br: 0.55, czy: 0.20, fiz: 0.13, pod: 0.12 },
-  OBR: { obr: 0.40, czy: 0.22, fiz: 0.20, szy: 0.10, pod: 0.08 },
-  POM: { pod: 0.30, dry: 0.22, czy: 0.18, obr: 0.12, szy: 0.09, fiz: 0.09 },
-  NAP: { str: 0.38, dry: 0.22, szy: 0.20, fiz: 0.12, pod: 0.08 },
+  BR: wagiKompozytow("BR") as Partial<Record<SkillKey, number>>,
+  OBR: wagiKompozytow("OBR") as Partial<Record<SkillKey, number>>,
+  POM: wagiKompozytow("POM") as Partial<Record<SkillKey, number>>,
+  NAP: wagiKompozytow("NAP") as Partial<Record<SkillKey, number>>,
 };
 
 /** 3–4 kluczowe atrybuty pozycji (do podświetlenia w UI). */
@@ -50,37 +52,17 @@ export function generujAtrybuty(poz: Pozycja, L: number, wiek: number): Atrybuty
   return a;
 }
 
-/** Rozwija (lub obniża) atrybuty o delta i przelicza overall. Zachowuje zgodność ze starym `umiej`. */
+/** Rozwija (lub obniża) zawodnika o delta OVR — przez umiejętności szczegółowe (engine/umiejetnosci.ts):
+ *  rozkład zależy od wieku (młodzi: fizyka i technika, dojrzali: mentalność; po 30. r.ż. spada szybkość, rośnie doświadczenie).
+ *  Wzrost nie przekracza potencjału. */
 export function rozwinAtrybuty(z: Zawodnik, delta: number) {
-  if (!z.atrybuty) {
-    z.umiej = Math.max(5, Math.min(z.potencjal, z.umiej + delta));
-    return;
-  }
-  // Wzrost nie może przekroczyć potencjału — ograniczamy z góry, żeby overall == złożenie atrybutów.
-  if (delta > 0) delta = Math.min(delta, z.potencjal - z.umiej);
-  if (Math.abs(delta) < 0.001) return;
-  const w = WAGI[z.poz];
-  for (const k of SKILL) {
-    const grow = (w[k] !== undefined) ? delta : delta * 0.3; // kluczowe atrybuty rosną pełnią, reszta wolniej
-    z.atrybuty[k] = klamp(z.atrybuty[k] + grow);
-  }
-  z.umiej = overall(z.poz, z.atrybuty);
+  rozwinDetale(z, delta);
 }
 
-/** Rozwija JEDEN atrybut (trening indywidualny). Atrybut kluczowy podnosi overall (do potencjału);
- *  „prz" (przywództwo) i atrybuty spoza wag rosną swobodnie, nie zmieniając overall. */
+/** Rozwija JEDNĄ grupę umiejętności (dawny atrybut — trening indywidualny/fokus). Grupa liczona do OVR rośnie do potencjału;
+ *  „prz" (przywództwo) i grupy spoza wag pozycji rosną swobodnie, nie zmieniając overall. */
 export function rozwinAtrybut(z: Zawodnik, key: keyof Atrybuty, delta: number) {
-  if (!z.atrybuty || delta <= 0) return;
-  if (key === "prz") { z.atrybuty.prz = klamp(z.atrybuty.prz + delta); return; }
-  const wk = WAGI[z.poz][key as SkillKey];
-  if (wk) {
-    const before = overall(z.poz, z.atrybuty);
-    if (before >= z.potencjal) return; // overall na suficie — atrybut kluczowy już nie rośnie
-    const maxD = (z.potencjal - before) / wk; // nie przekraczaj potencjału
-    delta = Math.min(delta, maxD);
-  }
-  z.atrybuty[key] = klamp(z.atrybuty[key] + delta);
-  z.umiej = overall(z.poz, z.atrybuty);
+  rozwinGrupe(z, key, delta);
 }
 
 /** Pełne nazwy atrybutów (UI). */
