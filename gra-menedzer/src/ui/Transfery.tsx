@@ -3,6 +3,7 @@ import { ProfilZawodnika } from "./ProfilZawodnika";
 import { dopKlubu, narzKlubu, narzOsoby } from "../engine/odmiana";
 import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte } from "../engine/transfery";
 import { NegocjacjePanel } from "./NegocjacjePanel";
+import { TwarzZawodnika } from "./Twarz";
 import { useState } from "react";
 import { Alert, FlatList, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "./format";
@@ -136,10 +137,14 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={st.karta}>
           <Text style={[st.naglowek, { color: K.akcent }]}>Kontrakty do przedłużenia</Text>
           {koncza.map((z) => (
-            <View key={z.id} style={[st.wiersz, { paddingVertical: 5 }]}>
-              <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
-                {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) — do {dataKontraktu(z.kontraktDo)}{latDoKonca(s, z) <= 0 ? " (wygasła!)" : ""}
-              </Text>
+            <View key={z.id} style={[st.wiersz, { paddingVertical: 6, gap: 10, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
+              <TwarzZawodnika s={s} z={z} rozmiar={40} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14 }} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
+                <Text style={[st.maly, { color: latDoKonca(s, z) <= 0 ? K.czerwony : K.szary }]} numberOfLines={1}>
+                  <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · OVR {Math.floor(z.umiej)} · {z.wiek} l. · do {dataKontraktu(z.kontraktDo)}{latDoKonca(s, z) <= 0 ? " (wygasła!)" : ""}
+                </Text>
+              </View>
               <Pressable style={st.przyciskMaly} onPress={() => { const b = przedluzKontrakt(s, z.id); odswiez(); if (b) komunikat(b); }}>
                 <Text style={st.przyciskMalyTekst}>Przedłuż</Text>
               </Pressable>
