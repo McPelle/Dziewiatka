@@ -11,6 +11,7 @@ import { otoczenieKlubu } from "./otoczenieDane";
 import { zbudujOtoczenieOsm, type StrefaStadionu } from "./otoczenieOsm3d";
 import { cechyRegionu, dalekiTeren, zbudujGory, zbudujHalde } from "./regiony3d";
 import { haszDna, losDna } from "../../engine/dna";
+import { zbudujOtoczenieRozwiniete } from "./otoczenie";
 
 export type TypOtoczenia = "metropolia" | "miasto" | "wies";
 
@@ -41,7 +42,7 @@ export function typOtoczenia(klub: Klub, s: StanGry | null, ks?: KsztaltStadionu
 }
 
 type Strefa = "bloki" | "wiezowce" | "domki" | "park" | "pola" | "las";
-interface OpcjeOtoczenia { noc: boolean; snieg: boolean; lekka: boolean }
+interface OpcjeOtoczenia { noc: boolean; snieg: boolean; lekka: boolean; deszcz?: boolean; wieczor?: boolean; miesiac?: number }
 
 let teksturaOkien: { dzien: THREE.CanvasTexture; noc: THREE.CanvasTexture } | undefined;
 /** Tekstura elewacji bloku: 8×8 okien (komórka 32 px); w nocy osobna mapa świecących okien. */
@@ -95,7 +96,7 @@ function geoDrzewa(iglaste: boolean): THREE.BufferGeometry {
  *  danych nie ma — proceduralne, deterministycznie unikalne (ziarno z nazwy klubu + cechy regionu). `osm` = użyto danych OSM. */
 export function zbudujOtoczenieKlubu(klub: Klub, typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita: number, strefa: StrefaStadionu): { grupa: THREE.Group; osm: boolean } {
   const d = otoczenieKlubu(klub.nazwa), reg = cechyRegionu(klub), dna = losDna(haszDna("stadion-tlo:" + klub.nazwa));
-  const grupa = d ? zbudujOtoczenieOsm(d, strefa, { noc: o.noc, snieg: o.snieg, lekka: o.lekka, wies: typ === "wies" }, haszDna("stadion:" + klub.nazwa)) : zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub);
+  const grupa = d ? zbudujOtoczenieRozwiniete(d, strefa, { klucz: klub.nazwa, miasto: klub.miasto, woj: (klub as any).woj, noc: o.noc, wieczor: o.wieczor, snieg: o.snieg, deszcz: o.deszcz, miesiac: o.miesiac, lekka: o.lekka, wies: typ === "wies" }).grupa : zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub);
   // góry na południowym horyzoncie (Beskidy, Tatry, Sudety…) — kierunek z danych OSM albo umownie +z
   const pd: [number, number] = d ? [-d.polnoc[0], -d.polnoc[1]] : [0, 1];
   const gory = zbudujGory(reg, pd, dna, o); if (gory) grupa.add(gory);
