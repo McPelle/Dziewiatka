@@ -497,7 +497,7 @@ function renderuj(o: OsobaTwarzy): string | null {
   s.kolczyki.forEach((k, i) => { k.visible = p.kolczyk > i; if (!k.visible) return; const v = d.plat[i]; k.position.set(s.pos[v * 3] + (i ? -0.002 : 0.002), s.pos[v * 3 + 1] - 0.003, s.pos[v * 3 + 2] + 0.002); });
   s.kok.visible = p.fryzura === 6;
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona
-  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.04, -0.04), odl = 1.13;
+  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.036, -0.04), odl = 1.04;
   s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
   s.renderer.render(s.scena, s.kamera);
   try { return s.renderer.domElement.toDataURL("image/jpeg", 0.86); } catch { return null; }

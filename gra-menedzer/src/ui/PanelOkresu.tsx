@@ -9,7 +9,7 @@ import { zl } from "./format";
 import { dalejDzien, doMeczu, fmtData } from "../engine/dzien";
 import { dataOkresu, dniRazem, kosztObozuPrzyg, nazwaDnia, OBOZY_PRZYG, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, rywaleSparingowi, skrocUrlop, testySzczebel, wybierzOboz, zaplanujSparing } from "../engine/okres";
 import type { StanGry } from "../engine/types";
-import { WIEK_MLODZIEZOWCA } from "../engine/swiat";
+import { jestMlodziezowcem } from "../engine/swiat";
 import { CZCIONKA, K, pasek3D, st, szklo3D } from "./styl";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -102,7 +102,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
               <View style={[st.wiersz, { gap: 8 }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={[st.tekst, { fontSize: 14 }]}>{z.imie} {z.nazwisko}</Text>
-                  <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR ~{Math.floor(z.umiej)}{z.wiek <= WIEK_MLODZIEZOWCA ? " · młodzieżowiec" : ""}</Text>
+                  <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR ~{Math.floor(z.umiej)}{jestMlodziezowcem(z) ? " · młodzieżowiec" : ""}</Text>
                 </View>
                 <Pressable accessibilityLabel={`Odrzuć ${z.imie} ${z.nazwisko}`} hitSlop={6} onPress={() => { odrzucKandydata(s, z.id); odswiez(); }}
                   style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: K.czerwony, backgroundColor: "rgba(255,90,90,0.08)" }}>

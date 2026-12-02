@@ -15,6 +15,8 @@ export interface BoiskoOsm { k: number; x: number; z: number; dl: number; sz: nu
 /** POI: 0 wieża ciśnień, 1 komin, 2 maszt/wieża, 3 wiatrak, 4 kapliczka/krzyż, 5 ławka, 6 kosz, 7 stojak rowerowy, 8 latarnia, 9 przystanek, 10 plac zabaw */
 export interface PoiOsm { k: number; x: number; z: number }
 export interface OtoczenieOsm {
+  /** kierunek północy (jednostkowy wektor x,z) w układzie boiska */
+  polnoc: P2;
   budynki: BudynekOsm[]; drzewa: DrzewoOsm[]; lasy: WielokatOsm[]; uzytki: WielokatOsm[]; drogi: LiniaOsm[]; tory: LiniaOsm[];
   parkingi: WielokatOsm[]; boiska: BoiskoOsm[]; ogrodzenia: LiniaOsm[]; wody: WielokatOsm[]; cieki: LiniaOsm[]; poi: PoiOsm[];
 }
@@ -39,7 +41,8 @@ export function dekodujOtoczenie(s: string): OtoczenieOsm | null {
   const zz = (v: number) => (v % 2 ? -(v + 1) / 2 : v / 2);
   const sv = () => zz(u());
   const by = () => b[i++];
-  if (by() !== 1) return null;
+  const wersja = by(); if (wersja !== 1 && wersja !== 2) return null;
+  const kat = wersja >= 2 ? (by() / 256) * Math.PI * 2 : 0;
   const pkt = (q: number, last: number[]): P2[] => {
     const n = u(), p: P2[] = [];
     for (let k = 0; k < n; k++) { last[0] += sv(); last[1] += sv(); p.push([last[0] * q, last[1] * q]); }
@@ -58,7 +61,8 @@ export function dekodujOtoczenie(s: string): OtoczenieOsm | null {
   const poi: PoiOsm[] = [];
   { const n = u(); for (let k = 0; k < n; k++) { const kk = by(), x = sv(), z = sv(); poi.push({ k: kk, x, z }); } }
   if (i > b.length) return null;
-  return { budynki, drzewa, lasy, uzytki, drogi, tory, parkingi, boiska, ogrodzenia, wody, cieki, poi };
+  // północ w układzie gry: x = sin(kąt), z = −cos(kąt) (x wzdłuż osi boiska, z = −v)
+  return { polnoc: [Math.sin(kat), -Math.cos(kat)], budynki, drzewa, lasy, uzytki, drogi, tory, parkingi, boiska, ogrodzenia, wody, cieki, poi };
 }
 
 const _cache = new Map<string, OtoczenieOsm | null>();

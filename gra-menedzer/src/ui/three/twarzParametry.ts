@@ -57,7 +57,7 @@ const MORFY_TOZSAMOSCI: [string, number, number][] = [
   ["nos_luk", -0.5, 0.6], ["nos_dol", -0.5, 0.5], ["szczeka", -0.5, 0.9], ["broda_wysun", -0.6, 0.8], ["broda_dl", -0.5, 0.6], ["broda_szer", -0.6, 0.8],
   ["broda_dolek", 0, 0.9], ["kosci_pol", -0.5, 0.9], ["policzki", -0.6, 0.6], ["pol_zapad", -0.3, 0.8], ["oczy_rozstaw", -0.6, 0.6], ["oczy_wiel", -0.6, 0.5],
   ["oczy_kat", -0.6, 0.6], ["oczy_powieka", -0.3, 0.8], ["oczy_wory", -0.3, 0.5], ["oczy_glab", -0.5, 0.7], ["brwi_kat", -0.5, 0.5], ["brwi_wys", -0.5, 0.5],
-  ["brwi_luk", -0.4, 0.8], ["czolo_wys", -0.35, 0.4], ["czolo_poch", -0.5, 0.6], ["skronie", -0.4, 0.6], ["uszy_wiel", -0.5, 0.7], ["uszy_odst", -0.3, 0.9],
+  ["brwi_luk", -0.4, 0.8], ["czolo_wys", -0.35, 0.4], ["czolo_poch", -0.5, 0.6], ["skronie", -0.4, 0.6], ["uszy_wiel", -0.6, 0.45], ["uszy_odst", -0.5, 0.5],
   ["usta_szer", -0.5, 0.6], ["usta_gorna", -0.6, 0.7], ["usta_dolna", -0.6, 0.8], ["usta_kaciki", -0.4, 0.6], ["glowa_szer", -0.5, 0.6], ["glowa_dl", -0.45, 0.5],
   ["glowa_kwadr", 0, 0.9], ["glowa_okr", 0, 0.8], ["tusza", -0.5, 0.8], ["szyja", -0.3, 1.0],
 ];
@@ -130,12 +130,12 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
     e_mruzL: clamp(r * 0.5 + z * 0.5 + sk * 0.3, 0, 1), e_mruzP: clamp(r * 0.5 + z * 0.5 + sk * 0.3, 0, 1),
     e_nosZmarszcz: clamp(z * 0.5 + kr * 0.3, 0, 1),
     e_mrugL: clamp(Math.max(mrug, m * 0.35), 0, 1), e_mrugP: clamp(Math.max(mrug, m * 0.35), 0, 1),
-    e_brodaUn: clamp(s * 0.4 + z * 0.3, 0, 1), e_dziobek: 0, e_kacikL: clamp(st.asymetria * 0.12 * (r + Math.abs(nu)), -0.3, 0.3),
+    e_brodaUn: clamp(s * 0.4 + z * 0.3, 0, 1), e_dziobek: 0, e_kacikL: clamp(st.asymetria * 0.05 * (r + Math.abs(nu)), -0.15, 0.15),
   };
   return w;
 }
 
-const WERSJA = 3;
+const WERSJA = 4;
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
@@ -265,8 +265,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     neutralUsta: clamp(Pm.neutralna * 0.5, -0.3, 0.3), mruganie: Pm.mruganie * 60, zebyUsmiech: Rm(),
   };
   const nastroj = clamp(o.nastroj ?? 0, -1, 1);
-  const em: EmocjaTwarzy = nastroj >= 0 ? { radosc: nastroj * 0.75 } : { smutek: -nastroj * 0.45, zlosc: -nastroj * 0.25 * (mimika.neutralBrwi > 0 ? 1 : 0.3) };
-  Object.assign(morfy, morfyMimiki(mimika, em));
+  const em: EmocjaTwarzy = nastroj >= 0 ? { radosc: nastroj * 0.45 } : { smutek: -nastroj * 0.35, zlosc: -nastroj * 0.15 * (mimika.neutralBrwi > 0 ? 1 : 0.3) };
+  const mimPortret = { ...mimika, intensywnosc: mimika.intensywnosc * 0.7, neutralUsta: mimika.neutralUsta * 0.6, neutralBrwi: mimika.neutralBrwi * 0.6 };
+  Object.assign(morfy, morfyMimiki(mimPortret, em));
   return {
     wersja: WERSJA, wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien,

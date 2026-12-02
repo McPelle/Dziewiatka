@@ -1,7 +1,7 @@
 # Surowe otoczenie z OSM (raw/*.json) → zwięzły binarny format (varint/zigzag, delty, kwantyzacja) → base64 per klub.
 # Wynik: src/data/otoczenieOsm.ts (OTOCZENIE_OSM: Record<nazwa klubu, base64>), dekodowany leniwie w grze (src/ui/three/otoczenieDane.ts).
 # Format v1 (zob. dekoder src/ui/three/otoczenieDane.ts):
-#   bajt wersji=1; potem sekcje w stałej kolejności, każda: varint liczba elementów
+#   bajt wersji=2; bajt kąta osi boiska (0..255 = 0..360°, od wschodu przeciwnie do zegara); potem sekcje w stałej kolejności, każda: varint liczba elementów
 #   [0] budynki: typ(1B) wys(1B, 0,5 m; 0=brak) n(varint) + punkty (Q=0,5 m; delta od poprzedniego punktu w sekcji)
 #   [1] drzewa: n; punkt (Q=1 m) — x zakodowane razem z rodzajem: zz(dx)*4+rodzaj (0 liściaste,1 iglaste,2 nieznane)
 #   [2] lasy: rodzaj(1B) n + punkty (Q=2 m)
@@ -142,7 +142,8 @@ def typ_bud(b, pole_m2):
     return 0
 
 def koduj(d):
-    w = W(); w.by(1)
+    w = W(); w.by(2)
+    w.by(round((d.get('kat', 0) % 360) / 360 * 256) % 256)  # kąt osi boiska względem wschodu (do kierunku północy w 3D)
     # ——— budynki: najbliższe stadionowi i duże (bloki/kościoły widać z daleka) ———
     bud = []
     for b in d['b']:
