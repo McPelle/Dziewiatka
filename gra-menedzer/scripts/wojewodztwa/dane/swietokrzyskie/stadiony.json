@@ -1,0 +1,706 @@
+{
+ "2452": {
+  "miejscowosc": "Pawłów",
+  "ulica": "89",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2452/informacje/Boisko_GKS_Arka/"
+ },
+ "2188": {
+  "miejscowosc": "Kielce",
+  "ulica": "Warszawska 338",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2188/informacje/Stadion_LKS_Orleta/"
+ },
+ "930": {
+  "miejscowosc": "Kazimierza Wielka",
+  "ulica": "Głowackiego 42",
+  "pojemnosc": 500,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/930/informacje/Stadion_Miejski/"
+ },
+ "1331": {
+  "miejscowosc": "Nowiny",
+  "ulica": "Perłowa 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1331/informacje/Stadion_GOK_Perla/"
+ },
+ "788": {
+  "miejscowosc": "Końskie",
+  "ulica": "Sportowa 13",
+  "pojemnosc": 1200,
+  "wymiary": "100 x 67",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/788/informacje/Stadion_Miejski/"
+ },
+ "2202": {
+  "miejscowosc": "Skalbmierz",
+  "ulica": "podporucznika Sokoła -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2202/informacje/Stadion_LKS_Victoria/"
+ },
+ "866": {
+  "miejscowosc": "Daleszyce",
+  "ulica": "Chopina 25",
+  "pojemnosc": 600,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/866/informacje/Stadion_MGK_Spartakus/"
+ },
+ "1346": {
+  "miejscowosc": "Opatów",
+  "ulica": "Partyzantów 44",
+  "pojemnosc": 1000,
+  "wymiary": "98 x 66",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1346/informacje/Stadion_OKS/"
+ },
+ "2174": {
+  "miejscowosc": "Kielce",
+  "ulica": "al. Tysiąclecia Państwa Polskiego 13",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2174/informacje/Stadion_Politechniki_Swietokrzyskiej/"
+ },
+ "1776": {
+  "miejscowosc": "Rudki",
+  "ulica": "Staszica 3/7",
+  "pojemnosc": 500,
+  "wymiary": "101 x 66",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1776/informacje/Stadion_GKS_Rudki/"
+ },
+ "1825": {
+  "miejscowosc": "Klimontów",
+  "ulica": "Zysmana 9",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1825/informacje/Stadion_LKS_Klimontowianka/"
+ },
+ "1312": {
+  "miejscowosc": "Ożarów",
+  "ulica": "Leśna 2",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1312/informacje/Stadion_Miejski/"
+ },
+ "2183": {
+  "miejscowosc": "Miedziana Góra",
+  "ulica": "Stadionowa 3",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2183/informacje/Stadion_GOSiR/"
+ },
+ "252": {
+  "miejscowosc": "Małogoszcz",
+  "ulica": "Włoszczowska 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/252/informacje/Stadion_MKS_Wierna/"
+ },
+ "245": {
+  "miejscowosc": "Skarżysko-Kamienna",
+  "ulica": "Słoneczna 19",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/245/informacje/Stadion_Rejow/"
+ },
+ "1371": {
+  "miejscowosc": "Włoszczowa",
+  "ulica": "Wiśniowa 66",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1371/informacje/Stadion_im_Mariana_Gorskiego/"
+ },
+ "251": {
+  "miejscowosc": "Suchedniów",
+  "ulica": "Sportowa 5",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/251/informacje/Stadion_MKS_Orlicz/"
+ },
+ "1954": {
+  "miejscowosc": "Pińczów",
+  "ulica": "Pałęki 26",
+  "pojemnosc": 3000,
+  "wymiary": "105 x 65",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1954/informacje/Stadion_MOSiR/"
+ },
+ "931": {
+  "miejscowosc": "Radoszyce",
+  "ulica": "Krakowska 103",
+  "pojemnosc": 504,
+  "wymiary": "105 x 75",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/931/informacje/Stadion_Gminny/"
+ },
+ "248": {
+  "miejscowosc": "Bodzentyn",
+  "ulica": "Wolności 3",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/248/informacje/Stadion_LKS_Lysica/"
+ },
+ "2187": {
+  "miejscowosc": "Górno",
+  "ulica": "Górno 169",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2187/informacje/Stadion_w_Gornie/"
+ },
+ "2201": {
+  "miejscowosc": "Masłów",
+  "ulica": "Brzezinki 42",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2201/informacje/Stadion_MSS_Klonowka/"
+ },
+ "1986": {
+  "miejscowosc": "Sędziszów",
+  "ulica": "Sportowa 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1986/informacje/Stadion_MKS_Unia/"
+ },
+ "1082": {
+  "miejscowosc": "Sandomierz",
+  "ulica": "Romana Koseły 3a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1082/informacje/Miejski_Stadion_Sportowy/"
+ },
+ "2197": {
+  "miejscowosc": "Piekoszów",
+  "ulica": "Częstochowska 110",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2197/informacje/Stadion_GKS_Astra/"
+ },
+ "246": {
+  "miejscowosc": "Starachowice",
+  "ulica": "Szkolna 14",
+  "pojemnosc": 15000,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/246/informacje/Stadion_Miejski/"
+ },
+ "2973": {
+  "miejscowosc": "Brody",
+  "ulica": "Sportowa 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2973/informacje/Stadion_Kamienna/"
+ },
+ "2199": {
+  "miejscowosc": "Strawczyn",
+  "ulica": "Turystyczna 6",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2199/informacje/Centrum_Sportowo-Rekreacyjne_OLIMPIC/"
+ },
+ "3155": {
+  "miejscowosc": "Samborzec",
+  "ulica": "43",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/3155/informacje/Boisko_LZS_Samborzec/"
+ },
+ "868": {
+  "miejscowosc": "Chmielnik",
+  "ulica": "Dygasińskiego 1",
+  "pojemnosc": 720,
+  "wymiary": "107 x 63",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/868/informacje/Stadion_MLKS_Zenit/"
+ },
+ "2204": {
+  "miejscowosc": "Wodzisław",
+  "ulica": "Wodna",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2204/informacje/Stadion_LKS_Partyzant/"
+ },
+ "861": {
+  "miejscowosc": "Mniów",
+  "ulica": "Sportowa 6",
+  "pojemnosc": 610,
+  "wymiary": "103 x 67",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/861/informacje/Kompleks_Sportowy/"
+ },
+ "2184": {
+  "miejscowosc": "Ćmińsk",
+  "ulica": "Podgród 57",
+  "pojemnosc": 400,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2184/informacje/Stadion_GKS_Grod/"
+ },
+ "2812": {
+  "miejscowosc": "Łopuszno",
+  "ulica": "Włoszczowska 40a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2812/informacje/Stadion_MKS_Zryw/"
+ },
+ "830": {
+  "miejscowosc": "Bieliny",
+  "ulica": "Partyzantów 17",
+  "pojemnosc": 300,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/830/informacje/Stadion_KS_Nidzianka/"
+ },
+ "2511": {
+  "miejscowosc": "Fałków",
+  "ulica": "Zamkowa 18",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2511/informacje/Boisko_GLKS_Falkow/"
+ },
+ "5473": {
+  "miejscowosc": "Skarżysko-Kamienna",
+  "ulica": "Piłsudskiego 57",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/5473/informacje/Stadion_KKS_Ruch/"
+ },
+ "1960": {
+  "miejscowosc": "Morawica",
+  "ulica": "Na Stadion 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1960/informacje/Stadion_KS_Moravia/"
+ },
+ "2185": {
+  "miejscowosc": "Tumlin",
+  "ulica": "Tumlin-Osowa",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2185/informacje/Stadion_LKS_Skala/"
+ },
+ "2196": {
+  "miejscowosc": "Rykoszyn",
+  "ulica": "Skałka 34b",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2196/informacje/Stadion_UKS_Sokol-Nordalk_Gornik/"
+ },
+ "2194": {
+  "miejscowosc": "Białogon",
+  "ulica": "Siedmiu Źródeł 9",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2194/informacje/Stadion_PKS_Polonia/"
+ },
+ "2982": {
+  "miejscowosc": "Wólka Kłucka",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2982/informacje/Boisko_LZS_Plomien/"
+ },
+ "2230": {
+  "miejscowosc": "Pierzchnica",
+  "ulica": "Lipowa 6",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2230/informacje/Stadion_KS_Polanie/"
+ },
+ "2203": {
+  "miejscowosc": "Nowy Korczyn",
+  "ulica": "Rzeznicza 30",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2203/informacje/Stadion_KS_Wisla/"
+ },
+ "2453": {
+  "miejscowosc": "Wiślica",
+  "ulica": "Sportowa 5",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2453/informacje/Boisko_LKS_Grod/"
+ },
+ "2984": {
+  "miejscowosc": "Skroniów",
+  "ulica": "75",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2984/informacje/Boisko_LZS_Zryw/"
+ },
+ "4853": {
+  "miejscowosc": "Sobków",
+  "ulica": "Źródłowa 4",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4853/informacje/Stadion_Pilkarski_przy_SP_w_Sobkowie/"
+ },
+ "2189": {
+  "miejscowosc": "Bukowa",
+  "ulica": "Sportowa 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2189/informacje/Stadion_GKS_Bucovia/"
+ },
+ "2191": {
+  "miejscowosc": "Piaski",
+  "ulica": "173a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2191/informacje/Stadion_LKS_Piaskowianka/"
+ },
+ "2190": {
+  "miejscowosc": "Stopnica",
+  "ulica": "Kazimierza Wielkiego 17",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2190/informacje/Stadion_LKS_Piast/"
+ },
+ "2464": {
+  "miejscowosc": "Dobiesławice",
+  "ulica": "38",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2464/informacje/Boisko_LKS_Nidzica/"
+ },
+ "929": {
+  "miejscowosc": "Bolmin",
+  "ulica": "64a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/929/informacje/Stadion_w_Bolminie/"
+ },
+ "2192": {
+  "miejscowosc": "Oksa",
+  "ulica": "Modrzewiowa 72",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2192/informacje/Stadion_KS_Nida/"
+ },
+ "3125": {
+  "miejscowosc": "Rytwiany",
+  "ulica": "Staszowska 15",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/3125/informacje/Boisko_KS_Baszta/"
+ },
+ "20": {
+  "miejscowosc": "Ostrowiec Świętokrzyski",
+  "ulica": "Świętokrzyska 11",
+  "pojemnosc": 8500,
+  "wymiary": "105 x 74",
+  "oswietlenie": "1500 luksów",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/20/informacje/Miejski_Stadion_Sportowy_KSZO/"
+ },
+ "4593": {
+  "miejscowosc": "Baćkowice",
+  "ulica": "100B",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4593/informacje/Boisko_w_Bockowicach/"
+ },
+ "2186": {
+  "miejscowosc": "Kunów",
+  "ulica": "Partyzantów -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2186/informacje/Stadion_LKS_Stal/"
+ },
+ "4128": {
+  "miejscowosc": "Wojciechowice",
+  "ulica": "29",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4128/informacje/Boisko_KS_Ester/"
+ },
+ "4131": {
+  "miejscowosc": "Osiek",
+  "ulica": "Sportowa 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4131/informacje/Stadion_Klubu_MKS_Piast_Osiek/"
+ },
+ "4595": {
+  "miejscowosc": "Zbigniewice",
+  "ulica": "42",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4595/informacje/Stadion_Zryw_Zbigniewice/"
+ },
+ "2193": {
+  "miejscowosc": "Dwikozy",
+  "ulica": "ul.Sportowa 5",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2193/informacje/Stadion_KS_Sparta/"
+ },
+ "4597": {
+  "miejscowosc": "Wólka Tarłowska",
+  "ulica": "1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4597/informacje/Stadion_KS_Tarlow/"
+ },
+ "4629": {
+  "miejscowosc": "Pacanów",
+  "ulica": "121",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4629/informacje/Stadion_GLKS_Zorza_Tempo/"
+ },
+ "2200": {
+  "miejscowosc": "Gowarczów",
+  "ulica": "Stanisława Żuka 3",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2200/informacje/Stadion_KS_Tecza/"
+ },
+ "4125": {
+  "miejscowosc": "Styków",
+  "ulica": "Słoneczna 50",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4125/informacje/Boisko_Wodnik_Stykow/"
+ },
+ "2981": {
+  "miejscowosc": "Promnik",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2981/informacje/Boisko_Top-Spin/"
+ },
+ "2195": {
+  "miejscowosc": "Stąporków",
+  "ulica": "Józefa Piłsudzkiego 110",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2195/informacje/Stadion_Miejski/"
+ },
+ "2198": {
+  "miejscowosc": "Samsonów",
+  "ulica": "Samsonów 24",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2198/informacje/Stadion_KS_Samson/"
+ },
+ "2207": {
+  "miejscowosc": "Łączna",
+  "ulica": "Kamionki 63",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2207/informacje/Stadion_ULKS_Laczna/"
+ },
+ "2883": {
+  "miejscowosc": "Stawy",
+  "ulica": "2b",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2883/informacje/Arena_Stawy/"
+ },
+ "2206": {
+  "miejscowosc": "Nagłowice",
+  "ulica": "Sportowa -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2206/informacje/Stadion_LKS_Dab/"
+ },
+ "2988": {
+  "miejscowosc": "Solec-Zdrój",
+  "ulica": "Partyzantów -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2988/informacje/Stadion_sportowy/"
+ },
+ "467": {
+  "miejscowosc": "Chroberz",
+  "ulica": "Parkowa 8",
+  "pojemnosc": 100,
+  "wymiary": "100 x 64",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/467/informacje/Stadion_Strzelca_Chroberz/"
+ },
+ "1390": {
+  "miejscowosc": "Busko-Zdrój",
+  "ulica": "Janusza Kusocińskiego 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1390/informacje/Stadion_Miejski/"
+ },
+ "2985": {
+  "miejscowosc": "Cudzynowice",
+  "ulica": "176",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2985/informacje/Stadion_w_Cudzynowicach/"
+ },
+ "2987": {
+  "miejscowosc": "Słupia",
+  "ulica": "281",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2987/informacje/Boisko_LKS_Start/"
+ },
+ "2989": {
+  "miejscowosc": "Żelisławice",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2989/informacje/Boisko_KS_Zielen/"
+ },
+ "4132": {
+  "miejscowosc": "Bogoria",
+  "ulica": "Kolejowa 24a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4132/informacje/Gminne_Centrum_Sportu/"
+ },
+ "4124": {
+  "miejscowosc": "Jacentów",
+  "ulica": "53",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4124/informacje/Boisko_Marol_Jacentow/"
+ },
+ "1324": {
+  "miejscowosc": "Łagów",
+  "ulica": "Zapłotnia 1",
+  "pojemnosc": 300,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1324/informacje/Stadion_LKS-u/"
+ },
+ "4594": {
+  "miejscowosc": "Łoniów",
+  "ulica": "56",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4594/informacje/Boisko_w_Loniowie/"
+ },
+ "4126": {
+  "miejscowosc": "Raków",
+  "ulica": "Łagowska 25",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4126/informacje/Boisko_Pilkarskie_GTS_Rakow/"
+ },
+ "1696": {
+  "miejscowosc": "Koprzywnica",
+  "ulica": "Sportowa 35",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1696/informacje/Boisko_KS_Koprzywianka/"
+ },
+ "4628": {
+  "miejscowosc": "Świniary",
+  "ulica": "DW872 57A",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4628/informacje/Stadion_GKS_Swiniary/"
+ },
+ "4129": {
+  "miejscowosc": "Włostów",
+  "ulica": "47",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4129/informacje/Stadion_Klubu_Sportowego_Cukrownik_Wlostow/"
+ },
+ "4596": {
+  "miejscowosc": "Iwaniska",
+  "ulica": "Zaldowska 24",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4596/informacje/Stadion_GKS_Iwaniska/"
+ },
+ "2990": {
+  "miejscowosc": "Wiązownica-Kolonia",
+  "ulica": "90",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/2990/informacje/Boisko_WKS_Polesie/"
+ },
+ "4123": {
+  "miejscowosc": "Święcica",
+  "ulica": "bn",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4123/informacje/Boisko_GKS_Obrazow/"
+ }
+}

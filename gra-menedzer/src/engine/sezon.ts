@@ -2850,7 +2850,10 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
     k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
     z.klubId = null;
-    if (z.wiek < 33 || chron?.has(z.id)) s.wolni.push(z.id); // SIL-087: obserwowani/negocjowani zostają w świecie
+    // Amatorzy (IV liga i niżej) zwolnieni z klubu często kończą z piłką (praca, rodzina) zamiast schodzić klasę niżej —
+    // bez tego odpływ „w dół” kumulował się w najniższych klasach (inflacja OVR, laboratorium silnika).
+    const porzuca = k.poziom >= KALIBRACJA.porzucenieAmatorow.odPoziomu && szansa(KALIBRACJA.porzucenieAmatorow.szansa);
+    if (chron?.has(z.id) || (z.wiek < 33 && !porzuca)) s.wolni.push(z.id); // SIL-087: obserwowani/negocjowani zostają w świecie
     else delete s.zawodnicy[z.id];
   }
   // dopilnuj pozycji: min 2 BR, 5 OBR, 5 POM, 3 NAP

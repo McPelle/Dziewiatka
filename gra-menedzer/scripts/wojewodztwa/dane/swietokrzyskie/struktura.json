@@ -1,0 +1,1305 @@
+{
+ "zrodlo": "regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/",
+ "ligi": [
+  {
+   "kat": "IV",
+   "katalog": "4_Liga",
+   "grupa": "swietokrzyska",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/",
+   "tytul": "Świętokrzyskie | 4. Liga | świętokrzyska",
+   "etykieta": "świętokrzyska",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka",
+    "31\n. kolejka",
+    "32\n. kolejka",
+    "33\n. kolejka",
+    "34\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "14 sie - 16 sie",
+    "22 sie - 23 sie",
+    "26 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "5217",
+     "nazwa": "Arka Pawłów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Arka_Pawlow/swietokrzyska/",
+     "poz": 1,
+     "mecze": 17
+    },
+    {
+     "id": "5213",
+     "nazwa": "Orlęta Kielce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Orleta_Kielce/swietokrzyska/",
+     "poz": 2,
+     "mecze": 17
+    },
+    {
+     "id": "5207",
+     "nazwa": "Sparta Kazimierza Wielka",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Sparta_Kazimierza_Wielka/swietokrzyska/",
+     "poz": 3,
+     "mecze": 17
+    },
+    {
+     "id": "5283",
+     "nazwa": "GKS Nowiny",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Nowiny/swietokrzyska/",
+     "poz": 4,
+     "mecze": 17
+    },
+    {
+     "id": "5281",
+     "nazwa": "Neptun Końskie",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Neptun_Konskie/swietokrzyska/",
+     "poz": 5,
+     "mecze": 17
+    },
+    {
+     "id": "5265",
+     "nazwa": "Victoria Skalbmierz",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Victoria_Skalbmierz/swietokrzyska/",
+     "poz": 6,
+     "mecze": 17
+    },
+    {
+     "id": "5205",
+     "nazwa": "Spartakus Daleszyce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Spartakus_Daleszyce/swietokrzyska/",
+     "poz": 7,
+     "mecze": 17
+    },
+    {
+     "id": "5256",
+     "nazwa": "OKS Opatów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/OKS_Opatow/swietokrzyska/",
+     "poz": 8,
+     "mecze": 17
+    },
+    {
+     "id": "8805",
+     "nazwa": "KKP Korona Kielce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/KKP_Korona_Kielce/swietokrzyska/",
+     "poz": 9,
+     "mecze": 17
+    },
+    {
+     "id": "5282",
+     "nazwa": "GKS Rudki",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Rudki/swietokrzyska/",
+     "poz": 10,
+     "mecze": 17
+    },
+    {
+     "id": "5209",
+     "nazwa": "Klimontowianka Klimontów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Klimontowianka_Klimontow/swietokrzyska/",
+     "poz": 11,
+     "mecze": 17
+    },
+    {
+     "id": "5206",
+     "nazwa": "Alit Ożarów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Alit_Ozarow/swietokrzyska/",
+     "poz": 12,
+     "mecze": 17
+    },
+    {
+     "id": "7250",
+     "nazwa": "Korona III Kielce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Korona_III_Kielce/swietokrzyska/",
+     "poz": 13,
+     "mecze": 17
+    },
+    {
+     "id": "5270",
+     "nazwa": "Wicher Miedziana Góra",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Wicher_Miedziana_Gora/swietokrzyska/",
+     "poz": 14,
+     "mecze": 17
+    },
+    {
+     "id": "433",
+     "nazwa": "Wierna Małogoszcz",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Wierna_Malogoszcz/swietokrzyska/",
+     "poz": 15,
+     "mecze": 17
+    },
+    {
+     "id": "428",
+     "nazwa": "Granat Skarżysko-Kamienna",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Granat_Skarzysko-Kamienna/swietokrzyska/",
+     "poz": 16,
+     "mecze": 17
+    },
+    {
+     "id": "5202",
+     "nazwa": "Hetman Włoszczowa",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Hetman_Wloszczowa/swietokrzyska/",
+     "poz": 17,
+     "mecze": 17
+    },
+    {
+     "id": "5201",
+     "nazwa": "Orlicz Suchedniów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Orlicz_Suchedniow/swietokrzyska/",
+     "poz": 18,
+     "mecze": 17
+    }
+   ],
+   "liczba": 18,
+   "mecze": 153
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "swietokrzyska",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/",
+   "tytul": "Świętokrzyskie | Klasa okręgowa | świętokrzyska",
+   "etykieta": "świętokrzyska",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "5964",
+     "nazwa": "Nida Pińczów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Nida_Pinczow/swietokrzyska/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "5203",
+     "nazwa": "Partyzant Radoszyce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Partyzant_Radoszyce/swietokrzyska/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "427",
+     "nazwa": "Łysica Bodzentyn",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Lysica_Bodzentyn/swietokrzyska/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "5271",
+     "nazwa": "GKS Górno",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Gorno/swietokrzyska/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "1489",
+     "nazwa": "MSS Masłów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/MSS_Maslow/swietokrzyska/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "9863",
+     "nazwa": "Olimpia Pogoń Staszów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Olimpia_Pogon_Staszow/swietokrzyska/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "5204",
+     "nazwa": "Unia Sędziszów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Unia_Sedziszow/swietokrzyska/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "430",
+     "nazwa": "Wisła Sandomierz",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Wisla_Sandomierz/swietokrzyska/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "5290",
+     "nazwa": "Astra Piekoszów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Astra_Piekoszow/swietokrzyska/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "8431",
+     "nazwa": "Star II Starachowice",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Star_II_Starachowice/swietokrzyska/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "5295",
+     "nazwa": "Kamienna Brody",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Kamienna_Brody/swietokrzyska/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "1488",
+     "nazwa": "Lechia Strawczyn",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Lechia_Strawczyn/swietokrzyska/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "5289",
+     "nazwa": "LZS Samborzec",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/LZS_Samborzec/swietokrzyska/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "5291",
+     "nazwa": "Zenit Chmielnik",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Zenit_Chmielnik/swietokrzyska/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "5237",
+     "nazwa": "Partyzant Wodzisław",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Partyzant_Wodzislaw/swietokrzyska/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "5277",
+     "nazwa": "Victoria Mniów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Victoria_Mniow/swietokrzyska/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 119
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Kielce_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/",
+   "tytul": "Świętokrzyskie | Klasa A | Kielce I",
+   "etykieta": "Kielce I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "23 sie - 25 sie",
+    "29 sie - 02 wrz",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "5292",
+     "nazwa": "Gród Ćmińsk",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Grod_Cminsk/Kielce_I/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "8430",
+     "nazwa": "Zryw Łopuszno",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Zryw_Lopuszno/Kielce_I/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "5294",
+     "nazwa": "Nidzianka Bieliny",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Nidzianka_Bieliny/Kielce_I/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "5253",
+     "nazwa": "GLKS Fałków",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GLKS_Falkow/Kielce_I/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "8432",
+     "nazwa": "Dziki Skarżysko-Kamienna",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Dziki_Skarzysko-Kamienna/Kielce_I/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "8051",
+     "nazwa": "Moravia II Morawica",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Moravia_II_Morawica/Kielce_I/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "5208",
+     "nazwa": "Skała Tumlin",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Skala_Tumlin/Kielce_I/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "5296",
+     "nazwa": "Sokół Rykoszyn",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Sokol_Rykoszyn/Kielce_I/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "5248",
+     "nazwa": "Polonia Białogon Kielce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Polonia_Bialogon_Kielce/Kielce_I/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "6297",
+     "nazwa": "KS Smyków",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/KS_Smykow/Kielce_I/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "5252",
+     "nazwa": "Płomień Wólka Kłucka",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Plomien_Wolka_Klucka/Kielce_I/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "6670",
+     "nazwa": "Granat Borki",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Granat_Borki/Kielce_I/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 65
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Kielce_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/",
+   "tytul": "Świętokrzyskie | Klasa A | Kielce II",
+   "etykieta": "Kielce II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9619",
+     "nazwa": "Płomień Oleszno",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Plomien_Oleszno/Kielce_II/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "5262",
+     "nazwa": "Polanie Pierzchnica",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Polanie_Pierzchnica/Kielce_II/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "5266",
+     "nazwa": "Wisła Nowy Korczyn",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Wisla_Nowy_Korczyn/Kielce_II/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "5259",
+     "nazwa": "Gród Wiślica",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Grod_Wislica/Kielce_II/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "5280",
+     "nazwa": "Zryw Skroniów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Zryw_Skroniow/Kielce_II/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "5276",
+     "nazwa": "Nida Sobków",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Nida_Sobkow/Kielce_II/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "5240",
+     "nazwa": "Bucovia Bukowa",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Bucovia_Bukowa/Kielce_II/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "5273",
+     "nazwa": "Piaskowianka Piaski",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Piaskowianka_Piaski/Kielce_II/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "5285",
+     "nazwa": "Piast Stopnica",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Piast_Stopnica/Kielce_II/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "5269",
+     "nazwa": "Nidzica Dobiesławice",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Nidzica_Dobieslawice/Kielce_II/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "5244",
+     "nazwa": "LKS Bolmin",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/LKS_Bolmin/Kielce_II/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "5238",
+     "nazwa": "Nida Oksa",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Nida_Oksa/Kielce_II/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 62
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Sandomierz",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/",
+   "tytul": "Świętokrzyskie | Klasa A | Sandomierz",
+   "etykieta": "Sandomierz",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "5260",
+     "nazwa": "Baszta Rytwiany",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Baszta_Rytwiany/Sandomierz/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "5258",
+     "nazwa": "KSZO II Ostrowiec Świętokrzyski",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/KSZO_II_Ostrowiec_Swietokrzyski/Sandomierz/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "5224",
+     "nazwa": "UKS Baćkowice",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/UKS_Backowice/Sandomierz/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "10025",
+     "nazwa": "Czarni II Połaniec",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Czarni_II_Polaniec/Sandomierz/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "5293",
+     "nazwa": "Stal Kunów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Stal_Kunow/Sandomierz/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "9640",
+     "nazwa": "GKS Wojciechowice",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Wojciechowice/Sandomierz/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "5229",
+     "nazwa": "Piast Osiek",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Piast_Osiek/Sandomierz/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "5268",
+     "nazwa": "Zryw Zbigniewice",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Zryw_Zbigniewice/Sandomierz/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "5284",
+     "nazwa": "Sparta Dwikozy",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Sparta_Dwikozy/Sandomierz/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "5215",
+     "nazwa": "KS Tarłów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/KS_Tarlow/Sandomierz/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "8005",
+     "nazwa": "Instal Michałów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Instal_Michalow/Sandomierz/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "8997",
+     "nazwa": "Hubal Linów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Hubal_Linow/Sandomierz/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "5263",
+     "nazwa": "Zorza Tempo Pacanów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Zorza_Tempo_Pacanow/Sandomierz/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 78
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Kielce_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/",
+   "tytul": "Świętokrzyskie | Klasa B | Kielce I",
+   "etykieta": "Kielce I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "5255",
+     "nazwa": "Orlicz II Suchedniów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Orlicz_II_Suchedniow/Kielce_I/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "5226",
+     "nazwa": "Spartakus II Daleszyce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Spartakus_II_Daleszyce/Kielce_I/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "10041",
+     "nazwa": "Neptun II Końskie",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Neptun_II_Konskie/Kielce_I/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "9639",
+     "nazwa": "Lechia II Strawczyn",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Lechia_II_Strawczyn/Kielce_I/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "5278",
+     "nazwa": "Tęcza Gowarczów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Tecza_Gowarczow/Kielce_I/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "5272",
+     "nazwa": "AZS Politechnika Kielce",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/AZS_Politechnika_Kielce/Kielce_I/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "7845",
+     "nazwa": "Wodnik Styków",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Wodnik_Stykow/Kielce_I/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "6302",
+     "nazwa": "Top-Spin Promnik",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Top-Spin_Promnik/Kielce_I/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "9281",
+     "nazwa": "Wicher II Miedziana Góra",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Wicher_II_Miedziana_Gora/Kielce_I/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "6300",
+     "nazwa": "Radiators Stąporków",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Radiators_Staporkow/Kielce_I/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "5286",
+     "nazwa": "Samson Samsonów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Samson_Samsonow/Kielce_I/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "5250",
+     "nazwa": "ULKS Łączna",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/ULKS_Laczna/Kielce_I/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 65
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Kielce_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/",
+   "tytul": "Świętokrzyskie | Klasa B | Kielce II",
+   "etykieta": "Kielce II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6911",
+     "nazwa": "GKS Imielno",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Imielno/Kielce_II/",
+     "poz": 1,
+     "mecze": 8
+    },
+    {
+     "id": "5236",
+     "nazwa": "Dąb Nagłowice",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Dab_Naglowice/Kielce_II/",
+     "poz": 2,
+     "mecze": 8
+    },
+    {
+     "id": "7150",
+     "nazwa": "GKS Solec-Zdrój",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Solec-Zdroj/Kielce_II/",
+     "poz": 3,
+     "mecze": 8
+    },
+    {
+     "id": "6251",
+     "nazwa": "Strzelec Chroberz",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Strzelec_Chroberz/Kielce_II/",
+     "poz": 4,
+     "mecze": 8
+    },
+    {
+     "id": "9735",
+     "nazwa": "AKS 1947 II Busko Zdrój",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/AKS_1947_II_Busko_Zdroj/Kielce_II/",
+     "poz": 5,
+     "mecze": 8
+    },
+    {
+     "id": "6295",
+     "nazwa": "LZS Czarnocin",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/LZS_Czarnocin/Kielce_II/",
+     "poz": 6,
+     "mecze": 8
+    },
+    {
+     "id": "5245",
+     "nazwa": "Start Słupia Jędrzejowska",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Start_Slupia_Jedrzejowska/Kielce_II/",
+     "poz": 7,
+     "mecze": 8
+    },
+    {
+     "id": "5279",
+     "nazwa": "Zieleń Żelisławice",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Zielen_Zelislawice/Kielce_II/",
+     "poz": 8,
+     "mecze": 8
+    },
+    {
+     "id": "6301",
+     "nazwa": "Wierna II Małogoszcz",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Wierna_II_Malogoszcz/Kielce_II/",
+     "poz": 9,
+     "mecze": 8
+    }
+   ],
+   "liczba": 9,
+   "mecze": 36
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Sandomierz",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/",
+   "tytul": "Świętokrzyskie | Klasa B | Sandomierz",
+   "etykieta": "Sandomierz",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9284",
+     "nazwa": "Dolomit Bogoria",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Dolomit_Bogoria/Sandomierz/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "5222",
+     "nazwa": "Marol Jacentów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Marol_Jacentow/Sandomierz/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "5210",
+     "nazwa": "ŁKS Łagów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/LKS_Lagow/Sandomierz/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "5267",
+     "nazwa": "Agricola Łoniów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Agricola_Loniow/Sandomierz/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "9618",
+     "nazwa": "Klimontowianka II Klimontów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Klimontowianka_II_Klimontow/Sandomierz/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "5233",
+     "nazwa": "GTS Raków",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GTS_Rakow/Sandomierz/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "10045",
+     "nazwa": "KSZO III Ostrowiec Świętokrzyski",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/KSZO_III_Ostrowiec_Swietokrzyski/Sandomierz/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "9283",
+     "nazwa": "Sparta Koniemłoty",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Sparta_Koniemloty/Sandomierz/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "5257",
+     "nazwa": "Koprzywianka Koprzywnica",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Koprzywianka_Koprzywnica/Sandomierz/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "5261",
+     "nazwa": "GKS Świniary",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Swiniary/Sandomierz/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6305",
+     "nazwa": "Cukrownik Włostów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Cukrownik_Wlostow/Sandomierz/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "6660",
+     "nazwa": "GKS Iwaniska",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Iwaniska/Sandomierz/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "8801",
+     "nazwa": "Polesie Wiązownica",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/Polesie_Wiazownica/Sandomierz/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "5214",
+     "nazwa": "GKS Obrazów",
+     "href": "/druzyna/Pilka_Nozna/Swietokrzyskie/GKS_Obrazow/Sandomierz/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  }
+ ],
+ "puchary": [
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "Swietokrzyski_ZPN",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Puchar_Polski/Swietokrzyski_ZPN/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "IV runda"
+   ],
+   "terminy": [
+    "13 sie - 18 sie",
+    "25 sie - 02 wrz",
+    "09 wrz - 16 wrz",
+    "30 wrz - 07 paź"
+   ]
+  }
+ ]
+}

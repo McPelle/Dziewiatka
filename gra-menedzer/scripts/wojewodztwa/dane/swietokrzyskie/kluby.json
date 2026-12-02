@@ -1,0 +1,1230 @@
+{
+ "5217": {
+  "id": "5217",
+  "nazwaZrodlo": "Arka Pawłów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301946/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Boisko GKS Arka",
+  "stadionId": "2452",
+  "miejscowoscStadionu": "Pawłów",
+  "ulica": "89"
+ },
+ "5213": {
+  "id": "5213",
+  "nazwaZrodlo": "Orlęta Kielce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302919/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion LKS Orlęta",
+  "stadionId": "2188",
+  "miejscowoscStadionu": "Kielce",
+  "ulica": "Warszawska 338"
+ },
+ "5207": {
+  "id": "5207",
+  "nazwaZrodlo": "Sparta Kazimierza Wielka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302419/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "930",
+  "miejscowoscStadionu": "Kazimierza Wielka",
+  "ulica": "Głowackiego 42"
+ },
+ "5283": {
+  "id": "5283",
+  "nazwaZrodlo": "GKS Nowiny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303016/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion GOK Perła",
+  "stadionId": "1331",
+  "miejscowoscStadionu": "Nowiny",
+  "ulica": "Perłowa 1"
+ },
+ "5281": {
+  "id": "5281",
+  "nazwaZrodlo": "Neptun Końskie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304232/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "788",
+  "miejscowoscStadionu": "Końskie",
+  "ulica": "Sportowa 13"
+ },
+ "5265": {
+  "id": "5265",
+  "nazwaZrodlo": "Victoria Skalbmierz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303922/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion LKS Victoria",
+  "stadionId": "2202",
+  "miejscowoscStadionu": "Skalbmierz",
+  "ulica": "podporucznika Sokoła -"
+ },
+ "5205": {
+  "id": "5205",
+  "nazwaZrodlo": "Spartakus Daleszyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302524/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion MGK Spartakus",
+  "stadionId": "866",
+  "miejscowoscStadionu": "Daleszyce",
+  "ulica": "Chopina 25"
+ },
+ "5256": {
+  "id": "5256",
+  "nazwaZrodlo": "OKS Opatów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302557/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion OKS",
+  "stadionId": "1346",
+  "miejscowoscStadionu": "Opatów",
+  "ulica": "Partyzantów 44"
+ },
+ "8805": {
+  "id": "8805",
+  "nazwaZrodlo": "KKP Korona Kielce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303211/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion Politechniki Świętokrzyskiej",
+  "stadionId": "2174",
+  "miejscowoscStadionu": "Kielce",
+  "ulica": "al. Tysiąclecia Państwa Polskiego 13"
+ },
+ "5282": {
+  "id": "5282",
+  "nazwaZrodlo": "GKS Rudki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302357/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion GKS Rudki",
+  "stadionId": "1776",
+  "miejscowoscStadionu": "Rudki",
+  "ulica": "Staszica 3/7"
+ },
+ "5209": {
+  "id": "5209",
+  "nazwaZrodlo": "Klimontowianka Klimontów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302476/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion LKS Klimontowianka",
+  "stadionId": "1825",
+  "miejscowoscStadionu": "Klimontów",
+  "ulica": "Zysmana 9"
+ },
+ "5206": {
+  "id": "5206",
+  "nazwaZrodlo": "Alit Ożarów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303489/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1312",
+  "miejscowoscStadionu": "Ożarów",
+  "ulica": "Leśna 2"
+ },
+ "7250": {
+  "id": "7250",
+  "nazwaZrodlo": "Korona III Kielce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "stadion": null
+ },
+ "5270": {
+  "id": "5270",
+  "nazwaZrodlo": "Wicher Miedziana Góra",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302432/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion GOSiR",
+  "stadionId": "2183",
+  "miejscowoscStadionu": "Miedziana Góra",
+  "ulica": "Stadionowa 3"
+ },
+ "433": {
+  "id": "433",
+  "nazwaZrodlo": "Wierna Małogoszcz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303424/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion MKS Wierna",
+  "stadionId": "252",
+  "miejscowoscStadionu": "Małogoszcz",
+  "ulica": "Włoszczowska 1"
+ },
+ "428": {
+  "id": "428",
+  "nazwaZrodlo": "Granat Skarżysko-Kamienna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303992/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion Rejów",
+  "stadionId": "245",
+  "miejscowoscStadionu": "Skarżysko-Kamienna",
+  "ulica": "Słoneczna 19"
+ },
+ "5202": {
+  "id": "5202",
+  "nazwaZrodlo": "Hetman Włoszczowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304342/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion im. Mariana Górskiego",
+  "stadionId": "1371",
+  "miejscowoscStadionu": "Włoszczowa",
+  "ulica": "Wiśniowa 66"
+ },
+ "5201": {
+  "id": "5201",
+  "nazwaZrodlo": "Orlicz Suchedniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302367/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadion": "Stadion MKS Orlicz",
+  "stadionId": "251",
+  "miejscowoscStadionu": "Suchedniów",
+  "ulica": "Sportowa 5"
+ },
+ "5964": {
+  "id": "5964",
+  "nazwaZrodlo": "Nida Pińczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304551/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion MOSiR",
+  "stadionId": "1954",
+  "miejscowoscStadionu": "Pińczów",
+  "ulica": "Pałęki 26"
+ },
+ "5203": {
+  "id": "5203",
+  "nazwaZrodlo": "Partyzant Radoszyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304498/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "931",
+  "miejscowoscStadionu": "Radoszyce",
+  "ulica": "Krakowska 103"
+ },
+ "427": {
+  "id": "427",
+  "nazwaZrodlo": "Łysica Bodzentyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300450/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Łysica",
+  "stadionId": "248",
+  "miejscowoscStadionu": "Bodzentyn",
+  "ulica": "Wolności 3"
+ },
+ "5271": {
+  "id": "5271",
+  "nazwaZrodlo": "GKS Górno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302780/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion w Górnie",
+  "stadionId": "2187",
+  "miejscowoscStadionu": "Górno",
+  "ulica": "Górno 169"
+ },
+ "1489": {
+  "id": "1489",
+  "nazwaZrodlo": "MSS Masłów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302789/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion MSS Klonówka",
+  "stadionId": "2201",
+  "miejscowoscStadionu": "Masłów",
+  "ulica": "Brzezinki 42"
+ },
+ "9863": {
+  "id": "9863",
+  "nazwaZrodlo": "Olimpia Pogoń Staszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "stadion": null
+ },
+ "5204": {
+  "id": "5204",
+  "nazwaZrodlo": "Unia Sędziszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302776/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion MKS Unia",
+  "stadionId": "1986",
+  "miejscowoscStadionu": "Sędziszów",
+  "ulica": "Sportowa 1"
+ },
+ "430": {
+  "id": "430",
+  "nazwaZrodlo": "Wisła Sandomierz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304238/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Miejski Stadion Sportowy",
+  "stadionId": "1082",
+  "miejscowoscStadionu": "Sandomierz",
+  "ulica": "Romana Koseły 3a"
+ },
+ "5290": {
+  "id": "5290",
+  "nazwaZrodlo": "Astra Piekoszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303732/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion GKS Astra",
+  "stadionId": "2197",
+  "miejscowoscStadionu": "Piekoszów",
+  "ulica": "Częstochowska 110"
+ },
+ "8431": {
+  "id": "8431",
+  "nazwaZrodlo": "Star II Starachowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303067/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "246",
+  "miejscowoscStadionu": "Starachowice",
+  "ulica": "Szkolna 14"
+ },
+ "5295": {
+  "id": "5295",
+  "nazwaZrodlo": "Kamienna Brody",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302431/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion Kamienna",
+  "stadionId": "2973",
+  "miejscowoscStadionu": "Brody",
+  "ulica": "Sportowa 1"
+ },
+ "1488": {
+  "id": "1488",
+  "nazwaZrodlo": "Lechia Strawczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302654/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Centrum Sportowo-Rekreacyjne OLIMPIC",
+  "stadionId": "2199",
+  "miejscowoscStadionu": "Strawczyn",
+  "ulica": "Turystyczna 6"
+ },
+ "5289": {
+  "id": "5289",
+  "nazwaZrodlo": "LZS Samborzec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302768/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Boisko LZS Samborzec",
+  "stadionId": "3155",
+  "miejscowoscStadionu": "Samborzec",
+  "ulica": "43"
+ },
+ "5291": {
+  "id": "5291",
+  "nazwaZrodlo": "Zenit Chmielnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303179/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion MLKS Zenit",
+  "stadionId": "868",
+  "miejscowoscStadionu": "Chmielnik",
+  "ulica": "Dygasińskiego 1"
+ },
+ "5237": {
+  "id": "5237",
+  "nazwaZrodlo": "Partyzant Wodzisław",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303039/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Partyzant",
+  "stadionId": "2204",
+  "miejscowoscStadionu": "Wodzisław",
+  "ulica": "Wodna"
+ },
+ "5277": {
+  "id": "5277",
+  "nazwaZrodlo": "Victoria Mniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302251/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadion": "Kompleks Sportowy",
+  "stadionId": "861",
+  "miejscowoscStadionu": "Mniów",
+  "ulica": "Sportowa 6"
+ },
+ "5292": {
+  "id": "5292",
+  "nazwaZrodlo": "Gród Ćmińsk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297936/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion GKS Gród",
+  "stadionId": "2184",
+  "miejscowoscStadionu": "Ćmińsk",
+  "ulica": "Podgród 57"
+ },
+ "8430": {
+  "id": "8430",
+  "nazwaZrodlo": "Zryw Łopuszno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299403/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion MKS Zryw",
+  "stadionId": "2812",
+  "miejscowoscStadionu": "Łopuszno",
+  "ulica": "Włoszczowska 40a"
+ },
+ "5294": {
+  "id": "5294",
+  "nazwaZrodlo": "Nidzianka Bieliny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304587/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KS Nidzianka",
+  "stadionId": "830",
+  "miejscowoscStadionu": "Bieliny",
+  "ulica": "Partyzantów 17"
+ },
+ "5253": {
+  "id": "5253",
+  "nazwaZrodlo": "GLKS Fałków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295843/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko GLKS Fałków",
+  "stadionId": "2511",
+  "miejscowoscStadionu": "Fałków",
+  "ulica": "Zamkowa 18"
+ },
+ "8432": {
+  "id": "8432",
+  "nazwaZrodlo": "Dziki Skarżysko-Kamienna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298957/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KKS Ruch",
+  "stadionId": "5473",
+  "miejscowoscStadionu": "Skarżysko-Kamienna",
+  "ulica": "Piłsudskiego 57"
+ },
+ "8051": {
+  "id": "8051",
+  "nazwaZrodlo": "Moravia II Morawica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299452/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KS Moravia",
+  "stadionId": "1960",
+  "miejscowoscStadionu": "Morawica",
+  "ulica": "Na Stadion 1"
+ },
+ "5208": {
+  "id": "5208",
+  "nazwaZrodlo": "Skała Tumlin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297859/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion LKS Skała",
+  "stadionId": "2185",
+  "miejscowoscStadionu": "Tumlin",
+  "ulica": "Tumlin-Osowa"
+ },
+ "5296": {
+  "id": "5296",
+  "nazwaZrodlo": "Sokół Rykoszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298918/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion UKS Sokół-Nordalk Górnik",
+  "stadionId": "2196",
+  "miejscowoscStadionu": "Rykoszyn",
+  "ulica": "Skałka 34b"
+ },
+ "5248": {
+  "id": "5248",
+  "nazwaZrodlo": "Polonia Białogon Kielce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296821/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion PKS Polonia",
+  "stadionId": "2194",
+  "miejscowoscStadionu": "Białogon",
+  "ulica": "Siedmiu Źródeł 9"
+ },
+ "6297": {
+  "id": "6297",
+  "nazwaZrodlo": "KS Smyków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302265/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Kompleks Sportowy",
+  "stadionId": "861",
+  "miejscowoscStadionu": "Mniów",
+  "ulica": "Sportowa 6"
+ },
+ "5252": {
+  "id": "5252",
+  "nazwaZrodlo": "Płomień Wólka Kłucka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296658/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko LZS Płomień",
+  "stadionId": "2982",
+  "miejscowoscStadionu": "Wólka Kłucka",
+  "ulica": "-"
+ },
+ "6670": {
+  "id": "6670",
+  "nazwaZrodlo": "Granat Borki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299402/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Kompleks Sportowy",
+  "stadionId": "861",
+  "miejscowoscStadionu": "Mniów",
+  "ulica": "Sportowa 6"
+ },
+ "9619": {
+  "id": "9619",
+  "nazwaZrodlo": "Płomień Oleszno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "stadion": null
+ },
+ "5262": {
+  "id": "5262",
+  "nazwaZrodlo": "Polanie Pierzchnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299297/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KS Polanie",
+  "stadionId": "2230",
+  "miejscowoscStadionu": "Pierzchnica",
+  "ulica": "Lipowa 6"
+ },
+ "5266": {
+  "id": "5266",
+  "nazwaZrodlo": "Wisła Nowy Korczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299851/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KS Wisła",
+  "stadionId": "2203",
+  "miejscowoscStadionu": "Nowy Korczyn",
+  "ulica": "Rzeznicza 30"
+ },
+ "5259": {
+  "id": "5259",
+  "nazwaZrodlo": "Gród Wiślica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296719/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko LKS Gród",
+  "stadionId": "2453",
+  "miejscowoscStadionu": "Wiślica",
+  "ulica": "Sportowa 5"
+ },
+ "5280": {
+  "id": "5280",
+  "nazwaZrodlo": "Zryw Skroniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299204/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko LZS Zryw",
+  "stadionId": "2984",
+  "miejscowoscStadionu": "Skroniów",
+  "ulica": "75"
+ },
+ "5276": {
+  "id": "5276",
+  "nazwaZrodlo": "Nida Sobków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298028/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion Piłkarski przy SP w Sobkowie",
+  "stadionId": "4853",
+  "miejscowoscStadionu": "Sobków",
+  "ulica": "Źródłowa 4"
+ },
+ "5240": {
+  "id": "5240",
+  "nazwaZrodlo": "Bucovia Bukowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296321/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion GKS Bucovia",
+  "stadionId": "2189",
+  "miejscowoscStadionu": "Bukowa",
+  "ulica": "Sportowa 1"
+ },
+ "5273": {
+  "id": "5273",
+  "nazwaZrodlo": "Piaskowianka Piaski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299593/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion LKS Piaskowianka",
+  "stadionId": "2191",
+  "miejscowoscStadionu": "Piaski",
+  "ulica": "173a"
+ },
+ "5285": {
+  "id": "5285",
+  "nazwaZrodlo": "Piast Stopnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299357/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion LKS Piast",
+  "stadionId": "2190",
+  "miejscowoscStadionu": "Stopnica",
+  "ulica": "Kazimierza Wielkiego 17"
+ },
+ "5269": {
+  "id": "5269",
+  "nazwaZrodlo": "Nidzica Dobiesławice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297265/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko LKS Nidzica",
+  "stadionId": "2464",
+  "miejscowoscStadionu": "Dobiesławice",
+  "ulica": "38"
+ },
+ "5244": {
+  "id": "5244",
+  "nazwaZrodlo": "LKS Bolmin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297429/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion w Bolminie",
+  "stadionId": "929",
+  "miejscowoscStadionu": "Bolmin",
+  "ulica": "64a"
+ },
+ "5238": {
+  "id": "5238",
+  "nazwaZrodlo": "Nida Oksa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299836/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KS Nida",
+  "stadionId": "2192",
+  "miejscowoscStadionu": "Oksa",
+  "ulica": "Modrzewiowa 72"
+ },
+ "5260": {
+  "id": "5260",
+  "nazwaZrodlo": "Baszta Rytwiany",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301278/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko KS Baszta",
+  "stadionId": "3125",
+  "miejscowoscStadionu": "Rytwiany",
+  "ulica": "Staszowska 15"
+ },
+ "5258": {
+  "id": "5258",
+  "nazwaZrodlo": "KSZO II Ostrowiec Świętokrzyski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304548/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Miejski Stadion Sportowy KSZO",
+  "stadionId": "20",
+  "miejscowoscStadionu": "Ostrowiec Świętokrzyski",
+  "ulica": "Świętokrzyska 11"
+ },
+ "5224": {
+  "id": "5224",
+  "nazwaZrodlo": "UKS Baćkowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302175/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko w Boćkowicach",
+  "stadionId": "4593",
+  "miejscowoscStadionu": "Baćkowice",
+  "ulica": "100B"
+ },
+ "10025": {
+  "id": "10025",
+  "nazwaZrodlo": "Czarni II Połaniec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "stadion": null
+ },
+ "5293": {
+  "id": "5293",
+  "nazwaZrodlo": "Stal Kunów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302839/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion LKS Stal",
+  "stadionId": "2186",
+  "miejscowoscStadionu": "Kunów",
+  "ulica": "Partyzantów -"
+ },
+ "9640": {
+  "id": "9640",
+  "nazwaZrodlo": "GKS Wojciechowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303875/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Boisko KS Ester",
+  "stadionId": "4128",
+  "miejscowoscStadionu": "Wojciechowice",
+  "ulica": "29"
+ },
+ "5229": {
+  "id": "5229",
+  "nazwaZrodlo": "Piast Osiek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303104/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion Klubu MKS Piast Osiek",
+  "stadionId": "4131",
+  "miejscowoscStadionu": "Osiek",
+  "ulica": "Sportowa 1"
+ },
+ "5268": {
+  "id": "5268",
+  "nazwaZrodlo": "Zryw Zbigniewice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302312/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion Zryw Zbigniewice",
+  "stadionId": "4595",
+  "miejscowoscStadionu": "Zbigniewice",
+  "ulica": "42"
+ },
+ "5284": {
+  "id": "5284",
+  "nazwaZrodlo": "Sparta Dwikozy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302734/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KS Sparta",
+  "stadionId": "2193",
+  "miejscowoscStadionu": "Dwikozy",
+  "ulica": "ul.Sportowa 5"
+ },
+ "5215": {
+  "id": "5215",
+  "nazwaZrodlo": "KS Tarłów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304488/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion KS Tarłów",
+  "stadionId": "4597",
+  "miejscowoscStadionu": "Wólka Tarłowska",
+  "ulica": "1"
+ },
+ "8005": {
+  "id": "8005",
+  "nazwaZrodlo": "Instal Michałów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "stadion": null
+ },
+ "8997": {
+  "id": "8997",
+  "nazwaZrodlo": "Hubal Linów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "stadion": null
+ },
+ "5263": {
+  "id": "5263",
+  "nazwaZrodlo": "Zorza Tempo Pacanów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298358/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadion": "Stadion GLKS Zorza Tempo",
+  "stadionId": "4629",
+  "miejscowoscStadionu": "Pacanów",
+  "ulica": "121"
+ },
+ "5255": {
+  "id": "5255",
+  "nazwaZrodlo": "Orlicz II Suchedniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303346/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion MKS Orlicz",
+  "stadionId": "251",
+  "miejscowoscStadionu": "Suchedniów",
+  "ulica": "Sportowa 5"
+ },
+ "5226": {
+  "id": "5226",
+  "nazwaZrodlo": "Spartakus II Daleszyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303880/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion MGK Spartakus",
+  "stadionId": "866",
+  "miejscowoscStadionu": "Daleszyce",
+  "ulica": "Chopina 25"
+ },
+ "10041": {
+  "id": "10041",
+  "nazwaZrodlo": "Neptun II Końskie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "stadion": null
+ },
+ "9639": {
+  "id": "9639",
+  "nazwaZrodlo": "Lechia II Strawczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "stadion": null
+ },
+ "5278": {
+  "id": "5278",
+  "nazwaZrodlo": "Tęcza Gowarczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297877/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion KS Tęcza",
+  "stadionId": "2200",
+  "miejscowoscStadionu": "Gowarczów",
+  "ulica": "Stanisława Żuka 3"
+ },
+ "5272": {
+  "id": "5272",
+  "nazwaZrodlo": "AZS Politechnika Kielce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304181/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion Politechniki Świętokrzyskiej",
+  "stadionId": "2174",
+  "miejscowoscStadionu": "Kielce",
+  "ulica": "al. Tysiąclecia Państwa Polskiego 13"
+ },
+ "7845": {
+  "id": "7845",
+  "nazwaZrodlo": "Wodnik Styków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299201/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko Wodnik Styków",
+  "stadionId": "4125",
+  "miejscowoscStadionu": "Styków",
+  "ulica": "Słoneczna 50"
+ },
+ "6302": {
+  "id": "6302",
+  "nazwaZrodlo": "Top-Spin Promnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302173/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko Top-Spin",
+  "stadionId": "2981",
+  "miejscowoscStadionu": "Promnik",
+  "ulica": "-"
+ },
+ "9281": {
+  "id": "9281",
+  "nazwaZrodlo": "Wicher II Miedziana Góra",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "stadion": null
+ },
+ "6300": {
+  "id": "6300",
+  "nazwaZrodlo": "Radiators Stąporków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303591/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "2195",
+  "miejscowoscStadionu": "Stąporków",
+  "ulica": "Józefa Piłsudzkiego 110"
+ },
+ "5286": {
+  "id": "5286",
+  "nazwaZrodlo": "Samson Samsonów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302014/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion KS Samson",
+  "stadionId": "2198",
+  "miejscowoscStadionu": "Samsonów",
+  "ulica": "Samsonów 24"
+ },
+ "5250": {
+  "id": "5250",
+  "nazwaZrodlo": "ULKS Łączna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300840/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion ULKS Łączna",
+  "stadionId": "2207",
+  "miejscowoscStadionu": "Łączna",
+  "ulica": "Kamionki 63"
+ },
+ "6911": {
+  "id": "6911",
+  "nazwaZrodlo": "GKS Imielno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293694/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Arena Stawy",
+  "stadionId": "2883",
+  "miejscowoscStadionu": "Stawy",
+  "ulica": "2b"
+ },
+ "5236": {
+  "id": "5236",
+  "nazwaZrodlo": "Dąb Nagłowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297981/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion LKS Dąb",
+  "stadionId": "2206",
+  "miejscowoscStadionu": "Nagłowice",
+  "ulica": "Sportowa -"
+ },
+ "7150": {
+  "id": "7150",
+  "nazwaZrodlo": "GKS Solec-Zdrój",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296485/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion sportowy",
+  "stadionId": "2988",
+  "miejscowoscStadionu": "Solec-Zdrój",
+  "ulica": "Partyzantów -"
+ },
+ "6251": {
+  "id": "6251",
+  "nazwaZrodlo": "Strzelec Chroberz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/272633/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion Strzelca Chroberz",
+  "stadionId": "467",
+  "miejscowoscStadionu": "Chroberz",
+  "ulica": "Parkowa 8"
+ },
+ "9735": {
+  "id": "9735",
+  "nazwaZrodlo": "AKS 1947 II Busko Zdrój",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279330/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1390",
+  "miejscowoscStadionu": "Busko-Zdrój",
+  "ulica": "Janusza Kusocińskiego 1"
+ },
+ "6295": {
+  "id": "6295",
+  "nazwaZrodlo": "LZS Czarnocin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298058/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion w Cudzynowicach",
+  "stadionId": "2985",
+  "miejscowoscStadionu": "Cudzynowice",
+  "ulica": "176"
+ },
+ "5245": {
+  "id": "5245",
+  "nazwaZrodlo": "Start Słupia Jędrzejowska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294287/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko LKS Start",
+  "stadionId": "2987",
+  "miejscowoscStadionu": "Słupia",
+  "ulica": "281"
+ },
+ "5279": {
+  "id": "5279",
+  "nazwaZrodlo": "Zieleń Żelisławice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295577/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko KS Zieleń",
+  "stadionId": "2989",
+  "miejscowoscStadionu": "Żelisławice",
+  "ulica": "-"
+ },
+ "6301": {
+  "id": "6301",
+  "nazwaZrodlo": "Wierna II Małogoszcz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290527/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion MKS Wierna",
+  "stadionId": "252",
+  "miejscowoscStadionu": "Małogoszcz",
+  "ulica": "Włoszczowska 1"
+ },
+ "9284": {
+  "id": "9284",
+  "nazwaZrodlo": "Dolomit Bogoria",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303937/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Gminne Centrum Sportu",
+  "stadionId": "4132",
+  "miejscowoscStadionu": "Bogoria",
+  "ulica": "Kolejowa 24a"
+ },
+ "5222": {
+  "id": "5222",
+  "nazwaZrodlo": "Marol Jacentów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303817/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko Marol Jacentów",
+  "stadionId": "4124",
+  "miejscowoscStadionu": "Jacentów",
+  "ulica": "53"
+ },
+ "5210": {
+  "id": "5210",
+  "nazwaZrodlo": "ŁKS Łagów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304507/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion ŁKS-u",
+  "stadionId": "1324",
+  "miejscowoscStadionu": "Łagów",
+  "ulica": "Zapłotnia 1"
+ },
+ "5267": {
+  "id": "5267",
+  "nazwaZrodlo": "Agricola Łoniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302104/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko w Łoniowie",
+  "stadionId": "4594",
+  "miejscowoscStadionu": "Łoniów",
+  "ulica": "56"
+ },
+ "9618": {
+  "id": "9618",
+  "nazwaZrodlo": "Klimontowianka II Klimontów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305070/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion LKS Klimontowianka",
+  "stadionId": "1825",
+  "miejscowoscStadionu": "Klimontów",
+  "ulica": "Zysmana 9"
+ },
+ "5233": {
+  "id": "5233",
+  "nazwaZrodlo": "GTS Raków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301723/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko Piłkarskie GTS Raków",
+  "stadionId": "4126",
+  "miejscowoscStadionu": "Raków",
+  "ulica": "Łagowska 25"
+ },
+ "10045": {
+  "id": "10045",
+  "nazwaZrodlo": "KSZO III Ostrowiec Świętokrzyski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "stadion": null
+ },
+ "9283": {
+  "id": "9283",
+  "nazwaZrodlo": "Sparta Koniemłoty",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "stadion": null
+ },
+ "5257": {
+  "id": "5257",
+  "nazwaZrodlo": "Koprzywianka Koprzywnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303859/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko KS Koprzywianka",
+  "stadionId": "1696",
+  "miejscowoscStadionu": "Koprzywnica",
+  "ulica": "Sportowa 35"
+ },
+ "5261": {
+  "id": "5261",
+  "nazwaZrodlo": "GKS Świniary",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304502/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion GKS Świniary",
+  "stadionId": "4628",
+  "miejscowoscStadionu": "Świniary",
+  "ulica": "DW872 57A"
+ },
+ "6305": {
+  "id": "6305",
+  "nazwaZrodlo": "Cukrownik Włostów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302814/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion Klubu Sportowego Cukrownik Włostów",
+  "stadionId": "4129",
+  "miejscowoscStadionu": "Włostów",
+  "ulica": "47"
+ },
+ "6660": {
+  "id": "6660",
+  "nazwaZrodlo": "GKS Iwaniska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302229/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Stadion GKS Iwaniska",
+  "stadionId": "4596",
+  "miejscowoscStadionu": "Iwaniska",
+  "ulica": "Zaldowska 24"
+ },
+ "8801": {
+  "id": "8801",
+  "nazwaZrodlo": "Polesie Wiązownica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303782/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko WKS Polesie",
+  "stadionId": "2990",
+  "miejscowoscStadionu": "Wiązownica-Kolonia",
+  "ulica": "90"
+ },
+ "5214": {
+  "id": "5214",
+  "nazwaZrodlo": "GKS Obrazów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302273/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadion": "Boisko GKS Obrazów",
+  "stadionId": "4123",
+  "miejscowoscStadionu": "Święcica",
+  "ulica": "bn"
+ }
+}

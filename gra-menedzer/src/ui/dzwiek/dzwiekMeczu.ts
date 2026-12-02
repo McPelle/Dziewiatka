@@ -232,8 +232,8 @@ class DzwiekMeczu {
       const z = this.zadania[0];
       if (z.anuluj) { this.zadania.shift(); continue; }
       let r: IteratorResult<void, unknown>;
-      try { r = z.gen.next(); } catch { this.zadania.shift(); continue; }
-      if (r.done) { this.zadania.shift(); if (this.dziala) { try { z.gotowe(r.value); } catch { /* */ } } }
+      const tq = teraz(); try { r = z.gen.next(); } catch { this.zadania.shift(); continue; } if (teraz() - tq > 25) console.log('DLUGI', z.prio, (teraz() - tq).toFixed(0), new Error().stack?.split('\n').length);
+      if (r.done) { this.zadania.shift(); const tg = teraz(); if (this.dziala) { try { z.gotowe(r.value); } catch { /* */ } } if (teraz() - tg > 25) console.log('GOTOWE', z.prio, (teraz() - tg).toFixed(0)); }
     }
     if (this.zadania.length) this.pompaT = setTimeout(this.pompa, 16);
   };

@@ -120,7 +120,7 @@ const INSPEKCJA = () => {
   const A = window.__audyt; const sc = A.scena?.deref(); const r = A.renderer?.deref();
   if (!sc) return { blad: "brak sceny meczu" };
   const geos = new Map(), mats = new Set(), texs = new Map(); let mesze = 0, skinned = 0, inst = 0, lod = 0, trojSceny = 0;
-  const niskie = {}; const grupy = new Map(); const postacie = []; const swiatla = [];
+  const niskie = {}; const grupy = new Map(); const postacie = []; const kibice = []; const triSk = new Map(); const swiatla = [];
   const tri = (g) => (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3;
   sc.traverse((o) => {
     if (o.isLOD) lod++;
@@ -130,7 +130,7 @@ const INSPEKCJA = () => {
     const g = o.geometry; geos.set(g.uuid, g); const n = tri(g) * (o.isInstancedMesh ? o.count : 1); trojSceny += n;
     const ms = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of ms) { if (!m) continue; mats.add(m.uuid); for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture) texs.set(t.uuid, t); } }
-    if (o.isSkinnedMesh) postacie.push(Math.round(tri(g)));
+    if (o.isSkinnedMesh && o.skeleton) triSk.set(o.skeleton, (triSk.get(o.skeleton) || 0) + tri(g));
     // niska liczba segmentów (widoczna „kanciastość”): kule < 16 południków, walce < 12 przy promieniu > 10 cm (z uwzględnieniem skali)
     const P = g.parameters; if (P) {
       const sk = o.matrixWorld.getMaxScaleOnAxis();
@@ -143,6 +143,7 @@ const INSPEKCJA = () => {
     }
     if (!o.isSkinnedMesh && !o.isInstancedMesh && o.visible) { const kl = g.uuid + "|" + ms.map((m) => m?.uuid).join(","); const x = grupy.get(kl) || { n: 0, nazwa: o.name || g.type, tri: tri(g) }; x.n++; grupy.set(kl, x); }
   });
+  for (const n of triSk.values()) (n > 3000 ? postacie : kibice).push(Math.round(n));
   let pamTex = 0; const duze = [];
   for (const t of texs.values()) {
     const im = t.image; const w = im?.width || im?.data?.width || 0, h = im?.height || im?.data?.height || 0;
@@ -154,7 +155,7 @@ const INSPEKCJA = () => {
   const ctx = r?.getContext(); const atr = ctx?.getContextAttributes?.();
   return {
     obiekty: { siatek: mesze, skinned, instancjonowanych: inst, lod, geometrii: geos.size, materialow: mats.size, tekstur: texs.size, trojkatow_w_scenie: Math.round(trojSceny) },
-    postacie: { liczba: postacie.length, trojkaty_min: Math.min(...postacie), trojkaty_max: Math.max(...postacie) },
+    postacie: { liczba: postacie.length, trojkaty_min: Math.min(...postacie), trojkaty_max: Math.max(...postacie), kibicow_skinned: kibice.length, kibic_trojkaty: kibice[0] ?? null },
     pamiec_szac_mb: { tekstury: +(pamTex / 1048576).toFixed(1), geometrie: +(pamGeo / 1048576).toFixed(1) }, duze_tekstury: duze.slice(0, 10),
     niskie_segmenty: niskie, kandydaci_instancjonowania: kandydaci, swiatla,
     renderer: r ? { dpr_ekranu: devicePixelRatio, pixelRatio: r.getPixelRatio(), antialias: atr?.antialias, toneMapping: r.toneMapping, ekspozycja: r.toneMappingExposure, cienie: r.shadowMap.enabled, typCieni: r.shadowMap.type, maxAniz: r.capabilities.getMaxAnisotropy(), rozdzielczosc: [r.domElement.width, r.domElement.height] } : null,
@@ -165,8 +166,10 @@ const INSPEKCJA = () => {
 const PROBKUJ = (ms) => new Promise((ok) => {
   const A = window.__audyt; const sc = A.scena?.deref(); if (!sc) return ok({ blad: "brak sceny" });
   const postacie = []; let pilka = null;
+  const triSk = new Map(); // trójkąty na szkielet (postać = kilka siatek na jednym szkielecie)
+  sc.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) triSk.set(o.skeleton, (triSk.get(o.skeleton) || 0) + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3); });
   sc.traverse((o) => {
-    if (o.isSkinnedMesh && o.skeleton && !postacie.some((p) => p.sk === o.skeleton)) {
+    if (o.isSkinnedMesh && o.skeleton && triSk.get(o.skeleton) > 3000 && !postacie.some((p) => p.sk === o.skeleton)) { // zawodnicy/sędziowie (kibice ~200 trójkątów — osobno)
       const b = (n) => o.skeleton.bones.find((x) => x.name === n);
       const kosci = ["pelvis", "spine_01", "spine_03", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "head"].map(b).filter(Boolean);
       if (b("foot_l")) postacie.push({ sk: o.skeleton, m: o, kosci, fl: b("foot_l"), fr: b("foot_r"), bl: b("ball_l"), br: b("ball_r"), pel: b("pelvis"), q: new Map(), slad: { l: [], r: [] } });
@@ -233,7 +236,7 @@ const PROBKUJ = (ms) => new Promise((ok) => {
 const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-precise-memory-info"] });
-  const p = await b.newPage({ viewport: { width: 900, height: 860 } });
+  const p = await b.newPage({ viewport: { width: +arg("--szer", 420), height: 860 }, deviceScaleFactor: +arg("--dpr", 2) }); // jak telefon
   const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); }); p.on("dialog", (d) => d.dismiss());
   await p.addInitScript(INIT);
   console.log("• otwieram", HTML);
@@ -245,7 +248,11 @@ const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
   await klik("Do startu rozgrywek"); await klik("Do meczu");
   for (let i = 0; i < 40; i++) { if (await p.getByText("Na żywo").count()) break; await klik("Dalej ›"); }
   await klik("Na żywo"); await klik("Zasymuluj przedmecz"); await p.waitForTimeout(3000);
-  await klik("Rozpocznij mecz"); await p.waitForTimeout(6000); await klik("TV"); await klik("1×"); await p.waitForTimeout(4000);
+  await klik("Rozpocznij mecz"); await p.waitForTimeout(3000);
+  // pominięcie prezentacji przedmeczowej: klik w płótno (jak w testach m3d), potem czekamy na grę
+  for (let i = 0; i < 3; i++) { const c = await p.$("canvas"); const bb = c && await c.boundingBox(); if (bb) await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(1500); }
+  await p.waitForTimeout(+arg("--rozbieg", 30) * 1000);
+  await klik("TV"); await klik("1×"); await p.waitForTimeout(3000);
   const wyb = await p.evaluate(WYBIERZ); console.log("• scena:", JSON.stringify(wyb));
   const cdp = await p.context().newCDPSession(p); await cdp.send("Performance.enable");
   const zrzut = async (n) => { const c = await p.$("canvas"); const f = path.join(WY, n + ".png"); if (c) await c.screenshot({ path: f }); else await p.screenshot({ path: f }); return n + ".png"; };
@@ -272,14 +279,36 @@ const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
       ["agx_kontakt_cienie45", { ton: "agx", kontakt: true, cienieDalekie: 45, ssao: false }],
       ["neutral_kontakt_cienie45", { ton: "neutral", kontakt: true, cienieDalekie: 45, ssao: false }],
       ["agx_kontakt_cienie45_gtao", { ton: "agx", kontakt: true, cienieDalekie: 45, ssao: true }],
+      ["bazowy_kontrola", { ton: "aces", kontakt: false, cienieDalekie: 0, ssao: false }],
     ];
     raport.prototypy = {};
-    for (const [n, o] of WARIANTY) {
-      const stan = await p.evaluate((o) => window.__silnik.jakosc(o), o); await p.waitForTimeout(2500);
+    // Pomiar w ZAMROŻONEJ klatce: wszystkie warianty renderowane w jednym zadaniu JS (pętla gry stoi, kamera i postacie te same),
+    // każdy K razy z wymuszeniem synchronizacji GPU (readPixels) — różnice to wyłącznie koszt wariantu.
+    const STALA = (warianty) => {
+      const S = window.__silnik, u = S.uchwyt(); const r = u.renderer, comp = u.composer; const gl = r.getContext(); const px = new Uint8Array(4);
+      const wyn = {}; const r0 = r.render; let acc = { c: 0, t: 0, cs: 0 };
+      r.render = function (sc, c) { const sh0 = this.info.render.calls; r0.call(this, sc, c); acc.c += this.info.render.calls; acc.t += this.info.render.triangles; void sh0; };
+      for (const [n, o] of warianty) {
+        S.jakosc(o); const czasy = [];
+        for (let i = 0; i < 6; i++) { acc = { c: 0, t: 0 }; const t0 = performance.now(); comp.render(0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); czasy.push(performance.now() - t0); }
+        czasy.sort((a, b) => a - b);
+        // cienie: ile postaci rzuca cień z mapy (przebieg cieni = dodatkowe wywołanie na każdą)
+        let rzuca = 0; u.scena.traverse((x) => { if (x.isSkinnedMesh && x.castShadow) rzuca++; });
+        wyn[n] = { ms_mediana: +czasy[2].toFixed(1), ms_min: +czasy[0].toFixed(1), wywolania: acc.c, trojkaty: acc.t, siatek_z_cieniem: rzuca, obraz: r.domElement.toDataURL("image/png") };
+      }
+      r.render = r0; return wyn;
+    };
+    const stala = await p.evaluate(STALA, WARIANTY);
+    for (const [n, x] of Object.entries(stala)) {
+      fs.writeFileSync(path.join(WY, "stala_" + n + ".png"), Buffer.from(x.obraz.split(",")[1], "base64")); delete x.obraz; x.zrzut = "stala_" + n + ".png";
+      raport.prototypy[n] = { opcje: Object.fromEntries(WARIANTY)[n], ...x };
+      console.log("• prototyp (zamrożona klatka)", n, JSON.stringify(x));
+    }
+    // dodatkowo krótki pomiar „na żywo” (płynność w ruchu; zależy też od tego, co widzi kamera)
+    for (const [n, o] of [WARIANTY[0], WARIANTY[2]]) {
+      await p.evaluate((o) => window.__silnik.jakosc(o), o); await p.waitForTimeout(2000);
       const od = await p.evaluate(() => performance.now()); await p.waitForTimeout(7000);
-      const pom = await p.evaluate(POMIAR, od);
-      raport.prototypy[n] = { opcje: o, stan, fps_sr: pom.fps_sr, fps_1proc_low: pom.fps_1proc_low, klatka_p95_ms: pom.klatka_p95_ms, wywolania_na_klatke: pom.wywolania_na_klatke, trojkaty_na_klatke: pom.trojkaty_na_klatke, zrzut: await zrzut("proto_" + n) };
-      console.log("• prototyp", n, JSON.stringify(raport.prototypy[n]));
+      const pom = await p.evaluate(POMIAR, od); raport.prototypy[n].na_zywo = { fps_sr: pom.fps_sr, fps_1proc_low: pom.fps_1proc_low, wywolania: pom.wywolania_na_klatke };
     }
     await p.evaluate(() => window.__silnik.jakosc({ ton: "aces", kontakt: false, cienieDalekie: 0, ssao: false }));
   }
@@ -301,10 +330,11 @@ function ocen(r) {
   if (f1 && f1.dlugie_zadania > 0) P.push(`${f1.dlugie_zadania} długich zadań (>50 ms) w ${r.sekundy} s (łącznie ${f1.dlugie_zadania_ms} ms)`);
   if (I?.renderer && I.renderer.pixelRatio < Math.min(2, I.renderer.dpr_ekranu)) P.push(`pixelRatio ${I.renderer.pixelRatio} < DPR ekranu ${I.renderer.dpr_ekranu} — obraz miękki/„kwadratowy”`);
   if (I?.postacie && I.postacie.trojkaty_min < 3000) P.push(`postać z ${I.postacie.trojkaty_min} trójkątami — kanciasta sylwetka`);
-  if (I?.lod === 0 || I?.obiekty?.lod === 0) P.push(`brak obiektów LOD w scenie (${I.obiekty.skinned} siatek ze szkieletem rysowanych w pełnej szczegółowości niezależnie od odległości)`);
+  if (I?.obiekty?.lod === 0) P.push(`brak obiektów LOD: ${I.postacie.liczba} postaci (~${I.postacie.trojkaty_max} trójkątów) i ${I.postacie.kibicow_skinned} kibiców ze szkieletem rysowanych w pełnej szczegółowości niezależnie od odległości`);
+  if (I?.postacie?.kibicow_skinned > 100) P.push(`${I.postacie.kibicow_skinned} kibiców jako osobne SkinnedMesh (każdy = wywołanie rysowania + aktualizacja szkieletu) — kandydat do InstancedMesh z animacją w shaderze (tekstura klatek)`);
   for (const [k, n] of Object.entries(I?.niskie_segmenty || {})) P.push(`niska liczba segmentów: ${k} ×${n}`);
   for (const k of I?.kandydaci_instancjonowania || []) if (k.kopii >= 20) P.push(`instancjonowanie: „${k.nazwa}” ×${k.kopii} osobnych siatek (−${k.oszczedzone_wywolania} wywołań)`);
-  for (const t of I?.duze_tekstury || []) if (t.aniz <= 1) P.push(`tekstura ${t.w}×${t.h} „${t.nazwa}” bez filtrowania anizotropowego — rozmyta murawa pod kątem kamery TV`);
+  for (const t of I?.duze_tekstury || []) if (t.aniz <= 1) P.push(`tekstura ${t.w}×${t.h} „${t.nazwa}” bez filtrowania anizotropowego (rozmyta pod ostrym kątem kamery TV)`);
   const ru = f1?.ruch;
   if (ru?.stopy && ru.stopy.slizg_ms_p50 > 0.15) P.push(`ślizganie stóp: mediana ${ru.stopy.slizg_ms_p50} m/s, p90 ${ru.stopy.slizg_ms_p90} m/s w kontakcie z murawą (udział >0,3 m/s: ${Math.round(ru.stopy.udzial_slizgu_pow_0_3ms * 100)}%)`);
   if (ru?.skoki_kosci > 0) P.push(`${ru.skoki_kosci} skoków kości >30° między próbkami (najczęściej: ${Object.entries(ru.najgorsze).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0] + "×" + x[1]).join(", ")})`);
@@ -316,7 +346,7 @@ function ocen(r) {
 
 function html(r) {
   const tab = (o) => "<table>" + Object.entries(o || {}).map(([k, v]) => `<tr><th>${k}</th><td>${typeof v === "object" ? `<pre>${JSON.stringify(v, null, 1)}</pre>` : v}</td></tr>`).join("") + "</table>";
-  const proto = r.prototypy ? `<h2>Prototypy obrazu (przed/po, ta sama sesja)</h2><table><tr><th>wariant</th><th>FPS śr.</th><th>1% low</th><th>p95 ms</th><th>wywołania</th><th>trójkąty</th><th>zrzut</th></tr>${Object.entries(r.prototypy).map(([n, x]) => `<tr><td>${n}</td><td>${x.fps_sr}</td><td>${x.fps_1proc_low}</td><td>${x.klatka_p95_ms}</td><td>${x.wywolania_na_klatke}</td><td>${x.trojkaty_na_klatke}</td><td><img src="${x.zrzut}" width="320"></td></tr>`).join("")}</table>` : "<p>Prototypy obrazu: niedostępne (kompilacja bez debugSilnika — uruchom z <code>--prototyp</code>).</p>";
+  const proto = r.prototypy ? `<h2>Prototypy obrazu (przed/po, ta sama sesja)</h2><table><tr><th>wariant (ta sama zamrożona klatka)</th><th>ms/klatkę (mediana z 6)</th><th>wywołania</th><th>trójkąty</th><th>postaci z cieniem</th><th>na żywo</th><th>zrzut</th></tr>${Object.entries(r.prototypy).map(([n, x]) => `<tr><td>${n}</td><td>${x.ms_mediana}</td><td>${x.wywolania}</td><td>${x.trojkaty}</td><td>${x.siatek_z_cieniem}</td><td>${x.na_zywo ? JSON.stringify(x.na_zywo) : ""}</td><td><img src="${x.zrzut}" width="320"></td></tr>`).join("")}</table>` : "<p>Prototypy obrazu: niedostępne (kompilacja bez debugSilnika — uruchom z <code>--prototyp</code>).</p>";
   return `<!doctype html><meta charset="utf-8"><title>Audyt silnika 3D</title><style>body{font:14px system-ui;margin:24px;max-width:1300px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top;text-align:left}pre{margin:0;font-size:12px}li{margin:3px 0}.z img{width:31%;margin:4px}</style>
 <h1>Audyt silnika 3D — ${r.data}</h1><p>${r.html}</p><h2>Problemy</h2><ol>${r.problemy.map((x) => `<li>${x}</li>`).join("")}</ol>
 <h2>Wydajność</h2>${Object.entries(r.faz).map(([n, f]) => `<h3>${n}</h3>${tab({ ...f, ruch: undefined })}<h4>ruch</h4>${tab(f.ruch)}`).join("")}

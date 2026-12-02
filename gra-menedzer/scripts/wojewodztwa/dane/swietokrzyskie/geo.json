@@ -1,0 +1,26 @@
+{
+ "5217": {
+  "miasto": "Pawłów",
+  "lat": 50.9621,
+  "lon": 21.1205,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat starachowicki",
+  "niejednoznaczne": true
+ },
+ "5213": {
+  "miasto": "Kielce",
+  "lat": 50.872,
+  "lon": 20.631,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "5207": {
+  "miasto": "Kazimierza Wielka",
+  "lat": 50.2675,
+  "lon": 20.4853,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kazimierski",
+  "niejednoznaczne": false
+ }
+}

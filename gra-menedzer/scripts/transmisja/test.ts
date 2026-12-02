@@ -14,6 +14,7 @@ const POGODY = ["deszcz", "slonce", "mgla", "snieg", "wiatr", "upal", "mroz", "p
 const s = nowaGra("Test");
 rozpocznijKariere(s, s.ligi[0].kluby[0]);
 const wszystkie: string[] = [];
+const poMediach: Record<string, Set<string>> = {}; let kolejne = 0, liczKolejne = 0;
 let n = 0;
 for (const p of poziomy) {
   const liga = s.ligi[p - 1]; if (!liga) continue;
@@ -27,6 +28,7 @@ for (const p of poziomy) {
     const ek = t.ekipa;
     const linie = [...t.linie].reverse();
     wszystkie.push(...linie.map((l) => l.tekst));
+    { const poprz = poMediach[ek.medium]; const teraz = new Set(linie.map((l) => l.tekst)); if (poprz) { const pw = [...teraz].filter((x) => poprz.has(x)); kolejne += pw.length; if (process.env.DEBUG) for (const x of pw) console.log("  ↺ [" + ek.medium + "] " + x); liczKolejne += teraz.size; } poMediach[ek.medium] = teraz; }
     if (cicho) continue;
     console.log(`\n══════ ${liga.nazwa}: ${kd.nazwa} – ${s.kluby[g].nazwa} ${m.gd}:${m.gg} ══════`);
     console.log(`Medium: ${ek.medium} | ${ek.stacja} (${ek.format})`);
@@ -46,4 +48,5 @@ const licz = new Map<string, number>(); for (const x of wszystkie) licz.set(x, (
 const powt = [...licz.entries()].filter(([, c]) => c > 1).sort((a, b) => b[1] - a[1]);
 console.log(`\nLinii: ${wszystkie.length}, unikalnych: ${licz.size}, powtórzonych zdań (między meczami): ${powt.length}`);
 for (const [x, c] of powt.slice(0, 12)) console.log(`  ${c}× ${x}`);
+console.log(`Zdania powtórzone względem poprzedniego meczu w tym samym medium: ${kolejne} z ${liczKolejne} (${liczKolejne ? (100 * kolejne / liczKolejne).toFixed(1) : 0}%)`);
 console.log(`Pamięć fraz: ${s.transmisja?.ostatnie.length} kluczy, meczów: ${s.transmisja?.mecze}`);

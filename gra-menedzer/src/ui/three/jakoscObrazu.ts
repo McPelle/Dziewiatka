@@ -19,7 +19,7 @@ export interface OpcjeObrazu {
 }
 type Uchwyt = { renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.Camera; composer?: unknown };
 
-interface Stan { kontakt?: THREE.InstancedMesh; gtao?: GTAOPass; postacie: { s: THREE.SkinnedMesh; m: THREE.Object3D | undefined; l: THREE.Object3D | undefined; p: THREE.Object3D | undefined }[]; limitCieni: number; pokaz: boolean }
+interface Stan { kontakt?: THREE.InstancedMesh; gtao?: GTAOPass; postacie: { s: THREE.SkinnedMesh; m: THREE.Object3D | undefined; l: THREE.Object3D | undefined; p: THREE.Object3D | undefined; sk: number }[]; limitCieni: number; pokaz: boolean }
 const stany = new WeakMap<THREE.Scene, Stan>();
 const MAKS = 96;
 
@@ -39,7 +39,10 @@ function zbierzPostacie(sc: THREE.Scene, st: Stan) {
     const kosc = (n: string) => s.skeleton.bones.find((b) => b.name === n);
     const m = kosc("pelvis"); if (!m) return;
     if (st.postacie.some((x) => x.m === m)) return; // kilka siatek na jednym szkielecie (głowa, włosy)
-    st.postacie.push({ s, m, l: kosc("foot_l"), p: kosc("foot_r") });
+    // skala postaci z położenia kości (miednica ~1,03 m nad stopami w staniu) — niezależnie od skal węzłów eksportu
+    const r = kosc("Root") ?? s; m.getWorldPosition(_v); r.getWorldPosition(_k);
+    const sk = Math.min(1.4, Math.max(0.6, (_v.y - _k.y) / 0.98 || 1));
+    st.postacie.push({ s, m, l: kosc("foot_l"), p: kosc("foot_r"), sk });
   });
 }
 
@@ -64,7 +67,7 @@ function ustawKontakt(u: Uchwyt, st: Stan, wl: boolean) {
         while (w) { if (!w.visible) { widoczna = false; break; } w = w.parent; }
         if (!widoczna) continue;
         p.m.getWorldPosition(_v);
-        const sk = p.s.matrixWorld.getMaxScaleOnAxis();
+        const sk = p.sk;
         const wys = Math.max(0, _v.y - 0.95 * sk); // ciało wyżej niż w staniu → słabszy, szerszy cień
         const a = Math.max(0.15, 1 - wys * 1.6);
         _s.set(0.95 * sk * (1 + wys), 1, 0.7 * sk * (1 + wys)).multiplyScalar(a > 0.2 ? 1 : 1.3);

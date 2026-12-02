@@ -28,7 +28,8 @@ function sprawdzHistorie(s: StanGry, id: string, pokaz: boolean) {
   const h = historiaKlubu(s, id); if (!h) return;
   const k = s.kluby[id];
   let tekst = JSON.stringify(h, (k, v) => (k === "opisy" || k === "fakty" ? undefined : v));
-  for (const kl of Object.values(s.kluby)) tekst = tekst.split(kl.nazwa).join("<klub>"); // prawdziwe nazwy klubów z danych gry są dozwolone
+  for (const kl of Object.values(s.kluby)) tekst = tekst.split(kl.nazwa).join("<klub>").split(kl.stadion).join("<stadion>");
+  tekst = tekst.split(h.fakty.stadion).join("<stadion>"); // prawdziwe nazwy klubów z danych gry są dozwolone
   if (ZAKAZANE.test(tekst)) bledy.push(`${k.nazwa}: prawdziwa marka/medium w historii: ${tekst.match(new RegExp(`.{30}${ZAKAZANE.source}.{10}`, "i"))?.[0]}`);
   if (/undefined|NaN|\{[a-z]+\}/.test(tekst)) bledy.push(`${k.nazwa}: niewypełniony klocek: ${tekst.match(/.{40}(undefined|NaN|\{[a-z]+\}).{20}/)?.[0]}`);
   if (h.fakty.zalozony) for (const l of h.legendy) if (l.od < h.fakty.zalozony) bledy.push(`${k.nazwa}: legenda przed założeniem klubu`);
