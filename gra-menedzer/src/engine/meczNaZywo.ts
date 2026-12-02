@@ -31,7 +31,7 @@ export function zasadyZmian(s: StanGry): ZasadyZmian {
   const limit = zpn.zmiany[kl];
   const nz = zpn.mian;
   if (limit >= 99) return { limit: 99, okna: null, powrotne: true, lawka: 7, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
-  return { limit, okna: null, powrotne: false, lawka: 7, opis: `${nz}: ${limit} zmian w meczu` };
+  return { limit, okna: null, powrotne: false, lawka: Math.min(Math.max(7, limit), 9), opis: `${nz}: ${limit} zmian w meczu` };
 }
 
 export interface ZespolLive { klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[] }
@@ -570,6 +570,13 @@ function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: numb
   m.komentarz.unshift({ min: minTxt, typ: "kartka", strona, tekst: druga ? `🟨🟥 Druga żółta i czerwona dla ${nz(s, id)}! ${s.kluby[z.klubId].nazwa} gra w dziesiątkę.` : `🟥 Czerwona kartka! ${nz(s, id)} wyrzucony z boiska (${powod}).` });
   m.momentum += (strona === "dom" ? -1 : 1) * 0.25;
   m.wazne = { typ: "czerwona", strona, id, tekst: `Czerwona: ${nz(s, id)}` };
+  // IFAB Przepis 3: mecz nie może być kontynuowany, gdy drużyna ma mniej niż 7 zawodników — sędzia kończy mecz, Wydział Gier weryfikuje walkowerem
+  if (z.naBoisku.length < 7 && !m.koniec) {
+    if (strona === "dom") { m.gd = 0; m.gg = Math.max(3, m.gg); } else { m.gg = 0; m.gd = Math.max(3, m.gd); }
+    m.komentarz.unshift({ min: minTxt, typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma na boisku mniej niż 7 zawodników — sędzia kończy zawody (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
+    if (m.polowa > 2) m.polowa = 2;
+    m.min = 90 + (m.dolicz?.[1] ?? 0);
+  }
 }
 
 function zmienAI(s: StanGry, m: MeczLive, z: ZespolLive, schodzi: string, powod: string) {
