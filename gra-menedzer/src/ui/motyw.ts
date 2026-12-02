@@ -123,7 +123,7 @@ let ostatni = "";
 export function zastosujMotyw(klub: Klub | null): void {
   if (!W || typeof document === "undefined") return;
   const el = document.documentElement;
-  const klucz = klub && motywKlubu() ? `${klub.nazwa}|${klub.herb ?? ""}|${(klub.herbWlasny ?? "").length}|${znakWodnyWl() ? 1 : 0}` : "";
+  const klucz = klub && motywKlubu() ? `${klub.nazwa}|${klub.barwyWlasne?.join() ?? ""}|${klub.herb ?? ""}|${(klub.herbWlasny ?? "").length}|${znakWodnyWl() ? 1 : 0}` : "";
   if (klucz === ostatni) return;
   ostatni = klucz;
   for (const z of ZMIENNE) el.style.removeProperty(z);

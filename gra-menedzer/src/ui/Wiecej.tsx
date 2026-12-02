@@ -15,7 +15,7 @@ import { AlbumKart } from "./AlbumKart";
 import { WydzialGier } from "./WydzialGier";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import type { StanGry } from "../engine/types";
+import type { Klub, StanGry } from "../engine/types";
 import { ZapiszGre } from "./ZapiszGre";
 import { liczbaGlosow } from "./three/glos";
 import { lekkaGrafika } from "./three/Stadion3DWidok";
