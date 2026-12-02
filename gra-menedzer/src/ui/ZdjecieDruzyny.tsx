@@ -10,6 +10,7 @@ import { aktualizujKronike } from "../engine/dziennik";
 import { barwyKlubu, hashNazwy, odcien } from "./barwy";
 import { Herb } from "./Herb";
 import { kity, type Kit } from "./strojeDane";
+import { StrojSvg } from "./StrojSvg";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
 import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
@@ -17,56 +18,30 @@ import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
 // ——— Postać na zdjęciu ———
-function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka, dna, wiek, rola }: {
-  dna?: number; wiek?: number; rola?: "zawodnik" | "trener" | "sztab";
+// Portret (Twarz) na kompletnym stroju SVG (StrojSvg: koszulka z numerem, spodenki, getry, ręce i kolana w kolorze skóry).
+// Pierwszy rząd siedzi na ławce (widać strój do kolan, ławka zasłania resztę), sztab w dresach z długimi rękawami.
+function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka, dna, wiek, rola, bramkarz }: {
+  dna?: number; wiek?: number; rola?: "zawodnik" | "trener" | "sztab"; bramkarz?: boolean;
   seed: string; cechy?: TwarzCechy; kraj?: string; zdjecie?: string; kit: Kit; numer?: number; w: number; siedzi: boolean; dres?: boolean; pilka?: boolean;
 }) {
-  const glowa = w * 0.66;
-  const tulowW = w * 0.86, tulowH = w * 0.78;
+  const glowa = w * 0.7;
   const skora = SKORY[(cechy ?? domyslneCechy(seed, kraj)).skora % SKORY.length];
-  const spodenki = dres ? odcien(kit.baza, -0.12) : kit.dodatek;
-  const getry = dres ? "#15171d" : kit.baza;
-  const top = glowa * 0.86; // tułów zaczyna się pod brodą
-  const H = siedzi ? top + tulowH + w * 0.95 : top + tulowH + w * 1.25;
+  const szerStroju = w * 1.08;
+  const wysStroju = szerStroju * 1.5;
+  const top = glowa * 0.74; // koszulka zaczyna się pod brodą
+  const H = siedzi ? top + wysStroju * 0.8 : top + wysStroju;
+  const kitDres: Kit = dres ? { ...kit, spodenki: odcien(kit.baza, -0.1), getry: "#15171d" } : kit;
   return (
     <View style={{ width: w, height: H, alignItems: "center" }}>
-      {/* tułów (koszulka) */}
-      <View style={{ position: "absolute", top, left: (w - tulowW) / 2, width: tulowW, height: tulowH, backgroundColor: kit.baza, borderTopLeftRadius: w * 0.26, borderTopRightRadius: w * 0.26, borderBottomLeftRadius: w * 0.06, borderBottomRightRadius: w * 0.06, overflow: "hidden" }}>
-        {!dres && kit.wzor === "pasy" && [0.18, 0.5, 0.82].map((x) => <View key={x} style={{ position: "absolute", top: 0, bottom: 0, left: tulowW * x - tulowW * 0.07, width: tulowW * 0.14, backgroundColor: kit.dodatek }} />)}
-        {!dres && kit.wzor === "rekaw" && <>
-          <View style={{ position: "absolute", top: 0, left: 0, width: tulowW * 0.2, height: tulowH * 0.55, backgroundColor: kit.dodatek }} />
-          <View style={{ position: "absolute", top: 0, right: 0, width: tulowW * 0.2, height: tulowH * 0.55, backgroundColor: kit.dodatek }} />
-        </>}
-        {dres && <View style={{ position: "absolute", top: 0, bottom: 0, left: tulowW * 0.48, width: tulowW * 0.04, backgroundColor: kit.dodatek }} />}
-        {/* kołnierzyk */}
-        <View style={{ position: "absolute", top: 0, left: tulowW * 0.36, width: tulowW * 0.28, height: tulowH * 0.1, borderBottomLeftRadius: tulowW * 0.14, borderBottomRightRadius: tulowW * 0.14, backgroundColor: odcien(kit.baza, -0.2) }} />
-        {numer != null && numer > 0 && (
-          <Text style={{ position: "absolute", top: tulowH * 0.14, left: 0, right: 0, textAlign: "center", color: kit.wzor === "pasy" ? "#ffffff" : kit.dodatek, fontWeight: "900", fontSize: Math.max(7, w * 0.3), fontFamily: CZCIONKA, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 1.5 }}>{numer}</Text>
-        )}
-        {/* skrzyżowane ręce (stojący) / dłonie na kolanach (siedzący) */}
-        {siedzi
-          ? <>
-            <View style={{ position: "absolute", bottom: tulowH * 0.02, left: tulowW * 0.06, width: tulowW * 0.22, height: tulowH * 0.16, borderRadius: w * 0.05, backgroundColor: skora }} />
-            <View style={{ position: "absolute", bottom: tulowH * 0.02, right: tulowW * 0.06, width: tulowW * 0.22, height: tulowH * 0.16, borderRadius: w * 0.05, backgroundColor: skora }} />
-          </>
-          : <View style={{ position: "absolute", top: tulowH * 0.56, left: tulowW * 0.12, right: tulowW * 0.12, height: tulowH * 0.17, borderRadius: w * 0.08, backgroundColor: skora, borderWidth: 1, borderColor: "rgba(0,0,0,0.12)" }} />}
+      <View style={{ position: "absolute", top, left: (w - szerStroju) / 2, width: szerStroju, height: siedzi ? wysStroju * 0.8 : wysStroju, overflow: "hidden" }}>
+        <StrojSvg kit={kitDres} szer={szerStroju} bramkarz={bramkarz || dres} skora={skora} numer={!dres && numer ? numer : undefined} />
       </View>
-      {/* spodenki */}
-      <View style={{ position: "absolute", top: top + tulowH - 1, left: (w - tulowW * 0.86) / 2, width: tulowW * 0.86, height: w * (siedzi ? 0.26 : 0.36), backgroundColor: spodenki, borderBottomLeftRadius: w * 0.04, borderBottomRightRadius: w * 0.04 }} />
-      {/* nogi */}
-      {[0.28, 0.58].map((x) => (
-        <View key={x} style={{ position: "absolute", top: top + tulowH + w * (siedzi ? 0.24 : 0.34), left: w * x, width: w * 0.15, height: w * (siedzi ? 0.62 : 0.82) }}>
-          <View style={{ height: "28%", backgroundColor: dres ? spodenki : skora }} />
-          <View style={{ flex: 1, backgroundColor: getry }} />
-          <View style={{ height: w * 0.08, marginHorizontal: -w * 0.02, borderRadius: w * 0.03, backgroundColor: "#111" }} />
-        </View>
-      ))}
-      {pilka && <View style={{ position: "absolute", top: top + tulowH + w * 0.3, left: w * 0.2, width: w * 0.6, height: w * 0.6, borderRadius: w * 0.3, backgroundColor: "#f4f4f4", borderWidth: Math.max(1, w * 0.04), borderColor: "#1b1b1b" }}>
-        <View style={{ position: "absolute", left: w * 0.2, top: w * 0.2, width: w * 0.16, height: w * 0.16, backgroundColor: "#1b1b1b", borderRadius: w * 0.03 }} />
+      {pilka && <View style={{ position: "absolute", top: top + wysStroju * 0.5, left: w * 0.22, width: w * 0.56, height: w * 0.56, borderRadius: w * 0.28, backgroundColor: "#f4f4f4", borderWidth: Math.max(1, w * 0.035), borderColor: "#1b1b1b" }}>
+        <View style={{ position: "absolute", left: w * 0.19, top: w * 0.19, width: w * 0.14, height: w * 0.14, backgroundColor: "#1b1b1b", borderRadius: w * 0.03 }} />
       </View>}
       {/* głowa (generowany awatar) */}
       <View style={{ position: "absolute", top: 0 }}>
-        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} dna={dna} wiek={wiek} rola={rola} nastroj={0.6} />
+        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} dodatek={kit.dodatek} wzor={dres ? "jednolity" : kit.wzor} dna={dna} wiek={wiek} rola={rola} nastroj={0.6} />
       </View>
     </View>
   );
@@ -120,7 +95,7 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
   const krok = w * 0.95;
   const yTyl = W * 0.075 + Math.max(30, w * 1.15);
   const ySrodek = yTyl + krok, yPrzod = ySrodek + krok;
-  const H = yPrzod + w * 2.4;
+  const H = yPrzod + w * 2.25;
   const yTrybunaKoniec = yTyl + w * 0.95;
   const fotoGracza = (id: string) => s.zawodnicy[id]?.zdjecie;
   const fotoTrenera = zdjecie.trener === s.trener ? s.trenerZdjecie : undefined;
@@ -129,7 +104,7 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
     const ww = w * sk;
     const elementy = [
       ...sztabL.map((p) => ({ k: `l${p.nazwisko}${p.rola}`, el: <Postac rola={p.rola === "trener" ? "trener" : "sztab"} seed={p.rola === "trener" ? p.nazwisko : `${p.imie} ${p.nazwisko}`} zdjecie={p.rola === "trener" ? fotoTrenera : undefined} kit={dres} w={ww} siedzi={siedzi} dres /> })),
-      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} dna={s.zawodnicy[o.id]?.dna ?? dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
+      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} dna={s.zawodnicy[o.id]?.dna ?? dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} bramkarz={o.poz === "BR"} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
       ...sztabP.map((p) => ({ k: `p${p.nazwisko}${p.rola}`, el: <Postac rola="sztab" seed={`${p.imie} ${p.nazwisko}`} kit={dres} w={ww} siedzi={siedzi} dres /> })),
     ];
     return (
@@ -167,7 +142,8 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
         <Rect x={0} y={yTrybunaKoniec + W * 0.035} width={W} height={H} fill="url(#murawa)" />
         {Array.from({ length: 8 }, (_, i) => <Rect key={`m${i}`} x={(W / 8) * i} y={yTrybunaKoniec + W * 0.035} width={W / 16} height={H} fill="#ffffff" opacity={0.035} />)}
         {/* ławka dla siedzących */}
-        <Rect x={W * 0.03} y={yPrzod + w * 1.3} width={W * 0.94} height={w * 0.18} rx={3} fill="#c9c2b2" />
+        <Rect x={W * 0.02} y={yPrzod + w * 1.62} width={W * 0.96} height={w * 0.22} rx={3} fill="#c9c2b2" />
+        <Rect x={W * 0.02} y={yPrzod + w * 1.84} width={W * 0.96} height={w * 0.06} fill="#8d877a" />
         <Rect x={0} y={0} width={W} height={H} fill="url(#swiatlo)" />
       </Svg>
 
