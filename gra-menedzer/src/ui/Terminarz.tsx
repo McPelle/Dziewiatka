@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { mojaLiga } from "../engine/sezon";
 import type { StanGry, Wynik } from "../engine/types";
@@ -8,7 +8,7 @@ import { K, KOLOR_POZ, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { dec, zl } from "./format";
 
-const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#9db0c6" : "#ff6470");
+const KOLOR_OCENY = (o: number) => (o >= 8.5 ? K.zielony : o >= 7 ? K.akcent : o >= 5.5 ? K.szary : K.czerwony);
 
 /** Relacja z ostatniego meczu + terminarz sezonu. */
 import { oknoFifa } from "../engine/realia5";
@@ -16,13 +16,15 @@ import { dataKolejki, kalendarzSzczebla } from "../engine/kalendarz";
 export function Terminarz({ s }: { s: StanGry }) {
   const liga = mojaLiga(s);
   const ostatni = ostatniMecz(s);
+  const przew = useRef<any>(null); const yKarty = useRef(0); const yBiez = useRef<number | null>(null);
+  useEffect(() => { const t = setTimeout(() => { if (yBiez.current != null && s.kolejka > 3) przew.current?.scrollTo({ y: Math.max(0, yKarty.current + yBiez.current - 160), animated: false }); }, 250); return () => clearTimeout(t); }, [s.kolejka]);
   const poz = s.kluby[s.mojKlub]?.poziom ?? 1; const kal = kalendarzSzczebla(liga.nazwa, poz);
 
   return (
-    <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
+    <ScrollView ref={przew} style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
       {s.relacjaPuchar && s.relacjaPuchar.sezon === s.sezon && (s.licznikDni ?? 0) - s.relacjaPuchar.licznik <= 4 && <Relacja s={s} w={s.relacjaPuchar.w} tytul={`🏆 ${s.relacjaPuchar.nazwa}`} />}
       {ostatni && <Relacja s={s} w={ostatni} />}
-      <View style={st.karta}>
+      <View style={st.karta} onLayout={(e) => { yKarty.current = e.nativeEvent.layout.y; }}>
         <Text style={st.naglowek}>Terminarz — {nazwaLigi(liga.nazwa)}</Text>
         {liga.terminarz.map((pary, r) => {
           const para = pary.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
@@ -42,10 +44,10 @@ export function Terminarz({ s }: { s: StanGry }) {
           return (
             <React.Fragment key={r}>
             {okno && <Text style={[st.maly, { paddingVertical: 4, color: K.akcent, textAlign: "center" }]}>🌍 Okno FIFA ({okno}) — przerwa reprezentacyjna</Text>}
-            <View style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.9 : 0.6 }]}>
-              <View style={{ width: 42 }}>
+            <View onLayout={r === s.kolejka ? (e) => { yBiez.current = e.nativeEvent.layout.y; } : undefined} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.9 : 0.6 }]}>
+              <View style={{ width: 50 }}>
                 <Text style={{ color: r === s.kolejka ? K.akcent : K.szary, fontWeight: "800", fontSize: 12 }}>{r + 1}.</Text>
-                <Text style={{ color: K.szary, fontSize: 9 }} numberOfLines={1}>{dataKolejki(s.sezon, liga.terminarz.length, r, kal).tekst.replace(/\s*\d{4}$/, "").replace(/^(\d+ \S{3})\S*/, "$1")}</Text>
+                <Text style={{ color: K.szary, fontSize: 10.5 }} numberOfLines={1}>{dataKolejki(s.sezon, liga.terminarz.length, r, kal).tekst.replace(/\s*\d{4}$/, "").replace(/^(\d+ \S{3})\S*/, "$1")}</Text>
               </View>
               <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 13, textAlign: "right", fontWeight: dom.id === s.mojKlub ? "800" : "500" }]}>{dom.nazwa}</Text>
               <View style={{ marginLeft: 5 }}><Herb klub={dom} rozmiar={20} /></View>
@@ -115,7 +117,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             );
           });
         })()}
-        {(w.zdarzenia ?? []).length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Bez bramek i kontuzji.</Text>}
+        {(w.zdarzenia ?? []).filter((z) => z.typ !== "zawieszenie" && z.typ !== "karny").length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Bez bramek i kontuzji.</Text>}
         {w.kara ? <Text style={[st.maly, { textAlign: "center", marginTop: 6, color: K.czerwony }]}>Kary dyscyplinarne za kartki (taryfikator PZPN/ZPN): {zl(-w.kara)}</Text> : null}
       </View>
       {w.sedzia && (
