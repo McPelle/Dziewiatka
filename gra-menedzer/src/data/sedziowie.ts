@@ -7,6 +7,7 @@ import { wybierz } from "../engine/losuj";
 import { klasaWgSzczebla, szczebelPoziomu, tylkoSedziaGlowny } from "../engine/obsadaSedziowska";
 import { IMIONA, NAZWISKA } from "./nazwy";
 import type { Sedziowie, SedziaOsoba, StanGry, Wynik } from "../engine/types";
+import { KS_PZPN, type SedziaKs } from "./sedziowieKs";
 import { ZPN as ZPN_REJESTR, zpnGracza, type RegionZpn } from "../engine/zpn";
 
 type Region = "centralny" | RegionZpn;
@@ -15,46 +16,27 @@ type Region = "centralny" | RegionZpn;
 const ZPN: Record<string, { mian: string; dop: string; puchar: string; okregi: string[] }> =
   Object.fromEntries(Object.values(ZPN_REJESTR).map((z) => [z.region, { mian: z.mian, dop: z.dop, puchar: z.pucharKrotki, okregi: z.okregi }]));
 
-// ——— REALNI sędziowie szczebla centralnego (2026/27; źródła: obsady PZPN/etoto, lista FIFA) ———
-const EKSTRAKLASA_GL: { imie: string; nazwisko: string; fifa?: boolean }[] = [
-  { imie: "Szymon", nazwisko: "Marciniak", fifa: true }, { imie: "Paweł", nazwisko: "Raczkowski", fifa: true },
-  { imie: "Bartosz", nazwisko: "Frankowski", fifa: true }, { imie: "Damian", nazwisko: "Sylwestrzak", fifa: true },
-  { imie: "Łukasz", nazwisko: "Kuźma", fifa: true }, { imie: "Damian", nazwisko: "Kos", fifa: true },
-  { imie: "Patryk", nazwisko: "Gryckiewicz", fifa: true }, { imie: "Wojciech", nazwisko: "Myć", fifa: true },
-  { imie: "Tomasz", nazwisko: "Kwiatkowski", fifa: true }, { imie: "Daniel", nazwisko: "Stefański" },
-  { imie: "Piotr", nazwisko: "Lasyk" }, { imie: "Marcin", nazwisko: "Szczerbowicz" },
-  { imie: "Karol", nazwisko: "Arys" }, { imie: "Jarosław", nazwisko: "Przybył" },
-  { imie: "Paweł", nazwisko: "Malec" }, { imie: "Piotr", nazwisko: "Urban" }, { imie: "Piotr", nazwisko: "Rzucidło" },
-];
-const ASYSTENCI: { imie: string; nazwisko: string; fifa?: boolean }[] = [
-  { imie: "Paweł", nazwisko: "Sokolnicki", fifa: true }, { imie: "Tomasz", nazwisko: "Listkiewicz", fifa: true },
-  { imie: "Adam", nazwisko: "Kupsik", fifa: true }, { imie: "Bartosz", nazwisko: "Heinig", fifa: true },
-  { imie: "Marek", nazwisko: "Arys" }, { imie: "Dariusz", nazwisko: "Bohonos" }, { imie: "Marcin", nazwisko: "Lisowski" },
-  { imie: "Filip", nazwisko: "Sierant" }, { imie: "Jakub", nazwisko: "Winkler" }, { imie: "Bartosz", nazwisko: "Tomaszuk" },
-  { imie: "Sebastian", nazwisko: "Krasny" }, { imie: "Paweł", nazwisko: "Horożaniecki" }, { imie: "Rafał", nazwisko: "Szydełko" },
-  { imie: "Krzysztof", nazwisko: "Stępień" }, { imie: "Błażej", nazwisko: "Granat" }, { imie: "Damian", nazwisko: "Sadowski" },
-  { imie: "Andrzej", nazwisko: "Jerszewski" }, { imie: "Mateusz", nazwisko: "Mastaj" }, { imie: "Mateusz", nazwisko: "Niedzielan" },
-];
-const VAR_SEDZIOWIE: { imie: string; nazwisko: string }[] = [
-  { imie: "Bartosz", nazwisko: "Frankowski" }, { imie: "Tomasz", nazwisko: "Kwiatkowski" }, { imie: "Damian", nazwisko: "Kos" },
-  { imie: "Patryk", nazwisko: "Gryckiewicz" }, { imie: "Daniel", nazwisko: "Stefański" }, { imie: "Łukasz", nazwisko: "Szczech" },
-  { imie: "Paweł", nazwisko: "Pskit" }, { imie: "Marcin", nazwisko: "Boniek" }, { imie: "Kornel", nazwisko: "Paszkiewicz" },
-  { imie: "Dawid", nazwisko: "Golis" }, { imie: "Adam", nazwisko: "Karasewicz" },
-];
-const ILIGA_GL = [{ imie: "Tomasz", nazwisko: "Marciniak" }, { imie: "Łukasz", nazwisko: "Szczech" }, { imie: "Mariusz", nazwisko: "Myszka" }];
-// Realni sędziowie główni II ligi 2026/27 — z oficjalnych obsad PZPN (Komunikaty II ligi, kolejki 1–15).
-const IILIGA_GL: { imie: string; nazwisko: string }[] = [
-  { imie: "Piotr", nazwisko: "Szypuła" }, { imie: "Patryk", nazwisko: "Świerczek" }, { imie: "Jan", nazwisko: "Chmielak" },
-  { imie: "Paweł", nazwisko: "Maćkowiak" }, { imie: "Dorian", nazwisko: "Skwara" }, { imie: "Aleksander", nazwisko: "Borowiak" },
-  { imie: "Mateusz", nazwisko: "Mastaj" }, { imie: "Adam", nazwisko: "Sekuterski" }, { imie: "Dawid", nazwisko: "Wiśniewski" },
-  { imie: "Mateusz", nazwisko: "Niedzielan" }, { imie: "Kornel", nazwisko: "Paszkiewicz" }, { imie: "Anna", nazwisko: "Adamska" },
-  { imie: "Mateusz", nazwisko: "Stępniak" }, { imie: "Błażej", nazwisko: "Syropiatko" }, { imie: "Leszek", nazwisko: "Lewandowski" },
-  { imie: "Maciej", nazwisko: "Pelka" }, { imie: "Karol", nazwisko: "Wójcik" }, { imie: "Dawid", nazwisko: "Muc" },
-  { imie: "Paweł", nazwisko: "Wrzeszczyński" }, { imie: "Rafał", nazwisko: "Szydełko" }, { imie: "Piotr", nazwisko: "Pazdecki" },
-  { imie: "Łukasz", nazwisko: "Ostrowski" }, { imie: "Łukasz", nazwisko: "Szczech" }, { imie: "Dominik", nazwisko: "Sulikowski" },
-  { imie: "Mariusz", nazwisko: "Myszka" }, { imie: "Paweł", nazwisko: "Szuta" }, { imie: "Łukasz", nazwisko: "Dobrzyński" },
-  { imie: "Mateusz", nazwisko: "Złotnicki" },
-];
+// ——— REALNI sędziowie szczebla centralnego 2026/27 (komunikaty obsad PZPN + Listy sędziów KS PZPN; dane w sedziowieKs.ts) ———
+type Os = { imie: string; nazwisko: string; fifa?: boolean };
+const os = (a: SedziaKs[]): Os[] => a.map((x) => ({ imie: x.imie, nazwisko: x.nazwisko, fifa: x.fifa ? true : undefined }));
+const unikat = (a: Os[]): Os[] => { const w = new Set<string>(); return a.filter((x) => { const k = x.imie + " " + x.nazwisko; if (w.has(k)) return false; w.add(k); return true; }); };
+const EKSTRAKLASA_GL = os(KS_PZPN.ekstraklasa.glowni);
+const ASYSTENCI = unikat(os([...KS_PZPN.ekstraklasa.asystenci, ...KS_PZPN["1liga"].asystenci, ...KS_PZPN["2liga"].asystenci]));
+const VAR_SEDZIOWIE = unikat(os([...KS_PZPN.ekstraklasa.var, ...KS_PZPN["1liga"].var]));
+const ILIGA_GL = os(KS_PZPN["1liga"].glowni);
+const IILIGA_GL = os(KS_PZPN["2liga"].glowni);
+/** Pule asystentów i sędziów technicznych wg ligi (kto realnie pełnił tę rolę w danej lidze w sezonie 2026/27). */
+const klKs = (poziom: number) => poziom <= 1 ? "ekstraklasa" : poziom === 2 ? "1liga" : "2liga";
+function pulaKs(poziom: number, rola: "asystenci" | "techniczni", klasa: string): SedziaOsoba[] {
+  const k = klKs(poziom); let a = os(KS_PZPN[k][rola]);
+  if (a.length < 8) a = unikat([...a, ...os(KS_PZPN[k === "2liga" ? "1liga" : "ekstraklasa"][rola])]);
+  return tag(a, klasa, "centralny");
+}
+/** Dane osoby z listy KS PZPN (ZPN, miasto, kategoria, status FIFA) — do kart sędziów. */
+export function daneKs(imie: string, nazwisko: string): SedziaKs | undefined {
+  for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) { const x = r.find((o) => o.imie === imie && o.nazwisko === nazwisko); if (x) return x; }
+  return undefined;
+}
 
 /** Klasa (uprawnienia) sędziego właściwa dla szczebla rozgrywek wg PZPN. */
 export function klasaSedziego(poziom: number, region: Region): string {
@@ -185,19 +167,21 @@ export function obsadaMeczu(s: StanGry, poziom: number, sedziaSur: number, opts:
   const centralny = poziom <= 3;
 
   if (centralny) {
-    // pule centralne z kadry świata albo z realnych stałych (zgodność ze starymi zapisami)
-    const kadEk = s.sedziowie?.ekstraklasa ?? tag(EKSTRAKLASA_GL, "Ekstraklasa (szczebel centralny)", "centralny");
-    const kadAsy = s.sedziowie?.asystenci ?? tag(ASYSTENCI, "asystent (szczebel centralny)", "centralny");
-    const kadVar = s.sedziowie?.var ?? tag(VAR_SEDZIOWIE, "VAR (szczebel centralny)", "centralny");
-    const kadI = s.sedziowie?.iLiga ?? tag(ILIGA_GL, "I liga (szczebel centralny)", "centralny");
-    const kadII = s.sedziowie?.iiLiga ?? tag(IILIGA_GL, "II liga (szczebel centralny)", "centralny");
+    // pule centralne zawsze z aktualnych realnych list KS PZPN (stare zapisy dostają nowe dane automatycznie)
+    const kadEk = tag(EKSTRAKLASA_GL, "Ekstraklasa (szczebel centralny)", "centralny");
+    const kadAsy = tag(ASYSTENCI, "asystent (szczebel centralny)", "centralny");
+    const kadVar = tag(VAR_SEDZIOWIE, "VAR (szczebel centralny)", "centralny");
+    const kadI = tag(ILIGA_GL, "I liga (szczebel centralny)", "centralny");
+    const kadII = tag(IILIGA_GL, "II liga (szczebel centralny)", "centralny");
     const glowniPula = opts.cupPolski || poziom === 1 ? kadEk
       : poziom === 2 ? (kadI.length ? [...kadI, ...kadEk] : kadEk)
       : (kadII.length ? [...kadII, ...kadI] : [...kadI, ...kadEk]);
     const kad = { ekstraklasa: kadEk, asystenci: kadAsy, var: kadVar, iLiga: kadI, iiLiga: kadII };
     const glowny = dobierz(glowniPula, uzyte);
-    const asy = [dobierz(kad.asystenci, uzyte), dobierz(kad.asystenci, uzyte)].map((o) => fmt(o));
-    const techn = fmt(dobierz(kad.asystenci, uzyte));
+    const pAsy = opts.cupPolski ? pulaKs(1, "asystenci", "asystent (szczebel centralny)") : pulaKs(poziom, "asystenci", "asystent (szczebel centralny)");
+    const pTech = opts.cupPolski ? pulaKs(1, "techniczni", "sędzia techniczny (szczebel centralny)") : pulaKs(poziom, "techniczni", "sędzia techniczny (szczebel centralny)");
+    const asy = [dobierz(pAsy.length ? pAsy : kad.asystenci, uzyte), dobierz(pAsy.length ? pAsy : kad.asystenci, uzyte)].map((o) => fmt(o));
+    const techn = fmt(dobierz(pTech.length ? pTech : kad.asystenci, uzyte));
     const zVar = opts.cupPolski || poziom <= 2; // VAR: Ekstraklasa, I liga i Puchar Polski
     const zAvar = opts.cupPolski || poziom === 1;
     return {
