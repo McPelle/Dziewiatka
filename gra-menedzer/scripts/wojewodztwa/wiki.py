@@ -101,6 +101,23 @@ def infobox(tekst: str) -> dict:
     return out
 
 
+def pojemnosc_z_tekstu(tekst: str):
+    """Pojemność z sekcji o stadionie: „Obiekt może pomieścić ok. 1 000 widzów”, „posiada obecnie ok. 2 – 2,5 tys. miejsc”."""
+    if not tekst:
+        return None
+    for m in re.finditer(r"==+\s*[^=]*(?:[Ss]tadion|[Oo]biekt|[Bb]oisk)[^=]*==+\n(.*?)(?=\n==[^=]|\Z)", tekst, re.S):
+        s = _czysc(m.group(1)).replace("&nbsp;", " ")
+        x = re.search(r"(?:pomie[śs]ci[ćc]|pojemno[śs][ćc]\w*|mie[śs]ci|liczb\w+ miejsc)\D{0,40}?(\d{1,3}(?:[  ]\d{3})?|\d+(?:,\d)?\s*tys\.)", s)
+        if x:
+            v = x.group(1)
+            if "tys" in v:
+                return int(float(v.split()[0].replace(",", ".")) * 1000)
+            n = int(re.sub(r"\D", "", v))
+            if 50 <= n <= 60000:
+                return n
+    return None
+
+
 def pojemnosc_stadionu(tytul: str, cache: str):
     t = raw(tytul, cache)
     if not t:

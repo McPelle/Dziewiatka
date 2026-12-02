@@ -12,7 +12,7 @@ KONFIG = os.path.join(KATALOG, "konfig")
 UA = "DziewiatkaGeneratorWojewodztw/1.0 (generator danych gry hobbystycznej; zapytania z opoznieniem i pamiecia podreczna)"
 
 # Minimalny odstęp między zapytaniami do jednego hosta (sekundy).
-ODSTEP = {"regiowyniki.pl": 1.2, "static.regiowyniki.pl": 0.6, "pl.wikipedia.org": 2.5, "nominatim.openstreetmap.org": 1.1, "photon.komoot.io": 1.0}
+ODSTEP = {"regiowyniki.pl": 1.2, "static.regiowyniki.pl": 0.6, "pl.wikipedia.org": 2.5, "nominatim.openstreetmap.org": 1.1, "photon.komoot.io": 1.0, "futbolowo.pl": 0.9, "static.futbolowo.pl": 0.6}
 _ostatnio: dict = {}
 
 
@@ -42,6 +42,8 @@ def log(*a):
 
 
 def _czekaj(host):
+    if host.endswith(".futbolowo.pl"):
+        host = "futbolowo.pl"  # jedna kolejka dla wszystkich stron klubów
     odstep = ODSTEP.get(host, 1.5)
     t = _ostatnio.get(host, 0)
     dt = time.time() - t
@@ -87,6 +89,10 @@ def pobierz(url: str, cache_dir: str, binarny=False, odswiez=False, proby=4, dan
             return None
         except Exception as e:  # sieć
             log(f"  ! błąd sieci {url}: {e}")
+            if proby == 1:
+                if "Name or service not known" in str(e):
+                    open(brak, "w").write("dns")
+                return None
             time.sleep(5 * (proba + 1))
     return None
 

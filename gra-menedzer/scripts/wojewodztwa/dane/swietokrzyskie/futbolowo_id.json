@@ -1,0 +1,265 @@
+{
+ "_strony": [
+  "alit-ozarow",
+  "alitozarow",
+  "arka-pawlow",
+  "arkapawlow",
+  "astra-piekoszow",
+  "astrapiekoszow",
+  "dziki-skarzysko-kamienna",
+  "dzikiskarzyskokamienna",
+  "falkow",
+  "gks-gorno",
+  "gks-nowiny",
+  "gks-rudki",
+  "gksgorno",
+  "gksnowiny",
+  "gksrudki",
+  "glks-falkow",
+  "glksfalkow",
+  "gorno",
+  "granat-skarzysko-kamienna",
+  "granatborki",
+  "granatskarzyskokamienna",
+  "grod-cminsk",
+  "grod-wislica",
+  "grodcminsk",
+  "grodwislica",
+  "hetmanwloszczowa",
+  "kkp-korona-kielce",
+  "kkpkoronakielce",
+  "klimontowianka-klimontow",
+  "klimontowiankaklimontow",
+  "korona-kielce",
+  "koronakielce",
+  "ks-smykow",
+  "ksfalkow",
+  "ksgorno",
+  "ksnowiny",
+  "ksopatow",
+  "ksrudki",
+  "kssamborzec",
+  "kssmykow",
+  "lechia-strawczyn",
+  "lechiastrawczyn",
+  "lysicabodzentyn",
+  "lzs-samborzec",
+  "lzssamborzec",
+  "mss-maslow",
+  "mssmaslow",
+  "neptun-konskie",
+  "neptunkonskie",
+  "nida-pinczow",
+  "nidapinczow",
+  "nidasobkow",
+  "nidzianka-bieliny",
+  "nidziankabieliny",
+  "nowiny",
+  "oks-opatow",
+  "oksopatow",
+  "olimpia-pogon-staszow",
+  "olimpiapogonstaszow",
+  "opatow",
+  "orleta-kielce",
+  "orletakielce",
+  "orlicz-suchedniow",
+  "orliczsuchedniow",
+  "partyzant-radoszyce",
+  "partyzant-wodzislaw",
+  "partyzantradoszyce",
+  "partyzantwodzislaw",
+  "plomien-oleszno",
+  "plomien-wolka-klucka",
+  "plomienoleszno",
+  "plomienwolkaklucka",
+  "polanie-pierzchnica",
+  "polaniepierzchnica",
+  "polonia-bialogon-kielce",
+  "poloniabialogonkielce",
+  "rudki",
+  "samborzec",
+  "skala-tumlin",
+  "skalatumlin",
+  "smykow",
+  "sokol-rykoszyn",
+  "sokolrykoszyn",
+  "sparta-kazimierza-wielka",
+  "spartakazimierzawielka",
+  "spartakus-daleszyce",
+  "spartakusdaleszyce",
+  "star-starachowice",
+  "starstarachowice",
+  "victoria-mniow",
+  "victoria-skalbmierz",
+  "victoriamniow",
+  "victoriaskalbmierz",
+  "wicher-miedziana-gora",
+  "wichermiedzianagora",
+  "wierna-malogoszcz",
+  "wiernamalogoszcz",
+  "wisla-nowy-korczyn",
+  "wisla-sandomierz",
+  "wislanowykorczyn",
+  "wislasandomierz",
+  "zryw-lopuszno",
+  "zryw-skroniow",
+  "zrywlopuszno",
+  "zrywskroniow"
+ ],
+ "stal kunow": [
+  "2985",
+  "hetmanwloszczowa"
+ ],
+ "moravia morawica": [
+  "5163",
+  "hetmanwloszczowa"
+ ],
+ "sparta kazimierza wielka": [
+  "407",
+  "hetmanwloszczowa"
+ ],
+ "hetman wloszczowa": [
+  "405",
+  "hetmanwloszczowa"
+ ],
+ "opatow": [
+  "2983",
+  "hetmanwloszczowa"
+ ],
+ "wicher miedziana gora": [
+  "8362",
+  "hetmanwloszczowa"
+ ],
+ "unia sedziszow": [
+  "403",
+  "hetmanwloszczowa"
+ ],
+ "zorza tempo pacanow": [
+  "5168",
+  "hetmanwloszczowa"
+ ],
+ "klimontowianka pbi klimontow": [
+  "409",
+  "hetmanwloszczowa"
+ ],
+ "sparta dwikozy": [
+  "2982",
+  "hetmanwloszczowa"
+ ],
+ "piaskowianka piaski": [
+  "5165",
+  "hetmanwloszczowa"
+ ],
+ "piast stopnica": [
+  "10967",
+  "hetmanwloszczowa"
+ ],
+ "kamienna brody": [
+  "461",
+  "hetmanwloszczowa"
+ ],
+ "zenit chmielnik": [
+  "5164",
+  "hetmanwloszczowa"
+ ],
+ "victoria skalbmierz": [
+  "1077",
+  "hetmanwloszczowa"
+ ],
+ "swit cmielow": [
+  "11363",
+  "hetmanwloszczowa"
+ ],
+ "lysica bodzentyn": [
+  "1529",
+  "lysicabodzentyn"
+ ],
+ "backowice": [
+  "2767",
+  "lysicabodzentyn"
+ ],
+ "tarlow": [
+  "3086",
+  "lysicabodzentyn"
+ ],
+ "kszo ostrowiec swietokrzyski": [
+  "1537",
+  "lysicabodzentyn"
+ ],
+ "zryw zbigniewice": [
+  "11369",
+  "lysicabodzentyn"
+ ],
+ "piast osiek": [
+  "13078",
+  "lysicabodzentyn"
+ ],
+ "swiniary": [
+  "13396",
+  "lysicabodzentyn"
+ ],
+ "agricola loniow": [
+  "13417",
+  "lysicabodzentyn"
+ ],
+ "baszta rytwiany": [
+  "22985",
+  "lysicabodzentyn"
+ ],
+ "iwaniska": [
+  "33350",
+  "lysicabodzentyn"
+ ],
+ "instal michalow": [
+  "37878",
+  "lysicabodzentyn"
+ ],
+ "mss klonowka maslow": [
+  "25083",
+  "granatborki"
+ ],
+ "victoria mniow": [
+  "8369",
+  "granatborki"
+ ],
+ "grod cminsk": [
+  "9562",
+  "granatborki"
+ ],
+ "nidzianka bieliny": [
+  "10965",
+  "granatborki"
+ ],
+ "sokol rykoszyn": [
+  "2648",
+  "granatborki"
+ ],
+ "falkow": [
+  "6247",
+  "granatborki"
+ ],
+ "zryw lopuszno": [
+  "35157",
+  "granatborki"
+ ],
+ "polonia bialogon": [
+  "2647",
+  "granatborki"
+ ],
+ "politechnika swietokrzyska kielce": [
+  "8367",
+  "granatborki"
+ ],
+ "granat borki": [
+  "5027",
+  "granatborki"
+ ],
+ "dziki skarzysko kamienna": [
+  "37453",
+  "granatborki"
+ ],
+ "smykow": [
+  "8516",
+  "granatborki"
+ ]
+}

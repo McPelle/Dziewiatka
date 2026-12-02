@@ -25,8 +25,10 @@ def tabela(sub: str, cache: str):
     out = {}
     jest = False
     for p in ("tabela", "terminarz"):
-        t = pobierz(f"https://{sub}.futbolowo.pl/{p}", cache)
+        t = pobierz(f"https://{sub}.futbolowo.pl/{p}", cache, proby=1)
         if not t or "futbolowo" not in t:
+            if p == "tabela":
+                return None
             continue
         jest = True
         for m in re.finditer(r'href="[^"]*/club/(\d+)"[^>]*>(.*?)</a>', t, re.S):
@@ -48,12 +50,13 @@ def profil(cid: str, sub: str, cache: str):
         i = t.find("Barwy")
         kol = re.findall(r'colorsCircle"\s*style="background:\s*(#[0-9A-Fa-f]{6})', t[i:i + 2000]) if i > 0 else []
     miasto = re.search(r'data_city">\s*([^<]*?)\s*<', t)
+    herb = re.search(r'src="(https://static\.futbolowo\.pl/assets/)130(/[^"]+)"[^>]*id="clubCrest"', t)
     rok = None
     if d:
         r = re.search(r"\b(18[6-9]\d|19\d\d|20[0-2]\d)\b", d.group(1))
         rok = int(r.group(1)) if r else None
     return {"nazwa": html_tekst(nz.group(1)).strip() if nz else "", "rok": rok, "data": d.group(1).strip() if d else "",
-            "barwy": [k.lower() for k in kol][:3], "miasto": miasto.group(1).strip() if miasto else "",
+            "barwy": [k.lower() for k in kol][:3], "herb": [herb.group(1) + r + herb.group(2) for r in ("500", "300", "130")] if herb else [], "miasto": miasto.group(1).strip() if miasto else "",
             "url": f"https://{sub}.futbolowo.pl/club/{cid}"}
 
 

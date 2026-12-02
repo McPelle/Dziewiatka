@@ -34,6 +34,14 @@ kodowanie WebP, zapis modułów TS, podglądy.
 - Tylko oryginalne wzory i fikcyjne marki z gry — żadnych prawdziwych logotypów ani pobranych zasobów.
 - Pliki `*Dane.ts` są generowane — nie edytować ręcznie; zmiana = edycja generatora + ponowne uruchomienie.
 
+## Podłączenie w grze
+
+- `pilkarzModel.ts` — `nalozTkanine` na koszulkę/spodenki/getry (pełna grafika, stroje meczowe; nie cywile), opcja `sponsor` w `OpcjeModelu` / `stworzPostac`.
+- `Mecz3D.tsx` — sponsor z `zasoby/sponsorKlubu.ts` (klub gracza: sponsor główny z umowy; inni: marka z atlasu, w klasach A–C firma lokalna albo brak),
+  `stanStrojow()` co minutę (brud rośnie z minutą, błoto w deszczu — mocniej w niższych ligach, przemoczenie), auto-jakość przełącza murawę na tańszą ścieżkę (`proste`).
+- `stadion3d.ts` — murawa PBR (boisko + trawa wokół) wg poziomu i nazwy klubu (tryb lekki: dawna tekstura canvas), bandy z atlasu
+  albo rysowane w locie (firmy lokalne — ta sama stylistyka, `rysujTabliceWLocie`), pas LED z projektami marek, flagi na drzewcach i flagi na płocie w młynie.
+
 ## Użycie w grze (API)
 
 - `tkaniny.ts`: `nalozTkanine(material, "koszulka" | "spodenki" | "getry", { sponsor?, brud?, bloto?, mokro? })`,

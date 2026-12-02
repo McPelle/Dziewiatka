@@ -48,13 +48,14 @@ def wytnij(b: bytes, bok=256) -> Image.Image | None:
             ny, nx = y + dy, x + dx
             if 0 <= ny < h and 0 <= nx < w and jasne[ny, nx] and not tlo[ny, nx]:
                 tlo[ny, nx] = True; dq.append((ny, nx))
-    a[..., 3] = np.where(tlo, 0, 255)
+    a0 = a[..., 3].copy()
+    a[..., 3] = np.where(tlo, 0, a0)  # zachowaj przezroczystość oryginału (PNG)
     # miękka krawędź: jasne piksele graniczące z tłem → półprzezroczyste wg jasności
     granica = np.zeros_like(tlo)
     granica[1:, :] |= tlo[:-1, :]; granica[:-1, :] |= tlo[1:, :]; granica[:, 1:] |= tlo[:, :-1]; granica[:, :-1] |= tlo[:, 1:]
     jas = a[..., :3].min(-1)
     miekkie = granica & ~tlo & (jas >= 200)
-    a[..., 3] = np.where(miekkie, np.clip((255 - jas) * 255 // 55, 60, 255), a[..., 3])
+    a[..., 3] = np.where(miekkie, np.minimum(a0, np.clip((255 - jas) * 255 // 55, 60, 255)), a[..., 3])
     if (a[..., 3] > 3).sum() < 0.08 * h * w:
         return None  # prawie nic nie zostało — to nie herb
     ys, xs = np.where(a[..., 3] > 3)

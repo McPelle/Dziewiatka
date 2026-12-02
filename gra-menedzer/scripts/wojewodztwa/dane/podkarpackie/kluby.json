@@ -5942,5 +5942,153 @@
   "stadionId": "5127",
   "miejscowoscStadionu": "Kopki",
   "ulica": "Kąty 24"
+ },
+ "1132": {
+  "id": "1132",
+  "nazwaZrodlo": "Advit Łętownia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301294/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Advit Łętownia",
+  "stadionId": "4572",
+  "miejscowoscStadionu": "Łętownia",
+  "ulica": "1"
+ },
+ "9053": {
+  "id": "9053",
+  "nazwaZrodlo": "Atlantic Chałupki Dębniańskie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "stadion": null
+ },
+ "6150": {
+  "id": "6150",
+  "nazwaZrodlo": "Staromieszczanka Stare Miasto",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301992/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Staromieszczanka",
+  "stadionId": "964",
+  "miejscowoscStadionu": "Stare Miasto",
+  "ulica": "Stare Miasto ?"
+ },
+ "6149": {
+  "id": "6149",
+  "nazwaZrodlo": "KS Sarzyna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299068/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion KS Sarzyna",
+  "stadionId": "4571",
+  "miejscowoscStadionu": "Sarzyna",
+  "ulica": "824"
+ },
+ "6030": {
+  "id": "6030",
+  "nazwaZrodlo": "Kłyż Tarnogóra",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299308/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion UKS Kłyż Tarnogóra",
+  "stadionId": "5136",
+  "miejscowoscStadionu": "Tarnogóra",
+  "ulica": "212"
+ },
+ "6027": {
+  "id": "6027",
+  "nazwaZrodlo": "San Wierzawice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299781/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS San Wierzawice",
+  "stadionId": "5132",
+  "miejscowoscStadionu": "Wierzawice",
+  "ulica": "517"
+ },
+ "6029": {
+  "id": "6029",
+  "nazwaZrodlo": "Jutrzenka Dębno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295165/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Dębno",
+  "stadionId": "5134",
+  "miejscowoscStadionu": "Dębno",
+  "ulica": "62"
+ },
+ "1131": {
+  "id": "1131",
+  "nazwaZrodlo": "Złotsan Kuryłówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299524/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe Kuryłówka",
+  "stadionId": "5131",
+  "miejscowoscStadionu": "Kuryłówka",
+  "ulica": ""
+ },
+ "1135": {
+  "id": "1135",
+  "nazwaZrodlo": "Azalia Brzóza Królewska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300350/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Park Wiejski",
+  "stadionId": "1224",
+  "miejscowoscStadionu": "Brzóza Królewska",
+  "ulica": "Brzóza Królewska 68X8 FX"
+ },
+ "6033": {
+  "id": "6033",
+  "nazwaZrodlo": "Orzeł Biedaczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301264/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Wiejski",
+  "stadionId": "872",
+  "miejscowoscStadionu": "Biedaczów",
+  "ulica": "Biedaczów ?"
+ },
+ "1128": {
+  "id": "1128",
+  "nazwaZrodlo": "PUKS Francesco Jelna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299124/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko PUKS",
+  "stadionId": "2857",
+  "miejscowoscStadionu": "Jelna",
+  "ulica": "142a"
+ },
+ "6725": {
+  "id": "6725",
+  "nazwaZrodlo": "Ceramika Harasiuki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "stadion": null
+ },
+ "6032": {
+  "id": "6032",
+  "nazwaZrodlo": "KS Łukowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301891/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "KS Łukowa",
+  "stadionId": "5133",
+  "miejscowoscStadionu": "Łukowa",
+  "ulica": "107"
  }
 }

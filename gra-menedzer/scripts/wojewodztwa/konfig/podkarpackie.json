@@ -17,7 +17,7 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie podkarpackim"
   ],
-  "wpiete": false,
+  "wpiete": true,
   "zrodlaOpis": "Regulaminy: Regulamin Rozgrywek Podkarpackiego ZPN 2026/27 (v. 10.08.2026, podkarpackizpn.pl), zał. 15 (reforma V ligi od 2027/28).",
   "zpn": {
     "mian": "Podkarpacki ZPN",
@@ -70,13 +70,29 @@
     },
     "OKR>A": {
       "awans": 1,
-      "spadekMin": 2,
-      "opis": "Awanse z klas A do okręgówek — wg uchwał podokręgów (Rzeszów, Dębica, Jarosław, Krosno, Stalowa Wola); grupy A po 14 drużyn."
+      "spadekMin": 3,
+      "opis": "Mistrzowie grup klasy A awansują do okręgówki swojego podokręgu (Krosno: 1 z grupy; Rzeszów: 1.–2.); z okręgówki spadają 14.–16.",
+      "podokregi": [
+        {
+          "wzor": "Rzeszów",
+          "awans": 2,
+          "spadekMin": 3,
+          "opis": "Podokręg Rzeszów: z klas A I–III awansują 1.–2. (A III → okręgowa Stalowa Wola); z okręgówki spadają 14.–16. (uchwała Podokręgu Rzeszów 2026/27, pkt 6, 12–14)."
+        }
+      ]
     },
     "A>B": {
       "awans": 1,
       "spadekMin": 2,
-      "opis": "Awanse z klas B — wg uchwał podokręgów (w części grup baraże wicemistrzów)."
+      "opis": "Mistrzowie grup klasy B awansują (Krosno: po 1 z grupy + baraż przy nierównych grupach; Dębica: mistrzowie B1, B2 + baraż).",
+      "podokregi": [
+        {
+          "wzor": "Rzeszów",
+          "awans": 2,
+          "spadekMin": 2,
+          "opis": "Podokręg Rzeszów: z B I–IV awansują 1.–2., z B V–VII — 1.–5. (nowa grupa A IV); z A I–II spadają 13.–14. (uchwała Podokręgu Rzeszów, pkt 12–19)."
+        }
+      ]
     }
   },
   "regulyOpis": [
@@ -158,5 +174,69 @@
     "Klasa_B/Stalowa_Wola_I": "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Stalowa-Wola_-Klasa-B-Grupa-1",
     "Klasa_B/Stalowa_Wola_II": "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Stalowa-Wola_-Klasa-B-Grupa-2",
     "Klasa_B/Stalowa_Wola_III": "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Stalowa-Wola_-Klasa-B-Grupa-3"
-  }
+  },
+  "nazwyOficjalne": {
+    "IV": "IV liga podkarpacka",
+    "Klasa_okregowa/Debica": "Klasa Okręgowa — Podokręg Dębica",
+    "Klasa_okregowa/Jaroslaw": "Klasa Okręgowa — Podokręg Jarosław",
+    "Klasa_okregowa/Krosno": "Klasa Okręgowa — Podokręg Krosno",
+    "Klasa_okregowa/Rzeszow": "Klasa Okręgowa — Podokręg Rzeszów",
+    "Klasa_okregowa/Stalowa_Wola": "Klasa Okręgowa — Podokręg Stalowa Wola",
+    "Klasa_A/Debica": "Klasa A — Podokręg Dębica",
+    "Klasa_A/Jaroslaw_I": "Klasa A Grupa 1 — Podokręg Jarosław",
+    "Klasa_A/Jaroslaw_II__Przemysl_": "Klasa A Grupa 2 — Podokręg Jarosław",
+    "Klasa_A/Jaroslaw_III__Przeworsk_": "Klasa A Grupa 3 — Podokręg Jarosław",
+    "Klasa_A/Jaroslaw_IV__Lubaczow_": "Klasa A Grupa 4 — Podokręg Jarosław",
+    "Klasa_A/Krosno_I": "Klasa A Grupa 1 — Podokręg Krosno",
+    "Klasa_A/Krosno_II": "Klasa A Grupa 2 — Podokręg Krosno",
+    "Klasa_A/Krosno_III": "Klasa A Grupa 3 — Podokręg Krosno",
+    "Klasa_A/Rzeszow_I": "Klasa A Grupa 1 — Podokręg Rzeszów",
+    "Klasa_A/Rzeszow_II__Lancut_": "Klasa A Grupa 2 — Podokręg Rzeszów",
+    "Klasa_A/Rzeszow_III__Mielec_": "Klasa A Grupa 3 — Podokręg Rzeszów",
+    "Klasa_A/Stalowa_Wola_I": "Klasa A Grupa 1 — Podokręg Stalowa Wola",
+    "Klasa_A/Stalowa_Wola_II": "Klasa A Grupa 2 — Podokręg Stalowa Wola",
+    "Klasa_B/Debica_I": "Klasa B Grupa 1 — Podokręg Dębica",
+    "Klasa_B/Debica_II": "Klasa B Grupa 2 — Podokręg Dębica",
+    "Klasa_B/Jaroslaw": "Klasa B Grupa 1 — Podokręg Jarosław",
+    "Klasa_B/Krosno_I": "Klasa B Grupa 1 — Podokręg Krosno",
+    "Klasa_B/Krosno_II": "Klasa B Grupa 2 — Podokręg Krosno",
+    "Klasa_B/Krosno_III": "Klasa B Grupa 3 — Podokręg Krosno",
+    "Klasa_B/Krosno_IV": "Klasa B Grupa 4 — Podokręg Krosno",
+    "Klasa_B/Krosno_V": "Klasa B Grupa 5 — Podokręg Krosno",
+    "Klasa_B/Przemysl__Jaroslaw_II_": "Klasa B Grupa 2 — Podokręg Jarosław",
+    "Klasa_B/Przeworsk__Jaroslaw_III_": "Klasa B Grupa 3 — Podokręg Jarosław",
+    "Klasa_B/Lubaczow__Jaroslaw_IV_": "Klasa B Grupa 4 — Podokręg Jarosław",
+    "Klasa_B/Rzeszow_I": "Klasa B Grupa 1 — Podokręg Rzeszów",
+    "Klasa_B/Rzeszow_II__Strzyzow_": "Klasa B Grupa 2 — Podokręg Rzeszów",
+    "Klasa_B/Rzeszow_III__Lancut_": "Klasa B Grupa 3 — Podokręg Rzeszów",
+    "Klasa_B/Rzeszow_IV__Lancut_": "Klasa B Grupa 4 — Podokręg Rzeszów",
+    "Klasa_B/Rzeszow_V__Mielec_": "Klasa B Grupa 5 — Podokręg Rzeszów",
+    "Klasa_B/Rzeszow_VI__Mielec_": "Klasa B Grupa 6 — Podokręg Rzeszów",
+    "Klasa_B/Rzeszow_VII__Kolbuszowa_": "Klasa B Grupa 7 — Podokręg Rzeszów",
+    "Klasa_B/Stalowa_Wola_I": "Klasa B Grupa 1 — Podokręg Stalowa Wola",
+    "Klasa_B/Stalowa_Wola_II": "Klasa B Grupa 2 — Podokręg Stalowa Wola",
+    "Klasa_B/Stalowa_Wola_III": "Klasa B Grupa 3 — Podokręg Stalowa Wola"
+  },
+  "etykiety": {
+    "Klasa_B/Jaroslaw": "Jarosław I",
+    "Klasa_B/Przemysl__Jaroslaw_II_": "Jarosław II (Przemyśl)",
+    "Klasa_B/Przeworsk__Jaroslaw_III_": "Jarosław III (Przeworsk)",
+    "Klasa_B/Lubaczow__Jaroslaw_IV_": "Jarosław IV (Lubaczów)"
+  },
+  "przypisanie": {
+    "Klasa_B/Rzeszow_I": "Klasa_A/Rzeszow_I",
+    "Klasa_B/Rzeszow_II__Strzyzow_": "Klasa_A/Rzeszow_I",
+    "Klasa_B/Rzeszow_III__Lancut_": "Klasa_A/Rzeszow_II__Lancut_",
+    "Klasa_B/Rzeszow_IV__Lancut_": "Klasa_A/Rzeszow_II__Lancut_",
+    "Klasa_B/Rzeszow_V__Mielec_": "Klasa_A/Rzeszow_III__Mielec_",
+    "Klasa_B/Rzeszow_VI__Mielec_": "Klasa_A/Rzeszow_III__Mielec_",
+    "Klasa_B/Rzeszow_VII__Kolbuszowa_": "Klasa_A/Rzeszow_III__Mielec_",
+    "Klasa_A/Rzeszow_III__Mielec_": "Klasa_okregowa/Stalowa_Wola",
+    "Klasa_A/Rzeszow_I": "Klasa_okregowa/Rzeszow",
+    "Klasa_A/Rzeszow_II__Lancut_": "Klasa_okregowa/Rzeszow",
+    "Klasa_A/Debica": "Klasa_okregowa/Debica",
+    "Klasa_B/Debica_I": "Klasa_A/Debica",
+    "Klasa_B/Debica_II": "Klasa_A/Debica"
+  },
+  "przydzialOpis": "Podokręg Rzeszów — uchwała Zarządu Podokręgu (Rzeszow-seniorzy.pdf, pkt 12–19: B I–II → A I, B III–IV → A II, B V–VII → A III, A III → okręgowa Stalowa Wola); Dębica — aneks podokręgu; pozostałe: nazwa podokręgu + położenie klubów"
 }

@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import GRA, KATALOG, DANE, katalog_woj, konfig, log, norm, pobierz, slug, wczytaj_json, zapisz_json, bez_ogonkow
 import regio, geo, wiki, herby as herbylib
 
-ETAPY = ["struktura", "kluby", "geo", "wiki", "herby", "stroje", "model", "ts", "walidacja"]
+ETAPY = ["struktura", "kluby", "geo", "wiki", "futbolowo", "herby", "stroje", "model", "ts", "walidacja"]
 POZIOMY = ["IV", "V", "OKR", "A", "B", "C"]
 RZYM = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16, "XVII": 17, "XVIII": 18, "XIX": 19, "XX": 20}
 
@@ -193,7 +193,12 @@ def etap_wiki(woj, kf, odswiez=False):
         t = wiki.dopasuj(k["nazwaZrodlo"], (gw.get(fid) or {}).get("miasto") or "", po_kluczu)
         if not t:
             ww[fid] = {}; continue
-        inf = wiki.infobox(wiki.raw(t, c))
+        tekst = wiki.raw(t, c)
+        inf = wiki.infobox(tekst)
+        if not inf.get("pojemnosc"):
+            pt = wiki.pojemnosc_z_tekstu(tekst)
+            if pt:
+                inf["pojemnosc"] = pt; inf["pojemnoscZ"] = t + " (sekcja o stadionie)"
         if inf.get("stadionArtykul") and not inf.get("pojemnosc"):
             p = wiki.pojemnosc_stadionu(inf["stadionArtykul"], c)
             if p:
@@ -204,6 +209,45 @@ def etap_wiki(woj, kf, odswiez=False):
         log(f"  {k['nazwaZrodlo']} ← {t}: " + ", ".join(x for x in ("rokZalozenia", "barwyHex", "pojemnosc", "przydomek", "stroje") if x in inf))
     zapisz_json(P(woj, "wiki.json"), ww)
     log(f"wiki: {sum(1 for v in ww.values() if v)} klubów z artykułem")
+
+
+# ——————————————————————————————————————— 4b. FUTBOLOWO (strony klubów: data powstania, barwy, herb) ———————————————————————————————————————
+def etap_futbolowo(woj, kf, odswiez=False):
+    import futbolowo as fb
+    c = cache(woj)
+    kl = wczytaj_json(P(woj, "kluby.json"))
+    fw = wczytaj_json(P(woj, "futbolowo.json"), {}) if not odswiez else {}
+    znane = wczytaj_json(P(woj, "futbolowo_id.json"), {})
+    sprawdzone = set(znane.get("_strony", []))
+    klucze = {fid: fb.klucz(k["nazwaZrodlo"]) for fid, k in kl.items()}
+    for fid, k in kl.items():
+        if klucze[fid] in znane or fid in fw:
+            continue
+        for sub in fb.subdomeny(k["nazwaZrodlo"], ""):
+            if sub in sprawdzone:
+                continue
+            sprawdzone.add(sub)
+            tab = fb.tabela(sub, c)
+            if tab is None:
+                continue
+            for cid, nm in tab.items():
+                znane.setdefault(fb.klucz(nm), [cid, sub])
+            break
+        znane["_strony"] = sorted(sprawdzone)
+        zapisz_json(P(woj, "futbolowo_id.json"), znane)
+    for fid, k in kl.items():
+        if fid in fw:
+            continue
+        z = znane.get(klucze[fid])
+        if not z:
+            fw[fid] = {}; continue
+        pr = fb.profil(z[0], z[1], c) or {}
+        if pr and fb.klucz(pr.get("nazwa", "")) != klucze[fid]:
+            pr = {}
+        fw[fid] = pr
+        zapisz_json(P(woj, "futbolowo.json"), fw)
+    zapisz_json(P(woj, "futbolowo.json"), fw)
+    log(f"futbolowo: {sum(1 for v in fw.values() if v)} profili (rok {sum(1 for v in fw.values() if v.get('rok'))}, barwy {sum(1 for v in fw.values() if len(v.get('barwy', [])) >= 2)}, herb {sum(1 for v in fw.values() if v.get('herb'))})")
 
 
 # ——————————————————————————————————————— 5. HERBY ———————————————————————————————————————
@@ -500,7 +544,7 @@ def etap_stadiony3d(woj, kf, odswiez=False):
     subprocess.run(cmd, cwd=GRA)
 
 
-FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "herby": etap_herby,
+FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "herby": etap_herby,
        "stroje": etap_stroje, "model": etap_model, "ts": etap_ts, "walidacja": etap_walidacja, "stadiony3d": etap_stadiony3d}
 
 

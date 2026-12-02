@@ -53,6 +53,10 @@ class DzwiekMeczu {
   private nastOkrzyk = 0; private nastDoping = 0; private ostatnie = new Map<string, number>();
   private gospodarz = ""; private miasto = ""; private sedzia = ""; private dziala = false;
   private odblokowanie: (() => void) | null = null;
+  private stat = { glownyMs: 0, maxMs: 0, zlecen: 0, wynikow: 0 };
+  /** Diagnostyka: czas pracy dźwięku na głównym wątku (ms), najdłuższy pojedynczy kawałek, czy działają workery. */
+  statystyki() { return { ...this.stat, workery: !!this.workery, kolejkaGlowna: this.zadania.length, czeka: this.czekaja.size }; }
+  private licz_(t0: number) { const d = teraz() - t0; this.stat.glownyMs += d; if (d > this.stat.maxMs) this.stat.maxMs = d; }
 
   /** Czy przeglądarka daje Web Audio. */
   dostepny(): boolean { return typeof window !== "undefined" && !!((window as any).AudioContext || (window as any).webkitAudioContext) && LS("dz_dzwiek_wyl", "0") !== "1"; } // „dz_dzwiek_wyl” — wyłącznik diagnostyczny (pomiary wydajności)
@@ -119,7 +123,8 @@ class DzwiekMeczu {
   napiecie(n: number) { this.emocjaCel = zakres(0.15 + n * 0.7, 0, 1); }
 
   /** Zdarzenie dźwiękowe meczu. */
-  zdarzenie(typ: TypZdarzenia, par: ParametryZdarzenia = {}) {
+  zdarzenie(typ: TypZdarzenia, par: ParametryZdarzenia = {}) { const t0 = teraz(); try { this.zdarzenieW(typ, par); } finally { this.licz_(t0); } }
+  private zdarzenieW(typ: TypZdarzenia, par: ParametryZdarzenia) {
     if (!this.dziala || !this.ctx || !this.p) return;
     if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => undefined);
     const t = this.ctx.currentTime, kl = typ === "gwizdek" ? `${typ}:${par.rodzaj ?? ""}` : typ;
@@ -252,11 +257,13 @@ class DzwiekMeczu {
   private odbior(m: ZWorkera) {
     const z = this.czekaja.get(m.id); if (!z) return; this.czekaja.delete(m.id);
     if (m.epoka !== this.epoka || !this.dziala || !m.w) return;
+    const t0 = teraz(); this.stat.wynikow++;
     try { z.gotowe(m.w); } catch { /* */ }
+    this.licz_(t0);
   }
   /** Zlecenie syntezy: do workera (lekki — boisko, natychmiast; ciężki — trybuny/pętle wg priorytetu). */
   private zlec(z: Zlecenie, gotowe: (w: Wynik) => void, prio: number, lekkie = false) {
-    const zad: Zadanie = { z, gotowe, prio, epoka: this.epoka };
+    const zad: Zadanie = { z, gotowe, prio, epoka: this.epoka }; this.stat.zlecen++;
     const w = this.daj(lekkie);
     if (w) { const id = this.nastId++; this.czekaja.set(id, zad); const m: DoWorkera = { id, epoka: this.epoka, prio, z }; w.postMessage(m); return; }
     this.wstaw(zad);
@@ -272,7 +279,7 @@ class DzwiekMeczu {
     this.pompaT = ric ? (ric((d: { timeRemaining: () => number }) => this.pompa(Math.min(3, Math.max(1, d.timeRemaining()))), { timeout: 300 }) as any) : setTimeout(() => this.pompa(3), ms);
   }
   private pompa = (budzet = 3) => {
-    this.pompaT = null; const t0 = teraz();
+    this.pompaT = null; const t0 = teraz(); const tStat = t0;
     while (this.zadania.length && teraz() - t0 < budzet) {
       const z = this.zadania[0];
       if (z.epoka !== this.epoka) { this.zadania.shift(); continue; }
@@ -281,11 +288,16 @@ class DzwiekMeczu {
       try { r = z.gen.next(); } catch { this.zadania.shift(); continue; }
       if (r.done) { this.zadania.shift(); if (this.dziala) { try { z.gotowe(r.value); } catch { /* */ } } }
     }
+    this.licz_(tStat);
     if (this.zadania.length) this.planujPompe(16);
   };
   /** Życie trybun co 250 ms: wygładzanie emocji, pojedyncze okrzyki, przyśpiewki młyna. */
   private tik() {
     if (!this.ctx || !this.p || !this.losAuto || this.ctx.state !== "running") return;
+    const tStat = teraz(); try { this.tikW(); } finally { this.licz_(tStat); }
+  }
+  private tikW() {
+    if (!this.ctx || !this.p || !this.losAuto) return;
     const t = this.ctx.currentTime, L = this.losAuto;
     this.emocja += (this.emocjaCel - this.emocja) * 0.08;
     this.emocjaCel += (0.25 - this.emocjaCel) * 0.01; // po akcji trybuny wracają do „normy”
@@ -305,6 +317,7 @@ class DzwiekMeczu {
 
 /** Jedyny silnik dźwięku meczu w aplikacji. */
 export const dzwiekMeczu = new DzwiekMeczu();
+if (typeof window !== "undefined") (window as any).__dzwiekMeczu = dzwiekMeczu; // diagnostyka: __dzwiekMeczu.statystyki()
 /** Synchroniczny podgląd (np. przycisk „Test” w ustawieniach) — pojedynczy efekt bez meczu. */
 export function zagrajProbe(typ: TypZdarzenia, par: ParametryZdarzenia = {}) {
   if (!dzwiekMeczu.dostepny()) return;
