@@ -96,7 +96,7 @@ function wierszeSezonow(ws: WynikSezonow, poziom: number): Wiersz[] {
   }
   out.push({ warstwa: "sezony", metryka: "Zmiana OVR/rok — zawodnicy szczebla", klucz: "rozwojSzczebla", gra: zaokr(P.rozwojSuma / Math.max(1, P.rozwojN)), ref: null, tol: null, status: "—", zrodlo: "informacyjnie", probka: P.rozwojN });
   out.push({ warstwa: "sezony", metryka: "Kadra klubu (start → koniec)", klucz: "kadra", gra: zaokr(P.kadraKoniec[P.kadraKoniec.length - 1] ?? NaN, 1), ref: zaokr(P.kadraStart[0], 1), tol: null, status: "—", zrodlo: "informacyjnie", probka: P.klubSezony });
-  out.push({ warstwa: "sezony", metryka: `OVR ligi po sezonach: ${[P.ovrStart[0], ...P.ovrKoniec].map((x) => x.toFixed(1)).join(" → ")}`, klucz: "ovrSeria", gra: null, ref: null, tol: null, status: "—", zrodlo: "informacyjnie", probka: P.ovrKoniec.length });
+  out.push({ warstwa: "sezony", metryka: "OVR ligi po kolejnych sezonach", klucz: "ovrSeria", gra: null, ref: null, tol: null, status: "—", zrodlo: [P.ovrStart[0], ...P.ovrKoniec].map((x) => x.toFixed(1)).join(" → "), probka: P.ovrKoniec.length });
   out.push({ warstwa: "sezony", metryka: `Średni OVR ligi (start → koniec)`, klucz: "ovrSrednia", gra: zaokr(P.ovrKoniec[P.ovrKoniec.length - 1] ?? NaN, 1), ref: zaokr(P.ovrStart[0], 1), tol: null, status: "—", zrodlo: "informacyjnie", probka: P.klubSezony });
   return out;
 }

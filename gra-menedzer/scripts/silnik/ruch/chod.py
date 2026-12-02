@@ -139,7 +139,7 @@ def nad_murawa(sz, st, A, D, Dp):
     return A
 
 
-ZAPAS = 0.975  # noga nigdy całkiem prosta (bez przeprostu i „strzelania” kolana)
+ZAPAS = 0.993  # noga nigdy całkiem prosta (kolano min. ~13°: bez przeprostu i „strzelania” kolana)
 
 
 def opusc_miednice(sz, cele):

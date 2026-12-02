@@ -38,37 +38,42 @@ def bieg_luk(nazwa, styl, kier, promien=14.0):
     return c
 
 
-def plan_zmienny(vfun, T, pierwsza='r', bias_fun=None):
-    """Plan kroków przy zmiennej prędkości (start/hamowanie): kadencja, czas podporu i długość kroku z chwilowej prędkości."""
-    kont = []; t = 0.0; st = pierwsza
-    # stan początkowy: obie stopy na murawie
-    def kad(v): return 112 + (200 - 112) * min(1, v / 6.5)
-    def duty(v): return 0.62 - (0.62 - 0.27) * min(1, v / 6.5)
-    v0 = vfun(0.0)
-    if v0 < 0.5:
-        kont.append({'st': 'l', 'on': 0.0, 'off': 0.34, 'G': Vector((0.129, -0.13, PODLOGA))})
-        kont.append({'st': 'r', 'on': 0.0, 'off': 0.14, 'G': Vector((-0.129, -0.13, PODLOGA))})
-        t = 0.2; st = 'r'
-    else:
-        Ts = 60 / kad(v0); tc = duty(v0) * 2 * Ts
-        kont.append({'st': 'l', 'on': 0.0, 'off': tc * 0.6, 'G': Vector((0.064, -0.14 - v0 * tc * 0.1, PODLOGA))})
-        t = Ts; st = 'r'
-    while t < T + 0.2:
-        v = max(0.0, vfun(t)); Ts = 60 / kad(v); tc = max(0.12, duty(v) * 2 * Ts)
-        if v < 0.3 and kont and kont[-1].get('stop'): break
-        dst = v * tc; bias = bias_fun(v, t) if bias_fun else 0.0
-        sx = 1 if st == 'l' else -1
-        szer = 0.06 + 0.06 * max(0, 1 - v / 3)
-        k = {'st': st, 'on': t, 'off': t + tc, 'G': Vector((sx * szer + sx * 0.004, -0.14 - dst * 0.5 + bias, PODLOGA)), 'pawback': 0.85}
-        if v < 0.3: k['off'] = T + 1; k['stop'] = True; k['G'].y = -0.13
-        kont.append(k); t += Ts; st = 'r' if st == 'l' else 'l'
+def plan_zmienny(vfun, T, kad, duty, bias_fun, dmax=0.82, start_stoi=True):
+    """Plan kroków przy zmiennej prędkości (start/hamowanie). kad(v) [kroki/min], duty(v): z chwilowej prędkości;
+    podpór kończy się po czasie duty albo gdy stopa „przejedzie” dmax metrów (zasięg nogi) — co pierwsze.
+    Punkt lądowania tak, by środek odcinka podporu wypadał pod biodrem (+ bias: rozpęd — za ŚM, hamowanie — przed ŚM)."""
+    pom = Plan(T + 1.0, [], lambda t: Vector((0, -max(0.0, vfun(t)), 0)), False)
+    dS = lambda a, b: abs(pom.S(b).y - pom.S(a).y)
+    kont = []
+    def krok(st, on, v):
+        Ts = 60 / kad(v); tc = max(0.1, duty(v) * 2 * Ts); off = on + tc
+        while dS(on, off) > dmax and off - on > 0.08: off -= 0.005
+        d = dS(on, off); sx = 1 if st == 'l' else -1; szer = 0.06 + 0.06 * max(0, 1 - v / 3)
+        return {'st': st, 'on': on, 'off': off, 'G': Vector((sx * (szer + 0.004), -0.14 - d * 0.5 + bias_fun(v, on), PODLOGA)), 'pawback': 0.85}
+    v0 = max(0.0, vfun(0.0))
+    if start_stoi:
+        kont.append({'st': 'l', 'on': -1.0, 'off': 0.26, 'G': Vector((0.129, -0.13 - dS(-1.0, 0.0) * 0, PODLOGA))})
+        kont.append({'st': 'r', 'on': -1.0, 'off': 0.10, 'G': Vector((-0.129, -0.13, PODLOGA))})
+        t = 0.18; st = 'r'
+    else:  # w biegu: wirtualny krok przed początkiem klipu (prawa w powietrzu, lewa w podporze)
+        Ts = 60 / kad(v0)
+        kl = krok('l', -0.04, v0); kont.append(kl)
+        kont.append(krok('r', -0.04 - Ts, v0))
+        t = -0.04 + Ts; st = 'r'
+    while t < T + 0.3:
+        v = max(0.0, vfun(t))
+        if v < 0.4:  # zatrzymanie: ostatni krok dostawiony obok, obie stopy stoją do końca
+            kont.append({'st': st, 'on': t, 'off': T + 5, 'G': Vector(((1 if st == 'l' else -1) * 0.129, -0.13 + bias_fun(0, t) * 0.3, PODLOGA)), 'pawback': 0.5})
+            break
+        k = krok(st, t, v); kont.append(k); t += 60 / kad(v); st = 'r' if st == 'l' else 'l'
     return kont
 
 
 def przyspieszenie(nazwa, styl):
     T = 1.4; klatki = 42; vmax = 6.5 * styl.get('krok', 1.0)
     vf = lambda t: vmax * (1 - math.exp(-max(0.0, t - 0.08) / 0.75))
-    kont = plan_zmienny(vf, T, bias_fun=lambda v, t: 0.16 * max(0, 1 - v / 5))  # w rozpędzie stopa ląduje pod/za środkiem masy
+    kont = plan_zmienny(vf, T, kad=lambda v: 178 + 3.5 * v, duty=lambda v: 0.36 - 0.012 * v,
+                        bias_fun=lambda v, t: 0.14 * max(0.0, 1 - v / 5.5))  # w rozpędzie stopa ląduje pod/za środkiem masy
     plan = Plan(T, kont, lambda t: Vector((0, -vf(t), 0)), False)
     R = dict(RODZAJE['sprint']); R.update(lean=6, dz0=-0.06)
     c = Chod(nazwa, R, styl, plan, klatki, T, 0.15, petla=False); c.v_proj = None; c.opis = f'start z miejsca do {vmax:.1f} m/s, pochylenie atan(a/g)'
@@ -78,7 +83,8 @@ def przyspieszenie(nazwa, styl):
 def hamowanie(nazwa, styl):
     T = 1.1; klatki = 33; v0 = 6.0
     vf = lambda t: max(0.0, v0 * (1 - t / 0.75)) if t < 0.75 else 0.0
-    kont = plan_zmienny(vf, T, pierwsza='r', bias_fun=lambda v, t: -0.22 * min(1, v / 4) - 0.05)  # stopa daleko przed ciałem (hamowanie)
+    kont = plan_zmienny(vf, T, kad=lambda v: 170 + 4 * v, duty=lambda v: 0.55 - 0.03 * v, start_stoi=False,
+                        bias_fun=lambda v, t: -0.16 * min(1.0, v / 4) - 0.03)  # stopa daleko przed ciałem (hamowanie)
     plan = Plan(T, kont, lambda t: Vector((0, -vf(t), 0)), False)
     R = dict(RODZAJE['trucht']); R.update(lean=4, dz0=-0.09)
     c = Chod(nazwa, R, styl, plan, klatki, T, 0.2, petla=False); c.v_proj = None; c.opis = 'hamowanie 6→0 m/s, odchylenie tułowia, ugięte kolana'
