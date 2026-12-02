@@ -17,7 +17,7 @@
 import json, math, os, sys, glob, base64, hashlib
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 R = 300
-LIM_BUD = int(os.environ.get('LIM_BUD', 90)); LIM_DRZ = int(os.environ.get('LIM_DRZ', 150))
+LIM_BUD = int(os.environ.get('LIM_BUD', 75)); LIM_DRZ = int(os.environ.get('LIM_DRZ', 150))
 
 TYP_BUD = {  # 0 dom,1 blok,2 kościół,3 hala/przemysł/handel,4 garaż/gospodarczy,5 publiczny (szkoła, urząd),6 stodoła/rolniczy,7 kamienica/usługi,8 remiza,9 trybuna/stadion
     'house': 0, 'detached': 0, 'semidetached_house': 0, 'bungalow': 0, 'terrace': 7, 'farm': 0, 'cabin': 4, 'hut': 4,
@@ -197,7 +197,7 @@ def koduj(d):
             if k is not None: w.by(k)
             pts_w(w, p, q, last)
     poly_sec(d['las'], 2.5, 2, lambda it: {'broadleaved': 0, 'needleleaved': 1, 'mixed': 2}.get(it['g'], 2), 200)
-    poly_sec([u for u in d['uz'] if u['u'] in KL_UZ], 3, 2, lambda it: KL_UZ[it['u']], 500, 50)
+    poly_sec([u for u in d['uz'] if u['u'] in KL_UZ], 4, 2, lambda it: KL_UZ[it['u']], 700, 35)
     # ——— drogi ———
     dr = []
     for r in d['dr']:
@@ -205,11 +205,11 @@ def koduj(d):
         if k is None: continue
         if k == 4 and r['s'] in ('asphalt', 'paved', 'concrete'): k = 3
         for cz in clip_line(r['p']):
-            cz = dp(cz, 1.0)
+            cz = dp(cz, 1.6)
             if len(cz) >= 2: dr.append((k, cz))
     # łączenie: najpierw ważniejsze; ścieżki tylko blisko
-    dr = [x for x in dr if x[0] < 6 or min(math.hypot(p[0], p[1]) for p in x[1]) < 160]
-    dr.sort(key=lambda x: x[0]); dr = dr[:70]
+    dr = [x for x in dr if x[0] < 6 or min(math.hypot(p[0], p[1]) for p in x[1]) < 110]
+    dr.sort(key=lambda x: x[0]); dr = dr[:55]
     w.u(len(dr)); last = [0, 0]
     for k, p in dr: w.by(k); pts_w(w, p, 1, last)
     tory = []
@@ -257,7 +257,7 @@ def koduj(d):
         for cz in clip_line(o['p'], 220):
             cz = dp(cz, 1.0)
             if len(cz) >= 2: og.append((KL_OGR.get(o['b'], 0) * 4 + (1 if o.get('f') in ('chain_link', 'metal', 'railing') else 2 if o.get('f') in ('concrete', 'panel') else 3 if o.get('f') == 'wood' else 0), cz))
-    og.sort(key=lambda x: min(math.hypot(p[0], p[1]) for p in x[1])); og = og[:25]
+    og.sort(key=lambda x: min(math.hypot(p[0], p[1]) for p in x[1])); og = og[:15]
     w.u(len(og)); last = [0, 0]
     for k, p in og: w.by(k); pts_w(w, p, 1, last)
     poly_sec(d['woda'], 2, 2, None, 60, 15)
@@ -269,7 +269,7 @@ def koduj(d):
     rz = rz[:12]; w.u(len(rz)); last = [0, 0]
     for k, p in rz: w.by(k); pts_w(w, p, 2, last)
     poi = [(KL_POI[p['k']], p['p']) for p in d['poi'] if p['k'] in KL_POI and abs(p['p'][0]) <= R and abs(p['p'][1]) <= R]
-    poi.sort(key=lambda x: math.hypot(*x[1])); poi = poi[:40]
+    poi.sort(key=lambda x: math.hypot(*x[1])); poi = poi[:28]
     w.u(len(poi))
     for k, (x, z) in poi: w.by(k); w.s(round(x)); w.s(round(z))
     return bytes(w.b)
