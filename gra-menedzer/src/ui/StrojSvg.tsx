@@ -18,7 +18,8 @@ const DLUGI_L = "M21 9 L6 30 L2 62 L12 64 L17 40 L23 33 Z", DLUGI_P = "M79 9 L94
 const SPODENKI = "M24 81 L76 81 L79.5 109 L55 112 L50 97 L45 112 L20.5 109 Z";
 
 /** Komplet (koszulka + spodenki + getry) albo sama koszulka (`tylkoKoszulka`). Szerokość w px; wysokość wynika z proporcji. */
-export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl }: { kit: StrojRysunek; szer?: number; bramkarz?: boolean; tylkoKoszulka?: boolean; numer?: number | string; tyl?: boolean }) {
+export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor }: { kit: StrojRysunek; szer?: number; bramkarz?: boolean; tylkoKoszulka?: boolean; numer?: number | string; tyl?: boolean;
+  /** nazwisko na plecach (zawsze mieści się w całości) */ nazwisko?: string; /** naszywka ligi na rękawie */ naszywka?: { skrot: string; kolor: string }; /** napis sponsora na froncie */ sponsor?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const wz = (kit.wzorSvg ?? kit.wzor) as WzorStroju;
   const b = kit.baza, d = kit.dodatek;
@@ -31,6 +32,11 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl }
   const kontur = "rgba(0,0,0,0.38)";
   const clip = `k${uid}`, cien = `c${uid}`, cienS = `s${uid}`;
   const napis = jasny(b) ? "#151515" : "#ffffff";
+  const odcienCiemny = "rgba(0,0,0,0.45)";
+  // krój kołnierza stały dla kompletu (deterministyczny z kolorów): okrągły / V / polo; bramkarz — okrągły
+  const kolnierz: "okragly" | "V" | "polo" = bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgb(b).reduce((x, y) => x + y, 0) + rgb(d)[1] * 3) % 5];
+  const roznica = (x: string, y: string) => { const [r1, g1, b1] = rgb(x), [r2, g2, b2] = rgb(y); return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2); };
+  const kolorSponsora = wz === "jednolity" || wz === "rekaw" ? (roznica(d, b) > 200 ? d : napis) : napis;
   return (
     <Svg width={szer} height={(szer * wys) / 100} viewBox={`0 0 100 ${wys}`}>
       <Defs>
@@ -78,12 +84,48 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl }
         <Rect x={0} y={0} width={100} height={80} fill={`url(#${cien})`} />
       </G>
       <Path d={KORPUS} fill="none" stroke={kontur} strokeWidth={0.9} />
-      {/* kołnierz */}
-      {tyl ? <Path d="M36 5 Q50 12 64 5 L62.5 4 Q50 9.5 37.5 4 Z" fill={d} />
-        : bramkarz || (rgb(b)[0] + rgb(b)[1]) % 2 === 0
-          ? <Path d="M36 5 Q50 12 64 5 L60 4 Q50 17 40 4 Z" fill={d} stroke={kontur} strokeWidth={0.5} />
-          : <Path d="M35 5 L44 4.5 L50 14 L56 4.5 L65 5 L50 19 Z" fill={d} stroke={kontur} strokeWidth={0.5} />}
-      {numer != null && numer !== "" ? <SvgText x={50} y={tyl ? 56 : 40} fontSize={tyl ? 34 : 14} fontWeight="900" fill={napis} stroke={jasny(b) ? "none" : "rgba(0,0,0,0.35)"} strokeWidth={0.6} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{String(numer)}</SvgText> : null}
+      {/* kołnierz: okrągły / V / polo (stały dla kompletu) — czyste, proste kształty */}
+      {tyl ? (
+        <Path d="M36 5 Q50 12 64 5 L65.2 6.4 Q50 14.2 34.8 6.4 Z" fill={d} />
+      ) : kolnierz === "V" ? (
+        <>
+          <Path d="M38.5 5 L50 16 L61.5 5 Q50 3.2 38.5 5 Z" fill={odcienCiemny} />
+          <Path d="M36 5 L50 19.5 L64 5 L61.2 5 L50 15.6 L38.8 5 Z" fill={d} />
+        </>
+      ) : kolnierz === "polo" ? (
+        <>
+          <Path d="M36 5 Q50 12 64 5 Q50 2.6 36 5 Z" fill={odcienCiemny} />
+          <Rect x={48.6} y={10} width={2.8} height={11} fill={d} opacity={0.9} />
+          <Path d="M50 10.5 L35 4.2 L37.5 13.5 Z" fill={d} stroke={kontur} strokeWidth={0.4} />
+          <Path d="M50 10.5 L65 4.2 L62.5 13.5 Z" fill={d} stroke={kontur} strokeWidth={0.4} />
+          <Rect x={49.4} y={14} width={1.2} height={1.2} fill={b} /><Rect x={49.4} y={17.5} width={1.2} height={1.2} fill={b} />
+        </>
+      ) : (
+        <>
+          <Path d="M36 5 Q50 12 64 5 Q50 2.6 36 5 Z" fill={odcienCiemny} />
+          <Path d="M36 5 Q50 12 64 5 L65.5 6.6 Q50 15.2 34.5 6.6 Z" fill={d} />
+        </>
+      )}
+      {/* naszywka ligi na lewym rękawie (tarcza w kolorach ligi, wkomponowana w rękaw: obrót, cień, połysk) */}
+      {naszywka && !tyl ? (
+        <G transform={bramkarz ? "translate(12.5 23) rotate(-38)" : "translate(13.2 23.4) rotate(-42)"}>
+          <Path d="M-4.6 -4.4 L4.6 -4.4 L4.6 0.6 Q4.6 4.2 0 6.2 Q-4.6 4.2 -4.6 0.6 Z" fill="#000" opacity={0.28} transform="translate(0.7 0.8)" />
+          <Path d="M-4.6 -4.4 L4.6 -4.4 L4.6 0.6 Q4.6 4.2 0 6.2 Q-4.6 4.2 -4.6 0.6 Z" fill={naszywka.kolor} stroke="#ffffff" strokeWidth={0.9} />
+          <Path d="M-3.8 -3.6 L3.8 -3.6 L3.8 -1.2 L-3.8 0.4 Z" fill="#ffffff" opacity={0.22} />
+          <SvgText x={0} y={naszywka.skrot.length > 2 ? 2 : 2.4} fontSize={naszywka.skrot.length > 2 ? 3.6 : 4.6} fontWeight="900" fill="#ffffff" textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{naszywka.skrot}</SvgText>
+        </G>
+      ) : null}
+      {/* sponsor na froncie — kolor dobrany do stroju (drugi kolor, gdy czytelny; inaczej biel/czerń) */}
+      {sponsor && !tyl ? (
+        <SvgText x={50} y={47} fontSize={sponsor.length > 9 ? 7 : 9} fontWeight="900" fill={kolorSponsora} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif"
+          {...(sponsor.length * (sponsor.length > 9 ? 4.6 : 5.9) > 46 ? { textLength: 46, lengthAdjust: "spacingAndGlyphs" } : {})}>{sponsor.toUpperCase()}</SvgText>
+      ) : null}
+      {/* nazwisko na plecach — zawsze w całości: ściśnięte do szerokości pleców */}
+      {tyl && nazwisko ? (
+        <SvgText x={50} y={24} fontSize={8.6} fontWeight="900" fill={napis} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif" letterSpacing={0.4}
+          {...(nazwisko.length * 6.3 > 46 ? { textLength: 46, lengthAdjust: "spacingAndGlyphs" } : {})}>{nazwisko.toUpperCase()}</SvgText>
+      ) : null}
+      {numer != null && numer !== "" ? <SvgText x={50} y={tyl ? (nazwisko ? 58 : 54) : 40} fontSize={tyl ? 30 : 14} fontWeight="900" fill={napis} stroke={jasny(b) ? "none" : "rgba(0,0,0,0.35)"} strokeWidth={0.6} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{String(numer)}</SvgText> : null}
       {!tylkoKoszulka && (
         <>
           {/* spodenki */}

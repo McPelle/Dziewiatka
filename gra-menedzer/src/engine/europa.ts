@@ -110,7 +110,6 @@ function symulujFinal(s: StanGry, k: EuroKlub): { wynik: string; awans: boolean 
   return { wynik: r.tekst, awans: r.zwyciezca === "dom" };
 }
 
-// Premie (zł) — rosną z fazą, LM płaci najwięcej.
 // R168: premie UEFA 2025–2027 (rozdział przychodów UEFA; kwoty w euro przeliczone po ok. 4,25 zł):
 // faza ligowa — udział LM 18,62 mln €, LE 4,31 mln €, LK 3,17 mln €; wygrana 2,1 mln / 0,45 mln / 0,4 mln €,
 // remis 0,7 mln / 0,15 mln / 0,133 mln €; faza pucharowa — LM: 1/8 11 mln, ćwierćfinał 12,5, półfinał 15, finał 18,5
@@ -248,7 +247,7 @@ export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } 
     const zaTriumf = nagrodaEtapu(e.rozgrywki, etap, undefined, true); s.kluby[s.mojKlub].kasa += zaTriumf; // premia UEFA za triumf
     s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.1);
     s.zarzad = Math.min(100, s.zarzad + 25);
-    wiadomosc(s, `🏆🌍 ZDOBYLIŚCIE ${NAZWA_ROZGRYWEK[e.rozgrywki].toUpperCase()}! Finał z ${narzKlubu(klubR.nazwa)} wygrany ${mecz.wynik} — historyczny triumf i ${zl(nagroda)} premii!`);
+    wiadomosc(s, `🏆🌍 ZDOBYLIŚCIE ${NAZWA_ROZGRYWEK[e.rozgrywki].toUpperCase()}! Finał z ${narzKlubu(klubR.nazwa)} wygrany ${mecz.wynik} — historyczny triumf i ${zl(zaTriumf)} premii UEFA za zwycięstwo!`);
     s.historia.push({ sezon: s.sezon, liga: NAZWA_ROZG[e.rozgrywki], miejsce: 1, wynik: "mistrz" });
     return { rozegrano: true, wynik: mecz.wynik };
   }

@@ -189,7 +189,7 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
 }
 
 /** Rodzaje sytuacji strzeleckich z gry: [nazwa, udział, xG]. Średnie xG ≈ 0,12 — jak w realnych statystykach. */
-const SYTUACJE: [string, number, number][] = [["dalekie", 0.34, 0.035], ["pole", 0.44, 0.11], ["samnasam", 0.12, 0.38], ["glowka", 0.1, 0.09]];
+const SYTUACJE: [string, number, number][] = [["dalekie", 0.34, 0.035], ["pole", 0.45, 0.11], ["samnasam", 0.12, 0.38], ["glowka", 0.09, 0.09]];
 const SR_XG = SYTUACJE.reduce((a, [, p, x]) => a + p * x, 0);
 
 function wybierzZ(s: StanGry, ids: string[], waga: (z: Zawodnik) => number): Zawodnik | undefined {
@@ -230,6 +230,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (m.min === 121 && m.polowa === 4 && m.dolDog?.[1]) m.komentarz.unshift({ min: "120'", typ: "info", tekst: `⏱ Doliczone w dogrywce: ${m.dolDog[1]} min.` }); }
   // zaległe zmiany AI po kontuzji (zawodnik opatrzony na murawie, zmiana minutę później)
   if (m.zmianyAIPo?.length) { const teraz = m.zmianyAIPo.filter((x) => x.min <= m.min); m.zmianyAIPo = m.zmianyAIPo.filter((x) => x.min > m.min); for (const x of teraz) { const z = x.sd === "dom" ? m.dom : m.gosc; if (z.naBoisku.includes(x.id)) zmienAI(s, m, z, x.id, "kontuzja"); } }
+  planyLive(s, m, minTxt);
   const [lD, lG] = tempoGoli(s, m);
   let gol = false;
   // trybuny: race, rzucanie przedmiotów, wtargnięcia, bójki — zależnie od ochrony (mecz u siebie) i kibiców
@@ -423,7 +424,28 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   } else {
     // ——— akcja bez strzału: strata, aut, rożny, spalony ———
     const r = Math.random();
-    if (r < 0.1) { m.staty.rozne[i]++; sek.push({ x: X(100), y: szansa(0.5) ? 0 : 100, nosnik: wykonawca(s, atak, "rozne")?.id, zdarzenie: "rozny" }); sek.push({ x: X(92), y: los(40, 60), h: 2.5 }); sek.push({ x: X(78), y: los(30, 70) }); }
+    if (r < 0.1) {
+      m.staty.rozne[i]++;
+      const wr = wykonawca(s, atak, "rozne"); const ta = atak.klubId === s.mojKlub ? s.taktyka.sfg : undefined, tb = obr.klubId === s.mojKlub ? s.taktyka.sfg : undefined;
+      sek.push({ x: X(100), y: szansa(0.5) ? 0 : 100, nosnik: wr?.id, zdarzenie: "rozny" });
+      // rzut rożny: wykonawca + główki (gra głową, skoczność) vs obrona rywala i bramkarz (przedpole, chwytanie); wariant i krycie
+      const glowkarz = wybierzZ(s, atak.naBoisku.filter((x) => x !== wr?.id), (z) => (z.poz === "BR" ? 0 : z.poz === "POM" ? 0.6 : 1.5) * Math.max(5, uMix(z, [["glow", 0.6], ["skocz", 0.4]])) ** 2);
+      const obronca = wybierzZ(s, obr.naBoisku, (z) => (z.poz === "OBR" ? 2 : z.poz === "BR" ? 0 : 0.5) * Math.max(5, uMix(z, [["glow", 0.6], ["skocz", 0.4]])));
+      const gk = bramkarz(s, obr);
+      let f = 1 + (uMix(glowkarz, [["glow", 0.6], ["skocz", 0.4]]) - uMix(obronca, [["glow", 0.5], ["skocz", 0.3], ["kryc", 0.2]])) / 40 + (u(wr, "rozne") - uMix(gk, [["przed", 0.6], ["chwyt", 0.4]])) / 60;
+      if (ta?.rozne === "krotko") f *= 0.7; else if (ta?.rozne === "daleki") f *= 1.05; else if (ta?.rozne === "bliski") f *= 1 + (u(wr, "rozne") - 55) / 150;
+      if (tb?.obronaRoznych === "strefowe") f *= 0.95; else if (tb?.obronaRoznych === "indywidualne") f *= 1 - (u(obronca, "kryc") - 50) / 200;
+      const pG = Math.max(0.006, Math.min(0.06, 0.022 * f));
+      if (glowkarz && Math.random() < pG * 1.8) {
+        m.staty.strz[i]++; m.staty.xg[i] += pG;
+        sek.push({ x: X(los(88, 94)), y: los(40, 60), h: 2.4, nosnik: glowkarz.id, zdarzenie: "strzal" });
+        if (Math.random() < 0.55) {
+          m.staty.celne[i]++;
+          zapiszGol(s, m, atak, strona, glowkarz.id, wr?.id, "gol", minZap, minTxt, `⚽ GOL po rzucie rożnym! ${nz(s, glowkarz.id)} wygrywa pojedynek w powietrzu${wr ? ` (dośrodkowanie: ${nz(s, wr.id)})` : ""}`);
+          sek.push({ x: X(100), y: wBramce(), h: 2.2, hk: los(0.4, 2), nosnik: glowkarz.id, zdarzenie: "gol" }); gol = true;
+        } else { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.2); sek.push({ x: X(99), y: wBramce(), h: 2, hk: los(0.5, 2), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: `Rożny — ${nz(s, glowkarz.id)} główkuje, ${gk ? nz(s, gk.id) : "bramkarz"} broni!` }); }
+      } else { sek.push({ x: X(92), y: los(40, 60), h: 2.5 }); sek.push({ x: X(78), y: los(30, 70) }); }
+    }
     else if (r < 0.1 + 0.06 * (m.var ? 1 : bledySpalonego(s, m.poziom)?.odgwizdany ?? 1)) { m.staty.spalone[i]++; sek.push({ x: X(los(80, 88)), y: los(30, 70), nosnik: nosnik(["NAP"]), zdarzenie: "spalony" }); }
     else if (r < 0.3) sek.push({ x: X(los(40, 75)), y: szansa(0.5) ? 0 : 100, zdarzenie: "aut" });
     else sek.push({ x: X(los(55, 75)), y: los(15, 85), nosnik: nosnik(["POM", "NAP"]) });
@@ -566,6 +588,25 @@ function ocenyKoncowe(s: StanGry, m: MeczLive) {
     }
 }
 
+/** Plany na wynik drużyny gracza (Taktyka → Plany): po danej minucie przy prowadzeniu / przegrywaniu sztab sam zmienia
+ *  nastawienie, tempo i formację (raz na zmianę sytuacji). */
+function planyLive(s: StanGry, m: MeczLive, minTxt: string) {
+  if (m.polowa < 2 && m.min < 60) return;
+  const ja = m.moja === "dom" ? m.dom : m.gosc;
+  const roz = m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd;
+  const p = planNaWynik(s, roz, m.min);
+  const klucz = p ? (roz > 0 ? "prow" : "przeg") : "";
+  const st = m as MeczLive & { planAkt?: string };
+  if (!p || st.planAkt === klucz) { if (!p) st.planAkt = undefined; return; }
+  st.planAkt = klucz;
+  const zm: string[] = [];
+  if (p.nastawienie && p.nastawienie !== ja.nastawienie) { ja.nastawienie = p.nastawienie; zm.push(`nastawienie: ${p.nastawienie}`); }
+  if (p.formacja && FORMACJE[p.formacja] && p.formacja !== ja.formacja && ja.naBoisku.length >= 10) { ja.formacja = p.formacja; zm.push(`ustawienie ${p.formacja}`); }
+  if (p.graNaCzas && roz > 0) zm.push("gra na czas");
+  if (zm.length) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: `📋 Plan „${roz > 0 ? "prowadzimy" : "przegrywamy"}” wchodzi w życie — ${zm.join(", ")}.` });
+}
+void NAST_MN;
+
 /** Minuta po polsku, z doliczonym czasem (45+2', 90+4') i dogrywką (105', 120'). */
 export function tekstMinuty(m: MeczLive): string {
   if (m.karne) return "karne";
@@ -580,7 +621,7 @@ export const wynikKarnych = (m: MeczLive) => m.karne ? [m.karne.d.filter(Boolean
 
 function startKarnych(s: StanGry, m: MeczLive, powod: string) {
   const kolejka = (z: ZespolLive) => z.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean)
-    .sort((a, b) => (b.poz === "BR" ? -50 : 0) + at(b, "str") + (b.cechy?.includes("egzekutor") ? 8 : 0) - ((a.poz === "BR" ? -50 : 0) + at(a, "str") + (a.cechy?.includes("egzekutor") ? 8 : 0))).map((z) => z.id);
+    .sort((a, b) => (b.poz === "BR" ? -50 : 0) + uMix(b, [["karne", 0.6], ["opan", 0.2], ["presja", 0.2]]) + (b.cechy?.includes("egzekutor") ? 8 : 0) - ((a.poz === "BR" ? -50 : 0) + uMix(a, [["karne", 0.6], ["opan", 0.2], ["presja", 0.2]]) + (a.cechy?.includes("egzekutor") ? 8 : 0))).map((z) => z.id);
   const wykD = kolejka(m.dom), wykG = kolejka(m.gosc);
   // pierwszy w kolejce własny wykonawca karnych (ustawiony przez trenera)
   for (const [z, l] of [[m.dom, wykD], [m.gosc, wykG]] as const) { const w = z.klubId === s.mojKlub ? s.wykonawcy?.karne : undefined; if (w && l.includes(w)) { l.splice(l.indexOf(w), 1); l.unshift(w); } }
@@ -602,7 +643,7 @@ function krokKarnych(s: StanGry, m: MeczLive) {
   const wid = lista[nr % Math.max(1, lista.length)];
   const wyk = s.zawodnicy[wid], gk = bramkarz(s, kolejD ? m.gosc : m.dom);
   const presja = nr >= 4 ? 0.05 : 0; // piąta seria i dalej — nogi miękną
-  const p = Math.max(0.55, Math.min(0.9, 0.76 + (at(wyk, "str") - at(gk, "br")) / 300 + (wyk?.cechy?.includes("egzekutor") ? 0.05 : 0) - presja));
+  const p = Math.max(0.5, Math.min(0.92, 0.76 + (uMix(wyk, [["karne", 0.55], ["opan", 0.2], ["presja", 0.25]]) - uMix(gk, [["ref", 0.5], ["jeden", 0.5]])) / 220 + (wyk?.cechy?.includes("egzekutor") ? 0.05 : 0) - presja * (1.5 - u(wyk, "presja") / 100)));
   const r = Math.random(), gol = r < p, obrona = !gol && r < p + (1 - p) * 0.6;
   (kolejD ? k.d : k.g).push(gol);
   const nazwa = s.kluby[(kolejD ? m.dom : m.gosc).klubId].nazwa;
