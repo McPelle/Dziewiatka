@@ -787,11 +787,11 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             if (n && !sg.prow) {
               const wysoko = pilka.position.y > 1.1;
               const brK = s.zawodnicy[kId ?? ""]?.poz === "BR" && Math.abs(n.g.position.x) > DL / 2 - 8; // bramkarz: wyrzut ręką (krótko) albo wykop
-              n.poza = wysoko ? "glowka" : sg.strzal ? "strzal" : (si > 0 && segs[si - 1].p.zdarzenie === "aut") || (brK && sg.a.distanceTo(sg.b) < 30) ? "aut" : brK ? "strzal" : "podanie"; n.pozaT = sg.strzal || brK ? 0.55 : 0.45;
+              n.poza = wysoko ? "glowka" : sg.strzal ? "strzal" : (si > 0 && segs[si - 1].p.zdarzenie === "aut") || (brK && sg.a.distanceTo(sg.b) < 30) ? "aut" : brK ? "strzal" : "podanie"; n.pozaT = sg.strzal || brK ? 0.62 : 0.5;
               if (brK && sg.a.distanceTo(sg.b) >= 30) sg.h = Math.max(sg.h, 6); // wykop bramkarza — wysoka piłka
               const lew = stylPostaci(n)?.lewonozny; if (sg.strzal || sg.h > 0.6) sg.krec = lew ? 1 : -1; // podkręcenie wg nogi (prawa — do środka w lewo)
               // zamach: piłka rusza dopiero w chwili kontaktu stopy (głowy / rąk przy aucie) w klipie
-              sg.zamach = n.g.position.distanceTo(pilka.position) < 3 ? (n.poza === "strzal" ? 0.3 : n.poza === "glowka" ? 0.16 : n.poza === "aut" ? 0.42 : 0.24) : 0;
+              sg.zamach = n.g.position.distanceTo(pilka.position) < 3 ? (n.poza === "strzal" ? 0.43 : n.poza === "glowka" ? 0.33 : n.poza === "aut" ? 0.5 : 0.4) : 0; // chwile kontaktu zmierzone w klipach (Blender: max. prędkość stopy/głowy)
             } else sg.zamach = 0;
             sg.tt = 0;
           }
