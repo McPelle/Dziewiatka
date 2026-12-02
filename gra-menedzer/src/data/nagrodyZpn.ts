@@ -1,0 +1,206 @@
+// Nagrody i trofea WOJEWÓDZKICH związków piłki nożnej (ZPN) i ich podokręgów — dane, nie kod.
+// 16 województw: 10 dostępnych w grze (uzupełnione wg źródeł) + 6 przygotowanych do uzupełnienia (status „do-uzupelnienia”).
+// Każdy wpis ma `pewnosc` i `zrodla` (URL). Czego nie potwierdzono — nie wpisujemy (silnik daje wtedy sam TYTUŁ, bez nagrody rzeczowej/pieniędzy).
+// Jak dodać województwo: skopiuj blok „mazowieckie”, ustaw `kod` (KodZpn z engine/zpn.ts, gdy region trafi do gry) i uzupełnij pola.
+import type { FormaNagrody, Pewnosc, Zrodlo } from "./nagrodyCentralne";
+
+export type SzczebelReg = "IV" | "V" | "OKR" | "A" | "B" | "C";
+
+/** Nagroda za 1. miejsce w lidze regionalnej (IV liga → klasa C). */
+export interface NagrodaLigiZpn {
+  szczebel: SzczebelReg[];
+  /** Ograniczenie do podokręgu (regex na nazwę podokręgu/grupy, np. „Zabrze”) — brak = cały ZPN. */
+  podokreg?: string;
+  nazwa: string;
+  forma: FormaNagrody;
+  model3d: string | null;
+  medale?: boolean;
+  /** Voucher/bon sponsora (zł) — tylko kwota potwierdzona. */
+  voucher?: number;
+  /** Osobny puchar za awans (np. Podokręg Zabrze). */
+  pucharZaAwans?: boolean;
+  kiedy?: string;
+  pewnosc: Pewnosc;
+  zrodla: Zrodlo[];
+}
+/** Puchar Polski na szczeblu ZPN (etap wojewódzki). Kwoty PZPN — data/nagrodyCentralne.ts (PREMIE_PP_CENTRALNY), chyba że ZPN podaje własne. */
+export interface PucharWojZpn {
+  nazwa: string;
+  model3d: string;
+  trofeumOpis: string;
+  medaleZwyciezca?: number | true;
+  medaleFinalista?: number | true;
+  pucharFinalista?: boolean;
+  premiaZwyciezca?: number;
+  premiaFinalista?: number;
+  premiaPolfinalista?: number;
+  inneFinalista?: string;
+  pewnosc: Pewnosc;
+  zrodla: Zrodlo[];
+}
+/** Puchar Polski na szczeblu podokręgu (etap I). */
+export interface PucharPodokreguZpn {
+  /** regex na nazwę podokręgu gracza; „.*” = wszystkie podokręgi ZPN. */
+  wzor: string;
+  nazwa: string;
+  model3d?: string;
+  premiaZwyciezca?: number;
+  premiaFinalista?: number;
+  medale?: boolean;
+  pucharDlaFinalisty?: boolean;
+  opis: string;
+  pewnosc: Pewnosc;
+  zrodla: Zrodlo[];
+}
+export interface SuperpucharZpn { nazwa: string; model3d: string; medale?: boolean; opis: string; pewnosc: Pewnosc; zrodla: Zrodlo[] }
+export interface PlebiscytZpn {
+  nazwa: string;
+  organizator: string;
+  kategorie: ("pilkarz" | "trener")[];
+  /** „woj” — cały region (wszystkie szczeble z klubami regionu); „podokreg” — tylko kluby z podokręgu (wzor) i ligi regionalne. */
+  zasieg: "woj" | "podokreg";
+  wzorPodokregu?: string;
+  /** Plebiscyt z osobnymi kategoriami dla lig (np. IV i V liga, okręgowa, A, B). */
+  perLiga?: boolean;
+  kiedy: string;
+  pewnosc: Pewnosc;
+  zrodla: Zrodlo[];
+}
+export interface NagrodyZpn {
+  woj: string;
+  zpn: string;
+  /** KodZpn z engine/zpn.ts — gdy województwo jest w grze. */
+  kod?: "MZPN" | "POM" | "ZZPN" | "KP" | "WM" | "POD" | "LUB" | "OPO" | "DOL" | "SLA";
+  status: "uzupelnione" | "czesciowe" | "do-uzupelnienia";
+  ligi: NagrodaLigiZpn[];
+  pucharWoj?: PucharWojZpn;
+  podokregi?: PucharPodokreguZpn[];
+  superpuchar?: SuperpucharZpn;
+  plebiscyty?: PlebiscytZpn[];
+  uwagi?: string;
+}
+
+const brak = (woj: string, zpn: string): NagrodyZpn => ({ woj, zpn, status: "do-uzupelnienia", ligi: [], uwagi: "Województwo poza grą — dane do uzupełnienia (regulamin PP ZPN § nagrody, relacje z dekoracji lig, plebiscyty)." });
+
+export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
+  pomorskie: {
+    woj: "pomorskie", zpn: "Pomorski ZPN", kod: "POM", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Puchar Polski Pomorskiego ZPN", model3d: "pp_pomorskie", trofeumOpis: "Puchar (wygląd nieustalony — model zaprojektowany, bez logo).",
+      medaleZwyciezca: 25, medaleFinalista: 25, premiaPolfinalista: 1_500, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://storage.sbmsvc.com/pomorski-zpn/documents/2._Regulamin_rozgrywek_w_pi%C5%82k%C4%99_no%C5%BCn%C4%85_o_Puchar_Polski_Pomorskiego_ZPN_na_sezon__2VhuzIX.pdf", opis: "Regulamin PP Pomorskiego ZPN 2026/27, art. 15" }] },
+    uwagi: "Regulamin rozgrywek mistrzowskich 2026/27 nie przewiduje pucharów za ligi; relacji z dekoracji nie znaleziono.",
+  },
+  "kujawsko-pomorskie": {
+    woj: "kujawsko-pomorskie", zpn: "Kujawsko-Pomorski ZPN", kod: "KP", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Puchar Polski na szczeblu K-PZPN", model3d: "pp_kujawsko-pomorskie", trofeumOpis: "Puchar przechodni + puchar na własność; finalista — osobny puchar dla finalisty.",
+      medaleZwyciezca: 25, medaleFinalista: 25, pucharFinalista: true, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://kpzpn.pl/wp-content/uploads/2026/06/Rozgrywki-o-Puchar-Polski.pdf", opis: "Regulamin PP K-PZPN 2026/27, pkt 12" },
+        { url: "https://kpzpn.pl/2026/06/10/chemik-moderator-bydgoszcz-triumfatorem-pucharu-polski-na-szczeblu-k-pzpn/", opis: "Finał 2025/26 (zdjęcie pucharów; dodatkowo nagrody Wojewody 10 000 / 4 000 zł — jednorazowo)" }] },
+    uwagi: "Ligi: załącznik 7 (awanse/spadki) nie mówi o pucharach; brak relacji z dekoracji.",
+  },
+  malopolskie: {
+    woj: "małopolskie", zpn: "Małopolski ZPN", kod: "MZPN", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Superscore Małopolski Puchar Polski", model3d: "pp_malopolskie", trofeumOpis: "Puchar (wygląd nieustalony — model zaprojektowany).", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://malopolskizpn.pl/wp-content/uploads/2026/06/2026_06_11-Komunikat-Wydzial-Gier-nr-22-2025-2026-Malopolska.pdf", opis: "Komunikat WG MZPN nr 22 (finał 10.06.2026)" }] },
+    podokregi: [{ wzor: "Limanow", nazwa: "Travelisland Puchar Polski Podokręgu Limanowa", medale: true, opis: "Puchar, medale i nagrody dla finalistów; wręcza prezes MZPN.", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://powiat.limanowski.pl/blog/za-nami-final-travelisland-pucharu-polski-sezonu-2025-2026-podokreg-limanowa/", opis: "Finał 3.09.2025" }] }],
+    plebiscyty: [
+      { nazwa: "Plebiscyt na Najlepszego Piłkarza i Trenera Małopolski", organizator: "Małopolski ZPN (Gala Piłkarska MZPN, Pałac Krzysztofory)", kategorie: ["pilkarz", "trener"], zasieg: "woj", kiedy: "luty (za poprzedni rok)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://www.radiokrakow.pl/aktualnosci/sport/angel-rodado-zwyciezcc-plebiscytu", opis: "XXX edycja — A. Rodado (Wisła) i D. Kroczek (Cracovia)" }, { url: "https://www.radiokrakow.pl/aktualnosci/krakow/xxvii-plebiscyt-na-najlepszego-pilkarza-i-trenera-malopolski-2021", opis: "XXVII edycja" }] },
+      { nazwa: "Plebiscyt na Najlepszego Piłkarza i Trenera Ziemi Limanowskiej", organizator: "Starostwo Powiatowe w Limanowej / Podokręg Limanowa", kategorie: ["pilkarz", "trener"], zasieg: "podokreg", wzorPodokregu: "Limanow", perLiga: true, kiedy: "styczeń (za poprzedni sezon)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://powiat.limanowski.pl/blog/podsumowanie-28-plebiscytu-na-najlepszego-pilkarza-i-trenera-ziemi-limanowskiej/?print=pdf", opis: "28. edycja, gala 24.01.2026; kategorie: IV i V liga, okręgowa, klasa A, klasa B" }] },
+    ],
+  },
+  zachodniopomorskie: {
+    woj: "zachodniopomorskie", zpn: "Zachodniopomorski ZPN", kod: "ZZPN", status: "do-uzupelnienia",
+    ligi: [],
+    pucharWoj: { nazwa: "Puchar Polski na szczeblu ZZPN", model3d: "pp_zachodniopomorskie", trofeumOpis: "Wygląd i nagrody rzeczowe nieustalone (model zaprojektowany). Nagroda PZPN dla zdobywcy wg regulaminu PP.", pewnosc: "brak-danych",
+      zrodla: [{ url: "https://zzpn.pl/images/WGiE/regulaminy/2026_2027/REGULAMIN_ROZGRYWEK_O_PUCHAR_POLSKI_2026__2027_v1.pdf", opis: "Regulamin PP ZZPN 2026/27 (format)" }] },
+    uwagi: "Nie znaleziono relacji z dekoracji lig ani opisu trofeów.",
+  },
+  "warminsko-mazurskie": {
+    woj: "warmińsko-mazurskie", zpn: "Warmińsko-Mazurski ZPN", kod: "WM", status: "do-uzupelnienia",
+    ligi: [],
+    pucharWoj: { nazwa: "Wojewódzki Puchar Polski WMZPN", model3d: "pp_warminsko-mazurskie", trofeumOpis: "Wygląd nieustalony (model zaprojektowany).", pewnosc: "brak-danych", zrodla: [{ url: "https://wmzpn.pl/?p=36841", opis: "Artykuł historyczny o finałach WPP" }] },
+  },
+  podlaskie: {
+    woj: "podlaskie", zpn: "Podlaski ZPN", kod: "POD", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Wojewódzki Puchar Polski Podlaskiego ZPN", model3d: "pp_podlaskie", trofeumOpis: "Puchar Podlaskiego ZPN (szampański, ażurowe uchwyty „S”, czarna podstawa — ocena zdjęcia z finału 2026).",
+      medaleZwyciezca: true, medaleFinalista: true, premiaZwyciezca: 50_000, premiaFinalista: 20_000, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://podlaskizpn.org/wp-content/uploads/2026/07/Regulamin-rozgrywek-Pucharu-Polski-na-sezon-2026-2027-poprawkiRakowski-.pdf", opis: "Regulamin PP Podlaskiego ZPN 2026/27 § 1 (50 000 / 20 000 zł od PZPN)" },
+        { url: "https://podlaskizpn.org/index.php/2026/05/28/wigry-suwalki-z-pucharem-polski-na-podlasiu-efektowny-triumf-nad-rezerwami-jagiellonii/", opis: "Finał 27.05.2026 (zdjęcie)" }] },
+    uwagi: "Regulamin rozgrywek 2026/27 nie przewiduje pucharów za ligi.",
+  },
+  lubuskie: {
+    woj: "lubuskie", zpn: "Lubuski ZPN", kod: "LUB", status: "uzupelnione",
+    ligi: [
+      { szczebel: ["IV"], nazwa: "Puchar za zwycięstwo w KEEZA IV lidze", forma: "puchar", model3d: "liga_lubuska", voucher: 3_000, kiedy: "na inauguracji kolejnego sezonu (sierpień)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://lubuskizpn.pl/aktualnosci/wyroznione/odra-bytom-odrz-piast-karnin-i-promien-zary-z-pucharami-za-awans/", opis: "Odra Bytom Odrz. — puchar i voucher KEEZA (zdjęcie)" }] },
+      { szczebel: ["OKR"], nazwa: "Pamiątkowy puchar dla zwycięzcy KEEZA Klasy Okręgowej", forma: "puchar", model3d: "zpn", kiedy: "na inauguracji kolejnego sezonu", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://lubuskizpn.pl/aktualnosci/wyroznione/odra-bytom-odrz-piast-karnin-i-promien-zary-z-pucharami-za-awans/", opis: "Piast Karnin, Promień Żary" }] },
+      { szczebel: ["A", "B"], nazwa: "Puchar dla zwycięzcy grupy (KEEZA Klasa A / B)", forma: "puchar", model3d: "zpn", kiedy: "na inauguracji kolejnego sezonu (puchar i voucher sponsora)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://lubuskizpn.pl/aktualnosci/wyroznione/puchary-za-wygranie-ligi-wreczone-3/", opis: "Puchary za wygranie ligi" }, { url: "https://lubuskizpn.pl/aktualnosci/wyroznione/puchary-za-wygranie-ligi-wreczone-4/", opis: "j.w." }] },
+    ],
+    pucharWoj: { nazwa: "STS Puchar Polski na szczeblu Lubuskiego ZPN", model3d: "pp_lubuskie", trofeumOpis: "Duży lustrzany złoty puchar z płaskimi uchwytami-„płetwami” (ocena zdjęcia z finału 2026). Finalista bez pucharu.",
+      medaleZwyciezca: true, medaleFinalista: true, premiaZwyciezca: 40_000, premiaFinalista: 10_000, inneFinalista: "komplet strojów sportowych", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-Pucharu-Polski-LZPN-Edycja-2026-27.pdf", opis: "Regulamin PP LZPN 2026/27 § 13 (środki PZPN)" },
+        { url: "https://lubuskizpn.pl/aktualnosci/wyroznione/final-sts-pucharu-polski-na-szczeblu-lubuskiego-zpn-w-obiektywie/", opis: "Finał 27.05.2026 (zdjęcia)" }] },
+    podokregi: [{ wzor: ".*", nazwa: "Puchar Polski na szczeblu podokręgu", model3d: "zpn", opis: "Pamiątkowe puchary, wręcza przewodniczący podokręgu (np. Żagań, Nowa Sól).", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://lubuskizpn.pl/aktualnosci/wyroznione/budowlani-gozdnica-obronili-puchar-polski-na-szczeblu-podokregu-zagan/", opis: "Podokręg Żagań, finał 20.05.2026" }] }],
+    uwagi: "Klasa C — brak danych.",
+  },
+  opolskie: {
+    woj: "opolskie", zpn: "Opolski ZPN", kod: "OPO", status: "do-uzupelnienia",
+    ligi: [],
+    pucharWoj: { nazwa: "Wojewódzki Puchar Polski OZPN", model3d: "pp_opolskie", trofeumOpis: "Wygląd nieustalony (model zaprojektowany).", pewnosc: "brak-danych", zrodla: [] },
+    uwagi: "Strona ozpn.opole.pl niedostępna podczas zbierania danych.",
+  },
+  dolnoslaskie: {
+    woj: "dolnośląskie", zpn: "Dolnośląski ZPN", kod: "DOL", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "JAXAN Dolnośląski Puchar Polski", model3d: "pp_dolnoslaskie", trofeumOpis: "Wysoki złoty kielich o fasetowanych ściankach (ocena zdjęcia z finału 27.05.2026); medale dla zawodników.",
+      medaleZwyciezca: true, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://dzpn.pl/2026/05/27/jaxan-dolnoslaski-puchar-polski-w-rekach-gornika-polkowice/", opis: "Finał w Bolesławcu, czek PZPN 50 000 zł" }] },
+    podokregi: [{ wzor: ".*", nazwa: "Okręgowy Puchar Polski (strefa)", model3d: "zpn", medale: true, opis: "Złote puchary katalogowe z tabliczką „Zwycięzca Okręgowego Pucharu Polski Strefa …” i medale na beżowo-złotej wstążce.", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://dzpn.pl/2026/05/21/final-dolnoslaskiego-pucharu-polski-juz-w-srode-27-maja/", opis: "Puchary okręgowe (strefy Legnica, Wałbrzych)" }] }],
+    superpuchar: { nazwa: "Superpuchar Dolnego Śląska", model3d: "superpuchar_dol", medale: true, opis: "Mistrz IV ligi kontra zdobywca Dolnośląskiego PP; patera w prostokątnej ramie, medale dla zawodników (2026: Barycz Sułów).", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://dzpn.pl/2026/07/25/super-barycz-sulow-superpuchar-zostaje-nad-stawami-milickimi/", opis: "Superpuchar 25.07.2026 (zdjęcie)" }] },
+    uwagi: "Dekoracje lig (IV liga i niżej) — brak relacji.",
+  },
+  slaskie: {
+    woj: "śląskie", zpn: "Śląski ZPN", kod: "SLA", status: "czesciowe",
+    ligi: [
+      { szczebel: ["A", "B", "C"], podokreg: "Zabrze", nazwa: "Puchar Podokręgu Zabrze za mistrzostwo klasy", forma: "puchar", model3d: "zpn", pucharZaAwans: true, kiedy: "sierpień, przed meczami nowego sezonu", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://slzpn.pl/mistrzostwa-i-awanse-gratulujemy-klubom-podokregu-zabrze/", opis: "Puchary za mistrzostwo A, B, C i osobne za awans" }] },
+      { szczebel: ["A"], podokreg: "Katowice", nazwa: "Puchar zwycięzcy ligi — gala zakończenia sezonu Podokręgu Katowice", forma: "puchar", model3d: "zpn", medale: true, kiedy: "czerwiec, gala zakończenia sezonu", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://slzpn.pl/pilkarskie-zakonczenie-sezonu-w-podokregu-katowice-za-nami/", opis: "Puchar dla drużyny i medale dla zawodników" }] },
+      { szczebel: ["A", "B"], podokreg: "Rybnik", nazwa: "Dekoracja zwycięzców rozgrywek — „Piłkarskie Święto” Podokręgu Rybnik", forma: "puchar", model3d: "zpn", medale: true, kiedy: "czerwiec", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://slzpn.pl/ks-decor-belk-zdobywca-poltent-pucharu-polski-na-szczeblu-podokregu-rybnik-sl-zpn/", opis: "Puchary, medale, dyplomy i vouchery" }] },
+    ],
+    pucharWoj: { nazwa: "Poltent Puchar Polski na szczeblu Śląskiego ZPN", model3d: "pp_slaskie", trofeumOpis: "Wygląd pucharu wojewódzkiego nieustalony (model zaprojektowany); nagrody finansowe wg uchwały PZPN.", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://slzpn.pl/wp-content/uploads/2026/07/REGULAMIN-Puchar-Polski-2026_2027.pdf", opis: "Regulamin PP Śl. ZPN 2026/27" }] },
+    podokregi: [
+      { wzor: "Rybnik", nazwa: "Poltent Puchar Polski na szczeblu Podokręgu Rybnik", model3d: "wegiel", premiaZwyciezca: 2_500, premiaFinalista: 1_500, medale: true, opis: "Przechodni puchar wykonany z węgla (obrońca dostaje replikę); złote medale na żółto-niebieskiej wstążce; vouchery.", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://slzpn.pl/ks-decor-belk-zdobywca-poltent-pucharu-polski-na-szczeblu-podokregu-rybnik-sl-zpn/", opis: "Finał 2026 (zdjęcia)" }] },
+      { wzor: ".*", nazwa: "Poltent Puchar Polski na szczeblu podokręgu", model3d: "zpn", premiaZwyciezca: 2_500, premiaFinalista: 1_500, medale: true, pucharDlaFinalisty: true, opis: "Pamiątkowe medale, puchary i vouchery dla obu finalistów (wręcza prezes podokręgu).", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://slzpn.pl/wp-content/uploads/2025/06/Regulamin_Pucharu_Polski_mezczyzn_2025_2026.pdf", opis: "2 500 / 1 500 zł (Śl. ZPN)" }, { url: "https://slzpn.pl/gks-szombierki-z-pucharem-polski/", opis: "Podokręg Bytom 2026" }] },
+    ],
+  },
+  // —— województwa spoza gry: struktura gotowa, dane do uzupełnienia ——
+  mazowieckie: brak("mazowieckie", "Mazowiecki ZPN"),
+  wielkopolskie: brak("wielkopolskie", "Wielkopolski ZPN"),
+  lodzkie: brak("łódzkie", "Łódzki ZPN"),
+  lubelskie: brak("lubelskie", "Lubelski ZPN"),
+  podkarpackie: brak("podkarpackie", "Podkarpacki ZPN"),
+  swietokrzyskie: brak("świętokrzyskie", "Świętokrzyski ZPN"),
+};
+
+/** Wpis ZPN po kodzie z engine/zpn.ts. */
+export function nagrodyZpnKod(kod: string | undefined): NagrodyZpn | undefined {
+  if (!kod) return undefined;
+  return Object.values(NAGRODY_ZPN).find((n) => n.kod === kod);
+}

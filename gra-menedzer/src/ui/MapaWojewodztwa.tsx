@@ -477,6 +477,8 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
             </View>))}
         </View>
 
+        {/* winieta: przyciemnione brzegi kadru (głębia, czytelność przycisków) */}
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, ...web({ backgroundImage: "radial-gradient(130% 105% at 50% 48%, rgba(4,9,18,0) 58%, rgba(4,9,18,0.6) 100%)", boxShadow: "inset 0 0 24px rgba(0,0,0,0.55)" }) }} />
         {/* kompas i skala */}
         <View pointerEvents="none" style={{ position: "absolute", left: 10, top: 10, width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(8,15,28,0.8)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)" }}>
           <Text style={{ color: akcent, fontSize: 9, fontWeight: "900", marginBottom: -2 }}>▲</Text>

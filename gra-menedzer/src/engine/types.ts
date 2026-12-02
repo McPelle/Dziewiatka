@@ -127,6 +127,7 @@ export interface Zawodnik {
   wypozyczenieDo?: number; // sezon, po którym wraca do klubu macierzystego
   pensjaPelna?: number; // pełna pensja na czas wypożyczenia (do przywrócenia po powrocie)
   doplataMacierzystego?: number; // zł/kolejkę, które klub macierzysty dopłaca za wypożyczonego (gdy biedniejszy nie daje rady)
+  nagrody?: WpisNagrody[]; // nagrody indywidualne i medale (engine/nagrody.ts)
   zgranie?: number; // chemia/zgranie z drużyną 0–100 (nowy transfer startuje nisko, rośnie z meczami); brak = zgrany skład (C3)
   pochodzenie?: string; // miasto pochodzenia (wychowankowie akademii — miasto z województwa klubu) (B2)
 }
@@ -329,6 +330,37 @@ export interface Historia {
   wynik: "awans" | "spadek" | "utrzymanie" | "mistrz";
   puchar?: "region" | "glowny"; // zdobyty puchar w tym sezonie
   wyroznienia?: string[]; // indywidualne nagrody Twoich zawodników (król strzelców, jedenastka itd.)
+}
+
+/** Trofeum zespołowe w historii klubu / gablocie trenera (engine/nagrody.ts; katalog i źródła: data/nagrodyCentralne.ts, data/nagrodyZpn.ts). */
+export interface WpisTrofeum {
+  sezon: number;          // sezon (rok jesieni, np. 2026 = 2026/27)
+  kod: string;            // kod katalogowy (np. „ekstraklasa-1”, „pp-zdobywca”, „zpn-liga”)
+  nazwa: string;          // nazwa trofeum / tytułu
+  rozgrywki: string;      // liga / puchar
+  klub: string;           // nazwa klubu w chwili zdobycia
+  model3d?: string | null; // model z trofea.glb (null = medale / sam tytuł)
+  forma?: string;         // puchar | statuetka | patera | medale | tytul
+  miejsce?: number;
+  medal?: "zloty" | "srebrny" | "brazowy";
+  premia?: number;
+  pewnosc?: string;       // potwierdzone | prawdopodobne | brak-danych (forma nagrody)
+  trener?: string;
+  juniorzy?: boolean;
+}
+/** Nagroda indywidualna (Galeria Sław, profil zawodnika, kariera trenera). */
+export interface WpisNagrody {
+  sezon: number;
+  kod: string;
+  nazwa: string;
+  kto: string;            // imię i nazwisko (zawodnik / trener) albo nazwa drużyny
+  zawodnikId?: string;
+  klub?: string;
+  poz?: string;
+  rozgrywki?: string;
+  opis?: string;
+  miesiac?: string;       // nagrody miesięczne: „październik 2026”
+  moj?: boolean;          // klub gracza
 }
 
 /** Najlepsza jedenastka kolejki (liczona po każdej kolejce dla Twojej ligi). */
@@ -573,6 +605,12 @@ export interface StanGry {
   treningAuto?: boolean; // true = sztab (asystent) sam dobiera fokus treningu co tydzień
   mlodziezoweWystepy?: number; // ile kolejek w sezonie wystawiłeś młodzieżowca U-21 w pierwszym składzie
   zaleglosc?: number; // przełożone mecze do odrobienia w środtygodniu — kumulują zmęczenie w kolejnej kolejce
+  trofeaKlubow?: Record<string, WpisTrofeum[]>; // historia trofeów wszystkich klubów świata gry (od wprowadzenia systemu nagród)
+  trofeaTrenera?: WpisTrofeum[]; // gablota kariery trenera (trofea zdobyte z prowadzonymi klubami)
+  galeriaSlaw?: WpisNagrody[]; // nagrody indywidualne (Gala Ekstraklasy, miesięczne, plebiscyty) — Galeria Sław
+  nagrodyTrenera?: WpisNagrody[]; // nagrody indywidualne trenera (Trener Sezonu, Trener Roku)
+  miesiacLigi?: Record<string, { sezon: number; snap: Record<string, number>; ostatni: string }>; // migawki do nagród miesięcznych lig centralnych
+  plebiscytRok?: number; // rok, za który rozstrzygnięto plebiscyt „Piłki Nożnej”
   miesiacSnapshot?: Record<string, number>; // migawka dorobku zawodników do wyboru Zawodnika Miesiąca
   kapitan: string | null; // id kapitana
   sponsorzy: Sponsor[]; // sponsorzy klubu gracza (główny, techniczny, stadionowy)

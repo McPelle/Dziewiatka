@@ -48,6 +48,7 @@ import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka } f
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
+import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
 import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
@@ -1181,7 +1182,8 @@ export function zagrajKolejke(s: StanGry) {
     if (czasNaKadre(s, dk)) przerwaNaKadre(s, dk);
   }
   { const half = Math.ceil(ileKolejek(s) / 2); if (r === 1 || r === half) rynekAI(s); else if (oknoOtwarte(s)) rynekAI(s, 0.35); } // żywy rynek AI przez całe okno (lato/zima)
-  if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc
+  if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc (wyróżnienie klubowe)
+  nagrodyMiesieczne(s, r, ileKolejek(s)); // Piłkarz/Młodzieżowiec Miesiąca Ekstraklasy, Piłkarz Miesiąca 1. Ligi — wg miesięcy kalendarza
   if (r > 0 && r % 5 === 4) szatnia(s); // wydarzenia w szatni
   { const half = Math.ceil(ileKolejek(s) / 2); if (r === half - 1) dynamiczneCele(s); } // zarząd podnosi cel po 1. części sezonu
   { const gralem = mojaL.terminarz[r]?.some(([a, b]) => a === s.mojKlub || b === s.mojKlub); // licznik występów młodzieżowca
@@ -1688,8 +1690,11 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
   const zwyc = aWin ? A : B, przeg = aWin ? B : A;
   const wynik = r.tekst;
   const sedzia = obsadaMeczu(s, 1, los(0.6, 1.4), { cupPolski: true }).glowny;
-  zwyc.kasa += 1_500_000; przeg.kasa += 700_000; // nagrody PZPN
+  // Superpuchar: PZPN nie przewiduje nagród finansowych (weszlo.com, 2026) — tylko trofeum (patera), data/nagrodyCentralne.ts.
   s.superpuchar = { sezon: s.sezon, zwyciezca: zwyc.nazwa, przegrany: przeg.nazwa, wynik };
+  // Zdobywca PP (gdy losowany awaryjnie — nikt nie zapisał trofeum) i Superpuchar w historii trofeów klubów.
+  if (!(s.trofeaKlubow?.[ppId] ?? []).some((t) => t.sezon === s.sezon && t.kod === "pp-zdobywca") && ppId !== mistrzId) trofeumPucharu(s, "glowny", ppId);
+  trofeumPucharu(s, "superpuchar", zwyc.id, przeg.id, s.sezon + 1);
   const udzial = mistrzId === s.mojKlub || ppId === s.mojKlub;
   wiadomosc(s, `🏆 Superpuchar Polski ${s.sezon}: ${A.nazwa} ${wynik} ${B.nazwa} — trofeum dla ${dopKlubu(zwyc.nazwa)} (sędzia: ${sedzia}).${udzial ? (zwyc.id === s.mojKlub ? " Zdobyliście Superpuchar Polski! 🎉" : " Zabrakło trofeum.") : ""}`);
   if (udzial && zwyc.id === s.mojKlub) s.zarzad = Math.min(100, s.zarzad + 2);
@@ -2398,6 +2403,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const mojaNazwa = s.kluby[s.mojKlub].nazwa;
   const pucharWynik = s.puchar?.zdobywcaGlowny === s.mojKlub || s.puchar?.zdobywcaGlowny === mojaNazwa ? "glowny" : s.puchar?.zdobywcaRegion === s.mojKlub || s.puchar?.zdobywcaRegion === mojaNazwa ? "region" : undefined;
   const moiLaury: string[] = [];
+  { const mojeTrofea = trofeaKoncaSezonu(s, tabele); for (const t of mojeTrofea) if (!s.zwolniony) wiadomosc(s, `🏆 Do gabloty: ${t.nazwa} (${t.rozgrywki}, ${sezonNagrody(s.sezon)})${t.medal ? ` — ${t.medal === "zloty" ? "złote" : t.medal === "srebrny" ? "srebrne" : "brązowe"} medale dla zawodników` : ""}.`); }
   const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury };
   if (!s.zwolniony) s.historia.push(wpisHist); // SIL-043: zwolniony trener nie dopisuje sezonu klubu do swojej historii
   { const tw = trenerOtwarty(s); if (tw) { if (mojeMiejsce === 1) tw.tytuly++; if (nowyPoziom < mojPoziom) tw.awanse++; if (nowyPoziom > mojPoziom) tw.spadki++; } }
@@ -2453,92 +2459,11 @@ function nowySezonWlasciwy(s: StanGry) {
       wiadomosc(s, `🎯 Długofalowy cel zarządu: ${cd.opis} — zostało ${cd.doSezonu - s.sezon} sezon(y).`);
     }
   }
-  // Nagrody indywidualne (z zakończonego sezonu, przed resetem statystyk).
-  const zawLigi = ligaMoja.kluby.flatMap((kid) => s.kluby[kid].zawodnicy.map((id) => s.zawodnicy[id]));
-  const krol = [...zawLigi].sort((a, b) => b.gole - a.gole)[0];
-  if (krol && krol.gole > 0) {
-    wiadomosc(s, `🏅 Król strzelców ${stara}: ${krol.imie} ${krol.nazwisko} (${krol.gole} goli).`);
-    if (krol.klubId === s.mojKlub) { krol.morale = Math.min(100, krol.morale + 8); s.zarzad = Math.min(100, s.zarzad + 3); moiLaury.push(`🏅 Król strzelców (${krol.gole} g.): ${krol.imie} ${krol.nazwisko}`); }
-  }
-  const krolAsyst = [...zawLigi].sort((a, b) => b.asysty - a.asysty)[0];
-  if (krolAsyst && krolAsyst.asysty > 0) {
-    wiadomosc(s, `🅰 Król asyst ${stara}: ${krolAsyst.imie} ${krolAsyst.nazwisko} (${krolAsyst.asysty} asyst).`);
-    if (krolAsyst.klubId === s.mojKlub) { krolAsyst.morale = Math.min(100, krolAsyst.morale + 6); moiLaury.push(`🅰 Król asyst (${krolAsyst.asysty}): ${krolAsyst.imie} ${krolAsyst.nazwisko}`); }
-  }
-  const ocena = (z: Zawodnik) => z.umiej + z.gole * 0.8 + z.asysty * 0.6 + z.czysteKonta * 0.7 + Math.min(z.mecze, 20) * 0.2;
-  const ranking = [...zawLigi].sort((a, b) => ocena(b) - ocena(a));
-  const najlepszy = ranking[0];
-  if (najlepszy) {
-    // Plebiscyt na Piłkarza Roku: podium z 3 najlepszych.
-    const podium = ranking.slice(0, 3).map((z, i) => `${i + 1}. ${z.imie} ${z.nazwisko} (${s.kluby[z.klubId!]?.nazwa ?? "?"})`);
-    wiadomosc(s, `🏆 Piłkarz Roku ${stara}: ${najlepszy.imie} ${najlepszy.nazwisko} (${s.kluby[najlepszy.klubId!].nazwa}). Podium plebiscytu: ${podium.join(" · ")}.`);
-    if (najlepszy.klubId === s.mojKlub) { najlepszy.morale = Math.min(100, najlepszy.morale + 6); moiLaury.push(`🏆 Piłkarz Roku ligi: ${najlepszy.imie} ${najlepszy.nazwisko}`); }
-  }
-  // Najlepszy bramkarz — najwięcej czystych kont.
-  const bramkarz = [...zawLigi].filter((z) => z.poz === "BR").sort((a, b) => b.czysteKonta - a.czysteKonta || ocena(b) - ocena(a))[0];
-  if (bramkarz && bramkarz.czysteKonta > 0) {
-    wiadomosc(s, `🧤 Najlepszy bramkarz ${stara}: ${bramkarz.imie} ${bramkarz.nazwisko} (${bramkarz.czysteKonta} czystych kont).`);
-    if (bramkarz.klubId === s.mojKlub) { bramkarz.morale = Math.min(100, bramkarz.morale + 6); moiLaury.push(`🧤 Najlepszy bramkarz (${bramkarz.czysteKonta} cz.k.): ${bramkarz.imie} ${bramkarz.nazwisko}`); }
-  }
-  // Piłkarz Roku województwa — plebiscyt regionalny z całej piramidy wojewódzkiej (IV liga → klasa B; I–III liga to szczebel centralny).
-  {
-    const woj = (s.sciezka || "").split(" — ")[0].trim() || "regionu";
-    const regZaw = s.ligi.flatMap((l) => l.kluby)
-      .filter((kid) => (s.kluby[kid]?.poziom ?? 0) >= 4)
-      .flatMap((kid) => s.kluby[kid].zawodnicy.map((id) => s.zawodnicy[id])).filter(Boolean);
-    const best = [...regZaw].sort((a, b) => ocena(b) - ocena(a))[0];
-    if (best && (best.gole > 0 || best.asysty > 0 || best.mecze >= 10)) {
-      wiadomosc(s, `🏅 Piłkarz Roku województwa (${woj}) ${stara}: ${best.imie} ${best.nazwisko} (${s.kluby[best.klubId!]?.nazwa ?? "?"}) — plebiscyt ${zpnGracza(s).dop} i „${mediaRegionu(s).gazeta}”.`);
-      if (best.klubId === s.mojKlub) { best.morale = Math.min(100, best.morale + 8); s.zarzad = Math.min(100, s.zarzad + 3); moiLaury.push(`🏅 Piłkarz Roku województwa: ${best.imie} ${best.nazwisko}`); }
-    }
-    // Drużyna Sezonu województwa — najlepsza jedenastka (1-4-4-2) z całej piramidy wojewódzkiej (IV liga → klasa B).
-    const regNa = (poz: Zawodnik["poz"], ile: number) => regZaw.filter((z) => z.poz === poz && z.mecze >= 8).sort((a, b) => ocena(b) - ocena(a)).slice(0, ile);
-    const druzynaWoj = [...regNa("BR", 1), ...regNa("OBR", 4), ...regNa("POM", 4), ...regNa("NAP", 2)];
-    if (druzynaWoj.length === 11) {
-      wiadomosc(s, `🗺 Drużyna Sezonu województwa (${woj}) ${stara}: ${druzynaWoj.map((z) => z.nazwisko).join(", ")} — wybór ${zpnGracza(s).dop} (relacja: ${mediaRegionu(s).tv}).`);
-      const moiWoj = druzynaWoj.filter((z) => z.klubId === s.mojKlub);
-      for (const z of moiWoj) z.morale = Math.min(100, z.morale + 6); // nobilitacja — pewność siebie na start nowego sezonu
-      if (moiWoj.length) { s.zarzad = Math.min(100, s.zarzad + 2); moiLaury.push(`🗺 Drużyna Sezonu województwa: ${moiWoj.map((z) => z.nazwisko).join(", ")}`); }
-    }
-  }
-  // Najlepszy obrońca — OBR z drużyny o najlepszej obronie, wysoka ocena.
+  // Nagrody indywidualne (z zakończonego sezonu, przed resetem statystyk) — tylko realne: Gala Ekstraklasy, król strzelców ligi,
+  // plebiscyty regionalne potwierdzone w danych ZPN (engine/nagrody.ts, data/nagrodyCentralne.ts, data/nagrodyZpn.ts).
   const tabMoja = tabelaLigi(s, ligaMoja);
-  const bsKlubu: Record<string, number> = {};
-  const maxBs = Math.max(1, ...tabMoja.map((w) => w.bs));
-  tabMoja.forEach((w) => (bsKlubu[w.klubId] = w.bs));
-  const obronca = [...zawLigi].filter((z) => z.poz === "OBR" && z.mecze > 0)
-    .sort((a, b) => (ocena(b) + (maxBs - (bsKlubu[b.klubId!] ?? maxBs)) / maxBs * 12) - (ocena(a) + (maxBs - (bsKlubu[a.klubId!] ?? maxBs)) / maxBs * 12))[0];
-  if (obronca) {
-    wiadomosc(s, `🛡 Najlepszy obrońca ${stara}: ${obronca.imie} ${obronca.nazwisko} (${s.kluby[obronca.klubId!].nazwa}).`);
-    if (obronca.klubId === s.mojKlub) { obronca.morale = Math.min(100, obronca.morale + 6); moiLaury.push(`🛡 Najlepszy obrońca: ${obronca.imie} ${obronca.nazwisko}`); }
-  }
-  // Jedenastka sezonu (1 BR, 4 OBR, 4 POM, 2 NAP) — najlepsi na pozycji.
-  const najlepsiNa = (poz: Zawodnik["poz"], ile: number) => zawLigi.filter((z) => z.poz === poz).sort((a, b) => ocena(b) - ocena(a)).slice(0, ile);
-  const XI = [...najlepsiNa("BR", 1), ...najlepsiNa("OBR", 4), ...najlepsiNa("POM", 4), ...najlepsiNa("NAP", 2)];
-  if (XI.length === 11) {
-    wiadomosc(s, `⭐ Jedenastka sezonu (${stara}): ${XI.map((z) => z.nazwisko).join(", ")}.`);
-    for (const z of XI) if (z.klubId === s.mojKlub) z.morale = Math.min(100, z.morale + 4);
-    const moiXI = XI.filter((z) => z.klubId === s.mojKlub);
-    if (moiXI.length) moiLaury.push(`⭐ Jedenastka sezonu: ${moiXI.map((z) => z.nazwisko).join(", ")}`);
-  }
-  // Odkrycie Sezonu — najlepszy młodzieżowiec (U-21) z dorobkiem minut.
-  const minMeczy = Math.max(3, Math.round(ligaMoja.terminarz.length * 0.4));
-  const odkrycie = [...zawLigi].filter((z) => z.wiek <= 21 && z.mecze >= minMeczy).sort((a, b) => ocena(b) - ocena(a))[0];
-  if (odkrycie) {
-    wiadomosc(s, `🌟 Odkrycie Sezonu (${stara}): ${odkrycie.imie} ${odkrycie.nazwisko} (${odkrycie.wiek} l., ${s.kluby[odkrycie.klubId!].nazwa}).`);
-    if (odkrycie.klubId === s.mojKlub) { odkrycie.morale = Math.min(100, odkrycie.morale + 8); odkrycie.potencjal = Math.min(99, odkrycie.potencjal + 1); s.zarzad = Math.min(100, s.zarzad + 2); moiLaury.push(`🌟 Odkrycie Sezonu: ${odkrycie.imie} ${odkrycie.nazwisko} (${odkrycie.wiek} l.)`); }
-  }
-  // Trener Sezonu — największe przebicie miejsca w tabeli względem oczekiwań (renoma).
-  {
-    const oczek = [...tabMoja].sort((a, b) => (s.kluby[b.klubId].renoma ?? 0) - (s.kluby[a.klubId].renoma ?? 0)).map((w) => w.klubId);
-    const przebicie = (kid: string) => oczek.indexOf(kid) - tabMoja.findIndex((w) => w.klubId === kid); // + = lepiej niż oczekiwano
-    const najlepszyTrener = [...tabMoja].map((w) => w.klubId).sort((a, b) => przebicie(b) - przebicie(a))[0];
-    if (najlepszyTrener && przebicie(najlepszyTrener) > 0) {
-      const mojT = najlepszyTrener === s.mojKlub;
-      wiadomosc(s, `🎖 Trener Sezonu (${stara}): ${mojT ? s.trener : "szkoleniowiec " + s.kluby[najlepszyTrener].nazwa} — wynik ponad oczekiwania (+${przebicie(najlepszyTrener)} miejsc).`);
-      if (mojT) { s.zarzad = Math.min(100, s.zarzad + 6); moiLaury.push(`🎖 Trener Sezonu (+${przebicie(najlepszyTrener)} miejsc ponad oczekiwania)`); }
-    }
-  }
+  moiLaury.push(...nagrodyIndywidualneSezonu(s, ligaMoja, tabMoja));
+  if (moiLaury.length) s.zarzad = Math.min(100, s.zarzad + Math.min(6, moiLaury.length * 2));
   // Rekordy klubu (trwałe): najlepsze miejsce (wg szczebla→miejsce), najwięcej punktów, król strzelców klubu.
   {
     s.rekordy ??= {};

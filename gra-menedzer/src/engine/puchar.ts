@@ -16,6 +16,8 @@ import { odlegloscDrogowa, odlegloscMiast } from "../data/miasta";
 import type { Klub, Puchar, StanGry, Wynik } from "./types";
 import { zpnSciezki, zpnZnany } from "./zpn";
 import { regPP, gra, planEtapuI, kwotaOkregu, dogrywkaPP, warstwaKlubu, klasaPP, dobrowolny } from "./ppZpn";
+import { premiaOdpadniecieCentralny, premiePodokregu, premiePucharuWoj, trofeumPucharu } from "./nagrody";
+import { PREMIE_PP_CENTRALNY } from "../data/nagrodyCentralne";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
 // Poziomy 5+ (IV liga i niżej) grają najpierw wojewódzki (regionalny) Puchar Polski — nazwa zależna od regionu.
@@ -140,10 +142,14 @@ export function pelnaDrabinka(s: StanGry): string[] {
   return amator ? [...nazwyRegion(s)] : NAZWY_GLOWNY.slice(startCentralny(s, s.mojKlub));
 }
 
-// Nagrody za rundę (zł) — rosną z fazą. Indeks = numer rundy.
-const NAGRODA_REGION_GL = [1_000, 2_000, 4_000, 10_000];
-const nagrodaRegion = (s: StanGry, r: number) => { const w = ileWstepnych(s); return r < w ? [300, 500, 700, 1000, 1500][r] ?? 500 : NAGRODA_REGION_GL[Math.min(r - w, 3)]; };
-const NAGRODA_GLOWNY = [10_000, 20_000, 50_000, 120_000, 300_000, 700_000, 5_000_000];
+// Nagrody finansowe wg regulaminów (data/nagrodyCentralne.ts, data/nagrodyZpn.ts): STS PP — za etap, na którym klub odpadł
+// (15/45/90/190/380 tys., finalista 1 mln, zdobywca 5 mln zł netto); PP ZPN — dla zdobywcy i finalisty (kwoty PZPN lub ZPN),
+// półfinalistów (Pomorski ZPN), finalistów etapu podokręgu (Śl. ZPN). Za samo przejście rundy nikt nie płaci.
+/** Czy ostatnia runda etapu I to finał podokręgu (z podokręgu wychodzi jedna drużyna). */
+function finalPodokregu(s: StanGry, p: Puchar): boolean {
+  const r = regPP(s); const ok = (p as Puchar & { okreg?: string }).okreg;
+  return p.faza === "regionalny" && r.etapI === "podokreg" && !!ok && kwotaOkregu(r, ok) === 1 && ileWstepnych(s) > 0 && p.runda === ileWstepnych(s) - 1;
+}
 
 // Drużyny spoza lig — w realiach ZPN do Pucharu Polski na szczeblu wojewódzkim może zgłosić się zespół, który nie gra
 // w żadnej lidze (orlikowa ekipa, oldboje, drużyna zakładowa, świeżo założony klub) — tylko tam, gdzie regulamin PP ZPN dopuszcza niezrzeszonych.
@@ -483,8 +489,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   const ich = uSiebie ? w.gg : w.gd;
   const awans = moje > ich;
 
-  const nagroda = p.faza === "regionalny" ? nagrodaRegion(s, p.runda) : NAGRODA_GLOWNY[Math.min(p.runda, NAGRODA_GLOWNY.length - 1)];
-  s.kluby[s.mojKlub].kasa += nagroda;
+  let nagroda = 0; // premie wg regulaminów — liczone niżej (odpadnięcie / finał / zdobycie)
   const rywalNazwa = s.kluby[rywalId].nazwa;
   const wynikTekst = karneTxt ? `${moje - (awans ? 1 : 0)}:${ich - (awans ? 0 : 1)}${dogrywka ? " po dogr." : ""}${karneTxt}` : `${moje}:${ich}${dogrywka ? " po dogr." : ""}`;
   if (!p.sciezka) p.sciezka = [];
@@ -509,23 +514,29 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
 
   if (!awans) {
     if (p.faza === "regionalny") {
-      const n = nazwyFazy.length;
-      if (p.runda === n - 1) { s.kluby[s.mojKlub].kasa += 25_000; wiadomosc(s, `🥈 Finalista Pucharu Polski na szczeblu ZPN — nagroda PZPN 25 000 zł.`); }
-      else if (p.runda === n - 2 && zpnSciezki(s.sciezka).kod === "POM") { s.kluby[s.mojKlub].kasa += 1_500; wiadomosc(s, "Półfinalista Pucharu Polski Pomorskiego ZPN — nagroda 1 500 zł."); }
+      const n = nazwyFazy.length; const pw = premiePucharuWoj(s);
+      if (p.runda === n - 1) { nagroda = pw.finalista; wiadomosc(s, `🥈 Finalista ${pucharRegion(s).gen} — nagroda ${zl(pw.finalista)} (środki PZPN)${pw.inneFinalista ? ` + ${pw.inneFinalista}` : ""}.`); }
+      else if (p.runda === n - 2 && pw.polfinalista) { nagroda = pw.polfinalista; wiadomosc(s, `Półfinalista ${pucharRegion(s).gen} — nagroda ${zl(pw.polfinalista)} (regulamin ZPN).`); }
+      else if (finalPodokregu(s, p)) { const pp = premiePodokregu(s); if (pp?.finalista) { nagroda = pp.finalista; wiadomosc(s, `🥈 Finalista — ${pp.nazwa}: nagroda ${zl(pp.finalista)}.`); } trofeumPucharu(s, "podokreg", rywalId, s.mojKlub); }
+    } else {
+      nagroda = p.runda >= NAZWY_GLOWNY.length - 1 ? PREMIE_PP_CENTRALNY.finalista : premiaOdpadniecieCentralny(p.runda);
     }
+    s.kluby[s.mojKlub].kasa += nagroda;
     if (p.runda >= nazwyFazy.length - 1) { // SIL-045: przegrany finał — trofeum dla rywala
       p.zdobywcaAI = rywalId;
       if (p.faza === "regionalny") p.zdobywcaRegion = rywalId; else p.zdobywcaGlowny = rywalId;
+      trofeumPucharu(s, p.faza === "regionalny" ? "region" : "glowny", rywalId, s.mojKlub);
     }
     p.fazaGry = p.faza as "regionalny" | "glowny"; p.rundaAI = p.runda + 1;
     p.faza = "odpadl";
-    wiadomosc(s, `Puchar: odpadliście z ${rywalNazwa} (${wynikTekst}) w rundzie „${nazwa}". Premia ${zl(nagroda)}.`);
+    wiadomosc(s, `Puchar: odpadliście z ${rywalNazwa} (${wynikTekst}) w rundzie „${nazwa}".${nagroda > 0 ? ` Nagroda ${p.fazaGry === "glowny" ? "PZPN (regulamin PP)" : "regulaminowa"}: ${zl(nagroda)}.` : ""}`);
     return { rozegrano: true, wynik: w, awans: false, nazwa };
   }
 
   // awans
   const ostatnia = p.runda >= nazwyFazy.length - 1;
-  wiadomosc(s, `Puchar: ${wynikTekst} z ${rywalNazwa} — awans z rundy „${nazwa}"! Premia ${zl(nagroda)}.`);
+  wiadomosc(s, `Puchar: ${wynikTekst} z ${rywalNazwa} — awans z rundy „${nazwa}"!`);
+  if (finalPodokregu(s, p)) { const pp = premiePodokregu(s); const t = trofeumPucharu(s, "podokreg", s.mojKlub, rywalId); if (pp?.zwyciezca) s.kluby[s.mojKlub].kasa += pp.zwyciezca; wiadomosc(s, `🏆 ${t?.nazwa ?? "Puchar Polski na szczeblu podokręgu"} — zdobyty!${pp?.zwyciezca ? ` Nagroda ${zl(pp.zwyciezca)}.` : ""} Teraz etap wojewódzki.`); }
   s.zarzad = Math.min(100, s.zarzad + (p.faza === "glowny" ? 4 : 2));
 
   if (!ostatnia) {
@@ -539,9 +550,11 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     p.zdobywcaRegion = s.mojKlub;
     p.faza = "kwalifikacja";
     s.kwalifikacjaPP = s.sezon + 1;
-    s.kluby[s.mojKlub].kasa += 50_000;
+    const pw = premiePucharuWoj(s);
+    s.kluby[s.mojKlub].kasa += pw.zwyciezca;
     s.zarzad = Math.min(100, s.zarzad + 8);
-    wiadomosc(s, `🏆 Zdobyliście ${pucharRegion(s).nom}! Nagroda PZPN 50 000 zł. W przyszłym sezonie gracie w STS Pucharze Polski na szczeblu centralnym (od I rundy, zawsze u siebie) — z szansą na kluby Ekstraklasy i I ligi.`);
+    const tr = trofeumPucharu(s, "region", s.mojKlub, rywalId);
+    wiadomosc(s, `🏆 Zdobyliście ${tr?.nazwa ?? pucharRegion(s).nom}! Nagroda ${zl(pw.zwyciezca)} (środki PZPN)${tr?.medal ? ", medale dla zawodników" : ""}. W przyszłym sezonie gracie w STS Pucharze Polski na szczeblu centralnym (od I rundy, zawsze u siebie) — z szansą na kluby Ekstraklasy i I ligi.`);
     s.historia.push({ sezon: s.sezon, liga: pucharRegion(s).nom, miejsce: 1, wynik: "mistrz" });
     return { rozegrano: true, wynik: w, awans: true, nazwa: `Zdobywca ${pucharRegion(s).gen}` };
   } else {
@@ -549,7 +562,8 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     p.faza = "zdobyty";
     wiadomosc(s, `🏆🏆 ZDOBYLIŚCIE PUCHAR POLSKI! Historyczny sukces — zagracie w europejskich pucharach (eliminacje Ligi Europy UEFA)!`);
     s.zarzad = Math.min(100, s.zarzad + 20);
-    s.kluby[s.mojKlub].kasa += 3_000_000;
+    s.kluby[s.mojKlub].kasa += PREMIE_PP_CENTRALNY.zdobywca; // 5 000 000 zł netto (regulamin PP, pkt 14.3 h)
+    trofeumPucharu(s, "glowny", s.mojKlub, rywalId);
     s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.08);
     s.historia.push({ sezon: s.sezon, liga: "STS Puchar Polski", miejsce: 1, wynik: "mistrz" });
     return { rozegrano: true, wynik: w, awans: true, nazwa: "Zdobywca STS Pucharu Polski" };
@@ -581,6 +595,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
   if (zw.length === 1) {
     const z = zw[0]; p.zdobywcaAI = z;
     if (p.fazaGry === "regionalny") p.zdobywcaRegion = z; else p.zdobywcaGlowny = z;
+    { const f = pary[0] ? (pary[0].dom === z ? pary[0].gosc : pary[0].dom) : undefined; trofeumPucharu(s, p.fazaGry === "regionalny" ? "region" : "glowny", z, f); }
     wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"}: finał ${pary[0] ? `${s.kluby[pary[0].dom]?.nazwa} — ${s.kluby[pary[0].gosc]?.nazwa} ${pary[0].wynik}` : ""}. Trofeum zdobywa ${s.kluby[z]?.nazwa}${p.fazaGry === "regionalny" ? " — w przyszłym sezonie zagra w STS Pucharze Polski na szczeblu centralnym" : " — przepustka do europejskich pucharów"}.`);
   } else wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"} — ${nazwa}: rozegrano ${pary.length} ${pary.length === 1 ? "mecz" : "mecze"}, w grze zostało ${zw.length} drużyn (zakładka Puchary).`);
   return true;
