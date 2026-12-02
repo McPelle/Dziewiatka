@@ -1,3 +1,4 @@
+import { zapewnijDna } from "../engine/dna";
 import { zasiejRejestr } from "../engine/rejestrTransferow";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
@@ -183,7 +184,8 @@ function przygotuj(s: StanGry): StanGry {
   krok("trenerzy", () => trenerzyGenerowaniNizej(s)); // od III ligi w dół trenerzy wygenerowani
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
-  krok("kontrakty", () => aktualizujTypyKontraktow(s)); // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
+  krok("kontrakty", () => aktualizujTypyKontraktow(s));
+  krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   return s;
 }
 

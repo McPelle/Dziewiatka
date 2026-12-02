@@ -1,3 +1,4 @@
+import { noweDna } from "./dna";
 import { OBIEKTY_OSM } from "../data/stadionyOsm";
 import { zasiejRejestr } from "./rejestrTransferow";
 import { KLUBY_PRAWDZIWE, LIGI_NAZWY, ROZMIAR_LIGI, WYMIANA_DOMYSLNA, type Sciezka } from "../data/kluby";
@@ -210,6 +211,7 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
   // Klauzula wykupu: tylko zawodowcy (poziom 1–3), ok. 45% z nich; 1,5–2,8× wartości rynkowej.
   if (poziom <= 3 && szansa(0.45)) z.klauzula = Math.max(10000, Math.round((wartosc(z) * los(1.5, 2.8)) / 1000) * 1000);
   if (maAgenta(poziom)) z.agent = losujAgenta(poziom);
+  z.dna = noweDna(); // unikalny wygląd i ruch (twarz, mimika, postura, chód) — każda nowa osoba inna
   s.zawodnicy[z.id] = z;
   return z;
 }

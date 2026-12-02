@@ -51,6 +51,7 @@ export interface RozgrywkiJun { ligi: LigaJun[]; puchary: PucharJun[] }
 
 export interface Zawodnik {
   id: string;
+  dna?: number; // „DNA wyglądu” (engine/dna.ts): twarz, mimika, postura, chód — unikalne i stałe dla osoby
   imie: string;
   nazwisko: string;
   poz: Pozycja; // kategoria (formacje/silnik)
@@ -296,6 +297,7 @@ export interface Oferta {
   procPensji?: number; // wypożyczenie: ile % pensji płaci klub wypożyczający
   opcjaWykupu?: number; // wypożyczenie z opcją wykupu (kwota)
   waznaDo?: number; // kolejka, do której oferta jest ważna
+  odDnia?: number; // licznikDni złożenia oferty — ważność także w dniach (okres przygotowawczy, gdy kolejka stoi)
   kontra?: boolean; // już złożono kontrofertę
 }
 
@@ -461,6 +463,7 @@ export interface StanGry {
   wersja: 1;
   trener: string;
   trenerDataUr?: string; // data urodzenia trenera gracza (DD.MM.RRRR)
+  trenerDna?: number; // „DNA wyglądu” trenera gracza (engine/dna.ts)
   trenerSeed?: string; // stałe „ziarno” wyglądu trenera (twarz nie zmienia się po edycji nazwiska)
   trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza
   trenerNarodowosc?: string; // narodowość trenera gracza (brak = Polska)
@@ -592,6 +595,7 @@ export type RolaSztabu = "asystent" | "bramkarzy" | "fizjo" | "kondycja" | "skau
 /** Jeden członek sztabu — działa jak piłkarz: kontrakt (typ + do kiedy), wiek, może być bez klubu (wolny). */
 export interface Pracownik {
   id?: string; // stabilna tożsamość (rynek wolnych / historia)
+  dna?: number; // „DNA wyglądu” (engine/dna.ts)
   imie: string;
   nazwisko: string;
   rola?: RolaSztabu; // specjalizacja

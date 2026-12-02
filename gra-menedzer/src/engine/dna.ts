@@ -1,0 +1,113 @@
+// „DNA wyglądu” — jedno źródło unikalności KAŻDEJ osoby w grze (zawodnik, junior, trener, sztab, sędzia, prezes,
+// rywal z pucharów europejskich, kibic, steward, policjant…). Z DNA liczone są: twarz (kształt), mimika, karnacja,
+// włosy/zarost, postura i mechanika ruchu — deterministycznie, więc ta sama osoba wygląda i rusza się tak samo
+// na każdym ekranie, w każdej scenie 3D i po wczytaniu zapisu, a z wiekiem tylko się starzeje.
+//
+// Zasada unikalności: klucz DNA to UNIKALNY identyfikator osoby (id zawodnika / członka sztabu / sędziego itd.),
+// nie imię i nazwisko — dwóch „Janów Kowalskich” musi wyglądać inaczej. Osoby bez trwałego id (kibic, steward,
+// policjant) dostają klucz z kontekstu: klub + mecz/stadion + numer miejsca.
+//
+// Nowe województwa / nowe generatory osób NIE muszą nic robić: wystarczy, że osoba ma id (albo podany klucz) —
+// wygląd powstaje automatycznie z tego modułu.
+
+/** 32-bitowy hasz FNV-1a z mieszaniem (bez znaku — zawsze >= 0). */
+export function haszDna(klucz: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < klucz.length; i++) { h ^= klucz.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/** Deterministyczny generator liczb [0,1) z DNA (mulberry32). */
+export function losDna(dna: number): () => number {
+  let a = dna >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+export type RolaOsoby = "zawodnik" | "bramkarz" | "junior" | "trener" | "sztab" | "sedzia" | "prezes" | "kibic" | "steward" | "policjant" | "dziennikarz" | "inna";
+
+/** Klucz DNA osoby — zawsze z trwałego identyfikatora. */
+export function kluczDna(rola: RolaOsoby, id: string): string { return `${rola === "bramkarz" || rola === "junior" ? "zawodnik" : rola}:${id}`; }
+
+/** DNA osoby o trwałym id (zawodnik/junior: id zawodnika; trener: id trenera; sztab: id członka; sędzia: id lub „Imię Nazwisko|region”). */
+export function dnaOsoby(rola: RolaOsoby, id: string, zapisane?: number): number { return zapisane != null ? zapisane >>> 0 : haszDna(kluczDna(rola, id)); }
+
+/** DNA postaci bez trwałego id (kibic, steward, policjant, osoba w tle) — z kontekstu sceny. */
+export function dnaTla(rola: RolaOsoby, kontekst: string, nr: number): number { return haszDna(`${rola}:${kontekst}:${nr}`); }
+
+/** Nowe, losowe DNA do zapisania przy tworzeniu osoby (gwarantuje unikalność także przy powtórzonych id po migracjach). */
+export function noweDna(): number { return (Math.random() * 4294967296) >>> 0; }
+
+export interface ProfilWygladu {
+  /** 32 ciągłe parametry kształtu twarzy 0..1 (nos, szczęka, oczy, kości policzkowe, czoło, uszy, usta, proporcje). */
+  twarz: number[];
+  /** Mimika: intensywność, asymetria uśmiechu, neutralna mina (−1 ponura … +1 pogodna), uniesienie brwi, tempo mrugania (1/s). */
+  mimika: { intensywnosc: number; asymetria: number; neutralna: number; brwi: number; mruganie: number };
+  /** Postura: wzrost (mnożnik), budowa/tusza, długość nóg, szerokość barków, pochylenie tułowia (rad), garbienie, przechył głowy, rozstaw stóp. */
+  postura: { wzrost: number; budowa: number; nogi: number; barki: number; pochylenie: number; garb: number; glowa: number; rozstaw: number };
+  /** Ruch: długość i częstotliwość kroku, wymach rąk, kołysanie bioder/barków, podskok głowy, pochylenie w biegu, tempo animacji, nerwowość (mikroruchy), lewonożność. */
+  ruch: { krok: number; kadencja: number; rece: number; biodra: number; barki: number; podskok: number; pochylenieBieg: number; tempo: number; nerwowosc: number; lewonozny: boolean };
+  /** Smaczki: piegi, pieprzyki, blizna, złamany nos, okulary (dla ról nie-grających), kolczyk, opaska, styl zarostu/fryzury (indeksy). */
+  detale: { piegi: number; pieprzyki: number; blizna: number; nosLamany: boolean; okulary: boolean; kolczyk: boolean; opaska: boolean; fryzura: number; zarost: number; lysienieGen: number };
+  /** Zwyczaje (sceny 3D): cieszynka, rytuał, reakcja na kartkę, sposób stania. */
+  zwyczaje: { cieszynka: number; rytual: number; reakcja: number; stanie: number; getry: number; rekawy: number };
+}
+
+/** Pełny profil wyglądu i zachowania z DNA (stały dla osoby; wiek zmienia go tylko poprzez starzenie w rendererach). */
+export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik"): ProfilWygladu {
+  const r = losDna(dna);
+  const g = () => (r() + r() + r()) / 3; // rozkład zbliżony do normalnego (większość osób „przeciętna”, skrajności rzadkie)
+  const w = (a: number, b: number) => a + (b - a) * g();
+  const twarz = Array.from({ length: 32 }, () => g());
+  const sportowiec = rola === "zawodnik" || rola === "bramkarz" || rola === "junior" || rola === "sedzia";
+  const grajacy = rola === "zawodnik" || rola === "bramkarz" || rola === "junior";
+  return {
+    twarz,
+    mimika: { intensywnosc: w(0.5, 1.3), asymetria: w(-0.35, 0.35), neutralna: w(-0.6, 0.6), brwi: w(-0.4, 0.4), mruganie: w(0.15, 0.45) },
+    postura: {
+      wzrost: rola === "bramkarz" ? w(1.0, 1.08) : w(0.93, 1.06),
+      budowa: sportowiec ? w(0.9, 1.1) : w(0.88, 1.3),
+      nogi: w(0.96, 1.04), barki: w(0.94, 1.08),
+      pochylenie: w(-0.06, 0.1), garb: sportowiec ? w(0, 0.08) : w(0, 0.18), glowa: w(-0.08, 0.08), rozstaw: w(0.85, 1.2),
+    },
+    ruch: {
+      krok: w(0.9, 1.1), kadencja: w(0.92, 1.08), rece: w(0.7, 1.3), biodra: w(0.6, 1.4), barki: w(0.6, 1.4), podskok: w(0.6, 1.4),
+      pochylenieBieg: w(0.85, 1.2), tempo: w(0.9, 1.12), nerwowosc: w(0.2, 1), lewonozny: r() < 0.22,
+    },
+    detale: {
+      piegi: r() < 0.18 ? r() : 0, pieprzyki: Math.floor(r() * 4), blizna: r() < 0.07 ? r() : 0, nosLamany: r() < (sportowiec ? 0.08 : 0.04),
+      okulary: !grajacy && r() < (rola === "trener" || rola === "prezes" || rola === "dziennikarz" ? 0.35 : 0.15),
+      kolczyk: grajacy && r() < 0.08, opaska: grajacy && r() < 0.06,
+      fryzura: Math.floor(r() * 12), zarost: Math.floor(r() * 6), lysienieGen: r(),
+    },
+    zwyczaje: { cieszynka: Math.floor(r() * 8), rytual: Math.floor(r() * 6), reakcja: Math.floor(r() * 4), stanie: Math.floor(r() * 5), getry: r() < 0.25 ? 1 : 0, rekawy: r() < 0.2 ? 1 : 0 },
+  };
+}
+
+/**
+ * Strażnik unikalności: nadaje DNA każdej osobie w stanie gry, która go jeszcze nie ma (stare zapisy, nowe województwa,
+ * nowe generatory, juniorzy z akademii, wolni zawodnicy, sztaby, trener gracza). Woła się go przy wczytaniu gry
+ * i przy przejściu dnia — dzięki temu KAŻDA nowa osoba automatycznie dostaje własny wygląd i ruch.
+ * Koszt: jeden przebieg po obiektach, tylko przypisanie liczby (szybko nawet dla dziesiątek tysięcy osób).
+ */
+export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; trenerDna?: number; juniorzy?: unknown }): number {
+  let n = 0;
+  const uzyte = new Set<number>();
+  const nadaj = (o: { dna?: number }) => {
+    if (o.dna == null || uzyte.has(o.dna)) { let d = noweDna(); while (uzyte.has(d)) d = noweDna(); o.dna = d; n++; }
+    uzyte.add(o.dna);
+  };
+  for (const z of Object.values(s.zawodnicy ?? {})) if (z) nadaj(z);
+  for (const k of Object.values(s.kluby ?? {})) for (const p of Object.values(k?.sztab ?? {})) if (p) nadaj(p);
+  // juniorzy akademii (różne struktury w zapisie) — każdy obiekt z imieniem i nazwiskiem dostaje DNA
+  const odwiedz = (x: unknown, gl: number) => {
+    if (!x || typeof x !== "object" || gl > 4) return;
+    if (Array.isArray(x)) { for (const e of x) odwiedz(e, gl + 1); return; }
+    const o = x as Record<string, unknown>;
+    if (typeof o.imie === "string" && typeof o.nazwisko === "string") nadaj(o as { dna?: number });
+    for (const v of Object.values(o)) if (v && typeof v === "object") odwiedz(v, gl + 1);
+  };
+  odwiedz(s.juniorzy, 0);
+  if (s.trenerDna == null) { s.trenerDna = noweDna(); n++; }
+  return n;
+}
