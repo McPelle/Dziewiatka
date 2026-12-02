@@ -80,6 +80,8 @@ export function Gablota3D({ historia, woj }: { historia: Historia[]; woj?: strin
           const out: { obj: THREE.Object3D; tekst: string }[] = [];
           if (h.wynik === "mistrz") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "mistrz", wojG), 1.0) ?? puchar(0xd4af37, 1.5), tekst: `Mistrz ${sez}` });
           else if (h.wynik === "awans") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "awans", wojG), 0.8) ?? puchar(0xc0c0c8, 1.1), tekst: `Awans ${sez}` });
+          // medale PZPN za podium Ekstraklasy (granatowa wstęga ligi)
+          if (/ekstraklasa/i.test(h.liga) && (h.miejsce === 2 || h.miejsce === 3)) { const g = new THREE.Group(); const mb = medal(h.miejsce === 2 ? "srebrny" : "brazowy", "#1b2a5c"); if (mb) { mb.scale.setScalar(2.4); mb.position.y = 0.14; g.add(mb); out.push({ obj: g, tekst: `${h.miejsce === 2 ? "Wicemistrz" : "3. miejsce"} ${sez}` }); } }
           if (h.puchar) out.push({ obj: zBlendera(rodzajTrofeum(h.liga, h.puchar, wojG), h.puchar === "glowny" ? 1.05 : 0.8) ?? puchar(h.puchar === "glowny" ? 0xd4af37 : 0xcd7f32, h.puchar === "glowny" ? 1.6 : 1.0), tekst: h.puchar === "glowny" ? `Puchar Polski ${sez}` : `Puchar ZPN ${sez}` });
           for (const w of (h.wyroznienia ?? []).slice(0, 2)) { const g = new THREE.Group(); const mb = medal("zloty", "#c8102e"); if (mb) { mb.scale.setScalar(2.2); mb.position.y = 0.12; g.add(mb); } else { const med = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.25 })); med.rotation.x = Math.PI / 2; med.position.y = 0.2; g.add(med); } out.push({ obj: g, tekst: w.replace(/^\S+\s/, "").slice(0, 20) }); }
           return out;
