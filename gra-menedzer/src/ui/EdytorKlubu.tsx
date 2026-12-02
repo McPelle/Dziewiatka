@@ -4,6 +4,7 @@ import { wybierzZdjecie } from "./zdjecie";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubId: string | null; onClose: () => void; odswiez: () => void }) {
   const klub = klubId ? s.kluby[klubId] : undefined;
@@ -90,8 +91,8 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
                 {herbWlasny ? <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => setHerbWlasny(undefined)}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń własny herb</Text></Pressable> : null}
               </View>
               <View style={[st.wiersz, { gap: 10, flexWrap: "wrap" }]}>
-                <Pressable style={[st.przyciskMaly, { borderColor: herb ? K.linia : K.akcent }]} onPress={() => setHerb(undefined)}>
-                  <Text style={[st.przyciskMalyTekst, { color: herb ? K.tekst : K.akcent }]}>Bez herbu (tarcza w barwach)</Text>
+                <Pressable style={[st.przyciskMaly, { borderColor: herb ? K.linia : M.akcent }]} onPress={() => setHerb(undefined)}>
+                  <Text style={[st.przyciskMalyTekst, { color: herb ? K.tekst : M.akcent }]}>Bez herbu (tarcza w barwach)</Text>
                 </Pressable>
               </View>
               <Text style={[st.maly, { marginTop: 8 }]}>Podmień herb — wpisz nazwę klubu, którego herbu chcesz użyć:</Text>
@@ -100,7 +101,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
                 <Pressable key={k.id} onPress={() => setHerb(k.herb)} style={[st.wiersz, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: K.linia }]}>
                   <Herb klub={k} rozmiar={26} />
                   <Text style={[st.tekst, { flex: 1, marginLeft: 10, fontSize: 14 }]}>{k.nazwa}</Text>
-                  {herb === k.herb && <Text style={{ color: K.akcent, fontWeight: "800" }}>✓</Text>}
+                  {herb === k.herb && <Text style={{ color: M.akcent, fontWeight: "800" }}>✓</Text>}
                 </Pressable>
               ))}
 

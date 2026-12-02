@@ -8,6 +8,7 @@ import type { StanGry, Zawodnik } from "../engine/types";
 import { tlumaczDla, jezykiTrenera, jezykZawodnika, NAZWA_JEZYKA, NAZWA_POZIOMU, PO_JEZYKU, polski, poziom, rozumienie, wypowiedz } from "../engine/jezyki";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { K, st, web } from "./styl";
+import { M } from "./motyw";
 
 export function Rozmowa({ s, z, widoczny, onClose, odswiez }: { s: StanGry; z: Zawodnik | undefined; widoczny: boolean; onClose: () => void; odswiez: () => void }) {
   const [temat, setTemat] = useState<TematRozmowy | null>(null);
@@ -108,7 +109,7 @@ export function Rozmowa({ s, z, widoczny, onClose, odswiez }: { s: StanGry; z: Z
                     {temat.opcje.map((o, i) => (
                       <Pressable key={i} style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]} onPress={() => wybierzOpcje(o)}>
                         <Text style={[st.tekst, { fontSize: 15 }]}>{o.tekst}</Text>
-                        <Text style={[st.maly, { marginTop: 4, color: K.akcent }]}>{TON_ETYKIETA[o.ton]}{o.obietnica ? " · zobowiązanie do rozliczenia" : ""}{o.podwyzka ? ` · koszt: +${Math.round(o.podwyzka * 100)}% pensji` : ""}</Text>
+                        <Text style={[st.maly, { marginTop: 4, color: M.akcent }]}>{TON_ETYKIETA[o.ton]}{o.obietnica ? " · zobowiązanie do rozliczenia" : ""}{o.podwyzka ? ` · koszt: +${Math.round(o.podwyzka * 100)}% pensji` : ""}</Text>
                       </Pressable>
                     ))}
                   </View>

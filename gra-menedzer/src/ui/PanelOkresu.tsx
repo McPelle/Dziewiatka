@@ -11,6 +11,7 @@ import { dataOkresu, dniRazem, kosztObozuPrzyg, nazwaDnia, OBOZY_PRZYG, kandydat
 import type { StanGry } from "../engine/types";
 import { jestMlodziezowcem } from "../engine/swiat";
 import { CZCIONKA, K, pasek3D, st, szklo3D } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -48,11 +49,11 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
       {o.faza === "urlop" && o.dzien < o.dniUrlopu && (
         <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
           {[3, 7].map((n) => (
-            <Pressable key={n} style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => {
+            <Pressable key={n} style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => {
               const ok = Platform.OS !== "web" || window.confirm(`Skrócić urlop o ${n} dni? Dłuższe przygotowania, ale zawodnicy będą niezadowoleni (morale ↓, zaufanie do trenera ↓).`);
               if (ok) { const b = skrocUrlop(s, n); odswiez(); if (b) komunikat(b); }
             }}>
-              <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>✂ Skróć urlop o {n} dni</Text>
+              <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>✂ Skróć urlop o {n} dni</Text>
             </Pressable>
           ))}
         </View>
@@ -141,8 +142,8 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {(() => { const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); const rk = sp && Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!sp) return null;
           return (
-            <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.akcent }]} onPress={() => { if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
-              <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{rk ? "📺 Sparing na żywo" : "🤝 Sparing dziś"}</Text>
+            <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: M.akcent }]} onPress={() => { if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
+              <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{rk ? "📺 Sparing na żywo" : "🤝 Sparing dziś"}</Text>
             </Pressable>
           ); })()}
         <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.niebieski }]} onPress={() => {

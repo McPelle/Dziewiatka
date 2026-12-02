@@ -3,6 +3,7 @@ import { ProfilZawodnika } from "./ProfilZawodnika";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 import { PustyStan } from "./komponenty";
 import { Herb } from "./Herb";
 import { TwarzZawodnika } from "./Twarz";
@@ -25,15 +26,15 @@ export function Reprezentacja({ s }: { s: StanGry }) {
       <Text style={[st.naglowek, { marginTop: 10 }]}>Ostatnie mecze</Text>
       {mecze.length === 0 ? <PustyStan maly ikona="🇵🇱" tytul="Jeszcze bez meczów kadry" podpowiedz="Pierwsza przerwa na kadrę we wrześniu." /> : mecze.slice(0, 12).map((m, i) => (
         <View key={i} style={{ paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
-          <Text style={[st.tekst, { fontSize: 13.5, color: m.gs > m.gr ? K.zielony : m.gs < m.gr ? K.czerwony : K.akcent }]}>{m.kadra} — {m.rywal} {m.gs}:{m.gr} <Text style={st.maly}>· {m.typ} · {m.data}</Text></Text>
+          <Text style={[st.tekst, { fontSize: 13.5, color: m.gs > m.gr ? K.zielony : m.gs < m.gr ? K.czerwony : M.akcent }]}>{m.kadra} — {m.rywal} {m.gs}:{m.gr} <Text style={st.maly}>· {m.typ} · {m.data}</Text></Text>
           {m.strzelcy.length > 0 && <Text style={st.maly}>⚽ {m.strzelcy.join(", ")}</Text>}
-          {m.moi.length > 0 && <Text style={[st.maly, { color: K.akcent }]}>Twoi zawodnicy: {m.moi.join(", ")}</Text>}
+          {m.moi.length > 0 && <Text style={[st.maly, { color: M.akcent }]}>Twoi zawodnicy: {m.moi.join(", ")}</Text>}
         </View>))}
       {legendy.length > 0 && (<>
         <Text style={[st.naglowek, { marginTop: 10 }]}>Najwięcej występów w kadrze Polski (w grze)</Text>
         {legendy.map((z, i) => (
           <Pressable key={z.id} onPress={() => setProfil(z.id)} style={[st.wiersz, { minHeight: 48, gap: 10, paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
-            <Text style={{ width: 22, color: i < 3 ? K.akcent : K.szary, fontWeight: "900", fontSize: 13 }}>{i + 1}.</Text>
+            <Text style={{ width: 22, color: i < 3 ? M.akcent : K.szary, fontWeight: "900", fontSize: 13 }}>{i + 1}.</Text>
             <TwarzZawodnika s={s} z={z} rozmiar={32} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[st.tekst, { fontSize: 14, fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>

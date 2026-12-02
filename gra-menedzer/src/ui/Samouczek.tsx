@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 
 const KROKI: [string, string, string][] = [
   ["👋", "Witaj, trenerze!", "Prowadzisz polski klub — od klasy C po Ekstraklasę, w 10 województwach. Grasz dzień po dniu: treningi, mecze, transfery, budowy, kibice, media."],
@@ -23,7 +24,7 @@ export function Samouczek({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   return (
     <Modal visible transparent animationType="fade" onRequestClose={koniec}>
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.72)", justifyContent: "center", padding: 22 }}>
-        <View style={[st.karta, { marginHorizontal: 0, borderColor: K.akcent, borderWidth: 1 }]}>
+        <View style={[st.karta, { marginHorizontal: 0, borderColor: M.akcent, borderWidth: 1 }]}>
           <Text style={{ fontSize: 44, textAlign: "center" }}>{ik}</Text>
           <Text style={[st.tytul, { textAlign: "center", fontFamily: CZCIONKA }]}>{tyt}</Text>
           <Text style={[st.tekst, { textAlign: "center", marginTop: 8, lineHeight: 20 }]}>{opis}</Text>

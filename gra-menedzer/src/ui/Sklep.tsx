@@ -9,6 +9,7 @@ import {
 import type { StanGry } from "../engine/types";
 import { barwyKlubu, odcien } from "./barwy";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 import { liczba, dec, zl } from "./format";
@@ -82,7 +83,7 @@ export function KoszulkaPodglad({ p, nazwisko, numer, szer = 120 }: { p: Projekt
 function Kolory({ wartosc, onZmien, klubowe }: { wartosc: string; onZmien: (c: string) => void; klubowe: string[] }) {
   const [hex, setHex] = useState(wartosc);
   const probka = (c: string, i: number) => (
-    <Pressable key={`${c}-${i}`} onPress={() => { onZmien(c); setHex(c); }} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, marginRight: 6, marginBottom: 6, borderWidth: wartosc.toLowerCase() === c.toLowerCase() ? 3 : 1, borderColor: wartosc.toLowerCase() === c.toLowerCase() ? K.akcent : "rgba(255,255,255,0.3)" }} />
+    <Pressable key={`${c}-${i}`} onPress={() => { onZmien(c); setHex(c); }} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, marginRight: 6, marginBottom: 6, borderWidth: wartosc.toLowerCase() === c.toLowerCase() ? 3 : 1, borderColor: wartosc.toLowerCase() === c.toLowerCase() ? M.akcent : "rgba(255,255,255,0.3)" }} />
   );
   return (
     <View>
@@ -212,7 +213,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <Text style={st.maly}>Odbiór projektu: szalik ×{dec(oc.szalik, 2)}, koszulka ×{dec(oc.koszulka, 2)}</Text>
         {oc.uwagi.map((u) => <Text key={u} style={[st.maly, { fontSize: 12 }]}>• {u}</Text>)}
         {prog.powody.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Czynniki: {prog.powody.join(", ")}</Text>}
-        {klub.poziom >= 8 && <Text style={[st.maly, { marginTop: 4, color: K.akcent }]}>Na tym szczeblu kibiców jest garstka — sklep to raczej pamiątka niż biznes. Awans podniesie sprzedaż.</Text>}
+        {klub.poziom >= 8 && <Text style={[st.maly, { marginTop: 4, color: M.akcent }]}>Na tym szczeblu kibiców jest garstka — sklep to raczej pamiątka niż biznes. Awans podniesie sprzedaż.</Text>}
         {zmieniony && (
           <Pressable onPress={zapisz} style={[st.przycisk, { marginHorizontal: 0 }]}>
             <Text style={st.przyciskTekst}>Zapisz projekt i ceny{stan.otwarty ? ` (nowy projekt: ${zl(kosztProjektu(s))})` : ""}</Text>

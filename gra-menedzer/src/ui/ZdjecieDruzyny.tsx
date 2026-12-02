@@ -11,6 +11,7 @@ import { barwyKlubu, hashNazwy, odcien } from "./barwy";
 import { Herb } from "./Herb";
 import { kity, type Kit } from "./strojeDane";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -236,7 +237,7 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
             )}
             {pokaz ? (
               <>
-                {!aktualne && <Text style={[st.maly, { color: K.akcent, marginBottom: 6 }]}>Podgląd — zdjęcie na ten sezon nie zostało jeszcze zrobione.</Text>}
+                {!aktualne && <Text style={[st.maly, { color: M.akcent, marginBottom: 6 }]}>Podgląd — zdjęcie na ten sezon nie zostało jeszcze zrobione.</Text>}
                 <ScrollView horizontal contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
                   <ZdjecieDruzyny s={s} zdjecie={pokaz} szerokosc={szer} />
                 </ScrollView>
@@ -244,8 +245,8 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
               </>
             ) : <Text style={st.maly}>Brak zdjęć — pierwsze powstanie po starcie sezonu.</Text>}
             {!s.zwolniony && (!klubId || klubId === s.mojKlub) && (
-              <Pressable style={[st.przyciskMaly, { marginTop: 12, alignItems: "center", borderColor: K.akcent }]} onPress={() => { const zr = zrobZdjecieDruzyny(s, !!zdjecieSezonu(s)); if (zr) setWybrane(zdjeciaDruzyny(s).filter((z) => !klubId || z.klubId === klubId).length - 1); odswiezWszystko(); }}>
-                <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{zdjecieSezonu(s) ? `🔁 Powtórz zdjęcie na sezon ${sezTxt(s.sezon)}` : `📸 Zrób zdjęcie na sezon ${sezTxt(s.sezon)}`}</Text>
+              <Pressable style={[st.przyciskMaly, { marginTop: 12, alignItems: "center", borderColor: M.akcent }]} onPress={() => { const zr = zrobZdjecieDruzyny(s, !!zdjecieSezonu(s)); if (zr) setWybrane(zdjeciaDruzyny(s).filter((z) => !klubId || z.klubId === klubId).length - 1); odswiezWszystko(); }}>
+                <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{zdjecieSezonu(s) ? `🔁 Powtórz zdjęcie na sezon ${sezTxt(s.sezon)}` : `📸 Zrób zdjęcie na sezon ${sezTxt(s.sezon)}`}</Text>
               </Pressable>
             )}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>

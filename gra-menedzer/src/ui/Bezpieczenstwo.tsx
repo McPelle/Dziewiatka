@@ -6,6 +6,7 @@ import { liczba, zl } from "./format";
 import { MIN_SEKTOR_GOSCI } from "../engine/kibice";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 export function Bezpieczenstwo({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const k = s.kluby[s.mojKlub]; const u = ustawieniaOchrony(s);
@@ -20,8 +21,8 @@ export function Bezpieczenstwo({ s, odswiez }: { s: StanGry; odswiez: () => void
       {(Object.keys(FIRMY_OCHRONY) as FirmaOchrony[]).map((f) => {
         const F = FIRMY_OCHRONY[f], zablok = f === "wolontariusze" && k.pojemnosc >= 1000;
         return (
-          <Pressable key={f} disabled={zablok} onPress={() => { u.firma = f; odswiez(); }} style={[st.przyciskMaly, { marginTop: 5, alignItems: "flex-start", borderColor: u.firma === f ? K.akcent : K.linia, opacity: zablok ? 0.4 : 1 }]}>
-            <Text style={[st.przyciskMalyTekst, { color: u.firma === f ? K.akcent : K.tekst }]}>{u.firma === f ? "◉" : "○"} {F.nazwa} · {zl(F.stawka)}/os. · jakość {"★".repeat(Math.round(F.jakosc * 5))}</Text>
+          <Pressable key={f} disabled={zablok} onPress={() => { u.firma = f; odswiez(); }} style={[st.przyciskMaly, { marginTop: 5, alignItems: "flex-start", borderColor: u.firma === f ? M.akcent : K.linia, opacity: zablok ? 0.4 : 1 }]}>
+            <Text style={[st.przyciskMalyTekst, { color: u.firma === f ? M.akcent : K.tekst }]}>{u.firma === f ? "◉" : "○"} {F.nazwa} · {zl(F.stawka)}/os. · jakość {"★".repeat(Math.round(F.jakosc * 5))}</Text>
             <Text style={[st.maly, { fontSize: 11 }]}>{zablok ? "Niedozwolone przy imprezie masowej — wymagana licencjonowana służba." : F.opis}</Text>
           </Pressable>);
       })}

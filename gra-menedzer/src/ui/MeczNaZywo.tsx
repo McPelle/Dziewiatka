@@ -238,7 +238,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     return (
       <View style={{ marginVertical: 4 }}>
         <View style={[st.wiersz, { justifyContent: "space-between" }]}><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${a}%` : fmt ? fmt(a) : a}</Text><Text style={st.maly}>{et}</Text><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${b}%` : fmt ? fmt(b) : b}</Text></View>
-        <View style={{ flexDirection: "row", height: 5, borderRadius: 3, overflow: "hidden", backgroundColor: K.karta2 }}><View style={{ flex: a / sum, backgroundColor: K.akcent }} /><View style={{ flex: b / sum, backgroundColor: K.niebieski }} /></View>
+        <View style={{ flexDirection: "row", height: 5, borderRadius: 3, overflow: "hidden", backgroundColor: K.karta2 }}><View style={{ flex: a / sum, backgroundColor: M.akcent }} /><View style={{ flex: b / sum, backgroundColor: K.niebieski }} /></View>
       </View>
     );
   };
@@ -250,9 +250,9 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           <View key={id} style={{ paddingVertical: 2.5, opacity: cz ? 0.5 : 1 }}>
             <Text style={{ color: K.tekst, fontSize: 12, fontFamily: CZCIONKA }} numberOfLines={1}>
               <Text style={{ color: K.szary }}>{p.numer} </Text>{p.nazwisko}{z.zolte.includes(id) ? " 🟨" : ""}{cz ? " 🟥" : ""}{m.gole.filter((g) => g.strzelec === id && g.typ !== "samoboj").map(() => " ⚽").join("")}{m.urazy.some((u) => u.id === id) ? " 🚑" : ""}
-              <Text style={{ color: oc >= 7.5 ? K.zielony : oc < 5.5 ? K.czerwony : K.akcent, fontWeight: "800" }}>  {dec(oc, 1)}</Text>
+              <Text style={{ color: oc >= 7.5 ? K.zielony : oc < 5.5 ? K.czerwony : M.akcent, fontWeight: "800" }}>  {dec(oc, 1)}</Text>
             </Text>
-            <View style={{ height: 3, backgroundColor: K.karta2, borderRadius: 2, marginTop: 1 }}><View style={{ width: `${Math.round(p.kondycja)}%`, height: 3, borderRadius: 2, backgroundColor: p.kondycja < 55 ? K.czerwony : p.kondycja < 70 ? K.akcent : K.zielony }} /></View>
+            <View style={{ height: 3, backgroundColor: K.karta2, borderRadius: 2, marginTop: 1 }}><View style={{ width: `${Math.round(p.kondycja)}%`, height: 3, borderRadius: 2, backgroundColor: p.kondycja < 55 ? K.czerwony : p.kondycja < 70 ? M.akcent : K.zielony }} /></View>
           </View>
         ); })}
     </View>
@@ -271,12 +271,12 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           <Herb klub={kg} rozmiar={34} />
         </View>
         <View style={[st.wiersz, { justifyContent: "center", gap: 10, paddingVertical: 4, backgroundColor: K.tlo }]}>
-          {m.puchar ? <Text style={{ color: K.akcent, fontSize: 11, fontWeight: "800" }}>🏆 {m.puchar.nazwa}</Text> : <LogoLigi nazwa={s.ligi[kd.poziom - 1]?.nazwa ?? ""} poziom={kd.poziom} rozmiar={18} />}
-          <Text style={{ color: K.akcent, fontWeight: "900", fontFamily: CZCIONKA }}>{minuta}</Text>
+          {m.puchar ? <Text style={{ color: M.akcent, fontSize: 11, fontWeight: "800" }}>🏆 {m.puchar.nazwa}</Text> : <LogoLigi nazwa={s.ligi[kd.poziom - 1]?.nazwa ?? ""} poziom={kd.poziom} rozmiar={18} />}
+          <Text style={{ color: M.akcent, fontWeight: "900", fontFamily: CZCIONKA }}>{minuta}</Text>
           <Text style={st.maly}>🕒 {ust.godz} · {ust.noc ? "🌙 pod reflektorami" : ust.wieczor ? "🌇 zachód słońca" : "☀️ dzień"} · {{ slonce: "pogodnie", deszcz: "🌧 deszcz", snieg: "❄️ śnieg (pomarańczowa piłka)", mgla: "🌫 mgła" }[ust.pogoda]} · {ust.pusto ? "🚷 puste trybuny (kara ZPN)" : `${liczba(ust.widzowie)} widzów`}{ust.derby ? " · ⚔ DERBY" : ""}</Text>
         </View>
         {/* pasek przewagi */}
-        <View style={{ flexDirection: "row", height: 4 }}><View style={{ flex: Math.max(0.05, 0.5 + m.momentum * 0.5), backgroundColor: K.akcent }} /><View style={{ flex: Math.max(0.05, 0.5 - m.momentum * 0.5), backgroundColor: K.niebieski }} /></View>
+        <View style={{ flexDirection: "row", height: 4 }}><View style={{ flex: Math.max(0.05, 0.5 + m.momentum * 0.5), backgroundColor: M.akcent }} /><View style={{ flex: Math.max(0.05, 0.5 - m.momentum * 0.5), backgroundColor: K.niebieski }} /></View>
 
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 40 }}>
           {przed ? (<>
@@ -311,19 +311,19 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               );
             })()}
             {powt && <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: "#c8102e", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 11 }}>⟲ POWTÓRKA</Text></View>}
-            {golNapis && predkosc > 0 && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: K.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text>{(() => { const g = m.gole[m.gole.length - 1], z = g && s.zawodnicy[g.strzelec]; return z ? <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, textAlign: "center", fontFamily: CZCIONKA }}>⚽ {z.numer} {z.nazwisko.toUpperCase()}{g.typ === "samoboj" ? " (sam.)" : ""} · {g.min}'</Text> : null; })()}</View>}
+            {golNapis && predkosc > 0 && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text>{(() => { const g = m.gole[m.gole.length - 1], z = g && s.zawodnicy[g.strzelec]; return z ? <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, textAlign: "center", fontFamily: CZCIONKA }}>⚽ {z.numer} {z.nazwisko.toUpperCase()}{g.typ === "samoboj" ? " (sam.)" : ""} · {g.min}'</Text> : null; })()}</View>}
             {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text><Text style={[st.maly, { color: "#ddd" }]}>⚽ {pilkaMeczu(s, m.poziom, { gospodarz: s.kluby[m.dom.klubId]?.nazwa, klubGosp: s.kluby[m.dom.klubId], puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" }).nazwa}</Text></Pressable>}
           </View>
           {startTxt && !m.przedmecz?.gotowe && <WyborStrojow s={s} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />}
           {/* sterowanie — pasek jak w grach TV: odtwarzanie + prędkość w jednym segmencie, kamery przewijane, opcje pod ⚙ */}
           <View style={[st.wiersz, { marginTop: 8, gap: 6 }]}>
             <View style={{ flexDirection: "row", flex: 1, minHeight: 44, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
-              <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, minWidth: 44, alignItems: "center", justifyContent: "center", backgroundColor: predkosc === 0 ? K.akcent : "transparent" }}>
+              <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, minWidth: 44, alignItems: "center", justifyContent: "center", backgroundColor: predkosc === 0 ? M.akcent : "transparent" }}>
                 <Text style={{ color: predkosc === 0 ? K.naZlocie : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>
               </Pressable>
               {[0.25, 1, 2, 4, 8].map((v) => (
                 <Pressable key={v} onPress={() => graj(v)} style={{ flex: 1, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderLeftColor: K.linia, backgroundColor: predkosc === v ? "rgba(255,206,71,0.18)" : "transparent" }}>
-                  <Text style={{ color: predkosc === v ? K.akcent : K.szary, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>{v < 1 ? "¼×" : `${v}×`}</Text>
+                  <Text style={{ color: predkosc === v ? M.akcent : K.szary, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>{v < 1 ? "¼×" : `${v}×`}</Text>
                 </Pressable>
               ))}
             </View>
@@ -356,7 +356,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {/* przerwa: mowa w szatni — jedna scena 3D przez całą przerwę (przed i po mowie), mowa zmienia gesty trenera i reakcje drużyny */}
           {przerwa(m) && Platform.OS === "web" && grafika3D() && !bez3D && <View style={{ marginVertical: 8 }}><Szatnia3D s={s} klub={s.kluby[s.mojKlub]} zawodnicy={[...moj.naBoisku, ...moj.lawka]} kit={m.moja === "dom" ? stroje.dom.pole : stroje.gosc.pole} kitBr={m.moja === "dom" ? stroje.dom.br : stroje.gosc.br} nastroj={m.mowa ? (m.motMoj - 1) * 18 : (m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd) * 0.3} mowi={!!m.mowa} przerwa mowa={m.mowa ?? null} /></View>}
           {przerwa(m) && !m.mowa && (
-            <View style={[st.karta, { marginHorizontal: 0, borderColor: K.akcent, borderWidth: 1 }]}>
+            <View style={[st.karta, { marginHorizontal: 0, borderColor: M.akcent, borderWidth: 1 }]}>
               <Text style={st.naglowek}>🗣 Szatnia — przerwa ({m.gd}:{m.gg})</Text>
               <Text style={st.maly}>Co powiesz drużynie? Efekt zależy od wyniku i charakteru zespołu.</Text>
               <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
@@ -364,7 +364,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               </View>
             </View>
           )}
-          {kom && <Text style={[st.maly, { color: K.akcent, marginVertical: 4 }]}>{kom}</Text>}
+          {kom && <Text style={[st.maly, { color: M.akcent, marginVertical: 4 }]}>{kom}</Text>}
 
           {/* zakładki */}
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
@@ -372,7 +372,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           </View>
           <View style={[st.karta, { marginHorizontal: 0 }]}>
             {zakl === "relacja" && m.komentarz.slice(odslon?.ukryj ?? 0, 40 + (odslon?.ukryj ?? 0)).map((c, i) => (
-              <Text key={i} style={{ color: c.typ === "gol" ? K.akcent : c.typ === "kartka" ? "#ffd84d" : c.typ === "var" ? K.niebieski : K.tekst, fontSize: 12.5, marginVertical: 2.5, fontWeight: c.typ === "gol" ? "800" : "400", fontFamily: CZCIONKA }}>
+              <Text key={i} style={{ color: c.typ === "gol" ? M.akcent : c.typ === "kartka" ? "#ffd84d" : c.typ === "var" ? K.niebieski : K.tekst, fontSize: 12.5, marginVertical: 2.5, fontWeight: c.typ === "gol" ? "800" : "400", fontFamily: CZCIONKA }}>
                 <Text style={{ color: K.szary, fontWeight: "800" }}>{c.min} </Text>{c.tekst}
               </Text>))}
             {zakl === "staty" && (<>
@@ -395,7 +395,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
                     const max = Math.max(1, ...Object.values(m.dotkniecia));
                     return (<View key={id} style={[st.wiersz, { gap: 6, marginVertical: 1.5 }]}>
                       <Text style={[st.maly, { width: 110 }]} numberOfLines={1}>{s.zawodnicy[id]?.nazwisko}</Text>
-                      <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: K.karta2 }}><View style={{ width: `${(n / max) * 100}%`, height: 7, borderRadius: 4, backgroundColor: j ? K.niebieski : K.akcent }} /></View>
+                      <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: K.karta2 }}><View style={{ width: `${(n / max) * 100}%`, height: 7, borderRadius: 4, backgroundColor: j ? K.niebieski : M.akcent }} /></View>
                       <Text style={[st.maly, { width: 26, textAlign: "right" }]}>{n}</Text>
                     </View>);
                   })}
@@ -418,7 +418,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               <Text style={[st.naglowek, { marginTop: 6 }]}>Okrzyk z ławki (~10 min)</Text>
               {(Object.keys(OKRZYKI) as Okrzyk[]).map((o) => (
                 <Pressable key={o} onPress={() => { const b = okrzyk(s, m, o); setKom(b ?? `${OKRZYKI[o].nazwa} — ${OKRZYKI[o].opis}`); odswiez(); }} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
-                  <Text style={[st.tekst, { fontSize: 13, color: m.okrzyk?.typ === o ? K.akcent : K.tekst }]}>{OKRZYKI[o].nazwa} <Text style={st.maly}>— {OKRZYKI[o].opis}</Text></Text>
+                  <Text style={[st.tekst, { fontSize: 13, color: m.okrzyk?.typ === o ? M.akcent : K.tekst }]}>{OKRZYKI[o].nazwa} <Text style={st.maly}>— {OKRZYKI[o].opis}</Text></Text>
                 </Pressable>))}
             </>)}
             {zakl === "zmiany" && (<>
@@ -479,7 +479,7 @@ function MapaStrzalow({ m }: { m: MeczLive }) {
     <View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 4 }}>
         {([["strzaly", "🎯 Strzały"], ["dom", "🔥 Heatmapa gosp."], ["gosc", "🔥 Heatmapa gości"]] as const).map(([k, n]) => (
-          <Pressable key={k} onPress={() => setTryb(k)} style={[st.chip, { paddingHorizontal: 10, marginBottom: 6 }, tryb === k && { borderColor: K.akcent }]}><Text style={{ color: tryb === k ? K.akcent : K.szary, fontSize: 12.5, fontWeight: "700" }}>{n}</Text></Pressable>))}
+          <Pressable key={k} onPress={() => setTryb(k)} style={[st.chip, { paddingHorizontal: 10, marginBottom: 6 }, tryb === k && { borderColor: M.akcent }]}><Text style={{ color: tryb === k ? M.akcent : K.szary, fontSize: 12.5, fontWeight: "700" }}>{n}</Text></Pressable>))}
       </View>
       <Svg width="100%" viewBox="0 0 105 68" style={{ aspectRatio: 105 / 68, backgroundColor: "#245f37", borderRadius: 6 }}>
         {tryb !== "strzaly" && arr.map((v, i) => v > 0 ? <Rect key={`h${i}`} x={(i % 12) * 8.75} y={Math.floor(i / 12) * 8.5} width={8.75} height={8.5} fill={v / mx > 0.66 ? "#ff3b30" : v / mx > 0.33 ? "#ff9500" : "#ffd60a"} opacity={0.15 + 0.6 * (v / mx)} /> : null)}
@@ -523,7 +523,7 @@ function WyborStrojow({ s, para, wybor, setWybor, stroje }: { s: StanGry; para: 
         <Probka k={rw.pole} wybrany={false} blokada={null} on={() => {}} /><Probka k={rw.br} wybrany={false} blokada={null} on={() => {}} bramkarz />
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>Sędzia: {stroje.sedzia.nazwa}</Text>
-      {stroje.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: K.akcent }]}>{u}</Text>)}
+      {stroje.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: M.akcent }]}>{u}</Text>)}
     </View>
   );
 }

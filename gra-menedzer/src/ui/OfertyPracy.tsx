@@ -3,6 +3,7 @@
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 import { zl } from "./format";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { tabelaLigi } from "../engine/swiat";
@@ -22,7 +23,7 @@ export function OfertyPracyKarta({ s, odswiez }: { s: StanGry; odswiez: () => vo
   if (!oferty.length) return null;
   const moj = s.kluby[s.mojKlub];
   return (
-    <View style={[st.karta, { borderColor: K.akcent, borderWidth: 1 }]}>
+    <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
       <Text style={st.naglowek}>📨 Oferty pracy dla Ciebie</Text>
       <Text style={[st.maly, { marginBottom: 6 }]}>Decyzja należy do Ciebie: przyjmij, negocjuj warunki, porozmawiaj z zarządem {dopKlubu(moj.nazwa)} albo odrzuć. Oferta bez odpowiedzi wygasa.</Text>
       {oferty.map((o, i) => {
@@ -50,8 +51,8 @@ export function OfertyPracyKarta({ s, odswiez }: { s: StanGry; odswiez: () => vo
                 <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✅ Przyjmij</Text>
               </Pressable>
               {!o.obecny && (
-                <Pressable style={[st.przyciskMaly, { borderColor: K.akcent, opacity: o.negocjowana ? 0.5 : 1 }]} onPress={() => { info(negocjujOferte(s, i)); odswiez(); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>🤝 Negocjuj</Text>
+                <Pressable style={[st.przyciskMaly, { borderColor: M.akcent, opacity: o.negocjowana ? 0.5 : 1 }]} onPress={() => { info(negocjujOferte(s, i)); odswiez(); }}>
+                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🤝 Negocjuj</Text>
                 </Pressable>
               )}
               {!o.obecny && (

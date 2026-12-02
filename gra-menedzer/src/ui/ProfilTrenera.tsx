@@ -5,6 +5,7 @@ import type { StanGry } from "../engine/types";
 import { doszkalanie, imieNazwisko, stanLicencji, uprawnieniaLicencji, zmienDaneTrenera } from "../engine/trenerProfil";
 import { KURSY, nastepnaLicencja, punktyDorobku, zapiszNaKurs } from "../engine/licencje";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 import { Twarz } from "./Twarz";
 import { zl } from "./format";
 
@@ -37,7 +38,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
                 <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase" }]}>🪪 Profil trenera</Text>
                 <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{imie} {nazwisko}</Text>
                 <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
-                  <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: "rgba(255,206,71,0.16)", borderWidth: 1, borderColor: K.akcent }}><Text style={{ color: K.akcent, fontSize: 11.5, fontWeight: "900" }}>UEFA {s.trenerLicencja ?? "C"}</Text></View>
+                  <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: "rgba(255,206,71,0.16)", borderWidth: 1, borderColor: M.akcent }}><Text style={{ color: M.akcent, fontSize: 11.5, fontWeight: "900" }}>UEFA {s.trenerLicencja ?? "C"}</Text></View>
                   <Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]} numberOfLines={1}>{s.kluby[s.mojKlub]?.nazwa}</Text>
                 </View>
               </View>
@@ -62,7 +63,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
               {upr.map((u) => <Text key={u.szczebel} style={[st.maly, { color: u.ok ? K.tekst : K.szary }]}>{u.ok ? "✅" : "🔒"} {u.szczebel} (wymagana UEFA {u.wymagana})</Text>)}
               {nast && <Text style={[st.maly, { marginTop: 8 }]}>Kolejny kurs: UEFA {nast} — {KURSY[nast].opis} Koszt {zl(KURSY[nast].koszt)}, ok. {KURSY[nast].tygodnie} tyg. Dorobek: {punktyDorobku(s)}/{KURSY[nast].pkt} pkt.</Text>}
               <View style={[st.wiersz, { gap: 8, marginTop: 8, flexWrap: "wrap" }]}>
-                {nast && !s.kursLicencji && <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => { setInfo(zapiszNaKurs(s) ?? `✔ Zapisano na kurs UEFA ${nast}.`); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>📚 Zapisz się na kurs</Text></Pressable>}
+                {nast && !s.kursLicencji && <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { setInfo(zapiszNaKurs(s) ?? `✔ Zapisano na kurs UEFA ${nast}.`); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>📚 Zapisz się na kurs</Text></Pressable>}
                 {s.kursLicencji && <Text style={st.maly}>📚 Trwa kurs UEFA {s.kursLicencji.cel} — zostało {s.kursLicencji.pozostalo} tyg.</Text>}
                 <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { setInfo(doszkalanie(s) ?? "✔ Doszkalanie zaliczone — licencja przedłużona."); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>🧑‍🏫 Doszkalanie (przedłużenie)</Text></Pressable>
               </View>

@@ -19,6 +19,7 @@ import { barwyKlubu } from "./barwy";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
+import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, SiatkaKafli, Zakladki } from "./komponenty";
 
 const NASTAWIENIA: [Nastawienie, string][] = [["autobus", "Autobus"], ["obronne", "Obronne"], ["zrownowazone", "Zrównoważone"], ["ofensywne", "Ofensywne"]];
@@ -64,12 +65,12 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           { etykieta: "Obrona", wartosc: sila.obrona.toFixed(0), kolor: kolorOceny(sila.obrona) },
         ]} />
       </View>
-      <Pressable onPress={() => setBoisko(true)} style={({ pressed }) => [st.karta, st.wiersz, { borderColor: "rgba(255,206,71,0.55)", borderLeftWidth: 3, borderLeftColor: K.akcent, opacity: pressed ? 0.9 : 1, justifyContent: "space-between" }]}>
+      <Pressable onPress={() => setBoisko(true)} style={({ pressed }) => [st.karta, st.wiersz, { borderColor: M.akcentBrzeg, borderLeftWidth: 3, borderLeftColor: M.akcent, overflow: "hidden", opacity: pressed ? 0.9 : 1, justifyContent: "space-between" }]}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>⚽ Ustaw skład na boisku</Text>
           <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągaj zawodników palcem na pozycje — jak w FIFie.</Text>
         </View>
-        <Text style={{ color: K.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
+        <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
       </Pressable>
       <BoiskoEdytor s={s} widoczny={boisko} onClose={() => setBoisko(false)} odswiez={odswiez} />
       <Zakladki opcje={[["kadra", "👥 Kadra"], ["taktyka", "📋 Taktyka"], ["klub", "⚙️ Ustawienia"]]} wartosc={widok} na={setWidok} />
@@ -80,13 +81,13 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 Skład {t.sklad.length}/11 · atak {sila.atak.toFixed(0)} · obrona {sila.obrona.toFixed(0)}
               </Text>
               <Pressable
-                style={[st.przyciskMaly, t.auto && { borderColor: K.akcent }]}
+                style={[st.przyciskMaly, t.auto && { borderColor: M.akcent }]}
                 onPress={() => { t.auto = !t.auto; t.reczneSloty = false; if (t.auto) { t.sklad = autoSklad(s, s.mojKlub, t.formacja); t.reczneSloty = true; t.plan = undefined; } else t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false }; odswiez(); }}
               >
-                <Text style={[st.przyciskMalyTekst, t.auto && { color: K.akcent }]}>{t.auto ? "✓ Auto skład" : "Auto skład"}</Text>
+                <Text style={[st.przyciskMalyTekst, t.auto && { color: M.akcent }]}>{t.auto ? "✓ Auto skład" : "Auto skład"}</Text>
               </Pressable>
             </View>
-            <Text style={[st.maly, { marginTop: 4, color: t.auto ? K.akcent : K.zielony }]}>
+            <Text style={[st.maly, { marginTop: 4, color: t.auto ? M.akcent : K.zielony }]}>
               {t.auto ? "🤖 Asystent wybiera jedenastkę przed każdym meczem (forma, kondycja, pozycje, przepisy PZPN)." : t.plan ? "📌 Twój skład jest zapamiętany — po każdej kolejce wraca dokładnie ten sam. Za niedostępnych (kontuzja, kartki) wchodzi rezerwowy na tę samą pozycję, a po meczu Twoja jedenastka wraca." : "Ustaw skład ręcznie albo włącz auto skład."}
             </Text>
             {/* Szybkie warianty składu (od asystenta) */}
@@ -136,7 +137,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 return (
                   <View key={z.id} style={[st.wiersz, { paddingVertical: 8, minHeight: 58, borderTopWidth: idx ? 1 : 0, borderTopColor: K.linia, opacity: brak ? 0.5 : 1 }]}>
                     <Pressable onPress={() => przelacz(z)} hitSlop={8} accessibilityLabel={gra ? `Zdejmij ${z.nazwisko} ze składu` : `Wstaw ${z.nazwisko} do składu`}
-                      style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: gra ? K.akcent : "rgba(255,255,255,0.04)", borderWidth: 1.5, borderColor: gra ? K.akcent : K.liniaMocna, marginRight: 10, alignItems: "center", justifyContent: "center" }}>
+                      style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: gra ? M.akcent : "rgba(255,255,255,0.04)", borderWidth: 1.5, borderColor: gra ? M.akcent : K.liniaMocna, marginRight: 10, alignItems: "center", justifyContent: "center" }}>
                       {gra && <Text style={{ color: K.naZlocie, fontWeight: "900" }}>✓</Text>}
                     </Pressable>
                     <Pressable onPress={() => setProfil(z.id)} style={{ marginRight: 10 }}>
@@ -199,7 +200,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                     );
                   })}
                 </View>
-                {role.some((r) => r.dopas < 0.999) && <Text style={[st.maly, { color: K.akcent, marginTop: 2 }]}>⚠ = gra poza swoją pozycją — liczba po pozycji to jego OVR na tej pozycji (np. ŚP na LP ok. −18%, ŚP na LO ok. −34%). Naucz go pozycji w Centrum treningu, by grał pełną siłą.</Text>}
+                {role.some((r) => r.dopas < 0.999) && <Text style={[st.maly, { color: M.akcent, marginTop: 2 }]}>⚠ = gra poza swoją pozycją — liczba po pozycji to jego OVR na tej pozycji (np. ŚP na LP ok. −18%, ŚP na LO ok. −34%). Naucz go pozycji w Centrum treningu, by grał pełną siłą.</Text>}
               </View>
             );
           })()}
@@ -276,7 +277,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         </Sekcja>
         <Sekcja tytul="Kapitan i stałe fragmenty" ikona="©️">
           {s.kapitan && s.zawodnicy[s.kapitan] && (
-            <Text style={[st.maly, { marginTop: 4 }]}>Kapitan: <Text style={{ color: K.akcent, fontWeight: "700" }}>{s.zawodnicy[s.kapitan].imie} {s.zawodnicy[s.kapitan].nazwisko}</Text> (zmienisz w profilu zawodnika)</Text>
+            <Text style={[st.maly, { marginTop: 4 }]}>Kapitan: <Text style={{ color: M.akcent, fontWeight: "700" }}>{s.zawodnicy[s.kapitan].imie} {s.zawodnicy[s.kapitan].nazwisko}</Text> (zmienisz w profilu zawodnika)</Text>
           )}
           {(() => { const wice = wicekapitanowie(s); return wice.length ? (
             <Text style={[st.maly, { marginTop: 2 }]}>Rada drużyny (wicekapitanowie): {wice.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")}</Text>
@@ -289,7 +290,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               return (
                 <Pressable key={r} onPress={() => setSfg(r)} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 3 }]}>
                   <Text style={st.maly}>{etyk}</Text>
-                  <Text style={[st.maly, { color: K.akcent, fontWeight: "700" }]}>{z ? `${z.imie} ${z.nazwisko}` : "—"}{id && id === domysl ? " (auto)" : ""} ✎</Text>
+                  <Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]}>{z ? `${z.imie} ${z.nazwisko}` : "—"}{id && id === domysl ? " (auto)" : ""} ✎</Text>
                 </Pressable>
               );
             })}
@@ -340,7 +341,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             <Text style={[st.naglowek, { marginBottom: 6 }]}>⚖️ {powod?.tytul}</Text>
             <Text style={st.tekst}>{powod?.wyjasnienie}</Text>
             <Text style={[st.maly, { marginTop: 8 }]}>Podstawa: {powod?.podstawa}</Text>
-            <Text style={[st.maly, { marginTop: 10, color: K.akcent }]}>Dotknij, by zamknąć</Text>
+            <Text style={[st.maly, { marginTop: 10, color: M.akcent }]}>Dotknij, by zamknąć</Text>
           </View>
         </Pressable>
       </Modal>
@@ -352,8 +353,8 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <View style={[st.arkusz, { maxHeight: "80%" }]}>
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               <Text style={st.tytul}>Wykonawca: {sfg === "karne" ? "rzuty karne" : sfg === "wolne" ? "rzuty wolne" : "rzuty rożne"}</Text>
-              <Pressable style={[st.przyciskMaly, { alignItems: "center", marginVertical: 8, borderColor: K.akcent }]} onPress={() => { if (sfg) ustawWykonawca(s, sfg, null); setSfg(null); odswiez(); }}>
-                <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Auto (najlepszy dostępny)</Text>
+              <Pressable style={[st.przyciskMaly, { alignItems: "center", marginVertical: 8, borderColor: M.akcent }]} onPress={() => { if (sfg) ustawWykonawca(s, sfg, null); setSfg(null); odswiez(); }}>
+                <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Auto (najlepszy dostępny)</Text>
               </Pressable>
               {sfg && [...s.kluby[s.mojKlub].zawodnicy].map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR")
                 .sort((a, b) => {
@@ -364,7 +365,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                   const wybrany = s.wykonawcy?.[sfg] === z.id;
                   return (
                     <Pressable key={z.id} onPress={() => { ustawWykonawca(s, sfg, z.id); setSfg(null); odswiez(); }} style={{ paddingVertical: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }}>
-                      <Text style={[st.tekst, { fontSize: 14, color: wybrany ? K.akcent : K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko}{wybrany ? " ✓" : ""}</Text>
+                      <Text style={[st.tekst, { fontSize: 14, color: wybrany ? M.akcent : K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko}{wybrany ? " ✓" : ""}</Text>
                       <Text style={[st.maly, { marginTop: 2 }]}>str {z.atrybuty?.str ?? "—"} · tech {z.atrybuty?.dry ?? "—"} · pod {z.atrybuty?.pod ?? "—"}</Text>
                     </Pressable>
                   );

@@ -6,6 +6,7 @@ import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } f
 import { odpowiedzKonferencja } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, web } from "./styl";
+import { M } from "./motyw";
 
 const Efekt = ({ et, v }: { et: string; v?: number }) => (!v ? null : (
   <Text style={[st.maly, { color: v > 0 ? K.zielony : K.czerwony, marginRight: 10 }]}>{et} {v > 0 ? "▲" : "▼"}</Text>
@@ -46,7 +47,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                 </View>
               )}
               <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-                <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>
+                <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>
                   🎙 {k.typ === "przed" ? "KONFERENCJA PRZEDMECZOWA" : "KONFERENCJA POMECZOWA"}
                 </Text>
                 {k.ile ? <Text style={st.maly}>pytanie {k.nr}/{k.ile}</Text> : null}

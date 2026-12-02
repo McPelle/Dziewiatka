@@ -25,6 +25,7 @@ import { Rozmowa } from "./Rozmowa";
 import { StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
+import { M } from "./motyw";
 import { PasekAtrybutu, Sekcja, SiatkaKafli } from "./komponenty";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -77,7 +78,7 @@ function WykresRozwoju({ z }: { z: Zawodnik }) {
       <Text style={st.naglowek}>Rozwój umiejętności</Text>
       <View style={{ height: H, flexDirection: "row", alignItems: "flex-end", gap: 3, position: "relative", marginTop: 4 }}>
         {/* linia potencjału */}
-        <View style={{ position: "absolute", left: 0, right: 0, top: Math.max(0, linPot), height: 1, backgroundColor: K.akcent, opacity: 0.55 }} />
+        <View style={{ position: "absolute", left: 0, right: 0, top: Math.max(0, linPot), height: 1, backgroundColor: M.akcent, opacity: 0.55 }} />
         {dane.map((v, i) => {
           const ostatni = i === dane.length - 1;
           const kolor = ostatni ? K.akcent : v >= start ? K.zielony : K.szary;
@@ -86,7 +87,7 @@ function WykresRozwoju({ z }: { z: Zawodnik }) {
       </View>
       <View style={[st.wiersz, { justifyContent: "space-between", marginTop: 4 }]}>
         <Text style={st.maly}>Start {Math.floor(start)} → teraz {Math.floor(teraz)} {przyrost !== 0 && <Text style={{ color: przyrost > 0 ? K.zielony : K.czerwony, fontWeight: "700" }}>({przyrost > 0 ? "+" : ""}{przyrost})</Text>}</Text>
-        <Text style={st.maly}>Potencjał <Text style={{ color: K.akcent, fontWeight: "700" }}>{Math.floor(z.potencjal)}</Text></Text>
+        <Text style={st.maly}>Potencjał <Text style={{ color: M.akcent, fontWeight: "700" }}>{Math.floor(z.potencjal)}</Text></Text>
       </View>
       {dane.length < 2 && <Text style={[st.maly, { marginTop: 2 }]}>Słupki przybędą po każdym sezonie — tu zobaczysz krzywą rozwoju.</Text>}
     </View>
@@ -119,15 +120,15 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   </Text>
                   {z.kraj && z.kraj !== "Polska" && (
                     <View style={{ marginTop: 4 }}>
-                      <Text style={[st.maly]}>🗣 Język ojczysty: <Text style={{ color: K.tekst, fontWeight: "700" }}>{NAZWA_JEZYKA[jezykZawodnika(z)]}</Text>{mowiPoAngielskuZamiastOjczystego(z) ? " (w szatni po angielsku)" : ""} · polski: <Text style={{ color: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? K.akcent : K.czerwony, fontWeight: "700" }}>{Math.round(polski(z))}% — {NAZWA_POZIOMU[poziom(polski(z))]}</Text></Text>
-                      <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 3, width: 160 }}><View style={{ width: `${Math.round(polski(z))}%`, height: 4, backgroundColor: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? K.akcent : K.czerwony, borderRadius: 2 }} /></View>
+                      <Text style={[st.maly]}>🗣 Język ojczysty: <Text style={{ color: K.tekst, fontWeight: "700" }}>{NAZWA_JEZYKA[jezykZawodnika(z)]}</Text>{mowiPoAngielskuZamiastOjczystego(z) ? " (w szatni po angielsku)" : ""} · polski: <Text style={{ color: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? M.akcent : K.czerwony, fontWeight: "700" }}>{Math.round(polski(z))}% — {NAZWA_POZIOMU[poziom(polski(z))]}</Text></Text>
+                      <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 3, width: 160 }}><View style={{ width: `${Math.round(polski(z))}%`, height: 4, backgroundColor: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? M.akcent : K.czerwony, borderRadius: 2 }} /></View>
                     </View>
                   )}
                   <Text style={[st.maly, { marginTop: 2 }]}>
                     🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
                   <View style={[st.wiersz, { marginTop: 10, gap: 10, alignItems: "center" }]}>
-                    <View style={[{ width: 58, height: 64, borderRadius: 12, borderBottomLeftRadius: 29, borderBottomRightRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: K.akcent, borderWidth: 1, borderColor: "#b47a08" },
+                    <View style={[{ width: 58, height: 64, borderRadius: 12, borderBottomLeftRadius: 29, borderBottomRightRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: M.akcent, borderWidth: 1, borderColor: "#b47a08" },
                       web({ backgroundImage: G.zloto, boxShadow: "0 5px 0 #8a5d06, 0 10px 18px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.7)" })]}>
                       <Text style={[{ color: K.naZlocie, fontSize: 26, fontWeight: "900", lineHeight: 28 }, web({ textShadow: "0 1px 0 rgba(255,255,255,0.6)" })]}>{Math.floor(z.umiej)}</Text>
                       <Text style={{ color: "#4a3000", fontSize: 8.5, fontWeight: "900", letterSpacing: 1 }}>OVR</Text>
@@ -140,7 +141,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   {z.cechy && z.cechy.length > 0 && (
                     <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
                       {z.cechy.map((c) => (
-                        <Text key={c} style={{ fontSize: 10, fontWeight: "700", color: K.akcent, borderWidth: 1, borderColor: K.akcent, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 }}>
+                        <Text key={c} style={{ fontSize: 10, fontWeight: "700", color: M.akcent, borderWidth: 1, borderColor: M.akcent, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 }}>
                           {CECHA_NAZWA[c]}
                         </Text>
                       ))}
@@ -158,8 +159,8 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   </Pressable>
                 )}
                 {mojKlubowicz && (
-                  <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.akcent }]} onPress={() => setNumerOkno(true)}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>👕 Numer {z.numer || "—"}</Text>
+                  <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: M.akcent }]} onPress={() => setNumerOkno(true)}>
+                    <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>👕 Numer {z.numer || "—"}</Text>
                   </Pressable>
                 )}
                 <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.niebieski }]} onPress={() => setEdycja(true)}>
@@ -171,7 +172,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 const kto = new Map(klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).map((x) => [x.numer, x] as const));
                 const zastrz = new Set(klub.numeryZastrzezone ?? []);
                 return (
-                  <View style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: K.akcent }]}>
+                  <View style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: M.akcent }]}>
                     <Text style={st.naglowek}>👕 Wybierz numer dla {z.imie} {z.nazwisko}</Text>
                     <Text style={st.maly}>Zajęty numer — zamiana z kolegą (dostanie numer {z.numer || "—"}). 🔒 — numer zastrzeżony po legendzie.</Text>
                     <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
@@ -179,8 +180,8 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                         const inny = kto.get(n); const moj = n === z.numer; const zs = zastrz.has(n);
                         return (
                           <Pressable key={n} disabled={zs || moj} onPress={() => { const b = zmienNumer(s, z.id, n, true); if (b) komunikat(b); else { setNumerOkno(false); odswiez(); } }}
-                            style={{ width: 38, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: moj ? K.akcent : inny ? K.niebieski : K.linia, backgroundColor: moj ? "rgba(255,206,71,0.25)" : zs ? "rgba(255,255,255,0.04)" : "transparent", opacity: zs ? 0.4 : 1 }}>
-                            <Text style={{ color: moj ? K.akcent : inny ? K.niebieski : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{zs ? "🔒" : n}</Text>
+                            style={{ width: 38, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: moj ? M.akcent : inny ? K.niebieski : K.linia, backgroundColor: moj ? "rgba(255,206,71,0.25)" : zs ? "rgba(255,255,255,0.04)" : "transparent", opacity: zs ? 0.4 : 1 }}>
+                            <Text style={{ color: moj ? M.akcent : inny ? K.niebieski : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{zs ? "🔒" : n}</Text>
                           </Pressable>
                         );
                       })}
@@ -198,20 +199,20 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               <NegocjacjeModal s={s} z={oferta ? z : null} onClose={() => setOferta(false)} odswiez={odswiez} />
 
               {mojKlubowicz && z.wykup && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.akcent }]}
+                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
                   onPress={() => { const b = wykupZWypozyczenia(s, z.id); odswiez(); komunikat(b ?? `Wykupiony: ${z.imie} ${z.nazwisko} zostaje na stałe.`); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>🔁 {z.wykup.obowiazek ? "Wykup teraz (obowiązek po sezonie)" : "Skorzystaj z opcji wykupu"} — {zl(z.wykup.kwota)}</Text>
+                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🔁 {z.wykup.obowiazek ? "Wykup teraz (obowiązek po sezonie)" : "Skorzystaj z opcji wykupu"} — {zl(z.wykup.kwota)}</Text>
                 </Pressable>
               )}
               {!mojKlubowicz && (
                 <Pressable style={{ marginTop: 8, alignItems: "center" }} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }}>
-                  <Text style={[st.maly, { color: K.akcent }]}>{(s.obserwowani ?? []).includes(z.id) ? "⭐ Obserwowany — dotknij, by usunąć" : "☆ Dodaj do obserwowanych"}</Text>
+                  <Text style={[st.maly, { color: M.akcent }]}>{(s.obserwowani ?? []).includes(z.id) ? "⭐ Obserwowany — dotknij, by usunąć" : "☆ Dodaj do obserwowanych"}</Text>
                 </Pressable>
               )}
               {!mojKlubowicz && z.klauzula && z.klubId && oknoOtwarte(s) && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.akcent }]}
+                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
                   onPress={() => { const b = wykupKlauzula(s, z.id); odswiez(); if (b) komunikat(b); else { komunikat(`Klauzula aktywowana — ${z.imie} ${z.nazwisko} dołącza do klubu.`); onClose(); } }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>💸 Zapłać klauzulę wykupu ({zl(z.klauzula)})</Text>
+                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>💸 Zapłać klauzulę wykupu ({zl(z.klauzula)})</Text>
                 </Pressable>
               )}
 
@@ -238,7 +239,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     {wiersze.map(([et, v]) => (
                       <View key={et} style={[st.wiersz, { marginTop: 4 }]}>
                         <Text style={[st.maly, { width: 130 }]}>{et}</Text>
-                        <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4 }}><View style={{ width: `${Math.max(2, v)}%`, height: 8, borderRadius: 4, backgroundColor: v >= 75 ? K.zielony : v >= 40 ? K.akcent : K.czerwony }} /></View>
+                        <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4 }}><View style={{ width: `${Math.max(2, v)}%`, height: 8, borderRadius: 4, backgroundColor: v >= 75 ? K.zielony : v >= 40 ? M.akcent : K.czerwony }} /></View>
                         <Text style={[st.maly, { width: 92, textAlign: "right" }]} numberOfLines={1}>lepszy od {v}%</Text>
                       </View>
                     ))}
@@ -379,9 +380,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               })()}
 
               {mojKlubowicz && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 16, alignItems: "center", borderColor: s.kapitan === z.id ? K.akcent : K.linia }]}
+                <Pressable style={[st.przyciskMaly, { marginTop: 16, alignItems: "center", borderColor: s.kapitan === z.id ? M.akcent : K.linia }]}
                   onPress={() => { s.kapitan = z.id; odswiez(); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: s.kapitan === z.id ? K.akcent : K.tekst }]}>
+                  <Text style={[st.przyciskMalyTekst, { color: s.kapitan === z.id ? M.akcent : K.tekst }]}>
                     {s.kapitan === z.id ? "⭐ Kapitan drużyny" : "Mianuj kapitanem"}
                   </Text>
                 </Pressable>
@@ -408,9 +409,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               })()}
               {mojKlubowicz && !z.macierzysty && (
                 <View style={[st.wiersz, { marginTop: 10, gap: 10 }]}>
-                  <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.akcent }]}
+                  <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: M.akcent }]}
                     onPress={() => { const b = zlozPrzedluzenie(s, z.id); odswiez(); komunikat(b ?? `📞 Rozpoczęto rozmowy o nowym kontrakcie z ${narzOsoby(z)}${z.agent ? ` (agent: ${z.agent})` : ""}. Oczekiwania jutro — Transfery → Negocjacje.`); }}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Przedłuż kontrakt</Text>
+                    <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Przedłuż kontrakt</Text>
                   </Pressable>
                   <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.czerwony }]}
                     onPress={() => {
@@ -431,9 +432,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               )}
               {/* Zakończ wypożyczenie natychmiast (gracz u Ciebie z innego klubu, albo Twój oddany) */}
               {z.macierzysty && (z.klubId === s.mojKlub || z.macierzysty === s.mojKlub) && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.akcent }]}
+                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
                   onPress={() => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>
+                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>
                     {z.macierzysty === s.mojKlub ? "↩ Odwołaj z wypożyczenia" : "↩ Zakończ wypożyczenie (oddaj wcześniej)"}
                   </Text>
                 </Pressable>

@@ -9,6 +9,7 @@ import { CWICZENIA, programDnia, uwagaTrenera, zdarzenieTreningu, type Cwiczenie
 import { FOKUSY, INTENSYWNOSCI, kluczDnia } from "../engine/planDnia";
 import type { Intensywnosc, StanGry, Trening } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 import { kity } from "./strojeDane";
 import { Cwiczenia3D } from "./three/Cwiczenia3D";
 import { grafika3D } from "./three/Stadion3DWidok";
@@ -64,9 +65,9 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
     <Modal visible animationType="slide" onRequestClose={onAnuluj}>
       <View style={{ flex: 1, backgroundColor: K.tlo }}>
         <View style={{ padding: 10, paddingTop: 14, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.linia }}>
-          <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 12, fontFamily: CZCIONKA }}>🏋 TRENING · {fmtData(dzien.data).toUpperCase()}</Text>
+          <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, fontFamily: CZCIONKA }}>🏋 TRENING · {fmtData(dzien.data).toUpperCase()}</Text>
           <Text style={[st.tytul, { fontSize: 17 }]}>{FOKUSY.find(([f]) => f === fokus)?.[1] ?? "Trening"} · {minuty}' / 110'</Text>
-          <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 4 }}><View style={{ width: `${Math.min(100, ((blok + postep) / ses.bloki.length) * 100)}%`, height: 4, backgroundColor: K.akcent, borderRadius: 2 }} /></View>
+          <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 4 }}><View style={{ width: `${Math.min(100, ((blok + postep) / ses.bloki.length) * 100)}%`, height: 4, backgroundColor: M.akcent, borderRadius: 2 }} /></View>
         </View>
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 40 }}>
           {Platform.OS === "web" && grafika3D() ? (
@@ -120,7 +121,7 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
         </ScrollView>
         {/* zdarzenie z decyzją */}
         {zd && !koniec && (
-          <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: K.tlo, borderTopWidth: 2, borderColor: K.akcent, padding: 14, paddingBottom: 26 }}>
+          <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: K.tlo, borderTopWidth: 2, borderColor: M.akcent, padding: 14, paddingBottom: 26 }}>
             <Text style={[st.tekst, { fontWeight: "800", marginBottom: 8 }]}>{zd.tekst}</Text>
             {zd.opcje.map((o, i) => <Pressable key={i} style={[st.przycisk, { marginHorizontal: 0, marginTop: 6 }]} onPress={() => { const w = o.skutek(); dopisz(`✅ ${o.nazwa}: ${w}`); setZd(null); odsw(); }}><Text style={st.przyciskTekst}>{o.nazwa}</Text></Pressable>)}
           </View>

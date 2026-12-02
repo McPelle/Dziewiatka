@@ -11,6 +11,7 @@ import { ETYKIETA_POZ, KAT_POZ } from "../data/pozycje";
 import { NARODOWOSCI } from "../data/narodowosci";
 import { wybierzZdjecie } from "./zdjecie";
 import { K, KOLOR_POZ, st } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
@@ -212,9 +213,9 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                   {tryb === "kreator" ? (
                     <View style={{ flex: 1, gap: 8 }}>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Karnacja</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{SKORY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, skora: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.skora === i ? 3 : 1, borderColor: twarz.skora === i ? K.akcent : K.liniaMocna }} />)}</View>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{SKORY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, skora: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.skora === i ? 3 : 1, borderColor: twarz.skora === i ? M.akcent : K.liniaMocna }} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Kolor włosów</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{WLOSY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, wlosy: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.wlosy === i ? 3 : 1, borderColor: twarz.wlosy === i ? K.akcent : K.liniaMocna }} />)}</View>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{WLOSY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, wlosy: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.wlosy === i ? 3 : 1, borderColor: twarz.wlosy === i ? M.akcent : K.liniaMocna }} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Fryzura</Text>
                       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{STYLE.slice(0, LICZBA.style).map((n, i) => <Chip key={n} akt={twarz.stylWlosow === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, stylWlosow: i })} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Zarost</Text>
@@ -259,11 +260,11 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                 </View>
                 {(Object.keys(ATR_NAZWA) as AtrybutKlucz[]).map((k) => (
                   <View key={k} style={[st.wiersz, { marginTop: 6, gap: 8 }]}>
-                    <Text style={[st.tekst, { width: 130, fontSize: 13, fontWeight: klucz.has(k as never) ? "900" : "500", color: klucz.has(k as never) ? K.akcent : K.tekst }]}>{ATR_NAZWA[k]}</Text>
+                    <Text style={[st.tekst, { width: 130, fontSize: 13, fontWeight: klucz.has(k as never) ? "900" : "500", color: klucz.has(k as never) ? M.akcent : K.tekst }]}>{ATR_NAZWA[k]}</Text>
                     <Pressable onPress={() => zmienAtr(k, -5)} style={[st.przyciskMaly, { paddingHorizontal: 8, paddingVertical: 2 }]}><Text style={st.przyciskMalyTekst}>−5</Text></Pressable>
                     <Pressable onPress={() => zmienAtr(k, -1)} style={[st.przyciskMaly, { paddingHorizontal: 8, paddingVertical: 2 }]}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
                     <View style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
-                      <View style={{ width: `${atr[k]}%`, height: 10, backgroundColor: atr[k] >= 75 ? K.zielony : atr[k] >= 55 ? K.akcent : K.szary }} />
+                      <View style={{ width: `${atr[k]}%`, height: 10, backgroundColor: atr[k] >= 75 ? K.zielony : atr[k] >= 55 ? M.akcent : K.szary }} />
                     </View>
                     <Text style={[st.tekst, { width: 26, textAlign: "right", fontWeight: "800" }]}>{atr[k]}</Text>
                     <Pressable onPress={() => zmienAtr(k, 1)} style={[st.przyciskMaly, { paddingHorizontal: 8, paddingVertical: 2 }]}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
@@ -277,7 +278,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
               {zak === "cechy" && (<>
                 <Text style={[st.maly, { marginTop: 10 }]}>Wybierz do 3 zalet. Wady są opcjonalne (dodają charakteru i realizmu).</Text>
                 {CECHY.map(([c, n, op]) => (
-                  <Pressable key={c} onPress={() => przelaczCeche(c)} style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 6, paddingVertical: 8, gap: 10, borderColor: cechy.includes(c) ? (WADY.has(c) ? K.czerwony : K.akcent) : K.linia }]}>
+                  <Pressable key={c} onPress={() => przelaczCeche(c)} style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 6, paddingVertical: 8, gap: 10, borderColor: cechy.includes(c) ? (WADY.has(c) ? K.czerwony : M.akcent) : K.linia }]}>
                     <Text style={{ fontSize: 16 }}>{cechy.includes(c) ? "☑️" : "⬜"}</Text>
                     <View style={{ flex: 1 }}><Text style={[st.tekst, { fontWeight: "800" }]}>{n}</Text><Text style={st.maly}>{op}</Text></View>
                   </Pressable>))}

@@ -6,6 +6,7 @@ import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { mow } from "./three/glos";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 
 export function PodsumowanieSezonu({ s, onZamknij }: { s: StanGry; onZamknij: () => void }) {
   const plansze = useMemo(() => podsumowanieSezonu(s), [s]);
@@ -34,16 +35,16 @@ export function PodsumowanieSezonu({ s, onZamknij }: { s: StanGry; onZamknij: ()
             <View style={{ flex: 1 }} />
             <Text style={{ color: "#fff", fontSize: 11, fontFamily: CZCIONKA }}>{i + 1}/{plansze.length}</Text>
           </View>
-          <View style={{ height: 3, backgroundColor: "#2a0a10" }}><View style={{ height: 3, width: `${((i + 1) / plansze.length) * 100}%`, backgroundColor: K.akcent }} /></View>
+          <View style={{ height: 3, backgroundColor: "#2a0a10" }}><View style={{ height: 3, width: `${((i + 1) / plansze.length) * 100}%`, backgroundColor: M.akcent }} /></View>
           <Animated.View style={{ padding: 18, minHeight: 260, opacity: anim, transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
               <Herb klub={k} rozmiar={48} />
               {rywal && <><Text style={{ color: K.szary, fontWeight: "900" }}>vs</Text><Herb klub={rywal} rozmiar={48} /></>}
               <Text style={{ fontSize: 34, marginLeft: "auto" }}>{p.ikona}</Text>
             </View>
-            <Text style={{ color: K.akcent, fontSize: 24, fontWeight: "900", fontFamily: CZCIONKA, marginBottom: 10 }}>{p.tytul}</Text>
+            <Text style={{ color: M.akcent, fontSize: 24, fontWeight: "900", fontFamily: CZCIONKA, marginBottom: 10 }}>{p.tytul}</Text>
             {p.linie.map((l, j) => (
-              <View key={j} style={{ backgroundColor: j % 2 ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.08)", paddingVertical: 7, paddingHorizontal: 10, borderLeftWidth: 3, borderLeftColor: j === 0 ? K.akcent : K.akcent2, marginBottom: 4 }}>
+              <View key={j} style={{ backgroundColor: j % 2 ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.08)", paddingVertical: 7, paddingHorizontal: 10, borderLeftWidth: 3, borderLeftColor: j === 0 ? M.akcent : K.akcent2, marginBottom: 4 }}>
                 <Text style={{ color: K.tekst, fontSize: j === 0 ? 16 : 14, fontWeight: j === 0 ? "800" : "500", fontFamily: CZCIONKA }}>{l}</Text>
               </View>))}
           </Animated.View>
@@ -57,7 +58,7 @@ export function PodsumowanieSezonu({ s, onZamknij }: { s: StanGry; onZamknij: ()
           <Pressable onPress={() => setAuto(!auto)} style={[st.przyciskMaly, { flex: 1, minHeight: 44, justifyContent: "center" }]}><Text style={st.przyciskMalyTekst}>{auto ? "⏸ Pauza" : "▶ Auto"}</Text></Pressable>
           {i < plansze.length - 1
             ? <Pressable onPress={() => { setAuto(false); setI(i + 1); }} style={[st.przyciskMaly, { flex: 1, minHeight: 44, justifyContent: "center" }]}><Text style={st.przyciskMalyTekst}>Dalej ›</Text></Pressable>
-            : <Pressable onPress={onZamknij} style={[st.przyciskMaly, { flex: 1, minHeight: 44, justifyContent: "center", borderColor: K.akcent }]}><Text style={st.przyciskMalyTekst}>Zamknij ✓</Text></Pressable>}
+            : <Pressable onPress={onZamknij} style={[st.przyciskMaly, { flex: 1, minHeight: 44, justifyContent: "center", borderColor: M.akcent }]}><Text style={st.przyciskMalyTekst}>Zamknij ✓</Text></Pressable>}
         </View>
         <Pressable onPress={onZamknij} style={{ alignSelf: "center", marginTop: 6, minHeight: 40, paddingHorizontal: 14, justifyContent: "center" }}><Text style={[st.maly, { fontSize: 12.5 }]}>Pomiń magazyn</Text></Pressable>
         </ScrollView>

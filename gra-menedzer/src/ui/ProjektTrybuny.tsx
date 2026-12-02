@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 import { dec, zl, liczba } from "./format";
 import { wariantyRozbudowy } from "../engine/sezon";
 import { bladLicencyjny, domyslnyProjekt, KOLORY, NAZWY, napisWzoru, wplywProjektu, type ProjektTrybuny, type Trybuna } from "../engine/projektTrybuny";
@@ -13,8 +14,8 @@ function Chipy<T extends string>({ tytul, opcje, wart, ust }: { tytul: string; o
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>{tytul}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
         {(Object.keys(opcje) as T[]).map((k) => (
-          <Pressable key={k} onPress={() => ust(k)} style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: wart === k ? K.akcent : K.linia, backgroundColor: wart === k ? "rgba(255,206,71,0.12)" : K.karta2 }}>
-            <Text style={{ color: wart === k ? K.akcent : K.tekst, fontSize: 12, fontWeight: "700" }}>{opcje[k]}</Text>
+          <Pressable key={k} onPress={() => ust(k)} style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: wart === k ? M.akcent : K.linia, backgroundColor: wart === k ? "rgba(255,206,71,0.12)" : K.karta2 }}>
+            <Text style={{ color: wart === k ? M.akcent : K.tekst, fontSize: 12, fontWeight: "700" }}>{opcje[k]}</Text>
           </Pressable>
         ))}
       </View>
@@ -28,7 +29,7 @@ function Kolory({ tytul, wart, ust }: { tytul: string; wart: string; ust: (c: st
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>{tytul}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
         {KOLORY.map(([c, n]) => (
-          <Pressable key={c} onPress={() => ust(c)} accessibilityLabel={n} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c, borderWidth: wart === c ? 3 : 1, borderColor: wart === c ? K.akcent : K.linia }} />
+          <Pressable key={c} onPress={() => ust(c)} accessibilityLabel={n} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c, borderWidth: wart === c ? 3 : 1, borderColor: wart === c ? M.akcent : K.linia }} />
         ))}
       </View>
     </View>

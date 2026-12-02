@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 /** Lokalna prasa i media społecznościowe kibiców. */
 export function PrasaKibice({ s }: { s: StanGry }) {
@@ -10,7 +11,7 @@ export function PrasaKibice({ s }: { s: StanGry }) {
       <Text style={st.naglowek}>📰 Prasa</Text>
       {prasa.length === 0 ? <Text style={st.maly}>Pierwszy artykuł po najbliższym meczu.</Text> : prasa.slice(0, 6).map((a, i) => (
         <View key={i} style={{ paddingVertical: 7, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
-          <Text style={[st.maly, { color: K.akcent, fontWeight: "800" }]}>{a.gazeta} · kolejka {a.kolejka + 1} · ocena drużyny {a.ocena}/10</Text>
+          <Text style={[st.maly, { color: M.akcent, fontWeight: "800" }]}>{a.gazeta} · kolejka {a.kolejka + 1} · ocena drużyny {a.ocena}/10</Text>
           <Text style={[st.tekst, { fontWeight: "900", fontSize: 15, marginTop: 2 }]}>{a.tytul}</Text>
           <Text style={[st.maly, { marginTop: 2 }]}>{a.lead}</Text>
         </View>))}
@@ -49,11 +50,11 @@ export function CoDzisWazne({ s, onPrzejdz }: { s: StanGry; onPrzejdz?: (gdzie: 
   if (s.taktyka.sklad.length < 11) wpisy.push({ ikona: "👕", tekst: `Skład niekompletny (${s.taktyka.sklad.length}/11)`, gdzie: "sklad", pilne: true });
   if (!wpisy.length) return null;
   return (
-    <View style={[st.karta, { borderColor: K.akcent, borderWidth: 1 }]}>
+    <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
       <Text style={st.naglowek}>📌 Co dziś ważne</Text>
       {wpisy.slice(0, 8).map((w, i) => (
         <Pressable key={i} disabled={!w.gdzie || !onPrzejdz} onPress={() => w.gdzie && onPrzejdz?.(w.gdzie)} style={{ paddingVertical: 5, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
-          <Text style={[st.tekst, { fontSize: 13.5, color: w.pilne ? K.akcent : K.tekst }]}>{w.ikona} {w.tekst}{w.gdzie && onPrzejdz ? <Text style={{ color: K.szary }}>  ›</Text> : null}</Text>
+          <Text style={[st.tekst, { fontSize: 13.5, color: w.pilne ? M.akcent : K.tekst }]}>{w.ikona} {w.tekst}{w.gdzie && onPrzejdz ? <Text style={{ color: K.szary }}>  ›</Text> : null}</Text>
         </Pressable>))}
     </View>
   );

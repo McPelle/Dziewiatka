@@ -4,6 +4,7 @@ import { zl } from "./format";
 import { czekaNaCiebie, decyzjaMedyczna, dzienGry, podbijOferte, ROLA_NAZWA, zaproponujKontrakt, zerwijNegocjacje, type Negocjacja, type Rola, type WarunkiKontraktu } from "../engine/transfery";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const ETAP: Record<Negocjacja["etap"], string> = { klub: "🏢 Rozmowy z klubem", zawodnik: "🤝 Kontrakt z zawodnikiem", medyczne: "🩺 Badania medyczne", rejestracja: "📝 Rejestracja w Extranecie", zakonczona: "✅ Zakończone", zerwana: "❌ Zerwane" };
@@ -13,7 +14,7 @@ export function NegocjacjePanel({ s, odswiez }: { s: StanGry; odswiez: () => voi
   const lista = (s.negocjacje ?? []).filter((n) => s.zawodnicy[n.zawodnikId]);
   if (!lista.length) return null;
   return (
-    <View style={[st.karta, { borderColor: K.akcent, borderWidth: 1 }]}>
+    <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
       <Text style={st.naglowek}>📨 Negocjacje w toku ({lista.filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").length})</Text>
       {lista.map((n) => <Pozycja key={n.id} s={s} n={n} odswiez={odswiez} />)}
     </View>
@@ -41,7 +42,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8 }}>
       <Text style={[st.tekst, { fontWeight: "800" }]}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.poz} · {z.wiek} l. · {n.wstepna ? "umowa wstępna" : n.klubSprzedajacy ? s.kluby[n.klubSprzedajacy]?.nazwa : "wolny"}</Text></Text>
-      <Text style={[st.maly, { color: aktywna ? K.akcent : K.szary }]}>{ETAP[n.etap]}{aktywna && !czeka ? ` · odpowiedź za ${Math.max(1, n.odpowiedz - dzienGry(s))} dn.` : aktywna ? " · czeka na Twoją decyzję" : ""}</Text>
+      <Text style={[st.maly, { color: aktywna ? M.akcent : K.szary }]}>{ETAP[n.etap]}{aktywna && !czeka ? ` · odpowiedź za ${Math.max(1, n.odpowiedz - dzienGry(s))} dn.` : aktywna ? " · czeka na Twoją decyzję" : ""}</Text>
       {n.dziennik.slice(-3).map((d, i) => <Text key={i} style={[st.maly, { fontSize: 11.5 }]}>• {d}</Text>)}
       {aktywna && n.etap === "klub" && czeka && (
         <View style={{ marginTop: 6 }}>
