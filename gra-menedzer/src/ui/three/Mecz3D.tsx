@@ -45,7 +45,7 @@ const odl = (a: THREE.Color, b: THREE.Color) => Math.abs(a.r - b.r) + Math.abs(a
 /** Odcinek toru piłki: h — łuk, hk — wysokość końcowa, wyg — wygaszanie prędkości, krec — strona podkręcenia. */
 interface Seg { a: THREE.Vector3; b: THREE.Vector3; h: number; hk: number; t: number; dur: number; p: PunktAkcji; wyg: number; krec: number; strzal: boolean; parada?: boolean; konY?: number;
   /** fizyka: tor zagrania, czas gry od kontaktu, zamach (do kontaktu stopy), kopiący, prowadzenie piłki, piłka uwolniona */
-  zag?: Zagranie; tt?: number; zamach?: number; start?: boolean; kopiacy?: string; prow?: boolean; wolna?: boolean }
+  zag?: Zagranie; tt?: number; zamach?: number; czekaj?: number; start?: boolean; kopiacy?: string; prow?: boolean; wolna?: boolean }
 
 /** Powtórka akcji na żądanie (przycisk „Powtórka gola”, skróty po meczu): bez efektów meczu i bez rozgrywania kolejnej minuty. */
 export interface PowtorkaAkcji { sek: PunktAkcji[]; id: number }
@@ -608,6 +608,18 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       }
       return out;
     };
+    // poza i zamach kopiącego: piłka rusza w chwili kontaktu (stopa / głowa / ręce) zmierzonej w klipie
+    const ustawKopniecie = (sg: Seg, n: Postac, kId: string | undefined) => {
+      const wysoko = pilka.position.y > 1.1;
+      const brK = s.zawodnicy[kId ?? ""]?.poz === "BR" && Math.abs(n.g.position.x) > DL / 2 - 8; // bramkarz: wyrzut ręką (krótko) albo wykop
+      const dl = sg.a.distanceTo(sg.b);
+      n.poza = wysoko && !brK ? "glowka" : sg.strzal ? "strzal" : si > 0 && segs[si - 1]?.p.zdarzenie === "aut" ? "aut" : brK && dl < 30 ? "wybicie" : brK ? "strzal" : "podanie";
+      n.pozaT = sg.strzal || brK ? 0.62 : n.poza === "wybicie" ? 0.7 : 0.5;
+      if (brK && dl >= 30) sg.h = Math.max(sg.h, 6); // wykop bramkarza — wysoka piłka
+      const lew = stylPostaci(n)?.lewonozny; if (sg.strzal || sg.h > 0.6) sg.krec = lew ? 1 : -1; // podkręcenie wg nogi (prawa — do środka w lewo)
+      sg.zamach = n.g.position.distanceTo(pilka.position) < 3 ? (n.poza === "strzal" ? 0.43 : n.poza === "glowka" ? 0.33 : n.poza === "aut" ? 0.5 : n.poza === "wybicie" ? 0.42 : 0.4) : 0; // chwile kontaktu zmierzone w klipach (Blender)
+      if (sg.zamach === 0) sg.zamach = 0.001;
+    };
     const nowaSekwencja = (pkt?: PunktAkcji[]) => {
       pkt = pkt ?? (m.sekwencja.length ? m.sekwencja : [{ x: 50, y: 50 }]);
       if (m.karne) pilka.position.set(WX(89), R_PILKI, 0);
@@ -784,25 +796,22 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             const n = kId ? postacie.get(kId) : sg.p.nosnik ? postacie.get(sg.p.nosnik) : undefined;
             sg.kopiacy = kId ?? sg.p.nosnik;
             sg.prow = !!kId && kId === sg.p.nosnik && !sg.strzal && sg.a.distanceTo(sg.b) > 3; // ten sam zawodnik — prowadzi piłkę
-            if (n && !sg.prow) {
-              const wysoko = pilka.position.y > 1.1;
-              const brK = s.zawodnicy[kId ?? ""]?.poz === "BR" && Math.abs(n.g.position.x) > DL / 2 - 8; // bramkarz: wyrzut ręką (krótko) albo wykop
-              n.poza = wysoko ? "glowka" : sg.strzal ? "strzal" : (si > 0 && segs[si - 1].p.zdarzenie === "aut") || (brK && sg.a.distanceTo(sg.b) < 30) ? "aut" : brK ? "strzal" : "podanie"; n.pozaT = sg.strzal || brK ? 0.62 : 0.5;
-              if (brK && sg.a.distanceTo(sg.b) >= 30) sg.h = Math.max(sg.h, 6); // wykop bramkarza — wysoka piłka
-              const lew = stylPostaci(n)?.lewonozny; if (sg.strzal || sg.h > 0.6) sg.krec = lew ? 1 : -1; // podkręcenie wg nogi (prawa — do środka w lewo)
-              // zamach: piłka rusza dopiero w chwili kontaktu stopy (głowy / rąk przy aucie) w klipie
-              sg.zamach = n.g.position.distanceTo(pilka.position) < 3 ? (n.poza === "strzal" ? 0.43 : n.poza === "glowka" ? 0.33 : n.poza === "aut" ? 0.5 : 0.4) : 0; // chwile kontaktu zmierzone w klipach (Blender: max. prędkość stopy/głowy)
-            } else sg.zamach = 0;
+            const przyj = n ? Math.max(0, ((n.g.userData.przyjDo as number) ?? 0) - czas) : 0;
+            if (n && !sg.prow && przyj > 0) { sg.czekaj = przyj; sg.zamach = 0.01; } // najpierw dokończ przyjęcie piłki
+            else if (n && !sg.prow) ustawKopniecie(sg, n, kId);
+            else sg.zamach = 0;
+            if (n && sg.prow && Math.random() < 0.4) { n.poza = "zwod"; n.pozaT = 0.7; } // zwód na starcie prowadzenia
             sg.tt = 0;
           }
           const n0 = sg.kopiacy ? postacie.get(sg.kopiacy) : undefined;
-          if ((sg.zamach ?? 0) > 0) {
+          if ((sg.czekaj ?? 0) > 0) { sg.czekaj! -= dt * skalaAnim; if (sg.czekaj! <= 0 && n0) ustawKopniecie(sg, n0, sg.kopiacy); }
+          if ((sg.zamach ?? 0) > 0 && !((sg.czekaj ?? 0) > 0) || (sg.czekaj ?? 0) > 0) {
             // przyjęcie i ustawienie: piłka dochodzi do nogi wiodącej kopiącego (bez ślizgu), opada z wysokości
-            sg.zamach! -= dt * skalaAnim;
+            if (!((sg.czekaj ?? 0) > 0)) sg.zamach! -= dt * skalaAnim;
             if (n0) { const ry = n0.g.rotation.y, lew = stylPostaci(n0)?.lewonozny ? -1 : 1, fx = Math.sin(ry), fz = Math.cos(ry);
               _pT.set(n0.g.position.x + fx * 0.42 - Math.cos(ry) * 0.12 * lew, R_PILKI, n0.g.position.z + fz * 0.42 + Math.sin(ry) * 0.12 * lew);
               pilka.position.lerp(_pT, 1 - Math.exp(-dt * 10)); }
-            if (sg.zamach! <= 0) {
+            if (sg.zamach! <= 0 && !((sg.czekaj ?? 0) > 0)) {
               sg.zamach = 0; sg.a.copy(pilka.position);
               kopniecie(sg.strzal ? 1 : 0.4); // dźwięk w chwili kontaktu
             }
@@ -844,7 +853,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             if (gk && gk.g.position.distanceTo(sg.b) < 12) {
               const ry = gk.g.rotation.y; const lx = Math.cos(ry), lz = -Math.sin(ry); // lokalne +x postaci w świecie
               const bok = (sg.b.x - gk.g.position.x) * lx + (sg.b.z - gk.g.position.z) * lz;
-              if (Math.abs(bok) > 0.5 || sg.hk > 1.4) { gk.poza = "rzut"; gk.pozaT = 0.8; gk.kierParady = bok >= 0 ? 1 : -1; }
+              if (Math.abs(bok) > 0.5 || sg.hk > 1.4) { gk.poza = "rzut"; gk.pozaT = 1.4; gk.kierParady = bok >= 0 ? 1 : -1; }
               gkNurek = { p: gk, cel: tmp.set(sg.b.x - Math.sign(sg.b.x) * 0.6, 0, sg.p.zdarzenie === "gol" ? gk.g.position.z + (sg.b.z - gk.g.position.z) * 0.55 : sg.b.z).clone(), t: 0.45 };
             }
           }
@@ -856,6 +865,11 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             // przechwyt: piłka trafia do rywala — wślizg / doskok
             const odb = sg.p.nosnik ? postacie.get(sg.p.nosnik) : undefined, pop = si > 0 ? segs[si - 1].p.nosnik : undefined;
             if (odb && pop && strona.get(pop) !== strona.get(sg.p.nosnik!) && s.zawodnicy[sg.p.nosnik!]?.poz !== "BR" && Math.random() < 0.45) { odb.poza = "wslizg"; odb.pozaT = 0.6; }
+            else if (odb && !sg.strzal && !sg.prow && sg.zag && odb.g.position.distanceTo(pilka.position) < 2.5) { // przyjęcie piłki: klatka / udo / podeszwa wg wysokości i prędkości
+              const yP = pilka.position.y, vP = sg.zag.vKon.length();
+              const typ = yP > 1.25 ? "przyjecieKlatka" : yP > 0.55 ? "przyjecieUdo" : vP > 7 ? "przyjeciePodeszwa" : "";
+              if (typ) { odb.poza = typ as Postac["poza"]; odb.pozaT = 0.55; odb.g.userData.przyjDo = czas + 0.5 / Math.max(0.25, skalaAnim); }
+            }
             if (!wPowt) {
               if (z === "obrona" && sg.zag) { // parada: bramkarz odbija piłkę w bok / na rzut rożny — dalej wolna piłka
                 const v = sg.zag.vKon, bok = Math.sign(pilka.position.z || 1);

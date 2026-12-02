@@ -338,9 +338,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const akcje: Record<string, THREE.AnimationAction> = {};
   for (const clip of zrodlo.animations) {
     const a = mixer.clipAction(clip); akcje[clip.name] = a;
-    if (!["trucht", "sprint", "stoi", "radosc", "siedzi", "klaszcze", ...KLIPY_SCEN].includes(clip.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (!["trucht", "sprint", "stoi", "radosc", "siedzi", "klaszcze", "biegTylem", ...KLIPY_SCEN].includes(clip.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   }
-  for (const n of ["stoi", "trucht", "sprint"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = ((h0 >>> 9) % 1000) / 1000 * a.getClip().duration; } }
+  for (const n of ["stoi", "trucht", "sprint", "biegTylem"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = ((h0 >>> 9) % 1000) / 1000 * a.getClip().duration; } }
   // każda postać inna: wzrost 1,68–1,96 m i budowa (smukła ↔ krępa) z nasionka osoby
   const wz = styl.wz, bud = styl.bud;
   g.scale.set(wz * bud, wz, wz * (0.96 + (bud - 0.92) * 0.6));
@@ -372,36 +372,40 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   return { g, rig };
 }
 
-const POZA_KLIP: Record<string, string> = { strzal: "strzal", podanie: "podanie", glowka: "glowka", wslizg: "wslizg", radosc: "radosc", rzut: "parada", lezy: "lezy", aut: "aut", siedzi: "siedzi", klaszcze: "klaszcze",
+const POZA_KLIP: Record<string, string> = { przyjecieKlatka: "przyjecieKlatka", przyjecieUdo: "przyjecieUdo", przyjeciePodeszwa: "przyjeciePodeszwa", zwod: "zwod", zwrot: "zwrot", wybicie: "wybicie", strzal: "strzal", podanie: "podanie", glowka: "glowka", wslizg: "wslizg", radosc: "radosc", rzut: "parada", lezy: "lezy", aut: "aut", siedzi: "siedzi", klaszcze: "klaszcze",
   // sceny (szatnia, rozmowa, konferencja, prezentacja): klipy z Blendera, zapętlone
   mowi: "mowi", sluchaSiedzi: "sluchaSiedzi", siedziSmutny: "siedziSmutny", siedziRadosc: "siedziRadosc", rekeSkrzyz: "rekeSkrzyz", przyStole: "przyStole", mowiPrzyStole: "mowiPrzyStole", podpis: "podpis", trzymaSzal: "trzymaSzal", siedziRekeSkrzyz: "siedziRekeSkrzyz" };
 
 /** Steruje animacją: poza jednorazowa (strzał, parada…) albo mieszanie stoi/trucht/sprint wg prędkości (m/s). */
 export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro = false) {
-  const klip = POZA_KLIP[poza];
+  let klip = POZA_KLIP[poza];
+  if (klip === "parada" && r.akcje.paradaL) klip = lustro ? "paradaP" : "paradaL"; // parada z upadkiem w obie strony (osobne klipy zamiast lustra)
   if (klip && r.akcje[klip]) {
     if (r.jednorazowa !== klip) {
       // płynne przejście: pozy sceniczne (rozmowa, szatnia) przenikają się dłużej niż akcje meczowe
       const fade = KLIPY_SCEN.includes(klip) || klip === "siedzi" || klip === "klaszcze" ? 0.45 : klip === "radosc" || klip === "lezy" ? 0.25 : 0.14;
       const a = r.akcje[klip]; a.reset(); a.setEffectiveWeight(1); a.fadeIn(fade); a.play();
       if (r.jednorazowa && r.akcje[r.jednorazowa]) r.akcje[r.jednorazowa].fadeOut(fade);
-      for (const n of ["stoi", "trucht", "sprint"]) r.akcje[n]?.fadeOut(fade);
+      for (const n of ["stoi", "trucht", "sprint", "biegTylem"]) r.akcje[n]?.fadeOut(fade);
       r.jednorazowa = klip;
-      r.korzen.scale.x = (lustro && klip === "parada") || (r.styl?.lewonozny && (klip === "strzal" || klip === "podanie")) ? -1 : 1; // lewonożni — lustrzany strzał/podanie
+      r.korzen.scale.x = (lustro && klip === "parada" && !r.akcje.paradaL) || (r.styl?.lewonozny && (klip === "strzal" || klip === "podanie")) ? -1 : 1; // lewonożni — lustrzany strzał/podanie
     }
   } else {
     if (r.jednorazowa) {
       r.akcje[r.jednorazowa]?.fadeOut(0.2); r.jednorazowa = undefined; r.korzen.scale.x = 1;
       // wraca tylko klip dominujący wg prędkości (reszta z wagą 0) — bez mieszanki trzech klipów po każdym podaniu
       const dom = v < 1.25 ? "stoi" : v < 5.25 ? "trucht" : "sprint";
-      for (const n of ["stoi", "trucht", "sprint"]) { const a = r.akcje[n]; if (!a) continue; a.enabled = true; a.play(); a.stopFading(); if (n === dom) { a.setEffectiveWeight(1); a.fadeIn(0.2); } else a.setEffectiveWeight(0); }
+      for (const n of ["stoi", "trucht", "sprint", "biegTylem"]) { const a = r.akcje[n]; if (!a) continue; a.enabled = true; a.play(); a.stopFading(); if (n === dom) { a.setEffectiveWeight(1); a.fadeIn(0.2); } else a.setEffectiveWeight(0); }
     }
     // wagi biegu: 0–2,5 m/s stoi→trucht, 3,5–7 m/s trucht→sprint; tempo kroku rośnie z prędkością
     const wT = Math.min(1, Math.max(0, v / 2.5)), wS = Math.min(1, Math.max(0, (v - 3.5) / 3.5));
-    const ws = { stoi: 1 - wT, trucht: wT * (1 - wS), sprint: wT * wS };
+    // bieg tyłem: własny klip (krótkie kroki, ugięte kolana) zamiast truchtu
+    const tyl = !!r.wstecz && !!r.akcje.biegTylem;
+    const ws: Record<string, number> = { stoi: 1 - wT, trucht: tyl ? 0 : wT * (1 - wS), sprint: tyl ? 0 : wT * wS, biegTylem: tyl ? wT : 0 };
     for (const [n, w] of Object.entries(ws)) { const a = r.akcje[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !a.isScheduled()) a.setEffectiveWeight(w); }
     // tempo klipu dopasowane do prędkości (mniej ślizgania stóp): trucht ~3,2 m/s, sprint ~6,5 m/s przy tempie 1
-    if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.35, Math.min(1.8, v / 3.2)) * r.tempo * (r.wstecz ? -1 : 1);
+    if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.35, Math.min(1.8, v / 3.2)) * r.tempo * (r.wstecz && !r.akcje.biegTylem ? -1 : 1);
+    if (r.akcje.biegTylem) r.akcje.biegTylem.timeScale = Math.max(0.5, Math.min(1.6, v / 2.6)) * r.tempo;
     if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.6, Math.min(1.6, v / 6.5)) * r.tempo;
     if (r.akcje.stoi) r.akcje.stoi.timeScale = r.tempo;
   }

@@ -31,18 +31,22 @@ function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka
   const top = glowa * 0.74; // koszulka zaczyna się pod brodą
   const H = siedzi ? top + wysStroju * 0.8 : top + wysStroju;
   const kitDres: Kit = dres ? { ...kit, spodenki: odcien(kit.baza, -0.1), getry: "#15171d" } : kit;
+  const glowaEl = (
+      <View style={{ position: "absolute", top: zdjecie ? 0 : top - glowa * 0.84 }}>
+        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} dodatek={kit.dodatek} wzor={dres ? "jednolity" : kit.wzor} dna={dna} wiek={wiek} rola={rola} nastroj={0.6} bezRamki={!zdjecie} />
+      </View>
+  );
   return (
     <View style={{ width: w, height: H, alignItems: "center" }}>
+      {/* głowa 3D bez medalionu: pod koszulką, która zakrywa obciętą szyję; zdjęcie gracza — w medalionie na wierzchu */}
+      {!zdjecie && glowaEl}
       <View style={{ position: "absolute", top, left: (w - szerStroju) / 2, width: szerStroju, height: siedzi ? wysStroju * 0.8 : wysStroju, overflow: "hidden" }}>
         <StrojSvg kit={kitDres} szer={szerStroju} bramkarz={bramkarz || dres} skora={skora} numer={!dres && numer ? numer : undefined} />
       </View>
       {pilka && <View style={{ position: "absolute", top: top + wysStroju * 0.5, left: w * 0.22, width: w * 0.56, height: w * 0.56, borderRadius: w * 0.28, backgroundColor: "#f4f4f4", borderWidth: Math.max(1, w * 0.035), borderColor: "#1b1b1b" }}>
         <View style={{ position: "absolute", left: w * 0.19, top: w * 0.19, width: w * 0.14, height: w * 0.14, backgroundColor: "#1b1b1b", borderRadius: w * 0.03 }} />
       </View>}
-      {/* głowa (generowany awatar) */}
-      <View style={{ position: "absolute", top: 0 }}>
-        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} dodatek={kit.dodatek} wzor={dres ? "jednolity" : kit.wzor} dna={dna} wiek={wiek} rola={rola} nastroj={0.6} />
-      </View>
+      {zdjecie && glowaEl}
     </View>
   );
 }

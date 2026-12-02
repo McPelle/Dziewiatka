@@ -142,7 +142,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 6;
+const WERSJA = 7;
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
@@ -196,6 +196,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   morfy.mlody = clamp((24 - wiek) / 8, 0, 1) * 0.5;
   morfy.stary = clamp((wiek - 28) / 45, 0, 1) * 1.1;
   morfy.afryka = afr; morfy.azja = azjata;
+  morfy.oczy_wiel = clamp(morfy.oczy_wiel - 0.15, -0.8, 0.5); // mniejsze oczy (mniej „lalkowato”)
   if (K) { // kobieta: baza żeńska MakeHuman + delikatniejsza żuchwa, mniejszy nos, pełniejsze usta
     morfy.kobieta = 1;
     morfy.brwi_luk = clamp(morfy.brwi_luk - 0.45, -0.6, 0.3); morfy.nos_dl = clamp(morfy.nos_dl - 0.2, -0.8, 0.5); morfy.glowa_szer = clamp(morfy.glowa_szer - 0.25, -0.6, 0.4);

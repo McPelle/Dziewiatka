@@ -201,6 +201,16 @@ void main(){
   for (int i = 0; i < 6; i++) { vec4 m = uPiep[i]; if (m.w > 0.0) { float d = length(p - m.xyz); alb *= mix(vec3(1.0), vec3(0.4, 0.28, 0.22), smoothstep(m.w, m.w * 0.4, d) * 0.85); } }
   if (uBlizna.w > 0.0) { vec2 q = vec2(p.x, p.y) - uBlizna.xy; float a = uBlizna.z; vec2 r = vec2(cos(a) * q.x + sin(a) * q.y, -sin(a) * q.x + cos(a) * q.y);
     float bl = smoothstep(0.0011, 0.0003, abs(r.y)) * smoothstep(uBlizna.w, uBlizna.w * 0.7, abs(r.x)) * twarz; alb = mix(alb, alb * vec3(1.25, 1.05, 1.02), bl * 0.8); }
+  // mikrocienie: nozdrza, pod nosem, kąciki ust, pod dolną wargą, bruzda skrzydełek nosa
+  float mc = exp(-pow(length(vec2(ax - 0.011, p.y + 0.044)) / 0.0045, 2.0)) * 0.35
+           + exp(-pow(length(vec2(ax * 0.6, p.y + 0.0505)) / 0.0045, 2.0)) * 0.22
+           + exp(-pow(length(vec2(ax - 0.028, p.y + 0.071)) / 0.0035, 2.0)) * 0.3
+           + exp(-pow(length(vec2(ax * 0.5, p.y + 0.0845)) / 0.005, 2.0)) * 0.25
+           + exp(-pow(length(vec2(ax - 0.017, p.y + 0.036)) / 0.004, 2.0)) * 0.2;
+  alb *= 1.0 - mc * twarz;
+  // strefy koloru: czoło cieplejsze/żółtsze, policzki i nos czerwieńsze (krążenie), broda i warga górna z szarym cieniem zarostu (mężczyźni)
+  alb *= mix(vec3(1.0), vec3(1.03, 1.0, 0.94), smoothstep(0.02, 0.05, p.y) * twarz * 0.6);
+  alb *= mix(vec3(1.0), vec3(1.06, 0.95, 0.94), (pol * 0.6 + nos * 0.5) * (1.0 - ciem * 0.6));
   // ——— brwi ———
   float u = (ax - 0.0075 - uBrwiPrz) / 0.046;
   float yb = 0.0165 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwi.y) + uBrwi.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
@@ -235,7 +245,7 @@ void main(){
   else { z = wasy * smoothstep(1.0, 1.1, usta); gest = 0.85; }
   float kropki = mix(0.55, 1.0, szum(p * 420.0 + 7.0)) * mix(0.7, 1.0, szum(p * 140.0));
   float pokrycieZ = z * mix(kropki * gest, kropki, smoothstep(0.75, 0.95, gest));
-  float cienGol = region * uZar.z * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
+  float cienGol = region * max(uZar.z, uMakijaz > 0.0 ? 0.0 : 0.3) * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
   alb *= mix(vec3(1.0), vec3(0.88, 0.9, 0.92), cienGol * 0.45);
   vec3 kZar = mix(mix(alb * vec3(0.62, 0.64, 0.68), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
   alb = mix(alb, kZar, pokrycieZ * mix(0.55, 0.95, smoothstep(0.5, 0.9, gest)));
@@ -288,16 +298,16 @@ ${GLSL_SWIATLO}
 void main(){
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
   vec2 d = (vUv - 0.5) * 0.03; float r = length(d);
-  vec3 bial = vec3(0.6, 0.56, 0.52) * (0.92 + 0.08 * szum(vRest * 600.0));
+  vec3 bial = vec3(0.54, 0.5, 0.47) * (0.92 + 0.08 * szum(vRest * 600.0));
   bial = mix(bial, vec3(0.75, 0.5, 0.45), smoothstep(0.007, 0.012, r) * 0.35);
-  vec3 tecz = pow(uTeczowka, vec3(2.2));
+  vec3 tecz = pow(uTeczowka, vec3(2.2)); tecz = mix(vec3(dot(tecz, vec3(0.33))), tecz, 0.7) * 0.85;
   float wl = szum(vec3(atan(d.y, d.x) * 22.0, r * 900.0, uZiarno * 10.0));
   tecz *= 0.6 + 0.8 * wl; tecz = mix(tecz, tecz * 0.35, smoothstep(0.005, 0.0068, r));
   vec3 c = mix(tecz, bial, smoothstep(0.0068, 0.0075, r));
   c = mix(vec3(0.01), c, smoothstep(0.0021, 0.0027, r));
   float cienPow = smoothstep(-0.007, 0.004, vRest.y);
   c *= 1.0 - cienPow * 0.82;
-  vec3 kol = swiatloSkory(n, v, c, 1.6, 0.05, 0.85, 0.0);
+  vec3 kol = swiatloSkory(n, v, c, 0.55, 0.22, 0.8, 0.0);
   gl_FragColor = vec4(tonuj(kol), 1.0);
 }
 `;
