@@ -3306,5 +3306,385 @@
   "stadionId": "4568",
   "miejscowoscStadionu": "Górno",
   "ulica": "Sportowa bn"
+ },
+ "7859": {
+  "id": "7859",
+  "nazwaZrodlo": "Lechia II Sędziszów Małopolski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294267/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion MLKS Lechia",
+  "stadionId": "1001",
+  "miejscowoscStadionu": "Sędziszów Małopolski",
+  "ulica": "Sportowa 32"
+ },
+ "1203": {
+  "id": "1203",
+  "nazwaZrodlo": "Plon Klęczany",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296891/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "LKS Plon Klęczany",
+  "stadionId": "4901",
+  "miejscowoscStadionu": "Klęczany",
+  "ulica": ""
+ },
+ "7387": {
+  "id": "7387",
+  "nazwaZrodlo": "KS Bystrzyca",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286848/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Olchovia",
+  "stadionId": "1155",
+  "miejscowoscStadionu": "Olchowa",
+  "ulica": "92"
+ },
+ "1211": {
+  "id": "1211",
+  "nazwaZrodlo": "LKS Brzeźnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299736/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion w Brzeźnicy",
+  "stadionId": "4907",
+  "miejscowoscStadionu": "Brzeźnica",
+  "ulica": "Dębicka DW985"
+ },
+ "1046": {
+  "id": "1046",
+  "nazwaZrodlo": "Strażak Lubzina",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293456/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion sportowy",
+  "stadionId": "1266",
+  "miejscowoscStadionu": "Lubzina",
+  "ulica": "Strażacka 117A"
+ },
+ "1217": {
+  "id": "1217",
+  "nazwaZrodlo": "Piast Wolica Piaskowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298069/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion MLKS Lechia",
+  "stadionId": "1001",
+  "miejscowoscStadionu": "Sędziszów Małopolski",
+  "ulica": "Sportowa 32"
+ },
+ "1214": {
+  "id": "1214",
+  "nazwaZrodlo": "Borkovia Borek Wielki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296833/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Piłkarski w Borku Wielkim",
+  "stadionId": "1264",
+  "miejscowoscStadionu": "Borek Wielki",
+  "ulica": "ul. Borkowska, 39-120 Sędziszów Młp 212"
+ },
+ "1043": {
+  "id": "1043",
+  "nazwaZrodlo": "Sokół Krzywa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296385/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion \"Sokół Krzywa \"",
+  "stadionId": "4902",
+  "miejscowoscStadionu": "Krzywa",
+  "ulica": "124d"
+ },
+ "1222": {
+  "id": "1222",
+  "nazwaZrodlo": "LZS Mała",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294591/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LZS Mała",
+  "stadionId": "4899",
+  "miejscowoscStadionu": "Mała",
+  "ulica": "bn"
+ },
+ "1219": {
+  "id": "1219",
+  "nazwaZrodlo": "Olimpia Nockowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296831/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Olimpia Nockowa Stadium",
+  "stadionId": "4905",
+  "miejscowoscStadionu": "Nockowa",
+  "ulica": "bn"
+ },
+ "1234": {
+  "id": "1234",
+  "nazwaZrodlo": "LKS Zasów-Mokre",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297189/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Zasów - Mokre",
+  "stadionId": "4912",
+  "miejscowoscStadionu": "Zasów",
+  "ulica": "207"
+ },
+ "9046": {
+  "id": "9046",
+  "nazwaZrodlo": "TS Jodłowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "stadion": null
+ },
+ "1223": {
+  "id": "1223",
+  "nazwaZrodlo": "Baszta Zawada",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295566/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Gminny Stadion Piłkarski \"BASZTA\"",
+  "stadionId": "4913",
+  "miejscowoscStadionu": "Zawada",
+  "ulica": "bn"
+ },
+ "10015": {
+  "id": "10015",
+  "nazwaZrodlo": "LKS II Pustków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "stadion": null
+ },
+ "1215": {
+  "id": "1215",
+  "nazwaZrodlo": "LKS Stasiówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297022/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Stasiówka",
+  "stadionId": "1606",
+  "miejscowoscStadionu": "Stasiówka",
+  "ulica": "39-200 Stasiówka 35"
+ },
+ "1231": {
+  "id": "1231",
+  "nazwaZrodlo": "Dąb Żdżary",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293544/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko Ludowy Klub Sportowy Dąb Żdżary",
+  "stadionId": "4911",
+  "miejscowoscStadionu": "Żdżary",
+  "ulica": "bn"
+ },
+ "7389": {
+  "id": "7389",
+  "nazwaZrodlo": "Kamieniarz II Golemki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295422/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Czarnovia",
+  "stadionId": "2476",
+  "miejscowoscStadionu": "Czarna",
+  "ulica": "Konarskiego 23"
+ },
+ "1230": {
+  "id": "1230",
+  "nazwaZrodlo": "LKS Wiewiórka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294432/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Wiewiórka",
+  "stadionId": "996",
+  "miejscowoscStadionu": "Wiewiórka",
+  "ulica": "152a"
+ },
+ "1041": {
+  "id": "1041",
+  "nazwaZrodlo": "LKS Łęki Górne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297856/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Dulcza Arena Łęki Górne",
+  "stadionId": "4908",
+  "miejscowoscStadionu": "Łęki Górne",
+  "ulica": "196a"
+ },
+ "1226": {
+  "id": "1226",
+  "nazwaZrodlo": "Dragon Korzeniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297020/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Dragon Korzeniów",
+  "stadionId": "4914",
+  "miejscowoscStadionu": "Korzeniów",
+  "ulica": "bn"
+ },
+ "1240": {
+  "id": "1240",
+  "nazwaZrodlo": "Victoria Kidałowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302782/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Victoria Kidałowice-Widna Góra",
+  "stadionId": "4683",
+  "miejscowoscStadionu": "Kidałowice",
+  "ulica": "-"
+ },
+ "1056": {
+  "id": "1056",
+  "nazwaZrodlo": "KS Węgierka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302671/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Piłkarski",
+  "stadionId": "4525",
+  "miejscowoscStadionu": "Węgierka",
+  "ulica": "Węgierska 99A"
+ },
+ "979": {
+  "id": "979",
+  "nazwaZrodlo": "Syrenka Roźwienica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301672/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion GKS",
+  "stadionId": "5559",
+  "miejscowoscStadionu": "Roźwienica",
+  "ulica": "34"
+ },
+ "1167": {
+  "id": "1167",
+  "nazwaZrodlo": "Wesoła Zadąbrowie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "stadion": null
+ },
+ "1242": {
+  "id": "1242",
+  "nazwaZrodlo": "Strażak Sośnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302805/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe KS Strażak Sośnica",
+  "stadionId": "4915",
+  "miejscowoscStadionu": "Sośnica",
+  "ulica": "Sportowa 2"
+ },
+ "6164": {
+  "id": "6164",
+  "nazwaZrodlo": "KS Pro-100 Wietlin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302869/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko KS Wietlin",
+  "stadionId": "4535",
+  "miejscowoscStadionu": "Wietlin",
+  "ulica": "-"
+ },
+ "1259": {
+  "id": "1259",
+  "nazwaZrodlo": "Szkło Młyny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302868/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion sportowy Szkło Młyny",
+  "stadionId": "4917",
+  "miejscowoscStadionu": "Młyny",
+  "ulica": "bn"
+ },
+ "1243": {
+  "id": "1243",
+  "nazwaZrodlo": "Tęcza Jankowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302707/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe LKS Tęcza Jankowice",
+  "stadionId": "4774",
+  "miejscowoscStadionu": "Jankowice",
+  "ulica": "bn"
+ },
+ "1052": {
+  "id": "1052",
+  "nazwaZrodlo": "LKS Duńkowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301671/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy LKS Duńkowice",
+  "stadionId": "4920",
+  "miejscowoscStadionu": "Duńkowice",
+  "ulica": "bn"
+ },
+ "10016": {
+  "id": "10016",
+  "nazwaZrodlo": "LKS Munina",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "stadion": null
+ },
+ "1248": {
+  "id": "1248",
+  "nazwaZrodlo": "Przedmieście Jarosław",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302074/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe w Jarosławiu",
+  "stadionId": "4925",
+  "miejscowoscStadionu": "Jarosław",
+  "ulica": "Burmistrza Jerzego Matusza 14"
+ },
+ "1258": {
+  "id": "1258",
+  "nazwaZrodlo": "Łazowianka Łazy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "stadion": null
+ },
+ "1062": {
+  "id": "1062",
+  "nazwaZrodlo": "Sanovia Michałówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "stadion": null
+ },
+ "10017": {
+  "id": "10017",
+  "nazwaZrodlo": "Olimpia Boratyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
+  ],
+  "stadion": null
  }
 }

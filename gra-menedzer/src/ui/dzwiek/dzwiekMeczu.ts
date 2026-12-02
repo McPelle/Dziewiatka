@@ -55,7 +55,7 @@ class DzwiekMeczu {
   private odblokowanie: (() => void) | null = null;
 
   /** Czy przeglądarka daje Web Audio. */
-  dostepny(): boolean { return typeof window !== "undefined" && !!((window as any).AudioContext || (window as any).webkitAudioContext); }
+  dostepny(): boolean { return typeof window !== "undefined" && !!((window as any).AudioContext || (window as any).webkitAudioContext) && LS("dz_dzwiek_wyl", "0") !== "1"; } // „dz_dzwiek_wyl” — wyłącznik diagnostyczny (pomiary wydajności)
   get aktywny() { return this.dziala; }
 
   /** Start dźwięku meczu (najlepiej z obsługi dotknięcia — zasady autoodtwarzania). */

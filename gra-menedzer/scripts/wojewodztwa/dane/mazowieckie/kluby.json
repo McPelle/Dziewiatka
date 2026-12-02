@@ -2706,5 +2706,341 @@
   "stadionId": "1157",
   "miejscowoscStadionu": "Laski",
   "ulica": "Jana Wieczorka 50"
+ },
+ "378": {
+  "id": "378",
+  "nazwaZrodlo": "OKS Start Otwock",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299320/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion im. Tadeusza Ślusarskiego",
+  "stadionId": "185",
+  "miejscowoscStadionu": "Otwock",
+  "ulica": "Sportowa 1"
+ },
+ "663": {
+  "id": "663",
+  "nazwaZrodlo": "Józefovia II Józefów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293187/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "346",
+  "miejscowoscStadionu": "Józefów",
+  "ulica": "Dolna 19"
+ },
+ "662": {
+  "id": "662",
+  "nazwaZrodlo": "Wisła Dziecinów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299969/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion w Dziecinowie",
+  "stadionId": "975",
+  "miejscowoscStadionu": "Dziecinów",
+  "ulica": "- 115a"
+ },
+ "6261": {
+  "id": "6261",
+  "nazwaZrodlo": "Mazur II Karczew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298430/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion im. Mariana Olszewskiego",
+  "stadionId": "176",
+  "miejscowoscStadionu": "Karczew",
+  "ulica": "Trzaskowskich 1"
+ },
+ "6188": {
+  "id": "6188",
+  "nazwaZrodlo": "Drukarz II Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299981/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion KS Drukarz",
+  "stadionId": "341",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Aleja Zieleniecka 2"
+ },
+ "7565": {
+  "id": "7565",
+  "nazwaZrodlo": "Promnik Gończyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300545/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "2465",
+  "miejscowoscStadionu": "Gończyce",
+  "ulica": "106"
+ },
+ "657": {
+  "id": "657",
+  "nazwaZrodlo": "Vulcan Wólka Mlądzka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305101/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion KS Vulcan",
+  "stadionId": "473",
+  "miejscowoscStadionu": "Wólka Mlądzka",
+  "ulica": "Wspaniała"
+ },
+ "9447": {
+  "id": "9447",
+  "nazwaZrodlo": "EsKadra II Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298283/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Strefa Sportu",
+  "stadionId": "995",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Strażacka 121"
+ },
+ "850": {
+  "id": "850",
+  "nazwaZrodlo": "Amur Wilga",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303008/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion UKS Amur",
+  "stadionId": "517",
+  "miejscowoscStadionu": "Wilga",
+  "ulica": "Szpaka 8"
+ },
+ "601": {
+  "id": "601",
+  "nazwaZrodlo": "PKS Radość Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298284/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion PKS Radość",
+  "stadionId": "336",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Wielowiejska 10"
+ },
+ "847": {
+  "id": "847",
+  "nazwaZrodlo": "Wilga II Garwolin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302874/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1409",
+  "miejscowoscStadionu": "Garwolin",
+  "ulica": "Sportowa 34"
+ },
+ "9419": {
+  "id": "9419",
+  "nazwaZrodlo": "GKP Targówek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303040/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion GKP Targówek",
+  "stadionId": "171",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Kołowa 18"
+ },
+ "849": {
+  "id": "849",
+  "nazwaZrodlo": "Orzeł Parysów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299962/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Boisko ULKS Orzeł",
+  "stadionId": "484",
+  "miejscowoscStadionu": "Parysów",
+  "ulica": "Sportowa 5"
+ },
+ "852": {
+  "id": "852",
+  "nazwaZrodlo": "KS Glinianka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298268/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "KS Arena",
+  "stadionId": "786",
+  "miejscowoscStadionu": "Lipowo",
+  "ulica": "Młodzieżowa 1"
+ },
+ "6174": {
+  "id": "6174",
+  "nazwaZrodlo": "MKS II Piaseczno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299861/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "21",
+  "miejscowoscStadionu": "Piaseczno",
+  "ulica": "1 Maja 16"
+ },
+ "8903": {
+  "id": "8903",
+  "nazwaZrodlo": "Ursus III Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303900/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion RKS Ursus",
+  "stadionId": "73",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Kazimierza Sosnkowskiego 3"
+ },
+ "618": {
+  "id": "618",
+  "nazwaZrodlo": "Przyszłość Włochy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299897/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion KS Przyszłość",
+  "stadionId": "352",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Rybnicka 25"
+ },
+ "8651": {
+  "id": "8651",
+  "nazwaZrodlo": "Hubertus Zalesie Górne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300083/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion w Wólce Kozodawskiej",
+  "stadionId": "435",
+  "miejscowoscStadionu": "Wólka Kozodawska",
+  "ulica": "Źródlana 7a"
+ },
+ "652": {
+  "id": "652",
+  "nazwaZrodlo": "Perła II Złotokłos",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304134/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Ludowy",
+  "stadionId": "369",
+  "miejscowoscStadionu": "Złotokłos",
+  "ulica": "Romualda Traugutta 10"
+ },
+ "519": {
+  "id": "519",
+  "nazwaZrodlo": "Sparta Jazgarzew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303006/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion w Wólce Kozodawskiej",
+  "stadionId": "435",
+  "miejscowoscStadionu": "Wólka Kozodawska",
+  "ulica": "Źródlana 7a"
+ },
+ "608": {
+  "id": "608",
+  "nazwaZrodlo": "Olimpia Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302928/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion WRKS Olimpia",
+  "stadionId": "15",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Górczewska 50"
+ },
+ "644": {
+  "id": "644",
+  "nazwaZrodlo": "Sarmata Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300385/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion OSiR Bemowo",
+  "stadionId": "342",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Obrońców Tobruku 11"
+ },
+ "8120": {
+  "id": "8120",
+  "nazwaZrodlo": "Progres Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303231/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Boisko AP Progres",
+  "stadionId": "1586",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Rosochata"
+ },
+ "621": {
+  "id": "621",
+  "nazwaZrodlo": "KS Raszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298390/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion im. Kazimierza Jedynaka",
+  "stadionId": "7",
+  "miejscowoscStadionu": "Raszyn",
+  "ulica": "Sportowa 30"
+ },
+ "8026": {
+  "id": "8026",
+  "nazwaZrodlo": "Victoria Głosków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304412/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Boisko LKS Victoria",
+  "stadionId": "1008",
+  "miejscowoscStadionu": "Głosków",
+  "ulica": "Lecha Abramowicza"
+ },
+ "6242": {
+  "id": "6242",
+  "nazwaZrodlo": "Farmacja Tarchomin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298597/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Hutnik - Boisko C",
+  "stadionId": "5491",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42"
+ },
+ "8019": {
+  "id": "8019",
+  "nazwaZrodlo": "Orzeł II Baniocha",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305090/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion w Baniosze",
+  "stadionId": "1488",
+  "miejscowoscStadionu": "Baniocha",
+  "ulica": "Szkolna 1"
+ },
+ "625": {
+  "id": "625",
+  "nazwaZrodlo": "Świt Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304326/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion GKS Świt",
+  "stadionId": "351",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Oświatowa 12"
  }
 }

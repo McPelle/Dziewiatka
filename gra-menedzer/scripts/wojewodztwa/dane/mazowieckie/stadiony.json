@@ -1622,5 +1622,125 @@
   "wymiary": "? x ?",
   "oswietlenie": "",
   "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/1157/informacje/Stadion_LKS_Rys/"
+ },
+ "185": {
+  "miejscowosc": "Otwock",
+  "ulica": "Sportowa 1",
+  "pojemnosc": 3000,
+  "wymiary": "98 x 68",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/185/informacje/Stadion_im_Tadeusza_Slusarskiego/"
+ },
+ "975": {
+  "miejscowosc": "Dziecinów",
+  "ulica": "115a",
+  "pojemnosc": 200,
+  "wymiary": "95 x 55",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/975/informacje/Stadion_w_Dziecinowie/"
+ },
+ "2465": {
+  "miejscowosc": "Gończyce",
+  "ulica": "106",
+  "pojemnosc": 202,
+  "wymiary": "100 x 68",
+  "oswietlenie": "brak",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/2465/informacje/Boisko_Gminne/"
+ },
+ "473": {
+  "miejscowosc": "Wólka Mlądzka",
+  "ulica": "Wspaniała",
+  "pojemnosc": 324,
+  "wymiary": "98 x 64",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/473/informacje/Stadion_KS_Vulcan/"
+ },
+ "517": {
+  "miejscowosc": "Wilga",
+  "ulica": "Szpaka 8",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/517/informacje/Stadion_UKS_Amur/"
+ },
+ "336": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Wielowiejska 10",
+  "pojemnosc": 500,
+  "wymiary": "98 x 62",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/336/informacje/Stadion_PKS_Radosc/"
+ },
+ "171": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Kołowa 18",
+  "pojemnosc": 1000,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/171/informacje/Stadion_GKP_Targowek/"
+ },
+ "484": {
+  "miejscowosc": "Parysów",
+  "ulica": "Sportowa 5",
+  "pojemnosc": null,
+  "wymiary": "100 x 6",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/484/informacje/Boisko_ULKS_Orzel/"
+ },
+ "786": {
+  "miejscowosc": "Lipowo",
+  "ulica": "Młodzieżowa 1",
+  "pojemnosc": 250,
+  "wymiary": "95 x 64",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/786/informacje/KS_Arena/"
+ },
+ "352": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Rybnicka 25",
+  "pojemnosc": 695,
+  "wymiary": "105 x 58",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/352/informacje/Stadion_KS_Przyszlosc/"
+ },
+ "435": {
+  "miejscowosc": "Wólka Kozodawska",
+  "ulica": "Źródlana 7a",
+  "pojemnosc": 357,
+  "wymiary": "96 x 67",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/435/informacje/Stadion_w_Wolce_Kozodawskiej/"
+ },
+ "15": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Górczewska 50",
+  "pojemnosc": 4000,
+  "wymiary": "100 x 75",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/15/informacje/Stadion_WRKS_Olimpia/"
+ },
+ "1586": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Rosochata",
+  "pojemnosc": null,
+  "wymiary": "105 x 6",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/1586/informacje/Boisko_AP_Progres/"
+ },
+ "5491": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Marymoncka 42",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/5491/informacje/Hutnik_-_Boisko_C/"
+ },
+ "351": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Oświatowa 12",
+  "pojemnosc": null,
+  "wymiary": "105 x 68",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/351/informacje/Stadion_GKS_Swit/"
  }
 }

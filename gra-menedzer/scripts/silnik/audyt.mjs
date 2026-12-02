@@ -126,7 +126,7 @@ const INSPEKCJA = () => {
   const A = window.__audyt; const sc = A.scena?.deref(); const r = A.renderer?.deref();
   if (!sc) return { blad: "brak sceny meczu" };
   const geos = new Map(), mats = new Set(), texs = new Map(); let mesze = 0, skinned = 0, inst = 0, lod = 0, trojSceny = 0;
-  const niskie = {}; const grupy = new Map(); const postacie = []; const kibice = []; const triSk = new Map(); const swiatla = [];
+  const niskie = {}; const grupy = new Map(); const postacie = []; const kibice = []; const triSk = new Map(); let skinnedN = 0; const szkielety = []; const swiatla = [];
   const tri = (g) => (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3;
   sc.traverse((o) => {
     if (o.isLOD) lod++;
@@ -136,7 +136,8 @@ const INSPEKCJA = () => {
     const g = o.geometry; geos.set(g.uuid, g); const n = tri(g) * (o.isInstancedMesh ? o.count : 1); trojSceny += n;
     const ms = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of ms) { if (!m) continue; mats.add(m.uuid); for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture) texs.set(t.uuid, t); } }
-    if (o.isSkinnedMesh && o.skeleton) triSk.set(o.skeleton, (triSk.get(o.skeleton) || 0) + tri(g));
+    if (o.isSkinnedMesh && o.skeleton) { skinnedN++; szkielety.push(o.skeleton); }
+    if (o.isSkinnedMesh && o.skeleton) triSk.set(o.skeleton.bones[0], (triSk.get(o.skeleton.bones[0]) || 0) + tri(g));
     // niska liczba segmentów (widoczna „kanciastość”): kule < 16 południków, walce < 12 przy promieniu > 10 cm (z uwzględnieniem skali)
     const P = g.parameters; if (P) {
       const sk = o.matrixWorld.getMaxScaleOnAxis();
@@ -161,7 +162,7 @@ const INSPEKCJA = () => {
   const ctx = r?.getContext(); const atr = ctx?.getContextAttributes?.();
   return {
     obiekty: { siatek: mesze, skinned, instancjonowanych: inst, lod, geometrii: geos.size, materialow: mats.size, tekstur: texs.size, trojkatow_w_scenie: Math.round(trojSceny) },
-    postacie: { liczba: postacie.length, trojkaty_min: Math.min(...postacie), trojkaty_max: Math.max(...postacie), kibicow_skinned: kibice.length, kibic_trojkaty: kibice[0] ?? null },
+    postacie: { liczba: postacie.length, trojkaty_min: Math.min(...postacie), trojkaty_max: Math.max(...postacie), inne_skinned: kibice.length, inne_trojkaty: kibice[0] ?? null, siatek_na_postac: +(skinnedN / Math.max(1, postacie.length + kibice.length)).toFixed(1), szkieletow: new Set(szkielety).size },
     pamiec_szac_mb: { tekstury: +(pamTex / 1048576).toFixed(1), geometrie: +(pamGeo / 1048576).toFixed(1) }, duze_tekstury: duze.slice(0, 10),
     niskie_segmenty: niskie, kandydaci_instancjonowania: kandydaci, swiatla,
     renderer: r ? { dpr_ekranu: devicePixelRatio, pixelRatio: r.getPixelRatio(), antialias: atr?.antialias, toneMapping: r.toneMapping, ekspozycja: r.toneMappingExposure, cienie: r.shadowMap.enabled, typCieni: r.shadowMap.type, maxAniz: r.capabilities.getMaxAnisotropy(), rozdzielczosc: [r.domElement.width, r.domElement.height] } : null,
@@ -173,12 +174,12 @@ const PROBKUJ = (ms) => new Promise((ok) => {
   const A = window.__audyt; const sc = A.scena?.deref(); if (!sc) return ok({ blad: "brak sceny" });
   const postacie = []; let pilka = null;
   const triSk = new Map(); // trójkąty na szkielet (postać = kilka siatek na jednym szkielecie)
-  sc.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) triSk.set(o.skeleton, (triSk.get(o.skeleton) || 0) + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3); });
+  sc.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) triSk.set(o.skeleton.bones[0], (triSk.get(o.skeleton.bones[0]) || 0) + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3); });
   sc.traverse((o) => {
-    if (o.isSkinnedMesh && o.skeleton && triSk.get(o.skeleton) > 3000 && !postacie.some((p) => p.sk === o.skeleton)) { // zawodnicy/sędziowie (kibice ~200 trójkątów — osobno)
+    if (o.isSkinnedMesh && o.skeleton && triSk.get(o.skeleton.bones[0]) > 3000 && !postacie.some((p) => p.sk === o.skeleton.bones[0])) { // zawodnicy/sędziowie (kibice ~200 trójkątów — osobno)
       const b = (n) => o.skeleton.bones.find((x) => x.name === n);
       const kosci = ["pelvis", "spine_01", "spine_03", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "head"].map(b).filter(Boolean);
-      if (b("foot_l")) postacie.push({ sk: o.skeleton, m: o, kosci, fl: b("foot_l"), fr: b("foot_r"), bl: b("ball_l"), br: b("ball_r"), pel: b("pelvis"), q: new Map(), slad: { l: [], r: [] } });
+      if (b("foot_l")) postacie.push({ sk: o.skeleton.bones[0], m: o, kosci, fl: b("foot_l"), fr: b("foot_r"), bl: b("ball_l"), br: b("ball_r"), pel: b("pelvis"), q: new Map(), slad: { l: [], r: [] } });
     }
     const P = o.geometry?.parameters;
     if (o.isMesh && o.geometry?.type === "SphereGeometry" && P && P.radius >= 0.15 && P.radius <= 0.25 && P.widthSegments >= 24) pilka = o;
@@ -255,17 +256,18 @@ const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log("• otwieram", HTML);
   await p.goto("file://" + HTML); await p.waitForTimeout(9000);
   await p.evaluate(() => localStorage.setItem("dz_lekka", "0"));
-  const klik = async (t, ex) => { try { await (ex ? p.getByText(t, { exact: true }).last() : p.getByText(t).first()).click({ timeout: 6000 }); await p.waitForTimeout(1500); return true; } catch { console.log("  brak przycisku:", t); return false; } };
+  // przy meczu 3D wątek główny jest zajęty renderem — Playwright czeka na „stabilny” element dłużej niż 6 s (to nie błąd gry)
+  const klik = async (t, ex, lim = 6000) => { const loc = ex ? p.getByText(t, { exact: true }).last() : p.getByText(t).first(); try { await loc.waitFor({ state: "visible", timeout: lim }); await loc.click({ timeout: lim }); await p.waitForTimeout(1500); return true; } catch { console.log("  brak przycisku:", t); return false; } };
   await klik("Nowa kariera"); await klik("Śląskie", true); await klik("Klasa C", true); await p.waitForTimeout(500);
   await klik("Racibórz"); await klik("Wybierz ›"); await p.waitForTimeout(6000); await klik("Pomiń samouczek");
   await klik("Do startu rozgrywek"); await klik("Do meczu");
   for (let i = 0; i < 40; i++) { if (await p.getByText("Na żywo").count()) break; await klik("Dalej ›"); }
-  await klik("Na żywo"); await klik("Zasymuluj przedmecz"); await p.waitForTimeout(3000);
-  await klik("Rozpocznij mecz"); await p.waitForTimeout(3000);
+  await klik("Na żywo"); await klik("Zasymuluj przedmecz", false, 30000); await p.waitForTimeout(3000);
+  await klik("Rozpocznij mecz", false, 40000); await p.waitForTimeout(3000);
   // pominięcie prezentacji przedmeczowej: klik w płótno (jak w testach m3d), potem czekamy na grę
   for (let i = 0; i < 3; i++) { const c = await p.$("canvas"); const bb = c && await c.boundingBox(); if (bb) await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(1500); }
   await p.waitForTimeout(+arg("--rozbieg", 30) * 1000);
-  await klik("TV"); await klik("1×"); await p.waitForTimeout(3000);
+  await klik("TV", false, 20000); await klik("1×", false, 20000); await p.waitForTimeout(3000);
   const wyb = await p.evaluate(WYBIERZ); console.log("• scena:", JSON.stringify(wyb));
   const cdp = await p.context().newCDPSession(p); await cdp.send("Performance.enable");
   const zrzut = async (n) => { const c = await p.$("canvas"); const f = path.join(WY, n + ".png"); if (c) await c.screenshot({ path: f }); else await p.screenshot({ path: f }); return n + ".png"; };
@@ -343,8 +345,7 @@ function ocen(r) {
   if (f1 && f1.dlugie_zadania > 0) P.push(`${f1.dlugie_zadania} długich zadań (>50 ms) w ${r.sekundy} s (łącznie ${f1.dlugie_zadania_ms} ms)`);
   if (I?.renderer && I.renderer.pixelRatio < Math.min(2, I.renderer.dpr_ekranu)) P.push(`pixelRatio ${I.renderer.pixelRatio} < DPR ekranu ${I.renderer.dpr_ekranu} — obraz miękki/„kwadratowy”`);
   if (I?.postacie && I.postacie.trojkaty_min < 3000) P.push(`postać z ${I.postacie.trojkaty_min} trójkątami — kanciasta sylwetka`);
-  if (I?.obiekty?.lod === 0) P.push(`brak obiektów LOD: ${I.postacie.liczba} postaci (~${I.postacie.trojkaty_max} trójkątów) i ${I.postacie.kibicow_skinned} kibiców ze szkieletem rysowanych w pełnej szczegółowości niezależnie od odległości`);
-  if (I?.postacie?.kibicow_skinned > 100) P.push(`${I.postacie.kibicow_skinned} kibiców jako osobne SkinnedMesh (każdy = wywołanie rysowania + aktualizacja szkieletu) — kandydat do InstancedMesh z animacją w shaderze (tekstura klatek)`);
+  if (I?.postacie && I.postacie.szkieletow > I.postacie.liczba * 1.5) P.push(`${I.postacie.szkieletow} obiektów Skeleton na ${I.postacie.liczba} postaci (${I.postacie.siatek_na_postac} siatek/postać) — macierze kości liczone wielokrotnie; wspólny szkielet części postaci`);
   for (const [k, n] of Object.entries(I?.niskie_segmenty || {})) P.push(`niska liczba segmentów: ${k} ×${n}`);
   for (const k of I?.kandydaci_instancjonowania || []) if (k.kopii >= 20) P.push(`instancjonowanie: „${k.nazwa}” ×${k.kopii} osobnych siatek (−${k.oszczedzone_wywolania} wywołań)`);
   for (const t of I?.duze_tekstury || []) if (t.aniz <= 1) P.push(`tekstura ${t.w}×${t.h} „${t.nazwa}” bez filtrowania anizotropowego (rozmyta pod ostrym kątem kamery TV)`);

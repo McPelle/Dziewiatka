@@ -76,17 +76,22 @@ telefonie; porównywać warianty i kompilacje między sobą (te same warunki), a
 Warianty obrazu mierzone są w **zamrożonej klatce** (wszystkie w jednym zadaniu JS — ta sama kamera i postacie, 6 renderów
 z synchronizacją GPU), więc różnice w wywołaniach i czasie to wyłącznie koszt wariantu.
 
-## Podpięcie w grze (do zrobienia przez właściciela plików `src/ui/three`)
+## Podpięcie w grze (zrobione)
 
-1. `src/ui/three/Mecz3D.tsx` — import + jedna linia przed `const ustawJakosc = () => {` (tuż pod uchwytem `__mecz3d`):
-   ```ts
-   import { podlaczSilnik } from "./debugSilnika";
-   podlaczSilnik({ renderer, scena, kamera: cam, composer });
-   ```
-   Poza audytem (`window.__silnikAudyt` / `localStorage.dz_silnik = "1"`) to no-op.
-2. Cienie kontaktowe / AgX na stałe: `ulepszObraz({ renderer, scena, kamera: cam, composer }, { ton: "agx", kontakt: true, cienieDalekie: 45 })`
-   z `src/ui/three/jakoscObrazu.ts` (w tym samym miejscu).
-3. Klipy z generatora: podmiana `modelPilkarza.ts` na `pilkarz_gen_m.glb`; nowe klipy (`przyspieszenie`, `hamowanie`, `krokBocznyL/P`,
-   `sprintLukL/P`, `bramkarzGotowy`, `parady*`, `radosc*`, warianty `@zmeczony`) wymagają wpisów w `POZA_KLIP` / `animujModel`
-   w `pilkarzModel.ts` (np. `@zmeczony` gdy kondycja < 35%, `sprintLuk*` gdy |prędkość kątowa| · v > 4).
-4. Dopasowanie faz trucht↔sprint: przy starcie miksera `akcje.sprint.time = mapaFaz("trucht","sprint")[klatkaTruchtu] / 30`.
+- **Klipy** wszczepiane do *bieżącego* modelu gry (`modelPilkarza.ts`) skryptem `wszczep.py` — siatka, materiały, twarze i pozostałe
+  klipy zostają (inne narzędzia pracują nad modelem równolegle). Odtworzenie:
+  ```bash
+  node scripts/silnik/silnik.mjs ruch --style neutralny,zmeczony              # → $SILNIK_TMP/silnik_wyjscie/ruch_gen.glb
+  python3 scripts/silnik/przerzedz.py ruch_gen.glb ruch_gen_m.glb 2 '*'
+  python3 scripts/silnik/wszczep.py src/ui/three/modelPilkarza.ts ruch_gen_m.glb nowy.glb trucht,sprint,biegTylem,stoi,strzal,podanie,glowka,wslizg,aut,chod,przyspieszenie,hamowanie,krokBocznyL,krokBocznyP,sprintLukL,sprintLukP,podanieGorne,bramkarzGotowy,paradaNiskaL,paradaNiskaP,paradaWysokaL,paradaWysokaP,radoscSkok,radoscPiesc,radoscKolana,radoscSamolot,chod@zmeczony,trucht@zmeczony,sprint@zmeczony
+  python3 scripts/silnik/przerzedz.py nowy.glb nowy_k.glb 1 -   # kompaktowanie bufora
+  ```
+  (base64 do `modelPilkarza.ts` z zachowaniem pierwszej linii komentarza).
+- **`pilkarzModel.ts`**: `lokomocjaGen()` — stoi/chód/trucht/sprint z wag prędkości, bieg tyłem, krok dostawny (ruch w bok względem
+  twarzy), sprint łukiem (prędkość kątowa × v), `@zmeczony` (pole `rig.zmeczenie`), postawa bramkarza (`g.userData.bramkarzCzujny`),
+  automatyczny start z miejsca i ostre hamowanie; `fazaKroku()` — faza z przebytej drogi (wspólna dla klipów; koniec ślizgania przy
+  niskim FPS); `ograniczKorekty()` — korekty po mikserze ≤ ~400°/s; `lodPostaci()` — daleko bez drobnych części i cieni; wspólny
+  `Skeleton` dla części postaci; cieszynki z DNA (`styl.cieszynka`); parada niska/wysoka (`g.userData.paradaWysoka`).
+- **`Mecz3D.tsx`**: `podlaczSilnik(...)` (audyt), `ulepszObraz(..., { kontakt: true })` (cienie kontaktowe zamiast krążków),
+  `rig.zmeczenie` z kondycji i minuty, `bramkarzCzujny`, `paradaWysoka`; ślady błota 32 segmenty, kopuła dymu 28×16.
+- Model cywila (`zasoby/cywil.ts`) ma dawne klipy — dla niego działa dawna logika (`rig.gen = false`).
