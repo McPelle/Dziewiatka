@@ -7,7 +7,7 @@ import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
 import { pilkaMeczu } from "../../engine/pilki";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
-import { ladujModelPilkarza, modelGotowy, ustawDnaTrenera } from "./pilkarzModel";
+import { ladujModelPilkarza, modelGotowy, ustawDnaTrenera, zmienStroj } from "./pilkarzModel";
 import { View } from "react-native";
 import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
@@ -24,7 +24,7 @@ import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "./Konferencja3D";
 import type { PozycjaSzczegolowa, StanGry } from "../../engine/types";
 import type { StrojeMeczu } from "../strojeDane";
-import { DL, SZ, swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
+import { DL, SZ, swiatla, uproscMaterialy, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { animuj, emocja, gest, gestZgiety, naGlowie, obrocDo, pochyl, stworzPostac, stylPostaci, wDloni, wyglad3D, type Postac } from "./zawodnik3d";
 import { zwolnijWidok } from "./sprzatanie";
 import { naTorze, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type Zagranie } from "./fizykaPilki";
@@ -63,7 +63,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
   stan.current.predkosc = predkosc; stan.current.kamera = kamera; stan.current.onKoniecSekwencji = onKoniecSekwencji; stan.current.onPowtorka = onPowtorka;
   stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji; stan.current.onGol = onGol;
   const [proba, setProba] = useState(0); // odbudowa sceny po utracie kontekstu WebGL (iPhone przy braku pamięci)
-  const sterowanie = useRef<{ nowaSekwencja: () => void } | null>(null);
+  const sterowanie = useRef<{ nowaSekwencja: () => void; stroje?: (st: StrojeMeczu) => void } | null>(null);
   const [model, setModel] = useState(modelGotowy());
   ustawDnaTrenera(s.trenerDna);
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 4000); ladujModelPilkarza().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
@@ -97,7 +97,9 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); const wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
     swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
     const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
-    const stad = zbudujStadion(s, kd, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: m.dom.klubId === s.mojKlub ? s.budowy : undefined });
+    const stad = zbudujStadion(s, kd, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: m.dom.klubId === s.mojKlub ? s.budowy : undefined,
+      // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
+      goscie: !ust.pusto && kd.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
     scena.add(stad.grupa);
@@ -209,6 +211,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         p = stworzPostac({ ...wyglad3D(z), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, ...ubiorPogodowy(id, br, k.baza, k.dodatek) });
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
+        if (p.rig) p.rig.stopyIK = true; // stopy bez ślizgania w staniu i wolnym ruchu
         const startX = sd === "dom" ? -6 : 6;
         p.g.position.set(startX, 0, 0); scena.add(p.g); postacie.set(id, p); strona.set(id, sd);
       }
@@ -227,6 +230,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       ? [stworzPostac({ dna: dnaTla("inna", m.dom.klubId, 11), osoba: `asyst-${m.dom.klubId}`, koszulka: kDom[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 11, model: true, cywil: true, lekka: ust.lekka }), stworzPostac({ dna: dnaTla("inna", m.gosc.klubId, 11), osoba: `asyst-${m.gosc.klubId}`, koszulka: kGosc[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 17, model: true, cywil: true, lekka: ust.lekka })]
       : [stworzPostac({ ...kS, dna: dnaOsoby("sedzia", idM + ":as1"), rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, dna: dnaOsoby("sedzia", idM + ":as2"), rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
     asystenci.forEach((a, i) => { a.g.position.set(i ? 25 : -25, 0, i ? -SZ / 2 - 1 : SZ / 2 + 1); scena.add(a.g); });
+    for (const q of [sedzia, ...asystenci]) if (q.rig) q.rig.stopyIK = true;
     // chorągiewki asystentów (podnoszone przy spalonym)
     const szachownica = () => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d")!; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? "#e6f52a" : "#ff6a00"; x.fillRect(i * 16, j * 16, 16, 16); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t; };
     const choragiewki = asystenci.map((a) => {
@@ -351,7 +355,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const sektorGosci = (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱")); // stare zapisy: z komentarza
     // „klatka" gości: sektor ogrodzony płotem 2,2 m (wymóg PZPN) w narożniku, kibice w barwach gości skaczą przy dopingu
     const gosciFani: THREE.InstancedMesh | undefined = (() => {
-      if (m.zgodaMecz || ust.pusto || ust.widzowie <= 0 || !(sektorGosci || ust.derby)) return undefined; // mecz zgody — klatka pusta
+      if (m.zgodaMecz || ust.pusto || ust.widzowie <= 0 || !(sektorGosci || ust.derby) || kd.pojemnosc >= 3000) return undefined; // mecz zgody — klatka pusta
       const x0 = DL / 2 - 14, z0 = -SZ / 2 - 5.5, szer = 14, gl = 9;
       const mPlot = new THREE.MeshBasicMaterial({ color: 0x9aa3ad, wireframe: true, transparent: true, opacity: 0.55 });
       for (const [px, pz, w, rot] of [[x0 + szer / 2, z0, szer, 0], [x0, z0 - gl / 2, gl, Math.PI / 2], [x0 + szer, z0 - gl / 2, gl, Math.PI / 2]] as [number, number, number, number][]) {
@@ -372,6 +376,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       scena.add(im); return im;
     })();
     // oflagowanie: flagi dzielnic, fanklubów i grup — gospodarze za bramką i wzdłuż trybuny głównej, goście na płocie klatki
+    const uFlagi = { value: 0 };
     const flagaMesh = (tekst: string, k1: string, k2: string, w: number, druga?: [string, string]) => {
       const c = document.createElement("canvas"); c.width = 384; c.height = 96; const g = c.getContext("2d")!;
       g.fillStyle = k1; g.fillRect(0, 0, 384, 96); g.fillStyle = k2; g.fillRect(0, 0, 384, 16); g.fillRect(0, 80, 384, 16);
@@ -379,7 +384,12 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       const jasny = new THREE.Color(k1); g.fillStyle = jasny.r * 0.3 + jasny.g * 0.59 + jasny.b * 0.11 > 0.55 ? "#111" : "#fff";
       g.font = `bold ${tekst.length > 16 ? 28 : 38}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekst.slice(0, 24), 192, 50);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-      return new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+      // flaga falująca na wietrze / przy dopingu (wierzchołki przesuwane w shaderze, wspólny czas)
+      const mf = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide });
+      mf.onBeforeCompile = (sh) => { sh.uniforms.uCzasF = uFlagi; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uCzasF;").replace("#include <begin_vertex>", `#include <begin_vertex>
+float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3.1 + position.x * 2.2 + position.y * 1.5) * 0.09 * fw + sin(uCzasF * 5.3 + position.x * 4.0) * 0.03 * fw; transformed.y += sin(uCzasF * 2.0 + position.x) * 0.03 * fw;`); };
+      mf.customProgramCacheKey = () => "flaga" + w.toFixed(2);
+      return new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4, 10, 2), mf);
     };
     if (!ust.pusto && ust.widzowie > 0 && m.kultura) {
       const fd = m.kultura.dom.flagi;
@@ -548,7 +558,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       if (p.sektor === "gospodarzy") { mesh.position.set(0, 8.5, SZ / 2 + 15); mesh.rotation.x = -0.45; mesh.rotation.y = Math.PI; } else mesh.position.set(DL / 2 - 7, 3.4, -SZ / 2 - 5.6);
       mesh.visible = false; scena.add(mesh); return { p, mesh, pokazana: false };
     });
-    let radoscTrenera: "dom" | "gosc" | null = null, radoscT = 0, falaT = 0;
+    let radoscTrenera: "dom" | "gosc" | null = null, radoscT = 0, falaT = 0, doping = 0, dopingG = 0, ochT = 0, gwizdyT = 0, ostPrzysp = m.komentarz.length;
     // ——— zmiana stron: w 2. połowie i 2. części dogrywki drużyny atakują w przeciwną stronę (obrót boiska o 180°) ———
     const kierStron = () => (!m.karne && (m.polowa === 2 || m.polowa === 4) ? -1 : 1);
     let ostPolowa = m.polowa;
@@ -587,7 +597,12 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // ——— piłka: realna kinematyka (prędkość wg typu zagrania, wygaszanie, lot z wysokością końcową, toczenie po ziemi) ———
     const R_PILKI = R_FIZ;
     // fizyka piłki: parametry murawy i pogody, wolna piłka (cannon-es: słupki, poprzeczka, siatki)
-    const warunkiM = { sztuczna: kd.murawa === "sztuczna", mokro: ust.pogoda === "deszcz", snieg: ust.pogoda === "snieg", zuzycie: Math.min(0.8, (s.kolejka % 17) / 17 * 0.6) };
+    const warunkiM = { sztuczna: kd.murawa === "sztuczna", mokro: ust.pogoda === "deszcz", snieg: ust.pogoda === "snieg", zuzycie: zuzycieMurawy(s, kd, kd.poziom >= 7, ust.pogoda === "deszcz" || ust.pogoda === "snieg") };
+    // ślady wślizgów na murawie (ten mecz): ciemniejszy, zerwany pas trawy, na mokrej murawie błoto
+    const sladyMat = new THREE.MeshBasicMaterial({ color: ust.pogoda === "deszcz" ? 0x3b2a17 : 0x2f5a22, transparent: true, opacity: ust.pogoda === "deszcz" ? 0.5 : 0.32, depthWrite: false });
+    const sladyGeo = new THREE.CircleGeometry(1, 12); sladyGeo.rotateX(-Math.PI / 2);
+    const slady: THREE.Mesh[] = [];
+    const slad = (p: THREE.Vector3, ry: number) => { if (kd.murawa === "sztuczna") return; const m0 = slady.length >= 24 ? slady.shift()! : new THREE.Mesh(sladyGeo, sladyMat); m0.position.set(p.x + Math.sin(ry) * 0.9, 0.018, p.z + Math.cos(ry) * 0.9); m0.rotation.y = ry; m0.scale.set(0.28, 1, 1.3); if (!m0.parent) scena.add(m0); slady.push(m0); };
     const fiz = parametryMurawy(warunkiM), wolna = new WolnaPilka(DL, warunkiM);
     const _vT = new THREE.Vector3(), _pT = new THREE.Vector3();
     const budujSegmenty = (pkt: PunktAkcji[], start: THREE.Vector3) => {
@@ -629,7 +644,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       wolna.zatrzymaj(); pilka.position.y = Math.max(R_PILKI, pilka.position.y);
       segs = budujSegmenty(pkt, pilka.position); si = 0; czekaNaKrok = false; koniecSeg = false;
     };
-    sterowanie.current = { nowaSekwencja: () => nowaSekwencja() };
+    sterowanie.current = { nowaSekwencja: () => nowaSekwencja(), stroje: (st: StrojeMeczu) => { // B16: zmiana strojów bez przebudowy sceny
+      for (const [id, p] of postacie) { const sd = strona.get(id); if (!sd) continue; const br = s.zawodnicy[id]?.poz === "BR"; const k = br ? st[sd].br : st[sd].pole;
+        zmienStroj(p.rig, { koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }); } } };
     const rozstawienie = () => {
       // wszyscy na pozycje wyjściowe (początek, przerwa, po golu) — po stronie boiska z bieżącej połowy
       for (const [zz, sd] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) for (const r of przydzielSloty(s, zz.naBoisku, FORMACJE_SLOTY[zz.formacja] ? zz.formacja : "4-4-2")) {
@@ -715,7 +732,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           const cel = cieszynka === 1 ? (golSd === "dom" ? tmp.set(xr * 20, 0, SZ / 2 - 1.5) : tmp.set(DL / 2 - 10, 0, -SZ / 2 + 1.5))
             : cieszynka === 2 ? tmp.set(golSd === "dom" ? -9 : 9, 0, SZ / 2 - 1) : tmp.set(xr * (DL / 2 - 4), 0, SZ / 2 - 2);
           const d0 = sc.g.position.distanceTo(cel);
-          if (cieszynka === 3 && celebrT < 0.9) { sc.poza = "wslizg"; sc.pozaT = 0.3; sc.g.position.lerp(cel, dt * 0.9); }
+          if (cieszynka === 3 && celebrT < 0.9) { if (sc.poza !== "wslizg") slad(sc.g.position, sc.g.rotation.y); sc.poza = "wslizg"; sc.pozaT = 0.3; sc.g.position.lerp(cel, dt * 0.9); }
           else if (cieszynka >= 4 && celebrT > 0.8) { // w miejscu: dłoń na herbie (4) albo ręce w górę do trybun (5)
             sc.poza = "stoi"; sc.pozaT = 0.3; obrocDo(sc.g, Math.atan2(-sc.g.position.x * 0.2, SZ / 2 + 10 - sc.g.position.z), dt, 4);
           }
@@ -864,7 +881,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             if (nastepny) nastepny.a.y = pilka.position.y;
             // przechwyt: piłka trafia do rywala — wślizg / doskok
             const odb = sg.p.nosnik ? postacie.get(sg.p.nosnik) : undefined, pop = si > 0 ? segs[si - 1].p.nosnik : undefined;
-            if (odb && pop && strona.get(pop) !== strona.get(sg.p.nosnik!) && s.zawodnicy[sg.p.nosnik!]?.poz !== "BR" && Math.random() < 0.45) { odb.poza = "wslizg"; odb.pozaT = 0.6; }
+            if (odb && pop && strona.get(pop) !== strona.get(sg.p.nosnik!) && s.zawodnicy[sg.p.nosnik!]?.poz !== "BR" && Math.random() < 0.45) { odb.poza = "wslizg"; odb.pozaT = 0.6; slad(odb.g.position, odb.g.rotation.y); }
             else if (odb && !sg.strzal && !sg.prow && sg.zag && odb.g.position.distanceTo(pilka.position) < 2.5) { // przyjęcie piłki: klatka / udo / podeszwa wg wysokości i prędkości
               const yP = pilka.position.y, vP = sg.zag.vKon.length();
               const typ = yP > 1.25 ? "przyjecieKlatka" : yP > 0.55 ? "przyjecieUdo" : vP > 7 ? "przyjeciePodeszwa" : "";
@@ -875,8 +892,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
                 const v = sg.zag.vKon, bok = Math.sign(pilka.position.z || 1);
                 wolna.wypusc(pilka.position, _vT.set(-v.x * 0.25, Math.abs(v.length()) * 0.12 + 1.5, bok * (3 + Math.random() * 4) + v.z * 0.2));
               }
-              if (z === "obrona") { reakcjaTrybun("ooo", false, 0.8); if (sg.b.x * kierStron() > 0) emD = Math.max(emD, 0.6); else emG = Math.max(emG, 0.6); }
-              if (z === "slupek") { reakcjaTrybun("ooo"); emD = Math.max(emD, 0.7); emG = Math.max(emG, 0.7); }
+              if (z === "obrona") { ochT = 1; reakcjaTrybun("ooo", false, 0.8); if (sg.b.x * kierStron() > 0) emD = Math.max(emD, 0.6); else emG = Math.max(emG, 0.6); }
+              if (z === "slupek") { ochT = 1.2; reakcjaTrybun("ooo"); emD = Math.max(emD, 0.7); emG = Math.max(emG, 0.7); }
               if (z === "faul" || z === "spalony") gwizdek();
               if (z === "faul" && odb) { odb.poza = "lezy"; odb.pozaT = 1.2; lezyT.set(odb, 1.2); }
             }
@@ -884,8 +901,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             if (z === "karny" && !m.karne && !wPowt) { gwizdek(); staly = { typ: "karny", t: 2.8, poz: sg.b.clone(), wyk: sg.p.nosnik }; const pw = sg.p.nosnik ? postacie.get(sg.p.nosnik) : undefined; if (pw) emocja(pw, "skupienie"); }
             if (z === "rozny" && !wPowt) { staly = { typ: "rozny", t: 2.4, poz: sg.b.clone(), wyk: sg.p.nosnik, atak: sg.b.x * kierStron() > 0 ? "dom" : "gosc" }; }
             if (z === "aut" && !wPowt) { autKto = sg.b.x < 0 ? 0 : 1; autKierT = 2; const wyrzuca = m.pilka.strona === "dom" ? "gosc" : "dom"; autKier = (wyrzuca === "dom" ? 1 : -1) * kierStron(); }
-            if (z === "strzal" && !wPowt && Math.abs(sg.b.x) > DL / 2 - 1) { reakcjaTrybun("ooo", false, 0.6); } // „uuu” po strzale obok
-            if (z === "faul" && !wPowt && odb && strona.get(sg.p.nosnik!) === "dom") gwizdyTrybun(0.6); // faul na gospodarzu — gwizdy trybun
+            if (z === "strzal" && !wPowt && Math.abs(sg.b.x) > DL / 2 - 1) { ochT = 0.9; reakcjaTrybun("ooo", false, 0.6); } // „uuu” po strzale obok — trybuna się podrywa
+            if (z === "faul" && !wPowt && odb && strona.get(sg.p.nosnik!) === "dom") { gwizdyTrybun(0.6); gwizdyT = 2; } // faul na gospodarzu — gwizdy trybun
             if (z === "wolny" && !wPowt && Math.random() < 0.3) sedziaPosredniT = 3; // rzut wolny pośredni — ręka w górę do wykonania
             if (z === "faul" && !wPowt && si < segs.length - 1 && Math.random() < 0.5) { sedziaKorzyscT = 1.6; } // przywilej korzyści — obie ręce do przodu
             if (z === "wolny" && !m.karne && !wPowt) {
@@ -1270,6 +1287,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           pirotechnicy.forEach((x, i) => { x.p.g.visible = raceT > 0; if (raceT > 0) { x.p.g.position.set(pos.getX(i * 7), Math.max(1.2, pos.getY(i * 7) - 1.6), pos.getZ(i * 7)); x.p.g.rotation.y = pos.getZ(i * 7) > 0 ? Math.PI : 0; anim(x.p, 0, dt); gest(x.p, 0, [-0.15, 1, 0.2 + Math.sin(czas * 6 + i) * 0.15]); (x.raca.material as THREE.MeshBasicMaterial).opacity = 0.6 + Math.random() * 0.4; x.raca.scale.setScalar(0.8 + Math.random() * 0.6); } });
         }
       }
+      // doping w rytmie: nowa przyśpiewka (młyn albo klatka gości) — sektory skaczą i kołyszą się w takt przez ~20 s
+      if (m.komentarz.length > ostPrzysp) { for (const c of m.komentarz.slice(0, m.komentarz.length - ostPrzysp)) if (/^(🎵|🎤|🥁)/u.test(c.tekst)) { if (/Klatka gości|gości/.test(c.tekst)) dopingG = 1; else doping = 1; } ostPrzysp = m.komentarz.length; }
+      doping = Math.max(0, doping - dt / 20); dopingG = Math.max(0, dopingG - dt / 20); ochT = Math.max(0, ochT - dt * 0.9); gwizdyT = Math.max(0, gwizdyT - dt * 0.6);
       if (gniazdowi.length) {
         const nowy = m.komentarz.length > ostGniazdo && m.komentarz.slice(0, m.komentarz.length - ostGniazdo).some((c) => c.tekst.startsWith("🎤") || c.tekst.startsWith("🎵") || c.tekst.startsWith("🥁"));
         ostGniazdo = m.komentarz.length; if (nowy) emD = Math.max(emD, 0.7);
@@ -1327,7 +1347,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         dodaj(sedzia); asystenci.forEach(dodaj);
         cienie4.count = n; cienie4.instanceMatrix.needsUpdate = true;
       }
-      stad.aktualizuj(czas, emD); stad.ledy?.aktualizuj(dt);
+      stad.aktualizuj(czas, emD, { emG, doping: Math.min(1, doping * 1.4), dopingG: Math.min(1, dopingG * 1.4), takt: 2.1, och: Math.min(1, ochT), gwizdy: Math.min(1, gwizdyT) }); stad.ledy?.aktualizuj(dt);
       // trybuny (API stadionu): fala przy prowadzeniu gospodarzy / po golu, latarki wieczorem w ważnych meczach, wychodzenie przy wysokiej porażce
       if (klatkaNr % 10 === 0) {
         const prow = m.gd - m.gg;
@@ -1340,6 +1360,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       falaT = Math.max(0, falaT - dt);
       if (stad.tablica) { const bie = (id: string) => m.gole.filter((g) => g.min >= m.min && g.klubId === id).length; stad.tablica(s.kluby[m.dom.klubId]?.skrot ?? "GOSP", s.kluby[m.gosc.klubId]?.skrot ?? "GOŚĆ", Math.max(golTab[0], m.gd - bie(m.dom.klubId)), Math.max(golTab[1], m.gg - bie(m.gosc.klubId)), m.min); }
       if (opadyU) opadyU.value = czas;
+      uFlagi.value = czas * (1 + Math.min(1, doping) * 0.6);
       // ——— kamera (reżyser) ———
       rezT -= dt; zblizenieT = Math.max(0, zblizenieT - dt);
       if (przebitka) { przebitka.t -= dt; if (przebitka.t <= 0) przebitka = null; }
@@ -1430,5 +1451,6 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
   }, [m, model, proba]);
   // nowa minuta z silnika → nowa sekwencja
   useEffect(() => { const w = (sterowanie.current as any)?.wersjaRef; if (w) w.current = wersja; }, [wersja]);
+  useEffect(() => { sterowanie.current?.stroje?.(stroje); }, [stroje]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#0b1226", borderRadius: 10, overflow: "hidden" }} />;
 }

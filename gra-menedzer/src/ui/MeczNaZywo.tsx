@@ -287,7 +287,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {/* obraz meczu */}
           <View>
             {!bez3D ? (
-              <Mecz3D key={wyborStroju.join("-")} s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
+              <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
             ) : <Boisko2D s={s} m={m} />}
             {(() => {
               const k = m.kartki[m.kartki.length - 1], z = m.zmianyLog[m.zmianyLog.length - 1];

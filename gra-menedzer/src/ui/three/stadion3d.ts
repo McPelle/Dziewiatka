@@ -233,7 +233,10 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   return { g, ledy };
 }
 
-export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean }
+export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
+  /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number } }
+/** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
+export interface ReakcjeTrybun { emG?: number; doping?: number; dopingG?: number; takt?: number; och?: number; gwizdy?: number }
 const OS_Y = new THREE.Vector3(0, 1, 0);
 let _tekstKib: THREE.CanvasTexture | null = null;
 /** Sylwetka kibica (głowa + tułów) — biała z przezroczystością; kolor koszulki/szalika nadaje kolor instancji. */
@@ -249,7 +252,7 @@ function teksturaKibica(): THREE.Texture {
  *  (barwy klubu, szaliki, koszulki), spodnie ciemne, twarz i włosy bez zmian. aKafel = numer osoby w atlasie. */
 let _matKib: THREE.MeshLambertMaterial | null = null;
 /** Ruch kibiców liczony w shaderze (wstawanie przy akcji, skoki po golu, młyn) — wspólne uniformy czasu i emocji. */
-const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 } };
+const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
 function materialKibica(): THREE.MeshLambertMaterial {
   if (_matKib) return _matKib;
   const ld = new THREE.TextureLoader();
@@ -258,17 +261,23 @@ function materialKibica(): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; varying float vInd; varying float vLat;")
+    for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy"] as const) sh.uniforms[k] = U_KIB[k];
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; attribute float aGosc; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; varying float vInd; varying float vLat;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // siedzi / wstaje (każdy z innym progiem), skacze przy golu; młyn (aProg < 0) stoi i skacze cały mecz
 float mlyn = aProg < 0.0 ? 1.0 : 0.0;
-float wstal = max(mlyn, step(abs(aProg), min(1.0, uEmocje * 1.7) - 0.0001));
+float em = mix(uEmocje, uEmocjeG, aGosc); // sektor gości reaguje osobno (gol gości — szaleje klatka, gospodarze cichną)
+float dop = mix(uDoping, uDopingG, aGosc);
+float wstal = max(max(mlyn, aGosc * step(0.15, dop)), step(abs(aProg), min(1.0, em * 1.7 + uOch * 0.9) - 0.0001)); // „och” po strzale obok — trybuna się podrywa
 float hK = mix(0.66, 1.0, wstal), fz = abs(aProg) * 37.0;
 // każdy kibic inaczej: amplituda i tempo skoków, kołysanie na boki, lekki przechył (wariant pozy), jasność skóry/włosów
 float ind = fract(abs(aProg) * 91.73); vInd = ind;
 float amp = 0.55 + ind * 0.9, tem = 0.8 + fract(ind * 7.1) * 0.45;
-float skok = mlyn * max(0.0, sin(uCzas * 6.5 * tem + fz)) * 0.28 * amp + wstal * step(0.6, uEmocje) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.45 * uEmocje * amp;
-float kol = sin(uCzas * (0.7 + ind) + fz) * (0.02 + 0.05 * wstal * uEmocje + 0.04 * mlyn) * (0.5 + ind);
+float rytm = max(0.0, sin(6.28318 * uTakt * uCzas + aGosc * 1.3 + floor(ind * 3.0) * 0.12)); // doping: skoki w takt przyśpiewki
+float skok = mlyn * max(0.0, sin(uCzas * 6.5 * tem + fz)) * 0.28 * amp * (1.0 - dop * 0.7) + (mlyn + wstal * 0.5) * dop * rytm * 0.26 * amp
+  + wstal * step(0.6, em) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.45 * em * amp;
+float kol = sin(uCzas * (0.7 + ind) + fz) * (0.02 + 0.05 * wstal * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * sin(3.14159 * uTakt * uCzas + aGosc) * (mlyn + wstal)
+  + uGwizdy * 0.02 * sin(uCzas * 17.0 + fz); // gwizdy: nerwowe poruszenie
 transformed.x += kol * (transformed.y + 0.5) + (fract(ind * 13.7) - 0.5) * 0.08 * (transformed.y + 0.5);
 transformed.y = transformed.y * hK - (1.0 - hK) * 0.45 + skok;
 // fala meksykańska: grzbiet obiega stadion po kącie położenia kibica; latarki telefonów (co trzeci kibic)
@@ -292,9 +301,19 @@ diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włos�
   m.customProgramCacheKey = () => "kibic-atlas";
   _matKib = m; return m;
 }
-export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number) => void; ledy?: Ledy;
+export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy;
   /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number) => void;
   /** fala meksykańska (0 = brak, 1 = pełna), latarki telefonów, wychodzenie kibiców (ułamek, który wyszedł) */ fala?: (sila: number) => void; latarki?: (wl: boolean) => void; kibiceWychodza?: (ulamek: number) => void }
+
+/** R35: zużycie murawy z liczby meczów rozegranych na tym boisku w sezonie (gospodarz w lidze), pory roku i pogody — zamiast
+ *  „kolejka % 17”, które resetowało murawę w połowie rundy. Podgrzewana regeneruje się lepiej; po przerwie zimowej odrost. */
+export function zuzycieMurawy(s: StanGry, klub: Klub, nisko: boolean, mokro: boolean): number {
+  const liga = s.ligi[klub.poziom - 1];
+  let mecze = 0; for (const kol of liga?.wyniki ?? []) for (const w of kol ?? []) if ((w as { dom?: string }).dom === klub.id) mecze++;
+  const odrost = (s.kolejka ?? 0) > (liga?.terminarz.length ?? 30) / 2 ? 0.55 : 1; // runda wiosenna: murawa po zimie częściowo odrośnięta
+  const typ = klub.murawa === "podgrzewana" ? 0.35 : klub.murawa === "sztuczna" ? 0.1 : nisko ? 1 : 0.65;
+  return Math.min(0.85, (mecze * 0.07 * odrost + (mokro ? 0.08 : 0)) * typ);
+}
 
 /** Typowy stadion (kluby bez prawdziwego kształtu): trybuny wg pojemności — jak dotąd (podzialTrybun). */
 function ksztaltOgolny(klub: Klub, kol1: string, kol2: string): KsztaltStadionu {
@@ -330,7 +349,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const teren = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: o.snieg ? 0xe8eef2 : 0x3d6b35, roughness: 1 }));
   teren.rotation.x = -Math.PI / 2; teren.position.y = -0.02; teren.receiveShadow = true; grupa.add(teren);
   // murawa
-  const zuzycie = s ? Math.min(0.8, (s.kolejka % 17) / 17 * (klub.murawa === "podgrzewana" ? 0.3 : nisko ? 1 : 0.6)) : 0.2;
+  const zuzycie = s ? zuzycieMurawy(s, klub, nisko, o.deszcz || o.snieg) : 0.2;
   const murawa = new THREE.Mesh(new THREE.PlaneGeometry(DL + 8, SZ + 6), new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }));
   murawa.rotation.x = -Math.PI / 2; murawa.receiveShadow = true; grupa.add(murawa);
   const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
@@ -477,6 +496,14 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       let sx = 0, cnt = 0; for (let i = 0; i < n; i++) { sx += baza[i * 3]; cnt++; } const srX = cnt ? sx / cnt : 0;
       const mlyn = Math.abs(srX) > DL / 2 - 2 && srX < 0;
       gK.setAttribute("aProg", new THREE.InstancedBufferAttribute(Float32Array.from(prog, (p) => (mlyn ? -(0.01 + p) : p)), 1));
+      // sektor gości: róg trybuny za bramką gości (dolny poziom) — barwy gości i osobne reakcje
+      const aGosc = new Float32Array(n);
+      if (o.goscie && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) {
+        const cG = [new THREE.Color(o.goscie.kolory[0]), new THREE.Color(o.goscie.kolory[1])]; let ile = 0;
+        for (let i = 0; i < Math.min(n, nDol) && ile < o.goscie.ile; i++) { const x = baza[i * 3], zz = baza[i * 3 + 2]; if (x > 0 && zz < -SZ * 0.12 && zz > -SZ * 0.42) { aGosc[i] = 1; im.setColorAt(i, cG[(i * 7) % 3 ? 0 : 1]); ile++; } }
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      }
+      gK.setAttribute("aGosc", new THREE.InstancedBufferAttribute(aGosc, 1));
       const ileSz = Math.round(n * (mlyn ? 0.7 : 0.35)); const szalIdx = new Int32Array(ileSz);
       for (let i = 0; i < ileSz; i++) szalIdx[i] = Math.floor(r() * n);
       let szal: THREE.InstancedMesh | undefined;
@@ -621,11 +648,12 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   // obiekty animowane zebrane raz (było: traverse całego stadionu w każdej klatce)
   const dzwigi: THREE.Object3D[] = [], robotnicy: THREE.Object3D[] = [];
   grupa.traverse((x) => { if (x.name === "wysiegnik") dzwigi.push(x); if (x.name === "robotnik") robotnicy.push(x); });
-  const aktualizuj = (t: number, emocje: number) => {
+  const aktualizuj = (t: number, emocje: number, rk?: ReakcjeTrybun) => {
+    U_KIB.uEmocjeG.value = rk?.emG ?? emocje; U_KIB.uDoping.value = rk?.doping ?? 0; U_KIB.uDopingG.value = rk?.dopingG ?? 0; U_KIB.uTakt.value = rk?.takt ?? 2; U_KIB.uOch.value = rk?.och ?? 0; U_KIB.uGwizdy.value = rk?.gwizdy ?? 0;
     // kibice: siedzą; przy groźnej akcji wstają (każdy z innym progiem), przy golu skaczą; młyn stoi i skacze cały mecz —
     // wszystko w shaderze (uniform czasu i emocji); na CPU tylko widoczność szalików
     U_KIB.uCzas.value = t; U_KIB.uEmocje.value = emocje;
-    for (const g of grupyKibicow) if (g.szal) g.szal.visible = g.mlyn || emocje > 0.35;
+    for (const g of grupyKibicow) if (g.szal) g.szal.visible = g.mlyn || emocje > 0.35 || (rk?.doping ?? 0) > 0.4; // szaliki w górę przy dopingu
     for (const x of dzwigi) x.rotation.y = Math.sin(t * 0.15) * 0.6;
     for (const x of robotnicy) x.position.y = Math.abs(Math.sin(t * 3 + x.id)) * 0.08;
     for (const f of choragiewkiRozne) f.rotation.y = Math.sin(t * 2.2 + f.position.z) * 0.25; // chorągiewki rożne na wietrze

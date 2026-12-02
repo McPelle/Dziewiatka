@@ -79,6 +79,7 @@ export interface Rig {
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
   pochylenie?: number; maniera?: boolean; czasW?: number;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
+  /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
 }
 
@@ -244,14 +245,15 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   // w shaderze rysujemy gładki, okrągły dekolt (z przodu niżej, z tyłu wyżej) poniżej tej linii i ściągacz w kolorze dodatku;
   // fragmenty koszulki powyżej krzywej dostają kolor skóry postaci (uSk, ustawiany po nałożeniu twarzy)
   const kd = new THREE.Color(dodatek), uSk = { value: new THREE.Color(0xd9b49a) };
-  m.userData.kolorSkoryDekoltu = uSk;
-  const warunek = wzor === "pasy" ? "fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2" : wzor === "rekaw" ? "abs(vPozM.x) > 0.21" : "false";
+  // wzór jako uniform (0 jednolity, 1 pasy, 2 inne rękawy) — zmiana stroju w trakcie meczu bez przebudowy sceny (B16)
+  const uWzor = { value: wzor === "pasy" ? 1 : wzor === "rekaw" ? 2 : 0 };
+  m.userData.kolorSkoryDekoltu = uSk; m.userData.uDod = kd; m.userData.uWzor = uWzor;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk;
+    sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk; sh.uniforms.uWzor = uWzor;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk;")
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor;")
       .replace("#include <color_fragment>", `#include <color_fragment>
-if (${warunek}) diffuseColor.rgb = uDod;
+if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > 0.21)) diffuseColor.rgb = uDod;
 if (vPozM.y > 1.45 && abs(vPozM.x) < 0.17) {
   float kat = atan(vPozM.x, vPozM.z - 0.005);
   float yd = 1.566 + 0.042 * (1.0 - cos(kat)) * 0.5 - 0.012 * exp(-kat * kat * 9.0); // gładki dekolt (lekko w serek z przodu)
@@ -261,7 +263,7 @@ if (vPozM.y > 1.45 && abs(vPozM.x) < 0.17) {
   diffuseColor.rgb = mix(diffuseColor.rgb, uSk, smoothstep(-0.0005, 0.0015, d));
 }`);
   };
-  m.customProgramCacheKey = () => "stroj-" + (wzor ?? "jednolity");
+  m.customProgramCacheKey = () => "stroj";
   return m;
 }
 
@@ -307,6 +309,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
   const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka); // wspólny dla tułowia i (przy długim rękawie) przedramion
+  let matSpod: THREE.Material | undefined, matGetry: THREE.Material | undefined;
   // jeden materiał skóry na postać (skóra, przedramiona, dłonie, „włosy” łysych); mapa skóry szukana raz na model
   let matSkory: THREE.Material | null = null;
   function skora() {
@@ -322,8 +325,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);
     const nazwa = (sm.material as THREE.Material).name;
     if (nazwa === "Koszulka") sm.material = matKosz;
-    else if (nazwa === "Spodenki") sm.material = new M({ color: o.spodenki });
-    else if (nazwa === "Getry") sm.material = materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka); // część zawodników z getrami opuszczonymi
+    else if (nazwa === "Spodenki") sm.material = matSpod ??= new M({ color: o.spodenki });
+    else if (nazwa === "Getry") sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka); // część zawodników z getrami opuszczonymi
     else if (nazwa === "Buty") sm.material = new M({ color: o.buty ?? KORKI[(h0 >>> 2) % KORKI.length] });
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
@@ -396,7 +399,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   const zapK = KOSCI_DYN.map((n) => kosci[n]).filter(Boolean) as THREE.Object3D[];
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
-  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind };
+  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry } };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend, _s, cam) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } }; }
@@ -441,4 +444,12 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     if (r.akcje.stoi) r.akcje.stoi.timeScale = r.tempo;
   }
   void dt; // czas animacji liczy klatkaRig() przy rysowaniu
+}
+
+/** Zmiana stroju postaci w locie (kolory, dodatek, wzór) — bez nowych materiałów i bez przebudowy sceny. */
+export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string }) {
+  if (!r?.stroj) return;
+  const kz = r.stroj.kosz as THREE.MeshStandardMaterial; kz.color.set(k.koszulka); (kz.userData.uDod as THREE.Color | undefined)?.set(k.dodatek);
+  const uw = kz.userData.uWzor as { value: number } | undefined; if (uw) uw.value = k.wzor === "pasy" ? 1 : k.wzor === "rekaw" ? 2 : 0;
+  (r.stroj.spod as THREE.MeshStandardMaterial | undefined)?.color.set(k.spodenki); (r.stroj.getry as THREE.MeshStandardMaterial | undefined)?.color.set(k.getry);
 }
