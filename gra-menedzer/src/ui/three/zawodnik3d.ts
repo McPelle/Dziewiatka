@@ -33,6 +33,11 @@ export function stworzPostac(o: { twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dn
       let twarzM: TwarzModelu | null = null;
       if (!o.bezTwarzy) { try { twarzM = ustawTwarz(md.g, o.twarzOs ?? { dna: o.dna, seed: o.osoba ?? `seed:${o.seed}`, rola: o.rola }); } catch { twarzM = null; } }
       if (twarzM) md.g.userData.twarz = twarzM;
+      // kołnierzyk: kolor skóry nad gładkim dekoltem = kolor skóry tej postaci (po nałożeniu karnacji przez twarz)
+      { let kolS: THREE.Color | undefined; const kos: THREE.Material[] = [];
+        md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!mm) return; if (mm.name === "Skora" || mm === (md.rig as unknown as { _s?: unknown })._s) kolS ??= mm.color; if (mm.userData?.kolorSkoryDekoltu) kos.push(mm); });
+        if (!kolS) md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm?.map && mm.color && !mm.userData?.kolorSkoryDekoltu) kolS ??= mm.color; });
+        if (kolS) for (const mm of kos) (mm.userData.kolorSkoryDekoltu as { value: THREE.Color }).value.copy(kolS).multiplyScalar(0.82); }
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }

@@ -4,7 +4,7 @@ import type { Klub, StanGry } from "../engine/types";
 import { barwyKlubu, barwyWyjazdowe, emblematLigi, hashNazwy, odcien } from "./barwy";
 import { Herb } from "./Herb";
 import { LogoMarki } from "./LogoMarki";
-import { K, st } from "./styl";
+import { K, st, web } from "./styl";
 
 import { kity, type Kit } from "./strojeDane";
 import { StrojSvg } from "./StrojSvg";
@@ -13,28 +13,17 @@ export { kity };
 /** Komplet (grafika SVG: koszulka z rękawami i kołnierzem, spodenki, getry) z naszywką ligi, herbem, producentem i sponsorem. */
 function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, bramkarz }: { kit: Kit; klub: Klub; sponsor?: string; producent?: string; skrot: string; numer?: number; nazwisko?: string; tyl?: boolean; bramkarz?: boolean }) {
   const emb = emblematLigi(klub.poziom);
-  const jasny = (hex: string) => {
-    const n = hex.replace("#", "");
-    const r = parseInt(n.slice(0, 2), 16), g = parseInt(n.slice(2, 4), 16), b = parseInt(n.slice(4, 6), 16);
-    return (r * 299 + g * 587 + b * 114) / 1000 > 150;
-  };
-  const napis = jasny(kit.baza) ? "#1a1a1a" : "#ffffff";
   const W = 92, k = W / 100;
   return (
     <View style={{ alignItems: "center", width: W + 8, marginBottom: 12 }}>
       <View style={{ width: W, height: W * 1.5 }}>
-        <StrojSvg kit={kit} szer={W} bramkarz={bramkarz} tyl={tyl} numer={tyl ? (numer && numer > 0 ? numer : bramkarz ? 1 : 10) : undefined} />
-        {/* emblemat ligi — naszywka na rękawie */}
-        {!bramkarz && <View style={{ position: "absolute", left: 9 * k, top: 22 * k, width: 12, height: 12, borderRadius: 3, backgroundColor: emb.kolor, alignItems: "center", justifyContent: "center", borderWidth: 0.5, borderColor: "rgba(255,255,255,0.6)" }}>
-          <Text style={{ color: "#fff", fontSize: 6.5, fontWeight: "900" }}>{emb.skrot.replace(/\d+$/, "")}</Text>
-        </View>}
-        {tyl ? (
-          nazwisko ? <Text numberOfLines={1} style={{ position: "absolute", top: 15 * k, left: 25 * k, right: 25 * k, textAlign: "center", color: napis, fontSize: Math.max(5, Math.min(10, Math.floor(48 / (nazwisko.length * 0.72)))), fontWeight: "900", letterSpacing: nazwisko.length > 8 ? 0 : 0.5, textTransform: "uppercase" }}>{nazwisko}</Text> : null
-        ) : (
+        <StrojSvg kit={kit} szer={W} bramkarz={bramkarz} tyl={tyl} numer={tyl ? (numer && numer > 0 ? numer : bramkarz ? 1 : 10) : undefined}
+          nazwisko={tyl ? nazwisko : undefined} sponsor={tyl ? undefined : sponsor ?? skrot} naszywka={{ skrot: emb.skrot.replace(/\d+$/, ""), kolor: emb.kolor }} />
+        {!tyl && (
           <>
-            <View style={{ position: "absolute", top: 15 * k, left: 30 * k }}><Herb klub={klub} rozmiar={15} /></View>
-            {producent ? <View style={{ position: "absolute", top: 15 * k, left: 57 * k }}><LogoMarki nazwa={producent} rozmiar={13} /></View> : null}
-            <Text numberOfLines={1} style={{ position: "absolute", top: 40 * k, left: 25 * k, right: 25 * k, textAlign: "center", color: napis, fontSize: sponsor && sponsor.length > 8 ? 7.5 : 9.5, fontWeight: "900" }}>{sponsor ?? skrot}</Text>
+            {/* herb klubu na piersi (z lekkim cieniem) i logo producenta */}
+            <View style={{ position: "absolute", top: 15 * k, left: 31 * k, ...web({ filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.45))" }) }}><Herb klub={klub} rozmiar={14} /></View>
+            {producent ? <View style={{ position: "absolute", top: 16 * k, left: 58 * k, opacity: 0.95 }}><LogoMarki nazwa={producent} rozmiar={12} /></View> : null}
           </>
         )}
       </View>

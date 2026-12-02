@@ -209,17 +209,28 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: baza }) as THREE.MeshStandardMaterial;
   if ("roughness" in m) { m.roughness = 0.78; m.metalness = 0; }
-  if (wzor === "pasy" || wzor === "rekaw") {
-    const kd = new THREE.Color(dodatek);
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uDod = { value: kd };
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;");
-      const warunek = wzor === "pasy" ? "fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2" : "abs(vPozM.x) > 0.21";
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod;")
-        .replace("#include <color_fragment>", `#include <color_fragment>\nif (${warunek}) diffuseColor.rgb = uDod;`);
-    };
-    m.customProgramCacheKey = () => wzor + dodatek;
-  }
+  // wzór (pasy / inne rękawy) i KOŁNIERZYK: dekolt modelu to cięcie płaszczyzną po zdziesiątkowanej siatce (poszarpana linia) —
+  // w shaderze rysujemy gładki, okrągły dekolt (z przodu niżej, z tyłu wyżej) poniżej tej linii i ściągacz w kolorze dodatku;
+  // fragmenty koszulki powyżej krzywej dostają kolor skóry postaci (uSk, ustawiany po nałożeniu twarzy)
+  const kd = new THREE.Color(dodatek), uSk = { value: new THREE.Color(0xd9b49a) };
+  m.userData.kolorSkoryDekoltu = uSk;
+  const warunek = wzor === "pasy" ? "fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2" : wzor === "rekaw" ? "abs(vPozM.x) > 0.21" : "false";
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk;")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+if (${warunek}) diffuseColor.rgb = uDod;
+if (vPozM.y > 1.45 && abs(vPozM.x) < 0.17) {
+  float kat = atan(vPozM.x, vPozM.z - 0.005);
+  float yd = 1.566 + 0.042 * (1.0 - cos(kat)) * 0.5 - 0.012 * exp(-kat * kat * 9.0); // gładki dekolt (lekko w serek z przodu)
+  float d = vPozM.y - yd;
+  float sciagacz = smoothstep(-0.021, -0.017, d) * (1.0 - smoothstep(-0.0015, 0.0005, d));
+  diffuseColor.rgb = mix(diffuseColor.rgb, uDod * 0.92, sciagacz);
+  diffuseColor.rgb = mix(diffuseColor.rgb, uSk, smoothstep(-0.0005, 0.0015, d));
+}`);
+  };
+  m.customProgramCacheKey = () => "stroj-" + (wzor ?? "jednolity");
   return m;
 }
 

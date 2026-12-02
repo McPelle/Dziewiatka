@@ -20,7 +20,7 @@ import type { Nastawienie, Pozycja, StanGry, Zawodnik } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
-import { efektTaktyki, NAST_MN, planNaWynik, starcieKsztaltow } from "./taktyka";
+import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 
 export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boolean; lawka: number; opis: string }
 export function zasadyZmian(s: StanGry): ZasadyZmian {
@@ -605,7 +605,6 @@ function planyLive(s: StanGry, m: MeczLive, minTxt: string) {
   if (p.graNaCzas && roz > 0) zm.push("gra na czas");
   if (zm.length) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: `📋 Plan „${roz > 0 ? "prowadzimy" : "przegrywamy"}” wchodzi w życie — ${zm.join(", ")}.` });
 }
-void NAST_MN;
 
 /** Minuta po polsku, z doliczonym czasem (45+2', 90+4') i dogrywką (105', 120'). */
 export function tekstMinuty(m: MeczLive): string {

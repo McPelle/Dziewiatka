@@ -1,5 +1,6 @@
 // Muzeum klubu: gablota trofeów, zastrzeżone numery, legendy (mecze / gole w barwach klubu), historia sezonów,
 // rekordy i galeria zdjęć drużyny. Dane: src/engine/muzeum.ts (+ dziennik, zdjęcia drużyny).
+import { StrojSvg } from "./StrojSvg";
 import { useEffect, useState } from "react";
 import { odm } from "../engine/losuj";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -25,14 +26,7 @@ const WYNIK: Record<string, { t: string; k: string }> = {
 function Koszulka({ numer, nazwisko, sezon, kol1, kol2 }: { numer: number; nazwisko?: string; sezon: number; kol1: string; kol2: string }) {
   return (
     <View style={{ width: 92, alignItems: "center", marginRight: 10, marginBottom: 10, padding: 6, borderRadius: 8, backgroundColor: "#1d1a14", borderWidth: 2, borderColor: "#8a6d2f" }}>
-      <View style={{ width: 64, height: 58, alignItems: "center" }}>
-        <View style={{ position: "absolute", top: 4, left: 0, width: 18, height: 22, backgroundColor: kol1, borderTopLeftRadius: 6, transform: [{ rotate: "-18deg" }] }} />
-        <View style={{ position: "absolute", top: 4, right: 0, width: 18, height: 22, backgroundColor: kol1, borderTopRightRadius: 6, transform: [{ rotate: "18deg" }] }} />
-        <View style={{ position: "absolute", top: 2, left: 12, right: 12, bottom: 0, backgroundColor: kol1, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: kol2, fontSize: 9, fontWeight: "800" }} numberOfLines={1}>{(nazwisko ?? "").toUpperCase()}</Text>
-          <Text style={{ color: kol2, fontSize: 22, fontWeight: "900", lineHeight: 24 }}>{numer}</Text>
-        </View>
-      </View>
+      <StrojSvg kit={{ baza: kol1, dodatek: kol2, wzor: "jednolity" }} szer={76} tylkoKoszulka tyl numer={numer} nazwisko={nazwisko} />
       <Text style={[st.maly, { fontSize: 10.5, color: "#e8d9a8", marginTop: 3 }]}>od {sezTxt(sezon)}</Text>
     </View>
   );

@@ -71,12 +71,10 @@ export function SzalikPodglad({ p, szer = 300 }: { p: ProjektSzalika; szer?: num
 
 /** Rysunek koszulki (widok z tyłu: nazwisko + numer) — grafika SVG jak komplety meczowe (StrojSvg). */
 export function KoszulkaPodglad({ p, nazwisko, numer, szer = 120 }: { p: ProjektKoszulki; nazwisko?: string; numer?: number; szer?: number }) {
-  const W = szer + 16, k = W / 100;
-  const napis = jasny(p.baza) ? "#111111" : "#ffffff";
+  const W = szer + 16;
   return (
     <View style={{ width: W, height: W * 0.8, alignItems: "center" }}>
-      <StrojSvg kit={p} szer={W} tylkoKoszulka tyl numer={numer} />
-      {!!nazwisko && <Text numberOfLines={1} style={{ position: "absolute", top: 15 * k, left: 24 * k, right: 24 * k, textAlign: "center", color: napis, fontWeight: "900", fontSize: W * 0.07, letterSpacing: 0.5 }}>{nazwisko.toUpperCase()}</Text>}
+      <StrojSvg kit={p} szer={W} tylkoKoszulka tyl numer={numer} nazwisko={nazwisko} />
     </View>
   );
 }

@@ -1672,7 +1672,12 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
   const zdobywcaAI = p?.zdobywcaGlowny ?? (p?.fazaGry === "glowny" ? p.zdobywcaAI : undefined);
   const kandydaci = ekstraklasa.slice(0, 6).filter((id) => id !== mistrzId);
   let ppId = graczZdobyl ? s.mojKlub : zdobywcaAI && s.kluby[zdobywcaAI] ? zdobywcaAI : (kandydaci.length ? wybierz(kandydaci) : ekstraklasa[1]);
-  if (!ppId || ppId === mistrzId) ppId = ekstraklasa[1]; // dublet → wicemistrz
+  if (ppId === mistrzId) { // R057: dublet — rywalem jest finalista Pucharu Polski (zasada Superpucharu); brak danych → wicemistrz
+    const fin = [...(p?.historia ?? [])].reverse().find((h) => h.faza === "glowny" && h.pary.length === 1)?.pary[0];
+    const finalista = fin ? (fin.dom === mistrzId ? fin.gosc : fin.gosc === mistrzId ? fin.dom : undefined) : undefined;
+    ppId = finalista && s.kluby[finalista] ? finalista : ekstraklasa[1];
+  }
+  if (!ppId) ppId = ekstraklasa[1];
   const A = s.kluby[mistrzId], B = s.kluby[ppId];
   if (!A || !B) return;
   // Regulamin Superpucharu: jeden mecz na stadionie mistrza; przy remisie po 90 min od razu rzuty karne (bez dogrywki).
