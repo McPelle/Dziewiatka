@@ -2,7 +2,7 @@
 # użycie: wydaj.sh "opis commita"
 set -e
 cd /home/user/Dziewiatka/gra-menedzer
-python3 scripts/stadiony/buduj.py --brakujace --max-minut 15 || true  # stadiony i otoczenie nowych klubów z OSM (przyrostowo; błąd sieci nie blokuje wydania)
+pgrep -f "stadiony/buduj.py" >/dev/null || python3 scripts/stadiony/buduj.py --brakujace --max-minut 15 || true  # stadiony i otoczenie nowych klubów z OSM (przyrostowo; błąd sieci nie blokuje wydania)
 python3 scripts/ikony/ikony.py || true  # ikony aplikacji z aktualnego logo (zmiana logo = nowa ikona u wszystkich)
 npx tsc --noEmit
 rm -rf dist && timeout 580 npx expo export --platform web >/dev/null 2>&1

@@ -283,7 +283,24 @@ export interface Taktyka {
   role?: Record<string, string>; // rola taktyczna zawodnika: id → kod roli (np. NAP: "falszywa9", SP: "box2box")
   plan?: { formacja: string; sklad: string[]; reczneSloty?: boolean }; // skład ustawiony ręcznie — wraca po każdej kolejce (zmienia go tylko gracz)
   zapisane?: { nazwa: string; formacja: string; sklad: string[] }[]; // zapisane składy gracza (wczytywane jednym kliknięciem)
+  // ——— Własne formacje (siatka FM, engine/taktyka.ts) ———
+  wlasneFormacje?: { nazwa: string; sloty: string[]; robocza?: boolean }[]; // zapisane ustawienia: 11 id slotów siatki (BR, DL, S1–S3, DR, WL, WR, D1–D3, ML, P1–P3, MR, OL, O1–O3, OR, N1–N3)
+  // ——— Instrukcje zespołowe (engine/taktyka.ts — efekt zależy od umiejętności zawodników i jakości sztabu/licencji) ———
+  liniaPressingu?: "niska" | "srednia" | "wysoka"; // gdzie zaczynamy pressing
+  rozegranie?: "krotkie" | "mieszane" | "dlugie" | "bezposrednie"; // styl podań
+  kanal?: "skrzydla" | "mieszany" | "srodek"; // którędy atakujemy
+  kontry?: boolean; // nastawienie na kontrataki (oddajemy piłkę, wychodzimy szybko)
+  przejscie?: "kontra" | "mieszane" | "utrzymanie"; // zachowanie po odbiorze
+  graNaCzas?: boolean; // gra na czas przy prowadzeniu (końcówka)
+  pulapka?: boolean; // pułapka ofsajdowa
+  wznowienie?: "krotko" | "mieszane" | "dlugo" | "szybko"; // zachowanie bramkarza przy wznowieniu
+  sfg?: { rozne?: "mieszane" | "bliski" | "daleki" | "krotko"; obronaRoznych?: "strefowe" | "indywidualne" | "mieszane"; mur?: "maly" | "normalny" | "duzy"; wolne?: "mieszane" | "strzal" | "dosrodkowanie" };
+  kryjNaj?: { aktywne: boolean; kryjacy?: string }; // krycie indywidualne najgroźniejszego zawodnika rywala
+  plany?: { prowadzimy?: PlanTaktyczny; przegrywamy?: PlanTaktyczny }; // plany na wynik (od danej minuty, automatycznie)
+  instrukcjeZaw?: Record<string, string[]>; // instrukcje indywidualne: id zawodnika → kody (engine/taktyka.ts INSTRUKCJE_ZAW)
 }
+/** Plan taktyczny na sytuację meczową (prowadzimy / przegrywamy) — włącza się automatycznie od minuty `odMinuty`. */
+export interface PlanTaktyczny { nastawienie?: Nastawienie; formacja?: string; tempo?: "wolne" | "normalne" | "szybkie"; graNaCzas?: boolean; odMinuty?: number }
 
 export interface Wiadomosc {
   sezon: number;

@@ -7,7 +7,9 @@ import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
 import { STROJE_KLUBOW } from "../data/stroje";
 
 export type Wzor = "jednolity" | "pasy" | "rekaw";
-export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string }
+/** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
+ *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
+export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: "poziome" | "szarfa" | "polowki"; spodenki?: string; getry?: string }
 
 // Paleta typowych barw bramkarskich (producenci co sezon: neon, zieleń, róż, czerń, pomarańcz, fiolet, turkus, szarość…)
 const PALETA_BR: [string, string][] = [["#1b8a3a", "#0c3d1a"], ["#f1c40f", "#1a1a1a"], ["#d81b60", "#ffffff"], ["#111111", "#f1c40f"], ["#ff7a00", "#1a1a1a"], ["#6a1b9a", "#e1bee7"], ["#00a5a8", "#003d3e"], ["#7f8c8d", "#212121"], ["#c6ff00", "#1a1a1a"], ["#1565c0", "#bbdefb"], ["#b71c1c", "#ffcdd2"], ["#ff4081", "#1a1a1a"], ["#004d40", "#a7ffeb"], ["#ffffff", "#111111"]];
@@ -26,7 +28,7 @@ function strojeBramkarza(nazwa: string, dom: string, wyj: string): Kit[] {
   const gen: Kit[] = wybrane.map(([b, d], i) => ({ baza: b, dodatek: d, wzor: ((h >>> (i + 1)) % 3 === 0 ? "jednolity" : wz[i]), nazwa: nazwy[i] }));
   if (!real?.length) return gen;
   // prawdziwe komplety najpierw; brakujące uzupełnia generator (kolor wyraźnie inny niż prawdziwe)
-  const wynik: Kit[] = real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa }));
+  const wynik: Kit[] = real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa, ...kolorySpodenek(r) }));
   for (const g of gen) { if (wynik.length >= 3) break; if (!wynik.some((w) => roznicaKolorow(w.baza, g.baza) < 120)) wynik.push({ ...g, nazwa: nazwy[wynik.length] }); }
   for (const c of PALETA_BR) { if (wynik.length >= 3) break; if (!wynik.some((w) => roznicaKolorow(w.baza, c[0]) < 120)) wynik.push({ baza: c[0], dodatek: c[1], wzor: "jednolity", nazwa: nazwy[wynik.length] }); }
   return wynik;
@@ -44,19 +46,26 @@ function trzeciKomplet(nazwa: string, p: string, d: string): Kit {
 export function kity(klub: Klub): { pole: Kit[]; bramkarz: Kit[] } {
   const [p, d] = barwyKlubu(klub.nazwa);
   const wzorPole: Wzor = hashNazwy(klub.nazwa) % 3 === 0 ? "pasy" : hashNazwy(klub.nazwa) % 3 === 1 ? "rekaw" : "jednolity";
+  // kluby bez danych o strojach: część domowych kompletów jednolitych dostaje klasyczny wzór polskich boisk (obręcze / szarfa)
+  const hz = hashNazwy(klub.nazwa) >>> 4;
+  const wzorSvg: Kit["wzorSvg"] = wzorPole === "jednolity" ? (hz % 5 === 0 ? "poziome" : hz % 5 === 1 ? "szarfa" : undefined) : undefined;
   const gen: Kit[] = [
-    { baza: p, dodatek: d, wzor: wzorPole, nazwa: "Domowy" },
+    { baza: p, dodatek: d, wzor: wzorPole, nazwa: "Domowy", ...(wzorSvg ? { wzorSvg } : {}) },
     { baza: barwyWyjazdowe(klub.nazwa)[0], dodatek: barwyWyjazdowe(klub.nazwa)[1], wzor: "rekaw", nazwa: "Wyjazdowy" },
     trzeciKomplet(klub.nazwa, p, d),
   ];
   // prawdziwe komplety z pola (rezerwy — jak pierwsza drużyna); brakujące uzupełnia generator z barw klubu
   const bazaN = klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "");
   const real = STROJE_KLUBOW[klub.nazwa] ?? STROJE_KLUBOW[bazaN];
-  const pole: Kit[] = real?.length ? real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa })) : [];
+  const pole: Kit[] = real?.length ? real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa, ...kolorySpodenek(r) })) : [];
   for (const g of gen) { if (pole.length >= 3) break; if (!pole.some((x) => roznicaKolorow(x.baza, g.baza) < 110)) pole.push(g); }
   for (const c of ["#ffffff", "#111111", "#7f8c8d"]) { if (pole.length >= 3) break; if (!pole.some((x) => roznicaKolorow(x.baza, c) < 110)) pole.push({ baza: c, dodatek: p, wzor: "jednolity", nazwa: "Trzeci" }); }
   const dom = pole[0]?.baza ?? p, wyj = pole[1]?.baza ?? barwyWyjazdowe(klub.nazwa)[0];
   return { pole, bramkarz: strojeBramkarza(klub.nazwa, dom, wyj) };
+}
+
+function kolorySpodenek(r: { spodenki?: string; getry?: string }): Pick<Kit, "spodenki" | "getry"> {
+  return { ...(r.spodenki ? { spodenki: r.spodenki } : {}), ...(r.getry ? { getry: r.getry } : {}) };
 }
 
 const rgb = (hex: string) => { const h = hex.replace("#", ""); const v = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };

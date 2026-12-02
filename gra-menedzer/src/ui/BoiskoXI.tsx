@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
+import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz } from "./Boisko";
 import type { GraczXI, Pozycja } from "../engine/types";
 import { K } from "./styl";
 import { dec } from "./format";
@@ -28,27 +30,22 @@ function Zawodnik({ g, x, y, moj }: { g: GraczXI; x: number; y: number; moj: boo
 }
 
 export function BoiskoXI({ gracze, mojaNazwa }: { gracze: GraczXI[]; mojaNazwa: string }) {
+  const [szer, setSzer] = useState(0);
   const linia = (poz: Pozycja) => gracze.filter((g) => g.poz === poz);
+  // boisko z Blendera (lekka perspektywa) — pozycje przeliczane homografią na punkt obrazu
   return (
-    <View style={{ width: "100%", aspectRatio: 0.72, backgroundColor: "#15823f", borderRadius: 12, overflow: "hidden", borderWidth: 2, borderColor: "rgba(255,255,255,0.5)" }}>
-      {/* pasy murawy */}
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <View key={i} style={{ position: "absolute", left: 0, right: 0, top: `${i * 16.66}%`, height: "16.66%", backgroundColor: i % 2 ? "rgba(255,255,255,0.05)" : "transparent" }} />
-      ))}
-      {/* linie boiska */}
-      <View style={{ position: "absolute", left: "50%", top: "50%", width: 90, height: 90, marginLeft: -45, marginTop: -45, borderRadius: 45, borderWidth: 2, borderColor: "rgba(255,255,255,0.35)" }} />
-      <View style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 2, backgroundColor: "rgba(255,255,255,0.3)" }} />
-      {/* pole karne dół (nasza bramka) */}
-      <View style={{ position: "absolute", left: "22%", right: "22%", bottom: 0, height: "14%", borderWidth: 2, borderBottomWidth: 0, borderColor: "rgba(255,255,255,0.3)" }} />
-      {/* pole karne góra */}
-      <View style={{ position: "absolute", left: "22%", right: "22%", top: 0, height: "14%", borderWidth: 2, borderTopWidth: 0, borderColor: "rgba(255,255,255,0.3)" }} />
-      {/* zawodnicy wg formacji */}
-      {(["BR", "OBR", "POM", "NAP"] as Pozycja[]).map((poz) => {
-        const g = linia(poz);
-        return g.map((z, i) => (
-          <Zawodnik key={z.id} g={z} x={((i + 1) / (g.length + 1)) * 100} y={LINIA_Y[poz]} moj={z.klub === mojaNazwa} />
-        ));
-      })}
+    <View style={{ width: "100%", aspectRatio: BOISKO_PROPORCJA }} onLayout={(e) => setSzer(e.nativeEvent.layout.width)}>
+      {szer > 0 ? (
+        <BoiskoGrafika szer={szer} zaokr={12}>
+          {(["BR", "OBR", "POM", "NAP"] as Pozycja[]).map((poz) => {
+            const g = linia(poz);
+            return g.map((z, i) => {
+              const p = naObraz(((i + 1) / (g.length + 1)) * 100, LINIA_Y[poz]);
+              return <Zawodnik key={z.id} g={z} x={p.x * 100} y={p.y * 100} moj={z.klub === mojaNazwa} />;
+            });
+          })}
+        </BoiskoGrafika>
+      ) : null}
     </View>
   );
 }

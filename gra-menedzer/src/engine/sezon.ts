@@ -367,7 +367,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   if (zmianaKlubu || poczatek) { s.zarzad = 60; s.zaufanieKibicow = 60; }
   if (!s.trenerLicencja) s.trenerLicencja = "C";
   s.zwolniony = false;
-  if (zmianaKlubu || poczatek) s.taktyka = { formacja: "4-4-2", nastawienie: "zrownowazone", sklad: [], auto: true };
+  if (zmianaKlubu || poczatek) s.taktyka = { formacja: "4-4-2", nastawienie: "zrownowazone", sklad: [], auto: true, ...(s.taktyka?.wlasneFormacje ? { wlasneFormacje: s.taktyka.wlasneFormacje } : {}) }; // własne formacje trener zabiera ze sobą
   if (!poczatek) { przygotujKolejke(s); if (zmianaKlubu) { s.budzetSezonu = undefined; s.zakazTrybun = undefined; } } // reszta sezonu toczy się dalej
   if (poczatek) {
   przygotujKolejke(s);
