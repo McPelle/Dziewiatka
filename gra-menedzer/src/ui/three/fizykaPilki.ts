@@ -1,0 +1,133 @@
+// Fizyka piłki meczowej: tor lotu z grawitacją, oporem powietrza i efektem Magnusa (podkręcenie), kozłowanie z tłumieniem
+// i toczenie z oporem toczenia zależnym od murawy i pogody. Zagrania z silnika (podanie, przerzut, strzał) są „celowane”:
+// prędkość startowa liczona metodą strzałów (kilka symulacji tym samym modelem fizyki), więc piłka dociera tam, gdzie chce
+// silnik meczu, ale porusza się zgodnie z fizyką. Po strzale / odbiciu piłka jest wolna: symulacja cannon-es (słupki, poprzeczka,
+// siatka, murawa) — odbicia od obramowania i wpadanie do siatki wynikają z kolizji.
+import * as CANNON from "cannon-es";
+import * as THREE from "three";
+
+export interface WarunkiMurawy { sztuczna?: boolean; mokro?: boolean; snieg?: boolean; zuzycie?: number }
+
+/** Promień piłki w scenie (powiększona dla czytelności z kamery TV; fizyka w tej skali). */
+export const R_PILKI = 0.2;
+const G = 9.81;
+const DT = 1 / 120;
+
+export interface ParametryFizyki { toczenie: number; odbicie: number; tarcieOdbicia: number; opor: number; magnus: number }
+export function parametryMurawy(w: WarunkiMurawy): ParametryFizyki {
+  let toczenie = w.sztuczna ? 0.05 : 0.065; // współczynnik oporu toczenia (× g)
+  let odbicie = w.sztuczna ? 0.62 : 0.58, tarcieOdbicia = 0.16;
+  if (w.mokro) { toczenie *= 0.7; odbicie *= 0.82; tarcieOdbicia = 0.08; } // mokra murawa: piłka „ucieka”, niżej się odbija
+  if (w.snieg) { toczenie *= 2.2; odbicie *= 0.55; tarcieOdbicia = 0.3; }
+  toczenie *= 1 + (w.zuzycie ?? 0) * 0.5; odbicie *= 1 - (w.zuzycie ?? 0) * 0.15;
+  return { toczenie, odbicie, tarcieOdbicia, opor: 0.0135, magnus: 0.0028 };
+}
+
+/** Stan piłki do integracji. */
+interface Stan { p: THREE.Vector3; v: THREE.Vector3; w: THREE.Vector3 }
+const _a = new THREE.Vector3(), _m = new THREE.Vector3();
+/** Jeden krok fizyki (półjawny Euler): grawitacja, opór ∝ v², Magnus ∝ ω×v, kontakt z murawą (odbicie / toczenie). */
+function krok(s: Stan, f: ParametryFizyki, dt: number) {
+  const nadZiemia = s.p.y > R_PILKI + 0.003 || s.v.y > 0.05;
+  const sp = s.v.length();
+  _a.set(0, nadZiemia ? -G : 0, 0);
+  if (sp > 0.01) {
+    _a.addScaledVector(s.v, -f.opor * sp); // opór powietrza
+    if (nadZiemia) _a.add(_m.crossVectors(s.w, s.v).multiplyScalar(f.magnus)); // efekt Magnusa
+  }
+  if (!nadZiemia && sp > 0.01) { const vh = Math.hypot(s.v.x, s.v.z); if (vh > 1e-3) { const dec = Math.min(vh / dt, f.toczenie * G); _a.x -= (s.v.x / vh) * dec; _a.z -= (s.v.z / vh) * dec; } }
+  s.v.addScaledVector(_a, dt);
+  s.p.addScaledVector(s.v, dt);
+  if (s.p.y < R_PILKI) {
+    s.p.y = R_PILKI;
+    if (s.v.y < -0.8) { s.v.y = -s.v.y * f.odbicie; s.v.x *= 1 - f.tarcieOdbicia; s.v.z *= 1 - f.tarcieOdbicia; s.w.multiplyScalar(0.6); } // kozioł
+    else s.v.y = 0;
+  }
+  // rotacja: na ziemi toczenie bez poślizgu (ω = v/r), w powietrzu powolne wygasanie podkręcenia
+  if (!nadZiemia) s.w.set(s.v.z / R_PILKI, s.w.y * 0.98, -s.v.x / R_PILKI); else s.w.multiplyScalar(1 - 0.08 * dt);
+}
+
+export interface Zagranie {
+  /** Pozycje piłki co DT (od startu do T + krótki wybieg po przyjęciu). */
+  tor: Float32Array; n: number; T: number; vKon: THREE.Vector3; wStart: THREE.Vector3;
+}
+
+/** Symulacja do czasu T (zwraca pozycję i prędkość końcową). */
+function symuluj(p0: THREE.Vector3, v0: THREE.Vector3, w0: THREE.Vector3, T: number, f: ParametryFizyki, zapisz?: number[]) {
+  const s: Stan = { p: p0.clone(), v: v0.clone(), w: w0.clone() };
+  const n = Math.max(1, Math.round(T / DT));
+  for (let i = 0; i < n; i++) { krok(s, f, DT); if (zapisz) zapisz.push(s.p.x, s.p.y, s.p.z); }
+  return s;
+}
+
+/**
+ * Zagranie celowane: z `a` do `b` (b.y = wysokość piłki na końcu) w czasie T, z łukiem (h = wysokość szczytu nad prostą)
+ * i podkręceniem (krec: −1/0/1, w bok). Metoda strzałów: 6 iteracji korekty prędkości startowej.
+ */
+export function zagraj(a: THREE.Vector3, b: THREE.Vector3, T: number, h: number, krec: number, f: ParametryFizyki): Zagranie {
+  const d = new THREE.Vector3().subVectors(b, a), dh = Math.hypot(d.x, d.z);
+  const w0 = new THREE.Vector3();
+  if (krec && dh > 1) { w0.set(0, krec * Math.min(45, 10 + dh * 1.2), 0); } // oś pionowa → łuk w bok
+  // pierwsze przybliżenie: parabola przez szczyt h
+  const v0 = new THREE.Vector3(d.x / T, 0, d.z / T);
+  const naZiemi = h < 0.3 && b.y <= R_PILKI + 0.05 && a.y <= R_PILKI + 0.05;
+  if (naZiemi) { const k = 1 + 0.5 * f.toczenie * G * T / Math.max(0.1, dh / T); v0.x *= k; v0.z *= k; }
+  else v0.y = (b.y - a.y) / T + 0.5 * G * T;
+  if (!naZiemi && h > 0) v0.y = Math.max(v0.y, Math.sqrt(2 * G * h));
+  for (let it = 0; it < 6; it++) {
+    const s = symuluj(a, v0, w0, T, f);
+    const e = new THREE.Vector3().subVectors(b, s.p);
+    if (e.lengthSq() < 0.0004) break;
+    v0.x += (e.x / T) * 0.95; v0.z += (e.z / T) * 0.95; if (!naZiemi) v0.y += (e.y / T) * 0.95;
+  }
+  const pts: number[] = [];
+  const kon = symuluj(a, v0, w0, T, f, pts);
+  return { tor: new Float32Array(pts), n: pts.length / 3, T, vKon: kon.v.clone(), wStart: w0 };
+}
+/** Pozycja na torze w chwili t (interpolacja). */
+export function naTorze(z: Zagranie, t: number, out: THREE.Vector3) {
+  const x = Math.max(0, Math.min(z.n - 1, (t / DT) - 1)), i = Math.floor(x), j = Math.min(z.n - 1, i + 1), u = x - i;
+  return out.set(z.tor[i * 3] + (z.tor[j * 3] - z.tor[i * 3]) * u, z.tor[i * 3 + 1] + (z.tor[j * 3 + 1] - z.tor[i * 3 + 1]) * u, z.tor[i * 3 + 2] + (z.tor[j * 3 + 2] - z.tor[i * 3 + 2]) * u);
+}
+
+/** Wolna piłka (po strzale, odbiciu, obronie): świat cannon-es z murawą, słupkami, poprzeczkami i siatkami obu bramek. */
+export class WolnaPilka {
+  swiat: CANNON.World; cialo: CANNON.Body; aktywna = false; private akum = 0;
+  constructor(DL: number, warunki: WarunkiMurawy) {
+    const f = parametryMurawy(warunki);
+    this.swiat = new CANNON.World({ gravity: new CANNON.Vec3(0, -G, 0) });
+    this.swiat.allowSleep = true;
+    const mPilka = new CANNON.Material("pilka"), mMurawa = new CANNON.Material("murawa"), mSlupek = new CANNON.Material("slupek"), mSiatka = new CANNON.Material("siatka");
+    this.swiat.addContactMaterial(new CANNON.ContactMaterial(mPilka, mMurawa, { friction: 0.35 + f.toczenie, restitution: f.odbicie }));
+    this.swiat.addContactMaterial(new CANNON.ContactMaterial(mPilka, mSlupek, { friction: 0.1, restitution: 0.72 }));
+    this.swiat.addContactMaterial(new CANNON.ContactMaterial(mPilka, mSiatka, { friction: 0.9, restitution: 0.05 }));
+    const ziemia = new CANNON.Body({ mass: 0, material: mMurawa, shape: new CANNON.Plane() }); ziemia.quaternion.setFromEuler(-Math.PI / 2, 0, 0); this.swiat.addBody(ziemia);
+    // bramki: słupki (r 0,06), poprzeczka, siatka (tył, boki, dach) — szer. 7,32 m, wys. 2,44 m, głęb. 2 m
+    for (const sx of [-1, 1]) {
+      const x0 = sx * DL / 2;
+      for (const z of [-3.66, 3.66]) { const s = new CANNON.Body({ mass: 0, material: mSlupek, shape: new CANNON.Cylinder(0.06, 0.06, 2.44, 10) }); s.position.set(x0, 1.22, z); this.swiat.addBody(s); }
+      const pop = new CANNON.Body({ mass: 0, material: mSlupek, shape: new CANNON.Cylinder(0.06, 0.06, 7.32, 10) }); pop.quaternion.setFromEuler(Math.PI / 2, 0, 0); pop.position.set(x0, 2.44, 0); this.swiat.addBody(pop);
+      const sciana = (hx: number, hy: number, hz: number, x: number, y: number, z: number) => { const b = new CANNON.Body({ mass: 0, material: mSiatka, shape: new CANNON.Box(new CANNON.Vec3(hx, hy, hz)) }); b.position.set(x, y, z); this.swiat.addBody(b); };
+      sciana(0.05, 1.3, 3.8, x0 + sx * 2.05, 1.3, 0); // tył siatki
+      sciana(1.0, 1.3, 0.05, x0 + sx * 1.0, 1.3, -3.72); sciana(1.0, 1.3, 0.05, x0 + sx * 1.0, 1.3, 3.72); // boki
+      sciana(1.0, 0.05, 3.8, x0 + sx * 1.0, 2.5, 0); // dach
+    }
+    this.cialo = new CANNON.Body({ mass: 0.43, material: mPilka, shape: new CANNON.Sphere(R_PILKI), linearDamping: 0.08, angularDamping: 0.25 });
+    this.cialo.allowSleep = true; this.cialo.sleepSpeedLimit = 0.05;
+  }
+  /** Uwolnienie piłki z pozycją i prędkością (oraz rotacją). */
+  wypusc(p: THREE.Vector3, v: THREE.Vector3, w?: THREE.Vector3) {
+    if (!this.aktywna) { this.swiat.addBody(this.cialo); this.aktywna = true; }
+    this.cialo.position.set(p.x, Math.max(R_PILKI, p.y), p.z); this.cialo.velocity.set(v.x, v.y, v.z);
+    this.cialo.angularVelocity.set(w?.x ?? 0, w?.y ?? 0, w?.z ?? 0); this.cialo.wakeUp(); this.akum = 0;
+  }
+  zatrzymaj() { if (this.aktywna) { this.swiat.removeBody(this.cialo); this.aktywna = false; } }
+  /** Krok symulacji (stały krok 1/120 s); zwraca pozycję i kwaternion do sceny. */
+  krok(dt: number, pos: THREE.Vector3, quat: THREE.Quaternion) {
+    if (!this.aktywna) return;
+    this.akum = Math.min(0.1, this.akum + dt);
+    while (this.akum >= DT) { this.swiat.step(DT); this.akum -= DT; }
+    const p = this.cialo.position, q = this.cialo.quaternion; pos.set(p.x, p.y, p.z); quat.set(q.x, q.y, q.z, q.w);
+  }
+  predkosc(out: THREE.Vector3) { const v = this.cialo.velocity; return out.set(v.x, v.y, v.z); }
+}

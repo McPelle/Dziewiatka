@@ -36,7 +36,8 @@ import { Herb } from "./Herb";
 import { Twarz } from "./Twarz";
 import { wybierzZdjecie } from "./zdjecie";
 import { K, pasek3D, st, web, CZCIONKA } from "./styl";
-import { M } from "./motyw";
+import { M, koloryMotywu } from "./motyw";
+import { ZnakWodny } from "./ZnakWodny";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -118,7 +119,9 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 24 }}>
       <Samouczek s={s} odswiez={odswiez} />
       {s.samouczekZrobiony && (() => { const n = nowiWKlubie(s)[0]; return n ? <Prezentacja s={s} id={n} onClose={() => { s.znaniZawodnicy = [...(s.znaniZawodnicy ?? []), n]; odswiez(); }} /> : null; })()}
-      <Pressable style={[st.karta, st.wiersz]} onPress={() => setWidokKlub(klub.id)}>
+      <Pressable style={[st.karta, st.wiersz, { overflow: "hidden", borderColor: M.akcentBrzeg }, web({ backgroundImage: `linear-gradient(120deg, ${koloryMotywu(klub.nazwa).tlo}f0 0%, rgba(16,27,42,0.96) 62%)` })]} onPress={() => setWidokKlub(klub.id)}>
+        <ZnakWodny klub={klub} />
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: M.akcent }} />
         <Herb klub={klub} rozmiar={52} />
         <View style={{ marginLeft: 14, flex: 1 }}>
           <Text style={st.tytul}>{klub.nazwa}</Text>

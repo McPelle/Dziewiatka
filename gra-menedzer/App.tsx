@@ -7,7 +7,7 @@ import { ActivityIndicator, Animated, Image, PanResponder, Platform, Pressable, 
 import { zl } from "./src/engine/losuj";
 import { ileKolejek, mojaLiga } from "./src/engine/sezon";
 import type { StanGry } from "./src/engine/types";
-import { HerbGry, MurawaTlo, PlakietkaBeta } from "./src/ui/Grafika";
+import { HerbGry, PlakietkaBeta } from "./src/ui/Grafika";
 import { Herb } from "./src/ui/Herb";
 import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
@@ -141,8 +141,7 @@ export default function App() {
 
 function EkranWczytywania() {
   return (
-    <View style={{ flex: 1, backgroundColor: K.murawa, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-      <MurawaTlo pasy={14} mocne />
+    <View style={{ flex: 1, backgroundColor: K.tlo, alignItems: "center", justifyContent: "center", overflow: "hidden", ...web({ backgroundImage: "radial-gradient(120% 70% at 50% 20%, #17324d 0%, #0a1422 50%, #05080e 100%)" }) }}>
       <Image source={{ uri: LOGO_TARCZA }} style={{ width: 130, height: 130 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
       <Image source={{ uri: LOGO_NAPIS }} style={{ width: 280, height: 280 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 10 }} resizeMode="contain" />
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 16 }}>
@@ -157,15 +156,14 @@ function EkranWczytywania() {
 // Pasek marki nad kreatorem nowej gry.
 function HeroStart({ onWstecz }: { onWstecz?: () => void }) {
   return (
-    <View style={{ backgroundColor: K.murawa, borderBottomWidth: 2, borderBottomColor: K.akcent, paddingTop: Platform.OS === "android" ? 34 : 12, paddingBottom: 14, paddingHorizontal: 14, overflow: "hidden", ...cien }}>
-      <MurawaTlo pasy={12} mocne />
+    <View style={{ backgroundColor: K.pas, borderBottomWidth: 2, borderBottomColor: K.akcent, paddingTop: Platform.OS === "android" ? 34 : 12, paddingBottom: 12, paddingHorizontal: 14, overflow: "hidden", ...cien, ...web({ backgroundImage: "linear-gradient(100deg, #17324d 0%, #0d1a2b 45%, #070c14 100%)", boxShadow: "0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,206,71,0.35)" }) }}>
       <View style={[st.wiersz, { alignItems: "center" }]}>
         {onWstecz && (
           <Pressable onPress={onWstecz} style={({ pressed }) => [{ paddingHorizontal: 8, paddingVertical: 6, marginRight: 6, opacity: pressed ? 0.7 : 1 }]}>
             <Text style={{ color: "#fff", fontSize: 22, fontWeight: "900" }}>‹</Text>
           </Pressable>
         )}
-        <HerbGry rozmiar={40} />
+        <HerbGry rozmiar={44} />
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={{ color: "#fff", fontWeight: "900", fontSize: 20, letterSpacing: 0.5, fontFamily: CZCIONKA }}>DZIEWIĄTKA</Text>
           <Text style={{ color: K.akcent, fontSize: 10.5, fontWeight: "800", letterSpacing: 3, textTransform: "uppercase", fontFamily: CZCIONKA }}>Nowa kariera</Text>
