@@ -112,7 +112,7 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 16 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16 }} stickyHeaderIndices={[1]}>
             <View>
               <Text style={st.tytul}>{meta.tytul}</Text>

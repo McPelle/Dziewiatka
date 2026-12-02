@@ -47,7 +47,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {profil && <ProfilTrenera s={s} widoczny={profil} onClose={() => setProfil(false)} odswiez={odswiez} />}
             {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} woj={s.kluby[s.mojKlub] ? wojKlubu(s.kluby[s.mojKlub]) : undefined} /></View>}

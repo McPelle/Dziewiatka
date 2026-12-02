@@ -32,7 +32,7 @@ export function AlbumKart({ s }: { s: StanGry }) {
         <View style={[st.wiersz, { marginTop: 10 }]}>
           {(["kadra", "specjalne"] as Zakladka[]).map((t) => (
             <Pressable key={t} onPress={() => setZakl(t)} style={[st.chip, zakl === t && st.chipAktywny]}>
-              <Text style={{ color: zakl === t ? "#1d1405" : K.tekst, fontWeight: "700" }}>{t === "kadra" ? "Kadra" : `Specjalne (${stat.razem})`}</Text>
+              <Text style={{ color: zakl === t ? K.naZlocie : K.tekst, fontWeight: "700" }}>{t === "kadra" ? "Kadra" : `Specjalne (${stat.razem})`}</Text>
             </Pressable>
           ))}
         </View>
@@ -40,7 +40,7 @@ export function AlbumKart({ s }: { s: StanGry }) {
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
             {(["wszystkie", "kolejki", "miesiaca", "legenda", "wychowanek", "debiutant"] as Filtr[]).map((f) => (
               <Pressable key={f} onPress={() => setFiltr(f)} style={[st.chip, filtr === f && st.chipAktywny, { paddingVertical: 5, paddingHorizontal: 10 }]}>
-                <Text style={{ color: filtr === f ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{f === "wszystkie" ? "Wszystkie" : `${INFO_SPECJALNEJ[f].ikona} ${INFO_SPECJALNEJ[f].nazwa}`}</Text>
+                <Text style={{ color: filtr === f ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{f === "wszystkie" ? "Wszystkie" : `${INFO_SPECJALNEJ[f].ikona} ${INFO_SPECJALNEJ[f].nazwa}`}</Text>
               </Pressable>
             ))}
           </View>

@@ -27,7 +27,7 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>Akademia i juniorzy</Text>
             <Text style={[st.maly, { marginTop: 2 }]}>{klub.nazwa} · budżet {zl(klub.kasa)}</Text>
@@ -35,7 +35,7 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 10 }]}>
               {WIDOKI.map(([w, etk]) => (
                 <Pressable key={w} onPress={() => setWidok(w)} style={[st.chip, w === widok && st.chipAktywny]}>
-                  <Text style={{ color: w === widok ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 13 }}>{etk}</Text>
+                  <Text style={{ color: w === widok ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 13 }}>{etk}</Text>
                 </Pressable>
               ))}
             </View>

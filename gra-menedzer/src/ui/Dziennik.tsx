@@ -105,7 +105,7 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>📖 Dziennik kariery</Text>
             <Text style={[st.maly, { marginBottom: 10 }]}>{s.trener} — najważniejsze chwile na ławce trenerskiej.</Text>
@@ -121,7 +121,7 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
             <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 6 }}>
               {FILTRY.map((x) => (
                 <Pressable key={x.id} onPress={() => setFiltr(x.id)} style={[st.chip, filtr === x.id && st.chipAktywny]}>
-                  <Text style={{ color: filtr === x.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{x.nazwa}</Text>
+                  <Text style={{ color: filtr === x.id ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{x.nazwa}</Text>
                 </Pressable>
               ))}
             </View>

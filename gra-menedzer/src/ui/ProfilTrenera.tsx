@@ -27,7 +27,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 16 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>🪪 Profil trenera</Text>
             <Text style={st.maly}>Twoje dane w karierze — widoczne w protokołach meczowych, konferencjach i kronice klubu.</Text>

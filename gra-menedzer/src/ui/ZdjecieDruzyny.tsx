@@ -220,7 +220,7 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>📸 Zdjęcia drużyny</Text>
             <Text style={[st.maly, { marginBottom: 10 }]}>Pamiątkowe zdjęcie całej kadry na początek każdego sezonu.</Text>
@@ -228,7 +228,7 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
                 {lista.map((z, i) => (
                   <Pressable key={`${z.sezon}-${z.klubId}`} onPress={() => setWybrane(i)} style={[st.chip, i === idx && st.chipAktywny]}>
-                    <Text style={{ color: i === idx ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{sezTxt(z.sezon)} · {s.kluby[z.klubId]?.nazwa ?? z.klubNazwa}</Text>
+                    <Text style={{ color: i === idx ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{sezTxt(z.sezon)} · {s.kluby[z.klubId]?.nazwa ?? z.klubNazwa}</Text>
                   </Pressable>
                 ))}
               </ScrollView>

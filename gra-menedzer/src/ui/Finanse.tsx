@@ -25,7 +25,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "90%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "90%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <View style={[st.wiersz, { justifyContent: "space-between", marginBottom: 6 }]}>
               <Text style={st.tytul}>💰 Finanse</Text>

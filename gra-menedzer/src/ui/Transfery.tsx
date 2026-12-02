@@ -34,7 +34,7 @@ const SORT_OPCJE: [string, string][] = [["ovr", "OVR"], ["pot", "Potencjał"], [
 function FChip({ akt, label, onPress }: { akt: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[st.chip, { paddingVertical: 5, paddingHorizontal: 10, marginRight: 6, marginBottom: 6 }, akt && st.chipAktywny]}>
-      <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -277,7 +277,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         {zrodlo === "kluby" && (
           <Pressable onPress={() => setTylkoWygasa((v) => !v)} style={[st.wiersz, { alignItems: "center", marginTop: 4 }]}>
             <View style={{ width: 18, height: 18, borderRadius: 4, borderWidth: 2, borderColor: tylkoWygasa ? K.akcent : K.linia, backgroundColor: tylkoWygasa ? K.akcent : "transparent", marginRight: 8, alignItems: "center", justifyContent: "center" }}>
-              {tylkoWygasa && <Text style={{ color: "#1d1405", fontWeight: "900", fontSize: 12 }}>✓</Text>}
+              {tylkoWygasa && <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 12 }}>✓</Text>}
             </View>
             <Text style={st.maly}>Tylko z wygasającym kontraktem (tani/okazje)</Text>
           </Pressable>
@@ -424,7 +424,7 @@ export function NegocjacjeModal({ s, z, onClose, odswiez }: { s: StanGry; z: Zaw
 function Chip({ akt, label, onPress }: { akt: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[st.chip, akt && st.chipAktywny]}>
-      <Text style={{ color: akt ? "#1a1a1a" : K.tekst, fontWeight: "600", fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 12 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -470,7 +470,7 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
 
   return (
     <View style={st.zaslona}>
-      <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
+      <View style={[st.arkusz, { maxHeight: "92%" }]}>
         <ScrollView contentContainerStyle={{ padding: 18 }}>
           <Text style={st.tytul}>Negocjacje — {z.imie} {z.nazwisko}</Text>
           <Text style={[st.maly, { marginBottom: 8 }]}>

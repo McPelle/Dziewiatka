@@ -80,7 +80,7 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
                 <Text style={[st.naglowek, { marginTop: 12 }]}>Ile dni?</Text>
                 <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>
                   {SKOKI.map(([n, t]) => (
-                    <Pressable key={n} onPress={() => ust({ dni: n })} style={[st.chip, o.dni === n && st.chipAktywny]}><Text style={{ color: o.dni === n ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 12.5 }}>{t}</Text></Pressable>
+                    <Pressable key={n} onPress={() => ust({ dni: n })} style={[st.chip, o.dni === n && st.chipAktywny]}><Text style={{ color: o.dni === n ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12.5 }}>{t}</Text></Pressable>
                   ))}
                   {doMeczu != null && doMeczu > 0 && (
                     <Pressable onPress={() => ust({ dni: doMeczu, mecze: false })} style={[st.chip, { borderColor: K.niebieski }]}><Text style={{ color: K.niebieski, fontWeight: "800", fontSize: 12.5 }}>⚽ Do meczu ({doMeczu} {doMeczu === 1 ? "dzień" : "dni"})</Text></Pressable>

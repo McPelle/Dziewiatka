@@ -37,7 +37,7 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
   return (
     <Modal visible={otwarte} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "88%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "88%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16 }}>
             <Text style={st.tytul}>💾 Zapisz grę</Text>
             <Text style={[st.maly, { marginTop: 2 }]}>Wybierz, gdzie zapisać bieżącą karierę.</Text>

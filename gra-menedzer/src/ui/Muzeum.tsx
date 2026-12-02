@@ -96,7 +96,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {/* nagłówek w barwach klubu */}
             <View style={{ borderRadius: 14, padding: 14, backgroundColor: kol1, borderWidth: 2, borderColor: kol2, flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -118,7 +118,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
                 {prowadzone.map((id) => (
                   <Pressable key={id} onPress={() => setKlubId(id)} style={[st.chip, id === klub.id && st.chipAktywny]}>
-                    <Text style={{ color: id === klub.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{s.kluby[id]?.nazwa}</Text>
+                    <Text style={{ color: id === klub.id ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{s.kluby[id]?.nazwa}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -165,7 +165,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
               <View style={{ flexDirection: "row", marginBottom: 4 }}>
                 {(["mecze", "gole"] as const).map((m) => (
                   <Pressable key={m} onPress={() => setMiara(m)} style={[st.chip, miara === m && st.chipAktywny]}>
-                    <Text style={{ color: miara === m ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{m === "mecze" ? "Najwięcej meczów" : "Najwięcej goli"}</Text>
+                    <Text style={{ color: miara === m ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{m === "mecze" ? "Najwięcej meczów" : "Najwięcej goli"}</Text>
                   </Pressable>
                 ))}
               </View>

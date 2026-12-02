@@ -28,6 +28,12 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
   const plan = planTygodnia(s);
   const d = dzisiaj(s);
   const raport = s.raportyDni?.[0];
+  // policzone raz na render (zapisanyMecz czyta i parsuje zapis z localStorage)
+  const paraLigi = d.typ === "mecz" ? paraMojegoMeczu(s) : null;
+  const zapisLigi = paraLigi ? zapisanyMecz(s, paraLigi) : null;
+  const meczPucharu = d.typ === "puchar" ? meczPucharuGracza(s) : null;
+  const zapisPucharu = meczPucharu && !s.meczLivePuchar ? zapisanyMecz(s, meczPucharu.para) : null;
+  const boczny = [st.przyciskMaly, { flexGrow: 1, minHeight: 44, justifyContent: "center" as const, alignItems: "center" as const, marginBottom: 0 }];
   const dalej = () => {
     const stary = { data: d.data, nazwa: d.nazwa, ikona: d.ikona, tytul: d.tytul };
     const mecz = dalejDzien(s); odswiez();
@@ -43,7 +49,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
           <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>{d.nazwa.toUpperCase()} · {fmtData(d.data)}</Text>
           <Text style={[st.tekst, { fontSize: 17, fontWeight: "900", marginTop: 2 }]}>{d.ikona} {d.tytul}</Text>
         </View>
-        <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { paddingVertical: 6 }]}><Text style={st.przyciskMalyTekst}>📅 Miesiąc</Text></Pressable>
+        <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center" }]}><Text style={st.przyciskMalyTekst}>📅 Miesiąc</Text></Pressable>
       </View>
       {/* pasek tygodnia — dotknij dnia, by go zaplanować */}
       <View style={[st.wiersz, { marginTop: 10, gap: 4 }]}>
@@ -64,32 +70,33 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
           {rozwin && raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>{w}</Text>)}
         </Pressable>
       )}
-      <View style={[st.wiersz, { gap: 8, marginTop: 12 }]}>
-        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || (d.typ === "puchar" && meczPucharuGracza(s)) ? "gwizdek" : "klik"); dalej(); }}>
-          <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : d.typ === "puchar" && meczPucharuGracza(s) ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
-        </Pressable>
-        {d.typ === "mecz" && paraMojegoMeczu(s) && (
-          <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setNaZywo(paraMojegoMeczu(s))}>
-            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{zapisanyMecz(s, paraMojegoMeczu(s)!) ? `▶ Wznów (${zapisanyMecz(s, paraMojegoMeczu(s)!)!.m.min}')` : "📺 Na żywo"}</Text>
+      {/* główny przycisk na całą szerokość, poboczne akcje pod nim (zawijane) — na 375 px nic się nie ściska */}
+      <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || meczPucharu ? "gwizdek" : "klik"); dalej(); }}>
+        <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : meczPucharu ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
+      </Pressable>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+        {paraLigi && (
+          <Pressable style={[boczny, { borderColor: K.akcent }]} onPress={() => setNaZywo(paraLigi)}>
+            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{zapisLigi ? `▶ Wznów (${zapisLigi.m.min}')` : "📺 Na żywo"}</Text>
           </Pressable>
         )}
         {(d.typ === "trening" && (!d.akt || d.akt.rodzaj === "trening")) && (
-          <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setTreningLive(true)}>
+          <Pressable style={[boczny, { borderColor: K.akcent }]} onPress={() => setTreningLive(true)}>
             <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>📺 Trening na żywo</Text>
           </Pressable>
         )}
-        {d.typ === "puchar" && !s.meczLivePuchar && meczPucharuGracza(s) && (
-          <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setPucharLive(meczPucharuGracza(s))}>
-            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{zapisanyMecz(s, meczPucharuGracza(s)!.para) ? "▶ Wznów puchar" : "🏆 Puchar na żywo"}</Text>
+        {meczPucharu && !s.meczLivePuchar && (
+          <Pressable style={[boczny, { borderColor: K.akcent }]} onPress={() => setPucharLive(meczPucharu)}>
+            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{zapisPucharu ? "▶ Wznów puchar" : "🏆 Puchar na żywo"}</Text>
           </Pressable>
         )}
         {d.akt?.rodzaj === "sparing" && d.akt.rywalId && s.kluby[d.akt.rywalId] && (
-          <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setSparingLive(d.akt!.uSiebie !== false ? [s.mojKlub, d.akt!.rywalId!] : [d.akt!.rywalId!, s.mojKlub])}>
+          <Pressable style={[boczny, { borderColor: K.akcent }]} onPress={() => setSparingLive(d.akt!.uSiebie !== false ? [s.mojKlub, d.akt!.rywalId!] : [d.akt!.rywalId!, s.mojKlub])}>
             <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>📺 Sparing na żywo</Text>
           </Pressable>
         )}
         {d.typ !== "mecz" && (
-          <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.niebieski }]} onPress={() => { doMeczu(s); odswiez(); }}>
+          <Pressable style={[boczny, { borderColor: K.niebieski }]} onPress={() => { doMeczu(s); odswiez(); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>⏩ Do meczu</Text>
           </Pressable>
         )}

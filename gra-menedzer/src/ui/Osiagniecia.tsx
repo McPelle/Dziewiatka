@@ -17,7 +17,7 @@ export function Osiagniecia({ s, odswiez }: { s: StanGry; odswiez: () => void })
       </Pressable>
       <Text style={[st.naglowek, { marginTop: 10 }]}>🎚 Poziom trudności</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {(Object.keys(TRUDNOSCI) as Trudnosc[]).map((t) => <Pressable key={t} onPress={() => { s.trudnosc = t; odswiez(); }} style={[st.chip, { marginBottom: 0 }, trudnosc(s) === t && st.chipAktywny]}><Text style={{ color: trudnosc(s) === t ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{TRUDNOSCI[t].nazwa}</Text></Pressable>)}
+        {(Object.keys(TRUDNOSCI) as Trudnosc[]).map((t) => <Pressable key={t} onPress={() => { s.trudnosc = t; odswiez(); }} style={[st.chip, { marginBottom: 0 }, trudnosc(s) === t && st.chipAktywny]}><Text style={{ color: trudnosc(s) === t ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{TRUDNOSCI[t].nazwa}</Text></Pressable>)}
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>{TRUDNOSCI[trudnosc(s)].opis}</Text>
       <Pressable onPress={() => { s.samouczekZrobiony = false; odswiez(); }} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski }]}>📖 Pokaż samouczek ponownie</Text></Pressable>

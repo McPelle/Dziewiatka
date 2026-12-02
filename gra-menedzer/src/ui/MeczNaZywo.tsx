@@ -205,7 +205,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
 
   const Btn = ({ t, on, akt, kol }: { t: string; on: () => void; akt?: boolean; kol?: string }) => (
     <Pressable onPress={on} style={[st.chip, { marginBottom: 6, paddingVertical: 6, paddingHorizontal: 11 }, akt && st.chipAktywny, kol ? { borderColor: kol } : null]}>
-      <Text style={{ color: akt ? "#1d1405" : kol ?? K.tekst, fontSize: 12.5, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
+      <Text style={{ color: akt ? K.naZlocie : kol ?? K.tekst, fontSize: 12.5, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
     </Pressable>
   );
   const Stat = ({ et, a, b, proc }: { et: string; a: number; b: number; proc?: boolean }) => {
@@ -294,7 +294,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           <View style={[st.wiersz, { marginTop: 8, gap: 6 }]}>
             <View style={{ flexDirection: "row", flex: 1, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
               <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, paddingVertical: 9, backgroundColor: predkosc === 0 ? K.akcent : "transparent" }}>
-                <Text style={{ color: predkosc === 0 ? "#1d1405" : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>
+                <Text style={{ color: predkosc === 0 ? K.naZlocie : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>
               </Pressable>
               {[0.25, 1, 2, 4, 8].map((v) => (
                 <Pressable key={v} onPress={() => graj(v)} style={{ flex: 1, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderLeftColor: K.linia, backgroundColor: predkosc === v ? "rgba(255,206,71,0.18)" : "transparent" }}>

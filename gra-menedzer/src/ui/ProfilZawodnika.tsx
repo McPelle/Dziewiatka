@@ -4,6 +4,7 @@ import { przelaczObserwowanego, wykupZWypozyczenia, zlozPrzedluzenie } from "../
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { liczba, dec, zl } from "./format";
+import { potwierdz } from "./okna";
 import { latDoKonca, oknoOtwarte, przedluzKontrakt, wykupKlauzula, wypozyczNaZewnatrz, zakonczWypozyczenieTeraz, zwolnijZawodnika } from "../engine/sezon";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU, zmienNumer } from "../engine/swiat";
 import type { Cecha, StanGry, Zawodnik } from "../engine/types";
@@ -304,7 +305,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                             else { const b = ustawTreningIndywidualny(s, z.id, k); if (b) komunikat(b); }
                             odswiez();
                           }}>
-                            <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 12 }}>{ETYKIETA_ATRYB[k]}</Text>
+                            <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 12 }}>{ETYKIETA_ATRYB[k]}</Text>
                           </Pressable>
                         );
                       })}
@@ -403,7 +404,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                         const wybrana = akt?.kod === r.kod;
                         return (
                           <Pressable key={r.kod} onPress={() => { s.taktyka.role = { ...(s.taktyka.role ?? {}), [z.id]: r.kod }; odswiez(); }} style={[st.chip, wybrana && st.chipAktywny]}>
-                            <Text style={{ color: wybrana ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 12 }}>{r.nazwa}</Text>
+                            <Text style={{ color: wybrana ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 12 }}>{r.nazwa}</Text>
                           </Pressable>
                         );
                       })}
@@ -419,7 +420,11 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Przedłuż kontrakt</Text>
                   </Pressable>
                   <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.czerwony }]}
-                    onPress={() => { const b = zwolnijZawodnika(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }}>
+                    onPress={() => {
+                      const odprawa = z.kontraktTyp === "amator" ? 0 : z.pensja * (4 + latDoKonca(s, z) * 6);
+                      potwierdz(`Rozwiązać umowę z ${narzOsoby(z)}?\n\n${odprawa ? `Odprawa: ${zl(odprawa)} (pozostała część kontraktu).` : "Bez odprawy (umowa amatorska)."} Zawodnik zostanie wolnym zawodnikiem — tej decyzji nie da się cofnąć.`,
+                        () => { const b = zwolnijZawodnika(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }, "Rozwiąż");
+                    }}>
                     <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Rozwiąż umowę</Text>
                   </Pressable>
                 </View>

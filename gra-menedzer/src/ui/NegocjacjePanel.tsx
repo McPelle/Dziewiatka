@@ -60,10 +60,10 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
           <Step et="Premia za występ" v={w.bonusMecz} set={(x) => setW({ ...w, bonusMecz: x })} krok={Math.max(10, Math.round(krokP / 2))} />
           {(s.kluby[s.mojKlub]?.poziom ?? 9) <= 4 && <Step et="Klauzula odstępnego (0 = brak)" v={w.klauzula} set={(x) => setW({ ...w, klauzula: x })} krok={Math.max(10000, Math.round((w0!.klauzula || 100000) * 0.1 / 10000) * 10000)} />}
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
-            {[1, 2, 3, 4, 5].map((l) => <Pressable key={l} onPress={() => setW({ ...w, lata: l })} style={[st.chip, w.lata === l && st.chipAktywny]}><Text style={{ color: w.lata === l ? "#1d1405" : K.tekst, fontSize: 12 }}>{l} sez.</Text></Pressable>)}
+            {[1, 2, 3, 4, 5].map((l) => <Pressable key={l} onPress={() => setW({ ...w, lata: l })} style={[st.chip, w.lata === l && st.chipAktywny]}><Text style={{ color: w.lata === l ? K.naZlocie : K.tekst, fontSize: 12 }}>{l} sez.</Text></Pressable>)}
           </View>
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
-            {(Object.keys(ROLA_NAZWA) as Rola[]).map((r) => <Pressable key={r} onPress={() => setW({ ...w, rola: r })} style={[st.chip, w.rola === r && st.chipAktywny]}><Text style={{ color: w.rola === r ? "#1d1405" : K.tekst, fontSize: 12 }}>{ROLA_NAZWA[r]}</Text></Pressable>)}
+            {(Object.keys(ROLA_NAZWA) as Rola[]).map((r) => <Pressable key={r} onPress={() => setW({ ...w, rola: r })} style={[st.chip, w.rola === r && st.chipAktywny]}><Text style={{ color: w.rola === r ? K.naZlocie : K.tekst, fontSize: 12 }}>{ROLA_NAZWA[r]}</Text></Pressable>)}
           </View>
           <Pressable style={[st.przyciskMaly, { marginTop: 6, borderColor: K.zielony }]} onPress={() => { const b = zaproponujKontrakt(s, n.id, w); odswiez(); if (b) komunikat(b); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📞 Wyślij propozycję {z.agent ? "agentowi" : "zawodnikowi"}</Text>

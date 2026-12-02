@@ -5,6 +5,7 @@ import { ZespolyKlubu } from "./ZespolyKlubu";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { zl } from "./format";
+import { tekstRocznika } from "./wiekOsoby";
 import { autoSklad, FORMACJE, POZYCJE, przydzielSloty, silaSkladu } from "../engine/mecz";
 import { SKROT_POZ, ETYKIETA_POZ, opisDopasowania } from "../data/pozycje";
 import { dataKontraktu, jestMlodziezowcem, liczySieJakoMlodziezowiec, NAZWA_KONTRAKTU, wymogMlodziezowca } from "../engine/swiat";
@@ -17,13 +18,14 @@ import { fokus, intensywnosc } from "../engine/trening";
 import { barwyKlubu } from "./barwy";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { Twarz, TwarzZawodnika } from "./Twarz";
-import { K, KOLOR_POZ, st } from "./styl";
+import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
 
 const NASTAWIENIA: [Nastawienie, string][] = [["autobus", "Autobus"], ["obronne", "Obronne"], ["zrownowazone", "Zrównoważone"], ["ofensywne", "Ofensywne"]];
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [tworz, setTworz] = useState(false);
   const [nazwaSkladu, setNazwaSkladu] = useState("");
+  const [infoZapis, setInfoZapis] = useState<string | null>(null);
   const [profil, setProfil] = useState<string | null>(null);
   const [akademia, setAkademia] = useState(false);
   const [trening, setTrening] = useState(false);
@@ -55,10 +57,10 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Pressable onPress={() => setTworz(true)} style={[st.przyciskMaly, { marginHorizontal: 12, marginTop: 12, alignItems: "center" }]}>
         <Text style={st.przyciskMalyTekst}>➕ Stwórz zawodnika (kreator twarzy albo własne zdjęcie)</Text>
       </Pressable>
-      <Pressable onPress={() => setBoisko(true)} style={({ pressed }) => [st.karta, st.wiersz, { backgroundColor: K.murawa, borderColor: K.akcent, opacity: pressed ? 0.9 : 1, justifyContent: "space-between" }]}>
+      <Pressable onPress={() => setBoisko(true)} style={({ pressed }) => [st.karta, st.wiersz, { borderColor: "rgba(255,206,71,0.55)", borderLeftWidth: 3, borderLeftColor: K.akcent, opacity: pressed ? 0.9 : 1, justifyContent: "space-between" }]}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: "#fff", fontSize: 16, fontWeight: "900", fontFamily: undefined }}>⚽ Ustaw skład na boisku</Text>
-          <Text style={{ color: "rgba(255,255,255,0.78)", fontSize: 12, marginTop: 2 }}>Przeciągaj zawodników palcem na pozycje — jak w FIFie.</Text>
+          <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>⚽ Ustaw skład na boisku</Text>
+          <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągaj zawodników palcem na pozycje — jak w FIFie.</Text>
         </View>
         <Text style={{ color: K.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
       </Pressable>
@@ -72,7 +74,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               onPress={() => { t.formacja = nazwa; t.reczneSloty = false; if (t.auto) { t.sklad = autoSklad(s, s.mojKlub, nazwa); t.reczneSloty = true; } odswiez(); }}
               style={[st.chip, nazwa === t.formacja && st.chipAktywny]}
             >
-              <Text style={{ color: nazwa === t.formacja ? "#1a1a1a" : K.tekst, fontWeight: "700" }}>{nazwa}</Text>
+              <Text style={{ color: nazwa === t.formacja ? K.naZlocie : K.tekst, fontWeight: "700" }}>{nazwa}</Text>
             </Pressable>
           ))}
         </View>
@@ -102,7 +104,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {NASTAWIENIA.map(([n, opis]) => (
             <Pressable key={n} onPress={() => { t.nastawienie = n; odswiez(); }} style={[st.chip, n === t.nastawienie && st.chipAktywny]}>
-              <Text style={{ color: n === t.nastawienie ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text>
+              <Text style={{ color: n === t.nastawienie ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text>
             </Pressable>
           ))}
         </View>
@@ -110,14 +112,14 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["wolne", "Wolne"], ["normalne", "Normalne"], ["szybkie", "Szybkie"]] as const).map(([n, opis]) => {
             const akt = (t.tempo ?? "normalne") === n;
-            return <Pressable key={n} onPress={() => { t.tempo = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.tempo = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Pressing</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["niski", "Niski"], ["sredni", "Średni"], ["wysoki", "Wysoki"]] as const).map(([n, opis]) => {
             const akt = (t.pressing ?? "sredni") === n;
-            return <Pressable key={n} onPress={() => { t.pressing = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.pressing = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={[st.maly, { marginTop: 2 }]}>Szybkie tempo = więcej bramek, większe zmęczenie. Wysoki pressing = więcej odbiorów, ale ryzyko z tyłu i zmęczenie.</Text>
@@ -125,28 +127,28 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["normalny", "Zbalansowany"], ["posiadanie", "Posiadanie"], ["skrzydla", "Skrzydłami"], ["dlugie", "Długie piłki"], ["kontra", "Z kontry"]] as const).map(([n, opis]) => {
             const akt = (t.stylAtaku ?? "normalny") === n;
-            return <Pressable key={n} onPress={() => { t.stylAtaku = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.stylAtaku = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Linia obrony</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["niska", "Niska (blok)"], ["normalna", "Normalna"], ["wysoka", "Wysoka (pułapka ofsajdowa)"]] as const).map(([n, opis]) => {
             const akt = (t.liniaObrony ?? "normalna") === n;
-            return <Pressable key={n} onPress={() => { t.liniaObrony = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.liniaObrony = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Szerokość</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["waska", "Wąska"], ["normalna", "Normalna"], ["szeroka", "Szeroka"]] as const).map(([n, opis]) => {
             const akt = (t.szerokosc ?? "normalna") === n;
-            return <Pressable key={n} onPress={() => { t.szerokosc = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.szerokosc = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={st.naglowek}>Krycie</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {([["strefowe", "Strefowe"], ["za_czlowiekiem", "Za człowiekiem"]] as const).map(([n, opis]) => {
             const akt = (t.krycie ?? "strefowe") === n;
-            return <Pressable key={n} onPress={() => { t.krycie = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
+            return <Pressable key={n} onPress={() => { t.krycie = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
           })}
         </View>
         <Text style={[st.maly, { marginTop: 2 }]}>Posiadanie/kontra kontrolują mecz; wysoka linia podnosi atak, ale odkrywa tyły; szeroko = więcej miejsca z przodu i z tyłu.</Text>
@@ -215,13 +217,16 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <Text style={st.naglowek}>💾 Zapisane składy</Text>
           <View style={[st.wiersz, { gap: 6 }]}>
             <TextInput value={nazwaSkladu} onChangeText={setNazwaSkladu} placeholder="nazwa, np. Na derby" placeholderTextColor={K.szary} maxLength={24}
-              style={{ flex: 1, minWidth: 0, width: 0, color: K.tekst, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 6 }} />
-            <Pressable style={[st.przyciskMaly, { opacity: t.sklad.length === 11 ? 1 : 0.4 }]} disabled={t.sklad.length !== 11} onPress={() => {
+              style={[st.input, { flex: 1, minWidth: 0, width: 0, paddingVertical: 9 }]} />
+            <Pressable style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, opacity: t.sklad.length === 11 ? 1 : 0.4 }]} disabled={t.sklad.length !== 11} onPress={() => {
               const nazwa = nazwaSkladu.trim() || `Skład ${(t.zapisane?.length ?? 0) + 1}`;
+              const byl = (t.zapisane ?? []).some((x) => x.nazwa === nazwa);
               t.zapisane = [...(t.zapisane ?? []).filter((x) => x.nazwa !== nazwa), { nazwa, formacja: t.formacja, sklad: [...t.sklad] }].slice(-10);
-              setNazwaSkladu(""); odswiez();
+              setNazwaSkladu(""); setInfoZapis(byl ? `✓ Nadpisano skład „${nazwa}”.` : `✓ Zapisano skład „${nazwa}”.`); odswiez();
             }}><Text style={st.przyciskMalyTekst}>💾 Zapisz</Text></Pressable>
           </View>
+          {t.sklad.length !== 11 ? <Text style={[st.maly, { marginTop: 4 }]}>Aby zapisać, ustaw 11 zawodników (teraz: {t.sklad.length}).</Text>
+            : infoZapis ? <Text style={[st.maly, { marginTop: 4, color: K.zielony, fontWeight: "700" }]}>{infoZapis}</Text> : null}
           {(t.zapisane ?? []).length === 0 ? <Text style={[st.maly, { marginTop: 4 }]}>Brak zapisanych składów — ustaw jedenastkę i zapisz ją pod nazwą (np. „Liga”, „Puchar”, „Rotacja”).</Text> : null}
           {(t.zapisane ?? []).map((zs) => {
             const brak = zs.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id)).length;
@@ -251,7 +256,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           return <Text style={[st.maly, { marginTop: 6, color: ile <= lim ? K.zielony : K.czerwony, fontWeight: "700" }]}>{ile <= lim ? `🟢 Zawodnicy spoza UE na boisku: ${ile}/${lim} — OK` : `⚠ Zawodników spoza UE na boisku: ${ile}, limit ${lim} — asystent wymieni nadmiarowych przed meczem`}{pz >= 5 ? " (Ukraińcy nie liczą się do limitu ZPN)" : ""}</Text>; })()}
         {wymM > 0 && (
           <Text style={[st.maly, { marginTop: 6, color: maMlodziezowca ? K.zielony : K.czerwony, fontWeight: "700" }]}>
-            {maMlodziezowca ? `🟢 Młodzieżowcy (rocznik 2006 i młodsi) w składzie: ${ileM}/${wymM} — OK` : `⚠ Młodzieżowcy w składzie: ${ileM}/${wymM}! Muszą grać cały mecz — inaczej walkower 0:3 (przepis PZPN).`}
+            {maMlodziezowca ? `🟢 Młodzieżowcy (${tekstRocznika(s.sezon)}) w składzie: ${ileM}/${wymM} — OK` : `⚠ Młodzieżowcy w składzie: ${ileM}/${wymM}! Muszą grać cały mecz — inaczej walkower 0:3 (przepis PZPN).`}
             {s.mlodziezoweWystepy != null ? `  ·  wystąpień młodzieżowców w sezonie: ${s.mlodziezoweWystepy}` : ""}
           </Text>
         )}
@@ -271,9 +276,9 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             const brak = z.kontuzja > 0 ? `🚑 kontuzja ${z.kontuzja} kol.` : z.zawieszenie > 0 ? `⛔ pauza ${z.zawieszenie} kol.` : s.niedostepni[z.id];
             return (
               <View key={z.id} style={[st.wiersz, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: K.linia, opacity: brak ? 0.5 : 1 }]}>
-                <Pressable onPress={() => przelacz(z)} hitSlop={6}
-                  style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: gra ? K.akcent : K.karta2, marginRight: 10, alignItems: "center", justifyContent: "center" }}>
-                  {gra && <Text style={{ color: "#1a1a1a", fontWeight: "900" }}>✓</Text>}
+                <Pressable onPress={() => przelacz(z)} hitSlop={8} accessibilityLabel={gra ? `Zdejmij ${z.nazwisko} ze składu` : `Wstaw ${z.nazwisko} do składu`}
+                  style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: gra ? K.akcent : K.karta2, borderWidth: 1, borderColor: gra ? K.akcent : K.liniaMocna, marginRight: 10, alignItems: "center", justifyContent: "center" }}>
+                  {gra && <Text style={{ color: K.naZlocie, fontWeight: "900" }}>✓</Text>}
                 </Pressable>
                 <Pressable onPress={() => setProfil(z.id)} style={{ marginRight: 9 }}>
                   <TwarzZawodnika s={s} z={z} rozmiar={34} />
@@ -316,7 +321,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Trening s={s} widoczny={trening} onClose={() => setTrening(false)} odswiez={odswiez} otworzProfil={(id) => { setTrening(false); setProfil(id); }} />
       <Modal visible={!!sfg} transparent animationType="slide" onRequestClose={() => setSfg(null)}>
         <View style={st.zaslona}>
-          <View style={[st.arkusz, { maxHeight: "80%", paddingBottom: 20 }]}>
+          <View style={[st.arkusz, { maxHeight: "80%" }]}>
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               <Text style={st.tytul}>Wykonawca: {sfg === "karne" ? "rzuty karne" : sfg === "wolne" ? "rzuty wolne" : "rzuty rożne"}</Text>
               <Pressable style={[st.przyciskMaly, { alignItems: "center", marginVertical: 8, borderColor: K.akcent }]} onPress={() => { if (sfg) ustawWykonawca(s, sfg, null); setSfg(null); odswiez(); }}>
@@ -330,9 +335,9 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 .map((z) => {
                   const wybrany = s.wykonawcy?.[sfg] === z.id;
                   return (
-                    <Pressable key={z.id} onPress={() => { ustawWykonawca(s, sfg, z.id); setSfg(null); odswiez(); }} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                      <Text style={[st.tekst, { fontSize: 14 }]}>{z.poz} {z.imie} {z.nazwisko}{wybrany ? " ✓" : ""}</Text>
-                      <Text style={st.maly}>str {z.atrybuty?.str ?? "—"} · tech {z.atrybuty?.dry ?? "—"} · pod {z.atrybuty?.pod ?? "—"}</Text>
+                    <Pressable key={z.id} onPress={() => { ustawWykonawca(s, sfg, z.id); setSfg(null); odswiez(); }} style={{ paddingVertical: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }}>
+                      <Text style={[st.tekst, { fontSize: 14, color: wybrany ? K.akcent : K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko}{wybrany ? " ✓" : ""}</Text>
+                      <Text style={[st.maly, { marginTop: 2 }]}>str {z.atrybuty?.str ?? "—"} · tech {z.atrybuty?.dry ?? "—"} · pod {z.atrybuty?.pod ?? "—"}</Text>
                     </Pressable>
                   );
                 })}

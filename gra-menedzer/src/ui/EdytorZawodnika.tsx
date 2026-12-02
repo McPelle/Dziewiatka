@@ -52,7 +52,7 @@ function Pole({ etyk, wartosc, onZmien, numer, ph }: { etyk: string; wartosc: st
 }
 const Chip = ({ akt, t, onP, kolor }: { akt: boolean; t: string; onP: () => void; kolor?: string }) => (
   <Pressable onPress={onP} style={[st.chip, akt && (kolor ? { backgroundColor: kolor, borderColor: kolor } : st.chipAktywny)]}>
-    <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "700", fontSize: 12 }}>{t}</Text>
+    <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12 }}>{t}</Text>
   </Pressable>
 );
 type Zakladka = "dane" | "wyglad" | "pozycja" | "atrybuty" | "cechy" | "kontrakt";
@@ -157,8 +157,8 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
         <Text style={st.maly}>Noga: {noga} · nr {numer || "—"}{cechy.length ? ` · ${cechy.length} cech` : ""}</Text>
       </View>
       <View style={{ alignItems: "center", minWidth: 54, padding: 6, borderRadius: 10, backgroundColor: zaMocny ? K.czerwony : KOLOR_POZ[poz] }}>
-        <Text style={{ color: "#1d1405", fontWeight: "900", fontSize: 22 }}>{ovr}</Text>
-        <Text style={{ color: "#1d1405", fontSize: 10, fontWeight: "800" }}>OVR</Text>
+        <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 22 }}>{ovr}</Text>
+        <Text style={{ color: K.naZlocie, fontSize: 10, fontWeight: "800" }}>OVR</Text>
       </View>
     </View>
   );
@@ -166,7 +166,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   return (
     <Modal visible={!!z} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "94%" }]}>
           {z && (
             <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
               <Text style={st.tytul}>{nowy ? "➕ Kreator zawodnika" : "✏️ Edytor zawodnika"}</Text>
@@ -201,7 +201,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                 <View style={[st.wiersz, { gap: 8, marginTop: 10 }]}>
                   {([["kreator", "🎨 Kreator twarzy"], ["zdjecie", "📷 Własne zdjęcie"]] as const).map(([k, n]) => (
                     <Pressable key={k} onPress={() => (k === "zdjecie" && !zdjecie ? wgraj() : setTryb(k))} style={[st.chip, { flex: 1, alignItems: "center", marginRight: 0 }, tryb === k && st.chipAktywny]}>
-                      <Text style={{ color: tryb === k ? "#1d1405" : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{n}</Text>
+                      <Text style={{ color: tryb === k ? K.naZlocie : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{n}</Text>
                     </Pressable>))}
                 </View>
                 <View style={[st.wiersz, { gap: 14, alignItems: "flex-start", marginTop: 10 }]}>

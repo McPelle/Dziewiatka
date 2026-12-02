@@ -173,8 +173,8 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <Text style={st.naglowek}>🛍 Sklep klubowy — {klub.nazwa}</Text>
         <Text style={st.maly}>Status: {stan.otwarty ? "✅ sprzedaż trwa" : "⏸ sprzedaż wstrzymana"} · obiekt „sklep" przy stadionie: poziom {klub.obiekty.sklep ?? 0}{(klub.obiekty.sklep ?? 0) === 0 ? " (tylko stoisko i internet)" : ""}</Text>
         <Text style={st.maly}>Baza kibiców-klientów: ok. {liczba(prog.fani)} · koszt sztuki: szalik {zl(koszt.szalik)}, koszulka {zl(koszt.koszulka)}</Text>
-        <Pressable onPress={przelacz} style={[st.przycisk, { marginHorizontal: 0, backgroundColor: stan.otwarty ? K.karta2 : K.akcent }]}>
-          <Text style={[st.przyciskTekst, stan.otwarty && { color: K.tekst }]}>{stan.otwarty ? "Wstrzymaj sprzedaż" : `Uruchom sprzedaż (pierwsza seria ${zl(kosztProjektu(s))})`}</Text>
+        <Pressable onPress={przelacz} style={[stan.otwarty ? st.przyciskDrugi : st.przycisk, { marginHorizontal: 0 }]}>
+          <Text style={stan.otwarty ? st.przyciskDrugiTekst : st.przyciskTekst}>{stan.otwarty ? "Wstrzymaj sprzedaż" : `Uruchom sprzedaż (pierwsza seria ${zl(kosztProjektu(s))})`}</Text>
         </Pressable>
       </View>
 
@@ -186,7 +186,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
           {WZORY_SZALIKA.map((w) => (
             <Pressable key={w.id} onPress={() => setSz({ ...sz, wzor: w.id as WzorSzalika })} style={[st.chip, sz.wzor === w.id && st.chipAktywny, { paddingVertical: 5 }]}>
-              <Text style={{ color: sz.wzor === w.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
+              <Text style={{ color: sz.wzor === w.id ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
             </Pressable>
           ))}
         </View>
@@ -212,7 +212,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
           {WZORY_KOSZULKI.map((w) => (
             <Pressable key={w.id} onPress={() => setKo({ ...ko, wzor: w.id as WzorKoszulki })} style={[st.chip, ko.wzor === w.id && st.chipAktywny, { paddingVertical: 5 }]}>
-              <Text style={{ color: ko.wzor === w.id ? "#1d1405" : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
+              <Text style={{ color: ko.wzor === w.id ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{w.nazwa}</Text>
             </Pressable>
           ))}
         </View>

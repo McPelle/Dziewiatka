@@ -51,7 +51,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                   {(Object.keys(KATALOG) as RodzajAkt[]).map((r) => (
                     <Pressable key={r} onPress={() => setRodzaj(r)} style={[st.chip, { marginBottom: 0 }, rodzaj === r && st.chipAktywny]}>
-                      <Text style={{ color: rodzaj === r ? "#1d1405" : K.tekst, fontSize: 12.5, fontWeight: "700" }}>{KATALOG[r].ikona} {KATALOG[r].nazwa}</Text>
+                      <Text style={{ color: rodzaj === r ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: "700" }}>{KATALOG[r].ikona} {KATALOG[r].nazwa}</Text>
                     </Pressable>))}
                 </View>
                 {rodzaj && (
@@ -60,9 +60,9 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                     <Text style={st.maly}>{KATALOG[rodzaj].opis}{KATALOG[rodzaj].koszt ? ` Koszt: ${zl(KATALOG[rodzaj].koszt!(s))}.` : ""}</Text>
                     {rodzaj === "trening" && (<>
                       <Text style={[st.naglowek, { marginTop: 8 }]}>Temat</Text>
-                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>{FOKUSY.map(([f, n]) => <Pressable key={f} onPress={() => setFokus(f)} style={[st.chip, { marginBottom: 0, paddingVertical: 5 }, fokus === f && st.chipAktywny]}><Text style={{ color: fokus === f ? "#1d1405" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>{FOKUSY.map(([f, n]) => <Pressable key={f} onPress={() => setFokus(f)} style={[st.chip, { marginBottom: 0, paddingVertical: 5 }, fokus === f && st.chipAktywny]}><Text style={{ color: fokus === f ? K.naZlocie : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
                       <Text style={[st.naglowek, { marginTop: 8 }]}>Intensywność</Text>
-                      <View style={{ flexDirection: "row", gap: 5 }}>{INTENSYWNOSCI.map(([i, n]) => <Pressable key={i} onPress={() => setIntens(i)} style={[st.chip, { marginBottom: 0 }, intens === i && st.chipAktywny]}><Text style={{ color: intens === i ? "#1d1405" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
+                      <View style={{ flexDirection: "row", gap: 5 }}>{INTENSYWNOSCI.map(([i, n]) => <Pressable key={i} onPress={() => setIntens(i)} style={[st.chip, { marginBottom: 0 }, intens === i && st.chipAktywny]}><Text style={{ color: intens === i ? K.naZlocie : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
                     </>)}
                     {rodzaj === "sparing" ? (() => {
                       const moj = s.kluby[s.mojKlub];
@@ -86,15 +86,15 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                         <TextInput value={szukaj} onChangeText={setSzukaj} placeholder="szukaj klubu lub miasta…" placeholderTextColor={K.szary}
                           style={{ color: K.tekst, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 6, marginTop: 4 }} />
                         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
-                          {([["region", "Okolica"], ["moja", "Moja liga"], ["wyzej", "Wyżej"], ["nizej", "Niżej"], ["wszystkie", "Wszystkie"]] as const).map(([f, n]) => <Pressable key={f} onPress={() => setFiltr(f)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, filtr === f && st.chipAktywny]}><Text style={{ color: filtr === f ? "#1d1405" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
+                          {([["region", "Okolica"], ["moja", "Moja liga"], ["wyzej", "Wyżej"], ["nizej", "Niżej"], ["wszystkie", "Wszystkie"]] as const).map(([f, n]) => <Pressable key={f} onPress={() => setFiltr(f)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, filtr === f && st.chipAktywny]}><Text style={{ color: filtr === f ? K.naZlocie : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
                         </View>
                         {!wOkresie && (<>
                           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
-                            <Pressable onPress={() => setUSiebie(true)} style={[st.chip, { marginBottom: 0 }, uSiebie && st.chipAktywny]}><Text style={{ color: uSiebie ? "#1d1405" : K.tekst, fontSize: 12 }}>🏠 U siebie</Text></Pressable>
-                            <Pressable onPress={() => setUSiebie(false)} style={[st.chip, { marginBottom: 0 }, !uSiebie && st.chipAktywny]}><Text style={{ color: !uSiebie ? "#1d1405" : K.tekst, fontSize: 12 }}>🚌 Na wyjeździe</Text></Pressable>
+                            <Pressable onPress={() => setUSiebie(true)} style={[st.chip, { marginBottom: 0 }, uSiebie && st.chipAktywny]}><Text style={{ color: uSiebie ? K.naZlocie : K.tekst, fontSize: 12 }}>🏠 U siebie</Text></Pressable>
+                            <Pressable onPress={() => setUSiebie(false)} style={[st.chip, { marginBottom: 0 }, !uSiebie && st.chipAktywny]}><Text style={{ color: !uSiebie ? K.naZlocie : K.tekst, fontSize: 12 }}>🚌 Na wyjeździe</Text></Pressable>
                           </View>
                           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
-                            {([["rezerwowi", "Grają rezerwowi"], ["mieszany", "Skład mieszany"], ["pierwszy", "Pierwszy skład"]] as const).map(([g, n]) => <Pressable key={g} onPress={() => setGraja(g)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, graja === g && st.chipAktywny]}><Text style={{ color: graja === g ? "#1d1405" : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
+                            {([["rezerwowi", "Grają rezerwowi"], ["mieszany", "Skład mieszany"], ["pierwszy", "Pierwszy skład"]] as const).map(([g, n]) => <Pressable key={g} onPress={() => setGraja(g)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, graja === g && st.chipAktywny]}><Text style={{ color: graja === g ? K.naZlocie : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
                           </View>
                           <Text style={[st.maly, { marginTop: 4 }]}>Kluby grają ligę w weekend — najłatwiej umówić sparing od wtorku do czwartku. Wyżej notowani mogą żądać gaży, daleki wyjazd kosztuje.</Text>
                         </>)}

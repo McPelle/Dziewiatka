@@ -31,7 +31,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
   return (
     <Modal visible={!!k} transparent animationType="slide" onRequestClose={() => { /* zamknięcie wstecz nie jest odmową odpowiedzi — wybierz odpowiedź albo „Odmów" */ }}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "90%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "90%" }]}>
           {k && (
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               {Platform.OS === "web" && grafika3D() && (

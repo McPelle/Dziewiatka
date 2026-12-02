@@ -47,7 +47,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
   return (
     <Modal visible={!!klub} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           {klub && (
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               <View style={[st.wiersz, { gap: 12 }]}>

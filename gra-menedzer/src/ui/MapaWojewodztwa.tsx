@@ -178,7 +178,7 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
   const doKlubu = (id: string) => { const p = kluby.find((q) => q.k.id === id); if (!p) return; setWyb(id); if (zoom < 2) setZoom(2.4); setSrodek([p.x, p.y]); };
   const chip = (akt: boolean, t: string, on: () => void, kolor?: string) => (
     <Pressable key={t} onPress={on} style={[st.chip, { marginBottom: 0, marginRight: 0, paddingVertical: 5, paddingHorizontal: 10 }, akt && st.chipAktywny]}>
-      <Text style={{ color: akt ? "#1d1405" : K.tekst, fontSize: 11.5, fontFamily: CZCIONKA }}>{kolor && <Text style={{ color: akt ? "#1d1405" : kolor }}>● </Text>}{t}</Text>
+      <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 11.5, fontFamily: CZCIONKA }}>{kolor && <Text style={{ color: akt ? K.naZlocie : kolor }}>● </Text>}{t}</Text>
     </Pressable>);
 
   return (
@@ -211,7 +211,7 @@ export function MapaWojewodztwa({ s }: { s: StanGry }) {
           </Pressable>); })}
         {podpisy.map(({ z, x, y, t }) => { const mj = z.p.k.id === s.mojKlub; return (
           <View key={`p${z.p.k.id}`} pointerEvents="none" style={{ position: "absolute", left: x, top: y, height: 15, paddingHorizontal: 4, borderRadius: 4, justifyContent: "center", backgroundColor: mj ? "rgba(255,206,71,0.92)" : "rgba(6,19,13,0.72)" }}>
-            <Text numberOfLines={1} style={{ color: mj ? "#1d1405" : z.p.liga === mojaLiga ? "#ffffff" : "#cfe3d8", fontSize: 10, fontWeight: mj || z.p.liga === mojaLiga ? "800" : "500", fontFamily: CZCIONKA }}>{t}</Text>
+            <Text numberOfLines={1} style={{ color: mj ? K.naZlocie : z.p.liga === mojaLiga ? "#ffffff" : "#cfe3d8", fontSize: 10, fontWeight: mj || z.p.liga === mojaLiga ? "800" : "500", fontFamily: CZCIONKA }}>{t}</Text>
           </View>); })}
         {/* skala, róża, przybliżenie */}
         <View pointerEvents="none" style={{ position: "absolute", left: 10, bottom: 10 }}>

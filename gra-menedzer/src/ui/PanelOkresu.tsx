@@ -9,6 +9,7 @@ import { zl } from "./format";
 import { dalejDzien, doMeczu, fmtData } from "../engine/dzien";
 import { dataOkresu, dniRazem, kosztObozuPrzyg, nazwaDnia, OBOZY_PRZYG, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, rywaleSparingowi, skrocUrlop, testySzczebel, wybierzOboz, zaplanujSparing } from "../engine/okres";
 import type { StanGry } from "../engine/types";
+import { WIEK_MLODZIEZOWCA } from "../engine/swiat";
 import { CZCIONKA, K, pasek3D, st, szklo3D } from "./styl";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -97,23 +98,27 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
           </View>
           <Text style={[st.maly, { marginTop: 2 }]}>Podpisz od razu, weź na testy (ocenisz go na treningach) albo odrzuć ✕ — odrzucony znika z listy i trafia na rynek wolnych zawodników.</Text>
           {kand.map((z) => (
-            <View key={z.id} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, gap: 6 }]}>
-              <View style={{ flex: 1 }}>
-                <Text style={[st.tekst, { fontSize: 13.5 }]}>{z.imie} {z.nazwisko}</Text>
-                <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR ~{Math.floor(z.umiej)}{z.wiek <= 21 ? " · młodzieżowiec" : ""}</Text>
+            <View key={z.id} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
+              <View style={[st.wiersz, { gap: 8 }]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[st.tekst, { fontSize: 14 }]}>{z.imie} {z.nazwisko}</Text>
+                  <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR ~{Math.floor(z.umiej)}{z.wiek <= WIEK_MLODZIEZOWCA ? " · młodzieżowiec" : ""}</Text>
+                </View>
+                <Pressable accessibilityLabel={`Odrzuć ${z.imie} ${z.nazwisko}`} hitSlop={6} onPress={() => { odrzucKandydata(s, z.id); odswiez(); }}
+                  style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: K.czerwony, backgroundColor: "rgba(255,90,90,0.08)" }}>
+                  <Text style={{ color: K.czerwony, fontSize: 17, fontWeight: "900" }}>✕</Text>
+                </Pressable>
               </View>
-              <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = pozyskajKandydata(s, z.id); odswiez(); komunikat(b ?? `Rozmowy kontraktowe z ${narzOsoby(z)} — oczekiwania jutro (Transfery → Negocjacje).`); }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
+              <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.zielony }]} onPress={() => { const b = pozyskajKandydata(s, z.id); odswiez(); komunikat(b ?? `Rozmowy kontraktowe z ${narzOsoby(z)} — oczekiwania jutro (Transfery → Negocjacje).`); }}>
                 <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>🤝 Negocjuj</Text>
               </Pressable>
               {testySzczebel(s) && (
-                <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = kandydatNaTesty(s, z.id); odswiez(); komunikat(b ?? `${z.imie} ${z.nazwisko} na testach (Transfery → Testy).`); }}>
+                <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.niebieski }]} onPress={() => { const b = kandydatNaTesty(s, z.id); odswiez(); komunikat(b ?? `${z.imie} ${z.nazwisko} na testach (Transfery → Testy).`); }}>
                   <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>Testy</Text>
                 </Pressable>
               )}
-              <Pressable accessibilityLabel={`Odrzuć ${z.imie} ${z.nazwisko}`} hitSlop={8} onPress={() => { odrzucKandydata(s, z.id); odswiez(); }}
-                style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: K.czerwony, backgroundColor: "rgba(255,90,90,0.08)" }}>
-                <Text style={{ color: K.czerwony, fontSize: 17, fontWeight: "900" }}>✕</Text>
-              </Pressable>
+              </View>
             </View>
           ))}
         </>
@@ -125,8 +130,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
           {raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>{w}</Text>)}
         </View>
       )}
-      <View style={[st.wiersz, { gap: 8, marginTop: 12 }]}>
-        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0 }]} onPress={() => {
+      <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => {
           const urlop = (x: typeof o) => x.dzien < x.dniUrlopu;
           const stary = { data: d, nazwa: nazwaDnia(d), ikona: urlop(o) ? "🏖" : "🏃", tytul: urlop(o) ? "Urlop" : "Przygotowania" };
           dalejDzien(s); odswiez();
@@ -134,13 +138,14 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         }}>
           <Text style={st.przyciskTekst}>Dalej ›</Text>
         </Pressable>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {(() => { const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); const rk = sp && Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!sp) return null;
           return (
-            <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => { if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
+            <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.akcent }]} onPress={() => { if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
               <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{rk ? "📺 Sparing na żywo" : "🤝 Sparing dziś"}</Text>
             </Pressable>
           ); })()}
-        <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.niebieski }]} onPress={() => {
+        <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.niebieski }]} onPress={() => {
           if (o.dzien < o.dniUrlopu) { let g = 0; while (s.okres && s.okres.dzien < s.okres.dniUrlopu && g++ < 200) dalejDzien(s); }
           else doMeczu(s);
           odswiez();

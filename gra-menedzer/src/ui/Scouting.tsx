@@ -25,7 +25,7 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
   return (
     <Modal visible={!!rywalId} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           {d && rywalId && (
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               <View style={[st.wiersz, { gap: 14 }]}>

@@ -31,7 +31,7 @@ export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGr
       <TextInput value={trener} onChangeText={setTrener} placeholder="Imię i nazwisko trenera" placeholderTextColor={K.szary} style={{ backgroundColor: K.karta, color: K.tekst, borderRadius: 10, padding: 10, marginTop: 12, borderWidth: 1, borderColor: K.linia }} />
       <Text style={[st.naglowek, { marginTop: 12 }]}>Region</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
-        {SCIEZKI.map((x, i) => <Pressable key={i} onPress={() => setRegion(i)} style={[st.chip, { marginBottom: 0, marginRight: 0, paddingVertical: 4 }, region === i && st.chipAktywny]}><Text style={{ color: region === i ? "#1d1405" : K.tekst, fontSize: 10.5 }}>{x.nazwa}</Text></Pressable>)}
+        {SCIEZKI.map((x, i) => <Pressable key={i} onPress={() => setRegion(i)} style={[st.chip, { marginBottom: 0, marginRight: 0, paddingVertical: 4 }, region === i && st.chipAktywny]}><Text style={{ color: region === i ? K.naZlocie : K.tekst, fontSize: 10.5 }}>{x.nazwa}</Text></Pressable>)}
       </View>
       {WYZWANIA.map((d) => { const id = d.wybierzKlub(s); const k = id ? s.kluby[id] : null; const ok = ukonczone?.[`wyz_${d.id}`]; return (
         <View key={d.id} style={[st.karta, { marginHorizontal: 0, padding: 14, borderColor: ok ? K.akcent2 : K.linia }]}>

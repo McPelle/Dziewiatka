@@ -25,7 +25,7 @@ export function KafelkiPulpitu({ s }: { s: StanGry }) {
   const t = tabelaLigi(s, liga); const i = t.findIndex((w) => w.klubId === s.mojKlub); const w = t[i];
   const okno = t.slice(Math.max(0, Math.min(i - 2, t.length - 5)), Math.max(0, Math.min(i - 2, t.length - 5)) + 5);
   const b = bilansKolejki(s);
-  const kol = (r: string) => (r === "W" ? K.zielony : r === "P" ? K.czerwony : "#8a94a0");
+  const kol = (r: string) => (r === "Z" || r === "W" ? K.zielony : r === "P" ? K.czerwony : K.szary);
   const Kafel = ({ tytul, children }: { tytul: string; children: React.ReactNode }) => (
     <View style={{ flexBasis: "48%", flexGrow: 1, backgroundColor: K.karta, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: K.linia, ...plyta3D }}>
       <Text style={[st.naglowek, { marginBottom: 6 }]}>{tytul}</Text>{children}
@@ -34,7 +34,7 @@ export function KafelkiPulpitu({ s }: { s: StanGry }) {
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginHorizontal: 12, marginTop: 12 }}>
       <Kafel tytul="Forma">
         <View style={{ flexDirection: "row", gap: 5 }}>
-          {(w?.forma ?? []).slice(-5).map((r, j) => <View key={j} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: kol(r), alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 12 }}>{r === "W" ? "Z" : r === "P" ? "P" : "R"}</Text></View>)}
+          {(w?.forma ?? []).slice(-5).map((r, j) => <View key={j} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: kol(r), alignItems: "center", justifyContent: "center" }}><Text style={{ color: kol(r) === K.szary ? K.tlo : "#fff", fontWeight: "900", fontSize: 12 }}>{r === "W" ? "Z" : r}</Text></View>)}
           {!(w?.forma ?? []).length && <Text style={st.maly}>Brak meczów</Text>}
         </View>
         <Text style={[st.maly, { marginTop: 6, fontSize: 12 }]}>Miejsce <Text style={{ color: K.tekst, fontWeight: "900" }}>{i + 1}.</Text> · <AnimLiczba wartosc={w?.pkt ?? 0} style={{ color: K.akcent, fontWeight: "900" }} /> pkt</Text>

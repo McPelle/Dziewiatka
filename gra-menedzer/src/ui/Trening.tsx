@@ -36,7 +36,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>🏋 Centrum treningowe</Text>
             <Text style={[st.maly, { marginTop: 2, marginBottom: 10 }]}>Fokus i intensywność kształtują rozwój kadry. Trening indywidualny i naukę pozycji ustawiasz w profilu zawodnika.</Text>
@@ -67,7 +67,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
                     return (
                       <Pressable key={x.klucz} disabled={auto} onPress={() => { ustawFokus(s, x.klucz as TreningT); odswiez(); }}
                         style={[st.chip, akt && st.chipAktywny]}>
-                        <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 13 }}>{x.ikona} {x.etykieta}</Text>
+                        <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 13 }}>{x.ikona} {x.etykieta}</Text>
                       </Pressable>
                     );
                   })}
@@ -92,7 +92,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
                 const akt = (s.treningIntensywnosc ?? "normalny") === i.klucz;
                 return (
                   <Pressable key={i.klucz} onPress={() => { ustawIntensywnosc(s, i.klucz); odswiez(); }} style={[st.chip, akt && st.chipAktywny]}>
-                    <Text style={{ color: akt ? "#1d1405" : K.tekst, fontWeight: "600", fontSize: 13 }}>{i.ikona} {i.etykieta}</Text>
+                    <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 13 }}>{i.ikona} {i.etykieta}</Text>
                   </Pressable>
                 );
               })}
