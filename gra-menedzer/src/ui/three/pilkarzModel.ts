@@ -34,6 +34,12 @@ export function przyczep(g: THREE.Object3D, r: Rig | undefined, nazwa: string, o
   g.add(ob); g.updateMatrixWorld(true); k.attach(ob); return true;
 }
 
+/** Klipy bez kanałów skali i bez stałych przesunięć kości (zostaje ruch Root/pelvis): skala kości z nasionka osoby
+ *  (proporcje ciała) przestaje być nadpisywana przez mikser, a mikser liczy ~3× mniej ścieżek (CPU na iPhonie). */
+function przytnijKlipy(g: GLTF) {
+  for (const c of g.animations) c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") && (!t.name.endsWith(".position") || /^(Root|pelvis)\./.test(t.name)));
+}
+
 /** Wczytuje model raz na całą grę (base64 w paczce — działa offline i w aplikacji PWA). */
 export function ladujModelPilkarza(): Promise<boolean> {
   if (gltf) return Promise.resolve(true);
@@ -43,8 +49,8 @@ export function ladujModelPilkarza(): Promise<boolean> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        gltf = g; ok(true);
-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        przytnijKlipy(g); gltf = g; ok(true);
+        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }
   });

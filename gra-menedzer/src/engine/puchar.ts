@@ -399,7 +399,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   // Regulamin PZPN: żółte kartki w Pucharze Polski nie sumują się z ligowymi (osobna ewidencja rozgrywek pucharowych).
   const kartkiPrzed = new Map<string, [number, number]>();
   for (const id of [...(s.kluby[moj.klubId]?.zawodnicy ?? []), ...(s.kluby[ryw.klubId]?.zawodnicy ?? [])]) { const z0 = s.zawodnicy[id]; if (z0) kartkiPrzed.set(id, [z0.kartki, z0.zawieszenie]); }
-  let w = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? moj : ryw, uSiebie ? ryw : moj, true, { ...(finalGlowny ? { domAtut: 1 } : {}), puchar: "polski" });
+  let w = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? moj : ryw, uSiebie ? ryw : moj, true, { ...(finalGlowny ? { domAtut: 1 } : {}), puchar: p.faza === "glowny" ? "polski" : "woj" }); // SIL-049: etap ZPN — obsada wojewódzka
   // Kartki w pucharze: osobna ewidencja; kara za czerwoną odbywana w rozgrywkach, w których ją nałożono (Regulamin Dyscyplinarny PZPN)
   { for (const [id, [k0, zw0]] of kartkiPrzed) { const z0 = s.zawodnicy[id]; if (!z0) continue; z0.kartki = k0; z0.zawieszenie = zw0; }
     for (const id of pauzuja) pk.pauza[id] = Math.max(0, (pk.pauza[id] ?? 0) - 1);
