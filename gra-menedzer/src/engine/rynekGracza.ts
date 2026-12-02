@@ -99,7 +99,7 @@ export function kontrofertaZa(s: StanGry, idx: number): string {
     s.oferty.splice(idx, 1); return `${k?.nazwa} rezygnuje z wypożyczenia.`;
   }
   const x = Math.random();
-  if (x < 0.5 && k && k.kasa > o.kwota * 1.15) { o.kwota = Math.round(o.kwota * los(1.08, 1.15) / 100) * 100; o.waznaDo = s.kolejka + 1; return `${k.nazwa} podnosi ofertę do ${zl(o.kwota)}.`; }
+  if (x < 0.5 && k && k.kasa > o.kwota * 1.15) { o.kwota = Math.round(o.kwota * los(1.08, 1.15) / 100) * 100; o.waznaDo = s.kolejka + 1; o.odDnia = s.licznikDni; return `${k.nazwa} podnosi ofertę do ${zl(o.kwota)}.`; }
   if (x < 0.75) return `${k?.nazwa}: „${zl(o.kwota)} to nasza ostateczna propozycja.”`;
   s.oferty.splice(idx, 1); return `${k?.nazwa} wycofuje ofertę — za drogo.`;
 }
