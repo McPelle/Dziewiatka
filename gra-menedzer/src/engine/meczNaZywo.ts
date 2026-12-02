@@ -6,7 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
-import { KALIBRACJA as KAL, tempoWMinucie, zSzczebla } from "./kalibracja";
+import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { losujIncydent } from "./bezpieczenstwo";
@@ -514,13 +514,14 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (szansa(0.13 * mn)) m.staty.faule[j]++;
     if (!z.naBoisku.length) continue;
     const czasMn = !moje && okr === "czas" ? 1 : moje && okr === "czas" ? 1.4 : 1;
-    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * mn * czasMn)) {
+    const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)
+    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn)) {
       const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
         * (0.75 + u(p, "agr") / 200) * (1.29 - u(p, "temper") / 200) * (1.168 - u(p, "sport") / 333))!.id;
       const powodK = moje && okr === "czas" && szansa(0.4) ? "gra na czas" : wybierz(["faul taktyczny", "ostre wejście", "dyskusje z sędzią", "faul od tyłu"]);
       if (/faul|wejście/.test(powodK)) faulPrzedKartka(s, m, z);
       dajKartke(s, m, z, id, minZap, minTxt, "zolta", powodK);
-    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * mn)) {
+    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * temp * mn)) {
       faulPrzedKartka(s, m, z);
       const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
       dajKartke(s, m, z, czerw, minZap, minTxt, "czerwona", wybierz(["brutalny faul", "przerwanie realnej szansy na bramkę", "uderzenie rywala"]));

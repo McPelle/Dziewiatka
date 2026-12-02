@@ -88,6 +88,25 @@ def nadruk(r, n=N):
     return np.clip(1 - pek * 2.2 - (ziarno - 0.5) * 0.15, 0, 1)
 
 
+def brud(r, n=N):
+    """Maska zabrudzeń (kafelkowalna, rzutowana na strój w przestrzeni modelu): R = smugi trawy (wślizgi — wydłużone pionowo),
+    G = błoto (bryzgi kropel + rozmazane plamy), B = ogólny kurz/szarzenie. Wartość = próg pojawienia się (im wyżej, tym wcześniej)."""
+    smugi = szum(r, n, 3, 30, 1.0, aniz=(0.25, 1.0))
+    smugi = np.clip((smugi - 0.45) * 2.2, 0, 1) * (0.5 + 0.5 * szum(r, n, 1, 4, 1.0))
+    y, x = np.mgrid[0:n, 0:n]
+    krople = np.zeros((n, n), np.float32)
+    for _ in range(260):
+        cx, cy = r.uniform(0, n, 2); rr = float(np.clip(r.pareto(2.2) * 1.2 + 0.6, 0.6, 9))
+        dx = (x - cx + n / 2) % n - n / 2; dy = (y - cy + n / 2) % n - n / 2
+        wydl = r.uniform(1, 2.5)  # bryzg wydłużony (kropla w locie)
+        d = np.sqrt((dx / wydl) ** 2 + dy ** 2) / rr
+        krople = np.maximum(krople, np.clip(1.2 - d, 0, 1) ** 0.7 * r.uniform(0.5, 1))
+    plamy = np.clip((szum(r, n, 2, 16, 1.2) - 0.45) * 1.6, 0, 1) * 0.85  # rozmazane plamy (miękkie brzegi)
+    bloto = np.maximum(krople, plamy)
+    kurz = szum(r, n, 2, 24, 1.0)
+    return np.stack([smugi, bloto, kurz], -1)
+
+
 def orm(h, dziury, szorst_gora, szorst_dol, nadr):
     """R = okluzja zagłębień splotu, G = szorstkość (grzbiety przędzy gładsze — połysk poliestru), B = faktura nadruku."""
     hn = (h - h.min()) / (h.max() - h.min() + 1e-6)
@@ -124,12 +143,16 @@ def generuj():
         wpisy += [(f'TK_{nazwa}_N', f'"{data_url(bn)}"'), (f'TK_{nazwa}_ORM', f'"{data_url(bo)}"')]
         wyniki[nazwa] = len(bn) + len(bo)
         podgl.append((nazwa, nrm, mapa))
+    bb = webp(Image.fromarray(do_u8(brud(r))), 82)
+    wpisy.append(('TK_BRUD', f'"{data_url(bb)}"'))
+    wyniki['BRUD'] = len(bb)
     bf = webp(Image.fromarray(normalne_u8(nf)), 85)
     wpisy.append(('TK_FALDY_N', f'"{data_url(bf)}"'))
     wyniki['FALDY'] = len(bf)
     rozm = zapisz_ts(os.path.join(ZASOBY_3D, 'tkaninyDane.ts'),
                      'Tkaniny strojów (generator scripts/generatory/tkaniny.py): mapy normalnych i ORM (R okluzja, G szorstkość, B faktura nadruku),\n'
-                     'kafelkowalne 256 px — dzianina koszulki z mikroperforacją, splot skośny spodenek, ściągacz getrów; fałdy 128 px.', wpisy)
+                     'kafelkowalne 256 px — dzianina koszulki z mikroperforacją, splot skośny spodenek, ściągacz getrów; fałdy 128 px;\n'
+                     'maska zabrudzeń 256 px (R smugi trawy, G błoto, B kurz).', wpisy)
 
     # podglądy: każda tkanina oświetlona w kolorze (2×2 kafle, żeby było widać ciągłość) + mapy
     kolory = {'KOSZULKA': (0.75, 0.08, 0.1), 'SPODENKI': (0.95, 0.95, 0.95), 'GETRY': (0.1, 0.2, 0.55)}

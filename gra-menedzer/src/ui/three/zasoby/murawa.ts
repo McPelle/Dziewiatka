@@ -30,8 +30,8 @@ const POZIOMY = [
   { kol: "#3f712c", sheen: 0.1, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
   { kol: "#44722e", sheen: 0.08, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
   { kol: "#4a7330", sheen: 0.06, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
-  { kol: "#4f7231", sheen: 0.04, sucho: 0.5, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
-  { kol: "#537132", sheen: 0.03, sucho: 0.58, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
+  { kol: "#4f7231", sheen: 0.04, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
+  { kol: "#537132", sheen: 0.03, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
 ];
 export const parametryMurawy = (poziom: number) => POZIOMY[Math.max(0, Math.min(POZIOMY.length - 1, Math.round(poziom) - 1))];
 
@@ -152,11 +152,11 @@ if (uSztuczna > 0.5) zuz *= 0.25;
 float rzadka = smoothstep(0.22, 0.48, zuz), lysa = smoothstep(0.5, 0.64, zuz);
 kol = mix(kol, mix(kol, vec3(0.16, 0.13, 0.06), 0.5) * 0.85, rzadka); // przerzedzona, wydeptana darń
 vec3 gl = texture2D(uZA, pp / 0.95).rgb * vec3(1.0, 0.97, 0.92);
-gl *= mix(1.0, 0.5, uMokro); // mokra gleba ciemniejsza (błoto)
+gl = mix(gl, mix(gl, vec3(0.055, 0.042, 0.03), 0.6), uMokro); // mokra gleba: ciemne, gładkie błoto zakrywa kamyki
 kol = mix(kol, gl, lysa);
 // szron: biel na czubkach źdźbeł
 float szr = uSzron * (0.45 + 0.4 * smoothstep(0.35, 0.75, tA.b) + 0.3 * (mFbm(pp * 0.25) - 0.5)) * (1.0 - lysa) * (1.0 - 0.6 * zm.r * uZuz);
-kol = mix(kol, vec3(0.62, 0.68, 0.74), clamp(szr, 0.0, 1.0) * 0.8); // szron: siwy nalot, gęstszy na czubkach
+kol = mix(kol, vec3(0.4, 0.46, 0.46), clamp(szr, 0.0, 1.0) * 0.6); // szron: siwy nalot, gęstszy na czubkach
 // śnieg: pokrywa, wydeptany tam, gdzie się gra
 float snieg = uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp * 0.8) - 0.5) * 0.5), 0.0, 1.0);
 kol = mix(kol, vec3(0.86, 0.88, 0.92) * (0.93 + 0.07 * mSzum(pp * 6.0)), snieg);
@@ -189,7 +189,7 @@ roughnessFactor = mix(roughnessFactor, 0.04, mWoda);`)
       .replace("#include <normal_fragment_maps>", /* glsl */ `#include <normal_fragment_maps>
 {
   vec3 nG = mTN; vec3 nZ = texture2D(uZN, pp / 0.95).xyz * 2.0 - 1.0;
-  vec3 nn = normalize(mix(nG * vec3(1.0, 1.0, 0.9), nZ, mLysa));
+  vec3 nn = normalize(mix(nG * vec3(1.0, 1.0, 0.9), mix(nZ, vec3(0.0, 0.0, 1.0), uMokro * 0.6), mLysa));
   float sila = (1.0 - mWoda) * (1.0 - mFarba * 0.6) * (1.0 - mSnieg * 0.7);
   nn.xy *= sila;
   normal = normalize(vMT * nn.x + vMB * nn.y + normal * nn.z);

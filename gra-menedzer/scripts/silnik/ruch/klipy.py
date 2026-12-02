@@ -17,9 +17,16 @@ def lokomocja(nazwa, rodzaj, styl, **kw):
 
 
 def krok_boczny(nazwa, styl, kier):
-    R = dict(RODZAJE['trucht']); R.update(v=2.0, kad=150, duty=0.5, dz0=-0.10, lean=6, rece=10, lokiec=40, wymach=0.07, szer=0.12, lad=4, palce=20, yaw=2, obl=2)
-    plan, klatki, T, tc = plan_cykliczny(R, styl, kier=Vector((kier, 0, 0)), boczny=True)
-    c = Chod(nazwa, R, styl, plan, klatki, T, tc, boczny=kier); c.v_proj = R['v']; c.opis = 'krok dostawny w bok, v=2 m/s'
+    """Krok dostawny (obrońca przesuwa się bokiem): stopy nigdy się nie krzyżują — noga prowadząca podpór [0; 0,55T],
+    dostawiana [0,45T; T]; rozstaw z warunku x_P − x_D > 0,45·v·T + 15 cm (patrz README)."""
+    R = dict(RODZAJE['trucht']); R.update(v=1.2, kad=200, duty=0.55, dz0=-0.11, lean=8, rece=8, lokiec=45, wymach=0.06, szer=0.12, lad=6, palce=16, yaw=2, obl=2)
+    v = R['v'] * styl.get('krok', 1.0); T = round(0.6 * 30 / styl.get('kadencja', 1.0)) / 30; klatki = round(T * 30)
+    d = v * 0.55 * T
+    xP, xD = 0.30 + 0.0, 0.30 - (0.45 * v * T + 0.17)
+    kont = [{'st': 'l' if kier > 0 else 'r', 'on': 0.0, 'off': 0.55 * T, 'G': Vector((kier * (xP + 0.004), -0.13, PODLOGA)), 'styczna': 0.3, 'pawback': 1},
+            {'st': 'r' if kier > 0 else 'l', 'on': 0.45 * T, 'off': T, 'G': Vector((kier * (xD + 0.004), -0.13, PODLOGA)), 'styczna': 0.3, 'pawback': 1}]
+    plan = Plan(T, kont, lambda t: Vector((kier * v, 0, 0)), True)
+    c = Chod(nazwa, R, styl, plan, klatki, T, 0.55 * T, boczny=kier); c.v_proj = v; c.opis = f'krok dostawny w bok, v={v:.1f} m/s'
     return c
 
 
@@ -39,12 +46,12 @@ def plan_zmienny(vfun, T, pierwsza='r', bias_fun=None):
     def duty(v): return 0.62 - (0.62 - 0.27) * min(1, v / 6.5)
     v0 = vfun(0.0)
     if v0 < 0.5:
-        kont.append({'st': 'l', 'on': -0.5, 'off': 0.32, 'G': Vector((0.129, -0.13, PODLOGA))})
-        kont.append({'st': 'r', 'on': -0.5, 'off': 0.12, 'G': Vector((-0.129, -0.13, PODLOGA))})
+        kont.append({'st': 'l', 'on': 0.0, 'off': 0.34, 'G': Vector((0.129, -0.13, PODLOGA))})
+        kont.append({'st': 'r', 'on': 0.0, 'off': 0.14, 'G': Vector((-0.129, -0.13, PODLOGA))})
         t = 0.2; st = 'r'
     else:
         Ts = 60 / kad(v0); tc = duty(v0) * 2 * Ts
-        kont.append({'st': 'l', 'on': -tc * 0.4, 'off': tc * 0.6, 'G': Vector((0.064, -0.14 - v0 * tc * 0.1, PODLOGA))})
+        kont.append({'st': 'l', 'on': 0.0, 'off': tc * 0.6, 'G': Vector((0.064, -0.14 - v0 * tc * 0.1, PODLOGA))})
         t = Ts; st = 'r'
     while t < T + 0.2:
         v = max(0.0, vfun(t)); Ts = 60 / kad(v); tc = max(0.12, duty(v) * 2 * Ts)
@@ -241,7 +248,7 @@ def radosc_samolot(nazwa, styl):
             sz.wzgledny('upperarm_' + st, Q((Y, sg * -38), (X, -8)))
             sz.wzgledny('lowerarm_' + st, Q((X, -6)))
         przech = 14 * math.sin(2 * math.pi * fi)  # „przechył skrzydeł”
-        sz.wzgledny('spine_02', Q((Y, przech * 0.6)) @ sz.lok['spine_02'] if False else Q((Y, przech * 0.6)))
+        sz.wzgledny('spine_02', Q((Y, przech * 0.6)))
         return r
     c.poza = poza; c.opis = 'cieszynka „samolot” (trucht, ręce rozłożone, przechył)'
     return c
@@ -264,15 +271,15 @@ def katalog(styl, nazwa_stylu):
         K.append(Akcja('podanie' + sfx, 22, podanie_wew(styl), styl=styl, opis='podanie wewnętrzną częścią stopy (rotacja zewnętrzna biodra)'))
         K.append(Akcja('podanieGorne' + sfx, 28, strzal(styl, 'gorne'), styl=styl, opis='podanie górne: odchylenie, kontakt pod piłką, wysokie wybrzmienie'))
         p, f = glowka(styl); K.append(Akcja('glowka' + sfx, 36, p, nadpisz=f, styl=styl, opis='główka z wyskoku: przysiad, wymach rąk, lot balistyczny, łuk i „cios” tułowiem'))
-        K.append(Akcja('wslizg' + sfx, 36, wslizg(styl), styl=styl, opis='wślizg: obniżenie na lewe biodro, prawa noga wyprostowana, podparcie ręką, powstanie'))
+        K.append(Akcja('wslizg' + sfx, 36, wslizg(styl), styl=styl, slizg_dozwolony=True, opis='wślizg: obniżenie na lewe biodro, prawa noga wyprostowana, podparcie ręką, powstanie'))
         K.append(Akcja('aut' + sfx, 30, aut(styl), styl=styl, opis='wrzut z autu: obie stopy na murawie, piłka za głową, łuk pleców, bicz'))
     if nazwa_stylu == 'neutralny':
         K.append(Akcja('bramkarzGotowy', 30, bramkarz_gotowy(styl), petla=True, styl=styl, opis='bramkarz: postawa gotowości (pętla)'))
         for wys, nn in ((False, 'paradaNiska'), (True, 'paradaWysoka')):
-            p = parada(styl, wys); K.append(Akcja(nn + 'L', 30, p, styl=styl, opis='parada w lewo')); K.append(Akcja(nn + 'P', 30, lustro(p), styl=styl, opis='parada w prawo'))
+            p = parada(styl, wys); K.append(Akcja(nn + 'L', 30, p, styl=styl, opis='parada w lewo', slizg_dozwolony=True)); K.append(Akcja(nn + 'P', 30, lustro(p), styl=styl, opis='parada w prawo', slizg_dozwolony=True))
         p, f = radosc_skok(styl); K.append(Akcja('radoscSkok', 30, p, nadpisz=f, styl=styl, opis='cieszynka: wyskok z pięścią'))
         K.append(Akcja('radoscPiesc', 30, radosc_piesc(styl), petla=True, styl=styl, opis='cieszynka: „pompowanie” pięścią (pętla)'))
-        K.append(Akcja('radoscKolana', 40, radosc_kolana(styl), styl=styl, opis='cieszynka: wślizg na kolanach, ręce w górę'))
+        K.append(Akcja('radoscKolana', 40, radosc_kolana(styl), styl=styl, slizg_dozwolony=True, opis='cieszynka: wślizg na kolanach, ręce w górę'))
         K.append(radosc_samolot('radoscSamolot', styl))
     for k in K:
         if not hasattr(k, 'v_proj'): k.v_proj = 0.0

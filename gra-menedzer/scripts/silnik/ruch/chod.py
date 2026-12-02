@@ -48,7 +48,7 @@ RODZAJE = {
     'chod':    dict(v=1.45, kad=112, duty=0.61, dz0=-0.012, lean=3, rece=18, lokiec=22, wymach=0.10, szer=0.085, lad=-16, bias=-0.03, yaw=5, obl=4, palce=38, typ='chod'),
     'trucht':  dict(v=3.2, kad=168, duty=0.38, dz0=-0.045, lean=7, rece=32, lokiec=78, wymach=0.30, szer=0.06, lad=-5, bias=-0.02, yaw=6, obl=4, palce=34, typ='bieg'),
     'sprint':  dict(v=6.5, kad=200, duty=0.27, dz0=-0.06, lean=13, rece=55, lokiec=88, wymach=0.46, szer=0.05, lad=10, bias=0.05, yaw=8, obl=3, palce=45, typ='bieg'),
-    'biegTylem': dict(v=2.6, kad=176, duty=0.42, dz0=-0.07, lean=12, rece=16, lokiec=70, wymach=0.16, szer=0.09, lad=8, bias=0.0, yaw=4, obl=3, palce=26, typ='bieg', wstecz=True),
+    'biegTylem': dict(styczna=0.35, v=2.6, kad=176, duty=0.36, dz0=-0.07, lean=12, rece=16, lokiec=70, wymach=0.16, szer=0.09, lad=8, bias=0.0, yaw=4, obl=3, palce=26, typ='bieg', wstecz=True),
 }
 
 
@@ -63,7 +63,10 @@ class Plan:
         self._n = n
 
     def S(self, t):
-        """Przemieszczenie ciała od t=0 (dla pętli: rozwinięte okresowo)."""
+        """Przemieszczenie ciała od t=0 (dla pętli: rozwinięte okresowo; bez pętli: poza [0,T] ekstrapolacja liniowa)."""
+        if not self.petla:
+            if t < 0: return self.v(0.0) * t
+            if t > self.T: return self._S[-1] + self.v(self.T) * (t - self.T)
         cykle = math.floor(t / self.T); tt = t - cykle * self.T
         f = tt / self.T * self._n; i = min(self._n - 1, int(f)); u = f - i
         return self._S[-1] * cykle + self._S[i].lerp(self._S[i + 1], u)
@@ -97,7 +100,7 @@ class Plan:
         Ga = a['G'] - (self.S(a['off']) - self.S(a['on'])); Gb = b['G']
         dt = b['on'] - a['off']; u = (t - a['off']) / dt
         # względem ciała: start i cel się przesuwają — styczne = prędkość murawy (−v ciała) w chwilach oderwania i lądowania
-        m0 = -self.v(a['off']) * dt; m1 = -self.v(b['on']) * dt * b.get('pawback', 0.85)
+        m0 = -self.v(a['off']) * dt * a.get('styczna', 1.0); m1 = -self.v(b['on']) * dt * b.get('pawback', 0.85) * b.get('styczna', 1.0)
         P = Vector([herm(Ga[i], m0[i], Gb[i], m1[i], u) for i in range(3)])
         return 'wymach', P, u, a, b
 
@@ -123,8 +126,34 @@ def plan_cykliczny(R, styl, kier=Vector((0, -1, 0)), boczny=False):
         else:
             wst = -1 if R.get('wstecz') else 1
             G = Vector((sx * (R['szer'] * styl.get('szer', 1.0) + 0.004), -0.14 - wst * dst * 0.5 + R['bias'] * wst, PODLOGA))
-        kont.append({'st': st, 'on': f0 * T, 'off': f0 * T + tc, 'G': G, 'pawback': 0.85})
+        kont.append({'st': st, 'on': f0 * T, 'off': f0 * T + tc, 'G': G, 'pawback': 0.85, 'styczna': R.get('styczna', 1.0)})
     return Plan(T, kont, lambda t: vel, True), klatki, T, tc
+
+
+def nad_murawa(sz, st, A, D, Dp):
+    """Ograniczenie kontaktu: żaden punkt stopy (pięta, staw palców, czubek) nie wchodzi pod murawę — kostka podnoszona."""
+    p = sz.stopa[st]
+    pieta = A + D @ (p['pieta'] - p['kostka']); palce = A + D @ (p['palce'] - p['kostka']); czubek = palce + Dp @ (p['czubek'] - p['palce'])
+    m = min(pieta.z, palce.z, czubek.z)
+    if m < PODLOGA: A = A + Vector((0, 0, PODLOGA - m))
+    return A
+
+
+ZAPAS = 0.975  # noga nigdy całkiem prosta (bez przeprostu i „strzelania” kolana)
+
+
+def opusc_miednice(sz, cele):
+    """Gdy kostka jest poza zasięgiem nogi (np. przy odbiciu), miednica opada dokładnie tyle, ile trzeba — zamiast odrywać stopę."""
+    spad = 0.0
+    for st, A, *_ in cele:
+        H = sz.pozycja('thigh_' + st); Lm = (sz.dl['thigh_' + st] + sz.dl['calf_' + st]) * ZAPAS
+        d = A - H
+        if d.length > Lm:
+            disc = d.z * d.z - (d.length_squared - Lm * Lm)
+            if disc >= 0: spad = max(spad, -d.z - math.sqrt(disc))
+    if spad > 0:
+        sz.loc_m = sz.loc_m - Vector((0, 0, spad)); sz._M = None
+    return spad
 
 
 class Sprezyna:
@@ -223,7 +252,7 @@ class Chod:
             sz.wzgledny('lowerarm_' + st, Q((X, -lok)))
             sz.wzgledny('hand_' + st, Q((Z, sg * 6), (X, -8)))
         # —— nogi: plan kroków → punkt palców / pięty → kostka; IK z biegunem kolana do przodu (z odchyleniem stopy)
-        brak = 0.0
+        brak = 0.0; cele = []
         for st in 'lr':
             sx = 1 if st == 'l' else -1
             stan, Gp, u, ka, kb = p.stopa(st, t)
@@ -253,10 +282,15 @@ class Chod:
                 A = kotw + D @ (st_p['kostka'] - st_p['pieta'])
                 Dp = D
             A.z += wys
+            if stan == 'wymach': Dp = Q((X, kat * gladko(min(1.0, u / 0.3)))) if kat > 0 and u < 0.3 else Dp  # palce odrywają się płynnie
             if stan == 'wymach' and self.boczny is None and R['typ'] == 'bieg':
                 A.y += 0.10 * math.sin(math.pi * u) * (s.get('wymach', 1.0)) * (1 if not R.get('wstecz') else -1)  # pięta pod pośladek (z tyłu)
             biegun = Q((Z, toe * 0.8 + yaw)) @ Vector((0, -1, 0.0))
-            brak = max(brak, sz.noga(st, A, D, biegun, Dp))
+            if stan == 'wymach': Dp = Dyaw @ Dp if kat > 0 and u < 0.3 else Dp
+            A = nad_murawa(sz, st, A, D, Dp)
+            cele.append((st, A, D, biegun, Dp))
+        opusc_miednice(sz, cele)
+        for st, A, D, biegun, Dp in cele: brak = max(brak, sz.noga(st, A, D, biegun, Dp))
         # —— głowa: stabilizacja w świecie (wzrok poziomo, lekko w dół w biegu), szyja przejmuje połowę korekty
         cel = Q((X, 4 + (6 if R.get('wstecz') else 0) + s.get('glowa', 0)), (Y, -luk * 0.45))
         Dcur = sz.delta('head'); kor = cel @ Dcur.inverted()

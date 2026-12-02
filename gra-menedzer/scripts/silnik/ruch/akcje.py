@@ -5,7 +5,7 @@
 import math
 from mathutils import Quaternion, Vector
 from szkielet import X, Y, Z, Q, PODLOGA
-from chod import Sprezyna
+from chod import Sprezyna, opusc_miednice, nad_murawa
 
 G = 9.81
 NEUTRAL = dict(px=0.0, py=0.0, pz=-0.012, pyaw=0.0, ppitch=0.0, proll=0.0, s_pitch=2.0, s_yaw=0.0, s_roll=0.0,
@@ -39,7 +39,8 @@ def monotoniczny(klucze, t):
 
 class Akcja:
     """Klip z póz kluczowych. pozy: [(t, {param: wartość})] — brakujące parametry zostają z poprzedniej pozy (albo NEUTRAL)."""
-    def __init__(self, nazwa, klatki, pozy, petla=False, nadpisz=None, styl=None, opis=''):
+    def __init__(self, nazwa, klatki, pozy, petla=False, nadpisz=None, styl=None, opis='', slizg_dozwolony=False):
+        self.slizg_dozwolony = slizg_dozwolony
         self.n, self.klatki, self.petla, self.nadpisz, self.s, self.opis = nazwa, klatki, petla, nadpisz, styl or {}, opis
         self.T = klatki / 30.0
         self.tory = {}
@@ -93,6 +94,7 @@ class Akcja:
                 sz.reka(st, cel, Vector((w[S_ + '_ex'], 0.35, w[S_ + '_ez'])).normalized())
             if w[S_ + '_piesc'] > 0.01: piesc(sz, st, w[S_ + '_piesc'])
         # —— nogi: punkt palców na murawie (blokada) albo względem miednicy; blend wagą _w
+        cele = []
         for st, S_, sx in (('l', 'L', 1), ('r', 'R', -1)):
             Dyaw = Q((Z, w[S_ + '_yaw'])); D = Dyaw @ Q((X, w[S_ + '_pitch']), (Y, w[S_ + '_roll']))
             st_p = sz.stopa[st]
@@ -110,7 +112,11 @@ class Akcja:
                 A = A.lerp(Ab, bw); Db = Rm @ D
                 D = D.slerp(Db, bw); Dp = Dp.slerp(Db, bw)
             biegun = sz.delta('pelvis') @ (Q((Z, w[S_ + '_kp'])) @ Vector((0, -1, 0)))
-            sz.noga(st, A, D, biegun, Dp)
+            A = nad_murawa(sz, st, A, D, Dp)
+            cele.append((st, A, D, biegun, Dp))
+        if all(w[S_ + '_w'] < 0.5 for S_ in 'LR'): opusc_miednice(sz, cele)
+        brak = 0.0
+        for c in cele: brak = max(brak, sz.noga(*c))
         # —— głowa: stabilizacja w świecie (stab) + własne pochylenie (patrzenie na piłkę)
         hq = Q((Z, w['h_yaw']), (X, w['h_pitch']), (Y, w['h_roll']))
         gl = wt['gl'].krok(max(-12, min(12, -az * 0.12)), dt) if wt is not None else 0.0
@@ -121,7 +127,7 @@ class Akcja:
         else:
             sz.wzgledny('neck_01', Q((X, w['h_pitch'] * 0.5 + gl * 0.3), (Z, w['h_yaw'] * 0.5)))
             sz.wzgledny('head', Q((X, w['h_pitch'] * 0.5), (Z, w['h_yaw'] * 0.5), (Y, w['h_roll'])))
-        return {}
+        return {'brak_zasiegu': brak}
 
 
 def piesc(sz, st, k):

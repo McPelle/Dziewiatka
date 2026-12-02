@@ -55,15 +55,19 @@ export interface KalibracjaSilnika {
   /** Mnożnik tygodniowego rozwoju treningowego (do potencjału). Wcześniej 1 — młodzi rośli ~6 OVR/rok (16–19 lat)
    *  i ~4 (20–22), a średni OVR lig rósł o 2–3 pkt na sezon (inflacja świata). Cel: ~3 / ~1,8 / ~0,6 OVR/rok. */
   rozwojTreningowy: number;
+  /** Mnożnik kwoty transferu między klubami AI wg szczebla KUPUJĄCEGO. Wartość rynkowa (swiat.ts: wartosc) zależy tylko od
+   *  OVR i wieku, więc w niższych ligach kwoty wychodziły nierealnie wysokie (mediana: 1. Liga ~490 tys. zł, okręgówka ~60 tys.);
+   *  realnie: 1. Liga ~50–300 tys., II–IV liga kilka–kilkadziesiąt tys., niżej ekwiwalenty / symboliczne kwoty. Wcześniej: 1. */
+  cenaTransferuAI: readonly number[];
   /** Docelowa liczebność kadry klubu AI po przebudowie letniej (wcześniej 18 na każdym szczeblu; realnie Ekstraklasa
    *  ~26–30 zawodników, I–II liga ~24–26, ligi amatorskie ~18–22 — Transfermarkt / 90minut.pl). */
   kadraAI: readonly number[];
 }
 
 export const KALIBRACJA: KalibracjaSilnika = {
-  goleSzczebla: [0.55, 0.53, 0.7, 0.77, 0.88, 0.93, 1.0, 1.03, 1.1],
-  rozrzutSil: [0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.15, 1.2, 1.25],
-  atutSzczebla: [1, 1, 1, 1.02, 1.04, 1.05, 1.06, 1.07, 1.07],
+  goleSzczebla: [0.69, 0.59, 0.7, 0.77, 0.88, 0.93, 1.03, 1.1, 1.1],
+  rozrzutSil: [0.75, 0.8, 0.9, 0.95, 1.0, 1.05, 1.15, 1.2, 1.25],
+  atutSzczebla: [1, 1, 1, 1.02, 1.07, 1.07, 1.07, 1.07, 1.07],
   narastanieGoli: 0.8,
   efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },
   kartki: {
@@ -76,16 +80,24 @@ export const KALIBRACJA: KalibracjaSilnika = {
   },
   kartkiNaZywo: {
     zolteSzczebla: [1.42, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
-    czerwonaNaMinute: 0.0005,
-    ostroznoscPoZoltej: 0.35,
+    czerwonaNaMinute: 0.0003,
+    ostroznoscPoZoltej: 0.25,
   },
   urazy: {
     meczBaza: 0.18,
     naZywoNaMinute: 0.0016,
   },
   rozwojTreningowy: 0.55,
+  cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
   kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
 };
+
+/** „Temperatura meczu” na żywo — stała dla pary i terminu (pseudolosowa z nazw klubów i kolejki), w zakresie kalibracji. */
+export function temperaturaMeczu(klucz: string): number {
+  let h = 2166136261; for (const c of klucz) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const [a, b] = KALIBRACJA.kartki.temperaturaMeczu;
+  return a + ((h >>> 0) % 1000) / 1000 * (b - a);
+}
 
 /** Wartość z tablicy szczebla dla poziomu (1 = Ekstraklasa); poza zakresem — skrajna wartość. */
 export function zSzczebla(t: readonly number[], poziom: number): number {

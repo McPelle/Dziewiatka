@@ -2870,7 +2870,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma) { kand = z; break; } }
     if (!kand || !forma) continue;
     if (forma === "wypozyczenie") { wypozyczenieAI(s, kand, seller, buyer); continue; }
-    const cena = wartosc(kand) * (buyer.poziom > seller.poziom && kand.wiek >= 31 ? 0.6 : 1);
+    const cena = Math.round(wartosc(kand) * (buyer.poziom > seller.poziom && kand.wiek >= 31 ? 0.6 : 1) * zSzczebla(KALIBRACJA.cenaTransferuAI, buyer.poziom) / 100) * 100; // kalibracja: realne kwoty wg szczebla kupującego
     if (buyer.kasa < cena) continue;
     buyer.kasa -= cena; seller.kasa += cena;
     wyplacOdsprzedaz(s, kand, cena, seller.id); // klauzula odsprzedaży: % z dalszego transferu wraca do klubu-wychowawcy

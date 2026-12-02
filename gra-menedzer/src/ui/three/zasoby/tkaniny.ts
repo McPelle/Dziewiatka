@@ -1,10 +1,11 @@
 // Tkaniny strojów: nakłada na materiał koszulki / spodenek / getrów wygenerowane mapy (scripts/generatory/tkaniny.py):
 // mikrostrukturę dzianiny (mapa normalnych + ORM: okluzja w splocie, szorstkość), miękkie fałdy rzutowane w przestrzeni modelu,
-// szwy boczne i rękawów oraz nadruk sponsora na piersi (folia — gładsza, ze spękaniami, przykrywa splot).
+// szwy boczne i rękawów, nadruk sponsora na piersi (folia — gładsza, ze spękaniami, przykrywa splot) oraz stan w trakcie meczu:
+// smugi trawy, błoto, przemoczenie w deszczu (ustawStanStroju — same uniformy, bez rekompilacji).
 // Działa jako dodatek do istniejącego onBeforeCompile materiału (wzory pasy/rękawy i dekolt z pilkarzModel.ts zostają).
 // Tylko MeshStandardMaterial (pełna grafika) — w trybie „lekkim” (Lambert) funkcja nic nie robi.
 import * as THREE from "three";
-import { TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
+import { TK_BRUD, TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
 
 export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
 
@@ -43,12 +44,12 @@ function teksturaNapisu(napis: string): THREE.CanvasTexture | null {
   return t;
 }
 
-export interface OpcjeTkaniny { /** nazwa sponsora na piersi (tylko koszulka) */ sponsor?: string; /** siła fałd 0..1.5 (domyślnie 1) */ faldy?: number }
+export interface OpcjeTkaniny extends StanStroju { /** nazwa sponsora na piersi (tylko koszulka) */ sponsor?: string; /** siła fałd 0..1.5 (domyślnie 1) */ faldy?: number }
 
 /** Nakłada tkaninę na materiał stroju. Bezpieczne do wielokrotnego wywołania (drugi raz tylko podmienia sponsora). */
 export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeTkaniny = {}): void {
   if (!(m instanceof THREE.MeshStandardMaterial)) return;
-  const ud = m.userData as { tkanina?: { napis: { value: THREE.Texture | null }; napisOn: { value: number } } };
+  const ud = m.userData as { tkanina?: StanTkaniny };
   if (ud.tkanina) { ustawSponsora(m, o.sponsor); return; }
   const [srcN, srcO] = ZRODLA[rodzaj], powt = POWTORZENIA[rodzaj];
   m.normalMap = tekstura(rodzaj + ":n", srcN, powt);
@@ -58,18 +59,21 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   m.aoMap = orm; m.aoMapIntensity = 0.8;
   const faldy = tekstura("faldy", TK_FALDY_N, 1);
   const napis = { value: null as THREE.Texture | null }, napisOn = { value: 0 };
-  ud.tkanina = { napis, napisOn };
+  const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 } };
+  ud.tkanina = stan;
+  const brudTex = tekstura("brud", TK_BRUD, 1);
   const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : 1) };
   const kosz = rodzaj === "koszulka" ? 1 : 0, spod = rodzaj === "spodenki" ? 1 : 0;
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r);
     sh.uniforms.uTkFaldy = { value: faldy }; sh.uniforms.uTkNapis = napis; sh.uniforms.uTkNapisOn = napisOn; sh.uniforms.uTkSila = sila;
+    sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkPoz = position; vTkNrm = normal;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;\nuniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;\nuniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro;")
       // kolor: szwy (lekkie zagłębienie — ciemniejsza linia) i nadruk sponsora — PO wzorze stroju (pasy/rękawy)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 float tkSzew = 0.0, tkNadr = 0.0, tkTors = step(abs(vTkPoz.x), 0.24) * step(vTkPoz.y, 1.47);
@@ -84,16 +88,33 @@ if (${kosz}.0 > 0.5 && uTkNapisOn > 0.5 && vTkPoz.z > 0.02 && vTkNrm.z > 0.3) {
   float lum = dot(diffuse, vec3(0.2126, 0.7152, 0.0722));
   diffuseColor.rgb = mix(diffuseColor.rgb, lum > 0.3 ? vec3(0.025) : vec3(0.9), tkNadr);
 }
-diffuseColor.rgb *= 1.0 - 0.22 * tkSzew;`)
+diffuseColor.rgb *= 1.0 - 0.22 * tkSzew;
+// zabrudzenia (rzut w przestrzeni modelu, ciągły): smugi trawy po wślizgach, błoto (bryzgi od dołu), kurz; więcej nisko i z przodu
+float tkBl = 0.0;
+{
+  float ax = smoothstep(0.35, 0.85, abs(normalize(vTkNrm).x));
+  vec3 bm = texture2D(uTkBrudTex, vec2(mix(vTkPoz.x, vTkPoz.z, ax), vTkPoz.y) * 1.7).rgb;
+  float nisko = smoothstep(1.45, 0.35, vTkPoz.y);
+  float trawa = smoothstep(1.0 - uTkBrud * (0.35 + 0.65 * nisko), 1.08 - uTkBrud * (0.35 + 0.65 * nisko), bm.r) * uTkBrud;
+  float prog = 1.0 - uTkBloto * (0.3 + 0.9 * nisko);
+  tkBl = smoothstep(prog - 0.05, prog + 0.25, bm.g) * min(1.0, uTkBloto * 1.5);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.32, 0.45, 0.16) + vec3(0.02, 0.035, 0.008), trawa * 0.75);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.3, 0.24, 0.17) + vec3(0.07, 0.05, 0.03) * (0.7 + 0.6 * bm.b), tkBl * 0.85); // błoto: brąz, przebija kolor stroju na brzegach
+  diffuseColor.rgb *= 1.0 - uTkBrud * 0.18 * bm.b * nisko; // szarzenie od kurzu
+  // mokry materiał: ciemniejszy i bardziej nasycony (woda wypełnia splot)
+  diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uTkMokro);
+}`)
       // szorstkość: nadruk (folia) gładszy, ze spękaniami z kanału B mapy ORM
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 #ifdef USE_ROUGHNESSMAP
 roughnessFactor = mix(roughnessFactor, 0.38 + 0.4 * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).b), tkNadr);
 #endif
-roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);`)
+roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);
+roughnessFactor *= mix(1.0, 0.58, uTkMokro); // mokry poliester lśni
+roughnessFactor = mix(roughnessFactor, mix(0.9, 0.35, uTkMokro), tkBl); // błoto: matowe suche, lśniące mokre`)
       // normalne: nadruk przykrywa splot; fałdy rzutowane z przodu/boku modelu (ciągłe UV — bez szwu rzutu)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-normal = normalize(mix(normal, nonPerturbedNormal, tkNadr * 0.85));
+normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7)));
 {
   float ax = smoothstep(0.35, 0.85, abs(normalize(vTkNrm).x));
   vec2 fUv = vec2(mix(vTkPoz.x, vTkPoz.z, ax) * 2.6, vTkPoz.y * 2.1);
@@ -105,12 +126,22 @@ normal = normalize(mix(normal, nonPerturbedNormal, tkNadr * 0.85));
   };
   m.customProgramCacheKey = () => poprzKlucz() + "|tk-" + rodzaj;
   m.needsUpdate = true;
-  ustawSponsora(m, o.sponsor);
+  ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
+}
+
+interface StanTkaniny { napis: { value: THREE.Texture | null }; napisOn: { value: number }; brud: { value: number }; bloto: { value: number }; mokro: { value: number } }
+export interface StanStroju { /** smugi trawy i kurz 0..1 (rośnie w trakcie meczu, zwłaszcza po wślizgach) */ brud?: number; /** błoto 0..1 (deszcz, niższe ligi, łysiny) */ bloto?: number; /** przemoczenie 0..1 (deszcz) */ mokro?: number }
+/** Stan stroju w trakcie meczu — tylko uniformy, bez rekompilacji (np. co minutę: brud += …, w deszczu mokro → 1). */
+export function ustawStanStroju(m: THREE.Material, s: StanStroju): void {
+  const t = (m.userData as { tkanina?: StanTkaniny }).tkanina; if (!t) return;
+  if (s.brud != null) t.brud.value = Math.max(0, Math.min(1, s.brud));
+  if (s.bloto != null) t.bloto.value = Math.max(0, Math.min(1, s.bloto));
+  if (s.mokro != null) t.mokro.value = Math.max(0, Math.min(1, s.mokro));
 }
 
 /** Zmienia (lub usuwa) nadruk sponsora na koszulce z nałożoną tkaniną — bez rekompilacji shadera. */
 export function ustawSponsora(m: THREE.Material, sponsor: string | undefined): void {
-  const t = (m.userData as { tkanina?: { napis: { value: THREE.Texture | null }; napisOn: { value: number } } }).tkanina;
+  const t = (m.userData as { tkanina?: StanTkaniny }).tkanina;
   if (!t) return;
   const tex = sponsor ? teksturaNapisu(sponsor) : null;
   t.napis.value = tex; t.napisOn.value = tex ? 1 : 0;
