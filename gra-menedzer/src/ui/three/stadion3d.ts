@@ -26,7 +26,14 @@ const canvas = (w: number, h: number) => { const c = document.createElement("can
 
 /** Tekstura murawy: pasy koszenia w kratkę, źdźbła trawy, wytarcia w polach karnych i bramkowych (zużycie w sezonie),
  *  ślady sędziów liniowych, ostre linie. `lekka` = mniejsza rozdzielczość dla telefonów. */
+const _cacheMurawy = new Map<string, THREE.CanvasTexture>();
+/** Tekstura murawy z pamięci podręcznej (generowanie 42 tys. kresek blokowało wątek przy każdym otwarciu meczu). */
 function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false): THREE.CanvasTexture {
+  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}`; let t = _cacheMurawy.get(k);
+  if (!t) { if (_cacheMurawy.size > 3) _cacheMurawy.clear(); t = rysujMurawe(sztuczna, Math.round(zuzycie * 20) / 20, snieg, lekka); _cacheMurawy.set(k, t); }
+  return t;
+}
+function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false): THREE.CanvasTexture {
   const S = lekka ? 1 : 2, c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
   const a = sztuczna ? "#2f8f45" : "#3c9c41", b = sztuczna ? "#2a8340" : "#327f36";
   const PASY = 18;
@@ -80,7 +87,7 @@ function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekk
   }
   g.beginPath(); g.arc(L(DL / 2), T(SZ / 2), 3 * S, 0, Math.PI * 2); g.fill();
   g.shadowBlur = 0;
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.anisotropy = lekka ? 4 : 8; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 /** Wypukłość trawy (bump) — drobny szum, powtarzany; nadaje murawie fakturę w świetle reflektorów i niskiego słońca. */
@@ -212,6 +219,8 @@ function teksturaKibica(): THREE.Texture {
 /** Kibice z Blendera: atlas 16 osób (kobiety/mężczyźni, różny wiek i karnacja); ubranie góry barwione kolorem instancji
  *  (barwy klubu, szaliki, koszulki), spodnie ciemne, twarz i włosy bez zmian. aKafel = numer osoby w atlasie. */
 let _matKib: THREE.MeshLambertMaterial | null = null;
+/** Ruch kibiców liczony w shaderze (wstawanie przy akcji, skoki po golu, młyn) — wspólne uniformy czasu i emocji. */
+const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 } };
 function materialKibica(): THREE.MeshLambertMaterial {
   if (_matKib) return _matKib;
   const ld = new THREE.TextureLoader();
@@ -219,8 +228,15 @@ function materialKibica(): THREE.MeshLambertMaterial {
   const maska = ld.load(KIBICE_MASKA);
   const m = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uMaska = { value: maska };
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel;")
+    sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; uniform float uCzas; uniform float uEmocje;")
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+// siedzi / wstaje (każdy z innym progiem), skacze przy golu; młyn (aProg < 0) stoi i skacze cały mecz
+float mlyn = aProg < 0.0 ? 1.0 : 0.0;
+float wstal = max(mlyn, step(abs(aProg), min(1.0, uEmocje * 1.7) - 0.0001));
+float hK = mix(0.66, 1.0, wstal), fz = abs(aProg) * 37.0;
+float skok = mlyn * max(0.0, sin(uCzas * 6.5 + fz)) * 0.28 + wstal * step(0.6, uEmocje) * max(0.0, sin(uCzas * 9.0 + fz * 1.7)) * 0.45 * uEmocje;
+transformed.y = transformed.y * hK - (1.0 - hK) * 0.45 + skok;`)
       .replace("#include <uv_vertex>", `#include <uv_vertex>\nfloat kx = mod(aKafel, ${KIBICE_KOL}.0), ky = floor(aKafel / ${KIBICE_KOL}.0);\nfloat ux = aKafel >= 1000.0 ? 1.0 - vMapUv.x : vMapUv.x; kx = mod(mod(aKafel, 1000.0), ${KIBICE_KOL}.0); ky = floor(mod(aKafel, 1000.0) / ${KIBICE_KOL}.0);\nvMapUv = vec2((ux + kx) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0);`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska;")
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
@@ -277,10 +293,12 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const siatki: THREE.Mesh[] = [];
   for (const st of [-1, 1] as const) { const b = bramka(st, !nisko || r() < 0.4); grupa.add(b); b.traverse((x) => { if (x.name === "siatka") siatki.push(x as THREE.Mesh); }); }
   // chorągiewki rożne
+  const choragiewkiRozne: THREE.Mesh[] = [];
   for (const x of [-DL / 2, DL / 2]) for (const z of [-SZ / 2, SZ / 2]) {
     const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5), new THREE.MeshStandardMaterial({ color: 0xffffff }));
     kij.position.set(x, 0.75, z); grupa.add(kij);
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.32), new THREE.MeshStandardMaterial({ color: kol1, side: THREE.DoubleSide })); fl.position.set(x + 0.22, 1.35, z); grupa.add(fl);
+    const gFl = new THREE.PlaneGeometry(0.45, 0.32); gFl.translate(Math.sign(x) * 0.22, 0, 0); // płachta na zewnątrz boiska, obrót wokół drzewca
+    const fl = new THREE.Mesh(gFl, new THREE.MeshStandardMaterial({ color: kol1, side: THREE.DoubleSide })); fl.position.set(x, 1.35, z); grupa.add(fl); choragiewkiRozne.push(fl);
   }
   // ławki rezerwowych + strefa techniczna
   for (const sx of [-1, 1]) {
@@ -404,13 +422,27 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       // szaliki: ok. 35% kibiców (w młynie 70%) — cienki pasek w barwach klubu, unoszony nad głowę i wymachiwany
       let sx = 0, cnt = 0; for (let i = 0; i < n; i++) { sx += baza[i * 3]; cnt++; } const srX = cnt ? sx / cnt : 0;
       const mlyn = Math.abs(srX) > DL / 2 - 2 && srX < 0;
+      gK.setAttribute("aProg", new THREE.InstancedBufferAttribute(Float32Array.from(prog, (p) => (mlyn ? -(0.01 + p) : p)), 1));
       const ileSz = Math.round(n * (mlyn ? 0.7 : 0.35)); const szalIdx = new Int32Array(ileSz);
       for (let i = 0; i < ileSz; i++) szalIdx[i] = Math.floor(r() * n);
       let szal: THREE.InstancedMesh | undefined;
       if (ileSz && !o.lekka) {
-        szal = new THREE.InstancedMesh(new THREE.BoxGeometry(0.95, 0.12, 0.02), new THREE.MeshBasicMaterial({ color: kol1 }), ileSz);
-        for (let i = 0; i < ileSz; i++) { szal.setColorAt(i, col.set(i % 2 ? kol1 : kol2)); mtx.makeScale(0, 0, 0); szal.setMatrixAt(i, mtx); }
-        szal.frustumCulled = false; if (ukryj) szal.onBeforeRender = (_r, _s, cam) => { szal!.count = ukryj(cam) === 0 ? ileSz : 0; }; // trybuna przy kamerze schowana → bez „latających” szalików
+        const gSz = new THREE.BoxGeometry(0.95, 0.12, 0.02), mSz = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        gSz.setAttribute("aFaza", new THREE.InstancedBufferAttribute(Float32Array.from({ length: ileSz }, (_, j) => j * 0.9), 1));
+        mSz.onBeforeCompile = (sh) => { // wymachiwanie szalikiem nad głową — w shaderze (bez przeliczania macierzy na CPU)
+          sh.uniforms.uCzas = U_KIB.uCzas;
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aFaza; uniform float uCzas;")
+            .replace("#include <begin_vertex>", `#include <begin_vertex>
+float kat = sin(uCzas * ${mlyn ? "5.0" : "8.0"} + aFaza) * 0.6; float ck = cos(kat), sk = sin(kat);
+transformed.xy = vec2(ck * transformed.x - sk * transformed.y, sk * transformed.x + ck * transformed.y);
+transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
+        };
+        mSz.customProgramCacheKey = () => "szalik" + (mlyn ? "M" : "");
+        szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
+        for (let i = 0; i < ileSz; i++) { szal.setColorAt(i, col.set(i % 2 ? kol1 : kol2)); const b = szalIdx[i];
+          v.set(baza[b * 3], baza[b * 3 + 1] + 0.95, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
+        szal.visible = mlyn;
+        szal.frustumCulled = false; if (ukryj) { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { sz0.count = ukryj(cam) === 0 ? ileSz : 0; }; } // trybuna przy kamerze schowana → bez „latających” szalików
         grupa.add(szal);
       }
       grupyKibicow.push({ im, baza, prog, mlyn, szal, szalIdx, yaw });
@@ -500,43 +532,17 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
     const kop = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 2.4), zolty); kop.position.set(-8, 1.2, 4); bud.add(kop);
     bud.position.set(pos[0], 0, pos[1]); grupa.add(bud);
   }
-  const mtx = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1);
-  let klatka = 0, ostE = -1;
-  const v2 = new THREE.Vector3(), sc2 = new THREE.Vector3(), q2 = new THREE.Quaternion(), eul = new THREE.Euler(), m2 = new THREE.Matrix4();
+  // obiekty animowane zebrane raz (było: traverse całego stadionu w każdej klatce)
+  const dzwigi: THREE.Object3D[] = [], robotnicy: THREE.Object3D[] = [];
+  grupa.traverse((x) => { if (x.name === "wysiegnik") dzwigi.push(x); if (x.name === "robotnik") robotnicy.push(x); });
   const aktualizuj = (t: number, emocje: number) => {
-    // kibice: siedzą; przy groźnej akcji wstają (każdy z innym progiem), przy golu skaczą; młyn stoi i skacze cały mecz;
-    // szaliki unoszone nad głowy i wymachiwane. Aktualizacja co 2. klatkę (wydajność), a w spokoju tylko po zmianie emocji.
-    klatka++;
-    const spokoj = emocje < 0.03 && Math.abs(emocje - ostE) < 0.01;
-    if (!(spokoj && !grupyKibicow.some((g) => g.mlyn)) && klatka % 2 === 0) {
-      ostE = emocje;
-      const stoj = Math.min(1, emocje * 1.7);
-      for (const g of grupyKibicow) {
-        const { im, baza, prog, mlyn, yaw } = g; const n = baza.length / 3;
-        if (spokoj && !mlyn) continue;
-        for (let i = 0; i < n; i++) {
-          const wstal = mlyn || stoj > prog[i];
-          const h = wstal ? 1 : 0.66;
-          const skok = (mlyn ? Math.max(0, Math.sin(t * 6.5 + (i % 7) * 0.4)) * 0.28 : 0) + (wstal && emocje > 0.6 ? Math.max(0, Math.sin(t * 9 + i * 1.7)) * 0.45 * emocje : 0);
-          v2.set(baza[i * 3], baza[i * 3 + 1] - (1 - h) * 0.45 + skok, baza[i * 3 + 2]); sc2.set(1, h, 1);
-          q2.setFromAxisAngle(OS_Y, yaw[i]); m2.compose(v2, q2, sc2); im.setMatrixAt(i, m2);
-        }
-        im.instanceMatrix.needsUpdate = true;
-        if (g.szal && g.szalIdx) {
-          const pokaz = mlyn || emocje > 0.35;
-          for (let j = 0; j < g.szalIdx.length; j++) {
-            const i = g.szalIdx[j];
-            if (!pokaz) { m2.makeScale(0, 0, 0); g.szal.setMatrixAt(j, m2); continue; }
-            const kat = Math.sin(t * (mlyn ? 5 : 8) + j * 0.9) * 0.6; // wymachiwanie
-            v2.set(baza[i * 3], baza[i * 3 + 1] + 0.95 + Math.abs(Math.sin(t * 4 + j)) * 0.15, baza[i * 3 + 2]);
-            eul.set(0, Math.atan2(-baza[i * 3], -baza[i * 3 + 2]), kat); q2.setFromEuler(eul); sc2.set(1, 1, 1);
-            m2.compose(v2, q2, sc2); g.szal.setMatrixAt(j, m2);
-          }
-          g.szal.instanceMatrix.needsUpdate = true;
-        }
-      }
-    }
-    grupa.traverse((x) => { if (x.name === "wysiegnik") x.rotation.y = Math.sin(t * 0.15) * 0.6; if (x.name === "robotnik") x.position.y = Math.abs(Math.sin(t * 3 + x.id)) * 0.08; });
+    // kibice: siedzą; przy groźnej akcji wstają (każdy z innym progiem), przy golu skaczą; młyn stoi i skacze cały mecz —
+    // wszystko w shaderze (uniform czasu i emocji); na CPU tylko widoczność szalików
+    U_KIB.uCzas.value = t; U_KIB.uEmocje.value = emocje;
+    for (const g of grupyKibicow) if (g.szal) g.szal.visible = g.mlyn || emocje > 0.35;
+    for (const x of dzwigi) x.rotation.y = Math.sin(t * 0.15) * 0.6;
+    for (const x of robotnicy) x.position.y = Math.abs(Math.sin(t * 3 + x.id)) * 0.08;
+    for (const f of choragiewkiRozne) f.rotation.y = Math.sin(t * 2.2 + f.position.z) * 0.25; // chorągiewki rożne na wietrze
   };
   return { grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy };
 }

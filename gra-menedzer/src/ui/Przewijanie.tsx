@@ -50,12 +50,12 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }}>
-        <View style={{ maxHeight: "92%", backgroundColor: K.tlo, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: K.akcent }}>
+      <View style={st.zaslona}>
+        <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
             <View style={[st.wiersz, { justifyContent: "space-between" }]}>
               <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 18, fontFamily: CZCIONKA }}>⏩ Przewiń kalendarz</Text>
-              <Pressable onPress={onClose} hitSlop={10}><Text style={{ color: K.szary, fontSize: 22, fontWeight: "900" }}>✕</Text></Pressable>
+              <Pressable onPress={onClose} hitSlop={6} accessibilityLabel="Zamknij" style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text></Pressable>
             </View>
             <Text style={[st.maly, { marginTop: 2 }]}>Dziś: {NAZWY_DNI[dzis.getDay()]} {fmtData(dzis)}. Każdy dzień wykonuje się normalnie (treningi z planu, regeneracja, negocjacje, budowy) — tylko szybciej.</Text>
 
@@ -71,8 +71,8 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
                 {wynik.wiadomosci.length > 0 && <Text style={[st.naglowek, { marginTop: 10 }]}>📰 Najważniejsze wiadomości</Text>}
                 {wynik.wiadomosci.map((t, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {t}</Text>)}
                 <View style={[st.wiersz, { gap: 8, marginTop: 14 }]}>
-                  <Pressable style={[st.przyciskMaly, { flex: 1, justifyContent: "center" }]} onPress={() => setWynik(null)}><Text style={st.przyciskMalyTekst}>⏩ Przewiń dalej</Text></Pressable>
-                  <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0 }]} onPress={onClose}><Text style={st.przyciskTekst}>Gotowe</Text></Pressable>
+                  <Pressable style={[st.przyciskMaly, { flex: 1, minHeight: 50, marginBottom: 0, alignItems: "center", justifyContent: "center" }]} onPress={() => setWynik(null)}><Text style={st.przyciskMalyTekst}>⏩ Przewiń dalej</Text></Pressable>
+                  <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, paddingVertical: 0, justifyContent: "center" }]} onPress={onClose}><Text style={st.przyciskTekst}>Gotowe</Text></Pressable>
                 </View>
               </View>
             ) : (

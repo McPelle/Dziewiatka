@@ -500,7 +500,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     let emD = 0, emG = 0, czas = 0, czasGry = 0, rezyser: Kamera = "tv", rezT = 0, zblizenieT = 0;
     let przebitka: { typ: "sedzia" | "lawka"; t: number; sd?: "dom" | "gosc" } | null = null;
     // powtórka na żądanie (przycisk / skróty): zapamiętany stan meczu, przywracany po odtworzeniu
-    let powtAkcji: { segs: Seg[]; si: number; czeka: boolean; koniec: boolean; b: THREE.Vector3; konT: number } | null = null, ostPowtId = -1;
+    let powtAkcji: { segs: Seg[]; si: number; czeka: boolean; koniec: boolean; b: THREE.Vector3; konT: number; nowa?: boolean } | null = null, ostPowtId = -1;
     const camPoz = new THREE.Vector3(0, 30, SZ / 2 + 50), camCel = new THREE.Vector3(), celKamery = new THREE.Vector3();
     // ——— nagranie do powtórki: bufor kołowy (próbki co ≥1/40 s czasu gry, ze znacznikiem czasu; tylko piłka i zawodnicy na boisku) ———
     const NAGR = 260, NAGR_P = 24, nagrBuf = new Float32Array(NAGR * (4 + NAGR_P * 3)), nagrIds: (string[] | null)[] = new Array(NAGR).fill(null);
@@ -607,7 +607,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       if (stan.current.wersja !== wersjaRef.current) {
         stan.current.wersja = wersjaRef.current;
         if (m.polowa !== ostPolowa) { ostPolowa = m.polowa; rozstawienie(); } // zmiana stron po przerwie / w dogrywce
-        if (!powtAkcji) nowaSekwencja();
+        if (!powtAkcji) nowaSekwencja(); else powtAkcji.nowa = true; // nowa minuta w trakcie powtórki — odegramy ją po powrocie
         if (ukladWersja !== wersjaRef.current) { ukladCache = sloty(); ukladWersja = wersjaRef.current; nagrLista = ukladCache.map((u) => u.id); }
       }
       // powtórka akcji na żądanie — bez gwizdka, celebracji, trybun i bez rozgrywania kolejnej minuty
@@ -786,7 +786,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         }
       }
       // koniec powtórki na żądanie → powrót do stanu meczu (bez rozgrywania minuty)
-      if (powtAkcji && czekaNaKrok) { powtAkcji.konT += dt; if (powtAkcji.konT > 1.5) { segs = powtAkcji.segs; si = powtAkcji.si; czekaNaKrok = powtAkcji.czeka; koniecSeg = powtAkcji.koniec; pilka.position.copy(powtAkcji.b); for (const n of stad.siatki) n.scale.x = 1; powtAkcji = null; if (czekaNaKrok && !m.koniec && segs.length && si >= segs.length) { /* minuta już zakończona — czeka na krok z UI */ } } }
+      if (powtAkcji && czekaNaKrok) { powtAkcji.konT += dt; if (powtAkcji.konT > 1.5) { const pa0 = powtAkcji; powtAkcji = null; for (const n of stad.siatki) n.scale.x = 1;
+        pilka.position.copy(pa0.b);
+        if (pa0.nowa) nowaSekwencja(); else { segs = pa0.segs; si = pa0.si; czekaNaKrok = pa0.czeka; koniecSeg = pa0.koniec; } } }
       // ——— zawodnicy: cele i ruch ———
       if (powtorka <= 0 && celebracja <= 0 && wyjscie <= 0) {
         const bx = pilka.position.x, bz = pilka.position.z, k = kierStron();

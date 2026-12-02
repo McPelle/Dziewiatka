@@ -14,6 +14,7 @@ import { GaleriaZdjec } from "./ZdjecieDruzyny";
 import { AlbumKart } from "./AlbumKart";
 import { WydzialGier } from "./WydzialGier";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { ProfilZawodnika } from "./ProfilZawodnika";
 import type { StanGry } from "../engine/types";
 import { ZapiszGre } from "./ZapiszGre";
 import { liczbaGlosow } from "./three/glos";
@@ -67,6 +68,10 @@ const KOLOR_GRUPY: Record<string, string> = { "Zespół": "#1ee68f", "Klub": "#f
 export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [otw, setOtw] = useState<string | null>(null);
   const [oknoZapisu, setOknoZapisu] = useState(false);
+  const [profil, setProfil] = useState<string | null>(null);
+  // baner informacji zwrotnej w motywie (zamiast blokującego window.alert)
+  const [info, setInfo] = useState<{ t: string; blad?: boolean } | null>(null);
+  const pokazInfo = (t: string, blad?: boolean) => { setInfo({ t, blad }); setTimeout(() => setInfo((x) => (x?.t === t ? null : x)), 3500); };
   const zamknij = () => setOtw(null);
 
   // Ekran pełnoekranowy dla widoków typu „inline" (Sponsorzy, Stroje, Puchar) z paskiem powrotu.
@@ -97,24 +102,16 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <Text style={st.tytul}>Centrum klubu</Text>
           <Text style={[st.maly, { marginTop: 3 }]}>{klub.nazwa} — wszystkie działy w jednym miejscu.</Text>
         </View>
-        {Platform.OS === "web" && <UstawieniaGrafiki />}
-        <Osiagniecia s={s} odswiez={odswiez} />
-        <MapaWojewodztwa s={s} />
-        <WydzialGier s={s} odswiez={odswiez} />
-        <SerwisKraj s={s} />
-        <DniKlubu s={s} odswiez={odswiez} />
-        <PrasaKibice s={s} />
-        <Reprezentacja s={s} />
         <View style={{ flexDirection: "row", gap: 8, marginHorizontal: 12, marginTop: 10 }}>
           <Pressable
             onPress={async () => {
-              try { const m = await zapiszSlot(s); const t = `⚡ Zapisano: ${m.nazwa} · sezon ${m.sezon}`; if (Platform.OS === "web") window.alert(t); }
-              catch (e) { if (Platform.OS === "web") window.alert(e instanceof Error ? e.message : "Nie udało się zapisać."); }
+              try { const m = await zapiszSlot(s); pokazInfo(`✓ Zapisano: ${m.nazwa} · sezon ${m.sezon}`); }
+              catch (e) { pokazInfo(e instanceof Error ? e.message : "Nie udało się zapisać.", true); }
             }}
-            style={({ pressed }) => [{ flex: 1, backgroundColor: K.akcent2, borderRadius: 14, paddingVertical: 14, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.9 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(180deg, #8ff0b4 0%, #3fd47f 55%, #239a55 100%)", boxShadow: "0 4px 0 #17703c, 0 10px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.6)", transform: pressed ? "translateY(3px)" : "none" }) }]}
+            style={({ pressed }) => [st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, borderColor: "rgba(255,206,71,0.55)", opacity: pressed ? 0.9 : 1 }]}
           >
-            <Text style={{ color: "#0c2a18", fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>⚡ Szybki zapis</Text>
-            <Text style={{ color: "#0c2a18", fontSize: 10.5, fontFamily: CZCIONKA }}>{s.slotId ? "nadpisuje zapis tej kariery" : "tworzy zapis tej kariery"}</Text>
+            <Text style={st.przyciskDrugiTekst}>⚡ Szybki zapis</Text>
+            <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", fontFamily: CZCIONKA }}>{s.slotId ? "nadpisuje zapis tej kariery" : "tworzy zapis tej kariery"}</Text>
           </Pressable>
           <Pressable
             onPress={() => setOknoZapisu(true)}
@@ -124,6 +121,9 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             <Text style={{ color: K.naZlocie, fontSize: 10.5, fontFamily: CZCIONKA }}>wybierz slot / nowy / plik</Text>
           </Pressable>
         </View>
+        {info && <View style={{ marginHorizontal: 12, marginTop: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: info.blad ? K.czerwony : K.zielony, backgroundColor: info.blad ? "rgba(255,100,112,0.12)" : "rgba(63,212,127,0.12)" }}>
+          <Text style={[st.maly, { color: info.blad ? K.czerwony : K.zielony, fontWeight: "700" }]}>{info.t}</Text>
+        </View>}
         <ZapiszGre s={s} otwarte={oknoZapisu} onClose={() => setOknoZapisu(false)} />
         {GRUPY.map((grupa) => (
           <View key={grupa} style={{ marginTop: 14 }}>
@@ -136,7 +136,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                     style={({ pressed }) => [{
                       backgroundColor: K.karta, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: K.linia, borderTopWidth: 3, borderTopColor: KOLOR_GRUPY[grupa] ?? K.akcent2,
                       opacity: pressed ? 0.9 : 1, minHeight: 112, ...cien,
-                      ...web({ backgroundColor: "rgba(16,27,42,0.72)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)", transform: pressed ? "translateY(3px)" : "none", transition: "transform 80ms, box-shadow 80ms" }),
+                      ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)", transform: pressed ? "translateY(3px)" : "none", transition: "transform 80ms, box-shadow 80ms" }),
                     }]}
                   >
                     <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna, alignItems: "center", justifyContent: "center", marginBottom: 10, ...web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 10px rgba(255,206,71,0.12)" }) }}>
@@ -150,8 +150,18 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             </View>
           </View>
         ))}
+        {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}
+        <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 18, marginBottom: 0 }]}>Klub i otoczenie</Text>
+        <Osiagniecia s={s} odswiez={odswiez} />
+        <MapaWojewodztwa s={s} />
+        <WydzialGier s={s} odswiez={odswiez} />
+        <SerwisKraj s={s} />
+        <DniKlubu s={s} odswiez={odswiez} />
+        <PrasaKibice s={s} />
+        <Reprezentacja s={s} />
+        {Platform.OS === "web" && <UstawieniaGrafiki />}
         <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 20, opacity: 0.7, fontFamily: CZCIONKA }}>
-          Menedżer Piłkarski · wersja beta
+          Dziewiątka · wersja beta
         </Text>
       </ScrollView>
 
@@ -161,7 +171,8 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Muzeum s={s} widoczny={otw === "muzeum"} onClose={zamknij} odswiez={odswiez} />
       <GaleriaZdjec s={s} widoczny={otw === "zdjecia"} onClose={zamknij} odswiez={odswiez} />
       <Sztab s={s} widoczny={otw === "sztab"} onClose={zamknij} odswiez={odswiez} />
-      <Trening s={s} widoczny={otw === "trening"} onClose={zamknij} odswiez={odswiez} />
+      <Trening s={s} widoczny={otw === "trening"} onClose={zamknij} odswiez={odswiez} otworzProfil={(id) => { setOtw(null); setProfil(id); }} />
+      <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => { setProfil(null); setOtw("trening"); }} odswiez={odswiez} />
       <Akademia s={s} widoczny={otw === "akademia"} onClose={zamknij} odswiez={odswiez} />
       <KarieraTrenera s={s} widoczny={otw === "kariera"} onClose={zamknij} odswiez={odswiez} />
       <WidokKlubu s={s} klubId={otw === "klub" ? s.mojKlub : null} onClose={zamknij} odswiez={odswiez} />

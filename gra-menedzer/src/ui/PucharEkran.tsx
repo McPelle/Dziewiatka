@@ -1,3 +1,6 @@
+import { odm } from "../engine/losuj";
+import { potwierdz } from "./okna";
+import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { drabinkaEuropy, NAZWA_ROZGRYWEK } from "../engine/europa";
@@ -130,9 +133,9 @@ function Drabinka({ s }: { s: StanGry }) {
               </Text>
               {wpis ? (
                 <View style={[st.wiersz, { gap: 6, marginTop: 1 }]}>
-                  <Herb klub={s.kluby[wpis.przeciwnik]} rozmiar={16} />
+                  {s.kluby[wpis.przeciwnik] ? <Herb klub={s.kluby[wpis.przeciwnik]} rozmiar={16} /> : null}
                   <Text style={[st.maly, { color: wpis.awans ? K.zielony : K.czerwony }]} numberOfLines={1}>
-                    {wpis.uSiebie ? "" : "@ "}{s.kluby[wpis.przeciwnik].nazwa} · {wpis.wynik} {wpis.awans ? "✓" : "✗"}
+                    {wpis.uSiebie ? "" : "@ "}{s.kluby[wpis.przeciwnik]?.nazwa ?? "?"} · {wpis.wynik} {wpis.awans ? "✓" : "✗"}
                   </Text>
                 </View>
               ) : jestBiezaca ? (
@@ -182,7 +185,7 @@ function PelnaDrabinka({ s }: { s: StanGry }) {
           <View key={i} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 6 }}>
             <Pressable onPress={() => setOtwarta(otwarta === i ? null : i)}>
               <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]}>{otwarta === i ? "▾" : "▸"} {h.nazwa}</Text>
-              <Text style={st.maly}>{h.pary.length} {h.pary.length === 1 ? "mecz" : h.pary.length < 5 ? "mecze" : "meczów"}{moja ? ` · nasz mecz: ${nazwaKlubu(moja.dom)} ${moja.wynik} ${nazwaKlubu(moja.gosc)}` : ""}</Text>
+              <Text style={st.maly}>{h.pary.length} {odm(h.pary.length, "mecz", "mecze", "meczów")}{moja ? ` · nasz mecz: ${nazwaKlubu(moja.dom)} ${moja.wynik} ${nazwaKlubu(moja.gosc)}` : ""}</Text>
             </Pressable>
             {otwarta === i && h.pary.map((x, j) => {
               const nasz = x.dom === s.mojKlub || x.gosc === s.mojKlub;
@@ -266,7 +269,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
               <Text style={st.maly}>• Remis: {r.dogI ? "dogrywka 2×15, potem karne" : "od razu rzuty karne"} w etapie I; w etapie II {r.dogIIod >= 99 ? "od razu karne" : r.dogIIod === 0 ? "dogrywka i karne" : `dogrywka od rundy „${r.rundyII[r.dogIIod]}”`}. Gospodarz — drużyna z niższej klasy.</Text>
               {kl && <Text style={st.maly}>• Twoja klasa: {nazwa(kl)} — {r.obow.includes(kl) ? "udział obowiązkowy" : "udział dobrowolny"}.</Text>}
               {moznaWycofacZgloszenie(s) && (
-                <Pressable onPress={() => { wycofajZgloszenie(s); odswiez?.(); }} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}>
+                <Pressable onPress={() => potwierdz("Wycofać zgłoszenie do pucharu? Drużyna nie zagra w tej edycji.", () => { wycofajZgloszenie(s); odswiez?.(); }, "Wycofaj")} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start", minHeight: 40, justifyContent: "center", borderColor: K.czerwony }]}>
                   <Text style={st.przyciskMalyTekst}>Wycofaj zgłoszenie (przed pierwszym meczem)</Text>
                 </Pressable>
               )}
@@ -290,7 +293,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={st.maly}>{p.ostatniMecz ? "Ostatni rywal" : "Rywal"}</Text>
             <Text style={st.tekst}>{s.kluby[p.przeciwnik].nazwa}</Text>
-            <Text style={st.maly}>{s.kluby[p.przeciwnik].pozaLiga ? "drużyna spoza lig" : s.ligi[s.kluby[p.przeciwnik].poziom - 1]?.nazwa}</Text>
+            <Text style={st.maly}>{s.kluby[p.przeciwnik].pozaLiga ? "drużyna spoza lig" : nazwaLigi(s.ligi[s.kluby[p.przeciwnik].poziom - 1]?.nazwa)}</Text>
           </View>
         </View>
       )}
@@ -302,8 +305,8 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
 
       <View style={st.karta}>
         <Text style={st.naglowek}>Jak to działa</Text>
-        <Text style={st.maly}>• Rundy pucharu rozgrywają się co kilka kolejek (razem z „Rozegraj kolejkę").</Text>
-        <Text style={st.maly}>• Jeden mecz, remis → rzuty karne. Przegrana = koniec w tym sezonie.</Text>
+        <Text style={st.maly}>• Rundy pucharu rozgrywają się co kilka kolejek — mecz pucharowy pojawia się w kalendarzu i rozgrywasz go przyciskiem „Dalej” (albo na żywo).</Text>
+        <Text style={st.maly}>• Jeden mecz; przy remisie dogrywka 2×15 i/lub rzuty karne — zgodnie z regulaminem danego etapu (wyżej). Przegrana = koniec w tym sezonie.</Text>
         <Text style={st.maly}>• Za każdą rundę jest premia; główny Puchar Polski płaci znacznie więcej.</Text>
       </View>
     </ScrollView>

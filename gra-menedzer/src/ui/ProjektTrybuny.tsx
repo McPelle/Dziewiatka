@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { K, st } from "./styl";
-import { zl, liczba } from "./format";
+import { dec, zl, liczba } from "./format";
 import { wariantyRozbudowy } from "../engine/sezon";
 import { bladLicencyjny, domyslnyProjekt, KOLORY, NAZWY, napisWzoru, wplywProjektu, type ProjektTrybuny, type Trybuna } from "../engine/projektTrybuny";
 import type { StanGry } from "../engine/types";
@@ -99,7 +99,7 @@ export function ProjektTrybunyModal({ s, wariant, onAnuluj, onOglos }: { s: Stan
             <Text style={[st.maly, { marginTop: 10, fontWeight: "800", color: K.tekst }]}>Nazwa trybuny (opcjonalnie)</Text>
             <TextInput style={[st.input, { marginTop: 4 }]} value={p.nazwa ?? ""} onChangeText={(t) => ust({ nazwa: t.slice(0, 40) })} placeholder="np. imienia legendy klubu" placeholderTextColor={K.szary} />
             <View style={{ marginTop: 10, padding: 8, backgroundColor: K.karta2, borderRadius: 8 }}>
-              <Text style={st.tekst}>Szacunkowy koszt: {zl(Math.round((w?.koszt ?? 0) * wp.koszt / 100) * 100)} · czas budowy ×{wp.dni.toFixed(2)}</Text>
+              <Text style={st.tekst}>Szacunkowy koszt: {zl(Math.round((w?.koszt ?? 0) * wp.koszt / 100) * 100)} · czas budowy ×{dec(wp.dni, 2)}</Text>
               <Text style={st.maly}>Frekwencja +{Math.round(wp.frek * 100)}% · przychody +{Math.round(wp.przychod * 100)}% · prestiż {wp.renoma > 0.005 ? "duży" : wp.renoma > 0 ? "średni" : "mały"}</Text>
               {wp.uwagi.map((u, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {u}</Text>)}
               {bl && <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>⚠ {bl}</Text>}

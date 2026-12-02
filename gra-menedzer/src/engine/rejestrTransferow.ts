@@ -94,7 +94,7 @@ export function wpisyTransferow(s: StanGry): WpisTransferu[] {
 
 export function zapiszTransfer(s: StanGry, z: Zawodnik | undefined, od: string | undefined, doK: string | undefined, t: TypTransferu, k?: number): void {
   if (!z) return;
-  const n = s.ligi?.[0]?.terminarz?.length ?? 34;
+  const mk = s.kluby?.[s.mojKlub]; const n = s.ligi?.[(mk?.poziom ?? 1) - 1]?.terminarz?.length ?? s.ligi?.[0]?.terminarz?.length ?? 34; // SIL-025: kolejki ligi gracza (wg nich biegnie s.kolejka)
   const o: "L" | "Z" = s.okres?.rodzaj === "zima" || (!s.okres && s.kolejka > 0 && s.kolejka >= Math.floor(n / 2) && !s.koniecSezonu) ? "Z" : "L";
   const d = s.okres ? "okres przygotowawczy" : s.koniecSezonu ? "po sezonie" : `${Math.min(n, s.kolejka + 1)}. kolejka`;
   dopisz(s, rej(s), { s: s.sezon, o, d, z: z.id, n: `${z.imie} ${z.nazwisko}`, p: z.poz, w: z.wiek, u: Math.floor(z.umiej), od, do: doK, t, k });

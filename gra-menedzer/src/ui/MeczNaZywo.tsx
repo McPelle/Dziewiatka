@@ -15,7 +15,7 @@ import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import { CZCIONKA, K, st, G, web } from "./styl";
 import { dobierzStroje, dostepneStroje, kity, type Kit } from "./strojeDane";
-import { Mecz3D, type Kamera, type Ustawienia3D } from "./three/Mecz3D";
+import { Mecz3D, type Kamera, type PowtorkaAkcji, type Ustawienia3D } from "./three/Mecz3D";
 import { Szatnia3D } from "./three/Szatnia3D";
 import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
@@ -146,6 +146,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   const [tylkoAkcje, setTylkoAkcje] = useState(false);
   const [autoPauza, setAutoPauza] = useState(true);
   const [powt, setPowt] = useState(false);
+  const [powtAkcji, setPowtAkcji] = useState<PowtorkaAkcji | null>(null); // powtórka na żądanie (bez rozgrywania minuty)
   const [bez3D, setBez3D] = useState(Platform.OS !== "web");
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
@@ -263,7 +264,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {/* obraz meczu */}
           <View>
             {!bez3D ? (
-              <Mecz3D key={wyborStroju.join("-")} s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} />
+              <Mecz3D key={wyborStroju.join("-")} s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
             ) : <Boisko2D s={s} m={m} />}
             {(() => {
               const k = m.kartki[m.kartki.length - 1], z = m.zmianyLog[m.zmianyLog.length - 1];
@@ -316,7 +317,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
             </View>
           )}
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
-            {!bez3D && !m.koniec && (m.skroty ?? []).some((k) => k.gol) && <Btn t="🔁 Powtórka gola" on={() => { const g = [...(m.skroty ?? [])].reverse().find((k) => k.gol)!; m.sekwencja = g.sek.map((p) => ({ ...p })); setKamera("obrot"); setKom(`🔁 Powtórka (${g.min}) — przeciągnij obraz, by obrócić kamerę. ${g.tekst}`); graj(0.25); setWersja((w) => w + 1); }} />}
+            {!bez3D && !m.koniec && (m.skroty ?? []).some((k) => k.gol) && <Btn t="🔁 Powtórka gola" on={() => { const g = [...(m.skroty ?? [])].reverse().find((k) => k.gol)!; setPowtAkcji({ sek: g.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera("obrot"); setKom(`🔁 Powtórka (${g.min}) — przeciągnij obraz, by obrócić kamerę. ${g.tekst}`); graj(0.25); }} />}
           </View>
           {!bez3D && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 2 }} contentContainerStyle={{ gap: 6, paddingRight: 10 }}>{KAMERY.map(([k, t]) => <Btn key={k} t={t} on={() => setKamera(k)} akt={kamera === k} />)}</ScrollView>}
           <View style={[st.wiersz, { flexWrap: "wrap" }]}>
@@ -410,7 +411,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {m.koniec && !bez3D && (m.skroty ?? []).length > 0 && (
             <View style={{ marginTop: 6 }}>
               <Text style={[st.maly, { fontWeight: "800" }]}>📽 Skróty meczu — odtwórz w 3D (kamera zza bramki)</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(m.skroty ?? []).map((k, i) => <Btn key={i} t={`${k.gol ? "⚽" : "🔥"} ${k.min}`} on={() => { m.sekwencja = k.sek.map((p) => ({ ...p })); setKamera(i % 2 ? "blisko" : "bramka"); setKom(k.tekst); setWersja((w) => w + 1); }} />)}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(m.skroty ?? []).map((k, i) => <Btn key={i} t={`${k.gol ? "⚽" : "🔥"} ${k.min}`} on={() => { setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera(i % 2 ? "blisko" : "bramka"); setKom(k.tekst); if (predkosc <= 0) setPredkosc(1); }} />)}</View>
             </View>)}
           {m.koniec ? (
             <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); zamilknij(); usunZapisMeczu(); onKoniec(m); }}><Text style={st.przyciskTekst}>✅ Zakończ i zapisz wynik ({m.gd}:{m.gg})</Text></Pressable>

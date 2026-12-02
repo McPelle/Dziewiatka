@@ -23,7 +23,7 @@ function strojeBramkarza(nazwa: string, dom: string, wyj: string): Kit[] {
   for (let i = 0; wybrane.length < 3 && i < lista.length * 2; i++) { const c = lista[(h + i * 5) % lista.length]; if (!wybrane.some((w) => w[0] === c[0] || roznicaKolorow(w[0], c[0]) < 120)) wybrane.push(c); }
   while (wybrane.length < 3) wybrane.push(PALETA_BR[(h + wybrane.length * 3) % PALETA_BR.length]);
   const wz: Wzor[] = ["rekaw", "jednolity", "rekaw"];
-  const gen: Kit[] = wybrane.map(([b, d], i) => ({ baza: b, dodatek: d, wzor: ((h >> (i + 1)) % 3 === 0 ? "jednolity" : wz[i]), nazwa: nazwy[i] }));
+  const gen: Kit[] = wybrane.map(([b, d], i) => ({ baza: b, dodatek: d, wzor: ((h >>> (i + 1)) % 3 === 0 ? "jednolity" : wz[i]), nazwa: nazwy[i] }));
   if (!real?.length) return gen;
   // prawdziwe komplety najpierw; brakujące uzupełnia generator (kolor wyraźnie inny niż prawdziwe)
   const wynik: Kit[] = real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa }));

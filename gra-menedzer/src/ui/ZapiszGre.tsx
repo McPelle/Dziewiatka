@@ -58,7 +58,7 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
             )}
             {lista.filter((m) => m.id !== s.slotId).map((m) => (
               <Pressable key={m.id} disabled={trwa}
-                onPress={() => potwierdz(`Nadpisać zapis „${m.nazwa}" (sezon ${m.sezon}, ${kiedyTekst(m.kiedy)})? Tamten stan gry zostanie zastąpiony.`, () => zapisz({ id: m.id }))}
+                onPress={() => potwierdz(`Nadpisać zapis „${m.nazwa}” (sezon ${m.sezon}, ${kiedyTekst(m.kiedy)})? Tamten stan gry zostanie zastąpiony.`, () => zapisz({ id: m.id }))}
                 style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: K.tekst, fontWeight: "800", fontFamily: CZCIONKA }}>{m.nazwa}</Text>
@@ -70,9 +70,9 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
             ))}
 
             {Platform.OS === "web" && (
-              <Pressable onPress={() => { const b = eksportujDoPliku(s); if (b) komunikat(b); }} style={[st.karta, { marginTop: 16 }]}>
+              <Pressable onPress={() => { const b = eksportujDoPliku(s); komunikat(b ?? `⬇ Plik zapisu „dziewiatka-…-sezon-${s.sezon}.json” został pobrany. Na iPhonie znajdziesz go w aplikacji Pliki → Pobrane; przeniesiesz go przez „Wczytaj grę → Importuj z pliku”.`); }} style={[st.karta, { marginTop: 16 }]}>
                 <Text style={{ color: K.niebieski, fontWeight: "900", fontFamily: CZCIONKA }}>⬇ Eksportuj do pliku</Text>
-                <Text style={st.maly}>Kopia zapasowa na dysk — przeniesiesz ją na inne urządzenie przez „Importuj z pliku".</Text>
+                <Text style={st.maly}>Kopia zapasowa na dysk — przeniesiesz ją na inne urządzenie przez „Importuj z pliku”.</Text>
               </Pressable>
             )}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>

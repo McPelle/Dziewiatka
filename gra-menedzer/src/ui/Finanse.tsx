@@ -29,10 +29,10 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <View style={[st.wiersz, { justifyContent: "space-between", marginBottom: 6 }]}>
               <Text style={st.tytul}>💰 Finanse</Text>
-              <Pressable onPress={onClose}><Text style={{ color: K.szary, fontSize: 22 }}>✕</Text></Pressable>
+              <Pressable onPress={onClose} hitSlop={6} accessibilityLabel="Zamknij finanse" style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text></Pressable>
             </View>
 
-            <View style={[st.karta, { marginBottom: 10 }]}>
+            <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
               <Text style={[st.maly, { marginBottom: 2 }]}>Stan konta</Text>
               <Text style={{ fontSize: 28, fontWeight: "900", letterSpacing: -0.5, color: k.kasa < 0 ? K.czerwony : K.zielony, ...web({ textShadow: `0 2px 0 rgba(0,0,0,0.6), 0 0 18px ${k.kasa < 0 ? "rgba(255,100,112,0.45)" : "rgba(63,212,127,0.45)"}` }) }}>{zl(k.kasa)}</Text>
               {k.karaPunktowa ? <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>⚖️ Kara PZPN: −{k.karaPunktowa} pkt w tym sezonie (za zadłużenie). Ureguluj finanse, by ją cofnąć.</Text> : null}
@@ -57,7 +57,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             <Text style={[st.naglowek, { marginTop: 14 }]}>Bilety i karnety</Text>
             {wiersz("Cena biletu", cena === 0.7 ? "Tani" : cena === 1.3 ? "Drożej" : cena === 1.6 ? "Premium" : "Normalny")}
             {wiersz("Karnety", karnety ? `${Math.round(karnety * 100)}% pojemności` : "Brak")}
-            <Text style={[st.maly, { marginTop: 6 }]}>Ceny biletów i karnety ustawiasz w: Klub → Widok klubu → „🎟 Bilety i karnety".</Text>
+            <Text style={[st.maly, { marginTop: 6 }]}>Ceny biletów i karnety ustawiasz w: Więcej → Mój klub (albo dotknij herbu na pulpicie) → „🎟 Bilety i karnety”.</Text>
           </ScrollView>
         </View>
       </View>

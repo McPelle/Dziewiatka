@@ -13,7 +13,7 @@ import { kulturaTrybun } from "./flagi";
 import { BILET, nadajNumery, noweId, nowyZawodnik } from "./swiat";
 import { wojKlubu, podokregKlubu } from "./regiony";
 import { odlegloscDrogowa, odlegloscMiast } from "../data/miasta";
-import type { Puchar, StanGry, Wynik } from "./types";
+import type { Klub, Puchar, StanGry, Wynik } from "./types";
 import { zpnSciezki, zpnZnany } from "./zpn";
 import { regPP, gra, planEtapuI, kwotaOkregu, dogrywkaPP, warstwaKlubu, klasaPP, dobrowolny } from "./ppZpn";
 
@@ -161,12 +161,11 @@ const TYPY_POZA_LIGA: { nazwy: string[]; opis: string; slabsi: number }[] = [
 ];
 function druzynyPozaLiga(s: StanGry, limit?: number): string[] {
   // sprzątnij zeszłoroczne
-  for (const [id, k] of Object.entries(s.kluby)) if (k.pozaLiga) { for (const z of k.zawodnicy) delete s.zawodnicy[z]; delete s.kluby[id]; }
+  for (const [id, k] of Object.entries(s.kluby)) if (k.pozaLiga && id !== s.mojKlub) { for (const z of k.zawodnicy) if (s.zawodnicy[z]?.klubId === id && !s.wolni.includes(z)) delete s.zawodnicy[z]; delete s.kluby[id]; } // SIL-050: tylko własni zawodnicy drużyny
   if (limit === 0) return []; // regulamin ZPN nie dopuszcza drużyn niezrzeszonych
   const amat = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY);
   const najnizsza = amat[amat.length - 1];
   if (!najnizsza) return [];
-  const wzor = s.kluby[najnizsza.kluby[0]];
   const miasta = [...new Set(amat.slice(-3).flatMap((l) => l.kluby).map((id) => s.kluby[id].miasto))];
   const ile = losInt(4, 8);
   const out: string[] = [];
@@ -176,7 +175,8 @@ function druzynyPozaLiga(s: StanGry, limit?: number): string[] {
     const nazwa = wybierz(typ.nazwy).replace(/ M$/, " " + miasto);
     if (Object.values(s.kluby).some((k) => k.nazwa === nazwa)) continue;
     const id = noweId(s, "k");
-    const k = { ...wzor, id, nazwa, skrot: nazwa.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(), miasto,
+    // SIL-036: drużyna budowana z jawnych pól (wcześniej płytka kopia klubu z najniższej ligi: wspólny sztab, raty, sankcje, trener)
+    const k: Klub = { id, poziom: najnizsza.poziom, adres: "", nazwa, skrot: nazwa.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(), miasto,
       zawodnicy: [] as string[], prawdziwy: false, pozaLiga: true, opisPozaLiga: typ.opis, herb: undefined, rezerwaId: undefined, rezerwaDla: undefined,
       renoma: 0.03 + (2 - typ.slabsi) * 0.02, kasa: 300, pojemnosc: 80, stadion: typ.nazwy[0].startsWith("Orlik") ? `Orlik w ${miasto}` : `boisko gminne w ${miasto}`,
       obiekty: { gastronomia: 0, parking: 0, sklep: 0 } };

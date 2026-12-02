@@ -404,7 +404,9 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   z.zgranie = 30; // nowy w zespole — chemia z drużyną niska, odbuduje się z meczami (C3)
   z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }];
   // Numer na koszulce w nowym klubie: zachowuje dotychczasowy, jeśli wolny; inaczej typowy dla pozycji (nadawany zawsze, od razu).
-  const klub = Object.values(s.kluby).find((k) => k.nazwa === klubNazwa);
+  // SIL-038: nazwy klubów nie są unikalne — najpierw klub, do którego zawodnik już należy (klubId), po nazwie tylko awaryjnie
+  const wg = z.klubId ? s.kluby[z.klubId] : undefined;
+  const klub = wg && wg.nazwa === klubNazwa ? wg : Object.values(s.kluby).find((k) => k.nazwa === klubNazwa && !k.pozaPiramida && !k.pozaLiga) ?? Object.values(s.kluby).find((k) => k.nazwa === klubNazwa);
   if (klub) nadajNumerNowemu(s, klub, z);
 }
 
@@ -744,7 +746,10 @@ export function polaczRezerwy(s: StanGry) {
     const glowny = (poNazwie.get(bez) || []).filter((x) => x.id !== k.id && x.poziom < k.poziom).sort((a, b) => a.poziom - b.poziom)[0];
     if (glowny) {
       k.rezerwaDla = glowny.id;
-      glowny.rezerwaId = k.id;
+      // SIL-037: „rezerwy” pierwszego zespołu = zespół II (III tylko, gdy II nie ma w grze)
+      const nr = /\s+(III)\b/.test(k.nazwa) ? 3 : 2; const obecny = glowny.rezerwaId ? s.kluby[glowny.rezerwaId] : undefined;
+      const obecnyII = !!obecny && obecny.rezerwaDla === glowny.id && !/\s+(III)\b/.test(obecny.nazwa);
+      if (nr === 2 || !obecnyII) glowny.rezerwaId = k.id;
     }
   }
 }

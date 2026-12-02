@@ -21,6 +21,7 @@ function db(): Promise<IDBDatabase> {
     r.onsuccess = () => ok(r.result);
     r.onerror = () => zle(r.error);
   });
+  _db.catch(() => { _db = null; }); // SIL-026: chwilowy błąd otwarcia bazy — następna próba otworzy ją od nowa
   return _db;
 }
 async function idb<T>(tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
@@ -47,6 +48,7 @@ function migrujZLocalStorage(): Promise<void> {
       }
     } catch { /* brak localStorage — pomijamy */ }
   })();
+  _migracja.catch(() => { _migracja = null; }); // SIL-026
   return _migracja;
 }
 async function pobierz(k: string): Promise<string | null> {
@@ -171,14 +173,17 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 }
 
 function przygotuj(s: StanGry): StanGry {
-  migrujKariere(s);
-  migrujTrenera(s);
-  for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); // jednolite nazwy lig centralnych (drzewo awansów PZPN)
-  zasiejRejestr(s); // historia transferów (stary zapis — ruchy z okna startowego)
-  trenerzyGenerowaniNizej(s); // od III ligi w dół trenerzy wygenerowani
-  odswiezKarieryRealne(s); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
-  zarejestrujBarwy(s);          // barwy klubów stworzonych przez gracza
-  aktualizujTypyKontraktow(s); // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
+  // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
+  // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
+  const krok = (nazwa: string, f: () => void) => { try { f(); } catch (e) { console.warn(`Migracja zapisu „${nazwa}” nieudana — pomijam.`, e); } };
+  krok("kariera", () => migrujKariere(s));
+  krok("trener", () => migrujTrenera(s));
+  krok("nazwy lig", () => { for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); }); // jednolite nazwy lig centralnych (drzewo awansów PZPN)
+  krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)
+  krok("trenerzy", () => trenerzyGenerowaniNizej(s)); // od III ligi w dół trenerzy wygenerowani
+  krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
+  krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
+  krok("kontrakty", () => aktualizujTypyKontraktow(s)); // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   return s;
 }
 
@@ -226,7 +231,8 @@ export function importujZPliku(): Promise<StanGry> {
       const f = inp.files?.[0];
       if (!f) { zle(new Error("Nie wybrano pliku.")); return; }
       f.text().then((t) => {
-        const s = JSON.parse(t) as StanGry;
+        let s: StanGry;
+        try { s = JSON.parse(t) as StanGry; } catch { throw new Error("To nie jest poprawny plik zapisu (plik uszkodzony albo w innym formacie)."); }
         if (!s || !s.kluby || !s.mojKlub || !s.ligi) throw new Error("To nie jest plik zapisu DZIEWIĄTKI.");
         delete s.slotId; // zaimportowany zapis dostanie własny slot przy zapisie
         ok(przygotuj(s));

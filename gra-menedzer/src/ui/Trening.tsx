@@ -42,7 +42,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             <Text style={[st.maly, { marginTop: 2, marginBottom: 10 }]}>Fokus i intensywność kształtują rozwój kadry. Trening indywidualny i naukę pozycji ustawiasz w profilu zawodnika.</Text>
 
             {/* ——— Tryb automatyczny ——— */}
-            <View style={[st.karta, { marginBottom: 8 }]}>
+            <View style={[st.karta, { marginHorizontal: 0, marginBottom: 8 }]}>
               <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "center" }]}>
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <Text style={[st.tekst, { fontWeight: "800" }]}>🧠 Prowadzi sztab (asystent)</Text>
@@ -74,7 +74,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
                 </View>
               </View>
             ))}
-            <View style={[st.karta, { marginTop: 2, marginBottom: 8 }]}>
+            <View style={[st.karta, { marginHorizontal: 0, marginTop: 2, marginBottom: 8 }]}>
               <Text style={[st.tekst, { fontWeight: "700" }]}>{f.ikona} {f.etykieta}</Text>
               <Text style={st.maly}>{f.opis}</Text>
               <Text style={[st.maly, { marginTop: 4 }]}>

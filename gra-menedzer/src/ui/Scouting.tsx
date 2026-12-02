@@ -32,7 +32,7 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
                 <Herb klub={s.kluby[rywalId]} rozmiar={50} />
                 <View style={{ flex: 1 }}>
                   <Text style={st.tytul}>🔍 {d.nazwa}</Text>
-                  <Text style={st.maly}>{d.pozycja}. miejsce z {d.liczba} · {d.pkt} pkt po {d.m} meczach</Text>
+                  <Text style={st.maly}>{d.pozycja}. miejsce z {d.liczba} · {d.pkt} pkt po {d.m === 1 ? "1 meczu" : `${d.m} meczach`}</Text>
                 </View>
               </View>
 

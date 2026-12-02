@@ -1,3 +1,4 @@
+import { komunikat, potwierdz } from "./okna";
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -16,17 +17,13 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
   const [auto, setAuto] = useState<StanGry | null>(null);
   const odswiez = () => listaZapisow().then(setLista);
   useEffect(() => { odswiez(); wczytajAuto().then(setAuto); }, []);
-  const importuj = () => importujZPliku().then(onWczytaj).catch((e) => { if (Platform.OS === "web") window.alert(e instanceof Error ? e.message : "Błąd importu."); });
+  const importuj = () => importujZPliku().then(onWczytaj).catch((e) => komunikat(e instanceof Error ? e.message : "Błąd importu."));
 
-  const usun = async (m: MetaZapisu) => {
-    const ok = Platform.OS === "web" ? window.confirm(`Usunąć zapis „${m.nazwa}"?`) : true;
-    if (!ok) return;
-    await usunSlot(m.id);
-    odswiez();
-  };
+  const usun = (m: MetaZapisu) => potwierdz(`Usunąć zapis „${m.nazwa}”? Tego nie da się cofnąć.`, async () => { await usunSlot(m.id); odswiez(); }, "Usuń");
   const wczytaj = async (m: MetaZapisu) => {
-    const s = await wczytajSlot(m.id);
+    const s = await wczytajSlot(m.id).catch(() => null);
     if (s) onWczytaj(s);
+    else komunikat(`Nie udało się wczytać zapisu „${m.nazwa}” — plik zapisu jest uszkodzony albo niekompletny.`);
   };
 
   return (
@@ -59,7 +56,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
           <View style={[st.karta, { alignItems: "center", paddingVertical: 30 }]}>
             <Text style={{ fontSize: 34, marginBottom: 8 }}>🗂</Text>
             <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }}>Brak zapisów</Text>
-            <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 4, textAlign: "center", fontFamily: CZCIONKA }}>Zacznij nową karierę i użyj „Zapisz grę" w menu Więcej, aby utworzyć zapis.</Text>
+            <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 4, textAlign: "center", fontFamily: CZCIONKA }}>Zacznij nową karierę i użyj „Zapisz grę” w menu Więcej, aby utworzyć zapis.</Text>
           </View>
         ) : (
           lista.map((m) => (
@@ -72,10 +69,10 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
                 <Text numberOfLines={1} style={{ color: K.szary, fontSize: 12, marginTop: 1, fontFamily: CZCIONKA }}>{m.liga} · sezon {m.sezon}{m.trener ? ` · ${m.trener}` : ""}</Text>
                 <Text style={{ color: K.szary, fontSize: 10.5, opacity: 0.8, marginTop: 1, fontFamily: CZCIONKA }}>zapisano {kiedyTekst(m.kiedy)}</Text>
               </Pressable>
-              <Pressable onPress={() => wczytaj(m)} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 11, paddingHorizontal: 13, paddingVertical: 8, marginLeft: 8, opacity: pressed ? 0.9 : 1 }]}>
+              <Pressable onPress={() => wczytaj(m)} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 11, paddingHorizontal: 13, minHeight: 44, justifyContent: "center", marginLeft: 8, opacity: pressed ? 0.9 : 1 }]}>
                 <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>Wczytaj</Text>
               </Pressable>
-              <Pressable onPress={() => usun(m)} style={({ pressed }) => [{ paddingHorizontal: 8, paddingVertical: 8, marginLeft: 2, opacity: pressed ? 0.6 : 1 }]}>
+              <Pressable onPress={() => usun(m)} accessibilityLabel={`Usuń zapis ${m.nazwa}`} style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", marginLeft: 8, borderWidth: 1, borderColor: "rgba(255,100,112,0.45)", opacity: pressed ? 0.6 : 1 }]}>
                 <Text style={{ color: K.czerwony, fontSize: 16, fontWeight: "900" }}>✕</Text>
               </Pressable>
             </View>

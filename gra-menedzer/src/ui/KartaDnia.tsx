@@ -1,3 +1,4 @@
+import { wiadomosc } from "../engine/sezon";
 import { useState } from "react";
 import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -78,7 +79,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                         if (!odp.ok) { setKom(`❌ ${odp.powod}`); return; }
                         if (odp.oplata && moj.kasa < odp.oplata) { setKom(`${r.nazwa} chce ${zl(odp.oplata)} gaży — brakuje pieniędzy.`); return; }
                         const b = zaplanuj(s, data, { rodzaj: "sparing", rywal: r.nazwa, rywalId: id, uSiebie, graja, oplata: odp.oplata || undefined }, dzis);
-                        if (!b && odp.oplata) moj.kasa -= odp.oplata;
+                        if (!b && odp.oplata) { moj.kasa -= odp.oplata; wiadomosc(s, `🤝 Sparing z ${narzKlubu(r.nazwa)}: gaża dla rywala −${zl(odp.oplata)}.`); }
                         setKom(b ?? `✅ ${odp.powod}`); setRodzaj(null); odswiez();
                       };
                       return (<>
@@ -114,7 +115,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                 )}
                 {plan && (
                   <View style={[st.wiersz, { gap: 8, marginTop: 10, flexWrap: "wrap" }]}>
-                    <Pressable style={st.przyciskMaly} onPress={() => { const n = powielTygodniowo(s, data, 8); setKom(`Powtórzono w ${n} kolejnych tygodniach (ten sam dzień tygodnia).`); odswiez(); }}><Text style={st.przyciskMalyTekst}>🔁 Powtarzaj co tydzień (8 tyg.)</Text></Pressable>
+                    <Pressable style={st.przyciskMaly} onPress={() => { const n = powielTygodniowo(s, data, 8); setKom(n === 1 ? "Powtórzono w kolejnym tygodniu (ten sam dzień tygodnia)." : n === 0 ? "Nie powtórzono — tych zajęć nie da się powtarzać albo dni są już zajęte." : `Powtórzono w ${n} kolejnych tygodniach (ten sam dzień tygodnia).`); odswiez(); }}><Text style={st.przyciskMalyTekst}>🔁 Powtarzaj co tydzień (8 tyg.)</Text></Pressable>
                     <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => ustaw(null)}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń plan</Text></Pressable>
                   </View>
                 )}

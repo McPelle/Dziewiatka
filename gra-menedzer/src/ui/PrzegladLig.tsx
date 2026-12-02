@@ -109,19 +109,19 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
       <View>
         <Text style={[st.maly, { marginBottom: 4 }]}>Ligi z Twojej piramidy są rozgrywane na żywo (★). Pozostałe — podgląd klubów i kadr.</Text>
         <Text style={st.naglowek}>Ligi centralne</Text>
-        {kat.centralne.map((l) => <Wiersz key={l.nazwa} tytul={l.nazwa} pod={`${l.kluby.length} klubów ★`} onPress={() => idz({ t: "liga", l })} zlote={l.poziom === 1} />)}
+        {kat.centralne.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${l.kluby.length} ${odm(l.kluby.length, "klub", "kluby", "klubów")} ★`} onPress={() => idz({ t: "liga", l })} zlote={l.poziom === 1} />)}
         <Text style={[st.naglowek, { marginTop: 12 }]}>Betclic 3. Liga</Text>
-        {kat.trzecia.map((l) => <Wiersz key={l.nazwa} tytul={l.nazwa} pod={`${l.kluby.length} klubów${zyjaca(l) ? " ★ Twoja grupa" : ""}`} onPress={() => idz({ t: "liga", l })} />)}
+        {kat.trzecia.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${l.kluby.length} ${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja grupa" : ""}`} onPress={() => idz({ t: "liga", l })} />)}
         <Text style={[st.naglowek, { marginTop: 12 }]}>Województwa — IV liga → klasa B</Text>
         {WOJ.filter((x) => kat.woj[x]).map((x) => <Wiersz key={x} tytul={WOJ_ETYK[x]} pod={odm(Object.values(kat.woj[x]).flat().length, "liga", "ligi", "lig")} onPress={() => idz({ t: "woj", w: x })} />)}
       </View>
     );
   } else if (w.t === "woj") {
     tytul = WOJ_ETYK[w.w];
-    tresc = <View>{KOLEJNOSC.filter((sz) => kat.woj[w.w]?.[sz]).map((sz) => <Wiersz key={sz} tytul={sz} pod={`${kat.woj[w.w][sz].length} ${kat.woj[w.w][sz].length === 1 ? "liga" : "grup"}`} onPress={() => idz({ t: "szczebel", w: w.w, sz })} />)}</View>;
+    tresc = <View>{KOLEJNOSC.filter((sz) => kat.woj[w.w]?.[sz]).map((sz) => <Wiersz key={sz} tytul={sz} pod={`${kat.woj[w.w][sz].length} ${kat.woj[w.w][sz].length === 1 ? "liga" : odm(kat.woj[w.w][sz].length, "grupa", "grupy", "grup")}`} onPress={() => idz({ t: "szczebel", w: w.w, sz })} />)}</View>;
   } else if (w.t === "szczebel") {
     tytul = `${WOJ_ETYK[w.w]} · ${w.sz}`;
-    tresc = <View>{kat.woj[w.w][w.sz].map((l) => <Wiersz key={l.nazwa} tytul={l.nazwa} pod={`${l.kluby.length} klubów${zyjaca(l) ? " ★ Twoja piramida" : ""}`} onPress={() => idz({ t: "liga", l })} />)}</View>;
+    tresc = <View>{kat.woj[w.w][w.sz].map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${l.kluby.length} ${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja piramida" : ""}`} onPress={() => idz({ t: "liga", l })} />)}</View>;
   } else if (w.t === "liga") {
     tytul = nazwaLigi(w.l.nazwa);
     const live = zyjaca(w.l);

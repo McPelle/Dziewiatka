@@ -14,6 +14,8 @@ import type { Pracownik, RolaSztabu, StanGry } from "../engine/types";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { Twarz } from "./Twarz";
 import { K, st } from "./styl";
+import { potwierdz } from "./okna";
+import { sezonTxt } from "./format";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 
@@ -60,6 +62,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                   <Text style={st.naglowek}>🗣 Języki w szatni</Text>
                   <Text style={st.maly}>Obcokrajowców: {obcy.length} · słabo mówiących po polsku: {slabo.length}{slabo.length ? ` (${slabo.slice(0, 4).map((z) => `${z!.nazwisko} — ${NAZWA_JEZYKA[jezykZawodnika(z!)]}, ${Math.round(polski(z!))}%`).join("; ")})` : ""}</Text>
                   <Text style={[st.naglowek, { marginTop: 8 }]}>👥 Tłumacze klubu</Text>
+                  <Text style={[st.maly, { fontSize: 11.5, marginBottom: 4 }]}>Tłumacze i kursy płatne co tydzień (/tydz.), sztab — co kolejkę (/kol.); w trakcie sezonu kolejka = tydzień, więc kwoty są porównywalne.</Text>
                   {potrzebneJezyki(s).length ? <Text style={st.maly}>Szatnia potrzebuje: {potrzebneJezyki(s).map((j) => `${NAZWA_JEZYKA[j]}${tlumaczDla(s, j) ? " ✓" : " ✗"}`).join(", ")}</Text> : <Text style={st.maly}>Wszyscy dogadują się po polsku — tłumacz niepotrzebny.</Text>}
                   {tlumaczeKlubu(s).map((t) => (
                     <View key={t.id} style={[st.wiersz, { marginTop: 6, gap: 8 }]}>
@@ -67,7 +70,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                         <Text style={[st.tekst, { fontSize: 13.5 }]}>{t.imie} {t.nazwisko} · {"★".repeat(t.jakosc)}{"☆".repeat(5 - t.jakosc)}</Text>
                         <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(t.id, t.wiek, s.sezon)} · języki: {t.jezyki.map((j) => NAZWA_JEZYKA[j as Jezyk]).join(", ")} · {zl(t.pensja)}/tydz.</Text>
                       </View>
-                      <Pressable onPress={() => { zwolnijTlumacza(s, t.id); odswiez(); }} style={[st.przyciskMaly, { borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zwolnij</Text></Pressable>
+                      <Pressable onPress={() => potwierdz(`Zwolnić tłumacza ${t.imie} ${t.nazwisko}? Zawodnicy słabo mówiący po polsku stracą pomoc w rozmowach.`, () => { zwolnijTlumacza(s, t.id); odswiez(); }, "Zwolnij")} style={[st.przyciskMaly, { borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zwolnij</Text></Pressable>
                     </View>))}
                   <Pressable onPress={() => { setRynekTl(!rynekTl); if (!rynekTl) rynekTlumaczy(s); }} style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start" }]}><Text style={st.przyciskMalyTekst}>{rynekTl ? "▲ Ukryj kandydatów" : "＋ Zatrudnij tłumacza (kandydaci)"}</Text></Pressable>
                   {rynekTl && (<>
@@ -110,7 +113,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               const czlonek = sztab[r.rola];
               const otwarty = rynek?.rola === r.rola;
               return (
-                <View key={r.rola} style={[st.karta, { marginBottom: 8 }]}>
+                <View key={r.rola} style={[st.karta, { marginHorizontal: 0, marginBottom: 8 }]}>
                   <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start" }]}>
                     <View style={{ flex: 1, marginRight: 8 }}>
                       <Text style={[st.tekst, { fontWeight: "800" }]}>{r.ikona} {r.nazwa}</Text>
@@ -140,12 +143,15 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                         <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{otwarty ? "Zwiń" : czlonek ? "Zmień" : "Zatrudnij"}</Text>
                       </Pressable>
                       {czlonek && (
-                        <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przedluzSztab(s, r.rola, 2); if (b) info(b); else odswiez(); }}>
+                        <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przedluzSztab(s, r.rola, 2); if (b) info(b); else { odswiez(); info(`✓ Umowa przedłużona — ${czlonek.imie} ${czlonek.nazwisko} do końca sezonu ${sezonTxt(sztab[r.rola]?.kontraktDo ?? s.sezon)}.`); } }}>
                           <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>Przedłuż +2</Text>
                         </Pressable>
                       )}
                       {czlonek && (
-                        <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { zwolnijSztab(s, r.rola); odswiez(); }}>
+                        <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => {
+                          const lic = wymogiLicencyjne(klub.poziom).some((x) => x.rola === r.rola);
+                          potwierdz(`Zwolnić: ${czlonek.imie} ${czlonek.nazwisko} (${r.nazwa})?\n\nMoże to oznaczać odprawę z kasy klubu.${lic ? "\n⚠ Ta rola jest wymagana w licencji PZPN — brak na starcie sezonu = kara finansowa." : ""}`, () => { zwolnijSztab(s, r.rola); odswiez(); }, "Zwolnij");
+                        }}>
                           <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zwolnij</Text>
                         </Pressable>
                       )}
@@ -185,7 +191,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
 
             <SkautPanel s={s} odswiez={odswiez} profil={setProfil} />
             {(s.odkryci ?? []).length > 0 && (
-              <View style={[st.karta, { marginBottom: 8 }]}>
+              <View style={[st.karta, { marginHorizontal: 0, marginBottom: 8 }]}>
                 <Text style={[st.maly, { marginBottom: 4 }]}>🌱 Odkryte talenty (watchlista akademii — dorastają co sezon):</Text>
                 {(s.odkryci ?? []).map((id) => {
                   const z = s.zawodnicy[id];

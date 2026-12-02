@@ -389,14 +389,9 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
 }
 
 /** Losuje nieobecności amatorów (klasa okręgowa i niżej) przed kolejką i ustawia skład. */
-export function przygotujKolejke(s: StanGry) {
-  { const mk = s.kluby[s.mojKlub]; if (mk) uzupelnijNumery(s, mk); }
-  // Liczniki do zasad gry w rezerwach (PZPN IX/140 §4): mecze w rezerwach, stan meczów po rundzie jesiennej.
-  if (s.kolejka === Math.ceil(ileKolejek(s) / 2) && s.jesienZapisana !== s.sezon) {
-    s.jesienZapisana = s.sezon;
-    for (const z of Object.values(s.zawodnicy)) z.meczeJesien = z.mecze;
-  }
-  // Premie kontraktowe za gole i występy (z negocjacji transferowych).
+/** Premie kontraktowe za gole i występy (z negocjacji transferowych) — od ostatniego rozliczenia. SIL-034: wołane też
+ *  w nowySezon przed wyzerowaniem statystyk, żeby ostatnia kolejka sezonu nie przepadała. */
+function rozliczPremieKontraktowe(s: StanGry) {
   if (s.mojKlub && s.kluby[s.mojKlub]) {
     let suma = 0;
     for (const id of s.kluby[s.mojKlub].zawodnicy) {
@@ -408,6 +403,15 @@ export function przygotujKolejke(s: StanGry) {
     }
     if (suma > 0) { s.kluby[s.mojKlub].kasa -= suma; wiadomosc(s, `💵 Premie kontraktowe za gole i występy: ${zl(suma)}.`); }
   }
+}
+export function przygotujKolejke(s: StanGry) {
+  { const mk = s.kluby[s.mojKlub]; if (mk) uzupelnijNumery(s, mk); }
+  // Liczniki do zasad gry w rezerwach (PZPN IX/140 §4): mecze w rezerwach, stan meczów po rundzie jesiennej.
+  if (s.kolejka === Math.ceil(ileKolejek(s) / 2) && s.jesienZapisana !== s.sezon) {
+    s.jesienZapisana = s.sezon;
+    for (const z of Object.values(s.zawodnicy)) z.meczeJesien = z.mecze;
+  }
+  rozliczPremieKontraktowe(s);
   // Powołani z innych zespołów klubu wracają do swoich drużyn po meczu.
   if (s.powolaniKlubowi?.length) { s.taktyka.sklad = s.taktyka.sklad.filter((id) => !s.powolaniKlubowi!.includes(id)); s.powolaniKlubowi = []; }
   sprawdzPropozycjeTrenera(s);
@@ -2580,13 +2584,16 @@ function nowySezonWlasciwy(s: StanGry) {
       mk.juniorzy = (mk.juniorzy ?? []).filter((id) => id !== jun.id);
       jun.odsprzedaz = { klubId: mk.id, proc: 20 };
       const duzy = duzy0;
-      jun.klubId = duzy?.id ?? null; if (duzy) { duzy.zawodnicy.push(jun.id); przejscieDoKlubu(s, jun, duzy.nazwa); zapiszTransfer(s, jun, mk.nazwa, duzy.nazwa, "ekwiwalent", ekwiwalent); }
+      jun.klubId = duzy?.id ?? null; if (duzy) { duzy.zawodnicy.push(jun.id); przejscieDoKlubu(s, jun, duzy.nazwa); zapiszTransfer(s, jun, mk.nazwa, duzy.nazwa, "ekwiwalent", ekwiwalent);
+        // SIL-032: umowa w nowym klubie wg jego szczebla (podpis przed nowym sezonem; U-18 maks. 3 lata — FIFA art. 18)
+        jun.kontraktTyp = kontraktTyp(duzy.poziom); jun.kontraktDo = s.sezon + Math.min(jun.wiek < 18 ? 3 : 5, dlugoscKontraktu(duzy.poziom, true, jun.wiek)); jun.pensja = Math.round(pensjaDla(jun.umiej, duzy.poziom) * 0.6); jun.kontraktOd = s.sezon + 1; nadajNumerNowemu(s, duzy, jun); }
       mk.kasa += ekwiwalent;
       s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 2);
       wiadomosc(s, `🦅 ${duzy?.nazwa ?? "Duży klub"} podkupił z akademii młodego ${jun.imie} ${jun.nazwisko} (pot. ${Math.floor(jun.potencjal)}). Ekwiwalent za wyszkolenie ${zl(ekwiwalent)} + 20% od dalszej odsprzedaży. Kibice żałują, ale to szansa dla chłopaka.`);
     }
   }
 
+  rozliczPremieKontraktowe(s); // SIL-034: premie za ostatnią kolejkę sezonu, zanim statystyki się wyzerują
   // starzenie, rozwój, emerytury
   for (const k of Object.values(s.kluby)) {
     // SIL-001: kluby poza symulowanymi ligami (poza piramidą, spoza lig, wycofane) nie dostają naboru z akademii ani
@@ -2612,9 +2619,10 @@ function nowySezonWlasciwy(s: StanGry) {
       z.czysteKonta = 0;
       z.mecze = 0;
       z.meczeJesien = 0; z.meczeRezerwy = 0;
+      if (z.bonusy) z.bonusLicz = { g: 0, m: 0 }; // SIL-034: licznik premii od zera w nowym sezonie
       z.forma = 0;
       z.kondycja = 100;
-      z.kontuzja = 0;
+      z.kontuzja = Math.max(0, (z.kontuzja ?? 0) - 6); // SIL-035: przerwa letnia ≈ 6 tygodni — długi uraz nie znika w całości
       z.kartki = 0;
       // niewykonana kara dyskwalifikacji przechodzi na kolejny sezon (Regulamin Dyscyplinarny PZPN) — kartki się zerują, pauza zostaje
       if (z.wiek >= (z.poz === "BR" ? 32 : 30)) {
@@ -3903,7 +3911,7 @@ function wartoscOfertyDlaKlubu(s: StanGry, z: Zawodnik, o: OfertaTransferu): num
 export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransferu, opc: { uzgodnione?: boolean } = {}): WynikNegocjacji {
   const z = s.zawodnicy[zawodnikId];
   const moj = s.kluby[s.mojKlub];
-  if (!oknoOtwarte(s) && z.klubId) return { ok: false, etap: "okno", powod: "Okno transferowe jest zamknięte." }; // wolny zawodnik — rejestracja także poza oknem
+  if (!oknoOtwarte(s) && z.klubId && !opc.uzgodnione) return { ok: false, etap: "okno", powod: "Okno transferowe jest zamknięte." }; // wolny zawodnik — rejestracja także poza oknem; SIL-030: transfer uzgodniony w oknie (wniosek złożony w terminie) rejestruje się po badaniach
   if (moj.zawodnicy.length >= 26) return { ok: false, etap: "kadra", powod: "Kadra jest pełna (max 26)." };
   if (ffpStan(s).przekroczony) return { ok: false, etap: "ffp", powod: "⚖️ Finansowe fair play: najpierw zredukuj płace / sprzedaj." };
   const wolny = !z.klubId;

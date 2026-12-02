@@ -573,9 +573,10 @@ export const przerwa = (m: MeczLive) => m.polowa === 2 && m.min === 45;
 
 /** Doliczony czas rośnie z przebiegu połowy; po ogłoszeniu (tablica) już się nie zmienia — sędzia najwyżej przedłuża w komentarzu. */
 function dolicz(m: MeczLive, ile: number, minTxt?: string) {
-  const i = m.polowa === 1 ? 0 : m.polowa === 2 ? 1 : m.polowa === 3 ? 2 : 3;
-  if (m.dolUst?.[i]) { if (minTxt && ile >= 2) m.komentarz.unshift({ min: minTxt, typ: "info", tekst: "⏱ Sędzia zapowiada, że przedłuży doliczony czas o zmarnowane minuty." }); if (ile >= 2) { if (i < 2) m.dolicz[i] = Math.min(12, m.dolicz[i] + 1); else if (m.dolDog) m.dolDog[i - 2] = Math.min(5, m.dolDog[i - 2] + 1); } return; }
-  if (i < 2) m.dolicz[i] = Math.min(10, m.dolicz[i] + ile); else { m.dolDog ??= [0, 0]; m.dolDog[i - 2] = Math.min(4, m.dolDog[i - 2] + ile * 0.5); }
+  const i: number = m.polowa === 1 ? 0 : m.polowa === 2 ? 1 : m.polowa === 3 ? 2 : 3;
+  const d = (m.dolDog ??= [0, 0]);
+  if (m.dolUst?.[i]) { if (minTxt && ile >= 2) m.komentarz.unshift({ min: minTxt, typ: "info", tekst: "⏱ Sędzia zapowiada, że przedłuży doliczony czas o zmarnowane minuty." }); if (ile >= 2) { if (i < 2) m.dolicz[i] = Math.min(12, m.dolicz[i] + 1); else d[i - 2] = Math.min(5, d[i - 2] + 1); } return; }
+  if (i < 2) m.dolicz[i] = Math.min(10, m.dolicz[i] + ile); else d[i - 2] = Math.min(4, d[i - 2] + ile * 0.5);
 }
 function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc", sid: string, asysta: string | undefined, typ: ScenGol["typ"], min: number, minTxt: string, tekst: string) {
   m.gole.push({ min, klubId: z.klubId, strzelec: sid, asysta, typ }); dolicz(m, 0.6);

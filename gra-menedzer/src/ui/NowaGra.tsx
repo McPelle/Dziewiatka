@@ -323,9 +323,10 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
             </Pressable>
           ))}
         </View>
-        <Pressable onPress={() => { cache.current.clear(); setZiarno(ziarno + 1); }} style={{ marginTop: 10 }}>
+        <Pressable onPress={() => { cache.current.clear(); setZiarno(ziarno + 1); }} style={{ marginTop: 6, minHeight: 40, justifyContent: "center" }}>
           <Text style={[st.maly, { color: K.niebieski, fontWeight: "700" }]}>↻ Wylosuj kadry od nowa</Text>
         </Pressable>
+        {ziarno > 0 && <Text style={[st.maly, { color: K.zielony }]}>✓ Nowe kadry wylosowane (losowanie nr {ziarno}) — zobaczysz je po wybraniu klubu.</Text>}
       </View>
 
       <Pressable onPress={() => setWidok({ typ: "budowa" })} style={({ pressed }) => [st.karta, st.wiersz, { marginTop: 12, paddingVertical: 16, borderColor: K.akcent, borderWidth: 2, opacity: pressed ? 0.85 : 1 }]}>
@@ -338,9 +339,9 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       </Pressable>
 
       <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 14 }]}>Ligi krajowe</Text>
-      <Pozycja herb={crestLigi(0)} tytul={REPR.ligi[0].nazwa} pod="Najwyższy poziom" zlote onPress={() => otworzKluby(REPR.id, 0, REPR.ligi[0].nazwa, { typ: "root" })} />
-      <Pozycja herb={crestLigi(1)} tytul={REPR.ligi[1].nazwa} onPress={() => otworzKluby(REPR.id, 1, REPR.ligi[1].nazwa, { typ: "root" })} />
-      <Pozycja herb={crestLigi(2)} tytul={REPR.ligi[2].nazwa} onPress={() => otworzKluby(REPR.id, 2, REPR.ligi[2].nazwa, { typ: "root" })} />
+      <Pozycja herb={crestLigi(0)} tytul={nazwaLigi(REPR.ligi[0].nazwa)} pod="Najwyższy poziom" zlote onPress={() => otworzKluby(REPR.id, 0, REPR.ligi[0].nazwa, { typ: "root" })} />
+      <Pozycja herb={crestLigi(1)} tytul={nazwaLigi(REPR.ligi[1].nazwa)} onPress={() => otworzKluby(REPR.id, 1, REPR.ligi[1].nazwa, { typ: "root" })} />
+      <Pozycja herb={crestLigi(2)} tytul={nazwaLigi(REPR.ligi[2].nazwa)} onPress={() => otworzKluby(REPR.id, 2, REPR.ligi[2].nazwa, { typ: "root" })} />
       <Pozycja herb={crestLigi(3)} tytul="Betclic 3. Liga" pod={`${TRZECIA_GRUPY.length} grupy`} onPress={() => setWidok({ typ: "trzecia" })} />
 
       <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 18 }]}>Województwa — IV liga i niżej</Text>

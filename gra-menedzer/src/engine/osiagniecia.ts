@@ -37,7 +37,8 @@ export const OSIAGNIECIA: Osiagniecie[] = [
   { id: "tytul", nazwa: "Mistrz ligi", opis: "Wygraj ligę.", ikona: "🏆", warunek: (s) => suma(s, "tytuly") >= 1 },
   { id: "esa", nazwa: "Ekstraklasa!", opis: "Poprowadź klub w PKO BP Ekstraklasie.", ikona: "⭐", warunek: (s) => s.kluby[s.mojKlub]?.poziom === 1 },
   { id: "odBklasy", nazwa: "Od B-klasy na szczyt", opis: "Zacznij od najniższego szczebla i dojdź do ligi centralnej.", ikona: "🧗", warunek: (s) => kariera(s).some((w) => w.od === kariera(s)[0]?.od) && (s.kluby[s.mojKlub]?.poziom ?? 9) <= 4 && (s.startPoziom ?? 0) >= 8 },
-  { id: "derby", nazwa: "Pan miasta", opis: "Wygraj derby.", ikona: "⚔️", warunek: (s) => arch(s).some((m) => m.my > m.oni && !!Object.values(s.kluby).find((k) => k.nazwa === m.rywal && jestDerby(s, s.mojKlub, k.id))) },
+  { id: "derby", nazwa: "Pan miasta", opis: "Wygraj derby.", ikona: "⚔️", warunek: (s) => { const wygrane = arch(s).filter((m) => m.my > m.oni); if (!wygrane.length) return false; // SIL-024: mapa nazwa→kluby budowana raz
+    const rywale = new Set(wygrane.map((m) => m.rywal)); for (const k of Object.values(s.kluby)) if (rywale.has(k.nazwa) && jestDerby(s, s.mojKlub, k.id)) return true; return false; } },
   { id: "karne", nazwa: "Nerwy ze stali", opis: "Wygraj serię rzutów karnych w pucharze.", ikona: "🎯", warunek: (s) => (s.puchar?.sciezka ?? []).some((r) => r.awans && r.wynik.includes("k.")) },
   { id: "pucharRunda", nazwa: "Pucharowicz", opis: "Przejdź 3 rundy pucharu w jednym sezonie.", ikona: "🏅", warunek: (s) => (s.puchar?.sciezka ?? []).filter((r) => r.awans).length >= 3 },
   { id: "dawid", nazwa: "Dawid i Goliat", opis: "Wyeliminuj w pucharze drużynę z wyższej ligi.", ikona: "🪨", warunek: (s) => (s.puchar?.sciezka ?? []).some((r) => r.awans && (s.kluby[r.przeciwnik]?.poziom ?? 99) < (s.kluby[s.mojKlub]?.poziom ?? 0)) },

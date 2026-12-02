@@ -797,5 +797,5 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     xg: [Math.round((st.xg?.[0] ?? 0) * 10) / 10, Math.round((st.xg?.[1] ?? 0) * 10) / 10], slupki: st.slupki ?? [0, 0],
     obronione: st.obrony ?? [Math.max(0, st.celne[1] - m.gg), Math.max(0, st.celne[0] - m.gd)],
   };
-  return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia, doliczony: m.dolicz };
+  return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia, doliczony: [Math.round(m.dolicz[0]), Math.round(m.dolicz[1])] };
 }
