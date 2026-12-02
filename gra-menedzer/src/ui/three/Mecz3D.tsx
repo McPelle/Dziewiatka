@@ -184,6 +184,10 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // pod koszulką i rękawiczki u części zawodników; bramkarz zawsze w rękawicach bramkarskich
     const mies = (() => { try { return dzisiaj(s).data.getMonth() + 1; } catch { return 9; } })();
     const zimno = ust.pogoda === "snieg" || [11, 12, 1, 2, 3].includes(mies), chlodno = [10, 4].includes(mies) || ust.pogoda === "deszcz";
+    // mróz: para z ust zawodników (jeden obiekt punktów dla wszystkich)
+    const mroz = ust.pogoda === "snieg" || [12, 1, 2].includes(mies);
+    const para = mroz ? new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(26 * 3), 3)), new THREE.PointsMaterial({ color: 0xf4f7fa, size: 0.32, transparent: true, opacity: 0.22, depthWrite: false })) : undefined;
+    if (para) { para.frustumCulled = false; scena.add(para); }
     const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string) => {
       let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
       const p = (h % 100) / 100, q = ((h >>> 7) % 100) / 100;
@@ -232,6 +236,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     let flagaT = 0, flagaKto = 0, kartkaT = 0, kartkaDla: Postac | undefined, sedziaGestT = 0, varGestT = 0, sedziaDolT = 0;
     // linia spalonego VAR (Ekstraklasa / I liga): przy anulowanym golu dwie linie przez całą szerokość boiska
     let varT = 0;
+    // monitor VAR przy linii (Ekstraklasa / I liga) — przegląd OFR przy anulowanym golu
+    const monitorVar = m.var ? (() => { const g = new THREE.Group(); const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), new THREE.MeshLambertMaterial({ color: 0x222222 })); st.position.y = 0.65; g.add(st); const ek = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), new THREE.MeshBasicMaterial({ color: 0x1a3a6a })); ek.position.set(0, 1.45, -0.04); ek.rotation.x = -0.2; g.add(ek); g.position.set(4, 0, SZ / 2 + 1.6); g.rotation.y = Math.PI; scena.add(g); return g; })() : undefined;
     const linieVar = [0x3aa0ff, 0xff3b30].map((c) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, SZ), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, depthWrite: false })); l.rotation.x = -Math.PI / 2; l.position.y = 0.03; l.visible = false; scena.add(l); return l; });
     const kartka = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13), new THREE.MeshBasicMaterial({ color: 0xffd600, side: THREE.DoubleSide }));
     kartka.visible = false; wDloni(sedzia, 0, kartka, 0.1); // kartka w prawej dłoni sędziego
@@ -1070,7 +1076,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         anim(techniczny, 0, dt);
         if (tabT > 0 && !techniczny.rig) { gest(techniczny, 0, [-0.2, 1, 0.15]); gest(techniczny, 1, [0.2, 1, 0.15]); }
         // sędzia w systemie diagonalnym (lewa przekątna): 12–20 m od piłki, z boku akcji, po stronie przeciwnej do asystenta tej połowy
-        { const stronaD = bx < 0 ? -1 : 1; const tx = Math.max(-DL / 2 + 3, Math.min(DL / 2 - 3, bx - Math.sign(bx || 1) * Math.min(10, Math.abs(bx) * 0.4) )), tzS = Math.max(-SZ / 2 + 2.5, Math.min(SZ / 2 - 2.5, bz + stronaD * 11));
+        { const stronaD = bx < 0 ? -1 : 1; let tx = Math.max(-DL / 2 + 3, Math.min(DL / 2 - 3, bx - Math.sign(bx || 1) * Math.min(10, Math.abs(bx) * 0.4) )), tzS = Math.max(-SZ / 2 + 2.5, Math.min(SZ / 2 - 2.5, bz + stronaD * 11));
+          if (varT > 1 && monitorVar) { tx = monitorVar.position.x - 0.8; tzS = monitorVar.position.z - 0.8; } // OFR: sędzia biegnie do monitora przy linii
           tmp.set(tx - sedzia.g.position.x, 0, tzS - sedzia.g.position.z); const ds = tmp.length();
           const vS = ds > 0.3 ? Math.min(ds, 7 * Math.max(dt * (sp > 0 ? 0.25 : 0), dtg)) : 0;
           if (vS > 0) sedzia.g.position.add(tmp.normalize().multiplyScalar(vS));
@@ -1165,6 +1172,10 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       for (const p of lawkowiSet) { if (p.rig) { p.poza = "siedzi"; p.pozaT = 1; anim(p, 0, dt); continue; } p.tulow.rotation.x = 0.1 + Math.sin(czas + p.faza) * 0.03; animowane.add(p); }
       // postacie, których nikt w tej klatce nie animował (celebracja, powtórka, tunel) — oddech w miejscu zamiast „biegu w miejscu”
       for (const p of wszystkiePostacie()) if (!animowane.has(p)) anim(p, 0, dt);
+      if (para && klatkaNr % 2 === 0) { const a = para.geometry.getAttribute("position") as THREE.BufferAttribute; let n = 0;
+        for (const u of ukladCache) { if (n >= 26) break; const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const ry = p.g.rotation.y, wd = Math.sin(czas * 2.2 + p.faza * 3) * 0.5 + 0.5;
+          a.setXYZ(n++, p.g.position.x + Math.sin(ry) * (0.2 + wd * 0.35), 1.66 + wd * 0.1, p.g.position.z + Math.cos(ry) * (0.2 + wd * 0.35)); }
+        for (; n < 26; n++) a.setXYZ(n, 0, -10, 0); a.needsUpdate = true; (para.material as THREE.PointsMaterial).opacity = 0.12 + Math.sin(czas * 2.2) * 0.08 + 0.08; }
       cienP.position.set(pilka.position.x, 0.02, pilka.position.z); cienP.scale.setScalar(1 + pilka.position.y * 0.15);
       if (cienie4) {
         let n = 0;
@@ -1239,7 +1250,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // uchwyt testowy tylko w buildzie deweloperskim (smoke testy w przeglądarce): podgląd stanu meczu i kamera ustawiona na wskazany punkt
     let debugKam: { poz: THREE.Vector3; cel: THREE.Vector3; t: number } | null = null;
     if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
-      postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
+      postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), graj: (pkt: PunktAkcji[]) => nowaSekwencja(pkt), stan: () => ({ staly: staly?.typ, si, n: segs.length, czeka: czekaNaKrok }), obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
     const ustawJakosc = () => {
       const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
       renderer.setPixelRatio(Math.max(0.75, pr)); composer.setPixelRatio(Math.max(0.75, pr)); composer.setSize(W(), H());

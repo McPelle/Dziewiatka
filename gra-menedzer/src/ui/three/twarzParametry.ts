@@ -195,7 +195,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   morfy.stary = clamp((wiek - 28) / 45, 0, 1) * 1.1;
   morfy.afryka = afr; morfy.azja = azjata;
   if (K) { // kobieta: baza żeńska MakeHuman + delikatniejsza żuchwa, mniejszy nos, pełniejsze usta
-    morfy.kobieta = 0.85 + R2() * 0.15;
+    morfy.kobieta = 1;
+    morfy.brwi_luk = clamp(morfy.brwi_luk - 0.45, -0.6, 0.3); morfy.nos_dl = clamp(morfy.nos_dl - 0.2, -0.8, 0.5); morfy.glowa_szer = clamp(morfy.glowa_szer - 0.25, -0.6, 0.4);
+    morfy.kosci_pol = clamp(morfy.kosci_pol + 0.2, -0.4, 1); morfy.oczy_wiel = clamp(morfy.oczy_wiel + 0.25, -0.4, 0.7); morfy.broda_wysun = clamp(morfy.broda_wysun - 0.2, -0.6, 0.5);
     morfy.szczeka = clamp(morfy.szczeka - 0.35, -0.8, 0.6); morfy.broda_szer = clamp(morfy.broda_szer - 0.25, -0.8, 0.6); morfy.nos_szer = clamp(morfy.nos_szer - 0.2, -0.8, 0.6);
     morfy.nos_garb = clamp(morfy.nos_garb - 0.3, -0.6, 0.6); morfy.usta_gorna = clamp(morfy.usta_gorna + 0.2, -0.5, 1); morfy.usta_dolna = clamp(morfy.usta_dolna + 0.2, -0.5, 1);
     morfy.waga *= 0.7; morfy.tusza = clamp(morfy.tusza - 0.2, -0.6, 0.9); morfy.szyja = clamp(morfy.szyja - 0.4, -0.6, 0.5);
@@ -300,8 +302,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
 function fryzura3d(f: number, lysina: number, zakola: number, R: () => number): string | null {
   if (lysina > 0.3 || (zakola > 0.45 && f < 10)) return null;
   switch (f) {
-    case 0: return "short02"; case 2: return "short03"; case 7: return "short01"; case 4: return "afro01"; case 6: return "ponytail01";
-    case 10: return "long01"; case 11: case 15: return "ponytail01"; case 12: return "bob02"; case 13: return "short01"; case 14: return "afro01";
+    // krótkie męskie fryzury wyglądają lepiej malowane (karty proxy dają „hełm”); geometria dla dłuższych i objętościowych
+    case 4: return "afro01"; case 6: return "ponytail01";
+    case 10: return "long01"; case 11: case 15: return "ponytail01"; case 12: return "long01"; case 14: return "afro01";
     default: void R; return null;
   }
 }

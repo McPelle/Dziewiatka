@@ -13,7 +13,7 @@ export type { EmocjaTwarzy, OsobaTwarzy } from "./twarzParametry";
 
 /** Morfy obecne w glb modeli (dodaj_morfy.py). Pozostałe z portretu są pomijane. */
 const MORFY_MODELU = ["nos_dl", "nos_szer", "nos_garb", "szczeka", "broda_wysun", "broda_dl", "broda_szer", "kosci_pol", "policzki", "brwi_luk", "czolo_poch", "uszy_odst",
-  "usta_szer", "glowa_szer", "glowa_dl", "tusza", "afryka", "azja", "stary"];
+  "usta_szer", "glowa_szer", "glowa_dl", "tusza", "afryka", "azja", "stary", "kobieta"];
 const MIMIKA_MODELU = ["e_usmL", "e_usmP", "e_szczeka", "e_brwiDL", "e_brwiDP", "e_brwiWew", "e_smutek", "e_mrugL", "e_mrugP", "e_szerOczy", "e_rozciag", "e_zacisk"];
 /** Dopasowanie głowy modelu do układu głowy portretowej: x_portret = (x_model − T) · S (z dodaj_morfy.py). */
 const DOPAS_S = 0.8568, DOPAS_T = new THREE.Vector3(0.0005, 1.7764, 0.1336);

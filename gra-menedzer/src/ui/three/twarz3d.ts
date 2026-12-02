@@ -5,6 +5,7 @@
 // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
 import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
+import { WLOSY_BIN, WLOSY_META, WLOSY_TEX } from "./zasoby/wlosy3d";
 import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 
 export type { OsobaTwarzy } from "./twarzParametry";
@@ -129,7 +130,7 @@ void main(){ vRest = aRest; vUv = uv; vN = normalize(mat3(modelMatrix) * normal)
 const FS_SKORA = /* glsl */ `
 uniform sampler2D tA, tB;
 uniform vec3 uSkora, uWlosy, uOpaska;
-uniform float uWiek, uSiwizna, uRum, uOpal, uPiegi, uPlamy, uZmarszczki, uWory, uZiarno, uCien;
+uniform float uWiek, uSiwizna, uRum, uOpal, uPiegi, uPlamy, uZmarszczki, uWory, uZiarno, uCien, uMakijaz;
 uniform vec4 uFr;   // fryzura, dlugosc, gestosc, boki
 uniform vec4 uLin;  // linia, zakola, lysina, opaska
 uniform vec4 uZar;  // styl zarostu, dlugosc, cien po goleniu, -
@@ -176,7 +177,11 @@ void main(){
   float dOk = length(vec2(okoX / 0.0148, (p.y - 0.0008) / 0.0068));
   float rzesy = smoothstep(1.35, 1.02, dOk) * smoothstep(0.75, 0.98, dOk) * twarz;
   float gornaPow = rzesy * smoothstep(-0.002, 0.003, p.y);
-  alb *= 1.0 - gornaPow * 0.72 - rzesy * 0.25;
+  alb *= 1.0 - gornaPow * (0.72 + uMakijaz * 0.2) - rzesy * (0.25 + uMakijaz * 0.25);
+  // makijaż (kobiety): usta i delikatny róż
+  float ustaM = smoothstep(1.15, 0.85, length(vec2(ax / 0.027, (p.y + 0.071) / 0.0105))) * twarz;
+  alb *= mix(vec3(1.0), vec3(1.12, 0.78, 0.8), ustaM * uMakijaz * 0.8);
+  alb *= mix(vec3(1.0), vec3(1.06, 0.93, 0.93), pol * uMakijaz * 0.6);
   float ao = (1.0 - smoothstep(1.6, 1.0, dOk) * 0.2 * twarz) * mix(1.0, tb.a, 0.8 * smoothstep(-0.13, -0.1, p.y));
   // zmarszczki proceduralne: czoło, kurze łapki, bruzdy nosowo-wargowe
   float zm = uZmarszczki;
@@ -264,7 +269,10 @@ void main(){
   if (uLin.w > 0.5) { float c0 = mix(0.52, 0.12, smoothstep(0.0, 3.1416, az)); op = smoothstep(0.075, 0.065, abs(el - c0)) * step(-0.5, el); alb = mix(alb, pow(uOpaska, vec3(2.2)) * (0.85 + 0.15 * szum(p * 800.0)), op); }
   // ——— oświetlenie ———
   float tz = smoothstep(0.035, 0.0, ax) * smoothstep(-0.06, 0.06, p.y) * twarz;
-  float spec = mix(0.28 + tz * 0.22, 0.1, max(pokrycie, pokrycieZ * 0.8)) * (1.0 - op * 0.7);
+  // mikrodetal skóry: drobna nierówność normalnej i połysku (pory, nierówności) — mniej „plastiku”
+  float por = szum(p * 520.0 + 11.0) - 0.5, por2 = szum(p * 520.0 + 37.0) - 0.5;
+  n = normalize(n + (vec3(por, por2, 0.0) * 0.12 + vec3(szum(p * 160.0) - 0.5, szum(p * 160.0 + 5.0) - 0.5, 0.0) * 0.06) * (1.0 - pokrycie));
+  float spec = mix(0.24 + tz * 0.2, 0.1, max(pokrycie, pokrycieZ * 0.8)) * (1.0 - op * 0.7) * (0.75 + 0.5 * szum(p * 300.0));
   float rough = mix(0.55 - tz * 0.12, 0.85, max(pokrycie, pokrycieZ));
   vec3 kol = swiatloSkory(n, v, alb, spec, rough, ao, 1.0 - max(pokrycie, op) * 0.7);
   gl_FragColor = vec4(tonuj(kol), 1.0);
@@ -303,6 +311,30 @@ void main(){ vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
   gl_FragColor = vec4(tonuj(kol), 1.0); }
 `;
 
+const VS_WLOSY = /* glsl */ `
+attribute vec3 aRest; attribute float aD;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD;
+void main(){ vRest = aRest; vUv = uv; vD = aD; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
+`;
+const FS_WLOSY = /* glsl */ `
+uniform sampler2D tW; uniform vec3 uKol; uniform float uSiw, uZiarno;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD;
+${GLSL_SZUM}
+${GLSL_SWIATLO}
+void main(){
+  vec4 t = texture2D(tW, vUv);
+  if (t.a < 0.06) discard;
+  vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW); if (dot(n, v) < 0.0) n = -n;
+  float pas = szum(vec3(vUv * vec2(420.0, 60.0), uZiarno * 7.0));
+  vec3 k = pow(uKol, vec3(2.2)) * (0.35 + 1.3 * t.r) * (0.85 + 0.3 * pas);
+  float siwe = smoothstep(1.0 - uSiw - 0.12, 1.0 - uSiw + 0.12, szum(vec3(vUv * vec2(260.0, 40.0), 3.0 + uZiarno)));
+  k = mix(k, vec3(0.5, 0.49, 0.47) * (0.7 + 0.6 * t.r), clamp(siwe * uSiw * 1.3, 0.0, 1.0));
+  float ao = mix(0.45, 1.0, smoothstep(0.0, 0.022, vD));
+  vec3 kol = swiatloSkory(n, v, k, 0.35, 0.55, ao, 0.0);
+  gl_FragColor = vec4(tonuj(kol), t.a);
+}
+`;
+
 const VS_TLO = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
 const FS_TLO = `varying vec2 vP; void main(){ vec2 q = vP * 0.5 + 0.5; float d = length((q - vec2(0.35, 0.75)) / vec2(0.85));
   vec3 a = vec3(0.231, 0.365, 0.486), b = vec3(0.090, 0.153, 0.212); gl_FragColor = vec4(mix(a, b, clamp(d, 0.0, 1.0)), 1.0); }`;
@@ -310,7 +342,7 @@ const FS_TLO = `varying vec2 vP; void main(){ vec2 q = vP * 0.5 + 0.5; float d =
 // ————————————————————————————— scena —————————————————————————————
 interface Silnik {
   renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; geo: THREE.BufferGeometry; pos: Float32Array; nor: Float32Array;
-  matSkora: THREE.ShaderMaterial; matOko: THREE.ShaderMaterial; okulary: THREE.Group[]; kolczyki: THREE.Mesh[]; kok: THREE.Mesh; glowa: THREE.Mesh;
+  matSkora: THREE.ShaderMaterial; matOko: THREE.ShaderMaterial; okulary: THREE.Group[]; kolczyki: THREE.Mesh[]; kok: THREE.Mesh; glowa: THREE.Mesh; fryzury: Map<string, FryzuraSiatka>; matWlosy: THREE.ShaderMaterial;
 }
 let silnik: Silnik | null = null;
 let brakWebGL = false;
@@ -350,7 +382,7 @@ export function materialSkory(): THREE.ShaderMaterial {
     uniforms: {
       tA: { value: texA }, tB: { value: texB }, uSkora: { value: new THREE.Color() }, uWlosy: { value: new THREE.Color() }, uOpaska: { value: new THREE.Color() },
       uWiek: { value: 25 }, uSiwizna: { value: 0 }, uRum: { value: 0.3 }, uOpal: { value: 0 }, uPiegi: { value: 0 }, uPlamy: { value: 0 }, uZmarszczki: { value: 0 },
-      uWory: { value: 0 }, uZiarno: { value: 0 }, uCien: { value: 0 },
+      uWory: { value: 0 }, uZiarno: { value: 0 }, uCien: { value: 0 }, uMakijaz: { value: 0 },
       uFr: { value: new THREE.Vector4() }, uLin: { value: new THREE.Vector4() }, uZar: { value: new THREE.Vector4() }, uBrwi: { value: new THREE.Vector4() }, uBrwiPrz: { value: 0.01 },
       uPiep: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uBlizna: { value: new THREE.Vector4() },
       ...uniSwiatla(),
@@ -394,7 +426,9 @@ function zbuduj(): Silnik | null {
     for (const o of okulary) { o.visible = false; scena.add(o); }
     const kolczyki = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0019, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd8d8e0, metalness: 1, roughness: 0.25 })); m.visible = false; scena.add(m); return m; });
     const kamera = new THREE.PerspectiveCamera(17, 1, 0.1, 5);
-    silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa };
+    const matWlosy = new THREE.ShaderMaterial({ vertexShader: VS_WLOSY, fragmentShader: FS_WLOSY, side: THREE.DoubleSide, alphaToCoverage: true,
+      uniforms: { tW: { value: null }, uKol: { value: new THREE.Color() }, uSiw: { value: 0 }, uZiarno: { value: 0 }, ...uniSwiatla() } });
+    silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa, fryzury: new Map(), matWlosy };
     return silnik;
   } catch { brakWebGL = true; return null; }
 }
@@ -434,7 +468,7 @@ export function ulozGlowe(p: ParametryTwarzy, pos: Float32Array, nor: Float32Arr
     for (let j = 0; j < I.length; j++) { const v = I[j] * 3; pos[v] += D[j * 3] * w; pos[v + 1] += D[j * 3 + 1] * w; pos[v + 2] += D[j * 3 + 2] * w; }
   }
   // objętość fryzury i brody (wypchnięcie wzdłuż normalnej)
-  const grubosc = [0.0035, 0.0012, 0.009, 0, 0.022, 0.02, 0.007, 0.011][p.fryzura] * (p.fryzura === 2 || p.fryzura === 7 ? 0.6 + p.dlugosc * 0.25 : 1);
+  const grubosc = p.fryzura3d ? 0.0012 : ([0.0035, 0.0012, 0.009, 0, 0.022, 0.02, 0.007, 0.011][p.fryzura] ?? 0.006) * (p.fryzura === 2 || p.fryzura === 7 ? 0.6 + p.dlugosc * 0.25 : 1);
   const broda = p.zarost === 3 ? 0.004 + p.zarostDl * 0.008 : p.zarost === 2 ? 0.0015 + p.zarostDl * 0.002 : 0;
   const nb = d.nBaza, B = d.base, nSk = d.grupy[0][1];
   const ruszone = new Uint8Array(d.nV); for (let t = 0; t < nSk; t++) ruszone[d.idx[t]] = 1;
@@ -460,6 +494,7 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
   (u.uWlosy.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]);
   (u.uOpaska.value as THREE.Color).setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2]);
   u.uWiek.value = p.wiek; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
+  u.uMakijaz.value = p.plec === "K" ? 0.35 + p.ziarno * 0.5 : 0;
   u.uZmarszczki.value = p.zmarszczki; u.uWory.value = p.wory; u.uZiarno.value = p.ziarno;
   (u.uFr.value as THREE.Vector4).set(p.fryzura, p.dlugosc, p.gestosc, p.boki);
   (u.uLin.value as THREE.Vector4).set(p.linia, p.zakola, p.lysina, p.opaska);
@@ -495,12 +530,60 @@ function renderuj(o: OsobaTwarzy): string | null {
     (g.userData.mat as THREE.MeshStandardMaterial).color.setRGB(p.kolorOkularow[0], p.kolorOkularow[1], p.kolorOkularow[2]);
   });
   s.kolczyki.forEach((k, i) => { k.visible = p.kolczyk > i; if (!k.visible) return; const v = d.plat[i]; k.position.set(s.pos[v * 3] + (i ? -0.002 : 0.002), s.pos[v * 3 + 1] - 0.003, s.pos[v * 3 + 2] + 0.002); });
-  s.kok.visible = p.fryzura === 6;
+  s.kok.visible = p.fryzura === 6 && !p.fryzura3d;
+  // fryzura 3D (karty włosów z alfą) — podąża za morfami głowy przez najbliższy wierzchołek skóry
+  for (const f of s.fryzury.values()) f.mesh.visible = false;
+  if (p.fryzura3d) {
+    const f = fryzura(s, p.fryzura3d);
+    if (f) {
+      const B = d.base, P = s.pos, fp = f.pos, vol = 0.94 + p.ziarno * 0.18;
+      for (let i = 0; i < f.nV; i++) { const k = f.sk[i] * 3; for (let j = 0; j < 3; j++) fp[i * 3 + j] = P[k + j] + (f.base[i * 3 + j] - B[k + j]) * vol; }
+      (f.geo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; f.geo.computeVertexNormals();
+      f.mesh.visible = true; s.matWlosy.uniforms.tW.value = f.tex;
+      const sw = p.siwizna; (s.matWlosy.uniforms.uKol.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]); s.matWlosy.uniforms.uSiw.value = sw; s.matWlosy.uniforms.uZiarno.value = p.ziarno;
+    }
+  }
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona
   const a = p.odchylenie, cel = new THREE.Vector3(0, -0.036, -0.04), odl = 1.04;
   s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
   s.renderer.render(s.scena, s.kamera);
   try { return s.renderer.domElement.toDataURL("image/jpeg", 0.86); } catch { return null; }
+}
+
+// ————————————————————————————— fryzury 3D —————————————————————————————
+interface FryzuraSiatka { nV: number; base: Float32Array; pos: Float32Array; sk: Uint16Array; geo: THREE.BufferGeometry; mesh: THREE.Mesh; tex: THREE.Texture }
+let wlosyDane: Map<string, { nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array; sk: Uint16Array; dist: Float32Array }> | null = null;
+function daneWlosow() {
+  if (wlosyDane) return wlosyDane;
+  wlosyDane = new Map(); const u8 = b64(WLOSY_BIN); const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let o = 0;
+  for (const st of WLOSY_META as { n: string; nV: number; nT: number; R: number }[]) {
+    const base = new Float32Array(st.nV * 3); for (let i = 0; i < base.length; i++) { base[i] = dv.getInt16(o, true) / 32767 * st.R; o += 2; }
+    const uv = new Float32Array(st.nV * 2); for (let i = 0; i < uv.length; i++) { uv[i] = dv.getUint16(o, true) / 65535; o += 2; }
+    const idx = new Uint16Array(st.nT * 3); for (let i = 0; i < idx.length; i++) { idx[i] = dv.getUint16(o, true); o += 2; }
+    const sk = new Uint16Array(st.nV); for (let i = 0; i < st.nV; i++) { sk[i] = dv.getUint16(o, true); o += 2; }
+    const dist = new Float32Array(st.nV); for (let i = 0; i < st.nV; i++) dist[i] = dv.getUint8(o + i) / 255 * 0.04; o += st.nV + (st.nV % 2);
+    wlosyDane.set(st.n, { nV: st.nV, base, uv, idx, sk, dist });
+  }
+  return wlosyDane;
+}
+function fryzura(s: Silnik, nazwa: string): FryzuraSiatka | null {
+  const f0 = s.fryzury.get(nazwa); if (f0) return f0;
+  const w = daneWlosow().get(nazwa); const url = WLOSY_TEX[nazwa]; if (!w || !url) return null;
+  const geo = new THREE.BufferGeometry(); const pos = new Float32Array(w.base);
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
+  geo.setAttribute("aRest", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("aD", new THREE.BufferAttribute(w.dist, 1)); geo.setIndex(new THREE.BufferAttribute(w.idx, 1));
+  const tex = new THREE.Texture(); tex.colorSpace = THREE.NoColorSpace;
+  const gotowy = obrazyWlosow.get(nazwa);
+  if (gotowy) { tex.image = gotowy; tex.needsUpdate = true; } else { const im = new Image(); im.onload = () => { tex.image = im; tex.needsUpdate = true; }; im.src = url; }
+  const mesh = new THREE.Mesh(geo, s.matWlosy); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; s.scena.add(mesh);
+  const f: FryzuraSiatka = { nV: w.nV, base: w.base, pos, sk: w.sk, geo, mesh, tex }; s.fryzury.set(nazwa, f); return f;
+}
+/** Wczytanie tekstur fryzur przed renderem (obrazy dekodują się asynchronicznie). */
+const obrazyWlosow = new Map<string, HTMLImageElement>();
+let fryzuryGotowe: Promise<void> | null = null;
+function ladujFryzury(): Promise<void> {
+  fryzuryGotowe ??= Promise.all(Object.entries(WLOSY_TEX).map(([n, u]) => new Promise<void>((ok) => { const im = new Image(); im.onload = () => { obrazyWlosow.set(n, im); ok(); }; im.onerror = () => ok(); im.src = u; }))).then(() => undefined);
+  return fryzuryGotowe;
 }
 
 // ————————————————————————————— kolejka i pamięć —————————————————————————————
@@ -581,11 +664,11 @@ export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
   if (!webglDostepny()) return Promise.resolve(null);
   const pr = idbCzytaj(k).then((z) => {
     if (z) { zapamietaj(k, z); return z; }
-    return laduj().then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
+    return laduj().then(ladujFryzury).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
   }).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
   return pr;
 }
 
 /** Do testów/arkuszy: render bez kolejki i pamięci. */
-export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); return renderuj(norm(o)); }
+export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); return renderuj(norm(o)); }
