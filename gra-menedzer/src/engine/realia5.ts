@@ -1,7 +1,8 @@
 // Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
 // Wołane co tydzień z sezon.ts (zagrajKolejke, przed s.kolejka++). r = indeks właśnie rozegranej kolejki (0-based).
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi } from "./swiat";
+import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu } from "./swiat";
+import { wojKlubu } from "./regiony";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
 import { narzKlubu, dopKlubu } from "./odmiana";
@@ -878,4 +879,64 @@ export function tydzienListy2u(s: StanGry, r: number, n: number): string[] {
   if (!mlody) return [];
   p.sez = s.sezon; const [obyw, dop] = wybierz(KRAJE_PODWOJNE);
   return [`🛂 ${mlody.imie} ${mlody.nazwisko} ma także obywatelstwo ${obyw} (urodził się w rodzinie emigrantów). Federacja z ${dop} pyta o jego powołanie do młodzieżowej kadry. Wybór jest ważny: wg przepisów FIFA zmienić federację można tylko raz i tylko gdy w pierwszej reprezentacji zagrał maks. 3 oficjalne mecze przed 21. urodzinami. PZPN też monitoruje jego rozwój.`];
+}
+
+// ——— Partia 21: przepisy gry i zmiany organizacyjne klubów (lista: 22, 38) ———
+/** #38 Zachowanie rezerwowych (Przepisy Gry IFAB, Przepis 12.3): zawodnik rezerwowy lub wymieniony, który popełni przewinienie
+ *  karane napomnieniem — niesportowe zachowanie, niewłaściwe postępowanie słowem lub gestem (krytyka decyzji), opóźnianie
+ *  wznowienia gry albo wejście na pole gry bez zgody sędziego — otrzymuje żółtą kartkę (napomnienie liczy się zawodnikowi
+ *  jak każde inne). Rzadkie zdarzenie: rezerwowy w trakcie rozgrzewki lub na ławce. Zwraca kandydata, minutę i opis
+ *  do relacji albo null; kartkę (licznik, karę, pauzę) nalicza zagrajMecz tak samo jak przy zawodniku z boiska. */
+export function kartkaRezerwowego(rezerwowi: Zawodnik[], sedziaSur: number, emo: number): { z: Zawodnik; min: number; opis: string } | null {
+  if (!rezerwowi.length || !szansa(0.006 * sedziaSur * emo)) return null;
+  const z = rezerwowi[Math.floor(Math.random() * rezerwowi.length)];
+  const opis = wybierz([
+    "rezerwowy — niesportowe zachowanie podczas rozgrzewki (Przepis 12)",
+    "rezerwowy — krytykował decyzje sędziego ze strefy rozgrzewki (Przepis 12)",
+    "rezerwowy — opóźniał wznowienie gry, przetrzymując piłkę przy linii (Przepis 12)",
+    "rezerwowy — wbiegł na pole gry bez zgody sędziego, by świętować gola (Przepis 12)",
+  ]);
+  return { z, min: losInt(30, 88), opis };
+}
+
+/** #22 Fuzja klubów (uchwała Zarządu PZPN o członkostwie — postanowienia o łączeniu klubów): połączyć mogą się kluby z siedzibą
+ *  na terenie tego samego wojewódzkiego ZPN, na podstawie uchwał obu klubów i za zgodą zarządu związku. Przy klubach z różnych
+ *  klas połączony klub gra w jednej z nich (tu: w wyższej), miejsce drugiego klubu przepada i uzupełnia się je jak po wycofaniu
+ *  (uchwała PZPN XII/183 — kolejna drużyna z tabeli ligi niżej). Zawodnicy łączących się klubów stają się zawodnikami nowego
+ *  klubu, a ten przejmuje zobowiązania obu. Rzadkie zdarzenie między sezonami, tylko kluby AI w niższych ligach.
+ *  Wybiera parę: A — klub wyższej ligi (zostaje w lidze), B — klub ligi niżej z tego samego województwa (najchętniej z tej samej
+ *  miejscowości, inaczej słabszy klub z dolnej połowy tabeli). */
+export function wybierzFuzje(s: StanGry, gorna: string[], dolna: string[], wykluczeni: Set<string>): { a: string; b: string } | null {
+  if (!szansa(0.02)) return null;
+  const ok = (id: string) => { const k = s.kluby[id]; return !!k && id !== s.mojKlub && !wykluczeni.has(id) && !k.rezerwaDla && !k.rezerwaId && !k.wycofany && !k.wlasny; };
+  const kandA = gorna.filter(ok); if (!kandA.length) return null;
+  const kandB = dolna.filter(ok);
+  for (const a of [...kandA].sort(() => Math.random() - 0.5)) {
+    const ka = s.kluby[a], woj = wojKlubu(ka);
+    const wMiescie = kandB.find((b) => s.kluby[b].miasto === ka.miasto);
+    if (wMiescie) return { a, b: wMiescie };
+    if (!woj) continue;
+    const slabsi = kandB.slice(Math.floor(dolna.length / 2)).filter((b) => wojKlubu(s.kluby[b]) === woj);
+    if (slabsi.length) return { a, b: wybierz(slabsi) };
+  }
+  return null;
+}
+/** #22 Skutki fuzji: kadra B przechodzi do A (do 30 zawodników w kadrze; dla pozostałych klub udziela zgody na odejście —
+ *  wolna karta), A przejmuje finanse i zobowiązania B, B kończy byt (nie reaktywuje się). Zwraca komunikat do wiadomości. */
+export function polaczKluby(s: StanGry, aId: string, bId: string, ligaA: string, ligaB: string): string {
+  const a = s.kluby[aId], b = s.kluby[bId];
+  const kadraB = b.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((x, y) => y.umiej - x.umiej);
+  let przeszlo = 0, wolni = 0;
+  for (const z of kadraB) {
+    b.zawodnicy = b.zawodnicy.filter((x) => x !== z.id);
+    if (a.zawodnicy.length < 30) {
+      z.klubId = a.id; a.zawodnicy.push(z.id); przejscieDoKlubu(s, z, a.nazwa); zapiszTransfer(s, z, b.nazwa, a.nazwa, "transfer"); przeszlo++;
+    } else { z.klubId = null; z.kontraktDo = s.sezon; if (!s.wolni.includes(z.id)) s.wolni.push(z.id); wolni++; }
+  }
+  a.kasa += b.kasa; // nowy klub przejmuje środki i zobowiązania obu
+  a.renoma = Math.min(1, Math.max(a.renoma, b.renoma) + 0.02);
+  b.kasa = 0;
+  b.wycofany = { sezon: s.sezon, powrot: s.sezon + 1000 }; // klub przestał istnieć — bez reaktywacji
+  b.polaczonyZ = a.id;
+  return `🤝 Fuzja klubów: ${b.nazwa} (${ligaB}) połączył się z ${a.nazwa} (${ligaA}) — uchwały walnych zebrań obu klubów, zgoda zarządu wojewódzkiego ZPN. Połączony klub gra w ${ligaA} pod nazwą ${a.nazwa}; miejsce ${dopKlubu(b.nazwa)} w ${ligaB} przepada. Do połączonego klubu przeszło ${przeszlo} zawodników${wolni ? `, ${wolni} dostało zgodę na odejście (wolna karta)` : ""}.`;
 }

@@ -181,6 +181,7 @@ export interface Klub {
   zawodnicy: string[];
   prawdziwy: boolean;
   wycofany?: { sezon: number; powrot: number }; // wycofał się z rozgrywek (finanse) — może reaktywować się w sezonie `powrot` (od najniższej klasy)
+  polaczonyZ?: string; // #22: klub połączył się z innym (fuzja) — id klubu, który przejął jego zawodników; nie reaktywuje się
   wlasny?: boolean; // klub stworzony przez gracza
   woj?: string; // województwo klubu (ustalone przy tworzeniu z danych ligi — nazwy wsi powtarzają się w różnych województwach)
   barwyWlasne?: [string, string]; // barwy klubu gracza (podstawowa, dodatkowa)
