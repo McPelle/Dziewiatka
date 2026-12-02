@@ -123,8 +123,9 @@ vec2 uv1 = pp / 1.15, uv2 = mat2(0.8, -0.6, 0.6, 0.8) * pp / 1.63 + 0.37;
 float mm = smoothstep(0.3, 0.7, mFbm(pp * 0.31));
 vec3 tA = mix(texture2D(uTA, uv1).rgb, texture2D(uTA, uv2).rgb, mm);
 vec3 tN = normalize(mix(texture2D(uTN, uv1).xyz, texture2D(uTN, uv2).xyz, mm) * 2.0 - 1.0);
-float makro = mFbm(pp * 0.09), makro2 = mFbm(pp * 0.023 + 11.0);
-vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (0.9 + 0.2 * makro) * (0.94 + 0.12 * makro2);
+float makro = mFbm(pp * 0.09), makro2 = mFbm(pp * 0.023 + 11.0), plamki = mFbm(pp * 0.55 + 2.0);
+vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (0.86 + 0.28 * makro) * (0.92 + 0.16 * makro2) * (0.92 + 0.16 * plamki);
+kol *= mix(vec3(1.0), vec3(1.06, 0.98, 0.9), (makro - 0.5) * 1.2); // odcień: miejscami cieplejszy, miejscami chłodniejszy
 float sucho = clamp(tA.g * uSucho * 2.2 + (makro2 - 0.55) * uSucho * 1.5, 0.0, 1.0);
 kol = mix(kol, vec3(0.42, 0.36, 0.13) * (0.7 + 0.5 * tA.r), sucho * 0.75);
 // koniczyna / chwasty (niższe ligi): jaśniejsze, sinawe kępy
