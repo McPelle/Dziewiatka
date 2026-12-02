@@ -16,6 +16,7 @@ import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { reakcjaTrybun, startDzwieku } from "./dzwiek";
 import { mow } from "./glos";
+import { zwolnijWidok } from "./sprzatanie";
 
 /** Trofeum z Blendera przeskalowane do gabloty (puchary w gablocie ok. 0,6 m). */
 function zBlendera(t: Trofeum, skala: number): THREE.Object3D | null { const o = trofeum(t); if (!o) return null; o.scale.setScalar(skala); return o; }
@@ -56,7 +57,7 @@ function uruchomScene(el: HTMLElement, buduj: (scena: THREE.Scene, cam: THREE.Pe
       try { if (r2.compileAsync) r2.compileAsync(scena, cam).then(raz, raz); else raz(); } catch { raz(); } }
   const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
   window.addEventListener("resize", resize); setTimeout(resize, 60);
-  return () => { stop = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
+  return () => { stop = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
 }
 
 /** Gablota z trofeami kariery. */

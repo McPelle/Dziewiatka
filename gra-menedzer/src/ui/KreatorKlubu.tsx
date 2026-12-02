@@ -33,7 +33,7 @@ function Pole({ etyk, v, set, ph, max, wiele }: { etyk: string; v: string; set: 
     <View style={{ marginTop: 10 }}>
       <Text style={st.maly}>{etyk}</Text>
       <TextInput value={v} onChangeText={set} placeholder={ph} placeholderTextColor={K.szary} maxLength={max ?? 40} multiline={wiele}
-        style={{ color: K.tekst, backgroundColor: K.karta, borderRadius: 10, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 12, paddingVertical: 10, marginTop: 4, fontFamily: CZCIONKA, fontSize: 15, minHeight: wiele ? 70 : undefined, textAlignVertical: wiele ? "top" : "auto" }} />
+        style={{ color: K.tekst, backgroundColor: K.karta, borderRadius: 10, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, marginTop: 4, fontFamily: CZCIONKA, minHeight: wiele ? 70 : undefined, textAlignVertical: wiele ? "top" : "auto" }} />
     </View>
   );
 }

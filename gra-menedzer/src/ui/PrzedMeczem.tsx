@@ -1,3 +1,5 @@
+import { odm } from "../engine/losuj";
+import { tekstRocznika } from "./wiekOsoby";
 // Przed meczem (dla chętnych — każdy etap można zasymulować):
 // 1) szatnia: przebranie z dresów w stroje meczowe, rozmowy zawodników, kitman, asystent; wybór strojów,
 // 2) rozgrzewka 3D na boisku (obie drużyny, sztab, kibice się schodzą) z wyborem intensywności,
@@ -57,7 +59,8 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
     timer.current = setTimeout(() => setIle((i) => i + 1), 3400);
     return () => clearTimeout(timer.current);
   }, [ile, kwestie]);
-  useEffect(() => () => { zamilknij(); clearTimeout(timer.current); }, []);
+  const timerMowy = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => { zamilknij(); clearTimeout(timer.current); clearTimeout(timerMowy.current); }, []);
   // rozgrzewka: zmiana ćwiczeń co ~12 s
   useEffect(() => { if (etap !== "rozgrzewka") return; const t = setInterval(() => setCwT((v) => v + 1), 12000); return () => clearInterval(t); }, [etap]);
 
@@ -69,7 +72,8 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
     const r = mowaPrzedMeczem(s, m, t, { derby: ust.derby }); setMowa(t); s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), mowa: true };
     setMowiTrener(true); mow(r.tekst, "trener", { kto: trener, plec: plecZImienia(trener), przerwij: true });
     setWpisy((w) => [`🗣 ${r.opis}`, ...w]);
-    setTimeout(() => { setMowiTrener(false); setNastroj(Math.max(-1, Math.min(1, r.efekt * 20))); setKwestie([{ id: "trener", tekst: r.tekst }, ...r.reakcje]); setIle(1); }, Math.min(9000, 1500 + r.tekst.length * 55));
+    clearTimeout(timerMowy.current);
+    timerMowy.current = setTimeout(() => { setMowiTrener(false); setNastroj(Math.max(-1, Math.min(1, r.efekt * 20))); setKwestie([{ id: "trener", tekst: r.tekst }, ...r.reakcje]); setIle(1); }, Math.min(9000, 1500 + r.tekst.length * 55));
   };
   const symulujWszystko = () => { zastosujRozgrzewke(s, m, "normalna"); mowaPrzedMeczem(s, m, mowaAsystenta(s, m, !!ust.derby), { derby: ust.derby }); koniec(); };
   const koniec = () => { zamilknij(); m.przedmecz = { ...(m.przedmecz ?? {}), gotowe: true }; onGotowe(); };
@@ -97,13 +101,13 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
         <Text style={st.tekst}>🏃 2. Rozgrzewka na boisku (3D)</Text>
         <Text style={st.tekst}>🗣 3. Ostatnie słowa trenera przed wyjściem</Text>
       </View>
-      {(() => { // przepis PZPN o młodzieżowcu: brak U-21 w jedenastce = walkower 0:3 po meczu
+      {(() => { // przepis PZPN o młodzieżowcu (wiek ≤ WIEK_MLODZIEZOWCA): brak młodzieżowca w jedenastce = walkower 0:3 po meczu
         const wym = m.puchar ? 0 : wymogMlodziezowca(klub.poziom, s.sciezka, s.ligi[klub.poziom - 1]?.nazwa); const ma = mojZ.start.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], klub.poziom, s.sciezka)).length;
         if (!wym || ma >= wym) return null;
         return (
           <View style={[st.karta, { marginHorizontal: 0, borderColor: K.czerwony, borderWidth: 2 }]}>
             <Text style={[st.tekst, { color: K.czerwony, fontWeight: "900" }]}>⚠ Brak młodzieżowca w jedenastce: {ma}/{wym}</Text>
-            <Text style={[st.maly, { marginTop: 4 }]}>Przepis PZPN: na tym szczeblu na boisku przez cały mecz musi być {wym} młodzieżowiec(ów) (rocznik 2006 i młodsi). Bez tego mecz zostanie zweryfikowany jako walkower 0:3. Popraw skład w zakładce „Skład” przed rozpoczęciem.</Text>
+            <Text style={[st.maly, { marginTop: 4 }]}>Przepis PZPN: na tym szczeblu na boisku przez cały mecz musi być {wym} {odm(wym, "młodzieżowiec", "młodzieżowców", "młodzieżowców")} ({tekstRocznika(s.sezon)}). Bez tego mecz zostanie zweryfikowany jako walkower 0:3. Popraw skład w zakładce „Skład” przed rozpoczęciem.</Text>
           </View>
         ); })()}
       {(() => { const ryw = s.kluby[ich.klubId]; if (!ryw.trenerNazwisko) return null; const w = wypowiedzTrenera(ryw.trenerKraj, ryw.trenerPolski, Math.random() < 0.5 ? "szacunek" : "wygrac"); return (
@@ -123,9 +127,9 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
       <Text style={[st.naglowek]}>👕 Szatnia — przebranie i rozmowy</Text>
       {g3 && <Szatnia3D s={s} klub={klub} zawodnicy={[...mojZ.naBoisku, ...mojZ.lawka]} kit={kit} kitBr={kitBr} nastroj={0.1} mowi={false} przed mowiId={mowiId} />}
       <Dymki />
-      <View style={[st.wiersz, { gap: 8 }]}>
-        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0 }]} onPress={naRozgrzewke}><Text style={st.przyciskTekst}>🏃 Na rozgrzewkę ›</Text></Pressable>
-        <Pressable style={[st.przyciskMaly, { justifyContent: "center" }]} onPress={() => poRozgrzewce("normalna")}><Text style={st.przyciskMalyTekst}>⏩ Rozgrzewka bez Ciebie</Text></Pressable>
+      <View style={[st.wiersz, { gap: 8, marginTop: 12, alignItems: "stretch" }]}>
+        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 52, paddingVertical: 0, justifyContent: "center" }]} onPress={naRozgrzewke}><Text style={st.przyciskTekst}>🏃 Na rozgrzewkę ›</Text></Pressable>
+        <Pressable style={[st.przyciskMaly, { flex: 1, minHeight: 52, marginBottom: 0, alignItems: "center", justifyContent: "center" }]} onPress={() => poRozgrzewce("normalna")}><Text style={st.przyciskMalyTekst}>⏩ Rozgrzewka bez Ciebie</Text></Pressable>
       </View>
       {wyborStrojow}
     </View>

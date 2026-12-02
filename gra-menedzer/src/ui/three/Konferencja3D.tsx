@@ -16,6 +16,7 @@ import { kluczHerbu } from "../Herb";
 import { animuj, grajPoze, skretGlowy, stworzPostac, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe, przyczep, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
+import { zwolnijWidok } from "./sprzatanie";
 
 export function uriObrazka(src: unknown): string | undefined {
   if (!src) return undefined;
@@ -179,7 +180,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
   }, [klub.id, typ, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#15171c", borderRadius: 12, overflow: "hidden" }} />;
 }

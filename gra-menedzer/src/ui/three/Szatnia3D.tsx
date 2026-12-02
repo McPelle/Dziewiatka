@@ -16,6 +16,7 @@ import { ladujModele, modeleGotowe, przyczep, WYS_SIEDZISKA } from "./pilkarzMod
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
 import type { Mowa } from "../../engine/meczNaZywo";
+import { zwolnijWidok } from "./sprzatanie";
 
 // Rekwizyty szatni w przerwie — wspólne geometrie i materiały (tanio na telefonie)
 const G_BUT = new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), G_KOR = new THREE.CylinderGeometry(0.02, 0.02, 0.04, 6);
@@ -339,7 +340,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
   }, [klub.id, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#1b1f24", borderRadius: 12, overflow: "hidden" }} />;
 }

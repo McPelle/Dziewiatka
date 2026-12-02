@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { tekstRocznika } from "./wiekOsoby";
 import { FORMACJE, FORMACJE_SLOTY, przydzielSloty, silaSkladu } from "../engine/mecz";
 import { jestMlodziezowcem, liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../engine/swiat";
 import { KAT_POZ, SKROT_POZ, dopasowanieDoSlotu, opisDopasowania } from "../data/pozycje";
@@ -26,6 +27,9 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
   const t = s.taktyka;
   const [formacja, setFormacja] = useState(t.formacja);
   // ustaw[i] = id zawodnika w slocie i (wg FORMACJE_SLOTY), null = pusty.
+  const { width: szer, height: wys } = useWindowDimensions();
+  // boisko nie zabiera całej wysokości na niskich ekranach (iPhone SE/mini): szerokość z dostępnej wysokości, reszta przewijana
+  const boiskoW = Math.round(Math.min(szer - 24, Math.max(240, (wys - 250) * 0.72)));
   const [ustaw, setUstaw] = useState<(string | null)[]>(() => przydzielSloty(s, t.sklad, t.formacja, !!t.reczneSloty).map((r) => r.id));
   // wybrany zawodnik (dotknij → postaw). from = numer slotu na boisku albo null (z ławki).
   const [wybrany, setWybrany] = useState<{ id: string; from: number | null } | null>(null);
@@ -98,41 +102,42 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
         {/* pasek */}
         <View style={[st.wiersz, { paddingHorizontal: 10, paddingBottom: 8, justifyContent: "space-between", alignItems: "center" }]}>
           <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-            <Pressable onPress={onClose} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingVertical: 7, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
+            <Pressable onPress={onClose} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingHorizontal: 10, minHeight: 40, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
               <Text style={{ color: "#fff", fontSize: 18, fontWeight: "900", marginRight: 3 }}>‹</Text>
-              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>Wstecz</Text>
+              <Text style={{ color: "#fff", fontSize: 13, fontWeight: "800", fontFamily: CZCIONKA }}>Wstecz</Text>
             </Pressable>
             <View style={{ flex: 1 }}>
               <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Ustaw skład</Text>
               <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>OVR {sila} · {naBoisku.length}/11</Text>
             </View>
           </View>
-          <Pressable onPress={onClose} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 9, opacity: pressed ? 0.9 : 1 }]}>
+          <Pressable onPress={onClose} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 12, paddingHorizontal: 16, minHeight: 40, justifyContent: "center", opacity: pressed ? 0.9 : 1 }]}>
             <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 14, fontFamily: CZCIONKA }}>Gotowe</Text>
           </Pressable>
         </View>
 
         {/* podpowiedź */}
-        <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: wybrany ? "rgba(54,217,137,0.16)" : K.karta2, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: wybrany ? K.akcent : K.linia }}>
+        <View style={{ marginHorizontal: 12, marginBottom: 6, backgroundColor: wybrany ? "rgba(255,206,71,0.12)" : K.karta2, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: wybrany ? K.akcent : K.linia }}>
           <Text style={{ color: wybrany ? K.akcent : K.szary, fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>{podpowiedz}</Text>
         </View>
 
         {/* formacje */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 44 }} contentContainerStyle={{ paddingHorizontal: 10, alignItems: "center" }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 48, minHeight: 48 }} contentContainerStyle={{ paddingHorizontal: 10, height: 48, alignItems: "center" }}>
           {Object.keys(FORMACJE).map((nazwa) => {
             const akt = nazwa === formacja;
             return (
               <Pressable key={nazwa} onPress={() => { setFormacja(nazwa); const re = przydzielSloty(s, t.sklad, nazwa).map((r) => r.id); setUstaw(re); setWybrany(null); t.formacja = nazwa; t.sklad = re.filter(Boolean) as string[]; t.reczneSloty = false; odswiez(); }}
-                style={{ backgroundColor: akt ? K.akcent : K.karta2, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 7, marginRight: 8, borderWidth: 1, borderColor: akt ? K.akcent : K.linia }}>
+                style={{ backgroundColor: akt ? K.akcent : K.karta2, borderRadius: 16, paddingHorizontal: 13, minHeight: 40, justifyContent: "center", marginRight: 8, borderWidth: 1, borderColor: akt ? K.akcent : K.linia }}>
                 <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>{nazwa}</Text>
               </Pressable>
             );
           })}
         </ScrollView>
 
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
         {/* BOISKO */}
         <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
-          <View style={{ width: "100%", aspectRatio: 0.72, backgroundColor: "#15823f", borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: "rgba(255,255,255,0.5)" }}>
+          <View style={{ width: boiskoW, alignSelf: "center", aspectRatio: 0.72, backgroundColor: "#15823f", borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: "rgba(255,255,255,0.5)" }}>
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <View key={i} style={{ position: "absolute", left: 0, right: 0, top: `${i * 16.66}%`, height: "16.66%", backgroundColor: i % 2 ? "rgba(255,255,255,0.05)" : "transparent" }} />
             ))}
@@ -159,14 +164,14 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
                         const o = opisDopasowania(d);
                         return (
                           <View style={{ marginTop: 1, backgroundColor: "rgba(0,0,0,0.65)", borderRadius: 6, paddingHorizontal: 4, paddingVertical: 1 }}>
-                            <Text style={{ color: o.kolor, fontSize: 9, fontWeight: "900", fontFamily: CZCIONKA }}>{SKROT_POZ[c.slot]} {Math.floor(z.umiej * d)} ({Math.round((d - 1) * 100)}%)</Text>
+                            <Text style={{ color: o.kolor, fontSize: 10.5, fontWeight: "900", fontFamily: CZCIONKA }}>{SKROT_POZ[c.slot]} {Math.floor(z.umiej * d)}</Text>
                           </View>
                         );
                       })()}
                     </View>
                   ) : (
-                    <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderStyle: "dashed", borderColor: docelowy ? "#fff" : "rgba(255,255,255,0.5)", alignItems: "center", justifyContent: "center", backgroundColor: docelowy ? "rgba(54,217,137,0.35)" : "rgba(0,0,0,0.15)" }}>
-                      <Text style={{ color: "#fff", fontSize: 9, fontWeight: "800", fontFamily: CZCIONKA }}>{SKROT_POZ[c.slot] ?? c.slot}</Text>
+                    <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderStyle: "dashed", borderColor: docelowy ? "#fff" : "rgba(255,255,255,0.5)", alignItems: "center", justifyContent: "center", backgroundColor: docelowy ? "rgba(255,206,71,0.30)" : "rgba(0,0,0,0.15)" }}>
+                      <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>{SKROT_POZ[c.slot] ?? c.slot}</Text>
                     </View>
                   )}
                 </Pressable>
@@ -175,10 +180,10 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
           </View>
           <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "center", marginTop: 6 }]}>
             <Text style={{ color: mlodzi >= wymog ? K.szary : K.czerwony, fontSize: 11.5, fontFamily: CZCIONKA, flex: 1 }}>
-              {mlodzi >= wymog ? "✓" : "⚠"} Młodzieżowcy (rocznik 2006+): {mlodzi}/{wymog} wymagane.
+              {mlodzi >= wymog ? "✓" : "⚠"} Młodzieżowcy ({tekstRocznika(s.sezon)}): {mlodzi}/{wymog} wymagane.
             </Text>
             {wybrany?.from != null && (
-              <Pressable onPress={zejdzNaLawke} style={({ pressed }) => [{ backgroundColor: K.karta2, borderWidth: 1, borderColor: K.czerwony, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7, opacity: pressed ? 0.8 : 1 }]}>
+              <Pressable onPress={zejdzNaLawke} style={({ pressed }) => [{ backgroundColor: K.karta2, borderWidth: 1, borderColor: K.czerwony, borderRadius: 10, paddingHorizontal: 12, minHeight: 40, justifyContent: "center", opacity: pressed ? 0.8 : 1 }]}>
                 <Text style={{ color: K.czerwony, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>⬇ Na ławkę</Text>
               </Pressable>
             )}
@@ -187,15 +192,16 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
 
         {/* ŁAWKA / KADRA */}
         <Text style={[st.naglowek, { marginHorizontal: 14, marginTop: 10 }]}>Ławka i kadra — dotknij, by wybrać ({lawka.length})</Text>
-        <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8, paddingBottom: 24 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 }}>
           {lawka.map((z) => {
             const sel = wybrany?.id === z.id;
             return (
-              <Pressable key={z.id} onPress={() => klikLawka(z.id)} style={{ width: 70, alignItems: "center", margin: 4, borderRadius: 12, borderWidth: 2, borderColor: sel ? K.akcent : "transparent", backgroundColor: sel ? "rgba(54,217,137,0.14)" : "transparent", paddingVertical: 2 }}>
+              <Pressable key={z.id} onPress={() => klikLawka(z.id)} style={{ width: 70, alignItems: "center", margin: 4, borderRadius: 12, borderWidth: 2, borderColor: sel ? K.akcent : "transparent", backgroundColor: sel ? "rgba(255,206,71,0.12)" : "transparent", paddingVertical: 2 }}>
                 <Token z={z} mlody={jestMlodziezowcem(z)} maly />
               </Pressable>
             );
           })}
+        </View>
         </ScrollView>
       </View>
     </Modal>
@@ -206,16 +212,16 @@ function Token({ z, mlody, maly }: { z: Zawodnik; mlody?: boolean; maly?: boolea
   const rozmiar = maly ? 36 : 44;
   return (
     <View style={{ alignItems: "center", width: maly ? 70 : 64 }}>
-      <View style={{ width: rozmiar, height: rozmiar, borderRadius: rozmiar * 0.28, backgroundColor: KOLOR_POZ[z.poz], borderWidth: 2, borderColor: mlody ? "#36d989" : "#fff", alignItems: "center", justifyContent: "center", ...cien }}>
-        <Text style={{ color: "#10231a", fontWeight: "900", fontSize: maly ? 13 : 15, fontFamily: CZCIONKA }}>{z.numer || "?"}</Text>
-        <View style={{ position: "absolute", top: -6, right: -8, backgroundColor: "#10231a", borderRadius: 7, paddingHorizontal: 4, minWidth: 18, alignItems: "center" }}>
-          <Text style={{ color: "#fff", fontSize: 9, fontWeight: "900", fontFamily: CZCIONKA }}>{Math.round(z.umiej)}</Text>
+      <View style={{ width: rozmiar, height: rozmiar, borderRadius: rozmiar * 0.28, backgroundColor: KOLOR_POZ[z.poz], borderWidth: 2, borderColor: mlody ? K.zielony : "#fff", alignItems: "center", justifyContent: "center", ...cien }}>
+        <Text style={{ color: K.tlo, fontWeight: "900", fontSize: maly ? 13 : 15, fontFamily: CZCIONKA }}>{z.numer || "?"}</Text>
+        <View style={{ position: "absolute", top: -6, right: -8, backgroundColor: K.tlo, borderRadius: 7, paddingHorizontal: 4, minWidth: 20, alignItems: "center" }}>
+          <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "900", fontFamily: CZCIONKA }}>{Math.round(z.umiej)}</Text>
         </View>
       </View>
       <View style={{ marginTop: 2, backgroundColor: "rgba(0,0,0,0.6)", borderRadius: 5, paddingHorizontal: 4, paddingVertical: 1, maxWidth: maly ? 70 : 64 }}>
-        <Text numberOfLines={1} style={{ color: "#fff", fontSize: 9.5, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA }}>{z.nazwisko}</Text>
+        <Text numberOfLines={1} style={{ color: "#fff", fontSize: 11, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA }}>{z.nazwisko}</Text>
       </View>
-      {maly && <Text style={{ color: K.szary, fontSize: 9, marginTop: 1, fontFamily: CZCIONKA }}>{z.pozS ? SKROT_POZ[z.pozS] : z.poz} · OVR {Math.round(z.umiej)}</Text>}
+      {maly && <Text style={{ color: K.szary, fontSize: 10.5, marginTop: 1, fontFamily: CZCIONKA }}>{z.pozS ? SKROT_POZ[z.pozS] : z.poz} · OVR {Math.round(z.umiej)}</Text>}
     </View>
   );
 }

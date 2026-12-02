@@ -111,7 +111,7 @@ function Kolory({ wartosc, onZmien, klubowe }: { wartosc: string; onZmien: (c: s
         <Text style={[st.maly, { fontSize: 11, marginHorizontal: 6 }]}>Inne:</Text>
         {PALETA.map(probka)}
         <TextInput value={hex} onChangeText={(t) => { setHex(t); if (poprawnyHex(t)) onZmien(t); }} placeholder="#rrggbb" placeholderTextColor={K.szary}
-          style={[st.input, { paddingVertical: 4, paddingHorizontal: 8, fontSize: 12, width: 86, marginBottom: 6 }]} autoCapitalize="none" maxLength={7} />
+          style={[st.input, { paddingVertical: 8, paddingHorizontal: 8, width: 108, marginBottom: 6 }]} autoCapitalize="none" maxLength={7} />
       </View>
     </View>
   );

@@ -1,6 +1,7 @@
 // Tło menu: dokładnie ta wersja stadionu 3D, która działała w aplikacji z ikony na iPhonie (wersja 2), uruchamiana z ~1 s opóźnieniem.
 // Stadion 3D do oglądania: w zakładce klubu (obracanie palcem, widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
+import { zwolnijWidok } from "./sprzatanie";
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -79,7 +80,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     return () => {
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
       window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora);
-      renderer.dispose(); renderer.domElement.remove(); scena.clear();
+      zwolnijWidok(renderer, scena, composer);
     };
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo]);
   return <View ref={host} style={tlo ? { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any : { width: "100%", height: wysokosc ?? 260, borderRadius: 10, overflow: "hidden", backgroundColor: "#0b1226" }} />;

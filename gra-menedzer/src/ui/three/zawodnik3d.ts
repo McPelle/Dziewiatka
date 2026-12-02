@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { animujModel, stworzModel, type Rig } from "./pilkarzModel";
 
 export interface Twarz3D { usta: THREE.Mesh; brwi: [THREE.Mesh, THREE.Mesh]; oczy: [THREE.Mesh, THREE.Mesh]; glowa: THREE.Object3D }
-export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze" | "mowi" | "sluchaSiedzi" | "siedziSmutny" | "siedziRadosc" | "rekeSkrzyz" | "przyStole" | "mowiPrzyStole" | "podpis" | "trzymaSzal" | "siedziRekeSkrzyz"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig }
+export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze" | "mowi" | "sluchaSiedzi" | "siedziSmutny" | "siedziRadosc" | "rekeSkrzyz" | "przyStole" | "mowiPrzyStole" | "podpis" | "trzymaSzal" | "siedziRekeSkrzyz"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig; kierParady?: number }
 const SKORA = [0xf1c9a5, 0xe8b48c, 0xd29b74, 0xb07a52, 0x7a4e30, 0x4e3220];
 const WLOSY = [0x2b1d12, 0x4a3020, 0x8a6a3a, 0xc9a35a, 0x111111, 0x6b4a2a];
 
@@ -22,13 +22,12 @@ export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean
   if (o.model) {
     const md = stworzModel({ ...o, skora: o.skora, wlosy: o.siwy ? "#a7a7a2" : o.wlosy });
     if (md) {
-      const atrapa = () => new THREE.Object3D(); // stawy zastąpione szkieletem — gesty proceduralne nie działają na modelu
-      const bark = (x: number) => { const b = new THREE.Object3D(); b.position.set(x, 1.5, 0); md.g.add(b); return b; }; // rekwizyty (flaga, megafon, torba) przy barku
+      const atrapa = () => new THREE.Object3D(); // stawy zastąpione szkieletem — gesty przez gest() (celowanie kośćmi ramion)
+      const bark = (x: number) => { const b = new THREE.Object3D(); b.position.set(x, 1.5, 0); md.g.add(b); return b; }; // zgodność ze starym API; rekwizyty: wDloni()
       const tul = new THREE.Object3D(); tul.position.y = 1.0; md.g.add(tul);
       const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
       cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; md.g.add(cien);
       const uda: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], lydki: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], ramiona: [THREE.Object3D, THREE.Object3D] = [bark(-0.22), bark(0.22)];
-      // adapter gestów wyłączony do czasu dopracowania (gesty jako animacje z Blendera)
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig };
     }
   }
@@ -123,7 +122,7 @@ export function animuj(p: Postac, vSur: number, dt: number) {
   p.vS = (p.vS ?? vSur) + (vSur - (p.vS ?? vSur)) * (1 - Math.exp(-dt * 7)); const v = p.vS;
   p.pozaT = Math.max(0, p.pozaT - dt);
   if (p.pozaT <= 0 && p.poza !== "lezy") p.poza = v > 0.4 ? "bieg" : "stoi";
-  if (p.rig) { for (const o of [p.tulow, ...p.ramiona, ...p.uda, ...p.lydki]) o.rotation.set(0, 0, 0); animujModel(p.rig, p.poza, v, dt, p.faza < 0); if (p.poza !== "radosc") p.g.position.y = 0; return; } // gesty sceny ustawiane po animuj() działają tylko w tej klatce
+  if (p.rig) { for (const o of [p.tulow, ...p.ramiona, ...p.uda, ...p.lydki]) o.rotation.set(0, 0, 0); animujModel(p.rig, p.poza, v, dt, (p.kierParady ?? 1) < 0); if (p.poza !== "radosc") p.g.position.y = 0; return; } // gesty sceny ustawiane po animuj() działają tylko w tej klatce
   const grupaPozy = p.poza === "stoi" ? "bieg" : p.poza;
   if (p.ostPoza !== undefined && p.ostPoza !== grupaPozy) { p.snap = STAWY(p).flatMap((r) => [r.x, r.y, r.z]); p.snap.push(p.g.position.y); p.przejT = PRZEJSCIE; }
   p.ostPoza = grupaPozy;
@@ -151,7 +150,7 @@ export function animuj(p: Postac, vSur: number, dt: number) {
     p.g.position.y = Math.abs(Math.sin(p.faza * 0.5)) * 0.25; p.tulow.rotation.x = -0.15;
   } else if (p.poza === "rzut") {
     const t = 1 - p.pozaT / 0.7; // rzut bramkarza w bok
-    p.tulow.rotation.z = Math.sin(t * Math.PI * 0.5) * 1.3 * (p.faza > 0 ? 1 : -1); r1.rotation.z = -2.6; r2.rotation.z = 2.6;
+    p.tulow.rotation.z = Math.sin(t * Math.PI * 0.5) * 1.3 * ((p.kierParady ?? 1) > 0 ? -1 : 1); r1.rotation.z = -2.6; r2.rotation.z = 2.6;
     p.g.position.y = Math.sin(t * Math.PI) * 0.5;
   } else if (p.poza === "lezy") {
     p.tulow.rotation.x = -1.45; u1.rotation.x = -0.2; u2.rotation.x = 0.3; p.g.position.y = 0.02;
@@ -187,7 +186,8 @@ export function wyglad3D(z?: Zawodnik): { skora?: string; wlosy?: string; lysy?:
   const c = z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj);
   let h = 0; for (const ch of z.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const lysy = c.stylWlosow === 3 || (z.wiek >= 33 && h % 5 === 0); // z wiekiem łysienie i siwizna
-  return { skora: SKORY[c.skora % SKORY.length], wlosy: WLOSY_2D[c.wlosy % WLOSY_2D.length], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
+  const ix = (x: number | undefined, n: number) => Math.abs(Math.floor(x || 0)) % n; // stare zapisy: ujemne/ułamkowe
+  return { skora: SKORY[ix(c.skora, SKORY.length)], wlosy: WLOSY_2D[ix(c.wlosy, WLOSY_2D.length)], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
 }
 
 /** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.
@@ -209,3 +209,26 @@ export function skretGlowy(p: Postac, kat: number) {
   }
 }
 const _qSkret = new THREE.Quaternion(), _osY = new THREE.Vector3(0, 1, 0);
+
+/** Gest ręką: 0 = prawa, 1 = lewa; `kier` — kierunek ramienia w układzie postaci (x w lewo postaci, y w górę, z do przodu).
+ *  Model z Blendera: kości ramienia i przedramienia celują w ten kierunek po animacji (bez skręcania tułowia).
+ *  Postać proceduralna: obrót stawu barku. Wołać co klatkę PO animuj() (gest trwa jedną klatkę). */
+export function gest(p: Postac, reka: 0 | 1, kier: [number, number, number], w = 1) {
+  if (p.rig) { const c = (p.rig.cele ??= {}); const v = new THREE.Vector3(...kier); if (reka === 0) { c.r = v; c.wr = w; } else { c.l = v; c.wl = w; } return; }
+  const [x, y, z] = kier, L = Math.hypot(x, y, z) || 1;
+  const r = p.ramiona[reka];
+  r.rotation.z = Math.asin(Math.max(-1, Math.min(1, x / L))) * w;
+  r.rotation.x = Math.atan2(-z, -y) * w;
+}
+/** Rekwizyt w dłoni (0 = prawa, 1 = lewa). Model: dziecko kości dłoni (oś +Y kości wzdłuż palców), postać proceduralna: przy dłoni stawu barku. */
+export function wDloni(p: Postac, reka: 0 | 1, ob: THREE.Object3D, wzdluz = 0.08) {
+  const k = p.rig?.kosci[reka === 0 ? "hand_r" : "hand_l"];
+  if (k) { ob.position.y += wzdluz; k.add(ob); return; }
+  ob.position.y -= 0.56 + wzdluz; p.ramiona[reka].add(ob);
+}
+/** Rekwizyt na głowie (kask, kaptur). */
+export function naGlowie(p: Postac, ob: THREE.Object3D) {
+  const k = p.rig?.korzen.getObjectByName("head");
+  if (k) { ob.position.y += 0.1; k.add(ob); return; }
+  ob.position.y += 0.93; p.tulow.add(ob);
+}

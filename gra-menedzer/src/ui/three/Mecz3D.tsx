@@ -25,7 +25,8 @@ import { uriObrazka } from "./Konferencja3D";
 import type { PozycjaSzczegolowa, StanGry } from "../../engine/types";
 import type { StrojeMeczu } from "../strojeDane";
 import { DL, SZ, swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
-import { animuj, obrocDo, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { animuj, gest, naGlowie, obrocDo, stworzPostac, wDloni, wyglad3D, type Postac } from "./zawodnik3d";
+import { zwolnijWidok } from "./sprzatanie";
 import { gwizdek, kopniecie, napiecie, reakcjaTrybun } from "./dzwiek";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot";
@@ -41,13 +42,20 @@ const odl = (a: THREE.Color, b: THREE.Color) => Math.abs(a.r - b.r) + Math.abs(a
 
 interface Seg { a: THREE.Vector3; b: THREE.Vector3; h: number; t: number; dur: number; p: PunktAkcji }
 
-export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSekwencji, onPowtorka, onBlad }: {
+/** Powtórka akcji na żądanie (przycisk „Powtórka gola”, skróty po meczu): bez efektów meczu i bez rozgrywania kolejnej minuty. */
+export interface PowtorkaAkcji { sek: PunktAkcji[]; id: number }
+
+export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSekwencji, onPowtorka, onBlad, aktywny = true, powtorkaAkcji = null }: {
   s: StanGry; m: MeczLive; wersja: number; predkosc: number; kamera: Kamera; ust: Ustawienia3D; stroje: StrojeMeczu;
   onKoniecSekwencji: () => void; onPowtorka: (p: boolean) => void; onBlad: () => void;
+  /** false = scena wstrzymana (np. szatnia 3D w przerwie — jeden kontekst WebGL naraz rysuje). */
+  aktywny?: boolean; powtorkaAkcji?: PowtorkaAkcji | null;
 }) {
   const host = useRef<any>(null);
-  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka });
+  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji });
   stan.current.predkosc = predkosc; stan.current.kamera = kamera; stan.current.onKoniecSekwencji = onKoniecSekwencji; stan.current.onPowtorka = onPowtorka;
+  stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji;
+  const [proba, setProba] = useState(0); // odbudowa sceny po utracie kontekstu WebGL (iPhone przy braku pamięci)
   const sterowanie = useRef<{ nowaSekwencja: () => void } | null>(null);
   const [model, setModel] = useState(modelGotowy());
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 4000); ladujModelPilkarza().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
@@ -64,11 +72,18 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = ust.noc ? 1.05 : 1.0; // wieczór: patrz niżej
     renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; renderer.domElement.style.display = "block";
     el.appendChild(renderer.domElement);
-    // kamera obrotowa (powtórka): przeciągnij palcem/myszą, by obracać widok wokół piłki
+    // kamera obrotowa (powtórka): przeciągnij palcem/myszą, by obracać widok wokół piłki (przechwycenie wskaźnika na płótnie —
+    // bez nasłuchu na window, który trzymał całą scenę w pamięci po wyjściu z meczu)
     let katObr = 0.6, wysObr = 7, ciagnie: { x: number; y: number } | null = null;
-    renderer.domElement.addEventListener("pointerdown", (e) => { if (stan.current.kamera === "obrot") ciagnie = { x: e.clientX, y: e.clientY }; });
-    renderer.domElement.addEventListener("pointermove", (e) => { if (!ciagnie) return; katObr -= (e.clientX - ciagnie.x) * 0.012; wysObr = Math.max(1.5, Math.min(30, wysObr + (e.clientY - ciagnie.y) * 0.05)); ciagnie = { x: e.clientX, y: e.clientY }; });
-    window.addEventListener("pointerup", () => { ciagnie = null; });
+    const cv = renderer.domElement;
+    const pDol = (e: PointerEvent) => { if (stan.current.kamera !== "obrot") return; ciagnie = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch { /* */ } };
+    const pRuch = (e: PointerEvent) => { if (!ciagnie) return; katObr -= (e.clientX - ciagnie.x) * 0.012; wysObr = Math.max(1.5, Math.min(30, wysObr + (e.clientY - ciagnie.y) * 0.05)); ciagnie = { x: e.clientX, y: e.clientY }; };
+    const pGora = (e: PointerEvent) => { ciagnie = null; try { cv.releasePointerCapture(e.pointerId); } catch { /* */ } };
+    cv.addEventListener("pointerdown", pDol); cv.addEventListener("pointermove", pRuch); cv.addEventListener("pointerup", pGora); cv.addEventListener("pointercancel", pGora);
+    let dotyk = "";
+    // utrata kontekstu (iOS przy presji pamięci): zatrzymanie pętli i odbudowa sceny; po kolejnych utratach — widok 2D
+    const strataKontekstu = (e: Event) => { e.preventDefault(); anul = true; cancelAnimationFrame(raf); setTimeout(() => { if (proba >= 2) onBlad(); else setProba((p) => p + 1); }, 600); };
+    cv.addEventListener("webglcontextlost", strataKontekstu);
     const scena = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.5, 900); cam.position.set(0, 30, SZ / 2 + 52); cam.lookAt(0, 0, 0);
     const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); const wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
@@ -115,8 +130,13 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     // piłka meczowa wg rozgrywek (oficjalna piłka ligi/pucharu albo gospodarza) — wzór z Blendera przebarwiony shaderem
     const pm = pilkaMeczu(s, m.poziom, { gospodarz: kd.nazwa, klubGosp: kd, puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" });
     const pz = ust.pogoda === "snieg" ? (pm.zimowa ?? { baza: "#ff7a1a", pas1: pm.pas1, pas2: pm.pas2 }) : pm;
-    const texPilki = new THREE.TextureLoader().load(PILKA_MASKA);
-    const matPilki = new THREE.MeshStandardMaterial({ map: texPilki, roughness: 0.38 });
+    // maska wzoru (R/G = pasy, B = szwy) — dane, nie kolor: bez konwersji sRGB; gdy się nie wczyta — prosty wzór z kanwy
+    const texPilki = new THREE.TextureLoader().load(PILKA_MASKA, undefined, undefined, () => {
+      const c = document.createElement("canvas"); c.width = 64; c.height = 32; const g = c.getContext("2d")!; g.fillStyle = "#000"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#0000ff"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(8 + i * 11, i % 2 ? 10 : 22, 4, 0, 7); g.fill(); }
+      matPilki.map = new THREE.CanvasTexture(c); matPilki.needsUpdate = true; });
+    texPilki.colorSpace = THREE.NoColorSpace;
+    // tryb lekki: od razu Lambert (uproscMaterialy gubił shader przebarwiający maskę — piłka w kolorach maski RGB)
+    const matPilki: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial = ust.lekka ? new THREE.MeshLambertMaterial({ map: texPilki }) : new THREE.MeshStandardMaterial({ map: texPilki, roughness: 0.38 });
     matPilki.onBeforeCompile = (sh) => {
       sh.uniforms.uB = { value: new THREE.Color(pz.baza) }; sh.uniforms.uP1 = { value: new THREE.Color(pz.pas1) }; sh.uniforms.uP2 = { value: new THREE.Color(pz.pas2) }; sh.uniforms.uS = { value: new THREE.Color(pm.szwy) };
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uB; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uS;")
@@ -124,8 +144,6 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     };
     const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), matPilki);
     pilka.castShadow = true; scena.add(pilka);
-    { const c = document.createElement("canvas"); c.width = 64; c.height = 32; const g = c.getContext("2d")!; g.fillStyle = ust.pogoda === "snieg" ? "#ff6a1a" : "#ffffff"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#222"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(8 + i * 11, i % 2 ? 10 : 22, 4, 0, 7); g.fill(); }
-      (pilka.material as THREE.MeshStandardMaterial).map = new THREE.CanvasTexture(c); }
     const cienP = new THREE.Mesh(new THREE.CircleGeometry(0.3, 14), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
     cienP.rotation.x = -Math.PI / 2; scena.add(cienP);
     // ślady na murawie po deszczu: błoto i ślizgi zostają w polach karnych
@@ -138,10 +156,12 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
       }
     }
     // cienie od reflektorów: wieczorem każdy zawodnik ma 4 cienie (cztery maszty w narożnikach), jak w telewizji
-    const cienie4 = new Map<string, THREE.Mesh[]>();
-    const matCien = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.2, depthWrite: false });
-    const geoCien = new THREE.PlaneGeometry(0.5, 2.4); geoCien.translate(0, 1.2, 0);
-    const KIER4 = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => Math.atan2(x, z));
+    // jeden InstancedMesh na wszystkie cienie (zamiast 4 osobnych siatek na zawodnika); kierunek od masztu, długość z odległości
+    const MASZTY = [-1, 1].flatMap((x) => [-1, 1].map((z) => [x * (DL / 2 + 16), z * (SZ / 2 + 16)] as [number, number]));
+    const cienie4 = ust.noc && !ust.lekka ? new THREE.InstancedMesh((() => { const g = new THREE.PlaneGeometry(0.5, 1); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2); return g; })(),
+      new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }), 4 * 60) : undefined;
+    if (cienie4) { cienie4.count = 0; cienie4.frustumCulled = false; cienie4.position.y = 0.013; scena.add(cienie4); }
+    const _cm = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _cs = new THREE.Vector3(), _cp = new THREE.Vector3(), _osY = new THREE.Vector3(0, 1, 0);
     // postacie
     const postacie = new Map<string, Postac>();
     const strona = new Map<string, "dom" | "gosc">();
@@ -166,6 +186,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
         const k = br ? stroje[sd].br : stroje[sd].pole;
         p = stworzPostac({ ...wyglad3D(z), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, ...ubiorPogodowy(id, br, k.baza, k.dodatek) });
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
+        if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
         const startX = sd === "dom" ? -6 : 6;
         p.g.position.set(startX, 0, 0); scena.add(p.g); postacie.set(id, p); strona.set(id, sd);
       }
@@ -189,23 +210,27 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
       const g = new THREE.Group();
       const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.55), new THREE.MeshStandardMaterial({ color: 0x222222 })); kij.position.y = -0.3; g.add(kij);
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.2), new THREE.MeshStandardMaterial({ map: szachownica(), side: THREE.DoubleSide, emissive: new THREE.Color(0x221100) })); /* chorągiewka w szachownicę pomarańcz/żółty neon */ fl.position.set(0.14, -0.08, 0); g.add(fl);
-      g.position.y = -0.45; a.ramiona[1].add(g); return g;
+      g.rotation.x = Math.PI; wDloni(a, 0, g, 0.02); return g; // w prawej dłoni (kość hand_r), drzewce wzdłuż ręki
     });
     let flagaT = 0, kartkaT = 0, ostKartek = m.kartki.length;
     // linia spalonego VAR (Ekstraklasa / I liga): przy anulowanym golu dwie linie przez całą szerokość boiska
     let varT = 0;
     const linieVar = [0x3aa0ff, 0xff3b30].map((c) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, SZ), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, depthWrite: false })); l.rotation.x = -Math.PI / 2; l.position.y = 0.03; l.visible = false; scena.add(l); return l; });
     const kartka = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13), new THREE.MeshBasicMaterial({ color: 0xffd600, side: THREE.DoubleSide }));
-    kartka.position.set(0, -0.5, 0.05); kartka.visible = false; sedzia.ramiona[1].add(kartka);
+    kartka.visible = false; wDloni(sedzia, 0, kartka, 0.1); // kartka w prawej dłoni sędziego
     // ławki rezerwowych: rezerwowi siedzą, trenerzy stoją w strefie technicznej
-    const lawkowi: Postac[] = [];
-    for (const [zz, sd] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) {
-      zz.lawka.slice(0, 7).forEach((id, i) => {
-        const p = postac(id, sd);
-        p.g.position.set((sd === "dom" ? -12 : 6) + i * 0.85, -0.38, SZ / 2 + 2.6); p.g.rotation.y = Math.PI;
-        p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); if (p.rig) { p.poza = "siedzi"; p.pozaT = 1; } lawkowi.push(p);
-      });
-    }
+    const lawkowiSet = new Set<Postac>();
+    const posadz = (p: Postac, sd: "dom" | "gosc", i: number) => {
+      p.g.visible = true; p.g.position.set((sd === "dom" ? -12 : 6) + i * 0.85, p.rig ? 0 : -0.38, SZ / 2 + 2.6); p.g.rotation.y = Math.PI;
+      if (!p.rig) { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); } else { p.poza = "siedzi"; p.pozaT = 1; }
+      lawkowiSet.add(p);
+    };
+    const wstanZLawki = (p: Postac) => { // rezerwowy wchodzi: wstaje, prostuje nogi, zostaje zwykłym zawodnikiem
+      if (!lawkowiSet.delete(p)) return;
+      p.g.position.y = 0; p.poza = "stoi"; p.pozaT = 0; p.uda.forEach((u) => (u.rotation.x = 0)); p.lydki.forEach((l) => (l.rotation.x = 0)); p.tulow.rotation.x = 0;
+      p.g.position.set(0, 0, SZ / 2 + 0.6); p.g.visible = true; // wejście przy linii środkowej (strefa zmian)
+    };
+    for (const [zz, sd] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) zz.lawka.slice(0, 7).forEach((id, i) => posadz(postac(id, sd), sd, i));
     const trenerzy = (["dom", "gosc"] as const).map((sd) => {
       const t = stworzPostac({ koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka });
       t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; scena.add(t.g); return { t, sd };
@@ -217,7 +242,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const tabC = document.createElement("canvas"); tabC.width = 256; tabC.height = 128;
     const tabTex = new THREE.CanvasTexture(tabC); tabTex.colorSpace = THREE.SRGBColorSpace;
     const tablica = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.42, 0.05), new THREE.MeshBasicMaterial({ map: tabTex }));
-    tablica.position.set(0, 2.25, 0); tablica.visible = false; techniczny.g.add(tablica);
+    tablica.position.set(0, 2.3, 0.12); tablica.visible = false; techniczny.g.add(tablica); // nad głową — trzymana oburącz (klip trzymaSzal)
     const rysujTab = (a: string, b?: string) => {
       const g = tabC.getContext("2d")!; g.fillStyle = "#0b0b0b"; g.fillRect(0, 0, 256, 128); g.strokeStyle = "#444"; g.lineWidth = 6; g.strokeRect(3, 3, 250, 122);
       g.textAlign = "center"; g.textBaseline = "middle";
@@ -228,7 +253,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     let tabT = 0, ostZmian = m.zmianyLog.length, tabDolicz = 0;
     // fizjoterapeuta z torbą — wbiega do kontuzjowanego
     const fizjo = stworzPostac({ koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33, model: true, cywil: true, lekka: ust.lekka });
-    const torba = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.18), new THREE.MeshLambertMaterial({ color: 0xc81818 })); torba.position.set(0, -0.6, 0.06); fizjo.ramiona[1].add(torba);
+    const torba = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.18), new THREE.MeshLambertMaterial({ color: 0xc81818 })); wDloni(fizjo, 1, torba, 0.12);
     fizjo.g.visible = false; scena.add(fizjo.g);
     let urazT = 0, urazId: string | undefined, ostUraz = m.urazy.length;
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
@@ -236,22 +261,23 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     let trzymaj = 0, murPkt: THREE.Vector3 | null = null, murIds: string[] = [], murSi = -1;
     // ——— służby: stewardzi w kamizelkach wzdłuż trybun, policja przy sektorze gości, radiowozy przed stadionem ———
     const plan = m.bezp?.plan;
-    const ileSteward = ust.widzowie <= 0 ? 0 : Math.max(6, Math.min(30, Math.round(Math.sqrt(plan?.ochroniarze ?? ust.widzowie / 30) * 2.6)));
+    const ileSteward = ust.widzowie <= 0 ? 0 : Math.max(6, Math.min(ust.lekka ? 12 : 30, Math.round(Math.sqrt(plan?.ochroniarze ?? ust.widzowie / 30) * 2.6)));
     const stewardzi: { p: Postac; baza: THREE.Vector3 }[] = [];
     for (let i = 0; i < ileSteward; i++) {
       const p = stworzPostac({ koszulka: i % 2 ? "#ffd400" : "#ff8a00", spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: "OCHRONA", napisKolor: "#111111" });
       const strona = i % 4; let x = 0, z = 0, ry = 0;
       if (strona < 2) { x = -DL / 2 + 6 + ((i >> 2) / Math.max(1, ileSteward / 4)) * (DL - 12); z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
       else { z = -SZ / 2 + 6 + ((i >> 2) / Math.max(1, ileSteward / 4)) * (SZ - 12); x = (strona === 2 ? -1 : 1) * (DL / 2 + 5.5); ry = strona === 2 ? -Math.PI / 2 : Math.PI / 2; }
+      p.g.traverse((o) => (o.castShadow = false)); // daleko od kamery — bez przebiegu cieni
       p.g.position.set(x, 0, z); p.g.rotation.y = ry; scena.add(p.g); stewardzi.push({ p, baza: new THREE.Vector3(x, 0, z) });
     }
-    const ilePolicji = ust.widzowie <= 0 ? 0 : Math.min(18, Math.round((plan?.policja ?? (ust.derby ? 60 : ust.widzowie > 1500 ? 8 : 0)) / 5));
+    const ilePolicji = ust.widzowie <= 0 ? 0 : Math.min(ust.lekka ? 8 : 18, Math.round((plan?.policja ?? (ust.derby ? 60 : ust.widzowie > 1500 ? 8 : 0)) / 5));
     const policja: { p: Postac; baza: THREE.Vector3 }[] = [];
     const mKask = new THREE.MeshLambertMaterial({ color: 0x0f1c38 });
     for (let i = 0; i < ilePolicji; i++) {
       const p = stworzPostac({ koszulka: "#14264a", spodenki: "#14264a", getry: "#0d0d0d", nr: 0, seed: 500 + i, model: true, cywil: true, lekka: ust.lekka, napis: "POLICJA" });
-      const kask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), mKask); kask.position.y = 0.93; p.tulow.add(kask);
-      const tarcza = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.04), new THREE.MeshLambertMaterial({ color: 0xbfd4ff, transparent: true, opacity: 0.55 })); tarcza.position.set(0, -0.3, 0.2); if (ust.derby) p.ramiona[0].add(tarcza);
+      const kask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), mKask); naGlowie(p, kask); p.g.traverse((o) => (o.castShadow = false));
+      const tarcza = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.04), new THREE.MeshLambertMaterial({ color: 0xbfd4ff, transparent: true, opacity: 0.55 })); tarcza.rotation.x = Math.PI / 2; if (ust.derby) wDloni(p, 1, tarcza, 0.05);
       const x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1;
       p.g.position.set(x, 0, z); p.g.rotation.y = Math.PI; scena.add(p.g); policja.push({ p, baza: new THREE.Vector3(x, 0, z) });
     }
@@ -332,20 +358,20 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     if (!ust.pusto && ust.widzowie > 0 && (m.kultura?.dom.gniazdowy || ust.derby)) {
       const pod = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), new THREE.MeshLambertMaterial({ color: 0x3a3f47 })); pod.position.set(-DL / 2 - 5.2, 0.4, 0); scena.add(pod);
       const p = stworzPostac({ koszulka: stroje.dom.pole.baza, dodatek: stroje.dom.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 401, model: true, cywil: true, lekka: ust.lekka });
-      p.g.position.set(-DL / 2 - 5.2, 0.8, 0); p.g.rotation.y = -Math.PI / 2; const mg = megafon(); mg.position.set(0, -0.5, 0.1); mg.rotation.x = -1.4; p.ramiona[1].add(mg); scena.add(p.g); gniazdowi.push({ p, baza: p.g.position.clone(), gosc: false });
+      p.g.position.set(-DL / 2 - 5.2, 0.8, 0); p.g.rotation.y = -Math.PI / 2; const mg = megafon(); mg.rotation.x = Math.PI / 2; wDloni(p, 1, mg, 0.04); scena.add(p.g); gniazdowi.push({ p, baza: p.g.position.clone(), gosc: false });
       if (m.komentarz.some((c) => c.tekst.startsWith("🧱"))) {
         const q = stworzPostac({ koszulka: stroje.gosc.pole.baza, dodatek: stroje.gosc.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 402, model: true, cywil: true, lekka: ust.lekka });
-        q.g.position.set(DL / 2 - 7, 1.6, -SZ / 2 - 6.4); q.g.rotation.y = Math.PI; const mg2 = megafon(); mg2.position.set(0, -0.5, 0.1); mg2.rotation.x = -1.4; q.ramiona[1].add(mg2); scena.add(q.g); gniazdowi.push({ p: q, baza: q.g.position.clone(), gosc: true });
+        q.g.position.set(DL / 2 - 7, 1.6, -SZ / 2 - 6.4); q.g.rotation.y = Math.PI; const mg2 = megafon(); mg2.rotation.x = Math.PI / 2; wDloni(q, 1, mg2, 0.04); scena.add(q.g); gniazdowi.push({ p: q, baza: q.g.position.clone(), gosc: true });
       }
     }
     let ostGniazdo = m.komentarz.length;
     // zamaskowani pirotechnicy: czarne peleryny, kominiarki, race w górze (pokazywani przy każdej pirotechnice)
     const pirotechnicy: { p: Postac; raca: THREE.Mesh }[] = [];
-    if (race && !ust.pusto) for (let i = 0; i < 8; i++) {
+    if (race && !ust.pusto) for (let i = 0; i < (ust.lekka ? 4 : 8); i++) {
       const p = stworzPostac({ koszulka: "#0d0d0f", spodenki: "#0d0d0f", getry: "#0d0d0f", nr: 0, seed: 700 + i, lysy: true, model: true, cywil: true, lekka: ust.lekka } as any);
-      const kaptur = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshLambertMaterial({ color: 0x121214 })); kaptur.position.y = 0.9; kaptur.scale.set(1.05, 1.15, 1.1); p.tulow.add(kaptur);
-      const peleryna = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0x18181c, side: THREE.DoubleSide })); peleryna.position.y = 0.35; p.tulow.add(peleryna);
-      const raca = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), new THREE.MeshBasicMaterial({ color: 0xff2a10 })); raca.position.set(0, -0.6, 0.05); p.ramiona[1].add(raca);
+      const kaptur = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshLambertMaterial({ color: 0x121214 })); kaptur.position.y = -0.02; kaptur.scale.set(1.05, 1.15, 1.1); naGlowie(p, kaptur);
+      const peleryna = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0x18181c, side: THREE.DoubleSide })); peleryna.position.y = 1.35; if (p.rig) { const k = p.rig.korzen.getObjectByName("spine_03"); if (k) { peleryna.position.y = -0.1; k.add(peleryna); } else p.g.add(peleryna); } else { peleryna.position.y = 0.35; p.tulow.add(peleryna); }
+      const raca = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), new THREE.MeshBasicMaterial({ color: 0xff2a10 })); wDloni(p, 0, raca, 0.08);
       const blask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff5a1a, transparent: true, opacity: 0.9 })); blask.position.y = -0.2; raca.add(blask);
       p.g.visible = false; scena.add(p.g); pirotechnicy.push({ p, raca: blask });
     }
@@ -757,10 +783,19 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
         }
       }
       cienP.position.set(pilka.position.x, 0.02, pilka.position.z); cienP.scale.setScalar(1 + pilka.position.y * 0.15);
-      if (ust.noc && !ust.lekka) for (const [id, p] of postacie) {
-        if (lawkowi.includes(p) || !p.g.visible) { const c = cienie4.get(id); if (c) c.forEach((x) => (x.visible = false)); continue; }
-        let c = cienie4.get(id); if (!c) { c = KIER4.map((k) => { const mm = new THREE.Mesh(geoCien, matCien); mm.rotation.order = "YXZ"; mm.rotation.set(-Math.PI / 2, k, 0); scena.add(mm); return mm; }); cienie4.set(id, c); }
-        for (const x of c) { x.visible = true; x.position.set(p.g.position.x, 0.013, p.g.position.z); }
+      if (cienie4) {
+        let n = 0;
+        const dodaj = (p: Postac) => {
+          if (!p.g.visible || n + 4 > 240) return;
+          for (const [mx, mz] of MASZTY) {
+            const dx = p.g.position.x - mx, dz = p.g.position.z - mz, d = Math.hypot(dx, dz);
+            _cq.setFromAxisAngle(_osY, Math.atan2(dx, dz)); _cs.set(1, 1, Math.min(5, 1.85 * d / 34)); _cp.set(p.g.position.x, 0, p.g.position.z);
+            cienie4.setMatrixAt(n++, _cm.compose(_cp, _cq, _cs));
+          }
+        };
+        for (const p of postacie.values()) if (!lawkowiSet.has(p)) dodaj(p);
+        dodaj(sedzia); asystenci.forEach(dodaj);
+        cienie4.count = n; cienie4.instanceMatrix.needsUpdate = true;
       }
       stad.aktualizuj(czas, emocje); stad.ledy?.aktualizuj(dt);
       if (smugi) { const a = smugi.geometry.getAttribute("position") as THREE.BufferAttribute; const arr = a.array as Float32Array; const dy = 24 * dt, dx = 3 * dt;

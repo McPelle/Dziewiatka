@@ -1,4 +1,5 @@
-import { Image, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { mojaLiga } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { HerbGry, PlakietkaBeta } from "./Grafika";
@@ -27,6 +28,9 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   const [muz, setMuz] = useState(muzykaWlaczona);
   const [dzw, setDzw] = useState(dzwiekiWlaczone);
   const [odtw, setOdtw] = useState(false);
+  const { height: wys } = useWindowDimensions();
+  // scena tytułowa: 56% na dużych telefonach, mniej na niskich (iPhone SE) — przyciski i ustawienia mieszczą się na ekranie
+  const wysSceny = Math.round(Math.min(wys * 0.56, Math.max(wys * 0.42, wys - 430)));
   const [biuro, setBiuro] = useState(() => typeof window !== "undefined" && window.localStorage?.getItem("dz_biuro") !== "0");
   useEffect(() => { // muzyka startuje po pierwszym dotknięciu (zasady autoodtwarzania przeglądarek), gaśnie po wyjściu z menu
     if (Platform.OS !== "web") return;
@@ -38,9 +42,9 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   return (
     <View style={{ flex: 1, backgroundColor: K.tlo }}>
       {/* SCENA TYTUŁOWA */}
-      <View style={{ height: "56%", borderBottomWidth: 2, borderBottomColor: K.akcent, overflow: "hidden" }}>
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{Platform.OS === "web" ? (stan && biuro ? <Biuro3D s={stan} klub={klub!} /> : <Stadion3DMenu s={stan} klub={stan ? klub! : KLUB_DEMO} />) : <TloStadion />}</View>
-        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(4,12,8,0.35)" }} />
+      <View style={{ height: wysSceny, borderBottomWidth: 2, borderBottomColor: K.akcent, overflow: "hidden" }}>
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{Platform.OS === "web" ? (stan && biuro && grafika3D() ? <Biuro3D s={stan} klub={klub!} /> : <Stadion3DMenu s={stan} klub={stan ? klub! : KLUB_DEMO} />) : <TloStadion />}</View>
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(5,8,14,0.35)" }} />
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: Platform.OS === "android" ? 20 : 0 }}>
           {/* logo gry (Inkscape): tarcza z „9” i napis */}
           <Image source={{ uri: LOGO_TARCZA }} style={{ width: 132, height: 132 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
@@ -57,7 +61,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={{ color: K.naZlocie, fontSize: 11.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Kontynuuj karierę</Text>
               <Text numberOfLines={1} style={{ color: K.naZlocie, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>{klub.nazwa}</Text>
-              <Text numberOfLines={1} style={{ color: "rgba(29,20,5,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>{liga?.nazwa ?? ""} · sezon {sezonMenu}{czeka ? " · wczytywanie…" : ""}</Text>
+              <Text numberOfLines={1} style={{ color: "rgba(29,20,5,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>{liga ? nazwaLigi(liga.nazwa) : ""} · sezon {sezonMenu}{czeka ? " · wczytywanie…" : ""}</Text>
             </View>
             <Text style={{ color: K.naZlocie, fontSize: 24, fontWeight: "900" }}>▶</Text>
           </Pressable>
@@ -76,7 +80,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
 
         {/* Wczytaj grę */}
         <Pressable onPress={naWczytaj} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: "linear-gradient(180deg, #2a6044, #123a26)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
+          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
             <Text style={{ fontSize: 20 }}>💾</Text>
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
@@ -88,7 +92,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
 
         {/* Szybki mecz */}
         {naSzybki && <Pressable onPress={naSzybki} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: "linear-gradient(180deg, #2a6044, #123a26)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
+          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
             <Text style={{ fontSize: 20 }}>⚡</Text>
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
@@ -99,7 +103,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         </Pressable>}
 
         {naWyzwania && <Pressable onPress={naWyzwania} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: "linear-gradient(180deg, #2a6044, #123a26)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
+          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
             <Text style={{ fontSize: 20 }}>🎯</Text>
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
@@ -113,11 +117,11 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           <Text style={{ color: K.akcent, fontSize: 11, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>💡 CZY WIESZ, ŻE…</Text>
           <Text style={{ color: K.tekst, fontSize: 13, marginTop: 4, fontFamily: CZCIONKA }}>{ciek}</Text>
         </View>
-        {Platform.OS === "web" && <View style={{ flexDirection: "row", gap: 8, marginTop: 10, justifyContent: "center" }}>
-          <Pressable onPress={() => { ustawMuzyke(!muz); setMuz(!muz); }} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{muz ? "🎵 Muzyka: wł." : "🔇 Muzyka: wył."}</Text></Pressable>
-          <Pressable onPress={() => setOdtw(!odtw)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: K.akcent }}><Text style={{ color: K.akcent, fontSize: 12, fontFamily: CZCIONKA }}>🎧 Soundtrack</Text></Pressable>
-          {stan && <Pressable onPress={() => { const n = !biuro; window.localStorage?.setItem("dz_biuro", n ? "1" : "0"); setBiuro(n); }} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{biuro ? "🗄 Tło: biuro" : "🏟 Tło: stadion"}</Text></Pressable>}
-          <Pressable onPress={() => { ustawDzwieki(!dzw); setDzw(!dzw); }} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{dzw ? "🔔 Dźwięki: wł." : "🔕 Dźwięki: wył."}</Text></Pressable>
+        {Platform.OS === "web" && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, rowGap: 8, marginTop: 10, justifyContent: "center" }}>
+          <Pressable onPress={() => { ustawMuzyke(!muz); setMuz(!muz); }} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{muz ? "🎵 Muzyka: wł." : "🔇 Muzyka: wył."}</Text></Pressable>
+          <Pressable onPress={() => setOdtw(!odtw)} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.akcent }}><Text style={{ color: K.akcent, fontSize: 12, fontFamily: CZCIONKA }}>🎧 Soundtrack</Text></Pressable>
+          {stan && <Pressable onPress={() => { const n = !biuro; window.localStorage?.setItem("dz_biuro", n ? "1" : "0"); setBiuro(n); }} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{biuro ? "🗄 Tło: biuro" : "🏟 Tło: stadion"}</Text></Pressable>}
+          <Pressable onPress={() => { ustawDzwieki(!dzw); setDzw(!dzw); }} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{dzw ? "🔔 Dźwięki: wł." : "🔕 Dźwięki: wył."}</Text></Pressable>
         </View>}
         {odtw && <View style={{ marginTop: 10 }}><Odtwarzacz kompakt /></View>}
 

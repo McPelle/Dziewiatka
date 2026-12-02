@@ -84,7 +84,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                       return (<>
                         <Text style={[st.naglowek, { marginTop: 8 }]}>Zaproś rywala (dowolny klub z gry)</Text>
                         <TextInput value={szukaj} onChangeText={setSzukaj} placeholder="szukaj klubu lub miasta…" placeholderTextColor={K.szary}
-                          style={{ color: K.tekst, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 6, marginTop: 4 }} />
+                          style={{ color: K.tekst, fontSize: 16, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 9, marginTop: 4 }} />
                         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
                           {([["region", "Okolica"], ["moja", "Moja liga"], ["wyzej", "Wyżej"], ["nizej", "Niżej"], ["wszystkie", "Wszystkie"]] as const).map(([f, n]) => <Pressable key={f} onPress={() => setFiltr(f)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, filtr === f && st.chipAktywny]}><Text style={{ color: filtr === f ? K.naZlocie : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
                         </View>

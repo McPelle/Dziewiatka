@@ -12,6 +12,11 @@ function noweIdSz(s: StanGry): string { s.licznikId++; return `sz${s.licznikId.t
 /** Typ kontraktu wg szczebla — identycznie jak u piłkarzy (kontraktTyp w swiat.ts). */
 function kontraktTyp(poziom: number): KontraktTyp { return poziom <= 3 ? "zawodowy" : poziom <= 6 ? "polprofesjonalny" : "amator"; }
 /** Długość umowy wg szczebla — jak u piłkarzy (dlugoscKontraktu w swiat.ts, bez modyfikatora wieku). */
+/** SIL-005: ostatni sezon umowy na `lata` sezonów (jak koniecUmowy w swiat.ts — bez importu, by nie tworzyć cyklu modułów). */
+function koniecUmowy(s: { sezon: number; kolejka?: number; koniecSezonu?: boolean }, lata: number): number {
+  const L = Math.max(1, Math.min(5, Math.round(lata)));
+  return s.koniecSezonu ? s.sezon + L : !s.kolejka ? s.sezon + L - 1 : s.sezon + Math.min(L, 4);
+}
 function dlugoscKontraktu(poziom: number): number { return poziom <= 3 ? losInt(1, 4) : poziom <= 6 ? losInt(1, 3) : losInt(1, 2); }
 
 export const ROLE_SZTABU: { rola: RolaSztabu; nazwa: string; opis: string; ikona: string }[] = [
@@ -162,7 +167,7 @@ export function zatrudnijSztab(s: StanGry, rola: RolaSztabu, kand: Pracownik, la
   klub.sztab[rola] = {
     ...kand, rola, pensja,
     kontraktTyp: kontraktTyp(klub.poziom),
-    kontraktDo: s.sezon + Math.max(1, lata),
+    kontraktDo: koniecUmowy(s, lata), // SIL-005: ostatni sezon umowy
   };
   return null;
 }
@@ -228,7 +233,7 @@ export function sztabNowySezon(s: StanGry): void {
       if (emerytura || (wygasl && szansa(0.3))) {
         sz[rola] = nowyPracownik(s, rola, klub.poziom);
       } else if (wygasl) {
-        p.kontraktDo = s.sezon + dlugoscKontraktu(klub.poziom);
+        p.kontraktDo = koniecUmowy(s, dlugoscKontraktu(klub.poziom));
         p.kontraktTyp = kontraktTyp(klub.poziom);
       }
     }

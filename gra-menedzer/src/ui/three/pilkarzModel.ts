@@ -56,46 +56,61 @@ if (typeof window !== "undefined") setTimeout(() => { void ladujModelPilkarza();
 export interface Rig {
   korzen: THREE.Object3D; mixer: THREE.AnimationMixer; akcje: Record<string, THREE.AnimationAction>;
   jednorazowa?: string; lustro: boolean;
-  /** Adapter gestów: obroty „starych” stawów postaci (tułów, ramiona, uda, łydki) nakładane na kości modelu po animacji. */
-  gest?: { g: THREE.Object3D; tulow: THREE.Object3D; ramiona: [THREE.Object3D, THREE.Object3D]; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D] };
+  /** Gesty rąk (wskazanie / podniesienie ręki): kierunek ramienia w układzie postaci, nakładany na klip po animacji.
+   *  Ustawiane co klatkę przez scenę (gest()); zdejmowane przed kolejną aktualizacją miksera — nie kumulują się. */
+  cele?: { r?: THREE.Vector3; l?: THREE.Vector3; wr?: number; wl?: number };
+  celZapis?: [THREE.Object3D, THREE.Quaternion][];
+  /** Tempo animacji względem czasu rzeczywistego (zwolnione tempo powtórki, prędkość odtwarzania meczu). */
+  skalaCzasu?: number;
+  g?: THREE.Object3D; dtZal?: number; klatkaNr?: number;
   kosci: Record<string, THREE.Bone | undefined>; ost: number;
   tempo: number; // własny rytm kroku postaci (0,9–1,12)
   postawa: [THREE.Object3D, THREE.Quaternion][]; // własna maniera: pochylenie, głowa, ręce, stopy (lokalne korekty kości)
   postawaOst?: THREE.Quaternion[]; // korekty nałożone w ostatniej klatce (do zdjęcia przed kolejną)
 }
 
-const _qCof = new THREE.Quaternion(), _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qg = new THREE.Quaternion(), _e = new THREE.Euler();
-const zero = (o: THREE.Object3D) => !o.rotation.x && !o.rotation.y && !o.rotation.z;
-/** Obrót R (w przestrzeni postaci) wokół stawu kości: q_lok' = qp⁻¹·R·qp·q_lok (qp — obrót rodzica względem postaci). */
-function obrocKosc(k: THREE.Bone | undefined, R: THREE.Quaternion) {
-  if (!k || !k.parent) return;
-  k.parent.getWorldQuaternion(_qp); _qp.premultiply(_qg.clone().invert());
-  const inv = _qp.clone().invert();
-  k.quaternion.premultiply(inv.multiply(R).multiply(_qp)); k.updateMatrixWorld(true);
+const _qCof = new THREE.Quaternion(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _vc = new THREE.Vector3(), _qGr = new THREE.Quaternion(), _poz = new THREE.Vector3();
+/** Celowanie kością (ramię → przedramię) w kierunek `kier` podany w świecie: obrót liczony z rzeczywistego położenia kości
+ *  dziecka (bez założeń o osiach), więc nie skręca tułowia. Zwraca false, gdy kości brak. */
+function celujKosc(k: THREE.Object3D | undefined, dziecko: THREE.Object3D | undefined, kier: THREE.Vector3, w: number, zapis: [THREE.Object3D, THREE.Quaternion][]) {
+  if (!k || !dziecko || !k.parent) return;
+  k.getWorldPosition(_va); dziecko.getWorldPosition(_vb); _vb.sub(_va); if (_vb.lengthSq() < 1e-8) return; _vb.normalize();
+  _qa.setFromUnitVectors(_vb, kier); if (w < 1) _qa.slerp(_qb.identity(), 1 - w); // obrót w świecie
+  zapis.push([k, k.quaternion.clone()]);
+  k.parent.getWorldQuaternion(_qb); k.getWorldQuaternion(_qCof);
+  // q_lok' = qp⁻¹ · R · q_świat
+  k.quaternion.copy(_qb.invert().multiply(_qa).multiply(_qCof)); k.updateMatrixWorld(true);
 }
-/** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj(). */
-export function klatkaRig(r: Rig) {
-  const t = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
-  // zdejmij korektę postawy z poprzedniej klatki: mikser nadpisuje kość tylko wtedy, gdy wartość z klipu się zmieniła —
+/** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj().
+ *  Daleko od kamery mikser liczony rzadziej (co 2.–3. klatkę) — mniej pracy procesora na iPhonie przy ~100 postaciach. */
+export function klatkaRig(r: Rig, cam?: THREE.Camera) {
+  const t = performance.now() / 1000, dtR = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
+  r.dtZal = (r.dtZal ?? 0) + dtR * (r.skalaCzasu ?? 1);
+  if (cam && r.g) {
+    r.klatkaNr = (r.klatkaNr ?? 0) + 1;
+    const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position);
+    const co = d2 > 85 * 85 ? 3 : d2 > 45 * 45 ? 2 : 1;
+    if (co > 1 && r.klatkaNr % co !== 0 && r.dtZal < 0.15) return;
+  }
+  const dt = Math.min(0.15, r.dtZal); r.dtZal = 0;
+  // zdejmij gesty i korektę postawy z poprzedniej klatki: mikser nadpisuje kość tylko wtedy, gdy wartość z klipu się zmieniła —
   // przy stałych kanałach (pozy statyczne, stopy, głowa) korekty kumulowały się klatka po klatce i wykręcały ciało
+  if (r.celZapis) { for (let i = r.celZapis.length - 1; i >= 0; i--) r.celZapis[i][0].quaternion.copy(r.celZapis[i][1]); r.celZapis = undefined; }
   if (r.postawaOst) r.postawa.forEach(([k], i) => k.quaternion.multiply(_qCof.copy(r.postawaOst![i]).invert()));
   r.mixer.update(dt);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa na animacji
   r.postawaOst = r.postawa.map(([, q], i) => (r.postawaOst?.[i] ?? new THREE.Quaternion()).copy(q));
-  const gs = r.gest; if (!gs) return;
-  if (zero(gs.tulow) && gs.ramiona.every(zero) && gs.uda.every(zero) && gs.lydki.every(zero)) return;
-  r.korzen.updateMatrixWorld(true); gs.g.getWorldQuaternion(_qg);
-  const Q = (o: THREE.Object3D) => new THREE.Quaternion().setFromEuler(_e.set(o.rotation.x, o.rotation.y, o.rotation.z));
-  const sprz = (A: THREE.Quaternion, B: THREE.Quaternion) => A.clone().multiply(B).multiply(A.clone().invert()); // B w układzie obróconym przez A
-  const Rt = Q(gs.tulow);
-  if (!zero(gs.tulow)) obrocKosc(r.kosci.spine_01, Rt);
-  if (!zero(gs.ramiona[0])) obrocKosc(r.kosci.upperarm_r, sprz(Rt, Q(gs.ramiona[0])));
-  if (!zero(gs.ramiona[1])) obrocKosc(r.kosci.upperarm_l, sprz(Rt, Q(gs.ramiona[1])));
-  for (const [i, s] of [[0, "r"], [1, "l"]] as const) {
-    const Ru = Q(gs.uda[i]);
-    if (!zero(gs.uda[i])) obrocKosc(r.kosci["thigh_" + s], Ru);
-    if (!zero(gs.lydki[i])) obrocKosc(r.kosci["calf_" + s], sprz(Ru, Q(gs.lydki[i])));
+  const c = r.cele; if (!c || !r.g || (!c.r && !c.l)) return;
+  r.korzen.updateMatrixWorld(true); r.g.getWorldQuaternion(_qGr);
+  const zapis: [THREE.Object3D, THREE.Quaternion][] = [];
+  for (const st of ["r", "l"] as const) {
+    const kier = c[st]; if (!kier) continue;
+    const w = (st === "r" ? c.wr : c.wl) ?? 1;
+    _vc.copy(kier).normalize().applyQuaternion(_qGr);
+    const ram = r.kosci["upperarm_" + st], przed = r.kosci["lowerarm_" + st], dl = r.kosci["hand_" + st];
+    celujKosc(ram, przed, _vc, w, zapis); celujKosc(przed, dl, _vc, w * 0.92, zapis); // ręka prosta w łokciu
   }
+  r.celZapis = zapis; c.r = c.l = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
 }
 
 const BAZA_SKORY = new THREE.Color("#e6c2a6");
@@ -148,7 +163,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka); // wspólny dla tułowia i (przy długim rękawie) przedramion
   korzen.traverse((ob) => {
     const sm = ob as THREE.SkinnedMesh; if (!sm.isMesh) return;
-    sm.castShadow = !lekka; sm.receiveShadow = false; sm.frustumCulled = false;
+    sm.castShadow = !lekka; sm.receiveShadow = false;
+    // odrzucanie poza kadrem: sfera z zapasem na pozy (parada, leżenie, ręce w górze) zamiast frustumCulled = false
+    sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);
     const nazwa = (sm.material as THREE.Material).name;
     if (nazwa === "Koszulka") sm.material = matKosz;
     else if (nazwa === "Spodenki") sm.material = new M({ color: o.spodenki });
@@ -162,12 +179,13 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? new M({ color: o.rekawiczki }) : skora();
     for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka") { mm.roughness = nazwa === "Buty" ? 0.35 : 0.75; mm.metalness = 0; }
   });
+  // jeden materiał skóry na postać (skóra, przedramiona, dłonie, „włosy” łysych); mapa skóry szukana raz na model
+  let matSkory: THREE.Material | null = null;
   function skora() {
-    const zr = gltf!.scene.getObjectByProperty("name", "Human") as THREE.Mesh | undefined;
-    let mapa: THREE.Texture | null = null;
-    zrodlo!.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) mapa = mm.map; });
-    void zr;
-    const m = new M({ color: odcienSkory(o.skora), map: mapa }); return m;
+    if (matSkory) return matSkory;
+    const zr = zrodlo as GLTF & { _mapaSkory?: THREE.Texture | null };
+    if (zr._mapaSkory === undefined) { zr._mapaSkory = null; zr.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) zr._mapaSkory = mm.map; }); }
+    matSkory = new M({ color: odcienSkory(o.skora), map: zr._mapaSkory }); return matSkory;
   }
   // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)
   if (o.naszywka) { // emblemat Kolegium Sędziów na piersi (tarcza z herbem PZPN)
@@ -221,7 +239,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     for (const st of ["l", "r"]) { sk("thigh_" + st, los(0.95, 1.08), nogi, los(0.95, 1.08)); sk("upperarm_" + st, los(0.94, 1.08), rece, los(0.94, 1.08)); sk("neck_01", los(0.94, 1.1), 1, los(0.94, 1.1)); }
   }
   const kosci: Record<string, THREE.Bone | undefined> = {};
-  for (const n of ["spine_01", "upperarm_l", "upperarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
+  for (const n of ["spine_01", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
   const postawa: [THREE.Object3D, THREE.Quaternion][] = [];
   { let h = (o.seed * 40503 + 17) >>> 0; const los = (a: number, b: number) => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return a + ((h ^ (h >>> 16)) >>> 0) % 1000 / 1000 * (b - a); };
     const dodaj = (n: string, x: number, y: number, z: number) => { const b = korzen.getObjectByName(n); if (b) postawa.push([b, new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z))]); };
@@ -229,10 +247,10 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     dodaj("neck_01", los(-0.07, 0.06), los(-0.05, 0.05), los(-0.03, 0.03)); dodaj("head", los(-0.05, 0.05), los(-0.06, 0.06), los(-0.04, 0.04));
     for (const st of ["l", "r"]) { dodaj("upperarm_" + st, los(-0.06, 0.06), los(-0.05, 0.05), los(-0.09, 0.09)); dodaj("lowerarm_" + st, los(-0.1, 0.05), 0, 0); dodaj("foot_" + st, 0, 0, los(-0.08, 0.08)); }
   }
-  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: 0.9 + ((o.seed >>> 5) % 23) / 100, postawa };
+  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: 0.9 + ((o.seed >>> 5) % 23) / 100, postawa, g };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
-  if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig); } }; }
+  if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend, _s, cam) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } }; }
   return { g, rig };
 }
 
@@ -254,7 +272,9 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
   } else {
     if (r.jednorazowa) {
       r.akcje[r.jednorazowa]?.fadeOut(0.2); r.jednorazowa = undefined; r.korzen.scale.x = 1;
-      for (const n of ["stoi", "trucht", "sprint"]) { const a = r.akcje[n]; if (a) { a.enabled = true; a.play(); a.fadeIn(0.2); } }
+      // wraca tylko klip dominujący wg prędkości (reszta z wagą 0) — bez mieszanki trzech klipów po każdym podaniu
+      const dom = v < 1.25 ? "stoi" : v < 5.25 ? "trucht" : "sprint";
+      for (const n of ["stoi", "trucht", "sprint"]) { const a = r.akcje[n]; if (!a) continue; a.enabled = true; a.play(); a.stopFading(); if (n === dom) { a.setEffectiveWeight(1); a.fadeIn(0.2); } else a.setEffectiveWeight(0); }
     }
     // wagi biegu: 0–2,5 m/s stoi→trucht, 3,5–7 m/s trucht→sprint; tempo kroku rośnie z prędkością
     const wT = Math.min(1, Math.max(0, v / 2.5)), wS = Math.min(1, Math.max(0, (v - 3.5) / 3.5));

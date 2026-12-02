@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 
@@ -17,7 +17,7 @@ export function Reprezentacja({ s }: { s: StanGry }) {
       <Text style={st.maly}>Przerwy na kadrę: wrzesień, październik, listopad, marzec. Powołania dostają najlepsi Polacy z całej gry (seniorzy i U-21) oraz wyróżniający się obcokrajowcy z Twojego klubu.</Text>
       {moi.length > 0 && (<>
         <Text style={[st.naglowek, { marginTop: 10 }]}>Twoi reprezentanci</Text>
-        {moi.map((z) => <Text key={z.id} onPress={() => setProfil(z.id)} style={[st.tekst, { fontSize: 13.5, marginVertical: 2 }]}>🏅 {z.imie} {z.nazwisko} — {z.kadraStat!.kraj}: {z.kadraStat!.mecze} meczów, {z.kadraStat!.gole} goli{z.kadraStat!.debiut ? ` · debiut ${z.kadraStat!.debiut}` : ""}</Text>)}
+        {moi.map((z) => <Pressable key={z.id} onPress={() => setProfil(z.id)} style={{ minHeight: 44, justifyContent: "center" }}><Text style={[st.tekst, { fontSize: 13.5 }]}>🏅 {z.imie} {z.nazwisko} — {z.kadraStat!.kraj}: {z.kadraStat!.mecze} meczów, {z.kadraStat!.gole} goli{z.kadraStat!.debiut ? ` · debiut ${z.kadraStat!.debiut}` : ""}</Text></Pressable>)}
       </>)}
       <Text style={[st.naglowek, { marginTop: 10 }]}>Ostatnie mecze</Text>
       {mecze.length === 0 ? <Text style={st.maly}>Pierwsza przerwa na kadrę we wrześniu.</Text> : mecze.slice(0, 12).map((m, i) => (
@@ -28,7 +28,7 @@ export function Reprezentacja({ s }: { s: StanGry }) {
         </View>))}
       {legendy.length > 0 && (<>
         <Text style={[st.naglowek, { marginTop: 10 }]}>Najwięcej występów w kadrze Polski (w grze)</Text>
-        {legendy.map((z, i) => <Text key={z.id} onPress={() => setProfil(z.id)} style={[st.maly, { marginVertical: 1 }]}>{i + 1}. {z.imie} {z.nazwisko} ({z.klubId ? s.kluby[z.klubId]?.nazwa : "bez klubu"}) — {z.kadraStat!.mecze} m., {z.kadraStat!.gole} g.</Text>)}
+        {legendy.map((z, i) => <Pressable key={z.id} onPress={() => setProfil(z.id)} style={{ minHeight: 40, justifyContent: "center" }}><Text style={st.maly}>{i + 1}. {z.imie} {z.nazwisko} ({z.klubId ? s.kluby[z.klubId]?.nazwa : "bez klubu"}) — {z.kadraStat!.mecze} m., {z.kadraStat!.gole} g.</Text></Pressable>)}
       </>)}
     </View>
     <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />

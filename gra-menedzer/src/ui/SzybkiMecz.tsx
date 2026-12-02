@@ -73,7 +73,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
           {SCIEZKI.map((x, i) => x.nazwa).map((n, i) => <Pressable key={i} onPress={() => { setRegion(i); setLiga(0); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, region === i && st.chipAktywny]}><Text style={{ color: region === i ? K.naZlocie : K.tekst, fontSize: 10.5 }}>{n}</Text></Pressable>)}
         </View>
-        <TextInput value={szukaj} onChangeText={setSzukaj} placeholder="Szukaj klubu lub miasta…" placeholderTextColor={K.szary} style={{ backgroundColor: K.karta, color: K.tekst, borderRadius: 10, padding: 10, marginTop: 12, borderWidth: 1, borderColor: K.linia }} />
+        <TextInput value={szukaj} onChangeText={setSzukaj} placeholder="Szukaj klubu lub miasta…" placeholderTextColor={K.szary} style={[st.input, { marginTop: 12 }]} />
         {!szukaj && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
           {s.ligi.map((l, i) => <Pressable key={i} onPress={() => setLiga(i)} style={[st.chip, { marginBottom: 0 }, liga === i && st.chipAktywny]}><Text style={{ color: liga === i ? K.naZlocie : K.tekst, fontSize: 11.5 }}>{l.nazwa}</Text></Pressable>)}
         </View>}

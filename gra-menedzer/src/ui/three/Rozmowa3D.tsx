@@ -15,6 +15,7 @@ import { grajPoze, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik
 import { ladujModele, modeleGotowe, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
+import { zwolnijWidok } from "./sprzatanie";
 
 export function Rozmowa3D({ klub, z, emocja, mowi, trofea }: { klub: Klub; z: Zawodnik; emocja: number; mowi: "trener" | "zawodnik" | null; trofea: number }) {
   const host = useRef<any>(null);
@@ -111,7 +112,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea }: { klub: Klub; z: Za
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
   }, [klub.id, z.id, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#2a2520", borderRadius: 12, overflow: "hidden" }} />;
 }

@@ -28,7 +28,7 @@ export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGr
       <Pressable onPress={onWstecz} style={{ marginBottom: 8 }}><Text style={[st.maly, { color: K.akcent, fontSize: 14 }]}>‹ Wstecz</Text></Pressable>
       <Text style={[st.tytul, { fontSize: 22, fontFamily: CZCIONKA }]}>🎯 Wyzwania</Text>
       <Text style={st.maly}>Gotowe scenariusze z celem i terminem. Klub dobiera gra — Ty masz dowieźć wynik. Po wyzwaniu kariera toczy się dalej normalnie.</Text>
-      <TextInput value={trener} onChangeText={setTrener} placeholder="Imię i nazwisko trenera" placeholderTextColor={K.szary} style={{ backgroundColor: K.karta, color: K.tekst, borderRadius: 10, padding: 10, marginTop: 12, borderWidth: 1, borderColor: K.linia }} />
+      <TextInput value={trener} onChangeText={setTrener} placeholder="Imię i nazwisko trenera" placeholderTextColor={K.szary} style={[st.input, { marginTop: 12 }]} />
       <Text style={[st.naglowek, { marginTop: 12 }]}>Region</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
         {SCIEZKI.map((x, i) => <Pressable key={i} onPress={() => setRegion(i)} style={[st.chip, { marginBottom: 0, marginRight: 0, paddingVertical: 4 }, region === i && st.chipAktywny]}><Text style={{ color: region === i ? K.naZlocie : K.tekst, fontSize: 10.5 }}>{x.nazwa}</Text></Pressable>)}

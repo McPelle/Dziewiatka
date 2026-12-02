@@ -7,8 +7,8 @@ import { narodowoscKraju } from "../data/narodowosci";
 // rejestracja w Extranecie PZPN → zawodnik w klubie. Dodatkowo: ekwiwalent za wyszkolenie (U-23), umowa wstępna
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { cenaWywolawcza, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
-import { wartosc } from "./swiat";
+import { cenaWywolawcza, latDoKonca, prowizjaAgenta, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
+import { koniecUmowy, wartosc } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
 import { typLigi } from "./regulyZpn";
@@ -209,10 +209,11 @@ export function przetworzNegocjacje(s: StanGry) {
       if (ocena >= 0.98) {
         if (n.przedluzenie && (z.klubId !== s.mojKlub || z.macierzysty)) { n.etap = "zerwana"; n.dziennik.push("❌ Zawodnik nie jest już w klubie — rozmowy o przedłużeniu nieaktualne."); continue; }
         if (n.przedluzenie) { // przedłużenie: bez badań i rejestracji — nowa umowa od razu
-          const moj = s.kluby[s.mojKlub]; const prow = z.agent ? Math.round(p.pensja * 2 * p.lata / 100) * 100 : 0;
+          const moj = s.kluby[s.mojKlub]; const prow = z.agent ? prowizjaAgenta(p.pensja, p.lata) : 0; // SIL-029: jeden wzór prowizji
           if (moj.kasa < p.premia + prow) { n.etap = "zerwana"; n.dziennik.push(`❌ Brak środków na premię za podpis${prow ? " i prowizję agenta" : ""} (${zl(p.premia + prow)}).`); continue; }
-          moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = s.sezon + Math.min(z.wiek < 18 ? 3 : 5, p.lata); z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
-          z.klauzula = moj.poziom <= 4 ? p.klauzula || undefined : undefined; // amatorzy (V liga i niżej) nie mają klauzul odstępnego z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false;
+          moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = koniecUmowy(s, p.lata, z.wiek); z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
+          z.klauzula = moj.poziom <= 4 ? p.klauzula || undefined : undefined; // amatorzy (V liga i niżej) nie mają klauzul odstępnego
+          z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false; // SIL-006: wcześniej w komentarzu
           if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
           n.etap = "zakonczona"; n.dziennik.push(`✍️ Nowa umowa do ${z.kontraktDo}: ${zl(p.pensja)}/kol., premia ${zl(p.premia)}${prow ? `, prowizja agenta ${zl(prow)}` : ""}.`);
           wiad(s, `✍️ ${nazwa(s, z)} przedłużył kontrakt do ${z.kontraktDo} (${zl(p.pensja)}/kol.).`); continue;

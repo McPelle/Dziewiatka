@@ -120,7 +120,7 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
             </View>
             <View style={{ backgroundColor: K.tlo ?? "#0d1117", paddingBottom: 6 }}>
               <TextInput value={q} onChangeText={setQ} placeholder="Szukaj: klub, piłkarz, sezon, stadion…" placeholderTextColor={K.szary}
-                style={{ borderWidth: 1, borderColor: K.linia, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, color: K.tekst, marginBottom: 6 }} />
+                style={[st.input, { paddingVertical: 10, marginBottom: 6 }]} />
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={[st.wiersz, { gap: 6 }]}>
                   {ZAKLADKI.map(([k, t]) => {

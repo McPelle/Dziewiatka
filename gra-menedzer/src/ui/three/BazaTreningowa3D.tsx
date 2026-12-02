@@ -9,6 +9,7 @@ import { barwyKlubu } from "../../data/barwy";
 import { bramka, uproscMaterialy } from "./stadion3d";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { K, st } from "../styl";
+import { zwolnijWidok } from "./sprzatanie";
 
 /** Co stoi w bazie przy danym poziomie (opis do legendy i do sceny). */
 export function elementyBazy(klub: Klub) {
@@ -216,7 +217,7 @@ export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klu
       window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora);
       grupa.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); });
       Object.values(tex).forEach((x) => x.dispose()); Object.values(M).forEach((x) => x.dispose());
-      renderer.dispose(); renderer.domElement.remove(); scena.clear();
+      zwolnijWidok(renderer, scena);
     };
   }, [klub.id, e.poziom, e.akademia, wBudowie]);
   return (

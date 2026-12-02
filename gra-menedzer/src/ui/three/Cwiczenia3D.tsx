@@ -13,6 +13,7 @@ import { gwizdek, kopniecie } from "./dzwiek";
 
 export { CWICZENIA, type Cwiczenie } from "../../engine/treningLive";
 import type { Cwiczenie } from "../../engine/treningLive";
+import { zwolnijWidok } from "./sprzatanie";
 
 export interface GrupaCw { ids: string[]; kit: Kit; kitBr: Kit; strona: -1 | 1; cwiczenie: Cwiczenie }
 
@@ -192,7 +193,7 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klub.id, grupy.map((g) => g.ids.join()).join("|")]);
   return <View ref={host} style={{ width: "100%", height: wysokosc, aspectRatio: wysokosc ? undefined : 16 / 10, backgroundColor: "#0b1226", borderRadius: 10, overflow: "hidden" }} />;

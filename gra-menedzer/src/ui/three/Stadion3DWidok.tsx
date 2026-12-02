@@ -10,6 +10,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
+import { zwolnijWidok } from "./sprzatanie";
 
 /** Lekka grafika: włączona ręcznie, albo domyślnie na iPhonie/iPadzie (tam ciężkie shadery przygotowują się bardzo długo). */
 export const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && (navigator as any).maxTouchPoints > 1));
@@ -101,7 +102,7 @@ export function Stadion3DWidok({ s, klub, tlo, wysokosc, noc }: { s: StanGry | n
       anulowano = true; clearTimeout(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
       window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora);
-      renderer.dispose(); renderer.domElement.remove(); scena.clear();
+      zwolnijWidok(renderer, scena, composer);
     };
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start]);
   if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", height: wysokosc ?? 260, borderRadius: 10, overflow: "hidden" }}><TloStadion /></View>;

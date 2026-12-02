@@ -11,7 +11,7 @@ const Pole = ({ et, v, set, ph }: { et: string; v: string; set: (x: string) => v
   <View style={{ marginTop: 8 }}>
     <Text style={st.maly}>{et}</Text>
     <TextInput value={v} onChangeText={set} placeholder={ph} placeholderTextColor={K.szary}
-      style={{ color: K.tekst, borderWidth: 1, borderColor: K.linia, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, marginTop: 3, fontSize: 15 }} />
+      style={{ color: K.tekst, borderWidth: 1, borderColor: K.linia, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, marginTop: 3, fontSize: 16 }} />
   </View>
 );
 

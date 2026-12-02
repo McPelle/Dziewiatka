@@ -196,7 +196,7 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
     czysteKonta: 0,
     mecze: 0,
     kontraktTyp: kontraktTyp(poziom),
-    kontraktDo: s.sezon + dlugoscKontraktu(poziom, opcje.mlody),
+    kontraktDo: s.sezon + dlugoscKontraktu(poziom, opcje.mlody, wiek), // SIL-028: korekta wiekowa (umowa trwająca — rok końca losowy)
     kartki: 0,
     zawieszenie: 0,
     morale: Math.round(los(55, 80)),
@@ -486,6 +486,19 @@ export function dlugoscKontraktu(poziom: number, mlody?: boolean, wiek?: number)
   }
   return Math.min(d, 5); // maks. 5 lat
 
+}
+
+/** SIL-005: rok-sezon OSTATNIEJ kampanii nowej umowy na `lata` sezonów (pole `kontraktDo`).
+ *  Podpis latem / przed 1. kolejką — bieżący sezon jest pierwszym (np. 1 rok → do 30.06 najbliższego).
+ *  Podpis po ostatniej kolejce (przed startem nowego sezonu) — umowa liczy się od nowego sezonu.
+ *  Podpis w trakcie sezonu — reszta bieżącej rundy + `lata`, ale łącznie nie dłużej niż limit FIFA
+ *  (RSTP art. 18 ust. 2: maks. 5 lat, niepełnoletni maks. 3). */
+export function koniecUmowy(s: { sezon: number; kolejka?: number; koniecSezonu?: boolean }, lata: number, wiek?: number): number {
+  const max = wiek != null && wiek < 18 ? 3 : 5;
+  const L = Math.max(1, Math.min(max, Math.round(lata)));
+  if (s.koniecSezonu) return s.sezon + L;
+  if (!s.kolejka) return s.sezon + L - 1;
+  return s.sezon + Math.min(L, max - 1);
 }
 
 export const NAZWA_KONTRAKTU: Record<string, string> = {

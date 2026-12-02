@@ -12,7 +12,7 @@ import type { StanGry, Zawodnik } from "./types";
 
 import { ETYKIETA_POZ, KAT_POZ, POZ_WAGI } from "../data/pozycje";
 import { ETYKIETA_ATRYB } from "./atrybuty";
-import { wartosc, zakresUmiej } from "./swiat";
+import { koniecUmowy, wartosc, zakresUmiej } from "./swiat";
 import { wojKlubu } from "./regiony";
 import type { FiltrSkauta, MisjaSkauta, PozycjaSzczegolowa, RaportSkauta } from "./types";
 
@@ -153,7 +153,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   }
   z.klubId = moj.id;
   z.kontraktTyp = doAkademii ? "amator" : moj.poziom <= 3 ? "polprofesjonalny" : "amator";
-  z.kontraktDo = s.sezon + 3;
+  z.kontraktDo = koniecUmowy(s, 3, z.wiek); // SIL-005
   z.pensja = doAkademii ? 0 : Math.round(pensjaDla(z.umiej, moj.poziom) * 0.5);
   if (doAkademii) moj.juniorzy = [...(moj.juniorzy ?? []), z.id]; else moj.zawodnicy.push(z.id);
   { const skad = ostatniKlub(z); z.kariera = generujKariere(s, z, moj.nazwa); zapiszTransfer(s, z, skad, moj.nazwa, "skauting"); }

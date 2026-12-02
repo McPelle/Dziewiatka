@@ -8,6 +8,7 @@ import { barwyKlubu } from "../../data/barwy";
 import { HERBY } from "../../data/herby";
 import type { Klub, StanGry } from "../../engine/types";
 import { kluczHerbu } from "../Herb";
+import { zwolnijWidok } from "./sprzatanie";
 
 const box = (w: number, h: number, d: number, kolor: number | string, x: number, y: number, z: number, g: THREE.Object3D) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: kolor })); m.position.set(x, y, z); g.add(m); return m;
@@ -79,7 +80,7 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); sc.clear(); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, sc); };
   }, [klub.id]);
   return <View ref={host} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any} />;
 }

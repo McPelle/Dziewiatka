@@ -12,6 +12,7 @@ import { uriObrazka } from "./Konferencja3D";
 import { uproscMaterialy } from "./stadion3d";
 import { animuj, grajPoze, idzModel, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { koscRig, ladujModele, modeleGotowe, przyczep } from "./pilkarzModel";
+import { zwolnijWidok } from "./sprzatanie";
 
 export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: Klub; z: Zawodnik; mowi: KtoMowi | null; akcja?: string }) {
   const host = useRef<any>(null);
@@ -106,7 +107,7 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [z.id, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#15181d", borderRadius: 12, overflow: "hidden" }} />;

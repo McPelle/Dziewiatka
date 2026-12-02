@@ -6,7 +6,7 @@
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { los, losInt, szansa, wybierz } from "./losuj";
-import { KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
+import { koniecUmowy, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
 import type { Klub, StanGry, Zawodnik } from "./types";
 
@@ -115,7 +115,7 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
   k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
   z.kontraktTyp = kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla
-  z.kontraktDo = s.sezon + 3;
+  z.kontraktDo = koniecUmowy(s, 3, z.wiek); // SIL-005
   z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.6);
   z.numer = numerWolny(s, k, z);
   wiadomosc(s, `⬆ ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
