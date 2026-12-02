@@ -102,19 +102,31 @@ def infobox(tekst: str) -> dict:
 
 
 def pojemnosc_z_tekstu(tekst: str):
-    """Pojemność z sekcji o stadionie: „Obiekt może pomieścić ok. 1 000 widzów”, „posiada obecnie ok. 2 – 2,5 tys. miejsc”."""
+    """Pojemność z sekcji o stadionie: „Obiekt może pomieścić ok. 1 000 widzów”, „posiada obecnie ok. 2 – 2,5 tys. miejsc”.
+    Gdy tekst opisuje dawną i obecną pojemność — bierzemy liczbę po „obecnie/dziś/aktualnie”."""
     if not tekst:
         return None
+    LICZ = r"(\d+(?:,\d)?\s*tys\.|\d{1,3}(?:[  ]\d{3})?)"
+    def wart(v):
+        if "tys" in v:
+            return int(float(v.split()[0].replace(",", ".")) * 1000)
+        return int(re.sub(r"\D", "", v))
     for m in re.finditer(r"==+\s*[^=]*(?:[Ss]tadion|[Oo]biekt|[Bb]oisk)[^=]*==+\n(.*?)(?=\n==[^=]|\Z)", tekst, re.S):
         s = _czysc(m.group(1)).replace("&nbsp;", " ")
-        x = re.search(r"(?:pomie[śs]ci[ćc]|pojemno[śs][ćc]\w*|mie[śs]ci|liczb\w+ miejsc)\D{0,40}?(\d{1,3}(?:[  ]\d{3})?|\d+(?:,\d)?\s*tys\.)", s)
-        if x:
-            v = x.group(1)
-            if "tys" in v:
-                return int(float(v.split()[0].replace(",", ".")) * 1000)
-            n = int(re.sub(r"\D", "", v))
-            if 50 <= n <= 60000:
-                return n
+        kand = []
+        for x in re.finditer(r"(?:pomie[śs]ci[ćc]|pojemno[śs][ćc]\w*|mie[śs]ci)\D{0,40}?" + LICZ, s):
+            kand.append((x.start(), wart(x.group(1))))
+        for x in re.finditer(LICZ + r"\s*(?:miejsc|widzów|kibiców)", s):
+            kand.append((x.start(), wart(x.group(1))))
+        kand = [k for k in kand if 50 <= k[1] <= 60000]
+        if not kand:
+            continue
+        ob = [i.start() for i in re.finditer(r"obecnie|dzi[śs]|aktualnie|po (?:przebudowie|modernizacji)", s)]
+        if ob:
+            po = [k for k in kand if k[0] > ob[0]]
+            if po:
+                return min(po)[1]
+        return min(kand)[1]
     return None
 
 

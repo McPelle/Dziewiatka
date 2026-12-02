@@ -261,39 +261,50 @@ def istniejace_herby():
 
 
 def etap_herby(woj, kf, odswiez=False):
+    """Herb: 1) strona klubu na futbolowo.pl (herb do 500 px), 2) tabela regiowyniki.pl (100 px). Zaślepki odrzucane
+    (ten sam obraz u ≥3 drużyn, jednolity kwadrat); białe tło wycinane, PNG 256 px → assets/herby/<id>.png."""
+    import hashlib
     c = cache(woj)
     kl = wczytaj_json(P(woj, "kluby.json"))
-    hw = wczytaj_json(P(woj, "herby.json"), {})
-    bajty = {}
+    fw = wczytaj_json(P(woj, "futbolowo.json"), {})
+    hw = wczytaj_json(P(woj, "herby.json"), {}) if not odswiez else {}
+    kand = {}
     for fid in kl:
+        lst = []
+        for u in (fw.get(fid) or {}).get("herb", []):
+            b = pobierz(u, c, binarny=True)
+            if b and len(b) > 500:
+                lst.append((u, b)); break
         b = pobierz(regio.herb_url(fid), c, binarny=True)
         if b:
-            bajty[fid] = b
-    import hashlib
-    licz = Counter(hashlib.md5(b).hexdigest() for b in bajty.values())
+            lst.append((regio.herb_url(fid), b))
+        kand[fid] = lst
+    licz = Counter(hashlib.md5(b).hexdigest() for lst in kand.values() for _, b in lst)
     ist = istniejace_herby()
     for fid, k in kl.items():
-        if fid in hw and not odswiez and hw[fid].get("status") != "blad":
+        if fid in hw and hw[fid].get("status") in ("nowy", "istnieje"):
             continue
-        b = bajty.get(fid)
         plik = os.path.join(GRA, "assets/herby", f"{fid}.png")
         if fid in ist:
             hw[fid] = {"status": "istnieje", "klucz": fid}; continue
-        if not b:
-            hw[fid] = {"status": "brak"}; continue
-        if herbylib.jest_zaslepka(b, licz):
-            hw[fid] = {"status": "zaslepka"}; continue
-        try:
-            im = herbylib.wytnij(b)
-        except Exception as e:
-            hw[fid] = {"status": "blad", "opis": str(e)}; continue
-        if im is None:
-            hw[fid] = {"status": "zaslepka"}; continue
-        herbylib.zapisz(im, plik)
-        hw[fid] = {"status": "nowy", "klucz": fid, "zrodlo": regio.herb_url(fid), "kolory": herbylib.dominujace(im)}
+        wynik = None
+        for u, b in kand.get(fid, []):
+            if herbylib.jest_zaslepka(b, licz):
+                continue
+            try:
+                im = herbylib.wytnij(b)
+            except Exception:
+                im = None
+            if im is not None:
+                wynik = (u, im); break
+        if not wynik:
+            hw[fid] = {"status": "brak" if not kand.get(fid) else "zaslepka"}; continue
+        herbylib.zapisz(wynik[1], plik)
+        hw[fid] = {"status": "nowy", "klucz": fid, "zrodlo": wynik[0], "kolory": herbylib.dominujace(wynik[1])}
     zapisz_json(P(woj, "herby.json"), hw)
     cnt = Counter(v["status"] for v in hw.values())
-    log(f"herby: {dict(cnt)}")
+    zr = Counter("futbolowo" if "futbolowo" in v.get("zrodlo", "") else "regiowyniki" for v in hw.values() if v["status"] == "nowy")
+    log(f"herby: {dict(cnt)}; źródła nowych: {dict(zr)}")
 
 
 # ——————————————————————————————————————— 6. STROJE / BARWY ———————————————————————————————————————
@@ -323,6 +334,7 @@ def etap_stroje(woj, kf, odswiez=False):
     """Barwy: z infoboksu Wikipedii (barwa1/barwa2); stroje: komplety z infoboksu (koszulka/spodenki/getry);
     gdy brak — dwa dominujące kolory herbu (BARWY_Z_HERBU: gra buduje z nich komplety)."""
     kl = wczytaj_json(P(woj, "kluby.json")); ww = wczytaj_json(P(woj, "wiki.json"), {}); hw = wczytaj_json(P(woj, "herby.json"), {})
+    fbw = wczytaj_json(P(woj, "futbolowo.json"), {})
     out = {}
     for fid in kl:
         w, h = ww.get(fid) or {}, hw.get(fid) or {}
@@ -343,6 +355,9 @@ def etap_stroje(woj, kf, odswiez=False):
             stroje.append(st)
         if stroje:
             r["stroje"] = stroje; r["strojeZ"] = "pl.wikipedia (infoboks): " + w["artykul"]
+        f = (fbw.get(fid) or {})
+        if "barwy" not in r and len(f.get("barwy", [])) >= 2:
+            r["barwy"] = f["barwy"][:2]; r["barwyZ"] = "futbolowo.pl (profil klubu, „Barwy”): " + f["url"]
         if "barwy" not in r and h.get("kolory"):
             r["barwyHerbu"] = h["kolory"]
         if r:
@@ -425,7 +440,12 @@ def etap_model(woj, kf, odswiez=False):
             adres = f"{mst} {ul}"  # wieś bez ulic: „Pawłów 89”
         else:
             adres = ", ".join(x for x in (ul, mst) if x)
-        w = ww.get(fid) or {}
+        w = dict(ww.get(fid) or {})
+        if re.search(r"\s(II|III|IV)(\s|$)", k["nazwaZrodlo"]):
+            w.pop("pojemnosc", None)  # rezerwy często grają na innym boisku niż pierwsza drużyna
+        fb = (wczytaj_json(P(woj, "futbolowo.json"), {}) or {}).get(fid) or {}
+        if not w.get("rokZalozenia") and fb.get("rok") and fb["rok"] < 2009:
+            w["rokZalozenia"] = fb["rok"]; w["rokZ"] = "futbolowo.pl: " + fb["url"]
         kluby[fid] = {
             "id": fid, "nazwa": nazwa, "nazwaZrodlo": k["nazwaZrodlo"], "kolizja": bool(kolizja), "miasto": miasto,
             "lat": g.get("lat"), "lon": g.get("lon"), "stadion": k.get("stadion"), "adres": adres or None,
