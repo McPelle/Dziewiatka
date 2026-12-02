@@ -324,6 +324,9 @@ ${GLSL_SWIATLO}
 void main(){
   vec4 t = texture2D(tW, vUv);
   if (t.a < 0.06) discard;
+  // pasma nie zasłaniają oczu: karty z przodu twarzy poniżej linii brwi są przycinane (miękko)
+  float przodT = smoothstep(-0.035, -0.005, vRest.z) * smoothstep(0.075, 0.055, abs(vRest.x)) * smoothstep(0.034, 0.02, vRest.y);
+  if (przodT > 0.5) discard;
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW); if (dot(n, v) < 0.0) n = -n;
   float pas = szum(vec3(vUv * vec2(420.0, 60.0), uZiarno * 7.0));
   vec3 k = pow(uKol, vec3(2.2)) * (0.35 + 1.3 * t.r) * (0.85 + 0.3 * pas);

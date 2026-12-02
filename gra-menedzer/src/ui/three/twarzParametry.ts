@@ -140,7 +140,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 5;
+const WERSJA = 6;
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
@@ -200,7 +200,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     morfy.kosci_pol = clamp(morfy.kosci_pol + 0.2, -0.4, 1); morfy.oczy_wiel = clamp(morfy.oczy_wiel + 0.25, -0.4, 0.7); morfy.broda_wysun = clamp(morfy.broda_wysun - 0.2, -0.6, 0.5);
     morfy.szczeka = clamp(morfy.szczeka - 0.35, -0.8, 0.6); morfy.broda_szer = clamp(morfy.broda_szer - 0.25, -0.8, 0.6); morfy.nos_szer = clamp(morfy.nos_szer - 0.2, -0.8, 0.6);
     morfy.nos_garb = clamp(morfy.nos_garb - 0.3, -0.6, 0.6); morfy.usta_gorna = clamp(morfy.usta_gorna + 0.2, -0.5, 1); morfy.usta_dolna = clamp(morfy.usta_dolna + 0.2, -0.5, 1);
-    morfy.waga *= 0.7; morfy.tusza = clamp(morfy.tusza - 0.2, -0.6, 0.9); morfy.szyja = clamp(morfy.szyja - 0.4, -0.6, 0.5);
+    morfy.waga = Math.min(morfy.waga * 0.5, 0.35); morfy.chudy = Math.max(morfy.chudy, 0.2); morfy.tusza = clamp(morfy.tusza - 0.35, -0.6, 0.15); morfy.szyja = clamp(morfy.szyja - 0.6, -0.8, 0);
+    morfy.szczeka = Math.min(morfy.szczeka, 0.05); morfy.broda_szer = Math.min(morfy.broda_szer, 0.05); morfy.glowa_szer = Math.min(morfy.glowa_szer, 0.1); morfy.policzki = Math.min(morfy.policzki, 0.15);
+    morfy.glowa_kwadr = 0; morfy.broda_dl = clamp(morfy.broda_dl - 0.2, -0.6, 0.3); morfy.nos_szer = Math.min(morfy.nos_szer, 0.1); morfy.uszy_wiel = Math.min(morfy.uszy_wiel, 0);
   }
   // ——— blizny, smaczki ———
   const blizna = D.nosLamany ? 3 : D.blizna > 0 ? [1, 2, 4][Math.floor(D.blizna * 3) % 3] : 0;
@@ -248,9 +250,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   let dlugosc = fryzura === 3 ? 0 : fryzura === 1 ? 0.5 : fryzura === 0 ? 1 : fryzura === 2 ? 1.6 : fryzura === 7 ? 2.2 : fryzura === 4 ? 2.2 : 2.6;
   if (znane?.dlugosc != null) { dlugosc = clamp(znane.dlugosc, 0, 3); if (fryzura === 5 || fryzura === 4) { /* zostaw */ } else fryzura = dlugosc < 0.3 ? 3 : dlugosc < 0.8 ? 1 : dlugosc < 1.4 ? 0 : dlugosc < 2.2 ? 2 : 7; }
   if (K) { // fryzury kobiece: 10 długie, 11 kucyk, 12 bob, 13 krótkie, 14 loki/afro, 15 kok (kucyk związany wysoko)
-    const fk = Rf(); fryzura = ciemna > 0.5 && fk < 0.3 ? 14 : fk < 0.28 ? 10 : fk < 0.55 ? 11 : fk < 0.72 ? 12 : fk < 0.86 ? 13 : 15;
+    const fk = Rf(); fryzura = ciemna > 0.5 && fk < 0.3 ? 14 : fk < 0.24 ? 10 : fk < 0.44 ? 11 : fk < 0.58 ? 12 : fk < 0.7 ? 16 : fk < 0.86 ? 13 : 15;
     if (rola === "sedzia" || rola === "policjant" || rola === "steward") fryzura = fk < 0.6 ? 11 : fk < 0.85 ? 15 : 13; // związane włosy na służbie
-    dlugosc = fryzura === 13 ? 1.4 : fryzura === 12 ? 2.2 : 3;
+    dlugosc = fryzura === 13 ? 1.4 : fryzura === 12 || fryzura === 16 ? 2.2 : 3;
   }
   if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
   const boki = fryzura === 2 ? 0.2 + Rf() * 0.4 : fryzura === 1 || fryzura === 3 ? 0.6 : fryzura === 0 ? 0.55 + Rf() * 0.35 : 1;
@@ -294,7 +296,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien,
     brwiGrub, brwiLuk, brwiKat, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
-    odchylenie: ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28, mimika, ziarno: (h % 9973) / 9973,
+    odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28, // kucyk/kok widoczny z boku mimika, ziarno: (h % 9973) / 9973,
   };
 }
 
@@ -304,7 +306,7 @@ function fryzura3d(f: number, lysina: number, zakola: number, R: () => number): 
   switch (f) {
     // krótkie męskie fryzury wyglądają lepiej malowane (karty proxy dają „hełm”); geometria dla dłuższych i objętościowych
     case 4: return "afro01"; case 6: return "ponytail01";
-    case 10: return "long01"; case 11: case 15: return "ponytail01"; case 12: return "long01"; case 14: return "afro01";
+    case 10: return "long01"; case 11: case 15: return "ponytail01"; case 12: return "toigo_blunt_bob"; case 16: return "toigo_curled_under_bob"; case 13: return "culturalibre_hair_05"; case 14: return "afro01";
     default: void R; return null;
   }
 }
