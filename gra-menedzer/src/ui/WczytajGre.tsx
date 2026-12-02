@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
-import { importujZPliku, listaZapisow, usunSlot, wczytaj as wczytajAuto, wczytajSlot, type MetaZapisu } from "./zapis";
+import { importujZPliku, wklejZapisZeSchowka, listaZapisow, usunSlot, wczytaj as wczytajAuto, wczytajSlot, type MetaZapisu } from "./zapis";
 import { CZCIONKA, ikona3D, K, st, szklo3D } from "./styl";
 
 function kiedyTekst(ms: number): string {
@@ -19,6 +19,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
   const odswiez = () => listaZapisow().then(setLista);
   useEffect(() => { odswiez(); wczytajAuto().then(setAuto); }, []);
   const importuj = () => importujZPliku().then(onWczytaj).catch((e) => komunikat(e instanceof Error ? e.message : "Błąd importu."));
+  const wklej = () => wklejZapisZeSchowka().then(onWczytaj).catch((e) => komunikat(e instanceof Error ? e.message : "Błąd wklejania."));
 
   const usun = (m: MetaZapisu) => potwierdz(`Usunąć zapis „${m.nazwa}”? Tego nie da się cofnąć.`, async () => { await usunSlot(m.id); odswiez(); }, "Usuń");
   const wczytaj = async (m: MetaZapisu) => {
@@ -49,7 +50,13 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
         {Platform.OS === "web" && (
           <Pressable onPress={importuj} style={[st.karta, { marginTop: 8, paddingVertical: 12 }]}>
             <Text style={{ color: K.niebieski, fontWeight: "900", fontFamily: CZCIONKA }}>⬆ Importuj z pliku</Text>
-            <Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>Wczytaj zapis wyeksportowany wcześniej (np. z innego urządzenia).</Text>
+            <Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>Wczytaj zapis wyeksportowany wcześniej (np. z innego urządzenia). Na iPhonie wybierz plik w „Przeglądaj” (Pliki / iCloud Drive / Pobrane).</Text>
+          </Pressable>
+        )}
+        {Platform.OS === "web" && (
+          <Pressable onPress={wklej} style={[st.karta, { marginTop: 8, paddingVertical: 12 }]}>
+            <Text style={{ color: K.niebieski, fontWeight: "900", fontFamily: CZCIONKA }}>📋 Wklej zapis ze schowka</Text>
+            <Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>Skopiuj cały tekst pliku zapisu (np. otwartego w Plikach lub Notatkach) i dotknij tutaj.</Text>
           </Pressable>
         )}
         <Text style={[st.naglowek, { marginTop: 14 }]}>Zapisane gry</Text>

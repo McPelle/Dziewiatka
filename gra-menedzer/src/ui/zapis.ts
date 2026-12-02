@@ -1,4 +1,6 @@
 import { zapewnijDna } from "../engine/dna";
+import { zapewnijUmiejetnosci } from "../engine/umiejetnosci";
+import { migrujTaktyke } from "../engine/taktyka";
 import { zasiejRejestr } from "../engine/rejestrTransferow";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
@@ -185,6 +187,8 @@ function przygotuj(s: StanGry): StanGry {
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("kontrakty", () => aktualizujTypyKontraktow(s));
+  krok("umiejetnosci", () => { zapewnijUmiejetnosci(s); }); // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
+  krok("taktyka", () => { migrujTaktyke(s); }); // własne formacje (siatka slotów), nowe instrukcje zespołowe ze starego „stylu ataku”
   krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   return s;
 }
@@ -215,30 +219,57 @@ export function eksportujDoPliku(s: StanGry): string | null {
   if (Platform.OS !== "web") return "Eksport do pliku działa w wersji przeglądarkowej.";
   const klub = s.kluby?.[s.mojKlub];
   const nazwa = `dziewiatka-${(klub?.nazwa ?? "kariera").replace(/[^\p{L}\p{N}]+/gu, "-")}-sezon-${s.sezon}.json`;
-  const blob = new Blob([JSON.stringify(s)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
+  const tekst = JSON.stringify(s);
+  // iPhone/iPad (szczególnie gra dodana do ekranu początkowego) ignoruje „pobierz plik” — tam okno Udostępnij → „Zachowaj w Plikach”
+  try {
+    const plik = new File([tekst], nazwa, { type: "application/json" });
+    const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+    if (nav.share && nav.canShare?.({ files: [plik] })) {
+      nav.share({ files: [plik], title: "Zapis kariery — Dziewiątka" }).catch(() => {});
+      return null;
+    }
+  } catch { /* przeglądarka bez File/share — zwykłe pobieranie niżej */ }
+  const url = URL.createObjectURL(new Blob([tekst], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url; a.download = nazwa;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
   return null;
 }
-/** Otwiera wybór pliku i wczytuje zapis (web). */
+/** Wczytuje zapis z tekstu (plik albo wklejony ze schowka). */
+export function zapisZTekstu(t: string): StanGry {
+  let s: StanGry;
+  try { s = JSON.parse(t.trim().replace(/^\uFEFF/, "")) as StanGry; } catch { throw new Error("To nie jest poprawny plik zapisu (plik uszkodzony albo w innym formacie)."); }
+  if (!s || !s.kluby || !s.mojKlub || !s.ligi) throw new Error("To nie jest plik zapisu DZIEWIĄTKI.");
+  delete s.slotId; // zaimportowany zapis dostanie własny slot przy zapisie
+  return przygotuj(s);
+}
+/** Kopiuje zapis do schowka (zapas, gdy plik nie chce się zapisać/otworzyć — np. przeniesienie przez notatkę lub wiadomość). */
+export async function kopiujZapisDoSchowka(s: StanGry): Promise<string> {
+  if (Platform.OS !== "web" || !navigator.clipboard) return "Schowek niedostępny w tej przeglądarce.";
+  await navigator.clipboard.writeText(JSON.stringify(s));
+  return "📋 Zapis skopiowany do schowka — wklej go np. do Notatek, a w nowej grze użyj „Wklej zapis ze schowka”.";
+}
+/** Wczytuje zapis wklejony ze schowka. */
+export async function wklejZapisZeSchowka(): Promise<StanGry> {
+  if (Platform.OS !== "web" || !navigator.clipboard) throw new Error("Schowek niedostępny w tej przeglądarce.");
+  return zapisZTekstu(await navigator.clipboard.readText());
+}
+/** Otwiera wybór pliku i wczytuje zapis (web). Na iPhonie pole musi być w dokumencie i bez zawężania typu (pliki .json z Udostępnij często nie mają rozpoznanego typu). */
 export function importujZPliku(): Promise<StanGry> {
   return new Promise((ok, zle) => {
     if (Platform.OS !== "web") { zle(new Error("Import z pliku działa w wersji przeglądarkowej.")); return; }
     const inp = document.createElement("input");
-    inp.type = "file"; inp.accept = ".json,application/json";
+    inp.type = "file"; inp.accept = ".json,.txt,application/json,text/plain,application/octet-stream,*/*";
+    inp.style.position = "fixed"; inp.style.left = "-1000px"; inp.style.opacity = "0";
+    document.body.appendChild(inp);
+    const sprzataj = () => setTimeout(() => inp.remove(), 1000);
     inp.onchange = () => {
       const f = inp.files?.[0];
+      sprzataj();
       if (!f) { zle(new Error("Nie wybrano pliku.")); return; }
-      f.text().then((t) => {
-        let s: StanGry;
-        try { s = JSON.parse(t) as StanGry; } catch { throw new Error("To nie jest poprawny plik zapisu (plik uszkodzony albo w innym formacie)."); }
-        if (!s || !s.kluby || !s.mojKlub || !s.ligi) throw new Error("To nie jest plik zapisu DZIEWIĄTKI.");
-        delete s.slotId; // zaimportowany zapis dostanie własny slot przy zapisie
-        ok(przygotuj(s));
-      }).catch((e) => zle(e instanceof Error ? e : new Error("Nie udało się odczytać pliku.")));
+      const czytaj = (f as File & { text?: () => Promise<string> }).text ? f.text() : new Promise<string>((r, e) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result)); fr.onerror = () => e(fr.error); fr.readAsText(f); });
+      czytaj.then((t) => ok(zapisZTekstu(t))).catch((e) => zle(e instanceof Error ? e : new Error("Nie udało się odczytać pliku.")));
     };
     inp.click();
   });

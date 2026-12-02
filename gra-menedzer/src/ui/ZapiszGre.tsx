@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
-import { eksportujDoPliku, listaZapisow, type MetaZapisu, zapiszSlot } from "./zapis";
+import { eksportujDoPliku, kopiujZapisDoSchowka, listaZapisow, type MetaZapisu, zapiszSlot } from "./zapis";
 import { CZCIONKA, K, st } from "./styl";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -70,9 +70,15 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
             ))}
 
             {Platform.OS === "web" && (
-              <Pressable onPress={() => { const b = eksportujDoPliku(s); komunikat(b ?? `⬇ Plik zapisu „dziewiatka-…-sezon-${s.sezon}.json” został pobrany. Na iPhonie znajdziesz go w aplikacji Pliki → Pobrane; przeniesiesz go przez „Wczytaj grę → Importuj z pliku”.`); }} style={[st.karta, { marginTop: 16 }]}>
+              <Pressable onPress={() => { const b = eksportujDoPliku(s); if (b) komunikat(b); }} style={[st.karta, { marginTop: 16 }]}>
                 <Text style={{ color: K.niebieski, fontWeight: "900", fontFamily: CZCIONKA }}>⬇ Eksportuj do pliku</Text>
-                <Text style={st.maly}>Kopia zapasowa na dysk — przeniesiesz ją na inne urządzenie przez „Importuj z pliku”.</Text>
+                <Text style={st.maly}>Na iPhonie otworzy się okno Udostępnij — wybierz „Zachowaj w Plikach”. Przeniesiesz go przez „Wczytaj grę → Importuj z pliku”.</Text>
+              </Pressable>
+            )}
+            {Platform.OS === "web" && (
+              <Pressable onPress={() => { kopiujZapisDoSchowka(s).then(komunikat).catch(() => komunikat("Nie udało się skopiować — spróbuj eksportu do pliku.")); }} style={[st.karta, { marginTop: 10 }]}>
+                <Text style={{ color: K.niebieski, fontWeight: "900", fontFamily: CZCIONKA }}>📋 Kopiuj zapis do schowka</Text>
+                <Text style={st.maly}>Zapas, gdy plik nie chce się zapisać: wklej tekst np. do Notatek, a w nowej grze użyj „Wklej zapis ze schowka”.</Text>
               </Pressable>
             )}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
