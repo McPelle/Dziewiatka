@@ -7,10 +7,10 @@ import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-nativ
 import { zl } from "./format";
 import { tekstRocznika } from "./wiekOsoby";
 import { autoSklad, FORMACJE, POZYCJE, przydzielSloty, silaSkladu } from "../engine/mecz";
-import { SKROT_POZ, opisDopasowania } from "../data/pozycje";
+import { SKROT_POZ } from "../data/pozycje";
 import { dataKontraktu, jestMlodziezowcem, liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../engine/swiat";
 import { domyslnyWykonawca, poziomAkademii, treningiMoje, ustawWykonawca, wicekapitanowie, wykonawca, zwolnijZawodnika } from "../engine/sezon";
-import type { Nastawienie, StanGry, Zawodnik } from "../engine/types";
+import type { StanGry, Zawodnik } from "../engine/types";
 import { Akademia } from "./Akademia";
 import { BoiskoEdytor } from "./BoiskoEdytor";
 import { Trening } from "./Trening";
@@ -25,7 +25,6 @@ import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, SiatkaKafli, Zakladki } from "./komponenty";
 
-const NASTAWIENIA: [Nastawienie, string][] = [["autobus", "Autobus"], ["obronne", "Obronne"], ["zrownowazone", "Zrównoważone"], ["ofensywne", "Ofensywne"]];
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [tworz, setTworz] = useState(false);

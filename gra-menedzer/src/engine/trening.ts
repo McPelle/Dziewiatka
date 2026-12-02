@@ -6,6 +6,7 @@
 //  3) NAUKA nowej pozycji: po kilkunastu tygodniach zawodnik zyskuje dodatkową pozycję (nie tracąc starej).
 import { los, szansa } from "./losuj";
 import { ETYKIETA_ATRYB, rozwinAtrybut, SKILL, type SkillKey } from "./atrybuty";
+import { kluczZnajomosci } from "./taktyka";
 import { modKontuzja, poziomSztabu } from "./sztab";
 import { dopasowanieDoKategorii, ETYKIETA_POZ, KAT_POZ, SKROT_POZ } from "../data/pozycje";
 import type { AtrybutKlucz, Intensywnosc, Pozycja, PozycjaSzczegolowa, StanGry, Trening, Zawodnik } from "./types";
@@ -178,6 +179,13 @@ export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): 
     const mlodyMn = z.wiek <= 20 ? 1.4 : z.wiek <= 24 ? 1.1 : z.wiek <= 29 ? 0.8 : 0.5;
     const d = (0.10 + poziomSztabu(s, "asystent") * 0.015) * mlodyMn * intens * los(0.7, 1.3) * frac;
     rozwinAtrybut(z, z.treningIndywidualny, d);
+  }
+  // 2b) zgranie taktyczne (raz na sesję — przy pierwszym zawodniku kadry): trening „Zgranie zespołu” uczy ustawienia szybciej
+  const kl = s.kluby[s.mojKlub];
+  if (kl && kl.zawodnicy[0] === z.id && frac > 0) {
+    const kz = kluczZnajomosci(s, s.taktyka.formacja);
+    kl.znajomoscFormacji ??= {};
+    kl.znajomoscFormacji[kz] = Math.min(40, (kl.znajomoscFormacji[kz] ?? 0) + frac * (s.trening === "zgranie" ? 0.9 : 0.2) * intens);
   }
   // 3) nauka nowej pozycji
   if (z.naukaPozycji) {

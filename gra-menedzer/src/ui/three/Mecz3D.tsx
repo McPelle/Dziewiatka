@@ -235,7 +235,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.2), new THREE.MeshStandardMaterial({ map: szachownica(), side: THREE.DoubleSide, emissive: new THREE.Color(0x221100) })); /* chorągiewka w szachownicę pomarańcz/żółty neon */ fl.position.set(0.14, -0.08, 0); g.add(fl);
       g.rotation.x = Math.PI; wDloni(a, 0, g, 0.02); return g; // w prawej dłoni (kość hand_r), drzewce wzdłuż ręki
     });
-    let autKierT = 0, autKto = 0, autKier = 1;
+    let autKierT = 0, autKto = 0, autKier = 1, sedziaPosredniT = 0, sedziaKorzyscT = 0;
     let flagaT = 0, flagaKto = 0, kartkaT = 0, kartkaDla: Postac | undefined, sedziaGestT = 0, varGestT = 0, sedziaDolT = 0;
     // linia spalonego VAR (Ekstraklasa / I liga): przy anulowanym golu dwie linie przez całą szerokość boiska
     let varT = 0;
@@ -247,7 +247,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // ławki rezerwowych: rezerwowi siedzą, trenerzy stoją w strefie technicznej
     const lawkowiSet = new Set<Postac>();
     const posadz = (p: Postac, sd: "dom" | "gosc", i: number) => {
-      p.g.visible = true; p.g.position.set((sd === "dom" ? -12 : 6) + i * 0.85, p.rig ? 0 : -0.38, SZ / 2 + 2.6); p.g.rotation.y = Math.PI;
+      p.g.visible = true; p.g.position.set((sd === "dom" ? -12 : 6) + i * 0.85, p.rig ? 0 : -0.38, SZ / 2 + 2.6); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; p.g.userData.lawkaI = i;
       if (!p.rig) { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); } else { p.poza = "siedzi"; p.pozaT = 1; }
       lawkowiSet.add(p);
     };
@@ -462,6 +462,28 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       scena.add(transparent); transT = 25;
     };
     // intruz na murawie (wtargnięcie kibica) — biegnie, stewardzi gonią i wyprowadzają
+    // ——— osoby przy boisku: fotoreporterzy za bramkami, chłopcy od podawania piłek, kierownik drużyny i asystent trenera ———
+    const fotografowie: Postac[] = [], chlopcy: { p: Postac; baza: THREE.Vector3 }[] = [], sztabLawki: Postac[] = [];
+    const ileFoto = ust.widzowie <= 0 ? 0 : szczebel === "ekstraklasa" || szczebel === "1liga" ? (ust.lekka ? 2 : 4) : szczebel === "2liga" ? 2 : 1;
+    for (const sx of [-1, 1]) for (let i = 0; i < ileFoto; i++) {
+      const p = stworzPostac({ dna: dnaTla("dziennikarz", idM, sx * 10 + i), rola: "dziennikarz", osoba: `foto-${idM}-${sx}-${i}`, koszulka: ["#2a2d33", "#3d4a5c", "#1f1f1f", "#5a4a3a"][i % 4], spodenki: "#22252b", getry: "#22252b", nr: 0, seed: 1100 + i * 7 + sx, model: true, cywil: true, lekka: ust.lekka, napis: "MEDIA", napisKolor: "#ffd400" });
+      const aparat = new THREE.Group(); const korp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x151515 })); aparat.add(korp);
+      const obiektyw = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.22, 10), new THREE.MeshLambertMaterial({ color: 0x222222 })); obiektyw.rotation.x = Math.PI / 2; obiektyw.position.z = 0.13; aparat.add(obiektyw); wDloni(p, 0, aparat, 0.05);
+      const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5); p.g.position.set(sx * (DL / 2 + 2.4), 0, z); p.g.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); fotografowie.push(p);
+    }
+    if (ust.widzowie > 0) for (let i = 0; i < (ust.lekka ? 4 : 6); i++) { // chłopcy od piłek (mniejsi), z zapasową piłką w dłoni
+      const p = stworzPostac({ dna: dnaTla("inna", idM, 300 + i), osoba: `chlopiec-${idM}-${i}`, koszulka: i % 2 ? "#e8e8e8" : kd ? barwyKlubu(kd.nazwa)[0] : "#2050c0", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1300 + i, model: true, lekka: ust.lekka });
+      p.g.scale.multiplyScalar(0.78); const zap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshLambertMaterial({ color: ust.pogoda === "snieg" ? 0xff7a1a : 0xf2f2f2 })); wDloni(p, 1, zap, 0.05);
+      const poz = i < 4 ? new THREE.Vector3((i % 2 ? 1 : -1) * (DL / 2 + 3.2), 0, (i < 2 ? -1 : 1) * (SZ / 2 - 6)) : new THREE.Vector3((i % 2 ? 1 : -1) * 26, 0, -SZ / 2 - 2.6);
+      p.g.position.copy(poz); p.g.rotation.y = Math.atan2(-poz.x, -poz.z); p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); chlopcy.push({ p, baza: poz.clone() });
+    }
+    if (!ust.lekka) for (const sd of ["dom", "gosc"] as const) for (let i = 0; i < 2; i++) { // kierownik drużyny i asystent trenera (z notatnikiem) przy ławce
+      const klubId = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
+      const p = stworzPostac({ dna: dnaOsoby("sztab", `${klubId}-${i ? "asystent" : "kierownik"}`), rola: "sztab", osoba: `sztab-${klubId}-${i}`, koszulka: i ? "#2b3448" : "#3a3f47", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1500 + i + (sd === "dom" ? 0 : 9), model: true, cywil: true, lekka: ust.lekka });
+      if (i) { const notes = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.015), new THREE.MeshLambertMaterial({ color: 0xf0f0e8 })); wDloni(p, 1, notes, 0.06); p.g.userData.notatnik = true; }
+      if (p.rig) p.rig.maniera = true;
+      p.g.position.set(sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, 0, SZ / 2 + 2.0); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; scena.add(p.g); sztabLawki.push(p);
+    }
     const intruz = stworzPostac({ dna: dnaTla("kibic", idM, 999), rola: "kibic", osoba: `intruz-${idM}`, koszulka: "#7a1f2b", spodenki: "#3a3a3a", getry: "#3a3a3a", nr: 0, seed: 777, model: true, cywil: true, lekka: ust.lekka }); intruz.g.visible = false; scena.add(intruz.g);
     let intruzT = 0, ostInc = (m.incydenty ?? []).length, interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
     // sektorówka (oprawa) nad trybuną główną — na wyjście drużyn i pierwsze minuty
@@ -626,7 +648,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const animowane = new Set<Postac>();
     let skalaAnim = 1;
     const anim = (p: Postac, v: number, dtA: number) => { animowane.add(p); if (p.rig) p.rig.skalaCzasu = skalaAnim; animuj(p, v, p.rig ? dtA : dtA * skalaAnim); };
-    const wszystkiePostacie = (): Postac[] => [...postacie.values(), sedzia, ...asystenci, techniczny, fizjo, intruz, ...trenerzy.map((x) => x.t), ...stewardzi.map((x) => x.p), ...policja.map((x) => x.p), ...gniazdowi.map((x) => x.p), ...pirotechnicy.map((x) => x.p)];
+    const wszystkiePostacie = (): Postac[] => [...postacie.values(), sedzia, ...asystenci, techniczny, fizjo, intruz, ...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...trenerzy.map((x) => x.t), ...stewardzi.map((x) => x.p), ...policja.map((x) => x.p), ...gniazdowi.map((x) => x.p), ...pirotechnicy.map((x) => x.p)];
     const predk = new Map<Postac, number>(), predkV = new Map<Postac, THREE.Vector3>(); // bieżąca prędkość (m/s czasu gry) — przyspieszanie i hamowanie
     const lezyT = new Map<Postac, number>(); // krótkie leżenie po faulu
     let gkNurek: { p: Postac; cel: THREE.Vector3; t: number } | null = null;
@@ -850,6 +872,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             if (z === "aut" && !wPowt) { autKto = sg.b.x < 0 ? 0 : 1; autKierT = 2; const wyrzuca = m.pilka.strona === "dom" ? "gosc" : "dom"; autKier = (wyrzuca === "dom" ? 1 : -1) * kierStron(); }
             if (z === "strzal" && !wPowt && Math.abs(sg.b.x) > DL / 2 - 1) { reakcjaTrybun("ooo", false, 0.6); } // „uuu” po strzale obok
             if (z === "faul" && !wPowt && odb && strona.get(sg.p.nosnik!) === "dom") gwizdyTrybun(0.6); // faul na gospodarzu — gwizdy trybun
+            if (z === "wolny" && !wPowt && Math.random() < 0.3) sedziaPosredniT = 3; // rzut wolny pośredni — ręka w górę do wykonania
+            if (z === "faul" && !wPowt && si < segs.length - 1 && Math.random() < 0.5) { sedziaKorzyscT = 1.6; } // przywilej korzyści — obie ręce do przodu
             if (z === "wolny" && !m.karne && !wPowt) {
               gwizdek(); murPkt = sg.b.clone(); murSi = si + 1; murIds = [];
               const bramkaX = Math.sign(murPkt.x || 1) * DL / 2; const broni: "dom" | "gosc" = (bramkaX > 0) === (kierStron() > 0) ? "gosc" : "dom";
@@ -953,6 +977,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         for (const u of ukladCache) {
           const p = postac(u.id, u.sd); naBoiskuTeraz.add(p);
           if (lawkowiSet.has(p)) wstanZLawki(p);
+          if ((p.g.userData.czekaDo ?? 0) > czas) { p.g.rotation.y = Math.PI; p.poza = "stoi"; anim(p, 0, dt); if (p.rig) gest(p, 0, [-0.1, -1, 0.15]); continue; }
           p.g.visible = true; // wracający po zmianie powrotnej (klasa B) — znów widoczny
           if (lezacy === p) continue;
           const lt = lezyT.get(p); if (lt !== undefined) { const r = lt - dt; if (r > 0) { lezyT.set(p, r); p.poza = "lezy"; p.pozaT = 0.2; anim(p, 0, dt); continue; } lezyT.delete(p); p.poza = "stoi"; p.pozaT = 0; }
@@ -1077,6 +1102,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           const x = m.zmianyLog[ostZmian++]; const pw = postacie.get(x.wchodzi); if (pw) wstanZLawki(pw);
           if (x.klubId === m.dom.klubId && x.powod !== "kontuzja") oklaski(0.6, 2.5); else if (x.powod === "kontuzja") oklaski(0.4, 2); // oklaski dla schodzącego
           const ps = postacie.get(x.schodzi); if (ps) ps.g.userData.doLinii = true;
+          if (pw) { pw.g.position.set(1.2, 0, SZ / 2 + 1.1); pw.g.userData.czekaDo = czas + 3.4; } // wchodzący czeka przy linii obok sędziego technicznego
           kolejkaTab.push(() => rysujTab(String(s.zawodnicy[x.schodzi]?.numer ?? ""), String(s.zawodnicy[x.wchodzi]?.numer ?? "")));
           przebitka = stan.current.kamera === "auto" ? { typ: "lawka", t: 2.5, sd: x.klubId === m.dom.klubId ? "dom" : "gosc" } : przebitka;
         }
@@ -1114,7 +1140,11 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           const z0 = intruz.g.position.clone(); intruz.g.position.lerp(cel, Math.min(1, dt * 0.9)); intruz.g.rotation.y = Math.atan2(cel.x - z0.x, cel.z - z0.z); anim(intruz, 6, dt);
           stewardzi.slice(0, 3).forEach((st0, i) => { const t2 = tmp.copy(intruz.g.position).add(new THREE.Vector3(i - 1, 0, 0.9)); st0.p.g.position.lerp(t2, Math.min(1, dt * 1.1)); st0.p.g.rotation.y = Math.atan2(intruz.g.position.x - st0.p.g.position.x, intruz.g.position.z - st0.p.g.position.z); anim(st0.p, 6, dt); });
           if (intruzT <= 0) intruz.g.visible = false;
-        } else stewardzi.forEach((st0) => { const d = st0.p.g.position.distanceTo(st0.baza); if (d > 0.2) { st0.p.g.position.lerp(st0.baza, Math.min(1, dt * 0.8)); anim(st0.p, 3, dt); }
+        } else stewardzi.forEach((st0, iS) => {
+          // patrol: co trzeci steward przechadza się wzdłuż swojego odcinka (kilka metrów w obie strony)
+          const patrol = iS % 3 === 2, ry0 = (st0.p.g.userData.ry0 as number) ?? 0, off = patrol ? Math.sin(czas * 0.06 + iS) * 4 : 0;
+          const cel0 = tmp.copy(st0.baza).add(tmp2.set(Math.cos(ry0) * off, 0, -Math.sin(ry0) * off));
+          const d = st0.p.g.position.distanceTo(cel0); if (d > 0.2) { const kr = Math.min(d, (patrol && d < 1.5 ? 1.2 : 3) * dt); st0.p.g.position.add(tmp2.subVectors(cel0, st0.p.g.position).normalize().multiplyScalar(kr)); obrocDo(st0.p.g, Math.atan2(cel0.x - st0.p.g.position.x, cel0.z - st0.p.g.position.z), dt, 4); anim(st0.p, kr / Math.max(1e-3, dt), dt); }
           else if (st0.p.g.userData.telefon && Math.sin(czas * 0.2 + (stylPostaci(st0.p)?.faza ?? 0)) > 0) { anim(st0.p, 0, dt); gestZgiety(st0.p, 0, [-0.1, -1, 0.25], [0.15, 0.55, 1]); } // część ochrony z telefonem w dłoni
           else { // rozmowa w parach: zwróceni do siebie, mówi raz jeden, raz drugi
             const j = stewardzi.indexOf(st0), par = stewardzi[j ^ 1], rozm = Math.sin(czas * 0.11 + (j >> 1) * 1.7);
@@ -1124,7 +1154,10 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         if (interwencjaT > 0) {
           interwencjaT -= dt;
           const grupa = (interwencja!.z < 0 ? policja : stewardzi.slice(3, 9));
-          grupa.forEach((x, i) => { const t2 = tmp.copy(interwencja!).add(new THREE.Vector3((i % 4) * 1.2 - 2, 0, Math.floor(i / 4) * 1.1)); x.p.g.position.lerp(t2, Math.min(1, dt * 0.9)); anim(x.p, 4, dt); });
+          // kordon: jedna linia co 1,1 m przodem do sektora (policja z tarczami), stewardzi w dwóch rzędach przy płocie
+          grupa.forEach((x, i) => { const t2 = tmp.copy(interwencja!).add(new THREE.Vector3((i - (grupa.length - 1) / 2) * 1.1, 0, grupa === policja ? 0 : Math.floor(i / 6) * 1.1));
+            const d = x.p.g.position.distanceTo(t2); if (d > 0.15) { x.p.g.position.add(tmp2.subVectors(t2, x.p.g.position).normalize().multiplyScalar(Math.min(d, 4.5 * dt))); obrocDo(x.p.g, Math.atan2(t2.x - x.p.g.position.x, t2.z - x.p.g.position.z), dt, 6); anim(x.p, 4.5, dt); }
+            else { obrocDo(x.p.g, interwencja!.z < 0 ? Math.PI : 0, dt, 4); anim(x.p, 0, dt); } });
         } else policja.forEach((x) => { const d = x.p.g.position.distanceTo(x.baza); if (d > 0.2) { x.p.g.position.lerp(x.baza, Math.min(1, dt * 0.8)); anim(x.p, 3, dt); } });
         for (const x of oprawy3D) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; x.mesh.visible = w; if (w && !x.pokazana) { x.pokazana = true; if (x.p.sektor === "gosci") emG = Math.max(emG, 0.8); else emD = Math.max(emD, 0.8); if (x.p.o.pirotechnika && race && dym) raceT = 8; } }
         if (m.transparentTeraz && m.transparentTeraz.tekst + m.transparentTeraz.min !== ostTrans) { ostTrans = m.transparentTeraz.tekst + m.transparentTeraz.min; pokazTransparent(m.transparentTeraz.tekst, m.transparentTeraz.sektor); }
@@ -1160,6 +1193,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           if (kartkaDla) { emocja(kartkaDla, "kartka", 0.2); const sw = stylPostaci(kartkaDla)?.reakcja ?? 0; // protest: ręce w górę albo łapanie się za głowę
             if (sw % 2 === 0) { gest(kartkaDla, 0, [-0.35, 0.85, 0.35]); gest(kartkaDla, 1, [0.35, 0.85, 0.35]); }
             else { gestZgiety(kartkaDla, 0, [-0.55, 0.75, 0.2], [0.75, 0.55, -0.1]); gestZgiety(kartkaDla, 1, [0.55, 0.75, 0.2], [-0.75, 0.55, -0.1]); } }
+        } else if (sedziaPosredniT > 0 || sedziaKorzyscT > 0) {
+          sedziaPosredniT = Math.max(0, sedziaPosredniT - dt); sedziaKorzyscT = Math.max(0, sedziaKorzyscT - dt);
+          if (sedziaKorzyscT > 0) { gest(sedzia, 0, [-0.15, -0.1, 1]); gest(sedzia, 1, [0.15, -0.1, 1]); } else gest(sedzia, 0, [-0.05, 1, 0.05]);
         } else if (sedziaGestT > 0 || varGestT > 0 || sedziaDolT > 0) {
           sedziaGestT = Math.max(0, sedziaGestT - dt); varGestT = Math.max(0, varGestT - dt); sedziaDolT = Math.max(0, sedziaDolT - dt);
           if (varGestT > 0) gest(sedzia, 0, [-0.9, 0.9, 0.2], 0.85); // „check” VAR / rysuje prostokąt
@@ -1237,7 +1273,23 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       if (klatkaNr % 8 === 0) { const prog2 = (ust.lekka ? 38 : 52) ** 2;
         for (const x of sylwetki) { const dal = x.p.g.visible && x.p.g.position.distanceToSquared(cam.position) > prog2; x.s.visible = dal; if (x.p.rig) x.p.rig.korzen.visible = !dal; } }
       // rezerwowi siedzą na ławce przez cały mecz (także w tunelu, celebracji i powtórce)
-      for (const p of lawkowiSet) { if (p.rig) { p.poza = "siedzi"; p.pozaT = 1; anim(p, 0, dt); continue; } p.tulow.rotation.x = 0.1 + Math.sin(czas + p.faza) * 0.03; animowane.add(p); }
+      // fotoreporterzy: aparat przy oku, gdy akcja zbliża się do ich bramki; chłopcy od piłek podają piłkę przy aucie; sztab przy ławce
+      for (const p of fotografowie) { const sx = Math.sign(p.g.position.x); anim(p, 0, dt); if (Math.sign(pilka.position.x) === sx && Math.abs(pilka.position.x) > 22) { gestZgiety(p, 0, [-0.25, -0.25, 1], [0.35, 0.85, 0.45]); gestZgiety(p, 1, [0.25, -0.3, 1], [-0.3, 0.6, 0.7]); obrocDo(p.g, Math.atan2(pilka.position.x - p.g.position.x, pilka.position.z - p.g.position.z), dt, 2); } }
+      for (const x of chlopcy) { anim(x.p, 0, dt); if (autKierT > 1.6 && x.p.g.position.distanceTo(pilka.position) < 22) { x.p.poza = "aut"; x.p.pozaT = 0.5; } }
+      for (const p of sztabLawki) { const sdS = p.g.userData.sd as "dom" | "gosc"; if (radoscT > 0 && radoscTrenera === sdS) { p.poza = "radosc"; p.pozaT = 0.2; anim(p, 0, dt); } else { anim(p, 0, dt); if (p.g.userData.notatnik && Math.sin(czas * 0.3 + p.faza) > 0) gestZgiety(p, 1, [0.15, -0.8, 0.5], [-0.25, 0.3, 1]); } }
+      // ławka żyje: przy groźnej akcji własnej drużyny rezerwowi wstają, po golu skaczą i przybijają piątki, po straconym — siadają zrezygnowani
+      for (const p of lawkowiSet) {
+        if (!p.rig) { p.tulow.rotation.x = 0.1 + Math.sin(czas + p.faza) * 0.03; animowane.add(p); continue; }
+        const sdL = p.g.userData.sd as "dom" | "gosc", i = (p.g.userData.lawkaI as number) ?? 0, stP = stylPostaci(p);
+        const golSw = radoscT > 0 && radoscTrenera === sdL, golRyw = radoscT > 0 && radoscTrenera && radoscTrenera !== sdL;
+        const grozna = !m.koniec && (sdL === "dom" ? emD : emG) > 0.55 + (stP?.przestep ?? 0.5) * 0.25 && m.pilka.strona === sdL;
+        const zLaw = SZ / 2 + 2.6;
+        if (golSw || grozna) {
+          p.g.position.z += (zLaw - 0.45 - p.g.position.z) * Math.min(1, dt * 4);
+          if (golSw) { p.poza = "radosc"; p.pozaT = 0.3; anim(p, 0, dt); if (i % 2 === 0 && Math.sin(czas * 3 + i) > 0.3) gest(p, 0, [-0.55, 0.85, 0.2]); } // piątka z sąsiadem
+          else { p.poza = "stoi"; p.pozaT = 0.3; anim(p, 0, dt); emocja(p, "skupienie", 0.4); }
+        } else { p.g.position.z += (zLaw - p.g.position.z) * Math.min(1, dt * 3); p.poza = "siedzi"; p.pozaT = 1; anim(p, 0, dt); emocja(p, golRyw ? "porazka" : "neutralna", 0.8); }
+      }
       // postacie, których nikt w tej klatce nie animował (celebracja, powtórka, tunel) — oddech w miejscu zamiast „biegu w miejscu”
       for (const p of wszystkiePostacie()) if (!animowane.has(p)) anim(p, 0, dt);
       if (para && klatkaNr % 2 === 0) { const a = para.geometry.getAttribute("position") as THREE.BufferAttribute; let n = 0;
