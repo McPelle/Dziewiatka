@@ -33,13 +33,17 @@ export function godzinaMeczu(s: StanGry, domId: string, kolejka: number, data: D
 }
 
 /** Wyjazd busem na mecz (kluby amatorskie i półzawodowe): koszt, czasem korek lub awaria (zmęczenie przed meczem). */
+/** Koszt busa na wyjazd w niższych ligach (tam i z powrotem): zł/km wg szczebla (bus, kierowca, paliwo, autostrada). */
+export function kosztBusa(poziom: number, km: number): number {
+  const stawka = poziom <= 4 ? 9 : poziom <= 6 ? 6 : 4.5;
+  return Math.round(km * 2 * stawka / 10) * 10;
+}
 export function wyjazdBusem(s: StanGry, domId: string): string | null {
   const moj = s.kluby[s.mojKlub], dom = s.kluby[domId];
   if (!dom || domId === s.mojKlub || moj.poziom <= 2) return null;
   const km = odlegloscDrogowa(moj.miasto, dom.miasto, moj.woj, dom.woj);
   if (!km || km < 5) return null;
-  const stawka = moj.poziom <= 4 ? 9 : moj.poziom <= 6 ? 6 : 4.5; // zł/km (bus, kierowca, paliwo, autostrada)
-  const koszt = Math.round(km * 2 * stawka / 10) * 10;
+  const koszt = kosztBusa(moj.poziom, km);
   moj.kasa -= koszt;
   let tekst = `🚌 Wyjazd do ${dom.miasto} (${km} km): koszt busa ${koszt.toLocaleString("pl")} zł.`;
   if (szansa(km > 120 ? 0.12 : 0.05)) {

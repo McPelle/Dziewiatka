@@ -19,7 +19,7 @@ import { wydarzeniaSezonowe } from "./wydarzeniaKlubu";
 import { kwartalZarzadu } from "./budzetZarzadu";
 import { poMeczuWydzial, tydzienWydzialu } from "./wydzialGier";
 import { sprawdzWyzwanieKolejka, sprawdzWyzwanieSezon } from "./wyzwania";
-import { dotacjaGminy, poMeczu, wyjazdBusem } from "./zywySwiat";
+import { dotacjaGminy, kosztBusa, poMeczu, wyjazdBusem } from "./zywySwiat";
 import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu } from "./region";
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { utrudnieniaMeczu } from "./budowy";
@@ -1101,11 +1101,12 @@ export function zagrajKolejke(s: StanGry) {
           if (dist > 160) for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - Math.min(6, (dist - 160) / 40)); }
           // Amator (V liga i niżej): daleki wyjazd potrafi przewyższyć tygodniowe wpływy — klub ratuje się zrzutką kibiców / dopłatą gminy.
           const amator = s.kluby[s.mojKlub].poziom >= 6;
+          const kosztTransportu = koszt || (s.kluby[s.mojKlub].poziom > 2 ? kosztBusa(s.kluby[s.mojKlub].poziom, dist) : 0); // SIL-056: bus niższych lig (pobrany w wyjazdBusem) — do zrzutki i komunikatów
           if (amator && dist > 130 && szansa(0.5)) {
-            const wsparcie = Math.round(koszt * los(0.3, 0.6) / 10) * 10;
+            const wsparcie = Math.round(kosztTransportu * los(0.3, 0.6) / 10) * 10;
             s.kluby[s.mojKlub].kasa += wsparcie;
-            wiadomosc(s, `🧾 Daleki wyjazd do ${kd.miasto} (${dist} km): zrzutka kibiców / dopłata gminy pokryła ${zl(wsparcie)} z transportu (koszt ${zl(koszt)}).`);
-          } else if (dist > 220) wiadomosc(s, `🚌 Daleki wyjazd do ${kd.miasto} (${dist} km) — koszt ${zl(koszt)}, drużyna wróciła zmęczona.`);
+            wiadomosc(s, `🧾 Daleki wyjazd do ${kd.miasto} (${dist} km): zrzutka kibiców / dopłata gminy pokryła ${zl(wsparcie)} z transportu (koszt ${zl(kosztTransportu)}).`);
+          } else if (dist > 220) wiadomosc(s, `🚌 Daleki wyjazd do ${kd.miasto} (${dist} km) — koszt ${zl(kosztTransportu)}, drużyna wróciła zmęczona.`);
           if (amator && s.kluby[s.mojKlub].kasa < 0) wiadomosc(s, `💸 Kasa na minusie po wyjeździe do ${kd.miasto} — w niższych ligach każdy daleki mecz to realny wydatek.`);
         }
         // Rekord: największa wygrana (margines, remis-break wyższym wynikiem).
