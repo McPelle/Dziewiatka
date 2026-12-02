@@ -13,7 +13,7 @@ import { krokZadymy, moznaZadyma, startZadymy } from "./zadyma";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
-import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, czyUE, limitSpozaUE } from "./mecz";
+import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, czyUE, limitSpozaUE, kalibracjaGoli } from "./mecz";
 import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
 import { formacjaAI } from "./sezon";
 import type { Nastawienie, Pozycja, StanGry, Zawodnik } from "./types";
@@ -159,7 +159,7 @@ const KALIBRACJA = 1.15; // dopasowanie średniej goli do zwykłej symulacji (~3
 export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
   const sd = sila(s, m.dom), sg = sila(s, m.gosc);
   const nd = NAST[m.dom.nastawienie], ng = NAST[m.gosc.nastawienie];
-  const amator = 1 + (s.kluby[m.dom.klubId].poziom - 1) * 0.025;
+  const amator = kalibracjaGoli(s.kluby[m.dom.klubId].poziom);
   const xg = (a: number, o: number) => 1.48 * Math.exp((a - o) / 11);
   const t = tempoMn(s, m.dom.klubId) * tempoMn(s, m.gosc.klubId);
   let lamD = xg(sd.atak, sg.obrona) * m.atut * nd.swoje * ng.rywala * amator * t * pressMn(s, m.dom.klubId) * pressMn(s, m.gosc.klubId);

@@ -16,7 +16,7 @@ import { M } from "./motyw";
 import { kolorOceny } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "./Boisko";
-import { SIATKA, SLOT, nazwaUstawienia, siatkaFormacji, standardowaDla, usunFormacje, wczytajFormacje, zapiszFormacje, zarejestrujWlasneFormacje } from "./formacje";
+import { SIATKA, SLOT, nazwaUstawienia, opisUstawienia, siatkaAktualna, ustawSlot, usunFormacje, walidujSiatke, wczytajFormacje, zapiszFormacje } from "../engine/taktyka";
 
 type Cel = string | "lawka" | null; // id slotu siatki / ławka
 interface Drag { id: string; from: number | null }
@@ -32,14 +32,15 @@ export function BoiskoEdytor({ s, widoczny, onClose, odswiez }: { s: StanGry; wi
 
 function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odswiez: () => void }) {
   const t = s.taktyka;
-  useMemo(() => zarejestrujWlasneFormacje(s), [s]);
-  const [formacja, setFormacja] = useState(t.formacja);
-  const [siatka, setSiatka] = useState<string[]>(() => siatkaFormacji(s, t.formacja));
-  const [ustaw, setUstaw] = useState<(string | null)[]>(() => przydzielSloty(s, t.sklad, t.formacja, !!t.reczneSloty).map((r) => r.id));
+  // stan ustawienia czytany z silnika (src/engine/taktyka.ts — ustawSlot/zamien/zapiszFormacje/wczytajFormacje)
+  const [wer, setWer] = useState(0);
+  const formacja = t.formacja;
+  const siatka = useMemo(() => siatkaAktualna(s), [s, wer, t.formacja]);
+  const ustaw = useMemo(() => przydzielSloty(s, t.sklad, t.formacja, !!t.reczneSloty).map((r) => r.id), [s, wer, t.formacja]);
   const [wybrany, setWybrany] = useState<Drag | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [cel, setCel] = useState<Cel>(null);
-  const [, setWer] = useState(0);
+  const [blad, setBlad] = useState<string | null>(null);
   const { width: szer, height: wys } = useWindowDimensions();
   const boiskoW = Math.round(Math.min(szer - 16, 470, Math.max(250, (wys - 262) * BOISKO_PROPORCJA)));
   const boiskoH = boiskoW / BOISKO_PROPORCJA;
@@ -57,63 +58,33 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
   const wymog = wymogMlodziezowca(klub.poziom, s.sciezka, s.ligi[klub.poziom - 1]?.nazwa);
   const mlodzi = naBoisku.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], klub.poziom, s.sciezka)).length;
   const ksztalt = nazwaUstawienia(siatka);
-  const wlasne = wczytajFormacje(s);
+  const uwaga = walidujSiatke(siatka).uwagi[0];
+  const wlasne = t.wlasneFormacje ?? [];
+  const po = (err: string | null) => { setBlad(err); setWer((w) => w + 1); if (!err) odswiez(); };
 
-  // ——— zapis ustawienia do taktyki (standardowa formacja albo własna, zarejestrowana w silniku) ———
-  const zatwierdz = (nSiatka: string[], nUstaw: (string | null)[]) => {
-    let klucz: string;
-    const std = standardowaDla(nSiatka);
-    if (std) {
-      const g = siatkaFormacji(null, std);
-      nUstaw = g.map((id) => nUstaw[nSiatka.indexOf(id)] ?? null); nSiatka = g; klucz = std;
-    } else {
-      const zap = wlasne.find((f) => !f.robocza && [...f.sloty].sort().join() === [...nSiatka].sort().join());
-      klucz = zap ? zapiszFormacje(s, nSiatka, zap.nazwa.replace(/^★ /, "")) : zapiszFormacje(s, nSiatka);
-    }
-    setSiatka(nSiatka); setUstaw(nUstaw); setFormacja(klucz);
-    const pelny = nUstaw.every(Boolean);
-    t.formacja = klucz;
-    t.sklad = pelny ? (nUstaw as string[]) : (nUstaw.filter(Boolean) as string[]);
-    t.reczneSloty = pelny; t.auto = false;
-    t.plan = { formacja: klucz, sklad: [...t.sklad], reczneSloty: pelny };
-    odswiez();
-  };
-
-  const wybierzFormacje = (nazwa: string) => {
-    const g = siatkaFormacji(s, nazwa);
-    const gracze = ustaw.filter(Boolean) as string[];
-    const re = przydzielSloty(s, gracze, nazwa).map((r) => r.id);
-    setWybrany(null);
-    zatwierdz(g, re);
-  };
+  const wybierzFormacje = (nazwa: string) => { setWybrany(null); po(wczytajFormacje(s, nazwa)); };
   const zapiszPodNazwa = () => {
     const dom = `Moja ${ksztalt}`;
     const n = Platform.OS === "web" && typeof window !== "undefined" ? window.prompt("Nazwa formacji (zapis w karierze):", dom) : dom;
     if (!n || !n.trim()) return;
-    const klucz = zapiszFormacje(s, siatka, n);
-    setFormacja(klucz); t.formacja = klucz; t.plan = { formacja: klucz, sklad: [...t.sklad], reczneSloty: t.reczneSloty }; odswiez(); setWer((w) => w + 1);
+    po(zapiszFormacje(s, n));
   };
   const usun = (nazwa: string) => {
     const ok = Platform.OS === "web" && typeof window !== "undefined" ? window.confirm(`Usunąć formację „${nazwa.replace(/^★ /, "")}”?`) : true;
     if (!ok) return;
-    usunFormacje(s, nazwa); if (formacja === nazwa) zatwierdz(siatka, ustaw); setWer((w) => w + 1);
+    usunFormacje(s, nazwa); po(null);
   };
 
   // ——— logika przenosin (wspólna dla przeciągania i dotknięć) ———
   const przenies = (d: Drag, c: Cel) => {
     if (!c) return;
-    const nS = [...siatka], nU = [...ustaw];
-    if (c === "lawka") { if (d.from != null) { nU[d.from] = null; zatwierdz(nS, nU); } return; }
-    const j = nS.indexOf(c);
-    if (d.from != null) {
-      if (j === d.from) return;
-      if (j >= 0) { [nU[d.from], nU[j]] = [nU[j], nU[d.from]]; } // zamiana miejscami
-      else { if (nS[d.from] === "BR") return; nS[d.from] = c; } // nowe miejsce w siatce → własna formacja
-    } else {
-      if (j >= 0) nU[j] = d.id; // z ławki na zajęty/pusty slot (poprzedni schodzi na ławkę)
-      else { const k = nU.findIndex((x, i) => !x && nS[i] !== "BR"); if (k < 0) return; nS[k] = c; nU[k] = d.id; }
+    if (c === "lawka") {
+      if (d.from == null) return;
+      t.sklad = t.sklad.filter((x) => x !== d.id); t.reczneSloty = false; t.auto = false;
+      t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false };
+      po(null); return;
     }
-    zatwierdz(nS, nU);
+    po(ustawSlot(s, d.id, c));
   };
   const kandydaci = (d: Drag): string[] => {
     if (d.from != null && siatka[d.from] === "BR") return siatka;
@@ -211,13 +182,13 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
       </ScrollView>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 18 }} scrollEnabled={!drag}>
-        <Text style={{ color: aktywny ? M.akcent : K.szary, fontSize: 11.5, fontWeight: "700", textAlign: "center", marginTop: 2, marginBottom: 5, marginHorizontal: 12, fontFamily: CZCIONKA }} numberOfLines={1}>{podpowiedz}</Text>
+        <Text style={{ color: blad ? K.czerwony : aktywny ? M.akcent : K.szary, fontSize: 11.5, fontWeight: "700", textAlign: "center", marginTop: 2, marginBottom: 5, marginHorizontal: 12, fontFamily: CZCIONKA }} numberOfLines={2}>{blad ? `⚠ ${blad}` : podpowiedz}</Text>
         {/* BOISKO */}
         <View ref={boiskoRef as never} style={{ alignSelf: "center" }} onLayout={zmierz}>
           <BoiskoGrafika szer={boiskoW}>
             {/* nazwa ustawienia na murawie */}
             <View pointerEvents="none" style={{ position: "absolute", left: 10, top: 6, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: "rgba(0,0,0,0.45)" }}>
-              <Text style={{ color: "#fff", fontSize: 11, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>{ksztalt}</Text>
+              <Text style={{ color: "#fff", fontSize: 11, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>{opisUstawienia(siatka)}</Text>
             </View>
             {/* wolne sloty siatki (podświetlane w trakcie przeciągania / po wybraniu zawodnika) */}
             {aktywny && SIATKA.filter((x) => !siatka.includes(x.id) && kand.has(x.id)).map((x) => {
@@ -253,7 +224,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
         </View>
         <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "center", marginTop: 6, marginHorizontal: 12, gap: 8 }]}>
           <Text style={{ color: mlodzi >= wymog ? K.szary : K.czerwony, fontSize: 11, fontFamily: CZCIONKA, flex: 1 }} numberOfLines={2}>
-            {mlodzi >= wymog ? "✓" : "⚠"} Młodzieżowcy ({tekstRocznika(s.sezon)}): {mlodzi}/{wymog}
+            {mlodzi >= wymog ? "✓" : "⚠"} Młodzieżowcy ({tekstRocznika(s.sezon)}): {mlodzi}/{wymog}{uwaga ? `\n⚠ ${uwaga}` : ""}
           </Text>
           {wybrany?.from != null && (
             <Pressable onPress={naLawke} style={({ pressed }) => [{ backgroundColor: K.karta2, borderWidth: 1, borderColor: K.czerwony, borderRadius: 10, paddingHorizontal: 12, minHeight: 36, justifyContent: "center", opacity: pressed ? 0.8 : 1 }]}>

@@ -20,7 +20,6 @@ import { LogoLigi } from "./src/ui/LogoLigi";
 import { przydomek } from "./src/data/przydomki";
 import { rokZalozenia } from "./src/data/zalozenie";
 import { nazwaPierwszejDruzyny } from "./src/ui/Herb";
-import { zarejestrujWlasneFormacje } from "./src/ui/formacje";
 import { AnimLiczba } from "./src/ui/KafelkiPulpitu";
 import { metaMenu } from "./src/ui/zapis";
 import { NowaGra } from "./src/ui/NowaGra";
@@ -104,7 +103,6 @@ export default function App() {
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
   const klubKariery = ekran === "gra" && stan ? stan.kluby[stan.mojKlub] ?? null : null;
   useEffect(() => { zastosujMotyw(klubKariery); });
-  useEffect(() => { if (stan) zarejestrujWlasneFormacje(stan); }, [stan]);
 
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (wczytywanie) return <EkranWczytywania />;

@@ -263,6 +263,12 @@ const NAST: Record<Nastawienie, { swoje: number; rywala: number }> = {
   ofensywne: { swoje: 1.18, rywala: 1.15 },
 };
 
+/** Kalibracja liczby goli per szczebel (realia: Ekstraklasa ~2,8 gola/mecz, I–II liga ~2,8–3,0, III–IV ~3,1–3,3,
+ *  okręgówka i klasy A/B/C coraz więcej — słabsze obrony, większe różnice poziomu). Mnożnik oczekiwanych goli obu drużyn
+ *  (wyżej w piramidzie większy rozrzut sił w składach → silniejsza wypukłość modelu, stąd mniejszy mnożnik). */
+const KAL_GOLI = [0.62, 0.6, 0.76, 0.82, 0.9, 0.96, 1.0, 1.0, 1.0];
+export function kalibracjaGoli(poziom: number): number { return KAL_GOLI[Math.max(0, Math.min(8, poziom - 1))] * (1 + (poziom - 1) * 0.025); }
+
 function xg(atak: number, obronaRywala: number) {
   // Łagodniejszy wpływ różnicy sił (/11) = więcej wyrównanych meczów i remisów, mniej pogromów.
   return 1.48 * Math.exp((atak - obronaRywala) / 11); // 1.48: kalibracja po wprowadzeniu kar za grę poza pozycją (cel ~4 gole/mecz)
@@ -310,7 +316,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   }
   const nd = NAST[dom.nastawienie];
   const ng = NAST[gosc.nastawienie];
-  const amator = 1 + (s.kluby[dom.klubId].poziom - 1) * 0.025;
+  const amator = kalibracjaGoli(s.kluby[dom.klubId].poziom);
   const domAtut = opcje?.domAtut ?? 1.12;
   const emo = opcje?.derby ? 1.7 : 1;
   const wielkiMecz = !!opcje?.derby || !!opcje?.puchar; // derby lub puchar — cecha „bigmecz" działa
