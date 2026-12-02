@@ -3111,5 +3111,9 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Sokół Szczypkowice": "zn-sokol-szczypkowice", // https://futbolowe.abceo.pl/klub/sokol-szczypkowice
   "Solar Władysławowo": "zn-solar-wladyslawowo", // https://futbolowe.abceo.pl/klub/solar-wladyslawowo
   "AP Przywidz": "zn-ap-przywidz", // https://futbolowe.abceo.pl/klub/ap-filsport-przywidz
+  // audyt województw — grudzień 2026
+  "Dąb Dobroszyce": "aw-2971",
+  "Górnik Lubin": "aw-3095",
+  "GLKS Jeżów Sudecki-Czernica": "aw-2641",
 };
 uzupelnij(HERB_PO_NAZWIE, HERB_NAZWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

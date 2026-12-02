@@ -386,5 +386,12 @@ export const MIASTA_WOJ_GEN: Record<string, [number, number]> = {
   "świętokrzyskie|Święcica": [50.5052, 21.1435],
   "świętokrzyskie|Żelisławice": [50.8129, 19.8567],
 };
+/** Kibice województw z generatora — grupy (tylko flagi/opis trybun, nigdy incydenty), relacje, derby, patronat. Źródła: konfig/<woj>.json „kibice.zrodla”. */
+export const GRUPY_KIBICOW_GEN: Record<string, { trybuna?: string[]; ultras?: string[]; chuligani?: string[]; fanklub?: string[]; zgody?: string[]; kosy?: string[]; flagi?: string[] }> = {};
+export const RELACJE_KIBICOW_GEN: { a: string; b: string; typ: "zgoda" | "uklad" | "kosa"; nazwa?: string }[] = [];
+export const DERBY_GEN: { a: string; b: string; nazwa: string }[] = [];
+export const AFILIACJE_GEN: Record<string, string> = {};
+/** Dokłada elementy listy, których jeszcze nie ma (porównanie par a–b bez kolejności). */
+export function dolozPary<T extends { a: string; b: string }>(cel: T[], zrodlo: T[]): void { for (const x of zrodlo) if (!cel.some((y) => (y.a === x.a && y.b === x.b) || (y.a === x.b && y.b === x.a))) cel.push(x); }
 /** Uzupełnia słownik o brakujące klucze (dane ręczne mają pierwszeństwo). */
 export function uzupelnij<T>(cel: Record<string, T>, zrodlo: Record<string, T>): void { for (const k in zrodlo) if (!(k in cel)) cel[k] = zrodlo[k]; }

@@ -2910,5 +2910,9 @@ export const HERBY: Record<string, ImageSourcePropType> = {
   "zn-sokol-szczypkowice": require("../../assets/herby/znalezione/sokol-szczypkowice.png"),
   "zn-solar-wladyslawowo": require("../../assets/herby/znalezione/solar-wladyslawowo.png"),
   "zn-ap-przywidz": require("../../assets/herby/znalezione/ap-przywidz.png"),
+  // audyt województw — grudzień 2026: herby z tabel regiowyniki.pl (flags/<id>.jpg), wycięte jak scripts/wojewodztwa/herby.py
+  "aw-2971": require("../../assets/herby/aw-2971.png"),
+  "aw-3095": require("../../assets/herby/aw-3095.png"),
+  "aw-2641": require("../../assets/herby/aw-2641.png"),
 };
 for (const k in HERBY_GEN) if (!(k in HERBY)) HERBY[k] = HERBY_GEN[k]; // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

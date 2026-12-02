@@ -1,4 +1,4 @@
-Stan: 2026-12-02 15:21
+Stan: 2026-12-02 18:15
 Klubów w grze: 3219
 Z prawdziwym otoczeniem (OSM): 2683
 Z układem obiektu (OSM): 2332

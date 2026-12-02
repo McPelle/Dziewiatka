@@ -230,6 +230,18 @@ def dane_klubow(lista):
         for n in sorted(v):
             L.append(f"  {J(n)}: {J(v[n])},\n")
         L.append("};\n")
+    # kibice (tylko potwierdzone w źródłach — konfiguracja „kibice”): grupy na flagi, zgody/kosy, derby, patronat (obozy)
+    G, R, Dz, A = {}, [], [], {}
+    for kf, _ in lista:
+        kb = kf.get("kibice") or {}
+        G.update(kb.get("grupy", {})); R += kb.get("relacje", []); Dz += kb.get("derby", []); A.update(kb.get("afiliacje", {}))
+    L.append("/** Kibice województw z generatora — grupy (tylko flagi/opis trybun, nigdy incydenty), relacje, derby, patronat. Źródła: konfig/<woj>.json „kibice.zrodla”. */\n")
+    L.append("export const GRUPY_KIBICOW_GEN: Record<string, { trybuna?: string[]; ultras?: string[]; chuligani?: string[]; fanklub?: string[]; zgody?: string[]; kosy?: string[]; flagi?: string[] }> = " + J(G) + ";\n")
+    L.append("export const RELACJE_KIBICOW_GEN: { a: string; b: string; typ: \"zgoda\" | \"uklad\" | \"kosa\"; nazwa?: string }[] = " + J(R) + ";\n")
+    L.append("export const DERBY_GEN: { a: string; b: string; nazwa: string }[] = " + J(Dz) + ";\n")
+    L.append("export const AFILIACJE_GEN: Record<string, string> = " + J(A) + ";\n")
+    L.append("/** Dokłada elementy listy, których jeszcze nie ma (porównanie par a–b bez kolejności). */\n"
+             "export function dolozPary<T extends { a: string; b: string }>(cel: T[], zrodlo: T[]): void { for (const x of zrodlo) if (!cel.some((y) => (y.a === x.a && y.b === x.b) || (y.a === x.b && y.b === x.a))) cel.push(x); }\n")
     L.append("/** Uzupełnia słownik o brakujące klucze (dane ręczne mają pierwszeństwo). */\n"
              "export function uzupelnij<T>(cel: Record<string, T>, zrodlo: Record<string, T>): void { for (const k in zrodlo) if (!(k in cel)) cel[k] = zrodlo[k]; }\n")
     return "".join(L)
@@ -341,6 +353,9 @@ def haki():
         hak(rel, f'import {{ {gen}, uzupelnij }} from "./wojewodztwaGenDane";', [], dopisz=f"uzupelnij({nazwa}, {gen}); {G}")
     hak("src/data/stroje.ts", 'import { STROJE_GEN, BARWY_HERB_GEN, uzupelnij } from "./wojewodztwaGenDane";', [],
         dopisz=f"uzupelnij(STROJE_KLUBOW, STROJE_GEN); uzupelnij(BARWY_Z_HERBU, BARWY_HERB_GEN); {G}")
+    hak("src/data/grupyKibicow.ts", 'import { GRUPY_KIBICOW_GEN, uzupelnij } from "./wojewodztwaGenDane";', [], dopisz=f"uzupelnij(GRUPY_KIBICOW, GRUPY_KIBICOW_GEN); {G}")
+    hak("src/data/relacjeKibicow.ts", 'import { RELACJE_KIBICOW_GEN, dolozPary } from "./wojewodztwaGenDane";', [], dopisz=f"dolozPary(RELACJE_KIBICOW, RELACJE_KIBICOW_GEN); {G}")
+    hak("src/data/derby.ts", 'import { DERBY_GEN, AFILIACJE_GEN, dolozPary, uzupelnij } from "./wojewodztwaGenDane";', [], dopisz=f"dolozPary(DERBY, DERBY_GEN); uzupelnij(AFILIACJE, AFILIACJE_GEN); {G}")
     hak("src/data/herby.ts", 'import { HERBY_GEN } from "./herbyGen";', [], dopisz=f"for (const k in HERBY_GEN) if (!(k in HERBY)) HERBY[k] = HERBY_GEN[k]; {G}")
     # miasta: nazwa bez województwa (gdy nie ma jej jeszcze w MIASTA) — współrzędne z generatora
     hak("src/data/miasta.ts", 'import { MIASTA_WOJ_GEN } from "./wojewodztwaGenDane";', [],

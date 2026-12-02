@@ -1,0 +1,435 @@
+{
+ "953": {
+  "rokZalozenia": 1978,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Biało-Niebiescy, Morsy",
+  "stadion": "Stadion Miejski im. 70-lecia Odzyskania Niepodległości",
+  "stadionArtykul": "Stadion Miejski im. 70-lecia Odzyskania Niepodległości w Dębicy",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000ff",
+    "skarpety": "0000ff",
+    "paski_kos": "_whitestripes"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "00BFFF",
+    "skarpety": "00BFFF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Igloopol Dębica"
+ },
+ "954": {},
+ "6723": {},
+ "972": {},
+ "994": {},
+ "1010": {
+  "rokZalozenia": 1944,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Stalowcy, Żurawie, biało-niebiescy, Duma Rzeszowa, ZKS, Rzeszowska Elita",
+  "stadion": "Stadion Miejski w Rzeszowie",
+  "stadionArtykul": "Stadion Miejski w Rzeszowie",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000ff",
+    "skarpety": "ffffff",
+    "paski_kos": "_stalrzeszow2223h"
+   },
+   {
+    "lewareka": "0088ff",
+    "koszulka": "0088ff",
+    "prawareka": "0088ff",
+    "spodenki": "0088ff",
+    "skarpety": "0088ff",
+    "paski_kos": "_stalrzeszow2223a"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_stalrzeszow2223t"
+   }
+  ],
+  "pojemnosc": 11547,
+  "pojemnoscZ": "Stal Rzeszów (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Stal Rzeszów (piłka nożna)"
+ },
+ "299": {
+  "rokZalozenia": 1944,
+  "barwy": "Biało-zielone",
+  "przydomek": "Izolacja",
+  "stadion": "Izo Arena",
+  "stadionArtykul": "Izo Arena",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_greenstripes"
+   },
+   {
+    "lewareka": "AB0634",
+    "koszulka": "AB0634",
+    "prawareka": "AB0634",
+    "spodenki": "AB0634",
+    "skarpety": "AB0634"
+   }
+  ],
+  "artykul": "Izolator Boguchwała"
+ },
+ "1019": {
+  "rokZalozenia": 1919,
+  "barwy": "zielono-czerwone",
+  "stadion": "Stadion MKS „Sokół”",
+  "stadionArtykul": "Stadion Miejski w Nisku",
+  "artykul": "Sokół Nisko"
+ },
+ "939": {
+  "rokZalozenia": 1960,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Sieniawie",
+  "artykul": "Sokół Sieniawa"
+ },
+ "940": {},
+ "298": {
+  "rokZalozenia": 1910,
+  "barwy": "biało-czarne",
+  "stadion": "Stadion MOSiR; ul. Śniadeckich 15",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "Czarny",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_blackstripes"
+   },
+   {
+    "lewareka": "800080",
+    "koszulka": "800080",
+    "prawareka": "800080",
+    "spodenki": "800080",
+    "skarpety": "000000"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Czarni 1910 Jasło"
+ },
+ "9020": {},
+ "6114": {
+  "rokZalozenia": 1945,
+  "stadion": "Stadion Miejski MOSiR w Łańcucie, ul. Traugutta 11",
+  "artykul": "Stal Łańcut"
+ },
+ "295": {
+  "rokZalozenia": 1909,
+  "barwy": "biało-czerwono-niebieskie",
+  "przydomek": "„Niedźwiadki”, „Przemyska Barcelona”",
+  "stroje": [
+   {
+    "lewareka": "0000ff",
+    "koszulka": "0000ff",
+    "prawareka": "0000ff",
+    "spodenki": "0000ff",
+    "skarpety": "0000ff",
+    "paski_kos": "_whiteredrightsash"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "ffffff",
+    "skarpety": "ffffff",
+    "paski_kos": "_redblue_rightsash_bologna"
+   }
+  ],
+  "artykul": "Polonia Przemyśl (piłka nożna)"
+ },
+ "956": {},
+ "1002": {},
+ "958": {},
+ "948": {
+  "rokZalozenia": 1962,
+  "barwy": "niebiesko-żółto-czerwone",
+  "stadion": "Stadion MOSiR w Leżajsku",
+  "pojemnosc": 201,
+  "pojemnoscZ": "Pogoń Leżajsk (sekcja o stadionie)",
+  "artykul": "Pogoń Leżajsk"
+ },
+ "1142": {
+  "rokZalozenia": 1939,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Chłopcy ze stali, Biało-Niebiescy, widelce",
+  "stadion": "Stadion Miejski im. Grzegorza Lato",
+  "stadionArtykul": "Stadion Miejski im. Grzegorza Lato w Mielcu",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_stalmielec2223h"
+   },
+   {
+    "lewareka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000C4",
+    "skarpety": "0000C4",
+    "paski_kos": "_stalmielec2223a"
+   }
+  ],
+  "pojemnosc": 686,
+  "pojemnoscZ": "Stal Mielec (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Stal Mielec (piłka nożna)"
+ },
+ "959": {
+  "rokZalozenia": 1914,
+  "barwy": "niebiesko-białe",
+  "przydomek": "Lechiści",
+  "stadion": "Stadion Miejski w Sędziszowie Młp.",
+  "stroje": [
+   {
+    "koszulka": "2549DC"
+   }
+  ],
+  "artykul": "Lechia Sędziszów Małopolski"
+ },
+ "944": {},
+ "1045": {},
+ "955": {},
+ "961": {},
+ "6087": {},
+ "8938": {
+  "rokZalozenia": 1978,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Biało-Niebiescy, Morsy",
+  "stadion": "Stadion Miejski im. 70-lecia Odzyskania Niepodległości",
+  "stadionArtykul": "Stadion Miejski im. 70-lecia Odzyskania Niepodległości w Dębicy",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000ff",
+    "skarpety": "0000ff",
+    "paski_kos": "_whitestripes"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "00BFFF",
+    "skarpety": "00BFFF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Igloopol Dębica"
+ },
+ "1237": {},
+ "1144": {},
+ "965": {},
+ "1039": {},
+ "1213": {},
+ "1040": {},
+ "6153": {},
+ "6073": {},
+ "978": {
+  "rokZalozenia": 1918,
+  "barwy": "biało-żółto-czerwone",
+  "przydomek": "Czuwajowcy; Harcerze; Harcerzyki; Kolejarze",
+  "stadion": "Stadion im. mjr. Mieczysława Słabego",
+  "stadionArtykul": "Stadion im. Mieczysława Słabego w Przemyślu",
+  "stroje": [
+   {
+    "lewareka": "46322B",
+    "koszulka": "46322B",
+    "prawareka": "46322B",
+    "spodenki": "46322B",
+    "skarpety": "46322B"
+   },
+   {
+    "lewareka": "CA0000",
+    "koszulka": "CA0000",
+    "prawareka": "CA0000",
+    "spodenki": "CA0000",
+    "skarpety": "CA0000"
+   }
+  ],
+  "artykul": "Czuwaj Przemyśl (piłka nożna)"
+ },
+ "297": {
+  "rokZalozenia": 1945,
+  "barwy": "biało-czerwono-białe",
+  "stadion": "Stadion Sportowy; ul. Budowlanych 2",
+  "artykul": "Orzeł Przeworsk"
+ },
+ "9048": {},
+ "1195": {},
+ "971": {
+  "rokZalozenia": 1949,
+  "barwy": "granatowo-białe",
+  "stadion": "Stadion Miejski w Kańczudze",
+  "artykul": "MKS Kańczuga"
+ },
+ "1097": {},
+ "1101": {},
+ "1050": {},
+ "968": {},
+ "1241": {},
+ "1184": {},
+ "938": {},
+ "1058": {},
+ "1051": {},
+ "1324": {},
+ "970": {},
+ "7867": {},
+ "1086": {},
+ "1068": {},
+ "945": {},
+ "984": {},
+ "9249": {},
+ "992": {},
+ "6017": {},
+ "987": {},
+ "9248": {},
+ "1087": {},
+ "1281": {},
+ "993": {},
+ "1036": {},
+ "1071": {},
+ "986": {},
+ "1006": {},
+ "1004": {},
+ "1014": {},
+ "6102": {},
+ "1208": {},
+ "1159": {},
+ "1017": {},
+ "6161": {},
+ "1008": {},
+ "1001": {},
+ "6106": {},
+ "1007": {},
+ "1011": {},
+ "6158": {},
+ "1196": {},
+ "946": {},
+ "1028": {},
+ "941": {
+  "rokZalozenia": 1953,
+  "barwy": "żółto-niebieskie",
+  "stadion": "Stadion Samorządowego Ośrodka Sportu i Rekreacji",
+  "stadionArtykul": "Stadion Samorządowego Ośrodka Sportu i Rekreacji w Nowej Dębie",
+  "pojemnosc": 2000,
+  "pojemnoscZ": "Stal Nowa Dęba (sekcja o stadionie)",
+  "artykul": "Stal Nowa Dęba"
+ },
+ "1130": {},
+ "6144": {
+  "rokZalozenia": 1938,
+  "barwy": "zielono-czarne",
+  "przydomek": "Stalówka, Hutnicy",
+  "stadion": "Podkarpackie Centrum Piłki Nożnej",
+  "stadionArtykul": "Podkarpackie Centrum Piłki Nożnej",
+  "stroje": [
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "000000",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "008000",
+    "skarpety": "008000"
+   }
+  ],
+  "artykul": "Stal Stalowa Wola (piłka nożna)"
+ },
+ "1023": {},
+ "300": {
+  "rokZalozenia": 1951,
+  "barwy": "czerwono-biało-niebieskie",
+  "przydomek": "Tatary, Chemicy",
+  "stadion": "Stadion Unii Nowa Sarzyna",
+  "stadionArtykul": "Stadion Unii Nowa Sarzyna",
+  "stroje": [
+   {
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Unia Nowa Sarzyna"
+ },
+ "1018": {},
+ "1024": {},
+ "1127": {},
+ "1027": {},
+ "6143": {
+  "rokZalozenia": 1957,
+  "barwy": "zielono-czarno-żółte",
+  "przydomek": "Siarkowcy, Żółci",
+  "stadion": "Stadion Miejski",
+  "stadionArtykul": "Stadion Miejski w Tarnobrzegu",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "FFFF00",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Siarka Tarnobrzeg (piłka nożna)"
+ }
+}

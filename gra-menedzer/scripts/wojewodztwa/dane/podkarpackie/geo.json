@@ -113,11 +113,12 @@
  },
  "956": {
   "miasto": "Wiśniowa",
-  "lat": 49.8688,
-  "lon": 21.6536,
+  "lat": 49.9982,
+  "lon": 21.754,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat strzyżowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1002": {
   "miasto": "Tyczyn",
@@ -165,7 +166,8 @@
   "lon": 21.7755,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kolbuszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1045": {
   "miasto": "Głowaczowa",
@@ -197,7 +199,8 @@
   "lon": 21.3169,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8938": {
   "miasto": "Dębica",
@@ -397,7 +400,8 @@
   "lon": 22.5161,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7867": {
   "miasto": "Sanok",
@@ -501,7 +505,8 @@
   "lon": 21.8676,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat krośnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1036": {
   "miasto": "Frysztak",
@@ -525,7 +530,8 @@
   "lon": 21.802,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat krośnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1006": {
   "miasto": "Stobierna",
@@ -541,7 +547,8 @@
   "lon": 22.2325,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1014": {
   "miasto": "Wólka Niedźwiedzka",
@@ -585,11 +592,12 @@
  },
  "6161": {
   "miasto": "Jasionka",
-  "lat": 49.5497,
-  "lon": 21.726,
+  "lat": 50.1161,
+  "lon": 22.0547,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat krośnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1008": {
   "miasto": "Głogów Małopolski",
@@ -629,7 +637,8 @@
   "lon": 22.1008,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat rzeszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6158": {
   "miasto": "Trzeboś",
@@ -649,11 +658,12 @@
  },
  "946": {
   "miasto": "Malawa",
-  "lat": 49.6804,
-  "lon": 22.4087,
+  "lat": 50.0286,
+  "lon": 22.1051,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1028": {
   "miasto": "Kamień",
@@ -721,11 +731,12 @@
  },
  "1127": {
   "miasto": "Podlesie",
-  "lat": 50.0025,
-  "lon": 21.1856,
+  "lat": 50.324,
+  "lon": 22.0911,
   "zrodlo": "obiekt",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1027": {
   "miasto": "Jeżowe",
@@ -753,11 +764,12 @@
  },
  "1026": {
   "miasto": "Gorzyce",
-  "lat": 49.6337,
-  "lon": 21.5266,
+  "lat": 50.6683,
+  "lon": 21.8369,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1117": {
   "miasto": "Stany",
@@ -833,11 +845,12 @@
  },
  "9961": {
   "miasto": "Kamionka",
-  "lat": 49.4938,
-  "lon": 21.7745,
+  "lat": 50.1485,
+  "lon": 21.6697,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8396": {
   "miasto": "Pilzno",
@@ -885,7 +898,8 @@
   "lon": 21.2472,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1218": {
   "miasto": "Góra Ropczycka",
@@ -999,11 +1013,12 @@
  },
  "1055": {
   "miasto": "Ostrów",
-  "lat": 50.0994,
-  "lon": 21.5935,
+  "lat": 49.9641,
+  "lon": 22.7823,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1181": {
   "miasto": "Kosienice",
@@ -1135,11 +1150,12 @@
  },
  "1183": {
   "miasto": "Gorzyce",
-  "lat": 49.6337,
-  "lon": 21.5266,
+  "lat": 50.1327,
+  "lon": 22.5823,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1343": {
   "miasto": "Rożniatów-Kolonia",
@@ -1199,11 +1215,12 @@
  },
  "8731": {
   "miasto": "Zarzecze",
-  "lat": 49.6775,
-  "lon": 21.4822,
+  "lat": 49.9876,
+  "lon": 22.5356,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1341": {
   "miasto": "Hawłowice",
@@ -1299,7 +1316,8 @@
   "lon": 23.3274,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat lubaczowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1317": {
   "miasto": "Wólka Krowicka",
@@ -1327,19 +1345,21 @@
  },
  "991": {
   "miasto": "Grabówka",
-  "lat": 49.9953,
-  "lon": 21.3664,
+  "lat": 49.6558,
+  "lon": 22.1403,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1072": {
   "miasto": "Długie",
-  "lat": 49.6891,
-  "lon": 21.6379,
+  "lat": 49.5765,
+  "lon": 22.0412,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1275": {
   "miasto": "Grabownica Starzeńska",
@@ -1359,11 +1379,12 @@
  },
  "1273": {
   "miasto": "Małe",
-  "lat": 50.2322,
-  "lon": 21.2411,
+  "lat": 49.8553,
+  "lon": 21.8476,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1266": {
   "miasto": "Bezmiechowa",
@@ -1371,7 +1392,8 @@
   "lon": 22.3577,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "985": {
   "miasto": "Pisarowce",
@@ -1463,11 +1485,12 @@
  },
  "1305": {
   "miasto": "Górki",
-  "lat": 50.3688,
-  "lon": 21.28,
+  "lat": 49.6464,
+  "lon": 22.0435,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6006": {
   "miasto": "Wzdów",
@@ -1507,7 +1530,8 @@
   "lon": 21.8112,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat krośnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1066": {
   "miasto": "Zmiennica",
@@ -1555,7 +1579,8 @@
   "lon": 21.9473,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat brzozowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6001": {
   "miasto": "Posada Górna",
@@ -1563,7 +1588,8 @@
   "lon": 21.8556,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat krośnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1279": {
   "miasto": "Osobnica",
@@ -1779,11 +1805,12 @@
  },
  "951": {
   "miasto": "Krasne",
-  "lat": 50.2524,
-  "lon": 22.7284,
+  "lat": 50.0486,
+  "lon": 22.0914,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1005": {
   "miasto": "Dynów",
@@ -1803,11 +1830,12 @@
  },
  "1013": {
   "miasto": "Pogwizdów",
-  "lat": 49.9101,
-  "lon": 21.5465,
+  "lat": 50.127,
+  "lon": 22.1306,
   "zrodlo": "obiekt",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1003": {
   "miasto": "Sonina",
@@ -1831,7 +1859,8 @@
   "lon": 22.2322,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6108": {
   "miasto": "Stobierna",
@@ -1843,11 +1872,12 @@
  },
  "1152": {
   "miasto": "Krzemienica",
-  "lat": 50.4235,
-  "lon": 21.4238,
+  "lat": 50.0722,
+  "lon": 22.1902,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6156": {
   "miasto": "Markowa",
@@ -1855,7 +1885,8 @@
   "lon": 22.3112,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1012": {
   "miasto": "Grodzisko Dolne",
@@ -2019,11 +2050,12 @@
  },
  "1118": {
   "miasto": "Żabno",
-  "lat": 50.1103,
-  "lon": 21.2233,
+  "lat": 50.6753,
+  "lon": 21.9692,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1110": {
   "miasto": "Chwałowice",
@@ -2043,11 +2075,12 @@
  },
  "1032": {
   "miasto": "Zarzecze",
-  "lat": 49.6775,
-  "lon": 21.4822,
+  "lat": 50.5233,
+  "lon": 22.2054,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6048": {
   "miasto": "Stalowa Wola",
@@ -2159,7 +2192,8 @@
   "lon": 22.2997,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1137": {
   "miasto": "Brzyska Wola",
@@ -2191,7 +2225,8 @@
   "lon": 22.3406,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6031": {
   "miasto": "Giedlarowa",
@@ -2207,7 +2242,8 @@
   "lon": 22.2189,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1029": {
   "miasto": "Podwolina",
@@ -2223,7 +2259,8 @@
   "lon": 22.2997,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1016": {
   "miasto": "Górno",
@@ -2291,11 +2328,12 @@
  },
  "1043": {
   "miasto": "Krzywa",
-  "lat": 49.9757,
-  "lon": 22.1883,
+  "lat": 50.1009,
+  "lon": 21.7361,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1222": {
   "miasto": "Mała",
@@ -2335,7 +2373,8 @@
   "lon": 21.4795,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "10015": {
   "miasto": "Pustków",
@@ -2407,7 +2446,8 @@
   "lon": 22.5591,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "979": {
   "miasto": "Roźwienica",
@@ -2423,7 +2463,8 @@
   "lon": 22.8178,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat przemyski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1242": {
   "miasto": "Sośnica",
@@ -2431,7 +2472,8 @@
   "lon": 22.8767,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat jarosławski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6164": {
   "miasto": "Wietlin",
@@ -2443,11 +2485,12 @@
  },
  "1259": {
   "miasto": "Młyny",
-  "lat": 49.8297,
-  "lon": 21.4058,
+  "lat": 49.9782,
+  "lon": 23.0472,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1243": {
   "miasto": "Jankowice",
@@ -2479,15 +2522,17 @@
   "lon": 22.6797,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1258": {
   "miasto": "Łazy",
-  "lat": 49.4708,
-  "lon": 22.0811,
+  "lat": 49.9884,
+  "lon": 22.8708,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1062": {
   "miasto": "Michałówka",
@@ -2495,7 +2540,8 @@
   "lon": 22.8734,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat jarosławski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "10017": {
   "miasto": "Boratyn",
@@ -2559,7 +2605,8 @@
   "lon": 22.1475,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1277": {
   "miasto": "Czaszyn",
@@ -2651,11 +2698,12 @@
  },
  "5999": {
   "miasto": "Wesoła",
-  "lat": 50.1242,
-  "lon": 21.1425,
+  "lat": 49.8017,
+  "lon": 22.0972,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6008": {
   "miasto": "Markowce",
@@ -2687,7 +2735,8 @@
   "lon": 22.0192,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat sanocki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9256": {
   "miasto": "Konieczkowa",
@@ -2839,7 +2888,8 @@
   "lon": 21.726,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat krośnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "5985": {
   "miasto": "Brzezówka",
@@ -2847,7 +2897,8 @@
   "lon": 21.607,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "10019": {
   "miasto": "Iwonicz",
@@ -2855,7 +2906,8 @@
   "lon": 21.802,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat krośnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7630": {
   "miasto": "Miejsce Piastowe",
@@ -2891,11 +2943,12 @@
  },
  "5983": {
   "miasto": "Potok",
-  "lat": 50.1494,
-  "lon": 22.2749,
+  "lat": 49.7231,
+  "lon": 21.6883,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8694": {
   "miasto": "Krosno",
@@ -3003,11 +3056,12 @@
  },
  "1278": {
   "miasto": "Nowy",
-  "lat": 49.2549,
-  "lon": 22.0858,
+  "lat": 49.6866,
+  "lon": 21.5226,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "10021": {
   "miasto": "Arłamów",
@@ -3043,11 +3097,12 @@
  },
  "6142": {
   "miasto": "Niziny",
-  "lat": 49.9984,
-  "lon": 21.4416,
+  "lat": 49.8814,
+  "lon": 22.8757,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1177": {
   "miasto": "Fredropol",
@@ -3207,7 +3262,8 @@
   "lon": 22.4747,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1249": {
   "miasto": "Rozbórz Długi",
@@ -3299,11 +3355,12 @@
  },
  "1312": {
   "miasto": "Zalesie",
-  "lat": 50.1575,
-  "lon": 22.1606,
+  "lat": 50.1513,
+  "lon": 22.986,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6131": {
   "miasto": "Rudna Wielka",
@@ -3387,19 +3444,21 @@
  },
  "6136": {
   "miasto": "Dąbrowa",
-  "lat": 50.765,
-  "lon": 22.1583,
+  "lat": 50.0581,
+  "lon": 21.8115,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7847": {
   "miasto": "Nowa Wieś",
-  "lat": 49.7112,
-  "lon": 22.4763,
+  "lat": 50.0924,
+  "lon": 22.0475,
   "zrodlo": "obiekt",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "947": {
   "miasto": "Strzyżów",
@@ -3495,7 +3554,8 @@
   "lon": 22.1008,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat rzeszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1158": {
   "miasto": "Albigowa",
@@ -3543,15 +3603,17 @@
   "lon": 22.2589,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6157": {
   "miasto": "Czarna",
-  "lat": 50.0611,
-  "lon": 21.2472,
+  "lat": 50.1105,
+  "lon": 22.1815,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8681": {
   "miasto": "Rakszawa",
@@ -3559,7 +3621,8 @@
   "lon": 22.2325,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "10047": {
   "miasto": "Stobierna",
@@ -3695,7 +3758,8 @@
   "lon": 21.28,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1146": {
   "miasto": "Ławnica",
@@ -3727,15 +3791,17 @@
   "lon": 21.4238,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6093": {
   "miasto": "Borowa",
-  "lat": 50.0884,
-  "lon": 21.2867,
+  "lat": 50.3871,
+  "lon": 21.3568,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7865": {
   "miasto": "Pień",
@@ -3791,7 +3857,8 @@
   "lon": 21.3169,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8134": {
   "miasto": "Goleszów",
@@ -3847,7 +3914,8 @@
   "lon": 21.7755,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kolbuszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "962": {
   "miasto": "Raniżów",
@@ -3895,12 +3963,370 @@
   "lon": 21.8805,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kolbuszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1140": {
   "miasto": "Hucina",
   "lat": 50.2555,
   "lon": 21.6362,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1042": {
+  "miasto": "Przedbórz",
+  "lat": 50.1833,
+  "lon": 21.7413,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1150": {
+  "miasto": "Przyłęk",
+  "lat": 50.2751,
+  "lon": 21.6049,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "6059": {
+  "miasto": "Krzątka",
+  "lat": 50.3975,
+  "lon": 21.8406,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6154": {
+  "miasto": "Ostrowy Baranowskie",
+  "lat": 50.344,
+  "lon": 21.6428,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1111": {
+  "miasto": "Sokolniki",
+  "lat": 50.6424,
+  "lon": 21.8079,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6064": {
+  "miasto": "Kopcie",
+  "lat": 50.3425,
+  "lon": 21.8681,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1122": {
+  "miasto": "Knapy",
+  "lat": 50.4409,
+  "lon": 21.5813,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6068": {
+  "miasto": "Chmielów",
+  "lat": 50.5155,
+  "lon": 21.6693,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1033": {
+  "miasto": "Dąbrowica",
+  "lat": 50.4877,
+  "lon": 21.6167,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "10027": {
+  "miasto": "Grębów",
+  "lat": 50.5654,
+  "lon": 21.8746,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "10026": {
+  "miasto": "Baranów Sandomierski",
+  "lat": 50.4995,
+  "lon": 21.5418,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6063": {
+  "miasto": "Serbinów",
+  "lat": 50.5748,
+  "lon": 21.6896,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6145": {
+  "miasto": "Stale",
+  "lat": 50.5606,
+  "lon": 21.7449,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1112": {
+  "miasto": "Skowierzyn",
+  "lat": 50.6758,
+  "lon": 21.9013,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1031": {
+  "miasto": "Wrzawy",
+  "lat": 50.7102,
+  "lon": 21.8435,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6148": {
+  "miasto": "Tarnobrzeg",
+  "lat": 50.5729,
+  "lon": 21.6792,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6065": {
+  "miasto": "Cygany",
+  "lat": 50.511,
+  "lon": 21.707,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "8054": {
+  "miasto": null,
+  "zrodlo": "brak"
+ },
+ "6045": {
+  "miasto": "Glinianka",
+  "lat": 50.4752,
+  "lon": 22.3078,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "10028": {
+  "miasto": "Pysznica",
+  "lat": 50.5752,
+  "lon": 22.1234,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1115": {
+  "miasto": "Zaklików",
+  "lat": 50.7554,
+  "lon": 22.102,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1022": {
+  "miasto": "Rudnik nad Sanem",
+  "lat": 50.4448,
+  "lon": 22.244,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6036": {
+  "miasto": "Jarocin",
+  "lat": 50.5675,
+  "lon": 22.3119,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6050": {
+  "miasto": "Wola Rzeczycka",
+  "lat": 50.6575,
+  "lon": 22.0176,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6044": {
+  "miasto": "Kurzyna",
+  "lat": 50.5128,
+  "lon": 22.3546,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1125": {
+  "miasto": "Rzeczyca Długa",
+  "lat": 50.6404,
+  "lon": 22.0732,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6146": {
+  "miasto": "Turbia",
+  "lat": 50.6198,
+  "lon": 21.9863,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6056": {
+  "miasto": "Zdziechowice",
+  "lat": 50.8014,
+  "lon": 22.1117,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1133": {
+  "miasto": "Przędzel",
+  "lat": 50.4912,
+  "lon": 22.2249,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6736": {
+  "miasto": "Bojanów",
+  "lat": 50.4227,
+  "lon": 21.9503,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6037": {
+  "miasto": "Kopki",
+  "lat": 50.4094,
+  "lon": 22.3058,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1132": {
+  "miasto": "Łętownia",
+  "lat": 50.3247,
+  "lon": 22.2342,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "9053": {
+  "miasto": "Chałupki Dębniańskie",
+  "lat": 50.1722,
+  "lon": 22.5127,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6150": {
+  "miasto": "Stare Miasto",
+  "lat": 50.2904,
+  "lon": 22.4295,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "6149": {
+  "miasto": "Sarzyna",
+  "lat": 50.3443,
+  "lon": 22.3438,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "6030": {
+  "miasto": "Tarnogóra",
+  "lat": 50.3681,
+  "lon": 22.3186,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6027": {
+  "miasto": "Wierzawice",
+  "lat": 50.2359,
+  "lon": 22.4525,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6029": {
+  "miasto": "Dębno",
+  "lat": 50.202,
+  "lon": 22.5182,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "1131": {
+  "miasto": "Kuryłówka",
+  "lat": 50.2991,
+  "lon": 22.4682,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1135": {
+  "miasto": "Brzóza Królewska",
+  "lat": 50.2564,
+  "lon": 22.308,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6033": {
+  "miasto": "Biedaczów",
+  "lat": 50.1942,
+  "lon": 22.3363,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "1128": {
+  "miasto": "Jelna",
+  "lat": 50.2982,
+  "lon": 22.3551,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6725": {
+  "miasto": "Harasiuki",
+  "lat": 50.4725,
+  "lon": 22.489,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "6032": {
+  "miasto": "Łukowa",
+  "lat": 50.3262,
+  "lon": 22.3755,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
   "niejednoznaczne": false

@@ -33,6 +33,7 @@ import { ustawStanStroju } from "./zasoby/tkaniny";
 import { sponsorKoszulki } from "./zasoby/sponsorKlubu";
 import { ustawMurawe } from "./zasoby/murawa";
 import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
+import { czytelnaZObuStron, ulozNaTrybunie } from "./zasoby/naTrybunie";
 import { naTorze, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type Zagranie } from "./fizykaPilki";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun } from "../dzwiek/zgodnosc";
@@ -410,6 +411,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       mf.onBeforeCompile = (sh) => { sh.uniforms.uCzasF = uFlagi; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uCzasF;").replace("#include <begin_vertex>", `#include <begin_vertex>
 float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3.1 + position.x * 2.2 + position.y * 1.5) * 0.09 * fw + sin(uCzasF * 5.3 + position.x * 4.0) * 0.03 * fw; transformed.y += sin(uCzasF * 2.0 + position.x) * 0.03 * fw;`); };
       mf.customProgramCacheKey = () => "flaga" + w.toFixed(2);
+      czytelnaZObuStron(mf); // napis czytelny także od tyłu (kamera TV za barierką trybuny głównej)
       return new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4, 10, 2), mf);
     };
     if (!ust.pusto && ust.widzowie > 0 && m.kultura) {
@@ -489,7 +491,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       g.fillStyle = "#111"; g.font = "bold 58px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekst.slice(0, 32), 512, 66);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-      if (sektor === "gosci") transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else { transparent.position.set(-6, 4.2, SZ / 2 + 9); transparent.rotation.y = Math.PI; transparent.rotation.x = -0.4; }
+      czytelnaZObuStron(transparent.material as THREE.Material);
+      const obT = sektor === "gosci" ? undefined : obrysMlyna(); // gospodarze: transparent w młynie (pierwsze rzędy), przodem do boiska
+      if (sektor === "gosci") transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (obT) ulozNaTrybunie(transparent, obT, 30, 3.6, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
       scena.add(transparent); transT = 25;
     };
     // intruz na murawie (wtargnięcie kibica) — biegnie, stewardzi gonią i wyprowadzają
@@ -576,8 +580,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // wszystkie oprawy meczu (derby / zgody: kilka) — każda pokazywana w swojej minucie
     const oprawy3D = (ust.pusto ? [] : (m.oprawyPlan ?? [])).map((p) => {
       const mesh = p.sektor === "gospodarzy" ? rysujOprawe(p.o, kd, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9) : rysujOprawe(p.o, kg, 14, 3.2);
-      if (p.sektor === "gospodarzy") { mesh.position.set(0, 8.5, SZ / 2 + 15); mesh.rotation.x = -0.45; mesh.rotation.y = Math.PI; } else mesh.position.set(DL / 2 - 7, 3.4, -SZ / 2 - 5.6);
-      mesh.visible = false; scena.add(mesh); return { p, mesh, pokazana: false };
+      // gospodarze: sektorówka NA kibicach młyna (wzdłuż nachylenia trybuny, przodem do boiska) — nie między kamerą TV a boiskiem
+      let normalna = new THREE.Vector3(0, 0, 1); const ob = p.sektor === "gospodarzy" ? obrysMlyna() : undefined;
+      if (p.sektor === "gospodarzy" && ob) normalna = ulozNaTrybunie(mesh, ob, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9, DL, SZ, 0.12);
+      else if (p.sektor === "gospodarzy") { mesh.position.set(0, 8.5, -SZ / 2 - 15); mesh.rotation.x = -0.45; } else mesh.position.set(DL / 2 - 7, 3.4, -SZ / 2 - 5.6);
+      czytelnaZObuStron(mesh.material as THREE.Material);
+      mesh.visible = false; scena.add(mesh); return { p, mesh, pokazana: false, normalna };
     });
     let radoscTrenera: "dom" | "gosc" | null = null, radoscT = 0, falaT = 0, doping = 0, dopingG = 0, ochT = 0, gwizdyT = 0, ostPrzysp = m.komentarz.length;
     // ——— zmiana stron: w 2. połowie i 2. części dogrywki drużyny atakują w przeciwną stronę (obrót boiska o 180°) ———
@@ -1195,7 +1203,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if ((m.incydenty ?? []).length > ostInc) {
           const inc = m.incydenty![m.incydenty!.length - 1]; ostInc = m.incydenty!.length;
           const zSek = inc.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xSek = inc.sektor === "gosci" ? DL / 2 - 10 : 0;
-          if (inc.typ === "race" && race && dym) { raceT = 9; (race.geometry.getAttribute("position") as THREE.BufferAttribute).array.forEach((_, i, a) => { if (i % 3 === 0) (a as Float32Array)[i] = xSek - 12 + Math.random() * 24; if (i % 3 === 2) (a as Float32Array)[i] = zSek + Math.sign(zSek) * Math.random() * 8; }); race.geometry.getAttribute("position").needsUpdate = true; dym.position.set(xSek, 12, zSek + Math.sign(zSek) * 5); }
+          if (inc.typ === "race" && race && dym && inc.sektor !== "gosci") { raceT = 9; const pa = race.geometry.getAttribute("position") as THREE.BufferAttribute; (pa.array as Float32Array).set(pozycjeRac(pa.count, obrysMlyna(), DL, SZ)); pa.needsUpdate = true; } // gospodarze: w młynie, nie przed kamerą
+          else if (inc.typ === "race" && race && dym) { raceT = 9; (race.geometry.getAttribute("position") as THREE.BufferAttribute).array.forEach((_, i, a) => { if (i % 3 === 0) (a as Float32Array)[i] = xSek - 12 + Math.random() * 24; if (i % 3 === 1) (a as Float32Array)[i] = 3 + Math.random() * 1.5; if (i % 3 === 2) (a as Float32Array)[i] = zSek + Math.sign(zSek) * Math.random() * 8; }); race.geometry.getAttribute("position").needsUpdate = true; dym.position.set(xSek, 12, zSek + Math.sign(zSek) * 5); }
           if (inc.typ === "wtargniecie") { intruzT = inc.opanowany ? 5 : 8; intruz.g.visible = true; intruz.g.position.set(xSek, 0, Math.sign(zSek) * (SZ / 2 + 2)); }
           interwencja = new THREE.Vector3(xSek, 0, Math.sign(zSek) * (SZ / 2 + 5)); interwencjaT = inc.opanowany ? 6 : 10;
           if (armatka && !inc.opanowany && inc.typ === "bojka") armatkaT = 7;
@@ -1224,7 +1233,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             const d = x.p.g.position.distanceTo(t2); if (d > 0.15) { x.p.g.position.add(tmp2.subVectors(t2, x.p.g.position).normalize().multiplyScalar(Math.min(d, 4.5 * dt))); obrocDo(x.p.g, Math.atan2(t2.x - x.p.g.position.x, t2.z - x.p.g.position.z), dt, 6); anim(x.p, 4.5, dt); }
             else { obrocDo(x.p.g, interwencja!.z < 0 ? Math.PI : 0, dt, 4); anim(x.p, 0, dt); } });
         } else policja.forEach((x) => { const d = x.p.g.position.distanceTo(x.baza); if (d > 0.2) { x.p.g.position.lerp(x.baza, Math.min(1, dt * 0.8)); anim(x.p, 3, dt); } });
-        for (const x of oprawy3D) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; x.mesh.visible = w; if (w && !x.pokazana) { x.pokazana = true; if (x.p.sektor === "gosci") emG = Math.max(emG, 0.8); else emD = Math.max(emD, 0.8); if (x.p.o.pirotechnika && race && dym) raceT = 8; } }
+        for (const x of oprawy3D) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; x.mesh.visible = w && cam.position.clone().sub(x.mesh.position).dot(x.normalna) > 0; /* kamera za płótnem — nie zasłaniamy kadru */ if (w && !x.pokazana) { x.pokazana = true; if (x.p.sektor === "gosci") emG = Math.max(emG, 0.8); else emD = Math.max(emD, 0.8); if (x.p.o.pirotechnika && race && dym) raceT = 8; } }
         if (m.transparentTeraz && m.transparentTeraz.tekst + m.transparentTeraz.min !== ostTrans) { ostTrans = m.transparentTeraz.tekst + m.transparentTeraz.min; pokazTransparent(m.transparentTeraz.tekst, m.transparentTeraz.sektor); }
         if (transparent) { transT -= dt; transparent.visible = transT > 0; }
         if (m.wizualTeraz && m.wizualTeraz.typ + m.wizualTeraz.min !== ostWiz) { ostWiz = m.wizualTeraz.typ + m.wizualTeraz.min; pokazWizual(m.wizualTeraz.typ, m.wizualTeraz.sektor); }

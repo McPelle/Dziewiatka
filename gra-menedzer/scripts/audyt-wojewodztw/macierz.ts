@@ -78,6 +78,9 @@ for (const p of PLIKI_WOJ) {
 
 // ——— Kibice: indeksy ———
 const relacje = (n: string, typ: string[]) => RELACJE_KIBICOW.filter((r) => typ.includes(r.typ) && (r.a === n || r.b === n)).length;
+// Wzmianki w listach zgód/kos INNYCH klubów (grupyKibicow) — relacja jest wtedy znana grze z drugiej strony.
+const WZMIANKI = new Set<string>();
+for (const g of Object.values(GRUPY_KIBICOW)) for (const x of [...(g.zgody ?? []), ...(g.kosy ?? [])]) WZMIANKI.add(x.replace(/\s*\(.*?\)\s*$/, "").trim());
 const derbyKlubu = (n: string) => DERBY.filter((d) => d.a === n || d.b === n).length + PRZYJAZNIE.filter((d) => d.a === n || d.b === n).length;
 
 // ——— Zbiór lig (unikalne nazwy) ———
@@ -94,12 +97,12 @@ for (const sc of SCIEZKI) {
 }
 
 // ——— Metryki klubu ———
-type Pole = "herbOryg" | "zalozenie" | "stadion" | "adres" | "pojemnosc" | "barwyReal" | "barwyHerb" | "stroje" | "strojeBR" | "przydomek" | "wspolrzedne" | "ksztaltOsm" | "otoczenieOsm" | "grupy" | "fanklub" | "flagi" | "zgody" | "kosy" | "przyspiewki" | "derby";
+type Pole = "herbOryg" | "zalozenie" | "stadion" | "adres" | "pojemnosc" | "barwyReal" | "barwyHerb" | "stroje" | "strojeBR" | "przydomek" | "wspolrzedne" | "ksztaltOsm" | "otoczenieOsm" | "grupy" | "fanklub" | "flagi" | "zgody" | "kosy" | "przyspiewki" | "derby" | "relacjeWsz";
 const POLA: [Pole, string][] = [
   ["herbOryg", "herb oryginalny"], ["zalozenie", "rok założenia"], ["stadion", "stadion"], ["adres", "adres"], ["pojemnosc", "pojemność"],
   ["barwyReal", "barwy prawdziwe"], ["barwyHerb", "barwy z herbu"], ["stroje", "stroje (komplety)"], ["strojeBR", "stroje bramkarza"],
   ["przydomek", "przydomek"], ["wspolrzedne", "współrzędne"], ["ksztaltOsm", "obiekt OSM"], ["otoczenieOsm", "otoczenie OSM"],
-  ["grupy", "grupy kibiców"], ["fanklub", "fankluby"], ["flagi", "flagi"], ["zgody", "zgody/układy"], ["kosy", "kosy"], ["przyspiewki", "przyśpiewki"], ["derby", "derby/przyjaźnie"],
+  ["grupy", "grupy kibiców"], ["fanklub", "fankluby"], ["flagi", "flagi"], ["zgody", "zgody/układy"], ["kosy", "kosy"], ["przyspiewki", "przyśpiewki"], ["derby", "derby/przyjaźnie"], ["relacjeWsz", "relacje kibiców (dowolne źródło)"],
 ];
 const STADION_OGOLNY = /^(Stadion( Miejski| Gminny| MOSiR| OSiR)?|Boisko( Gminne| Sportowe| Szkolne| przy Szkole Podstawowej)?)$/i;
 function metryki(k: Liga["kluby"][number], woj: string): Record<Pole, boolean> & { stadionOgolny: boolean; rezerwa: boolean } {
@@ -127,6 +130,7 @@ function metryki(k: Liga["kluby"][number], woj: string): Record<Pole, boolean> &
     kosy: relacje(n, ["kosa"]) > 0 || !!g?.kosy?.length,
     przyspiewki: !!pobierz(PRZYSPIEWKI, n),
     derby: derbyKlubu(n) > 0,
+    relacjeWsz: relacje(n, ["zgoda", "uklad", "kosa"]) > 0 || !!g?.zgody?.length || !!g?.kosy?.length || WZMIANKI.has(n) || PRZYJAZNIE.some((d) => d.a === n || d.b === n),
     rezerwa: !!pierwsza(n),
   };
 }

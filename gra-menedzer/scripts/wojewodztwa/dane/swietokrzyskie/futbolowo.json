@@ -47,9 +47,40 @@
   "miasto": "-",
   "url": "https://hetmanwloszczowa.futbolowo.pl/club/2983"
  },
- "8805": {},
+ "8805": {
+  "nazwa": "Korona Kielce",
+  "rok": 1974,
+  "data": "10.04.1974",
+  "barwy": [
+   "#ff0000",
+   "#ffff00",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/1/ca019bb48e0d5f9ee01169ad8b0d6c63888db1.png",
+   "https://static.futbolowo.pl/assets/300/8/1/ca019bb48e0d5f9ee01169ad8b0d6c63888db1.png",
+   "https://static.futbolowo.pl/assets/130/8/1/ca019bb48e0d5f9ee01169ad8b0d6c63888db1.png"
+  ],
+  "miasto": "-",
+  "url": "https://czarnipolaniec.futbolowo.pl/club/1900"
+ },
  "5282": {},
- "5209": {},
+ "5209": {
+  "nazwa": "Klimontowianka PBI Klimontów",
+  "rok": 1952,
+  "data": "06.06.1952",
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/7/309c0d36bb4c9817361f9793bf7b5e45c38b2b.png",
+   "https://static.futbolowo.pl/assets/300/8/7/309c0d36bb4c9817361f9793bf7b5e45c38b2b.png",
+   "https://static.futbolowo.pl/assets/130/8/7/309c0d36bb4c9817361f9793bf7b5e45c38b2b.png"
+  ],
+  "miasto": "Klimontów",
+  "url": "https://hetmanwloszczowa.futbolowo.pl/club/409"
+ },
  "5206": {
   "nazwa": "Alit Ożarów",
   "rok": 1980,
@@ -147,7 +178,19 @@
   "url": "https://lysicabodzentyn.futbolowo.pl/club/1529"
  },
  "5271": {},
- "1489": {},
+ "1489": {
+  "nazwa": "MSS Klonówka Masłów",
+  "rok": 2016,
+  "data": "11.09.2016",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/f/7/c077df77666326a3de3020bd94336ef5dee248.png",
+   "https://static.futbolowo.pl/assets/300/f/7/c077df77666326a3de3020bd94336ef5dee248.png",
+   "https://static.futbolowo.pl/assets/130/f/7/c077df77666326a3de3020bd94336ef5dee248.png"
+  ],
+  "miasto": "Wola Kopcowa",
+  "url": "https://granatborki.futbolowo.pl/club/25083"
+ },
  "9863": {
   "nazwa": "Pogoń Staszów",
   "rok": null,
@@ -329,7 +372,19 @@
   "miasto": "-",
   "url": "https://granatborki.futbolowo.pl/club/2648"
  },
- "5248": {},
+ "5248": {
+  "nazwa": "Polonia Białogon",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/2/55e5055a6ac622c6138e85f0fecf14d71afa7c.gif",
+   "https://static.futbolowo.pl/assets/300/8/2/55e5055a6ac622c6138e85f0fecf14d71afa7c.gif",
+   "https://static.futbolowo.pl/assets/130/8/2/55e5055a6ac622c6138e85f0fecf14d71afa7c.gif"
+  ],
+  "miasto": "-",
+  "url": "https://granatborki.futbolowo.pl/club/2647"
+ },
  "6297": {
   "nazwa": "KS Smyków",
   "rok": null,
@@ -738,7 +793,22 @@
   "miasto": "-",
   "url": "https://lysicabodzentyn.futbolowo.pl/club/13417"
  },
- "9618": {},
+ "9618": {
+  "nazwa": "Klimontowianka PBI Klimontów",
+  "rok": 1952,
+  "data": "06.06.1952",
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/7/309c0d36bb4c9817361f9793bf7b5e45c38b2b.png",
+   "https://static.futbolowo.pl/assets/300/8/7/309c0d36bb4c9817361f9793bf7b5e45c38b2b.png",
+   "https://static.futbolowo.pl/assets/130/8/7/309c0d36bb4c9817361f9793bf7b5e45c38b2b.png"
+  ],
+  "miasto": "Klimontów",
+  "url": "https://hetmanwloszczowa.futbolowo.pl/club/409"
+ },
  "5233": {},
  "10045": {
   "nazwa": "KP KSZO 1929 Ostrowiec Świętokrzyski",

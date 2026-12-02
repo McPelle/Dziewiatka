@@ -66,3 +66,19 @@ def klucz(n: str) -> str:
     n = re.sub(r"\b(II|III|IV)\b|\b(18|19|20)\d\d\b", " ", n)
     sl = [w for w in norm(n).split() if w not in ("ks", "lks", "gks", "mks", "uks", "lzs", "gls", "mlks", "ulks", "glks", "sks", "oks", "kks", "zks", "kp", "ts", "klub", "sportowy")]
     return " ".join(sl)
+
+
+def zgodne(a: str, b: str) -> bool:
+    """Klucze nazw zgodne: równe albo krótsza nazwa (≥2 słowa) zawiera się w dłuższej („klimontowianka klimontow” ⊂ „klimontowianka pbi klimontow”)."""
+    if a == b:
+        return True
+    x, y = set(a.split()), set(b.split())
+    m = min(len(x), len(y))
+    return m >= 2 and (x <= y or y <= x)
+
+
+def szukaj_klucza(k: str, znane: dict):
+    if k in znane:
+        return znane[k]
+    tr = [v for kk, v in znane.items() if kk != "_strony" and zgodne(k, kk)]
+    return tr[0] if len(tr) == 1 else None

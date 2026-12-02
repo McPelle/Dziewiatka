@@ -1,3 +1,4 @@
+import { DERBY_GEN, AFILIACJE_GEN, dolozPary, uzupelnij } from "./wojewodztwaGenDane";
 // Mecze derbowe / podwyższonego ryzyka — pary zwaśnionych klubów (prawdziwe polskie derby).
 // Nazwy muszą dokładnie pasować do nazw klubów w danych (KLUBY_PRAWDZIWE / Małopolska).
 // Dla niższych lig (amatorzy) derby są dodatkowo wykrywane po tym samym mieście (lib/derby.ts).
@@ -694,3 +695,4 @@ export const AFILIACJE: Record<string, string> = {
   // Zachodniopomorskie / kujawsko-pomorskie — patronaty kibicowskie (źródło: en.wikipedia)
   "Gwardia Koszalin": "Arka Gdynia",
 };
+dolozPary(DERBY, DERBY_GEN); uzupelnij(AFILIACJE, AFILIACJE_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

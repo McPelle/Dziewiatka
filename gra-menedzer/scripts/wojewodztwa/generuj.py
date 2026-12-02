@@ -222,7 +222,7 @@ def etap_futbolowo(woj, kf, odswiez=False):
     alias = kf.get("nazwyFutbolowo", {})  # nazwa w tabeli → nazwa na futbolowo (inna nazwa sponsorska/historyczna)
     klucze = {fid: fb.klucz(alias.get(k["nazwaZrodlo"], k["nazwaZrodlo"])) for fid, k in kl.items()}
     for fid, k in kl.items():
-        if klucze[fid] in znane or fw.get(fid):
+        if fb.szukaj_klucza(klucze[fid], znane) or fw.get(fid):
             continue
         for sub in fb.subdomeny(k["nazwaZrodlo"], ""):
             if sub in sprawdzone:
@@ -239,11 +239,11 @@ def etap_futbolowo(woj, kf, odswiez=False):
     for fid, k in kl.items():
         if fw.get(fid):
             continue
-        z = znane.get(klucze[fid])
+        z = fb.szukaj_klucza(klucze[fid], znane)
         if not z:
             fw[fid] = {}; continue
         pr = fb.profil(z[0], z[1], c) or {}
-        if pr and fb.klucz(pr.get("nazwa", "")) != klucze[fid]:
+        if pr and not fb.zgodne(fb.klucz(pr.get("nazwa", "")), klucze[fid]):
             pr = {}
         fw[fid] = pr
         zapisz_json(P(woj, "futbolowo.json"), fw)
@@ -451,7 +451,7 @@ def etap_model(woj, kf, odswiez=False):
             "id": fid, "nazwa": nazwa, "nazwaZrodlo": k["nazwaZrodlo"], "kolizja": bool(kolizja), "miasto": miasto,
             "lat": g.get("lat"), "lon": g.get("lon"), "stadion": k.get("stadion"), "adres": adres or None,
             "pojemnosc": s.get("pojemnosc") or w.get("pojemnosc"), "pojemnoscZ": ("regiowyniki.pl: " + s["url"]) if s.get("pojemnosc") else (("pl.wikipedia: " + (w.get("pojemnoscZ") or w.get("artykul", ""))) if w.get("pojemnosc") else None),
-            "wymiary": s.get("wymiary") or None, "rok": w.get("rokZalozenia"), "przydomek": w.get("przydomek"), "wiki": w.get("artykul"),
+            "wymiary": s.get("wymiary") if re.search(r"\d", s.get("wymiary") or "") else None, "rok": w.get("rokZalozenia"), "przydomek": w.get("przydomek"), "wiki": w.get("artykul"),
             "herb": (hw.get(fid) or {}).get("klucz"), **({k2: v for k2, v in (sw.get(fid) or {}).items()}),
         }
     # drużyny rezerw („Neptun II Końskie”) dziedziczą herb, barwy i rok założenia pierwszej drużyny (ten sam klub)
