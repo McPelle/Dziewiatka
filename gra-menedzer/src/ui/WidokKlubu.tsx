@@ -8,7 +8,11 @@ import { useState } from "react";
 import { ListaTrybun, ProjektTrybunyModal } from "./ProjektTrybuny";
 import { OPIS_STANDARDU, STANDARD_MN } from "../engine/projektTrybuny";
 import { HistoriaTransferow } from "./HistoriaTransferow";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { odm } from "../engine/losuj";
+import { dzisiaj } from "../engine/dzien";
+import { dataOkresu } from "../engine/okres";
+import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import STADIONY_JSON from "../../assets/stadiony.json";
 import { liczba, zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
@@ -59,9 +63,27 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
   const liga = klub ? s.ligi[klub.poziom - 1] : undefined;
   const miejsce = klub && liga ? tabelaLigi(s, liga).findIndex((w) => w.klubId === klub.id) + 1 : 0;
 
-  const kadra = klub ? [...klub.zawodnicy].map((id) => s.zawodnicy[id]).sort((a, b) => POZYCJE.indexOf(a.poz) - POZYCJE.indexOf(b.poz) || b.umiej - a.umiej) : [];
+  const kadra = klub ? [...klub.zawodnicy].map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => POZYCJE.indexOf(a.poz) - POZYCJE.indexOf(b.poz) || b.umiej - a.umiej) : [];
 
   const [widok3D, setWidok3D] = useState(true);
+  // data urodzenia trenera — własny formularz zamiast window.prompt (walidacja + komunikat)
+  const [urEdycja, setUrEdycja] = useState(false);
+  const [urTekst, setUrTekst] = useState("");
+  const [urBlad, setUrBlad] = useState<string | null>(null);
+  const zapiszUr = () => {
+    const v = urTekst.trim(); const m = v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    const d = m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : null;
+    if (!m || !d || d.getDate() !== Number(m[1]) || d.getMonth() !== Number(m[2]) - 1) { setUrBlad("Podaj datę w formacie DD.MM.RRRR, np. 07.03.1985."); return; }
+    const wiek = wiekTrenera(`${m[1].padStart(2, "0")}.${m[2].padStart(2, "0")}.${m[3]}`);
+    if (wiek < 18 || wiek > 90) { setUrBlad("Trener musi mieć od 18 do 90 lat."); return; }
+    s.trenerDataUr = `${m[1].padStart(2, "0")}.${m[2].padStart(2, "0")}.${m[3]}`; setUrEdycja(false); setUrBlad(null); odswiez();
+  };
+  /** Wiek z pełnej daty urodzenia względem bieżącego dnia gry. */
+  const wiekTrenera = (dataUr: string) => {
+    const [d, mi, r] = dataUr.split(".").map(Number);
+    let dzis: Date; try { dzis = s.okres ? dataOkresu(s) : dzisiaj(s).data; } catch { dzis = new Date(s.sezon, 6, 1); }
+    return dzis.getFullYear() - r - (dzis.getMonth() + 1 < mi || (dzis.getMonth() + 1 === mi && dzis.getDate() < d) ? 1 : 0);
+  };
   const [baza3D, setBaza3D] = useState(false);
   const akcja = (f: () => string | null) => { const b = f(); odswiez(); if (b) komunikat(b); };
 
@@ -76,7 +98,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 <View style={{ flex: 1 }}>
                   <Text style={st.tytul}>{klub.nazwa}</Text>
                   {przydomek(klub.nazwa) ? <Text style={[st.maly, { color: K.akcent, fontStyle: "italic" }]}>„{przydomek(klub.nazwa)}"</Text> : null}
-                  <Text style={st.maly}>{klub.pozaLiga ? "Drużyna spoza lig — tylko Puchar Polski" : `${liga?.nazwa}${miejsce ? ` · ${miejsce}. miejsce` : ""}`}</Text>
+                  <Text style={st.maly}>{klub.pozaLiga ? "Drużyna spoza lig — tylko Puchar Polski" : `${nazwaLigi(liga?.nazwa)}${miejsce ? ` · ${miejsce}. miejsce` : ""}`}</Text>
                   {klub.opisPozaLiga ? <Text style={[st.maly, { color: K.akcent }]}>{klub.opisPozaLiga}</Text> : null}
                 </View>
               </View>
@@ -101,9 +123,21 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                       {moj ? (s.trenerLicencja ? `Licencja UEFA ${s.trenerLicencja}` : "Trener-menedżer") : [klub.trenerLicencja ? `Licencja UEFA ${klub.trenerLicencja}` : null, klub.trenerOd != null ? `w klubie od ${klub.trenerOd} (${stazTrenera(klub, s.sezon)} sez.)` : null].filter(Boolean).join(" · ")}
                     </Text>
                     {moj ? (
-                      <Pressable onPress={() => { const v = typeof window !== "undefined" ? window.prompt("Data urodzenia trenera (DD.MM.RRRR):", s.trenerDataUr ?? "") : null; if (v && /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(v.trim())) { s.trenerDataUr = v.trim(); odswiez(); } }}>
-                        <Text style={st.maly}>🎂 {s.trenerDataUr ? `ur. ${s.trenerDataUr} (${s.sezon - Number(s.trenerDataUr.split(".")[2])} lat)` : "data urodzenia — dotknij, aby ustawić"} ✎</Text>
-                      </Pressable>
+                      urEdycja ? (
+                        <View style={{ marginTop: 4 }}>
+                          <View style={[st.wiersz, { gap: 6 }]}>
+                            <TextInput value={urTekst} onChangeText={(v) => { setUrTekst(v); setUrBlad(null); }} placeholder="DD.MM.RRRR" placeholderTextColor={K.szary} keyboardType="numbers-and-punctuation" maxLength={10} onSubmitEditing={zapiszUr}
+                              style={[st.input, { flex: 1, minWidth: 0, paddingVertical: 9 }]} />
+                            <Pressable onPress={zapiszUr} style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, borderColor: K.akcent }]}><Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Zapisz</Text></Pressable>
+                            <Pressable onPress={() => { setUrEdycja(false); setUrBlad(null); }} style={[st.przyciskMaly, st.przyciskIkona, { marginBottom: 0 }]}><Text style={st.przyciskMalyTekst}>✕</Text></Pressable>
+                          </View>
+                          {urBlad ? <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>{urBlad}</Text> : null}
+                        </View>
+                      ) : (
+                        <Pressable onPress={() => { setUrTekst(s.trenerDataUr ?? ""); setUrEdycja(true); }} style={{ minHeight: 40, justifyContent: "center" }}>
+                          <Text style={st.maly}>🎂 {s.trenerDataUr ? `ur. ${s.trenerDataUr} (${wiekTrenera(s.trenerDataUr)} ${odm(wiekTrenera(s.trenerDataUr), "rok", "lata", "lat")})` : "data urodzenia — dotknij, aby ustawić"} ✎</Text>
+                        </Pressable>
+                      )
                     ) : (
                       <Text style={st.maly}>{klub.trenerReal ? "" : `🎂 ${urodzony(`${klub.trenerImie}${klub.trenerNazwisko}`, klub.trenerWiek, s.sezon)}`}{klub.trenerKraj ? `${klub.trenerReal ? "" : " · "}${narodowoscKraju(klub.trenerKraj)?.flaga ?? "🌍"} ${klub.trenerKraj} · ${NAZWA_JEZYKA[jezykKraju(klub.trenerKraj)]}, polski ${Math.round(klub.trenerPolski ?? 0)}%` : `${klub.trenerReal ? "" : " · "}🇵🇱 Polska`}</Text>
                     )}
@@ -226,7 +260,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                           <Text style={st.maly}>max</Text>
                         ) : (
                           trwaBudowa(s, { rodzaj: "obiekt", typ }) ? <Text style={[st.maly, { color: "#e0a030" }]}>🚧 w budowie</Text> :
-                          <Pressable style={[st.przyciskMaly, wym ? { opacity: 0.4 } : null]} onPress={() => setStdTyp(typ)}>
+                          <Pressable style={[st.przyciskMaly, wym ? { opacity: 0.4 } : null]} onPress={() => (wym ? komunikat(`🔒 ${wym}`) : setStdTyp(typ))}>
                             <Text style={st.przyciskMalyTekst}>📑 {poz ? "Rozbuduj" : "Zbuduj"} · ok. {zl(kosztObiektu(s, typ))}</Text>
                           </Pressable>
                         )}

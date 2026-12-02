@@ -53,12 +53,24 @@ export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string 
   return null;
 }
 
+// SIL-022: tabela ligi liczona raz na stan rozgrywek (wcześniej pełna tabela z małymi tabelami H2H dla KAŻDEGO meczu).
+const _tabele = new WeakMap<object, { klucz: string; tab: ReturnType<typeof tabelaLigi> }>();
+function tabelaZPamieci(s: StanGry, liga: StanGry["ligi"][number] | undefined): ReturnType<typeof tabelaLigi> {
+  if (!liga) return tabelaLigi(s, liga as never);
+  let zagrane = 0; for (const w of liga.wyniki) if (w) zagrane++;
+  const klucz = `${s.sezon}|${s.kolejka}|${zagrane}|${liga.kluby.length}`;
+  const c = _tabele.get(liga);
+  if (c && c.klucz === klucz) return c.tab;
+  const tab = tabelaLigi(s, liga);
+  _tabele.set(liga, { klucz, tab });
+  return tab;
+}
 /** Frekwencja na meczu domowym: im lepiej drużyna gra i wyżej jest, tym więcej kibiców; derby/przyjaźń = komplet.
  * `bonus` dolicza się do mnożnika (derby ~0.45, mecz przyjaźni ~0.4). */
 export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0): number {
   const k = s.kluby[domId];
   const liga = s.ligi[k.poziom - 1];
-  const tab = tabelaLigi(s, liga);
+  const tab = tabelaZPamieci(s, liga);
   const idx = tab.findIndex((w) => w.klubId === domId);
   const row = idx >= 0 ? tab[idx] : undefined;
   const n = Math.max(2, tab.length);

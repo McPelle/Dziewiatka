@@ -14,7 +14,7 @@ import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
 import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, czyUE, limitSpozaUE } from "./mecz";
-import { bledySpalonego } from "./obsadaSedziowska";
+import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
 import { formacjaAI } from "./sezon";
 import type { Nastawienie, Pozycja, StanGry, Zawodnik } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
@@ -39,7 +39,11 @@ export type TypKom = "gol" | "akcja" | "kartka" | "zmiana" | "uraz" | "info" | "
 export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc" }
 export interface ScenGol { min: number; klubId: string; strzelec: string; asysta?: string; typ: "gol" | "karny" | "samoboj" }
 /** Punkt toru piłki w danej minucie (boisko 0–100: x od bramki gospodarzy do bramki gości, y od lewej linii bocznej). */
-export interface PunktAkcji { x: number; y: number; h?: number; nosnik?: string; zdarzenie?: "strzal" | "gol" | "obrona" | "slupek" | "rozny" | "wolny" | "karny" | "faul" | "aut" | "spalony" }
+/** Słupki bramki we współrzędnych boiska (y 0–100 przy szerokości 68 m, bramka 7,32 m) — wspólne dla silnika i widoku 3D. */
+export const SLUPKI_Y: [number, number] = [50 - 366 / 68, 50 + 366 / 68];
+/** Losowe miejsce w świetle bramki (z marginesem na promień piłki). `naroznik` — przy słupku („w okienko”, róg). */
+const wBramce = (naroznik = false) => naroznik ? (szansa(0.5) ? los(45.3, 46.6) : los(53.4, 54.7)) : los(45.4, 54.6);
+export interface PunktAkcji { x: number; y: number; h?: number; /** wysokość piłki na końcu odcinka (m) */ hk?: number; nosnik?: string; zdarzenie?: "strzal" | "gol" | "obrona" | "slupek" | "rozny" | "wolny" | "karny" | "faul" | "aut" | "spalony" }
 export type Okrzyk = "naprzod" | "spokojnie" | "skrzydla" | "pressing" | "czas";
 export type Mowa = "pochwala" | "spokoj" | "wiara" | "ochrzan";
 export interface Wazne { typ: "gol" | "czerwona" | "uraz" | "karny" | "var" | "przerwa" | "koniec"; strona?: "dom" | "gosc"; id?: string; tekst: string }
@@ -81,6 +85,10 @@ export interface MeczLive {
   wizualTeraz?: { typ: "dach" | "dron" | "kukla" | "balony" | "pirotechnika" | "graffiti" | "papier"; sektor: "gospodarzy" | "gosci"; min: number };
   /** Seria rzutów karnych (po 5, potem do pierwszej pomyłki). */
   karne?: { d: boolean[]; g: boolean[]; wykD: string[]; wykG: string[]; zwyciezca?: "dom" | "gosc" };
+  /** Doliczony czas ustalony (ogłoszony) dla połowy [1, 2, dogrywka 1, dogrywka 2] — wcześniej rośnie z przebiegu gry. */
+  dolUst?: boolean[]; dolDog?: [number, number];
+  /** Zmiany AI po kontuzji — wykonywane minutę później (po opatrzeniu zawodnika na murawie). */
+  zmianyAIPo?: { sd: "dom" | "gosc"; id: string; min: number }[];
 }
 
 const nz = (s: StanGry, id: string) => { const z = s.zawodnicy[id]; return z ? `${z.imie[0]}. ${z.nazwisko}` : "?"; };
@@ -113,7 +121,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string):
   const poziom = Math.min(s.kluby[domId].poziom, s.kluby[goscId].poziom);
   const m: MeczLive = {
     dom: zesp(domId, goscId), gosc: zesp(goscId, domId), moja: domId === s.mojKlub ? "dom" : "gosc",
-    min: 0, polowa: 1, dolicz: [losInt(1, 3), losInt(2, 6)], gd: 0, gg: 0, koniec: false,
+    min: 0, polowa: 1, dolicz: [0, 0], dolUst: [false, false, false, false], dolDog: [0, 0], gd: 0, gg: 0, koniec: false,
     gole: [], kartki: [], urazy: [], zmianyLog: [], komentarz: [],
     staty: { strz: [0, 0], celne: [0, 0], rozne: [0, 0], faule: [0, 0], spalone: [0, 0], posD: 0, posN: 0, xg: [0, 0], slupki: [0, 0], obrony: [0, 0], strzaly: [] },
     pilka: { x: 50, y: 50, strona: "dom" }, zasady: zas, atut: 1.12, kondStart: {},
@@ -186,12 +194,24 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
   m.min++;
-  const kon1 = 45 + m.dolicz[0], kon2 = 90 + m.dolicz[1];
   if (m.karne) { m.min--; krokKarnych(s, m); return false; }
+  // doliczony czas z przebiegu połowy (gole, zmiany, kontuzje, VAR, incydenty, gra na czas) — ogłaszany w 45./90./105./120. minucie
+  const ust = (m.dolUst ??= [true, true, false, false]); // stare zapisy: wylosowany na starcie (już ustalony)
+  const ustal = (i: 0 | 1 | 2 | 3, ile: number) => { ust[i] = true; return Math.max(i >= 2 ? 0 : 1, Math.min(i >= 2 ? 4 : 10, Math.round(ile + los(0.3, 1.2)))); };
+  if (m.polowa === 1 && m.min === 46 && !ust[0]) m.dolicz[0] = ustal(0, m.dolicz[0]);
+  if (m.polowa === 2 && m.min === 91 && !ust[1]) m.dolicz[1] = ustal(1, m.dolicz[1]);
+  if (m.polowa === 3 && m.min === 106 && !ust[2]) { m.dolDog ??= [0, 0]; m.dolDog[0] = ustal(2, m.dolDog[0]); }
+  if (m.polowa === 4 && m.min === 121 && !ust[3]) { m.dolDog ??= [0, 0]; m.dolDog[1] = ustal(3, m.dolDog[1]); }
+  const kon1 = 45 + (ust[0] ? m.dolicz[0] : Math.max(1, m.dolicz[0])), kon2 = 90 + (ust[1] ? m.dolicz[1] : Math.max(1, m.dolicz[1])), kon3 = 105 + (m.dolDog?.[0] ?? 0), kon4 = 120 + (m.dolDog?.[1] ?? 0);
   const minZap = m.polowa === 1 ? Math.min(45, m.min) : m.polowa === 2 ? m.min : m.polowa === 3 ? Math.min(105, m.min) : Math.min(120, m.min);
   const minTxt = tekstMinuty(m);
-  if (m.min === 46 && m.polowa === 1) m.komentarz.unshift({ min: "45'", typ: "info", tekst: `⏱ Sędzia techniczny pokazuje ${m.dolicz[0]} min doliczonego czasu.` });
-  if (m.min === 91 && m.polowa === 2) m.komentarz.unshift({ min: "90'", typ: "info", tekst: `⏱ Tablica w górze: ${m.dolicz[1]} min doliczonego czasu!` });
+  { const tech = ["ekstraklasa", "1liga", "2liga"].includes(szczebelPoziomu(s, m.poziom)); // sędzia techniczny z tablicą tylko w ligach centralnych
+    if (m.min === 46 && m.polowa === 1) m.komentarz.unshift({ min: "45'", typ: "info", tekst: tech ? `⏱ Sędzia techniczny pokazuje ${m.dolicz[0]} min doliczonego czasu.` : `⏱ Sędzia pokazuje na palcach: ${m.dolicz[0]} min doliczonego czasu.` });
+    if (m.min === 91 && m.polowa === 2) m.komentarz.unshift({ min: "90'", typ: "info", tekst: tech ? `⏱ Tablica w górze: ${m.dolicz[1]} min doliczonego czasu!` : `⏱ Sędzia sygnalizuje ${m.dolicz[1]} min doliczonego czasu.` });
+    if (m.min === 106 && m.polowa === 3 && m.dolDog?.[0]) m.komentarz.unshift({ min: "105'", typ: "info", tekst: `⏱ Doliczone w 1. części dogrywki: ${m.dolDog[0]} min.` });
+    if (m.min === 121 && m.polowa === 4 && m.dolDog?.[1]) m.komentarz.unshift({ min: "120'", typ: "info", tekst: `⏱ Doliczone w dogrywce: ${m.dolDog[1]} min.` }); }
+  // zaległe zmiany AI po kontuzji (zawodnik opatrzony na murawie, zmiana minutę później)
+  if (m.zmianyAIPo?.length) { const teraz = m.zmianyAIPo.filter((x) => x.min <= m.min); m.zmianyAIPo = m.zmianyAIPo.filter((x) => x.min > m.min); for (const x of teraz) { const z = x.sd === "dom" ? m.dom : m.gosc; if (z.naBoisku.includes(x.id)) zmienAI(s, m, z, x.id, "kontuzja"); } }
   const [lD, lG] = tempoGoli(s, m);
   let gol = false;
   // trybuny: race, rzucanie przedmiotów, wtargnięcia, bójki — zależnie od ochrony (mecz u siebie) i kibiców
@@ -228,14 +248,14 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (a.doping) m.momentum += (a.sektor === "gospodarzy" ? 1 : -1) * a.doping * 0.08;
     if (a.kara) (m.incydenty ??= []).push({ typ: a.szkody ? "bojka" : a.kara >= 2 ? "race" : "transparent", min: m.min, sektor: a.sektor, opis: a.tekst.replace(/^\S+\s/, ""), opanowany: (a.kara ?? 0) < 3 });
     if (a.wizual) m.wizualTeraz = { typ: a.wizual, sektor: a.sektor, min: m.min };
-    if (a.opoznienie) { m.dolicz[m.polowa === 1 ? 0 : 1] = Math.min(10, m.dolicz[m.polowa === 1 ? 0 : 1] + a.opoznienie); }
+    if (a.opoznienie) dolicz(m, a.opoznienie);
   }
   if (m.bezp && m.bezp.widzowie > 0 && m.min > 2 && Math.random() < m.bezp.ryzyko / 85) {
     const inc = losujIncydent(m.polowa === 1 ? Math.min(45, m.min) : m.min, m.bezp.plan, m.bezp.derby);
     (m.incydenty ??= []).push(inc); m.incydentTeraz = inc;
     if (inc.typ === "race") m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: "🥷 Przed odpaleniem grupa w sektorze przebrała się: czarne peleryny, kominiarki, kaptury — kamery widzą tylko ciemną plamę." });
     m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🚨 ${inc.opis} ${inc.opanowany ? "Stewardzi szybko opanowali sytuację." : m.bezp.derby && inc.typ === "bojka" ? "Ochrona nie nadąża — policja wkracza, za stadionem pracuje armatka wodna!" : "Ochrona nie nadąża — wkracza policja, gra przerwana na kilka minut."}` });
-    if (!inc.opanowany && (inc.typ === "race" || inc.typ === "przedmioty")) { m.dolicz[m.polowa === 1 ? 0 : 1] = Math.min(9, m.dolicz[m.polowa === 1 ? 0 : 1] + 2); }
+    if (!inc.opanowany && (inc.typ === "race" || inc.typ === "przedmioty")) dolicz(m, 2, minTxt);
   }
   m.momentum *= 0.9;
   const pD = Math.max(0.28, Math.min(0.72, 0.5 + (lD - lG) * 22 + m.momentum * 0.08));
@@ -247,6 +267,11 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   const lam = strona === "dom" ? lD : lG, lamP = lam / (strona === "dom" ? pD : 1 - pD);
   const sek: PunktAkcji[] = [];
   const nosnik = (linia: Pozycja[]) => wybierzZ(s, atak.naBoisku, (z) => (linia.includes(z.poz) ? 3 : 0.3) * Math.max(10, at(z, "pod")))?.id;
+  // ciągłość gry: wznowienie wynikające z końca poprzedniej akcji (wybicie / wyrzut bramkarza po strzale, aut z miejsca autu)
+  const poprz = m.sekwencja[m.sekwencja.length - 1];
+  const gkAt = bramkarz(s, atak);
+  if (poprz && (poprz.zdarzenie === "strzal" || poprz.zdarzenie === "obrona") && Math.abs(poprz.x - X(0)) < 8 && gkAt) sek.push({ x: X(5.5), y: los(40, 60), nosnik: gkAt.id });
+  else if (poprz && poprz.zdarzenie === "aut") sek.push({ x: poprz.x, y: poprz.y < 50 ? 0.5 : 99.5, nosnik: nosnik(["OBR", "POM"]), zdarzenie: "aut" });
   // rozegranie: obrona → pomoc
   const yStart = los(15, 85);
   sek.push({ x: X(los(18, 35)), y: yStart, nosnik: nosnik(["OBR", "BR"]) });
@@ -276,9 +301,9 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       const pGol = Math.max(0.6, Math.min(0.9, 0.76 + (at(wyk, "str") - at(gk, "br")) / 300));
       m.staty.strz[i]++; m.staty.xg[i] += 0.76;
       const r = Math.random();
-      if (r < pGol) { m.staty.celne[i]++; zapiszGol(s, m, atak, strona, wyk.id, undefined, "karny", minZap, minTxt, `⚽ GOL! ${nz(s, wyk.id)} pewnie z jedenastu metrów`); sek.push({ x: X(100), y: los(44, 56), h: los(0, 1.5), nosnik: wyk.id, zdarzenie: "gol" }); gol = true; }
-      else if (r < pGol + 0.16) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 1); ocena(m, wyk.id, -0.6); sek.push({ x: X(99), y: los(40, 60), nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: `🧤 OBRONIŁ! ${gk ? nz(s, gk.id) : "Bramkarz"} wyczuł intencje ${nz(s, wyk.id)}!` }); m.wazne = { typ: "karny", strona, tekst: "Karny obroniony!" }; }
-      else { ocena(m, wyk.id, -0.7); sek.push({ x: X(100), y: szansa(0.5) ? 38 : 62, h: 3, zdarzenie: "slupek" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: `😱 ${nz(s, wyk.id)} PUDŁUJE z karnego — piłka nad poprzeczką / obok słupka!` }); m.wazne = { typ: "karny", strona, tekst: "Karny zmarnowany!" }; }
+      if (r < pGol) { m.staty.celne[i]++; zapiszGol(s, m, atak, strona, wyk.id, undefined, "karny", minZap, minTxt, `⚽ GOL! ${nz(s, wyk.id)} pewnie z jedenastu metrów`); { const rog = szansa(0.6); sek.push({ x: X(100), y: wBramce(rog), h: 0.3, hk: rog ? los(0.2, 2.1) : los(0.2, 1.2), nosnik: wyk.id, zdarzenie: "gol" }); } gol = true; }
+      else if (r < pGol + 0.16) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 1); ocena(m, wyk.id, -0.6); sek.push({ x: X(99), y: wBramce(szansa(0.5)), hk: los(0.2, 1.4), nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: `🧤 OBRONIŁ! ${gk ? nz(s, gk.id) : "Bramkarz"} wyczuł intencje ${nz(s, wyk.id)}!` }); m.wazne = { typ: "karny", strona, tekst: "Karny obroniony!" }; }
+      else { ocena(m, wyk.id, -0.7); sek.push({ x: X(100), y: szansa(0.5) ? los(38, 44) : los(56, 62), h: 0.6, hk: los(1.5, 3.5), zdarzenie: "strzal" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: `😱 ${nz(s, wyk.id)} PUDŁUJE z karnego — piłka nad poprzeczką / obok słupka!` }); m.wazne = { typ: "karny", strona, tekst: "Karny zmarnowany!" }; }
       m.momentum += kier * 0.2;
     }
   } else if (Math.random() < lamP * 0.05 / 0.07) {
@@ -289,9 +314,10 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (wyk) {
       m.staty.strz[i]++; m.staty.xg[i] += 0.07;
       const pGol = Math.max(0.03, Math.min(0.13, 0.07 * (1 + (at(wyk, "str") - at(gk, "br")) / 120)));
-      if (Math.random() < pGol) { m.staty.celne[i]++; zapiszGol(s, m, atak, strona, wyk.id, undefined, "gol", minZap, minTxt, `⚽ GOL z rzutu wolnego! ${nz(s, wyk.id)} przymierzył nad murem w okienko`); sek.push({ x: X(100), y: szansa(0.5) ? 41 : 59, h: 2.2, nosnik: wyk.id, zdarzenie: "gol" }); gol = true; }
-      else if (szansa(0.4)) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.3); sek.push({ x: X(99), y: los(40, 60), h: 1.5, nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: `Rzut wolny ${nz(s, wyk.id)} — ${gk ? nz(s, gk.id) : "bramkarz"} wybija na róg!` }); m.staty.rozne[i]++; }
-      else { sek.push({ x: X(100), y: los(20, 80), h: 3, zdarzenie: "strzal" }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: `Rzut wolny: ${nz(s, wyk.id)} uderza w mur.` }); }
+      if (Math.random() < pGol) { m.staty.celne[i]++; zapiszGol(s, m, atak, strona, wyk.id, undefined, "gol", minZap, minTxt, `⚽ GOL z rzutu wolnego! ${nz(s, wyk.id)} przymierzył nad murem w okienko`); sek.push({ x: X(100), y: wBramce(true), h: 1.6, hk: los(1.9, 2.2), nosnik: wyk.id, zdarzenie: "gol" }); gol = true; }
+      else if (szansa(0.4)) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.3); sek.push({ x: X(99), y: wBramce(true), h: 1.5, hk: los(1.4, 2.1), nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: `Rzut wolny ${nz(s, wyk.id)} — ${gk ? nz(s, gk.id) : "bramkarz"} wybija na róg!` }); m.staty.rozne[i]++; }
+      else { const fk = sek[sek.length - 1], wx = 75 + 8.7, wy = fk.y + (50 - fk.y) * 0.3; // strzał w mur 9,15 m przed piłką → rykoszet
+        sek.push({ x: X(wx), y: wy, h: 0.8, hk: 1.6 }); sek.push({ x: X(los(58, 70)), y: Math.max(3, Math.min(97, wy + los(-18, 18))), h: 2 }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: `Rzut wolny: ${nz(s, wyk.id)} uderza w mur.` }); }
     }
   } else if (!przerwana && Math.random() < lamP * 0.86 / SR_XG * (dziura ? 1.9 : 1)) {
     // ——— sytuacja z gry ———
@@ -337,7 +363,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       const nieuznany = szansa(m.var ? 0.07 : bs ? bs.nieuznany : 0.035);
       if (nieuznany) {
         m.staty.spalone[i]++;
-        sek.push({ x: X(100), y: los(42, 58), h: los(0, 2), nosnik: st.id, zdarzenie: "spalony" });
+        sek.push({ x: X(100), y: wBramce(), h: los(0, 1), hk: los(0.2, 1.8), nosnik: st.id, zdarzenie: "spalony" }); dolicz(m, m.var ? 1.2 : 0.4);
         m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: m.var ? `📺 VAR sprawdza… GOL ANULOWANY! ${nz(s, st.id)} był na spalonym o kilka centymetrów.` : bs ? `🚩 Piłka w siatce, ale sędzia — sam, ze środka boiska — gwiżdże spalonego. Gol ${nz(s, st.id)} nieuznany, a z ławki krzyczą, że był metr przed obrońcą!` : `🚩 Piłka w siatce, ale chorągiewka asystenta w górze — spalony, gol ${nz(s, st.id)} nieuznany.` });
         m.wazne = { typ: "var", strona, tekst: "Gol nieuznany!" };
       } else {
@@ -347,15 +373,15 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
           samo ? `⚽ GOL SAMOBÓJCZY! ${nz(s, sid)} niefortunnie pakuje piłkę do własnej siatki` : `⚽ GOOOL! ${nz(s, st.id)} — ${nazwaSyt}${asystent ? ` (asysta: ${nz(s, asystent.id)})` : ""}`);
         if (m.var && szansa(0.25)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: "📺 Krótka weryfikacja VAR — bramka uznana." });
         else if (bs && szansa(bs.spalonyUznany)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: "🚩 Protesty! Asystent społeczny rywali macha chorągiewką, ale on sygnalizuje tylko auty — sędzia sam nie widział spalonego i bramkę uznaje." });
-        sek.push({ x: X(100), y: los(42, 58), h: rodz === "glowka" ? 1.5 : los(0, 1.8), nosnik: st.id, zdarzenie: "gol" });
+        { const rog = szansa(0.4); sek.push({ x: X(100), y: wBramce(rog), h: rodz === "glowka" ? 0.4 : los(0, 0.8), hk: rodz === "glowka" ? los(0.4, 2) : rog ? los(0.15, 2.15) : los(0.15, 1.3), nosnik: st.id, zdarzenie: "gol" }); }
         gol = true;
       }
     } else if (st) {
       const celny = Math.random() < 0.3 + xgB * 0.8;
       const slupek = !celny && szansa(0.07);
-      if (celny) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.18 + xgB); ocena(m, st.id, 0.05); sek.push({ x: X(99), y: los(42, 58), h: los(0, 1.6), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.45)) m.staty.rozne[i]++; }
-      else if (slupek) { m.staty.slupki[i]++; sek.push({ x: X(100), y: szansa(0.5) ? 44.3 : 55.7, h: los(0, 2.3), zdarzenie: "slupek" }); }
-      else sek.push({ x: X(100), y: szansa(0.5) ? los(25, 40) : los(60, 75), h: los(0, 4), zdarzenie: "strzal" });
+      if (celny) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.18 + xgB); ocena(m, st.id, 0.05); sek.push({ x: X(99), y: wBramce(szansa(0.3)), h: los(0, 0.8), hk: los(0.2, 1.9), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.45)) m.staty.rozne[i]++; }
+      else if (slupek) { m.staty.slupki[i]++; { const go = szansa(0.3); sek.push({ x: X(100), y: go ? los(46, 54) : szansa(0.5) ? SLUPKI_Y[0] - 0.2 : SLUPKI_Y[1] + 0.2, h: 0.5, hk: go ? 2.44 : los(0.3, 2.2), zdarzenie: "slupek" }); } }
+      else { const nad = szansa(0.4); sek.push({ x: X(100), y: nad ? los(42, 58) : szansa(0.5) ? los(30, 43.5) : los(56.5, 70), h: los(0, 1.5), hk: nad ? los(2.7, 4.5) : los(0.2, 2), zdarzenie: "strzal" }); }
       m.staty.strzaly.push({ x: X(sx), y: sy, strona, gol: false, xg: xgB });
       if (xgB >= 0.3 || slupek || szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: slupek ? `🥅 SŁUPEK! ${nz(s, st.id)} obija obramowanie bramki!` : celny
         ? wybierz([`${nz(s, st.id)} — ${nazwaSyt}… ${gk ? nz(s, gk.id) : "bramkarz"} broni!`, `Groźnie! ${nazwaSyt} ${nz(s, st.id)}, piłkę paruje ${gk ? nz(s, gk.id) : "bramkarz"}.`, `${gk ? nz(s, gk.id) : "Bramkarz"} na posterunku po strzale ${nz(s, st.id)}.`])
@@ -393,7 +419,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       const id = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))!.id;
       dajKartke(s, m, z, id, minZap, minTxt, "zolta", moje && okr === "czas" && szansa(0.4) ? "gra na czas" : wybierz(["faul taktyczny", "ostre wejście", "dyskusje z sędzią", "faul od tyłu"]));
     } else if (szansa(0.00095 * mn)) {
-      dajKartke(s, m, z, wybierz(z.naBoisku), minZap, minTxt, "czerwona", wybierz(["brutalny faul", "przerwanie realnej szansy na bramkę", "uderzenie rywala"]));
+      const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
+      dajKartke(s, m, z, czerw, minZap, minTxt, "czerwona", wybierz(["brutalny faul", "przerwanie realnej szansy na bramkę", "uderzenie rywala"]));
     }
     // urazy
     if (szansa(0.001) && z.naBoisku.length) {
@@ -402,7 +429,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       const opis = ciezka ? wybierz(["zerwane więzadła", "złamanie", "naderwany mięsień dwugłowy"]) : wybierz(["stłuczenie", "naciągnięcie mięśnia", "uraz kostki", "skurcz łydki"]);
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, opis });
       m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${moje ? " Trzeba zrobić zmianę!" : ""}` });
-      if (!moje) zmienAI(s, m, z, id, "kontuzja");
+      dolicz(m, 1);
+      if (!moje) (m.zmianyAIPo ??= []).push({ sd: j ? "gosc" : "dom", id, min: m.min + 1 }); // zmiana po opatrzeniu (minutę później)
       else { const zz = s.zawodnicy[id]; if (zz) zz.kondycja = Math.min(zz.kondycja, 35); m.wazne = { typ: "uraz", strona: j ? "gosc" : "dom", id, tekst: `${nz(s, id)} kontuzjowany — zrób zmianę` }; }
     }
   }
@@ -454,13 +482,13 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       m.sekwencja = [{ x: 50, y: 50 }]; m.pilka = { x: 50, y: 50, strona: "dom" };
       m.wazne = { typ: "przerwa", tekst: "Dogrywka!" };
     } else startKarnych(s, m, "Regulamin rozgrywek: przy remisie od razu rzuty karne.");
-  } else if (m.polowa === 3 && m.min >= 105) {
+  } else if (m.polowa === 3 && m.min >= kon3) {
     m.polowa = 4; m.min = 105;
     m.komentarz.unshift({ min: "105'", typ: "info", tekst: `🔄 Zmiana stron w dogrywce. ${m.gd}:${m.gg}.` });
     m.sekwencja = [{ x: 50, y: 50 }]; m.pilka = { x: 50, y: 50, strona: "gosc" };
-  } else if (m.polowa === 4 && m.min >= 120 && m.gd + (m.puchar?.bilans?.d ?? 0) === m.gg + (m.puchar?.bilans?.g ?? 0)) {
+  } else if (m.polowa === 4 && m.min >= kon4 && m.gd + (m.puchar?.bilans?.d ?? 0) === m.gg + (m.puchar?.bilans?.g ?? 0)) {
     m.min = 120; startKarnych(s, m, "Dogrywka nie przyniosła rozstrzygnięcia.");
-  } else if ((m.polowa === 2 && m.min >= kon2) || (m.polowa === 4 && m.min >= 120)) {
+  } else if ((m.polowa === 2 && m.min >= kon2) || (m.polowa === 4 && m.min >= kon4)) {
     if (m.polowa === 4) m.min = 120;
     m.koniec = true;
     const sd = m.gd + (m.puchar?.bilans?.d ?? 0), sg = m.gg + (m.puchar?.bilans?.g ?? 0); // dwumecz: liczy się bilans obu meczów
@@ -487,7 +515,8 @@ export function tekstMinuty(m: MeczLive): string {
   if (m.karne) return "karne";
   if (m.polowa === 1) return m.min > 45 ? `45+${m.min - 45}'` : `${m.min}'`;
   if (m.polowa === 2) return m.min > 90 ? `90+${m.min - 90}'` : `${m.min}'`;
-  return `${m.min}'`;
+  if (m.polowa === 3) return m.min > 105 ? `105+${m.min - 105}'` : `${m.min}'`;
+  return m.min > 120 ? `120+${m.min - 120}'` : `${m.min}'`;
 }
 
 /** Wynik serii karnych w kolejności strzałów. */
@@ -500,7 +529,7 @@ function startKarnych(s: StanGry, m: MeczLive, powod: string) {
   // pierwszy w kolejce własny wykonawca karnych (ustawiony przez trenera)
   for (const [z, l] of [[m.dom, wykD], [m.gosc, wykG]] as const) { const w = z.klubId === s.mojKlub ? s.wykonawcy?.karne : undefined; if (w && l.includes(w)) { l.splice(l.indexOf(w), 1); l.unshift(w); } }
   m.karne = { d: [], g: [], wykD, wykG };
-  m.komentarz.unshift({ min: "120'", typ: "karny", tekst: `🎯 ${powod} RZUTY KARNE! Kapitanowie losują bramkę i kolejność. Po 5 strzałów, potem do pierwszej pomyłki.` });
+  m.komentarz.unshift({ min: m.polowa >= 3 ? "120'" : "90'", typ: "karny", tekst: `🎯 ${powod} RZUTY KARNE! Kapitanowie losują bramkę i kolejność. Po 5 strzałów, potem do pierwszej pomyłki.` });
   m.sekwencja = [{ x: 89, y: 50 }]; m.pilka = { x: 89, y: 50, strona: "dom" };
   m.wazne = { typ: "karny", tekst: "Seria rzutów karnych!" };
 }
@@ -520,7 +549,7 @@ function krokKarnych(s: StanGry, m: MeczLive) {
   const nazwa = s.kluby[(kolejD ? m.dom : m.gosc).klubId].nazwa;
   const [a, b] = wynikKarnych(m)!;
   const xB = 100; // karne na jedną bramkę
-  m.sekwencja = [{ x: 89, y: 50, nosnik: wid }, gol ? { x: xB + 1.8, y: szansa(0.5) ? 45 : 55, h: los(0.2, 1.8), nosnik: wid, zdarzenie: "gol" } : obrona ? { x: 99, y: szansa(0.5) ? 44 : 56, h: 0.8, nosnik: gk?.id, zdarzenie: "obrona" } : { x: 100, y: szansa(0.5) ? 38 : 62, h: 3, zdarzenie: "slupek" }];
+  m.sekwencja = [{ x: 89, y: 50, nosnik: wid }, gol ? { x: xB + 1.8, y: wBramce(szansa(0.6)), h: 0.3, hk: los(0.2, 2.1), nosnik: wid, zdarzenie: "gol" } : obrona ? { x: 99, y: wBramce(szansa(0.5)), h: 0.3, hk: los(0.2, 1.4), nosnik: gk?.id, zdarzenie: "obrona" } : szansa(0.3) ? { x: 100, y: szansa(0.5) ? SLUPKI_Y[0] - 0.2 : SLUPKI_Y[1] + 0.2, h: 0.4, hk: los(0.4, 2), zdarzenie: "slupek" } : { x: 100, y: szansa(0.5) ? los(38, 44) : los(56, 62), h: 0.6, hk: los(1.5, 3.5), zdarzenie: "strzal" }];
   m.pilka = { x: 89, y: 50, strona };
   ocena(m, wid, gol ? 0.2 : -0.6); if (obrona) ocena(m, gk?.id, 0.5);
   m.komentarz.unshift({ min: `K${nr + 1}`, typ: "karny", strona, tekst: `${gol ? "✅" : "❌"} ${nazwa}: ${nz(s, wid)} — ${gol ? "GOL!" : obrona ? `obronił ${gk ? nz(s, gk.id) : "bramkarz"}!` : "pudło!"}  (karne ${a}:${b})` });
@@ -542,8 +571,14 @@ function krokKarnych(s: StanGry, m: MeczLive) {
 }
 export const przerwa = (m: MeczLive) => m.polowa === 2 && m.min === 45;
 
+/** Doliczony czas rośnie z przebiegu połowy; po ogłoszeniu (tablica) już się nie zmienia — sędzia najwyżej przedłuża w komentarzu. */
+function dolicz(m: MeczLive, ile: number, minTxt?: string) {
+  const i = m.polowa === 1 ? 0 : m.polowa === 2 ? 1 : m.polowa === 3 ? 2 : 3;
+  if (m.dolUst?.[i]) { if (minTxt && ile >= 2) m.komentarz.unshift({ min: minTxt, typ: "info", tekst: "⏱ Sędzia zapowiada, że przedłuży doliczony czas o zmarnowane minuty." }); if (ile >= 2) { if (i < 2) m.dolicz[i] = Math.min(12, m.dolicz[i] + 1); else if (m.dolDog) m.dolDog[i - 2] = Math.min(5, m.dolDog[i - 2] + 1); } return; }
+  if (i < 2) m.dolicz[i] = Math.min(10, m.dolicz[i] + ile); else { m.dolDog ??= [0, 0]; m.dolDog[i - 2] = Math.min(4, m.dolDog[i - 2] + ile * 0.5); }
+}
 function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc", sid: string, asysta: string | undefined, typ: ScenGol["typ"], min: number, minTxt: string, tekst: string) {
-  m.gole.push({ min, klubId: z.klubId, strzelec: sid, asysta, typ });
+  m.gole.push({ min, klubId: z.klubId, strzelec: sid, asysta, typ }); dolicz(m, 0.6);
   if (strona === "dom") m.gd++; else m.gg++;
   if (typ !== "samoboj") { ocena(m, sid, 1.1); ocena(m, asysta, 0.7); } else ocena(m, sid, -1);
   const obr = strona === "dom" ? m.gosc : m.dom;
@@ -560,13 +595,18 @@ function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc
 function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: number, minTxt: string, typ: "zolta" | "czerwona", powod: string) {
   const strona = z === m.dom ? "dom" : "gosc";
   if (typ === "zolta" && !z.zolte.includes(id)) {
-    z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod }); ocena(m, id, -0.3);
+    z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod }); ocena(m, id, -0.3); dolicz(m, powod === "gra na czas" ? 0.5 : 0.15);
     m.komentarz.unshift({ min: minTxt, typ: "kartka", strona, tekst: `🟨 Żółta kartka: ${nz(s, id)} — ${powod}.` });
     return;
   }
   const druga = typ === "zolta";
   z.zolte = z.zolte.filter((x) => x !== id); z.czerwoni.push(id); z.naBoisku = z.naBoisku.filter((x) => x !== id);
-  m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod }); ocena(m, id, -2.4);
+  m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod }); ocena(m, id, -2.4); dolicz(m, 0.5);
+  // czerwona dla bramkarza drużyny AI: trener zdejmuje zawodnika z pola i wpuszcza rezerwowego bramkarza (gdy limit pozwala)
+  if (s.zawodnicy[id]?.poz === "BR" && z.klubId !== s.mojKlub && !z.naBoisku.some((x) => s.zawodnicy[x]?.poz === "BR")) {
+    const rez = z.lawka.find((x) => s.zawodnicy[x]?.poz === "BR"), zdejm = z.naBoisku.map((x) => s.zawodnicy[x]).filter((p) => p && p.poz !== "BR").sort((a, b) => (m.oceny[a.id] ?? 6) - (m.oceny[b.id] ?? 6))[0];
+    if (rez && zdejm && z.zmiany < m.zasady.limit) wykonajZmiane(s, m, z, zdejm.id, rez, "taktyczna");
+  }
   m.komentarz.unshift({ min: minTxt, typ: "kartka", strona, tekst: druga ? `🟨🟥 Druga żółta i czerwona dla ${nz(s, id)}! ${s.kluby[z.klubId].nazwa} gra w dziesiątkę.` : `🟥 Czerwona kartka! ${nz(s, id)} wyrzucony z boiska (${powod}).` });
   m.momentum += (strona === "dom" ? -1 : 1) * 0.25;
   m.wazne = { typ: "czerwona", strona, id, tekst: `Czerwona: ${nz(s, id)}` };
@@ -594,6 +634,7 @@ function wykonajZmiane(s: StanGry, m: MeczLive, z: ZespolLive, schodzi: string, 
   if (!z.zagrali.includes(wchodzi)) z.zagrali.push(wchodzi);
   z.zmiany++;
   if (!przerwa(m) && !z.oknaZmian.includes(m.min)) z.oknaZmian.push(m.min);
+  if (!przerwa(m)) dolicz(m, 0.4);
   m.zmianyLog.push({ min: m.polowa === 1 ? Math.min(45, m.min) : m.min, klubId: z.klubId, wchodzi, schodzi, powod });
   m.komentarz.unshift({ min: `${m.min}'`, typ: "zmiana", strona: z === m.dom ? "dom" : "gosc", tekst: `🔄 Zmiana w ${s.kluby[z.klubId].nazwa}: wchodzi ${nz(s, wchodzi)} (nr ${s.zawodnicy[wchodzi]?.numer ?? "?"}), schodzi ${nz(s, schodzi)}${powod === "kontuzja" ? " (uraz)" : ""}.` });
 }

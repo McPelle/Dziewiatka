@@ -28,6 +28,9 @@ export function serwisKolejki(s: StanGry, r: number, okno: boolean) {
   }
   // głośne transfery (tylko w rundach okien — tanio)
   if (okno) {
+    // SIL-023: pamięć tylko dla aktualnych gwiazd (usunięci / emeryci nie zostają w zapisie na zawsze)
+    for (const id of Object.keys(pam.gwiazdy)) if (!s.zawodnicy[id] || s.zawodnicy[id].umiej < 68) delete pam.gwiazdy[id];
+    for (const id of Object.keys(pam.trenerzy)) if (!s.kluby[id] || s.kluby[id].poziom > 3) delete pam.trenerzy[id];
     const zn = Object.values(s.zawodnicy).filter((z) => z.umiej >= 68);
     for (const z of zn) { const by = pam.gwiazdy[z.id]; if (by !== undefined && by !== z.klubId && z.klubId && by) { const a = s.kluby[by], b = s.kluby[z.klubId]; if (a && b && out.length < 12) add("💸", `Transfer: ${z.imie} ${z.nazwisko}`, `Z ${a.nazwa} do ${dopKlubu(b.nazwa)} (OVR ${Math.floor(z.umiej)}, ${z.poz}).`); } pam.gwiazdy[z.id] = z.klubId; }
   } else if (!Object.keys(pam.gwiazdy).length) for (const z of Object.values(s.zawodnicy)) if (z.umiej >= 68) pam.gwiazdy[z.id] = z.klubId;

@@ -953,7 +953,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           else if (e.typ === "ogien") e.obj.scale.set(1 + Math.sin(e.t * 20) * 0.15, 1 + Math.sin(e.t * 13) * 0.2, 1);
           else if (e.typ === "postac") { e.obj.position.y = 15 + Math.abs(Math.sin(e.t * 6)) * 0.3; const pp = e.obj.userData.postac as Postac | undefined; if (pp) anim(pp, 0, dt); } }
         // sędzia techniczny / sędzia główny: tablica z doliczonym czasem i numerami przy zmianach (kolejno, po 4,5 s)
-        const klDol = m.polowa === 1 && m.min >= 45 ? 1 : m.polowa === 2 && m.min >= 90 ? 2 : 0;
+        const klDol = m.polowa === 1 && m.min >= 46 ? 1 : m.polowa === 2 && m.min >= 91 ? 2 : 0; // po ogłoszeniu doliczonego czasu (silnik ustala go w 46./91. min)
         if (klDol && klDol !== tabDolicz && !m.koniec) { tabDolicz = klDol; const w = m.dolicz[klDol - 1]; if (techniczny.g.visible) kolejkaTab.push(() => rysujTab(`+${w}`)); else sedziaDolT = 3; }
         if (tabT <= 0 && kolejkaTab.length) { kolejkaTab.shift()!(); tabT = 4.5; }
         tabT = Math.max(0, tabT - dt); tablica.visible = tabT > 0 && techniczny.g.visible;

@@ -36,7 +36,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         </Text>
         <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { paddingVertical: 6 }]}><Text style={st.przyciskMalyTekst}>📅 Miesiąc</Text></Pressable>
       </View>
-      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} />
+      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} />
       <Text style={[st.tekst, { fontSize: 17, fontWeight: "900", marginTop: 6 }]}>
         {o.dzien < o.dniUrlopu ? `🏖 Urlop — dzień ${o.dzien + 1} z ${o.dniUrlopu}` : `🏃 Przygotowania — dzień ${o.dzien - o.dniUrlopu + 1} z ${o.dniPrzygotowan}`}
       </Text>
