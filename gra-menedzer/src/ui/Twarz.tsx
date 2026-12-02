@@ -53,7 +53,7 @@ const mix = (a: string, b: string, t: number) => {
 const portrety3d = Platform.OS === "web";
 function usePortret3d(o: OsobaTwarzy | null): string | null {
   const [obraz, setObraz] = useState<string | null>(() => (o ? portret3dZPamieci(o) : null));
-  const klucz = o ? `${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}` : "";
+  const klucz = o ? `${o.przezroczyste ? "t" : ""}|${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}` : "";
   useEffect(() => {
     if (!o) { setObraz(null); return; }
     const z = portret3dZPamieci(o); setObraz(z);
@@ -65,14 +65,15 @@ function usePortret3d(o: OsobaTwarzy | null): string | null {
   return obraz;
 }
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj }: {
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki }: {
   seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: "jednolity" | "pasy" | "rekaw";
   /** DNA wyglądu (engine/dna.ts) — klucz unikalności twarzy; brak → z napisu seed */
   dna?: number; rola?: RolaOsoby; /** −1..1 — mina na portrecie */ nastroj?: number;
+  /** sama postać (głowa z szyją) na przezroczystym tle — bez medalionu i koszulki (np. zdjęcie drużyny) */ bezRamki?: boolean;
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
   const uzyj3d = portrety3d && !zdjecie && !cechy?.wektor && webglDostepny();
-  const obraz3d = usePortret3d(uzyj3d ? { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined } : null);
+  const obraz3d = usePortret3d(uzyj3d ? { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined } : null);
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
   // (prawdziwe zdjęcia z puli ZDJECIA wyłączone — wszystkie twarze są generowane; zostaje tylko zdjęcie wgrane przez gracza)
@@ -127,6 +128,14 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
       </G>
     );
   };
+  if (portret && bezRamki) { // bez medalionu: przezroczyste tło (portret 3D albo portret z puli — oba mają alfę)
+    return (
+      <View style={{ width: R, height: R }}>
+        {obraz3d ? <Image source={{ uri: obraz3d }} style={{ position: "absolute", left: 0, top: 0, width: R, height: R }} resizeMode="cover" />
+          : <Image source={{ uri: portret }} style={{ position: "absolute", left: R * 0.08, top: R * 0.06, width: R * 0.84, height: R * 0.84 }} resizeMode="cover" />}
+      </View>
+    );
+  }
   if (portret) {
     const kol = dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55);
     return (
