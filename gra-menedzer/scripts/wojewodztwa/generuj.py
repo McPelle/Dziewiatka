@@ -432,10 +432,10 @@ def etap_model(woj, kf, odswiez=False):
                     rz = _rzym(l["et"]) == _rzym(g["et"]) and wsp > 0
                     d = geo.km(l["centrum"], g["centrum"]) if l.get("centrum") and g.get("centrum") else 999
                     # ten sam podokręg (wspólne słowo nazwy) ma pierwszeństwo, potem odległość klubów
-                    return (-int(same), -int(rz), -min(wsp, 1), d)
+                    return (-int(same), -wsp, -int(rz), d)
                 cel = min(gora, key=ocena)
                 o = ocena(cel)
-                zr_ = "ta sama nazwa grupy" if o[0] else ("nazwa podokręgu + odległość" if o[2] else "położenie klubów (najbliższa grupa)")
+                zr_ = "ta sama nazwa grupy" if o[0] else ("nazwa podokręgu + numer/odległość" if o[1] else "położenie klubów (najbliższa grupa)")
             rodzic[klucz] = (f"{cel['katalog']}/{cel['grupa']}", zr_)
     # ścieżki: od każdej grupy bez dzieci w górę do IV ligi
     klucz_l = {f"{l['katalog']}/{l['grupa']}": l for l in grupy}

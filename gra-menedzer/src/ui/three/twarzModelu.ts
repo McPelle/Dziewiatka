@@ -7,6 +7,7 @@
 //   t?.ustawEmocje({ radosc: 1 }, 0.25);   // np. po golu; t?.ustawEmocje({}) — powrót do neutralnej miny osoby
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
+import { zbudujOkulary } from "./twarz3d";
 import { morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 
 export type { EmocjaTwarzy, OsobaTwarzy } from "./twarzParametry";
@@ -71,7 +72,7 @@ vec3 twarzKolor(vec3 alb){
     int i0 = int(clamp(floor(a0), 0.0, 7.0)); float f0 = clamp(a0 - float(i0), 0.0, 1.0);
     vec2 k0 = mix(uKrajT[i0], uKrajT[i0 + 1], f0);
     // krótkie włosy/łysi: pas w kolorze skóry czapki; dłuższa fryzura (tryb skóry 1.25): pas we włosach — czapka zaczyna się od włosów
-    vec3 kPas = uLinT.w > 1.2 ? mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), uSiwT * 0.9) * 1.3 * (0.85 + 0.3 * szumT(p * 380.0)) : uSkoraP;
+    vec3 kPas = uLinT.w > 1.2 ? mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), uSiwT * 0.9) * 1.05 * (0.85 + 0.3 * szumT(p * 380.0)) : uSkoraP;
     alb = mix(alb, kPas, smoothstep(k0.x - (uLinT.w > 1.2 ? 0.05 : 0.09), k0.x + 0.01, el0));
   }
   // włosy na głowie: malowane na skórze i na „czapce” włosów — gładka linia włosów, zakola, łysina, siwienie od skroni
@@ -234,6 +235,16 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const nm = przygotujMaterial(baza, p, objetosc ? 2 : 1) as THREE.MeshStandardMaterial; baza.dispose();
     nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
     nowe.push(nm); m.material = nm;
+  }
+  // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
+  if (p.okulary > 0) {
+    const glowa = root.getObjectByName("head");
+    if (glowa) {
+      const ok = zbudujOkulary(p.okulary); (ok.userData.mat as THREE.MeshStandardMaterial).color.setRGB(p.kolorOkularow[0], p.kolorOkularow[1], p.kolorOkularow[2]);
+      ok.scale.setScalar(1 / DOPAS_S); ok.position.set(0, -0.0052, 0.03).divideScalar(DOPAS_S).add(DOPAS_T);
+      root.add(ok); root.updateMatrixWorld(true); glowa.attach(ok);
+      ok.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !nowe.includes(m)) nowe.push(m); });
+    }
   }
   // morfy tożsamości
   const baza: Record<string, number> = {};

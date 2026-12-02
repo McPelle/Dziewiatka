@@ -5234,5 +5234,253 @@
   "stadionId": "5050",
   "miejscowoscStadionu": "Budy Łańcuckie",
   "ulica": "29b"
+ },
+ "1151": {
+  "id": "1151",
+  "nazwaZrodlo": "Sokół Malinie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296588/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe w Maliniach",
+  "stadionId": "5083",
+  "miejscowoscStadionu": "Malinie",
+  "ulica": "214"
+ },
+ "6095": {
+  "id": "6095",
+  "nazwaZrodlo": "Grunwald Padew Narodowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297592/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LUKS Grunwald Padew Narodowa",
+  "stadionId": "5084",
+  "miejscowoscStadionu": "Padew Narodowa",
+  "ulica": "Sportowa 14"
+ },
+ "6083": {
+  "id": "6083",
+  "nazwaZrodlo": "Wiśnia Trzciana",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300920/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion w Trzcianie",
+  "stadionId": "4112",
+  "miejscowoscStadionu": "Trzciana",
+  "ulica": "192A"
+ },
+ "6096": {
+  "id": "6096",
+  "nazwaZrodlo": "Rzędzian Rzędzianowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301850/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "LKS Rzędzian Rzędzianowice",
+  "stadionId": "5087",
+  "miejscowoscStadionu": "Rzędzianowice",
+  "ulica": "141 A"
+ },
+ "9262": {
+  "id": "9262",
+  "nazwaZrodlo": "Strażak II Grochowe",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300687/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Centrum Treningowe Tuszów",
+  "stadionId": "4068",
+  "miejscowoscStadionu": "Tuszów Narodowy",
+  "ulica": "363"
+ },
+ "9460": {
+  "id": "9460",
+  "nazwaZrodlo": "Victoria II Czermin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "6094": {
+  "id": "6094",
+  "nazwaZrodlo": "Błysk Górki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297179/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Górki",
+  "stadionId": "2495",
+  "miejscowoscStadionu": "Górki",
+  "ulica": "3a"
+ },
+ "1146": {
+  "id": "1146",
+  "nazwaZrodlo": "Jutrzenka Ławnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301951/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Jutrzenka Ławnica",
+  "stadionId": "5082",
+  "miejscowoscStadionu": "Ławnica",
+  "ulica": "bn"
+ },
+ "1148": {
+  "id": "1148",
+  "nazwaZrodlo": "Pitmark Jaślany",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298082/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko Piłkarskie Ludowego Klubu Sportowego Jaślany",
+  "stadionId": "4730",
+  "miejscowoscStadionu": "Jaślany",
+  "ulica": "bn"
+ },
+ "6099": {
+  "id": "6099",
+  "nazwaZrodlo": "Wisła Gliny Małe",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299698/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Wisła Gliny Małe",
+  "stadionId": "5085",
+  "miejscowoscStadionu": "Gliny Małe",
+  "ulica": "bn"
+ },
+ "8135": {
+  "id": "8135",
+  "nazwaZrodlo": "Grom Krzemienica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "6093": {
+  "id": "6093",
+  "nazwaZrodlo": "Wisłoka Borowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "7865": {
+  "id": "7865",
+  "nazwaZrodlo": "Sokół Pień",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300914/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "LKS Sokół Pień",
+  "stadionId": "4121",
+  "miejscowoscStadionu": "Pień",
+  "ulica": "41A"
+ },
+ "6993": {
+  "id": "6993",
+  "nazwaZrodlo": "Hetman Dąbrówka Wisłocka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302605/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko KS Hetman Dąbrówka Wisłocka",
+  "stadionId": "5104",
+  "miejscowoscStadionu": "Dąbrówka Wisłocka",
+  "ulica": "152A"
+ },
+ "7866": {
+  "id": "7866",
+  "nazwaZrodlo": "Janovia Janowiec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "9461": {
+  "id": "9461",
+  "nazwaZrodlo": "Piast II Wadowice Górne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "1229": {
+  "id": "1229",
+  "nazwaZrodlo": "Jamnica Dulcza Wielka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301778/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko Sportowe w Dulczy Wielkiej",
+  "stadionId": "4119",
+  "miejscowoscStadionu": "Dulcza Wielka",
+  "ulica": "Kalinowskiego 218"
+ },
+ "7393": {
+  "id": "7393",
+  "nazwaZrodlo": "Sprint Żarówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300322/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe Żarówka",
+  "stadionId": "5291",
+  "miejscowoscStadionu": "Żarówka",
+  "ulica": "bn"
+ },
+ "9264": {
+  "id": "9264",
+  "nazwaZrodlo": "Atut II Podborze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "8134": {
+  "id": "8134",
+  "nazwaZrodlo": "Madras Goleszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "7638": {
+  "id": "7638",
+  "nazwaZrodlo": "KS Zgórsko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "8682": {
+  "id": "8682",
+  "nazwaZrodlo": "KS SMP Tuszyma",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "stadion": null
+ },
+ "6733": {
+  "id": "6733",
+  "nazwaZrodlo": "LKS Wierzchowiny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301272/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Wierzchowiny",
+  "stadionId": "5101",
+  "miejscowoscStadionu": "Wierzchowiny",
+  "ulica": "30"
+ },
+ "7633": {
+  "id": "7633",
+  "nazwaZrodlo": "Apollo Dulcza Mała",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
+  ],
+  "stadion": null
  }
 }

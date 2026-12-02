@@ -449,7 +449,8 @@ function zbuduj(): Silnik | null {
   } catch { brakWebGL = true; return null; }
 }
 
-function zbudujOkulary(styl: number): THREE.Group {
+/** Okulary (oprawki + szkła) w skali głowy portretowej — także dla modeli w scenach 3D (twarzModelu.ts). */
+export function zbudujOkulary(styl: number): THREE.Group {
   const g = new THREE.Group();
   const w = styl === 3 ? 0.052 : 0.048, h = styl === 3 ? 0.03 : styl === 2 ? 0.038 : 0.034, r = styl === 3 ? 0.006 : 0.013, gr = styl === 1 ? 0.0013 : 0.0032;
   const ksz = (ww: number, hh: number, rr: number) => { const s = new THREE.Shape(); const x = -ww / 2, y = -hh / 2;
