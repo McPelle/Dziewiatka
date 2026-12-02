@@ -71,7 +71,7 @@ export const pasek3D = web({ boxShadow: "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 
 
 export const st = StyleSheet.create({
   ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloObraz(), backgroundSize: "cover", backgroundPosition: "center top" }) },
-  karta: { backgroundColor: K.karta, borderRadius: 16, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: G.karta, boxShadow: cienKarty }) }, // bez backdrop-filter: dziesiątki rozmytych kart dławią przewijanie na iPhonie
+  karta: { backgroundColor: K.karta, borderRadius: 16, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.97)", backgroundImage: G.karta, boxShadow: cienKarty }) }, // bez backdrop-filter: dziesiątki rozmytych kart dławią przewijanie na iPhonie
   tytul: { color: K.tekst, fontSize: 21, fontWeight: "800", letterSpacing: -0.3, fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 6px rgba(0,0,0,0.5)" }) },
   naglowek: { color: "#dce8f5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.8, textTransform: "uppercase", marginBottom: 10, fontFamily: CZCIONKA, borderLeftWidth: 3, borderLeftColor: "#1ee68f", paddingLeft: 8, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },
   tekst: { color: K.tekst, fontSize: 15, fontFamily: CZCIONKA },
