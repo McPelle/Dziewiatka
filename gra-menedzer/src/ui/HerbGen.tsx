@@ -63,7 +63,7 @@ export function HerbGenerowany({
   const h = hasz(nazwa);
   const ak = akcentCzytelny(tlo, akcent);
   const akCiemny = przyciemnij(ak, 0.22);
-  const kolo = projekt?.kolo ?? (h >> 5) % 3 === 0;            // ~1/3 klubów: okrągła odznaka (projektant: wybór gracza)
+  const kolo = projekt?.kolo ?? (h >>> 5) % 3 === 0;            // ~1/3 klubów: okrągła odznaka (projektant: wybór gracza)
   const wzor = (projekt?.wzor as (typeof WZORY)[number] | undefined) ?? WZORY[h % WZORY.length];
   const W = R;
   const Hh = kolo ? R : R * 1.16;

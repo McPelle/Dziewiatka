@@ -151,7 +151,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const zimno = ust.pogoda === "snieg" || [11, 12, 1, 2, 3].includes(mies), chlodno = [10, 4].includes(mies) || ust.pogoda === "deszcz";
     const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string) => {
       let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      const p = (h % 100) / 100, q = ((h >> 7) % 100) / 100;
+      const p = (h % 100) / 100, q = ((h >>> 7) % 100) / 100;
       const termo = (zimno && p < 0.65) || (chlodno && p < 0.22) ? (q < 0.5 ? baza : q < 0.8 ? "#111111" : dodatek) : undefined;
       const rekawiczki = br ? ["#f2f2f2", "#c6ff00", "#ff4fa0", "#111111"][h % 4] : (zimno && q < 0.4) || (chlodno && q < 0.08) ? "#111111" : undefined;
       // długi rękaw: większość bramkarzy, a w chłodne dni część zawodników z pola (zamiast termoaktywnej pod spodem)

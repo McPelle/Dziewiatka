@@ -72,8 +72,8 @@ export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?:
     const zastepczy = !pula.length;
     const bazaTonu = plec === "M" ? (zastepczy ? 0.55 : 0.92) : (zastepczy ? 1.3 : 1.05);
     // indywidualny ton i tempo postaci (±) — wiele różnych osób nawet przy kilku głosach
-    const rozrzutTonu = ((h >> 4) % 100) / 100 * 0.24 - 0.12;
-    const rozrzutTempa = ((h >> 11) % 100) / 100 * 0.16 - 0.08;
+    const rozrzutTonu = ((h >>> 4) % 100) / 100 * 0.24 - 0.12;
+    const rozrzutTempa = ((h >>> 11) % 100) / 100 * 0.16 - 0.08;
     const e = o.emocje ?? 0;
     const tempoRoli: Record<Rola, number> = { dziennikarz: 1.06, trener: 0.97, komentator: 1.1 + e * 0.18, zawodnik: 1.0, spiker: 0.92 };
     u.pitch = Math.max(0.1, Math.min(2, bazaTonu + rozrzutTonu + (rola === "komentator" ? e * 0.2 : 0)));

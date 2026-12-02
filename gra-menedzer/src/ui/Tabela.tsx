@@ -34,7 +34,7 @@ export function Tabela({ s }: { s: StanGry }) {
   return (
     <View style={st.ekran}>
       {/* wybór ligi — osobny pasek z logo ligi */}
-      <View style={{ backgroundColor: "rgba(0,0,0,0.25)", borderBottomWidth: 1, borderBottomColor: K.linia }}>
+      <View style={{ flexShrink: 0, backgroundColor: "rgba(0,0,0,0.25)", borderBottomWidth: 1, borderBottomColor: K.linia }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 8, alignItems: "center" }}>
           {s.ligi.map((l) => {
             const ak = l.poziom === poziom;
@@ -49,12 +49,12 @@ export function Tabela({ s }: { s: StanGry }) {
         </ScrollView>
       </View>
       {/* widoki — zakładki z podkreśleniem (inny wygląd niż wybór ligi, nic się nie zlewa) */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: K.linia }} contentContainerStyle={{ paddingHorizontal: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 48, minHeight: 48, borderBottomWidth: 1, borderBottomColor: K.linia }} contentContainerStyle={{ paddingHorizontal: 8, alignItems: "stretch", height: 48 }}>
         {WIDOKI.map(([id, n]) => {
           const ak = widok === id;
           return (
-            <Pressable key={id} onPress={() => setWidok(id)} style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 8, borderBottomWidth: 3, borderBottomColor: ak ? K.akcent : "transparent" }}>
-              <Text style={{ color: ak ? K.tekst : K.szary, fontWeight: ak ? "900" : "600", fontSize: 14 }}>{n}</Text>
+            <Pressable key={id} onPress={() => setWidok(id)} style={{ height: 48, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 3, borderBottomColor: ak ? K.akcent : "transparent" }}>
+              <Text style={{ color: ak ? K.tekst : K.szary, fontWeight: ak ? "900" : "600", fontSize: 14, lineHeight: 20 }}>{n}</Text>
             </Pressable>
           );
         })}

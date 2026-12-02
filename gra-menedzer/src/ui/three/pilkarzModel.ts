@@ -153,7 +153,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     if (nazwa === "Koszulka") sm.material = matKosz;
     else if (nazwa === "Spodenki") sm.material = new M({ color: o.spodenki });
     else if (nazwa === "Getry") sm.material = new M({ color: o.getry });
-    else if (nazwa === "Buty") sm.material = new M({ color: o.buty ?? KORKI[(o.seed >> 2) % KORKI.length] });
+    else if (nazwa === "Buty") sm.material = new M({ color: o.buty ?? KORKI[(o.seed >>> 2) % KORKI.length] });
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
     else if (nazwa === "Lajkry") sm.material = new M({ color: o.lajkry ?? o.spodenki }); // lajkry w kolorze spodenek
@@ -209,7 +209,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   for (const n of ["stoi", "trucht", "sprint"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = (o.seed % 17) / 17 * a.getClip().duration; } }
   // każda postać inna: wzrost 1,68–1,96 m i budowa (smukła ↔ krępa) z nasionka osoby
-  const wz = 0.92 + ((o.seed >> 3) % 11) * 0.014, bud = 0.92 + ((o.seed >> 7) % 9) * 0.02;
+  const wz = 0.92 + ((o.seed >>> 3) % 11) * 0.014, bud = 0.92 + ((o.seed >>> 7) % 9) * 0.02;
   g.scale.set(wz * bud, wz, wz * (0.96 + (bud - 0.92) * 0.6));
   // unikalna sylwetka: skale kości z nasionka (głowa, barki, klatka, brzuch, ręce, nogi) — animacje nie ruszają skali
   { let h = o.seed * 2654435761 >>> 0; const los = (a: number, b: number) => { h = (h ^ (h << 13)) >>> 0; h = (h ^ (h >>> 17)) >>> 0; h = (h ^ (h << 5)) >>> 0; return a + (h % 1000) / 1000 * (b - a); };
@@ -229,7 +229,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     dodaj("neck_01", los(-0.07, 0.06), los(-0.05, 0.05), los(-0.03, 0.03)); dodaj("head", los(-0.05, 0.05), los(-0.06, 0.06), los(-0.04, 0.04));
     for (const st of ["l", "r"]) { dodaj("upperarm_" + st, los(-0.06, 0.06), los(-0.05, 0.05), los(-0.09, 0.09)); dodaj("lowerarm_" + st, los(-0.1, 0.05), 0, 0); dodaj("foot_" + st, 0, 0, los(-0.08, 0.08)); }
   }
-  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: 0.9 + ((o.seed >> 5) % 23) / 100, postawa };
+  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: 0.9 + ((o.seed >>> 5) % 23) / 100, postawa };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig); } }; }

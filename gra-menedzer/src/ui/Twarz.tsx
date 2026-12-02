@@ -30,9 +30,9 @@ export function domyslneCechy(seed: string, kraj?: string): TwarzCechy {
   const ciemna = sk >= 5;
   return {
     skora: sk,
-    wlosy: ciemna ? (h >> 3) % 2 : (h >> 3) % 7, // siwizna dochodzi z wiekiem
-    stylWlosow: (h >> 7) % 8,
-    zarost: (h >> 11) % 4, // 0 gładko, 1 kilkudniowy, 2 broda, 3 wąsy + zarost
+    wlosy: ciemna ? (h >>> 3) % 2 : (h >>> 3) % 7, // siwizna dochodzi z wiekiem
+    stylWlosow: (h >>> 7) % 8,
+    zarost: (h >>> 11) % 4, // 0 gładko, 1 kilkudniowy, 2 broda, 3 wąsy + zarost
   };
 }
 
@@ -70,19 +70,19 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
     const sk = Math.abs(Math.floor(c.skora || 0)) % SKORY.length, rasa = sk >= 5 ? "a" : sk >= 3 ? (h % 3 === 0 ? "s" : "c") : "c";
     const ids: number[] = []; for (let i = 0; i < PORTRETY_RASY.length; i++) if (PORTRETY_RASY[i] === rasa) ids.push(i);
     if (!ids.length) return null;
-    const id = ids[(h >> 3) % ids.length];
+    const id = ids[(h >>> 3) % ids.length];
     const wiekP = PORTRETY_WIEK.reduce((a, b) => (Math.abs(b - lata) < Math.abs(a - lata) ? b : a), PORTRETY_WIEK[0]);
     return PORTRETY[`o${String(id).padStart(2, "0")}_${wiekP}`] ?? null;
   })();
   // wiek zmienia twarz: junior — bez zarostu, krąglejsza twarz; z wiekiem mocniejsza szczęka, zmarszczki, siwizna, łysienie
   const zarost = lata < 18 ? 0 : lata < 20 ? Math.min(1, (c.zarost || 0) % 4) : (c.zarost || 0) % 4;
-  const lysienie = (lata >= 38 && (h >> 13) % 3 === 0) || (lata >= 52 && (h >> 13) % 3 === 1);
+  const lysienie = (lata >= 38 && (h >>> 13) % 3 === 0) || (lata >= 52 && (h >>> 13) % 3 === 1);
   if (lata >= 58) wlosy = mix(wlosy, "#e2e0dc", 0.6);
-  const oko = OCZY[(c.skora || 0) >= 4 ? (h >> 5) % 2 : (h >> 5) % OCZY.length];
+  const oko = OCZY[(c.skora || 0) >= 4 ? (h >>> 5) % 2 : (h >>> 5) % OCZY.length];
   const id = `t${h % 100000}`;
   // proporcje (siatka 100×100)
   const mlody = lata <= 19, dojrz = Math.max(0, Math.min(1, (lata - 18) / 14));
-  const szer = 34 + ((h >> 9) % 5) + (mlody ? 1.5 : 0), szczeka = 22 + ((h >> 15) % 6) + dojrz * 3, dlug = 45 + ((h >> 17) % 5) + dojrz * 2.5;
+  const szer = 34 + ((h >>> 9) % 5) + (mlody ? 1.5 : 0), szczeka = 22 + ((h >>> 15) % 6) + dojrz * 3, dlug = 45 + ((h >>> 17) % 5) + dojrz * 2.5;
   const top = 22, cx = 50, oczyY = top + dlug * 0.47, nosY = top + dlug * 0.66, ustaY = top + dlug * 0.8;
   const glowa = `M${cx - szer / 2},${top + dlug * 0.38} C${cx - szer / 2},${top + 4} ${cx + szer / 2},${top + 4} ${cx + szer / 2},${top + dlug * 0.38} C${cx + szer / 2},${top + dlug * 0.7} ${cx + szczeka / 2},${top + dlug * 0.95} ${cx},${top + dlug} C${cx - szczeka / 2},${top + dlug * 0.95} ${cx - szer / 2},${top + dlug * 0.7} ${cx - szer / 2},${top + dlug * 0.38} Z`;
   const kark = mix(jersey, "#000000", 0.25);
@@ -114,9 +114,9 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
           <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}tl)`} />
         </Svg>
         {/* unikalność: każda osoba ma własne odbicie, proporcje twarzy, odcień skóry i kontrast (z nazwiska) */}
-        {(() => { const v = (n: number, z: number) => ((h >> n) % 1000) / 1000 * z; const sx = 0.93 + v(2, 0.14), sy = 0.95 + v(9, 0.1), lustro = (h >> 4) % 2 === 1;
+        {(() => { const v = (n: number, z: number) => ((h >>> n) % 1000) / 1000 * z; const sx = 0.93 + v(2, 0.14), sy = 0.95 + v(9, 0.1), lustro = (h >>> 4) % 2 === 1;
           const filtr = `hue-rotate(${(v(13, 16) - 8).toFixed(1)}deg) saturate(${(0.92 + v(17, 0.3)).toFixed(2)}) brightness(${(0.92 + v(21, 0.16)).toFixed(2)}) contrast(${(1.0 + v(5, 0.14)).toFixed(2)})`;
-          return <Image source={{ uri: portret }} style={[{ position: "absolute", left: -R * 0.04, top: -R * 0.02 + (1 - sy) * R * 0.5, width: R * 1.08, height: R * 1.08, transform: [{ scaleX: lustro ? -sx : sx }, { scaleY: sy }] }, web({ filter: filtr })]} resizeMode="cover" />; })()}
+          return <Image source={{ uri: portret }} style={[{ position: "absolute", left: R * 0.08, top: R * 0.06 + (1 - sy) * R * 0.4, width: R * 0.84, height: R * 0.84, transform: [{ scaleX: lustro ? -sx : sx }, { scaleY: sy }] }, web({ filter: filtr })]} resizeMode="cover" />; })()}
         <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: "absolute" }}>
           <Defs><LinearGradient id={`${id}ko`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={mix(jersey, "#ffffff", 0.18)} /><Stop offset="1" stopColor={mix(jersey, "#000000", 0.3)} /></LinearGradient></Defs>
           <Path d="M0,104 L0,88 Q8,80 30,78 L40,76 Q50,84 60,76 L70,78 Q92,80 100,88 L100,104 Z" fill={`url(#${id}ko)`} />

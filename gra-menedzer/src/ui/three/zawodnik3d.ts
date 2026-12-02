@@ -53,7 +53,7 @@ export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean
   const szyja = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1), skora); szyja.position.y = 0.72; tulow.add(szyja);
   const glowa = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), skora); glowa.position.y = 0.88; glowa.scale.set(0.95, 1.08, 1); glowa.castShadow = true; tulow.add(glowa);
   // fryzura wg stylu (0 krótkie, 1 bardzo krótkie, 2 dłuższe z przedziałkiem, 3 łysy, 4 kręcone), siwienie z wiekiem, zarost
-  const kolW = o.siwy ? "#a7a7a2" : o.wlosy ?? WLOSY[(o.seed >> 2) % WLOSY.length];
+  const kolW = o.siwy ? "#a7a7a2" : o.wlosy ?? WLOSY[(o.seed >>> 2) % WLOSY.length];
   const matW = new THREE.MeshStandardMaterial({ color: kolW, roughness: 0.9 });
   const zasieg = o.styl === 1 ? 0.34 : o.styl === 2 ? 0.5 : o.styl === 4 ? 0.42 : 0.3 + (o.seed % 4) * 0.06;
   const wl = new THREE.Mesh(new THREE.SphereGeometry(o.styl === 4 ? 0.15 : o.styl === 1 ? 0.133 : 0.137, 14, 10, 0, Math.PI * 2, 0, Math.PI * zasieg), matW);
@@ -67,7 +67,7 @@ export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean
     const czarny = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.5 });
     const bialko = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
     const oko = (x: number) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), bialko); b.position.set(x, 0.905, 0.112); const z = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), czarny); z.position.set(0, 0, 0.014); b.add(z); tulow.add(b); return b; };
-    const brew = (x: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.009, 0.01), new THREE.MeshStandardMaterial({ color: WLOSY[(o.seed >> 2) % WLOSY.length] })); m.position.set(x, 0.945, 0.118); tulow.add(m); return m; };
+    const brew = (x: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.009, 0.01), new THREE.MeshStandardMaterial({ color: WLOSY[(o.seed >>> 2) % WLOSY.length] })); m.position.set(x, 0.945, 0.118); tulow.add(m); return m; };
     const usta = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.007, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x8a3a3a }));
     usta.position.set(0, 0.835, 0.118); usta.rotation.z = Math.PI; tulow.add(usta);
     const nos = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.05, 8), skora); nos.rotation.x = Math.PI / 2; nos.position.set(0, 0.875, 0.135); tulow.add(nos);
@@ -104,7 +104,7 @@ export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean
   // cień kontaktowy (miękka plamka pod stopami — „miękkie cienie")
   const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }));
   cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; g.add(cien);
-  g.scale.setScalar(1.05 + ((o.seed >> 3) % 5) * 0.025); // wzrost 1,72–1,92 m
+  g.scale.setScalar(1.05 + ((o.seed >>> 3) % 5) * 0.025); // wzrost 1,72–1,92 m
   return { twarz, g, uda: [u1, u2], lydki: [k1, k2], ramiona, tulow, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0 };
 }
 
