@@ -110,8 +110,12 @@ function konferencje(ile: number) {
 
 // ——— statystyki unikalności ———
 function otwarcieTekst(ses: Sesja) { return ses.wezel ? ses.historia.filter((k) => k.kto !== "narrator").slice(0, 3).map((k) => k.tlumaczenie ?? k.tekst).join(" ") : ""; }
-function statystyki(teksty: string[], otwarcia: string[], ksztalty: string[], etykieta: string) {
+function statystyki(teksty: string[], otwarcia: string[], ksztalty: string[], etykieta: string, kwestie: string[] = []) {
   const zdania = teksty.flatMap((t) => t.split(/(?<=[.!?…])\s+/)).filter((x) => x.length > 3);
+  // krzywa nasycenia: ile NOWYCH zdań przynosi każdy kolejny tysiąc rozmów
+  const krzywa: string[] = []; const znane = new Set<string>();
+  const krok = Math.max(100, Math.floor(teksty.length / 10));
+  for (let i = 0; i + krok / 2 <= teksty.length; i += krok) { let n = 0, w = 0; for (const t of teksty.slice(i, i + krok)) for (const z of t.split(/(?<=[.!?…])\s+/)) { if (z.length <= 3) continue; w++; if (!znane.has(z)) { znane.add(z); n++; } } krzywa.push(`${((n / Math.max(1, w)) * 100).toFixed(0)}%`); }
   const slowa = teksty.join(" ").toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean);
   const ng = (n: number) => { const s = new Set<string>(); let c = 0; for (let i = 0; i + n <= slowa.length; i++) { s.add(slowa.slice(i, i + n).join(" ")); c++; } return c ? s.size / c : 0; };
   const unikOtw = new Set(otwarcia).size / otwarcia.length;
@@ -127,7 +131,10 @@ function statystyki(teksty: string[], otwarcia: string[], ksztalty: string[], et
   console.log(`unikalne kształty rozmów:     ${((new Set(ksztalty).size / ksztalty.length) * 100).toFixed(1)}%`);
   console.log(`prawie-duplikaty otwarć (≥0.8 podob.): ${cnt ? ((bliskie / cnt) * 100).toFixed(3) : 0}% par`);
   console.log(`śr. podobieństwo otwarć (Jaccard trigramów): ${cnt ? (sum / cnt).toFixed(3) : 0}`);
+  console.log(`unikalne całe rozmowy:        ${((new Set(teksty).size / teksty.length) * 100).toFixed(1)}%`);
+  if (kwestie.length) { const dl = kwestie.filter((k) => k.length >= 40); console.log(`unikalne kwestie (≥40 znaków): ${((new Set(dl).size / Math.max(1, dl.length)) * 100).toFixed(1)}% (${new Set(dl).size}/${dl.length}) · wszystkie kwestie: ${((new Set(kwestie).size / kwestie.length) * 100).toFixed(1)}%`); }
   console.log(`unikalne zdania:              ${((new Set(zdania).size / zdania.length) * 100).toFixed(1)}% (${new Set(zdania).size}/${zdania.length})`);
+  console.log(`nowe zdania w kolejnych paczkach po ${krok} rozmów (krzywa nasycenia): ${krzywa.join(" → ")}`);
   console.log(`distinct-1/2/3 (różnorodność n-gramów): ${ng(1).toFixed(3)} / ${ng(2).toFixed(3)} / ${ng(3).toFixed(3)}`);
 }
 
@@ -136,7 +143,7 @@ function taSama(ile: number) {
   const k = s.kluby[s.mojKlub];
   const z = k.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => !s.taktyka.sklad.includes(x.id) && x.kontuzja === 0) ?? s.zawodnicy[k.zawodnicy[0]];
   const kopia = JSON.stringify(s);
-  const teksty: string[] = [], otw: string[] = [], ksz: string[] = [];
+  const teksty: string[] = [], otw: string[] = [], ksz: string[] = [], kw: string[] = [];
   console.log(`Ta sama sytuacja ×${ile}: ${z.imie} ${z.nazwisko}, temat „minuty”, ${k.nazwa} (${NAZWY_LIG[k.poziom - 1]})`);
   for (let i = 0; i < ile; i++) {
     const zz = s.zawodnicy[z.id];
@@ -144,15 +151,16 @@ function taSama(ile: number) {
     const ses = przeprowadz(s, rozmowcaZawodnik(s, zz), { temat: "minuty", wypisz: i < 3 });
     if (!ses) continue;
     teksty.push(ses.historia.map((q) => q.tlumaczenie ?? q.tekst).join(" "));
+    kw.push(...ses.historia.filter((q) => q.kto !== "narrator").map((q) => q.tlumaczenie ?? q.tekst));
     otw.push(otwarcieTekst(ses)); ksz.push(ses.ksztaltCz.join("|"));
   }
   void kopia;
-  statystyki(teksty, otw, ksz, `TA SAMA SYTUACJA ×${ile}`);
+  statystyki(teksty, otw, ksz, `TA SAMA SYTUACJA ×${ile}`, kw);
 }
 
 function stres(ile: number) {
   const stany = [1, 3, 5, 7, 8].map((p, i) => stan(p, i * 2, 4));
-  const teksty: string[] = [], otw: string[] = [], ksz: string[] = [];
+  const teksty: string[] = [], otw: string[] = [], ksz: string[] = [], kw: string[] = [];
   const t0 = Date.now();
   for (let i = 0; i < ile; i++) {
     const s = stany[i % stany.length];
@@ -164,14 +172,56 @@ function stres(ile: number) {
     const ses = przeprowadz(s, r);
     if (!ses) continue;
     teksty.push(ses.historia.map((q) => q.tlumaczenie ?? q.tekst).join(" "));
+    kw.push(...ses.historia.filter((q) => q.kto !== "narrator").map((q) => q.tlumaczenie ?? q.tekst));
     otw.push(otwarcieTekst(ses)); ksz.push(ses.ksztaltCz.join("|"));
     // stan świata żyje: co 400 rozmów kolejka
     if (i % 400 === 399) for (const st of stany) cisza(() => zagrajKolejke(st));
   }
-  statystyki(teksty, otw, ksz, `STRES ×${ile} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  statystyki(teksty, otw, ksz, `STRES ×${ile} (${((Date.now() - t0) / 1000).toFixed(1)} s)`, kw);
 }
 
-if (arg("--ta-sama")) taSama(Number(arg("--ta-sama")) || 200);
+// ——— rozmiar przestrzeni kombinacji (liczba różnych rozwinięć szablonów, bez faktów z gry) ———
+import { WSZYSTKIE_TEMATY } from "../../src/engine/generatorRozmow/silnik";
+import { MIEJSCA, POWITANIA, ZAMKNIECIA, WSPOLNE, SMALLTALK } from "../../src/engine/generatorRozmow/wspolne";
+function ile(t: string, gram: Record<string, readonly string[]>, gl = 0): number {
+  if (gl > 8) return 1;
+  let wynik = 1, i = 0;
+  while (i < t.length) {
+    const c = t[i];
+    if (c === "[" || c === "<") {
+      let j = i + 1, g = 0; const alt: string[] = []; let st = c === "<" ? i + 3 : i + 1; j = st;
+      for (; j < t.length; j++) { const d = t[j]; if (d === "[" || d === "<") g++; else if ((d === "]" || d === ">") && g > 0) g--; else if ((d === "]" && c === "[") || (d === ">" && c === "<")) break; else if (d === "|" && g === 0) { alt.push(t.slice(st, j)); st = j + 1; } }
+      alt.push(t.slice(st, j));
+      wynik *= c === "<" ? 1 : alt.reduce((a, x) => a + ile(x, gram, gl + 1), 0); i = j + 1; continue;
+    }
+    if (c === "#") { const j = t.indexOf("#", i + 1); const sym = gram[t.slice(i + 1, j)]; if (sym) wynik *= sym.reduce((a, x) => a + ile(x, gram, gl + 1), 0); i = j + 1; continue; }
+    i++;
+  }
+  return Math.min(wynik, 1e30);
+}
+function rozmiar() {
+  const G = { ...WSPOLNE, ...SMALLTALK } as Record<string, readonly string[]>;
+  const suma = (l: readonly string[]) => l.reduce((a, x) => a + ile(x, G), 0);
+  const narr = MIEJSCA.reduce((a, m) => a + suma(m.opis), 0) * suma(G.detalOtoczenia as string[]);
+  const pow = Object.values(POWITANIA).reduce((a, p) => a + Math.max(1, suma(p.npc ?? [""])) * Math.max(1, suma(p.trenerOdp ?? [""])) + Math.max(1, suma(p.trener ?? [""])), 0);
+  const zam = Object.values(ZAMKNIECIA).reduce((a, z) => a + Math.max(1, suma(z.npc ?? [""])) * Math.max(1, suma(z.narracja ?? [""])) * Math.max(1, suma(z.trener ?? [""])), 0);
+  console.log(`narracje scen: ~${narr.toExponential(1)} · powitania: ~${pow.toExponential(1)} · zamknięcia: ~${zam.toExponential(1)}`);
+  let razem = 0;
+  for (const t of WSZYSTKIE_TEMATY) {
+    const otw = suma(t.npcZaczyna) + suma(t.trenerZaczyna) * Math.max(1, suma(t.npcOdp ?? [""]));
+    const op = t.opcje.reduce((a, o) => a * Math.max(1, suma(o.t)), 1);
+    const re = Object.values(t.reakcje).reduce((a, r) => a + suma(r ?? []), 0);
+    const n = otw * op * re;
+    razem += n;
+    console.log(`  temat ${t.id.padEnd(20)} otwarcia ${otw.toExponential(1)} · zestawy odpowiedzi ${op.toExponential(1)} · reakcje ${re} → ${n.toExponential(1)}`);
+  }
+  const calosc = narr * pow * razem * zam * suma(G.ogonFaktu as string[]);
+  console.log(`\nRAZEM (wszystkie tematy łącznie, bez wątków pobocznych i bez faktów z gry): ~${calosc.toExponential(1)} różnych przebiegów rozmowy`);
+  console.log(`Z wątkiem pobocznym (×tematy), eskalacją/dopytaniem (×~10), stylem osoby (gwara, wtrącenia, zawahania) i faktami (rywale, tabela, gole, praca, rodzina) — wielokrotnie więcej.`);
+}
+
+if (process.argv.includes("--rozmiar")) rozmiar();
+else if (arg("--ta-sama")) taSama(Number(arg("--ta-sama")) || 200);
 else if (arg("--stres")) stres(Number(arg("--stres")) || 10000);
 else if (arg("--konferencje")) konferencje(Number(arg("--konferencje")) || 6);
 else { probka(Number(arg("--ile")) || 50); konferencje(4); }

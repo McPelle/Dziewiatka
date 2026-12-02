@@ -1,0 +1,5658 @@
+{
+ "zrodlo": "regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/",
+ "ligi": [
+  {
+   "kat": "IV",
+   "katalog": "4_Liga",
+   "grupa": "wielkopolska",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/4_Liga/wielkopolska/",
+   "tytul": "Wielkopolskie | 4. Liga | wielkopolska",
+   "etykieta": "wielkopolska",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka",
+    "31\n. kolejka",
+    "32\n. kolejka",
+    "33\n. kolejka",
+    "34\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "15 sie",
+    "19 sie",
+    "22 sie",
+    "28 sie - 30 sie",
+    "05 wrz",
+    "11 wrz - 12 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 14 paź",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź",
+    "30 paź - 31 paź",
+    "06 lis - 08 lis",
+    "14 lis - 15 lis",
+    "20 lis - 21 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "368",
+     "nazwa": "Górnik Konin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gornik_Konin/wielkopolska/",
+     "poz": 1,
+     "mecze": 17
+    },
+    {
+     "id": "1475",
+     "nazwa": "Pogoń Nowe Skalmierzyce",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pogon_Nowe_Skalmierzyce/wielkopolska/",
+     "poz": 2,
+     "mecze": 17
+    },
+    {
+     "id": "3567",
+     "nazwa": "Mieszko Gniezno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Mieszko_Gniezno/wielkopolska/",
+     "poz": 3,
+     "mecze": 17
+    },
+    {
+     "id": "3728",
+     "nazwa": "Kłos Budzyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Klos_Budzyn/wielkopolska/",
+     "poz": 4,
+     "mecze": 17
+    },
+    {
+     "id": "3613",
+     "nazwa": "Piast Kobylnica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Kobylnica/wielkopolska/",
+     "poz": 5,
+     "mecze": 17
+    },
+    {
+     "id": "3584",
+     "nazwa": "Obra Kościan",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Obra_Koscian/wielkopolska/",
+     "poz": 6,
+     "mecze": 17
+    },
+    {
+     "id": "3660",
+     "nazwa": "Polonia Golina",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_Golina/wielkopolska/",
+     "poz": 7,
+     "mecze": 17
+    },
+    {
+     "id": "3639",
+     "nazwa": "Kania Gostyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Kania_Gostyn/wielkopolska/",
+     "poz": 8,
+     "mecze": 17
+    },
+    {
+     "id": "3631",
+     "nazwa": "Polonia Chodzież",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_Chodziez/wielkopolska/",
+     "poz": 9,
+     "mecze": 17
+    },
+    {
+     "id": "360",
+     "nazwa": "Polonia Leszno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_Leszno/wielkopolska/",
+     "poz": 10,
+     "mecze": 17
+    },
+    {
+     "id": "3592",
+     "nazwa": "LKS Gołuchów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Goluchow/wielkopolska/",
+     "poz": 11,
+     "mecze": 17
+    },
+    {
+     "id": "3612",
+     "nazwa": "Warta Śrem",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Srem/wielkopolska/",
+     "poz": 12,
+     "mecze": 17
+    },
+    {
+     "id": "1470",
+     "nazwa": "Astra Krotoszyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Astra_Krotoszyn/wielkopolska/",
+     "poz": 13,
+     "mecze": 17
+    },
+    {
+     "id": "3865",
+     "nazwa": "Meblorz Swarzędz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Meblorz_Swarzedz/wielkopolska/",
+     "poz": 14,
+     "mecze": 17
+    },
+    {
+     "id": "3573",
+     "nazwa": "Huragan Pobiedziska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Pobiedziska/wielkopolska/",
+     "poz": 15,
+     "mecze": 17
+    },
+    {
+     "id": "359",
+     "nazwa": "Nielba Wągrowiec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Nielba_Wagrowiec/wielkopolska/",
+     "poz": 16,
+     "mecze": 17
+    },
+    {
+     "id": "355",
+     "nazwa": "Ostrovia 1909 Ostrów Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Ostrovia_1909_Ostrow_Wielkopolski/wielkopolska/",
+     "poz": 17,
+     "mecze": 17
+    },
+    {
+     "id": "3859",
+     "nazwa": "Avia Kamionki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Avia_Kamionki/wielkopolska/",
+     "poz": 18,
+     "mecze": 17
+    }
+   ],
+   "liczba": 18,
+   "mecze": 153
+  },
+  {
+   "kat": "V",
+   "katalog": "5_Liga",
+   "grupa": "wielkopolska_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/5_Liga/wielkopolska_I/",
+   "tytul": "Wielkopolskie | 5. Liga | wielkopolska I",
+   "etykieta": "wielkopolska I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "14 sie - 16 sie",
+    "22 sie - 23 sie",
+    "27 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3565",
+     "nazwa": "Warta Międzychód",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Miedzychod/wielkopolska_I/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "7384",
+     "nazwa": "Nasza Dyskobolia Grodzisk Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Nasza_Dyskobolia_Grodzisk_Wielkopolski/wielkopolska_I/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "3623",
+     "nazwa": "Wełna Skoki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Welna_Skoki/wielkopolska_I/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "7271",
+     "nazwa": "KP Piła",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KP_Pila/wielkopolska_I/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "366",
+     "nazwa": "Lubuszanin Trzcianka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lubuszanin_Trzcianka/wielkopolska_I/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3726",
+     "nazwa": "Zamek Gołańcz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zamek_Golancz/wielkopolska_I/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3566",
+     "nazwa": "Sparta Oborniki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Oborniki/wielkopolska_I/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "3570",
+     "nazwa": "Tarnovia Tarnowo Podgórne",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tarnovia_Tarnowo_Podgorne/wielkopolska_I/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3606",
+     "nazwa": "Kłos Gałowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Klos_Galowo/wielkopolska_I/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "3624",
+     "nazwa": "Sparta Złotów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Zlotow/wielkopolska_I/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "3603",
+     "nazwa": "Obra Zbąszyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Obra_Zbaszyn/wielkopolska_I/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "3625",
+     "nazwa": "Polonia Jastrowie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_Jastrowie/wielkopolska_I/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "3632",
+     "nazwa": "Korona Stróżewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Strozewo/wielkopolska_I/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3598",
+     "nazwa": "Sparta Szamotuły",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Szamotuly/wielkopolska_I/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "3688",
+     "nazwa": "GKS Golęczewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Goleczewo/wielkopolska_I/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "3720",
+     "nazwa": "Noteć Dziembowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Notec_Dziembowo/wielkopolska_I/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "V",
+   "katalog": "5_Liga",
+   "grupa": "wielkopolska_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/5_Liga/wielkopolska_II/",
+   "tytul": "Wielkopolskie | 5. Liga | wielkopolska II",
+   "etykieta": "wielkopolska II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "07 sie - 09 sie",
+    "14 sie - 16 sie",
+    "21 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7382",
+     "nazwa": "UKS Śrem",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/UKS_Srem/wielkopolska_II/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3699",
+     "nazwa": "Wiara Lecha Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wiara_Lecha_Poznan/wielkopolska_II/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "3614",
+     "nazwa": "Stella Luboń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Stella_Lubon/wielkopolska_II/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "3704",
+     "nazwa": "Polonia II Środa Wielkopolska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_II_Sroda_Wielkopolska/wielkopolska_II/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "3662",
+     "nazwa": "Wilki Wilczyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wilki_Wilczyn/wielkopolska_II/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "8966",
+     "nazwa": "Pompa Team Jarosławiec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pompa_Team_Jaroslawiec/wielkopolska_II/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "8765",
+     "nazwa": "Unia II Swarzędz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Unia_II_Swarzedz/wielkopolska_II/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "8003",
+     "nazwa": "Warta II Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_II_Poznan/wielkopolska_II/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3609",
+     "nazwa": "Kłos Zaniemyśl",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Klos_Zaniemysl/wielkopolska_II/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "3587",
+     "nazwa": "Olimpia Koło",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Olimpia_Kolo/wielkopolska_II/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "3591",
+     "nazwa": "SKP Słupca",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/SKP_Slupca/wielkopolska_II/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "3569",
+     "nazwa": "1922 Lechia Kostrzyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/1922_Lechia_Kostrzyn/wielkopolska_II/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "3666",
+     "nazwa": "Tulisia Tuliszków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tulisia_Tuliszkow/wielkopolska_II/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3710",
+     "nazwa": "SKS 13 Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/SKS_13_Poznan/wielkopolska_II/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "3667",
+     "nazwa": "Polanin Strzałkowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polanin_Strzalkowo/wielkopolska_II/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "3658",
+     "nazwa": "Polonus Kazimierz Biskupi",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonus_Kazimierz_Biskupi/wielkopolska_II/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "V",
+   "katalog": "5_Liga",
+   "grupa": "wielkopolska_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/5_Liga/wielkopolska_III/",
+   "tytul": "Wielkopolskie | 5. Liga | wielkopolska III",
+   "etykieta": "wielkopolska III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "14 sie - 16 sie",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "399",
+     "nazwa": "Jarota Jarocin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Jarota_Jarocin/wielkopolska_III/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3778",
+     "nazwa": "Orzeł Kawęczyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Kaweczyn/wielkopolska_III/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "3765",
+     "nazwa": "Korona Piaski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Piaski/wielkopolska_III/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "3946",
+     "nazwa": "Centra Ostrów Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Centra_Ostrow_Wielkopolski/wielkopolska_III/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "3804",
+     "nazwa": "LKS Jankowy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Jankowy/wielkopolska_III/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3644",
+     "nazwa": "Krobianka Krobia",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Krobianka_Krobia/wielkopolska_III/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3642",
+     "nazwa": "Rawia Rawicz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rawia_Rawicz/wielkopolska_III/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "9369",
+     "nazwa": "Polonia 1912 II/Dąb Zaborowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_1912_II_Dab_Zaborowo/wielkopolska_III/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3800",
+     "nazwa": "Zawisza Łęka Opatowska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zawisza_Leka_Opatowska/wielkopolska_III/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "7376",
+     "nazwa": "KKS II Kalisz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KKS_II_Kalisz/wielkopolska_III/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "1482",
+     "nazwa": "Sokół Bralin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Bralin/wielkopolska_III/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "1478",
+     "nazwa": "Polonia Kępno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_Kepno/wielkopolska_III/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "3758",
+     "nazwa": "Tęcza/Osa Osieczna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tecza_Osa_Osieczna/wielkopolska_III/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3648",
+     "nazwa": "Orla Jutrosin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orla_Jutrosin/wielkopolska_III/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "3580",
+     "nazwa": "Dąbroczanka Pępowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Dabroczanka_Pepowo/wielkopolska_III/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "3898",
+     "nazwa": "Korona Wilkowice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Wilkowice/wielkopolska_III/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "wielkopolska_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_I/",
+   "tytul": "Wielkopolskie | Klasa okręgowa | wielkopolska I",
+   "etykieta": "wielkopolska I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3713",
+     "nazwa": "Sokół Kościerzyn Wielki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Koscierzyn_Wielki/wielkopolska_I/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "6984",
+     "nazwa": "Noteć II Czarnków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Notec_II_Czarnkow/wielkopolska_I/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "3715",
+     "nazwa": "Orzeł Osiek nad Notecią",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Osiek_nad_Notecia/wielkopolska_I/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "3633",
+     "nazwa": "Unia Wapno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Unia_Wapno/wielkopolska_I/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "3568",
+     "nazwa": "Leśnik Margonin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lesnik_Margonin/wielkopolska_I/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3634",
+     "nazwa": "Pogoń Łobżenica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pogon_Lobzenica/wielkopolska_I/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3722",
+     "nazwa": "Noteć Miasteczko Krajeńskie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Notec_Miasteczko_Krajenskie/wielkopolska_I/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "3635",
+     "nazwa": "Sokół Szamocin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Szamocin/wielkopolska_I/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3622",
+     "nazwa": "Płomień Połajewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Plomien_Polajewo/wielkopolska_I/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "3730",
+     "nazwa": "Unia Ujście",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Unia_Ujscie/wielkopolska_I/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "3727",
+     "nazwa": "Noteć Rosko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Notec_Rosko/wielkopolska_I/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "3571",
+     "nazwa": "Iskra Szydłowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Szydlowo/wielkopolska_I/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "9006",
+     "nazwa": "KP II Piła",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KP_II_Pila/wielkopolska_I/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3637",
+     "nazwa": "Iskra Krajenka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Krajenka/wielkopolska_I/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "3627",
+     "nazwa": "GLKS Wysoka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GLKS_Wysoka/wielkopolska_I/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "6805",
+     "nazwa": "Drawa Krzyż Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Drawa_Krzyz_Wielkopolski/wielkopolska_I/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "wielkopolska_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_II/",
+   "tytul": "Wielkopolskie | Klasa okręgowa | wielkopolska II",
+   "etykieta": "wielkopolska II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 10 sie",
+    "15 sie - 16 sie",
+    "19 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "24 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "29 paź - 11 lis",
+    "07 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3867",
+     "nazwa": "Antares Zalasewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Antares_Zalasewo/wielkopolska_II/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3698",
+     "nazwa": "Concordia Murowana Goślina",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Concordia_Murowana_Goslina/wielkopolska_II/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "6807",
+     "nazwa": "Lider Swarzędz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lider_Swarzedz/wielkopolska_II/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "3619",
+     "nazwa": "Polonia Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_Poznan/wielkopolska_II/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "3621",
+     "nazwa": "Suchary Suchy Las",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Suchary_Suchy_Las/wielkopolska_II/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3858",
+     "nazwa": "Clescevia Kleszczewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Clescevia_Kleszczewo/wielkopolska_II/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3835",
+     "nazwa": "Warta Wartosław",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Wartoslaw/wielkopolska_II/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "6830",
+     "nazwa": "Sokół Mieścisko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Miescisko/wielkopolska_II/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3856",
+     "nazwa": "LKS Lipa",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Lipa/wielkopolska_II/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "3851",
+     "nazwa": "Złoci Złotkowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zloci_Zlotkowo/wielkopolska_II/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "7103",
+     "nazwa": "AP Błękitni Owińska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/AP_Blekitni_Owinska/wielkopolska_II/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "3691",
+     "nazwa": "Tarnovia II Tarnowo Podgórne",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tarnovia_II_Tarnowo_Podgorne/wielkopolska_II/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "8083",
+     "nazwa": "Koziołek Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Koziolek_Poznan/wielkopolska_II/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3695",
+     "nazwa": "Rzemieślnik Kwilcz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rzemieslnik_Kwilcz/wielkopolska_II/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "3707",
+     "nazwa": "Przemysław Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Przemyslaw_Poznan/wielkopolska_II/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "6835",
+     "nazwa": "LZS Otorowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Otorowo/wielkopolska_II/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 119
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "wielkopolska_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_III/",
+   "tytul": "Wielkopolskie | Klasa okręgowa | wielkopolska III",
+   "etykieta": "wielkopolska III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "06 sie - 09 sie",
+    "15 sie - 16 sie",
+    "22 sie - 09 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis - 14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6478",
+     "nazwa": "Luboński KS",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lubonski_KS/wielkopolska_III/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3646",
+     "nazwa": "Orkan Chorzemin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orkan_Chorzemin/wielkopolska_III/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "3595",
+     "nazwa": "Wielkopolska Komorniki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wielkopolska_Komorniki/wielkopolska_III/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "3605",
+     "nazwa": "Patria Buk",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Patria_Buk/wielkopolska_III/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "3864",
+     "nazwa": "KSGB Manieczki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KSGB_Manieczki/wielkopolska_III/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3746",
+     "nazwa": "Helios Czempiń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Helios_Czempin/wielkopolska_III/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3846",
+     "nazwa": "Canarinhos Skórzewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Canarinhos_Skorzewo/wielkopolska_III/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "3596",
+     "nazwa": "Orkan Konarzewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orkan_Konarzewo/wielkopolska_III/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3744",
+     "nazwa": "Dąb Kębłowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Dab_Keblowo/wielkopolska_III/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "3575",
+     "nazwa": "KS 1920 Mosina",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_1920_Mosina/wielkopolska_III/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "9677",
+     "nazwa": "Lampart Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lampart_Poznan/wielkopolska_III/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "3676",
+     "nazwa": "Promień Opalenica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Promien_Opalenica/wielkopolska_III/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "3671",
+     "nazwa": "Orzeł Granowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Granowo/wielkopolska_III/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3601",
+     "nazwa": "Spójnia Strykowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Spojnia_Strykowo/wielkopolska_III/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "3682",
+     "nazwa": "NKS Niepruszewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/NKS_Niepruszewo/wielkopolska_III/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "3602",
+     "nazwa": "Sokół Rakoniewice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Rakoniewice/wielkopolska_III/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 119
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "wielkopolska_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_IV/",
+   "tytul": "Wielkopolskie | Klasa okręgowa | wielkopolska IV",
+   "etykieta": "wielkopolska IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "14 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1468",
+     "nazwa": "Biały Orzeł Koźmin Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Bialy_Orzel_Kozmin_Wielkopolski/wielkopolska_IV/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3757",
+     "nazwa": "Ruch Bojanowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Ruch_Bojanowo/wielkopolska_IV/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "3647",
+     "nazwa": "Rydzyniak Rydzyna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rydzyniak_Rydzyna/wielkopolska_IV/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "3756",
+     "nazwa": "LUKS Stare Bojanowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LUKS_Stare_Bojanowo/wielkopolska_IV/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "3588",
+     "nazwa": "PKS Racot",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/PKS_Racot/wielkopolska_IV/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3653",
+     "nazwa": "LZS Stare Oborzyska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Stare_Oborzyska/wielkopolska_IV/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3640",
+     "nazwa": "Pogoń Śmigiel",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pogon_Smigiel/wielkopolska_IV/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "7473",
+     "nazwa": "MTS Pawłowice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/MTS_Pawlowice/wielkopolska_IV/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "6822",
+     "nazwa": "Piast Belęcin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Belecin/wielkopolska_IV/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "3938",
+     "nazwa": "LZS Cielcza",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Cielcza/wielkopolska_IV/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "3895",
+     "nazwa": "Błękitni Kąkolewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_Kakolewo/wielkopolska_IV/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "3742",
+     "nazwa": "Helios Bucz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Helios_Bucz/wielkopolska_IV/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "3645",
+     "nazwa": "Wisła Borek Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wisla_Borek_Wielkopolski/wielkopolska_IV/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3751",
+     "nazwa": "Brenewia Wijewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Brenewia_Wijewo/wielkopolska_IV/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "7648",
+     "nazwa": "GKS Jaraczewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Jaraczewo/wielkopolska_IV/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "3708",
+     "nazwa": "Zawisza Dolsk",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zawisza_Dolsk/wielkopolska_IV/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "wielkopolska_V",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_V/",
+   "tytul": "Wielkopolskie | Klasa okręgowa | wielkopolska V",
+   "etykieta": "wielkopolska V",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "15 sie - 16 sie",
+    "22 sie - 16 wrz",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 11 lis",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3907",
+     "nazwa": "Płomień Opatów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Plomien_Opatow/wielkopolska_V/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3582",
+     "nazwa": "Victoria Ostrzeszów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Victoria_Ostrzeszow/wielkopolska_V/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "1469",
+     "nazwa": "Stal Pleszew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Stal_Pleszew/wielkopolska_V/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "1481",
+     "nazwa": "Odolanovia Odolanów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Odolanovia_Odolanow/wielkopolska_V/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "3940",
+     "nazwa": "Ogniwo Łąkociny",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Ogniwo_Lakociny/wielkopolska_V/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "6980",
+     "nazwa": "Las Kuczków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Las_Kuczkow/wielkopolska_V/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3802",
+     "nazwa": "KP Słupia",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KP_Slupia/wielkopolska_V/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "3799",
+     "nazwa": "LZS Doruchów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Doruchow/wielkopolska_V/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3806",
+     "nazwa": "OKS 1926 Ostrów Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/OKS_1926_Ostrow_Wielkopolski/wielkopolska_V/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "1477",
+     "nazwa": "Czarni Dobrzyca",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czarni_Dobrzyca/wielkopolska_V/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "3908",
+     "nazwa": "KS Rogaszyce",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Rogaszyce/wielkopolska_V/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "6981",
+     "nazwa": "Ostrovia 1909 II Ostrów Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Ostrovia_1909_II_Ostrow_Wielkopolski/wielkopolska_V/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "1483",
+     "nazwa": "Piast Czekanów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Czekanow/wielkopolska_V/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3798",
+     "nazwa": "Masovia Kraszewice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Masovia_Kraszewice/wielkopolska_V/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "3797",
+     "nazwa": "Pelikan Grabów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pelikan_Grabow/wielkopolska_V/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "3941",
+     "nazwa": "Huragan Szczury",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Szczury/wielkopolska_V/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "wielkopolska_VI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_VI/",
+   "tytul": "Wielkopolskie | Klasa okręgowa | wielkopolska VI",
+   "etykieta": "wielkopolska VI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "14 sie - 19 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "03 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3817",
+     "nazwa": "CKS Zbiersk",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/CKS_Zbiersk/wielkopolska_VI/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "402",
+     "nazwa": "Tur Turek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tur_Turek/wielkopolska_VI/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "1479",
+     "nazwa": "KS Opatówek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Opatowek/wielkopolska_VI/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "3783",
+     "nazwa": "Górnik II Konin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gornik_II_Konin/wielkopolska_VI/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "3788",
+     "nazwa": "Czarni Ostrowite",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czarni_Ostrowite/wielkopolska_VI/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "3779",
+     "nazwa": "Teleszyna Przykona",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Teleszyna_Przykona/wielkopolska_VI/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "3768",
+     "nazwa": "Orzeł Grzegorzew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Grzegorzew/wielkopolska_VI/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "8767",
+     "nazwa": "Błękitni Psary Polskie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_Psary_Polskie/wielkopolska_VI/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "3785",
+     "nazwa": "Zjednoczeni Rychwał",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zjednoczeni_Rychwal/wielkopolska_VI/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "3656",
+     "nazwa": "GKS Sompolno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Sompolno/wielkopolska_VI/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "8100",
+     "nazwa": "Orły Zagórów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orly_Zagorow/wielkopolska_VI/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "3655",
+     "nazwa": "Błękitni Mąkolno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_Makolno/wielkopolska_VI/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "1480",
+     "nazwa": "Zieloni Koźminek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zieloni_Kozminek/wielkopolska_VI/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "3787",
+     "nazwa": "Strażak Licheń Stary",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Strazak_Lichen_Stary/wielkopolska_VI/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "3819",
+     "nazwa": "Korona/Pogoń Stawiszyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Pogon_Stawiszyn/wielkopolska_VI/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 105
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_I/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska I",
+   "etykieta": "wielkopolska I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7975",
+     "nazwa": "Piast Skic",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Skic/wielkopolska_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3626",
+     "nazwa": "Włókniarz Okonek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wlokniarz_Okonek/wielkopolska_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3719",
+     "nazwa": "Tarnovia Tarnówka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tarnovia_Tarnowka/wielkopolska_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "8451",
+     "nazwa": "Naprzód Stara Wiśniewka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Naprzod_Stara_Wisniewka/wielkopolska_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "3872",
+     "nazwa": "Błękitni Kuźnica Czarnkowska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_Kuznica_Czarnkowska/wielkopolska_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "3712",
+     "nazwa": "Zryw Sypniewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zryw_Sypniewo/wielkopolska_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "9163",
+     "nazwa": "Sparta II Złotów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_II_Zlotow/wielkopolska_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3721",
+     "nazwa": "Stella Białośliwie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Stella_Bialosliwie/wielkopolska_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3723",
+     "nazwa": "Błyskawica Nieżychowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blyskawica_Niezychowo/wielkopolska_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3735",
+     "nazwa": "KS Leżenica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Lezenica/wielkopolska_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "3716",
+     "nazwa": "Łobzonka Wyrzysk",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lobzonka_Wyrzysk/wielkopolska_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3717",
+     "nazwa": "Zjednoczeni Kaczory",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zjednoczeni_Kaczory/wielkopolska_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3725",
+     "nazwa": "Iskra Bądecz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Badecz/wielkopolska_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "7476",
+     "nazwa": "Iskra Czernice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Czernice/wielkopolska_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_II/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska II",
+   "etykieta": "wielkopolska II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 02 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9170",
+     "nazwa": "Sparta II Oborniki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_II_Oborniki/wielkopolska_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "6477",
+     "nazwa": "Nielba II Wągrowiec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Nielba_II_Wagrowiec/wielkopolska_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3733",
+     "nazwa": "Fortuna Wieleń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Fortuna_Wielen/wielkopolska_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "9511",
+     "nazwa": "Kamile Dobrojewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Kamile_Dobrojewo/wielkopolska_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "8078",
+     "nazwa": "Kłos II Budzyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Klos_II_Budzyn/wielkopolska_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6985",
+     "nazwa": "Golnica Ryczywół",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Golnica_Ryczywol/wielkopolska_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3687",
+     "nazwa": "Orkan Objezierze",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orkan_Objezierze/wielkopolska_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3839",
+     "nazwa": "Nałęcz Ostroróg",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Nalecz_Ostrorog/wielkopolska_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3739",
+     "nazwa": "Iskra Wyszyny",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Wyszyny/wielkopolska_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3736",
+     "nazwa": "Gryf Zofiowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gryf_Zofiowo/wielkopolska_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "9166",
+     "nazwa": "KS Rogoźno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Rogozno/wielkopolska_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3729",
+     "nazwa": "Radwan Lubasz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Radwan_Lubasz/wielkopolska_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3636",
+     "nazwa": "Orzeł Pęckowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Peckowo/wielkopolska_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3853",
+     "nazwa": "Orzeł Słopanowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Slopanowo/wielkopolska_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska III",
+   "etykieta": "wielkopolska III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 02 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 28 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3617",
+     "nazwa": "Las Puszczykowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Las_Puszczykowo/wielkopolska_III/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3828",
+     "nazwa": "Patria II Buk",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Patria_II_Buk/wielkopolska_III/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3692",
+     "nazwa": "Rokita Rokietnica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rokita_Rokietnica/wielkopolska_III/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "3579",
+     "nazwa": "Sokół Pniewy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Pniewy/wielkopolska_III/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "8770",
+     "nazwa": "Orły Komorniki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orly_Komorniki/wielkopolska_III/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "8769",
+     "nazwa": "Old Boys Sady/Pluton Przeźmierowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Old_Boys_Sady_Pluton_Przezmierowo/wielkopolska_III/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3862",
+     "nazwa": "Lotnik-1997 Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lotnik-1997_Poznan/wielkopolska_III/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3848",
+     "nazwa": "KS Kąsinowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Kasinowo/wielkopolska_III/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "8080",
+     "nazwa": "Huragan Podrzewie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Podrzewie/wielkopolska_III/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "9676",
+     "nazwa": "Okoń Skrzynki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Okon_Skrzynki/wielkopolska_III/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6834",
+     "nazwa": "LKS Baborówko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Baborowko/wielkopolska_III/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3709",
+     "nazwa": "Poznań FC",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Poznan_FC/wielkopolska_III/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3684",
+     "nazwa": "Czarni Kaźmierz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czarni_Kazmierz/wielkopolska_III/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "387",
+     "nazwa": "GKS Dopiewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Dopiewo/wielkopolska_III/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IV/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska IV",
+   "etykieta": "wielkopolska IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "13 sie - 16 sie",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "09 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 21 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9084",
+     "nazwa": "GES Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GES_Poznan/wielkopolska_IV/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "8471",
+     "nazwa": "Kotwica II Kórnik",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Kotwica_II_Kornik/wielkopolska_IV/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3616",
+     "nazwa": "TPS Winogrady",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/TPS_Winogrady/wielkopolska_IV/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "6801",
+     "nazwa": "Victoria II Września",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Victoria_II_Wrzesnia/wielkopolska_IV/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "7480",
+     "nazwa": "Polonia III Środa Wielkopolska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_III_Sroda_Wielkopolska/wielkopolska_IV/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6986",
+     "nazwa": "Piast Łubowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Lubowo/wielkopolska_IV/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3663",
+     "nazwa": "Płomień Nekla",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Plomien_Nekla/wielkopolska_IV/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "7970",
+     "nazwa": "Mieszko II Gniezno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Mieszko_II_Gniezno/wielkopolska_IV/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3861",
+     "nazwa": "Fara Pelikan Żydowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Fara_Pelikan_Zydowo/wielkopolska_IV/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "8474",
+     "nazwa": "Kosynier Sokołowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Kosynier_Sokolowo/wielkopolska_IV/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "8766",
+     "nazwa": "Meblorz II Swarzędz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Meblorz_II_Swarzedz/wielkopolska_IV/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "7716",
+     "nazwa": "WKS Owieczki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/WKS_Owieczki/wielkopolska_IV/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3576",
+     "nazwa": "Zjednoczeni Trzemeszno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zjednoczeni_Trzemeszno/wielkopolska_IV/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3705",
+     "nazwa": "Pogoń Książ Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pogon_Ksiaz_Wielkopolski/wielkopolska_IV/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_V",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_V/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska V",
+   "etykieta": "wielkopolska V",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3589",
+     "nazwa": "Grom Wolsztyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Wolsztyn/wielkopolska_V/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3673",
+     "nazwa": "Wicher Strzyżewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wicher_Strzyzewo/wielkopolska_V/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3833",
+     "nazwa": "Huragan Michorzewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Michorzewo/wielkopolska_V/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "3745",
+     "nazwa": "Znicz Obra",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Znicz_Obra/wielkopolska_V/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "3753",
+     "nazwa": "Gwiazda Siedlec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gwiazda_Siedlec/wielkopolska_V/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "8768",
+     "nazwa": "OSiR Lwówek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/OSiR_Lwowek/wielkopolska_V/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3680",
+     "nazwa": "SSG Kamieniec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/SSG_Kamieniec/wielkopolska_V/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3577",
+     "nazwa": "Płomień Przyprostynia",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Plomien_Przyprostynia/wielkopolska_V/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3889",
+     "nazwa": "Tęcza Tuchorza",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tecza_Tuchorza/wielkopolska_V/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3674",
+     "nazwa": "Huragan Łomnica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Lomnica/wielkopolska_V/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "3823",
+     "nazwa": "Ogrol Sielinko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Ogrol_Sielinko/wielkopolska_V/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3888",
+     "nazwa": "Błyskawica Jaromierz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blyskawica_Jaromierz/wielkopolska_V/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3892",
+     "nazwa": "Sokół-Orkan Chobienice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol-Orkan_Chobienice/wielkopolska_V/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3826",
+     "nazwa": "Błędno Nądnia",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Bledno_Nadnia/wielkopolska_V/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_VI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VI/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska VI",
+   "etykieta": "wielkopolska VI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 09 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "8774",
+     "nazwa": "Kania II Gostyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Kania_II_Gostyn/wielkopolska_VI/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "8422",
+     "nazwa": "Obra II Kościan",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Obra_II_Koscian/wielkopolska_VI/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3743",
+     "nazwa": "Promień Krzywiń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Promien_Krzywin/wielkopolska_VI/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "3649",
+     "nazwa": "Sokół Kaszczor",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Kaszczor/wielkopolska_VI/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "9587",
+     "nazwa": "Korona Czernina",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Czernina/wielkopolska_VI/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "3652",
+     "nazwa": "Zjednoczeni Pudliszki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zjednoczeni_Pudliszki/wielkopolska_VI/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3755",
+     "nazwa": "Sokół Chwałkowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Chwalkowo/wielkopolska_VI/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "8108",
+     "nazwa": "KS Spławie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Splawie/wielkopolska_VI/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3747",
+     "nazwa": "Grom Czacz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Czacz/wielkopolska_VI/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3754",
+     "nazwa": "Sarnowianka Sarnowa",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sarnowianka_Sarnowa/wielkopolska_VI/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "3741",
+     "nazwa": "Rywal Kurza Góra",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rywal_Kurza_Gora/wielkopolska_VI/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3761",
+     "nazwa": "GKS Krzemieniewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Krzemieniewo/wielkopolska_VI/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3896",
+     "nazwa": "Iskra Długie Stare",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Dlugie_Stare/wielkopolska_VI/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "8773",
+     "nazwa": "Sporting Przemęt",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sporting_Przemet/wielkopolska_VI/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_VII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VII/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska VII",
+   "etykieta": "wielkopolska VII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9015",
+     "nazwa": "Orzeł II Kawęczyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_II_Kaweczyn/wielkopolska_VII/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3786",
+     "nazwa": "Orlik Miłosław",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orlik_Miloslaw/wielkopolska_VII/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3654",
+     "nazwa": "Kasztelania Brudzew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Kasztelania_Brudzew/wielkopolska_VII/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "9135",
+     "nazwa": "Polonia II Golina",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Polonia_II_Golina/wielkopolska_VII/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "6817",
+     "nazwa": "Piast Grodziec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Grodziec/wielkopolska_VII/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "8478",
+     "nazwa": "Błękitni Helenów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_Helenow/wielkopolska_VII/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3668",
+     "nazwa": "Górnik Kłodawa",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gornik_Klodawa/wielkopolska_VII/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3770",
+     "nazwa": "Baszta Przedecz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Baszta_Przedecz/wielkopolska_VII/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3661",
+     "nazwa": "Warta Kramsk",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Kramsk/wielkopolska_VII/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3772",
+     "nazwa": "GKS Osiek Wielki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Osiek_Wielki/wielkopolska_VII/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "3774",
+     "nazwa": "Czarni Brzeźno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czarni_Brzezno/wielkopolska_VII/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3776",
+     "nazwa": "Nałęcz Babiak",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Nalecz_Babiak/wielkopolska_VII/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3773",
+     "nazwa": "Grom Malanów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Malanow/wielkopolska_VII/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3790",
+     "nazwa": "Warta Pyzdry",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Pyzdry/wielkopolska_VII/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_VIII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VIII/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska VIII",
+   "etykieta": "wielkopolska VIII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "21 sie - 23 sie",
+    "29 sie - 16 wrz",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3818",
+     "nazwa": "Raszkowianka Raszków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Raszkowianka_Raszkow/wielkopolska_VIII/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3812",
+     "nazwa": "Iskra Sieroszewice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Sieroszewice/wielkopolska_VIII/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3814",
+     "nazwa": "Victoria Skarszew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Victoria_Skarszew/wielkopolska_VIII/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "397",
+     "nazwa": "Calisia Kalisz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Calisia_Kalisz/wielkopolska_VIII/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "3933",
+     "nazwa": "Sokół Chwaliszew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Chwaliszew/wielkopolska_VIII/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6809",
+     "nazwa": "Gladiatorzy Pieruszyce",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gladiatorzy_Pieruszyce/wielkopolska_VIII/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3807",
+     "nazwa": "Prosna Kalisz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Prosna_Kalisz/wielkopolska_VIII/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "7965",
+     "nazwa": "Stal II Pleszew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Stal_II_Pleszew/wielkopolska_VIII/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3914",
+     "nazwa": "Czarni Wierzbno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czarni_Wierzbno/wielkopolska_VIII/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "367",
+     "nazwa": "Piast Kobylin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Kobylin/wielkopolska_VIII/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "7206",
+     "nazwa": "Dąbroczanka II Pępowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Dabroczanka_II_Pepowo/wielkopolska_VIII/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3810",
+     "nazwa": "GKS Żerków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Zerkow/wielkopolska_VIII/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3918",
+     "nazwa": "Sokoły Droszew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokoly_Droszew/wielkopolska_VIII/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "6475",
+     "nazwa": "Błękitni Chruszczyny",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_Chruszczyny/wielkopolska_VIII/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "wielkopolska_IX",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/",
+   "tytul": "Wielkopolskie | Klasa A | wielkopolska IX",
+   "etykieta": "wielkopolska IX",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "22 sie - 03 wrz",
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "08 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "30 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3795",
+     "nazwa": "Sokół Świba",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Swiba/wielkopolska_IX/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "7711",
+     "nazwa": "Dąb Dębnica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Dab_Debnica/wielkopolska_IX/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "1476",
+     "nazwa": "LZS Trzcinica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Trzcinica/wielkopolska_IX/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "3915",
+     "nazwa": "LZS Godziesze",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Godziesze/wielkopolska_IX/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "3816",
+     "nazwa": "Tarchalanka Tarchały Wielkie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tarchalanka_Tarchaly_Wielkie/wielkopolska_IX/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "1473",
+     "nazwa": "Pogoń Trębaczów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pogon_Trebaczow/wielkopolska_IX/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3903",
+     "nazwa": "LZS Mikorzyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Mikorzyn/wielkopolska_IX/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3801",
+     "nazwa": "LZS Czajków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Czajkow/wielkopolska_IX/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3808",
+     "nazwa": "Olimpia Brzeziny",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Olimpia_Brzeziny/wielkopolska_IX/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3794",
+     "nazwa": "Zefka Kobyla Góra",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zefka_Kobyla_Gora/wielkopolska_IX/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "3581",
+     "nazwa": "Orzeł Mroczeń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Mroczen/wielkopolska_IX/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3803",
+     "nazwa": "Victoria Laski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Victoria_Laski/wielkopolska_IX/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3913",
+     "nazwa": "Lilia Mikstat",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lilia_Mikstat/wielkopolska_IX/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "8101",
+     "nazwa": "Bonikowia Boników",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Bonikowia_Bonikow/wielkopolska_IX/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska I",
+   "etykieta": "wielkopolska I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3718",
+     "nazwa": "Jedność Zakrzewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Jednosc_Zakrzewo/wielkopolska_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3878",
+     "nazwa": "Legion Krępsko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Legion_Krepsko/wielkopolska_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3877",
+     "nazwa": "Piast Głubczyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Glubczyn/wielkopolska_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "8450",
+     "nazwa": "Iskra II Krajenka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_II_Krajenka/wielkopolska_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "3886",
+     "nazwa": "GTS Lipka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GTS_Lipka/wielkopolska_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "9510",
+     "nazwa": "KP III Piła",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KP_III_Pila/wielkopolska_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "9505",
+     "nazwa": "LZS Górzna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Gorzna/wielkopolska_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3885",
+     "nazwa": "Korona Dębno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Debno/wielkopolska_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3724",
+     "nazwa": "Krajna Sławianowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Krajna_Slawianowo/wielkopolska_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3884",
+     "nazwa": "Krajan Podróżna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Krajan_Podrozna/wielkopolska_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "9162",
+     "nazwa": "Tarnovia II Tarnówka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tarnovia_II_Tarnowka/wielkopolska_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "9164",
+     "nazwa": "Huragan Jastrowie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Jastrowie/wielkopolska_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "9506",
+     "nazwa": "Orzeł Stawnica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Stawnica/wielkopolska_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "9504",
+     "nazwa": "Piast Zalesie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Zalesie/wielkopolska_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_II/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska II",
+   "etykieta": "wielkopolska II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3875",
+     "nazwa": "Błyskawica Bronisławki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blyskawica_Bronislawki/wielkopolska_II/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "9633",
+     "nazwa": "Huragan Gościejewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Gosciejewo/wielkopolska_II/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "3732",
+     "nazwa": "Wenus Jędrzejewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wenus_Jedrzejewo/wielkopolska_II/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "6826",
+     "nazwa": "Noteć II Dziembowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Notec_II_Dziembowo/wielkopolska_II/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "3629",
+     "nazwa": "Sokół Damasławek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Damaslawek/wielkopolska_II/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "3731",
+     "nazwa": "Huragan Młynkowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_Mlynkowo/wielkopolska_II/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "3874",
+     "nazwa": "Sokół Gębice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Gebice/wielkopolska_II/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "9509",
+     "nazwa": "Orzeł II Osiek nad Notecią",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_II_Osiek_nad_Notecia/wielkopolska_II/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "3881",
+     "nazwa": "ZKS Zelgniewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/ZKS_Zelgniewo/wielkopolska_II/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "3714",
+     "nazwa": "Orkan Śmiłowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orkan_Smilowo/wielkopolska_II/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "7974",
+     "nazwa": "Leśnik II Margonin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lesnik_II_Margonin/wielkopolska_II/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "3871",
+     "nazwa": "Leśni Zawada",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lesni_Zawada/wielkopolska_II/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 64
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska III",
+   "etykieta": "wielkopolska III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "16 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 11 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7378",
+     "nazwa": "Noteć II Rosko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Notec_II_Rosko/wielkopolska_III/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "7971",
+     "nazwa": "LKS Piotrowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Piotrowo/wielkopolska_III/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "9245",
+     "nazwa": "AS Wronki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/AS_Wronki/wielkopolska_III/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "3604",
+     "nazwa": "Warta Sieraków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Sierakow/wielkopolska_III/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "9009",
+     "nazwa": "Śródmieście Wronki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Srodmiescie_Wronki/wielkopolska_III/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6828",
+     "nazwa": "Victoria Miały",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Victoria_Mialy/wielkopolska_III/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "9008",
+     "nazwa": "Górka Wronki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gorka_Wronki/wielkopolska_III/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "7381",
+     "nazwa": "Płomień Chrzypsko Wielkie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Plomien_Chrzypsko_Wielkie/wielkopolska_III/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "6829",
+     "nazwa": "Orzeł Gulcz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Gulcz/wielkopolska_III/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "7379",
+     "nazwa": "Orzeł II Pęckowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_II_Peckowo/wielkopolska_III/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6989",
+     "nazwa": "Grom Binino",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Binino/wielkopolska_III/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3737",
+     "nazwa": "Sokół Drawsko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Drawsko/wielkopolska_III/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3869",
+     "nazwa": "Tarzani Wrzeszczyna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tarzani_Wrzeszczyna/wielkopolska_III/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3694",
+     "nazwa": "Byki Obrowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Byki_Obrowo/wielkopolska_III/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska IV",
+   "etykieta": "wielkopolska IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3849",
+     "nazwa": "Odlew Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Odlew_Poznan/wielkopolska_IV/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3830",
+     "nazwa": "Sam Jastrzębsko Stare",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sam_Jastrzebsko_Stare/wielkopolska_IV/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3832",
+     "nazwa": "KS Sękowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Sekowo/wielkopolska_IV/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "9584",
+     "nazwa": "Obra II Zbąszyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Obra_II_Zbaszyn/wielkopolska_IV/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "3683",
+     "nazwa": "Dąb Bolewice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Dab_Bolewice/wielkopolska_IV/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "3689",
+     "nazwa": "KS Gaj Wielki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Gaj_Wielki/wielkopolska_IV/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3824",
+     "nazwa": "Borusja Boruja Kościelna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Borusja_Boruja_Koscielna/wielkopolska_IV/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3594",
+     "nazwa": "Sokół Duszniki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Duszniki/wielkopolska_IV/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3844",
+     "nazwa": "Sparta Brody",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Brody/wielkopolska_IV/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3837",
+     "nazwa": "Orzeł Łowyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Lowyn/wielkopolska_IV/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "9965",
+     "nazwa": "Sokół II Pniewy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_II_Pniewy/wielkopolska_IV/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3829",
+     "nazwa": "LZS Wąsowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Wasowo/wielkopolska_IV/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3678",
+     "nazwa": "Korona Bukowiec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Bukowiec/wielkopolska_IV/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3842",
+     "nazwa": "Grom Zębowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Zebowo/wielkopolska_IV/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 89
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_V",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska V",
+   "etykieta": "wielkopolska V",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9967",
+     "nazwa": "Poznańska 13 II Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Poznanska_13_II_Poznan/wielkopolska_V/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "9514",
+     "nazwa": "Skorpion Rożnowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Skorpion_Roznowo/wielkopolska_V/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "9168",
+     "nazwa": "Talenty Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Talenty_Poznan/wielkopolska_V/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "3690",
+     "nazwa": "Warta Obrzycko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Obrzycko/wielkopolska_V/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "9513",
+     "nazwa": "Olympique Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Olympique_Poznan/wielkopolska_V/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "9583",
+     "nazwa": "Poznań FC II",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Poznan_FC_II/wielkopolska_V/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "8414",
+     "nazwa": "Korona Zakrzewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Zakrzewo/wielkopolska_V/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "9581",
+     "nazwa": "Rokita II Rokietnica",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rokita_II_Rokietnica/wielkopolska_V/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "9010",
+     "nazwa": "Sparta Kluczewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Kluczewo/wielkopolska_V/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "7488",
+     "nazwa": "TPS II Winogrady Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/TPS_II_Winogrady_Poznan/wielkopolska_V/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "9580",
+     "nazwa": "Grom Gąsawy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Gasawy/wielkopolska_V/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "9966",
+     "nazwa": "LKS II Baborówko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_II_Baborowko/wielkopolska_V/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 65
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_VI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VI/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska VI",
+   "etykieta": "wielkopolska VI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 26 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3703",
+     "nazwa": "Maratończyk Brzeźno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Maratonczyk_Brzezno/wielkopolska_VI/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3706",
+     "nazwa": "LKS Kicin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Kicin/wielkopolska_VI/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "6832",
+     "nazwa": "KS Uchorowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Uchorowo/wielkopolska_VI/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "9522",
+     "nazwa": "Karamba Czerwonak",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Karamba_Czerwonak/wielkopolska_VI/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "7972",
+     "nazwa": "Huragan II Pobiedziska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Huragan_II_Pobiedziska/wielkopolska_VI/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "3620",
+     "nazwa": "Lechita Kłecko",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lechita_Klecko/wielkopolska_VI/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "7973",
+     "nazwa": "KS Fałkowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Falkowo/wielkopolska_VI/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3857",
+     "nazwa": "Jurand Koziegłowy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Jurand_Kozieglowy/wielkopolska_VI/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "8762",
+     "nazwa": "Wełna II Skoki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Welna_II_Skoki/wielkopolska_VI/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "9968",
+     "nazwa": "Wiara Lecha II/AZS UAM Poznań",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wiara_Lecha_II_AZS_UAM_Poznan/wielkopolska_VI/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "3868",
+     "nazwa": "GKS Gułtowy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Gultowy/wielkopolska_VI/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3615",
+     "nazwa": "KS Łopuchowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Lopuchowo/wielkopolska_VI/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "3863",
+     "nazwa": "Wełnianka Kiszkowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Welnianka_Kiszkowo/wielkopolska_VI/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3702",
+     "nazwa": "Czarni Czerniejewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czarni_Czerniejewo/wielkopolska_VI/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_VII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska VII",
+   "etykieta": "wielkopolska VII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9126",
+     "nazwa": "Pompa Team II Jarosławiec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pompa_Team_II_Jaroslawiec/wielkopolska_VII/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "9971",
+     "nazwa": "Sueños Dorados Kórnik",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sue__os_Dorados_Kornik/wielkopolska_VII/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "9970",
+     "nazwa": "Las II Puszczykowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Las_II_Puszczykowo/wielkopolska_VII/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "3825",
+     "nazwa": "Avia II Kamionki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Avia_II_Kamionki/wielkopolska_VII/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "9219",
+     "nazwa": "AP Grom Plewiska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/AP_Grom_Plewiska/wielkopolska_VII/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "9969",
+     "nazwa": "Wielkopolska II Komorniki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wielkopolska_II_Komorniki/wielkopolska_VII/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "9127",
+     "nazwa": "Tornado Trzebaw",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tornado_Trzebaw/wielkopolska_VII/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "8087",
+     "nazwa": "Stella II Luboń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Stella_II_Lubon/wielkopolska_VII/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "7485",
+     "nazwa": "Lipno II Stęszew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lipno_II_Steszew/wielkopolska_VII/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "3843",
+     "nazwa": "Orły Plewiska",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orly_Plewiska/wielkopolska_VII/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "9972",
+     "nazwa": "Future Puszczykowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Future_Puszczykowo/wielkopolska_VII/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "3670",
+     "nazwa": "LZS Wronczyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Wronczyn/wielkopolska_VII/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_VIII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VIII/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska VIII",
+   "etykieta": "wielkopolska VIII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3750",
+     "nazwa": "Sokół Włoszakowice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Wloszakowice/wielkopolska_VIII/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "3740",
+     "nazwa": "Dąb Boguszyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Dab_Boguszyn/wielkopolska_VIII/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "3821",
+     "nazwa": "Orzeł Rostarzewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Rostarzewo/wielkopolska_VIII/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "3752",
+     "nazwa": "Rywal-Klon Mochy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rywal-Klon_Mochy/wielkopolska_VIII/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "3827",
+     "nazwa": "Piast Jabłonna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Jablonna/wielkopolska_VIII/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "3887",
+     "nazwa": "Leśnik Świętno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lesnik_Swietno/wielkopolska_VIII/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "3748",
+     "nazwa": "Sokół Wroniawy",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sokol_Wroniawy/wielkopolska_VIII/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "3681",
+     "nazwa": "Pieczarka Wielichowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pieczarka_Wielichowo/wielkopolska_VIII/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "9130",
+     "nazwa": "Orzeł Belęcin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Belecin/wielkopolska_VIII/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "7474",
+     "nazwa": "Brenewia II Wijewo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Brenewia_II_Wijewo/wielkopolska_VIII/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "9014",
+     "nazwa": "Helios II Bucz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Helios_II_Bucz/wielkopolska_VIII/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "3890",
+     "nazwa": "Czantoria Gościeszyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czantoria_Goscieszyn/wielkopolska_VIII/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_IX",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IX/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska IX",
+   "etykieta": "wielkopolska IX",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "16 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "09 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7205",
+     "nazwa": "Piast Poniec",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Piast_Poniec/wielkopolska_IX/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "8106",
+     "nazwa": "Korona II Wilkowice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_II_Wilkowice/wielkopolska_IX/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "8109",
+     "nazwa": "Amicus Mórka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Amicus_Morka/wielkopolska_IX/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "3762",
+     "nazwa": "Kormoran Święciechowa",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Kormoran_Swieciechowa/wielkopolska_IX/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "6821",
+     "nazwa": "Rydzyniak II Rydzyna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rydzyniak_II_Rydzyna/wielkopolska_IX/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "9974",
+     "nazwa": "As Czempiń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/As_Czempin/wielkopolska_IX/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "7172",
+     "nazwa": "PKS II Racot",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/PKS_II_Racot/wielkopolska_IX/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "9131",
+     "nazwa": "Orzeł Lipno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Lipno/wielkopolska_IX/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "9585",
+     "nazwa": "Kłos Garzyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Klos_Garzyn/wielkopolska_IX/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "8103",
+     "nazwa": "Promień II Krzywiń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Promien_II_Krzywin/wielkopolska_IX/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "3651",
+     "nazwa": "Olimpia Stary Lubosz",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Olimpia_Stary_Lubosz/wielkopolska_IX/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "9973",
+     "nazwa": "Tęcza/Osa II Osieczna",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tecza_Osa_II_Osieczna/wielkopolska_IX/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "9335",
+     "nazwa": "Iskra Wonieść",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Iskra_Woniesc/wielkopolska_IX/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 78
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_X",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_X/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska X",
+   "etykieta": "wielkopolska X",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "19 wrz - 23 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "16 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3641",
+     "nazwa": "Sparta Miejska Górka",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Miejska_Gorka/wielkopolska_X/",
+     "poz": 1,
+     "mecze": 10
+    },
+    {
+     "id": "3593",
+     "nazwa": "Jarota II Jarocin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Jarota_II_Jarocin/wielkopolska_X/",
+     "poz": 2,
+     "mecze": 10
+    },
+    {
+     "id": "6476",
+     "nazwa": "Grom Golina",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Golina/wielkopolska_X/",
+     "poz": 3,
+     "mecze": 10
+    },
+    {
+     "id": "9338",
+     "nazwa": "LUKS Szkaradowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LUKS_Szkaradowo/wielkopolska_X/",
+     "poz": 4,
+     "mecze": 10
+    },
+    {
+     "id": "9976",
+     "nazwa": "LZS Dębno Polskie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Debno_Polskie/wielkopolska_X/",
+     "poz": 5,
+     "mecze": 10
+    },
+    {
+     "id": "9975",
+     "nazwa": "Lampart Gostyń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Lampart_Gostyn/wielkopolska_X/",
+     "poz": 6,
+     "mecze": 10
+    },
+    {
+     "id": "3809",
+     "nazwa": "CKS Zduny",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/CKS_Zduny/wielkopolska_X/",
+     "poz": 7,
+     "mecze": 10
+    },
+    {
+     "id": "9136",
+     "nazwa": "Astra II Krotoszyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Astra_II_Krotoszyn/wielkopolska_X/",
+     "poz": 8,
+     "mecze": 10
+    },
+    {
+     "id": "3760",
+     "nazwa": "Awdaniec Pakosław",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Awdaniec_Pakoslaw/wielkopolska_X/",
+     "poz": 9,
+     "mecze": 10
+    },
+    {
+     "id": "7968",
+     "nazwa": "Wisła II Borek Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wisla_II_Borek_Wielkopolski/wielkopolska_X/",
+     "poz": 10,
+     "mecze": 10
+    },
+    {
+     "id": "3767",
+     "nazwa": "Grom Czeluścin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Grom_Czeluscin/wielkopolska_X/",
+     "poz": 11,
+     "mecze": 10
+    }
+   ],
+   "liczba": 11,
+   "mecze": 55
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_XI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XI/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska XI",
+   "etykieta": "wielkopolska XI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 25 sie",
+    "27 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3780",
+     "nazwa": "Sparta Orzechowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Orzechowo/wielkopolska_XI/",
+     "poz": 1,
+     "mecze": 10
+    },
+    {
+     "id": "8439",
+     "nazwa": "Zjednoczeni Września",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zjednoczeni_Wrzesnia/wielkopolska_XI/",
+     "poz": 2,
+     "mecze": 10
+    },
+    {
+     "id": "3657",
+     "nazwa": "Hetman Orchowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Hetman_Orchowo/wielkopolska_XI/",
+     "poz": 3,
+     "mecze": 10
+    },
+    {
+     "id": "3611",
+     "nazwa": "Pelikan Niechanowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Pelikan_Niechanowo/wielkopolska_XI/",
+     "poz": 4,
+     "mecze": 10
+    },
+    {
+     "id": "9588",
+     "nazwa": "Błękitni II Psary Polskie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_II_Psary_Polskie/wielkopolska_XI/",
+     "poz": 5,
+     "mecze": 10
+    },
+    {
+     "id": "3608",
+     "nazwa": "Vitcovia Witkowo",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Vitcovia_Witkowo/wielkopolska_XI/",
+     "poz": 6,
+     "mecze": 10
+    },
+    {
+     "id": "3784",
+     "nazwa": "Warta Rumin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Warta_Rumin/wielkopolska_XI/",
+     "poz": 7,
+     "mecze": 10
+    },
+    {
+     "id": "9978",
+     "nazwa": "Orły II Zagórów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orly_II_Zagorow/wielkopolska_XI/",
+     "poz": 8,
+     "mecze": 10
+    },
+    {
+     "id": "6802",
+     "nazwa": "GKS Rzgów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Rzgow/wielkopolska_XI/",
+     "poz": 9,
+     "mecze": 10
+    },
+    {
+     "id": "9134",
+     "nazwa": "Orion Skulsk",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orion_Skulsk/wielkopolska_XI/",
+     "poz": 10,
+     "mecze": 10
+    },
+    {
+     "id": "9977",
+     "nazwa": "MKS Ślesin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/MKS_Slesin/wielkopolska_XI/",
+     "poz": 11,
+     "mecze": 10
+    }
+   ],
+   "liczba": 11,
+   "mecze": 54
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_XII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska XII",
+   "etykieta": "wielkopolska XII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "31 paź - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3665",
+     "nazwa": "Sparta Konin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Konin/wielkopolska_XII/",
+     "poz": 1,
+     "mecze": 10
+    },
+    {
+     "id": "9980",
+     "nazwa": "KS Dąbie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Dabie/wielkopolska_XII/",
+     "poz": 2,
+     "mecze": 10
+    },
+    {
+     "id": "3669",
+     "nazwa": "Wicher Dobra",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wicher_Dobra/wielkopolska_XII/",
+     "poz": 3,
+     "mecze": 10
+    },
+    {
+     "id": "7170",
+     "nazwa": "Straszkovia Straszków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Straszkovia_Straszkow/wielkopolska_XII/",
+     "poz": 4,
+     "mecze": 10
+    },
+    {
+     "id": "9979",
+     "nazwa": "Tur 1921 II Turek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Tur_1921_II_Turek/wielkopolska_XII/",
+     "poz": 5,
+     "mecze": 10
+    },
+    {
+     "id": "6818",
+     "nazwa": "KS Mostki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Mostki/wielkopolska_XII/",
+     "poz": 6,
+     "mecze": 10
+    },
+    {
+     "id": "3775",
+     "nazwa": "Górnik Wierzbinek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gornik_Wierzbinek/wielkopolska_XII/",
+     "poz": 7,
+     "mecze": 10
+    },
+    {
+     "id": "3777",
+     "nazwa": "Sparta Barłogi",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sparta_Barlogi/wielkopolska_XII/",
+     "poz": 8,
+     "mecze": 10
+    },
+    {
+     "id": "6820",
+     "nazwa": "GKS Osiek Łuczywno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/GKS_Osiek_Luczywno/wielkopolska_XII/",
+     "poz": 9,
+     "mecze": 10
+    },
+    {
+     "id": "9559",
+     "nazwa": "Igliczna Cisew",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Igliczna_Cisew/wielkopolska_XII/",
+     "poz": 10,
+     "mecze": 10
+    },
+    {
+     "id": "8771",
+     "nazwa": "Czarni II Brzeźno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Czarni_II_Brzezno/wielkopolska_XII/",
+     "poz": 11,
+     "mecze": 10
+    }
+   ],
+   "liczba": 11,
+   "mecze": 55
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_XIII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIII/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska XIII",
+   "etykieta": "wielkopolska XIII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "21 sie - 23 sie",
+    "30 sie",
+    "02 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "31 paź - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9981",
+     "nazwa": "Unia Blizanów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Unia_Blizanow/wielkopolska_XIII/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "6812",
+     "nazwa": "RKS Radliczyce",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/RKS_Radliczyce/wielkopolska_XIII/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "3924",
+     "nazwa": "Szczyt Szczytniki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Szczyt_Szczytniki/wielkopolska_XIII/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "3939",
+     "nazwa": "Prosna Chocz-Kwileń",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Prosna_Chocz-Kwilen/wielkopolska_XIII/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "3930",
+     "nazwa": "Korona Chełmce",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Korona_Chelmce/wielkopolska_XIII/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "3929",
+     "nazwa": "Dragon Dzierzbin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Dragon_Dzierzbin/wielkopolska_XIII/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "3815",
+     "nazwa": "Liskowiak Lisków",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Liskowiak_Liskow/wielkopolska_XIII/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "3813",
+     "nazwa": "Błękitni/Sparta Kotlin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blekitni_Sparta_Kotlin/wielkopolska_XIII/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "3926",
+     "nazwa": "Wicher Mycielin",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wicher_Mycielin/wielkopolska_XIII/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "9016",
+     "nazwa": "Zieloni II Koźminek",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zieloni_II_Kozminek/wielkopolska_XIII/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "6810",
+     "nazwa": "KS Kamień",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/KS_Kamien/wielkopolska_XIII/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "1474",
+     "nazwa": "Żaki Taczanów",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zaki_Taczanow/wielkopolska_XIII/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "wielkopolska_XIV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/",
+   "tytul": "Wielkopolskie | Klasa B | wielkopolska XIV",
+   "etykieta": "wielkopolska XIV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "17 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 31 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3792",
+     "nazwa": "LKS Czarnylas",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Czarnylas/wielkopolska_XIV/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3942",
+     "nazwa": "Błysk Daniszyn",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blysk_Daniszyn/wielkopolska_XIV/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3921",
+     "nazwa": "LKS Gorzyce Małe",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LKS_Gorzyce_Male/wielkopolska_XIV/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "3805",
+     "nazwa": "LZS Siedlików",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/LZS_Siedlikow/wielkopolska_XIV/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "3905",
+     "nazwa": "Zryw Kierzno",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zryw_Kierzno/wielkopolska_XIV/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "3934",
+     "nazwa": "Zawisza Sośnie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Zawisza_Sosnie/wielkopolska_XIV/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "1472",
+     "nazwa": "Gorzyczanka Gorzyce Wielkie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Gorzyczanka_Gorzyce_Wielkie/wielkopolska_XIV/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1471",
+     "nazwa": "Barycz Janków Przygodzki",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Barycz_Jankow_Przygodzki/wielkopolska_XIV/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "9982",
+     "nazwa": "OKS II Ostrów Wielkopolski",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/OKS_II_Ostrow_Wielkopolski/wielkopolska_XIV/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "3922",
+     "nazwa": "Orzeł Wysocko Wielkie",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Orzel_Wysocko_Wielkie/wielkopolska_XIV/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "3935",
+     "nazwa": "Sulimirczyk Sulmierzyce",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Sulimirczyk_Sulmierzyce/wielkopolska_XIV/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "3910",
+     "nazwa": "Wielkopolanin Siemianice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Wielkopolanin_Siemianice/wielkopolska_XIV/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "9592",
+     "nazwa": "Błyskawica Szczurawice",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Blyskawica_Szczurawice/wielkopolska_XIV/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "8778",
+     "nazwa": "Rzemieślnik Mąkoszyce",
+     "href": "/druzyna/Pilka_Nozna/Wielkopolskie/Rzemieslnik_Makoszyce/wielkopolska_XIV/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  }
+ ],
+ "puchary": [
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "Wielkopolski_ZPN",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Puchar_Polski/Wielkopolski_ZPN/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [],
+   "terminy": []
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Kalisz",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Puchar_Polski/OZPN_Kalisz/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "1/16 finału",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "01 sie - 02 sie",
+    "07 sie - 09 sie",
+    "25 sie - 27 sie",
+    "09 wrz",
+    "23 wrz - 30 wrz",
+    "07 paź",
+    "21 paź",
+    "11 lis"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Konin",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Puchar_Polski/OZPN_Konin/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "1/16 finału",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "01 sie - 09 sie",
+    "01 wrz - 09 wrz",
+    "23 wrz - 30 wrz",
+    "07 paź",
+    "21 paź",
+    "11 lis"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Leszno",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Puchar_Polski/OZPN_Leszno/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "1/16 finału",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "26 lip - 02 sie",
+    "08 sie - 09 sie",
+    "02 wrz - 10 wrz",
+    "23 wrz - 24 wrz",
+    "07 paź",
+    "21 paź",
+    "11 lis"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Pila",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Puchar_Polski/OZPN_Pila/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "1/16 finału",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "01 sie - 02 sie",
+    "08 sie",
+    "09 wrz",
+    "22 wrz - 23 wrz",
+    "07 paź",
+    "21 paź",
+    "11 lis"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Poznan",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Puchar_Polski/OZPN_Poznan/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "1/32 finału",
+    "1/16 finału",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "30 lip - 02 sie",
+    "05 sie - 19 sie",
+    "25 sie - 02 wrz",
+    "08 wrz - 17 wrz",
+    "22 wrz - 23 wrz",
+    "07 paź - 14 paź",
+    "21 paź",
+    "11 lis"
+   ]
+  }
+ ]
+}

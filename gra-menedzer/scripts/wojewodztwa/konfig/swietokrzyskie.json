@@ -10,8 +10,13 @@
   "kod": "SWK",
   "region": "swietokrzyskie",
   "najnizsza": "klasa B",
-  "barwyWoj": ["#1f5aa6", "#f2c200"],
-  "wikiKategorie": ["Kategoria:Kluby piłkarskie w województwie świętokrzyskim"],
+  "barwyWoj": [
+    "#1f5aa6",
+    "#f2c200"
+  ],
+  "wikiKategorie": [
+    "Kategoria:Kluby piłkarskie w województwie świętokrzyskim"
+  ],
   "zrodlaOpis": "Regulaminy: Regulamin PP ŚZPN 2025/26 (projekt 28.07.2025, szpnkielce.pl), komunikat WG ŚZPN nr 24/2024-25 (baraże o okręgówkę); regulamin rozgrywek 2026/27 opublikowany tylko przez skracacz tiny.pl (Cloudflare 403) — niedostępny.",
   "nazwyOficjalne": {
     "IV": "KEEZA 4 Liga Świętokrzyska",
@@ -22,34 +27,142 @@
     "B": "Świętokrzyska KEEZA Klasa B ({et})"
   },
   "zpn": {
-    "mian": "Świętokrzyski ZPN", "dop": "Świętokrzyskiego ZPN", "skrot": "ŚZPN", "przymiotnik": "Świętokrzyska", "pucharKrotki": "Puchar Polski na szczeblu ŚZPN",
-    "okregi": ["Kielce", "Sandomierz"],
-    "mlodziezowcy": { "IV": 1, "OKR": 1, "A": 0, "B": 0 },
-    "spozaUE": { "IV": 1, "OKR": 1, "A": 1, "B": 1 },
-    "zmiany": { "IV": 5, "OKR": 5, "A": 5, "B": 5 },
-    "dogrywkaPuchar": "final", "dogrywkaBaraz": true,
+    "mian": "Świętokrzyski ZPN",
+    "dop": "Świętokrzyskiego ZPN",
+    "skrot": "ŚZPN",
+    "przymiotnik": "Świętokrzyska",
+    "pucharKrotki": "Puchar Polski na szczeblu ŚZPN",
+    "okregi": [
+      "Kielce",
+      "Sandomierz"
+    ],
+    "mlodziezowcy": {
+      "IV": 1,
+      "OKR": 1,
+      "A": 0,
+      "B": 0
+    },
+    "spozaUE": {
+      "IV": 1,
+      "OKR": 1,
+      "A": 1,
+      "B": 1
+    },
+    "zmiany": {
+      "IV": 5,
+      "OKR": 5,
+      "A": 5,
+      "B": 5
+    },
+    "dogrywkaPuchar": "final",
+    "dogrywkaBaraz": true,
     "zrodlo": "ŚZPN: puchar — regulamin PP ŚZPN 2025/26 §5 (obowiązkowo III/IV liga i okręgowa, 1 zawodnik spoza UE na boisku, bez obowiązku młodzieżowca), §10 (do półfinałów od razu karne, finał — dogrywka); baraże o okręgówkę — kom. 24/2024-25 (dogrywka i karne, 5 zmian, 1 młodzieżowiec). Młodzieżowcy/zmiany/spoza UE w lidze 2026/27 — PRZYJĘTO wg baraży 2024/25 (regulamin 2026/27 niedostępny)."
   },
   "reguly": {
-    "IV>OKR": { "awans": 1, "spadekMin": 3, "opis": "Mistrz Świętokrzyskiej Klasy Okręgowej awansuje do KEEZA 4 Ligi (jedna grupa okręgowa); liczba spadkowiczów zależna od spadków z III ligi gr. IV (regulamin 2026/27 niedostępny)." },
-    "OKR>A": { "awans": 1, "spadekMin": 3, "opis": "Mistrzowie 3 grup klasy A awansują; drużyny z kolejnych miejsc grają baraż (półfinały i finał, remis → dogrywka i karne) o 1 miejsce w okręgówce (kom. WG ŚZPN 24/2024-25).", "baraz": { "od": 2, "do": 2, "format": "turniej", "dogrywka": true, "uczestnikow": 4, "awansuje": 1 } },
-    "A>B": { "awans": 1, "spadekMin": 2, "opis": "Mistrz grupy klasy B awansuje do klasy A swojego podokręgu (Kielce / Sandomierz); spadek z klasy A zmienny." }
+    "IV>OKR": {
+      "awans": 1,
+      "spadekMin": 3,
+      "opis": "Mistrz Świętokrzyskiej Klasy Okręgowej awansuje do KEEZA 4 Ligi (jedna grupa okręgowa); liczba spadkowiczów zależna od spadków z III ligi gr. IV (regulamin 2026/27 niedostępny)."
+    },
+    "OKR>A": {
+      "awans": 1,
+      "spadekMin": 3,
+      "opis": "Mistrzowie 3 grup klasy A awansują; drużyny z kolejnych miejsc grają baraż (półfinały i finał, remis → dogrywka i karne) o 1 miejsce w okręgówce (kom. WG ŚZPN 24/2024-25).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "turniej",
+        "dogrywka": true,
+        "uczestnikow": 4,
+        "awansuje": 1
+      }
+    },
+    "A>B": {
+      "awans": 1,
+      "spadekMin": 2,
+      "opis": "Mistrz grupy klasy B awansuje do klasy A swojego podokręgu (Kielce / Sandomierz); spadek z klasy A zmienny."
+    }
   },
   "regulyOpis": [
     "Awanse/spadki: IV liga 1. → III liga gr. IV (uchwała PZPN VI/85, baraż wicemistrzów); okręgowa 1. → IV liga; klasa A: mistrzowie 3 grup + baraż",
     "(półfinały i finał, dogrywka) o okręgówkę — kom. WG ŚZPN 24/2024-25; klasa B: mistrzowie grup. Regulamin 2026/27 niedostępny (tiny.pl → Cloudflare 403)."
   ],
-  "wymiana": [3, 3, 2, 2, 2, 2, 1],
+  "wymiana": [
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    1
+  ],
   "pp": {
-    "obow": ["III", "IV", "OKR"], "dobr": ["A", "B"], "nz": true, "etapI": "woj", "rozmiarII": 16,
-    "warstwy": [["NZ", "B"], ["A"], ["OKR"], ["IV", "III"]], "rundyII": ["1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"],
-    "dogI": false, "dogIIod": 3, "nazwaEtapuI": "rundy I–IV (drabinka wojewódzka)", "zmiany": 5,
+    "obow": [
+      "III",
+      "IV",
+      "OKR"
+    ],
+    "dobr": [
+      "A",
+      "B"
+    ],
+    "nz": true,
+    "etapI": "woj",
+    "rozmiarII": 16,
+    "warstwy": [
+      [
+        "NZ",
+        "B"
+      ],
+      [
+        "A"
+      ],
+      [
+        "OKR"
+      ],
+      [
+        "IV",
+        "III"
+      ]
+    ],
+    "rundyII": [
+      "1/8 finału",
+      "Ćwierćfinał",
+      "Półfinał",
+      "Finał"
+    ],
+    "dogI": false,
+    "dogIIod": 3,
+    "nazwaEtapuI": "rundy I–IV (drabinka wojewódzka)",
+    "zmiany": 5,
     "zrodlo": "Regulamin PP ŚZPN 2025/26 (projekt z 28.07.2025) §5–§10; rundy I–IV wg terminarza regiowyniki.pl 2026/27"
   },
-  "zmianyTab": { "IV": 5, "OKR": 5, "A": 5, "B": 5, "zrodlo": "ŚZPN — przyjęto 5 (jak w barażach 2024/25, kom. 24/2024-25); regulamin 2026/27 niedostępny" },
-  "zmianyPuchar": { "limit": 5, "dogr": 0, "zrodlo": "Regulamin PP ŚZPN 2025/26 — przyjęto 5 zmian" },
-  "media": { "gazeta": "Echo Dnia", "tv": "TVP3 Kielce", "radio": "Radio Kielce", "portal": "echodnia.eu" },
-  "branze": ["kamieniołom", "cementownia", "zakład wapienniczy", "sad owocowy", "uzdrowisko", "odlewnia"],
+  "zmianyTab": {
+    "IV": 5,
+    "OKR": 5,
+    "A": 5,
+    "B": 5,
+    "zrodlo": "ŚZPN — przyjęto 5 (jak w barażach 2024/25, kom. 24/2024-25); regulamin 2026/27 niedostępny"
+  },
+  "zmianyPuchar": {
+    "limit": 5,
+    "dogr": 0,
+    "zrodlo": "Regulamin PP ŚZPN 2025/26 — przyjęto 5 zmian"
+  },
+  "media": {
+    "gazeta": "Echo Dnia",
+    "tv": "TVP3 Kielce",
+    "radio": "Radio Kielce",
+    "portal": "echodnia.eu"
+  },
+  "branze": [
+    "kamieniołom",
+    "cementownia",
+    "zakład wapienniczy",
+    "sad owocowy",
+    "uzdrowisko",
+    "odlewnia"
+  ],
   "braki": [
     "Regulamin rozgrywek ŚZPN 2026/27 (młodzieżowiec, zmiany, limit spoza UE, dokładne spadki) — niedostępny bez obchodzenia Cloudflare; wartości przyjęte i opisane w zpn.zrodlo.",
     "Strona szpnkielce.pl wyświetla wyzwanie anty-botowe — użyto tylko bezpośrednich plików PDF i publicznego API wpisów WordPress.",

@@ -1102,5 +1102,669 @@
   "wymiary": "? x ?",
   "oswietlenie": "",
   "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1630/informacje/Stadion_LKS_Czarni/"
+ },
+ "145": {
+  "miejscowosc": "Łowicz",
+  "ulica": "Starzyńskiego 6/8",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/145/informacje/Stadion_KS_Pelikan/"
+ },
+ "2037": {
+  "miejscowosc": "Jamno",
+  "ulica": "71",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2037/informacje/Boisko_SKF_Naprzod/"
+ },
+ "2149": {
+  "miejscowosc": "Pniewo",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2149/informacje/Boisko_GKS_Bedlno/"
+ },
+ "2147": {
+  "miejscowosc": "Placencja",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2147/informacje/Boisko_LKS_Dar/"
+ },
+ "2042": {
+  "miejscowosc": "Łódź",
+  "ulica": "Grabińska 3b",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2042/informacje/Stadion_KS_Nowosolna/"
+ },
+ "2242": {
+  "miejscowosc": "Żychlin",
+  "ulica": "Waryńskiego 4",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2242/informacje/Stadion_Miejski/"
+ },
+ "2153": {
+  "miejscowosc": "Bednary",
+  "ulica": "Szkolna -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2153/informacje/Boisko_LKS_Czarni/"
+ },
+ "2157": {
+  "miejscowosc": "Bielawy",
+  "ulica": "Parzew -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2157/informacje/Boisko_Gminne/"
+ },
+ "2118": {
+  "miejscowosc": "Dmosin",
+  "ulica": "Dmosin Drugi 92",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2118/informacje/Boisko_LZS_Blekitni/"
+ },
+ "2145": {
+  "miejscowosc": "Wołucza",
+  "ulica": "14",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2145/informacje/Boisko_GLKS_Wolucza/"
+ },
+ "2038": {
+  "miejscowosc": "Maków",
+  "ulica": "Akacjowa 2",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2038/informacje/Boisko_LZS_Macovia/"
+ },
+ "596": {
+  "miejscowosc": "Biała Rawska",
+  "ulica": "Polna 40",
+  "pojemnosc": 200,
+  "wymiary": "100 x 7",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/596/informacje/Boisko_MGKS_Bialka/"
+ },
+ "2159": {
+  "miejscowosc": "Słupia",
+  "ulica": "53",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2159/informacje/Boisko_KS_Olympic/"
+ },
+ "1829": {
+  "miejscowosc": "Jeżów",
+  "ulica": "Kaczeńcowa 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1829/informacje/Stadion_GLKS_Olimpia/"
+ },
+ "1783": {
+  "miejscowosc": "Konopnica",
+  "ulica": "46a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1783/informacje/Boisko_KS_Sobpol/"
+ },
+ "1103": {
+  "miejscowosc": "Sierakowice Lewe",
+  "ulica": "",
+  "pojemnosc": 400,
+  "wymiary": "100 x 64",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1103/informacje/Boisko_GLKS_Sierakowianka/"
+ },
+ "2158": {
+  "miejscowosc": "Głuchów",
+  "ulica": "Sportowa 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2158/informacje/Boisko_GKS_Gluchow/"
+ },
+ "2298": {
+  "miejscowosc": "Regnów",
+  "ulica": "95",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2298/informacje/Boisko_LKS_Sokol/"
+ },
+ "2155": {
+  "miejscowosc": "Godzianów",
+  "ulica": "Malownicza -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2155/informacje/Stadion_Gminny/"
+ },
+ "2151": {
+  "miejscowosc": "Mokra Prawa",
+  "ulica": "56c",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2151/informacje/Boisko_LKS_Jutrzenka/"
+ },
+ "1982": {
+  "miejscowosc": "Łęczyca",
+  "ulica": "Kaliska 15",
+  "pojemnosc": 1000,
+  "wymiary": "105 x 65",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1982/informacje/Stadion_Miejski/"
+ },
+ "1965": {
+  "miejscowosc": "Śliwniki",
+  "ulica": "15a",
+  "pojemnosc": 0,
+  "wymiary": "96 x 68",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1965/informacje/Stadion_LKS_Zryw/"
+ },
+ "1983": {
+  "miejscowosc": "Piątek",
+  "ulica": "Szkolna 1",
+  "pojemnosc": 500,
+  "wymiary": "95 x 65",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1983/informacje/Stadion_LKS_Malina/"
+ },
+ "1959": {
+  "miejscowosc": "Szczawin",
+  "ulica": "Kościelna -",
+  "pojemnosc": 50,
+  "wymiary": "90 x 53",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1959/informacje/Boisko_LKS_Start/"
+ },
+ "3079": {
+  "miejscowosc": "Góra Świętej Małgorzaty",
+  "ulica": "42a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/3079/informacje/Kompleks_Sportowy/"
+ },
+ "2473": {
+  "miejscowosc": "Świnice Warckie",
+  "ulica": "Spółdzielców 10",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2473/informacje/Boisko_LKS_Swinice_Warckie/"
+ },
+ "1966": {
+  "miejscowosc": "Grabów",
+  "ulica": "Dąbska 4a",
+  "pojemnosc": 200,
+  "wymiary": "100 x 53",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1966/informacje/Stadion_LKS_Victoria/"
+ },
+ "1980": {
+  "miejscowosc": "Powodów Trzeci",
+  "ulica": "6",
+  "pojemnosc": 0,
+  "wymiary": "100 x 6",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1980/informacje/Boisko_KS_Grom/"
+ },
+ "5442": {
+  "miejscowosc": "Dąbrówka-Sowice",
+  "ulica": "Ogrodowa 32",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/5442/informacje/Boisko_Dabrowka_Sowice/"
+ },
+ "2160": {
+  "miejscowosc": "Byszew",
+  "ulica": "49",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2160/informacje/Boisko_GKS_Byszew/"
+ },
+ "3182": {
+  "miejscowosc": "Cedrowice",
+  "ulica": "36",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/3182/informacje/Boisko/"
+ },
+ "5445": {
+  "miejscowosc": "Łódź",
+  "ulica": "Milionowa 12",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/5445/informacje/Boisko_sportowe_NER/"
+ },
+ "1977": {
+  "miejscowosc": "Lutomiersk",
+  "ulica": "Mickiewicza 4",
+  "pojemnosc": 500,
+  "wymiary": "108 x 63",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1977/informacje/Stadion_Lekkoatletyczny_z_Kompleksem_Boisk_Sportowych/"
+ },
+ "2313": {
+  "miejscowosc": "Łódź",
+  "ulica": "Rokicińska 450",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2313/informacje/Boisko_LKS_Polonia_Andrzejow/"
+ },
+ "2928": {
+  "miejscowosc": "Lipka",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2928/informacje/Boisko_pilkarskie/"
+ },
+ "2920": {
+  "miejscowosc": "Rokiciny",
+  "ulica": "Tomaszowska 9",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2920/informacje/Boisko_LKS_Polonia/"
+ },
+ "2919": {
+  "miejscowosc": "Przygłów",
+  "ulica": "Topolowa 45",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2919/informacje/Boisko_LKS_Luciaza/"
+ },
+ "2309": {
+  "miejscowosc": "Baby",
+  "ulica": "Sportowa 42/44",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2309/informacje/Boisko_LKS_Pionier/"
+ },
+ "2923": {
+  "miejscowosc": "Budziszewice",
+  "ulica": "Józefów Stary -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2923/informacje/Boisko_KS_Zjednoczeni/"
+ },
+ "2221": {
+  "miejscowosc": "Czarnocin",
+  "ulica": "Juliusza Poniatowskiego 5c",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2221/informacje/Boisko_LKS_Czarnocin/"
+ },
+ "2310": {
+  "miejscowosc": "Janków",
+  "ulica": "6",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2310/informacje/Boisko_LZS_Tecza/"
+ },
+ "2291": {
+  "miejscowosc": "Mniszków",
+  "ulica": "Piotrkowska 72",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2291/informacje/Stadion_Gminny/"
+ },
+ "2921": {
+  "miejscowosc": "Januszewice",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2921/informacje/Boisko_LKS_Atom/"
+ },
+ "2916": {
+  "miejscowosc": "Dobryszyce",
+  "ulica": "Szkolna 4",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2916/informacje/Boisko_LKS_Dobryszyce/"
+ },
+ "1855": {
+  "miejscowosc": "Mierzyn",
+  "ulica": "134",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1855/informacje/Stadion_Pilkarski/"
+ },
+ "2040": {
+  "miejscowosc": "Gidle",
+  "ulica": "Częstochowska 49",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2040/informacje/Stadion_LKS_VIS/"
+ },
+ "2297": {
+  "miejscowosc": "Woźniki",
+  "ulica": "Woźniki 74",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2297/informacje/Boisko_LZS_Victoria/"
+ },
+ "2826": {
+  "miejscowosc": "Ręczno",
+  "ulica": "Piotrkowska 16",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2826/informacje/Stadion_LUKS_Czartoria/"
+ },
+ "2043": {
+  "miejscowosc": "Chrzanowice",
+  "ulica": "Włodzimierza Łuckiego 45",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2043/informacje/Boisko_KS_Ruch/"
+ },
+ "2917": {
+  "miejscowosc": "Bełchatów",
+  "ulica": "Poręby 6",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2917/informacje/Boisko_KSG_Grocholice/"
+ },
+ "2943": {
+  "miejscowosc": "Kobierzycko",
+  "ulica": "50/13",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2943/informacje/Boisko_Kobierzycko/"
+ },
+ "4375": {
+  "miejscowosc": "Wągłczew",
+  "ulica": "1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4375/informacje/Boisko_szkolne/"
+ },
+ "2143": {
+  "miejscowosc": "Chojne",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2143/informacje/Boisko_GKS_Chojne/"
+ },
+ "2952": {
+  "miejscowosc": "Kalinowa",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2952/informacje/Boisko_LKS_Kalinowa/"
+ },
+ "2949": {
+  "miejscowosc": "Sieradz",
+  "ulica": "Nadwarciańska -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2949/informacje/Boisko_KS_Inter_Wozniki/"
+ },
+ "2140": {
+  "miejscowosc": "Brąszewice",
+  "ulica": "Starowiejska 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2140/informacje/Boisko_LZS_Braszewice/"
+ },
+ "2942": {
+  "miejscowosc": "Brzeźnio",
+  "ulica": "Szkolna 2",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2942/informacje/Stadion_Gminny/"
+ },
+ "4374": {
+  "miejscowosc": "Kamienna Wieś",
+  "ulica": "1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4374/informacje/Boisko_LKS_Kamienna/"
+ },
+ "2939": {
+  "miejscowosc": "Rębieskie",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2939/informacje/Boisko_KS_Rebieskie/"
+ },
+ "2929": {
+  "miejscowosc": "Rychłocice",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2929/informacje/Boisko_pilkarskie/"
+ },
+ "2965": {
+  "miejscowosc": "Ostrów",
+  "ulica": "Dworska 2",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2965/informacje/Boisko_ZSM-T/"
+ },
+ "2448": {
+  "miejscowosc": "Zygry",
+  "ulica": "84",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2448/informacje/Boisko_GKS_Pisia/"
+ },
+ "2914": {
+  "miejscowosc": "Strońsko",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2914/informacje/Stadion_Gminny/"
+ },
+ "5581": {
+  "miejscowosc": "Biała",
+  "ulica": "37",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/5581/informacje/Stadion/"
+ },
+ "2956": {
+  "miejscowosc": "Siemkowice",
+  "ulica": "Parkowa 2",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2956/informacje/Boisko_GKS_Siemkowice/"
+ },
+ "4366": {
+  "miejscowosc": "Ożegów",
+  "ulica": "Leśna 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4366/informacje/Stadion_w_Ozegowie/"
+ },
+ "4310": {
+  "miejscowosc": "Pątnów",
+  "ulica": "33B",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4310/informacje/Stadion_LZS_Patnow/"
+ },
+ "4309": {
+  "miejscowosc": "Mokrsko",
+  "ulica": "254",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4309/informacje/Boisko_Mokrsko/"
+ },
+ "2771": {
+  "miejscowosc": "Lututów",
+  "ulica": "Ogrodowa 9",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2771/informacje/Boisko_LKS_Jaga/"
+ },
+ "4308": {
+  "miejscowosc": "Młynisko",
+  "ulica": "1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4308/informacje/Boisko_LZS_Mlynisko/"
+ },
+ "4315": {
+  "miejscowosc": "Wójcin",
+  "ulica": "Wieluńska 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4315/informacje/Boisko_Sportowe_LKS__Zryw_Wojcin_/"
+ },
+ "2960": {
+  "miejscowosc": "Masłowice",
+  "ulica": "Sportowa 8",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2960/informacje/Boisko_LKS_Maslowice/"
+ },
+ "4312": {
+  "miejscowosc": "Sokolniki",
+  "ulica": "Kaliska 1",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/4312/informacje/Boisko_KS_Sokolniki/"
+ },
+ "2222": {
+  "miejscowosc": "Rogów",
+  "ulica": "Sportowa -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2222/informacje/Stadion_Lesny/"
+ },
+ "1336": {
+  "miejscowosc": "Nieborów",
+  "ulica": "Heleny Radziwiłłowej",
+  "pojemnosc": 550,
+  "wymiary": "105 x 66",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1336/informacje/Stadion_LKS_Orzel/"
+ },
+ "2166": {
+  "miejscowosc": "Kompina",
+  "ulica": "Pojemność",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2166/informacje/Boisko_Victoria_Zabostow/"
+ },
+ "1777": {
+  "miejscowosc": "Bolimów",
+  "ulica": "Pojemność",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/1777/informacje/Boisko_GKS_Rawka/"
+ },
+ "2154": {
+  "miejscowosc": "Zduny",
+  "ulica": "Górnki Strugieńskie -",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2154/informacje/Boisko_SKS_Astra/"
+ },
+ "2156": {
+  "miejscowosc": "Nowy Złaków",
+  "ulica": "27",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2156/informacje/Boisko_LKS_Start/"
+ },
+ "2246": {
+  "miejscowosc": "Oporów",
+  "ulica": "57",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2246/informacje/Boisko_KS_Olimpia/"
+ },
+ "2974": {
+  "miejscowosc": "Kutno",
+  "ulica": "Władysława Jagiełły 6",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2974/informacje/Boisko_ze_sztuczna_murawa_przy_SP_nr_9/"
+ },
+ "2223": {
+  "miejscowosc": "Boczki Chełmońskie",
+  "ulica": "102",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2223/informacje/Boisko_LKS_Fenix/"
+ },
+ "2245": {
+  "miejscowosc": "Kiernozia",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2245/informacje/Boisko_LKS_Kopernik/"
  }
 }

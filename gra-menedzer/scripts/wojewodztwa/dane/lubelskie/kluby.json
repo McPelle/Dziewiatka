@@ -1,0 +1,2942 @@
+{
+ "70": {
+  "id": "70",
+  "nazwaZrodlo": "Łada Biłgoraj",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300622/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion OSiR",
+  "stadionId": "1283",
+  "miejscowoscStadionu": "Biłgoraj",
+  "ulica": "Targowa 15"
+ },
+ "244": {
+  "id": "244",
+  "nazwaZrodlo": "Lublinianka Lublin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300023/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion KS Lublinianka",
+  "stadionId": "760",
+  "miejscowoscStadionu": "Lublin",
+  "ulica": "Leszczyńskiego 19"
+ },
+ "9": {
+  "id": "9",
+  "nazwaZrodlo": "Lewart Lubartów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303472/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion MOSIR",
+  "stadionId": "1097",
+  "miejscowoscStadionu": "Lubartów",
+  "ulica": "Parkowa 6"
+ },
+ "253": {
+  "id": "253",
+  "nazwaZrodlo": "Orlęta Radzyń Podlaski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302955/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "127",
+  "miejscowoscStadionu": "Radzyń Podlaski",
+  "ulica": "Warszawska 77"
+ },
+ "60": {
+  "id": "60",
+  "nazwaZrodlo": "Powiślak Końskowola",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302956/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion KS Powiślak",
+  "stadionId": "982",
+  "miejscowoscStadionu": "Końskowola",
+  "ulica": "Żyrzyńska 21"
+ },
+ "6862": {
+  "id": "6862",
+  "nazwaZrodlo": "Avia II Świdnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300621/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion MKS Avia / boisko boczne",
+  "stadionId": "2114",
+  "miejscowoscStadionu": "Świdnik",
+  "ulica": "Sportowa 2"
+ },
+ "17": {
+  "id": "17",
+  "nazwaZrodlo": "Janowianka Janów Lubelski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300025/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "924",
+  "miejscowoscStadionu": "Janów Lubelski",
+  "ulica": "Sukiennicza 1"
+ },
+ "149": {
+  "id": "149",
+  "nazwaZrodlo": "Świdniczanka Świdnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300024/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion KS Świdniczanka",
+  "stadionId": "2515",
+  "miejscowoscStadionu": "Świdnik",
+  "ulica": "Turystyczna -"
+ },
+ "67": {
+  "id": "67",
+  "nazwaZrodlo": "Victoria Łukowa/Chmielek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303473/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion sportowy",
+  "stadionId": "1509",
+  "miejscowoscStadionu": "Łukowa",
+  "ulica": "341"
+ },
+ "5979": {
+  "id": "5979",
+  "nazwaZrodlo": "Górnik II Łęczna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300022/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion GKS Górnik - boisko boczne",
+  "stadionId": "1287",
+  "miejscowoscStadionu": "Łęczna",
+  "ulica": "Al. Jana Pawła II 13"
+ },
+ "140": {
+  "id": "140",
+  "nazwaZrodlo": "Tur Milejów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300620/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Boisko LKS Tur",
+  "stadionId": "1736",
+  "miejscowoscStadionu": "Milejów-Osada",
+  "ulica": "Sportowa 1"
+ },
+ "251": {
+  "id": "251",
+  "nazwaZrodlo": "Tomasovia Tomaszów Lubelski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302952/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "130",
+  "miejscowoscStadionu": "Tomaszów Lubelski",
+  "ulica": "Aleja Sportowa 8"
+ },
+ "52": {
+  "id": "52",
+  "nazwaZrodlo": "Granit Bychawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302957/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1282",
+  "miejscowoscStadionu": "Bychawa",
+  "ulica": "Sportowa 8"
+ },
+ "20": {
+  "id": "20",
+  "nazwaZrodlo": "Ruch Ryki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299899/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1091",
+  "miejscowoscStadionu": "Ryki",
+  "ulica": "Warszawska 62"
+ },
+ "99": {
+  "id": "99",
+  "nazwaZrodlo": "Bug Hanna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302953/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion Leśny",
+  "stadionId": "1673",
+  "miejscowoscStadionu": "Hanna",
+  "ulica": "Dworska 16"
+ },
+ "246": {
+  "id": "246",
+  "nazwaZrodlo": "Orlęta Łuków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302954/Pilka_Nozna/Lubelskie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "429",
+  "miejscowoscStadionu": "Łuków",
+  "ulica": "Warszawska 15"
+ },
+ "8353": {
+  "id": "8353",
+  "nazwaZrodlo": "Podlasie II Biała Podlaska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302515/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Zespół Boisk AP TOP54",
+  "stadionId": "552",
+  "miejscowoscStadionu": "Biała Podlaska",
+  "ulica": "Sidorska 8"
+ },
+ "32": {
+  "id": "32",
+  "nazwaZrodlo": "Victoria Parczew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302560/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "338",
+  "miejscowoscStadionu": "Parczew",
+  "ulica": "Al. Jana Pawła II 1"
+ },
+ "22": {
+  "id": "22",
+  "nazwaZrodlo": "Grom Kąkolewnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299956/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1452",
+  "miejscowoscStadionu": "Kąkolewnica",
+  "ulica": "Lubelska 16"
+ },
+ "92": {
+  "id": "92",
+  "nazwaZrodlo": "LKS Agrotex Milanów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299841/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Milanów",
+  "stadionId": "1451",
+  "miejscowoscStadionu": "Milanów",
+  "ulica": "Szkolna"
+ },
+ "82": {
+  "id": "82",
+  "nazwaZrodlo": "Huragan Międzyrzec Podlaski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301575/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski MOSiR",
+  "stadionId": "1230",
+  "miejscowoscStadionu": "Międzyrzec Podlaski",
+  "ulica": "Pszenna 3"
+ },
+ "7390": {
+  "id": "7390",
+  "nazwaZrodlo": "Az-Bud Komarówka Podlaska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302355/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1236",
+  "miejscowoscStadionu": "Komarówka Podlaska",
+  "ulica": "Lubelska 31a"
+ },
+ "88": {
+  "id": "88",
+  "nazwaZrodlo": "Orzeł Czemierniki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303707/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Orzeł",
+  "stadionId": "1768",
+  "miejscowoscStadionu": "Czemierniki",
+  "ulica": "Kocka 45"
+ },
+ "21": {
+  "id": "21",
+  "nazwaZrodlo": "Lutnia Piszczac",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298488/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion KS Lutnia",
+  "stadionId": "1148",
+  "miejscowoscStadionu": "Piszczac",
+  "ulica": "Cmentarna 20"
+ },
+ "31": {
+  "id": "31",
+  "nazwaZrodlo": "Granica Terespol",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303119/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "451",
+  "miejscowoscStadionu": "Terespol",
+  "ulica": "Wojska Polskiego 217"
+ },
+ "35": {
+  "id": "35",
+  "nazwaZrodlo": "ŁKS Łazy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300052/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko ŁKS Łazy",
+  "stadionId": "1561",
+  "miejscowoscStadionu": "Łazy",
+  "ulica": "204"
+ },
+ "5971": {
+  "id": "5971",
+  "nazwaZrodlo": "Red Sielczyk (Biała Podlaska)",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300832/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko przy Społecznej SP im. H. Sienkiewicza",
+  "stadionId": "1459",
+  "miejscowoscStadionu": "Biała Podlaska",
+  "ulica": "Langiewicza 44"
+ },
+ "8892": {
+  "id": "8892",
+  "nazwaZrodlo": "KS Drelów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302347/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko piłkarskie",
+  "stadionId": "2168",
+  "miejscowoscStadionu": "Szachy",
+  "ulica": "6"
+ },
+ "8000": {
+  "id": "8000",
+  "nazwaZrodlo": "Orlęta II Łuków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301507/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "429",
+  "miejscowoscStadionu": "Łuków",
+  "ulica": "Warszawska 15"
+ },
+ "181": {
+  "id": "181",
+  "nazwaZrodlo": "Absolwent Domaszewnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299965/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko piłkarskie",
+  "stadionId": "1864",
+  "miejscowoscStadionu": "Wólka Świątkowa",
+  "ulica": "21"
+ },
+ "29": {
+  "id": "29",
+  "nazwaZrodlo": "Unia Krzywda",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300659/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion GOSiR",
+  "stadionId": "339",
+  "miejscowoscStadionu": "Krzywda",
+  "ulica": "Osiedlowa 46"
+ },
+ "28": {
+  "id": "28",
+  "nazwaZrodlo": "Sokół Adamów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301652/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Sokół",
+  "stadionId": "1563",
+  "miejscowoscStadionu": "Adamów",
+  "ulica": "Targowa 25"
+ },
+ "6271": {
+  "id": "6271",
+  "nazwaZrodlo": "Eko Różanka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300381/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko Eko-Rożanka",
+  "stadionId": "2413",
+  "miejscowoscStadionu": "Różanka",
+  "ulica": "Parkowa 31"
+ },
+ "48": {
+  "id": "48",
+  "nazwaZrodlo": "Granica Dorohusk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/277283/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion w Dorohusku",
+  "stadionId": "1419",
+  "miejscowoscStadionu": "Dorohusk",
+  "ulica": "Szkolna 6"
+ },
+ "37": {
+  "id": "37",
+  "nazwaZrodlo": "Ogniwo Wierzbica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300683/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion GKS Ogniwo",
+  "stadionId": "1655",
+  "miejscowoscStadionu": "Wierzbica",
+  "ulica": "Lubelska 8"
+ },
+ "43": {
+  "id": "43",
+  "nazwaZrodlo": "Frassati Fajsławice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293793/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko sportowe",
+  "stadionId": "1649",
+  "miejscowoscStadionu": "Fajsławice",
+  "ulica": "Suchodoły 118"
+ },
+ "36": {
+  "id": "36",
+  "nazwaZrodlo": "Ruch Izbica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299568/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion KS Ruch",
+  "stadionId": "1674",
+  "miejscowoscStadionu": "Izbica",
+  "ulica": "Sportowa"
+ },
+ "8672": {
+  "id": "8672",
+  "nazwaZrodlo": "Chełmianka II Chełm",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299477/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko sztuczne MOSiR",
+  "stadionId": "3357",
+  "miejscowoscStadionu": "Chełm",
+  "ulica": "Ceramiczna 3"
+ },
+ "49": {
+  "id": "49",
+  "nazwaZrodlo": "Vitrum Wola Uhruska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298631/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Vitrum",
+  "stadionId": "1710",
+  "miejscowoscStadionu": "Wola Uhruska",
+  "ulica": "Sportowa 1"
+ },
+ "41": {
+  "id": "41",
+  "nazwaZrodlo": "Brat Siennica Nadolna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300470/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1677",
+  "miejscowoscStadionu": "Siennica Nadolna",
+  "ulica": "Cukrowni 4"
+ },
+ "7": {
+  "id": "7",
+  "nazwaZrodlo": "Włodawianka Włodawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299458/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1281",
+  "miejscowoscStadionu": "Włodawa",
+  "ulica": "Józefa Piłsudskiego 28"
+ },
+ "45": {
+  "id": "45",
+  "nazwaZrodlo": "Hetman Żółkiewka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300613/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1672",
+  "miejscowoscStadionu": "Żółkiewka-Osada",
+  "ulica": "Armii Krajowej"
+ },
+ "5978": {
+  "id": "5978",
+  "nazwaZrodlo": "Orzeł Srebrzyszcze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299368/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1670",
+  "miejscowoscStadionu": "Srebrzyszcze",
+  "ulica": "Sportowa"
+ },
+ "44": {
+  "id": "44",
+  "nazwaZrodlo": "Kłos Gmina Chełm",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301903/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1286",
+  "miejscowoscStadionu": "Rożdżałów",
+  "ulica": "Rożdżałów 118"
+ },
+ "47": {
+  "id": "47",
+  "nazwaZrodlo": "Unia Rejowiec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300888/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko GKS Unia",
+  "stadionId": "1463",
+  "miejscowoscStadionu": "Rejowiec",
+  "ulica": "Stanisława Zwierzyńskiego 8c"
+ },
+ "8311": {
+  "id": "8311",
+  "nazwaZrodlo": "GKS Łopiennik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299165/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko GKS Łopiennik",
+  "stadionId": "2848",
+  "miejscowoscStadionu": "Olszanka",
+  "ulica": "126a"
+ },
+ "127": {
+  "id": "127",
+  "nazwaZrodlo": "Cisowianka Drzewce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300705/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Mosir",
+  "stadionId": "1727",
+  "miejscowoscStadionu": "Pulawy",
+  "ulica": "Kaniowczyków  32"
+ },
+ "59": {
+  "id": "59",
+  "nazwaZrodlo": "Hetman Gołąb",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298576/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Hetman",
+  "stadionId": "2384",
+  "miejscowoscStadionu": "Gołąb",
+  "ulica": "Sportowa 9"
+ },
+ "58": {
+  "id": "58",
+  "nazwaZrodlo": "Polesie Kock",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299642/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1205",
+  "miejscowoscStadionu": "Kock",
+  "ulica": "Tadeusza Kościuszki 1"
+ },
+ "51": {
+  "id": "51",
+  "nazwaZrodlo": "POM/Iskra Piotrowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301352/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "911",
+  "miejscowoscStadionu": "Piotrowice",
+  "ulica": "Piotrowice 94B"
+ },
+ "8652": {
+  "id": "8652",
+  "nazwaZrodlo": "Wiara Łęczna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299078/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion GKS Górnik - boisko boczne",
+  "stadionId": "1287",
+  "miejscowoscStadionu": "Łęczna",
+  "ulica": "Al. Jana Pawła II 13"
+ },
+ "62": {
+  "id": "62",
+  "nazwaZrodlo": "Cisy Nałęczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300249/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Cisy",
+  "stadionId": "784",
+  "miejscowoscStadionu": "Nałęczów",
+  "ulica": "Ignacego Paderewskiego 9"
+ },
+ "15": {
+  "id": "15",
+  "nazwaZrodlo": "Opolanin Opole Lubelskie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300063/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion MKS Opolanin",
+  "stadionId": "1329",
+  "miejscowoscStadionu": "Opole Lubelskie",
+  "ulica": "Kolejowa 17"
+ },
+ "6": {
+  "id": "6",
+  "nazwaZrodlo": "Stal Poniatowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301578/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion OSiR",
+  "stadionId": "1387",
+  "miejscowoscStadionu": "Poniatowa",
+  "ulica": "11 Listopada 21"
+ },
+ "14": {
+  "id": "14",
+  "nazwaZrodlo": "Orion Niedrzwica Duża",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300134/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "917",
+  "miejscowoscStadionu": "Niedrzwica Kościelna",
+  "ulica": "Parafialna 4"
+ },
+ "154": {
+  "id": "154",
+  "nazwaZrodlo": "Sygnał Lublin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297735/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion MKS Sygnał",
+  "stadionId": "1724",
+  "miejscowoscStadionu": "Lublin",
+  "ulica": "Zemborzycka 3"
+ },
+ "145": {
+  "id": "145",
+  "nazwaZrodlo": "Trawena Trawniki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299985/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko LKS Trawniki",
+  "stadionId": "1734",
+  "miejscowoscStadionu": "Trawniki",
+  "ulica": "79A"
+ },
+ "121": {
+  "id": "121",
+  "nazwaZrodlo": "Amator Rososz-Leopoldów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299205/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Amatora",
+  "stadionId": "849",
+  "miejscowoscStadionu": "Rososz",
+  "ulica": "Rososz 75"
+ },
+ "156": {
+  "id": "156",
+  "nazwaZrodlo": "LKS Kamionka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298937/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "4851",
+  "miejscowoscStadionu": "Kamionka",
+  "ulica": "Lubartowska 44B"
+ },
+ "65": {
+  "id": "65",
+  "nazwaZrodlo": "Piaskovia Piaski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299322/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Piaskovia",
+  "stadionId": "1441",
+  "miejscowoscStadionu": "Piaski",
+  "ulica": "Edwarda Łahody 9"
+ },
+ "533": {
+  "id": "533",
+  "nazwaZrodlo": "Graf Chodywańce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303481/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion GLKS Graf",
+  "stadionId": "1758",
+  "miejscowoscStadionu": "Chodywańce",
+  "ulica": "-"
+ },
+ "71": {
+  "id": "71",
+  "nazwaZrodlo": "Tanew Majdan Stary",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304121/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Leśny",
+  "stadionId": "1692",
+  "miejscowoscStadionu": "Majdan Stary",
+  "ulica": "-"
+ },
+ "5974": {
+  "id": "5974",
+  "nazwaZrodlo": "Gryf Gmina Zamość",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303333/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1652",
+  "miejscowoscStadionu": "Zawada",
+  "ulica": "-"
+ },
+ "7775": {
+  "id": "7775",
+  "nazwaZrodlo": "BKS Bodaczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303066/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "BKS Bodaczów",
+  "stadionId": "1752",
+  "miejscowoscStadionu": "Bodaczów",
+  "ulica": "ZOR"
+ },
+ "171": {
+  "id": "171",
+  "nazwaZrodlo": "Sokół Zwierzyniec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "stadion": null
+ },
+ "529": {
+  "id": "529",
+  "nazwaZrodlo": "Pogoń Łaszczówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300711/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Boisko KS Pogoń",
+  "stadionId": "1619",
+  "miejscowoscStadionu": "Łaszczówka",
+  "ulica": "Sportowa 1"
+ },
+ "79": {
+  "id": "79",
+  "nazwaZrodlo": "Igros Krasnobród",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300360/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1689",
+  "miejscowoscStadionu": "Krasnobród",
+  "ulica": "Wczasowa"
+ },
+ "76": {
+  "id": "76",
+  "nazwaZrodlo": "Kryształ Werbkowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303479/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion GOSiR",
+  "stadionId": "1187",
+  "miejscowoscStadionu": "Werbkowice",
+  "ulica": "Zamojska 20"
+ },
+ "13": {
+  "id": "13",
+  "nazwaZrodlo": "Omega Stary Zamość",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298853/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Gminny Stadion piłkarski",
+  "stadionId": "1683",
+  "miejscowoscStadionu": "Stary Zamość",
+  "ulica": "Stary Zamość 19A"
+ },
+ "75": {
+  "id": "75",
+  "nazwaZrodlo": "Korona Łaszczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300365/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1618",
+  "miejscowoscStadionu": "Łaszczów",
+  "ulica": "Sportowa 1"
+ },
+ "1492": {
+  "id": "1492",
+  "nazwaZrodlo": "Andoria Mircze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303249/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion GKS Andoria",
+  "stadionId": "1760",
+  "miejscowoscStadionu": "Mircze",
+  "ulica": "Targowa 17"
+ },
+ "528": {
+  "id": "528",
+  "nazwaZrodlo": "Huragan Hrubieszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294752/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion im. Tadeusza Handziuka",
+  "stadionId": "2523",
+  "miejscowoscStadionu": "Teptiuków",
+  "ulica": "25"
+ },
+ "173": {
+  "id": "173",
+  "nazwaZrodlo": "Olimpiakos Tarnogród",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303095/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "LKS Olimpiakos Tarnogród",
+  "stadionId": "1691",
+  "miejscowoscStadionu": "Tarnogród",
+  "ulica": "Targowa 12"
+ },
+ "1493": {
+  "id": "1493",
+  "nazwaZrodlo": "Błękitni Obsza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303480/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1685",
+  "miejscowoscStadionu": "Obsza",
+  "ulica": "Obsza 70A"
+ },
+ "8": {
+  "id": "8",
+  "nazwaZrodlo": "Huczwa Tyszowce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298639/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion im. Stanisława Gomoły",
+  "stadionId": "1288",
+  "miejscowoscStadionu": "Tyszowce",
+  "ulica": "Partyzantów 18"
+ },
+ "77": {
+  "id": "77",
+  "nazwaZrodlo": "Sparta Łabunie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300991/Pilka_Nozna/Lubelskie/Klasa_okregowa/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1762",
+  "miejscowoscStadionu": "Łabunie",
+  "ulica": "Parkowa 9"
+ },
+ "86": {
+  "id": "86",
+  "nazwaZrodlo": "Tytan Wisznice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303462/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion GLKST Tytan",
+  "stadionId": "1564",
+  "miejscowoscStadionu": "Wisznice",
+  "ulica": "Polna 11"
+ },
+ "34": {
+  "id": "34",
+  "nazwaZrodlo": "Dwernicki Stoczek Łukowski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303362/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Dwernicki",
+  "stadionId": "1703",
+  "miejscowoscStadionu": "Stoczek Łukowski",
+  "ulica": "Nowoprojektowana 1"
+ },
+ "27": {
+  "id": "27",
+  "nazwaZrodlo": "Janowia Janów Podlaski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302828/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "5239",
+  "miejscowoscStadionu": "Janów Podlaski",
+  "ulica": "Narutowicza -"
+ },
+ "7065": {
+  "id": "7065",
+  "nazwaZrodlo": "Twierdza Kobylany",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300294/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko KS Twierdza",
+  "stadionId": "1462",
+  "miejscowoscStadionu": "Kobylany",
+  "ulica": "Słoneczna 1/3"
+ },
+ "84": {
+  "id": "84",
+  "nazwaZrodlo": "Olimpia Okrzeja",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302678/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LZS Olimpia",
+  "stadionId": "1699",
+  "miejscowoscStadionu": "Okrzeja",
+  "ulica": "Henryka Sienkiewicza 1"
+ },
+ "7675": {
+  "id": "7675",
+  "nazwaZrodlo": "Olimpia Jabłoń",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302574/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion sportowy",
+  "stadionId": "1277",
+  "miejscowoscStadionu": "Jabłoń",
+  "ulica": "Augusta Zamoyskiego 27"
+ },
+ "94": {
+  "id": "94",
+  "nazwaZrodlo": "Dąb Dębowa Kłoda",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302590/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GLZS Dąb",
+  "stadionId": "1458",
+  "miejscowoscStadionu": "Dębowa Kłoda",
+  "ulica": "Dębowa Kłoda 2"
+ },
+ "9479": {
+  "id": "9479",
+  "nazwaZrodlo": "Lesovia Trzebieszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303938/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko Sportowe",
+  "stadionId": "5588",
+  "miejscowoscStadionu": "Karwów",
+  "ulica": "84"
+ },
+ "8372": {
+  "id": "8372",
+  "nazwaZrodlo": "Orlęta II Radzyń Podlaski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302374/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Miejski - boisko boczne",
+  "stadionId": "1208",
+  "miejscowoscStadionu": "Radzyń Podlaski",
+  "ulica": "Warszawska 77"
+ },
+ "187": {
+  "id": "187",
+  "nazwaZrodlo": "Armaty Stoczek Łukowski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303250/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko",
+  "stadionId": "1766",
+  "miejscowoscStadionu": "Stara Róża",
+  "ulica": "Stara Róża 35"
+ },
+ "95": {
+  "id": "95",
+  "nazwaZrodlo": "Niwa Łomazy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303651/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "324",
+  "miejscowoscStadionu": "Łomazy",
+  "ulica": "Sportowa 1"
+ },
+ "25": {
+  "id": "25",
+  "nazwaZrodlo": "LZS Dobryń",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302626/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LZS Dobryń",
+  "stadionId": "1565",
+  "miejscowoscStadionu": "Dobryń Duży",
+  "ulica": "- 142"
+ },
+ "24": {
+  "id": "24",
+  "nazwaZrodlo": "Bizon Jeleniec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304575/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko ULKS Bizon",
+  "stadionId": "1150",
+  "miejscowoscStadionu": "Jeleniec",
+  "ulica": "Jeleniec 45"
+ },
+ "89": {
+  "id": "89",
+  "nazwaZrodlo": "Polesie Serokomla",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303667/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GLKS Polesie",
+  "stadionId": "1700",
+  "miejscowoscStadionu": "Serokomla",
+  "ulica": "Zagumienna 20"
+ },
+ "193": {
+  "id": "193",
+  "nazwaZrodlo": "Kujawiak Stanin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302649/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko KS Kujawiak",
+  "stadionId": "1566",
+  "miejscowoscStadionu": "Stanin",
+  "ulica": "Kosuty 4"
+ },
+ "19": {
+  "id": "19",
+  "nazwaZrodlo": "Sparta Rejowiec Fabryczny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300861/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Miejski im. Kazimierza Górskiego",
+  "stadionId": "915",
+  "miejscowoscStadionu": "Rejowiec Fabryczny",
+  "ulica": "Lubelska 18"
+ },
+ "18": {
+  "id": "18",
+  "nazwaZrodlo": "Victoria Żmudź",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299413/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion KS Victoria",
+  "stadionId": "1284",
+  "miejscowoscStadionu": "Źmudź",
+  "ulica": "Żmudź-Kolonia"
+ },
+ "42": {
+  "id": "42",
+  "nazwaZrodlo": "Tatran Kraśniczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301188/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "2846",
+  "miejscowoscStadionu": "Kraśniczyn",
+  "ulica": "Kościuszki -"
+ },
+ "46": {
+  "id": "46",
+  "nazwaZrodlo": "Start Krasnystaw",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304127/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Sportowy MOSiR",
+  "stadionId": "1292",
+  "miejscowoscStadionu": "Krasnystaw",
+  "ulica": "Piłsudskiego 48"
+ },
+ "103": {
+  "id": "103",
+  "nazwaZrodlo": "Sawena Sawin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302016/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion sportowy",
+  "stadionId": "1412",
+  "miejscowoscStadionu": "Sawin",
+  "ulica": "Chełmska 5"
+ },
+ "104": {
+  "id": "104",
+  "nazwaZrodlo": "Astra Leśniowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304061/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko KS Astra",
+  "stadionId": "1707",
+  "miejscowoscStadionu": "Leśniowice",
+  "ulica": "106c"
+ },
+ "38": {
+  "id": "38",
+  "nazwaZrodlo": "Unia Białopole",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301021/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1337",
+  "miejscowoscStadionu": "Białopole",
+  "ulica": "Staszica 1"
+ },
+ "7311": {
+  "id": "7311",
+  "nazwaZrodlo": "Znicz Siennica Różana",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301685/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko Sportowe",
+  "stadionId": "1675",
+  "miejscowoscStadionu": "Siennica Różana",
+  "ulica": "202b"
+ },
+ "96": {
+  "id": "96",
+  "nazwaZrodlo": "Spółdzielca Siedliszcze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303115/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion LKS Spółdzielca",
+  "stadionId": "865",
+  "miejscowoscStadionu": "Siedliszcze",
+  "ulica": "Sportowa 1"
+ },
+ "39": {
+  "id": "39",
+  "nazwaZrodlo": "GKS Pławanice/Kamień",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301600/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1708",
+  "miejscowoscStadionu": "Pławanice",
+  "ulica": "33C"
+ },
+ "6528": {
+  "id": "6528",
+  "nazwaZrodlo": "Start Pawłów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303838/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GKS Start",
+  "stadionId": "1676",
+  "miejscowoscStadionu": "Pawłów",
+  "ulica": "Lubelska 23"
+ },
+ "8910": {
+  "id": "8910",
+  "nazwaZrodlo": "Ruch II Izbica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303254/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion KS Ruch",
+  "stadionId": "1674",
+  "miejscowoscStadionu": "Izbica",
+  "ulica": "Sportowa"
+ },
+ "6527": {
+  "id": "6527",
+  "nazwaZrodlo": "MKS Siedliska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297134/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko",
+  "stadionId": "1713",
+  "miejscowoscStadionu": "Suchodoły",
+  "ulica": "Suchodoły 106D"
+ },
+ "118": {
+  "id": "118",
+  "nazwaZrodlo": "Tęcza Kraśnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299581/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Tęcza",
+  "stadionId": "3124",
+  "miejscowoscStadionu": "Kraśnik",
+  "ulica": "Oboźna 18"
+ },
+ "112": {
+  "id": "112",
+  "nazwaZrodlo": "Orzeł Urzędów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300647/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "989",
+  "miejscowoscStadionu": "Urzędów",
+  "ulica": "Mikuszewskie 65"
+ },
+ "108": {
+  "id": "108",
+  "nazwaZrodlo": "Sygnał Chodel",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302437/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko MKS Sygnał",
+  "stadionId": "3089",
+  "miejscowoscStadionu": "Chodel",
+  "ulica": "Partyzantów 41"
+ },
+ "106": {
+  "id": "106",
+  "nazwaZrodlo": "Perła Borzechów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302276/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion GKS Perła",
+  "stadionId": "904",
+  "miejscowoscStadionu": "Borzechów-Kolonia",
+  "ulica": "227"
+ },
+ "115": {
+  "id": "115",
+  "nazwaZrodlo": "GLKS Polichna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298802/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "GLKS \"Kamex\" Polichna",
+  "stadionId": "1769",
+  "miejscowoscStadionu": "Polichna",
+  "ulica": "Polichna 1"
+ },
+ "223": {
+  "id": "223",
+  "nazwaZrodlo": "Ruch Popkowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301375/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion LKS Ruch",
+  "stadionId": "1472",
+  "miejscowoscStadionu": "Popkowice",
+  "ulica": "Popkowice"
+ },
+ "53": {
+  "id": "53",
+  "nazwaZrodlo": "Wisła Annopol",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302217/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion MGKS Wisła",
+  "stadionId": "1721",
+  "miejscowoscStadionu": "Annopol",
+  "ulica": "Lubelska -"
+ },
+ "54": {
+  "id": "54",
+  "nazwaZrodlo": "Unia Wilkołaz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302473/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion KS Unia",
+  "stadionId": "1717",
+  "miejscowoscStadionu": "Wilkołaz Pierwszy",
+  "ulica": "5"
+ },
+ "200": {
+  "id": "200",
+  "nazwaZrodlo": "Wodniak Piotrawin-Łaziska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302302/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GKS Wodniak",
+  "stadionId": "1726",
+  "miejscowoscStadionu": "Piotrawin",
+  "ulica": "96A"
+ },
+ "111": {
+  "id": "111",
+  "nazwaZrodlo": "LKS Stróża",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301426/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion LKS Stróża",
+  "stadionId": "1440",
+  "miejscowoscStadionu": "Stróża-Kolonia",
+  "ulica": "Akacjowa 4a"
+ },
+ "221": {
+  "id": "221",
+  "nazwaZrodlo": "Perła Rudnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302366/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Perła",
+  "stadionId": "2225",
+  "miejscowoscStadionu": "Rudnik Szlachecki",
+  "ulica": "38"
+ },
+ "213": {
+  "id": "213",
+  "nazwaZrodlo": "Granit II Bychawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302939/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1282",
+  "miejscowoscStadionu": "Bychawa",
+  "ulica": "Sportowa 8"
+ },
+ "107": {
+  "id": "107",
+  "nazwaZrodlo": "GKS Gościeradów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302427/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1718",
+  "miejscowoscStadionu": "Gościeradów-Folwark",
+  "ulica": "18"
+ },
+ "116": {
+  "id": "116",
+  "nazwaZrodlo": "ULKS Dzierzkowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302362/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko ULKS Dzierzkowice",
+  "stadionId": "1773",
+  "miejscowoscStadionu": "Dzierzkowice",
+  "ulica": "Terpentyna 1"
+ },
+ "125": {
+  "id": "125",
+  "nazwaZrodlo": "KS Góra Puławska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302404/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko Sportowe",
+  "stadionId": "1729",
+  "miejscowoscStadionu": "Góra Puławska",
+  "ulica": "Długa 2"
+ },
+ "287": {
+  "id": "287",
+  "nazwaZrodlo": "Wisła Puławy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296548/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion MOSiR",
+  "stadionId": "9",
+  "miejscowoscStadionu": "Puławy",
+  "ulica": "Hauke-Bosaka 1"
+ },
+ "124": {
+  "id": "124",
+  "nazwaZrodlo": "Garbarnia Kurów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302365/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion im. Karola Wolnego",
+  "stadionId": "386",
+  "miejscowoscStadionu": "Kurów",
+  "ulica": "Warszawska 16"
+ },
+ "8367": {
+  "id": "8367",
+  "nazwaZrodlo": "Czarni 1947 Dęblin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302749/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1427",
+  "miejscowoscStadionu": "Dęblin",
+  "ulica": "15 Pułku Piechoty \"Wilków\" 15"
+ },
+ "129": {
+  "id": "129",
+  "nazwaZrodlo": "Żyrzyniak Żyrzyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302855/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion w Żyrzynie",
+  "stadionId": "748",
+  "miejscowoscStadionu": "Żyrzyn",
+  "ulica": "Tysiąclecia 143"
+ },
+ "227": {
+  "id": "227",
+  "nazwaZrodlo": "KS Uniszowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "stadion": null
+ },
+ "148": {
+  "id": "148",
+  "nazwaZrodlo": "BKS Bogucin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300666/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "BKS Bogucin",
+  "stadionId": "1731",
+  "miejscowoscStadionu": "Bogucin",
+  "ulica": "Bogucin 6"
+ },
+ "6280": {
+  "id": "6280",
+  "nazwaZrodlo": "GSKS Leokadiów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301171/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion MOSiR przy KEN-ie",
+  "stadionId": "785",
+  "miejscowoscStadionu": "Puławy",
+  "ulica": "Kaniowczyków 9"
+ },
+ "233": {
+  "id": "233",
+  "nazwaZrodlo": "Serokomla Janowiec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302536/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion w Janowcu",
+  "stadionId": "795",
+  "miejscowoscStadionu": "Janowiec",
+  "ulica": "Sandomierska 8"
+ },
+ "120": {
+  "id": "120",
+  "nazwaZrodlo": "Wilki Wilków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302385/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Gminny Stadion Sportowy",
+  "stadionId": "743",
+  "miejscowoscStadionu": "Szczekarków-Kolonia",
+  "ulica": "43"
+ },
+ "126": {
+  "id": "126",
+  "nazwaZrodlo": "Orły Kazimierz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301603/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion KKS Orły Kazimierz",
+  "stadionId": "850",
+  "miejscowoscStadionu": "Bochotnica",
+  "ulica": "Kazimierska 122"
+ },
+ "199": {
+  "id": "199",
+  "nazwaZrodlo": "LKS Poniatowa Wieś",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299959/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion OSiR",
+  "stadionId": "1387",
+  "miejscowoscStadionu": "Poniatowa",
+  "ulica": "11 Listopada 21"
+ },
+ "136": {
+  "id": "136",
+  "nazwaZrodlo": "GLKS Michów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302586/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "GLKS \"Michów\"",
+  "stadionId": "1730",
+  "miejscowoscStadionu": "Michów",
+  "ulica": "Podwalna 1"
+ },
+ "133": {
+  "id": "133",
+  "nazwaZrodlo": "Mazowsze Stężyca",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301023/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Sportowy im. Henryka Frąckiewicza",
+  "stadionId": "770",
+  "miejscowoscStadionu": "Stężyca",
+  "ulica": "Podwale 4A"
+ },
+ "63": {
+  "id": "63",
+  "nazwaZrodlo": "Tajfun Ostrów Lubelski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302565/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Leśny",
+  "stadionId": "1735",
+  "miejscowoscStadionu": "Ostrów Lubelski",
+  "ulica": "Batalionów Chłopskich -"
+ },
+ "152": {
+  "id": "152",
+  "nazwaZrodlo": "GLKS Głusk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302887/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Arena Głusk",
+  "stadionId": "1739",
+  "miejscowoscStadionu": "Dominów",
+  "ulica": "Dominów 81E"
+ },
+ "161": {
+  "id": "161",
+  "nazwaZrodlo": "Avenir Jabłonna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302543/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion GKS Avenir",
+  "stadionId": "1748",
+  "miejscowoscStadionu": "Jabłonna-Majątek",
+  "ulica": "22"
+ },
+ "6225": {
+  "id": "6225",
+  "nazwaZrodlo": "Widok Lublin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301954/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Arena Lublin - boisko boczne",
+  "stadionId": "1640",
+  "miejscowoscStadionu": "Lublin",
+  "ulica": "Stadionowa 1"
+ },
+ "159": {
+  "id": "159",
+  "nazwaZrodlo": "Sokół Konopnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297451/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Sokół",
+  "stadionId": "1679",
+  "miejscowoscStadionu": "Radawiec Duży",
+  "ulica": "272A"
+ },
+ "222": {
+  "id": "222",
+  "nazwaZrodlo": "Victoria Rybczewice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300945/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GLKS Victoria",
+  "stadionId": "3090",
+  "miejscowoscStadionu": "Rybczewice",
+  "ulica": "Rybczewice Drugie 119"
+ },
+ "147": {
+  "id": "147",
+  "nazwaZrodlo": "Wodnik Uścimów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302494/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Wodnik",
+  "stadionId": "3088",
+  "miejscowoscStadionu": "Stary Uścimów",
+  "ulica": "43"
+ },
+ "155": {
+  "id": "155",
+  "nazwaZrodlo": "LKS Wierzchowiska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302857/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Wierzchowiska",
+  "stadionId": "1741",
+  "miejscowoscStadionu": "Wierzchowiska Pierwsze",
+  "ulica": "63"
+ },
+ "215": {
+  "id": "215",
+  "nazwaZrodlo": "Piotrcovia Piotrków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302174/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko PLKS Piotrcovia",
+  "stadionId": "3903",
+  "miejscowoscStadionu": "Piotrków Pierwszy",
+  "ulica": "211"
+ },
+ "9484": {
+  "id": "9484",
+  "nazwaZrodlo": "Tur II Milejów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302206/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Tur",
+  "stadionId": "1736",
+  "miejscowoscStadionu": "Milejów-Osada",
+  "ulica": "Sportowa 1"
+ },
+ "6532": {
+  "id": "6532",
+  "nazwaZrodlo": "Perła Mełgiew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300962/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko LKS Perła",
+  "stadionId": "2281",
+  "miejscowoscStadionu": "Mełgiew",
+  "ulica": "Nadłączna -"
+ },
+ "153": {
+  "id": "153",
+  "nazwaZrodlo": "KS Ciecierzyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302877/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion KS Ciecierzyn",
+  "stadionId": "565",
+  "miejscowoscStadionu": "Ciecierzyn",
+  "ulica": "Lubelska 54"
+ },
+ "137": {
+  "id": "137",
+  "nazwaZrodlo": "Ludwiniak Ludwin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300499/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GLKS Ludwiniak",
+  "stadionId": "1733",
+  "miejscowoscStadionu": "Ludwin",
+  "ulica": "-"
+ },
+ "144": {
+  "id": "144",
+  "nazwaZrodlo": "Błękit Cyców",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302676/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion LKS Błękit",
+  "stadionId": "1740",
+  "miejscowoscStadionu": "Wólka Cycowska",
+  "ulica": "Pod lasem -"
+ },
+ "73": {
+  "id": "73",
+  "nazwaZrodlo": "Unia Hrubieszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299652/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion im. Tadeusza Handziuka",
+  "stadionId": "2523",
+  "miejscowoscStadionu": "Teptiuków",
+  "ulica": "25"
+ },
+ "7961": {
+  "id": "7961",
+  "nazwaZrodlo": "Relax Księżpol",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300883/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GKS Relax",
+  "stadionId": "1757",
+  "miejscowoscStadionu": "Księżpol",
+  "ulica": "Biłgorajska 11a"
+ },
+ "72": {
+  "id": "72",
+  "nazwaZrodlo": "Orkan Bełżec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300559/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Gminny Stadion Sportowy",
+  "stadionId": "1268",
+  "miejscowoscStadionu": "Bełżec",
+  "ulica": "Zamojska 14"
+ },
+ "80": {
+  "id": "80",
+  "nazwaZrodlo": "Olimpia Miączyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302219/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1644",
+  "miejscowoscStadionu": "Miączyn",
+  "ulica": "Miączyn 51"
+ },
+ "69": {
+  "id": "69",
+  "nazwaZrodlo": "Grom Różaniec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301245/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1394",
+  "miejscowoscStadionu": "Różaniec",
+  "ulica": "Różaniec 27a"
+ },
+ "7246": {
+  "id": "7246",
+  "nazwaZrodlo": "Tomasovia II Tomaszów Lubelski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299008/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "130",
+  "miejscowoscStadionu": "Tomaszów Lubelski",
+  "ulica": "Aleja Sportowa 8"
+ },
+ "169": {
+  "id": "169",
+  "nazwaZrodlo": "Metalowiec Goraj",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300999/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion piłkarski",
+  "stadionId": "1690",
+  "miejscowoscStadionu": "Goraj",
+  "ulica": "Dymitra Gorajskiego"
+ },
+ "241": {
+  "id": "241",
+  "nazwaZrodlo": "Olender Sól",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296526/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion KS Olender",
+  "stadionId": "1753",
+  "miejscowoscStadionu": "Sól",
+  "ulica": "-"
+ },
+ "168": {
+  "id": "168",
+  "nazwaZrodlo": "Włókniarz Frampol",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299114/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1751",
+  "miejscowoscStadionu": "Frampol",
+  "ulica": "Fabryka -"
+ },
+ "174": {
+  "id": "174",
+  "nazwaZrodlo": "Potok Sitno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301769/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GKS Potok",
+  "stadionId": "1693",
+  "miejscowoscStadionu": "Sitno",
+  "ulica": "53A"
+ },
+ "78": {
+  "id": "78",
+  "nazwaZrodlo": "Piast Babice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299316/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko SP Piast",
+  "stadionId": "1761",
+  "miejscowoscStadionu": "Babice",
+  "ulica": "-"
+ },
+ "8955": {
+  "id": "8955",
+  "nazwaZrodlo": "KS Roztocze Szczebrzeszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298672/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1393",
+  "miejscowoscStadionu": "Szczebrzeszyn",
+  "ulica": "Szkolna 4"
+ },
+ "7453": {
+  "id": "7453",
+  "nazwaZrodlo": "Łada II Biłgoraj",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298976/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Stadion OSiR",
+  "stadionId": "1283",
+  "miejscowoscStadionu": "Biłgoraj",
+  "ulica": "Targowa 15"
+ },
+ "527": {
+  "id": "527",
+  "nazwaZrodlo": "Sparta Wożuczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299608/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadion": "Boisko GKS Sparta",
+  "stadionId": "3015",
+  "miejscowoscStadionu": "Wożuczyn",
+  "ulica": "Michałów-Kolonia 18"
+ },
+ "8444": {
+  "id": "8444",
+  "nazwaZrodlo": "Az-Bud II Komarówka Podlaska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303230/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1236",
+  "miejscowoscStadionu": "Komarówka Podlaska",
+  "ulica": "Lubelska 31a"
+ },
+ "6268": {
+  "id": "6268",
+  "nazwaZrodlo": "Perła Sławatycze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303863/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1460",
+  "miejscowoscStadionu": "Sławatycze",
+  "ulica": "Polna 1"
+ },
+ "184": {
+  "id": "184",
+  "nazwaZrodlo": "Lutnia II Piszczac",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301263/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion KS Lutnia",
+  "stadionId": "1148",
+  "miejscowoscStadionu": "Piszczac",
+  "ulica": "Cmentarna 20"
+ },
+ "5973": {
+  "id": "5973",
+  "nazwaZrodlo": "Wodnik Siemień",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300844/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion GLKS Wodnik",
+  "stadionId": "4468",
+  "miejscowoscStadionu": "Siemień",
+  "ulica": "Stawowa"
+ },
+ "30": {
+  "id": "30",
+  "nazwaZrodlo": "GLKS Rokitno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297268/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GLKS",
+  "stadionId": "1276",
+  "miejscowoscStadionu": "Rokitno",
+  "ulica": "Rokitno 57"
+ },
+ "9952": {
+  "id": "9952",
+  "nazwaZrodlo": "Dąb II Dębowa Kłoda",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/"
+  ],
+  "stadion": null
+ },
+ "90": {
+  "id": "90",
+  "nazwaZrodlo": "Ar-Tig Huta-Dąbrowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297071/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko KS Hutnik",
+  "stadionId": "1569",
+  "miejscowoscStadionu": "Huta Dąbrowa",
+  "ulica": "Zachodnia 5-11"
+ },
+ "91": {
+  "id": "91",
+  "nazwaZrodlo": "Tur Turze Rogi",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302328/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LZS Tur",
+  "stadionId": "1765",
+  "miejscowoscStadionu": "Turze Rogi",
+  "ulica": "74b"
+ },
+ "189": {
+  "id": "189",
+  "nazwaZrodlo": "Bór Dąbie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297508/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LZS Bór",
+  "stadionId": "1567",
+  "miejscowoscStadionu": "Dąbie",
+  "ulica": "83c"
+ },
+ "192": {
+  "id": "192",
+  "nazwaZrodlo": "Orlęta Gołaszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298538/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LZS Orlęta",
+  "stadionId": "1701",
+  "miejscowoscStadionu": "Gołaszyn",
+  "ulica": "29"
+ },
+ "23": {
+  "id": "23",
+  "nazwaZrodlo": "Unia Żabików",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297971/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GLKS Unia",
+  "stadionId": "1274",
+  "miejscowoscStadionu": "Żabików",
+  "ulica": "65"
+ },
+ "5969": {
+  "id": "5969",
+  "nazwaZrodlo": "Bad Boys Zastawie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298659/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko sportowe",
+  "stadionId": "1570",
+  "miejscowoscStadionu": "Tuchowicz",
+  "ulica": "Zastawie 9"
+ },
+ "196": {
+  "id": "196",
+  "nazwaZrodlo": "Gręzovia Gręzówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299882/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LZS Gręzovia",
+  "stadionId": "2436",
+  "miejscowoscStadionu": "Gręzówka",
+  "ulica": ""
+ },
+ "195": {
+  "id": "195",
+  "nazwaZrodlo": "Start Gózd",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297866/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "KS Start Gózd",
+  "stadionId": "548",
+  "miejscowoscStadionu": "Zagoździe",
+  "ulica": "Zagoździe 5"
+ },
+ "83": {
+  "id": "83",
+  "nazwaZrodlo": "Wenus Oszczepalin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298666/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko ULKS Wenus",
+  "stadionId": "1698",
+  "miejscowoscStadionu": "Oszczepalin Drugi",
+  "ulica": "31"
+ },
+ "8443": {
+  "id": "8443",
+  "nazwaZrodlo": "Bystrzyca Borki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296449/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko UKS Bystrzyca",
+  "stadionId": "3039",
+  "miejscowoscStadionu": "Borki",
+  "ulica": "Stara Wieś -"
+ },
+ "26": {
+  "id": "26",
+  "nazwaZrodlo": "Orkan Wojcieszków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299293/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Gminny Stadion sportowy",
+  "stadionId": "1705",
+  "miejscowoscStadionu": "Wojcieszków",
+  "ulica": "Parkowa 1"
+ },
+ "191": {
+  "id": "191",
+  "nazwaZrodlo": "Wóldom Wólka Domaszewska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302207/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko KS Wóldom",
+  "stadionId": "1702",
+  "miejscowoscStadionu": "Wólka Domaszewska",
+  "ulica": "12"
+ },
+ "9518": {
+  "id": "9518",
+  "nazwaZrodlo": "KS Bezek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "stadion": null
+ },
+ "100": {
+  "id": "100",
+  "nazwaZrodlo": "Agros Suchawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298022/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Agros Suchawa",
+  "stadionId": "1678",
+  "miejscowoscStadionu": "Suchawa",
+  "ulica": "Suchawa 1"
+ },
+ "105": {
+  "id": "105",
+  "nazwaZrodlo": "Vojsławia Wojsławice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294608/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GSKS Vojsławia",
+  "stadionId": "1712",
+  "miejscowoscStadionu": "Wojsławice",
+  "ulica": "Grabowiecka"
+ },
+ "101": {
+  "id": "101",
+  "nazwaZrodlo": "Hutnik Dubeczno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297042/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1709",
+  "miejscowoscStadionu": "Dubeczno",
+  "ulica": "Sportowa 1"
+ },
+ "9517": {
+  "id": "9517",
+  "nazwaZrodlo": "Orzeł II Srebrzyszcze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293925/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1671",
+  "miejscowoscStadionu": "Srebrzyszcze",
+  "ulica": "Sportowa 16"
+ },
+ "40": {
+  "id": "40",
+  "nazwaZrodlo": "Hutnik Ruda-Huta",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298016/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "1706",
+  "miejscowoscStadionu": "Ruda-Huta",
+  "ulica": "Stanisława Wójtowicza -"
+ },
+ "9906": {
+  "id": "9906",
+  "nazwaZrodlo": "Sawena II Sawin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "stadion": null
+ },
+ "8911": {
+  "id": "8911",
+  "nazwaZrodlo": "Frassati II Fajsławice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "stadion": null
+ },
+ "8671": {
+  "id": "8671",
+  "nazwaZrodlo": "Bug II Hanna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294334/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Leśny",
+  "stadionId": "1673",
+  "miejscowoscStadionu": "Hanna",
+  "ulica": "Dworska 16"
+ },
+ "10063": {
+  "id": "10063",
+  "nazwaZrodlo": "Vitrum II Wola Uhruska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295014/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion LKS Vitrum",
+  "stadionId": "1710",
+  "miejscowoscStadionu": "Wola Uhruska",
+  "ulica": "Sportowa 1"
+ },
+ "9894": {
+  "id": "9894",
+  "nazwaZrodlo": "Janowianka II Janów Lubelski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/280479/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "924",
+  "miejscowoscStadionu": "Janów Lubelski",
+  "ulica": "Sukiennicza 1"
+ },
+ "9893": {
+  "id": "9893",
+  "nazwaZrodlo": "GAP Niedrzwica Duża",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/285465/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "917",
+  "miejscowoscStadionu": "Niedrzwica Kościelna",
+  "ulica": "Parafialna 4"
+ },
+ "56": {
+  "id": "56",
+  "nazwaZrodlo": "Iskra Krzemień",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291507/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1473",
+  "miejscowoscStadionu": "Krzemień Drugi",
+  "ulica": ""
+ },
+ "119": {
+  "id": "119",
+  "nazwaZrodlo": "Płomień Trzydnik Duży",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292642/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Płomień",
+  "stadionId": "1719",
+  "miejscowoscStadionu": "Trzydnik Duży",
+  "ulica": "59A"
+ },
+ "214": {
+  "id": "214",
+  "nazwaZrodlo": "Roztocze Batorz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295271/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko KS Roztocze",
+  "stadionId": "1775",
+  "miejscowoscStadionu": "Batorz",
+  "ulica": "-"
+ },
+ "5965": {
+  "id": "5965",
+  "nazwaZrodlo": "Sprint Wierzchowiska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292583/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1725",
+  "miejscowoscStadionu": "Modliborzyce",
+  "ulica": "Józefa Piłsudskiego 63"
+ },
+ "109": {
+  "id": "109",
+  "nazwaZrodlo": "Roztoczanie Chrzanów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292685/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko L-UKS Roztoczanie",
+  "stadionId": "1767",
+  "miejscowoscStadionu": "Chrzanów",
+  "ulica": "-"
+ },
+ "9895": {
+  "id": "9895",
+  "nazwaZrodlo": "Orzeł II Urzędów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "stadion": null
+ },
+ "117": {
+  "id": "117",
+  "nazwaZrodlo": "GLKS Potok Wielki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295681/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko piłkarskie",
+  "stadionId": "3087",
+  "miejscowoscStadionu": "Osinki",
+  "ulica": "-"
+ },
+ "113": {
+  "id": "113",
+  "nazwaZrodlo": "KS Stok Zakrzówek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294078/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LKS Stok",
+  "stadionId": "1722",
+  "miejscowoscStadionu": "Zakrzówek",
+  "ulica": "Kasztanowa 1"
+ },
+ "6863": {
+  "id": "6863",
+  "nazwaZrodlo": "Stal II Poniatowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "stadion": null
+ },
+ "5966": {
+  "id": "5966",
+  "nazwaZrodlo": "Dąbrowiak Dąbrowa Wronowska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298369/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LZS Dąbrowiak",
+  "stadionId": "1771",
+  "miejscowoscStadionu": "Dąbrowa Wronowska",
+  "ulica": "-"
+ },
+ "201": {
+  "id": "201",
+  "nazwaZrodlo": "Wisła Józefów nad Wisłą",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296201/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion KS Wisła",
+  "stadionId": "1714",
+  "miejscowoscStadionu": "Józefów nad Wisłą",
+  "ulica": "Opolska 31A"
+ },
+ "5982": {
+  "id": "5982",
+  "nazwaZrodlo": "Unia Bełżyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298554/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion CKFiS",
+  "stadionId": "765",
+  "miejscowoscStadionu": "Bełżyce",
+  "ulica": "Zamkowa 47"
+ },
+ "130": {
+  "id": "130",
+  "nazwaZrodlo": "Bobry Karczmiska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294551/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Bobry",
+  "stadionId": "5234",
+  "miejscowoscStadionu": "Karczmiska Pierwsze",
+  "ulica": "Nadrzeczna -"
+ },
+ "131": {
+  "id": "131",
+  "nazwaZrodlo": "Poraj Kraczewice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301177/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko WKS Poraj",
+  "stadionId": "1774",
+  "miejscowoscStadionu": "Kraczewice Prywatne",
+  "ulica": "78"
+ },
+ "150": {
+  "id": "150",
+  "nazwaZrodlo": "Legion Tomaszowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295664/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Dąbrowica",
+  "stadionId": "2227",
+  "miejscowoscStadionu": "Dąbrowica",
+  "ulica": "-"
+ },
+ "204": {
+  "id": "204",
+  "nazwaZrodlo": "GLKS Elżbieta",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302247/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GLKS Elżbieta",
+  "stadionId": "1715",
+  "miejscowoscStadionu": "Opole Lubelskie",
+  "ulica": "Parkowa -"
+ },
+ "6273": {
+  "id": "6273",
+  "nazwaZrodlo": "Wawel Wąwolnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297633/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion KS Wawel",
+  "stadionId": "880",
+  "miejscowoscStadionu": "Wąwolnica",
+  "ulica": "3 Maja 14"
+ },
+ "7999": {
+  "id": "7999",
+  "nazwaZrodlo": "Stacja Nałęczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301927/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion LKS Cisy",
+  "stadionId": "784",
+  "miejscowoscStadionu": "Nałęczów",
+  "ulica": "Ignacego Paderewskiego 9"
+ },
+ "208": {
+  "id": "208",
+  "nazwaZrodlo": "Pogoń Trzebiesza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296655/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LKS Pogoń",
+  "stadionId": "1772",
+  "miejscowoscStadionu": "Trzebiesza",
+  "ulica": "-"
+ },
+ "6484": {
+  "id": "6484",
+  "nazwaZrodlo": "Lewart II Lubartów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291038/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion MOSiR / boisko sztuczne",
+  "stadionId": "1742",
+  "miejscowoscStadionu": "Lubartów",
+  "ulica": "Parkowa 6"
+ },
+ "141": {
+  "id": "141",
+  "nazwaZrodlo": "Zawisza Garbów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294909/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "882",
+  "miejscowoscStadionu": "Garbów",
+  "ulica": "Zawiszy Czarnego 2"
+ },
+ "234": {
+  "id": "234",
+  "nazwaZrodlo": "Kadet Lisów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293362/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko piłkarskie w Lisowie",
+  "stadionId": "469",
+  "miejscowoscStadionu": "Lisów",
+  "ulica": "Lisów 21"
+ },
+ "143": {
+  "id": "143",
+  "nazwaZrodlo": "KS Nasutów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293768/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko KS Nasutów",
+  "stadionId": "3012",
+  "miejscowoscStadionu": "Nasutów",
+  "ulica": "35"
+ },
+ "8366": {
+  "id": "8366",
+  "nazwaZrodlo": "Laskowia Baranów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294022/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Gminny Stadion Sportowy",
+  "stadionId": "2226",
+  "miejscowoscStadionu": "Sobieszyn",
+  "ulica": "7"
+ },
+ "9277": {
+  "id": "9277",
+  "nazwaZrodlo": "Powiślak II Końskowola",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290955/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion KS Powiślak",
+  "stadionId": "982",
+  "miejscowoscStadionu": "Końskowola",
+  "ulica": "Żyrzyńska 21"
+ },
+ "6533": {
+  "id": "6533",
+  "nazwaZrodlo": "Orlęta Nowodwór",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294399/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1363",
+  "miejscowoscStadionu": "Nowodwór",
+  "ulica": "105"
+ },
+ "9896": {
+  "id": "9896",
+  "nazwaZrodlo": "Perełki Puławy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "stadion": null
+ },
+ "134": {
+  "id": "134",
+  "nazwaZrodlo": "GKS Niedźwiada",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292832/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Niedźwiada",
+  "stadionId": "2282",
+  "miejscowoscStadionu": "Niedźwiada",
+  "ulica": "Św. Pioruna -"
+ },
+ "9486": {
+  "id": "9486",
+  "nazwaZrodlo": "Hetman II Gołąb",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291034/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion LKS Hetman",
+  "stadionId": "2384",
+  "miejscowoscStadionu": "Gołąb",
+  "ulica": "Sportowa 9"
+ },
+ "9898": {
+  "id": "9898",
+  "nazwaZrodlo": "Lublinianka II Lublin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "stadion": null
+ },
+ "9899": {
+  "id": "9899",
+  "nazwaZrodlo": "Avia III Świdnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "stadion": null
+ },
+ "9480": {
+  "id": "9480",
+  "nazwaZrodlo": "TJMMNW Lublin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294483/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Arena Lublin - boisko boczne",
+  "stadionId": "1640",
+  "miejscowoscStadionu": "Lublin",
+  "ulica": "Stadionowa 1"
+ },
+ "8371": {
+  "id": "8371",
+  "nazwaZrodlo": "Albatros Świdnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300776/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LKS Vir",
+  "stadionId": "3132",
+  "miejscowoscStadionu": "Dorohucza",
+  "ulica": "9"
+ },
+ "135": {
+  "id": "135",
+  "nazwaZrodlo": "Huragan Siostrzytów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297322/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LKS Huragan",
+  "stadionId": "2333",
+  "miejscowoscStadionu": "Siostrzytów",
+  "ulica": "97"
+ },
+ "9508": {
+  "id": "9508",
+  "nazwaZrodlo": "LKP Turka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "stadion": null
+ },
+ "142": {
+  "id": "142",
+  "nazwaZrodlo": "Vir Dorohucza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297081/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LKS Vir",
+  "stadionId": "3132",
+  "miejscowoscStadionu": "Dorohucza",
+  "ulica": "9"
+ },
+ "224": {
+  "id": "224",
+  "nazwaZrodlo": "Krzczonovia Krzczonów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "stadion": null
+ },
+ "220": {
+  "id": "220",
+  "nazwaZrodlo": "Oleśnia Oleśniki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302346/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LKS Oleśnia",
+  "stadionId": "5465",
+  "miejscowoscStadionu": "Oleśniki",
+  "ulica": "242"
+ },
+ "9482": {
+  "id": "9482",
+  "nazwaZrodlo": "Sparta Spiczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302922/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Sparta",
+  "stadionId": "5464",
+  "miejscowoscStadionu": "Spiczyn",
+  "ulica": "Kijany 19"
+ },
+ "9897": {
+  "id": "9897",
+  "nazwaZrodlo": "LKS II Wierzchowiska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
+  ],
+  "stadion": null
+ },
+ "81": {
+  "id": "81",
+  "nazwaZrodlo": "Aleksandria Aleksandrów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293804/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Aleksnadria",
+  "stadionId": "3141",
+  "miejscowoscStadionu": "Aleksandrów",
+  "ulica": "Trzepietniak 1A"
+ },
+ "6672": {
+  "id": "6672",
+  "nazwaZrodlo": "Wola Różaniecka-Luchów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291071/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko piłkarskie",
+  "stadionId": "3145",
+  "miejscowoscStadionu": "Wola Różaniecka",
+  "ulica": "-"
+ },
+ "170": {
+  "id": "170",
+  "nazwaZrodlo": "Cosmos Józefów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293392/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion LKS Cosmos",
+  "stadionId": "1759",
+  "miejscowoscStadionu": "Józefów",
+  "ulica": "Długi Kąt -"
+ },
+ "162": {
+  "id": "162",
+  "nazwaZrodlo": "Perła Deszkowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290810/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Perła",
+  "stadionId": "3147",
+  "miejscowoscStadionu": "Deszkowice",
+  "ulica": "Chmielna 78"
+ },
+ "167": {
+  "id": "167",
+  "nazwaZrodlo": "Orion Dereźnia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291240/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko KS Orion",
+  "stadionId": "1684",
+  "miejscowoscStadionu": "Dereźnia Solska",
+  "ulica": "-"
+ },
+ "236": {
+  "id": "236",
+  "nazwaZrodlo": "Delta Nielisz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290908/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Delta",
+  "stadionId": "2522",
+  "miejscowoscStadionu": "Nielisz",
+  "ulica": "-"
+ },
+ "534": {
+  "id": "534",
+  "nazwaZrodlo": "Szumy Susiec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298066/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion GOSiR",
+  "stadionId": "1609",
+  "miejscowoscStadionu": "Susiec",
+  "ulica": "Spółdzielcza 5"
+ },
+ "172": {
+  "id": "172",
+  "nazwaZrodlo": "Tarpan Korchów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290225/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LZS Tarpan",
+  "stadionId": "1688",
+  "miejscowoscStadionu": "Korchów Pierwszy",
+  "ulica": "-"
+ },
+ "1494": {
+  "id": "1494",
+  "nazwaZrodlo": "Alwa Brody Małe",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293933/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Alwa Brody Małe",
+  "stadionId": "1754",
+  "miejscowoscStadionu": "Brody Małe",
+  "ulica": "Brody Małe"
+ },
+ "239": {
+  "id": "239",
+  "nazwaZrodlo": "Wrzos Szyszków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295143/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LZS Wrzos",
+  "stadionId": "3142",
+  "miejscowoscStadionu": "Szyszków",
+  "ulica": "27a"
+ },
+ "66": {
+  "id": "66",
+  "nazwaZrodlo": "Ostoja Skierbieszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293601/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion GKS Ostoja",
+  "stadionId": "1841",
+  "miejscowoscStadionu": "Skierbieszów",
+  "ulica": "-"
+ },
+ "237": {
+  "id": "237",
+  "nazwaZrodlo": "Orion Jacnia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291441/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko LKS Orion",
+  "stadionId": "3149",
+  "miejscowoscStadionu": "Jacnia",
+  "ulica": "-"
+ },
+ "530": {
+  "id": "530",
+  "nazwaZrodlo": "Granica Lubycza Królewska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295553/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion CSiR",
+  "stadionId": "476",
+  "miejscowoscStadionu": "Lubycza Królewska",
+  "ulica": "Parkowa 4"
+ },
+ "177": {
+  "id": "177",
+  "nazwaZrodlo": "GKS Tarnawatka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291731/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Tarnawatka",
+  "stadionId": "3151",
+  "miejscowoscStadionu": "Wieprzów Tarnawacki",
+  "ulica": "10"
+ },
+ "532": {
+  "id": "532",
+  "nazwaZrodlo": "Ruch Machnów Nowy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290890/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko SKS Ruch",
+  "stadionId": "3152",
+  "miejscowoscStadionu": "Machnów Nowy",
+  "ulica": "Przemysłowa 1"
+ },
+ "9309": {
+  "id": "9309",
+  "nazwaZrodlo": "Potok II Sitno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284823/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko sportowe",
+  "stadionId": "5451",
+  "miejscowoscStadionu": "Cześniki",
+  "ulica": "36"
+ },
+ "74": {
+  "id": "74",
+  "nazwaZrodlo": "Płomień Spartan Nieledew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293910/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Sportowy",
+  "stadionId": "3148",
+  "miejscowoscStadionu": "Nieledew",
+  "ulica": "267"
+ },
+ "9951": {
+  "id": "9951",
+  "nazwaZrodlo": "Unia II Hrubieszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "stadion": null
+ },
+ "525": {
+  "id": "525",
+  "nazwaZrodlo": "Szyszła Tarnoszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293969/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Stadion Wiejski w Tarnoszynie",
+  "stadionId": "1755",
+  "miejscowoscStadionu": "Tarnoszyn",
+  "ulica": "Tarnoszyn"
+ },
+ "175": {
+  "id": "175",
+  "nazwaZrodlo": "Perła Telatyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292594/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadion": "Boisko GKS Perła",
+  "stadionId": "1795",
+  "miejscowoscStadionu": "Telatyn",
+  "ulica": "Świętej Anny 4"
+ }
+}

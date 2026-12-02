@@ -17,5 +17,112 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie wielkopolskim"
   ],
-  "wpiete": false
+  "wpiete": false,
+  "zrodlaOpis": "Regulaminy: Załącznik nr 1 do Regulaminu Rozgrywek WZPN 2025/26 (uchw. II/5/2025, zm. III/34/2025) — zasady awansów i spadków z liczebnością lig 2026/27 (wielkopolskizpn.pl).",
+  "zpn": {
+    "mian": "Wielkopolski ZPN",
+    "dop": "Wielkopolskiego ZPN",
+    "skrot": "WZPN",
+    "przymiotnik": "Wielkopolska",
+    "pucharKrotki": "Puchar Polski na szczeblu WZPN",
+    "okregi": [
+      "Poznań",
+      "Kalisz",
+      "Konin",
+      "Leszno",
+      "Piła"
+    ],
+    "mlodziezowcy": {
+      "IV": 1,
+      "OKR": 0,
+      "A": 0,
+      "B": 0
+    },
+    "spozaUE": {
+      "IV": 3,
+      "OKR": 3,
+      "A": 3,
+      "B": 3
+    },
+    "zmiany": {
+      "IV": 5,
+      "OKR": 5,
+      "A": 5,
+      "B": 5
+    },
+    "dogrywkaPuchar": "final",
+    "dogrywkaBaraz": false,
+    "zrodlo": "WZPN: awanse/spadki — zał. nr 1 do RR 2025/26 (liczebność 2026/27: IV liga 18, Piąta liga 3×16, okręgowa 6×16, A 9×14, B ≤14). Młodzieżowcy, limit spoza UE, zmiany i dogrywki — regulamin rozgrywek 2026/27 nie pobrany: PRZYJĘTO (oznaczone w raporcie)."
+  },
+  "reguly": {
+    "IV>V": {
+      "awans": 1,
+      "spadekMin": 2,
+      "opis": "Mistrzowie 3 grup Piątej ligi awansują; wicemistrzowie i najniżej sklasyfikowany nie spadający zespół IV ligi grają dwustopniowy baraż o 1 miejsce; z IV ligi spadają 17.–18. (zał. 1 WZPN, I–II).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "turniej",
+        "dogrywka": false,
+        "uczestnikow": 4,
+        "awansuje": 1,
+        "vsWyzsza": "ostatniUtrzymany"
+      }
+    },
+    "V>OKR": {
+      "awans": 1,
+      "spadekMin": 3,
+      "opis": "Mistrzowie 6 grup okręgówki awansują; wicemistrzowie grają dwumecze o 3 miejsca; z Piątej ligi spadają 14.–16. (gr. 2: 14.–17.).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "dwumecz",
+        "dogrywka": false,
+        "uczestnikow": 6,
+        "awansuje": 3
+      }
+    },
+    "OKR>A": {
+      "awans": 2,
+      "spadekMin": 3,
+      "opis": "Z każdej z 9 grup klasy A awansują 1. i 2. drużyna; z okręgówki spadają 14.–16. i najsłabsze 13. drużyny (zał. 1 WZPN, III–IV)."
+    },
+    "A>B": {
+      "awans": 2,
+      "spadekMin": 3,
+      "opis": "Z klasy B awansują 1. i 2. drużyna każdej grupy; z klasy A spadają 12.–14. (zał. 1 WZPN, IV–V)."
+    }
+  },
+  "regulyOpis": [
+    "Awanse/spadki — zał. nr 1 do RR WZPN: IV liga 1. → III liga gr. II, 2. → baraże (VI/85), spadają 17.–18.; Piąta liga (3×16): mistrzowie + baraż;",
+    "okręgowa (6×16): mistrzowie + 3 z baraży wicemistrzów, spadają 14.–16.; klasa A (9×14) i B: po 2 awansują."
+  ],
+  "wymiana": [
+    3,
+    3,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2
+  ],
+  "media": {
+    "gazeta": "Głos Wielkopolski",
+    "tv": "TVP3 Poznań",
+    "radio": "Radio Poznań",
+    "portal": "gloswielkopolski.pl"
+  },
+  "branze": [
+    "zakład mięsny",
+    "producent okien",
+    "firma logistyczna",
+    "gospodarstwo rolne",
+    "fabryka mebli",
+    "browar"
+  ],
+  "braki": [
+    "Regulamin Rozgrywek WZPN 2026/27 (młodzieżowcy, cudzoziemcy, zmiany) — nie pobrany; wartości przyjęte.",
+    "Regulamin PP WZPN 2026/27 — link z wyszukiwarki zwraca 404."
+  ]
 }

@@ -36,8 +36,8 @@ export function DecyzjeRezysera({ s, odswiez }: { s: StanGry; odswiez: () => voi
                 const dom = o.id === d.domyslna;
                 return (
                   <Pressable key={o.id} testID={`opcja-${o.id}`} accessibilityRole="button" onPress={() => { info(podejmijDecyzje(s, id, o.id)); odswiez(); }}
-                    style={({ pressed }) => [st.przyciskMaly, { borderColor: dom ? akcentA(0.35) : akcentA(0.7), marginBottom: 0, minHeight: 44, justifyContent: "center", opacity: pressed ? 0.75 : 1 }]}>
-                    <Text style={[st.przyciskMalyTekst, { color: M.akcent, fontSize: 13.5 }]}>{o.etykieta}</Text>
+                    style={({ pressed }) => [st.przyciskMaly, { borderColor: dom ? akcentA(0.35) : akcentA(0.7), marginBottom: 0, minHeight: 44, justifyContent: "center", alignItems: "flex-start", opacity: pressed ? 0.75 : 1 }]}>
+                    <Text style={[st.przyciskMalyTekst, { color: M.akcent, fontSize: 13.5, textAlign: "left" }]}>› {o.etykieta}</Text>
                     {o.opis || dom ? <Text style={[st.maly, { fontSize: 11.5, marginTop: 2, color: K.szary }]}>{[o.opis, dom ? "wariant domyślny, gdy nie odpowiesz" : ""].filter(Boolean).join(" · ")}</Text> : null}
                   </Pressable>
                 );

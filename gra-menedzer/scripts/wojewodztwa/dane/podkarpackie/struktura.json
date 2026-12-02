@@ -1,0 +1,6535 @@
+{
+ "zrodlo": "regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/",
+ "ligi": [
+  {
+   "kat": "IV",
+   "katalog": "4_Liga",
+   "grupa": "podkarpacka",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/",
+   "tytul": "Podkarpackie | 4. Liga | podkarpacka",
+   "etykieta": "podkarpacka",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka",
+    "31\n. kolejka",
+    "32\n. kolejka",
+    "33\n. kolejka",
+    "34\n. kolejka"
+   ],
+   "terminy": [
+    "07 sie - 09 sie",
+    "14 sie - 15 sie",
+    "19 sie",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "09 paź - 11 paź",
+    "16 paź - 18 paź",
+    "23 paź - 25 paź",
+    "31 paź",
+    "06 lis - 08 lis",
+    "11 lis",
+    "13 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "953",
+     "nazwa": "Igloopol Dębica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Igloopol_Debica/podkarpacka/",
+     "poz": 1,
+     "mecze": 17
+    },
+    {
+     "id": "954",
+     "nazwa": "Błękitni Ropczyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Ropczyce/podkarpacka/",
+     "poz": 2,
+     "mecze": 17
+    },
+    {
+     "id": "6723",
+     "nazwa": "Ekoball Stal Sanok",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ekoball_Stal_Sanok/podkarpacka/",
+     "poz": 3,
+     "mecze": 17
+    },
+    {
+     "id": "972",
+     "nazwa": "KS Wiązownica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Wiazownica/podkarpacka/",
+     "poz": 4,
+     "mecze": 17
+    },
+    {
+     "id": "994",
+     "nazwa": "Górnik Strachocina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gornik_Strachocina/podkarpacka/",
+     "poz": 5,
+     "mecze": 17
+    },
+    {
+     "id": "1010",
+     "nazwa": "Stal II Rzeszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stal_II_Rzeszow/podkarpacka/",
+     "poz": 6,
+     "mecze": 17
+    },
+    {
+     "id": "299",
+     "nazwa": "Izolator Boguchwała",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Izolator_Boguchwala/podkarpacka/",
+     "poz": 7,
+     "mecze": 17
+    },
+    {
+     "id": "1019",
+     "nazwa": "Sokół Nisko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Nisko/podkarpacka/",
+     "poz": 8,
+     "mecze": 17
+    },
+    {
+     "id": "939",
+     "nazwa": "Sokół Sieniawa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Sieniawa/podkarpacka/",
+     "poz": 9,
+     "mecze": 17
+    },
+    {
+     "id": "940",
+     "nazwa": "KS Legion Pilzno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Legion_Pilzno/podkarpacka/",
+     "poz": 10,
+     "mecze": 17
+    },
+    {
+     "id": "298",
+     "nazwa": "Czarni 1910 Jasło",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_1910_Jaslo/podkarpacka/",
+     "poz": 11,
+     "mecze": 17
+    },
+    {
+     "id": "9020",
+     "nazwa": "Pogoń-Sokół II Lubaczów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogon-Sokol_II_Lubaczow/podkarpacka/",
+     "poz": 12,
+     "mecze": 17
+    },
+    {
+     "id": "6114",
+     "nazwa": "Stal Łańcut",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stal_Lancut/podkarpacka/",
+     "poz": 13,
+     "mecze": 17
+    },
+    {
+     "id": "295",
+     "nazwa": "Polonia Przemyśl",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Polonia_Przemysl/podkarpacka/",
+     "poz": 14,
+     "mecze": 17
+    },
+    {
+     "id": "956",
+     "nazwa": "Wisłok Wiśniowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wislok_Wisniowa/podkarpacka/",
+     "poz": 15,
+     "mecze": 17
+    },
+    {
+     "id": "1002",
+     "nazwa": "Strug Tyczyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strug_Tyczyn/podkarpacka/",
+     "poz": 16,
+     "mecze": 17
+    },
+    {
+     "id": "958",
+     "nazwa": "KS Radomyślanka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Radomyslanka/podkarpacka/",
+     "poz": 17,
+     "mecze": 17
+    },
+    {
+     "id": "948",
+     "nazwa": "Pogoń Leżajsk",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogon_Lezajsk/podkarpacka/",
+     "poz": 18,
+     "mecze": 17
+    }
+   ],
+   "liczba": 18,
+   "mecze": 153
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Debica",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/",
+   "tytul": "Podkarpackie | Klasa okręgowa | Dębica",
+   "etykieta": "Dębica",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "21 sie - 23 sie",
+    "28 sie - 30 sie",
+    "02 wrz - 16 wrz",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "23 paź - 25 paź",
+    "31 paź",
+    "06 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1142",
+     "nazwa": "Stal II Mielec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stal_II_Mielec/Debica/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "959",
+     "nazwa": "Lechia Sędziszów Małopolski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lechia_Sedziszow_Malopolski/Debica/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "944",
+     "nazwa": "Kolbuszowianka Kolbuszowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kolbuszowianka_Kolbuszowa/Debica/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "1045",
+     "nazwa": "LKS Głowaczowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Glowaczowa/Debica/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "955",
+     "nazwa": "Victoria Czermin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Czermin/Debica/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "961",
+     "nazwa": "Chemik Pustków-Osiedle",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Chemik_Pustkow-Osiedle/Debica/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "6087",
+     "nazwa": "Atut Podborze",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Atut_Podborze/Debica/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "8938",
+     "nazwa": "Igloopol II Dębica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Igloopol_II_Debica/Debica/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "1237",
+     "nazwa": "Dąbrówka Stara Jastrząbka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dabrowka_Stara_Jastrzabka/Debica/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "1144",
+     "nazwa": "Piast Wadowice Górne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piast_Wadowice_Gorne/Debica/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "965",
+     "nazwa": "Brzostowianka Brzostek",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Brzostowianka_Brzostek/Debica/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "1039",
+     "nazwa": "Kamieniarz Golemki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kamieniarz_Golemki/Debica/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "1213",
+     "nazwa": "Inter Gnojnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Inter_Gnojnica/Debica/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "1040",
+     "nazwa": "LKS Pustków",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Pustkow/Debica/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "6153",
+     "nazwa": "Smoczanka Mielec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Smoczanka_Mielec/Debica/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "6073",
+     "nazwa": "Florian Ostrowy Tuszowskie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Florian_Ostrowy_Tuszowskie/Debica/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 119
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Jaroslaw",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Jaroslaw/",
+   "tytul": "Podkarpackie | Klasa okręgowa | Jarosław",
+   "etykieta": "Jarosław",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "21 sie - 23 sie",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "25 wrz - 30 wrz",
+    "02 paź - 04 paź",
+    "09 paź - 11 paź",
+    "16 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "10 lis - 11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "978",
+     "nazwa": "Czuwaj Przemyśl",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czuwaj_Przemysl/Jaroslaw/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "297",
+     "nazwa": "Orzeł Przeworsk",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Przeworsk/Jaroslaw/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "9048",
+     "nazwa": "KS Arłamów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Arlamow/Jaroslaw/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "1195",
+     "nazwa": "Gorliczanka Gorliczyna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gorliczanka_Gorliczyna/Jaroslaw/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "971",
+     "nazwa": "MKS Kańczuga",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/MKS_Kanczuga/Jaroslaw/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "1097",
+     "nazwa": "Zdrój Horyniec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zdroj_Horyniec/Jaroslaw/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "1101",
+     "nazwa": "Start Lisie Jamy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Lisie_Jamy/Jaroslaw/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "1050",
+     "nazwa": "Płomień Morawsko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Plomien_Morawsko/Jaroslaw/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "968",
+     "nazwa": "Wólczanka Wólka Pełkińska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wolczanka_Wolka_Pelkinska/Jaroslaw/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "1241",
+     "nazwa": "Wiraż Chłopice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wiraz_Chlopice/Jaroslaw/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "1184",
+     "nazwa": "Promyk Urzejowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Promyk_Urzejowice/Jaroslaw/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "938",
+     "nazwa": "Piast Tuczempy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piast_Tuczempy/Jaroslaw/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "1058",
+     "nazwa": "Czarni Pawłosiów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Pawlosiow/Jaroslaw/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "1051",
+     "nazwa": "Sanoczanka Święte",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sanoczanka_Swiete/Jaroslaw/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "1324",
+     "nazwa": "Orzeł Torki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Torki/Jaroslaw/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "970",
+     "nazwa": "Start Pruchnik",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Pruchnik/Jaroslaw/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Krosno",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Krosno/",
+   "tytul": "Podkarpackie | Klasa okręgowa | Krosno",
+   "etykieta": "Krosno",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "07 sie - 09 sie",
+    "14 sie - 16 sie",
+    "21 sie - 23 sie",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "09 paź - 11 paź",
+    "17 paź - 18 paź",
+    "23 paź - 25 paź",
+    "31 paź",
+    "06 lis - 08 lis",
+    "11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7867",
+     "nazwa": "Wiki Sanok",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wiki_Sanok/Krosno/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "1086",
+     "nazwa": "Tempo Nienaszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tempo_Nienaszow/Krosno/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "1068",
+     "nazwa": "Zgoda Zarszyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zgoda_Zarszyn/Krosno/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "945",
+     "nazwa": "Przełęcz Dukla",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Przelecz_Dukla/Krosno/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "984",
+     "nazwa": "Partyzant Targowiska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Partyzant_Targowiska/Krosno/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "9249",
+     "nazwa": "Ekoball II Sanok",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ekoball_II_Sanok/Krosno/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "992",
+     "nazwa": "Nafta Jedlicze",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Nafta_Jedlicze/Krosno/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "6017",
+     "nazwa": "Zamczysko Odrzykoń",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zamczysko_Odrzykon/Krosno/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "987",
+     "nazwa": "Przełom Besko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Przelom_Besko/Krosno/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "9248",
+     "nazwa": "Bieszczady Ustrzyki Dolne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Bieszczady_Ustrzyki_Dolne/Krosno/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "1087",
+     "nazwa": "Ostoja Kołaczyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ostoja_Kolaczyce/Krosno/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "1281",
+     "nazwa": "Zamczysko Mrukowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zamczysko_Mrukowa/Krosno/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "993",
+     "nazwa": "Start Rymanów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Rymanow/Krosno/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "1036",
+     "nazwa": "Strzelec Frysztak",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strzelec_Frysztak/Krosno/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "1071",
+     "nazwa": "Brzozovia Brzozów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Brzozovia_Brzozow/Krosno/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "986",
+     "nazwa": "Iwonka Iwonicz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iwonka_Iwonicz/Krosno/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 119
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Rzeszow",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Rzeszow/",
+   "tytul": "Podkarpackie | Klasa okręgowa | Rzeszów",
+   "etykieta": "Rzeszów",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 17 sie",
+    "21 sie - 23 sie",
+    "26 sie - 02 wrz",
+    "29 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "16 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "06 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1006",
+     "nazwa": "KS Stobierna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Stobierna/Rzeszow/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "1004",
+     "nazwa": "Włókniarz Rakszawa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wlokniarz_Rakszawa/Rzeszow/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "1014",
+     "nazwa": "Orzeł Wólka Niedźwiedzka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Wolka_Niedzwiedzka/Rzeszow/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "6102",
+     "nazwa": "Rzemieślnik Strażów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rzemieslnik_Strazow/Rzeszow/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "1208",
+     "nazwa": "Iskra Zgłobień",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iskra_Zglobien/Rzeszow/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "1159",
+     "nazwa": "Błękit Żołynia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekit_Zolynia/Rzeszow/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "1017",
+     "nazwa": "KS Zaczernie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Zaczernie/Rzeszow/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "6161",
+     "nazwa": "LKS Jasionka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Jasionka/Rzeszow/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "1008",
+     "nazwa": "Głogovia Głogów Małopolski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Glogovia_Glogow_Malopolski/Rzeszow/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "1001",
+     "nazwa": "Jedność Niechobrz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jednosc_Niechobrz/Rzeszow/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "6106",
+     "nazwa": "Herkules Trzebuska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Herkules_Trzebuska/Rzeszow/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "1007",
+     "nazwa": "KS Przybyszówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Przybyszowka/Rzeszow/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "1011",
+     "nazwa": "Błażowianka Błażowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blazowianka_Blazowa/Rzeszow/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "6158",
+     "nazwa": "Zorza Trzeboś",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zorza_Trzebos/Rzeszow/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "1196",
+     "nazwa": "Sokół Sokołów Małopolski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Sokolow_Malopolski/Rzeszow/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "946",
+     "nazwa": "Strumyk Malawa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strumyk_Malawa/Rzeszow/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Stalowa_Wola",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Stalowa_Wola/",
+   "tytul": "Podkarpackie | Klasa okręgowa | Stalowa Wola",
+   "etykieta": "Stalowa Wola",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "21 sie - 23 sie",
+    "28 sie - 30 sie",
+    "02 wrz",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1028",
+     "nazwa": "Sokół Kamień",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Kamien/Stalowa_Wola/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "941",
+     "nazwa": "Stal Nowa Dęba",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stal_Nowa_Deba/Stalowa_Wola/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "1130",
+     "nazwa": "ŁKS Łowisko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Lowisko/Stalowa_Wola/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "6144",
+     "nazwa": "Stal II Stalowa Wola",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stal_II_Stalowa_Wola/Stalowa_Wola/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "1023",
+     "nazwa": "Olimpia Pysznica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Olimpia_Pysznica/Stalowa_Wola/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "300",
+     "nazwa": "Unia Nowa Sarzyna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Unia_Nowa_Sarzyna/Stalowa_Wola/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "1018",
+     "nazwa": "Słowianin Grębów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Slowianin_Grebow/Stalowa_Wola/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "1024",
+     "nazwa": "LZS Ździary",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Zdziary/Stalowa_Wola/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "1127",
+     "nazwa": "Podlesianka Kamień",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Podlesianka_Kamien/Stalowa_Wola/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "1027",
+     "nazwa": "Sparta Jeżowe",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sparta_Jezowe/Stalowa_Wola/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "6143",
+     "nazwa": "Siarka II Tarnobrzeg",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Siarka_II_Tarnobrzeg/Stalowa_Wola/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "6038",
+     "nazwa": "KP Tanew Wólka Tanewska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KP_Tanew_Wolka_Tanewska/Stalowa_Wola/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "1026",
+     "nazwa": "Stal Gorzyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stal_Gorzyce/Stalowa_Wola/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "1117",
+     "nazwa": "Łęg Stany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Leg_Stany/Stalowa_Wola/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "6147",
+     "nazwa": "Czarni Lipa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Lipa/Stalowa_Wola/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "1121",
+     "nazwa": "Truck Kotowa Wola",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Truck_Kotowa_Wola/Stalowa_Wola/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 118
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Debica",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Debica/",
+   "tytul": "Podkarpackie | Klasa A | Dębica",
+   "etykieta": "Dębica",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 09 wrz",
+    "05 wrz - 16 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "08 lis",
+    "14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1143",
+     "nazwa": "Team Przecław",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Team_Przeclaw/Debica/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "9253",
+     "nazwa": "DAP Dębica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/DAP_Debica/Debica/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "1216",
+     "nazwa": "Paszczyniak Paszczyna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Paszczyniak_Paszczyna/Debica/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1225",
+     "nazwa": "LKS Nagoszyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Nagoszyn/Debica/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1044",
+     "nazwa": "Victoria Ocieka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Ocieka/Debica/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "1037",
+     "nazwa": "Progres Kawęczyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Progres_Kaweczyn/Debica/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "9961",
+     "nazwa": "Kaskada Ostrów-Kamionka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kaskada_Ostrow-Kamionka/Debica/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "8396",
+     "nazwa": "Legion II Pilzno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Legion_II_Pilzno/Debica/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "1047",
+     "nazwa": "LKS Żyraków",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Zyrakow/Debica/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "1038",
+     "nazwa": "LKS Łopuchowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Lopuchowa/Debica/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "957",
+     "nazwa": "Pogórze Wielopole Skrzyńskie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogorze_Wielopole_Skrzynskie/Debica/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1035",
+     "nazwa": "Borowiec Straszęcin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Borowiec_Straszecin/Debica/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "966",
+     "nazwa": "Czarnovia Czarna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarnovia_Czarna/Debica/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "1218",
+     "nazwa": "Korona Góra Ropczycka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Gora_Ropczycka/Debica/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Jaroslaw_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Jaroslaw_I/",
+   "tytul": "Podkarpackie | Klasa A | Jarosław I",
+   "etykieta": "Jarosław I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6024",
+     "nazwa": "KS Szówsko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Szowsko/Jaroslaw_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "976",
+     "nazwa": "LKS Skołoszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Skoloszow/Jaroslaw_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "8617",
+     "nazwa": "Piast II Tuczempy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piast_II_Tuczempy/Jaroslaw_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "969",
+     "nazwa": "MKS Radymno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/MKS_Radymno/Jaroslaw_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1064",
+     "nazwa": "Dąb Dobkowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dab_Dobkowice/Jaroslaw_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6022",
+     "nazwa": "LKS Manasterz (k. Jarosławia)",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Manasterz__k_Jaroslawia_/Jaroslaw_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "982",
+     "nazwa": "Hetman Laszki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Hetman_Laszki/Jaroslaw_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1096",
+     "nazwa": "Santos Piwoda",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Santos_Piwoda/Jaroslaw_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "974",
+     "nazwa": "Pogórze Rokietnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogorze_Rokietnica/Jaroslaw_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "1251",
+     "nazwa": "Fredro Surochów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Fredro_Surochow/Jaroslaw_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "1255",
+     "nazwa": "Wisznia Nienowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisznia_Nienowice/Jaroslaw_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1257",
+     "nazwa": "Korona Tuchla",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Tuchla/Jaroslaw_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "1053",
+     "nazwa": "Łęg Łowce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Leg_Lowce/Jaroslaw_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "1055",
+     "nazwa": "Łęk Ostrów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lek_Ostrow/Jaroslaw_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 89
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Jaroslaw_II__Przemysl_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Jaroslaw_II__Przemysl_/",
+   "tytul": "Podkarpackie | Klasa A | Jarosław II (Przemyśl)",
+   "etykieta": "Jarosław II (Przemyśl)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1181",
+     "nazwa": "Tęcza Kosienice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tecza_Kosienice/Jaroslaw_II__Przemysl_/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "1169",
+     "nazwa": "GKS Orły",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_Orly/Jaroslaw_II__Przemysl_/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "1170",
+     "nazwa": "Fenix Leszno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Fenix_Leszno/Jaroslaw_II__Przemysl_/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "1172",
+     "nazwa": "Biało-Czerwoni Kaszyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Bialo-Czerwoni_Kaszyce/Jaroslaw_II__Przemysl_/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "1176",
+     "nazwa": "Korona Olszany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Olszany/Jaroslaw_II__Przemysl_/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "977",
+     "nazwa": "Granica Stubno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Granica_Stubno/Jaroslaw_II__Przemysl_/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "1320",
+     "nazwa": "LKS Nakło",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Naklo/Jaroslaw_II__Przemysl_/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "1330",
+     "nazwa": "LKS Ujkowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Ujkowice/Jaroslaw_II__Przemysl_/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "1322",
+     "nazwa": "Czarni Bolestraszyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Bolestraszyce/Jaroslaw_II__Przemysl_/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "1174",
+     "nazwa": "Grom Wyszatyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grom_Wyszatyce/Jaroslaw_II__Przemysl_/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1173",
+     "nazwa": "Bizon Medyka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Bizon_Medyka/Jaroslaw_II__Przemysl_/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "1171",
+     "nazwa": "Pogórze Dubiecko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogorze_Dubiecko/Jaroslaw_II__Przemysl_/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "950",
+     "nazwa": "Żurawianka Żurawica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zurawianka_Zurawica/Jaroslaw_II__Przemysl_/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 78
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Jaroslaw_III__Przeworsk_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Jaroslaw_III__Przeworsk_/",
+   "tytul": "Podkarpackie | Klasa A | Jarosław III (Przeworsk)",
+   "etykieta": "Jarosław III (Przeworsk)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1187",
+     "nazwa": "Wisełka Siennów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wiselka_Siennow/Jaroslaw_III__Przeworsk_/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "1188",
+     "nazwa": "Cresovia Krzeczowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Cresovia_Krzeczowice/Jaroslaw_III__Przeworsk_/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "1339",
+     "nazwa": "Błyskawica Rozbórz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blyskawica_Rozborz/Jaroslaw_III__Przeworsk_/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1183",
+     "nazwa": "San Gorzyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/San_Gorzyce/Jaroslaw_III__Przeworsk_/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1343",
+     "nazwa": "Błyskawica Rożniatów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blyskawica_Rozniatow/Jaroslaw_III__Przeworsk_/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "975",
+     "nazwa": "Huragan Gniewczyna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Huragan_Gniewczyna/Jaroslaw_III__Przeworsk_/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "9108",
+     "nazwa": "Orzeł II Przeworsk",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_II_Przeworsk/Jaroslaw_III__Przeworsk_/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1334",
+     "nazwa": "Nafta Gaz Jodłówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Nafta_Gaz_Jodlowka/Jaroslaw_III__Przeworsk_/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "973",
+     "nazwa": "Błękitni Grzęska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Grzeska/Jaroslaw_III__Przeworsk_/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "1192",
+     "nazwa": "GKS Majdan Sieniawski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_Majdan_Sieniawski/Jaroslaw_III__Przeworsk_/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "1336",
+     "nazwa": "Start Mirocin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Mirocin/Jaroslaw_III__Przeworsk_/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "8731",
+     "nazwa": "GKS Zarzecze",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_Zarzecze/Jaroslaw_III__Przeworsk_/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "1341",
+     "nazwa": "Strumyk Hawłowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strumyk_Hawlowice/Jaroslaw_III__Przeworsk_/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "1337",
+     "nazwa": "Alabaster Łopuszka Wielka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Alabaster_Lopuszka_Wielka/Jaroslaw_III__Przeworsk_/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Jaroslaw_IV__Lubaczow_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Jaroslaw_IV__Lubaczow_/",
+   "tytul": "Podkarpackie | Klasa A | Jarosław IV (Lubaczów)",
+   "etykieta": "Jarosław IV (Lubaczów)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1105",
+     "nazwa": "Gwiazda Wielkie Oczy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gwiazda_Wielkie_Oczy/Jaroslaw_IV__Lubaczow_/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "980",
+     "nazwa": "LKS Miękisz Nowy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Miekisz_Nowy/Jaroslaw_IV__Lubaczow_/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "1098",
+     "nazwa": "Huragan Basznia Dolna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Huragan_Basznia_Dolna/Jaroslaw_IV__Lubaczow_/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "1109",
+     "nazwa": "Ursus Dachnów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ursus_Dachnow/Jaroslaw_IV__Lubaczow_/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "1103",
+     "nazwa": "Zryw Młodów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zryw_Mlodow/Jaroslaw_IV__Lubaczow_/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "1106",
+     "nazwa": "Graniczni Krowica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Graniczni_Krowica/Jaroslaw_IV__Lubaczow_/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "1099",
+     "nazwa": "Czarni Oleszyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Oleszyce/Jaroslaw_IV__Lubaczow_/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "1307",
+     "nazwa": "Piast Antoniki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piast_Antoniki/Jaroslaw_IV__Lubaczow_/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "1310",
+     "nazwa": "Zalew Stary Lubliniec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zalew_Stary_Lubliniec/Jaroslaw_IV__Lubaczow_/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "1102",
+     "nazwa": "Roztocze Narol",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Roztocze_Narol/Jaroslaw_IV__Lubaczow_/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1317",
+     "nazwa": "Rolnik Wólka Krowicka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rolnik_Wolka_Krowicka/Jaroslaw_IV__Lubaczow_/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "1107",
+     "nazwa": "Juwenia Cieszanów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Juwenia_Cieszanow/Jaroslaw_IV__Lubaczow_/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "1306",
+     "nazwa": "Victoria Stary Dzików",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Stary_Dzikow/Jaroslaw_IV__Lubaczow_/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 77
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Krosno_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Krosno_I/",
+   "tytul": "Podkarpackie | Klasa A | Krosno I",
+   "etykieta": "Krosno I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "15 sie - 02 wrz",
+    "23 sie - 26 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "991",
+     "nazwa": "Grabowianka Grabówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grabowianka_Grabowka/Krosno_I/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "1072",
+     "nazwa": "LKS Długie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Dlugie/Krosno_I/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "1275",
+     "nazwa": "Górnik Grabownica Starzeńska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gornik_Grabownica_Starzenska/Krosno_I/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "942",
+     "nazwa": "Cosmos Nowotaniec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Cosmos_Nowotaniec/Krosno_I/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "1273",
+     "nazwa": "LKS Płowce/Stróże Małe",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Plowce_Stroze_Male/Krosno_I/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "1266",
+     "nazwa": "Lotniarz Bezmiechowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lotniarz_Bezmiechowa/Krosno_I/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "985",
+     "nazwa": "LKS Pisarowce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Pisarowce/Krosno_I/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "1264",
+     "nazwa": "Victoria Pakoszówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Pakoszowka/Krosno_I/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "1067",
+     "nazwa": "Sanovia Lesko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sanovia_Lesko/Krosno_I/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "1080",
+     "nazwa": "Szarotka Nowosielce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Szarotka_Nowosielce/Krosno_I/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "1069",
+     "nazwa": "LKS Izdebki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Izdebki/Krosno_I/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "998",
+     "nazwa": "Szarotka Uherce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Szarotka_Uherce/Krosno_I/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "7196",
+     "nazwa": "Gimball Tarnawa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gimball_Tarnawa/Krosno_I/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "1077",
+     "nazwa": "Orion Pielnia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orion_Pielnia/Krosno_I/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "1271",
+     "nazwa": "Remix Niebieszczany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Remix_Niebieszczany/Krosno_I/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 105
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Krosno_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Krosno_II/",
+   "tytul": "Podkarpackie | Klasa A | Krosno II",
+   "etykieta": "Krosno II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "14 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "294",
+     "nazwa": "Karpaty Krosno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Karpaty_Krosno/Krosno_II/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "1078",
+     "nazwa": "Karpaty Klimkówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Karpaty_Klimkowka/Krosno_II/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "1305",
+     "nazwa": "LKS Górki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Gorki/Krosno_II/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "6006",
+     "nazwa": "LKS Wzdów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Wzdow/Krosno_II/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "1070",
+     "nazwa": "LKS Haczów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Haczow/Krosno_II/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "999",
+     "nazwa": "Burza Rogi",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Burza_Rogi/Krosno_II/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "1095",
+     "nazwa": "Tęcza Zręcin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tecza_Zrecin/Krosno_II/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "996",
+     "nazwa": "Kotwica Korczyna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kotwica_Korczyna/Krosno_II/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "1066",
+     "nazwa": "Płomień Zmiennica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Plomien_Zmiennica/Krosno_II/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "1297",
+     "nazwa": "LKS Lubatówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Lubatowka/Krosno_II/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "1292",
+     "nazwa": "LKS Lubatowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Lubatowa/Krosno_II/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "997",
+     "nazwa": "Iskra Przysietnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iskra_Przysietnica/Krosno_II/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "990",
+     "nazwa": "LKS Głowienka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Glowienka/Krosno_II/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "1299",
+     "nazwa": "Sokół Domaradz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Domaradz/Krosno_II/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "6001",
+     "nazwa": "Beskid Posada Górna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Beskid_Posada_Gorna/Krosno_II/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 105
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Krosno_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Krosno_III/",
+   "tytul": "Podkarpackie | Klasa A | Krosno III",
+   "etykieta": "Krosno III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "17 wrz - 20 wrz",
+    "27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "16 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1279",
+     "nazwa": "Sparta Osobnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sparta_Osobnica/Krosno_III/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "989",
+     "nazwa": "LKS Skołyszyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Skolyszyn/Krosno_III/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "1083",
+     "nazwa": "Orzeł Lubla",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Lubla/Krosno_III/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "1284",
+     "nazwa": "Zorza Łęki Dukielskie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zorza_Leki_Dukielskie/Krosno_III/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "1092",
+     "nazwa": "GKS Zarzecze-Dębowiec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_Zarzecze-Debowiec/Krosno_III/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "5986",
+     "nazwa": "Jasiołka Świerzowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jasiolka_Swierzowa/Krosno_III/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "1091",
+     "nazwa": "Sobniów Jasło",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sobniow_Jaslo/Krosno_III/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "1280",
+     "nazwa": "Czarni 1910 II Jasło",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_1910_II_Jaslo/Krosno_III/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "7391",
+     "nazwa": "Czardasz Osiek Jasielski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czardasz_Osiek_Jasielski/Krosno_III/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "1301",
+     "nazwa": "Guzikówka Krosno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Guzikowka_Krosno/Krosno_III/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1090",
+     "nazwa": "Polonia Kopytowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Polonia_Kopytowa/Krosno_III/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "1082",
+     "nazwa": "Wisłoka Nowy Żmigród",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisloka_Nowy_Zmigrod/Krosno_III/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "1081",
+     "nazwa": "Orzeł Bieździedza",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Biezdziedza/Krosno_III/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 78
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Rzeszow_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Rzeszow_I/",
+   "tytul": "Podkarpackie | Klasa A | Rzeszów I",
+   "etykieta": "Rzeszów I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "21 sie - 23 sie",
+    "29 sie - 30 sie",
+    "06 wrz",
+    "13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "23 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "10 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1205",
+     "nazwa": "Zimowit Rzeszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zimowit_Rzeszow/Rzeszow_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "6159",
+     "nazwa": "Novi Nosówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Novi_Nosowka/Rzeszow_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "6724",
+     "nazwa": "GKS Niebylec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_Niebylec/Rzeszow_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1206",
+     "nazwa": "Victoria Budy Głogowskie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Budy_Glogowskie/Rzeszow_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1207",
+     "nazwa": "Czarni Czudec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Czudec/Rzeszow_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6125",
+     "nazwa": "Grunwald Budziwój",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grunwald_Budziwoj/Rzeszow_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "6160",
+     "nazwa": "Junak Słocina Rzeszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Junak_Slocina_Rzeszow/Rzeszow_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1015",
+     "nazwa": "LKS Trzebownisko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Trzebownisko/Rzeszow_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "6133",
+     "nazwa": "Orzeł Wysoka Głogowska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Wysoka_Glogowska/Rzeszow_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "6121",
+     "nazwa": "Płomyk Lutoryż",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Plomyk_Lutoryz/Rzeszow_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "1201",
+     "nazwa": "Korona Rzeszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Rzeszow/Rzeszow_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "6132",
+     "nazwa": "Trzcianka Trzciana",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Trzcianka_Trzciana/Rzeszow_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "943",
+     "nazwa": "Resovia II",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Resovia_II/Rzeszow_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "6162",
+     "nazwa": "Diament Pstrągowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Diament_Pstragowa/Rzeszow_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Rzeszow_II__Lancut_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Rzeszow_II__Lancut_/",
+   "tytul": "Podkarpackie | Klasa A | Rzeszów II (Łańcut)",
+   "etykieta": "Rzeszów II (Łańcut)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "951",
+     "nazwa": "Crasnovia Krasne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Crasnovia_Krasne/Rzeszow_II__Lancut_/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "1005",
+     "nazwa": "Dynovia Dynów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dynovia_Dynow/Rzeszow_II__Lancut_/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "1153",
+     "nazwa": "Iskra Jawornik Polski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iskra_Jawornik_Polski/Rzeszow_II__Lancut_/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "1013",
+     "nazwa": "Astra Medynia Głogowska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Astra_Medynia_Glogowska/Rzeszow_II__Lancut_/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "1003",
+     "nazwa": "Sawa Sonina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sawa_Sonina/Rzeszow_II__Lancut_/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "8132",
+     "nazwa": "Stal II Łańcut",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stal_II_Lancut/Rzeszow_II__Lancut_/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "1009",
+     "nazwa": "KS Dąbrówki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Dabrowki/Rzeszow_II__Lancut_/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "6108",
+     "nazwa": "Stobierna-Krzywe Stobierna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Stobierna-Krzywe_Stobierna/Rzeszow_II__Lancut_/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "1152",
+     "nazwa": "Jawor Krzemienica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jawor_Krzemienica/Rzeszow_II__Lancut_/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "6156",
+     "nazwa": "Markovia Markowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Markovia_Markowa/Rzeszow_II__Lancut_/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "1012",
+     "nazwa": "Grodziszczanka Grodzisko Dolne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grodziszczanka_Grodzisko_Dolne/Rzeszow_II__Lancut_/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "1163",
+     "nazwa": "Plantator Nienadówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Plantator_Nienadowka/Rzeszow_II__Lancut_/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "6111",
+     "nazwa": "Polonia Hyżne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Polonia_Hyzne/Rzeszow_II__Lancut_/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "9050",
+     "nazwa": "KS Pawłokoma",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Pawlokoma/Rzeszow_II__Lancut_/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "1154",
+     "nazwa": "Grom Handzlówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grom_Handzlowka/Rzeszow_II__Lancut_/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 105
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Rzeszow_III__Mielec_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Rzeszow_III__Mielec_/",
+   "tytul": "Podkarpackie | Klasa A | Rzeszów III (Mielec)",
+   "etykieta": "Rzeszów III (Mielec)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "09 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "31 paź",
+    "08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1139",
+     "nazwa": "Czarni Trześń",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Trzesn/Rzeszow_III__Mielec_/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "6152",
+     "nazwa": "Dromader Chrząstów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dromader_Chrzastow/Rzeszow_III__Mielec_/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "6072",
+     "nazwa": "Błękitni Siedlanka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Siedlanka/Rzeszow_III__Mielec_/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "6091",
+     "nazwa": "Kolorado Wola Chorzelowska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kolorado_Wola_Chorzelowska/Rzeszow_III__Mielec_/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "7862",
+     "nazwa": "Strażak Grochowe",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strazak_Grochowe/Rzeszow_III__Mielec_/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6077",
+     "nazwa": "Zacisze Trześń",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zacisze_Trzesn/Rzeszow_III__Mielec_/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "1149",
+     "nazwa": "LKS Babicha",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Babicha/Rzeszow_III__Mielec_/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "9052",
+     "nazwa": "KS II Radomyślanka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_II_Radomyslanka/Rzeszow_III__Mielec_/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "6075",
+     "nazwa": "Werynianka Werynia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Werynianka_Werynia/Rzeszow_III__Mielec_/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "964",
+     "nazwa": "Start Wola Mielecka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Wola_Mielecka/Rzeszow_III__Mielec_/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6086",
+     "nazwa": "Potok Dobrynin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Potok_Dobrynin/Rzeszow_III__Mielec_/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "6092",
+     "nazwa": "Złotniczanka Złotniki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zlotniczanka_Zlotniki/Rzeszow_III__Mielec_/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "1138",
+     "nazwa": "Tempo Cmolas",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tempo_Cmolas/Rzeszow_III__Mielec_/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "6097",
+     "nazwa": "LKS Dębiaki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Debiaki/Rzeszow_III__Mielec_/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Stalowa_Wola_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Stalowa_Wola_I/",
+   "tytul": "Podkarpackie | Klasa A | Stalowa Wola I",
+   "etykieta": "Stalowa Wola I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 26 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6167",
+     "nazwa": "OKS Wielowieś Tarnobrzeg",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/OKS_Wielowies_Tarnobrzeg/Stalowa_Wola_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "1118",
+     "nazwa": "LZS Żabno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Zabno/Stalowa_Wola_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "1110",
+     "nazwa": "Jeziorak Chwałowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jeziorak_Chwalowice/Stalowa_Wola_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "6049",
+     "nazwa": "Płomień Trześń",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Plomien_Trzesn/Stalowa_Wola_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1032",
+     "nazwa": "KP Zarzecze",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KP_Zarzecze/Stalowa_Wola_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6048",
+     "nazwa": "San Stalowa Wola",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/San_Stalowa_Wola/Stalowa_Wola_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "6057",
+     "nazwa": "KS Żupawa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Zupawa/Stalowa_Wola_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1020",
+     "nazwa": "Bukowa Jastkowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Bukowa_Jastkowice/Stalowa_Wola_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "1030",
+     "nazwa": "San Kłyżów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/San_Klyzow/Stalowa_Wola_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "6061",
+     "nazwa": "Junior Zakrzów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Junior_Zakrzow/Stalowa_Wola_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6066",
+     "nazwa": "Koniczynka Ocice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Koniczynka_Ocice/Stalowa_Wola_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1119",
+     "nazwa": "LZS Tarnowska Wola",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Tarnowska_Wola/Stalowa_Wola_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "1025",
+     "nazwa": "Wisan Skopanie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisan_Skopanie/Stalowa_Wola_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "1113",
+     "nazwa": "LZS Jadachy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Jadachy/Stalowa_Wola_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Stalowa_Wola_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Stalowa_Wola_II/",
+   "tytul": "Podkarpackie | Klasa A | Stalowa Wola II",
+   "etykieta": "Stalowa Wola II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "02 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 07 paź",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6028",
+     "nazwa": "Jodła Przychojec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jodla_Przychojec/Stalowa_Wola_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "9266",
+     "nazwa": "Pogoń II Leżajsk",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogon_II_Lezajsk/Stalowa_Wola_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "1129",
+     "nazwa": "Retman Ulanów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Retman_Ulanow/Stalowa_Wola_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "6042",
+     "nazwa": "Czarni Sójkowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Sojkowa/Stalowa_Wola_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "6035",
+     "nazwa": "Sokół Hucisko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Hucisko/Stalowa_Wola_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "1137",
+     "nazwa": "LKS Brzyska Wola",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Brzyska_Wola/Stalowa_Wola_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "1126",
+     "nazwa": "Azalia Wola Zarczycka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Azalia_Wola_Zarczycka/Stalowa_Wola_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "6046",
+     "nazwa": "Milenium Bieliny",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Milenium_Bieliny/Stalowa_Wola_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "1124",
+     "nazwa": "Rotunda Krzeszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rotunda_Krzeszow/Stalowa_Wola_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "6031",
+     "nazwa": "Victoria Giedlarowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Giedlarowa/Stalowa_Wola_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "8668",
+     "nazwa": "GKS Groble",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_Groble/Stalowa_Wola_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1029",
+     "nazwa": "KS Podwolina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Podwolina/Stalowa_Wola_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "6043",
+     "nazwa": "Grabniak Hucisko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grabniak_Hucisko/Stalowa_Wola_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "1016",
+     "nazwa": "Górnovia Górno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gornovia_Gorno/Stalowa_Wola_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Debica_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/",
+   "tytul": "Podkarpackie | Klasa B | Dębica I",
+   "etykieta": "Dębica I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7859",
+     "nazwa": "Lechia II Sędziszów Małopolski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lechia_II_Sedziszow_Malopolski/Debica_I/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "1203",
+     "nazwa": "Plon Klęczany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Plon_Kleczany/Debica_I/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "7387",
+     "nazwa": "KS Bystrzyca",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Bystrzyca/Debica_I/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "1211",
+     "nazwa": "LKS Brzeźnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Brzeznica/Debica_I/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "1046",
+     "nazwa": "Strażak Lubzina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strazak_Lubzina/Debica_I/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "1217",
+     "nazwa": "Piast Wolica Piaskowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piast_Wolica_Piaskowa/Debica_I/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "1214",
+     "nazwa": "Borkovia Borek Wielki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Borkovia_Borek_Wielki/Debica_I/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "1043",
+     "nazwa": "Sokół Krzywa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Krzywa/Debica_I/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "1222",
+     "nazwa": "LZS Mała",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Mala/Debica_I/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "1219",
+     "nazwa": "Olimpia Nockowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Olimpia_Nockowa/Debica_I/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 45
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Debica_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_II/",
+   "tytul": "Podkarpackie | Klasa B | Dębica II",
+   "etykieta": "Dębica II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1234",
+     "nazwa": "LKS Zasów-Mokre",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Zasow-Mokre/Debica_II/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "9046",
+     "nazwa": "TS Jodłowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/TS_Jodlowa/Debica_II/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "1223",
+     "nazwa": "Baszta Zawada",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Baszta_Zawada/Debica_II/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "10015",
+     "nazwa": "LKS II Pustków",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_II_Pustkow/Debica_II/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "1215",
+     "nazwa": "LKS Stasiówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Stasiowka/Debica_II/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "1231",
+     "nazwa": "Dąb Żdżary",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dab_Zdzary/Debica_II/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "7389",
+     "nazwa": "Kamieniarz II Golemki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kamieniarz_II_Golemki/Debica_II/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "1230",
+     "nazwa": "LKS Wiewiórka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Wiewiorka/Debica_II/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "1041",
+     "nazwa": "LKS Łęki Górne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Leki_Gorne/Debica_II/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "1226",
+     "nazwa": "Dragon Korzeniów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dragon_Korzeniow/Debica_II/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 45
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Jaroslaw",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/",
+   "tytul": "Podkarpackie | Klasa B | Jarosław",
+   "etykieta": "Jarosław",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1240",
+     "nazwa": "Victoria Kidałowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Kidalowice/Jaroslaw/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "1056",
+     "nazwa": "KS Węgierka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Wegierka/Jaroslaw/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "979",
+     "nazwa": "Syrenka Roźwienica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Syrenka_Rozwienica/Jaroslaw/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1167",
+     "nazwa": "Wesoła Zadąbrowie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wesola_Zadabrowie/Jaroslaw/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1242",
+     "nazwa": "Strażak Sośnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strazak_Sosnica/Jaroslaw/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6164",
+     "nazwa": "KS Pro-100 Wietlin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Pro-100_Wietlin/Jaroslaw/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "1259",
+     "nazwa": "Szkło Młyny",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Szklo_Mlyny/Jaroslaw/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1243",
+     "nazwa": "Tęcza Jankowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tecza_Jankowice/Jaroslaw/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "1052",
+     "nazwa": "LKS Duńkowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Dunkowice/Jaroslaw/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "10016",
+     "nazwa": "LKS Munina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Munina/Jaroslaw/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "1248",
+     "nazwa": "Przedmieście Jarosław",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Przedmiescie_Jaroslaw/Jaroslaw/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1258",
+     "nazwa": "Łazowianka Łazy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lazowianka_Lazy/Jaroslaw/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "1062",
+     "nazwa": "Sanovia Michałówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sanovia_Michalowka/Jaroslaw/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "10017",
+     "nazwa": "Olimpia Boratyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Olimpia_Boratyn/Jaroslaw/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 89
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Krosno_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/",
+   "tytul": "Podkarpackie | Klasa B | Krosno I",
+   "etykieta": "Krosno I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "09 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6007",
+     "nazwa": "Osława Zagórz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Oslawa_Zagorz/Krosno_I/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "1265",
+     "nazwa": "Juventus Poraż",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Juventus_Poraz/Krosno_I/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "6009",
+     "nazwa": "Bieszczady Jankowce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Bieszczady_Jankowce/Krosno_I/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "1268",
+     "nazwa": "Pogórze Srogów Górny",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogorze_Srogow_Gorny/Krosno_I/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "6014",
+     "nazwa": "Zalew Myczkowce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zalew_Myczkowce/Krosno_I/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "995",
+     "nazwa": "Leśnik Baligród",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lesnik_Baligrod/Krosno_I/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "1276",
+     "nazwa": "ULKS Czerteż",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/ULKS_Czertez/Krosno_I/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "1277",
+     "nazwa": "LKS Czaszyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Czaszyn/Krosno_I/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "6012",
+     "nazwa": "Gabry Łukowe",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gabry_Lukowe/Krosno_I/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "8501",
+     "nazwa": "San Mrzygłód",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/San_Mrzyglod/Krosno_I/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "1274",
+     "nazwa": "Otryt Lutowiska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Otryt_Lutowiska/Krosno_I/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "1079",
+     "nazwa": "Nelson Polańczyk",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Nelson_Polanczyk/Krosno_I/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 64
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Krosno_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/",
+   "tytul": "Podkarpackie | Klasa B | Krosno II",
+   "etykieta": "Krosno II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9250",
+     "nazwa": "Górnik II Strachocina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gornik_II_Strachocina/Krosno_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "1073",
+     "nazwa": "Orzeł Bażanówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Bazanowka/Krosno_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "6002",
+     "nazwa": "LKS Hłudno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Hludno/Krosno_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1076",
+     "nazwa": "Bukowianka Bukowsko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Bukowianka_Bukowsko/Krosno_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "6004",
+     "nazwa": "Victoria Niebocko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Niebocko/Krosno_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "1267",
+     "nazwa": "LKS Golcowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Golcowa/Krosno_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "5999",
+     "nazwa": "LKS Wesoła",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Wesola/Krosno_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "6008",
+     "nazwa": "Orkan Markowce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orkan_Markowce/Krosno_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "10018",
+     "nazwa": "Zgoda II Zarszyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zgoda_II_Zarszyn/Krosno_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "5997",
+     "nazwa": "LKS Odrzechowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Odrzechowa/Krosno_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6741",
+     "nazwa": "Jutrzenka Jaćmierz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jutrzenka_Jacmierz/Krosno_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "9256",
+     "nazwa": "Tytan Konieczkowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tytan_Konieczkowa/Krosno_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "6003",
+     "nazwa": "Zryw Dydnia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zryw_Dydnia/Krosno_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "6010",
+     "nazwa": "Orły Jabłonka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orly_Jablonka/Krosno_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Krosno_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/",
+   "tytul": "Podkarpackie | Klasa B | Krosno III",
+   "etykieta": "Krosno III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "20 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6018",
+     "nazwa": "Cisy Jabłonica Polska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Cisy_Jablonica_Polska/Krosno_III/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "1300",
+     "nazwa": "Jasiołka Jaśliska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jasiolka_Jasliska/Krosno_III/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "1303",
+     "nazwa": "LKS Głębokie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Glebokie/Krosno_III/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "5988",
+     "nazwa": "Orzeł Pustyny",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Pustyny/Krosno_III/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "6163",
+     "nazwa": "Wisłok Krościenko Wyżne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wislok_Kroscienko_Wyzne/Krosno_III/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "1075",
+     "nazwa": "Błękitni Jasienica Rosielna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Jasienica_Rosielna/Krosno_III/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "1302",
+     "nazwa": "Florian Rymanów-Zdrój",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Florian_Rymanow-Zdroj/Krosno_III/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "1294",
+     "nazwa": "JKS Jasionów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/JKS_Jasionow/Krosno_III/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "6019",
+     "nazwa": "Orzeł Milcza",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Milcza/Krosno_III/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "5990",
+     "nazwa": "Iskra Iskrzynia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iskra_Iskrzynia/Krosno_III/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1085",
+     "nazwa": "Dwór Kombornia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dwor_Kombornia/Krosno_III/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "6743",
+     "nazwa": "Iskra Wróblik Szlachecki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iskra_Wroblik_Szlachecki/Krosno_III/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "5998",
+     "nazwa": "LKS Trześniów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Trzesniow/Krosno_III/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 76
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Krosno_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/",
+   "tytul": "Podkarpackie | Klasa B | Krosno IV",
+   "etykieta": "Krosno IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 09 wrz",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1088",
+     "nazwa": "Orzeł Faliszówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Faliszowka/Krosno_IV/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "1283",
+     "nazwa": "Rędzinianka Wojaszówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Redzinianka_Wojaszowka/Krosno_IV/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "1295",
+     "nazwa": "Huragan Jasionka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Huragan_Jasionka/Krosno_IV/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "5985",
+     "nazwa": "LKS Brzezówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Brzezowka/Krosno_IV/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "10019",
+     "nazwa": "Iwonka II Iwonicz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iwonka_II_Iwonicz/Krosno_IV/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "7630",
+     "nazwa": "Piastovia Miejsce Piastowe",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piastovia_Miejsce_Piastowe/Krosno_IV/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "1304",
+     "nazwa": "Nafta Chorkówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Nafta_Chorkowka/Krosno_IV/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "5996",
+     "nazwa": "Iwełka Iwla",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iwelka_Iwla/Krosno_IV/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "1093",
+     "nazwa": "Victoria Kobylany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_Kobylany/Krosno_IV/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "5983",
+     "nazwa": "Nurt Potok",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Nurt_Potok/Krosno_IV/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "8694",
+     "nazwa": "Pasja Krosno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pasja_Krosno/Krosno_IV/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "5992",
+     "nazwa": "Rotar Węglówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rotar_Weglowka/Krosno_IV/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "1352",
+     "nazwa": "LKS Łęki Strzyżowskie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Leki_Strzyzowskie/Krosno_IV/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 77
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Krosno_V",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/",
+   "tytul": "Podkarpackie | Klasa B | Krosno V",
+   "etykieta": "Krosno V",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "23 sie",
+    "29 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1084",
+     "nazwa": "Gaudium Łężyny",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gaudium_Lezyny/Krosno_V/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "1347",
+     "nazwa": "Tajfun Łubno Szlacheckie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tajfun_Lubno_Szlacheckie/Krosno_V/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "1357",
+     "nazwa": "Standart Święcany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Standart_Swiecany/Krosno_V/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "1285",
+     "nazwa": "Liwocz Brzyska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Liwocz_Brzyska/Krosno_V/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "5984",
+     "nazwa": "Jasiołka Szebnie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jasiolka_Szebnie/Krosno_V/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "1290",
+     "nazwa": "Zorza 03 Łubienko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zorza_03_Lubienko/Krosno_V/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "7636",
+     "nazwa": "Orły Pstrągówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orly_Pstragowka/Krosno_V/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "8502",
+     "nazwa": "GKS II Zarzecze-Dębowiec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_II_Zarzecze-Debowiec/Krosno_V/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "1350",
+     "nazwa": "LKS Warzyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Warzyce/Krosno_V/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "1351",
+     "nazwa": "Wisłoka Błażkowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisloka_Blazkowa/Krosno_V/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "1288",
+     "nazwa": "Jasiołka Hankówka-Brzyszczki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jasiolka_Hankowka-Brzyszczki/Krosno_V/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "1278",
+     "nazwa": "Dragon Glinik Nowy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dragon_Glinik_Nowy/Krosno_V/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Przemysl__Jaroslaw_II_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/",
+   "tytul": "Podkarpackie | Klasa B | Przemyśl (Jarosław II)",
+   "etykieta": "Przemyśl (Jarosław II)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "27 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "10021",
+     "nazwa": "KS II Arłamów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_II_Arlamow/Przemysl__Jaroslaw_II_/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "1331",
+     "nazwa": "LKS Olszynka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Olszynka/Przemysl__Jaroslaw_II_/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "1321",
+     "nazwa": "Wiar Huwniki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wiar_Huwniki/Przemysl__Jaroslaw_II_/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1168",
+     "nazwa": "San Hureczko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/San_Hureczko/Przemysl__Jaroslaw_II_/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "6142",
+     "nazwa": "LKS Niziny",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Niziny/Przemysl__Jaroslaw_II_/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "1177",
+     "nazwa": "Unia Fredropol",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Unia_Fredropol/Przemysl__Jaroslaw_II_/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "9606",
+     "nazwa": "Wiar Sierakośce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wiar_Sierakosce/Przemysl__Jaroslaw_II_/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1328",
+     "nazwa": "Korona Trójczyce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Trojczyce/Przemysl__Jaroslaw_II_/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "10020",
+     "nazwa": "Czuwaj II Przemyśl",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czuwaj_II_Przemysl/Przemysl__Jaroslaw_II_/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "1326",
+     "nazwa": "Walawianka Walawa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Walawianka_Walawa/Przemysl__Jaroslaw_II_/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "1318",
+     "nazwa": "LKS Batycze",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Batycze/Przemysl__Jaroslaw_II_/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1325",
+     "nazwa": "Artmax Pikulice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Artmax_Pikulice/Przemysl__Jaroslaw_II_/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "1332",
+     "nazwa": "Cresovia Kalników",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Cresovia_Kalnikow/Przemysl__Jaroslaw_II_/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "1323",
+     "nazwa": "Rada Orzechowce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rada_Orzechowce/Przemysl__Jaroslaw_II_/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Przeworsk__Jaroslaw_III_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/",
+   "tytul": "Podkarpackie | Klasa B | Przeworsk (Jarosław III)",
+   "etykieta": "Przeworsk (Jarosław III)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź - 08 lis",
+    "31 paź - 14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1182",
+     "nazwa": "Zorza Jagiełła",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zorza_Jagiella/Przeworsk__Jaroslaw_III_/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "1186",
+     "nazwa": "Wisłoczanka Tryńcza",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisloczanka_Tryncza/Przeworsk__Jaroslaw_III_/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "1194",
+     "nazwa": "Piast Nowosielce",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piast_Nowosielce/Przeworsk__Jaroslaw_III_/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1244",
+     "nazwa": "Błękitni Wierzbna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Wierzbna/Przeworsk__Jaroslaw_III_/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1193",
+     "nazwa": "Wisłok Świętoniowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wislok_Swietoniowa/Przeworsk__Jaroslaw_III_/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "1190",
+     "nazwa": "Żuraw Żurawiczki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zuraw_Zurawiczki/Przeworsk__Jaroslaw_III_/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "6169",
+     "nazwa": "KS Kisielów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Kisielow/Przeworsk__Jaroslaw_III_/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "1059",
+     "nazwa": "Iskra Cieszacin Wielki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iskra_Cieszacin_Wielki/Przeworsk__Jaroslaw_III_/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "1333",
+     "nazwa": "Gacovia Gać",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Gacovia_Gac/Przeworsk__Jaroslaw_III_/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "9049",
+     "nazwa": "KS Pełnatycze",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Pelnatycze/Przeworsk__Jaroslaw_III_/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "1191",
+     "nazwa": "PKS UNUM Babice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/PKS_UNUM_Babice/Przeworsk__Jaroslaw_III_/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1249",
+     "nazwa": "Huragan Rozbórz Długi",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Huragan_Rozborz_Dlugi/Przeworsk__Jaroslaw_III_/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "1338",
+     "nazwa": "Błękitni Maćkówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Mackowka/Przeworsk__Jaroslaw_III_/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "6730",
+     "nazwa": "Wojak Kramarzówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wojak_Kramarzowka/Przeworsk__Jaroslaw_III_/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Lubaczow__Jaroslaw_IV_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/",
+   "tytul": "Podkarpackie | Klasa B | Lubaczów (Jarosław IV)",
+   "etykieta": "Lubaczów (Jarosław IV)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1108",
+     "nazwa": "Błękitni Futory",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Futory/Lubaczow__Jaroslaw_IV_/",
+     "poz": 1,
+     "mecze": 8
+    },
+    {
+     "id": "1309",
+     "nazwa": "Unia Łukawiec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Unia_Lukawiec/Lubaczow__Jaroslaw_IV_/",
+     "poz": 2,
+     "mecze": 8
+    },
+    {
+     "id": "1254",
+     "nazwa": "LKS Korzenica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Korzenica/Lubaczow__Jaroslaw_IV_/",
+     "poz": 3,
+     "mecze": 8
+    },
+    {
+     "id": "1315",
+     "nazwa": "Tanew Wola Wielka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Tanew_Wola_Wielka/Lubaczow__Jaroslaw_IV_/",
+     "poz": 4,
+     "mecze": 8
+    },
+    {
+     "id": "1104",
+     "nazwa": "Roztocze Ruda Różaniecka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Roztocze_Ruda_Rozaniecka/Lubaczow__Jaroslaw_IV_/",
+     "poz": 5,
+     "mecze": 8
+    },
+    {
+     "id": "1311",
+     "nazwa": "Walter Opaka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Walter_Opaka/Lubaczow__Jaroslaw_IV_/",
+     "poz": 6,
+     "mecze": 8
+    },
+    {
+     "id": "1256",
+     "nazwa": "LKS Mołodycz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Molodycz/Lubaczow__Jaroslaw_IV_/",
+     "poz": 7,
+     "mecze": 8
+    },
+    {
+     "id": "1308",
+     "nazwa": "Leśnik Płazów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lesnik_Plazow/Lubaczow__Jaroslaw_IV_/",
+     "poz": 8,
+     "mecze": 8
+    },
+    {
+     "id": "1312",
+     "nazwa": "Błękitni Zalesie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Zalesie/Lubaczow__Jaroslaw_IV_/",
+     "poz": 9,
+     "mecze": 8
+    }
+   ],
+   "liczba": 9,
+   "mecze": 34
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Rzeszow_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/",
+   "tytul": "Podkarpackie | Klasa B | Rzeszów I",
+   "etykieta": "Rzeszów I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6131",
+     "nazwa": "Rudnianka Rudna Wielka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rudnianka_Rudna_Wielka/Rzeszow_I/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "6139",
+     "nazwa": "Mrowlanka Mrowla",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Mrowlanka_Mrowla/Rzeszow_I/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "1200",
+     "nazwa": "LKS Hermanowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Hermanowa/Rzeszow_I/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "1197",
+     "nazwa": "Bratek Bratkowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Bratek_Bratkowice/Rzeszow_I/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "6137",
+     "nazwa": "Rudzik Rudna Mała",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rudzik_Rudna_Mala/Rzeszow_I/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "9456",
+     "nazwa": "Strug II Tyczyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strug_II_Tyczyn/Rzeszow_I/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "6115",
+     "nazwa": "Start Borek Stary",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Borek_Stary/Rzeszow_I/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "6130",
+     "nazwa": "KS Świlcza",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Swilcza/Rzeszow_I/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "6129",
+     "nazwa": "KS Biała Rzeszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Biala_Rzeszow/Rzeszow_I/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "8618",
+     "nazwa": "KS II Przybyszówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_II_Przybyszowka/Rzeszow_I/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "6136",
+     "nazwa": "Dąb Dąbrowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dab_Dabrowa/Rzeszow_I/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "7847",
+     "nazwa": "Korona II Rzeszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_II_Rzeszow/Rzeszow_I/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Rzeszow_II__Strzyzow_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/",
+   "tytul": "Podkarpackie | Klasa B | Rzeszów II (Strzyżów)",
+   "etykieta": "Rzeszów II (Strzyżów)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "947",
+     "nazwa": "Wisłok Strzyżów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wislok_Strzyzow/Rzeszow_II__Strzyzow_/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "6126",
+     "nazwa": "Grom Mogielnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grom_Mogielnica/Rzeszow_II__Strzyzow_/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "10022",
+     "nazwa": "AP Wisłok Strzyżów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/AP_Wislok_Strzyzow/Rzeszow_II__Strzyzow_/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "1202",
+     "nazwa": "Granit Wysoka Strzyżowska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Granit_Wysoka_Strzyzowska/Rzeszow_II__Strzyzow_/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "6127",
+     "nazwa": "Albatros Szufnarowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Albatros_Szufnarowa/Rzeszow_II__Strzyzow_/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "6128",
+     "nazwa": "Start Lubenia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Lubenia/Rzeszow_II__Strzyzow_/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "1209",
+     "nazwa": "Sokół Grodzisko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Grodzisko/Rzeszow_II__Strzyzow_/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "6322",
+     "nazwa": "Grunwald Połomia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grunwald_Polomia/Rzeszow_II__Strzyzow_/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "6122",
+     "nazwa": "Korona Dobrzechów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Dobrzechow/Rzeszow_II__Strzyzow_/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "6123",
+     "nazwa": "Huragan Kozłówek",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Huragan_Kozlowek/Rzeszow_II__Strzyzow_/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 44
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Rzeszow_III__Lancut_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/",
+   "tytul": "Podkarpackie | Klasa B | Rzeszów III (Łańcut)",
+   "etykieta": "Rzeszów III (Łańcut)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 09 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "10 lis - 11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1164",
+     "nazwa": "Czarni Kraczkowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Czarni_Kraczkowa/Rzeszow_III__Lancut_/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "10023",
+     "nazwa": "Błażowianka II Błażowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blazowianka_II_Blazowa/Rzeszow_III__Lancut_/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "1158",
+     "nazwa": "Arka Albigowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Arka_Albigowa/Rzeszow_III__Lancut_/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "7392",
+     "nazwa": "HALO Hyżne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/HALO_Hyzne/Rzeszow_III__Lancut_/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "6112",
+     "nazwa": "Orzeł Harta",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Harta/Rzeszow_III__Lancut_/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "6119",
+     "nazwa": "Pogórze Husów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pogorze_Husow/Rzeszow_III__Lancut_/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "6124",
+     "nazwa": "Galicja Chmielnik",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Galicja_Chmielnik/Rzeszow_III__Lancut_/",
+     "poz": 7,
+     "mecze": 12
+    }
+   ],
+   "liczba": 7,
+   "mecze": 41
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Rzeszow_IV__Lancut_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/",
+   "tytul": "Podkarpackie | Klasa B | Rzeszów IV (Łańcut)",
+   "etykieta": "Rzeszów IV (Łańcut)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "23 sie",
+    "27 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6118",
+     "nazwa": "Orzeł Wysoka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Wysoka/Rzeszow_IV__Lancut_/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "6157",
+     "nazwa": "Wisłok Czarna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wislok_Czarna/Rzeszow_IV__Lancut_/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "8681",
+     "nazwa": "Włókniarz II Rakszawa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wlokniarz_II_Rakszawa/Rzeszow_IV__Lancut_/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "10047",
+     "nazwa": "GKS Trzebownisko/KS Stobierna II",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GKS_Trzebownisko_KS_Stobierna_II/Rzeszow_IV__Lancut_/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "6104",
+     "nazwa": "Dąb Kosina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Dab_Kosina/Rzeszow_IV__Lancut_/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "1155",
+     "nazwa": "Start Brzóza Stadnicka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Start_Brzoza_Stadnicka/Rzeszow_IV__Lancut_/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "6105",
+     "nazwa": "Brzeg Białobrzegi",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Brzeg_Bialobrzegi/Rzeszow_IV__Lancut_/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "1157",
+     "nazwa": "Leśna Wólka Podleśna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Lesna_Wolka_Podlesna/Rzeszow_IV__Lancut_/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "1162",
+     "nazwa": "LKS Wola Dalsza",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Wola_Dalsza/Rzeszow_IV__Lancut_/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "1156",
+     "nazwa": "Palkovia Palikówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Palkovia_Palikowka/Rzeszow_IV__Lancut_/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1161",
+     "nazwa": "ŁKS Łukawiec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Lukawiec/Rzeszow_IV__Lancut_/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "1160",
+     "nazwa": "Szarotka Rogóżno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Szarotka_Rogozno/Rzeszow_IV__Lancut_/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "6107",
+     "nazwa": "Budovia Budy Łańcuckie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Budovia_Budy_Lancuckie/Rzeszow_IV__Lancut_/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 76
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Rzeszow_V__Mielec_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/",
+   "tytul": "Podkarpackie | Klasa B | Rzeszów V (Mielec)",
+   "etykieta": "Rzeszów V (Mielec)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "31 paź - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1151",
+     "nazwa": "Sokół Malinie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Malinie/Rzeszow_V__Mielec_/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "6095",
+     "nazwa": "Grunwald Padew Narodowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grunwald_Padew_Narodowa/Rzeszow_V__Mielec_/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "6083",
+     "nazwa": "Wiśnia Trzciana",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisnia_Trzciana/Rzeszow_V__Mielec_/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "6096",
+     "nazwa": "Rzędzian Rzędzianowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Rzedzian_Rzedzianowice/Rzeszow_V__Mielec_/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "9262",
+     "nazwa": "Strażak II Grochowe",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strazak_II_Grochowe/Rzeszow_V__Mielec_/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "9460",
+     "nazwa": "Victoria II Czermin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Victoria_II_Czermin/Rzeszow_V__Mielec_/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "6094",
+     "nazwa": "Błysk Górki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blysk_Gorki/Rzeszow_V__Mielec_/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "1146",
+     "nazwa": "Jutrzenka Ławnica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jutrzenka_Lawnica/Rzeszow_V__Mielec_/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "1148",
+     "nazwa": "Pitmark Jaślany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Pitmark_Jaslany/Rzeszow_V__Mielec_/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "6099",
+     "nazwa": "Wisła Gliny Małe",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisla_Gliny_Male/Rzeszow_V__Mielec_/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "8135",
+     "nazwa": "Grom Krzemienica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Grom_Krzemienica/Rzeszow_V__Mielec_/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "6093",
+     "nazwa": "Wisłoka Borowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wisloka_Borowa/Rzeszow_V__Mielec_/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Rzeszow_VI__Mielec_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/",
+   "tytul": "Podkarpackie | Klasa B | Rzeszów VI (Mielec)",
+   "etykieta": "Rzeszów VI (Mielec)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7865",
+     "nazwa": "Sokół Pień",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Pien/Rzeszow_VI__Mielec_/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "6993",
+     "nazwa": "Hetman Dąbrówka Wisłocka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Hetman_Dabrowka_Wislocka/Rzeszow_VI__Mielec_/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "7866",
+     "nazwa": "Janovia Janowiec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Janovia_Janowiec/Rzeszow_VI__Mielec_/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "9461",
+     "nazwa": "Piast II Wadowice Górne",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Piast_II_Wadowice_Gorne/Rzeszow_VI__Mielec_/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "1229",
+     "nazwa": "Jamnica Dulcza Wielka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jamnica_Dulcza_Wielka/Rzeszow_VI__Mielec_/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "7393",
+     "nazwa": "Sprint Żarówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sprint_Zarowka/Rzeszow_VI__Mielec_/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "9264",
+     "nazwa": "Atut II Podborze",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Atut_II_Podborze/Rzeszow_VI__Mielec_/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "8134",
+     "nazwa": "Madras Goleszów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Madras_Goleszow/Rzeszow_VI__Mielec_/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "7638",
+     "nazwa": "KS Zgórsko",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Zgorsko/Rzeszow_VI__Mielec_/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "8682",
+     "nazwa": "KS SMP Tuszyma",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_SMP_Tuszyma/Rzeszow_VI__Mielec_/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "6733",
+     "nazwa": "LKS Wierzchowiny",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Wierzchowiny/Rzeszow_VI__Mielec_/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "7633",
+     "nazwa": "Apollo Dulcza Mała",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Apollo_Dulcza_Mala/Rzeszow_VI__Mielec_/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Rzeszow_VII__Kolbuszowa_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VII__Kolbuszowa_/",
+   "tytul": "Podkarpackie | Klasa B | Rzeszów VII (Kolbuszowa)",
+   "etykieta": "Rzeszów VII (Kolbuszowa)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6070",
+     "nazwa": "Vigor Trzęsówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Vigor_Trzesowka/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "6078",
+     "nazwa": "Kolbuszowianka II Kolbuszowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kolbuszowianka_II_Kolbuszowa/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "962",
+     "nazwa": "Raniżovia Raniżów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ranizovia_Ranizow/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "1114",
+     "nazwa": "Korona Majdan Królewski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Majdan_Krolewski/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "6060",
+     "nazwa": "Ceramika Hadykówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ceramika_Hadykowka/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "6062",
+     "nazwa": "Błękitni Komorów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Blekitni_Komorow/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "7394",
+     "nazwa": "Zryw Dzikowiec",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zryw_Dzikowiec/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "1147",
+     "nazwa": "Wilga Widełka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wilga_Widelka/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "1140",
+     "nazwa": "LKS Hucina",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LKS_Hucina/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "1042",
+     "nazwa": "Huragan Przedbórz",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Huragan_Przedborz/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1150",
+     "nazwa": "Marmury Przyłęk",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Marmury_Przylek/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "6059",
+     "nazwa": "LZS Krzątka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Krzatka/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "6154",
+     "nazwa": "Ostrovia Ostrowy Baranowskie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ostrovia_Ostrowy_Baranowskie/Rzeszow_VII__Kolbuszowa_/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 78
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Stalowa_Wola_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_I/",
+   "tytul": "Podkarpackie | Klasa B | Stalowa Wola I",
+   "etykieta": "Stalowa Wola I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 02 wrz",
+    "23 sie",
+    "29 sie - 30 sie",
+    "06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1111",
+     "nazwa": "Sokół Sokolniki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sokol_Sokolniki/Stalowa_Wola_I/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "6064",
+     "nazwa": "Łęg Kopcie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Leg_Kopcie/Stalowa_Wola_I/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "1122",
+     "nazwa": "Kolejarz Knapy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Kolejarz_Knapy/Stalowa_Wola_I/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "6068",
+     "nazwa": "Płomień Chmielów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Plomien_Chmielow/Stalowa_Wola_I/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "1033",
+     "nazwa": "Strzelec Dąbrowica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Strzelec_Dabrowica/Stalowa_Wola_I/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "10027",
+     "nazwa": "Słowianin II Grębów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Slowianin_II_Grebow/Stalowa_Wola_I/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "10026",
+     "nazwa": "GAS Baranów Sandomierski",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/GAS_Baranow_Sandomierski/Stalowa_Wola_I/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "6063",
+     "nazwa": "Wspólnota Serbinów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Wspolnota_Serbinow/Stalowa_Wola_I/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "6145",
+     "nazwa": "Transdźwig Stale",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Transdzwig_Stale/Stalowa_Wola_I/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "1112",
+     "nazwa": "Unia Skowierzyn",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Unia_Skowierzyn/Stalowa_Wola_I/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1031",
+     "nazwa": "San Wrzawy",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/San_Wrzawy/Stalowa_Wola_I/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "6148",
+     "nazwa": "Iskra Sobów Tarnobrzeg",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Iskra_Sobow_Tarnobrzeg/Stalowa_Wola_I/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "6065",
+     "nazwa": "LZS Cygany",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Cygany/Stalowa_Wola_I/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 78
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Stalowa_Wola_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_II/",
+   "tytul": "Podkarpackie | Klasa B | Stalowa Wola II",
+   "etykieta": "Stalowa Wola II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "23 sie",
+    "26 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "8054",
+     "nazwa": "Herosi Krzaki-Słomiana",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Herosi_Krzaki-Slomiana/Stalowa_Wola_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "6045",
+     "nazwa": "Orzeł Glinianka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Glinianka/Stalowa_Wola_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "10028",
+     "nazwa": "Olimpia II Pysznica",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Olimpia_II_Pysznica/Stalowa_Wola_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "1115",
+     "nazwa": "Sanna Zaklików",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Sanna_Zaklikow/Stalowa_Wola_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "1022",
+     "nazwa": "Orzeł Rudnik nad Sanem",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Rudnik_nad_Sanem/Stalowa_Wola_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6036",
+     "nazwa": "LZS Jarocin",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Jarocin/Stalowa_Wola_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "6050",
+     "nazwa": "LZS Wola Rzeczycka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Wola_Rzeczycka/Stalowa_Wola_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "6044",
+     "nazwa": "WKS Kurzyna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/WKS_Kurzyna/Stalowa_Wola_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "1125",
+     "nazwa": "LZS Rzeczyca Długa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Rzeczyca_Dluga/Stalowa_Wola_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "6146",
+     "nazwa": "LZS Turbia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Turbia/Stalowa_Wola_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6056",
+     "nazwa": "Huragan Zdziechowice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Huragan_Zdziechowice/Stalowa_Wola_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "1133",
+     "nazwa": "LZS Przędzel",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/LZS_Przedzel/Stalowa_Wola_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "6736",
+     "nazwa": "Korona Bojanów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Korona_Bojanow/Stalowa_Wola_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "6037",
+     "nazwa": "Jutrzenka Kopki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jutrzenka_Kopki/Stalowa_Wola_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 88
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Stalowa_Wola_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/",
+   "tytul": "Podkarpackie | Klasa B | Stalowa Wola III",
+   "etykieta": "Stalowa Wola III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "1132",
+     "nazwa": "Advit Łętownia",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Advit_Letownia/Stalowa_Wola_III/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "9053",
+     "nazwa": "Atlantic Chałupki Dębniańskie",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Atlantic_Chalupki_Debnianskie/Stalowa_Wola_III/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "6150",
+     "nazwa": "Staromieszczanka Stare Miasto",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Staromieszczanka_Stare_Miasto/Stalowa_Wola_III/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "6149",
+     "nazwa": "KS Sarzyna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Sarzyna/Stalowa_Wola_III/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "6030",
+     "nazwa": "Kłyż Tarnogóra",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Klyz_Tarnogora/Stalowa_Wola_III/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "6027",
+     "nazwa": "San Wierzawice",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/San_Wierzawice/Stalowa_Wola_III/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "6029",
+     "nazwa": "Jutrzenka Dębno",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Jutrzenka_Debno/Stalowa_Wola_III/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "1131",
+     "nazwa": "Złotsan Kuryłówka",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Zlotsan_Kurylowka/Stalowa_Wola_III/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "1135",
+     "nazwa": "Azalia Brzóza Królewska",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Azalia_Brzoza_Krolewska/Stalowa_Wola_III/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "6033",
+     "nazwa": "Orzeł Biedaczów",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Orzel_Biedaczow/Stalowa_Wola_III/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "1128",
+     "nazwa": "PUKS Francesco Jelna",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/PUKS_Francesco_Jelna/Stalowa_Wola_III/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "6725",
+     "nazwa": "Ceramika Harasiuki",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/Ceramika_Harasiuki/Stalowa_Wola_III/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "6032",
+     "nazwa": "KS Łukowa",
+     "href": "/druzyna/Pilka_Nozna/Podkarpackie/KS_Lukowa/Stalowa_Wola_III/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 78
+  }
+ ],
+ "puchary": [
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "ZPN_Jaroslaw",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Puchar_Polski/ZPN_Jaroslaw/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "25 sie - 02 wrz",
+    "08 wrz - 09 wrz",
+    "23 wrz - 21 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "ZPN_Krosno",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Puchar_Polski/ZPN_Krosno/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda"
+   ],
+   "terminy": [
+    "08 sie - 20 sie",
+    "02 wrz",
+    "16 wrz - 23 wrz"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "ZPN_Rzeszow-Debica",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Puchar_Polski/ZPN_Rzeszow-Debica/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "IV runda"
+   ],
+   "terminy": [
+    "15 sie - 20 sie",
+    "08 wrz - 09 wrz",
+    "22 wrz - 23 wrz",
+    "13 paź - 14 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "ZPN_Stalowa_Wola",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Puchar_Polski/ZPN_Stalowa_Wola/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "07 sie - 16 sie",
+    "19 sie",
+    "16 wrz",
+    "30 wrz",
+    "14 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "Podkarpacki_ZPN",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Puchar_Polski/Podkarpacki_ZPN/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [],
+   "terminy": []
+  }
+ ]
+}

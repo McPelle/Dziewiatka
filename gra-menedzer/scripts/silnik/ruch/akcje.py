@@ -12,7 +12,7 @@ NEUTRAL = dict(px=0.0, py=0.0, pz=-0.012, pyaw=0.0, ppitch=0.0, proll=0.0, s_pit
                h_pitch=0.0, h_yaw=0.0, h_roll=0.0, stab=1.0)
 for _s, _x in (('L', 1), ('R', -1)):
     NEUTRAL.update({_s + '_gx': _x * 0.125, _s + '_gy': -0.13, _s + '_lift': 0.0, _s + '_pitch': 0.0, _s + '_yaw': _x * 6.0, _s + '_roll': 0.0,
-                    _s + '_kp': _x * 4.0, _s + '_w': 0.0, _s + '_bx': _x * 0.1, _s + '_by': -0.05, _s + '_bz': -0.9,
+                    _s + '_kp': _x * 4.0, _s + '_kpe': 0.0, _s + '_w': 0.0, _s + '_bx': _x * 0.1, _s + '_by': -0.05, _s + '_bz': -0.9,
                     _s + '_abd': 52.0, _s + '_sw': 0.0, _s + '_tw': 0.0, _s + '_el': 14.0, _s + '_ik': 0.0,
                     _s + '_hx': _x * 0.16, _s + '_hy': -0.3, _s + '_hz': 1.2, _s + '_ex': _x * 1.0, _s + '_ez': -0.5, _s + '_piesc': 0.0})
 
@@ -109,7 +109,7 @@ class Akcja:
                 Ab = H + Rm @ Vector((w[S_ + '_bx'], w[S_ + '_by'], w[S_ + '_bz']))
                 A = A.lerp(Ab, bw); Db = Rm @ D
                 D = D.slerp(Db, bw); Dp = Dp.slerp(Db, bw)
-            biegun = sz.delta('pelvis') @ (Q((Z, w[S_ + '_kp'])) @ Vector((0, -1, 0)))
+            biegun = sz.delta('pelvis') @ (Q((X, -w[S_ + '_kpe']), (Z, w[S_ + '_kp'])) @ Vector((0, -1, 0)))  # kpe: biegun kolana w górę (noga uniesiona w przód)
             A = nad_murawa(sz, st, A, D, Dp)
             cele.append((st, A, D, biegun, Dp))
         if all(w[S_ + '_w'] < 0.5 for S_ in 'LR'): opusc_miednice(sz, cele)

@@ -17,5 +17,66 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie lubelskim"
   ],
-  "wpiete": false
+  "wpiete": false,
+  "zpn": {
+    "mian": "Lubelski ZPN",
+    "dop": "Lubelskiego ZPN",
+    "skrot": "LZPN Lublin",
+    "przymiotnik": "Lubelska",
+    "pucharKrotki": "Puchar Polski na szczeblu Lubelskiego ZPN",
+    "okregi": [
+      "Lublin",
+      "Biała Podlaska",
+      "Chełm",
+      "Zamość"
+    ],
+    "mlodziezowcy": {
+      "IV": 1,
+      "OKR": 1,
+      "A": 0,
+      "B": 0
+    },
+    "spozaUE": {
+      "IV": 3,
+      "OKR": 3,
+      "A": 3,
+      "B": 3
+    },
+    "zmiany": {
+      "IV": 5,
+      "OKR": 5,
+      "A": 5,
+      "B": 5
+    },
+    "dogrywkaPuchar": "final",
+    "dogrywkaBaraz": false,
+    "zrodlo": "Lubelski ZPN: strona związku (new.lzpn.pl) niedostępna z sieci generatora — regulaminy 2026/27 nieustalone; wartości PRZYJĘTE (oznaczone w raporcie)."
+  },
+  "wymiana": [
+    3,
+    3,
+    2,
+    2,
+    2,
+    1,
+    1
+  ],
+  "media": {
+    "gazeta": "Dziennik Wschodni",
+    "tv": "TVP3 Lublin",
+    "radio": "Radio Lublin",
+    "portal": "dziennikwschodni.pl"
+  },
+  "branze": [
+    "cukrownia",
+    "przetwórnia owoców",
+    "gospodarstwo rolne",
+    "zakład zbożowy",
+    "producent maszyn rolniczych",
+    "firma transportowa"
+  ],
+  "sasiad": "Ukraina",
+  "braki": [
+    "Regulaminy rozgrywek i PP Lubelskiego ZPN 2026/27 — strona new.lzpn.pl nieosiągalna (brak połączenia); awanse/spadki — zasady domyślne gry."
+  ]
 }

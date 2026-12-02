@@ -1,0 +1,86 @@
+{
+ "4319": {
+  "miasto": "Radomsko",
+  "lat": 51.0675,
+  "lon": 19.4446,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomszczański",
+  "niejednoznaczne": false
+ },
+ "4003": {
+  "miasto": "Buczek",
+  "lat": 51.8342,
+  "lon": 19.6798,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzeziński",
+  "niejednoznaczne": true
+ },
+ "3985": {
+  "miasto": "Piotrków Trybunalski",
+  "lat": 51.4083,
+  "lon": 19.6962,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3949": {
+  "miasto": "Stryków",
+  "lat": 51.9009,
+  "lon": 19.6037,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zgierski",
+  "niejednoznaczne": false
+ },
+ "6908": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4125": {
+  "miasto": "Pabianice",
+  "lat": 51.664,
+  "lon": 19.3535,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pabianicki",
+  "niejednoznaczne": false
+ },
+ "8634": {
+  "miasto": "Bełchatów",
+  "lat": null,
+  "lon": null,
+  "zrodlo": "obiekt=nazwa (bez współrzędnych)"
+ },
+ "375": {
+  "miasto": "Kutno",
+  "lat": 52.2318,
+  "lon": 19.357,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kutnowski",
+  "niejednoznaczne": false
+ },
+ "3997": {
+  "miasto": "Opoczno",
+  "lat": null,
+  "lon": null,
+  "zrodlo": "obiekt=nazwa (bez współrzędnych)"
+ },
+ "370": {
+  "miasto": "Aleksandrów Łódzki",
+  "lat": 51.8197,
+  "lon": 19.3035,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zgierski",
+  "niejednoznaczne": false
+ },
+ "3968": {
+  "miasto": "Parzęczew",
+  "lat": 51.9489,
+  "lon": 19.2072,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zgierski",
+  "niejednoznaczne": false
+ }
+}

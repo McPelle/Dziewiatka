@@ -1,0 +1,410 @@
+{
+ "953": {
+  "id": "953",
+  "nazwaZrodlo": "Igloopol Dębica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302083/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski im. 70-lecia Odzyskania Niepodległości",
+  "stadionId": "718",
+  "miejscowoscStadionu": "Dębica",
+  "ulica": "Sportowa 26"
+ },
+ "954": {
+  "id": "954",
+  "nazwaZrodlo": "Błękitni Ropczyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302350/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "893",
+  "miejscowoscStadionu": "Ropczyce",
+  "ulica": "Mickiewicza 56"
+ },
+ "6723": {
+  "id": "6723",
+  "nazwaZrodlo": "Ekoball Stal Sanok",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302948/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion MOSiR \"Wierchy\"",
+  "stadionId": "217",
+  "miejscowoscStadionu": "Sanok",
+  "ulica": "Żwirki i Wigury 10"
+ },
+ "972": {
+  "id": "972",
+  "nazwaZrodlo": "KS Wiązownica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302951/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Ludowy",
+  "stadionId": "374",
+  "miejscowoscStadionu": "Wiązownica",
+  "ulica": "Wiązownica 242"
+ },
+ "994": {
+  "id": "994",
+  "nazwaZrodlo": "Górnik Strachocina",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302351/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion LKS Górnik",
+  "stadionId": "4438",
+  "miejscowoscStadionu": "Strachocina",
+  "ulica": "-"
+ },
+ "1010": {
+  "id": "1010",
+  "nazwaZrodlo": "Stal II Rzeszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302945/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "219",
+  "miejscowoscStadionu": "Rzeszów",
+  "ulica": "Hetmańska 69"
+ },
+ "299": {
+  "id": "299",
+  "nazwaZrodlo": "Izolator Boguchwała",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302085/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Izo Arena",
+  "stadionId": "204",
+  "miejscowoscStadionu": "Boguchwała",
+  "ulica": "Sportowa 21"
+ },
+ "1019": {
+  "id": "1019",
+  "nazwaZrodlo": "Sokół Nisko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305155/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "776",
+  "miejscowoscStadionu": "Nisko",
+  "ulica": "Kościuszki 20"
+ },
+ "939": {
+  "id": "939",
+  "nazwaZrodlo": "Sokół Sieniawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302084/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1128",
+  "miejscowoscStadionu": "Sieniawa",
+  "ulica": "dr płk Stanisława Czyrnego 1"
+ },
+ "940": {
+  "id": "940",
+  "nazwaZrodlo": "KS Legion Pilzno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302949/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "974",
+  "miejscowoscStadionu": "Pilzno",
+  "ulica": "Legionów 30"
+ },
+ "298": {
+  "id": "298",
+  "nazwaZrodlo": "Czarni 1910 Jasło",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302349/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski MOSiR",
+  "stadionId": "1470",
+  "miejscowoscStadionu": "Jasło",
+  "ulica": "Śniadeckich 15"
+ },
+ "9020": {
+  "id": "9020",
+  "nazwaZrodlo": "Pogoń-Sokół II Lubaczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303474/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion MOSiR",
+  "stadionId": "2488",
+  "miejscowoscStadionu": "Lubaczów",
+  "ulica": "Wyszyńskiego 125"
+ },
+ "6114": {
+  "id": "6114",
+  "nazwaZrodlo": "Stal Łańcut",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302947/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1837",
+  "miejscowoscStadionu": "Łańcut",
+  "ulica": "Romualda Traugutta 11"
+ },
+ "295": {
+  "id": "295",
+  "nazwaZrodlo": "Polonia Przemyśl",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302950/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion MKS Polonia",
+  "stadionId": "458",
+  "miejscowoscStadionu": "Przemyśl",
+  "ulica": "Sanocka 8"
+ },
+ "956": {
+  "id": "956",
+  "nazwaZrodlo": "Wisłok Wiśniowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302863/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion LKS Wisłok",
+  "stadionId": "987",
+  "miejscowoscStadionu": "Wiśniowa",
+  "ulica": "Wiśniowa 1"
+ },
+ "1002": {
+  "id": "1002",
+  "nazwaZrodlo": "Strug Tyczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302082/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "2502",
+  "miejscowoscStadionu": "Tyczyn",
+  "ulica": "Cicha 5"
+ },
+ "958": {
+  "id": "958",
+  "nazwaZrodlo": "KS Radomyślanka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302946/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1002",
+  "miejscowoscStadionu": "Radomyśl Wielki",
+  "ulica": "Kościuszki 25"
+ },
+ "948": {
+  "id": "948",
+  "nazwaZrodlo": "Pogoń Leżajsk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299916/Pilka_Nozna/Podkarpackie/4_Liga/",
+  "stadion": "Stadion MOSiR",
+  "stadionId": "1915",
+  "miejscowoscStadionu": "Leżajsk",
+  "ulica": "Sportowa 1"
+ },
+ "1142": {
+  "id": "1142",
+  "nazwaZrodlo": "Stal II Mielec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301966/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion MOSiR",
+  "stadionId": "1325",
+  "miejscowoscStadionu": "Mielec",
+  "ulica": "Sportowa 1"
+ },
+ "959": {
+  "id": "959",
+  "nazwaZrodlo": "Lechia Sędziszów Małopolski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300636/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion MLKS Lechia",
+  "stadionId": "1001",
+  "miejscowoscStadionu": "Sędziszów Małopolski",
+  "ulica": "Sportowa 32"
+ },
+ "944": {
+  "id": "944",
+  "nazwaZrodlo": "Kolbuszowianka Kolbuszowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300233/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1620",
+  "miejscowoscStadionu": "Kolbuszowa",
+  "ulica": "Wolska 2"
+ },
+ "1045": {
+  "id": "1045",
+  "nazwaZrodlo": "LKS Głowaczowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302804/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Boisko LKS Głowaczowa",
+  "stadionId": "1142",
+  "miejscowoscStadionu": "Głowaczowa",
+  "ulica": "74"
+ },
+ "955": {
+  "id": "955",
+  "nazwaZrodlo": "Victoria Czermin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302271/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Victoria",
+  "stadionId": "998",
+  "miejscowoscStadionu": "Czermin",
+  "ulica": "333"
+ },
+ "961": {
+  "id": "961",
+  "nazwaZrodlo": "Chemik Pustków-Osiedle",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303316/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion piłkarski",
+  "stadionId": "1006",
+  "miejscowoscStadionu": "Pustków",
+  "ulica": "Pustków-Osiedle 36a"
+ },
+ "6087": {
+  "id": "6087",
+  "nazwaZrodlo": "Atut Podborze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303347/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Boisko KS Atut",
+  "stadionId": "1623",
+  "miejscowoscStadionu": "Podborze",
+  "ulica": "124c"
+ },
+ "8938": {
+  "id": "8938",
+  "nazwaZrodlo": "Igloopol II Dębica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303757/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion Miejski im. 70-lecia Odzyskania Niepodległości",
+  "stadionId": "718",
+  "miejscowoscStadionu": "Dębica",
+  "ulica": "Sportowa 26"
+ },
+ "1237": {
+  "id": "1237",
+  "nazwaZrodlo": "Dąbrówka Stara Jastrząbka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301656/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Boisko Sportowe w Starej Jarząbce",
+  "stadionId": "4135",
+  "miejscowoscStadionu": "Stara Jastrząbka",
+  "ulica": "198"
+ },
+ "1144": {
+  "id": "1144",
+  "nazwaZrodlo": "Piast Wadowice Górne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302606/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Boisko KS Atut",
+  "stadionId": "1623",
+  "miejscowoscStadionu": "Podborze",
+  "ulica": "124c"
+ },
+ "965": {
+  "id": "965",
+  "nazwaZrodlo": "Brzostowianka Brzostek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304148/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion GOSiR",
+  "stadionId": "544",
+  "miejscowoscStadionu": "Brzostek",
+  "ulica": "Okrągła 26"
+ },
+ "1039": {
+  "id": "1039",
+  "nazwaZrodlo": "Kamieniarz Golemki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300828/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion LKS Czarnovia",
+  "stadionId": "2476",
+  "miejscowoscStadionu": "Czarna",
+  "ulica": "Konarskiego 23"
+ },
+ "1213": {
+  "id": "1213",
+  "nazwaZrodlo": "Inter Gnojnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301031/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Ludowy Klub Sportowy INTER Gnojnica",
+  "stadionId": "4357",
+  "miejscowoscStadionu": "Gnojnica",
+  "ulica": "-"
+ },
+ "1040": {
+  "id": "1040",
+  "nazwaZrodlo": "LKS Pustków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304299/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Boisko LKS Pustków",
+  "stadionId": "2477",
+  "miejscowoscStadionu": "Pustków",
+  "ulica": "385A"
+ },
+ "6153": {
+  "id": "6153",
+  "nazwaZrodlo": "Smoczanka Mielec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303108/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Stadion KS Smoczanka",
+  "stadionId": "1138",
+  "miejscowoscStadionu": "Mielec",
+  "ulica": "Smoczka 93"
+ },
+ "6073": {
+  "id": "6073",
+  "nazwaZrodlo": "Florian Ostrowy Tuszowskie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_okregowa/Debica/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302063/Pilka_Nozna/Podkarpackie/Klasa_okregowa/",
+  "stadion": "Boisko KS Florian",
+  "stadionId": "4120",
+  "miejscowoscStadionu": "Ostrowy Tuszowskie",
+  "ulica": "-"
+ }
+}

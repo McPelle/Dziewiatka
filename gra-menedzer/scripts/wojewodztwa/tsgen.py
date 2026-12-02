@@ -124,6 +124,18 @@ def re_js(s):
     return s.replace("/", "\\/")
 
 
+def pp_domyslny(kf, m):
+    """Regulamin pucharu, gdy ZPN go nie udostępnia: struktura z regiowyniki.pl (puchary OZPN/podokręgów → etap wojewódzki)."""
+    podokr = [p for p in m.get("puchary", []) if not re.search(r"ZPN$", p["url"].rstrip("/").split("/")[-1])]
+    kat = {l["kat"] for l in m["ligi"].values()}
+    warstwy = [["NZ", "C", "B"] if "C" in kat else ["NZ", "B"], ["A"], ["OKR"]] + ([["V"]] if "V" in kat else []) + [["IV", "III"]]
+    return {"obow": ["III", "IV", "OKR"], "dobr": ["A", "B"] + (["C"] if "C" in kat else []), "nz": True,
+            "etapI": "podokreg" if podokr else "woj", "kwotaInne": 1, **({} if podokr else {"rozmiarII": 16}),
+            "warstwy": warstwy, "rundyII": ["1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"], "dogI": False, "dogIIod": 3,
+            "nazwaEtapuI": "etap podokręgów (OZPN)" if podokr else "rundy wstępne",
+            "zrodlo": f"{kf['zpn']['mian']}: struktura pucharu z regiowyniki.pl ({len(podokr)} pucharów podokręgów → etap wojewódzki); szczegóły regulaminu PP nieustalone"}
+
+
 def rejestr(lista):
     L = [NAGLOWEK, "// Rejestr województw dodanych generatorem (bez importów modułów gry — bezpieczny dla cykli). Wpięty w: engine/zpn.ts,\n"
          "// engine/regiony.ts, engine/kalendarz.ts, engine/regulyZpn.ts, engine/region.ts, engine/ppZpn.ts, engine/zmiany.ts,\n"
@@ -178,6 +190,12 @@ def rejestr(lista):
             if ofic:
                 L.append(f"  {J(l['nazwa'])}: {J(ofic.replace('{et}', l['et']))},\n")
     L.append("};\n\n")
+    for kf, m in lista:
+        if not kf.get("pp"):
+            kf["pp"] = pp_domyslny(kf, m)
+        if not kf.get("zmianyTab"):
+            z = kf["zpn"]["zmiany"]
+            kf["zmianyTab"] = {**z, "zrodlo": kf["zpn"].get("zrodlo", "")[:120]}
     for nazwa, pole, typ in (("MEDIA_GEN", "media", "{ gazeta: string; tv: string; radio: string; portal: string }"),
                              ("BRANZE_GEN", "branze", "string[]"), ("PP_GEN", "pp", "any"), ("ZMIANY_GEN", "zmianyTab", "any"),
                              ("ZMIANY_PUCHAR_GEN", "zmianyPuchar", "any"), ("GWARA_GEN", "gwara", "string[]")):

@@ -11,6 +11,8 @@ node scripts/silnik/silnik.mjs wszystko [--podglad] [--prototyp]   # ruch + audy
 node scripts/silnik/silnik.mjs ruch [--podglad] [--style neutralny,zmeczony] [--klipy trucht,strzal] [--dna 123456] [--podmien trucht,sprint]
 node scripts/silnik/silnik.mjs audyt [--buduj | --prototyp | --html plik.html] [--sekundy 15] [--bez-throttle]
 node scripts/silnik/audyt.mjs ...                                   # to samo co „silnik.mjs audyt”
+node scripts/silnik/audyt.mjs --prototyp --model $SILNIK_TMP/silnik_wyjscie/pilkarz_gen_m.glb   # mecz z klipami z generatora (kopia gry)
+node scripts/silnik/audyt.mjs --prototyp --bez-budowania            # ponowny pomiar bez przebudowy kopii
 ```
 
 Zmienne środowiska: `BLENDER` (domyślnie `/opt/blender45/.../blender`), `SILNIK_BAZA` (plik `pilkarz3_anim3.blend` — rig MPFB
@@ -68,6 +70,11 @@ skoki kości > 30° między próbkami, ślizganie stóp w kontakcie z murawą (m
 `--prototyp` buduje **kopię** gry w katalogu roboczym z jedną linią podpięcia `debugSilnika` (repo nietknięte) i dodatkowo mierzy
 wagi mikserów (skoki bez przenikania) oraz warianty obrazu przed/po w tej samej sesji: ACES ↔ AgX ↔ Neutral, cienie kontaktowe
 (1 wywołanie na wszystkich), limit cieni z mapy dla dalekich postaci, GTAO.
+
+**Uwaga o liczbach:** w kontenerze Chromium renderuje programowo (SwiftShader) — bezwzględne FPS są 10–50× niższe niż na
+telefonie; porównywać warianty i kompilacje między sobą (te same warunki), a wywołania/trójkąty/pamięć są wiarygodne.
+Warianty obrazu mierzone są w **zamrożonej klatce** (wszystkie w jednym zadaniu JS — ta sama kamera i postacie, 6 renderów
+z synchronizacją GPU), więc różnice w wywołaniach i czasie to wyłącznie koszt wariantu.
 
 ## Podpięcie w grze (do zrobienia przez właściciela plików `src/ui/three`)
 

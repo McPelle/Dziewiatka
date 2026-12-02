@@ -68,11 +68,20 @@ Stałe w `src/engine/kalibracja.ts` (obiekt `KALIBRACJA`, w pełni typowany, z o
 Silnik czyta je w `mecz.ts` (mecze tła), `meczNaZywo.ts` (mecz na żywo) i `sezon.ts` (rozwój, kadry i rynek AI).
 Po zmianie stałych uruchom laboratorium i sprawdź podsumowanie `OK / ZA_DUŻO / ZA_MAŁO`.
 
+## Diagnoza dryfu OVR
+
+Wiersz „Przepływy kadr / sezon” rozkłada zmianę średniego OVR kadr szczebla na: zawodników, którzy zostali (i ich rozwój),
+odeszli, przyszli „z góry” (w tym całe kadry spadkowiczów), „z dołu” (beniaminkowie) i nowych (nabór, regeny).
+Wiersz „OVR ligi po kolejnych sezonach” pokazuje średnią „szesnastki” klubów po każdym sezonie.
+
 ## Znane ograniczenia
 
-- Urazy: AI nie ma urazów treningowych (gra modeluje je tylko w klubie gracza), więc % kadry niedostępnej zostaje
-  poniżej wartości UEFA — to brak mechaniki, nie stałej.
+- Pierwszy sezon: niższe ligi zyskują ~1,5–3 OVR (stan startowy generatora leży poniżej równowagi świata); od 2. sezonu
+  średnie są stabilne (±0,5/sezon).
+- Urazy: urazy treningowe AI są (od kalibracji 2), ale % kadry niedostępnej (~4–5%) wciąż poniżej wartości UEFA dla elity
+  (~12%) — gra pomija urazy 1–2-dniowe, które w statystyce UEFA są liczone.
 - Frekwencja to baza `frekwencja()` (bez modyfikatorów liczonych tylko dla klubu gracza).
-- Pensje w II lidze i niżej są poniżej szacunków medialnych — to element ekonomii (przychody klubów), którego
-  laboratorium nie zmienia; wymaga osobnego bilansu przychodów.
-- Krótkie przebiegi (1–2 sezony) mają duży szum w metrykach tabel (próbka = liczba sezonów).
+- Pensje w II lidze i niżej są 2–4× poniżej szacunków medialnych. Podniesienie `PENSJA_BAZA` (swiat.ts) bez równoległej
+  zmiany przychodów (`SPONSOR_SEZON`, `PRAWA_TV`, bilety) wpędziłoby kluby AI w długi i kary punktowe PZPN
+  (`karyFinansowe`) — to zadanie na osobną kalibrację ekonomii.
+- Krótkie przebiegi (1–2 sezony) mają duży szum w metrykach tabel — porównuj średnie z kilku ziaren (`--ziarno`).

@@ -17,5 +17,111 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie łódzkim"
   ],
-  "wpiete": false
+  "wpiete": false,
+  "zrodlaOpis": "Regulaminy: Regulamin Rozgrywek ŁZPN 2026/27 (storage.sbmsvc.com/lodzki-zpn, RR_ŁZPN_2627_180626.pdf) i Aneks nr 1 (uchwała XXVI/9/2026 z 27.07.2026).",
+  "zpn": {
+    "mian": "Łódzki ZPN",
+    "dop": "Łódzkiego ZPN",
+    "skrot": "ŁZPN",
+    "przymiotnik": "Łódzka",
+    "pucharKrotki": "Puchar Polski na szczeblu ŁZPN",
+    "okregi": [
+      "Łódź",
+      "Piotrków Trybunalski",
+      "Sieradz",
+      "Skierniewice"
+    ],
+    "mlodziezowcy": {
+      "IV": 2,
+      "OKR": 2,
+      "A": 1,
+      "B": 0
+    },
+    "mlodziezowiecPolak": true,
+    "spozaUE": {
+      "IV": 1,
+      "OKR": 1,
+      "A": 1,
+      "B": 1
+    },
+    "zmiany": {
+      "IV": 5,
+      "OKR": 5,
+      "A": 5,
+      "B": 5
+    },
+    "dogrywkaPuchar": "final",
+    "dogrywkaBaraz": true,
+    "barazDwumecz": true,
+    "zrodlo": "RR ŁZPN 2026/27: § 25 (młodzieżowcy rocznik 2006+, obywatele polscy: IV liga i okręgowa 2, klasa A 1, klasa B 0), § 15 (1 zawodnik spoza UE na boisku w IV lidze i niżej oraz w pucharach; Ukraińcy nie liczeni); Aneks nr 1 § 3 ust. 5 (baraże wicemistrzów okręgówek — dwumecze). Liczba zmian — RR ŁZPN nie określa odrębnie: przyjęto 5 (przepisy gry); dogrywka w pucharze — regulamin PP ŁZPN niedostępny (przyjęto: tylko finał)."
+  },
+  "reguly": {
+    "IV>OKR": {
+      "awans": 1,
+      "spadekMin": 4,
+      "opis": "Mistrzowie 4 grup okręgówki awansują do IV ligi; wicemistrzowie grają baraż (dwa etapy dwumeczów, pary losowane) — z IV ligi spadają 15.–18. (Aneks nr 1 ŁZPN § 3–4).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "dwumecz",
+        "dogrywka": true,
+        "uczestnikow": 4,
+        "awansuje": 1
+      }
+    },
+    "OKR>A": {
+      "awans": 1,
+      "spadekMin": 3,
+      "opis": "Mistrzowie 8 grup klasy A awansują; z okręgówki spadają 14.–16.; gdy okręgówki liczyłyby < 64 drużyn — baraże wicemistrzów klasy A (Aneks nr 1 § 3 ust. 6–7, § 4)."
+    },
+    "A>B": {
+      "awans": 1,
+      "spadekMin": 2,
+      "opis": "Mistrzowie 12 grup klasy B awansują; z klasy A spadają 2 ostatnie drużyny (Aneks nr 1 § 3 ust. 8, § 4 ust. 3)."
+    }
+  },
+  "regulyOpis": [
+    "Awanse/spadki — Aneks nr 1 do RR ŁZPN 2026/27: IV liga 1. → III liga gr. I, 2. → baraże (VI/85); IV liga spadają 15.–18.;",
+    "okręgówki (4×16): mistrzowie + zwycięzca baraży wicemistrzów; spadają 14.–16.; klasa A (8 grup): mistrzowie; spadają 2 ostatnie; klasa B (12 grup): mistrzowie."
+  ],
+  "wymiana": [
+    3,
+    3,
+    2,
+    2,
+    1,
+    1,
+    2
+  ],
+  "nazwyOficjalne": {
+    "OKR": "Klasa Okręgowa {et} (ŁZPN)",
+    "A": "Klasa A, {et} (ŁZPN)",
+    "B": "Klasa B, {et} (ŁZPN)"
+  },
+  "etykiety": {},
+  "zmianyTab": {
+    "IV": 5,
+    "OKR": 5,
+    "A": 5,
+    "B": 5,
+    "zrodlo": "ŁZPN — RR 2026/27 bez odrębnego limitu: przyjęto 5 (przepisy gry)"
+  },
+  "media": {
+    "gazeta": "Dziennik Łódzki",
+    "tv": "TVP3 Łódź",
+    "radio": "Radio Łódź",
+    "portal": "dzienniklodzki.pl"
+  },
+  "branze": [
+    "zakład włókienniczy",
+    "kopalnia węgla brunatnego",
+    "elektrownia",
+    "przetwórnia owoców",
+    "producent AGD",
+    "firma logistyczna"
+  ],
+  "braki": [
+    "Regulamin PP ŁZPN 2026/27 — niepublikowany na stronie (tylko PP kobiet): struktura pucharu z regiowyniki.pl (etap OZPN Łódź/Piotrków/Sieradz/Skierniewice → etap wojewódzki).",
+    "Liczba zmian w lidze — brak w RR ŁZPN (przyjęto 5)."
+  ]
 }

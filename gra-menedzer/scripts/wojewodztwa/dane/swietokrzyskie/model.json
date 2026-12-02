@@ -2178,7 +2178,8 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "439",
+   "herbZ": "herb pierwszej drużyny (Czarni Połaniec)"
   },
   "5293": {
    "id": "5293",
@@ -2451,7 +2452,7 @@
    "rok": 1946,
    "przydomek": "Konie",
    "wiki": "Neptun Końskie",
-   "herb": null,
+   "herb": "5281",
    "barwy": [
     "#ffd700",
     "#0057b8"
@@ -2475,7 +2476,8 @@
      "getry": "#00aa00"
     }
    ],
-   "strojeZ": "pl.wikipedia (infoboks): Neptun Końskie"
+   "strojeZ": "pl.wikipedia (infoboks): Neptun Końskie",
+   "herbZ": "herb pierwszej drużyny (Neptun Końskie)"
   },
   "9639": {
    "id": "9639",
@@ -2493,7 +2495,12 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1488",
+   "herbZ": "herb pierwszej drużyny (Lechia Strawczyn)",
+   "barwyHerbu": [
+    "#f0f0f0",
+    "#101010"
+   ]
   },
   "5278": {
    "id": "5278",
@@ -2599,7 +2606,12 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "5270",
+   "herbZ": "herb pierwszej drużyny (Wicher Miedziana Góra)",
+   "barwyHerbu": [
+    "#f0f0f0",
+    "#d0d0d0"
+   ]
   },
   "6300": {
    "id": "6300",

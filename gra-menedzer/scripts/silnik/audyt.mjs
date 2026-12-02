@@ -48,11 +48,17 @@ function kopiaZHakiem() {
   s = s.replace(/(\n\s*const ustawJakosc = \(\) => \{)/, `\n    podlaczSilnik({ renderer, scena, kamera: cam, composer });$1`);
   if (!s.includes("podlaczSilnik({")) throw new Error("nie udało się wstawić haka do kopii Mecz3D.tsx");
   fs.writeFileSync(p, s);
+  // --model plik.glb: kopia gry z klipami z generatora ruchu (np. silnik_wyjscie/pilkarz_gen_m.glb) — porównanie ruchu w meczu przed/po
+  const model = arg("--model");
+  if (model) {
+    const mp = path.join(K, "src/ui/three/modelPilkarza.ts"); const nag = fs.readFileSync(mp, "utf8").split("\n")[0];
+    fs.writeFileSync(mp, nag + '\nexport const PILKARZ_GLB = "' + fs.readFileSync(path.resolve(model)).toString("base64") + '";\n');
+  }
   return K;
 }
 
 let HTML = path.resolve(arg("--html", path.join(TMP, "test_u.html")));
-if (flaga("--prototyp")) { HTML = path.join(TMP, "test_silnik_proto.html"); if (!flaga("--bez-budowania") || !fs.existsSync(HTML)) buduj(kopiaZHakiem(), HTML); }
+if (flaga("--prototyp")) { HTML = path.join(TMP, arg("--model") ? "test_silnik_proto_model.html" : "test_silnik_proto.html"); if (!flaga("--bez-budowania") || !fs.existsSync(HTML)) buduj(kopiaZHakiem(), HTML); }
 else if (flaga("--buduj")) { HTML = path.join(TMP, "test_silnik.html"); buduj(GRA, HTML); }
 if (flaga("--tylko-buduj")) { console.log("• zbudowano", HTML); process.exit(0); }
 if (!fs.existsSync(HTML)) { console.error("Brak kompilacji testowej:", HTML, "(użyj --buduj)"); process.exit(1); }
@@ -180,7 +186,8 @@ const PROBKUJ = (ms) => new Promise((ok) => {
   const V = (o) => { const e = o.matrixWorld.elements; return [e[12], e[13], e[14]]; };
   const wynik = { postaci: postacie.length, probek_kosci: 0, skoki_kosci: 0, najgorsze: {}, predk_katowe: [], pilka: pilka ? { min_nad_murawa_cm: 99, klatek_w_murawie: 0 } : null, stopa_pod_murawa: 0 };
   const t0 = performance.now(); let tp = t0;
-  const kam = window.__silnik?.uchwyt?.()?.kamera; // znana kamera: ślizg liczony tylko dla postaci < 35 m (tam mikser liczy każdą klatkę)
+  // ślizg liczony tylko między próbkami, w których mikser faktycznie przeliczył pozę (dalecy zawodnicy: co 2.–3. klatkę —
+  // inaczej „ślizgiem” byłoby przesunięcie korzenia przy zamrożonej pozie, to osobny problem: patrz kosci_zamrozone)
   const krok = (t) => {
     const dt = (t - tp) / 1000; tp = t;
     for (const p of postacie) {
@@ -200,8 +207,10 @@ const PROBKUJ = (ms) => new Promise((ok) => {
       const sk = p.m.matrixWorld.getMaxScaleOnAxis() || 1;
       for (const [st, f, b] of [["l", p.fl, p.bl], ["r", p.fr, p.br]]) {
         const pf = V(f), pb = b ? V(b) : pf; const pel = V(p.pel);
-        const blisko = !kam || Math.hypot(pel[0] - kam.position.x, pel[1] - kam.position.y, pel[2] - kam.position.z) < 35;
-        if (blisko) p.slad[st].push([t, pf[0], pf[1], pf[2], pb[1], pel[0], pel[2]]); else p.slad[st].push(null);
+        const qc = (st === "l" ? p.fl : p.fr).parent.quaternion; const sig = qc.x + 3 * qc.y + 7 * qc.z + 11 * qc.w;
+        let prevOk = null; for (let j = p.slad[st].length - 1; j >= 0 && j > p.slad[st].length - 4; j--) if (p.slad[st][j]) { prevOk = p.slad[st][j]; break; }
+        if (prevOk && prevOk[7] === sig) { wynik.kosci_zamrozone = (wynik.kosci_zamrozone || 0) + 1; p.slad[st].push(null); }
+        else p.slad[st].push([t, pf[0], pf[1], pf[2], pb[1], pel[0], pel[2], sig]);
         if (pb[1] < -0.02 * sk) wynik.stopa_pod_murawa++;
       }
     }
@@ -214,12 +223,14 @@ const PROBKUJ = (ms) => new Promise((ok) => {
     for (const p of postacie) for (const st of ["l", "r"]) {
       const s = p.slad[st]; const ok = s.filter(Boolean); if (ok.length < 10) continue;
       const min = Math.min(...ok.map((x) => x[2]));
-      for (let i = 1; i < s.length; i++) {
-        const a = s[i - 1], b = s[i]; if (!a || !b) continue; const dt = (b[0] - a[0]) / 1000; if (dt <= 0) continue;
+      let a = null;
+      for (let i = 0; i < s.length; i++) {
+        const b = s[i]; if (!b) continue; if (!a) { a = b; continue; } const dt = (b[0] - a[0]) / 1000; if (dt <= 0) continue;
         if (a[2] - min < 0.025 && b[2] - min < 0.025) {
           const v = Math.hypot(b[1] - a[1], b[3] - a[3]) / dt; const vc = Math.hypot(b[5] - a[5], b[6] - a[6]) / dt;
           if (vc > 0.2 || v > 0.05) { slizgi.push([v, vc]); kontaktow++; }
         }
+        a = b;
       }
     }
     const vs = slizgi.map((x) => x[0]).sort((a, b) => a - b); const q = (x) => +(vs[Math.floor(x * (vs.length - 1))] || 0).toFixed(2);

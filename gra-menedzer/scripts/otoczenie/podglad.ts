@@ -4,7 +4,7 @@ import { otoczenieKlubu } from "../../src/ui/three/otoczenieDane";
 import { zbudujOtoczenieRozwiniete, type OpcjeOtoczeniaRozw } from "../../src/ui/three/otoczenie";
 import { naLamanej, dlugosc } from "../../src/ui/three/otoczenie/geom";
 
-interface Zadanie { klub: string; miasto?: string; woj?: string; widok: "lot" | "tv" | "ulica" | "gora" | "wies"; opcje: Omit<OpcjeOtoczeniaRozw, "klucz">; w?: number; h?: number }
+interface Zadanie { cel?: string; klub: string; miasto?: string; woj?: string; widok: "lot" | "tv" | "ulica" | "gora" | "wies" | "sklep"; opcje: Omit<OpcjeOtoczeniaRozw, "klucz">; w?: number; h?: number }
 declare global { interface Window { renderuj: (z: Zadanie) => Promise<{ png: string; stat: Record<string, number> } | { blad: string }> } }
 
 window.renderuj = async (z) => {
@@ -29,6 +29,10 @@ window.renderuj = async (z) => {
   if (z.widok === "lot") { kam.position.set(-210, 130, 210); kam.lookAt(10, 0, -10); }
   else if (z.widok === "gora") { kam.position.set(0, 560, 0.1); kam.lookAt(0, 0, 0); kam.fov = 60; }
   else if (z.widok === "tv") { kam.position.set(0, 17, 50); kam.lookAt(0, 6, -250); }
+  else if (z.widok === "sklep" && ot.plan.budynki.some((b) => (z.cel ? b.rodzaj === z.cel : b.szyld) && b.front)) {
+    const b = ot.plan.budynki.filter((q) => (z.cel ? q.rodzaj === z.cel : q.szyld) && q.front).sort((a, c) => (a.rodzaj === "remiza" ? 1 : 0) - (c.rodzaj === "remiza" ? 1 : 0))[0]!, [fx, fz] = b.front!, d0 = Math.max(b.o.L, b.o.W) / 2 + (z.cel === "kosciol" ? 34 : 14);
+    kam.position.set(b.o.cx + fx * d0 - fz * 5, 2.2, b.o.cz + fz * d0 + fx * 5); kam.lookAt(b.o.cx, z.cel === "kosciol" ? 9 : 2.6, b.o.cz);
+  }
   else { // widok z ulicy: odcinek drogi z domami
     const pl = ot.plan; let best: { x: number; z: number; tx: number; tz: number; s: number } | null = null;
     for (const dr of pl.drogi) { if (dr.k < 1 || dr.k > 2) continue; const L = dlugosc(dr.p); for (let s = 10; s < L - 10; s += 15) { const q = naLamanej(dr.p, s); if (Math.abs(q.x) < strefa.hx + 15 && Math.abs(q.z) < strefa.hz + 15) continue; const n = pl.budynki.filter((b) => (b.rodzaj === "dom" || b.rodzaj === "blok" || b.rodzaj === "kamienica") && Math.hypot(b.o.cx - q.x, b.o.cz - q.z) < 45).length + pl.budynki.filter((b) => b.szyld && Math.hypot(b.o.cx - q.x, b.o.cz - q.z) < 45).length * 4; if (!best || n > best.s) best = { x: q.x, z: q.z, tx: q.tx, tz: q.tz, s: n }; } }

@@ -92,7 +92,7 @@ export interface KalibracjaSilnika {
 
 export const KALIBRACJA: KalibracjaSilnika = {
   goleSzczebla: [0.74, 0.68, 0.7, 0.77, 0.88, 0.93, 1.03, 1.1, 1.1],
-  rozrzutSil: [0.55, 0.55, 0.9, 0.9, 0.9, 0.95, 1.0, 1.05, 1.1],
+  rozrzutSil: [0.45, 0.55, 0.9, 0.9, 0.9, 0.95, 1.0, 1.05, 1.1],
   atutSzczebla: [1, 1, 1, 1.02, 1.07, 1.07, 1.07, 1.07, 1.07],
   narastanieGoli: 0.8,
   efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },

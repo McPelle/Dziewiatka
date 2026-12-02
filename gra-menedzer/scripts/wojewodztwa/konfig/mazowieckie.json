@@ -17,5 +17,128 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie mazowieckim"
   ],
-  "wpiete": false
+  "wpiete": false,
+  "zrodlaOpis": "Regulaminy: Regulamin Rozgrywek Mazowieckiego ZPN 2026/27 (po aneksie z 12.08.2026, mzpn.pl) i „Zasady awansów i spadków w rozgrywkach seniorów po zakończeniu sezonu 2026/27” (mzpn.pl, 10.2026).",
+  "zpn": {
+    "mian": "Mazowiecki ZPN",
+    "dop": "Mazowieckiego ZPN",
+    "skrot": "MZPN Warszawa",
+    "przymiotnik": "Mazowiecka",
+    "pucharKrotki": "Puchar Polski na szczeblu Mazowieckiego ZPN",
+    "okregi": [
+      "Warszawa",
+      "Ciechanów",
+      "Ostrołęka",
+      "Płock",
+      "Radom",
+      "Siedlce"
+    ],
+    "mlodziezowcy": {
+      "IV": 2,
+      "OKR": 1,
+      "A": 0,
+      "B": 0
+    },
+    "mlodziezowiecPolak": true,
+    "spozaUE": {
+      "IV": 3,
+      "OKR": 3,
+      "A": 3,
+      "B": 3
+    },
+    "zmiany": {
+      "IV": 7,
+      "OKR": 7,
+      "A": 7,
+      "B": 7
+    },
+    "dogrywkaPuchar": "final",
+    "dogrywkaBaraz": false,
+    "zrodlo": "Regulamin Rozgrywek Mazowieckiego ZPN 2026/27: § 8 (młodzieżowcy obywatele polscy, rocznik 2006+: IV liga 2, V liga 1, ligi okręgowe 1, klasy A/B 0), § 7 (3 zawodników spoza UE na boisku — uchw. PZPN XI/200), § 21 ust. 8–9 (7 wymian w IV/V lidze, LO, A i B; klasa B Delegatury Płock — zmiany powrotne). Dogrywki w pucharze/barażach — regulamin PP nie analizowany (przyjęto)."
+  },
+  "reguly": {
+    "IV>V": {
+      "awans": 2,
+      "spadekMin": 1,
+      "opis": "Miejsca 1.–2. obu grup V ligi awansują do IV ligi (4 drużyny); z IV ligi spada co najmniej ostatni — tyle, by IV liga 2027/28 liczyła 18 (zasady MZPN po sezonie 2026/27)."
+    },
+    "V>OKR": {
+      "awans": 1,
+      "spadekMin": 1,
+      "opis": "Mistrzowie 6 lig okręgowych awansują + zwycięzcy 3 baraży wicemistrzów LO (V liga 2027/28 — 32 drużyny).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "dwumecz",
+        "dogrywka": false,
+        "uczestnikow": 6,
+        "awansuje": 3
+      }
+    },
+    "OKR>A": {
+      "awans": 2,
+      "spadekMin": 1,
+      "opis": "Z każdej grupy klasy A awansują 2 najwyżej sklasyfikowane drużyny; z LO spada tyle, by grupa liczyła 16 (Płock 14)."
+    },
+    "A>B": {
+      "awans": 2,
+      "spadekMin": 1,
+      "opis": "Z klasy B awansują 2 najlepsze drużyny; w grupach warszawskich tylko mistrzowie + baraż wicemistrzów o 4 miejsca.",
+      "podokregi": [
+        {
+          "wzor": "Warszawa",
+          "awans": 1,
+          "spadekMin": 1,
+          "opis": "Klasa B grup warszawskich: mistrzowie awansują, wicemistrzowie grają baraże o 4 miejsca w klasie A.",
+          "baraz": {
+            "od": 2,
+            "do": 2,
+            "format": "dwumecz",
+            "dogrywka": false,
+            "uczestnikow": 8,
+            "awansuje": 4
+          }
+        }
+      ]
+    }
+  },
+  "regulyOpis": [
+    "Awanse/spadki — MZPN „Zasady awansów i spadków … po zakończeniu sezonu 2026/27”: IV liga 1. → III liga gr. I, 2. → baraże (VI/85);",
+    "V liga (2×16): 1.–2. awansują; LO (6 grup): mistrzowie + 3 zwycięzców baraży; klasa A i B: po 2 awansują (B Warszawa: mistrz + baraże); ostatni zawsze spada."
+  ],
+  "wymiana": [
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "zmianyTab": {
+    "IV": 7,
+    "V": 7,
+    "OKR": 7,
+    "A": 7,
+    "B": 7,
+    "zrodlo": "Regulamin Rozgrywek Mazowieckiego ZPN 2026/27, § 21 ust. 8–9 (klasa B Płock — zmiany powrotne)"
+  },
+  "media": {
+    "gazeta": "Tygodnik Siedlecki",
+    "tv": "TVP3 Warszawa",
+    "radio": "Polskie Radio RDC",
+    "portal": "tygodniksiedlecki.com"
+  },
+  "branze": [
+    "sad jabłoniowy",
+    "firma logistyczna",
+    "rafineria",
+    "producent mebli",
+    "mleczarnia",
+    "firma budowlana"
+  ],
+  "braki": [
+    "Regulamin PP Mazowieckiego ZPN 2026/27 — nie analizowany: struktura pucharu z regiowyniki.pl (etap OZPN → etap wojewódzki)."
+  ]
 }

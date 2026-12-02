@@ -17,5 +17,105 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie podkarpackim"
   ],
-  "wpiete": false
+  "wpiete": false,
+  "zrodlaOpis": "Regulaminy: Regulamin Rozgrywek Podkarpackiego ZPN 2026/27 (v. 10.08.2026, podkarpackizpn.pl), zał. 15 (reforma V ligi od 2027/28).",
+  "zpn": {
+    "mian": "Podkarpacki ZPN",
+    "dop": "Podkarpackiego ZPN",
+    "skrot": "PZPN Rzeszów",
+    "przymiotnik": "Podkarpacka",
+    "pucharKrotki": "Puchar Polski na szczeblu Podkarpackiego ZPN",
+    "okregi": [
+      "Rzeszów",
+      "Dębica",
+      "Jarosław",
+      "Krosno",
+      "Stalowa Wola"
+    ],
+    "mlodziezowcy": {
+      "IV": 1,
+      "OKR": 1,
+      "A": 0,
+      "B": 0
+    },
+    "spozaUE": {
+      "IV": 3,
+      "OKR": 2,
+      "A": 2,
+      "B": 2
+    },
+    "zmiany": {
+      "IV": 8,
+      "OKR": 8,
+      "A": 8,
+      "B": 8
+    },
+    "dogrywkaPuchar": "final",
+    "dogrywkaBaraz": true,
+    "zrodlo": "Regulamin Rozgrywek Podkarpackiego ZPN 2026/27: § 17 (młodzieżowiec — obywatel polski lub szkolony w PZPN, rocznik 2006+: IV liga i okręgowa po 1), § 16 (spoza UE: IV liga 3, niższe 2), wymiany seniorów — 8 zawodników; baraże o IV ligę — mecze, dogrywka i karne. Dogrywka w pucharze — regulamin PP nie analizowany (przyjęto: finał)."
+  },
+  "reguly": {
+    "IV>OKR": {
+      "awans": 1,
+      "spadekMin": 5,
+      "opis": "Mistrzowie 5 okręgówek (podokręgów) awansują + zwycięzca baraży 4 najlepszych wicemistrzów (półfinały 1–4, 2–3 i finał, jeden mecz, dogrywka i karne); z IV ligi spadają 14.–18. (Regulamin PZPN Rzeszów 2026/27, IV liga ust. 6).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "turniej",
+        "dogrywka": true,
+        "uczestnikow": 4,
+        "awansuje": 1
+      }
+    },
+    "OKR>A": {
+      "awans": 1,
+      "spadekMin": 2,
+      "opis": "Awanse z klas A do okręgówek — wg uchwał podokręgów (Rzeszów, Dębica, Jarosław, Krosno, Stalowa Wola); grupy A po 14 drużyn."
+    },
+    "A>B": {
+      "awans": 1,
+      "spadekMin": 2,
+      "opis": "Awanse z klas B — wg uchwał podokręgów (w części grup baraże wicemistrzów)."
+    }
+  },
+  "regulyOpis": [
+    "Awanse/spadki — Regulamin Podkarpackiego ZPN 2026/27: IV liga 1. → III liga gr. IV, 2. → baraże (VI/85), spadają 14.–18.;",
+    "okręgówki (5 podokręgów): mistrzowie + zwycięzca turnieju 4 najlepszych wicemistrzów; klasy A/B — uchwały podokręgów. Od 2027/28 V liga (2 grupy) — zał. 15."
+  ],
+  "wymiana": [
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    1
+  ],
+  "zmianyTab": {
+    "IV": 8,
+    "OKR": 8,
+    "A": 8,
+    "B": 8,
+    "zrodlo": "Regulamin Rozgrywek Podkarpackiego ZPN 2026/27 — 8 wymian w rozgrywkach seniorów"
+  },
+  "media": {
+    "gazeta": "Nowiny",
+    "tv": "TVP3 Rzeszów",
+    "radio": "Polskie Radio Rzeszów",
+    "portal": "nowiny24.pl"
+  },
+  "branze": [
+    "zakład lotniczy",
+    "huta szkła",
+    "rafineria",
+    "przetwórnia mleka",
+    "producent mebli",
+    "firma transportowa"
+  ],
+  "sasiad": "Ukraina",
+  "braki": [
+    "Zasady awansów klas A/B — uchwały podokręgów (częściowo w PDF podokręgów, niepobierane automatycznie).",
+    "Regulamin PP Podkarpackiego ZPN 2026/27 — nie analizowany: struktura pucharu z regiowyniki.pl (podokręgi → etap wojewódzki)."
+  ]
 }

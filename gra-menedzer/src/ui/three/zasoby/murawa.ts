@@ -125,13 +125,13 @@ vec3 tA, tN;
 if (uProste > 0.5) { tA = texture2D(uTA, uv1).rgb; tN = texture2D(uTN, uv1).xyz * 2.0 - 1.0; }
 else { float mm = smoothstep(0.3, 0.7, mFbm(pp * 0.31));
   tA = mix(texture2D(uTA, uv1).rgb, texture2D(uTA, uv2).rgb, mm); tN = normalize(mix(texture2D(uTN, uv1).xyz, texture2D(uTN, uv2).xyz, mm) * 2.0 - 1.0); }
-float makro = mFbm(pp * 0.09), makro2 = mFbm(pp * 0.023 + 11.0), plamki = mFbm(pp * 0.55 + 2.0);
+float makro = mFbm(pp * 0.09), makro2 = mSzum(pp * 0.023 + 11.0), plamki = mSzum(pp * 0.55 + 2.0); // koszt: 5 próbek szumu
 vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (0.86 + 0.28 * makro) * (0.92 + 0.16 * makro2) * (0.92 + 0.16 * plamki);
 kol *= mix(vec3(1.0), vec3(1.06, 0.98, 0.9), (makro - 0.5) * 1.2); // odcień: miejscami cieplejszy, miejscami chłodniejszy
 float sucho = clamp(tA.g * uSucho * 2.2 + (makro2 - 0.55) * uSucho * 1.5, 0.0, 1.0);
 kol = mix(kol, vec3(0.22, 0.17, 0.06) * (0.7 + 0.5 * tA.r), sucho * 0.7); // słoma (wartości liniowe)
 // koniczyna / chwasty (niższe ligi): jaśniejsze, sinawe kępy
-float chw = smoothstep(0.62, 0.72, mFbm(pp * 0.7 + 3.0)) * uChwasty;
+float chw = uChwasty > 0.0 ? smoothstep(0.62, 0.72, mFbm(pp * 0.7 + 3.0)) * uChwasty : 0.0;
 kol = mix(kol, vec3(0.07, 0.17, 0.06) * (0.8 + 0.4 * tA.r), chw * 0.6);
 kol *= mix(1.0, 0.6 + 0.4 * tA.b, 0.55); // gęstość darni: przestrzenie między źdźbłami
 // sztuczna murawa: równy, nasycony kolor, granulat gumowy między włóknami
@@ -149,7 +149,7 @@ kol *= 1.0 + uSheen * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ?
 vec2 mu = vec2(pp.x / uZasieg.x, pp.y / uZasieg.y) * 0.5 + 0.5;
 vec4 zm = texture2D(uMapa, mu);
 float zuz = zm.r * uZuz * uLys * 1.25 + zm.g * min(1.0, uZuz * 1.6) * 0.85 + max(0.0, zm.a - 0.5) * 2.0 * uPlamy * (0.5 + uZuz);
-zuz += (mFbm(pp * 1.3) - 0.5) * 0.4 + (tA.b - 0.5) * 0.25;
+zuz += ((uProste > 0.5 ? mSzum(pp * 1.3) : mFbm(pp * 1.3)) - 0.5) * 0.4 + (tA.b - 0.5) * 0.25;
 if (uSztuczna > 0.5) zuz *= 0.25;
 float rzadka = smoothstep(0.22, 0.48, zuz), lysa = smoothstep(0.5, 0.64, zuz);
 kol = mix(kol, mix(kol, vec3(0.16, 0.13, 0.06), 0.5) * 0.85, rzadka); // przerzedzona, wydeptana darń
@@ -157,14 +157,14 @@ vec3 gl = texture2D(uZA, pp / 0.95).rgb * vec3(1.0, 0.97, 0.92);
 gl = mix(gl, mix(gl, vec3(0.055, 0.042, 0.03), 0.6), uMokro); // mokra gleba: ciemne, gładkie błoto zakrywa kamyki
 kol = mix(kol, gl, lysa);
 // szron: biel na czubkach źdźbeł
-float szr = uSzron * (0.45 + 0.4 * smoothstep(0.35, 0.75, tA.b) + 0.3 * (mFbm(pp * 0.25) - 0.5)) * (1.0 - lysa) * (1.0 - 0.6 * zm.r * uZuz);
+float szr = uSzron <= 0.0 ? 0.0 : uSzron * (0.45 + 0.4 * smoothstep(0.35, 0.75, tA.b) + 0.3 * (mFbm(pp * 0.25) - 0.5)) * (1.0 - lysa) * (1.0 - 0.6 * zm.r * uZuz);
 kol = mix(kol, vec3(0.4, 0.46, 0.46), clamp(szr, 0.0, 1.0) * 0.6); // szron: siwy nalot, gęstszy na czubkach
 // śnieg: pokrywa, wydeptany tam, gdzie się gra
-float snieg = uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp * 0.8) - 0.5) * 0.5), 0.0, 1.0);
+float snieg = uSnieg <= 0.0 ? 0.0 : uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp * 0.8) - 0.5) * 0.5), 0.0, 1.0);
 kol = mix(kol, vec3(0.86, 0.88, 0.92) * (0.93 + 0.07 * mSzum(pp * 6.0)), snieg);
 kol *= mix(1.0, 0.78, uMokro * (1.0 - lysa) * (1.0 - snieg)); // mokre źdźbła ciemniejsze i bardziej nasycone
 // kałuże w zagłębieniach
-float woda = uKaluze * uMokro * smoothstep(0.64, 0.69, zm.b + (mFbm(pp * 0.6) - 0.5) * 0.3);
+float woda = uKaluze * uMokro <= 0.0 ? 0.0 : uKaluze * uMokro * smoothstep(0.64, 0.69, zm.b + (mFbm(pp * 0.6) - 0.5) * 0.3);
 kol = mix(kol, kol * 0.35 + vec3(0.02, 0.025, 0.03), woda);
 // linie (malowane): lekko falujące i wytarte w niższych ligach
 float farba = 0.0;
@@ -172,7 +172,7 @@ if (uLinie > 0.5) {
   vec2 pl = pp + uKrzywe * 0.18 * vec2(mSzum(pp.yx * 0.09) - 0.5, mSzum(pp * 0.09 + 5.0) - 0.5);
   float dL = sdLinie(pl), hw = 0.06 + uKrzywe * 0.03, aa = max(fwidth(dL), 1e-4);
   farba = 1.0 - smoothstep(hw - aa, hw + aa, dL);
-  farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
+  if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
   farba *= mix(0.75 + 0.25 * tA.b, 1.0, 1.0 - lysa); // na glebie farba słabiej trzyma
   farba *= 1.0 - woda * 0.7;
   vec3 kolL = uSnieg > 0.5 ? vec3(0.9, 0.22, 0.04) : vec3(0.86, 0.87, 0.85) * (0.9 + 0.1 * tA.r);
@@ -191,7 +191,7 @@ if (uSztuczna > 0.5) roughnessFactor = mix(0.6, 0.35, uMokro);
 roughnessFactor = mix(roughnessFactor, 0.04, mWoda);`)
       // odbicie zwierciadlane darni: źdźbła zasłaniają się nawzajem (mikrocienie) — słabsze niż gładkiej powierzchni;
       // pełne tylko w kałużach (bez tego mokra murawa pod reflektorami/słońcem nisko świeci białą plamą)
-      .replace("#include <lights_fragment_begin>", "material.specularColor *= mix(mix(0.22, 0.5, mLysa), 1.0, mWoda) * (1.0 - 0.3 * uMokro * (1.0 - mWoda));\n#include <lights_fragment_begin>")
+      .replace("#include <lights_fragment_begin>", "{ float mSpek = mix(mix(0.22, 0.5, mLysa), 1.0, mWoda) * (1.0 - 0.3 * uMokro * (1.0 - mWoda)); material.specularColor *= mSpek; material.specularF90 *= mix(mSpek, 1.0, mWoda); } // F90 też — inaczej Fresnel przy niskiej kamerze bieli całą murawę\n#include <lights_fragment_begin>")
       .replace("#include <normal_fragment_maps>", /* glsl */ `#include <normal_fragment_maps>
 {
   vec3 nG = mTN; vec3 nZ = texture2D(uZN, pp / 0.95).xyz * 2.0 - 1.0;

@@ -1,0 +1,3109 @@
+{
+ "zrodlo": "regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/",
+ "ligi": [
+  {
+   "kat": "IV",
+   "katalog": "4_Liga",
+   "grupa": "lubelska",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/4_Liga/lubelska/",
+   "tytul": "Lubelskie | 4. Liga | lubelska",
+   "etykieta": "lubelska",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "07 sie - 09 sie",
+    "14 sie - 16 sie",
+    "22 sie",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "70",
+     "nazwa": "Łada Biłgoraj",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lada_Bilgoraj/lubelska/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "244",
+     "nazwa": "Lublinianka Lublin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lublinianka_Lublin/lubelska/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "9",
+     "nazwa": "Lewart Lubartów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lewart_Lubartow/lubelska/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "253",
+     "nazwa": "Orlęta Radzyń Podlaski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orleta_Radzyn_Podlaski/lubelska/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "60",
+     "nazwa": "Powiślak Końskowola",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Powislak_Konskowola/lubelska/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "6862",
+     "nazwa": "Avia II Świdnik",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Avia_II_Swidnik/lubelska/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "17",
+     "nazwa": "Janowianka Janów Lubelski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Janowianka_Janow_Lubelski/lubelska/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "149",
+     "nazwa": "Świdniczanka Świdnik",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Swidniczanka_Swidnik/lubelska/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "67",
+     "nazwa": "Victoria Łukowa/Chmielek",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Victoria_Lukowa_Chmielek/lubelska/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "5979",
+     "nazwa": "Górnik II Łęczna",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Gornik_II_Leczna/lubelska/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "140",
+     "nazwa": "Tur Milejów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tur_Milejow/lubelska/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "251",
+     "nazwa": "Tomasovia Tomaszów Lubelski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tomasovia_Tomaszow_Lubelski/lubelska/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "52",
+     "nazwa": "Granit Bychawa",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Granit_Bychawa/lubelska/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "20",
+     "nazwa": "Ruch Ryki",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ruch_Ryki/lubelska/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "99",
+     "nazwa": "Bug Hanna",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Bug_Hanna/lubelska/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "246",
+     "nazwa": "Orlęta Łuków",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orleta_Lukow/lubelska/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Biala_Podlaska",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Biala_Podlaska/",
+   "tytul": "Lubelskie | Klasa okręgowa | Biała Podlaska",
+   "etykieta": "Biała Podlaska",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "19 sie - 26 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "8353",
+     "nazwa": "Podlasie II Biała Podlaska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Podlasie_II_Biala_Podlaska/Biala_Podlaska/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "32",
+     "nazwa": "Victoria Parczew",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Victoria_Parczew/Biala_Podlaska/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "22",
+     "nazwa": "Grom Kąkolewnica",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Grom_Kakolewnica/Biala_Podlaska/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "92",
+     "nazwa": "LKS Agrotex Milanów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKS_Agrotex_Milanow/Biala_Podlaska/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "82",
+     "nazwa": "Huragan Międzyrzec Podlaski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Huragan_Miedzyrzec_Podlaski/Biala_Podlaska/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "7390",
+     "nazwa": "Az-Bud Komarówka Podlaska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Az-Bud_Komarowka_Podlaska/Biala_Podlaska/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "88",
+     "nazwa": "Orzeł Czemierniki",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orzel_Czemierniki/Biala_Podlaska/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "21",
+     "nazwa": "Lutnia Piszczac",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lutnia_Piszczac/Biala_Podlaska/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "31",
+     "nazwa": "Granica Terespol",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Granica_Terespol/Biala_Podlaska/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "35",
+     "nazwa": "ŁKS Łazy",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKS_Lazy/Biala_Podlaska/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "5971",
+     "nazwa": "Red Sielczyk (Biała Podlaska)",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Red_Sielczyk__Biala_Podlaska_/Biala_Podlaska/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "8892",
+     "nazwa": "KS Drelów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Drelow/Biala_Podlaska/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "8000",
+     "nazwa": "Orlęta II Łuków",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orleta_II_Lukow/Biala_Podlaska/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "181",
+     "nazwa": "Absolwent Domaszewnica",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Absolwent_Domaszewnica/Biala_Podlaska/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "29",
+     "nazwa": "Unia Krzywda",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_Krzywda/Biala_Podlaska/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "28",
+     "nazwa": "Sokół Adamów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sokol_Adamow/Biala_Podlaska/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Chelm",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Chelm/",
+   "tytul": "Lubelskie | Klasa okręgowa | Chełm",
+   "etykieta": "Chełm",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6271",
+     "nazwa": "Eko Różanka",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Eko_Rozanka/Chelm/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "48",
+     "nazwa": "Granica Dorohusk",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Granica_Dorohusk/Chelm/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "37",
+     "nazwa": "Ogniwo Wierzbica",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ogniwo_Wierzbica/Chelm/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "43",
+     "nazwa": "Frassati Fajsławice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Frassati_Fajslawice/Chelm/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "36",
+     "nazwa": "Ruch Izbica",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ruch_Izbica/Chelm/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "8672",
+     "nazwa": "Chełmianka II Chełm",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Chelmianka_II_Chelm/Chelm/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "49",
+     "nazwa": "Vitrum Wola Uhruska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Vitrum_Wola_Uhruska/Chelm/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "41",
+     "nazwa": "Brat Siennica Nadolna",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Brat_Siennica_Nadolna/Chelm/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "7",
+     "nazwa": "Włodawianka Włodawa",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wlodawianka_Wlodawa/Chelm/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "45",
+     "nazwa": "Hetman Żółkiewka",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Hetman_Zolkiewka/Chelm/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "5978",
+     "nazwa": "Orzeł Srebrzyszcze",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orzel_Srebrzyszcze/Chelm/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "44",
+     "nazwa": "Kłos Gmina Chełm",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Klos_Gmina_Chelm/Chelm/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "47",
+     "nazwa": "Unia Rejowiec",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_Rejowiec/Chelm/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "8311",
+     "nazwa": "GKS Łopiennik",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GKS_Lopiennik/Chelm/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Lublin",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Lublin/",
+   "tytul": "Lubelskie | Klasa okręgowa | Lublin",
+   "etykieta": "Lublin",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "127",
+     "nazwa": "Cisowianka Drzewce",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Cisowianka_Drzewce/Lublin/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "59",
+     "nazwa": "Hetman Gołąb",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Hetman_Golab/Lublin/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "58",
+     "nazwa": "Polesie Kock",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Polesie_Kock/Lublin/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "51",
+     "nazwa": "POM/Iskra Piotrowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/POM_Iskra_Piotrowice/Lublin/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "8652",
+     "nazwa": "Wiara Łęczna",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wiara_Leczna/Lublin/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "62",
+     "nazwa": "Cisy Nałęczów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Cisy_Naleczow/Lublin/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "15",
+     "nazwa": "Opolanin Opole Lubelskie",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Opolanin_Opole_Lubelskie/Lublin/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "6",
+     "nazwa": "Stal Poniatowa",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Stal_Poniatowa/Lublin/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "14",
+     "nazwa": "Orion Niedrzwica Duża",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orion_Niedrzwica_Duza/Lublin/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "154",
+     "nazwa": "Sygnał Lublin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sygnal_Lublin/Lublin/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "145",
+     "nazwa": "Trawena Trawniki",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Trawena_Trawniki/Lublin/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "121",
+     "nazwa": "Amator Rososz-Leopoldów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Amator_Rososz-Leopoldow/Lublin/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "156",
+     "nazwa": "LKS Kamionka",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKS_Kamionka/Lublin/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "65",
+     "nazwa": "Piaskovia Piaski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Piaskovia_Piaski/Lublin/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Zamosc",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_okregowa/Zamosc/",
+   "tytul": "Lubelskie | Klasa okręgowa | Zamość",
+   "etykieta": "Zamość",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "07 sie - 09 sie",
+    "15 sie - 16 sie",
+    "21 sie - 23 sie",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "06 lis - 08 lis",
+    "14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "533",
+     "nazwa": "Graf Chodywańce",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Graf_Chodywance/Zamosc/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "71",
+     "nazwa": "Tanew Majdan Stary",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tanew_Majdan_Stary/Zamosc/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "5974",
+     "nazwa": "Gryf Gmina Zamość",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Gryf_Gmina_Zamosc/Zamosc/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "7775",
+     "nazwa": "BKS Bodaczów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/BKS_Bodaczow/Zamosc/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "171",
+     "nazwa": "Sokół Zwierzyniec",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sokol_Zwierzyniec/Zamosc/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "529",
+     "nazwa": "Pogoń Łaszczówka",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Pogon_Laszczowka/Zamosc/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "79",
+     "nazwa": "Igros Krasnobród",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Igros_Krasnobrod/Zamosc/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "76",
+     "nazwa": "Kryształ Werbkowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Krysztal_Werbkowice/Zamosc/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "13",
+     "nazwa": "Omega Stary Zamość",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Omega_Stary_Zamosc/Zamosc/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "75",
+     "nazwa": "Korona Łaszczów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Korona_Laszczow/Zamosc/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "1492",
+     "nazwa": "Andoria Mircze",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Andoria_Mircze/Zamosc/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "528",
+     "nazwa": "Huragan Hrubieszów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Huragan_Hrubieszow/Zamosc/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "173",
+     "nazwa": "Olimpiakos Tarnogród",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Olimpiakos_Tarnogrod/Zamosc/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "1493",
+     "nazwa": "Błękitni Obsza",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Blekitni_Obsza/Zamosc/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "8",
+     "nazwa": "Huczwa Tyszowce",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Huczwa_Tyszowce/Zamosc/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "77",
+     "nazwa": "Sparta Łabunie",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sparta_Labunie/Zamosc/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Biala_Podlaska",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Biala_Podlaska/",
+   "tytul": "Lubelskie | Klasa A | Biała Podlaska",
+   "etykieta": "Biała Podlaska",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "86",
+     "nazwa": "Tytan Wisznice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tytan_Wisznice/Biala_Podlaska/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "34",
+     "nazwa": "Dwernicki Stoczek Łukowski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Dwernicki_Stoczek_Lukowski/Biala_Podlaska/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "27",
+     "nazwa": "Janowia Janów Podlaski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Janowia_Janow_Podlaski/Biala_Podlaska/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "7065",
+     "nazwa": "Twierdza Kobylany",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Twierdza_Kobylany/Biala_Podlaska/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "84",
+     "nazwa": "Olimpia Okrzeja",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Olimpia_Okrzeja/Biala_Podlaska/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "7675",
+     "nazwa": "Olimpia Jabłoń",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Olimpia_Jablon/Biala_Podlaska/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "94",
+     "nazwa": "Dąb Dębowa Kłoda",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Dab_Debowa_Kloda/Biala_Podlaska/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "9479",
+     "nazwa": "Lesovia Trzebieszów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lesovia_Trzebieszow/Biala_Podlaska/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "8372",
+     "nazwa": "Orlęta II Radzyń Podlaski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orleta_II_Radzyn_Podlaski/Biala_Podlaska/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "187",
+     "nazwa": "Armaty Stoczek Łukowski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Armaty_Stoczek_Lukowski/Biala_Podlaska/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "95",
+     "nazwa": "Niwa Łomazy",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Niwa_Lomazy/Biala_Podlaska/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "25",
+     "nazwa": "LZS Dobryń",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LZS_Dobryn/Biala_Podlaska/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "24",
+     "nazwa": "Bizon Jeleniec",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Bizon_Jeleniec/Biala_Podlaska/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "89",
+     "nazwa": "Polesie Serokomla",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Polesie_Serokomla/Biala_Podlaska/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "193",
+     "nazwa": "Kujawiak Stanin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Kujawiak_Stanin/Biala_Podlaska/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 105
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Chelm",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Chelm/",
+   "tytul": "Lubelskie | Klasa A | Chełm",
+   "etykieta": "Chełm",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "19",
+     "nazwa": "Sparta Rejowiec Fabryczny",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sparta_Rejowiec_Fabryczny/Chelm/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "18",
+     "nazwa": "Victoria Żmudź",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Victoria_Zmudz/Chelm/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "42",
+     "nazwa": "Tatran Kraśniczyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tatran_Krasniczyn/Chelm/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "46",
+     "nazwa": "Start Krasnystaw",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Start_Krasnystaw/Chelm/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "103",
+     "nazwa": "Sawena Sawin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sawena_Sawin/Chelm/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "104",
+     "nazwa": "Astra Leśniowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Astra_Lesniowice/Chelm/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "38",
+     "nazwa": "Unia Białopole",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_Bialopole/Chelm/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "7311",
+     "nazwa": "Znicz Siennica Różana",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Znicz_Siennica_Rozana/Chelm/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "96",
+     "nazwa": "Spółdzielca Siedliszcze",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Spoldzielca_Siedliszcze/Chelm/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "39",
+     "nazwa": "GKS Pławanice/Kamień",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GKS_Plawanice_Kamien/Chelm/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "6528",
+     "nazwa": "Start Pawłów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Start_Pawlow/Chelm/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "8910",
+     "nazwa": "Ruch II Izbica",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ruch_II_Izbica/Chelm/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "6527",
+     "nazwa": "MKS Siedliska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/MKS_Siedliska/Chelm/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 77
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Lublin_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_I/",
+   "tytul": "Lubelskie | Klasa A | Lublin I",
+   "etykieta": "Lublin I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 31 paź",
+    "25 paź",
+    "31 paź - 08 lis",
+    "31 paź - 11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "118",
+     "nazwa": "Tęcza Kraśnik",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tecza_Krasnik/Lublin_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "112",
+     "nazwa": "Orzeł Urzędów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orzel_Urzedow/Lublin_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "108",
+     "nazwa": "Sygnał Chodel",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sygnal_Chodel/Lublin_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "106",
+     "nazwa": "Perła Borzechów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Perla_Borzechow/Lublin_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "115",
+     "nazwa": "GLKS Polichna",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GLKS_Polichna/Lublin_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "223",
+     "nazwa": "Ruch Popkowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ruch_Popkowice/Lublin_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "53",
+     "nazwa": "Wisła Annopol",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wisla_Annopol/Lublin_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "54",
+     "nazwa": "Unia Wilkołaz",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_Wilkolaz/Lublin_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "200",
+     "nazwa": "Wodniak Piotrawin-Łaziska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wodniak_Piotrawin-Laziska/Lublin_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "111",
+     "nazwa": "LKS Stróża",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKS_Stroza/Lublin_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "221",
+     "nazwa": "Perła Rudnik",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Perla_Rudnik/Lublin_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "213",
+     "nazwa": "Granit II Bychawa",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Granit_II_Bychawa/Lublin_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "107",
+     "nazwa": "GKS Gościeradów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GKS_Goscieradow/Lublin_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "116",
+     "nazwa": "ULKS Dzierzkowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/ULKS_Dzierzkowice/Lublin_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 89
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Lublin_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/",
+   "tytul": "Lubelskie | Klasa A | Lublin II",
+   "etykieta": "Lublin II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 26 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "23 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "14 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "125",
+     "nazwa": "KS Góra Puławska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Gora_Pulawska/Lublin_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "287",
+     "nazwa": "Wisła Puławy",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wisla_Pulawy/Lublin_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "124",
+     "nazwa": "Garbarnia Kurów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Garbarnia_Kurow/Lublin_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "8367",
+     "nazwa": "Czarni 1947 Dęblin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Czarni_1947_Deblin/Lublin_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "129",
+     "nazwa": "Żyrzyniak Żyrzyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Zyrzyniak_Zyrzyn/Lublin_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "227",
+     "nazwa": "KS Uniszowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Uniszowice/Lublin_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "148",
+     "nazwa": "BKS Bogucin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/BKS_Bogucin/Lublin_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "6280",
+     "nazwa": "GSKS Leokadiów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GSKS_Leokadiow/Lublin_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "233",
+     "nazwa": "Serokomla Janowiec",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Serokomla_Janowiec/Lublin_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "120",
+     "nazwa": "Wilki Wilków",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wilki_Wilkow/Lublin_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "126",
+     "nazwa": "Orły Kazimierz",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orly_Kazimierz/Lublin_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "199",
+     "nazwa": "LKS Poniatowa Wieś",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKS_Poniatowa_Wies/Lublin_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "136",
+     "nazwa": "GLKS Michów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GLKS_Michow/Lublin_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "133",
+     "nazwa": "Mazowsze Stężyca",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Mazowsze_Stezyca/Lublin_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Lublin_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_III/",
+   "tytul": "Lubelskie | Klasa A | Lublin III",
+   "etykieta": "Lublin III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "63",
+     "nazwa": "Tajfun Ostrów Lubelski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tajfun_Ostrow_Lubelski/Lublin_III/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "152",
+     "nazwa": "GLKS Głusk",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GLKS_Glusk/Lublin_III/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "161",
+     "nazwa": "Avenir Jabłonna",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Avenir_Jablonna/Lublin_III/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "6225",
+     "nazwa": "Widok Lublin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Widok_Lublin/Lublin_III/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "159",
+     "nazwa": "Sokół Konopnica",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sokol_Konopnica/Lublin_III/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "222",
+     "nazwa": "Victoria Rybczewice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Victoria_Rybczewice/Lublin_III/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "147",
+     "nazwa": "Wodnik Uścimów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wodnik_Uscimow/Lublin_III/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "155",
+     "nazwa": "LKS Wierzchowiska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKS_Wierzchowiska/Lublin_III/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "215",
+     "nazwa": "Piotrcovia Piotrków",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Piotrcovia_Piotrkow/Lublin_III/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "9484",
+     "nazwa": "Tur II Milejów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tur_II_Milejow/Lublin_III/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6532",
+     "nazwa": "Perła Mełgiew",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Perla_Melgiew/Lublin_III/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "153",
+     "nazwa": "KS Ciecierzyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Ciecierzyn/Lublin_III/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "137",
+     "nazwa": "Ludwiniak Ludwin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ludwiniak_Ludwin/Lublin_III/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "144",
+     "nazwa": "Błękit Cyców",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Blekit_Cycow/Lublin_III/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Zamosc",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Zamosc/",
+   "tytul": "Lubelskie | Klasa A | Zamość",
+   "etykieta": "Zamość",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "21 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "73",
+     "nazwa": "Unia Hrubieszów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_Hrubieszow/Zamosc/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "7961",
+     "nazwa": "Relax Księżpol",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Relax_Ksiezpol/Zamosc/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "72",
+     "nazwa": "Orkan Bełżec",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orkan_Belzec/Zamosc/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "80",
+     "nazwa": "Olimpia Miączyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Olimpia_Miaczyn/Zamosc/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "69",
+     "nazwa": "Grom Różaniec",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Grom_Rozaniec/Zamosc/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "7246",
+     "nazwa": "Tomasovia II Tomaszów Lubelski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tomasovia_II_Tomaszow_Lubelski/Zamosc/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "169",
+     "nazwa": "Metalowiec Goraj",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Metalowiec_Goraj/Zamosc/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "241",
+     "nazwa": "Olender Sól",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Olender_Sol/Zamosc/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "168",
+     "nazwa": "Włókniarz Frampol",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wlokniarz_Frampol/Zamosc/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "174",
+     "nazwa": "Potok Sitno",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Potok_Sitno/Zamosc/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "78",
+     "nazwa": "Piast Babice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Piast_Babice/Zamosc/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "8955",
+     "nazwa": "KS Roztocze Szczebrzeszyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Roztocze_Szczebrzeszyn/Zamosc/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "7453",
+     "nazwa": "Łada II Biłgoraj",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lada_II_Bilgoraj/Zamosc/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "527",
+     "nazwa": "Sparta Wożuczyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sparta_Wozuczyn/Zamosc/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 89
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Biala_Podlaska_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/",
+   "tytul": "Lubelskie | Klasa B | Biała Podlaska I",
+   "etykieta": "Biała Podlaska I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka"
+   ],
+   "terminy": [
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "18 paź - 11 lis",
+    "24 paź - 25 paź",
+    "31 paź",
+    "08 lis",
+    "14 lis - 15 lis"
+   ],
+   "druzyny": [
+    {
+     "id": "8444",
+     "nazwa": "Az-Bud II Komarówka Podlaska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Az-Bud_II_Komarowka_Podlaska/Biala_Podlaska_I/",
+     "poz": 1,
+     "mecze": 10
+    },
+    {
+     "id": "6268",
+     "nazwa": "Perła Sławatycze",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Perla_Slawatycze/Biala_Podlaska_I/",
+     "poz": 2,
+     "mecze": 10
+    },
+    {
+     "id": "184",
+     "nazwa": "Lutnia II Piszczac",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lutnia_II_Piszczac/Biala_Podlaska_I/",
+     "poz": 3,
+     "mecze": 10
+    },
+    {
+     "id": "5973",
+     "nazwa": "Wodnik Siemień",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wodnik_Siemien/Biala_Podlaska_I/",
+     "poz": 4,
+     "mecze": 10
+    },
+    {
+     "id": "30",
+     "nazwa": "GLKS Rokitno",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GLKS_Rokitno/Biala_Podlaska_I/",
+     "poz": 5,
+     "mecze": 10
+    },
+    {
+     "id": "9952",
+     "nazwa": "Dąb II Dębowa Kłoda",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Dab_II_Debowa_Kloda/Biala_Podlaska_I/",
+     "poz": 6,
+     "mecze": 10
+    }
+   ],
+   "liczba": 6,
+   "mecze": 28
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Biala_Podlaska_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_II/",
+   "tytul": "Lubelskie | Klasa B | Biała Podlaska II",
+   "etykieta": "Biała Podlaska II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "23 sie",
+    "30 sie",
+    "06 wrz",
+    "13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "04 paź",
+    "11 paź",
+    "18 paź",
+    "25 paź",
+    "31 paź - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "90",
+     "nazwa": "Ar-Tig Huta-Dąbrowa",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ar-Tig_Huta-Dabrowa/Biala_Podlaska_II/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "91",
+     "nazwa": "Tur Turze Rogi",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tur_Turze_Rogi/Biala_Podlaska_II/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "189",
+     "nazwa": "Bór Dąbie",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Bor_Dabie/Biala_Podlaska_II/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "192",
+     "nazwa": "Orlęta Gołaszyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orleta_Golaszyn/Biala_Podlaska_II/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "23",
+     "nazwa": "Unia Żabików",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_Zabikow/Biala_Podlaska_II/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "5969",
+     "nazwa": "Bad Boys Zastawie",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Bad_Boys_Zastawie/Biala_Podlaska_II/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "196",
+     "nazwa": "Gręzovia Gręzówka",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Grezovia_Grezowka/Biala_Podlaska_II/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "195",
+     "nazwa": "Start Gózd",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Start_Gozd/Biala_Podlaska_II/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "83",
+     "nazwa": "Wenus Oszczepalin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wenus_Oszczepalin/Biala_Podlaska_II/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "8443",
+     "nazwa": "Bystrzyca Borki",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Bystrzyca_Borki/Biala_Podlaska_II/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "26",
+     "nazwa": "Orkan Wojcieszków",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orkan_Wojcieszkow/Biala_Podlaska_II/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "191",
+     "nazwa": "Wóldom Wólka Domaszewska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Woldom_Wolka_Domaszewska/Biala_Podlaska_II/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Chelm",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/",
+   "tytul": "Lubelskie | Klasa B | Chełm",
+   "etykieta": "Chełm",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9518",
+     "nazwa": "KS Bezek",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Bezek/Chelm/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "100",
+     "nazwa": "Agros Suchawa",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Agros_Suchawa/Chelm/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "105",
+     "nazwa": "Vojsławia Wojsławice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Vojslawia_Wojslawice/Chelm/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "101",
+     "nazwa": "Hutnik Dubeczno",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Hutnik_Dubeczno/Chelm/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "9517",
+     "nazwa": "Orzeł II Srebrzyszcze",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orzel_II_Srebrzyszcze/Chelm/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "40",
+     "nazwa": "Hutnik Ruda-Huta",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Hutnik_Ruda-Huta/Chelm/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "9906",
+     "nazwa": "Sawena II Sawin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sawena_II_Sawin/Chelm/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "8911",
+     "nazwa": "Frassati II Fajsławice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Frassati_II_Fajslawice/Chelm/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "8671",
+     "nazwa": "Bug II Hanna",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Bug_II_Hanna/Chelm/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "10063",
+     "nazwa": "Vitrum II Wola Uhruska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Vitrum_II_Wola_Uhruska/Chelm/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 44
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Lublin_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/",
+   "tytul": "Lubelskie | Klasa B | Lublin I",
+   "etykieta": "Lublin I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "09 wrz - 13 wrz",
+    "20 wrz",
+    "25 wrz - 27 wrz",
+    "04 paź",
+    "09 paź - 11 paź",
+    "18 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9894",
+     "nazwa": "Janowianka II Janów Lubelski",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Janowianka_II_Janow_Lubelski/Lublin_I/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "9893",
+     "nazwa": "GAP Niedrzwica Duża",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GAP_Niedrzwica_Duza/Lublin_I/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "56",
+     "nazwa": "Iskra Krzemień",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Iskra_Krzemien/Lublin_I/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "119",
+     "nazwa": "Płomień Trzydnik Duży",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Plomien_Trzydnik_Duzy/Lublin_I/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "214",
+     "nazwa": "Roztocze Batorz",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Roztocze_Batorz/Lublin_I/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "5965",
+     "nazwa": "Sprint Wierzchowiska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sprint_Wierzchowiska/Lublin_I/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "109",
+     "nazwa": "Roztoczanie Chrzanów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Roztoczanie_Chrzanow/Lublin_I/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "9895",
+     "nazwa": "Orzeł II Urzędów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orzel_II_Urzedow/Lublin_I/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "117",
+     "nazwa": "GLKS Potok Wielki",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GLKS_Potok_Wielki/Lublin_I/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "113",
+     "nazwa": "KS Stok Zakrzówek",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Stok_Zakrzowek/Lublin_I/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 45
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Lublin_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/",
+   "tytul": "Lubelskie | Klasa B | Lublin II",
+   "etykieta": "Lublin II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "06 wrz",
+    "13 wrz",
+    "19 wrz - 30 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6863",
+     "nazwa": "Stal II Poniatowa",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Stal_II_Poniatowa/Lublin_II/",
+     "poz": 1,
+     "mecze": 10
+    },
+    {
+     "id": "5966",
+     "nazwa": "Dąbrowiak Dąbrowa Wronowska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Dabrowiak_Dabrowa_Wronowska/Lublin_II/",
+     "poz": 2,
+     "mecze": 10
+    },
+    {
+     "id": "201",
+     "nazwa": "Wisła Józefów nad Wisłą",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wisla_Jozefow_nad_Wisla/Lublin_II/",
+     "poz": 3,
+     "mecze": 10
+    },
+    {
+     "id": "5982",
+     "nazwa": "Unia Bełżyce",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_Belzyce/Lublin_II/",
+     "poz": 4,
+     "mecze": 10
+    },
+    {
+     "id": "130",
+     "nazwa": "Bobry Karczmiska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Bobry_Karczmiska/Lublin_II/",
+     "poz": 5,
+     "mecze": 10
+    },
+    {
+     "id": "131",
+     "nazwa": "Poraj Kraczewice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Poraj_Kraczewice/Lublin_II/",
+     "poz": 6,
+     "mecze": 10
+    },
+    {
+     "id": "150",
+     "nazwa": "Legion Tomaszowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Legion_Tomaszowice/Lublin_II/",
+     "poz": 7,
+     "mecze": 10
+    },
+    {
+     "id": "204",
+     "nazwa": "GLKS Elżbieta",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GLKS_Elzbieta/Lublin_II/",
+     "poz": 8,
+     "mecze": 10
+    },
+    {
+     "id": "6273",
+     "nazwa": "Wawel Wąwolnica",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wawel_Wawolnica/Lublin_II/",
+     "poz": 9,
+     "mecze": 10
+    },
+    {
+     "id": "7999",
+     "nazwa": "Stacja Nałęczów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Stacja_Naleczow/Lublin_II/",
+     "poz": 10,
+     "mecze": 10
+    },
+    {
+     "id": "208",
+     "nazwa": "Pogoń Trzebiesza",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Pogon_Trzebiesza/Lublin_II/",
+     "poz": 11,
+     "mecze": 10
+    }
+   ],
+   "liczba": 11,
+   "mecze": 55
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Lublin_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/",
+   "tytul": "Lubelskie | Klasa B | Lublin III",
+   "etykieta": "Lublin III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "23 sie",
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6484",
+     "nazwa": "Lewart II Lubartów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lewart_II_Lubartow/Lublin_III/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "141",
+     "nazwa": "Zawisza Garbów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Zawisza_Garbow/Lublin_III/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "234",
+     "nazwa": "Kadet Lisów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Kadet_Lisow/Lublin_III/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "143",
+     "nazwa": "KS Nasutów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/KS_Nasutow/Lublin_III/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "8366",
+     "nazwa": "Laskowia Baranów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Laskowia_Baranow/Lublin_III/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "9277",
+     "nazwa": "Powiślak II Końskowola",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Powislak_II_Konskowola/Lublin_III/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "6533",
+     "nazwa": "Orlęta Nowodwór",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orleta_Nowodwor/Lublin_III/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "9896",
+     "nazwa": "Perełki Puławy",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Perelki_Pulawy/Lublin_III/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "134",
+     "nazwa": "GKS Niedźwiada",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GKS_Niedzwiada/Lublin_III/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "9486",
+     "nazwa": "Hetman II Gołąb",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Hetman_II_Golab/Lublin_III/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 44
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Lublin_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/",
+   "tytul": "Lubelskie | Klasa B | Lublin IV",
+   "etykieta": "Lublin IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9898",
+     "nazwa": "Lublinianka II Lublin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Lublinianka_II_Lublin/Lublin_IV/",
+     "poz": 1,
+     "mecze": 10
+    },
+    {
+     "id": "9899",
+     "nazwa": "Avia III Świdnik",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Avia_III_Swidnik/Lublin_IV/",
+     "poz": 2,
+     "mecze": 10
+    },
+    {
+     "id": "9480",
+     "nazwa": "TJMMNW Lublin",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/TJMMNW_Lublin/Lublin_IV/",
+     "poz": 3,
+     "mecze": 10
+    },
+    {
+     "id": "8371",
+     "nazwa": "Albatros Świdnik",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Albatros_Swidnik/Lublin_IV/",
+     "poz": 4,
+     "mecze": 10
+    },
+    {
+     "id": "135",
+     "nazwa": "Huragan Siostrzytów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Huragan_Siostrzytow/Lublin_IV/",
+     "poz": 5,
+     "mecze": 10
+    },
+    {
+     "id": "9508",
+     "nazwa": "LKP Turka",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKP_Turka/Lublin_IV/",
+     "poz": 6,
+     "mecze": 10
+    },
+    {
+     "id": "142",
+     "nazwa": "Vir Dorohucza",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Vir_Dorohucza/Lublin_IV/",
+     "poz": 7,
+     "mecze": 10
+    },
+    {
+     "id": "224",
+     "nazwa": "Krzczonovia Krzczonów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Krzczonovia_Krzczonow/Lublin_IV/",
+     "poz": 8,
+     "mecze": 10
+    },
+    {
+     "id": "220",
+     "nazwa": "Oleśnia Oleśniki",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Olesnia_Olesniki/Lublin_IV/",
+     "poz": 9,
+     "mecze": 10
+    },
+    {
+     "id": "9482",
+     "nazwa": "Sparta Spiczyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Sparta_Spiczyn/Lublin_IV/",
+     "poz": 10,
+     "mecze": 10
+    },
+    {
+     "id": "9897",
+     "nazwa": "LKS II Wierzchowiska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/LKS_II_Wierzchowiska/Lublin_IV/",
+     "poz": 11,
+     "mecze": 10
+    }
+   ],
+   "liczba": 11,
+   "mecze": 54
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Zamosc_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_I/",
+   "tytul": "Lubelskie | Klasa B | Zamość I",
+   "etykieta": "Zamość I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "21 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 24 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "81",
+     "nazwa": "Aleksandria Aleksandrów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Aleksandria_Aleksandrow/Zamosc_I/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "6672",
+     "nazwa": "Wola Różaniecka-Luchów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wola_Rozaniecka-Luchow/Zamosc_I/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "170",
+     "nazwa": "Cosmos Józefów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Cosmos_Jozefow/Zamosc_I/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "162",
+     "nazwa": "Perła Deszkowice",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Perla_Deszkowice/Zamosc_I/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "167",
+     "nazwa": "Orion Dereźnia",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orion_Dereznia/Zamosc_I/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "236",
+     "nazwa": "Delta Nielisz",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Delta_Nielisz/Zamosc_I/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "534",
+     "nazwa": "Szumy Susiec",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Szumy_Susiec/Zamosc_I/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "172",
+     "nazwa": "Tarpan Korchów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Tarpan_Korchow/Zamosc_I/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "1494",
+     "nazwa": "Alwa Brody Małe",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Alwa_Brody_Male/Zamosc_I/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "239",
+     "nazwa": "Wrzos Szyszków",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Wrzos_Szyszkow/Zamosc_I/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 44
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Zamosc_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/",
+   "tytul": "Lubelskie | Klasa B | Zamość II",
+   "etykieta": "Zamość II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "66",
+     "nazwa": "Ostoja Skierbieszów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ostoja_Skierbieszow/Zamosc_II/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "237",
+     "nazwa": "Orion Jacnia",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Orion_Jacnia/Zamosc_II/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "530",
+     "nazwa": "Granica Lubycza Królewska",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Granica_Lubycza_Krolewska/Zamosc_II/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "177",
+     "nazwa": "GKS Tarnawatka",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/GKS_Tarnawatka/Zamosc_II/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "532",
+     "nazwa": "Ruch Machnów Nowy",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Ruch_Machnow_Nowy/Zamosc_II/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "9309",
+     "nazwa": "Potok II Sitno",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Potok_II_Sitno/Zamosc_II/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "74",
+     "nazwa": "Płomień Spartan Nieledew",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Plomien_Spartan_Nieledew/Zamosc_II/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "9951",
+     "nazwa": "Unia II Hrubieszów",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Unia_II_Hrubieszow/Zamosc_II/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "525",
+     "nazwa": "Szyszła Tarnoszyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Szyszla_Tarnoszyn/Zamosc_II/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "175",
+     "nazwa": "Perła Telatyn",
+     "href": "/druzyna/Pilka_Nozna/Lubelskie/Perla_Telatyn/Zamosc_II/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 44
+  }
+ ],
+ "puchary": [
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "Lubelski_ZPN",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Puchar_Polski/Lubelski_ZPN/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [],
+   "terminy": []
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Biala_Podlaska",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Puchar_Polski/OZPN_Biala_Podlaska/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda"
+   ],
+   "terminy": [
+    "02 sie - 09 sie",
+    "02 wrz - 09 wrz",
+    "07 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Chelm",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Puchar_Polski/OZPN_Chelm/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "IV runda",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "31 lip - 02 sie",
+    "07 sie - 09 sie",
+    "25 sie - 26 sie",
+    "22 wrz - 30 wrz",
+    "21 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Lublin",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Puchar_Polski/OZPN_Lublin/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "IV runda",
+    "1/4 finału",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "29 lip - 02 sie",
+    "07 sie - 11 sie",
+    "19 sie - 01 wrz",
+    "09 wrz - 30 wrz",
+    "14 paź",
+    ""
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Zamosc",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Puchar_Polski/OZPN_Zamosc/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III unda",
+    "1/4 finału",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "31 lip - 02 sie",
+    "12 sie - 19 sie",
+    "02 wrz",
+    "23 wrz",
+    "21 paź"
+   ]
+  }
+ ]
+}
