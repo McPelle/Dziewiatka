@@ -744,7 +744,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   let staty: Wynik["staty"];
   if (zZdarzeniami) {
     const sumD = sd.atak + sd.obrona, sumG = sg.atak + sg.obrona;
-    const posD = Math.max(32, Math.min(68, Math.round(50 + (sumD - sumG) * 1.1)));
+    const posD = Math.max(28, Math.min(72, Math.round(50 + (sumD - sumG) * 1.1 + efD.posiadanie - efG.posiadanie + kD.posiadanie))); // + taktyka (krótkie podania, pressing) i przewaga w środku pola
     const strz = (lam: number, g: number) => Math.max(g, Math.round(lam * 4 + los(-1, 2)));
     const celne = (lam: number, g: number) => Math.max(g, Math.round(g + lam * 1.4));
     const roz = (lam: number) => Math.max(0, Math.round(lam * 2.3 + los(-1, 2)));
@@ -757,7 +757,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const slupkiM = (strzaly: number) => szansa(Math.min(0.6, strzaly * 0.04)) ? 1 : 0;
     staty = {
       pos: [posD, 100 - posD], strz: [strzD, strzG], celne: [celD, celG], rozne: [roz(lamD), roz(lamG)],
-      xg: [xgv(lamD), xgv(lamG)], faule: [faulM(), faulM()], spalone: [spalM(lamD), spalM(lamG)],
+      xg: [xgv(lamD), xgv(lamG)], faule: [faulM(), faulM()], spalone: [spalM(lamD) + Math.round(efG.spaloneRywala), spalM(lamG) + Math.round(efD.spaloneRywala)],
       slupki: [slupkiM(strzD), slupkiM(strzG)],
       obronione: [Math.max(0, celG - gg), Math.max(0, celD - gd)], // obrony bramkarza = celne rywala minus gole rywala
     };

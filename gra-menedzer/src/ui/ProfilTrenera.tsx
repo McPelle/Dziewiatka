@@ -5,7 +5,7 @@ import type { StanGry } from "../engine/types";
 import { doszkalanie, imieNazwisko, stanLicencji, uprawnieniaLicencji, zmienDaneTrenera } from "../engine/trenerProfil";
 import { KURSY, nastepnaLicencja, punktyDorobku, zapiszNaKurs } from "../engine/licencje";
 import { K, st } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { Twarz } from "./Twarz";
 import { zl } from "./format";
 
@@ -32,13 +32,13 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {/* nagłówek jak karta menedżera: twarz, nazwisko, licencja, klub */}
-            <View style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 0, gap: 12, borderColor: "rgba(255,206,71,0.45)" }]}>
+            <View style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 0, gap: 12, borderColor: akcentA(0.45) }]}>
               <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={60} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase" }]}>🪪 Profil trenera</Text>
                 <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{imie} {nazwisko}</Text>
                 <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
-                  <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: "rgba(255,206,71,0.16)", borderWidth: 1, borderColor: M.akcent }}><Text style={{ color: M.akcent, fontSize: 11.5, fontWeight: "900" }}>UEFA {s.trenerLicencja ?? "C"}</Text></View>
+                  <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: akcentA(0.16), borderWidth: 1, borderColor: M.akcent }}><Text style={{ color: M.akcent, fontSize: 11.5, fontWeight: "900" }}>UEFA {s.trenerLicencja ?? "C"}</Text></View>
                   <Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]} numberOfLines={1}>{s.kluby[s.mojKlub]?.nazwa}</Text>
                 </View>
               </View>

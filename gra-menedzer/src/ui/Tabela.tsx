@@ -9,7 +9,7 @@ import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import { WidokKlubu } from "./WidokKlubu";
 import { K, st, web } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { PlakietkaPoz, PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -121,8 +121,8 @@ export function Tabela({ s }: { s: StanGry }) {
                 const moj = w.klubId === s.mojKlub;
                 const kolor = i < strefy.awans ? K.zielony : i >= tabela.length - strefy.spadek ? K.czerwony : wStrefie(i, strefy.barazA) ? "#7fd0ff" : wStrefie(i, strefy.barazU) ? "#ffb347" : "transparent";
                 return (
-                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} style={[st.wiersz, { paddingVertical: 7, marginVertical: 1.5, borderRadius: 10, backgroundColor: moj ? "rgba(255,206,71,0.12)" : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
-                    web(moj ? { backgroundImage: "linear-gradient(90deg, rgba(255,206,71,0.28), rgba(255,206,71,0.06))", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px rgba(255,206,71,0.25)" } : { boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)" })]}>
+                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} style={[st.wiersz, { paddingVertical: 7, marginVertical: 1.5, borderRadius: 10, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
+                    web(moj ? { backgroundImage: ("linear-gradient(90deg, " + akcentA(0.28) + ", " + akcentA(0.06) + ")"), boxShadow: ("inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px " + akcentA(0.25)) } : { boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)" })]}>
                     <View style={[{ width: KOL.nr - 6, height: 24, borderRadius: 7, alignItems: "center", justifyContent: "center", marginRight: 6, backgroundColor: kolor === "transparent" ? "rgba(255,255,255,0.06)" : kolor },
                       web({ backgroundImage: kolor === K.zielony ? "linear-gradient(180deg,#6ff0a4,#1f9a52)" : kolor === K.czerwony ? "linear-gradient(180deg,#ff8a93,#c22b38)" : kolor === "#7fd0ff" ? "linear-gradient(180deg,#a9e2ff,#3a8fc7)" : kolor === "#ffb347" ? "linear-gradient(180deg,#ffd08a,#d9822b)" : "linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))", boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" })]}>
                       <Text style={{ color: kolor === "transparent" ? K.tekst : "#08130c", fontWeight: "900", fontSize: 12 }}>{i + 1}</Text>

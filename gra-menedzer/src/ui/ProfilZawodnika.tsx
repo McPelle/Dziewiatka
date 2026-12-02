@@ -10,7 +10,7 @@ import { latDoKonca, oknoOtwarte, przedluzKontrakt, wykupKlauzula, wypozyczNaZew
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU, zmienNumer } from "../engine/swiat";
 import type { Cecha, StanGry, Zawodnik } from "../engine/types";
 import { ETYKIETA_ATRYB, SKILL } from "../engine/atrybuty";
-import { DEF_UM, detale, GRUPY_WIDOCZNE, IDX, KLUCZE_UKRYTE, opisUkrytej, osieRadaru, podatnosc99, pozSZaw, sredniaRadaru, WAGI_POZ, wartosciRadaru, wiedzaOUkrytych, ovrNaPozycjiZ } from "../engine/umiejetnosci";
+import { DEF_UM, detale, GRUPY_WIDOCZNE, IDX, KLUCZE_UKRYTE, opisUkrytej, osieRadaru, podatnosc99, pozSZaw, sredniaRadaru, WAGI_POZ, wartosciRadaru, wiedzaOUkrytych, ovrNaPozycjiZ, zapewnijDetale } from "../engine/umiejetnosci";
 import { opisPowrotu, etapUrazu } from "../engine/urazy";
 import { PierscienOVR, RadarUmiejetnosci } from "./WykresyZawodnika";
 import {
@@ -28,7 +28,7 @@ import { Rozmowa } from "./Rozmowa";
 import { StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -165,6 +165,7 @@ function WykresRozwoju({ z }: { z: Zawodnik }) {
 
 export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGry; zawodnikId: string | null; onClose: () => void; odswiez: () => void }) {
   const z: Zawodnik | undefined = zawodnikId ? s.zawodnicy[zawodnikId] : undefined;
+  if (z) zapewnijDetale(z); // po edycji dawnych atrybutów (edytor) — umiejętności szczegółowe od razu zsynchronizowane
   const [edycja, setEdycja] = useState(false);
   const [numerOkno, setNumerOkno] = useState(false);
   const [rozmowa, setRozmowa] = useState(false);
@@ -245,7 +246,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                         const inny = kto.get(n); const moj = n === z.numer; const zs = zastrz.has(n);
                         return (
                           <Pressable key={n} disabled={zs || moj} onPress={() => { const b = zmienNumer(s, z.id, n, true); if (b) komunikat(b); else { setNumerOkno(false); odswiez(); } }}
-                            style={{ width: 38, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: moj ? M.akcent : inny ? K.niebieski : K.linia, backgroundColor: moj ? "rgba(255,206,71,0.25)" : zs ? "rgba(255,255,255,0.04)" : "transparent", opacity: zs ? 0.4 : 1 }}>
+                            style={{ width: 38, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: moj ? M.akcent : inny ? K.niebieski : K.linia, backgroundColor: moj ? akcentA(0.25) : zs ? "rgba(255,255,255,0.04)" : "transparent", opacity: zs ? 0.4 : 1 }}>
                             <Text style={{ color: moj ? M.akcent : inny ? K.niebieski : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{zs ? "🔒" : n}</Text>
                           </Pressable>
                         );

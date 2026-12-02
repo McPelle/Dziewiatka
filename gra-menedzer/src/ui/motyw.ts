@@ -92,6 +92,10 @@ export const M = {
   tloKlubu: v("--dz-klub-tlo", "#0c1a2c"),
 };
 
+/** Akcent motywu z przezroczystością (zamiast doklejania kanału alfa do hexa): w karierze kolor klubu, poza nią złoto gry.
+ *  Zaczyna się od var(…), bo react-native-web przepuszcza takie wartości kolorów bez parsowania. */
+export const akcentA = (a: number) => (W ? `var(--dz-brak, rgba(var(--dz-akc-rgb, 255,206,71), ${a}))` : `rgba(255,206,71,${a})`);
+
 const uriObrazka = (src: unknown): string | undefined => {
   if (!src) return undefined;
   if (typeof src === "string") return src;
@@ -117,7 +121,7 @@ function warstwaZnakuWodnego(klub: Klub, p: PaletaKlubu): string {
   return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 }
 
-const ZMIENNE = ["--dz-akc", "--dz-akc2", "--dz-akc-txt", "--dz-akc-soft", "--dz-akc-brzeg", "--dz-akc-glow", "--dz-klub-tlo", "--dz-btn", "--dz-btn-cien", "--dz-btn-brzeg", "--dz-btn-txt-cien", "--dz-chip-cien", "--dz-tint", "--dz-wm", "--dz-wm-size", "--dz-wm-pos"];
+const ZMIENNE = ["--dz-akc-rgb", "--dz-akc", "--dz-akc2", "--dz-akc-txt", "--dz-akc-soft", "--dz-akc-brzeg", "--dz-akc-glow", "--dz-klub-tlo", "--dz-btn", "--dz-btn-cien", "--dz-btn-brzeg", "--dz-btn-txt-cien", "--dz-chip-cien", "--dz-tint", "--dz-wm", "--dz-wm-size", "--dz-wm-pos"];
 let ostatni = "";
 /** Ustawia (klub) albo zdejmuje (null) zmienne CSS motywu kariery na <html>. Wywoływane z App przy wejściu/wyjściu z kariery. */
 export function zastosujMotyw(klub: Klub | null): void {
@@ -132,6 +136,7 @@ export function zastosujMotyw(klub: Klub | null): void {
   const a = hex(p.akcent), t = hex(p.tlo);
   const ciemny = miesz(a, 0, 0.32), jasny = miesz(a, 255, 0.35);
   const set = (k: string, val: string) => el.style.setProperty(k, val);
+  set("--dz-akc-rgb", a.map(Math.round).join(","));
   set("--dz-akc", p.akcent); set("--dz-akc2", p.akcent2); set("--dz-akc-txt", p.naAkcencie);
   set("--dz-akc-soft", rgba(a, 0.13)); set("--dz-akc-brzeg", rgba(a, 0.5)); set("--dz-akc-glow", rgba(a, 0.4));
   set("--dz-klub-tlo", p.tlo);

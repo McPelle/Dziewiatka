@@ -14,7 +14,7 @@ import { NAZWA_JEZYKA, wypowiedz, wypowiedzTrenera, type Wypowiedz } from "../en
 import { trenerKlubu } from "../data/trenerzy";
 import type { StrojeMeczu } from "./strojeDane";
 import { CZCIONKA, K, st } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { Szatnia3D } from "./three/Szatnia3D";
 import { Cwiczenia3D, type Cwiczenie } from "./three/Cwiczenia3D";
 import { grafika3D } from "./three/Stadion3DWidok";
@@ -114,7 +114,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
         <View style={{ marginTop: 12, gap: 6 }}>
           {[["👕", "Szatnia", "przebranie, rozmowy, wybór strojów"], ["🏃", "Rozgrzewka", "na boisku (3D), intensywność"], ["🗣", "Mowa trenera", "ostatnie słowa przed wyjściem"]].map(([ik, t, o], i) => (
             <View key={t} style={[st.wiersz, { gap: 10, padding: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: K.linia }]}>
-              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: "rgba(255,206,71,0.16)", borderWidth: 1, borderColor: "rgba(255,206,71,0.6)", alignItems: "center", justifyContent: "center" }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12 }}>{i + 1}</Text></View>
+              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: akcentA(0.16), borderWidth: 1, borderColor: akcentA(0.6), alignItems: "center", justifyContent: "center" }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12 }}>{i + 1}</Text></View>
               <Text style={{ fontSize: 16 }}>{ik}</Text>
               <View style={{ flex: 1 }}><Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14, fontFamily: CZCIONKA }}>{t}</Text><Text style={[st.maly, { fontSize: 12 }]}>{o}</Text></View>
             </View>

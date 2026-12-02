@@ -36,7 +36,7 @@ import { Herb } from "./Herb";
 import { Twarz } from "./Twarz";
 import { wybierzZdjecie } from "./zdjecie";
 import { K, pasek3D, st, web, CZCIONKA } from "./styl";
-import { M, koloryMotywu } from "./motyw";
+import { M, koloryMotywu, akcentA } from "./motyw";
 import { ZnakWodny } from "./ZnakWodny";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
@@ -198,10 +198,10 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               <Text numberOfLines={2} style={{ color: K.tekst, fontWeight: "900", fontSize: 13.5, textAlign: "center", marginTop: 6, textTransform: "uppercase", letterSpacing: 0.3, fontFamily: CZCIONKA }}>{k.nazwa}</Text>
             </View>);
             return (
-              <View style={[st.wiersz, { alignItems: "center", marginTop: 4, marginBottom: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.25)", ...web({ backgroundImage: "radial-gradient(80% 120% at 50% 50%, rgba(255,206,71,0.10) 0%, rgba(0,0,0,0) 60%)" }) }]}>
+              <View style={[st.wiersz, { alignItems: "center", marginTop: 4, marginBottom: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.25)", ...web({ backgroundImage: ("radial-gradient(80% 120% at 50% 50%, " + akcentA(0.10) + " 0%, rgba(0,0,0,0) 60%)") }) }]}>
                 {blok(dom, dom.id === s.mojKlub)}
                 <View style={{ alignItems: "center", paddingHorizontal: 6 }}>
-                  <Text style={{ color: M.akcent, fontSize: 26, fontWeight: "900", fontStyle: "italic", fontFamily: CZCIONKA, ...web({ textShadow: "0 0 14px rgba(255,206,71,0.5)" }) }}>VS</Text>
+                  <Text style={{ color: M.akcent, fontSize: 26, fontWeight: "900", fontStyle: "italic", fontFamily: CZCIONKA, ...web({ textShadow: ("0 0 14px " + akcentA(0.5)) }) }}>VS</Text>
                 </View>
                 {blok(gosc, gosc.id === s.mojKlub)}
               </View>);
@@ -326,7 +326,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         <View style={[st.karta, { borderColor: K.czerwony }]}>
           <Text style={st.naglowek}>⚔️ {b.nazwa}</Text>
           {b.mecze.map((m, i) => { const moj = m.dom === s.mojKlub || m.gosc === s.mojKlub; return (
-            <View key={i} style={[st.wiersz, { gap: 6, paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: moj ? "rgba(255,206,71,0.08)" : "transparent" }]}>
+            <View key={i} style={[st.wiersz, { gap: 6, paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: moj ? akcentA(0.08) : "transparent" }]}>
               <Text style={[st.maly, { width: 74, fontSize: 11 }]}>{m.runda.replace(" baraży", "")}</Text>
               <Herb klub={s.kluby[m.dom]} rozmiar={18} /><Text style={[st.tekst, { flex: 1, fontSize: 12.5, fontWeight: moj ? "800" : "400" }]} numberOfLines={1}>{s.kluby[m.dom].nazwa} — {s.kluby[m.gosc].nazwa}</Text><Herb klub={s.kluby[m.gosc]} rozmiar={18} />
               <Text style={{ color: m.zwyc ? (m.zwyc === s.mojKlub ? K.zielony : moj ? K.czerwony : K.tekst) : M.akcent, fontWeight: "800", fontSize: 12, minWidth: 54, textAlign: "right" }}>{m.wynik ?? "—"}</Text>
@@ -433,7 +433,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           const ik = m ? m[1] : "📰"; const tekst = m ? w.tekst.slice(m[0].length) : w.tekst;
           return (
             <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
-              <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? "rgba(255,206,71,0.16)" : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? "rgba(255,206,71,0.6)" : K.linia }}>
+              <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? akcentA(0.6) : K.linia }}>
                 <Text style={{ fontSize: 14 }}>{ik}</Text>
               </View>
               <Text style={[st.maly, { flex: 1, color: i === 0 ? K.tekst : "#c3d0df", fontSize: 13, lineHeight: 18 }]}>{tekst}</Text>

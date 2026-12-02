@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { K, st } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { dec, zl, liczba } from "./format";
 import { wariantyRozbudowy } from "../engine/sezon";
 import { bladLicencyjny, domyslnyProjekt, KOLORY, NAZWY, napisWzoru, wplywProjektu, type ProjektTrybuny, type Trybuna } from "../engine/projektTrybuny";
@@ -14,7 +14,7 @@ function Chipy<T extends string>({ tytul, opcje, wart, ust }: { tytul: string; o
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>{tytul}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
         {(Object.keys(opcje) as T[]).map((k) => (
-          <Pressable key={k} onPress={() => ust(k)} style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: wart === k ? M.akcent : K.linia, backgroundColor: wart === k ? "rgba(255,206,71,0.12)" : K.karta2 }}>
+          <Pressable key={k} onPress={() => ust(k)} style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: wart === k ? M.akcent : K.linia, backgroundColor: wart === k ? akcentA(0.12) : K.karta2 }}>
             <Text style={{ color: wart === k ? M.akcent : K.tekst, fontSize: 12, fontWeight: "700" }}>{opcje[k]}</Text>
           </Pressable>
         ))}

@@ -7,6 +7,7 @@
 import { los, szansa } from "./losuj";
 import { ETYKIETA_ATRYB, rozwinAtrybut, SKILL, type SkillKey } from "./atrybuty";
 import { kluczZnajomosci } from "./taktyka";
+import { um } from "./umiejetnosci";
 import { modKontuzja, poziomSztabu } from "./sztab";
 import { dopasowanieDoKategorii, ETYKIETA_POZ, KAT_POZ, SKROT_POZ } from "../data/pozycje";
 import type { AtrybutKlucz, Intensywnosc, Pozycja, PozycjaSzczegolowa, StanGry, Trening, Zawodnik } from "./types";
@@ -125,7 +126,8 @@ export function tempoNauki(s: StanGry, z: Zawodnik): number {
   for (const p of pozycjeZawodnika(z)) dop = Math.max(dop, dopasowanieDoKategorii(p, kat));
   const wiekMn = z.wiek <= 21 ? 1.4 : z.wiek <= 25 ? 1.1 : z.wiek <= 29 ? 0.9 : 0.7;
   const asyst = 1 + poziomSztabu(s, "asystent") * 0.08;
-  const base = 6.5 * dop * wiekMn * asyst; // ~6–12%/tydz. → kilkanaście tygodni
+  const wszech = 0.8 + um(z, "wszech") / 250; // ukryta wszechstronność: łatwiej uczy się nowych pozycji
+  const base = 6.5 * dop * wiekMn * asyst * wszech; // ~6–12%/tydz. → kilkanaście tygodni
   return Math.max(2, Math.min(12, base));
 }
 

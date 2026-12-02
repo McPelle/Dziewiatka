@@ -5,7 +5,7 @@ import type { StanGry, Wynik } from "../engine/types";
 import { Herb } from "./Herb";
 import { daneKs } from "../data/sedziowie";
 import { CZCIONKA, K, KOLOR_POZ, st, web } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { PlakietkaPoz } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -47,7 +47,7 @@ export function Terminarz({ s }: { s: StanGry }) {
           return (
             <React.Fragment key={r}>
             {okno && <Text style={[st.maly, { paddingVertical: 4, color: M.akcent, textAlign: "center" }]}>🌍 Okno FIFA ({okno}) — przerwa reprezentacyjna</Text>}
-            <View onLayout={r === s.kolejka ? (e) => { yBiez.current = e.nativeEvent.layout.y; } : undefined} style={[st.wiersz, { paddingVertical: 7, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.95 : 0.7 }, r === s.kolejka && { backgroundColor: "rgba(255,206,71,0.08)", borderRadius: 10, paddingHorizontal: 4 }]}>
+            <View onLayout={r === s.kolejka ? (e) => { yBiez.current = e.nativeEvent.layout.y; } : undefined} style={[st.wiersz, { paddingVertical: 7, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.95 : 0.7 }, r === s.kolejka && { backgroundColor: akcentA(0.08), borderRadius: 10, paddingHorizontal: 4 }]}>
               <View style={{ width: 52 }}>
                 <Text style={{ color: r === s.kolejka ? M.akcent : K.szary, fontWeight: "800", fontSize: 12 }}>{r + 1}.</Text>
                 <Text style={{ color: K.szary, fontSize: 10.5 }} numberOfLines={1}>{dataKolejki(s.sezon, liga.terminarz.length, r, kal).tekst.replace(/\s*\d{4}$/, "").replace(/^(\d+ \S{3})\S*/, "$1")}</Text>
@@ -61,7 +61,7 @@ export function Terminarz({ s }: { s: StanGry }) {
                 <Text numberOfLines={1} style={[st.tekst, { fontSize: 14, fontWeight: "700" }]}>{(dom.id === s.mojKlub ? gosc : dom).nazwa}</Text>
                 <Text numberOfLines={1} style={{ color: K.szary, fontSize: 11 }}>{dom.id === s.mojKlub ? "u siebie" : "na wyjeździe"}</Text>
               </View>
-              <View style={{ minWidth: 52, marginLeft: 6, paddingVertical: 4, paddingHorizontal: 4, borderRadius: 7, backgroundColor: wynik ? kolor + "33" : r === s.kolejka ? K.akcent + "26" : "transparent", borderWidth: wynik || r === s.kolejka ? 1 : 0, borderColor: wynik ? kolor : M.akcent }}>
+              <View style={{ minWidth: 52, marginLeft: 6, paddingVertical: 4, paddingHorizontal: 4, borderRadius: 7, backgroundColor: wynik ? kolor + "33" : r === s.kolejka ? akcentA(0.15) : "transparent", borderWidth: wynik || r === s.kolejka ? 1 : 0, borderColor: wynik ? kolor : M.akcent }}>
                 <Text style={{ color: wynik ? kolor : r === s.kolejka ? M.akcent : K.szary, fontWeight: "900", textAlign: "center", fontSize: 14 }}>{wynik ? (wynik.anulowany ? "anul." : `${wynik.gd}:${wynik.gg}${wynik.walkower ? " vo" : ""}`) : r === s.kolejka ? "▶" : "–"}</Text>
               </View>
             </View>
@@ -199,7 +199,7 @@ function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
     <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 10 }}>
       <Text style={st.naglowek}>Oceny zawodników</Text>
       {best && (
-        <View style={[st.wiersz, { backgroundColor: "rgba(255,206,71,0.14)", borderRadius: 10, padding: 8, marginBottom: 6 }]}>
+        <View style={[st.wiersz, { backgroundColor: akcentA(0.14), borderRadius: 10, padding: 8, marginBottom: 6 }]}>
           <Text style={{ fontSize: 18, marginRight: 6 }}>⭐</Text>
           <Text style={[st.tekst, { flex: 1, fontWeight: "800" }]}>Najlepszy w drużynie: {s.zawodnicy[best.id].imie} {s.zawodnicy[best.id].nazwisko}</Text>
           <Text style={{ color: KOLOR_OCENY(best.ocena), fontWeight: "900", fontSize: 18 }}>{dec(best.ocena, 1)}</Text>

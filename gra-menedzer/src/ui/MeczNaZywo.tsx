@@ -16,7 +16,7 @@ import { LogoLigi } from "./LogoLigi";
 import { CZCIONKA, K, st, G, web } from "./styl";
 import { dobierzStroje, dostepneStroje, kity, type Kit } from "./strojeDane";
 import { StrojSvg } from "./StrojSvg";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { Mecz3D, type Kamera, type PowtorkaAkcji, type Ustawienia3D } from "./three/Mecz3D";
 import { Szatnia3D } from "./three/Szatnia3D";
 import { PrzedMeczem } from "./PrzedMeczem";
@@ -322,7 +322,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
                 <Text style={{ color: predkosc === 0 ? K.naZlocie : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>
               </Pressable>
               {[0.25, 1, 2, 4, 8].map((v) => (
-                <Pressable key={v} onPress={() => graj(v)} style={{ flex: 1, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderLeftColor: K.linia, backgroundColor: predkosc === v ? "rgba(255,206,71,0.18)" : "transparent" }}>
+                <Pressable key={v} onPress={() => graj(v)} style={{ flex: 1, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderLeftColor: K.linia, backgroundColor: predkosc === v ? akcentA(0.18) : "transparent" }}>
                   <Text style={{ color: predkosc === v ? M.akcent : K.szary, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>{v < 1 ? "¼×" : `${v}×`}</Text>
                 </Pressable>
               ))}

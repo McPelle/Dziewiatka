@@ -7,7 +7,7 @@ import { tabelaLigi } from "../engine/swiat";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { KropkiFormy } from "./komponenty";
 
 import { zl } from "./format";
@@ -46,7 +46,7 @@ export function KafelkiPulpitu({ s }: { s: StanGry }) {
       <View style={{ flexBasis: "100%", backgroundColor: K.karta, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: K.linia, ...plyta3D }}>
         <Text style={[st.naglowek, { marginBottom: 6 }]}>Tabela wokół Ciebie</Text>
         {okno.map((x) => { const nr = t.indexOf(x) + 1, ja = x.klubId === s.mojKlub; return (
-          <View key={x.klubId} style={[st.wiersz, { gap: 8, paddingVertical: 4, paddingHorizontal: 6, borderRadius: 8, backgroundColor: ja ? "rgba(255,206,71,0.14)" : "transparent" }]}>
+          <View key={x.klubId} style={[st.wiersz, { gap: 8, paddingVertical: 4, paddingHorizontal: 6, borderRadius: 8, backgroundColor: ja ? akcentA(0.14) : "transparent" }]}>
             <Text style={{ color: K.szary, width: 22, fontWeight: "800" }}>{nr}.</Text>
             <Herb klub={s.kluby[x.klubId]} rozmiar={20} />
             <Text style={[st.tekst, { flex: 1, fontSize: 13, fontWeight: ja ? "900" : "500" }]} numberOfLines={1}>{s.kluby[x.klubId]?.nazwa}</Text>

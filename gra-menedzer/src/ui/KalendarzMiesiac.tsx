@@ -6,7 +6,7 @@ import { dataOkresu } from "../engine/okres";
 import { ileKolejek, kalMojejLigi } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, web } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { KartaDnia } from "./KartaDnia";
 import { KATALOG, planNa } from "../engine/planDnia";
 
@@ -128,7 +128,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
                   if (!d) return <View key={i} style={{ flex: 1, aspectRatio: 1, margin: 1.5 }} />;
                   const kl = klucz(d), z = zdarzenia.get(kl) ?? [], teraz = kl === klucz(dzis), wyb = kl === wybrany;
                   return (
-                    <Pressable key={i} onPress={() => { setWybrany(kl); setKarta(d); }} style={{ flex: 1, aspectRatio: 1, margin: 1.5, borderRadius: 7, padding: 2, backgroundColor: okno(d) ? "rgba(90,169,255,0.10)" : K.karta, borderWidth: teraz || wyb ? 2 : 1, borderColor: teraz ? M.akcent : wyb ? K.niebieski : K.linia, ...web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.01) 55%, rgba(0,0,0,0.22) 100%)", boxShadow: teraz ? "0 0 12px rgba(255,206,71,0.55), 0 2px 0 rgba(0,0,0,0.5)" : wyb ? "0 0 10px rgba(90,169,255,0.5), 0 2px 0 rgba(0,0,0,0.5)" : "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)" }) }}>
+                    <Pressable key={i} onPress={() => { setWybrany(kl); setKarta(d); }} style={{ flex: 1, aspectRatio: 1, margin: 1.5, borderRadius: 7, padding: 2, backgroundColor: okno(d) ? "rgba(90,169,255,0.10)" : K.karta, borderWidth: teraz || wyb ? 2 : 1, borderColor: teraz ? M.akcent : wyb ? K.niebieski : K.linia, ...web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.01) 55%, rgba(0,0,0,0.22) 100%)", boxShadow: teraz ? ("0 0 12px " + akcentA(0.55) + ", 0 2px 0 rgba(0,0,0,0.5)") : wyb ? "0 0 10px rgba(90,169,255,0.5), 0 2px 0 rgba(0,0,0,0.5)" : "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)" }) }}>
                       <Text style={{ color: d < dzis && !teraz ? K.szary : K.tekst, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{d.getDate()}</Text>
                       <Text style={{ fontSize: 12, textAlign: "center" }}>{z.slice(0, 2).map((x) => x.ikona).join("")}{planNa(s, d) ? KATALOG[planNa(s, d)!.rodzaj].ikona : ""}</Text>
                       {z[0]?.kolor ? <View style={{ height: 3, borderRadius: 2, backgroundColor: z[0].kolor, marginTop: 1 }} /> : null}

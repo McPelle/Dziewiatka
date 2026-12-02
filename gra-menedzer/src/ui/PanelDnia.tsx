@@ -5,7 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { dalejDzien, doMeczu, dzisiaj, fmtData, planTygodnia } from "../engine/dzien";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, szklo3D } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { PanelOkresu } from "./PanelOkresu";
 import { MeczNaZywo, zapisanyMecz } from "./MeczNaZywo";
 import { KalendarzMiesiac } from "./KalendarzMiesiac";
@@ -57,7 +57,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
         {plan.map((p) => {
           const teraz = p.idx === d.idx, minal = p.idx < d.idx;
           return (
-            <Pressable key={p.idx} onPress={() => setKarta(p.idx)} style={{ flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: teraz ? "rgba(255,206,71,0.18)" : K.karta2, borderWidth: teraz ? 1 : p.akt ? 1 : 0, borderColor: p.akt ? K.niebieski : M.akcent, opacity: minal ? 0.45 : 1 }}>
+            <Pressable key={p.idx} onPress={() => setKarta(p.idx)} style={{ flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: teraz ? akcentA(0.18) : K.karta2, borderWidth: teraz ? 1 : p.akt ? 1 : 0, borderColor: p.akt ? K.niebieski : M.akcent, opacity: minal ? 0.45 : 1 }}>
               <Text style={{ fontSize: 10, color: K.szary, fontWeight: "800", fontFamily: CZCIONKA }}>{p.nazwa.slice(0, 3)}</Text>
               <Text style={{ fontSize: 15 }}>{p.ikona}</Text>
               <Text style={{ fontSize: 9.5, color: K.szary, fontFamily: CZCIONKA }}>{p.data.getDate()}</Text>

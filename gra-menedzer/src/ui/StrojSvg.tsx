@@ -18,8 +18,8 @@ const DLUGI_L = "M21 9 L6 30 L2 62 L12 64 L17 40 L23 33 Z", DLUGI_P = "M79 9 L94
 const SPODENKI = "M24 81 L76 81 L79.5 109 L55 112 L50 97 L45 112 L20.5 109 Z";
 
 /** Komplet (koszulka + spodenki + getry) albo sama koszulka (`tylkoKoszulka`). Szerokość w px; wysokość wynika z proporcji. */
-export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor }: { kit: StrojRysunek; szer?: number; bramkarz?: boolean; tylkoKoszulka?: boolean; numer?: number | string; tyl?: boolean;
-  /** nazwisko na plecach (zawsze mieści się w całości) */ nazwisko?: string; /** naszywka ligi na rękawie */ naszywka?: { skrot: string; kolor: string }; /** napis sponsora na froncie */ sponsor?: string }) {
+export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor, skora }: { kit: StrojRysunek; szer?: number; bramkarz?: boolean; tylkoKoszulka?: boolean; numer?: number | string; tyl?: boolean;
+  /** nazwisko na plecach (zawsze mieści się w całości) */ nazwisko?: string; /** kolor skóry: rysuje ręce i kolana (postać na zdjęciu drużyny) */ skora?: string; /** naszywka ligi na rękawie */ naszywka?: { skrot: string; kolor: string }; /** napis sponsora na froncie */ sponsor?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const wz = (kit.wzorSvg ?? kit.wzor) as WzorStroju;
   const b = kit.baza, d = kit.dodatek;
@@ -51,6 +51,19 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
           <Stop offset="1" stopColor="#000000" stopOpacity={0.3} />
         </LinearGradient>
       </Defs>
+      {/* ręce (postać): przedramiona wzdłuż tułowia, dłonie przy biodrach */}
+      {skora && !bramkarz ? (
+        <>
+          <Path d="M4 31 L13.5 39.5 L19 64 Q18 71 12.5 70.5 Q8.5 69.5 9 63 Z" fill={skora} stroke="rgba(0,0,0,0.25)" strokeWidth={0.6} />
+          <Path d="M96 31 L86.5 39.5 L81 64 Q82 71 87.5 70.5 Q91.5 69.5 91 63 Z" fill={skora} stroke="rgba(0,0,0,0.25)" strokeWidth={0.6} />
+        </>
+      ) : null}
+      {skora && bramkarz ? (
+        <>
+          <Path d="M2.5 62 Q1 70 5 73 Q10 74 12 66 Z" fill={skora} />
+          <Path d="M97.5 62 Q99 70 95 73 Q90 74 88 66 Z" fill={skora} />
+        </>
+      ) : null}
       {/* rękawy */}
       {bramkarz ? (
         <>
@@ -128,6 +141,7 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
       {numer != null && numer !== "" ? <SvgText x={50} y={tyl ? (nazwisko ? 58 : 54) : 40} fontSize={tyl ? 30 : 14} fontWeight="900" fill={napis} stroke={jasny(b) ? "none" : "rgba(0,0,0,0.35)"} strokeWidth={0.6} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{String(numer)}</SvgText> : null}
       {!tylkoKoszulka && (
         <>
+          {skora ? <><Rect x={31} y={104} width={13} height={14} fill={skora} /><Rect x={56} y={104} width={13} height={14} fill={skora} /></> : null}
           {/* spodenki */}
           <Path d={SPODENKI} fill={spodenki} stroke={kontur} strokeWidth={0.8} />
           <Path d="M24 81 L21.6 101 L23.5 101.4 L26 81 Z M76 81 L78.4 101 L76.5 101.4 L74 81 Z" fill={trimSp} />

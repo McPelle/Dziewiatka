@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ENCYKLOPEDIA } from "../data/encyklopedia";
 import { K, st } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 
 const ZAKLADKI: [string, string][] = [
   ["mistrzowie", "🏆 Mistrzowie"], ["puchar", "🥇 Puchar i Superpuchar"], ["krolowieStrzelcow", "👑 Królowie strzelców"],
@@ -60,7 +60,7 @@ function podswietl(t: string, q: string) {
   if (!q) return t;
   const i = t.toLowerCase().indexOf(q.toLowerCase());
   if (i < 0) return t;
-  return <>{t.slice(0, i)}<Text style={{ backgroundColor: "rgba(255,206,71,0.35)" }}>{t.slice(i, i + q.length)}</Text>{t.slice(i + q.length)}</>;
+  return <>{t.slice(0, i)}<Text style={{ backgroundColor: akcentA(0.35) }}>{t.slice(i, i + q.length)}</Text>{t.slice(i + q.length)}</>;
 }
 const pasuje = (x: unknown, q: string) => !q || JSON.stringify(x).toLowerCase().includes(q.toLowerCase());
 
@@ -127,7 +127,7 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
                   {ZAKLADKI.map(([k, t]) => {
                     const on = tab === k, traf = trafienia.includes(k);
                     return (
-                      <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: on ? M.akcent : traf ? K.zielony : K.linia, backgroundColor: on ? "rgba(255,206,71,0.15)" : "transparent" }]}>
+                      <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: on ? M.akcent : traf ? K.zielony : K.linia, backgroundColor: on ? akcentA(0.15) : "transparent" }]}>
                         <Text style={[st.przyciskMalyTekst, { color: on ? M.akcent : traf ? K.zielony : K.szary }]}>{t}{traf && !on ? " •" : ""}</Text>
                       </Pressable>
                     );

@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
+import { akcentA } from "./motyw";
 
 /** Kolor oceny 1–100 w skali „jak w FM”: czerwień → pomarańcz → żółć → zieleń → turkus (elita). */
 export function kolorOceny(v: number): string {
@@ -146,7 +147,7 @@ export function WierszKarta({ lewy, tytul, meta, prawy, onPress, wyrozniony, prz
   );
   const styl = {
     flexDirection: "row" as const, alignItems: "center" as const, minHeight: 56, paddingVertical: 8, paddingHorizontal: 10, marginTop: 6, borderRadius: 12,
-    backgroundColor: wyrozniony ? "rgba(255,206,71,0.10)" : "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: wyrozniony ? "rgba(255,206,71,0.45)" : K.linia,
+    backgroundColor: wyrozniony ? akcentA(0.10) : "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: wyrozniony ? akcentA(0.45) : K.linia,
     opacity: przyciemniony ? 0.55 : 1,
   };
   return onPress ? <Pressable onPress={onPress} style={({ pressed }) => [styl, pressed && { backgroundColor: "rgba(255,255,255,0.08)" }]}>{tresc}</Pressable> : <View style={styl}>{tresc}</View>;

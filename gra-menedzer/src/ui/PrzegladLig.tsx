@@ -14,7 +14,7 @@ import { Herb } from "./Herb";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { WidokKlubu } from "./WidokKlubu";
 import { CZCIONKA, K, KOLOR_POZ, st, szklo3D } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
 // „Wszystkie ligi” — podgląd całej gry z dowolnej kariery: ligi centralne, III liga (grupy) i 10 województw (IV liga → klasa B/C).
@@ -137,7 +137,7 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
           {tab.map((r, i) => {
             const k = s.kluby[r.klubId];
             return (
-              <Pressable key={r.klubId} onPress={() => setKlubId(r.klubId)} style={[st.wiersz, { paddingVertical: 7, borderTopWidth: 1, borderTopColor: K.linia, backgroundColor: r.klubId === s.mojKlub ? "rgba(255,206,71,0.08)" : undefined }]}>
+              <Pressable key={r.klubId} onPress={() => setKlubId(r.klubId)} style={[st.wiersz, { paddingVertical: 7, borderTopWidth: 1, borderTopColor: K.linia, backgroundColor: r.klubId === s.mojKlub ? akcentA(0.08) : undefined }]}>
                 <Text style={{ color: K.szary, width: 24, fontWeight: "700" }}>{i + 1}</Text>
                 <Herb klub={k} rozmiar={24} />
                 <Text style={[st.tekst, { flex: 1, marginLeft: 8, fontSize: 14 }]} numberOfLines={1}>{k.nazwa}</Text>

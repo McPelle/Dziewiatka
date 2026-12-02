@@ -15,6 +15,7 @@ import { ETYKIETA_POZ } from "../data/pozycje";
 import { narodowoscKraju } from "../data/narodowosci";
 import type { FiltrSkauta, StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M, akcentA } from "./motyw";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 const KOLOR_OCENY = { A: "#2ecc71", B: "#3498db", C: "#f1c40f", D: "#95a5a6" } as const;
@@ -25,7 +26,7 @@ const CENA = [0, 20_000, 100_000, 500_000, 2_000_000, 10_000_000];
 
 function Chip({ on, t, onPress, kolor = K.niebieski }: { on: boolean; t: string; onPress: () => void; kolor?: string }) {
   return (
-    <Pressable onPress={onPress} style={[st.przyciskMaly, { borderColor: on ? kolor : K.linia, backgroundColor: on ? kolor + "33" : "transparent", paddingHorizontal: 8 }]}>
+    <Pressable onPress={onPress} style={[st.przyciskMaly, { borderColor: on ? kolor : K.linia, backgroundColor: on ? (kolor === M.akcent ? akcentA(0.2) : kolor + "33") : "transparent", paddingHorizontal: 8 }]}>
       <Text style={[st.przyciskMalyTekst, { color: on ? kolor : K.szary, fontSize: 11 }]}>{t}</Text>
     </Pressable>
   );
@@ -77,8 +78,8 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
             {regiony.map((r) => <Chip key={r} on={reg === r} t={r} onPress={() => setRegion(r)} />)}
           </Rzad>
           <Rzad tytul="Pozycja (dokładna)">
-            <Chip on={f.pozycja === "dowolna"} t="Dowolna" onPress={() => ust({ pozycja: "dowolna" })} kolor={K.akcent} />
-            {POZYCJE_SKAUT.map((p) => <Chip key={p} on={f.pozycja === p} t={`${p} · ${ETYKIETA_POZ[p]}`} onPress={() => ust({ pozycja: p })} kolor={K.akcent} />)}
+            <Chip on={f.pozycja === "dowolna"} t="Dowolna" onPress={() => ust({ pozycja: "dowolna" })} kolor={M.akcent} />
+            {POZYCJE_SKAUT.map((p) => <Chip key={p} on={f.pozycja === p} t={`${p} · ${ETYKIETA_POZ[p]}`} onPress={() => ust({ pozycja: p })} kolor={M.akcent} />)}
           </Rzad>
           <Rzad tytul="Wiek">
             {WIEK.map(([t, a, b]) => <Chip key={t} on={f.wiekOd === a && f.wiekDo === b} t={t} onPress={() => ust({ wiekOd: a, wiekDo: b })} />)}
@@ -138,8 +139,8 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
       <View style={[st.karta, { marginBottom: 8 }]}>
         <View style={[st.wiersz, { justifyContent: "space-between" }]}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>📋 Analiza najbliższego rywala</Text>
-          <Pressable onPress={() => { const b = analizaRywala(s); if (b) info(b); odswiez(); }} style={[st.przyciskMaly, { borderColor: K.akcent }]}>
-            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Zleć</Text>
+          <Pressable onPress={() => { const b = analizaRywala(s); if (b) info(b); odswiez(); }} style={[st.przyciskMaly, { borderColor: M.akcent }]}>
+            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Zleć</Text>
           </Pressable>
         </View>
         {s.raportRywala && s.raportRywala.sezon === s.sezon && s.raportRywala.kolejka === s.kolejka
@@ -152,7 +153,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
         <View style={[st.karta, { marginBottom: 8 }]}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>🗂 Raporty skautów ({raporty.length})</Text>
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
-            {([["ocena", "Rekomendacja"], ["pot", "Potencjał"], ["ovr", "OVR"], ["wiek", "Wiek"]] as const).map(([k, t]) => <Chip key={k} on={sort === k} t={t} onPress={() => setSort(k)} kolor={K.akcent} />)}
+            {([["ocena", "Rekomendacja"], ["pot", "Potencjał"], ["ovr", "OVR"], ["wiek", "Wiek"]] as const).map(([k, t]) => <Chip key={k} on={sort === k} t={t} onPress={() => setSort(k)} kolor={M.akcent} />)}
           </View>
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
             {["wszystkie", ...POZYCJE_SKAUT].map((p) => <Chip key={p} on={filtrPoz === p} t={p} onPress={() => setFiltrPoz(p)} />)}
@@ -172,7 +173,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                   <Pressable style={{ flex: 1 }} onPress={() => profil(z.id)}>
                     <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.imie} {z.nazwisko} {obserw ? "⭐" : ""}</Text>
                     <Text style={st.maly}>{z.wiek} l. · {z.pozS ?? z.poz} · {klub ? klub.nazwa : z.klubId === s.mojKlub ? "Twój klub" : "bez klubu"} · noga {z.noga ?? "?"}</Text>
-                    <Text style={st.maly}>OVR <Text style={{ color: K.tekst }}>{r.ovrMin === r.ovrMax ? r.ovrMin : `${r.ovrMin}–${r.ovrMax}`}</Text> · pot. <Text style={{ color: K.akcent }}>{r.potMin}–{r.potMax}</Text> · obserwacje: {r.obs}{r.cena ? ` · wart. ~${zl(r.cena)}` : ""} · pensja ~{zl(r.pensja)}/kol.</Text>
+                    <Text style={st.maly}>OVR <Text style={{ color: K.tekst }}>{r.ovrMin === r.ovrMax ? r.ovrMin : `${r.ovrMin}–${r.ovrMax}`}</Text> · pot. <Text style={{ color: M.akcent }}>{r.potMin}–{r.potMax}</Text> · obserwacje: {r.obs}{r.cena ? ` · wart. ~${zl(r.cena)}` : ""} · pensja ~{zl(r.pensja)}/kol.</Text>
                     {r.mocne.length > 0 && <Text style={[st.maly, { color: K.zielony }]}>＋ {r.mocne.join(", ")}</Text>}
                     {r.slabe.length > 0 && <Text style={[st.maly, { color: K.czerwony }]}>－ {r.slabe.join(", ")}</Text>}
                     {r.uwagi.map((u, i) => <Text key={i} style={[st.maly, { fontSize: 10 }]}>⚖️ {u}</Text>)}
@@ -180,7 +181,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                 </View>
                 <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
                   <Chip on={false} t="🔍 Obserwuj ponownie" onPress={() => { const b = obserwujPonownie(s, z.id); if (b) info(b); odswiez(); }} />
-                  <Chip on={obserw} t={obserw ? "⭐ Na liście" : "☆ Na listę obserwowanych"} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }} kolor={K.akcent} />
+                  <Chip on={obserw} t={obserw ? "⭐ Na liście" : "☆ Na listę obserwowanych"} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }} kolor={M.akcent} />
                   {talent && z.wiek >= minW && <Chip on={false} t="✍️ Ściągnij do akademii" onPress={() => { const b = sciagnijTalent(s, z.id); if (b) info(b); else usunRaport(s, z.id); odswiez(); }} kolor={K.zielony} />}
                   {talent && z.wiek < minW && <Text style={st.maly}>podpis od {minW} l.</Text>}
                   {!talent && !z.klubId && <Chip on={false} t="🤝 Negocjuj kontrakt" onPress={() => { const b = zlozOferte(s, z.id, { kwota: 0, pensja: r.pensja, lata: 2 }); info(b ?? "Rozmowy rozpoczęte — Transfery → Negocjacje."); odswiez(); }} kolor={K.zielony} />}

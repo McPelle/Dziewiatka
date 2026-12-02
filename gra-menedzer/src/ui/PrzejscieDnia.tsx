@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Modal, Pressable, Text, View } from "react-native";
 import { CZCIONKA, K, web } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
 
 export interface DzienKarty { data: Date; nazwa: string; ikona: string; tytul: string }
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -12,7 +12,7 @@ const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lip
 function Kartka({ d, akcent }: { d: DzienKarty; akcent?: boolean }) {
   return (
     <View style={[{ width: 240, height: 290, borderRadius: 22, overflow: "hidden", backgroundColor: K.karta, borderWidth: 2, borderColor: M.akcent },
-      web({ backgroundImage: "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)", boxShadow: `0 30px 60px rgba(0,0,0,0.65), 0 0 40px ${akcent ? "rgba(255,206,71,0.45)" : "rgba(0,0,0,0)"}, inset 0 2px 0 rgba(255,255,255,0.2)` })]}>
+      web({ backgroundImage: "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)", boxShadow: `0 30px 60px rgba(0,0,0,0.65), 0 0 40px ${akcent ? akcentA(0.45) : "rgba(0,0,0,0)"}, inset 0 2px 0 rgba(255,255,255,0.2)` })]}>
       <View style={[{ height: 62, backgroundColor: "#c8102e", alignItems: "center", justifyContent: "center" }, web({ backgroundImage: "linear-gradient(180deg, #ef3b4f, #a50d22)", boxShadow: "inset 0 -2px 0 rgba(0,0,0,0.3)" })]}>
         <Text style={{ color: "#fff", fontSize: 20, fontWeight: "900", letterSpacing: 3, fontFamily: CZCIONKA }}>{d.nazwa.toUpperCase()}</Text>
       </View>

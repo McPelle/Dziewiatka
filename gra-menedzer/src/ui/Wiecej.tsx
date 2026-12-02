@@ -6,7 +6,7 @@ import { Osiagniecia } from "./Osiagniecia";
 import { MapaWojewodztwa } from "./MapaWojewodztwa";
 import { SerwisKraj } from "./SerwisKraj";
 import { DniKlubu } from "./DniKlubu";
-import { motywKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny } from "./motyw";
+import { motywKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny, akcentA } from "./motyw";
 import { Sklep } from "./Sklep";
 import { Dziennik } from "./Dziennik";
 import { Muzeum } from "./Muzeum";
@@ -109,7 +109,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               try { const m = await zapiszSlot(s); pokazInfo(`✓ Zapisano: ${m.nazwa} · sezon ${m.sezon}`); }
               catch (e) { pokazInfo(e instanceof Error ? e.message : "Nie udało się zapisać.", true); }
             }}
-            style={({ pressed }) => [st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, borderColor: "rgba(255,206,71,0.55)", opacity: pressed ? 0.9 : 1 }]}
+            style={({ pressed }) => [st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, borderColor: akcentA(0.55), opacity: pressed ? 0.9 : 1 }]}
           >
             <Text style={st.przyciskDrugiTekst}>⚡ Szybki zapis</Text>
             <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", fontFamily: CZCIONKA }}>{s.slotId ? "nadpisuje zapis tej kariery" : "tworzy zapis tej kariery"}</Text>
@@ -140,7 +140,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)", transform: pressed ? "translateY(3px)" : "none", transition: "transform 80ms, box-shadow 80ms" }),
                     }]}
                   >
-                    <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna, alignItems: "center", justifyContent: "center", marginBottom: 10, ...web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 10px rgba(255,206,71,0.12)" }) }}>
+                    <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna, alignItems: "center", justifyContent: "center", marginBottom: 10, ...web({ backgroundImage: G.ciemny, boxShadow: ("0 3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 10px " + akcentA(0.12)) }) }}>
                       <Text style={{ fontSize: 22 }}>{w.ikona}</Text>
                     </View>
                     <Text style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{w.nazwa}</Text>

@@ -43,7 +43,9 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
   const [cel, setCel] = useState<Cel>(null);
   const [blad, setBlad] = useState<string | null>(null);
   const { width: szer, height: wys } = useWindowDimensions();
-  const boiskoW = Math.round(Math.min(szer - 16, 470, Math.max(250, (wys - 262) * BOISKO_PROPORCJA)));
+  const [zwin, setZwin] = useState(false);
+  // boisko + przypięta u dołu ławka mieszczą się bez przewijania (iPhone SE 375×667: boisko ~265 px szer.)
+  const boiskoW = Math.round(Math.min(szer - 16, 470, Math.max(230, (wys - (zwin ? 196 : 300)) * BOISKO_PROPORCJA)));
   const boiskoH = boiskoW / BOISKO_PROPORCJA;
   const kartaW = Math.round(Math.min(60, boiskoW * 0.835 * 0.185));
 
@@ -234,23 +236,26 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
           )}
         </View>
 
-        {/* ŁAWKA — przewijany pasek kart */}
-        <View style={{ marginTop: 6, marginHorizontal: 8, borderRadius: 14, paddingTop: 7, paddingBottom: 4, backgroundColor: cel === "lawka" ? M.akcentMiekki : "rgba(6,10,17,0.72)", borderWidth: 1, borderColor: cel === "lawka" ? M.akcent : "rgba(255,255,255,0.10)" }}>
-          <Text style={[st.naglowek, { marginHorizontal: 8, marginBottom: 5, fontSize: 10.5 }]}>Ławka i kadra ({lawka.length}) — przeciągnij w górę na boisko</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 6, paddingBottom: 4 }}>
-            {lawka.map((z) => (
-              <View key={z.id} style={{ marginRight: 6, opacity: drag?.id === z.id ? 0.35 : 1 }}>
-                <Przeciagalny d={{ id: z.id, from: null }} api={api} pion>
-                  <KartaLawka s={s} z={z} wybrany={wybrany?.id === z.id} onPress={() => klikZawodnik({ id: z.id, from: null })} />
-                </Przeciagalny>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
         <Text style={{ color: K.szary, fontSize: 10.5, marginHorizontal: 14, marginTop: 6, lineHeight: 14, fontFamily: CZCIONKA }}>
           ⚠ pomarańczowa ramka = gra poza nominalną pozycją (OVR spada). Własne ustawienie zapisuje się samo jako „Własna …”; 💾 zapisuje je pod nazwą (przytrzymaj chip, by usunąć).
         </Text>
       </ScrollView>
+      {/* ŁAWKA — przewijany pasek kart */}
+      <View style={{ marginHorizontal: 6, marginBottom: Platform.OS === "web" ? 0 : 6, borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingTop: 4, paddingBottom: 4, ...web({ paddingBottom: "max(4px, env(safe-area-inset-bottom))", boxShadow: "0 -10px 24px rgba(0,0,0,0.5)" }), backgroundColor: cel === "lawka" ? M.akcentMiekki : "rgba(6,10,17,0.94)", borderWidth: 1, borderColor: cel === "lawka" ? M.akcent : "rgba(255,255,255,0.10)" }}>
+        <Pressable onPress={() => setZwin((z) => !z)} accessibilityLabel={zwin ? "Rozwiń ławkę" : "Zwiń ławkę"} style={[st.wiersz, { minHeight: 30, paddingHorizontal: 8, justifyContent: "space-between" }]}>
+          <Text style={[st.naglowek, { marginBottom: 0, fontSize: 10.5, flex: 1 }]} numberOfLines={1}>Ławka i kadra ({lawka.length}){zwin ? "" : " — przeciągnij w górę"}</Text>
+          <Text style={{ color: M.akcent, fontSize: 12, fontWeight: "900", fontFamily: CZCIONKA }}>{zwin ? "▲ pokaż" : "▼ zwiń"}</Text>
+        </Pressable>
+        {!zwin && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 6, paddingBottom: 4 }}>
+          {lawka.map((z) => (
+            <View key={z.id} style={{ marginRight: 6, opacity: drag?.id === z.id ? 0.35 : 1 }}>
+              <Przeciagalny d={{ id: z.id, from: null }} api={api} pion>
+                <KartaLawka s={s} z={z} wybrany={wybrany?.id === z.id} onPress={() => klikZawodnik({ id: z.id, from: null })} />
+              </Przeciagalny>
+            </View>
+          ))}
+        </ScrollView>}
+      </View>
 
       {/* „duch” przeciąganego zawodnika */}
       {drag && s.zawodnicy[drag.id] ? (
