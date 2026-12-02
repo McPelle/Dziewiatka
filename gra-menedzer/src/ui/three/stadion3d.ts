@@ -306,7 +306,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vColor * 0.95, vGosc * (0.25 + 0.5 * mk
   m.customProgramCacheKey = () => "kibic-atlas";
   _matKib = m; return m;
 }
-export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy; goscieDiag?: string[];
+/** Obrys miejsc trybuny (wszystkie krzesełka, nie tylko zajęte) — do ustawiania opraw, transparentów i sektorówek na kibicach. */
+export interface ObrysTrybuny { klucz: string; min: THREE.Vector3; max: THREE.Vector3; srX: number; srZ: number }
+export interface Stadion3D { /** obrysy trybun z miejscami (S, N, W, E, narożniki…) */ obrysy?: ObrysTrybuny[]; grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy; goscieDiag?: string[];
   /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number) => void;
   /** fala meksykańska (0 = brak, 1 = pełna), latarki telefonów, wychodzenie kibiców (ułamek, który wyszedł) */ fala?: (sila: number) => void; latarki?: (wl: boolean) => void; kibiceWychodza?: (ulamek: number) => void }
 
@@ -450,6 +452,11 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   const goscieDiag: string[] = []; // diagnostyka: ilu kibiców gości w sektorach (tryb deweloperski)
   const rekwizyty: Rekwizyty[] = []; // flagi kibiców (zasoby/flagi.ts)
   const grupyKibicow: { im: THREE.InstancedMesh; baza: Float32Array; prog: Float32Array; mlyn: boolean; szal?: THREE.InstancedMesh; szalIdx?: Int32Array; yaw: Float32Array }[] = [];
+  const obrysy: ObrysTrybuny[] = zrodla.filter((z) => z.klucz !== "L").map((z) => {
+    const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity); let sx = 0, sz = 0, n = 0;
+    const p = new THREE.Vector3(); for (const arr of [z.dolne, z.gorne]) for (let i = 0; i + 2 < arr.length; i += 3) { min.min(p.set(arr[i], arr[i + 1], arr[i + 2])); max.max(p); sx += arr[i]; sz += arr[i + 2]; n++; }
+    return { klucz: z.klucz, min, max, srX: n ? sx / n : 0, srZ: n ? sz / n : 0 };
+  }).filter((o) => Number.isFinite(o.min.x));
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
   const ile = Math.min(o.lekka ? 9000 : 22000, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
@@ -695,7 +702,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   const latarki = (wl: boolean) => { U_KIB.uLatarki.value = wl ? 1 : 0; };
   const kibiceWychodza = (ulamek: number) => { const f = Math.max(0, Math.min(0.95, ulamek)); grupyKibicow.forEach((g, i) => { if (limity[i]) limity[i].n = Math.round((g.baza.length / 3) * (1 - f)); }); };
   fala(0); latarki(false);
-  return { grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag };
+  return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag };
 }
 
 /** Prosty robotnik budowlany (kask, kamizelka). */
