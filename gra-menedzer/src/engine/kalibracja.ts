@@ -1,0 +1,115 @@
+// KALIBRACJA SILNIKA — jedno miejsce na stałe dostrojone „laboratorium silnika” (scripts/laboratorium/symuluj.ts).
+//
+// Każda stała ma uzasadnienie (realne statystyki polskiej i europejskiej piłki — źródła w scripts/laboratorium/README.md).
+// Tablice „szczebla” mają indeks poziomu − 1 (0 = Ekstraklasa … 8 = Klasa C); dla poziomów poza tablicą bierzemy ostatni.
+// Zmieniając coś tutaj, uruchom laboratorium i sprawdź, czy metryki zostały w tolerancji:
+//   npx tsx scripts/laboratorium/symuluj.ts --sezony 3 --poziom wszystkie
+
+export interface KalibracjaSilnika {
+  /** Mnożnik oczekiwanych goli obu drużyn per szczebel (realia: Ekstraklasa ~2,75 gola/mecz, IV liga ~3,3,
+   *  A klasa ~4, B/C klasa 4,5+). Wcześniej: [0.62, 0.6, 0.76, 0.82, 0.9, 0.95, 0.92, 0.9, 0.88]. */
+  goleSzczebla: readonly number[];
+  /** Jak mocno różnica sił składów przekłada się na gole (mnożnik wykładnika modelu). Ekstraklasa jest wyrównana
+   *  (mistrz ~2,1 pkt/mecz, ostatni ~0,8), w klasach A–C przepaść między czołówką a dołem jest większa (mistrz ~2,5,
+   *  ostatni ~0,3–0,4). Wcześniej: 1 na każdym szczeblu. */
+  rozrzutSil: readonly number[];
+  /** Dodatkowy atut własnego boiska per szczebel (dojazdy, nietypowe boiska, miejscowi sędziowie w klasach okręgowych).
+   *  Wcześniej: 1 — niższe ligi miały w grze SŁABSZY atut boiska (39–42% wygranych gospodarzy) niż Ekstraklasa. */
+  atutSzczebla: readonly number[];
+  /** Narastanie tempa goli w czasie meczu: gęstość ∝ 1 + a·(minuta/90). Realnie ~13% goli w 1–15 min, ~21–22%
+   *  w 76–90+ (zmęczenie, otwarta gra w końcówce). Wcześniej: rozkład jednostajny (16,7% w każdym kwadransie). */
+  narastanieGoli: number;
+  /** Efekt wyniku (drużyny AI): prowadzący cofa się i gra na kontrę, przegrywający ryzykuje. Realnie prowadzący do przerwy
+   *  wygrywa ~70% meczów, przegrywa ~9%; bez efektu w grze było ~77% / ~5% (za mało odwróconych wyników). */
+  efektWyniku: { prowadzacy: number; goniacy: number };
+  kartki: {
+    /** Szansa żółtej na zawodnika wyjściowej XI (przed mnożnikami cech/sędziego) — wcześniej 0.16. */
+    zolteBaza: number;
+    /** Mnożnik żółtych per szczebel (Ekstraklasa ~4,6/mecz — jedna z „najkartkowszych” lig Europy; niżej ~3,2–4,0). */
+    zolteSzczebla: readonly number[];
+    /** Bezpośrednia czerwona na zawodnika — wcześniej 0.012 (≈0,26/mecz; z drugimi żółtymi ~0,5/mecz vs realne ~0,2). */
+    czerwonaBezposrednia: number;
+    /** Druga żółta w tym samym meczu (po pierwszej) — wcześniej 0.07; ukarani grają ostrożniej. */
+    drugaZolta: number;
+    /** Mnożnik czerwonych per szczebel (bez VAR, słabsza dyscyplina: ~0,3/mecz w niższych ligach vs ~0,2 w Ekstraklasie). */
+    czerwoneSzczebla: readonly number[];
+    /** „Temperatura meczu” (zakres losowego mnożnika kartek): mecze o stawkę, zła krew, styl sędziego — realnie rozrzut
+     *  żółtych między meczami jest większy niż w Poissonie (wariancja/średnia ≈ 1,1–1,4; w grze było ~0,93). */
+    temperaturaMeczu: readonly [number, number];
+  };
+  kartkiNaZywo: {
+    /** Mnożnik szansy żółtej na minutę (0.0175) per szczebel w meczu na żywo. */
+    zolteSzczebla: readonly number[];
+    /** Bezpośrednia czerwona na minutę na drużynę — wcześniej 0.00095. */
+    czerwonaNaMinute: number;
+    /** Waga wyboru zawodnika JUŻ z żółtą kartką do kolejnego faulu z kartką (gra ostrożniej) — wcześniej 1. */
+    ostroznoscPoZoltej: number;
+  };
+  urazy: {
+    /** Szansa urazu meczowego na drużynę na mecz (przed mnożnikami boiska/pogody/sztabu) — wcześniej 0.09. UEFA ECIS:
+     *  ~0,4–0,5 urazu (time-loss) na drużynę na mecz, z czego ~60% trwa > 3 dni; gra modeluje tylko te poważniejsze. */
+    meczBaza: number;
+    /** To samo w meczu na żywo — szansa na minutę na drużynę (wcześniej 0.001). */
+    naZywoNaMinute: number;
+  };
+  /** Mnożnik tygodniowego rozwoju treningowego (do potencjału). Wcześniej 1 — młodzi rośli ~6 OVR/rok (16–19 lat)
+   *  i ~4 (20–22), a średni OVR lig rósł o 2–3 pkt na sezon (inflacja świata). Cel: ~3 / ~1,8 / ~0,6 OVR/rok. */
+  rozwojTreningowy: number;
+  /** Docelowa liczebność kadry klubu AI po przebudowie letniej (wcześniej 18 na każdym szczeblu; realnie Ekstraklasa
+   *  ~26–30 zawodników, I–II liga ~24–26, ligi amatorskie ~18–22 — Transfermarkt / 90minut.pl). */
+  kadraAI: readonly number[];
+}
+
+export const KALIBRACJA: KalibracjaSilnika = {
+  goleSzczebla: [0.55, 0.53, 0.7, 0.77, 0.88, 0.93, 1.0, 1.03, 1.1],
+  rozrzutSil: [0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.15, 1.2, 1.25],
+  atutSzczebla: [1, 1, 1, 1.02, 1.04, 1.05, 1.06, 1.07, 1.07],
+  narastanieGoli: 0.8,
+  efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },
+  kartki: {
+    zolteBaza: 0.16,
+    zolteSzczebla: [1.35, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85],
+    czerwonaBezposrednia: 0.0045,
+    drugaZolta: 0.03,
+    czerwoneSzczebla: [1, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.5, 1.5],
+    temperaturaMeczu: [0.55, 1.45],
+  },
+  kartkiNaZywo: {
+    zolteSzczebla: [1.42, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
+    czerwonaNaMinute: 0.0005,
+    ostroznoscPoZoltej: 0.35,
+  },
+  urazy: {
+    meczBaza: 0.18,
+    naZywoNaMinute: 0.0016,
+  },
+  rozwojTreningowy: 0.55,
+  kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
+};
+
+/** Wartość z tablicy szczebla dla poziomu (1 = Ekstraklasa); poza zakresem — skrajna wartość. */
+export function zSzczebla(t: readonly number[], poziom: number): number {
+  return t[Math.max(0, Math.min(t.length - 1, Math.round(poziom) - 1))];
+}
+
+/** Gęstość tempa goli w minucie (średnio 1 w 90 minutach): 1 + a·(t − ½) / (1 + a/2) … znormalizowana do średniej 1. */
+export function tempoWMinucie(minuta: number, a = KALIBRACJA.narastanieGoli): number {
+  const t = Math.max(0, Math.min(1, minuta / 90));
+  return (1 + a * t) / (1 + a / 2);
+}
+
+/** Udział goli (oczekiwanych) w minutach 1–`do` przy narastającym tempie. */
+export function udzialGoliDo(doMinuty: number, a = KALIBRACJA.narastanieGoli): number {
+  const t = Math.max(0, Math.min(1, doMinuty / 90));
+  return (t + (a * t * t) / 2) / (1 + a / 2);
+}
+
+/** Losuje minutę gola z przedziału [od, do] zgodnie z narastającym tempem (odwrotna dystrybuanta gęstości 1 + a·t). */
+export function minutaGolu(od: number, doMin: number, a = KALIBRACJA.narastanieGoli): number {
+  const F = (m: number) => udzialGoliDo(m, a);
+  const u = F(od - 1) + Math.random() * (F(doMin) - F(od - 1));
+  // odwrotność: a/2·t² + t − u·(1 + a/2) = 0
+  const c = u * (1 + a / 2);
+  const t = a > 1e-9 ? (-1 + Math.sqrt(1 + 2 * a * c)) / a : c;
+  return Math.max(od, Math.min(doMin, Math.ceil(t * 90)));
+}
