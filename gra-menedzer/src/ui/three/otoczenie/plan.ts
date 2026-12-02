@@ -142,7 +142,9 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
   };
   const dodajBud = (p: P2[], typ: number, hOsm: number, proc: boolean, styl?: StylDomu): Budynek | null => {
     if (pole(p) < 0) p = p.slice().reverse();
-    const A = pole(p), o = obb(p), prost = A / Math.max(1, o.L * o.W) > 0.8 && p.length <= 8;
+    let A = pole(p), o = obb(p), prost = A / Math.max(1, o.L * o.W) > 0.8 && p.length <= 8;
+    // prawie prostokątne domy, kościoły, remizy, stodoły (dobudówki, absydy, ganki) → prostokąt, żeby dostały spadzisty dach
+    if (!prost && A / Math.max(1, o.L * o.W) > 0.66 && (typ === 0 || typ === 2 || typ === 6 || typ === 8 || (typ === 7 && A < 400)) && o.W < 30) { p = rogi(o); A = o.L * o.W; o = obb(p); prost = true; }
     const c = srodek(p), h0 = H(c[0], c[1], 1), h1 = H(c[1], c[0], 2), h2 = H(c[0] + 3, c[1], 3), h3 = H(c[0], c[1] + 5, 4);
     let rodzaj: RodzajBud = "dom";
     if (typ === 0) rodzaj = A < 38 ? "komorka" : hOsm > 11.5 ? "kamienica" : "dom";
@@ -302,6 +304,9 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
     let s0 = Infinity, s1 = -Infinity, n0 = Infinity, n1 = -Infinity; for (const [x, z] of b.p) { const [s, nn] = rel(x, z); s0 = Math.min(s0, s); s1 = Math.max(s1, s); n0 = Math.min(n0, nn); n1 = Math.max(n1, nn); }
     const front = nd.r.szer / 2 + (nd.r.chodnik ? 2.6 : 1.2);
     if (n0 - front < 2.5) continue; // dom przy samej ulicy — bez płotu od frontu
+    let zaslonieta = false; // inny budynek między ulicą a domem → to nie jego front
+    for (let s = s0; s <= s1 && !zaslonieta; s += 2) for (let nn = front + 1; nn < n0 - 1.5; nn += 1.5) { const x = pr.px + tx * s + nx * nn, zz = pr.pz + tz * s + nz * nn; if (S.get(x, zz) & FL.BUD) { zaslonieta = true; break; } }
+    if (zaslonieta) continue;
     const h = H(b.o.cx, b.o.cz, 90), h2 = H(b.o.cz, b.o.cx, 91);
     const sL = s0 - 2 - h * 3, sR = s1 + 4 + h2 * 3, tyl = n1 + 8 + h * 14;
     const P = (s: number, nn: number): P2 => [pr.px + tx * s + nx * nn, pr.pz + tz * s + nz * nn];
@@ -311,14 +316,14 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
     // brama (4 m) i furtka (1,1 m) od strony podjazdu
     const bramaS = s1 + 0.5 + h2 * 1.5; // podjazd z boku domu
     const zywo = b.styl === "nowy" && h < 0.35;
-    if (zywo) zywoploty.push({ p: [P(sL, front), P(bramaS - 1.5, front)], h: 1.8 + h2 * 0.8, gr: 0.9, kolor: "#2f5a32" });
+    if (zywo) zywoploty.push({ p: [P(sL, front), P(bramaS - 1.5, front)], h: 1.8 + h2 * 0.8, gr: 0.9, kolor: "#3d6a36" });
     else ploty.push({ ...plot, p: [P(sL, front), P(bramaS - 1.6, front)] });
     ploty.push({ ...plot, p: [P(bramaS - 0.5, front), P(bramaS, front)] }); // słupek furtki
     ploty.push({ ...plot, p: [P(bramaS + 4, front), P(sR, front)] });
     // boki (do pierwszej przeszkody)
     for (const sb of [sL, sR]) {
       let kon = front; for (let nn = front + 1; nn <= tyl; nn += 1) { const [x, z] = P(sb, nn); if (S.get(x, z) & (FL.BUD | FL.DROGA | FL.WODA)) break; kon = nn; }
-      if (kon - front > 3) { if (b.styl === "nowy" && h2 < 0.5) zywoploty.push({ p: [P(sb, front + 0.6), P(sb, kon)], h: 2 + h * 0.6, gr: 0.8, kolor: "#2f5a32" }); else ploty.push({ ...plot, styl: st === "mur" ? "panel" : st === "przesla" && h < 0.5 ? "siatka" : st, kolor: st === "przesla" && h < 0.5 ? "#4f6b52" : kol, slupki: undefined, p: [P(sb, front), P(sb, kon)] }); }
+      if (kon - front > 3) { if (b.styl === "nowy" && h2 < 0.5) zywoploty.push({ p: [P(sb, front + 0.6), P(sb, kon)], h: 2 + h * 0.6, gr: 0.8, kolor: "#3d6a36" }); else ploty.push({ ...plot, styl: st === "mur" ? "panel" : st === "przesla" && h < 0.5 ? "siatka" : st, kolor: st === "przesla" && h < 0.5 ? "#4f6b52" : kol, slupki: undefined, p: [P(sb, front), P(sb, kon)] }); }
     }
     if (!wies && h < 0.5) ploty.push({ ...plot, styl: "siatka", kolor: "#4f6b52", slupki: undefined, podmurowka: false, p: [P(sL, tyl), P(sR, tyl)] });
     // podjazd z kostki do garażu/domu, auto na podjeździe

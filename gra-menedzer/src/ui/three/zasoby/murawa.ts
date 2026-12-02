@@ -24,10 +24,10 @@ export interface OpcjeMurawy {
 /** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). */
 const POZIOMY = [
   // kolor darni (sRGB), połysk pasów, zeschnięcie, plamistość, mnożnik łysin, koniczyna/chwasty, krzywizna linii, wytarcie farby
-  { kol: "#2f6a24", sheen: 0.16, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
-  { kol: "#326b26", sheen: 0.15, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
-  { kol: "#376e28", sheen: 0.13, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
-  { kol: "#3a6f2a", sheen: 0.12, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
+  { kol: "#2d6523", sheen: 0.13, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
+  { kol: "#306625", sheen: 0.12, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
+  { kol: "#356a27", sheen: 0.11, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
+  { kol: "#386b29", sheen: 0.1, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
   { kol: "#3f712c", sheen: 0.1, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
   { kol: "#44722e", sheen: 0.08, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
   { kol: "#4a7330", sheen: 0.06, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
@@ -183,12 +183,15 @@ float mLysa = lysa, mWoda = woda, mFarba = farba, mSnieg = snieg, mSzr = szr;
 vec3 mTN = tN;
 `)
       .replace("#include <roughnessmap_fragment>", /* glsl */ `#include <roughnessmap_fragment>
-roughnessFactor = mix(0.82, 0.95, mLysa);
-roughnessFactor = mix(roughnessFactor, mix(0.58, 0.45, mLysa), uMokro * (1.0 - mSnieg)); // mokro: połysk źdźbeł, błoto lśni
+roughnessFactor = mix(0.9, 0.96, mLysa);
+roughnessFactor = mix(roughnessFactor, mix(0.78, 0.55, mLysa), uMokro * (1.0 - mSnieg)); // mokro: lekki połysk (bez „srebrzenia” pod reflektorami) // mokro: połysk źdźbeł, błoto lśni
 roughnessFactor = mix(roughnessFactor, 0.62, mFarba);
 roughnessFactor = mix(roughnessFactor, 0.92, max(mSzr, mSnieg));
 if (uSztuczna > 0.5) roughnessFactor = mix(0.6, 0.35, uMokro);
 roughnessFactor = mix(roughnessFactor, 0.04, mWoda);`)
+      // odbicie zwierciadlane darni: źdźbła zasłaniają się nawzajem (mikrocienie) — słabsze niż gładkiej powierzchni;
+      // pełne tylko w kałużach (bez tego mokra murawa pod reflektorami/słońcem nisko świeci białą plamą)
+      .replace("#include <lights_fragment_begin>", "material.specularColor *= mix(mix(0.22, 0.5, mLysa), 1.0, mWoda) * (1.0 - 0.3 * uMokro * (1.0 - mWoda));\n#include <lights_fragment_begin>")
       .replace("#include <normal_fragment_maps>", /* glsl */ `#include <normal_fragment_maps>
 {
   vec3 nG = mTN; vec3 nZ = texture2D(uZN, pp / 0.95).xyz * 2.0 - 1.0;

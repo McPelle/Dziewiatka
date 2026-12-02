@@ -21,7 +21,7 @@ export function kluczHerbu(klub: Pick<Klub, "nazwa" | "herb">): string | undefin
   return k && HERBY[k] ? k : undefined;
 }
 
-export function Herb({ klub, rozmiar = 28 }: { klub: Klub; rozmiar?: number }) {
+export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?: number; /** na stroju: bez jasnej poświaty (na webie rysowała się jako szary kwadrat) */ bezPoswiaty?: boolean }) {
   if (klub.herbWlasny) // własny herb gracza (wgrany plik)
     return (
       <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }}>
@@ -33,7 +33,7 @@ export function Herb({ klub, rozmiar = 28 }: { klub: Klub; rozmiar?: number }) {
   if (zrodlo) {
     // Herb bez tła (wycięty, przezroczysty) — delikatna jasna poświata dla czytelności na ciemnym tle, bez pudełka.
     return (
-      <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center", shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }}>
+      <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
         <Image source={zrodlo} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
       </View>
     );

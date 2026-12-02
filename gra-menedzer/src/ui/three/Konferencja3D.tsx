@@ -54,8 +54,9 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
   const zdarzenia = useRef({ pytanie: nrPytania, odpowiedz: nrOdpowiedzi });
   zdarzenia.current.pytanie = nrPytania; zdarzenia.current.odpowiedz = nrOdpowiedzi;
   // postacie z Blendera (trener, rzecznik, dziennikarze — cywile); gdy model się nie wczyta — postacie proceduralne
-  const [model, setModel] = useState(modeleGotowe());
-  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
+  // 0 — czekamy, 1 — po 5 s postacie zastępcze, 2 — modele gotowe (scena przebudowuje się z postaciami z DNA, jak na portrecie)
+  const [model, setModel] = useState(modeleGotowe() ? 2 : 0);
+  useEffect(() => { if (model === 2) return; let ok = true; const t = setTimeout(() => ok && setModel((m) => Math.max(m, 1)), 5000); ladujModele().then((g) => { if (ok) setModel(g ? 2 : 1); }, () => { if (ok) setModel(1); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;

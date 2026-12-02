@@ -37,6 +37,20 @@ export const WSPOLNE: Gramatyka = {
   wSobote: ["w sobotę", "w weekend", "w najbliższym meczu", "w następnej kolejce"],
   // ——— reakcje uniwersalne ———
   tak: ["Tak jest.", "Jasne.", "Rozumiem.", "Dobra.", "Okej.", "Przyjąłem."],
+  krotkaZgoda: ["[Jasne|Okej|Dobra|No dobra|Rozumiem|Przyjąłem|Zrobi się|Jasna sprawa|Niech będzie|W porządku][.|, {zwrot}.|. #dopowiedzZgody#|, {zwrot}. #dopowiedzZgody#]"],
+  dopowiedzZgody: ["Będzie zrobione.", "Nie ma sprawy.", "Załatwione.", "Zapamiętam.", "Ogarnę to.", "Ma pan to jak w banku.", "Słowo.", "Nie zawiodę.", "Zobaczy pan.", "Dam radę."],
+  krotkiChlod: ["[Mhm.|No.|Okej.|Jasne.|Aha.|Rozumiem.|Niech będzie.|Skoro pan tak mówi.|Jak pan uważa.|Dobra, dobra.|No trudno.|Hm.][| #chlodDopowiedz#]"],
+  chlodDopowiedz: ["Zobaczymy.", "Przemyślę to.", "Nie powiem, że mi się to podoba.", "Muszę to przetrawić.", "Pogadamy jeszcze.", "Ale zapamiętam.", ""],
+  krotkiZal: ["[Szkoda.|No cóż.|Trudno.|Ech.|Myślałem, że będzie inaczej.|Liczyłem na więcej.|No to pięknie.][| #chlodDopowiedz#]"],
+  bede: ["[Będę.|Będę wcześniej.|Jasne, będę.|Będę na pewno.|Będę — jak zawsze.|Postaram się być przed czasem.|Będę, spokojnie.|Jestem, jak zawsze.]"],
+  ogonFaktu: [
+    "[A w sobotę {nastRywal}, więc|W sobotę gramy {zNast}, a|Przed meczem {zNast}] [chcę mieć czystą głowę.|wolę to wyjaśnić teraz.|nie chcę tego w sobie nosić.]",
+    "[Jesteśmy na {pozycjaMs} miejscu, |Tabela jest, jaka jest — {pozycjaM} miejsce, ][każdy punkt się liczy.|każdy to czuje.|szatnia to widzi.]",
+    "[Po tym {ostWynik} {zOst}|Od meczu {zOst}] [coś we mnie siedzi.|ciągle o tym myślę.|chodzę jak struty.]",
+    "[Mówię to, bo mi zależy na {klubC}.|Mówię, bo gram tu nie dla pieniędzy.|Nie chcę, żeby pan pomyślał, że marudzę.]",
+  ],
+  ogonReakcji: ["", "", "", "[Serio.|Naprawdę.|Słowo.]", "[Zobaczy pan w sobotę.|Na {nastRywalB} będę gotowy.|Pokażę to na boisku.]", "[Chłopakom też to powiem.|Dobrze, że pan to powiedział wprost.]"],
+  detalOtoczenia: ["", "", "{poraOpis}", "[Z oddali słychać|Gdzieś obok słychać|Zza ściany dochodzi] [gwizdek trenera juniorów|dudnienie piłki o bandę|szum kosiarki|czyjś śmiech|stukot korków o beton|radio z bufetu]."],
   dzieki: ["Dzięki.", "Dziękuję.", "Dzięki, naprawdę.", "Doceniam.", "Dzięki, to dużo znaczy."],
 };
 
@@ -171,14 +185,14 @@ export const SMALLTALK: Gramatyka = {
 
 export type TypZamkniecia = "uscisk" | "logistyka" | "zart" | "cisza" | "trzask" | "przerwanie" | "podziekowanie" | "przypomnienie" | "telefon";
 export const ZAMKNIECIA: Record<TypZamkniecia, { npc?: string[]; trener?: string[]; narracja?: string[]; nastroj: "plus" | "minus" | "oba" }> = {
-  uscisk: { nastroj: "plus", npc: ["[Dobra, {zwrot}.|Dzięki, {zwrot}.|To lecę.|No to tyle.] {doZobaczenia}"], narracja: ["(podaje rękę [mocno|krótko, po męsku|i przytrzymuje chwilę dłużej])", "(wstaje, [przybija piątkę|ściska dłoń|kiwa głową])"] },
+  uscisk: { nastroj: "plus", npc: ["[Dobra, {zwrot}.|Dzięki, {zwrot}.|To lecę.|No to tyle.|To ja nie przeszkadzam.|Dobra, uciekam.] {doZobaczenia}"], narracja: ["(podaje rękę [mocno|krótko, po męsku|i przytrzymuje chwilę dłużej])", "(wstaje, [przybija piątkę|ściska dłoń|kiwa głową])"] },
   logistyka: { nastroj: "oba", trener: ["[Dobra.|Okej.] [Jutro trening o {godzina}, nie spóźnij się.|Widzimy się jutro o {godzina}.|Odprawa w czwartek o {godzina}.]"], npc: ["[Będę.|Jasne.|Będę wcześniej.]"] },
   zart: { nastroj: "plus", npc: ["[I niech pan nie mówi chłopakom, że byłem na dywaniku!|To ja lecę, zanim mnie pan zapisze na dodatkowe biegi.|Dobra, uciekam, zanim pan zmieni zdanie.|To ja spadam, bo jeszcze mnie pan wystawi na bramkę.]"], trener: ["[Spadaj już.|Zmykaj.|Leć, leć.] [Haha.|(śmiech)|]"] },
   cisza: { nastroj: "minus", narracja: ["(wychodzi bez słowa)", "(długa cisza; kiwa głową i wychodzi)", "(wstaje powoli, nie patrzy w oczy)", "(zamyka za sobą drzwi — cicho, za cicho)"] },
   trzask: { nastroj: "minus", npc: ["[Dobra.|Jasne.|No to wszystko jasne.]"], narracja: ["(trzaska drzwiami)", "(wychodzi szybkim krokiem; drzwi odbijają się od framugi)", "(kopie w kosz na śmieci przy wyjściu)"] },
   przerwanie: { nastroj: "oba", narracja: ["#przerywacz#"] },
-  podziekowanie: { nastroj: "plus", npc: ["[Dziękuję za rozmowę, {zwrot}.|Dzięki, że pan znalazł czas.|Dobrze, że pogadaliśmy.] [Naprawdę.|To dla mnie ważne.|]"] },
-  przypomnienie: { nastroj: "oba", trener: ["[I jeszcze jedno, {zdrob}:|Aha, {zdrob}:|Pamiętaj:] [od jutra zero spóźnień.|głowa do góry.|telefon w szatni wyciszony.|rozciąganie po treningu, nie zapominaj.]"], npc: ["[Pamiętam.|Jasne.|Zapisane.]"] },
+  podziekowanie: { nastroj: "plus", npc: ["[Dziękuję za rozmowę, {zwrot}.|Dzięki, że pan znalazł czas.|Dobrze, że pogadaliśmy.|Dzięki, że pan wysłuchał.|Potrzebowałem tej rozmowy.] [Naprawdę.|To dla mnie ważne.|Lżej mi.|Serio.|]"] },
+  przypomnienie: { nastroj: "oba", trener: ["[I jeszcze jedno, {zdrob}:|Aha, {zdrob}:|Pamiętaj:|Zanim wyjdziesz:] [od jutra zero spóźnień.|głowa do góry.|telefon w szatni wyciszony.|rozciąganie po treningu, nie zapominaj.|wyśpij się przed sobotą.|lód na łydki po treningu.|zero fast foodów do soboty.|pogadaj z kapitanem, on ci pomoże.]"], npc: ["#krotkaZgoda#"] },
   telefon: { nastroj: "oba", npc: ["[Dobra, to nie zabieram czasu.|To do usłyszenia.|Okej, trzymam kciuki za sobotę.] [Na razie!|Do widzenia.|Cześć.]"], narracja: ["(rozłącza się)", "(sygnał przerwanego połączenia)"] },
 };
 export const PRZERYWACZE: Gramatyka = {

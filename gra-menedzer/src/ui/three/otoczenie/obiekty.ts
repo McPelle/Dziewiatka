@@ -28,7 +28,7 @@ export function zywoplotDoBryl(z: Zywoplot, B: Bryly) {
   for (let i = 0; i < z.p.length - 1; i++) {
     const a = z.p[i], b = z.p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.3));
     for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, h = z.h * (0.92 + hp(a[0] + k, a[1], 5) * 0.16), kk = K(z.kolor).clone().multiplyScalar(0.9 + hp(a[1], a[0] + k, 6) * 0.2);
-      B.belka([a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1], 0, h, z.gr, kk); }
+      B.belka([a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1], 0, h, z.gr, kk, [14.5, 1, 1, 0]); }
   }
 }
 

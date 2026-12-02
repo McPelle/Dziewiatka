@@ -54,7 +54,7 @@ export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
   const mz = new Uint8Array(maska); for (let i = 0; i < MN; i++) for (let j = 0; j < MN; j++) if (maska[j * MN + i]) for (let di = -3; di <= 3; di++) for (let dj = -3; dj <= 3; dj++) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < MN && b < MN && di * di + dj * dj <= 10) mz[b * MN + a] = 1; }
   for (const t of pl.drzewa) if (t.g !== "sosna" && t.g !== "swierk" && t.g !== "tuja") { const a = Math.floor((t.x + 300) / 5), b = Math.floor((t.z + 300) / 5); if (a >= 0 && b >= 0 && a < 120 && b < 120) drz[b * 120 + a] = Math.min(255, drz[b * 120 + a] + 1); }
   const trawa = C(w.trawa), las = C(w.pora === "zima" ? "#5a5a44" : w.pora === "jesien" ? "#5f5530" : "#3f5530"), przem = C("#8a877c"), bialy = C("#eef2f5"), bloto = C("#5a4630"), lisc = C("#b0702a");
-  const laka = C(w.miesiac >= 6 && w.miesiac <= 8 ? "#8a9a4a" : w.trawa), miedza = C(w.miesiac >= 6 && w.miesiac <= 9 ? "#a8a868" : "#7d8457"), warzywnik = C(w.miesiac >= 6 && w.miesiac <= 8 ? "#5a8a3a" : "#6e5338");
+  const laka = C(w.miesiac >= 6 && w.miesiac <= 8 ? "#8a9a4a" : w.trawa), miedza = C(w.miesiac >= 6 && w.miesiac <= 9 ? "#a8a868" : "#7d8457");
   const tmp = new THREE.Color();
   const poleW = { w: 0, i: 0 };
   const kolor = (x: number, z: number, out: THREE.Color) => {
@@ -72,7 +72,7 @@ export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
       if (pi >= 0 && !pl.pola[pi].wiel && mz[Math.floor((z + 300) / 10) * MN + Math.floor((x + 300) / 10)]) out.copy(trawa);
       if (w.bloto > 0.3 && (out.r > out.g)) out.lerp(bloto, w.bloto * 0.35);
     } else if (f & FL.ZIELEN) out.copy(trawa).offsetHSL(0, 0.03, 0.02);
-    else if (f & (FL.MIESZK | FL.PODWORKO)) { out.copy(trawa); if (hp(Math.floor(x / 6), Math.floor(z / 6), Z + 2) < 0.1) out.copy(warzywnik); }
+    else if (f & (FL.MIESZK | FL.PODWORKO)) out.copy(trawa).offsetHSL(0, -0.02, 0.01);
     else out.copy(trawa);
     out.offsetHSL((hn - 0.5) * 0.015, 0, (hn - 0.5) * 0.05);
     if (w.opadle > 0) { const d = drz[Math.floor((z + 300) / 5) * 120 + Math.floor((x + 300) / 5)]; if (d) out.lerp(tmp.copy(lisc).offsetHSL((hn - 0.5) * 0.06, 0, 0), Math.min(0.65, d * 0.25) * w.opadle); }

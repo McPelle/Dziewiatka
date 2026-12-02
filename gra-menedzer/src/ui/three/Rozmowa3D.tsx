@@ -21,8 +21,9 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
   const host = useRef<any>(null);
   const stan = useRef({ emocja, mowi, mina }); stan.current = { emocja, mowi, mina };
   // postacie z Blendera; gdy model się nie wczyta w kilka sekund — postacie proceduralne
-  const [model, setModel] = useState(modeleGotowe());
-  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
+  // 0 — czekamy, 1 — po 5 s postacie zastępcze, 2 — modele gotowe (scena przebudowuje się z postaciami z DNA, jak na portrecie)
+  const [model, setModel] = useState(modeleGotowe() ? 2 : 0);
+  useEffect(() => { if (model === 2) return; let ok = true; const t = setTimeout(() => ok && setModel((m) => Math.max(m, 1)), 5000); ladujModele().then((g) => { if (ok) setModel(g ? 2 : 1); }, () => { if (ok) setModel(1); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;
@@ -38,9 +39,10 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x2a2520);
     const kity0 = kity(klub); const kit = z.poz === "BR" ? kity0.bramkarz[0] : kity0.pole[0];
-    scena.add(new THREE.HemisphereLight(0xfff4e6, 0x3a2f25, 0.8));
-    const okno = new THREE.DirectionalLight(0xfff2dd, 1.3); okno.position.set(-4, 4, 1); okno.castShadow = true; okno.shadow.mapSize.set(1024, 1024); okno.shadow.camera.near = 0.5; okno.shadow.camera.far = 12; Object.assign(okno.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); scena.add(okno);
-    const lampa = new THREE.PointLight(0xffd9a0, 1.5, 6); lampa.position.set(0.8, 2.1, 0.2); scena.add(lampa);
+    // światło neutralne (dzienne z okna + lampa o ciepłej, ale nie pomarańczowej barwie) — karnacja jak na portrecie, bez czerwonego zafarbu
+    scena.add(new THREE.HemisphereLight(0xf6f4f0, 0x4a4540, 0.9));
+    const okno = new THREE.DirectionalLight(0xf4f6ff, 1.35); okno.position.set(-4, 4, 1); okno.castShadow = true; okno.shadow.mapSize.set(1024, 1024); okno.shadow.camera.near = 0.5; okno.shadow.camera.far = 12; Object.assign(okno.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); scena.add(okno);
+    const lampa = new THREE.PointLight(0xffead2, 1.2, 6); lampa.position.set(0.8, 2.1, 0.2); scena.add(lampa);
     const drewno = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.55 });
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.85 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
     const sciana = (w: number, x: number, z: number, ry: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.2), new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 1 })); m.position.set(x, 1.6, z); m.rotation.y = ry; scena.add(m); };

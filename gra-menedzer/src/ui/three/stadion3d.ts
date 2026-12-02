@@ -546,9 +546,9 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         const pf: number[] = [], ileF = Math.min(28, Math.max(3, Math.round(n * 0.06)));
         for (let k = 0; k < ileF; k++) { const b = Math.floor(r() * n); pf.push(baza[b * 3] + (r() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
         let yMin = Infinity; for (let i = 0; i < n; i++) yMin = Math.min(yMin, baza[i * 3 + 1]);
-        const rzad = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3 + 1] < yMin + 0.3).sort((a, b) => baza[a * 3 + 2] - baza[b * 3 + 2]);
-        const pp: number[] = [], ob: number[] = []; let ostZ = -1e9;
-        for (const i of rzad) { const zz = baza[i * 3 + 2]; if (zz - ostZ < 3.4 || ob.length >= 8) continue; ostZ = zz; const kier = Math.sign(-baza[i * 3]) || 1; pp.push(baza[i * 3] + kier * 0.85, baza[i * 3 + 1] - 0.55, zz); ob.push(kier * Math.PI / 2); }
+        const rzad = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3 + 1] < yMin + 0.3).sort((a, b) => Math.abs(baza[a * 3 + 2]) - Math.abs(baza[b * 3 + 2])); // od środka trybuny
+        const pp: number[] = [], ob: number[] = [], zajete: number[] = [];
+        for (const i of rzad) { const zz = baza[i * 3 + 2]; if (zajete.some((q) => Math.abs(q - zz) < 3.4) || ob.length >= 6) continue; zajete.push(zz); const kier = Math.sign(-baza[i * 3]) || 1; pp.push(baza[i * 3] + kier * 0.85, baza[i * 3 + 1] - 0.55, zz); ob.push(kier * Math.PI / 2); }
         for (const rk of [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) }), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
           const im2 = rk.obiekt, nn = im2.count;
           if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; }; // trybuna przy kamerze schowana

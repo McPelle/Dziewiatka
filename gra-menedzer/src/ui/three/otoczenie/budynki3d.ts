@@ -87,6 +87,33 @@ export function zbudujBudynek(B: Bryly, b: Budynek, detal: boolean, poludnie: P2
     for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length]; B.sciana(a, c, ht, ht + at, kS); B.sciana(c, a, ht, ht + at, K(sciemnij(b.sciana, 0.8))); }
     B.plaski(p, ht + 0.05, kD);
   }
+  // wieże (charakterystyczne z daleka — w obu poziomach LOD)
+  // kościół: wieża od strony ulicy, hełm barokowy albo iglica, krzyż
+  if (b.rodzaj === "kosciol") {
+    let sx = 1; if (b.front) sx = b.front[0] * o.ux + b.front[1] * o.uz >= 0 ? 1 : -1;
+    const tw = Math.min(Math.max(o.W * 0.5, 4), 7.5), dl = o.L / 2 + tw * 0.25, tx = o.cx + o.ux * sx * dl, tz = o.cz + o.uz * sx * dl;
+    const H = ht + Math.min(o.W, 18) * b.nach * 0.5 + 7 + h(70) * 8, rot = -Math.atan2(o.uz, o.ux);
+    B.box(tx, 0, tz, tw, H, tw, rot, kS, [FAS.kosciol + (z % 997) / 1000, tw, H + 1.2, 1]);
+    B.box(tx, H, tz, tw + 0.4, 0.35, tw + 0.4, rot, K(sciemnij(b.sciana, 0.9)));
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const wx = o.ux * dx - o.uz * dz, wz = o.uz * dx + o.ux * dz; B.box(tx + wx * (tw / 2 + 0.02), H - 3.4, tz + wz * (tw / 2 + 0.02), 1.0, 2.2, 0.06, -Math.atan2(wz, wx) + Math.PI / 2, K("#2a2622")); }
+    let top: number;
+    if (h(71) < 0.5) { // iglica (neogotyk)
+      const hs = 8 + h(72) * 8; B.walec(tx, H + 0.35, tz, tw * 0.72, 0.05, hs, 4, kD, false); top = H + 0.35 + hs;
+    } else { // hełm barokowy
+      let y = H + 0.35; const r = tw * 0.62;
+      B.walec(tx, y, tz, r, r * 0.95, 1.2, 8, kD, false); y += 1.2; B.walec(tx, y, tz, r * 0.95, r * 0.25, 2.4, 8, kD, false); y += 2.4;
+      B.walec(tx, y, tz, r * 0.3, r * 0.3, 1.4, 8, K(sciemnij(b.sciana, 0.95))); y += 1.4; B.walec(tx, y, tz, r * 0.45, r * 0.1, 0.8, 8, kD, false); y += 0.8;
+      B.walec(tx, y, tz, r * 0.22, 0.0, 2.6, 8, kD, false); top = y + 2.6;
+    }
+    const kK = K("#c9a640"); B.box(tx, top - 0.1, tz, 0.12, 2.2, 0.12, rot, kK); B.box(tx, top + 1.3, tz, 1.1, 0.12, 0.12, rot, kK);
+    if (kalenica) { const t = sx > 0 ? 0.15 : 0.85; const x = kalenica.a[0] + (kalenica.b[0] - kalenica.a[0]) * t, zz = kalenica.a[2] + (kalenica.b[2] - kalenica.a[2]) * t; B.walec(x, kalenica.a[1] - 0.2, zz, 0.7, 0.7, 1.8, 6, K("#e8e4da")); B.walec(x, kalenica.a[1] + 1.6, zz, 0.8, 0.0, 2.2, 6, kD, false); }
+  }
+  // remiza: wieża do suszenia węży, syrena, tablica
+  if (b.rodzaj === "remiza") {
+    const sx = h(80) < 0.5 ? 1 : -1, tx = o.cx + o.ux * sx * (o.L / 2 + 1.6), tz = o.cz + o.uz * sx * (o.L / 2 + 1.6), H = ht + 5.5 + h(81) * 3, rot = -Math.atan2(o.uz, o.ux);
+    B.box(tx, 0, tz, 3.2, H, 3.2, rot, kS, [FAS.dom + 0.1, 3.2, 3.6, 1]); B.walec(tx, H, tz, 2.5, 0.05, 1.8, 4, kD, false);
+    if (kalenica) { const x = (kalenica.a[0] + kalenica.b[0]) / 2, zz = (kalenica.a[2] + kalenica.b[2]) / 2; B.box(x, kalenica.a[1], zz, 0.1, 1.2, 0.1, 0, K("#888")); B.walec(x, kalenica.a[1] + 1.2, zz, 0.35, 0.35, 0.4, 8, K("#9a9da0")); }
+  }
   if (!detal) return;
   // ——— detale ———
   const fr = iFront >= 0 ? { a: p[iFront], c: p[(iFront + 1) % p.length] } : null;
@@ -140,32 +167,6 @@ export function zbudujBudynek(B: Bryly, b: Budynek, detal: boolean, poludnie: P2
     if (b.sat) for (let i = 0; i < 6; i++) { const e = Math.floor(h(40 + i) * p.length), a = p[e], c = p[(e + 1) % p.length], t = 0.1 + h(50 + i) * 0.8, l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l < 5) continue; const nx = (c[1] - a[1]) / l, nz = -(c[0] - a[0]) / l; B.box(a[0] + (c[0] - a[0]) * t + nx * 0.3, 3 + Math.floor(h(60 + i) * (pietra - 1)) * b.pietro, a[1] + (c[1] - a[1]) * t + nz * 0.3, 0.6, 0.6, 0.1, -Math.atan2(c[1] - a[1], c[0] - a[0]), K("#dcdcd8")); }
   }
   if (b.rodzaj === "kamienica") for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l < 3) continue; const nx = (c[1] - a[1]) / l * 0.15, nz = -(c[0] - a[0]) / l * 0.15; B.belka([a[0] + nx, a[1] + nz], [c[0] + nx, c[1] + nz], ht - 0.35, 0.3, 0.32, K(sciemnij(b.sciana, 1.1))); B.belka([a[0] + nx, a[1] + nz], [c[0] + nx, c[1] + nz], b.pietro - 0.15, 0.18, 0.25, K(sciemnij(b.sciana, 1.08))); }
-  // kościół: wieża od strony ulicy, hełm barokowy albo iglica, krzyż
-  if (b.rodzaj === "kosciol") {
-    let sx = 1; if (b.front) sx = b.front[0] * o.ux + b.front[1] * o.uz >= 0 ? 1 : -1;
-    const tw = Math.min(Math.max(o.W * 0.5, 4), 7.5), dl = o.L / 2 + tw * 0.25, tx = o.cx + o.ux * sx * dl, tz = o.cz + o.uz * sx * dl;
-    const H = ht + Math.min(o.W, 18) * b.nach * 0.5 + 7 + h(70) * 8, rot = -Math.atan2(o.uz, o.ux);
-    B.box(tx, 0, tz, tw, H, tw, rot, kS, [FAS.kosciol + (z % 997) / 1000, tw, H + 1.2, 1]);
-    B.box(tx, H, tz, tw + 0.4, 0.35, tw + 0.4, rot, K(sciemnij(b.sciana, 0.9)));
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const wx = o.ux * dx - o.uz * dz, wz = o.uz * dx + o.ux * dz; B.box(tx + wx * (tw / 2 + 0.02), H - 3.4, tz + wz * (tw / 2 + 0.02), 1.0, 2.2, 0.06, -Math.atan2(wz, wx) + Math.PI / 2, K("#2a2622")); }
-    let top: number;
-    if (h(71) < 0.5) { // iglica (neogotyk)
-      const hs = 8 + h(72) * 8; B.walec(tx, H + 0.35, tz, tw * 0.72, 0.05, hs, 4, kD, false); top = H + 0.35 + hs;
-    } else { // hełm barokowy
-      let y = H + 0.35; const r = tw * 0.62;
-      B.walec(tx, y, tz, r, r * 0.95, 1.2, 8, kD, false); y += 1.2; B.walec(tx, y, tz, r * 0.95, r * 0.25, 2.4, 8, kD, false); y += 2.4;
-      B.walec(tx, y, tz, r * 0.3, r * 0.3, 1.4, 8, K(sciemnij(b.sciana, 0.95))); y += 1.4; B.walec(tx, y, tz, r * 0.45, r * 0.1, 0.8, 8, kD, false); y += 0.8;
-      B.walec(tx, y, tz, r * 0.22, 0.0, 2.6, 8, kD, false); top = y + 2.6;
-    }
-    const kK = K("#c9a640"); B.box(tx, top - 0.1, tz, 0.12, 2.2, 0.12, rot, kK); B.box(tx, top + 1.3, tz, 1.1, 0.12, 0.12, rot, kK);
-    if (kalenica) { const t = sx > 0 ? 0.15 : 0.85; const x = kalenica.a[0] + (kalenica.b[0] - kalenica.a[0]) * t, zz = kalenica.a[2] + (kalenica.b[2] - kalenica.a[2]) * t; B.walec(x, kalenica.a[1] - 0.2, zz, 0.7, 0.7, 1.8, 6, K("#e8e4da")); B.walec(x, kalenica.a[1] + 1.6, zz, 0.8, 0.0, 2.2, 6, kD, false); }
-  }
-  // remiza: wieża do suszenia węży, syrena, tablica
-  if (b.rodzaj === "remiza") {
-    const sx = h(80) < 0.5 ? 1 : -1, tx = o.cx + o.ux * sx * (o.L / 2 + 1.6), tz = o.cz + o.uz * sx * (o.L / 2 + 1.6), H = ht + 5.5 + h(81) * 3, rot = -Math.atan2(o.uz, o.ux);
-    B.box(tx, 0, tz, 3.2, H, 3.2, rot, kS, [FAS.dom + 0.1, 3.2, 3.6, 1]); B.walec(tx, H, tz, 2.5, 0.05, 1.8, 4, kD, false);
-    if (kalenica) { const x = (kalenica.a[0] + kalenica.b[0]) / 2, zz = (kalenica.a[2] + kalenica.b[2]) / 2; B.box(x, kalenica.a[1], zz, 0.1, 1.2, 0.1, 0, K("#888")); B.walec(x, kalenica.a[1] + 1.2, zz, 0.35, 0.35, 0.4, 8, K("#9a9da0")); }
-  }
   // szyldy
   if (b.szyld && szyldy && fr) {
     const l = Math.hypot(fr.c[0] - fr.a[0], fr.c[1] - fr.a[1]); if (l < 3) return;

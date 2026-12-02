@@ -89,7 +89,7 @@ function newsyLigi(s: StanGry, st: StanRezysera, liga: Liga, pref: string, r: Rn
 
 function pozaboiskowe(s: StanGry, k: Klub, pref: string, r: Rng, lid: string): News {
   const organ = k.poziom <= 4 ? "PZPN" : zpnGracza(s).skrot;
-  const rodzaj = r.wazone(["licencja", "wlasciciel", "kara", "stadion"] as const, (x) => (x === "licencja" ? (k.poziom <= 5 ? 2 : 0.3) : x === "kara" ? (k.kasa < 0 ? 2 : 0.3) : x === "stadion" ? 0.8 : 1)) ?? "wlasciciel";
+  const rodzaj = r.wazone(["licencja", "wlasciciel", "kara", "stadion"] as const, (x) => (x === "licencja" ? (k.poziom <= 5 ? 2 : 0) : x === "kara" ? (k.kasa < 0 ? 2 : 0.3) : x === "stadion" ? (k.poziom <= 5 ? 0.8 : 0) : 1)) ?? "wlasciciel";
   const klucz = `poza|${lid}|${k.id}|${rodzaj}|${s.sezon}`;
   if (rodzaj === "licencja") return { waga: 2, klucz, tekst: `📑 ${pref}: Komisja ds. Licencji ${organ} przyznała ${k.nazwa} licencję z nadzorem finansowym — klub musi co kwartał przedstawiać zaświadczenia o braku zaległości.` };
   if (rodzaj === "kara") return { waga: 2.4, klucz, tekst: `⚖️ ${pref}: ${k.nazwa} ukarany odjęciem punktu za nieuregulowane zobowiązania wobec zawodników (decyzja Komisji Dyscyplinarnej ${organ}).`, po: () => { k.karaPunktowa = (k.karaPunktowa ?? 0) + 1; } };

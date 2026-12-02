@@ -252,7 +252,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
     if (o.stopOferta && s.oferty.length > of0) { w.powod = "💰 Nowa oferta za Twojego zawodnika — sprawdź Transfery."; break; }
     if (o.stopOferta && (s.ofertyTrenera ?? []).length > ot0) { w.powod = "📞 Oferta pracy dla Ciebie od innego klubu."; break; }
     if (o.stopNegocjacje && czekajace() > n0) { w.powod = "✉️ Negocjacje czekają na Twoją decyzję."; break; }
-    if (o.stopNegocjacje && decyzjeRezysera(s).length > dec0) { w.powod = `📌 ${decyzjeRezysera(s).at(-1)?.decyzja.tytul ?? "Sprawa"} — czeka na Twoją decyzję (pulpit).`; break; }
+    if (o.stopNegocjacje && decyzjeRezysera(s).length > dec0) { w.powod = `📌 ${decyzjeRezysera(s).at(-1)?.decyzja.tytul ?? "Sprawa"} — czeka na Twoją decyzję (karta „Do decyzji” w zakładce Klub).`; break; }
     if (o.stopOkres && okres0 !== !!s.okres) { w.powod = s.okres ? "❄️ Przerwa w rozgrywkach — zaczyna się okres przygotowawczy." : "🏟 Koniec przygotowań — startują rozgrywki!"; break; }
     if (mecz && !o.mecze) break;
     void dzien;

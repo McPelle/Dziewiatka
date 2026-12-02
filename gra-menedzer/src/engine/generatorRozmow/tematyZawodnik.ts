@@ -113,7 +113,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "zartobliwy.przyjal": ["[Haha, dobre.|No, piwnica, jasne.] [Ale niech pan o mnie pamięta.|Dobra, rozumiem przekaz.]"],
       "zartobliwy.odrzucil": ["[Pan sobie jaja robi?|Bardzo śmieszne.|Ha. Ha.] [Ja tu o karierze mówię.|Nie przyszedłem na kabaret.]"],
       "wspierajacy.przeprosiny": ["[Dzięki, że pan to powiedział.|Doceniam, naprawdę.]"],
-      przyjal: ["[Dobra.|Okej.]"], chlodno: ["[Zobaczymy.|Mhm.]"], odrzucil: ["[No to wszystko jasne.|Rozumiem.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["[Zobaczymy.|Mhm.]"], odrzucil: ["[No to wszystko jasne.|Rozumiem.]"],
     },
     dopytanie: ["[Ale konkretnie, {zwrot}:|Czyli?|Dobra, ale konkret:] [zagram w sobotę z {nastRywalN} czy nie?|ile minut?|od pierwszej minuty czy na ostatnie pięć?]", "[Tylko niech mi pan powie wprost —|Ja potrzebuję wiedzieć:] [jestem w planach na rundę czy nie?|mam sens tu zostawać?]"],
     konkret: ["[Tak. W sobotę zagrasz.|Wejdziesz w drugiej połowie, na pewno.|Od pierwszej minuty — daję słowo.]"],
@@ -139,7 +139,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "stanowczy.przyjal": ["[Zgoda. Wezmę ich pod skrzydła.|Jasne, młodzi się ode mnie nauczą.|Okej, pilnuję tego.]"],
       "krytyczny.przyjal": ["[Dobrze, będę udowadniał co tydzień.|Fair.]"],
       "krytyczny.odrzucil": ["[Po tym wszystkim, co dałem drużynie?|Serio? Ja tu ciągnę wózek od miesięcy.]"],
-      przyjal: ["[Dobra.|Jasne.]"], chlodno: ["[Okej.]"], odrzucil: ["[Szkoda.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— młody ———
@@ -162,7 +162,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "stanowczy.przyjal": ["[Będę pierwszy na treningu.|Jasne! Od jutra.|Dobra, spróbuję czegoś nowego.]"],
       "krytyczny.przyjal": ["[Rozumiem, będę cierpliwy.|Okej… będę słuchał.]"],
       "krytyczny.odrzucil": ["[Myślałem, że dostanę więcej szans…|Aha. Okej.]"],
-      przyjal: ["[Dzięki!|Super.]"], chlodno: ["[Okej…]"], odrzucil: ["[No… dobra.]"],
+      przyjal: ["[Dzięki!|Super.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["[No… dobra.]"],
     },
   },
   // ——— weteran ———
@@ -183,7 +183,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "wspierajacy.przyjal": ["[Dziękuję. Pomogę młodym, ile się da.|To miłe. Jeszcze trochę pociągnę.]"],
       "stanowczy.przyjal": ["[Rozsądne, zgoda.|Okej, rozumiem.]"], "stanowczy.odrzucil": ["[Nie chcę być oszczędzany, chcę grać.|Oszczędzać to można prąd.]"],
       "zartobliwy.przyjal": ["[Haha… może kiedyś.|Juniorzy by mnie zjedli.]"], "zartobliwy.odrzucil": ["[Wysyła mnie pan na emeryturę?|Nie jestem jeszcze do odstawki.]"],
-      przyjal: ["[Dobra.]"], chlodno: ["[Mhm.]"], odrzucil: ["[No cóż.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— kontrakt ———
@@ -206,7 +206,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "obietnica.odrzucil": ["[Ostatnio też tak było.|Słowa, słowa…] [Agent mówi, żebym nie czekał.|Dam panu miesiąc.]"],
       "stanowczy.przyjal": ["[Rozumiem, pokażę się.|Okej, fair.]"], "stanowczy.chlodno": ["[Niepewność mnie męczy…|Czyli nic nie wiem.]"],
       "krytyczny.przyjal": ["[Szkoda, ale dziękuję za szczerość.|Przynajmniej wiem.]"], "krytyczny.odrzucil": ["[W takim razie szukam klubu.|Dobra. To idę do {zaint1D}.|Rozumiem. Agent się ucieszy.]"],
-      przyjal: ["[Dobra.]"], chlodno: ["[Okej…]"], odrzucil: ["[Rozumiem.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
     dopytanie: ["[A konkretnie?|Ale kiedy?|Na ile lat?] [Agent i tak zapyta o liczby.|Muszę coś powiedzieć rodzinie.]"],
     konkret: ["[Dwa lata i lepsze warunki. Do końca miesiąca.|Propozycja przed przerwą zimową, masz moje słowo.]"],
@@ -231,7 +231,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "obietnica.przyjal": ["[Dobrze, liczę na to.|Okej, poczekam.]"], "obietnica.odrzucil": ["[Przy nowej umowie, czyli nigdy.|Ech.]"],
       "krytyczny.przyjal": ["[Rozumiem sytuację klubu.|Trudno.]"], "krytyczny.odrzucil": ["[Inne kluby płacą więcej…|{zaint1} dałby mi dwa razy tyle.|To ja się rozejrzę.]"],
       "zartobliwy.odrzucil": ["[Ha, ha. Bardzo śmieszne.|Pan się śmieje, a ja rachunki płacę.]"],
-      przyjal: ["[Dobra.]"], chlodno: ["[Mhm.]"], odrzucil: ["[No to szkoda.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
     eskalacja: ["[Czyli dla innych są pieniądze, a dla mnie nie?!|Wie pan co? Ja tu nie gram charytatywnie!] [Wszyscy wiedzą, ile dostał nowy z transferu!|To ja się zastanowię, czy przyjeżdżać na treningi.]"],
   },
@@ -255,7 +255,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "obietnica.przyjal": ["[Dobrze, dam z siebie wszystko do końca sezonu.|Okej, do lata.]"],
       "stanowczy.przyjal": ["[Dziękuję za uczciwość.|Fair. Dzięki.]"],
       "grozba.przyjal": ["[…Dobrze.|Rozumiem.]"], "grozba.odrzucil": ["[To się źle skończy dla nas obu.|Zobaczymy, co powie agent.|Rezerwy? Proszę bardzo.]"],
-      przyjal: ["[Dobra.]"], chlodno: ["[Zobaczymy.]"], odrzucil: ["[Szkoda.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
     eskalacja: ["[Pan mi nie będzie groził!|To jest moja kariera, nie pańska!] [Pójdę do Izby, jak trzeba!|Mój agent zrobi z tego sprawę.]"],
   },
@@ -277,7 +277,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "wspierajacy.przyjal": ["[To dobrze słyszeć, skupiam się na grze.|Uff. Dzięki.]"],
       "stanowczy.przyjal": ["[Racja, nie czytam gazet.|Jasne, głowa na mecz.]"],
       "zartobliwy.odrzucil": ["[Czyli mogę zostać sprzedany w każdej chwili?|Śmieszne. Tylko że to moje życie.]"],
-      przyjal: ["[Okej.]"], chlodno: ["[Hm.]"], odrzucil: ["[Aha.]"],
+      przyjal: ["[Okej.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— kontuzja ———
@@ -298,7 +298,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "wspierajacy.przyjal": ["[Dzięki, nie będę się spieszył.|To dużo znaczy, {zwrot}.]"],
       "stanowczy.przyjal": ["[Zrobię, co w mojej mocy.|Okej, cisnę z fizjo.]"], "stanowczy.odrzucil": ["[Presja przy kontuzji to zły pomysł…|Myśli pan, że ja nie chcę wrócić?]"],
       "zartobliwy.przyjal": ["[Haha, to by mnie podbudowało!|Pączki? Fizjo pana zabije.]"],
-      przyjal: ["[Dzięki.]"], chlodno: ["[Mhm.]"], odrzucil: ["[Ech.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— kartki ———
@@ -319,7 +319,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "wspierajacy.przyjal": ["[Popracuję nad tym.|Dzięki, że pan rozumie.]"],
       "grozba.przyjal": ["[Zrozumiałem, nie powtórzy się.|Dobra. Gęba na kłódkę.]"], "grozba.odrzucil": ["[Kara? Za walkę dla drużyny?|Serio? Ja się biję za ten klub!]"],
       "krytyczny.przyjal": ["[Ma pan rację.|Przepraszam.]"], "krytyczny.odrzucil": ["[Nikt nie walczy tak jak ja…|Łatwo oceniać z ławki.]"],
-      przyjal: ["[Jasne.]"], chlodno: ["[Mhm.]"], odrzucil: ["[Ehh.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
     eskalacja: ["[To sędzia był skandaliczny, a pan się mnie czepia?!|Wie pan co, następnym razem będę stał jak słup!]"],
   },
@@ -336,7 +336,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       { id: "tak", ton: "wspierajacy", sk: { morale: 3 }, akcja: "nauka_pozycji", t: ["[Tak — zacznijmy naukę nowej pozycji.|Dobra, próbujemy. Od przyszłego tygodnia.]"] },
       { id: "nie", ton: "stanowczy", sk: { morale: 1 }, t: ["[Skup się na swojej pozycji — tam jesteś najlepszy.|Nie kombinujmy. Rób swoje.]"] },
     ],
-    reakcje: { "wspierajacy.przyjal": ["[Super, chętnie spróbuję!|O, to jest coś! Dzięki.]"], "stanowczy.przyjal": ["[Okej, doskonalę to, co mam.|Jasne, trzymam się swojego.]"], przyjal: ["[Dobra.]"], chlodno: ["~niepewnosc~[No dobra.|Hm. Zobaczymy.]"], odrzucil: ["~rozczarowanie~[Szkoda.|Myślałem, że pan się zgodzi.]"] },
+    reakcje: { "wspierajacy.przyjal": ["[Super, chętnie spróbuję!|O, to jest coś! Dzięki.]"], "stanowczy.przyjal": ["[Okej, doskonalę to, co mam.|Jasne, trzymam się swojego.]"], przyjal: ["#krotkaZgoda#"], chlodno: ["~niepewnosc~[No dobra.|Hm. Zobaczymy.]"], odrzucil: ["~rozczarowanie~[Szkoda.|Myślałem, że pan się zgodzi.]"] },
   },
   // ——— przywództwo ———
   {
@@ -356,7 +356,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "wspierajacy.przyjal": ["[To zaszczyt. Nie zawiodę drużyny.|Dziękuję. Opaska będzie w dobrych rękach.]"],
       "stanowczy.przyjal": ["[Zadbam o to.|Dobra, zrobię porządek.]"],
       "krytyczny.przyjal": ["[Słusznie.]"], "krytyczny.odrzucil": ["[Przecież daję…|No ładnie.]"],
-      przyjal: ["[Jasne.]"], chlodno: ["[Mhm.]"], odrzucil: ["[No cóż.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— praca i życie (amatorzy) ———
@@ -383,7 +383,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "obietnica.przyjal": ["[Super, to mi bardzo pomoże.|Serio? Dzięki, {zwrot}!]"],
       "krytyczny.przyjal": ["[Postaram się.]"], "krytyczny.odrzucil": ["[…Nie zawsze mam na to wpływ.|Z piłki rachunków nie zapłacę.|Łatwo powiedzieć.]"],
       "zartobliwy.przyjal": ["[Haha, karnet VIP na naszą ławkę z desek?|Hehe, mój szef kibicuje {nastRywalC}, więc nie wiem.]"],
-      przyjal: ["[Dzięki.]"], chlodno: ["[Okej.]"], odrzucil: ["[No trudno.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— samopoczucie (zawsze) ———
@@ -405,7 +405,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "wspierajacy.przyjal": ["[Dzięki, że pan pyta. Już lżej.|Miło to słyszeć.|To dla mnie dużo znaczy.]"],
       "krytyczny.przyjal": ["[Ok…]"], "krytyczny.odrzucil": ["[Nie jestem robotem, {zwrot}.|Super rozmowa.]"],
       "zartobliwy.przyjal": ["[Haha, jestem za!|Sałatka? Mama zrobi jarzynową!]"],
-      przyjal: ["[Dzięki.]"], chlodno: ["[Mhm.]"], odrzucil: ["[No dobra.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— trening ———
@@ -421,7 +421,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       { id: "wiecej", ton: "stanowczy", sk: { morale: 0 }, t: ["[Stać cię na więcej intensywności.|Za mało agresji w gierkach.]"] },
       { id: "odpuszczasz", ton: "krytyczny", sk: { morale: -4, relacja: -2 }, t: ["[Odpuszczasz. Widzę to.|Chodzisz po boisku jak na spacerze.]"] },
     ],
-    reakcje: { "wspierajacy.przyjal": ["[Dzięki, daję z siebie wszystko.]"], "stanowczy.przyjal": ["[Podkręcę tempo.]"], "stanowczy.odrzucil": ["[Przecież haruję…]"], "krytyczny.przyjal": ["[Ma pan rację, poprawię się.]"], "krytyczny.odrzucil": ["[To nieprawda!|Pan mnie w ogóle obserwuje?]"], przyjal: ["[Dobra.]"], chlodno: ["[Okej.]"], odrzucil: ["[Hm.]"] },
+    reakcje: { "wspierajacy.przyjal": ["[Dzięki, daję z siebie wszystko.]"], "stanowczy.przyjal": ["[Podkręcę tempo.]"], "stanowczy.odrzucil": ["[Przecież haruję…]"], "krytyczny.przyjal": ["[Ma pan rację, poprawię się.]"], "krytyczny.odrzucil": ["[To nieprawda!|Pan mnie w ogóle obserwuje?]"], przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"] },
   },
 ];
 

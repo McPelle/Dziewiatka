@@ -1,29 +1,29 @@
 import { Text, View } from "react-native";
 import { aktywniSponsorzy, producentStrojow } from "../engine/sezon";
 import type { Klub, StanGry } from "../engine/types";
-import { barwyKlubu, barwyWyjazdowe, emblematLigi, hashNazwy, odcien } from "./barwy";
+import { barwyKlubu, barwyWyjazdowe, hashNazwy, odcien } from "./barwy";
 import { Herb } from "./Herb";
 import { LogoMarki } from "./LogoMarki";
 import { K, st, web } from "./styl";
 
 import { kity, type Kit } from "./strojeDane";
-import { StrojSvg } from "./StrojSvg";
+import { naszywkaLigi, StrojSvg } from "./StrojSvg";
 export { kity };
 
 /** Komplet (grafika SVG: koszulka z rękawami i kołnierzem, spodenki, getry) z naszywką ligi, herbem, producentem i sponsorem. */
 function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, bramkarz }: { kit: Kit; klub: Klub; sponsor?: string; producent?: string; skrot: string; numer?: number; nazwisko?: string; tyl?: boolean; bramkarz?: boolean }) {
-  const emb = emblematLigi(klub.poziom);
   const W = 92, k = W / 100;
   return (
     <View style={{ alignItems: "center", width: W + 8, marginBottom: 12 }}>
       <View style={{ width: W, height: W * 1.5 }}>
         <StrojSvg kit={kit} szer={W} bramkarz={bramkarz} tyl={tyl} numer={tyl ? (numer && numer > 0 ? numer : bramkarz ? 1 : 10) : undefined}
-          nazwisko={tyl ? nazwisko : undefined} sponsor={tyl ? undefined : sponsor ?? skrot} naszywka={{ skrot: emb.skrot.replace(/\d+$/, ""), kolor: emb.kolor }} />
+          nazwisko={tyl ? nazwisko : undefined} sponsor={tyl ? undefined : sponsor ?? skrot} naszywka={naszywkaLigi(klub.poziom)} />
         {!tyl && (
           <>
-            {/* herb klubu na piersi (z lekkim cieniem) i logo producenta */}
-            <View style={{ position: "absolute", top: 15 * k, left: 31 * k, ...web({ filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.45))" }) }}><Herb klub={klub} rozmiar={14} /></View>
-            {producent ? <View style={{ position: "absolute", top: 16 * k, left: 58 * k, opacity: 0.95 }}><LogoMarki nazwa={producent} rozmiar={12} /></View> : null}
+            {/* herb klubu na lewej piersi zawodnika (na rysunku po prawej), logo producenta po drugiej stronie — naszyte/nadrukowane:
+                bez tła i poświaty, tylko cienki cień haftu; lekko przygaszone jak nadruk na tkaninie */}
+            <View style={{ position: "absolute", top: 13.5 * k, left: 57 * k, opacity: 0.96, ...web({ filter: "drop-shadow(0 0.5px 0.4px rgba(0,0,0,0.4)) saturate(0.92)" }) }}><Herb klub={klub} rozmiar={14} bezPoswiaty /></View>
+            {producent ? <View style={{ position: "absolute", top: 15 * k, left: 31 * k, opacity: 0.9 }}><LogoMarki nazwa={producent} rozmiar={12} /></View> : null}
           </>
         )}
       </View>

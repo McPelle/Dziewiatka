@@ -3,7 +3,7 @@
 // sympatia, szatnia, zarząd, kasa, prasa), zamknięcie i zapis w pamięci. Każda rozmowa ma ziarno
 // (DNA osoby × data × licznik rozmów) i przechodzi przez strażnika unikalności.
 import { haszDna, plecZImienia } from "../dna";
-import { polski, rozumienie, tlumaczDla, jezykZawodnika, wypowiedz } from "../jezyki";
+import { polski, rozumienie, tlumaczDla, jezykZawodnika, wypowiedz, type Kat } from "../jezyki";
 import type { StanGry, Zawodnik } from "../types";
 import { pauzaEmocji } from "./emocje";
 import type { Ctx, DefOpcji, DefTematu } from "./definicje";
@@ -90,12 +90,15 @@ function slotyRozmowy(s: StanGry, r: Rozmowca, kx: Kontekst, cel: Record<string,
     asystentImie: r.rola === "asystent" ? null : sztab.asystent ? zdrobnienie(sztab.asystent.imie) : "asystent", kierownikImie: r.rola === "kierownik" ? null : kierownik,
     hej: r.rola === "zawodnik" && r.wiek < 28 && (r.os.rejestr === "potoczny" || r.os.rejestr === "prosty") ? "[Siema|Cześć|Dzień dobry]" : ["prezes", "agent", "dziennikarz", "lekarz"].includes(r.rola) ? "Dzień dobry" : "[Dzień dobry|Cześć]",
     doZobaczenia: r.rola === "zawodnik" ? "[Do jutra.|Widzimy się na treningu.|Nie zawiodę.]" : r.rola === "prezes" ? "[Powodzenia w sobotę.|Będę na trybunie.|Trzymam kciuki.]" : r.rola === "agent" ? "[Będziemy w kontakcie.|Odezwę się.]" : "[Do jutra.|Widzimy się na zajęciach.|To do roboty.]",
+    klubC: klubP(kx.klub, kx.miasto, "C"),
+    pozycjaM: ["pierwsze", "drugie", "trzecie", "czwarte", "piąte", "szóste", "siódme", "ósme", "dziewiąte", "dziesiąte", "jedenaste", "dwunaste", "trzynaste", "czternaste", "piętnaste", "szesnaste", "siedemnaste", "osiemnaste"][kx.pozycja - 1] ?? null,
     pozycjaMs: PORZ_MS[kx.pozycja - 1] ?? `${kx.pozycja}.`,
-    prezesNastroj: s.zarzad >= 70 || kx.strefa === "awans" ? "[Jestem zadowolony, ale apetyt rośnie.|Ludzie w mieście są zachwyceni — oby tak dalej.|Sponsorzy dzwonią sami, pierwszy raz od lat.]" : s.zarzad < 45 || kx.strefa === "spadek" || kx.strefa === "dol" ? "[Cierpliwość zarządu nie jest z gumy.|Ludzie w mieście gadają, a ja muszę coś odpowiadać.|Sponsor pyta, czy to ma sens.]" : "[Nie jest źle, ale nie jest też dobrze.|Muszę wiedzieć, czy idziemy w dobrą stronę.|Środek tabeli nikogo nie rozgrzewa.]",
+    prezesNastroj: s.zarzad >= 70 || kx.strefa === "awans" ? "[Jestem zadowolony, ale apetyt rośnie.|Ludzie w mieście są zachwyceni — oby tak dalej.|Na meczach coraz więcej ludzi.]" : s.zarzad < 45 || kx.strefa === "spadek" || kx.strefa === "dol" ? "[Cierpliwość zarządu nie jest z gumy.|Ludzie w mieście gadają, a ja muszę coś odpowiadać.|Sponsor pyta, czy to ma sens.]" : "[Nie jest źle, ale nie jest też dobrze.|Muszę wiedzieć, czy idziemy w dobrą stronę.|Środek tabeli nikogo nie rozgrzewa.]",
     godzina: kx.szczebel === "amator" ? wez(losGry, ["17:30", "18:00", "18:30", "19:00"]) : wez(losGry, GODZINY),
     celZarzadu: s.cel, celZarzaduKrotko: /awans/i.test(s.cel) ? "w strefie awansu" : /utrzym/i.test(s.cel) ? "nad kreską" : "w górnej połowie",
     strataLiczba: String(9 + (haszDna(String(kx.kolejka)) % 9)),
     wiek: r.wiek,
+    poraOpis: ({ zima: "[Na zewnątrz sypie śnieg.|Mróz szczypie w uszy.|Szyby zaparowane od zimna.|Z dachu kapie roztopiony śnieg.]", wiosna: "[Pachnie świeżo skoszoną trawą.|Kwietniowe słońce przebija się przez chmury.|Za płotem kwitną mirabelki.]", lato: "[Upał nie odpuszcza nawet wieczorem.|Muchy brzęczą przy oknie.|Asfalt na parkingu jeszcze grzeje.]", jesien: "[Liście zalegają przy bandach.|Mgła wisi nad boiskiem.|Robi się szaro już po siedemnastej.|Wiatr szarpie flagami przy trybunie.]" } as Record<string, string>)[kx.poraRoku],
     wyzejCel: kx.poziom === 1 ? "[grę za granicą|reprezentację|dużo więcej niż polska liga]" : kx.poziom <= 3 ? "[Ekstraklasę|grę na najwyższym poziomie]" : "[wyższą ligę|grę kilka szczebli wyżej]",
   };
   if (z) Object.assign(o, {
@@ -105,7 +108,7 @@ function slotyRozmowy(s: StanGry, r: Rozmowca, kx: Kontekst, cel: Record<string,
     kontuzjaCzas: z.kontuzjaDni > 0 ? czasDni(z.kontuzjaDni) : null, urazTyp: z.urazTyp ?? null,
     kontraktZa: czasMies(Math.max(1, z.kontraktMies)), kontraktIle: czasMies(Math.max(1, z.kontraktMies)).replace(/^za /, ""),
     kontraktZostalo: (() => { const m = Math.max(1, z.kontraktMies); const ile = czasMies(m).replace(/^za /, ""); return m === 1 ? `został mi ${ile}` : m >= 2 && m <= 4 ? `zostały mi ${ile}` : `zostało mi ${ile}`; })(),
-    samopoczucieOtw: z.morale < 40 ? "[Szczerze? Ostatnio coś mi ciąży.|Nie najlepiej, nie będę ściemniał.|Bywało lepiej.] [Atmosfera nie ta.|Czuję się trochę z boku.|Głowa nie tam, gdzie trzeba.]" : z.morale > 72 ? "[Jest świetnie!|Dobrze mi tu.|Najlepiej od dawna.] [Czuję, że jestem na swoim miejscu.|Fajna ekipa, fajny klub.]" : "[Jest w porządku.|Dobrze, nie narzekam.|Jakoś leci.] [Może być lepiej, ale jest okej.|Chłopaki fajni, trener… też.]", pensja: `${Math.round(z.pensja).toLocaleString("pl-PL")} zł`,
+    samopoczucieOtw: z.morale < 40 ? "[Szczerze? Ostatnio coś mi ciąży.|Nie najlepiej, nie będę ściemniał.|Bywało lepiej.] [Atmosfera nie ta.|Czuję się trochę z boku.|Głowa nie tam, gdzie trzeba.]" : z.morale > 72 ? "[Jest świetnie!|Dobrze mi tu.|Najlepiej od dawna.] [Czuję, że jestem na swoim miejscu.|Fajna ekipa, fajny klub.]" : "[Jest w porządku.|Dobrze, nie narzekam.|Jakoś leci.] [Może być lepiej, ale jest okej.|Chłopaki fajni, <a:trener|trenerka>… też.]", pensja: `${Math.round(z.pensja).toLocaleString("pl-PL")} zł`,
     praca: z.praca ?? null, dojazd: z.dojazdKm ? `${z.dojazdKm} km` : null, rodzina: z.rodzina ?? null,
     zaint1: z.zainteresowani[0] ? rozbierzKlub(z.zainteresowani[0]).rdzen : null, zaint1D: z.zainteresowani[0] ? klubP(z.zainteresowani[0], undefined, "D") : null, zaint1N: z.zainteresowani[0] ? klubP(z.zainteresowani[0], undefined, "N") : null,
   });
@@ -148,8 +151,12 @@ const GESTY: Partial<Record<Emocja, string[]>> = {
   niepokoj: ["przestępuje z nogi na nogę", "zerka na drzwi"],
 };
 
-function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { przerywa?: boolean; bezStylu?: boolean; intencja?: string } = {}): Kwestia | null {
-  const raw = c.gN.jedno(szablony, "npc");
+function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { przerywa?: boolean; bezStylu?: boolean; intencja?: string; ogon?: "fakt" | "reakcja" } = {}): Kwestia | null {
+  let raw = c.gN.jedno(szablony, "npc");
+  if (raw != null && o.ogon && c.r.rola === "zawodnik" && raw.length < 140 && czy(c.los, o.ogon === "fakt" ? 0.3 + c.r.os.gadatliwosc * 0.3 : 0.25 + c.r.os.gadatliwosc * 0.2)) {
+    const og = c.gN.jedno([o.ogon === "fakt" ? "#ogonFaktu#" : "#ogonReakcji#"], "ogon");
+    if (og) raw = popraw(raw + " " + og);
+  }
   if (raw == null) return null;
   let rawE = raw;
   const tag = rawE.match(/^~(\p{L}+)~\s*/u);
@@ -158,9 +165,10 @@ function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { 
   let tekst = t0;
   const os = c.r.os;
   if (!o.bezStylu && os.polski >= 80) {
-    tekst = wtracenia(tekst, os, c.los);
+    const przedW = tekst;
+    if (emocja !== "zlosc") tekst = wtracenia(tekst, os, c.los);
     tekst = gwara(tekst, os, c.los);
-    tekst = zawahania(tekst, emocja, os, c.los);
+    if (tekst === przedW) tekst = zawahania(tekst, emocja, os, c.los);
     tekst = przeklenstwo(tekst, emocja, os, c.los, c.publicznie);
     tekst = popraw(tekst);
   }
@@ -173,7 +181,8 @@ function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { 
   if (os.polski < 55 && c.r.z) {
     if (os.polski >= 25) { k.tekst = polamPolski(tekst, os.polski, c.los); if (k.tekst !== tekst && (k.tekst.length > 90 || czy(c.los, 0.25))) k.tlumaczenie = tekst; if (k.tekst.length > 110) k.tekst = lamanyPolski(o.intencja ?? intencjaZEmocji(emocja), c.los); }
     else {
-      const w = wypowiedz(c.s, c.r.z, tekst, { ton: emocjaWalencja(emocja) >= 0 ? "plus" : "minus" });
+      const KAT: Record<string, Kat[]> = { zgoda: ["ok", "tak", "postaram"], radosc: ["dziekuje", "gotowy", "zostac"], zal: ["zly", "nie"], zlosc: ["nie", "zly"], pytanie: ["nierozumiem", "ok"], zart: ["tak", "pizza"], pozegnanie: ["tak", "gotowy"], prosba: ["gotowy", "lawka"], kontuzja: ["postaram", "zly"], powitanie: ["ok", "tak"] };
+      const w = wypowiedz(c.s, c.r.z, tekst, { kat: wez(c.los, KAT[o.intencja ?? intencjaZEmocji(emocja)] ?? KAT.zgoda), ton: emocjaWalencja(emocja) >= 0 ? "plus" : "minus" });
       k.tekst = w.tekst; k.tlumaczenie = tekst; k.glos = w.glos; k.tlumacz = w.tlumaczNazwa ?? (tlumaczDla(c.s, jezykZawodnika(c.r.z)) ? "tłumacz" : undefined);
     }
   }
@@ -216,7 +225,10 @@ const DIALOG: Gramatyka = {
   poWymijajaco: ["[Czyli nic.|Znowu „zobaczymy”.|Rozumiem… czyli nie.|Jasne. Jak zawsze.]"],
   poSzczerze: ["[Przynajmniej uczciwie.|Dobra. Wolę to niż ściemę.|Hm. Okej. Dzięki za szczerość.]"],
   poSzczerzeZle: ["[Super. Dzięki.|No to pięknie.|Trzeci w kolejce… ładnie.] [To ja już wiem, co mam robić.|Zapamiętam.]"],
-  wstepPoboczny: ["[A jeszcze jedno, {zwrot}…|Skoro już tu jestem…|Aha, i jeszcze…|Zanim wyjdę —|I jeszcze jedna sprawa.]"],
+  wstepPoboczny: ["[A jeszcze jedno…|Skoro już tu jestem…|Aha, i jeszcze…|Zanim wyjdę —|I jeszcze jedna sprawa.|Jeszcze jedno, skoro rozmawiamy…]"],
+  eskalacjaOf: ["[To jest jakiś żart?!|Proszę mi nie grozić!|Tak się nie rozmawia z partnerem!] [Mój klient się o tym dowie.|Zanotowałem to sobie.|Oczekiwałem profesjonalizmu.]"],
+  deeskalujOf: ["[Spokojnie.|Proszę się nie unosić.|Chwileczkę.] [Porozmawiajmy rzeczowo.|Krzykiem nic nie załatwimy.|Obu stronom zależy na tym samym.]"],
+  twardoOf: ["[Proszę nie podnosić głosu.|Ta rozmowa jest skończona.|Nie będę tego słuchał w ten sposób.] [Do widzenia.|Wrócimy do tematu, jak emocje opadną.|]"],
   echoObietnica: ["[Słyszałem, że {echo} dostał od <a:pana|pani> słowo, że zagra.|Chłopaki mówią, że {echo} ma od <a:pana|pani> obietnicę gry.] [To ja też chciałbym wiedzieć, na czym stoję.|Nie żebym zazdrościł, ale…|Każdy by chciał takiej rozmowy.]"],
   echoAwantura: ["[Cała szatnia słyszała, jak było z {echoN}.|Słyszeliśmy tę rozmowę z {echoN} przez ścianę.] [Trochę nas to ruszyło.|Nie wszyscy są po pana stronie, mówię szczerze.|Atmosfera siadła.]"],
   echoPochwala: ["[{echo} chodzi dumny jak paw po tym, jak go pan pochwalił.|{echo} opowiada wszystkim, co pan mu powiedział.] [Należało mu się.|Haha.|Fajnie, że pan docenia.]"],
@@ -406,7 +418,7 @@ function probaOtwarcia(s: StanGry, r: Rozmowca, los: Los, cel: Record<string, st
   const pw = typPowitania(c, m, kto, em0);
   const scena: Scena = { miejsce: m.id, opisMiejsca: "", ktoZaczyna: kto, powitanie: pw, telefon: !!m.telefon };
   const kw: Kwestia[] = [];
-  const nar = narracja(c, m.opis); if (nar) { kw.push(nar); scena.opisMiejsca = nar.tekst; }
+  const nar = narracja(c, m.opis.map((x) => x + " #detalOtoczenia#")); if (nar) { kw.push(nar); scena.opisMiejsca = nar.tekst; }
   const P = POWITANIA[pw];
   const ksz: string[] = [m.id, pw, kto, ...plan];
   const dodaj = (k: Kwestia | null) => { if (k) kw.push(k); };
@@ -414,14 +426,14 @@ function probaOtwarcia(s: StanGry, r: Rozmowca, los: Los, cel: Record<string, st
     const oficj = ["prezes", "agent", "dziennikarz"].includes(r.rola);
     if (P.npc && pw !== "zMarszu") { dodaj(wypowiedzNpc(c, P.npc, "neutralna")); const odp = oficj ? (P.trenerOdpOficjalnie ?? P.trenerOdp) : P.trenerOdp; if (odp) dodaj(wypowiedzTrenera(c, odp)); }
   } else if (P.trener) { dodaj(wypowiedzTrenera(c, P.trener)); }
-  const ech = kwestieEcha(c);
-  if (ech.k && kto === "npc") { kw.push(ech.k); ech.e!.u = (ech.e!.u ?? 0) + 1; ksz.push("echo:" + ech.e!.t); }
+  const ech = kto === "npc" ? kwestieEcha(c) : { k: null as Kwestia | null };
+  if (ech.k && "e" in ech && ech.e) { kw.push(ech.k); ech.e.u = (ech.e.u ?? 0) + 1; ksz.push("echo:" + ech.e.t); }
   // pamięć (wspomnienie)
   const wsp = glowny.pamiec?.(c) ?? [];
   const wspK = wsp.length && czy(los, 0.8) ? wypowiedzNpc(c, wsp, em0 === "neutralna" ? "ironia" : em0) : null;
   if (kto === "npc") {
     if (wspK) { kw.push(wspK); ksz.push("pam"); }
-    dodaj(wypowiedzNpc(c, glowny.npcZaczyna, em0));
+    dodaj(wypowiedzNpc(c, glowny.npcZaczyna, em0, { ogon: powagaTematu(glowny, c) >= 0.5 ? "fakt" : undefined }));
   } else {
     if (!P.trener) dodaj(wypowiedzTrenera(c, glowny.trenerZaczyna));
     else {
@@ -430,8 +442,7 @@ function probaOtwarcia(s: StanGry, r: Rozmowca, los: Los, cel: Record<string, st
       c.gT.sloty.zdrob = zd;
       if (t2) { t2.tekst = popraw(t2.tekst.replace(/\s*§,?/g, "")); const ost = kw[kw.length - 1]; if (ost && ost.kto === "trener") ost.tekst = popraw(ost.tekst + " " + t2.tekst); else kw.push(t2); }
     }
-    if (P.npcOdp && r.rola === "zawodnik" && czy(los, 0.35)) dodaj(wypowiedzNpc(c, P.npcOdp, "niepewnosc"));
-    if (ech.k) kw.push(ech.k);
+    if (P.npcOdp && r.rola === "zawodnik" && czy(los, 0.2)) dodaj(wypowiedzNpc(c, P.npcOdp, "niepewnosc"));
     dodaj(wypowiedzNpc(c, glowny.npcOdp ?? glowny.npcZaczyna, em0));
     if (wspK) { kw.push(wspK); ksz.push("pam"); }
   }
@@ -550,8 +561,8 @@ export function odpowiedzWRozmowie(s: StanGry, ses: Sesja, opcjaId: string): Kwe
     const przerywa = odbior === "eskalacja" && c.r.os.temperament > 0.6;
     if (przerywa) { const sl = tr.tekst.split(" "); if (sl.length > 5) tr.tekst = sl.slice(0, Math.ceil(sl.length * 0.6)).join(" ").replace(/[,.!?…]$/, "") + "—"; }
     const reakcja = t ? reakcjaTematu(c, t, op.ton, odbior, op.akcja) : null;
-    const rk = reakcja ?? ["[Dobra.|Okej.|Rozumiem.]"];
-    const k = wypowiedzNpc(c, odbior === "eskalacja" ? (t?.eskalacja ?? ["#eskalacjaOgolna#"]) : rk, em, { przerywa });
+    const rk = reakcja ?? [odbior === "przyjal" ? "#krotkaZgoda#" : odbior === "chlodno" ? "#krotkiChlod#" : "#krotkiZal#"];
+    const k = wypowiedzNpc(c, odbior === "eskalacja" ? (t?.eskalacja ?? [["prezes", "agent", "dziennikarz"].includes(c.r.rola) ? "#eskalacjaOf#" : "#eskalacjaOgolna#"]) : rk, em, { przerywa, ogon: odbior === "przyjal" ? "reakcja" : undefined });
     if (k) nowe.push(k);
     // dalszy przebieg
     if (odbior === "eskalacja") { ses.etap = "eskalacja"; ses.wezel = { kwestie: nowe, opcje: opcjeEskalacji(c, t) }; }
@@ -596,11 +607,12 @@ function reakcjaTematu(c: Ctx, t: DefTematu, ton: TonOdp, o: Odbior, akcja?: str
 }
 const jT = (c: Ctx, l: readonly string[]) => { const w = c.gT.jedno(l); return w == null ? null : c.gT.pm === "K" ? naKobiete(w) : w; };
 function opcjeEskalacji(c: Ctx, t: DefTematu | undefined): OpcjaDialogu[] {
+  const of = ["prezes", "agent", "dziennikarz"].includes(c.r.rola);
   const ob = t?.opcje.find((o) => o.ton === "obietnica");
   const ustTekst = ob ? jT(c, ["#ustap#"]) + " " + (jT(c, ob.t) ?? "") : jT(c, ["#ustap#"]);
   return tasujL(c.los, [
-    { id: "esk:deeskaluj", ton: "wspierajacy" as TonOdp, tekst: jT(c, ["#deeskaluj#"]) ?? "Spokojnie.", skutki: { morale: 2, relacja: 2 } },
-    { id: "esk:twardo", ton: "grozba" as TonOdp, tekst: jT(c, ["#twardo#"]) ?? "Dość.", skutki: { morale: -3, relacja: -4, szatnia: -1 }, uwaga: "autorytet kosztem relacji" },
+    { id: "esk:deeskaluj", ton: "wspierajacy" as TonOdp, tekst: jT(c, [of ? "#deeskalujOf#" : "#deeskaluj#"]) ?? "Spokojnie.", skutki: { morale: 2, relacja: 2 } },
+    { id: "esk:twardo", ton: "grozba" as TonOdp, tekst: jT(c, [of ? "#twardoOf#" : "#twardo#"]) ?? "Dość.", skutki: { morale: -3, relacja: -4, szatnia: -1 }, uwaga: "autorytet kosztem relacji" },
     { id: "esk:ustap", ton: (ob ? "obietnica" : "wspierajacy") as TonOdp, tekst: popraw(ustTekst ?? "Dobra."), skutki: { morale: 3, relacja: 1, szatnia: -0.3 }, akcja: ob?.akcja, uwaga: ob ? "ustępujesz — obietnica do rozliczenia" : "ustępujesz" },
   ]);
 }

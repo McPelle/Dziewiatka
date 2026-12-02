@@ -31,7 +31,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       "stanowczy.przyjal": ["[Jasne, pana decyzja.|Okej. Mówiłem tylko, co widzę.]"],
       "krytyczny.odrzucil": ["[…Rozumiem.|Jasne. Więcej nie będę wychodził przed szereg.] (milknie)"],
       "zartobliwy.przyjal": ["[Haha, tylko procent od transferu!|Hehe, no wie pan, ktoś musi.]"],
-      przyjal: ["[Dobra.]"], chlodno: ["[Okej.]"], odrzucil: ["[Rozumiem.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— asystent: atmosfera w szatni ———
@@ -55,7 +55,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       "stanowczy.przyjal": ["[Pogadam z nim jeszcze dziś.|Dobra, przekażę.]"],
       "krytyczny.odrzucil": ["[Szefie… to tak nie działa.|Wynik się nie zrobi, jak się nie będą lubić.]"],
       "zartobliwy.przyjal": ["[Haha, kręgle? Już widzę, jak się kłócą o punkty.|Grill zawsze działa.]"],
-      przyjal: ["[Dobra.]"], chlodno: ["[Okej.]"], odrzucil: ["[No… jak pan uważa.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— fizjo / lekarz: raport medyczny ———
@@ -78,7 +78,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       "stanowczy.przyjal": ["[Spróbujemy, ale biorę to na pana odpowiedzialność.|Zrobię, co mogę. Bez gwarancji.]"],
       "stanowczy.odrzucil": ["[Nie. Nie podpiszę się pod tym.|Jak się odnowi, to stracimy go na pół roku.]"],
       "obietnica.przyjal": ["[O, to by bardzo pomogło!|Serio? Super. To skróci rehabilitację wszystkim, nie tylko jemu.]"],
-      przyjal: ["[Dobrze.]"], chlodno: ["[Zobaczymy.]"], odrzucil: ["[Nie zgadzam się.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— fizjo / kondycja: przeciążenie ———
@@ -96,7 +96,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
     ],
     reakcje: {
       "wspierajacy.przyjal": ["[Mądra decyzja.|Dzięki. Ogarniemy go.]"], "stanowczy.przyjal": ["[Dobra, ale po godzinie schodzi. Pilnuję.]"], "stanowczy.odrzucil": ["[Pan ryzykuje, nie ja.|Notuję, że ostrzegałem.]"],
-      "obietnica.przyjal": ["[Wszyscy na tym skorzystają.|Świetnie, rozpiszę to.]"], przyjal: ["[Dobra.]"], chlodno: ["[Okej.]"], odrzucil: ["[Jak pan uważa.]"],
+      "obietnica.przyjal": ["[Wszyscy na tym skorzystają.|Świetnie, rozpiszę to.]"], przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— trener przygotowania: zmęczenie drużyny ———
@@ -111,7 +111,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       { id: "normal", ton: "neutralny", sk: {}, akcja: "intensywnosc_normalny", t: ["[Zostajemy przy normalnym planie.|Bez zmian, robimy swoje.]"] },
       { id: "mocno", ton: "stanowczy", sk: { sympatia: -1 }, akcja: "intensywnosc_intensywny", uwaga: "ryzyko urazów", t: ["[Dokręcamy śrubę. Ten tydzień mocniej.|Intensywnie — budujemy na rundę.]"] },
     ],
-    reakcje: { przyjal: ["[Rozpiszę to.|Dobra, robimy tak.]"], chlodno: ["[Okej, ale monitoruję.]"], odrzucil: ["[Hm. Nie jestem przekonany.]"] },
+    reakcje: { przyjal: ["[Rozpiszę to.|Dobra, robimy tak.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"] },
   },
   // ——— trener bramkarzy ———
   {
@@ -125,7 +125,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       { id: "tak", ton: "wspierajacy", sk: { sympatia: 3 }, akcja: "morale_cel_plus", t: ["[Masz tę jednostkę.|Dostaniesz boisko we wtorek rano.]"] },
       { id: "nie", ton: "stanowczy", sk: { sympatia: -1 }, t: ["[Nie ma miejsca w planie.|Zrób to w ramach normalnych zajęć.]"] },
     ],
-    reakcje: { przyjal: ["[Dzięki. Zobaczy pan różnicę.|Super.]"], chlodno: ["[Okej, jakoś to wcisnę.]"], odrzucil: ["[Szkoda.]"] },
+    reakcje: { przyjal: ["[Dzięki. Zobaczy pan różnicę.|Super.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"] },
   },
   // ——— skaut ———
   {
@@ -140,7 +140,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       { id: "nie", ton: "stanowczy", sk: {}, t: ["[Nie teraz — mamy ten problem obsadzony.|Szukaj dalej, ten mi nie pasuje.]"] },
       { id: "zart", ton: "zartobliwy", sk: { sympatia: 1 }, t: ["[Ostatni „okazja” biegał jak paralityk 😄|Mam nadzieję, że to nie znowu kuzyn prezesa 😄]"] },
     ],
-    reakcje: { przyjal: ["[Dobra, mam na niego oko.|Będę jeździł dalej.]"], chlodno: ["[Okej.]"], odrzucil: ["[Szkoda, to porządny chłopak.]"], "zartobliwy.przyjal": ["[Haha, nie, tym razem bez kuzynów!]"] },
+    reakcje: { przyjal: ["[Dobra, mam na niego oko.|Będę jeździł dalej.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"], "zartobliwy.przyjal": ["[Haha, nie, tym razem bez kuzynów!]"] },
   },
   // ——— analityk ———
   {
@@ -153,7 +153,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       { id: "klipy", ton: "wspierajacy", sk: { sympatia: 3, motywacja: 0.01 }, akcja: "motywacja", t: ["[Zrób z tego klipy na odprawę.|Pokażemy to drużynie w czwartek.]"] },
       { id: "tablica", ton: "stanowczy", sk: {}, t: ["[Dobra, ale ja to widziałem z ławki.|Liczby liczbami, boisko boiskiem.]"] },
     ],
-    reakcje: { przyjal: ["[Przygotuję piętnaście minut materiału.|Okej, zrobię montaż.]"], chlodno: ["[Jasne…]"], odrzucil: ["[No… jak pan uważa.]"] },
+    reakcje: { przyjal: ["[Przygotuję piętnaście minut materiału.|Okej, zrobię montaż.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"] },
   },
   // ——— kierownik drużyny: logistyka i realia ———
   {
@@ -170,7 +170,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
     reakcje: {
       "wspierajacy.przyjal": ["[Dzięki, szefie. Załatwione.|Robi się.]"], "stanowczy.przyjal": ["[Pokombinuję. Jak zawsze.|Dobra, zadzwonię do szwagra.]"], "stanowczy.chlodno": ["[Za darmo to tylko w mordę, ale dobra…|Ech. Zobaczę.]"],
       "zartobliwy.przyjal": ["[Haha! Na lewej obronie to ja grałem w osiemdziesiątym dziewiątym!|Mistrz logistyki, tak mnie nazywają. Głównie żona.]"],
-      przyjal: ["[Załatwione.]"], chlodno: ["[No dobra.]"], odrzucil: ["[Ech.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["[No dobra.]"], odrzucil: ["#krotkiZal#"],
     },
   },
   // ——— prezes ———
@@ -180,7 +180,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
     emocja: (c) => (c.s.zarzad < 40 ? "chlod" : c.s.zarzad > 70 ? "radosc" : "neutralna"),
     npcZaczyna: ["#prezesOtwarcie#"],
     trenerZaczyna: ["[Chciałem porozmawiać o sytuacji drużyny.|Chodzi mi o drużynę i najbliższe tygodnie.|Chcę uczciwie podsumować, gdzie jesteśmy.]"],
-    npcOdp: ["[Dobrze, że pan przyszedł.|Właśnie, ja też chciałem pogadać.|Słucham uważnie.] [Jesteśmy na {pozycjaMs} miejscu.|Patrzę w tabelę i widzę nas na {pozycjaMs} miejscu.] [Cel zarządu to „{celZarzadu}”.|Sponsorzy pytają, co dalej.] {prezesNastroj}"],
+    npcOdp: ["[Dobrze, że pan przyszedł.|Właśnie, ja też chciałem pogadać.|Słucham uważnie.] [Jesteśmy na {pozycjaMs} miejscu.|Patrzę w tabelę i widzę nas na {pozycjaMs} miejscu.] [Cel zarządu to „{celZarzadu}”.|Zarząd patrzy na wyniki co tydzień.] {prezesNastroj}"],
     opcje: [
       { id: "zrobimy", ton: "obietnica", sk: { zarzad: 3 }, akcja: "obietnica_zarzad", uwaga: "zarząd zapamięta", t: ["[Cel jest realny. Zrobimy to.|Daję słowo, że do końca rundy będziemy {celZarzaduKrotko}.]"] },
       { id: "spokoj", ton: "wspierajacy", sk: { zarzad: 1, sympatia: 2 }, t: ["[Proszę o cierpliwość — budujemy coś na lata.|Drużyna idzie w dobrą stronę, wyniki przyjdą.]"] },
@@ -192,7 +192,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
       "wspierajacy.przyjal": ["[Cierpliwość mam. Ale nie bez końca.|Dobrze. Wierzę panu — na razie.]"], "wspierajacy.odrzucil": ["[Na lata to ja budowałem dom. Tu potrzebuję wyników teraz.|Cierpliwość się kończy, trenerze.]"],
       "stanowczy.przyjal": ["[Pogadam ze sponsorem. Nic nie obiecuję.|Dobrze, zobaczę, co da się wycisnąć z budżetu.]"], "stanowczy.odrzucil": ["[Pieniędzy nie ma. Niech pan pracuje z tym, co ma.|Wszyscy chcą pieniędzy. Ja chcę punktów.]"],
       "zartobliwy.przyjal": ["[Haha! Kolano by mi nie pozwoliło.|Siwieję przez was, trenerze. Przez was.]"], "zartobliwy.odrzucil": ["[Bardzo zabawne. Mnie nie jest do śmiechu.|Żarty niech pan zostawi na bankiet.]"],
-      przyjal: ["[Dobrze.]"], chlodno: ["[Zobaczymy.]"], odrzucil: ["[Nie jestem zadowolony.]"],
+      przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
     eskalacja: ["[Panie trenerze, ja tu płacę rachunki!|Niech pan nie zapomina, kto pana zatrudnił!] [Jeszcze jedna taka seria i porozmawiamy inaczej.|Zarząd już pyta o alternatywy.]"],
   },
@@ -210,7 +210,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
     ],
     reakcje: {
       "obietnica.przyjal": ["[To rozsądne. Czekam na konkrety.|Doskonale. Mój klient to doceni.]"], "stanowczy.przyjal": ["[Rozumiem stanowisko klubu.|Przekażę.]"], "stanowczy.odrzucil": ["[Szkoda. Rynek nie czeka.|W takim razie słuchamy ofert.]"],
-      "grozba.odrzucil": ["[Grozi pan mojemu klientowi? Zanotowałem.|To nieprofesjonalne, trenerze.]"], przyjal: ["[Dobrze.]"], chlodno: ["[Zobaczymy.]"], odrzucil: ["[Rozumiem.]"],
+      "grozba.odrzucil": ["[Grozi pan mojemu klientowi? Zanotowałem.|To nieprofesjonalne, trenerze.]"], przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
   },
 ];

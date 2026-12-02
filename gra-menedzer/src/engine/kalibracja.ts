@@ -75,6 +75,9 @@ export interface KalibracjaSilnika {
    *  Wcześniej 0,12 wszędzie — w 2. Lidze większość zawodników nie ma wyceny, przez co liga startowała SŁABSZA od III ligi
    *  (śr. OVR 48 vs 51,5) i potem „doganiała” (+8 OVR w 4 sezony). */
   percentylBezWyceny: readonly number[];
+  /** Szansa odejścia (rozwiązanie umowy) zawodnika spadkowicza AI, którego OVR przekracza górną granicę nowej ligi.
+   *  Wcześniej 0 — spadkowicze zachowywali pełne kadry i podnosili średni OVR niższych lig o ~1–1,5 pkt/sezon. */
+  exodusPoSpadku: number;
   /** Mnożnik kwoty transferu między klubami AI wg szczebla KUPUJĄCEGO. Wartość rynkowa (swiat.ts: wartosc) zależy tylko od
    *  OVR i wieku, więc w niższych ligach kwoty wychodziły nierealnie wysokie (mediana: 1. Liga ~490 tys. zł, okręgówka ~60 tys.);
    *  realnie: 1. Liga ~50–300 tys., II–IV liga kilka–kilkadziesiąt tys., niżej ekwiwalenty / symboliczne kwoty. Wcześniej: 1. */
@@ -118,6 +121,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
   porzucenieAmatorow: { odPoziomu: 5, szansa: 0.6 },
   rozrzutKlubowGeneratora: 3,
   percentylBezWyceny: [0.12, 0.25, 0.42],
+  exodusPoSpadku: 0.6,
   cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
   kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
 };

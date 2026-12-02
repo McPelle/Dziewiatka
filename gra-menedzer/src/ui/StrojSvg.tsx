@@ -2,7 +2,7 @@
 // i wzorem (jednolity, pasy pionowe, obręcze, rękawy w drugim kolorze, szarfa, połówki, szachownica), spodenki z lampasem,
 // getry z wywinięciem i korkami. Bramkarz — długie rękawy, łokciówki i rękawice. Kolory zgodnie z danymi strojów (strojeDane.ts).
 import { useId } from "react";
-import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 
 export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
 export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzorSvg?: string; spodenki?: string; getry?: string }
@@ -17,9 +17,25 @@ const MANKIET_L = "M3 29 L6.2 26 L16.8 38.2 L14 41 Z", MANKIET_P = "M97 29 L93.8
 const DLUGI_L = "M21 9 L6 30 L2 62 L12 64 L17 40 L23 33 Z", DLUGI_P = "M79 9 L94 30 L98 62 L88 64 L83 40 L77 33 Z";
 const SPODENKI = "M24 81 L76 81 L79.5 109 L55 112 L50 97 L45 112 L20.5 109 Z";
 
+// ——— naszywki ligowe na rękawie ———
+// Realia: PKO BP Ekstraklasa i Betclic 1./2./3. Liga — oficjalna naszywka rozgrywek na rękawie koszulki meczowej (PZPN/Ekstraklasa
+// dostarczają klubom naszywki na rękaw). IV liga i niższe (ligi wojewódzkich ZPN) — bez naszywek ligowych.
+// Naszywka na PRAWYM rękawie zawodnika (na rysunku z przodu: rękaw po lewej stronie), w połowie długości rękawa.
+export interface NaszywkaLigi { logo: number | string; prop: number; tlo?: string; obwodka: string; promien: number }
+const NASZYWKI: Record<number, NaszywkaLigi> = {
+  // Ekstraklasa: biały znak (piłka z „e”) na granatowej, silikonowej tarczy z srebrną obwódką
+  1: { logo: require("../../assets/ligi/ekstraklasa_znak.png"), prop: 1, tlo: "#0e1d45", obwodka: "#c3c8d0", promien: 1.6 },
+  // Betclic 1./2./3. Liga: oryginalne naszywki (czerwono-białe prostokąty) — obraz ma już tło i ramkę
+  2: { logo: require("../../assets/ligi/1liga.png"), prop: 0.92, obwodka: "#9d0f1b", promien: 0.5 },
+  3: { logo: require("../../assets/ligi/2liga.png"), prop: 0.92, obwodka: "#9d0f1b", promien: 0.5 },
+  4: { logo: require("../../assets/ligi/3liga.png"), prop: 0.924, obwodka: "#9d0f1b", promien: 0.5 },
+};
+/** Naszywka ligi dla poziomu rozgrywek (1 = Ekstraklasa … ) albo null, gdy liga w rzeczywistości jej nie ma. */
+export function naszywkaLigi(poziom: number): NaszywkaLigi | null { return NASZYWKI[poziom] ?? null; }
+
 /** Komplet (koszulka + spodenki + getry) albo sama koszulka (`tylkoKoszulka`). Szerokość w px; wysokość wynika z proporcji. */
 export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor, skora }: { kit: StrojRysunek; szer?: number; bramkarz?: boolean; tylkoKoszulka?: boolean; numer?: number | string; tyl?: boolean;
-  /** nazwisko na plecach (zawsze mieści się w całości) */ nazwisko?: string; /** kolor skóry: rysuje ręce i kolana (postać na zdjęciu drużyny) */ skora?: string; /** naszywka ligi na rękawie */ naszywka?: { skrot: string; kolor: string }; /** napis sponsora na froncie */ sponsor?: string }) {
+  /** nazwisko na plecach (zawsze mieści się w całości) */ nazwisko?: string; /** kolor skóry: rysuje ręce i kolana (postać na zdjęciu drużyny) */ skora?: string; /** naszywka ligi na rękawie (naszywkaLigi(poziom)) */ naszywka?: NaszywkaLigi | null; /** napis sponsora na froncie */ sponsor?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const wz = (kit.wzorSvg ?? kit.wzor) as WzorStroju;
   const b = kit.baza, d = kit.dodatek;
@@ -45,6 +61,12 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
           <Stop offset="0" stopColor="#ffffff" stopOpacity={0.22} />
           <Stop offset="0.45" stopColor="#ffffff" stopOpacity={0} />
           <Stop offset="1" stopColor="#000000" stopOpacity={0.28} />
+        </LinearGradient>
+        {naszywka ? <ClipPath id={`${clip}n`}><Rect x={-4 * naszywka.prop} y={-4} width={8 * naszywka.prop} height={8} rx={naszywka.promien} /></ClipPath> : null}
+        <LinearGradient id={`${cien}n`} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={0.16} />
+          <Stop offset="0.5" stopColor="#ffffff" stopOpacity={0} />
+          <Stop offset="1" stopColor="#000000" stopOpacity={0.24} />
         </LinearGradient>
         <LinearGradient id={cienS} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#ffffff" stopOpacity={0.12} />
@@ -92,6 +114,12 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
         {wz === "polowki" && <Rect x={50} y={0} width={50} height={80} fill={d} />}
         {wz === "szachownica" && [0, 1, 2, 3, 4, 5, 6, 7].flatMap((r) => [0, 1, 2, 3, 4, 5].map((c) => ((r + c) % 2 ? <Rect key={`${r}-${c}`} x={20 + c * 10} y={2 + r * 10} width={10} height={10} fill={d} /> : null)))}
         {wz === "jednolity" && <><Rect x={20} y={30} width={5} height={50} fill={d} opacity={0.85} /><Rect x={75} y={30} width={5} height={50} fill={d} opacity={0.85} /></>}
+        {/* sponsor na froncie — nadruk na tkaninie: pod fałdami i cieniowaniem koszulki (kolor dobrany do stroju) */}
+        {sponsor && !tyl ? (
+          <SvgText x={50} y={47} fontSize={sponsor.length > 9 ? 7 : 9} fontWeight="900" fill={kolorSponsora} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif"
+            {...(wz === "jednolity" || wz === "rekaw" ? {} : { stroke: jasny(kolorSponsora) ? "rgba(0,0,0,0.75)" : "rgba(255,255,255,0.85)", strokeWidth: 0.9, strokeLinejoin: "round" as const, paintOrder: "stroke" })}
+            {...(sponsor.length * (sponsor.length > 9 ? 4.6 : 5.9) > 46 ? { textLength: 46, lengthAdjust: "spacingAndGlyphs" } : {})}>{sponsor.toUpperCase()}</SvgText>
+        ) : null}
         {/* fałdy i cieniowanie */}
         <Path d="M30 40 Q36 52 32 70 M68 44 Q63 56 67 72" stroke="rgba(0,0,0,0.13)" strokeWidth={1.6} fill="none" />
         <Rect x={0} y={0} width={100} height={80} fill={`url(#${cien})`} />
@@ -119,20 +147,22 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
           <Path d="M36 5 Q50 12 64 5 L65.5 6.6 Q50 15.2 34.5 6.6 Z" fill={d} />
         </>
       )}
-      {/* naszywka ligi na lewym rękawie (tarcza w kolorach ligi, wkomponowana w rękaw: obrót, cień, połysk) */}
-      {naszywka && !tyl ? (
-        <G transform={bramkarz ? "translate(12.5 23) rotate(-38)" : "translate(13.2 23.4) rotate(-42)"}>
-          <Path d="M-4.6 -4.4 L4.6 -4.4 L4.6 0.6 Q4.6 4.2 0 6.2 Q-4.6 4.2 -4.6 0.6 Z" fill="#000" opacity={0.28} transform="translate(0.7 0.8)" />
-          <Path d="M-4.6 -4.4 L4.6 -4.4 L4.6 0.6 Q4.6 4.2 0 6.2 Q-4.6 4.2 -4.6 0.6 Z" fill={naszywka.kolor} stroke="#ffffff" strokeWidth={0.9} />
-          <Path d="M-3.8 -3.6 L3.8 -3.6 L3.8 -1.2 L-3.8 0.4 Z" fill="#ffffff" opacity={0.22} />
-          <SvgText x={0} y={naszywka.skrot.length > 2 ? 2 : 2.4} fontSize={naszywka.skrot.length > 2 ? 3.6 : 4.6} fontWeight="900" fill="#ffffff" textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{naszywka.skrot}</SvgText>
-        </G>
-      ) : null}
-      {/* sponsor na froncie — kolor dobrany do stroju (drugi kolor, gdy czytelny; inaczej biel/czerń) */}
-      {sponsor && !tyl ? (
-        <SvgText x={50} y={47} fontSize={sponsor.length > 9 ? 7 : 9} fontWeight="900" fill={kolorSponsora} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif"
-          {...(sponsor.length * (sponsor.length > 9 ? 4.6 : 5.9) > 46 ? { textLength: 46, lengthAdjust: "spacingAndGlyphs" } : {})}>{sponsor.toUpperCase()}</SvgText>
-      ) : null}
+      {/* naszywka ligi na prawym rękawie zawodnika: pionowo względem osi rękawa (góra ku barkowi), skrót perspektywy w poprzek rękawa,
+          cieniowanie tkaniny jak na rękawie, cienka obwódka haftu/silikonu i minimalny cień — wszyta, nie naklejona */}
+      {naszywka && !tyl ? (() => {
+        const H = 8, W = H * naszywka.prop, r = naszywka.promien;
+        return (
+          <G transform={bramkarz ? "translate(15.4 27) rotate(41) scale(0.84 1)" : "translate(15.2 25.6) rotate(44) scale(0.84 1)"}>
+            <Rect x={-W / 2 + 0.25} y={-H / 2 + 0.3} width={W} height={H} rx={r} fill="#000" opacity={0.22} />
+            {naszywka.tlo ? <Rect x={-W / 2} y={-H / 2} width={W} height={H} rx={r} fill={naszywka.tlo} /> : null}
+            <G clipPath={`url(#${clip}n)`}>
+              <SvgImage href={naszywka.logo as never} x={naszywka.tlo ? -W * 0.39 : -W / 2} y={naszywka.tlo ? -H * 0.39 : -H / 2} width={naszywka.tlo ? W * 0.78 : W} height={naszywka.tlo ? H * 0.78 : H} preserveAspectRatio="xMidYMid meet" />
+              <Rect x={-W / 2} y={-H / 2} width={W} height={H} fill={`url(#${cien}n)`} />
+            </G>
+            <Rect x={-W / 2 + 0.15} y={-H / 2 + 0.15} width={W - 0.3} height={H - 0.3} rx={Math.max(0.2, r - 0.15)} fill="none" stroke={naszywka.obwodka} strokeWidth={0.3} opacity={0.9} />
+          </G>
+        );
+      })() : null}
       {/* nazwisko na plecach — zawsze w całości: ściśnięte do szerokości pleców */}
       {tyl && nazwisko ? (
         <SvgText x={50} y={24} fontSize={8.6} fontWeight="900" fill={napis} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif" letterSpacing={0.4}

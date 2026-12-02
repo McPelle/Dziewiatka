@@ -102,7 +102,7 @@ function zastosuj(c: Kontekst, st: StanRezysera, l: Lancuch, t: Szablon, w: Wyni
   if (w.decyzja) {
     const d: Decyzja = { tytul: w.decyzja.tytul, tekst: w.decyzja.tekst, ikona: w.decyzja.ikona ?? t.ikona, opcje: w.decyzja.opcje, domyslna: w.decyzja.domyslna, etap: w.decyzja.etap, termin: c.dzien + Math.max(1, w.decyzja.terminDni ?? 3) };
     l.decyzja = d;
-    wiad(s, `${d.ikona} ${d.tytul} — czeka na Twoją decyzję (karta „Do decyzji” na pulpicie).`);
+    wiad(s, `${d.ikona} ${d.tytul} — czeka na Twoją decyzję (karta „Do decyzji” w zakładce Klub).`);
     return;
   }
   if (w.dalej) { l.zaplanowane = { dzien: c.dzien + Math.max(1, w.dalej.zaDni), etap: w.dalej.etap }; return; }

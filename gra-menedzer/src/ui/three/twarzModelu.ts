@@ -86,10 +86,10 @@ vec3 twarzKolor(vec3 alb){
   }
   // brwi
   float u = (ax - 0.0075 - uBrwiT.w) / 0.046;
-  float yb = 0.0165 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4);
-  float gr = (0.0024 + 0.0018 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
+  float yb = 0.0125 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4);
+  float gr = (0.0028 + 0.002 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
   float br = smoothstep(gr * 1.15, gr * 0.25, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * step(-0.02, p.z);
-  alb = mix(alb, mix(uWlosyT * uWlosyT * 0.75, vec3(0.3), uSiwT * 0.45), br * 0.5 * mix(0.75, 1.0, szumT(p * 600.0))); // brwi w kolorze włosów (jak portret), z przerwami między włoskami
+  alb = mix(alb, mix(uWlosyT * uWlosyT * 0.75, vec3(0.3), uSiwT * 0.45), br * 0.62 * mix(0.75, 1.0, szumT(p * 600.0))); // brwi w kolorze włosów (jak portret), z przerwami między włoskami
   // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, cień powieki)
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
   float bial = smoothstep(1.0, 0.8, length(qo / vec2(0.0128, 0.0058))) * step(0.0, p.z + 0.01);
@@ -184,7 +184,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const src = (matSkory ?? m.material) as THREE.MeshStandardMaterial;
     const baza = src.clone() as THREE.MeshStandardMaterial; baza.map = null; baza.onBeforeCompile = () => undefined; // bez tekstury skóry (UV czapki są inne)
     const nm = przygotujMaterial(baza, p, objetosc ? 2 : 1) as THREE.MeshStandardMaterial; baza.dispose();
-    nm.color.copy(kolorSkory3D(p)).multiplyScalar(0.86); // skóra pod włosami bez tekstury — przyciemniona jak skóra z teksturą (AO) if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
+    nm.color.copy(kolorSkory3D(p)).multiplyScalar(0.93); // skóra pod włosami bez tekstury — jasność jak czoło z teksturą if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
     nowe.push(nm); m.material = nm;
   }
   // morfy tożsamości

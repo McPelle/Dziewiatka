@@ -49,13 +49,14 @@ if (rz >= 1 && rz <= 19) {
     if (abs(uc) < 2.4 && v < 4.2) { kWzor = 0.75 + 0.05 * step(0.5, fract(v / 0.3)); } }
   else if (rz == 7) { okno = false; if (abs(lx - 0.5) < 0.42 && v < 2.1) { vec3 kd[5] = vec3[5](vec3(0.42, 0.3, 0.2), vec3(0.3, 0.42, 0.3), vec3(0.3, 0.36, 0.48), vec3(0.55, 0.55, 0.52), vec3(0.75, 0.74, 0.7));
       diffuseColor.rgb = kd[int(h21(vec2(cx, zr)) * 4.99)] * (0.9 + 0.1 * step(0.5, fract(v / 0.16))); } }
-  else if (rz == 8) { if (v < 3.7) { okno = false; if (abs(lx - 0.5) < 0.37 && wn > 0.5) diffuseColor.rgb = (zr < 0.5 ? vec3(0.66, 0.16, 0.13) : vec3(0.36, 0.26, 0.2)) * (0.9 + 0.1 * step(0.5, fract(v / 0.35))) * (abs(lx - 0.5) > 0.35 ? 0.6 : 1.0); }
+  else if (rz == 8) { if (v < 3.7) { okno = false; if (abs(lx - 0.5) < 0.37 && wn > 0.5) diffuseColor.rgb = (zr < 0.78 ? vec3(0.66, 0.16, 0.13) : vec3(0.36, 0.26, 0.2)) * (0.9 + 0.1 * step(0.5, fract(v / 0.35))) * (abs(lx - 0.5) > 0.35 ? 0.6 : 1.0); }
     else { ww = 0.3; y0 = 0.25; y1 = 0.75; } }
   else if (rz == 2) { ww = 0.5; y0 = 0.3; y1 = 0.79; if (fract(u2 / mw) < 0.012 || ly < 0.018) kWzor = 0.82; }
   else if (rz == 3) { ww = 0.36; y0 = 0.22; y1 = 0.82; if (ly < 0.05 && fl > 0.5) kWzor = 1.12; if (ly > y1 && ly < y1 + 0.05 && abs(lx - 0.5) < ww * 0.6) kWzor = 1.15; }
+  else if (rz == 14) { okno = false; float lv = h21(floor(vec2(uc * 5.0, v * 5.0))), lv2 = h21(floor(vec2(uc * 13.0, v * 13.0) + 7.0)); kWzor = 0.7 + 0.28 * lv + 0.22 * lv2; }
   else if (rz == 11) { ww = 0.68; y0 = 0.28; y1 = 0.8; firanki = false; }
   else if (rz == 13) { ww = 0.46; y0 = 0.3; y1 = 0.77; kWzor = 0.94 + 0.08 * h21(floor(vec2(uc, v) * 9.0)); }
-  else if (rz == 4) { if (fl < 0.5) { ww = 0.8; y0 = 0.1; y1 = 0.8; rama = 0.03; kRama = vec3(0.55, 0.57, 0.6); firanki = false; } }
+  else if (rz == 4) { if (fl < 0.5) { ww = 0.8; y0 = abs(uc) < mw * 0.5 && mod(nn, 2.0) > 0.5 ? 0.0 : 0.1; y1 = 0.8; rama = 0.03; kRama = vec3(0.55, 0.57, 0.6); firanki = false; } }
   else if (rz == 6) { ww = 0.26; okno = false;
     float top = pi - 1.6, dol = 2.4, hx = (lx - 0.5) * mw, r = ww * mw * 0.5;
     bool wOknie = abs(hx) < r && v > dol && (v < top - r || length(vec2(hx, v - (top - r))) < r);

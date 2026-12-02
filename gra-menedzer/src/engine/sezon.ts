@@ -2331,6 +2331,7 @@ function nowySezonWlasciwy(s: StanGry) {
     }
     for (const id of spadaja) {
       s.kluby[id].poziom = i + 2;
+      exodusPoSpadku(s, s.kluby[id]);
       // Historyczny prestiż jest podłogą — wielkie marki po spadku nie tracą całej renomy (kibice/marka trwają).
       s.kluby[id].renoma = Math.max(0.1, prestizKlubu(s.kluby[id].nazwa), s.kluby[id].renoma - 0.1);
     }
@@ -2828,6 +2829,21 @@ function nowySezonWlasciwy(s: StanGry) {
   }
   przygotujKolejke(s);
   aktualizujKronike(s);
+}
+
+/** Spadek klubu AI: część zawodników wyraźnie ponad poziom nowej ligi odchodzi (klauzule spadkowe, oferty z wyższych lig,
+ *  cięcie budżetu) — realnie spadkowicz traci zwykle kilku kluczowych graczy. Bez tego spadkowicze zachowywały całe kadry
+ *  i co sezon „wnosiły” do niższej ligi ~6 OVR ponad jej średnią (diagnoza laboratorium silnika: inflacja OVR lig). */
+function exodusPoSpadku(s: StanGry, k: Klub) {
+  if (!k || k.id === s.mojKlub || k.rezerwaDla) return;
+  const hi = zakresUmiej(k.poziom)[1];
+  for (const id of [...k.zawodnicy]) {
+    const z = s.zawodnicy[id];
+    if (!z || z.macierzysty || z.umiej <= hi || !szansa(KALIBRACJA.exodusPoSpadku)) continue;
+    k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
+    zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
+    z.klubId = null; if (!s.wolni.includes(id)) s.wolni.push(id);
+  }
 }
 
 /** Nabór AI przy letniej przebudowie: realnie kluby uzupełniają kadrę zawodnikami z NIŻSZYCH lig (o szczebel niżej),
