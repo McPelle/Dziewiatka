@@ -16,7 +16,7 @@ const MORFY_MODELU = ["nos_dl", "nos_szer", "nos_garb", "szczeka", "broda_wysun"
   "usta_szer", "glowa_szer", "glowa_dl", "tusza", "afryka", "azja", "stary"];
 const MIMIKA_MODELU = ["e_usmL", "e_usmP", "e_szczeka", "e_brwiDL", "e_brwiDP", "e_brwiWew", "e_smutek", "e_mrugL", "e_mrugP", "e_szerOczy", "e_rozciag", "e_zacisk"];
 /** Dopasowanie głowy modelu do układu głowy portretowej: x_portret = (x_model − T) · S (z dodaj_morfy.py). */
-const DOPAS_S = 0.9205, DOPAS_T = new THREE.Vector3(0, 1.7719, 0.135);
+const DOPAS_S = 0.8904, DOPAS_T = new THREE.Vector3(0.0003, 1.7745, 0.1347);
 
 export interface TwarzModelu {
   parametry: ParametryTwarzy;
@@ -40,6 +40,7 @@ const GLSL_TWARZ = /* glsl */ `
 uniform vec3 uWlosyT; uniform float uSiwT;
 uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
+uniform vec3 uOkoT;
 varying vec3 vTw;
 float h13t(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float szumT(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -55,6 +56,14 @@ vec3 twarzKolor(vec3 alb){
   float gr = (0.0034 + 0.0026 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
   float br = smoothstep(gr * 1.2, gr * 0.3, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * step(-0.02, p.z);
   alb = mix(alb, kW * 0.8, br * 0.7);
+  // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, cień powieki)
+  vec2 qo = vec2(ax - 0.0293, p.y + 0.0005);
+  float bial = smoothstep(1.0, 0.8, length(qo / vec2(0.0125, 0.0048))) * step(0.0, p.z + 0.01);
+  float tecz = smoothstep(0.0062, 0.0052, length(qo));
+  float zr = smoothstep(0.0026, 0.0019, length(qo));
+  vec3 oko = mix(vec3(0.62, 0.58, 0.54), uOkoT * uOkoT * 0.8, tecz); oko = mix(oko, vec3(0.02), zr);
+  oko *= 1.0 - smoothstep(-0.001, 0.0045, qo.y) * 0.45;
+  alb = mix(alb, oko, bial);
   // zarost
   float zs = uZarT.x;
   float gora = -0.058 + 0.038 * smoothstep(0.03, 0.068, ax) - p.y;
@@ -77,7 +86,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy): THREE.Materia
   const uni = {
     uWlosyT: { value: new THREE.Color(p.wlosy[0], p.wlosy[1], p.wlosy[2]) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
-    uTwS: { value: DOPAS_S }, uTwT: { value: DOPAS_T.clone() },
+    uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uTwT: { value: DOPAS_T.clone() },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
@@ -140,7 +149,8 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const ustaw = (w: Record<string, number>) => {
     for (const m of glowy) { const d = m.morphTargetDictionary!, inf = m.morphTargetInfluences!; for (const [k, v] of Object.entries(w)) { const i = d[k]; if (i != null) inf[i] = v; } }
   };
-  baza.grzywka = 0; // morf „grzywka” podnosi włosy opadające na oczy (pod nimi siatka skóry jest niepełna — na razie wyłączony)
+  baza.grzywka = 0; // morf „grzywka” (podniesienie włosów) — po naprawie modelu niepotrzebny
+  baza.lysy = lysy ? 1 : p.fryzura === 1 ? 0.6 : p.dlugosc < 1.2 ? 0.3 : 0; // skorupa włosów przy czaszce (łysi, krótko ostrzyżeni)
   ustaw(baza);
   // mimika w czasie
   let cel = morfyMimiki(p.mimika, emocja ?? {}), akt: Record<string, number> = { ...cel }, tempo = 6;

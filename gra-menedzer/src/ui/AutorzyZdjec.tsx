@@ -12,6 +12,7 @@ export function AutorzyZdjec({ widoczny, onClose }: { widoczny: boolean; onClose
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>📷 Autorzy zdjęć</Text>
             <Text style={st.maly}>Zdjęcia prawdziwych osób pochodzą z Wikimedia Commons i innych zbiorów na wolnych licencjach (CC BY, CC BY-SA, CC0, domena publiczna). Pozostałe twarze to portrety wygenerowane dla gry. Własne zdjęcie możesz wgrać w edytorze zawodnika — zostaje tylko na Twoim urządzeniu.</Text>
+            <Text style={[st.maly, { marginTop: 6 }]}>Stadiony i ich otoczenie w meczu 3D (budynki, drogi, drzewa, boiska, wody) odwzorowano z danych OpenStreetMap — © autorzy OpenStreetMap, licencja ODbL (openstreetmap.org/copyright). Reklamy na bandach to wymyślone firmy.</Text>
             {AUTORZY_ZDJEC.map((a) => (
               <View key={a.osoba + a.klub} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }}>
                 <Text style={[st.tekst, { fontWeight: "700" }]}>{a.osoba} <Text style={st.maly}>· {a.klub}</Text></Text>

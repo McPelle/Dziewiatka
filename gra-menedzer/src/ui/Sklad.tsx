@@ -58,7 +58,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       {tworz && <EdytorZawodnika s={s} zawodnikId={null} nowy onClose={() => setTworz(false)} odswiez={odswiez} />}
       <View style={[st.karta, { paddingVertical: 12 }]}>
         <SiatkaKafli kolumny={4} kafle={[
-          { etykieta: "Formacja", wartosc: t.formacja, kolor: K.akcent },
+          { etykieta: "Układ", wartosc: t.formacja.replace(" diament", "◆"), kolor: K.akcent },
           { etykieta: "Skład", wartosc: `${t.sklad.length}/11`, kolor: t.sklad.length === 11 ? K.zielony : K.czerwony },
           { etykieta: "Atak", wartosc: sila.atak.toFixed(0), kolor: kolorOceny(sila.atak) },
           { etykieta: "Obrona", wartosc: sila.obrona.toFixed(0), kolor: kolorOceny(sila.obrona) },
@@ -149,7 +149,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
                         <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
                         <Text style={{ flex: 1, color: brak ? K.czerwony : K.szary, fontSize: 12.5, fontFamily: CZCIONKA }} numberOfLines={1}>
-                          {brak ? brak : `${z.wiek} l. · ${zl(z.pensja)}/kol. · do ${rok}${z.pozycjeDodatkowe?.length ? ` · też ${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")}` : ""}`}
+                          {brak ? brak : `${z.wiek} l. · do ${rok} · ${zl(z.pensja)}/kol.${z.pozycjeDodatkowe?.length ? ` · też ${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")}` : ""}`}
                         </Text>
                       </View>
                     </Pressable>

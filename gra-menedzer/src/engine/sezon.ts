@@ -3525,7 +3525,7 @@ export function sprawdzLicencje(s: StanGry) {
   if ((k.pojemnosc ?? 0) < minPoj && s.licencjaAwans?.zastepczyId && s.kluby[s.licencjaAwans.zastepczyId]) {
     const z = s.kluby[s.licencjaAwans.zastepczyId];
     k.stadionZastepczy = { klubId: z.id, od: s.sezon + 1 };
-    wiadomosc(s, `🏟 ${nazwa}: wasz stadion nie spełnia wymogu ${minPoj.toLocaleString("pl")} miejsc — mecze u siebie rozgrywacie na stadionie ${z.stadion} (${z.miasto}) na podstawie umowy z ${z.nazwa}. Po rozbudowie własnych trybun wrócicie do siebie.`);
+    wiadomosc(s, `🏟 ${nazwa}: wasz stadion nie spełnia wymogu ${minPoj.toLocaleString("pl")} miejsc — mecze u siebie rozgrywacie na obiekcie „${z.stadion}” (${z.miasto}) na podstawie umowy z ${z.nazwa}. Po rozbudowie własnych trybun wrócicie do siebie.`);
   } else if ((k.pojemnosc ?? 0) < minPoj) {
     const pelny = Math.max(0, Math.round((minPoj - (k.pojemnosc ?? 0)) * 300 / 100) * 100);
     const koszt = k.kasa > 0 ? Math.max(Math.min(pelny, Math.round(k.kasa * 0.6)), Math.round(pelny * 0.5)) : Math.round(pelny * 0.5); // reszta: dotacja gminy/miasta; bez pieniędzy — dług (połowa kosztu)

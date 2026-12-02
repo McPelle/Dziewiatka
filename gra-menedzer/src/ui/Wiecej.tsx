@@ -59,7 +59,7 @@ const WPISY: Wpis[] = [
   { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
   { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Każda liga, klub i zawodnik", grupa: "Rozgrywki", tryb: "modal" },
   { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, kadra, rekordy", grupa: "Rozgrywki", tryb: "modal" },
-  { key: "autorzy", ikona: "📷", nazwa: "Autorzy zdjęć", opis: "Zdjęcia na wolnych licencjach — autorzy i licencje", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "autorzy", ikona: "📷", nazwa: "Autorzy zdjęć i źródła", opis: "Zdjęcia na wolnych licencjach, mapy stadionów © OpenStreetMap", grupa: "Rozgrywki", tryb: "modal" },
 ];
 const GRUPY = ["Zespół", "Klub", "Rozgrywki"];
 

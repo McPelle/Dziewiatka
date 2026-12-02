@@ -87,3 +87,24 @@ export function stopDzwieku() {
   tlum = null;
   try { if (ctx && ctx.state === "running") void ctx.suspend(); } catch { /* */ }
 }
+/** Gwizdy trybun (faul rywala, decyzja sędziego): kilka wysokich tonów z wibrato, każdy gwizdacz inaczej. */
+export function gwizdyTrybun(sila = 1) {
+  if (!ctx || wyciszony) return;
+  const t = ctx.currentTime, n = 5 + Math.floor(sila * 7);
+  for (let i = 0; i < n; i++) {
+    const t0 = t + Math.random() * 0.5, dur = 0.5 + Math.random() * 0.9, o = ctx.createOscillator(), g = ctx.createGain(), w = ctx.createOscillator(), wg = ctx.createGain();
+    o.frequency.value = 1800 + Math.random() * 1500; w.frequency.value = 5 + Math.random() * 4; wg.gain.value = 40 + Math.random() * 60; w.connect(wg).connect(o.frequency);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.012 * glos * sila, t0 + 0.05); g.gain.linearRampToValueAtTime(0, t0 + dur);
+    o.connect(g).connect(ctx.destination); o.start(t0); w.start(t0); o.stop(t0 + dur); w.stop(t0 + dur);
+  }
+}
+/** Oklaski (zmiana zasłużonego zawodnika, ładna akcja): seria krótkich trzasków szumu. */
+export function oklaski(sila = 1, sek = 3) {
+  if (!ctx || wyciszony) return;
+  const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = szumC(ctx, 5);
+  const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1400;
+  const g = ctx.createGain(); g.gain.value = 0;
+  for (let i = 0; i < sek * 9; i++) { const ti = t + i / 9 + Math.random() * 0.05; g.gain.setValueAtTime(0.02 * glos * sila, ti); g.gain.linearRampToValueAtTime(0.16 * glos * sila * (1 - i / (sek * 9)), ti + 0.015); g.gain.linearRampToValueAtTime(0.03 * glos * sila, ti + 0.08); }
+  g.gain.linearRampToValueAtTime(0, t + sek + 0.3);
+  src.connect(f).connect(g).connect(ctx.destination); src.start(t); src.stop(t + sek + 0.4);
+}
