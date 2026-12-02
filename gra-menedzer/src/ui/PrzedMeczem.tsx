@@ -137,7 +137,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
           {w.tlumaczenie && <Text style={[st.maly, { fontStyle: "italic", marginTop: 2 }]}>↳ {w.tlumacz ? "tłumacz" : "chodzi mu o to"}: „{w.tlumaczenie}”</Text>}
         </View>); })()}
       <Pressable style={st.przycisk} onPress={doSzatni}><Text style={st.przyciskTekst}>▶ Idę do szatni</Text></Pressable>
-      <Pressable style={st.przyciskDrugi} onPress={symulujWszystko}><Text style={st.przyciskDrugiTekst}>⏩ Zasymuluj przedmecz (prowadzi asystent)</Text></Pressable>
+      <Pressable style={st.przyciskDrugi} onPress={symulujWszystko}><Text style={st.przyciskDrugiTekst}>⏩ Zasymuluj przedmecz (asystent)</Text></Pressable>
       {wyborStrojow}
     </View>
   );
