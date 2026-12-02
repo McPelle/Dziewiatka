@@ -1,3 +1,4 @@
+import { wojKlubu } from "../../engine/regiony";
 // Gablota trofeów (3D) — puchary za mistrzostwa, awanse i puchary, medale za wyróżnienia, tabliczki z sezonami;
 // Feta (3D) — po awansie / mistrzostwie / pucharze: drużyna na murawie, kapitan podnosi puchar, konfetti, fajerwerki, doping.
 import { useEffect, useRef } from "react";
@@ -59,7 +60,8 @@ function uruchomScene(el: HTMLElement, buduj: (scena: THREE.Scene, cam: THREE.Pe
 }
 
 /** Gablota z trofeami kariery. */
-export function Gablota3D({ historia }: { historia: Historia[] }) {
+export function Gablota3D({ historia, woj }: { historia: Historia[]; woj?: string }) {
+  const wojG = woj;
   const host = useRef<any>(null);
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
@@ -76,9 +78,9 @@ export function Gablota3D({ historia }: { historia: Historia[] }) {
         const trofea = historia.flatMap((h) => {
           const sez = `${h.sezon}/${String((h.sezon + 1) % 100).padStart(2, "0")}`;
           const out: { obj: THREE.Object3D; tekst: string }[] = [];
-          if (h.wynik === "mistrz") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "mistrz"), 1.0) ?? puchar(0xd4af37, 1.5), tekst: `Mistrz ${sez}` });
-          else if (h.wynik === "awans") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "awans"), 0.8) ?? puchar(0xc0c0c8, 1.1), tekst: `Awans ${sez}` });
-          if (h.puchar) out.push({ obj: zBlendera(rodzajTrofeum(h.liga, h.puchar), h.puchar === "glowny" ? 1.05 : 0.8) ?? puchar(h.puchar === "glowny" ? 0xd4af37 : 0xcd7f32, h.puchar === "glowny" ? 1.6 : 1.0), tekst: h.puchar === "glowny" ? `Puchar Polski ${sez}` : `Puchar ZPN ${sez}` });
+          if (h.wynik === "mistrz") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "mistrz", wojG), 1.0) ?? puchar(0xd4af37, 1.5), tekst: `Mistrz ${sez}` });
+          else if (h.wynik === "awans") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "awans", wojG), 0.8) ?? puchar(0xc0c0c8, 1.1), tekst: `Awans ${sez}` });
+          if (h.puchar) out.push({ obj: zBlendera(rodzajTrofeum(h.liga, h.puchar, wojG), h.puchar === "glowny" ? 1.05 : 0.8) ?? puchar(h.puchar === "glowny" ? 0xd4af37 : 0xcd7f32, h.puchar === "glowny" ? 1.6 : 1.0), tekst: h.puchar === "glowny" ? `Puchar Polski ${sez}` : `Puchar ZPN ${sez}` });
           for (const w of (h.wyroznienia ?? []).slice(0, 2)) { const g = new THREE.Group(); const mb = medal("zloty", "#c8102e"); if (mb) { mb.scale.setScalar(2.2); mb.position.y = 0.12; g.add(mb); } else { const med = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.25 })); med.rotation.x = Math.PI / 2; med.position.y = 0.2; g.add(med); } out.push({ obj: g, tekst: w.replace(/^\S+\s/, "").slice(0, 20) }); }
           return out;
         });
@@ -117,8 +119,11 @@ export function Feta3D({ s, klub, tytul }: { s: StanGry; klub: Klub; tytul: stri
           const p = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 37 + 11, model: true });
           const kat = (i / kadra.length) * Math.PI * 2; p.g.position.set(Math.cos(kat) * 3.2, 0, Math.sin(kat) * 2.4 + 2); scena.add(p.g); gracze.push(p);
         });
-        const kapitan = gracze[0]; const cup = puchar(0xd4af37, 2.2);
-        if (kapitan) { kapitan.g.position.set(0, 0, 2); cup.position.set(0, 1.35, 0); kapitan.tulow.add(cup); }
+        const kapitan = gracze[0];
+        const lg = s.ligi?.find?.((l: any) => l.kluby?.includes?.(klub.id))?.nazwa ?? "";
+        const rodz = /polski/i.test(tytul) ? rodzajTrofeum(lg, "glowny") : /^puchar/i.test(tytul) ? rodzajTrofeum(lg, "region", wojKlubu(klub)) : rodzajTrofeum(lg, /awans/i.test(tytul) ? "awans" : "mistrz", wojKlubu(klub));
+        const cup = zBlendera(rodz, 1.6) ?? puchar(0xd4af37, 2.2);
+        if (kapitan) { kapitan.g.position.set(0, 0, 2); cup.position.set(0, 1.25, 0.1); kapitan.tulow.add(cup); }
         // konfetti w barwach klubu
         const n = lekkaGrafika() ? 600 : 2200, pos = new Float32Array(n * 3), kol = new Float32Array(n * 3);
         const c1 = new THREE.Color(kit.baza), c2 = new THREE.Color(kit.dodatek), c3 = new THREE.Color(0xffd700);

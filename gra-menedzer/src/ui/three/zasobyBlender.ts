@@ -51,7 +51,7 @@ if (typeof window !== "undefined") setTimeout(() => { void ladujZasobyOtoczenia(
 export const dom = (t: TypDomu) => domy?.[t] ?? null;
 const obiekty: Record<string, THREE.Object3D> = {};
 const trofea: Record<string, THREE.Object3D> = {};
-export type Trofeum = "ekstraklasa" | "liga1" | "liga23" | "pp" | "superpuchar" | "zpn" | "wegiel";
+export type Trofeum = string; // ekstraklasa, liga1, liga1_awans, liga2, liga3, pp, superpuchar, zpn, wegiel, pp_<województwo>
 /** Trofeum z Blendera (wysokość ok. 0,55–0,7 m, podstawa w y=0) albo null, gdy jeszcze niewczytane. */
 /** Medal z Blendera; wstążka barwiona kolorem (np. barwy rozgrywek). */
 export function medal(rodzaj: "zloty" | "srebrny" | "brazowy", wstazka = "#c8102e"): THREE.Object3D | null {
@@ -61,10 +61,15 @@ export function medal(rodzaj: "zloty" | "srebrny" | "brazowy", wstazka = "#c8102
 }
 export function trofeum(t: Trofeum): THREE.Object3D | null { const o = trofea[t]; return o ? o.clone() : null; }
 /** Jakie trofeum za dany sukces (nazwa ligi z historii, rodzaj). */
-export function rodzajTrofeum(liga: string, typ: "mistrz" | "awans" | "glowny" | "region" | "superpuchar"): Trofeum {
-  if (typ === "glowny") return "pp"; if (typ === "superpuchar") return "superpuchar"; if (typ === "region") return /rybnik/i.test(liga) ? "wegiel" : "zpn";
+export function rodzajTrofeum(liga: string, typ: "mistrz" | "awans" | "glowny" | "region" | "superpuchar", woj?: string): Trofeum {
+  if (typ === "glowny") return "pp"; if (typ === "superpuchar") return "superpuchar";
+  const w = (woj ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").toLowerCase();
+  if (typ === "region") { if (/rybnik/i.test(liga)) return "wegiel"; return w && trofea["pp_" + w] ? "pp_" + w : "zpn"; }
   const l = liga.toLowerCase();
-  if (/ekstraklasa/.test(l)) return "ekstraklasa"; if (/1\.? ?liga|i liga/.test(l) && !/ii|iii|iv/.test(l)) return "liga1"; if (/2\.? ?liga|3\.? ?liga|ii liga|iii liga/.test(l)) return "liga23";
+  if (/ekstraklasa/.test(l)) return "ekstraklasa";
+  if (/(^|\s)1\.? ?liga|(^|\s)i liga/.test(l)) return typ === "awans" ? "liga1_awans" : "liga1";
+  if (/(^|\s)2\.? ?liga|(^|\s)ii liga/.test(l)) return "liga2";
+  if (/(^|\s)3\.? ?liga|(^|\s)iii liga/.test(l)) return "liga3";
   return "zpn";
 }
 /** Kopia obiektu z Blendera (maszt, lawka) albo null, gdy jeszcze niewczytany. */

@@ -1,3 +1,4 @@
+import { wojKlubu } from "../engine/regiony";
 import { Gablota3D } from "./three/Trofea3D";
 import { odm } from "../engine/losuj";
 import { grafika3D } from "./three/Stadion3DWidok";
@@ -49,7 +50,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
         <View style={[st.arkusz, { maxHeight: "92%", paddingBottom: 20 }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {profil && <ProfilTrenera s={s} widoczny={profil} onClose={() => setProfil(false)} odswiez={odswiez} />}
-            {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} /></View>}
+            {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} woj={s.kluby[s.mojKlub] ? wojKlubu(s.kluby[s.mojKlub]) : undefined} /></View>}
             {(() => { const r = rekordyKlubu(s); return r.mecze > 0 ? (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
                 <Text style={st.naglowek}>🏅 Rekordy (Twoja kariera)</Text>
