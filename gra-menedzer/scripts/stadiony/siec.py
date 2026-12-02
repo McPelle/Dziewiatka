@@ -3,7 +3,7 @@
 import json, math, threading, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 UA = {'User-Agent': 'football-manager-game-map-import/1.0'}
 OVERPASS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
-_t = {}; _lock = {}; _glob = threading.Lock(); _ovp = threading.Semaphore(2); _ovp_ok = [0]
+_t = {}; _lock = {}; _martwe = {}; _glob = threading.Lock(); _ovp = threading.Semaphore(2); _ovp_ok = [0]
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 def _host_lock(h):
     with _glob: return _lock.setdefault(h, threading.Lock())
@@ -81,7 +81,9 @@ def overpass(lat, lon, r, zap=ZAPYTANIE):
     with _ovp:
         for i in range(len(OVERPASS)):
             url = OVERPASS[(_ovp_ok[0] + i) % len(OVERPASS)]
-            raw, kod = get(url, delay=0.5, data={'data': zap.replace('{b}', b)}, timeout=150, proby=1)
+            if _martwe.get(url, 0) >= 2: continue  # lustro niedostępne z tej sieci — pomijamy do końca przebiegu
+            raw, kod = get(url, delay=0.5, data={'data': zap.replace('{b}', b)}, timeout=60, proby=1)
+            if not raw and kod == 0: _martwe[url] = _martwe.get(url, 0) + 1
             if raw:
                 try: js = json.loads(raw)
                 except ValueError: continue

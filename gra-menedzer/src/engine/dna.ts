@@ -49,12 +49,25 @@ export interface ProfilWygladu {
   ruch: { krok: number; kadencja: number; rece: number; biodra: number; barki: number; podskok: number; pochylenieBieg: number; tempo: number; nerwowosc: number; lewonozny: boolean };
   /** Smaczki: piegi, pieprzyki, blizna, złamany nos, okulary (dla ról nie-grających), kolczyk, opaska, styl zarostu/fryzury (indeksy). */
   detale: { piegi: number; pieprzyki: number; blizna: number; nosLamany: boolean; okulary: boolean; kolczyk: boolean; opaska: boolean; fryzura: number; zarost: number; lysienieGen: number };
+  /** Płeć (opcjonalnie; brak = mężczyzna). Ustawiana z danych osoby albo plecZImienia(). */
+  plec?: "M" | "K";
   /** Zwyczaje (sceny 3D): cieszynka, rytuał, reakcja na kartkę, sposób stania. */
   zwyczaje: { cieszynka: number; rytual: number; reakcja: number; stanie: number; getry: number; rekawy: number };
 }
 
 /** Pełny profil wyglądu i zachowania z DNA (stały dla osoby; wiek zmienia go tylko poprzez starzenie w rendererach). */
-export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik"): ProfilWygladu {
+/** Płeć z imienia (polskie i częste zagraniczne): żeńskie zwykle kończą się na „-a” (wyjątki: Kuba, Barnaba, Luca, Nikola…). */
+const MESKIE_NA_A = new Set(["kuba", "barnaba", "bonawentura", "kosma", "jarema", "zawisza", "luca", "luka", "andrea", "nikola", "joshua", "ilja", "ilia", "mustafa", "musa", "sasa", "nemanja", "isa", "juma", "mika", "jona", "kostya", "dima", "misha", "sasha", "vanja", "nikita"]);
+const ZENSKIE_INNE = new Set(["inez", "ines", "ingrid", "carmen", "miriam", "noemi", "beatrycze", "rut", "nicole", "michelle", "agnes", "doris", "karin", "kim", "elif", "lili", "abigail"]);
+export function plecZImienia(imie: string): "M" | "K" {
+  const n = (imie || "").trim().split(/\s+/)[0].toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+  if (!n) return "M";
+  if (ZENSKIE_INNE.has(n)) return "K";
+  if (n.endsWith("a") && !MESKIE_NA_A.has(n)) return "K";
+  return "M";
+}
+
+export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: "M" | "K"): ProfilWygladu {
   const r = losDna(dna);
   const g = () => (r() + r() + r()) / 3; // rozkład zbliżony do normalnego (większość osób „przeciętna”, skrajności rzadkie)
   const w = (a: number, b: number) => a + (b - a) * g();
@@ -62,7 +75,7 @@ export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik"): Profil
   const sportowiec = rola === "zawodnik" || rola === "bramkarz" || rola === "junior" || rola === "sedzia";
   const grajacy = rola === "zawodnik" || rola === "bramkarz" || rola === "junior";
   return {
-    twarz,
+    twarz, plec,
     mimika: { intensywnosc: w(0.5, 1.3), asymetria: w(-0.35, 0.35), neutralna: w(-0.6, 0.6), brwi: w(-0.4, 0.4), mruganie: w(0.15, 0.45) },
     postura: {
       wzrost: rola === "bramkarz" ? w(1.0, 1.08) : w(0.93, 1.06),
