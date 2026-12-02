@@ -394,7 +394,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
         v.set(arr[i * 3] + (r() - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (r() - 0.5) * 0.3; q.setFromAxisAngle(OS_Y, yaw[k]);
-        { const wz = 0.88 + r() * 0.24, sz = 0.9 + r() * 0.2; sc.set(sz, wz, 1); v.y -= 0.05 + (1 - wz) * 0.5; } mtx.compose(v, q, sc); // każdy kibic inny: wzrost i tusza im.setMatrixAt(k, mtx); im.setColorAt(k, col.set(kolory[Math.floor(r() * kolory.length)])); k++;
+        { const wz = 0.88 + r() * 0.24, sz = 0.9 + r() * 0.2; sc.set(sz, wz, 1); v.y -= 0.05 + (1 - wz) * 0.5; } mtx.compose(v, q, sc); /* każdy kibic inny: wzrost i tusza */ im.setMatrixAt(k, mtx); im.setColorAt(k, col.set(kolory[Math.floor(r() * kolory.length)])); k++;
       }
       q.identity(); sc.set(1, 1, 1);
       const nDol = dol.length, ukryj = z.ukryj;
