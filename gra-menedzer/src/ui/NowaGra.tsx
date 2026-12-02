@@ -7,6 +7,7 @@ import { nowaGra, silaKlubu } from "../engine/swiat";
 import { rozpocznijKariere } from "../engine/sezon";
 import { ustawTryb, type TrybGry } from "../engine/tryby";
 import type { StanGry } from "../engine/types";
+import { OcenaOVR } from "./komponenty";
 import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import Svg, { Path } from "react-native-svg";
@@ -246,11 +247,12 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
             const k = sw.kluby[item];
             return (
               <Pressable onPress={() => wybierz(widok.sciezkaId, item)} style={({ pressed }) => [st.karta, st.wiersz, { marginTop: 8, paddingVertical: 12, opacity: pressed ? 0.85 : 1 }]}>
-                <Herb klub={k} rozmiar={34} />
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={{ color: K.tekst, fontSize: 15.5, fontWeight: "700", fontFamily: CZCIONKA }}>{k.nazwa}</Text>
-                  <Text style={st.maly}>{k.miasto} · OVR {silaKlubu(sw, item).toFixed(0)}</Text>
+                <Herb klub={k} rozmiar={38} />
+                <View style={{ flex: 1, minWidth: 0, marginLeft: 12 }}>
+                  <Text style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>{k.nazwa}</Text>
+                  <Text style={st.maly} numberOfLines={1}>📍 {k.miasto}</Text>
                 </View>
+                <View style={{ marginHorizontal: 10 }}><OcenaOVR v={silaKlubu(sw, item)} rozmiar={36} /></View>
                 <View style={{ backgroundColor: "rgba(255,206,71,0.14)", borderRadius: 11, paddingHorizontal: 12, paddingVertical: 7 }}>
                   <Text style={{ color: K.akcent, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>Wybierz ›</Text>
                 </View>

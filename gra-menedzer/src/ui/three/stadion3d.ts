@@ -30,18 +30,26 @@ const canvas = (w: number, h: number) => { const c = document.createElement("can
  *  ślady sędziów liniowych, ostre linie. `lekka` = mniejsza rozdzielczość dla telefonów. */
 const _cacheMurawy = new Map<string, THREE.CanvasTexture>();
 /** Tekstura murawy z pamięci podręcznej (generowanie 42 tys. kresek blokowało wątek przy każdym otwarciu meczu). */
-function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false): THREE.CanvasTexture {
-  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}`; let t = _cacheMurawy.get(k);
-  if (!t) { if (_cacheMurawy.size > 3) _cacheMurawy.clear(); t = rysujMurawe(sztuczna, Math.round(zuzycie * 20) / 20, snieg, lekka); _cacheMurawy.set(k, t); }
+/** Wariant murawy z DNA stadionu i ligi: liczba pasów koszenia, kratka, krzywe linie malowane wapnem (niższe ligi), kałuże po deszczu. */
+interface WariantMurawy { pasy: number; kratka: boolean; krzywe: number; kaluze: boolean; ziarno: number; lysiny: number }
+function wariantMurawy(klub: Klub, deszcz: boolean): WariantMurawy {
+  const r = dnaStadionu("murawa:" + klub.nazwa), p = klub.poziom;
+  return { pasy: [12, 14, 16, 18, 18, 20, 22, 24][Math.floor(r() * 8)], kratka: p <= 4 ? r() < 0.7 : r() < 0.25, krzywe: p >= 7 ? 0.5 + r() * 0.5 : p >= 5 ? r() * 0.35 : 0,
+    kaluze: deszcz && p >= 4 && r() < (p >= 6 ? 0.85 : 0.45), ziarno: Math.floor(r() * 1e6), lysiny: p >= 7 ? 1.25 : p >= 5 ? 1.05 : 0.85 };
+}
+function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w?: WariantMurawy): THREE.CanvasTexture {
+  const wr = w ?? { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 };
+  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}|${JSON.stringify(wr)}`; let t = _cacheMurawy.get(k);
+  if (!t) { if (_cacheMurawy.size > 3) _cacheMurawy.clear(); t = rysujMurawe(sztuczna, Math.round(zuzycie * 20) / 20, snieg, lekka, wr); _cacheMurawy.set(k, t); }
   return t;
 }
-function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false): THREE.CanvasTexture {
+function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w: WariantMurawy = { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 }): THREE.CanvasTexture {
   const S = lekka ? 1 : 2, c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
   const a = sztuczna ? "#2f8f45" : "#3c9c41", b = sztuczna ? "#2a8340" : "#327f36";
-  const PASY = 18;
+  const PASY = w.pasy; let hz = w.ziarno; const los = () => { hz = (Math.imul(hz ^ (hz >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((hz >>> 0) % 10000) / 10000; };
   for (let i = 0; i < PASY; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect((i * W) / PASY, 0, W / PASY + 1, H); }
   // koszenie w poprzek (subtelna kratka — jak na stadionach zawodowych)
-  if (!sztuczna) for (let j = 0; j < 10; j++) if (j % 2) { g.fillStyle = "rgba(0,0,0,0.045)"; g.fillRect(0, (j * H) / 10, W, H / 10 + 1); }
+  if (!sztuczna && w.kratka) for (let j = 0; j < 10; j++) if (j % 2) { g.fillStyle = "rgba(0,0,0,0.045)"; g.fillRect(0, (j * H) / 10, W, H / 10 + 1); }
   // szum trawy
   const img = g.getImageData(0, 0, W, H);
   for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 16; img.data[i] += n * 0.5; img.data[i + 1] += n; img.data[i + 2] += n * 0.35; }
@@ -58,6 +66,7 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
   const vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, "rgba(0,0,0,0.10)"); vg.addColorStop(0.12, "rgba(0,0,0,0)"); vg.addColorStop(0.88, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.10)");
   g.fillStyle = vg; g.fillRect(0, 0, W, H);
   // wytarcia (łysiny): pola karne, bramkowe, środek, ścieżki liniowych — rosną z zużyciem
+  zuzycie = Math.min(1, zuzycie * w.lysiny);
   if (!sztuczna && zuzycie > 0.05) {
     const lys = (cx: number, cy: number, rx: number, ry: number, siła: number) => {
       const gr = g.createRadialGradient(cx, cy, 2, cx, cy, Math.max(rx, ry));
@@ -69,10 +78,19 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
     lys(512 * S, 332 * S, 70 * S, 90 * S, zuzycie * 0.7);
     g.fillStyle = `rgba(120,100,60,${Math.min(0.25, zuzycie * 0.35)})`; g.fillRect(256 * S, 4 * S, 512 * S, 6 * S); g.fillRect(256 * S, H - 10 * S, 512 * S, 6 * S);
   }
+  // kałuże po deszczu: pola bramkowe, przy linii bocznej (niższe ligi — gorszy drenaż)
+  if (w.kaluze && !snieg) for (let i = 0; i < 7; i++) {
+    const cx = (los() < 0.6 ? (los() < 0.5 ? 0.04 + los() * 0.1 : 0.86 + los() * 0.1) : 0.2 + los() * 0.6) * W, cy = (0.25 + los() * 0.5) * H, rx = (18 + los() * 40) * S, ry = (10 + los() * 22) * S;
+    const gr = g.createRadialGradient(cx, cy, 1, cx, cy, rx); gr.addColorStop(0, "rgba(70,80,82,0.75)"); gr.addColorStop(0.7, "rgba(80,90,85,0.55)"); gr.addColorStop(1, "rgba(60,70,50,0)");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, los() * 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(230,240,255,0.18)"; g.beginPath(); g.ellipse(cx - rx * 0.2, cy - ry * 0.25, rx * 0.35, ry * 0.2, 0, 0, Math.PI * 2); g.fill(); // odbicie nieba
+  }
   if (snieg) { g.fillStyle = "rgba(245,248,255,0.55)"; g.fillRect(0, 0, W, H); }
-  // linie boiska (ostre, z delikatną poświatą)
+  // linie boiska (ostre, z delikatną poświatą); w niższych ligach malowane wapnem — krzywe, szersze, z przerwami
+  const cl = w.krzywe > 0 ? canvas(W, H) : null, gL = g; const gli = cl ? cl.getContext("2d")! : g;
+  { const g = gli;
   const sx = W / DL, sy = H / SZ, L = (x: number) => x * sx, T = (y: number) => y * sy;
-  g.strokeStyle = snieg ? "#ff5a1f" : "rgba(255,255,255,0.95)"; g.lineWidth = 3.4 * S; g.lineCap = "round";
+  g.strokeStyle = snieg ? "#ff5a1f" : "rgba(255,255,255,0.95)"; g.lineWidth = (3.4 + w.krzywe * 1.6) * S; g.lineCap = "round";
   g.shadowColor = snieg ? "rgba(255,90,31,0.4)" : "rgba(255,255,255,0.35)"; g.shadowBlur = 2 * S;
   g.strokeRect(L(0.5), T(0.5), L(DL - 1), T(SZ - 1));
   g.beginPath(); g.moveTo(L(DL / 2), T(0.5)); g.lineTo(L(DL / 2), T(SZ - 0.5)); g.stroke();
@@ -88,7 +106,16 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
     for (const yy of [0.5, SZ - 0.5]) { g.beginPath(); g.ellipse(L(x0), T(yy), L(1), T(1), 0, 0, Math.PI * 2); g.stroke(); }
   }
   g.beginPath(); g.arc(L(DL / 2), T(SZ / 2), 3 * S, 0, Math.PI * 2); g.fill();
-  g.shadowBlur = 0;
+  g.shadowBlur = 0; }
+  if (cl) { // przesunięcie pasami (falujące linie) + wytarcia farby
+    const tmp = canvas(W, H), gt = tmp.getContext("2d")!, n = 28, amp = w.krzywe * 3.2 * S;
+    let f0 = los() * 6;
+    for (let i = 0; i < n; i++) { const x0 = (i * W) / n; gt.drawImage(cl, x0, 0, W / n + 1, H, x0, Math.sin(f0 + i * 0.7) * amp, W / n + 1, H); }
+    const gc = cl.getContext("2d")!; gc.clearRect(0, 0, W, H); f0 = los() * 6;
+    for (let j = 0; j < n; j++) { const y0 = (j * H) / n; gc.drawImage(tmp, 0, y0, W, H / n + 1, Math.sin(f0 + j * 0.9) * amp, y0, W, H / n + 1); }
+    gc.globalCompositeOperation = "destination-out"; for (let i = 0; i < 260 * w.krzywe; i++) { gc.fillStyle = `rgba(0,0,0,${0.3 + los() * 0.6})`; gc.beginPath(); gc.arc(los() * W, los() * H, (1 + los() * 4) * S, 0, Math.PI * 2); gc.fill(); }
+    gL.globalAlpha = 0.88; gL.drawImage(cl, 0, 0); gL.globalAlpha = 1;
+  }
   const t = new THREE.CanvasTexture(c); t.anisotropy = lekka ? 4 : 8; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -257,7 +284,8 @@ diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włos�
   m.customProgramCacheKey = () => "kibic-atlas";
   _matKib = m; return m;
 }
-export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number) => void; ledy?: Ledy }
+export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number) => void; ledy?: Ledy;
+  /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number) => void }
 
 /** Typowy stadion (kluby bez prawdziwego kształtu): trybuny wg pojemności — jak dotąd (podzialTrybun). */
 function ksztaltOgolny(klub: Klub, kol1: string, kol2: string): KsztaltStadionu {
@@ -472,11 +500,18 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     if (oswietlenie && (o.noc || o.wieczor)) { m.emissive.set(0xfff6d8); m.emissiveIntensity = o.noc ? 3 : 2; }
     reflektory.push(tryb.swiatlaDach);
   } else if (oswietlenie) {
-    const maszty = tryb?.maszty.length ? tryb.maszty : [-1, 1].flatMap((x) => [-1, 1].map((z) => ({ x: x * (DL / 2 + 16), z: z * (SZ / 2 + 16), h: 26 })));
+    let maszty: { x: number; z: number; h: number; boczny?: boolean }[] = tryb?.maszty.length ? tryb.maszty : [-1, 1].flatMap((x) => [-1, 1].map((z) => ({ x: x * (DL / 2 + 16), z: z * (SZ / 2 + 16), h: 26 })));
+    { // układ masztów z DNA obiektu: 4 narożne (typowo), 6 albo 8 niższych wzdłuż boków (częste na mniejszych stadionach)
+      const wm = dnaS();
+      if (!ks.bieznia && klub.poziom >= 3 && wm < 0.4) {
+        const ile = wm < 0.22 ? 3 : 4, hB = klub.poziom >= 6 ? 16 : 20;
+        maszty = [-1, 1].flatMap((sz) => Array.from({ length: ile }, (_, i) => ({ x: (-0.5 + i / (ile - 1)) * (DL - 20), z: sz * (SZ / 2 + 6 + (strony[sz > 0 ? "S" : "N"] ?? 0) + 3), h: hB, boczny: true })));
+      }
+    }
     const matMaszt = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, metalness: 0.7, roughness: 0.3 });
     const matPanel = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: new THREE.Color(o.noc || o.wieczor ? 0xfff6d8 : 0x000000), emissiveIntensity: o.noc ? 3 : o.wieczor ? 2 : 0 });
     for (const mp of maszty) {
-      const h = Math.max(mp.h, klub.poziom <= 2 ? 40 : 26);
+      const h = mp.boczny ? mp.h : Math.max(mp.h, klub.poziom <= 2 ? 40 : 26);
       const mb = obiekt("maszt"); // maszt z Blendera: stożkowa rura, drabina, rama z 12 naświetlaczami skierowanymi na boisko
       if (mb) {
         mb.scale.setScalar(h / 30); mb.position.set(mp.x, 0, mp.z); mb.rotation.y = Math.atan2(mp.x, mp.z); grupa.add(mb); // naświetlacze (lokalne -Z) skierowane na środek boiska
@@ -489,10 +524,13 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
       panel.position.set(mp.x, h + 1, mp.z); panel.lookAt(0, 0, 0); grupa.add(panel); reflektory.push(panel);
     }
   }
-  // ——— tablica wyników ———
+  // ——— tablica wyników (modele z Blendera w detalach stadionu; prosta bryła tylko, gdy modele jeszcze niewczytane) ———
+  const tp = tryb?.tablica;
+  const detale = dodajDetale(grupa, { nazwa: klub.nazwa, skrot: klub.skrot ?? klub.nazwa.slice(0, 3), poziom: klub.poziom, poj, kol1, kol2, ks, strony, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9,
+    noc: o.noc, snieg: o.snieg, deszcz: o.deszcz, lekka: !!o.lekka, tablicaZawieszona: tp && tp.zawieszona ? { x: tp.x, y: tp.y, z: tp.z } : null, dachS: !!ks.trybuny.S?.dach });
+  if (!czesciDetalu("tablica_reczna")) {
   const elektr = klub.poziom <= 4;
   const tab = new THREE.Mesh(new THREE.BoxGeometry(elektr ? 12 : 5, elektr ? 5 : 2.4, 0.4), new THREE.MeshStandardMaterial({ color: elektr ? 0x111111 : 0x1d3d1d, emissive: elektr ? new THREE.Color(0x223344) : new THREE.Color(0), emissiveIntensity: 0.6 }));
-  const tp = tryb?.tablica;
   if (tp && tp.zawieszona) tab.position.set(tp.x, tp.y, tp.z);
   else if (tp && tp.y > 0) {
     tab.position.set(tp.x, tp.y + (elektr ? 3 : 1.5), tp.z);
@@ -502,23 +540,39 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const n = new THREE.Mesh(new THREE.CylinderGeometry(elektr ? 0.3 : 0.08, elektr ? 0.3 : 0.08, tab.position.y), matBeton); n.position.set(tab.position.x - 0.3, tab.position.y / 2, 0); grupa.add(n);
   }
   tab.rotation.y = Math.PI / 2; tab.name = "tablica"; grupa.add(tab);
+  }
   // ——— małe boisko (niższe ligi): ogrodzenie z siatki, budynek klubowy z szatniami ———
   if (klub.poziom >= 6 || poj < 1500) {
-    const g = new Geo(), slup = kolor(0x4f6b52), mur = kolor([0xf0ead8, 0xe8e0c8, 0xdfe6e0][Math.floor(r() * 3)]), dachK = kolor(o.snieg ? 0xeef2f5 : 0x5a5d62);
+    const dP = dnaStadionu("plot:" + klub.nazwa), rodzPlotu = dP() < 0.6 ? "siatka" : dP() < 0.65 ? "panele" : "beton"; // ogrodzenie z DNA obiektu
+    const g = new Geo(), slup = kolor(rodzPlotu === "panele" ? 0x2f5a3a : [0x4f6b52, 0x6a6e72, 0x3a4a6a][Math.floor(dP() * 3)]);
+    const mur = kolor([0xf0ead8, 0xe8e0c8, 0xdfe6e0, 0xe9d6b0, 0xd8dfe8, 0xc9b49a, 0xf2e6c8, 0xb5523a][Math.floor(dP() * 8)]), dachK = kolor(o.snieg ? 0xeef2f5 : [0x5a5d62, 0x8a3b2a, 0x3d3f44, 0x6b2e22][Math.floor(dP() * 4)]);
     const zS = Math.max(SZ / 2 + 16, SZ / 2 + 6 + (strony.S ?? 0) + 5), zN = Math.max(SZ / 2 + 14, SZ / 2 + 6 + (strony.N ?? 0) + 5), xE = DL / 2 + 14 + (strony.E ?? 0), xW = DL / 2 + 14 + (strony.W ?? 0);
     const pts: [number, number][] = [[-xW, -zN], [xE, -zN], [xE, zS], [-xW, zS]];
     const siatkaPos: number[] = [], siatkaUv: number[] = [];
     for (let i = 0; i < 4; i++) {
       const [x0, z0] = pts[i], [x1, z1] = pts[(i + 1) % 4], L = Math.hypot(x1 - x0, z1 - z0), H = 2.4;
-      for (let s = 0; s <= L; s += 3) g.box(x0 + ((x1 - x0) * s) / L, H / 2, z0 + ((z1 - z0) * s) / L, 0.08, H, 0.08, slup);
+      if (rodzPlotu === "beton") { // płot z płyt betonowych (ażurowe przęsła 2 m)
+        const rot = -Math.atan2(z1 - z0, x1 - x0), szary = kolor(o.snieg ? 0xe0e2e2 : 0x9a9a92), ciem = kolor(0x7a7a72);
+        for (let s = 0; s + 2 <= L; s += 2) { const cx = x0 + ((x1 - x0) * (s + 1)) / L, cz = z0 + ((z1 - z0) * (s + 1)) / L; g.box(cx, 0.9, cz, 1.95, 1.8, 0.08, szary, rot); g.box(cx, 0.45, cz, 1.6, 0.25, 0.1, ciem, rot); }
+        for (let s = 0; s <= L; s += 2) g.box(x0 + ((x1 - x0) * s) / L, 1, z0 + ((z1 - z0) * s) / L, 0.16, 2, 0.16, ciem);
+        continue;
+      }
+      for (let s = 0; s <= L; s += rodzPlotu === "panele" ? 2.5 : 3) g.box(x0 + ((x1 - x0) * s) / L, H / 2, z0 + ((z1 - z0) * s) / L, 0.08, H, 0.08, slup);
       siatkaPos.push(x0, 0, z0, x1, 0, z1, x1, H, z1, x0, 0, z0, x1, H, z1, x0, H, z0);
       siatkaUv.push(0, 0, L / 1.2, 0, L / 1.2, H / 1.2, 0, 0, L / 1.2, H / 1.2, 0, H / 1.2);
     }
     // budynek klubowy (szatnie) przy narożniku trybuny głównej
-    const bx = -(DL / 2 + 4), bz = Math.min(zS - 7, SZ / 2 + 12);
-    g.box(bx, 2, bz, 16, 4, 8, mur); g.box(bx, 4.15, bz, 16.6, 0.3, 8.6, dachK);
-    g.box(bx + 3, 1.1, bz - 4.02, 1.2, 2.2, 0.06, kolor(0x6b4a2e));
-    for (const dx of [-5, -2, 6]) g.box(bx + dx, 2.4, bz - 4.02, 1.6, 1.0, 0.06, kolor(0x34404c));
+    const bW = 10 + Math.floor(dP() * 10), bD = 6 + Math.floor(dP() * 4), pietro = klub.poziom <= 6 && dP() < 0.3, bH = pietro ? 6.6 : 3.6 + dP() * 0.8;
+    const bx = (dP() < 0.5 ? -1 : 1) * (DL / 2 + 2 - bW / 2 + dP() * 6), bz = Math.min(zS - bD / 2 - 2, SZ / 2 + 8 + bD / 2);
+    if (klub.poziom < 8 || dP() < 0.45) { // w klasie A/B często same kontenery (detale stadionu)
+    g.box(bx, bH / 2, bz, bW, bH, bD, mur);
+    if (dP() < 0.5) g.box(bx, bH + 0.15, bz, bW + 0.6, 0.3, bD + 0.6, dachK);
+    else { const hD = bD * 0.35; g.quad([bx - bW / 2 - 0.3, bH, bz - bD / 2 - 0.3], [bx + bW / 2 + 0.3, bH, bz - bD / 2 - 0.3], [bx + bW / 2 + 0.3, bH + hD, bz], [bx - bW / 2 - 0.3, bH + hD, bz], dachK);
+      g.quad([bx + bW / 2 + 0.3, bH, bz + bD / 2 + 0.3], [bx - bW / 2 - 0.3, bH, bz + bD / 2 + 0.3], [bx - bW / 2 - 0.3, bH + hD, bz], [bx + bW / 2 + 0.3, bH + hD, bz], dachK);
+      g.tri([bx - bW / 2, bH, bz + bD / 2], [bx - bW / 2, bH, bz - bD / 2], [bx - bW / 2, bH + hD, bz], mur); g.tri([bx + bW / 2, bH, bz - bD / 2], [bx + bW / 2, bH, bz + bD / 2], [bx + bW / 2, bH + hD, bz], mur); }
+    g.box(bx + bW * 0.2, 1.1, bz - bD / 2 - 0.02, 1.2, 2.2, 0.06, kolor([0x6b4a2e, 0x34404c, 0x8a2a2a, 0xdddddd][Math.floor(dP() * 4)]));
+    for (let dx = -bW / 2 + 1.8; dx < bW / 2 - 1; dx += 2.6 + dP() * 1.2) if (Math.abs(dx - bW * 0.2) > 1.4) for (const yy of pietro ? [1.8, 4.9] : [2.0]) g.box(bx + dx, yy, bz - bD / 2 - 0.02, 1.4, 1.0, 0.06, kolor(0x34404c));
+    }
     // maszt z flagą klubu
     g.box(bx + 9.5, 4, bz - 2, 0.12, 8, 0.12, kolor(0xdddddd)); g.box(bx + 10.5, 7.3, bz - 2, 2, 1.2, 0.04, kolor(kol1)); g.box(bx + 10.5, 6.7, bz - 2, 2, 0.6, 0.05, kolor(kol2));
     const m = new THREE.Mesh(g.zbuduj(), matTryb); m.castShadow = !o.lekka; grupa.add(m);
@@ -563,8 +617,9 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     for (const x of dzwigi) x.rotation.y = Math.sin(t * 0.15) * 0.6;
     for (const x of robotnicy) x.position.y = Math.abs(Math.sin(t * 3 + x.id)) * 0.08;
     for (const f of choragiewkiRozne) f.rotation.y = Math.sin(t * 2.2 + f.position.z) * 0.25; // chorągiewki rożne na wietrze
+    detale.aktualizuj(t); // flagi, dym z grilla
   };
-  return { grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy };
+  return { grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica };
 }
 
 /** Prosty robotnik budowlany (kask, kamizelka). */

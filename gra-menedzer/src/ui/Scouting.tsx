@@ -3,9 +3,9 @@ import { jestDerby, jestPrzyjazn } from "../engine/derby";
 import { scoutRywala } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
+import { KropkiFormy } from "./komponenty";
 import { K, KOLOR_POZ, st } from "./styl";
 
-const KOLOR_FORMY: Record<string, string> = { Z: K.zielony, R: "#ffce47", P: "#ff6470" };
 
 function Info({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) {
   return (
@@ -50,17 +50,8 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
               </View>
 
               <Text style={[st.naglowek, { marginTop: 16 }]}>Forma (ostatnie mecze)</Text>
-              {d.forma.length === 0 ? (
-                <Text style={st.maly}>Brak rozegranych meczów.</Text>
-              ) : (
-                <View style={[st.wiersz, { gap: 6 }]}>
-                  {d.forma.map((f, i) => (
-                    <View key={i} style={{ width: 28, height: 28, borderRadius: 7, backgroundColor: KOLOR_FORMY[f] ?? K.karta2, alignItems: "center", justifyContent: "center" }}>
-                      <Text style={{ color: K.tlo, fontWeight: "900" }}>{f}</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
+              <KropkiFormy forma={d.forma} ile={Math.max(5, d.forma.length)} rozmiar={26} />
+              {d.forma.length === 0 && <Text style={[st.maly, { marginTop: 4 }]}>Brak rozegranych meczów.</Text>}
 
               <Text style={[st.naglowek, { marginTop: 16 }]}>Kogo pilnować</Text>
               {d.gwiazda && (

@@ -486,10 +486,18 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
     <View style={st.zaslona}>
       <View style={[st.arkusz, { maxHeight: "92%" }]}>
         <ScrollView contentContainerStyle={{ padding: 18 }}>
-          <Text style={st.tytul}>Negocjacje — {z.imie} {z.nazwisko}</Text>
-          <Text style={[st.maly, { marginBottom: 8 }]}>
-            {z.poz} · {z.wiek} l. · OVR {Math.floor(z.umiej)} · {wolny ? "wolny zawodnik" : `${s.kluby[z.klubId!].nazwa} (do ${dataKontraktu(z.kontraktDo)})`}
-          </Text>
+          <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase" }]}>🤝 Negocjacje</Text>
+          <View style={[st.wiersz, { gap: 12, marginTop: 6, marginBottom: 10 }]}>
+            <TwarzZawodnika s={s} z={z} rozmiar={56} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
+              <View style={[st.wiersz, { gap: 6, marginTop: 4 }]}>
+                <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
+                <Text style={[st.maly, { flex: 1 }]} numberOfLines={2}>{z.wiek} l. · {wolny ? "wolny zawodnik" : `${s.kluby[z.klubId!].nazwa} (do ${dataKontraktu(z.kontraktDo)})`}</Text>
+              </View>
+            </View>
+            <OcenaOVR v={z.umiej} rozmiar={44} podpis={`pot. ${Math.floor(z.potencjal)}`} />
+          </View>
           <Text style={[st.maly, { color: K.tekst }]}>Budżet: <Text style={{ fontWeight: "700" }}>{zl(klub.kasa)}</Text>{!wolny ? ` · cena wywoławcza klubu: ${zl(asking)}` : ""}</Text>
 
           {!wolny && (

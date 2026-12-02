@@ -7,6 +7,7 @@ import { IKONA_TYPU, ileTransferow, OPIS_TYPU, sezonyTransferow, transferyKlubu,
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
+import { PustyStan } from "./komponenty";
 
 type Filtr = "wszystko" | "definitywne" | "wypozyczenia" | "wolne";
 const FILTRY: [Filtr, string][] = [["wszystko", "Wszystkie"], ["definitywne", "💰 Kupno/sprzedaż"], ["wypozyczenia", "🔁 Wypożyczenia"], ["wolne", "🆓 Wolne / akademia"]];
@@ -81,9 +82,9 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
       </View>
 
       <Text style={[st.maly, { color: K.zielony, fontWeight: "800", marginTop: 10, letterSpacing: 0.5 }]}>⬇ PRZYSZLI ({P.length})</Text>
-      {P.length ? P.map((w, i) => <Wiersz key={`p${i}`} w={w} kierunek="in" />) : <Text style={[st.maly, { marginTop: 4 }]}>Brak przyjść w tym okresie.</Text>}
+      {P.length ? P.map((w, i) => <Wiersz key={`p${i}`} w={w} kierunek="in" />) : <PustyStan maly ikona="⬇" tytul="Brak przyjść w tym okresie" podpowiedz="Nowych zawodników znajdziesz w zakładce Transfery." />}
       <Text style={[st.maly, { color: K.czerwony, fontWeight: "800", marginTop: 12, letterSpacing: 0.5 }]}>⬆ ODESZLI ({O.length})</Text>
-      {O.length ? O.map((w, i) => <Wiersz key={`o${i}`} w={w} kierunek="out" />) : <Text style={[st.maly, { marginTop: 4 }]}>Brak odejść w tym okresie.</Text>}
+      {O.length ? O.map((w, i) => <Wiersz key={`o${i}`} w={w} kierunek="out" />) : <PustyStan maly ikona="⬆" tytul="Brak odejść w tym okresie" />}
       {!ileTransferow(s) && <Text style={[st.maly, { marginTop: 8 }]}>Historia transferów jest zapisywana od tej wersji gry — pierwsze wpisy pojawią się przy najbliższych ruchach kadrowych.</Text>}
     </View>
   );

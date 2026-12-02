@@ -93,6 +93,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
     const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
     const stad = zbudujStadion(s, kd, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: m.dom.klubId === s.mojKlub ? s.budowy : undefined });
+    const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
     scena.add(stad.grupa);
     // post-processing: bloom (reflektory, bandy LED), głębia ostrości przy zbliżeniach
@@ -791,7 +792,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
                 // trybuny wg strony: gol gospodarzy — ryk stadionu; gol gości — cisza na trybunach gospodarzy, szaleje klatka gości
                 if (domGol) { reakcjaTrybun("gol", true, 1); emD = 1; }
                 else { reakcjaTrybun("zawod", false, 0.7); if (gosciFani || ust.derby) reakcjaTrybun("gol", false, 0.3); emG = 1; emD = Math.min(emD, 0.05); }
-                { const kStrz = s.kluby[domGol ? m.dom.klubId : m.gosc.klubId]; const [b1, b2] = barwyKlubu(kStrz?.nazwa ?? ""); if (domGol) stad.ledy?.gol(b1, b2, "GOOOL!"); }
+                { const kStrz = s.kluby[domGol ? m.dom.klubId : m.gosc.klubId]; const [b1, b2] = barwyKlubu(kStrz?.nazwa ?? ""); if (domGol) stad.ledy?.gol(b1, b2, "GOOOL!"); golTab[domGol ? 0 : 1]++; }
                 koniecSeg = true;
               }
             }
@@ -1079,6 +1080,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         cienie4.count = n; cienie4.instanceMatrix.needsUpdate = true;
       }
       stad.aktualizuj(czas, emD); stad.ledy?.aktualizuj(dt);
+      if (stad.tablica) { const bie = (id: string) => m.gole.filter((g) => g.min >= m.min && g.klubId === id).length; stad.tablica(s.kluby[m.dom.klubId]?.skrot ?? "GOSP", s.kluby[m.gosc.klubId]?.skrot ?? "GOŚĆ", Math.max(golTab[0], m.gd - bie(m.dom.klubId)), Math.max(golTab[1], m.gg - bie(m.gosc.klubId)), m.min); }
       if (opadyU) opadyU.value = czas;
       // ——— kamera (reżyser) ———
       rezT -= dt; zblizenieT = Math.max(0, zblizenieT - dt);
