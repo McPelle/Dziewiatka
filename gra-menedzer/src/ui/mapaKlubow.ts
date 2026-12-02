@@ -73,7 +73,7 @@ export { wojMapy };
 const W_RAMCE = (x: number, y: number, b: [number, number, number, number], m: number) => x >= b[0] - m && x <= b[2] + m && y >= b[1] - m && y <= b[3] + m;
 
 /** Położenie klubu: boisko z OSM (sprawdzone, czy leży w swoim województwie), inaczej miejscowość. */
-function polozenie(nazwa: string, miasto: string, woj: string | undefined): { ll: [number, number]; dokl: PunktKlubu["dokl"] } | null {
+export function polozenie(nazwa: string, miasto: string, woj: string | undefined): { ll: [number, number]; dokl: PunktKlubu["dokl"] } | null {
   const b = woj ? WOJ_GEO[woj]?.b : undefined;
   const ok = (ll: [number, number] | undefined) => { if (!ll) return false; const [x, y] = rzut(ll[0], ll[1]); return b ? W_RAMCE(x, y, b, 12) : W_RAMCE(x, y, RAMA, 0); };
   const g = GPS_STADIONOW[nazwa] ?? (nazwaPierwszejDruzyny(nazwa) ? GPS_STADIONOW[nazwaPierwszejDruzyny(nazwa)!] : undefined);

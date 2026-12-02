@@ -1,7 +1,9 @@
-// Bot: przed sezonem i w połowie sezonu wzmacnia skład w granicach budżetu.
+// Bot: przed sezonem i w połowie sezonu wzmacnia skład w granicach budżetu. Kalendarz dzienny (jak w grze).
 import { nowaGra } from "../src/engine/swiat";
 import { bilansKolejki, pensjaPoTransferze, rozpocznijKariere, zagrajKolejke, nowySezon, rynek, kup, cenaKupna, zwolnijZawodnika } from "../src/engine/sezon";
 import type { StanGry } from "../src/engine/types";
+import { dalejDzien } from "../src/engine/dzien";
+import { ustawAutoBadania } from "../src/engine/extranet";
 function wzmocnij(s: StanGry) {
   const moj = s.kluby[s.mojKlub];
   const r = rynek(s);
@@ -23,7 +25,9 @@ for (let proba = 0; proba < 6; proba++) {
   rozpocznijKariere(s, s.ligi[8].kluby[proba]);
   for (let sezon = 0; sezon < 15 && !s.zwolniony; sezon++) {
     wzmocnij(s);
-    while (!s.koniecSezonu && !s.zwolniony) { zagrajKolejke(s); if (s.kolejka === 11) wzmocnij(s); }
+    // kalendarz dzienny jak w grze (okres przygotowawczy, Extranet, treningi); kierownik umawia badania automatycznie
+    let dni = 0, wzm = false;
+    while (!s.koniecSezonu && !s.zwolniony && dni++ < 700) { ustawAutoBadania(s, true); dalejDzien(s); if (s.kolejka === 11 && !wzm) { wzm = true; wzmocnij(s); } }
     if (s.zwolniony) break;
     nowySezon(s);
   }
