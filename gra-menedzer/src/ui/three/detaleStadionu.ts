@@ -78,9 +78,9 @@ function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: str
   x.fillStyle = led ? "#050505" : tlo; x.fillRect(0, 0, W, H);
   x.textAlign = "center"; x.textBaseline = "middle";
   if (led) {
-    x.fillStyle = "#ffb000"; x.font = "bold 44px Arial"; x.fillText(dom.slice(0, 4).toUpperCase(), W * 0.2, H * 0.3); x.fillText(gosc.slice(0, 4).toUpperCase(), W * 0.8, H * 0.3);
-    x.fillStyle = "#ffffff"; x.font = "bold 92px Arial"; x.fillText(`${gd}`, W * 0.32, H * 0.68); x.fillText(`${gg}`, W * 0.68, H * 0.68); x.fillText(":", W * 0.5, H * 0.64);
-    x.fillStyle = "#ff3a2a"; x.font = "bold 40px Arial"; x.fillText(`${Math.min(120, Math.max(0, Math.floor(min)))}'`, W * 0.5, H * 0.28);
+    x.fillStyle = "#ffb000"; x.font = "bold 34px Arial"; x.fillText(dom.slice(0, 4).toUpperCase(), W * 0.25, H * 0.2, W * 0.42); x.fillText(gosc.slice(0, 4).toUpperCase(), W * 0.75, H * 0.2, W * 0.42);
+    x.fillStyle = "#ffffff"; x.font = "bold 80px Arial"; x.fillText(`${gd}`, W * 0.3, H * 0.6); x.fillText(`${gg}`, W * 0.7, H * 0.6); x.fillText(":", W * 0.5, H * 0.57);
+    x.fillStyle = "#ff3a2a"; x.font = "bold 26px Arial"; x.fillText(`${Math.min(120, Math.max(0, Math.floor(min)))}'`, W * 0.5, H * 0.9);
     x.fillStyle = "rgba(0,0,0,0.45)"; for (let i = 0; i < W; i += 4) x.fillRect(i, 0, 1, H); for (let j = 0; j < H; j += 4) x.fillRect(0, j, W, 1); // siatka diod
   } else {
     x.fillStyle = "#f2f2f2"; x.font = "bold 30px Arial"; x.fillText("GOSPODARZE", W * 0.26, H * 0.2); x.fillText("GOŚCIE", W * 0.74, H * 0.2);
@@ -201,7 +201,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
     const front = bieznia ? 47.86 : SZ / 2 + 6, y0 = tS.stara ? 0.6 : k.y0, R1 = tS.stara ? 0.34 : 0.4, GL = 0.8;
     const n1 = Math.round(((k.strony.S ?? 0) - 0.4) / GL), L = (bieznia ? 84.39 : DL + 4) * Math.max(0.1, Math.min(1, tS.d ?? 1));
     const tekst = (k.skrot.length >= 3 ? k.skrot : k.nazwa.split(" ")[0]).toUpperCase().slice(0, 8);
-    const w = Math.min(L * 0.75, tekst.length * Math.min(9, n1 * 0.8 * 0.85)), n = Math.min(n1 - 1, 22);
+    const w = Math.min(L * 0.8, tekst.length * Math.min(11, n1 * 0.8 * 1.25)), n = Math.min(n1 - 1, 22);
     if (n >= 6 && w > 8) {
       const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d")!;
       x.fillStyle = k.kol2.toLowerCase() === "#ffffff" || r() < 0.5 ? "#ffffff" : k.kol2; x.font = "900 112px Arial"; x.textAlign = "center"; x.textBaseline = "middle";

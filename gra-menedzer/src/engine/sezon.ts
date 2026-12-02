@@ -2260,7 +2260,7 @@ function nowySezonWlasciwy(s: StanGry) {
     // Spadki zależne: gdy obowiązkowych spadkowiczów jest więcej, niż wynika z bilansu (mniej drużyn z regionu spadło z ligi wyżej),
     // wolne miejsce zajmuje kolejna drużyna z ligi niżej — liga zachowuje regulaminowy rozmiar.
     if (reg && !spadajaPZPN && !klasaZmienna(s.ligi[i].nazwa) && spadaja.length > ileSpada) {
-      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x)).slice(0, spadaja.length - ileSpada);
+      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 2 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - ileSpada);
       if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
         if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }
     }
