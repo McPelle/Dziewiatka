@@ -7,6 +7,7 @@ import { tabelaLigi } from "../engine/swiat";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
+import { M } from "./motyw";
 import { KropkiFormy } from "./komponenty";
 
 import { zl } from "./format";
@@ -36,7 +37,7 @@ export function KafelkiPulpitu({ s }: { s: StanGry }) {
       <Kafel tytul="Forma">
         <KropkiFormy forma={w?.forma ?? []} rozmiar={24} />
         {!(w?.forma ?? []).length && <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>Brak meczów w sezonie</Text>}
-        <Text style={[st.maly, { marginTop: 6, fontSize: 12 }]}>Miejsce <Text style={{ color: K.tekst, fontWeight: "900" }}>{i + 1}.</Text> · <AnimLiczba wartosc={w?.pkt ?? 0} style={{ color: K.akcent, fontWeight: "900" }} /> pkt</Text>
+        <Text style={[st.maly, { marginTop: 6, fontSize: 12 }]}>Miejsce <Text style={{ color: K.tekst, fontWeight: "900" }}>{i + 1}.</Text> · <AnimLiczba wartosc={w?.pkt ?? 0} style={{ color: M.akcent, fontWeight: "900" }} /> pkt</Text>
       </Kafel>
       <Kafel tytul="Finanse">
         <AnimLiczba wartosc={k.kasa} format={zl} style={{ color: k.kasa < 0 ? K.czerwony : K.zielony, fontSize: 18, fontWeight: "900", fontFamily: CZCIONKA }} />
@@ -50,7 +51,7 @@ export function KafelkiPulpitu({ s }: { s: StanGry }) {
             <Herb klub={s.kluby[x.klubId]} rozmiar={20} />
             <Text style={[st.tekst, { flex: 1, fontSize: 13, fontWeight: ja ? "900" : "500" }]} numberOfLines={1}>{s.kluby[x.klubId]?.nazwa}</Text>
             <Text style={[st.maly, { fontSize: 12 }]}>{x.m} m · {x.bz}:{x.bs}</Text>
-            <Text style={{ color: ja ? K.akcent : K.tekst, fontWeight: "900", width: 30, textAlign: "right" }}>{x.pkt}</Text>
+            <Text style={{ color: ja ? M.akcent : K.tekst, fontWeight: "900", width: 30, textAlign: "right" }}>{x.pkt}</Text>
           </View>); })}
       </View>
     </View>

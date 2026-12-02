@@ -8,6 +8,7 @@ import {
 import type { Sponsor, SponsorTyp, StanGry } from "../engine/types";
 import { LogoMarki } from "./LogoMarki";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const potwierdz = (t: string, ok: () => void) => {
@@ -46,7 +47,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Text style={st.maly}>Aktywne umowy: {aktywne}/{wszystkie.length} · razem {zl(przychodSponsorow(s))}/sezon</Text>
       {SPONSOR_GRUPY.map((g) => (
         <View key={g.nazwa} style={{ marginTop: 10 }}>
-          <Text style={[st.maly, { color: K.akcent, fontWeight: "800", letterSpacing: 0.5 }]}>{g.nazwa.toUpperCase()}</Text>
+          <Text style={[st.maly, { color: M.akcent, fontWeight: "800", letterSpacing: 0.5 }]}>{g.nazwa.toUpperCase()}</Text>
           {g.typy.map((typ) => {
             const sp = umowaSponsora(s, typ);
             const blok = blokadaSlotu(klub, typ);
@@ -70,8 +71,8 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                   </View>
                   {!blok && (
                     <View style={{ gap: 4 }}>
-                      <Pressable style={[st.przyciskMaly, otwarty === typ && { borderColor: K.akcent }]} onPress={() => pokazOferty(typ)}>
-                        <Text style={[st.przyciskMalyTekst, otwarty === typ && { color: K.akcent }]}>{sp ? "Oferty" : "Podpisz"}</Text>
+                      <Pressable style={[st.przyciskMaly, otwarty === typ && { borderColor: M.akcent }]} onPress={() => pokazOferty(typ)}>
+                        <Text style={[st.przyciskMalyTekst, otwarty === typ && { color: M.akcent }]}>{sp ? "Oferty" : "Podpisz"}</Text>
                       </Pressable>
                       {sp && (
                         <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => zerwij(typ)}>
@@ -83,7 +84,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 </View>
                 {otwarty === typ && (
                   <View style={{ marginTop: 6, backgroundColor: K.karta, borderRadius: 8, padding: 6 }}>
-                    {sp ? <Text style={[st.maly, { color: K.akcent, marginBottom: 4 }]}>⚠ Trwa umowa z {sp.nazwa} — nowa oferta oznacza karę {zl(kara)}.</Text> : null}
+                    {sp ? <Text style={[st.maly, { color: M.akcent, marginBottom: 4 }]}>⚠ Trwa umowa z {sp.nazwa} — nowa oferta oznacza karę {zl(kara)}.</Text> : null}
                     {oferty.length === 0 && <Text style={st.maly}>Brak ofert w tej kategorii — spróbuj ponownie po kolejnej kolejce (lepsze wyniki i frekwencja przyciągają sponsorów).</Text>}
                     {oferty.map((o, i) => (
                       <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, gap: 6 }]}>

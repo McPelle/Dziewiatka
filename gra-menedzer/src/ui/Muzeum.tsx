@@ -10,6 +10,7 @@ import type { Klub, StanGry } from "../engine/types";
 import { barwyKlubu } from "./barwy";
 import { Herb } from "./Herb";
 import { K, KOLOR_POZ, st } from "./styl";
+import { M } from "./motyw";
 import { Twarz, dnaOsoby } from "./Twarz";
 import { GaleriaZdjec, ZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { liczba } from "./format";
@@ -43,7 +44,7 @@ function WierszLegendy({ s, klubId, l, miejsce, miara, odswiez }: { s: StanGry; 
   const jersey = barwyKlubu(s.kluby[klubId]?.nazwa ?? "")[0];
   return (
     <View style={[st.wiersz, { gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
-      <Text style={{ width: 20, color: miejsce <= 3 ? K.akcent : K.szary, fontWeight: "900", textAlign: "right" }}>{miejsce}.</Text>
+      <Text style={{ width: 20, color: miejsce <= 3 ? M.akcent : K.szary, fontWeight: "900", textAlign: "right" }}>{miejsce}.</Text>
       <Twarz seed={l.imie + l.nazwisko} cechy={l.twarz} kraj={l.kraj} rozmiar={34} jersey={jersey} zdjecie={s.zawodnicy[l.id]?.zdjecie} dna={s.zawodnicy[l.id]?.dna ?? dnaOsoby("zawodnik", l.id)} />
       <View style={{ flex: 1 }}>
         <Text style={[st.tekst, { fontSize: 14, fontWeight: "700" }]} numberOfLines={1}>
@@ -58,7 +59,7 @@ function WierszLegendy({ s, klubId, l, miejsce, miara, odswiez }: { s: StanGry; 
         <Text style={[st.maly, { fontSize: 10.5 }]}>{miara === "mecze" ? `mecz. · ${odm(l.gole, "gol", "gole", "goli")}` : `${l.gole === 1 ? "gol" : [2, 3, 4].includes(l.gole % 10) && ![12, 13, 14].includes(l.gole % 100) ? "gole" : "goli"} · ${l.mecze} mecz.`}</Text>
         {!blad && (
           <Pressable onPress={() => { const b = zastrzezNumer(s, klubId, l.id); odswiez(); komunikat(b ?? `Numer ${l.numer} zastrzeżony na cześć ${l.imie} ${l.nazwisko}.`); }}>
-            <Text style={[st.maly, { fontSize: 11, color: K.akcent }]}>🏛 Zastrzeż nr {l.numer}</Text>
+            <Text style={[st.maly, { fontSize: 11, color: M.akcent }]}>🏛 Zastrzeż nr {l.numer}</Text>
           </Pressable>
         )}
       </View>
@@ -185,7 +186,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
                       <Text style={[st.tekst, { fontSize: 14, flex: 1 }]} numberOfLines={1}><Text style={{ fontWeight: "800" }}>{sezTxt(h.sezon)}</Text> · {h.liga} · {h.miejsce}.</Text>
                       <Text style={{ color: w.k, fontWeight: "800", fontSize: 13 }}>{w.t}</Text>
                     </View>
-                    {h.puchar ? <Text style={[st.maly, { color: K.akcent }]}>🥇 Puchar {h.puchar === "glowny" ? "Polski" : "Polski (region)"}</Text> : null}
+                    {h.puchar ? <Text style={[st.maly, { color: M.akcent }]}>🥇 Puchar {h.puchar === "glowny" ? "Polski" : "Polski (region)"}</Text> : null}
                     {(h.wyroznienia ?? []).map((x, j) => <Text key={j} style={[st.maly, { fontSize: 11.5 }]}>{x}</Text>)}
                   </View>
                 );

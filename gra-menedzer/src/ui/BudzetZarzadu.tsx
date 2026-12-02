@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { budzetSezonu, placeTygodnia, WARIANTY, wybierzWariant, type Wariant } from "../engine/budzetZarzadu";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 import { zl } from "./format";
 export function BudzetZarzadu({ s }: { s: StanGry }) {
@@ -19,7 +20,7 @@ export function BudzetZarzadu({ s }: { s: StanGry }) {
             <Text style={st.przyciskMalyTekst}>{WARIANTY[w].nazwa}</Text><Text style={[st.maly, { fontSize: 11.5 }]}>{WARIANTY[w].opis}</Text>
           </Pressable>))}
       </>) : <Text style={st.tekst}>Wariant: {WARIANTY[b.wariant ?? "zrownowazony"].nazwa}</Text>}
-      <Text style={[st.tekst, { marginTop: 4, color: place > b.limitPlac * 1.1 ? K.czerwony : place > b.limitPlac ? K.akcent : K.zielony }]}>Płace: {zl(place)} / limit {zl(b.limitPlac)} tygodniowo</Text>
+      <Text style={[st.tekst, { marginTop: 4, color: place > b.limitPlac * 1.1 ? K.czerwony : place > b.limitPlac ? M.akcent : K.zielony }]}>Płace: {zl(place)} / limit {zl(b.limitPlac)} tygodniowo</Text>
       <Text style={st.maly}>Budżet transferowy: {zl(b.transfery)} · zaufanie zarządu {Math.round(s.zarzad)}%</Text>
       {b.kwartaly.map((q) => <Text key={q.nr} style={[st.maly, { marginTop: 3 }]}>Q{q.nr}: {q.miejsce}. miejsce · płace {zl(q.place)} · kasa {zl(q.kasa)} — zarząd {q.ocena} ({q.zmiana >= 0 ? "+" : ""}{q.zmiana})</Text>)}
     </View>

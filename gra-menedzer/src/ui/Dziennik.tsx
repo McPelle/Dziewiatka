@@ -5,6 +5,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { aktualizujKronike, momentyDziennika, type MomentKariery, type TypMomentu } from "../engine/dziennik";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 const kiedy = (m: MomentKariery) => (m.kolejka <= 0 ? "przed sezonem" : m.kolejka >= 98 ? "koniec sezonu" : `${m.kolejka}. kolejka`);
@@ -60,7 +61,7 @@ export function OsCzasu({ momenty }: { momenty: MomentKariery[] }) {
       {sezony.map(([sezon, lista]) => (
         <View key={sezon} style={{ marginBottom: 6 }}>
           <View style={[st.wiersz, { gap: 8, marginBottom: 8 }]}>
-            <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 15 }}>Sezon {sezTxt(sezon)}</Text>
+            <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 15 }}>Sezon {sezTxt(sezon)}</Text>
             <View style={{ flex: 1, height: 1, backgroundColor: K.linia }} />
             <Text style={[st.maly, { fontSize: 11 }]}>{lista.length} {lista.length === 1 ? "wpis" : "wpisów"}</Text>
           </View>

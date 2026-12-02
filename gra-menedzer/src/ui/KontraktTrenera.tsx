@@ -4,6 +4,7 @@ import { zl, sezonTxt } from "./format";
 import { latTrenera, negocjujKontraktTrenera, odrzucPropozycjeTrenera, przyjmijPropozycjeTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -19,7 +20,7 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
 
   if (!p) {
     return (
-      <View style={[st.karta, { borderColor: K.akcent, borderWidth: 1 }]}>
+      <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
         <Text style={st.naglowek}>⏳ Ostatni sezon Twojego kontraktu</Text>
         <Text style={st.maly}>Umowa obowiązuje do końca sezonu {sezonTxt(s.sezon)}. Zarząd zdecyduje o przedłużeniu po półmetku rozgrywek (zaufanie: {Math.round(s.zarzad)}%).</Text>
       </View>
@@ -34,7 +35,7 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
     );
   }
   return (
-    <View style={[st.karta, { borderColor: K.akcent, borderWidth: 2 }]}>
+    <View style={[st.karta, { borderColor: M.akcent, borderWidth: 2 }]}>
       <Text style={st.naglowek}>📝 Propozycja przedłużenia kontraktu</Text>
       <Text style={st.tekst}>{zl(p.pensja)}/sezon · {p.lata} {p.lata === 1 ? "sezon" : "sezony"} <Text style={st.maly}>(obecnie {zl(s.trenerPensja ?? 0)}/sezon)</Text></Text>
       <Text style={[st.maly, { marginTop: 2 }]}>Zaufanie zarządu {Math.round(s.zarzad)}% · runda rozmów {p.rundy}/3</Text>
@@ -44,8 +45,8 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
           <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przyjmijPropozycjeTrenera(s); odswiez(); komunikat(b ?? "Kontrakt przedłużony!"); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✍ Przyjmij</Text>
           </Pressable>
-          <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => { setPensja(Math.round(p.pensja * 1.15 / 100) * 100); setLata(p.lata); setNeg(true); }}>
-            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>🤝 Negocjuj (agent)</Text>
+          <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { setPensja(Math.round(p.pensja * 1.15 / 100) * 100); setLata(p.lata); setNeg(true); }}>
+            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🤝 Negocjuj (agent)</Text>
           </Pressable>
           <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { odrzucPropozycjeTrenera(s); odswiez(); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Odrzuć</Text>
@@ -63,16 +64,16 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
           <View style={[st.wiersz, { gap: 6, marginTop: 6, alignItems: "center" }]}>
             <Text style={[st.maly, { width: 60 }]}>Długość</Text>
             {[1, 2, 3, 4].map((n) => (
-              <Pressable key={n} style={[st.przyciskMaly, lata === n && { backgroundColor: K.akcent }]} onPress={() => setLata(n)}>
+              <Pressable key={n} style={[st.przyciskMaly, lata === n && { backgroundColor: M.akcent }]} onPress={() => setLata(n)}>
                 <Text style={[st.przyciskMalyTekst, lata === n && { color: K.naZlocie }]}>{n} {n === 1 ? "sez." : "sez."}</Text>
               </Pressable>
             ))}
           </View>
           <View style={[st.wiersz, { gap: 6, marginTop: 10 }]}>
-            <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => {
+            <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => {
               const r = negocjujKontraktTrenera(s, pensja, lata); setOdp(r.tekst); if (r.status !== "kontra") setNeg(false); odswiez();
             }}>
-              <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>📞 Wyślij żądanie</Text>
+              <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>📞 Wyślij żądanie</Text>
             </Pressable>
             <Pressable style={st.przyciskMaly} onPress={() => setNeg(false)}><Text style={st.przyciskMalyTekst}>Wróć</Text></Pressable>
           </View>

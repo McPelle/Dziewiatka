@@ -9,6 +9,7 @@ import { ETYKIETA_POZ, SKROT_POZ } from "../data/pozycje";
 import type { FokusMeta } from "../engine/trening";
 import type { StanGry, Trening as TreningT } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 import { PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 
@@ -80,7 +81,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
               <Text style={[st.tekst, { fontWeight: "700" }]}>{f.ikona} {f.etykieta}</Text>
               <Text style={st.maly}>{f.opis}</Text>
               <Text style={[st.maly, { marginTop: 4 }]}>
-                Rozwija: <Text style={{ color: K.akcent }}>{f.atrybuty.map((a) => ETYKIETA_ATRYB[a]).join(", ")}</Text>
+                Rozwija: <Text style={{ color: M.akcent }}>{f.atrybuty.map((a) => ETYKIETA_ATRYB[a]).join(", ")}</Text>
                 {f.pozycje !== "all" && <> · najbardziej: {f.pozycje.map((p) => ETYK_POZ_KROTKA[p]).join(", ")}</>}
                 {f.meczowy && <> · dodatkowo przewaga w meczu</>}
                 {f.mlodziez && <> · tylko U-21</>}
@@ -121,7 +122,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
                 <TwarzZawodnika s={s} z={z} rozmiar={34} />
                 <Pressable style={{ flex: 1, minWidth: 0 }} onPress={() => otworzProfil?.(z.id)}>
                   <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
-                  <Text style={st.maly}>rozwija: <Text style={{ color: K.akcent }}>{ETYKIETA_ATRYB[z.treningIndywidualny!]}</Text></Text>
+                  <Text style={st.maly}>rozwija: <Text style={{ color: M.akcent }}>{ETYKIETA_ATRYB[z.treningIndywidualny!]}</Text></Text>
                 </Pressable>
                 <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { usunTreningIndywidualny(s, z.id); odswiez(); }}>
                   <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zakończ</Text>

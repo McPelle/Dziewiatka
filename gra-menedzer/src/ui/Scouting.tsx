@@ -5,6 +5,7 @@ import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { KropkiFormy } from "./komponenty";
 import { K, KOLOR_POZ, st } from "./styl";
+import { M } from "./motyw";
 
 
 function Info({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) {
@@ -67,7 +68,7 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
                   <Text style={{ fontSize: 16, marginRight: 8 }}>⚽</Text>
                   <Text style={{ color: KOLOR_POZ[d.strzelec.poz], width: 36, fontWeight: "700", fontSize: 12 }}>{d.strzelec.poz}</Text>
                   <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{d.strzelec.imie} {d.strzelec.nazwisko}</Text>
-                  <Text style={{ color: K.akcent, fontWeight: "800" }}>{d.strzelec.gole} gol.</Text>
+                  <Text style={{ color: M.akcent, fontWeight: "800" }}>{d.strzelec.gole} gol.</Text>
                 </View>
               )}
 

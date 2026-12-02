@@ -5,6 +5,7 @@ import type { StanGry, Wynik } from "../engine/types";
 import { Herb } from "./Herb";
 import { daneKs } from "../data/sedziowie";
 import { CZCIONKA, K, KOLOR_POZ, st, web } from "./styl";
+import { M } from "./motyw";
 import { PlakietkaPoz } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -45,10 +46,10 @@ export function Terminarz({ s }: { s: StanGry }) {
           const okno = (s.kluby[s.mojKlub]?.poziom ?? 9) <= 2 ? oknoFifa(r, liga.terminarz.length) : null;
           return (
             <React.Fragment key={r}>
-            {okno && <Text style={[st.maly, { paddingVertical: 4, color: K.akcent, textAlign: "center" }]}>🌍 Okno FIFA ({okno}) — przerwa reprezentacyjna</Text>}
+            {okno && <Text style={[st.maly, { paddingVertical: 4, color: M.akcent, textAlign: "center" }]}>🌍 Okno FIFA ({okno}) — przerwa reprezentacyjna</Text>}
             <View onLayout={r === s.kolejka ? (e) => { yBiez.current = e.nativeEvent.layout.y; } : undefined} style={[st.wiersz, { paddingVertical: 7, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.95 : 0.7 }, r === s.kolejka && { backgroundColor: "rgba(255,206,71,0.08)", borderRadius: 10, paddingHorizontal: 4 }]}>
               <View style={{ width: 52 }}>
-                <Text style={{ color: r === s.kolejka ? K.akcent : K.szary, fontWeight: "800", fontSize: 12 }}>{r + 1}.</Text>
+                <Text style={{ color: r === s.kolejka ? M.akcent : K.szary, fontWeight: "800", fontSize: 12 }}>{r + 1}.</Text>
                 <Text style={{ color: K.szary, fontSize: 10.5 }} numberOfLines={1}>{dataKolejki(s.sezon, liga.terminarz.length, r, kal).tekst.replace(/\s*\d{4}$/, "").replace(/^(\d+ \S{3})\S*/, "$1")}</Text>
               </View>
               {/* widok „mój klub” jak w FM: plakietka u siebie / na wyjeździe, herb i nazwa rywala, wynik po prawej */}
@@ -60,8 +61,8 @@ export function Terminarz({ s }: { s: StanGry }) {
                 <Text numberOfLines={1} style={[st.tekst, { fontSize: 14, fontWeight: "700" }]}>{(dom.id === s.mojKlub ? gosc : dom).nazwa}</Text>
                 <Text numberOfLines={1} style={{ color: K.szary, fontSize: 11 }}>{dom.id === s.mojKlub ? "u siebie" : "na wyjeździe"}</Text>
               </View>
-              <View style={{ minWidth: 52, marginLeft: 6, paddingVertical: 4, paddingHorizontal: 4, borderRadius: 7, backgroundColor: wynik ? kolor + "33" : r === s.kolejka ? K.akcent + "26" : "transparent", borderWidth: wynik || r === s.kolejka ? 1 : 0, borderColor: wynik ? kolor : K.akcent }}>
-                <Text style={{ color: wynik ? kolor : r === s.kolejka ? K.akcent : K.szary, fontWeight: "900", textAlign: "center", fontSize: 14 }}>{wynik ? (wynik.anulowany ? "anul." : `${wynik.gd}:${wynik.gg}${wynik.walkower ? " vo" : ""}`) : r === s.kolejka ? "▶" : "–"}</Text>
+              <View style={{ minWidth: 52, marginLeft: 6, paddingVertical: 4, paddingHorizontal: 4, borderRadius: 7, backgroundColor: wynik ? kolor + "33" : r === s.kolejka ? K.akcent + "26" : "transparent", borderWidth: wynik || r === s.kolejka ? 1 : 0, borderColor: wynik ? kolor : M.akcent }}>
+                <Text style={{ color: wynik ? kolor : r === s.kolejka ? M.akcent : K.szary, fontWeight: "900", textAlign: "center", fontSize: 14 }}>{wynik ? (wynik.anulowany ? "anul." : `${wynik.gd}:${wynik.gg}${wynik.walkower ? " vo" : ""}`) : r === s.kolejka ? "▶" : "–"}</Text>
               </View>
             </View>
             </React.Fragment>
@@ -121,7 +122,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             return (
               <View key={i} style={[st.wiersz, { paddingVertical: 3 }]}>
                 <Text style={[st.tekst, { flex: 1, textAlign: "right", opacity: lewo ? 1 : 0.25 }]}>{lewo ? opis : ""}</Text>
-                <Text style={[st.maly, { width: 58, textAlign: "center" }]}>{z.min}'{z.typ === "gol" ? <Text style={{ color: K.akcent, fontWeight: "800" }}>{wynikTxt}</Text> : null}</Text>
+                <Text style={[st.maly, { width: 58, textAlign: "center" }]}>{z.min}'{z.typ === "gol" ? <Text style={{ color: M.akcent, fontWeight: "800" }}>{wynikTxt}</Text> : null}</Text>
                 <Text style={[st.tekst, { flex: 1, opacity: lewo ? 0.25 : 1 }]}>{lewo ? "" : opis}</Text>
               </View>
             );
@@ -179,7 +180,7 @@ function PasekStatystyki({ et, a, b }: { et: string; a: string | number; b: stri
         <Text style={[st.tekst, { width: 44, textAlign: "right", fontWeight: "800", color: nb > na ? K.tekst : K.szary }]}>{b}</Text>
       </View>
       <View style={{ flexDirection: "row", height: 5, marginTop: 3, gap: 3 }}>
-        <View style={{ flex: 1, alignItems: "flex-end", backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}><View style={{ width: `${pa}%`, height: 5, backgroundColor: na >= nb ? K.akcent : "#8a9bb0", borderRadius: 3 }} /></View>
+        <View style={{ flex: 1, alignItems: "flex-end", backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}><View style={{ width: `${pa}%`, height: 5, backgroundColor: na >= nb ? M.akcent : "#8a9bb0", borderRadius: 3 }} /></View>
         <View style={{ flex: 1, backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}><View style={{ width: `${100 - pa}%`, height: 5, backgroundColor: nb >= na ? K.niebieski : "#8a9bb0", borderRadius: 3 }} /></View>
       </View>
     </View>

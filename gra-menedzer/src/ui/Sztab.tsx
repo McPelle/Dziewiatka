@@ -15,6 +15,7 @@ import { ProfilZawodnika } from "./ProfilZawodnika";
 import { Twarz, dnaOsoby } from "./Twarz";
 import { SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 import { potwierdz } from "./okna";
 import { sezonTxt } from "./format";
 
@@ -39,7 +40,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>🧰 Sztab szkoleniowy</Text>
             <Text style={[st.maly, { marginTop: 2, marginBottom: 10 }]}>
-              Specjaliści realnie wpływają na zespół. Łączny koszt: <Text style={{ color: K.akcent, fontWeight: "700" }}>{zl(koszt)}/kolejkę</Text>.
+              Specjaliści realnie wpływają na zespół. Łączny koszt: <Text style={{ color: M.akcent, fontWeight: "700" }}>{zl(koszt)}/kolejkę</Text>.
             </Text>
 
             <SiatkaKafli kolumny={3} styl={{ marginBottom: 6 }} kafle={[
@@ -70,7 +71,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                           <View style={{ flex: 1 }}>
                             <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(czlonek.kraj)?.flaga ?? "🇵🇱"} {czlonek.imie} {czlonek.nazwisko}</Text>
                             <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(czlonek.id ?? czlonek.imie + czlonek.nazwisko, czlonek.wiek, s.sezon)}{czlonek.kraj && czlonek.kraj !== "Polska" ? ` · ${czlonek.kraj} · ${NAZWA_JEZYKA[jezykKraju(czlonek.kraj)]}, polski ${Math.round(czlonek.polski ?? 0)}%${(czlonek.polski ?? 0) < 55 ? " — bez tłumacza pracuje słabiej" : ""}` : ""}</Text>
-                            <Text style={st.maly}><Text style={{ color: K.akcent }}>{gwiazdki(czlonek.poziom)}</Text> · {zl(czlonek.pensja)}/kol.</Text>
+                            <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(czlonek.poziom)}</Text> · {zl(czlonek.pensja)}/kol.</Text>
                             {(() => { const ch = charakterOsoby(czlonek); return <Text style={[st.maly, { fontSize: 11, color: "#c9d6e6" }]}>🧠 {ch.temperament} · {ch.styl}{"\n"}➕ {ch.mocna} · ➖ {ch.slaba}</Text>; })()}
                             <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...czlonek, rola: r.rola })}{czlonek.specjalizacja ? ` · specjalizacja: ${czlonek.specjalizacja}` : ""}</Text>
                             <Text style={st.maly}>
@@ -84,8 +85,8 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       )}
                     </View>
                     <View style={{ gap: 6 }}>
-                      <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => setRynek(otwarty ? null : { rola: r.rola, lista: rynekSztabu(s, r.rola) })}>
-                        <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{otwarty ? "Zwiń" : czlonek ? "Zmień" : "Zatrudnij"}</Text>
+                      <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => setRynek(otwarty ? null : { rola: r.rola, lista: rynekSztabu(s, r.rola) })}>
+                        <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{otwarty ? "Zwiń" : czlonek ? "Zmień" : "Zatrudnij"}</Text>
                       </Pressable>
                       {czlonek && (
                         <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przedluzSztab(s, r.rola, 2); if (b) info(b); else { odswiez(); info(`✓ Umowa przedłużona — ${czlonek.imie} ${czlonek.nazwisko} do końca sezonu ${sezonTxt(sztab[r.rola]?.kontraktDo ?? s.sezon)}.`); } }}>
@@ -112,7 +113,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                             <View style={{ flex: 1 }}>
                               <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(kand.kraj)?.flaga ?? "🇵🇱"} {kand.imie} {kand.nazwisko}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(kand.id ?? kand.imie + kand.nazwisko, kand.wiek, s.sezon)}{kand.kraj && kand.kraj !== "Polska" ? ` · ${NAZWA_JEZYKA[jezykKraju(kand.kraj)]}, polski ${Math.round(kand.polski ?? 0)}%` : ""}</Text>
-                              <Text style={st.maly}><Text style={{ color: K.akcent }}>{gwiazdki(kand.poziom)}</Text> · {zl(kand.pensja)}/kol. · podpis {zl(kand.pensja * 4)}</Text>
+                              <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(kand.poziom)}</Text> · {zl(kand.pensja)}/kol. · podpis {zl(kand.pensja * 4)}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...kand, rola: r.rola })}{kand.specjalizacja ? ` · ${kand.specjalizacja}` : ""}</Text>
                             </View>
                           </View>
@@ -140,10 +141,10 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
                 <Text style={st.naglowek}>🎓 Licencja trenerska UEFA</Text>
                 <Text style={st.maly}>Masz: <Text style={{ color: K.tekst, fontWeight: "800" }}>UEFA {s.trenerLicencja ?? "C"}</Text> · Twoja liga wymaga: UEFA {wym} · dorobek: {punktyDorobku(s)} pkt</Text>
-                {s.kursLicencji ? <Text style={[st.maly, { color: K.akcent, marginTop: 4 }]}>📚 Trwa kurs UEFA {s.kursLicencji.cel} — zostało {s.kursLicencji.pozostalo} tyg., potem egzamin. Do tego czasu prowadzisz zespół warunkowo.</Text>
+                {s.kursLicencji ? <Text style={[st.maly, { color: M.akcent, marginTop: 4 }]}>📚 Trwa kurs UEFA {s.kursLicencji.cel} — zostało {s.kursLicencji.pozostalo} tyg., potem egzamin. Do tego czasu prowadzisz zespół warunkowo.</Text>
                   : k && cel ? (<>
                     <Text style={[st.maly, { marginTop: 4 }]}>{k.opis} Koszt {zl(k.koszt)}, {k.tygodnie} tygodni, wymagany dorobek {k.pkt} pkt.</Text>
-                    <Pressable onPress={() => { const b = zapiszNaKurs(s); if (b) info(b); odswiez(); }} style={[st.przyciskMaly, { marginTop: 6, alignItems: "center", borderColor: K.akcent }]}><Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Zapisz się na kurs UEFA {cel}</Text></Pressable>
+                    <Pressable onPress={() => { const b = zapiszNaKurs(s); if (b) info(b); odswiez(); }} style={[st.przyciskMaly, { marginTop: 6, alignItems: "center", borderColor: M.akcent }]}><Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Zapisz się na kurs UEFA {cel}</Text></Pressable>
                   </>) : <Text style={[st.maly, { marginTop: 4 }]}>Najwyższa licencja — UEFA Pro.</Text>}
               </View>); })()}
             {/* języki: tłumacz klubowy i kurs polskiego dla obcokrajowców */}
@@ -187,7 +188,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                   {Object.entries(jezykiTrenera(s)).filter(([, v]) => (v ?? 0) > 0).map(([j, v]) => (
                     <View key={j} style={{ marginTop: 4 }}>
                       <Text style={st.maly}><Text style={{ color: K.tekst, fontWeight: "700" }}>{NAZWA_JEZYKA[j as Jezyk]}</Text> · {Math.round(v ?? 0)}% — {poziomJezykaTrenera(v ?? 0)}{s.naukaJezykaTrenera === j ? " · 📚 trwa kurs" : ""}</Text>
-                      <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 2 }}><View style={{ width: `${Math.round(v ?? 0)}%`, height: 4, backgroundColor: K.akcent, borderRadius: 2 }} /></View>
+                      <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 2 }}><View style={{ width: `${Math.round(v ?? 0)}%`, height: 4, backgroundColor: M.akcent, borderRadius: 2 }} /></View>
                     </View>))}
                   <Text style={[st.maly, { marginTop: 6 }]}>Ucz się języka (kurs {zl(kosztKursuTrenera(k.poziom))}/tydz., szybciej, gdy masz w kadrze zawodników mówiących tym językiem). Im lepiej znasz język zawodnika, tym lepiej rozumie Twoje odprawy i rozmowy.</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>
@@ -211,7 +212,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                     <View key={id} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
                       <Pressable style={{ flex: 1 }} onPress={() => setProfil(id)}>
                         <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{fl} {z.imie} {z.nazwisko}</Text>
-                        <Text style={st.maly}>{z.wiek} l. · {z.poz} · OVR {Math.floor(z.umiej)} · <Text style={{ color: K.akcent }}>pot. {Math.floor(z.potencjal)}</Text></Text>
+                        <Text style={st.maly}>{z.wiek} l. · {z.poz} · OVR {Math.floor(z.umiej)} · <Text style={{ color: M.akcent }}>pot. {Math.floor(z.potencjal)}</Text></Text>
                       </Pressable>
                       <Pressable disabled={!moze} style={[st.przyciskMaly, { borderColor: moze ? K.zielony : K.szary, opacity: moze ? 1 : 0.5 }]} onPress={() => { const b = sciagnijTalent(s, id); if (b) info(b); else odswiez(); }}>
                         <Text style={[st.przyciskMalyTekst, { color: moze ? K.zielony : K.szary }]}>{moze ? "Ściągnij ›" : `od ${minW} l.`}</Text>

@@ -6,6 +6,7 @@ import type { StanGry } from "../engine/types";
 import { DNI_KLUBU, moznaDzienKlubu, organizujDzienKlubu, type DzienKlubu } from "../engine/wydarzeniaKlubu";
 import { dzwiekUI } from "./muzyka";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 export function DniKlubu({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [info, setInfo] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export function DniKlubu({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <Text style={st.przyciskMalyTekst}>{DNI_KLUBU[t].ikona} {DNI_KLUBU[t].nazwa}</Text>
           <Text style={[st.maly, { fontSize: 11.5 }]}>{DNI_KLUBU[t].opis}</Text>
         </Pressable>))}
-      {info && <Text style={[st.tekst, { color: K.akcent, marginTop: 4 }]}>{info}</Text>}
+      {info && <Text style={[st.tekst, { color: M.akcent, marginTop: 4 }]}>{info}</Text>}
     </View>
   );
 }

@@ -9,6 +9,7 @@ import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import { WidokKlubu } from "./WidokKlubu";
 import { K, st, web } from "./styl";
+import { M } from "./motyw";
 import { PlakietkaPoz, PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -45,9 +46,9 @@ export function Tabela({ s }: { s: StanGry }) {
             const ak = l.poziom === poziom;
             return (
               <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)}
-                style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: ak ? K.akcent : K.linia, backgroundColor: ak ? "rgba(255,196,0,0.16)" : "rgba(255,255,255,0.04)" }}>
+                style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: ak ? M.akcent : K.linia, backgroundColor: ak ? "rgba(255,196,0,0.16)" : "rgba(255,255,255,0.04)" }}>
                 <LogoLigi nazwa={l.nazwa} poziom={l.poziom} rozmiar={20} />
-                <Text style={{ color: ak ? K.akcent : K.tekst, fontWeight: ak ? "900" : "700", fontSize: 13 }}>{nazwaLigi(l.nazwa)}</Text>
+                <Text style={{ color: ak ? M.akcent : K.tekst, fontWeight: ak ? "900" : "700", fontSize: 13 }}>{nazwaLigi(l.nazwa)}</Text>
               </Pressable>
             );
           })}
@@ -58,7 +59,7 @@ export function Tabela({ s }: { s: StanGry }) {
         {WIDOKI.map(([id, n]) => {
           const ak = widok === id;
           return (
-            <Pressable key={id} onPress={() => setWidok(id)} style={{ height: 48, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 3, borderBottomColor: ak ? K.akcent : "transparent" }}>
+            <Pressable key={id} onPress={() => setWidok(id)} style={{ height: 48, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 3, borderBottomColor: ak ? M.akcent : "transparent" }}>
               <Text style={{ color: ak ? K.tekst : K.szary, fontWeight: ak ? "900" : "600", fontSize: 14, lineHeight: 20 }}>{n}</Text>
             </Pressable>
           );
@@ -129,7 +130,7 @@ export function Tabela({ s }: { s: StanGry }) {
                     <Herb klub={k} rozmiar={22} />
                     <Text numberOfLines={1} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: KOL.herb - 22, fontWeight: moj ? "800" : "500", fontSize: 14 }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}</Text>
                     {pelna ? <>
-                      <Text style={{ width: KOL.ovr, textAlign: "center", color: K.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
+                      <Text style={{ width: KOL.ovr, textAlign: "center", color: M.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
                       {[w.m, w.w, w.r, w.p].map((x, j) => (
                         <Text key={j} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{x}</Text>
                       ))}
@@ -141,7 +142,7 @@ export function Tabela({ s }: { s: StanGry }) {
                         {Array.from({ length: 5 }, (_, j) => { const r = w.forma.slice(-5)[j]; return <View key={j} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: !r ? "rgba(255,255,255,0.12)" : r === "W" || r === "Z" ? K.zielony : r === "P" ? K.czerwony : "#8a9bb0" }} />; })}
                       </View>
                     </>}
-                    <Text style={[st.tekst, { width: KOL.pkt, textAlign: "center", fontWeight: "900", color: moj ? K.akcent : K.tekst, fontSize: 15 }, web({ textShadow: "0 1px 4px rgba(0,0,0,0.6)" })]}>{w.pkt}</Text>
+                    <Text style={[st.tekst, { width: KOL.pkt, textAlign: "center", fontWeight: "900", color: moj ? M.akcent : K.tekst, fontSize: 15 }, web({ textShadow: "0 1px 4px rgba(0,0,0,0.6)" })]}>{w.pkt}</Text>
                   </Pressable>
                 );
               })}
@@ -186,7 +187,7 @@ export function Tabela({ s }: { s: StanGry }) {
                       <Text style={[st.maly, { flex: 1 }]} numberOfLines={1}>{z.klubId ? s.kluby[z.klubId]?.nazwa ?? "" : ""}</Text>
                     </View>
                   </View>
-                  <Text style={{ color: K.akcent, fontSize: 18, fontWeight: "900", width: 36, textAlign: "right" }}>
+                  <Text style={{ color: M.akcent, fontSize: 18, fontWeight: "900", width: 36, textAlign: "right" }}>
                     {widok === "strzelcy" ? z.gole : widok === "asysty" ? z.asysty : z.czysteKonta}
                   </Text>
                 </Pressable>

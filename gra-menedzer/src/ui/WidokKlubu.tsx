@@ -37,6 +37,7 @@ import { kulturaTrybun } from "../engine/flagi";
 import { opisSankcji } from "../engine/bezpieczenstwo";
 import { Stroje } from "./Stroje";
 import { K, KOLOR_POZ, st } from "./styl";
+import { M } from "./motyw";
 
 const STADIONY = STADIONY_JSON as Record<string, { stadion?: string; pojemnosc?: number; adres?: string; pelna?: string; rok?: number }>;
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -97,9 +98,9 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 <Herb klub={klub} rozmiar={54} />
                 <View style={{ flex: 1 }}>
                   <Text style={st.tytul}>{klub.nazwa}</Text>
-                  {przydomek(klub.nazwa) ? <Text style={[st.maly, { color: K.akcent, fontStyle: "italic" }]}>„{przydomek(klub.nazwa)}”</Text> : null}
+                  {przydomek(klub.nazwa) ? <Text style={[st.maly, { color: M.akcent, fontStyle: "italic" }]}>„{przydomek(klub.nazwa)}”</Text> : null}
                   <Text style={st.maly}>{klub.pozaLiga ? "Drużyna spoza lig — tylko Puchar Polski" : `${nazwaLigi(liga?.nazwa)}${miejsce ? ` · ${miejsce}. miejsce` : ""}`}</Text>
-                  {klub.opisPozaLiga ? <Text style={[st.maly, { color: K.akcent }]}>{klub.opisPozaLiga}</Text> : null}
+                  {klub.opisPozaLiga ? <Text style={[st.maly, { color: M.akcent }]}>{klub.opisPozaLiga}</Text> : null}
                 </View>
               </View>
 
@@ -128,7 +129,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                           <View style={[st.wiersz, { gap: 6 }]}>
                             <TextInput value={urTekst} onChangeText={(v) => { setUrTekst(v); setUrBlad(null); }} placeholder="DD.MM.RRRR" placeholderTextColor={K.szary} keyboardType="numbers-and-punctuation" maxLength={10} onSubmitEditing={zapiszUr}
                               style={[st.input, { flex: 1, minWidth: 0, paddingVertical: 9 }]} />
-                            <Pressable onPress={zapiszUr} style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, borderColor: K.akcent }]}><Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Zapisz</Text></Pressable>
+                            <Pressable onPress={zapiszUr} style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, borderColor: M.akcent }]}><Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Zapisz</Text></Pressable>
                             <Pressable onPress={() => { setUrEdycja(false); setUrBlad(null); }} style={[st.przyciskMaly, st.przyciskIkona, { marginBottom: 0 }]}><Text style={st.przyciskMalyTekst}>✕</Text></Pressable>
                           </View>
                           {urBlad ? <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>{urBlad}</Text> : null}
@@ -200,7 +201,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 {widok3D && Platform.OS === "web" && grafika3D()
                   ? <Stadion3DWidok s={moj ? s : null} klub={klub} />
                   : <WidokStadionu klub={klub} oswietlenie={maOswietlenie(klub)} budowy={moj ? budowyKlubu(s) : undefined} />}
-                {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setWidok3D(!widok3D)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.akcent }]}>{widok3D ? "🗺 Pokaż plan 2D (z góry)" : "🏟 Pokaż stadion w 3D (obracaj palcem)"}</Text></Pressable>}
+                {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setWidok3D(!widok3D)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: M.akcent }]}>{widok3D ? "🗺 Pokaż plan 2D (z góry)" : "🏟 Pokaż stadion w 3D (obracaj palcem)"}</Text></Pressable>}
               </View>
 
               <View style={{ marginTop: 18 }}>
@@ -252,7 +253,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     return (
                       <View key={typ} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 7, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]}>
                         <View style={{ flex: 1 }}>
-                          <Text style={st.tekst}>{OBIEKTY_IKONY[typ]} {OBIEKTY_NAZWY[typ]} <Text style={{ color: K.akcent }}>{"●".repeat(poz)}<Text style={{ color: K.szary }}>{"○".repeat(MAX_POZIOM_OBIEKTU - poz)}</Text></Text></Text>
+                          <Text style={st.tekst}>{OBIEKTY_IKONY[typ]} {OBIEKTY_NAZWY[typ]} <Text style={{ color: M.akcent }}>{"●".repeat(poz)}<Text style={{ color: K.szary }}>{"○".repeat(MAX_POZIOM_OBIEKTU - poz)}</Text></Text></Text>
                           <Text style={st.maly}>{OBIEKTY_OPIS[typ]}</Text>
                           {wym && poz < MAX_POZIOM_OBIEKTU ? <Text style={[st.maly, { color: K.czerwony }]}>🔒 {wym}</Text> : null}
                         </View>
@@ -279,7 +280,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     {([["Tani", 0.7], ["Normalny", 1], ["Drożej", 1.3], ["Premium", 1.6]] as [string, number][]).map(([et, v]) => {
                       const akt = Math.abs((s.cenaBiletu ?? 1) - v) < 0.01;
                       return (
-                        <Pressable key={et} style={[st.przyciskMaly, { backgroundColor: akt ? K.akcent : K.karta }]} onPress={() => akcja(() => { s.cenaBiletu = v; return null; })}>
+                        <Pressable key={et} style={[st.przyciskMaly, { backgroundColor: akt ? M.akcent : K.karta }]} onPress={() => akcja(() => { s.cenaBiletu = v; return null; })}>
                           <Text style={[st.przyciskMalyTekst, { color: akt ? K.naZlocie : K.tekst }]}>{et}</Text>
                         </Pressable>
                       );
@@ -290,7 +291,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     {([["Brak", 0], ["15%", 0.15], ["30%", 0.30], ["45%", 0.45]] as [string, number][]).map(([et, v]) => {
                       const akt = Math.abs((s.karnety ?? 0) - v) < 0.01;
                       return (
-                        <Pressable key={et} style={[st.przyciskMaly, { backgroundColor: akt ? K.akcent : K.karta }]} onPress={() => akcja(() => { s.karnety = v; return null; })}>
+                        <Pressable key={et} style={[st.przyciskMaly, { backgroundColor: akt ? M.akcent : K.karta }]} onPress={() => akcja(() => { s.karnety = v; return null; })}>
                           <Text style={[st.przyciskMalyTekst, { color: akt ? K.naZlocie : K.tekst }]}>{et}</Text>
                         </Pressable>
                       );

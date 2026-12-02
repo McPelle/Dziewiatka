@@ -35,6 +35,7 @@ import { PrzegladLig } from "./PrzegladLig";
 import { Encyklopedia } from "./Encyklopedia";
 import { AutorzyZdjec } from "./AutorzyZdjec";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
+import { M } from "./motyw";
 
 // Hub „Więcej” — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
 type Tryb = "modal" | "inline";
@@ -115,7 +116,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           </Pressable>
           <Pressable
             onPress={() => setOknoZapisu(true)}
-            style={({ pressed }) => [{ flex: 1, backgroundColor: K.akcent, borderRadius: 14, paddingVertical: 14, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.9 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 4px 0 #9c6a07, 0 10px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.7)", transform: pressed ? "translateY(3px)" : "none" }) }]}
+            style={({ pressed }) => [{ flex: 1, backgroundColor: M.akcent, borderRadius: 14, paddingVertical: 14, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.9 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 4px 0 #9c6a07, 0 10px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.7)", transform: pressed ? "translateY(3px)" : "none" }) }]}
           >
             <Text style={{ color: K.naZlocie, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>💾 Zapisz jako…</Text>
             <Text style={{ color: K.naZlocie, fontSize: 10.5, fontFamily: CZCIONKA }}>wybierz slot / nowy / plik</Text>

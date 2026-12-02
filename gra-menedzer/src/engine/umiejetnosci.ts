@@ -381,10 +381,13 @@ export function rozwinDetale(z: Zawodnik, delta: number): void {
     }
     return 1;
   };
+  // Duże korekty (generator: „ustaw poziom zawodnika”, skauting, kalibracja realnych składów) — równomiernie;
+  // profil wiekowy dotyczy zwykłego rozwoju/starzenia (małe kroki).
+  const p = Math.max(0, Math.min(1, 1 - (Math.abs(delta) - 2.5) / 4));
   const v = new Float64Array(N_UM); let E = 0;
   for (const i of OVR_KLUCZE_IDX) {
     const k = KLUCZE_UM[i];
-    v[i] = mn(k) * (w[i] > 0 ? 1 : 0.3) * (0.7 + Math.random() * 0.6);
+    v[i] = (p * mn(k) + (1 - p)) * (w[i] > 0 ? 1 : 0.3) * (0.7 + Math.random() * 0.6);
     E += w[i] * v[i];
   }
   if (E <= 1e-6) { for (const i of OVR_KLUCZE_IDX) v[i] = w[i] > 0 ? 1 : 0.3; E = 1; }

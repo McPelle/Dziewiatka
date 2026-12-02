@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { oplataSkargi, wydzial, zlozProtest, zlozSkarge } from "../engine/wydzialGier";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 import { dec, zl } from "./format";
 const STATUS: Record<string, string> = { mozliwy: "możesz złożyć", zlozony: "⏳ rozpatrywany", uwzgledniony: "✅ uwzględniony — walkower 3:0", odrzucony: "❌ oddalony", przepadl: "⌛ termin minął" };
@@ -14,7 +15,7 @@ export function WydzialGier({ s, odswiez }: { s: StanGry; odswiez: () => void })
   return (
     <View style={[st.karta, { marginTop: 10 }]}>
       <Text style={st.naglowek}>⚖️ Wydział Gier · Kolegium Sędziów · Izba PZPN</Text>
-      {info && <Text style={[st.tekst, { color: K.akcent, marginBottom: 6 }]}>{info}</Text>}
+      {info && <Text style={[st.tekst, { color: M.akcent, marginBottom: 6 }]}>{info}</Text>}
       {(W.zaleglosci > 0 || W.zakazTransferow) && (
         <View style={{ padding: 8, borderRadius: 10, backgroundColor: "rgba(255,100,112,0.12)", borderWidth: 1, borderColor: K.czerwony, marginBottom: 8 }}>
           <Text style={[st.tekst, { color: K.czerwony, fontWeight: "800" }]}>💸 Zaległości płacowe: {W.zaleglosci} {W.zaleglosci === 1 ? "tydzień" : "tyg."}{W.zakazTransferow ? " · ⛔ ZAKAZ TRANSFERÓW (Izba PZPN)" : ""}</Text>
@@ -34,7 +35,7 @@ export function WydzialGier({ s, odswiez }: { s: StanGry; odswiez: () => void })
           <View key={`${o.kolejka}_${i}`} style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: K.linia }}>
             <View style={[st.wiersz, { justifyContent: "space-between" }]}>
               <Text style={[st.tekst, { flex: 1 }]} numberOfLines={1}>{o.sedzia} · vs {o.rywal}</Text>
-              <Text style={{ color: o.ocena >= 8.2 ? K.zielony : o.ocena < 7.6 ? K.czerwony : K.akcent, fontWeight: "900" }}>{dec(o.ocena, 1)}</Text>
+              <Text style={{ color: o.ocena >= 8.2 ? K.zielony : o.ocena < 7.6 ? K.czerwony : M.akcent, fontWeight: "900" }}>{dec(o.ocena, 1)}</Text>
             </View>
             {o.uwagi.length > 0 && <Text style={st.maly}>{o.uwagi.join(" · ")}</Text>}
             {o.skarga ? <Text style={st.maly}>Skarga: {o.skarga === "zlozona" ? "⏳ rozpatrywana" : o.skarga === "uznana" ? "✅ uznana" : "❌ oddalona"}</Text>

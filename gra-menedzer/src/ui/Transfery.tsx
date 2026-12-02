@@ -15,6 +15,7 @@ import { KAT_POZ, SKROT_POZ, ETYKIETA_POZ } from "../data/pozycje";
 import type { OfertaTransferu } from "../engine/sezon";
 import type { Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../engine/types";
 import { K, KOLOR_POZ, st, web } from "./styl";
+import { M } from "./motyw";
 import { OcenaOVR, PlakietkaPoz } from "./komponenty";
 import { Herb } from "./Herb";
 import { dzwiekUI } from "./muzyka";
@@ -140,7 +141,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       )}
       {koncza.length > 0 && (
         <View style={st.karta}>
-          <Text style={[st.naglowek, { color: K.akcent }]}>Kontrakty do przedłużenia</Text>
+          <Text style={[st.naglowek, { color: M.akcent }]}>Kontrakty do przedłużenia</Text>
           {koncza.map((z) => (
             <View key={z.id} style={[st.wiersz, { paddingVertical: 6, gap: 10, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
               <TwarzZawodnika s={s} z={z} rozmiar={40} />
@@ -165,8 +166,8 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
                 {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) → {z.klubId ? s.kluby[z.klubId].nazwa : "?"}{z.doplataMacierzystego ? ` · dopłacasz ${zl(z.doplataMacierzystego)}/kol.` : ""}
               </Text>
-              <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); }}>
-                <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>↩ Odwołaj</Text>
+              <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); }}>
+                <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>↩ Odwołaj</Text>
               </Pressable>
             </View>
           ))}
@@ -178,7 +179,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         const pelno = ileTestowanych(s) >= limitTestow(s);
         return (
           <View style={st.karta}>
-            <Text style={[st.naglowek, { color: K.akcent }]}>🧪 Testy zawodników ({ileTestowanych(s)}/{limitTestow(s)})</Text>
+            <Text style={[st.naglowek, { color: M.akcent }]}>🧪 Testy zawodników ({ileTestowanych(s)}/{limitTestow(s)})</Text>
             <Text style={st.maly}>Wolni zawodnicy na okresie próbnym — ocena wyostrza się z tygodniami, potem decyzja.</Text>
             {testowani.map((z) => (
               <View key={z.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
@@ -235,7 +236,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         )}
         <Text style={st.maly}>Budżet: <Text style={{ color: K.tekst, fontWeight: "700" }}>{zl(klub.kasa)}</Text> · kadra {klub.zawodnicy.length}/26 · bilans/kol. {zl(bilansKolejki(s).bilans)}</Text>
         {(() => { const f = ffpStan(s); return (
-          <Text style={[st.maly, { color: f.przekroczony ? K.czerwony : f.ratio > 1 ? K.akcent : K.zielony }]}>
+          <Text style={[st.maly, { color: f.przekroczony ? K.czerwony : f.ratio > 1 ? M.akcent : K.zielony }]}>
             ⚖️ FFP: płace {Math.round(f.ratio * 100)}% przychodów{f.przekroczony ? " — przekroczone! blokada zakupów" : f.ratio > 1 ? " — uważaj" : " — OK"}
           </Text>
         ); })()}
@@ -281,7 +282,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
 
         {zrodlo === "kluby" && (
           <Pressable onPress={() => setTylkoWygasa((v) => !v)} hitSlop={6} style={[st.wiersz, { alignItems: "center", marginTop: 2, minHeight: 44 }]}>
-            <View style={{ width: 24, height: 24, borderRadius: 4, borderWidth: 2, borderColor: tylkoWygasa ? K.akcent : K.linia, backgroundColor: tylkoWygasa ? K.akcent : "transparent", marginRight: 8, alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 24, height: 24, borderRadius: 4, borderWidth: 2, borderColor: tylkoWygasa ? M.akcent : K.linia, backgroundColor: tylkoWygasa ? M.akcent : "transparent", marginRight: 8, alignItems: "center", justifyContent: "center" }}>
               {tylkoWygasa && <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 12 }}>✓</Text>}
             </View>
             <Text style={st.maly}>Tylko z wygasającym kontraktem (tani/okazje)</Text>
@@ -334,7 +335,7 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
             <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l. · {parent ? parent.nazwa : "wolny zawodnik"}</Text>
           </View>
           <Text style={[st.maly, { marginTop: 3 }]} numberOfLines={1}>
-            <Text style={{ color: cena ? K.akcent : K.zielony, fontWeight: "800" }}>{wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")}</Text> · pensja {zl(z.pensja)}/kol.
+            <Text style={{ color: cena ? M.akcent : K.zielony, fontWeight: "800" }}>{wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")}</Text> · pensja {zl(z.pensja)}/kol.
           </Text>
           <Text style={[st.maly, { fontSize: 11.5 }]}>
             {wyp
@@ -355,8 +356,8 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
             </Pressable>
             {z.kontraktTyp !== "amator" && (
               <>
-                <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.akcent }]} onPress={() => onWykup(false)}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.akcent, fontSize: 12.5 }]}>+ opcja wykupu</Text>
+                <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: M.akcent }]} onPress={() => onWykup(false)}>
+                  <Text style={[st.przyciskMalyTekst, { color: M.akcent, fontSize: 12.5 }]}>+ opcja wykupu</Text>
                 </Pressable>
                 <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.szary }]} onPress={() => onWykup(true)}>
                   <Text style={[st.przyciskMalyTekst, { fontSize: 12.5 }]}>+ obowiązek wykupu</Text>
@@ -366,8 +367,8 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
           </>
         ) : (
           // kupno i podpisanie wolnego zawsze przez negocjacje — jeden przycisk zamiast dwóch robiących to samo
-          <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.akcent }]} onPress={() => { dzwiekUI("kartka"); onNeg(); }}>
-            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>🤝 {cena ? "Negocjuj transfer" : "Negocjuj kontrakt"}</Text>
+          <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: M.akcent }]} onPress={() => { dzwiekUI("kartka"); onNeg(); }}>
+            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🤝 {cena ? "Negocjuj transfer" : "Negocjuj kontrakt"}</Text>
           </Pressable>
         )}
       </View>
@@ -393,7 +394,7 @@ function WierszSprzedazy({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: 
             <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l. · wartość ~{zl(wartosc(z))}</Text>
           </View>
           <Text style={[st.maly, { marginTop: 2 }]} numberOfLines={1}>{NAZWA_KONTRAKTU[z.kontraktTyp]} · do {dataKontraktu(z.kontraktDo)}</Text>
-          {(z.wystawiony ?? 0) > 0 && <Text style={[st.maly, { color: K.akcent, fontWeight: "700" }]}>🏷 Na sprzedaż: {zl(z.wystawiony!)}</Text>}
+          {(z.wystawiony ?? 0) > 0 && <Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]}>🏷 Na sprzedaż: {zl(z.wystawiony!)}</Text>}
         </View>
         <View style={{ marginLeft: 8 }}>
           <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
@@ -516,13 +517,13 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
           )}
 
           {moznaWstepna && (
-            <Pressable onPress={() => setWstepna(!wstepna)} style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: wstepna ? K.akcent : K.linia, borderWidth: 1 }]}>
+            <Pressable onPress={() => setWstepna(!wstepna)} style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: wstepna ? M.akcent : K.linia, borderWidth: 1 }]}>
               <Text style={[st.tekst, { fontWeight: "800" }]}>{wstepna ? "☑" : "☐"} Umowa wstępna — wolny transfer latem</Text>
               <Text style={st.maly}>Kontrakt kończy mu się po sezonie: podpisz umowę wstępną teraz, przyjdzie za darmo po sezonie (bez kwoty dla klubu).</Text>
             </Pressable>
           )}
           <Pressable onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }} style={{ marginTop: 4, minHeight: 40, justifyContent: "center" }}>
-            <Text style={[st.maly, { color: K.akcent }]}>{(s.obserwowani ?? []).includes(z.id) ? "⭐ Obserwowany (dotknij, by usunąć)" : "☆ Dodaj do obserwowanych"}</Text>
+            <Text style={[st.maly, { color: M.akcent }]}>{(s.obserwowani ?? []).includes(z.id) ? "⭐ Obserwowany (dotknij, by usunąć)" : "☆ Dodaj do obserwowanych"}</Text>
           </Pressable>
           <View style={{ marginTop: 12 }}>
             <Text style={[st.naglowek, { fontSize: 14 }]}>Warunki dla zawodnika</Text>

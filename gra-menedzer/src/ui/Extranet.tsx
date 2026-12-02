@@ -8,6 +8,7 @@ import { NAZWA_SZCZEBLA, opisObsady } from "../engine/obsadaSedziowska";
 import { wycofajMojaDruzyne, zaplacWpisowe, zgloszenie } from "../engine/zgloszenie";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [komunikat, setKomunikat] = useState<string | null>(null);
@@ -25,14 +26,14 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     <View style={[st.karta, { marginHorizontal: 0 }]}>
       <Text style={st.naglowek}>📋 Extranet PZPN — {k.nazwa}</Text>
       <Text style={st.maly}>Dziś: {dataZNr(e.dzis)} · zawodników w Extranecie: {wiersze.length} · nieuprawnionych do gry: {nieupr.length}</Text>
-      {komunikat && <Text style={[st.maly, { color: K.akcent, marginTop: 4 }]}>{komunikat}</Text>}
+      {komunikat && <Text style={[st.maly, { color: M.akcent, marginTop: 4 }]}>{komunikat}</Text>}
 
       {/* ——— zgłoszenie do rozgrywek ——— */}
       {z && (
         <View style={{ marginTop: 10 }}>
           <Text style={st.naglowek}>📝 Zgłoszenie drużyny — sezon {sezonTxt(s.sezon)}</Text>
           <Text style={st.maly}>{NAZWA_SZCZEBLA[z.szczebel]} · organ prowadzący: {z.organ} · opłata za udział: {zl(z.oplata)}{z.kara ? ` + kara ${zl(z.kara)}` : ""}</Text>
-          <Text style={[st.maly, { color: wycofany ? K.czerwony : z.zaplacono ? K.zielony : K.akcent }]}>
+          <Text style={[st.maly, { color: wycofany ? K.czerwony : z.zaplacono ? K.zielony : M.akcent }]}>
             {wycofany ? "🚫 Drużyna wycofana z rozgrywek w tym sezonie." : z.zaplacono ? "✅ Opłacone — drużyna zgłoszona." : `⏳ Do zapłaty przed ${z.termin + 1}. kolejką${z.wezwanie ? " (WEZWANIE — ostatni termin, potem skreślenie)" : ""}.`}
           </Text>
           {!z.zaplacono && !wycofany && (
@@ -74,7 +75,7 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View key={zaw.id} style={[st.wiersz, { paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
           <Text style={[st.tekst, { flex: 1, fontSize: 13 }]}>{zaw.numer ? `${zaw.numer}. ` : ""}{zaw.imie[0]}. {zaw.nazwisko}{zaw.kraj && zaw.kraj !== "Polska" ? ` (${zaw.kraj})` : ""} · {zaw.wiek} l.</Text>
           <View style={{ flex: 1.4 }}>
-            <Text style={[st.maly, { fontSize: 11, color: powod ? K.czerwony : dniBadan <= 14 ? K.akcent : K.szary }]}>
+            <Text style={[st.maly, { fontSize: 11, color: powod ? K.czerwony : dniBadan <= 14 ? M.akcent : K.szary }]}>
               {powod ? OPIS_POWODU[powod].replace("📋 Extranet: ", "⛔ ") : "✅ uprawniony"}
               {karta.badaniaTermin !== undefined ? " · 🩺 badania w toku" : karta.badaniaDo ? ` · badania do ${dataZNr(karta.badaniaDo)}` : " · brak badań"}
             </Text>

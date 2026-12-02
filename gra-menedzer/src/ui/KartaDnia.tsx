@@ -9,6 +9,7 @@ import { rywaleSparingowi, zaplanujSparing } from "../engine/okres";
 import { FOKUSY, INTENSYWNOSCI, KATALOG, opisAkt, planNa, powielTygodniowo, propozycjaSparingu, zaplanuj, type Aktywnosc, type RodzajAkt } from "../engine/planDnia";
 import type { Intensywnosc, StanGry, Trening } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 import { zl } from "./format";
 
 /** Karta dnia (jak w Football Managerze): co się dzieje danego dnia i planowanie zajęć drużyny. */
@@ -39,14 +40,14 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "90%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
-            <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>{DZ[data.getDay()].toUpperCase()}</Text>
+            <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>{DZ[data.getDay()].toUpperCase()}</Text>
             <Text style={[st.tytul, { fontSize: 20 }]}>📅 {fmtData(data)}</Text>
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
               <Text style={st.naglowek}>W tym dniu</Text>
               {wydarzenia.length ? wydarzenia.map((w, i) => <Text key={i} style={[st.tekst, { fontSize: 13.5, marginVertical: 2, color: w.kolor ?? K.tekst }]}>{w.ikona} {w.tekst}</Text>) : <Text style={st.maly}>Brak meczów i wydarzeń.</Text>}
-              {plan && <Text style={[st.tekst, { fontSize: 13.5, marginTop: 4, color: K.akcent, fontWeight: "800" }]}>📝 Plan: {opisAkt(plan)}</Text>}
+              {plan && <Text style={[st.tekst, { fontSize: 13.5, marginTop: 4, color: M.akcent, fontWeight: "800" }]}>📝 Plan: {opisAkt(plan)}</Text>}
             </View>
-            {przeszly ? <Text style={st.maly}>Ten dzień już minął.</Text> : zablokowany ? <Text style={[st.maly, { color: K.akcent }]}>🔒 {zablokowany}</Text> : (
+            {przeszly ? <Text style={st.maly}>Ten dzień już minął.</Text> : zablokowany ? <Text style={[st.maly, { color: M.akcent }]}>🔒 {zablokowany}</Text> : (
               <>
                 <Text style={[st.naglowek, { marginTop: 6 }]}>Zaplanuj dzień</Text>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -103,7 +104,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                           <Pressable key={k.id} onPress={() => zapros(k.id)} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
                             <Herb klub={k} rozmiar={24} />
                             <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13 }]} numberOfLines={1}>{k.nazwa}</Text><Text style={[st.maly, { fontSize: 11 }]} numberOfLines={1}>{nazwaLigi(s.ligi[k.poziom - 1]?.nazwa ?? "")} · {k.miasto}</Text></View>
-                            <Text style={{ color: K.akcent, fontWeight: "800", fontSize: 12 }}>Zaproś ›</Text>
+                            <Text style={{ color: M.akcent, fontWeight: "800", fontSize: 12 }}>Zaproś ›</Text>
                           </Pressable>))}
                         {!lista.length && <Text style={st.maly}>Brak klubów dla tego filtra.</Text>}
                       </>);
@@ -121,7 +122,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                 )}
               </>
             )}
-            {kom && <Text style={[st.maly, { color: K.akcent, marginTop: 8 }]}>{kom}</Text>}
+            {kom && <Text style={[st.maly, { color: M.akcent, marginTop: 8 }]}>{kom}</Text>}
             <Pressable style={st.przycisk} onPress={() => { setKom(null); setRodzaj(null); onClose(); }}><Text style={st.przyciskTekst}>Zamknij</Text></Pressable>
           </ScrollView>
         </View>

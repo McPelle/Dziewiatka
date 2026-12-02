@@ -13,6 +13,7 @@ import { Relacja } from "./Terminarz";
 import { Herb } from "./Herb";
 import { EmblematRozgrywek, HerbEuro } from "./HerbEuro";
 import { K, st, web } from "./styl";
+import { M } from "./motyw";
 import { liczba } from "./format";
 
 /** Karta z prawdziwymi danymi europejskiego rywala (bez herbu — oryginalny emblemat). */
@@ -92,7 +93,7 @@ function Europa({ s }: { s: StanGry }) {
                     {wpis.dane ? <HerbEuro rywal={wpis.dane} rozmiar={14} /> : null}
                     <Text style={[st.maly, { color: wpis.awans ? K.zielony : K.czerwony, flex: 1 }]} numberOfLines={1}>{wpis.uSiebie ? "" : "@ "}{wpis.przeciwnik} · {wpis.wynik} {wpis.awans ? "✓" : "✗"}</Text>
                   </View>
-                ) : biezaca ? <Text style={[st.maly, { color: K.akcent }]}>trwa…</Text> : <Text style={st.maly}>—</Text>}
+                ) : biezaca ? <Text style={[st.maly, { color: M.akcent }]}>trwa…</Text> : <Text style={st.maly}>—</Text>}
                 {wpis?.sedzia ? <Text style={[st.maly, { color: K.szary }]}>🧑‍⚖️ {wpis.sedzia}</Text> : null}
               </View>
             </View>
@@ -139,7 +140,7 @@ function Drabinka({ s }: { s: StanGry }) {
                   </Text>
                 </View>
               ) : jestBiezaca ? (
-                <Text style={[st.maly, { color: K.akcent }]}>trwa…</Text>
+                <Text style={[st.maly, { color: M.akcent }]}>trwa…</Text>
               ) : (
                 <Text style={st.maly}>—</Text>
               )}
@@ -153,7 +154,7 @@ function Drabinka({ s }: { s: StanGry }) {
           {p.pary.map((para, i) => {
             const moj = para.dom === s.mojKlub || para.gosc === s.mojKlub;
             return (
-              <Text key={i} style={[st.maly, { paddingVertical: 1, color: moj ? K.akcent : K.tekst, fontWeight: moj ? "700" : "400" }]} numberOfLines={1}>
+              <Text key={i} style={[st.maly, { paddingVertical: 1, color: moj ? M.akcent : K.tekst, fontWeight: moj ? "700" : "400" }]} numberOfLines={1}>
                 {s.kluby[para.dom]?.nazwa ?? "?"} {para.wynik} {s.kluby[para.gosc]?.nazwa ?? "?"}
               </Text>
             );
@@ -189,7 +190,7 @@ function PelnaDrabinka({ s }: { s: StanGry }) {
             </Pressable>
             {otwarta === i && h.pary.map((x, j) => {
               const nasz = x.dom === s.mojKlub || x.gosc === s.mojKlub;
-              return <Text key={j} numberOfLines={1} style={[st.maly, { paddingVertical: 1, color: nasz ? K.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>{nazwaKlubu(x.dom)} {x.wynik} {nazwaKlubu(x.gosc)}</Text>;
+              return <Text key={j} numberOfLines={1} style={[st.maly, { paddingVertical: 1, color: nasz ? M.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>{nazwaKlubu(x.dom)} {x.wynik} {nazwaKlubu(x.gosc)}</Text>;
             })}
           </View>
         );

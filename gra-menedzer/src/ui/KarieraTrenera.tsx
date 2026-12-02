@@ -10,6 +10,7 @@ import type { StanGry } from "../engine/types";
 import { Twarz } from "./Twarz";
 import { PustyStan, SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 import { useEffect, useState } from "react";
 import { aktualizujKronike } from "../engine/dziennik";
 import { Dziennik, DziennikSkrot } from "./Dziennik";
@@ -67,7 +68,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 <Text style={st.maly}>Trener · {kariera.length} {kariera.length === 1 ? "klub" : "kluby/klubów"} w karierze</Text>
                 {s.trenerAgent ? <Text style={st.maly}>Agent: {s.trenerAgent}</Text> : null}
                 {s.trenerMiasto || s.trenerBylyPilkarz ? <Text style={st.maly}>{[s.trenerMiasto ? `z ${s.trenerMiasto}` : "", s.trenerBylyPilkarz ? `były piłkarz: ${s.trenerBylyPilkarz}` : ""].filter(Boolean).join(" · ")}</Text> : null}
-                <Pressable onPress={() => setProfil(true)}><Text style={[st.maly, { color: K.akcent, marginTop: 2 }]}>✏️ Edytuj profil i licencję ›</Text></Pressable>
+                <Pressable onPress={() => setProfil(true)}><Text style={[st.maly, { color: M.akcent, marginTop: 2 }]}>✏️ Edytuj profil i licencję ›</Text></Pressable>
               </View>
             </View>
 
@@ -113,8 +114,8 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 <Info etyk="Obowiązuje do" wart={`${s.trenerKontraktDo ?? "—"}${latTrenera(s) === 0 ? " (ostatni sezon)" : ` (jeszcze ${latTrenera(s)} sez.)`}`} kolor={latTrenera(s) === 0 ? K.akcent : K.tekst} />
                 <Info etyk="Wartość" wart={`${zl(s.trenerPensja ?? 0)}/sezon`} />
                 {finalny && (
-                  <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.akcent }]} onPress={przedluz}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Przedłuż kontrakt</Text>
+                  <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]} onPress={przedluz}>
+                    <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Przedłuż kontrakt</Text>
                   </Pressable>
                 )}
               </View>
@@ -136,7 +137,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                     </View>
                     <View style={[st.wiersz, { justifyContent: "space-between", marginTop: 2 }]}>
                       <Text style={st.maly}>{w.mecze} mecz. · {w.w}-{w.r}-{w.p} · bramki {w.bz}:{w.bp}</Text>
-                      {medale ? <Text style={[st.maly, { color: K.akcent }]}>{medale}</Text> : null}
+                      {medale ? <Text style={[st.maly, { color: M.akcent }]}>{medale}</Text> : null}
                     </View>
                   </View>
                 );
@@ -184,7 +185,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                         </Text>
                         <Text style={{ color: w.k, fontWeight: "800", fontSize: 13 }}>{w.t}</Text>
                       </View>
-                      {h.puchar ? <Text style={[st.maly, { color: K.akcent }]}>🥇 Puchar {h.puchar === "glowny" ? "główny" : "regionalny"} zdobyty!</Text> : null}
+                      {h.puchar ? <Text style={[st.maly, { color: M.akcent }]}>🥇 Puchar {h.puchar === "glowny" ? "główny" : "regionalny"} zdobyty!</Text> : null}
                       {(h.wyroznienia ?? []).map((x, j) => <Text key={j} style={st.maly}>{x}</Text>)}
                     </View>
                   );

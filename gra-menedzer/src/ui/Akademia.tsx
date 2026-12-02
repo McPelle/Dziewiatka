@@ -9,6 +9,7 @@ import type { KatJun, StanGry } from "../engine/types";
 import { SKROT_POZ } from "../data/pozycje";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { K, KOLOR_POZ, st } from "./styl";
+import { M } from "./motyw";
 import { OcenaOVR, PlakietkaPoz, PustyStan, WierszKarta } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -72,8 +73,8 @@ function AkademiaWidok({ s, poziom, nabor, kosztAk, rozbuduj, otworz }: any) {
           <Text style={[st.tekst, { fontWeight: "800" }]}>{poziom}/5</Text>
         </View>
         {poziom < 5 ? (
-          <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "center", borderColor: K.akcent }]} onPress={rozbuduj}>
-            <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Rozbuduj akademię — {zl(kosztAk)}</Text>
+          <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "center", borderColor: M.akcent }]} onPress={rozbuduj}>
+            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Rozbuduj akademię — {zl(kosztAk)}</Text>
           </Pressable>
         ) : (
           <Text style={[st.maly, { marginTop: 8, color: K.zielony }]}>Najwyższy poziom — najlepsze warunki do szkolenia.</Text>
@@ -140,7 +141,7 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
           </View>
         </View>
       ))}
-      {pelno && sklad.length > 0 && <Text style={[st.maly, { marginTop: 6, color: K.akcent }]}>Kadra pierwszej drużyny pełna ({s.kluby[s.mojKlub].zawodnicy.length}/26) — zwolnij miejsce (sprzedaż, wypożyczenie, rozwiązanie umowy), żeby powołać juniora.</Text>}
+      {pelno && sklad.length > 0 && <Text style={[st.maly, { marginTop: 6, color: M.akcent }]}>Kadra pierwszej drużyny pełna ({s.kluby[s.mojKlub].zawodnicy.length}/26) — zwolnij miejsce (sprzedaż, wypożyczenie, rozwiązanie umowy), żeby powołać juniora.</Text>}
 
       {(() => {
         const zSt = sklad.filter((z) => z.jun && z.jun.sezon === s.sezon && z.jun.kat === kat && z.jun.m > 0)
@@ -160,7 +161,7 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
                 <Text style={[st.tekst, { width: 34, textAlign: "center", fontWeight: "800" }]}>{z.jun!.g}</Text>
                 <Text style={[st.maly, { width: 34, textAlign: "center" }]}>{z.jun!.a}</Text>
                 <Text style={[st.maly, { width: 34, textAlign: "center", color: z.jun!.oc / z.jun!.m >= 7 ? K.zielony : K.szary }]}>{dec(z.jun!.oc / z.jun!.m, 1)}</Text>
-                <Text style={[st.maly, { width: 34, textAlign: "center", color: K.akcent }]}>{z.jun!.wyr || ""}</Text>
+                <Text style={[st.maly, { width: 34, textAlign: "center", color: M.akcent }]}>{z.jun!.wyr || ""}</Text>
               </Pressable>
             ))}
             <Text style={[st.maly, { fontSize: 10.5 }]}>⭐ = ile razy talent kolejki. Dobre występy (ocena 7,5+) przyspieszają rozwój.</Text>

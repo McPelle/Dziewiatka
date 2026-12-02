@@ -36,6 +36,7 @@ import { Herb } from "./Herb";
 import { Twarz } from "./Twarz";
 import { wybierzZdjecie } from "./zdjecie";
 import { K, pasek3D, st, web, CZCIONKA } from "./styl";
+import { M } from "./motyw";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -85,13 +86,13 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <View>
             <Text style={[st.naglowek, { marginHorizontal: 14, marginTop: 14 }]}>📨 Oferty pracy (agent)</Text>
             {(s.ofertyTrenera ?? []).map((o, i) => { const kl = s.kluby[o.klubId]; if (!kl) return null; return (
-              <Pressable key={o.klubId} style={[st.karta, st.wiersz, { marginTop: 8, borderColor: o.obecny ? K.akcent : K.linia, borderWidth: o.obecny ? 1 : 0 }]} onPress={() => { const b = przyjmijOferteTrenera(s, i); setKariera(false); odswiez(); if (b) komunikat(b); }}>
+              <Pressable key={o.klubId} style={[st.karta, st.wiersz, { marginTop: 8, borderColor: o.obecny ? M.akcent : K.linia, borderWidth: o.obecny ? 1 : 0 }]} onPress={() => { const b = przyjmijOferteTrenera(s, i); setKariera(false); odswiez(); if (b) komunikat(b); }}>
                 <Herb klub={kl} rozmiar={40} />
                 <View style={{ marginLeft: 12, flex: 1 }}>
                   <Text style={st.tekst}>{kl.nazwa}{o.obecny ? "  · obecny klub" : ""}</Text>
                   <Text style={st.maly}>{nazwaLigi(s.ligi[kl.poziom - 1]?.nazwa)} · {zl(o.pensja)}/sezon{o.lata ? ` · ${o.lata} sez.` : ""}</Text>
                 </View>
-                <Text style={{ color: K.akcent, fontWeight: "700" }}>{o.obecny ? "Zostań ›" : "Podpisz ›"}</Text>
+                <Text style={{ color: M.akcent, fontWeight: "700" }}>{o.obecny ? "Zostań ›" : "Podpisz ›"}</Text>
               </Pressable>
             ); })}
           </View>
@@ -104,7 +105,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               <Text style={st.tekst}>{s.kluby[id].nazwa}</Text>
               <Text style={st.maly}>{nazwaLigi(s.ligi[s.kluby[id].poziom - 1]?.nazwa)}</Text>
             </View>
-            <Text style={{ color: K.akcent, fontWeight: "700" }}>Podpisz ›</Text>
+            <Text style={{ color: M.akcent, fontWeight: "700" }}>Podpisz ›</Text>
           </Pressable>
         ))}
         <KarieraTrenera s={s} widoczny={kariera} onClose={() => setKariera(false)} odswiez={odswiez} />
@@ -136,10 +137,10 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} jersey="#2b2f45"  rola="trener" dna={s.trenerDna} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={[st.tekst, { fontWeight: "800", fontSize: 17 }]} numberOfLines={1}>{s.trener}</Text>
-            {s.trenerLicencja ? <Text style={{ color: K.akcent, fontWeight: "700", marginTop: 1 }}>🎓 Licencja UEFA {s.trenerLicencja}</Text> : null}
+            {s.trenerLicencja ? <Text style={{ color: M.akcent, fontWeight: "700", marginTop: 1 }}>🎓 Licencja UEFA {s.trenerLicencja}</Text> : null}
             <Text style={[st.maly, { marginTop: 1 }]}>Kontrakt do {s.trenerKontraktDo ?? "—"}{latTrenera(s) === 0 ? " (ostatni sezon)" : ""} · {zl(s.trenerPensja ?? 0)}/sezon</Text>
           </View>
-          <Text style={{ color: K.akcent, fontSize: 20, fontWeight: "900" }}>›</Text>
+          <Text style={{ color: M.akcent, fontSize: 20, fontWeight: "900" }}>›</Text>
         </Pressable>
         <View style={[st.wiersz, { gap: 8, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: K.linia, flexWrap: "wrap" }]}>
         <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={async () => {
@@ -149,8 +150,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         }}>
           <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📷 {s.trenerZdjecie ? "Zmień" : "Wgraj"}</Text>
         </Pressable>
-        <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => setProfilTr(true)}>
-          <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>✏️ Edytuj</Text>
+        <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => setProfilTr(true)}>
+          <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>✏️ Edytuj</Text>
         </Pressable>
         {s.trenerZdjecie ? (
           <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { s.trenerZdjecie = undefined; odswiez(); }}>
@@ -162,12 +163,12 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setSztabOtw(true)}>
         <Text style={[st.tekst, { fontWeight: "700" }]}>🧰 Sztab szkoleniowy</Text>
-        <Text style={{ color: K.akcent, fontWeight: "700" }}>Zarządzaj ›</Text>
+        <Text style={{ color: M.akcent, fontWeight: "700" }}>Zarządzaj ›</Text>
       </Pressable>
 
       <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setFinanse(true)}>
         <Text style={[st.tekst, { fontWeight: "700" }]}>💰 Finanse{s.kluby[s.mojKlub]?.karaPunktowa ? "  ⚖️" : ""}</Text>
-        <Text style={{ color: K.akcent, fontWeight: "700" }}>Podgląd ›</Text>
+        <Text style={{ color: M.akcent, fontWeight: "700" }}>Podgląd ›</Text>
       </Pressable>
 
       <KontraktTrenera s={s} odswiez={odswiez} />
@@ -197,7 +198,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               <View style={[st.wiersz, { alignItems: "center", marginTop: 4, marginBottom: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.25)", ...web({ backgroundImage: "radial-gradient(80% 120% at 50% 50%, rgba(255,206,71,0.10) 0%, rgba(0,0,0,0) 60%)" }) }]}>
                 {blok(dom, dom.id === s.mojKlub)}
                 <View style={{ alignItems: "center", paddingHorizontal: 6 }}>
-                  <Text style={{ color: K.akcent, fontSize: 26, fontWeight: "900", fontStyle: "italic", fontFamily: CZCIONKA, ...web({ textShadow: "0 0 14px rgba(255,206,71,0.5)" }) }}>VS</Text>
+                  <Text style={{ color: M.akcent, fontSize: 26, fontWeight: "900", fontStyle: "italic", fontFamily: CZCIONKA, ...web({ textShadow: "0 0 14px rgba(255,206,71,0.5)" }) }}>VS</Text>
                 </View>
                 {blok(gosc, gosc.id === s.mojKlub)}
               </View>);
@@ -220,8 +221,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                 <Pressable style={[st.przyciskMaly, { alignSelf: "flex-start", borderColor: K.niebieski }]} onPress={() => setScout(rywalId)}>
                   <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>🔍 Scouting rywala</Text>
                 </Pressable>
-                <Pressable style={[st.przyciskMaly, { alignSelf: "flex-start", borderColor: K.akcent }]} onPress={() => setPodglad((v) => !v)}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>📋 Podgląd meczu {podglad ? "⌃" : "⌄"}</Text>
+                <Pressable style={[st.przyciskMaly, { alignSelf: "flex-start", borderColor: M.akcent }]} onPress={() => setPodglad((v) => !v)}>
+                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>📋 Podgląd meczu {podglad ? "⌃" : "⌄"}</Text>
                 </Pressable>
               </View>
               {podglad && (() => {
@@ -264,7 +265,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <Text style={st.tekst}>W tej kolejce pauzujecie.</Text>
         )}
         {niedostepni.length > 0 && !s.koniecSezonu && (
-          <Text style={[st.maly, { marginTop: 8, color: K.akcent }]}>
+          <Text style={[st.maly, { marginTop: 8, color: M.akcent }]}>
             Nie przyjdą: {niedostepni.map(([id, p]) => `${s.zawodnicy[id]?.nazwisko ?? "?"} (${p})`).join(", ")}
           </Text>
         )}
@@ -286,8 +287,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <View style={st.karta}>
             <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "center" }]}>
               <Text style={[st.naglowek, { flex: 1, marginRight: 8 }]} numberOfLines={2}>🏆 Puchar — {s.puchar.nazwaRundy}</Text>
-              <Pressable style={[st.przyciskMaly, { borderColor: K.akcent, minHeight: 40, justifyContent: "center" }]} onPress={() => setPodgladP((v) => !v)}>
-                <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Podgląd {podgladP ? "⌃" : "⌄"}</Text>
+              <Pressable style={[st.przyciskMaly, { borderColor: M.akcent, minHeight: 40, justifyContent: "center" }]} onPress={() => setPodgladP((v) => !v)}>
+                <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Podgląd {podgladP ? "⌃" : "⌄"}</Text>
               </Pressable>
             </View>
             <View style={st.wiersz}>
@@ -325,7 +326,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
             <View key={i} style={[st.wiersz, { gap: 6, paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: moj ? "rgba(255,206,71,0.08)" : "transparent" }]}>
               <Text style={[st.maly, { width: 74, fontSize: 11 }]}>{m.runda.replace(" baraży", "")}</Text>
               <Herb klub={s.kluby[m.dom]} rozmiar={18} /><Text style={[st.tekst, { flex: 1, fontSize: 12.5, fontWeight: moj ? "800" : "400" }]} numberOfLines={1}>{s.kluby[m.dom].nazwa} — {s.kluby[m.gosc].nazwa}</Text><Herb klub={s.kluby[m.gosc]} rozmiar={18} />
-              <Text style={{ color: m.zwyc ? (m.zwyc === s.mojKlub ? K.zielony : moj ? K.czerwony : K.tekst) : K.akcent, fontWeight: "800", fontSize: 12, minWidth: 54, textAlign: "right" }}>{m.wynik ?? "—"}</Text>
+              <Text style={{ color: m.zwyc ? (m.zwyc === s.mojKlub ? K.zielony : moj ? K.czerwony : K.tekst) : M.akcent, fontWeight: "800", fontSize: 12, minWidth: 54, textAlign: "right" }}>{m.wynik ?? "—"}</Text>
             </View>); })}
           {nast ? (<>
             <Text style={[st.maly, { marginTop: 6 }]}>{nast.noga === 1 ? "Pierwszy mecz dwumeczu — remis możliwy, rozstrzygnięcie w rewanżu." : nast.noga === 2 ? "Rewanż — liczy się bilans dwumeczu; przy remisie dogrywka 2×15 i rzuty karne (regulamin PZPN)." : b.format ? `Jeden mecz, gospodarz z losowania · przy remisie ${b.dogrywka === false ? "od razu rzuty karne" : "dogrywka 2×15 i rzuty karne"}.` : `Jeden mecz u wyżej sklasyfikowanego · przy remisie ${b.dogrywka === false ? "od razu rzuty karne (regulamin ZPN)" : "dogrywka 2×15 i rzuty karne (regulamin PZPN)"}.`}</Text>
@@ -347,7 +348,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           {feta && (
             <Modal visible transparent animationType="fade" onRequestClose={() => setFeta(null)}>
               <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", padding: 14 }}>
-                <Text style={{ color: K.akcent, fontSize: 30, fontWeight: "900", textAlign: "center", marginBottom: 8 }}>🏆 {feta}!</Text>
+                <Text style={{ color: M.akcent, fontSize: 30, fontWeight: "900", textAlign: "center", marginBottom: 8 }}>🏆 {feta}!</Text>
                 {Platform.OS === "web" && grafika3D()
                   ? <Feta3D s={s} klub={s.kluby[s.mojKlub]} tytul={feta === "AWANS" ? "Awans" : feta === "MISTRZOSTWO" ? "Mistrzostwo" : feta === "PUCHAR POLSKI" ? "Puchar Polski" : "Puchar"} />
                   : <View style={{ alignItems: "center", paddingVertical: 18 }}>
@@ -376,18 +377,18 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         <Text style={st.naglowek}>Zarząd · cel: {s.cel}</Text>
         {s.celDlugo && <Text style={[st.maly, { marginBottom: 4 }]}>🎯 Długofalowo: {s.celDlugo.opis} (do sezonu {s.celDlugo.doSezonu})</Text>}
         <View style={{ height: 10, backgroundColor: K.karta2, borderRadius: 5, overflow: "hidden", ...pasek3D }}>
-          <View style={{ width: `${s.zarzad}%`, height: 10, backgroundColor: s.zarzad > 50 ? K.zielony : s.zarzad > 25 ? K.akcent : K.czerwony }} />
+          <View style={{ width: `${s.zarzad}%`, height: 10, backgroundColor: s.zarzad > 50 ? K.zielony : s.zarzad > 25 ? M.akcent : K.czerwony }} />
         </View>
         <Text style={[st.maly, { marginTop: 6 }]}>Zaufanie zarządu: {Math.round(s.zarzad)}%</Text>
         {s.zaufanieKibicow != null && (
           <>
             <View style={{ height: 8, backgroundColor: K.karta2, borderRadius: 4, overflow: "hidden", marginTop: 6, ...pasek3D }}>
-              <View style={{ width: `${s.zaufanieKibicow}%`, height: 8, backgroundColor: s.zaufanieKibicow > 55 ? K.zielony : s.zaufanieKibicow > 30 ? K.akcent : K.czerwony }} />
+              <View style={{ width: `${s.zaufanieKibicow}%`, height: 8, backgroundColor: s.zaufanieKibicow > 55 ? K.zielony : s.zaufanieKibicow > 30 ? M.akcent : K.czerwony }} />
             </View>
             <Text style={[st.maly, { marginTop: 4 }]}>❤ Zaufanie kibiców: {Math.round(s.zaufanieKibicow)}% <Text style={{ color: K.szary }}>(wpływa na frekwencję)</Text></Text>
           </>
         )}
-        <Text style={[st.maly, { marginTop: 2 }]}>🎯 Za zrealizowanie celu: premia <Text style={{ color: K.akcent, fontWeight: "700" }}>{zl(premiaZaCel(s))}</Text> i wzrost zaufania.</Text>
+        <Text style={[st.maly, { marginTop: 2 }]}>🎯 Za zrealizowanie celu: premia <Text style={{ color: M.akcent, fontWeight: "700" }}>{zl(premiaZaCel(s))}</Text> i wzrost zaufania.</Text>
       </View>
 
       {obozDostepny(s) && (
@@ -400,8 +401,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                 <Text style={[st.tekst, { fontSize: 14, fontWeight: "600" }]}>{o.nazwa}</Text>
                 <Text style={st.maly}>{o.opis}</Text>
               </View>
-              <Pressable style={[st.przyciskMaly, { borderColor: K.akcent }]} onPress={() => { const b = wyslijNaOboz(s, i); odswiez(); if (b) komunikat(b); }}>
-                <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>{kosztObozu(s, i) === 0 ? "Za darmo" : zl(kosztObozu(s, i))}</Text>
+              <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { const b = wyslijNaOboz(s, i); odswiez(); if (b) komunikat(b); }}>
+                <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{kosztObozu(s, i) === 0 ? "Za darmo" : zl(kosztObozu(s, i))}</Text>
               </Pressable>
             </View>
           ))}
@@ -438,7 +439,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         })}
         {s.wiadomosci.length > 5 && (
           <Pressable onPress={() => setWszystkieWiad((x) => !x)} style={{ minHeight: 40, alignItems: "center", justifyContent: "center", borderTopWidth: 1, borderTopColor: K.linia }}>
-            <Text style={{ color: K.akcent, fontWeight: "800", fontSize: 13.5 }}>{wszystkieWiad ? "Zwiń ▲" : `Pokaż więcej (${Math.min(12, s.wiadomosci.length) - 5}) ▼`}</Text>
+            <Text style={{ color: M.akcent, fontWeight: "800", fontSize: 13.5 }}>{wszystkieWiad ? "Zwiń ▲" : `Pokaż więcej (${Math.min(12, s.wiadomosci.length) - 5}) ▼`}</Text>
           </Pressable>
         )}
       </View>

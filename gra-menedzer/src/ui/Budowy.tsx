@@ -5,6 +5,7 @@ import { anulujPrzetarg, budowyKlubu, firma, opisUtrudnien, wybierzOferte } from
 import { zl } from "./format";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const gwiazdki = (x: number) => { const n = Math.max(1, Math.min(5, Math.round((x - 0.45) / 0.11))); return "★".repeat(n) + "☆".repeat(5 - n); };
@@ -18,14 +19,14 @@ export function PrzetargPanel({ s, odswiez }: { s: StanGry; odswiez: () => void 
     <Modal visible transparent animationType="fade" onRequestClose={() => { anulujPrzetarg(s); odswiez(); }}>
     <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center", padding: 14 }}>
     <ScrollView style={{ maxHeight: "92%" }} contentContainerStyle={{ flexGrow: 0 }}>
-    <View style={[st.karta, { marginHorizontal: 0, borderColor: K.akcent, borderWidth: 1, backgroundColor: K.tlo }]}>
+    <View style={[st.karta, { marginHorizontal: 0, borderColor: M.akcent, borderWidth: 1, backgroundColor: K.tlo }]}>
       <Text style={st.naglowek}>📑 Przetarg: {p.nazwa}</Text>
       <Text style={st.maly}>Utrudnienia w trakcie prac: {opisUtrudnien(p.cel)}. Płacisz 30% zaliczki przy podpisaniu, resztę przy odbiorze. Wskazówka: buduj w okresie przygotowawczym — bez meczów u siebie nikt nie odczuje utrudnień.</Text>
       {p.oferty.map((o, i) => {
         const f = firma(o.firmaId);
         return (
           <View key={o.firmaId} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8, marginTop: 4 }}>
-            <Text style={[st.tekst, { fontWeight: "800" }]}>{f.nazwa} {o.koszt === najtansza ? <Text style={{ color: K.zielony, fontSize: 11 }}> NAJTAŃSZA</Text> : null}{o.dni === najszybsza ? <Text style={{ color: K.akcent, fontSize: 11 }}> NAJSZYBSZA</Text> : null}</Text>
+            <Text style={[st.tekst, { fontWeight: "800" }]}>{f.nazwa} {o.koszt === najtansza ? <Text style={{ color: K.zielony, fontSize: 11 }}> NAJTAŃSZA</Text> : null}{o.dni === najszybsza ? <Text style={{ color: M.akcent, fontSize: 11 }}> NAJSZYBSZA</Text> : null}</Text>
             <Text style={st.maly}>{f.opis}</Text>
             <Text style={[st.maly, { marginTop: 2 }]}>💰 {zl(o.koszt)} · ⏱ {o.dni} dni · 🛡 gwarancja {odm(o.gwarancja, "rok", "lata", "lat")}</Text>
             <Text style={[st.maly, { fontSize: 11 }]}>Terminowość {gwiazdki(f.rzetelnosc)} · Jakość {gwiazdki(f.jakosc)}</Text>

@@ -7,7 +7,11 @@ import { IMIONA, NAZWISKA } from "../data/nazwy";
 import { dopasowanieDoKategorii, dopasowanieDoSlotu, KAT_POZ } from "../data/pozycje";
 import { bonusRaportuRywala } from "./skauting";
 import { obsadaMeczu } from "../data/sedziowie";
-import { bonusRol } from "../data/role";
+import { bonusRol, wagaRoli } from "../data/role";
+import { bonusInstrukcji, efektTaktyki, kluczZnajomosci, kryjNajEfekt, NAST_MN, planNaWynik, starcieKsztaltow, udzialyGoli, wagaStrzelcaInstr, type EfektTaktyki } from "./taktyka";
+import { detale, IDX, type KluczUm } from "./umiejetnosci";
+/** Umiejętność szczegółowa zawodnika (1–99). */
+const U = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
 
 /** Najlepsze dopasowanie zawodnika do linii, uwzględniając pozycję podstawową i wyuczone (0..1; 1 = naturalna). */
 function dopasZaw(z: Zawodnik, poz: Pozycja): number {
@@ -333,6 +337,10 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const mojAtak = t === "atak" ? 1.07 : t === "stale" ? 1.05 : t === "zgranie" ? 1.03 : 1;
   const mojaObrona = t === "obrona" ? 0.93 : t === "zgranie" ? 0.97 : 1;
   const domMoj = opcje?.mojaStrona === "dom", goscMoj = opcje?.mojaStrona === "gosc";
+  // Taktyka (instrukcje zespołowe drużyny gracza; AI — neutralnie). Liczona dla wyjściowej XI.
+  const xiZ = (sk: string[]) => sk.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const efBaza: Record<string, EfektTaktyki> = { [dom.klubId]: efektTaktyki(s, dom.klubId, xiZ(dom.sklad)), [gosc.klubId]: efektTaktyki(s, gosc.klubId, xiZ(gosc.sklad)) };
+  const efekt = (k: string): EfektTaktyki => efBaza[k] ?? efBaza[dom.klubId];
   const pog = opcje?.pogoda ?? 1;
   // Jakość boiska per szczebel: podgrzewana murawa (ekstraklasa) bezpieczna, „kartoflisko" niższych lig = więcej urazów.
   const domMurawa = s.kluby[dom.klubId].murawa;
@@ -363,10 +371,11 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2.5); // chemia rośnie z każdym meczem w drużynie (C3)
       // Cechy behawioralne: nerwowy łapie więcej kartek, profesjonalista mniej.
       const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1)
+        * (0.75 + U(z, "agr") / 200) * (1.29 - U(z, "temper") / 200) * (1.168 - U(z, "sport") / 333) * efekt(d.klubId).kartki // agresja, temperament, sportowa postawa, taktyka (pressing, krycie)
         * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1); // kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
       if (d.klubId === s.mojKlub && z.meczeKariera % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
-      { const intens = d.klubId === s.mojKlub ? (1 + (s.taktyka.pressing === "wysoki" ? 0.18 : 0) + (s.taktyka.tempo === "szybkie" ? 0.12 : 0) - (s.taktyka.tempo === "wolne" ? 0.08 : 0)) : 1;
-        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); }
+      { const intens = d.klubId === s.mojKlub ? efekt(d.klubId).zmeczenie : 1; // pressing/tempo (taktyka) — i wytrzymałość zawodnika
+        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); }
       if (szansa(0.012 * emo * sedziaMn * kartkaMn)) {
         const razacy = szansa(0.3); // rażący faul / brutalność — sprawą zajmie się komisja
         z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // PZPN: bezpośrednia czerwona — 2 mecze (1 za pozbawienie szansy na gola), brutalność min. 3
@@ -507,7 +516,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     // Znajomość ustawienia (C3): klub gracza „oswaja" formację z każdym meczem w niej rozegranym.
     if (d.klubId === s.mojKlub) {
       const kl = s.kluby[d.klubId];
-      if (kl) { kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; kl.znajomoscFormacji[d.formacja] = (kl.znajomoscFormacji[d.formacja] ?? 0) + 1; }
+      if (kl) { const kz = kluczZnajomosci(s, d.formacja); kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; kl.znajomoscFormacji[kz] = (kl.znajomoscFormacji[kz] ?? 0) + 1; }
     }
     return { linia, naBoisku };
   };
@@ -531,7 +540,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const zs = linia.map((id) => s.zawodnicy[id]).filter(Boolean);
     if (!zs.length) return 1;
     const mean = zs.reduce((a, z) => a + (z.zgranie ?? 80), 0) / zs.length; // 30 (nowy) … 100 (zgrany); brak = 80
-    const fam = s.kluby[s.mojKlub]?.znajomoscFormacji?.[formacja] ?? 12;     // ile meczów w tej formacji
+    const fam = s.kluby[s.mojKlub]?.znajomoscFormacji?.[kluczZnajomosci(s, formacja)] ?? 12; // ile meczów (i treningów zgrania) w tej formacji
     const famPen = fam >= 8 ? 0 : (8 - fam) * 0.004;                         // nieznane ustawienie: drobny minus
     return Math.max(0.93, Math.min(1.015, 1 + (mean - 80) * 0.0006 - famPen));
   };
@@ -541,11 +550,13 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const xi = silaSkladu(s, sklad, formacja, reczne);
     const fin = silaSkladu(s, linia, formacja, reczne);
     const bc = bonusCech(s, linia);
-    const rb = klubId === s.mojKlub ? bonusRol(s, linia) : { atak: 0, obrona: 0 }; // role taktyczne (tylko klub gracza)
+    const rb0 = klubId === s.mojKlub ? bonusRol(s, linia) : { atak: 0, obrona: 0 }; // role taktyczne (tylko klub gracza)
+    const bi = klubId === s.mojKlub ? bonusInstrukcji(s, linia) : { atak: 0, obrona: 0 }; // instrukcje indywidualne
+    const rb = { atak: rb0.atak + bi.atak, obrona: rb0.obrona + bi.obrona };
     const lid = liderNaBoisku(s, linia) ? 1.015 : 1; // kapitan/lider — spójność drużyny
     const chem = klubId === s.mojKlub ? chemiaMod(linia, formacja) : 1; // zgranie (tylko klub gracza — AI neutralnie)
     // „Zawodnik na wielkie mecze": w derbach/pucharze gracze z cechą bigmecz podkręcają drużynę (~0,4% każdy).
-    const big = wielkiMecz ? 1 + linia.reduce((n, id) => n + (s.zawodnicy[id]?.cechy?.includes("bigmecz") ? 1 : 0), 0) * 0.004 : 1;
+    const big = wielkiMecz ? 1 + linia.reduce((n, id) => { const z = s.zawodnicy[id]; return n + (z?.cechy?.includes("bigmecz") ? 1 : 0) + (z ? (U(z, "wazne") - 50) / 100 : 0); }, 0) * 0.004 : 1; // + ukryte „ważne mecze”
     const mot = klubId === s.mojKlub ? 1 + (s.motywacjaMeczu ?? 0) : 1; // konferencja przedmeczowa: nakręcona / zlekceważona drużyna
     return { atak: (xi.atak * 0.7 + fin.atak * 0.3 + bc.atak + rb.atak) * lid * chem * big * mot, obrona: (xi.obrona * 0.7 + fin.obrona * 0.3 + bc.obrona + rb.obrona) * lid * chem * big * mot };
   };
@@ -557,32 +568,62 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const obrSzt = (k: string) => (k === s.mojKlub ? 1 - (poziomSztabu(s, "bramkarzy") * 0.02 + poziomSztabu(s, "analityk") * 0.008) : 1);
   // Passa: zwycięska seria dodaje pewności, seria porażek odbiera (±5% maks.).
   const seriaMod = (k: string) => 1 + Math.max(-0.05, Math.min(0.05, (s.kluby[k]?.seria ?? 0) * 0.012));
-  // Instrukcje zespołowe mojego klubu (styl ataku, linia obrony, szerokość, krycie) — ryzyko/nagroda, net ~neutralne.
-  // mojAtakInstr skaluje MÓJ atak, mojObrInstr skaluje atak RYWALA przeciw mnie. AI gra neutralnie.
-  const stylAtak = { posiadanie: 0.98, skrzydla: 1.03, dlugie: 1.01, kontra: 0.99, normalny: 1 }[s.taktyka.stylAtaku ?? "normalny"];
-  const stylKonc = { posiadanie: 0.97, skrzydla: 1.0, dlugie: 1.0, kontra: 0.95, normalny: 1 }[s.taktyka.stylAtaku ?? "normalny"];
-  const liniaAtak = { wysoka: 1.04, niska: 0.97, normalna: 1 }[s.taktyka.liniaObrony ?? "normalna"];
-  const liniaKonc = { wysoka: 1.06, niska: 0.94, normalna: 1 }[s.taktyka.liniaObrony ?? "normalna"];
-  const szerAtak = { szeroka: 1.02, waska: 0.99, normalna: 1 }[s.taktyka.szerokosc ?? "normalna"];
-  const szerKonc = { szeroka: 1.02, waska: 0.98, normalna: 1 }[s.taktyka.szerokosc ?? "normalna"];
-  const krycieKonc = { za_czlowiekiem: 0.99, strefowe: 1 }[s.taktyka.krycie ?? "strefowe"];
-  const mojAtakInstr = stylAtak * liniaAtak * szerAtak;
-  const mojObrInstr = stylKonc * liniaKonc * szerKonc * krycieKonc;
-  const instrFD = domMoj ? mojAtakInstr : goscMoj ? mojObrInstr : 1; // na atak gospodarza
-  const instrFG = goscMoj ? mojAtakInstr : domMoj ? mojObrInstr : 1; // na atak gościa
-  const lamD = xg(sd.atak, sg.obrona) * domAtut * nd.swoje * ng.rywala * amator * pog * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId, gosc.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId) * instrFD;
-  const lamG = xg(sg.atak, sd.obrona) * 0.92 * ng.swoje * nd.rywala * amator * pog * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId, dom.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId) * instrFG;
-  // Instrukcje taktyczne mojego klubu (tempo, pressing). Rywal/AI gra na ustawieniach domyślnych.
-  const tempoMn = (k: string) => { const t = k === s.mojKlub ? s.taktyka.tempo : undefined; return t === "szybkie" ? 1.08 : t === "wolne" ? 0.93 : 1; };
-  const pressOwn = (k: string) => { const p = k === s.mojKlub ? s.taktyka.pressing : undefined; return p === "wysoki" ? 1.05 : p === "niski" ? 0.96 : 1; };
-  const pressLeak = (k: string) => { const p = k === s.mojKlub ? s.taktyka.pressing : undefined; return p === "wysoki" ? 1.05 : p === "niski" ? 0.95 : 1; };
-  const tempoAll = tempoMn(dom.klubId) * tempoMn(gosc.klubId);
-  let gd = Math.min(8, poisson(lamD * tempoAll * pressOwn(dom.klubId) * pressLeak(gosc.klubId)));
-  let gg = Math.min(8, poisson(lamG * tempoAll * pressOwn(gosc.klubId) * pressLeak(dom.klubId)));
+  // ——— Oczekiwane gole: siła składów × nastawienie × taktyka (instrukcje, kształt formacji) × stałe fragmenty ———
+  const efD = efekt(dom.klubId), efG = efekt(gosc.klubId);
+  const kD = starcieKsztaltow(dom.formacja, gosc.formacja), kG = starcieKsztaltow(gosc.formacja, dom.formacja);
+  const xiDz = xiZ(pD.linia), xiGz = xiZ(pG.linia);
+  // Wykonawcy stałych fragmentów: klub gracza — wyznaczeni (jeśli na boisku), inaczej najlepszy wg umiejętności.
+  const ocSFG = (z: Zawodnik, r: "karne" | "wolne" | "rozne") => r === "karne" ? U(z, "karne") * 0.7 + U(z, "opan") * 0.3 + (z.cechy?.includes("egzekutor") ? 6 : 0) : r === "wolne" ? U(z, "wolne") * 0.8 + U(z, "dyst") * 0.2 : U(z, "rozne") * 0.8 + U(z, "dosr") * 0.2;
+  const wykSFG = (klubId: string, xi: Zawodnik[], r: "karne" | "wolne" | "rozne"): Zawodnik | undefined => {
+    const w = klubId === s.mojKlub ? s.wykonawcy?.[r] : undefined;
+    const wz = w ? xi.find((z) => z.id === w) : undefined;
+    return wz ?? [...xi].filter((z) => z.poz !== "BR").sort((a, b) => ocSFG(b, r) - ocSFG(a, r))[0] ?? xi[0];
+  };
+  const wykD = { karne: wykSFG(dom.klubId, xiDz, "karne"), wolne: wykSFG(dom.klubId, xiDz, "wolne"), rozne: wykSFG(dom.klubId, xiDz, "rozne") };
+  const wykG = { karne: wykSFG(gosc.klubId, xiGz, "karne"), wolne: wykSFG(gosc.klubId, xiGz, "wolne"), rozne: wykSFG(gosc.klubId, xiGz, "rozne") };
+  const uD = udzialyGoli(s, { klubId: dom.klubId, xi: xiDz }, { klubId: gosc.klubId, xi: xiGz }, wykD, efD.glowki * kD.glowki);
+  const uG = udzialyGoli(s, { klubId: gosc.klubId, xi: xiGz }, { klubId: dom.klubId, xi: xiDz }, wykG, efG.glowki * kG.glowki);
+  // Krycie indywidualne najgroźniejszego rywala (drużyna gracza, pełne opcje taktyczne).
+  const kryj = domMoj ? kryjNajEfekt(s, xiDz, xiGz) : goscMoj ? kryjNajEfekt(s, xiGz, xiDz) : { rywalAtak: 1, celWaga: 1, mojAtak: 1, cel: undefined };
+  const kryjD = domMoj ? kryj.mojAtak : goscMoj ? kryj.rywalAtak : 1, kryjG = goscMoj ? kryj.mojAtak : domMoj ? kryj.rywalAtak : 1;
+  const lamD = xg(sd.atak, sg.obrona) * domAtut * nd.swoje * ng.rywala * amator * pog * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId, gosc.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId)
+    * efD.atak * efG.przeciek * kD.atak * kG.przeciek * uD.razem * kryjD;
+  const lamG = xg(sg.atak, sd.obrona) * 0.92 * ng.swoje * nd.rywala * amator * pog * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId, dom.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId)
+    * efG.atak * efD.przeciek * kG.atak * kD.przeciek * uG.razem * kryjG;
+  const tempoAll = efD.tempo * efG.tempo;
+  // Mecz w dwóch odcinkach: 1–60' i 61–90'. Po godzinie gry: plan na wynik (prowadzimy / przegrywamy) drużyny gracza,
+  // a w końcówce liczą się wytrzymałość (zmęczenie) i koncentracja obrońców (błędy w ostatnich minutach).
+  const gd1 = poisson(lamD * tempoAll * (60 / 90)), gg1 = poisson(lamG * tempoAll * (60 / 90));
+  let mD2 = 1, mG2 = 1, tempo2 = tempoAll;
+  if (domMoj || goscMoj) {
+    const roz = domMoj ? gd1 - gg1 : gg1 - gd1;
+    const plan = planNaWynik(s, roz, 61);
+    const stare = domMoj ? dom.nastawienie : gosc.nastawienie;
+    let mojMn = 1, ichMn = 1;
+    if (plan?.nastawienie && plan.nastawienie !== stare) { mojMn *= NAST_MN[plan.nastawienie].swoje / NAST_MN[stare].swoje; ichMn *= NAST_MN[plan.nastawienie].rywala / NAST_MN[stare].rywala; }
+    if (plan?.formacja && FORMACJE[plan.formacja]) { const mf = domMoj ? dom.formacja : gosc.formacja, rf = domMoj ? gosc.formacja : dom.formacja;
+      const a0 = starcieKsztaltow(mf, rf), a1 = starcieKsztaltow(plan.formacja, rf); mojMn *= a1.atak / a0.atak; ichMn *= a1.przeciek / a0.przeciek; }
+    if (plan?.tempo) tempo2 *= ({ wolne: 0.93, normalne: 1, szybkie: 1.08 }[plan.tempo]) / ((domMoj ? efD : efG).tempo || 1);
+    if (roz > 0 && (plan?.graNaCzas || s.taktyka.graNaCzas)) { tempo2 *= 0.88; mojMn *= 0.92; ichMn *= 0.94; }
+    if (domMoj) { mD2 *= mojMn; mG2 *= ichMn; } else { mG2 *= mojMn; mD2 *= ichMn; }
+  }
+  const sredniaU = (xi: Zawodnik[], k: KluczUm) => xi.length ? xi.reduce((a, z) => a + U(z, k) - z.umiej, 0) / xi.length : 0; // względem poziomu drużyny
+  const obrK = (xi: Zawodnik[]) => sredniaU(xi.filter((z) => z.poz === "OBR" || z.poz === "BR" || z.poz === "POM"), "konc");
+  const late = (a: Zawodnik[], b: Zawodnik[]) => Math.max(0.88, Math.min(1.15, 1 + (sredniaU(a, "wytrz") - sredniaU(b, "wytrz")) / 300 - obrK(b) / 220));
+  let gd = Math.min(8, gd1 + poisson(lamD * tempo2 * mD2 * late(xiDz, xiGz) * (30 / 90)));
+  let gg = Math.min(8, gg1 + poisson(lamG * tempo2 * mG2 * late(xiGz, xiDz) * (30 / 90)));
   if (Math.abs(gd - gg) === 1 && szansa(0.10)) { if (gd > gg) gg++; else gd++; }
+  // Minuty i rodzaje goli (rzut karny / wolny / rożny / z gry) wg udziałów stałych fragmentów obu drużyn.
+  const listaGoli = (n1: number, nAll: number, u: typeof uD) => Array.from({ length: nAll }, (_, i) => {
+    const r = Math.random() * u.razem;
+    const typ: "karny" | "wolny" | "rozny" | "zGry" = r < u.karny ? "karny" : r < u.karny + u.wolny ? "wolny" : r < u.karny + u.wolny + u.rozny ? "rozny" : "zGry";
+    return { min: i < n1 ? losInt(1, 60) : losInt(61, 90), typ };
+  });
 
-  // Strzelcy z zawodników, którzy byli na boisku (XI + wchodzący). Snajper strzela częściej; egzekutor bierze karne.
-  const gole = (d: Druzyna, naBoisku: Set<string>, rywalBoisku: Set<string>, ile: number) => {
+  // Strzelcy z zawodników, którzy byli na boisku (XI + wchodzący) — wg umiejętności: wykończenie / gra bez piłki / opanowanie
+  // (z gry), strzały z dystansu, gra głową + skoczność (dośrodkowania i rożne); wykonawcy karnych i wolnych; role i instrukcje.
+  type GolPlan = { min: number; typ: "karny" | "wolny" | "rozny" | "zGry" };
+  const gole = (d: Druzyna, naBoisku: Set<string>, rywalBoisku: Set<string>, lista: GolPlan[]) => {
     const wszyscy = [...naBoisku].map((id) => s.zawodnicy[id]).filter(Boolean);
     let zs = wszyscy;
     // Kto był na boisku w danej minucie: wchodzący od minuty zmiany, zmieniony i wyrzucony (czerwona) — do minuty zejścia.
@@ -590,33 +631,32 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const zejscie = (id: string) => Math.min(...zdarzenia.filter((e) => e.klubId === d.klubId && ((e.typ === "zmiana" && e.za === id) || (e.typ === "czerwona" && e.zawodnikId === id))).map((e) => e.min), 91);
     const naBoiskuW = (min: number) => { const l = wszyscy.filter((z) => wejscie(z.id) <= min && zejscie(z.id) > min); return l.length ? l : wszyscy; };
     if (!zs.length) return; // brak uprawnionych zawodników na boisku (skrajny przypadek) — bez strzelców
-    // Wykonawcy stałych fragmentów: klub gracza — wyznaczeni (jeśli na boisku), inaczej/AI — najlepszy wg cechy fragmentu.
-    const mojTeam = d.klubId === s.mojKlub;
-    const naBoiskuId = (id?: string) => !!id && zs.some((z) => z.id === id);
-    const ocSFG = (z: Zawodnik, r: "karne" | "wolne" | "rozne") => { const a = z.atrybuty; if (!a) return z.umiej; if (r === "karne") return a.str + (z.cechy?.includes("egzekutor") ? 8 : 0); if (r === "wolne") return a.str * 0.6 + a.dry * 0.5 + a.pod * 0.2; return a.pod * 0.6 + a.dry * 0.5; };
-    const najlepszySFG = (r: "karne" | "wolne" | "rozne") => [...zs].filter((z) => z.poz !== "BR").sort((a, b) => ocSFG(b, r) - ocSFG(a, r))[0] ?? zs[0];
-    const wykonawcaSFG = (r: "karne" | "wolne" | "rozne") => (mojTeam && naBoiskuId(s.wykonawcy?.[r]) ? s.zawodnicy[s.wykonawcy![r]!] : najlepszySFG(r));
-    for (let i = 0; i < ile; i++) {
+    const ef = efekt(d.klubId);
+    const kryty = kryj.cel && kryj.cel.klubId === d.klubId ? kryj.cel.id : undefined; // najgroźniejszy kryty indywidualnie
+    const mn = (z: Zawodnik, r: "strzaly" | "glowki" | "asysty") => (z.klubId === s.mojKlub ? wagaRoli(s, z, r) : 1) * (r === "strzaly" ? wagaStrzelcaInstr(s, z) : 1) * (z.id === kryty ? kryj.celWaga : 1);
+    for (const g of lista) {
       // Gol samobójczy (C1): ~2% bramek — zdobywa je obrońca/bramkarz RYWALA; zaliczone drużynie (gd/gg), bez strzelca z ekipy.
-      if (szansa(0.022)) {
+      if (g.typ === "zGry" && szansa(0.028)) {
         const obr = [...rywalBoisku].map((id) => s.zawodnicy[id]).filter((z) => z && (z.poz === "OBR" || z.poz === "BR"));
-        const so = obr.length ? wybierzWazone(obr, (z) => (z.poz === "OBR" ? 3 : 1)) : undefined;
-        zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "samoboj", zawodnikId: so?.id ?? "", opis: so ? `gol samobójczy (${so.imie} ${so.nazwisko})` : "gol samobójczy" });
+        const so = obr.length ? wybierzWazone(obr, (z) => (z.poz === "OBR" ? 3 : 1) * (1.4 - U(z, "konc") / 140)) : undefined;
+        zdarzenia.push({ min: g.min, klubId: d.klubId, typ: "samoboj", zawodnikId: so?.id ?? "", opis: so ? `gol samobójczy (${so.imie} ${so.nazwisko})` : "gol samobójczy" });
         continue;
       }
-      const min = losInt(1, 90);
+      const min = g.min;
       zs = naBoiskuW(min); // strzelec, asystent i wykonawca SFG — tylko spośród grających w tej minucie
-      const karny = szansa(0.09); // część goli to rzuty karne
-      const wolny = !karny && szansa(0.05); // gol z rzutu wolnego
-      const rozny = !karny && !wolny && szansa(0.1); // gol po rzucie rożnym (główką) — wykonawca dośrodkowania asystuje
+      const wyk = (r: "karne" | "wolne" | "rozne") => { const w = (d.klubId === dom.klubId ? wykD : wykG)[r]; return (w && zs.includes(w) ? w : wykSFG(d.klubId, zs, r)) ?? zs[0]; };
+      const karny = g.typ === "karny", wolny = g.typ === "wolny", rozny = g.typ === "rozny";
+      // z gry: dośrodkowanie/główka, strzał z dystansu albo akcja w polu karnym
+      const rodz = rozny ? "glowa" : karny || wolny ? "sfg" : (() => { const r = Math.random(); const pg = 0.12 * ef.glowki, pd = 0.16 * ef.dystans; return r < pg ? "glowa" : r < pg + pd ? "dystans" : "pole"; })();
       let strzelec: Zawodnik;
-      if (karny) strzelec = wykonawcaSFG("karne");
-      else if (wolny) strzelec = wykonawcaSFG("wolne");
-      else if (rozny) strzelec = wybierzWazone(zs, (z) => ({ OBR: 3, NAP: 3.2, POM: 1, BR: 0 })[z.poz] * Math.max(5, (z.atrybuty?.fiz ?? 10)));
-      else strzelec = wybierzWazone(zs, (z) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * Math.max(5, z.umiej));
-      // Asysta z rożnego dla wyznaczonego wykonawcy dośrodkowań.
+      if (karny) strzelec = wyk("karne");
+      else if (wolny) strzelec = wyk("wolne");
+      else if (rodz === "glowa") strzelec = wybierzWazone(zs, (z) => ({ OBR: rozny ? 3 : 1.2, NAP: rozny ? 3.2 : 4, POM: rozny ? 1 : 1.4, BR: 0 })[z.poz] * Math.max(5, U(z, "glow") * 0.6 + U(z, "skocz") * 0.4) * mn(z, "glowki"));
+      else if (rodz === "dystans") strzelec = wybierzWazone(zs, (z) => ({ NAP: 2.2, POM: 3, OBR: 0.7, BR: 0.01 })[z.poz] * Math.max(5, U(z, "dyst")) * mn(z, "strzaly"));
+      else strzelec = wybierzWazone(zs, (z) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * Math.max(5, U(z, "wyk") * 0.55 + U(z, "bezP") * 0.25 + U(z, "opan") * 0.2) * mn(z, "strzaly"));
+      // Asysta z rożnego dla wykonawcy dośrodkowań.
       let asystaZRoznego = false;
-      if (rozny) { const as = wykonawcaSFG("rozne"); if (as && as.id !== strzelec.id) { as.asysty++; asyM.set(as.id, (asyM.get(as.id) ?? 0) + 1); asystaZRoznego = true; } }
+      if (rozny) { const as = wyk("rozne"); if (as && as.id !== strzelec.id) { as.asysty++; asyM.set(as.id, (asyM.get(as.id) ?? 0) + 1); asystaZRoznego = true; } }
       strzelec.gole++;
       strzelec.goleKariera = (strzelec.goleKariera ?? 0) + 1;
       if (d.klubId === s.mojKlub && [25, 50, 100, 150, 200].includes(strzelec.goleKariera)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚽ Rekord: ${strzelec.imie} ${strzelec.nazwisko} strzelił ${strzelec.goleKariera}. gola w karierze!` });
@@ -625,16 +665,20 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       { const pr = [25000, 12000, 5000, 2000][s.kluby[d.klubId].poziom - 1] ?? 0;
         if (pr) { s.kluby[d.klubId].kasa -= pr; strzelec.morale = Math.min(100, strzelec.morale + 1); } }
       goleM.set(strzelec.id, (goleM.get(strzelec.id) ?? 0) + 1);
-      zdarzenia.push({ min, klubId: d.klubId, typ: "gol", zawodnikId: strzelec.id, opis: karny ? "rzut karny" : "" });
+      zdarzenia.push({ min, klubId: d.klubId, typ: "gol", zawodnikId: strzelec.id, opis: karny ? "rzut karny" : wolny ? "rzut wolny" : rozny ? "główką po rzucie rożnym" : rodz === "glowa" ? "główką" : rodz === "dystans" ? "strzał z dystansu" : "" });
       if (karny) zdarzenia.push({ min, klubId: d.klubId, typ: "karny", zawodnikId: strzelec.id, opis: "wykorzystany" });
-      if (!karny && !wolny && !asystaZRoznego && szansa(0.65)) {
+      if (!karny && !wolny && !asystaZRoznego && szansa(rodz === "glowa" ? 0.85 : 0.65)) {
         const kandydaci = zs.filter((z) => z.id !== strzelec.id);
-        if (kandydaci.length) { const a = wybierzWazone(kandydaci, (z) => ({ NAP: 3, POM: 4, OBR: 1.2, BR: 0.05 })[z.poz] * Math.max(5, z.umiej)); a.asysty++; asyM.set(a.id, (asyM.get(a.id) ?? 0) + 1); }
+        if (kandydaci.length) {
+          const a = wybierzWazone(kandydaci, (z) => ({ NAP: 3, POM: 4, OBR: rodz === "glowa" ? 2.2 : 1.2, BR: 0.05 })[z.poz] * mn(z, "asysty")
+            * Math.max(5, rodz === "glowa" ? U(z, "dosr") * 0.8 + U(z, "podK") * 0.2 : U(z, "podK") * 0.25 + U(z, "wizja") * 0.35 + U(z, "kreat") * 0.15 + U(z, "dosr") * 0.25));
+          a.asysty++; asyM.set(a.id, (asyM.get(a.id) ?? 0) + 1);
+        }
       }
     }
   };
-  gole(dom, pD.naBoisku, pG.naBoisku, gd);
-  gole(gosc, pG.naBoisku, pD.naBoisku, gg);
+  gole(dom, pD.naBoisku, pG.naBoisku, listaGoli(gd1, gd, uD));
+  gole(gosc, pG.naBoisku, pD.naBoisku, listaGoli(gg1, gg, uG));
 
   const czysteKonto = (linia: string[], stracone: number) => {
     if (stracone > 0) return;
@@ -663,7 +707,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       o += z.forma * 0.06;
       const k = kartaM.get(id);
       if (k === "czerwona") o -= 2.6; else if (k === "zolta") o -= 0.3;
-      o += los(-0.4, 0.4);
+      o += los(-0.4, 0.4) * (1.3 - U(z, "stal") / 170); // stałość formy: równi gracze mniej „skaczą” z oceną
       z.ocenaMeczu = Math.max(1, Math.min(10, Math.round(o * 10) / 10));
     }
   };

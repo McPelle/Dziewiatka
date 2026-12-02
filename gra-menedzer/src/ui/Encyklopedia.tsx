@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ENCYKLOPEDIA } from "../data/encyklopedia";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 const ZAKLADKI: [string, string][] = [
   ["mistrzowie", "🏆 Mistrzowie"], ["puchar", "🥇 Puchar i Superpuchar"], ["krolowieStrzelcow", "👑 Królowie strzelców"],
@@ -71,8 +72,8 @@ function Lista({ lista, q }: { lista: unknown[]; q: string }) {
     <View>
       {f.slice(0, ile).map((x, i) => <Element key={i} x={x} q={q} />)}
       {f.length > ile && (
-        <Pressable onPress={() => setIle(ile + 60)} style={[st.przyciskMaly, { alignItems: "center", marginTop: 6, borderColor: K.akcent }]}>
-          <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>Pokaż więcej ({f.length - ile})</Text>
+        <Pressable onPress={() => setIle(ile + 60)} style={[st.przyciskMaly, { alignItems: "center", marginTop: 6, borderColor: M.akcent }]}>
+          <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Pokaż więcej ({f.length - ile})</Text>
         </Pressable>
       )}
     </View>
@@ -95,7 +96,7 @@ function Sekcja({ nazwa, v, q, gl }: { nazwa: string; v: unknown; q: string; gl:
   );
   if (gl === 0) return tresc;
   return (
-    <View style={{ marginTop: 8, borderLeftWidth: 2, borderLeftColor: K.akcent, paddingLeft: 8 }}>
+    <View style={{ marginTop: 8, borderLeftWidth: 2, borderLeftColor: M.akcent, paddingLeft: 8 }}>
       <Pressable onPress={() => setOtw(!otw)}>
         <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]}>{otw ? "▾" : "▸"} {etyk(nazwa)}{Array.isArray(v) ? ` (${v.length})` : ""}</Text>
       </Pressable>
@@ -126,8 +127,8 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
                   {ZAKLADKI.map(([k, t]) => {
                     const on = tab === k, traf = trafienia.includes(k);
                     return (
-                      <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: on ? K.akcent : traf ? K.zielony : K.linia, backgroundColor: on ? "rgba(255,206,71,0.15)" : "transparent" }]}>
-                        <Text style={[st.przyciskMalyTekst, { color: on ? K.akcent : traf ? K.zielony : K.szary }]}>{t}{traf && !on ? " •" : ""}</Text>
+                      <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: on ? M.akcent : traf ? K.zielony : K.linia, backgroundColor: on ? "rgba(255,206,71,0.15)" : "transparent" }]}>
+                        <Text style={[st.przyciskMalyTekst, { color: on ? M.akcent : traf ? K.zielony : K.szary }]}>{t}{traf && !on ? " •" : ""}</Text>
                       </Pressable>
                     );
                   })}
