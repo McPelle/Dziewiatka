@@ -64,20 +64,25 @@ const Podklad = memo(function Podklad({ woj, akcent, reliefO }: { woj: string; a
 });
 
 // ——— Podpisy (zależne od skali: rozmiar czcionki w px), bez nakładania się — ważniejsze wypierają mniej ważne ———
-type Podp = { key: string; prio: number; b: [number, number, number, number]; el: ReactElement[] };
+type Wariant = { b: [number, number, number, number]; el: ReactElement[] };
+type Podp = { key: string; prio: number; warianty: Wariant[]; zawsze?: ReactElement[] };
 const Podpisy = memo(function Podpisy({ woj, z, zFit, przeszkody }: { woj: string; z: number; zFit: number; przeszkody: [number, number, number, number][] }) {
   const px = (v: number) => v / z;
   const polska = woj === "polska";
   const halo = { stroke: "#081221", strokeWidth: px(3), strokeLinejoin: "round" as const, paintOrder: "stroke" } as object;
   const lista: Podp[] = [];
   /** Tekst wyśrodkowany w (x, y) — linia bazowa; ramka kolizji liczona z długości tekstu. */
-  const dodaj = (key: string, prio: number, x: number, y: number, tekst: string, rozm: number, kolor: string, o: Record<string, unknown> = {}, extra: ReactElement[] = [], kat = 0) => {
+  const zrob = (key: string, x: number, y: number, tekst: string, rozm: number, kolor: string, o: Record<string, unknown> = {}, kat = 0, kotwica: "middle" | "start" | "end" = "middle"): Wariant => {
     const ls = typeof o.letterSpacing === "number" ? (o.letterSpacing as number) : 0;
     const w = tekst.length * px(rozm) * (o.fontWeight === "800" || o.fontWeight === "700" ? 0.62 : 0.56) + Math.max(0, tekst.length - 1) * ls, h = px(rozm) * 1.05;
     const c = Math.abs(Math.cos((kat * Math.PI) / 180)), sn = Math.abs(Math.sin((kat * Math.PI) / 180));
     const bw = w * c + h * sn, bh = w * sn + h * c, cy = y - h * 0.35;
-    lista.push({ key, prio, b: [x - bw / 2, cy - bh / 2, x + bw / 2, cy + bh / 2], el: [...extra,
-      <SvgText key={key} x={x} y={y} fontSize={px(rozm)} fill={kolor} textAnchor="middle" fontFamily={CZCIONKA} {...halo} {...(o as object)}>{tekst}</SvgText>] });
+    const cx = kotwica === "start" ? x + bw / 2 : kotwica === "end" ? x - bw / 2 : x;
+    return { b: [cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2], el: [
+      <SvgText key={key} x={x} y={y} fontSize={px(rozm)} fill={kolor} textAnchor={kotwica} fontFamily={CZCIONKA} {...halo} {...(o as object)}>{tekst}</SvgText>] };
+  };
+  const dodaj = (key: string, prio: number, x: number, y: number, tekst: string, rozm: number, kolor: string, o: Record<string, unknown> = {}, extra: ReactElement[] = [], kat = 0) => {
+    const v = zrob(key, x, y, tekst, rozm, kolor, o, kat); v.el.unshift(...extra); lista.push({ key, prio, warianty: [v] });
   };
   const w = WOJ_GEO[woj];
   const wWoj = (x: number, y: number, m = 30) => polska || !w || (x > w.b[0] - m && x < w.b[2] + m && y > w.b[1] - m && y < w.b[3] + m);
@@ -86,7 +91,12 @@ const Podpisy = memo(function Podpisy({ woj, z, zFit, przeszkody }: { woj: strin
     const r = m.t === 0 ? 4.2 : m.t === 1 ? 3.3 : m.t === 2 ? 2.5 : 2;
     const kropka = [<Circle key={`mc${m.n}`} cx={m.x} cy={m.y} r={px(r)} fill={m.t <= 1 ? "#fff6dc" : "#dfe8f4"} stroke="#081221" strokeWidth={px(1.2)} />];
     if (m.t === 0) kropka.push(<Circle key={`mc2${m.n}`} cx={m.x} cy={m.y} r={px(r + 2.6)} fill="none" stroke="#fff6dc" strokeWidth={px(1)} />);
-    dodaj(`m${m.n}`, m.t === 0 ? 0 : m.t === 1 ? 1 : m.t === 2 ? 5 : 8, m.x, m.y - px(r + 4), m.n, m.t <= 1 ? 11.5 : m.t === 2 ? 10.5 : 9.5, m.t <= 1 ? "#fff6dc" : "#dbe6f3", { fontWeight: m.t <= 1 ? "800" : "600" }, kropka);
+    // podpis nad kropką, a gdy zajęte — pod, z prawej, z lewej
+    const rz = m.t <= 1 ? 11.5 : m.t === 2 ? 10.5 : 9.5, kol = m.t <= 1 ? "#fff6dc" : "#dbe6f3", o = { fontWeight: m.t <= 1 ? "800" : "600" };
+    const warianty = [zrob(`m${m.n}`, m.x, m.y - px(r + 4), m.n, rz, kol, o), zrob(`m${m.n}`, m.x, m.y + px(r + rz), m.n, rz, kol, o),
+      zrob(`m${m.n}`, m.x + px(r + 4), m.y + px(rz * 0.35), m.n, rz, kol, o, 0, "start"), zrob(`m${m.n}`, m.x - px(r + 4), m.y + px(rz * 0.35), m.n, rz, kol, o, 0, "end")];
+    if (m.t <= 1) lista.push({ key: `m${m.n}`, prio: m.t, warianty, zawsze: kropka });
+    else { for (const v of warianty) v.el.unshift(...kropka); lista.push({ key: `m${m.n}`, prio: m.t === 2 ? 5 : 8, warianty }); }
   }
   for (const k of KRAJE) dodaj(`k${k.n}`, 3, k.x, k.y, k.n, 11, "#7e93b0", { letterSpacing: px(3), fontWeight: "700", opacity: 0.8 });
   for (const k of KRAINY) {
@@ -116,21 +126,25 @@ const Podpisy = memo(function Podpisy({ woj, z, zFit, przeszkody }: { woj: strin
   for (const a of AUTOSTRADY) {
     if (z < (["A1", "A2", "A4"].includes(a.n) ? 0.42 : 1.6) || !wWoj(a.l[0], a.l[1], 10)) continue;
     const bw = px(a.n.length > 2 ? 24 : 19);
-    lista.push({ key: `a${a.n}`, prio: 2, b: [a.l[0] - bw / 2, a.l[1] - px(7), a.l[0] + bw / 2, a.l[1] + px(7)], el: [
+    lista.push({ key: `a${a.n}`, prio: 2, warianty: [{ b: [a.l[0] - bw / 2, a.l[1] - px(7), a.l[0] + bw / 2, a.l[1] + px(7)], el: [
       <G key={`a${a.n}`}>
         <Rect x={a.l[0] - bw / 2} y={a.l[1] - px(6.5)} width={bw} height={px(13)} rx={px(2.5)} fill="#d7262e" stroke="#ffffff" strokeWidth={px(1)} />
         <SvgText x={a.l[0]} y={a.l[1] + px(3.4)} fontSize={px(9)} fill="#ffffff" fontWeight="800" textAnchor="middle" fontFamily={CZCIONKA}>{a.n}</SvgText>
-      </G>] });
+      </G>] }] });
   }
   const przyjete: [number, number, number, number][] = [];
   const out: ReactElement[] = [];
+  const kol = (b: [number, number, number, number]) => (q: [number, number, number, number]) => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]);
+  const kropki: ReactElement[] = [];
   for (const p of lista.sort((a, b) => a.prio - b.prio)) {
-    const [x0, y0, x1, y1] = p.b;
-    const koliduje = (q: [number, number, number, number]) => !(x1 < q[0] || x0 > q[2] || y1 < q[1] || y0 > q[3]);
-    if (przyjete.some(koliduje) || (p.prio > 1 && przeszkody.some(koliduje))) continue; // znaczniki klubów zasłaniają mniej ważne podpisy
-    przyjete.push(p.b); out.push(...p.el);
+    if (p.zawsze) kropki.push(...p.zawsze);
+    // znaczniki klubów zasłaniają podpisy; miasta wojewódzkie szukają wolnego miejsca, a w ostateczności stoją na znaczniku
+    let v = p.warianty.find((w) => !przyjete.some(kol(w.b)) && !przeszkody.some(kol(w.b)));
+    if (!v && p.prio <= 1) v = p.warianty.find((w) => !przyjete.some(kol(w.b)));
+    if (!v) continue;
+    przyjete.push(v.b); out.push(...v.el);
   }
-  return <G>{out}</G>;
+  return <G>{kropki}{out}</G>;
 });
 
 export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => void }) {
@@ -407,7 +421,16 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         {listaWoj.map((w) => chip(woj === w, WIELKA(w), () => zmienWoj(w), undefined, w))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ paddingRight: 8 }}>
-        {rywale.size > 0 && chip(tylkoLiga, `⭐ Twoja liga (${rywale.size + 1})`, () => setTylkoLiga(!tylkoLiga), undefined, "liga")}
+        {rywale.size > 0 && chip(tylkoLiga, `⭐ Twoja liga (${rywale.size + 1})`, () => {
+          const wl = !tylkoLiga; setTylkoLiga(wl); setWyb(null);
+          const pk = punkty.filter((p) => p.id === s.mojKlub || rywale.has(p.id));
+          if (wl && pk.length > 1) { // dopasuj widok do całej ligi
+            const xs = pk.map((p) => p.x), ys = pk.map((p) => p.y);
+            const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+            const z = Math.max(zMin, Math.min(zMax, (szer - 90) / Math.max(1, x1 - x0), (wys - 90) / Math.max(1, y1 - y0)));
+            doPunktu((x0 + x1) / 2, (y0 + y1) / 2, z);
+          }
+        }, undefined, "liga")}
         {chip(!tylkoLiga && katObecne.every((x) => aktywne.has(x.k)), "Wszystkie", () => { setFiltr(new Set(katObecne.map((x) => x.k))); setTylkoLiga(false); }, undefined, "wsz")}
         {katObecne.map((x) => chip(!tylkoLiga && aktywne.has(x.k), `${x.n} ${policz[x.k] ?? 0}`, () => przelaczKat(x.k), x.kolor, x.k))}
       </ScrollView>
