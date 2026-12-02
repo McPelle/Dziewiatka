@@ -27,14 +27,16 @@ import { NAZWY_OFICJALNE } from "../../src/data/nazwyLigOficjalne";
 import { ZPN, type DaneZpn } from "../../src/engine/zpn";
 import { MEDIA_REGIONU } from "../../src/engine/region";
 import { PP_ZPN } from "../../src/engine/ppZpn";
+import { typLigi } from "../../src/engine/regulyZpn";
 import { NAGRODY_ZPN } from "../../src/data/nagrodyZpn";
-import { REGULY_GEN, KAL_GEN } from "../../src/data/wojewodztwaGen";
+import { REGULY_GEN, KAL_GEN, ZMIANY_GEN, ZMIANY_PUCHAR_GEN, GWARA_GEN, BRANZE_GEN } from "../../src/data/wojewodztwaGen";
 import { KS_PZPN } from "../../src/data/sedziowieKs";
 
 const KORZEN = join(__dirname, "../..");
 const WYJ = process.argv[2] ?? join(KORZEN, "scripts/audyt-wojewodztw/wynik");
 const ETYKIETA = process.argv[3] ?? "teraz";
 mkdirSync(WYJ, { recursive: true });
+const proc = (a: number, b: number) => b ? Math.round((100 * a) / b) : 0;
 const czytaj = (p: string) => readFileSync(join(KORZEN, p), "utf8");
 
 // ——— Herby: klucz → plik (herby.ts i herbyGen.ts parsowane tekstowo — require() PNG nie działa w Node) ———
@@ -222,21 +224,111 @@ const brakiWoj: { woj: string; pole: string; brak: number; z: number }[] = [];
 for (const w of wojWiersze) for (const [p, opis] of POLA) if (WAGA[p]) brakiWoj.push({ woj: w.woj, pole: opis, brak: w.kluby - w.pokrycie[p], z: w.kluby });
 brakiWoj.sort((a, b) => b.brak - a.brak);
 
+// ——— Stadiony (priorytet): prawdziwa nazwa stadionu i pojemność ze źródła, per województwo i liga ———
+// „Ze źródła” = stadion wpisany w danych (plik województwa / regionalne-adresy / krajowe-adresy); brak = gra generuje
+// nazwę. „Nazwa własna” = bez nazw ogólnych („Stadion Miejski”, „Boisko Gminne”). Pojemność = POJEMNOSC_KLUBOW
+// (wszystkie sekcje słownika mają źródło: stadiony.net / Wikipedia / 90minut / regiowyniki / OSM); brak = szacowana.
+const stadionyLig = wiersze.map((w) => ({ woj: w.woj, liga: w.liga, poziom: w.poziom, kluby: w.kluby, stadion: w.pokrycie.stadion, nazwaWlasna: w.pokrycie.stadion - w.stadionOgolny, pojemnosc: w.pokrycie.pojemnosc,
+  oba: w.kluby - new Set([...w.brakiKlubow.stadion, ...w.brakiKlubow.pojemnosc]).size, brakStadionu: w.brakiKlubow.stadion, brakPojemnosci: w.brakiKlubow.pojemnosc }));
+const stadionyWoj = wojWiersze.map((w) => { const l = stadionyLig.filter((x) => x.woj === w.woj); const m = klubyWoj.get(w.woj)!;
+  let oba = 0; for (const { m: mm } of m.values()) if (mm.stadion && mm.pojemnosc) oba++;
+  return { woj: w.woj, kluby: w.kluby, stadion: w.pokrycie.stadion, nazwaWlasna: w.pokrycie.stadion - w.stadionOgolny, pojemnosc: w.pokrycie.pojemnosc, oba, ligi: l.length }; });
+
+// ——— PARYTET MECHANIZMÓW (16 województw): czy każde województwo ma to samo ———
+const WOJ16 = ["dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie", "małopolskie", "mazowieckie", "opolskie", "podkarpackie", "podlaskie", "pomorskie", "śląskie", "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie"];
+const ZM_TXT = czytaj("src/engine/zmiany.ts"), REAL_TXT = czytaj("src/engine/realia.ts"), REG_TXT = czytaj("src/engine/region.ts");
+const blokTxt = (t: string, od: string) => { const i = t.indexOf(od); return i < 0 ? "" : t.slice(i, t.indexOf("\n};", i)); };
+const maKlucz = (blok: string, kod: string) => new RegExp(`\\n\\s+${kod}: `).test(blok);
+const TAB_ZM = blokTxt(ZM_TXT, "const TAB"), TAB_PZM = blokTxt(ZM_TXT, "const PUCHAR_ZPN"), TAB_GW = blokTxt(REAL_TXT, "const GWARA"), TAB_BR = blokTxt(REG_TXT, "BRANZE_REGIONU");
+type Mech = Record<string, string | number | boolean | null>;
+const parytet: { woj: string; kod: string; wGrze: boolean; m: Mech }[] = [];
+for (const woj of WOJ16) {
+  const zpn = Object.values(ZPN).find((z) => z.woj === woj) as (DaneZpn & { rundyWojewodzkie?: string[]; barazDwumecz?: boolean }) | undefined;
+  const kod = zpn?.kod ?? "";
+  const ww = wojWiersze.find((x) => x.woj === woj);
+  const sw = stadionyWoj.find((x) => x.woj === woj);
+  const nag = Object.values(NAGRODY_ZPN).find((x) => x.woj === woj);
+  const pp = (kod && PP_ZPN[kod]) as (Record<string, unknown> & { rundyII?: string[]; etapI?: string; zrodlo?: string }) | undefined;
+  const lw = wiersze.filter((w) => w.woj === woj);
+  const typy = new Set(lw.map((w) => typLigi(w.liga) ?? "?")); // jak silnik (engine/regulyZpn.ts)
+  const kolej = ["IV", "V", "OKR", "A", "B", "C"].filter((t) => typy.has(t));
+  const granice = kolej.slice(0, -1).map((g, i) => `${g}>${kolej[i + 1]}`);
+  const reg = granice.filter((g) => REGULY_KLUCZE.has(`${kod}:${g}`));
+  const kl = ww ? klubyWoj.get(woj)! : null;
+  const ileKib = kl ? [...kl.values()].filter((x) => x.m.relacjeWsz).length : 0;
+  const ileGr = kl ? [...kl.values()].filter((x) => x.m.grupy).length : 0;
+  parytet.push({ woj, kod, wGrze: !!ww, m: {
+    "ścieżki/ligi w grze": ww ? `${ww.ligi} lig, ${ww.kluby} klubów` : null,
+    "PP ZPN: regulamin": pp ? `etap I: ${pp.etapI ?? "?"}; etap II: ${(pp.rundyII ?? zpn?.rundyWojewodzkie ?? []).join(" → ") || "?"}` : null,
+    "PP ZPN: źródło": pp?.zrodlo ?? null,
+    "PP ZPN: dogrywka": zpn?.dogrywkaPuchar ?? null,
+    "PP ZPN: zmiany": kod && (maKlucz(TAB_PZM, kod) || kod in ZMIANY_PUCHAR_GEN) ? "tak" : null,
+    "puchar woj. (trofeum/nagroda)": nag?.pucharWoj ? nag.pucharWoj.nazwa : null,
+    "puchary podokręgów": nag?.podokregi?.length || null,
+    "superpuchar ZPN": nag?.superpuchar ? nag.superpuchar.nazwa : null,
+    "nagrody lig ZPN": nag ? `${nag.status}, ${nag.ligi.length} lig` : null,
+    "plebiscyty": nag?.plebiscyty?.length || null,
+    "reguły awans/spadek": granice.length ? `${reg.length}/${granice.length}${reg.length < granice.length ? " (brak: " + granice.filter((g) => !reg.includes(g)).join(", ") + ")" : ""}` : null,
+    "baraże": reg.length ? czytaj("src/engine/regulyZpn.ts").split("\n").filter((l) => new RegExp(`"${kod}:`).test(l) && /B\(|baraz/.test(l)).length + Object.entries(REGULY_GEN).filter(([k, v]) => k.startsWith(kod + ":") && v.domyslna.baraz).length : null,
+    "spadki zależne od wyższych lig": ww ? "tak (mechanizm wspólny: sezon.ts — spadek = max(spadekMin, wymiana) + kaskada spadków PZPN)" : null,
+    "młodzieżowcy": zpn ? Object.entries(zpn.mlodziezowcy).map(([k, v]) => `${k}:${v}`).join(" ") : null,
+    "limit spoza UE": zpn ? Object.entries(zpn.spozaUE).map(([k, v]) => `${k}:${v}`).join(" ") : null,
+    "zmiany w lidze (regulamin)": kod && (maKlucz(TAB_ZM, kod) || kod in ZMIANY_GEN) ? "tak" : null,
+    "licencje trenerskie/klubowe": "wspólne (PZPN: licencje.ts, licencjaKlubu.ts)",
+    "kalendarz szczebli": ww ? ww.kalendarz : null,
+    "media regionalne": kod && MEDIA_REGIONU[kod] ? Object.values(MEDIA_REGIONU[kod]).join(" / ") : null,
+    "branże sponsorów": kod && (maKlucz(TAB_BR, kod) || kod in BRANZE_GEN) ? "tak" : null,
+    "gwara kibiców": kod && (maKlucz(TAB_GW, kod) || kod in GWARA_GEN) ? "tak" : null,
+    "nazwy oficjalne lig": ww ? ww.nazwyOficjalne : null,
+    "podokręgi/kolegia ZPN": zpn?.okregi.length || null,
+    "podokręgi na mapie": ww ? (PODOKREGI_MAPY[woj]?.length ?? 0) : null,
+    "sędziowie IV–B": ww ? "generowani (wspólny mechanizm, kolegia ZPN)" : null,
+    "sędziowie centralni z ZPN (KS PZPN)": zpn ? realniSedziowieWoj(zpn) : null,
+    "kibice: kluby z relacjami": kl ? `${proc(ileKib, kl.size)}%` : null,
+    "kibice: kluby z grupami": kl ? `${proc(ileGr, kl.size)}%` : null,
+    "herby oryginalne": ww ? `${proc(ww.pokrycie.herbOryg, ww.kluby)}%` : null,
+    "stadion ze źródła": sw ? `${proc(sw.stadion, sw.kluby)}%` : null,
+    "stadion z nazwą własną": sw ? `${proc(sw.nazwaWlasna, sw.kluby)}%` : null,
+    "pojemność ze źródła": sw ? `${proc(sw.pojemnosc, sw.kluby)}%` : null,
+    "rok założenia": ww ? `${proc(ww.pokrycie.zalozenie, ww.kluby)}%` : null,
+    "barwy prawdziwe": ww ? `${proc(ww.pokrycie.barwyReal, ww.kluby)}%` : null,
+  } });
+}
+// Różnice: mechanizm obecny w większości województw w grze, a brakujący w danym.
+const wGrze = parytet.filter((p) => p.wGrze);
+const roznice: string[] = [];
+for (const klucz of Object.keys(parytet[0].m)) {
+  const brak = wGrze.filter((p) => p.m[klucz] == null || p.m[klucz] === 0 || /^0\//.test(String(p.m[klucz])) || /\(brak:/.test(String(p.m[klucz])));
+  if (brak.length && brak.length < wGrze.length) roznice.push(`${klucz}: brak/niepełne w ${brak.map((p) => `${p.woj}${p.m[klucz] != null ? ` (${p.m[klucz]})` : ""}`).join(", ")}`);
+  const pr = wGrze.map((p) => parseInt(String(p.m[klucz]))).filter((x) => !isNaN(x));
+  if (String(wGrze[0]?.m[klucz] ?? "").endsWith("%") && pr.length) {
+    const mx = Math.max(...pr), sl = wGrze.filter((p) => parseInt(String(p.m[klucz])) < mx - 25);
+    if (sl.length) roznice.push(`${klucz}: wyraźnie poniżej najlepszego (${mx}%) — ${sl.map((p) => `${p.woj} ${p.m[klucz]}`).join(", ")}`);
+  }
+}
+
 // ——— Zapis ———
 const klubyBraki = [...klubyWoj].filter(([w]) => !w.startsWith("III")).flatMap(([woj, mapa]) => [...mapa.values()].map(({ klub, m, poziom, liga }) => ({
   nazwa: klub.nazwa, miasto: klub.miasto, woj, liga, poziom, stadion: klub.stadion ?? null, rezerwa: m.rezerwa,
   braki: POLA.filter(([p]) => !m[p]).map(([p]) => p),
 })));
-const wynik = { etykieta: ETYKIETA, klubyBraki, data: new Date().toISOString(), pola: POLA, wojewodztwa: wojWiersze, ligi: wiersze.map(({ brakiKlubow, ...r }) => r), brakiKlubow: Object.fromEntries(wiersze.map((w) => [w.liga, w.brakiKlubow])), realia, braki, brakiWoj };
+const wynik = { etykieta: ETYKIETA, klubyBraki, stadionyWoj, stadionyLig: stadionyLig.map(({ brakStadionu, brakPojemnosci, ...r }) => r), parytet, roznice, data: new Date().toISOString(), pola: POLA, wojewodztwa: wojWiersze, ligi: wiersze.map(({ brakiKlubow, ...r }) => r), brakiKlubow: Object.fromEntries(wiersze.map((w) => [w.liga, w.brakiKlubow])), realia, braki, brakiWoj };
 writeFileSync(join(WYJ, `macierz-${ETYKIETA}.json`), JSON.stringify(wynik, null, 1));
 
-const proc = (a: number, b: number) => b ? Math.round((100 * a) / b) : 0;
 const kom = (a: number, b: number) => { const p = proc(a, b); const kol = p >= 90 ? "#1f7a3a" : p >= 60 ? "#7a6a1f" : p >= 30 ? "#8a4a1a" : "#8a1f1f"; return `<td style="background:${kol}" title="${a}/${b}">${p}%</td>`; };
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 let html = `<!DOCTYPE html><html lang="pl"><meta charset="utf-8"><title>Audyt województw — ${ETYKIETA}</title><style>body{font:13px system-ui;background:#111;color:#eee;margin:16px}table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #333;padding:3px 6px;text-align:center}th{background:#222;position:sticky;top:0}td.l{text-align:left}h2{margin-top:28px}</style><h1>Audyt kompletności województw — ${ETYKIETA}</h1><p>${new Date().toISOString().slice(0, 10)}. Komórka = % klubów z prawdziwą wartością (podpowiedź: liczba). Rezerwy dziedziczą herb/barwy/stroje pierwszej drużyny, jak w grze.</p>`;
 html += `<h2>Województwa — kluby</h2><table><tr><th>województwo</th><th>ligi</th><th>kluby (gra/źródło)</th><th>rezerwy</th>${POLA.map(([, o]) => `<th>${o}</th>`).join("")}<th>stadion ogólny*</th></tr>`;
 for (const w of wojWiersze) html += `<tr><td class="l">${w.woj}</td><td>${w.ligi}</td><td>${w.kluby}/${w.zrodlo}</td><td>${w.rezerwy}</td>${POLA.map(([p]) => kom(w.pokrycie[p], w.kluby)).join("")}<td>${w.stadionOgolny}</td></tr>`;
 html += `</table><p>* stadion o nazwie ogólnej („Stadion Miejski”, „Boisko Gminne”) — prawdziwy, ale bez nazwy własnej.</p>`;
+html += `<h2>Stadiony (priorytet): nazwa ze źródła, nazwa własna, pojemność ze źródła</h2><table><tr><th>województwo</th><th>kluby</th><th>stadion ze źródła</th><th>nazwa własna</th><th>pojemność ze źródła</th><th>stadion + pojemność</th></tr>`;
+for (const w of stadionyWoj) html += `<tr><td class="l">${w.woj}</td><td>${w.kluby}</td>${kom(w.stadion, w.kluby)}${kom(w.nazwaWlasna, w.kluby)}${kom(w.pojemnosc, w.kluby)}${kom(w.oba, w.kluby)}</tr>`;
+html += `</table><details><summary>Stadiony per liga</summary><table><tr><th>województwo</th><th>poz.</th><th>liga</th><th>kluby</th><th>stadion</th><th>nazwa własna</th><th>pojemność</th><th>oba</th></tr>`;
+for (const w of stadionyLig) html += `<tr><td class="l">${w.woj}</td><td>${w.poziom}</td><td class="l">${esc(w.liga)}</td><td>${w.kluby}</td>${kom(w.stadion, w.kluby)}${kom(w.nazwaWlasna, w.kluby)}${kom(w.pojemnosc, w.kluby)}${kom(w.oba, w.kluby)}</tr>`;
+html += `</table></details>`;
+html += `<h2>Parytet mechanizmów — 16 województw</h2><table><tr><th>mechanizm</th>${parytet.map((p) => `<th>${p.woj}${p.wGrze ? "" : " (poza grą)"}</th>`).join("")}</tr>`;
+for (const k of Object.keys(parytet[0].m)) html += `<tr><td class="l">${esc(k)}</td>${parytet.map((p) => { const v = p.m[k]; return `<td class="l" style="background:${v == null ? "#5a1f1f" : "transparent"}">${esc(v == null ? "—" : String(v))}</td>`; }).join("")}</tr>`;
+html += `</table><h3>Różnice do uzupełnienia (województwa w grze)</h3><ul>${roznice.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
 html += `<h2>Województwa — ZPN</h2><table><tr><th>województwo</th><th>kod</th><th>nazwy oficjalne lig</th><th>okręgi/kolegia</th><th>podokręgi na mapie</th><th>regulyZpn</th><th>regulamin PP ZPN</th><th>nagrody ZPN</th><th>puchar woj.</th><th>puchary podokręgów</th><th>plebiscyty</th><th>kalendarz</th><th>media</th><th>sędziowie regionu</th><th>sędz. centr. z ZPN</th></tr>`;
 for (const w of wojWiersze) html += `<tr><td class="l">${w.woj}</td><td>${w.kod}</td><td>${w.nazwyOficjalne}</td><td>${w.okregi}</td><td>${w.podokregiMapa}</td><td class="l">${w.reguly.join(", ") || "—"}</td><td class="l" title="${esc(w.ppZrodlo ?? "")}">${w.pp ? "tak" : "—"}</td><td>${w.nagrodyStatus ?? "—"} (${w.nagrodyLigi} lig)</td><td>${w.pucharWoj ? "tak" : "—"}</td><td>${w.pucharyPodokregow}</td><td>${w.plebiscyty}</td><td>${w.kalendarz}</td><td class="l">${esc(w.media ?? "—")}</td><td class="l">${esc(w.sedziowieRegionu)}</td><td>${w.sedziowieKsZpn}</td></tr>`;
 html += `</table><h2>Realność osób</h2><ul>${Object.entries(realia).map(([k, v]) => `<li><b>${k}</b>: ${esc(v)}</li>`).join("")}</ul>`;
@@ -245,7 +337,7 @@ for (const w of wiersze) html += `<tr><td class="l">${w.woj}</td><td>${w.poziom}
 html += `</table><h2>Największe braki (liga × pole, ważone)</h2><ol>${braki.slice(0, 120).map((b) => `<li>${b.woj} — ${esc(b.liga)}: ${b.pole} brak ${b.brak}/${b.z}</li>`).join("")}</ol></html>`;
 writeFileSync(join(WYJ, `macierz-${ETYKIETA}.html`), html);
 
-const txt = [`AUDYT WOJEWÓDZTW (${ETYKIETA})`, "", "Braki wg województwa (brak/klubów):", ...brakiWoj.filter((b) => b.brak > 0).map((b) => `  ${b.woj.padEnd(20)} ${b.pole.padEnd(18)} ${String(b.brak).padStart(4)}/${b.z}`), "", "Największe braki liga × pole:", ...braki.slice(0, 80).map((b) => `  ${b.woj} — ${b.liga}: ${b.pole} ${b.brak}/${b.z}`)].join("\n");
+const txt = [`AUDYT WOJEWÓDZTW (${ETYKIETA})`, "", "STADIONY (ze źródła / nazwa własna / pojemność / oba):", ...stadionyWoj.map((w) => `  ${w.woj.padEnd(20)} ${String(w.kluby).padStart(4)}  ${proc(w.stadion, w.kluby)}% / ${proc(w.nazwaWlasna, w.kluby)}% / ${proc(w.pojemnosc, w.kluby)}% / ${proc(w.oba, w.kluby)}%`), "", "RÓŻNICE MECHANIZMÓW:", ...roznice.map((r) => "  • " + r), "", "Braki wg województwa (brak/klubów):", ...brakiWoj.filter((b) => b.brak > 0).map((b) => `  ${b.woj.padEnd(20)} ${b.pole.padEnd(18)} ${String(b.brak).padStart(4)}/${b.z}`), "", "Największe braki liga × pole:", ...braki.slice(0, 80).map((b) => `  ${b.woj} — ${b.liga}: ${b.pole} ${b.brak}/${b.z}`)].join("\n");
 writeFileSync(join(WYJ, `braki-${ETYKIETA}.txt`), txt);
 
 // Podsumowanie na konsolę

@@ -1,23 +1,47 @@
 {
  "_strony": [
+  "astra-medynia-glogowska",
+  "astramedyniaglogowska",
   "atut-podborze",
   "atutpodborze",
+  "baszniadolna",
+  "bialo-czerwoni-kaszyce",
+  "bialoczerwonikaszyce",
+  "bizon-medyka",
+  "bizonmedyka",
   "blazowianka-blazowa",
   "blazowiankablazowa",
   "blekitni-ropczyce",
   "blekitniropczyce",
+  "blyskawica-rozborz",
+  "blyskawica-rozniatow",
+  "blyskawicarozborz",
+  "blyskawicarozniatow",
   "borowiec-straszecin",
   "borowiecstraszecin",
   "brzostowianka-brzostek",
   "brzostowiankabrzostek",
+  "budyglogowskie",
   "chemik-pustkow-osiedle",
   "chemikpustkowosiedle",
+  "cosmos-nowotaniec",
+  "cosmosnowotaniec",
+  "cresovia-krzeczowice",
+  "cresoviakrzeczowice",
+  "czardasz-osiek-jasielski",
+  "czardaszosiekjasielski",
+  "czarni-bolestraszyce",
+  "czarni-czudec",
   "czarni-jaslo",
   "czarni-lipa",
+  "czarnibolestraszyce",
+  "czarniczudec",
   "czarnijaslo",
   "czarnilipa",
+  "czarnioleszyce",
   "czarnovia-czarna",
   "czarnoviaczarna",
+  "czerwonikaszyce",
   "czuwaj-przemysl",
   "czuwajprzemysl",
   "dab-dobkowice",
@@ -26,6 +50,7 @@
   "dabrowkastarajastrzabka",
   "dap-debica",
   "dapdebica",
+  "dlugie",
   "ekoball-sanok",
   "ekoball-stal-sanok",
   "ekoballsanok",
@@ -35,18 +60,41 @@
   "florian-ostrowy-tuszowskie",
   "florianostrowytuszowskie",
   "fredrosurochow",
+  "gazjodlowka",
+  "gks-niebylec",
   "gks-orly",
+  "gks-zarzecze-debowiec",
+  "gksniebylec",
   "gksorly",
+  "gkszarzeczedebowiec",
   "glogovia-glogow-malopolski",
   "glogoviaglogowmalopolski",
   "glogowmalopolski",
   "glowaczowa",
+  "gornik-grabownica-starzenska",
   "gornik-strachocina",
+  "gornikgrabownicastarzenska",
   "gornikstrachocina",
+  "grabowianka-grabowka",
+  "grabowiankagrabowka",
+  "grabownicastarzenska",
+  "graniczni-krowica",
+  "granicznikrowica",
+  "grom-wyszatyce",
+  "gromwyszatyce",
+  "grunwald-budziwoj",
+  "grunwaldbudziwoj",
+  "guzikowka-krosno",
+  "guzikowkakrosno",
+  "gwiazda-wielkie-oczy",
+  "gwiazdawielkieoczy",
   "herkules-trzebuska",
   "herkulestrzebuska",
   "hetman-laszki",
   "hetmanlaszki",
+  "huragan-basznia-dolna",
+  "huraganbaszniadolna",
+  "huragangniewczyna",
   "igloopol-debica",
   "igloopoldebica",
   "inter-gnojnica",
@@ -55,20 +103,32 @@
   "iskrazglobien",
   "izolator-boguchwala",
   "izolatorboguchwala",
+  "jasiolkaswierzowa",
   "jasionka",
+  "jawor-krzemienica",
+  "jaworkrzemienica",
   "jednosc-niechobrz",
   "jednoscniechobrz",
+  "junak-slocina-rzeszow",
+  "junakslocinarzeszow",
   "kamieniarz-golemki",
   "kamieniarzgolemki",
+  "karpaty-klimkowka",
+  "karpaty-krosno",
+  "karpatyklimkowka",
+  "karpatykrosno",
   "kjaroslawia",
   "kolbuszowianka-kolbuszowa",
   "kolbuszowiankakolbuszowa",
+  "korona-rzeszow",
   "korona-tuchla",
   "koronagoraropczycka",
+  "koronarzeszow",
   "koronatuchla",
   "kotowawola",
   "kp-tanew-wolka-tanewska",
   "kptanewwolkatanewska",
+  "krzywestobierna",
   "ks-legion-pilzno",
   "ks-przybyszowka",
   "ks-radomyslanka",
@@ -76,22 +136,31 @@
   "ks-szowsko",
   "ks-wiazownica",
   "ks-zaczernie",
+  "ksdlugie",
   "ksglowaczowa",
   "ksjasionka",
   "kslegionpilzno",
   "kslopuchowa",
   "kslowisko",
   "ksmanasterzkjaroslawia",
+  "ksmiekisznowy",
+  "ksnaklo",
+  "ksniebylec",
   "ksorly",
+  "ksplowce/strozemale",
   "ksprzybyszowka",
   "kspustkow",
   "ksradomyslanka",
   "ksradymno",
   "ksskoloszow",
+  "ksskolyszyn",
   "ksstobierna",
   "ksszowsko",
+  "kstrzebownisko",
+  "ksujkowice",
   "kswiazownica",
   "kszaczernie",
+  "kszarzeczedebowiec",
   "kszdziary",
   "kszyrakow",
   "lechia-sedziszow-malopolski",
@@ -102,45 +171,82 @@
   "legstany",
   "lek-ostrow",
   "lekostrow",
+  "lks-dlugie",
   "lks-glowaczowa",
+  "lks-haczow",
   "lks-jasionka",
   "lks-lopuchowa",
   "lks-lowisko",
   "lks-manasterz-k-jaroslawia",
+  "lks-miekisz-nowy",
   "lks-nagoszyn",
+  "lks-naklo",
+  "lks-plowce/stroze-male",
   "lks-pustkow",
   "lks-skoloszow",
+  "lks-skolyszyn",
+  "lks-trzebownisko",
+  "lks-ujkowice",
   "lks-zyrakow",
+  "lksdlugie",
   "lksglowaczowa",
+  "lksgorki",
+  "lkshaczow",
   "lksjasionka",
   "lkslopuchowa",
   "lkslowisko",
   "lksmanasterzkjaroslawia",
+  "lksmiekisznowy",
   "lksnagoszyn",
+  "lksnaklo",
+  "lkspisarowce",
+  "lksplowce/strozemale",
   "lkspustkow",
   "lksskoloszow",
+  "lksskolyszyn",
+  "lkstrzebownisko",
+  "lksujkowice",
   "lkszyrakow",
   "lopuchowa",
+  "lotniarz-bezmiechowa",
+  "lotniarzbezmiechowa",
   "lowisko",
   "lzs-zdziary",
   "lzszdziary",
   "manasterzkjaroslawia",
+  "medyniaglogowska",
+  "miekisznowy",
   "mks-radymno",
   "mksradymno",
+  "nafta-gaz-jodlowka",
+  "naftagazjodlowka",
   "nagoszyn",
+  "naklo",
+  "niebylec",
+  "novi-nosowka",
+  "novinosowka",
   "nowadeba",
   "nowasarzyna",
+  "nowyzmigrod",
   "olimpia-pysznica",
   "olimpiapysznica",
   "orly",
+  "orzel-lubla",
   "orzel-wolka-niedzwiedzka",
+  "orzel-wysoka-glogowska",
+  "orzellubla",
   "orzelprzeworsk",
   "orzelwolkaniedzwiedzka",
+  "orzelwysokaglogowska",
+  "osiekjasielski",
   "ostrowytuszowskie",
   "paszczyniak-paszczyna",
   "paszczyniakpaszczyna",
+  "piast-antoniki",
   "piast-wadowice-gorne",
+  "piastantoniki",
   "piastwadowicegorne",
+  "plowce/strozemale",
   "podlesianka-kamien",
   "podlesiankakamien",
   "pogon-lezajsk",
@@ -157,17 +263,30 @@
   "pustkowosiedle",
   "radomyslanka",
   "radymno",
+  "resovia",
+  "rolnik-wolka-krowicka",
+  "rolnikwolkakrowicka",
+  "roztocze-narol",
+  "roztoczenarol",
   "rzemieslnikstrazow",
+  "san-gorzyce",
+  "sangorzyce",
   "santos-piwoda",
   "santospiwoda",
+  "sawa-sonina",
+  "sawasonina",
   "sedziszowmalopolski",
   "siarka-tarnobrzeg",
   "siarkatarnobrzeg",
   "skoloszow",
+  "skolyszyn",
+  "slocinarzeszow",
   "slowianin-grebow",
   "slowianingrebow",
   "smoczanka-mielec",
   "smoczankamielec",
+  "sobniow-jaslo",
+  "sobniowjaslo",
   "sokol-kamien",
   "sokol-nisko",
   "sokol-sieniawa",
@@ -179,7 +298,9 @@
   "sokolsieniawa",
   "sokolsokolowmalopolski",
   "sparta-jezowe",
+  "sparta-osobnica",
   "spartajezowe",
+  "spartaosobnica",
   "stal-gorzyce",
   "stal-lancut",
   "stal-mielec",
@@ -195,6 +316,8 @@
   "stalstalowawola",
   "starajastrzabka",
   "stobierna",
+  "stobierna-krzywe-stobierna",
+  "stobiernakrzywestobierna",
   "strugtyczyn",
   "strumyk-malawa",
   "strumykmalawa",
@@ -205,30 +328,51 @@
   "temponienaszow",
   "truck-kotowa-wola",
   "truckkotowawola",
+  "trzcianka-trzciana",
+  "trzciankatrzciana",
+  "trzebownisko",
+  "ujkowice",
   "unia-nowa-sarzyna",
   "unianowasarzyna",
+  "ursus-dachnow",
+  "ursusdachnow",
+  "victoria-budy-glogowskie",
   "victoria-czermin",
   "victoria-ocieka",
+  "victoriabudyglogowskie",
   "victoriaczermin",
   "victoriaocieka",
   "wadowicegorne",
   "wiazownica",
+  "wielkieoczy",
   "wiki-sanok",
   "wikisanok",
+  "wiselka-siennow",
+  "wiselkasiennow",
   "wislok-wisniowa",
+  "wisloka-nowy-zmigrod",
+  "wislokanowyzmigrod",
   "wislokwisniowa",
   "wisznia-nienowice",
   "wisznianienowice",
   "wlokniarz-rakszawa",
   "wlokniarzrakszawa",
+  "wolkakrowicka",
   "wolkaniedzwiedzka",
   "wolkatanewska",
+  "wysokaglogowska",
   "zaczernie",
+  "zarzeczedebowiec",
   "zdziary",
   "zgoda-zarszyn",
   "zgodazarszyn",
+  "zimowit-rzeszow",
+  "zimowitrzeszow",
   "zorza-trzebos",
+  "zorzalekidukielskie",
   "zorzatrzebos",
+  "zryw-mlodow",
+  "zrywmlodow",
   "zyrakow"
  ],
  "orzel torki": [
@@ -542,5 +686,329 @@
  "iskra zablotce": [
   "24835",
   "fredrosurochow"
+ ],
+ "wiselka siennow": [
+  "2824",
+  "huragangniewczyna"
+ ],
+ "cresovia krzeczowice": [
+  "2553",
+  "huragangniewczyna"
+ ],
+ "blyskawica rozborz": [
+  "8878",
+  "huragangniewczyna"
+ ],
+ "san gorzyce": [
+  "2550",
+  "huragangniewczyna"
+ ],
+ "blyskawica rozniatow": [
+  "9756",
+  "huragangniewczyna"
+ ],
+ "huragan gniewczyna": [
+  "3484",
+  "huragangniewczyna"
+ ],
+ "center projekt jodlowka": [
+  "38478",
+  "huragangniewczyna"
+ ],
+ "blekitni grzeska": [
+  "297",
+  "huragangniewczyna"
+ ],
+ "majdan sieniawski": [
+  "27623",
+  "huragangniewczyna"
+ ],
+ "start mirocin": [
+  "9760",
+  "huragangniewczyna"
+ ],
+ "zarzecze": [
+  "38476",
+  "huragangniewczyna"
+ ],
+ "strumyk hawlowice": [
+  "9762",
+  "huragangniewczyna"
+ ],
+ "alabaster lopuszka wielka": [
+  "9757",
+  "huragangniewczyna"
+ ],
+ "pogon sokol lubaczow": [
+  "33549",
+  "czarnioleszyce"
+ ],
+ "victoria stary dzikow": [
+  "6506",
+  "czarnioleszyce"
+ ],
+ "czerwoni cewkow": [
+  "7421",
+  "czarnioleszyce"
+ ],
+ "czarni oleszyce": [
+  "7419",
+  "czarnioleszyce"
+ ],
+ "gwiazda wielkie oczy": [
+  "6022",
+  "czarnioleszyce"
+ ],
+ "ursus dachnow": [
+  "8843",
+  "czarnioleszyce"
+ ],
+ "juwenia cieszanow": [
+  "5543",
+  "czarnioleszyce"
+ ],
+ "zalew stary lubliniec": [
+  "13225",
+  "czarnioleszyce"
+ ],
+ "blekitni zalesie": [
+  "13226",
+  "czarnioleszyce"
+ ],
+ "grabowianka grabowka": [
+  "10109",
+  "lkspisarowce"
+ ],
+ "dlugie": [
+  "391",
+  "lkspisarowce"
+ ],
+ "gornik grabownica": [
+  "33715",
+  "lkspisarowce"
+ ],
+ "cosmos nowotaniec": [
+  "641",
+  "lkspisarowce"
+ ],
+ "plowce stroze male": [
+  "11521",
+  "lkspisarowce"
+ ],
+ "lotniarz bezmiechowa": [
+  "5101",
+  "lkspisarowce"
+ ],
+ "pisarowce": [
+  "647",
+  "lkspisarowce"
+ ],
+ "victoria pakoszowka": [
+  "5636",
+  "lkspisarowce"
+ ],
+ "sanovia lesko": [
+  "11522",
+  "lkspisarowce"
+ ],
+ "szarotka nowosielce": [
+  "5090",
+  "lkspisarowce"
+ ],
+ "izdebki": [
+  "8806",
+  "lkspisarowce"
+ ],
+ "szarotka uherce": [
+  "574",
+  "lkspisarowce"
+ ],
+ "gimball tarnawa": [
+  "5033",
+  "lkspisarowce"
+ ],
+ "orion pielnia": [
+  "11015",
+  "lkspisarowce"
+ ],
+ "remix niebieszczany": [
+  "5096",
+  "lkspisarowce"
+ ],
+ "karpaty krosno": [
+  "7128",
+  "lksgorki"
+ ],
+ "karpaty klimkowka": [
+  "10110",
+  "lksgorki"
+ ],
+ "gorki": [
+  "6805",
+  "lksgorki"
+ ],
+ "wzdow": [
+  "6816",
+  "lksgorki"
+ ],
+ "haczovia haczow": [
+  "12298",
+  "lksgorki"
+ ],
+ "burza rogi": [
+  "2093",
+  "lksgorki"
+ ],
+ "tecza zrecin": [
+  "2598",
+  "lksgorki"
+ ],
+ "kotwica korczyna": [
+  "7124",
+  "lksgorki"
+ ],
+ "plomien zmiennica": [
+  "7705",
+  "lksgorki"
+ ],
+ "lubatowka": [
+  "2595",
+  "lksgorki"
+ ],
+ "lubatowa": [
+  "2449",
+  "lksgorki"
+ ],
+ "iskra przysietnica": [
+  "7485",
+  "lksgorki"
+ ],
+ "glowienka": [
+  "2076",
+  "lksgorki"
+ ],
+ "sokol domaradz": [
+  "11108",
+  "lksgorki"
+ ],
+ "beskid posada gorna": [
+  "6815",
+  "lksgorki"
+ ],
+ "wesola": [
+  "6817",
+  "lks-haczow"
+ ],
+ "orzelki brzozow": [
+  "11110",
+  "lks-haczow"
+ ],
+ "haczow": [
+  "394",
+  "lks-haczow"
+ ],
+ "aktiv pro rymanow": [
+  "3583",
+  "lks-haczow"
+ ],
+ "wilczki grabowka": [
+  "12295",
+  "lks-haczow"
+ ],
+ "liwocz brzyska": [
+  "2603",
+  "zorzalekidukielskie"
+ ],
+ "redzinianka wojaszowka": [
+  "4565",
+  "zorzalekidukielskie"
+ ],
+ "orzel biezdziedza": [
+  "8689",
+  "zorzalekidukielskie"
+ ],
+ "wrzos krempna": [
+  "8599",
+  "zorzalekidukielskie"
+ ],
+ "zorza leki dukielskie": [
+  "4562",
+  "zorzalekidukielskie"
+ ],
+ "czelusnica": [
+  "4479",
+  "zorzalekidukielskie"
+ ],
+ "warzyce": [
+  "31856",
+  "zorzalekidukielskie"
+ ],
+ "polonia kopytowa": [
+  "2098",
+  "jasiolkaswierzowa"
+ ],
+ "wisloka blazkowa": [
+  "7988",
+  "jasiolkaswierzowa"
+ ],
+ "jasiolka swierzowa": [
+  "2492",
+  "jasiolkaswierzowa"
+ ],
+ "plomyk lutoryz": [
+  "11436",
+  "czarni-czudec"
+ ],
+ "czarni czudec": [
+  "2222",
+  "czarni-czudec"
+ ],
+ "start lubenia": [
+  "2583",
+  "czarni-czudec"
+ ],
+ "diament pstragowa": [
+  "2577",
+  "czarni-czudec"
+ ],
+ "sokol grodzisko": [
+  "2578",
+  "czarni-czudec"
+ ],
+ "herman hermanowa": [
+  "2227",
+  "czarni-czudec"
+ ],
+ "grunwald polomia": [
+  "6315",
+  "czarni-czudec"
+ ],
+ "orly pstragowka": [
+  "30158",
+  "czarni-czudec"
+ ],
+ "bystrzyca": [
+  "30419",
+  "czarni-czudec"
+ ],
+ "grom mogielnica": [
+  "24213",
+  "czarni-czudec"
+ ],
+ "korona dobrzechow": [
+  "2582",
+  "czarni-czudec"
+ ],
+ "huragan kozlowek": [
+  "9204",
+  "czarni-czudec"
+ ],
+ "granit wysoka strzyzowska": [
+  "2225",
+  "czarni-czudec"
+ ],
+ "rotar weglowka": [
+  "2493",
+  "czarni-czudec"
  ]
 }

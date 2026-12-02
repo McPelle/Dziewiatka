@@ -1,0 +1,726 @@
+{
+ "4319": {
+  "rokZalozenia": 1979,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Erksa, Żółto-Niebiescy",
+  "stadion": "Stadion Miejski w Radomsku",
+  "stadionArtykul": "Stadion Miejski w Radomsku",
+  "stroje": [
+   {
+    "lewareka": "FFD700",
+    "koszulka": "FFD700",
+    "prawareka": "FFD700",
+    "spodenki": "FFFF00",
+    "skarpety": "FFFF00",
+    "paski_kos": "_yellow_collar"
+   },
+   {
+    "lewareka": "0000CD",
+    "koszulka": "0000CD",
+    "prawareka": "0000CD",
+    "spodenki": "0000CD",
+    "skarpety": "0000CD"
+   }
+  ],
+  "artykul": "RKS Radomsko"
+ },
+ "4003": {},
+ "3985": {},
+ "3949": {},
+ "6908": {},
+ "4125": {
+  "rokZalozenia": 1946,
+  "barwy": "niebiesko-biało-zielone",
+  "stadion": "Stadion MOSiR Pabianice, ul. Grota Roweckiego 3",
+  "stadionArtykul": "Stadion MOSiR-u w Pabianicach",
+  "artykul": "Włókniarz Pabianice"
+ },
+ "8634": {
+  "rokZalozenia": 1977,
+  "barwy": "biało-zielono-czarne",
+  "przydomek": "Brunatni; Torfiorze",
+  "stadion": "GIEKSA Arena",
+  "stadionArtykul": "GIEKSA Arena",
+  "stroje": [
+   {
+    "lewareka": "009999",
+    "koszulka": "009999",
+    "prawareka": "009999",
+    "spodenki": "009999",
+    "skarpety": "009999",
+    "paski_kos": "_belchatow2324h"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_belchatow2324a"
+   }
+  ],
+  "pojemnosc": 264,
+  "pojemnoscZ": "GKS Bełchatów (sekcja o stadionie)",
+  "artykul": "GKS Bełchatów"
+ },
+ "375": {},
+ "3997": {
+  "rokZalozenia": 1945,
+  "barwy": "czerwono-biało-czerwone",
+  "przydomek": "Cera, Płytkarze",
+  "stadion": "Stadion Ceramiki Opoczno",
+  "stadionArtykul": "Stadion Ceramiki Opoczno",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_redstripes"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "008000",
+    "prawareka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_thinwhitesides"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Ceramika Opoczno (sekcja o stadionie)",
+  "artykul": "Ceramika Opoczno"
+ },
+ "370": {
+  "rokZalozenia": 1998,
+  "barwy": "zielono-białe",
+  "stadion": "Stadion MOSiR w Aleksandrowie Łódzkim",
+  "stadionArtykul": "Stadion im. Włodzimierza Smolarka w Aleksandrowie Łódzkim",
+  "stroje": [
+   {
+    "spodenki": "00DF00"
+   },
+   {
+    "lewareka": "00DF00",
+    "koszulka": "00DF00",
+    "prawareka": "00DF00",
+    "spodenki": "00DF00",
+    "skarpety": "00DF00"
+   }
+  ],
+  "artykul": "Sokół Aleksandrów Łódzki"
+ },
+ "3968": {},
+ "4036": {},
+ "3953": {
+  "rokZalozenia": 1933,
+  "barwy": "czarno-białe",
+  "stadion": "Stadion Miejski w Zgierzu",
+  "stadionArtykul": "Stadion Miejski w Zgierzu",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "ffffff",
+    "skarpety": "000000"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "000000",
+    "skarpety": "ffffff"
+   }
+  ],
+  "pojemnosc": 2000,
+  "pojemnoscZ": "Boruta Zgierz (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Boruta Zgierz (piłka nożna)"
+ },
+ "3979": {
+  "rokZalozenia": 1952,
+  "barwy": "żółto-niebiesko-białe",
+  "przydomek": "Stalówka",
+  "stadion": "Stadion Miejski, ul. Kopernika 37",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "0000FF",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "pojemnosc": 2000,
+  "pojemnoscZ": "Stal Głowno (sekcja o stadionie)",
+  "artykul": "Stal Głowno"
+ },
+ "7799": {
+  "rokZalozenia": 1908,
+  "barwyHex": [
+   "#ffffff",
+   "#ff2800",
+   "#ffffff"
+  ],
+  "barwy": "biało-czerwono-białe",
+  "przydomek": "Rycerze Wiosny",
+  "stadion": "Stadion Miejski",
+  "stadionArtykul": "Stadion Miejski w Łodzi",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FF0000",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_lks2526h"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_lks2526a"
+   }
+  ],
+  "pojemnosc": 10000,
+  "pojemnoscZ": "ŁKS Łódź (piłka nożna) (sekcja o stadionie)",
+  "artykul": "ŁKS Łódź (piłka nożna)"
+ },
+ "8045": {},
+ "3951": {
+  "rokZalozenia": 1909,
+  "barwy": "biało-czerwone",
+  "przydomek": "Krzyżoki",
+  "stadion": "Stadion Miejski Concordia; Piotrków Trybunalski, Polska",
+  "stadionArtykul": "Stadion Miejski Concordia w Piotrkowie Trybunalskim",
+  "artykul": "Concordia Piotrków Trybunalski"
+ },
+ "3982": {},
+ "3975": {
+  "rokZalozenia": 1906,
+  "stadion": "ul. Stefanii Sempołowskiej 6",
+  "artykul": "PTC Pabianice"
+ },
+ "383": {},
+ "3959": {},
+ "4126": {},
+ "3976": {},
+ "8752": {},
+ "4133": {},
+ "8940": {},
+ "6915": {},
+ "4249": {
+  "rokZalozenia": 1933,
+  "barwy": "czarno-białe",
+  "stadion": "Stadion Miejski w Zgierzu",
+  "stadionArtykul": "Stadion Miejski w Zgierzu",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "ffffff",
+    "skarpety": "000000"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "000000",
+    "skarpety": "ffffff"
+   }
+  ],
+  "pojemnosc": 2000,
+  "pojemnoscZ": "Boruta Zgierz (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Boruta Zgierz (piłka nożna)"
+ },
+ "8253": {},
+ "8388": {},
+ "6910": {
+  "rokZalozenia": 1946,
+  "barwy": "niebiesko-biało-zielone",
+  "stadion": "Stadion Włókniarza",
+  "artykul": "Włókniarz Zgierz (piłka nożna)"
+ },
+ "4109": {},
+ "8753": {},
+ "373": {},
+ "382": {
+  "rokZalozenia": 1922,
+  "barwy": "niebiesko-biało-zielone",
+  "przydomek": "Włókniarz",
+  "stroje": [
+   {
+    "lewareka": "000080",
+    "koszulka": "000080",
+    "prawareka": "000080",
+    "spodenki": "000080",
+    "skarpety": "000080"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "000080",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Włókniarz Zelów"
+ },
+ "4094": {
+  "rokZalozenia": 1952,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Żółto-Niebiescy; Kempingowcy",
+  "stadion": "Gminny Stadion Sportowy w Niewiadowie",
+  "stroje": [
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "pojemnosc": 100,
+  "pojemnoscZ": "Stal Niewiadów (sekcja o stadionie)",
+  "artykul": "Stal Niewiadów"
+ },
+ "3988": {},
+ "4088": {},
+ "3992": {},
+ "3956": {},
+ "3987": {},
+ "3996": {},
+ "1467": {
+  "rokZalozenia": 1977,
+  "barwy": "biało-zielono-czarne",
+  "przydomek": "Brunatni; Torfiorze",
+  "stadion": "GIEKSA Arena",
+  "stadionArtykul": "GIEKSA Arena",
+  "stroje": [
+   {
+    "lewareka": "009999",
+    "koszulka": "009999",
+    "prawareka": "009999",
+    "spodenki": "009999",
+    "skarpety": "009999",
+    "paski_kos": "_belchatow2324h"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_belchatow2324a"
+   }
+  ],
+  "pojemnosc": 264,
+  "pojemnoscZ": "GKS Bełchatów (sekcja o stadionie)",
+  "artykul": "GKS Bełchatów"
+ },
+ "7695": {
+  "rokZalozenia": 1945,
+  "barwy": "czerwono-biało-czerwone",
+  "przydomek": "Cera, Płytkarze",
+  "stadion": "Stadion Ceramiki Opoczno",
+  "stadionArtykul": "Stadion Ceramiki Opoczno",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_redstripes"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "008000",
+    "prawareka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_thinwhitesides"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Ceramika Opoczno (sekcja o stadionie)",
+  "artykul": "Ceramika Opoczno"
+ },
+ "6906": {
+  "rokZalozenia": 1923,
+  "barwy": "zielono-czerwono-zielone",
+  "przydomek": "Lechiści",
+  "stadion": "Stadion Miejski im. Braci Gadajów; 97-200 Tomaszów Mazowiecki",
+  "stadionArtykul": "Stadion Miejski im. Braci Gadajów w Tomaszowie Mazowieckim",
+  "pojemnosc": 896,
+  "pojemnoscZ": "Lechia Tomaszów Mazowiecki (sekcja o stadionie)",
+  "artykul": "Lechia Tomaszów Mazowiecki"
+ },
+ "3986": {},
+ "3995": {},
+ "9373": {},
+ "4206": {},
+ "7691": {},
+ "3954": {},
+ "7247": {
+  "rokZalozenia": 1945,
+  "barwy": "zielono-biało-zielone",
+  "przydomek": "Biało-zieloni",
+  "stadion": "Stadion MOSiR w Sieradzu",
+  "stadionArtykul": "Sieradz",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "009900",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "00FF00",
+    "koszulka": "00FF00",
+    "prawareka": "00FF00",
+    "spodenki": "FFFFFF",
+    "skarpety": "00FF00"
+   },
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "000000",
+    "skarpety": "FFFF00"
+   }
+  ],
+  "artykul": "Warta Sieradz"
+ },
+ "8385": {},
+ "4170": {},
+ "3958": {},
+ "4008": {},
+ "4000": {},
+ "4009": {},
+ "3957": {
+  "rokZalozenia": 1945,
+  "stadion": "Stadion Miejski w Zduńskiej Woli",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "006600",
+    "skarpety": "006600"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Pogoń Zduńska Wola"
+ },
+ "3961": {},
+ "7692": {},
+ "3963": {},
+ "4166": {},
+ "4005": {},
+ "4048": {},
+ "7349": {
+  "rokZalozenia": 1945,
+  "barwy": "biało-niebiesko-żółte",
+  "stadion": "Stadion Miejski w Skierniewicach",
+  "stroje": [
+   {
+    "lewareka": "000030",
+    "koszulka": "000030",
+    "prawareka": "000030",
+    "spodenki": "000030",
+    "skarpety": "000030"
+   },
+   {
+    "lewareka": "fff200",
+    "koszulka": "fff200",
+    "prawareka": "fff200",
+    "spodenki": "fff200",
+    "skarpety": "0c4da2"
+   }
+  ],
+  "artykul": "Unia Skierniewice"
+ },
+ "3966": {},
+ "3964": {
+  "rokZalozenia": 1930,
+  "barwy": "Biało-Niebieskie",
+  "przydomek": "Rawianie, Biało-niebiescy",
+  "stadion": "ul. Zamkowa 3, 96-200 Rawa Mazowiecka",
+  "stadionArtykul": "Rawa Mazowiecka",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "000000",
+    "skarpety": "0000FF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Mazovia Rawa Mazowiecka"
+ },
+ "4022": {},
+ "4112": {},
+ "4027": {},
+ "1465": {
+  "rokZalozenia": 1997,
+  "barwyHex": [
+   "#174989",
+   "#fdfdfd"
+  ],
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
+  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
+  "stroje": [
+   {
+    "lewareka": "0b5edb",
+    "koszulka": "0b5edb",
+    "prawareka": "0b5edb",
+    "spodenki": "0b5edb",
+    "skarpety": "0b5edb"
+   },
+   {
+    "lewareka": "f7f5f5",
+    "koszulka": "f7f5f5",
+    "prawareka": "f7f5f5",
+    "spodenki": "f7f5f5",
+    "skarpety": "f7f5f5"
+   }
+  ],
+  "artykul": "UKS SMS Łódź (piłka nożna kobiet)"
+ },
+ "4247": {},
+ "8944": {},
+ "4017": {},
+ "3972": {},
+ "3950": {
+  "rokZalozenia": 1978,
+  "barwy": "żółto-zielono-czerwone",
+  "przydomek": "Osiedlowi",
+  "stadion": "Stadion Leśny ul.Nowobielańska 102 pojemność 400 miejsc",
+  "artykul": "Widok Skierniewice"
+ },
+ "4019": {},
+ "4016": {},
+ "4021": {
+  "rokZalozenia": 1955,
+  "barwy": "biało­-niebieskie",
+  "stadion": "Stadion Gminny w Łyszkowicach",
+  "artykul": "Laktoza Łyszkowice"
+ },
+ "4015": {},
+ "3980": {},
+ "8254": {},
+ "4131": {},
+ "9238": {},
+ "4106": {},
+ "7109": {},
+ "4242": {},
+ "9913": {},
+ "4113": {},
+ "4103": {},
+ "4104": {},
+ "4228": {},
+ "7409": {},
+ "4254": {},
+ "4128": {
+  "rokZalozenia": 1949,
+  "barwy": "zielono-biało-zielone",
+  "przydomek": "„Jaga”",
+  "stadion": "Stadion Miejski w Tuszynie",
+  "stadionArtykul": "Stadion Miejski w Tuszynie",
+  "artykul": "Jagiellonia Tuszyn"
+ },
+ "6918": {},
+ "3981": {},
+ "4134": {},
+ "4052": {},
+ "6916": {},
+ "3978": {},
+ "6564": {
+  "artykul": "Kolejarz Łódź"
+ },
+ "3969": {},
+ "4251": {},
+ "7213": {
+  "rokZalozenia": 1946,
+  "barwy": "niebiesko-biało-zielone",
+  "stadion": "Stadion MOSiR Pabianice, ul. Grota Roweckiego 3",
+  "stadionArtykul": "Stadion MOSiR-u w Pabianicach",
+  "artykul": "Włókniarz Pabianice"
+ },
+ "4255": {},
+ "8941": {},
+ "4043": {},
+ "9571": {},
+ "4097": {},
+ "9043": {},
+ "4090": {},
+ "4100": {},
+ "4222": {},
+ "4218": {},
+ "4089": {},
+ "7459": {},
+ "4093": {},
+ "3984": {},
+ "3952": {
+  "rokZalozenia": 1995,
+  "barwy": "żółto-zielone, niebiesko-białe",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "FFFF00",
+    "skarpety": "66CC33"
+   },
+   {
+    "lewareka": "1E90FF",
+    "koszulka": "1E90FF",
+    "prawareka": "1E90FF",
+    "spodenki": "1E90FF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "pojemnosc": 622,
+  "pojemnoscZ": "KS Paradyż (sekcja o stadionie)",
+  "artykul": "KS Paradyż"
+ },
+ "4085": {},
+ "3960": {},
+ "4081": {},
+ "4082": {},
+ "7463": {
+  "rokZalozenia": 1977,
+  "barwy": "biało-zielono-czarne",
+  "przydomek": "Brunatni; Torfiorze",
+  "stadion": "GIEKSA Arena",
+  "stadionArtykul": "GIEKSA Arena",
+  "stroje": [
+   {
+    "lewareka": "009999",
+    "koszulka": "009999",
+    "prawareka": "009999",
+    "spodenki": "009999",
+    "skarpety": "009999",
+    "paski_kos": "_belchatow2324h"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_belchatow2324a"
+   }
+  ],
+  "pojemnosc": 264,
+  "pojemnoscZ": "GKS Bełchatów (sekcja o stadionie)",
+  "artykul": "GKS Bełchatów"
+ },
+ "4079": {},
+ "3998": {},
+ "3983": {},
+ "4078": {},
+ "4084": {},
+ "6913": {
+  "rokZalozenia": 1979,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Erksa, Żółto-Niebiescy",
+  "stadion": "Stadion Miejski w Radomsku",
+  "stadionArtykul": "Stadion Miejski w Radomsku",
+  "stroje": [
+   {
+    "lewareka": "FFD700",
+    "koszulka": "FFD700",
+    "prawareka": "FFD700",
+    "spodenki": "FFFF00",
+    "skarpety": "FFFF00",
+    "paski_kos": "_yellow_collar"
+   },
+   {
+    "lewareka": "0000CD",
+    "koszulka": "0000CD",
+    "prawareka": "0000CD",
+    "spodenki": "0000CD",
+    "skarpety": "0000CD"
+   }
+  ],
+  "artykul": "RKS Radomsko"
+ },
+ "8448": {},
+ "9300": {},
+ "4196": {},
+ "4044": {},
+ "4060": {},
+ "6457": {},
+ "9576": {},
+ "4164": {},
+ "4071": {},
+ "6491": {},
+ "4002": {},
+ "4188": {},
+ "4012": {},
+ "9242": {},
+ "4057": {},
+ "4046": {},
+ "4058": {},
+ "6936": {},
+ "4203": {},
+ "4066": {},
+ "4190": {},
+ "4063": {},
+ "4064": {},
+ "4199": {},
+ "6578": {},
+ "4072": {},
+ "4202": {},
+ "4014": {},
+ "4010": {},
+ "4076": {},
+ "4069": {},
+ "3965": {
+  "rokZalozenia": 1999,
+  "barwy": "czarno-biało-czerwone",
+  "stadion": "ul. 1 Maja; 98-332 Rząśnia",
+  "stadionArtykul": "Rząśnia",
+  "artykul": "Czarni Rząśnia"
+ }
+}

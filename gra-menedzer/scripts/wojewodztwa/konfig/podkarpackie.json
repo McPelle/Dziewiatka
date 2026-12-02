@@ -50,9 +50,13 @@
       "A": 8,
       "B": 8
     },
-    "dogrywkaPuchar": "final",
+    "dogrywkaPuchar": "od18",
     "dogrywkaBaraz": true,
-    "zrodlo": "Regulamin Rozgrywek Podkarpackiego ZPN 2026/27: § 17 (młodzieżowiec — obywatel polski lub szkolony w PZPN, rocznik 2006+: IV liga i okręgowa po 1), § 16 (spoza UE: IV liga 3, niższe 2), wymiany seniorów — 8 zawodników; baraże o IV ligę — mecze, dogrywka i karne. Dogrywka w pucharze — regulamin PP nie analizowany (przyjęto: finał)."
+    "zrodlo": "Regulamin Rozgrywek Podkarpackiego ZPN 2026/27: § 17 (młodzieżowiec — obywatel polski lub szkolony w PZPN, rocznik 2006+: IV liga i okręgowa po 1), § 16 (spoza UE: IV liga 3, niższe 2), wymiany seniorów — 8 zawodników; baraże o IV ligę — mecze, dogrywka i karne. Dogrywka w pucharze — regulamin PP nie analizowany (przyjęto: finał). Puchar: etap podokręgów — remis → od razu karne; półfinały i finał wojewódzki — dogrywka i karne (Regulamin WPP 2026/27, pkt 4.2–4.3).",
+    "rundyWojewodzkie": [
+      "Półfinał",
+      "Finał"
+    ]
   },
   "reguly": {
     "IV>OKR": {
@@ -238,5 +242,49 @@
     "Klasa_B/Debica_I": "Klasa_A/Debica",
     "Klasa_B/Debica_II": "Klasa_A/Debica"
   },
-  "przydzialOpis": "Podokręg Rzeszów — uchwała Zarządu Podokręgu (Rzeszow-seniorzy.pdf, pkt 12–19: B I–II → A I, B III–IV → A II, B V–VII → A III, A III → okręgowa Stalowa Wola); Dębica — aneks podokręgu; pozostałe: nazwa podokręgu + położenie klubów"
+  "przydzialOpis": "Podokręg Rzeszów — uchwała Zarządu Podokręgu (Rzeszow-seniorzy.pdf, pkt 12–19: B I–II → A I, B III–IV → A II, B V–VII → A III, A III → okręgowa Stalowa Wola); Dębica — aneks podokręgu; pozostałe: nazwa podokręgu + położenie klubów",
+  "pp": {
+    "obow": [
+      "III",
+      "IV"
+    ],
+    "dobr": [
+      "OKR",
+      "A",
+      "B"
+    ],
+    "nz": true,
+    "etapI": "podokreg",
+    "kwotaInne": 1,
+    "warstwy": [
+      [
+        "NZ",
+        "B"
+      ],
+      [
+        "A"
+      ],
+      [
+        "OKR"
+      ],
+      [
+        "IV",
+        "III"
+      ]
+    ],
+    "rundyII": [
+      "Półfinał",
+      "Finał"
+    ],
+    "dogI": false,
+    "dogIIod": 0,
+    "nazwaEtapuI": "etap podokręgów (Jarosław, Krosno, Rzeszów-Dębica, Stalowa Wola)",
+    "zmiany": 8,
+    "zrodlo": "Regulamin rozgrywek o Wojewódzki Puchar Polski 2026/27 (Regulamin Rozgrywek Podkarpackiego ZPN, s. 79–81): obowiązkowo III i IV liga (pkt 3.1), etap I w podokręgach — remis → karne (4.2), etap wojewódzki — dogrywka i karne (4.3), 8 zmian (5.3), gospodarz niższa klasa (5.2)"
+  },
+  "zmianyPuchar": {
+    "limit": 8,
+    "dogr": 0,
+    "zrodlo": "Regulamin WPP Podkarpackiego ZPN 2026/27, pkt 5.3"
+  }
 }
