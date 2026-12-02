@@ -59,6 +59,10 @@ if (W && typeof document !== "undefined" && !document.getElementById("dz-tlo")) 
   document.head.appendChild(el);
 }
 const tloObraz = () => (W ? `var(--dz-tlo, ${G.tlo})` : G.tlo);
+/** Zmienna CSS motywu kariery z wartością domyślną motywu gry (patrz motyw.ts → zastosujMotyw). */
+const mv = (n: string, d: string) => (W ? `var(${n}, ${d})` : d);
+// tło ekranu: [znak wodny herbu] + [poświata w barwach klubu] + zdjęcie stadionu — jedno tło CSS, bez dodatkowych warstw DOM
+const tloEkranu = () => (W ? `var(--dz-wm, linear-gradient(transparent, transparent)), var(--dz-tint, linear-gradient(transparent, transparent)), ${tloObraz()}` : G.tlo);
 const cienKarty = "0 14px 28px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.35)";
 const cienPrzycisku = "0 5px 0 #9c6a07, 0 12px 20px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(0,0,0,0.18)";
 const cienMalego = "0 3px 0 rgba(0,0,0,0.45), 0 6px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)";
@@ -70,15 +74,15 @@ export const ikona3D = web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba
 export const pasek3D = web({ boxShadow: "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)" });
 
 export const st = StyleSheet.create({
-  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloObraz(), backgroundSize: "cover", backgroundPosition: "center top" }) },
+  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloEkranu(), backgroundSize: "var(--dz-wm-size, 100% 100%), 100% 100%, cover, cover", backgroundPosition: "var(--dz-wm-pos, center), center top, center top, center top", backgroundRepeat: "no-repeat" }) },
   karta: { backgroundColor: K.karta, borderRadius: 16, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.97)", backgroundImage: G.karta, boxShadow: cienKarty }) }, // bez backdrop-filter: dziesiątki rozmytych kart dławią przewijanie na iPhonie
   tytul: { color: K.tekst, fontSize: 21, fontWeight: "800", letterSpacing: -0.3, fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 6px rgba(0,0,0,0.5)" }) },
-  naglowek: { color: "#dce8f5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.8, textTransform: "uppercase", marginBottom: 10, fontFamily: CZCIONKA, borderLeftWidth: 3, borderLeftColor: "#1ee68f", paddingLeft: 8, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },
+  naglowek: { color: "#dce8f5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.8, textTransform: "uppercase", marginBottom: 10, fontFamily: CZCIONKA, borderLeftWidth: 3, borderLeftColor: mv("--dz-akc2", "#1ee68f"), paddingLeft: 8, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },
   tekst: { color: K.tekst, fontSize: 15, fontFamily: CZCIONKA },
   maly: { color: K.szary, fontSize: 13, fontFamily: CZCIONKA },
   wiersz: { flexDirection: "row", alignItems: "center" },
-  przycisk: { backgroundColor: K.akcent, borderRadius: 14, paddingVertical: 15, alignItems: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: cienPrzycisku, borderWidth: 1, borderColor: "#b47a08" }) },
-  przyciskTekst: { color: K.naZlocie, fontSize: 16, fontWeight: "900", letterSpacing: 0.4, textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 0 rgba(255,255,255,0.55)" }) },
+  przycisk: { backgroundColor: mv("--dz-akc", K.akcent), borderRadius: 14, paddingVertical: 15, alignItems: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, ...cien, ...web({ backgroundImage: mv("--dz-btn", G.zloto), boxShadow: mv("--dz-btn-cien", cienPrzycisku), borderWidth: 1, borderColor: mv("--dz-btn-brzeg", "#b47a08") }) },
+  przyciskTekst: { color: mv("--dz-akc-txt", K.naZlocie), fontSize: 16, fontWeight: "900", letterSpacing: 0.4, textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: mv("--dz-btn-txt-cien", "0 1px 0 rgba(255,255,255,0.55)") }) },
   przyciskMaly: { backgroundColor: K.karta2, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 13, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 3, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
   przyciskMalyTekst: { color: K.tekst, fontSize: 14, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px rgba(0,0,0,0.6)" }) },
   // duży przycisk drugorzędny (szkło zamiast złota) — używać zamiast nadpisywania backgroundColor na st.przycisk (na web gradient złota zostaje)
@@ -87,11 +91,11 @@ export const st = StyleSheet.create({
   // przycisk-ikona (−/+, « ‹ › », ✕) — cel dotyku min. 44×44
   przyciskIkona: { minWidth: 44, minHeight: 44, paddingVertical: 0, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
   chip: { borderRadius: 18, minHeight: 40, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 14, backgroundColor: K.karta2, marginRight: 8, marginBottom: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...web({ backgroundImage: G.szklo, boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)" }) },
-  chipTekstAktywny: { color: K.naZlocie, fontWeight: "900" },
-  chipAktywny: { backgroundColor: K.akcent, borderColor: "#c48a0d", ...web({ backgroundImage: G.zloto, boxShadow: "0 2px 0 #9c6a07, 0 0 12px rgba(255,206,71,0.45), inset 0 1px 0 rgba(255,255,255,0.7)" }) },
+  chipTekstAktywny: { color: mv("--dz-akc-txt", K.naZlocie), fontWeight: "900" },
+  chipAktywny: { backgroundColor: mv("--dz-akc", K.akcent), borderColor: mv("--dz-btn-brzeg", "#c48a0d"), ...web({ backgroundImage: mv("--dz-btn", G.zloto), boxShadow: mv("--dz-chip-cien", "0 2px 0 #9c6a07, 0 0 12px rgba(255,206,71,0.45), inset 0 1px 0 rgba(255,255,255,0.7)") }) },
   // okna wysuwane od dołu (arkusze 3D): przyciemnione, rozmyte tło + arkusz z gradientem, złotą krawędzią i cieniem
   zaslona: { flex: 1, backgroundColor: "rgba(0,0,0,0.62)", justifyContent: "flex-end", ...web({ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }) },
-  arkusz: { backgroundColor: K.tlo, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 2, borderLeftWidth: 1, borderRightWidth: 1, borderColor: "rgba(255,206,71,0.55)", overflow: "hidden", paddingBottom: 20, ...web({ paddingBottom: "max(20px, env(safe-area-inset-bottom))", backgroundImage: G.tlo, boxShadow: "0 -14px 44px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.18), 0 -2px 18px rgba(255,206,71,0.18)" }) },
+  arkusz: { backgroundColor: K.tlo, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 2, borderLeftWidth: 1, borderRightWidth: 1, borderColor: mv("--dz-akc-brzeg", "rgba(255,206,71,0.55)"), overflow: "hidden", paddingBottom: 20, ...web({ paddingBottom: "max(20px, env(safe-area-inset-bottom))", backgroundImage: G.tlo, boxShadow: "0 -14px 44px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.18), 0 -2px 18px rgba(255,206,71,0.18)" }) },
   input: { backgroundColor: K.karta2, color: K.tekst, borderRadius: 12, padding: 13, fontSize: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", fontFamily: CZCIONKA, ...web({ boxShadow: "inset 0 2px 6px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.06)" }) },
 });
 
