@@ -111,13 +111,26 @@ function symulujFinal(s: StanGry, k: EuroKlub): { wynik: string; awans: boolean 
 }
 
 // Premie (zł) — rosną z fazą, LM płaci najwięcej.
-function nagrodaEtapu(r: Europa["rozgrywki"], etap: Etap, pkt: number): number {
+// R168: premie UEFA 2025–2027 (rozdział przychodów UEFA; kwoty w euro przeliczone po ok. 4,25 zł):
+// faza ligowa — udział LM 18,62 mln €, LE 4,31 mln €, LK 3,17 mln €; wygrana 2,1 mln / 0,45 mln / 0,4 mln €,
+// remis 0,7 mln / 0,15 mln / 0,133 mln €; faza pucharowa — LM: 1/8 11 mln, ćwierćfinał 12,5, półfinał 15, finał 18,5
+// (+6,5 za triumf); LE: 1/8 1,75, ćwierćfinał 2,5, półfinał 4,5, finał 7 (+6); LK: 1/8 0,8, ćwierćfinał 1,3,
+// półfinał 2,5, finał 4 (+3). Eliminacje i play-off fazy pucharowej — kwoty orientacyjne (nie potwierdzone).
+const EUR = 4.25;
+const PREMIE: Record<Europa["rozgrywki"], { udzial: number; wyg: number; rem: number; ko: Record<string, number>; triumf: number }> = {
+  LM: { udzial: 18.62, wyg: 2.1, rem: 0.7, ko: { "1/8 finału": 11, "Ćwierćfinał": 12.5, "Półfinał": 15, "FINAŁ": 18.5 }, triumf: 6.5 },
+  LE: { udzial: 4.31, wyg: 0.45, rem: 0.15, ko: { "1/8 finału": 1.75, "Ćwierćfinał": 2.5, "Półfinał": 4.5, "FINAŁ": 7 }, triumf: 6 },
+  LK: { udzial: 3.17, wyg: 0.4, rem: 0.133, ko: { "1/8 finału": 0.8, "Ćwierćfinał": 1.3, "Półfinał": 2.5, "FINAŁ": 4 }, triumf: 3 },
+};
+function nagrodaEtapu(r: Europa["rozgrywki"], etap: Etap, wyn?: { z: number; r: number }, triumf = false): number {
+  const p = PREMIE[r]; const mln = (x: number) => Math.round(x * 1_000_000 * EUR / 100_000) * 100_000;
+  if (triumf) return mln(p.triumf);
+  if (etap.typ === "liga") return mln(p.udzial + (wyn?.z ?? 0) * p.wyg + (wyn?.r ?? 0) * p.rem);
+  const ko = p.ko[etap.nazwa];
+  if (ko != null) return mln(ko);
+  // eliminacje i play-off fazy pucharowej: dawne kwoty orientacyjne gry
   const mn = r === "LM" ? 1 : r === "LE" ? 0.45 : 0.25;
-  let baza: number;
-  if (etap.typ === "kwal") baza = 3_000_000;
-  else if (etap.typ === "liga") baza = 18_000_000 + pkt * 1_200_000;
-  else if (etap.typ === "final") baza = 55_000_000;
-  else baza = etap.nazwa === "Runda play-off fazy pucharowej" ? 12_000_000 : etap.nazwa === "1/8 finału" ? 16_000_000 : etap.nazwa === "Ćwierćfinał" ? 24_000_000 : 38_000_000;
+  const baza = etap.typ === "kwal" ? 3_000_000 : 12_000_000;
   return Math.round((baza * mn) / 100_000) * 100_000;
 }
 
@@ -193,7 +206,7 @@ export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } 
     e.fazaLigowa = w.mecze;
     e.pktLigowe = w.pkt;
     e.miejsceLigowe = w.miejsce;
-    const nagroda = nagrodaEtapu(e.rozgrywki, etap, w.pkt);
+    const nagroda = nagrodaEtapu(e.rozgrywki, etap, { z: w.z, r: w.r });
     s.kluby[s.mojKlub].kasa += nagroda;
     s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.02);
     const bilans = `${w.z}Z ${w.r}R ${w.p}P · ${w.pkt} pkt · ${w.miejsce}. miejsce`;
@@ -225,14 +238,14 @@ export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } 
   e.przeciwnikDane = dane;
   const finalowy = etap.typ === "final";
   const mecz = finalowy ? symulujFinal(s, klubR) : symulujDwumecz(s, klubR);
-  const nagroda = nagrodaEtapu(e.rozgrywki, etap, 0);
+  const nagroda = nagrodaEtapu(e.rozgrywki, etap);
   s.kluby[s.mojKlub].kasa += nagroda;
   s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.01);
   e.sciezka.push({ nazwa: etap.nazwa, przeciwnik: klubR.nazwa, wynik: mecz.wynik, awans: mecz.awans, uSiebie: !finalowy, dane, sedzia: sedziaIntl(e.rozgrywki) });
 
   if (finalowy && mecz.awans) {
     e.faza = "zdobyty";
-    s.kluby[s.mojKlub].kasa += nagroda; // premia za triumf
+    const zaTriumf = nagrodaEtapu(e.rozgrywki, etap, undefined, true); s.kluby[s.mojKlub].kasa += zaTriumf; // premia UEFA za triumf
     s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.1);
     s.zarzad = Math.min(100, s.zarzad + 25);
     wiadomosc(s, `🏆🌍 ZDOBYLIŚCIE ${NAZWA_ROZGRYWEK[e.rozgrywki].toUpperCase()}! Finał z ${narzKlubu(klubR.nazwa)} wygrany ${mecz.wynik} — historyczny triumf i ${zl(nagroda)} premii!`);
