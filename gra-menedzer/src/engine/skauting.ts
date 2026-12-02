@@ -12,7 +12,7 @@ import type { StanGry, Zawodnik } from "./types";
 
 import { ETYKIETA_POZ, KAT_POZ, POZ_WAGI } from "../data/pozycje";
 import { DEF_UM, mocneSlabe, um } from "./umiejetnosci";
-import { dataGry, nrDnia } from "./extranet";
+import { dzisiaj } from "./urazy";
 import { koniecUmowy, wartosc, zakresUmiej } from "./swiat";
 import { wojKlubu } from "./regiony";
 import type { FiltrSkauta, MisjaSkauta, PozycjaSzczegolowa, RaportSkauta } from "./types";
@@ -60,7 +60,7 @@ export function planMisji(s: StanGry, region: RegionSkaut, f?: FiltrSkauta): { d
 function misjaGotowa(s: StanGry, m: { kolejkiDo: number; dzienDo?: number }): boolean {
   return m.dzienDo != null ? dzis(s) >= m.dzienDo : s.kolejka >= m.kolejkiDo;
 }
-const dzis = (s: StanGry) => nrDnia(dataGry(s));
+const dzis = (s: StanGry) => dzisiaj(s);
 /** Ile dni do powrotu skauta (UI). */
 export function dniDoPowrotu(s: StanGry, m: MisjaSkauta): number { return m.dzienDo != null ? Math.max(0, m.dzienDo - dzis(s)) : Math.max(0, m.kolejkiDo - s.kolejka) * 7; }
 

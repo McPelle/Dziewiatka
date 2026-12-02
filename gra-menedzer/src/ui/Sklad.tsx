@@ -17,6 +17,7 @@ import { Trening } from "./Trening";
 import { fokus, intensywnosc } from "../engine/trening";
 import { barwyKlubu } from "./barwy";
 import { ProfilZawodnika } from "./ProfilZawodnika";
+import { etapUrazu } from "../engine/urazy";
 import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
@@ -132,7 +133,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               {lista.length === 0 && <PustyStan maly ikona="👤" tytul="Brak zawodników na tej pozycji" podpowiedz="Poszukaj na rynku (Transfery) albo w akademii." />}
               {lista.map((z, idx) => {
                 const gra = t.sklad.includes(z.id);
-                const brak = z.kontuzja > 0 ? `🚑 kontuzja ${z.kontuzja} kol.` : z.zawieszenie > 0 ? `⛔ pauza ${z.zawieszenie} kol.` : s.niedostepni[z.id];
+                const brak = z.kontuzja > 0 ? `🚑 ${z.uraz ? `${z.uraz.typ} · wraca za ${etapUrazu(s, z)?.dni ?? 0} dni` : `kontuzja ${z.kontuzja} kol.`}` : z.zawieszenie > 0 ? `⛔ pauza ${z.zawieszenie} kol.` : s.niedostepni[z.id];
                 const rok = dataKontraktu(z.kontraktDo).split(" ").pop();
                 return (
                   <View key={z.id} style={[st.wiersz, { paddingVertical: 8, minHeight: 58, borderTopWidth: idx ? 1 : 0, borderTopColor: K.linia, opacity: brak ? 0.5 : 1 }]}>

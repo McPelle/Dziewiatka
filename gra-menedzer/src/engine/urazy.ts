@@ -39,7 +39,17 @@ export const TYPY_URAZOW: TypUrazu[] = [
   { typ: "zerwanie ścięgna Achillesa", dni: [180, 300], waga: 0.6, ciezki: true },
 ];
 
-export const dzisiaj = (s: StanGry) => nrDnia(dataGry(s));
+/** Numer dzisiejszego dnia gry. Kalendarz okresu przygotowawczego i kolejek — bierzemy późniejszy (symulacja bez
+ *  kalendarza dziennego, np. skrypty testowe, też przesuwa czas o tydzień na kolejkę). */
+let memo: { k: string; v: number } | null = null;
+export function dzisiaj(s: StanGry): number {
+  const k = `${s.sezon}|${s.kolejka}|${s.dzien ?? 0}|${s.okres ? `${s.okres.start}+${s.okres.dzien}` : ""}|${s.koniecSezonu ? 1 : 0}|${s.mojKlub}`;
+  if (memo?.k === k) return memo.v;
+  const a = nrDnia(dataGry(s));
+  const b = s.okres ? nrDnia(dataGry({ ...s, okres: undefined })) : a;
+  memo = { k, v: Math.max(a, b) };
+  return memo.v;
+}
 
 /** Losuje typ i długość urazu (dni) — ciężkość, podatność, wiek, naturalna sprawność; sztab medyczny i baza skracają (klub gracza). */
 export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?: boolean } = {}): { typ: string; dni: number; ciezki: boolean } {
@@ -117,7 +127,7 @@ export function etapUrazu(s: StanGry, z: Zawodnik): { etap: "leczenie" | "trenin
 export function opisPowrotu(s: StanGry, z: Zawodnik): string {
   const e = etapUrazu(s, z);
   if (!e) return z.kontuzja > 0 ? `${z.kontuzja} kol.` : "zdrowy";
-  return `${z.uraz!.typ} — wróci za ok. ${e.dni} ${e.dni === 1 ? "dzień" : "dni"} (${e.data}) · etap: ${e.etap}`;
+  return `${z.uraz!.typ} — ${e.dni <= 0 ? "wraca dziś" : `wróci za ok. ${e.dni} ${e.dni === 1 ? "dzień" : "dni"} (${e.data})`} · etap: ${e.etap}`;
 }
 /** Szansa (rzadko), że lekki uraz przedłuży się przy pośpiechu — wołane, gdy zawodnik gra krótko po powrocie. */
 export function czyNawrot(s: StanGry, z: Zawodnik): boolean { return szansa(0.02 * (ryzykoNawrotu(s, z) - 1)); }

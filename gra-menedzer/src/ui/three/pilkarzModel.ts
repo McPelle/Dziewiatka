@@ -77,7 +77,7 @@ export interface Rig {
   /** Kości modyfikowane po mikserze i ich wartości z miksera (przywracane przed kolejną aktualizacją — korekty się nie kumulują). */
   zapK?: THREE.Object3D[]; zapQ?: THREE.Quaternion[]; bind?: Map<THREE.Object3D, THREE.Quaternion>;
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
-  pochylenie?: number; maniera?: boolean; czasW?: number;
+  pochylenie?: number; maniera?: boolean; czasW?: number; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
@@ -398,8 +398,9 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     const wT = Math.min(1, Math.max(0, v / 2.5)), wS = Math.min(1, Math.max(0, (v - 3.5) / 3.5));
     const ws = { stoi: 1 - wT, trucht: wT * (1 - wS), sprint: wT * wS };
     for (const [n, w] of Object.entries(ws)) { const a = r.akcje[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !a.isScheduled()) a.setEffectiveWeight(w); }
-    if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.6, Math.min(1.5, v / 3.2)) * r.tempo;
-    if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.8, Math.min(1.3, v / 6.5)) * r.tempo;
+    // tempo klipu dopasowane do prędkości (mniej ślizgania stóp): trucht ~3,2 m/s, sprint ~6,5 m/s przy tempie 1
+    if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.35, Math.min(1.8, v / 3.2)) * r.tempo * (r.wstecz ? -1 : 1);
+    if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.6, Math.min(1.6, v / 6.5)) * r.tempo;
     if (r.akcje.stoi) r.akcje.stoi.timeScale = r.tempo;
   }
   void dt; // czas animacji liczy klatkaRig() przy rysowaniu

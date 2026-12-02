@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { zl } from "./format";
 import {
-  aktywneMisje, analizaRywala, czasMisjiFiltr, FILTR_DOMYSLNY, kosztMisjiFiltr, limitMisji, obserwujPonownie, odwolajMisje,
+  aktywneMisje, analizaRywala, FILTR_DOMYSLNY, kosztMisjiFiltr, limitMisji, obserwujPonownie, odwolajMisje,
   POZYCJE_SKAUT, REGIONY_SKAUT, sciagnijTalent, usunRaport, wiekMinimalny, wyslijMisje, type RegionSkaut,
+  dniDoPowrotu, planMisji,
 } from "../engine/skauting";
 import { poziomSztabu } from "../engine/sztab";
 import { przelaczObserwowanego, zlozOferte } from "../engine/transfery";
@@ -115,7 +116,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           </Rzad>
           <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f); if (b) info(b); odswiez(); }}
             style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony, opacity: misje.length >= limit ? 0.5 : 1 }]}>
-            <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📤 Wyślij skauta · {zl(kosztMisjiFiltr(s, reg, f))} · {czasMisjiFiltr(reg, f)} kol.</Text>
+            <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📤 Wyślij skauta · {zl(kosztMisjiFiltr(s, reg, f))} · ok. {planMisji(s, reg, f).dni} dni</Text>
           </Pressable>
           <Text style={[st.maly, { fontSize: 10, marginTop: 4 }]}>Przepisy: pierwszy kontrakt od 15 lat (PZPN), cudzoziemcy z UE od 16, spoza UE od 18 (FIFA art. 19); niepełnoletni maks. 3 lata (art. 18). Wolni zawodnicy mogą być rejestrowani także poza oknem.</Text>
 
@@ -124,7 +125,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
               <Text style={[st.maly, { fontWeight: "700" }]}>Misje w terenie:</Text>
               {misje.map((m) => (
                 <View key={m.id} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 3 }]}>
-                  <Text style={[st.maly, { flex: 1 }]}>🧭 {m.region} · {m.filtr.cel} · {m.filtr.pozycja === "dowolna" ? "każda poz." : m.filtr.pozycja} · {m.filtr.wiekOd}–{m.filtr.wiekDo} l. — wraca za {Math.max(0, m.kolejkiDo - s.kolejka)} kol.</Text>
+                  <Text style={[st.maly, { flex: 1 }]}>🧭 {m.region} · {m.filtr.cel} · {m.filtr.pozycja === "dowolna" ? "każda poz." : m.filtr.pozycja} · {m.filtr.wiekOd}–{m.filtr.wiekDo} l. — raport za ok. {dniDoPowrotu(s, m)} dni{m.mecze ? ` (obejrzy ~${m.mecze} ${m.mecze === 1 ? "mecz" : "mecze"})` : ""}</Text>
                   <Pressable onPress={() => { odwolajMisje(s, m.id); odswiez(); }}><Text style={[st.maly, { color: K.czerwony }]}>odwołaj</Text></Pressable>
                 </View>
               ))}
