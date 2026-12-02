@@ -127,10 +127,10 @@ float makro = mFbm(pp * 0.09), makro2 = mFbm(pp * 0.023 + 11.0), plamki = mFbm(p
 vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (0.86 + 0.28 * makro) * (0.92 + 0.16 * makro2) * (0.92 + 0.16 * plamki);
 kol *= mix(vec3(1.0), vec3(1.06, 0.98, 0.9), (makro - 0.5) * 1.2); // odcień: miejscami cieplejszy, miejscami chłodniejszy
 float sucho = clamp(tA.g * uSucho * 2.2 + (makro2 - 0.55) * uSucho * 1.5, 0.0, 1.0);
-kol = mix(kol, vec3(0.42, 0.36, 0.13) * (0.7 + 0.5 * tA.r), sucho * 0.75);
+kol = mix(kol, vec3(0.22, 0.17, 0.06) * (0.7 + 0.5 * tA.r), sucho * 0.7); // słoma (wartości liniowe)
 // koniczyna / chwasty (niższe ligi): jaśniejsze, sinawe kępy
 float chw = smoothstep(0.62, 0.72, mFbm(pp * 0.7 + 3.0)) * uChwasty;
-kol = mix(kol, vec3(0.16, 0.3, 0.12) * (0.8 + 0.4 * tA.r), chw * 0.7);
+kol = mix(kol, vec3(0.07, 0.17, 0.06) * (0.8 + 0.4 * tA.r), chw * 0.6);
 kol *= mix(1.0, 0.6 + 0.4 * tA.b, 0.55); // gęstość darni: przestrzenie między źdźbłami
 // sztuczna murawa: równy, nasycony kolor, granulat gumowy między włóknami
 if (uSztuczna > 0.5) { kol = uKol * vec3(0.85, 1.15, 0.85) * (0.85 + 0.3 * tA.r); kol = mix(kol, vec3(0.03), smoothstep(0.35, 0.15, tA.b) * 0.6); }
@@ -150,18 +150,18 @@ float zuz = zm.r * uZuz * uLys * 1.25 + zm.g * min(1.0, uZuz * 1.6) * 0.85 + max
 zuz += (mFbm(pp * 1.3) - 0.5) * 0.4 + (tA.b - 0.5) * 0.25;
 if (uSztuczna > 0.5) zuz *= 0.25;
 float rzadka = smoothstep(0.22, 0.48, zuz), lysa = smoothstep(0.5, 0.64, zuz);
-kol = mix(kol, mix(kol, vec3(0.4, 0.35, 0.16), 0.45) * 0.85, rzadka);
+kol = mix(kol, mix(kol, vec3(0.16, 0.13, 0.06), 0.5) * 0.85, rzadka); // przerzedzona, wydeptana darń
 vec3 gl = texture2D(uZA, pp / 0.95).rgb * vec3(1.0, 0.97, 0.92);
 gl *= mix(1.0, 0.5, uMokro); // mokra gleba ciemniejsza (błoto)
 kol = mix(kol, gl, lysa);
 // szron: biel na czubkach źdźbeł
-float szr = uSzron * smoothstep(0.3, 0.8, tA.b + (mSzum(pp * 2.0) - 0.5) * 0.4) * (1.0 - lysa) * (1.0 - zm.r * uZuz);
-kol = mix(kol, vec3(0.78, 0.82, 0.86), szr * 0.85);
+float szr = uSzron * (0.45 + 0.4 * smoothstep(0.35, 0.75, tA.b) + 0.3 * (mFbm(pp * 0.25) - 0.5)) * (1.0 - lysa) * (1.0 - 0.6 * zm.r * uZuz);
+kol = mix(kol, vec3(0.62, 0.68, 0.74), clamp(szr, 0.0, 1.0) * 0.8); // szron: siwy nalot, gęstszy na czubkach
 // śnieg: pokrywa, wydeptany tam, gdzie się gra
 float snieg = uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp * 0.8) - 0.5) * 0.5), 0.0, 1.0);
 kol = mix(kol, vec3(0.86, 0.88, 0.92) * (0.93 + 0.07 * mSzum(pp * 6.0)), snieg);
 // kałuże w zagłębieniach
-float woda = uKaluze * uMokro * smoothstep(0.66, 0.74, zm.b + (mFbm(pp * 0.6) - 0.5) * 0.25);
+float woda = uKaluze * uMokro * smoothstep(0.56, 0.62, zm.b + (mFbm(pp * 0.6) - 0.5) * 0.3);
 kol = mix(kol, kol * 0.35 + vec3(0.02, 0.025, 0.03), woda);
 // linie (malowane): lekko falujące i wytarte w niższych ligach
 float farba = 0.0;

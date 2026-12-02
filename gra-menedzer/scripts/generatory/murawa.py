@@ -65,7 +65,7 @@ def gleba(r, n=256):
         kam = np.maximum(kam, np.sqrt(m)); kol = np.where(m > 0, r.uniform(0.3, 1.0), kol)
     h = h + kam * 0.6
     ton = szum(r, n, 1, 8, 1.0)
-    a = np.stack([0.36 + 0.08 * ton, 0.27 + 0.06 * ton, 0.18 + 0.04 * ton], -1) * (0.85 + 0.3 * grudki[..., None])
+    a = np.stack([0.31 + 0.07 * ton, 0.25 + 0.05 * ton, 0.19 + 0.04 * ton], -1) * (0.85 + 0.3 * grudki[..., None])
     kamien = np.stack([0.52 * kol + 0.2, 0.5 * kol + 0.19, 0.46 * kol + 0.18], -1)
     a = np.where(kam[..., None] > 0.05, kamien, a)
     return np.clip(a, 0, 1), h

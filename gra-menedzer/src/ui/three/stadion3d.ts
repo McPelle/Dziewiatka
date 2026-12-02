@@ -262,10 +262,10 @@ function materialKibica(): THREE.MeshLambertMaterial {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
     for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy"] as const) sh.uniforms[k] = U_KIB[k];
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; attribute float aGosc; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; varying float vInd; varying float vLat;")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; attribute float aGosc; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; varying float vInd; varying float vLat; varying float vGosc;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // siedzi / wstaje (każdy z innym progiem), skacze przy golu; młyn (aProg < 0) stoi i skacze cały mecz
-float mlyn = aProg < 0.0 ? 1.0 : 0.0;
+float mlyn = aProg < 0.0 ? 1.0 : 0.0; vGosc = aGosc;
 float em = mix(uEmocje, uEmocjeG, aGosc); // sektor gości reaguje osobno (gol gości — szaleje klatka, gospodarze cichną)
 float dop = mix(uDoping, uDopingG, aGosc);
 float wstal = max(max(mlyn, aGosc * step(0.15, dop)), step(abs(aProg), min(1.0, em * 1.7 + uOch * 0.9) - 0.0001)); // „och” po strzale obok — trybuna się podrywa
@@ -287,7 +287,7 @@ vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float dK = abs(mod(atan(wp
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.6 * (1.0 - hK) + max(0.0, transformed.y) * 0.25);
 #endif`)
       .replace("#include <uv_vertex>", `#include <uv_vertex>\nfloat kx = mod(aKafel, ${KIBICE_KOL}.0), ky = floor(aKafel / ${KIBICE_KOL}.0);\nfloat ux = aKafel >= 1000.0 ? 1.0 - vMapUv.x : vMapUv.x; kx = mod(mod(aKafel, 1000.0), ${KIBICE_KOL}.0); ky = floor(mod(aKafel, 1000.0) / ${KIBICE_KOL}.0);\nvMapUv = vec2((ux + kx) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0);`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; varying float vInd; varying float vLat;")
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc;")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * smoothstep(0.06, 0.0, distance(fract(vMapUv * vec2(${KIBICE_KOL}.0, ${KIBICE_WIER}.0)), vec2(0.58, 0.64))) * 2.5;`)
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
@@ -296,7 +296,10 @@ float gora = smoothstep(0.38, 0.44, fract(vMapUv.y * ${KIBICE_WIER}.0));
 vec3 ubr = mix(vec3(0.16, 0.19, 0.26), vColor, gora);
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, mk);
 #endif
-diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włosów różny u każdego`);
+diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włosów różny u każdego
+#ifdef USE_INSTANCING_COLOR
+diffuseColor.rgb = mix(diffuseColor.rgb, vColor * 0.95, vGosc * (0.25 + 0.5 * mk)); // sektor gości: wyraźnie w barwach gości (koszulki, szaliki, kurtki)
+#endif`);
   };
   m.customProgramCacheKey = () => "kibic-atlas";
   _matKib = m; return m;

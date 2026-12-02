@@ -1,3 +1,4 @@
+import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
@@ -1747,7 +1748,7 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
   c: { moj: boolean; wSkladzie: boolean; graWRezerwach: boolean; freq: number; aMoj: number; maWeterana: boolean }, msg: (t: string) => void) {
   let bazaDelta = 0;
   if (z.umiej < z.potencjal) {
-    let mn = (z.wiek <= 20 ? 0.18 : z.wiek <= 24 ? 0.1 : 0.04) * (c.graWRezerwach ? 1.4 : 1) * treningMn(c.freq);
+    let mn = (z.wiek <= 20 ? 0.18 : z.wiek <= 24 ? 0.1 : 0.04) * (c.graWRezerwach ? 1.4 : 1) * treningMn(c.freq) * KALIBRACJA.rozwojTreningowy; // kalibracja: realne tempo rozwoju (engine/kalibracja.ts)
     if (c.moj) {
       mn *= mnoznikFokus(s, z); // fokus (ogólny/gra/umiejętność/młodzież) + intensywność
       if (z.wiek <= 21) mn *= 1.3 + c.aMoj * 0.5; // akademia przyspiesza juniorów
@@ -2813,11 +2814,12 @@ function nowySezonWlasciwy(s: StanGry) {
   aktualizujKronike(s);
 }
 
-/** AI: wymienia najsłabszych na zawodników z poziomu ligi, trzyma kadrę 18–22. */
+/** AI: wymienia najsłabszych na zawodników z poziomu ligi, trzyma kadrę wg szczebla (KALIBRACJA.kadraAI: 24 w Ekstraklasie … 18 w klasie C). */
 function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   const k = s.kluby[klubId];
+  const docel = zSzczebla(KALIBRACJA.kadraAI, k.poziom);
   const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).sort((a, b) => a.umiej - b.umiej);
-  const usun = zs.slice(0, Math.max(0, zs.length - 18) + 3);
+  const usun = zs.slice(0, Math.max(0, zs.length - docel) + 3);
   for (const z of usun) {
     k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
@@ -2836,7 +2838,7 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
       jest++;
     }
   }
-  while (k.zawodnicy.length < 18) {
+  while (k.zawodnicy.length < docel) {
     const z = nowyZawodnik(s, k.poziom, wybierz(KADRA));
     z.klubId = k.id;
     k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "nowy");

@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { KALIBRACJA as KAL, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { losujIncydent } from "./bezpieczenstwo";
@@ -180,7 +181,8 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
   const sd = sila(s, m.dom), sg = sila(s, m.gosc);
   const nd = NAST[m.dom.nastawienie], ng = NAST[m.gosc.nastawienie];
   const amator = kalibracjaGoli(s.kluby[m.dom.klubId].poziom);
-  const xg = (a: number, o: number) => 1.48 * Math.exp((a - o) / 11);
+  const rozrzut = zSzczebla(KAL.rozrzutSil, s.kluby[m.dom.klubId].poziom);
+  const xg = (a: number, o: number) => 1.48 * Math.exp((a - o) / 11 * rozrzut);
   const eD = efektLive(s, m, m.dom), eG = efektLive(s, m, m.gosc);
   const kD = starcieKsztaltow(m.dom.formacja, m.gosc.formacja), kG = starcieKsztaltow(m.gosc.formacja, m.dom.formacja);
   const t = eD.tempo * eG.tempo;
@@ -189,14 +191,21 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
     const sr = (z: ZespolLive, k: KluczUm, f?: (p: Zawodnik) => boolean) => { const l = z.naBoisku.map((id) => s.zawodnicy[id]).filter((p) => p && (!f || f(p))); return l.length ? l.reduce((x, p) => x + u(p, k) - p.umiej, 0) / l.length : 0; };
     return Math.max(0.88, Math.min(1.15, 1 + (sr(a, "wytrz") - sr(b, "wytrz")) / 300 - sr(b, "konc", (p) => p.poz !== "NAP") / 220));
   } : () => 1;
-  let lamD = xg(sd.atak, sg.obrona) * m.atut * nd.swoje * ng.rywala * amator * t * eD.atak * eG.przeciek * kD.atak * kG.przeciek * late(m.dom, m.gosc);
+  let lamD = xg(sd.atak, sg.obrona) * m.atut * zSzczebla(KAL.atutSzczebla, s.kluby[m.dom.klubId].poziom) * nd.swoje * ng.rywala * amator * t * eD.atak * eG.przeciek * kD.atak * kG.przeciek * late(m.dom, m.gosc);
   let lamG = xg(sg.atak, sd.obrona) * 0.92 * ng.swoje * nd.rywala * amator * t * eG.atak * eD.przeciek * kG.atak * kD.przeciek * late(m.gosc, m.dom);
   // okrzyk z ławki i mowa w szatni działają na Twoją drużynę
   const o = okrz(m);
   const [mojeL, ichL] = o === "naprzod" ? [1.12, 1.06] : o === "spokojnie" ? [0.95, 0.95] : o === "skrzydla" ? [1.04, 1] : o === "pressing" ? [1.05, 0.96] : o === "czas" ? [0.82, 0.88] : [1, 1];
   if (m.moja === "dom") { lamD *= mojeL * m.motMoj; lamG *= ichL; } else { lamG *= mojeL * m.motMoj; lamD *= ichL; }
   if (m.rozruch && m.min <= m.rozruch.do) { if (m.moja === "dom") lamD *= m.rozruch.mn; else lamG *= m.rozruch.mn; }
-  return [lamD / 90 * KALIBRACJA, lamG / 90 * KALIBRACJA];
+  // Kalibracja (engine/kalibracja.ts): tempo goli narasta w trakcie meczu; drużyna AI prowadząca cofa się, goniąca ryzykuje.
+  const tm = tempoWMinucie(m.min);
+  if (m.gd !== m.gg) {
+    const domProw = m.gd > m.gg, EW = KAL.efektWyniku;
+    if (m.dom.klubId !== s.mojKlub) lamD *= domProw ? EW.prowadzacy : EW.goniacy;
+    if (m.gosc.klubId !== s.mojKlub) lamG *= domProw ? EW.goniacy : EW.prowadzacy;
+  }
+  return [lamD / 90 * KALIBRACJA * tm, lamG / 90 * KALIBRACJA * tm];
 }
 
 /** Rodzaje sytuacji strzeleckich z gry: [nazwa, udział, xG]. Średnie xG ≈ 0,12 — jak w realnych statystykach. */
@@ -505,19 +514,19 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (szansa(0.13 * mn)) m.staty.faule[j]++;
     if (!z.naBoisku.length) continue;
     const czasMn = !moje && okr === "czas" ? 1 : moje && okr === "czas" ? 1.4 : 1;
-    if (szansa(0.0175 * mn * czasMn)) {
-      const id = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
+    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * mn * czasMn)) {
+      const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
         * (0.75 + u(p, "agr") / 200) * (1.29 - u(p, "temper") / 200) * (1.168 - u(p, "sport") / 333))!.id;
       const powodK = moje && okr === "czas" && szansa(0.4) ? "gra na czas" : wybierz(["faul taktyczny", "ostre wejście", "dyskusje z sędzią", "faul od tyłu"]);
       if (/faul|wejście/.test(powodK)) faulPrzedKartka(s, m, z);
       dajKartke(s, m, z, id, minZap, minTxt, "zolta", powodK);
-    } else if (szansa(0.00095 * mn)) {
+    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * mn)) {
       faulPrzedKartka(s, m, z);
       const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
       dajKartke(s, m, z, czerw, minZap, minTxt, "czerwona", wybierz(["brutalny faul", "przerwanie realnej szansy na bramkę", "uderzenie rywala"]));
     }
     // urazy
-    if (szansa(0.001) && z.naBoisku.length) {
+    if (szansa(KAL.urazy.naZywoNaMinute) && z.naBoisku.length) {
       const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330))!.id, ciezka = szansa(0.15);
       const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka });
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
