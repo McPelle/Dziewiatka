@@ -2814,6 +2814,16 @@ function nowySezonWlasciwy(s: StanGry) {
   aktualizujKronike(s);
 }
 
+/** Nabór AI przy letniej przebudowie: realnie kluby uzupełniają kadrę zawodnikami z NIŻSZYCH lig (o szczebel niżej),
+ *  a nie graczami ze środka własnej ligi — inaczej co sezon zastąpienie 3 najsłabszych „średniakami” podnosiło średni OVR
+ *  ligi o ~1 pkt (inflacja świata wykryta laboratorium silnika). Kontrakt i pensja — wg szczebla klubu. */
+function rekrutAI(s: StanGry, k: Klub, poz: import("./types").Pozycja): Zawodnik {
+  const z = nowyZawodnik(s, k.poziom + KALIBRACJA.naborAIOszczebel, poz);
+  z.klubId = k.id;
+  z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom);
+  return z;
+}
+
 /** AI: wymienia najsłabszych na zawodników z poziomu ligi, trzyma kadrę wg szczebla (KALIBRACJA.kadraAI: 24 w Ekstraklasie … 18 w klasie C). */
 function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   const k = s.kluby[klubId];
@@ -2832,15 +2842,13 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   for (const [poz, ile] of Object.entries(min)) {
     let jest = k.zawodnicy.filter((id) => s.zawodnicy[id].poz === poz).length;
     while (jest < ile) {
-      const z = nowyZawodnik(s, k.poziom, poz as never);
-      z.klubId = k.id;
+      const z = rekrutAI(s, k, poz as import("./types").Pozycja);
       k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "nowy");
       jest++;
     }
   }
   while (k.zawodnicy.length < docel) {
-    const z = nowyZawodnik(s, k.poziom, wybierz(KADRA));
-    z.klubId = k.id;
+    const z = rekrutAI(s, k, wybierz(KADRA));
     k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "nowy");
   }
 }

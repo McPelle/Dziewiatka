@@ -84,9 +84,7 @@ class Akcja:
         for st, S_, sg in (('l', 'L', 1), ('r', 'R', -1)):
             sz.wzgledny('clavicle_' + st, Q((Y, sg * kl * 0.4)))
             ab = w[S_ + '_abd']; swg = w[S_ + '_sw'] * (1 + (rece - 1) * 0.6)
-            sz.wzgledny('upperarm_' + st, Q((Y, sg * ab), (X, swg), (Z, sg * w[S_ + '_tw'])))
-            sz.wzgledny('lowerarm_' + st, Q((X, -w[S_ + '_el'])))
-            sz.wzgledny('hand_' + st, Q((Z, sg * 4), (X, -6)))
+            sz.reka_fk(st, ab, swg, w[S_ + '_tw'], w[S_ + '_el'])
             if w[S_ + '_ik'] > 0.001:
                 cel = Vector((w[S_ + '_hx'], w[S_ + '_hy'], w[S_ + '_hz']))
                 if w[S_ + '_ik'] < 0.999:

@@ -324,6 +324,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     }
     // B45: dalekie postacie służb jako uproszczona sylwetka (1 siatka z kolorami wierzchołków zamiast ~10 siatek ze szkieletem)
     const sylwetki: { p: Postac; s: THREE.Mesh; d: number }[] = [];
+    const ostKamLod = new THREE.Vector3(0, -999, 0);
     const matSylw = new THREE.MeshLambertMaterial({ vertexColors: true });
     // d — odległość od kamery (m), od której postać rysowana jest jako sylwetka (mnożnik jakości w pętli)
     const sylwetka = (p: Postac, gora: string, dol: string, nogi?: string, d = 52) => {
@@ -1319,7 +1320,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if (d > 0.2) { p.g.position.add(tmp2.subVectors(cel, p.g.position).normalize().multiplyScalar(Math.min(d, 2.6 * dt))); obrocDo(p.g, Math.atan2(cel.x - p.g.position.x, cel.z - p.g.position.z), dt, 5); }
         anim(p, d > 0.2 ? 2.6 : 0, dt); } }
       // B45: dalekie postacie służb — uproszczone sylwetki (co 8. klatkę sprawdzana odległość od kamery)
-      if (klatkaNr % 8 === 0) { const prog2 = (ust.lekka ? 38 : 52) ** 2;
+      // sprawdzane co 2. klatkę i natychmiast po cięciu kamery (skok > 8 m) — bez „wyskakiwania” sylwetek w zbliżeniach
+      const skokKam = cam.position.distanceToSquared(ostKamLod) > 64; if (skokKam) ostKamLod.copy(cam.position);
+      if (klatkaNr % 2 === 0 || skokKam) { const prog2 = 0;
         // mnożnik progu: tryb lekki i niska jakość — wcześniejsze przejście na sylwetki (mniej wywołań rysowania na iPhonie)
         const mn = (ust.lekka ? 0.75 : 1) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.62); void prog2;
         for (const x of sylwetki) { const dal = x.p.g.visible && x.p.g.position.distanceToSquared(cam.position) > (x.d * (x.d >= 90 ? Math.max(0.8, mn) : mn)) ** 2 && powtorka <= 0; x.s.visible = dal; if (x.p.rig) x.p.rig.korzen.visible = !dal; } }

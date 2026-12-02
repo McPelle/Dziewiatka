@@ -59,6 +59,9 @@ export interface KalibracjaSilnika {
    *  OVR i wieku, więc w niższych ligach kwoty wychodziły nierealnie wysokie (mediana: 1. Liga ~490 tys. zł, okręgówka ~60 tys.);
    *  realnie: 1. Liga ~50–300 tys., II–IV liga kilka–kilkadziesiąt tys., niżej ekwiwalenty / symboliczne kwoty. Wcześniej: 1. */
   cenaTransferuAI: readonly number[];
+  /** Z którego szczebla (względem własnego) pochodzą nowi zawodnicy dobierani przez AI przy letniej przebudowie kadry
+   *  (0 = ze środka własnej ligi — tak było wcześniej i powodowało inflację OVR lig o ~2–3 pkt/sezon; 1 = o szczebel niżej). */
+  naborAIOszczebel: number;
   /** Docelowa liczebność kadry klubu AI po przebudowie letniej (wcześniej 18 na każdym szczeblu; realnie Ekstraklasa
    *  ~26–30 zawodników, I–II liga ~24–26, ligi amatorskie ~18–22 — Transfermarkt / 90minut.pl). */
   kadraAI: readonly number[];
@@ -88,6 +91,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
     naZywoNaMinute: 0.0016,
   },
   rozwojTreningowy: 0.55,
+  naborAIOszczebel: 1,
   cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
   kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
 };

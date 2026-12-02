@@ -184,6 +184,7 @@ class Chod:
             return dz0 + amp * (0.5 - 0.5 * math.cos(2 * math.pi * (fi - 0.12 if fi > 0.12 else fi + 0.88))) - amp * 0.5
         # bieg: jaki odcinek (podpór którejś nogi czy lot)
         ks = [k for st in 'lr' for k in self.p.kontakty(st)]
+        if sum(1 for k in ks if k['on'] <= t <= k['off']) >= 2: return dz0  # podwójny podpór (start, zatrzymanie)
         for k in ks:
             if k['on'] <= t <= k['off']:
                 tc = k['off'] - k['on']
@@ -248,16 +249,16 @@ class Chod:
             if self.boczny: sw, lok, odw = 8 * ph, 35, -22
             ob = w['obl' + st].krok(-fl * 0.4 + ph * 3, dt) if w else 0.0
             sz.wzgledny('clavicle_' + st, Q((Y, sg * ob * 0.6)))
-            sz.wzgledny('upperarm_' + st, Q((Y, sg * (52 - odw * 0.6)), (X, sw), (Z, -sg * odw * 0.5)))
-            sz.wzgledny('lowerarm_' + st, Q((X, -lok)))
-            sz.wzgledny('hand_' + st, Q((Z, sg * 6), (X, -8)))
+            sz.reka_fk(st, 52 - odw * 0.25, sw, odw, lok)
         # —— nogi: plan kroków → punkt palców / pięty → kostka; IK z biegunem kolana do przodu (z odchyleniem stopy)
         brak = 0.0; cele = []
         for st in 'lr':
             sx = 1 if st == 'l' else -1
             stan, Gp, u, ka, kb = p.stopa(st, t)
             toe = (R.get('toe', 6 if R['typ'] == 'chod' else 4)) * sx
-            if stan == 'podpor':
+            if stan == 'podpor' and ka.get('prof'):
+                kat = krzywa(ka['prof'], u); wys = 0.0
+            elif stan == 'podpor':
                 if R['typ'] == 'chod': prof = [(0, R['lad']), (0.14, 0), (0.55, 0), (1.0, R['palce'])]
                 elif R['lad'] > 0: prof = [(0, R['lad']), (0.35, R['lad'] * 0.5), (0.6, R['lad'] * 0.9), (1.0, R['palce'])]
                 else: prof = [(0, R['lad']), (0.12, 0), (0.42, 0), (1.0, R['palce'])]
@@ -266,6 +267,7 @@ class Chod:
             elif stan == 'wymach':
                 kat = krzywa([(0, R['palce']), (0.35, R['palce'] * 0.55 if R['typ'] == 'bieg' else 5), (0.75, -12 if R['typ'] == 'chod' else -4), (1.0, R['lad'])], u)
                 H = R['wymach'] * s.get('wymach', 1.0)
+                if ka is not None and kb is not None: H *= min(1.0, (kb['on'] - ka['off']) / 0.36) ** 1.5  # krótki wymach — niżej
                 wys = H * math.sin(math.pi * min(1.0, u ** 0.8))
                 if R['typ'] == 'chod': wys = H * math.sin(math.pi * u) ** 1.5
             else:

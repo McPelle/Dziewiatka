@@ -33,6 +33,7 @@ def arkusze(arm, wyniki, lista, katalog):
         w = wyniki[nazwa]; k = w['obj']; a = bpy.data.actions.get(nazwa)
         if a is None: continue
         arm.animation_data.action = a
+        if hasattr(a, 'slots') and len(a.slots) and getattr(arm.animation_data, 'action_slot', None) is None: arm.animation_data.action_slot = a.slots[0]
         n = len(w['klatki']); ile = 8
         ramki = [round(i * (n - 1) / (ile - 1)) for i in range(ile)]
         plan = getattr(k, 'p', None)

@@ -122,6 +122,22 @@ class Szkielet:
         E2 = self.pozycja('lowerarm_' + st)
         self.celuj('lowerarm_' + st, (S + dh * L) - E2)
 
+    def reka_fk(self, st, abd, sw, tw, el):
+        """Ręka z kątów anatomicznych w układzie klatki piersiowej (spine_03): abd — konwencja klipów gry (52 = wzdłuż ciała,
+        0 = poza A, −40 = poziomo w bok, −130 = w górę), sw — wymach w płaszczyźnie strzałkowej (+ do tyłu), tw — obrót poziomy,
+        el — zgięcie łokcia (0–150°) wokół osi zawiasu prostopadłej do ramienia (przedramię zawsze do przodu/środka, nigdy na zewnątrz)."""
+        sg = 1 if st == 'l' else -1
+        Dc = self.delta('spine_03')
+        fi = math.radians(52 - abd)
+        d0 = Vector((sg * math.sin(fi), 0, -math.cos(fi)))
+        du = Dc @ (Q((X, sw), (Z, sg * tw)) @ d0)
+        f = Dc @ Vector((0, -1, 0)); lat = Dc @ Vector((-1, 0, 0))
+        h = (du.cross(f) + lat * 0.3).normalized()
+        el = max(0.0, min(150.0, el))
+        df = Quaternion(h, math.radians(el)) @ du
+        self.celuj('upperarm_' + st, du)
+        self.celuj('lowerarm_' + st, df)
+
     def celuj(self, n, kier):
         """Minimalny obrót kości tak, by jej oś (głowa→ogon) wskazywała kierunek `kier` (świat)."""
         self.ustaw(n, Quaternion()); R = self.obrotS(n)

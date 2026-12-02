@@ -52,15 +52,16 @@ def plan_zmienny(vfun, T, kad, duty, bias_fun, dmax=0.82, start_stoi=True):
         return {'st': st, 'on': on, 'off': off, 'G': Vector((sx * (szer + 0.004), -0.14 - d * 0.5 + bias_fun(v, on), PODLOGA)), 'pawback': 0.85}
     v0 = max(0.0, vfun(0.0))
     if start_stoi:
-        kont.append({'st': 'l', 'on': -1.0, 'off': 0.26, 'G': Vector((0.129, -0.13 - dS(-1.0, 0.0) * 0, PODLOGA))})
-        kont.append({'st': 'r', 'on': -1.0, 'off': 0.10, 'G': Vector((-0.129, -0.13, PODLOGA))})
+        prof = [(0, 0), (0.75, 0), (1.0, 40)]  # stoi płasko, potem odbicie z palców
+        kont.append({'st': 'l', 'on': -1.0, 'off': 0.26, 'G': Vector((0.129, -0.13, PODLOGA)), 'prof': [(0, 0), (0.8, 0), (1.0, 45)]})
+        kont.append({'st': 'r', 'on': -1.0, 'off': 0.10, 'G': Vector((-0.129, -0.13, PODLOGA)), 'prof': prof})
         t = 0.18; st = 'r'
     else:  # w biegu: wirtualny krok przed początkiem klipu (prawa w powietrzu, lewa w podporze)
         Ts = 60 / kad(v0)
         kl = krok('l', -0.04, v0); kont.append(kl)
         kont.append(krok('r', -0.04 - Ts, v0))
         t = -0.04 + Ts; st = 'r'
-    while t < T + 0.3:
+    while t < T + 0.9:
         v = max(0.0, vfun(t))
         if v < 0.4:  # zatrzymanie: ostatni krok dostawiony obok, obie stopy stoją do końca
             kont.append({'st': st, 'on': t, 'off': T + 5, 'G': Vector(((1 if st == 'l' else -1) * 0.129, -0.13 + bias_fun(0, t) * 0.3, PODLOGA)), 'pawback': 0.5})
@@ -251,8 +252,7 @@ def radosc_samolot(nazwa, styl):
         r = stara(sz, t, dt)
         fi = t / c.T
         for st, sg in (('l', 1), ('r', -1)):
-            sz.wzgledny('upperarm_' + st, Q((Y, sg * -38), (X, -8)))
-            sz.wzgledny('lowerarm_' + st, Q((X, -6)))
+            sz.reka_fk(st, -38, -8, 0, 8)
         przech = 14 * math.sin(2 * math.pi * fi)  # „przechył skrzydeł”
         sz.wzgledny('spine_02', Q((Y, przech * 0.6)))
         return r
