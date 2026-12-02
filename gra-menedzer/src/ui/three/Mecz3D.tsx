@@ -208,11 +208,12 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const szczebel = szczebelPoziomu(s, m.poziom), spoleczni = tylkoSedziaGlowny(s, m.poziom);
     const dlugiSedz = zimno;
     const kS = { koszulka: stroje.sedzia.baza, dodatek: stroje.sedzia.dodatek, wzor: stroje.sedzia.wzor, spodenki: "#111111", getry: "#111111", skarpety: "#111111", dlugiRekaw: dlugiSedz, naszywka: true };
-    const sedzia = stworzPostac({ ...kS, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
+    const idM = `${m.dom.klubId}-${m.gosc.klubId}`; // klucz meczu: obsada sędziowska, służby
+    const sedzia = stworzPostac({ ...kS, osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
     const kDom = barwyKlubu(kd.nazwa), kGosc = barwyKlubu(kg.nazwa);
     const asystenci = spoleczni
-      ? [stworzPostac({ koszulka: kDom[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 11, model: true, cywil: true, lekka: ust.lekka }), stworzPostac({ koszulka: kGosc[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 17, model: true, cywil: true, lekka: ust.lekka })]
-      : [stworzPostac({ ...kS, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
+      ? [stworzPostac({ osoba: `asyst-${m.dom.klubId}`, koszulka: kDom[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 11, model: true, cywil: true, lekka: ust.lekka }), stworzPostac({ osoba: `asyst-${m.gosc.klubId}`, koszulka: kGosc[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 17, model: true, cywil: true, lekka: ust.lekka })]
+      : [stworzPostac({ ...kS, osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
     asystenci.forEach((a, i) => { a.g.position.set(i ? 25 : -25, 0, i ? -SZ / 2 - 1 : SZ / 2 + 1); scena.add(a.g); });
     // chorągiewki asystentów (podnoszone przy spalonym)
     const szachownica = () => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d")!; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? "#e6f52a" : "#ff6a00"; x.fillRect(i * 16, j * 16, 16, 16); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t; };
@@ -242,11 +243,12 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     };
     for (const [zz, sd] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) zz.lawka.slice(0, 7).forEach((id, i) => posadz(postac(id, sd), sd, i));
     const trenerzy = (["dom", "gosc"] as const).map((sd) => {
-      const t = stworzPostac({ koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka });
-      t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; scena.add(t.g); return { t, sd };
+      const kTr = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
+      const t = stworzPostac({ osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka });
+      t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; if (t.rig) t.rig.maniera = true; scena.add(t.g); return { t, sd };
     });
     // sędzia techniczny przy linii środkowej z elektroniczną tablicą (doliczony czas, numery przy zmianach)
-    const techniczny = stworzPostac({ ...kS, nr: 0, seed: 29, model: true, lekka: ust.lekka, dlugiRekaw: true });
+    const techniczny = stworzPostac({ ...kS, osoba: `techniczny-${idM}`, nr: 0, seed: 29, model: true, lekka: ust.lekka, dlugiRekaw: true });
     techniczny.g.position.set(0, 0, SZ / 2 + 1.7); techniczny.g.rotation.y = Math.PI; scena.add(techniczny.g);
     techniczny.g.visible = szczebel === "ekstraklasa" || szczebel === "1liga" || szczebel === "2liga"; // sędzia techniczny tylko w ligach centralnych 1–3 szczebla
     const tabC = document.createElement("canvas"); tabC.width = 256; tabC.height = 128;
@@ -262,7 +264,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     };
     let tabT = 0, tabDolicz = 0;
     // fizjoterapeuta z torbą — wbiega do kontuzjowanego
-    const fizjo = stworzPostac({ koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33, model: true, cywil: true, lekka: ust.lekka });
+    const fizjo = stworzPostac({ osoba: `fizjo-${m.dom.klubId}`, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33, model: true, cywil: true, lekka: ust.lekka });
     const torba = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.18), new THREE.MeshLambertMaterial({ color: 0xc81818 })); wDloni(fizjo, 1, torba, 0.12);
     fizjo.g.visible = false; scena.add(fizjo.g);
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
@@ -273,19 +275,20 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const ileSteward = ust.widzowie <= 0 ? 0 : Math.max(6, Math.min(ust.lekka ? 12 : 30, Math.round(Math.sqrt(plan?.ochroniarze ?? ust.widzowie / 30) * 2.6)));
     const stewardzi: { p: Postac; baza: THREE.Vector3 }[] = [];
     for (let i = 0; i < ileSteward; i++) {
-      const p = stworzPostac({ koszulka: i % 2 ? "#ffd400" : "#ff8a00", spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: "OCHRONA", napisKolor: "#111111" });
+      const p = stworzPostac({ osoba: `steward-${m.dom.klubId}-${i}`, koszulka: i % 2 ? "#ffd400" : "#ff8a00", spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: "OCHRONA", napisKolor: "#111111" });
       const strona = i % 4; let x = 0, z = 0, ry = 0;
       if (strona < 2) { x = -DL / 2 + 6 + ((i >> 2) / Math.max(1, ileSteward / 4)) * (DL - 12); z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
       else { z = -SZ / 2 + 6 + ((i >> 2) / Math.max(1, ileSteward / 4)) * (SZ - 12); x = (strona === 2 ? -1 : 1) * (DL / 2 + 5.5); ry = strona === 2 ? -Math.PI / 2 : Math.PI / 2; }
       p.g.traverse((o) => (o.castShadow = false)); // daleko od kamery — bez przebiegu cieni
+      if (p.rig) { p.rig.maniera = true; if (p.rig.styl?.telefon) { const tel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.012), new THREE.MeshBasicMaterial({ color: 0x111418 })); wDloni(p, 0, tel, 0.06); p.g.userData.telefon = true; } }
       p.g.position.set(x, 0, z); p.g.rotation.y = ry; scena.add(p.g); stewardzi.push({ p, baza: new THREE.Vector3(x, 0, z) });
     }
     const ilePolicji = ust.widzowie <= 0 ? 0 : Math.min(ust.lekka ? 8 : 18, Math.round((plan?.policja ?? (ust.derby ? 60 : ust.widzowie > 1500 ? 8 : 0)) / 5));
     const policja: { p: Postac; baza: THREE.Vector3 }[] = [];
     const mKask = new THREE.MeshLambertMaterial({ color: 0x0f1c38 });
     for (let i = 0; i < ilePolicji; i++) {
-      const p = stworzPostac({ koszulka: "#14264a", spodenki: "#14264a", getry: "#0d0d0d", nr: 0, seed: 500 + i, model: true, cywil: true, lekka: ust.lekka, napis: "POLICJA" });
-      const kask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), mKask); naGlowie(p, kask); p.g.traverse((o) => (o.castShadow = false));
+      const p = stworzPostac({ osoba: `policja-${idM}-${i}`, koszulka: "#14264a", spodenki: "#14264a", getry: "#0d0d0d", nr: 0, seed: 500 + i, model: true, cywil: true, lekka: ust.lekka, napis: "POLICJA" });
+      const kask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), mKask); naGlowie(p, kask); p.g.traverse((o) => (o.castShadow = false)); if (p.rig) p.rig.maniera = !ust.derby;
       const tarcza = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.04), new THREE.MeshLambertMaterial({ color: 0xbfd4ff, transparent: true, opacity: 0.55 })); tarcza.rotation.x = Math.PI / 2; if (ust.derby) wDloni(p, 1, tarcza, 0.05);
       const x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1;
       p.g.position.set(x, 0, z); p.g.rotation.y = Math.PI; scena.add(p.g); policja.push({ p, baza: new THREE.Vector3(x, 0, z) });
@@ -366,10 +369,10 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const megafon = () => { const g = new THREE.Group(); const lej = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide })); lej.rotation.x = Math.PI / 2; lej.position.z = 0.2; g.add(lej); return g; };
     if (!ust.pusto && ust.widzowie > 0 && (m.kultura?.dom.gniazdowy || ust.derby)) {
       const pod = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), new THREE.MeshLambertMaterial({ color: 0x3a3f47 })); pod.position.set(-DL / 2 - 5.2, 0.4, 0); scena.add(pod);
-      const p = stworzPostac({ koszulka: stroje.dom.pole.baza, dodatek: stroje.dom.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 401, model: true, cywil: true, lekka: ust.lekka });
+      const p = stworzPostac({ osoba: `gniazdowy-${m.dom.klubId}`, koszulka: stroje.dom.pole.baza, dodatek: stroje.dom.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 401, model: true, cywil: true, lekka: ust.lekka });
       p.g.position.set(-DL / 2 - 5.2, 0.8, 0); p.g.rotation.y = -Math.PI / 2; const mg = megafon(); mg.rotation.x = Math.PI / 2; wDloni(p, 1, mg, 0.04); scena.add(p.g); gniazdowi.push({ p, baza: p.g.position.clone(), gosc: false });
       if (m.komentarz.some((c) => c.tekst.startsWith("🧱"))) {
-        const q = stworzPostac({ koszulka: stroje.gosc.pole.baza, dodatek: stroje.gosc.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 402, model: true, cywil: true, lekka: ust.lekka });
+        const q = stworzPostac({ osoba: `gniazdowy-${m.gosc.klubId}`, koszulka: stroje.gosc.pole.baza, dodatek: stroje.gosc.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 402, model: true, cywil: true, lekka: ust.lekka });
         q.g.position.set(DL / 2 - 7, 1.6, -SZ / 2 - 6.4); q.g.rotation.y = Math.PI; const mg2 = megafon(); mg2.rotation.x = Math.PI / 2; wDloni(q, 1, mg2, 0.04); scena.add(q.g); gniazdowi.push({ p: q, baza: q.g.position.clone(), gosc: true });
       }
     }
@@ -377,7 +380,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // zamaskowani pirotechnicy: czarne peleryny, kominiarki, race w górze (pokazywani przy każdej pirotechnice)
     const pirotechnicy: { p: Postac; raca: THREE.Mesh }[] = [];
     if (race && !ust.pusto) for (let i = 0; i < (ust.lekka ? 4 : 8); i++) {
-      const p = stworzPostac({ koszulka: "#0d0d0f", spodenki: "#0d0d0f", getry: "#0d0d0f", nr: 0, seed: 700 + i, lysy: true, model: true, cywil: true, lekka: ust.lekka } as any);
+      const p = stworzPostac({ osoba: `piro-${idM}-${i}`, koszulka: "#0d0d0f", spodenki: "#0d0d0f", getry: "#0d0d0f", nr: 0, seed: 700 + i, lysy: true, model: true, cywil: true, lekka: ust.lekka } as any);
       const kaptur = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshLambertMaterial({ color: 0x121214 })); kaptur.position.y = -0.02; kaptur.scale.set(1.05, 1.15, 1.1); naGlowie(p, kaptur);
       const peleryna = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0x18181c, side: THREE.DoubleSide })); peleryna.position.y = 1.35; if (p.rig) { const k = p.rig.korzen.getObjectByName("spine_03"); if (k) { peleryna.position.y = -0.1; k.add(peleryna); } else p.g.add(peleryna); } else { peleryna.position.y = 0.35; p.tulow.add(peleryna); }
       const raca = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), new THREE.MeshBasicMaterial({ color: 0xff2a10 })); wDloni(p, 0, raca, 0.08);
@@ -425,7 +428,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       scena.add(transparent); transT = 25;
     };
     // intruz na murawie (wtargnięcie kibica) — biegnie, stewardzi gonią i wyprowadzają
-    const intruz = stworzPostac({ koszulka: "#7a1f2b", spodenki: "#3a3a3a", getry: "#3a3a3a", nr: 0, seed: 777, model: true, cywil: true, lekka: ust.lekka }); intruz.g.visible = false; scena.add(intruz.g);
+    const intruz = stworzPostac({ osoba: `intruz-${idM}`, koszulka: "#7a1f2b", spodenki: "#3a3a3a", getry: "#3a3a3a", nr: 0, seed: 777, model: true, cywil: true, lekka: ust.lekka }); intruz.g.visible = false; scena.add(intruz.g);
     let intruzT = 0, ostInc = (m.incydenty ?? []).length, interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
     // sektorówka (oprawa) nad trybuną główną — na wyjście drużyn i pierwsze minuty
     // oprawa (każda inna) — sektorówka / kartoniada / folie… nad trybuną gospodarzy; oprawa gości na klatce

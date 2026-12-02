@@ -18,7 +18,7 @@ function teksturaNumeru(nr: number, kolor: string, tlo: string, nazwisko?: strin
 }
 const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; };
 
-export function stworzPostac(o: { skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string }): Postac {
+export function stworzPostac(o: { osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string }): Postac {
   if (o.model) {
     const md = stworzModel({ ...o, skora: o.skora, wlosy: o.siwy ? "#a7a7a2" : o.wlosy });
     if (md) {
@@ -181,13 +181,13 @@ export function minka(p: Postac, emocja: number, t: number, mowi = false) {
 import { domyslneCechy, SKORY, WLOSY as WLOSY_2D } from "../Twarz";
 import type { Zawodnik } from "../../engine/types";
 /** Kolor skóry i włosów 3D zgodny z portretem zawodnika w grze (karnacja wg kraju). */
-export function wyglad3D(z?: Zawodnik): { skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
+export function wyglad3D(z?: Zawodnik): { osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
   if (!z) return {};
   const c = z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj);
   let h = 0; for (const ch of z.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const lysy = c.stylWlosow === 3 || (z.wiek >= 33 && h % 5 === 0); // z wiekiem łysienie i siwizna
   const ix = (x: number | undefined, n: number) => Math.abs(Math.floor(x || 0)) % n; // stare zapisy: ujemne/ułamkowe
-  return { skora: SKORY[ix(c.skora, SKORY.length)], wlosy: WLOSY_2D[ix(c.wlosy, WLOSY_2D.length)], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
+  return { osoba: z.id, skora: SKORY[ix(c.skora, SKORY.length)], wlosy: WLOSY_2D[ix(c.wlosy, WLOSY_2D.length)], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
 }
 
 /** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.
@@ -232,3 +232,14 @@ export function naGlowie(p: Postac, ob: THREE.Object3D) {
   if (k) { ob.position.y += 0.1; k.add(ob); return; }
   ob.position.y += 0.93; p.tulow.add(ob);
 }
+
+/** Styl osoby (postura, mechanika ruchu, maniery) — postać z modelu; proceduralna nie ma. */
+export const stylPostaci = (p: Postac) => p.rig?.styl;
+/** Zgięta ręka: ramię w kierunku `ramie`, przedramię w kierunku `przedr` (układ postaci). Tylko model. */
+export function gestZgiety(p: Postac, reka: 0 | 1, ramie: [number, number, number], przedr: [number, number, number], w = 1) {
+  if (!p.rig) { gest(p, reka, ramie, w); return; }
+  const c = (p.rig.cele ??= {}); const a = new THREE.Vector3(...ramie), b = new THREE.Vector3(...przedr);
+  if (reka === 0) { c.r = a; c.rp = b; c.wr = w; } else { c.l = a; c.lp = b; c.wl = w; }
+}
+/** Pochylenie tułowia na tę klatkę (zmęczenie: ręce na kolanach, poprawianie getrów). */
+export function pochyl(p: Postac, kat: number) { if (p.rig) p.rig.pochylenie = kat; else p.tulow.rotation.x = kat; }

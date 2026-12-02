@@ -420,7 +420,8 @@ export function nadajNumerNowemu(s: StanGry, klub: Klub, z: Zawodnik) {
   for (const id of klub.zawodnicy) if (id !== z.id && s.zawodnicy[id]) uzyte.add(s.zawodnicy[id].numer);
   if (z.numer > 0 && z.numer <= 99 && !uzyte.has(z.numer)) return;
   const pref = NUMERY_POZ[z.poz] ?? [];
-  const n = pref.find((x) => !uzyte.has(x)) ?? Array.from({ length: 98 }, (_, i) => i + 2).find((x) => !uzyte.has(x)) ?? 99;
+  // SIL-068: ostatecznie także „1” dla zawodnika z pola; gdy wszystko zajęte — brak numeru (0) zamiast duplikatu 99
+  const n = pref.find((x) => !uzyte.has(x)) ?? Array.from({ length: 98 }, (_, i) => i + 2).find((x) => !uzyte.has(x)) ?? (uzyte.has(1) ? 0 : 1);
   z.numer = n;
 }
 /** Strażnik numerów: każdy zawodnik kadry ma numer 1–99, bez duplikatów i bez numerów zastrzeżonych (pierwszeństwo

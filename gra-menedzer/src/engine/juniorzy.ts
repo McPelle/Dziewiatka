@@ -6,7 +6,7 @@
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { los, losInt, szansa, wybierz } from "./losuj";
-import { koniecUmowy, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
+import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
 import type { Klub, StanGry, Zawodnik } from "./types";
 
@@ -28,11 +28,9 @@ function poziomAkad(k: Klub): number {
 function wiadomosc(s: StanGry, tekst: string) {
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
 }
+/** SIL-067: numer wg wspólnej logiki (swiat.ts nadajNumerNowemu — numery zastrzeżone, preferencje pozycji, bez duplikatów). */
 function numerWolny(s: StanGry, k: Klub, z: Zawodnik): number {
-  const uzyte = new Set(k.zawodnicy.map((x) => s.zawodnicy[x]?.numer).filter((n) => n && n > 0));
-  let n = z.poz === "BR" ? 1 : 2;
-  while (uzyte.has(n) && n < 99) n++;
-  return n;
+  nadajNumerNowemu(s, k, z); return z.numer;
 }
 
 /** Juniorzy (U-21) Twojej akademii — posortowani wg potencjału. */
@@ -131,9 +129,10 @@ export function wypozyczJuniora(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id];
   if (z.wiek < 16) return "Za młody na wypożyczenie do seniorów (od 16 lat).";
   // Klub docelowy: niższy szczebel z miejscem w kadrze.
-  const cel = Object.values(s.kluby).filter((c) => c.id !== k.id && c.poziom > k.poziom && c.zawodnicy.length < 24)
-    .sort((a, b) => a.poziom - b.poziom)[0]
-    ?? Object.values(s.kluby).filter((c) => c.id !== k.id && c.zawodnicy.length < 24).sort((a, b) => b.poziom - a.poziom)[0];
+  // SIL-066: tylko kluby z symulowanych lig (bez rezerw, drużyn spoza lig, klubów spoza piramidy i wycofanych)
+  const mozna = Object.values(s.kluby).filter((c) => c.id !== k.id && c.zawodnicy.length < 24 && !c.pozaLiga && !c.pozaPiramida && !c.wycofany && !c.rezerwaDla);
+  const cel = mozna.filter((c) => c.poziom > k.poziom).sort((a, b) => a.poziom - b.poziom)[0]
+    ?? mozna.sort((a, b) => b.poziom - a.poziom)[0];
   if (!cel) return "Żaden klub nie szuka teraz wypożyczenia juniora.";
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
   z.juniorMacierzysty = true;
