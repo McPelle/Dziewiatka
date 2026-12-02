@@ -109,7 +109,7 @@ def main():
     ap.add_argument('--ponow', action='store_true', help='spróbuj ponownie klubów oznaczonych jako nieznalezione')
     ap.add_argument('--max-minut', type=float, default=0, help='limit czasu (po nim kończy bieżące kluby i zapisuje)')
     ap.add_argument('--watki', type=int, default=3)
-    ap.add_argument('--zrodlo', choices=['overpass', 'api'], default='overpass')
+    ap.add_argument('--zrodlo', choices=['mieszane', 'overpass', 'api'], default='mieszane', help='mieszane: co trzeci klub z API /map, reszta z Overpass (szybciej, mniej limitów)')
     a = ap.parse_args()
     obiekty = wczytaj(P_OBIEKTY, {}); status = wczytaj(P_STATUS, {})
     kluby = lista_klubow(); nazwy = {k['nazwa'] for k in kluby}
@@ -132,7 +132,8 @@ def main():
     zrobione = [0]
     def praca(k):
         if koniec and time.time() > koniec: return
-        try: st = przetworz_klub(k, obiekty, status, ile[k['miasto']], a.zrodlo, a.odswiez)
+        zr = a.zrodlo if a.zrodlo != 'mieszane' else ('api' if hash(k['nazwa']) % 3 == 0 else 'overpass')
+        try: st = przetworz_klub(k, obiekty, status, ile[k['miasto']], zr, a.odswiez)
         except Exception as e: log('wyjątek', k['nazwa'], str(e)[:120]); st = 'blad'
         with _zapis:
             status[k['nazwa']] = st; zrobione[0] += 1
