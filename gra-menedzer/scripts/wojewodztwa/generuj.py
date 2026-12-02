@@ -219,9 +219,10 @@ def etap_futbolowo(woj, kf, odswiez=False):
     fw = wczytaj_json(P(woj, "futbolowo.json"), {}) if not odswiez else {}
     znane = wczytaj_json(P(woj, "futbolowo_id.json"), {})
     sprawdzone = set(znane.get("_strony", []))
-    klucze = {fid: fb.klucz(k["nazwaZrodlo"]) for fid, k in kl.items()}
+    alias = kf.get("nazwyFutbolowo", {})  # nazwa w tabeli → nazwa na futbolowo (inna nazwa sponsorska/historyczna)
+    klucze = {fid: fb.klucz(alias.get(k["nazwaZrodlo"], k["nazwaZrodlo"])) for fid, k in kl.items()}
     for fid, k in kl.items():
-        if klucze[fid] in znane or fid in fw:
+        if klucze[fid] in znane or fw.get(fid):
             continue
         for sub in fb.subdomeny(k["nazwaZrodlo"], ""):
             if sub in sprawdzone:
@@ -236,7 +237,7 @@ def etap_futbolowo(woj, kf, odswiez=False):
         znane["_strony"] = sorted(sprawdzone)
         zapisz_json(P(woj, "futbolowo_id.json"), znane)
     for fid, k in kl.items():
-        if fid in fw:
+        if fw.get(fid):
             continue
         z = znane.get(klucze[fid])
         if not z:

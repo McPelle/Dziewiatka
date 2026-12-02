@@ -2654,6 +2654,9 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Jurand Lasowice": 50,
   // audyt danych klubów (runda 10 woj.)
   "Olza Pogwizdów": 570,
+  // audyt województw — grudzień 2026 (scripts/audyt-wojewodztw; źródło przy wpisie)
+  "Ajaks Częstochowa": 552, // https://regiowyniki.pl/stadion/Pilka_Nozna/Slaskie/682/informacje/Stadion_Ajaks_Czestochowa/
+  "Naprzód Ostrowy": 300, // https://regiowyniki.pl/stadion/Pilka_Nozna/Slaskie/684/informacje/Stadion_LKS_Naprzod_Ostrowy/
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

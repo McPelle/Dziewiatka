@@ -32,9 +32,10 @@ import { ulepszObraz } from "./jakoscObrazu";
 import { ustawStanStroju } from "./zasoby/tkaniny";
 import { sponsorKoszulki } from "./zasoby/sponsorKlubu";
 import { ustawMurawe } from "./zasoby/murawa";
+import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
 import { naTorze, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type Zagranie } from "./fizykaPilki";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
-import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun } from "./dzwiek";
+import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun } from "../dzwiek/zgodnosc";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot";
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }
@@ -146,14 +147,13 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       const ob = snieg ? new THREE.Points(gm, mat) : new THREE.LineSegments(gm, mat); ob.frustumCulled = false; scena.add(ob);
     }
     // race i dym (derby): świecące punkty nad trybuną + chmura dymu, zapalane na start i po golu gospodarzy
-    let race: THREE.Points | undefined, dym: THREE.Mesh | undefined, raceT = ust.derby ? 8 : 0;
+    let race: THREE.Points | undefined, dym: THREE.Mesh | undefined, raceT = ust.derby ? 8 : 0, racyEf: Race | undefined;
+    /** młyn gospodarzy: trybuna za bramką (x < 0), inaczej trybuna naprzeciw kamery (N), inaczej największa */
+    const obrysMlyna = () => { const o = stad.obrysy ?? []; return o.find((b) => Math.abs(b.srX) > DL / 2 && b.srX < 0) ?? o.find((b) => b.srZ < -SZ / 2) ?? o[0]; };
     if (!ust.pusto && ust.widzowie > 0) {
-      const n = 60, pos = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { pos[i * 3] = -30 + Math.random() * 60; pos[i * 3 + 1] = 3 + Math.random() * 6; pos[i * 3 + 2] = SZ / 2 + 9 + Math.random() * 10; }
-      const gm = new THREE.BufferGeometry(); gm.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      race = new THREE.Points(gm, new THREE.PointsMaterial({ color: 0xff3010, size: 0.9, transparent: true, opacity: 1 })); scena.add(race);
-      dym = new THREE.Mesh(new THREE.SphereGeometry(12, 28, 16), new THREE.MeshBasicMaterial({ color: 0xbfb6b0, transparent: true, opacity: 0.0, depthWrite: false }));
-      dym.scale.set(2.6, 0.7, 0.9); dym.position.set(0, 12, SZ / 2 + 14); scena.add(dym);
+      // race w młynie gospodarzy (na kibicach, nie przed kamerą): miękki migoczący blask, dym z każdej racy, światło (pełna grafika)
+      racyEf = stworzRace(pozycjeRac(60, obrysMlyna(), DL, SZ), ust.lekka); race = racyEf.punkty; scena.add(racyEf.grupa);
+      dym = new THREE.Mesh(new THREE.SphereGeometry(1, 4, 3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })); dym.visible = false; // dym: cząstki w racyEf
     }
     // piłka (zimą pomarańczowa) + cień
     // piłka meczowa wg rozgrywek (oficjalna piłka ligi/pucharu albo gospodarza) — wzór z Blendera przebarwiony shaderem
@@ -1310,7 +1310,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (strumien && armatka) { armatkaT = Math.max(0, armatkaT - dt); strumien.visible = armatkaT > 0; if (armatkaT > 0) { strumien.scale.set(1, 0.9 + Math.random() * 0.2, 1); (armatka.children[armatka.children.length - 2] as THREE.Object3D).rotation.y = Math.sin(czas * 1.5) * 0.3; } }
       if (race && dym) {
         raceT = Math.max(0, raceT - dt);
-        (race.material as THREE.PointsMaterial).opacity = raceT > 0 ? 0.6 + Math.random() * 0.4 : 0;
+        racyEf?.aktualizuj(dt, raceT > 0);
         (dym.material as THREE.MeshBasicMaterial).opacity = Math.max(0, Math.min(0.45, raceT > 0 ? 0.45 : (dym.material as THREE.MeshBasicMaterial).opacity - dt * 0.03));
         dym.position.y = 12 + Math.sin(czas * 0.3) * 1.5;
         if (raceT > 0) emD = Math.max(emD, 0.5);

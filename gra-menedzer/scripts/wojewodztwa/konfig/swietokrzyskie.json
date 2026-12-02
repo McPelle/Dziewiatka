@@ -167,5 +167,8 @@
     "Regulamin rozgrywek ŚZPN 2026/27 (młodzieżowiec, zmiany, limit spoza UE, dokładne spadki) — niedostępny bez obchodzenia Cloudflare; wartości przyjęte i opisane w zpn.zrodlo.",
     "Strona szpnkielce.pl wyświetla wyzwanie anty-botowe — użyto tylko bezpośrednich plików PDF i publicznego API wpisów WordPress.",
     "90minut.pl — brak połączenia z sieci generatora (nieużyte)."
-  ]
+  ],
+  "nazwyFutbolowo": {
+    "Olimpia Pogoń Staszów": "Pogoń Staszów"
+  }
 }

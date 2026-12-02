@@ -207,7 +207,13 @@
   ]
  },
  "9863": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9863",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/6/a58c4363a67352040a09d20410031b4aefa640.png",
+  "kolory": [
+   "#301010",
+   "#309030"
+  ]
  },
  "5204": {
   "status": "nowy",

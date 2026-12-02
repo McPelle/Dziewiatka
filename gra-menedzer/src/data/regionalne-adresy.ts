@@ -19,7 +19,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "AP Merchel Kolbudy": { stadion: "Stadion GOKiR", adres: "Polna 55, Kolbudy" },
   "AP Olimpia Grudziądz": { stadion: "Boisko GKS Olimpia", adres: "Słowackiego 12, Grudziądz" },
   "AP Przywidz": { stadion: "GTS Przywidz stadion" },
-  "AP Szczecinek": { adres: "Piłsudskiego 3, 78-400 Szczecinek" },
+  "AP Szczecinek": { stadion: "Stadion Miejski im. Czesława Lisa", adres: "Piłsudskiego 3, 78-400 Szczecinek" }, // stadion: https://regiowyniki.pl/mecz/304203/Pilka_Nozna/Zachodniopomorskie/Klasa_B/
   "Agricola Klimontów": { stadion: "Boisko Klimontów", adres: "Klimontów 180" },
   "Ajax Leśniewo": { stadion: "Boisko piłkarskie", adres: "Kamienna 1, Leśniewo" },
   "Amator II Kiełpino": { stadion: "Boisko KS Amator", adres: "Długa 78a, Kiełpino" },
@@ -29,12 +29,12 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Arka Babice": { stadion: "Boisko Arka Babice", adres: "Zakopiańska 23, Babice" },
   "Arka Prusewo": { stadion: "Stadion \"Wembley\" Prusewo", adres: "Słoneczna 12, Prusewo" },
   "Arkadia Malechowo": { stadion: "Boisko KS Arkadia", adres: "Malechowo 65B" },
-  "Astra Ustronie Morskie": { adres: "ul. Wojska Polskiego (adres klubu wg 90minut; brak nr), 78-111 Ustronie Morskie" },
+  "Astra Ustronie Morskie": { stadion: "Stadion NKS Astra", adres: "ul. Wojska Polskiego (adres klubu wg 90minut; brak nr), 78-111 Ustronie Morskie" }, // stadion: https://regiowyniki.pl/mecz/303534/Pilka_Nozna/Zachodniopomorskie/4_Liga/
   "Ava Grądy": { stadion: "Boisko piłkarskie", adres: "Grądy 99" },
   "Babia Góra Lipnica Wielka": { stadion: "Stadion KS Babia Góra", adres: "Lipnica Wielka 560A" },
   "Babia Góra Sucha Beskidzka": { stadion: "Stadion MKS Babia Góra Sucha Beskidzka", adres: "Adama Mickiewicza 9, Sucha Beskidzka" },
   "Barca Bolszewo": { stadion: "Boisko GKP Barca", adres: "Leśna 35, Bolszewo" },
-  "Barciczanka Barcice": { adres: "Barcice Dolne 29, 33-342 Barcice" },
+  "Barciczanka Barcice": { stadion: "Stadion LKS Barciczanka", adres: "Barcice Dolne 29, 33-342 Barcice" }, // stadion: https://regiowyniki.pl/mecz/290706/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Barton Barcino": { stadion: "Stadion Bartonu Barcino" },
   "Bałtyk Gostyń": { stadion: "Boisko LKS Bałtyk", adres: "Gostyń 82c/2, 72-405 Świerzno" },
   "Bałtyk II Gdynia": { stadion: "Narodowy Stadion Rugby", adres: "ul. Kazimierza Górskiego 10, 81-538 Gdynia" },
@@ -77,7 +77,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Błękitni Podwiesk": { stadion: "Błękitni Podwiesk Stadion" },
   "Błękitni Pomierzyn": { stadion: "Boisko sportowe Pomierzyn", adres: "DW175, 78-540 Pomierzyn" },
   "Błękitni Stary Jarosław": { stadion: "Boisko piłkarskie Błękitni Stary Jarosław", adres: "Stary Jarosław 71, 76-150" },
-  "Błękitni Trzygłów": { adres: "Trzygłów 51b/1, 72-300 Trzygłów (poczta Gryfice)" },
+  "Błękitni Trzygłów": { stadion: "Boisko LZS Błękitni", adres: "Trzygłów 51b/1, 72-300 Trzygłów (poczta Gryfice)" }, // stadion: https://regiowyniki.pl/mecz/305177/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Calisia Kalisz Pomorski": { stadion: "Stadion Miejski" },
   "Cartusia II Kartuzy": { stadion: "Stadion Miejski w Kartuzach", adres: "ul. 3 Maja 39, 83-300 Kartuzy" },
   "Ceramik Łubiana": { stadion: "Boisko sportowe Ceramik Łubiana", adres: "ul. Szkolna, 83-407 Łubiana" },
@@ -89,7 +89,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Chrobry Drzonowo": { stadion: "Boisko Gminne" },
   "Chrobry Lisie Pole": { stadion: "Stadion UKS Chrobry", adres: "Lisie Pole 14, 74-506" },
   "Cis Cekcyn": { stadion: "Kompleks Boisk Sportowych", adres: "Sportowa 1, Cekcyn" },
-  "Ciężkowianka Jaworzno": { adres: "Ciężkowicka 68, 43-600 Jaworzno" },
+  "Ciężkowianka Jaworzno": { stadion: "Boisko LKS Ciężkowianka", adres: "Ciężkowicka 68, 43-600 Jaworzno" }, // stadion: https://regiowyniki.pl/mecz/300324/Pilka_Nozna/Malopolskie/Klasa_A/
   "Clavia Świątniki Górne": { stadion: "Klub Sportowy „Clavia” Świątniki Górne", adres: "Sportowa 52, Świątniki Górne" },
   "Clepardia Kraków": { stadion: "Stadion piłkarski KS Clepardia", adres: "ul. Fieldorfa Nila 5, 31-209 Kraków" },
   "Cobra Wężerów": { stadion: "Boisko Wężerów", adres: "Wężerów 78, 32-090 Słomniki" },
@@ -99,7 +99,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Cyrhla Krzczonów": { stadion: "Boisko imienia Filipa Spyrki w Krzczonowie", adres: "Krzczonów 349" },
   "Czapla Czaple Małe": { stadion: "Stadion Sportowy w Czaplach Małych", adres: "Czaple Małe 61, 32-075 Gołcza" },
   "Czapla Czaplinek": { stadion: "Stadion Miejski", adres: "Parkowa 2, Czaplinek" },
-  "Czarni Czarny Dunajec": { adres: "Targowa 36, 34-470 Czarny Dunajec" },
+  "Czarni Czarny Dunajec": { stadion: "Stadion Wisła Czarny Dunajec", adres: "Targowa 36, 34-470 Czarny Dunajec" }, // stadion: https://regiowyniki.pl/mecz/300486/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Czarni Czarnówko": { stadion: "Boisko Piłkarskie w Czarnówku", adres: "Czarnówko, 74-120 Widuchowa" },
   "Czarni Grzegorzowice": { stadion: "Gminne Boisko Sportowe w Biskupicach", adres: "Grzegorzowice 31, 32-095 Iwanowice Włościańskie" },
   "Czarni II Lubanowo": { stadion: "Boisko KS Czarni", adres: "Lubanowo, 74-111" },
@@ -111,7 +111,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Czarni Marianowo": { stadion: "Boisko LKS Czarni", adres: "Jeziorna 16/1, 73-121 Marianowo" },
   "Czarni Piece": { stadion: "Boisko sportowe w Piecach", adres: "Wschodnia 10, Piece" },
   "Czarni Połaniec": { adres: "Sportowa 1, 28-230 Połaniec" },
-  "Czarni Przemysław": { adres: "Przemysław 52, 82-103" },
+  "Czarni Przemysław": { stadion: "Boisko Czarni", adres: "Przemysław 52, 82-103" }, // stadion: https://regiowyniki.pl/mecz/305503/Pilka_Nozna/Pomorskie/Klasa_A/
   "Czarni Smęgorzów": { stadion: "Stadion Czarni Smęgorzów", adres: "Smęgorzów 13" },
   "Czarni Szczecin": { stadion: "Stadion na", adres: "ul. Hoża 6 Szczecin" },
   "Czarni Wierzchosławice": { stadion: "Stadion w Wierzchosławicach", adres: "55, Wierzchosławice" },
@@ -132,10 +132,10 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Drwęca Golub-Dobrzyń": { stadion: "Stadion MKS Drwęca", adres: "Sportowa 8, Golub-Dobrzyń" },
   "Drzewiarz Krosino": { stadion: "Boisko LZS Drzewiarz", adres: "Długa 1, Krosino" },
   "Drzewiarz Świerczyna": { stadion: "Stadion Leśny w Świerczynie" },
-  "Dunajec Konary": { adres: "Błonia 2, 33-240 Żabno" },
-  "Dunajec Nowy Sącz": { adres: "Kościuszki 1, 33-300 Nowy Sącz" },
+  "Dunajec Konary": { stadion: "Boisko piłkarskie", adres: "Błonia 2, 33-240 Żabno" }, // stadion: https://regiowyniki.pl/mecz/299400/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Dunajec Nowy Sącz": { stadion: "Boisko PWSZ", adres: "Kościuszki 1, 33-300 Nowy Sącz" }, // stadion: https://regiowyniki.pl/mecz/300701/Pilka_Nozna/Malopolskie/5_Liga/
   "Dunajec Ujście Jezuickie": { stadion: "Boisko sportowe Dunajec Ujście Jezuickie", adres: "Ujście Jezuickie 1" },
-  "Dunajec Zakliczyn": { adres: "Kamieniec 17, 32-840 Zakliczyn" },
+  "Dunajec Zakliczyn": { stadion: "Kompleks Sportowo-Rekreacyjny Kamieniec", adres: "Kamieniec 17, 32-840 Zakliczyn" }, // stadion: https://regiowyniki.pl/mecz/300181/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Dunajec Zbylitowska Góra": { stadion: "Stadion LKS Dunajec", adres: "Sportowa 1, Zbylitowska Góra" },
   "Dziecanovia Dziekanowice": { stadion: "Stadion LKS Dziecanovia", adres: "Rudnik 1, Dziekanowice" },
   "Dąb Barcin": { stadion: "Stadion Miejski", adres: "Jakuba Wojciechowskiego 10, Barcin" },
@@ -184,13 +184,13 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "GKS Straszewo": { stadion: "GKS Straszewo", adres: "Straszewo 68a, Straszewo" },
   "GKS Waganiec": { stadion: "Stadion Gminny", adres: "Zbrachlin 66, Waganiec" },
   "GKS Wierzchosławice": { stadion: "Stadion Sportowy w Wierzchosławicach", adres: "Wierzchosławice 348a" },
-  "GKS Żukowo": { adres: "ul. 3 Maja 9B, 83-330 Żukowo" },
+  "GKS Żukowo": { stadion: "Stadion w Żukowie", adres: "ul. 3 Maja 9B, 83-330 Żukowo" }, // stadion: https://regiowyniki.pl/mecz/303724/Pilka_Nozna/Pomorskie/Klasa_B/
   "GLKS Dobrcz": { stadion: "Boisko sportowe (Dobrcz)", adres: "Długa 33, 86-022 Dobrcz" },
   "GLKS Gromnik": { stadion: "Boisko GKS Gromnik", adres: "Sportowa 2, Gromnik" },
   "GLKS Różyny": { stadion: "Boisko GLKS Różyny" },
   "GLZS Sadki": { stadion: "Boisko GLZS Sadki", adres: "Strażacka 11, Sadki" },
   "GTS Czarna Dąbrówka": { stadion: "Stadion \"Przy Słupskiej", adres: "Słupska 26, Czarna Dąbrówka" },
-  "GTS Juszkowo": { adres: "Raduńska 54, 83-000 Pruszcz Gdański" },
+  "GTS Juszkowo": { stadion: "Boisko im. Marcina Gortata Goszyn", adres: "Raduńska 54, 83-000 Pruszcz Gdański" }, // stadion: https://regiowyniki.pl/mecz/302771/Pilka_Nozna/Pomorskie/Klasa_B/
   "GTS Rotmanka": { stadion: "Boisko do piłki nożnej Rotmanka", adres: "Sportowa 1, Rotmanka" },
   "Galicja Nowy Sącz": { stadion: "Boisko Sportowe KS Galicja Nowy Sącz", adres: "Tarnowska 155, Nowy Sącz" },
   "Galicja Raciborowice": { stadion: "Stadion LKS Galicja Raciborowice", adres: "Jana Długosza 56, Raciborowice" },
@@ -233,12 +233,12 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Gwiazda Starogród": { stadion: "Stadion Gwiazdy Tartak Starogród", adres: "34, Starogród" },
   "Gwiazda Sypniewo": { stadion: "Boisko piłkarskie w Sypniewie", adres: "Dworcowa 1, Sypniewo" },
   "Gwiazda Ściejowice": { stadion: "Boisko LKS Gwiazda", adres: "Ściejowice 260" },
-  "Gwiazda Żalęcino": { adres: "Żalęcino 32/5, 73-115 Dolice" },
+  "Gwiazda Żalęcino": { stadion: "Boisko KS Gwiazda", adres: "Żalęcino 32/5, 73-115 Dolice" }, // stadion: https://regiowyniki.pl/mecz/300931/Pilka_Nozna/Zachodniopomorskie/Klasa_B/
   "Górka Szczereż": { stadion: "Stadion LKS Górka Szczereż" },
-  "Górki Myślenice": { adres: "3-go Maja 102C, 32-400 Myślenice" },
+  "Górki Myślenice": { stadion: "Boisko sportowe w Myślenicach", adres: "3-go Maja 102C, 32-400 Myślenice" }, // stadion: https://regiowyniki.pl/mecz/298712/Pilka_Nozna/Malopolskie/Klasa_A/
   "Górnik Siedlec": { stadion: "Estadio la Siedlec", adres: "Siedlec 47" },
   "Górnik Wieliczka": { stadion: "Stadion Górnika Wieliczka", adres: "ul. Daniłowicza 6, 32-020 Wieliczka" },
-  "Górzanka Nawojowa Góra": { adres: "Nawojowa Góra, 32-065 Krzeszowice" },
+  "Górzanka Nawojowa Góra": { stadion: "Boisko sportowe LKS Górzanka Nawojowa Góra", adres: "Nawojowa Góra, 32-065 Krzeszowice" }, // stadion: https://regiowyniki.pl/mecz/302303/Pilka_Nozna/Malopolskie/Klasa_B/
   "Głaz Tychowo": { stadion: "Stadion Gminny", adres: "Leśna 21 (adres klubu), 78-220 Tychowo" },
   "Halniak Maków Podhalański": { stadion: "Stadion Miejski MKS Halniak", adres: "Sportowa 2, Maków Podhalański" },
   "Halniak Targanice": { stadion: "Boisko Sportowe Halniak", adres: "Floriańska 2, Targanice" },
@@ -265,7 +265,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Ina Recz": { stadion: "Stadion Miejski - Recz", adres: "Promenada 4a, Recz" },
   "Ina Stradzewo": { stadion: "Boisko w Stradzewie" },
   "Iskierka II Szczecin": { adres: "stadion przy ul. Topolowej (dz. Śmierdnica); biuro ul. Nauczycielska 30, 70-892 Szczecin-Śmierdnica" },
-  "Iskierka Szczecin": { adres: "stadion przy ul. Topolowej (dz. Śmierdnica); biuro ul. Nauczycielska 30, 70-892 Szczecin-Śmierdnica" },
+  "Iskierka Szczecin": { stadion: "Obiekt Sportowy Jezierzyce", adres: "stadion przy ul. Topolowej (dz. Śmierdnica); biuro ul. Nauczycielska 30, 70-892 Szczecin-Śmierdnica" }, // stadion: https://regiowyniki.pl/mecz/303456/Pilka_Nozna/Zachodniopomorskie/4_Liga/
   "Iskra Banie": { stadion: "Stadion BKP Iskra", adres: "Sportowa 1a, 74-110 Banie" },
   "Iskra Białogard": { stadion: "Stadion Miejski", adres: "Moniuszki 49, Białogard" },
   "Iskra Brzączowice": { stadion: "Boisko imienia Filipa Spyrki", adres: "Brzączowice 419" },
@@ -289,13 +289,13 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Jantar Siemyśl": { stadion: "Boisko KS Jantar", adres: "Sportowa 2, 78-123 Siemyśl" },
   "Jantaria Pobłocie": { stadion: "Boisko KS Jantaria", adres: "Pobłocie 31, Pobłocie" },
   "Jastrząb Domatowo": { stadion: "Boisko piłkarskie", adres: "Strażacka 1, Domatowo" },
-  "Jastrząb Łosośnica": { adres: "Łosośnica 29, 72-315 Resko" },
+  "Jastrząb Łosośnica": { stadion: "Boisko LKS Jastrząb", adres: "Łosośnica 29, 72-315 Resko" }, // stadion: https://regiowyniki.pl/mecz/300220/Pilka_Nozna/Zachodniopomorskie/Klasa_B/
   "Jastrzębiec Książ Wielki": { stadion: "Stadion Piłkarski Klubu SKS Jastrzębiec Książ Wielki", adres: "Książ Wielki 17" },
   "Jawor Jawornik": { stadion: "Boisko LKS Jawor", adres: "Jawornik, 32-400 Myślenice" },
   "Jedność Przewłoki": { stadion: "Boisko piłkarskie", adres: "Przewłoki, 73-116" },
-  "Jedność Tuczno": { adres: "Wolności, 78-640 Tuczno" },
+  "Jedność Tuczno": { stadion: "Boisko piłkarskie", adres: "Wolności, 78-640 Tuczno" }, // stadion: https://regiowyniki.pl/mecz/302009/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Jeziorak II Szczecin": { adres: "Produkcyjna 25/10 (dz. Załom), 70-895 Szczecin" },
-  "Jeziorak Szczecin": { adres: "Produkcyjna 25/10 (adres klubu wg 90minut; dz. Załom), 70-895 Szczecin" },
+  "Jeziorak Szczecin": { stadion: "Obiekt Sportowy Szczecin-Załom", adres: "Produkcyjna 25/10 (adres klubu wg 90minut; dz. Załom), 70-895 Szczecin" }, // stadion: https://regiowyniki.pl/mecz/303861/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Jeziorak Zbiczno": { stadion: "Boisko sportowe", adres: "Szosa Brodnicka 77, Zbiczno" },
   "Jordan Jordanów": { stadion: "Stadion Miejski", adres: "Kolejowa 79, Jordanów" },
   "Jordan Sum II Zakliczyn": { stadion: "Boisko KS Jordan", adres: "Podlesie 63, Zakliczyn" },
@@ -320,10 +320,10 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "KS Ropa": { stadion: "Stadion Ropa", adres: "Ropa 780" },
   "KS Skorzewo": { stadion: "Boisko KS Skorzewo", adres: "Fr. Peplińskiego 21, Skorzewo" },
   "KS Sulmin": { stadion: "Boisko w Sulminie", adres: "Św. Floriana 16, Sulmin" },
-  "KS Wołczkowo-Bezrzecze": { adres: "Lipowa 13, 72-003 Wołczkowo (gm. Dobra)" },
+  "KS Wołczkowo-Bezrzecze": { stadion: "Boisko w Wołczkowie", adres: "Lipowa 13, 72-003 Wołczkowo (gm. Dobra)" }, // stadion: https://regiowyniki.pl/mecz/304006/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "KS Wójcina": { stadion: "Boisko piłkarskie LZS Wójcina" },
   "KS Włynkówko": { stadion: "Stadion Piłkarski" },
-  "KS Zakopane": { adres: "Orkana 2, 34-500 Zakopane" },
+  "KS Zakopane": { stadion: "Stadion COS", adres: "Orkana 2, 34-500 Zakopane" }, // stadion: https://regiowyniki.pl/mecz/302197/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "KS Zaleskie": { stadion: "Boisko Piłkarskie" },
   "KS Żalno": { stadion: "Boisko Żalno", adres: "Sportowa 1, Żalno" },
   "Kalwarianka II Kalwaria Zebrzydowska": { stadion: "Stadion MKS Kalwarianka", adres: "Mickiewicza 16, Kalwaria Zebrzydowska" },
@@ -336,13 +336,13 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Kaszubia Studzienice": { stadion: "Stadion KS Kaszubia", adres: "Brzozowa 5, Studzienice" },
   "Kikolanka-Ogończyk Kikół": { stadion: "Stadion Sportowy Kikół", adres: "Kasztelańska 1, Kikół" },
   "Klon Krzymów": { stadion: "Boisko sportowe w Krzymowie", adres: "Nawodna, 74-506 Krzymów" },
-  "Klon Krzęcin": { adres: "Jeziorna 5 (nowszy; starszy: Tylna 7), 73-231 Krzęcin" },
+  "Klon Krzęcin": { stadion: "Stadion w Krzęcinie", adres: "Jeziorna 5 (nowszy; starszy: Tylna 7), 73-231 Krzęcin" }, // stadion: https://regiowyniki.pl/mecz/305337/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Kluczevia II Stargard": { stadion: "Stadion ZKS Kluczevia", adres: "stadion ul. Niemcewicza; klub ul. Broniewskiego 23, 73-102 Stargard" },
   "Kolejarz II Chojnice": { stadion: "Stadion Miejski „Kolejarz”", adres: "ul. Lichnowska 1, Chojnice" },
   "Kolorowi Krusza Zamkowa": { stadion: "Boisko sportowe w Kruszy Zamkowej", adres: "Gruszczyńskiego 2/32, 88-100 Inowrocław" },
   "Koral Mostkowo": { stadion: "Boisko KS Koral Mostkowo", adres: "Mostkowo 37b" },
   "Korona Brzeźnica": { stadion: "Boisko piłkarskie", adres: "Kościelna 10, Brzeźnica" },
-  "Korona Cedry Małe": { adres: "Żuławska 51, 83-020 Cedry Wielkie" },
+  "Korona Cedry Małe": { stadion: "Boisko piłkarskie Cedry Wielkie", adres: "Żuławska 51, 83-020 Cedry Wielkie" }, // stadion: https://regiowyniki.pl/mecz/304325/Pilka_Nozna/Pomorskie/Klasa_A/
   "Korona Człopa": { stadion: "Stadion Miejski", adres: "Strzelecka 2, Człopa" },
   "Korona II Kielce": { adres: "ul. Ściegiennego 8, 25-033 Kielce" },
   "Korona Lgota": { stadion: "Boisko sportowe Lgota", adres: "Sportowa, 32-543 Myślachowice Lgota" },
@@ -354,7 +354,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Kotwica II Kołobrzeg": { stadion: "Miejski Stadion Piłkarski im. Sebastiana Karpiniuka", adres: "ul. Śliwińskiego 10, 78-100 Kołobrzeg" },
   "Krajna Sępólno Krajeńskie": { stadion: "Stadion MLKS Krajna", adres: "Chojnicka 19, Sępólno Krajeńskie" },
   "Krokus II Przyszowa": { adres: "Przyszowa 25, 34-604 Przyszowa" },
-  "Krokus Przyszowa": { adres: "Przyszowa 25, 34-604 Przyszowa" },
+  "Krokus Przyszowa": { stadion: "Stadion w Świdniku", adres: "Przyszowa 25, 34-604 Przyszowa" }, // stadion: https://regiowyniki.pl/mecz/297342/Pilka_Nozna/Malopolskie/Klasa_A/
   "Królovia Królowa Górna": { stadion: "Boisko piłkarskie Lks Królovia Królowa Górna", adres: "Królowa Górna 22" },
   "Kujawiak Kowal": { stadion: "Stadion Miejski im. Kazimierza Górskiego", adres: "Dobiegniewska 16, Kowal" },
   "Kujawiak Kruszyn": { stadion: "Stadion LZS Kujawiak", adres: "Sportowa 4, Kruszyn" },
@@ -369,20 +369,20 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Kłos Słupiec": { stadion: "Stadion piłkarski KŁOS Słupiec", adres: "Słupiec 24" },
   "LKP Nowa Karczma": { adres: "ul. Gdańska 6, 83-404 Nowa Karczma" },
   "LKS Bobrek": { stadion: "Stadion LKS Bobrek", adres: "Jarzębinowa 2, Bobrek" },
-  "LKS Bystra": { adres: "Bystra 150, 38-300 Gorlice" },
+  "LKS Bystra": { stadion: "Boisko sportowe", adres: "Bystra 150, 38-300 Gorlice" }, // stadion: https://regiowyniki.pl/mecz/295558/Pilka_Nozna/Malopolskie/Klasa_A/
   "LKS Dąbrowa Chełmińska": { stadion: "Stadion LKS Dąbrowa Chełmińska", adres: "Sportowa 1, Dąbrowa Chełmińska" },
   "LKS Gorzów": { stadion: "Stadion LKS Gorzów", adres: "Sportowa 2, Gorzów" },
   "LKS Jodłownik": { stadion: "Boisko sportowe", adres: "Jodłownik 126" },
   "LKS Kobylanka": { stadion: "Boisko LKS Kobylanka", adres: "Kobylanka 413" },
   "LKS Mogilany": { stadion: "Boisko LKS Mogilany", adres: "Sportowa 31, Mogilany" },
   "LKS Mordarka": { stadion: "Stadion LKS Mordarka", adres: "Mordarka 145, 34-600 Mordarka" },
-  "LKS Niedźwiedź": { adres: "Niedźwiedź 3, 32-090 Słomniki" },
-  "LKS Nowa Jastrząbka": { adres: "Nowa Jastrząbka 33a, 33-151 Nowa Jastrząbka" },
+  "LKS Niedźwiedź": { stadion: "Stadion LKS Niedźwiedź", adres: "Niedźwiedź 3, 32-090 Słomniki" }, // stadion: https://regiowyniki.pl/mecz/298582/Pilka_Nozna/Malopolskie/Liga_okregowa/
+  "LKS Nowa Jastrząbka": { stadion: "Stadion KS Nowa Jastrząbka", adres: "Nowa Jastrząbka 33a, 33-151 Nowa Jastrząbka" }, // stadion: https://regiowyniki.pl/mecz/303631/Pilka_Nozna/Malopolskie/5_Liga/
   "LKS Polanowice": { stadion: "Boisko LKS Polanowice", adres: "Polanowice 126/2, 32-090 Słomniki" },
   "LKS Poręba Wielka": { stadion: "Stadion LKS Poręba", adres: "Wykręt 1, Poręba Wielka" },
   "LKS Rajsko": { stadion: "Stadion LKS Rajsko", adres: "Szeroka 13, Rajsko" },
   "LKS Rupniów": { stadion: "Stadion Sportowy Rupniów", adres: "Rupniów 247" },
-  "LKS Rybie": { adres: "Stare Rybie 11, 34-652 Nowe Rybie" },
+  "LKS Rybie": { stadion: "Stadion im. Romana Szumilasa", adres: "Stare Rybie 11, 34-652 Nowe Rybie" }, // stadion: https://regiowyniki.pl/mecz/295119/Pilka_Nozna/Malopolskie/Klasa_B/
   "LKS Szaflary": { stadion: "Stadion LKS Szaflary", adres: "Suskiego 164b, Szaflary" },
   "LKS Szymbark": { stadion: "Stadion Piłkarski W Szymbarku-im. Kazimierza Szury", adres: "Szymbark 703" },
   "LKS Uście Gorlickie": { stadion: "Boisko LKS Uście Gorlickie", adres: "Uście Gorlickie 296" },
@@ -432,17 +432,17 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "MGKS Lubraniec": { stadion: "Stadion Sportowy MGKS Lubraniec", adres: "Sportowa 8, Lubraniec" },
   "MKP Szlachta": { stadion: "Stadion Gminny Im. Włodzimierza Kuchty W Szlachcie", adres: "Boczna 5, 83-243 Szlachta" },
   "MKS Debrzno": { stadion: "Stadion Miejski", adres: "ul. Traugutta 2, 77-310 Debrzno" },
-  "MKS Fablok Chrzanów": { adres: "ul. Szpitalna 78a, 32-500 Chrzanów" },
+  "MKS Fablok Chrzanów": { stadion: "Boisko MKS Fablok", adres: "ul. Szpitalna 78a, 32-500 Chrzanów" }, // stadion: https://regiowyniki.pl/mecz/298616/Pilka_Nozna/Malopolskie/Klasa_A/
   "MKS II Trzebinia": { stadion: "Stadion MKS Trzebinia", adres: "ulica Kościuszki 33, 32-540 Trzebinia" },
   "MKS II Władysławowo": { stadion: "Stadion Miejski, ul. Żwirowa, 84-120 Władysławowo" },
   "MKS Libiąż": { stadion: "Stadion Miejski", adres: "Piłsudskiego 10, Libiąż" },
   "MZKS Alwernia": { stadion: "Stadion Miejski", adres: "Zygmunta Zięby 1, Alwernia" },
   "MZKS II Alwernia": { stadion: "Stadion Miejski", adres: "Zygmunta Zięby 1, Alwernia" },
-  "Macierz Lipnica Murowana": { adres: "Lipnica Dolna 276, 32-724 Lipnica Murowana" },
+  "Macierz Lipnica Murowana": { stadion: "Boisko LKS Macierz", adres: "Lipnica Dolna 276, 32-724 Lipnica Murowana" }, // stadion: https://regiowyniki.pl/mecz/299287/Pilka_Nozna/Malopolskie/Klasa_A/
   "Masovia Maszewo": { stadion: "Stadion Miejski", adres: "Sportowa 10, Maszewo" },
-  "Maszycanka Maszyce": { adres: "Maszyce 22, 32-077 Smardzowice" },
+  "Maszycanka Maszyce": { stadion: "LKS Maszycanka Maszyce", adres: "Maszyce 22, 32-077 Smardzowice" }, // stadion: https://regiowyniki.pl/mecz/300571/Pilka_Nozna/Malopolskie/Klasa_B/
   "Mechanik Bobolice": { stadion: "Stadion Miejski w Bobolicach", adres: "ul. Mickiewicza 20, 76-020 Bobolice" },
-  "Mechanik Warnice": { adres: "Warnice 66, 74-201" },
+  "Mechanik Warnice": { stadion: "Boisko GLKS Mechanik", adres: "Warnice 66, 74-201" }, // stadion: https://regiowyniki.pl/mecz/303287/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Meteor Pinczyn": { stadion: "Boisko KS Meteor", adres: "Semlińska 17, Pinczyn" },
   "Mewa Resko": { stadion: "Stadion Miejski", adres: "aleja Wolności 4b, Resko" },
   "Michałowianka II Michałowice": { stadion: "KS Michałowianka" },
@@ -450,7 +450,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Mierzynianka Mierzyn": { stadion: "Boisko GKS Mierzynianka", adres: "Długa 20c, Mierzyn" },
   "Mieszko Mieszkowice": { stadion: "Stadion Piłkarski", adres: "Janusza Kusocińskiego 1, Mieszkowice" },
   "Mikrus Szadłowice": { stadion: "Boisko piłkarskie", adres: "8, Szadłowice" },
-  "Milenium Radziemice": { adres: "Radziemice 74, 32-107 Radziemice" },
+  "Milenium Radziemice": { stadion: "Boisko Wężerów", adres: "Radziemice 74, 32-107 Radziemice" }, // stadion: https://regiowyniki.pl/mecz/304243/Pilka_Nozna/Malopolskie/Klasa_B/
   "Mirstal Mirosławiec": { stadion: "Stadion KS Mirstal", adres: "Parkowa 8, Mirosławiec" },
   "Moravia Morawica": { stadion: "Stadion Gminny", adres: "Kielecka 38, 26-026 Morawica" },
   "Morzycko II Moryń": { stadion: "Stadion Miejski", adres: "Odrzańska 2f, Moryń" },
@@ -473,17 +473,17 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Niegoszowianka Niegoszowice": { stadion: "Stadion LKS \"Niegoszowianka\"", adres: "Kochanów 60, Niegoszowice" },
   "Nieszkowianka Nieszkowice Małe": { stadion: "Boisko piłkarskie", adres: "Nieszkowice Małe 85" },
   "Niwa Nowa Wieś": { stadion: "Stadion LKS Niwa", adres: "Św. Floriana 68, Nowa Wieś" },
-  "Nogat Malbork": { adres: "Kasprowicza 3A/1, 82-200 Malbork" },
+  "Nogat Malbork": { stadion: "Stadion Miejski w Malborku", adres: "Kasprowicza 3A/1, 82-200 Malbork" }, // stadion: https://regiowyniki.pl/mecz/305240/Pilka_Nozna/Pomorskie/Klasa_B/
   "Noteć Czarnków": { stadion: "Stadion OSiR w Czarnkowie (Stadion Noteci)", adres: "ul. Nowa 8, 64-700 Czarnków" },
   "Noteć Gębice": { stadion: "Stadion KS Noteć", adres: "Wolności 19, Gębice" },
-  "Noteć Inowrocław": { adres: "Rakowicza 93, 88-101 Inowrocław" },
+  "Noteć Inowrocław": { stadion: "Stadion Miejski III", adres: "Rakowicza 93, 88-101 Inowrocław" }, // stadion: https://regiowyniki.pl/mecz/305243/Pilka_Nozna/Kujawsko-Pomorskie/Klasa_B/
   "Noteć Łabiszyn": { stadion: "Stadion Miejski", adres: "Żnińska, 89-210 Łabiszyn" },
   "Novi Narama": { stadion: "Boisko w Naramie" },
   "Novi/Rzezawianka Rzezawa": { stadion: "Stadion GOSiR", adres: "Wiśniowa 68, Rzezawa" },
   "Nowi Nowa Cerkiew": { stadion: "Boisko sportowe Nowi Nowa Cerkiew", adres: "18 Pułku Ułanów Pomorskich 7, Nowa Cerkiew" },
   "Odra Chojna": { stadion: "Stadion Miejski Chojna", adres: "ul. Wojska Polskiego 16, 74-500 Chojna" },
   "Odra II Chojna": { stadion: "Stadion Miejski Chojna", adres: "ul. Wojska Polskiego 16, 74-500 Chojna" },
-  "Odrzanka Radziszewo": { adres: "Sportowa 1, 74-107 Radziszewo (gm. Gryfino, poczta Daleszewo)" },
+  "Odrzanka Radziszewo": { stadion: "Stadion LZS Odrzanka", adres: "Sportowa 1, 74-107 Radziszewo (gm. Gryfino, poczta Daleszewo)" }, // stadion: https://regiowyniki.pl/mecz/300413/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Ogień Sękowa": { stadion: "Stadion Gminny", adres: "Sękowa 406" },
   "Ogniwo Babinek": { stadion: "Boisko KS Ogniwo", adres: "Babinek 28" },
   "Ogniwo Dzwonowo": { stadion: "Boisko sportowe", adres: "Droga Stargardzka 56, Dzwonowo" },
@@ -493,7 +493,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Ogniwo Zegartowice": { stadion: "Stadion KS Ogniwo Zegartowice" },
   "Okocimski KS Brzesko": { stadion: "Stadion OKS Brzesko", adres: "ul. Okocimska 34, 32-800 Brzesko" },
   "Okocimski KS II Brzesko": { stadion: "Stadion OKS Brzesko", adres: "ul. Okocimska 34, 32-800 Brzesko" },
-  "Oldboys Kwidzyn": { adres: "ul. Chopina 21, 82-500 Kwidzyn" },
+  "Oldboys Kwidzyn": { stadion: "Stadion Miejski", adres: "ul. Chopina 21, 82-500 Kwidzyn" }, // stadion: https://regiowyniki.pl/mecz/300924/Pilka_Nozna/Pomorskie/Klasa_B/
   "Olimp Gościno": { stadion: "Stadion Miejski", adres: "IV Dywizji Wojska Polskiego 68, Gościno" },
   "Olimp Złocieniec": { stadion: "Stadion Miejski w Złocieńcu", adres: "Połczyńska 1, 78-520 Złocieniec" },
   "Olimpia Biskupice Radłowskie": { stadion: "LKS \"OLIMPIA\" Biskupice Radłowskie", adres: "Sportowa 1, Biskupice Radłowskie, 33-130 Radłów" },
@@ -504,7 +504,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Olimpia Pisarzowa": { stadion: "Stadion Olimpia Pisarzowa", adres: "Pisarzowa 1" },
   "Olimpia Wtelno": { stadion: "Boisko WKS Olimpia", adres: "Szkolna 7, Wtelno" },
   "Olimpijczyk Racławice": { stadion: "Stadion LKS Racławice", adres: "Racławice 103" },
-  "Opatrunki Toruń": { adres: "Żółkiewskiego 20/26, 87-100 Toruń" },
+  "Opatrunki Toruń": { stadion: "Stadion TKP Elana", adres: "Żółkiewskiego 20/26, 87-100 Toruń" }, // stadion: https://regiowyniki.pl/mecz/303913/Pilka_Nozna/Kujawsko-Pomorskie/Klasa_B/
   "Orawa Jabłonka": { stadion: "Boisko LKS Orawa", adres: "1 Maja 5, Jabłonka" },
   "Orkan Dalewo": { stadion: "Boisko LZS Orkan", adres: "Dalewo 60a, 73-121 Marianowo" },
   "Orkan Gostkowo": { stadion: "Stadion w Gostkowie", adres: "Gostkowo 20, Gostkowo" },
@@ -535,7 +535,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Orzeł Kcynia": { stadion: "Boisko MLKS Orzeł", adres: "Poznańska 31, Kcynia" },
   "Orzeł Małkocin": { stadion: "Boisko KP Orzeł", adres: "Małkocin, 73-110" },
   "Orzeł Miechowice Małe": { stadion: "Stadion sportowy Miechowice Małe" },
-  "Orzeł Mrzeżyno": { adres: "Jednostka Wojskowa 3346 (lokalizacja stadionu wg 90minut), 72-331 Mrzeżyno" },
+  "Orzeł Mrzeżyno": { stadion: "Stadion OSiR", adres: "Jednostka Wojskowa 3346 (lokalizacja stadionu wg 90minut), 72-331 Mrzeżyno" }, // stadion: https://regiowyniki.pl/mecz/305442/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Orzeł Myślenice": { stadion: "Stadion LKS Orzeł", adres: "Andrzeja Marka 7, Myślenice" },
   "Orzeł Nowa Wieś": { stadion: "Boisko UKS Orzeł", adres: "Nowa Wieś 41" },
   "Orzeł Osowo": { stadion: "Stadion Sportowy KS Orzeł Osowo", adres: "Wielewska 46, Osowo" },
@@ -547,7 +547,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Orzeł Służewo": { stadion: "Stadion Orzeł Służewo", adres: "Aleja 1000-lecia, Służewo" },
   "Orzeł Trzcińsko-Zdrój": { stadion: "Stadion Miejski im. Ryszarda Wierzbińskiego w Trzcińsku-Zdroju", adres: "ul. Polna, 74-510 Trzcińsko-Zdrój" },
   "Orzeł Trąbki Wielkie": { stadion: "Stadion KS Orzeł", adres: "Sportowa 2, Trąbki Wielkie" },
-  "Orzeł Łożnica": { adres: "Łożnica 50/6, 72-122" },
+  "Orzeł Łożnica": { stadion: "Boisko KS Orzeł", adres: "Łożnica 50/6, 72-122" }, // stadion: https://regiowyniki.pl/mecz/305296/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Orzeł Łubowo": { stadion: "Stadion przy ul. Sportowej w Łubowie", adres: "Kościuszki 2, 78-445 Łubowo" },
   "Orłowianka Orłowo": { stadion: "LKS Orłowianka Orłowo", adres: "40, Orłowo" },
   "Osadnik II Myślibórz": { stadion: "Stadion miejski w Myśliborzu", adres: "ul. 11 Listopada 1 a, 74-300 Myślibórz" },
@@ -576,7 +576,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Piast Łasin": { stadion: "Boisko piłkarskie", adres: "Tysiąclecia 3, Łasin" },
   "Piliczanka Pilica": { stadion: "Boisko GMLKS Piliczanka", adres: "Zamkowa 4b, Pilica" },
   "Pionier Borne Sulinowo": { stadion: "Stadion Miejski", adres: "Sportowa 1, Borne Sulinowo" },
-  "Pionier Żarnowo": { adres: "Kościelna 6 (nowszy; starszy: Studencka 23a), 72-111 Żarnowo (gm. Goleniów)" },
+  "Pionier Żarnowo": { stadion: "Boisko LKS Pionier", adres: "Kościelna 6 (nowszy; starszy: Studencka 23a), 72-111 Żarnowo (gm. Goleniów)" }, // stadion: https://regiowyniki.pl/mecz/300173/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Piłkarz Podłęże": { stadion: "Stadion KS Piłkarz", adres: "Trawniki 517, Podłęże" },
   "Podhalanin Biecz": { stadion: "Stadion Miejski", adres: "Załawie 102, Biecz" },
   "Podhale II Nowy Targ": { stadion: "Stadion Miejski im. Józefa Piłsudskiego", adres: "ul. Kolejowa 161, 34-400 Nowy Targ" },
@@ -605,7 +605,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Pomorzanin Nowogard": { stadion: "Stadion Miejski", adres: "Wojska Polskiego 41, Nowogard" },
   "Pomorzanin Przybiernów": { stadion: "Boisko KS Pomorzanin", adres: "Kościuszki 24, 72-110 Przybiernów" },
   "Pomorzanin Serock": { stadion: "Boisko piłkarskie LKS Pomorzanin Serock", adres: "Wyzwolenia 33B, Serock" },
-  "Pomorzanin Zamęcin": { adres: "Zamęcin 88, 73-200 Choszczno" },
+  "Pomorzanin Zamęcin": { stadion: "Boisko sportowe Zamęcin", adres: "Zamęcin 88, 73-200 Choszczno" }, // stadion: https://regiowyniki.pl/mecz/301930/Pilka_Nozna/Zachodniopomorskie/Klasa_B/
   "Pomorzanka Jarosławsko": { stadion: "Stadion w Jarosławsku", adres: "Jarosławsko 49, 73-261" },
   "Pomorzanka Skórcz": { stadion: "Stadion Pomorzanki Skórcz", adres: "Leśna 1, Skórcz" },
   "Pomorze Potęgowo": { stadion: "Stadion TS Pomorze", adres: "ul. Racławicka 20, 76-230 Potęgowo" },
@@ -617,10 +617,10 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Potok Więckowice": { stadion: "Stadion LKS Potok Więckowice", adres: "Sportowa 1, Więckowice" },
   "Power Chodecz": { stadion: "Stadion Miejski im. rotmistrza Witolda Pileckiego", adres: "Warszawska 17, Chodecz" },
   "Powiśle Bolesław": { stadion: "Boisko sportowe w Bolesławie", adres: "Bolesław 22" },
-  "Prawobrzeże Świnoujście": { adres: "Białoruska 2 (siedziba/biuro klubu wg 90minut; NIE potwierdzony stadion — Świnoujście wieloobiektowe), 72-602" },
+  "Prawobrzeże Świnoujście": { stadion: "Stadion OSiR", adres: "Białoruska 2 (siedziba/biuro klubu wg 90minut; NIE potwierdzony stadion — Świnoujście wieloobiektowe), 72-602" }, // stadion: https://regiowyniki.pl/mecz/305169/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Promień II Kowalewo Pomorskie": { stadion: "Stadion LKS Promień", adres: "Chopina 26, Kowalewo Pomorskie" },
   "Promień Kowalewo Pomorskie": { stadion: "Stadion LKS Promień", adres: "Chopina 26, Kowalewo Pomorskie" },
-  "Promień Mikluszowice": { adres: "Mikluszowice 32, 32-708 Mikluszowice" },
+  "Promień Mikluszowice": { stadion: "Boisko piłkarskie", adres: "Mikluszowice 32, 32-708 Mikluszowice" }, // stadion: https://regiowyniki.pl/mecz/298052/Pilka_Nozna/Malopolskie/Klasa_B/
   "Promień Mosty": { stadion: "Stadion w Mostach", adres: "Mosty 49, 72-132" },
   "Promień Szczepanowo": { stadion: "Stadion LKS Promień Szczepanowo" },
   "Promyk Bolęcin": { stadion: "Boisko Sportowe \"Promyk Bolęcin\"" },
@@ -631,13 +631,13 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Prądniczanka Kraków": { stadion: "Stadion Miejski im. Władysława Kawuli", adres: "ul. św. Andrzeja Boboli 5, 31-408 Kraków" },
   "Puszcza II Niepołomice": { stadion: "Stadion Miejski w Niepołomicach", adres: "ul. Janusza Kusocińskiego 2, 32-005 Niepołomice" },
   "Płomień II Limanowa": { stadion: "Boisko LKS Płomień", adres: "Michała Dudka 12, Limanowa" },
-  "Płomień Kostrze": { adres: "Krzewowa, 30-380 Kraków" },
+  "Płomień Kostrze": { stadion: "Boisko piłkarskie KKS Płomień Kostrze", adres: "Krzewowa, 30-380 Kraków" }, // stadion: https://regiowyniki.pl/mecz/299252/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Płomień Kościelec": { stadion: "Stadion LKS Płomień Kościelec", adres: "Kościelec 130" },
   "Płomień Limanowa": { stadion: "Boisko LKS Płomień", adres: "Michała Dudka 12, Limanowa" },
   "Płomień Myślino": { stadion: "Stadion Gminny Myślino", adres: "Myślino 2, 78-120" },
   "Raba Dobczyce": { stadion: "Stadion KS Raba", adres: "Podgórska 3, Dobczyce" },
   "Raba II Książnice": { adres: "Książnice 3, 32-013 Niegowić" },
-  "Raba Książnice": { adres: "Książnice 3, 32-013 Niegowić" },
+  "Raba Książnice": { stadion: "Boisko LKS Raba Książnice", adres: "Książnice 3, 32-013 Niegowić" }, // stadion: https://regiowyniki.pl/mecz/301637/Pilka_Nozna/Malopolskie/Klasa_A/
   "Radew Białogórzyno": { stadion: "Boisko LZS Radew", adres: "Białogórzyno 71, 78-200" },
   "Radowia Radowo Małe": { stadion: "Boisko LKS Radowia", adres: "Radowo Małe 96, 72-314" },
   "Radunia II Stężyca": { stadion: "Arena Radunia", adres: "ul. Abrahama 11, 83-322 Stężyca" },
@@ -645,7 +645,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Radzynianka Radzyń Chełmiński": { stadion: "Boisko sportowe", adres: "Sady 1, Radzyń Chełmiński" },
   "Radłovia Radłów": { stadion: "Stadion LUKS Radłovia", adres: "Biskupska 22, Radłów" },
   "Rawys Raciąż": { stadion: "Stadion Leśny", adres: "Wrzosowa 20, Raciąż" },
-  "Real Myszewo": { adres: "Myszewo 2, 82-230 Nowy Staw" },
+  "Real Myszewo": { stadion: "Stadion OSiR", adres: "Myszewo 2, 82-230 Nowy Staw" }, // stadion: https://regiowyniki.pl/mecz/303537/Pilka_Nozna/Pomorskie/Klasa_B/
   "Redłovia Redło": { stadion: "Boisko LKS Redłovia", adres: "Redło 83/1, 78-325 Redło" },
   "Rega Trzebiatów": { stadion: "Stadion Miejski w Trzebiatowie", adres: "Sportowa 19, 72-320 Trzebiatów" },
   "Relax Ryjewo": { stadion: "Boisko Leśne", adres: "Grunwaldzka 33/7, 82-420 Ryjewo" },
@@ -655,7 +655,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Rowokół Smołdzino": { stadion: "Boisko \"Rowokół Smołdzino", adres: "Bohaterów Warszawy 48, Smołdzino" },
   "Ruch Gościszewo": { stadion: "Stadion KP Ruch Gościszewo", adres: "Gościszewo 100A, Gościszewo" },
   "Rurzyca Nawodna": { stadion: "Boisko UKS Różyca", adres: "Nawodna, 74-506" },
-  "Rybak Trzebież": { adres: "ul.Rybacka 26, 72-020 Trzebież" },
+  "Rybak Trzebież": { stadion: "Boisko LKS Rybak", adres: "ul.Rybacka 26, 72-020 Trzebież" }, // stadion: https://regiowyniki.pl/mecz/303334/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Rylovia Rylowa": { stadion: "Stadion LKS Rylovia", adres: "Rylowa 99" },
   "SPRiN Regulice": { stadion: "Boisko SPRiN Regulice", adres: "Chrzanowska 1, Regulice" },
   "SPZZ Przejazdowo": { stadion: "Boisko w Przejazdowie" },
@@ -663,13 +663,13 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Sadownik Waganiec": { stadion: "Stadion Gminny", adres: "Zbrachlin 66, Waganiec" },
   "Salos Szczecin": { adres: "stadion ul. Tenisowa 38; klub ul. Witkiewicza 64, 71-125 Szczecin" },
   "Sankowia Sanka": { stadion: "Stadion Sankowia Sanka", adres: "Sanka 58" },
-  "Santana Wielki Klincz": { adres: "Kościerska 2/1, 83-423 Wielki Klincz" },
+  "Santana Wielki Klincz": { stadion: "Stadion Sportowy Santana Wielki Klincz", adres: "Kościerska 2/1, 83-423 Wielki Klincz" }, // stadion: https://regiowyniki.pl/mecz/303834/Pilka_Nozna/Pomorskie/Klasa_B/
   "Santos Kłębowiec": { stadion: "Boisko WSS Santos", adres: "Kłębowiec, 78-600" },
   "Sarmata Dobra": { stadion: "Stadion Miejski", adres: "Sportowa 1, Dobra" },
   "Saturn Mielno": { stadion: "Stadion Miejski", adres: "Olimpijska 11, Mielno" },
   "Sekwoja Brwice": { stadion: "Boisko UKS Sekwoja", adres: "Brwice, 74-500" },
   "Siarka Tarnobrzeg": { stadion: "Stadion Miejski w Tarnobrzegu", adres: "al. Niepodległości 2, 39-400 Tarnobrzeg" },
-  "Skalnik Kamionka Wielka": { adres: "Kamionka Wielka 442, 33-334 Kamionka Wielka" },
+  "Skalnik Kamionka Wielka": { stadion: "Stadion LKS Skalnik", adres: "Kamionka Wielka 442, 33-334 Kamionka Wielka" }, // stadion: https://regiowyniki.pl/mecz/287636/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Skalnik Trzemeśnia": { stadion: "Stadion LKS Skalnik Trzemeśnia", adres: "Trzemeśnia 658" },
   "Skawa Wadowice": { stadion: "Stadion im. Czesława Panczakiewicza", adres: "ul. Błonie 2, 34-100 Wadowice" },
   "Skompensis Skępe": { stadion: "Boisko Skępe \"Rolnik\"", adres: "Wymiślińska 1, Skępe" },
@@ -687,7 +687,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Sokół II Bożepole Wielkie": { stadion: "KS Sokół Arena", adres: "Sportowa 2, Bożepole Wielkie" },
   "Sokół II Pyrzyce": { stadion: "Stadion Miejski", adres: "Sportowa 5, Pyrzyce" },
   "Sokół Karlino": { stadion: "Stadion Miejski", adres: "Tadeusza Kościuszki 30, Karlino" },
-  "Sokół Kocmyrzów Baranówka": { adres: "Kocmyrzów 192, 32-010 Kocmyrzów" },
+  "Sokół Kocmyrzów Baranówka": { stadion: "Stadion LKS Sokół", adres: "Kocmyrzów 192, 32-010 Kocmyrzów" }, // stadion: https://regiowyniki.pl/mecz/303147/Pilka_Nozna/Malopolskie/5_Liga/
   "Sokół Kolbuszowa Dolna": { adres: "Nad Nilem 6, 36-100 Kolbuszowa" },
   "Sokół Lubichowo": { stadion: "Stadion KS Sokół Lubichowo", adres: "Dworcowa 22, 83-240 Lubichowo" },
   "Sokół Lulewice": { stadion: "Sokolik w Lulewiczkach", adres: "Lulewice 20, 78-200 Białogard" },
@@ -703,7 +703,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Sokół Szczypkowice": { stadion: "Stadion GTS Sokół Szczypkowice", adres: "Szczypkowice 17, Szczypkowice" },
   "Sokół Słopnice": { stadion: "Stadion KS Sokół", adres: "Słopnice 38" },
   "Sokół Wyczechy": { stadion: "Boisko LKS Sokół", adres: "Wyczechy 42, Wyczechy" },
-  "Sokół Zblewo": { adres: "ul. Kościerska 36a, 83-210 Zblewo" },
+  "Sokół Zblewo": { stadion: "Boisko Sportowe w Zblewie", adres: "ul. Kościerska 36a, 83-210 Zblewo" }, // stadion: https://regiowyniki.pl/mecz/303602/Pilka_Nozna/Pomorskie/Klasa_A/
   "Sopocka Akademia Piłkarska": { stadion: "Boisko piłkarskie", adres: "23 Marca 98, SOPOT" },
   "Sowianka Sowno": { stadion: "Boisko KS Sowianka", adres: "Golczewska 1, 72-310 Płoty" },
   "Sparta II Gryfice": { stadion: "Stadion Miejski im. Karola Kucharskiego w Gryficach", adres: "ul. Sportowa 1, 72-300 Gryfice" },
@@ -719,7 +719,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Sportis Łochowo": { stadion: "Gminny Stadion Piłkarski", adres: "Dębowa 17D, Łochowo" },
   "Sportowiec Modlniczka": { stadion: "Sportowiec Modlniczka", adres: "Wrzosy 3, Modlniczka" },
   "Spójnia Białe Błota": { stadion: "Gminny Klub Sportowy \"Spójnia\" Białe Błota", adres: "Gronowa 6, Białe Błota" },
-  "Spójnia Osiek-Zimnodół": { adres: "Osiek 165, 32-300 Olkusz" },
+  "Spójnia Osiek-Zimnodół": { stadion: "Boisko LKS Spójnia", adres: "Osiek 165, 32-300 Olkusz" }, // stadion: https://regiowyniki.pl/mecz/300383/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Spójnia Sadlinki": { stadion: "Stadion Gminny", adres: "Lipowa 2, Sadlinki" },
   "Spójnia Świdwin": { stadion: "Stadion Miejski", adres: "Żeromskiego 29, 78-300 Świdwin" },
   "Spółdzielca Grabno": { stadion: "Boisko LKS Spółdzielca", adres: "Grabno 352" },
@@ -736,7 +736,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Start Łeba": { stadion: "Stadion Miejski (ul. Westerplatte)", adres: "Turystyczna 1, 84-360 Łeba" },
   "Start Łebień": { stadion: "Centrum Rekreacyjno-Wypoczynkowe w Łebieniu" },
   "Starówka Stara Wieś": { stadion: "Stadion “STARÓWKA” Stara Wieś", adres: "Stara Wieś 564" },
-  "Staw Polanka": { adres: "Polanka 186, 32-400 Myślenice" },
+  "Staw Polanka": { stadion: "Boisko piłkarskie Staw Polanka", adres: "Polanka 186, 32-400 Myślenice" }, // stadion: https://regiowyniki.pl/mecz/300838/Pilka_Nozna/Malopolskie/Klasa_B/
   "Stoczniowiec II Gdańsk": { stadion: "Stadion Stoczniowca Gdańsk", adres: "ul. Marynarki Polskiej 177, 80-868 Gdańsk" },
   "Stolem II Gniewino": { stadion: "Stadion Arena Mistrzów", adres: "Sportowa 1, Gniewino" },
   "Stolem III Gniewino": { stadion: "Stadion Arena Mistrzów", adres: "Sportowa 1, Gniewino" },
@@ -749,7 +749,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Styna II Godziszewo": { stadion: "Boisko LZS Styna", adres: "Gdańska 22, Godziszewo" },
   "Szansa Siemianice": { stadion: "Boisko Piłkarskie" },
   "Szczebel Lubień": { stadion: "Boisko Szczebel Lubień", adres: "Lubień 892, 32-433 Lubień" },
-  "Szpak Skórcz": { adres: "Walental 68, 83-213 Paczewo" },
+  "Szpak Skórcz": { stadion: "Boisko sportowe Wielki Bukowiec", adres: "Walental 68, 83-213 Paczewo" }, // stadion: https://regiowyniki.pl/mecz/302545/Pilka_Nozna/Pomorskie/Klasa_B/
   "Szreniawa Koszyce": { stadion: "Boisko KS Szreniawa Koszyce", adres: "Topolowa 2, Koszyce" },
   "Szreniawa Nowy Wiśnicz": { stadion: "Stadion Podzamcze" },
   "Sztorm Kosakowo": { stadion: "Boisko GKS Sztorm", adres: "ul. Żeromskiego 69, 81-198 Kosakowo" },
@@ -770,9 +770,9 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Tempo Płaza": { stadion: "Stadion Sportowy Płaza", adres: "Korczaka 32, 32-552 Płaza" },
   "Tempo Rzeszotary": { stadion: "Stadion LKS Tempo", adres: "Podlesie 7, Rzeszotary" },
   "Termalica Bruk-Bet II Nieciecza": { stadion: "Stadion Sportowy Bruk-Bet Termalica", adres: "Nieciecza 199, 33-240 Żabno" },
-  "Tonianka Tonie (Kraków)": { adres: "Skotnica 1, 31-335 Kraków" },
+  "Tonianka Tonie (Kraków)": { stadion: "Boisko LKS Tonianka", adres: "Skotnica 1, 31-335 Kraków" }, // stadion: https://regiowyniki.pl/mecz/301388/Pilka_Nozna/Malopolskie/Klasa_B/
   "Topór Aleksandrowice": { stadion: "Boisko KS Topór Aleksandrowice", adres: "Aleksandrowice 133, 32-084 Aleksandrowice" },
-  "Topór Tenczyn": { adres: "Tenczyn 316, 32-433 Lubień" },
+  "Topór Tenczyn": { stadion: "Topór Tenczyn", adres: "Tenczyn 316, 32-433 Lubień" }, // stadion: https://regiowyniki.pl/mecz/297672/Pilka_Nozna/Malopolskie/Klasa_A/
   "Tor Laskowice Pomorskie": { stadion: "Boisko GLKS Tor", adres: "Sportowa 50, Laskowice" },
   "Tramwaj Kraków": { stadion: "Stadion TS Tramwaj", adres: "Praska 61a, Kraków" },
   "Trątnowianka Trątnowice": { stadion: "Boisko sportowe w Trątnowicach", adres: "Trątnowice 61A" },
@@ -832,7 +832,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Watra Białka Tatrzańska": { stadion: "Stadion LKS Watra", adres: "Środkowa 183, Białka Tatrzańska" },
   "Wawrzynianka Wawrzeńczyce": { stadion: "Boisko sportowe KS Nowa Wawrzynianka", adres: "Wawrzeńczyce 446" },
   "Wda Czarna Woda": { stadion: "Stadion Sportowy", adres: "Mickiewicza 3, Czarna Woda" },
-  "Wiarus Żółtnica": { adres: "Zazdrosna 5, 78-423 Żółtnica" },
+  "Wiarus Żółtnica": { stadion: "Boisko LZS Wiarus", adres: "Zazdrosna 5, 78-423 Żółtnica" }, // stadion: https://regiowyniki.pl/mecz/299424/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Wiarusy Igołomia": { stadion: "Wiejski Ośrodek Sportu i Rekreacji w Igołomi", adres: "Igołomia 269" },
   "Wicher Brojce": { stadion: "Boisko LKS Wicher", adres: "Długa 19, 72-304 Brojce" },
   "Wicher Mogilno": { stadion: "Boisko KS Wicher\" Mogilno", adres: "Mogilno 198, 33-326 Mogilno" },
@@ -869,7 +869,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Wisła Strzelce Górne": { stadion: "Boisko sportowe" },
   "Wisła Szczucin": { stadion: "Stadion LKS Wisła", adres: "Witosa 5, Szczucin" },
   "Wisłoka Dębica": { stadion: "Stadion Wisłoki Dębica", adres: "ul. Parkowa 1, 39-200 Dębica" },
-  "Witniczanka Witnica": { adres: "Moryńska 15 (nowszy; starszy: Chojeńska 8/2), 74-503 Witnica (gm. Moryń, poczta Moryń)" },
+  "Witniczanka Witnica": { stadion: "Boisko LUKS Witniczanka", adres: "Moryńska 15 (nowszy; starszy: Chojeńska 8/2), 74-503 Witnica (gm. Moryń, poczta Moryń)" }, // stadion: https://regiowyniki.pl/mecz/303170/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Witów Mszana Górna": { stadion: "Stadion Sportowy w Mszanie Górnej", adres: "Mszana Górna 491" },
   "Wiślanie Skawina": { adres: "Skawińska 32, 32-050 Skawina" },
   "Wiślanie Wola Przemykowska": { stadion: "Boisko piłkarskie LKS Wiślanie Wola Przemykowska", adres: "Wola Przemykowska 115" },
@@ -881,7 +881,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Wolni Kłaj": { stadion: "Boisko TS Wolni", adres: "Sportowa 6, 32-015 Kłaj" },
   "Wrzos Borne Sulinowo": { stadion: "Stadion Miejski", adres: "Sportowa 1, Borne Sulinowo" },
   "Wrzos II Borne Sulinowo": { stadion: "Stadion Miejski", adres: "Sportowa 1, Borne Sulinowo" },
-  "Wrzos Wrześnica": { adres: "Wrześnica 95/2, 76-100 Sławno" },
+  "Wrzos Wrześnica": { stadion: "Stadion Sportowy Wrześnica", adres: "Wrześnica 95/2, 76-100 Sławno" }, // stadion: https://regiowyniki.pl/mecz/305307/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Wrzos Wrzosowo": { stadion: "Stadion Gminny we Wrzosowie" },
   "Wróblowianka Kraków": { stadion: "Centrum Sportu Wróblowianka", adres: "Wróblowicka 58, Kraków" },
   "Wspólni Różewo": { stadion: "Boisko LKS Wspólni", adres: "Różewo 98" },
@@ -902,23 +902,23 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Zawisza Grzmiąca": { stadion: "Stadion Zawisza Grzmiąca", adres: "Sportowa 4, Grzmiąca" },
   "Zawisza Rożnów": { stadion: "GKS Zawisza Rożnów", adres: "Rożnów 686" },
   "Zawisza Sulechów": { stadion: "Boisko piłkarskie", adres: "Sulechów 9" },
-  "Zefir Wyszewo": { adres: "76-015 Wyszewo" },
+  "Zefir Wyszewo": { stadion: "Stadion im. Bogdana Walaszka", adres: "76-015 Wyszewo" }, // stadion: https://regiowyniki.pl/mecz/305418/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Zenit Kasinka Mała": { stadion: "Stadion Zenit Kasinka Mała", adres: "Kasinka Mała 432" },
   "Zenit Łęczyce": { stadion: "Zenit Arena", adres: "Sportowa 5, Łęczyce" },
-  "Zgoda Byczyna": { adres: "Kaczeńców 1, 43-607 Jaworzno" },
+  "Zgoda Byczyna": { stadion: "Boisko LKS Zgoda", adres: "Kaczeńców 1, 43-607 Jaworzno" }, // stadion: https://regiowyniki.pl/mecz/302812/Pilka_Nozna/Malopolskie/Klasa_B/
   "Zieleńczanka II Zielonki": { stadion: "Stadion LKS Zieleńczanka", adres: "Do Cegielni, 32-087 Zielonki" },
   "Zieleńczanka Zielonki": { stadion: "Stadion LKS Zieleńczanka", adres: "Do Cegielni, 32-087 Zielonki" },
   "Zieloni II Zielin": { adres: "Krótka 10, 74-505 Zielin (gm. Mieszkowice)" },
   "Zieloni Zalesie": { stadion: "Stadion w Zalesiu" },
-  "Zieloni Zielin": { adres: "Krótka 10, 74-505 Zielin (gm. Mieszkowice, poczta Mieszkowice)" },
+  "Zieloni Zielin": { stadion: "Boisko LZS Zieloni", adres: "Krótka 10, 74-505 Zielin (gm. Mieszkowice, poczta Mieszkowice)" }, // stadion: https://regiowyniki.pl/mecz/305484/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Zieloni Łąg": { stadion: "Stadion Sportowy KS Zieloni Łąg", adres: "Długa 48, 89-652 Łąg" },
   "Zielonka Wrząsowice": { stadion: "Boisko LKS Zielonka", adres: "Sportowa Polanka 16, Wrząsowice" },
-  "Zjednoczeni Branice": { adres: "Tokarzewskiego 32, 31-985 Kraków" },
+  "Zjednoczeni Branice": { stadion: "Boisko LKS Zjednoczeni", adres: "Tokarzewskiego 32, 31-985 Kraków" }, // stadion: https://regiowyniki.pl/mecz/302201/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Zjednoczeni Kurzycko": { stadion: "Boisko LZS Zjednoczeni", adres: "Kurzycko 13, 74-505" },
   "Zjednoczeni Piotrków Kujawski": { stadion: "Stadion Miejski", adres: "Kaliska 61, Piotrków Kujawski" },
   "Znicz Niedźwiedź": { stadion: "Boisko GZS Znicz", adres: "Niedźwiedź 7, 73-108 Niedźwiedź (gm. Kobylanka, poczta Kobylanka)" },
   "Znicz Rojewo": { stadion: "Boisko sportowe w Rojewie", adres: "88-111 Rojewo" },
-  "Znicz Wysoka Kamieńska": { adres: "Spółdzielcza 12, 72-410 Wysoka Kamieńska" },
+  "Znicz Wysoka Kamieńska": { stadion: "Boisko LKS Znicz", adres: "Spółdzielcza 12, 72-410 Wysoka Kamieńska" }, // stadion: https://regiowyniki.pl/mecz/297095/Pilka_Nozna/Zachodniopomorskie/Klasa_B/
   "Zootechnik Kołuda Wielka": { stadion: "Boisko KS Zootechnik", adres: "Wesoła 4, Kołuda Wielka" },
   "Zorza Dobrzany": { stadion: "Stadion Miejski im. D. Stąpóra", adres: "Sportowa 4, Dobrzany" },
   "Zorza II Dobrzany": { stadion: "Stadion Miejski im. D. Stąpóra", adres: "Sportowa 4, Dobrzany" },
@@ -1017,6 +1017,35 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Pionier Szczecin": {stadion: "PionArena", adres: "ul. Tenisowa 33, 71-899 Szczecin"},
   "Hajka Zegrze Pomorskie": {stadion: "Boisko w Zegrzu Pomorskim", adres: "76-022 Zegrze Pomorskie"},
   "Gwiazda Bydgoszcz": {stadion: "Stadion KS Gwiazda (boisko im. Idziego Świtały)", adres: "ul. Nakielska 84, Bydgoszcz"},
+  // audyt województw — grudzień 2026 (scripts/audyt-wojewodztw; źródło przy wpisie)
+  "AP Malbork": { stadion: "Stadion Miejski w Malborku", adres: "Toruńska 60, Malbork" }, // https://regiowyniki.pl/mecz/304048/Pilka_Nozna/Pomorskie/Klasa_B/
+  "Baza 44 Siemirowice": { stadion: "Stadion Gminny", adres: "osiedle 40-lecia PRL 16, Cewice" }, // https://regiowyniki.pl/mecz/305469/Pilka_Nozna/Pomorskie/Klasa_B/
+  "Bałtyk Sztutowo": { stadion: "Stadion Centralny Sztutowo", adres: "Obozowa 16, Sztutowo" }, // https://regiowyniki.pl/mecz/305526/Pilka_Nozna/Pomorskie/Klasa_B/
+  "Błyskawica Postolin": { stadion: "Postolin Arena", adres: "19, Postolin" }, // https://regiowyniki.pl/mecz/305363/Pilka_Nozna/Pomorskie/Klasa_A/
+  "Chełmianka Gdańsk": { stadion: "Stadion CSAPG", adres: "Aleja Zwycięstwa 12, Gdańsk" }, // https://regiowyniki.pl/mecz/303779/Pilka_Nozna/Pomorskie/Klasa_B/
+  "FASE Szczecin": { stadion: "Miejski Obiekt Sportowy", adres: "Kresowa 42, Szczecin" }, // https://regiowyniki.pl/mecz/305415/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
+  "Fairant Kraków": { stadion: "Stadion \"Strumyk\" Zarzecze", adres: "Sportowa 40, Zarzecze" }, // https://regiowyniki.pl/mecz/303788/Pilka_Nozna/Malopolskie/Klasa_A/
+  "GKS Bobowo": { stadion: "Boisko Gminne", adres: "Gdańska 19, Bobowo" }, // https://regiowyniki.pl/mecz/303542/Pilka_Nozna/Pomorskie/Klasa_A/
+  "Huragan Nowe Polaszki": { stadion: "KS „Huragan” Nowe Polaszki Stadion", adres: "71, Nowe Polaszki" }, // https://regiowyniki.pl/mecz/305499/Pilka_Nozna/Pomorskie/Klasa_B/
+  "Iskra Dąbrówki Breńskie": { stadion: "Stadion Iskra Dąbrówki Breńskie", adres: "Dąbrówki Breńskie 62, Olesno" }, // https://regiowyniki.pl/mecz/299328/Pilka_Nozna/Malopolskie/Liga_okregowa/
+  "KS Bodzanów-Nowy Świętów": { stadion: "Stadion KS Bodzanów-Nowy Świętów", adres: "Bodzanów" }, // https://regiowyniki.pl/mecz/295023/Pilka_Nozna/Opolskie/Klasa_A/
+  "KS Bystra (k. Wadowic)": { stadion: "KS Bystra Stadion", adres: "Bystra Podhalańska" }, // https://regiowyniki.pl/mecz/303561/Pilka_Nozna/Malopolskie/Liga_okregowa/
+  "KS Kamienica Królewska": { stadion: "Boisko KS Kamienica", adres: "Jana Pawła, Kamienica Królewska" }, // https://regiowyniki.pl/mecz/305453/Pilka_Nozna/Pomorskie/Klasa_B/
+  "LKS Rudnik (k. Myślenic)": { stadion: "Stadion LKS Rudnik", adres: "247, Biertowice" }, // https://regiowyniki.pl/mecz/299277/Pilka_Nozna/Malopolskie/Klasa_A/
+  "LKS Trzebunia": { stadion: "LKS \"WICHER\" STRÓŻA", adres: "1, Stróża" }, // https://regiowyniki.pl/mecz/303317/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Lesisko Kraków": { stadion: "Klub Sportowy Albertus Kraków", adres: "Biskupa Piotra Tomickiego, Kraków" }, // https://regiowyniki.pl/mecz/301636/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Morena Gdańsk": { stadion: "Las Arena", adres: "Ferdynanda Magellana 1, Gdańsk" }, // https://regiowyniki.pl/mecz/303414/Pilka_Nozna/Pomorskie/Klasa_B/
+  "Piątkovia Łęg": { stadion: "Boisko LKS Piątkovia Łęg", adres: "211, Piątkowa" }, // https://regiowyniki.pl/mecz/296329/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Polonez Bobrowniki": { stadion: "Boisko ZS Polonez Bobrowniki", adres: "42, Damno" }, // https://regiowyniki.pl/mecz/303193/Pilka_Nozna/Pomorskie/Klasa_A/
+  "Pomorzanin Gdynia": { stadion: "Stadion AWFiS", adres: "Kazimierza Górskiego 1, Gdańsk" }, // https://regiowyniki.pl/mecz/303450/Pilka_Nozna/Pomorskie/Klasa_A/
+  "Pomorzanin Sławoborze": { stadion: "Boisko GLKS Pomorzanin", adres: "Kołobrzeska 1, Sławoborze" }, // https://regiowyniki.pl/mecz/293388/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
+  "Raba Niedary": { stadion: "Boisko sportowe w Starych Niedarach", adres: "Stare Niedary" }, // https://regiowyniki.pl/mecz/302037/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Radwan Skomielna Czarna": { stadion: "Boisko sportowe w Skomielnej Czarnej", adres: "267, Skomielna Czarna" }, // https://regiowyniki.pl/mecz/300286/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Snajper Rogowo": { stadion: "Stadion LZS Grochowiska Księże", adres: "Grochowiska Księże" }, // https://regiowyniki.pl/mecz/296025/Pilka_Nozna/Kujawsko-Pomorskie/Klasa_B/
+  "Sokół Borzęta": { stadion: "Boisko sportowe w Brzączowicach", adres: "45, Brzączowice" }, // https://regiowyniki.pl/mecz/300668/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Sparta Łubianka": { stadion: "Boisko sportowe", adres: "św. Andrzeja Boboli, Pigża" }, // https://regiowyniki.pl/mecz/300164/Pilka_Nozna/Kujawsko-Pomorskie/Klasa_B/
+  "Sęp Droginia": { stadion: "LKS Sęp Droginia", adres: "Droginia 314, Myślenice" }, // https://regiowyniki.pl/mecz/300496/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Zryw Królówka": { stadion: "Boisko LKS Naprzód", adres: "23, Sobolów" }, // https://regiowyniki.pl/mecz/301064/Pilka_Nozna/Malopolskie/Klasa_A/
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

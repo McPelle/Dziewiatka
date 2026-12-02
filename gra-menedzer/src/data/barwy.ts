@@ -2251,6 +2251,11 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Błękitni Kościelec": ["#4fa3e0", "#ffd700"],
   // R11 rezerwy (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Sparta Katowice": ["#0057b8", "#ffffff"],
+  // audyt województw — grudzień 2026 (scripts/audyt-wojewodztw; źródło przy wpisie)
+  "Gryf Słupsk KS": ["#d7141a", "#ffffff"], // https://pl.wikipedia.org/wiki/Gryf_Słupsk
+  "KS Narewka": ["#0057b8", "#ffffff"], // https://pl.wikipedia.org/wiki/LZS_Narewka
+  "LZS Borki Wielkie": ["#000000", "#808080"], // https://lzsborkiwielkie.futbolowo.pl/club/15811
+  "Polonia Biała": ["#ffffff", "#008000"], // https://lzs-zawada.futbolowo.pl/club/33809
 };
 
 // Słowa-kolory w nazwie → barwa (gdy klubu nie ma w słowniku). Sprawdzane po kolei.

@@ -38,12 +38,27 @@ def wstaw(plik, stala, wpisy, sucho):
     j = t.find("\n};", i)
     blok = t[i:j]
     nowe = [(k, l) for k, l in wpisy if f'"{k}":' not in blok]
-    if not nowe:
+    uzup = 0
+    if stala == "REGIONALNE_DANE":  # klub ma już wpis z samym adresem → dopisz tylko nazwę stadionu (adres zostaje)
+        for k, l in wpisy:
+            m = re.search(rf'^(  {re.escape(json.dumps(k, ensure_ascii=False))}:\s*\{{\s*)(adres:[^\n]*)$', blok, re.M)
+            if m and "stadion:" not in m.group(0):
+                st = re.search(r"stadion: (\"(?:[^\"\\]|\\.)*\")", l).group(1)
+                zr = l.split("// ", 1)[1]
+                blok = blok.replace(m.group(0), f"{m.group(1)}stadion: {st}, {m.group(2)} // stadion: {zr}", 1)
+                uzup += 1
+        t = t[:i] + blok + t[j:]
+        j = i + len(blok)
+    if not nowe and not uzup:
         return 0
+    if not nowe:
+        if not sucho:
+            open(sc, "w", encoding="utf-8").write(t)
+        return uzup
     dodaj = ("\n" + NAGLOWEK if NAGLOWEK not in blok else "") + "".join("\n" + l for _, l in nowe)
     if not sucho:
         open(sc, "w", encoding="utf-8").write(t[:j] + dodaj + t[j:])
-    return len(nowe)
+    return len(nowe) + uzup
 
 
 def main():

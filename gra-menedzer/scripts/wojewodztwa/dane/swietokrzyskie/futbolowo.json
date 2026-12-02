@@ -148,7 +148,23 @@
  },
  "5271": {},
  "1489": {},
- "9863": {},
+ "9863": {
+  "nazwa": "Pogoń Staszów",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#008000",
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/6/a58c4363a67352040a09d20410031b4aefa640.png",
+   "https://static.futbolowo.pl/assets/300/2/6/a58c4363a67352040a09d20410031b4aefa640.png",
+   "https://static.futbolowo.pl/assets/130/2/6/a58c4363a67352040a09d20410031b4aefa640.png"
+  ],
+  "miasto": "-",
+  "url": "https://czarnipolaniec.futbolowo.pl/club/402"
+ },
  "5204": {
   "nazwa": "Unia Sędziszów",
   "rok": null,

@@ -17,6 +17,8 @@ def subdomeny(nazwa: str, miasto: str):
         if rdzen and rdzen != sl:
             out.append("".join(rdzen))
             out.append("ks" + "".join(rdzen))
+        if len(rdzen) >= 3:
+            out.append("".join(rdzen[-2:]))  # „Olimpia Pogoń Staszów” → pogonstaszow
     return [s for s in dict.fromkeys(out) if 3 <= len(s) <= 50]
 
 

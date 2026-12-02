@@ -2265,6 +2265,12 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "KS Dziadowa Kłoda": 2016,
   "Szaluna Zębice": 1970,
   "Ślązak Bycina": 1948,
+  // audyt województw — grudzień 2026 (scripts/audyt-wojewodztw; źródło przy wpisie)
+  "Granica Ruptawa": 1949, // https://orzeljankowice.futbolowo.pl/club/5103
+  "KS Złoty Potok": 2008, // https://gkskozieglowy.futbolowo.pl/club/10481
+  "LZS Borki Wielkie": 2007, // https://lzsborkiwielkie.futbolowo.pl/club/15811
+  "LZS Ligota Wołczyńska": 2008, // https://poloniasmardy.futbolowo.pl/club/10674
+  "LZS Starowice": 2002, // https://lzsstarowice.futbolowo.pl/club/2729
 };
 
 /** Rok założenia klubu (jeśli znany). */

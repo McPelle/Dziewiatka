@@ -5,7 +5,7 @@
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiekMeczu";
 
 /** Czy widok 3D używa nowego silnika (włączyć razem z podmianą importu w Mecz3D.tsx). */
-export const DZWIEK_3D_NOWY = false;
+export const DZWIEK_3D_NOWY = true;
 /** Flaga + przełącznik testowy (localStorage „dz_dzwiek3d” = "1"/"0") — do pomiarów przed podmianą importu w Mecz3D. */
 export function dzwiek3DNowy(): boolean { try { const v = localStorage.getItem("dz_dzwiek3d"); if (v === "1") return true; if (v === "0") return false; } catch { /* */ } return DZWIEK_3D_NOWY; }
 
