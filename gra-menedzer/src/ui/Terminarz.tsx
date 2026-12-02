@@ -12,9 +12,11 @@ const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : 
 
 /** Relacja z ostatniego meczu + terminarz sezonu. */
 import { oknoFifa } from "../engine/realia5";
+import { dataKolejki, kalendarzSzczebla } from "../engine/kalendarz";
 export function Terminarz({ s }: { s: StanGry }) {
   const liga = mojaLiga(s);
   const ostatni = ostatniMecz(s);
+  const poz = s.kluby[s.mojKlub]?.poziom ?? 1; const kal = kalendarzSzczebla(liga.nazwa, poz);
 
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
@@ -41,10 +43,17 @@ export function Terminarz({ s }: { s: StanGry }) {
             <React.Fragment key={r}>
             {okno && <Text style={[st.maly, { paddingVertical: 4, color: K.akcent, textAlign: "center" }]}>🌍 Okno FIFA ({okno}) — przerwa reprezentacyjna</Text>}
             <View style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, opacity: r === s.kolejka ? 1 : wynik ? 0.9 : 0.6 }]}>
-              <Text style={[st.maly, { width: 24 }]}>{r + 1}.</Text>
-              <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 14, textAlign: "right" }]}>{dom.nazwa}</Text>
-              <Text style={{ color: kolor, fontWeight: "800", width: 52, textAlign: "center" }}>{wynik ? (wynik.anulowany ? "anul." : `${wynik.gd}:${wynik.gg}${wynik.walkower ? " vo" : ""}`) : r === s.kolejka ? "▶" : "–"}</Text>
-              <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 14 }]}>{gosc.nazwa}</Text>
+              <View style={{ width: 42 }}>
+                <Text style={{ color: r === s.kolejka ? K.akcent : K.szary, fontWeight: "800", fontSize: 12 }}>{r + 1}.</Text>
+                <Text style={{ color: K.szary, fontSize: 9 }} numberOfLines={1}>{dataKolejki(s.sezon, liga.terminarz.length, r, kal).tekst.replace(/\s*\d{4}$/, "").replace(/^(\d+ \S{3})\S*/, "$1")}</Text>
+              </View>
+              <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 13, textAlign: "right", fontWeight: dom.id === s.mojKlub ? "800" : "500" }]}>{dom.nazwa}</Text>
+              <View style={{ marginLeft: 5 }}><Herb klub={dom} rozmiar={20} /></View>
+              <View style={{ width: 46, marginHorizontal: 4, paddingVertical: 3, borderRadius: 6, backgroundColor: wynik ? kolor + "33" : r === s.kolejka ? K.akcent + "26" : "transparent", borderWidth: wynik || r === s.kolejka ? 1 : 0, borderColor: wynik ? kolor : K.akcent }}>
+                <Text style={{ color: wynik ? kolor : r === s.kolejka ? K.akcent : K.szary, fontWeight: "900", textAlign: "center", fontSize: 13 }}>{wynik ? (wynik.anulowany ? "anul." : `${wynik.gd}:${wynik.gg}${wynik.walkower ? " vo" : ""}`) : r === s.kolejka ? "▶" : "–"}</Text>
+              </View>
+              <View style={{ marginRight: 5 }}><Herb klub={gosc} rozmiar={20} /></View>
+              <Text numberOfLines={1} style={[st.tekst, { flex: 1, fontSize: 13, fontWeight: gosc.id === s.mojKlub ? "800" : "500" }]}>{gosc.nazwa}</Text>
             </View>
             </React.Fragment>
           );
