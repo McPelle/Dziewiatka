@@ -336,12 +336,9 @@ function losujRywala(s: StanGry, faza: "regionalny" | "glowny", runda: number): 
     // amatorzy z tej samej drabiny (poziom ≥ 4), nie mój klub, bez zespołów rezerw (PZPN — rezerwy nie grają w pucharze)
     pula = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== moj && wRegionie(s, id));
   } else {
-    // zawodowcy; w późniejszych rundach coraz wyższe ligi (jak w realu — na końcu Ekstraklasa)
-    const maxPoziom = Math.max(1, POZIOM_ZAWODOWY - Math.floor(runda / 2));
-    pula = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY && l.poziom >= Math.min(maxPoziom, 1)).flatMap((l) => l.kluby).filter((id) => id !== moj && !jestRezerwa(s, id));
-    if (mojPoziom > POZIOM_ZAWODOWY) {
-      // amator w fazie głównej — early rounds mogą trafić słabszego zawodowca, późne na pewno mocnego
-    }
+    // zawodowcy (pula awaryjna, gdy pole uczestników jest puste). SIL-047: usunięty martwy filtr „maxPoziom” (zawsze ≥ 1) —
+    // w realnym STS PP w późnych rundach grają też kluby I i II ligi; o sile rywala decydują wagi losowania powyżej.
+    pula = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== moj && !jestRezerwa(s, id));
   }
   if (!pula.length) pula = Object.keys(s.kluby).filter((id) => id !== moj);
   // W regionalnym i wczesnych rundach dobieraj rywali zbliżonych siłą (mniej pogromów);
@@ -513,6 +510,10 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       if (p.runda === n - 1) { s.kluby[s.mojKlub].kasa += 25_000; wiadomosc(s, `🥈 Finalista Pucharu Polski na szczeblu ZPN — nagroda PZPN 25 000 zł.`); }
       else if (p.runda === n - 2 && zpnSciezki(s.sciezka).kod === "POM") { s.kluby[s.mojKlub].kasa += 1_500; wiadomosc(s, "Półfinalista Pucharu Polski Pomorskiego ZPN — nagroda 1 500 zł."); }
     }
+    if (p.runda >= nazwyFazy.length - 1) { // SIL-045: przegrany finał — trofeum dla rywala
+      p.zdobywcaAI = rywalId;
+      if (p.faza === "regionalny") p.zdobywcaRegion = rywalId; else p.zdobywcaGlowny = rywalId;
+    }
     p.fazaGry = p.faza as "regionalny" | "glowny"; p.rundaAI = p.runda + 1;
     p.faza = "odpadl";
     wiadomosc(s, `Puchar: odpadliście z ${rywalNazwa} (${wynikTekst}) w rundzie „${nazwa}". Premia ${zl(nagroda)}.`);
@@ -567,13 +568,14 @@ export function rundaPucharuAI(s: StanGry): boolean {
   if (pole.length < 2) return false;
   p.grano = s.sezon * 100 + s.kolejka;
   const nazwy = p.fazaGry === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
-  const r = Math.min(p.rundaAI ?? 0, nazwy.length - 1); const nazwa = nazwy[r];
-  const fin = r >= nazwy.length - 1 || (pole.length === 2 && r >= nazwy.length - 2);
+  // SIL-046: finał wyznacza liczba drużyn (2), nie numer rundy — przy większym polu rundy trwają aż zostanie jeden zwycięzca
+  const fin = pole.length === 2;
+  const r = fin ? nazwy.length - 1 : Math.max(0, Math.min(p.rundaAI ?? 0, nazwy.length - 2)); const nazwa = nazwy[r];
   const lista = tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   for (let i = 0; i + 1 < lista.length; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
-  if (zw.length === 1 || fin) {
+  if (zw.length === 1) {
     const z = zw[0]; p.zdobywcaAI = z;
     if (p.fazaGry === "regionalny") p.zdobywcaRegion = z; else p.zdobywcaGlowny = z;
     wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"}: finał ${pary[0] ? `${s.kluby[pary[0].dom]?.nazwa} — ${s.kluby[pary[0].gosc]?.nazwa} ${pary[0].wynik}` : ""}. Trofeum zdobywa ${s.kluby[z]?.nazwa}${p.fazaGry === "regionalny" ? " — w przyszłym sezonie zagra w STS Pucharze Polski na szczeblu centralnym" : " — przepustka do europejskich pucharów"}.`);

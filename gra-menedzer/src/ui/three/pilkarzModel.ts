@@ -161,6 +161,14 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
   const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka); // wspólny dla tułowia i (przy długim rękawie) przedramion
+  // jeden materiał skóry na postać (skóra, przedramiona, dłonie, „włosy” łysych); mapa skóry szukana raz na model
+  let matSkory: THREE.Material | null = null;
+  function skora() {
+    if (matSkory) return matSkory;
+    const zr = zrodlo as GLTF & { _mapaSkory?: THREE.Texture | null };
+    if (zr._mapaSkory === undefined) { zr._mapaSkory = null; zr.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) zr._mapaSkory = mm.map; }); }
+    matSkory = new M({ color: odcienSkory(o.skora), map: zr._mapaSkory }); return matSkory;
+  }
   korzen.traverse((ob) => {
     const sm = ob as THREE.SkinnedMesh; if (!sm.isMesh) return;
     sm.castShadow = !lekka; sm.receiveShadow = false;
@@ -179,14 +187,6 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? new M({ color: o.rekawiczki }) : skora();
     for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka") { mm.roughness = nazwa === "Buty" ? 0.35 : 0.75; mm.metalness = 0; }
   });
-  // jeden materiał skóry na postać (skóra, przedramiona, dłonie, „włosy” łysych); mapa skóry szukana raz na model
-  let matSkory: THREE.Material | null = null;
-  function skora() {
-    if (matSkory) return matSkory;
-    const zr = zrodlo as GLTF & { _mapaSkory?: THREE.Texture | null };
-    if (zr._mapaSkory === undefined) { zr._mapaSkory = null; zr.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) zr._mapaSkory = mm.map; }); }
-    matSkory = new M({ color: odcienSkory(o.skora), map: zr._mapaSkory }); return matSkory;
-  }
   // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)
   if (o.naszywka) { // emblemat Kolegium Sędziów na piersi (tarcza z herbem PZPN)
     korzen.updateMatrixWorld(true);
