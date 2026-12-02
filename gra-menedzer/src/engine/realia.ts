@@ -11,6 +11,7 @@ import { NARODOWOSCI } from "../data/narodowosci";
 import { zpnGracza } from "./zpn";
 import { typLigi } from "./regulyZpn";
 import type { StanGry, Zawodnik } from "./types";
+import { LIMIT_JUNIOROW } from "./juniorzy";
 
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
@@ -48,7 +49,8 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
 
   // Mecz u siebie w niższych ligach: bufet/grill (przychód), kierownik ds. bezpieczeństwa i służba porządkowa (koszt), prąd.
   if (uSiebie && k.poziom >= 5) {
-    const widz = Math.round((k.poziom >= 8 ? 60 : k.poziom >= 7 ? 110 : k.poziom >= 6 ? 220 : 400) * los(0.7, 1.4) * (0.6 + (s.zaufanieKibicow ?? 60) / 100));
+    const wo = s.widzowieOstatniDom; // SIL-091: rzeczywista frekwencja meczu (gdy znana)
+    const widz = wo && wo.sezon === s.sezon && wo.kolejka === s.kolejka ? wo.widzowie : Math.round((k.poziom >= 8 ? 60 : k.poziom >= 7 ? 110 : k.poziom >= 6 ? 220 : 400) * los(0.7, 1.4) * (0.6 + (s.zaufanieKibicow ?? 60) / 100));
     const bufet = Math.round(widz * los(4, 9) / 10) * 10;
     const ochrona = k.poziom <= 5 ? 900 : k.poziom === 6 ? 450 : 0; // służba porządkowa i kierownik ds. bezpieczeństwa — wymóg regulaminów rozgrywek ZPN (IV liga, okręgówka)
     const prad = k.oswietlenie && r % 2 === 0 && (r < 4 || r >= pol - 3) ? (k.poziom <= 5 ? 600 : 250) : 0; // mecze wieczorne jesienią/wiosną
@@ -98,7 +100,7 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
   }
 
   // Szkolne Ligi Sportowe / UKS: jesienią trener szkolnej drużyny poleca talent do akademii.
-  if (r === 5 && szansa(0.35)) {
+  if (r === 5 && (k.juniorzy?.length ?? 0) < LIMIT_JUNIOROW && szansa(0.35)) { // SIL-090: limit miejsc w akademii
     const x = nowyZawodnik(s, Math.min(12, k.poziom + 1), wybierz(KADRA), { mlody: true });
     x.wiek = losInt(14, 16); x.potencjal = Math.min(90, Math.max(x.potencjal, Math.round(x.umiej + los(18, 30))));
     x.klubId = k.id; x.kontraktTyp = "amator"; x.pensja = 0; x.kariera = []; x.wychowanek = k.nazwa; x.pochodzenie = k.miasto;

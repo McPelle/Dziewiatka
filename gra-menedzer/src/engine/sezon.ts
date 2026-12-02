@@ -1128,6 +1128,8 @@ export function zagrajKolejke(s: StanGry) {
         kd.kasa += bramka * BILET[kd.poziom - 1] * cena; }
       // Dzień meczowy: loże VIP/hospitality + catering (gospodarz).
       const dm = przychodDniaMeczowego(kd, widzowie, !!derbyNazwa || !!przyjaznNazwa);
+      // SIL-091: w klubie gracza od IV ligi w dół gastronomię (bufet/grill) liczy tydzienRealiow z tej frekwencji — bez dublowania
+      if (kd.id === s.mojKlub && kd.poziom >= 5) { dm.razem -= dm.catering; dm.catering = 0; s.widzowieOstatniDom = { sezon: s.sezon, kolejka: s.kolejka, widzowie }; }
       kd.kasa += dm.razem;
       if (moj && w.dom === s.mojKlub && kd.poziom <= 4 && dm.razem > 0) {
         wiadomosc(s, `💺 Dzień meczowy: loże VIP ${zl(dm.vip)} + catering ${zl(dm.catering)} = ${zl(dm.razem)} przy ${widzowie.toLocaleString("pl")} widzach.`);

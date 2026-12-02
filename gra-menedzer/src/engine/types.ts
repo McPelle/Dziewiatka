@@ -419,6 +419,7 @@ export interface StanGry {
   kadraMecze?: import("./reprezentacje").MeczKadry[]; // ostatnie mecze reprezentacji
   tlumacz?: boolean; // tłumacz klubowy (szatnia, konferencje, rozmowy)
   ochrona?: import("./bezpieczenstwo").UstawieniaOchrony; // firma ochroniarska i obsada meczów u siebie
+  widzowieOstatniDom?: { sezon: number; kolejka: number; widzowie: number }; // frekwencja ostatniego meczu ligowego u siebie (bufet w niższych ligach)
   ostatnieZabezpieczenie?: import("./bezpieczenstwo").Zabezpieczenie & { widzowie: number; rywal: string; incydenty: import("./bezpieczenstwo").Incydent[] };
   sektorGosciProcent?: number; // wielkość sektora gości na Twoim stadionie (min. 5% wg PZPN; 0 = zamknięty)
   opiniaPolicji?: number;

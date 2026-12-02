@@ -1,0 +1,180 @@
+// Wspólne klocki interfejsu w stylu menu gier piłkarskich (EA FC / Football Manager):
+// karty sekcji z wyraźnym tytułem, plakietki pozycji i ocen w skali kolorów, paski atrybutów,
+// kropki formy, siatki kafli ze statystykami, puste stany z ikoną i podpowiedzią.
+// Same widoki — żadnej logiki gry. Bez backdropFilter (wydajność iOS Safari).
+import type { ReactNode } from "react";
+import { Pressable, Text, View } from "react-native";
+import { CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
+
+/** Kolor oceny 1–100 w skali „jak w FM”: czerwień → pomarańcz → żółć → zieleń → turkus (elita). */
+export function kolorOceny(v: number): string {
+  if (v >= 80) return "#2fe0c8";
+  if (v >= 68) return "#3fd47f";
+  if (v >= 56) return "#a6dc4a";
+  if (v >= 44) return "#ffce47";
+  if (v >= 32) return "#ff9f43";
+  return "#ff6470";
+}
+
+/** Pełna nazwa kategorii pozycji. */
+export const NAZWA_KAT: Record<string, string> = { BR: "Bramkarz", OBR: "Obrońca", POM: "Pomocnik", NAP: "Napastnik" };
+
+/** Plakietka pozycji (BR/OBR/POM/NAP albo szczegółowa, np. ŚO) w kolorze kategorii KOLOR_POZ. */
+export function PlakietkaPoz({ poz, etykieta, maly }: { poz: string; etykieta?: string; maly?: boolean }) {
+  const kol = KOLOR_POZ[poz] ?? K.szary;
+  return (
+    <View style={{ minWidth: maly ? 30 : 36, height: maly ? 20 : 22, paddingHorizontal: 5, borderRadius: 6, alignItems: "center", justifyContent: "center", backgroundColor: kol + "26", borderWidth: 1, borderColor: kol + "aa" }}>
+      <Text style={{ color: kol, fontSize: maly ? 10.5 : 11.5, fontWeight: "900", letterSpacing: 0.3, fontFamily: CZCIONKA }} numberOfLines={1}>{etykieta ?? poz}</Text>
+    </View>
+  );
+}
+
+/** Ocena OVR w kolorowym kwadracie (prawa kolumna wiersza zawodnika). */
+export function OcenaOVR({ v, rozmiar = 38, podpis }: { v: number; rozmiar?: number; podpis?: string }) {
+  const kol = kolorOceny(v);
+  return (
+    <View style={{ alignItems: "center" }}>
+      <View style={{ width: rozmiar, height: rozmiar * 0.84, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: kol + "22", borderWidth: 1.5, borderColor: kol, ...web({ boxShadow: `0 0 10px ${kol}33, inset 0 1px 0 rgba(255,255,255,0.12)` }) }}>
+        <Text style={{ color: kol, fontSize: rozmiar * 0.45, fontWeight: "900", fontFamily: CZCIONKA }}>{Math.floor(v)}</Text>
+      </View>
+      {podpis ? <Text style={{ color: K.szary, fontSize: 10.5, marginTop: 2, fontFamily: CZCIONKA }} numberOfLines={1}>{podpis}</Text> : null}
+    </View>
+  );
+}
+
+/** Kolorowa liczba (atrybut) — bez tła, jak w tabelach FM. */
+export function LiczbaOceny({ v, rozmiar = 14 }: { v: number; rozmiar?: number }) {
+  return <Text style={{ color: kolorOceny(v), fontSize: rozmiar, fontWeight: "900", fontFamily: CZCIONKA, minWidth: rozmiar * 1.7, textAlign: "right" }}>{Math.round(v)}</Text>;
+}
+
+/** Pasek atrybutu: etykieta, pasek w kolorze oceny, wartość. */
+export function PasekAtrybutu({ etykieta, v, wyrozniony, szerEtykiety = 112 }: { etykieta: string; v: number; wyrozniony?: boolean; szerEtykiety?: number }) {
+  const kol = kolorOceny(v);
+  return (
+    <View style={[st.wiersz, { gap: 8, paddingVertical: 3, minHeight: 24 }]}>
+      <Text style={{ width: szerEtykiety, color: wyrozniony ? K.tekst : K.szary, fontSize: 13, fontWeight: wyrozniony ? "800" : "500", fontFamily: CZCIONKA }} numberOfLines={1}>{etykieta}</Text>
+      <View style={{ flex: 1, height: 8, backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 4, overflow: "hidden" }}>
+        <View style={{ width: `${Math.max(2, Math.min(100, v))}%`, height: 8, borderRadius: 4, backgroundColor: kol, ...web({ backgroundImage: `linear-gradient(90deg, ${kol}99, ${kol})` }) }} />
+      </View>
+      <LiczbaOceny v={v} />
+    </View>
+  );
+}
+
+/** Kropki formy — ostatnie mecze jako W/R/P (zielona/szara/czerwona). Przyjmuje też „Z” = zwycięstwo. */
+export function KropkiFormy({ forma, ile = 5, rozmiar = 22 }: { forma: string[]; ile?: number; rozmiar?: number }) {
+  const ost = forma.slice(-ile);
+  const puste = Math.max(0, ile - ost.length);
+  const kol = (r: string) => (r === "W" || r === "Z" ? K.zielony : r === "P" ? K.czerwony : "#8a9bb0");
+  const lit = (r: string) => (r === "Z" ? "W" : r);
+  return (
+    <View style={{ flexDirection: "row", gap: 4 }}>
+      {ost.map((r, i) => (
+        <View key={i} style={{ width: rozmiar, height: rozmiar, borderRadius: rozmiar / 2, backgroundColor: kol(r), alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: "#fff", fontSize: rozmiar * 0.5, fontWeight: "900", fontFamily: CZCIONKA }}>{lit(r)}</Text>
+        </View>
+      ))}
+      {Array.from({ length: puste }).map((_, i) => (
+        <View key={"p" + i} style={{ width: rozmiar, height: rozmiar, borderRadius: rozmiar / 2, borderWidth: 1.5, borderColor: K.liniaMocna, borderStyle: "dashed" }} />
+      ))}
+    </View>
+  );
+}
+
+/** Karta sekcji z paskiem tytułu (ikona + tytuł + opcjonalny element po prawej). */
+export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = K.akcent2, bezOdstepu }: {
+  tytul: string; ikona?: string; prawy?: ReactNode; children?: ReactNode; styl?: object; akcent?: string; bezOdstepu?: boolean;
+}) {
+  return (
+    <View style={[st.karta, { padding: 0, overflow: "hidden" }, styl]}>
+      <View style={[st.wiersz, { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: "rgba(255,255,255,0.025)", gap: 8 }]}>
+        <View style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: akcent }} />
+        {ikona ? <Text style={{ fontSize: 15 }}>{ikona}</Text> : null}
+        <Text style={{ flex: 1, color: "#dce8f5", fontSize: 12.5, fontWeight: "900", letterSpacing: 1.4, textTransform: "uppercase", fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
+        {prawy}
+      </View>
+      <View style={bezOdstepu ? undefined : { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12 }}>{children}</View>
+    </View>
+  );
+}
+
+/** Siatka kafli ze statystykami (2–4 w rzędzie). */
+export type Kafel = { etykieta: string; wartosc: string | number; kolor?: string; ikona?: string; pod?: string };
+export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolumny?: number; styl?: object }) {
+  const szer = `${100 / kolumny}%` as const;
+  return (
+    <View style={[{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 }, styl]}>
+      {kafle.map((k, i) => (
+        <View key={i} style={{ width: szer as unknown as number, padding: 4 }}>
+          <View style={{ backgroundColor: "rgba(255,255,255,0.045)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", minHeight: 66, justifyContent: "center", ...plyta3D }}>
+            <Text style={{ color: k.kolor ?? K.tekst, fontSize: 19, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1} adjustsFontSizeToFit>{k.ikona ? `${k.ikona} ` : ""}{k.wartosc}</Text>
+            <Text style={{ color: K.szary, fontSize: 10.5, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", marginTop: 3, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={1}>{k.etykieta}</Text>
+            {k.pod ? <Text style={{ color: K.szary, fontSize: 11, marginTop: 1, fontFamily: CZCIONKA }} numberOfLines={1}>{k.pod}</Text> : null}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Pusty stan: ikona w kółku, tytuł i podpowiedź, co zrobić. */
+export function PustyStan({ ikona, tytul, podpowiedz, maly }: { ikona: string; tytul: string; podpowiedz?: string; maly?: boolean }) {
+  return (
+    <View style={{ alignItems: "center", paddingVertical: maly ? 10 : 18, paddingHorizontal: 12 }}>
+      <View style={{ width: maly ? 40 : 52, height: maly ? 40 : 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: K.liniaMocna, marginBottom: 8 }}>
+        <Text style={{ fontSize: maly ? 18 : 24, opacity: 0.85 }}>{ikona}</Text>
+      </View>
+      <Text style={{ color: K.tekst, fontSize: 14, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA }}>{tytul}</Text>
+      {podpowiedz ? <Text style={{ color: K.szary, fontSize: 12.5, textAlign: "center", marginTop: 3, lineHeight: 17, fontFamily: CZCIONKA }}>{podpowiedz}</Text> : null}
+    </View>
+  );
+}
+
+/** Wiersz listy jako karta: lewy element (portret/herb), tytuł, metadane w jednej linii, wartość po prawej. */
+export function WierszKarta({ lewy, tytul, meta, prawy, onPress, wyrozniony, przyciemniony, linie = 1 }: {
+  lewy?: ReactNode; tytul: ReactNode; meta?: ReactNode; prawy?: ReactNode; onPress?: () => void; wyrozniony?: boolean; przyciemniony?: boolean; linie?: number;
+}) {
+  const tresc = (
+    <>
+      {lewy ? <View style={{ marginRight: 10 }}>{lewy}</View> : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
+        {meta ? <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 2, fontFamily: CZCIONKA }} numberOfLines={linie}>{meta}</Text> : null}
+      </View>
+      {prawy ? <View style={{ marginLeft: 8, alignItems: "flex-end" }}>{prawy}</View> : null}
+    </>
+  );
+  const styl = {
+    flexDirection: "row" as const, alignItems: "center" as const, minHeight: 56, paddingVertical: 8, paddingHorizontal: 10, marginTop: 6, borderRadius: 12,
+    backgroundColor: wyrozniony ? "rgba(255,206,71,0.10)" : "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: wyrozniony ? "rgba(255,206,71,0.45)" : K.linia,
+    opacity: przyciemniony ? 0.55 : 1,
+  };
+  return onPress ? <Pressable onPress={onPress} style={({ pressed }) => [styl, pressed && { backgroundColor: "rgba(255,255,255,0.08)" }]}>{tresc}</Pressable> : <View style={styl}>{tresc}</View>;
+}
+
+/** Segmentowy przełącznik zakładek wewnątrz ekranu (np. Kadra / Taktyka / Ustawienia). */
+export function Zakladki<T extends string>({ opcje, wartosc, na, styl }: { opcje: [T, string][]; wartosc: T; na: (v: T) => void; styl?: object }) {
+  return (
+    <View style={[{ flexDirection: "row", marginHorizontal: 12, marginTop: 12, padding: 4, borderRadius: 14, backgroundColor: "rgba(7,12,20,0.75)", borderWidth: 1, borderColor: K.linia }, styl]}>
+      {opcje.map(([v, et]) => {
+        const akt = v === wartosc;
+        return (
+          <Pressable key={v} onPress={() => na(v)} accessibilityRole="tab" accessibilityState={{ selected: akt }}
+            style={[{ flex: 1, minHeight: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }, akt && st.chipAktywny]}>
+            <Text style={{ color: akt ? K.naZlocie : K.szary, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>{et}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Wiersz klucz–wartość (etykieta szara po lewej, wartość pogrubiona po prawej, bez zawijania wartości). */
+export function WierszDanych({ etyk, wart, kolor, pierwszy }: { etyk: string; wart: ReactNode; kolor?: string; pierwszy?: boolean }) {
+  return (
+    <View style={[st.wiersz, { justifyContent: "space-between", minHeight: 34, paddingVertical: 6, borderTopWidth: pierwszy ? 0 : 1, borderTopColor: K.linia, gap: 10 }]}>
+      <Text style={{ color: K.szary, fontSize: 13.5, flexShrink: 1, fontFamily: CZCIONKA }}>{etyk}</Text>
+      <Text style={{ color: kolor ?? K.tekst, fontSize: 14, fontWeight: "800", textAlign: "right", flexShrink: 0, maxWidth: "62%", fontFamily: CZCIONKA }}>{wart}</Text>
+    </View>
+  );
+}

@@ -91,6 +91,10 @@ export function poMeczu(s: StanGry, w: Wynik, derby: string | null) {
 /** Dotacja z gminy na start sezonu (kluby amatorskie żyją z gminy) — zależy od szczebla, wyników i zaufania kibiców. */
 export function dotacjaGminy(s: StanGry) {
   const k = s.kluby[s.mojKlub]; if (!k || k.poziom <= 3) return;
+  // SIL-089: jedna dotacja z gminy na sezon — klub gminny/miejski dostaje dotację podmiotową (ocena sezonu w sezon.ts),
+  // a gdy gmina jest już „głównym sponsorem” (umowa dotacyjna), nie ma drugiego wniosku konkursowego.
+  if (k.wlasciciel === "samorzad") return;
+  if ((s.sponsorzy ?? []).some((sp) => /^(Dotacja —|Budżet Gminy)/.test(sp.nazwa))) return;
   const baza = [0, 0, 0, 120000, 70000, 40000, 25000, 15000, 10000][Math.min(8, k.poziom - 1)];
   const kibice = (s.zaufanieKibicow ?? 60) / 60;
   const kwota = Math.round(baza * (0.7 + Math.random() * 0.5) * Math.min(1.3, Math.max(0.6, kibice)) / 500) * 500;
