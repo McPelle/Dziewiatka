@@ -18,7 +18,7 @@ export function MurawaTlo({ pasy = 10, mocne = false }: { pasy?: number; mocne?:
   );
 }
 
-// Herb gry „DZIEWIĄTKA" — tarcza w barwach murawy z wielką złotą 9 i piłką. Rysowany wektorowo (ostry wszędzie).
+// Herb gry „DZIEWIĄTKA” — tarcza w barwach murawy z wielką złotą 9 i piłką. Rysowany wektorowo (ostry wszędzie).
 export function HerbGry({ rozmiar = 96 }: { rozmiar?: number }) {
   // nowe logo 3D (wektor — ostre w każdym rozmiarze); proporcje 512×600
   return <View style={{ width: rozmiar * 0.86, height: rozmiar, alignItems: "center", justifyContent: "center" }}><SvgXml xml={LOGO_SVG} width={rozmiar * 0.86} height={rozmiar} /></View>;

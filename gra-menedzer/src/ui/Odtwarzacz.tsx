@@ -1,5 +1,5 @@
-// Odtwarzacz soundtracku (jak w grach sportowych): „Teraz gra", poprzedni/następny, pauza, losowo, głośność, cała playlista.
-// Plus wyskakujący pasek „🎵 Teraz gra: …" przy zmianie utworu.
+// Odtwarzacz soundtracku (jak w grach sportowych): „Teraz gra”, poprzedni/następny, pauza, losowo, głośność, cała playlista.
+// Plus wyskakujący pasek „🎵 Teraz gra: …” przy zmianie utworu.
 import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { aktualny, gra, glosnosc, grajUtwor, losowo, muzykaWlaczona, NAZWA_GATUNKU, nastepny, poprzedni, subskrybuj, ustawGlosnosc, ustawLosowo, ustawMuzyke, UTWORY } from "./muzyka";
@@ -61,7 +61,7 @@ export function Odtwarzacz({ kompakt }: { kompakt?: boolean }) {
   );
 }
 
-/** Wyskakujący pasek „Teraz gra" przy zmianie utworu (jak w grach sportowych). */
+/** Wyskakujący pasek „Teraz gra” przy zmianie utworu (jak w grach sportowych). */
 export function TerazGra() {
   const [pokaz, setPokaz] = useState<string | null>(null);
   useEffect(() => {

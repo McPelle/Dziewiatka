@@ -1,7 +1,7 @@
-// Soundtrack „Dziewiątki" — własne, oryginalne utwory generowane na żywo przez Web Audio (bez plików, zero MB):
+// Soundtrack „Dziewiątki” — własne, oryginalne utwory generowane na żywo przez Web Audio (bez plików, zero MB):
 // kilkanaście pełnych kawałków w różnych gatunkach (house, synthwave, indie rock, drum'n'bass, funk, lo-fi, trance, chill…),
 // każdy z własnym tytułem, wykonawcą, tempem, tonacją i budową (intro → zwrotka → refren → mostek → refren → outro).
-// Odtwarzacz jak w grach sportowych: playlista, następny/poprzedni, losowo, głośność, „Teraz gra". W meczu na żywo
+// Odtwarzacz jak w grach sportowych: playlista, następny/poprzedni, losowo, głośność, „Teraz gra”. W meczu na żywo
 // muzyka cichnie (wyciszenie), po meczu wraca. Plus krótkie dźwięki interfejsu (kartka, gwizdek, kasa, klik).
 
 type Gatunek = "house" | "synthwave" | "indie" | "dnb" | "funk" | "lofi" | "trance" | "chill" | "rock" | "electro" | "hymn" | "ambient";
@@ -47,7 +47,7 @@ let idx = Number(LS("muzykaUtwor", "0")) || 0;
 let krok = 0, nastepnyCzas = 0, plan: Plan | null = null, startCzas = 0;
 const sluchacze = new Set<() => void>();
 const powiadom = () => sluchacze.forEach((f) => { try { f(); } catch { /* */ } });
-/** Subskrypcja zmian (utwór, start/stop) — dla odtwarzacza i „Teraz gra". */
+/** Subskrypcja zmian (utwór, start/stop) — dla odtwarzacza i „Teraz gra”. */
 export function subskrybuj(f: () => void) { sluchacze.add(f); return () => { sluchacze.delete(f); }; }
 
 const ac = () => {
@@ -157,7 +157,7 @@ function zagrajKrok(c: AudioContext, t: number) {
     if ((p.s[s] || (fill && s % 2 === 0)) && E >= 0.55) werbel(c, t, (fill ? 0.5 + (s - 12) * 0.08 : 0.55) * (p.s[s] || 1), u.gatunek === "house" || u.gatunek === "electro" || u.gatunek === "funk");
   }
   if (p.h[s] && E >= 0.3) talerz(c, t, 0.4 * p.h[s] * (sek.nazwa === "refren" ? 1.2 : 0.9), u.gatunek === "house" && s % 4 === 2);
-  // akordy: na „1" każdego taktu (lofi/chill/ambient/hymn — dłuższe, synthwave/trance — rytmiczne ósemki w refrenie)
+  // akordy: na „1” każdego taktu (lofi/chill/ambient/hymn — dłuższe, synthwave/trance — rytmiczne ósemki w refrenie)
   const nuty = akordNuty(u, chordSt).map((n) => n + 12);
   if (s === 0 && !(u.gatunek === "trance" && sek.nazwa === "refren")) akord(c, nuty, t, st16 * 16 * 0.98, (u.gatunek === "rock" ? 0.05 : 0.045) * (0.6 + E * 0.5), u.gatunek);
   if (u.gatunek === "trance" && sek.nazwa === "refren" && s % 2 === 0) akord(c, nuty, t, st16 * 1.6, 0.04, u.gatunek);

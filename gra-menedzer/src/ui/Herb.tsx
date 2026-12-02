@@ -7,7 +7,7 @@ import { HerbGenerowany } from "./HerbGen";
 import type { Klub } from "../engine/types";
 
 const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/;
-/** Nazwa pierwszej drużyny dla zespołu rezerw („Arka II Gdynia" → „Arka Gdynia", „Cracovia II" → „Cracovia"). */
+/** Nazwa pierwszej drużyny dla zespołu rezerw („Arka II Gdynia” → „Arka Gdynia”, „Cracovia II” → „Cracovia”). */
 export function nazwaPierwszejDruzyny(nazwa: string): string | null {
   if (!REZERWA.test(nazwa)) return null;
   return nazwa.replace("II/KS", "KS").replace(REZERWA, "").replace(/\s+/g, " ").trim();

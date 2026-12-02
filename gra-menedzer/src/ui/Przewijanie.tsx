@@ -1,4 +1,4 @@
-// Przewijanie kalendarza o wiele dni naraz (obok „Dalej" dzień po dniu): szybkie skoki, wybór dnia,
+// Przewijanie kalendarza o wiele dni naraz (obok „Dalej” dzień po dniu): szybkie skoki, wybór dnia,
 // automatyczne mecze albo stop w dniu meczu, inteligentne zatrzymanie na ważnych wydarzeniach i podsumowanie przewiniętych dni.
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -111,7 +111,7 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
                 <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 14 }]} onPress={start}>
                   <Text style={st.przyciskTekst}>⏩ Przewiń o {o.dni} {o.dni === 1 ? "dzień" : "dni"}</Text>
                 </Pressable>
-                <Text style={[st.maly, { marginTop: 6, textAlign: "center" }]}>„Dalej" na pulpicie nadal przesuwa dzień po dniu.</Text>
+                <Text style={[st.maly, { marginTop: 6, textAlign: "center" }]}>„Dalej” na pulpicie nadal przesuwa dzień po dniu.</Text>
               </>
             )}
           </ScrollView>

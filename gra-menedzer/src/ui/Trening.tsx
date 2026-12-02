@@ -113,7 +113,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             {/* ——— Podopieczni: trening indywidualny ——— */}
             <Text style={[st.naglowek, { marginTop: 6 }]}>Trening indywidualny ({ileIndywidualnych(s)}/{limitIndywidualnych(s)})</Text>
             {indyw.length === 0 ? (
-              <Text style={[st.maly, { marginBottom: 6 }]}>Nikt nie trenuje indywidualnie. Otwórz profil zawodnika → „Trening indywidualny".</Text>
+              <Text style={[st.maly, { marginBottom: 6 }]}>Nikt nie trenuje indywidualnie. Otwórz profil zawodnika → „Trening indywidualny”.</Text>
             ) : indyw.map((z) => (
               <View key={z.id} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
                 <Pressable style={{ flex: 1 }} onPress={() => otworzProfil?.(z.id)}>
@@ -129,7 +129,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             {/* ——— Podopieczni: nauka pozycji ——— */}
             <Text style={[st.naglowek, { marginTop: 10 }]}>Nauka nowej pozycji ({ileNauki(s)}/{limitNauki(s)})</Text>
             {nauka.length === 0 ? (
-              <Text style={[st.maly, { marginBottom: 6 }]}>Nikt nie uczy się nowej pozycji. Otwórz profil zawodnika → „Naucz nowej pozycji".</Text>
+              <Text style={[st.maly, { marginBottom: 6 }]}>Nikt nie uczy się nowej pozycji. Otwórz profil zawodnika → „Naucz nowej pozycji”.</Text>
             ) : nauka.map((z) => (
               <View key={z.id} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
                 <View style={[st.wiersz, { justifyContent: "space-between" }]}>

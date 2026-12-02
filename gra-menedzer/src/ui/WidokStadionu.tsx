@@ -7,7 +7,7 @@ import { liczba } from "./format";
 
 // Rysunek stadionu z lotu ptaka. Wszystko liczone z danych klubu:
 // – trybuny rosną z pojemnością (mała ławka w klasie B → 4 trybuny + narożniki + drugi poziom w Ekstraklasie),
-// – wokół „mini miasto": parkingi z autami, budki z jedzeniem, sklep, sanitariaty, kasy, strefa kibica,
+// – wokół „mini miasto”: parkingi z autami, budki z jedzeniem, sklep, sanitariaty, kasy, strefa kibica,
 //   muzeum, hotel, boiska treningowe; na stadionie loże VIP, telebim, dach i maszty oświetleniowe.
 
 const W = 480, H = 400, CX = 248, CY = 190, PW = 136, PH = 88, M = 6;

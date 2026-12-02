@@ -68,7 +68,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
           <Pressable style={[st.przyciskMaly, { marginTop: 6, borderColor: K.zielony }]} onPress={() => { const b = zaproponujKontrakt(s, n.id, w); odswiez(); if (b) komunikat(b); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📞 Wyślij propozycję {z.agent ? "agentowi" : "zawodnikowi"}</Text>
           </Pressable>
-          <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>Obiecana rola „kluczowy/rotacja" = obietnica minut (rozliczana po kilku kolejkach).</Text>
+          <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>Obiecana rola „kluczowy/rotacja” = obietnica minut (rozliczana po kilku kolejkach).</Text>
         </View>
       )}
       {aktywna && n.etap === "medyczne" && n.uraz && (

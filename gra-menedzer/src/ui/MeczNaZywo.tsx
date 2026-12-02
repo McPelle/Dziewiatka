@@ -95,7 +95,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       if (zg) {
         nm.zgodaMecz = true; nm.bezp.ryzyko *= 0.08; // przyjaciele nie robią sobie zadym
         nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🤝 ${zg} — mecz przyjaźni! Kibice ${dopKlubu(kd0.nazwa)} i ${kg0.nazwa} siedzą razem, przemieszani w swoich barwach: szaliki obu klubów, flagi obok siebie na jednym płocie, klatka gości otwarta i pusta.` });
-        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🎵 Wspólny okrzyk przed gwizdkiem: „${kd0.nazwa.split(" ")[0]} i ${kg0.nazwa.split(" ")[0]} — zgoda na wieki!”` });
+        nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🎵 Wspólny okrzyk przed gwizdkiem: „${kd0.nazwa.split(” ")[0]} i ${kg0.nazwa.split(" ")[0]} — zgoda na wieki!”` });
       }
       for (const p of planOp) {
         nm.incydenty.push({ typ: "oprawa", min: p.min, sektor: p.sektor, opis: `Oprawa ${p.sektor === "gosci" ? "gości" : "gospodarzy"}: ${p.o.opis}`, opanowany: true });
@@ -491,7 +491,7 @@ function WyborStrojow({ s, para, wybor, setWybor, stroje }: { s: StanGry; para: 
   return (
     <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
       <Text style={st.naglowek}>👕 Stroje na mecz</Text>
-      <Text style={[st.maly, { marginBottom: 6 }]}>{strona === "dom" ? "Jesteś gospodarzem — grasz w wybranych barwach, gość musi się dostosować (§ 13 ust. 1 uchwały PZPN IX/140)." : `Grasz na wyjeździe — gospodarz (${rywal.nazwa}) wystąpi w stroju „${rw.pole.nazwa.toLowerCase()}". Komplety zlewające się z nim są zablokowane.`}</Text>
+      <Text style={[st.maly, { marginBottom: 6 }]}>{strona === "dom" ? "Jesteś gospodarzem — grasz w wybranych barwach, gość musi się dostosować (§ 13 ust. 1 uchwały PZPN IX/140)." : `Grasz na wyjeździe — gospodarz (${rywal.nazwa}) wystąpi w stroju „${rw.pole.nazwa.toLowerCase()}”. Komplety zlewające się z nim są zablokowane.`}</Text>
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Zawodnicy z pola</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.pole.map((kit, i) => <Probka key={i} k={kit} wybrany={wybor[0] === i} blokada={dost.pole[i]} on={() => setWybor([i, wybor[1]])} />)}</View>
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Bramkarz</Text>

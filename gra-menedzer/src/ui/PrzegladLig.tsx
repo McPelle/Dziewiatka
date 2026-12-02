@@ -14,7 +14,7 @@ import { WidokKlubu } from "./WidokKlubu";
 import { CZCIONKA, K, KOLOR_POZ, st, szklo3D } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
-// „Wszystkie ligi" — podgląd całej gry z dowolnej kariery: ligi centralne, III liga (grupy) i 10 województw (IV liga → klasa B/C).
+// „Wszystkie ligi” — podgląd całej gry z dowolnej kariery: ligi centralne, III liga (grupy) i 10 województw (IV liga → klasa B/C).
 // Ligi z Twojej piramidy są symulowane (żywa tabela, pełne kluby, oferty za zawodników).
 // Pozostałe grupy/województwa: lista klubów z herbami i podgląd kadry (bez symulacji wyników — gra liczy tylko Twoją piramidę).
 

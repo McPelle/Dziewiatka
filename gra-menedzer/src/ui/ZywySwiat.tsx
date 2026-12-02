@@ -24,7 +24,7 @@ export function PrasaKibice({ s }: { s: StanGry }) {
   );
 }
 
-/** „Co dziś ważne" — sprawy czekające na decyzję trenera, w jednym miejscu. */
+/** „Co dziś ważne” — sprawy czekające na decyzję trenera, w jednym miejscu. */
 export function CoDzisWazne({ s, onPrzejdz }: { s: StanGry; onPrzejdz?: (gdzie: "transfery" | "sklad" | "klub") => void }) {
   const k = s.kluby[s.mojKlub];
   const wpisy: { ikona: string; tekst: string; gdzie?: "transfery" | "sklad" | "klub"; pilne?: boolean }[] = [];

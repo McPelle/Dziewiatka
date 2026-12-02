@@ -156,7 +156,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
     </View>
   );
 
-  // etap „mowa"
+  // etap „mowa”
   return (
     <View>
       <Text style={st.naglowek}>🗣 Szatnia — ostatnie minuty przed wyjściem</Text>

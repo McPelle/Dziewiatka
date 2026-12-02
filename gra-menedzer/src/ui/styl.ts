@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 
-// Profesjonalny motyw „nocna murawa" — głęboka zieleń, subtelne linie, złoto jako akcent.
+// Profesjonalny motyw „nocna murawa” — głęboka zieleń, subtelne linie, złoto jako akcent.
 // Motyw „noc meczowa” (przebudowa 2026): grafitowo-granatowa baza jak w menu konsolowych gier piłkarskich, karty z matowego
 // szkła nad wyrenderowanym w Blenderze stadionem, złoto dla głównych akcji, neonowa zieleń dla aktywnych elementów.
 export const K = {

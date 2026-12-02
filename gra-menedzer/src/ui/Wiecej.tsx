@@ -36,7 +36,7 @@ import { Encyklopedia } from "./Encyklopedia";
 import { AutorzyZdjec } from "./AutorzyZdjec";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 
-// Hub „Więcej" — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
+// Hub „Więcej” — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
 type Tryb = "modal" | "inline";
 type Wpis = { key: string; ikona: string; nazwa: string; opis: string; grupa: string; tryb: Tryb };
 
@@ -74,7 +74,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const pokazInfo = (t: string, blad?: boolean) => { setInfo({ t, blad }); setTimeout(() => setInfo((x) => (x?.t === t ? null : x)), 3500); };
   const zamknij = () => setOtw(null);
 
-  // Ekran pełnoekranowy dla widoków typu „inline" (Sponsorzy, Stroje, Puchar) z paskiem powrotu.
+  // Ekran pełnoekranowy dla widoków typu „inline” (Sponsorzy, Stroje, Puchar) z paskiem powrotu.
   const inlineOtwarte = otw && WPISY.find((w) => w.key === otw)?.tryb === "inline" ? otw : null;
   if (inlineOtwarte) {
     const wpis = WPISY.find((w) => w.key === inlineOtwarte)!;
@@ -165,7 +165,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         </Text>
       </ScrollView>
 
-      {/* Widoki typu „modal" renderują własne okno sterowane widocznością. */}
+      {/* Widoki typu „modal” renderują własne okno sterowane widocznością. */}
       <Finanse s={s} widoczny={otw === "finanse"} onClose={zamknij} />
       <Dziennik s={s} widoczny={otw === "dziennik"} onClose={zamknij} />
       <Muzeum s={s} widoczny={otw === "muzeum"} onClose={zamknij} odswiez={odswiez} />

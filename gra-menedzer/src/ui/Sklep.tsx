@@ -171,7 +171,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
       <View style={st.karta}>
         <Text style={st.naglowek}>🛍 Sklep klubowy — {klub.nazwa}</Text>
-        <Text style={st.maly}>Status: {stan.otwarty ? "✅ sprzedaż trwa" : "⏸ sprzedaż wstrzymana"} · obiekt „sklep" przy stadionie: poziom {klub.obiekty.sklep ?? 0}{(klub.obiekty.sklep ?? 0) === 0 ? " (tylko stoisko i internet)" : ""}</Text>
+        <Text style={st.maly}>Status: {stan.otwarty ? "✅ sprzedaż trwa" : "⏸ sprzedaż wstrzymana"} · obiekt „sklep” przy stadionie: poziom {klub.obiekty.sklep ?? 0}{(klub.obiekty.sklep ?? 0) === 0 ? " (tylko stoisko i internet)" : ""}</Text>
         <Text style={st.maly}>Baza kibiców-klientów: ok. {liczba(prog.fani)} · koszt sztuki: szalik {zl(koszt.szalik)}, koszulka {zl(koszt.koszulka)}</Text>
         <Pressable onPress={przelacz} style={[stan.otwarty ? st.przyciskDrugi : st.przycisk, { marginHorizontal: 0 }]}>
           <Text style={stan.otwarty ? st.przyciskDrugiTekst : st.przyciskTekst}>{stan.otwarty ? "Wstrzymaj sprzedaż" : `Uruchom sprzedaż (pierwsza seria ${zl(kosztProjektu(s))})`}</Text>

@@ -1,4 +1,4 @@
-// Tryb „Szybki mecz": dowolne dwie drużyny (Ekstraklasa → klasa C, 10 województw), mecz na żywo w 3D z całą otoczką
+// Tryb „Szybki mecz”: dowolne dwie drużyny (Ekstraklasa → klasa C, 10 województw), mecz na żywo w 3D z całą otoczką
 // (przedmecz, kibice, oprawy, ochrona), opcjonalnie jak w pucharze (dogrywka i karne). Nie wpływa na karierę.
 import { useMemo, useRef, useState } from "react";
 import { SCIEZKI } from "../data/sciezki";
@@ -39,14 +39,14 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
   const start = () => { if (dom && gosc) startPara(dom, domR, gosc, goscR); };
   const startPara = (dom: string, domR: number, gosc: string, goscR: number) => {
     const w = swiat(domR); let g = gosc;
-    if (goscR !== domR) { // drużyna z innego regionu — „dowozimy" ją (kopia klubu i zawodników z nowymi id)
+    if (goscR !== domR) { // drużyna z innego regionu — „dowozimy” ją (kopia klubu i zawodników z nowymi id)
       const src = swiat(goscR), k = src.kluby[gosc], nowyId = `q_${gosc}_${Date.now() % 100000}`;
       const mapa = new Map<string, string>();
       for (const zid of k.zawodnicy) { const z = src.zawodnicy[zid]; if (!z) continue; const nid = `q_${zid}_${nowyId}`; mapa.set(zid, nid); w.zawodnicy[nid] = { ...JSON.parse(JSON.stringify(z)), id: nid, klubId: nowyId }; }
       w.kluby[nowyId] = { ...JSON.parse(JSON.stringify(k)), id: nowyId, zawodnicy: k.zawodnicy.map((x) => mapa.get(x)!).filter(Boolean) };
       g = nowyId;
     }
-    rozpocznijKariere(w, dom); // „Twoja" drużyna = gospodarz (sterujesz nią w meczu)
+    rozpocznijKariere(w, dom); // „Twoja” drużyna = gospodarz (sterujesz nią w meczu)
     w.okres = undefined;
     setGra(w); setWynik(null); setGram([dom, g]);
   };

@@ -228,7 +228,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         </Text>
         {!oknoOtwarte(s) && (
           <Text style={[st.maly, { color: K.zielony, marginBottom: 4 }]}>
-            ✅ Wolnych zawodników („Bez klubu") podpiszesz też poza oknem — kupno z klubu i wypożyczenia dopiero w oknie.
+            ✅ Wolnych zawodników („Bez klubu”) podpiszesz też poza oknem — kupno z klubu i wypożyczenia dopiero w oknie.
           </Text>
         )}
         <Text style={st.maly}>Budżet: <Text style={{ color: K.tekst, fontWeight: "700" }}>{zl(klub.kasa)}</Text> · kadra {klub.zawodnicy.length}/26 · bilans/kol. {zl(bilansKolejki(s).bilans)}</Text>

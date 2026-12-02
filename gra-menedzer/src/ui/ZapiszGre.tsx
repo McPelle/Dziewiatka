@@ -15,7 +15,7 @@ export function kiedyTekst(ms: number): string {
   return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`;
 }
 
-/** Okno „Zapisz grę": nadpisz bieżący zapis, wybierz dowolny slot do nadpisania, nowy zapis albo eksport do pliku. */
+/** Okno „Zapisz grę”: nadpisz bieżący zapis, wybierz dowolny slot do nadpisania, nowy zapis albo eksport do pliku. */
 export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolean; onClose: () => void }) {
   const [lista, setLista] = useState<MetaZapisu[]>([]);
   const [trwa, setTrwa] = useState(false);
@@ -26,7 +26,7 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
     try {
       const m = await zapiszSlot(s, opcje);
       setLista(await listaZapisow());
-      komunikat(`✅ Zapisano: ${m.nazwa} · sezon ${m.sezon} (${kiedyTekst(m.kiedy)}).\nZnajdziesz go w „Wczytaj grę" w menu głównym.`);
+      komunikat(`✅ Zapisano: ${m.nazwa} · sezon ${m.sezon} (${kiedyTekst(m.kiedy)}).\nZnajdziesz go w „Wczytaj grę” w menu głównym.`);
       onClose();
     } catch (e) {
       komunikat(e instanceof Error ? e.message : "Nie udało się zapisać.");

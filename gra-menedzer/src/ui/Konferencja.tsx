@@ -29,7 +29,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
     odpowiedzKonferencja(s, i); odswiez();
   };
   return (
-    <Modal visible={!!k} transparent animationType="slide" onRequestClose={() => { /* zamknięcie wstecz nie jest odmową odpowiedzi — wybierz odpowiedź albo „Odmów" */ }}>
+    <Modal visible={!!k} transparent animationType="slide" onRequestClose={() => { /* zamknięcie wstecz nie jest odmową odpowiedzi — wybierz odpowiedź albo „Odmów” */ }}>
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "90%" }]}>
           {k && (
@@ -53,7 +53,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
               </View>
               <Text style={[st.maly, { marginTop: 4 }]}>{k.media ? `${k.media} · ` : ""}{k.kontekst}</Text>
               <View style={{ marginTop: 10, backgroundColor: K.karta2, borderRadius: 12, padding: 12, borderLeftWidth: 3, borderLeftColor: K.niebieski, ...web({ backgroundImage: "linear-gradient(90deg, rgba(90,169,255,0.18) 0%, rgba(255,255,255,0.02) 60%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.3)" }) }}>
-                <Text style={[st.tekst, { fontSize: 16.5, fontWeight: "800", lineHeight: 22 }]}>„{k.pytanie}"</Text>
+                <Text style={[st.tekst, { fontSize: 16.5, fontWeight: "800", lineHeight: 22 }]}>„{k.pytanie}”</Text>
               </View>
               <Text style={[st.maly, { marginTop: 10 }]}>Twoja odpowiedź:</Text>
               {k.opcje.map((o, i) => (

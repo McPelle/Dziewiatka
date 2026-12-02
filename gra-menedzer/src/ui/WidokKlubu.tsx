@@ -97,7 +97,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 <Herb klub={klub} rozmiar={54} />
                 <View style={{ flex: 1 }}>
                   <Text style={st.tytul}>{klub.nazwa}</Text>
-                  {przydomek(klub.nazwa) ? <Text style={[st.maly, { color: K.akcent, fontStyle: "italic" }]}>„{przydomek(klub.nazwa)}"</Text> : null}
+                  {przydomek(klub.nazwa) ? <Text style={[st.maly, { color: K.akcent, fontStyle: "italic" }]}>„{przydomek(klub.nazwa)}”</Text> : null}
                   <Text style={st.maly}>{klub.pozaLiga ? "Drużyna spoza lig — tylko Puchar Polski" : `${nazwaLigi(liga?.nazwa)}${miejsce ? ` · ${miejsce}. miejsce` : ""}`}</Text>
                   {klub.opisPozaLiga ? <Text style={[st.maly, { color: K.akcent }]}>{klub.opisPozaLiga}</Text> : null}
                 </View>

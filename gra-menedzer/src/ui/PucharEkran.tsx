@@ -116,7 +116,7 @@ function Drabinka({ s }: { s: StanGry }) {
       {rundy.map((nazwa, i) => {
         const wpis = sciezka.find((x) => x.nazwa === nazwa);
         const jestBiezaca = nazwa === biezaca && !wpis;
-        const z = zpnZnany(s.sciezka); // każde województwo tak samo: „… Pucharu Polski <ZPN>" → „… (<skrót ZPN>)"
+        const z = zpnZnany(s.sciezka); // każde województwo tak samo: „… Pucharu Polski <ZPN>” → „… (<skrót ZPN>)”
         const krotka = (z ? nazwa.replace(` Pucharu Polski ${z.dop}`, ` (${z.skrot})`) : nazwa).replace(" Pucharu Małopolski", " (Małopolska)").replace(" Pucharu Pomorskiego ZPN", " (Pomorze)").replace(" Pucharu Polski", " (Polska)");
         const kolorKropki = wpis ? (wpis.awans ? K.zielony : K.czerwony) : jestBiezaca ? K.akcent : K.linia;
         return (

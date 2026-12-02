@@ -10,7 +10,7 @@ import type { StanGry } from "../engine/types";
 const KLUCZ = "menedzer-zapis-1";
 
 // ——— Magazyn ———
-// Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę").
+// Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę”).
 // Dlatego na webie używamy IndexedDB (setki MB). Na telefonach (natywnie) zostaje AsyncStorage.
 const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
 let _db: Promise<IDBDatabase> | null = null;
@@ -129,7 +129,7 @@ export async function usunZapis() {
   await usun(KLUCZ);
 }
 
-// ——— Wiele zapisów (sloty) — „Zapisz grę" / „Wczytaj grę" ———
+// ——— Wiele zapisów (sloty) — „Zapisz grę” / „Wczytaj grę” ———
 const INDEKS = "menedzer-sloty";
 const SLOT = (id: string) => "menedzer-slot-" + id;
 
@@ -167,7 +167,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
     lista.unshift(meta);
     await wstaw(INDEKS, JSON.stringify(lista));
   } catch (e) {
-    throw new Error(`Nie udało się zapisać gry (${e instanceof Error ? e.message : "brak miejsca w pamięci przeglądarki"}). Spróbuj usunąć stare zapisy albo użyj „Eksportuj do pliku".`);
+    throw new Error(`Nie udało się zapisać gry (${e instanceof Error ? e.message : "brak miejsca w pamięci przeglądarki"}). Spróbuj usunąć stare zapisy albo użyj „Eksportuj do pliku”.`);
   }
   return meta;
 }

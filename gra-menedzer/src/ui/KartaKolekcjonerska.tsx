@@ -1,4 +1,4 @@
-// Karta kolekcjonerska zawodnika (styl „Ultimate Team"): ranga wg overall (brąz/srebro/złoto) lub karta specjalna,
+// Karta kolekcjonerska zawodnika (styl „Ultimate Team”): ranga wg overall (brąz/srebro/złoto) lub karta specjalna,
 // twarz, numer, pozycja, overall, 6 skrótów atrybutów, herb klubu i flaga narodowości.
 // Użycie: <KartaKolekcjonerska zawodnik={z} s={s} />  albo z kartą specjalną: <KartaKolekcjonerska zawodnik={z} s={s} specjalna={k} />
 import { Pressable, Text, View } from "react-native";

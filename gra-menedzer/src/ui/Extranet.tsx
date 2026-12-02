@@ -86,7 +86,7 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         </View>
       ))}
       {!wiersze.length && <Text style={st.maly}>Brak zawodników w kadrze.</Text>}
-      <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Zaplanuj w kalendarzu dzień „Badania medyczne" — przebada całą kadrę (orzeczenia ważne krócej niż 4 miesiące).</Text>
+      <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Zaplanuj w kalendarzu dzień „Badania medyczne” — przebada całą kadrę (orzeczenia ważne krócej niż 4 miesiące).</Text>
 
       {/* ——— obsada sędziowska ——— */}
       <Text style={[st.naglowek, { marginTop: 10 }]}>🧑‍⚖️ Obsada sędziowska Twojej ligi</Text>

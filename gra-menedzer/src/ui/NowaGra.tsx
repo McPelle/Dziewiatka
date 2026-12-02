@@ -54,7 +54,7 @@ const WOJEWODZTWA = (() => {
   for (const s of SCIEZKI) {
     const p = PREF(s.nazwa);
     const label = WOJ_LABEL[p];
-    if (!label) continue; // pomijamy „Losowy region"
+    if (!label) continue; // pomijamy „Losowy region”
     (m[label] ??= { label, sciezki: [] as any }).sciezki.push(s);
   }
   return Object.values(m).sort((a, b) => a.label.localeCompare(b.label, "pl"));
@@ -114,7 +114,7 @@ type Widok =
 /** Odmiana: 1 grupa, 2–4 grupy, 5+ grup (12–14 grup). */
 const grupyTxt = (n: number) => `${n} ${n === 1 ? "grupa" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "grupy" : "grup"}`;
 
-/** Trener bez wpisanego nazwiska — losowe polskie imię i nazwisko (zamiast „Trener"). */
+/** Trener bez wpisanego nazwiska — losowe polskie imię i nazwisko (zamiast „Trener”). */
 const domyslnyTrener = () => { const I = ["Marek", "Tomasz", "Piotr", "Krzysztof", "Andrzej", "Paweł", "Michał", "Jarosław"], N = ["Nowak", "Kowalczyk", "Zieliński", "Wójcik", "Lewandowski", "Kamiński", "Dąbrowski", "Mazur"]; return `${I[Math.floor(Math.random() * I.length)]} ${N[Math.floor(Math.random() * N.length)]}`; };
 
 export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
