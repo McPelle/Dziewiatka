@@ -16,6 +16,7 @@ import { autoSklad, zagrajMecz } from "../../src/engine/mecz";
 import { rozpocznijMeczNaZywo, dograjDoKonca } from "../../src/engine/meczNaZywo";
 import { rozstrzygnij } from "../../src/engine/rozstrzygniecie";
 import { wpisyTransferow } from "../../src/engine/rejestrTransferow";
+import { frekwencja } from "../../src/engine/derby";
 import type { Nastawienie, StanGry, Wynik } from "../../src/engine/types";
 
 /** Licznik wyników meczów (wspólny dla wszystkich warstw). */
@@ -23,6 +24,23 @@ export class StatMeczow {
   mecze = 0; gole = 0; dom = 0; remis = 0; gosc = 0; zero = 0; piecPlus = 0;
   zolte = 0; czerwone = 0; karne = 0; goleKarne = 0; urazy = 0; dniUrazow = 0; meczeZeZdarz = 0; meczeKarne = 0;
   wyniki = new Map<string, number>();
+  /** Minuty goli w przedziałach 1–15, 16–30, 31–45+, 46–60, 61–75, 76–90+. */
+  minuty = [0, 0, 0, 0, 0, 0];
+  /** Prowadzący do przerwy: [wygrał, zremisował, przegrał]. */
+  prowadzacyPrzerwa = [0, 0, 0];
+  /** Żółte kartki w pojedynczych meczach (rozrzut = surowość sędziów i temperatura meczów). */
+  zolteMecz: number[] = [];
+  /** Gole w meczu z podziałem: [minuta, czy gospodarz]; wywoływać raz na mecz (po dodajWynik). */
+  dodajGole(gole: { min: number; dom: boolean; polowa?: 1 | 2 }[], gd: number, gg: number) {
+    let d1 = 0, g1 = 0;
+    for (const g of gole) {
+      const pierwsza = g.polowa ? g.polowa === 1 : g.min <= 45;
+      const b = pierwsza ? Math.min(2, Math.floor((Math.max(1, g.min) - 1) / 15)) : g.min > 90 ? 5 : Math.max(3, Math.min(5, Math.floor((g.min - 1) / 15)));
+      this.minuty[b]++;
+      if (pierwsza) { if (g.dom) d1++; else g1++; }
+    }
+    if (d1 !== g1) { const r = d1 > g1 ? gd - gg : gg - gd; this.prowadzacyPrzerwa[r > 0 ? 0 : r === 0 ? 1 : 2]++; }
+  }
   dodajWynik(gd: number, gg: number) {
     this.mecze++; this.gole += gd + gg;
     if (gd > gg) this.dom++; else if (gd < gg) this.gosc++; else this.remis++;
@@ -70,6 +88,8 @@ export function warstwaMeczow(poziom: number, minMeczow: number): StatMeczow {
 }
 function zliczZdarzenia(st: StatMeczow, w: Wynik) {
   st.meczeZeZdarz++;
+  st.dodajGole((w.zdarzenia ?? []).filter((e) => e.typ === "gol" || e.typ === "samoboj").map((e) => ({ min: e.min, dom: e.klubId === w.dom })), w.gd, w.gg);
+  st.zolteMecz.push((w.zdarzenia ?? []).filter((e) => e.typ === "zolta").length);
   for (const e of w.zdarzenia ?? []) {
     if (e.typ === "zolta") st.zolte++;
     else if (e.typ === "czerwona") st.czerwone++;
@@ -94,7 +114,8 @@ export function warstwaNaZywo(poziom: number, ile: number): StatMeczow {
       const m = rozpocznijMeczNaZywo(s, d, g);
       dograjDoKonca(s, m);
       st.dodajWynik(m.gd, m.gg); st.meczeZeZdarz++; st.meczeKarne++;
-      st.zolte += m.kartki.filter((k) => k.typ === "zolta").length;
+      const zm = m.kartki.filter((k) => k.typ === "zolta").length; st.zolte += zm; st.zolteMecz.push(zm);
+      st.dodajGole(m.gole.map((x) => ({ min: x.min, dom: x.klubId === m.dom.klubId })), m.gd, m.gg);
       st.czerwone += m.kartki.filter((k) => k.typ === "czerwona").length;
       st.karne += m.komentarz.filter((c) => c.typ === "karny" && c.tekst.includes("RZUT KARNY")).length;
       st.goleKarne += m.gole.filter((x) => x.typ === "karny").length;
@@ -133,15 +154,19 @@ export interface StatPoziomuSezon {
   mistrz: number[]; spadek: number[]; ostatni: number[];
   urazy: number; dniUrazow: number; dniNiedost: number; dniKadry: number; klubSezony: number;
   przyjscia: number; ovrStart: number[]; ovrKoniec: number[];
+  widzowie: number[]; pensjeMies: number[]; kwoty: number[]; serie: number[];
 }
 export interface WynikSezonow {
   poziomy: Record<number, StatPoziomuSezon>;
   rozwoj: Map<number, { suma: number; n: number }>; // wiek → suma zmian OVR
+  rozwojBR: Map<number, { suma: number; n: number }>; // to samo — tylko bramkarze
   puchar: StatPucharu[];
   sezony: number; czasMs: number;
 }
 
-const nowyPoziom = (): StatPoziomuSezon => ({ mecze: new StatMeczow(), mistrz: [], spadek: [], ostatni: [], urazy: 0, dniUrazow: 0, dniNiedost: 0, dniKadry: 0, klubSezony: 0, przyjscia: 0, ovrStart: [], ovrKoniec: [] });
+const nowyPoziom = (): StatPoziomuSezon => ({ mecze: new StatMeczow(), mistrz: [], spadek: [], ostatni: [], urazy: 0, dniUrazow: 0, dniNiedost: 0, dniKadry: 0, klubSezony: 0, przyjscia: 0, ovrStart: [], ovrKoniec: [], widzowie: [], pensjeMies: [], kwoty: [], serie: [] });
+const mediana = (t: number[]) => { if (!t.length) return NaN; const a = [...t].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+export { mediana };
 
 /** Średni OVR „szesnastki” (16 najlepszych) klubów ligi. */
 function ovrLigi(s: StanGry, poziom: number): number {
@@ -157,13 +182,14 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
   const poziomy: Record<number, StatPoziomuSezon> = {};
   for (const l of s.ligi) poziomy[l.poziom] = nowyPoziom();
   const rozwoj = new Map<number, { suma: number; n: number }>();
+  const rozwojBR = new Map<number, { suma: number; n: number }>();
   const pucharAcc = new Map<number, StatPucharu>();
   const ovr0: Record<number, number> = {};
   for (const l of s.ligi) ovr0[l.poziom] = ovrLigi(s, l.poziom);
   let sezony = 0;
   for (let sz = 0; sz < ileSezonow; sz++) {
-    const migawka = new Map<string, { wiek: number; umiej: number }>();
-    for (const z of Object.values(s.zawodnicy)) if (z.klubId) migawka.set(z.id, { wiek: z.wiek, umiej: z.umiej });
+    const migawka = new Map<string, { wiek: number; umiej: number; br: boolean }>();
+    for (const z of Object.values(s.zawodnicy)) if (z.klubId) migawka.set(z.id, { wiek: z.wiek, umiej: z.umiej, br: z.poz === "BR" });
     const nTrans0 = wpisyTransferow(s).length;
     for (const l of s.ligi) poziomy[l.poziom].ovrStart.push(ovrLigi(s, l.poziom));
     const poprzUraz = new Map<string, number>(); // id → dzień początku ostatnio zliczonego urazu (albo -1)
@@ -201,6 +227,23 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
         if (sp > 0) P.spadek.push(ppm(t[t.length - sp]));
       }
       P.klubSezony += l.kluby.length;
+      // najdłuższa seria zwycięstw w lidze (kolejność kolejek)
+      const seria = new Map<string, number>(); let maks = 0;
+      for (const k of l.wyniki) for (const w of k ?? []) {
+        if (w.anulowany) continue;
+        const [zw, pr] = w.gd > w.gg ? [w.dom, w.gosc] : w.gg > w.gd ? [w.gosc, w.dom] : [null, null];
+        if (zw && pr) { const n = (seria.get(zw) ?? 0) + 1; seria.set(zw, n); seria.set(pr, 0); maks = Math.max(maks, n); }
+        else { seria.set(w.dom, 0); seria.set(w.gosc, 0); }
+      }
+      P.serie.push(maks);
+      // frekwencja (baza z derby.ts, jak w grze przed modyfikatorami klubu gracza; ≤ pojemność) — wszystkie pary ostatniej rundy
+      const pary = l.terminarz.slice(-Math.ceil(l.terminarz.length / 2)).flat().filter(([d, g]) => d !== PAUZA && g !== PAUZA && s.kluby[d] && s.kluby[g]);
+      for (const [d, g] of pary) P.widzowie.push(Math.min(s.kluby[d].pojemnosc || 1e9, frekwencja(s, d, g)));
+      // pensje miesięczne: pensja za kolejkę × kolejki ligi / 12 — 16 najlepszych zawodników każdego klubu
+      for (const kid of l.kluby) {
+        const zs = (s.kluby[kid]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej).slice(0, 16);
+        for (const z of zs) P.pensjeMies.push(z.pensja * l.terminarz.length / 12);
+      }
     }
     // puchar ścieżki: zwycięzca pary = klub, który pojawia się w kolejnej rundzie tej samej fazy (lub zdobywca)
     const h = s.puchar?.historia ?? [];
@@ -219,13 +262,21 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
     const sezonWpisy = () => wpisyTransferow(s).slice(nTrans0);
     const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k.poziom]));
     nowySezon(s);
-    for (const w of sezonWpisy()) { if (!w.do) continue; const p = poNazwie.get(w.do); if (p && poziomy[p]) poziomy[p].przyjscia++; }
+    for (const w of sezonWpisy()) {
+      if (!w.do) continue; const p = poNazwie.get(w.do); if (!p || !poziomy[p]) continue;
+      poziomy[p].przyjscia++;
+      if ((w.t === "kupno" || w.t === "klauzula") && w.k) poziomy[p].kwoty.push(w.k);
+    }
     for (const l of s.ligi) poziomy[l.poziom].ovrKoniec.push(ovrLigi(s, l.poziom));
     // rozwój: zmiana OVR zawodnika w ciągu roku wg wieku na początku sezonu
-    for (const [id, m] of migawka) { const z = s.zawodnicy[id]; if (!z) continue; const a = rozwoj.get(m.wiek) ?? { suma: 0, n: 0 }; a.suma += z.umiej - m.umiej; a.n++; rozwoj.set(m.wiek, a); }
+    for (const [id, m] of migawka) {
+      const z = s.zawodnicy[id]; if (!z) continue;
+      const mapa = m.br ? rozwojBR : rozwoj;
+      const a = mapa.get(m.wiek) ?? { suma: 0, n: 0 }; a.suma += z.umiej - m.umiej; a.n++; mapa.set(m.wiek, a);
+    }
     sezony++;
     log(`  sezon ${sezony}/${ileSezonow} (${s.sezon - 1}) — ${dni} dni, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
   for (const l of s.ligi) if (!poziomy[l.poziom].ovrStart.length) poziomy[l.poziom].ovrStart.push(ovr0[l.poziom]);
-  return { poziomy, rozwoj, puchar: [...pucharAcc.values()].sort((a, b) => a.roznica - b.roznica), sezony, czasMs: Date.now() - t0 };
+  return { poziomy, rozwoj, rozwojBR, puchar: [...pucharAcc.values()].sort((a, b) => a.roznica - b.roznica), sezony, czasMs: Date.now() - t0 };
 }
