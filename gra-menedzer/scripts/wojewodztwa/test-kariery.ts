@@ -10,6 +10,7 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { ustawAutoBadania } from "../../src/engine/extranet";
 import { wojKlubu, wojSciezki } from "../../src/engine/regiony";
 import { nazwaLigi } from "../../src/data/nazwyLigOficjalne";
+import { zpnSciezki } from "../../src/engine/zpn";
 
 const filtr = process.argv[2] ?? "";
 const SEZ = Number(process.argv[3] ?? 1);
@@ -40,6 +41,15 @@ for (const w of WOJ_GEN) {
         if (!g.zwolniony) { nowySezon(g); opis += ` → ${nazwaLigi(mojaLiga(g).nazwa)}`; }
       }
     } catch (e) { ok = false; console.log("  BŁĄD", e); }
+    // DNA: każda osoba (zawodnicy, sztaby, trener gracza) ma unikalne DNA; sędziowie regionu wygenerowani dla tego ZPN
+    const dna = new Map<number, number>(); let bezDna = 0, osob = 0;
+    for (const z of Object.values(g.zawodnicy)) { osob++; if (z.dna == null) bezDna++; else dna.set(z.dna, (dna.get(z.dna) ?? 0) + 1); }
+    for (const k of Object.values(g.kluby)) for (const p of Object.values((k as any).sztab ?? {})) { if (!p) continue; osob++; const d = (p as any).dna; if (d == null) bezDna++; else dna.set(d, (dna.get(d) ?? 0) + 1); }
+    const dupl = [...dna.values()].filter((v) => v > 1).length;
+    const sedz = g.sedziowie?.region ?? [];
+    const zlyRegion = sedz.filter((x) => x.region !== zpnSciezki(s.nazwa).region).length;
+    if (bezDna || dupl || g.trenerDna == null || (sedz.length && zlyRegion)) ok = false;
+    opis += ` | DNA: ${osob} osób, bez ${bezDna}, duplikatów ${dupl}; sędziowie regionu ${sedz.length}${zlyRegion ? ` (obcy region: ${zlyRegion})` : ""}`;
     const obce: string[] = [];
     for (const l of g.ligi) if (l.poziom >= 5) for (const id of l.kluby) { const k = g.kluby[id]; const wk = wojKlubu(k); if (wk && wk !== w.woj) obce.push(`${k.nazwa} (${wk})`); }
     if (obce.length) ok = false;

@@ -622,5 +622,861 @@
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
   "niejednoznaczne": true
+ },
+ "9006": {
+  "miasto": "Piła",
+  "lat": 53.1511,
+  "lon": 16.738,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": false
+ },
+ "3637": {
+  "miasto": "Krajenka",
+  "lat": 53.2971,
+  "lon": 16.991,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat złotowski",
+  "niejednoznaczne": false
+ },
+ "3627": {
+  "miasto": "Wysoka",
+  "lat": 53.1829,
+  "lon": 17.0797,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": true
+ },
+ "6805": {
+  "miasto": "Krzyż Wielkopolski",
+  "lat": 52.8796,
+  "lon": 16.0142,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
+ },
+ "3867": {
+  "miasto": "Zalasewo",
+  "lat": 52.3862,
+  "lon": 17.0744,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3698": {
+  "miasto": "Murowana Goślina",
+  "lat": 52.5758,
+  "lon": 17.0098,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "6807": {
+  "miasto": "Swarzędz",
+  "lat": 52.4104,
+  "lon": 17.0771,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3619": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3621": {
+  "miasto": "Suchy Las",
+  "lat": 52.4776,
+  "lon": 16.8772,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3858": {
+  "miasto": "Kleszczewo",
+  "lat": 52.3335,
+  "lon": 17.171,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": true
+ },
+ "3835": {
+  "miasto": "Wartosław",
+  "lat": 52.716,
+  "lon": 16.2895,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "6830": {
+  "miasto": "Mieścisko",
+  "lat": 52.7437,
+  "lon": 17.3295,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wągrowiecki",
+  "niejednoznaczne": false
+ },
+ "3856": {
+  "miasto": "Lipa",
+  "lat": 52.741,
+  "lon": 16.8085,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": true
+ },
+ "3851": {
+  "miasto": "Złotkowo",
+  "lat": 52.5111,
+  "lon": 16.8404,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "7103": {
+  "miasto": "Owińska",
+  "lat": 52.5139,
+  "lon": 16.9725,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3691": {
+  "miasto": "Tarnowo Podgórne",
+  "lat": 52.4657,
+  "lon": 16.6664,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "8083": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3695": {
+  "miasto": "Kwilcz",
+  "lat": 52.5552,
+  "lon": 16.0848,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat międzychodzki",
+  "niejednoznaczne": false
+ },
+ "3707": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6835": {
+  "miasto": "Otorowo",
+  "lat": 52.5617,
+  "lon": 16.4357,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "6478": {
+  "miasto": "Luboń",
+  "lat": 52.3458,
+  "lon": 16.8785,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3646": {
+  "miasto": "Chorzemin",
+  "lat": 52.1363,
+  "lon": 16.0953,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wolsztyński",
+  "niejednoznaczne": false
+ },
+ "3595": {
+  "miasto": "Komorniki",
+  "lat": 52.336,
+  "lon": 16.8081,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": true
+ },
+ "3605": {
+  "miasto": "Buk",
+  "lat": 52.3574,
+  "lon": 16.5167,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3864": {
+  "miasto": "Manieczki",
+  "lat": 52.114,
+  "lon": 16.9303,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat śremski",
+  "niejednoznaczne": false
+ },
+ "3746": {
+  "miasto": "Czempiń",
+  "lat": 52.1431,
+  "lon": 16.7613,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kościański",
+  "niejednoznaczne": false
+ },
+ "3846": {
+  "miasto": "Skórzewo",
+  "lat": 52.3921,
+  "lon": 16.7908,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3596": {
+  "miasto": "Konarzewo",
+  "lat": 52.3354,
+  "lon": 16.7142,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": true
+ },
+ "3744": {
+  "miasto": "Kębłowo",
+  "lat": 52.0482,
+  "lon": 16.1007,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat wolsztyński",
+  "niejednoznaczne": true
+ },
+ "3575": {
+  "miasto": "Mosina",
+  "lat": 52.2456,
+  "lon": 16.8473,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "9677": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3676": {
+  "miasto": "Opalenica",
+  "lat": 52.3088,
+  "lon": 16.4124,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": false
+ },
+ "3671": {
+  "miasto": "Granowo",
+  "lat": 52.2202,
+  "lon": 16.5306,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grodziski",
+  "niejednoznaczne": false
+ },
+ "3601": {
+  "miasto": "Strykowo",
+  "lat": 52.2484,
+  "lon": 16.6153,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3682": {
+  "miasto": "Niepruszewo",
+  "lat": 52.3859,
+  "lon": 16.6041,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3602": {
+  "miasto": "Rakoniewice",
+  "lat": 52.1393,
+  "lon": 16.2739,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grodziski",
+  "niejednoznaczne": true
+ },
+ "1468": {
+  "miasto": "Koźmin Wielkopolski",
+  "lat": 51.8257,
+  "lon": 17.4528,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krotoszyński",
+  "niejednoznaczne": false
+ },
+ "3757": {
+  "miasto": "Bojanowo",
+  "lat": 51.707,
+  "lon": 16.7488,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rawicki",
+  "niejednoznaczne": false
+ },
+ "3647": {
+  "miasto": "Rydzyna",
+  "lat": 51.7864,
+  "lon": 16.6673,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat leszczyński",
+  "niejednoznaczne": false
+ },
+ "3756": {
+  "miasto": "Stare Bojanowo",
+  "lat": 51.9986,
+  "lon": 16.5841,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kościański",
+  "niejednoznaczne": false
+ },
+ "3588": {
+  "miasto": "Racot",
+  "lat": 52.0575,
+  "lon": 16.7114,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kościański",
+  "niejednoznaczne": false
+ },
+ "3653": {
+  "miasto": "Stare Oborzyska",
+  "lat": 52.1108,
+  "lon": 16.6951,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kościański",
+  "niejednoznaczne": false
+ },
+ "3640": {
+  "miasto": "Śmigiel",
+  "lat": 52.0127,
+  "lon": 16.5271,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kościański",
+  "niejednoznaczne": false
+ },
+ "7473": {
+  "miasto": "Pawłowice",
+  "lat": 52.0488,
+  "lon": 17.5424,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarociński",
+  "niejednoznaczne": true
+ },
+ "6822": {
+  "miasto": "Nowy Belęcin",
+  "lat": 51.896,
+  "lon": 16.8672,
+  "zrodlo": "obiekt",
+  "powiat": "powiat leszczyński",
+  "niejednoznaczne": false
+ },
+ "3938": {
+  "miasto": "Cielcza",
+  "lat": 52.0064,
+  "lon": 17.4824,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarociński",
+  "niejednoznaczne": false
+ },
+ "3895": {
+  "miasto": "Kąkolewo",
+  "lat": 51.8599,
+  "lon": 16.6917,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat leszczyński",
+  "niejednoznaczne": true
+ },
+ "3742": {
+  "miasto": "Bucz",
+  "lat": 52.0047,
+  "lon": 16.3849,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wolsztyński",
+  "niejednoznaczne": true
+ },
+ "3645": {
+  "miasto": "Borek Wielkopolski",
+  "lat": 51.9162,
+  "lon": 17.2426,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat gostyński",
+  "niejednoznaczne": false
+ },
+ "3751": {
+  "miasto": "Wijewo",
+  "lat": 51.9187,
+  "lon": 16.1862,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat leszczyński",
+  "niejednoznaczne": false
+ },
+ "7648": {
+  "miasto": "Jaraczewo",
+  "lat": 51.9689,
+  "lon": 17.2981,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarociński",
+  "niejednoznaczne": true
+ },
+ "3708": {
+  "miasto": "Dolsk",
+  "lat": 51.9866,
+  "lon": 17.0654,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat śremski",
+  "niejednoznaczne": false
+ },
+ "3907": {
+  "miasto": "Opatów",
+  "lat": 51.2193,
+  "lon": 18.1442,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kępiński",
+  "niejednoznaczne": false
+ },
+ "3582": {
+  "miasto": "Ostrzeszów",
+  "lat": 51.4258,
+  "lon": 17.9332,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrzeszowski",
+  "niejednoznaczne": true
+ },
+ "1469": {
+  "miasto": "Pleszew",
+  "lat": 51.8961,
+  "lon": 17.7866,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pleszewski",
+  "niejednoznaczne": false
+ },
+ "1481": {
+  "miasto": "Odolanów",
+  "lat": 51.5742,
+  "lon": 17.6735,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3940": {
+  "miasto": "Łąkociny",
+  "lat": 51.662,
+  "lon": 17.6625,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "6980": {
+  "miasto": "Kuczków",
+  "lat": 51.8297,
+  "lon": 17.8372,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat pleszewski",
+  "niejednoznaczne": false
+ },
+ "3802": {
+  "miasto": "Słupia",
+  "lat": 51.2402,
+  "lon": 18.0376,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat kępiński",
+  "niejednoznaczne": false
+ },
+ "3799": {
+  "miasto": "Doruchów",
+  "lat": 51.4169,
+  "lon": 18.0767,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrzeszowski",
+  "niejednoznaczne": false
+ },
+ "3806": {
+  "miasto": "Ostrów Wielkopolski",
+  "lat": 51.6495,
+  "lon": 17.8167,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "1477": {
+  "miasto": "Dobrzyca",
+  "lat": 51.8668,
+  "lon": 17.6026,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pleszewski",
+  "niejednoznaczne": true
+ },
+ "3908": {
+  "miasto": "Rogaszyce",
+  "lat": 51.3911,
+  "lon": 17.9549,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrzeszowski",
+  "niejednoznaczne": true
+ },
+ "6981": {
+  "miasto": "Ostrów Wielkopolski",
+  "lat": 51.6495,
+  "lon": 17.8167,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "1483": {
+  "miasto": "Czekanów",
+  "lat": 51.6772,
+  "lon": 17.8754,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3798": {
+  "miasto": "Kraszewice",
+  "lat": 51.5172,
+  "lon": 18.2221,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrzeszowski",
+  "niejednoznaczne": false
+ },
+ "3797": {
+  "miasto": "Grabów",
+  "lat": 51.5061,
+  "lon": 18.1189,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrzeszowski",
+  "niejednoznaczne": false
+ },
+ "3941": {
+  "miasto": "Szczury",
+  "lat": 51.7289,
+  "lon": 17.8213,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3817": {
+  "miasto": "Zbiersk",
+  "lat": 51.9544,
+  "lon": 18.1225,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat kaliski",
+  "niejednoznaczne": false
+ },
+ "402": {
+  "miasto": "Turek",
+  "lat": 52.0159,
+  "lon": 18.5019,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat turecki",
+  "niejednoznaczne": false
+ },
+ "1479": {
+  "miasto": "Opatówek",
+  "lat": 51.7394,
+  "lon": 18.2137,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kaliski",
+  "niejednoznaczne": false
+ },
+ "3783": {
+  "miasto": "Konin",
+  "lat": 52.2302,
+  "lon": 18.2521,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "3788": {
+  "miasto": "Ostrowite",
+  "lat": 52.3804,
+  "lon": 18.0461,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat słupecki",
+  "niejednoznaczne": true
+ },
+ "3779": {
+  "miasto": "Przykona",
+  "lat": 51.9737,
+  "lon": 18.6144,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat turecki",
+  "niejednoznaczne": false
+ },
+ "3768": {
+  "miasto": "Grzegorzew",
+  "lat": 52.202,
+  "lon": 18.7348,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kolski",
+  "niejednoznaczne": true
+ },
+ "8767": {
+  "miasto": "Psary Polskie",
+  "lat": 52.3456,
+  "lon": 17.5378,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat wrzesiński",
+  "niejednoznaczne": false
+ },
+ "3785": {
+  "miasto": "Rychwał",
+  "lat": 52.0706,
+  "lon": 18.1668,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat koniński",
+  "niejednoznaczne": false
+ },
+ "3656": {
+  "miasto": "Sompolno",
+  "lat": 52.3884,
+  "lon": 18.503,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat koniński",
+  "niejednoznaczne": false
+ },
+ "8100": {
+  "miasto": "Zagórów",
+  "lat": 52.169,
+  "lon": 17.9002,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat słupecki",
+  "niejednoznaczne": false
+ },
+ "3655": {
+  "miasto": "Mąkolno",
+  "lat": 52.3511,
+  "lon": 18.5723,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat koniński",
+  "niejednoznaczne": false
+ },
+ "1480": {
+  "miasto": "Koźminek",
+  "lat": 51.7983,
+  "lon": 18.3384,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kaliski",
+  "niejednoznaczne": false
+ },
+ "3787": {
+  "miasto": "Licheń Stary",
+  "lat": 52.3162,
+  "lon": 18.3545,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat koniński",
+  "niejednoznaczne": false
+ },
+ "3819": {
+  "miasto": "Stawiszyn",
+  "lat": 51.9182,
+  "lon": 18.1115,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kaliski",
+  "niejednoznaczne": false
+ },
+ "7975": {
+  "miasto": "Skic",
+  "lat": 53.314,
+  "lon": 17.1714,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat złotowski",
+  "niejednoznaczne": false
+ },
+ "3626": {
+  "miasto": "Okonek",
+  "lat": 53.5348,
+  "lon": 16.8516,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat złotowski",
+  "niejednoznaczne": false
+ },
+ "3719": {
+  "miasto": "Tarnówka",
+  "lat": 53.3417,
+  "lon": 16.8478,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat złotowski",
+  "niejednoznaczne": true
+ },
+ "8451": {
+  "miasto": "Stara Wiśniewka",
+  "lat": 53.4472,
+  "lon": 17.0928,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat złotowski",
+  "niejednoznaczne": false
+ },
+ "3872": {
+  "miasto": "Czarnków",
+  "lat": 52.905,
+  "lon": 16.564,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
+ },
+ "3712": {
+  "miasto": "Sypniewo",
+  "lat": 52.9374,
+  "lon": 17.075,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat chodzieski",
+  "niejednoznaczne": true
+ },
+ "9163": {
+  "miasto": "Złotów",
+  "lat": 53.3632,
+  "lon": 17.0347,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat złotowski",
+  "niejednoznaczne": false
+ },
+ "3721": {
+  "miasto": "Białośliwie",
+  "lat": 53.0999,
+  "lon": 17.1228,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": false
+ },
+ "3723": {
+  "miasto": "Nieżychowo",
+  "lat": 53.1439,
+  "lon": 17.1594,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": false
+ },
+ "3735": {
+  "miasto": "Leżenica",
+  "lat": 53.1524,
+  "lon": 16.5276,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": true
+ },
+ "3716": {
+  "miasto": "Wyrzysk",
+  "lat": 53.157,
+  "lon": 17.2627,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": true
+ },
+ "3717": {
+  "miasto": "Kaczory",
+  "lat": 53.1021,
+  "lon": 16.8843,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": true
+ },
+ "3725": {
+  "miasto": "Bądecz",
+  "lat": 53.2123,
+  "lon": 17.0734,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": false
+ },
+ "7476": {
+  "miasto": "Czernice",
+  "lat": 53.4333,
+  "lon": 17.1333,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat złotowski",
+  "niejednoznaczne": true
+ },
+ "9170": {
+  "miasto": "Oborniki",
+  "lat": 52.6455,
+  "lon": 16.81,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": false
+ },
+ "6477": {
+  "miasto": "Wągrowiec",
+  "lat": 52.8072,
+  "lon": 17.1973,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wągrowiecki",
+  "niejednoznaczne": false
+ },
+ "3733": {
+  "miasto": "Wieleń",
+  "lat": 52.8943,
+  "lon": 16.1713,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": true
+ },
+ "9511": {
+  "miasto": "Dobrojewo",
+  "lat": 52.6443,
+  "lon": 16.4178,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "8078": {
+  "miasto": "Budzyń",
+  "lat": 52.8909,
+  "lon": 16.9836,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat chodzieski",
+  "niejednoznaczne": true
+ },
+ "6985": {
+  "miasto": "Ryczywół",
+  "lat": 52.8125,
+  "lon": 16.8326,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": false
+ },
+ "3687": {
+  "miasto": "Objezierze",
+  "lat": 52.604,
+  "lon": 16.7626,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": false
+ },
+ "3839": {
+  "miasto": "Ostroróg",
+  "lat": 52.6267,
+  "lon": 16.4492,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3739": {
+  "miasto": "Wyszyny",
+  "lat": 52.8903,
+  "lon": 16.8584,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat chodzieski",
+  "niejednoznaczne": false
+ },
+ "3736": {
+  "miasto": "Zofiowo",
+  "lat": 52.9102,
+  "lon": 16.5032,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
  }
 }

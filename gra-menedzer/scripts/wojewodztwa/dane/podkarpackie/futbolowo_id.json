@@ -4,6 +4,7 @@
   "astramedyniaglogowska",
   "atut-podborze",
   "atutpodborze",
+  "babicha",
   "baszniadolna",
   "bialo-czerwoni-kaszyce",
   "bialoczerwonikaszyce",
@@ -12,16 +13,24 @@
   "blazowianka-blazowa",
   "blazowiankablazowa",
   "blekitni-ropczyce",
+  "blekitni-siedlanka",
   "blekitniropczyce",
+  "blekitnisiedlanka",
   "blyskawica-rozborz",
   "blyskawica-rozniatow",
   "blyskawicarozborz",
   "blyskawicarozniatow",
+  "borekwielki",
+  "borkovia-borek-wielki",
+  "borkoviaborekwielki",
   "borowiec-straszecin",
   "borowiecstraszecin",
+  "brzeznica",
   "brzostowianka-brzostek",
   "brzostowiankabrzostek",
   "budyglogowskie",
+  "bukowa-jastkowice",
+  "bukowajastkowice",
   "chemik-pustkow-osiedle",
   "chemikpustkowosiedle",
   "cosmos-nowotaniec",
@@ -39,6 +48,7 @@
   "czarnijaslo",
   "czarnilipa",
   "czarnioleszyce",
+  "czarnitrzesn",
   "czarnovia-czarna",
   "czarnoviaczarna",
   "czerwonikaszyce",
@@ -50,7 +60,10 @@
   "dabrowkastarajastrzabka",
   "dap-debica",
   "dapdebica",
+  "debiaki",
   "dlugie",
+  "dromader-chrzastow",
+  "dromaderchrzastow",
   "ekoball-sanok",
   "ekoball-stal-sanok",
   "ekoballsanok",
@@ -75,11 +88,16 @@
   "gornik-strachocina",
   "gornikgrabownicastarzenska",
   "gornikstrachocina",
+  "grabniak-hucisko",
+  "grabniakhucisko",
   "grabowianka-grabowka",
   "grabowiankagrabowka",
   "grabownicastarzenska",
   "graniczni-krowica",
   "granicznikrowica",
+  "grodziskodolne",
+  "grodziszczanka-grodzisko-dolne",
+  "grodziszczankagrodziskodolne",
   "grom-wyszatyce",
   "gromwyszatyce",
   "grunwald-budziwoj",
@@ -103,14 +121,20 @@
   "iskrazglobien",
   "izolator-boguchwala",
   "izolatorboguchwala",
+  "jadachy",
   "jasiolkaswierzowa",
   "jasionka",
   "jawor-krzemienica",
   "jaworkrzemienica",
   "jednosc-niechobrz",
   "jednoscniechobrz",
+  "jeziorak-chwalowice",
+  "jeziorakchwalowice",
+  "jodlaprzychojec",
   "junak-slocina-rzeszow",
   "junakslocinarzeszow",
+  "junior-zakrzow",
+  "juniorzakrzow",
   "kamieniarz-golemki",
   "kamieniarzgolemki",
   "karpaty-klimkowka",
@@ -120,6 +144,10 @@
   "kjaroslawia",
   "kolbuszowianka-kolbuszowa",
   "kolbuszowiankakolbuszowa",
+  "kolorado-wola-chorzelowska",
+  "koloradowolachorzelowska",
+  "koniczynka-ocice",
+  "koniczynkaocice",
   "korona-rzeszow",
   "korona-tuchla",
   "koronagoraropczycka",
@@ -130,14 +158,20 @@
   "kptanewwolkatanewska",
   "krzywestobierna",
   "ks-legion-pilzno",
+  "ks-pawlokoma",
   "ks-przybyszowka",
   "ks-radomyslanka",
   "ks-stobierna",
   "ks-szowsko",
   "ks-wiazownica",
   "ks-zaczernie",
+  "ks-zupawa",
+  "ksbabicha",
+  "ksbrzeznica",
+  "ksdebiaki",
   "ksdlugie",
   "ksglowaczowa",
+  "ksjadachy",
   "ksjasionka",
   "kslegionpilzno",
   "kslopuchowa",
@@ -147,6 +181,7 @@
   "ksnaklo",
   "ksniebylec",
   "ksorly",
+  "kspawlokoma",
   "ksplowce/strozemale",
   "ksprzybyszowka",
   "kspustkow",
@@ -156,12 +191,16 @@
   "ksskolyszyn",
   "ksstobierna",
   "ksszowsko",
+  "kstarnowskawola",
   "kstrzebownisko",
   "ksujkowice",
   "kswiazownica",
+  "kswielowiestarnobrzeg",
+  "kszabno",
   "kszaczernie",
   "kszarzeczedebowiec",
   "kszdziary",
+  "kszupawa",
   "kszyrakow",
   "lechia-sedziszow-malopolski",
   "lechiasedziszowmalopolski",
@@ -171,6 +210,9 @@
   "legstany",
   "lek-ostrow",
   "lekostrow",
+  "lks-babicha",
+  "lks-brzeznica",
+  "lks-debiaki",
   "lks-dlugie",
   "lks-glowaczowa",
   "lks-haczow",
@@ -188,6 +230,9 @@
   "lks-trzebownisko",
   "lks-ujkowice",
   "lks-zyrakow",
+  "lksbabicha",
+  "lksbrzeznica",
+  "lksdebiaki",
   "lksdlugie",
   "lksglowaczowa",
   "lksgorki",
@@ -211,9 +256,17 @@
   "lotniarz-bezmiechowa",
   "lotniarzbezmiechowa",
   "lowisko",
+  "lzs-jadachy",
+  "lzs-tarnowska-wola",
+  "lzs-zabno",
   "lzs-zdziary",
+  "lzsjadachy",
+  "lzstarnowskawola",
+  "lzszabno",
   "lzszdziary",
   "manasterzkjaroslawia",
+  "markovia-markowa",
+  "markoviamarkowa",
   "medyniaglogowska",
   "miekisznowy",
   "mks-radymno",
@@ -228,6 +281,8 @@
   "nowadeba",
   "nowasarzyna",
   "nowyzmigrod",
+  "oks-wielowies-tarnobrzeg",
+  "okswielowiestarnobrzeg",
   "olimpia-pysznica",
   "olimpiapysznica",
   "orly",
@@ -242,10 +297,17 @@
   "ostrowytuszowskie",
   "paszczyniak-paszczyna",
   "paszczyniakpaszczyna",
+  "pawlokoma",
   "piast-antoniki",
   "piast-wadowice-gorne",
   "piastantoniki",
   "piastwadowicegorne",
+  "plantator-nienadowka",
+  "plantatornienadowka",
+  "plomien-trzesn",
+  "plomientrzesn",
+  "plon-kleczany",
+  "plonkleczany",
   "plowce/strozemale",
   "podlesianka-kamien",
   "podlesiankakamien",
@@ -255,7 +317,11 @@
   "pogonsokollubaczow",
   "pogorze-rokietnica",
   "pogorzerokietnica",
+  "polonia-hyzne",
+  "poloniahyzne",
   "poloniaprzemysl",
+  "potok-dobrynin",
+  "potokdobrynin",
   "progreskaweczyn",
   "przeleczdukla",
   "przybyszowka",
@@ -266,11 +332,15 @@
   "resovia",
   "rolnik-wolka-krowicka",
   "rolnikwolkakrowicka",
+  "rotunda-krzeszow",
+  "rotundakrzeszow",
   "roztocze-narol",
   "roztoczenarol",
   "rzemieslnikstrazow",
   "san-gorzyce",
   "sangorzyce",
+  "sanklyzow",
+  "sanstalowawola",
   "santos-piwoda",
   "santospiwoda",
   "sawa-sonina",
@@ -315,16 +385,25 @@
   "stalsanok",
   "stalstalowawola",
   "starajastrzabka",
+  "start-wola-mielecka",
+  "startwolamielecka",
   "stobierna",
   "stobierna-krzywe-stobierna",
   "stobiernakrzywestobierna",
+  "strazak-grochowe",
+  "strazak-lubzina",
+  "strazakgrochowe",
+  "strazaklubzina",
   "strugtyczyn",
   "strumyk-malawa",
   "strumykmalawa",
   "szowsko",
+  "tarnowskawola",
   "team-przeclaw",
   "teamprzeclaw",
+  "tempo-cmolas",
   "tempo-nienaszow",
+  "tempocmolas",
   "temponienaszow",
   "truck-kotowa-wola",
   "truckkotowawola",
@@ -338,15 +417,22 @@
   "ursusdachnow",
   "victoria-budy-glogowskie",
   "victoria-czermin",
+  "victoria-giedlarowa",
   "victoria-ocieka",
   "victoriabudyglogowskie",
   "victoriaczermin",
+  "victoriagiedlarowa",
   "victoriaocieka",
   "wadowicegorne",
+  "werynianka-werynia",
+  "weryniankawerynia",
   "wiazownica",
   "wielkieoczy",
+  "wielowiestarnobrzeg",
   "wiki-sanok",
   "wikisanok",
+  "wisan-skopanie",
+  "wisanskopanie",
   "wiselka-siennow",
   "wiselkasiennow",
   "wislok-wisniowa",
@@ -357,10 +443,15 @@
   "wisznianienowice",
   "wlokniarz-rakszawa",
   "wlokniarzrakszawa",
+  "wolachorzelowska",
+  "wolamielecka",
   "wolkakrowicka",
   "wolkaniedzwiedzka",
   "wolkatanewska",
   "wysokaglogowska",
+  "zabno",
+  "zacisze-trzesn",
+  "zaciszetrzesn",
   "zaczernie",
   "zarzeczedebowiec",
   "zdziary",
@@ -368,11 +459,14 @@
   "zgodazarszyn",
   "zimowit-rzeszow",
   "zimowitrzeszow",
+  "zlotniczanka-zlotniki",
+  "zlotniczankazlotniki",
   "zorza-trzebos",
   "zorzalekidukielskie",
   "zorzatrzebos",
   "zryw-mlodow",
   "zrywmlodow",
+  "zupawa",
   "zyrakow"
  ],
  "orzel torki": [
@@ -1010,5 +1104,161 @@
  "rotar weglowka": [
   "2493",
   "czarni-czudec"
+ ],
+ "pks san stalowa wola": [
+  "24328",
+  "sanstalowawola"
+ ],
+ "tanew harasiuki": [
+  "2463",
+  "sanstalowawola"
+ ],
+ "podwolina": [
+  "32311",
+  "sanstalowawola"
+ ],
+ "turbia": [
+  "8673",
+  "sanstalowawola"
+ ],
+ "akademia pilkarska zbydniow": [
+  "28269",
+  "sanstalowawola"
+ ],
+ "orzel glinianka": [
+  "12514",
+  "sanstalowawola"
+ ],
+ "kepie zaleszanskie": [
+  "8661",
+  "sanstalowawola"
+ ],
+ "truck kotowa wola": [
+  "8669",
+  "sanstalowawola"
+ ],
+ "huragan zdziechowice": [
+  "9437",
+  "sanstalowawola"
+ ],
+ "majdan zbydniowski": [
+  "8665",
+  "sanstalowawola"
+ ],
+ "jaruga bieliniec": [
+  "8659",
+  "sanstalowawola"
+ ],
+ "wks kurzyna": [
+  "12520",
+  "sanstalowawola"
+ ],
+ "milenium bieliny": [
+  "8653",
+  "sanstalowawola"
+ ],
+ "pogon lezajsk": [
+  "640",
+  "sanklyzow"
+ ],
+ "sokol kamien": [
+  "24562",
+  "sanklyzow"
+ ],
+ "stal nowa deba": [
+  "649",
+  "sanklyzow"
+ ],
+ "stal stalowa wola": [
+  "2572",
+  "sanklyzow"
+ ],
+ "zdziary": [
+  "2565",
+  "sanklyzow"
+ ],
+ "tanew wolka tanewska": [
+  "9435",
+  "sanklyzow"
+ ],
+ "olimpia pysznica": [
+  "29600",
+  "sanklyzow"
+ ],
+ "sparta jezowe": [
+  "2571",
+  "sanklyzow"
+ ],
+ "siarka tarnobrzeg": [
+  "5202",
+  "sanklyzow"
+ ],
+ "unia nowa sarzyna": [
+  "2715",
+  "sanklyzow"
+ ],
+ "slowianin grebow": [
+  "2569",
+  "sanklyzow"
+ ],
+ "czarni lipa": [
+  "8671",
+  "sanklyzow"
+ ],
+ "jeziorak chwalowice": [
+  "8664",
+  "sanklyzow"
+ ],
+ "brzyska wola": [
+  "2564",
+  "sanklyzow"
+ ],
+ "san klyzow": [
+  "8656",
+  "sanklyzow"
+ ],
+ "sokol hucisko": [
+  "8618",
+  "jodlaprzychojec"
+ ],
+ "staromieszczanka stare miasto": [
+  "2464",
+  "jodlaprzychojec"
+ ],
+ "podlesianka podlesie": [
+  "2383",
+  "jodlaprzychojec"
+ ],
+ "retman ulanow": [
+  "2465",
+  "jodlaprzychojec"
+ ],
+ "azalia wola zarczycka": [
+  "2386",
+  "jodlaprzychojec"
+ ],
+ "advit letownia": [
+  "2467",
+  "jodlaprzychojec"
+ ],
+ "groble": [
+  "35488",
+  "jodlaprzychojec"
+ ],
+ "sarzyna": [
+  "2459",
+  "jodlaprzychojec"
+ ],
+ "czarni sojkowa": [
+  "8652",
+  "jodlaprzychojec"
+ ],
+ "gornovia gorno": [
+  "2462",
+  "jodlaprzychojec"
+ ],
+ "jodla przychojec": [
+  "8619",
+  "jodlaprzychojec"
  ]
 }
