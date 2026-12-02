@@ -1,0 +1,168 @@
+{
+ "5217": {
+  "pojemnosc": 1500,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Gminny w Pawłowie",
+  "adres": "Pawłów 45, 27-225 Pawłów",
+  "klub": "GKS Arka Pawłów",
+  "url": "https://www.europlan-online.de/kompleks-sportowy-paw%25C5%2582%25C3%25B3w/stadion-87592.html"
+ },
+ "5213": {
+  "pojemnosc": 500,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion ul. Warszawska",
+  "adres": "ul. Warszawska 232, 25-465 Kielce",
+  "klub": "LKS Orlęta Probudex Kielce",
+  "url": "https://www.europlan-online.de/stadion-ul-warszawska/stadion-4755.html"
+ },
+ "5207": {
+  "pojemnosc": 800,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "vorhanden, ungenutzt",
+  "oswietlenie": "ja",
+  "obiekt": "Stadion Miejski MLKS Sparta",
+  "adres": "Głowackiego 42, 28-500 Kazimierza Wielka",
+  "klub": "MLKS Sparta Kazimierza Wielka",
+  "url": "https://www.europlan-online.de/stadion-miejski-kazimierza-wielka/stadion-12508.html"
+ },
+ "5283": {
+  "pojemnosc": 1000,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "vorhanden",
+  "oswietlenie": "ja",
+  "obiekt": "Stadion Gminny w Nowinyie",
+  "adres": "Zgórsko 2, 26-052 Sitkówka-Nowiny",
+  "klub": "GKS Nowiny",
+  "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-nowiny/stadion-22042.html"
+ },
+ "5281": {
+  "pojemnosc": 1200,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "vorhanden, ungenutzt",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski w Końskie",
+  "adres": "Sportowa 13, 26-200 Końskie",
+  "klub": "Neptun Końskie",
+  "url": "https://www.europlan-online.de/stadion-miejski-ko%2526%2523324skie/stadion-19501.html"
+ },
+ "5265": {
+  "pojemnosc": 400,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "ehemals",
+  "oswietlenie": "ja",
+  "obiekt": "Stadion Miejski Skalbmierzu",
+  "adres": "Sokoła 17, 28-530 Skalbmierz",
+  "klub": "LKS Victoria Skalbmierz",
+  "url": "https://www.europlan-online.de/stadion-miejski/stadion-85954.html"
+ },
+ "5205": {
+  "pojemnosc": 600,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski w Daleszycach",
+  "adres": "Chopina 25, 26-021 Daleszyce",
+  "klub": "KS Spartakus Daleszyce",
+  "url": "https://www.europlan-online.de/stadion-miejski/stadion-12509.html"
+ },
+ "5256": {
+  "pojemnosc": 1000,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski w Opatowie",
+  "adres": "Partyzantów 44, 27-500 Opatów",
+  "klub": "OKS Opatów",
+  "url": "https://www.europlan-online.de/stadion-miejski-w-opatowie/stadion-51257.html"
+ },
+ "8805": {
+  "pojemnosc": 15700,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "ja",
+  "obiekt": "Exbud Arena",
+  "adres": "ul. Ściegiennego 8, 25-033 Kielce",
+  "klub": "MKS Korona Kielce",
+  "url": "https://www.europlan-online.de/kolporter-arena/stadion-3618.html"
+ },
+ "5282": {
+  "pojemnosc": 500,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Gminny w Rudkach",
+  "adres": "Szkolna 1, 26-006 Rudki",
+  "klub": "GKS Rudki",
+  "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-rudki/stadion-27960.html"
+ },
+ "5209": {
+  "pojemnosc": 500,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "teilweise vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion w Klimontów",
+  "adres": "Zysmana 9, Klimontów",
+  "klub": "LKS Klimontowianka Klimontów",
+  "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-klimont%25F3w/stadion-25793.html"
+ },
+ "5206": {},
+ "7250": {
+  "pojemnosc": 15700,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "ja",
+  "obiekt": "Exbud Arena",
+  "adres": "ul. Ściegiennego 8, 25-033 Kielce",
+  "klub": "MKS Korona Kielce",
+  "url": "https://www.europlan-online.de/kolporter-arena/stadion-3618.html"
+ },
+ "5270": {
+  "pojemnosc": 500,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "ja",
+  "obiekt": "Stadion Ul. Stadionowa",
+  "adres": "Stadionowa 3, 26-085 Miedziana Góra",
+  "klub": "GLKS Wicher Miedziana Góra",
+  "url": "https://www.europlan-online.de/stadion-ul-stadionowa/stadion-79307.html"
+ },
+ "433": {
+  "pojemnosc": 1400,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion MKS Wierna",
+  "adres": "ul.Włoszczowska 1, 28-366 Małogoszcz",
+  "klub": "MKS Wierna Małogoszcz",
+  "url": "https://www.europlan-online.de/stadion-ul-w%2526%2523322oszczowska/stadion-4752.html"
+ },
+ "428": {
+  "pojemnosc": 1500,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski",
+  "adres": "Aleja Piłsudskiego 57, 26-110 Skarżysko-Kamienna",
+  "klub": "ZKS Granat Skarżysko-Kamienna",
+  "url": "https://www.europlan-online.de/stadion-miejski-w-skar%2526%2523380ysko-kamienna/stadion-52477.html"
+ }
+}

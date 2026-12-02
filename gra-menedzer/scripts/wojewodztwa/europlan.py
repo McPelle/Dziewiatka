@@ -41,9 +41,10 @@ def stadion(url: str, cache: str):
     kap = re.sub(r"[^\d]", "", pole("Kapazität").split("(")[0])
     sitz = re.search(r"(\d[\d.]*)\s*Sitzpl", t)
     adr = re.search(r"Anschrift \|(.*?)\| Stadiondaten", t)
+    cz = [x.strip() for x in adr.group(1).split("|") if x.strip()] if adr else []
     return {"pojemnosc": int(kap) if kap else None, "siedzace": int(sitz.group(1).replace(".", "")) if sitz else None,
             "nawierzchnia": pole("Untergrund"), "biezn": pole("Laufbahn"), "oswietlenie": pole("Flutlicht vorhanden"),
-            "adres": re.sub(r"[ |]+", " ", adr.group(1)).strip() if adr else "", "okolica": _znaczniki(s)}
+            "obiekt": cz[0] if cz else "", "adres": ", ".join(cz[1:]), "okolica": _znaczniki(s)}
 
 
 def szukaj(fraza: str, cache: str):

@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import GRA, KATALOG, DANE, katalog_woj, konfig, log, norm, pobierz, slug, wczytaj_json, zapisz_json, bez_ogonkow
 import regio, geo, wiki, herby as herbylib
 
-ETAPY = ["struktura", "kluby", "geo", "wiki", "futbolowo", "europlan", "herby", "stroje", "model", "ts", "walidacja"]
+ETAPY = ["struktura", "kluby", "geo", "wiki", "futbolowo", "europlan", "kibice", "herby", "stroje", "model", "ts", "walidacja"]
 POZIOMY = ["IV", "V", "OKR", "A", "B", "C"]
 RZYM = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16, "XVII": 17, "XVIII": 18, "XIX": 19, "XX": 20}
 
@@ -254,8 +254,7 @@ def etap_futbolowo(woj, kf, odswiez=False):
 # ——————————————————————————————————————— 4c. EUROPLAN (stadiony: pojemność, nawierzchnia, oświetlenie) ———————————————————————————————————————
 def europlan_obiekt(e):
     """Nazwa obiektu z karty europlan (pierwsza część adresu)."""
-    a = (e.get("adres") or "").strip()
-    return a.split(" ")[0:0] and a or None
+    return e.get("obiekt") or None
 
 
 def etap_europlan(woj, kf, odswiez=False):
@@ -289,6 +288,62 @@ def etap_europlan(woj, kf, odswiez=False):
         zapisz_json(P(woj, "europlan.json"), out)
     zapisz_json(P(woj, "europlan.json"), out)
     log(f"europlan: {sum(1 for v in out.values() if v)} obiektów, z pojemnością {sum(1 for v in out.values() if v.get('pojemnosc'))}")
+
+
+# ——————————————————————————————————————— 4d. KIBICE (grupy, zgody/kosy/układy, derby) ———————————————————————————————————————
+def etap_kibice(woj, kf, odswiez=False):
+    """Kibice klubów województwa, powiązani z resztą gry: 1) relacje zapisane już w danych gry u klubów innych województw
+    (zgody/kosy w data/grupyKibicow.ts i data/relacjeKibicow.ts) — dopisujemy je symetrycznie po stronie nowego klubu;
+    2) sekcje „Derby…”/„Kibice” artykułów pl.wikipedia (pary klubów wymienionych w sekcji „Derby X”);
+    3) ręczne uzupełnienia ze źródłami z konfiguracji („kibiceRecznie”). Nazwy grup tylko na flagi — bez incydentów."""
+    import wiki as wk
+    c = cache(woj)
+    kl = wczytaj_json(P(woj, "kluby.json")); ww = wczytaj_json(P(woj, "wiki.json"), {})
+    nasze = {re.sub(r"\s+(II|III|IV)(?=\s|$)", "", k["nazwaZrodlo"]) for k in kl.values()}
+    gk = open(os.path.join(GRA, "src/data/grupyKibicow.ts"), encoding="utf-8").read()
+    rk = open(os.path.join(GRA, "src/data/relacjeKibicow.ts"), encoding="utf-8").read()
+    grupy, relacje, derby, zr = {}, [], [], []
+    for m in re.finditer(r'\n "([^"]+)": \{(.*?)\n \}', gk, re.S):
+        y = m.group(1)
+        for sek, v in re.findall(r'"(zgody|kosy)": \[([^\]]*)\]', m.group(2)):
+            for x in re.findall(r'"([^"]+)"', v):
+                if x in nasze and y not in nasze:
+                    grupy.setdefault(x, {}).setdefault(sek, [])
+                    if y not in grupy[x][sek]:
+                        grupy[x][sek].append(y)
+    for a, b, typ in re.findall(r'"a": "([^"]+)",\s*"b": "([^"]+)",\s*"typ": "(\w+)"', rk):
+        for x, y in ((a, b), (b, a)):
+            if x in nasze:
+                sek = "kosy" if typ == "kosa" else "zgody"
+                grupy.setdefault(x, {}).setdefault(sek, [])
+                if y not in grupy[x][sek]:
+                    grupy[x][sek].append(y)
+    # relacje symetryczne (para jeszcze niezapisana) — z danych klubu drugiej strony
+    for x, g in grupy.items():
+        for sek, typ in (("zgody", "zgoda"), ("kosy", "kosa")):
+            for y in g.get(sek, []):
+                relacje.append({"a": y, "b": x, "typ": typ, "nazwa": f"{'Zgoda' if typ == 'zgoda' else 'Kosa'} {y} – {x}"})
+    zr.append("relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)")
+    # derby z Wikipedii
+    znane = nasze | set(re.findall(r'\n "([^"]+)": \{', gk))
+    for v in {v.get("artykul") for v in ww.values() if v}:
+        if not v:
+            continue
+        a_kl = next((re.sub(r"\s+(II|III|IV)(?=\s|$)", "", k["nazwaZrodlo"]) for f, k in kl.items() if (ww.get(f) or {}).get("artykul") == v), None)
+        tx = wk.raw(v, c) or ""
+        for m in re.finditer(r"==+\s*(Derby[^=]*)==+\n(.*?)(?=\n==[^=]|\Z)", tx, re.S):
+            tytul = m.group(1).strip(); s = wk._czysc(m.group(2))
+            for y in sorted(znane):
+                if y != a_kl and len(y) > 6 and re.sub(r"\s+\(.*", "", y) in s:
+                    derby.append({"a": a_kl, "b": y, "nazwa": tytul if tytul != "Derby" else f"Derby {a_kl} – {y}"})
+            # „Kibice obu klubów są ze sobą zwaśnieni” → kosa
+        zr.append(f"derby: pl.wikipedia — {v}")
+    for k, g in (kf.get("kibiceRecznie") or {}).get("grupy", {}).items():
+        grupy.setdefault(k, {}).update(g)
+    derby += (kf.get("kibiceRecznie") or {}).get("derby", [])
+    wynik = {"grupy": grupy, "relacje": relacje, "derby": derby, "afiliacje": (kf.get("kibiceRecznie") or {}).get("afiliacje", {}), "zrodla": zr}
+    zapisz_json(P(woj, "kibice.json"), wynik)
+    log(f"kibice: {len(grupy)} klubów z relacjami (zgody/kosy z innymi województwami), {len(relacje)} relacji, {len(derby)} derby")
 
 
 # ——————————————————————————————————————— 5. HERBY ———————————————————————————————————————
@@ -609,7 +664,7 @@ def etap_stadiony3d(woj, kf, odswiez=False):
     subprocess.run(cmd, cwd=GRA)
 
 
-FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "europlan": etap_europlan, "herby": etap_herby,
+FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "europlan": etap_europlan, "kibice": etap_kibice, "herby": etap_herby,
        "stroje": etap_stroje, "model": etap_model, "ts": etap_ts, "walidacja": etap_walidacja, "stadiony3d": etap_stadiony3d}
 
 

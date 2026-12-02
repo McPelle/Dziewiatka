@@ -233,7 +233,7 @@ def dane_klubow(lista):
     # kibice (tylko potwierdzone w źródłach — konfiguracja „kibice”): grupy na flagi, zgody/kosy, derby, patronat (obozy)
     G, R, Dz, A = {}, [], [], {}
     for kf, _ in lista:
-        kb = kf.get("kibice") or {}
+        kb = wczytaj_json(os.path.join(DANE, kf["plik"], "kibice.json")) or kf.get("kibice") or {}
         G.update(kb.get("grupy", {})); R += kb.get("relacje", []); Dz += kb.get("derby", []); A.update(kb.get("afiliacje", {}))
     L.append("/** Kibice województw z generatora — grupy (tylko flagi/opis trybun, nigdy incydenty), relacje, derby, patronat. Źródła: konfig/<woj>.json „kibice.zrodla”. */\n")
     L.append("export const GRUPY_KIBICOW_GEN: Record<string, { trybuna?: string[]; ultras?: string[]; chuligani?: string[]; fanklub?: string[]; zgody?: string[]; kosy?: string[]; flagi?: string[] }> = " + J(G) + ";\n")
