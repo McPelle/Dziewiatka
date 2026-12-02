@@ -78,7 +78,7 @@ export function instancjeDetalu(n: Detal, macierze: THREE.Matrix4[], kolory?: TH
   }
   return g;
 }
-export type Trofeum = string; // ekstraklasa, liga1, liga1_awans, liga2, liga3, pp, superpuchar, zpn, wegiel, pp_<województwo>
+export type Trofeum = string; // ekstraklasa, liga1, liga1_awans, liga2, liga3, pp, superpuchar, zpn, wegiel, pp_<województwo>, statuetka, liga_lubuska, superpuchar_dol (katalog: data/nagrodyCentralne.ts, data/nagrodyZpn.ts)
 /** Trofeum z Blendera (wysokość ok. 0,55–0,7 m, podstawa w y=0) albo null, gdy jeszcze niewczytane. */
 /** Medal z Blendera; wstążka barwiona kolorem (np. barwy rozgrywek). */
 export function medal(rodzaj: "zloty" | "srebrny" | "brazowy", wstazka = "#c8102e"): THREE.Object3D | null {

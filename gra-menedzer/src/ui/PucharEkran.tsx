@@ -1,3 +1,5 @@
+import { zl } from "./format";
+import { premiePucharuWoj } from "../engine/nagrody";
 import { odm } from "../engine/losuj";
 import { potwierdz } from "./okna";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -308,7 +310,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
         <Text style={st.naglowek}>Jak to działa</Text>
         <Text style={st.maly}>• Rundy pucharu rozgrywają się co kilka kolejek — mecz pucharowy pojawia się w kalendarzu i rozgrywasz go przyciskiem „Dalej” (albo na żywo).</Text>
         <Text style={st.maly}>• Jeden mecz; przy remisie dogrywka 2×15 i/lub rzuty karne — zgodnie z regulaminem danego etapu (wyżej). Przegrana = koniec w tym sezonie.</Text>
-        <Text style={st.maly}>• Za każdą rundę jest premia; główny Puchar Polski płaci znacznie więcej.</Text>
+        <Text style={st.maly}>• Nagrody wg regulaminów: STS Puchar Polski płaci za etap, na którym klub odpadł (I runda 15 tys., 1/16 45 tys., 1/8 90 tys., ćwierćfinał 190 tys., półfinał 380 tys., finalista 1 mln, zdobywca 5 mln zł netto + puchar i 40 medali). Puchar ZPN: zdobywca {zl(premiePucharuWoj(s).zwyciezca)}, finalista {zl(premiePucharuWoj(s).finalista)} (środki PZPN){premiePucharuWoj(s).polfinalista ? `, półfinaliści ${zl(premiePucharuWoj(s).polfinalista)}` : ""} — za samo przejście rundy nie ma premii.</Text>
       </View>
     </ScrollView>
   );

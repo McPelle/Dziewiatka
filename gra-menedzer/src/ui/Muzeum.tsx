@@ -153,7 +153,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
               return (
                 <View style={{ marginTop: 16 }}>
                   <Text style={st.naglowek}>🏛 Historia trofeów klubu</Text>
-                  {Platform.OS === "web" && grafika3D() && tk.length > 0 && <View style={{ marginBottom: 8 }}><Gablota3D historia={[]} trofea={tk} woj={wojKlubu(klub)} /></View>}
+                  {Platform.OS === "web" && grafika3D() && tk.some((t) => !t.juniorzy) && <View style={{ marginBottom: 8 }}><Gablota3D historia={[]} trofea={tk} woj={wojKlubu(klub)} /></View>}
                   <ListaTrofeow trofea={tk} pusty="Klub nie zdobył jeszcze trofeum w historii zapisanej w grze." />
                   {wyr.length > 0 && (<>
                     <Text style={[st.naglowek, { marginTop: 10 }]}>🌟 Wyróżnienia zawodników i trenerów klubu</Text>

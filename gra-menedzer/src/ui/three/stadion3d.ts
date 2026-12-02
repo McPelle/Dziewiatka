@@ -501,7 +501,9 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       const aGosc = new Float32Array(n);
       if (o.goscie && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) {
         const cG = [new THREE.Color(o.goscie.kolory[0]), new THREE.Color(o.goscie.kolory[1])]; let ile = 0;
-        for (let i = 0; i < Math.min(n, nDol) && ile < o.goscie.ile; i++) { const x = baza[i * 3], zz = baza[i * 3 + 2]; if (x > 0 && zz < -SZ * 0.12 && zz > -SZ * 0.42) { aGosc[i] = 1; im.setColorAt(i, cG[(i * 7) % 3 ? 0 : 1]); ile++; } }
+        // zwarty blok w rogu trybuny za bramką gości (x > 0, ujemne z): najbliżsi narożnika pierwsi, oba poziomy
+        const kand = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3] > 0).sort((p, q) => (baza[p * 3 + 2] + baza[p * 3 + 1] * 0.5) - (baza[q * 3 + 2] + baza[q * 3 + 1] * 0.5));
+        for (const i of kand) { if (ile >= o.goscie.ile) break; aGosc[i] = 1; im.setColorAt(i, cG[(i * 7) % 3 ? 0 : 1]); ile++; }
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
       }
       gK.setAttribute("aGosc", new THREE.InstancedBufferAttribute(aGosc, 1));
