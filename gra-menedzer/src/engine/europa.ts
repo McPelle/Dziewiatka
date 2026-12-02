@@ -120,12 +120,16 @@ function nagrodaEtapu(r: Europa["rozgrywki"], etap: Etap, pkt: number): number {
 }
 
 /** Kwalifikacja europejska wg miejsca w Ekstraklasie i zdobycia Pucharu Polski (dostęp zbliżony do realnego dla Polski). */
-export function kwalifikacjaEuropejska(poziom: number, miejsce: number, zdobywcaPP: boolean): Europa["rozgrywki"] | null {
+export function kwalifikacjaEuropejska(poziom: number, miejsce: number, zdobywcaPP: boolean, miejsceZdobywcyPP?: number): Europa["rozgrywki"] | null {
   if (poziom !== 1) return null; // tylko Ekstraklasa gra w europejskich pucharach
   if (miejsce === 1) return "LM"; // mistrz → eliminacje Ligi Mistrzów
   if (zdobywcaPP) return "LE"; // zdobywca Pucharu Polski → Liga Europy
-  if (miejsce === 2) return "LK"; // wicemistrz → eliminacje Ligi Konferencji
-  if (miejsce === 3) return "LK";
+  // Zasady UEFA: gdy zdobywca Pucharu Polski zakwalifikował się już z ligi (mistrz), jego miejsce w LE przechodzi na wicemistrza,
+  // a miejsca w Lidze Konferencji przesuwają się w dół tabeli; gdy zdobywca PP jest na 2.–3. miejscu, LK dostaje 4. drużyna.
+  const ppZLigi = miejsceZdobywcyPP != null && miejsceZdobywcyPP >= 1 && miejsceZdobywcyPP <= 3;
+  if (miejsceZdobywcyPP === 1 && miejsce === 2) return "LE";
+  const ostatnieLK = ppZLigi ? 4 : 3;
+  if (miejsce >= 2 && miejsce <= ostatnieLK) return "LK";
   return null;
 }
 

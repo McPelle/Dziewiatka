@@ -2036,7 +2036,8 @@ function nowySezonWlasciwy(s: StanGry) {
   }
   superpucharPolski(s, tabele[0] ?? []); // Superpuchar Polski: mistrz vs zdobywca Pucharu Polski (przed nowym sezonem)
   // Kwalifikacja do europejskich pucharów (wg miejsca w Ekstraklasie + zdobycia Pucharu Polski).
-  const kwalEuropa = kwalifikacjaEuropejska(mojPoziom, mojeMiejsce, s.puchar?.zdobywcaGlowny === s.mojKlub);
+  const zPP = s.puchar?.zdobywcaGlowny; const msPP = zPP ? (tabele[0]?.indexOf(zPP) ?? -1) + 1 || undefined : undefined;
+  const kwalEuropa = kwalifikacjaEuropejska(mojPoziom, mojeMiejsce, zPP === s.mojKlub, msPP);
   // B4: renoma/prestiż ewoluuje z wynikami sezonu — mistrzowie łagodnie rosną, ogon tabeli opada (kumuluje się przez lata;
   // osobno od skokowego +0,1/−0,1 za awans/spadek). Dzięki temu klub przez lata ponadprzeciętny realnie zyskuje na prestiżu.
   for (let i = 0; i < s.ligi.length; i++) {
