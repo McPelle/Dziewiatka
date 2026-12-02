@@ -79,7 +79,7 @@ if (${kosz + spod}.0 > 0.5) {
   if (${kosz}.0 > 0.5) tkSzew = max(tkSzew, (1.0 - smoothstep(0.0015, 0.005, abs(abs(vTkPoz.x) - 0.215))) * step(1.2, vTkPoz.y)); // wszycie rękawa
 }
 if (${kosz}.0 > 0.5 && uTkNapisOn > 0.5 && vTkPoz.z > 0.02 && vTkNrm.z > 0.3) {
-  vec2 pu = vec2(vTkPoz.x / 0.25 + 0.5, (vTkPoz.y - 1.318) / 0.0625 + 0.5);
+  vec2 pu = vec2(vTkPoz.x / 0.27 + 0.5, (vTkPoz.y - 1.33) / 0.075 + 0.5);
   if (pu.x > 0.0 && pu.x < 1.0 && pu.y > 0.0 && pu.y < 1.0) tkNadr = texture2D(uTkNapis, pu).a * 0.96;
   float lum = dot(diffuse, vec3(0.2126, 0.7152, 0.0722));
   diffuseColor.rgb = mix(diffuseColor.rgb, lum > 0.3 ? vec3(0.025) : vec3(0.9), tkNadr);
