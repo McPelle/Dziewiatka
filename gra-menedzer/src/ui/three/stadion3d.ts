@@ -14,6 +14,8 @@ import { podzialTrybun } from "../WidokStadionu";
 import { ksztaltStadionu, type KsztaltStadionu, type TrybunaKsztalt } from "../../data/ksztaltyStadionow";
 import { DL, SZ, Geo, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
+import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand } from "./detaleStadionu";
+import { czesciDetalu } from "./zasobyBlender";
 
 export { DL, SZ };
 
@@ -108,7 +110,7 @@ function teksturaOtoczeniaBoiska(snieg: boolean): THREE.CanvasTexture {
 }
 
 /** Bramka z siatką (słupki 12 cm, 7,32 × 2,44 m). */
-export function bramka(strona: -1 | 1, siatka: boolean): THREE.Group {
+export function bramka(strona: -1 | 1, siatka: boolean, kolorSiatki = "255,255,255"): THREE.Group {
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.2 });
   const r = 0.06, W = 7.32, H = 2.44, D = 2;
@@ -117,7 +119,7 @@ export function bramka(strona: -1 | 1, siatka: boolean): THREE.Group {
   const p = cyl(W); p.rotation.x = Math.PI / 2; p.position.set(0, H, 0);
   for (const m of [s1, s2, p]) { m.castShadow = true; g.add(m); }
   if (siatka) {
-    const c = canvas(64, 64), x = c.getContext("2d")!; x.strokeStyle = "rgba(255,255,255,0.85)"; x.lineWidth = 2;
+    const c = canvas(64, 64), x = c.getContext("2d")!; x.strokeStyle = `rgba(${kolorSiatki},0.85)`; x.lineWidth = 2;
     for (let i = 0; i <= 64; i += 8) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(64, i); x.stroke(); }
     const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     const mk = (w: number, h: number, rx: number, ry: number) => { const t = tex.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false }); };
@@ -134,13 +136,13 @@ export function bramka(strona: -1 | 1, siatka: boolean): THREE.Group {
 /** Sterowanie bandami LED (szczebel centralny): przewijanie reklam i animacja „GOOOL!” w barwach strzelców. */
 export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, akcent: string, napis?: string) => void }
 
-function bandy(sponsorzy: string[], led: boolean, odl = 4): { g: THREE.Group; ledy?: Ledy } {
+function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"]): { g: THREE.Group; ledy?: Ledy } {
   const g = new THREE.Group();
   const tex = (tekst: string, i: number) => {
     const c = canvas(512, 64), x = c.getContext("2d")!;
-    const kol = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"][i % 4];
+    const kol = paleta[i % paleta.length];
     x.fillStyle = kol; x.fillRect(0, 0, 512, 64);
-    x.fillStyle = i % 4 === 0 || i % 4 === 3 ? "#111" : "#fff"; x.font = "bold 40px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillStyle = new THREE.Color(kol).getHSL({ h: 0, s: 0, l: 0 }).l > 0.55 ? "#111" : "#fff"; x.font = "bold 40px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
     x.fillText(tekst.toUpperCase().slice(0, 22), 256, 34);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
@@ -294,29 +296,35 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const zuzycie = s ? Math.min(0.8, (s.kolejka % 17) / 17 * (klub.murawa === "podgrzewana" ? 0.3 : nisko ? 1 : 0.6)) : 0.2;
   const murawa = new THREE.Mesh(new THREE.PlaneGeometry(DL + 8, SZ + 6), new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }));
   murawa.rotation.x = -Math.PI / 2; murawa.receiveShadow = true; grupa.add(murawa);
-  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
+  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
   pole.rotation.x = -Math.PI / 2; pole.position.y = 0.01; pole.receiveShadow = true; grupa.add(pole);
   const siatki: THREE.Mesh[] = [];
-  for (const st of [-1, 1] as const) { const b = bramka(st, !nisko || r() < 0.4); grupa.add(b); b.traverse((x) => { if (x.name === "siatka") siatki.push(x as THREE.Mesh); }); }
+  const dnaS = dnaStadionu(klub.nazwa);
+  const kolSiatki = dnaS() < 0.55 ? "255,255,255" : ["30,60,160", "200,30,40", "240,200,40", "40,140,60", "20,20,20"][Math.floor(dnaS() * 5)];
+  for (const st of [-1, 1] as const) { const b = bramka(st, !nisko || r() < 0.4, kolSiatki); grupa.add(b); b.traverse((x) => { if (x.name === "siatka") siatki.push(x as THREE.Mesh); }); }
   // chorągiewki rożne
   const choragiewkiRozne: THREE.Mesh[] = [];
+  const kolChor = [kol1, kol1, "#f2c230", "#ff6a1a", "#e0e83a", "#c8102e"][Math.floor(dnaS() * 6)];
   for (const x of [-DL / 2, DL / 2]) for (const z of [-SZ / 2, SZ / 2]) {
     const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5), new THREE.MeshStandardMaterial({ color: 0xffffff }));
     kij.position.set(x, 0.75, z); grupa.add(kij);
     const gFl = new THREE.PlaneGeometry(0.45, 0.32); gFl.translate(Math.sign(x) * 0.22, 0, 0); // płachta na zewnątrz boiska, obrót wokół drzewca
-    const fl = new THREE.Mesh(gFl, new THREE.MeshStandardMaterial({ color: kol1, side: THREE.DoubleSide })); fl.position.set(x, 1.35, z); grupa.add(fl); choragiewkiRozne.push(fl);
+    const fl = new THREE.Mesh(gFl, new THREE.MeshStandardMaterial({ color: kolChor, side: THREE.DoubleSide })); fl.position.set(x, 1.35, z); grupa.add(fl); choragiewkiRozne.push(fl);
   }
   // ławki rezerwowych + strefa techniczna
   for (const sx of [-1, 1]) {
+    const wiata = klub.poziom >= 6 ? czesciDetalu("wiata") : null; // niższe ligi: rama z rur, poliwęglan, drewniana ławka
+    if (wiata) { const w = new THREE.Group(); for (const c of wiata) { const m = new THREE.Mesh(c.geo, c.mat); m.castShadow = !o.lekka; w.add(m); } w.position.set(sx * 9, 0, SZ / 2 + 2.6); w.rotation.y = Math.PI; grupa.add(w); continue; }
     const lb = obiekt("lawka"); // ławka z Blendera: wiata z pleksi i krzesełka kubełkowe
     if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); grupa.add(lb); continue; }
     const lawka = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a3340, transparent: true, opacity: 0.85, roughness: 0.3 }));
     lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; grupa.add(lawka);
   }
   // bandy (sponsorzy) — od IV ligi wzwyż; niżej barierki
-  const sponsorzy = s?.sponsorzy?.map((x) => x.nazwa) ?? [];
+  const lokalne = lokalneFirmy(klub.nazwa, klub.miasto ?? "", 8);
+  const sponsorzy = s && s.mojKlub === klub.id ? [...(s.sponsorzy?.map((x) => x.nazwa) ?? []), ...lokalne.slice(0, 4)] : lokalne;
   let ledy: Ledy | undefined;
-  if (!nisko) { const b = bandy(sponsorzy, klub.poziom <= 3, ks.bieznia ? 1.9 : 4); grupa.add(b.g); ledy = b.ledy; }
+  if (!nisko) { const b = bandy(sponsorzy, klub.poziom <= 3, ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);
