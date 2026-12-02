@@ -1,0 +1,82 @@
+# Stadiony i ich otoczenie z OpenStreetMap — pipeline
+
+Każdy stadion w meczu 3D stoi w swoim **prawdziwym** otoczeniu: budynki (bloki, domy, kościoły, hale, remizy), drzewa i lasy,
+pola, łąki, osiedla, cmentarze, drogi, tory, rzeki i stawy, parkingi z autami, boiska treningowe i orliki obok, ogrodzenia,
+wieże ciśnień, latarnie. Dane pochodzą z OpenStreetMap — **© autorzy OpenStreetMap, licencja ODbL** (atrybucja jest
+w grze: Więcej → Autorzy zdjęć i źródła).
+
+## Jedna komenda
+
+```bash
+cd gra-menedzer
+python3 scripts/stadiony/buduj.py --brakujace --max-minut 20    # tylko kluby bez danych (przyrostowo, wznawialnie)
+python3 scripts/stadiony/buduj.py --woj "podkarpackie"          # nowe województwo (wszystkie jego brakujące kluby)
+python3 scripts/stadiony/buduj.py --wszystkie                   # cała gra (brakujące); --odswiez = pobierz wszystko od nowa
+python3 scripts/stadiony/buduj.py --koduj                       # bez sieci: przekoduj pamięć podręczną → zasoby gry
+```
+
+Opcje: `--ponow` (spróbuj ponownie klubów, których nie udało się zlokalizować), `--watki N` (domyślnie 3),
+`--zrodlo mieszane|overpass|api`, `--max-minut M` (po limicie kończy rozpoczęte kluby i zapisuje wynik).
+Wymagania: Python 3 (bez dodatkowych pakietów), Node (`npx tsx` — do odczytu listy klubów z danych gry), dostęp do sieci.
+Bez kluczy API. User-Agent ogólny, bez danych osobowych.
+
+## Jak dodać nowe województwo
+
+1. Dodaj kluby i ligi województwa do danych gry jak zwykle (`src/data/<województwo>.ts`, ścieżki w `src/data/sciezki.ts`).
+2. Uruchom `python3 scripts/stadiony/buduj.py --woj "<województwo>"` (albo po prostu wydaj grę — patrz niżej).
+3. Sprawdź `scripts/stadiony/dane/raport.txt` (ile klubów ma prawdziwe otoczenie, których nie znaleziono) i zrzut meczu 3D
+   dowolnego klubu z tego województwa.
+
+Czas: ok. 5–12 klubów na minutę (zależnie od obciążenia serwerów OSM); województwo ~300 klubów ≈ 30–60 min.
+Przerwanie (Ctrl+C) niczego nie psuje — kolejne uruchomienie zaczyna od miejsca przerwania.
+
+## Automatycznie przy wydaniu
+
+Skrypt wydania gry (`wydaj.sh`) przed budową woła:
+
+```bash
+python3 scripts/stadiony/buduj.py --brakujace --max-minut 15 || true
+```
+
+Dzięki temu po dodaniu nowych klubów/województw ich stadiony i miasta dobudowują się same przy kolejnych wydaniach
+(po 15 minut na wydanie; błąd sieci nie blokuje wydania).
+
+## Co robi (dla każdego klubu)
+
+1. **Lista klubów** z danych gry (`kluby.ts` → nazwa, miasto, województwo, poziom, stadion, adres, współrzędne miejscowości).
+2. **Lokalizacja obiektu** (Nominatim, ≤1 zapytanie/s, wyniki ograniczone do okolic miejscowości): nazwa stadionu, adres,
+   nazwa klubu, „stadion/boisko <miejscowość>” (tylko w miejscowościach z jednym klubem), a na końcu — jedyne duże boisko
+   piłkarskie w miejscowości. Przyjmujemy tylko jednoznaczne trafienia; reszta trafia do raportu.
+3. **Dane OSM** obszaru ±300 m wokół boiska (Overpass — tylko potrzebne obiekty, albo API OSM `/map`; przy 429/509 czeka).
+4. **Układ obiektu**: wymiary i kierunek boiska, nawierzchnia, trybuny po bokach (z dachem lub bez), bieżnia, maszty
+   → `dane/obiekty.json` → `src/data/stadionyOsm.ts`.
+5. **Otoczenie** w metrach względem środka boiska (oś x wzdłuż boiska): do 90 najbliższych/największych budynków (obrysy
+   uproszczone, kwantyzacja 0,5 m, typ i wysokość), do 150 drzew, lasy i użytki (2 m), drogi i tory (1 m), parkingi,
+   boiska obok (prostokąty), ogrodzenia, wody, POI → zwięzły format binarny (varint, delty) w base64 →
+   `src/data/otoczenieOsm.ts`. Gra dekoduje dane **tylko** budowanego stadionu (`src/ui/three/otoczenieDane.ts`).
+
+Pliki:
+- `dane/obiekty.json` — lokalizacje i układ obiektów (trwałe, w repo),
+- `dane/status.json` — postęp (ok / brak_lokalizacji / blad),
+- `dane/raport.txt` — podsumowanie ostatniego przebiegu,
+- `.cache/` — surowe dane OSM (poza repo; plik TS jest trwałym magazynem, więc pusta pamięć podręczna niczego nie traci).
+
+Rozmiar: ok. 2–3 kB na klub (base64); cała gra ~5–6 MB.
+
+## W grze
+
+- `src/ui/three/otoczenieOsm3d.ts` — budowa miasta z danych (wytłaczane obrysy z elewacjami z atlasu Blendera, dachy,
+  instancje drzew, aut, latarni; warstwy terenu bez migotania),
+- `src/ui/three/otoczenie3d.ts` — wybór: dane OSM albo otoczenie proceduralne z **DNA stadionu**
+  (`haszDna("stadion:" + nazwa)`) i cech regionu (`regiony3d.ts`: familoki i hałdy na Śląsku, drewniane domy na Podlasiu,
+  jeziora na Kaszubach i Mazurach, góry na horyzoncie na południu) — każdy stadion inny także bez danych,
+- `src/ui/three/detaleStadionu.ts` — piłkochwyty, kontenery szatni, budka spikera, bufet z grillem i ludźmi, flagi,
+  zegar, tablica wyników (LED/ręczna/brak), napis z krzesełek, lokalne (wymyślone) firmy na bandach.
+
+Modele i tekstury z Blendera: skrypty w `scripts/stadiony/blender/` (`fasady.py` + `atlas.py` → `zasoby/fasady.ts`,
+`detale.py` → `zasoby/detale.ts`).
+
+## Sprawdzenie zrzutem
+
+Zbuduj grę testowo (`npx expo export --platform web` + `node scripts/build-html.mjs …`), rozpocznij mecz klubu z nowego
+województwa i zrób zrzut (widok TV, „Z góry”). W widoku z góry widać prawdziwe ulice i budynki wokół stadionu.

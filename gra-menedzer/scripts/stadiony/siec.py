@@ -7,9 +7,9 @@ _t = {}; _lock = {}; _glob = threading.Lock(); _ovp = threading.Semaphore(2); _o
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 def _host_lock(h):
     with _glob: return _lock.setdefault(h, threading.Lock())
-def get(url, delay=1.1, data=None, timeout=120):
+def get(url, delay=1.1, data=None, timeout=120, proby=4):
     h = urllib.parse.urlparse(url).netloc
-    for proba in range(4):
+    for proba in range(proby):
         with _host_lock(h):
             d = time.time() - _t.get(h, 0)
             if d < delay: time.sleep(delay - d)
@@ -19,6 +19,7 @@ def get(url, delay=1.1, data=None, timeout=120):
             return urllib.request.urlopen(req, timeout=timeout).read(), 200
         except urllib.error.HTTPError as e:
             if e.code in (429, 509, 503, 502, 504):
+                if proby == 1: return None, e.code  # lustro Overpass przeciążone — od razu inne źródło
                 log('limit', h, e.code, 'czekam'); time.sleep(45 * (proba + 1)); continue
             return None, e.code
         except Exception as e:
@@ -80,7 +81,7 @@ def overpass(lat, lon, r, zap=ZAPYTANIE):
     with _ovp:
         for i in range(len(OVERPASS)):
             url = OVERPASS[(_ovp_ok[0] + i) % len(OVERPASS)]
-            raw, kod = get(url, delay=0.5, data={'data': zap.replace('{b}', b)}, timeout=150)
+            raw, kod = get(url, delay=0.5, data={'data': zap.replace('{b}', b)}, timeout=150, proby=1)
             if raw:
                 try: js = json.loads(raw)
                 except ValueError: continue

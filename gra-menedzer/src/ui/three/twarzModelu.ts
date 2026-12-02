@@ -16,7 +16,7 @@ const MORFY_MODELU = ["nos_dl", "nos_szer", "nos_garb", "szczeka", "broda_wysun"
   "usta_szer", "glowa_szer", "glowa_dl", "tusza", "afryka", "azja", "stary"];
 const MIMIKA_MODELU = ["e_usmL", "e_usmP", "e_szczeka", "e_brwiDL", "e_brwiDP", "e_brwiWew", "e_smutek", "e_mrugL", "e_mrugP", "e_szerOczy", "e_rozciag", "e_zacisk"];
 /** Dopasowanie głowy modelu do układu głowy portretowej: x_portret = (x_model − T) · S (z dodaj_morfy.py). */
-const DOPAS_S = 0.8904, DOPAS_T = new THREE.Vector3(0.0003, 1.7745, 0.1347);
+const DOPAS_S = 0.8568, DOPAS_T = new THREE.Vector3(0.0005, 1.7764, 0.1336);
 
 export interface TwarzModelu {
   parametry: ParametryTwarzy;
