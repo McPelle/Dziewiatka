@@ -6,16 +6,16 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#06130d",
-  "theme_color": "#0c5230",
+  "background_color": "#0b1626",
+  "theme_color": "#0e1a2e",
   "icons": [
     {
-      "src": "./ikona-180.png",
+      "src": "./ikona-180.png?v=794b60db",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "./ikona-512.png",
+      "src": "./ikona-512.png?v=794b60db",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

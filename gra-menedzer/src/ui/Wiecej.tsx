@@ -6,7 +6,7 @@ import { Osiagniecia } from "./Osiagniecia";
 import { MapaWojewodztwa } from "./MapaWojewodztwa";
 import { SerwisKraj } from "./SerwisKraj";
 import { DniKlubu } from "./DniKlubu";
-import { motywKlubu, ustawMotywKlubu } from "./motyw";
+import { motywKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny } from "./motyw";
 import { Sklep } from "./Sklep";
 import { Dziennik } from "./Dziennik";
 import { Muzeum } from "./Muzeum";
@@ -159,7 +159,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <DniKlubu s={s} odswiez={odswiez} />
         <PrasaKibice s={s} />
         <Reprezentacja s={s} />
-        {Platform.OS === "web" && <UstawieniaGrafiki />}
+        {Platform.OS === "web" && <UstawieniaGrafiki klub={s.kluby[s.mojKlub]} />}
         <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 20, opacity: 0.7, fontFamily: CZCIONKA }}>
           Dziewiątka · wersja beta
         </Text>
@@ -193,11 +193,12 @@ function PasekPowrotu({ tytul, ikona, onBack }: { tytul: string; ikona: string; 
 }
 
 /** Ustawienia grafiki: 3D (stadion, menu, mecz) i tryb lekki dla słabszych telefonów. */
-function UstawieniaGrafiki() {
+function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
   const ls = typeof window !== "undefined" ? window.localStorage : undefined;
   const [g3d, setG3d] = useState(ls?.getItem("dz_3d") !== "0");
   const [lekka, setLekka] = useState(lekkaGrafika());
   const [mot, setMot] = useState(motywKlubu());
+  const [wm, setWm] = useState(znakWodny());
   const [animDnia, setAnimDnia] = useState(ls?.getItem("dz_animDnia") !== "0");
   const Prz = ({ t, opis, on, v }: { t: string; opis: string; on: () => void; v: boolean }) => (
     <Pressable onPress={on} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia }]}>
@@ -211,7 +212,8 @@ function UstawieniaGrafiki() {
       <Prz t="Grafika 3D" opis="Stadion 3D w menu i w zakładce klubu, mecz na żywo w 3D." v={g3d} on={() => { const n = !g3d; ls?.setItem("dz_3d", n ? "1" : "0"); setG3d(n); }} />
       <Text style={[st.maly, { marginTop: 8 }]}>🗣 Polskie głosy w tym urządzeniu: {liczbaGlosow().M} męskie, {liczbaGlosow().K} damskie{liczbaGlosow().inne ? `, ${liczbaGlosow().inne} inne` : ""}. Mężczyźni mówią męskim głosem, kobiety damskim; każda postać ma własny ton. Więcej głosów (iPhone): Ustawienia → Dostępność → Treść mówiona → Głosy → Polski — pobierz wszystkie, gra użyje ich sama.</Text>
       <Prz t="Animacja zmiany dnia" opis="Kartka kalendarza po „Dalej” (ok. 1 s). Wyłącz, by przechodzić od razu." v={animDnia} on={() => { const n = !animDnia; ls?.setItem("dz_animDnia", n ? "1" : "0"); setAnimDnia(n); }} />
-      <Prz t="Motyw w barwach klubu" opis="Pasek klubu i aktywna zakładka w kolorach Twojego klubu (zmiana po powrocie do pulpitu)." v={mot} on={() => { const n = !mot; ustawMotywKlubu(n); setMot(n); }} />
+      <Prz t="Motyw w barwach klubu" opis="W karierze: akcenty, nagłówki, paski, zakładki, przyciski i tło w barwach Twojego klubu (menu gry bez zmian)." v={mot} on={() => { const n = !mot; ustawMotywKlubu(n); setMot(n); zastosujMotyw(klub ?? null); }} />
+      <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Lekka grafika" opis="Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona)." v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); setLekka(n); }} />
     </View>
   );

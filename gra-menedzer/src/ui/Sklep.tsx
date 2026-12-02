@@ -1,4 +1,5 @@
 // Sklep klubowy: projekt szalika i koszulki, ceny, prognoza i statystyki sprzedaży.
+import { StrojSvg } from "./StrojSvg";
 import { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import {
@@ -68,32 +69,14 @@ export function SzalikPodglad({ p, szer = 300 }: { p: ProjektSzalika; szer?: num
   );
 }
 
-/** Rysunek koszulki (widok z tyłu: nazwisko + numer). */
+/** Rysunek koszulki (widok z tyłu: nazwisko + numer) — grafika SVG jak komplety meczowe (StrojSvg). */
 export function KoszulkaPodglad({ p, nazwisko, numer, szer = 120 }: { p: ProjektKoszulki; nazwisko?: string; numer?: number; szer?: number }) {
-  const W = szer, H = W * 0.95;
+  const W = szer + 16, k = W / 100;
   const napis = jasny(p.baza) ? "#111111" : "#ffffff";
-  const korpus = () => {
-    switch (p.wzor) {
-      case "pasy": return <View style={{ flex: 1, flexDirection: "row" }}>{Array.from({ length: 7 }, (_, i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? p.dodatek : p.baza }} />)}</View>;
-      case "polowki": return <View style={{ flex: 1, flexDirection: "row" }}><View style={{ flex: 1, backgroundColor: p.baza }} /><View style={{ flex: 1, backgroundColor: p.dodatek }} /></View>;
-      case "szachownica": return <View style={{ flex: 1 }}>{Array.from({ length: 6 }, (_, r) => <View key={r} style={{ flex: 1, flexDirection: "row" }}>{Array.from({ length: 5 }, (_, c) => <View key={c} style={{ flex: 1, backgroundColor: (r + c) % 2 ? p.dodatek : p.baza }} />)}</View>)}</View>;
-      case "szarfa": return <View style={{ flex: 1, backgroundColor: p.baza }}><View style={{ position: "absolute", left: -W * 0.2, top: H * 0.35, width: W * 1.4, height: H * 0.16, backgroundColor: p.dodatek, transform: [{ rotate: "-35deg" }] }} /></View>;
-      default: return <View style={{ flex: 1, backgroundColor: p.baza }} />;
-    }
-  };
-  const rekaw = p.wzor === "rekaw" ? p.dodatek : p.wzor === "polowki" ? undefined : p.baza;
   return (
-    <View style={{ width: W + 16, height: H, alignItems: "center" }}>
-      <View style={{ position: "absolute", left: 0, top: H * 0.06, width: W * 0.3, height: H * 0.34, borderTopLeftRadius: 12, backgroundColor: rekaw ?? p.baza, transform: [{ rotate: "-18deg" }], borderWidth: 1, borderColor: "rgba(0,0,0,0.25)" }} />
-      <View style={{ position: "absolute", right: 0, top: H * 0.06, width: W * 0.3, height: H * 0.34, borderTopRightRadius: 12, backgroundColor: rekaw ?? p.dodatek, transform: [{ rotate: "18deg" }], borderWidth: 1, borderColor: "rgba(0,0,0,0.25)" }} />
-      <View style={{ position: "absolute", left: 8 + W * 0.17, top: 0, width: W * 0.66, height: H, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.3)" }}>
-        {korpus()}
-        <View style={{ position: "absolute", top: 0, left: W * 0.22, width: W * 0.22, height: 6, backgroundColor: p.dodatek, borderBottomLeftRadius: 6, borderBottomRightRadius: 6 }} />
-        <View style={{ position: "absolute", left: 0, right: 0, top: H * 0.16, alignItems: "center" }}>
-          {!!nazwisko && <Text numberOfLines={1} style={{ color: napis, fontWeight: "900", fontSize: W * 0.085, letterSpacing: 0.5, textShadowColor: "rgba(0,0,0,0.35)", textShadowRadius: 2 }}>{nazwisko.toUpperCase()}</Text>}
-          {numer != null && <Text style={{ color: napis, fontWeight: "900", fontSize: W * 0.3, textShadowColor: "rgba(0,0,0,0.35)", textShadowRadius: 2 }}>{numer}</Text>}
-        </View>
-      </View>
+    <View style={{ width: W, height: W * 0.8, alignItems: "center" }}>
+      <StrojSvg kit={p} szer={W} tylkoKoszulka tyl numer={numer} />
+      {!!nazwisko && <Text numberOfLines={1} style={{ position: "absolute", top: 15 * k, left: 24 * k, right: 24 * k, textAlign: "center", color: napis, fontWeight: "900", fontSize: W * 0.07, letterSpacing: 0.5 }}>{nazwisko.toUpperCase()}</Text>}
     </View>
   );
 }

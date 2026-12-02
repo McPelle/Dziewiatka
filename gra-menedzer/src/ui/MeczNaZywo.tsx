@@ -15,6 +15,8 @@ import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import { CZCIONKA, K, st, G, web } from "./styl";
 import { dobierzStroje, dostepneStroje, kity, type Kit } from "./strojeDane";
+import { StrojSvg } from "./StrojSvg";
+import { M } from "./motyw";
 import { Mecz3D, type Kamera, type PowtorkaAkcji, type Ustawienia3D } from "./three/Mecz3D";
 import { Szatnia3D } from "./three/Szatnia3D";
 import { PrzedMeczem } from "./PrzedMeczem";
@@ -491,14 +493,12 @@ function MapaStrzalow({ m }: { m: MeczLive }) {
   );
 }
 
-const Probka = ({ k, wybrany, blokada, on }: { k: Kit; wybrany: boolean; blokada: string | null; on: () => void }) => (
-  <Pressable onPress={blokada ? undefined : on} style={{ alignItems: "center", marginRight: 10, marginBottom: 6, opacity: blokada ? 0.35 : 1 }}>
-    <View style={{ width: 46, height: 46, borderRadius: 8, overflow: "hidden", borderWidth: wybrany ? 3 : 1, borderColor: wybrany ? K.akcent : K.linia, backgroundColor: k.baza, flexDirection: "row" }}>
-      {k.wzor === "pasy" && [0, 1, 2].map((i) => <View key={i} style={{ position: "absolute", left: 6 + i * 13, top: 0, bottom: 0, width: 6, backgroundColor: k.dodatek }} />)}
-      {k.wzor === "rekaw" && <><View style={{ position: "absolute", left: 0, top: 0, bottom: 18, width: 10, backgroundColor: k.dodatek }} /><View style={{ position: "absolute", right: 0, top: 0, bottom: 18, width: 10, backgroundColor: k.dodatek }} /></>}
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 12, backgroundColor: k.dodatek }} />
+const Probka = ({ k, wybrany, blokada, on, bramkarz }: { k: Kit; wybrany: boolean; blokada: string | null; on: () => void; bramkarz?: boolean }) => (
+  <Pressable onPress={blokada ? undefined : on} style={{ alignItems: "center", marginRight: 8, marginBottom: 6, opacity: blokada ? 0.35 : 1 }}>
+    <View style={{ width: 58, paddingVertical: 4, alignItems: "center", borderRadius: 10, borderWidth: wybrany ? 2 : 1, borderColor: wybrany ? M.akcent : K.linia, backgroundColor: wybrany ? M.akcentMiekki : "rgba(255,255,255,0.03)" }}>
+      <StrojSvg kit={k} szer={42} bramkarz={bramkarz} />
     </View>
-    <Text style={{ color: wybrany ? K.akcent : K.szary, fontSize: 10, marginTop: 2, fontFamily: CZCIONKA }}>{k.nazwa}{blokada ? " 🚫" : ""}</Text>
+    <Text style={{ color: wybrany ? M.akcent : K.szary, fontSize: 10, marginTop: 2, fontFamily: CZCIONKA }}>{k.nazwa}{blokada ? " 🚫" : ""}</Text>
   </Pressable>
 );
 /** Wybór strojów przed meczem — z blokadą kompletów zlewających się z rywalem (PZPN IX/140 § 13). */
@@ -516,11 +516,11 @@ function WyborStrojow({ s, para, wybor, setWybor, stroje }: { s: StanGry; para: 
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Zawodnicy z pola</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.pole.map((kit, i) => <Probka key={i} k={kit} wybrany={wybor[0] === i} blokada={dost.pole[i]} on={() => setWybor([i, wybor[1]])} />)}</View>
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Bramkarz</Text>
-      <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.bramkarz.map((kit, i) => <Probka key={i} k={kit} wybrany={(strona === "dom" ? stroje.wyborDom : stroje.wyborGosc)[1] === i} blokada={dost.br[i]} on={() => setWybor([wybor[0], i])} />)}</View>
+      <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.bramkarz.map((kit, i) => <Probka key={i} k={kit} wybrany={(strona === "dom" ? stroje.wyborDom : stroje.wyborGosc)[1] === i} blokada={dost.br[i]} on={() => setWybor([wybor[0], i])} bramkarz />)}</View>
       {[...dost.pole, ...dost.br].some(Boolean) && <Text style={[st.maly, { fontSize: 10.5 }]}>🚫 {[...dost.pole, ...dost.br].find(Boolean)}</Text>}
       <View style={[st.wiersz, { marginTop: 6, gap: 8, flexWrap: "wrap" }]}>
         <Text style={st.maly}>Rywal ({rywal.nazwa}):</Text>
-        <Probka k={rw.pole} wybrany={false} blokada={null} on={() => {}} /><Probka k={rw.br} wybrany={false} blokada={null} on={() => {}} />
+        <Probka k={rw.pole} wybrany={false} blokada={null} on={() => {}} /><Probka k={rw.br} wybrany={false} blokada={null} on={() => {}} bramkarz />
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>Sędzia: {stroje.sedzia.nazwa}</Text>
       {stroje.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: K.akcent }]}>{u}</Text>)}
