@@ -428,7 +428,7 @@ def etap_model(woj, kf, odswiez=False):
                 def ocena(g):
                     tl, tg = _tokeny(l["et"]), _tokeny(g["et"])
                     wsp = len(tl & tg)
-                    same = l["et"] == g["et"]
+                    same = l["et"] == g["et"] and bool(tl)  # same numery grup („gr. I”) różnych szczebli nie są powiązane
                     rz = _rzym(l["et"]) == _rzym(g["et"]) and wsp > 0
                     d = geo.km(l["centrum"], g["centrum"]) if l.get("centrum") and g.get("centrum") else 999
                     # ten sam podokręg (wspólne słowo nazwy) ma pierwszeństwo, potem odległość klubów
@@ -453,11 +453,23 @@ def etap_model(woj, kf, odswiez=False):
         sciezki.append(lan)
     sciezki.sort(key=lambda s: [POZIOMY.index(klucz_l[x]["kat"]) for x in s] + [klucz_l[s[-1]]["nazwa"]])
     sciezki.sort(key=lambda s: klucz_l[s[-1]]["nazwa"])
-    # nazwa ścieżki: „<Prefiks> — <etykieta najniższej grupy>” (unikalna)
+    # nazwa ścieżki: „<Prefiks> — <etykieta najniższej grupy>” (unikalna); gdy grupy są tylko numerowane („gr. III”) —
+    # „<Prefiks> — <podokręg> / klasa B gr. III”: podokręg = najbliższa siedziba okręgu ZPN (konfiguracja zpn.okregi, OSM)
+    siedziby = {}
+    for o in (kf.get("zpn") or {}).get("okregi", []):
+        g = geo.szukaj(o.replace(" Wlkp.", " Wielkopolski"), kf["woj"], cache(woj))
+        if g:
+            siedziby[o] = [g["lat"], g["lon"]]
     sc_out, uzyte = [], Counter()
     for s in sciezki:
         dol = klucz_l[s[-1]]
-        et = dol["et"] if not dol["et"].startswith("gr.") else (dol["et"] + " " + (kf.get("nazwaGrupy", {}).get(s[-1]) or ""))
+        et = dol["et"]
+        if et.startswith("gr."):
+            nazwana = next((klucz_l[x]["et"] for x in reversed(s) if klucz_l[x]["et"] and not klucz_l[x]["et"].startswith("gr.") and klucz_l[x]["kat"] != "IV"), None)
+            if not nazwana and siedziby and dol.get("centrum"):
+                nazwana = min(siedziby, key=lambda o: geo.km(siedziby[o], dol["centrum"]))
+            kl_ = {"A": "klasa A", "B": "klasa B", "C": "klasa C", "OKR": "okręgowa", "V": "V liga"}.get(dol["kat"], "")
+            et = f"{nazwana} / {kl_} {et}" if nazwana else f"{kl_} {et}"
         et = et.strip() or dol["nazwa"]
         nz = f"{kf['prefiks']} — {et}"
         uzyte[nz] += 1
@@ -465,7 +477,7 @@ def etap_model(woj, kf, odswiez=False):
             nz += f" {uzyte[nz]}"
         sc_out.append({"id": f"{kf['plik']}-{slug(et)}", "nazwa": nz, "ligi": s})
     model = {
-        "woj": kf["woj"], "ligi": {k: {"kat": l["kat"], "nazwa": l["nazwa"], "et": l["et"], "url": l["url"], "liczba": l["liczba"],
+        "woj": kf["woj"], "ligi": {k: {"kat": l["kat"], "nazwa": l["nazwa"], "et": l["et"], "nr": RZYM.get((re.findall(r"(?:^|_)([IVX]+)(?=_|$)", l["grupa"]) or [""])[-1], ""), "url": l["url"], "liczba": l["liczba"],
                                        "druzyny": [t["id"] for t in l["druzyny"]], "terminy": l.get("terminy", [])[:40], "rundy": l.get("rundy", [])[:40]}
                                    for k, l in klucz_l.items()},
         "rodzic": rodzic, "sciezki": sc_out, "kluby": kluby,

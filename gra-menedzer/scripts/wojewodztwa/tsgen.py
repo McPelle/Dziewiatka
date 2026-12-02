@@ -188,7 +188,7 @@ def rejestr(lista):
         for kl, l in m["ligi"].items():
             ofic = (kf.get("nazwyOficjalne") or {}).get(f"{kl}") or (kf.get("nazwyOficjalne") or {}).get(l["kat"])
             if ofic:
-                L.append(f"  {J(l['nazwa'])}: {J(ofic.replace('{et}', l['et']))},\n")
+                L.append(f"  {J(l['nazwa'])}: {J(ofic.replace('{et}', l['et']).replace('{nr}', str(l.get('nr', ''))))},\n")
     L.append("};\n\n")
     for kf, m in lista:
         if not kf.get("pp"):

@@ -3686,5 +3686,1401 @@
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/"
   ],
   "stadion": null
+ },
+ "6007": {
+  "id": "6007",
+  "nazwaZrodlo": "Osława Zagórz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296634/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion MKS \"Osława\" Zagórz",
+  "stadionId": "4931",
+  "miejscowoscStadionu": "Zagórz",
+  "ulica": "Zahariasiewicza 13"
+ },
+ "1265": {
+  "id": "1265",
+  "nazwaZrodlo": "Juventus Poraż",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296137/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Juventus Poraż",
+  "stadionId": "4930",
+  "miejscowoscStadionu": "Poraż",
+  "ulica": "Karpacka 47"
+ },
+ "6009": {
+  "id": "6009",
+  "nazwaZrodlo": "Bieszczady Jankowce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295348/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion sportowy",
+  "stadionId": "4085",
+  "miejscowoscStadionu": "Jankowce",
+  "ulica": "105"
+ },
+ "1268": {
+  "id": "1268",
+  "nazwaZrodlo": "Pogórze Srogów Górny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296602/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Pogórze Srogów Górny",
+  "stadionId": "4934",
+  "miejscowoscStadionu": "Srogów Górny",
+  "ulica": "bn"
+ },
+ "6014": {
+  "id": "6014",
+  "nazwaZrodlo": "Zalew Myczkowce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "stadion": null
+ },
+ "995": {
+  "id": "995",
+  "nazwaZrodlo": "Leśnik Baligród",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297535/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Baligród",
+  "stadionId": "5284",
+  "miejscowoscStadionu": "Baligród",
+  "ulica": "Plac Wolności bn"
+ },
+ "1276": {
+  "id": "1276",
+  "nazwaZrodlo": "ULKS Czerteż",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "stadion": null
+ },
+ "1277": {
+  "id": "1277",
+  "nazwaZrodlo": "LKS Czaszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294691/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Klub Sportowy LKS Czaszyn",
+  "stadionId": "4929",
+  "miejscowoscStadionu": "Czaszyn",
+  "ulica": "Starowiejska 4"
+ },
+ "6012": {
+  "id": "6012",
+  "nazwaZrodlo": "Gabry Łukowe",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "stadion": null
+ },
+ "8501": {
+  "id": "8501",
+  "nazwaZrodlo": "San Mrzygłód",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "stadion": null
+ },
+ "1274": {
+  "id": "1274",
+  "nazwaZrodlo": "Otryt Lutowiska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293779/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko Otryt Lutowiska",
+  "stadionId": "4932",
+  "miejscowoscStadionu": "Lutowiska",
+  "ulica": "14"
+ },
+ "1079": {
+  "id": "1079",
+  "nazwaZrodlo": "Nelson Polańczyk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_I/"
+  ],
+  "stadion": null
+ },
+ "9250": {
+  "id": "9250",
+  "nazwaZrodlo": "Górnik II Strachocina",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "1073": {
+  "id": "1073",
+  "nazwaZrodlo": "Orzeł Bażanówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299106/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion piłkarski LKS „Orzeł” Bażanówka",
+  "stadionId": "4442",
+  "miejscowoscStadionu": "Bażanówka",
+  "ulica": "102"
+ },
+ "6002": {
+  "id": "6002",
+  "nazwaZrodlo": "LKS Hłudno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298859/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion piłkarski LKS Hłudno",
+  "stadionId": "4988",
+  "miejscowoscStadionu": "Hłudno",
+  "ulica": "93"
+ },
+ "1076": {
+  "id": "1076",
+  "nazwaZrodlo": "Bukowianka Bukowsko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299823/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Bukowianka",
+  "stadionId": "2498",
+  "miejscowoscStadionu": "Bukowsko",
+  "ulica": "-"
+ },
+ "6004": {
+  "id": "6004",
+  "nazwaZrodlo": "Victoria Niebocko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301497/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Victoria",
+  "stadionId": "1510",
+  "miejscowoscStadionu": "Niebocko",
+  "ulica": ""
+ },
+ "1267": {
+  "id": "1267",
+  "nazwaZrodlo": "LKS Golcowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "5999": {
+  "id": "5999",
+  "nazwaZrodlo": "LKS Wesoła",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "6008": {
+  "id": "6008",
+  "nazwaZrodlo": "Orkan Markowce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "10018": {
+  "id": "10018",
+  "nazwaZrodlo": "Zgoda II Zarszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "5997": {
+  "id": "5997",
+  "nazwaZrodlo": "LKS Odrzechowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "6741": {
+  "id": "6741",
+  "nazwaZrodlo": "Jutrzenka Jaćmierz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "9256": {
+  "id": "9256",
+  "nazwaZrodlo": "Tytan Konieczkowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "stadion": null
+ },
+ "6003": {
+  "id": "6003",
+  "nazwaZrodlo": "Zryw Dydnia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301806/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Zryw",
+  "stadionId": "1511",
+  "miejscowoscStadionu": "Dydnia",
+  "ulica": "221"
+ },
+ "6010": {
+  "id": "6010",
+  "nazwaZrodlo": "Orły Jabłonka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299494/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Victoria",
+  "stadionId": "1510",
+  "miejscowoscStadionu": "Niebocko",
+  "ulica": ""
+ },
+ "6018": {
+  "id": "6018",
+  "nazwaZrodlo": "Cisy Jabłonica Polska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299800/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion piłkarski Cisy Jabłonica Polska",
+  "stadionId": "2499",
+  "miejscowoscStadionu": "Jabłonica Polska",
+  "ulica": "-"
+ },
+ "1300": {
+  "id": "1300",
+  "nazwaZrodlo": "Jasiołka Jaśliska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "stadion": null
+ },
+ "1303": {
+  "id": "1303",
+  "nazwaZrodlo": "LKS Głębokie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300353/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion sportowy w Głębokich",
+  "stadionId": "4994",
+  "miejscowoscStadionu": "Głębokie",
+  "ulica": "bn"
+ },
+ "5988": {
+  "id": "5988",
+  "nazwaZrodlo": "Orzeł Pustyny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298722/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS ORZEŁ Pustyny",
+  "stadionId": "5336",
+  "miejscowoscStadionu": "Pustyny",
+  "ulica": "DK19"
+ },
+ "6163": {
+  "id": "6163",
+  "nazwaZrodlo": "Wisłok Krościenko Wyżne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300859/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko GOSiR",
+  "stadionId": "4556",
+  "miejscowoscStadionu": "Krościenko Wyżne",
+  "ulica": "Sportowa 17"
+ },
+ "1075": {
+  "id": "1075",
+  "nazwaZrodlo": "Błękitni Jasienica Rosielna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301129/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy w Jasienicy Rosielnej",
+  "stadionId": "4996",
+  "miejscowoscStadionu": "Jasienica Rosielna",
+  "ulica": "331"
+ },
+ "1302": {
+  "id": "1302",
+  "nazwaZrodlo": "Florian Rymanów-Zdrój",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299486/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy KS \"Florian\" Rymanów Zdrój - Deszno",
+  "stadionId": "4999",
+  "miejscowoscStadionu": "Rymanów-Zdrój",
+  "ulica": "Szkolna 2"
+ },
+ "1294": {
+  "id": "1294",
+  "nazwaZrodlo": "JKS Jasionów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "stadion": null
+ },
+ "6019": {
+  "id": "6019",
+  "nazwaZrodlo": "Orzeł Milcza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299109/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Orzeł Milcza",
+  "stadionId": "4995",
+  "miejscowoscStadionu": "Milcza",
+  "ulica": "Ogrodowa bn"
+ },
+ "5990": {
+  "id": "5990",
+  "nazwaZrodlo": "Iskra Iskrzynia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299361/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion piłkarski KS \"Iskra\" Iskrzynia",
+  "stadionId": "4560",
+  "miejscowoscStadionu": "Iskrzynia",
+  "ulica": "Podkarpacka 15"
+ },
+ "1085": {
+  "id": "1085",
+  "nazwaZrodlo": "Dwór Kombornia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299734/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion KKS Dwór Kombornia",
+  "stadionId": "5009",
+  "miejscowoscStadionu": "Kombornia",
+  "ulica": "Dworska 50"
+ },
+ "6743": {
+  "id": "6743",
+  "nazwaZrodlo": "Iskra Wróblik Szlachecki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296942/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion piłkarski Iskra Wróblik Szlachecki",
+  "stadionId": "5286",
+  "miejscowoscStadionu": "Wróblik Szlachecki",
+  "ulica": "Kwiatowa 4"
+ },
+ "5998": {
+  "id": "5998",
+  "nazwaZrodlo": "LKS Trześniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302062/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Ludowy Klub Sportowy \"Sokół\" Trześniów",
+  "stadionId": "4997",
+  "miejscowoscStadionu": "Trześniów",
+  "ulica": "DW887"
+ },
+ "1088": {
+  "id": "1088",
+  "nazwaZrodlo": "Orzeł Faliszówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296925/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Orzeł Faliszówka",
+  "stadionId": "4104",
+  "miejscowoscStadionu": "Faliszówka",
+  "ulica": "-"
+ },
+ "1283": {
+  "id": "1283",
+  "nazwaZrodlo": "Rędzinianka Wojaszówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298671/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion sportowy Wojaszówka",
+  "stadionId": "1680",
+  "miejscowoscStadionu": "Wojaszówka",
+  "ulica": "Wojaszówka b/n"
+ },
+ "1295": {
+  "id": "1295",
+  "nazwaZrodlo": "Huragan Jasionka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301990/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS-u Jasionka",
+  "stadionId": "857",
+  "miejscowoscStadionu": "Jasionka",
+  "ulica": "309A"
+ },
+ "5985": {
+  "id": "5985",
+  "nazwaZrodlo": "LKS Brzezówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301328/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Brzezówka",
+  "stadionId": "5020",
+  "miejscowoscStadionu": "Brzezówka",
+  "ulica": "bn"
+ },
+ "10019": {
+  "id": "10019",
+  "nazwaZrodlo": "Iwonka II Iwonicz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "stadion": null
+ },
+ "7630": {
+  "id": "7630",
+  "nazwaZrodlo": "Piastovia Miejsce Piastowe",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "stadion": null
+ },
+ "1304": {
+  "id": "1304",
+  "nazwaZrodlo": "Nafta Chorkówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "stadion": null
+ },
+ "5996": {
+  "id": "5996",
+  "nazwaZrodlo": "Iwełka Iwla",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301451/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion w Iwli",
+  "stadionId": "5015",
+  "miejscowoscStadionu": "Iwla",
+  "ulica": "36A"
+ },
+ "1093": {
+  "id": "1093",
+  "nazwaZrodlo": "Victoria Kobylany",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298886/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Victoria Kobylany",
+  "stadionId": "5013",
+  "miejscowoscStadionu": "Kobylany",
+  "ulica": "178"
+ },
+ "5983": {
+  "id": "5983",
+  "nazwaZrodlo": "Nurt Potok",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300191/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Nurt Stadion Nurt Potok",
+  "stadionId": "5007",
+  "miejscowoscStadionu": "Potok",
+  "ulica": "bn"
+ },
+ "8694": {
+  "id": "8694",
+  "nazwaZrodlo": "Pasja Krosno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "stadion": null
+ },
+ "5992": {
+  "id": "5992",
+  "nazwaZrodlo": "Rotar Węglówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298610/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe Węglówka",
+  "stadionId": "5287",
+  "miejscowoscStadionu": "Węglówka",
+  "ulica": "106"
+ },
+ "1352": {
+  "id": "1352",
+  "nazwaZrodlo": "LKS Łęki Strzyżowskie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301705/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Łęki Strzyżowskie",
+  "stadionId": "5012",
+  "miejscowoscStadionu": "Łęki Strzyżowskie",
+  "ulica": "328"
+ },
+ "1084": {
+  "id": "1084",
+  "nazwaZrodlo": "Gaudium Łężyny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297885/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Łężyny",
+  "stadionId": "5021",
+  "miejscowoscStadionu": "Łężyny",
+  "ulica": "bn"
+ },
+ "1347": {
+  "id": "1347",
+  "nazwaZrodlo": "Tajfun Łubno Szlacheckie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297465/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Narodowy LKS Tajfun Łubno TAJFUN GUROM",
+  "stadionId": "5026",
+  "miejscowoscStadionu": "Łubno Szlacheckie",
+  "ulica": "79"
+ },
+ "1357": {
+  "id": "1357",
+  "nazwaZrodlo": "Standart Święcany",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295164/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Standart Święcany,,STANDART ARENA''",
+  "stadionId": "5018",
+  "miejscowoscStadionu": "Święcany",
+  "ulica": "19"
+ },
+ "1285": {
+  "id": "1285",
+  "nazwaZrodlo": "Liwocz Brzyska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294774/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Liwocz Arena",
+  "stadionId": "4107",
+  "miejscowoscStadionu": "Brzyska",
+  "ulica": "1"
+ },
+ "5984": {
+  "id": "5984",
+  "nazwaZrodlo": "Jasiołka Szebnie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297399/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Jasiółka",
+  "stadionId": "3006",
+  "miejscowoscStadionu": "Szebnie",
+  "ulica": "222"
+ },
+ "1290": {
+  "id": "1290",
+  "nazwaZrodlo": "Zorza 03 Łubienko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297593/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Piłkarski Zorza 03 Łubienko",
+  "stadionId": "5017",
+  "miejscowoscStadionu": "Łubienko",
+  "ulica": "bn"
+ },
+ "7636": {
+  "id": "7636",
+  "nazwaZrodlo": "Orły Pstrągówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293682/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Strażacki Klub Sportowy \" Orły Pstrągówka \"",
+  "stadionId": "5064",
+  "miejscowoscStadionu": "Pstrągówka",
+  "ulica": "bn"
+ },
+ "8502": {
+  "id": "8502",
+  "nazwaZrodlo": "GKS II Zarzecze-Dębowiec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "stadion": null
+ },
+ "1350": {
+  "id": "1350",
+  "nazwaZrodlo": "LKS Warzyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "stadion": null
+ },
+ "1351": {
+  "id": "1351",
+  "nazwaZrodlo": "Wisłoka Błażkowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "stadion": null
+ },
+ "1288": {
+  "id": "1288",
+  "nazwaZrodlo": "Jasiołka Hankówka-Brzyszczki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "stadion": null
+ },
+ "1278": {
+  "id": "1278",
+  "nazwaZrodlo": "Dragon Glinik Nowy",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
+  ],
+  "stadion": null
+ },
+ "10021": {
+  "id": "10021",
+  "nazwaZrodlo": "KS II Arłamów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "stadion": null
+ },
+ "1331": {
+  "id": "1331",
+  "nazwaZrodlo": "LKS Olszynka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "stadion": null
+ },
+ "1321": {
+  "id": "1321",
+  "nazwaZrodlo": "Wiar Huwniki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301333/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion piłkarski w Huwnikach",
+  "stadionId": "5029",
+  "miejscowoscStadionu": "Huwniki",
+  "ulica": "127"
+ },
+ "1168": {
+  "id": "1168",
+  "nazwaZrodlo": "San Hureczko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300803/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko do piłki nożnej San Hureczko",
+  "stadionId": "4144",
+  "miejscowoscStadionu": "Hureczko",
+  "ulica": "94B"
+ },
+ "6142": {
+  "id": "6142",
+  "nazwaZrodlo": "LKS Niziny",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295096/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy LKS Niziny",
+  "stadionId": "5039",
+  "miejscowoscStadionu": "Niziny",
+  "ulica": "bn"
+ },
+ "1177": {
+  "id": "1177",
+  "nazwaZrodlo": "Unia Fredropol",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302634/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko UKS Unia",
+  "stadionId": "4590",
+  "miejscowoscStadionu": "Fredropol",
+  "ulica": "-"
+ },
+ "9606": {
+  "id": "9606",
+  "nazwaZrodlo": "Wiar Sierakośce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "stadion": null
+ },
+ "1328": {
+  "id": "1328",
+  "nazwaZrodlo": "Korona Trójczyce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302757/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy w Trójczycach",
+  "stadionId": "4555",
+  "miejscowoscStadionu": "Trójczyce",
+  "ulica": "-"
+ },
+ "10020": {
+  "id": "10020",
+  "nazwaZrodlo": "Czuwaj II Przemyśl",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "stadion": null
+ },
+ "1326": {
+  "id": "1326",
+  "nazwaZrodlo": "Walawianka Walawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "stadion": null
+ },
+ "1318": {
+  "id": "1318",
+  "nazwaZrodlo": "LKS Batycze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301000/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Batycze",
+  "stadionId": "5289",
+  "miejscowoscStadionu": "Batycze",
+  "ulica": "bn"
+ },
+ "1325": {
+  "id": "1325",
+  "nazwaZrodlo": "Artmax Pikulice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302603/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Piasta Miłocice",
+  "stadionId": "5037",
+  "miejscowoscStadionu": "Pikulice",
+  "ulica": "Kurkowa"
+ },
+ "1332": {
+  "id": "1332",
+  "nazwaZrodlo": "Cresovia Kalników",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "stadion": null
+ },
+ "1323": {
+  "id": "1323",
+  "nazwaZrodlo": "Rada Orzechowce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
+  ],
+  "stadion": null
+ },
+ "1182": {
+  "id": "1182",
+  "nazwaZrodlo": "Zorza Jagiełła",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301488/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Zorza Jagiełła",
+  "stadionId": "5047",
+  "miejscowoscStadionu": "Jagiełła",
+  "ulica": "bn"
+ },
+ "1186": {
+  "id": "1186",
+  "nazwaZrodlo": "Wisłoczanka Tryńcza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303585/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion sportowy",
+  "stadionId": "3247",
+  "miejscowoscStadionu": "Tryńcza",
+  "ulica": "Tryńcza 0"
+ },
+ "1194": {
+  "id": "1194",
+  "nazwaZrodlo": "Piast Nowosielce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "stadion": null
+ },
+ "1244": {
+  "id": "1244",
+  "nazwaZrodlo": "Błękitni Wierzbna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302809/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion sportowy LKS Błękitni Wierzbna",
+  "stadionId": "5042",
+  "miejscowoscStadionu": "Wierzbna",
+  "ulica": "bn"
+ },
+ "1193": {
+  "id": "1193",
+  "nazwaZrodlo": "Wisłok Świętoniowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303278/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Wisłok Świętoniowa",
+  "stadionId": "5337",
+  "miejscowoscStadionu": "Świętoniowa",
+  "ulica": "bn"
+ },
+ "1190": {
+  "id": "1190",
+  "nazwaZrodlo": "Żuraw Żurawiczki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299200/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Żurawiczki Arena",
+  "stadionId": "4077",
+  "miejscowoscStadionu": "Żurawiczki",
+  "ulica": "116"
+ },
+ "6169": {
+  "id": "6169",
+  "nazwaZrodlo": "KS Kisielów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302043/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy KS Kisielów",
+  "stadionId": "5044",
+  "miejscowoscStadionu": "Kisielów",
+  "ulica": "bn"
+ },
+ "1059": {
+  "id": "1059",
+  "nazwaZrodlo": "Iskra Cieszacin Wielki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301960/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko sportowe LKS \"ISKRA\" Cieszacin Wielki",
+  "stadionId": "5049",
+  "miejscowoscStadionu": "Cieszacin Wielki",
+  "ulica": "201 e"
+ },
+ "1333": {
+  "id": "1333",
+  "nazwaZrodlo": "Gacovia Gać",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302141/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy KS Sokół Sietesz",
+  "stadionId": "5045",
+  "miejscowoscStadionu": "Sietesz",
+  "ulica": "bn"
+ },
+ "9049": {
+  "id": "9049",
+  "nazwaZrodlo": "KS Pełnatycze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "stadion": null
+ },
+ "1191": {
+  "id": "1191",
+  "nazwaZrodlo": "PKS UNUM Babice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302530/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion w Babicach",
+  "stadionId": "5040",
+  "miejscowoscStadionu": "Babice",
+  "ulica": "bn"
+ },
+ "1249": {
+  "id": "1249",
+  "nazwaZrodlo": "Huragan Rozbórz Długi",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301945/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Huragan Rozbórz Długi",
+  "stadionId": "5041",
+  "miejscowoscStadionu": "Rozbórz Długi",
+  "ulica": "161"
+ },
+ "1338": {
+  "id": "1338",
+  "nazwaZrodlo": "Błękitni Maćkówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "stadion": null
+ },
+ "6730": {
+  "id": "6730",
+  "nazwaZrodlo": "Wojak Kramarzówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
+  ],
+  "stadion": null
+ },
+ "1108": {
+  "id": "1108",
+  "nazwaZrodlo": "Błękitni Futory",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293491/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Błękitni",
+  "stadionId": "1794",
+  "miejscowoscStadionu": "Futory",
+  "ulica": "-"
+ },
+ "1309": {
+  "id": "1309",
+  "nazwaZrodlo": "Unia Łukawiec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295176/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Wiejski",
+  "stadionId": "1799",
+  "miejscowoscStadionu": "Łukawiec",
+  "ulica": "248A"
+ },
+ "1254": {
+  "id": "1254",
+  "nazwaZrodlo": "LKS Korzenica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282637/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko piłkarskie",
+  "stadionId": "1934",
+  "miejscowoscStadionu": "Korzenica",
+  "ulica": "-"
+ },
+ "1315": {
+  "id": "1315",
+  "nazwaZrodlo": "Tanew Wola Wielka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293567/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Tanew",
+  "stadionId": "1744",
+  "miejscowoscStadionu": "Wola Wielka",
+  "ulica": "142a"
+ },
+ "1104": {
+  "id": "1104",
+  "nazwaZrodlo": "Roztocze Ruda Różaniecka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "stadion": null
+ },
+ "1311": {
+  "id": "1311",
+  "nazwaZrodlo": "Walter Opaka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291728/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Rolnik",
+  "stadionId": "1935",
+  "miejscowoscStadionu": "Wólka Krowicka",
+  "ulica": "-"
+ },
+ "1256": {
+  "id": "1256",
+  "nazwaZrodlo": "LKS Mołodycz",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291307/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Mołodycz",
+  "stadionId": "1796",
+  "miejscowoscStadionu": "Mołodycz",
+  "ulica": "84"
+ },
+ "1308": {
+  "id": "1308",
+  "nazwaZrodlo": "Leśnik Płazów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/289293/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko KS Leśnik",
+  "stadionId": "1800",
+  "miejscowoscStadionu": "Płazów",
+  "ulica": "Adama Mickiewicza 1b"
+ },
+ "1312": {
+  "id": "1312",
+  "nazwaZrodlo": "Błękitni Zalesie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292733/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko Sportowe w Zalesiu",
+  "stadionId": "1801",
+  "miejscowoscStadionu": "Zalesie",
+  "ulica": "Kolonia Zalesie 70a"
+ },
+ "6131": {
+  "id": "6131",
+  "nazwaZrodlo": "Rudnianka Rudna Wielka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301083/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "KS Rudnianka Rudna Wielka",
+  "stadionId": "5060",
+  "miejscowoscStadionu": "Rudna Wielka",
+  "ulica": "316"
+ },
+ "6139": {
+  "id": "6139",
+  "nazwaZrodlo": "Mrowlanka Mrowla",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303210/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Mrowlanka",
+  "stadionId": "1351",
+  "miejscowoscStadionu": "Mrowla",
+  "ulica": ""
+ },
+ "1200": {
+  "id": "1200",
+  "nazwaZrodlo": "LKS Hermanowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303815/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Hermanowa",
+  "stadionId": "4486",
+  "miejscowoscStadionu": "Hermanowa",
+  "ulica": "386"
+ },
+ "1197": {
+  "id": "1197",
+  "nazwaZrodlo": "Bratek Bratkowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300952/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "589",
+  "miejscowoscStadionu": "Bratkowice",
+  "ulica": "Bratkowice 1"
+ },
+ "6137": {
+  "id": "6137",
+  "nazwaZrodlo": "Rudzik Rudna Mała",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303227/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Rudna Mała",
+  "stadionId": "5058",
+  "miejscowoscStadionu": "Rudna Mała",
+  "ulica": "bn"
+ },
+ "9456": {
+  "id": "9456",
+  "nazwaZrodlo": "Strug II Tyczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "stadion": null
+ },
+ "6115": {
+  "id": "6115",
+  "nazwaZrodlo": "Start Borek Stary",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303601/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Start Borek Stary",
+  "stadionId": "5078",
+  "miejscowoscStadionu": "Borek Stary",
+  "ulica": "67"
+ },
+ "6130": {
+  "id": "6130",
+  "nazwaZrodlo": "KS Świlcza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301926/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Świlczanka Świlcza",
+  "stadionId": "5062",
+  "miejscowoscStadionu": "Świlcza",
+  "ulica": "DK94 152"
+ },
+ "6129": {
+  "id": "6129",
+  "nazwaZrodlo": "KS Biała Rzeszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301996/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Miejski / boisko boczne (sztuczna nawierzchnia)",
+  "stadionId": "3131",
+  "miejscowoscStadionu": "Rzeszów",
+  "ulica": "Hetmańska 69"
+ },
+ "8618": {
+  "id": "8618",
+  "nazwaZrodlo": "KS II Przybyszówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "stadion": null
+ },
+ "6136": {
+  "id": "6136",
+  "nazwaZrodlo": "Dąb Dąbrowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301081/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion w Dąbrowie",
+  "stadionId": "5061",
+  "miejscowoscStadionu": "Dąbrowa",
+  "ulica": "bn"
+ },
+ "7847": {
+  "id": "7847",
+  "nazwaZrodlo": "Korona II Rzeszów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300592/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Ośrodek Sportu i Rekreacji",
+  "stadionId": "4821",
+  "miejscowoscStadionu": "Nowa Wieś",
+  "ulica": "387"
+ },
+ "947": {
+  "id": "947",
+  "nazwaZrodlo": "Wisłok Strzyżów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295188/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Miejski Stadion Sportowy \"Wisłok Strzyżów\"",
+  "stadionId": "413",
+  "miejscowoscStadionu": "Strzyżów",
+  "ulica": "1-go Maja 6"
+ },
+ "6126": {
+  "id": "6126",
+  "nazwaZrodlo": "Grom Mogielnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293457/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion KS Grom",
+  "stadionId": "1392",
+  "miejscowoscStadionu": "Mogielnica",
+  "ulica": "204e"
+ },
+ "10022": {
+  "id": "10022",
+  "nazwaZrodlo": "AP Wisłok Strzyżów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "stadion": null
+ },
+ "1202": {
+  "id": "1202",
+  "nazwaZrodlo": "Granit Wysoka Strzyżowska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297934/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion KS Granit Wysoka Strzyżowska",
+  "stadionId": "5066",
+  "miejscowoscStadionu": "Wysoka Strzyżowska",
+  "ulica": "304"
+ },
+ "6127": {
+  "id": "6127",
+  "nazwaZrodlo": "Albatros Szufnarowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295167/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Albatros Szufnarowa",
+  "stadionId": "5069",
+  "miejscowoscStadionu": "Szufnarowa",
+  "ulica": "bn"
+ },
+ "6128": {
+  "id": "6128",
+  "nazwaZrodlo": "Start Lubenia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294170/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Lubenia",
+  "stadionId": "5425",
+  "miejscowoscStadionu": "Lubenia",
+  "ulica": "849"
+ },
+ "1209": {
+  "id": "1209",
+  "nazwaZrodlo": "Sokół Grodzisko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293991/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "PSK \"Sokół\" Grodzisko",
+  "stadionId": "1029",
+  "miejscowoscStadionu": "Grodzisko",
+  "ulica": "Grodzisko 163 brak"
+ },
+ "6322": {
+  "id": "6322",
+  "nazwaZrodlo": "Grunwald Połomia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297566/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "PKS Grunwald Połomia",
+  "stadionId": "5063",
+  "miejscowoscStadionu": "Połomia",
+  "ulica": "E371 91"
+ },
+ "6122": {
+  "id": "6122",
+  "nazwaZrodlo": "Korona Dobrzechów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296247/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion PKS Korona",
+  "stadionId": "1368",
+  "miejscowoscStadionu": "Dobrzechów",
+  "ulica": "-"
+ },
+ "6123": {
+  "id": "6123",
+  "nazwaZrodlo": "Huragan Kozłówek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296850/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Huragan Kozłówek",
+  "stadionId": "5068",
+  "miejscowoscStadionu": "Kozłówek",
+  "ulica": "8a"
+ },
+ "1164": {
+  "id": "1164",
+  "nazwaZrodlo": "Czarni Kraczkowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302816/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy w Kraczkowej",
+  "stadionId": "582",
+  "miejscowoscStadionu": "Kraczkowa",
+  "ulica": "Kraczkowa 214a"
+ },
+ "10023": {
+  "id": "10023",
+  "nazwaZrodlo": "Błażowianka II Błażowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
+  ],
+  "stadion": null
+ },
+ "1158": {
+  "id": "1158",
+  "nazwaZrodlo": "Arka Albigowa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304368/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS ARKA Albigowa",
+  "stadionId": "4113",
+  "miejscowoscStadionu": "Albigowa",
+  "ulica": "-"
+ },
+ "7392": {
+  "id": "7392",
+  "nazwaZrodlo": "HALO Hyżne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303628/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion w Hyżnem",
+  "stadionId": "919",
+  "miejscowoscStadionu": "Hyżne",
+  "ulica": "Hyżne 120"
+ },
+ "6112": {
+  "id": "6112",
+  "nazwaZrodlo": "Orzeł Harta",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304191/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Orła Harta",
+  "stadionId": "792",
+  "miejscowoscStadionu": "Harta",
+  "ulica": "Harta 376"
+ },
+ "6119": {
+  "id": "6119",
+  "nazwaZrodlo": "Pogórze Husów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
+  ],
+  "stadion": null
+ },
+ "6124": {
+  "id": "6124",
+  "nazwaZrodlo": "Galicja Chmielnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298826/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion \"Galicja\" Chmielnik",
+  "stadionId": "5426",
+  "miejscowoscStadionu": "Chmielnik",
+  "ulica": "bn"
  }
 }

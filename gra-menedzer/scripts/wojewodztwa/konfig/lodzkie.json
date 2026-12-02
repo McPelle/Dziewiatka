@@ -94,9 +94,9 @@
     2
   ],
   "nazwyOficjalne": {
-    "OKR": "Klasa Okręgowa {et} (ŁZPN)",
-    "A": "Klasa A, {et} (ŁZPN)",
-    "B": "Klasa B, {et} (ŁZPN)"
+    "OKR": "Klasa Okręgowa grupa {nr} ({et})",
+    "A": "Klasa A grupa {nr} (ŁZPN)",
+    "B": "Klasa B grupa {nr} (ŁZPN)"
   },
   "etykiety": {},
   "zmianyTab": {

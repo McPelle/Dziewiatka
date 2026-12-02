@@ -2027,7 +2027,8 @@
   "id": "560",
   "nazwaZrodlo": "Unia Czermno",
   "ligi": [
-   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Plock/"
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Plock/",
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
   ],
   "meczZrodlo": "https://regiowyniki.pl/mecz/303305/Pilka_Nozna/Mazowieckie/Klasa_A/",
   "stadion": "Boisko LKS Unia",
@@ -3042,5 +3043,1277 @@
   "stadionId": "351",
   "miejscowoscStadionu": "Warszawa",
   "ulica": "Oświatowa 12"
+ },
+ "6172": {
+  "id": "6172",
+  "nazwaZrodlo": "Żyrardowianka II Żyrardów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302815/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "355",
+  "miejscowoscStadionu": "Żyrardów",
+  "ulica": "Piastowska 4"
+ },
+ "9410": {
+  "id": "9410",
+  "nazwaZrodlo": "AMT Nowa Wieś",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304395/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion GOS",
+  "stadionId": "1012",
+  "miejscowoscStadionu": "Granica",
+  "ulica": "Główna 96"
+ },
+ "823": {
+  "id": "823",
+  "nazwaZrodlo": "Wrzos Międzyborów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299921/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion LKS Wrzos",
+  "stadionId": "1068",
+  "miejscowoscStadionu": "Międzyborów",
+  "ulica": "Staszica 5"
+ },
+ "619": {
+  "id": "619",
+  "nazwaZrodlo": "GLKS Nadarzyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299986/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion GOS",
+  "stadionId": "925",
+  "miejscowoscStadionu": "Nadarzyn",
+  "ulica": "Żółwińska 20"
+ },
+ "7856": {
+  "id": "7856",
+  "nazwaZrodlo": "Naprzód II Zielonki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304213/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion GOSiR Stare Babice",
+  "stadionId": "475",
+  "miejscowoscStadionu": "Zielonki-Parcele",
+  "ulica": "Zachodnia 2"
+ },
+ "634": {
+  "id": "634",
+  "nazwaZrodlo": "Naprzód Brwinów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304354/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski im. Janusza Kusocińskiego",
+  "stadionId": "436",
+  "miejscowoscStadionu": "Brwinów",
+  "ulica": "Turystyczna 4"
+ },
+ "824": {
+  "id": "824",
+  "nazwaZrodlo": "LKS II Chlebnia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302339/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Kompleks boisk w Chlebni",
+  "stadionId": "513",
+  "miejscowoscStadionu": "Chlebnia",
+  "ulica": "59"
+ },
+ "7803": {
+  "id": "7803",
+  "nazwaZrodlo": "FC Komorów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300501/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion GOS",
+  "stadionId": "1012",
+  "miejscowoscStadionu": "Granica",
+  "ulica": "Główna 96"
+ },
+ "8700": {
+  "id": "8700",
+  "nazwaZrodlo": "GTS Grodzisk Mazowiecki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300103/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "28",
+  "miejscowoscStadionu": "Grodzisk Mazowiecki",
+  "ulica": "Mokronoskich 4"
+ },
+ "821": {
+  "id": "821",
+  "nazwaZrodlo": "Zaborowianka Zaborów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304530/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "461",
+  "miejscowoscStadionu": "Zaborów",
+  "ulica": "ul Jana Kujawskiego 5"
+ },
+ "4259": {
+  "id": "4259",
+  "nazwaZrodlo": "Błękitni Korytów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299922/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "459",
+  "miejscowoscStadionu": "Korytów",
+  "ulica": "Szkolna 1"
+ },
+ "622": {
+  "id": "622",
+  "nazwaZrodlo": "Milan Milanówek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304518/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "519",
+  "miejscowoscStadionu": "Milanówek",
+  "ulica": "Turczynek 8"
+ },
+ "822": {
+  "id": "822",
+  "nazwaZrodlo": "LKS Osuchów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302935/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Boisko Szkolne",
+  "stadionId": "780",
+  "miejscowoscStadionu": "Osuchów",
+  "ulica": "Szkolna 1"
+ },
+ "633": {
+  "id": "633",
+  "nazwaZrodlo": "UKS Ołtarzew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300080/Pilka_Nozna/Mazowieckie/Klasa_A/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "633",
+  "miejscowoscStadionu": "Ołtarzew",
+  "ulica": "Mazowiecka 12/13"
+ },
+ "764": {
+  "id": "764",
+  "nazwaZrodlo": "Orlęta Baboszewo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299760/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion im. Bronisława Malinowskiego",
+  "stadionId": "1551",
+  "miejscowoscStadionu": "Baboszewo",
+  "ulica": "Sportowa 1"
+ },
+ "548": {
+  "id": "548",
+  "nazwaZrodlo": "Boruta Kuczbork",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302342/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1406",
+  "miejscowoscStadionu": "Kuczbork-Osada",
+  "ulica": "Młyńska 30"
+ },
+ "7571": {
+  "id": "7571",
+  "nazwaZrodlo": "Olimp Ciechanów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299833/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion MOSiR",
+  "stadionId": "479",
+  "miejscowoscStadionu": "Ciechanów",
+  "ulica": "3 maja 7"
+ },
+ "536": {
+  "id": "536",
+  "nazwaZrodlo": "Wieczfnianka Wieczfnia Kościelna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299874/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko GLKS Wieczfnianka",
+  "stadionId": "1914",
+  "miejscowoscStadionu": "Wieczfnia Kościelna",
+  "ulica": "56c"
+ },
+ "757": {
+  "id": "757",
+  "nazwaZrodlo": "Gryf Kownaty Żędowe",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300298/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "736",
+  "miejscowoscStadionu": "Kownaty Żędowe",
+  "ulica": "Ciechanowska 44"
+ },
+ "763": {
+  "id": "763",
+  "nazwaZrodlo": "Korona Karolinowo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301680/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko LKS Korona",
+  "stadionId": "1550",
+  "miejscowoscStadionu": "Karolinowo",
+  "ulica": ""
+ },
+ "8894": {
+  "id": "8894",
+  "nazwaZrodlo": "GKS Świercze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301364/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "2862",
+  "miejscowoscStadionu": "Świercze",
+  "ulica": "Parkowa 5a"
+ },
+ "9097": {
+  "id": "9097",
+  "nazwaZrodlo": "Mazur Ojrzeń",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301658/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko sportowe",
+  "stadionId": "1299",
+  "miejscowoscStadionu": "Ojrzeń",
+  "ulica": "Sportowa"
+ },
+ "760": {
+  "id": "760",
+  "nazwaZrodlo": "Tamka Dzierzgowo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299172/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko GKS Tamka",
+  "stadionId": "1913",
+  "miejscowoscStadionu": "Dzierzgowo",
+  "ulica": "Jagiellońska 21"
+ },
+ "6850": {
+  "id": "6850",
+  "nazwaZrodlo": "GKS Gumino",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299463/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1868",
+  "miejscowoscStadionu": "Nowe Gumino",
+  "ulica": "51"
+ },
+ "759": {
+  "id": "759",
+  "nazwaZrodlo": "Żak Szreńsk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298367/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion UKS Żak",
+  "stadionId": "1912",
+  "miejscowoscStadionu": "Szreńsk",
+  "ulica": "Podzamcze -"
+ },
+ "753": {
+  "id": "753",
+  "nazwaZrodlo": "Jutrzenka Unieck",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299746/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko sportowe",
+  "stadionId": "914",
+  "miejscowoscStadionu": "Unieck",
+  "ulica": "27"
+ },
+ "4306": {
+  "id": "4306",
+  "nazwaZrodlo": "FC 2012 Różan",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300509/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1847",
+  "miejscowoscStadionu": "Różan",
+  "ulica": "Szkolna 3"
+ },
+ "749": {
+  "id": "749",
+  "nazwaZrodlo": "Świt Baranowo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302123/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "2006",
+  "miejscowoscStadionu": "Baranowo",
+  "ulica": "Niepodległości 27"
+ },
+ "8300": {
+  "id": "8300",
+  "nazwaZrodlo": "GKS Łyse",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301913/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Tęcza",
+  "stadionId": "1925",
+  "miejscowoscStadionu": "Łyse",
+  "ulica": "Topolowa -"
+ },
+ "748": {
+  "id": "748",
+  "nazwaZrodlo": "KS Wąsewo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299006/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko wielofunkcyjne",
+  "stadionId": "1549",
+  "miejscowoscStadionu": "Wąsewo",
+  "ulica": "Szkolna 1"
+ },
+ "9346": {
+  "id": "9346",
+  "nazwaZrodlo": "FDP Ostrów Mazowiecka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "stadion": null
+ },
+ "6247": {
+  "id": "6247",
+  "nazwaZrodlo": "Nadnarwianka II Pułtusk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301845/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "332",
+  "miejscowoscStadionu": "Pułtusk",
+  "ulica": "Sportowa 2a"
+ },
+ "756": {
+  "id": "756",
+  "nazwaZrodlo": "Pełta Karniewo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298250/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Gminny Stadion Sportowy",
+  "stadionId": "488",
+  "miejscowoscStadionu": "Karniewo",
+  "ulica": "Ciechanowska 5"
+ },
+ "746": {
+  "id": "746",
+  "nazwaZrodlo": "Orzyc Chorzele",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301864/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski im. Jana Konarskiego",
+  "stadionId": "1301",
+  "miejscowoscStadionu": "Chorzele",
+  "ulica": "Zygmunta Padlewskiego 1"
+ },
+ "6872": {
+  "id": "6872",
+  "nazwaZrodlo": "Kurpik II Kadzidło",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "stadion": null
+ },
+ "745": {
+  "id": "745",
+  "nazwaZrodlo": "GKS Pokrzywnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299967/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1778",
+  "miejscowoscStadionu": "Pokrzywnica",
+  "ulica": "Jana Pawła II 1"
+ },
+ "769": {
+  "id": "769",
+  "nazwaZrodlo": "Krzyniak Krzynowłoga Mała",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299892/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Gminne Boisko Sportowe",
+  "stadionId": "4500",
+  "miejscowoscStadionu": "Krzynowłoga Mała",
+  "ulica": "Osiedlowa 3"
+ },
+ "9836": {
+  "id": "9836",
+  "nazwaZrodlo": "Orkan II Sochaczew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286616/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KP Orkan",
+  "stadionId": "1874",
+  "miejscowoscStadionu": "Sochaczew",
+  "ulica": "Warszawska 80"
+ },
+ "552": {
+  "id": "552",
+  "nazwaZrodlo": "Wisła Nowy Duninów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298670/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion LKS Wisła",
+  "stadionId": "1863",
+  "miejscowoscStadionu": "Nowy Duninów",
+  "ulica": "Wrocławska 3"
+ },
+ "9107": {
+  "id": "9107",
+  "nazwaZrodlo": "Gotard Rybno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300448/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "3100",
+  "miejscowoscStadionu": "Rybno",
+  "ulica": "Wyszogrodzka 10"
+ },
+ "555": {
+  "id": "555",
+  "nazwaZrodlo": "Orzeł Goleszyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304461/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion LKS Orzeł",
+  "stadionId": "1290",
+  "miejscowoscStadionu": "Goleszyn",
+  "ulica": "Niepodległości 4"
+ },
+ "6875": {
+  "id": "6875",
+  "nazwaZrodlo": "Zjednoczeni Bulkowo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301086/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1920",
+  "miejscowoscStadionu": "Bulkowo",
+  "ulica": "Szkolna 2a"
+ },
+ "9230": {
+  "id": "9230",
+  "nazwaZrodlo": "Mazur II Gostynin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "stadion": null
+ },
+ "8301": {
+  "id": "8301",
+  "nazwaZrodlo": "Sparta Miszewo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301074/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko KS Sparta",
+  "stadionId": "1946",
+  "miejscowoscStadionu": "Nowe Miszewo",
+  "ulica": "Szkolna 2"
+ },
+ "9387": {
+  "id": "9387",
+  "nazwaZrodlo": "Sparta II Mochowo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303901/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1840",
+  "miejscowoscStadionu": "Mochowo-Parcele",
+  "ulica": "Sportowa 8"
+ },
+ "9105": {
+  "id": "9105",
+  "nazwaZrodlo": "Szopen II Sanniki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300442/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Szopen",
+  "stadionId": "1921",
+  "miejscowoscStadionu": "Sanniki",
+  "ulica": "Wólczyńska 177"
+ },
+ "732": {
+  "id": "732",
+  "nazwaZrodlo": "Spójnia Mała Wieś",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301065/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny im. Rafała Kozickiego",
+  "stadionId": "368",
+  "miejscowoscStadionu": "Mała Wieś",
+  "ulica": "Piekarnicza 2"
+ },
+ "9231": {
+  "id": "9231",
+  "nazwaZrodlo": "Delta II Słupno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299439/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Victoria",
+  "stadionId": "1303",
+  "miejscowoscStadionu": "Wykowo",
+  "ulica": "Wykowo 72"
+ },
+ "557": {
+  "id": "557",
+  "nazwaZrodlo": "ULKS Ciółkowo",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304119/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko piłkarskie",
+  "stadionId": "1922",
+  "miejscowoscStadionu": "Ciółkowo",
+  "ulica": "1"
+ },
+ "778": {
+  "id": "778",
+  "nazwaZrodlo": "WKS Zajezierze",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304505/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko WKS Zajezierze",
+  "stadionId": "1203",
+  "miejscowoscStadionu": "Zajezierze",
+  "ulica": "28 Pułku Artylerii Lekkiej 20B"
+ },
+ "9174": {
+  "id": "9174",
+  "nazwaZrodlo": "Jodła II Jedlnia-Letnisko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302377/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko GKS Jodła",
+  "stadionId": "761",
+  "miejscowoscStadionu": "Jedlnia-Kolonka",
+  "ulica": "-"
+ },
+ "773": {
+  "id": "773",
+  "nazwaZrodlo": "Gryfia Mirów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304227/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko GLUKS Gryfia",
+  "stadionId": "1075",
+  "miejscowoscStadionu": "Bieszków Dolny",
+  "ulica": "Mirów 87"
+ },
+ "777": {
+  "id": "777",
+  "nazwaZrodlo": "Wisła Solec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302329/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1199",
+  "miejscowoscStadionu": "Solec nad Wisłą",
+  "ulica": "Zygmunta Łoteckiego 33"
+ },
+ "721": {
+  "id": "721",
+  "nazwaZrodlo": "Gryf Policzna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304310/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion UG przy ZPO",
+  "stadionId": "1271",
+  "miejscowoscStadionu": "Policzna",
+  "ulica": "Żeromskiego 44"
+ },
+ "6879": {
+  "id": "6879",
+  "nazwaZrodlo": "Video Ciepielów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299075/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko sportowe",
+  "stadionId": "1184",
+  "miejscowoscStadionu": "Stary Ciepielów",
+  "ulica": "-"
+ },
+ "774": {
+  "id": "774",
+  "nazwaZrodlo": "Krępianka Rzeczniów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304054/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko KS Krępianka",
+  "stadionId": "1180",
+  "miejscowoscStadionu": "Rzeczniów",
+  "ulica": "1B"
+ },
+ "9171": {
+  "id": "9171",
+  "nazwaZrodlo": "Polonia II Iłża",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301411/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "402",
+  "miejscowoscStadionu": "Iłża",
+  "ulica": "Podzamcze 47"
+ },
+ "6877": {
+  "id": "6877",
+  "nazwaZrodlo": "Legion Suskowola",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304470/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1201",
+  "miejscowoscStadionu": "Suskowola",
+  "ulica": "26A"
+ },
+ "580": {
+  "id": "580",
+  "nazwaZrodlo": "Plon Garbatka-Letnisko",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300740/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1860",
+  "miejscowoscStadionu": "Garbatka-Letnisko",
+  "ulica": "Kolejowa 22"
+ },
+ "9357": {
+  "id": "9357",
+  "nazwaZrodlo": "Orzeł II Wierzbica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300107/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion GKS Orzeł",
+  "stadionId": "180",
+  "miejscowoscStadionu": "Wierzbica",
+  "ulica": "Kościuszki 37"
+ },
+ "725": {
+  "id": "725",
+  "nazwaZrodlo": "Megawat Świerże Górne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303643/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boiska LKS Megawat",
+  "stadionId": "1072",
+  "miejscowoscStadionu": "Świerże Górne",
+  "ulica": "-"
+ },
+ "779": {
+  "id": "779",
+  "nazwaZrodlo": "Wisła Chotcza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302185/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko GKS Wisła",
+  "stadionId": "2426",
+  "miejscowoscStadionu": "Chotcza-Józefów",
+  "ulica": "68"
+ },
+ "9832": {
+  "id": "9832",
+  "nazwaZrodlo": "Talent Przyłęk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "stadion": null
+ },
+ "715": {
+  "id": "715",
+  "nazwaZrodlo": "Hubal Chlewiska",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302918/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Gminny Stadion Sportowy",
+  "stadionId": "1204",
+  "miejscowoscStadionu": "Pawłów",
+  "ulica": ""
+ },
+ "9830": {
+  "id": "9830",
+  "nazwaZrodlo": "MKKS Błędów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "stadion": null
+ },
+ "8665": {
+  "id": "8665",
+  "nazwaZrodlo": "Akcja II Jastrzębia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301710/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion GKS Akcja",
+  "stadionId": "1074",
+  "miejscowoscStadionu": "Jastrzębia",
+  "ulica": "109"
+ },
+ "699": {
+  "id": "699",
+  "nazwaZrodlo": "Mogielanka Mogielnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300877/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Mogielanka",
+  "stadionId": "1605",
+  "miejscowoscStadionu": "Mogielnica",
+  "ulica": "Przylesie 2"
+ },
+ "791": {
+  "id": "791",
+  "nazwaZrodlo": "Strażak Wielogóra",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302072/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion LKS Strażak",
+  "stadionId": "395",
+  "miejscowoscStadionu": "Wielogóra",
+  "ulica": "Kwiatowa 1"
+ },
+ "792": {
+  "id": "792",
+  "nazwaZrodlo": "Iskra Zbrosza Duża",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305091/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko UKS Iskra",
+  "stadionId": "1975",
+  "miejscowoscStadionu": "Zbrosza Duża",
+  "ulica": "30"
+ },
+ "6616": {
+  "id": "6616",
+  "nazwaZrodlo": "Legion II Głowaczów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303848/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "985",
+  "miejscowoscStadionu": "Głowaczów",
+  "ulica": "Kozienicka 7A"
+ },
+ "793": {
+  "id": "793",
+  "nazwaZrodlo": "Chojniak Wieniawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297282/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Chojniak",
+  "stadionId": "1818",
+  "miejscowoscStadionu": "Wieniawa",
+  "ulica": "Chojniak -"
+ },
+ "9829": {
+  "id": "9829",
+  "nazwaZrodlo": "Pilica II Białobrzegi",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301755/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "468",
+  "miejscowoscStadionu": "Białobrzegi",
+  "ulica": "11 listopada 57"
+ },
+ "9384": {
+  "id": "9384",
+  "nazwaZrodlo": "Młode Wilki Radzanów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301827/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "5272",
+  "miejscowoscStadionu": "Radzanów",
+  "ulica": "Smardzew 7b"
+ },
+ "798": {
+  "id": "798",
+  "nazwaZrodlo": "KS Lesznowola",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304282/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion GOS Mazowsze",
+  "stadionId": "12",
+  "miejscowoscStadionu": "Grójec",
+  "ulica": "Laskowa 17"
+ },
+ "4298": {
+  "id": "4298",
+  "nazwaZrodlo": "Zorza Klwów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301412/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko sportowe",
+  "stadionId": "5539",
+  "miejscowoscStadionu": "Klwów",
+  "ulica": "Sportowa 2"
+ },
+ "8781": {
+  "id": "8781",
+  "nazwaZrodlo": "KS Jedlanka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304176/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko KS Jedlanka",
+  "stadionId": "2431",
+  "miejscowoscStadionu": "Jedlanka",
+  "ulica": "52"
+ },
+ "708": {
+  "id": "708",
+  "nazwaZrodlo": "Kraska Jasieniec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303208/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion GKS Kraska",
+  "stadionId": "1970",
+  "miejscowoscStadionu": "Jasieniec",
+  "ulica": "Czerska 7"
+ },
+ "795": {
+  "id": "795",
+  "nazwaZrodlo": "GPSZ Głuchów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304131/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Piłkarskie",
+  "stadionId": "1828",
+  "miejscowoscStadionu": "Głuchów",
+  "ulica": "-"
+ },
+ "9093": {
+  "id": "9093",
+  "nazwaZrodlo": "Wektra II Zbuczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299757/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1062",
+  "miejscowoscStadionu": "Zbuczyn",
+  "ulica": "Terespolska 110"
+ },
+ "8641": {
+  "id": "8641",
+  "nazwaZrodlo": "ŁDK II Łosice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295622/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "1064",
+  "miejscowoscStadionu": "Łosice",
+  "ulica": "Szkolna 5a"
+ },
+ "6880": {
+  "id": "6880",
+  "nazwaZrodlo": "Niwa Tęczki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297346/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1058",
+  "miejscowoscStadionu": "Tęczki",
+  "ulica": "64"
+ },
+ "807": {
+  "id": "807",
+  "nazwaZrodlo": "Kolektyw Oleśnica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296902/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1088",
+  "miejscowoscStadionu": "Oleśnica",
+  "ulica": "40"
+ },
+ "8620": {
+  "id": "8620",
+  "nazwaZrodlo": "Armia Żelków",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294506/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1135",
+  "miejscowoscStadionu": "Chodów",
+  "ulica": "Kościelna 13"
+ },
+ "6232": {
+  "id": "6232",
+  "nazwaZrodlo": "Tęcza Korczew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297419/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1046",
+  "miejscowoscStadionu": "Korczew",
+  "ulica": "Szkolna"
+ },
+ "9909": {
+  "id": "9909",
+  "nazwaZrodlo": "ULKS II Gołąbek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/275671/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "396",
+  "miejscowoscStadionu": "Skórzec",
+  "ulica": "Siedlecka 1"
+ },
+ "8887": {
+  "id": "8887",
+  "nazwaZrodlo": "MKL SEMP Siedlce",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296601/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "boczne boisko Stadionu ROSRRiT nr 2",
+  "stadionId": "1037",
+  "miejscowoscStadionu": "Siedlce",
+  "ulica": "Jana Pawła II 6"
+ },
+ "9835": {
+  "id": "9835",
+  "nazwaZrodlo": "Jastrząb II Żeliszew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284952/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko ULKS Jastrząb",
+  "stadionId": "471",
+  "miejscowoscStadionu": "Żeliszew Podkościelny",
+  "ulica": "-"
+ },
+ "9091": {
+  "id": "9091",
+  "nazwaZrodlo": "Korona Kornica",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297950/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Szkolny Kompleks Sportowy",
+  "stadionId": "5400",
+  "miejscowoscStadionu": "Stara Kornica",
+  "ulica": "172"
+ },
+ "810": {
+  "id": "810",
+  "nazwaZrodlo": "Rywal Ruchna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295851/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1052",
+  "miejscowoscStadionu": "Ruchna",
+  "ulica": "Siedlecka 5"
+ },
+ "695": {
+  "id": "695",
+  "nazwaZrodlo": "Tęcza Stanisławów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293968/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "391",
+  "miejscowoscStadionu": "Stanisławów",
+  "ulica": "Armii Krajowej"
+ },
+ "690": {
+  "id": "690",
+  "nazwaZrodlo": "Wicher Sadowne",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298259/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1054",
+  "miejscowoscStadionu": "Sadowne",
+  "ulica": "Kościuszki 74"
+ },
+ "8631": {
+  "id": "8631",
+  "nazwaZrodlo": "Santoryn Nowinki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290743/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko GKS Korona",
+  "stadionId": "942",
+  "miejscowoscStadionu": "Jadów",
+  "ulica": "11 listopada 15"
+ },
+ "9397": {
+  "id": "9397",
+  "nazwaZrodlo": "MKS II Małkinia",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292905/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion MKS Małkinia",
+  "stadionId": "1049",
+  "miejscowoscStadionu": "Małkinia Górna",
+  "ulica": "Kolejowa 2"
+ },
+ "596": {
+  "id": "596",
+  "nazwaZrodlo": "LKS Ostrówek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/289142/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1051",
+  "miejscowoscStadionu": "Ostrówek",
+  "ulica": "Zwycięstwa 72"
+ },
+ "7305": {
+  "id": "7305",
+  "nazwaZrodlo": "Płomień II Dębe Wielkie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293225/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1053",
+  "miejscowoscStadionu": "Ruda",
+  "ulica": "Szkolna 7"
+ },
+ "854": {
+  "id": "854",
+  "nazwaZrodlo": "LUKS Rzakta",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296573/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Rzakta Arena",
+  "stadionId": "1411",
+  "miejscowoscStadionu": "Rzakta",
+  "ulica": "Mazowiecka 83"
+ },
+ "9841": {
+  "id": "9841",
+  "nazwaZrodlo": "Czosnów United",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "stadion": null
+ },
+ "674": {
+  "id": "674",
+  "nazwaZrodlo": "Mewa Krubin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296273/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion AKS Mewa",
+  "stadionId": "640",
+  "miejscowoscStadionu": "Krubin",
+  "ulica": "Jeziorna 40"
+ },
+ "9323": {
+  "id": "9323",
+  "nazwaZrodlo": "Agape II Białołęka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296278/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko AWF Warszawa",
+  "stadionId": "608",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 34"
+ },
+ "8015": {
+  "id": "8015",
+  "nazwaZrodlo": "Impet Łajski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296083/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko AKS Impet",
+  "stadionId": "2433",
+  "miejscowoscStadionu": "Łajski",
+  "ulica": "Sikorskiego 6"
+ },
+ "7792": {
+  "id": "7792",
+  "nazwaZrodlo": "Victoria Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286725/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion WOSiR",
+  "stadionId": "3",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42"
+ },
+ "8016": {
+  "id": "8016",
+  "nazwaZrodlo": "Lotnisko Modlin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300302/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Arena Modlin",
+  "stadionId": "1865",
+  "miejscowoscStadionu": "Nowy Dwór Mazowiecki",
+  "ulica": "Mieszka I 8"
+ },
+ "680": {
+  "id": "680",
+  "nazwaZrodlo": "Wisła Jabłonna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301524/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "991",
+  "miejscowoscStadionu": "Jabłonna",
+  "ulica": "Modlińska 102"
+ },
+ "677": {
+  "id": "677",
+  "nazwaZrodlo": "Rządza Załubice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297541/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko KP Rządza",
+  "stadionId": "1084",
+  "miejscowoscStadionu": "Załubice",
+  "ulica": "Mazowiecka 1"
+ },
+ "613": {
+  "id": "613",
+  "nazwaZrodlo": "Wkra Pomiechówek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296845/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "859",
+  "miejscowoscStadionu": "Pomiechówek",
+  "ulica": "Rekreacyjna 2"
+ },
+ "6499": {
+  "id": "6499",
+  "nazwaZrodlo": "Dąb II Wieliszew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301302/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Dąb",
+  "stadionId": "534",
+  "miejscowoscStadionu": "Wieliszew",
+  "ulica": "Modlińska 65"
+ },
+ "6867": {
+  "id": "6867",
+  "nazwaZrodlo": "Rotavia Nieporęt",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302155/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko Gminne",
+  "stadionId": "1824",
+  "miejscowoscStadionu": "Kąty Węgierskie",
+  "ulica": "Kościelna 22"
+ },
+ "9412": {
+  "id": "9412",
+  "nazwaZrodlo": "Pensylwania Łajski",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300759/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko AKS Impet",
+  "stadionId": "2433",
+  "miejscowoscStadionu": "Łajski",
+  "ulica": "Sikorskiego 6"
  }
 }

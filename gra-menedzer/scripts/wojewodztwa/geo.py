@@ -57,13 +57,17 @@ def indeks(woj: str, cache: str):
                 q = (f'[out:json][timeout:90];node["place"~"^(city|town|village|hamlet|suburb|quarter|neighbourhood|isolated_dwelling)$"]'
                      f'({y:.3f},{x:.3f},{min(y + krok, n):.3f},{min(x + krok, e):.3f});out qt;')
                 t = None
-                for u in OVERPASS * 2:
+                for u in OVERPASS:
                     t = pobierz(u, cache, dane_post={"data": q}, proby=1, timeout=120)
                     if t and t.lstrip().startswith("{"):
                         break
                     t = None
                 if t is None:
                     ok = False
+                    if not ind:  # serwery Overpass przeciążone — nie czekamy na kolejne kafelki (Photon/Nominatim)
+                        print("  ! Overpass niedostępny — miejscowości przez Photon/Nominatim", flush=True)
+                        _indeks[woj] = {}
+                        return {}
                 else:
                     for el in json.loads(t).get("elements", []):
                         if not w_konturze(el["lon"], el["lat"], poly):
@@ -97,7 +101,43 @@ def szukaj(nazwa: str, woj: str, cache: str, blisko=None):
         c["niejednoznaczne"] = len({(k["lat"], k["lon"]) for k in k2 if k["_r"] <= 2}) > 1 and not blisko
         c["powiat"] = ""; c["gmina"] = ""
         return c
-    return szukaj_nominatim(nazwa, woj, cache, blisko)
+    return szukaj_photon(nazwa, woj, cache, blisko) or szukaj_nominatim(nazwa, woj, cache, blisko)
+
+
+def szukaj_photon(nazwa: str, woj: str, cache: str, blisko=None):
+    """Photon (komoot, dane OSM): miejscowości o danej nazwie, tylko w danym województwie."""
+    poly = kontur(woj)
+    par = {"q": nazwa, "limit": 15, "osm_tag": "place"}
+    if poly:
+        par["bbox"] = f"{min(p[0] for p in poly):.3f},{min(p[1] for p in poly):.3f},{max(p[0] for p in poly):.3f},{max(p[1] for p in poly):.3f}"
+    t = pobierz("https://photon.komoot.io/api/?" + urllib.parse.urlencode(par), cache)
+    if not t:
+        return None
+    try:
+        fe = json.loads(t).get("features", [])
+    except Exception:
+        return None
+    kand = []
+    for f in fe:
+        pr = f.get("properties", {})
+        if pr.get("state", "").lower() != f"województwo {woj}":
+            continue
+        nz = pr.get("name", "")
+        if nz.lower() != nazwa.lower() and not nz.lower().startswith(nazwa.lower() + " ") and not nz.lower().startswith(nazwa.lower() + "-"):
+            continue
+        typ = pr.get("osm_value")
+        lon, lat = f["geometry"]["coordinates"]
+        kand.append({"lat": round(lat, 4), "lon": round(lon, 4), "typ": typ, "nazwa": nazwa, "_r": TYPY.get(typ, 5) + (0 if nz.lower() == nazwa.lower() else 1),
+                     "powiat": pr.get("county", ""), "gmina": ""})
+    if not kand:
+        return None
+    if blisko:
+        kand.sort(key=lambda c: (km(blisko, [c["lat"], c["lon"]]) > 25, c["_r"], km(blisko, [c["lat"], c["lon"]])))
+    else:
+        kand.sort(key=lambda c: c["_r"])
+    c = dict(kand[0]); c.pop("_r")
+    c["niejednoznaczne"] = len({(k["lat"], k["lon"]) for k in kand if k["_r"] <= 2}) > 1 and not blisko
+    return c
 
 
 def szukaj_nominatim(nazwa: str, woj: str, cache: str, blisko=None):

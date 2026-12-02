@@ -12,7 +12,7 @@ KONFIG = os.path.join(KATALOG, "konfig")
 UA = "DziewiatkaGeneratorWojewodztw/1.0 (generator danych gry hobbystycznej; zapytania z opoznieniem i pamiecia podreczna)"
 
 # Minimalny odstęp między zapytaniami do jednego hosta (sekundy).
-ODSTEP = {"regiowyniki.pl": 1.2, "static.regiowyniki.pl": 0.6, "pl.wikipedia.org": 2.5, "nominatim.openstreetmap.org": 1.1}
+ODSTEP = {"regiowyniki.pl": 1.2, "static.regiowyniki.pl": 0.6, "pl.wikipedia.org": 2.5, "nominatim.openstreetmap.org": 1.1, "photon.komoot.io": 1.0}
 _ostatnio: dict = {}
 
 
