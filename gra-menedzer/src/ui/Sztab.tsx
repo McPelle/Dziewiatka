@@ -90,7 +90,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                   {Object.entries(jezykiTrenera(s)).filter(([, v]) => (v ?? 0) > 0).map(([j, v]) => (
                     <View key={j} style={{ marginTop: 4 }}>
                       <Text style={st.maly}><Text style={{ color: K.tekst, fontWeight: "700" }}>{NAZWA_JEZYKA[j as Jezyk]}</Text> · {Math.round(v ?? 0)}% — {poziomJezykaTrenera(v ?? 0)}{s.naukaJezykaTrenera === j ? " · 📚 trwa kurs" : ""}</Text>
-                      <View style={{ height: 4, backgroundColor: "#173126", borderRadius: 2, marginTop: 2 }}><View style={{ width: `${Math.round(v ?? 0)}%`, height: 4, backgroundColor: K.akcent, borderRadius: 2 }} /></View>
+                      <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 2 }}><View style={{ width: `${Math.round(v ?? 0)}%`, height: 4, backgroundColor: K.akcent, borderRadius: 2 }} /></View>
                     </View>))}
                   <Text style={[st.maly, { marginTop: 6 }]}>Ucz się języka (kurs {zl(kosztKursuTrenera(k.poziom))}/tydz., szybciej, gdy masz w kadrze zawodników mówiących tym językiem). Im lepiej znasz język zawodnika, tym lepiej rozumie Twoje odprawy i rozmowy.</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>

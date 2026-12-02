@@ -237,15 +237,15 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     <Modal visible animationType="slide" onRequestClose={() => {}}>
       <View style={[{ flex: 1, backgroundColor: K.tlo }, web({ backgroundImage: G.tlo })]}>
         {/* grafika wyniku jak w TV — szklana belka 3D w barwach drużyn */}
-        <View style={[st.wiersz, { padding: 10, paddingTop: 14, gap: 8, backgroundColor: "#0a1f14", borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.12)" },
-          web({ backgroundImage: `linear-gradient(90deg, ${barwyKlubu(kd.nazwa)[0]}99 0%, rgba(6,19,13,0.9) 32%, rgba(6,19,13,0.9) 68%, ${barwyKlubu(kg.nazwa)[0]}99 100%)`, boxShadow: "0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)" })]}>
+        <View style={[st.wiersz, { padding: 10, paddingTop: 14, gap: 8, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.12)" },
+          web({ backgroundImage: `linear-gradient(90deg, ${barwyKlubu(kd.nazwa)[0]}99 0%, rgba(11,20,32,0.9) 32%, rgba(11,20,32,0.9) 68%, ${barwyKlubu(kg.nazwa)[0]}99 100%)`, boxShadow: "0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)" })]}>
           <Herb klub={kd} rozmiar={34} />
           <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }} numberOfLines={1}>{kd.nazwa}</Text>
           <View style={[{ backgroundColor: "#000", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }, web({ backgroundImage: "linear-gradient(180deg, #2a2f36 0%, #07090c 55%, #000 100%)", boxShadow: "0 4px 0 #000, 0 8px 16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25)" })]}><Text style={[{ color: "#fff", fontWeight: "900", fontSize: 24, fontFamily: CZCIONKA, letterSpacing: 1 }, web({ textShadow: "0 0 10px rgba(255,255,255,0.35)" })]}>{m.gd}:{m.gg}</Text></View>
           <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: 13, textAlign: "right", fontFamily: CZCIONKA }} numberOfLines={1}>{kg.nazwa}</Text>
           <Herb klub={kg} rozmiar={34} />
         </View>
-        <View style={[st.wiersz, { justifyContent: "center", gap: 10, paddingVertical: 4, backgroundColor: "#071710" }]}>
+        <View style={[st.wiersz, { justifyContent: "center", gap: 10, paddingVertical: 4, backgroundColor: K.tlo }]}>
           {m.puchar ? <Text style={{ color: K.akcent, fontSize: 11, fontWeight: "800" }}>🏆 {m.puchar.nazwa}</Text> : <LogoLigi nazwa={s.ligi[kd.poziom - 1]?.nazwa ?? ""} poziom={kd.poziom} rozmiar={18} />}
           <Text style={{ color: K.akcent, fontWeight: "900", fontFamily: CZCIONKA }}>{minuta}</Text>
           <Text style={st.maly}>🕒 {ust.godz} · {ust.noc ? "🌙 pod reflektorami" : ust.wieczor ? "🌇 zachód słońca" : "☀️ dzień"} · {{ slonce: "pogodnie", deszcz: "🌧 deszcz", snieg: "❄️ śnieg (pomarańczowa piłka)", mgla: "🌫 mgła" }[ust.pogoda]} · {ust.pusto ? "🚷 puste trybuny (kara ZPN)" : `${liczba(ust.widzowie)} widzów`}{ust.derby ? " · ⚔ DERBY" : ""}</Text>

@@ -1,3 +1,4 @@
+import { odm } from "../engine/losuj";
 import { narzOsoby } from "../engine/odmiana";
 import { NegocjacjeModal } from "./Transfery";
 import { przelaczObserwowanego, wykupZWypozyczenia, zlozPrzedluzenie } from "../engine/transfery";
@@ -122,7 +123,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[{ backgroundColor: K.tlo, borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: "88%", paddingBottom: 20, borderTopWidth: 2, borderColor: K.akcent }, web({ backgroundImage: G.tlo, boxShadow: "0 -12px 40px rgba(0,0,0,0.6)" })]}>
+        <View style={[st.arkusz, { maxHeight: "88%" }]}>
           {z && (
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start", gap: 10, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
@@ -136,16 +137,16 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   {z.kraj && z.kraj !== "Polska" && (
                     <View style={{ marginTop: 4 }}>
                       <Text style={[st.maly]}>🗣 Język ojczysty: <Text style={{ color: K.tekst, fontWeight: "700" }}>{NAZWA_JEZYKA[jezykZawodnika(z)]}</Text>{mowiPoAngielskuZamiastOjczystego(z) ? " (w szatni po angielsku)" : ""} · polski: <Text style={{ color: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? K.akcent : K.czerwony, fontWeight: "700" }}>{Math.round(polski(z))}% — {NAZWA_POZIOMU[poziom(polski(z))]}</Text></Text>
-                      <View style={{ height: 4, backgroundColor: "#173126", borderRadius: 2, marginTop: 3, width: 160 }}><View style={{ width: `${Math.round(polski(z))}%`, height: 4, backgroundColor: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? K.akcent : K.czerwony, borderRadius: 2 }} /></View>
+                      <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 3, width: 160 }}><View style={{ width: `${Math.round(polski(z))}%`, height: 4, backgroundColor: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? K.akcent : K.czerwony, borderRadius: 2 }} /></View>
                     </View>
                   )}
                   <Text style={[st.maly, { marginTop: 2 }]}>
-                    🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({z.wiek} {z.wiek % 10 >= 2 && z.wiek % 10 <= 4 && (z.wiek % 100 < 12 || z.wiek % 100 > 14) ? "lata" : "lat"}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
+                    🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({z.wiek} {odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
                   <View style={[st.wiersz, { marginTop: 10, gap: 10, alignItems: "center" }]}>
                     <View style={[{ width: 58, height: 64, borderRadius: 12, borderBottomLeftRadius: 29, borderBottomRightRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: K.akcent, borderWidth: 1, borderColor: "#b47a08" },
                       web({ backgroundImage: G.zloto, boxShadow: "0 5px 0 #8a5d06, 0 10px 18px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.7)" })]}>
-                      <Text style={[{ color: "#2a1a00", fontSize: 26, fontWeight: "900", lineHeight: 28 }, web({ textShadow: "0 1px 0 rgba(255,255,255,0.6)" })]}>{Math.floor(z.umiej)}</Text>
+                      <Text style={[{ color: K.naZlocie, fontSize: 26, fontWeight: "900", lineHeight: 28 }, web({ textShadow: "0 1px 0 rgba(255,255,255,0.6)" })]}>{Math.floor(z.umiej)}</Text>
                       <Text style={{ color: "#4a3000", fontSize: 8.5, fontWeight: "900", letterSpacing: 1 }}>OVR</Text>
                     </View>
                     <View>
@@ -167,19 +168,19 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   <StrojZawodnika s={s} klub={s.kluby[z.klubId]} numer={z.numer} nazwisko={z.nazwisko} bramkarz={z.poz === "BR"} />
                 )}
               </View>
-              <View style={[st.wiersz, { gap: 10, marginTop: 12 }]}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
                 {mojKlubowicz && (
-                  <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.zielony }]} onPress={() => setRozmowa(true)}>
+                  <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.zielony }]} onPress={() => setRozmowa(true)}>
                     <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>💬 Porozmawiaj</Text>
                   </Pressable>
                 )}
                 {mojKlubowicz && (
-                  <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.akcent }]} onPress={() => setNumerOkno(true)}>
+                  <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.akcent }]} onPress={() => setNumerOkno(true)}>
                     <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>👕 Numer {z.numer || "—"}</Text>
                   </Pressable>
                 )}
-                <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.niebieski }]} onPress={() => setEdycja(true)}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>✎ Edytuj zawodnika</Text>
+                <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.niebieski }]} onPress={() => setEdycja(true)}>
+                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>✎ Edytuj</Text>
                 </Pressable>
               </View>
               {numerOkno && mojKlubowicz && z.klubId && (() => {
@@ -245,7 +246,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                       <View key={et} style={[st.wiersz, { marginTop: 4 }]}>
                         <Text style={[st.maly, { width: 130 }]}>{et}</Text>
                         <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4 }}><View style={{ width: `${Math.max(2, v)}%`, height: 8, borderRadius: 4, backgroundColor: v >= 75 ? K.zielony : v >= 40 ? K.akcent : K.czerwony }} /></View>
-                        <Text style={[st.maly, { width: 70, textAlign: "right" }]}>lepszy od {v}%</Text>
+                        <Text style={[st.maly, { width: 92, textAlign: "right" }]} numberOfLines={1}>lepszy od {v}%</Text>
                       </View>
                     ))}
                   </View>
@@ -285,7 +286,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${z.mecze} mecz. · ${z.gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
-                {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={`${z.kontuzja} kolejki`} kolor={K.czerwony} />}
+                {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={`${z.kontuzja} ${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
               </View>
 
               <Atrybuty z={z} />
@@ -369,7 +370,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                             <Text style={st.maly}>{lata}{w.wypozyczenie ? " · wypożyczenie" : ""}</Text>
                           </View>
                           <Text style={[st.tekst, { fontSize: 13, color: obecny ? K.tekst : K.szary }]}>
-                            {m} {m === 1 ? "mecz" : "mecz."}{z.poz !== "BR" ? ` · ${g} gol${g === 1 ? "" : g % 10 >= 2 && g % 10 <= 4 && (g < 10 || g > 20) ? "e" : "i"}` : ""}
+                            {m} {m === 1 ? "mecz" : "mecz."}{z.poz !== "BR" ? ` · ${g} ${odm(g, "gol", "gole", "goli")}` : ""}
                           </Text>
                         </View>
                       );

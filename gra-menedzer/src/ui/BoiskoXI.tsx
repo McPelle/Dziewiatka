@@ -3,7 +3,7 @@ import type { GraczXI, Pozycja } from "../engine/types";
 import { K } from "./styl";
 import { dec } from "./format";
 
-const KOLOR_OCENY = (o: number) => (o >= 8.5 ? "#36d989" : o >= 7 ? "#ffce47" : o >= 5.5 ? "#9db0c6" : "#ff6470");
+const KOLOR_OCENY = (o: number) => (o >= 8.5 ? K.zielony : o >= 7 ? "#ffce47" : o >= 5.5 ? "#9db0c6" : "#ff6470");
 // y (% od góry) dla każdej linii — atak u góry, bramkarz na dole.
 const LINIA_Y: Record<Pozycja, number> = { NAP: 13, POM: 38, OBR: 64, BR: 87 };
 const KOLOR_POZ: Record<Pozycja, string> = { BR: "#ffce47", OBR: "#5aa9ff", POM: "#3fd47f", NAP: "#ff6470" };
@@ -15,9 +15,9 @@ function Zawodnik({ g, x, y, moj }: { g: GraczXI; x: number; y: number; moj: boo
       <View style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: KOLOR_POZ[g.poz], borderWidth: moj ? 2 : 1, borderColor: moj ? "#fff" : "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" }}>
         {/* ocena w rogu */}
         <View style={{ position: "absolute", top: -8, right: -10, minWidth: 24, height: 18, paddingHorizontal: 3, borderRadius: 5, backgroundColor: KOLOR_OCENY(g.ocena), alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(0,0,0,0.3)" }}>
-          <Text style={{ color: "#10231a", fontWeight: "900", fontSize: 10 }}>{dec(g.ocena, 1)}</Text>
+          <Text style={{ color: K.tlo, fontWeight: "900", fontSize: 10 }}>{dec(g.ocena, 1)}</Text>
         </View>
-        <Text style={{ color: "#10231a", fontWeight: "900", fontSize: 11 }}>{g.poz}</Text>
+        <Text style={{ color: K.tlo, fontWeight: "900", fontSize: 11 }}>{g.poz}</Text>
       </View>
       {/* nazwisko */}
       <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 5, paddingHorizontal: 4, paddingVertical: 1, maxWidth: 76 }}>

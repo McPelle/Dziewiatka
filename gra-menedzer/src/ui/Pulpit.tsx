@@ -210,7 +210,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                   <Text style={{ color: K.czerwony, fontWeight: "800", fontSize: 12 }}>⚔ {jestDerby(s, s.mojKlub, rywalId)} · mecz podwyższonego ryzyka</Text>
                 </View>
               ) : jestPrzyjazn(s, s.mojKlub, rywalId) ? (
-                <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: "rgba(54,217,137,0.16)", borderWidth: 1, borderColor: K.zielony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: "rgba(63,212,127,0.16)", borderWidth: 1, borderColor: K.zielony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
                   <Text style={{ color: K.zielony, fontWeight: "800", fontSize: 12 }}>🤝 {jestPrzyjazn(s, s.mojKlub, rywalId)}</Text>
                 </View>
               ) : null}

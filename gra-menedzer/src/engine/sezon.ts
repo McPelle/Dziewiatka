@@ -46,7 +46,7 @@ import { awanseSpadkiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJunio
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
-import { koniecUmowy, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
+import { koniecUmowy, CEL_PUCHARY, celCzolowki, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
 export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
@@ -339,6 +339,22 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   const zmianaKlubu = s.mojKlub !== klubId;
   // Odchodząc z klubu zostawiasz jego akademię: juniorzy poprzedniego klubu nie są już prowadzeni przez grę (nie „zamarzają").
   if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub]) { const stary = s.kluby[s.mojKlub]; for (const id of stary.juniorzy ?? []) delete s.zawodnicy[id]; stary.juniorzy = []; for (const id of stary.testowani ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } } stary.testowani = []; if (s.budowy?.length) { wiadomosc(s, `🏗 Budowy na stadionie ${stary.nazwa} prowadzi dalej tamtejszy zarząd — nie przechodzą z Tobą do nowego klubu.`); s.budowy = []; } }
+  // SIL-014: przejęcie innego klubu w trakcie / po sezonie — europejskie puchary, droga w Pucharze Polski, kwalifikacja do STS PP,
+  // negocjacje transferowe, powołania i wykonawcy stałych fragmentów należały do poprzedniego klubu.
+  if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub] && !poczatek) {
+    const staryId = s.mojKlub;
+    if (s.europa && s.europa.faza === "w_toku") wiadomosc(s, `🌍 Mecze w europejskich pucharach rozgrywa dalej ${s.kluby[staryId].nazwa} — z nowym trenerem.`);
+    s.europa = undefined;
+    s.kwalifikacjaPP = undefined;
+    const p = s.puchar;
+    if (p && (p.faza === "regionalny" || p.faza === "glowny")) {
+      const pole = (p.pole ?? []).filter((id) => id !== staryId);
+      if (pole.includes(klubId)) p.pole = [...pole.filter((id) => id !== klubId), staryId]; // nowy klub też jest jeszcze w pucharze — grasz dalej z nim
+      else { p.pole = [...pole, staryId]; p.fazaGry = p.faza; p.rundaAI = p.runda; p.faza = "odpadl"; p.przeciwnik = null; p.najblizszy = undefined; }
+    }
+    for (const n of s.negocjacje ?? []) if (n.etap !== "zakonczona" && n.etap !== "zerwana") { n.etap = "zerwana"; n.dziennik.push("❌ Zmiana klubu przez trenera — rozmowy prowadzone w imieniu poprzedniego klubu wygasły."); }
+    s.powolaniKlubowi = []; s.wykonawcy = undefined; s.niedostepni = {};
+  }
   s.mojKlub = klubId;
   if (!s.trenerAgent) s.trenerAgent = losujAgenta(s.kluby[klubId]?.poziom);
   otworzKarieraTrenera(s, s.kluby[klubId].nazwa);
@@ -1314,6 +1330,7 @@ function zasluzoneZaufanie(s: StanGry): number {
   const promo = poziom > 1 ? st.awans + (st.barazA ? 1 : 0) : 2; // awans bezpośredni lub przez baraże (PZPN)
   const spadkowcy = st.spadek;
   const nadSpadkiem = n - spadkowcy;
+  if (s.cel === CEL_PUCHARY) return poz <= 3 ? 85 : poz <= 5 ? 60 : poz <= n / 2 ? 45 : 28;
   if (s.cel === "Awans") return poz <= promo ? 85 : poz <= promo + 2 ? 60 : poz <= n / 2 ? 45 : 28;
   if (s.cel === "Górna połowa tabeli") return poz <= n / 2 ? 75 : poz <= n / 2 + 2 ? 52 : poz <= nadSpadkiem ? 40 : 25;
   // Utrzymanie
@@ -2315,7 +2332,8 @@ function nowySezonWlasciwy(s: StanGry) {
     const n = liczbaD;
     const awans = nowyPoziom < mojPoziom, spadek = nowyPoziom > mojPoziom;
     let stan: "przekroczony" | "spelniony" | "niespelniony";
-    if (s.cel === "Awans") stan = mojeMiejsce === 1 ? "przekroczony" : awans ? "spelniony" : "niespelniony";
+    if (s.cel === CEL_PUCHARY) stan = mojeMiejsce === 1 ? "przekroczony" : mojeMiejsce <= 3 ? "spelniony" : "niespelniony";
+    else if (s.cel === "Awans") stan = mojeMiejsce === 1 ? "przekroczony" : awans ? "spelniony" : "niespelniony";
     else if (s.cel === "Górna połowa tabeli") stan = mojeMiejsce <= 3 ? "przekroczony" : mojeMiejsce <= Math.ceil(n / 2) ? "spelniony" : "niespelniony";
     else stan = spadek ? "niespelniony" : mojeMiejsce <= Math.ceil(n / 2) ? "przekroczony" : "spelniony"; // Utrzymanie
     const premia = Math.round((NAGRODA_LIGA[mojPoziom - 1] * (stan === "przekroczony" ? 0.6 : stan === "spelniony" ? 0.35 : 0)) / 100) * 100;
@@ -2453,7 +2471,8 @@ function nowySezonWlasciwy(s: StanGry) {
   else if (wynik === "spadek") {
     const beniaminek = s.historia.length >= 2 && s.historia[s.historia.length - 2].wynik === "awans";
     start = beniaminek ? 48 : 34; // spadek beniaminka wybaczalny
-  } else if (s.cel === "Awans") start = mojeMiejsce <= 5 ? 52 : 40; // nie awansował mimo celu
+  } else if (s.cel === CEL_PUCHARY) start = mojeMiejsce <= 3 ? 70 : mojeMiejsce <= 5 ? 52 : 40;
+  else if (s.cel === "Awans") start = mojeMiejsce <= 5 ? 52 : 40; // nie awansował mimo celu
   else start = 58; // utrzymanie/górna połowa osiągnięte
   zarzadPrzedOcena = s.zarzad; // ocena końcowa: fatalny sezon (zaufanie bliskie zera) = zwolnienie mimo nowego „otwarcia"
   s.zarzad = Math.round(s.zarzad * 0.25 + start * 0.75);
@@ -2513,7 +2532,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const mk = s.kluby[s.mojKlub];
     const w = ustalWlasciciela(s, mk);
     const baza = NAGRODA_LIGA[Math.max(0, nowyPoziom - 1)] || 50000;
-    const spelniony = wynik === "mistrz" || wynik === "awans" || (s.cel !== "Awans" && wynik !== "spadek");
+    const spelniony = wynik === "mistrz" || wynik === "awans" || (s.cel === CEL_PUCHARY ? mojeMiejsce <= 3 : s.cel !== "Awans" && wynik !== "spadek");
     const tys = (x: number) => Math.round(x / 1000) * 1000;
     if (w === "samorzad") {
       const dot = tys(baza * (nowyPoziom >= 6 ? 0.22 : 0.12));
@@ -2580,6 +2599,8 @@ function nowySezonWlasciwy(s: StanGry) {
         if (zapas > 0.5 && z.wiek <= 23) { if (udzial >= 0.5) rozwinAtrybuty(z, Math.min(zapas, los(0.4, 1.4))); else if (udzial < 0.15 && szansa(0.5)) rozwinAtrybuty(z, -los(0, 0.4)); }
         const pozny = (z.id.charCodeAt(z.id.length - 1) + z.id.length) % 12 === 0; // ok. 8% zawodników — późny rozwój (stała cecha)
         if (pozny && z.wiek >= 24 && z.wiek <= 27 && zapas > 1 && udzial >= 0.3) rozwinAtrybuty(z, Math.min(zapas, los(0.6, 1.8))); }
+      // SIL-007: obietnica trenera przechodzi przez przerwę letnią — termin liczony w kolejkach, dorobek meczów zachowany
+      if (z.obietnica) { const o = z.obietnica; const zostalo = Math.max(1, o.doKolejki - (s.sezon * 100 + s.kolejka)); o.doKolejki = (s.sezon + 1) * 100 + zostalo; o.mecze = o.mecze - (z.mecze ?? 0); }
       z.wiek++;
       z.gole = 0;
       z.asysty = 0;
@@ -3533,8 +3554,9 @@ export function dynamiczneCele(s: StanGry) {
   if (poz === 0) return;
   const n = tab.length;
   let nowy: string | null = null;
-  if (s.cel === "Utrzymanie" && poz <= Math.ceil(n / 2)) nowy = poz <= 3 ? "Awans" : "Górna połowa tabeli";
-  else if (s.cel === "Górna połowa tabeli" && poz <= 3) nowy = "Awans";
+  const czolo = celCzolowki(s.kluby[s.mojKlub].poziom);
+  if (s.cel === "Utrzymanie" && poz <= Math.ceil(n / 2)) nowy = poz <= 3 ? czolo : "Górna połowa tabeli";
+  else if (s.cel === "Górna połowa tabeli" && poz <= 3) nowy = czolo;
   if (nowy && nowy !== s.cel) {
     s.cel = nowy; s.celPodniesiony = true;
     wiadomosc(s, `📣 Zarząd podnosi poprzeczkę: nowy cel to „${nowy}" — świetna pierwsza część sezonu (${poz}. miejsce)!`);

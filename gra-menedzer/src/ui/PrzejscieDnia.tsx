@@ -10,8 +10,8 @@ const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lip
 
 function Kartka({ d, akcent }: { d: DzienKarty; akcent?: boolean }) {
   return (
-    <View style={[{ width: 240, height: 290, borderRadius: 22, overflow: "hidden", backgroundColor: "#0f2c1d", borderWidth: 2, borderColor: K.akcent },
-      web({ backgroundImage: "linear-gradient(180deg, #1d5236 0%, #0d2617 100%)", boxShadow: `0 30px 60px rgba(0,0,0,0.65), 0 0 40px ${akcent ? "rgba(255,206,71,0.45)" : "rgba(0,0,0,0)"}, inset 0 2px 0 rgba(255,255,255,0.2)` })]}>
+    <View style={[{ width: 240, height: 290, borderRadius: 22, overflow: "hidden", backgroundColor: K.karta, borderWidth: 2, borderColor: K.akcent },
+      web({ backgroundImage: "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)", boxShadow: `0 30px 60px rgba(0,0,0,0.65), 0 0 40px ${akcent ? "rgba(255,206,71,0.45)" : "rgba(0,0,0,0)"}, inset 0 2px 0 rgba(255,255,255,0.2)` })]}>
       <View style={[{ height: 62, backgroundColor: "#c8102e", alignItems: "center", justifyContent: "center" }, web({ backgroundImage: "linear-gradient(180deg, #ef3b4f, #a50d22)", boxShadow: "inset 0 -2px 0 rgba(0,0,0,0.3)" })]}>
         <Text style={{ color: "#fff", fontSize: 20, fontWeight: "900", letterSpacing: 3, fontFamily: CZCIONKA }}>{d.nazwa.toUpperCase()}</Text>
       </View>
@@ -46,7 +46,7 @@ export function PrzejscieDnia({ stary, nowy, onKoniec }: { stary: DzienKarty; no
   return (
     <Modal visible transparent animationType="none" onRequestClose={koniec}>
       <Pressable onPress={koniec} style={{ flex: 1 }}>
-        <Animated.View style={[{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(2,10,6,0.82)", opacity: tlo }, web({ backdropFilter: "blur(4px)" })]}>
+        <Animated.View style={[{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(5,8,14,0.82)", opacity: tlo }, web({ backdropFilter: "blur(4px)" })]}>
           <Text style={{ color: K.szary, fontSize: 12, fontWeight: "900", letterSpacing: 3, marginBottom: 16, fontFamily: CZCIONKA }}>NASTĘPNY DZIEŃ</Text>
           <View style={{ width: 240, height: 290 }}>
             {/* nowa kartka pod spodem — opada z perspektywą */}

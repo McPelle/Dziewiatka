@@ -63,10 +63,10 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
   return (
     <Modal visible animationType="slide" onRequestClose={onAnuluj}>
       <View style={{ flex: 1, backgroundColor: K.tlo }}>
-        <View style={{ padding: 10, paddingTop: 14, backgroundColor: "#0a1f14", borderBottomWidth: 1, borderBottomColor: K.linia }}>
+        <View style={{ padding: 10, paddingTop: 14, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.linia }}>
           <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 12, fontFamily: CZCIONKA }}>🏋 TRENING · {fmtData(dzien.data).toUpperCase()}</Text>
           <Text style={[st.tytul, { fontSize: 17 }]}>{FOKUSY.find(([f]) => f === fokus)?.[1] ?? "Trening"} · {minuty}' / 110'</Text>
-          <View style={{ height: 4, backgroundColor: "#173126", borderRadius: 2, marginTop: 4 }}><View style={{ width: `${Math.min(100, ((blok + postep) / ses.bloki.length) * 100)}%`, height: 4, backgroundColor: K.akcent, borderRadius: 2 }} /></View>
+          <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 4 }}><View style={{ width: `${Math.min(100, ((blok + postep) / ses.bloki.length) * 100)}%`, height: 4, backgroundColor: K.akcent, borderRadius: 2 }} /></View>
         </View>
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 40 }}>
           {Platform.OS === "web" && grafika3D() ? (

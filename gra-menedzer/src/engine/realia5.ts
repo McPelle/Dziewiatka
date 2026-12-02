@@ -386,7 +386,7 @@ export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
   const cel = s.cel ?? "Utrzymanie";
   const ocena = () => {
     const strefa = Math.max(1, tab.length - 3);
-    if (/Awans/i.test(cel)) return poz <= 2 ? 2 : poz <= 4 ? 1 : poz <= tab.length / 2 ? 0 : -1;
+    if (/Awans|puchary/i.test(cel)) return poz <= 2 ? 2 : poz <= 4 ? 1 : poz <= tab.length / 2 ? 0 : -1;
     if (/Górna/i.test(cel)) return poz <= 3 ? 2 : poz <= tab.length / 2 ? 1 : poz < strefa ? 0 : -1;
     return poz <= tab.length / 2 ? 2 : poz < strefa ? 1 : poz === strefa ? 0 : -1;
   };

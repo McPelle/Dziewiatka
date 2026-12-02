@@ -191,7 +191,7 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
           {tab.map((w, i) => {
             const moj = w.klubId === s.mojKlub;
             return (
-              <View key={w.klubId} style={[st.wiersz, { paddingVertical: 3, backgroundColor: moj ? "rgba(54,217,137,0.12)" : undefined, borderRadius: 6, paddingHorizontal: 4 }]}>
+              <View key={w.klubId} style={[st.wiersz, { paddingVertical: 3, backgroundColor: moj ? "rgba(255,206,71,0.12)" : undefined, borderRadius: 6, paddingHorizontal: 4 }]}>
                 <Text style={[st.maly, { width: 22, textAlign: "right" }]}>{i + 1}.</Text>
                 <Text style={[st.tekst, { flex: 1, fontSize: 13, fontWeight: moj ? "800" : "400" }]} numberOfLines={1}> {s.kluby[w.klubId]?.nazwa ?? "?"}</Text>
                 <Text style={[st.maly, { width: 42, textAlign: "center" }]}>{w.bz}:{w.bs}</Text>

@@ -5,7 +5,7 @@ import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, KOLOR_POZ, st } from "./styl";
 
-const KOLOR_FORMY: Record<string, string> = { Z: "#36d989", R: "#ffce47", P: "#ff6470" };
+const KOLOR_FORMY: Record<string, string> = { Z: K.zielony, R: "#ffce47", P: "#ff6470" };
 
 function Info({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) {
   return (
@@ -37,7 +37,7 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
               </View>
 
               {(derby || przyjazn) && (
-                <View style={{ marginTop: 10, alignSelf: "flex-start", backgroundColor: derby ? "rgba(255,100,112,0.16)" : "rgba(54,217,137,0.16)", borderWidth: 1, borderColor: derby ? K.czerwony : K.zielony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <View style={{ marginTop: 10, alignSelf: "flex-start", backgroundColor: derby ? "rgba(255,100,112,0.16)" : "rgba(63,212,127,0.16)", borderWidth: 1, borderColor: derby ? K.czerwony : K.zielony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
                   <Text style={{ color: derby ? K.czerwony : K.zielony, fontWeight: "800", fontSize: 12 }}>{derby ? `⚔ ${derby}` : `🤝 ${przyjazn}`}</Text>
                 </View>
               )}
@@ -56,7 +56,7 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
                 <View style={[st.wiersz, { gap: 6 }]}>
                   {d.forma.map((f, i) => (
                     <View key={i} style={{ width: 28, height: 28, borderRadius: 7, backgroundColor: KOLOR_FORMY[f] ?? K.karta2, alignItems: "center", justifyContent: "center" }}>
-                      <Text style={{ color: "#10231a", fontWeight: "900" }}>{f}</Text>
+                      <Text style={{ color: K.tlo, fontWeight: "900" }}>{f}</Text>
                     </View>
                   ))}
                 </View>

@@ -13,7 +13,7 @@ export function Osiagniecia({ s, odswiez }: { s: StanGry; odswiez: () => void })
     <View style={[st.karta, { marginTop: 10 }]}>
       <Pressable onPress={() => setOtw(!otw)}>
         <Text style={st.naglowek}>🏅 Osiągnięcia — {ile}/{OSIAGNIECIA.length} {otw ? "▲" : "▼"}</Text>
-        <View style={{ height: 5, backgroundColor: "#173126", borderRadius: 3, marginTop: 4 }}><View style={{ width: `${(ile / OSIAGNIECIA.length) * 100}%`, height: 5, backgroundColor: K.akcent, borderRadius: 3 }} /></View>
+        <View style={{ height: 5, backgroundColor: K.karta2, borderRadius: 3, marginTop: 4 }}><View style={{ width: `${(ile / OSIAGNIECIA.length) * 100}%`, height: 5, backgroundColor: K.akcent, borderRadius: 3 }} /></View>
       </Pressable>
       <Text style={[st.naglowek, { marginTop: 10 }]}>🎚 Poziom trudności</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>

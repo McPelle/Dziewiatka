@@ -75,7 +75,7 @@ export function TerazGra() {
   if (!pokaz || Platform.OS !== "web") return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 70, left: 12, right: 12, alignItems: "center", zIndex: 999 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(6,19,13,0.92)", borderColor: K.akcent, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(11,20,32,0.92)", borderColor: K.akcent, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}>
         <Text style={{ fontSize: 16 }}>🎵</Text>
         <View>
           <Text style={{ color: K.akcent, fontSize: 10, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>TERAZ GRA</Text>

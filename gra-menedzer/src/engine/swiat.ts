@@ -805,6 +805,9 @@ export function ligaKlubu(s: StanGry, klubId: string): Liga {
   return s.ligi[s.kluby[klubId].poziom - 1];
 }
 
+/** Cel dla czołówki ligi: w Ekstraklasie — miejsce dające europejskie puchary (1.–3.), niżej — awans. */
+export const CEL_PUCHARY = "Europejskie puchary";
+export function celCzolowki(poziom: number): string { return poziom <= 1 ? CEL_PUCHARY : "Awans"; }
 export function celSezonu(s: StanGry, klubId: string): string {
   // Zarząd ocenia klub wg jego RANGI = siła składu + renoma (status/historia), nie tylko bieżący skład.
   // Dzięki temu spadkowicz z Ekstraklasy dostaje „Awans", a amator „Utrzymanie", nawet przy zbliżonej sile.
@@ -813,7 +816,7 @@ export function celSezonu(s: StanGry, klubId: string): string {
   const ranking = liga.kluby.slice().sort((a, b) => prestiz(b) - prestiz(a));
   const miejsce = ranking.indexOf(klubId) + 1;
   const n = ranking.length;
-  if (miejsce <= 3) return "Awans";
+  if (miejsce <= 3) return celCzolowki(s.kluby[klubId]?.poziom ?? 9); // SIL-010: w Ekstraklasie nie ma awansu
   if (miejsce <= n / 2) return "Górna połowa tabeli";
   return "Utrzymanie";
 }
