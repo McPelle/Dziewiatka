@@ -197,7 +197,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   if (K) { // kobieta: baza żeńska MakeHuman + delikatniejsza żuchwa, mniejszy nos, pełniejsze usta
     morfy.kobieta = 1;
     morfy.brwi_luk = clamp(morfy.brwi_luk - 0.45, -0.6, 0.3); morfy.nos_dl = clamp(morfy.nos_dl - 0.2, -0.8, 0.5); morfy.glowa_szer = clamp(morfy.glowa_szer - 0.25, -0.6, 0.4);
-    morfy.kosci_pol = clamp(morfy.kosci_pol + 0.2, -0.4, 1); morfy.oczy_wiel = clamp(morfy.oczy_wiel + 0.25, -0.4, 0.7); morfy.broda_wysun = clamp(morfy.broda_wysun - 0.2, -0.6, 0.5);
+    morfy.kosci_pol = clamp(morfy.kosci_pol + 0.2, -0.4, 1); morfy.oczy_wiel = clamp(morfy.oczy_wiel + 0.08, -0.4, 0.5); morfy.broda_wysun = clamp(morfy.broda_wysun - 0.2, -0.6, 0.5);
     morfy.szczeka = clamp(morfy.szczeka - 0.35, -0.8, 0.6); morfy.broda_szer = clamp(morfy.broda_szer - 0.25, -0.8, 0.6); morfy.nos_szer = clamp(morfy.nos_szer - 0.2, -0.8, 0.6);
     morfy.nos_garb = clamp(morfy.nos_garb - 0.3, -0.6, 0.6); morfy.usta_gorna = clamp(morfy.usta_gorna + 0.2, -0.5, 1); morfy.usta_dolna = clamp(morfy.usta_dolna + 0.2, -0.5, 1);
     morfy.waga = Math.min(morfy.waga * 0.5, 0.35); morfy.chudy = Math.max(morfy.chudy, 0.2); morfy.tusza = clamp(morfy.tusza - 0.35, -0.6, 0.15); morfy.szyja = clamp(morfy.szyja - 0.6, -0.8, 0);

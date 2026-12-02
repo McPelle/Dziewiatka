@@ -294,8 +294,8 @@ void main(){
   tecz *= 0.6 + 0.8 * wl; tecz = mix(tecz, tecz * 0.35, smoothstep(0.005, 0.0068, r));
   vec3 c = mix(tecz, bial, smoothstep(0.0068, 0.0075, r));
   c = mix(vec3(0.01), c, smoothstep(0.0021, 0.0027, r));
-  float cienPow = smoothstep(-0.004, 0.006, vRest.y);
-  c *= 1.0 - cienPow * 0.75;
+  float cienPow = smoothstep(-0.007, 0.004, vRest.y);
+  c *= 1.0 - cienPow * 0.82;
   vec3 kol = swiatloSkory(n, v, c, 1.6, 0.05, 0.85, 0.0);
   gl_FragColor = vec4(tonuj(kol), 1.0);
 }
