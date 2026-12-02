@@ -65,8 +65,8 @@ function rdzenRuchome(w: string): string {
 function meskiOsobowy(w: string): Formy | null {
   if (/(ą|ę)[^aeiouyąęó]$/.test(w)) return null; // Dąb, Gołąb — wymiany ą→ę: nie ryzykujemy
   const r = rdzenRuchome(w);
-  const ms = msMeski(r);
-  if (!ms) return null;
+  const ms = msMeski(r) ?? (/[bcdfghjklłmnprstvwxzčřšžťďňľ]$/i.test(r) ? "" : null);
+  if (ms == null) return null;
   const n = /(k|g)$/.test(r) ? r + "iem" : r + "em";
   const c = /(ń)$/.test(r) ? r.slice(0, -1) + "niowi" : /ś$/.test(r) ? r.slice(0, -1) + "siowi" : r + "owi";
   const d = /ń$/.test(r) ? r.slice(0, -1) + "nia" : /ś$/.test(r) ? r.slice(0, -1) + "sia" : /ć$/.test(r) ? r.slice(0, -1) + "cia" : r + "a";
@@ -108,7 +108,7 @@ function rzeczownikA(w: string): Formy | null {
   return [dopA(w), cms, t + "ę", t + "ą", cms];
 }
 
-const SLOWO = /^[A-ZŁŚŻŹĆÓĄĘŃ][a-ząćęłńóśźż]+$/;
+const SLOWO = /^[A-ZŁŚŻŹĆÓĄĘŃČŘŠŽÁÉÍÚ][a-ząćęłńóśźżéáíóúčřšžěůňťďý]+$/;
 
 /** Odmiana imienia. Zwraca null, gdy niepewna. */
 export function imieP(imie: string, p: Przyp, plec: "M" | "K" = "M"): string | null {
@@ -129,8 +129,8 @@ export function imieP(imie: string, p: Przyp, plec: "M" | "K" = "M"): string | n
   if (/[eouáéíóú]$/.test(w)) return w; // Dante, Mario, Hugo — nieodmienne w mowie
   const f = meskiOsobowy(w);
   if (!f) return null;
-  if (p === "W") return /(k|g|ch)$/.test(rdzenRuchome(w)) ? f[4] : f[4];
-  return f[IDX[p]];
+  if (p === "W") return f[4] || w;
+  return f[IDX[p]] || null;
 }
 
 /** Odmiana nazwiska (także obcych zakończonych spółgłoską — tak mówi się w szatni i w mediach). */
@@ -141,8 +141,7 @@ export function nazwiskoP(nazwisko: string, p: Przyp, plec: "M" | "K" = "M"): st
     return cz.some((x) => x == null) ? null : cz.join("-");
   }
   const w = nazwisko.trim();
-  if (!/^[A-ZŁŚŻŹĆÓĄĘŃ][a-ząćęłńóśźżéáíóúöüäåøæ]+$/.test(w)) return p === "W" ? w : null;
-  if (/[öüäåøæéáíú]/.test(w)) return p === "W" ? w : null;
+  if (!/^[A-ZŁŚŻŹĆÓĄĘŃČŘŠŽÁÉÍÚÖÜ][a-ząćęłńóśźżéáíóúöüäåøæčřšžěůňťďľĺý]+$/.test(w)) return p === "W" ? w : null;
   if (plec === "K") {
     if (/(ska|cka|dzka)$/.test(w)) { const t = w.slice(0, -1); const f: Formy = [t + "iej", t + "iej", t + "ą", t + "ą", t + "iej"]; return p === "W" ? w : f[IDX[p]]; }
     if (/(na|wa|ła)$/.test(w) && /(owa|ewa|na)$/.test(w)) { const t = w.slice(0, -1); const f: Formy = [t + "ej", t + "ej", t + "ą", t + "ą", t + "ej"]; return p === "W" ? w : f[IDX[p]]; }
@@ -156,7 +155,7 @@ export function nazwiskoP(nazwisko: string, p: Przyp, plec: "M" | "K" = "M"): st
   if (w.endsWith("a")) { const f = rzeczownikA(w); return f ? f[IDX[p]] : null; }
   if (/(x|q)$/.test(w)) return null;
   const f = meskiOsobowy(w);
-  return f ? f[IDX[p]] : null;
+  return f && f[IDX[p]] ? f[IDX[p]] : null;
 }
 
 // ——— zdrobnienia i ksywki (szatnia) ———

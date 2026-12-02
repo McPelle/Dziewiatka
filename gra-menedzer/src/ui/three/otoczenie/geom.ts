@@ -60,3 +60,21 @@ export function naLamanej(p: P2[], s: number): { x: number; z: number; tx: numbe
   }
   return { x: p[0][0], z: p[0][1], tx: 1, tz: 0 };
 }
+
+/** Części łamanej leżące POZA prostokątem |x|<hx, |z|<hz (Liang–Barsky). */
+export function pozaProstokatem(p: P2[], hx: number, hz: number): P2[][] {
+  const wyn: P2[][] = []; let cur: P2[] = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const [ax, az] = p[i], [bx, bz] = p[i + 1], dx = bx - ax, dz = bz - az; let t0 = 0, t1 = 1, pusty = false;
+    for (const [pp, q] of [[-dx, ax + hx], [dx, hx - ax], [-dz, az + hz], [dz, hz - az]] as [number, number][]) {
+      if (pp === 0) { if (q < 0) pusty = true; } else { const t = q / pp; if (pp < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+    }
+    if (pusty || t0 >= t1) { if (!cur.length) cur.push(p[i]); cur.push(p[i + 1]); continue; }
+    if (t0 > 0) { if (!cur.length) cur.push(p[i]); cur.push([ax + dx * t0, az + dz * t0]); }
+    if (cur.length >= 2) wyn.push(cur);
+    cur = [];
+    if (t1 < 1) cur.push([ax + dx * t1, az + dz * t1], p[i + 1]);
+  }
+  if (cur.length >= 2) wyn.push(cur);
+  return wyn;
+}

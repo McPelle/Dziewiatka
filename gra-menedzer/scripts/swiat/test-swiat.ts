@@ -27,7 +27,8 @@ let wszystkieNaglowki = 0; const naglowki = new Set<string>();
 function sprawdzHistorie(s: StanGry, id: string, pokaz: boolean) {
   const h = historiaKlubu(s, id); if (!h) return;
   const k = s.kluby[id];
-  const tekst = JSON.stringify(h, (k, v) => (k === "opisy" ? undefined : v));
+  let tekst = JSON.stringify(h, (k, v) => (k === "opisy" || k === "fakty" ? undefined : v));
+  for (const kl of Object.values(s.kluby)) tekst = tekst.split(kl.nazwa).join("<klub>"); // prawdziwe nazwy klubów z danych gry są dozwolone
   if (ZAKAZANE.test(tekst)) bledy.push(`${k.nazwa}: prawdziwa marka/medium w historii: ${tekst.match(new RegExp(`.{30}${ZAKAZANE.source}.{10}`, "i"))?.[0]}`);
   if (/undefined|NaN|\{[a-z]+\}/.test(tekst)) bledy.push(`${k.nazwa}: niewypełniony klocek: ${tekst.match(/.{40}(undefined|NaN|\{[a-z]+\}).{20}/)?.[0]}`);
   if (h.fakty.zalozony) for (const l of h.legendy) if (l.od < h.fakty.zalozony) bledy.push(`${k.nazwa}: legenda przed założeniem klubu`);
@@ -61,10 +62,14 @@ for (const sc of sciezki) {
     if (!s.zwolniony) nowySezon(s);
   }
   const st = stanSwiata(s);
+  const wGrze = new Set<string>();
   for (const w of st.wpisy) {
     const tx = tekstWpisu(s, w);
+    if (wGrze.has(tx.naglowek)) bledy.push(`${sc.nazwa}: powtórzony nagłówek w jednej karierze: ${tx.naglowek}`);
+    wGrze.add(tx.naglowek);
     wszystkieNaglowki++; naglowki.add(tx.naglowek);
-    const cal = tx.naglowek + " " + tx.lead + " " + tx.medium;
+    let cal = tx.naglowek + " " + tx.lead + " " + tx.medium;
+    for (const kl of Object.values(s.kluby)) cal = cal.split(kl.nazwa).join("<klub>");
     if (ZAKAZANE.test(cal)) bledy.push(`wpis: prawdziwa marka: ${cal}`);
     if (/undefined|NaN|\[object/.test(cal)) bledy.push(`wpis z dziurą: ${cal}`);
   }
@@ -80,5 +85,5 @@ for (const sc of sciezki) {
     for (const w of st.wpisy.filter((x) => x.k !== s.mojKlub).slice(-12)) { const tx = tekstWpisu(s, w); console.log(`${tx.ikona} ${tx.medium}: ${tx.naglowek}`); }
   }
 }
-console.log(`\nNagłówki: ${wszystkieNaglowki}, unikalnych ${naglowki.size} (${((naglowki.size / Math.max(1, wszystkieNaglowki)) * 100).toFixed(1)}%). Czas: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`\nNagłówki (wszystkie kariery razem): ${wszystkieNaglowki}, różnych ${naglowki.size} (${((naglowki.size / Math.max(1, wszystkieNaglowki)) * 100).toFixed(1)}%). Czas: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 console.log(bledy.length ? `BŁĘDY (${bledy.length}):\n  ${[...new Set(bledy)].slice(0, 40).join("\n  ")}` : "Kontrole: OK");

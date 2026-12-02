@@ -19,6 +19,12 @@ z życia w trakcie gry (ślub, dziecko, studia, praca, tęsknota za domem, ofert
 - **Prawdziwi zawodnicy** (`z.realny`): wyłącznie ścieżka klubowa z danych, reprezentacje z danych i ciekawostki boiskowe.
   Bez miejscowości, rodziny, pracy, zdrowia, plotek i bez wydarzeń z życia.
 
+## Wcześniejsze kluby (klubyKariery.ts)
+`generujKariere` (swiat.ts) bierze poprzednie kluby z `klubDoKariery`: prawdziwe kluby ze świata gry, szczebel zależny od wieku
+(młodzi z niższych lig, weterani czasem z wyższych), blisko domu (`z.bio.m`) albo obecnego klubu. Gdy szczebla jeszcze nie ma
+(świat budowany od góry), zostaje stara nazwa, a `zapewnijBiografie` podmienia ją po zbudowaniu świata. Migracja
+`uregulujKarieryFikcyjne` podmienia w starych zapisach tylko fikcyjne kluby spoza regionu (bez realnych zawodników i historii z gry).
+
 ## Podpięcie
 - `src/engine/dzien.ts` → `dalejDzien`: `zapewnijBiografie(s)` (nowi zawodnicy) i `wydarzeniaZycia(s)` (każdy zawodnik sprawdzany raz w tygodniu, ~1 wydarzenie/sezon).
 - `src/ui/zapis.ts` → `przygotuj`: krok migracji „biografie” (stare zapisy).

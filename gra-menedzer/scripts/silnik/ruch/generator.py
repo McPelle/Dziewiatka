@@ -57,6 +57,31 @@ for n, w in wyniki.items():
     flag = ' '.join(x for x in m.get('problemy', []))
     print(f"KLIP {n:28s} kl={len(w['klatki']):3d} slizg={m['slizg_max_ms']:.3f}m/s ({m['slizg_cm']:.1f}cm) pen={m['penetracja_cm']:.1f}cm kolano_min={m['kolano_min_st']:.0f}° skok={m['skok_max_st']:.0f}°({m['skok_kosc']}) zas={m['zasieg_brak_cm']} {m['gdzie']} {flag}")
 
+# —— porównanie: te same metryki dla DOTYCHCZASOWYCH klipów gry (z pliku bazowego) przy prędkości projektowej gry
+STARE_V = {'trucht': 3.2, 'sprint': 6.5, 'biegTylem': -2.6, 'stoi': 0.0, 'strzal': 0.0, 'podanie': 0.0, 'glowka': 0.0, 'wslizg': 0.0, 'aut': 0.0}
+class _Stary:
+    def __init__(self, v, T):
+        self.p = type('P', (), {})(); vv = Vector((0, -v, 0))
+        self.p.S = lambda t: vv * t; self.p.v = lambda t: vv
+porownanie = {}
+if '--bez-porownania' not in argv:
+    from mathutils import Quaternion as _Q
+    for nz, v in STARE_V.items():
+        a = bpy.data.actions.get(nz)
+        if not a: continue
+        arm.animation_data.action = a
+        if hasattr(a, 'slots') and len(a.slots): arm.animation_data.action_slot = a.slots[0]
+        f0, f1 = map(int, a.frame_range); kl = []
+        for f in range(f0, f1 + 1):
+            bpy.context.scene.frame_set(f)
+            lok = {b: arm.pose.bones[b].rotation_quaternion.copy() if arm.pose.bones[b].rotation_mode == 'QUATERNION' else arm.pose.bones[b].matrix_basis.to_quaternion() for b in KOSCI}
+            kl.append((lok, sz.restR['pelvis'].to_matrix() @ arm.pose.bones['pelvis'].location))
+        m, _ = metryki.analizuj(sz, _Stary(v, (f1 - f0) / FPS), kl, [{}] * len(kl), dt)
+        porownanie[nz] = m
+        print(f"STARY {nz:12s} slizg={m['slizg_cm']:.1f}cm ({m['slizg_max_ms']:.2f}m/s) pen={m['penetracja_cm']:.1f}cm kolano_min={m['kolano_min_st']:.0f}° skok={m['skok_max_st']:.0f}° {' '.join(m['problemy'])}")
+    arm.animation_data.action = None
+manifest['porownanie_stare_klipy'] = porownanie
+
 # —— zapis akcji
 def zapisz_akcje(arm, nazwa, klatki, sz):
     stara = bpy.data.actions.get(nazwa)

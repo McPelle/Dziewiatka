@@ -27,7 +27,7 @@ export function gwaraRegionu(s: StanGry, miasto?: string): Gwara {
 }
 
 const WTRACENIA: Record<Rejestr, string[]> = {
-  prosty: ["no", "dobra", "tego", "znaczy", "no wie pan", "kurde", "i tyle", "ogólnie"],
+  prosty: ["no", "dobra", "znaczy", "no wie pan", "kurde", "w sumie"],
   potoczny: ["no", "wie pan", "kurczę", "w sumie", "generalnie", "serio", "na bank", "szczerze", "jakby", "nie oszukujmy się", "powiem tak", "słuchaj"],
   standard: ["szczerze mówiąc", "powiem tak", "prawdę mówiąc", "w gruncie rzeczy", "nie ukrywam", "mówiąc wprost", "jeśli mam być szczery"],
   elokwentny: ["notabene", "jeśli wolno mi zauważyć", "summa summarum", "rzecz jasna", "nie da się ukryć", "w moim odczuciu", "uczciwie mówiąc"],

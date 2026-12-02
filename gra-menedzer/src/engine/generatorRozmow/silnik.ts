@@ -45,7 +45,7 @@ function zwrotDoNpc(r: Rozmowca): string {
   switch (r.rola) {
     case "zawodnik": return n < 3 ? zdrobnienie(r.imie, n) : n < 5 ? ksywka(r.imie, r.nazwisko, n) : r.kraj && r.kraj !== "Polska" ? r.imie : (n === 5 ? r.nazwisko : zdrobnienie(r.imie, 0));
     case "prezes": return r.plec === "K" ? "pani prezes" : n < 4 ? "prezesie" : "panie prezesie";
-    case "lekarz": return r.plec === "K" ? "pani doktor" : "doktorze";
+    case "lekarz": return zdrobnienie(r.imie, n);
     case "agent": return r.plec === "K" ? `pani ${r.imie}` : `panie ${imieP(r.imie, "W", "M") ?? r.imie}`;
     case "dziennikarz": return r.plec === "K" ? "pani redaktor" : "panie redaktorze";
     default: return zdrobnienie(r.imie, n);
@@ -179,12 +179,17 @@ function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { 
 }
 const emocjaWalencja = (e: Emocja) => (["radosc", "duma", "ulga", "wdziecznosc", "rozbawienie", "determinacja"].includes(e) ? 1 : ["neutralna", "zaskoczenie"].includes(e) ? 0 : -1);
 
+/** Trener mówi „per pani” do kobiety na stanowisku (prezes, agentka, dziennikarka). */
+function formalnaK(c: Ctx, t: string): string {
+  if (c.r.plec !== "K" || !["prezes", "agent", "dziennikarz"].includes(c.r.rola)) return t;
+  return naPania(biernikPani(t.replace(/(?<!\p{L})[Pp]anie prezesie(?!\p{L})/gu, "Pani prezes").replace(/(?<!\p{L})([Pp])rezesie(?!\p{L})/gu, "$1ani prezes")));
+}
 function wypowiedzTrenera(c: Ctx, szablony: readonly string[]): Kwestia | null {
   const raw = c.gT.jedno(szablony, "trener");
   if (raw == null) return null;
   const d = didaskalia(raw);
   const gest = d.gest;
-  const tekst = c.gT.pm === "K" ? naKobiete(d.tekst) : d.tekst;
+  const tekst = formalnaK(c, c.gT.pm === "K" ? naKobiete(d.tekst) : d.tekst);
   return { kto: "trener", tekst, emocja: "neutralna", gest };
 }
 function narracja(c: Ctx, szablony: readonly string[]): Kwestia | null {
@@ -304,10 +309,10 @@ function wybierzMiejsce(c: Ctx, wyklucz: Set<string>, wymus?: string): Miejsce {
 }
 function typPowitania(c: Ctx, m: Miejsce, kto: "npc" | "trener", emocja: Emocja): TypPowitania {
   if (m.telefon) return kto === "npc" ? "telefonNpc" : "telefonTrener";
-  if (kto === "trener") return "wzywa";
+  if (kto === "trener") return ["prezes", "agent", "dziennikarz"].includes(c.r.rola) ? "oficjalnie" : "wzywa";
   const silna = ["zlosc", "frustracja", "radosc"].includes(emocja);
   const opcje: [TypPowitania, number][] = [
-    ["puka", ["gabinet", "gabinetFizjo", "biuroPrezesa", "magazyn", "salaOdpraw"].includes(m.id) ? 3 : 0.2],
+    ["puka", ["gabinet", "gabinetFizjo", "biuroPrezesa", "magazyn", "salaOdpraw"].includes(m.id) ? 3 : 0],
     ["zaczepia", ["korytarz", "boisko", "parking", "silownia", "szatniaPusta", "trybuna", "autokar", "bus", "klubowka"].includes(m.id) ? 3 : 0.4],
     ["zMarszu", silna ? 2.5 : 0.6],
     ["smalltalk", silna ? 0.2 : 1.4 * (0.5 + c.r.os.gadatliwosc)],
@@ -340,7 +345,7 @@ function instancjaOpcji(c: Ctx, t: DefTematu): OpcjaDialogu[] {
   const out: OpcjaDialogu[] = [];
   for (const o of wyb) {
     const tk = c.gT.jedno(o.t, "opt:" + t.id + o.id);
-    if (tk) out.push({ id: t.id + ":" + o.id, ton: o.ton, tekst: c.gT.pm === "K" ? naKobiete(didaskalia(tk).tekst) : didaskalia(tk).tekst, skutki: o.sk, akcja: o.akcja, uwaga: o.uwaga });
+    if (tk) out.push({ id: t.id + ":" + o.id, ton: o.ton, tekst: formalnaK(c, c.gT.pm === "K" ? naKobiete(didaskalia(tk).tekst) : didaskalia(tk).tekst), skutki: o.sk, akcja: o.akcja, uwaga: o.uwaga });
   }
   return out;
 }

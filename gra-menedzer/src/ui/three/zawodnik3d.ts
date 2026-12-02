@@ -37,7 +37,9 @@ export function stworzPostac(o: { twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dn
       { let kolS: THREE.Color | undefined; const kos: THREE.Material[] = [];
         md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!mm) return; if (mm.name === "Skora" || mm === (md.rig as unknown as { _s?: unknown })._s) kolS ??= mm.color; if (mm.userData?.kolorSkoryDekoltu) kos.push(mm); });
         if (!kolS) md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm?.map && mm.color && !mm.userData?.kolorSkoryDekoltu) kolS ??= mm.color; });
-        if (kolS) for (const mm of kos) (mm.userData.kolorSkoryDekoltu as { value: THREE.Color }).value.copy(kolS).multiplyScalar(0.82); }
+        // kolor materiału skóry to mnożnik tekstury — dekolt (bez tekstury) dostaje karnację osoby wprost
+        const abs = twarzM ? kolorSkory3D(twarzM.parametry) : kolS ? kolS.clone().multiply(new THREE.Color(0xe6c2a6)) : undefined;
+        if (abs) for (const mm of kos) (mm.userData.kolorSkoryDekoltu as { value: THREE.Color }).value.copy(abs).multiplyScalar(0.9); }
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }
@@ -188,17 +190,19 @@ export function minka(p: Postac, emocja: number, t: number, mowi = false) {
   const mrug = (t % 3.7) < 0.12 ? 0.15 : 1; tw.oczy[0].scale.y = tw.oczy[1].scale.y = mrug;
 }
 
-import { domyslneCechy, SKORY, WLOSY as WLOSY_2D } from "../Twarz";
+import { parametryTwarzy } from "./twarzParametry";
+import { kolorSkory3D, kolorWlosow3D, lysyModel } from "./twarzModelu";
 import type { Zawodnik } from "../../engine/types";
 import { dnaOsoby } from "../../engine/dna";
 /** Kolor skóry i włosów 3D zgodny z portretem zawodnika w grze (karnacja wg kraju). */
 export function wyglad3D(z?: Zawodnik): { twarzOs?: OsobaTwarzy; dna?: number; rola?: "zawodnik" | "bramkarz"; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
   if (!z) return {};
-  const c = z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj);
-  let h = 0; for (const ch of z.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const lysy = c.stylWlosow === 3 || (z.wiek >= 33 && h % 5 === 0); // z wiekiem łysienie i siwizna
-  const ix = (x: number | undefined, n: number) => Math.abs(Math.floor(x || 0)) % n; // stare zapisy: ujemne/ułamkowe
-  return { twarzOs: { dna: dnaOsoby("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", cechy: z.twarz }, dna: dnaOsoby("zawodnik", z.id, z.dna), rola: z.poz === "BR" ? "bramkarz" : "zawodnik", osoba: z.id, skora: SKORY[ix(c.skora, SKORY.length)], wlosy: WLOSY_2D[ix(c.wlosy, WLOSY_2D.length)], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
+  // jedno źródło prawdy: parametry twarzy z DNA (twarzParametry.ts) — te same co portret 3D i twarz modelu (karnacja, włosy, łysienie, zarost)
+  const twarzOs: OsobaTwarzy = { dna: dnaOsoby("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", cechy: z.twarz };
+  const p = parametryTwarzy(twarzOs);
+  const hex = (c: THREE.Color) => "#" + c.getHexString(THREE.SRGBColorSpace);
+  return { twarzOs, dna: twarzOs.dna, rola: twarzOs.rola as "zawodnik" | "bramkarz", osoba: z.id, skora: hex(kolorSkory3D(p)), wlosy: hex(kolorWlosow3D(p)), lysy: lysyModel(p),
+    styl: [0, 1, 2, 3, 4, 2, 2, 2][p.fryzura] ?? 0, zarost: p.zarost >= 2 && p.zarost <= 4, siwy: false /* siwizna już w kolorze włosów */ };
 }
 
 /** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.

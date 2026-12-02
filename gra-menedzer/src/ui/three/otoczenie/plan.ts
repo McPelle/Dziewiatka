@@ -30,7 +30,7 @@ export interface Plot { p: P2[]; h: number; styl: StylPlotu; kolor: string; slup
 export interface Zywoplot { p: P2[]; h: number; gr: number; kolor: string }
 export type Gatunek = "brzoza" | "klon" | "lipa" | "dab" | "topola" | "wierzba" | "glowiasta" | "sosna" | "swierk" | "owocowe" | "tuja";
 export interface Drzewo { x: number; z: number; g: Gatunek; s: number }
-export interface Lampa { x: number; z: number; rot: number; typ: "pastoral" | "led" | "park" }
+export interface Lampa { x: number; z: number; rot: number; typ: "pastoral" | "led" | "park" | "slupowa" }
 export interface Slup { x: number; z: number; rot: number; lampa: boolean; sn: boolean }
 export interface Przewod { a: [number, number, number]; b: [number, number, number]; zwis: number }
 export interface Auto { x: number; z: number; rot: number; typ: number; kolor: string }
@@ -398,7 +398,7 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
       const blDom = domy.some((b) => Math.hypot(b.o.cx - x, b.o.cz - z) < 45);
       const sl: Slup = { x, z, rot: Math.atan2(q.tx, q.tz), lampa: blDom && H(x, z, 133) < 0.7, sn: false };
       slupy.push(sl);
-      if (sl.lampa) lampy.push({ x: x - nx * 0.3, z: z - nz * 0.3, rot: Math.atan2(-nx, -nz), typ: "led" }); // oprawa na słupie (rysowana z lampą typu „led” na wysięgniku)
+      if (sl.lampa) lampy.push({ x, z, rot: Math.atan2(-nx, -nz), typ: "slupowa" }); // oprawa na wysięgniku słupa energetycznego
       if (poprz) for (const dy of [0, 1]) for (const dd of [-0.55, 0.55]) przewody.push({ a: [poprz.x + Math.cos(poprz.rot) * dd, 8.2 - dy * 0.45, poprz.z - Math.sin(poprz.rot) * dd], b: [x + Math.cos(sl.rot) * dd, 8.2 - dy * 0.45, z - Math.sin(sl.rot) * dd], zwis: 0.55 });
       poprz = sl;
       // przyłącza: od słupa do najbliższego domu

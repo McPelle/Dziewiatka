@@ -147,7 +147,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     if (lysy && matSkory) { m.material = matSkory; continue; } // czaszka modelu jest pod włosami — „łysa” fryzura to włosy w kolorze skóry
     // krótko przy skórze (maszynka, zakola): przez włosy prześwituje skóra — kolor między skórą a włosami, jak na portrecie
     const src = m.material as THREE.MeshStandardMaterial;
-    const nm = (src.map ? new (src.constructor as typeof THREE.MeshStandardMaterial)({ roughness: 0.85 }) : src.clone()) as THREE.MeshStandardMaterial; nm.color.copy(wl);
+    const nm = (src.map ? new (src.constructor as typeof THREE.MeshStandardMaterial)() : src.clone()) as THREE.MeshStandardMaterial; nm.color.copy(wl); if ("roughness" in nm) { nm.roughness = 0.85; nm.metalness = 0; }
     const przez = p.fryzura === 1 ? 0.45 : p.dlugosc < 0.8 ? 0.3 : p.gestosc < 0.7 ? 0.2 : 0;
     if (przez > 0) nm.color.lerp(kolorSkory3D(p), przez);
     nowe.push(nm); m.material = nm;

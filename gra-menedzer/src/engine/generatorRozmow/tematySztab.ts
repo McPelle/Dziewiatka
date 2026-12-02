@@ -179,7 +179,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
     dostepny: () => true, pilnosc: (c) => (c.s.zarzad < 45 ? 0.8 : 0.4), powaga: (c) => (c.s.zarzad < 45 ? 0.85 : 0.4),
     emocja: (c) => (c.s.zarzad < 40 ? "chlod" : c.s.zarzad > 70 ? "radosc" : "neutralna"),
     npcZaczyna: ["#prezesOtwarcie#"],
-    trenerZaczyna: ["[Panie prezesie, chciałem porozmawiać o sytuacji.|Prezesie, ma pan chwilę? Chodzi o drużynę.]"],
+    trenerZaczyna: ["[Chciałem porozmawiać o sytuacji drużyny.|Chodzi mi o drużynę i najbliższe tygodnie.|Chcę uczciwie podsumować, gdzie jesteśmy.]"],
     npcOdp: ["#prezesOtwarcie#"],
     opcje: [
       { id: "zrobimy", ton: "obietnica", sk: { zarzad: 3 }, akcja: "obietnica_zarzad", uwaga: "zarząd zapamięta", t: ["[Cel jest realny. Zrobimy to.|Daję słowo, że do końca rundy będziemy {celZarzaduKrotko}.]"] },
@@ -229,6 +229,6 @@ export const GRAM_SZTAB = {
     "[Bus się zepsuł — mechanik mówi, że do soboty nie zdąży.|Pralka w klubie padła, stroje śmierdzą jak szatnia w lipcu.|Brakuje kompletu getrów, młodzi pogubili.|Sędzia z ZPN-u dzwonił, że nie wie, gdzie jest boisko — znowu.|Wójt obiecał kosiarkę i nic, trawa po kostki.|Bufet nie ma kiełbasy na sobotę, a kibice bez kiełbasy to nie kibice.|Przyszła faktura za prąd za oświetlenie — prezes się złapał za głowę.|Piłki meczowe — dwie przebite, jedna zaginiona po treningu juniorów.]",
   ],
   prezesOtwarcie: [
-    "[{zwrot}, porozmawiajmy szczerze.|Dobrze, że pan jest. Mamy temat.|Siadaj… znaczy, niech pan siada.] [Jesteśmy na {pozycjaMs} miejscu.|Patrzę w tabelę: {pozycjaMs} miejsce.] [Cel zarządu to „{celZarzadu}”.|Na zebraniu sponsorzy pytali, co dalej.] {prezesNastroj}",
+    "[{zwrot}, porozmawiajmy szczerze.|Dobrze, że pan jest. Mamy temat.|Siadaj… znaczy, niech pan siada.] [Jesteśmy na {pozycjaMs} miejscu.|Patrzę w tabelę i widzę nas na {pozycjaMs} miejscu.] [Cel zarządu to „{celZarzadu}”.|Na zebraniu sponsorzy pytali, co dalej.] {prezesNastroj}",
   ],
 };

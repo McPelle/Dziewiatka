@@ -117,7 +117,7 @@ export const MIEJSCA: Miejsce[] = [
   { id: "telefon", telefon: true, opis: ["Dzwoni telefon. Na wyświetlaczu: {rozmowcaPelne}.", "Telefon wibruje na biurku — {rozmowcaPelne}. Odbierasz.", "Wieczorem, w domu. Telefon: {rozmowcaPelne}."] },
 ];
 
-export type TypPowitania = "puka" | "zaczepia" | "wzywa" | "telefonNpc" | "telefonTrener" | "zMarszu" | "smalltalk" | "umowione";
+export type TypPowitania = "puka" | "zaczepia" | "wzywa" | "telefonNpc" | "telefonTrener" | "zMarszu" | "smalltalk" | "umowione" | "oficjalnie";
 
 /** Powitania: kto zaczyna i jak (gramatyka, sloty: {zwrot}, {zdrob}, {imie}…). */
 export const POWITANIA: Record<TypPowitania, { npc?: string[]; trener?: string[]; npcOdp?: string[]; trenerOdp?: string[] }> = {
@@ -142,6 +142,9 @@ export const POWITANIA: Record<TypPowitania, { npc?: string[]; trener?: string[]
     npcOdp: ["[Dzień dobry, {zwrot}.|O, {zwrot}! Słucham.|Tak, mam chwilę.|Halo? A, {zwrot}. Jasne.]"],
   },
   zMarszu: { npc: [""] },
+  oficjalnie: {
+    trener: ["[Dzień dobry|Witam], {zdrob}. [Dziękuję, że znalazł pan czas.|Dobrze, że możemy porozmawiać.|Nie zajmę dużo czasu.]"],
+  },
   smalltalk: {
     npc: ["#smalltalk#"],
     trenerOdp: ["#smalltalkOdp#"],
