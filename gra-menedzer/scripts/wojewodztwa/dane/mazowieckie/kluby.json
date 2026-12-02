@@ -4451,5 +4451,449 @@
   "stadionId": "333",
   "miejscowoscStadionu": "Kobyłka",
   "ulica": "Napoleona 2a"
+ },
+ "9409": {
+  "id": "9409",
+  "nazwaZrodlo": "Zły Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290171/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion DOSiR",
+  "stadionId": "330",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Kawęczyńska 44"
+ },
+ "9178": {
+  "id": "9178",
+  "nazwaZrodlo": "Pahonia Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "stadion": null
+ },
+ "9842": {
+  "id": "9842",
+  "nazwaZrodlo": "SEMP III Ursynów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "stadion": null
+ },
+ "7302": {
+  "id": "7302",
+  "nazwaZrodlo": "Bianconeri Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298286/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko AWF Warszawa",
+  "stadionId": "608",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 34"
+ },
+ "648": {
+  "id": "648",
+  "nazwaZrodlo": "Amigos Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301983/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion MOS / boisko boczne",
+  "stadionId": "2047",
+  "miejscowoscStadionu": "Sulejówek",
+  "ulica": "Krasińskiego 6"
+ },
+ "6868": {
+  "id": "6868",
+  "nazwaZrodlo": "PKS II Radość Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298285/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion PKS Radość",
+  "stadionId": "336",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Wielowiejska 10"
+ },
+ "8038": {
+  "id": "8038",
+  "nazwaZrodlo": "KKS Żoliborz Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "stadion": null
+ },
+ "7857": {
+  "id": "7857",
+  "nazwaZrodlo": "KP Marymont Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "stadion": null
+ },
+ "8647": {
+  "id": "8647",
+  "nazwaZrodlo": "Unia II Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299891/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion OSiR Bemowo",
+  "stadionId": "342",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Obrońców Tobruku 11"
+ },
+ "9417": {
+  "id": "9417",
+  "nazwaZrodlo": "Real Varsovia Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296558/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion WOSiR",
+  "stadionId": "3",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42"
+ },
+ "8649": {
+  "id": "8649",
+  "nazwaZrodlo": "KS Warszawiak",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "stadion": null
+ },
+ "6846": {
+  "id": "6846",
+  "nazwaZrodlo": "Jedność Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282065/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Hutnik - Boisko C",
+  "stadionId": "5491",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42"
+ },
+ "7778": {
+  "id": "7778",
+  "nazwaZrodlo": "Sparta Marki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302735/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Mareckie Centrum Edukacyjno - Rekreacyjne",
+  "stadionId": "1261",
+  "miejscowoscStadionu": "Marki",
+  "ulica": "Wspólna 40"
+ },
+ "9860": {
+  "id": "9860",
+  "nazwaZrodlo": "Mewa II Krubin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304572/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion AKS Mewa",
+  "stadionId": "640",
+  "miejscowoscStadionu": "Krubin",
+  "ulica": "Jeziorna 40"
+ },
+ "8739": {
+  "id": "8739",
+  "nazwaZrodlo": "Impuls Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "stadion": null
+ },
+ "815": {
+  "id": "815",
+  "nazwaZrodlo": "Błyskawica Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305235/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Dozbud Arena - boisko boczne",
+  "stadionId": "1656",
+  "miejscowoscStadionu": "Ząbki",
+  "ulica": "Słowackiego 21"
+ },
+ "8899": {
+  "id": "8899",
+  "nazwaZrodlo": "Polonez Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299933/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion OSIR Targówek",
+  "stadionId": "1401",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Łabiszyńska 20"
+ },
+ "819": {
+  "id": "819",
+  "nazwaZrodlo": "Kamionek Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300073/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Strefa Sportu",
+  "stadionId": "995",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Strażacka 121"
+ },
+ "9415": {
+  "id": "9415",
+  "nazwaZrodlo": "Witolin Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304366/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "\"Wembley\" boczne boisko Drukarza, Inter Warszawa",
+  "stadionId": "5504",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Aleja Jerzego Waszyngtona 52"
+ },
+ "9416": {
+  "id": "9416",
+  "nazwaZrodlo": "AP Deyna Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "stadion": null
+ },
+ "610": {
+  "id": "610",
+  "nazwaZrodlo": "ASzWoj Rembertów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303527/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion AON",
+  "stadionId": "340",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Gen. Karola Ziemskiego \"Wachnowskiego\" -"
+ },
+ "8074": {
+  "id": "8074",
+  "nazwaZrodlo": "KS II Wesoła",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302641/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Wesoła",
+  "stadionId": "334",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "pl. Wojska Polskiego 28"
+ },
+ "7593": {
+  "id": "7593",
+  "nazwaZrodlo": "Piorun Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303545/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion DOSiR",
+  "stadionId": "330",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Kawęczyńska 44"
+ },
+ "9843": {
+  "id": "9843",
+  "nazwaZrodlo": "Torpedo Mokotów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290068/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion MOS / boisko boczne",
+  "stadionId": "2047",
+  "miejscowoscStadionu": "Sulejówek",
+  "ulica": "Krasińskiego 6"
+ },
+ "9418": {
+  "id": "9418",
+  "nazwaZrodlo": "Grochovia Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "stadion": null
+ },
+ "846": {
+  "id": "846",
+  "nazwaZrodlo": "Victoria Zerzeń",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304081/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Borków Arena",
+  "stadionId": "543",
+  "miejscowoscStadionu": "Warszawa - Wawer",
+  "ulica": "Borków 18"
+ },
+ "9862": {
+  "id": "9862",
+  "nazwaZrodlo": "Legia Soccer Schools Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "stadion": null
+ },
+ "672": {
+  "id": "672",
+  "nazwaZrodlo": "GKP II Targówek",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/292814/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion GKP Targówek",
+  "stadionId": "171",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Kołowa 18"
+ },
+ "660": {
+  "id": "660",
+  "nazwaZrodlo": "Promnik Łaskarzew",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296550/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "423",
+  "miejscowoscStadionu": "Łaskarzew",
+  "ulica": "Kusocińskiego 10"
+ },
+ "9448": {
+  "id": "9448",
+  "nazwaZrodlo": "Advit II Wiązowna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/283589/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Advit",
+  "stadionId": "343",
+  "miejscowoscStadionu": "Wiązowna",
+  "ulica": "Sportowa 15"
+ },
+ "8347": {
+  "id": "8347",
+  "nazwaZrodlo": "Korona II Góra Kalwaria",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301687/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "462",
+  "miejscowoscStadionu": "Góra Kalwaria",
+  "ulica": "Wojska Polskiego 44"
+ },
+ "7559": {
+  "id": "7559",
+  "nazwaZrodlo": "Sokół Kołbiel",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300784/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1183",
+  "miejscowoscStadionu": "Kołbiel",
+  "ulica": "Nauczycielska 7"
+ },
+ "659": {
+  "id": "659",
+  "nazwaZrodlo": "Bór Regut",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297447/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko RKS Bór",
+  "stadionId": "1141",
+  "miejscowoscStadionu": "Regut",
+  "ulica": "Turystyczna 11"
+ },
+ "4265": {
+  "id": "4265",
+  "nazwaZrodlo": "Nadstal Krzaki Czaplinkowskie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296448/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko KS Nadstal",
+  "stadionId": "1589",
+  "miejscowoscStadionu": "Krzaki Czaplinkowskie",
+  "ulica": "Główna 81"
+ },
+ "670": {
+  "id": "670",
+  "nazwaZrodlo": "Wisła Maciejowice",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298047/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion GOSiR",
+  "stadionId": "486",
+  "miejscowoscStadionu": "Maciejowice",
+  "ulica": "Łaskarzewska 2"
+ },
+ "9845": {
+  "id": "9845",
+  "nazwaZrodlo": "Iskra Pilawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291048/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Puznówka 1996",
+  "stadionId": "1361",
+  "miejscowoscStadionu": "Puznówka",
+  "ulica": "Puznówka 7"
+ },
+ "9844": {
+  "id": "9844",
+  "nazwaZrodlo": "Orzeł II Unin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/280423/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "1059",
+  "miejscowoscStadionu": "Unin",
+  "ulica": "93"
+ },
+ "851": {
+  "id": "851",
+  "nazwaZrodlo": "KS Sobienie Jeziory",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297294/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "828",
+  "miejscowoscStadionu": "Sobienie Jeziory",
+  "ulica": "Garwolińska 22b"
+ },
+ "666": {
+  "id": "666",
+  "nazwaZrodlo": "OKS Start II Otwock",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286899/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion im. Tadeusza Ślusarskiego",
+  "stadionId": "185",
+  "miejscowoscStadionu": "Otwock",
+  "ulica": "Sportowa 1"
+ },
+ "668": {
+  "id": "668",
+  "nazwaZrodlo": "KS Puznówka 1996",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300554/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion KS Puznówka 1996",
+  "stadionId": "1361",
+  "miejscowoscStadionu": "Puznówka",
+  "ulica": "Puznówka 7"
  }
 }

@@ -16,7 +16,8 @@ Wszystko deterministyczne: ziarno = klucz stadionu (+ typ zdarzenia + licznik), 
 | `poglos.ts` | odpowiedź impulsowa stadionu (ConvolverNode / splot w mikserze) |
 | `generator.ts` | `wygeneruj(typ, parametry, profil, widzów, licznik, sr)` — jedno wejście dla wszystkich zdarzeń |
 | `mikser.ts` | render sceny offline (gwar + pogoda + zdarzenia + pogłos FFT) i zapis WAV |
-| `dzwiekMeczu.ts` | silnik na żywo (Web Audio), pula wariantów, praca w tle (requestIdleCallback), ustawienia głośności |
+| `dzwiekMeczu.ts` | silnik na żywo (Web Audio), pula wariantów, ustawienia głośności; synteza zlecana do Web Workerów (awaryjnie: główny wątek kawałkami ≤3 ms w requestIdleCallback); diagnostyka `window.__dzwiekMeczu.statystyki()` |
+| `zlecenia.ts`, `worker.ts`, `workerKod.ts` | zlecenia syntezy (dane), worker (kolejka z priorytetem, transfer buforów), kod workera spakowany esbuildem (PLIK GENEROWANY) |
 | `relacja.ts` | most z `engine/meczNaZywo`: tor piłki minuty → podania, strzały, słupek, siatka, gwizdki, okrzyki, reakcje |
 | `zgodnosc.ts` | nakładka z API starego `three/dzwiek.ts` (podmiana importu w `Mecz3D.tsx`) |
 | `UstawieniaDzwieku.tsx` | ekran ustawień: Więcej → Muzyka → „Dźwięk meczu” (głośność ogólna, trybuny, wyciszenie, próbki) |
@@ -41,12 +42,16 @@ dzwiekMeczu.stop();
 ```bash
 npx tsx scripts/dzwiek/tester.ts <katalog_wav> [filtr]      # WAV + analiza: centroid, pasma, płaskość, obwiednia
 python3 scripts/dzwiek/spektrogramy.py <katalog_wav> [filtr] # PNG spektrogramów (numpy/scipy/matplotlib)
-npx tsx scripts/dzwiek/silnik.ts                            # silnik na żywo na atrapie Web Audio: czas rozgrzewki, najdłuższe kawałki pracy
+npx tsx scripts/dzwiek/silnik.ts                            # silnik na atrapie Web Audio (ścieżka awaryjna bez workera)
+npx tsx scripts/dzwiek/odsluch.ts <katalog>                 # 11 krótkich próbek WAV do odsłuchu
+node scripts/dzwiek/buduj_worker.mjs                        # przebudowa workerKod.ts po zmianie DSP
 ```
 
 ## Ograniczenia
 
 - Okrzyki to formanty sylab, nie mowa — słychać barwę i rytm polskiego słowa, nie jest w pełni zrozumiałe.
-- Duży tłum (Ekstraklasa) rozgrzewa pulę reakcji w tle przez kilkadziesiąt sekund (ok. 25% jednego rdzenia w czasie
-  bezczynności); pojedyncze kroki pracy potrafią trwać 30–100 ms na słabszym sprzęcie.
-- Widok 3D gra nadal starym `three/dzwiek.ts`, dopóki `Mecz3D.tsx` nie przejdzie na `zgodnosc.ts` (patrz raport).
+- Synteza działa w dwóch Web Workerach (lekki: boisko; ciężki: trybuny, pętle, pogoda). Po każdej zmianie DSP trzeba
+  przebudować kod workera: `node scripts/dzwiek/buduj_worker.mjs` (inaczej gra użyje starej wersji syntezy).
+- Duży tłum (Ekstraklasa) rozgrzewa pulę reakcji w workerze przez kilkadziesiąt sekund — główny wątek tylko kopiuje
+  gotowe bufory (pomiar przy CPU 4×: najdłuższy kawałek 14 ms, ok. 0,1–0,7% czasu wątku).
+- Wyłącznik diagnostyczny: `localStorage.dz_dzwiek_wyl = "1"`; przełącznik 3D: `localStorage.dz_dzwiek3d = "0"/"1"`.

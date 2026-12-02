@@ -70,10 +70,11 @@
   ]
  },
  "8805": {
-  "barwyHerbu": [
-   "#f0f010",
-   "#b01010"
-  ]
+  "barwy": [
+   "#ff0000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://czarnipolaniec.futbolowo.pl/club/1900"
  },
  "5282": {
   "barwyHerbu": [
@@ -82,10 +83,11 @@
   ]
  },
  "5209": {
-  "barwyHerbu": [
-   "#101010",
-   "#f01010"
-  ]
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://hetmanwloszczowa.futbolowo.pl/club/409"
  },
  "5206": {
   "barwy": [
@@ -754,10 +756,11 @@
   ]
  },
  "9618": {
-  "barwyHerbu": [
-   "#101010",
-   "#f01010"
-  ]
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://hetmanwloszczowa.futbolowo.pl/club/409"
  },
  "5233": {
   "barwyHerbu": [

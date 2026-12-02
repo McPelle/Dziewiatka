@@ -154,5 +154,1897 @@
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat łódzki wschodni",
   "niejednoznaczne": false
+ },
+ "3959": {
+  "miasto": "Poddębice",
+  "lat": 51.8927,
+  "lon": 18.9519,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4126": {
+  "miasto": "Ksawerów",
+  "lat": 51.6827,
+  "lon": 19.4016,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3976": {
+  "miasto": "Różyca",
+  "lat": 51.7314,
+  "lon": 19.7816,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8752": {
+  "miasto": "Łodź",
+  "lat": null,
+  "lon": null,
+  "zrodlo": "obiekt=nazwa (bez współrzędnych)"
+ },
+ "4133": {
+  "miasto": "Dobroń",
+  "lat": 51.6338,
+  "lon": 19.2452,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8940": {
+  "miasto": "Łodź",
+  "lat": null,
+  "lon": null,
+  "zrodlo": "obiekt=nazwa (bez współrzędnych)"
+ },
+ "6915": {
+  "miasto": "Konstantynów Łódzki",
+  "lat": 51.7476,
+  "lon": 19.3255,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4249": {
+  "miasto": "Zgierz",
+  "lat": 51.8561,
+  "lon": 19.4052,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8253": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8388": {
+  "miasto": "Rosanów",
+  "lat": 51.9106,
+  "lon": 19.3848,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6910": {
+  "miasto": "Zgierz",
+  "lat": 51.8561,
+  "lon": 19.4052,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4109": {
+  "miasto": "Ozorków",
+  "lat": 51.9636,
+  "lon": 19.2918,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8753": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "373": {
+  "miasto": "Kleszczów",
+  "lat": 51.2216,
+  "lon": 19.3063,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "382": {
+  "miasto": "Zelów",
+  "lat": 51.465,
+  "lon": 19.2196,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4094": {
+  "miasto": "Niewiadów",
+  "lat": 51.6189,
+  "lon": 19.9032,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3988": {
+  "miasto": "Drzewica",
+  "lat": 51.4508,
+  "lon": 20.4774,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4088": {
+  "miasto": "Gorzędów",
+  "lat": 51.208,
+  "lon": 19.5477,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3992": {
+  "miasto": "Sulejów",
+  "lat": 51.3549,
+  "lon": 19.8891,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3956": {
+  "miasto": "Moszczenica",
+  "lat": 51.5042,
+  "lon": 19.7145,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "3987": {
+  "miasto": "Kamieńsk",
+  "lat": 51.2042,
+  "lon": 19.4971,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3996": {
+  "miasto": "Wolbórz",
+  "lat": 51.5036,
+  "lon": 19.8303,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1467": {
+  "miasto": "Bełchatów",
+  "lat": 51.3667,
+  "lon": 19.3695,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7695": {
+  "miasto": "Opoczno",
+  "lat": 51.3782,
+  "lon": 20.2932,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6906": {
+  "miasto": "Tomaszów Mazowiecki",
+  "lat": 51.5317,
+  "lon": 20.0084,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3986": {
+  "miasto": "Gorzkowice",
+  "lat": 51.2152,
+  "lon": 19.5959,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3995": {
+  "miasto": "Wola Krzysztoporska",
+  "lat": 51.3434,
+  "lon": 19.5837,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9373": {
+  "miasto": "Lgota Wielka",
+  "lat": 51.1486,
+  "lon": 19.3287,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4206": {
+  "miasto": "Bełchatów",
+  "lat": 51.3667,
+  "lon": 19.3695,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7691": {
+  "miasto": "Wieluń",
+  "lat": 51.2205,
+  "lon": 18.5701,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3954": {
+  "miasto": "Warta",
+  "lat": 51.7082,
+  "lon": 18.6251,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7247": {
+  "miasto": "Sieradz",
+  "lat": 51.5942,
+  "lon": 18.7379,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "8385": {
+  "miasto": "Galewice",
+  "lat": 51.3418,
+  "lon": 18.2532,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4170": {
+  "miasto": "Janiszewice",
+  "lat": 51.6176,
+  "lon": 18.9589,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3958": {
+  "miasto": "Działoszyn",
+  "lat": 51.1168,
+  "lon": 18.8652,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4008": {
+  "miasto": "Osjaków",
+  "lat": 51.289,
+  "lon": 18.7911,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4000": {
+  "miasto": "Błaszki",
+  "lat": 51.6525,
+  "lon": 18.4333,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4009": {
+  "miasto": "Wieruszów",
+  "lat": 51.2952,
+  "lon": 18.1511,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3957": {
+  "miasto": "Zduńska Wola",
+  "lat": 51.6029,
+  "lon": 18.9333,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3961": {
+  "miasto": "Pajęczno",
+  "lat": 51.1469,
+  "lon": 18.9957,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7692": {
+  "miasto": "Łask",
+  "lat": 51.593,
+  "lon": 19.1335,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3963": {
+  "miasto": "Szczerców",
+  "lat": 51.3303,
+  "lon": 19.1143,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4166": {
+  "miasto": "Złoczew",
+  "lat": 51.4181,
+  "lon": 18.606,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4005": {
+  "miasto": "Bałucz",
+  "lat": 51.6348,
+  "lon": 19.0586,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4048": {
+  "miasto": "Karsznice",
+  "lat": 51.5786,
+  "lon": 19.0223,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7349": {
+  "miasto": "Skierniewice",
+  "lat": 51.9569,
+  "lon": 20.143,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3966": {
+  "miasto": "Brzeziny",
+  "lat": 51.8005,
+  "lon": 19.7518,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "3964": {
+  "miasto": "Rawa Mazowiecka",
+  "lat": 51.7625,
+  "lon": 20.2519,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4022": {
+  "miasto": "Bełchów",
+  "lat": 52.0223,
+  "lon": 20.0554,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4112": {
+  "miasto": "Witonia",
+  "lat": 52.147,
+  "lon": 19.2943,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4027": {
+  "miasto": "Cielądz",
+  "lat": 51.7142,
+  "lon": 20.3449,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1465": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4247": {
+  "miasto": "Gałkówek",
+  "lat": 51.7568,
+  "lon": 19.7402,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8944": {
+  "miasto": "Wiśniowa Góra",
+  "lat": 51.7131,
+  "lon": 19.6274,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4017": {
+  "miasto": "Chąśno",
+  "lat": 52.1863,
+  "lon": 19.9183,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3972": {
+  "miasto": "Koluszki",
+  "lat": 51.7445,
+  "lon": 19.818,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3950": {
+  "miasto": "Skierniewice",
+  "lat": 51.9569,
+  "lon": 20.143,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4019": {
+  "miasto": "Drzewce",
+  "lat": 51.893,
+  "lon": 19.9796,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4016": {
+  "miasto": "Wysokienice",
+  "lat": 51.7937,
+  "lon": 20.1264,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4021": {
+  "miasto": "Łyszkowice",
+  "lat": 51.8665,
+  "lon": 18.7053,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4015": {
+  "miasto": "Wejsce",
+  "lat": 52.258,
+  "lon": 19.9862,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3980": {
+  "miasto": "Uniejów",
+  "lat": 51.9741,
+  "lon": 18.7932,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8254": {
+  "miasto": "Kutno",
+  "lat": 52.2318,
+  "lon": 19.357,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4131": {
+  "miasto": "Leźnica Wielka",
+  "lat": 51.9952,
+  "lon": 19.1468,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9238": {
+  "miasto": "Parzęczew",
+  "lat": 51.9489,
+  "lon": 19.2072,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4106": {
+  "miasto": "Dalików",
+  "lat": 51.8824,
+  "lon": 19.1017,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7109": {
+  "miasto": "Kutno",
+  "lat": 52.2318,
+  "lon": 19.357,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4242": {
+  "miasto": "Smardzew",
+  "lat": 51.8741,
+  "lon": 19.4705,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9913": {
+  "miasto": "Poddębice",
+  "lat": 51.8927,
+  "lon": 18.9519,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4113": {
+  "miasto": "Ozorków",
+  "lat": 51.9636,
+  "lon": 19.2918,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4103": {
+  "miasto": "Sierpów",
+  "lat": 52.0182,
+  "lon": 19.2384,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4104": {
+  "miasto": "Ostrowy",
+  "lat": 52.3133,
+  "lon": 19.1622,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4228": {
+  "miasto": "Małachowice",
+  "lat": 51.9955,
+  "lon": 19.3742,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7409": {
+  "miasto": "Byszewy",
+  "lat": 51.8263,
+  "lon": 19.6272,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4254": {
+  "miasto": "Mianów",
+  "lat": 51.8199,
+  "lon": 19.0417,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4128": {
+  "miasto": "Tuszyn",
+  "lat": 51.6031,
+  "lon": 19.5445,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6918": {
+  "miasto": "Kazimierz",
+  "lat": 51.1992,
+  "lon": 18.4237,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "3981": {
+  "miasto": "Rzgów",
+  "lat": 51.6628,
+  "lon": 19.4909,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4134": {
+  "miasto": "Bychlew",
+  "lat": 51.6299,
+  "lon": 19.3607,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4052": {
+  "miasto": "Kwiatkowice",
+  "lat": 51.7442,
+  "lon": 19.1202,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6916": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3978": {
+  "miasto": "Dłutów",
+  "lat": 51.5564,
+  "lon": 19.3928,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6564": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3969": {
+  "miasto": "Konstantynów Łódzki",
+  "lat": 51.7476,
+  "lon": 19.3255,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4251": {
+  "miasto": "Rąbień",
+  "lat": 51.7903,
+  "lon": 19.3213,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7213": {
+  "miasto": "Pabianice",
+  "lat": 51.664,
+  "lon": 19.3535,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4255": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8941": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4043": {
+  "miasto": "Szadek",
+  "lat": 51.6917,
+  "lon": 18.977,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9571": {
+  "miasto": "Tomaszów Mazowiecki",
+  "lat": 51.5317,
+  "lon": 20.0084,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4097": {
+  "miasto": "Żarnów",
+  "lat": 51.248,
+  "lon": 20.1721,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "9043": {
+  "miasto": "Sławno",
+  "lat": 51.392,
+  "lon": 20.1399,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4090": {
+  "miasto": "Rzeczyca",
+  "lat": 51.7394,
+  "lon": 18.8442,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4100": {
+  "miasto": "Białaczów",
+  "lat": 51.2985,
+  "lon": 20.295,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4222": {
+  "miasto": "Wola Załężna",
+  "lat": 51.3905,
+  "lon": 20.3173,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4218": {
+  "miasto": "Inowłódz",
+  "lat": 51.5237,
+  "lon": 20.2229,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4089": {
+  "miasto": "Radzice",
+  "lat": 51.4554,
+  "lon": 20.4063,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7459": {
+  "miasto": "Sulejów",
+  "lat": 51.3549,
+  "lon": 19.8891,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4093": {
+  "miasto": "Czerniewice",
+  "lat": 51.6547,
+  "lon": 20.157,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3984": {
+  "miasto": "Lubochnia",
+  "lat": 51.6089,
+  "lon": 20.0524,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3952": {
+  "miasto": "Paradyż",
+  "lat": 51.306,
+  "lon": 20.1139,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4085": {
+  "miasto": "Krzętów",
+  "lat": 50.9892,
+  "lon": 19.8343,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3960": {
+  "miasto": "Przedbórz",
+  "lat": 51.0868,
+  "lon": 19.8744,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4081": {
+  "miasto": "Rusiec",
+  "lat": 51.3245,
+  "lon": 18.986,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4082": {
+  "miasto": "Rozprza",
+  "lat": 51.3017,
+  "lon": 19.6447,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "7463": {
+  "miasto": "Bełchatów",
+  "lat": 51.3667,
+  "lon": 19.3695,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4079": {
+  "miasto": "Żytno",
+  "lat": 50.9273,
+  "lon": 19.6273,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3998": {
+  "miasto": "Grabica",
+  "lat": 51.4792,
+  "lon": 19.5323,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3983": {
+  "miasto": "Kleszczów",
+  "lat": 51.2216,
+  "lon": 19.3063,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4078": {
+  "miasto": "Gomunice",
+  "lat": 51.1696,
+  "lon": 19.4855,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4084": {
+  "miasto": "Niechcice",
+  "lat": 51.2694,
+  "lon": 19.5836,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6913": {
+  "miasto": "Radomsko",
+  "lat": 51.0675,
+  "lon": 19.4446,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8448": {
+  "miasto": "Bełchatów",
+  "lat": 51.3667,
+  "lon": 19.3695,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9300": {
+  "miasto": "Bełchatów",
+  "lat": 51.3667,
+  "lon": 19.3695,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4196": {
+  "miasto": "Wola Wiązowa",
+  "lat": 51.3261,
+  "lon": 18.9106,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4044": {
+  "miasto": "Zapole",
+  "lat": 51.4898,
+  "lon": 18.6556,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4060": {
+  "miasto": "Ustków",
+  "lat": 51.7655,
+  "lon": 18.5941,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6457": {
+  "miasto": "Karsznice",
+  "lat": 51.5786,
+  "lon": 19.0223,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9576": {
+  "miasto": "Wojsławice",
+  "lat": 51.6562,
+  "lon": 18.9161,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4164": {
+  "miasto": "Stolec",
+  "lat": 51.3677,
+  "lon": 18.6888,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4071": {
+  "miasto": "Wyszanów",
+  "lat": 51.3617,
+  "lon": 18.1578,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6491": {
+  "miasto": "Walichnowy",
+  "lat": 51.2948,
+  "lon": 18.3809,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4002": {
+  "miasto": "Charłupia Mała",
+  "lat": 51.6198,
+  "lon": 18.6795,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4188": {
+  "miasto": "Osiek",
+  "lat": 51.3655,
+  "lon": 18.1976,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4012": {
+  "miasto": "Widawa",
+  "lat": 51.4375,
+  "lon": 18.9441,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9242": {
+  "miasto": "Galewice",
+  "lat": 51.3418,
+  "lon": 18.2532,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4057": {
+  "miasto": "Ostrówek",
+  "lat": 51.3365,
+  "lon": 18.6202,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4046": {
+  "miasto": "Sieradz",
+  "lat": 51.5942,
+  "lon": 18.7379,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4058": {
+  "miasto": "Gruszczyce",
+  "lat": 51.6088,
+  "lon": 18.4669,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6936": {
+  "miasto": "Sędziejowice",
+  "lat": 51.5116,
+  "lon": 19.0274,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4203": {
+  "miasto": "Radoszewice",
+  "lat": 51.2491,
+  "lon": 18.8334,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4066": {
+  "miasto": "Wierzchlas",
+  "lat": 51.2045,
+  "lon": 18.6649,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4190": {
+  "miasto": "Staw",
+  "lat": 51.2544,
+  "lon": 18.6084,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4063": {
+  "miasto": "Dworszowice",
+  "lat": 51.1653,
+  "lon": 19.094,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4064": {
+  "miasto": "Czastary",
+  "lat": 51.2581,
+  "lon": 18.3209,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4199": {
+  "miasto": "Kiełczygłów",
+  "lat": 51.2388,
+  "lon": 18.9874,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6578": {
+  "miasto": "Olewin",
+  "lat": 51.2265,
+  "lon": 18.6402,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4072": {
+  "miasto": "Skomlin",
+  "lat": 51.1707,
+  "lon": 18.3862,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4202": {
+  "miasto": "Makowiska",
+  "lat": 51.1132,
+  "lon": 19.0251,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4014": {
+  "miasto": "Łubnice",
+  "lat": 51.1579,
+  "lon": 18.2934,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4010": {
+  "miasto": "Strzelce Wielkie",
+  "lat": 51.1397,
+  "lon": 19.1434,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4076": {
+  "miasto": "Łaszew",
+  "lat": 51.1445,
+  "lon": 18.6567,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4069": {
+  "miasto": "Biała Druga",
+  "lat": 51.2655,
+  "lon": 18.4472,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3965": {
+  "miasto": "Rząśnia",
+  "lat": 51.2218,
+  "lon": 19.0423,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4018": {
+  "miasto": "Łowicz",
+  "lat": 52.1077,
+  "lon": 19.9448,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4148": {
+  "miasto": "Jamno",
+  "lat": 50.9694,
+  "lon": 19.2161,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4119": {
+  "miasto": "Stryków",
+  "lat": 51.9009,
+  "lon": 19.6037,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4107": {
+  "miasto": "Pniewo",
+  "lat": 52.2513,
+  "lon": 19.0859,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4040": {
+  "miasto": "Placencja",
+  "lat": 52.0683,
+  "lon": 19.9849,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6909": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8718": {
+  "miasto": "Wygoda",
+  "lat": 51.0015,
+  "lon": 19.4602,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6571": {
+  "miasto": "Gałkówek",
+  "lat": 51.7568,
+  "lon": 19.7402,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9657": {
+  "miasto": "Wiśniowa Góra",
+  "lat": 51.7131,
+  "lon": 19.6274,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8121": {
+  "miasto": "Żychlin",
+  "lat": 52.244,
+  "lon": 19.6261,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4024": {
+  "miasto": "Bednary",
+  "lat": 52.1171,
+  "lon": 20.0601,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4154": {
+  "miasto": "Bielawy",
+  "lat": 51.3284,
+  "lon": 18.4908,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4120": {
+  "miasto": "Bielawy",
+  "lat": 51.3284,
+  "lon": 18.4908,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4121": {
+  "miasto": "Dmosin",
+  "lat": 51.9267,
+  "lon": 19.7533,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4034": {
+  "miasto": "Wołucza",
+  "lat": 51.8455,
+  "lon": 20.2648,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9239": {
+  "miasto": "Justynów",
+  "lat": 51.2463,
+  "lon": 20.0102,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4039": {
+  "miasto": "Nowy Kawęczyn",
+  "lat": 51.8874,
+  "lon": 20.2441,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4031": {
+  "miasto": "Maków",
+  "lat": 51.9468,
+  "lon": 20.0507,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6585": {
+  "miasto": "Biała Rawska",
+  "lat": 51.8076,
+  "lon": 20.4721,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4020": {
+  "miasto": "Słupia",
+  "lat": 51.3033,
+  "lon": 19.274,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4023": {
+  "miasto": "Jeżów",
+  "lat": 51.8135,
+  "lon": 19.9688,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4146": {
+  "miasto": "Rawa Mazowiecka",
+  "lat": 51.7625,
+  "lon": 20.2519,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4141": {
+  "miasto": "Konopnica",
+  "lat": 51.3541,
+  "lon": 18.8225,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4035": {
+  "miasto": "Sierakowice",
+  "lat": 52.0021,
+  "lon": 20.0749,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4143": {
+  "miasto": "Głuchów",
+  "lat": 51.3503,
+  "lon": 18.8544,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4033": {
+  "miasto": "Regnów",
+  "lat": 51.75,
+  "lon": 20.3833,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4037": {
+  "miasto": "Godzianów",
+  "lat": 51.8965,
+  "lon": 20.0385,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4150": {
+  "miasto": "Mokra Prawa",
+  "lat": 51.9857,
+  "lon": 20.1193,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9567": {
+  "miasto": "Głowno",
+  "lat": 51.9661,
+  "lon": 19.7136,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9565": {
+  "miasto": "Zgierz",
+  "lat": 51.8561,
+  "lon": 19.4052,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9569": {
+  "miasto": "Parzęczew",
+  "lat": 51.9489,
+  "lon": 19.2072,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9235": {
+  "miasto": "Konstantynów Łódzki",
+  "lat": 51.7476,
+  "lon": 19.3255,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9910": {
+  "miasto": "Ozorków",
+  "lat": 51.9636,
+  "lon": 19.2918,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7689": {
+  "miasto": "Konstantynów Łódzki",
+  "lat": 51.7476,
+  "lon": 19.3255,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8445": {
+  "miasto": null,
+  "zrodlo": "brak"
+ },
+ "9912": {
+  "miasto": "Pęczniew",
+  "lat": 51.8035,
+  "lon": 18.722,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9911": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4256": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "10061": {
+  "miasto": null,
+  "zrodlo": "brak"
+ },
+ "4115": {
+  "miasto": "Łęczyca",
+  "lat": 52.0594,
+  "lon": 19.2016,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4232": {
+  "miasto": "Śliwniki",
+  "lat": 51.9659,
+  "lon": 19.2351,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4124": {
+  "miasto": "Piątek",
+  "lat": 52.069,
+  "lon": 19.48,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4243": {
+  "miasto": "Szczawin",
+  "lat": 51.9017,
+  "lon": 19.4875,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4235": {
+  "miasto": "Góra Świętej Małgorzaty",
+  "lat": 52.0556,
+  "lon": 19.3195,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4108": {
+  "miasto": "Świnice Warckie",
+  "lat": 52.0409,
+  "lon": 18.9198,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4102": {
+  "miasto": "Grabów",
+  "lat": 52.1274,
+  "lon": 19.0085,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4236": {
+  "miasto": "Powodów",
+  "lat": 51.9719,
+  "lon": 19.1021,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4123": {
+  "miasto": "Dąbrówka",
+  "lat": 51.8332,
+  "lon": 19.5613,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4237": {
+  "miasto": "Modlna",
+  "lat": 51.976,
+  "lon": 19.3798,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4110": {
+  "miasto": "Byszew",
+  "lat": 52.1052,
+  "lon": 18.971,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4239": {
+  "miasto": "Skromnica",
+  "lat": 52.0109,
+  "lon": 19.1851,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6567": {
+  "miasto": "Koluszki",
+  "lat": 51.7445,
+  "lon": 19.818,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9042": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7344": {
+  "miasto": "Lutomiersk",
+  "lat": 51.755,
+  "lon": 19.2121,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7099": {
+  "miasto": "Ciosny",
+  "lat": 51.9305,
+  "lon": 19.3927,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3970": {
+  "miasto": "Andrzejów",
+  "lat": 51.7405,
+  "lon": 19.612,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4241": {
+  "miasto": "Lipka",
+  "lat": 51.4851,
+  "lon": 18.4413,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "9918": {
+  "miasto": "Brójce",
+  "lat": 51.6639,
+  "lon": 19.6483,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8447": {
+  "miasto": "Plichtów",
+  "lat": 51.8167,
+  "lon": 19.6342,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7852": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9573": {
+  "miasto": "Piotrków Trybunalski",
+  "lat": 51.4083,
+  "lon": 19.6962,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9572": {
+  "miasto": "Niewiadów",
+  "lat": 51.6189,
+  "lon": 19.9032,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4091": {
+  "miasto": "Rokiciny",
+  "lat": 51.6647,
+  "lon": 19.8066,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4083": {
+  "miasto": "Przygłów",
+  "lat": 51.3773,
+  "lon": 19.8173,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4092": {
+  "miasto": "Baby",
+  "lat": 51.5311,
+  "lon": 19.7132,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4223": {
+  "miasto": "Budziszewice",
+  "lat": 51.6674,
+  "lon": 19.9362,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9938": {
+  "miasto": "Sławno",
+  "lat": 51.392,
+  "lon": 20.1399,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4219": {
+  "miasto": "Aleksandrów",
+  "lat": 51.0953,
+  "lon": 18.4765,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4220": {
+  "miasto": "Czarnocin",
+  "lat": 51.5889,
+  "lon": 19.6829,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4096": {
+  "miasto": "Janków",
+  "lat": 51.6505,
+  "lon": 19.8364,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "3989": {
+  "miasto": "Mniszków",
+  "lat": 51.3702,
+  "lon": 20.0356,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4095": {
+  "miasto": "Januszewice",
+  "lat": 51.3834,
+  "lon": 20.2178,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9939": {
+  "miasto": "Gomulin",
+  "lat": 51.4222,
+  "lon": 19.5565,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4210": {
+  "miasto": "Dobryszyce",
+  "lat": 51.146,
+  "lon": 19.4089,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3962": {
+  "miasto": "Mierzyn",
+  "lat": 51.2561,
+  "lon": 19.6759,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4207": {
+  "miasto": "Gidle",
+  "lat": 50.9641,
+  "lon": 19.4685,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4221": {
+  "miasto": "Bujniczki",
+  "lat": 51.2074,
+  "lon": 19.6265,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7696": {
+  "miasto": "Zelów",
+  "lat": 51.465,
+  "lon": 19.2196,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4216": {
+  "miasto": "Woźniki",
+  "lat": 51.1425,
+  "lon": 19.3608,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "8140": {
+  "miasto": "Ręczno",
+  "lat": 51.1906,
+  "lon": 19.8537,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9044": {
+  "miasto": "Gomunice",
+  "lat": 51.1696,
+  "lon": 19.4855,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9045": {
+  "miasto": "Gorzędów",
+  "lat": 51.208,
+  "lon": 19.5477,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4211": {
+  "miasto": "Kamieńsk",
+  "lat": 51.2042,
+  "lon": 19.4971,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4087": {
+  "miasto": "Chrzanowice",
+  "lat": 51.1852,
+  "lon": 19.5455,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4212": {
+  "miasto": "Grocholice",
+  "lat": 51.3355,
+  "lon": 19.3751,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9937": {
+  "miasto": "Kaszewice",
+  "lat": 51.3196,
+  "lon": 19.2682,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4004": {
+  "miasto": "Kobierzycko",
+  "lat": 51.625,
+  "lon": 18.5998,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6581": {
+  "miasto": "Wróblew",
+  "lat": 51.61,
+  "lon": 18.6157,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4045": {
+  "miasto": "Chojne",
+  "lat": 51.538,
+  "lon": 18.8122,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4167": {
+  "miasto": "Kalinowa",
+  "lat": 51.6909,
+  "lon": 18.4858,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "4177": {
+  "miasto": "Woźniki",
+  "lat": 51.5137,
+  "lon": 18.8859,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4007": {
+  "miasto": "Brąszewice",
+  "lat": 51.4986,
+  "lon": 18.4493,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "4165": {
+  "miasto": "Pyszków",
+  "lat": 51.4701,
+  "lon": 18.6775,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8710": {
+  "miasto": "Sieradz",
+  "lat": 51.5942,
+  "lon": 18.7379,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
  }
 }

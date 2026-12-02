@@ -2326,5 +2326,93 @@
   "wymiary": "95 x 5",
   "oswietlenie": "",
   "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/579/informacje/Stadion_Gminny/"
+ },
+ "330": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Kawęczyńska 44",
+  "pojemnosc": 502,
+  "wymiary": "96 x 62",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/330/informacje/Stadion_DOSiR/"
+ },
+ "5504": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Aleja Jerzego Waszyngtona 52",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/5504/informacje/_Wembley__boczne_boisko_Drukarza_Inter_Warszawa/"
+ },
+ "340": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Gen. Karola Ziemskiego \"Wachnowskiego\" -",
+  "pojemnosc": 1500,
+  "wymiary": "105 x 72",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/340/informacje/Stadion_AON/"
+ },
+ "543": {
+  "miejscowosc": "Warszawa - Wawer",
+  "ulica": "Borków 18",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/543/informacje/Borkow_Arena/"
+ },
+ "423": {
+  "miejscowosc": "Łaskarzew",
+  "ulica": "Kusocińskiego 10",
+  "pojemnosc": 4000,
+  "wymiary": "105 x 7",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/423/informacje/Stadion_Miejski/"
+ },
+ "1183": {
+  "miejscowosc": "Kołbiel",
+  "ulica": "Nauczycielska 7",
+  "pojemnosc": 275,
+  "wymiary": "105 x 75",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/1183/informacje/Stadion_Gminny/"
+ },
+ "1141": {
+  "miejscowosc": "Regut",
+  "ulica": "Turystyczna 11",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/1141/informacje/Boisko_RKS_Bor/"
+ },
+ "1589": {
+  "miejscowosc": "Krzaki Czaplinkowskie",
+  "ulica": "Główna 81",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/1589/informacje/Boisko_KS_Nadstal/"
+ },
+ "486": {
+  "miejscowosc": "Maciejowice",
+  "ulica": "Łaskarzewska 2",
+  "pojemnosc": 150,
+  "wymiary": "103 x 6",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/486/informacje/Stadion_GOSiR/"
+ },
+ "1361": {
+  "miejscowosc": "Puznówka",
+  "ulica": "Puznówka 7",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/1361/informacje/Stadion_KS_Puznowka_1996/"
+ },
+ "828": {
+  "miejscowosc": "Sobienie Jeziory",
+  "ulica": "Garwolińska 22b",
+  "pojemnosc": 200,
+  "wymiary": "100 x 6",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/828/informacje/Stadion_Gminny/"
  }
 }
