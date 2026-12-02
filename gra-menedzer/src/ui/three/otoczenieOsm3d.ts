@@ -257,13 +257,12 @@ export function zbudujOtoczenieOsm(d: OtoczenieOsm, strefa: StrefaStadionu, o: O
   for (const s of stale) grupa.add(s);
   if (bramki.children.length) grupa.add(bramki);
   // ——— ogrodzenia z OSM ———
-  const mury = new Plaska(), murGeo: number[] = [], murKol: number[] = [];
+  const murGeo: number[] = [], murKol: number[] = [];
   for (const og of d.ogrodzenia) for (const p of pozaStrefa(og.p, strefa)) {
     const rodzaj = og.k >> 2, typ = og.k & 3;
     if (rodzaj === 0) { if (typ === 2) murek(murGeo, murKol, p, 2.0, 0.2, C(sn ? "#dcdcd8" : "#9a9a92")); else geoOgr.siatka(p, typ === 3 ? 1.4 : 1.9, typ === 3); }
     else murek(murGeo, murKol, p, rodzaj === 2 ? 1.5 : 2.1, rodzaj === 2 ? 0.9 : 0.35, C(rodzaj === 2 ? (sn ? "#cfd8d0" : "#3f6a35") : (sn ? "#e6e2dc" : "#a39888")));
   }
-  void mury;
   if (murGeo.length) grupa.add(siatkaZKolorami(murGeo, murKol, !lek));
   const ogr = geoOgr.siatkaMesh(); if (ogr) grupa.add(ogr);
   // ——— POI: wieże ciśnień, kominy, maszty, wiatraki, kapliczki, ławki, latarnie, przystanki, place zabaw ———
@@ -276,8 +275,10 @@ export function zbudujOtoczenieOsm(d: OtoczenieOsm, strefa: StrefaStadionu, o: O
     if (pt.k === 0) dodajI("wieza_cisnien", pt.x, pt.z, h * 6, 0.85 + h * 0.3, C(wybierz(["#d8d4cc", "#c9b8a0", "#a8563e", "#e8e4da"], h)));
     else if (pt.k === 1) murek(pg, pk, [[pt.x - 1.2, pt.z], [pt.x + 1.2, pt.z]], 30 + h * 25, 2.4, C(h < 0.6 ? "#9a4a36" : "#a8a8a0"));
     else if (pt.k === 2) { murek(pg, pk, [[pt.x - 0.4, pt.z], [pt.x + 0.4, pt.z]], 35 + h * 20, 0.8, C("#c9ccd0")); }
-    else if (pt.k === 3) { murek(pg, pk, [[pt.x - 1.2, pt.z], [pt.x + 1.2, pt.z]], 70, 2.4, C("#eef0f2")); murek(pg, pk, [[pt.x - 1.5, pt.z - 2], [pt.x + 1.5, pt.z - 2]], 3, 4.5, C("#eef0f2"), 68.5);
-      for (let i = 0; i < 3; i++) { const a = h * 6 + (i * Math.PI * 2) / 3, bx2 = pt.x + Math.cos(a) * 14, by2 = 70 + Math.sin(a) * 14; murek(pg, pk, [[pt.x, pt.z - 4.4], [pt.x + 0.01, pt.z - 4.4]], 0.01, 1, C("#eef0f2")); void bx2; void by2; } }
+    else if (pt.k === 3) { // turbina wiatrowa: wieża, gondola, trzy łopaty (statyczne)
+      murek(pg, pk, [[pt.x - 1.1, pt.z], [pt.x + 1.1, pt.z]], 80, 2.2, C("#eef0f2")); murek(pg, pk, [[pt.x - 1.4, pt.z], [pt.x + 1.4, pt.z]], 3, 5, C("#eef0f2"), 79);
+      for (let i = 0; i < 3; i++) { const a = h * 6 + (i * Math.PI * 2) / 3, dx = Math.cos(a), dy = Math.sin(a);
+        pos3(pg, pk, [pt.x + dx * 1.5, 81 + dy * 1.5, pt.z - 2.6], [pt.x + dx * 38, 81 + dy * 38, pt.z - 2.6], [pt.x + dx * 36 - dy * 1.6, 81 + dy * 36 + dx * 1.6, pt.z - 2.6], C("#f4f5f6")); } }
     else if (pt.k === 4) dodajI("kapliczka", pt.x, pt.z, h * 6);
     else if (pt.k === 5) dodajI("lawka_park", pt.x, pt.z, h * 6);
     else if (pt.k === 8) dodajI("latarnia", pt.x, pt.z, h * 6);
@@ -320,6 +321,8 @@ export function zbudujOtoczenieOsm(d: OtoczenieOsm, strefa: StrefaStadionu, o: O
   return grupa;
 }
 
+/** Pojedynczy trójkąt (dwustronny materiał) do zbiorczej siatki. */
+function pos3(pos: number[], kol: number[], a: number[], b: number[], c: number[], k: THREE.Color) { pos.push(...a, ...b, ...c); for (let j = 0; j < 3; j++) kol.push(k.r, k.g, k.b); }
 /** Murek / żywopłot / komin: prostopadłościany wzdłuż łamanej (szer. `gr`, wys. `h`, od `y0`). */
 function murek(pos: number[], kol: number[], p: P2[], h: number, gr: number, k: THREE.Color, y0 = 0) {
   for (let i = 0; i < p.length - 1; i++) {

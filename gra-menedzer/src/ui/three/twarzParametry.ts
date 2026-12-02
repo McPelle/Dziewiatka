@@ -296,7 +296,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien,
     brwiGrub, brwiLuk, brwiKat, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
-    odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28, // kucyk/kok widoczny z boku mimika, ziarno: (h % 9973) / 9973,
+    odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
   };
 }
 
@@ -306,7 +306,7 @@ function fryzura3d(f: number, lysina: number, zakola: number, R: () => number): 
   switch (f) {
     // krótkie męskie fryzury wyglądają lepiej malowane (karty proxy dają „hełm”); geometria dla dłuższych i objętościowych
     case 4: return "afro01"; case 6: return "ponytail01";
-    case 10: return "long01"; case 11: case 15: return "ponytail01"; case 12: return "toigo_blunt_bob"; case 16: return "toigo_curled_under_bob"; case 13: return "culturalibre_hair_05"; case 14: return "afro01";
+    case 10: return "long01"; case 11: case 15: return "ponytail01"; case 12: return "toigo_blunt_bob"; case 16: return "toigo_curled_under_bob"; case 13: return "short03"; case 14: return "afro01";
     default: void R; return null;
   }
 }
