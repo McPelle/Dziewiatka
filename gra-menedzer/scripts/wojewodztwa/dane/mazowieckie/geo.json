@@ -590,5 +590,93 @@
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat sochaczewski",
   "niejednoznaczne": false
+ },
+ "6597": {
+  "miasto": "Sanniki",
+  "lat": 52.3309,
+  "lon": 19.8669,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat gostyniński",
+  "niejednoznaczne": false
+ },
+ "558": {
+  "miasto": "Łukomie",
+  "lat": 52.9207,
+  "lon": 19.7235,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sierpecki",
+  "niejednoznaczne": true
+ },
+ "556": {
+  "miasto": "Bielsk",
+  "lat": 52.6713,
+  "lon": 19.8049,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "731": {
+  "miasto": "Cieszewo",
+  "lat": 52.6846,
+  "lon": 19.9669,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "734": {
+  "miasto": "Wyszogród",
+  "lat": 52.3884,
+  "lon": 20.1913,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "730": {
+  "miasto": "Nowe Proboszczewice",
+  "lat": 52.6565,
+  "lon": 19.6976,
+  "zrodlo": "obiekt",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "698": {
+  "miasto": "Promna",
+  "lat": 51.6806,
+  "lon": 20.9604,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat białobrzeski",
+  "niejednoznaczne": false
+ },
+ "517": {
+  "miasto": "Szydłowiec",
+  "lat": 51.2239,
+  "lon": 20.8575,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szydłowiecki",
+  "niejednoznaczne": true
+ },
+ "515": {
+  "miasto": "Grójec",
+  "lat": 51.8655,
+  "lon": 20.8675,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grójecki",
+  "niejednoznaczne": true
+ },
+ "724": {
+  "miasto": "Kozienice",
+  "lat": 51.585,
+  "lon": 21.5499,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kozienicki",
+  "niejednoznaczne": false
+ },
+ "570": {
+  "miasto": "Warka",
+  "lat": 51.7851,
+  "lon": 21.1834,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grójecki",
+  "niejednoznaczne": false
  }
 }

@@ -15,6 +15,8 @@
   "concordiapiotrkowtrybunalski",
   "ekolog-wojslawice",
   "ekologwojslawice",
+  "espn-belchatow",
+  "espnbelchatow",
   "gks-belchatow",
   "gks-ksawerow",
   "gksbelchatow",
@@ -33,11 +35,16 @@
   "kskutno",
   "kslodz",
   "ksrozyca",
+  "kswolakrzysztoporska",
   "kutno",
+  "lechia-tomaszow-mazowiecki",
+  "lechiatomaszowmazowiecki",
   "lks-lodz",
   "lks-rozyca",
+  "lks-wola-krzysztoporska",
   "lkslodz",
   "lksrozyca",
+  "lkswolakrzysztoporska",
   "lodz",
   "lodzka-akademia-futbolu",
   "lodzkaakademiafutbolu",
@@ -64,6 +71,8 @@
   "rosa-rosanow",
   "rosarosanow",
   "rozyca",
+  "skalnik-sulejow",
+  "skalniksulejow",
   "smslodz",
   "sokol-aleksandrow-lodzki",
   "sokolaleksandrowlodzki",
@@ -71,14 +80,21 @@
   "stal-niewiadow",
   "stalglowno",
   "stalniewiadow",
+  "switkamiensk",
+  "szczerbiec-wolborz",
+  "szczerbiecwolborz",
   "teofilek-lodz",
   "teofileklodz",
   "termy-ner-poddebice",
   "termynerpoddebice",
+  "tomaszowmazowiecki",
+  "wlokniarz-moszczenica",
   "wlokniarz-pabianice",
   "wlokniarz-zgierz",
+  "wlokniarzmoszczenica",
   "wlokniarzpabianice",
   "wlokniarzzgierz",
+  "wolakrzysztoporska",
   "zawisza-rzgow",
   "zawiszarzgow",
   "zjednoczeni-strykow",
@@ -208,5 +224,53 @@
  "orkan buczek": [
   "22796",
   "nerpoddebice"
+ ],
+ "astoria szczercow": [
+  "1697",
+  "switkamiensk"
+ ],
+ "swit kamiensk": [
+  "10440",
+  "switkamiensk"
+ ],
+ "guks gorzkowice": [
+  "5036",
+  "switkamiensk"
+ ],
+ "luks gomunice": [
+  "3032",
+  "switkamiensk"
+ ],
+ "grabka grabica": [
+  "9536",
+  "switkamiensk"
+ ],
+ "rks radomsko": [
+  "9881",
+  "switkamiensk"
+ ],
+ "motor bujniczki": [
+  "24456",
+  "switkamiensk"
+ ],
+ "vis gidle": [
+  "32834",
+  "switkamiensk"
+ ],
+ "start niechcice": [
+  "10436",
+  "switkamiensk"
+ ],
+ "zapal krzetow": [
+  "3036",
+  "switkamiensk"
+ ],
+ "czarni rozprza": [
+  "3023",
+  "switkamiensk"
+ ],
+ "piast gmina lgota wielka": [
+  "37602",
+  "switkamiensk"
  ]
 }

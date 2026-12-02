@@ -1478,5 +1478,85 @@
   "zrodlo": "nazwa klubu",
   "powiat": "powiat czarnkowsko-trzcianecki",
   "niejednoznaczne": false
+ },
+ "9166": {
+  "miasto": "Rogoźno",
+  "lat": 52.7523,
+  "lon": 16.9936,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": false
+ },
+ "3729": {
+  "miasto": "Wieleń",
+  "lat": 52.8943,
+  "lon": 16.1713,
+  "zrodlo": "obiekt",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": true
+ },
+ "3636": {
+  "miasto": "Pęckowo",
+  "lat": 52.661,
+  "lon": 16.4834,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": true
+ },
+ "3853": {
+  "miasto": "Słopanowo",
+  "lat": 52.6845,
+  "lon": 16.5332,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3617": {
+  "miasto": "Puszczykowo",
+  "lat": 52.2884,
+  "lon": 16.8596,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": true
+ },
+ "3828": {
+  "miasto": "Buk",
+  "lat": 52.3574,
+  "lon": 16.5167,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3692": {
+  "miasto": "Rokietnica",
+  "lat": 52.5103,
+  "lon": 16.7421,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3579": {
+  "miasto": "Pniewy",
+  "lat": 52.509,
+  "lon": 16.2566,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "8770": {
+  "miasto": "Komorniki",
+  "lat": 52.336,
+  "lon": 16.8081,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": true
+ },
+ "8769": {
+  "miasto": "Przeźmierowo",
+  "lat": 52.4261,
+  "lon": 16.7874,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
  }
 }
