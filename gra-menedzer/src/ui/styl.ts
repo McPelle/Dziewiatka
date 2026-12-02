@@ -48,12 +48,17 @@ export const G = {
   ciemny: "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)",
 };
 import { TLO_PION, TLO_POZIOM } from "./zasoby/tloMenu";
-/** Tło ekranów: render stadionu z Blendera pod przyciemniającym gradientem (web); dopasowane do orientacji ekranu. */
-const tloObraz = () => {
-  if (!W || typeof window === "undefined") return G.tlo;
-  const poz = window.innerWidth > window.innerHeight; const u = poz ? TLO_POZIOM : TLO_PION;
-  return u ? `linear-gradient(180deg, rgba(5,8,14,0.25) 0%, rgba(5,8,14,0.62) 40%, rgba(5,8,14,0.86) 100%), url(${u})` : G.tlo;
-};
+/** Tło ekranów: render stadionu z Blendera pod przyciemniającym gradientem (web). Obraz zależny od orientacji wybiera
+ *  media query w CSS (zmienna --dz-tlo) — po obróceniu telefonu tło zmienia się bez przeładowania. Bez background-attachment:
+ *  „fixed” (iOS Safari je ignoruje) — tło jest przypięte do kontenera ekranu, który sam się nie przewija, więc wszędzie wygląda tak samo. */
+const warstwaTla = (u: string) => `linear-gradient(180deg, rgba(5,8,14,0.25) 0%, rgba(5,8,14,0.62) 40%, rgba(5,8,14,0.86) 100%), url(${u})`;
+if (W && typeof document !== "undefined" && !document.getElementById("dz-tlo")) {
+  const el = document.createElement("style"); el.id = "dz-tlo";
+  const pion = TLO_PION || TLO_POZIOM, poziom = TLO_POZIOM || TLO_PION;
+  el.textContent = pion ? `:root{--dz-tlo:${warstwaTla(pion)}}@media (orientation: landscape){:root{--dz-tlo:${warstwaTla(poziom)}}}` : "";
+  document.head.appendChild(el);
+}
+const tloObraz = () => (W ? `var(--dz-tlo, ${G.tlo})` : G.tlo);
 const cienKarty = "0 14px 28px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.35)";
 const cienPrzycisku = "0 5px 0 #9c6a07, 0 12px 20px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(0,0,0,0.18)";
 const cienMalego = "0 3px 0 rgba(0,0,0,0.45), 0 6px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)";
@@ -65,7 +70,7 @@ export const ikona3D = web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba
 export const pasek3D = web({ boxShadow: "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)" });
 
 export const st = StyleSheet.create({
-  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloObraz(), backgroundSize: "cover", backgroundPosition: "center top", backgroundAttachment: "fixed" }) },
+  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloObraz(), backgroundSize: "cover", backgroundPosition: "center top" }) },
   karta: { backgroundColor: K.karta, borderRadius: 16, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: G.karta, boxShadow: cienKarty }) }, // bez backdrop-filter: dziesiątki rozmytych kart dławią przewijanie na iPhonie
   tytul: { color: K.tekst, fontSize: 21, fontWeight: "800", letterSpacing: -0.3, fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 6px rgba(0,0,0,0.5)" }) },
   naglowek: { color: "#dce8f5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.8, textTransform: "uppercase", marginBottom: 10, fontFamily: CZCIONKA, borderLeftWidth: 3, borderLeftColor: "#1ee68f", paddingLeft: 8, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },

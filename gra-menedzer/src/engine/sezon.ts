@@ -1,4 +1,4 @@
-import { dwumecz, opisWyniku, rozstrzygnij } from "./rozstrzygniecie";
+import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
@@ -1211,7 +1211,7 @@ export function zagrajKolejke(s: StanGry) {
   if (s.kolejka >= ileKolejek(s)) {
     s.koniecSezonu = true;
     wiadomosc(s, "Koniec sezonu w Twojej lidze! Zobacz tabelę i przejdź do nowego sezonu.");
-    { const l = mojaLiga(s); const t = tabelaLigi(s, l); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; const pz = s.kluby[s.mojKlub].poziom; const w = rozliczWyzwanie(s, m > t.length - strefyTabeli(s, pz, t.length).spadek && pz < s.ligi.length); // SIL-040: faktyczna strefa spadku wg regulaminu if (w) wiadomosc(s, w); }
+    { const l = mojaLiga(s); const t = tabelaLigi(s, l); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; const pz = s.kluby[s.mojKlub].poziom; const w = rozliczWyzwanie(s, m > t.length - strefyTabeli(s, pz, t.length).spadek && pz < s.ligi.length); /* SIL-040: faktyczna strefa spadku wg regulaminu */ if (w) wiadomosc(s, w); }
     przygotujBarazeGracza(s); // Twoje baraże (jeśli jesteś w strefie) — do rozegrania przed zakończeniem sezonu
   } else {
     przygotujKolejke(s);
@@ -2298,7 +2298,7 @@ function nowySezonWlasciwy(s: StanGry) {
         wiadomosc(s, `⚖ ${k.nazwa} przesunięty do ${dopKlubu(s.ligi[i + 1].nazwa)} — przepis PZPN: dwa zespoły klubu nie mogą grać w jednej klasie.`);
         // zwolnione miejsce zajmuje najwyżej sklasyfikowana drużyna ligi niżej, która nie awansowała (liga trzyma rozmiar)
         if (!klasaZmienna(s.ligi[i].nazwa)) {
-          const nast = (tabele[i + 1] ?? []).find((x) => x !== id && nowe[i + 1].includes(x) && x !== s.mojKlub && !(s.kluby[x]?.rezerwaDla && (s.kluby[s.kluby[x].rezerwaDla!]?.poziom ?? 99) <= i + 1));
+          const nast = (tabele[i + 1] ?? []).find((x) => x !== id && nowe[i + 1].includes(x) && !wychodza.includes(x) && !s.kluby[x]?.wycofany && x !== s.mojKlub && /* SIL-044 */ !(s.kluby[x]?.rezerwaDla && (s.kluby[s.kluby[x].rezerwaDla!]?.poziom ?? 99) <= i + 1));
           if (nast) { nowe[i + 1] = nowe[i + 1].filter((x) => x !== nast); nowe[i] = [...nowe[i], nast]; s.kluby[nast].poziom = i + 1; s.kluby[nast].renoma = Math.min(1, s.kluby[nast].renoma + 0.05); }
         }
       }
@@ -2316,7 +2316,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const pucharWynik = s.puchar?.zdobywcaGlowny === s.mojKlub || s.puchar?.zdobywcaGlowny === mojaNazwa ? "glowny" : s.puchar?.zdobywcaRegion === s.mojKlub || s.puchar?.zdobywcaRegion === mojaNazwa ? "region" : undefined;
   const moiLaury: string[] = [];
   const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury };
-  s.historia.push(wpisHist);
+  if (!s.zwolniony) s.historia.push(wpisHist); // SIL-043: zwolniony trener nie dopisuje sezonu klubu do swojej historii
   { const tw = trenerOtwarty(s); if (tw) { if (mojeMiejsce === 1) tw.tytuly++; if (nowyPoziom < mojPoziom) tw.awanse++; if (nowyPoziom > mojPoziom) tw.spadki++; } }
   // Dotacja samorządu po awansie: miasto/gmina świętuje sukces jednorazowym zastrzykiem do budżetu (realne w PL).
   if (wynik === "awans" || wynik === "mistrz") {
@@ -2334,10 +2334,10 @@ function nowySezonWlasciwy(s: StanGry) {
   const ligaMoja = s.ligi[mojPoziom - 1];
   const liczbaD = tabele[mojPoziom - 1].length;
   const nagroda = Math.round((NAGRODA_LIGA[mojPoziom - 1] * (liczbaD - mojeMiejsce + 1)) / liczbaD / 100) * 100;
-  s.kluby[s.mojKlub].kasa += nagroda;
-  wiadomosc(s, `Nagroda za ${mojeMiejsce}. miejsce w ${stara}: ${zl(nagroda)}.`);
-  // Realizacja celu zarządu = premia finansowa i zaufanie.
-  {
+  s.kluby[s.mojKlub].kasa += nagroda; // nagroda należy się klubowi także po zwolnieniu trenera
+  if (!s.zwolniony) wiadomosc(s, `Nagroda za ${mojeMiejsce}. miejsce w ${stara}: ${zl(nagroda)}.`);
+  // Realizacja celu zarządu = premia finansowa i zaufanie (SIL-043: tylko dla trenera, który dalej prowadzi klub).
+  if (!s.zwolniony) {
     const n = liczbaD;
     const awans = nowyPoziom < mojPoziom, spadek = nowyPoziom > mojPoziom;
     let stan: "przekroczony" | "spelniony" | "niespelniony";
@@ -2352,7 +2352,7 @@ function nowySezonWlasciwy(s: StanGry) {
       : `✅ Cel zarządu „${s.cel}" ${stan === "przekroczony" ? "PRZEKROCZONY" : "zrealizowany"}! Premia ${zl(premia)}.`);
   }
   // Wieloletni cel zarządu — ocena po sezonie (zanim s.sezon wzrośnie). Wpływa tylko na kasę/zaufanie/komunikaty.
-  if (s.celDlugo) {
+  if (s.celDlugo && !s.zwolniony) {
     const cd = s.celDlugo;
     const teraz = s.kluby[s.mojKlub].poziom;
     const osiag = cd.typ === "awans" ? teraz < cd.startPoziom
@@ -4289,7 +4289,9 @@ export function przygotujBarazeGracza(s: StanGry) {
   const polowa = Math.floor(pula.length / 2);
   for (let i = 0; i < polowa; i++) mecze.push({ runda: pula.length > 2 ? "Półfinał baraży" : "Finał baraży", dom: pula[i], gosc: pula[pula.length - 1 - i] });
   s.barazeGracza = { sezon: s.sezon, kontekst, nazwa, mecze, dogrywka: dogrywkaWBarazu(s, kontekst === "awans" ? p - 1 : p) };
+  if (pula.length > 2 && pula.length % 2 === 1) s.barazeGracza.wolnyLos = pula[polowa]; // SIL-041: nieparzysta pula — środkowa drużyna z wolnym losem do finału
   for (const m of mecze) if (m.dom !== s.mojKlub && m.gosc !== s.mojKlub) rozegrajBarazAI(s, m);
+  if (s.barazeGracza.wolnyLos === s.mojKlub) utworzFinalBarazy(s, s.barazeGracza); // gracz z wolnym losem — od razu finał
   const moj = mecze.find((m) => m.dom === s.mojKlub || m.gosc === s.mojKlub)!;
   wiadomosc(s, `⚔️ ${nazwa}! ${moj.runda}: ${s.kluby[moj.dom].nazwa} — ${s.kluby[moj.gosc].nazwa} (${moj.dom === s.mojKlub ? "u siebie" : "na wyjeździe"}). Jeden mecz, przy remisie ${s.barazeGracza.dogrywka ? "dogrywka i rzuty karne" : "od razu rzuty karne (regulamin ZPN)"}. Zagraj na żywo z pulpitu albo zasymuluj.`);
 }
@@ -4351,9 +4353,14 @@ export function zapiszBaraz(s: StanGry, gd: number, gg: number, dogrywka: boolea
   wiadomosc(s, `${wygral ? "🎉" : "💔"} ${m.runda}: ${s.kluby[m.dom].nazwa} ${m.wynik} ${s.kluby[m.gosc].nazwa}${wygral ? (m.runda === "Finał baraży" ? (b.kontekst === "awans" ? " — AWANS!" : " — UTRZYMANIE!") : " — gracie dalej!") : (b.kontekst === "awans" ? " — koniec marzeń o awansie." : " — spadek.")}`);
   // runda zakończona → finał (zwycięzcy w kolejności par; gospodarzem lepiej rozstawiony)
   const runda = b.mecze.filter((x) => x.runda === m.runda);
-  if (m.runda === "Półfinał baraży" && runda.every((x) => x.zwyc)) {
+  if (m.runda === "Półfinał baraży") utworzFinalBarazy(s, b);
+}
+/** Finał baraży po półfinałach (zwycięzcy + ewentualny wolny los); gospodarz — drużyna wyżej w tabeli. */
+function utworzFinalBarazy(s: StanGry, b: NonNullable<StanGry["barazeGracza"]>) {
+  const runda = b.mecze.filter((x) => x.runda === "Półfinał baraży");
+  if (runda.every((x) => x.zwyc)) {
     const tabM = tabelaLigi(s, s.ligi[s.kluby[s.mojKlub].poziom - 1]).map((w) => w.klubId);
-    const zw = runda.map((x) => x.zwyc!).sort((a, b) => tabM.indexOf(a) - tabM.indexOf(b)); // gospodarz finału: wyżej w tabeli
+    const zw = [...runda.map((x) => x.zwyc!), ...(b.wolnyLos ? [b.wolnyLos] : [])].sort((a, b) => tabM.indexOf(a) - tabM.indexOf(b)); // gospodarz finału: wyżej w tabeli
     if (zw.length >= 2 && !b.mecze.some((x) => x.runda === "Finał baraży")) {
       const fin = { runda: "Finał baraży", dom: zw[0], gosc: zw[1] } as { runda: string; dom: string; gosc: string; wynik?: string; zwyc?: string };
       b.mecze.push(fin);
@@ -4370,6 +4377,10 @@ function zapiszBarazPZPN(s: StanGry, b: NonNullable<StanGry["barazeGracza"]>, m:
   if (m.noga === 1) { wiadomosc(s, `⚽ ${b.nazwa} — 1. mecz: ${N(m.dom)} ${m.wynik} ${N(m.gosc)}. Rozstrzygnięcie w rewanżu.`); return; }
   if (m.noga === 2) {
     const n1 = b.mecze.find((x) => x.noga === 1)!; const sd = gd + (n1.gg ?? 0), sg = gg + (n1.gd ?? 0);
+    if (sd === sg && !karne) { // SIL-042: remis w dwumeczu bez podanej serii — rzuty karne (bramki na wyjeździe nie decydują)
+      const sk = seriaKarnych(silaKlubu(s, m.dom), silaKlubu(s, m.gosc)); karne = [sk.d.filter(Boolean).length, sk.g.filter(Boolean).length];
+      m.wynik = opisWyniku(gd, gg, dogrywka, karne);
+    }
     m.zwyc = karne ? (karne[0] > karne[1] ? m.dom : m.gosc) : sd > sg ? m.dom : m.gosc;
     const wygral = m.zwyc === moj;
     wiadomosc(s, `${wygral ? "🎉" : "💔"} Rewanż: ${N(m.dom)} ${m.wynik} ${N(m.gosc)} — dwumecz ${sd}:${sg}${karne ? " (karne)" : ""}. ${wygral ? (b.rola === "II" ? "UTRZYMANIE w II lidze!" : "AWANS do II ligi!") : (b.rola === "II" ? "Spadek do III ligi." : "Koniec marzeń o II lidze.")}`);

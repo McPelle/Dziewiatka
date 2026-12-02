@@ -25,7 +25,8 @@ export function seriaKarnych(silaD = 50, silaG = 50): { d: boolean[]; g: boolean
     d.push(Math.random() < pD); if (suma(d) > suma(g) + (5 - g.length) || suma(g) > suma(d) + (5 - d.length)) break;
     g.push(Math.random() < pG); if (suma(d) > suma(g) + (5 - g.length) || suma(g) > suma(d) + (5 - d.length)) break;
   }
-  while (suma(d) === suma(g)) { d.push(Math.random() < pD); g.push(Math.random() < pG); if (d.length > 30) break; }
+  while (suma(d) === suma(g) && d.length < 200) { d.push(Math.random() < pD); g.push(Math.random() < pG); }
+  if (suma(d) === suma(g)) { d.push(true); g.push(false); } // SIL-062: zabezpieczenie — seria zawsze kończy się decydującym strzałem (wynik spójny ze zwycięzcą)
   return { d, g, zwyciezca: suma(d) > suma(g) ? "dom" : "gosc" };
 }
 

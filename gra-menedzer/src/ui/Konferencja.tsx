@@ -68,8 +68,8 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                   </View>
                 </Pressable>
               ))}
-              <Pressable style={{ marginTop: 14, alignItems: "center" }} onPress={() => { zamilknij(); odpowiedz(-1); }}>
-                <Text style={[st.maly, { color: K.czerwony }]}>Odmów dalszych odpowiedzi (media i zarząd będą niezadowoleni)</Text>
+              <Pressable style={[st.przyciskMaly, { marginTop: 14, minHeight: 44, alignItems: "center", justifyContent: "center", borderColor: K.czerwony }]} onPress={() => { zamilknij(); odpowiedz(-1); }}>
+                <Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Odmów dalszych odpowiedzi (media i zarząd będą niezadowoleni)</Text>
               </Pressable>
             </ScrollView>
           )}

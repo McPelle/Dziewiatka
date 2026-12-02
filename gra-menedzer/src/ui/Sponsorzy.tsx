@@ -84,13 +84,14 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 {otwarty === typ && (
                   <View style={{ marginTop: 6, backgroundColor: K.karta, borderRadius: 8, padding: 6 }}>
                     {sp ? <Text style={[st.maly, { color: K.akcent, marginBottom: 4 }]}>⚠ Trwa umowa z {sp.nazwa} — nowa oferta oznacza karę {zl(kara)}.</Text> : null}
+                    {oferty.length === 0 && <Text style={st.maly}>Brak ofert w tej kategorii — spróbuj ponownie po kolejnej kolejce (lepsze wyniki i frekwencja przyciągają sponsorów).</Text>}
                     {oferty.map((o, i) => (
                       <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, gap: 6 }]}>
                         <View style={[st.wiersz, { gap: 6, flex: 1 }]}>
                           <LogoMarki nazwa={o.nazwa} rozmiar={20} />
                           <Text style={st.maly}>{o.nazwa} — {zl(o.wartosc)}/sezon, {o.sezonDo - s.sezon + 1} sez. (do {o.sezonDo}){o.premia ? ` · premia ${zl(o.premia.kwota)} za ${({ awans: "awans", podium: "podium", utrzymanie: "utrzymanie", puchar: "puchar" } as const)[o.premia.cel]}` : ""}</Text>
                         </View>
-                        <Pressable style={st.przyciskMaly} onPress={() => podpisz(o)}>
+                        <Pressable style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center", marginBottom: 0 }]} onPress={() => podpisz(o)}>
                           <Text style={st.przyciskMalyTekst}>Podpisz</Text>
                         </Pressable>
                       </View>

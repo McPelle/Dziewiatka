@@ -137,6 +137,7 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
           </View>
         </View>
       ))}
+      {pelno && sklad.length > 0 && <Text style={[st.maly, { marginTop: 6, color: K.akcent }]}>Kadra pierwszej drużyny pełna ({s.kluby[s.mojKlub].zawodnicy.length}/26) — zwolnij miejsce (sprzedaż, wypożyczenie, rozwiązanie umowy), żeby powołać juniora.</Text>}
 
       {(() => {
         const zSt = sklad.filter((z) => z.jun && z.jun.sezon === s.sezon && z.jun.kat === kat && z.jun.m > 0)
