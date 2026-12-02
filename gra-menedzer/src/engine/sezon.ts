@@ -1343,12 +1343,27 @@ function treningMn(freq: number): number {
 // Przychody z praw TV/transmisji na sezon wg szczebla (tylko ligi profesjonalne; niżej amatorzy bez TV).
 const PRAWA_TV = [15_000_000, 3_000_000, 800_000, 250_000, 0, 0, 0, 0, 0, 0, 0, 0];
 
+// Prawa TV Ekstraklasy wg zasad podziału ESA (rozliczenie 2025/26: pula ok. 301 mln zł — 50% po równo, 33,5% za miejsce w tabeli, 14% ranking historyczny).
+const PULA_TV_ESA = 301_000_000;
+function tvEkstraklasy(s: StanGry): Map<string, number> {
+  const liga = s.ligi[0]; const out = new Map<string, number>(); if (!liga) return out;
+  const n = liga.kluby.length || 18; const tab = tabelaLigi(s, liga);
+  const sumR = liga.kluby.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;
+  const sumM = (n * (n + 1)) / 2;
+  for (const id of liga.kluby) {
+    const msc = Math.max(1, tab.findIndex((w) => w.klubId === id) + 1 || n);
+    out.set(id, PULA_TV_ESA * 0.5 / n + PULA_TV_ESA * 0.335 * (n + 1 - msc) / sumM + PULA_TV_ESA * 0.14 * Math.max(0.05, s.kluby[id]?.renoma ?? 0.5) / sumR);
+  }
+  return out;
+}
+
 function tydzien(s: StanGry) {
+  const tvE = tvEkstraklasy(s);
   for (const k of Object.values(s.kluby)) {
     if ((k.pozaPiramida || k.pozaLiga || k.wycofany) && k.id !== s.mojKlub) continue; // poza symulowanymi ligami: bez wpływów i kosztów (nie rośnie im kasa w nieskończoność)
     const kolejek = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
     k.kasa += SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) / kolejek;
-    k.kasa += (PRAWA_TV[k.poziom - 1] ?? 0) / kolejek; // przychody z praw TV/transmisji (wyższe ligi)
+    k.kasa += (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek; // prawa TV (Ekstraklasa wg podziału ESA, niżej ryczałt)
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
     for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (!z) continue; k.kasa -= zaMecz && z.kontraktTyp === "amator" && !s.taktyka.sklad.includes(id) ? Math.round(z.pensja * 0.3) : z.pensja; }
@@ -2629,12 +2644,12 @@ function nowySezonWlasciwy(s: StanGry) {
   dojrzewanieTalentow(s); // obserwowane talenty starzeją się i rozwijają
   juniorzyNowySezon(s);   // juniorzy U-21 starzeją się; absolwenci awansują albo odchodzą
   for (const k of Object.values(s.kluby)) k.seria = 0; // nowy sezon — passa od zera
-  // Pro Junior System PZPN: premia za ogrywanie młodzieżowców (Ekstraklasa/I liga — program zastąpił nakaz w Ekstraklasie).
+  // Młodzieżowiec 2.0 (uchwała PZPN z 19.05.2025): nagrody za minuty młodzieżowców zamiast nakazu w Ekstraklasie.
   { const mk = s.kluby[s.mojKlub]; const wyst = s.mlodziezoweWystepy ?? 0;
     if (mk && mk.poziom <= 2 && wyst > 0) {
       const bonus = Math.round(wyst * (mk.poziom === 1 ? 40000 : 12000) / 1000) * 1000;
       mk.kasa += bonus;
-      wiadomosc(s, `⚽ Pro Junior System PZPN: za ogrywanie młodzieżowców (U-21) w ${wyst} kolejkach klub dostał ${zl(bonus)} premii.`);
+      wiadomosc(s, `⚽ Młodzieżowiec 2.0 (PZPN): za ogrywanie młodzieżowców (U-21) w ${wyst} kolejkach klub dostał ${zl(bonus)} premii.`);
     } }
   s.mlodziezoweWystepy = 0; // licznik młodzieżowca od nowa
   s.miesiacSnapshot = {};    // Zawodnik Miesiąca liczony od nowa
@@ -3769,7 +3784,7 @@ export function ffpStan(s: StanGry) {
   const place = k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0) * kolejek;
   // przychody jak w Finansach: sponsor ligi + umowy sponsorskie + prawa TV + bilety (co drugi mecz u siebie)
   const bilety = (WIDZOWIE[k.poziom - 1] * (0.6 + k.renoma * 0.8) * BILET[k.poziom - 1]) / 2 * kolejek;
-  const przychod = SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) + przychodSponsorow(s) + (PRAWA_TV[k.poziom - 1] ?? 0) + bilety;
+  const przychod = SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) + przychodSponsorow(s) + (k.poziom === 1 ? (tvEkstraklasy(s).get(k.id) ?? PRAWA_TV[0]) : (PRAWA_TV[k.poziom - 1] ?? 0)) + bilety;
   const ratio = przychod > 0 ? place / przychod : 99;
   return { place, przychod, ratio, przekroczony: ratio > 1.3 };
 }
