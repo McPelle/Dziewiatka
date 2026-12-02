@@ -130,7 +130,7 @@ void main(){ vRest = aRest; vUv = uv; vN = normalize(mat3(modelMatrix) * normal)
 const FS_SKORA = /* glsl */ `
 uniform sampler2D tA, tB;
 uniform vec3 uSkora, uWlosy, uOpaska;
-uniform float uWiek, uSiwizna, uRum, uOpal, uPiegi, uPlamy, uZmarszczki, uWory, uZiarno, uCien, uMakijaz;
+uniform float uWiek, uSiwizna, uRum, uOpal, uPiegi, uPlamy, uZmarszczki, uWory, uZiarno, uCien, uMakijaz, uObciecie;
 uniform vec4 uFr;   // fryzura, dlugosc, gestosc, boki
 uniform vec4 uLin;  // linia, zakola, lysina, opaska
 uniform vec4 uZar;  // styl zarostu, dlugosc, cien po goleniu, -
@@ -153,6 +153,7 @@ float linia(float az){
 void main(){
   vec3 p = vRest; float ax = abs(p.x);
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  if (vRest.y < uObciecie) discard; // tryb bez tła: tylko głowa z szyją
   if (!gl_FrontFacing) { gl_FragColor = vec4(tonuj(vec3(0.05, 0.015, 0.012)), 1.0); return; }
   vec4 ta = texture2D(tA, vUv), tb = texture2D(tB, vUv);
   // ——— skóra ———
@@ -317,13 +318,13 @@ varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying 
 void main(){ vRest = aRest; vUv = uv; vD = aD; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
 `;
 const FS_WLOSY = /* glsl */ `
-uniform sampler2D tW; uniform vec3 uKol; uniform float uSiw, uZiarno;
+uniform sampler2D tW; uniform vec3 uKol; uniform float uSiw, uZiarno, uObciecie;
 varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD;
 ${GLSL_SZUM}
 ${GLSL_SWIATLO}
 void main(){
   vec4 t = texture2D(tW, vUv);
-  if (t.a < 0.06) discard;
+  if (t.a < 0.06 || vRest.y < uObciecie) discard;
   // pasma nie zasłaniają oczu: karty z przodu twarzy poniżej linii brwi są przycinane (miękko)
   float przodT = smoothstep(-0.035, -0.005, vRest.z) * smoothstep(0.075, 0.055, abs(vRest.x)) * smoothstep(0.034, 0.02, vRest.y);
   if (przodT > 0.5) discard;
@@ -385,7 +386,7 @@ export function materialSkory(): THREE.ShaderMaterial {
     uniforms: {
       tA: { value: texA }, tB: { value: texB }, uSkora: { value: new THREE.Color() }, uWlosy: { value: new THREE.Color() }, uOpaska: { value: new THREE.Color() },
       uWiek: { value: 25 }, uSiwizna: { value: 0 }, uRum: { value: 0.3 }, uOpal: { value: 0 }, uPiegi: { value: 0 }, uPlamy: { value: 0 }, uZmarszczki: { value: 0 },
-      uWory: { value: 0 }, uZiarno: { value: 0 }, uCien: { value: 0 }, uMakijaz: { value: 0 },
+      uWory: { value: 0 }, uZiarno: { value: 0 }, uCien: { value: 0 }, uMakijaz: { value: 0 }, uObciecie: { value: -1 },
       uFr: { value: new THREE.Vector4() }, uLin: { value: new THREE.Vector4() }, uZar: { value: new THREE.Vector4() }, uBrwi: { value: new THREE.Vector4() }, uBrwiPrz: { value: 0.01 },
       uPiep: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uBlizna: { value: new THREE.Vector4() },
       ...uniSwiatla(),
@@ -399,13 +400,13 @@ function zbuduj(): Silnik | null {
   try {
     const d = daneGlowy();
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = ROZMIAR_PORTRETU;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false, powerPreference: "low-power" });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false, powerPreference: "low-power" });
     renderer.setPixelRatio(1); renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zwolnijSilnik(); });
     const scena = new THREE.Scene();
     const tlo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VS_TLO, fragmentShader: FS_TLO, depthWrite: false, depthTest: false }));
-    tlo.frustumCulled = false; tlo.renderOrder = -1; scena.add(tlo);
+    tlo.frustumCulled = false; tlo.renderOrder = -1; tlo.name = "tlo"; scena.add(tlo);
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(d.base); const nor = new Float32Array(d.nV * 3);
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
@@ -430,7 +431,9 @@ function zbuduj(): Silnik | null {
     const kolczyki = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0019, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd8d8e0, metalness: 1, roughness: 0.25 })); m.visible = false; scena.add(m); return m; });
     const kamera = new THREE.PerspectiveCamera(17, 1, 0.1, 5);
     const matWlosy = new THREE.ShaderMaterial({ vertexShader: VS_WLOSY, fragmentShader: FS_WLOSY, side: THREE.DoubleSide, alphaToCoverage: true,
-      uniforms: { tW: { value: null }, uKol: { value: new THREE.Color() }, uSiw: { value: 0 }, uZiarno: { value: 0 }, ...uniSwiatla() } });
+      // kolor zastępowany (pokrycie robi alpha-to-coverage), alfa sumowana: na tle zostaje 1 (JPEG bez ciemnych obwódek), w trybie bez tła = alfa włosów
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
+      uniforms: { tW: { value: null }, uKol: { value: new THREE.Color() }, uSiw: { value: 0 }, uZiarno: { value: 0 }, uObciecie: { value: -1 }, ...uniSwiatla() } });
     silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa, fryzury: new Map(), matWlosy };
     return silnik;
   } catch { brakWebGL = true; return null; }
@@ -549,8 +552,17 @@ function renderuj(o: OsobaTwarzy): string | null {
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona
   const a = p.odchylenie, cel = new THREE.Vector3(0, -0.036, -0.04), odl = 1.04;
   s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
+  // tryb bez tła (zdjęcie drużyny): przezroczyste tło, obcięta szyja (bez gołych ramion), PNG/WebP z alfą
+  const bez = !!o.przezroczyste;
+  const tlo = s.scena.getObjectByName("tlo"); if (tlo) tlo.visible = !bez;
+  const ob = bez ? -0.142 : -1; s.matSkora.uniforms.uObciecie.value = ob; s.matWlosy.uniforms.uObciecie.value = bez ? -0.16 : -1;
+  s.renderer.setClearColor(0x000000, 0);
   s.renderer.render(s.scena, s.kamera);
-  try { return s.renderer.domElement.toDataURL("image/jpeg", 0.86); } catch { return null; }
+  try {
+    const c = s.renderer.domElement;
+    if (!bez) return c.toDataURL("image/jpeg", 0.86);
+    const w = c.toDataURL("image/webp", 0.86); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png");
+  } catch { return null; }
 }
 
 // ————————————————————————————— fryzury 3D —————————————————————————————

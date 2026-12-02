@@ -14,6 +14,8 @@ export interface OsobaTwarzy {
   wiek?: number;
   kraj?: string;
   rola?: RolaOsoby;
+  /** portret bez tła (przezroczysty, z obciętą szyją) — np. do zdjęcia drużyny */
+  przezroczyste?: boolean;
   /** płeć; brak → zawodnicy „M”, pozostali z imienia (plecZImienia) */
   plec?: "M" | "K";
   /** nastrój −1 (zły/smutny) … 0 … +1 (zadowolony) — mina na portrecie */
@@ -318,5 +320,5 @@ export function dnaTwarzy(o: OsobaTwarzy): number { return o.dna != null ? o.dna
 export function kluczPortretu(o: OsobaTwarzy): string {
   const n = o.nastroj ?? 0, nb = n > 0.35 ? 1 : n < -0.35 ? -1 : 0;
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
-  return `v${WERSJA}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+  return `v${WERSJA}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }
