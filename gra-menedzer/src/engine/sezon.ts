@@ -46,7 +46,7 @@ import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka } f
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
-import { koniecUmowy, CEL_PUCHARY, celCzolowki, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
+import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
 export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
@@ -1198,7 +1198,7 @@ export function zagrajKolejke(s: StanGry) {
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
   { // wędrująca oprawa z orłami — po stadionach scen kibicowskich (przez zgody)
-    const kand = Object.values(s.kluby).filter((k) => k.poziom <= 5 && !k.rezerwaDla); // wszystkie kluby od Ekstraklasy do IV ligi
+    const kand = Object.values(s.kluby).filter((k) => k.poziom <= 5 && !k.rezerwaDla && !k.pozaPiramida && !k.pozaLiga && !k.wycofany); // SIL-085 // wszystkie kluby od Ekstraklasy do IV ligi
     const t = wedrownaOprawaTydzien(s, kand, (a) => kand.filter((b) => b.id !== a.id && !!zgodaKibicow(s, a, b)));
     if (t && (s.wedrujacaOprawa?.trasa.slice(-2).includes(s.kluby[s.mojKlub].nazwa) || s.wedrujacaOprawa?.trasa.length === 1 || Math.random() < 0.25)) wiadomosc(s, t);
   }
@@ -2086,7 +2086,7 @@ function nowySezonWlasciwy(s: StanGry) {
   // Premie sponsorskie za cele sezonu (klauzule umów): awans, podium, utrzymanie, sukces w pucharze.
   {
     const n = tabele[mojPoziom - 1].length; const z = strefyTabeli(s, mojPoziom, n);
-    const puchar = !!s.puchar && (s.puchar.faza === "zdobyty" || (s.puchar.runda ?? 0) >= 3);
+    const puchar = !!s.puchar && (s.puchar.faza === "zdobyty" || s.puchar.faza === "kwalifikacja" || (s.puchar.sciezka ?? []).filter((x) => x.awans).length >= 3); // SIL-083: sukces = trofeum albo 3 wygrane rundy (nie surowy indeks rundy)
     for (const sp of aktywniSponsorzy(s)) {
       if (!sp.premia) continue;
       const ok = sp.premia.cel === "awans" ? mojeMiejsce <= Math.max(1, z.awans) : sp.premia.cel === "podium" ? mojeMiejsce <= 3 : sp.premia.cel === "utrzymanie" ? mojeMiejsce <= n - z.spadek : puchar;
@@ -2601,6 +2601,7 @@ function nowySezonWlasciwy(s: StanGry) {
     }
   }
 
+  const chronieni = chronieniZawodnicy(s); // SIL-087
   rozliczPremieKontraktowe(s); // SIL-034: premie za ostatnią kolejkę sezonu, zanim statystyki się wyzerują
   // starzenie, rozwój, emerytury
   for (const k of Object.values(s.kluby)) {
@@ -2679,7 +2680,7 @@ function nowySezonWlasciwy(s: StanGry) {
         nadajNumerNowemu(s, k, z);
       }
     }
-    if (k.id !== s.mojKlub) odswiezAI(s, k.id);
+    if (k.id !== s.mojKlub) odswiezAI(s, k.id, chronieni);
     for (const id of k.zawodnicy) {
       const z = s.zawodnicy[id];
       z.pensja = Math.max(z.pensja * 0.9, pensjaDla(z.umiej, k.poziom));
@@ -2812,7 +2813,7 @@ function nowySezonWlasciwy(s: StanGry) {
 }
 
 /** AI: wymienia najsłabszych na zawodników z poziomu ligi, trzyma kadrę 18–22. */
-function odswiezAI(s: StanGry, klubId: string) {
+function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   const k = s.kluby[klubId];
   const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).sort((a, b) => a.umiej - b.umiej);
   const usun = zs.slice(0, Math.max(0, zs.length - 18) + 3);
@@ -2820,7 +2821,7 @@ function odswiezAI(s: StanGry, klubId: string) {
     k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
     z.klubId = null;
-    if (z.wiek < 33) s.wolni.push(z.id);
+    if (z.wiek < 33 || chron?.has(z.id)) s.wolni.push(z.id); // SIL-087: obserwowani/negocjowani zostają w świecie
     else delete s.zawodnicy[z.id];
   }
   // dopilnuj pozycji: min 2 BR, 5 OBR, 5 POM, 3 NAP
@@ -2956,6 +2957,7 @@ export function pensjaPoTransferze(s: StanGry, zawodnikId: string) {
 /** Wygasanie kontraktów na starcie sezonu: kluby AI przedłużają większość, część puszczają za darmo (Bosman).
  * Twoi zawodnicy, którym nie przedłużyłeś umowy, odchodzą za darmo. */
 function wygasanieKontraktow(s: StanGry) {
+  const chron = chronieniZawodnicy(s);
   for (const k of Object.values(s.kluby)) {
     for (const id of [...k.zawodnicy]) {
       const z = s.zawodnicy[id];
@@ -2983,7 +2985,7 @@ function wygasanieKontraktow(s: StanGry) {
         zapiszTransfer(s, z, k.nazwa, undefined, "koniec");
         z.klubId = null;
         z.kontraktDo = s.sezon;
-        if (z.wiek < 33) s.wolni.push(id);
+        if (z.wiek < 33 || chron.has(id)) s.wolni.push(id); // SIL-087
         else delete s.zawodnicy[id];
       }
     }

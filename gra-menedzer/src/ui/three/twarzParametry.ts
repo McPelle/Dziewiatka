@@ -3,11 +3,14 @@
 // i modeli w scenach 3D (twarzModelu.ts) — ta sama osoba wygląda tak samo na portrecie i na boisku.
 // Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
 import { CECHY_REALNYCH, type CechyRealne } from "../../data/cechyRealnych";
-
-export type RolaOsoby = "zawodnik" | "junior" | "trener" | "sztab" | "sedzia" | "prezes" | "kibic" | "ochrona" | "policja";
+import { haszDna, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
+export type { RolaOsoby } from "../../engine/dna";
 
 export interface OsobaTwarzy {
-  seed: string; // imię+nazwisko (lub inny stały identyfikator)
+  /** DNA wyglądu (engine/dna.ts) — główne źródło unikalności. Brak → DNA z napisu seed. */
+  dna?: number;
+  /** imię i nazwisko — tylko do mapy cech realnych osób (i zastępczo jako klucz, gdy brak DNA) */
+  seed: string;
   wiek?: number;
   kraj?: string;
   rola?: RolaOsoby;
@@ -136,14 +139,17 @@ const WERSJA = 3;
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
-  const seed = o.seed || "?";
+  const dna = dnaTwarzy(o);
+  const seed = "dna:" + dna;
   const h = hash32(seed), R = losowe(h), R2 = losowe(hash32(seed + "#2")), R3 = losowe(hash32(seed + "#3"));
   const g = (r: () => number) => (r() + r() + r()) / 3; // ~normalny, 0..1
-  const znane: CechyRealne | undefined = CECHY_REALNYCH[normNazwy(seed)];
+  const znane: CechyRealne | undefined = o.seed ? CECHY_REALNYCH[normNazwy(o.seed)] : undefined;
   const kraj = o.kraj || "Polska";
   const rola: RolaOsoby = o.rola ?? ((o.wiek ?? 25) < 19 ? "junior" : "zawodnik");
   const wiek = clamp(o.wiek ?? (18 + (h % 20)), 14, 85);
-  const gracz = rola === "zawodnik" || rola === "junior";
+  const gracz = rola === "zawodnik" || rola === "junior" || rola === "bramkarz";
+  const prof: ProfilWygladu = profilWygladu(dna, rola);
+  const D = prof.detale;
   // ——— karnacja ———
   let sk: number;
   if (znane?.skora != null) sk = clamp(znane.skora, 0, 7);
@@ -167,9 +173,14 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   skora = odc < 0.3 ? [skora[0] * 1.02, skora[1] * 0.985, skora[2] * 0.97] : odc > 0.75 ? [skora[0] * 0.985, skora[1] * 1.0, skora[2] * 0.95] : skora;
   // ——— morfy tożsamości ———
   const morfy: Record<string, number> = {};
-  for (const [n, a, b] of MORFY_TOZSAMOSCI) { const t = g(R); morfy[n] = a + (b - a) * (a < 0 ? t : R() * R() * 1.4) ; morfy[n] = clamp(morfy[n], a, b); }
+  // 32 parametry kształtu z profilu DNA (0..1, ~normalne) → pierwsze 32 morfy; pozostałe z generatora DNA
+  MORFY_TOZSAMOSCI.forEach(([n, a, b], i) => {
+    const t = i < prof.twarz.length ? prof.twarz[i] : g(R);
+    const tt = clamp(0.5 + (t - 0.5) * 1.9, 0, 1); // profil ma wąski rozkład (średnia z 3) — rozciągnięcie
+    morfy[n] = a < 0 ? a + (b - a) * tt : b * Math.max(0, tt - 0.45) / 0.55;
+  });
   // budowa ciała / tusza zależy od wieku i roli
-  const tusza0 = (R() - 0.5) * 0.8 + (rola === "prezes" || rola === "kibic" ? 0.5 : rola === "trener" || rola === "sztab" || rola === "sedzia" || rola === "policja" ? 0.2 : 0) ;
+  const tusza0 = (R() - 0.5) * 0.8 + (rola === "prezes" || rola === "kibic" ? 0.5 : rola === "trener" || rola === "sztab" || rola === "sedzia" || rola === "policjant" || rola === "steward" ? 0.2 : 0) + (prof.postura.budowa - 1) * 1.5;
   const tuszaWiek = Math.max(0, wiek - 30) / 30 * (0.3 + R() * 0.7) * (gracz ? 0.3 : 1);
   morfy.waga = clamp(tusza0 + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza0 * 1.5, 0, 1) * (gracz ? 1 : 0.6);
   morfy.tusza = clamp(morfy.tusza + morfy.waga * 0.4, -0.5, 1.1);
@@ -177,11 +188,11 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   morfy.stary = clamp((wiek - 28) / 45, 0, 1) * 1.1;
   morfy.afryka = afr; morfy.azja = azjata;
   // ——— blizny, smaczki ———
-  const blizna = R3() < (gracz ? 0.12 : 0.08) ? 1 + Math.floor(R3() * 4) : 0;
+  const blizna = D.nosLamany ? 3 : D.blizna > 0 ? [1, 2, 4][Math.floor(D.blizna * 3) % 3] : 0;
   if (blizna === 3) { morfy.nos_garb = clamp(morfy.nos_garb + 0.5, -1, 1.2); morfy.nos_luk = clamp(morfy.nos_luk + 0.4, -1, 1); }
   const jasna = 1 - ss(1.5, 3.5, sk);
-  const piegi = jasna * (R3() < 0.22 ? 0.3 + R3() * 0.7 : 0) * (1 - ss(40, 65, wiek) * 0.5);
-  const pieprzyki = Math.floor(R3() * R3() * 7);
+  const piegi = jasna * (D.piegi > 0 ? 0.3 + D.piegi * 0.7 : 0) * (1 - ss(40, 65, wiek) * 0.5);
+  const pieprzyki = D.pieprzyki + (R3() < 0.3 ? Math.floor(R3() * 3) : 0);
   const plamy = ss(48, 75, wiek) * (0.4 + R3() * 0.6) * (0.5 + jasna * 0.5);
   const genyZmarszczek = 0.6 + R3() * 0.8 - ciemna * 0.25;
   const zmarszczki = clamp(ss(24, 70, wiek) * genyZmarszczek * (1 + clamp(opalenizna, 0, 1) * 0.4), 0, 1.4);
@@ -199,7 +210,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const startSiwizny = 30 + R2() * 25 - (R2() < 0.15 ? 8 : 0);
   const siwizna = clamp((wiek - startSiwizny) / (18 + R2() * 20), 0, 1);
   // genetyka łysienia (ok. połowa mężczyzn łysieje w jakimś stopniu do 50 r.ż.)
-  const geny = R2();
+  const geny = D.lysienieGen;
   const startLys = 20 + geny * 45;
   const postep = clamp((wiek - startLys) / 22, 0, 1);
   let zakola = clamp(postep * (0.5 + R2() * 0.6) + (R2() < 0.3 ? 0.15 : 0) * ss(18, 30, wiek), 0, 1);
@@ -211,7 +222,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const Rf = losowe(hash32(seed + "#f" + (R2() < 0.6 ? 0 : epoka)));
   let fryzura: number;
   const stylZapisany = o.cechy?.stylWlosow;
-  const fr = Rf();
+  const fr = (R2() < 0.6 ? (D.fryzura + 0.5) / 12 : Rf());
   if (ciemna > 0.5) fryzura = fr < 0.35 ? 1 : fr < 0.55 ? 3 : fr < 0.72 ? 4 : fr < 0.86 ? 5 : fr < 0.94 ? 2 : 0;
   else fryzura = fr < 0.3 ? 0 : fr < 0.52 ? 2 : fr < 0.66 ? 1 : fr < 0.74 ? 3 : fr < 0.88 ? 7 : fr < 0.93 ? 4 : 6;
   if (stylZapisany != null && Number.isFinite(stylZapisany) && !znane) fryzura = [0, 1, 2, 3, 4, 7, 2, 1][Math.abs(Math.floor(stylZapisany)) % 8];
@@ -229,10 +240,11 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   if (wiek < 17) zarost = 0;
   else if (znane?.zarost != null) zarost = [0, 1, 2, 3][clamp(Math.round(znane.zarost), 0, 3)];
   else if (zapis != null && Number.isFinite(zapis)) zarost = [0, 1, 2, 5][Math.abs(Math.floor(zapis)) % 4];
+  else if (R3() < 0.7) zarost = [0, 1, 1, 2, 3, [4, 5, 6][Math.floor(zr * 3)]][D.zarost % 6];
   else zarost = zr < 0.34 ? 0 : zr < 0.62 ? 1 : zr < 0.76 ? 2 : zr < 0.83 ? 3 : zr < 0.9 ? 4 : zr < 0.96 ? 5 : 6;
   if (azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
   if (wiek < 20 && zarost >= 2) zarost = 1;
-  if (rola === "sedzia" || rola === "policja") zarost = zarost >= 3 ? 1 : zarost;
+  if (rola === "sedzia" || rola === "policjant") zarost = zarost >= 3 ? 1 : zarost;
   const zarostDl = clamp(0.3 + R3() * 0.7, 0, 1) * ss(16, 24, wiek);
   const zarostCien = jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
   // ——— brwi ———
@@ -240,16 +252,16 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * 0.2, 0.4, 1), brwiPrzerwa = 0.006 + R3() * 0.01;
   // ——— dodatki ———
   const Ro = losowe(hash32(seed + "#o"));
-  const okulary = !gracz && wiek >= 30 && Ro() < (wiek > 50 ? 0.42 : 0.22) ? 1 + Math.floor(Ro() * 3) : 0;
+  const okulary = !gracz && (D.okulary || (wiek > 55 && Ro() < 0.25)) && wiek >= 26 ? 1 + Math.floor(Ro() * 3) : 0;
   const kolOk: [number, number, number] = okulary === 1 ? [0.55, 0.52, 0.48] : Ro() < 0.5 ? [0.06, 0.05, 0.05] : [0.25, 0.14, 0.08];
-  const kolczyk = gracz && wiek < 32 && Ro() < 0.09 ? (Ro() < 0.6 ? 1 : 2) : 0;
-  const opaska = gracz && wiek < 34 && (fryzura === 5 || fryzura === 6 || fryzura === 7 || fryzura === 4) && Ro() < 0.4 ? 1 : 0;
+  const kolczyk = gracz && wiek < 34 && D.kolczyk ? (Ro() < 0.6 ? 1 : 2) : 0;
+  const opaska = gracz && wiek < 34 && (D.opaska || ((fryzura === 5 || fryzura === 6 || fryzura === 7 || fryzura === 4) && Ro() < 0.3)) ? 1 : 0;
   const KOL_OP: [number, number, number][] = [[0.92, 0.92, 0.92], [0.06, 0.06, 0.07], [0.75, 0.08, 0.1], [0.1, 0.2, 0.6]];
   // ——— mimika ———
-  const Rm = losowe(hash32(seed + "#m"));
+  const Rm = losowe(hash32(seed + "#m")); const Pm = prof.mimika;
   const mimika: StylMimiki = {
-    intensywnosc: 0.5 + Rm() * 0.8, asymetria: Rm() * 2 - 1, neutralBrwi: (Rm() - 0.42) * 0.7 + (rola === "trener" || rola === "sedzia" ? 0.1 : 0),
-    neutralUsta: (Rm() - 0.5) * 0.6, mruganie: 8 + Rm() * 18, zebyUsmiech: Rm(),
+    intensywnosc: Pm.intensywnosc, asymetria: clamp(Pm.asymetria * 2.8, -1, 1), neutralBrwi: clamp(-Pm.brwi * 0.6 - Pm.neutralna * 0.25 + (rola === "trener" || rola === "sedzia" ? 0.1 : 0), -0.3, 0.45),
+    neutralUsta: clamp(Pm.neutralna * 0.5, -0.3, 0.3), mruganie: Pm.mruganie * 60, zebyUsmiech: Rm(),
   };
   const nastroj = clamp(o.nastroj ?? 0, -1, 1);
   const em: EmocjaTwarzy = nastroj >= 0 ? { radosc: nastroj * 0.75 } : { smutek: -nastroj * 0.45, zlosc: -nastroj * 0.25 * (mimika.neutralBrwi > 0 ? 1 : 0.3) };
@@ -262,9 +274,12 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   };
 }
 
+/** DNA osoby do twarzy: zapisane DNA, a gdy brak — hasz napisu (np. imię i nazwisko). */
+export function dnaTwarzy(o: OsobaTwarzy): number { return o.dna != null ? o.dna >>> 0 : haszDna("nazwa:" + (o.seed || "?")); }
+
 /** Klucz pamięci podręcznej portretu (zmienia się, gdy zmieni się wiek lub nastrój w 3 przedziałach). */
 export function kluczPortretu(o: OsobaTwarzy): string {
   const n = o.nastroj ?? 0, nb = n > 0.35 ? 1 : n < -0.35 ? -1 : 0;
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
-  return `v${WERSJA}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+  return `v${WERSJA}|${dnaTwarzy(o)}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }

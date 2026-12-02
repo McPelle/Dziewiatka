@@ -31,18 +31,20 @@ export function zapiszNaKurs(s: StanGry): string | null {
   klub.kasa -= k.koszt; s.kursLicencji = { cel, pozostalo: k.tygodnie };
   return null;
 }
+/** Jeden tydzień kursu licencyjnego (i egzamin na końcu). SIL-084: wołane co kolejkę i co 7 dni okresu przygotowawczego. */
+export function tydzienKursu(s: StanGry): string | null {
+  const kurs = s.kursLicencji; if (!kurs) return null;
+  kurs.pozostalo--;
+  if (kurs.pozostalo <= 0) {
+    if (Math.random() < 0.88) { s.trenerLicencja = kurs.cel; s.trenerLicencjaOd = s.sezon; s.kursLicencji = undefined; return `🎓 Egzamin zdany! Masz licencję trenerską UEFA ${kurs.cel}.`; }
+    kurs.pozostalo = 4; return `📝 Egzamin na UEFA ${kurs.cel} niezdany — poprawka za 4 tygodnie.`;
+  }
+  return null;
+}
 /** Tydzień: postęp kursu, egzamin; ostrzeżenia / kary za brak wymaganej licencji. */
 export function tydzienLicencji(s: StanGry): string | null {
   const klub = s.kluby[s.mojKlub]; if (!klub) return null;
-  const kurs = s.kursLicencji;
-  if (kurs) {
-    kurs.pozostalo--;
-    if (kurs.pozostalo <= 0) {
-      if (Math.random() < 0.88) { s.trenerLicencja = kurs.cel; s.trenerLicencjaOd = s.sezon; s.kursLicencji = undefined; return `🎓 Egzamin zdany! Masz licencję trenerską UEFA ${kurs.cel}.`; }
-      kurs.pozostalo = 4; return `📝 Egzamin na UEFA ${kurs.cel} niezdany — poprawka za 4 tygodnie.`;
-    }
-    return null;
-  }
+  if (s.kursLicencji) return tydzienKursu(s);
   const wym = wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa), ma = (s.trenerLicencja ?? "C") as Licencja;
   // Ważność licencji: 3 lata, przedłużenie po doszkalaniu (konferencja szkoleniowa) — po wygaśnięciu jak brak licencji
   const od = (s.trenerLicencjaOd ??= s.sezon);

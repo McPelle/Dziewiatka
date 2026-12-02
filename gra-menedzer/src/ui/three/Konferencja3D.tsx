@@ -79,7 +79,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     // ścianka sponsorska
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.6), new THREE.MeshStandardMaterial({ map: scianka(klub, sponsorzy, () => {}), roughness: 0.6 }));
     sc.position.set(0, 2.2, -3.0); scena.add(sc);
-    const trener = stworzPostac({ osoba: "trener-moj", koszulka: "#1d2536", dodatek: "#e8e8e8", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
+    const trener = stworzPostac({ rola: "trener", osoba: "trener-moj", koszulka: "#1d2536", dodatek: "#e8e8e8", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
     const rzecznik = stworzPostac({ koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
     const mdl = !!trener.rig && !!rzecznik.rig;
     for (const q of [trener, rzecznik]) if (q.rig) q.g.scale.multiplyScalar(1 / q.g.scale.y); // skala 1: przedramiona dokładnie na blacie

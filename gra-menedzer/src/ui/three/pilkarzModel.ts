@@ -82,6 +82,9 @@ export interface Rig {
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
 export const haszOsoby = (klucz: string): number => haszDna(klucz);
+/** DNA trenera gracza (StanGry.trenerDna) — zapamiętywane przez sceny ze stanem gry, używane przez sceny bez niego. */
+let dnaTreneraGracza: number | undefined;
+export function ustawDnaTrenera(dna: number | undefined) { if (dna != null) dnaTreneraGracza = dna; }
 /** Postura i mechanika ruchu osoby: ciągłe parametry z hasza (praktycznie żadne dwie osoby nie są takie same). Zakresy dobrane tak, by nie wykręcać ciał. */
 export interface StylOsoby {
   wz: number; bud: number; nogi: number; tulowY: number; barki: number; tusza: number; glowa: number; rece: number; // proporcje
@@ -256,6 +259,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   if (!zrodlo) return null;
   const g = new THREE.Group();
   const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen);
+  if (o.dna == null && o.osoba === "trener-moj" && dnaTreneraGracza != null) o = { ...o, dna: dnaTreneraGracza }; // sceny bez stanu gry (konferencja, rozmowa)
   const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola);
   const lekka = !!o.lekka;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;

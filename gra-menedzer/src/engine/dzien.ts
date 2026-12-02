@@ -19,6 +19,7 @@ import { czekaNaCiebie, przetworzNegocjacje } from "./transfery";
 import { meczPucharuGracza } from "./puchar";
 import { mnoznikSesji } from "./treningLive";
 import type { StanGry, Zawodnik } from "./types";
+import { tydzienKursu } from "./licencje";
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "odprawa" | "mecz" | "wolne";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
@@ -130,6 +131,7 @@ export function dalejDzien(s: StanGry): boolean {
   const pol = Math.ceil(ileKolejek(s) / 2);
   if (!s.okres && s.kolejka === pol && (s.dzien ?? 0) === 0 && s.zimaSezon !== s.sezon) { s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima"); }
   if (s.okres) {
+    if (s.kursLicencji && (s.licznikDni ?? 0) % 7 === 0) { const t = tydzienKursu(s); if (t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } // SIL-084: kurs trwa też w przerwie
     const dzO = dataOkresu(s);
     const r = dzienOkresu(s);
     if (r) zapiszRaport(s, { idx: 0, nazwa: nazwaDnia(dzO), data: dzO, typ: "wolne", tytul: r.tytul, ikona: r.ikona }, r.wpisy);

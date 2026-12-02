@@ -1,0 +1,590 @@
+// Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt twarzy,
+// wiek, pochodzenie, mimika), skóra barwiona w shaderze (karnacja, rumieniec, zmarszczki, piegi, pieprzyki, blizny),
+// włosy/zarost/brwi malowane proceduralnie na podstawie położenia spoczynkowego (fryzury, zakola, łysina, siwienie).
+// Jeden współdzielony WebGLRenderer (offscreen, 256 px) tylko na portrety; kolejka renderów (kilka na klatkę),
+// pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
+import * as THREE from "three";
+import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
+import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+
+export type { OsobaTwarzy } from "./twarzParametry";
+export const ROZMIAR_PORTRETU = 256;
+
+// ————————————————————————————— siatka —————————————————————————————
+export interface GlowaDane {
+  nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array; grupy: [number, number][];
+  morfy: Map<string, { i: Uint16Array; d: Float32Array }>; kanon: Uint32Array; nBaza: Float32Array;
+  oczy: [number[], number[]]; plat: [number, number]; // indeksy wierzchołków oczu (L, P), płatki uszu (L, P)
+}
+let dane: GlowaDane | null = null;
+
+function b64(s: string): Uint8Array { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+
+/** Dekoduje binarkę głowy (pozycje int16, UV uint16, indeksy, rzadkie morfy int8). */
+export function daneGlowy(): GlowaDane {
+  if (dane) return dane;
+  const M = GLOWA_META as { nV: number; R: number; nT: number[]; morfy: { n: string; c: number; s: number }[] };
+  const u8 = b64(GLOWA_BIN); const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let o = 0; const nV = M.nV;
+  const base = new Float32Array(nV * 3); for (let i = 0; i < nV * 3; i++) { base[i] = dv.getInt16(o, true) / 32767 * M.R; o += 2; }
+  const uv = new Float32Array(nV * 2); for (let i = 0; i < nV * 2; i++) { uv[i] = dv.getUint16(o, true) / 65535; o += 2; }
+  const nI = M.nT.reduce((a, b) => a + b, 0) * 3; const idx = new Uint16Array(nI); for (let i = 0; i < nI; i++) { idx[i] = dv.getUint16(o, true); o += 2; }
+  const grupy: [number, number][] = []; let st = 0; for (const t of M.nT) { grupy.push([st, t * 3]); st += t * 3; }
+  const ind: Uint16Array[] = []; for (const m of M.morfy) { const a = new Uint16Array(m.c); for (let j = 0; j < m.c; j++) { a[j] = dv.getUint16(o, true); o += 2; } ind.push(a); }
+  const morfy = new Map<string, { i: Uint16Array; d: Float32Array }>();
+  M.morfy.forEach((m, k) => { const d = new Float32Array(m.c * 3); for (let j = 0; j < m.c * 3; j++) { d[j] = dv.getInt8(o) * m.s; o += 1; } morfy.set(m.n, { i: ind[k], d }); });
+  // spawanie normalnych przez szwy UV (te same pozycje → jedna normalna)
+  const kanon = new Uint32Array(nV); const mapa = new Map<string, number>();
+  for (let i = 0; i < nV; i++) { const k = `${base[i * 3].toFixed(5)},${base[i * 3 + 1].toFixed(5)},${base[i * 3 + 2].toFixed(5)}`; const j = mapa.get(k); if (j == null) { mapa.set(k, i); kanon[i] = i; } else kanon[i] = j; }
+  const oczy: [number[], number[]] = [[], []]; const s1 = new Set<number>();
+  for (let t = grupy[1][0]; t < grupy[1][0] + grupy[1][1]; t++) s1.add(idx[t]);
+  for (const v of s1) (base[v * 3] > 0 ? oczy[0] : oczy[1]).push(v);
+  const najbl = (x: number, y: number, z: number) => { let b = 0, bd = 1e9; for (let t = 0; t < grupy[0][1]; t++) { const v = idx[t]; const d = (base[v * 3] - x) ** 2 + (base[v * 3 + 1] - y) ** 2 + (base[v * 3 + 2] - z) ** 2; if (d < bd) { bd = d; b = v; } } return b; };
+  const plat: [number, number] = [najbl(0.079, -0.045, -0.07), najbl(-0.079, -0.045, -0.07)];
+  dane = { nV, base, uv, idx, grupy, morfy, kanon, nBaza: new Float32Array(0), oczy, plat };
+  dane.nBaza = normalne(base, idx, kanon, new Float32Array(nV * 3), grupy[0][1]);
+  return dane;
+}
+
+function normalne(p: Float32Array, idx: Uint16Array, kanon: Uint32Array, n: Float32Array, nIdx = idx.length): Float32Array {
+  n.fill(0);
+  for (let t = 0; t < nIdx; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const v of [idx[t], idx[t + 1], idx[t + 2]]) { const k = kanon[v] * 3; n[k] += nx; n[k + 1] += ny; n[k + 2] += nz; }
+  }
+  for (let i = 0; i < kanon.length; i++) {
+    const k = kanon[i] * 3; const l = Math.hypot(n[k], n[k + 1], n[k + 2]) || 1;
+    if (k === i * 3) { n[k] /= l; n[k + 1] /= l; n[k + 2] /= l; }
+  }
+  for (let i = 0; i < kanon.length; i++) { const k = kanon[i] * 3; if (k !== i * 3) { n[i * 3] = n[k]; n[i * 3 + 1] = n[k + 1]; n[i * 3 + 2] = n[k + 2]; } }
+  return n;
+}
+
+// ——— pola na skórze głowy (wspólne z shaderem) ———
+const C = [0, 0.012, -0.072];
+const WEZLY = [[0, 29], [25, 28], [45, 23], [58, 12], [66, -8], [72, -26], [110, -24], [150, -40], [180, -46]];
+const st = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function liniaWlosow(azDeg: number, p: ParametryTwarzy): number {
+  let h = WEZLY[WEZLY.length - 1][1];
+  for (let i = 1; i < WEZLY.length; i++) if (azDeg <= WEZLY[i][0]) { const [a0, h0] = WEZLY[i - 1], [a1, h1] = WEZLY[i]; h = h0 + (h1 - h0) * (azDeg - a0) / (a1 - a0); break; }
+  const przod = 1 - st(40, 75, azDeg);
+  return h * Math.PI / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
+}
+/** Maska włosów w wierzchołku (bez szumu) — do objętości fryzury. */
+function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy): number {
+  const qx = x - C[0], qy = y - C[1], qz = z - C[2]; const r = Math.hypot(qx, qy, qz);
+  const el = Math.asin(qy / r), az = Math.abs(Math.atan2(qx, qz)) * 180 / Math.PI;
+  let m = st(-0.03, 0.03, el - liniaWlosow(az, p));
+  const ex = (Math.abs(x) - 0.0753) / 0.017, ey = (y + 0.0192) / 0.032, ez = (z + 0.0801) / 0.024; m *= st(1.0, 1.4, Math.hypot(ex, ey, ez));
+  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - 0.1, p.lysina + 0.08, d); }
+  return m * st(-0.11, -0.085, y);
+}
+function maskaBrody(x: number, y: number, z: number): number {
+  const ax = Math.abs(x);
+  const gora = -0.058 + 0.038 * st(0.03, 0.068, ax) - y;
+  const dol = y + 0.135 + Math.max(0, -0.03 - z) * 0.15;
+  const tyl = z + 0.068;
+  return st(0, 0.006, Math.min(gora, dol, tyl));
+}
+
+// ————————————————————————————— shadery —————————————————————————————
+const GLSL_SZUM = /* glsl */ `
+float h13(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float szum(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h13(i), h13(i + vec3(1,0,0)), f.x), mix(h13(i + vec3(0,1,0)), h13(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h13(i + vec3(0,0,1)), h13(i + vec3(1,0,1)), f.x), mix(h13(i + vec3(0,1,1)), h13(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ return szum(p) * 0.5 + szum(p * 2.03) * 0.3 + szum(p * 4.1) * 0.2; }
+`;
+const GLSL_SWIATLO = /* glsl */ `
+uniform vec3 uKlucz, uWypel, uKontra, uKontra2;
+vec3 swiatloSkory(vec3 n, vec3 v, vec3 alb, float spec, float rough, float ao, float sss){
+  vec3 L[4]; L[0] = normalize(uKlucz); L[1] = normalize(uWypel); L[2] = normalize(uKontra); L[3] = normalize(uKontra2);
+  vec3 K[4]; K[0] = vec3(2.35, 2.12, 1.92); K[1] = vec3(0.42, 0.48, 0.58); K[2] = vec3(0.95, 1.0, 1.12); K[3] = vec3(0.55, 0.58, 0.65);
+  vec3 w = vec3(0.5, 0.24, 0.15) * sss;
+  vec3 dif = vec3(0.0), sp = vec3(0.0);
+  for (int i = 0; i < 4; i++) {
+    float d = dot(n, L[i]);
+    vec3 dd = clamp((vec3(d) + w) / (1.0 + w), 0.0, 1.0);
+    dif += dd * dd * K[i] * (i < 2 ? 1.0 : 0.55);
+    vec3 hv = normalize(L[i] + v); float nh = max(dot(n, hv), 0.0);
+    float e = mix(90.0, 12.0, rough);
+    float fr = 0.04 + 0.96 * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
+    sp += K[i] * pow(nh, e) * (e + 8.0) / 25.0 * fr * max(d, 0.0) * (i >= 2 ? 1.8 : 1.0);
+  }
+  vec3 amb = mix(vec3(0.16, 0.13, 0.12), vec3(0.3, 0.34, 0.4), n.y * 0.5 + 0.5) * ao;
+  float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.18;
+  return alb * (dif * ao + amb) + sp * spec + rim * vec3(0.55, 0.62, 0.75) * ao * spec * 2.0;
+}
+vec3 tonuj(vec3 c){ c *= 0.92; c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+`;
+
+const VS = /* glsl */ `
+attribute vec3 aRest;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
+void main(){ vRest = aRest; vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
+`;
+
+const FS_SKORA = /* glsl */ `
+uniform sampler2D tA, tB;
+uniform vec3 uSkora, uWlosy, uOpaska;
+uniform float uWiek, uSiwizna, uRum, uOpal, uPiegi, uPlamy, uZmarszczki, uWory, uZiarno, uCien;
+uniform vec4 uFr;   // fryzura, dlugosc, gestosc, boki
+uniform vec4 uLin;  // linia, zakola, lysina, opaska
+uniform vec4 uZar;  // styl zarostu, dlugosc, cien po goleniu, -
+uniform vec4 uBrwi; // grubosc, luk, kat, gestosc
+uniform float uBrwiPrz;
+uniform vec4 uPiep[6];
+uniform vec4 uBlizna;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
+${GLSL_SZUM}
+${GLSL_SWIATLO}
+float linia(float az){
+  float a = degrees(az); float h;
+  if (a < 25.0) h = mix(29.0, 28.0, a / 25.0); else if (a < 45.0) h = mix(28.0, 23.0, (a - 25.0) / 20.0);
+  else if (a < 58.0) h = mix(23.0, 12.0, (a - 45.0) / 13.0); else if (a < 66.0) h = mix(12.0, -8.0, (a - 58.0) / 8.0);
+  else if (a < 72.0) h = mix(-8.0, -26.0, (a - 66.0) / 6.0); else if (a < 110.0) h = mix(-26.0, -24.0, (a - 72.0) / 38.0);
+  else if (a < 150.0) h = mix(-24.0, -40.0, (a - 110.0) / 40.0); else h = mix(-40.0, -46.0, (a - 150.0) / 30.0);
+  float przod = 1.0 - smoothstep(40.0, 75.0, a);
+  return radians(h) + uLin.x * przod + uLin.y * 0.26 * exp(-pow((a - 40.0) / 16.0, 2.0)) + uLin.y * 0.05 * przod;
+}
+void main(){
+  vec3 p = vRest; float ax = abs(p.x);
+  vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  if (!gl_FrontFacing) { gl_FragColor = vec4(tonuj(vec3(0.05, 0.015, 0.012)), 1.0); return; }
+  vec4 ta = texture2D(tA, vUv), tb = texture2D(tB, vUv);
+  // ——— skóra ———
+  vec3 det = pow(ta.rgb * 2.0, vec3(2.2));
+  vec3 baza = pow(uSkora, vec3(2.2));
+  float ciem = smoothstep(0.35, 0.08, dot(baza, vec3(0.3, 0.55, 0.15)));
+  baza *= mix(vec3(1.0), vec3(0.86, 0.8, 0.72), clamp(uOpal, 0.0, 1.0)) * mix(vec3(1.0), vec3(1.08, 1.1, 1.12), clamp(-uOpal, 0.0, 1.0));
+  vec3 alb = baza * mix(det, vec3(dot(det, vec3(0.33))) * vec3(1.02, 0.99, 0.97), ciem * 0.55);
+  float wS = smoothstep(26.0, 45.0, uWiek) * (1.0 - smoothstep(50.0, 66.0, uWiek)), wO = smoothstep(45.0, 72.0, uWiek);
+  float starzenie = ((tb.r - 0.5) * wS + (tb.g - 0.5) * wO * 1.3) / 1.2 * 2.2 * (0.5 + uZmarszczki * 0.6);
+  alb *= exp(starzenie);
+  float twarz = smoothstep(-0.04, 0.0, p.z);
+  // rumieniec policzków, nosa i uszu
+  float pol = exp(-pow(length(vec2(ax - 0.04, p.y + 0.03)) / 0.022, 2.0)) * twarz;
+  float nos = exp(-pow(length(vec2(ax, p.y + 0.035)) / 0.013, 2.0));
+  alb *= mix(vec3(1.0), vec3(1.1, 0.9, 0.88), (pol * uRum + nos * uRum * 0.6) * (1.0 - ciem * 0.7));
+  // cienie pod oczami
+  float okoX = ax - 0.0293;
+  float podOk = exp(-pow(okoX / 0.016, 2.0) - pow((p.y + 0.014) / 0.007, 2.0)) * twarz;
+  alb *= mix(vec3(1.0), vec3(0.82, 0.76, 0.8), podOk * uWory * 0.7);
+  // linia rzęs / powieki
+  float dOk = length(vec2(okoX / 0.0148, (p.y - 0.0008) / 0.0068));
+  float rzesy = smoothstep(1.35, 1.02, dOk) * smoothstep(0.75, 0.98, dOk) * twarz;
+  float gornaPow = rzesy * smoothstep(-0.002, 0.003, p.y);
+  alb *= 1.0 - gornaPow * 0.72 - rzesy * 0.25;
+  float ao = 1.0 - smoothstep(1.6, 1.0, dOk) * 0.35 * twarz;
+  // zmarszczki proceduralne: czoło, kurze łapki, bruzdy nosowo-wargowe
+  float zm = uZmarszczki;
+  float czolo = smoothstep(0.03, 0.04, p.y) * smoothstep(0.075, 0.06, p.y) * smoothstep(0.055, 0.03, ax) * twarz;
+  float linieCz = pow(abs(sin((p.y + szum(p * 60.0) * 0.004) * 6.2832 / 0.0085)), 6.0);
+  float kurze = smoothstep(0.016, 0.0, abs(length(vec2(ax - 0.05, p.y)) - 0.009)) * pow(abs(sin(atan(p.y, ax - 0.05) * 7.0 + szum(p * 200.0))), 4.0) * smoothstep(0.044, 0.05, ax) * twarz;
+  vec2 b0 = vec2(0.018, -0.038), b1 = vec2(0.033, -0.078); vec2 pa = vec2(ax, p.y) - b0, ba = b1 - b0; float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  float bruzda = smoothstep(0.004, 0.0, length(pa - ba * hh)) * twarz;
+  alb *= 1.0 - (czolo * linieCz * 0.22 * smoothstep(0.3, 1.0, zm) + kurze * 0.25 * smoothstep(0.35, 1.0, zm) + bruzda * (0.1 + 0.25 * zm));
+  // piegi, przebarwienia, pieprzyki, blizna
+  float piegiR = smoothstep(0.0, 0.05, p.z + 0.02) * (exp(-pow(length(vec2(ax - 0.025, p.y + 0.025)) / 0.035, 2.0)) + 0.3);
+  float pg = smoothstep(0.62, 0.78, szum(p * 900.0 + uZiarno * 50.0)) * piegiR * uPiegi;
+  alb *= mix(vec3(1.0), vec3(0.72, 0.58, 0.46), pg * 0.7);
+  float pl = smoothstep(0.55, 0.8, fbm(p * 140.0 + uZiarno * 20.0)) * uPlamy * (smoothstep(0.02, 0.05, p.y) + smoothstep(0.03, 0.06, ax) * 0.5);
+  alb *= mix(vec3(1.0), vec3(0.8, 0.68, 0.55), pl * 0.6);
+  for (int i = 0; i < 6; i++) { vec4 m = uPiep[i]; if (m.w > 0.0) { float d = length(p - m.xyz); alb *= mix(vec3(1.0), vec3(0.4, 0.28, 0.22), smoothstep(m.w, m.w * 0.4, d) * 0.85); } }
+  if (uBlizna.w > 0.0) { vec2 q = vec2(p.x, p.y) - uBlizna.xy; float a = uBlizna.z; vec2 r = vec2(cos(a) * q.x + sin(a) * q.y, -sin(a) * q.x + cos(a) * q.y);
+    float bl = smoothstep(0.0011, 0.0003, abs(r.y)) * smoothstep(uBlizna.w, uBlizna.w * 0.7, abs(r.x)) * twarz; alb = mix(alb, alb * vec3(1.25, 1.05, 1.02), bl * 0.8); }
+  // ——— brwi ———
+  float u = (ax - 0.0075 - uBrwiPrz) / 0.046;
+  float yb = 0.0165 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwi.y) + uBrwi.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
+  float grub = (0.0032 + 0.0026 * uBrwi.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
+  float br = smoothstep(grub, grub * 0.45, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
+  float wlosBrwi = szum(vec3(p.x * 2600.0 - p.y * 900.0 * sign(p.x), p.y * 520.0, p.z * 300.0));
+  br *= smoothstep(0.2, 0.6, wlosBrwi + uBrwi.w * 0.45);
+  vec3 kWl = pow(uWlosy, vec3(2.2));
+  vec3 siwy = vec3(0.55, 0.54, 0.52);
+  vec3 kBrwi = mix(kWl * 0.75, siwy, uSiwizna * 0.45);
+  alb = mix(alb, kBrwi, br * 0.88);
+  // ——— zarost ———
+  float zs = uZar.x;
+  float gora = -0.058 + 0.038 * smoothstep(0.03, 0.068, ax) - p.y;
+  float dol = p.y + 0.135 + max(0.0, -0.03 - p.z) * 0.15;
+  float tyl = p.z + 0.068;
+  float poleB = min(min(gora, dol), tyl);
+  float szB = szum(p * 1400.0 + uZiarno);
+  float region = smoothstep(-0.002, 0.004, poleB + (szB - 0.5) * 0.006);
+  float usta = length(vec2(ax / 0.028, (p.y + 0.071) / (p.y > -0.071 ? 0.0085 : 0.0105)));
+  region *= smoothstep(1.0, 1.25, usta);
+  float wasy = smoothstep(0.03, 0.024, ax) * smoothstep(-0.066, -0.062, p.y) * smoothstep(-0.047, -0.052, p.y) * smoothstep(-0.005, 0.01, p.z);
+  float wasyK = smoothstep(0.036, 0.03, ax) * step(-0.095, p.y) * step(p.y, -0.05) * smoothstep(-0.01, 0.01, p.z);
+  float brodka = smoothstep(0.026, 0.019, ax) * smoothstep(-0.076, -0.082, p.y) * step(-0.14, p.y) * smoothstep(-0.05, -0.03, p.z);
+  float z = 0.0, gest = 0.0;
+  if (zs < 0.5) { z = 0.0; }
+  else if (zs < 1.5) { z = region; gest = 0.42; }
+  else if (zs < 2.5) { z = region; gest = 0.7 + 0.2 * uZar.y; }
+  else if (zs < 3.5) { z = region; gest = 0.95; }
+  else if (zs < 4.5) { z = max(brodka, wasy) * smoothstep(1.0, 1.15, usta); gest = 0.85; }
+  else if (zs < 5.5) { z = max(region * 0.45, wasyK * smoothstep(1.0, 1.12, usta)); gest = 0.8; }
+  else { z = wasy * smoothstep(1.0, 1.1, usta); gest = 0.85; }
+  float kropki = smoothstep(0.5 - gest * 0.45, 0.85 - gest * 0.3, szum(p * 2300.0 + 7.0));
+  float pokrycieZ = z * mix(kropki * gest, 1.0, smoothstep(0.75, 0.95, gest) * 0.85);
+  float cienGol = region * uZar.z * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
+  alb *= mix(vec3(1.0), vec3(0.84, 0.86, 0.88), cienGol * 0.55);
+  vec3 kZar = mix(kWl * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
+  alb = mix(alb, kZar, pokrycieZ * 0.92);
+  // ——— włosy na głowie ———
+  vec3 q = p - vec3(0.0, 0.012, -0.072); float r = length(q);
+  float el = asin(clamp(q.y / r, -1.0, 1.0)), az = abs(atan(q.x, q.z));
+  float fr = uFr.x, dl = uFr.y;
+  float nW = szum(p * vec3(700.0, 700.0, 160.0) + uZiarno * 13.0);
+  float pole = el - linia(az) + (nW - 0.5) * mix(0.05, 0.03, smoothstep(0.5, 2.0, dl));
+  float wl = smoothstep(-0.012, 0.012, pole);
+  wl *= smoothstep(1.0, 1.35, length(vec3((ax - 0.0753) / 0.017, (p.y + 0.0192) / 0.032, (p.z + 0.0801) / 0.024)));
+  if (uLin.z > 0.0) { float d = acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)); wl *= smoothstep(uLin.z - 0.1, uLin.z + 0.08, d + (nW - 0.5) * 0.12); }
+  wl *= smoothstep(-0.11, -0.085, p.y);
+  float bok = smoothstep(50.0, 75.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.4, el));
+  float gestW = mix(uFr.z, uFr.w * mix(0.55, 1.0, smoothstep(-0.45, 0.15, el)), bok);
+  if (fr > 2.5 && fr < 3.5) gestW *= 0.28;
+  float krotkie = 1.0 - smoothstep(0.3, 1.6, dl);
+  float wlKropki = smoothstep(0.35, 0.75, szum(p * 2600.0) + gestW * 0.5);
+  float pokrycie = wl * mix(1.0, wlKropki * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
+  // siwienie: skronie najpierw, potem całość
+  float siw = clamp(uSiwizna * (1.0 + bok * 0.9) - (1.0 - smoothstep(0.0, 0.5, uSiwizna)) * 0.1, 0.0, 1.0);
+  float pasma = szum(p * vec3(1800.0, 1800.0, 260.0) + vec3(az * 4.0));
+  if (fr > 3.5 && fr < 4.5) pasma = smoothstep(0.25, 0.75, szum(p * 420.0)) * 0.7 + szum(p * 1400.0) * 0.3;
+  if (fr > 4.5 && fr < 5.5) pasma = smoothstep(0.2, 0.9, abs(sin(az * 34.0 + szum(p * 90.0) * 3.0))) * 0.75 + szum(p * 900.0) * 0.25;
+  float siwPas = step(1.0 - siw, szum(p * vec3(1500.0, 1500.0, 300.0) + 3.1));
+  vec3 kW = mix(kWl, siwy * 1.15, mix(siw * 0.8, 1.0, siwPas * siw));
+  kW *= 0.55 + 0.75 * pasma;
+  alb = mix(alb, kW, pokrycie);
+  // opaska
+  float op = 0.0;
+  if (uLin.w > 0.5) { float c0 = mix(0.52, 0.12, smoothstep(0.0, 3.1416, az)); op = smoothstep(0.075, 0.065, abs(el - c0)) * step(-0.5, el); alb = mix(alb, pow(uOpaska, vec3(2.2)) * (0.85 + 0.15 * szum(p * 800.0)), op); }
+  // ——— oświetlenie ———
+  float tz = smoothstep(0.035, 0.0, ax) * smoothstep(-0.06, 0.06, p.y) * twarz;
+  float spec = mix(0.28 + tz * 0.22, 0.1, max(pokrycie, pokrycieZ * 0.8)) * (1.0 - op * 0.7);
+  float rough = mix(0.55 - tz * 0.12, 0.85, max(pokrycie, pokrycieZ));
+  vec3 kol = swiatloSkory(n, v, alb, spec, rough, ao, 1.0 - max(pokrycie, op) * 0.7);
+  gl_FragColor = vec4(tonuj(kol), 1.0);
+}
+`;
+
+const FS_OKO = /* glsl */ `
+uniform vec3 uTeczowka; uniform float uZiarno;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
+${GLSL_SZUM}
+${GLSL_SWIATLO}
+void main(){
+  vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  vec2 d = (vUv - 0.5) * 0.03; float r = length(d);
+  vec3 bial = vec3(0.78, 0.74, 0.7) * (0.92 + 0.08 * szum(vRest * 900.0));
+  bial = mix(bial, vec3(0.75, 0.5, 0.45), smoothstep(0.007, 0.012, r) * 0.35);
+  vec3 tecz = pow(uTeczowka, vec3(2.2));
+  float wl = szum(vec3(atan(d.y, d.x) * 22.0, r * 900.0, uZiarno * 10.0));
+  tecz *= 0.6 + 0.8 * wl; tecz = mix(tecz, tecz * 0.35, smoothstep(0.0042, 0.0058, r));
+  vec3 c = mix(tecz, bial, smoothstep(0.0058, 0.0066, r));
+  c = mix(vec3(0.01), c, smoothstep(0.0019, 0.0024, r));
+  float cienPow = smoothstep(-0.002, 0.007, vRest.y);
+  c *= 1.0 - cienPow * 0.6;
+  vec3 kol = swiatloSkory(n, v, c, 1.6, 0.05, 0.85, 0.0);
+  gl_FragColor = vec4(tonuj(kol), 1.0);
+}
+`;
+
+const FS_PROSTY = /* glsl */ `
+uniform vec3 uKolor;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
+${GLSL_SWIATLO}
+void main(){ vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  float gleb = smoothstep(-0.03, 0.02, vRest.z);
+  vec3 kol = swiatloSkory(n, v, pow(uKolor, vec3(2.2)) * gleb, 0.4, 0.4, 0.6 * gleb + 0.1, 0.3);
+  gl_FragColor = vec4(tonuj(kol), 1.0); }
+`;
+
+const VS_TLO = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
+const FS_TLO = `varying vec2 vP; void main(){ vec2 q = vP * 0.5 + 0.5; float d = length((q - vec2(0.35, 0.75)) / vec2(0.85));
+  vec3 a = vec3(0.231, 0.365, 0.486), b = vec3(0.090, 0.153, 0.212); gl_FragColor = vec4(mix(a, b, clamp(d, 0.0, 1.0)), 1.0); }`;
+
+// ————————————————————————————— scena —————————————————————————————
+interface Silnik {
+  renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; geo: THREE.BufferGeometry; pos: Float32Array; nor: Float32Array;
+  matSkora: THREE.ShaderMaterial; matOko: THREE.ShaderMaterial; okulary: THREE.Group[]; kolczyki: THREE.Mesh[]; kok: THREE.Mesh; glowa: THREE.Mesh;
+}
+let silnik: Silnik | null = null;
+let brakWebGL = false;
+
+export function webglDostepny(): boolean {
+  if (brakWebGL) return false;
+  if (typeof document === "undefined" || typeof window === "undefined") return false;
+  if (silnik) return true;
+  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); if (!g) { brakWebGL = true; return false; } (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { brakWebGL = true; return false; }
+}
+
+export const SWIATLA = { klucz: new THREE.Vector3(-0.9, 0.75, 1.15), wypel: new THREE.Vector3(1.2, 0.1, 0.9), kontra: new THREE.Vector3(1.0, 0.6, -1.1), kontra2: new THREE.Vector3(-1.1, 0.4, -1.0) };
+function uniSwiatla() { return { uKlucz: { value: SWIATLA.klucz }, uWypel: { value: SWIATLA.wypel }, uKontra: { value: SWIATLA.kontra }, uKontra2: { value: SWIATLA.kontra2 } }; }
+
+function tekstura(url: string): THREE.Texture {
+  const t = new THREE.Texture(); const im = new Image();
+  im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = url;
+  t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t;
+}
+let teksturyGotowe: Promise<void> | null = null;
+let texA: THREE.Texture | null = null, texB: THREE.Texture | null = null;
+function laduj(): Promise<void> {
+  if (teksturyGotowe) return teksturyGotowe;
+  teksturyGotowe = Promise.all([GLOWA_TEX_A, GLOWA_TEX_B].map((u) => new Promise<THREE.Texture>((ok) => {
+    const t = new THREE.Texture(); const im = new Image();
+    im.onload = () => { t.image = im; t.needsUpdate = true; ok(t); }; im.onerror = () => ok(t); im.src = u;
+    t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  }))).then(([a, b]) => { texA = a; texB = b; });
+  return teksturyGotowe;
+}
+void tekstura;
+
+/** Materiał skóry głowy (do użycia także poza portretem). */
+export function materialSkory(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    vertexShader: VS, fragmentShader: FS_SKORA, side: THREE.DoubleSide,
+    uniforms: {
+      tA: { value: texA }, tB: { value: texB }, uSkora: { value: new THREE.Color() }, uWlosy: { value: new THREE.Color() }, uOpaska: { value: new THREE.Color() },
+      uWiek: { value: 25 }, uSiwizna: { value: 0 }, uRum: { value: 0.3 }, uOpal: { value: 0 }, uPiegi: { value: 0 }, uPlamy: { value: 0 }, uZmarszczki: { value: 0 },
+      uWory: { value: 0 }, uZiarno: { value: 0 }, uCien: { value: 0 },
+      uFr: { value: new THREE.Vector4() }, uLin: { value: new THREE.Vector4() }, uZar: { value: new THREE.Vector4() }, uBrwi: { value: new THREE.Vector4() }, uBrwiPrz: { value: 0.01 },
+      uPiep: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uBlizna: { value: new THREE.Vector4() },
+      ...uniSwiatla(),
+    },
+  });
+}
+
+function zbuduj(): Silnik | null {
+  if (silnik) return silnik;
+  if (!webglDostepny()) return null;
+  try {
+    const d = daneGlowy();
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = ROZMIAR_PORTRETU;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false, powerPreference: "low-power" });
+    renderer.setPixelRatio(1); renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zwolnijSilnik(); });
+    const scena = new THREE.Scene();
+    const tlo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VS_TLO, fragmentShader: FS_TLO, depthWrite: false, depthTest: false }));
+    tlo.frustumCulled = false; tlo.renderOrder = -1; scena.add(tlo);
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(d.base); const nor = new Float32Array(d.nV * 3);
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute("uv", new THREE.BufferAttribute(d.uv, 2)); geo.setAttribute("aRest", new THREE.BufferAttribute(d.base, 3));
+    geo.setIndex(new THREE.BufferAttribute(d.idx, 1));
+    d.grupy.forEach(([s, c], i) => geo.addGroup(s, c, i));
+    const matSkora = materialSkory();
+    const matOko = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_OKO, uniforms: { uTeczowka: { value: new THREE.Color() }, uZiarno: { value: 0 }, ...uniSwiatla() } });
+    const matZeby = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_PROSTY, uniforms: { uKolor: { value: new THREE.Color(0.86, 0.82, 0.74) }, ...uniSwiatla() } });
+    const matJezyk = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_PROSTY, uniforms: { uKolor: { value: new THREE.Color(0.62, 0.3, 0.3) }, ...uniSwiatla() } });
+    const glowa = new THREE.Mesh(geo, [matSkora, matOko, matZeby, matJezyk]); glowa.frustumCulled = false; scena.add(glowa);
+    // kok (fryzura 6) — półkula z tym samym materiałem (pozycja spoczynkowa w strefie włosów)
+    const kg = new THREE.SphereGeometry(0.026, 16, 12); kg.translate(0, 0.085, -0.155);
+    kg.setAttribute("aRest", (kg.getAttribute("position") as THREE.BufferAttribute).clone());
+    const kok = new THREE.Mesh(kg, matSkora); kok.visible = false; scena.add(kok);
+    // światła dla zwykłych materiałów (okulary, kolczyki)
+    const sw = (k: THREE.Vector3, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.copy(k); scena.add(l); };
+    sw(SWIATLA.klucz, 0xfff0e0, 2.4); sw(SWIATLA.wypel, 0xcfd8ff, 0.5); sw(SWIATLA.kontra, 0xe0e8ff, 1.2); scena.add(new THREE.HemisphereLight(0x8899aa, 0x332822, 0.6));
+    const okulary = [1, 2, 3].map((s) => zbudujOkulary(s));
+    for (const o of okulary) { o.visible = false; scena.add(o); }
+    const kolczyki = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0019, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd8d8e0, metalness: 1, roughness: 0.25 })); m.visible = false; scena.add(m); return m; });
+    const kamera = new THREE.PerspectiveCamera(17, 1, 0.1, 5);
+    silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa };
+    return silnik;
+  } catch { brakWebGL = true; return null; }
+}
+
+function zbudujOkulary(styl: number): THREE.Group {
+  const g = new THREE.Group();
+  const w = styl === 3 ? 0.052 : 0.048, h = styl === 3 ? 0.03 : styl === 2 ? 0.038 : 0.034, r = styl === 3 ? 0.006 : 0.013, gr = styl === 1 ? 0.0013 : 0.0032;
+  const ksz = (ww: number, hh: number, rr: number) => { const s = new THREE.Shape(); const x = -ww / 2, y = -hh / 2;
+    s.moveTo(x + rr, y); s.lineTo(x + ww - rr, y); s.quadraticCurveTo(x + ww, y, x + ww, y + rr); s.lineTo(x + ww, y + hh - rr); s.quadraticCurveTo(x + ww, y + hh, x + ww - rr, y + hh);
+    s.lineTo(x + rr, y + hh); s.quadraticCurveTo(x, y + hh, x, y + hh - rr); s.lineTo(x, y + rr); s.quadraticCurveTo(x, y, x + rr, y); return s; };
+  const mat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: styl === 1 ? 0.9 : 0.1, roughness: styl === 1 ? 0.3 : 0.45 });
+  const szk = new THREE.MeshStandardMaterial({ color: 0xbfd0e0, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false });
+  for (const sx of [-1, 1]) {
+    const zew = ksz(w + gr * 2, h + gr * 2, r + gr); zew.holes.push(ksz(w, h, r) as unknown as THREE.Path);
+    const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0012 : 0.003, bevelEnabled: false, curveSegments: 6 }), mat); ram.position.x = sx * 0.031; g.add(ram);
+    const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, r), 6), szk); sz.position.set(sx * 0.031, 0, 0.001); g.add(sz);
+    const zaus = new THREE.Mesh(new THREE.BoxGeometry(gr * 0.9, gr * 1.4, 0.1), mat); zaus.position.set(sx * (0.031 + w / 2 + gr * 0.5), h * 0.25, -0.05); g.add(zaus);
+  }
+  const most = new THREE.Mesh(new THREE.BoxGeometry(0.016, gr * 1.1, gr), mat); most.position.set(0, h * 0.22, 0.001); g.add(most);
+  g.userData.mat = mat;
+  return g;
+}
+
+export function zwolnijSilnik() {
+  if (!silnik) return;
+  const s = silnik; silnik = null;
+  try { s.scena.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (mm) (Array.isArray(mm) ? mm : [mm]).forEach((x) => x.dispose()); }); } catch { /* nic */ }
+  try { s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }
+}
+
+/** Ustawia geometrię (morfy + objętość włosów/brody) w podanych tablicach. Używane przez portret. */
+export function ulozGlowe(p: ParametryTwarzy, pos: Float32Array, nor: Float32Array) {
+  const d = daneGlowy(); pos.set(d.base);
+  for (const [k, w] of Object.entries(p.morfy)) {
+    if (!w) continue; const m = d.morfy.get(k); if (!m) continue;
+    const I = m.i, D = m.d;
+    for (let j = 0; j < I.length; j++) { const v = I[j] * 3; pos[v] += D[j * 3] * w; pos[v + 1] += D[j * 3 + 1] * w; pos[v + 2] += D[j * 3 + 2] * w; }
+  }
+  // objętość fryzury i brody (wypchnięcie wzdłuż normalnej)
+  const grubosc = [0.0035, 0.0012, 0.009, 0, 0.022, 0.02, 0.007, 0.011][p.fryzura] * (p.fryzura === 2 || p.fryzura === 7 ? 0.6 + p.dlugosc * 0.25 : 1);
+  const broda = p.zarost === 3 ? 0.004 + p.zarostDl * 0.008 : p.zarost === 2 ? 0.0015 + p.zarostDl * 0.002 : 0;
+  const nb = d.nBaza, B = d.base, nSk = d.grupy[0][1];
+  const ruszone = new Uint8Array(d.nV); for (let t = 0; t < nSk; t++) ruszone[d.idx[t]] = 1;
+  for (let i = 0; i < d.nV; i++) {
+    if (!ruszone[i]) continue;
+    const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2];
+    let off = 0;
+    if (grubosc > 0) { const m = maskaWlosow(x, y, z, p); if (m > 0) { const gora = st(-0.3, 0.6, Math.asin((y - C[1]) / Math.hypot(x - C[0], y - C[1], z - C[2]))); off += m * grubosc * (p.fryzura === 2 ? 0.25 + 0.75 * gora * gora : p.fryzura === 0 ? 0.6 + 0.4 * gora : 0.7 + 0.3 * gora) * (p.fryzura === 4 || p.fryzura === 5 ? 0.85 + 0.3 * Math.sin(x * 400) * Math.sin(z * 380 + y * 300) : 1); } }
+    if (broda > 0 && z > -0.075) off += maskaBrody(x, y, z) * broda * st(1.0, 1.4, Math.hypot(x / 0.028, (y + 0.071) / 0.011));
+    if (off) { pos[i * 3] += nb[i * 3] * off; pos[i * 3 + 1] += nb[i * 3 + 1] * off; pos[i * 3 + 2] += nb[i * 3 + 2] * off; }
+  }
+  normalne(pos, d.idx, d.kanon, nor, nSk);
+  // normalne oczu/zębów osobno (zamknięte bryły)
+  const tmp = new Float32Array(nor.length); normalne(pos, d.idx.subarray(nSk), d.kanon, tmp);
+  for (let i = 0; i < d.nV; i++) if (!ruszone[i]) { nor[i * 3] = tmp[i * 3]; nor[i * 3 + 1] = tmp[i * 3 + 1]; nor[i * 3 + 2] = tmp[i * 3 + 2]; }
+}
+
+/** Ustawia uniformy materiału skóry według parametrów osoby. */
+export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) {
+  const u = m.uniforms;
+  u.tA.value = texA; u.tB.value = texB;
+  (u.uSkora.value as THREE.Color).setRGB(p.skora[0], p.skora[1], p.skora[2]);
+  (u.uWlosy.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]);
+  (u.uOpaska.value as THREE.Color).setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2]);
+  u.uWiek.value = p.wiek; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
+  u.uZmarszczki.value = p.zmarszczki; u.uWory.value = p.wory; u.uZiarno.value = p.ziarno;
+  (u.uFr.value as THREE.Vector4).set(p.fryzura, p.dlugosc, p.gestosc, p.boki);
+  (u.uLin.value as THREE.Vector4).set(p.linia, p.zakola, p.lysina, p.opaska);
+  (u.uZar.value as THREE.Vector4).set(p.zarost, p.zarostDl, p.zarostCien, 0);
+  (u.uBrwi.value as THREE.Vector4).set(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiGest); u.uBrwiPrz.value = p.brwiPrzerwa;
+  const R = losowyZ(p.ziarno);
+  (u.uPiep.value as THREE.Vector4[]).forEach((v, i) => {
+    if (i >= p.pieprzyki) { v.set(0, 0, 0, 0); return; }
+    const x = (R() * 2 - 1) * 0.06, y = -0.1 + R() * 0.17, z = 0.035 - Math.abs(x) * 0.9 - Math.max(0, y - 0.03) * 0.2 - Math.max(0, -y - 0.08) * 0.4;
+    v.set(x, y, z, 0.0012 + R() * 0.0012);
+  });
+  const bl = p.blizna;
+  (u.uBlizna.value as THREE.Vector4).set(...((bl === 1 ? [0.036, 0.02, 1.2, 0.008] : bl === 2 ? [-0.045, -0.04, 0.5, 0.01] : bl === 4 ? [0.008, -0.11, 0.2, 0.007] : [0, 0, 0, 0]) as [number, number, number, number]));
+}
+function losowyZ(z: number) { let a = Math.floor(z * 1e6) >>> 0; return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; }
+
+function srodek(pos: Float32Array, ids: number[]): THREE.Vector3 { const v = new THREE.Vector3(); for (const i of ids) v.add(new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])); return v.multiplyScalar(1 / Math.max(1, ids.length)); }
+
+/** Renderuje portret osoby i zwraca dataURL (JPEG). Synchronicznie — wołać z kolejki. */
+function renderuj(o: OsobaTwarzy): string | null {
+  const s = zbuduj(); if (!s) return null;
+  const p = parametryTwarzy(o);
+  ulozGlowe(p, s.pos, s.nor);
+  (s.geo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; (s.geo.getAttribute("normal") as THREE.BufferAttribute).needsUpdate = true;
+  ustawMaterialSkory(s.matSkora, p);
+  (s.matOko.uniforms.uTeczowka.value as THREE.Color).setRGB(p.oczy[0], p.oczy[1], p.oczy[2]); s.matOko.uniforms.uZiarno.value = p.ziarno;
+  const d = daneGlowy();
+  const oL = srodek(s.pos, d.oczy[0]), oP = srodek(s.pos, d.oczy[1]);
+  s.okulary.forEach((g, i) => {
+    g.visible = p.okulary === i + 1; if (!g.visible) return;
+    const c = oL.clone().add(oP).multiplyScalar(0.5); g.position.set(c.x, c.y - 0.002, c.z + 0.026);
+    const sk = oL.distanceTo(oP) / 0.0586; g.scale.set(sk, 1, 1);
+    (g.userData.mat as THREE.MeshStandardMaterial).color.setRGB(p.kolorOkularow[0], p.kolorOkularow[1], p.kolorOkularow[2]);
+  });
+  s.kolczyki.forEach((k, i) => { k.visible = p.kolczyk > i; if (!k.visible) return; const v = d.plat[i]; k.position.set(s.pos[v * 3] + (i ? -0.002 : 0.002), s.pos[v * 3 + 1] - 0.003, s.pos[v * 3 + 2] + 0.002); });
+  s.kok.visible = p.fryzura === 6;
+  // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona
+  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.045, -0.04), odl = 1.38;
+  s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.06, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
+  s.renderer.render(s.scena, s.kamera);
+  try { return s.renderer.domElement.toDataURL("image/jpeg", 0.86); } catch { return null; }
+}
+
+// ————————————————————————————— kolejka i pamięć —————————————————————————————
+const PAMIEC_MAX = 500, IDB_MAX = 4000;
+const pamiec = new Map<string, string>();
+const oczekujace = new Map<string, Promise<string | null>>();
+const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void }[] = [];
+let zaplanowane = false, wstrzymanoRecznie = false, sprawdzonoScene = 0, scenaOtwarta = false;
+
+/** Wstrzymanie renderów portretów (np. na czas meczu 3D). Kolejka czeka, aż zostanie wznowiona. */
+export function wstrzymajPortrety3d(tak: boolean) { wstrzymanoRecznie = tak; if (!tak) planuj(); }
+function wstrzymane(): boolean {
+  if (wstrzymanoRecznie) return true;
+  const t = Date.now();
+  if (t - sprawdzonoScene > 700) { // inna duża scena WebGL na ekranie (mecz 3D, stadion) → nie konkurujemy o GPU
+    sprawdzonoScene = t; scenaOtwarta = false;
+    try { document.querySelectorAll("canvas").forEach((c) => { const r = c.getBoundingClientRect(); if (r.width * r.height > 300 * 250 && r.bottom > 0 && r.top < window.innerHeight) scenaOtwarta = true; }); } catch { /* nic */ }
+  }
+  return scenaOtwarta;
+}
+function planuj() { if (zaplanowane || !kolejka.length) return; zaplanowane = true; (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : (f: () => void) => setTimeout(f, 16))(petla); }
+function petla() {
+  zaplanowane = false;
+  if (wstrzymane()) { setTimeout(planuj, 800); return; }
+  const t0 = performance.now();
+  while (kolejka.length && performance.now() - t0 < 12) {
+    const z = kolejka.shift()!;
+    let wynik: string | null = null; try { wynik = renderuj(z.o); } catch { wynik = null; }
+    if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); }
+    z.ok(wynik);
+  }
+  planuj();
+}
+function zapamietaj(k: string, v: string) { if (pamiec.has(k)) pamiec.delete(k); pamiec.set(k, v); if (pamiec.size > PAMIEC_MAX) pamiec.delete(pamiec.keys().next().value as string); }
+
+let baza: Promise<IDBDatabase | null> | null = null;
+function idb(): Promise<IDBDatabase | null> {
+  if (baza) return baza;
+  baza = new Promise((ok) => {
+    try {
+      if (typeof indexedDB === "undefined") return ok(null);
+      const r = indexedDB.open("dziewiatka-portrety3d", 1);
+      r.onupgradeneeded = () => { const s = r.result.createObjectStore("p"); s.createIndex("t", "t"); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
+    } catch { ok(null); }
+  });
+  return baza;
+}
+function idbCzytaj(k: string): Promise<string | null> {
+  return idb().then((db) => new Promise((ok) => {
+    if (!db) return ok(null);
+    try { const r = db.transaction("p", "readonly").objectStore("p").get(k); r.onsuccess = () => ok((r.result as { d?: string } | undefined)?.d ?? null); r.onerror = () => ok(null); } catch { ok(null); }
+  }));
+}
+let zapisy = 0;
+function idbZapisz(k: string, d: string): Promise<void> {
+  return idb().then((db) => {
+    if (!db) return;
+    try {
+      const tx = db.transaction("p", "readwrite"); const s = tx.objectStore("p"); s.put({ d, t: Date.now() }, k);
+      if (++zapisy % 100 === 0) { // przycinanie: najstarsze wpisy ponad limit
+        const c = s.count(); c.onsuccess = () => { let nadmiar = c.result - IDB_MAX; if (nadmiar <= 0) return; nadmiar += 400;
+          const kur = s.index("t").openCursor(); kur.onsuccess = () => { const cur = kur.result; if (!cur || nadmiar-- <= 0) return; cur.delete(); cur.continue(); }; };
+      }
+    } catch { /* pełna pamięć — trudno */ }
+  });
+}
+
+/** Portret z pamięci RAM (synchronicznie) — bez migania przy ponownym wyświetleniu. */
+export function portret3dZPamieci(o: OsobaTwarzy): string | null { return pamiec.get(kluczPortretu(norm(o))) ?? null; }
+function norm(o: OsobaTwarzy): OsobaTwarzy { const n = o.nastroj ?? 0; return { ...o, wiek: o.wiek != null ? Math.round(o.wiek) : undefined, nastroj: n > 0.35 ? 0.6 : n < -0.35 ? -0.6 : 0 }; }
+
+/** Portret 3D osoby (dataURL JPEG 256×256 z tłem). null, gdy brak WebGL lub render się nie powiódł. */
+export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
+  const o = norm(osoba); const k = kluczPortretu(o);
+  const m = pamiec.get(k); if (m) return Promise.resolve(m);
+  const w = oczekujace.get(k); if (w) return w;
+  if (!webglDostepny()) return Promise.resolve(null);
+  const pr = idbCzytaj(k).then((z) => {
+    if (z) { zapamietaj(k, z); return z; }
+    return laduj().then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
+  }).finally(() => oczekujace.delete(k));
+  oczekujace.set(k, pr);
+  return pr;
+}
+
+/** Do testów/arkuszy: render bez kolejki i pamięci. */
+export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); return renderuj(norm(o)); }

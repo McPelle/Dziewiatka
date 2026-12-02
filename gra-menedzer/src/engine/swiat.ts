@@ -781,6 +781,13 @@ export function wymogMlodziezowca(poziom: number, sciezka?: string, nazwaLigi = 
   return zpnSciezki(sciezka).mlodziezowcy[szczebelRegionalny(nazwaLigi, poziom)];
 }
 
+/** SIL-087: zawodnicy, do których odwołują się listy gracza (aktywne negocjacje, obserwowani, raporty skautów, odkryte
+ *  talenty, kandydaci okresu przygotowawczego) — nie usuwamy ich ze świata przy przycinaniu puli i emeryturach AI. */
+export function chronieniZawodnicy(s: StanGry): Set<string> {
+  const out = new Set<string>([...(s.obserwowani ?? []), ...(s.odkryci ?? []), ...Object.keys(s.raportySkauta ?? {}), ...((s.okres as { kandydaci?: string[] } | undefined)?.kandydaci ?? [])]);
+  for (const n of s.negocjacje ?? []) if (n.etap !== "zakonczona" && n.etap !== "zerwana") out.add(n.zawodnikId);
+  return out;
+}
 export function uzupelnijWolnych(s: StanGry) {
   // Pula zawodników bez klubu (do podpisania za darmo), z dolnych poziomów.
   s.wolni = s.wolni.filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId);
@@ -790,15 +797,17 @@ export function uzupelnijWolnych(s: StanGry) {
   const [loM, hiM] = zakresUmiej(mojP);
   // Klasy amatorskie (V liga i niżej): zawodnik wyraźnie za mocny na Twój szczebel nie siedzi bez klubu — szybko bierze go ktoś wyżej.
   if (mojP >= 6) {
-    const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
+    const wNeg = chronieniZawodnicy(s);
     s.wolni = s.wolni.filter((id) => { const z = s.zawodnicy[id]; if (!z) return false; if (z.test || wNeg.has(id) || z.umiej <= hiM + 8) return true; if (!z.klubId) delete s.zawodnicy[id]; return false; });
   }
   s.wolni = [...new Set(s.wolni)].filter((id) => s.zawodnicy[id]); // bez duplikatów i usuniętych
   const dopas = (id: string) => { const u = s.zawodnicy[id].umiej; return u < loM - 12 ? loM - 12 - u : u > hiM + 6 ? u - hiM - 6 : 0; };
   if (s.wolni.length > 120) {
     s.wolni.sort((a, b) => dopas(a) - dopas(b) || s.zawodnicy[b].umiej - s.zawodnicy[a].umiej);
-    for (const id of s.wolni.slice(120)) { const z = s.zawodnicy[id]; if (z && !z.test && !z.klubId) delete s.zawodnicy[id]; }
-    s.wolni = s.wolni.slice(0, 120);
+    const chron = chronieniZawodnicy(s);
+    const zostaja = s.wolni.slice(120).filter((id) => chron.has(id) || s.zawodnicy[id]?.test);
+    for (const id of s.wolni.slice(120)) { const z = s.zawodnicy[id]; if (z && !z.test && !z.klubId && !chron.has(id)) delete s.zawodnicy[id]; }
+    s.wolni = [...s.wolni.slice(0, 120), ...zostaja];
   }
   while (s.wolni.length < 60) {
     const poziom = Math.max(1, Math.min(s.ligi.length, mojP + losInt(mojP >= 6 ? 0 : -1, 2)));
