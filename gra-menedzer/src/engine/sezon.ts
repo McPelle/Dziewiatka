@@ -159,7 +159,7 @@ function podpiszPrzedluzenie(s: StanGry, pensja: number, lata: number) {
   s.trenerPensja = pensja;
   s.propozycjaTrenera = undefined;
   s.zarzad = Math.min(100, s.zarzad + 3);
-  wiadomosc(s, `✍ Podpisałeś nowy kontrakt: do ${s.trenerKontraktDo + 1} r. (sezon ${s.trenerKontraktDo}/${(s.trenerKontraktDo + 1) % 100}), ${zl(pensja)}/sezon.`);
+  wiadomosc(s, `✍ Podpisałeś nowy kontrakt: do ${s.trenerKontraktDo + 1} r. (sezon ${s.trenerKontraktDo}/${String((s.trenerKontraktDo + 1) % 100).padStart(2, "0")}), ${zl(pensja)}/sezon.`);
 }
 /** Negocjacje przez agenta: żądanie pensji i długości. Zarząd przyjmuje, daje kontrofertę albo (po 3 rundach) zrywa rozmowy. */
 export function negocjujKontraktTrenera(s: StanGry, pensja: number, lata: number): { status: "przyjeta" | "kontra" | "zerwane"; tekst: string } {
@@ -2804,7 +2804,7 @@ function nowySezonWlasciwy(s: StanGry) {
     s.propozycjaTrenera = undefined;
     if (s.powodWolny === "wygasl") ofertyPoWygasnieciu(s);
   } else {
-    wiadomosc(s, `Sezon ${s.sezon}/${(s.sezon + 1) % 100}: ${s.ligi[nowyPoziom - 1].nazwa}. Cel zarządu: ${s.cel}.`);
+    wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${s.ligi[nowyPoziom - 1].nazwa}. Cel zarządu: ${s.cel}.`);
   }
   przygotujKolejke(s);
   aktualizujKronike(s);
@@ -3246,11 +3246,11 @@ const KOSZT_TYPU: Record<TypObiektu, number> = {
 };
 export const poziomObiektu = (k: Klub, typ: TypObiektu): number => k.obiekty[typ] ?? 0;
 /** Wymóg do budowy obiektu (null = można budować). */
-export function wymogObiektu(k: Klub, typ: TypObiektu): string | null {
+export function wymogObiektu(k: Klub, typ: TypObiektu, sezon = 2026): string | null {
   if (typ === "loze" && k.pojemnosc < 500) return "wymaga stadionu min. 500 miejsc";
   if (typ === "zadaszenie" && k.pojemnosc < 800) return "wymaga stadionu min. 800 miejsc";
   if (typ === "hotel" && k.pojemnosc < 2000) return "wymaga stadionu min. 2000 miejsc";
-  if (typ === "muzeum" && k.zalozony && (2026 - k.zalozony) < 20) return "klub musi mieć min. 20 lat historii";
+  if (typ === "muzeum" && k.zalozony && (sezon - k.zalozony) < 20) return /* SIL-071: bieżący sezon */ "klub musi mieć min. 20 lat historii";
   return null;
 }
 /** Warianty rozbudowy stadionu: [nazwa, liczba miejsc, mnożnik ceny za miejsce]. */
@@ -3326,7 +3326,7 @@ export const MAX_POZIOM_OBIEKTU = MAX_OBIEKT;
 export function rozbudujObiekt(s: StanGry, typ: TypObiektu): string | null {
   const k = s.kluby[s.mojKlub];
   if (poziomObiektu(k, typ) >= MAX_OBIEKT) return "Osiągnięto maksymalny poziom.";
-  const wym = wymogObiektu(k, typ);
+  const wym = wymogObiektu(k, typ, s.sezon);
   if (wym) return `Nie można budować: ${wym}.`;
   const koszt = kosztObiektu(s, typ);
   if (k.kasa < koszt) return `Brakuje ${zl(koszt - k.kasa)}.`;
@@ -3587,7 +3587,7 @@ export function dynamiczneCele(s: StanGry) {
 /** Letni turniej reprezentacji (EURO/MŚ) co 2 lata — Twoi gwiazdorzy jadą: prestiż, zmęczenie, drobne ryzyko. */
 export function turniejReprezentacji(s: StanGry) {
   const turniej = s.sezon % 2 === 0;
-  const nazwa = turniej ? (s.sezon % 4 === 0 ? "Mistrzostwa Europy" : "Mistrzostwa Świata") : (s.sezon % 4 === 1 ? "eliminacje Mistrzostw Europy" : "eliminacje Mistrzostw Świata");
+  const nazwa = turniej ? (s.sezon % 4 === 0 ? "Mistrzostwa Europy" : "Mistrzostwa Świata") : (s.sezon % 4 === 3 ? "eliminacje Mistrzostw Europy" : "eliminacje Mistrzostw Świata") /* SIL-072: 2027 → el. EURO 2028, 2029 → el. MŚ 2030 */;
   const moj = s.kluby[s.mojKlub];
   const powolani: string[] = [];
   for (const id of moj.zawodnicy) {

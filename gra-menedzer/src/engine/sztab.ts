@@ -223,7 +223,7 @@ export function sztabNowySezon(s: StanGry): void {
         // Klub gracza: wygasła umowa bez przedłużenia = specjalista odchodzi (wraca na rynek). Gracz zatrudnia nowego.
         if (wygasl || emerytura) {
           const powod = emerytura ? "zakończył karierę" : "wygasł kontrakt — bez przedłużenia odszedł";
-          oddajNaRynek(s, p, false);
+          if (!emerytura) oddajNaRynek(s, p, false); // SIL-073: emeryt nie wraca na rynek specjalistów
           delete sz[rola];
           wiad(s, `👔 ${p.imie} ${p.nazwisko} (${NAZWA_ROLI[rola]}) ${powod}. Zatrudnij następcę z rynku sztabu.`);
         }

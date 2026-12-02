@@ -1,0 +1,270 @@
+// Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, brwi,
+// smaczki (piegi, pieprzyki, blizny, okulary, kolczyk, opaska) i styl mimiki. Wspólne dla portretów 3D (twarz3d.ts)
+// i modeli w scenach 3D (twarzModelu.ts) — ta sama osoba wygląda tak samo na portrecie i na boisku.
+// Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
+import { CECHY_REALNYCH, type CechyRealne } from "../../data/cechyRealnych";
+
+export type RolaOsoby = "zawodnik" | "junior" | "trener" | "sztab" | "sedzia" | "prezes" | "kibic" | "ochrona" | "policja";
+
+export interface OsobaTwarzy {
+  seed: string; // imię+nazwisko (lub inny stały identyfikator)
+  wiek?: number;
+  kraj?: string;
+  rola?: RolaOsoby;
+  /** nastrój −1 (zły/smutny) … 0 … +1 (zadowolony) — mina na portrecie */
+  nastroj?: number;
+  /** dotychczasowe cechy awatara (edytor / zapis gry): skóra 0–7, kolor włosów 0–9, styl 0–7, zarost 0–3 */
+  cechy?: { skora?: number; wlosy?: number; stylWlosow?: number; zarost?: number };
+}
+
+export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#bd825a", "#9f6842", "#7f4f31", "#5e3922"];
+export const KOLORY_WLOSOW = ["#16110d", "#2a1d14", "#3d2b1c", "#5b3f26", "#7c5a35", "#a27b48", "#cdb07a", "#6f6a66", "#a9a6a2", "#d8c49a"];
+const KOLORY_OCZU = ["#4b3424", "#5e4630", "#3c5f7d", "#5a7a5a", "#6d8aa8", "#2f2a26", "#7a8a6a"];
+
+const AFRYKA = /Nigeria|Senegal|Ghana|Kamerun|Gwinea|Gambia|Angola|Kongo|Mali|Burkina|Wybrzeże|Uganda|Kenia|Erytrea|Komory|Zielonego|Tomasza|Mauretania|Martynika|Surinam|Dominikana|Honduras|Salwador|Haiti|Jamajka|Togo|Benin|Gabon|Zambia|Zimbabwe|Mozambik|Sierra|Liberia|Etiopia|Tanzania|RPA|Burundi|Rwanda|Sudan|Niger|Czad|Madagaskar/;
+const AZJA = /Japonia|Korea|Chiny|Wietnam|Tajlandia|Mongolia|Filipiny|Indonezja|Malezja|Kazachstan|Kirgistan|Singapur|Tajwan|Hongkong/;
+const POLUDNIE = /Brazylia|Hiszpania|Portugalia|Argentyna|Kolumbia|Wenezuela|Chile|Włochy|Grecja|Cypr|Albania|Kosowo|Turcja|Tunezja|Maroko|Algieria|Egipt|Irak|Iran|Armenia|Azerbejdżan|Gruzja|Uzbekistan|Izrael|Liban|Peru|Ekwador|Urugwaj|Paragwaj|Meksyk|Kuba|Malta|Macedonia|Czarnogóra|Bośnia|Serbia|Chorwacja|Bułgaria|Rumunia/;
+const MIESZANE = /Francja|Belgia|Holandia|Anglia|Stany|Kanada|Szwecja|Norwegia|Dania|Niemcy|Szwajcaria|Australia|Portugalia|Brazylia|Kolumbia|Kostaryka|Panama/;
+
+export const normNazwy = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/[\s-]/g, "");
+
+/** FNV-1a (32 bit, bez znaku). */
+export function hash32(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+/** Generator mulberry32 — liczby z [0,1). */
+export function losowe(ziarno: number) {
+  let a = ziarno >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+const ss = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const hex = (h: string): [number, number, number] => { const n = parseInt(h.replace("#", ""), 16); return [((n >>> 16) & 255) / 255, ((n >>> 8) & 255) / 255, (n & 255) / 255]; };
+const lerp3 = (a: number[], b: number[], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/** Wagi morfów tożsamości (stałe przez całe życie osoby). Zakresy dobrane tak, by twarze były różne, ale nie karykaturalne. */
+const MORFY_TOZSAMOSCI: [string, number, number][] = [
+  ["nos_dl", -0.7, 0.8], ["nos_szer", -0.6, 0.8], ["nos_garb", -0.4, 0.9], ["nos_czubek", -0.6, 0.6], ["nos_wysun", -0.5, 0.7], ["nos_skrzydla", -0.5, 0.7],
+  ["nos_luk", -0.5, 0.6], ["nos_dol", -0.5, 0.5], ["szczeka", -0.5, 0.9], ["broda_wysun", -0.6, 0.8], ["broda_dl", -0.5, 0.6], ["broda_szer", -0.6, 0.8],
+  ["broda_dolek", 0, 0.9], ["kosci_pol", -0.5, 0.9], ["policzki", -0.6, 0.6], ["pol_zapad", -0.3, 0.8], ["oczy_rozstaw", -0.6, 0.6], ["oczy_wiel", -0.6, 0.5],
+  ["oczy_kat", -0.6, 0.6], ["oczy_powieka", -0.3, 0.8], ["oczy_wory", -0.3, 0.5], ["oczy_glab", -0.5, 0.7], ["brwi_kat", -0.5, 0.5], ["brwi_wys", -0.5, 0.5],
+  ["brwi_luk", -0.4, 0.8], ["czolo_wys", -0.35, 0.4], ["czolo_poch", -0.5, 0.6], ["skronie", -0.4, 0.6], ["uszy_wiel", -0.5, 0.7], ["uszy_odst", -0.3, 0.9],
+  ["usta_szer", -0.5, 0.6], ["usta_gorna", -0.6, 0.7], ["usta_dolna", -0.6, 0.8], ["usta_kaciki", -0.4, 0.6], ["glowa_szer", -0.5, 0.6], ["glowa_dl", -0.45, 0.5],
+  ["glowa_kwadr", 0, 0.9], ["glowa_okr", 0, 0.8], ["tusza", -0.5, 0.8], ["szyja", -0.3, 1.0],
+];
+
+export interface StylMimiki {
+  intensywnosc: number; // 0.5–1.3 — jak mocno pokazuje emocje
+  asymetria: number; // −1..1 — który kącik ust unosi się wyżej przy uśmiechu
+  neutralBrwi: number; // −0.3..0.4 — w spoczynku: >0 lekko zmarszczone, <0 uniesione
+  neutralUsta: number; // −0.3..0.3 — w spoczynku: >0 lekko uniesiony kącik, <0 opadające kąciki
+  mruganie: number; // mrugnięcia na minutę (8–26)
+  zebyUsmiech: number; // 0..1 — czy uśmiecha się szeroko (z zębami)
+}
+
+export interface ParametryTwarzy {
+  wersja: number;
+  wiek: number;
+  morfy: Record<string, number>; // wszystkie wagi (tożsamość + wiek + pochodzenie + mimika)
+  skora: [number, number, number]; // sRGB 0..1
+  rumieniec: number; // 0..1
+  opalenizna: number; // −0.3..0.5
+  piegi: number; // 0..1
+  pieprzyki: number; // liczba 0..8
+  blizna: number; // 0 brak, 1 łuk brwiowy, 2 policzek, 3 nos łamany (morf), 4 broda
+  plamy: number; // przebarwienia/plamy starcze 0..1
+  zmarszczki: number; // 0..1.4 (wiek, karnacja, styl życia)
+  wory: number; // cienie pod oczami 0..1
+  oczy: [number, number, number];
+  wlosy: [number, number, number]; // kolor bazowy (sRGB)
+  siwizna: number; // 0..1 (skronie najpierw)
+  fryzura: number; // 0 krótko, 1 maszynka, 2 krótkie boki/dłuższa góra, 3 ogolona, 4 loki/afro, 5 dredy, 6 dłuższe związane (kok), 7 średnie zaczesane
+  dlugosc: number; // 0..3
+  linia: number; // podniesienie linii włosów nad czołem (rad) — wiek i geny
+  zakola: number; // 0..1
+  lysina: number; // promień łysiny na czubku (rad) 0..0.9
+  boki: number; // gęstość włosów po bokach (fade) 0.15..1
+  gestosc: number; // gęstość na górze 0.4..1
+  zarost: number; // 0 gładko, 1 kilkudniowy, 2 krótka broda, 3 pełna broda, 4 kozia bródka, 5 wąsy + kilkudniowy, 6 wąsy
+  zarostDl: number; // 0..1 długość/gęstość brody
+  zarostCien: number; // 0..1 sinienie po goleniu
+  brwiGrub: number; brwiLuk: number; brwiKat: number; brwiGest: number; brwiPrzerwa: number;
+  okulary: number; // 0 brak, 1 cienkie metalowe, 2 grube oprawki, 3 prostokątne
+  kolorOkularow: [number, number, number];
+  kolczyk: number; // 0 brak, 1 lewe ucho, 2 oba
+  opaska: number; // 0 brak, 1 opaska/frotka
+  kolorOpaski: [number, number, number];
+  odchylenie: number; // obrót głowy na portrecie (rad)
+  mimika: StylMimiki;
+  ziarno: number; // dla szumów w shaderze (pieprzyki, piegi)
+}
+
+export interface EmocjaTwarzy { radosc?: number; zlosc?: number; smutek?: number; zdziwienie?: number; zmeczenie?: number; krzyk?: number; skupienie?: number }
+
+/** Wagi morfów mimiki dla emocji i stylu osoby (0..1 każda emocja). */
+export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<string, number> {
+  const k = st.intensywnosc, r = clamp((e.radosc ?? 0) * k, 0, 1.2), z = clamp((e.zlosc ?? 0) * k, 0, 1.2), s = clamp((e.smutek ?? 0) * k, 0, 1.2);
+  const d = clamp((e.zdziwienie ?? 0) * k, 0, 1.2), m = clamp(e.zmeczenie ?? 0, 0, 1), kr = clamp(e.krzyk ?? 0, 0, 1), sk = clamp(e.skupienie ?? 0, 0, 1);
+  const a = st.asymetria * 0.35, nb = st.neutralBrwi, nu = st.neutralUsta;
+  const usm = r * (0.55 + 0.45 * st.zebyUsmiech);
+  const w: Record<string, number> = {
+    e_usmL: clamp(usm * (1 + a) + Math.max(0, nu) * (1 + a) * 0.6, 0, 1.1), e_usmP: clamp(usm * (1 - a) + Math.max(0, nu) * (1 - a) * 0.6, 0, 1.1),
+    e_policzkiUn: clamp(r * 0.8 + z * 0.3, 0, 1), e_dolki: clamp(r * 0.4, 0, 1),
+    e_szczeka: clamp(r * st.zebyUsmiech * 0.18 + kr * 0.85 + d * 0.35 + m * 0.22, 0, 1),
+    e_wargaGora: clamp(r * st.zebyUsmiech * 0.45 + z * 0.35 + kr * 0.3, 0, 1), e_warDolDol: clamp(r * st.zebyUsmiech * 0.35 + kr * 0.4, 0, 1),
+    e_rozciag: clamp(kr * 0.5 + z * 0.25, 0, 1), e_zacisk: clamp(z * 0.5 * (1 - kr) + sk * 0.3, 0, 1),
+    e_smutek: clamp(s * 0.8 + Math.max(0, -nu) * 0.7 + m * 0.2, 0, 1),
+    e_brwiDL: clamp(z * 0.9 + kr * 0.6 + sk * 0.35 + Math.max(0, nb), 0, 1), e_brwiDP: clamp(z * 0.9 + kr * 0.6 + sk * 0.35 + Math.max(0, nb) * (1 - a * 0.5), 0, 1),
+    e_brwiWew: clamp(s * 0.8 + d * 0.6 + Math.max(0, -nb) * 0.8 + m * 0.2, 0, 1),
+    e_brwiZewL: clamp(d * 0.8 + Math.max(0, -nb) * 0.3, 0, 1), e_brwiZewP: clamp(d * 0.8 + Math.max(0, -nb) * 0.3, 0, 1),
+    e_szerOczy: clamp(d * 0.8 + kr * 0.2, 0, 1),
+    e_mruzL: clamp(r * 0.5 + z * 0.5 + sk * 0.3, 0, 1), e_mruzP: clamp(r * 0.5 + z * 0.5 + sk * 0.3, 0, 1),
+    e_nosZmarszcz: clamp(z * 0.5 + kr * 0.3, 0, 1),
+    e_mrugL: clamp(Math.max(mrug, m * 0.35), 0, 1), e_mrugP: clamp(Math.max(mrug, m * 0.35), 0, 1),
+    e_brodaUn: clamp(s * 0.4 + z * 0.3, 0, 1), e_dziobek: 0, e_kacikL: clamp(st.asymetria * 0.12 * (r + Math.abs(nu)), -0.3, 0.3),
+  };
+  return w;
+}
+
+const WERSJA = 3;
+
+/** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
+export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
+  const seed = o.seed || "?";
+  const h = hash32(seed), R = losowe(h), R2 = losowe(hash32(seed + "#2")), R3 = losowe(hash32(seed + "#3"));
+  const g = (r: () => number) => (r() + r() + r()) / 3; // ~normalny, 0..1
+  const znane: CechyRealne | undefined = CECHY_REALNYCH[normNazwy(seed)];
+  const kraj = o.kraj || "Polska";
+  const rola: RolaOsoby = o.rola ?? ((o.wiek ?? 25) < 19 ? "junior" : "zawodnik");
+  const wiek = clamp(o.wiek ?? (18 + (h % 20)), 14, 85);
+  const gracz = rola === "zawodnik" || rola === "junior";
+  // ——— karnacja ———
+  let sk: number;
+  if (znane?.skora != null) sk = clamp(znane.skora, 0, 7);
+  else if (o.cechy?.skora != null && Number.isFinite(o.cechy.skora)) sk = clamp(Math.floor(o.cechy.skora), 0, 7) + R() * 0.8 - 0.4;
+  else if (AFRYKA.test(kraj)) sk = 5 + R() * 2.6;
+  else if (AZJA.test(kraj)) sk = 1 + R() * 2;
+  else if (MIESZANE.test(kraj)) sk = R() < 0.62 ? R() * 2.5 : 2 + R() * 5.5;
+  else if (POLUDNIE.test(kraj)) sk = 1 + R() * 3.5;
+  else if (kraj === "Polska") sk = R() < 0.985 ? g(R) * 2.6 : 3 + R() * 4;
+  else sk = R() * 3;
+  sk = clamp(sk, 0, 7.4);
+  const i0 = Math.floor(sk), f = sk - i0;
+  let skora = lerp3(hex(KOLORY_SKORY[clamp(i0, 0, 7)]), hex(KOLORY_SKORY[clamp(i0 + 1, 0, 7)]), f);
+  const ciemna = ss(3.8, 5.6, sk);
+  const azjata = AZJA.test(kraj) && znane?.skora == null ? 0.65 + R2() * 0.35 : 0;
+  // pochodzenie (kształt): afrykańskie rysy dla ciemnej karnacji, azjatyckie dla krajów Azji Wschodniej
+  const afr = ciemna * (0.55 + R2() * 0.45);
+  const opalenizna = (R2() - 0.4) * (gracz ? 0.55 : 0.4); // gracze więcej na słońcu
+  // odcień: część osób ma cieplejszą / bardziej różową / oliwkową skórę
+  const odc = R2();
+  skora = odc < 0.3 ? [skora[0] * 1.02, skora[1] * 0.985, skora[2] * 0.97] : odc > 0.75 ? [skora[0] * 0.985, skora[1] * 1.0, skora[2] * 0.95] : skora;
+  // ——— morfy tożsamości ———
+  const morfy: Record<string, number> = {};
+  for (const [n, a, b] of MORFY_TOZSAMOSCI) { const t = g(R); morfy[n] = a + (b - a) * (a < 0 ? t : R() * R() * 1.4) ; morfy[n] = clamp(morfy[n], a, b); }
+  // budowa ciała / tusza zależy od wieku i roli
+  const tusza0 = (R() - 0.5) * 0.8 + (rola === "prezes" || rola === "kibic" ? 0.5 : rola === "trener" || rola === "sztab" || rola === "sedzia" || rola === "policja" ? 0.2 : 0) ;
+  const tuszaWiek = Math.max(0, wiek - 30) / 30 * (0.3 + R() * 0.7) * (gracz ? 0.3 : 1);
+  morfy.waga = clamp(tusza0 + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza0 * 1.5, 0, 1) * (gracz ? 1 : 0.6);
+  morfy.tusza = clamp(morfy.tusza + morfy.waga * 0.4, -0.5, 1.1);
+  morfy.mlody = clamp((24 - wiek) / 8, 0, 1) * 0.85;
+  morfy.stary = clamp((wiek - 28) / 45, 0, 1) * 1.1;
+  morfy.afryka = afr; morfy.azja = azjata;
+  // ——— blizny, smaczki ———
+  const blizna = R3() < (gracz ? 0.12 : 0.08) ? 1 + Math.floor(R3() * 4) : 0;
+  if (blizna === 3) { morfy.nos_garb = clamp(morfy.nos_garb + 0.5, -1, 1.2); morfy.nos_luk = clamp(morfy.nos_luk + 0.4, -1, 1); }
+  const jasna = 1 - ss(1.5, 3.5, sk);
+  const piegi = jasna * (R3() < 0.22 ? 0.3 + R3() * 0.7 : 0) * (1 - ss(40, 65, wiek) * 0.5);
+  const pieprzyki = Math.floor(R3() * R3() * 7);
+  const plamy = ss(48, 75, wiek) * (0.4 + R3() * 0.6) * (0.5 + jasna * 0.5);
+  const genyZmarszczek = 0.6 + R3() * 0.8 - ciemna * 0.25;
+  const zmarszczki = clamp(ss(24, 70, wiek) * genyZmarszczek * (1 + clamp(opalenizna, 0, 1) * 0.4), 0, 1.4);
+  const wory = clamp(R3() * 0.5 + ss(30, 70, wiek) * 0.5, 0, 1);
+  morfy.oczy_wory = clamp(morfy.oczy_wory + ss(35, 70, wiek) * 0.6 * genyZmarszczek, -0.3, 1.1);
+  // ——— oczy ———
+  const oczy = hex(ciemna > 0.5 || azjata ? KOLORY_OCZU[(h >>> 5) % 2 === 0 ? 0 : 5] : KOLORY_OCZU[(h >>> 5) % KOLORY_OCZU.length]);
+  // ——— włosy ———
+  let wl: [number, number, number];
+  if (znane?.wlosy && /^#[0-9a-fA-F]{6}$/.test(znane.wlosy)) wl = hex(znane.wlosy);
+  else if (o.cechy?.wlosy != null && Number.isFinite(o.cechy.wlosy)) wl = hex(KOLORY_WLOSOW[Math.abs(Math.floor(o.cechy.wlosy)) % 7]);
+  else if (ciemna > 0.5 || azjata) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 2]);
+  else if (POLUDNIE.test(kraj)) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 3]);
+  else { const t = R2(); wl = hex(KOLORY_WLOSOW[t < 0.08 ? 0 : t < 0.3 ? 1 : t < 0.55 ? 2 : t < 0.75 ? 3 : t < 0.88 ? 4 : t < 0.96 ? 5 : 6]); if (R2() < 0.04) wl = [0.55, 0.25, 0.12]; }
+  const startSiwizny = 30 + R2() * 25 - (R2() < 0.15 ? 8 : 0);
+  const siwizna = clamp((wiek - startSiwizny) / (18 + R2() * 20), 0, 1);
+  // genetyka łysienia (ok. połowa mężczyzn łysieje w jakimś stopniu do 50 r.ż.)
+  const geny = R2();
+  const startLys = 20 + geny * 45;
+  const postep = clamp((wiek - startLys) / 22, 0, 1);
+  let zakola = clamp(postep * (0.5 + R2() * 0.6) + (R2() < 0.3 ? 0.15 : 0) * ss(18, 30, wiek), 0, 1);
+  let lysina = geny < 0.35 ? clamp((wiek - startLys - 6) / 20, 0, 1) * (0.5 + R2() * 0.5) : 0;
+  let linia = 0.04 * (R2() - 0.4) + postep * 0.12 * (0.5 + R2());
+  if (znane?.lysy != null) { zakola = clamp(znane.lysy * 1.1, 0, 1); lysina = znane.lysy > 0.5 ? (znane.lysy - 0.4) * 1.4 : 0; linia = znane.lysy * 0.18; }
+  // fryzura: zmienia się rzadko (raz na ok. 6 lat, „epoka” z hasza)
+  const epoka = Math.floor((wiek + (h % 6)) / 6);
+  const Rf = losowe(hash32(seed + "#f" + (R2() < 0.6 ? 0 : epoka)));
+  let fryzura: number;
+  const stylZapisany = o.cechy?.stylWlosow;
+  const fr = Rf();
+  if (ciemna > 0.5) fryzura = fr < 0.35 ? 1 : fr < 0.55 ? 3 : fr < 0.72 ? 4 : fr < 0.86 ? 5 : fr < 0.94 ? 2 : 0;
+  else fryzura = fr < 0.3 ? 0 : fr < 0.52 ? 2 : fr < 0.66 ? 1 : fr < 0.74 ? 3 : fr < 0.88 ? 7 : fr < 0.93 ? 4 : 6;
+  if (stylZapisany != null && Number.isFinite(stylZapisany) && !znane) fryzura = [0, 1, 2, 3, 4, 7, 2, 1][Math.abs(Math.floor(stylZapisany)) % 8];
+  if (!gracz && (fryzura === 5 || fryzura === 6) && wiek > 40) fryzura = 0;
+  if (wiek > 55 && fryzura === 4) fryzura = 0;
+  let dlugosc = fryzura === 3 ? 0 : fryzura === 1 ? 0.5 : fryzura === 0 ? 1 : fryzura === 2 ? 1.6 : fryzura === 7 ? 2.2 : fryzura === 4 ? 2.2 : 2.6;
+  if (znane?.dlugosc != null) { dlugosc = clamp(znane.dlugosc, 0, 3); if (fryzura === 5 || fryzura === 4) { /* zostaw */ } else fryzura = dlugosc < 0.3 ? 3 : dlugosc < 0.8 ? 1 : dlugosc < 1.4 ? 0 : dlugosc < 2.2 ? 2 : 7; }
+  if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
+  const boki = fryzura === 2 ? 0.2 + Rf() * 0.4 : fryzura === 1 || fryzura === 3 ? 0.6 : fryzura === 0 ? 0.55 + Rf() * 0.35 : 1;
+  const gestosc = clamp(1 - postep * 0.35 * (geny < 0.5 ? 1 : 0.4), 0.45, 1);
+  // ——— zarost ———
+  let zarost: number;
+  const zr = R3();
+  const zapis = o.cechy?.zarost;
+  if (wiek < 17) zarost = 0;
+  else if (znane?.zarost != null) zarost = [0, 1, 2, 3][clamp(Math.round(znane.zarost), 0, 3)];
+  else if (zapis != null && Number.isFinite(zapis)) zarost = [0, 1, 2, 5][Math.abs(Math.floor(zapis)) % 4];
+  else zarost = zr < 0.34 ? 0 : zr < 0.62 ? 1 : zr < 0.76 ? 2 : zr < 0.83 ? 3 : zr < 0.9 ? 4 : zr < 0.96 ? 5 : 6;
+  if (azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
+  if (wiek < 20 && zarost >= 2) zarost = 1;
+  if (rola === "sedzia" || rola === "policja") zarost = zarost >= 3 ? 1 : zarost;
+  const zarostDl = clamp(0.3 + R3() * 0.7, 0, 1) * ss(16, 24, wiek);
+  const zarostCien = jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
+  // ——— brwi ———
+  const brwiGrub = clamp(0.35 + g(R3) * 0.8 + ciemna * 0.1, 0.25, 1.2), brwiLuk = (R3() - 0.4) * 0.8, brwiKat = (R3() - 0.5) * 0.6;
+  const brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * 0.2, 0.4, 1), brwiPrzerwa = 0.006 + R3() * 0.01;
+  // ——— dodatki ———
+  const Ro = losowe(hash32(seed + "#o"));
+  const okulary = !gracz && wiek >= 30 && Ro() < (wiek > 50 ? 0.42 : 0.22) ? 1 + Math.floor(Ro() * 3) : 0;
+  const kolOk: [number, number, number] = okulary === 1 ? [0.55, 0.52, 0.48] : Ro() < 0.5 ? [0.06, 0.05, 0.05] : [0.25, 0.14, 0.08];
+  const kolczyk = gracz && wiek < 32 && Ro() < 0.09 ? (Ro() < 0.6 ? 1 : 2) : 0;
+  const opaska = gracz && wiek < 34 && (fryzura === 5 || fryzura === 6 || fryzura === 7 || fryzura === 4) && Ro() < 0.4 ? 1 : 0;
+  const KOL_OP: [number, number, number][] = [[0.92, 0.92, 0.92], [0.06, 0.06, 0.07], [0.75, 0.08, 0.1], [0.1, 0.2, 0.6]];
+  // ——— mimika ———
+  const Rm = losowe(hash32(seed + "#m"));
+  const mimika: StylMimiki = {
+    intensywnosc: 0.5 + Rm() * 0.8, asymetria: Rm() * 2 - 1, neutralBrwi: (Rm() - 0.42) * 0.7 + (rola === "trener" || rola === "sedzia" ? 0.1 : 0),
+    neutralUsta: (Rm() - 0.5) * 0.6, mruganie: 8 + Rm() * 18, zebyUsmiech: Rm(),
+  };
+  const nastroj = clamp(o.nastroj ?? 0, -1, 1);
+  const em: EmocjaTwarzy = nastroj >= 0 ? { radosc: nastroj * 0.75 } : { smutek: -nastroj * 0.45, zlosc: -nastroj * 0.25 * (mimika.neutralBrwi > 0 ? 1 : 0.3) };
+  Object.assign(morfy, morfyMimiki(mimika, em));
+  return {
+    wersja: WERSJA, wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
+    wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien,
+    brwiGrub, brwiLuk, brwiKat, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
+    odchylenie: ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28, mimika, ziarno: (h % 9973) / 9973,
+  };
+}
+
+/** Klucz pamięci podręcznej portretu (zmienia się, gdy zmieni się wiek lub nastrój w 3 przedziałach). */
+export function kluczPortretu(o: OsobaTwarzy): string {
+  const n = o.nastroj ?? 0, nb = n > 0.35 ? 1 : n < -0.35 ? -1 : 0;
+  const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
+  return `v${WERSJA}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+}

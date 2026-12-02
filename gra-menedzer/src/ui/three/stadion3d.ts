@@ -229,22 +229,28 @@ function materialKibica(): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; uniform float uCzas; uniform float uEmocje;")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; uniform float uCzas; uniform float uEmocje; varying float vInd;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // siedzi / wstaje (każdy z innym progiem), skacze przy golu; młyn (aProg < 0) stoi i skacze cały mecz
 float mlyn = aProg < 0.0 ? 1.0 : 0.0;
 float wstal = max(mlyn, step(abs(aProg), min(1.0, uEmocje * 1.7) - 0.0001));
 float hK = mix(0.66, 1.0, wstal), fz = abs(aProg) * 37.0;
-float skok = mlyn * max(0.0, sin(uCzas * 6.5 + fz)) * 0.28 + wstal * step(0.6, uEmocje) * max(0.0, sin(uCzas * 9.0 + fz * 1.7)) * 0.45 * uEmocje;
+// każdy kibic inaczej: amplituda i tempo skoków, kołysanie na boki, lekki przechył (wariant pozy), jasność skóry/włosów
+float ind = fract(abs(aProg) * 91.73); vInd = ind;
+float amp = 0.55 + ind * 0.9, tem = 0.8 + fract(ind * 7.1) * 0.45;
+float skok = mlyn * max(0.0, sin(uCzas * 6.5 * tem + fz)) * 0.28 * amp + wstal * step(0.6, uEmocje) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.45 * uEmocje * amp;
+float kol = sin(uCzas * (0.7 + ind) + fz) * (0.02 + 0.05 * wstal * uEmocje + 0.04 * mlyn) * (0.5 + ind);
+transformed.x += kol * (transformed.y + 0.5) + (fract(ind * 13.7) - 0.5) * 0.08 * (transformed.y + 0.5);
 transformed.y = transformed.y * hK - (1.0 - hK) * 0.45 + skok;`)
       .replace("#include <uv_vertex>", `#include <uv_vertex>\nfloat kx = mod(aKafel, ${KIBICE_KOL}.0), ky = floor(aKafel / ${KIBICE_KOL}.0);\nfloat ux = aKafel >= 1000.0 ? 1.0 - vMapUv.x : vMapUv.x; kx = mod(mod(aKafel, 1000.0), ${KIBICE_KOL}.0); ky = floor(mod(aKafel, 1000.0) / ${KIBICE_KOL}.0);\nvMapUv = vec2((ux + kx) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0);`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska;")
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; varying float vInd;")
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
 #ifdef USE_INSTANCING_COLOR
 float gora = smoothstep(0.38, 0.44, fract(vMapUv.y * ${KIBICE_WIER}.0));
 vec3 ubr = mix(vec3(0.16, 0.19, 0.26), vColor, gora);
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, mk);
-#endif`);
+#endif
+diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włosów różny u każdego`);
   };
   m.customProgramCacheKey = () => "kibic-atlas";
   _matKib = m; return m;

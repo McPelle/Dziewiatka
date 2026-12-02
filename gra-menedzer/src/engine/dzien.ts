@@ -218,7 +218,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
   const mojaKadra = () => s.kluby[s.mojKlub]?.zawodnicy ?? [];
   const kontuzjowani = () => new Set(mojaKadra().filter((id) => (s.zawodnicy[id]?.kontuzja ?? 0) > 0));
   const czekajace = () => (s.negocjacje ?? []).filter((n) => czekaNaCiebie(n, s)).length;
-  const wiad0 = s.wiadomosci.length;
+  const wiad0 = s.wiadomosci[0]; // SIL-074: znacznik najnowszej wiadomości (lista jest przycinana, więc jej długość nie mówi, ile przybyło)
   for (let i = 0; i < Math.min(o.dni, 120); i++) {
     if (s.koniecSezonu) { w.powod = "🏁 Koniec sezonu — podsumowanie i awanse/spadki czekają na pulpicie."; break; }
     if (s.zwolniony) { w.powod = "🚪 Jesteś bez klubu — przewijanie zatrzymane."; break; }
@@ -240,6 +240,6 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
     if (mecz && !o.mecze) break;
     void dzien;
   }
-  w.wiadomosci = s.wiadomosci.slice(0, Math.max(0, s.wiadomosci.length - wiad0)).map((x) => x.tekst).slice(0, 12);
+  { const i0 = wiad0 ? s.wiadomosci.indexOf(wiad0) : -1; w.wiadomosci = (i0 >= 0 ? s.wiadomosci.slice(0, i0) : s.wiadomosci).map((x) => x.tekst).slice(0, 12); }
   return w;
 }

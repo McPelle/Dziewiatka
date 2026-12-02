@@ -77,7 +77,7 @@ export function oglosPrzetarg(s: StanGry, c: CelBudowy): string | null {
     if (c.projekt) { const bl = bladLicencyjny(s, c.projekt); if (bl) return bl; const wp = wplywProjektu(c.projekt); bazaKoszt = Math.round(bazaKoszt * wp.koszt / 100) * 100; bazaDni = Math.round(bazaDni * wp.dni); }
   } else {
     if (poziomObiektu(k, c.typ) >= MAX_POZIOM_OBIEKTU) return "Osiągnięto maksymalny poziom.";
-    const wym = wymogObiektu(k, c.typ); if (wym) return `Nie można budować: ${wym}.`;
+    const wym = wymogObiektu(k, c.typ, s.sezon); if (wym) return `Nie można budować: ${wym}.`;
     bazaKoszt = kosztObiektu(s, c.typ); bazaDni = Math.round(DNI_OBIEKTU[c.typ] * (1 + poziomObiektu(k, c.typ) * 0.12));
     if (c.standard) { bazaKoszt = Math.round(bazaKoszt * STANDARD_MN[c.standard].koszt / 100) * 100; bazaDni = Math.round(bazaDni * STANDARD_MN[c.standard].dni); }
   }

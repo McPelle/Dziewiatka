@@ -25,7 +25,7 @@ import { uriObrazka } from "./Konferencja3D";
 import type { PozycjaSzczegolowa, StanGry } from "../../engine/types";
 import type { StrojeMeczu } from "../strojeDane";
 import { DL, SZ, swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
-import { animuj, gest, naGlowie, obrocDo, stworzPostac, wDloni, wyglad3D, type Postac } from "./zawodnik3d";
+import { animuj, gest, gestZgiety, naGlowie, obrocDo, pochyl, stworzPostac, stylPostaci, wDloni, wyglad3D, type Postac } from "./zawodnik3d";
 import { zwolnijWidok } from "./sprzatanie";
 import { gwizdek, kopniecie, napiecie, reakcjaTrybun } from "./dzwiek";
 
@@ -642,8 +642,13 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             : cieszynka === 2 ? tmp.set(golSd === "dom" ? -9 : 9, 0, SZ / 2 - 1) : tmp.set(xr * (DL / 2 - 4), 0, SZ / 2 - 2);
           const d0 = sc.g.position.distanceTo(cel);
           if (cieszynka === 3 && celebrT < 0.9) { sc.poza = "wslizg"; sc.pozaT = 0.3; sc.g.position.lerp(cel, dt * 0.9); }
+          else if (cieszynka >= 4 && celebrT > 0.8) { // w miejscu: dłoń na herbie (4) albo ręce w górę do trybun (5)
+            sc.poza = "stoi"; sc.pozaT = 0.3; obrocDo(sc.g, Math.atan2(-sc.g.position.x * 0.2, SZ / 2 + 10 - sc.g.position.z), dt, 4);
+          }
           else { sc.poza = d0 > 1.5 ? "bieg" : "radosc"; sc.pozaT = d0 > 1.5 ? 0 : 0.3; if (d0 > 0.3) { sc.g.position.add(tmp2.subVectors(cel, sc.g.position).normalize().multiplyScalar(Math.min(d0, 7 * dt))); obrocDo(sc.g, Math.atan2(cel.x - sc.g.position.x, cel.z - sc.g.position.z), dt, 8); } }
           anim(sc, d0 > 1.5 && sc.poza === "bieg" ? 7 : 0, dt);
+          if (cieszynka === 4 && celebrT > 0.8) { gestZgiety(sc, 0, [-0.15, -0.5, 1], [0.85, 0.45, 0.15]); gest(sc, 1, [0.3, 1, 0.2]); } // całuje herb / wskazuje na herb
+          if (cieszynka === 5 && celebrT > 0.8) { gest(sc, 0, [-0.35, 1, 0.15]); gest(sc, 1, [0.35, 1, 0.15]); }
           for (const u of ukladCache) {
             const p = postacie.get(u.id); if (!p || p === sc) continue;
             if (u.sd === golSd && !u.br) { // koledzy dobiegają i ściskają strzelca
@@ -674,7 +679,15 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             const d = p.g.position.distanceTo(cel); p.g.position.lerp(cel, Math.min(1, dt * (fazaW === 0 ? 1.5 : 1.2)));
             p.g.rotation.y = fazaW === 1 && d < 0.6 ? 0 : Math.atan2(cel.x - p.g.position.x, cel.z - p.g.position.z);
             anim(p, d > 0.4 ? 2.5 : 0, dt);
-            if (fazaW === 1 && d < 0.6 && wyjscie < 4.5 && i % 3 === 0) gest(p, (i % 2) as 0 | 1, [i % 2 ? 0.4 : -0.4, 0.9, 0.3], 0.9); // machanie do kibiców
+            if (fazaW === 1 && d < 0.6) { // rytuały przy linii: przeżegnanie, klaśnięcie, poprawianie getrów, machanie do kibiców
+              const stP = stylPostaci(p), rt = stP ? Math.floor(stP.przestep * 4) : i % 4, okno = Math.sin(czas * (0.9 + (stP?.gesty ?? 0.2)) + (stP?.faza ?? i)) > 0.3;
+              if (okno && wyjscie < 5.5) {
+                if (rt === 0) gestZgiety(p, 0, [-0.1, -0.35, 1], [0.12, 1, 0.3]);
+                else if (rt === 1) { p.poza = "klaszcze"; p.pozaT = 0.2; }
+                else if (rt === 2) { pochyl(p, 0.55); gest(p, 0, [-0.1, -1, 0.5]); gest(p, 1, [0.1, -1, 0.5]); }
+                else gest(p, (i % 2) as 0 | 1, [i % 2 ? 0.4 : -0.4, 0.9, 0.3], 0.9);
+              }
+            }
           } else {
             const u = ukladCache.find((x) => x.id === id); if (!u) return;
             const x = u.sd === "dom" ? u.d * 0.48 : 100 - u.d * 0.48, y = u.sd === "dom" ? u.l : 100 - u.l;
@@ -771,7 +784,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
               if (wPowt) { for (const n of stad.siatki) n.scale.x = 1.08; }
               else {
                 const domGol = m.karne ? m.pilka.strona === "dom" : sg.p.x > 50; golSd = domGol ? "dom" : "gosc"; strzelec = sg.p.nosnik; celebracja = m.karne ? 1.3 : 4.2; celebrT = 0; if (!m.karne) gwizdek();
-                cieszynka = strzelec ? ([...strzelec].reduce((a, c) => a + c.charCodeAt(0), 0) + m.gole.length) % 4 : 0;
+                { const scP = strzelec ? postacie.get(strzelec) : undefined; cieszynka = scP ? (stylPostaci(scP)?.cieszynka ?? [...strzelec!].reduce((a, c) => a + c.charCodeAt(0), 0) % 6) : 0; } // firmowa cieszynka zawodnika
                 radoscTrenera = golSd; radoscT = 4; if (domGol && race) raceT = 7;
                 // trybuny wg strony: gol gospodarzy — ryk stadionu; gol gości — cisza na trybunach gospodarzy, szaleje klatka gości
                 if (domGol) { reakcjaTrybun("gol", true, 1); emD = 1; }
@@ -898,9 +911,11 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
             if (wygrani && Math.sin(czas * 0.7 + p.faza) > 0.6) { p.poza = "radosc"; p.pozaT = 0.2; }
             else if (p.rig) { p.poza = "klaszcze"; p.pozaT = 0.2; }
             else { p.ramiona[0].rotation.x = -1.35; p.ramiona[1].rotation.x = -1.35; const kl = Math.sin(czas * 13 + p.faza) * 0.28; p.ramiona[0].rotation.z = -0.32 + kl; p.ramiona[1].rotation.z = 0.32 - kl; }
-          } else if (!m.koniec && vr < 0.4 && p.poza === "stoi" && (z?.kondycja ?? 100) < 48 && !p.rig) {
-            p.tulow.rotation.x = 0.55; p.ramiona[0].rotation.x = -0.7; p.ramiona[1].rotation.x = -0.7; // zmęczenie: ręce na kolanach (postać proceduralna)
-          }
+          } else if (!m.koniec && vr < 0.4 && p.poza === "stoi" && (z?.kondycja ?? 100) < 48 && (sp <= 0 || czekaNaKrok || Math.abs(bx - p.g.position.x) > 25)) {
+            // zmęczenie: w przerwie gry ręce na kolanach
+            if (p.rig) { pochyl(p, 0.6); gest(p, 0, [-0.12, -0.75, 0.65]); gest(p, 1, [0.12, -0.75, 0.65]); }
+            else { p.tulow.rotation.x = 0.55; p.ramiona[0].rotation.x = -0.7; p.ramiona[1].rotation.x = -0.7; }
+          } else if (u.br && trzymaj > 0 && murIds.length && p.rig) gest(p, Math.sign(bz - p.g.position.z) * k > 0 ? 1 : 0, [Math.sign(bz - p.g.position.z) * 0.6, 0.35, 0.7]); // bramkarz ustawia mur
         }
         if (gkNurek) { gkNurek.t -= dtg || dt * 0.3; if (gkNurek.t <= 0) gkNurek = null; }
         // separacja: zawodnicy nie przenikają się (min. ~0,9 m), poza zawodnikiem przy piłce
@@ -942,7 +957,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           const z0 = intruz.g.position.clone(); intruz.g.position.lerp(cel, Math.min(1, dt * 0.9)); intruz.g.rotation.y = Math.atan2(cel.x - z0.x, cel.z - z0.z); anim(intruz, 6, dt);
           stewardzi.slice(0, 3).forEach((st0, i) => { const t2 = tmp.copy(intruz.g.position).add(new THREE.Vector3(i - 1, 0, 0.9)); st0.p.g.position.lerp(t2, Math.min(1, dt * 1.1)); st0.p.g.rotation.y = Math.atan2(intruz.g.position.x - st0.p.g.position.x, intruz.g.position.z - st0.p.g.position.z); anim(st0.p, 6, dt); });
           if (intruzT <= 0) intruz.g.visible = false;
-        } else stewardzi.forEach((st0) => { const d = st0.p.g.position.distanceTo(st0.baza); if (d > 0.2) { st0.p.g.position.lerp(st0.baza, Math.min(1, dt * 0.8)); anim(st0.p, 3, dt); } });
+        } else stewardzi.forEach((st0) => { const d = st0.p.g.position.distanceTo(st0.baza); if (d > 0.2) { st0.p.g.position.lerp(st0.baza, Math.min(1, dt * 0.8)); anim(st0.p, 3, dt); }
+          else if (st0.p.g.userData.telefon && Math.sin(czas * 0.2 + (stylPostaci(st0.p)?.faza ?? 0)) > 0) { anim(st0.p, 0, dt); gestZgiety(st0.p, 0, [-0.1, -1, 0.25], [0.15, 0.55, 1]); } }); // część ochrony z telefonem w dłoni
         if (interwencjaT > 0) {
           interwencjaT -= dt;
           const grupa = (interwencja!.z < 0 ? policja : stewardzi.slice(3, 9));
@@ -977,7 +993,10 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         kartkaT = Math.max(0, kartkaT - dt); kartka.visible = kartkaT > 0;
         if (kartkaT > 0) {
           if (kartkaDla) { const d = sedzia.g.position.distanceTo(kartkaDla.g.position); if (d > 2.2) sedzia.g.position.lerp(kartkaDla.g.position, Math.min(1, dt * 1.5)); sedzia.g.rotation.y = Math.atan2(kartkaDla.g.position.x - sedzia.g.position.x, kartkaDla.g.position.z - sedzia.g.position.z); }
-          gest(sedzia, 0, [-0.12, 1, 0.12]);
+          gest(sedzia, 0, [-0.12, 1, 0.12 + (stylPostaci(sedzia)?.kartkaWprzod ?? 0)]); // każdy sędzia pokazuje kartkę po swojemu
+          if (kartkaDla) { const sw = stylPostaci(kartkaDla)?.maniera ?? 0; // protest: ręce w górę albo łapanie się za głowę
+            if (sw % 2 === 0) { gest(kartkaDla, 0, [-0.35, 0.85, 0.35]); gest(kartkaDla, 1, [0.35, 0.85, 0.35]); }
+            else { gestZgiety(kartkaDla, 0, [-0.55, 0.75, 0.2], [0.75, 0.55, -0.1]); gestZgiety(kartkaDla, 1, [0.55, 0.75, 0.2], [-0.75, 0.55, -0.1]); } }
         } else if (sedziaGestT > 0 || varGestT > 0 || sedziaDolT > 0) {
           sedziaGestT = Math.max(0, sedziaGestT - dt); varGestT = Math.max(0, varGestT - dt); sedziaDolT = Math.max(0, sedziaDolT - dt);
           if (varGestT > 0) gest(sedzia, 0, [-0.9, 0.9, 0.2], 0.85); // „check” VAR / rysuje prostokąt
@@ -1001,13 +1020,14 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         for (const { t, sd } of trenerzy) {
           const cieszy = radoscT > 0 && radoscTrenera === sd, smutny = radoscT > 0 && radoscTrenera && radoscTrenera !== sd;
           const tx = (sd === "dom" ? -9 : 9) + Math.sin(czas * 0.4 + (sd === "dom" ? 0 : 1)) * 1.5, dx = tx - t.g.position.x; t.g.position.x = tx;
-          if (cieszy) { t.poza = "radosc"; t.pozaT = 0.2; anim(t, 0, dt); }
-          else if (smutny) { t.poza = "rekeSkrzyz"; t.pozaT = 0.2; anim(t, 0, dt); }
-          else if (Math.sin(czas * 0.23 + (sd === "dom" ? 0 : 2)) > 0.55) { t.poza = "mowi"; t.pozaT = 0.2; anim(t, 0, dt); gest(t, 0, [-0.3, 0.2, 1], 0.7); } // wskazówki dla zawodników
-          else { anim(t, Math.abs(dx) / Math.max(1e-3, dt), dt); }
+          const stT = stylPostaci(t), mt = stT?.maniera ?? (sd === "dom" ? 0 : 1);
+          if (cieszy) { if (mt % 2) { anim(t, 0, dt); gest(t, 0, [-0.3, 1, 0.2]); gest(t, 1, [0.3, 1, 0.2]); } else { t.poza = "radosc"; t.pozaT = 0.2; anim(t, 0, dt); } }
+          else if (smutny) { if (mt >= 2) { anim(t, 0, dt); gestZgiety(t, 0, [-0.55, 0.75, 0.2], [0.75, 0.55, -0.1]); gestZgiety(t, 1, [0.55, 0.75, 0.2], [-0.75, 0.55, -0.1]); } else { t.poza = "rekeSkrzyz"; t.pozaT = 0.2; anim(t, 0, dt); } }
+          else if (Math.sin(czas * (stT?.gesty ?? 0.23) + (stT?.faza ?? (sd === "dom" ? 0 : 2))) > 0.55) { t.poza = "mowi"; t.pozaT = 0.2; anim(t, 0, dt); gest(t, 0, [-0.3, 0.2, 1], 0.7); } // wskazówki dla zawodników
+          else if (mt === 3 && Math.sin(czas * 0.11 + (stT?.faza ?? 0)) > 0.6) { t.poza = "rekeSkrzyz"; t.pozaT = 0.2; anim(t, 0, dt); } // ręce założone
+          else { anim(t, Math.abs(dx) / Math.max(1e-3, dt), dt); } // spacer wzdłuż linii; w staniu maniera (ręce za plecami / na biodrach)
           t.g.rotation.y = Math.PI + Math.atan2(bx - t.g.position.x, 30) * 0.5;
         }
-        for (const p of lawkowiSet) { if (p.rig) { p.poza = "siedzi"; p.pozaT = 1; anim(p, 0, dt); continue; } p.tulow.rotation.x = 0.1 + Math.sin(czas + p.faza) * 0.03; animowane.add(p); }
         // nagrywanie do powtórki
         if (gra && !powtAkcji && segs.length) nagrywaj();
         // emocje trybun (osobno gospodarze i goście) i dźwięk: im bliżej bramki, tym głośniej
@@ -1037,6 +1057,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         ostGniazdo = m.komentarz.length; if (nowy) emD = Math.max(emD, 0.7);
         for (const gz of gniazdowi) { const zyw = 0.5 + (gz.gosc ? emG : emD); anim(gz.p, 0, dt); gz.p.g.position.y = gz.baza.y + Math.abs(Math.sin(czas * 4 * zyw)) * 0.18 * zyw; gest(gz.p, 1, [0.25, 0.25, 1]); gest(gz.p, 0, [-0.3, 1, 0.3 + Math.abs(Math.sin(czas * 6)) * 0.5 * zyw]); } // megafon przy ustach, druga ręka nakręca młyn
       }
+      // rezerwowi siedzą na ławce przez cały mecz (także w tunelu, celebracji i powtórce)
+      for (const p of lawkowiSet) { if (p.rig) { p.poza = "siedzi"; p.pozaT = 1; anim(p, 0, dt); continue; } p.tulow.rotation.x = 0.1 + Math.sin(czas + p.faza) * 0.03; animowane.add(p); }
       // postacie, których nikt w tej klatce nie animował (celebracja, powtórka, tunel) — oddech w miejscu zamiast „biegu w miejscu”
       for (const p of wszystkiePostacie()) if (!animowane.has(p)) anim(p, 0, dt);
       cienP.position.set(pilka.position.x, 0.02, pilka.position.z); cienP.scale.setScalar(1 + pilka.position.y * 0.15);
