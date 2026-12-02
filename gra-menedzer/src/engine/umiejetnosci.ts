@@ -186,7 +186,7 @@ function dekoduj(t: string): Float64Array | null {
 }
 
 // Pamięć podręczna dekodowania (silnik meczu czyta umiejętności setki razy na mecz).
-const CACHE = new WeakMap<object, { src: string; a: Float64Array }>();
+const CACHE = new WeakMap<object, { src: string; a: Float64Array; ref?: Atrybuty }>(); // ref: obiekt podsumowań zapisany razem z umiejętnościami
 const klamp = (x: number, lo = 1, hi = 99) => (x < lo ? lo : x > hi ? hi : x);
 const OVR_KLUCZE_IDX = KLUCZE_UM.map((_, i) => i).filter((i) => DEF_UM[KLUCZE_UM[i]].grupa !== "ukr");
 
@@ -217,12 +217,13 @@ export function ovrDetali(pozS: PozycjaSzczegolowa, a: Float64Array): number {
 /** OVR zawodnika na dowolnej pozycji szczegółowej (np. „jak zagrałby na LO”) — z jego umiejętności. */
 export function ovrNaPozycjiZ(z: Zawodnik, pozS: PozycjaSzczegolowa): number { return ovrDetali(pozS, detale(z)); }
 
+const KOMP_IDX = KOMP_KLUCZE.map((g) => { const e = Object.entries(KOMP[g]) as [KluczUm, number][]; return { g, i: e.map(([k]) => IDX[k]), w: e.map(([, x]) => x), suma: e.reduce((a, [, x]) => a + x, 0) }; });
 function kompozyty(a: Float64Array): Atrybuty {
   const out = {} as Atrybuty;
-  for (const g of KOMP_KLUCZE) {
-    let s = 0, w = 0;
-    for (const [k, x] of Object.entries(KOMP[g]) as [KluczUm, number][]) { s += a[IDX[k]] * x; w += x; }
-    out[g] = Math.round((s / w) * 100) / 100;
+  for (const { g, i, w, suma } of KOMP_IDX) {
+    let s = 0;
+    for (let j = 0; j < i.length; j++) s += a[i[j]] * w[j];
+    out[g] = Math.round((s / suma) * 100) / 100;
   }
   return out;
 }
@@ -230,8 +231,9 @@ function kompozyty(a: Float64Array): Atrybuty {
 function zapisz(z: Zawodnik, a: Float64Array, ovr = true) {
   const t = koduj(a);
   z.at = t;
-  const d = dekoduj(t)!; CACHE.set(z, { src: t, a: d });
+  const d = dekoduj(t)!;
   z.atrybuty = kompozyty(d);
+  CACHE.set(z, { src: t, a: d, ref: z.atrybuty });
   if (ovr) z.umiej = Math.round(ovrDetali(pozSZaw(z), d) * 1000) / 1000;
 }
 
@@ -333,6 +335,8 @@ function dopasujOvr(a: Float64Array, pozS: PozycjaSzczegolowa, cel: number) {
 export function zapewnijDetale(z: Zawodnik): void {
   const a0 = detale(z);
   if (!z.atrybuty) { zapisz(z, a0); return; }
+  const c = CACHE.get(z);
+  if (c && c.ref === z.atrybuty) return; // podsumowania nietknięte od zapisu (szybka ścieżka — wołane codziennie dla całego świata)
   const k = kompozyty(a0);
   let zmiana = false; const a = new Float64Array(a0);
   for (const g of KOMP_KLUCZE) {
@@ -342,6 +346,7 @@ export function zapewnijDetale(z: Zawodnik): void {
     for (const kk of Object.keys(KOMP[g]) as KluczUm[]) a[IDX[kk]] = klamp(a[IDX[kk]] + d);
   }
   if (zmiana) zapisz(z, a);
+  else if (c) c.ref = z.atrybuty;
 }
 /** Przebieg po całym świecie (wczytanie gry, nowy dzień): każdy zawodnik ma umiejętności szczegółowe. */
 export function zapewnijUmiejetnosci(s: StanGry): number {
