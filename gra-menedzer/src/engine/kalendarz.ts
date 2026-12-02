@@ -48,12 +48,12 @@ export function ligaZawodowa(poziom: number): boolean {
 /** Zakres okna letniego/zimowego jako tekst, zależny od szczebla. */
 export function zakresOkna(nazwa: Exclude<RodzajOkna, null>, zawodowe: boolean): string {
   if (nazwa === "letnie") return zawodowe ? "1 lipca – 8 września" : "1 lipca – 30 września";
-  return zawodowe ? "zimowa przerwa – połowa marca" : "zimowa przerwa – początek kwietnia";
+  return zawodowe ? "1 lutego – koniec lutego" : "1 lutego – początek kwietnia";
 }
 
 /**
  * Okno transferowe wg przepisów PZPN, zróżnicowane szczeblem.
- * ZAWODOWE (Ekstraklasa / I liga / II liga, poziom ≤ 3): letnie 1 VII–8 IX, zimowe krótkie (do poł. marca).
+ * ZAWODOWE (Ekstraklasa / I liga / II liga, poziom ≤ 3): letnie 1 VII–8 IX, zimowe 1 II–koniec lutego.
  * AMATORSKIE (III liga → klasa B): letnie 1 VII–30 IX, zimowe dłuższe (do początku kwietnia) —
  *   niższe ligi ruszają wiosnę później i mają dłuższy okres zmiany przynależności klubowej.
  * Między sezonami (koniecSezonu) traktujemy jak otwarte okno letnie.
@@ -78,11 +78,13 @@ export function oknoTransferowe(
   if (m === 8 && (!zawodowe || dz <= 8)) return otw("letnie");
 
   // ZIMOWE (przerwa zimowa → restart wiosenny): luty i marzec.
-  if (m === 0 || m === 1) return otw("zimowe");                     // styczeń/luty
-  if (m === 2 && (!zawodowe || dz <= 15)) return otw("zimowe");     // marzec: zawodowe do poł., amatorskie cały
+  // runda wiosenna wg uchwały PZPN o statusie zawodników zaczyna się 1 lutego — okno zimowe od 1 II (w styczniu zamknięte);
+  // ligi zawodowe zamykają je pod koniec lutego (Ekstraklasa 2026: 25 lutego), amatorskie trzymają do startu wiosny.
+  if (m === 1 && (!zawodowe || dz <= 25)) return otw("zimowe");     // luty
+  if (m === 2 && !zawodowe) return otw("zimowe");                   // marzec: tylko amatorskie
   if (!zawodowe && m === 3 && dz <= 10) return otw("zimowe");       // amatorskie: początek kwietnia
 
-  return { otwarte: false, nazwa: null, zawodowe, zakres: zawodowe ? "lato 1 VII–8 IX · zima do poł. marca" : "lato 1 VII–30 IX · zima do pocz. kwietnia" };
+  return { otwarte: false, nazwa: null, zawodowe, zakres: zawodowe ? "lato 1 VII–8 IX · zima 1 II–koniec lutego" : "lato 1 VII–30 IX · zima 1 II–pocz. kwietnia" };
 }
 
 /** Pomocniczo ze stanu gry: data najbliższej kolejki mojej ligi. */

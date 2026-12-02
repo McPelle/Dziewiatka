@@ -482,8 +482,10 @@ export function dlugoscKontraktu(poziom: number, mlody?: boolean, wiek?: number)
     if (wiek >= 33) d = 1;
     else if (wiek >= 30) d = Math.min(d, 2);
     else if (wiek <= 21) d = Math.min(poziom <= 3 ? 5 : 4, d + 1);
+    if (wiek < 18) d = Math.min(d, 3); // FIFA RSTP art. 18 ust. 2: niepełnoletni maks. 3 lata
   }
-  return d;
+  return Math.min(d, 5); // maks. 5 lat
+
 }
 
 export const NAZWA_KONTRAKTU: Record<string, string> = {

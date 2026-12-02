@@ -2546,7 +2546,7 @@ function nowySezonWlasciwy(s: StanGry) {
       z.kondycja = 100;
       z.kontuzja = 0;
       z.kartki = 0;
-      z.zawieszenie = 0;
+      // niewykonana kara dyskwalifikacji przechodzi na kolejny sezon (Regulamin Dyscyplinarny PZPN) — kartki się zerują, pauza zostaje
       if (z.wiek >= (z.poz === "BR" ? 32 : 30)) {
         const profMn = z.cechy?.includes("profesjonalista") ? 0.6 : 1; // dba o formę — wolniej słabnie z wiekiem
         const brMn = z.poz === "BR" ? 0.55 : 1; // #138 bramkarze starzeją się wolniej (doświadczenie, ustawianie się)

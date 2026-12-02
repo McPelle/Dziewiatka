@@ -220,8 +220,8 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <Text style={[st.maly, { color: oknoOtwarte(s) ? K.zielony : K.czerwony, fontWeight: "700", marginBottom: 2 }]}>{statusOkna(s)}</Text>
         <Text style={[st.maly, { color: K.szary, marginBottom: 4 }]}>
           {oknoInfo(s).zawodowe
-            ? "PZPN — liga zawodowa: letnie 1 VII–8 IX, zimowe do poł. marca."
-            : "PZPN — liga amatorska: letnie 1 VII–30 IX, zimowe do pocz. kwietnia."}
+            ? "PZPN — liga zawodowa: letnie 1 VII–8 IX, zimowe 1 II–koniec lutego."
+            : "PZPN — liga amatorska: letnie 1 VII–30 IX, zimowe 1 II–pocz. kwietnia."}
         </Text>
         {!oknoOtwarte(s) && (
           <Text style={[st.maly, { color: K.zielony, marginBottom: 4 }]}>
