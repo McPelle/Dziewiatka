@@ -4,7 +4,7 @@ import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
-import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2 } from "./realia5";
+import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -2042,6 +2042,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const zGory: string[][] = s.ligi.map(() => []);   // przybyli z wyższej ligi (zgodni regionalnie)
   const wGore: string[][] = s.ligi.map(() => []);   // awansowali z danej ligi wyżej
   const wychodza: string[] = [];                    // opuszczają symulowaną piramidę
+  const fuzjeB = new Map<string, string>();         // #22: klub wchłonięty w fuzji → klub przejmujący (miejsce zwalnia się w jego lidze)
   for (let i = 0; i < s.ligi.length - 1; i++) {
     const n = s.wymiana[i];
     const gorna = tabele[i];      // wyższa liga (spadki)
@@ -2061,11 +2062,18 @@ function nowySezonWlasciwy(s: StanGry) {
     // Wycofania z rozgrywek (problemy finansowe) — amatorskie szczeble (V liga i niżej). W ligach o stałej liczbie drużyn
     // (do V ligi i klas okręgowych) lukę wypełnia KOLEJNA drużyna z tabeli niższej ligi tego okręgu (dodatkowy awans);
     // w klasach A/B/C grupa po prostu się zmniejsza.
-    const wycofani = i + 1 >= 6 ? gorna.filter((id) => id !== s.mojKlub && !s.kluby[id]?.rezerwaDla && !wGore[i].includes(id) && szansa(0.008 + (1 - (s.kluby[id]?.renoma ?? 0.5)) * 0.012)).slice(0, 1) : [];
+    const zFuzji = gorna.filter((id) => fuzjeB.has(id) && !wGore[i].includes(id));
+    const wycofani = zFuzji.length ? zFuzji : i + 1 >= 6 ? gorna.filter((id) => id !== s.mojKlub && !s.kluby[id]?.rezerwaDla && !wGore[i].includes(id) && szansa(0.008 + (1 - (s.kluby[id]?.renoma ?? 0.5)) * 0.012)).slice(0, 1) : [];
     for (const id of wycofani) {
       const k = s.kluby[id];
       nowe[i] = nowe[i].filter((x) => x !== id);
       wychodza.push(id);
+      if (fuzjeB.has(id)) { // #22: miejsce klubu wchłoniętego w fuzji — uzupełnienie jak po wycofaniu (uchwała PZPN XII/183)
+        const przejal = s.kluby[fuzjeB.get(id)!]?.nazwa ?? "inny klub";
+        const kolejny = !klasaZmienna(s.ligi[i].nazwa) ? dolnaE.find((x) => !awansuja.includes(x)) : undefined;
+        if (kolejny) { awansuja = [...awansuja, kolejny]; wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} zwolniło się miejsce w ${s.ligi[i].nazwa} — awansuje kolejna drużyna z ${narzKlubu(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`); }
+        continue;
+      }
       k.wycofany = { sezon: s.sezon, powrot: s.sezon + 1 + (szansa(0.3) ? 1 : szansa(0.5) ? 2 : szansa(0.6) ? 3 : 4) }; // reaktywacja po 1–4 sezonach (gdy spłacą długi)
       // #21 (lista 2): drużyna wycofana z rozgrywek — najlepsi zawodnicy dostają wolną kartę i szukają nowych klubów.
       { const najlepsi = k.zawodnicy.map((x) => s.zawodnicy[x]).filter((z) => z && z.wiek >= 18).sort((a, b) => b.umiej - a.umiej).slice(0, 6);
@@ -2133,6 +2141,13 @@ function nowySezonWlasciwy(s: StanGry) {
     zGory[i + 1] = doDolnej;
     nowe[i] = nowe[i].filter((id) => !spadaja.includes(id)).concat(awansuja, wirtualni);
     nowe[i + 1] = nowe[i + 1].filter((id) => !awansuja.includes(id)).concat(doDolnej);
+    // #22 Fuzja klubów AI w niższych ligach (rzadko): klub ligi niżej łączy się z klubem tej ligi; jego miejsce zwolni się
+    // w następnym kroku pętli (uzupełnienie jak po wycofaniu).
+    if (i + 1 >= 5 && i + 2 < s.ligi.length) {
+      const zajete = new Set<string>([...wGore[i], ...spadaja, ...wycofani, ...awansuja, ...wirtualni, ...fuzjeB.keys(), ...fuzjeB.values()]);
+      const f = wybierzFuzje(s, nowe[i].filter((id) => tabele[i].includes(id)), dolnaE, zajete);
+      if (f) { fuzjeB.set(f.b, f.a); wiadomosc(s, polaczKluby(s, f.a, f.b, s.ligi[i].nazwa, s.ligi[i + 1].nazwa)); }
+    }
     for (const id of [...awansuja, ...wirtualni]) {
       const k = s.kluby[id];
       k.poziom = i + 1;

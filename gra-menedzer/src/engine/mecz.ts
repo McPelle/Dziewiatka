@@ -21,6 +21,7 @@ function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
 }
 import { modKontuzja, modZmeczenie, poziomSztabu, skrocenieKontuzji } from "./sztab";
 import { regulaZmian } from "./zmiany";
+import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
 
@@ -513,6 +514,17 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
 
   const pD = przygotuj(dom);
   const pG = przygotuj(gosc);
+  // #38 Rezerwowy napomniany w trakcie rozgrzewki / na ławce (Przepisy Gry IFAB, Przepis 12.3) — rzadko; kartka liczy się jak każda inna.
+  if (zZdarzeniami) for (const [d, p] of [[dom, pD], [gosc, pG]] as const) {
+    const kr = kartkaRezerwowego(lawka(s, d.klubId, d.sklad).filter((z) => !p.naBoisku.has(z.id)).slice(0, 9), sedziaSur, emo);
+    if (!kr) continue;
+    const z = kr.z, poziomD = s.kluby[d.klubId].poziom;
+    z.kartki++;
+    s.kluby[d.klubId].kasa -= KARA_ZOLTA[Math.min(8, poziomD - 1)];
+    if (d.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, poziomD - 1)];
+    zdarzenia.push({ min: kr.min, klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta — ${kr.opis}` });
+    if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: d.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
+  }
 
   // Zgranie składu (C3, tylko klub gracza): świeży transfer i nieznana formacja osłabiają, zgrana drużyna gra na 100%.
   const chemiaMod = (linia: string[], formacja: string): number => {
