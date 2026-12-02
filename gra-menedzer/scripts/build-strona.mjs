@@ -32,11 +32,13 @@ if (existsSync(join(REPO, "public3d"))) cpSync(join(REPO, "public3d"), join(OUT,
 
 // 3) Ikony + manifest.
 for (const [z, d] of [["ikona9-180.png", "ikona-180.png"], ["ikona9-512.png", "ikona-512.png"]]) if (existsSync(join(IKONY, z))) cpSync(join(IKONY, z), join(OUT, d));
+// wersja ikon = skrót zawartości — po zmianie logo telefony i przeglądarki pobierają nową ikonę (inne adresy)
+const wIk = existsSync(join(IKONY, "ikona9-512.png")) ? createHash("sha1").update(readFileSync(join(IKONY, "ikona9-512.png"))).digest("hex").slice(0, 8) : "0";
 writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
   name: "Dziewiątka — Menedżer Piłkarski", short_name: "Dziewiątka", lang: "pl",
   start_url: "./", scope: "./", display: "standalone", orientation: "portrait",
-  background_color: "#06130d", theme_color: "#0c5230",
-  icons: [{ src: "./ikona-180.png", sizes: "180x180", type: "image/png" }, { src: "./ikona-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
+  background_color: "#0b1626", theme_color: "#0e1a2e",
+  icons: [{ src: `./ikona-180.png?v=${wIk}`, sizes: "180x180", type: "image/png" }, { src: `./ikona-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "any maskable" }],
 }, null, 2));
 
 // 4) index.html z rejestracją service workera i komunikatem o nowej wersji.
@@ -49,11 +51,11 @@ const html = `<!doctype html>
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 <meta name="apple-mobile-web-app-title" content="Dziewiątka" />
-<meta name="theme-color" content="#0c5230" />
+<meta name="theme-color" content="#0e1a2e" />
 <title>Dziewiątka — Menedżer Piłkarski</title>
 <link rel="manifest" href="./manifest.webmanifest" />
-<link rel="apple-touch-icon" href="./ikona-180.png" />
-<link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png" />
+<link rel="apple-touch-icon" href="./ikona-180.png?v=${wIk}" />
+<link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=${wIk}" />
 <style id="expo-reset">
   html, body { height: 100%; background: #06130d; }
   body { overflow: hidden; margin: 0; }
