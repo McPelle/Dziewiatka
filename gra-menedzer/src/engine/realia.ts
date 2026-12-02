@@ -1,6 +1,7 @@
 // Realia polskiej piłki — partia urealnień (lista 100 propozycji): przepisy ZPN, życie niższych lig, kalendarz
 // wiejski i szkolny, zebrania stowarzyszeń, bufet meczowy, kierownik ds. bezpieczeństwa, prąd przy oświetleniu,
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
+import { nagrodyZpnGracza, trofeumPucharu } from "./nagrody";
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { nowyZawodnik, KADRA, tabelaLigi, silaKlubu } from "./swiat";
@@ -263,12 +264,15 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
     if (w) { w.gd = 3; w.gg = 0; w.walkower = true; const g = s.kluby[w.gosc]; if (g) g.kasa -= k.poziom >= 8 ? 400 : 600;
       out.push(`📋 Wydział Gier ${z.skrot}: ${g?.nazwa} nie przyjechał na mecz do ${s.kluby[w.dom]?.miasto} (brak składu) — walkower 3:0, grzywna i zwrot kosztów organizacji meczu gospodarzowi.`); }
   }
-  // #11 Superpuchar regionu (zdobywca pucharu ZPN vs mistrz IV ligi) — tam, gdzie ZPN go organizuje; na otwarcie sezonu.
+  // #11 Superpuchar regionu (zdobywca pucharu ZPN vs mistrz IV ligi) — tylko tam, gdzie ZPN go realnie organizuje (data/nagrodyZpn.ts:
+  // np. Superpuchar Dolnego Śląska — patera i medale; nagród pieniężnych nie potwierdzono). Na otwarcie sezonu.
   if (r === 0 && s.kwalifikacjaPP === s.sezon && k.poziom >= 5) {
-    const wygr = Math.random() < 0.45 + (silaKlubu(s, k.id) - 50) / 200;
-    const nagroda = wygr ? 5000 : 2000; k.kasa += nagroda;
-    out.push(`🏆 Superpuchar ${z.dop}: zdobywca Pucharu ${z.pucharKrotki ? "regionu" : "ZPN"} kontra mistrz IV ligi — ${wygr ? "WYGRANA! Trofeum dla klubu" : "porażka po zaciętym meczu"} (+${zl(nagroda)}).`);
-    if (wygr) s.zarzad = Math.min(100, s.zarzad + 2);
+    const sp = nagrodyZpnGracza(s)?.superpuchar;
+    if (sp) {
+      const wygr = Math.random() < 0.45 + (silaKlubu(s, k.id) - 50) / 200;
+      out.push(`🏆 ${sp.nazwa}: zdobywca pucharu ${z.dop} kontra mistrz IV ligi — ${wygr ? "WYGRANA! Patera do gabloty i medale dla zawodników" : "porażka po zaciętym meczu"}.`);
+      if (wygr) { s.zarzad = Math.min(100, s.zarzad + 2); trofeumPucharu(s, "superpucharRegionu", k.id); }
+    }
   }
   // #13 Procedura licencyjna (III liga i wyżej): termin złożenia wniosku zimą, decyzja wiosną.
   { const zz = zezwolenieNaImprezy(s, r, n); if (zz) out.push(zz); } // R115: zezwolenie na imprezy masowe
