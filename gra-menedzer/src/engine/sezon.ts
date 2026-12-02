@@ -2071,7 +2071,8 @@ function nowySezonWlasciwy(s: StanGry) {
       if (fuzjeB.has(id)) { // #22: miejsce klubu wchłoniętego w fuzji — uzupełnienie jak po wycofaniu (uchwała PZPN XII/183)
         const przejal = s.kluby[fuzjeB.get(id)!]?.nazwa ?? "inny klub";
         const kolejny = !klasaZmienna(s.ligi[i].nazwa) ? dolnaE.find((x) => !awansuja.includes(x)) : undefined;
-        if (kolejny) { awansuja = [...awansuja, kolejny]; wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} zwolniło się miejsce w ${s.ligi[i].nazwa} — awansuje kolejna drużyna z ${narzKlubu(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`); }
+        if (kolejny) { awansuja = [...awansuja, kolejny]; wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} zwolniło się miejsce (${s.ligi[i].nazwa}) — awansuje kolejna drużyna z ligi niżej (${s.ligi[i + 1].nazwa}): ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`); }
+        else wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} grupa (${s.ligi[i].nazwa}) będzie w nowym sezonie mniejsza o jedną drużynę.`);
         continue;
       }
       k.wycofany = { sezon: s.sezon, powrot: s.sezon + 1 + (szansa(0.3) ? 1 : szansa(0.5) ? 2 : szansa(0.6) ? 3 : 4) }; // reaktywacja po 1–4 sezonach (gdy spłacą długi)

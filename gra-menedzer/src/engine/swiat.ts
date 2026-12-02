@@ -822,6 +822,7 @@ export interface WierszTabeli {
 
 export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
   const t: Record<string, WierszTabeli> = {};
+  const wWyj: Record<string, number> = {}; // zwycięstwa na wyjeździe (kryterium przy równej liczbie punktów)
   for (const id of liga.kluby) t[id] = { klubId: id, m: 0, w: 0, r: 0, p: 0, bz: 0, bs: 0, pkt: 0, forma: [] };
   for (const kolejka of liga.wyniki) {
     for (const w of kolejka) {
@@ -832,14 +833,17 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
       d.m++; g.m++;
       d.bz += w.gd; d.bs += w.gg; g.bz += w.gg; g.bs += w.gd;
       if (w.gd > w.gg) { d.w++; g.p++; d.pkt += 3; d.forma.push("Z"); g.forma.push("P"); }
-      else if (w.gd < w.gg) { g.w++; d.p++; g.pkt += 3; g.forma.push("Z"); d.forma.push("P"); }
+      else if (w.gd < w.gg) { g.w++; d.p++; g.pkt += 3; g.forma.push("Z"); d.forma.push("P"); wWyj[w.gosc] = (wWyj[w.gosc] ?? 0) + 1; }
       else { d.r++; g.r++; d.pkt++; g.pkt++; d.forma.push("R"); g.forma.push("R"); }
     }
   }
   // Kara punktowa PZPN (zadłużenie/licencja) — odejmowana od dorobku, punkty nie schodzą poniżej 0.
   for (const id of liga.kluby) { const kp = s.kluby[id]?.karaPunktowa ?? 0; if (kp && t[id]) t[id].pkt = t[id].pkt - kp; } // PZPN: dorobek może być ujemny
-  // Regulaminy PZPN/ZPN: przy równej liczbie punktów decydują najpierw mecze bezpośrednie (mała tabela: punkty, bramki,
-  // bramki zdobyte), dopiero potem bilans i bramki z całego sezonu.
+  // Regulaminy PZPN/ZPN 2026/27 (np. Regulamin 1./2./3. Ligi — uchwała VI/78, Podlaski ZPN, K-PZPN): przy równej liczbie punktów
+  // decydują kolejno: punkty w meczach między zainteresowanymi drużynami, różnica bramek w tych meczach (przy więcej niż dwóch
+  // drużynach — „mała tabela” tylko między nimi), dalej różnica bramek z całego sezonu, więcej bramek zdobytych, więcej zwycięstw,
+  // więcej zwycięstw na wyjeździe; na końcu losowanie (tu: kolejność alfabetyczna). W regulaminach 2026/27 ZPN z gry nie znaleziono
+  // dodatkowego meczu przy równej liczbie punktów (taki zapis ma np. ŁZPN — spoza gry).
   const grupy = new Map<number, string[]>();
   for (const w of Object.values(t)) grupy.set(w.pkt, [...(grupy.get(w.pkt) ?? []), w.klubId]);
   const mala: Record<string, { pkt: number; bil: number; bz: number }> = {};
@@ -858,7 +862,8 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
   return Object.values(t).sort((a, b) => {
     if (b.pkt !== a.pkt) return b.pkt - a.pkt;
     const ma = mala[a.klubId] ?? m0, mb = mala[b.klubId] ?? m0;
-    return mb.pkt - ma.pkt || mb.bil - ma.bil || mb.bz - ma.bz
-      || b.bz - b.bs - (a.bz - a.bs) || b.bz - a.bz || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa);
+    return mb.pkt - ma.pkt || mb.bil - ma.bil
+      || b.bz - b.bs - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || (wWyj[b.klubId] ?? 0) - (wWyj[a.klubId] ?? 0)
+      || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa);
   });
 }

@@ -938,5 +938,5 @@ export function polaczKluby(s: StanGry, aId: string, bId: string, ligaA: string,
   b.kasa = 0;
   b.wycofany = { sezon: s.sezon, powrot: s.sezon + 1000 }; // klub przestał istnieć — bez reaktywacji
   b.polaczonyZ = a.id;
-  return `🤝 Fuzja klubów: ${b.nazwa} (${ligaB}) połączył się z ${a.nazwa} (${ligaA}) — uchwały walnych zebrań obu klubów, zgoda zarządu wojewódzkiego ZPN. Połączony klub gra w ${ligaA} pod nazwą ${a.nazwa}; miejsce ${dopKlubu(b.nazwa)} w ${ligaB} przepada. Do połączonego klubu przeszło ${przeszlo} zawodników${wolni ? `, ${wolni} dostało zgodę na odejście (wolna karta)` : ""}.`;
+  return `🤝 Fuzja klubów: ${b.nazwa} (${ligaB}) połączył się z ${a.nazwa} (${ligaA}) — uchwały walnych zebrań obu klubów, zgoda zarządu wojewódzkiego ZPN. Połączony klub zachowuje nazwę ${a.nazwa} i miejsce w wyższej klasie (${ligaA}); miejsce ${dopKlubu(b.nazwa)} w niższej klasie (${ligaB}) przepada. Do połączonego klubu przeszło ${przeszlo} zawodników${wolni ? `, ${wolni} dostało zgodę na odejście (wolna karta)` : ""}.`;
 }

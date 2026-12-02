@@ -104,6 +104,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             const opis = z.typ === "gol" ? `${ikona} ${nazw}${z.opis === "rzut karny" ? " (k.)" : ""}`
               : z.typ === "samoboj" ? `${ikona} ${z.opis}`
               : z.typ === "var" ? `${ikona} ${z.opis}`
+              : z.typ === "zolta" && z.opis.includes(" — rezerwowy") ? `${ikona} ${nazw} (${z.opis.split(" — ").slice(1).join(" — ")})` // #38 kartka dla rezerwowego
               : `${ikona} ${nazw}`;
             return (
               <View key={i} style={[st.wiersz, { paddingVertical: 3 }]}>
