@@ -27,7 +27,7 @@ export function PrzetargPanel({ s, odswiez }: { s: StanGry; odswiez: () => void 
           <View key={o.firmaId} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8, marginTop: 4 }}>
             <Text style={[st.tekst, { fontWeight: "800" }]}>{f.nazwa} {o.koszt === najtansza ? <Text style={{ color: K.zielony, fontSize: 11 }}> NAJTAŃSZA</Text> : null}{o.dni === najszybsza ? <Text style={{ color: K.akcent, fontSize: 11 }}> NAJSZYBSZA</Text> : null}</Text>
             <Text style={st.maly}>{f.opis}</Text>
-            <Text style={[st.maly, { marginTop: 2 }]}>💰 {zl(o.koszt)} · ⏱ {o.dni} dni · 🛡 gwarancja {o.gwarancja} {odm(o.gwarancja, "rok", "lata", "lat")}</Text>
+            <Text style={[st.maly, { marginTop: 2 }]}>💰 {zl(o.koszt)} · ⏱ {o.dni} dni · 🛡 gwarancja {odm(o.gwarancja, "rok", "lata", "lat")}</Text>
             <Text style={[st.maly, { fontSize: 11 }]}>Terminowość {gwiazdki(f.rzetelnosc)} · Jakość {gwiazdki(f.jakosc)}</Text>
             <Pressable style={[st.przyciskMaly, { marginTop: 5, alignSelf: "flex-start", borderColor: K.zielony }]}
               onPress={() => { const b = wybierzOferte(s, i); odswiez(); komunikat(b ?? `🏗 Umowa z ${narzKlubu(f.nazwa)} podpisana — robotnicy wchodzą na plac budowy.`); }}>

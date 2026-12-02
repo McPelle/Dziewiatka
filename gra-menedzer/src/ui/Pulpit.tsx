@@ -122,7 +122,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <Text style={st.maly}>{nazwaLigi(liga.nazwa)} · sezon {sezonTxt(s.sezon)} · trener {s.trener}</Text>
           {(klub.seria ?? 0) !== 0 && (() => { const se = klub.seria ?? 0; const dobra = se > 0; const n = Math.abs(se); return (
             <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: dobra ? "rgba(63,212,127,0.16)" : "rgba(255,100,112,0.16)", borderWidth: 1, borderColor: dobra ? K.zielony : K.czerwony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-              <Text style={{ color: dobra ? K.zielony : K.czerwony, fontWeight: "800", fontSize: 12 }}>{dobra ? "🔥" : "🥶"} {dobra ? `${n} ${odm(n, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu` : `${n} ${odm(n, "porażka", "porażki", "porażek")} z rzędu`}</Text>
+              <Text style={{ color: dobra ? K.zielony : K.czerwony, fontWeight: "800", fontSize: 12 }}>{dobra ? "🔥" : "🥶"} {dobra ? `${odm(n, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu` : `${odm(n, "porażka", "porażki", "porażek")} z rzędu`}</Text>
             </View>
           ); })()}
         </View>

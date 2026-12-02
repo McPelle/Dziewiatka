@@ -455,12 +455,15 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const wielki = rw.poziom < kd.poziom; // gość z wyższej ligi — święto dla miasta
     // derby w pucharze (to samo miasto albo bliski sąsiad) — trybuny pełniejsze niż w lidze
     const derbyP = !wielki && (rw.miasto === kd.miasto || odlegloscDrogowa(kd.miasto, rw.miasto, kd.woj, rw.woj) <= 25);
-    const widzowie = wielki ? Math.round(kd.pojemnosc * (0.94 + Math.random() * 0.06))
+    let widzowie = wielki ? Math.round(kd.pojemnosc * (0.94 + Math.random() * 0.06))
       : derbyP ? Math.min(kd.pojemnosc, Math.round(frekwencja(s, s.mojKlub, rywalId, 0.15) * 1.3)) : frekwencja(s, s.mojKlub, rywalId, 0.15);
-    if (derbyP) wiadomosc(s, `🔥 Pucharowe derby z ${narzKlubu(rw.nazwa)} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
+    // SIL-051: kary stadionowe obowiązują także w meczu pucharowym (licznik meczów z karą zmniejsza mecz ligowy)
+    if ((s.zakazTrybun ?? 0) > 0 || kd.sankcje?.stadionZamkniety) { widzowie = 0; wiadomosc(s, "🚷 Mecz pucharowy bez publiczności — obowiązuje kara zamknięcia stadionu/trybun."); }
+    else if (kd.sankcje?.trybunaZamknieta) widzowie = Math.round(widzowie * 0.65);
+    if (derbyP && widzowie > 0) wiadomosc(s, `🔥 Pucharowe derby z ${narzKlubu(rw.nazwa)} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
     const bilet = BILET[kd.poziom - 1] * (wielki ? 1.5 : 1); // podwyższone ceny na wielki mecz
     kd.kasa += Math.round(widzowie * bilet);
-    if (wielki) {
+    if (wielki && widzowie > 0) {
       wiadomosc(s, `🏟 Puchar: ${rw.nazwa} (${rw.poziom === 1 ? "Ekstraklasa" : `${rw.poziom}. poziom`}) w gościach — KOMPLET! ${widzowie.toLocaleString("pl")} widzów, bilety wyprzedane w kilka godzin, wpływy ${zl(Math.round(widzowie * bilet))}. Sektor gości wypełniony po brzegi.`);
       for (const p of planOpraw(s, kd, rw, { derby: null, zgoda: zgodaKibicow(s, kd, rw), puchar: true, gosci: Math.round(kd.pojemnosc * 0.06), silaD: Math.max(0.4, kulturaTrybun(s, kd).pirotechnika), silaG: kulturaTrybun(s, rw).pirotechnika }))
         wiadomosc(s, `🎆 ${p.min >= 46 ? "Po przerwie — " : ""}Oprawa kibiców ${dopKlubu(p.sektor === "gospodarzy" ? kd.nazwa : rw.nazwa)}: ${p.o.opis}`);

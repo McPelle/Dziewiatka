@@ -135,7 +135,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                         </View>
                       ) : (
                         <Pressable onPress={() => { setUrTekst(s.trenerDataUr ?? ""); setUrEdycja(true); }} style={{ minHeight: 40, justifyContent: "center" }}>
-                          <Text style={st.maly}>🎂 {s.trenerDataUr ? `ur. ${s.trenerDataUr} (${wiekTrenera(s.trenerDataUr)} ${odm(wiekTrenera(s.trenerDataUr), "rok", "lata", "lat")})` : "data urodzenia — dotknij, aby ustawić"} ✎</Text>
+                          <Text style={st.maly}>🎂 {s.trenerDataUr ? `ur. ${s.trenerDataUr} (${odm(wiekTrenera(s.trenerDataUr), "rok", "lata", "lat")})` : "data urodzenia — dotknij, aby ustawić"} ✎</Text>
                         </Pressable>
                       )
                     ) : (

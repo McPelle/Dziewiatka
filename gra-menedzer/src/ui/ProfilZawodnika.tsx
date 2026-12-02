@@ -141,7 +141,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     </View>
                   )}
                   <Text style={[st.maly, { marginTop: 2 }]}>
-                    🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({z.wiek} {odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
+                    🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
                   <View style={[st.wiersz, { marginTop: 10, gap: 10, alignItems: "center" }]}>
                     <View style={[{ width: 58, height: 64, borderRadius: 12, borderBottomLeftRadius: 29, borderBottomRightRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: K.akcent, borderWidth: 1, borderColor: "#b47a08" },
@@ -286,7 +286,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${z.mecze} mecz. · ${z.gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
-                {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={`${z.kontuzja} ${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
+                {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={`${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
               </View>
 
               <Atrybuty z={z} />
@@ -370,7 +370,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                             <Text style={st.maly}>{lata}{w.wypozyczenie ? " · wypożyczenie" : ""}</Text>
                           </View>
                           <Text style={[st.tekst, { fontSize: 13, color: obecny ? K.tekst : K.szary }]}>
-                            {m} {m === 1 ? "mecz" : "mecz."}{z.poz !== "BR" ? ` · ${g} ${odm(g, "gol", "gole", "goli")}` : ""}
+                            {m} {m === 1 ? "mecz" : "mecz."}{z.poz !== "BR" ? ` · ${odm(g, "gol", "gole", "goli")}` : ""}
                           </Text>
                         </View>
                       );

@@ -107,7 +107,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
         return (
           <View style={[st.karta, { marginHorizontal: 0, borderColor: K.czerwony, borderWidth: 2 }]}>
             <Text style={[st.tekst, { color: K.czerwony, fontWeight: "900" }]}>⚠ Brak młodzieżowca w jedenastce: {ma}/{wym}</Text>
-            <Text style={[st.maly, { marginTop: 4 }]}>Przepis PZPN: na tym szczeblu na boisku przez cały mecz musi być {wym} {odm(wym, "młodzieżowiec", "młodzieżowców", "młodzieżowców")} ({tekstRocznika(s.sezon)}). Bez tego mecz zostanie zweryfikowany jako walkower 0:3. Popraw skład w zakładce „Skład” przed rozpoczęciem.</Text>
+            <Text style={[st.maly, { marginTop: 4 }]}>Przepis PZPN: na tym szczeblu na boisku przez cały mecz musi być {odm(wym, "młodzieżowiec", "młodzieżowców", "młodzieżowców")} ({tekstRocznika(s.sezon)}). Bez tego mecz zostanie zweryfikowany jako walkower 0:3. Popraw skład w zakładce „Skład” przed rozpoczęciem.</Text>
           </View>
         ); })()}
       {(() => { const ryw = s.kluby[ich.klubId]; if (!ryw.trenerNazwisko) return null; const w = wypowiedzTrenera(ryw.trenerKraj, ryw.trenerPolski, Math.random() < 0.5 ? "szacunek" : "wygrac"); return (

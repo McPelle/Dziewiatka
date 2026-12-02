@@ -949,7 +949,7 @@ export function zagrajKolejke(s: StanGry) {
           ? `🔥 Podgrzewana murawa w ${kd.miasto} — mimo aury (${pog.nazwa}) boisko gotowe, mecz się odbywa.`
           : murawa === "sztuczna"
           ? `🟩 Sztuczna murawa w ${kd.miasto} — gracie mimo zimy (${pog.nazwa}).`
-          : "");
+          : `🥶 Mimo aury (${pog.nazwa}) sędzia dopuścił naturalną murawę w ${kd.miasto} do gry — ciężkie, zmrożone boisko.`); // SIL-055: wcześniej pusty komunikat
       }
       // Termin/pora meczu: przy reflektorach (oświetlenie + szczebel transmisyjny) mecz u siebie bywa wieczorną
       // transmisją — prime time podkręca atmosferę i daje premię TV; zimą najniższe klasy grają na orliku/w hali.

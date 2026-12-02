@@ -64,7 +64,7 @@ export interface Rig {
   jednorazowa?: string; lustro: boolean;
   /** Gesty rąk (wskazanie / podniesienie ręki): kierunek ramienia w układzie postaci, nakładany na klip po animacji.
    *  Ustawiane co klatkę przez scenę (gest()); zdejmowane przed kolejną aktualizacją miksera — nie kumulują się. */
-  cele?: { r?: THREE.Vector3; l?: THREE.Vector3; wr?: number; wl?: number };
+  cele?: { r?: THREE.Vector3; l?: THREE.Vector3; wr?: number; wl?: number; rp?: THREE.Vector3; lp?: THREE.Vector3 };
   celZapis?: [THREE.Object3D, THREE.Quaternion][];
   /** Tempo animacji względem czasu rzeczywistego (zwolnione tempo powtórki, prędkość odtwarzania meczu). */
   skalaCzasu?: number;
@@ -72,8 +72,40 @@ export interface Rig {
   kosci: Record<string, THREE.Bone | undefined>; ost: number;
   tempo: number; // własny rytm kroku postaci (0,9–1,12)
   postawa: [THREE.Object3D, THREE.Quaternion][]; // własna maniera: pochylenie, głowa, ręce, stopy (lokalne korekty kości)
-  postawaOst?: THREE.Quaternion[]; // korekty nałożone w ostatniej klatce (do zdjęcia przed kolejną)
+  /** Indywidualny styl osoby (postura + mechanika ruchu) — z hasza osoby, ten sam w każdej scenie. */
+  styl?: StylOsoby;
+  /** Kości modyfikowane po mikserze i ich wartości z miksera (przywracane przed kolejną aktualizacją — korekty się nie kumulują). */
+  zapK?: THREE.Object3D[]; zapQ?: THREE.Quaternion[]; bind?: Map<THREE.Object3D, THREE.Quaternion>;
+  /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
+  pochylenie?: number; maniera?: boolean; czasW?: number;
 }
+
+/** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
+export function haszOsoby(klucz: string): number { let h = 2166136261; for (let i = 0; i < klucz.length; i++) h = Math.imul(h ^ klucz.charCodeAt(i), 16777619) >>> 0; return h >>> 0; }
+/** Postura i mechanika ruchu osoby: ciągłe parametry z hasza (praktycznie żadne dwie osoby nie są takie same). Zakresy dobrane tak, by nie wykręcać ciał. */
+export interface StylOsoby {
+  wz: number; bud: number; nogi: number; tulowY: number; barki: number; tusza: number; glowa: number; rece: number; // proporcje
+  pochyl: number; garb: number; glowaX: number; glowaY: number; glowaZ: number; stopy: number; // postawa
+  tempo: number; krok: number; wymach: number; bioda: number; skretBarkow: number; podskok: number; pochylBieg: number; // ruch
+  przestep: number; rozgl: number; faza: number; gesty: number; maniera: 0 | 1 | 2 | 3; lewonozny: boolean; cieszynka: number;
+  getry: number; telefon: boolean; kartkaWprzod: number;
+}
+export function stylOsoby(h0: number): StylOsoby {
+  let h = (h0 ^ 0x9e3779b9) >>> 0;
+  const l = (a: number, b: number) => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; h = (h ^ (h >>> 16)) >>> 0; return a + (h / 4294967296) * (b - a); };
+  return {
+    wz: l(0.92, 1.08), bud: l(0.91, 1.1), nogi: l(0.95, 1.06), tulowY: l(0.96, 1.05), barki: l(0.92, 1.1), tusza: l(0.94, 1.16), glowa: l(0.94, 1.06), rece: l(0.95, 1.06),
+    pochyl: l(-0.05, 0.08), garb: l(-0.02, 0.1), glowaX: l(-0.08, 0.08), glowaY: l(-0.05, 0.05), glowaZ: l(-0.04, 0.04), stopy: l(-0.09, 0.09),
+    tempo: l(0.88, 1.14), krok: l(0.86, 1.14), wymach: l(0.72, 1.3), bioda: l(0, 0.05), skretBarkow: l(0, 0.09), podskok: l(0, 0.06), pochylBieg: l(0, 0.13),
+    przestep: l(0, 1), rozgl: l(0.02, 0.16), faza: l(0, Math.PI * 2), gesty: l(0.1, 0.35), maniera: Math.floor(l(0, 4)) as 0 | 1 | 2 | 3, lewonozny: l(0, 1) < 0.22, cieszynka: Math.floor(l(0, 6)),
+    getry: l(0, 1) < 0.3 ? l(0.36, 0.47) : 9, telefon: l(0, 1) < 0.25, kartkaWprzod: l(0, 0.45),
+  };
+}
+const KOSCI_DYN = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"];
+const _qd = new THREE.Quaternion(), _ed = new THREE.Euler();
+const dodajObrot = (k: THREE.Object3D | undefined, x: number, y: number, z: number) => { if (k && (x || y || z)) k.quaternion.multiply(_qd.setFromEuler(_ed.set(x, y, z))); };
+/** Amplituda klipu względem pozy spoczynkowej: k > 1 — większy zakres ruchu (dłuższy krok, większy wymach rąk). */
+const amplituda = (r: Rig, k: THREE.Object3D | undefined, f: number) => { if (!k || Math.abs(f - 1) < 0.005) return; const b = r.bind?.get(k); if (!b) return; _qd.copy(b).slerp(k.quaternion, f); k.quaternion.copy(_qd); };
 
 const _qCof = new THREE.Quaternion(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _vc = new THREE.Vector3(), _qGr = new THREE.Quaternion(), _poz = new THREE.Vector3();
 /** Celowanie kością (ramię → przedramię) w kierunek `kier` podany w świecie: obrót liczony z rzeczywistego położenia kości
@@ -101,11 +133,41 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   const dt = Math.min(0.15, r.dtZal); r.dtZal = 0;
   // zdejmij gesty i korektę postawy z poprzedniej klatki: mikser nadpisuje kość tylko wtedy, gdy wartość z klipu się zmieniła —
   // przy stałych kanałach (pozy statyczne, stopy, głowa) korekty kumulowały się klatka po klatce i wykręcały ciało
-  if (r.celZapis) { for (let i = r.celZapis.length - 1; i >= 0; i--) r.celZapis[i][0].quaternion.copy(r.celZapis[i][1]); r.celZapis = undefined; }
-  if (r.postawaOst) r.postawa.forEach(([k], i) => k.quaternion.multiply(_qCof.copy(r.postawaOst![i]).invert()));
+  if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapK[i].quaternion.copy(r.zapQ[i]);
   r.mixer.update(dt);
-  for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa na animacji
-  r.postawaOst = r.postawa.map(([, q], i) => (r.postawaOst?.[i] ?? new THREE.Quaternion()).copy(q));
+  if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapQ[i].copy(r.zapK[i].quaternion); // wynik miksera — do przywrócenia
+  r.czasW = (r.czasW ?? 0) + dt;
+  const st = r.styl, kk = r.kosci;
+  if (st) {
+    // fazy klipów: bieg (trucht/sprint) i stanie — offsety modulowane fazą kroku
+    const aT = r.akcje.trucht, aS = r.akcje.sprint, aSt = r.akcje.stoi;
+    const wT = aT?.getEffectiveWeight() ?? 0, wS = aS?.getEffectiveWeight() ?? 0, wSt = r.jednorazowa ? 0 : aSt?.getEffectiveWeight() ?? 0;
+    const wBieg = r.jednorazowa ? 0 : Math.min(1, wT + wS);
+    const ak = wS > wT ? aS : aT, fi = ak ? (ak.time / Math.max(0.01, ak.getClip().duration)) * Math.PI * 2 : 0;
+    const t = r.czasW;
+    if (wBieg > 0.01) { // długość kroku i wymach rąk: amplituda klipu (faza zgodna z klipem, bez wykręcania)
+      const fk = 1 + (st.krok - 1) * wBieg, fr = 1 + (st.wymach - 1) * wBieg;
+      amplituda(r, kk.thigh_l, fk); amplituda(r, kk.thigh_r, fk); amplituda(r, kk.calf_l, fk); amplituda(r, kk.calf_r, fk);
+      amplituda(r, kk.upperarm_l, fr); amplituda(r, kk.upperarm_r, fr); amplituda(r, kk.lowerarm_l, fr); amplituda(r, kk.lowerarm_r, fr);
+    }
+    // tułów: pochylenie (stałe + w sprincie + zmęczenie), kołysanie bioder, skręt barków, garbienie, podskok głowy, rozglądanie się w staniu
+    const pochyl = st.pochyl + st.pochylBieg * wS + (r.pochylenie ?? 0);
+    const mikro = wSt * (Math.sin(t * (0.35 + st.przestep * 0.3) + st.faza) * 0.025 * (0.4 + st.przestep));
+    dodajObrot(kk.spine_01, pochyl, 0, Math.sin(fi) * st.bioda * wBieg + mikro);
+    dodajObrot(kk.spine_03, st.garb, Math.sin(fi) * st.skretBarkow * wBieg, -mikro * 0.6);
+    dodajObrot(kk.neck_01, st.glowaX + Math.sin(fi * 2) * st.podskok * wBieg - (r.pochylenie ?? 0) * 0.4, Math.sin(t * 0.27 + st.faza * 1.7) * st.rozgl * wSt, 0);
+    dodajObrot(kk.head, 0, st.glowaY, st.glowaZ);
+    dodajObrot(kk.foot_l, 0, 0, st.stopy * wSt); dodajObrot(kk.foot_r, 0, 0, -st.stopy * wSt); // rozstaw stóp w staniu
+    // maniera w staniu (trenerzy, stewardzi): ręce za plecami / na biodrach / „w kieszeniach”
+    if (r.maniera && wSt > 0.85 && !r.cele?.r && !r.cele?.l) {
+      const c0 = (r.cele ??= {});
+      if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.12, -1, -0.38); c0.l = new THREE.Vector3(0.12, -1, -0.38); c0.wr = c0.wl = 0.85; }
+      else if (st.maniera === 2) { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
+      else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.08, -1, -0.12); c0.l = new THREE.Vector3(0.08, -1, -0.12); c0.wr = c0.wl = 0.8; }
+    }
+  }
+  r.pochylenie = 0;
+  for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
   const c = r.cele; if (!c || !r.g || (!c.r && !c.l)) return;
   r.korzen.updateMatrixWorld(true); r.g.getWorldQuaternion(_qGr);
   const zapis: [THREE.Object3D, THREE.Quaternion][] = [];
@@ -114,9 +176,12 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
     const w = (st === "r" ? c.wr : c.wl) ?? 1;
     _vc.copy(kier).normalize().applyQuaternion(_qGr);
     const ram = r.kosci["upperarm_" + st], przed = r.kosci["lowerarm_" + st], dl = r.kosci["hand_" + st];
-    celujKosc(ram, przed, _vc, w, zapis); celujKosc(przed, dl, _vc, w * 0.92, zapis); // ręka prosta w łokciu
+    celujKosc(ram, przed, _vc, w, zapis);
+    const kp = st === "r" ? c.rp : c.lp; // przedramię: osobny kierunek (zgięty łokieć) albo ręka prosta
+    if (kp) _vc.copy(kp).normalize().applyQuaternion(_qGr);
+    celujKosc(przed, dl, _vc, kp ? w : w * 0.92, zapis);
   }
-  r.celZapis = zapis; c.r = c.l = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
+  c.r = c.l = c.rp = c.lp = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
 }
 
 const BAZA_SKORY = new THREE.Color("#e6c2a6");

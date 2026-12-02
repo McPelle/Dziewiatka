@@ -138,8 +138,11 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   { re: /klasa a/i, k: { startJesien: [8, 22], startWiosna: [3, 20], urlopLato: 42, urlopZima: 84, przygLato: 28, przygZima: 35 } },
   { re: /klasa (b|c)/i, k: { startJesien: [8, 29], startWiosna: [3, 28], urlopLato: 49, urlopZima: 98, przygLato: 28, przygZima: 36 } },
 ];
+/** SIL-052: domyślne kalendarze wg szczebla (Ekstraklasa … klasa B/C) — fallback, gdy nazwa ligi nie pasuje do żadnego wpisu
+ *  (wcześniej KAL[poziom-1] wskazywał przypadkowy kalendarz regionalny z początku tablicy). */
+const KAL_SZCZEBLE = KAL.slice(KAL.findIndex((x) => x.re.source === "ekstraklasa"));
 export function kalendarzSzczebla(nazwaLigi: string, poziom: number): KalSzczebla {
-  return (KAL.find((x) => x.re.test(nazwaLigi)) ?? KAL[Math.min(KAL.length - 1, Math.max(0, poziom - 1))]).k;
+  return (KAL.find((x) => x.re.test(nazwaLigi)) ?? KAL_SZCZEBLE[Math.min(KAL_SZCZEBLE.length - 1, Math.max(0, poziom - 1))]).k;
 }
 /** Okres (lato/zima) dla poziomu: data startu urlopu, długość urlopu i przygotowań — tak, by kończyły się ze startem rundy. */
 export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "zima"): { start: Date; urlop: number; przygotowania: number } {
