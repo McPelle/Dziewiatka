@@ -14,7 +14,8 @@ const nz = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undef
 /** Godzina rozpoczęcia meczu wg szczebla, dnia i pory roku (realia polskich lig). */
 export function godzinaMeczu(s: StanGry, domId: string, kolejka: number, data: Date): { godz: string; wieczor: boolean } {
   const k = s.kluby[domId]; const p = k?.poziom ?? 6;
-  const h = (domId.length * 31 + kolejka * 7 + s.sezon) % 97;
+  let hId = 2166136261; for (let i = 0; i < domId.length; i++) hId = Math.imul(hId ^ domId.charCodeAt(i), 16777619) >>> 0; // SIL-063: FNV-1a ze znaków id (nie tylko długość)
+  const h = (hId + kolejka * 7 + s.sezon) % 97;
   const zima = [10, 11, 2, 3].includes(data.getMonth() + 1);
   const niedziela = data.getDay() === 0;
   const opcje: string[] =

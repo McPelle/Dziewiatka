@@ -1302,7 +1302,14 @@ function autoSkladAI(s: StanGry, klubId: string) {
   if (poziom >= 7 && szansa(0.5)) {
     const kadra = [...s.kluby[klubId].zawodnicy, ...(powolani ?? [])].filter((id) => !sklad.includes(id) && dostepny(s, s.zawodnicy[id]));
     const ile = losInt(1, 2);
-    for (let i = 0; i < ile && kadra.length; i++) sklad[losInt(1, 10)] = kadra.splice(losInt(0, kadra.length - 1), 1)[0];
+    // SIL-057: zastępca tej samej formacji (i młodzieżowiec za młodzieżowca — wymóg regulaminu), najlepszy dostępny
+    for (let i = 0; i < ile && kadra.length; i++) {
+      const slot = losInt(1, Math.min(10, sklad.length - 1)); const wyp = s.zawodnicy[sklad[slot]]; if (!wyp) continue;
+      const mlody = liczySieJakoMlodziezowiec(wyp, poziom, s.sciezka);
+      const ocen = (id: string) => { const z = s.zawodnicy[id]; return (z.poz === wyp.poz ? 100 : 0) + (mlody && liczySieJakoMlodziezowiec(z, poziom, s.sciezka) ? 200 : 0) + z.umiej; };
+      let best = 0; for (let j = 1; j < kadra.length; j++) if (ocen(kadra[j]) > ocen(kadra[best])) best = j;
+      sklad[slot] = kadra.splice(best, 1)[0];
+    }
   }
   return sklad;
 }
@@ -4248,8 +4255,13 @@ export function wolneKlubyDlaZwolnionego(s: StanGry): string[] {
   const doP = Math.min(s.ligi.length, bazowy + 2); // niżej zawsze chętnie Cię wezmą
   const lista: string[] = [];
   for (let p = odP; p <= doP; p++) {
-    const kluby = s.ligi[p - 1].kluby.filter((id) => id !== s.mojKlub);
-    for (const id of kluby.slice(0, 5)) lista.push(id);
+    // SIL-065: bez zespołów rezerw i klubów spoza gry; pierwszeństwo dla klubów w dolnej połowie tabeli (tam zmienia się trenerów)
+    const ok = (id: string) => { const k = s.kluby[id]; return !!k && id !== s.mojKlub && !k.rezerwaDla && !k.pozaPiramida && !k.pozaLiga && !k.wycofany; };
+    const tab = tabelaLigi(s, s.ligi[p - 1]).map((w) => w.klubId).filter(ok);
+    const hz = (id: string) => { let h = s.sezon * 131 + s.kolejka; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; }; // stała kolejność w obrębie kolejki (funkcja wołana przy renderze)
+    const mies = (a: string[]) => [...a].sort((x, y) => hz(x) - hz(y));
+    const dol = mies(tab.slice(Math.floor(tab.length / 2))), gor = mies(tab.slice(0, Math.floor(tab.length / 2)));
+    for (const id of [...dol, ...gor].slice(0, 5)) lista.push(id);
   }
   return lista;
 }

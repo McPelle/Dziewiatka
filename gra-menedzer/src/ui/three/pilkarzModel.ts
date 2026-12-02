@@ -213,12 +213,12 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
   if (prog < 1) {
     const ks = new THREE.Color(0xe6c2a6).multiply(skora);
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uSk = { value: ks };
+      sh.uniforms.uSk = { value: ks }; sh.uniforms.uProg = { value: prog };
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYM;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYM = position.y;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform vec3 uSk;")
-        .replace("#include <color_fragment>", `#include <color_fragment>\nif (vYM > ${prog.toFixed(3)}) diffuseColor.rgb = uSk;`);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform vec3 uSk; uniform float uProg;")
+        .replace("#include <color_fragment>", "#include <color_fragment>\nif (vYM > uProg) diffuseColor.rgb = uSk;");
     };
-    m.customProgramCacheKey = () => "getry" + prog.toFixed(2);
+    m.customProgramCacheKey = () => "getry-opuszczone";
   }
   return m;
 }
