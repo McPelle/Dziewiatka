@@ -1006,7 +1006,7 @@ export function zagrajKolejke(s: StanGry) {
       // Pogoda tnie frekwencję (sztorm/deszcz) — nawet na derbach.
       widzowie = Math.max(0, Math.round(widzowie * pog.frek));
       // Rekord frekwencji klubu (mecz u siebie) — tablica rekordów.
-      widzowie = Math.min(widzowie, kd.pojemnosc || widzowie); // nie więcej niż pojemność obiektu
+      widzowie = Math.min(widzowie, pojemnoscMeczowa(s, kd) || widzowie); // nie więcej niż pojemność obiektu (R102: także zastępczego)
       if (kd.id === s.mojKlub && widzowie > 0 && widzowie > (s.rekordy?.rekordFrekwencji?.widzowie ?? 0)) {
         const poprz = s.rekordy?.rekordFrekwencji?.widzowie ?? 0;
         s.rekordy = { ...(s.rekordy ?? {}), rekordFrekwencji: { sezon: s.sezon, widzowie, rywal: s.kluby[gosc].nazwa } };
@@ -2821,6 +2821,8 @@ function nowySezonWlasciwy(s: StanGry) {
       }
     }
   }
+  { const mk = s.kluby[s.mojKlub]; // R102: powrót na własny stadion, gdy spełnia już wymóg licencyjny szczebla
+    if (mk?.stadionZastepczy && (mk.pojemnosc ?? 0) >= minPojemnoscLicencji(mk.poziom)) { delete mk.stadionZastepczy; wiadomosc(s, `🏟 Wasz stadion spełnia wymogi licencyjne ${s.ligi[mk.poziom - 1]?.nazwa ?? "szczebla"} — mecze u siebie znów na własnym obiekcie.`); } }
   sztabNowySezon(s);       // sztab: wygaśnięcia kontraktów, przedłużenia, rotacja (wszystkie kluby)
   trenerzyNowySezon(s);    // trenerzy klubów AI: odejścia/zwolnienia i nowe angaże
   rozliczRaty(s);          // spłata zaległych rat transferowych
@@ -4345,6 +4347,16 @@ export function wolneKlubyDlaZwolnionego(s: StanGry): string[] {
 // w strefie, mecz u wyżej sklasyfikowanego, zwycięzcy grają dalej (finał u lepiej rozstawionego). Pozostałe pary są
 // rozgrywane od razu (symulacja z dogrywką i karnymi), więc rywala w finale znasz po swoim półfinale.
 export function przygotujBarazeGracza(s: StanGry) {
+  const juz = s.barazeGracza?.sezon === s.sezon;
+  przygotujBarazeGraczaW(s);
+  // R101: bez licencji na wyższy szczebel klub nie przystępuje do baraży o awans (miejsce w barażach bierze kolejna drużyna)
+  const b = s.barazeGracza;
+  if (!juz && b?.sezon === s.sezon && b.kontekst === "awans" && brakLicencjiNaAwans(s) && b.mecze.some((m) => m.dom === s.mojKlub || m.gosc === s.mojKlub)) {
+    b.mecze = []; b.koniec = true;
+    wiadomosc(s, `⛔ Brak licencji na wyższy szczebel — ${s.kluby[s.mojKlub].nazwa} nie przystępuje do baraży o awans (regulamin rozgrywek).`);
+  }
+}
+function przygotujBarazeGraczaW(s: StanGry) {
   const k = s.kluby[s.mojKlub]; if (!k || s.barazeGracza?.sezon === s.sezon) return;
   const p = k.poziom; const tab = (lv: number) => (s.ligi[lv - 1] ? tabelaLigi(s, s.ligi[lv - 1]).map((w) => w.klubId) : []);
   if (przygotujBarazePZPN(s, p, tab)) return;
