@@ -83,7 +83,7 @@ export function odrzucOferteZa(s: StanGry, idx: number): string {
   const o = s.oferty[idx]; if (!o) return "Oferta wygasła.";
   s.oferty.splice(idx, 1);
   const z = s.zawodnicy[o.zawodnikId];
-  if (z && (o.typ ?? "kupno") === "kupno" && szansa(0.25)) { const kw = Math.round(o.kwota * los(1.08, 1.2) / 100) * 100; s.oferty.push({ ...o, kwota: kw, waznaDo: s.kolejka + 1, kontra: true }); return `${s.kluby[o.klubId]?.nazwa} nie odpuszcza — wraca z lepszą ofertą: ${zl(kw)}.`; }
+  if (z && (o.typ ?? "kupno") === "kupno" && szansa(0.25)) { const kw = Math.round(o.kwota * los(1.08, 1.2) / 100) * 100; s.oferty.push({ ...o, kwota: kw, waznaDo: s.kolejka + 1, odDnia: s.licznikDni, kontra: true }); return `${s.kluby[o.klubId]?.nazwa} nie odpuszcza — wraca z lepszą ofertą: ${zl(kw)}.`; }
   if (z && z.prosiOTransfer) z.morale = Math.max(0, z.morale - 4);
   return `Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} odrzucona.${z?.prosiOTransfer ? ` ${z.imie} ${z.nazwisko} liczył na odejście — morale spada.` : ""}`;
 }

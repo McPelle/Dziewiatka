@@ -7,6 +7,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { CYWIL_GLB } from "./zasoby/cywil";
+import { haszDna, losDna, profilWygladu, type RolaOsoby } from "../../engine/dna";
 
 let gltf: GLTF | null = null;
 let gltfCywil: GLTF | null = null;
@@ -80,14 +81,27 @@ export interface Rig {
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
-export function haszOsoby(klucz: string): number { let h = 2166136261; for (let i = 0; i < klucz.length; i++) h = Math.imul(h ^ klucz.charCodeAt(i), 16777619) >>> 0; return h >>> 0; }
+export const haszOsoby = (klucz: string): number => haszDna(klucz);
 /** Postura i mechanika ruchu osoby: ciągłe parametry z hasza (praktycznie żadne dwie osoby nie są takie same). Zakresy dobrane tak, by nie wykręcać ciał. */
 export interface StylOsoby {
   wz: number; bud: number; nogi: number; tulowY: number; barki: number; tusza: number; glowa: number; rece: number; // proporcje
   pochyl: number; garb: number; glowaX: number; glowaY: number; glowaZ: number; stopy: number; // postawa
   tempo: number; krok: number; wymach: number; bioda: number; skretBarkow: number; podskok: number; pochylBieg: number; // ruch
   przestep: number; rozgl: number; faza: number; gesty: number; maniera: 0 | 1 | 2 | 3; lewonozny: boolean; cieszynka: number;
-  getry: number; telefon: boolean; kartkaWprzod: number;
+  getry: number; telefon: boolean; kartkaWprzod: number; rytual: number; reakcja: number;
+}
+/** Styl osoby z jej DNA (engine/dna.ts → profilWygladu): te same parametry postury, ruchu i zwyczajów w każdej scenie.
+ *  Pola, których profil nie ma (proporcje tułowia/głowy, rozglądanie, telefon…), z dodatkowego strumienia tego samego DNA. */
+export function stylZDna(dna: number, rola: RolaOsoby = "zawodnik"): StylOsoby {
+  const p = profilWygladu(dna, rola), x = stylOsoby(dna), r = losDna((dna ^ 0x5bd1e995) >>> 0);
+  const bud = Math.max(0.88, Math.min(1.14, p.postura.budowa));
+  return { ...x,
+    wz: p.postura.wzrost, bud, nogi: p.postura.nogi, barki: p.postura.barki, tusza: Math.max(0.94, Math.min(1.2, 0.94 + (p.postura.budowa - 0.88) * 0.6)),
+    pochyl: p.postura.pochylenie, garb: p.postura.garb, glowaX: p.postura.glowa, stopy: (p.postura.rozstaw - 1) * 0.35,
+    tempo: p.ruch.tempo * p.ruch.kadencja, krok: 1 + (p.ruch.krok - 1) * 1.4, wymach: p.ruch.rece, bioda: 0.03 * p.ruch.biodra, skretBarkow: 0.055 * p.ruch.barki,
+    podskok: 0.03 * p.ruch.podskok, pochylBieg: 0.08 * p.ruch.pochylenieBieg, przestep: p.ruch.nerwowosc, lewonozny: p.ruch.lewonozny,
+    cieszynka: p.zwyczaje.cieszynka % 6, rytual: p.zwyczaje.rytual, reakcja: p.zwyczaje.reakcja, maniera: (p.zwyczaje.stanie % 4) as 0 | 1 | 2 | 3,
+    getry: p.zwyczaje.getry ? 0.36 + r() * 0.11 : 9 };
 }
 export function stylOsoby(h0: number): StylOsoby {
   let h = (h0 ^ 0x9e3779b9) >>> 0;
@@ -97,7 +111,7 @@ export function stylOsoby(h0: number): StylOsoby {
     pochyl: l(-0.05, 0.08), garb: l(-0.02, 0.1), glowaX: l(-0.08, 0.08), glowaY: l(-0.05, 0.05), glowaZ: l(-0.04, 0.04), stopy: l(-0.09, 0.09),
     tempo: l(0.88, 1.14), krok: l(0.86, 1.14), wymach: l(0.72, 1.3), bioda: l(0, 0.05), skretBarkow: l(0, 0.09), podskok: l(0, 0.06), pochylBieg: l(0, 0.13),
     przestep: l(0, 1), rozgl: l(0.02, 0.16), faza: l(0, Math.PI * 2), gesty: l(0.1, 0.35), maniera: Math.floor(l(0, 4)) as 0 | 1 | 2 | 3, lewonozny: l(0, 1) < 0.22, cieszynka: Math.floor(l(0, 6)),
-    getry: l(0, 1) < 0.3 ? l(0.36, 0.47) : 9, telefon: l(0, 1) < 0.25, kartkaWprzod: l(0, 0.45),
+    getry: l(0, 1) < 0.3 ? l(0.36, 0.47) : 9, telefon: l(0, 1) < 0.25, kartkaWprzod: l(0, 0.45), rytual: Math.floor(l(0, 6)), reakcja: Math.floor(l(0, 4)),
   };
 }
 const KOSCI_DYN = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"];
@@ -234,7 +248,7 @@ const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r *
 
 // korki w realnych kolorach kolekcji producentów: czarne, białe, neonowe, pomarańczowe, różowe, niebieskie, czerwone, złote, srebrne, turkusowe
 const KORKI = ["#111111", "#f4f4f4", "#d4ff1e", "#ff5a1f", "#ff3d8b", "#1e88e5", "#d81e2a", "#c9a227", "#b9bec4", "#14c8c0", "#111111", "#f4f4f4", "#6a2cd8", "#ffe600"];
-export interface OpcjeModelu { /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
+export interface OpcjeModelu { /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
 
 /** Tworzy postać z modelu (zwraca null, gdy model nie jest jeszcze wczytany). */
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
@@ -242,7 +256,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   if (!zrodlo) return null;
   const g = new THREE.Group();
   const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen);
-  const h0 = haszOsoby(o.osoba ?? `seed:${o.seed}`), styl = stylOsoby(h0);
+  const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola);
   const lekka = !!o.lekka;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
