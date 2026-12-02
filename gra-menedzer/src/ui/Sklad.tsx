@@ -215,12 +215,12 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <Text style={st.naglowek}>💾 Zapisane składy</Text>
           <View style={[st.wiersz, { gap: 6 }]}>
             <TextInput value={nazwaSkladu} onChangeText={setNazwaSkladu} placeholder="nazwa, np. Na derby" placeholderTextColor={K.szary} maxLength={24}
-              style={{ flex: 1, color: K.tekst, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 6 }} />
+              style={{ flex: 1, minWidth: 0, width: 0, color: K.tekst, backgroundColor: K.karta, borderRadius: 8, borderWidth: 1, borderColor: K.linia, paddingHorizontal: 10, paddingVertical: 6 }} />
             <Pressable style={[st.przyciskMaly, { opacity: t.sklad.length === 11 ? 1 : 0.4 }]} disabled={t.sklad.length !== 11} onPress={() => {
               const nazwa = nazwaSkladu.trim() || `Skład ${(t.zapisane?.length ?? 0) + 1}`;
               t.zapisane = [...(t.zapisane ?? []).filter((x) => x.nazwa !== nazwa), { nazwa, formacja: t.formacja, sklad: [...t.sklad] }].slice(-10);
               setNazwaSkladu(""); odswiez();
-            }}><Text style={st.przyciskMalyTekst}>Zapisz obecny</Text></Pressable>
+            }}><Text style={st.przyciskMalyTekst}>💾 Zapisz</Text></Pressable>
           </View>
           {(t.zapisane ?? []).length === 0 ? <Text style={[st.maly, { marginTop: 4 }]}>Brak zapisanych składów — ustaw jedenastkę i zapisz ją pod nazwą (np. „Liga”, „Puchar”, „Rotacja”).</Text> : null}
           {(t.zapisane ?? []).map((zs) => {
