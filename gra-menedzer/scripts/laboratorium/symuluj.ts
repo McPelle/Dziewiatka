@@ -15,7 +15,7 @@
 import { writeFileSync } from "node:fs";
 import { LIGI_NAZWY } from "../../src/data/kluby";
 import { NAZWY_METRYK, NIESPODZIANKI, ROZWOJ_WIEK, wzorce, type KluczMetryki } from "./wzorce";
-import { StatMeczow, warstwaMeczow, warstwaNaZywo, warstwaPucharu, warstwaSezonow, type StatPucharu, type WynikSezonow } from "./silnik";
+import { mediana, StatMeczow, warstwaMeczow, warstwaNaZywo, warstwaPucharu, warstwaSezonow, type StatPucharu, type WynikSezonow } from "./silnik";
 
 type Status = "OK" | "ZA_DUŻO" | "ZA_MAŁO" | "—";
 interface Wiersz { warstwa: string; metryka: string; klucz: string; gra: number | null; ref: number | null; tol: number | null; status: Status; zrodlo: string; probka: number }
@@ -61,6 +61,11 @@ function wierszeMeczow(st: StatMeczow, warstwa: string, poziom: number, zdarz: b
   };
   if (zdarz) {
     const z = Math.max(1, st.meczeZeZdarz);
+    const gm = st.minuty.reduce((a, b) => a + b, 0), pp = st.prowadzacyPrzerwa.reduce((a, b) => a + b, 0);
+    if (gm) { wart.golePierwsze15Pct = 100 * st.minuty[0] / gm; wart.goleOstatnie15Pct = 100 * st.minuty[5] / gm; }
+    if (pp) { wart.prowadzacyWygrywaPct = 100 * st.prowadzacyPrzerwa[0] / pp; wart.prowadzacyPrzegrywaPct = 100 * st.prowadzacyPrzerwa[2] / pp; }
+    const zm = st.zolteMecz, mu = zm.reduce((a, b) => a + b, 0) / Math.max(1, zm.length);
+    if (zm.length > 1 && mu > 0) wart.zolteDyspersja = zm.reduce((a, b) => a + (b - mu) ** 2, 0) / (zm.length - 1) / mu;
     wart.zolteNaMecz = st.zolte / z; wart.czerwoneNaMecz = st.czerwone / z; wart.goleZKarnychNaMecz = st.goleKarne / z;
     if (live) wart.karneNaMecz = st.karne / Math.max(1, st.meczeKarne);
   }
@@ -82,12 +87,15 @@ function wierszeSezonow(ws: WynikSezonow, poziom: number): Wiersz[] {
     niedostepniUrazPct: 100 * P.dniNiedost / Math.max(1, P.dniKadry),
     przyjsciaNaKlubSezon: P.przyjscia / ks,
     mistrzPktNaMecz: sr(P.mistrz), pierwszySpadkowyPktNaMecz: sr(P.spadek), ostatniPktNaMecz: sr(P.ostatni),
+    seriaZwyciestwMaks: sr(P.serie), widzowieSrednio: sr(P.widzowie), pensjaMiesMediana: mediana(P.pensjeMies), kwotaTransferuMediana: mediana(P.kwoty),
     ovrSredniaDryf: P.ovrKoniec.length ? P.ovrKoniec[P.ovrKoniec.length - 1] - P.ovrStart[0] : NaN,
   };
   for (const k of Object.keys(wart) as KluczMetryki[]) {
     const w = W[k]; const g = zaokr(wart[k]!);
     out.push({ warstwa: "sezony", metryka: NAZWY_METRYK[k], klucz: k, gra: g, ref: w?.wartosc ?? null, tol: w?.tol ?? null, status: ocen(g, w?.wartosc ?? null, w?.tol ?? null), zrodlo: w?.zrodlo ?? "", probka: k.startsWith("mistrz") || k.startsWith("ostatni") || k.startsWith("pierwszy") ? P.mistrz.length : P.klubSezony });
   }
+  out.push({ warstwa: "sezony", metryka: "Zmiana OVR/rok — zawodnicy szczebla", klucz: "rozwojSzczebla", gra: zaokr(P.rozwojSuma / Math.max(1, P.rozwojN)), ref: null, tol: null, status: "—", zrodlo: "informacyjnie", probka: P.rozwojN });
+  out.push({ warstwa: "sezony", metryka: "Kadra klubu (start → koniec)", klucz: "kadra", gra: zaokr(P.kadraKoniec[P.kadraKoniec.length - 1] ?? NaN, 1), ref: zaokr(P.kadraStart[0], 1), tol: null, status: "—", zrodlo: "informacyjnie", probka: P.klubSezony });
   out.push({ warstwa: "sezony", metryka: `Średni OVR ligi (start → koniec)`, klucz: "ovrSrednia", gra: zaokr(P.ovrKoniec[P.ovrKoniec.length - 1] ?? NaN, 1), ref: zaokr(P.ovrStart[0], 1), tol: null, status: "—", zrodlo: "informacyjnie", probka: P.klubSezony });
   return out;
 }
@@ -117,15 +125,16 @@ for (const p of poziomy) {
     log(`▶ ${LIGI_NAZWY[p - 1]}: ${NA_ZYWO} meczów na żywo (minuta po minucie)…`);
     const st = warstwaNaZywo(p, NA_ZYWO);
     rp.wiersze.push(...wierszeMeczow(st, "na żywo", p, true, true));
+    rp.wiersze.push({ warstwa: "na żywo", metryka: "Urazy meczowe na drużynę / mecz", klucz: "urazyNaMeczDruzyny", gra: zaokr(st.urazy / Math.max(1, st.mecze * 2), 3), ref: null, tol: null, status: "—", zrodlo: "informacyjnie", probka: st.mecze });
     rp.wyniki.push({ warstwa: "na żywo", najczestsze: st.najczestsze() });
   }
   raport.poziomy.push(rp);
 }
 if (ws) {
   for (const r of ROZWOJ_WIEK) {
-    let suma = 0, n = 0; for (const [w, a] of ws.rozwoj) if (w >= r.od && w <= r.do) { suma += a.suma; n += a.n; }
+    let suma = 0, n = 0; for (const [w, a] of r.br ? ws.rozwojBR : ws.rozwoj) if (w >= r.od && w <= r.do) { suma += a.suma; n += a.n; }
     const g = n ? zaokr(suma / n) : null;
-    raport.rozwoj.push({ warstwa: "sezony", metryka: `Zmiana OVR/rok, wiek ${r.od}–${r.do}`, klucz: `rozwoj${r.od}`, gra: g, ref: r.wartosc, tol: r.tol, status: ocen(g, r.wartosc, r.tol), zrodlo: "[D]", probka: n });
+    raport.rozwoj.push({ warstwa: "sezony", metryka: `Zmiana OVR/rok, ${r.br ? "bramkarze" : "z pola"}, wiek ${r.od}–${r.do}`, klucz: `rozwoj${r.od}`, gra: g, ref: r.wartosc, tol: r.tol, status: ocen(g, r.wartosc, r.tol), zrodlo: "[D]", probka: n });
   }
 }
 const wierszePucharu = (lista: StatPucharu[], warstwa: string) => NIESPODZIANKI.map((N) => {

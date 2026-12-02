@@ -57,7 +57,7 @@ def gleba(r, n=256):
     h = baza * 0.5 + grudki * 0.5
     y, x = np.mgrid[0:n, 0:n]
     kam = np.zeros((n, n), np.float32); kol = np.zeros((n, n), np.float32)
-    for _ in range(420):  # kamyki (z zawijaniem)
+    for _ in range(170):  # kamyki (z zawijaniem)
         cx, cy, rr = r.uniform(0, n), r.uniform(0, n), r.uniform(0.8, 3.2)
         dx = (x - cx + n / 2) % n - n / 2; dy = (y - cy + n / 2) % n - n / 2
         d = np.sqrt(dx * dx + dy * dy) / rr
@@ -116,8 +116,8 @@ def generuj():
     gn = normalne(gladz(gh, 0.6), 4.0)
     mapa = mapa_zuzycia(r)
 
-    bt = webp(Image.fromarray(do_u8(trawa_a)), 86)
-    bn = webp(Image.fromarray(normalne_u8(nz)), 86)
+    bt = webp(Image.fromarray(do_u8(trawa_a)), 78)
+    bn = webp(Image.fromarray(normalne_u8(nz)), 80)
     bga = webp(Image.fromarray(do_u8(ga)), 86)
     bgn = webp(Image.fromarray(normalne_u8(gn)), 86)
     bm = webp(Image.fromarray(do_u8(mapa), 'RGBA'), bezstratnie=True)

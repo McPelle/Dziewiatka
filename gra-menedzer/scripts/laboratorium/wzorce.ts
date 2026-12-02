@@ -16,6 +16,11 @@
 //  [SZ]  SZACUNEK autora laboratorium (brak pełnych, publicznych statystyk niższych lig — wartości wywiedzione z tabel
 //        90minut.pl / regionalnych serwisów wyników i ogólnych prawidłowości: im niżej, tym więcej goli, mniej remisów,
 //        większy rozrzut punktów, nieco mocniejszy atut własnego boiska).
+//  [M]   Mikro-statystyki lig europejskich (Opta / footystats / transfermarkt — wartości wielosezonowe, przybliżone):
+//        ~13% goli pada w 1–15 min, ~22% w 76–90+ (zmęczenie, otwarta gra w końcówce); drużyna prowadząca do przerwy
+//        wygrywa ~70% meczów, przegrywa ~9%; rozrzut żółtych kartek między meczami większy niż w rozkładzie Poissona
+//        (wariancja/średnia ≈ 1,1–1,4 — różni sędziowie, różna temperatura meczów); frekwencja Ekstraklasy ~9–11 tys.,
+//        średnie pensje w Ekstraklasie ~40–60 tys. zł brutto/mies. (doniesienia medialne, raporty Deloitte/Ekstraklasa SA).
 //  [P]   Wartość pochodna z modelu Poissona przy referencyjnej średniej goli (stąd ten sam status „szacunku”).
 
 export interface Wzorzec { wartosc: number; tol: number; zrodlo: string }
@@ -25,7 +30,9 @@ export type KluczMetryki =
   | "urazyNaKlubSezon" | "dniUrazuNaKlubSezon" | "niedostepniUrazPct"
   | "przyjsciaNaKlubSezon"
   | "mistrzPktNaMecz" | "pierwszySpadkowyPktNaMecz" | "ostatniPktNaMecz"
-  | "ovrSredniaDryf";
+  | "ovrSredniaDryf"
+  | "golePierwsze15Pct" | "goleOstatnie15Pct" | "prowadzacyWygrywaPct" | "prowadzacyPrzegrywaPct" | "zolteDyspersja"
+  | "seriaZwyciestwMaks" | "widzowieSrednio" | "pensjaMiesMediana" | "kwotaTransferuMediana";
 
 export const NAZWY_METRYK: Record<KluczMetryki, string> = {
   goleNaMecz: "Gole na mecz",
@@ -46,6 +53,15 @@ export const NAZWY_METRYK: Record<KluczMetryki, string> = {
   pierwszySpadkowyPktNaMecz: "1. miejsce spadkowe — pkt/mecz",
   ostatniPktNaMecz: "Ostatni — pkt/mecz",
   ovrSredniaDryf: "Dryf średniego OVR ligi (pkt)",
+  golePierwsze15Pct: "Gole w 1.–15. min %",
+  goleOstatnie15Pct: "Gole w 76.–90.+ min %",
+  prowadzacyWygrywaPct: "Prowadzący do przerwy wygrywa %",
+  prowadzacyPrzegrywaPct: "Prowadzący do przerwy przegrywa %",
+  zolteDyspersja: "Żółte: wariancja/średnia (rozrzut sędziów)",
+  seriaZwyciestwMaks: "Najdłuższa seria zwycięstw w lidze",
+  widzowieSrednio: "Średnia frekwencja (widzowie)",
+  pensjaMiesMediana: "Pensja miesięczna — mediana (zł)",
+  kwotaTransferuMediana: "Kwota transferu (kupno) — mediana (zł)",
 };
 
 /** Średnia goli na mecz per szczebel: [E] dla Ekstraklasy, reszta [SZ]. */
@@ -64,6 +80,11 @@ const OSTATNI = [0.8, 0.8, 0.75, 0.65, 0.5, 0.45, 0.4, 0.35, 0.3];
 const NIEDOST = [10, 9, 8, 7, 6, 6, 6, 6, 6];
 const URAZY = [40, 35, 30, 26, 22, 18, 16, 14, 12];
 const PRZYJSCIA = [10, 10, 10, 8, 8, 6, 5, 5, 5];
+
+const SERIA = [6, 6, 6.5, 7, 8, 8.5, 9, 9, 9];
+const WIDZOWIE_REF = [10000, 3000, 1000, 450, 250, 150, 80, 50, 30];
+const PENSJA_REF = [50000, 15000, 7000, 3000, 1200, 500, 200, 80, 50];
+const KWOTA_REF = [1_200_000, 150_000, 40_000, 15_000, 5_000, 2_000, 1_000, 500, 500];
 
 const idx = (p: number) => Math.max(0, Math.min(8, p - 1));
 /** P(X ≥ 5) dla sumy goli ~ Poisson(λ) — [P]. */
@@ -93,18 +114,30 @@ export function wzorce(poziom: number): Partial<Record<KluczMetryki, Wzorzec>> {
     mistrzPktNaMecz: { wartosc: MISTRZ[i], tol: 0.25, zrodlo: src("[E]") },
     pierwszySpadkowyPktNaMecz: { wartosc: SPADEK[i], tol: 0.2, zrodlo: src("[E]") },
     ostatniPktNaMecz: { wartosc: OSTATNI[i], tol: 0.25, zrodlo: src("[E]") },
+    golePierwsze15Pct: { wartosc: 13, tol: 3, zrodlo: "[M]" },
+    goleOstatnie15Pct: { wartosc: 22, tol: 3, zrodlo: "[M]" },
+    prowadzacyWygrywaPct: { wartosc: 70, tol: 6, zrodlo: "[M]" },
+    prowadzacyPrzegrywaPct: { wartosc: 9, tol: 4, zrodlo: "[M]" },
+    zolteDyspersja: { wartosc: 1.25, tol: 0.35, zrodlo: "[M]" },
+    seriaZwyciestwMaks: { wartosc: SERIA[i], tol: 2.5, zrodlo: "[SZ]" },
+    widzowieSrednio: { wartosc: WIDZOWIE_REF[i], tol: WIDZOWIE_REF[i] * 0.4, zrodlo: i === 0 ? "[E]" : "[SZ]" },
+    pensjaMiesMediana: { wartosc: PENSJA_REF[i], tol: PENSJA_REF[i] * 0.5, zrodlo: i === 0 ? "[M]" : "[SZ]" },
+    kwotaTransferuMediana: { wartosc: KWOTA_REF[i], tol: KWOTA_REF[i] * 0.7, zrodlo: i <= 1 ? "[TM]" : "[SZ]" },
     ovrSredniaDryf: { wartosc: 0, tol: 2, zrodlo: "stabilność świata (OVR ligi nie powinien dryfować)" },
   };
 }
 
 /** Rozwój zawodnika (zmiana OVR w ciągu roku) wg wieku na początku sezonu — [D] (SZACUNEK w skali gry). */
-export const ROZWOJ_WIEK: { od: number; do: number; wartosc: number; tol: number }[] = [
+export const ROZWOJ_WIEK: { od: number; do: number; wartosc: number; tol: number; br?: boolean }[] = [
   { od: 16, do: 19, wartosc: 3.0, tol: 1.5 },
   { od: 20, do: 22, wartosc: 1.8, tol: 1.0 },
   { od: 23, do: 26, wartosc: 0.6, tol: 0.8 },
   { od: 27, do: 29, wartosc: 0.0, tol: 0.7 },
   { od: 30, do: 32, wartosc: -1.0, tol: 0.8 },
   { od: 33, do: 45, wartosc: -2.2, tol: 1.2 },
+  // bramkarze dojrzewają i starzeją się później (szczyt ~29–33 lat) — [D] SZACUNEK
+  { od: 30, do: 32, wartosc: -0.2, tol: 0.7, br: true },
+  { od: 33, do: 45, wartosc: -1.2, tol: 1.0, br: true },
 ];
 
 /** Niespodzianki pucharowe: % meczów wygranych (z karnymi) przez drużynę NIŻSZEJ ligi wg różnicy szczebli — [SZ]

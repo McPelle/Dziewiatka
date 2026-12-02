@@ -155,6 +155,7 @@ export interface StatPoziomuSezon {
   urazy: number; dniUrazow: number; dniNiedost: number; dniKadry: number; klubSezony: number;
   przyjscia: number; ovrStart: number[]; ovrKoniec: number[];
   widzowie: number[]; pensjeMies: number[]; kwoty: number[]; serie: number[];
+  rozwojSuma: number; rozwojN: number; kadraStart: number[]; kadraKoniec: number[];
 }
 export interface WynikSezonow {
   poziomy: Record<number, StatPoziomuSezon>;
@@ -164,7 +165,7 @@ export interface WynikSezonow {
   sezony: number; czasMs: number;
 }
 
-const nowyPoziom = (): StatPoziomuSezon => ({ mecze: new StatMeczow(), mistrz: [], spadek: [], ostatni: [], urazy: 0, dniUrazow: 0, dniNiedost: 0, dniKadry: 0, klubSezony: 0, przyjscia: 0, ovrStart: [], ovrKoniec: [], widzowie: [], pensjeMies: [], kwoty: [], serie: [] });
+const nowyPoziom = (): StatPoziomuSezon => ({ mecze: new StatMeczow(), mistrz: [], spadek: [], ostatni: [], urazy: 0, dniUrazow: 0, dniNiedost: 0, dniKadry: 0, klubSezony: 0, przyjscia: 0, ovrStart: [], ovrKoniec: [], widzowie: [], pensjeMies: [], kwoty: [], serie: [], rozwojSuma: 0, rozwojN: 0, kadraStart: [], kadraKoniec: [] });
 const mediana = (t: number[]) => { if (!t.length) return NaN; const a = [...t].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
 export { mediana };
 
@@ -175,10 +176,14 @@ function ovrLigi(s: StanGry, poziom: number): number {
   return sr.reduce((a, b) => a + b, 0) / Math.max(1, sr.length);
 }
 
+const sredniaKadra = (s: StanGry, poziom: number) => { const l = s.ligi[poziom - 1]; return l ? l.kluby.reduce((a, k) => a + (s.kluby[k]?.zawodnicy.length ?? 0), 0) / Math.max(1, l.kluby.length) : 0; };
+
 export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = () => {}): WynikSezonow {
   const t0 = Date.now();
   const s = nowaGra("Laboratorium");
-  rozpocznijKariere(s, s.ligi[s.ligi.length - 1].kluby[0]); // gracz w najniższej klasie (tło nie zależy od jego wyników)
+  // Gracz-bot w Ekstraklasie: kalendarz gry biegnie wg kolejek ligi gracza, a Ekstraklasa ma ich najwięcej (34) —
+  // dzięki temu wszystkie ligi rozgrywają pełny sezon w kalendarzu dziennym (a nie „dogrywkę” w nowySezon).
+  const l1 = s.ligi[0]; rozpocznijKariere(s, l1.kluby[l1.kluby.length - 1]);
   const poziomy: Record<number, StatPoziomuSezon> = {};
   for (const l of s.ligi) poziomy[l.poziom] = nowyPoziom();
   const rozwoj = new Map<number, { suma: number; n: number }>();
@@ -188,8 +193,9 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
   for (const l of s.ligi) ovr0[l.poziom] = ovrLigi(s, l.poziom);
   let sezony = 0;
   for (let sz = 0; sz < ileSezonow; sz++) {
-    const migawka = new Map<string, { wiek: number; umiej: number; br: boolean }>();
-    for (const z of Object.values(s.zawodnicy)) if (z.klubId) migawka.set(z.id, { wiek: z.wiek, umiej: z.umiej, br: z.poz === "BR" });
+    const migawka = new Map<string, { wiek: number; umiej: number; br: boolean; poziom: number }>();
+    for (const z of Object.values(s.zawodnicy)) if (z.klubId && s.kluby[z.klubId]) migawka.set(z.id, { wiek: z.wiek, umiej: z.umiej, br: z.poz === "BR", poziom: s.kluby[z.klubId].poziom });
+    for (const l of s.ligi) poziomy[l.poziom].kadraStart.push(sredniaKadra(s, l.poziom));
     const nTrans0 = wpisyTransferow(s).length;
     for (const l of s.ligi) poziomy[l.poziom].ovrStart.push(ovrLigi(s, l.poziom));
     const poprzUraz = new Map<string, number>(); // id → dzień początku ostatnio zliczonego urazu (albo -1)
@@ -219,9 +225,9 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
     for (const l of s.ligi) {
       const P = poziomy[l.poziom];
       for (const k of l.wyniki) for (const w of k ?? []) if (!w.anulowany) P.mecze.dodajWynik(w.gd, w.gg);
-      const t = tabelaLigi(s, l).filter((r) => r.m > 0);
+      const t = tabelaLigi(s, l).filter((r) => r.m > 0).sort((a, b) => (3 * b.w + b.r) - (3 * a.w + a.r));
       if (t.length >= 4) {
-        const ppm = (r: { pkt: number; m: number }) => r.pkt / Math.max(1, r.m);
+        const ppm = (r: { w: number; r: number; m: number }) => (3 * r.w + r.r) / Math.max(1, r.m); // punkty sportowe (bez kar PZPN za długi)
         P.mistrz.push(ppm(t[0])); P.ostatni.push(ppm(t[t.length - 1]));
         const sp = strefyTabeli(s, l.poziom, t.length).spadek;
         if (sp > 0) P.spadek.push(ppm(t[t.length - sp]));
@@ -267,12 +273,13 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
       poziomy[p].przyjscia++;
       if ((w.t === "kupno" || w.t === "klauzula") && w.k) poziomy[p].kwoty.push(w.k);
     }
-    for (const l of s.ligi) poziomy[l.poziom].ovrKoniec.push(ovrLigi(s, l.poziom));
+    for (const l of s.ligi) { poziomy[l.poziom].ovrKoniec.push(ovrLigi(s, l.poziom)); poziomy[l.poziom].kadraKoniec.push(sredniaKadra(s, l.poziom)); }
     // rozwój: zmiana OVR zawodnika w ciągu roku wg wieku na początku sezonu
     for (const [id, m] of migawka) {
       const z = s.zawodnicy[id]; if (!z) continue;
       const mapa = m.br ? rozwojBR : rozwoj;
       const a = mapa.get(m.wiek) ?? { suma: 0, n: 0 }; a.suma += z.umiej - m.umiej; a.n++; mapa.set(m.wiek, a);
+      const P = poziomy[m.poziom]; if (P) { P.rozwojSuma += z.umiej - m.umiej; P.rozwojN++; }
     }
     sezony++;
     log(`  sezon ${sezony}/${ileSezonow} (${s.sezon - 1}) — ${dni} dni, ${((Date.now() - t0) / 1000).toFixed(0)} s`);

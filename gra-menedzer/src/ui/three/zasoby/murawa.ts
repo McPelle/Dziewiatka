@@ -1,0 +1,220 @@
+// Murawa PBR: materiał boiska (i trawy wokół) liczony w shaderze z kafelkowalnych map (scripts/generatory/murawa.py).
+// – darń na poziomie źdźbeł (albedo bez światła + normalne), dwie skale próbkowania i szum makro — bez widocznego kafla
+// – pasy koszenia: proste / kratka / koła / ukos, z POŁYSKIEM ZALEŻNYM OD KĄTA PATRZENIA (źdźbła pochylone w kierunku jazdy
+//   kosiarki: pas „od kamery” jasny, „do kamery” ciemny — zamieniają się, gdy kamera przechodzi na drugą stronę)
+// – zużycie z mapy boiska (pola bramkowe, punkt karny, środek, ścieżki liniowych), łysiny z glebą, błoto po deszczu, kałuże
+// – szron na czubkach źdźbeł, śnieg (wydeptany w polach bramkowych), sztuczna murawa z granulatem
+// – linie malowane proceduralnie (ostre w każdej rozdzielczości); w niższych ligach krzywe i wytarte
+// – parametry jakości wg poziomu ligi (Ekstraklasa: hybryda, gęsta, ciemnozielona … klasa C: plamy, koniczyna, zeschnięta)
+// Siatka: PlaneGeometry (boisko DL×SZ albo otoczenie) obrócona -90° wokół X, środek w środku boiska — współrzędne lokalne = metry.
+import * as THREE from "three";
+import { MUR_MAPA, MUR_MAPA_ZASIEG, MUR_TRAWA_A, MUR_TRAWA_N, MUR_ZIEMIA_A, MUR_ZIEMIA_N } from "./murawaDane";
+
+export type WzorKoszenia = "pasy" | "kratka" | "kola" | "ukos" | "brak";
+export interface OpcjeMurawy {
+  /** 1 = Ekstraklasa … 9 = klasa C */ poziom: number;
+  wzor?: WzorKoszenia; /** liczba pasów na długości boiska */ pasy?: number;
+  /** zużycie 0..1 (np. zuzycieMurawy() ze stadion3d) */ zuzycie?: number;
+  /** mokra murawa 0..1 (deszcz) — połysk, ciemniejsza gleba, błoto */ mokro?: number; /** kałuże (gorszy drenaż) */ kaluze?: boolean;
+  /** szron 0..1 (mroźny poranek / wieczór) */ szron?: number; snieg?: boolean; sztuczna?: boolean;
+  /** rysować linie (false dla trawy wokół boiska) */ linie?: boolean; ziarno?: number;
+}
+
+/** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). */
+const POZIOMY = [
+  // kolor darni (sRGB), połysk pasów, zeschnięcie, plamistość, mnożnik łysin, koniczyna/chwasty, krzywizna linii, wytarcie farby
+  { kol: "#2f6a24", sheen: 0.16, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
+  { kol: "#326b26", sheen: 0.15, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
+  { kol: "#376e28", sheen: 0.13, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
+  { kol: "#3a6f2a", sheen: 0.12, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
+  { kol: "#3f712c", sheen: 0.1, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
+  { kol: "#44722e", sheen: 0.08, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
+  { kol: "#4a7330", sheen: 0.06, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
+  { kol: "#4f7231", sheen: 0.04, sucho: 0.5, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
+  { kol: "#537132", sheen: 0.03, sucho: 0.58, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
+];
+export const parametryMurawy = (poziom: number) => POZIOMY[Math.max(0, Math.min(POZIOMY.length - 1, Math.round(poziom) - 1))];
+
+/** Wzór koszenia z nazwy klubu (stały dla stadionu): wyższe ligi częściej kratka/koła, klasy A–C zwykle bez wzoru. */
+export function wariantKoszenia(nazwa: string, poziom: number): { wzor: WzorKoszenia; pasy: number } {
+  let h = 2166136261; for (let i = 0; i < nazwa.length; i++) h = Math.imul(h ^ nazwa.charCodeAt(i), 16777619);
+  const r = ((h >>> 0) % 1000) / 1000, r2 = ((h >>> 10) % 1000) / 1000;
+  const pasy = [12, 14, 16, 18, 18, 20, 22][Math.floor(r2 * 7)];
+  if (poziom >= 8) return { wzor: r < 0.7 ? "brak" : "pasy", pasy: 10 };
+  if (poziom >= 6) return { wzor: r < 0.3 ? "brak" : "pasy", pasy };
+  if (poziom >= 3) return { wzor: r < 0.7 ? "pasy" : r < 0.92 ? "kratka" : "ukos", pasy };
+  return { wzor: r < 0.45 ? "pasy" : r < 0.8 ? "kratka" : r < 0.92 ? "kola" : "ukos", pasy };
+}
+
+const WZORY: Record<WzorKoszenia, number> = { brak: 0, pasy: 1, kratka: 2, kola: 3, ukos: 4 };
+let _tex: Record<string, THREE.Texture> | null = null;
+function tekstury() {
+  if (_tex) return _tex;
+  const ld = new THREE.TextureLoader();
+  const t = (url: string, srgb = false, powt = true) => {
+    const x = ld.load(url); x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; } return x;
+  };
+  _tex = { ta: t(MUR_TRAWA_A), tn: t(MUR_TRAWA_N), za: t(MUR_ZIEMIA_A, true), zn: t(MUR_ZIEMIA_N), mapa: t(MUR_MAPA, false, false) };
+  _tex.mapa.wrapS = _tex.mapa.wrapT = THREE.ClampToEdgeWrapping;
+  return _tex;
+}
+
+const GLSL_FUNKCJE = /* glsl */ `
+varying vec2 vMP; varying vec3 vMT; varying vec3 vMB;
+uniform sampler2D uTA; uniform sampler2D uTN; uniform sampler2D uZA; uniform sampler2D uZN; uniform sampler2D uMapa;
+uniform vec3 uKol; uniform vec2 uZasieg; uniform float uWzor, uPasy, uSheen, uSucho, uPlamy, uLys, uChwasty, uKrzywe, uFarba;
+uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno;
+float mHash(vec2 p) { p = fract(p * vec2(123.34, 456.21) + uZiarno); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float mSzum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }
+float mFbm(vec2 p) { return mSzum(p) * 0.55 + mSzum(p * 2.03 + 7.1) * 0.3 + mSzum(p * 4.1 + 3.7) * 0.15; }
+float sdRamka(vec2 p, vec2 c, vec2 h) { vec2 q = abs(p - c) - h; return abs(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0)); }
+// odległość do najbliższej linii boiska (m); p: środek boiska = 0, oś X wzdłuż
+float sdLinie(vec2 p) {
+  vec2 a = vec2(abs(p.x), abs(p.y));
+  float d = sdRamka(p, vec2(0.0), vec2(52.44, 33.94));
+  d = min(d, abs(p.x));
+  d = min(d, abs(length(p) - 9.15));
+  d = min(d, max(length(p) - 0.15, 0.0));
+  d = min(d, sdRamka(vec2(a.x, p.y), vec2(52.5 - 8.25, 0.0), vec2(8.25 - 0.06, 20.16)));
+  d = min(d, sdRamka(vec2(a.x, p.y), vec2(52.5 - 2.75, 0.0), vec2(2.75 - 0.06, 9.16)));
+  d = min(d, max(length(vec2(a.x - 41.5, p.y)) - 0.12, 0.0));
+  float luk = abs(length(vec2(a.x - 41.5, p.y)) - 9.15); d = min(d, a.x < 36.0 ? luk : 1e3);
+  vec2 rog = vec2(a.x - 52.44, a.y - 33.94); d = min(d, (rog.x < 0.0 && rog.y < 0.0) ? abs(length(rog) - 1.0) : 1e3);
+  return d;
+}
+// wzór koszenia: x = znak pasa (-1..1, miękko), yz = kierunek pochylenia źdźbeł; dla kratki drugi kierunek w w
+vec4 mKoszenie(vec2 p, out vec2 d2, out float s2) {
+  float w = 105.0 / max(2.0, uPasy); s2 = 0.0; d2 = vec2(0.0);
+  float s = 0.0; vec2 d = vec2(0.0, 1.0);
+  if (uWzor > 0.5 && uWzor < 1.5) { s = sin(3.14159 * p.x / w); }
+  else if (uWzor < 2.5 && uWzor > 1.5) { s = sin(3.14159 * p.x / w); s2 = sin(3.14159 * p.y / (68.0 / max(2.0, floor(uPasy * 0.6)))); d2 = vec2(1.0, 0.0); }
+  else if (uWzor < 3.5 && uWzor > 2.5) { float r = length(p); s = sin(3.14159 * r / (w * 0.8)); d = r > 0.01 ? vec2(-p.y, p.x) / r : vec2(1.0, 0.0); }
+  else if (uWzor > 3.5) { s = sin(3.14159 * (p.x + p.y) * 0.7071 / w); d = vec2(0.7071, -0.7071); }
+  s = clamp(s * 6.0, -1.0, 1.0); s2 = clamp(s2 * 6.0, -1.0, 1.0); // ostre, ale wygładzone krawędzie pasów
+  return vec4(s, d, 0.0);
+}
+`;
+
+/** Materiał murawy (boisko z liniami albo trawa wokół: `linie: false`). Kolejne zmiany pogody/zużycia: ustawMurawe(). */
+export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
+  const t = tekstury(), m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
+  const U: Record<string, THREE.IUniform> = {
+    uTA: { value: t.ta }, uTN: { value: t.tn }, uZA: { value: t.za }, uZN: { value: t.zn }, uMapa: { value: t.mapa },
+    uKol: { value: new THREE.Color() }, uZasieg: { value: new THREE.Vector2(MUR_MAPA_ZASIEG[0], MUR_MAPA_ZASIEG[1]) },
+    uWzor: { value: 1 }, uPasy: { value: 18 }, uSheen: { value: 0.1 }, uSucho: { value: 0.1 }, uPlamy: { value: 0 }, uLys: { value: 1 },
+    uChwasty: { value: 0 }, uKrzywe: { value: 0 }, uFarba: { value: 0 }, uZuz: { value: 0.2 }, uMokro: { value: 0 }, uKaluze: { value: 0 },
+    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 },
+  };
+  m.userData.murawa = U;
+  ustawMurawe(m, o);
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vMP; varying vec3 vMT; varying vec3 vMB;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMP = position.xy; vMT = normalize((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz); vMB = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\n" + GLSL_FUNKCJE)
+      .replace("#include <map_fragment>", /* glsl */ `
+vec2 pp = vMP;
+// dwie skale darni (druga obrócona) mieszane szumem — bez powtarzalnego kafla
+vec2 uv1 = pp / 1.15, uv2 = mat2(0.8, -0.6, 0.6, 0.8) * pp / 1.63 + 0.37;
+float mm = smoothstep(0.3, 0.7, mFbm(pp * 0.31));
+vec3 tA = mix(texture2D(uTA, uv1).rgb, texture2D(uTA, uv2).rgb, mm);
+vec3 tN = normalize(mix(texture2D(uTN, uv1).xyz, texture2D(uTN, uv2).xyz, mm) * 2.0 - 1.0);
+float makro = mFbm(pp * 0.09), makro2 = mFbm(pp * 0.023 + 11.0);
+vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (0.9 + 0.2 * makro) * (0.94 + 0.12 * makro2);
+float sucho = clamp(tA.g * uSucho * 2.2 + (makro2 - 0.55) * uSucho * 1.5, 0.0, 1.0);
+kol = mix(kol, vec3(0.42, 0.36, 0.13) * (0.7 + 0.5 * tA.r), sucho * 0.75);
+// koniczyna / chwasty (niższe ligi): jaśniejsze, sinawe kępy
+float chw = smoothstep(0.62, 0.72, mFbm(pp * 0.7 + 3.0)) * uChwasty;
+kol = mix(kol, vec3(0.16, 0.3, 0.12) * (0.8 + 0.4 * tA.r), chw * 0.7);
+kol *= mix(1.0, 0.6 + 0.4 * tA.b, 0.55); // gęstość darni: przestrzenie między źdźbłami
+// sztuczna murawa: równy, nasycony kolor, granulat gumowy między włóknami
+if (uSztuczna > 0.5) { kol = uKol * vec3(0.85, 1.15, 0.85) * (0.85 + 0.3 * tA.r); kol = mix(kol, vec3(0.03), smoothstep(0.35, 0.15, tA.b) * 0.6); }
+// pasy koszenia: połysk zależny od kierunku patrzenia względem pochylenia źdźbeł
+vec2 d2; float s2; vec4 ko = mKoszenie(pp, d2, s2);
+vec3 kierV = normalize(-vViewPosition);
+vec2 vh = vec2(dot(kierV, vMT), dot(kierV, vMB)); vh /= max(1e-4, length(vh));
+float skos = 1.0 - abs(dot(kierV, normalize(cross(vMT, vMB))));
+float sheen = ko.x * dot(ko.yz, vh) + 0.35 * ko.x;
+if (uWzor > 1.5 && uWzor < 2.5) sheen = 0.6 * sheen + 0.6 * (s2 * dot(d2, vh) + 0.35 * s2);
+float niereg = uKrzywe > 0.0 ? 0.6 + 0.8 * mSzum(pp * 0.15) : 1.0; // niższe ligi: koszone nierówno
+kol *= 1.0 + uSheen * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ? 0.5 : 1.0);
+// zużycie: mapa boiska + plamistość + poszarpany brzeg (szum i źdźbła)
+vec2 mu = vec2(pp.x / uZasieg.x, pp.y / uZasieg.y) * 0.5 + 0.5;
+vec4 zm = texture2D(uMapa, mu);
+float zuz = zm.r * uZuz * uLys * 1.25 + zm.g * min(1.0, uZuz * 1.6) * 0.85 + max(0.0, zm.a - 0.5) * 2.0 * uPlamy * (0.5 + uZuz);
+zuz += (mFbm(pp * 1.3) - 0.5) * 0.4 + (tA.b - 0.5) * 0.25;
+if (uSztuczna > 0.5) zuz *= 0.25;
+float rzadka = smoothstep(0.22, 0.48, zuz), lysa = smoothstep(0.5, 0.64, zuz);
+kol = mix(kol, mix(kol, vec3(0.4, 0.35, 0.16), 0.45) * 0.85, rzadka);
+vec3 gl = texture2D(uZA, pp / 0.95).rgb * vec3(1.0, 0.97, 0.92);
+gl *= mix(1.0, 0.5, uMokro); // mokra gleba ciemniejsza (błoto)
+kol = mix(kol, gl, lysa);
+// szron: biel na czubkach źdźbeł
+float szr = uSzron * smoothstep(0.3, 0.8, tA.b + (mSzum(pp * 2.0) - 0.5) * 0.4) * (1.0 - lysa) * (1.0 - zm.r * uZuz);
+kol = mix(kol, vec3(0.78, 0.82, 0.86), szr * 0.85);
+// śnieg: pokrywa, wydeptany tam, gdzie się gra
+float snieg = uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp * 0.8) - 0.5) * 0.5), 0.0, 1.0);
+kol = mix(kol, vec3(0.86, 0.88, 0.92) * (0.93 + 0.07 * mSzum(pp * 6.0)), snieg);
+// kałuże w zagłębieniach
+float woda = uKaluze * uMokro * smoothstep(0.66, 0.74, zm.b + (mFbm(pp * 0.6) - 0.5) * 0.25);
+kol = mix(kol, kol * 0.35 + vec3(0.02, 0.025, 0.03), woda);
+// linie (malowane): lekko falujące i wytarte w niższych ligach
+float farba = 0.0;
+if (uLinie > 0.5) {
+  vec2 pl = pp + uKrzywe * 0.18 * vec2(mSzum(pp.yx * 0.09) - 0.5, mSzum(pp * 0.09 + 5.0) - 0.5);
+  float dL = sdLinie(pl), hw = 0.06 + uKrzywe * 0.03, aa = max(fwidth(dL), 1e-4);
+  farba = 1.0 - smoothstep(hw - aa, hw + aa, dL);
+  farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
+  farba *= mix(0.75 + 0.25 * tA.b, 1.0, 1.0 - lysa); // na glebie farba słabiej trzyma
+  farba *= 1.0 - woda * 0.7;
+  vec3 kolL = uSnieg > 0.5 ? vec3(0.9, 0.22, 0.04) : vec3(0.86, 0.87, 0.85) * (0.9 + 0.1 * tA.r);
+  kol = mix(kol, kolL, farba);
+}
+diffuseColor.rgb = kol;
+float mLysa = lysa, mWoda = woda, mFarba = farba, mSnieg = snieg, mSzr = szr;
+vec3 mTN = tN;
+`)
+      .replace("#include <roughnessmap_fragment>", /* glsl */ `#include <roughnessmap_fragment>
+roughnessFactor = mix(0.82, 0.95, mLysa);
+roughnessFactor = mix(roughnessFactor, mix(0.42, 0.3, mLysa), uMokro * (1.0 - mSnieg)); // mokro: połysk źdźbeł, błoto lśni
+roughnessFactor = mix(roughnessFactor, 0.62, mFarba);
+roughnessFactor = mix(roughnessFactor, 0.92, max(mSzr, mSnieg));
+if (uSztuczna > 0.5) roughnessFactor = mix(0.6, 0.35, uMokro);
+roughnessFactor = mix(roughnessFactor, 0.04, mWoda);`)
+      .replace("#include <normal_fragment_maps>", /* glsl */ `#include <normal_fragment_maps>
+{
+  vec3 nG = mTN; vec3 nZ = texture2D(uZN, pp / 0.95).xyz * 2.0 - 1.0;
+  vec3 nn = normalize(mix(nG * vec3(1.0, 1.0, 0.9), nZ, mLysa));
+  float sila = (1.0 - mWoda) * (1.0 - mFarba * 0.6) * (1.0 - mSnieg * 0.7);
+  nn.xy *= sila;
+  normal = normalize(vMT * nn.x + vMB * nn.y + normal * nn.z);
+}`);
+  };
+  m.customProgramCacheKey = () => "murawa-pbr";
+  return m;
+}
+
+/** Zmiana parametrów murawy w locie (pogoda, zużycie, wzór) — bez rekompilacji. */
+export function ustawMurawe(m: THREE.Material, o: Partial<OpcjeMurawy>): void {
+  const U = m.userData.murawa as Record<string, THREE.IUniform> | undefined; if (!U) return;
+  if (o.poziom != null) {
+    const p = parametryMurawy(o.poziom);
+    (U.uKol.value as THREE.Color).set(p.kol);
+    U.uSheen.value = p.sheen; U.uSucho.value = p.sucho; U.uPlamy.value = p.plamy; U.uLys.value = p.lys;
+    U.uChwasty.value = p.chwasty; U.uKrzywe.value = p.krzywe; U.uFarba.value = p.farba;
+  }
+  if (o.wzor) U.uWzor.value = WZORY[o.wzor];
+  if (o.pasy != null) U.uPasy.value = o.pasy;
+  if (o.zuzycie != null) U.uZuz.value = o.zuzycie;
+  if (o.mokro != null) U.uMokro.value = o.mokro;
+  if (o.kaluze != null) U.uKaluze.value = o.kaluze ? 1 : 0;
+  if (o.szron != null) U.uSzron.value = o.szron;
+  if (o.snieg != null) U.uSnieg.value = o.snieg ? 1 : 0;
+  if (o.sztuczna != null) U.uSztuczna.value = o.sztuczna ? 1 : 0;
+  if (o.linie != null) U.uLinie.value = o.linie ? 1 : 0;
+  if (o.ziarno != null) U.uZiarno.value = (o.ziarno % 1000) / 1000;
+}
