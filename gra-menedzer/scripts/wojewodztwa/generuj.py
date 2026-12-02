@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import GRA, KATALOG, DANE, katalog_woj, konfig, log, norm, pobierz, slug, wczytaj_json, zapisz_json, bez_ogonkow
 import regio, geo, wiki, herby as herbylib
 
-ETAPY = ["struktura", "kluby", "geo", "wiki", "futbolowo", "europlan", "kibice", "herby", "stroje", "model", "ts", "walidacja"]
+ETAPY = ["struktura", "kluby", "geo", "wiki", "wikimiasta", "futbolowo", "europlan", "kibice", "herby", "stroje", "model", "ts", "walidacja"]
 POZIOMY = ["IV", "V", "OKR", "A", "B", "C"]
 RZYM = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16, "XVII": 17, "XVIII": 18, "XIX": 19, "XX": 20}
 
@@ -209,6 +209,47 @@ def etap_wiki(woj, kf, odswiez=False):
         log(f"  {k['nazwaZrodlo']} ← {t}: " + ", ".join(x for x in ("rokZalozenia", "barwyHex", "pojemnosc", "przydomek", "stroje") if x in inf))
     zapisz_json(P(woj, "wiki.json"), ww)
     log(f"wiki: {sum(1 for v in ww.values() if v)} klubów z artykułem")
+
+
+# ——————————————————————————————————————— 4a. WIKIPEDIA — artykuły miejscowości (rok założenia, stadion klubu) ———————————————————————————————————————
+def etap_wikimiasta(woj, kf, odswiez=False):
+    """Dla klubów bez artykułu: artykuł o miejscowości na pl.wikipedia (sekcja o sporcie) — zdanie z nazwą klubu
+    i „założony/powstał … RRRR” → rok założenia; „boisko/stadion … na N miejsc” → pojemność. Tylko artykuły
+    o miejscowości w danym województwie."""
+    import wiki as wk, futbolowo as fb
+    c = cache(woj)
+    kl = wczytaj_json(P(woj, "kluby.json")); gw = wczytaj_json(P(woj, "geo.json"), {}); ww = wczytaj_json(P(woj, "wiki.json"), {})
+    out = wczytaj_json(P(woj, "wikimiasta.json"), {}) if not odswiez else {}
+    for fid, k in kl.items():
+        if fid in out or (ww.get(fid) or {}).get("rokZalozenia"):
+            continue
+        miasto = (gw.get(fid) or {}).get("miasto")
+        if not miasto:
+            out[fid] = {}; continue
+        tx = None
+        for tyt in (miasto, f"{miasto} (województwo {kf['woj']})"):
+            r = wk.raw(tyt, c)
+            if r and f"województw{'o' if True else ''}" in r and kf["woj"][:-2] in r and not r.lstrip().lower().startswith("#patrz") and "{{Ujednoznacznienie" not in r:
+                tx = r; break
+        if not tx:
+            out[fid] = {}; continue
+        s = wk._czysc(tx).replace("&nbsp;", " ")
+        baza = re.sub(r"\s+(II|III|IV)(?=\s|$)", "", k["nazwaZrodlo"])
+        slowa = [w for w in fb.klucz(baza).split() if w not in set(fb.klucz(miasto).split())] or fb.klucz(baza).split()
+        wynik = {}
+        for zd in re.split(r"(?<=[.;])\s+", s):
+            zn = fb.klucz(zd)
+            if not all(w in zn.split() or any(x.startswith(w[:5]) for x in zn.split()) for w in slowa[:2]):
+                continue
+            r1 = re.search(r"(?:założ\w*|powsta\w*|utworzon\w*|zarejestrowan\w*)\D{0,60}?\b(19[0-9]\d|20[01]\d)\b|\b(19[0-9]\d|20[01]\d)\b\D{0,30}?(?:założ\w*|powsta\w*)", zd)
+            if r1 and "rok" not in wynik:
+                wynik["rok"] = int(r1.group(1) or r1.group(2)); wynik["cytat"] = zd[:240]
+        if wynik:
+            wynik["artykul"] = miasto
+        out[fid] = wynik
+        zapisz_json(P(woj, "wikimiasta.json"), out)
+    zapisz_json(P(woj, "wikimiasta.json"), out)
+    log(f"wikimiasta: rok założenia z artykułów miejscowości dla {sum(1 for v in out.values() if v.get('rok'))} klubów")
 
 
 # ——————————————————————————————————————— 4b. FUTBOLOWO (strony klubów: data powstania, barwy, herb) ———————————————————————————————————————
@@ -541,6 +582,9 @@ def etap_model(woj, kf, odswiez=False):
         if re.search(r"\s(II|III|IV)(\s|$)", k["nazwaZrodlo"]):
             w.pop("pojemnosc", None)  # rezerwy często grają na innym boisku niż pierwsza drużyna
         fb = (wczytaj_json(P(woj, "futbolowo.json"), {}) or {}).get(fid) or {}
+        wm = (wczytaj_json(P(woj, "wikimiasta.json"), {}) or {}).get(fid) or {}
+        if not w.get("rokZalozenia") and wm.get("rok"):
+            w["rokZalozenia"] = wm["rok"]; w["rokZ"] = f"pl.wikipedia: {wm['artykul']} („{wm['cytat'][:80]}…”)"
         if not w.get("rokZalozenia") and fb.get("rok") and fb["rok"] < 2009:
             w["rokZalozenia"] = fb["rok"]; w["rokZ"] = "futbolowo.pl: " + fb["url"]
         ep_ = (wczytaj_json(P(woj, "europlan.json"), {}) or {}).get(fid) or {}
@@ -672,7 +716,7 @@ def etap_stadiony3d(woj, kf, odswiez=False):
     subprocess.run(cmd, cwd=GRA)
 
 
-FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "europlan": etap_europlan, "kibice": etap_kibice, "herby": etap_herby,
+FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "wikimiasta": etap_wikimiasta, "europlan": etap_europlan, "kibice": etap_kibice, "herby": etap_herby,
        "stroje": etap_stroje, "model": etap_model, "ts": etap_ts, "walidacja": etap_walidacja, "stadiony3d": etap_stadiony3d, "mapa": etap_mapa}
 
 

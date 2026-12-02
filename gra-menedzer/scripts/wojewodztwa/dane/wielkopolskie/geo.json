@@ -2410,5 +2410,481 @@
   "zrodlo": "nazwa klubu",
   "powiat": "powiat pilski",
   "niejednoznaczne": false
+ },
+ "9633": {
+  "miasto": "Gościejewo",
+  "lat": 52.7766,
+  "lon": 16.9575,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": true
+ },
+ "3732": {
+  "miasto": "Jędrzejewo",
+  "lat": 52.9106,
+  "lon": 16.3909,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": true
+ },
+ "6826": {
+  "miasto": "Dziembowo",
+  "lat": 53.0725,
+  "lon": 16.8353,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": false
+ },
+ "3629": {
+  "miasto": "Damasławek",
+  "lat": 52.8399,
+  "lon": 17.4995,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wągrowiecki",
+  "niejednoznaczne": false
+ },
+ "3731": {
+  "miasto": "Młynkowo",
+  "lat": 52.4665,
+  "lon": 16.4477,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": true
+ },
+ "3874": {
+  "miasto": "Gębice",
+  "lat": 52.9051,
+  "lon": 16.6887,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": true
+ },
+ "9509": {
+  "miasto": "Osiek nad Notecią",
+  "lat": 53.1186,
+  "lon": 17.2885,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": false
+ },
+ "3881": {
+  "miasto": "Zelgniewo",
+  "lat": 53.1918,
+  "lon": 16.9555,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": false
+ },
+ "3714": {
+  "miasto": "Śmiłowo",
+  "lat": 52.6153,
+  "lon": 16.5343,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": true
+ },
+ "7974": {
+  "miasto": "Margonin",
+  "lat": 52.9733,
+  "lon": 17.0949,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat chodzieski",
+  "niejednoznaczne": false
+ },
+ "3871": {
+  "miasto": "Zawada",
+  "lat": 53.1923,
+  "lon": 16.6467,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pilski",
+  "niejednoznaczne": true
+ },
+ "7378": {
+  "miasto": "Rosko",
+  "lat": 52.8734,
+  "lon": 16.3176,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
+ },
+ "7971": {
+  "miasto": "Piotrowo",
+  "lat": 52.8363,
+  "lon": 16.7406,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": true
+ },
+ "9245": {
+  "miasto": "Wronki",
+  "lat": 52.71,
+  "lon": 16.3743,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3604": {
+  "miasto": "Sieraków",
+  "lat": 52.6514,
+  "lon": 16.0808,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat międzychodzki",
+  "niejednoznaczne": false
+ },
+ "9009": {
+  "miasto": "Wronki",
+  "lat": 52.71,
+  "lon": 16.3743,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "6828": {
+  "miasto": "Miały",
+  "lat": 52.8077,
+  "lon": 16.1739,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
+ },
+ "9008": {
+  "miasto": "Wronki",
+  "lat": 52.71,
+  "lon": 16.3743,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "7381": {
+  "miasto": "Chrzypsko Wielkie",
+  "lat": 52.627,
+  "lon": 16.2193,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat międzychodzki",
+  "niejednoznaczne": false
+ },
+ "6829": {
+  "miasto": "Gulcz",
+  "lat": 52.8782,
+  "lon": 16.375,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
+ },
+ "7379": {
+  "miasto": "Pęckowo",
+  "lat": 52.661,
+  "lon": 16.4834,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": true
+ },
+ "6989": {
+  "miasto": "Binino",
+  "lat": 52.6387,
+  "lon": 16.386,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3737": {
+  "miasto": "Drawsko",
+  "lat": 52.8544,
+  "lon": 16.0303,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
+ },
+ "3869": {
+  "miasto": "Wrzeszczyna",
+  "lat": 52.8762,
+  "lon": 16.2378,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": false
+ },
+ "3694": {
+  "miasto": "Obrowo",
+  "lat": 52.6915,
+  "lon": 16.4995,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3849": {
+  "miasto": "Strykowo",
+  "lat": 52.2484,
+  "lon": 16.6153,
+  "zrodlo": "obiekt",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3830": {
+  "miasto": "Jastrzębsko Stare",
+  "lat": 52.2994,
+  "lon": 16.0629,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": false
+ },
+ "3832": {
+  "miasto": "Sękowo",
+  "lat": 52.3053,
+  "lon": 16.089,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": true
+ },
+ "9584": {
+  "miasto": "Zbąszyń",
+  "lat": 52.2501,
+  "lon": 15.9209,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": false
+ },
+ "3683": {
+  "miasto": "Bolewice",
+  "lat": 52.3979,
+  "lon": 16.1192,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": false
+ },
+ "3689": {
+  "miasto": "Gaj Wielki",
+  "lat": 52.4587,
+  "lon": 16.5782,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3824": {
+  "miasto": "Boruja Kościelna",
+  "lat": 52.2683,
+  "lon": 16.1326,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": false
+ },
+ "3594": {
+  "miasto": "Duszniki",
+  "lat": 52.449,
+  "lon": 16.4055,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3844": {
+  "miasto": "Brody",
+  "lat": 52.4386,
+  "lon": 16.2948,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": true
+ },
+ "3837": {
+  "miasto": "Łowyń",
+  "lat": 52.5005,
+  "lon": 15.9087,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat międzychodzki",
+  "niejednoznaczne": false
+ },
+ "9965": {
+  "miasto": "Pniewy",
+  "lat": 52.509,
+  "lon": 16.2566,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3829": {
+  "miasto": "Wąsowo",
+  "lat": 52.365,
+  "lon": 16.2482,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": false
+ },
+ "3678": {
+  "miasto": "Bukowiec",
+  "lat": 52.8565,
+  "lon": 17.2387,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wągrowiecki",
+  "niejednoznaczne": true
+ },
+ "3842": {
+  "miasto": "Zębowo",
+  "lat": 52.4649,
+  "lon": 16.084,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat nowotomyski",
+  "niejednoznaczne": false
+ },
+ "9967": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9514": {
+  "miasto": "Rożnowo",
+  "lat": 52.6741,
+  "lon": 16.8765,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat obornicki",
+  "niejednoznaczne": true
+ },
+ "9168": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3690": {
+  "miasto": "Obrzycko",
+  "lat": 52.7064,
+  "lon": 16.5252,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "9513": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9583": {
+  "miasto": null,
+  "zrodlo": "brak"
+ },
+ "8414": {
+  "miasto": "Zakrzewo",
+  "lat": 52.3698,
+  "lon": 18.6476,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat kolski",
+  "niejednoznaczne": true
+ },
+ "9581": {
+  "miasto": "Rokietnica",
+  "lat": 52.5103,
+  "lon": 16.7421,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "9010": {
+  "miasto": "Kluczewo",
+  "lat": 52.0368,
+  "lon": 16.3712,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat wolsztyński",
+  "niejednoznaczne": true
+ },
+ "7488": {
+  "miasto": "Poznań",
+  "lat": 52.4083,
+  "lon": 16.9335,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9580": {
+  "miasto": "Gąsawy",
+  "lat": 52.6074,
+  "lon": 16.6319,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "9966": {
+  "miasto": "Baborówko",
+  "lat": 52.5853,
+  "lon": 16.6299,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat szamotulski",
+  "niejednoznaczne": false
+ },
+ "3703": {
+  "miasto": "Brzeźno",
+  "lat": 52.906,
+  "lon": 16.611,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat czarnkowsko-trzcianecki",
+  "niejednoznaczne": true
+ },
+ "3706": {
+  "miasto": "Kicin",
+  "lat": 52.4649,
+  "lon": 17.0196,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "6832": {
+  "miasto": "Uchorowo",
+  "lat": 52.6369,
+  "lon": 16.9455,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "9522": {
+  "miasto": "Czerwonak",
+  "lat": 52.467,
+  "lon": 16.9803,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "7972": {
+  "miasto": "Pobiedziska",
+  "lat": 52.4773,
+  "lon": 17.287,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "3620": {
+  "miasto": "Kłecko",
+  "lat": 52.6324,
+  "lon": 17.4283,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat gnieźnieński",
+  "niejednoznaczne": false
+ },
+ "7973": {
+  "miasto": "Fałkowo",
+  "lat": 52.4954,
+  "lon": 17.4234,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat gnieźnieński",
+  "niejednoznaczne": false
+ },
+ "3857": {
+  "miasto": "Koziegłowy",
+  "lat": 52.445,
+  "lon": 16.9922,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat poznański",
+  "niejednoznaczne": false
+ },
+ "8762": {
+  "miasto": "Skoki",
+  "lat": 52.6726,
+  "lon": 17.1531,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wągrowiecki",
+  "niejednoznaczne": true
  }
 }

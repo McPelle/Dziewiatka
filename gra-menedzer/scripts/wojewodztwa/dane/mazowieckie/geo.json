@@ -1526,5 +1526,277 @@
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat przysuski",
   "niejednoznaczne": true
+ },
+ "702": {
+  "miasto": "Potworów",
+  "lat": 51.5081,
+  "lon": 20.7224,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przysuski",
+  "niejednoznaczne": false
+ },
+ "709": {
+  "miasto": "Stara Błotnica",
+  "lat": 51.5463,
+  "lon": 20.975,
+  "zrodlo": "obiekt",
+  "powiat": "powiat białobrzeski",
+  "niejednoznaczne": false
+ },
+ "578": {
+  "miasto": "Borkowice",
+  "lat": 51.32,
+  "lon": 20.6837,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przysuski",
+  "niejednoznaczne": false
+ },
+ "797": {
+  "miasto": "Belsk Duży",
+  "lat": 51.8258,
+  "lon": 20.8088,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grójecki",
+  "niejednoznaczne": false
+ },
+ "701": {
+  "miasto": "Błędów",
+  "lat": 51.7774,
+  "lon": 20.6973,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grójecki",
+  "niejednoznaczne": true
+ },
+ "7575": {
+  "miasto": "Wysokin",
+  "lat": 51.5314,
+  "lon": 20.5532,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat przysuski",
+  "niejednoznaczne": false
+ },
+ "726": {
+  "miasto": "Kowala",
+  "lat": 51.3246,
+  "lon": 21.0703,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "597": {
+  "miasto": "Sterdyń",
+  "lat": 52.5768,
+  "lon": 22.2973,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sokołowski",
+  "niejednoznaczne": false
+ },
+ "6594": {
+  "miasto": "Andrzejewo",
+  "lat": 52.8306,
+  "lon": 22.2007,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "696": {
+  "miasto": "Dobre",
+  "lat": 52.3217,
+  "lon": 21.6785,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": false
+ },
+ "7998": {
+  "miasto": "Huta Mińska",
+  "lat": 52.1542,
+  "lon": 21.5717,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": false
+ },
+ "804": {
+  "miasto": "Kosów Lacki",
+  "lat": 52.5961,
+  "lon": 22.1472,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sokołowski",
+  "niejednoznaczne": false
+ },
+ "587": {
+  "miasto": "Jabłonna Lacka",
+  "lat": 52.4766,
+  "lon": 22.4423,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sokołowski",
+  "niejednoznaczne": false
+ },
+ "593": {
+  "miasto": "Czechy",
+  "lat": 51.9495,
+  "lon": 21.5889,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat garwoliński",
+  "niejednoznaczne": false
+ },
+ "7770": {
+  "miasto": "Wiśniew",
+  "lat": 52.073,
+  "lon": 22.2948,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat siedlecki",
+  "niejednoznaczne": true
+ },
+ "686": {
+  "miasto": "Jartypory",
+  "lat": 52.4271,
+  "lon": 22.0942,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat węgrowski",
+  "niejednoznaczne": false
+ },
+ "805": {
+  "miasto": "Latowicz",
+  "lat": 52.0263,
+  "lon": 21.8075,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": false
+ },
+ "697": {
+  "miasto": "Cegłów",
+  "lat": 52.147,
+  "lon": 21.7382,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": true
+ },
+ "6595": {
+  "miasto": "Zaręby Kościelne",
+  "lat": 52.7571,
+  "lon": 22.1248,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "694": {
+  "miasto": "Stoczek",
+  "lat": 52.5439,
+  "lon": 21.9017,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat węgrowski",
+  "niejednoznaczne": true
+ },
+ "801": {
+  "miasto": "Krzymosze",
+  "lat": 52.162,
+  "lon": 22.4647,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat siedlecki",
+  "niejednoznaczne": false
+ },
+ "9179": {
+  "miasto": "Dobczyn",
+  "lat": 52.3866,
+  "lon": 21.2982,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat wołomiński",
+  "niejednoznaczne": false
+ },
+ "4272": {
+  "miasto": "Serock",
+  "lat": 52.5135,
+  "lon": 21.0731,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat legionowski",
+  "niejednoznaczne": false
+ },
+ "591": {
+  "miasto": "Łochów",
+  "lat": 52.5304,
+  "lon": 21.6853,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat węgrowski",
+  "niejednoznaczne": false
+ },
+ "7777": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "817": {
+  "miasto": "Radzymin",
+  "lat": 52.4176,
+  "lon": 21.1808,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wołomiński",
+  "niejednoznaczne": true
+ },
+ "604": {
+  "miasto": "Tłuszcz",
+  "lat": 52.4302,
+  "lon": 21.4355,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wołomiński",
+  "niejednoznaczne": true
+ },
+ "4271": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "8901": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "9175": {
+  "miasto": "Zakroczym",
+  "lat": 52.4334,
+  "lon": 20.6117,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat nowodworski",
+  "niejednoznaczne": false
+ },
+ "676": {
+  "miasto": "Łomianki",
+  "lat": 52.3355,
+  "lon": 20.895,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat warszawski zachodni",
+  "niejednoznaczne": true
+ },
+ "671": {
+  "miasto": "Wieliszew",
+  "lat": 52.4497,
+  "lon": 20.9694,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat legionowski",
+  "niejednoznaczne": false
+ },
+ "8749": {
+  "miasto": "Zielonka",
+  "lat": 52.3108,
+  "lon": 21.1523,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wołomiński",
+  "niejednoznaczne": true
+ },
+ "8643": {
+  "miasto": "Słopsk",
+  "lat": 52.5167,
+  "lon": 21.3522,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat wyszkowski",
+  "niejednoznaczne": false
  }
 }

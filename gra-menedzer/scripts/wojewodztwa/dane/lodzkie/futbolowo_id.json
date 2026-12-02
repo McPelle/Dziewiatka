@@ -5,12 +5,15 @@
   "akssmslodz",
   "aleksandrowlodzki",
   "belchatow",
+  "bialaczow",
   "boruta-zgierz",
   "borutazgierz",
   "bzura-ozorkow",
   "bzuraozorkow",
+  "centrawalichnowy",
   "ceramika-opoczno",
   "ceramikaopoczno",
+  "charlupiamala",
   "concordia-piotrkow-trybunalski",
   "concordiapiotrkowtrybunalski",
   "dlutow",
@@ -30,8 +33,16 @@
   "glks-sarnow/dalikow",
   "glksdlutow",
   "glkssarnow/dalikow",
+  "hetman-rusiec",
+  "hetmanrusiec",
+  "iks-inowlodz",
+  "iksinowlodz",
+  "inter-slawno",
+  "interslawno",
   "iskra-dobron",
+  "iskra-stolec",
   "iskradobron",
+  "iskrastolec",
   "jagiellonia-tuszyn",
   "jagielloniatuszyn",
   "justynow",
@@ -59,6 +70,8 @@
   "ks-kutno",
   "ksawerow",
   "ksbelchatow",
+  "ksbialaczow",
+  "kscentrawalichnowy",
   "ksdlutow",
   "ksgalewice",
   "ksjustynow",
@@ -66,29 +79,46 @@
   "ksksawerow",
   "kskutno",
   "kslodz",
+  "kslubochnia",
+  "ksparadyz",
+  "ksradzice",
   "ksrozyca",
   "kssarnow/dalikow",
   "kssmslodz",
+  "ksustkow",
   "kswolakrzysztoporska",
   "kutno",
   "laktozalyszkowice",
+  "lechia-belchatow",
   "lechia-tomaszow-mazowiecki",
+  "lechiabelchatow",
   "lechiatomaszowmazowiecki",
   "leznicawielka",
+  "lgks-charlupia-mala",
+  "lgkscharlupiamala",
+  "lks-bialaczow",
   "lks-galkowek",
   "lks-lodz",
+  "lks-lubochnia",
+  "lks-radzice",
   "lks-rozyca",
   "lks-wola-krzysztoporska",
+  "lksbialaczow",
   "lksgalkowek",
   "lkslodz",
+  "lkslubochnia",
+  "lksradzice",
   "lksrozyca",
   "lkswolakrzysztoporska",
   "lodz",
   "lodzka-akademia-futbolu",
   "lodzkaakademiafutbolu",
+  "lubochnia",
   "luks-balucz",
   "luksbalucz",
+  "lzs-centra-walichnowy",
   "lzs-justynow",
+  "lzscentrawalichnowy",
   "lzsjustynow",
   "magnatsierpow",
   "mazovia-rawa-mazowiecka",
@@ -99,13 +129,17 @@
   "mgksdrzewica",
   "nerpoddebice",
   "olimpia-karsznice",
+  "olimpia-wola-zalezna",
   "olimpiakarsznice",
+  "olimpiawolazalezna",
   "orkan-buczek",
   "orkanbuczek",
   "orzel-kazimierz",
   "orzel-parzeczew",
+  "orzel-wola-wiazowa",
   "orzelkazimierz",
   "orzelparzeczew",
+  "orzelwolawiazowa",
   "ostrowia-ostrowy",
   "ostrowiaostrowy",
   "piast-blaszki",
@@ -116,14 +150,21 @@
   "poloniagorzedow",
   "poloniapiotrkowtrybunalski",
   "prosna-wieruszow",
+  "prosna-wyszanow",
   "prosnawieruszow",
+  "prosnawyszanow",
   "psv-lodz",
   "psvlodz",
   "ptc-pabianice",
   "ptcpabianice",
+  "radzice",
   "rawamazowiecka",
+  "relax-czerniewice",
+  "relaxczerniewice",
   "rks-radomsko",
+  "rks-rzeczyca",
   "rksradomsko",
+  "rksrzeczyca",
   "rosa-rosanow",
   "rosarosanow",
   "roza-kutno",
@@ -137,6 +178,8 @@
   "smslodz",
   "sokol-aleksandrow-lodzki",
   "sokolaleksandrowlodzki",
+  "sparta-belchatow",
+  "spartabelchatow",
   "stal-glowno",
   "stal-niewiadow",
   "stalglowno",
@@ -157,16 +200,21 @@
   "tsjaniszewice",
   "uks-galewice",
   "uks-sms-lodz",
+  "uks-ustkow",
   "uksgalewice",
   "ukssmslodz",
+  "uksustkow",
   "umks-korab-lask",
   "umkskorablask",
   "unia-skierniewice",
   "uniaskierniewice",
+  "ustkow",
   "victoria-lodz",
   "victoria-szadek",
+  "victoria-zytno",
   "victorialodz",
   "victoriaszadek",
+  "victoriazytno",
   "warta-osjakow",
   "wartaosjakow",
   "witonianka-witonia",
@@ -182,6 +230,8 @@
   "wlokniarzpabianice",
   "wlokniarzzgierz",
   "wolakrzysztoporska",
+  "wolawiazowa",
+  "wolazalezna",
   "zawisza-pajeczno",
   "zawisza-rzgow",
   "zawiszapajeczno",
@@ -479,5 +529,137 @@
  "swinice warckie": [
   "9992",
   "magnatsierpow"
+ ],
+ "wlokniarz moszczenica": [
+  "9038",
+  "ksparadyz"
+ ],
+ "pilica przedborz": [
+  "5035",
+  "ksparadyz"
+ ],
+ "mgks drzewica": [
+  "27806",
+  "ksparadyz"
+ ],
+ "belchatow": [
+  "52",
+  "ksparadyz"
+ ],
+ "stal niewiadow": [
+  "13590",
+  "ksparadyz"
+ ],
+ "niedospielin": [
+  "23654",
+  "ksparadyz"
+ ],
+ "paradyz": [
+  "9039",
+  "ksparadyz"
+ ],
+ "szczerbiec wolborz": [
+  "9687",
+  "ksparadyz"
+ ],
+ "start lgota wielka": [
+  "1599",
+  "ksparadyz"
+ ],
+ "polonia gorzedow": [
+  "3039",
+  "ksparadyz"
+ ],
+ "lubochnia": [
+  "7170",
+  "ksparadyz"
+ ],
+ "olimpia wola zalezna": [
+  "11872",
+  "ksparadyz"
+ ],
+ "informacje": [
+  "3018",
+  "hetman-rusiec"
+ ],
+ "piast blaszki": [
+  "4000",
+  "hetman-rusiec"
+ ],
+ "prosna wieruszow": [
+  "14898",
+  "hetman-rusiec"
+ ],
+ "tecza brodnia": [
+  "11483",
+  "hetman-rusiec"
+ ],
+ "slowian dworszowice": [
+  "27755",
+  "hetman-rusiec"
+ ],
+ "konopnica": [
+  "24210",
+  "hetman-rusiec"
+ ],
+ "wks wielun": [
+  "7055",
+  "hetman-rusiec"
+ ],
+ "karsznice": [
+  "24211",
+  "hetman-rusiec"
+ ],
+ "braszewice": [
+  "2860",
+  "hetman-rusiec"
+ ],
+ "janiszewice": [
+  "7425",
+  "hetman-rusiec"
+ ],
+ "chojne": [
+  "19470",
+  "hetman-rusiec"
+ ],
+ "victoria szadek": [
+  "19634",
+  "hetman-rusiec"
+ ],
+ "maslowice": [
+  "19906",
+  "hetman-rusiec"
+ ],
+ "zapole": [
+  "22803",
+  "hetman-rusiec"
+ ],
+ "victoria zytno": [
+  "3040",
+  "victoria-zytno"
+ ],
+ "concordia piotrkow trybunalski": [
+  "19490",
+  "victoria-zytno"
+ ],
+ "wola krzysztoporska": [
+  "7142",
+  "victoria-zytno"
+ ],
+ "victoria wozniki": [
+  "1602",
+  "victoria-zytno"
+ ],
+ "dobryszyce": [
+  "1598",
+  "victoria-zytno"
+ ],
+ "piast krzywanice": [
+  "1603",
+  "victoria-zytno"
+ ],
+ "mierzyn": [
+  "10333",
+  "victoria-zytno"
  ]
 }
