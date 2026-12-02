@@ -18,6 +18,7 @@ export interface OpcjeMurawy {
   /** mokra murawa 0..1 (deszcz) — połysk, ciemniejsza gleba, błoto */ mokro?: number; /** kałuże (gorszy drenaż) */ kaluze?: boolean;
   /** szron 0..1 (mroźny poranek / wieczór) */ szron?: number; snieg?: boolean; sztuczna?: boolean;
   /** rysować linie (false dla trawy wokół boiska) */ linie?: boolean; ziarno?: number;
+  /** tańsza ścieżka shadera (auto-jakość przy niskim FPS): jedna skala darni, mniej szumu */ proste?: boolean;
 }
 
 /** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). */
@@ -64,7 +65,7 @@ const GLSL_FUNKCJE = /* glsl */ `
 varying vec2 vMP; varying vec3 vMT; varying vec3 vMB;
 uniform sampler2D uTA; uniform sampler2D uTN; uniform sampler2D uZA; uniform sampler2D uZN; uniform sampler2D uMapa;
 uniform vec3 uKol; uniform vec2 uZasieg; uniform float uWzor, uPasy, uSheen, uSucho, uPlamy, uLys, uChwasty, uKrzywe, uFarba;
-uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno;
+uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno, uProste;
 float mHash(vec2 p) { p = fract(p * vec2(123.34, 456.21) + uZiarno); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float mSzum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }
@@ -105,7 +106,7 @@ export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
     uKol: { value: new THREE.Color() }, uZasieg: { value: new THREE.Vector2(MUR_MAPA_ZASIEG[0], MUR_MAPA_ZASIEG[1]) },
     uWzor: { value: 1 }, uPasy: { value: 18 }, uSheen: { value: 0.1 }, uSucho: { value: 0.1 }, uPlamy: { value: 0 }, uLys: { value: 1 },
     uChwasty: { value: 0 }, uKrzywe: { value: 0 }, uFarba: { value: 0 }, uZuz: { value: 0.2 }, uMokro: { value: 0 }, uKaluze: { value: 0 },
-    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 },
+    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 }, uProste: { value: 0 },
   };
   m.userData.murawa = U;
   ustawMurawe(m, o);
@@ -120,9 +121,10 @@ export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
 vec2 pp = vMP;
 // dwie skale darni (druga obrócona) mieszane szumem — bez powtarzalnego kafla
 vec2 uv1 = pp / 1.15, uv2 = mat2(0.8, -0.6, 0.6, 0.8) * pp / 1.63 + 0.37;
-float mm = smoothstep(0.3, 0.7, mFbm(pp * 0.31));
-vec3 tA = mix(texture2D(uTA, uv1).rgb, texture2D(uTA, uv2).rgb, mm);
-vec3 tN = normalize(mix(texture2D(uTN, uv1).xyz, texture2D(uTN, uv2).xyz, mm) * 2.0 - 1.0);
+vec3 tA, tN;
+if (uProste > 0.5) { tA = texture2D(uTA, uv1).rgb; tN = texture2D(uTN, uv1).xyz * 2.0 - 1.0; }
+else { float mm = smoothstep(0.3, 0.7, mFbm(pp * 0.31));
+  tA = mix(texture2D(uTA, uv1).rgb, texture2D(uTA, uv2).rgb, mm); tN = normalize(mix(texture2D(uTN, uv1).xyz, texture2D(uTN, uv2).xyz, mm) * 2.0 - 1.0); }
 float makro = mFbm(pp * 0.09), makro2 = mFbm(pp * 0.023 + 11.0), plamki = mFbm(pp * 0.55 + 2.0);
 vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (0.86 + 0.28 * makro) * (0.92 + 0.16 * makro2) * (0.92 + 0.16 * plamki);
 kol *= mix(vec3(1.0), vec3(1.06, 0.98, 0.9), (makro - 0.5) * 1.2); // odcień: miejscami cieplejszy, miejscami chłodniejszy
@@ -219,4 +221,5 @@ export function ustawMurawe(m: THREE.Material, o: Partial<OpcjeMurawy>): void {
   if (o.sztuczna != null) U.uSztuczna.value = o.sztuczna ? 1 : 0;
   if (o.linie != null) U.uLinie.value = o.linie ? 1 : 0;
   if (o.ziarno != null) U.uZiarno.value = (o.ziarno % 1000) / 1000;
+  if (o.proste != null) U.uProste.value = o.proste ? 1 : 0;
 }

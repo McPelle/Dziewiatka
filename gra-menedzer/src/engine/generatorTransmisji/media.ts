@@ -57,7 +57,7 @@ export function mediumMeczu(s: StanGry, domId: string, goscId: string): Medium {
 export function ekipaMeczu(s: StanGry, domId: string, goscId: string, ziarno: number): Ekipa {
   const medium = mediumMeczu(s, domId, goscId);
   const kd = s.kluby[domId];
-  const woj = kd.woj ?? zpnSciezki(s.sciezka).woj ?? "";
+  const woj = kd.woj ?? (kd.poziom >= 4 ? zpnSciezki(s.sciezka).woj ?? "" : ""); // ligi centralne bez zapisanego województwa — pasmo ogólne
   const Woj = woj ? woj.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("-") : "Regionalne";
   // ekipa stacji stała w sezonie: ziarno stacji + numer pary z ziarna meczu
   let stacja: string, format: string, nasz: string | null = null;

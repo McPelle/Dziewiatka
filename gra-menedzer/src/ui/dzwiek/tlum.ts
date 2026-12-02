@@ -4,7 +4,7 @@
 // Zamiast szumu filtrowanego (brzmi jak wodospad) — źródła głośni z formantami, bo to harmoniczne głosów robią tłum.
 import { Bq, Dryf, Formant, Glosnia, Jb, Los, Praca, Rozowy, Stereo, dodajMono, nowyStereo, oddal, wykonaj, zakres } from "./dsp";
 import { beben, klask } from "./efekty";
-import { powiedz } from "./mowa";
+import { powiedzP } from "./mowa";
 import { glosOsoby, type ProfilStadionu } from "./profil";
 
 const V: Record<string, [number, number, number, number]> = { a: [720, 1300, 2500, 3500], e: [560, 1750, 2500, 3500], i: [300, 2300, 3000, 3700], o: [540, 950, 2500, 3400], u: [340, 790, 2350, 3400], y: [420, 1650, 2500, 3500] };
@@ -62,14 +62,14 @@ export function* masaP(o0: OpcjeMasy): Praca<Stereo> {
     }
     dodajMono(s, buf, 0, pan, 1 / Math.sqrt(o.grup));
   }
-  return pol ? podwoj(s, o0.sr) : s;
+  return pol ? yield* podwoj(s, o0.sr) : s;
 }
 /** Interpolacja ×2 (liniowa + łagodny dolnoprzepustowy przeciw obrazom). */
-function podwoj(s: Stereo, sr: number): Stereo {
+function* podwoj(s: Stereo, sr: number): Praca<Stereo> {
   const out = nowyStereo((s.l.length * 2) / sr, sr);
   for (const [a, b] of [[s.l, out.l], [s.r, out.r]] as const) {
     const lp = new Bq(sr, "lp", sr * 0.22, 0.6);
-    for (let i = 0; i < a.length; i++) { const x0 = a[i], x1 = i + 1 < a.length ? a[i + 1] : x0; if (2 * i < b.length) b[2 * i] = lp.p(x0); if (2 * i + 1 < b.length) b[2 * i + 1] = lp.p((x0 + x1) * 0.5); }
+    for (let i = 0; i < a.length; i++) { if ((i & 16383) === 0) yield; const x0 = a[i], x1 = i + 1 < a.length ? a[i + 1] : x0; if (2 * i < b.length) b[2 * i] = lp.p(x0); if (2 * i + 1 < b.length) b[2 * i + 1] = lp.p((x0 + x1) * 0.5); }
   }
   return out;
 }
@@ -90,9 +90,9 @@ const GADKA = ["no i co", "dawaj", "graj to", "ej", "sędzia", "patrz", "no jasn
 const OKRZYKI_KIBICA = ["dawaj", "graj", "strzelaj", "do przodu", "sędzia", "no weź", "jazda", "naprzód", "ruszcie się", "walczyć", "kryj go", "faul", "spalony", "na bramkę", "brawo", "dobrze"];
 
 /** Pojedyncza osoba mówi/krzyczy (blisko lub daleko na trybunie). */
-function osoba(tekst: string, klucz: string, wysilek: number, odl: number, sr: number, los: Los, kobieta = false): Float32Array {
+function* osoba(tekst: string, klucz: string, wysilek: number, odl: number, sr: number, los: Los, kobieta = false): Praca<Float32Array> {
   const g = glosOsoby(klucz, "kibic", kobieta);
-  return oddal(powiedz(tekst, { glos: g, sr, los, wysilek, tempo: los.od(0.9, 1.2), przeciagnij: wysilek > 0.6 ? los.od(0, 0.3) : 0 }), sr, odl);
+  return oddal(yield* powiedzP(tekst, { glos: g, sr, los, wysilek, tempo: los.od(0.9, 1.2), przeciagnij: wysilek > 0.6 ? los.od(0, 0.3) : 0 }), sr, odl);
 }
 
 /** Ilu słychać: liczba rozmówców, skupisk głosów i udział szumu masy przy danej frekwencji. */
@@ -119,7 +119,7 @@ export function* gwarP(p: ProfilStadionu, widzow: number, emocja: number, sek: n
     while (t < sek - 0.8) {
       const krzyk = lk.f() < 0.12 + E * 0.4;
       const tekst = krzyk ? lk.wybierz(OKRZYKI_KIBICA) : lk.wybierz(GADKA);
-      const buf = lk.f() < 0.04 ? kaszel(lk, sr) : osoba(tekst, `${p.klucz}:widz${k}`, krzyk ? 0.55 + E * 0.4 : 0.1 + E * 0.25, odl, sr, lk, kob);
+      const buf = lk.f() < 0.04 ? kaszel(lk, sr) : yield* osoba(tekst, `${p.klucz}:widz${k}`, krzyk ? 0.55 + E * 0.4 : 0.1 + E * 0.25, odl, sr, lk, kob);
       dodajMono(s, buf, Math.floor(t * sr), pan, (krzyk ? 0.9 : 0.45) * (widzow < 300 ? 1 : 0.6));
       t += buf.length / sr + lk.wykl(widzow < 60 ? 2.6 : 1.3);
       yield;
@@ -168,7 +168,7 @@ export function* reakcjaP(typ: TypReakcji, p: ProfilStadionu, widzow: number, o:
       const ile = Math.min(12, Math.max(1, Math.round(ludzi < 50 ? ludzi * 0.5 : 6 + sk.masa * 6)));
       for (let k = 0; k < ile; k++) {
         const lk = los.pod(`go${k}`), t0 = lk.od(0.05, ludzi < 50 ? 0.6 : 1.2);
-        const b = osoba(lk.wybierz(["jest", "gol", "tak", "jeest", "no jest", "brawo", "ale gol", "tak jest", "gooool"]), `${p.klucz}:radosc${k}`, lk.od(0.85, 1), lk.od(4, 28), sr, lk, lk.f() > p.meskie);
+        const b = yield* osoba(lk.wybierz(["jest", "gol", "tak", "jeest", "no jest", "brawo", "ale gol", "tak jest", "gooool"]), `${p.klucz}:radosc${k}`, lk.od(0.85, 1), lk.od(4, 28), sr, lk, lk.f() > p.meskie);
         dodajMono(s, b, Math.floor(t0 * sr), lk.z() * 0.9, (ludzi < 300 ? 1.1 : 0.5) * S);
       }
       // oklaski i gwizdy radości
@@ -188,7 +188,7 @@ export function* reakcjaP(typ: TypReakcji, p: ProfilStadionu, widzow: number, o:
       for (let k = 0; k < ile; k++) {
         const lk = los.pod(`o${k}`);
         const tekst = jek ? lk.wybierz(["ooch", "eech", "no nie", "jezu", "aaa", "no co ty", "nooo", "ech"]) : uuu ? lk.wybierz(["uuu", "uuuu", "ooo"]) : lk.wybierz(["ooo", "uuu", "o jaa"]);
-        dodajMono(s, osoba(tekst, `${p.klucz}:jek${k}`, lk.od(0.6, 0.95), lk.od(4, 25), sr, lk, lk.f() > p.meskie), Math.floor(lk.od(0, 0.35) * sr), lk.z() * 0.9, (ludzi < 300 ? 0.9 : 0.4) * S);
+        dodajMono(s, yield* osoba(tekst, `${p.klucz}:jek${k}`, lk.od(0.6, 0.95), lk.od(4, 25), sr, lk, lk.f() > p.meskie), Math.floor(lk.od(0, 0.35) * sr), lk.z() * 0.9, (ludzi < 300 ? 0.9 : 0.4) * S);
       }
       if (jek && ludzi > 5) mieszaj(s, yield* oklaskiP(Math.min(ludzi, 600) * 0.3, sek, { start: 1.0, narost: 0.4, koniec: sek - 0.2 }, los.pod("ok"), sr), 0.25 * S); // oklaski na zachętę
       return s;
@@ -211,7 +211,7 @@ export function* reakcjaP(typ: TypReakcji, p: ProfilStadionu, widzow: number, o:
     }
     case "okrzyk": default: {
       const lk = los.pod("ok"), s = nowyStereo(1.6, sr);
-      dodajMono(s, osoba(lk.wybierz(OKRZYKI_KIBICA), `${p.klucz}:okrzyk${lk.int(0, 999)}`, lk.od(0.7, 1), lk.od(5, widzow < 200 ? 35 : 20), sr, lk, lk.f() > p.meskie), 0, pan0 || lk.z() * 0.9, S);
+      dodajMono(s, yield* osoba(lk.wybierz(OKRZYKI_KIBICA), `${p.klucz}:okrzyk${lk.int(0, 999)}`, lk.od(0.7, 1), lk.od(5, widzow < 200 ? 35 : 20), sr, lk, lk.f() > p.meskie), 0, pan0 || lk.z() * 0.9, S);
       return s;
     }
   }
@@ -319,7 +319,7 @@ export function* dopingP(p: ProfilStadionu, widzow: number, o: OpcjeDopingu, los
     for (const sy of sylabyS) {
       const ns = Math.max(1, (sy.slowo.toLowerCase().match(/[aeiouyąęó]/g) ?? []).length), czasy = Array(ns).fill(sy.d / ns);
       const nuty = czasy.map(() => ton * Math.pow(2, st[sz.melodia[mi++ % sz.melodia.length] % st.length] / 12) * rozstr * (g.kobieta ? 1.5 : 1));
-      const buf = powiedz(sy.slowo, { glos: g, sr, los: lk.pod(sy.t), wysilek: 0.85, czasy, nuty, zrodla: masaG ? Math.min(16, 4 + sk.naGrupe * 2) : 1, rozrzut: masaG ? 45 : 0 });
+      const buf = yield* powiedzP(sy.slowo, { glos: g, sr, los: lk.pod(sy.t), wysilek: 0.85, czasy, nuty, zrodla: masaG ? Math.min(16, 4 + sk.naGrupe * 2) : 1, rozrzut: masaG ? 45 : 0 });
       yield;
       dodajMono(s, oddal(buf, sr, masaG ? 30 : lk.od(8, 35)), Math.floor((r * fraza + sy.t + opozn + 0.3) * sr), masaG ? 0 : lk.z() * 0.9, (masaG ? 0.9 + sk.masa * 0.6 : 0.6) * sila);
     }

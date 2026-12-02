@@ -162,19 +162,15 @@ export const KOMENTARZE_GOL_ONI: Pula = [
 ];
 export const KIBIC_GOL_NASI: Pula = [
   "JEEEST! {zaw} strzela! Widzieliście to?!", "Gol, gol, gooool! {zaw}! Kamera mi się trzęsie, sorry!", "{zaw}, kocham cię, chłopie! {wynik}!", "Ale wpakował! {wynik}! Ludzie skaczą przy barierce!",
-  "Jest! Jest! {zaw}! Telefon mi prawie wypadł!", "No i co, panowie?! {wynik}! {zaw}!", "Gooool! Pan Zdzisiu z bufetu aż wybiegł!",
-];
+  "Jest! Jest! {zaw}! Telefon mi prawie wypadł!", "No i co, panowie?! {wynik}! {zaw}!", "Gooool! Pan Zdzisiu z bufetu aż wybiegł!", "GOL! {zaw}! Szwagier mało mnie nie przewrócił!", "Jest! {wynik}! Klaksony na parkingu!", "{zaw} strzela! {wynik}! Tak jest!", "Wpadło! {zaw}! Ludzie, co za radość!", "No i {zaw} trafia! {wynik}, chłopaki!"];
 export const KIBIC_GOL_ONI: Pula = [
   "No i masz babo placek. {wynik}.", "Ech… {zaw} nam wpakował. {wynik}.", "K***a mać, jak można tak bronić…", "Dobra, nic się nie stało, gramy dalej. {wynik}.",
-  "No nie… {wynik}. Kto go krył?!", "Cisza na boisku, tylko goście się drą. {wynik}.",
-];
+  "No nie… {wynik}. Kto go krył?!", "Cisza na boisku, tylko goście się drą. {wynik}.", "Eh, {wynik}. Znowu stały fragment.", "Wpadło nam. {wynik}. Szkoda.", "No to {wynik}. Trzeba gonić.", "Cholera, {zaw} trafił. {wynik}.", "Tracimy. {wynik}. Ale walczymy dalej!"];
 export const SZWAGIER_GOL_NASI: Pula = [
   "Mówiłem ci, że ten chłopak umie kopnąć.", "Stawiam kiełbasę, że będzie jeszcze jeden.", "Hehe, bramkarz w szoku.", "Tak to się gra, a nie jak w zeszłym tygodniu.",
-  "Nagrałeś? Wyślij mi potem.", "Jego ojciec też tak strzelał, pamiętam.",
-];
+  "Nagrałeś? Wyślij mi potem.", "Jego ojciec też tak strzelał, pamiętam.", "No, to rozumiem!", "Widzisz? Mówiłem, że dziś wygramy.", "Ten to ma nogę, chłopie.", "Ha! Bramkarz nawet się nie ruszył.", "Teraz już z górki.", "Za taki gol to bym mu postawił obiad."];
 export const SZWAGIER_GOL_ONI: Pula = [
-  "Ja bym tam stał bliżej słupka.", "Mówiłem, że ten obrońca jest za wolny.", "Spokojnie, oni zawsze tracą pierwsi.", "No to teraz musimy dwa strzelić.", "Sędzia z ich gminy, mówię ci.",
-];
+  "Ja bym tam stał bliżej słupka.", "Mówiłem, że ten obrońca jest za wolny.", "Spokojnie, oni zawsze tracą pierwsi.", "No to teraz musimy dwa strzelić.", "Sędzia z ich gminy, mówię ci.", "Nasz bramkarz chyba zaspał.", "Mówiłem trenerowi, żeby grać trójką z tyłu.", "Bez paniki, jeszcze dużo czasu.", "Taki gol to tylko w B-klasie.", "Przecież tam był spalony!", "No to się zaczęło."];
 
 // ——————————————————————— Kartki ———————————————————————
 export const ZOLTA: Pula = [
@@ -191,8 +187,7 @@ export const DRUGA_ZOLTA: Pula = [
 ];
 export const EKSPERT_ZOLTA: Pula = [
   "Słusznie. Faul taktyczny, przerwał akcję.", "Musiał to zrobić, inaczej szła kontra.", "Trochę na wyrost, moim zdaniem.", "Teraz musi uważać do końca meczu.",
-  "Niepotrzebna kartka. Głupia strata.", "Sędzia trzyma mecz w ryzach i dobrze.", "Za gadanie? Szkoda nerwów.", "To było spóźnione wejście, kartka się należała.",
-];
+  "Niepotrzebna kartka. Głupia strata.", "Sędzia trzyma mecz w ryzach i dobrze.", "Za gadanie? Szkoda nerwów.", "To było spóźnione wejście, kartka się należała.", "Kartka dla porządku.", "Sędzia zapamiętał wcześniejsze przewinienia.", "Wejście na pograniczu, ale żółta na miejscu.", "Ta kartka może jeszcze zaważyć.", "Bez sensu, w tym miejscu nie było zagrożenia.", "Dyscyplina — tego brakuje w tym zespole."];
 export const EKSPERT_CZERWONA: Pula = [
   "To zmienia cały mecz.", "Gra w dziesiątkę przez tyle minut to katorga.", "Brak głowy. Kompletny brak głowy.", "Teraz trener musi przebudować ustawienie.",
   "Zostawił kolegów na lodzie.", "Czerwona słuszna, nie ma o czym dyskutować.",
@@ -220,17 +215,23 @@ export const EKSPERT_ZMIANA: Record<string, Pula> = {
 export const OBRONA: Pula = [
   "{br} broni!", "Świetna interwencja {brD}!", "{br} na posterunku!", "{br} wyciąga się jak struna!", "{br} pewnie łapie piłkę.", "Parada {brD}!",
   "{br} odbija piłkę na bok!", "Refleks {brD}!", "{br} końcami palców!", "{br} wybija na rzut rożny!",
-];
+"{br} zatrzymuje strzał!", "{br} w dobrym miejscu!", "Udana interwencja {brD}!", "{br} broni na raty!", "{br} przenosi piłkę nad poprzeczką!", "Pewny chwyt {brD}."];
 export const OBRONA_STRZELEC: Pula = ["Strzał {zawD}, ale {br} na miejscu!", "{zaw} uderza, {br} broni!", "Groźnie po strzale {zawD} — {br} czujny!", "{zaw} próbuje, {br} nie daje się zaskoczyć."];
 export const EKSPERT_OBRONA: Pula = [
   "Dobra robota bramkarza.", "Tam trzeba było uderzyć mocniej.", "Bramkarz ratuje swoich.", "Ustawienie bramkarza — wzorowe.", "Za blisko bramkarza, łatwa piłka.",
   "Tak się zarabia na kontrakt.", "Strzał był do obrony, ale i tak trzeba to zrobić.",
-];
+"Pewne ręce.", "Bramkarz czytał ten strzał od początku.", "Dobre wyjście do piłki.", "Tu zdecydował refleks.", "Bez kompleksów między słupkami.", "Gdyby nie on, byłoby już po meczu.", "Za słabo, za centralnie — łatwa robota dla bramkarza.", "Bramkarz ma dziś swój dzień."];
 export const SLUPEK: Pula = [
   "Słupek! Ależ szczęście {rwD}!", "Obramowanie bramki ratuje {rwD}!", "Słupek! O centymetry!", "W słupek! Było tak blisko!", "Piłka odbija się od słupka!",
   "Poprzeczka drży! Nie wpadło!", "{zaw} trafia w słupek!",
 ];
-export const PUDLO: Pula = ["Niecelnie.", "Obok słupka.", "Nad poprzeczką.", "{zaw} pudłuje.", "Za lekko i za wysoko.", "Strzał w trybuny.", "Daleko od bramki.", "Minimalnie obok!"];
+export const PUDLO_A: Pula = [
+  "Niecelnie.", "Obok słupka.", "Nad poprzeczką.", "{zaw} pudłuje.", "Za lekko i za wysoko.", "Strzał w trybuny.", "Daleko od bramki.", "Minimalnie obok!",
+  "{zaw} uderza, ale piłka mija bramkę.", "{zaw} przestrzelił.", "Strzał {zawD} — wysoko nad bramką.", "{zaw} z woleja — nie trafił czysto.", "Uderzenie z ostrego kąta, w boczną siatkę.",
+  "{zaw} próbował płasko, piłka toczy się obok słupka.", "Strzał zablokowany przez obrońcę.", "{zaw} szukał dalszego rogu — o metr za daleko.", "Uderzenie głową, ale nad poprzeczką.",
+  "Piłka po strzale {zawD} ląduje za bramką.", "{zaw} skiksował.", "Strzał z dystansu — bramkarz tylko odprowadza piłkę wzrokiem.",
+];
+export const PUDLO_B: Pula = ["", "", "", "", "Szkoda!", "Mogło być groźnie.", "Trzeba było podawać.", "Coś tam jednak było.", "Kibice łapią się za głowy.", "Wyraźnie nie ten dzień do strzelania.", "Bramkarz nawet nie musiał interweniować.", "Na trybunach jęk zawodu."];
 export const KARNY_PODYKTOWANY: Pula = [
   "Rzut karny! Sędzia wskazuje na wapno!", "Jedenastka dla {drD}!", "Karny! Faul w polu karnym!", "Gwizdek i ręka w stronę punktu — karny!", "Sędzia nie ma wątpliwości — rzut karny!",
 ];
@@ -241,9 +242,9 @@ export const NIEUZNANY: Pula = ["Gol nieuznany — spalony!", "Radość przedwcz
 export const NIEUZNANY_VAR: Pula = ["VAR anuluje bramkę — spalony!", "Analiza wideo i gol anulowany.", "Powtórka nie zostawia złudzeń — spalony, bramki nie ma."];
 
 // ——————————————————————— Przerwa, koniec, start ———————————————————————
-export const PRZERWA: Pula = ["Koniec pierwszej połowy. {wynikP}.", "Sędzia zaprasza do szatni — {wynikP}.", "Przerwa! Do szatni przy wyniku {wynik}.", "Gwizdek na przerwę, {wynikP}.", "Pierwsza połowa za nami: {wynikP}."];
-export const DRUGA_POLOWA: Pula = ["Ruszyła druga połowa!", "Wznawiamy grę — druga odsłona.", "Zaczynamy drugą połowę.", "Druga połowa — piłka w grze!", "Po przerwie piłka znów w grze."];
-export const KONIEC: Pula = ["Koniec meczu! {wynikP}.", "Sędzia kończy spotkanie — {wynikP}.", "Ostatni gwizdek! {wynikP}.", "Po meczu! {wynikP}.", "To już jest koniec — {wynikP}."];
+export const PRZERWA: Pula = ["Koniec pierwszej połowy. {wynikP}.", "Sędzia zaprasza do szatni — {wynikP}.", "Przerwa! Do szatni przy wyniku {wynik}.", "Gwizdek na przerwę, {wynikP}.", "Pierwsza połowa za nami: {wynikP}.", "Przerwa. Na tablicy {wynikP}.", "Czas na herbatę w szatni — {wynikP}.", "Sędzia kończy pierwszą połowę. {wynikP}.", "Po pierwszych czterdziestu pięciu minutach: {wynikP}.", "Do przerwy {wynikP}."];
+export const DRUGA_POLOWA: Pula = ["Ruszyła druga połowa!", "Wznawiamy grę — druga odsłona.", "Zaczynamy drugą połowę.", "Druga połowa — piłka w grze!", "Po przerwie piłka znów w grze.", "Gwizdek — gramy dalej!", "Drużyny wróciły na murawę, zaczynamy drugą połowę.", "Ostatnie czterdzieści pięć minut, piłka w grze!", "Druga część meczu — zobaczymy, co przyniosła rozmowa w szatni.", "Wracamy na boisko. Druga połowa!", "Startuje druga połowa — przed nami decydujące minuty."];
+export const KONIEC: Pula = ["Koniec meczu! {wynikP}.", "Sędzia kończy spotkanie — {wynikP}.", "Ostatni gwizdek! {wynikP}.", "Po meczu! {wynikP}.", "To już jest koniec — {wynikP}.", "Koniec! Sędzia zabiera piłkę — {wynikP}.", "Trzy gwizdki i po wszystkim: {wynikP}.", "Mecz zakończony. {wynikP}.", "Finał spotkania — {wynikP}.", "Gasną emocje, zostaje wynik: {wynikP}."];
 
 // ——————————————————————— Wypełniacze ———————————————————————
 export const GRA: Pula = [
@@ -252,7 +253,7 @@ export const GRA: Pula = [
   "Długie podanie za plecy obrońców — za mocno.", "Odbiór w środku pola i szybka kontra… ale podanie niedokładne.", "Rzut z autu, piłka szybko wraca do środka.",
   "Przepychanki przy linii bocznej, sędzia uspokaja.", "Bramkarz wznawia grę długim wykopem.", "Pojedynki główkowe w środku pola — twardo, ale czysto.",
   "Akcja skrzydłem, dośrodkowanie wybite.", "Piłka w aucie — trochę oddechu dla obu stron.", "Rozegranie krótkie, cierpliwe.", "Wślizg i odbiór — czysto zagrane.",
-];
+"Gra przenosi się pod pole karne.", "Krótki rozegrany rzut wolny — nic z tego nie wynika.", "Obrońcy wymieniają piłkę między sobą.", "Próba prostopadłego podania — przechwyt.", "Dośrodkowanie z prawej strony, piłka mija wszystkich.", "Szybka wymiana podań na jeden kontakt.", "Zawodnik leży po starciu, ale już wstaje.", "Piłka odbija się od nogi i wychodzi na rzut rożny.", "Trener z ławki macha rękami — chce szybszej gry.", "Kapitan uspokaja kolegów."];
 export const PRESJA: Pula = ["Wyraźna przewaga {drD} w ostatnich minutach.", "Napór {drD} — rywale nie mogą wyjść z własnej połowy.", "Fala za falą — ataki {drD}.", "Coraz śmielsze ataki {drD}.", "{dr} zdecydowanie przy piłce.", "Teraz inicjatywa po stronie {drD}."];
 export const POGODA: Record<string, Pula> = {
   deszcz: ["Deszcz zacina, murawa coraz bardziej śliska.", "Piłka nabiera prędkości na mokrej trawie.", "Zawodnicy ślizgają się przy każdym zwodzie.", "Kałuże przy linii bocznej, piłka staje w miejscu."],
@@ -274,11 +275,11 @@ export const FREKWENCJA: Record<string, Pula> = {
 export const DERBY: Pula = ["Derby to derby — tabela się nie liczy.", "W derbach każdy pojedynek jest na noże.", "Atmosfera derbów — gęsta jak smoła.", "Derby! Tu się gra o honor, nie tylko o punkty.", "W takich meczach nogi same niosą."];
 
 export const EKSPERT_WYP: Record<string, Pula> = {
-  taktyk: ["{dr} — linia obrony wysoko, a za plecami za dużo miejsca.", "Brakuje mi zawodnika między liniami.", "Boczni obrońcy za rzadko podłączają się do ataku.", "Pressing jest, ale bez asekuracji.", "Środek pola to dziś klucz do tego meczu.", "Zwróćmy uwagę na odległości między formacjami — za duże.", "Druga piłka — kto ją wygrywa, ten rządzi."],
-  zrzeda: ["Dużo biegania, mało grania.", "Nikt nie chce wziąć gry na siebie.", "Podanie do tyłu, podanie w bok… nuda.", "Kiedyś to się grało do przodu!", "Ja za to bym biletów nie kupił.", "Ile można dośrodkowywać na aferę?", "Gdzie jest odwaga w tej drużynie?"],
-  luzak: ["Mecz się rozkręca, czuję to.", "Kibice chcą gola, ja też.", "Nie narzekam, oglądam z przyjemnością.", "Fajnie się to ogląda, mimo wszystko.", "Takie mecze lubię — otwarte, z jajem.", "Spokojnie, gole przyjdą."],
-  byly_napastnik: ["Napastnicy są odcięci od podań.", "Trzeba częściej uderzać, bramkarz nie jest z gumy.", "Napastnik musi dostać piłkę w polu karnym, a nie na trzydziestym metrze.", "Brakuje ruchu bez piłki z przodu.", "Jedna dobra piłka i będzie gol — ja to czuję."],
-  byly_bramkarz: ["Bramkarze na razie mają spokojny mecz.", "Zwracam uwagę na grę nogami bramkarza — bardzo pewna.", "Przy tej pogodzie bramkarz musi uważać na odbicia.", "Komunikacja bramkarza z obrońcami — tu jest problem.", "Bramkarz musi krzyczeć, ustawiać mur, rządzić polem karnym."],
+  taktyk: ["{dr} — linia obrony wysoko, a za plecami za dużo miejsca.", "Brakuje mi zawodnika między liniami.", "Boczni obrońcy za rzadko podłączają się do ataku.", "Pressing jest, ale bez asekuracji.", "Środek pola to dziś klucz do tego meczu.", "Zwróćmy uwagę na odległości między formacjami — za duże.", "Druga piłka — kto ją wygrywa, ten rządzi.", "Za mało ruchu bez piłki w środku.", "Skrzydłowi za szeroko, brakuje łącznika.", "Widać plan na stałe fragmenty — i dobrze.", "Szybkie przejście do ataku to ich największa broń.", "Obrona za płasko, nikt nie asekuruje.", "Rotacja pozycji w ataku — ciekawe rozwiązanie.", "Gra przez środek nie przechodzi, trzeba szukać boków."],
+  zrzeda: ["Dużo biegania, mało grania.", "Nikt nie chce wziąć gry na siebie.", "Podanie do tyłu, podanie w bok… nuda.", "Kiedyś to się grało do przodu!", "Ja za to bym biletów nie kupił.", "Ile można dośrodkowywać na aferę?", "Gdzie jest odwaga w tej drużynie?", "Kto ich uczył tak podawać?", "Długa piłka i módl się — to nie jest plan.", "Za dużo gadania z sędzią, za mało grania.", "Ten środek pola stoi jak słupy.", "Jak tak dalej pójdzie, zasnę.", "Kondycja? Jakiej kondycji?", "Ja bym im wszystkim kazał biegać po meczu."],
+  luzak: ["Mecz się rozkręca, czuję to.", "Kibice chcą gola, ja też.", "Nie narzekam, oglądam z przyjemnością.", "Fajnie się to ogląda, mimo wszystko.", "Takie mecze lubię — otwarte, z jajem.", "Spokojnie, gole przyjdą.", "Fajna atmosfera, aż chce się grać.", "Chłopaki się starają, to widać.", "Uśmiech na twarzy, piłka przy nodze — tak ma być.", "Ja bym tu chętnie wszedł na dziesięć minut.", "Mecz dla koneserów, ale ja jestem koneserem.", "Każdy kibic znajdzie tu coś dla siebie."],
+  byly_napastnik: ["Napastnicy są odcięci od podań.", "Trzeba częściej uderzać, bramkarz nie jest z gumy.", "Napastnik musi dostać piłkę w polu karnym, a nie na trzydziestym metrze.", "Brakuje ruchu bez piłki z przodu.", "Jedna dobra piłka i będzie gol — ja to czuję.", "Napastnik musi być egoistą, a tu za dużo podawania.", "Trzeba wbiegać na bliższy słupek, tam padają gole.", "Za mało dośrodkowań na głowę.", "Napastnik bez piłki to jak samochód bez paliwa.", "Ja bym spróbował z dystansu, bramkarz stoi wysoko.", "Pierwsze tempo — tego dziś brakuje."],
+  byly_bramkarz: ["Bramkarze na razie mają spokojny mecz.", "Zwracam uwagę na grę nogami bramkarza — bardzo pewna.", "Przy tej pogodzie bramkarz musi uważać na odbicia.", "Komunikacja bramkarza z obrońcami — tu jest problem.", "Bramkarz musi krzyczeć, ustawiać mur, rządzić polem karnym.", "Bramkarz dobrze skraca kąt, widać szkołę.", "Przy dośrodkowaniach bramkarz musi wychodzić odważniej.", "Wznowienia od bramki — za długie, za przewidywalne.", "Bramkarz to też pierwszy rozgrywający.", "Na takim boisku piłka po koźle potrafi zaskoczyć.", "Dobrze, że bramkarz się rozgrzał porządnie przed meczem."],
 };
 
 export const TEKST_WYP: Pula = [
@@ -335,3 +336,19 @@ export const SZWAGIER_A: Pula = [
 export const GRA2: Pula = [
   "", "", "", "Tempo spada.", "Bez większego zagrożenia.", "Kibice domagają się więcej.", "Na razie bez konkretów.", "Wynik wciąż {wynik}.", "Gra się zagęszcza.", "Cierpliwość będzie dziś kluczem.",
 ];
+
+// ——————————————————————— Tekst i kibic: przerwa, druga połowa, koniec, obrony ———————————————————————
+export const TEKST_PRZERWA: Pula = ["⏸ Przerwa! {wynikP}.", "⏸ Do szatni przy wyniku {wynik}.", "⏸ Koniec pierwszej połowy: {wynikP}.", "⏸ Przerwa. Na tablicy {wynik}, wracamy za kwadrans!", "⏸ Pierwsza połowa za nami — {wynikP}.", "⏸ Gwizdek na przerwę. {wynik}!"];
+export const TEKST_DRUGA: Pula = ["▶️ Druga połowa rozpoczęta!", "▶️ Gramy dalej — druga połowa!", "▶️ Wracamy! Startuje druga część meczu.", "▶️ Druga połowa w toku, trzymajcie kciuki!", "▶️ Piłka w grze — druga odsłona."];
+export const TEKST_KONIEC: Pula = ["🏁 KONIEC! {wynikP}. Dzięki, że byliście z nami!", "🏁 Po meczu: {wynikP}. Dziękujemy za doping!", "🏁 Sędzia kończy mecz — {wynikP}.", "🏁 Koniec spotkania! {wynikP}. Do zobaczenia za tydzień!", "🏁 {wynikP} — to już koniec. Dzięki za śledzenie relacji!"];
+export const KIBIC_PRZERWA: Pula = ["Przerwa, {wynik}. Idę po herbatę, zaraz wracam.", "Przerwa! {wynik}. Bateria do ładowania, wracam za chwilę.", "Do szatni, {wynik}. Kolejka do bufetu już się ustawia.", "Przerwa, {wynik}. Trener coś tam tłumaczy przy ławce.", "No to przerwa. {wynik}, kto by pomyślał."];
+export const KIBIC_DRUGA: Pula = ["Dobra, wracamy, druga połowa!", "Jesteśmy z powrotem, gramy drugą połowę.", "Druga połowa, kamera włączona!", "Wróciłem, herbata wypita, gramy!", "No to lecimy z drugą połową."];
+export const KIBIC_KONIEC: Pula = ["Koniec! {wynikP}. Dzięki za oglądanie, bateria zaraz padnie!", "Po meczu, {wynikP}. Do zobaczenia za tydzień!", "Sędzia gwiżdże koniec — {wynikP}. Narka!", "Koniec, {wynikP}. Idę uścisnąć chłopakom ręce.", "I po wszystkim: {wynikP}. Dzięki, że byliście!"];
+export const KIBIC_OBRONA: Pula = ["Uuu, blisko! Bramkarz wyciągnął.", "Ale strzał! Obronił, cholercia.", "Bramkarz {br} dziś w formie.", "Jeszcze trochę i by wpadło!", "Bramkarz złapał, jakby to nic.", "Ojej, obronione w ostatniej chwili!", "Strzał prosto w bramkarza, szkoda.", "{br} rzucił się jak kot!"];
+export const TEKST_OBRONA: Pula = ["🧤 Groźny strzał, {br} broni.", "Blisko! {br} na posterunku.", "Strzał {zawD}, bramkarz czujny.", "🧤 Świetna parada {brD}!", "Uderzenie z dystansu — {br} pewnie łapie.", "🧤 {br} wybija na róg.", "Groźnie pod bramką, ale {br} górą."];
+
+export const KIBIC_KARNY: Pula = ["Karny! Sędzia pokazał na wapno!", "Jedenastka! No to teraz nerwy.", "Karny dla {drD}! Ktoś się przewrócił w szesnastce.", "Sędzia gwiżdże karnego, ludzie się kłócą przy barierce.", "Wapno! Kto będzie strzelał?"];
+export const TEKST_KARNY: Pula = ["❗ Rzut karny dla {drD}!", "❗ Jedenastka dla {drD}!", "❗ Sędzia dyktuje karnego — dla {drD}.", "❗ Karny! Faul w polu karnym."];
+export const KIBIC_ZOLTA: Pula = ["Żółtko dla {zawD}.", "{zaw} z kartką, sędzia się rozkręca.", "Kartka dla {zawD}, no ale faul był.", "Sędzia wyciąga żółtą — {zaw}.", "{zaw} dostaje żółtą, ludzie gwiżdżą.", "Kartonik dla {zawD}, spokojnie chłopie."];
+export const KIBIC_CZERWONA: Pula = ["Czerwona! {zaw} do domu!", "Wyleciał {zaw}! Gramy dziesięciu na jedenastu.", "No i {zaw} wyleciał, sędzia bez litości.", "Czerwień! {zaw} schodzi, a ludzie się wydzierają.", "{zaw} z czerwoną, no to teraz będzie ciężko."];
+export const KIBIC_ZMIANA: Pula = ["Zmiana, wchodzi {we}.", "{sch} schodzi, wchodzi {we}, zobaczymy.", "O, {we} się rozgrzewał i wchodzi.", "Trener zmienia — {we} za {schD}.", "{we} na boisko, {sch} na ławkę.", "Wchodzi {we}, młody, szybki, zobaczymy."];

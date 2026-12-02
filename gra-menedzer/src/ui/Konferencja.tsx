@@ -18,7 +18,8 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const [nrOdp, setNrOdp] = useState(0);
   const [glos, setGlos] = useState(glosWlaczony());
   // dziennikarz zadaje pytanie na głos
-  useEffect(() => { if (k) mow(`${k.media ? k.media + ". " : ""}${k.pytanie}`, "dziennikarz", { przerwij: true, kto: `${k.media ?? "media"}-${k.nr ?? 0}` }); }, [k?.pytanie]);
+  // dziennikarz zadaje pytanie swoim głosem (stały dla osoby; dopytanie — szybciej, z naciskiem)
+  useEffect(() => { if (k) mow(k.pytanie, "dziennikarz", { przerwij: true, kto: k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : `${k.media ?? "media"}-${k.nr ?? 0}`, plec: k.dziennikarz?.plec, intonacja: k.dopytanieNr ? { ton: 0.04, tempo: 0.08 } : undefined }); }, [k?.pytanie]);
   useEffect(() => () => zamilknij(), []);
   const mojKlub = s.kluby[s.mojKlub];
   const liga = s.ligi[mojKlub.poziom - 1];
@@ -52,7 +53,8 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                 </Text>
                 {k.ile ? <Text style={st.maly}>pytanie {k.nr}/{k.ile}</Text> : null}
               </View>
-              <Text style={[st.maly, { marginTop: 4 }]}>{k.media ? `${k.media} · ` : ""}{k.kontekst}</Text>
+              <Text style={[st.maly, { marginTop: 4 }]}>{k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko} (${k.dziennikarz.redakcja})` : k.media ?? ""} · {k.kontekst}{k.dopytanieNr ? " · 🔁 dopytuje" : ""}</Text>
+              {k.naglowki?.length ? <Text style={[st.maly, { marginTop: 2, fontStyle: "italic", color: K.szary }]}>📰 {k.naglowki[k.naglowki.length - 1]}</Text> : null}
               <View style={{ marginTop: 10, backgroundColor: K.karta2, borderRadius: 12, padding: 12, borderLeftWidth: 3, borderLeftColor: K.niebieski, ...web({ backgroundImage: "linear-gradient(90deg, rgba(90,169,255,0.18) 0%, rgba(255,255,255,0.02) 60%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.3)" }) }}>
                 <Text style={[st.tekst, { fontSize: 16.5, fontWeight: "800", lineHeight: 22 }]}>„{k.pytanie}”</Text>
               </View>
@@ -66,6 +68,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                     <Efekt et="Kibice" v={o.kibice} />
                     <Efekt et="Motywacja na mecz" v={o.motywacja} />
                     {o.zawodnik ? <Efekt et={s.zawodnicy[o.zawodnik.id]?.nazwisko ?? "Zawodnik"} v={o.zawodnik.morale} /> : null}
+                    {o.unik ? <Text style={[st.maly, { color: K.szary, marginRight: 10 }]}>🫥 wymijająco</Text> : null}
                   </View>
                 </Pressable>
               ))}

@@ -3,7 +3,7 @@
 // i podniesiona wysokość przy krzyku. Ten sam silnik śpiewa przyśpiewki trybun (chór: wiele głosów, każdy z własnym
 // rozstrojeniem i spóźnieniem, plus „masa” — dziesiątki źródeł przez wspólny trakt). Wejście: dowolny polski tekst
 // (np. nazwisko zawodnika czy nazwa klubu), więc okrzyków jest tyle, ile słów.
-import { Bq, Formant, Glosnia, Jb, Los, zakres } from "./dsp";
+import { Bq, Formant, Glosnia, Jb, Los, Praca, wykonaj, zakres } from "./dsp";
 import type { Glos } from "./profil";
 
 type Rodzaj = "V" | "N" | "L" | "R" | "J" | "F" | "Z" | "P" | "B" | "C" | "H";
@@ -98,7 +98,8 @@ export interface OpcjeMowy {
 interface Seg { dur: number; av: number; an: number; szum: "brak" | "asp" | "s" | "sz" | "ś" | "f" | "h" | "wyb"; wybF?: number; F: [number, number, number, number]; tryl?: boolean; f0Mn: number; nuta?: number }
 
 /** Synteza okrzyku/frazy — zwraca mono. */
-export function powiedz(tekst: string, o: OpcjeMowy): Float32Array {
+export const powiedz = (tekst: string, o: OpcjeMowy) => wykonaj(powiedzP(tekst, o));
+export function* powiedzP(tekst: string, o: OpcjeMowy): Praca<Float32Array> {
   const sr = o.sr, los = o.los, gl = o.glos, W = zakres(o.wysilek, 0, 1), tempo = o.tempo ?? 1;
   const syl = sylaby(fonemy(tekst));
   const akc = o.akcent ?? Math.max(0, syl.length - 2);
@@ -176,6 +177,7 @@ export function powiedz(tekst: string, o: OpcjeMowy): Float32Array {
   const vib = new Jb(sr, 6); let fazaV = los.f();
   smF0.p(f0Baza); for (let r = 0; r < 4; r++) { for (let k = 0; k < 2000; k++) sm[r].p(seg.F[r]); }
   for (let i = 0; i < n; i++) {
+    if ((i & 4095) === 4095) yield;
     const t = i / sr;
     while (seg && tSeg + seg.dur <= t && si < segs.length - 1) { tSeg += seg.dur; si++; seg = segs[si]; }
     const poKoncu = t > tSeg + seg.dur && si >= segs.length - 1;

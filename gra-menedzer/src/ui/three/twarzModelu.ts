@@ -41,21 +41,55 @@ uniform vec3 uWlosyT; uniform float uSiwT;
 uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
 uniform vec3 uOkoT;
+uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
+uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka włosów (cała w kolorze włosów)
 varying vec3 vTw;
 float h13t(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float szumT(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h13t(i), h13t(i + vec3(1,0,0)), f.x), mix(h13t(i + vec3(0,1,0)), h13t(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(h13t(i + vec3(0,0,1)), h13t(i + vec3(1,0,1)), f.x), mix(h13t(i + vec3(0,1,1)), h13t(i + vec3(1,1,1)), f.x), f.y), f.z); }
+// linia włosów (kąt elewacji w funkcji azymutu) — ta sama co w portrecie 3D (twarz3d.ts, FS_SKORA)
+float liniaT(float az){
+  float a = degrees(az); float h;
+  if (a < 25.0) h = mix(29.0, 28.0, a / 25.0); else if (a < 45.0) h = mix(28.0, 23.0, (a - 25.0) / 20.0);
+  else if (a < 58.0) h = mix(23.0, 12.0, (a - 45.0) / 13.0); else if (a < 66.0) h = mix(12.0, -8.0, (a - 58.0) / 8.0);
+  else if (a < 72.0) h = mix(-8.0, -26.0, (a - 66.0) / 6.0); else if (a < 110.0) h = mix(-26.0, -24.0, (a - 72.0) / 38.0);
+  else if (a < 150.0) h = mix(-24.0, -40.0, (a - 110.0) / 40.0); else h = mix(-40.0, -46.0, (a - 150.0) / 30.0);
+  float przod = 1.0 - smoothstep(40.0, 75.0, a);
+  return radians(h) + uLinT.x * przod + uLinT.y * 0.26 * exp(-pow((a - 40.0) / 16.0, 2.0)) + uLinT.y * 0.05 * przod;
+}
 vec3 twarzKolor(vec3 alb){
   vec3 p = vTw; float ax = abs(p.x);
-  if (p.y < -0.2 || p.y > 0.15 || ax > 0.11) return alb;
+  if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
   vec3 kW = mix(uWlosyT * uWlosyT, vec3(0.3), uSiwT);
+  // włosy na głowie: malowane na skórze i na „czapce” włosów — gładka linia włosów, zakola, łysina, siwienie od skroni
+  if (uLinT.w > 0.5) {
+    vec3 q = p - vec3(0.0, 0.012, -0.072); float r = length(q);
+    float el = asin(clamp(q.y / r, -1.0, 1.0)), az = abs(atan(q.x, q.z));
+    float nW = szumT(p * 150.0) * 0.6 + szumT(p * 420.0) * 0.4;
+    float pole = el - liniaT(az) + (nW - 0.5) * 0.035;
+    float wl = smoothstep(-0.012, 0.012, pole);
+    wl *= smoothstep(1.0, 1.35, length(vec3((ax - 0.0753) / 0.017, (p.y + 0.0192) / 0.032, (p.z + 0.0801) / 0.024))); // uszy
+    if (uLinT.z > 0.0) { float d = acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)); wl *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, d + (nW - 0.5) * 0.12); }
+    wl *= smoothstep(-0.11, -0.085, p.y);
+    float bok = smoothstep(50.0, 75.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.4, el));
+    float gestW = mix(uFrT.z, uFrT.w * mix(0.55, 1.0, smoothstep(-0.45, 0.15, el)), bok);
+    if (uFrT.x > 2.5 && uFrT.x < 3.5) gestW *= 0.28; // ogolona: tylko cień włosów
+    float krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
+    float pokrycie = wl * mix(1.0, (0.6 + 0.4 * szumT(p * 450.0)) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
+    if (uLinT.w > 1.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach
+    float siw = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0);
+    vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
+    kG *= 0.7 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie);
+    kG *= mix(0.75, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
+    alb = mix(alb, kG, pokrycie);
+  }
   // brwi
   float u = (ax - 0.0075 - uBrwiT.w) / 0.046;
   float yb = 0.0165 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4);
-  float gr = (0.0034 + 0.0026 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
-  float br = smoothstep(gr * 1.2, gr * 0.3, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * step(-0.02, p.z);
-  alb = mix(alb, kW * 0.8, br * 0.7);
+  float gr = (0.0029 + 0.0022 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
+  float br = smoothstep(gr * 1.15, gr * 0.25, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * step(-0.02, p.z);
+  alb = mix(alb, mix(uWlosyT * uWlosyT * 0.75, vec3(0.3), uSiwT * 0.45), br * 0.6); // brwi w kolorze włosów (jak portret)
   // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, cień powieki)
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
   float bial = smoothstep(1.0, 0.8, length(qo / vec2(0.0128, 0.0058))) * step(0.0, p.z + 0.01);
@@ -63,7 +97,7 @@ vec3 twarzKolor(vec3 alb){
   float zr = smoothstep(0.0026, 0.0019, length(qo));
   vec3 oko = mix(vec3(0.62, 0.58, 0.54), uOkoT * uOkoT * 0.8, tecz); oko = mix(oko, vec3(0.02), zr);
   oko *= 1.0 - smoothstep(-0.001, 0.0055, qo.y) * 0.5;
-  float linia = smoothstep(0.0, 0.0012, abs(length(qo / vec2(0.0128, 0.0058)) - 1.0)); alb *= mix(0.55, 1.0, linia * 0.5 + 0.5 * (1.0 - step(0.0, qo.y))); // linia rzęs nad okiem
+  float linia = smoothstep(0.0, 0.0012, abs(length(qo / vec2(0.0128, 0.0058)) - 1.0)); alb *= mix(0.7, 1.0, linia * 0.5 + 0.5 * (1.0 - step(0.0, qo.y))); // linia rzęs nad okiem
   alb = mix(alb, oko, bial);
   // zarost
   float zs = uZarT.x;
@@ -82,9 +116,10 @@ vec3 twarzKolor(vec3 alb){
 }
 `;
 
-function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy): THREE.Material {
+function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1): THREE.Material {
   const mat = m.clone() as THREE.MeshStandardMaterial;
   const uni = {
+    uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) },
     uWlosyT: { value: new THREE.Color(p.wlosy[0], p.wlosy[1], p.wlosy[2]) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
     uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uTwT: { value: DOPAS_T.clone() },
@@ -94,7 +129,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy): THREE.Materia
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS;");
     sh.fragmentShader = GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);");
   };
-  mat.customProgramCacheKey = () => "twarzModelu1";
+  mat.customProgramCacheKey = () => "twarzModelu2";
   mat.userData.twarz = uni;
   return mat;
 }
@@ -129,7 +164,6 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // materiał skóry ma teksturę MakeHuman (twarz ≈ BAZA_TWARZY) — kolor materiału jest MNOŻNIKIEM tekstury, nie kolorem skóry
   // (wcześniej kolor skóry × tekstura = skóra ciemna i pomarańczowo-czerwona, inna niż na portrecie)
   const skoraKol = mnoznikSkory(p);
-  const wl = kolorWlosow3D(p);
   const lysy = lysyModel(p);
   // część rozpoznawana po userData.czesc (pilkarzModel.ts — materiały są tam podmieniane, nazwy z glb giną)
   const czesc = (m: THREE.Mesh) => (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
@@ -142,14 +176,15 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   }
   // pozostałe części w materiale skóry (dłonie, przedramiona, nogi przy opuszczonych getrach) — ta sama karnacja
   root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m === skoraM) return; const c = czesc(m); if (c === "Dlonie" || c === "Przedramie") { const mm = m.material as THREE.MeshStandardMaterial; if (mm.map && "color" in mm) mm.color.copy(skoraKol); } });
+  // „czapka” włosów modelu: ta sama farba co na skórze (linia włosów, zakola, łysina, siwienie) — bez poszarpanej krawędzi siatki.
+  // Krótkie fryzury i łysi: czapka przy czaszce, włosy malowane wg linii włosów; dłuższe (objętość): czapka cała we włosach.
+  const objetosc = !lysy && [2, 4, 5, 6, 7].includes(p.fryzura % 10) && p.lysina < 0.3;
   for (const m of glowy) {
     if (m === skoraM || czesc(m) !== "Wlosy") continue;
-    if (lysy && matSkory) { m.material = matSkory; continue; } // czaszka modelu jest pod włosami — „łysa” fryzura to włosy w kolorze skóry
-    // krótko przy skórze (maszynka, zakola): przez włosy prześwituje skóra — kolor między skórą a włosami, jak na portrecie
-    const src = m.material as THREE.MeshStandardMaterial;
-    const nm = (src.map ? new (src.constructor as typeof THREE.MeshStandardMaterial)() : src.clone()) as THREE.MeshStandardMaterial; nm.color.copy(wl); if ("roughness" in nm) { nm.roughness = 0.85; nm.metalness = 0; }
-    const przez = p.fryzura === 1 ? 0.45 : p.dlugosc < 0.8 ? 0.3 : p.gestosc < 0.7 ? 0.2 : 0;
-    if (przez > 0) nm.color.lerp(kolorSkory3D(p), przez);
+    const src = (matSkory ?? m.material) as THREE.MeshStandardMaterial;
+    const baza = src.clone() as THREE.MeshStandardMaterial; baza.map = null; baza.onBeforeCompile = () => undefined; // bez tekstury skóry (UV czapki są inne)
+    const nm = przygotujMaterial(baza, p, objetosc ? 2 : 1) as THREE.MeshStandardMaterial; baza.dispose();
+    nm.color.copy(kolorSkory3D(p)); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
     nowe.push(nm); m.material = nm;
   }
   // morfy tożsamości
@@ -159,7 +194,8 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     for (const m of glowy) { const d = m.morphTargetDictionary!, inf = m.morphTargetInfluences!; for (const [k, v] of Object.entries(w)) { const i = d[k]; if (i != null) inf[i] = v; } }
   };
   baza.grzywka = 0; // morf „grzywka” (podniesienie włosów) — po naprawie modelu niepotrzebny
-  baza.lysy = lysy ? 1 : p.fryzura === 1 ? 0.6 : p.dlugosc < 1.2 ? 0.3 : 0; // skorupa włosów przy czaszce (łysi, krótko ostrzyżeni)
+  // skorupa włosów przy czaszce: łysi, ogoleni i krótko ostrzyżeni; objętość tylko dla dłuższych fryzur (jak grubość włosów portretu)
+  baza.lysy = lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.6 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0, 0.45 - p.dlugosc * 0.15) : 0;
   ustaw(baza);
   // mimika w czasie
   let cel = morfyMimiki(p.mimika, emocja ?? {}), akt: Record<string, number> = { ...cel }, tempo = 6;

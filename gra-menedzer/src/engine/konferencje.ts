@@ -1,23 +1,23 @@
 // Konferencje prasowe — PRZEDMECZOWE i POMECZOWE, po 3–4 pytania zależne od sytuacji.
 // Odpowiedzi wpływają na: morale całej szatni, morale konkretnego zawodnika, zaufanie zarządu i kibiców,
 // motywację przed najbliższym meczem (±) oraz nagłówki prasy.
+// Treść pytań, dziennikarze (fikcyjne redakcje), nagłówki i dopytania: generatorRozmow/konferencja.ts.
 import { jestDerby } from "./derby";
-import { mediaRegionu } from "./region";
 import { szansa, tasuj, wybierz } from "./losuj";
+import { pytanieWyniku, ubierzKonferencje, type Dziennikarz, type PytanieKonfG } from "./generatorRozmow/konferencja";
 import { tabelaLigi } from "./swiat";
 import type { StanGry, Wynik } from "./types";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla } from "./jezyki";
 
-export interface OpcjaKonf { tekst: string; morale: number; zarzad: number; kibice?: number; motywacja?: number; zawodnik?: { id: string; morale: number }; odzew: string }
-export interface PytanieKonf { kontekst: string; pytanie: string; opcje: OpcjaKonf[] }
+export interface OpcjaKonf { tekst: string; morale: number; zarzad: number; kibice?: number; motywacja?: number; zawodnik?: { id: string; morale: number }; odzew: string; naglowek?: string; unik?: boolean; dopytanie?: PytanieKonf }
+export interface PytanieKonf { kontekst: string; pytanie: string; opcje: OpcjaKonf[]; dziennikarz?: Dziennikarz; dopytanieNr?: number }
 
-/** Media na konferencji: szczebel centralny — media ogólnopolskie; IV liga i niżej — prawdziwe media regionu (dziennik, radio, TVP3, portal). */
-function mediaKonferencji(s: StanGry): string {
-  const p = s.kluby[s.mojKlub]?.poziom ?? 1;
-  if (p >= 4) { const m = mediaRegionu(s); return wybierz(p >= 7 ? [m.gazeta, m.portal, m.radio] : [m.gazeta, m.radio, m.tv, m.portal]); }
-  return wybierz(MEDIA);
+/** Pakiet konferencji po „ubraniu” przez generator: redakcja = redakcja pierwszego pytającego (tylko fikcyjne tytuły). */
+function pakiet(s: StanGry, typ: "przed" | "po", pyt: PytanieKonf[], d: { rywalId?: string } = {}): { media: string; pytania: PytanieKonf[] } {
+  let pytania = pyt;
+  try { pytania = ubierzKonferencje(s, typ, pyt as PytanieKonfG[], d) as PytanieKonf[]; } catch (e) { console.warn("Generator konferencji — pomijam", e); }
+  return { media: pytania[0]?.dziennikarz?.redakcja ?? "prasa", pytania };
 }
-const MEDIA = ["Przegląd Sportowy", "Sport.pl", "lokalna gazeta", "Radio Region", "portal Łączy Nas Piłka", "TV Sport", "Weszło", "Meczyki.pl", "kanał kibiców na YouTube"];
 
 /** Konferencja PRZED meczem gracza (nie zawsze — częściej przed derbami, hitami i w kryzysie). */
 export function konferencjaPrzed(s: StanGry, rywalId: string, puchar: boolean): { media: string; pytania: PytanieKonf[] } | null {
@@ -87,12 +87,14 @@ export function konferencjaPrzed(s: StanGry, rywalId: string, puchar: boolean): 
       { tekst: "Niech mówią — my gramy swoje.", morale: 2, zarzad: 0, motywacja: 0.01, odzew: "Pewność siebie udzieliła się szatni." },
       { tekst: "Zobaczymy, czy będzie taki pewny po meczu.", morale: 2, zarzad: -1, kibice: 2, motywacja: 0.02, odzew: "Wojna słowna! Media mają nagłówek." } ] },
   ] as PytanieKonf[]));
-  return { media: mediaKonferencji(s), pytania: tasuj(pyt).slice(0, 4) };
+  return pakiet(s, "przed", tasuj(pyt).slice(0, 4), { rywalId });
 }
 
 /** Pytania POMECZOWE: wynik (z puli szablonów) + sędzia + zawodnik meczu / najsłabszy + kibice. */
-export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, pytanieWyniku: PytanieKonf): { media: string; pytania: PytanieKonf[] } {
-  const pyt: PytanieKonf[] = [pytanieWyniku];
+export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, pytanieWynikuSzablon: PytanieKonf): { media: string; pytania: PytanieKonf[] } {
+  let wynikP = pytanieWynikuSzablon;
+  if (szansa(0.55)) { try { const rywalId = w.dom === s.mojKlub ? w.gosc : w.dom; const g = pytanieWyniku(s, moje, ich, !!jestDerby(s, w.dom, w.gosc), rywalId); if (g && g.opcje.length >= 2) wynikP = g as PytanieKonf; } catch { /* zostaje szablon */ } }
+  const pyt: PytanieKonf[] = [wynikP];
   const ryw = s.kluby[w.dom === s.mojKlub ? w.gosc : w.dom];
   const czerwMoje = (w.zdarzenia ?? []).filter((e) => e.typ === "czerwona" && e.klubId === s.mojKlub).length;
   const czerwIch = (w.zdarzenia ?? []).filter((e) => e.typ === "czerwona" && e.klubId !== s.mojKlub).length;
@@ -127,5 +129,5 @@ export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, p
       { tekst: "Regeneracja i pełna koncentracja na następnym rywalu.", morale: 1, zarzad: 1, motywacja: 0.01, odzew: "Profesjonalizm." },
       { tekst: "Najpierw chwila radości / oddechu — potem praca.", morale: 2, zarzad: 0, odzew: "Szatnia złapała oddech." } ] },
   ] as PytanieKonf[]));
-  return { media: mediaKonferencji(s), pytania: pyt.slice(0, 4) };
+  return pakiet(s, "po", pyt.slice(0, 4), { rywalId: w.dom === s.mojKlub ? w.gosc : w.dom });
 }

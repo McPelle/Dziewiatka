@@ -30,6 +30,7 @@ import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki }
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
+import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { nrZespolu, powolaniaAI, zespolyKlubu } from "./rezerwy";
@@ -420,6 +421,7 @@ export function przygotujKolejke(s: StanGry) {
   if (s.powolaniKlubowi?.length) { s.taktyka.sklad = s.taktyka.sklad.filter((id) => !s.powolaniKlubowi!.includes(id)); s.powolaniKlubowi = []; }
   sprawdzPropozycjeTrenera(s);
   if (s.mojKlub && !s.zwolniony) rozliczObietnice(s, (t) => wiadomosc(s, t));
+  if (s.mojKlub && !s.zwolniony) { try { tydzienRozmow(s, (t) => wiadomosc(s, t)); } catch (e) { console.warn("Generator rozmów — tydzień", e); } }
   konferencjaPrzedKolejka(s);
   s.niedostepni = {};
   const poziom = s.kluby[s.mojKlub].poziom;
@@ -700,16 +702,24 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
     if (o.kibice) s.zaufanieKibicow = Math.max(0, Math.min(100, (s.zaufanieKibicow ?? 60) + o.kibice));
     if (o.motywacja) s.motywacjaMeczu = Math.max(-0.05, Math.min(0.05, (s.motywacjaMeczu ?? 0) + o.motywacja));
     if (o.zawodnik && s.zawodnicy[o.zawodnik.id]) { const z = s.zawodnicy[o.zawodnik.id]; z.morale = Math.max(0, Math.min(100, z.morale + o.zawodnik.morale)); }
-    wiadomosc(s, `🎙 ${k.media ? k.media + ": " : ""}${o.odzew}`);
+    const red = k.dziennikarz?.redakcja ?? k.media;
+    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? `„${o.naglowek}” — ` : ""}${o.odzew}`);
   } else if (idx < 0 && k.typ) {
     s.zarzad = Math.max(0, s.zarzad - 1);
     wiadomosc(s, "🎙 Odmówiłeś odpowiedzi na pytania dziennikarzy — media niezadowolone, zarząd też (−1).");
     s.konferencja = undefined;
     return;
   }
-  const nast = k.kolejne?.[0];
-  if (nast && idx >= 0) s.konferencja = { ...nast, typ: k.typ, media: k.media, kolejne: k.kolejne!.slice(1), nr: (k.nr ?? 1) + 1, ile: k.ile };
-  else s.konferencja = undefined;
+  const naglowki = [...(k.naglowki ?? []), ...(o?.naglowek ? [o.naglowek] : [])];
+  // wymijająca odpowiedź → dziennikarz dopytuje (generator rozmów); dopytanie nie wydłuża licznika pytań
+  const nast = o?.dopytanie ?? k.kolejne?.[0];
+  const reszta = o?.dopytanie ? (k.kolejne ?? []) : (k.kolejne ?? []).slice(1);
+  if (nast && idx >= 0) s.konferencja = { ...nast, typ: k.typ, media: k.media, kolejne: reszta, nr: o?.dopytanie ? (k.nr ?? 1) : (k.nr ?? 1) + 1, ile: k.ile, naglowki };
+  else {
+    s.konferencja = undefined;
+    // najmocniejszy nagłówek trafia do prasy
+    if (naglowki.length) s.prasa = [{ sezon: s.sezon, kolejka: s.kolejka, gazeta: k.dziennikarz?.redakcja ?? k.media ?? "prasa", tytul: naglowki[naglowki.length - 1], lead: `Konferencja ${k.typ === "przed" ? "przedmeczowa" : "pomeczowa"}: ${naglowki.slice(0, -1).join(" · ") || "trener odpowiadał na pytania dziennikarzy."}`, ocena: 0 }, ...(s.prasa ?? [])].slice(0, 40);
+  }
 }
 
 // ——— Bankructwa / wycofania klubów (V liga → B klasa) ———

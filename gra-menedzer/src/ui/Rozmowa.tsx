@@ -1,101 +1,160 @@
+// Rozmowa — okno dialogowe generatora rozmów (engine/generatorRozmow): zawodnicy, sztab, prezes, agenci.
+// Każda kwestia ma emocję (mimika 3D, intonacja głosu, etykieta), mowę ciała (didaskalia), pauzy, przerwania;
+// rozmowa ma scenę (miejsce, kto zaczyna), wątki poboczne, eskalację i dopytania, a na końcu bilans skutków.
 import { useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { Rozmowa3D } from "./three/Rozmowa3D";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { mow, plecZImienia, zamilknij } from "./three/glos";
-import { OpcjaRozmowy, TematRozmowy, TON_ETYKIETA, tematyRozmowy, zastosujRozmowe } from "../engine/rozmowy";
+import { TON_ETYKIETA, type Ton } from "../engine/rozmowy";
 import type { StanGry, Zawodnik } from "../engine/types";
-import { tlumaczDla, jezykiTrenera, jezykZawodnika, NAZWA_JEZYKA, NAZWA_POZIOMU, PO_JEZYKU, polski, poziom, rozumienie, wypowiedz } from "../engine/jezyki";
+import { jezykiTrenera, jezykZawodnika, NAZWA_JEZYKA, NAZWA_POZIOMU, PO_JEZYKU, polski, poziom, tlumaczDla } from "../engine/jezyki";
+import { infoEmocji, odpowiedzWRozmowie, przerwijRozmowe, rozmowcaAgent, rozmowcaZawodnik, rozpocznijRozmowe, tematyDostepne, type Kwestia, type Rozmowca, type Sesja } from "../engine/generatorRozmow";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 
-export function Rozmowa({ s, z, widoczny, onClose, odswiez }: { s: StanGry; z: Zawodnik | undefined; widoczny: boolean; onClose: () => void; odswiez: () => void }) {
-  const [temat, setTemat] = useState<TematRozmowy | null>(null);
-  const [reakcja, setReakcja] = useState<string | null>(null);
-  const [wynik, setWynik] = useState<{ delta: number; uwaga?: string } | null>(null);
+const ROLA_TWARZY: Record<string, "zawodnik" | "sztab" | "prezes" | "dziennikarz" | "inna"> = { zawodnik: "zawodnik", prezes: "prezes", dziennikarz: "dziennikarz", agent: "inna" };
+const NAZWA_ROLI: Record<string, string> = { zawodnik: "zawodnik", asystent: "asystent trenera", bramkarzy: "trener bramkarzy", fizjo: "fizjoterapeuta", kondycja: "trener przygotowania", skaut: "skaut", analityk: "analityk", lekarz: "lekarz klubowy", kierownik: "kierownik drużyny", prezes: "prezes", agent: "agent", dziennikarz: "dziennikarz" };
 
+export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s: StanGry; z?: Zawodnik; rozmowca?: Rozmowca; cel?: Record<string, string>; widoczny: boolean; onClose: () => void; odswiez: () => void }) {
+  const [ses, setSes] = useState<Sesja | null>(null);
+  const [widoczne, setWidoczne] = useState<Kwestia[]>([]);
+  const [czeka, setCzeka] = useState(false);
   const [mowi, setMowi] = useState<"trener" | "zawodnik" | null>(null);
-  // timery odpowiedzi — czyszczone przy zamknięciu okna/odmontowaniu (zawodnik nie „mówi” po zamknięciu)
+  const [blad, setBlad] = useState<string | null>(null);
+  const [agent, setAgent] = useState<Rozmowca | null>(null);
   const timery = useRef<ReturnType<typeof setTimeout>[]>([]);
   const czysc = () => { timery.current.forEach(clearTimeout); timery.current = []; };
   useEffect(() => czysc, []);
-  useEffect(() => { if (!widoczny) { czysc(); setTemat(null); setReakcja(null); setWynik(null); zamilknij(); } }, [widoczny]);
-  // zawodnik zaczyna rozmowę na głos
-  useEffect(() => { if (temat && !reakcja) { setMowi("zawodnik"); const w = wypowiedz(s, z, temat.kwestia); mow(w.tekst, "zawodnik", { przerwij: true, kto: z ? z.imie + z.nazwisko : "zawodnik", plec: "M", jezyk: w.glos }); const t = setTimeout(() => setMowi(null), 3500); return () => clearTimeout(t); } }, [temat?.id]);
+  useEffect(() => { if (!widoczny) { czysc(); setSes(null); setWidoczne([]); setCzeka(false); setBlad(null); setAgent(null); zamilknij(); } }, [widoczny]);
 
-  if (!z) return null;
-  const tematy = tematyRozmowy(s, z);
+  const r: Rozmowca | undefined = agent ?? rozmowca ?? (z ? rozmowcaZawodnik(s, z) : undefined);
+  if (!r) return null;
+  const zz = r.z;
+  const celR = agent && z ? { zaw: z.id } : cel;
+  const trzyD = Platform.OS === "web" && grafika3D() && !!zz;
+  const plecTrenera = plecZImienia(s.trener);
 
-  const wybierzOpcje = (o: OpcjaRozmowy) => {
-    const r = zastosujRozmowe(s, z, o);
-    // cudzoziemiec bez polskiego: część słów trenera do niego nie dociera
-    const roz = rozumienie(s, z, s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean));
-    if (roz < 0.95 && r.delta) { const strata = Math.round(r.delta * (1 - roz)); z.morale = Math.max(0, Math.min(100, z.morale - strata)); r.delta -= strata; r.uwaga = `${r.uwaga ? r.uwaga + " · " : ""}${tlumaczDla(s, jezykZawodnika(z)) ? `tłumaczy ${tlumaczDla(s, jezykZawodnika(z))!.imie} ${tlumaczDla(s, jezykZawodnika(z))!.nazwisko}` : "zrozumiał tylko część"}`; }
-    setMowi("trener"); mow(o.tekst, "trener", { przerwij: true, kto: s.trener, plec: plecZImienia(s.trener) });
-    // odpowiedź zawodnika po wypowiedzi trenera — z emocją wynikającą z rozmowy
-    czysc();
-    timery.current.push(setTimeout(() => { setReakcja(r.reakcja); setWynik({ delta: r.delta, uwaga: r.uwaga }); setMowi("zawodnik"); { const w = wypowiedz(s, z, r.reakcja, { ton: r.delta >= 0 ? "plus" : "minus" }); mow(w.tekst, "zawodnik", { kto: z.imie + z.nazwisko, plec: "M", jezyk: w.glos }); } timery.current.push(setTimeout(() => setMowi(null), 3500)); }, Platform.OS === "web" && grafika3D() ? 1800 : 0));
-    odswiez();
+  /** Pokazuj kwestie po kolei — z pauzami i głosem (intonacja wg emocji). */
+  const odtworz = (lista: Kwestia[]) => {
+    czysc(); setCzeka(true);
+    let t = 0;
+    lista.forEach((k, i) => {
+      t += i === 0 ? 0 : Math.min(2600, (k.pauza ?? 400) + (lista[i - 1].kto === "narrator" ? 300 : Math.min(1800, lista[i - 1].tekst.length * 28)) * (trzyD ? 1 : 0.35));
+      timery.current.push(setTimeout(() => {
+        setWidoczne((w) => [...w, k]);
+        if (k.kto === "narrator") return;
+        const e = infoEmocji(k.emocja);
+        setMowi(k.kto === "trener" ? "trener" : "zawodnik");
+        if (k.kto === "trener") mow(k.tekst, "trener", { przerwij: true, kto: s.trener, plec: plecTrenera, intonacja: { ton: e.ton, tempo: e.tempo } });
+        else mow(k.tekst, "zawodnik", { przerwij: !!k.przerywa || i === 0, kto: r.imie + r.nazwisko, plec: r.plec, jezyk: k.glos, intonacja: { ton: e.ton, tempo: e.tempo } });
+      }, t));
+    });
+    timery.current.push(setTimeout(() => { setCzeka(false); setMowi(null); }, t + 900));
   };
-  const emocja = wynik ? Math.max(-1, Math.min(1, wynik.delta / 6)) : temat ? ((z.morale ?? 60) - 60) / 60 : 0;
 
-  const Dymek = ({ tekst, trenera }: { tekst: string; trenera?: boolean }) => (
-    <View style={[st.wiersz, { gap: 8, marginTop: 8, flexDirection: trenera ? "row-reverse" : "row" }]}>
-      {trenera ? <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={32} zdjecie={s.trenerZdjecie} jersey="#2b2f45"  rola="trener" dna={s.trenerDna} /> : <TwarzZawodnika s={s} z={z} rozmiar={32} />}
-      <View style={{ flex: 1, backgroundColor: trenera ? K.karta2 : "rgba(90,169,255,0.14)", borderRadius: 14, padding: 10, maxWidth: "85%", borderWidth: 1, borderColor: trenera ? akcentA(0.25) : "rgba(90,169,255,0.35)", ...(trenera ? { borderTopRightRadius: 4 } : { borderTopLeftRadius: 4 }), ...web({ backgroundImage: trenera ? "linear-gradient(180deg, #23344c 0%, #17263a 100%)" : "linear-gradient(180deg, rgba(90,169,255,0.28) 0%, rgba(40,80,140,0.22) 100%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
-        {(() => { if (trenera) return <Text style={st.tekst}>{tekst}</Text>; const w = wypowiedz(s, z, tekst, { ton: tekst === reakcja && wynik ? (wynik.delta >= 0 ? "plus" : "minus") : undefined }); return (<>
-          <Text style={st.tekst}>{w.tekst}</Text>
-          {w.tlumaczenie && <Text style={[st.maly, { fontStyle: "italic", marginTop: 3 }]}>↳ {w.poziom === "podstawy" ? "chodzi mu o to" : w.tlumaczNazwa ? `tłumaczy ${w.tlumaczNazwa}` : NAZWA_JEZYKA[w.jezyk]}: „{w.tlumaczenie}”</Text>}
-        </>); })()}
+  const start = (temat?: string, inicjatywa?: "npc" | "trener") => {
+    try {
+      const n = rozpocznijRozmowe(s, r, { temat, inicjatywa, cel: celR });
+      setSes(n); setWidoczne([]); setBlad(null); odtworz(n.wezel.kwestie); odswiez();
+    } catch (e) { setBlad("Nie ma teraz o czym rozmawiać."); }
+  };
+  const wybierz = (id: string) => {
+    if (!ses || czeka) return;
+    const nowe = odpowiedzWRozmowie(s, ses, id);
+    setSes({ ...ses }); odtworz(nowe); odswiez();
+  };
+  const zakoncz = () => { if (ses && !ses.zakonczona) { const n = przerwijRozmowe(ses); setSes({ ...ses }); odtworz(n); odswiez(); } else onClose(); };
+
+  const tematy = ses ? [] : tematyDostepne(s, r, celR);
+  const ost = [...widoczne].reverse().find((k) => k.kto === "npc");
+  const infoOst = infoEmocji(ost?.emocja);
+  const emocja = ost ? infoOst.walencja : ((zz?.morale ?? 60) - 60) / 60;
+
+  const Dymek = ({ k }: { k: Kwestia }) => {
+    if (k.kto === "narrator") return <Text style={[st.maly, { fontStyle: "italic", marginTop: 8, textAlign: "center", color: K.szary }]}>{k.tekst}</Text>;
+    const trenera = k.kto === "trener";
+    const e = infoEmocji(k.emocja);
+    return (
+      <View style={[st.wiersz, { gap: 8, marginTop: 8, flexDirection: trenera ? "row-reverse" : "row" }]}>
+        {trenera ? <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={32} zdjecie={s.trenerZdjecie} jersey="#2b2f45" rola="trener" dna={s.trenerDna} />
+          : zz ? <TwarzZawodnika s={s} z={zz} rozmiar={32} /> : <Twarz seed={r.klucz} rozmiar={32} dna={r.dna} rola={ROLA_TWARZY[r.rola] ?? "sztab"} nastroj={e.walencja} />}
+        <View style={{ flex: 1, backgroundColor: trenera ? K.karta2 : "rgba(90,169,255,0.14)", borderRadius: 14, padding: 10, maxWidth: "85%", borderWidth: 1, borderColor: trenera ? akcentA(0.25) : "rgba(90,169,255,0.35)", ...(trenera ? { borderTopRightRadius: 4 } : { borderTopLeftRadius: 4 }), ...web({ backgroundImage: trenera ? "linear-gradient(180deg, #23344c 0%, #17263a 100%)" : "linear-gradient(180deg, rgba(90,169,255,0.28) 0%, rgba(40,80,140,0.22) 100%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
+          {k.gest ? <Text style={[st.maly, { fontStyle: "italic", marginBottom: 3 }]}>({k.gest})</Text> : null}
+          <Text style={st.tekst}>{k.tekst}</Text>
+          {k.tlumaczenie ? <Text style={[st.maly, { fontStyle: "italic", marginTop: 3 }]}>↳ {k.tlumacz ? `tłumaczy ${k.tlumacz}` : "chodzi mu o to"}: „{k.tlumaczenie}”</Text> : null}
+          {!trenera && k.emocja !== "neutralna" ? <Text style={[st.maly, { marginTop: 3, opacity: 0.75 }]}>{e.ikona} {e.etykieta}</Text> : null}
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
 
+  const b = ses?.bilans;
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "88%" }]}>
+        <View style={[st.arkusz, { maxHeight: "90%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Rozmowa3D trenerDna={s.trenerDna} klub={s.kluby[s.mojKlub]} z={z} emocja={emocja} mowi={mowi} trofea={0} /></View>}
+            {trzyD && zz && <View style={{ marginBottom: 12 }}><Rozmowa3D trenerDna={s.trenerDna} klub={s.kluby[s.mojKlub]} z={zz} emocja={emocja} mowi={mowi} trofea={0} mina={ost ? infoOst.mina : undefined} /></View>}
             <View style={[st.wiersz, { gap: 12 }]}>
-              <TwarzZawodnika s={s} z={z} rozmiar={44} />
+              {zz ? <TwarzZawodnika s={s} z={zz} rozmiar={44} /> : <Twarz seed={r.klucz} rozmiar={44} dna={r.dna} rola={ROLA_TWARZY[r.rola] ?? "sztab"} nastroj={emocja} />}
               <View style={{ flex: 1 }}>
-                <Text style={st.tytul}>Rozmowa: {z.imie} {z.nazwisko}</Text>
-                <Text style={st.maly}>morale {Math.round(z.morale)}% · zaufanie do trenera {Math.round(z.relacja ?? 60)}%{z.prosiOTransfer ? " · chce odejść" : ""}{z.obietnica ? ` · 🤞 obietnica: ${z.obietnica.typ === "minuty" ? "minuty" : "kontrakt"}` : ""}</Text>
-                {polski(z) < 100 && <Text style={[st.maly, { color: K.niebieski }]}>🗣 {NAZWA_JEZYKA[jezykZawodnika(z)]} · polski {Math.round(polski(z))}% ({NAZWA_POZIOMU[poziom(polski(z))]}){polski(z) < 55 ? ((jezykiTrenera(s)[jezykZawodnika(z)] ?? 0) >= 30 ? ` · rozmawiasz z nim ${PO_JEZYKU[jezykZawodnika(z)]} (${Math.round(jezykiTrenera(s)[jezykZawodnika(z)] ?? 0)}%)` : tlumaczDla(s, jezykZawodnika(z)) ? ` · tłumaczy ${tlumaczDla(s, jezykZawodnika(z))!.imie} ${tlumaczDla(s, jezykZawodnika(z))!.nazwisko}` : (jezykiTrenera(s).en ?? 0) >= 40 ? " · rozmawiacie po angielsku" : " · bez tłumacza — dogadujecie się z trudem") : ""}</Text>}
+                <Text style={st.tytul}>Rozmowa: {r.imie} {r.nazwisko}</Text>
+                {zz ? <Text style={st.maly}>morale {Math.round(zz.morale)}% · zaufanie do trenera {Math.round(zz.relacja ?? 60)}%{zz.prosiOTransfer ? " · chce odejść" : ""}{zz.obietnica ? ` · 🤞 obietnica: ${zz.obietnica.typ === "minuty" ? "minuty" : "kontrakt"}` : ""}</Text>
+                  : <Text style={st.maly}>{NAZWA_ROLI[r.rola] ?? r.rola}{r.rola === "agent" && r.opis ? ` · ${r.opis}` : ""}</Text>}
+                {zz && polski(zz) < 100 && <Text style={[st.maly, { color: K.niebieski }]}>🗣 {NAZWA_JEZYKA[jezykZawodnika(zz)]} · polski {Math.round(polski(zz))}% ({NAZWA_POZIOMU[poziom(polski(zz))]}){polski(zz) < 55 ? ((jezykiTrenera(s)[jezykZawodnika(zz)] ?? 0) >= 30 ? ` · rozmawiasz z nim ${PO_JEZYKU[jezykZawodnika(zz)]}` : tlumaczDla(s, jezykZawodnika(zz)) ? ` · tłumaczy ${tlumaczDla(s, jezykZawodnika(zz))!.imie} ${tlumaczDla(s, jezykZawodnika(zz))!.nazwisko}` : " · bez tłumacza — dogadujecie się z trudem") : ""}</Text>}
               </View>
               <Pressable onPress={onClose} hitSlop={8} accessibilityLabel="Zamknij rozmowę" style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}>
                 <Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text>
               </Pressable>
             </View>
 
-            {!temat ? (
+            {!ses ? (
               <View style={{ marginTop: 14 }}>
                 <Text style={st.naglowek}>O czym porozmawiacie?</Text>
                 {tematy.map((t) => (
-                  <Pressable key={t.id} style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start" }]} onPress={() => { setTemat(t); setReakcja(null); }}>
-                    <Text style={st.przyciskMalyTekst}>{t.ikona} {t.etykieta}</Text>
+                  <Pressable key={t.id} style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start" }]} onPress={() => start(t.id, "trener")}>
+                    <Text style={st.przyciskMalyTekst}>{t.ikona} {t.etykieta}{t.pilnosc >= 0.6 ? "  ❗" : ""}</Text>
                   </Pressable>
                 ))}
-                {tematy.length === 0 && <>
-                  <Text style={st.maly}>Brak tematów do omówienia w tej chwili.</Text>
+                {tematy.length > 0 && <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start", borderColor: K.niebieski }]} onPress={() => start(undefined, "npc")}>
+                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>👂 Wysłuchaj — niech {r.plec === "K" ? "sama" : "sam"} zacznie</Text>
+                </Pressable>}
+                {!agent && z && !rozmowca && (z.prosiOTransfer || z.kontraktDo - s.sezon <= 1 || !!z.agent) && z.kontraktTyp !== "amator" && <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start", borderColor: M.akcent }]} onPress={() => { setAgent(rozmowcaAgent(s, z)); setSes(null); setWidoczne([]); }}>
+                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>📞 Zadzwoń do agenta zawodnika</Text>
+                </Pressable>}
+                {agent && <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start" }]} onPress={() => setAgent(null)}><Text style={st.przyciskMalyTekst}>← Wróć do rozmowy z zawodnikiem</Text></Pressable>}
+                {(tematy.length === 0 || blad) && <>
+                  <Text style={st.maly}>{blad ?? "Brak tematów do omówienia w tej chwili."}</Text>
                   <Pressable style={[st.przyciskMaly, { marginTop: 12, minHeight: 44, alignItems: "center", justifyContent: "center" }]} onPress={onClose}><Text style={st.przyciskMalyTekst}>Zamknij</Text></Pressable>
                 </>}
               </View>
             ) : (
               <View style={{ marginTop: 10 }}>
-                <Dymek tekst={temat.kwestia} />
-                {reakcja ? (
+                {widoczne.map((k, i) => <Dymek key={i} k={k} />)}
+                {czeka && <Text style={[st.maly, { marginTop: 8, opacity: 0.6 }]}>…</Text>}
+                {!czeka && !ses.zakonczona && (
+                  <View style={{ marginTop: 10 }}>
+                    <Text style={[st.maly, { marginBottom: 2 }]}>Twoja odpowiedź:</Text>
+                    {ses.wezel.opcje.map((o) => (
+                      <Pressable key={o.id} style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]} onPress={() => wybierz(o.id)}>
+                        <Text style={[st.tekst, { fontSize: 15 }]}>{o.tekst}</Text>
+                        <Text style={[st.maly, { marginTop: 4, color: M.akcent }]}>{TON_ETYKIETA[o.ton as Ton] ?? o.ton}{o.uwaga ? ` · ${o.uwaga}` : ""}</Text>
+                      </Pressable>
+                    ))}
+                    <Pressable onPress={zakoncz} style={{ marginTop: 10 }}><Text style={[st.maly, { color: K.szary }]}>↩ Utnij rozmowę</Text></Pressable>
+                  </View>
+                )}
+                {!czeka && ses.zakonczona && b && (
                   <>
-                    <Dymek tekst={reakcja} />
-                    {wynik ? (
-                      <Text style={[st.maly, { marginTop: 8, color: wynik.delta > 0 ? K.zielony : wynik.delta < 0 ? K.czerwony : K.szary, fontWeight: "800" }]}>
-                        Morale {wynik.delta > 0 ? "+" : ""}{wynik.delta} → {Math.round(z.morale)}%{wynik.uwaga ? ` · ${wynik.uwaga}` : ""}
-                      </Text>
-                    ) : null}
+                    <Text style={[st.maly, { marginTop: 10, fontWeight: "800", color: b.morale + b.relacja + b.sympatia > 0 ? K.zielony : b.morale + b.relacja + b.sympatia < 0 ? K.czerwony : K.szary }]}>
+                      {zz ? `Morale ${b.morale > 0 ? "+" : ""}${b.morale} → ${Math.round(zz.morale)}% · zaufanie ${b.relacja > 0 ? "+" : ""}${b.relacja}` : `Relacja ${b.sympatia > 0 ? "+" : ""}${b.sympatia}`}
+                      {b.szatnia ? ` · szatnia ${b.szatnia > 0 ? "▲" : "▼"}` : ""}{b.zarzad ? ` · zarząd ${b.zarzad > 0 ? "+" : ""}${b.zarzad}` : ""}{b.kasa ? ` · kasa ${b.kasa > 0 ? "+" : ""}${b.kasa} zł` : ""}
+                    </Text>
+                    {b.uwagi.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>{[...new Set(b.uwagi)].join(" · ")}</Text>}
                     <View style={[st.wiersz, { gap: 10, marginTop: 14 }]}>
-                      <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 48, marginBottom: 0, borderColor: K.niebieski }]} onPress={() => { setTemat(null); setReakcja(null); setWynik(null); }}>
+                      <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 48, marginBottom: 0, borderColor: K.niebieski }]} onPress={() => { czysc(); setSes(null); setWidoczne([]); zamilknij(); }}>
                         <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>← Inny temat</Text>
                       </Pressable>
                       <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 48, paddingVertical: 0, justifyContent: "center" }]} onPress={onClose}>
@@ -103,16 +162,6 @@ export function Rozmowa({ s, z, widoczny, onClose, odswiez }: { s: StanGry; z: Z
                       </Pressable>
                     </View>
                   </>
-                ) : (
-                  <View style={{ marginTop: 10 }}>
-                    <Text style={[st.maly, { marginBottom: 2 }]}>Twoja odpowiedź:</Text>
-                    {temat.opcje.map((o, i) => (
-                      <Pressable key={i} style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]} onPress={() => wybierzOpcje(o)}>
-                        <Text style={[st.tekst, { fontSize: 15 }]}>{o.tekst}</Text>
-                        <Text style={[st.maly, { marginTop: 4, color: M.akcent }]}>{TON_ETYKIETA[o.ton]}{o.obietnica ? " · zobowiązanie do rozliczenia" : ""}{o.podwyzka ? ` · koszt: +${Math.round(o.podwyzka * 100)}% pensji` : ""}</Text>
-                      </Pressable>
-                    ))}
-                  </View>
                 )}
               </View>
             )}

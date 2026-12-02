@@ -1,5 +1,6 @@
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { Odtwarzacz } from "./Odtwarzacz";
+import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { useState } from "react";
 import { Osiagniecia } from "./Osiagniecia";
@@ -47,7 +48,7 @@ const WPISY: Wpis[] = [
   { key: "sztab", ikona: "🧰", nazwa: "Sztab", opis: "Asystenci i specjaliści", grupa: "Zespół", tryb: "modal" },
   { key: "stroje", ikona: "🎽", nazwa: "Stroje", opis: "Barwy i komplety meczowe", grupa: "Zespół", tryb: "inline" },
   { key: "finanse", ikona: "💰", nazwa: "Finanse", opis: "Budżet, wpływy i koszty", grupa: "Klub", tryb: "modal" },
-  { key: "muzyka", ikona: "🎧", nazwa: "Muzyka", opis: "Soundtrack gry — playlista i głośność", grupa: "Klub", tryb: "inline" },
+  { key: "muzyka", ikona: "🎧", nazwa: "Muzyka", opis: "Soundtrack, głośność i dźwięk meczu", grupa: "Klub", tryb: "inline" },
   { key: "historiaTr", ikona: "🔄", nazwa: "Historia transferów", opis: "Przyszli i odeszli — sezon po sezonie", grupa: "Klub", tryb: "inline" },
   { key: "sponsorzy", ikona: "🤝", nazwa: "Sponsorzy", opis: "Umowy, patroni i naming", grupa: "Klub", tryb: "inline" },
   { key: "sklep", ikona: "🛍", nazwa: "Sklep klubowy", opis: "Szaliki, koszulki, ceny i sprzedaż", grupa: "Klub", tryb: "inline" },
@@ -83,7 +84,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <View style={st.ekran}>
         <PasekPowrotu tytul={wpis.nazwa} ikona={wpis.ikona} onBack={zamknij} />
         <View style={{ flex: 1 }}>
-          {inlineOtwarte === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /></ScrollView>}
+          {inlineOtwarte === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /><UstawieniaDzwieku /></ScrollView>}
           {inlineOtwarte === "historiaTr" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><HistoriaTransferow s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "sponsorzy" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Sponsorzy s={s} odswiez={odswiez} /></ScrollView>}
           {inlineOtwarte === "sklep" && <Sklep s={s} odswiez={odswiez} />}

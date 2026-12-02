@@ -4,7 +4,7 @@
 // w puli — gol brzmi od razu, a po użyciu pula dorabia nowy wariant (każdy inny, deterministyczny z klucza + licznika).
 // Autoodtwarzanie: kontekst powstaje/wznawia się dopiero po geście (start() wołany z dotknięcia; inaczej czekamy na
 // pierwszy pointerdown/keydown). Głośność i wyciszenie — localStorage (ekran: Więcej → Muzyka → Dźwięk meczu).
-import { Los, Praca, Stereo, wykonaj, zakres, zapetl } from "./dsp";
+import { Los, Praca, Stereo, zakres, zapetl } from "./dsp";
 import { deszczP, otoczenieP, wiatrP } from "./efekty";
 import { wygeneruj, wygenerujP, type ParametryZdarzenia, type TypZdarzenia, type Wygenerowany } from "./generator";
 import { POZIOMY } from "./mikser";
@@ -130,8 +130,9 @@ class DzwiekMeczu {
       this.praca(wygenerujP(typ, par, this.p, this.widzow, this.nast(typ), SR_TLUM), (w) => this.graj(w as Wygenerowany, 1), 10);
       return;
     }
+    if (typ === "okrzykKibica") { this.praca(wygenerujP(typ, par, this.p, this.widzow, this.nast(typ), SR_TLUM), (w) => this.graj(w as Wygenerowany), 8); return; }
     if (typ === "gwizdek" && !par.klucz) par = { ...par, klucz: this.sedzia };
-    try { this.graj(wygeneruj(typ, par, this.p, this.widzow, this.nast(typ), typ === "okrzykKibica" ? SR_TLUM : SR_EF)); } catch { /* */ }
+    try { this.graj(wygeneruj(typ, par, this.p, this.widzow, this.nast(typ), SR_EF)); } catch { /* */ }
   }
 
   /** Pogoda: deszcz/wichura (krople + szum), wiatr (porywy, flagi), śnieg i mgła (przytłumienie). */
@@ -208,6 +209,7 @@ class DzwiekMeczu {
     if (!this.p) return;
     const ile = PULA[typ] ?? 0, ma = (this.pula.get(typ)?.length ?? 0) + (this.wToku.get(typ) ?? 0);
     if (ma >= ile) return;
+    if (ma + 1 < ile) setTimeout(() => this.dopelnijPule(typ), 0); // kolejne warianty
     if ((typ === "doping" && (this.p.mlyn < 0.12 || this.widzow < 40)) || (this.widzow < 1 && typ !== "doping")) return;
     this.wToku.set(typ, (this.wToku.get(typ) ?? 0) + 1);
     const par: ParametryZdarzenia = typ === "doping" ? { tekst: this.gospodarz, miasto: this.miasto, powtorzen: 2 } : {};
@@ -226,14 +228,14 @@ class DzwiekMeczu {
   }
   private pompa = () => {
     this.pompaT = null; const t0 = teraz();
-    while (this.zadania.length && teraz() - t0 < 5) {
+    while (this.zadania.length && teraz() - t0 < 4) {
       const z = this.zadania[0];
       if (z.anuluj) { this.zadania.shift(); continue; }
       let r: IteratorResult<void, unknown>;
       try { r = z.gen.next(); } catch { this.zadania.shift(); continue; }
       if (r.done) { this.zadania.shift(); if (this.dziala) { try { z.gotowe(r.value); } catch { /* */ } } }
     }
-    if (this.zadania.length) this.pompaT = setTimeout(this.pompa, 12);
+    if (this.zadania.length) this.pompaT = setTimeout(this.pompa, 16);
   };
   /** Życie trybun co 250 ms: wygładzanie emocji, pojedyncze okrzyki, przyśpiewki młyna. */
   private tik() {
@@ -263,4 +265,3 @@ export function zagrajProbe(typ: TypZdarzenia, par: ParametryZdarzenia = {}) {
   if (!dzwiekMeczu.aktywny) { dzwiekMeczu.start({ klucz: "proba", pojemnosc: 3000, poziom: 5, widzow: 0 }); setTimeout(() => dzwiekMeczu.stop(), 4000); }
   dzwiekMeczu.zdarzenie(typ, par);
 }
-void wykonaj;

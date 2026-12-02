@@ -3,6 +3,7 @@ import { pamiecTransmisji } from "../engine/generatorTransmisji";
 import { stanRezysera } from "../engine/generatorWydarzen";
 import { zapewnijKronikeSwiata } from "../engine/generatorSwiata";
 import { zapewnijDna } from "../engine/dna";
+import { zapewnijPamiecRozmow } from "../engine/generatorRozmow/pamiec";
 import { uregulujKarieryFikcyjne, zapewnijBiografie } from "../engine/generatorKarier";
 import { zapewnijUmiejetnosci } from "../engine/umiejetnosci";
 import { migrujTaktyke } from "../engine/taktyka";
@@ -197,6 +198,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("sponsorzy", () => { for (const sp of (s as any).sponsorzy ?? []) if (sp && ZMIANY_NAZW_SPONSOROW[sp.nazwa]) sp.nazwa = ZMIANY_NAZW_SPONSOROW[sp.nazwa]; }); // nazwy wyraźnie wymyślone
   krok("rezyser", () => { stanRezysera(s); }); // reżyser wydarzeń: stare zapisy dostają pusty stan (napięcie, pamięć, cooldowny)
   krok("transmisja", () => { pamiecTransmisji(s); }); // generatorTransmisji: pamięć fraz komentatorów (stare zapisy — pusta)
+  krok("rozmowy", () => { zapewnijPamiecRozmow(s); }); // pamięć rozmów (obietnice, echa, kształty) — stare zapisy dostają pustą pamięć + przeniesione obietnice
   krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)
   krok("kariery regionalne", () => { uregulujKarieryFikcyjne(s); }); // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu

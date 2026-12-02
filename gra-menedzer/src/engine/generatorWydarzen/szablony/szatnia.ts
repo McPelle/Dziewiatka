@@ -59,7 +59,7 @@ export const konfliktLiderow: Szablon = {
         const gdzie = c.szczebel === "amatorski" ? " do skarbonki drużyny (na wspólną kolację po sezonie)" : " zgodnie z regulaminem wewnętrznym";
         return { tekst: `📋 Obaj ukarani: ${pelne(a)} ${zl(k1)}, ${pelne(b)} ${zl(k2)}${gdzie}. Szatnia przyjęła to ze zrozumieniem.${skutki(c.szczebel === "amatorski" ? "" : kasa(c.s, k1 + k2), morale(a, -5), morale(b, -5), moraleDruzyny(c.s, 1, [a.id, b.id]))}`, koniec: true };
       }
-      return r.szansa(0.6) ? { dalej: { etap: "eskalacja", zaDni: r.int(3, 9) } } : { tekst: `🕊 Konflikt ${dop(a)} z ${narz(b)} sam przycichł — wygrany mecz zawsze pomaga.`, koniec: true };
+      return r.szansa(0.6) ? { dalej: { etap: "eskalacja", zaDni: r.int(3, 9) } } : { tekst: `🕊 Konflikt ${dop(a)} z ${narz(b)} sam przycichł — czas i kolejne mecze zrobiły swoje.`, koniec: true };
     },
     eskalacja: (c, l, r) => {
       const a = zaw(c, l, "z1"), b = zaw(c, l, "z2"); if (!a || !b) return { koniec: true };

@@ -70,5 +70,5 @@ export function transparent(k: Klub, r: Rng): string {
   return `${r.wybierz(T_ADRES)}, ${r.wybierz(T_TRESC)}`;
 }
 export function kibiceKto(r: Rng): string {
-  return r.wybierz(["część kibiców z trybuny za bramką", "najwierniejsi kibice", "grupa kibiców z młyna", "kibice z sektora rodzinnego i młyna", "stali bywalcy z trybuny krytej"]);
+  return r.wybierz(["kibice z trybuny za bramką", "najwierniejsi kibice", "kibice z młyna", "kibice z sektora rodzinnego i młyna", "stali bywalcy z trybuny krytej"]);
 }

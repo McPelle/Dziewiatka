@@ -12,6 +12,8 @@ import { KURSY, nastepnaLicencja, punktyDorobku, wymaganaLicencja, zapiszNaKurs 
 import { jezykKraju, JEZYKI_DO_NAUKI, pensjaTlumacza, potrzebneJezyki, rynekTlumaczy, tlumaczDla, tlumaczeKlubu, zatrudnijTlumacza, zwolnijTlumacza, jezykiTrenera, kosztKursu, kosztKursuTrenera, NAZWA_JEZYKA, jezykZawodnika, poziomJezykaTrenera, polski, type Jezyk } from "../engine/jezyki";
 import type { Pracownik, RolaSztabu, StanGry } from "../engine/types";
 import { ProfilZawodnika } from "./ProfilZawodnika";
+import { Rozmowa } from "./Rozmowa";
+import { rozmowcaKierownik, rozmowcaLekarz, rozmowcaPracownik, rozmowcaPrezes, type Rozmowca, type RolaRozmowcy } from "../engine/generatorRozmow";
 import { Twarz, dnaOsoby } from "./Twarz";
 import { SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
@@ -29,6 +31,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
   const [rynek, setRynek] = useState<{ rola: RolaSztabu; lista: Pracownik[] } | null>(null);
   const [profil, setProfil] = useState<string | null>(null);
   const [rynekTl, setRynekTl] = useState(false);
+  const [rozmowa, setRozmowa] = useState<Rozmowca | null>(null);
   const klub = s.kluby[s.mojKlub];
   const sztab = klub?.sztab ?? {};
   const koszt = kosztSztabuNaKolejke(s);
@@ -48,6 +51,14 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               { etykieta: "Koszt / kol.", wartosc: zl(koszt), kolor: K.akcent },
               { etykieta: "Licencja", wartosc: `UEFA ${s.trenerLicencja ?? "C"}`, kolor: K.niebieski },
             ]} />
+            <Text style={[st.naglowek, { marginTop: 8 }]}>Rozmowy w klubie</Text>
+            <View style={[st.wiersz, { gap: 8, flexWrap: "wrap", marginBottom: 6 }]}>
+              {([["🏛 Prezes", () => rozmowcaPrezes(s)], ["🩺 Lekarz klubowy", () => rozmowcaLekarz(s)], ["🧺 Kierownik drużyny", () => rozmowcaKierownik(s)]] as [string, () => Rozmowca][]).map(([et, f]) => (
+                <Pressable key={et} style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => setRozmowa(f())}>
+                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{et}</Text>
+                </Pressable>
+              ))}
+            </View>
             <Text style={[st.naglowek, { marginTop: 8 }]}>Specjaliści</Text>
             {(() => { const br = brakiLicencyjne(s); const w = wymogiLicencyjne(klub.poziom); if (!w.length) return <Text style={[st.maly, { marginBottom: 8 }]}>📑 Na tym szczeblu ZPN nie wymaga etatowego sztabu (licencja: tylko trener z uprawnieniami). Specjaliści dają przewagę sportową.</Text>; return (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10, borderColor: br.length ? K.czerwony : K.zielony, borderWidth: 1 }]}>
@@ -85,6 +96,11 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       )}
                     </View>
                     <View style={{ gap: 6 }}>
+                      {czlonek && (
+                        <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => setRozmowa(rozmowcaPracownik(s, r.rola as RolaRozmowcy, czlonek))}>
+                          <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>💬 Rozmowa</Text>
+                        </Pressable>
+                      )}
                       <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => setRynek(otwarty ? null : { rola: r.rola, lista: rynekSztabu(s, r.rola) })}>
                         <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{otwarty ? "Zwiń" : czlonek ? "Zmień" : "Zatrudnij"}</Text>
                       </Pressable>
@@ -233,6 +249,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
         </View>
       </View>
       <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
+      {rozmowa && <Rozmowa s={s} rozmowca={rozmowa} widoczny={!!rozmowa} onClose={() => setRozmowa(null)} odswiez={odswiez} />}
     </Modal>
   );
 }

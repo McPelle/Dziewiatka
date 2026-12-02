@@ -16,7 +16,7 @@ import { tekstWpisu } from "./teksty";
 
 const LIMIT_MOJ = 400;     // wpisów klubu gracza w zapisie
 const LIMIT_INNY = 10;     // wpisów każdego innego klubu
-const LIMIT_INNI = 900;    // wpisów wszystkich innych klubów łącznie
+const LIMIT_INNI = 600;    // wpisów wszystkich innych klubów łącznie
 const LIMIT_HASZY = 3000;
 
 /** Moment dla dziennika kariery (kamienie milowe Twojego klubu) — zapisuje go dziennik.ts (bez cyklu importów). */

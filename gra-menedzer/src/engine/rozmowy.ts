@@ -1,11 +1,15 @@
 import type { StanGry, Zawodnik } from "./types";
+import { dodajEcho, zapamietaj } from "./generatorRozmow/pamiec";
+import { losZ, wez } from "./generatorRozmow/los";
 
 // Rozmowy trenera z zawodnikiem. Tematy zależą od sytuacji (forma, rola, wiek, kontrakt, kontuzja, kartki, plotki…),
 // odpowiedzi mają różny TON, a efekt zależy od CHARAKTERU zawodnika (cechy), jego relacji z trenerem i tego,
 // czy już w tym tygodniu rozmawialiście. Obietnice (minuty, kontrakt) są później rozliczane — złamana obietnica boli.
 
-export type Ton = "wspierajacy" | "stanowczy" | "krytyczny" | "luz" | "obietnica";
-export const TON_ETYKIETA: Record<Ton, string> = { wspierajacy: "🤝 wspierająco", stanowczy: "🎯 stanowczo", krytyczny: "⚠️ krytycznie", luz: "😄 na luzie", obietnica: "🤞 obietnica" };
+// Uwaga: właściwe rozmowy (scena, pamięć, gramatyka, emocje, skutki) generuje engine/generatorRozmow/.
+// Ten moduł zostaje dla zgodności (rozliczanie obietnic, stare API tematów).
+export type Ton = "wspierajacy" | "stanowczy" | "krytyczny" | "luz" | "obietnica" | "zartobliwy" | "grozba" | "neutralny";
+export const TON_ETYKIETA: Record<Ton, string> = { wspierajacy: "🤝 wspierająco", stanowczy: "🎯 stanowczo", krytyczny: "⚠️ krytycznie", luz: "😄 na luzie", obietnica: "🤞 obietnica", zartobliwy: "😄 żartem", grozba: "☝️ groźba", neutralny: "😐 wymijająco" };
 export interface OpcjaRozmowy {
   tekst: string; ton: Ton; morale: number; relacja?: number;
   dobrze: string; zle?: string; // reakcja przy dobrym / słabym przyjęciu
@@ -166,13 +170,16 @@ export function rozliczObietnice(s: StanGry, wiad: (t: string) => void) {
     const o = z?.obietnica;
     if (!o) continue;
     const dotrzymana = o.typ === "minuty" ? z.mecze - o.mecze >= 2 : z.kontraktDo > o.kontraktDo;
+    const r = losZ(`obiet:${z.id}:${teraz}`);
     if (dotrzymana) {
       z.morale = clamp(z.morale + 5); z.relacja = clamp((z.relacja ?? 60) + 6); z.obietnica = undefined;
-      wiad(`🤝 ${z.imie} ${z.nazwisko}: „Trener dotrzymał słowa" — morale i zaufanie w górę.`);
+      try { zapamietaj(s, "z:" + z.id, "dotrzymana", o.typ); } catch { /* */ }
+      wiad(`🤝 ${z.imie} ${z.nazwisko}: „${wez(r, ["Trener dotrzymał słowa.", "Słowo trenera coś znaczy.", "Powiedział — zrobił. Szanuję.", "Dostałem to, co mi obiecano."])}” — morale i zaufanie w górę.`);
     } else if (teraz >= o.doKolejki) {
       z.morale = clamp(z.morale - 12); z.relacja = clamp((z.relacja ?? 60) - 15); z.obietnica = undefined;
       if (z.morale < 40) z.prosiOTransfer = true;
-      wiad(`💢 ${z.imie} ${z.nazwisko} czuje się oszukany — obiecałeś ${o.typ === "minuty" ? "minuty na boisku" : "nowy kontrakt"} i nie dotrzymałeś słowa (morale −12).`);
+      try { zapamietaj(s, "z:" + z.id, "zlamana", o.typ); dodajEcho(s, { t: "zlamana", z: "z:" + z.id, im: `${z.imie} ${z.nazwisko}`, pr: r() < 0.35 ? 1 : 0, d: o.typ }); } catch { /* */ }
+      wiad(`💢 ${z.imie} ${z.nazwisko} czuje się oszukany — obiecałeś ${o.typ === "minuty" ? "minuty na boisku" : "nowy kontrakt"} i nie dotrzymałeś słowa (morale −12). ${wez(r, ["Koledzy z szatni to widzą.", "Wspomni ci to przy następnej rozmowie.", "Zaufanie trzeba będzie odbudowywać.", "W szatni już się o tym mówi."])}`);
     }
   }
 }

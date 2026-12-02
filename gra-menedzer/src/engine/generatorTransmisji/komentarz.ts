@@ -232,7 +232,7 @@ function komentujKartke(P: Pisarz, idx: number) {
   const min = `${k.min}'`;
   const druga = k.typ === "czerwona" && k.opis === "druga żółta";
   if (P.med === "kibic") {
-    P.dodaj("s", wstaw(k.typ === "zolta" ? P.L.wez("kib.zolta", ["Żółtko dla {zawD}.", "{zaw} z kartką, sędzia się rozkręca.", "Kartka dla {zawD}, no ale faul był."]) : P.L.wez("kib.czerw", ["Czerwona! {zaw} do domu!", "Wyleciał {zaw}! Gramy dziesięciu na jedenastu.", "No i {zaw} wyleciał, sędzia bez litości."]), sl), "kartka", min);
+    P.dodaj("s", wstaw(k.typ === "zolta" ? P.L.wez("kib.zolta", F.KIBIC_ZOLTA) : P.L.wez("kib.czerw", F.KIBIC_CZERWONA), sl), "kartka", min);
     return;
   }
   if (P.med === "tekst") {
@@ -259,7 +259,7 @@ function komentujZmiane(P: Pisarz, idx: number) {
   const sl = P.slo({ ...slotyDr(P, zm.klubId), ...slotyZaw("we", we), ...slotyZaw("sch", sch) });
   const min = `${zm.min}'`;
   if (P.med === "tekst") { P.dodaj("s", wstaw(P.L.wez("tx.zm", ["🔄 Zmiana: {we} za {schD}.", "🔄 Na boisku {we}, schodzi {sch}.", "🔄 {sch} ⬇️ {we} ⬆️"]), sl), "zmiana", min); return; }
-  if (P.med === "kibic") { if (P.L.szansa(0.5)) P.dodaj("s", wstaw(P.L.wez("kib.zm", ["Zmiana, wchodzi {we}.", "{sch} schodzi, wchodzi {we}, zobaczymy.", "O, {we} się rozgrzewał i wchodzi."]), sl), "zmiana", min); return; }
+  if (P.med === "kibic") { if (P.L.szansa(0.5)) P.dodaj("s", wstaw(P.L.wez("kib.zm", F.KIBIC_ZMIANA), sl), "zmiana", min); return; }
   P.dodaj("s", wstaw(P.L.wez("zm", F.ZMIANA), sl), "zmiana", min);
   if (P.L.szansa(0.35)) { const k = zm.powod === "kontuzja" ? "uraz" : we?.poz ?? "POM"; P.dodaj("e", P.L.wez(`e.zm.${k}`, F.EKSPERT_ZMIANA[k] ?? F.EKSPERT_ZMIANA.POM), "zmiana", min); }
 }
@@ -275,7 +275,7 @@ function komentujWpis(P: Pisarz, c: Komentarz) {
     return;
   }
   if (c.typ === "karny" && c.tekst.startsWith("❗")) {
-    const zaw = P.mowa ? P.L.wez("karny", F.KARNY_PODYKTOWANY) : P.med === "tekst" ? "❗ Rzut karny dla {drD}!" : "Karny! Sędzia pokazał na wapno!";
+    const zaw = P.L.wez(`karny.${P.mowa ? "m" : P.med}`, P.mowa ? F.KARNY_PODYKTOWANY : P.med === "tekst" ? F.TEKST_KARNY : F.KIBIC_KARNY);
     P.dodaj("s", wstaw(zaw, sl), "karny", c.min);
     if (P.mowa && P.L.szansa(0.7)) P.dodaj("e", P.L.wez("e.karny", F.EKSPERT_KARNY), "karny", c.min);
     return;
@@ -384,10 +384,10 @@ export function krokTransmisji(s: StanGry, m: MeczLive): LiniaTransmisji[] {
       if (P.mowa) {
         P.dodaj("s", wstaw(strzelecWpis && P.L.szansa(0.5) ? P.L.wez("obr.s", F.OBRONA_STRZELEC) : P.L.wez("obr", F.OBRONA), sl), "akcja");
         if (P.L.szansa(0.3)) P.dodaj("e", P.L.wez("e.obr", F.EKSPERT_OBRONA), "akcja");
-      } else if (P.med === "tekst") P.dodaj("s", wstaw(P.L.wez("tx.obr", ["🧤 Groźny strzał, {br} broni.", "Blisko! {br} na posterunku.", "Strzał {zawD}, bramkarz czujny."]), sl), "akcja");
-      else P.dodaj("s", wstaw(P.L.wez("kib.obr", ["Uuu, blisko! Bramkarz wyciągnął.", "Ale strzał! Obronił, cholercia.", "Bramkarz {br} dziś w formie."]), sl), "akcja");
-    } else if (strz - celne - slup > 0 && P.L.szansa(P.mowa ? 0.3 : 0.12)) {
-      P.dodaj("s", wstaw(P.L.wez("pudlo", F.PUDLO), sl), "akcja");
+      } else if (P.med === "tekst") P.dodaj("s", wstaw(P.L.wez("tx.obr", F.TEKST_OBRONA), sl), "akcja");
+      else P.dodaj("s", wstaw(P.L.wez("kib.obr", F.KIBIC_OBRONA), sl), "akcja");
+    } else if (strz - celne - slup > 0 && P.L.szansa(P.mowa ? 0.22 : 0.1)) {
+      P.dodaj("s", wstaw(`${P.L.wez("pudlo", F.PUDLO_A)} ${P.L.wez("pudlo2", F.PUDLO_B)}`, sl), "akcja");
     }
   }
   t.wid = { gole: m.gole.length, kartki: m.kartki.length, urazy: m.urazy.length, zmiany: m.zmianyLog.length, celne: [...m.staty.celne] as [number, number], strz: [...m.staty.strz] as [number, number], slupki: [...m.staty.slupki] as [number, number] };
@@ -395,16 +395,16 @@ export function krokTransmisji(s: StanGry, m: MeczLive): LiniaTransmisji[] {
   if (przerwa(m) && !P.L.uzyty("ev:przerwa")) {
     P.L.zapamietaj("ev:przerwa");
     const sl = P.slo(slotyDr(P, m.dom.klubId));
-    P.dodaj("s", wstaw(P.med === "tekst" ? "⏸ Przerwa! {wynikP}." : P.med === "kibic" ? "Przerwa, {wynik}. Idę po herbatę, zaraz wracam." : P.L.wez("przerwa", F.PRZERWA), sl), "info", "45'");
+    P.dodaj("s", wstaw(P.L.wez(`przerwa.${P.med}`, P.med === "tekst" ? F.TEKST_PRZERWA : P.med === "kibic" ? F.KIBIC_PRZERWA : F.PRZERWA), sl), "info", "45'");
     podsumowaniePolowy(P, false);
   } else if (m.polowa === 2 && m.min > 45 && !P.L.uzyty("ev:druga") && !m.koniec) {
     P.L.zapamietaj("ev:druga");
-    P.dodaj("s", P.med === "tekst" ? "▶️ Druga połowa rozpoczęta!" : P.med === "kibic" ? "Dobra, wracamy, druga połowa!" : P.L.wez("druga", F.DRUGA_POLOWA), "info", "46'");
+    P.dodaj("s", P.L.wez(`druga.${P.med}`, P.med === "tekst" ? F.TEKST_DRUGA : P.med === "kibic" ? F.KIBIC_DRUGA : F.DRUGA_POLOWA), "info", "46'");
   }
   if (m.koniec && !t.zakonczona) {
     t.zakonczona = true;
     const sl = P.slo(slotyDr(P, m.dom.klubId));
-    P.dodaj("s", wstaw(P.med === "tekst" ? "🏁 KONIEC! {wynikP}. Dzięki, że byliście z nami!" : P.med === "kibic" ? "Koniec! {wynikP}. Dzięki za oglądanie, bateria padnie zaraz!" : P.L.wez("koniec", F.KONIEC), sl), "info", "FT");
+    P.dodaj("s", wstaw(P.L.wez(`koniec.${P.med}`, P.med === "tekst" ? F.TEKST_KONIEC : P.med === "kibic" ? F.KIBIC_KONIEC : F.KONIEC), sl), "info", "FT");
     podsumowaniePolowy(P, true);
     t.po = studioPo(s, m, t, P.L);
     const p = pamiecTransmisji(s); p.mecze++;

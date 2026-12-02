@@ -16,6 +16,11 @@ import { DL, SZ, Geo, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, ty
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
+import { dzisiaj } from "../../engine/dzien";
+const miesiacGry = (s: StanGry | null) => { try { return s ? dzisiaj(s).data.getMonth() + 1 : 9; } catch { return 9; } };
+import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
+import { rysujReklame, teksturaReklamy, zaladujReklamy } from "./zasoby/reklamy";
+import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 
 export { DL, SZ };
 
@@ -166,6 +171,7 @@ export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, a
 function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"]): { g: THREE.Group; ledy?: Ledy } {
   const g = new THREE.Group();
   const tex = (tekst: string, i: number) => {
+    const tr = teksturaReklamy(tekst); if (tr) return tr; // projekt marki: atlas (fikcyjni sponsorzy) albo tablica w locie (firmy lokalne)
     const c = canvas(512, 64), x = c.getContext("2d")!;
     const kol = paleta[i % paleta.length];
     x.fillStyle = kol; x.fillRect(0, 0, 512, 64);
@@ -179,13 +185,9 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   const matyLed: THREE.MeshStandardMaterial[] = [];
   if (led) {
     const n = Math.max(4, lista.length), c = canvas(512 * n, 64), x = c.getContext("2d")!;
-    const tla = ["#0b1d4a", "#111111", "#7a0d10", "#0d4a22", "#3b1060", "#0d3a4a"];
-    for (let i = 0; i < n; i++) {
-      const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, tla[i % tla.length]); gr.addColorStop(1, "#000000");
-      x.fillStyle = gr; x.fillRect(i * 512, 0, 512, 64);
-      x.fillStyle = "#ffffff"; x.font = "bold 40px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
-      x.fillText(lista[i % lista.length].toUpperCase().slice(0, 22), i * 512 + 256, 34);
-    }
+    // projekty marek (atlas / w locie); gdy atlas jeszcze się wczytuje — przerysowanie po wczytaniu
+    const rysujPas = () => { let wszystkie = true; for (let i = 0; i < n; i++) wszystkie = rysujReklame(x, lista[i % lista.length], i * 512, 0, 512, 64) && wszystkie; return wszystkie; };
+    if (!rysujPas()) void zaladujReklamy().then(() => { rysujPas(); x.fillStyle = "rgba(0,0,0,0.35)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, 64); for (let py = 0; py < 64; py += 4) x.fillRect(0, py, c.width, 1); if (pas) pas.needsUpdate = true; });
     // siatka diod (ciemne linie co 4 px) — efekt prawdziwego ekranu LED
     x.fillStyle = "rgba(0,0,0,0.35)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, 64); for (let py = 0; py < 64; py += 4) x.fillRect(0, py, c.width, 1);
     pas = new THREE.CanvasTexture(c); pas.colorSpace = THREE.SRGBColorSpace; pas.wrapS = THREE.RepeatWrapping; pas.repeat.x = 1 / n;
@@ -355,7 +357,12 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const zuzycie = s ? zuzycieMurawy(s, klub, nisko, o.deszcz || o.snieg) : 0.2;
   const murawa = new THREE.Mesh(new THREE.PlaneGeometry(DL + 8, SZ + 6), new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }));
   murawa.rotation.x = -Math.PI / 2; murawa.receiveShadow = true; grupa.add(murawa);
-  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
+  // pełna grafika: murawa PBR (zasoby/murawa.ts) — darń z map źdźbeł, pasy koszenia z połyskiem zależnym od kąta kamery,
+  // jakość wg ligi, zużycie, błoto, kałuże, szron, śnieg; tryb lekki: dotychczasowa tekstura z canvasu
+  const opMur = o.lekka ? null : { poziom: klub.poziom, ...wariantKoszenia(klub.nazwa, klub.poziom), zuzycie, mokro: o.deszcz ? 1 : 0, kaluze: wariantMurawy(klub, o.deszcz).kaluze,
+    snieg: o.snieg, szron: !o.snieg && (o.noc || o.wieczor) && [11, 12, 1, 2].includes(miesiacGry(s)) ? 0.55 : 0, sztuczna: klub.murawa === "sztuczna", ziarno: dnaStadionu("murawa-pbr:" + klub.nazwa)() * 1000 };
+  if (opMur) murawa.material = materialMurawy({ ...opMur, linie: false });
+  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? materialMurawy({ ...opMur, linie: true }) : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
   pole.rotation.x = -Math.PI / 2; pole.position.y = 0.01; pole.receiveShadow = true; grupa.add(pole);
   const siatki: THREE.Mesh[] = [];
   const dnaS = dnaStadionu(klub.nazwa);

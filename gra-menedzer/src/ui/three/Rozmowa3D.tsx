@@ -17,9 +17,9 @@ import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
 import { zwolnijWidok } from "./sprzatanie";
 
-export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna }: { klub: Klub; z: Zawodnik; emocja: number; mowi: "trener" | "zawodnik" | null; trofea: number; trenerDna?: number }) {
+export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { klub: Klub; z: Zawodnik; emocja: number; mowi: "trener" | "zawodnik" | null; trofea: number; trenerDna?: number; /** etykieta mimiki z generatora rozmów (twarzModelu.EMOCJE: radosc, krzyk, porazka, zdziwienie, skupienie…) */ mina?: string }) {
   const host = useRef<any>(null);
-  const stan = useRef({ emocja, mowi }); stan.current = { emocja, mowi };
+  const stan = useRef({ emocja, mowi, mina }); stan.current = { emocja, mowi, mina };
   // postacie z Blendera; gdy model się nie wczyta w kilka sekund — postacie proceduralne
   const [model, setModel] = useState(modeleGotowe());
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
@@ -97,7 +97,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna }: { klub: 
       const { emocja: e, mowi: m } = stan.current;
       emo += (e - emo) * Math.min(1, dt * 2);
       minka(zaw, emo, t, m === "zawodnik");
-      ustawEmocje(zaw, emo > 0.35 ? "radosc" : emo < -0.45 ? "krzyk" : emo < -0.2 ? "porazka" : m === "zawodnik" ? "skupienie" : "neutralna", 0.6); // mimika modelu (twarz z DNA)
+      ustawEmocje(zaw, stan.current.mina ? stan.current.mina : emo > 0.35 ? "radosc" : emo < -0.45 ? "krzyk" : emo < -0.2 ? "porazka" : m === "zawodnik" ? "skupienie" : "neutralna", 0.6); // mimika modelu (twarz z DNA)
       if (zaw.rig && m === "zawodnik") gestZgiety(zaw, 0, [-0.25, -0.55, 0.8], [0.25 + Math.sin(t * 2.3) * 0.25, 0.15 + Math.abs(Math.sin(t * 3.1)) * 0.25, 1], 0.45); // gestykulacja dłonią w rytm mowy
       // mowa ciała: zadowolony — otwarte ręce i kiwanie; zły — skrzyżowane ręce, odchylony; neutralny — słucha
       const [r1, r2] = zaw.ramiona;

@@ -45,7 +45,7 @@ const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.im
  * `kto` — stały identyfikator mówiącego (imię i nazwisko / redakcja) → zawsze ten sam głos, wysokość i tempo.
  * `plec` — płeć mówiącego (domyślnie wg roli: dziennikarz losowo wg `kto`, reszta męska).
  */
-export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; kto?: string; plec?: Plec; jezyk?: string } = {}) {
+export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; kto?: string; plec?: Plec; jezyk?: string; /** intonacja z emocji kwestii (generator rozmów): przesunięcie wysokości i tempa */ intonacja?: { ton?: number; tempo?: number } } = {}) {
   if (!glosDostepny() || wylaczony || czyWyciszony()) return;
   const czysty = tekst.replace(/[„"”]/g, "").replace(/[⚽🟨🟥🔄🚑📺🗣📋⏱🏁⏸❗🧤😱🥅📣🎵👕⚠⚖️▶🚩]/gu, "").replace(/\s+/g, " ").trim();
   if (!czysty) return;
@@ -76,8 +76,8 @@ export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?:
     const rozrzutTempa = ((h >>> 11) % 100) / 100 * 0.16 - 0.08;
     const e = o.emocje ?? 0;
     const tempoRoli: Record<Rola, number> = { dziennikarz: 1.06, trener: 0.97, komentator: 1.1 + e * 0.18, zawodnik: 1.0, spiker: 0.92 };
-    u.pitch = Math.max(0.1, Math.min(2, bazaTonu + rozrzutTonu + (rola === "komentator" ? e * 0.2 : 0)));
-    u.rate = Math.max(0.6, Math.min(1.6, tempoRoli[rola] + rozrzutTempa));
+    u.pitch = Math.max(0.1, Math.min(2, bazaTonu + rozrzutTonu + (rola === "komentator" ? e * 0.2 : 0) + (o.intonacja?.ton ?? 0)));
+    u.rate = Math.max(0.6, Math.min(1.6, tempoRoli[rola] + rozrzutTempa + (o.intonacja?.tempo ?? 0)));
     u.volume = 1;
     window.speechSynthesis.speak(u);
   } catch { /* brak syntezy mowy */ }

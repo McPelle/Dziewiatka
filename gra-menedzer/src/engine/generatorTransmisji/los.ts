@@ -2,7 +2,7 @@
 import { haszDna, losDna } from "../dna";
 import type { PamiecTransmisji, StanTransmisji } from "./typy";
 
-export const LIMIT_PAMIECI = 900;
+export const LIMIT_PAMIECI = 1500;
 
 export class Losownik {
   private r: () => number;

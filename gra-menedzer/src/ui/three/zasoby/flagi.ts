@@ -29,7 +29,8 @@ export function rekwizytyKibicow(o: { pozycje: ArrayLike<number>; obroty?: Array
   geo.setAttribute("aFaza", new THREE.InstancedBufferAttribute(faza, 1));
   geo.setAttribute("aTempo", new THREE.InstancedBufferAttribute(tempo, 1));
   const uCzas = { value: 0 }, uK1 = { value: new THREE.Color(o.kolory[0]) }, uK2 = { value: new THREE.Color(o.kolory[1]) };
-  const m = new THREE.MeshStandardMaterial({ map: atlas(), side: THREE.DoubleSide, alphaTest: 0.45, roughness: 0.85, metalness: 0 });
+  // Lambert: tani (telefony) i nie podlega uproscMaterialy (tryb lekki zamienia tylko MeshStandardMaterial)
+  const m = new THREE.MeshLambertMaterial({ map: atlas(), side: THREE.DoubleSide, alphaTest: 0.45 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uCzas = uCzas; sh.uniforms.uK1 = uK1; sh.uniforms.uK2 = uK2;
     sh.vertexShader = sh.vertexShader

@@ -73,7 +73,7 @@ export const protegowanyPrezesa: Szablon = {
       return {
         decyzja: {
           tytul: `${kap(prezes(c.k, c.szczebel))} ma „prośbę” w sprawie składu`, etap: "reakcja",
-          tekst: `${kap(prezes(c.k, c.szczebel))} wpada po treningu „na słówko”. Chodzi o ${dop(z)} — ${l.dane.kim}. „Niech chłopak w końcu pogra, przecież nie jest gorszy od innych.” Wszyscy w szatni wiedzą, o co chodzi.`,
+          tekst: `${kap(prezes(c.k, c.szczebel))} wpada po treningu „na słówko”. Chodzi o ${dop(z)}. To ${l.dane.kim}. „Niech chłopak w końcu pogra, przecież nie jest gorszy od innych.” Wszyscy w szatni wiedzą, o co chodzi.`,
           opcje: [
             { id: "zgoda", etykieta: "Zgoda — zagra w najbliższym meczu" },
             { id: "kompromis", etykieta: "Wpuszczę go na końcówkę, jeśli wynik pozwoli" },
