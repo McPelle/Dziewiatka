@@ -26,7 +26,7 @@ function chodz(dir, bazaUrl) {
   for (const e of readdirSync(dir)) {
     const p = join(dir, e);
     if (statSync(p).isDirectory()) chodz(p, bazaUrl + "/" + e);
-    else if (e.endsWith(".png")) mapa.set(bazaUrl + "/" + e, "data:image/png;base64," + readFileSync(p).toString("base64"));
+    else if (e.endsWith(".png")) { const b = readFileSync(p); const webp = b.length > 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP"; mapa.set(bazaUrl + "/" + e, (webp ? "data:image/webp;base64," : "data:image/png;base64,") + b.toString("base64")); } // herby przekodowane do WebP przy wydaniu
   }
 }
 chodz(join(DIST, "assets"), "/assets");
