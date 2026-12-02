@@ -345,9 +345,10 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       strumien.rotation.z = Math.PI / 2; strumien.position.x = 8; strumien.visible = false; wieza.add(strumien);
       armatka.position.set(DL / 2 + 12, 0, -SZ / 2 - 17); armatka.rotation.y = Math.PI * 0.85; scena.add(armatka);
     }
+    const sektorGosci = (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱")); // stare zapisy: z komentarza
     // „klatka" gości: sektor ogrodzony płotem 2,2 m (wymóg PZPN) w narożniku, kibice w barwach gości skaczą przy dopingu
     const gosciFani: THREE.InstancedMesh | undefined = (() => {
-      if (m.zgodaMecz || ust.pusto || ust.widzowie <= 0 || !(m.komentarz.some((c) => c.tekst.startsWith("🧱")) || ust.derby)) return undefined; // mecz zgody — klatka pusta
+      if (m.zgodaMecz || ust.pusto || ust.widzowie <= 0 || !(sektorGosci || ust.derby)) return undefined; // mecz zgody — klatka pusta
       const x0 = DL / 2 - 14, z0 = -SZ / 2 - 5.5, szer = 14, gl = 9;
       const mPlot = new THREE.MeshBasicMaterial({ color: 0x9aa3ad, wireframe: true, transparent: true, opacity: 0.55 });
       for (const [px, pz, w, rot] of [[x0 + szer / 2, z0, szer, 0], [x0, z0 - gl / 2, gl, Math.PI / 2], [x0 + szer, z0 - gl / 2, gl, Math.PI / 2]] as [number, number, number, number][]) {
@@ -390,7 +391,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       // flagi zgód / układów obok flag klubów (klatka gości: na drugim rzędzie płotu; gospodarze: na barierce za bramką)
       (m.wsparcie?.gosc ?? []).slice(0, 4).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3); fl.position.set(DL / 2 - 12.5 + i * 3.3, 2.6, -SZ / 2 - 5.5); scena.add(fl); });
       (m.wsparcie?.dom ?? []).slice(0, 8).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3.4); fl.position.set(-DL / 2 - 6.9, 3.6, -14 + i * 4); fl.rotation.y = Math.PI / 2; scena.add(fl); });
-      if (m.komentarz.some((c) => c.tekst.startsWith("🧱"))) [...m.kultura.gosc.flagi.filter((f) => f.typ === "ekipa"), ...m.kultura.gosc.flagi.filter((f) => f.typ !== "ekipa")].slice(0, 4).forEach((f, i) => {
+      if (sektorGosci) [...m.kultura.gosc.flagi.filter((f) => f.typ === "ekipa"), ...m.kultura.gosc.flagi.filter((f) => f.typ !== "ekipa")].slice(0, 4).forEach((f, i) => {
         const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2); fl.position.set(DL / 2 - 12.5 + i * 3.3, 1.5, -SZ / 2 - 5.4); scena.add(fl);
       });
     }
@@ -401,7 +402,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       const pod = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), new THREE.MeshLambertMaterial({ color: 0x3a3f47 })); pod.position.set(-DL / 2 - 5.2, 0.4, 0); scena.add(pod);
       const p = stworzPostac({ dna: dnaTla("kibic", m.dom.klubId, 0), rola: "kibic", osoba: `gniazdowy-${m.dom.klubId}`, koszulka: stroje.dom.pole.baza, dodatek: stroje.dom.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 401, model: true, cywil: true, lekka: ust.lekka });
       p.g.position.set(-DL / 2 - 5.2, 0.8, 0); p.g.rotation.y = -Math.PI / 2; const mg = megafon(); mg.rotation.x = Math.PI / 2; wDloni(p, 1, mg, 0.04); scena.add(p.g); gniazdowi.push({ p, baza: p.g.position.clone(), gosc: false });
-      if (m.komentarz.some((c) => c.tekst.startsWith("🧱"))) {
+      if (sektorGosci) {
         const q = stworzPostac({ dna: dnaTla("kibic", m.gosc.klubId, 0), rola: "kibic", osoba: `gniazdowy-${m.gosc.klubId}`, koszulka: stroje.gosc.pole.baza, dodatek: stroje.gosc.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 402, model: true, cywil: true, lekka: ust.lekka });
         q.g.position.set(DL / 2 - 7, 1.6, -SZ / 2 - 6.4); q.g.rotation.y = Math.PI; const mg2 = megafon(); mg2.rotation.x = Math.PI / 2; wDloni(q, 1, mg2, 0.04); scena.add(q.g); gniazdowi.push({ p: q, baza: q.g.position.clone(), gosc: true });
       }
