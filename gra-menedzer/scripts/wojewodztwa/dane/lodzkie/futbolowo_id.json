@@ -4,10 +4,17 @@
   "aks-sms-lodz",
   "akssmslodz",
   "aleksandrowlodzki",
+  "amii-nowosolna-lodz",
+  "amiinowosolnalodz",
+  "bedlno",
   "belchatow",
   "bialaczow",
+  "bialarawska",
+  "bialka-biala-rawska",
+  "bialkabialarawska",
   "boruta-zgierz",
   "borutazgierz",
+  "byszew",
   "bzura-ozorkow",
   "bzuraozorkow",
   "centrawalichnowy",
@@ -16,6 +23,10 @@
   "charlupiamala",
   "concordia-piotrkow-trybunalski",
   "concordiapiotrkowtrybunalski",
+  "czarni-bednary",
+  "czarnibednary",
+  "czastary",
+  "dabrowka",
   "dlutow",
   "ekolog-wojslawice",
   "ekologwojslawice",
@@ -25,14 +36,27 @@
   "footballcampustomaszowmazowiecki",
   "galewice",
   "galkowek",
+  "gks-bedlno",
   "gks-belchatow",
+  "gks-byszew",
+  "gks-czastary",
+  "gks-gruszczyce",
   "gks-ksawerow",
+  "gks-sedziejowice",
+  "gksbedlno",
   "gksbelchatow",
+  "gksbyszew",
+  "gksczastary",
+  "gksgruszczyce",
   "gksksawerow",
+  "gkssedziejowice",
   "glks-dlutow",
   "glks-sarnow/dalikow",
   "glksdlutow",
   "glkssarnow/dalikow",
+  "gornik-leczyca",
+  "gornikleczyca",
+  "gruszczyce",
   "hetman-rusiec",
   "hetmanrusiec",
   "iks-inowlodz",
@@ -40,22 +64,28 @@
   "inter-slawno",
   "interslawno",
   "iskra-dobron",
+  "iskra-gora-swietej-malgorzaty",
   "iskra-stolec",
   "iskradobron",
+  "iskragoraswietejmalgorzaty",
   "iskrastolec",
   "jagiellonia-tuszyn",
   "jagielloniatuszyn",
   "justynow",
   "jutrzenka-bychlew",
+  "jutrzenka-mokra-prawa",
   "jutrzenkabychlew",
+  "jutrzenkamokraprawa",
   "kanarki-malachowice",
   "kanarkimalachowice",
   "kas-konstantynow-lodzki",
   "kaskonstantynowlodzki",
   "kasztelan-zarnow",
   "kasztelanzarnow",
+  "kielczyglow",
   "kks-koluszki",
   "kkskoluszki",
+  "klubsportowy",
   "kobra-leznica-wielka",
   "kobraleznicawielka",
   "kolejarz-lodz",
@@ -67,28 +97,45 @@
   "kotanozorkow",
   "kp-byszewy",
   "kpbyszewy",
+  "krosniewianka",
   "ks-kutno",
+  "ks-ner-lodzki",
+  "ks-osiek",
+  "ks-radoszewice",
   "ksawerow",
+  "ksbedlno",
   "ksbelchatow",
   "ksbialaczow",
+  "ksbyszew",
   "kscentrawalichnowy",
+  "ksczastary",
+  "ksdabrowka",
   "ksdlutow",
   "ksgalewice",
+  "ksgruszczyce",
   "ksjustynow",
+  "kskielczyglow",
   "kskoluszki",
+  "kskrosniewianka",
   "ksksawerow",
   "kskutno",
+  "kslaszew",
   "kslodz",
   "kslubochnia",
+  "ksnerlodzki",
+  "ksosiek",
   "ksparadyz",
+  "ksradoszewice",
   "ksradzice",
   "ksrozyca",
   "kssarnow/dalikow",
+  "kssedziejowice",
   "kssmslodz",
   "ksustkow",
   "kswolakrzysztoporska",
   "kutno",
   "laktozalyszkowice",
+  "laszew",
   "lechia-belchatow",
   "lechia-tomaszow-mazowiecki",
   "lechiabelchatow",
@@ -97,41 +144,68 @@
   "lgks-charlupia-mala",
   "lgkscharlupiamala",
   "lks-bialaczow",
+  "lks-dabrowka",
   "lks-galkowek",
   "lks-lodz",
   "lks-lubochnia",
+  "lks-modlna",
   "lks-radzice",
   "lks-rozyca",
+  "lks-wierzchlas",
   "lks-wola-krzysztoporska",
   "lksbialaczow",
+  "lksdabrowka",
   "lksgalkowek",
   "lkslodz",
   "lkslubochnia",
+  "lksmodlna",
   "lksradzice",
   "lksrozyca",
+  "lkswierzchlas",
   "lkswolakrzysztoporska",
   "lodz",
   "lodzka-akademia-futbolu",
   "lodzkaakademiafutbolu",
+  "lodzki-klub-sportowy",
+  "lodzkiklubsportowy",
   "lubochnia",
   "luks-balucz",
   "luksbalucz",
   "lzs-centra-walichnowy",
   "lzs-justynow",
+  "lzs-kielczyglow",
+  "lzs-laszew",
   "lzscentrawalichnowy",
   "lzsjustynow",
+  "lzskielczyglow",
+  "lzslaszew",
+  "lzsstaw",
   "magnatsierpow",
+  "manchatan-nowy-kaweczyn",
+  "manchatannowykaweczyn",
   "mazovia-rawa-mazowiecka",
   "mazoviarawamazowiecka",
   "metalowiec-lodz",
   "metalowieclodz",
   "mgks-drzewica",
   "mgksdrzewica",
+  "mks-krosniewianka",
+  "mkskrosniewianka",
+  "modlna",
+  "mokraprawa",
+  "naprzod-jamno",
+  "naprzodjamno",
+  "nerlodzki",
   "nerpoddebice",
+  "nowosolnalodz",
+  "nowykaweczyn",
   "olimpia-karsznice",
   "olimpia-wola-zalezna",
+  "olimpiajezow",
   "olimpiakarsznice",
   "olimpiawolazalezna",
+  "olimpijczyk-peczniew",
+  "olimpijczykpeczniew",
   "orkan-buczek",
   "orkanbuczek",
   "orzel-kazimierz",
@@ -140,6 +214,9 @@
   "orzelkazimierz",
   "orzelparzeczew",
   "orzelwolawiazowa",
+  "osiek",
+  "ostrovia-ostrowek",
+  "ostroviaostrowek",
   "ostrowia-ostrowy",
   "ostrowiaostrowy",
   "piast-blaszki",
@@ -157,6 +234,7 @@
   "psvlodz",
   "ptc-pabianice",
   "ptcpabianice",
+  "radoszewice",
   "radzice",
   "rawamazowiecka",
   "relax-czerniewice",
@@ -173,19 +251,31 @@
   "sap-parzeczew",
   "sapparzeczew",
   "sarnow/dalikow",
+  "sedziejowice",
   "skalnik-sulejow",
   "skalniksulejow",
   "smslodz",
   "sokol-aleksandrow-lodzki",
+  "sokol-goszczanow",
+  "sokol-popow",
   "sokolaleksandrowlodzki",
+  "sokolgoszczanow",
+  "sokolpopow",
   "sparta-belchatow",
   "spartabelchatow",
+  "spmks-zychlin",
+  "spmkszychlin",
   "stal-glowno",
   "stal-niewiadow",
   "stalglowno",
   "stalniewiadow",
   "start-brzeziny",
+  "start-lubnice",
+  "start-szczawin",
   "startbrzeziny",
+  "startlubnice",
+  "startszczawin",
+  "swietejmalgorzaty",
   "switkamiensk",
   "szczerbiec-wolborz",
   "szczerbiecwolborz",
@@ -217,6 +307,9 @@
   "victoriazytno",
   "warta-osjakow",
   "wartaosjakow",
+  "widawia-widawa",
+  "widawiawidawa",
+  "wierzchlas",
   "witonianka-witonia",
   "witoniankawitonia",
   "wks-wielun",
@@ -240,6 +333,8 @@
   "zjednoczenistrykow",
   "zloczevia-zloczew",
   "zloczeviazloczew",
+  "zryw-sliwniki",
+  "zrywsliwniki",
   "zrywwygoda"
  ],
  "olimpia chasno": [
@@ -661,5 +756,209 @@
  "mierzyn": [
   "10333",
   "victoria-zytno"
+ ],
+ "galewice": [
+  "35878",
+  "wierzchlas"
+ ],
+ "talent burzenin": [
+  "26952",
+  "wierzchlas"
+ ],
+ "widawia widawa": [
+  "11794",
+  "wierzchlas"
+ ],
+ "mogre mokrsko": [
+  "32638",
+  "wierzchlas"
+ ],
+ "zryw wojcin": [
+  "23132",
+  "wierzchlas"
+ ],
+ "piast ruda": [
+  "23130",
+  "wierzchlas"
+ ],
+ "zryw ozegow": [
+  "899",
+  "wierzchlas"
+ ],
+ "sokolniki": [
+  "37307",
+  "wierzchlas"
+ ],
+ "hetman sieradz": [
+  "32708",
+  "wierzchlas"
+ ],
+ "pyszkow": [
+  "10234",
+  "wierzchlas"
+ ],
+ "ostrowia ostrowek": [
+  "9150",
+  "wierzchlas"
+ ],
+ "centra walichnowy": [
+  "20249",
+  "wierzchlas"
+ ],
+ "gruszczyce": [
+  "19637",
+  "wierzchlas"
+ ],
+ "ustkow": [
+  "19636",
+  "wierzchlas"
+ ],
+ "kalinowa": [
+  "19626",
+  "wierzchlas"
+ ],
+ "muks wroblew": [
+  "20454",
+  "wierzchlas"
+ ],
+ "pisia zygry": [
+  "10600",
+  "wierzchlas"
+ ],
+ "chrzastawa": [
+  "7700",
+  "wierzchlas"
+ ],
+ "strzelce wielkie": [
+  "4076",
+  "wierzchlas"
+ ],
+ "amatorzy zapolice": [
+  "8933",
+  "wierzchlas"
+ ],
+ "olimpia zdunska wola karsznice": [
+  "26954",
+  "wierzchlas"
+ ],
+ "czarni rzasnia": [
+  "938",
+  "wierzchlas"
+ ],
+ "plomien makowiska": [
+  "935",
+  "wierzchlas"
+ ],
+ "rebieskie": [
+  "35898",
+  "wierzchlas"
+ ],
+ "victoria skomlin": [
+  "10230",
+  "wierzchlas"
+ ],
+ "prosna wyszanow": [
+  "23131",
+  "wierzchlas"
+ ],
+ "orion olewin": [
+  "10746",
+  "wierzchlas"
+ ],
+ "wierzchlas": [
+  "10626",
+  "wierzchlas"
+ ],
+ "lgks charlupia mala": [
+  "2426",
+  "wierzchlas"
+ ],
+ "radoszewice": [
+  "940",
+  "wierzchlas"
+ ],
+ "ekolog wojslawice": [
+  "35880",
+  "wierzchlas"
+ ],
+ "zawisza pajeczno": [
+  "9986",
+  "wierzchlas"
+ ],
+ "warta osjakow": [
+  "19907",
+  "wierzchlas"
+ ],
+ "zloczevia zloczew": [
+  "10515",
+  "wierzchlas"
+ ],
+ "luks balucz": [
+  "28159",
+  "wierzchlas"
+ ],
+ "korab lask": [
+  "27812",
+  "wierzchlas"
+ ],
+ "jaga lututow": [
+  "5753",
+  "start-lubnice"
+ ],
+ "biala": [
+  "10235",
+  "start-lubnice"
+ ],
+ "kurow": [
+  "10624",
+  "start-lubnice"
+ ],
+ "krzyworzeka": [
+  "3366",
+  "start-lubnice"
+ ],
+ "dubidze": [
+  "10229",
+  "start-lubnice"
+ ],
+ "rolnik skapa": [
+  "10620",
+  "start-lubnice"
+ ],
+ "start lubnice": [
+  "4018",
+  "start-lubnice"
+ ],
+ "sokol regnow": [
+  "11354",
+  "olimpiajezow"
+ ],
+ "olimpia jezow": [
+  "10207",
+  "olimpiajezow"
+ ],
+ "amii lodz": [
+  "11463",
+  "olimpiajezow"
+ ],
+ "start pukinin": [
+  "3047",
+  "olimpiajezow"
+ ],
+ "byszewy": [
+  "35900",
+  "olimpiajezow"
+ ],
+ "sierakowianka sierakowice": [
+  "10457",
+  "olimpiajezow"
+ ],
+ "gluchow": [
+  "3053",
+  "olimpiajezow"
+ ],
+ "korona stary dwor": [
+  "3049",
+  "olimpiajezow"
  ]
 }

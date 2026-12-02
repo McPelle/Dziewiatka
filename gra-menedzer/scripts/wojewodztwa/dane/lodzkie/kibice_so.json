@@ -1,0 +1,136 @@
+{
+ "GKS Bełchatów": {
+  "url": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
+  "nazwa": "GKS Bełchatów",
+  "zgody": [
+   "Wisła Sandomierz",
+   "Pelister Bitola (Macedonia)"
+  ],
+  "uklady": [
+   "Hutnik Kraków"
+  ],
+  "kosy": [
+   "Widzew Łódź",
+   "Ruch Chorzów",
+   "Wisła Kraków",
+   "Elana Toruń",
+   "RKS Radomski"
+  ],
+  "grupy": [
+   "Valiant Boys (h)",
+   "BP’08 – Bełchatowscy Patrioci (u)",
+   "Nieformalni Fanatycy (u)"
+  ],
+  "rok": 1977,
+  "barwy": "biało-zielono-czarne"
+ },
+ "Lechia Tomaszów Mazowiecki": {
+  "url": "https://stadionowioprawcy.net/ekipy/lechia-tomaszow-mazowiecki/",
+  "nazwa": "Lechia Tomaszów Mazowiecki",
+  "kosy": [
+   "Świt Nowy Dwór Mazowiecki",
+   "-->",
+   "Artykuły związane z klubem",
+   "Zobacz starsze >",
+   "Ranking Wyjazdowy",
+   "Gospodarz",
+   "Ekipa wyjazdowa",
+   "Liczba",
+   "KM",
+   "Jagiellonia Białystok",
+   "Zagłębie Lubin",
+   "250",
+   "509"
+  ],
+  "rok": 1923,
+  "barwy": "zielono-czerwone"
+ },
+ "Pelikan Łowicz": {
+  "url": "https://stadionowioprawcy.net/ekipy/pelikan-lowicz/",
+  "nazwa": "Pelikan Łowicz",
+  "zgody": [
+   "Unia Skierniewice",
+   "Lechia Tomaszów Mazowiecki"
+  ],
+  "kosy": [
+   "GKS Bełchatów",
+   "Świt Nowy Dwór Mazowiecki",
+   "Legia Warszawa",
+   "Radomiak Radom",
+   "Victoria Sulejówek",
+   "Bug Wyszków"
+  ],
+  "grupy": [
+   "Pelikan Łowicz 1945 - Duma i Tradycja (u)",
+   "Green Birds (h)"
+  ],
+  "rok": 1945,
+  "barwy": "biało-zielone"
+ },
+ "RKS Radomsko": {
+  "url": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
+  "nazwa": "RKS Radomsko",
+  "uklady": [
+   "Piast Gliwice",
+   "GKS Jastrzębie"
+  ],
+  "kosy": [
+   "GKS Bełchatów",
+   "ŁKS Łódź",
+   "Polonia Piotrków Trybunalski"
+  ],
+  "grupy": [
+   "Banditenstadt (h)",
+   "YBB'03 - Yellow Blue Brigade (u)"
+  ],
+  "rok": 1979,
+  "barwy": "żółto-niebieskie"
+ },
+ "Unia Skierniewice": {
+  "url": "https://stadionowioprawcy.net/ekipy/unia-skierniewice/",
+  "nazwa": "Unia Skierniewice",
+  "zgody": [
+   "Lechia Tomaszów Mazowiecki",
+   "Pelikan Łowicz"
+  ],
+  "kosy": [
+   "ŁKS Łódź",
+   "Olimpia Grudziądz",
+   "Świt Nowy Dwór Mazowiecki",
+   "Mazowsze Grójec",
+   "Victoria Sulejówek"
+  ],
+  "grupy": [
+   "Unici (u)"
+  ],
+  "rok": 1945,
+  "barwy": "biało-niebiesko-żółte"
+ },
+ "ŁKS Łódź": {
+  "url": "https://stadionowioprawcy.net/ekipy/lks-lodz/",
+  "nazwa": "ŁKS Łódź",
+  "zgody": [
+   "GKS Tychy",
+   "Zawisza Bydgoszcz",
+   "Lech Poznań",
+   "(od",
+   "30.09.2017",
+   ")"
+  ],
+  "kosy": [
+   "Widzew Łódź",
+   "Ruch Chorzów",
+   "Wisła Kraków",
+   "Elana Toruń",
+   "Stal Rzeszów",
+   "Legia Warszawa",
+   "Arka Gdynia"
+  ],
+  "grupy": [
+   "Uliczni Wojownicy (h)",
+   "Galera Warriors (u)"
+  ],
+  "rok": 1908,
+  "barwy": "biało-czerwono-białe"
+ }
+}

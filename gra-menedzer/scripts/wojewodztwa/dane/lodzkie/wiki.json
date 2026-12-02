@@ -27,7 +27,14 @@
  "4003": {},
  "3985": {},
  "3949": {},
- "6908": {},
+ "6908": {
+  "rokZalozenia": 1999,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
+  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
+  "artykul": "UKS SMS Łódź (piłka nożna)",
+  "dopasowanie": "wiki+"
+ },
  "4125": {
   "rokZalozenia": 1946,
   "barwy": "niebiesko-biało-zielone",
@@ -63,7 +70,30 @@
   "pojemnoscZ": "GKS Bełchatów (sekcja o stadionie)",
   "artykul": "GKS Bełchatów"
  },
- "375": {},
+ "375": {
+  "rokZalozenia": 1993,
+  "barwy": "żółto-niebieskie",
+  "stadion": "Stadion im. Henryka Reymana,; ul. Kościuszki 26, Kutno",
+  "stadionArtykul": "Stadion Miejski im. Henryka Reymana w Kutnie",
+  "stroje": [
+   {
+    "lewareka": "0017F5",
+    "koszulka": "0017F5",
+    "prawareka": "0017F5",
+    "spodenki": "0017F5",
+    "skarpety": "FFF600"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "MKS Kutno",
+  "dopasowanie": "wiki+"
+ },
  "3997": {
   "rokZalozenia": 1945,
   "barwy": "czerwono-biało-czerwone",
@@ -251,7 +281,14 @@
   "pojemnoscZ": "Boruta Zgierz (piłka nożna) (sekcja o stadionie)",
   "artykul": "Boruta Zgierz (piłka nożna)"
  },
- "8253": {},
+ "8253": {
+  "rokZalozenia": 1999,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
+  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
+  "artykul": "UKS SMS Łódź (piłka nożna)",
+  "dopasowanie": "wiki+"
+ },
  "8388": {},
  "6910": {
   "rokZalozenia": 1946,
@@ -525,7 +562,30 @@
  "4131": {},
  "9238": {},
  "4106": {},
- "7109": {},
+ "7109": {
+  "rokZalozenia": 1993,
+  "barwy": "żółto-niebieskie",
+  "stadion": "Stadion im. Henryka Reymana,; ul. Kościuszki 26, Kutno",
+  "stadionArtykul": "Stadion Miejski im. Henryka Reymana w Kutnie",
+  "stroje": [
+   {
+    "lewareka": "0017F5",
+    "koszulka": "0017F5",
+    "prawareka": "0017F5",
+    "spodenki": "0017F5",
+    "skarpety": "FFF600"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "MKS Kutno",
+  "dopasowanie": "wiki+"
+ },
  "4242": {},
  "9913": {},
  "4113": {},
@@ -561,7 +621,14 @@
   "artykul": "Włókniarz Pabianice"
  },
  "4255": {},
- "8941": {},
+ "8941": {
+  "rokZalozenia": 1999,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
+  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
+  "artykul": "UKS SMS Łódź (piłka nożna)",
+  "dopasowanie": "wiki+"
+ },
  "4043": {},
  "9571": {},
  "4097": {},
