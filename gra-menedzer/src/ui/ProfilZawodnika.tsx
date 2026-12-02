@@ -9,13 +9,16 @@ import { potwierdz } from "./okna";
 import { latDoKonca, oknoOtwarte, przedluzKontrakt, wykupKlauzula, wypozyczNaZewnatrz, zakonczWypozyczenieTeraz, zwolnijZawodnika } from "../engine/sezon";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU, zmienNumer } from "../engine/swiat";
 import type { Cecha, StanGry, Zawodnik } from "../engine/types";
-import { ETYKIETA_ATRYB, kluczoweAtryby, SKILL } from "../engine/atrybuty";
+import { ETYKIETA_ATRYB, SKILL } from "../engine/atrybuty";
+import { DEF_UM, detale, GRUPY_WIDOCZNE, IDX, KLUCZE_UKRYTE, opisUkrytej, osieRadaru, podatnosc99, pozSZaw, sredniaRadaru, WAGI_POZ, wartosciRadaru, wiedzaOUkrytych, ovrNaPozycjiZ } from "../engine/umiejetnosci";
+import { opisPowrotu, etapUrazu } from "../engine/urazy";
+import { PierscienOVR, RadarUmiejetnosci } from "./WykresyZawodnika";
 import {
   ileIndywidualnych, ileNauki, limitIndywidualnych, limitNauki, pozycjeDoNauki, przerwijNauke,
   tempoNauki, ustawNaukePozycji, ustawTreningIndywidualny, usunTreningIndywidualny,
 } from "../engine/trening";
 import { etykietaPoz, ETYKIETA_POZ, SKROT_POZ } from "../data/pozycje";
-import { roleDla, rolaZawodnika } from "../data/role";
+import { dopasowanieRoli, roleDla, rolaZawodnika } from "../data/role";
 import type { AtrybutKlucz } from "../engine/types";
 import { jezykZawodnika, mowiPoAngielskuZamiastOjczystego, NAZWA_JEZYKA, NAZWA_POZIOMU, polski, poziom } from "../engine/jezyki";
 import { narodowoscKraju } from "../data/narodowosci";
@@ -26,7 +29,7 @@ import { StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
 import { M } from "./motyw";
-import { PasekAtrybutu, Sekcja, SiatkaKafli } from "./komponenty";
+import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
@@ -37,18 +40,84 @@ const CECHA_NAZWA: Record<Cecha, string> = {
   profesjonalista: "💎 Profesjonalista", lojalny: "🤝 Lojalny klubowi", niespokojny: "✈️ Niespokojny duch",
 };
 
-/** Paski atrybutów zawodnika w skali kolorów FM (kluczowe dla pozycji wyróżnione ★) + przywództwo. */
-function Atrybuty({ z }: { z: Zawodnik }) {
-  if (!z.atrybuty) return null;
-  const klucz = new Set(kluczoweAtryby(z.poz));
+/** Komórka atrybutu (FM): nazwa, kolorowa liczba i cienki pasek; ★ = ważny dla pozycji. */
+function Komorka({ et, v, kluczowy, opis }: { et: string; v: number; kluczowy?: boolean; opis?: string }) {
+  const kol = kolorOceny(v);
   return (
-    <Sekcja tytul="Atrybuty" ikona="📊" styl={{ marginHorizontal: 0, marginTop: 14 }} prawy={<Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>★ kluczowe</Text>}>
-      {SKILL.map((k) => (
-        <PasekAtrybutu key={k} etykieta={`${klucz.has(k) ? "★ " : ""}${ETYKIETA_ATRYB[k]}`} v={z.atrybuty![k]} wyrozniony={klucz.has(k)} />
-      ))}
-      <View style={{ borderTopWidth: 1, borderTopColor: K.linia, marginTop: 4, paddingTop: 4 }}>
-        <PasekAtrybutu etykieta="👑 Przywództwo" v={z.atrybuty.prz} wyrozniony />
+    <View style={{ width: "50%", paddingHorizontal: 4, paddingVertical: 3 }} accessibilityLabel={`${et} ${Math.round(v)}${opis ? ` — ${opis}` : ""}`}>
+      <View style={[st.wiersz, { justifyContent: "space-between", gap: 4 }]}>
+        <Text style={{ flex: 1, color: kluczowy ? K.tekst : K.szary, fontSize: 12.5, fontWeight: kluczowy ? "800" : "500", fontFamily: CZCIONKA }} numberOfLines={1}>{kluczowy ? "★ " : ""}{et}</Text>
+        <Text style={{ color: kol, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA, minWidth: 22, textAlign: "right" }}>{Math.round(v)}</Text>
       </View>
+      <View style={{ height: 3, backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 2, marginTop: 2, overflow: "hidden" }}>
+        <View style={{ width: `${Math.max(2, Math.min(100, v))}%`, height: 3, backgroundColor: kol, opacity: 0.85 }} />
+      </View>
+    </View>
+  );
+}
+
+/** Umiejętności szczegółowe w grupach (techniczne, mentalne, fizyczne; bramkarze — bramkarskie na górze),
+ *  ★ = najważniejsze dla pozycji szczegółowej; ukryte (osobowość) — tylko w przybliżeniu, wg wiedzy sztabu (jak w FM). */
+function Atrybuty({ s, z }: { s: StanGry; z: Zawodnik }) {
+  const a = detale(z);
+  const w = WAGI_POZ[pozSZaw(z)];
+  const progi = [...w].filter((x) => x > 0).sort((x, y) => y - x);
+  const prog = progi[Math.min(5, progi.length - 1)] ?? 1;
+  const grupy = z.poz === "BR" ? [GRUPY_WIDOCZNE[3], GRUPY_WIDOCZNE[1], GRUPY_WIDOCZNE[2], GRUPY_WIDOCZNE[0]] : GRUPY_WIDOCZNE.slice(0, 3);
+  const [pokazTech, setPokazTech] = useState(false);
+  const wiedza = wiedzaOUkrytych(s, z);
+  const slabN = Math.round(a[IDX.slabN]);
+  return (
+    <>
+      {grupy.map((g, gi) => {
+        const zwin = z.poz === "BR" && g.grupa === "tech" && !pokazTech;
+        return (
+          <Sekcja key={g.grupa} tytul={g.tytul} ikona={g.ikona} styl={{ marginHorizontal: 0, marginTop: gi ? 10 : 14 }}
+            prawy={gi === 0 ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>★ ważne na poz. {SKROT_POZ[pozSZaw(z)]}</Text> : z.poz === "BR" && g.grupa === "tech" ? <Pressable onPress={() => setPokazTech(!pokazTech)}><Text style={{ color: K.niebieski, fontSize: 11, fontFamily: CZCIONKA }}>{pokazTech ? "zwiń" : "pokaż"}</Text></Pressable> : undefined}>
+            {!zwin && (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 }}>
+                {g.klucze.map((k) => <Komorka key={k} et={DEF_UM[k].nazwa} v={a[IDX[k]]} kluczowy={w[IDX[k]] >= prog} opis={DEF_UM[k].opis} />)}
+              </View>
+            )}
+          </Sekcja>
+        );
+      })}
+      <Sekcja tytul="Osobowość i ukryte" ikona="🔒" styl={{ marginHorizontal: 0, marginTop: 10 }}
+        prawy={<Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>{["brak wiedzy", "ogólna ocena", "dość dokładnie", "dokładnie"][wiedza]}</Text>}>
+        <View style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4 }]}>
+          <Text style={[st.maly, { flex: 1 }]}>Lepsza noga: <Text style={{ color: K.tekst, fontWeight: "800" }}>{NOGA_NAZWA[z.noga]}</Text> · słabsza noga</Text>
+          <Text style={{ color: kolorOceny(slabN * 20), fontWeight: "900", letterSpacing: 2 }}>{"●".repeat(slabN)}<Text style={{ color: K.linia }}>{"●".repeat(5 - slabN)}</Text></Text>
+        </View>
+        {[...KLUCZE_UKRYTE.map((k) => [DEF_UM[k].nazwa, a[IDX[k]], DEF_UM[k].opis] as const), ["Podatność na kontuzje", podatnosc99(z), "Jak łatwo łapie urazy (wysoka = źle)."] as const].map(([et, v, op]) => {
+          const o = opisUkrytej(v, wiedza);
+          const zle = et === "Podatność na kontuzje";
+          const kol = wiedza === 0 ? K.szary : kolorOceny(zle ? 100 - v : v);
+          return (
+            <View key={et} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]} accessibilityLabel={`${et}: ${o.tekst}. ${op}`}>
+              <Text style={[st.maly, { flex: 1 }]} numberOfLines={1}>{et}</Text>
+              <Text style={{ color: kol, fontSize: 12.5, fontWeight: "800", fontFamily: CZCIONKA }}>{o.v != null ? `${o.v} · ` : o.zakres ? `${o.zakres[0]}–${o.zakres[1]} · ` : ""}{o.tekst}</Text>
+            </View>
+          );
+        })}
+        {wiedza < 3 && <Text style={[st.maly, { marginTop: 4, fontSize: 11 }]}>{z.klubId === s.mojKlub ? "Lepszy asystent/analityk i czas spędzony w klubie = dokładniejsza wiedza o charakterze zawodnika." : "Skaut (Sztab) i obserwowanie zawodnika odsłaniają jego charakter — jak w FM, cechy ukryte widać tylko w przybliżeniu."}</Text>}
+      </Sekcja>
+    </>
+  );
+}
+
+/** Radar grup umiejętności z nakładką: średnia zawodników tej samej pozycji w lidze. */
+function RadarProfilu({ s, z }: { s: StanGry; z: Zawodnik }) {
+  const [porown, setPorown] = useState(true);
+  const osie = osieRadaru(z);
+  const v = wartosciRadaru(z, osie);
+  const liga = z.klubId ? s.ligi.find((l) => l.kluby.includes(z.klubId!)) : undefined;
+  const pula = liga ? liga.kluby.flatMap((id) => s.kluby[id]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((x) => x && x.id !== z.id && x.poz === z.poz) : [];
+  const sr = porown && pula.length >= 4 ? sredniaRadaru(pula, osie) : null;
+  return (
+    <Sekcja tytul="Profil umiejętności" ikona="🕸" styl={{ marginHorizontal: 0, marginTop: 12 }}
+      prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }}><Text style={{ color: porown ? K.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
+      <RadarUmiejetnosci osie={osie.map((o) => o.etykieta)} wartosci={v} porownanie={sr} klucz={z.id} rozmiar={250}
+        podpisPorownania={sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
     </Sekcja>
   );
 }
@@ -127,16 +196,12 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   <Text style={[st.maly, { marginTop: 2 }]}>
                     🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
-                  <View style={[st.wiersz, { marginTop: 10, gap: 10, alignItems: "center" }]}>
-                    <View style={[{ width: 58, height: 64, borderRadius: 12, borderBottomLeftRadius: 29, borderBottomRightRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: M.akcent, borderWidth: 1, borderColor: "#b47a08" },
-                      web({ backgroundImage: G.zloto, boxShadow: "0 5px 0 #8a5d06, 0 10px 18px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.7)" })]}>
-                      <Text style={[{ color: K.naZlocie, fontSize: 26, fontWeight: "900", lineHeight: 28 }, web({ textShadow: "0 1px 0 rgba(255,255,255,0.6)" })]}>{Math.floor(z.umiej)}</Text>
-                      <Text style={{ color: "#4a3000", fontSize: 8.5, fontWeight: "900", letterSpacing: 1 }}>OVR</Text>
-                    </View>
-                    <View>
-                      <Text style={[st.maly, { fontSize: 11 }]}>POTENCJAŁ</Text>
-                      <Text style={{ color: K.zielony, fontSize: 20, fontWeight: "900" }}>{Math.floor(z.potencjal)}</Text>
-                    </View>
+                  <View style={[st.wiersz, { marginTop: 10, gap: 10, alignItems: "center", flexWrap: "wrap" }]}>
+                    <PierscienOVR ovr={z.umiej} potencjal={z.potencjal} rozmiar={84} klucz={z.id} />
+                    {(() => { // OVR na innych pozycjach (z umiejętności) — gdzie jeszcze mógłby grać
+                      const inne = (z.pozycjeDodatkowe ?? []).map((p) => [p, ovrNaPozycjiZ(z, p)] as const);
+                      return inne.length ? <Text style={[st.maly, { fontSize: 11 }]}>{inne.map(([p, v]) => `${SKROT_POZ[p]} ${Math.floor(v)}`).join(" · ")}</Text> : null;
+                    })()}
                   </View>
                   {z.cechy && z.cechy.length > 0 && (
                     <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
@@ -226,7 +291,8 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   { etykieta: "Morale", wartosc: `${Math.round(z.morale)}%`, kolor: moraleKolor },
                 ]} />
               </View>
-              <Atrybuty z={z} />
+              <RadarProfilu s={s} z={z} />
+              <Atrybuty s={s} z={z} />
               {z.klubId && (() => {
                 // #195 porównanie z zawodnikami ligi (percentyle): OVR, gole i asysty na tle tej samej ligi i pozycji
                 const liga = s.ligi.find((l) => l.kluby.includes(z.klubId!)); if (!liga) return null;
@@ -280,7 +346,16 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${z.mecze} mecz. · ${z.gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
-                {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={`${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
+                {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={z.uraz ? opisPowrotu(s, z) : `${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
+                {z.uraz && (() => { const e = etapUrazu(s, z); if (!e) return null; const u = z.uraz!; const caly = Math.max(1, u.do - u.od), uplyw = Math.min(caly, caly - e.dni);
+                  return (
+                    <View style={{ paddingVertical: 4 }}>
+                      <View style={{ height: 6, backgroundColor: K.linia, borderRadius: 3, overflow: "hidden", flexDirection: "row" }}>
+                        <View style={{ width: `${Math.round(uplyw / caly * 100)}%`, backgroundColor: e.etap === "leczenie" ? K.czerwony : e.etap === "trening indywidualny" ? K.akcent : K.zielony }} />
+                      </View>
+                      <Text style={[st.maly, { fontSize: 11, marginTop: 2 }]}>Leczenie → trening indywidualny → pełny trening → gra. Po powrocie przez ok. 3 tygodnie większe ryzyko nawrotu (fizjoterapeuta je zmniejsza).</Text>
+                    </View>
+                  ); })()}
               </Sekcja>
 
 
@@ -398,12 +473,12 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                         const wybrana = akt?.kod === r.kod;
                         return (
                           <Pressable key={r.kod} onPress={() => { s.taktyka.role = { ...(s.taktyka.role ?? {}), [z.id]: r.kod }; odswiez(); }} style={[st.chip, wybrana && st.chipAktywny]}>
-                            <Text style={{ color: wybrana ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 12 }}>{r.nazwa}</Text>
+                            <Text style={{ color: wybrana ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 12 }}>{r.nazwa} <Text style={{ color: wybrana ? K.naZlocie : kolorOceny(50 + (dopasowanieRoli(z, r) - 1) * 80), fontWeight: "900" }}>{Math.round(dopasowanieRoli(z, r) * 100)}%</Text></Text>
                           </Pressable>
                         );
                       })}
                     </View>
-                    {akt && <Text style={[st.maly, { marginTop: 2 }]}>{akt.opis}</Text>}
+                    {akt && <Text style={[st.maly, { marginTop: 2 }]}>{akt.opis} Kluczowe: {akt.klucze.map((k) => `${DEF_UM[k].nazwa.toLowerCase()} ${Math.round(detale(z)[IDX[k]])}`).join(", ")}. Dopasowanie {Math.round(dopasowanieRoli(z, akt) * 100)}% (poniżej 75% rola szkodzi drużynie).</Text>}
                   </View>
                 );
               })()}

@@ -26,7 +26,7 @@ export function stworzPostac(o: { twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dn
       const atrapa = () => new THREE.Object3D(); // stawy zastąpione szkieletem — gesty przez gest() (celowanie kośćmi ramion)
       const bark = (x: number) => { const b = new THREE.Object3D(); b.position.set(x, 1.5, 0); md.g.add(b); return b; }; // zgodność ze starym API; rekwizyty: wDloni()
       const tul = new THREE.Object3D(); tul.position.y = 1.0; md.g.add(tul);
-      const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
+      const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 28), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
       cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; md.g.add(cien);
       const uda: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], lydki: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], ramiona: [THREE.Object3D, THREE.Object3D] = [bark(-0.22), bark(0.22)];
       // twarz z DNA osoby (ta sama co na portrecie): morfy kształtu, karnacja, włosy, mimika i mruganie
@@ -111,7 +111,7 @@ export function stworzPostac(o: { twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dn
   };
   const ramiona: [THREE.Object3D, THREE.Object3D] = [reka(-0.27), reka(0.27)];
   // cień kontaktowy (miękka plamka pod stopami — „miękkie cienie")
-  const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }));
+  const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 28), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }));
   cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; g.add(cien);
   g.scale.setScalar(1.05 + ((o.seed >>> 3) % 5) * 0.025); // wzrost 1,72–1,92 m
   return { twarz, g, uda: [u1, u2], lydki: [k1, k2], ramiona, tulow, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0 };

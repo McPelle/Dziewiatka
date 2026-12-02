@@ -72,7 +72,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const el = host.current as unknown as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !ust.lekka, powerPreference: "high-performance" }); } catch { onBlad(); return; }
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch { onBlad(); return; }
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2));
     renderer.setSize(W(), H());
@@ -160,9 +160,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uB; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uS;")
         .replace("#include <map_fragment>", "vec4 mk = texture2D(map, vMapUv); vec3 kol = uB * (1.0 - mk.r - mk.g) + uP1 * mk.r + uP2 * mk.g; kol = mix(kol, uS, mk.b); diffuseColor.rgb *= kol;");
     };
-    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), matPilki);
+    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 22), matPilki);
     pilka.castShadow = true; scena.add(pilka);
-    const cienP = new THREE.Mesh(new THREE.CircleGeometry(0.3, 14), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
+    const cienP = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
     cienP.rotation.x = -Math.PI / 2; scena.add(cienP);
     // ślady na murawie po deszczu: błoto i ślizgi zostają w polach karnych
     if (ust.pogoda === "deszcz") {
@@ -1331,7 +1331,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), graj: (pkt: PunktAkcji[]) => nowaSekwencja(pkt), stan: () => ({ staly: staly?.typ, si, n: segs.length, czeka: czekaNaKrok }), obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
     const ustawJakosc = () => {
       const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
-      renderer.setPixelRatio(Math.max(0.75, pr)); composer.setPixelRatio(Math.max(0.75, pr)); composer.setSize(W(), H());
+      renderer.setPixelRatio(Math.max(1, pr)); composer.setPixelRatio(Math.max(1, pr)); composer.setSize(W(), H()); // nigdy poniżej 1 — „kwadratowy” obraz; najpierw wyłączane są efekty
       bloom.enabled = jakosc >= 2 && (ust.noc || wieczor);
       renderer.shadowMap.enabled = !ust.lekka && jakosc >= 1;
     };

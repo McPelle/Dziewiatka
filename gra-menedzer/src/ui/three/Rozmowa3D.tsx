@@ -11,7 +11,7 @@ import type { Klub, Zawodnik } from "../../engine/types";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { kity } from "../strojeDane";
-import { grajPoze, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { emocja as ustawEmocje, gestZgiety, grajPoze, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
@@ -30,14 +30,16 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna }: { klub: 
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // wydajność (scena „chodziła” wolno): rozdzielczość do 1,5×, jedno źródło cienia z mapą 1024 i filtrem PCF,
+    // rysowanie bez łańcucha efektów (OutputPass robił to samo co renderer: tone mapping + sRGB), pauza poza ekranem
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.5)); renderer.setSize(W(), H());
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
     el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x2a2520);
     const kity0 = kity(klub); const kit = z.poz === "BR" ? kity0.bramkarz[0] : kity0.pole[0];
     scena.add(new THREE.HemisphereLight(0xfff4e6, 0x3a2f25, 0.8));
-    const okno = new THREE.DirectionalLight(0xfff2dd, 1.3); okno.position.set(-4, 4, 1); okno.castShadow = true; scena.add(okno);
+    const okno = new THREE.DirectionalLight(0xfff2dd, 1.3); okno.position.set(-4, 4, 1); okno.castShadow = true; okno.shadow.mapSize.set(1024, 1024); okno.shadow.camera.near = 0.5; okno.shadow.camera.far = 12; Object.assign(okno.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); scena.add(okno);
     const lampa = new THREE.PointLight(0xffd9a0, 1.5, 6); lampa.position.set(0.8, 2.1, 0.2); scena.add(lampa);
     const drewno = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.55 });
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.85 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
@@ -85,7 +87,8 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna }: { klub: 
     else { trener.g.position.set(0.45, -0.08, 0.95); trener.g.rotation.y = Math.PI; trener.uda.forEach((u) => (u.rotation.x = -1.45)); trener.lydki.forEach((l) => (l.rotation.x = 1.45)); }
     scena.add(trener.g);
     const cam = new THREE.PerspectiveCamera(36, W() / H(), 0.05, 50);
-    const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam)); composer.addPass(new OutputPass());
+    const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam)); composer.addPass(new OutputPass()); // tylko do sprzątania (nieużywany przy rysowaniu)
+    let widac = true; const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
     let t = 0, ost = performance.now(), raf = 0, emo = 0;
     const petla = () => {
@@ -94,6 +97,8 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna }: { klub: 
       const { emocja: e, mowi: m } = stan.current;
       emo += (e - emo) * Math.min(1, dt * 2);
       minka(zaw, emo, t, m === "zawodnik");
+      ustawEmocje(zaw, emo > 0.35 ? "radosc" : emo < -0.45 ? "krzyk" : emo < -0.2 ? "porazka" : m === "zawodnik" ? "skupienie" : "neutralna", 0.6); // mimika modelu (twarz z DNA)
+      if (zaw.rig && m === "zawodnik") gestZgiety(zaw, 0, [-0.25, -0.55, 0.8], [0.25 + Math.sin(t * 2.3) * 0.25, 0.15 + Math.abs(Math.sin(t * 3.1)) * 0.25, 1], 0.45); // gestykulacja dłonią w rytm mowy
       // mowa ciała: zadowolony — otwarte ręce i kiwanie; zły — skrzyżowane ręce, odchylony; neutralny — słucha
       const [r1, r2] = zaw.ramiona;
       if (zaw.rig) grajPoze(zaw, m === "zawodnik" ? "mowiPrzyStole" : emo < -0.3 ? "siedziRekeSkrzyz" : emo > 0.3 ? "sluchaSiedzi" : "przyStole", dt, 0.3);
@@ -107,12 +112,12 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna }: { klub: 
       // siedzący model jest niższy od dawnej postaci — kamera niżej
       const pc = mdl ? (blisko ? new THREE.Vector3(-0.3, 1.38, 0.35) : new THREE.Vector3(-1.05, 1.75, 2.0)) : blisko ? new THREE.Vector3(-0.35, 1.95, 0.55) : new THREE.Vector3(-1.05, 1.95, 2.0);
       cam.position.lerp(pc, 1 - Math.exp(-dt * 1.8)); if (mdl) cam.lookAt(0, blisko ? 1.2 : 1.0, -0.8); else cam.lookAt(0, blisko ? 1.9 : 1.6, -0.95);
-      if (lekka) renderer.render(scena, cam); else composer.render(dt);
+      if (widac) renderer.render(scena, cam);
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
+    return () => { cancelAnimationFrame(raf); obs?.disconnect(); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
   }, [klub.id, z.id, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#2a2520", borderRadius: 12, overflow: "hidden" }} />;
 }

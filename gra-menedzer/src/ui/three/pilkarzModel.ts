@@ -381,9 +381,11 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
   const klip = POZA_KLIP[poza];
   if (klip && r.akcje[klip]) {
     if (r.jednorazowa !== klip) {
-      const a = r.akcje[klip]; a.reset(); a.setEffectiveWeight(1); a.fadeIn(0.12); a.play();
-      if (r.jednorazowa && r.akcje[r.jednorazowa]) r.akcje[r.jednorazowa].fadeOut(0.12);
-      for (const n of ["stoi", "trucht", "sprint"]) r.akcje[n]?.fadeOut(0.12);
+      // płynne przejście: pozy sceniczne (rozmowa, szatnia) przenikają się dłużej niż akcje meczowe
+      const fade = KLIPY_SCEN.includes(klip) || klip === "siedzi" || klip === "klaszcze" ? 0.45 : klip === "radosc" || klip === "lezy" ? 0.25 : 0.14;
+      const a = r.akcje[klip]; a.reset(); a.setEffectiveWeight(1); a.fadeIn(fade); a.play();
+      if (r.jednorazowa && r.akcje[r.jednorazowa]) r.akcje[r.jednorazowa].fadeOut(fade);
+      for (const n of ["stoi", "trucht", "sprint"]) r.akcje[n]?.fadeOut(fade);
       r.jednorazowa = klip;
       r.korzen.scale.x = (lustro && klip === "parada") || (r.styl?.lewonozny && (klip === "strzal" || klip === "podanie")) ? -1 : 1; // lewonożni — lustrzany strzał/podanie
     }
