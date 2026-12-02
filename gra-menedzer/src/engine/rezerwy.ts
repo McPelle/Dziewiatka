@@ -16,12 +16,24 @@ const RE = /\s+(II|III|IV|2|3)(?=\s|\/|$)/;
 const rdzen = (n: string) => n.replace("II/KS", "KS").replace(RE, "").replace(/\s+/g, " ").trim().toLowerCase();
 const numerZespolu = (n: string) => { const m = n.match(RE); return !m ? 1 : m[1] === "II" || m[1] === "2" ? 2 : m[1] === "III" || m[1] === "3" ? 3 : 4; };
 
+// SIL-021: indeks rdzeń nazwy + miasto → zespoły, budowany raz na kolejkę (wcześniej pełny skan ~2500 klubów z dwoma
+// wyrażeniami regularnymi przy każdym wywołaniu, także dla każdego kandydata do powołania).
+const _indeks = new WeakMap<object, { klucz: string; mapa: Map<string, string[]> }>();
+function indeksZespolow(s: StanGry): Map<string, string[]> {
+  const klucz = `${s.sezon}|${s.kolejka}|${s.koniecSezonu ? 1 : 0}`;
+  const c = _indeks.get(s.kluby);
+  if (c && c.klucz === klucz) return c.mapa;
+  const mapa = new Map<string, string[]>();
+  for (const x of Object.values(s.kluby)) { const key = `${rdzen(x.nazwa)}|${x.miasto}`; const l = mapa.get(key); if (l) l.push(x.id); else mapa.set(key, [x.id]); }
+  _indeks.set(s.kluby, { klucz, mapa });
+  return mapa;
+}
 /** Wszystkie zespoły klubu obecne w grze (I, II, III…), posortowane od pierwszego. */
 export function zespolyKlubu(s: StanGry, klubId: string): Klub[] {
   const k = s.kluby[klubId];
   if (!k) return [];
-  const r = rdzen(k.nazwa);
-  return Object.values(s.kluby).filter((x) => !x.pozaPiramida && !x.pozaLiga && rdzen(x.nazwa) === r && x.miasto === k.miasto)
+  const ids0 = indeksZespolow(s).get(`${rdzen(k.nazwa)}|${k.miasto}`) ?? []; const ids = ids0.includes(k.id) ? ids0 : [...ids0, k.id];
+  return ids.map((id) => s.kluby[id]).filter((x) => x && !x.pozaPiramida && !x.pozaLiga)
     .sort((a, b) => numerZespolu(a.nazwa) - numerZespolu(b.nazwa) || a.poziom - b.poziom);
 }
 export const nrZespolu = (k: Klub) => numerZespolu(k.nazwa);
@@ -31,7 +43,8 @@ function ostatnioGralW(s: StanGry, z: Zawodnik, zespolId: string): boolean {
 }
 /** Mecze zawodnika w bieżącej rundzie (jesień / wiosna). */
 function meczeWRundzie(s: StanGry, z: Zawodnik): number {
-  const pol = Math.ceil((s.ligi[0]?.terminarz.length ?? 34) / 2);
+  const zr = z.klubId ? s.kluby[z.klubId] : undefined; // SIL-053: półmetek wg ligi zespołu zawodnika, nie Ekstraklasy
+  const pol = Math.ceil((s.ligi[(zr?.poziom ?? 1) - 1]?.terminarz.length ?? 34) / 2);
   return s.kolejka < pol ? z.mecze : Math.max(0, z.mecze - (z.meczeJesien ?? 0));
 }
 /** Czy zawodnik `z` (z innego zespołu klubu) może zagrać w najbliższym meczu zespołu `doId`. Zwraca powód odmowy albo null. */

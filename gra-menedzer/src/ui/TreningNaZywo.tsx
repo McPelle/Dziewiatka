@@ -76,7 +76,7 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
           {/* program zajęć */}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
             {ses.bloki.map((b, i) => (
-              <View key={i} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, i === blok && !koniec && st.chipAktywny, i < blok || koniec ? { opacity: 0.5 } : null]}>
+              <View key={i} style={[st.chip, { marginBottom: 0, paddingVertical: 4, minHeight: 0 }, i === blok && !koniec && st.chipAktywny, i < blok || koniec ? { opacity: 0.5 } : null]}>
                 <Text style={{ color: i === blok && !koniec ? K.naZlocie : K.tekst, fontSize: 11.5, fontWeight: "700" }}>{i < blok || koniec ? "✓ " : ""}{CWICZENIA[b].ikona} {CWICZENIA[b].nazwa}</Text>
               </View>))}
           </View>

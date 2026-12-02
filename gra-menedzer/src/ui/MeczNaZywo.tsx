@@ -30,7 +30,8 @@ import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./three/Stadion3DWidok";
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
-import { liczba, dec } from "./format";
+import { liczba, dec, zl } from "./format";
+import { potwierdz } from "./okna";
 
 type Zakl = "relacja" | "staty" | "sklady" | "taktyka" | "zmiany";
 const KAMERY: [Kamera, string][] = [["auto", "🎬 Reżyser"], ["tv", "📺 TV"], ["bramka", "🥅 Zza bramki"], ["gora", "🛰 Z góry"], ["blisko", "🔍 Zbliżenie"], ["zawodnik", "👁 Kamera zawodnika"], ["obrot", "🔄 Obrotowa (przeciągnij)"]];
@@ -193,7 +194,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     if (startTxt) {
       setStartTxt(false); startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc));
       for (const u of stroje.uwagi) m.komentarz.unshift({ min: "0'", typ: "info", tekst: u });
-      if (stroje.kolizja) { const kara = [5000, 3000, 2000, 1000, 500, 300, 200, 150, 100][Math.min(8, kg.poziom - 1)]; kg.kasa -= kara; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Kolizja strojów — ${kg.nazwa} ukarany kwotą ${kara} zł (§ 13 ust. 2 uchwały PZPN IX/140).` }); }
+      if (stroje.kolizja) { const kara = [5000, 3000, 2000, 1000, 500, 300, 200, 150, 100][Math.min(8, kg.poziom - 1)]; kg.kasa -= kara; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Kolizja strojów — ${kg.nazwa} ukarany kwotą ${zl(kara)} (§ 13 ust. 2 uchwały PZPN IX/140).` }); }
       m.komentarz.unshift({ min: "0'", typ: "info", tekst: `👕 Stroje: ${kd.nazwa} — ${stroje.dom.pole.nazwa.toLowerCase()}, ${kg.nazwa} — ${stroje.gosc.pole.nazwa.toLowerCase()}. Sędzia w kolorze: ${stroje.sedzia.nazwa}.` });
     }
   };
@@ -208,11 +209,11 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       <Text style={{ color: akt ? K.naZlocie : kol ?? K.tekst, fontSize: 12.5, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
     </Pressable>
   );
-  const Stat = ({ et, a, b, proc }: { et: string; a: number; b: number; proc?: boolean }) => {
+  const Stat = ({ et, a, b, proc, fmt }: { et: string; a: number; b: number; proc?: boolean; fmt?: (n: number) => string }) => {
     const sum = a + b || 1;
     return (
       <View style={{ marginVertical: 4 }}>
-        <View style={[st.wiersz, { justifyContent: "space-between" }]}><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${a}%` : a}</Text><Text style={st.maly}>{et}</Text><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${b}%` : b}</Text></View>
+        <View style={[st.wiersz, { justifyContent: "space-between" }]}><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${a}%` : fmt ? fmt(a) : a}</Text><Text style={st.maly}>{et}</Text><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${b}%` : fmt ? fmt(b) : b}</Text></View>
         <View style={{ flexDirection: "row", height: 5, borderRadius: 3, overflow: "hidden", backgroundColor: K.karta2 }}><View style={{ flex: a / sum, backgroundColor: K.akcent }} /><View style={{ flex: b / sum, backgroundColor: K.niebieski }} /></View>
       </View>
     );
@@ -257,7 +258,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {przed ? (<>
             <PrzedMeczem s={s} m={m} stroje={stroje} ust={ust} onGotowe={() => { setPrzed(false); zapiszMecz(s, para, m); odswiez(); }}
               wyborStrojow={<WyborStrojow s={s} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />} />
-            <Pressable onPress={() => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); zamilknij(); onAnuluj(); }} style={{ alignItems: "center", marginTop: 10 }}><Text style={[st.maly, { color: K.czerwony }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
+            <Pressable onPress={() => potwierdz("Wrócić bez oglądania? Mecz zostanie zasymulowany bez Twojego udziału.", () => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); zamilknij(); onAnuluj(); }, "Wróć")} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 12, borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
           </>) : (<>
           {/* obraz meczu */}
           <View>
@@ -292,8 +293,8 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {startTxt && !m.przedmecz?.gotowe && <WyborStrojow s={s} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />}
           {/* sterowanie — pasek jak w grach TV: odtwarzanie + prędkość w jednym segmencie, kamery przewijane, opcje pod ⚙ */}
           <View style={[st.wiersz, { marginTop: 8, gap: 6 }]}>
-            <View style={{ flexDirection: "row", flex: 1, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
-              <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, paddingVertical: 9, backgroundColor: predkosc === 0 ? K.akcent : "transparent" }}>
+            <View style={{ flexDirection: "row", flex: 1, minHeight: 44, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
+              <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, minWidth: 44, alignItems: "center", justifyContent: "center", backgroundColor: predkosc === 0 ? K.akcent : "transparent" }}>
                 <Text style={{ color: predkosc === 0 ? K.naZlocie : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>
               </Pressable>
               {[0.25, 1, 2, 4, 8].map((v) => (
@@ -354,7 +355,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               <Stat et="Posiadanie" a={posD} b={100 - posD} proc />
               <Stat et="Strzały" a={m.staty.strz[0]} b={m.staty.strz[1]} />
               <Stat et="Celne" a={m.staty.celne[0]} b={m.staty.celne[1]} />
-              <Stat et="xG (oczekiwane gole)" a={Math.round(m.staty.xg[0] * 10) / 10} b={Math.round(m.staty.xg[1] * 10) / 10} />
+              <Stat et="xG (oczekiwane gole)" a={m.staty.xg[0]} b={m.staty.xg[1]} fmt={(x) => dec(x, 1)} />
               <Stat et="Rzuty rożne" a={m.staty.rozne[0]} b={m.staty.rozne[1]} />
               <Stat et="Faule" a={m.staty.faule[0]} b={m.staty.faule[1]} />
               <Stat et="Spalone" a={m.staty.spalone[0]} b={m.staty.spalone[1]} />
@@ -414,11 +415,11 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {m.koniec ? (
             <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); zamilknij(); usunZapisMeczu(); onKoniec(m); }}><Text style={st.przyciskTekst}>✅ Zakończ i zapisz wynik ({m.gd}:{m.gg})</Text></Pressable>
           ) : m.min > 0 ? (
-            <Pressable onPress={() => { zapiszMecz(s, para, m); for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); onAnuluj(); }} style={{ alignItems: "center", marginTop: 8 }}>
-              <Text style={[st.maly, { color: K.niebieski }]}>⏏ Wyjdź — mecz zapisany, dokończysz później („▶ Wznów")</Text>
+            <Pressable onPress={() => { zapiszMecz(s, para, m); for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); onAnuluj(); }} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.niebieski }]}>
+              <Text style={[st.przyciskMalyTekst, { color: K.niebieski, fontSize: 13 }]}>⏏ Wyjdź — mecz zapisany, dokończysz później („▶ Wznów”)</Text>
             </Pressable>
           ) : m.min === 0 ? (
-            <Pressable onPress={() => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); onAnuluj(); }} style={{ alignItems: "center", marginTop: 8 }}><Text style={[st.maly, { color: K.czerwony }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
+            <Pressable onPress={() => potwierdz("Wrócić bez oglądania? Mecz zostanie zasymulowany bez Twojego udziału.", () => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); onAnuluj(); }, "Wróć")} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
           ) : null}
           </>)}
         </ScrollView>
@@ -452,9 +453,9 @@ function MapaStrzalow({ m }: { m: MeczLive }) {
   const c = m.cieplo; const arr = c ? (tryb === "dom" ? c.dom : c.gosc) : []; const mx = Math.max(1, ...arr);
   return (
     <View>
-      <View style={{ flexDirection: "row", gap: 6, marginBottom: 4 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 4 }}>
         {([["strzaly", "🎯 Strzały"], ["dom", "🔥 Heatmapa gosp."], ["gosc", "🔥 Heatmapa gości"]] as const).map(([k, n]) => (
-          <Pressable key={k} onPress={() => setTryb(k)} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, borderWidth: 1, borderColor: tryb === k ? K.akcent : K.linia }}><Text style={{ color: tryb === k ? K.akcent : K.szary, fontSize: 11 }}>{n}</Text></Pressable>))}
+          <Pressable key={k} onPress={() => setTryb(k)} style={[st.chip, { paddingHorizontal: 10, marginBottom: 6 }, tryb === k && { borderColor: K.akcent }]}><Text style={{ color: tryb === k ? K.akcent : K.szary, fontSize: 12.5, fontWeight: "700" }}>{n}</Text></Pressable>))}
       </View>
       <Svg width="100%" viewBox="0 0 105 68" style={{ aspectRatio: 105 / 68, backgroundColor: "#245f37", borderRadius: 6 }}>
         {tryb !== "strzaly" && arr.map((v, i) => v > 0 ? <Rect key={`h${i}`} x={(i % 12) * 8.75} y={Math.floor(i / 12) * 8.5} width={8.75} height={8.5} fill={v / mx > 0.66 ? "#ff3b30" : v / mx > 0.33 ? "#ff9500" : "#ffd60a"} opacity={0.15 + 0.6 * (v / mx)} /> : null)}
@@ -495,11 +496,11 @@ function WyborStrojow({ s, para, wybor, setWybor, stroje }: { s: StanGry; para: 
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Bramkarz</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.bramkarz.map((kit, i) => <Probka key={i} k={kit} wybrany={(strona === "dom" ? stroje.wyborDom : stroje.wyborGosc)[1] === i} blokada={dost.br[i]} on={() => setWybor([wybor[0], i])} />)}</View>
       {[...dost.pole, ...dost.br].some(Boolean) && <Text style={[st.maly, { fontSize: 10.5 }]}>🚫 {[...dost.pole, ...dost.br].find(Boolean)}</Text>}
-      <View style={[st.wiersz, { marginTop: 6, gap: 8 }]}>
+      <View style={[st.wiersz, { marginTop: 6, gap: 8, flexWrap: "wrap" }]}>
         <Text style={st.maly}>Rywal ({rywal.nazwa}):</Text>
         <Probka k={rw.pole} wybrany={false} blokada={null} on={() => {}} /><Probka k={rw.br} wybrany={false} blokada={null} on={() => {}} />
-        <Text style={st.maly}>Sędzia: {stroje.sedzia.nazwa}</Text>
       </View>
+      <Text style={[st.maly, { marginTop: 4 }]}>Sędzia: {stroje.sedzia.nazwa}</Text>
       {stroje.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: K.akcent }]}>{u}</Text>)}
     </View>
   );

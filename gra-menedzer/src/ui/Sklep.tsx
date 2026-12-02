@@ -120,7 +120,7 @@ function Kolory({ wartosc, onZmien, klubowe }: { wartosc: string; onZmien: (c: s
 function Cena({ wartosc, refC, onZmien }: { wartosc: number; refC: number; onZmien: (n: number) => void }) {
   const krok = refC >= 100 ? 10 : 5;
   const btn = (t: string, d: number) => (
-    <Pressable onPress={() => onZmien(Math.max(Math.round(refC * 0.3), Math.min(Math.round(refC * 3), wartosc + d)))} style={[st.przyciskMaly, { paddingVertical: 5, paddingHorizontal: 11 }]}>
+    <Pressable onPress={() => onZmien(Math.max(Math.round(refC * 0.3), Math.min(Math.round(refC * 3), wartosc + d)))} style={[st.przyciskMaly, st.przyciskIkona]}>
       <Text style={st.przyciskMalyTekst}>{t}</Text>
     </Pressable>
   );

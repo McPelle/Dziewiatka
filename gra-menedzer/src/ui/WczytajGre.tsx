@@ -1,3 +1,4 @@
+import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
@@ -31,10 +32,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
   return (
     <View style={st.ekran}>
       <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
-        <Pressable onPress={onWstecz} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.linia, ...szklo3D, opacity: pressed ? 0.8 : 1 }]}>
-          <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", marginRight: 4, fontFamily: CZCIONKA }}>‹</Text>
-          <Text style={{ color: K.tekst, fontSize: 13, fontWeight: "700", fontFamily: CZCIONKA }}>Wstecz</Text>
-        </Pressable>
+        <PrzyciskWstecz onPress={onWstecz} />
         <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "800", marginLeft: 12, fontFamily: CZCIONKA }}>💾 Wczytaj grę</Text>
       </View>
 

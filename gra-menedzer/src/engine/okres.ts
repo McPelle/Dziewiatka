@@ -14,6 +14,7 @@ import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { mozeTesty, obserwujTestowanych, odswiezRynekTestow, wezNaTesty } from "./testy";
 import type { StanGry, Zawodnik } from "./types";
 import { opisAkt, planNa, wykonajAktywnosc } from "./planDnia";
+import { rozwinAtrybuty } from "./atrybuty";
 
 export type FazaOkresu = "urlop" | "przygotowania";
 export interface Sparing { dzien: number; rywal: string; typ: "klub" | "zagraniczny" | "orlik" | "test"; wynik?: string; wyroznieni?: string[] }
@@ -131,7 +132,7 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
     const nowi: string[] = [];
     for (let i = 0; i < ile; i++) {
       const z = nowyZawodnik(s, Math.min(12, k.poziom + (sp.typ === "test" ? 0 : 1)), wybierz(KADRA), { wiek: losInt(18, 30) });
-      if (szansa(0.3)) z.umiej = Math.min(z.potencjal, z.umiej + los(2, 6)); // ktoś naprawdę się wyróżnił
+      if (szansa(0.3)) rozwinAtrybuty(z, los(2, 6)); // SIL-016: przez atrybuty // ktoś naprawdę się wyróżnił
       z.klubId = null; z.kontraktTyp = "amator";
       s.wolni.push(z.id); nowi.push(z.id);
     }

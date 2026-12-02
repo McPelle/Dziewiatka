@@ -56,9 +56,9 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
           <Text style={st.maly}>Żądanie, które {s.trenerAgent ?? "agent"} przedstawi zarządowi:</Text>
           <View style={[st.wiersz, { gap: 8, marginTop: 6, alignItems: "center" }]}>
             <Text style={[st.maly, { width: 60 }]}>Pensja</Text>
-            <Pressable style={st.przyciskMaly} onPress={() => setPensja((x) => Math.max(krok, x - krok))}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
+            <Pressable style={[st.przyciskMaly, st.przyciskIkona]} onPress={() => setPensja((x) => Math.max(krok, x - krok))}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
             <Text style={[st.tekst, { fontWeight: "800", minWidth: 110, textAlign: "center" }]}>{zl(pensja)}</Text>
-            <Pressable style={st.przyciskMaly} onPress={() => setPensja((x) => x + krok)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
+            <Pressable style={[st.przyciskMaly, st.przyciskIkona]} onPress={() => setPensja((x) => x + krok)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
           </View>
           <View style={[st.wiersz, { gap: 6, marginTop: 6, alignItems: "center" }]}>
             <Text style={[st.maly, { width: 60 }]}>Długość</Text>

@@ -73,7 +73,7 @@ function dodajOferte(s: StanGry, k: Klub, kiedy: "teraz" | "latem") {
   const moj = s.kluby[s.mojKlub];
   let pensja = wartoscKontraktuTrenera(k.poziom, k.renoma);
   if (k.poziom > moj.poziom) pensja = Math.round(pensja * los(1.4, 1.9) / 100) * 100; // bogaty klub z niższej ligi przebija stawkę
-  const o: OfertaTrenera = { klubId: k.id, sezon: kiedy === "teraz" ? s.sezon : s.sezon + 1, pensja, lata: k.poziom <= 3 ? losInt(1, 3) : losInt(1, 2), kiedy, wazneDo: s.kolejka + (kiedy === "teraz" ? 1 : 2), odstepne: kiedy === "teraz" ? odstepne(s) : 0 };
+  const o: OfertaTrenera = { klubId: k.id, sezon: kiedy === "teraz" ? s.sezon : s.sezon + 1, pensja, lata: k.poziom <= 3 ? losInt(1, 3) : losInt(1, 2), kiedy, wazneDo: kiedy === "teraz" ? s.kolejka + 1 : 1 /* SIL-019: oferta „latem” ważna do 2. kolejki NOWEGO sezonu */, odstepne: kiedy === "teraz" ? odstepne(s) : 0 };
   (s.ofertyTrenera ??= []).push(o);
   const p = pozycja(s, k);
   const opis = kiedy === "teraz" && p.m ? ` (${p.m}. miejsce na ${p.z} — zarząd szuka ratunku po zwolnieniu trenera)` : "";
@@ -86,6 +86,7 @@ export function tydzienOfert(s: StanGry, r: number, n: number) {
   const pam = PAM(s); if (pam.sezon !== s.sezon) { pam.sezon = s.sezon; pam.wSezonie = 0; }
   // wygasanie
   const przed = s.ofertyTrenera ?? [];
+  for (const o of przed) if (o.kiedy === "latem" && o.sezon === s.sezon && (o.wazneDo ?? 0) > 1) o.wazneDo = 1; // SIL-019: stare zapisy
   const wazne = przed.filter((o) => o.obecny || o.wazneDo == null || o.wazneDo >= s.kolejka + 1);
   for (const o of przed) if (!wazne.includes(o)) { const k = s.kluby[o.klubId]; wiadomosc(s, `⌛ Oferta ${dopKlubu(k?.nazwa ?? "klubu")} wygasła — klub zatrudnił innego trenera.`); }
   s.ofertyTrenera = wazne;

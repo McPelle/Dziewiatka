@@ -248,8 +248,11 @@ export function nowyPuchar(s: StanGry): Puchar {
 /** Rundy rozłożone na sezon (co ~2–3 kolejki; przy długiej drabince także w środku tygodnia). */
 function harmonogramRund(ile: number, kolejek: number): number[] {
   const krok = Math.max(1, Math.floor((kolejek - 2) / Math.max(1, ile)));
-  const krokOk = 2 + (ile - 1) * krok <= kolejek - 1 ? krok : 1;
-  return Array.from({ length: ile }, (_, i) => Math.min(kolejek - 1, 2 + i * krokOk));
+  if (2 + (ile - 1) * krok <= kolejek - 1) return Array.from({ length: ile }, (_, i) => 2 + i * krok);
+  // SIL-013: krótka liga, długa drabinka — każda runda w innej kolejce (wcześniej kilka rund trafiało na tę samą kolejkę
+  // i ostatnie nigdy się nie odbywały); start wcześniej, jeśli trzeba.
+  const start = Math.max(0, Math.min(2, kolejek - ile));
+  return Array.from({ length: ile }, (_, i) => Math.min(kolejek - 1, start + i));
 }
 /** Rozegranie całej rundy (pary losowane, gospodarz — niższa klasa); nieparzysta liczba — wolny los. */
 function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny: boolean): { zw: string[]; pary: { dom: string; gosc: string; wynik: string }[] } {

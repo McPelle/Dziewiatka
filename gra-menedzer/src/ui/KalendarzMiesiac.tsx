@@ -15,13 +15,13 @@ type Wpis = { ikona: string; tekst: string; kolor?: string };
 
 /** Kalendarz miesiąca: mecze ligowe (u siebie / wyjazd), okresy przygotowawcze, sparingi i obozy, okna transferowe,
  *  zakończenia budów, odpowiedzi w negocjacjach. Przewijanie miesięcy. */
-export function KalendarzMiesiac({ s, widoczny, onClose }: { s: StanGry; widoczny: boolean; onClose: () => void }) {
+export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny: boolean; onClose: () => void; odswiez?: () => void }) {
   const dzis = s.okres ? dataOkresu(s) : dzisiaj(s).data;
   const [mies, setMies] = useState(() => new Date(dzis.getFullYear(), dzis.getMonth(), 1));
   const [wybrany, setWybrany] = useState<string | null>(klucz(dzis));
   const [karta, setKarta] = useState<Date | null>(null);
   const [widokRoku, setWidokRoku] = useState(false);
-  const [, setW] = useState(0);
+  const [wersja, setW] = useState(0); // zmiana planu w karcie dnia → przeliczenie zdarzeń (np. nowy sparing)
   const k = s.kluby[s.mojKlub];
   const liga = s.ligi[k.poziom - 1];
   const zdarzenia = useMemo(() => {
@@ -72,7 +72,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose }: { s: StanGry; widoczn
       const z = s.zawodnicy[ng.zawodnikId]; dodaj(d, { ikona: "📨", tekst: `Odpowiedź w negocjacjach: ${z?.imie} ${z?.nazwisko}` });
     }
     return m;
-  }, [s.kolejka, s.sezon, s.okres?.dzien, widoczny]);
+  }, [s.kolejka, s.sezon, s.okres?.dzien, widoczny, wersja]);
 
   const pierwszy = (mies.getDay() + 6) % 7, dniW = new Date(mies.getFullYear(), mies.getMonth() + 1, 0).getDate();
   const komorki: (Date | null)[] = [...Array(pierwszy).fill(null), ...Array.from({ length: dniW }, (_, i) => new Date(mies.getFullYear(), mies.getMonth(), i + 1))];
@@ -89,16 +89,16 @@ export function KalendarzMiesiac({ s, widoczny, onClose }: { s: StanGry; widoczn
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28 }}>
             <View style={[st.wiersz, { justifyContent: "space-between", marginBottom: 8, gap: 4 }]}>
-              <Pressable onPress={() => zmien(-12)} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>«</Text></Pressable>
-              {!widokRoku && <Pressable onPress={() => zmien(-1)} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>‹</Text></Pressable>}
+              <Pressable onPress={() => zmien(-12)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>«</Text></Pressable>
+              {!widokRoku && <Pressable onPress={() => zmien(-1)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>‹</Text></Pressable>}
               <Pressable onPress={() => setWidokRoku(!widokRoku)} style={{ flex: 1, alignItems: "center" }}>
                 <Text style={[st.tytul, { fontSize: 18 }]}>📅 {widokRoku ? `Rok ${mies.getFullYear()}` : `${MIES[mies.getMonth()]} ${mies.getFullYear()}`}</Text>
                 <Text style={[st.maly, { fontSize: 10 }]}>{widokRoku ? "dotknij miesiąca" : "dotknij — widok roku"}</Text>
               </Pressable>
-              {!widokRoku && <Pressable onPress={() => zmien(1)} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>›</Text></Pressable>}
-              <Pressable onPress={() => zmien(12)} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>»</Text></Pressable>
+              {!widokRoku && <Pressable onPress={() => zmien(1)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>›</Text></Pressable>}
+              <Pressable onPress={() => zmien(12)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>»</Text></Pressable>
             </View>
-            <Pressable onPress={() => { setMies(new Date(dzis.getFullYear(), dzis.getMonth(), 1)); setWidokRoku(false); }} style={{ alignSelf: "center", marginBottom: 6 }}><Text style={[st.maly, { color: K.akcent }]}>⟲ Dziś</Text></Pressable>
+            <Pressable onPress={() => { setMies(new Date(dzis.getFullYear(), dzis.getMonth(), 1)); setWidokRoku(false); }} style={{ alignSelf: "center", marginBottom: 6, minHeight: 40, paddingHorizontal: 16, justifyContent: "center" }}><Text style={[st.maly, { color: K.akcent, fontSize: 14 }]}>⟲ Dziś</Text></Pressable>
             {widokRoku && (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {Array.from({ length: 12 }, (_, mi) => {
@@ -146,7 +146,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose }: { s: StanGry; widoczn
             <Pressable style={st.przycisk} onPress={onClose}><Text style={st.przyciskTekst}>Zamknij</Text></Pressable>
             <KartaDnia s={s} data={karta} dzis={dzis} wydarzenia={karta ? zdarzenia.get(klucz(karta)) ?? [] : []}
               zablokowany={karta ? ((zdarzenia.get(klucz(karta)) ?? []).some((w) => w.ikona === "🏟" || w.ikona === "🚌") ? "Dzień meczu ligowego — zajęcia ustala sztab (rozruch i mecz)." : blokadaOkresu(s, karta)) : null}
-              onClose={() => setKarta(null)} odswiez={() => setW((x) => x + 1)} />
+              onClose={() => setKarta(null)} odswiez={() => { setW((x) => x + 1); odswiez?.(); }} />
           </ScrollView>
         </View>
       </View>

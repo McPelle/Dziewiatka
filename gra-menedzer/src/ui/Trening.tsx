@@ -104,8 +104,8 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "center" }]}>
               <Text style={st.tekst}><Text style={{ fontWeight: "800" }}>{ile}×</Text> <Text style={st.maly}>(standard poziomu: {std}×)</Text></Text>
               <View style={[st.wiersz, { gap: 8 }]}>
-                <Pressable style={[st.przyciskMaly, { opacity: ile <= minT ? 0.3 : 1 }]} disabled={ile <= minT} onPress={() => ustawTren(ile - 1)}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
-                <Pressable style={[st.przyciskMaly, { opacity: ile >= maxT ? 0.3 : 1 }]} disabled={ile >= maxT} onPress={() => ustawTren(ile + 1)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
+                <Pressable style={[st.przyciskMaly, st.przyciskIkona, { opacity: ile <= minT ? 0.3 : 1 }]} disabled={ile <= minT} onPress={() => ustawTren(ile - 1)}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
+                <Pressable style={[st.przyciskMaly, st.przyciskIkona, { opacity: ile >= maxT ? 0.3 : 1 }]} disabled={ile >= maxT} onPress={() => ustawTren(ile + 1)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
               </View>
             </View>
             <Text style={[st.maly, { marginBottom: 8 }]}>{ile > std ? "Częściej = szybszy rozwój, większe zmęczenie." : ile < std ? "Rzadziej = świeższa kadra, wolniejszy rozwój." : "Standardowy rytm dla tego poziomu."}</Text>

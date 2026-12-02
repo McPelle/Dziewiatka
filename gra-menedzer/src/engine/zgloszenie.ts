@@ -87,6 +87,9 @@ export function zgloszeniePrzedKolejka(s: StanGry) {
     wiad(s, `⚠️ ${z.organ}: brak opłaty za udział w rozgrywkach (${zl(z.oplata)}). Wezwanie do zapłaty z karą porządkową ${zl(z.kara)} — dodatkowy termin: przed ${z.termin + 1}. kolejką. Bez wpłaty drużyna zostanie skreślona z rozgrywek.`);
     return;
   }
+  // SIL-020: przy włączonej automatycznej płatności sekretarz po wezwaniu płaci także „na kredyt” (jak ręczna wpłata) —
+  // skreślenie grozi tylko, gdy klub sam wyłączył automat i nie zapłacił.
+  if (z.autoPlatnosc) { wiad(s, zaplacWpisowe(s).replace("✅ Wpłacono", "✅ Po wezwaniu sekretarz klubu wpłacił (saldo pod kreską)")); return; }
   wycofajDruzyne(s, s.mojKlub, "skreślona przez związek za nieuiszczenie opłaty za udział w rozgrywkach");
 }
 

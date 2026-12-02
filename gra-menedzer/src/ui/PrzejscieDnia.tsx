@@ -34,15 +34,19 @@ export function PrzejscieDnia({ stary, nowy, onKoniec }: { stary: DzienKarty; no
   const tlo = useRef(new Animated.Value(0)).current;
   const skonczone = useRef(false);
   const koniec = () => { if (skonczone.current) return; skonczone.current = true; onKoniec(); };
+  // animacja ~1 s; wyłączana w Więcej → Grafika („Animacja zmiany dnia”)
+  const bezAnimacji = typeof window !== "undefined" && window.localStorage?.getItem("dz_animDnia") === "0";
   useEffect(() => {
+    if (bezAnimacji) { koniec(); return; }
     Animated.sequence([
-      Animated.timing(tlo, { toValue: 1, duration: 160, useNativeDriver: false }),
-      Animated.timing(a, { toValue: 1, duration: 520, easing: Easing.in(Easing.cubic), useNativeDriver: false }),
-      Animated.timing(b, { toValue: 1, duration: 620, easing: Easing.out(Easing.back(1.4)), useNativeDriver: false }),
-      Animated.delay(650),
-      Animated.timing(tlo, { toValue: 0, duration: 220, useNativeDriver: false }),
+      Animated.timing(tlo, { toValue: 1, duration: 100, useNativeDriver: false }),
+      Animated.timing(a, { toValue: 1, duration: 280, easing: Easing.in(Easing.cubic), useNativeDriver: false }),
+      Animated.timing(b, { toValue: 1, duration: 340, easing: Easing.out(Easing.back(1.4)), useNativeDriver: false }),
+      Animated.delay(250),
+      Animated.timing(tlo, { toValue: 0, duration: 140, useNativeDriver: false }),
     ]).start(koniec);
   }, []);
+  if (bezAnimacji) return null;
   return (
     <Modal visible transparent animationType="none" onRequestClose={koniec}>
       <Pressable onPress={koniec} style={{ flex: 1 }}>

@@ -1,3 +1,4 @@
+import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useRef, useState, type ReactNode } from "react";
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SCIEZKI } from "../data/sciezki";
@@ -159,10 +160,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
 
   const Pasek = ({ tytul, pod, onBack }: { tytul: string; pod?: string; onBack: () => void }) => (
     <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
-      <Pressable onPress={onBack} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.linia, ...szklo3D, opacity: pressed ? 0.8 : 1 }]}>
-        <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", marginRight: 4, fontFamily: CZCIONKA }}>‹</Text>
-        <Text style={{ color: K.tekst, fontSize: 13, fontWeight: "700", fontFamily: CZCIONKA }}>Wstecz</Text>
-      </Pressable>
+      <PrzyciskWstecz onPress={onBack} />
       <View style={{ flex: 1, marginLeft: 12 }}>
         <Text numberOfLines={1} style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</Text>
         {pod ? <Text numberOfLines={1} style={{ color: K.szary, fontSize: 11.5, fontFamily: CZCIONKA }}>{pod}</Text> : null}

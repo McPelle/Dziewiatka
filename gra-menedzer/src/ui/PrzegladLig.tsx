@@ -1,3 +1,4 @@
+import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -184,10 +185,7 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
     <Modal visible={widoczny} animationType="slide" onRequestClose={wstecz}>
       <View style={st.ekran}>
         <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
-          <Pressable onPress={wstecz} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.linia, ...szklo3D }}>
-            <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", marginRight: 4 }}>‹</Text>
-            <Text style={{ color: K.tekst, fontSize: 13, fontWeight: "700", fontFamily: CZCIONKA }}>{hist.length > 1 ? "Wstecz" : "Zamknij"}</Text>
-          </Pressable>
+          <PrzyciskWstecz onPress={wstecz} etykieta={hist.length > 1 ? "Wstecz" : "Zamknij"} />
           <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", marginLeft: 12, flex: 1, fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
         </View>
         <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 30 }}>{tresc}</ScrollView>

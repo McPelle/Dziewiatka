@@ -104,7 +104,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
       <View style={[st.wiersz, { gap: 8, marginTop: 8 }]}>
         <View style={{ flex: 1 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} onMecz={pokazMecz} /></View>
       </View>
-      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} />
+      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} />
       {karta !== null && <KartaDnia s={s} data={plan[karta]?.data ?? null} dzis={d.data} odswiez={odswiez}
         wydarzenia={plan[karta] ? [{ ikona: plan[karta].ikona, tekst: plan[karta].tytul }] : []}
         zablokowany={plan[karta]?.typ === "mecz" ? "Dzień meczu — rozruch i mecz." : plan[karta]?.typ === "puchar" ? "Mecz pucharowy." : karta < d.idx ? "Ten dzień już minął." : null}

@@ -8,6 +8,7 @@ import { zakresUmiej } from "./swiat";
 import { skladJun } from "./juniorzy";
 import type { KatJun, LigaJun, PucharJun, StanGry, WierszJun, WynikJun, Zawodnik } from "./types";
 import { zpnGracza } from "./zpn";
+import { rozwinAtrybuty } from "./atrybuty";
 
 const KAT: KatJun[] = ["U19", "U17"];
 
@@ -256,7 +257,7 @@ function statystykiMeczuJun(s: StanGry, kat: KatJun, moje: number, ich: number, 
     w.m++; w.oc += oc;
     w.g += strzelcy.filter((x) => x === z.id).length;
     w.a += asyst.filter((x) => x === z.id).length;
-    if (oc >= 7.5 && z.potencjal > z.umiej) z.umiej = Math.min(z.potencjal, z.umiej + 0.08); // dobry występ = doświadczenie
+    if (oc >= 7.5 && z.potencjal > z.umiej) rozwinAtrybuty(z, 0.08); // SIL-016: przez atrybuty // dobry występ = doświadczenie
     if (!best || oc > best.oc) best = { id: z.id, oc };
   }
   if (best) { const z = s.zawodnicy[best.id]; if (z.jun) z.jun.wyr++; }

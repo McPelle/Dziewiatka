@@ -1,3 +1,4 @@
+import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { useState } from "react";
@@ -174,10 +175,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
 function PasekPowrotu({ tytul, ikona, onBack }: { tytul: string; ikona: string; onBack: () => void }) {
   return (
     <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
-      <Pressable onPress={onBack} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.linia, ...szklo3D, opacity: pressed ? 0.8 : 1 }]}>
-        <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", marginRight: 4, fontFamily: CZCIONKA }}>‹</Text>
-        <Text style={{ color: K.tekst, fontSize: 13, fontWeight: "700", fontFamily: CZCIONKA }}>Wstecz</Text>
-      </Pressable>
+      <PrzyciskWstecz onPress={onBack} />
       <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "800", marginLeft: 12, fontFamily: CZCIONKA }}>{ikona} {tytul}</Text>
     </View>
   );
@@ -189,8 +187,9 @@ function UstawieniaGrafiki() {
   const [g3d, setG3d] = useState(ls?.getItem("dz_3d") !== "0");
   const [lekka, setLekka] = useState(lekkaGrafika());
   const [mot, setMot] = useState(motywKlubu());
+  const [animDnia, setAnimDnia] = useState(ls?.getItem("dz_animDnia") !== "0");
   const Prz = ({ t, opis, on, v }: { t: string; opis: string; on: () => void; v: boolean }) => (
-    <Pressable onPress={on} style={[st.wiersz, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: K.linia }]}>
+    <Pressable onPress={on} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia }]}>
       <View style={{ flex: 1 }}><Text style={st.tekst}>{t}</Text><Text style={st.maly}>{opis}</Text></View>
       <View style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: v ? K.zielony : K.karta2, justifyContent: "center", padding: 3 }}><View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: v ? "flex-end" : "flex-start" }} /></View>
     </Pressable>
@@ -200,6 +199,7 @@ function UstawieniaGrafiki() {
       <Text style={st.naglowek}>🎨 Grafika</Text>
       <Prz t="Grafika 3D" opis="Stadion 3D w menu i w zakładce klubu, mecz na żywo w 3D." v={g3d} on={() => { const n = !g3d; ls?.setItem("dz_3d", n ? "1" : "0"); setG3d(n); }} />
       <Text style={[st.maly, { marginTop: 8 }]}>🗣 Polskie głosy w tym urządzeniu: {liczbaGlosow().M} męskie, {liczbaGlosow().K} damskie{liczbaGlosow().inne ? `, ${liczbaGlosow().inne} inne` : ""}. Mężczyźni mówią męskim głosem, kobiety damskim; każda postać ma własny ton. Więcej głosów (iPhone): Ustawienia → Dostępność → Treść mówiona → Głosy → Polski — pobierz wszystkie, gra użyje ich sama.</Text>
+      <Prz t="Animacja zmiany dnia" opis="Kartka kalendarza po „Dalej” (ok. 1 s). Wyłącz, by przechodzić od razu." v={animDnia} on={() => { const n = !animDnia; ls?.setItem("dz_animDnia", n ? "1" : "0"); setAnimDnia(n); }} />
       <Prz t="Motyw w barwach klubu" opis="Pasek klubu i aktywna zakładka w kolorach Twojego klubu (zmiana po powrocie do pulpitu)." v={mot} on={() => { const n = !mot; ustawMotywKlubu(n); setMot(n); }} />
       <Prz t="Lekka grafika" opis="Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona)." v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); setLekka(n); }} />
     </View>

@@ -29,7 +29,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
   for (const o of [...s.oferty].filter((x) => (x.typ ?? "kupno") === "kupno")) {
     const z = s.zawodnicy[o.zawodnikId]; if (!z || !(z.wystawiony ?? 0) || !szansa(0.18 * m)) continue;
     if (s.oferty.filter((x) => x.zawodnikId === z.id).length >= 3) continue;
-    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== moj.id && k.id !== o.klubId && Math.abs(k.poziom - moj.poziom) <= 1 && k.kasa > o.kwota * 1.2);
+    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.id !== o.klubId && Math.abs(k.poziom - moj.poziom) <= 1 && k.kasa > o.kwota * 1.2);
     if (!kand.length) continue;
     const k = wybierz(kand); const kw = Math.round(o.kwota * los(1.05, 1.15) / 100) * 100;
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
@@ -40,7 +40,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     if (s.oferty.some((o) => o.zawodnikId === z.id)) continue;
     const rynkowa = Math.max(1, wartosc(z)); const stos = z.wystawiony! / rynkowa;
     if (!szansa(0.3 * (stos <= 1 ? 1.2 : stos <= 1.3 ? 0.85 : stos <= 1.6 ? 0.45 : 0.22))) continue;
-    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.poziom >= moj.poziom - 2 && k.zawodnicy.length < 25 && k.kasa > Math.min(z.wystawiony!, rynkowa) * 0.5);
+    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.poziom >= moj.poziom - 2 && k.zawodnicy.length < 25 && k.kasa > Math.min(z.wystawiony!, rynkowa) * 0.5);
     if (!kand.length) continue;
     const k = wybierzWazone(kand, (x) => okolica(s, moj.id, x.id));
     const kw = Math.min(Math.round(k.kasa * 0.9 / 100) * 100, Math.round(z.wystawiony! * (stos <= 1 ? los(0.9, 1) : stos <= 1.3 ? los(0.8, 0.96) : los(0.65, 0.85)) / 100) * 100);
@@ -51,7 +51,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
   // 3) amatorzy wystawieni „za zgodą na odejście” — sąsiedzi oferują symboliczną kwotę / ekwiwalent
   for (const z of kadra.filter((x) => (x.wystawiony ?? 0) > 0 && x.kontraktTyp === "amator")) {
     if (s.oferty.some((o) => o.zawodnikId === z.id) || !szansa(0.4 * m)) continue;
-    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== moj.id && Math.abs(k.poziom - moj.poziom) <= 1 && k.kasa > 200);
+    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && Math.abs(k.poziom - moj.poziom) <= 1 && k.kasa > 200);
     if (!kand.length) continue;
     const k = wybierzWazone(kand, (x) => okolica(s, moj.id, x.id));
     const kw = Math.max(50, Math.round(Math.min(z.wystawiony!, wartosc(z) * los(0.6, 1.1)) / 50) * 50);

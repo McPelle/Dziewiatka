@@ -10,6 +10,7 @@ import { NARODOWOSCI } from "../data/narodowosci";
 import { zlozOferte } from "./transfery";
 import { oknoTransferowe } from "./kalendarz";
 import type { Pozycja, StanGry, Zawodnik } from "./types";
+import { rozwinAtrybuty } from "./atrybuty";
 
 const POZIOM_TESTY_MIN = 1; // testy na każdym szczeblu (Ekstraklasa: zagraniczni i bezrobotni zawodowcy; niżej: lokalni bez klubu)
 const klamp = (x: number) => Math.max(1, Math.min(99, Math.round(x)));
@@ -73,7 +74,7 @@ export function odswiezRynekTestow(s: StanGry): void {
   if (moj.poziom >= 3 && s.testRynek.length < 8 && szansa(0.25)) {
     const z = nowyZawodnik(s, Math.max(1, moj.poziom - 2), wybierz(KADRA) as Pozycja, { wiek: losInt(24, 31) });
     z.klubId = null; z.kontraktTyp = "amator"; z.pensja = 0; z.numer = 0; z.kariera = [];
-    z.urazy = (z.urazy ?? 0) + losInt(1, 2); z.kondycja = losInt(60, 72); z.forma = -2; z.umiej = Math.max(1, z.umiej - losInt(2, 5)); // brak rytmu meczowego po urazie
+    z.urazy = (z.urazy ?? 0) + losInt(1, 2); z.kondycja = losInt(60, 72); z.forma = -2; rozwinAtrybuty(z, -losInt(2, 5)); // brak rytmu meczowego po urazie
     (z as Zawodnik & { poKontuzji?: string }).poKontuzji = wybierz(["zerwane więzadło krzyżowe", "złamanie kości śródstopia", "uraz Achillesa", "uszkodzenie łąkotki"]);
     ustawBand(z, 0, skaut);
     s.testRynek.push(z.id);
@@ -118,7 +119,7 @@ export function rozwojTestow(s: StanGry): void {
     const z = s.zawodnicy[id];
     if (!z || !z.test) { moj.testowani = (moj.testowani ?? []).filter((x) => x !== id); continue; }
     z.test.obs++;
-    if (z.umiej < z.potencjal) { z.umiej = Math.min(z.potencjal, z.umiej + los(0, 0.4)); } // lekko się ogrywa
+    if (z.umiej < z.potencjal) { rozwinAtrybuty(z, los(0, 0.4)); } // lekko się ogrywa
     const doKol = z.test.do;
     ustawBand(z, z.test.obs, skaut);
     if (s.kolejka === doKol) wiad(s, `🧪 Testy ${z.imie} ${z.nazwisko} dobiegły końca — zdecyduj: podpisać czy odesłać. ${raportTestu(z)}`);

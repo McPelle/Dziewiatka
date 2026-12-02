@@ -9,6 +9,8 @@ import { WYZWANIA, ustawWyzwanie, type DefWyzwania } from "../engine/wyzwania";
 import { Herb } from "./Herb";
 import { CZCIONKA, K, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { PrzyciskWstecz } from "./PrzyciskWstecz";
+import { WyborRegionu } from "./WyborRegionu";
 
 export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGry) => void; onWstecz: () => void; ukonczone?: Record<string, boolean | undefined> }) {
   const [region, setRegion] = useState(() => Math.max(0, SCIEZKI.findIndex((x) => x.nazwa.startsWith("Pomorskie"))));
@@ -25,14 +27,12 @@ export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGr
   };
   return (
     <ScrollView style={{ flex: 1, backgroundColor: K.tlo }} contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
-      <Pressable onPress={onWstecz} style={{ marginBottom: 8 }}><Text style={[st.maly, { color: K.akcent, fontSize: 14 }]}>‹ Wstecz</Text></Pressable>
+      <View style={{ flexDirection: "row", marginBottom: 10 }}><PrzyciskWstecz onPress={onWstecz} /></View>
       <Text style={[st.tytul, { fontSize: 22, fontFamily: CZCIONKA }]}>🎯 Wyzwania</Text>
       <Text style={st.maly}>Gotowe scenariusze z celem i terminem. Klub dobiera gra — Ty masz dowieźć wynik. Po wyzwaniu kariera toczy się dalej normalnie.</Text>
       <TextInput value={trener} onChangeText={setTrener} placeholder="Imię i nazwisko trenera" placeholderTextColor={K.szary} style={[st.input, { marginTop: 12 }]} />
       <Text style={[st.naglowek, { marginTop: 12 }]}>Region</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
-        {SCIEZKI.map((x, i) => <Pressable key={i} onPress={() => setRegion(i)} style={[st.chip, { marginBottom: 0, marginRight: 0, paddingVertical: 4 }, region === i && st.chipAktywny]}><Text style={{ color: region === i ? K.naZlocie : K.tekst, fontSize: 10.5 }}>{x.nazwa}</Text></Pressable>)}
-      </View>
+      <WyborRegionu region={region} onWybierz={setRegion} />
       {WYZWANIA.map((d) => { const id = d.wybierzKlub(s); const k = id ? s.kluby[id] : null; const ok = ukonczone?.[`wyz_${d.id}`]; return (
         <View key={d.id} style={[st.karta, { marginHorizontal: 0, padding: 14, borderColor: ok ? K.akcent2 : K.linia }]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -46,7 +46,7 @@ export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGr
           {k ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
             <Herb klub={k} rozmiar={30} />
             <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{k.nazwa}</Text><Text style={[st.maly, { fontSize: 11.5 }]}>{nazwaLigi(s.ligi[k.poziom - 1]?.nazwa)}</Text></View>
-            <Pressable onPress={() => start(d)} style={[st.przyciskMaly, { borderColor: K.akcent }]}><Text style={st.przyciskMalyTekst}>Podejmij ›</Text></Pressable>
+            <Pressable onPress={() => start(d)} style={[st.przyciskMaly, { borderColor: K.akcent, minHeight: 44, justifyContent: "center", marginBottom: 0 }]}><Text style={st.przyciskMalyTekst}>Podejmij ›</Text></Pressable>
           </View> : <Text style={[st.maly, { marginTop: 6 }]}>Niedostępne w tym regionie.</Text>}
         </View>); })}
     </ScrollView>
