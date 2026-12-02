@@ -4315,5 +4315,141 @@
   "stadionId": "2433",
   "miejscowoscStadionu": "Łajski",
   "ulica": "Sikorskiego 6"
+ },
+ "9177": {
+  "id": "9177",
+  "nazwaZrodlo": "Orły Klembów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301879/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko KS Orły",
+  "stadionId": "4483",
+  "miejscowoscStadionu": "Klembów",
+  "ulica": "Kwiatowa 2"
+ },
+ "681": {
+  "id": "681",
+  "nazwaZrodlo": "Huragan II Wołomin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300591/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion OSiR",
+  "stadionId": "345",
+  "miejscowoscStadionu": "Wołomin",
+  "ulica": "Korsaka 4"
+ },
+ "6237": {
+  "id": "6237",
+  "nazwaZrodlo": "Marcovia II Marki",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301830/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Mareckie Centrum Edukacyjno - Rekreacyjne",
+  "stadionId": "1261",
+  "miejscowoscStadionu": "Marki",
+  "ulica": "Wspólna 40"
+ },
+ "682": {
+  "id": "682",
+  "nazwaZrodlo": "Korona Jadów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305102/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko GKS Korona",
+  "stadionId": "942",
+  "miejscowoscStadionu": "Jadów",
+  "ulica": "11 listopada 15"
+ },
+ "816": {
+  "id": "816",
+  "nazwaZrodlo": "Wicher II Kobyłka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302021/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "333",
+  "miejscowoscStadionu": "Kobyłka",
+  "ulica": "Napoleona 2a"
+ },
+ "9180": {
+  "id": "9180",
+  "nazwaZrodlo": "SEMP II Ursynów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "stadion": null
+ },
+ "9325": {
+  "id": "9325",
+  "nazwaZrodlo": "Mazur III Radzymin",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "stadion": null
+ },
+ "673": {
+  "id": "673",
+  "nazwaZrodlo": "WKS Rząśnik",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300393/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Gminny",
+  "stadionId": "579",
+  "miejscowoscStadionu": "Rząśnik",
+  "ulica": "Wyszkowska 50b"
+ },
+ "9413": {
+  "id": "9413",
+  "nazwaZrodlo": "Tornado II Dobczyn",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299163/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Boisko KS Orły",
+  "stadionId": "4483",
+  "miejscowoscStadionu": "Klembów",
+  "ulica": "Kwiatowa 2"
+ },
+ "7304": {
+  "id": "7304",
+  "nazwaZrodlo": "ŁKS II Łochów",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290218/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "360",
+  "miejscowoscStadionu": "Łochów",
+  "ulica": "Aleja Łochowska 20a"
+ },
+ "9861": {
+  "id": "9861",
+  "nazwaZrodlo": "Nadbużanka II Słopsk",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/283575/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion WOSiR",
+  "stadionId": "701",
+  "miejscowoscStadionu": "Wyszków",
+  "ulica": "Tadeusza Kościuszki 54"
+ },
+ "9414": {
+  "id": "9414",
+  "nazwaZrodlo": "Inter II Warszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284786/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadion": "Stadion Miejski",
+  "stadionId": "333",
+  "miejscowoscStadionu": "Kobyłka",
+  "ulica": "Napoleona 2a"
  }
 }

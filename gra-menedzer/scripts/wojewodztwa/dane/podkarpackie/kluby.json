@@ -5082,5 +5082,157 @@
   "stadionId": "5426",
   "miejscowoscStadionu": "Chmielnik",
   "ulica": "bn"
+ },
+ "6118": {
+  "id": "6118",
+  "nazwaZrodlo": "Orzeł Wysoka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299445/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Orzeł",
+  "stadionId": "4589",
+  "miejscowoscStadionu": "Wysoka",
+  "ulica": "49"
+ },
+ "6157": {
+  "id": "6157",
+  "nazwaZrodlo": "Wisłok Czarna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301291/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Ludowy",
+  "stadionId": "635",
+  "miejscowoscStadionu": "Czarna",
+  "ulica": "Czarna 281"
+ },
+ "8681": {
+  "id": "8681",
+  "nazwaZrodlo": "Włókniarz II Rakszawa",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300943/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion KS Włókniarz",
+  "stadionId": "2504",
+  "miejscowoscStadionu": "Rakszawa",
+  "ulica": "347"
+ },
+ "10047": {
+  "id": "10047",
+  "nazwaZrodlo": "GKS Trzebownisko/KS Stobierna II",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "stadion": null
+ },
+ "6104": {
+  "id": "6104",
+  "nazwaZrodlo": "Dąb Kosina",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301046/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Ludowego Klubu Sportowego \"Dąb\" Kosina",
+  "stadionId": "4547",
+  "miejscowoscStadionu": "Kosina",
+  "ulica": "181"
+ },
+ "1155": {
+  "id": "1155",
+  "nazwaZrodlo": "Start Brzóza Stadnicka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297546/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Sportowy Klubu Start Brzóza Stadnicka",
+  "stadionId": "4115",
+  "miejscowoscStadionu": "Brzóza Stadnicka",
+  "ulica": "425"
+ },
+ "6105": {
+  "id": "6105",
+  "nazwaZrodlo": "Brzeg Białobrzegi",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303511/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS \"Brzeg\" Białobrzegi",
+  "stadionId": "5549",
+  "miejscowoscStadionu": "Białobrzegi",
+  "ulica": "bn"
+ },
+ "1157": {
+  "id": "1157",
+  "nazwaZrodlo": "Leśna Wólka Podleśna",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304314/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Leśna",
+  "stadionId": "2505",
+  "miejscowoscStadionu": "Wólka Podleśna",
+  "ulica": "442s"
+ },
+ "1162": {
+  "id": "1162",
+  "nazwaZrodlo": "LKS Wola Dalsza",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302015/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Wola Dalsza",
+  "stadionId": "2508",
+  "miejscowoscStadionu": "Wola Dalsza",
+  "ulica": "189"
+ },
+ "1156": {
+  "id": "1156",
+  "nazwaZrodlo": "Palkovia Palikówka",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301267/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Palkovia Palikówka",
+  "stadionId": "5080",
+  "miejscowoscStadionu": "Palikówka",
+  "ulica": "bn"
+ },
+ "1161": {
+  "id": "1161",
+  "nazwaZrodlo": "ŁKS Łukawiec",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301001/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion Wiejski",
+  "stadionId": "1799",
+  "miejscowoscStadionu": "Łukawiec",
+  "ulica": "248A"
+ },
+ "1160": {
+  "id": "1160",
+  "nazwaZrodlo": "Szarotka Rogóżno",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303868/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Boisko LKS Szarotka",
+  "stadionId": "5544",
+  "miejscowoscStadionu": "Rogóżno",
+  "ulica": "Rogóżno 333"
+ },
+ "6107": {
+  "id": "6107",
+  "nazwaZrodlo": "Budovia Budy Łańcuckie",
+  "ligi": [
+   "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
+  ],
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303579/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadion": "Stadion LKS Budovia Budy Łańcuckie",
+  "stadionId": "5050",
+  "miejscowoscStadionu": "Budy Łańcuckie",
+  "ulica": "29b"
  }
 }
