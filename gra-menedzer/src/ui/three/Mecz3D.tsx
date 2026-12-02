@@ -1056,6 +1056,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           }
           if (murSrodek && murKier && murIds.includes(u.id)) { const kk = murIds.indexOf(u.id) - (murIds.length - 1) / 2; tx = murSrodek.x - murKier.z * kk * 0.55; tz = murSrodek.z + murKier.x * kk * 0.55; }
           if (gkNurek && gkNurek.p === p) { tx = gkNurek.cel.x; tz = gkNurek.cel.z; vMaxDod = 7; }
+          if (debugCel && debugCel.id === u.id && debugCel.do > czas) { tx = debugCel.x; tz = debugCel.z; }
           if (m.karne && !m.koniec) {
             // seria karnych: strzelec na 11. metrze, bramkarz rywala na linii, bramkarz strzelających przy polu karnym, reszta w kole środkowym
             if (u.id === ktoStrzela) { tx = WX(87.6); tz = -0.4; emocja(p, "skupienie"); }
@@ -1420,10 +1421,13 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     };
     // uchwyt testowy tylko w buildzie deweloperskim (smoke testy w przeglądarce): podgląd stanu meczu i kamera ustawiona na wskazany punkt
     const perf = { fps: 0, logika: 0, rysowanie: 0 }; // pomiar (tryb deweloperski)
-    let skalaTest: number | undefined; // tylko test: zwolnione tempo animacji
+    let skalaTest: number | undefined, debugCel: { id: string; x: number; z: number; do: number } | null = null; // tylko test: zwolnione tempo animacji
     let debugKam: { poz: THREE.Vector3; cel: THREE.Vector3; t: number } | null = null;
     if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
-      postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), graj: (pkt: PunktAkcji[]) => nowaSekwencja(pkt), stan: () => ({ staly: staly?.typ, si, n: segs.length, czeka: czekaNaKrok, t: segs[si]?.t, tt: segs[si]?.tt, dur: segs[si]?.dur, zam: segs[si]?.zamach, prow: segs[si]?.prow, wol: wolna.aktywna, p: pilka.position.toArray().map((x) => +x.toFixed(2)), kop: segs[si]?.kopiacy ? postacie.get(segs[si]!.kopiacy!)?.g.position.toArray().map((x) => +x.toFixed(1)) : null, trz: trzymaj, ko: koniecOpozn, cel: celebracja }), tempoAnim: (x?: number) => { skalaTest = x; }, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles }), poza: (i: number, nazwa: string, t = 1.2, kier?: number) => { const p = postacie.get(m.dom.naBoisku[i]); if (p) { p.poza = nazwa as Postac["poza"]; p.pozaT = t; if (kier) p.kierParady = kier; } return p ? [p.g.position.x, p.g.position.z, p.g.rotation.y] : null; }, obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
+      postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), graj: (pkt: PunktAkcji[]) => nowaSekwencja(pkt), stan: () => ({ staly: staly?.typ, si, n: segs.length, czeka: czekaNaKrok, t: segs[si]?.t, tt: segs[si]?.tt, dur: segs[si]?.dur, zam: segs[si]?.zamach, prow: segs[si]?.prow, wol: wolna.aktywna, p: pilka.position.toArray().map((x) => +x.toFixed(2)), kop: segs[si]?.kopiacy ? postacie.get(segs[si]!.kopiacy!)?.g.position.toArray().map((x) => +x.toFixed(1)) : null, trz: trzymaj, ko: koniecOpozn, cel: celebracja }), tempoAnim: (x?: number) => { skalaTest = x; },
+      trybuny: (r: { doping?: number; dopingG?: number; och?: number; fala?: number; gwizdy?: number; latarki?: boolean; emD?: number; emG?: number }) => { if (r.doping !== undefined) doping = r.doping; if (r.dopingG !== undefined) dopingG = r.dopingG; if (r.och !== undefined) ochT = r.och; if (r.fala !== undefined) falaT = r.fala; if (r.gwizdy !== undefined) gwizdyT = r.gwizdy; if (r.latarki !== undefined) stad.latarki?.(r.latarki); if (r.emD !== undefined) emD = r.emD; if (r.emG !== undefined) emG = r.emG; },
+      cel: (i: number, x: number, z: number, t = 10) => { debugCel = { id: m.gosc.naBoisku[i], x, z, do: czas + t }; const p = postacie.get(m.gosc.naBoisku[i]); return p ? [p.g.position.x, p.g.position.z] : null; },
+      stopy: (i: number) => { const p = postacie.get(m.gosc.naBoisku[i]); const r = p?.rig; if (!r) return null; const v = new THREE.Vector3(); return ["foot_l", "foot_r"].map((n) => r.kosci[n]?.getWorldPosition(v).toArray().map((x) => +x.toFixed(3))); }, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles }), poza: (i: number, nazwa: string, t = 1.2, kier?: number) => { const p = postacie.get(m.dom.naBoisku[i]); if (p) { p.poza = nazwa as Postac["poza"]; p.pozaT = t; if (kier) p.kierParady = kier; } return p ? [p.g.position.x, p.g.position.z, p.g.rotation.y] : null; }, obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
     const ustawJakosc = () => {
       ustawOszczednosc(jakosc >= 3 ? 0 : jakosc === 2 ? 0 : jakosc === 1 ? 1 : 2); // IK stóp i gęstość aktualizacji animacji wg jakości
       if (cienie4) cienie4.visible = jakosc >= 2;
@@ -1453,6 +1457,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       cv.removeEventListener("pointerdown", pDol); cv.removeEventListener("pointermove", pRuch); cv.removeEventListener("pointerup", pGora); cv.removeEventListener("pointercancel", pGora);
       cv.removeEventListener("webglcontextlost", strataKontekstu);
       sterowanie.current = null; if (typeof window !== "undefined" && (window as any).__mecz3d?.m === m) delete (window as any).__mecz3d;
+      ustawOszczednosc(0);
       zwolnijWidok(renderer, scena, composer); // geometrie, materiały, tekstury, render targety efektów + forceContextLoss (limit kontekstów iOS)
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
