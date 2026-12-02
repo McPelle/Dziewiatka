@@ -72,10 +72,15 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
   if (k.poziom >= 3 && p.solid !== s.sezon && r > 3 && szansa(0.006 + k.renoma * 0.01)) {
     p.solid = s.sezon;
     const kraj = wybierz(["Niemiec", "Holandii", "Belgii", "Austrii", "Czech", "Danii", "Szwecji", "Szwajcarii"]);
-    const kwota = Math.round(los(4000, 45000) / 100) * 100;
+    // R009: wkład solidarnościowy FIFA (RSTP, zał. 5): 5% kwoty transferu międzynarodowego dzielone na kluby szkolące —
+    // 0,25% za każdy sezon między 12. a 15. urodzinami i 0,5% za każdy sezon między 16. a 23. urodzinami.
+    const odW = losInt(12, 16), doW = Math.min(23, odW + losInt(1, 5)); // sezony w waszej akademii (wiek)
+    let proc = 0; for (let w = odW; w < doW; w++) proc += w <= 15 ? 0.25 : 0.5;
+    const oplata = Math.round(los(300_000, 6_000_000) / 10_000) * 10_000; // kwota transferu za granicą (euro przeliczone na zł)
+    const kwota = Math.round(oplata * proc / 100 / 100) * 100;
     const kto = `${wybierz(IMIONA)} ${wybierz(["Nowak", "Kowalczyk", "Wiśniewski", "Mazur", "Krawczyk", "Zając", "Pawlak", "Sikora"])}`;
     k.kasa += kwota;
-    out.push(`🌍 ${kto}, który grał w waszej akademii jako nastolatek, przeszedł między klubami z ${kraj}. Z mechanizmu solidarnościowego FIFA (5% kwoty, podział za lata 12–23) na konto wpływa ${zl(kwota)}.`);
+    out.push(`🌍 ${kto}, który trenował w waszej akademii od ${odW}. do ${doW}. roku życia, przeszedł między klubami z ${kraj} za ${zl(oplata)}. Wkład solidarnościowy FIFA: ${doW - odW} ${doW - odW === 1 ? "sezon" : "sezony/sezonów"} szkolenia = ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(kwota)}.`);
   }
 
   // #29 Dwie ostatnie kolejki rozgrywane w tym samym dniu i o tej samej godzinie (uczciwość rywalizacji).

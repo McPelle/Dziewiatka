@@ -8,6 +8,7 @@ import { dec, sezonTxt, zl } from "./format";
 import { latTrenera, przedluzKontraktTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { Twarz } from "./Twarz";
+import { PustyStan, SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
 import { useEffect, useState } from "react";
 import { aktualizujKronike } from "../engine/dziennik";
@@ -92,16 +93,17 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
             )}
 
             <View style={{ marginTop: 16 }}>
-              <Text style={st.naglowek}>🏆 Gablota trofeów</Text>
-              <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-                {([["🏆", sum.tytuly, "mistrzostwa"], ["🥇", puchary, "puchary"], ["⬆", sum.awanse, "awanse"], ["📅", sezonow, "sezony"]] as const).map(([ik, n, et]) => (
-                  <View key={et} style={{ alignItems: "center", flex: 1 }}>
-                    <Text style={{ fontSize: 20 }}>{ik}</Text>
-                    <Text style={{ color: K.tekst, fontSize: 22, fontWeight: "900" }}>{n}</Text>
-                    <Text style={[st.maly, { fontSize: 11 }]}>{et}</Text>
-                  </View>
-                ))}
-              </View>
+              <Text style={st.naglowek}>🏆 Gablota i bilans</Text>
+              <SiatkaKafli kolumny={4} kafle={[
+                { etykieta: "Tytuły", wartosc: sum.tytuly, ikona: "🏆", kolor: sum.tytuly ? K.akcent : K.tekst },
+                { etykieta: "Puchary", wartosc: puchary, ikona: "🥇", kolor: puchary ? K.akcent : K.tekst },
+                { etykieta: "Awanse", wartosc: sum.awanse, ikona: "⬆", kolor: sum.awanse ? K.zielony : K.tekst },
+                { etykieta: "Sezony", wartosc: sezonow },
+                { etykieta: "Mecze", wartosc: sum.mecze },
+                { etykieta: "W-R-P", wartosc: `${sum.w}-${sum.r}-${sum.p}` },
+                { etykieta: "Punkty %", wartosc: `${pktProc}%`, kolor: !sum.mecze ? K.tekst : pktProc >= 55 ? K.zielony : pktProc >= 40 ? K.akcent : K.czerwony },
+                { etykieta: "Bramki", wartosc: `${sum.bz}:${sum.bp}` },
+              ]} />
             </View>
 
             {!s.zwolniony && (
@@ -120,7 +122,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
 
             <Text style={[st.naglowek, { marginTop: 18 }]}>Prowadzone kluby</Text>
             {kariera.length === 0 ? (
-              <Text style={st.maly}>Brak historii.</Text>
+              <PustyStan maly ikona="📋" tytul="Brak historii" podpowiedz="Tu pojawią się kluby, które prowadziłeś." />
             ) : (
               [...kariera].reverse().map((w, i) => {
                 const obecny = w.do === null;

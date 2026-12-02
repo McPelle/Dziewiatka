@@ -156,10 +156,12 @@ export function nalozSankcje(s: StanGry, kibiceKlubu: Klub, gospodarz: Klub, inc
     if (n > 0) { sk.zakazyStadionowe = (sk.zakazyStadionowe ?? 0) + n; if (moi || gospodarz.id === s.mojKlub) wp.push(`👮 Policja zidentyfikowała ${n} ${n === 1 ? "osobę" : "osób"} z monitoringu — wnioski o zakazy stadionowe (do 6 lat) i zarzuty.`); }
     else if (moi || gospodarz.id === s.mojKlub) wp.push(`🥷 Sprawcy byli zamaskowani (peleryny, kominiarki, parasole, zasłony z flag) — monitoring nikogo nie rozpoznał. Kara spada na klub.`);
   }
-  // Komisja Ligi / Wydział Dyscypliny
+  // R065: właściwy organ wg szczebla gospodarza — Komisja Ligi Ekstraklasy (ESA), Komisja Dyscyplinarna PZPN (I–III liga),
+  // wydział dyscypliny wojewódzkiego ZPN (IV liga i niżej)
+  const organ = gospodarz.poziom <= 1 ? "Komisja Ligi Ekstraklasy" : gospodarz.poziom <= 4 ? "Komisja Dyscyplinarna PZPN" : "Wydział Dyscypliny ZPN";
   if (pkt >= 4) {
-    if (goscie) { const m = pkt >= 7 ? losInt(2, 4) : 1; sk.zakazWyjazdowy = Math.max(sk.zakazWyjazdowy ?? 0, m); wp.push(`⚖️ Komisja Ligi: kibice ${nazwaS(kibiceKlubu)} z zakazem wyjazdowym na ${m} ${m === 1 ? "mecz" : "mecze"} — klub nie dostanie biletów do sektora gości.`); }
-    else { const m = pkt >= 7 ? 2 : 1; sk.trybunaZamknieta = Math.max(sk.trybunaZamknieta ?? 0, m); wp.push(`⚖️ Komisja Ligi: zamknięta trybuna z gniazdem dopingu na stadionie ${nazwaS(kibiceKlubu)} na ${m} ${m === 1 ? "mecz" : "mecze"} (sektor gospodarzy).`); }
+    if (goscie) { const m = pkt >= 7 ? losInt(2, 4) : 1; sk.zakazWyjazdowy = Math.max(sk.zakazWyjazdowy ?? 0, m); wp.push(`⚖️ ${organ}: kibice ${nazwaS(kibiceKlubu)} z zakazem wyjazdowym na ${m} ${m === 1 ? "mecz" : "mecze"} — klub nie dostanie biletów do sektora gości.`); }
+    else { const m = pkt >= 7 ? 2 : 1; sk.trybunaZamknieta = Math.max(sk.trybunaZamknieta ?? 0, m); wp.push(`⚖️ ${organ}: zamknięta trybuna z gniazdem dopingu na stadionie ${nazwaS(kibiceKlubu)} na ${m} ${m === 1 ? "mecz" : "mecze"} (sektor gospodarzy).`); }
   }
   // Wojewoda (decyzja administracyjna po wniosku policji)
   if (pkt >= 7 || (derby && inc.some((i) => i.typ === "bojka" && !i.opanowany))) {

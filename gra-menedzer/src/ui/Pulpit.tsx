@@ -15,6 +15,7 @@ import { barazDoRozegrania, symulujBarazGracza, zapiszBaraz, kalMojejLigi } from
 import { nowiWKlubie, Prezentacja } from "./Prezentacja";
 import { prognozaMeczu } from "../engine/pogoda";
 import { useState } from "react";
+import { PustyStan } from "./komponenty";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { sezonTxt, zl } from "./format";
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
@@ -42,6 +43,7 @@ const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Aler
 export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => void; pokazMecz: () => void }) {
   const [feta, setFeta] = useState<string | null>(null);
   const [magazyn, setMagazyn] = useState(false);
+  const [wszystkieWiad, setWszystkieWiad] = useState(false);
   const [barazLive, setBarazLive] = useState<[string, string] | null>(null);
   const [widokKlub, setWidokKlub] = useState<string | null>(null);
   const [kariera, setKariera] = useState(false);
@@ -416,10 +418,29 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       </View>
 
       <View style={st.karta}>
-        <Text style={st.naglowek}>Wiadomości</Text>
-        {s.wiadomosci.slice(0, 12).map((w, i) => (
-          <Text key={i} style={[st.maly, { color: i === 0 ? K.tekst : K.szary, marginBottom: 6 }]}>• {w.tekst}</Text>
-        ))}
+        <View style={[st.wiersz, { justifyContent: "space-between" }]}>
+          <Text style={st.naglowek}>📨 Wiadomości</Text>
+          {s.wiadomosci.length > 0 && <Text style={[st.maly, { fontSize: 12, marginBottom: 10 }]}>{Math.min(s.wiadomosci.length, 12)}</Text>}
+        </View>
+        {s.wiadomosci.length === 0 && <PustyStan maly ikona="📭" tytul="Skrzynka pusta" podpowiedz="Wiadomości od zarządu, mediów i sztabu pojawią się tutaj." />}
+        {/* skrzynka jak w FM: ikona tematu w kółku, treść, nowa wiadomość wyróżniona */}
+        {s.wiadomosci.slice(0, wszystkieWiad ? 12 : 5).map((w, i) => {
+          const m = w.tekst.match(/^([^\w\sĄĆĘŁŃÓŚŹŻąćęłńóśźż„"'(«\-–—]{1,4})\s+/);
+          const ik = m ? m[1] : "📰"; const tekst = m ? w.tekst.slice(m[0].length) : w.tekst;
+          return (
+            <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
+              <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? "rgba(255,206,71,0.16)" : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? "rgba(255,206,71,0.6)" : K.linia }}>
+                <Text style={{ fontSize: 14 }}>{ik}</Text>
+              </View>
+              <Text style={[st.maly, { flex: 1, color: i === 0 ? K.tekst : "#c3d0df", fontSize: 13, lineHeight: 18 }]}>{tekst}</Text>
+            </View>
+          );
+        })}
+        {s.wiadomosci.length > 5 && (
+          <Pressable onPress={() => setWszystkieWiad((x) => !x)} style={{ minHeight: 40, alignItems: "center", justifyContent: "center", borderTopWidth: 1, borderTopColor: K.linia }}>
+            <Text style={{ color: K.akcent, fontWeight: "800", fontSize: 13.5 }}>{wszystkieWiad ? "Zwiń ▲" : `Pokaż więcej (${Math.min(12, s.wiadomosci.length) - 5}) ▼`}</Text>
+          </Pressable>
+        )}
       </View>
 
       {s.historia.length > 0 && (

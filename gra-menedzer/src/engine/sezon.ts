@@ -2058,6 +2058,26 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 export function nowySezon(s: StanGry) {
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
 }
+/** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
+ *  zagrał w mniej niż 10% oficjalnych meczów klubu, może w ciągu 15 dni po ostatnim meczu sezonu rozwiązać umowę
+ *  (bez kar sportowych; klub może dochodzić odszkodowania). W grze korzysta z tego zawodnik klubu gracza z umową
+ *  zawodową, w wieku 21+, z umiejętnościami na poziomie kadry (nie rezerwowy z braku jakości), niezadowolony z roli. */
+function sportowoUzasadnionaPrzyczyna(s: StanGry) {
+  const k = s.kluby[s.mojKlub]; const lg = k ? s.ligi[k.poziom - 1] : undefined; if (!k || !lg) return;
+  const kolejek = lg.terminarz.length; if (!kolejek) return;
+  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej);
+  const prog = kadra[Math.min(kadra.length - 1, 13)]?.umiej ?? 0; // „uznany” = w czołowej czternastce kadry pod względem umiejętności
+  for (const z of kadra) {
+    if (z.kontraktTyp !== "zawodowy" || z.wiek < 21 || z.macierzysty || z.kontraktDo <= s.sezon || z.umiej < prog) continue;
+    if ((z.mecze ?? 0) >= kolejek * 0.1 || z.kontuzja > 0) continue; // < 10% meczów — i nie z powodu kontuzji
+    if (!(z.prosiOTransfer || z.morale < 35) || !szansa(0.5)) continue;
+    k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
+    zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
+    z.klubId = null; z.kontraktDo = s.sezon; if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
+    s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
+    wiadomosc(s, `📜 ${z.imie} ${z.nazwisko} rozwiązał kontrakt ze sportowo uzasadnionej przyczyny (art. 15 RSTP FIFA): jako zawodnik uznany zagrał w ${z.mecze ?? 0} z ${kolejek} meczów (<10%). Odchodzi jako wolny zawodnik — bez kar sportowych.`);
+  }
+}
 /** R001: program PZPN „Młodzieżowiec 2.0” (uchwała Zarządu PZPN nr V/65 z 19.05.2025, od 2025/26; zastąpił Pro Junior
  *  System). Punkty za minuty zawodników programu (rocznik młodzieżowca, obywatel polski): minuta = 1 pkt, wychowanek ×2
  *  (+0,1 za każdy rok szkolenia w klubie ponad 3, maks. ×2,5). Pula min. 28 mln zł/sezon: Ekstraklasa 10 mln zł
@@ -2642,6 +2662,7 @@ function nowySezonWlasciwy(s: StanGry) {
     }
   }
 
+  sportowoUzasadnionaPrzyczyna(s); // R024: art. 15 RSTP FIFA
   mlodziezowiec20(s); // R001: Młodzieżowiec 2.0 — podział puli wg punktów (przed wyzerowaniem statystyk i starzeniem)
   const chronieni = chronieniZawodnicy(s); // SIL-087
   rozliczPremieKontraktowe(s); // SIL-034: premie za ostatnią kolejkę sezonu, zanim statystyki się wyzerują
@@ -3512,7 +3533,9 @@ export function sprawdzLicencje(s: StanGry) {
     return false;
   };
   if (p <= 3 && !maOswietlenie(k)) { if (modernizuj(kosztInfra(k, 1.5))) { k.oswietlenie = true; wiadomosc(s, `📋 Licencja na ${nazwa}: zarząd zamontował maszty oświetleniowe (wymóg szczebla).`); } else { k.oswietlenie = false; brak.push("oświetlenie"); } }
-  if (p <= 3 && !maMonitoring(k)) { if (modernizuj(kosztInfra(k, 0.8))) { k.monitoring = true; wiadomosc(s, `📋 Licencja na ${nazwa}: zainstalowano monitoring stadionu (wymóg szczebla).`); } else { k.monitoring = false; brak.push("monitoring"); } }
+  // R112: monitoring z rejestracją obrazu to także warunek imprezy masowej (ustawa o bezpieczeństwie imprez masowych —
+  // stadion z min. 1000 udostępnionych miejsc), niezależnie od szczebla
+  if ((p <= 3 || (k.pojemnosc ?? 0) >= 1000) && !maMonitoring(k)) { if (modernizuj(kosztInfra(k, 0.8))) { k.monitoring = true; wiadomosc(s, `📋 ${p <= 3 ? `Licencja na ${nazwa}` : "Impreza masowa (stadion od 1000 miejsc)"}: zainstalowano monitoring stadionu z rejestracją obrazu (wymóg ${p <= 3 ? "szczebla" : "ustawy o bezpieczeństwie imprez masowych"}).`); } else { k.monitoring = false; brak.push("monitoring"); } }
   if (p <= 2 && rodzajMurawy(k) !== "podgrzewana") { if (modernizuj(kosztInfra(k, 3))) { k.murawa = "podgrzewana"; wiadomosc(s, `📋 Licencja na ${nazwa}: położono podgrzewaną murawę (wymóg szczebla).`); } else brak.push("podgrzewana murawa"); }
   if (brak.length) wiadomosc(s, `⚠️ Licencja na ${nazwa}: brakuje wymogów infrastrukturalnych (${brak.join(", ")}). Dokończ inwestycje w zakładce Stadion, inaczej grożą sankcje PZPN.`);
 }

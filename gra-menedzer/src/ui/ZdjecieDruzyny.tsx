@@ -128,7 +128,7 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
     const ww = w * sk;
     const elementy = [
       ...sztabL.map((p) => ({ k: `l${p.nazwisko}${p.rola}`, el: <Postac rola={p.rola === "trener" ? "trener" : "sztab"} seed={p.rola === "trener" ? p.nazwisko : `${p.imie} ${p.nazwisko}`} zdjecie={p.rola === "trener" ? fotoTrenera : undefined} kit={dres} w={ww} siedzi={siedzi} dres /> })),
-      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} dna={dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
+      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} dna={s.zawodnicy[o.id]?.dna ?? dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
       ...sztabP.map((p) => ({ k: `p${p.nazwisko}${p.rola}`, el: <Postac rola="sztab" seed={`${p.imie} ${p.nazwisko}`} kit={dres} w={ww} siedzi={siedzi} dres /> })),
     ];
     return (
