@@ -137,6 +137,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   });
   const ust = useMemo(() => warunki(s, para[0], para[1], !!puchar), []);
   const [wersja, setWersja] = useState(0);
+  const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
   const [ostatniaPr, setOstatniaPr] = useState(1);
   const [kamera, setKamera] = useState<Kamera>("auto");
@@ -289,19 +290,34 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
             {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text><Text style={[st.maly, { color: "#ddd" }]}>⚽ {pilkaMeczu(s, m.poziom, { gospodarz: s.kluby[m.dom.klubId]?.nazwa, klubGosp: s.kluby[m.dom.klubId], puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" }).nazwa}</Text></Pressable>}
           </View>
           {startTxt && !m.przedmecz?.gotowe && <WyborStrojow s={s} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />}
-          {/* sterowanie */}
-          <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 8 }]}>
-            <Btn t={predkosc > 0 ? "⏸ Pauza" : "▶ Graj"} on={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} akt={predkosc === 0} />
-            {[0.25, 1, 2, 4, 8].map((v) => <Btn key={v} t={v < 1 ? "🐢 ¼×" : `${v}×`} on={() => graj(v)} akt={predkosc === v} />)}
-            {!bez3D && !m.koniec && (m.skroty ?? []).some((k) => k.gol) && <Btn t="🔁 Powtórka gola" on={() => { const g = [...(m.skroty ?? [])].reverse().find((k) => k.gol)!; m.sekwencja = g.sek.map((p) => ({ ...p })); setKamera("obrot"); setKom(`🔁 Powtórka (${g.min}) — przeciągnij obraz, by obrócić kamerę. ${g.tekst}`); graj(0.25); setWersja((w) => w + 1); }} />}
-            <Btn t={tylkoAkcje ? "⚡ Tylko akcje ✓" : "⚡ Tylko akcje"} on={() => setTylkoAkcje(!tylkoAkcje)} akt={tylkoAkcje} />
-            <Btn t={autoPauza ? "⏯ Auto-pauza ✓" : "⏯ Auto-pauza"} on={() => setAutoPauza(!autoPauza)} />
-            <Btn t={glosno ? "🔊" : "🔇"} on={() => { wycisz(glosno); setGlosno(!glosno); if (glosno) zamilknij(); }} />
-            {glosDostepny() && <Btn t={glosKom ? "🎙 Komentator ✓" : "🎙 Komentator"} on={() => { ustawGlos(!glosKom); setGlosKom(!glosKom); }} akt={glosKom} />}
-            {!bez3D && Platform.OS === "web" && <Btn t="🗺 2D" on={() => setBez3D(true)} />}
-            {bez3D && Platform.OS === "web" && <Btn t="🏟 3D" on={() => setBez3D(false)} />}
+          {/* sterowanie — pasek jak w grach TV: odtwarzanie + prędkość w jednym segmencie, kamery przewijane, opcje pod ⚙ */}
+          <View style={[st.wiersz, { marginTop: 8, gap: 6 }]}>
+            <View style={{ flexDirection: "row", flex: 1, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
+              <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, paddingVertical: 9, backgroundColor: predkosc === 0 ? K.akcent : "transparent" }}>
+                <Text style={{ color: predkosc === 0 ? "#1d1405" : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>
+              </Pressable>
+              {[0.25, 1, 2, 4, 8].map((v) => (
+                <Pressable key={v} onPress={() => graj(v)} style={{ flex: 1, alignItems: "center", justifyContent: "center", borderLeftWidth: 1, borderLeftColor: K.linia, backgroundColor: predkosc === v ? "rgba(255,206,71,0.18)" : "transparent" }}>
+                  <Text style={{ color: predkosc === v ? K.akcent : K.szary, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>{v < 1 ? "¼×" : `${v}×`}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Pressable onPress={() => { wycisz(glosno); setGlosno(!glosno); if (glosno) zamilknij(); }} style={[st.chip, { paddingVertical: 8, paddingHorizontal: 10 }]}><Text style={{ fontSize: 14 }}>{glosno ? "🔊" : "🔇"}</Text></Pressable>
+            <Pressable onPress={() => setOpcje(!opcje)} style={[st.chip, { paddingVertical: 8, paddingHorizontal: 10 }, opcje && st.chipAktywny]}><Text style={{ fontSize: 14 }}>⚙</Text></Pressable>
           </View>
-          {!bez3D && <View style={[st.wiersz, { flexWrap: "wrap" }]}>{KAMERY.map(([k, t]) => <Btn key={k} t={t} on={() => setKamera(k)} akt={kamera === k} />)}</View>}
+          {opcje && (
+            <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
+              <Btn t={tylkoAkcje ? "⚡ Tylko akcje ✓" : "⚡ Tylko akcje"} on={() => setTylkoAkcje(!tylkoAkcje)} akt={tylkoAkcje} />
+              <Btn t={autoPauza ? "⏯ Auto-pauza ✓" : "⏯ Auto-pauza"} on={() => setAutoPauza(!autoPauza)} akt={autoPauza} />
+              {glosDostepny() && <Btn t={glosKom ? "🎙 Komentator ✓" : "🎙 Komentator"} on={() => { ustawGlos(!glosKom); setGlosKom(!glosKom); }} akt={glosKom} />}
+              {!bez3D && Platform.OS === "web" && <Btn t="🗺 Widok 2D" on={() => setBez3D(true)} />}
+              {bez3D && Platform.OS === "web" && <Btn t="🏟 Widok 3D" on={() => setBez3D(false)} />}
+            </View>
+          )}
+          <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
+            {!bez3D && !m.koniec && (m.skroty ?? []).some((k) => k.gol) && <Btn t="🔁 Powtórka gola" on={() => { const g = [...(m.skroty ?? [])].reverse().find((k) => k.gol)!; m.sekwencja = g.sek.map((p) => ({ ...p })); setKamera("obrot"); setKom(`🔁 Powtórka (${g.min}) — przeciągnij obraz, by obrócić kamerę. ${g.tekst}`); graj(0.25); setWersja((w) => w + 1); }} />}
+          </View>
+          {!bez3D && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 2 }} contentContainerStyle={{ gap: 6, paddingRight: 10 }}>{KAMERY.map(([k, t]) => <Btn key={k} t={t} on={() => setKamera(k)} akt={kamera === k} />)}</ScrollView>}
           <View style={[st.wiersz, { flexWrap: "wrap" }]}>
             {m.polowa === 1 && !m.koniec && <Btn t="⏭ Do przerwy" on={() => dograj(true)} />}
             {m.zadyma && !m.zadyma.koniec && (<>
