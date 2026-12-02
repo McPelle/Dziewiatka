@@ -3,7 +3,7 @@
 // najbliższego slotu siatki FM, zamiana miejscami, WŁASNE FORMACJE (dowolny slot siatki, nazwa wynikowego ustawienia,
 // zapis pod nazwą) i oznaczenie gry poza nominalną pozycją (kolor, ikonka i spadek OVR).
 // Dotknięcia też działają: dotknij zawodnika → dotknij miejsca (slot, wolne pole siatki albo kartę na ławce).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Animated, Modal, PanResponder, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import type { GestureResponderEvent, PanResponderGestureState } from "react-native";
 import { tekstRocznika } from "./wiekOsoby";
@@ -122,7 +122,8 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
   };
 
   // ——— przeciąganie ———
-  const boiskoRef = useRef<View>(null), korzenRef = useRef<View>(null);
+  type Miarka = { measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => void } | null;
+  const boiskoRef = useRef<Miarka>(null), korzenRef = useRef<Miarka>(null);
   const prost = useRef({ bx: 0, by: 0, kx: 0, ky: 0 });
   const duch = useRef(new Animated.ValueXY({ x: -999, y: -999 })).current;
   const celRef = useRef<Cel>(null);
@@ -175,7 +176,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
   const naLawke = () => { if (wybrany?.from != null) { przenies(wybrany, "lawka"); setWybrany(null); } };
 
   return (
-    <View ref={korzenRef} style={[st.ekran, { paddingTop: Platform.OS === "android" ? 30 : 6 }]}>
+    <View ref={korzenRef as never} style={[st.ekran, { paddingTop: Platform.OS === "android" ? 30 : 6 }]}>
       {/* pasek */}
       <View style={[st.wiersz, { paddingHorizontal: 10, paddingBottom: 6, alignItems: "center" }]}>
         <Pressable onPress={onClose} accessibilityLabel="Wstecz" style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingHorizontal: 10, minHeight: 40, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.28)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
@@ -212,7 +213,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 18 }} scrollEnabled={!drag}>
         <Text style={{ color: aktywny ? M.akcent : K.szary, fontSize: 11.5, fontWeight: "700", textAlign: "center", marginTop: 2, marginBottom: 5, marginHorizontal: 12, fontFamily: CZCIONKA }} numberOfLines={1}>{podpowiedz}</Text>
         {/* BOISKO */}
-        <View ref={boiskoRef} style={{ alignSelf: "center" }} onLayout={zmierz}>
+        <View ref={boiskoRef as never} style={{ alignSelf: "center" }} onLayout={zmierz}>
           <BoiskoGrafika szer={boiskoW}>
             {/* nazwa ustawienia na murawie */}
             <View pointerEvents="none" style={{ position: "absolute", left: 10, top: 6, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: "rgba(0,0,0,0.45)" }}>
