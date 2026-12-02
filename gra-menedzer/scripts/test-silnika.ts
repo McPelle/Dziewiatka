@@ -19,7 +19,7 @@ for (let sezon = 0; sezon < S && !s.zwolniony; sezon++) {
   const m = t.findIndex(w => w.klubId === s.mojKlub) + 1;
   const k = s.kluby[s.mojKlub];
   console.log(s.sezon, mojaLiga(s).nazwa.padEnd(15), "miejsce", m, "/", t.length, "pkt", t[m - 1].pkt, "kasa", Math.round(k.kasa), "zarząd", Math.round(s.zarzad), "kadra", k.zawodnicy.length, "cel", s.cel, "dni", dni);
-  if (s.zwolniony) break;
+  if (s.zwolniony) { console.log("ZWOLNIONY po sezonie", s.sezon, "(skrypt nie prowadzi drużyny — zarząd ocenia wyniki)"); break; }
   nowySezon(s);
 }
 console.log("śr. goli/mecz", (gole / mecze).toFixed(2), "remisy %", (100 * remisy / mecze).toFixed(0), "wygrane gosp. %", (100 * domWyg / mecze).toFixed(0));

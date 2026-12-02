@@ -21,10 +21,11 @@ export interface Uraz {
   kol?: number;   // ostatnio zsynchronizowana wartość z.kontuzja (zmiany z innych modułów przesuwają datę powrotu o 7 dni/kolejkę)
 }
 
-interface TypUrazu { typ: string; dni: [number, number]; waga: number; ciezki?: boolean; lekki?: boolean }
+interface TypUrazu { typ: string; dni: [number, number]; waga: number; ciezki?: boolean; lekki?: boolean; tylkoSztuczna?: boolean }
 /** Typy urazów z realnymi przerwami (dni). Wagi ≈ częstość w piłce (urazy mięśniowe i stawu skokowego najczęstsze). */
 export const TYPY_URAZOW: TypUrazu[] = [
   { typ: "stłuczenie", dni: [3, 7], waga: 22, lekki: true },
+  { typ: "otarcie skóry od sztucznej murawy (zakażenie rany)", dni: [2, 5], waga: 6, lekki: true, tylkoSztuczna: true },
   { typ: "skurcz / przeciążenie mięśnia", dni: [3, 9], waga: 14, lekki: true },
   { typ: "naciągnięcie mięśnia", dni: [7, 21], waga: 14, lekki: true },
   { typ: "uraz pachwiny", dni: [10, 35], waga: 6 },
@@ -52,10 +53,12 @@ export function dzisiaj(s: StanGry): number {
 }
 
 /** Losuje typ i długość urazu (dni) — ciężkość, podatność, wiek, naturalna sprawność; sztab medyczny i baza skracają (klub gracza). */
-export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?: boolean } = {}): { typ: string; dni: number; ciezki: boolean } {
-  const pula = TYPY_URAZOW.filter((t) => (o.ciezki ? t.ciezki || t.dni[1] >= 42 : o.lekki ? t.lekki : true));
+export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?: boolean; murawa?: "podgrzewana" | "naturalna" | "sztuczna" } = {}): { typ: string; dni: number; ciezki: boolean } {
+  const pula = TYPY_URAZOW.filter((t) => (o.ciezki ? t.ciezki || t.dni[1] >= 42 : o.lekki ? t.lekki : true) && (!t.tylkoSztuczna || o.murawa === "sztuczna"));
   const pod = z.podatnosc ?? 1;
-  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) : 1));
+  // R161: sztuczna murawa — więcej skręceń stawu skokowego i urazów kolan (większa przyczepność korków), otarcia skóry
+  const sztuczna = (x: TypUrazu) => (o.murawa !== "sztuczna" ? 1 : /stawu skokowego|kolana|krzyżowego/.test(x.typ) ? 1.5 : 1);
+  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) : 1) * sztuczna(x));
   let dni = los(t.dni[0], t.dni[1]);
   const spraw = detale(z)[IDX.spraw];
   dni *= (1.15 - spraw / 330) * (z.wiek >= 31 ? 1.1 : 1) * (pod >= 1.2 ? 1.1 : 1);

@@ -8,6 +8,8 @@ import {
   POZYCJE_SKAUT, REGIONY_SKAUT, sciagnijTalent, usunRaport, wiekMinimalny, wyslijMisje, type RegionSkaut,
   dniDoPowrotu, planMisji,
 } from "../engine/skauting";
+import { osieRadaru, sredniaRadaru, wartosciRadaru } from "../engine/umiejetnosci";
+import { RadarUmiejetnosci } from "./WykresyZawodnika";
 import { poziomSztabu } from "../engine/sztab";
 import { przelaczObserwowanego, zlozOferte } from "../engine/transfery";
 import { mozeTesty, wezNaTesty } from "../engine/testy";
@@ -178,6 +180,10 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                     {r.slabe.length > 0 && <Text style={[st.maly, { color: K.czerwony }]}>－ {r.slabe.join(", ")}</Text>}
                     {r.uwagi.map((u, i) => <Text key={i} style={[st.maly, { fontSize: 10 }]}>⚖️ {u}</Text>)}
                   </Pressable>
+                  {r.obs >= 2 || r.ovrMax - r.ovrMin <= 8 ? (() => { // mała pajęczyna: profil umiejętności (dokładny dopiero po kilku obserwacjach) na tle Twojej kadry na tej pozycji
+                    const osie = osieRadaru(z); const moi = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.poz === z.poz);
+                    return <Pressable onPress={() => profil(z.id)} accessibilityLabel="Profil umiejętności"><RadarUmiejetnosci maly rozmiar={66} osie={osie.map((o) => o.etykieta)} wartosci={wartosciRadaru(z, osie)} porownanie={sredniaRadaru(moi, osie)} klucz={`sk${z.id}`} /></Pressable>;
+                  })() : null}
                 </View>
                 <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
                   <Chip on={false} t="🔍 Obserwuj ponownie" onPress={() => { const b = obserwujPonownie(s, z.id); if (b) info(b); odswiez(); }} />

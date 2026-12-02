@@ -2690,6 +2690,9 @@ function nowySezonWlasciwy(s: StanGry) {
       naliczSezonDoKariery(z); // zapisz sezon w historii zanim wyzeruję
       if (!z.rozwoj) z.rozwoj = []; // próbka umiejętności na koniec sezonu (do wykresu rozwoju)
       z.rozwoj.push(Math.round(z.umiej * 10) / 10);
+      // R015 (UEFA — „zawodnik wyszkolony w klubie”): 3 pełne sezony w klubie między 15. a 21. rokiem życia → wychowanek
+      if (!z.wychowanek) { const w = z.kariera?.find((x) => x.do === null && x.klub === k.nazwa && !x.wypozyczenie);
+        if (w) { const wStart = z.wiek - (s.sezon - w.od); const lat = Math.min(z.wiek, 21) - Math.max(wStart, 15) + 1; if (lat >= 3) z.wychowanek = k.nazwa; } }
       if (z.rozwoj.length > 15) z.rozwoj = z.rozwoj.slice(-15);
       // Lista 2 #136–#137: rozwój zależny od minut w meczach o stawkę (ograny młody rośnie, „ławkowicz” stoi w miejscu)
       // i „późni” zawodnicy (część rozwija się dopiero po 24. roku życia) — wszystko w granicy potencjału.
@@ -3075,15 +3078,17 @@ function wygasanieKontraktow(s: StanGry) {
 const NAGRODA_LIGA = [8_000_000, 2_000_000, 600_000, 200_000, 80_000, 35_000, 15_000, 7_000, 3_000, 2_000, 1_500, 1_000];
 
 // ——— Sponsorzy ———
+/** Dawne nazwy sponsorów zbyt podobne do prawdziwych firm → wyraźnie wymyślone (migracja starych zapisów). */
+export const ZMIANY_NAZW_SPONSOROW: Record<string, string> = {"BudimexPro": "Cegłomur", "PolMlek": "Mleczna Dolina", "StalExport": "Stalwal", "GazPolska": "GazoTerm", "InterCar": "Motozbyt", "TeleKom": "Telesfera", "MaxBet": "TypGol", "GrandBet": "KuponPlus", "AutoStar": "Autokomis Bystry", "NaftaPol": "Paliwex", "ProBank": "Kasa Gminna", "EnerGo": "Prądex", "LechPol": "Polanex", "RadioMałopolska": "Radio Sąsiad", "BankSpółdz": "Kasa Spółdzielcza Zgoda", "FortBank": "Skarbiec Lokalny", "SolidBet": "Typer Gola"};
 const SPONSORZY_NAZWY = [
-  "Tarnobud", "GrandBet", "EuroTrans", "PolMlek", "StalPol", "AgroMax", "BudEko", "KrakStal", "GórTrans", "TatraSport",
-  "MałopolEnergia", "WiślanBank", "NowBud", "CarpatOil", "EkoFarm", "SilesiaStal", "PolTrans", "DomBud", "FortBank",
-  "WawelGaz", "BeskidPlus", "NaftaPol", "MostStal", "ZłotyKłos", "TechnoBud", "PiastInvest", "LechPol", "ArkaLogistic",
-  "VistulaTrade", "SolidBet", "KoronaMedia", "GryfTel", "OdraChem", "BałtykFish", "TatryTour", "KrakFarm", "RolMax", "EnerGo",
-  "MaxBet", "ProBank", "StalExport", "GazPolska", "BudimexPro", "AgroStal", "PolSpożywczy", "TransGór", "MetalPlus", "ElektroPol",
-  "InterCar", "PolFarm", "ZielonaEnergia", "DrewPol", "MleczarniaKrak", "PiekarniaPiast", "UbezpieczBank", "LogiStar", "NaftoChem",
-  "WęgielPol", "SzkłoPol", "CementBud", "PlastMax", "RybkaPol", "OwocPlus", "MięsPol", "ChłodniaKrak", "SprzętBud", "AutoStar",
-  "TurystykaBeskid", "HoteleKarpaty", "SklepySport", "TeleKom", "DomMedia", "RadioMałopolska", "GazetaLok", "PortalSport", "BankSpółdz",
+  "Tarnobud", "KuponPlus", "EuroTrans", "Mleczna Dolina", "StalPol", "AgroMax", "BudEko", "KrakStal", "GórTrans", "TatraSport",
+  "MałopolEnergia", "WiślanBank", "NowBud", "CarpatOil", "EkoFarm", "SilesiaStal", "PolTrans", "DomBud", "Skarbiec Lokalny",
+  "WawelGaz", "BeskidPlus", "Paliwex", "MostStal", "ZłotyKłos", "TechnoBud", "PiastInvest", "Polanex", "ArkaLogistic",
+  "VistulaTrade", "Typer Gola", "KoronaMedia", "GryfTel", "OdraChem", "BałtykFish", "TatryTour", "KrakFarm", "RolMax", "Prądex",
+  "TypGol", "Kasa Gminna", "Stalwal", "GazoTerm", "Cegłomur", "AgroStal", "PolSpożywczy", "TransGór", "MetalPlus", "ElektroPol",
+  "Motozbyt", "PolFarm", "ZielonaEnergia", "DrewPol", "MleczarniaKrak", "PiekarniaPiast", "UbezpieczBank", "LogiStar", "NaftoChem",
+  "WęgielPol", "SzkłoPol", "CementBud", "PlastMax", "RybkaPol", "OwocPlus", "MięsPol", "ChłodniaKrak", "SprzętBud", "Autokomis Bystry",
+  "TurystykaBeskid", "HoteleKarpaty", "SklepySport", "Telesfera", "DomMedia", "Radio Sąsiad", "GazetaLok", "PortalSport", "Kasa Spółdzielcza Zgoda",
 ]; // ponad 60 fikcyjnych sponsorów (firmy dające pieniądze klubowi)
 // Fikcyjne marki sportowe (dostawcy strojów) — bez znaków towarowych.
 const PRODUCENCI = [

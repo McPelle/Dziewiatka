@@ -90,6 +90,8 @@ export interface MeczLive {
   karne?: { d: boolean[]; g: boolean[]; wykD: string[]; wykG: string[]; zwyciezca?: "dom" | "gosc"; pierwszy?: "dom" | "gosc" };
   /** Doliczony czas ustalony (ogłoszony) dla połowy [1, 2, dogrywka 1, dogrywka 2] — wcześniej rośnie z przebiegu gry. */
   dolUst?: boolean[]; dolDog?: [number, number];
+  /** Minuty przerw na schłodzenie w upale (protokół FIFA). */
+  chlodzenie?: number[];
   /** Zmiany AI po kontuzji — wykonywane minutę później (po opatrzeniu zawodnika na murawie). */
   zmianyAIPo?: { sd: "dom" | "gosc"; id: string; min: number }[];
   /** Liczba kibiców w sektorze gości (0/brak = brak klatki gości). */
@@ -142,6 +144,14 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string):
   const kd = s.kluby[domId], kg = s.kluby[goscId];
   m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy! Obiekt: ${kd.stadion ?? `stadion w ${kd.miasto}`}. ${kd.nazwa} podejmuje ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
   if (!m.var && bledySpalonego(s, poziom)) m.komentarz.unshift({ min: "0'", typ: "info", tekst: "🚩 ZPN delegował tylko sędziego głównego — przy liniach asystenci społeczni z obu klubów (sygnalizują wyłącznie auty, spalone ocenia sam arbiter)." });
+  // R093 (Przepisy Gry, Przepis 4): kontrola sprzętu — biżuteria zabroniona, ochraniacze obowiązkowe; zawodnik dołącza po poprawie
+  if (Math.random() < 0.04) {
+    const zz = [...m.dom.naBoisku, ...m.gosc.naBoisku].map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR");
+    const z = zz[Math.floor(Math.random() * zz.length)];
+    if (z) m.komentarz.unshift({ min: "0'", typ: "info", tekst: `🔍 Kontrola sprzętu przed wejściem: sędzia każe ${nz(s, z.id)} ${Math.random() < 0.5 ? "zdjąć łańcuszek i obrączkę (biżuteria jest zabroniona)" : "założyć ochraniacze pod getry"} — dobiega do drużyny chwilę po pierwszym gwizdku.` });
+  }
+  // R173 (protokół FIFA): w upale przerwy na schłodzenie (cooling break) ok. 30. i 75. minuty, po ok. 3 min
+  { const pr = s.prognoza; const kd0 = s.kluby[domId]; if (pr && pr.sezon === s.sezon && pr.kolejka === s.kolejka && pr.miasto === kd0.miasto && (pr.final ?? pr.p).kod === "upal" && pr.temp >= 32) m.chlodzenie = [30, 75]; }
   m.komentarz.unshift({ min: "1'", typ: "info", tekst: `Sędzia ${m.var ? "(z wozem VAR) " : ""}gwiżdże — zaczynamy! ${poziom >= 7 ? "Kameralna atmosfera, kibice przy barierkach." : poziom <= 3 ? "Trybuny pełne, doping niesie się po stadionie." : "Na trybunach spora grupa miejscowych kibiców."}` });
   for (const k of [kd, kg]) if (k.trenerKraj && k.id !== s.mojKlub && (k.trenerPolski ?? 0) < 55) {
     m.komentarz.unshift({ min: "0'", typ: "info", tekst: `🌍 Na ławce ${k.nazwa} trener ${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""} (${k.trenerKraj}) — wskazówki z ławki płyną ${PO_JEZYKU[jezykKraju(k.trenerKraj)]}, asystent tłumaczy zawodnikom.` });
@@ -232,6 +242,20 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   // zaległe zmiany AI po kontuzji (zawodnik opatrzony na murawie, zmiana minutę później)
   if (m.zmianyAIPo?.length) { const teraz = m.zmianyAIPo.filter((x) => x.min <= m.min); m.zmianyAIPo = m.zmianyAIPo.filter((x) => x.min > m.min); for (const x of teraz) { const z = x.sd === "dom" ? m.dom : m.gosc; if (z.naBoisku.includes(x.id)) zmienAI(s, m, z, x.id, "kontuzja"); } }
   planyLive(s, m, minTxt);
+  if (m.chlodzenie?.includes(m.min) && m.polowa <= 2) {
+    m.chlodzenie = m.chlodzenie.filter((x) => x !== m.min); dolicz(m, 3, minTxt);
+    for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 2); }
+    m.komentarz.unshift({ min: minTxt, typ: "info", tekst: "🥤 Przerwa na schłodzenie (upał) — 3 minuty: woda, mokre ręczniki, trenerzy korzystają, żeby przekazać wskazówki. Czas zostanie doliczony." });
+  }
+  // R078 (Przepisy Gry 2025/26): bramkarz trzyma piłkę w rękach dłużej niż 8 sekund → rzut rożny dla rywali
+  if (Math.random() < 0.0012) {
+    const zesp = Math.random() < 0.5 ? m.dom : m.gosc, gk = bramkarz(s, zesp);
+    const roz = zesp === m.dom ? m.gd - m.gg : m.gg - m.gd;
+    if (gk && (roz > 0 || Math.random() < 0.3) && Math.random() < 1.2 - u(gk, "dec") / 100) {
+      const j = zesp === m.dom ? 1 : 0; m.staty.rozne[j]++;
+      m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: `⏱ ${nz(s, gk.id)} za długo trzyma piłkę w rękach — sędzia odlicza na palcach i po 8 sekundach dyktuje RZUT ROŻNY dla ${dopKlubu(s.kluby[(j ? m.gosc : m.dom).klubId].nazwa)} (nowy przepis IFAB).` });
+    }
+  }
   const [lD, lG] = tempoGoli(s, m);
   let gol = false;
   // trybuny: race, rzucanie przedmiotów, wtargnięcia, bójki — zależnie od ochrony (mecz u siebie) i kibiców

@@ -154,7 +154,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}
         <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 18, marginBottom: 0 }]}>Klub i otoczenie</Text>
         <Osiagniecia s={s} odswiez={odswiez} />
-        <MapaWojewodztwa s={s} />
+        <MapaWojewodztwa s={s} odswiez={odswiez} />
         <WydzialGier s={s} odswiez={odswiez} />
         <SerwisKraj s={s} />
         <DniKlubu s={s} odswiez={odswiez} />

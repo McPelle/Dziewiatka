@@ -382,7 +382,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1); // kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
       if (d.klubId === s.mojKlub && z.meczeKariera % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = d.klubId === s.mojKlub ? efekt(d.klubId).zmeczenie : 1; // pressing/tempo (taktyka) — i wytrzymałość zawodnika
-        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); }
+        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
       if (szansa(0.012 * emo * sedziaMn * kartkaMn)) {
         const razacy = szansa(0.3); // rażący faul / brutalność — sprawą zajmie się komisja
         z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // PZPN: bezpośrednia czerwona — 2 mecze (1 za pozbawienie szansy na gola), brutalność min. 3
@@ -426,7 +426,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         const pod = z.podatnosc ?? 1;
         const ciezka = szansa(0.15 * Math.min(1.6, pod)); // podatni częściej łapią poważny uraz
         // uraz w DNIACH (engine/urazy.ts): realny typ i czas przerwy; fizjo i baza skracają, naturalna sprawność pomaga
-        const ur = losujUraz(s, z, { ciezki: ciezka });
+        const ur = losujUraz(s, z, { ciezki: ciezka, murawa: domMurawa });
         nadajUraz(s, z, ur.typ, ur.dni, ciezka);
         z.urazy = (z.urazy ?? 0) + 1; // historia urazów
         const opis = ur.typ;
@@ -793,7 +793,11 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
           if (z.kartki > 0 && z.kartki % 4 === 0) z.zawieszenie = Math.max(0, z.zawieszenie - (z.kartki >= 12 ? 2 : 1));
           z.kartki = Math.max(0, z.kartki - 1);
           z.zawieszenie += 1;
-        } else z.zawieszenie = Math.max(z.zawieszenie, szansa(0.3) ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // druga żółta — 1 mecz; bezpośrednia — 2 (1 za DOGSO), brutalność min. 3
+        } else { // R061: kara wg przewinienia (Regulamin Dyscyplinarny PZPN): DOGSO — 1 mecz, faul/ostre wejście — 2, brutalność min. 3, uderzenie rywala 3–5 (komisja)
+          const o = k.opis ?? "";
+          const pauza = /szansy/.test(o) ? 1 : /uderzenie/.test(o) ? losInt(3, 5) : /brutaln/.test(o) ? losInt(3, 4) : 2;
+          z.zawieszenie = Math.max(z.zawieszenie, pauza);
+        }
         kartaM.set(z.id, "czerwona");
         const kara = KARA_CZERWONA[Math.min(8, pz - 1)] * (z.zawieszenie >= 3 ? 2 : 1);
         s.kluby[zesp.klubId].kasa -= kara; if (zesp.klubId === s.mojKlub) karaMoja += kara;

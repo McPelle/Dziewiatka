@@ -108,16 +108,29 @@ function Atrybuty({ s, z }: { s: StanGry; z: Zawodnik }) {
 /** Radar grup umiejętności z nakładką: średnia zawodników tej samej pozycji w lidze. */
 function RadarProfilu({ s, z }: { s: StanGry; z: Zawodnik }) {
   const [porown, setPorown] = useState(true);
+  const [drugi, setDrugi] = useState<string | null>(null); // porównanie z innym zawodnikiem (kadra gracza, ta sama kategoria)
   const osie = osieRadaru(z);
   const v = wartosciRadaru(z, osie);
   const liga = z.klubId ? s.ligi.find((l) => l.kluby.includes(z.klubId!)) : undefined;
   const pula = liga ? liga.kluby.flatMap((id) => s.kluby[id]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((x) => x && x.id !== z.id && x.poz === z.poz) : [];
-  const sr = porown && pula.length >= 4 ? sredniaRadaru(pula, osie) : null;
+  const kolega = drugi ? s.zawodnicy[drugi] : undefined;
+  const sr = kolega ? wartosciRadaru(kolega, osie) : porown && pula.length >= 4 ? sredniaRadaru(pula, osie) : null;
+  const koledzy = (s.kluby[s.mojKlub]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((x) => x && x.id !== z.id && x.poz === z.poz).sort((a, b) => b.umiej - a.umiej).slice(0, 8);
   return (
     <Sekcja tytul="Profil umiejętności" ikona="🕸" styl={{ marginHorizontal: 0, marginTop: 12 }}
       prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }}><Text style={{ color: porown ? M.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
-      <RadarUmiejetnosci osie={osie.map((o) => o.etykieta)} wartosci={v} porownanie={sr} klucz={z.id} rozmiar={250}
-        podpisPorownania={sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
+      <RadarUmiejetnosci osie={osie.map((o) => o.etykieta)} wartosci={v} porownanie={sr} klucz={`${z.id}${drugi ?? ""}`} rozmiar={250}
+        podpisPorownania={kolega ? `${kolega.imie} ${kolega.nazwisko} (OVR ${Math.floor(kolega.umiej)})` : sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
+      {koledzy.length > 0 && (
+        <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
+          <Text style={[st.maly, { fontSize: 11 }]}>Porównaj z:</Text>
+          {koledzy.map((k) => (
+            <Pressable key={k.id} onPress={() => setDrugi(drugi === k.id ? null : k.id)} style={[st.chip, drugi === k.id && st.chipAktywny, { paddingVertical: 3 }]}>
+              <Text style={{ color: drugi === k.id ? K.naZlocie : K.tekst, fontSize: 11 }}>{k.nazwisko} {Math.floor(k.umiej)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </Sekcja>
   );
 }
