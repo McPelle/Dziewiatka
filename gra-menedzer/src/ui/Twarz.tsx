@@ -115,7 +115,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
         </Svg>
         {/* unikalność: każda osoba ma własne odbicie, proporcje twarzy, odcień skóry i kontrast (z nazwiska) */}
         {(() => { const v = (n: number, z: number) => ((h >>> n) % 1000) / 1000 * z; const sx = 0.93 + v(2, 0.14), sy = 0.95 + v(9, 0.1), lustro = (h >>> 4) % 2 === 1;
-          const filtr = `hue-rotate(${(v(13, 16) - 8).toFixed(1)}deg) saturate(${(0.92 + v(17, 0.3)).toFixed(2)}) brightness(${(0.92 + v(21, 0.16)).toFixed(2)}) contrast(${(1.0 + v(5, 0.14)).toFixed(2)})`;
+          const filtr = `brightness(${(0.96 + v(21, 0.08)).toFixed(2)}) contrast(${(1.0 + v(5, 0.06)).toFixed(2)})`;
           return <Image source={{ uri: portret }} style={[{ position: "absolute", left: R * 0.08, top: R * 0.06 + (1 - sy) * R * 0.4, width: R * 0.84, height: R * 0.84, transform: [{ scaleX: lustro ? -sx : sx }, { scaleY: sy }] }, web({ filter: filtr })]} resizeMode="cover" />; })()}
         <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: "absolute" }}>
           <Defs><LinearGradient id={`${id}ko`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={mix(jersey, "#ffffff", 0.18)} /><Stop offset="1" stopColor={mix(jersey, "#000000", 0.3)} /></LinearGradient></Defs>
