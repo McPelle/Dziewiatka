@@ -505,7 +505,7 @@ export interface StanGry {
   ofertyTrenera?: { klubId: string; sezon: number; pensja: number; lata?: number; obecny?: boolean; kiedy?: "teraz" | "latem"; wazneDo?: number; odstepne?: number; negocjowana?: boolean; kontra?: boolean }[];
   kwalifikacjaPP?: number; // sezon, w którym klub gracza (zdobywca PP na szczeblu ZPN) startuje w 1/32 STS Pucharu Polski
   propozycjaTrenera?: { pensja: number; lata: number; rundy: number; status: "otwarta" | "wycofana" | "odrzucona"; ostatniaProsba?: { pensja: number; lata: number } }; // przedłużenie od zarządu (ostatni sezon umowy) // oferty pracy od innych klubów (gdy masz dobre wyniki)
-  skauting?: { region: string; kolejkiDo: number }; // aktywna misja skautingowa (region + kolejka zakończenia)
+  skauting?: { region: string; kolejkiDo: number; dzienDo?: number }; // aktywna misja skautingowa (region + kolejka zakończenia)
   misjeSkautow?: MisjaSkauta[]; // aktywne misje skautingowe (sieć skautów: kilka naraz wg poziomu skauta)
   raportySkauta?: Record<string, RaportSkauta>; // raporty skautów o zawodnikach (id zawodnika → raport)
   tvRegion?: { sezon: number; kolejka: number; dom: string; gosc: string; stacja: string }; // mecz kolejki w TVP3 (region)
@@ -606,7 +606,7 @@ export interface FiltrSkauta {
   noga: "dowolna" | "lewa" | "prawa";
   maxCena: number; // 0 = bez limitu (szacowana wartość)
 }
-export interface MisjaSkauta { id: string; region: string; kolejkiDo: number; filtr: FiltrSkauta; skautId?: string; koszt: number }
+export interface MisjaSkauta { id: string; region: string; kolejkiDo: number; dzienDo?: number; mecze?: number; filtr: FiltrSkauta; skautId?: string; koszt: number } // dzienDo: dzień powrotu (nrDnia), mecze: ile meczów obejrzy
 export interface RaportSkauta {
   zId: string; sezon: number; kolejka: number; obs: number; // liczba obserwacji (więcej = dokładniej)
   ovrMin: number; ovrMax: number; potMin: number; potMax: number;
