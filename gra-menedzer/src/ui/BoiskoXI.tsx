@@ -1,47 +1,37 @@
+// Jedenastka kolejki — ta sama grafika boiska (render z Blendera) i te same karty zawodników co ekran „Ustaw skład”.
 import { useState } from "react";
-import { Text, View } from "react-native";
-import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz } from "./Boisko";
-import type { GraczXI, Pozycja } from "../engine/types";
-import { K } from "./styl";
-import { dec } from "./format";
+import { View } from "react-native";
+import type { GraczXI, Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../engine/types";
+import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "./Boisko";
+import { KartaBoisko } from "./BoiskoEdytor";
 
-const KOLOR_OCENY = (o: number) => (o >= 8.5 ? K.zielony : o >= 7 ? "#ffce47" : o >= 5.5 ? "#9db0c6" : "#ff6470");
-// y (% od góry) dla każdej linii — atak u góry, bramkarz na dole.
-const LINIA_Y: Record<Pozycja, number> = { NAP: 13, POM: 38, OBR: 64, BR: 87 };
-const KOLOR_POZ: Record<Pozycja, string> = { BR: "#ffce47", OBR: "#5aa9ff", POM: "#3fd47f", NAP: "#ff6470" };
+// y (% pola) linii — jak rzędy siatki w edytorze składu
+const LINIA_Y: Record<Pozycja, number> = { NAP: 11, POM: 43, OBR: 75, BR: 91 };
+const SLOT_KAT: Record<Pozycja, PozycjaSzczegolowa> = { BR: "BR", OBR: "SO", POM: "SP", NAP: "NAP" };
 
-function Zawodnik({ g, x, y, moj }: { g: GraczXI; x: number; y: number; moj: boolean }) {
-  return (
-    <View style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: 76, marginLeft: -38, marginTop: -26, alignItems: "center" }}>
-      {/* koszulka / marker */}
-      <View style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: KOLOR_POZ[g.poz], borderWidth: moj ? 2 : 1, borderColor: moj ? "#fff" : "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" }}>
-        {/* ocena w rogu */}
-        <View style={{ position: "absolute", top: -8, right: -10, minWidth: 24, height: 18, paddingHorizontal: 3, borderRadius: 5, backgroundColor: KOLOR_OCENY(g.ocena), alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(0,0,0,0.3)" }}>
-          <Text style={{ color: K.tlo, fontWeight: "900", fontSize: 10 }}>{dec(g.ocena, 1)}</Text>
-        </View>
-        <Text style={{ color: K.tlo, fontWeight: "900", fontSize: 11 }}>{g.poz}</Text>
-      </View>
-      {/* nazwisko */}
-      <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 5, paddingHorizontal: 4, paddingVertical: 1, maxWidth: 76 }}>
-        <Text numberOfLines={1} style={{ color: "#fff", fontSize: 10, fontWeight: moj ? "800" : "600", textAlign: "center" }}>{g.nazwisko}</Text>
-      </View>
-    </View>
-  );
-}
-
-export function BoiskoXI({ gracze, mojaNazwa }: { gracze: GraczXI[]; mojaNazwa: string }) {
+export function BoiskoXI({ s, gracze, mojaNazwa }: { s: StanGry; gracze: GraczXI[]; mojaNazwa: string }) {
   const [szer, setSzer] = useState(0);
   const linia = (poz: Pozycja) => gracze.filter((g) => g.poz === poz);
-  // boisko z Blendera (lekka perspektywa) — pozycje przeliczane homografią na punkt obrazu
+  const kartaW = Math.round(Math.min(60, szer * 0.835 * 0.185));
+  const klubPoNazwie = (n: string) => Object.values(s.kluby).find((k) => k.nazwa === n);
   return (
     <View style={{ width: "100%", aspectRatio: BOISKO_PROPORCJA }} onLayout={(e) => setSzer(e.nativeEvent.layout.width)}>
       {szer > 0 ? (
         <BoiskoGrafika szer={szer} zaokr={12}>
           {(["BR", "OBR", "POM", "NAP"] as Pozycja[]).map((poz) => {
             const g = linia(poz);
-            return g.map((z, i) => {
-              const p = naObraz(((i + 1) / (g.length + 1)) * 100, LINIA_Y[poz]);
-              return <Zawodnik key={z.id} g={z} x={p.x * 100} y={p.y * 100} moj={z.klub === mojaNazwa} />;
+            return g.map((gr, i) => {
+              const x = g.length === 1 ? 50 : 10 + (80 * i) / (g.length - 1);
+              const y = LINIA_Y[poz] - (poz === "POM" && g.length >= 4 && (i === 0 || i === g.length - 1) ? 0 : 0);
+              const p = naObraz(g.length === 2 ? (i ? 66 : 34) : g.length === 3 && poz !== "POM" ? [31, 50, 69][i] : x, y);
+              const w = Math.round(kartaW * skalaPerspektywy(y));
+              const z: Zawodnik = s.zawodnicy[gr.id] ?? ({ id: gr.id, imie: gr.imie, nazwisko: gr.nazwisko, poz: gr.poz, umiej: 0, kondycja: 100, kontuzja: 0, zawieszenie: 0, kartki: 0, numer: 0, wiek: 25 } as unknown as Zawodnik);
+              const moj = gr.klub === mojaNazwa;
+              return (
+                <View key={gr.id} style={{ position: "absolute", left: p.x * szer - w / 2, top: p.y * (szer / BOISKO_PROPORCJA) - w * 0.62, width: w, zIndex: Math.round(y) }}>
+                  <KartaBoisko s={s} z={z} slot={SLOT_KAT[poz]} etykieta={poz} w={w} ocena={gr.ocena} klub={klubPoNazwie(gr.klub)} wybrany={moj} />
+                </View>
+              );
             });
           })}
         </BoiskoGrafika>

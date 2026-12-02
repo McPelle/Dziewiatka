@@ -92,7 +92,7 @@ export function Tabela({ s }: { s: StanGry }) {
                   </View>
                   <Pressable disabled={idx >= hist.length - 1} onPress={() => setXiIdx(idx + 1)} style={[st.przyciskMaly, st.przyciskIkona, { opacity: idx >= hist.length - 1 ? 0.3 : 1 }]}><Text style={st.przyciskMalyTekst}>▶</Text></Pressable>
                 </View>
-                <BoiskoXI gracze={xi.gracze} mojaNazwa={s.kluby[s.mojKlub].nazwa} />
+                <BoiskoXI s={s} gracze={xi.gracze} mojaNazwa={s.kluby[s.mojKlub].nazwa} />
                 <Text style={[st.maly, { marginTop: 10 }]}>Ocena 1–10 za mecz; najlepsi na pozycji tworzą jedenastkę kolejki. Twoi zawodnicy mają białą obwódkę. ◀▶ przegląda kolejki.</Text>
               </View>
             );

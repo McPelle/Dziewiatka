@@ -10,7 +10,8 @@ import { tekstRocznika } from "./wiekOsoby";
 import { FORMACJE, przydzielSloty, silaSkladu } from "../engine/mecz";
 import { jestMlodziezowcem, liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../engine/swiat";
 import { SKROT_POZ, dopasowanieDoSlotu } from "../data/pozycje";
-import type { StanGry, Zawodnik } from "../engine/types";
+import type { Klub, StanGry, Zawodnik } from "../engine/types";
+import { Herb } from "./Herb";
 import { CZCIONKA, K, KOLOR_POZ, st, web } from "./styl";
 import { M } from "./motyw";
 import { kolorOceny } from "./komponenty";
@@ -286,27 +287,30 @@ function Ikony({ z }: { z: Zawodnik }) {
 }
 
 /** Karta zawodnika na boisku: OVR (w kolorze skali) i numer nad twarzą, nazwisko na pasku w barwach klubu, kondycja. */
-function KartaBoisko({ s, z, slot, etykieta, w, podswietl, wybrany, onPress }: { s: StanGry; z: Zawodnik; slot: Parameters<typeof dopasowanieDoSlotu>[1]; etykieta: string; w: number; podswietl: boolean; wybrany: boolean; onPress: () => void }) {
-  const d = dopasowanieDoSlotu(z, slot);
+export function KartaBoisko({ s, z, slot, etykieta, w, podswietl, wybrany, onPress, ocena, klub }: { s: StanGry; z: Zawodnik; slot: Parameters<typeof dopasowanieDoSlotu>[1]; etykieta: string; w: number; podswietl?: boolean; wybrany?: boolean; onPress?: () => void;
+  /** tryb „XI kolejki”: ocena meczu 1–10 zamiast OVR, herb klubu zamiast numeru, bez kondycji */ ocena?: number; klub?: Klub }) {
+  const xi = ocena != null;
+  const d = xi ? 1 : dopasowanieDoSlotu(z, slot);
   const poza = d < 0.999;
   const ovr = Math.floor(z.umiej * d);
-  const kol = kolorOceny(ovr);
+  const kol = xi ? KOLOR_OCENY_MECZU(ocena!) : kolorOceny(ovr);
   const twarz = Math.round(w * 0.6);
   const ramka = wybrany || podswietl ? "#fff" : poza ? (d < 0.8 ? "#ff6470" : "#ff9f43") : "rgba(255,255,255,0.28)";
   return (
-    <Pressable onPress={onPress} accessibilityLabel={`${z.nazwisko}, ${etykieta}`} style={{ alignItems: "center" }}>
-      <View style={{ width: w, borderRadius: 8, borderWidth: wybrany || podswietl ? 2 : 1.5, borderColor: ramka, overflow: "hidden", backgroundColor: "rgba(8,13,22,0.82)", ...web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 45%, rgba(0,0,0,0.25) 100%)", boxShadow: wybrany || podswietl ? `0 0 14px ${"rgba(255,255,255,0.6)"}` : "0 4px 10px rgba(0,0,0,0.55)" }) }}>
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityLabel={`${z.nazwisko}, ${etykieta}`} style={{ alignItems: "center" }}>
+      <View style={{ width: w, borderRadius: 8, borderWidth: wybrany || podswietl ? 2 : 1.5, borderColor: ramka, overflow: "hidden", backgroundColor: "rgba(8,13,22,0.82)", ...web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 45%, rgba(0,0,0,0.25) 100%)", boxShadow: wybrany || podswietl ? "0 0 14px rgba(255,255,255,0.6)" : "0 4px 10px rgba(0,0,0,0.55)" }) }}>
         <View style={{ height: twarz, alignItems: "center", justifyContent: "flex-end", overflow: "hidden" }}>
           <View style={{ marginBottom: -2 }}><TwarzZawodnika s={s} z={z} rozmiar={twarz} /></View>
-          <Text style={{ position: "absolute", left: 2, top: 0, color: kol, fontSize: Math.max(10, w * 0.24), fontWeight: "900", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px #000, 0 0 4px #000" }) }}>{ovr}</Text>
-          <Text style={{ position: "absolute", right: 2, top: 1, color: "#fff", fontSize: Math.max(8.5, w * 0.17), fontWeight: "900", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px #000" }) }}>{z.numer || ""}</Text>
-          {jestMlodziezowcem(z) ? <Text style={{ position: "absolute", right: 2, bottom: 2, color: "#0b1a10", backgroundColor: K.zielony, borderRadius: 3, paddingHorizontal: 2, fontSize: 7.5, fontWeight: "900", overflow: "hidden" }}>M</Text> : null}
-          <Ikony z={z} />
+          <Text style={{ position: "absolute", left: 2, top: 0, color: kol, fontSize: Math.max(10, w * (xi ? 0.21 : 0.24)), fontWeight: "900", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px #000, 0 0 4px #000" }) }}>{xi ? ocena!.toFixed(1).replace(".", ",") : ovr}</Text>
+          {klub ? <View style={{ position: "absolute", right: 1, top: 1 }}><Herb klub={klub} rozmiar={Math.round(w * 0.26)} /></View>
+            : <Text style={{ position: "absolute", right: 2, top: 1, color: "#fff", fontSize: Math.max(8.5, w * 0.17), fontWeight: "900", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px #000" }) }}>{z.numer || ""}</Text>}
+          {!xi && jestMlodziezowcem(z) ? <Text style={{ position: "absolute", right: 2, bottom: 2, color: "#0b1a10", backgroundColor: K.zielony, borderRadius: 3, paddingHorizontal: 2, fontSize: 7.5, fontWeight: "900", overflow: "hidden" }}>M</Text> : null}
+          {!xi && <Ikony z={z} />}
         </View>
         <View style={{ backgroundColor: M.tloKlubu, borderTopWidth: 1.5, borderTopColor: M.akcent, paddingHorizontal: 2, paddingVertical: 1 }}>
           <Text numberOfLines={1} style={{ color: "#fff", fontSize: Math.max(8.5, w * 0.17), fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA }}>{z.nazwisko}</Text>
         </View>
-        <View style={{ height: 3, backgroundColor: "rgba(0,0,0,0.6)" }}><View style={{ width: `${Math.max(3, Math.min(100, z.kondycja))}%`, height: 3, backgroundColor: KOL_KOND(z.kondycja) }} /></View>
+        {!xi && <View style={{ height: 3, backgroundColor: "rgba(0,0,0,0.6)" }}><View style={{ width: `${Math.max(3, Math.min(100, z.kondycja))}%`, height: 3, backgroundColor: KOL_KOND(z.kondycja) }} /></View>}
       </View>
       {poza ? (
         <View style={{ marginTop: 1, backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 5, paddingHorizontal: 3 }}>
@@ -316,6 +320,7 @@ function KartaBoisko({ s, z, slot, etykieta, w, podswietl, wybrany, onPress }: {
     </Pressable>
   );
 }
+const KOLOR_OCENY_MECZU = (o: number) => (o >= 8.5 ? "#2fe0c8" : o >= 7.5 ? "#3fd47f" : o >= 6.5 ? "#ffce47" : o >= 5.5 ? "#ff9f43" : "#ff6470");
 
 /** Karta na ławce (większa, z pozycją i kondycją). */
 function KartaLawka({ s, z, wybrany, onPress }: { s: StanGry; z: Zawodnik; wybrany: boolean; onPress?: () => void }) {
