@@ -874,8 +874,8 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
     if (ids.length < 2) continue;
     const zbior = new Set(ids);
     for (const id of ids) mala[id] = { pkt: 0, bil: 0, bz: 0 };
-    for (const kolejka of liga.wyniki) for (const w of kolejka) {
-      if (!zbior.has(w.dom) || !zbior.has(w.gosc)) continue;
+    for (const kolejka of liga.wyniki) for (const w of kolejka ?? []) {
+      if (w.anulowany || !zbior.has(w.dom) || !zbior.has(w.gosc)) continue; // SIL-039: wyniki anulowane nie liczą się też w małej tabeli
       const d = mala[w.dom], g = mala[w.gosc];
       d.bz += w.gd; g.bz += w.gg; d.bil += w.gd - w.gg; g.bil += w.gg - w.gd;
       if (w.gd > w.gg) d.pkt += 3; else if (w.gd < w.gg) g.pkt += 3; else { d.pkt++; g.pkt++; }
