@@ -1,90 +1,20 @@
 {
  "grupy": {
-  "KSZO Ostrowiec Świętokrzyski": {
-   "zgody": [
-    "Lech Poznań",
-    "Arka Gdynia"
-   ],
+  "AKS 1947 Busko Zdrój": {
    "kosy": [
-    "Raków Częstochowa",
-    "Legia Warszawa",
-    "Radomiak Radom",
-    "Motor Lublin",
-    "Widzew Łódź",
-    "Wisła Kraków",
-    "Śląsk Wrocław",
-    "Polonia Warszawa",
-    "Ruch Chorzów",
-    "Stal Rzeszów",
-    "Lechia Gdańsk",
-    "Stal Stalowa Wola",
-    "Hutnik Kraków",
-    "Elana Toruń",
-    "Naprzód Jędrzejów",
-    "Pelikan Łowicz",
-    "GKS 62 Jastrzębie",
     "Korona Kielce",
-    "Star Starachowice"
-   ]
-  },
-  "Korona Kielce": {
-   "kosy": [
-    "Lech Poznań",
-    "Jagiellonia Białystok",
-    "Raków Częstochowa",
-    "Legia Warszawa",
-    "Wisła Płock",
-    "Pogoń Szczecin",
-    "Radomiak Radom",
-    "Motor Lublin",
-    "Widzew Łódź",
-    "Wisła Kraków",
-    "Śląsk Wrocław",
-    "Polonia Warszawa",
-    "Ruch Chorzów",
-    "Arka Gdynia",
-    "Stal Stalowa Wola",
-    "Hutnik Kraków",
-    "Górnik Łęczna",
-    "Elana Toruń",
-    "Stomil Olsztyn",
-    "Zagłębie Sosnowiec",
-    "GKS 62 Jastrzębie",
-    "KSZO Ostrowiec Świętokrzyski",
-    "Star Starachowice",
-    "AKS 1947 Busko Zdrój"
-   ],
-   "zgody": [
     "Naprzód Jędrzejów"
-   ]
-  },
-  "Star Starachowice": {
-   "kosy": [
-    "ŁKS Łódź",
-    "Naprzód Jędrzejów",
-    "Siarka Tarnobrzeg",
-    "Czarni Połaniec",
-    "KSZO Ostrowiec Świętokrzyski",
-    "Korona Kielce"
    ]
   },
   "Granat Skarżysko-Kamienna": {
    "kosy": [
     "Naprzód Jędrzejów"
-   ]
-  },
-  "AKS 1947 Busko Zdrój": {
-   "kosy": [
-    "Naprzód Jędrzejów",
-    "Korona Kielce"
+   ],
+   "zgody": [
+    "Star Starachowice"
    ]
   },
   "Wisła Sandomierz": {
-   "zgody": [
-    "Siarka Tarnobrzeg"
-   ]
-  },
-  "Czarni Połaniec": {
    "zgody": [
     "Siarka Tarnobrzeg"
    ],
@@ -95,322 +25,10 @@
  },
  "relacje": [
   {
-   "a": "Lech Poznań",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "zgoda",
-   "nazwa": "Zgoda Lech Poznań – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Arka Gdynia",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "zgoda",
-   "nazwa": "Zgoda Arka Gdynia – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Raków Częstochowa",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Raków Częstochowa – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Legia Warszawa",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Legia Warszawa – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Radomiak Radom",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Radomiak Radom – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Motor Lublin",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Motor Lublin – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Widzew Łódź",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Widzew Łódź – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Wisła Kraków",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Wisła Kraków – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Śląsk Wrocław",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Śląsk Wrocław – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Polonia Warszawa",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Polonia Warszawa – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Ruch Chorzów",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Ruch Chorzów – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Stal Rzeszów",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Stal Rzeszów – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Lechia Gdańsk",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Lechia Gdańsk – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Stal Stalowa Wola",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Stal Stalowa Wola – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Hutnik Kraków",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Hutnik Kraków – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Elana Toruń",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Elana Toruń – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Naprzód Jędrzejów",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Naprzód Jędrzejów – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Pelikan Łowicz",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Pelikan Łowicz – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "GKS 62 Jastrzębie",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa GKS 62 Jastrzębie – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
    "a": "Korona Kielce",
-   "b": "KSZO Ostrowiec Świętokrzyski",
+   "b": "AKS 1947 Busko Zdrój",
    "typ": "kosa",
-   "nazwa": "Kosa Korona Kielce – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Star Starachowice",
-   "b": "KSZO Ostrowiec Świętokrzyski",
-   "typ": "kosa",
-   "nazwa": "Kosa Star Starachowice – KSZO Ostrowiec Świętokrzyski"
-  },
-  {
-   "a": "Naprzód Jędrzejów",
-   "b": "Korona Kielce",
-   "typ": "zgoda",
-   "nazwa": "Zgoda Naprzód Jędrzejów – Korona Kielce"
-  },
-  {
-   "a": "Lech Poznań",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Lech Poznań – Korona Kielce"
-  },
-  {
-   "a": "Jagiellonia Białystok",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Jagiellonia Białystok – Korona Kielce"
-  },
-  {
-   "a": "Raków Częstochowa",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Raków Częstochowa – Korona Kielce"
-  },
-  {
-   "a": "Legia Warszawa",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Legia Warszawa – Korona Kielce"
-  },
-  {
-   "a": "Wisła Płock",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Wisła Płock – Korona Kielce"
-  },
-  {
-   "a": "Pogoń Szczecin",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Pogoń Szczecin – Korona Kielce"
-  },
-  {
-   "a": "Radomiak Radom",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Radomiak Radom – Korona Kielce"
-  },
-  {
-   "a": "Motor Lublin",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Motor Lublin – Korona Kielce"
-  },
-  {
-   "a": "Widzew Łódź",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Widzew Łódź – Korona Kielce"
-  },
-  {
-   "a": "Wisła Kraków",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Wisła Kraków – Korona Kielce"
-  },
-  {
-   "a": "Śląsk Wrocław",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Śląsk Wrocław – Korona Kielce"
-  },
-  {
-   "a": "Polonia Warszawa",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Polonia Warszawa – Korona Kielce"
-  },
-  {
-   "a": "Ruch Chorzów",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Ruch Chorzów – Korona Kielce"
-  },
-  {
-   "a": "Arka Gdynia",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Arka Gdynia – Korona Kielce"
-  },
-  {
-   "a": "Stal Stalowa Wola",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Stal Stalowa Wola – Korona Kielce"
-  },
-  {
-   "a": "Hutnik Kraków",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Hutnik Kraków – Korona Kielce"
-  },
-  {
-   "a": "Górnik Łęczna",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Górnik Łęczna – Korona Kielce"
-  },
-  {
-   "a": "Elana Toruń",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Elana Toruń – Korona Kielce"
-  },
-  {
-   "a": "Stomil Olsztyn",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Stomil Olsztyn – Korona Kielce"
-  },
-  {
-   "a": "Zagłębie Sosnowiec",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Zagłębie Sosnowiec – Korona Kielce"
-  },
-  {
-   "a": "GKS 62 Jastrzębie",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa GKS 62 Jastrzębie – Korona Kielce"
-  },
-  {
-   "a": "KSZO Ostrowiec Świętokrzyski",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa KSZO Ostrowiec Świętokrzyski – Korona Kielce"
-  },
-  {
-   "a": "Star Starachowice",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa Star Starachowice – Korona Kielce"
-  },
-  {
-   "a": "AKS 1947 Busko Zdrój",
-   "b": "Korona Kielce",
-   "typ": "kosa",
-   "nazwa": "Kosa AKS 1947 Busko Zdrój – Korona Kielce"
-  },
-  {
-   "a": "ŁKS Łódź",
-   "b": "Star Starachowice",
-   "typ": "kosa",
-   "nazwa": "Kosa ŁKS Łódź – Star Starachowice"
-  },
-  {
-   "a": "Naprzód Jędrzejów",
-   "b": "Star Starachowice",
-   "typ": "kosa",
-   "nazwa": "Kosa Naprzód Jędrzejów – Star Starachowice"
-  },
-  {
-   "a": "Siarka Tarnobrzeg",
-   "b": "Star Starachowice",
-   "typ": "kosa",
-   "nazwa": "Kosa Siarka Tarnobrzeg – Star Starachowice"
-  },
-  {
-   "a": "Czarni Połaniec",
-   "b": "Star Starachowice",
-   "typ": "kosa",
-   "nazwa": "Kosa Czarni Połaniec – Star Starachowice"
-  },
-  {
-   "a": "KSZO Ostrowiec Świętokrzyski",
-   "b": "Star Starachowice",
-   "typ": "kosa",
-   "nazwa": "Kosa KSZO Ostrowiec Świętokrzyski – Star Starachowice"
-  },
-  {
-   "a": "Korona Kielce",
-   "b": "Star Starachowice",
-   "typ": "kosa",
-   "nazwa": "Kosa Korona Kielce – Star Starachowice"
-  },
-  {
-   "a": "Naprzód Jędrzejów",
-   "b": "Granat Skarżysko-Kamienna",
-   "typ": "kosa",
-   "nazwa": "Kosa Naprzód Jędrzejów – Granat Skarżysko-Kamienna"
+   "nazwa": "Kosa Korona Kielce – AKS 1947 Busko Zdrój"
   },
   {
    "a": "Naprzód Jędrzejów",
@@ -419,10 +37,16 @@
    "nazwa": "Kosa Naprzód Jędrzejów – AKS 1947 Busko Zdrój"
   },
   {
-   "a": "Korona Kielce",
-   "b": "AKS 1947 Busko Zdrój",
+   "a": "Star Starachowice",
+   "b": "Granat Skarżysko-Kamienna",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Star Starachowice – Granat Skarżysko-Kamienna"
+  },
+  {
+   "a": "Naprzód Jędrzejów",
+   "b": "Granat Skarżysko-Kamienna",
    "typ": "kosa",
-   "nazwa": "Kosa Korona Kielce – AKS 1947 Busko Zdrój"
+   "nazwa": "Kosa Naprzód Jędrzejów – Granat Skarżysko-Kamienna"
   },
   {
    "a": "Siarka Tarnobrzeg",
@@ -431,38 +55,32 @@
    "nazwa": "Zgoda Siarka Tarnobrzeg – Wisła Sandomierz"
   },
   {
-   "a": "Siarka Tarnobrzeg",
-   "b": "Czarni Połaniec",
-   "typ": "zgoda",
-   "nazwa": "Zgoda Siarka Tarnobrzeg – Czarni Połaniec"
-  },
-  {
    "a": "Star Starachowice",
-   "b": "Czarni Połaniec",
+   "b": "Wisła Sandomierz",
    "typ": "kosa",
-   "nazwa": "Kosa Star Starachowice – Czarni Połaniec"
+   "nazwa": "Kosa Star Starachowice – Wisła Sandomierz"
   }
  ],
  "derby": [],
  "afiliacje": {},
  "zrodla": [
   "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
-  "derby: pl.wikipedia — Wisła Sandomierz",
-  "derby: pl.wikipedia — Alit Ożarów",
-  "derby: pl.wikipedia — Nida Pińczów",
+  "derby: pl.wikipedia — KSZO Ostrowiec Świętokrzyski (piłka nożna)",
   "derby: pl.wikipedia — Neptun Końskie",
   "derby: pl.wikipedia — Korona Kielce",
-  "derby: pl.wikipedia — Łysica Bodzentyn",
   "derby: pl.wikipedia — Star Starachowice",
-  "derby: pl.wikipedia — AKS 1947 Busko-Zdrój",
-  "derby: pl.wikipedia — Wierna Małogoszcz",
-  "derby: pl.wikipedia — Granat Skarżysko-Kamienna",
-  "derby: pl.wikipedia — KSZO Ostrowiec Świętokrzyski (piłka nożna)",
+  "derby: pl.wikipedia — Orlicz Suchedniów",
+  "derby: pl.wikipedia — Nida Pińczów",
   "derby: pl.wikipedia — Bucovia Bukowa",
   "derby: pl.wikipedia — Spartakus Daleszyce",
-  "derby: pl.wikipedia — Hetman Włoszczowa",
-  "derby: pl.wikipedia — Sparta Kazimierza Wielka",
   "derby: pl.wikipedia — Olimpia Pogoń Staszów",
-  "derby: pl.wikipedia — Orlicz Suchedniów"
+  "derby: pl.wikipedia — Wisła Sandomierz",
+  "derby: pl.wikipedia — Granat Skarżysko-Kamienna",
+  "derby: pl.wikipedia — Łysica Bodzentyn",
+  "derby: pl.wikipedia — Sparta Kazimierza Wielka",
+  "derby: pl.wikipedia — Hetman Włoszczowa",
+  "derby: pl.wikipedia — AKS 1947 Busko-Zdrój",
+  "derby: pl.wikipedia — Alit Ożarów",
+  "derby: pl.wikipedia — Wierna Małogoszcz"
  ]
 }

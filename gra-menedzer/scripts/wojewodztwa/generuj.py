@@ -299,8 +299,9 @@ def etap_kibice(woj, kf, odswiez=False):
     import wiki as wk
     c = cache(woj)
     kl = wczytaj_json(P(woj, "kluby.json")); ww = wczytaj_json(P(woj, "wiki.json"), {})
-    nasze = {re.sub(r"\s+(II|III|IV)(?=\s|$)", "", k["nazwaZrodlo"]) for k in kl.values()}
     gk = open(os.path.join(GRA, "src/data/grupyKibicow.ts"), encoding="utf-8").read()
+    maja = set(re.findall(r'\n "([^"]+)": \{', gk))  # kluby, które już mają własny wpis (dane ręczne)
+    nasze = {re.sub(r"\s+(II|III|IV)(?=\s|$)", "", k["nazwaZrodlo"]) for k in kl.values()} - maja
     rk = open(os.path.join(GRA, "src/data/relacjeKibicow.ts"), encoding="utf-8").read()
     grupy, relacje, derby, zr = {}, [], [], []
     for m in re.finditer(r'\n "([^"]+)": \{(.*?)\n \}', gk, re.S):
@@ -325,7 +326,7 @@ def etap_kibice(woj, kf, odswiez=False):
                 relacje.append({"a": y, "b": x, "typ": typ, "nazwa": f"{'Zgoda' if typ == 'zgoda' else 'Kosa'} {y} – {x}"})
     zr.append("relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)")
     # derby z Wikipedii
-    znane = nasze | set(re.findall(r'\n "([^"]+)": \{', gk))
+    znane = nasze | maja
     for v in {v.get("artykul") for v in ww.values() if v}:
         if not v:
             continue
@@ -658,6 +659,13 @@ from tsgen import etap_ts  # noqa: E402
 from walidacja import etap_walidacja  # noqa: E402
 
 
+def etap_mapa(woj, kf, odswiez=False):
+    """Mapa Polski i podokręgi ZPN (scripts/mapa/pobierz.sh: pobiera brakujące dane do MAPA_DANE i buduje src/ui/zasoby)."""
+    d = os.environ.get("MAPA_DANE", os.path.join(DANE, "_mapa"))
+    log("uruchamiam: bash scripts/mapa/pobierz.sh", d)
+    subprocess.run(["bash", "scripts/mapa/pobierz.sh", d], cwd=GRA)
+
+
 def etap_stadiony3d(woj, kf, odswiez=False):
     cmd = ["python3", "scripts/stadiony/buduj.py", "--woj", kf["woj"], "--max-minut", str(kf.get("stadionyMinut", 60))]
     log("uruchamiam:", " ".join(cmd))
@@ -665,13 +673,14 @@ def etap_stadiony3d(woj, kf, odswiez=False):
 
 
 FUN = {"struktura": etap_struktura, "kluby": etap_kluby, "geo": etap_geo, "wiki": etap_wiki, "futbolowo": etap_futbolowo, "europlan": etap_europlan, "kibice": etap_kibice, "herby": etap_herby,
-       "stroje": etap_stroje, "model": etap_model, "ts": etap_ts, "walidacja": etap_walidacja, "stadiony3d": etap_stadiony3d}
+       "stroje": etap_stroje, "model": etap_model, "ts": etap_ts, "walidacja": etap_walidacja, "stadiony3d": etap_stadiony3d, "mapa": etap_mapa}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--woj", help="nazwa pliku konfiguracji z konfig/ (np. swietokrzyskie)")
-    ap.add_argument("--etap", action="append", choices=ETAPY + ["stadiony3d"], help="etap(y) do uruchomienia (domyślnie wszystkie)")
+    ap.add_argument("--wszystkie", action="store_true", help="wszystkie etapy łącznie ze stadionami 3D (OSM) i mapą podokręgów")
+    ap.add_argument("--etap", action="append", choices=ETAPY + ["stadiony3d", "mapa"], help="etap(y) do uruchomienia (domyślnie wszystkie)")
     ap.add_argument("--od", choices=ETAPY, help="uruchom od tego etapu do końca")
     ap.add_argument("--odswiez", action="store_true", help="pobierz ponownie (ignoruj wyniki etapu)")
     ap.add_argument("--wpnij", action="store_true", help="przebuduj tylko pliki gry ze wszystkich gotowych województw")
@@ -682,6 +691,8 @@ def main():
         ap.error("podaj --woj")
     kf = konfig(a.woj)
     etapy = a.etap or (ETAPY[ETAPY.index(a.od):] if a.od else ETAPY)
+    if a.wszystkie:
+        etapy = [e for e in ETAPY if e != "walidacja"] + ["stadiony3d", "mapa", "ts", "walidacja"]
     for e in etapy:
         log(f"=== {a.woj}: {e}")
         FUN[e](a.woj, kf, a.odswiez)

@@ -90,7 +90,52 @@ def etap_walidacja(woj, kf, odswiez=False):
     if st3:
         ok = sum(1 for c in kl.values() if st3.get(c["nazwa"]) == "ok")
         R.append(f"\n6. STADIONY 3D (OSM, scripts/stadiony): {ok}/{n} klubów z prawdziwym otoczeniem")
+    # porównanie z istniejącymi województwami (kluby IV liga → najniższa klasa, odsetek klubów z danym polem)
+    try:
+        R.append("\n7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)")
+        R += porownanie(kf, m)
+    except Exception as e:
+        R.append(f"   (porównanie niedostępne: {e})")
     R.append(f"\nBŁĘDY KRYTYCZNE: {bledy}")
     tekst = "\n".join(R) + "\n"
     open(os.path.join(d, "raport.txt"), "w", encoding="utf-8").write(tekst)
     log(tekst)
+
+
+POLA = [("herb", "herbyNazwy", "herb"), ("rok założenia", "zalozenie", "rok"), ("pojemność", "pojemnosci", "pojemnosc"),
+        ("barwy", "barwy", "barwy"), ("stroje (komplety)", "stroje", "stroje"), ("przydomek", "przydomki", "przydomek"),
+        ("kibice (grupy/relacje)", "grupyKibicow", None), ("stadion 3D (OSM)", "stadionyOsm", None)]
+
+
+def porownanie(kf, m):
+    """Tabela: pole → odsetek klubów w każdym istniejącym województwie i w nowym."""
+    from collections import defaultdict
+    z = wczytaj_json(os.path.join(DANE, "_zrzut_gry.json"))
+    pliki = {f: open(os.path.join(GRA, f"src/data/{f}.ts"), encoding="utf-8").read() for _, f, _ in POLA}
+    gen = open(os.path.join(GRA, "src/data/wojewodztwaGenDane.ts"), encoding="utf-8").read()
+    n, st = defaultdict(int), defaultdict(lambda: defaultdict(int))
+    for nm, v in z["kluby"].items():
+        w = v["woj"]
+        if v["poziom"] < 5 or not w or w == kf["woj"]:
+            continue
+        n[w] += 1
+        for et, f, _ in POLA:
+            if f'"{nm}"' in pliki[f]:
+                st[w][et] += 1
+    kl = list(m["kluby"].values())
+    kib = wczytaj_json(os.path.join(DANE, kf["plik"], "kibice.json"), {}) or {}
+    maja = set((kib.get("grupy") or {}).keys())
+    nowe = {}
+    for et, f, pole in POLA:
+        if pole:
+            nowe[et] = sum(1 for c in kl if c.get(pole) or (pole == "barwy" and c.get("barwyHerbu")))
+        elif f == "grupyKibicow":
+            nowe[et] = sum(1 for c in kl if re.sub(r"\s+(II|III|IV)(?=\s|$)", "", c["nazwaZrodlo"]) in maja or f'"{re.sub(r"[ ](II|III|IV)(?=[ ]|$)", "", c["nazwa"])}"' in pliki[f])
+        else:
+            nowe[et] = sum(1 for c in kl if f'"{c["nazwa"]}"' in pliki[f])
+    woj = sorted(n)
+    R = ["   " + "pole".ljust(24) + "".join(w[:6].ljust(7) for w in woj) + "| " + kf["woj"][:12]]
+    for et, _, _ in POLA:
+        R.append("   " + et.ljust(24) + "".join(f"{100 * st[w][et] // max(n[w], 1):>4}%  " for w in woj) + f"| {100 * nowe[et] // max(len(kl), 1):>4}%")
+    R.append("   (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: " + ", ".join(f"{w[:6]} {n[w]}" for w in woj) + f"; nowe {len(kl)})")
+    return R

@@ -2,6 +2,8 @@
  "_strony": [
   "atut-podborze",
   "atutpodborze",
+  "blazowianka-blazowa",
+  "blazowiankablazowa",
   "blekitni-ropczyce",
   "blekitniropczyce",
   "brzostowianka-brzostek",
@@ -10,35 +12,68 @@
   "chemikpustkowosiedle",
   "czarni-jaslo",
   "czarnijaslo",
+  "czuwaj-przemysl",
+  "czuwajprzemysl",
   "dabrowka-stara-jastrzabka",
   "dabrowkastarajastrzabka",
+  "ekoball-sanok",
   "ekoball-stal-sanok",
+  "ekoballsanok",
   "ekoballstalsanok",
+  "florian-ostrowy-tuszowskie",
+  "florianostrowytuszowskie",
+  "glogovia-glogow-malopolski",
+  "glogoviaglogowmalopolski",
+  "glogowmalopolski",
   "glowaczowa",
   "gornik-strachocina",
   "gornikstrachocina",
+  "herkules-trzebuska",
+  "herkulestrzebuska",
   "igloopol-debica",
   "igloopoldebica",
   "inter-gnojnica",
   "intergnojnica",
+  "iskra-zglobien",
+  "iskrazglobien",
   "izolator-boguchwala",
   "izolatorboguchwala",
+  "jasionka",
+  "jednosc-niechobrz",
+  "jednoscniechobrz",
   "kamieniarz-golemki",
   "kamieniarzgolemki",
   "kolbuszowianka-kolbuszowa",
   "kolbuszowiankakolbuszowa",
   "ks-legion-pilzno",
+  "ks-przybyszowka",
   "ks-radomyslanka",
+  "ks-stobierna",
   "ks-wiazownica",
+  "ks-zaczernie",
   "ksglowaczowa",
+  "ksjasionka",
   "kslegionpilzno",
+  "ksprzybyszowka",
+  "kspustkow",
   "ksradomyslanka",
+  "ksstobierna",
   "kswiazownica",
+  "kszaczernie",
   "lechia-sedziszow-malopolski",
   "lechiasedziszowmalopolski",
   "legionpilzno",
   "lks-glowaczowa",
+  "lks-jasionka",
+  "lks-pustkow",
   "lksglowaczowa",
+  "lksjasionka",
+  "lkspustkow",
+  "nowadeba",
+  "orzel-wolka-niedzwiedzka",
+  "orzelprzeworsk",
+  "orzelwolkaniedzwiedzka",
+  "ostrowytuszowskie",
   "piast-wadowice-gorne",
   "piastwadowicegorne",
   "pogon-lezajsk",
@@ -46,28 +81,56 @@
   "pogonlezajsk",
   "pogonsokollubaczow",
   "poloniaprzemysl",
+  "przeleczdukla",
+  "przybyszowka",
+  "pustkow",
   "pustkowosiedle",
   "radomyslanka",
+  "rzemieslnikstrazow",
   "sedziszowmalopolski",
+  "smoczanka-mielec",
+  "smoczankamielec",
+  "sokol-kamien",
   "sokol-nisko",
   "sokol-sieniawa",
+  "sokol-sokolow-malopolski",
+  "sokolkamien",
   "sokollubaczow",
   "sokolnisko",
+  "sokolowmalopolski",
   "sokolsieniawa",
+  "sokolsokolowmalopolski",
   "stal-lancut",
   "stal-mielec",
+  "stal-nowa-deba",
   "stallancut",
   "stalmielec",
+  "stalnowadeba",
   "stalrzeszow",
   "stalsanok",
   "starajastrzabka",
+  "stobierna",
   "strugtyczyn",
+  "strumyk-malawa",
+  "strumykmalawa",
+  "tempo-nienaszow",
+  "temponienaszow",
   "victoria-czermin",
   "victoriaczermin",
   "wadowicegorne",
   "wiazownica",
+  "wiki-sanok",
+  "wikisanok",
   "wislok-wisniowa",
-  "wislokwisniowa"
+  "wislokwisniowa",
+  "wlokniarz-rakszawa",
+  "wlokniarzrakszawa",
+  "wolkaniedzwiedzka",
+  "zaczernie",
+  "zgoda-zarszyn",
+  "zgodazarszyn",
+  "zorza-trzebos",
+  "zorzatrzebos"
  ],
  "orzel torki": [
   "9610",
@@ -124,5 +187,185 @@
  "zurawianka zurawica": [
   "3487",
   "poloniaprzemysl"
+ ],
+ "czuwaj wiaro przemysl": [
+  "26565",
+  "orzelprzeworsk"
+ ],
+ "wiraz chlopice": [
+  "5330",
+  "orzelprzeworsk"
+ ],
+ "czarni pawlosiow": [
+  "1560",
+  "orzelprzeworsk"
+ ],
+ "gorliczanka gorliczyna": [
+  "8214",
+  "orzelprzeworsk"
+ ],
+ "kanczuga": [
+  "3482",
+  "orzelprzeworsk"
+ ],
+ "arlamow": [
+  "36746",
+  "orzelprzeworsk"
+ ],
+ "piast tuczempy": [
+  "6099",
+  "orzelprzeworsk"
+ ],
+ "plomien morawsko": [
+  "3486",
+  "orzelprzeworsk"
+ ],
+ "zdroj horyniec": [
+  "6505",
+  "orzelprzeworsk"
+ ],
+ "orzel przeworsk": [
+  "722",
+  "orzelprzeworsk"
+ ],
+ "sanoczanka swiete": [
+  "1549",
+  "orzelprzeworsk"
+ ],
+ "promyk urzejowice": [
+  "2558",
+  "orzelprzeworsk"
+ ],
+ "start pruchnik": [
+  "22616",
+  "orzelprzeworsk"
+ ],
+ "start lisie jamy": [
+  "6499",
+  "orzelprzeworsk"
+ ],
+ "wolczanka wolka pelkinska": [
+  "635",
+  "orzelprzeworsk"
+ ],
+ "wiki sanok": [
+  "32424",
+  "przeleczdukla"
+ ],
+ "tempo nienaszow": [
+  "2090",
+  "przeleczdukla"
+ ],
+ "zarszyn": [
+  "36395",
+  "przeleczdukla"
+ ],
+ "przelecz dukla": [
+  "651",
+  "przeleczdukla"
+ ],
+ "partyzant targowiska": [
+  "7119",
+  "przeleczdukla"
+ ],
+ "stal sanok": [
+  "38524",
+  "przeleczdukla"
+ ],
+ "nafta jedlicze": [
+  "2604",
+  "przeleczdukla"
+ ],
+ "zamczysko odrzykon": [
+  "7127",
+  "przeleczdukla"
+ ],
+ "przelom besko": [
+  "8355",
+  "przeleczdukla"
+ ],
+ "bieszczady ustrzyki dolne": [
+  "36747",
+  "przeleczdukla"
+ ],
+ "ostoja kolaczyce": [
+  "2095",
+  "przeleczdukla"
+ ],
+ "zamczysko mrukowa": [
+  "1235",
+  "przeleczdukla"
+ ],
+ "start rymanow": [
+  "7863",
+  "przeleczdukla"
+ ],
+ "strzelec frysztak": [
+  "4263",
+  "przeleczdukla"
+ ],
+ "brzozovia brzozow": [
+  "7120",
+  "przeleczdukla"
+ ],
+ "iwonka iwonicz": [
+  "7121",
+  "przeleczdukla"
+ ],
+ "blekit zolynia": [
+  "8647",
+  "rzemieslnikstrazow"
+ ],
+ "iskra jawornik polski": [
+  "2066",
+  "rzemieslnikstrazow"
+ ],
+ "dabrowki": [
+  "7068",
+  "rzemieslnikstrazow"
+ ],
+ "styrobud trzebos": [
+  "2220",
+  "rzemieslnikstrazow"
+ ],
+ "stobierna": [
+  "2027",
+  "rzemieslnikstrazow"
+ ],
+ "crasnovia krasne": [
+  "639",
+  "rzemieslnikstrazow"
+ ],
+ "szarotka rogozno": [
+  "9200",
+  "rzemieslnikstrazow"
+ ],
+ "rzemieslnik strazow": [
+  "7077",
+  "rzemieslnikstrazow"
+ ],
+ "unia korniaktow polnocny": [
+  "8886",
+  "rzemieslnikstrazow"
+ ],
+ "dynovia dynow": [
+  "2024",
+  "rzemieslnikstrazow"
+ ],
+ "arka albigowa": [
+  "9537",
+  "rzemieslnikstrazow"
+ ],
+ "galicja chmielnik": [
+  "8332",
+  "rzemieslnikstrazow"
+ ],
+ "laka": [
+  "4032",
+  "rzemieslnikstrazow"
+ ],
+ "grom handzlowka": [
+  "7080",
+  "rzemieslnikstrazow"
  ]
 }
