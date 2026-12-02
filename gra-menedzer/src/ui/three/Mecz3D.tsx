@@ -97,9 +97,13 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); const wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
     swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
     const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
-    const stad = zbudujStadion(s, kd, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: m.dom.klubId === s.mojKlub ? s.budowy : undefined,
+    // tryb deweloperski: test dużego stadionu (window.__mecz3dStadion = fragment nazwy klubu, __mecz3dWidzowie = liczba widzów)
+    const testS = typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__ ? (window as any).__mecz3dStadion as string | undefined : undefined;
+    const kdS = (testS && Object.values(s.kluby).find((k) => k.nazwa.includes(testS))) || kd;
+    if (kdS !== kd) { ust = { ...ust, widzowie: (window as any).__mecz3dWidzowie ?? Math.round(kdS.pojemnosc * 0.9), derby: true, wieczor: true }; m.sektorGosci = m.sektorGosci || 1200; }
+    const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: m.dom.klubId === s.mojKlub ? s.budowy : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
-      goscie: !ust.pusto && kd.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
+      goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
     scena.add(stad.grupa);
@@ -355,7 +359,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const sektorGosci = (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱")); // stare zapisy: z komentarza
     // „klatka" gości: sektor ogrodzony płotem 2,2 m (wymóg PZPN) w narożniku, kibice w barwach gości skaczą przy dopingu
     const gosciFani: THREE.InstancedMesh | undefined = (() => {
-      if (m.zgodaMecz || ust.pusto || ust.widzowie <= 0 || !(sektorGosci || ust.derby) || kd.pojemnosc >= 3000) return undefined; // mecz zgody — klatka pusta
+      if (m.zgodaMecz || ust.pusto || ust.widzowie <= 0 || !(sektorGosci || ust.derby) || kdS.pojemnosc >= 3000) return undefined; // mecz zgody — klatka pusta
       const x0 = DL / 2 - 14, z0 = -SZ / 2 - 5.5, szer = 14, gl = 9;
       const mPlot = new THREE.MeshBasicMaterial({ color: 0x9aa3ad, wireframe: true, transparent: true, opacity: 0.55 });
       for (const [px, pz, w, rot] of [[x0 + szer / 2, z0, szer, 0], [x0, z0 - gl / 2, gl, Math.PI / 2], [x0 + szer, z0 - gl / 2, gl, Math.PI / 2]] as [number, number, number, number][]) {
@@ -1427,6 +1431,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), graj: (pkt: PunktAkcji[]) => nowaSekwencja(pkt), stan: () => ({ staly: staly?.typ, si, n: segs.length, czeka: czekaNaKrok, t: segs[si]?.t, tt: segs[si]?.tt, dur: segs[si]?.dur, zam: segs[si]?.zamach, prow: segs[si]?.prow, wol: wolna.aktywna, p: pilka.position.toArray().map((x) => +x.toFixed(2)), kop: segs[si]?.kopiacy ? postacie.get(segs[si]!.kopiacy!)?.g.position.toArray().map((x) => +x.toFixed(1)) : null, trz: trzymaj, ko: koniecOpozn, cel: celebracja }), tempoAnim: (x?: number) => { skalaTest = x; },
       trybuny: (r: { doping?: number; dopingG?: number; och?: number; fala?: number; gwizdy?: number; latarki?: boolean; emD?: number; emG?: number }) => { if (r.doping !== undefined) doping = r.doping; if (r.dopingG !== undefined) dopingG = r.dopingG; if (r.och !== undefined) ochT = r.och; if (r.fala !== undefined) falaT = r.fala; if (r.gwizdy !== undefined) gwizdyT = r.gwizdy; if (r.latarki !== undefined) stad.latarki?.(r.latarki); if (r.emD !== undefined) emD = r.emD; if (r.emG !== undefined) emG = r.emG; },
       cel: (i: number, x: number, z: number, t = 10) => { debugCel = { id: m.gosc.naBoisku[i], x, z, do: czas + t }; const p = postacie.get(m.gosc.naBoisku[i]); return p ? [p.g.position.x, p.g.position.z] : null; },
+      pozG: (i: number) => { const p = postacie.get(m.gosc.naBoisku[i]); return p ? [p.g.position.x, p.g.position.z, (p.rig?.wstecz ? 1 : 0), predk.get(p) ?? 0] : null; },
       stopy: (i: number) => { const p = postacie.get(m.gosc.naBoisku[i]); const r = p?.rig; if (!r) return null; const v = new THREE.Vector3(); return ["foot_l", "foot_r"].map((n) => r.kosci[n]?.getWorldPosition(v).toArray().map((x) => +x.toFixed(3))); }, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles }), poza: (i: number, nazwa: string, t = 1.2, kier?: number) => { const p = postacie.get(m.dom.naBoisku[i]); if (p) { p.poza = nazwa as Postac["poza"]; p.pozaT = t; if (kier) p.kierParady = kier; } return p ? [p.g.position.x, p.g.position.z, p.g.rotation.y] : null; }, obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
     const ustawJakosc = () => {
       ustawOszczednosc(jakosc >= 3 ? 0 : jakosc === 2 ? 0 : jakosc === 1 ? 1 : 2); // IK stóp i gęstość aktualizacji animacji wg jakości

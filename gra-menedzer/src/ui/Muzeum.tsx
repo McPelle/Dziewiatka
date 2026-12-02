@@ -15,6 +15,11 @@ import { M } from "./motyw";
 import { Twarz, dnaOsoby } from "./Twarz";
 import { GaleriaZdjec, ZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { liczba } from "./format";
+import { gablotaKlubu } from "../engine/nagrody";
+import { ListaNagrod, ListaTrofeow } from "./Trofea";
+import { Gablota3D } from "./three/Trofea3D";
+import { grafika3D } from "./three/Stadion3DWidok";
+import { wojKlubu } from "../engine/regiony";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -142,6 +147,20 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
                 </View>
               )}
             </View>
+
+            {/* historia trofeów klubu (system nagród: wszystkie trofea klubu w świecie gry, także sprzed kadencji) */}
+            {(() => { const tk = gablotaKlubu(s, klub.id); const wyr = (s.galeriaSlaw ?? []).filter((w) => w.klub === klub.nazwa && !w.kod.startsWith("xi-"));
+              return (
+                <View style={{ marginTop: 16 }}>
+                  <Text style={st.naglowek}>🏛 Historia trofeów klubu</Text>
+                  {Platform.OS === "web" && grafika3D() && tk.length > 0 && <View style={{ marginBottom: 8 }}><Gablota3D historia={[]} trofea={tk} woj={wojKlubu(klub)} /></View>}
+                  <ListaTrofeow trofea={tk} pusty="Klub nie zdobył jeszcze trofeum w historii zapisanej w grze." />
+                  {wyr.length > 0 && (<>
+                    <Text style={[st.naglowek, { marginTop: 10 }]}>🌟 Wyróżnienia zawodników i trenerów klubu</Text>
+                    <ListaNagrod nagrody={wyr.slice(-40)} />
+                  </>)}
+                </View>
+              ); })()}
 
             {/* zastrzeżone numery */}
             <View style={{ marginTop: 16 }}>

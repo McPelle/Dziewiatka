@@ -1,3 +1,4 @@
+import { NagrodyZawodnika } from "./Trofea";
 import { odm } from "../engine/losuj";
 import { narzOsoby } from "../engine/odmiana";
 import { NegocjacjeModal } from "./Transfery";
@@ -432,6 +433,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   </View>
                 ))}
               </> : null}
+              <View style={{ marginTop: 16 }}><NagrodyZawodnika z={z} /></View>
               <Text style={[st.naglowek, { marginTop: 16 }]}>Historia kariery</Text>
               {(() => {
                 let sumM = 0, sumG = 0;

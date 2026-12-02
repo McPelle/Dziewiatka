@@ -17,6 +17,8 @@ import { Dziennik, DziennikSkrot } from "./Dziennik";
 import { Muzeum } from "./Muzeum";
 import { GaleriaZdjec } from "./ZdjecieDruzyny";
 import { ProfilTrenera } from "./ProfilTrenera";
+import { GaleriaSlaw, ListaNagrod, ListaTrofeow } from "./Trofea";
+import { gablotaTrenera } from "../engine/nagrody";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -41,7 +43,8 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
     mistrz: { t: "Mistrz", k: K.akcent }, awans: { t: "Awans", k: K.zielony }, spadek: { t: "Spadek", k: K.czerwony }, utrzymanie: { t: "Utrzymanie", k: K.szary },
   };
 
-  const [okno, setOkno] = useState<null | "dziennik" | "muzeum" | "zdjecia">(null);
+  const [okno, setOkno] = useState<null | "dziennik" | "muzeum" | "zdjecia" | "galeria">(null);
+  const gablota = gablotaTrenera(s);
   const [profil, setProfil] = useState(false);
   useEffect(() => { if (widoczny) aktualizujKronike(s); }, [widoczny, s]);
   const przedluz = () => { const b = przedluzKontraktTrenera(s); odswiez(); komunikat(b ?? "Kontrakt przedłużony."); };
@@ -52,7 +55,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {profil && <ProfilTrenera s={s} widoczny={profil} onClose={() => setProfil(false)} odswiez={odswiez} />}
-            {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} woj={s.kluby[s.mojKlub] ? wojKlubu(s.kluby[s.mojKlub]) : undefined} /></View>}
+            {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} trofea={gablota} woj={s.kluby[s.mojKlub] ? wojKlubu(s.kluby[s.mojKlub]) : undefined} /></View>}
             {(() => { const r = rekordyKlubu(s); return r.mecze > 0 ? (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
                 <Text style={st.naglowek}>🏅 Rekordy (Twoja kariera)</Text>
@@ -155,6 +158,16 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
               </View>
             )}
 
+            <View style={[st.karta, { marginHorizontal: 0, marginTop: 12 }]}>
+              <Text style={st.naglowek}>🏆 Gablota kariery — trofea</Text>
+              <ListaTrofeow trofea={gablota} />
+              {(s.nagrodyTrenera ?? []).length > 0 && (<>
+                <Text style={[st.naglowek, { marginTop: 10 }]}>🎖 Nagrody indywidualne trenera</Text>
+                <ListaNagrod nagrody={s.nagrodyTrenera ?? []} />
+              </>)}
+              <Pressable style={[st.przyciskMaly, { marginTop: 8 }]} onPress={() => setOkno("galeria")}><Text style={st.przyciskMalyTekst}>🌟 Galeria Sław i katalog nagród</Text></Pressable>
+            </View>
+
             {historia.length > 0 && (
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>Pozycja w tabeli — sezon po sezonie</Text>
@@ -202,6 +215,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
       <Dziennik s={s} widoczny={okno === "dziennik"} onClose={() => setOkno(null)} />
       <Muzeum s={s} widoczny={okno === "muzeum"} onClose={() => setOkno(null)} odswiez={odswiez} />
       <GaleriaZdjec s={s} widoczny={okno === "zdjecia"} onClose={() => setOkno(null)} odswiez={odswiez} />
+      <GaleriaSlaw s={s} widoczny={okno === "galeria"} onClose={() => setOkno(null)} />
     </Modal>
   );
 }

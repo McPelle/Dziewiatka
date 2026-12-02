@@ -9,7 +9,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import type { Historia, Klub, StanGry } from "../../engine/types";
+import type { Historia, Klub, StanGry, WpisTrofeum } from "../../engine/types";
 import { kity } from "../strojeDane";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
@@ -35,6 +35,32 @@ function tabliczka(tekst: string): THREE.Mesh {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.3 }));
 }
+/** Oprawiony dyplom (tytuł bez ustalonej formy nagrody — neutralny, bez logo). */
+function dyplom(tekst: string): THREE.Group {
+  const g = new THREE.Group();
+  const c = document.createElement("canvas"); c.width = 256; c.height = 320; const x = c.getContext("2d")!;
+  x.fillStyle = "#f3ead2"; x.fillRect(0, 0, 256, 320); x.strokeStyle = "#b08d3c"; x.lineWidth = 8; x.strokeRect(14, 14, 228, 292);
+  x.fillStyle = "#3a2a14"; x.textAlign = "center"; x.font = "bold 26px Georgia"; x.fillText("DYPLOM", 128, 70);
+  x.font = "18px Georgia"; const slowa = tekst.split(" "); let linia = "", y = 120;
+  for (const w of slowa) { if (x.measureText(linia + w).width > 200) { x.fillText(linia, 128, y); linia = ""; y += 26; } linia += w + " "; }
+  x.fillText(linia, 128, y);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const rama = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.02), new THREE.MeshStandardMaterial({ color: 0x3b2614, roughness: 0.5 }));
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.34), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); pl.position.z = 0.011;
+  const grp = new THREE.Group(); grp.add(rama, pl); grp.position.y = 0.2; grp.rotation.x = -0.12; g.add(grp); return g;
+}
+/** Obiekt 3D dla wpisu trofeum z systemu nagród. */
+function obiektTrofeum(t: WpisTrofeum): THREE.Object3D {
+  if (t.model3d) {
+    const sk = t.model3d === "ekstraklasa" ? 1.0 : t.model3d === "pp" ? 1.05 : t.model3d === "statuetka" ? 0.9 : 0.85;
+    const o = zBlendera(t.model3d, sk); if (o) return o;
+    if (t.forma !== "medale") return puchar(t.forma === "patera" ? 0xc0c0c8 : 0xd4af37, t.kod === "pp-zdobywca" || t.kod === "ekstraklasa-1" ? 1.5 : 1.1);
+  }
+  if (t.medal) { const g = new THREE.Group(); const mb = medal(t.medal, /ekstraklasa/i.test(t.rozgrywki) ? "#1b2a5c" : "#c8102e"); if (mb) { mb.scale.setScalar(2.4); mb.position.y = 0.14; g.add(mb); return g; } }
+  return dyplom(t.nazwa);
+}
+const krotko = (t: WpisTrofeum) => `${t.kod === "pp-zdobywca" ? "Puchar Polski" : t.kod === "ekstraklasa-1" ? "Mistrz Polski" : t.kod === "superpuchar" ? "Superpuchar" : t.kod === "liga1-awans" || t.kod === "zpn-awans" || t.kod === "hist-awans" ? "Awans" : t.forma === "medale" && t.medal ? (t.medal === "srebrny" ? "Wicemistrz" : t.medal === "brazowy" ? "3. miejsce" : "Medal") : t.kod.startsWith("pp-") ? "Puchar ZPN" : "Mistrz"} ${t.sezon}/${String((t.sezon + 1) % 100).padStart(2, "0")}`;
+
 function uruchomScene(el: HTMLElement, buduj: (scena: THREE.Scene, cam: THREE.PerspectiveCamera) => (t: number, dt: number) => void, bloom: number) {
   const lekka = lekkaGrafika();
   const renderer = new THREE.WebGLRenderer({ antialias: !lekka });
@@ -61,7 +87,7 @@ function uruchomScene(el: HTMLElement, buduj: (scena: THREE.Scene, cam: THREE.Pe
 }
 
 /** Gablota z trofeami kariery. */
-export function Gablota3D({ historia, woj }: { historia: Historia[]; woj?: string }) {
+export function Gablota3D({ historia, woj, trofea: wpisy }: { historia: Historia[]; woj?: string; trofea?: WpisTrofeum[] }) {
   const wojG = woj;
   const host = useRef<any>(null);
   useEffect(() => {
@@ -76,7 +102,7 @@ export function Gablota3D({ historia, woj }: { historia: Historia[]; woj?: strin
         for (const y of [0.05, 1.05, 2.05, 3.1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.9), drewno); p.position.set(0, y, 0); scena.add(p); }
         for (const x of [-2.2, 2.2]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.2, 0.9), drewno); b.position.set(x, 1.6, 0); scena.add(b); }
         const szyba = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.1), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0, metalness: 0, clearcoat: 1 })); szyba.position.set(0, 1.6, 0.46); scena.add(szyba);
-        const trofea = historia.flatMap((h) => {
+        const trofea = wpisy?.length ? wpisy.filter((t) => !t.juniorzy).map((t) => ({ obj: obiektTrofeum(t), tekst: krotko(t) })) : historia.flatMap((h) => {
           const sez = `${h.sezon}/${String((h.sezon + 1) % 100).padStart(2, "0")}`;
           const out: { obj: THREE.Object3D; tekst: string }[] = [];
           if (h.wynik === "mistrz") out.push({ obj: zBlendera(rodzajTrofeum(h.liga, "mistrz", wojG), 1.0) ?? puchar(0xd4af37, 1.5), tekst: `Mistrz ${sez}` });
@@ -88,7 +114,7 @@ export function Gablota3D({ historia, woj }: { historia: Historia[]; woj?: strin
           return out;
         });
         if (!trofea.length) { const pusta = tabliczka("Miejsce na pierwsze trofeum"); pusta.position.set(0, 1.4, 0.2); pusta.scale.setScalar(2.5); scena.add(pusta); }
-        trofea.slice(0, 15).forEach(({ obj, tekst }, i) => {
+        trofea.slice(-15).forEach(({ obj, tekst }, i) => {
           const polka = Math.floor(i / 5), kol = i % 5;
           const x = -1.7 + kol * 0.85, y = 0.09 + polka * 1.0;
           obj.position.set(x, y, 0); scena.add(obj);
@@ -98,12 +124,12 @@ export function Gablota3D({ historia, woj }: { historia: Historia[]; woj?: strin
         return (t) => { cam.position.x = Math.sin(t * 0.25) * 0.8; cam.lookAt(0, 1.4, 0); sp.intensity = 28 + Math.sin(t * 2) * 2; };
       }, 0.35);
     } catch { return; }
-  }, [historia.length]);
+  }, [historia.length, wpisy?.length]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#1a120c", borderRadius: 12, overflow: "hidden" }} />;
 }
 
 /** Feta po sukcesie: drużyna na murawie, kapitan z pucharem, konfetti, fajerwerki, doping i spiker. */
-export function Feta3D({ s, klub, tytul }: { s: StanGry; klub: Klub; tytul: string }) {
+export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytul: string; model?: string | null }) {
   const host = useRef<any>(null);
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
@@ -125,7 +151,7 @@ export function Feta3D({ s, klub, tytul }: { s: StanGry; klub: Klub; tytul: stri
         const kapitan = gracze[0];
         const lg = s.ligi?.find?.((l: any) => l.kluby?.includes?.(klub.id))?.nazwa ?? "";
         const rodz = /polski/i.test(tytul) ? rodzajTrofeum(lg, "glowny") : /^puchar/i.test(tytul) ? rodzajTrofeum(lg, "region", wojKlubu(klub)) : rodzajTrofeum(lg, /awans/i.test(tytul) ? "awans" : "mistrz", wojKlubu(klub));
-        const cup = zBlendera(rodz, 1.6) ?? puchar(0xd4af37, 2.2);
+        const cup = (model ? zBlendera(model, 1.6) : null) ?? zBlendera(rodz, 1.6) ?? puchar(0xd4af37, 2.2);
         if (kapitan) { kapitan.g.position.set(0, 0, 2); cup.position.set(0, 1.25, 0.1); kapitan.tulow.add(cup); }
         // konfetti w barwach klubu
         const n = lekkaGrafika() ? 600 : 2200, pos = new Float32Array(n * 3), kol = new Float32Array(n * 3);

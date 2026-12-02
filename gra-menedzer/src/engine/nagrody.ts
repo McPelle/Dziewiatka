@@ -356,7 +356,8 @@ export function plebiscytPilkiNoznej(s: StanGry) {
   };
   nadaj("pn-ligowiec", top(zE.filter(polak)));
   nadaj("pn-obcokrajowiec", top(zE.filter((z) => !polak(z))));
-  nadaj("pn-odkrycie", top(zE.filter((z) => z.wiek <= 21)));
+  const lig = (s.galeriaSlaw ?? []).filter((w) => w.kod === "pn-ligowiec" && w.nazwa.endsWith(String(rok))).map((w) => w.zawodnikId);
+  nadaj("pn-odkrycie", top(zE.filter((z) => z.wiek <= 21 && !lig.includes(z.id))));
   const l1 = s.ligi.find((l) => l.poziom === 2);
   if (l1) nadaj("pn-pierwszoligowiec", top(l1.kluby.flatMap((kid) => (s.kluby[kid]?.zawodnicy ?? []).map((id) => s.zawodnicy[id])).filter((z) => z && z.mecze >= 6)));
   // Drużyna Roku i Trener Roku — lider Ekstraklasy na półmetku (+ mistrz poprzedniego sezonu, jeśli w lidze)
@@ -365,7 +366,7 @@ export function plebiscytPilkiNoznej(s: StanGry) {
   if (druz) {
     const k = s.kluby[druz];
     przyznajNagrode(s, "pn-druzyna", `Drużyna Roku ${rok} — Plebiscyt „Piłki Nożnej”`, null, { rozgrywki: "Plebiscyt „Piłki Nożnej”", trener: k.nazwa, klubId: druz });
-    if (druz === s.mojKlub) dodajTrofeum(s, druz, { sezon: s.sezon, kod: "pn-druzyna", nazwa: `Drużyna Roku ${rok} (Plebiscyt „Piłki Nożnej”)`, rozgrywki: "Plebiscyt „Piłki Nożnej”", model3d: "statuetka", forma: "statuetka", pewnosc: "potwierdzone" });
+    if (druz === s.mojKlub) dodajTrofeum(s, druz, { sezon: s.sezon, kod: "pn-druzyna", nazwa: `Drużyna Roku ${rok} (Plebiscyt „Piłki Nożnej”)`, rozgrywki: "Plebiscyt „Piłki Nożnej”", model3d: "statuetka", forma: "statuetka", pewnosc: "brak-danych" });
     const kto = druz === s.mojKlub ? s.trener : `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim() || `trener ${k.nazwa}`;
     przyznajNagrode(s, "pn-trener", `Trener Roku ${rok} — Plebiscyt „Piłki Nożnej”`, null, { rozgrywki: "Plebiscyt „Piłki Nożnej”", trener: kto, klubId: druz });
     linie.push(`Drużyna Roku: ${k.nazwa}`, `Trener Roku: ${kto}`);

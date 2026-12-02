@@ -179,13 +179,17 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const ramka = woj === "polska" ? POLSKA_B : WOJ_GEO[woj]?.b ?? POLSKA_B;
   const zFit = Math.min(szer / (ramka[2] - ramka[0]), wys / (ramka[3] - ramka[1])) * 0.94;
   const zMin = zFit * 0.8, zMax = 90;
-  const dopasuj = (): Widok => ({ z: zFit, vx: (ramka[0] + ramka[2]) / 2 - szer / 2 / zFit, vy: (ramka[1] + ramka[3]) / 2 - wys / 2 / zFit });
-  const [widok, setWidok] = useState<Widok>(dopasuj);
+  // nie pokazujemy obszaru poza ramką danych (ląd, relief): kadr zawsze w jej obrębie
+  const zRamy = Math.max(szer / (RAMA[2] - RAMA[0]), wys / (RAMA[3] - RAMA[1]));
   const ogranicz = (w: Widok): Widok => {
-    const z = Math.max(zMin, Math.min(zMax, w.z));
-    const cx = Math.max(ramka[0] - 40, Math.min(ramka[2] + 40, w.vx + szer / 2 / w.z)), cy = Math.max(ramka[1] - 40, Math.min(ramka[3] + 40, w.vy + wys / 2 / w.z));
-    return { z, vx: cx - szer / 2 / z, vy: cy - wys / 2 / z };
+    const z = Math.max(zMin, zRamy, Math.min(zMax, w.z));
+    let cx = Math.max(ramka[0] - 40, Math.min(ramka[2] + 40, w.vx + szer / 2 / w.z)), cy = Math.max(ramka[1] - 40, Math.min(ramka[3] + 40, w.vy + wys / 2 / w.z));
+    const pw = szer / 2 / z, ph = wys / 2 / z;
+    cx = Math.max(RAMA[0] + pw, Math.min(RAMA[2] - pw, cx)); cy = Math.max(RAMA[1] + ph, Math.min(RAMA[3] - ph, cy));
+    return { z, vx: cx - pw, vy: cy - ph };
   };
+  const dopasuj = (): Widok => ogranicz({ z: zFit, vx: (ramka[0] + ramka[2]) / 2 - szer / 2 / zFit, vy: (ramka[1] + ramka[3]) / 2 - wys / 2 / zFit });
+  const [widok, setWidok] = useState<Widok>(dopasuj);
   useEffect(() => { setWidok(dopasuj()); setWyb(null); }, [woj, szer, wys]);
 
   const warstwa = useRef<any>(null), kont = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any -- węzeł DOM (web)
@@ -443,7 +447,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       >
         <View ref={warstwa} style={{ position: "absolute", left: 0, top: 0, width: szer, height: wys, ...web({ transformOrigin: "0 0", willChange: "transform" }) }}>
           <Svg width={szer + 2 * M_} height={wys + 2 * M_} viewBox={vb} style={{ position: "absolute", left: -M_, top: -M_ }}>
-            <Podklad woj={woj} akcent={akcent} reliefO={r.z > 3 ? Math.max(0.4, Math.round((0.95 - Math.log2(r.z / 3) * 0.22) * 20) / 20) : 0.95} />
+            <Podklad woj={woj} akcent={akcent} reliefO={r.z > 2.5 ? Math.max(0.25, Math.round((0.95 - Math.log2(r.z / 2.5) * 0.36) * 20) / 20) : 0.95} />
             <Podpisy woj={woj} z={zPodp} zFit={zFit} przeszkody={przeszkody} />
           </Svg>
           <Svg width={szer} height={wys} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">

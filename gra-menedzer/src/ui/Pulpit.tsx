@@ -1,3 +1,6 @@
+import { glowneTrofeum, trofeaSezonuGracza } from "../engine/nagrody";
+import { ikonaTrofeum } from "./Trofea";
+import type { WpisTrofeum } from "../engine/types";
 import { ProfilTrenera } from "./ProfilTrenera";
 import { CoDzisWazne } from "./ZywySwiat";
 import { OfertyPracyKarta } from "./OfertyPracy";
@@ -44,6 +47,7 @@ const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Aler
 
 export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => void; pokazMecz: () => void }) {
   const [feta, setFeta] = useState<string | null>(null);
+  const [fetaTrofea, setFetaTrofea] = useState<WpisTrofeum[]>([]);
   const [magazyn, setMagazyn] = useState(false);
   const [wszystkieWiad, setWszystkieWiad] = useState(false);
   const [barazLive, setBarazLive] = useState<[string, string] | null>(null);
@@ -343,7 +347,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         onKoniec={(m) => { setBarazLive(null); zapiszBaraz(s, m.gd, m.gg, m.polowa >= 3, m.karne?.zwyciezca ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : undefined); odswiez(); }} />; })()}
       {s.koniecSezonu && <Pressable style={[st.przyciskMaly, { marginHorizontal: 12, marginTop: 10 }]} onPress={() => setMagazyn(true)}><Text style={st.przyciskMalyTekst}>📺 Magazyn — podsumowanie sezonu</Text></Pressable>}
       {s.koniecSezonu ? (
-        <Pressable style={st.przycisk} onPress={() => { nowySezon(s); const h = s.historia?.[s.historia.length - 1]; if (h && (h.wynik === "awans" || h.wynik === "mistrz" || h.puchar) && s.fetaSezon !== h.sezon) { s.fetaSezon = h.sezon; setFeta(h.wynik === "mistrz" ? "MISTRZOSTWO" : h.wynik === "awans" ? "AWANS" : h.puchar === "glowny" ? "PUCHAR POLSKI" : "PUCHAR ZPN"); } odswiez(); }}>
+        <Pressable style={st.przycisk} onPress={() => { const sezKon = s.sezon; nowySezon(s); const h = s.historia?.[s.historia.length - 1]; const tr = trofeaSezonuGracza(s, sezKon).filter((t) => !t.juniorzy && (t.model3d || t.medal)); const gl = glowneTrofeum(tr);
+          if (((h && (h.wynik === "awans" || h.wynik === "mistrz" || h.puchar)) || gl) && s.fetaSezon !== sezKon) { s.fetaSezon = sezKon; setFetaTrofea(tr); setFeta(gl ? (gl.kod === "ekstraklasa-1" ? "MISTRZOSTWO POLSKI" : gl.kod === "pp-zdobywca" ? "PUCHAR POLSKI" : gl.forma === "medale" ? (gl.medal === "srebrny" ? "WICEMISTRZOSTWO" : "BRĄZOWE MEDALE") : /awans/.test(gl.kod) ? "AWANS" : gl.kod.startsWith("pp-") ? "PUCHAR" : "MISTRZOSTWO") : h?.wynik === "mistrz" ? "MISTRZOSTWO" : h?.wynik === "awans" ? "AWANS" : h?.puchar === "glowny" ? "PUCHAR POLSKI" : "PUCHAR ZPN"); } odswiez(); }}>
           <Text style={st.przyciskTekst}>Zakończ sezon — awanse i spadki ›</Text>
         </Pressable>
       ) : (
@@ -353,13 +358,19 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", padding: 14 }}>
                 <Text style={{ color: M.akcent, fontSize: 30, fontWeight: "900", textAlign: "center", marginBottom: 8 }}>🏆 {feta}!</Text>
                 {Platform.OS === "web" && grafika3D()
-                  ? <Feta3D s={s} klub={s.kluby[s.mojKlub]} tytul={feta === "AWANS" ? "Awans" : feta === "MISTRZOSTWO" ? "Mistrzostwo" : feta === "PUCHAR POLSKI" ? "Puchar Polski" : "Puchar"} />
+                  ? <Feta3D s={s} klub={s.kluby[s.mojKlub]} model={glowneTrofeum(fetaTrofea)?.model3d ?? null} tytul={glowneTrofeum(fetaTrofea)?.nazwa ?? (feta === "AWANS" ? "Awans" : feta === "MISTRZOSTWO" ? "Mistrzostwo" : feta === "PUCHAR POLSKI" ? "Puchar Polski" : "Puchar")} />
                   : <View style={{ alignItems: "center", paddingVertical: 18 }}>
                       <Herb klub={s.kluby[s.mojKlub]} rozmiar={110} />
                       <Text style={{ fontSize: 44, marginTop: 12 }}>🎉🏆🎉</Text>
                       <Text style={[st.tekst, { textAlign: "center", marginTop: 8, fontWeight: "800" }]}>{s.kluby[s.mojKlub].nazwa} — {feta === "AWANS" ? "awans!" : feta === "MISTRZOSTWO" ? "mistrzostwo!" : "puchar w gablocie!"}</Text>
                     </View>}
-                <Pressable style={st.przycisk} onPress={() => setFeta(null)}><Text style={st.przyciskTekst}>Świętujemy — dalej ›</Text></Pressable>
+                {fetaTrofea.length > 0 && (
+                  <View style={{ marginTop: 8 }}>
+                    {fetaTrofea.map((t, i) => <Text key={i} style={{ color: "#f1dca0", textAlign: "center", fontSize: 13.5, fontWeight: "700" }}>{ikonaTrofeum(t)} {t.nazwa}{t.medal ? ` · ${t.medal === "zloty" ? "złote" : t.medal === "srebrny" ? "srebrne" : "brązowe"} medale dla zawodników` : ""}</Text>)}
+                    <Text style={[st.maly, { textAlign: "center", fontSize: 11 }]}>Trofea trafiły do gabloty (Kariera trenera · Muzeum klubu).</Text>
+                  </View>
+                )}
+                <Pressable style={st.przycisk} onPress={() => { setFeta(null); setFetaTrofea([]); }}><Text style={st.przyciskTekst}>Świętujemy — dalej ›</Text></Pressable>
               </View>
             </Modal>
           )}
