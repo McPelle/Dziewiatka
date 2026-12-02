@@ -48,8 +48,13 @@ def pasuje(tytul, tekst, miasto, slowa):
     dysc = re.search(r"\|\s*dyscyplina\s*=([^\n]*)", inf)
     if dysc and "piłka nożna" not in dysc.group(1) and "piłk" not in dysc.group(1):
         return False
-    kt = norm(tytul)
-    if not all(w in kt.split() or w in norm(inf) for w in slowa):
+    if re.search(r"kobiet|futsal|siatk|koszyk|ręczn|hokej|żużl", tytul, re.I):
+        return False
+    kt = norm(re.sub(r"\([^)]*\)", "", tytul))
+    tt = [w for w in kt.split() if w not in SKROTY and not w.isdigit()]
+    mt = set(norm(miasto or "").split())
+    # tytuł = te same słowa co nazwa klubu (bez skrótów typu LKS/GKS); wolno dodać tylko miejscowość
+    if set(slowa) - set(tt) or set(tt) - set(slowa) - mt:
         return False
     mn = norm(miasto or "")
     if not mn:

@@ -499,33 +499,7 @@
  "4022": {},
  "4112": {},
  "4027": {},
- "1465": {
-  "rokZalozenia": 1997,
-  "barwyHex": [
-   "#174989",
-   "#fdfdfd"
-  ],
-  "barwy": "niebiesko-białe",
-  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
-  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
-  "stroje": [
-   {
-    "lewareka": "0b5edb",
-    "koszulka": "0b5edb",
-    "prawareka": "0b5edb",
-    "spodenki": "0b5edb",
-    "skarpety": "0b5edb"
-   },
-   {
-    "lewareka": "f7f5f5",
-    "koszulka": "f7f5f5",
-    "prawareka": "f7f5f5",
-    "spodenki": "f7f5f5",
-    "skarpety": "f7f5f5"
-   }
-  ],
-  "artykul": "UKS SMS Łódź (piłka nożna kobiet)"
- },
+ "1465": {},
  "4247": {},
  "8944": {},
  "4017": {},

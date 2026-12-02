@@ -33,24 +33,29 @@
     "mlodziezowcy": {
       "IV": 1,
       "OKR": 1,
-      "A": 0,
+      "A": 1,
       "B": 0
     },
     "spozaUE": {
-      "IV": 3,
-      "OKR": 3,
-      "A": 3,
-      "B": 3
+      "IV": 2,
+      "OKR": 2,
+      "A": 2,
+      "B": 1
     },
     "zmiany": {
-      "IV": 5,
-      "OKR": 5,
-      "A": 5,
-      "B": 5
+      "IV": 7,
+      "OKR": 7,
+      "A": 7,
+      "B": 9
     },
     "dogrywkaPuchar": "final",
     "dogrywkaBaraz": false,
-    "zrodlo": "Lubelski ZPN: strona związku (new.lzpn.pl) niedostępna z sieci generatora — regulaminy 2026/27 nieustalone; wartości PRZYJĘTE (oznaczone w raporcie)."
+    "zrodlo": "LZPN 2026/27: Regulamin seniorskich rozgrywek mistrzowskich LZPN 2026/27 (lzpn.pl/regulaminy), zał. 2: młodzieżowiec (obywatel polski, rocznik 2005 i młodsi) — IV liga 1, okręgowa 1, A 1, B 0; cudzoziemcy spoza UE na boisku — IV, okręgowa, A po 2, B 1; zał. 2A: zmiany — IV liga 7, okręgowa i A 7, B 9; zał. 7 pkt 9 — baraże: remis → od razu karne; Regulamin PP LZPN § 3.7 — do finałów LZPN/Oddziałów karne, od finałów stref do finału wojewódzkiego dogrywka.",
+    "mlodziezowiecPolak": true,
+    "rundyWojewodzkie": [
+      "Półfinał",
+      "Finał"
+    ]
   },
   "wymiana": [
     3,
@@ -77,6 +82,154 @@
   ],
   "sasiad": "Ukraina",
   "braki": [
-    "Regulaminy rozgrywek i PP Lubelskiego ZPN 2026/27 — strona new.lzpn.pl nieosiągalna (brak połączenia); awanse/spadki — zasady domyślne gry."
-  ]
+    "Wysokość nagród finansowych za finały PP LZPN/Oddziałów — ustala Zarząd LZPN (kwot nie opublikowano w regulaminie).",
+    "Strona new.lzpn.pl niedostępna — użyto lzpn.pl (regulaminy 2026/27)."
+  ],
+  "zrodlaOpis": "Regulaminy (lzpn.pl/regulaminy): Regulamin seniorskich rozgrywek mistrzowskich LZPN 2026/27 (lzpn.pl/regulaminy) — zał. 2/2A (limity, zmiany, licencje trenerskie), § cudzoziemcy, zał. 7 (zasady awansów i spadków 2026/27); Regulamin PP LZPN 2026/27 (uchw. 4/XI/07/2026); nazwy rozgrywek — podsumowania rundy jesiennej na lzpn.pl („Macron 4. Liga”, „Klasa A Lublin, grupa 1”).",
+  "reguly": {
+    "IV>OKR": {
+      "awans": 1,
+      "spadekMin": 4,
+      "opis": "Mistrzowie 4 klas okręgowych (Lublin, Biała Podlaska, Chełm, Zamość) awansują; 4 wicemistrzów gra po losowaniu dwustopniowy baraż (półfinał, finał; remis → karne) o 1 miejsce; z Macron 4. Ligi spadają 13.–16. (liczba zależna od spadków z 3. ligi) (zał. 7 LZPN 2026/27).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "turniej",
+        "dogrywka": false,
+        "uczestnikow": 4,
+        "awansuje": 1
+      }
+    },
+    "OKR>A": {
+      "awans": 1,
+      "spadekMin": 0,
+      "opis": "Lublin: mistrzowie 3 grup klasy A awansują (przy awansie wicemistrza okręgówki do IV ligi także najlepszy wicemistrz A); okręgowa Lublin (14 drużyn) bez spadków poza spadkami z IV ligi (zał. 7 LZPN 2026/27).",
+      "podokregi": [
+        {
+          "wzor": "Biała Podlaska",
+          "awans": 2,
+          "spadekMin": 1,
+          "opis": "Biała Podlaska: 1.–2. klasy A awansują; 3. gra baraż z 15. drużyną okręgówki (remis → karne); z okręgówki spada 16. (+ spadki z IV ligi).",
+          "baraz": {
+            "od": 3,
+            "do": 3,
+            "format": "mecz",
+            "dogrywka": false,
+            "uczestnikow": 2,
+            "awansuje": 1,
+            "vsWyzsza": "przedostatni"
+          }
+        },
+        {
+          "wzor": "Chełm",
+          "awans": 2,
+          "spadekMin": 2,
+          "opis": "Chełm: 1.–2. klasy A awansują; z okręgówki spadają 13.–14. (+ spadki z IV ligi)."
+        },
+        {
+          "wzor": "Zamość",
+          "awans": 3,
+          "spadekMin": 2,
+          "opis": "Zamość: 1.–3. klasy A awansują; z okręgówki spadają 15.–16. (+ spadki z IV ligi)."
+        }
+      ]
+    },
+    "A>B": {
+      "awans": 1,
+      "spadekMin": 2,
+      "opis": "Lublin: mistrzowie 4 grup klasy B + 3 najlepszych wicemistrzów awansują; z klasy A spadają 13.–14. każdej grupy (zał. 7 LZPN 2026/27).",
+      "podokregi": [
+        {
+          "wzor": "Biała Podlaska",
+          "awans": 1,
+          "spadekMin": 2,
+          "opis": "Biała Podlaska: mistrzowie 2 grup klasy B awansują; z klasy A spadają 14.–15."
+        },
+        {
+          "wzor": "Chełm",
+          "awans": 2,
+          "spadekMin": 2,
+          "opis": "Chełm: 1.–2. klasy B awansują; z klasy A spadają 11.–12."
+        },
+        {
+          "wzor": "Zamość",
+          "awans": 2,
+          "spadekMin": 3,
+          "opis": "Zamość: 1.–2. obu grup klasy B awansują; z klasy A spadają 12.–14."
+        }
+      ]
+    }
+  },
+  "regulyOpis": [
+    "Awanse/spadki — zał. 7 do Regulaminu LZPN 2026/27: Macron 4. Liga (16) 1. → 3. liga gr. IV, 2. → baraż wicemistrzów 4. lig (półfinał, finał), spadają 13.–16.;",
+    "okręgowe (Lublin, Biała Podlaska, Chełm, Zamość): mistrzowie + turniej 4 wicemistrzów o 1 miejsce; klasy A/B wg Oddziałów; baraże bez dogrywki (karne); IV liga 16 drużyn w 2027/28."
+  ],
+  "nazwyOficjalne": {
+    "IV": "Macron 4. Liga",
+    "OKR": "Klasa okręgowa {et}",
+    "Klasa_A/Lublin_I": "Klasa A Lublin, grupa 1",
+    "Klasa_A/Lublin_II": "Klasa A Lublin, grupa 2",
+    "Klasa_A/Lublin_III": "Klasa A Lublin, grupa 3",
+    "Klasa_A/Biala_Podlaska": "Klasa A Biała Podlaska",
+    "Klasa_A/Chelm": "Klasa A Chełm",
+    "Klasa_A/Zamosc": "Klasa A Zamość",
+    "Klasa_B/Lublin_I": "Klasa B Lublin, grupa 1",
+    "Klasa_B/Lublin_II": "Klasa B Lublin, grupa 2",
+    "Klasa_B/Lublin_III": "Klasa B Lublin, grupa 3",
+    "Klasa_B/Lublin_IV": "Klasa B Lublin, grupa 4",
+    "Klasa_B/Biala_Podlaska_I": "Klasa B Biała Podlaska, grupa 1",
+    "Klasa_B/Biala_Podlaska_II": "Klasa B Biała Podlaska, grupa 2",
+    "Klasa_B/Chelm": "Klasa B Chełm",
+    "Klasa_B/Zamosc_I": "Klasa B Zamość, grupa 1",
+    "Klasa_B/Zamosc_II": "Klasa B Zamość, grupa 2"
+  },
+  "pp": {
+    "obow": [
+      "III",
+      "IV",
+      "OKR"
+    ],
+    "dobr": [
+      "A",
+      "B"
+    ],
+    "nz": true,
+    "etapI": "podokreg",
+    "kwotaInne": 1,
+    "warstwy": [
+      [
+        "NZ",
+        "B",
+        "A",
+        "OKR"
+      ],
+      [
+        "IV"
+      ],
+      [
+        "III"
+      ]
+    ],
+    "rundyII": [
+      "Półfinał",
+      "Finał"
+    ],
+    "dogI": false,
+    "dogIIod": 0,
+    "nazwaEtapuI": "etap LZPN (10 powiatów) i Oddziałów (Biała Podlaska, Chełm, Zamość)",
+    "zmiany": 7,
+    "zrodlo": "Regulamin PP LZPN 2026/27 (uchw. 4/XI/07/2026) §1–3: I runda — okręgowe i zgłoszone niższe klasy/niezrzeszeni, II — zwycięzcy, III — + IV liga, IV — + 3. liga; zwycięzcy LZPN (10 powiatów) i 3 Oddziałów → półfinały i finał wojewódzki (gospodarz — drużyna niższej klasy); karne, od finałów stref dogrywka; 7 zmian."
+  },
+  "zmianyTab": {
+    "IV": 7,
+    "OKR": 7,
+    "A": 7,
+    "B": 9,
+    "zrodlo": "LZPN 2026/27 — Regulamin seniorskich rozgrywek, zał. 2A pkt 13 (IV liga 7, okręgowa i A 7, B 9)"
+  },
+  "zmianyPuchar": {
+    "limit": 7,
+    "dogr": 0,
+    "zrodlo": "Regulamin PP LZPN 2026/27, § 3.8–3.9 (7 zmian, bez powrotów)"
+  }
 }

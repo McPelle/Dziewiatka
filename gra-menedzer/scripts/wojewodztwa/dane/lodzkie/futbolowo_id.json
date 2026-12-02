@@ -13,64 +13,125 @@
   "ceramikaopoczno",
   "concordia-piotrkow-trybunalski",
   "concordiapiotrkowtrybunalski",
+  "dlutow",
   "ekolog-wojslawice",
   "ekologwojslawice",
   "espn-belchatow",
   "espnbelchatow",
+  "football-campus-tomaszow-mazowiecki",
+  "footballcampustomaszowmazowiecki",
+  "galewice",
+  "galkowek",
   "gks-belchatow",
   "gks-ksawerow",
   "gksbelchatow",
   "gksksawerow",
+  "glks-dlutow",
+  "glks-sarnow/dalikow",
+  "glksdlutow",
+  "glkssarnow/dalikow",
   "iskra-dobron",
   "iskradobron",
+  "jagiellonia-tuszyn",
+  "jagielloniatuszyn",
   "justynow",
+  "jutrzenka-bychlew",
+  "jutrzenkabychlew",
+  "kanarki-malachowice",
+  "kanarkimalachowice",
   "kas-konstantynow-lodzki",
   "kaskonstantynowlodzki",
+  "kasztelan-zarnow",
+  "kasztelanzarnow",
+  "kks-koluszki",
+  "kkskoluszki",
+  "kobra-leznica-wielka",
+  "kobraleznicawielka",
+  "kolejarz-lodz",
+  "kolejarzlodz",
+  "koluszki",
   "konstantynowlodzki",
+  "korablask",
+  "kotan-ozorkow",
+  "kotanozorkow",
+  "kp-byszewy",
+  "kpbyszewy",
   "ks-kutno",
   "ksawerow",
   "ksbelchatow",
+  "ksdlutow",
+  "ksgalewice",
   "ksjustynow",
+  "kskoluszki",
   "ksksawerow",
   "kskutno",
   "kslodz",
   "ksrozyca",
+  "kssarnow/dalikow",
+  "kssmslodz",
   "kswolakrzysztoporska",
   "kutno",
+  "laktozalyszkowice",
   "lechia-tomaszow-mazowiecki",
   "lechiatomaszowmazowiecki",
+  "leznicawielka",
+  "lks-galkowek",
   "lks-lodz",
   "lks-rozyca",
   "lks-wola-krzysztoporska",
+  "lksgalkowek",
   "lkslodz",
   "lksrozyca",
   "lkswolakrzysztoporska",
   "lodz",
   "lodzka-akademia-futbolu",
   "lodzkaakademiafutbolu",
+  "luks-balucz",
+  "luksbalucz",
   "lzs-justynow",
   "lzsjustynow",
+  "magnatsierpow",
+  "mazovia-rawa-mazowiecka",
+  "mazoviarawamazowiecka",
+  "metalowiec-lodz",
+  "metalowieclodz",
   "mgks-drzewica",
   "mgksdrzewica",
   "nerpoddebice",
+  "olimpia-karsznice",
+  "olimpiakarsznice",
   "orkan-buczek",
   "orkanbuczek",
+  "orzel-kazimierz",
   "orzel-parzeczew",
+  "orzelkazimierz",
   "orzelparzeczew",
+  "ostrowia-ostrowy",
+  "ostrowiaostrowy",
+  "piast-blaszki",
+  "piastblaszki",
   "piotrkowtrybunalski",
   "polonia-gorzedow",
   "polonia-piotrkow-trybunalski",
   "poloniagorzedow",
   "poloniapiotrkowtrybunalski",
+  "prosna-wieruszow",
+  "prosnawieruszow",
   "psv-lodz",
   "psvlodz",
   "ptc-pabianice",
   "ptcpabianice",
+  "rawamazowiecka",
   "rks-radomsko",
   "rksradomsko",
   "rosa-rosanow",
   "rosarosanow",
+  "roza-kutno",
+  "rozakutno",
   "rozyca",
+  "sap-parzeczew",
+  "sapparzeczew",
+  "sarnow/dalikow",
   "skalnik-sulejow",
   "skalniksulejow",
   "smslodz",
@@ -80,25 +141,55 @@
   "stal-niewiadow",
   "stalglowno",
   "stalniewiadow",
+  "start-brzeziny",
+  "startbrzeziny",
   "switkamiensk",
   "szczerbiec-wolborz",
   "szczerbiecwolborz",
   "teofilek-lodz",
   "teofileklodz",
   "termy-ner-poddebice",
+  "termy-uniejow",
   "termynerpoddebice",
+  "termyuniejow",
   "tomaszowmazowiecki",
+  "ts-janiszewice",
+  "tsjaniszewice",
+  "uks-galewice",
+  "uks-sms-lodz",
+  "uksgalewice",
+  "ukssmslodz",
+  "umks-korab-lask",
+  "umkskorablask",
+  "unia-skierniewice",
+  "uniaskierniewice",
+  "victoria-lodz",
+  "victoria-szadek",
+  "victorialodz",
+  "victoriaszadek",
+  "warta-osjakow",
+  "wartaosjakow",
+  "witonianka-witonia",
+  "witoniankawitonia",
+  "wks-wielun",
+  "wkswielun",
+  "wlokniarz-konstantynow-lodzki",
   "wlokniarz-moszczenica",
   "wlokniarz-pabianice",
   "wlokniarz-zgierz",
+  "wlokniarzkonstantynowlodzki",
   "wlokniarzmoszczenica",
   "wlokniarzpabianice",
   "wlokniarzzgierz",
   "wolakrzysztoporska",
+  "zawisza-pajeczno",
   "zawisza-rzgow",
+  "zawiszapajeczno",
   "zawiszarzgow",
   "zjednoczeni-strykow",
   "zjednoczenistrykow",
+  "zloczevia-zloczew",
+  "zloczeviazloczew",
   "zrywwygoda"
  ],
  "olimpia chasno": [
@@ -272,5 +363,121 @@
  "piast gmina lgota wielka": [
   "37602",
   "switkamiensk"
+ ],
+ "milan club polonia lodz": [
+  "32382",
+  "galkowek"
+ ],
+ "justynow": [
+  "11972",
+  "galkowek"
+ ],
+ "struga dobieszkow": [
+  "17400",
+  "galkowek"
+ ],
+ "kalonka": [
+  "17349",
+  "galkowek"
+ ],
+ "polonia andrzejow": [
+  "12360",
+  "galkowek"
+ ],
+ "wlokniarz zgierz": [
+  "10450",
+  "galkowek"
+ ],
+ "kme czarni smardzew": [
+  "34199",
+  "galkowek"
+ ],
+ "galkowek": [
+  "5967",
+  "galkowek"
+ ],
+ "pogon rogow": [
+  "12359",
+  "galkowek"
+ ],
+ "blekitni dmosin": [
+  "10245",
+  "galkowek"
+ ],
+ "unia skierniewice": [
+  "3044",
+  "laktozalyszkowice"
+ ],
+ "astra zduny": [
+  "10208",
+  "laktozalyszkowice"
+ ],
+ "macovia makow": [
+  "4175",
+  "laktozalyszkowice"
+ ],
+ "laktoza lyszkowice": [
+  "9448",
+  "laktozalyszkowice"
+ ],
+ "korona wejsce": [
+  "4167",
+  "laktozalyszkowice"
+ ],
+ "zychlin": [
+  "18947",
+  "magnatsierpow"
+ ],
+ "kotan ozorkow": [
+  "10550",
+  "magnatsierpow"
+ ],
+ "magnat sierpow": [
+  "9999",
+  "magnatsierpow"
+ ],
+ "bzura ozorkow": [
+  "18238",
+  "magnatsierpow"
+ ],
+ "bzura": [
+  "9998",
+  "magnatsierpow"
+ ],
+ "ostrovia ostrowy": [
+  "10613",
+  "magnatsierpow"
+ ],
+ "victoria rabien": [
+  "5465",
+  "magnatsierpow"
+ ],
+ "kobra leznica wielka": [
+  "17397",
+  "magnatsierpow"
+ ],
+ "grom powodow": [
+  "7481",
+  "magnatsierpow"
+ ],
+ "malina piatek": [
+  "9997",
+  "magnatsierpow"
+ ],
+ "sazan peczniew": [
+  "5462",
+  "magnatsierpow"
+ ],
+ "mianow": [
+  "5460",
+  "magnatsierpow"
+ ],
+ "victoria grabow": [
+  "9996",
+  "magnatsierpow"
+ ],
+ "swinice warckie": [
+  "9992",
+  "magnatsierpow"
  ]
 }

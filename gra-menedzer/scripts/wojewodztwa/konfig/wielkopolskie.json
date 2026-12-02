@@ -18,7 +18,7 @@
     "Kategoria:Kluby piłkarskie w województwie wielkopolskim"
   ],
   "wpiete": false,
-  "zrodlaOpis": "Regulaminy: Załącznik nr 1 do Regulaminu Rozgrywek WZPN 2025/26 (uchw. II/5/2025, zm. III/34/2025) — zasady awansów i spadków z liczebnością lig 2026/27 (wielkopolskizpn.pl).",
+  "zrodlaOpis": "Regulaminy (wielkopolskizpn.pl/regulaminy): Regulamin rozgrywek seniorów IV ligi, klas niższych i młodzieżowych WZPN 2026/27 (uchw. VIII/93/2026, zm. 08/2026) — §2, §9 (cudzoziemcy), §10 (młodzieżowiec), §28 ust. 8 (9 zmian), licencje (III); Zał. nr 1 — zasady awansów i spadków 2026/27 (uchw. 07/2026 z 02.07.2026); Regulamin PP na szczeblu WZPN 2026/27 (etap strefowy i wojewódzki); nazwy rozgrywek — terminarze WZPN (IV Liga „MetaLaser”, Piąta liga i Klasa okręgowa „Red Box”, Klasy A/B „Proton”).",
   "zpn": {
     "mian": "Wielkopolski ZPN",
     "dop": "Wielkopolskiego ZPN",
@@ -39,26 +39,33 @@
       "B": 0
     },
     "spozaUE": {
-      "IV": 3,
-      "OKR": 3,
-      "A": 3,
-      "B": 3
+      "IV": 99,
+      "OKR": 99,
+      "A": 99,
+      "B": 99
     },
     "zmiany": {
-      "IV": 5,
-      "OKR": 5,
-      "A": 5,
-      "B": 5
+      "IV": 9,
+      "OKR": 9,
+      "A": 9,
+      "B": 9
     },
     "dogrywkaPuchar": "final",
     "dogrywkaBaraz": false,
-    "zrodlo": "WZPN: awanse/spadki — zał. nr 1 do RR 2025/26 (liczebność 2026/27: IV liga 18, Piąta liga 3×16, okręgowa 6×16, A 9×14, B ≤14). Młodzieżowcy, limit spoza UE, zmiany i dogrywki — regulamin rozgrywek 2026/27 nie pobrany: PRZYJĘTO (oznaczone w raporcie)."
+    "zrodlo": "WZPN 2026/27: Regulamin rozgrywek seniorów IV ligi, klas niższych i młodzieżowych WZPN 2026/27 (uchw. VIII/93/2026, zm. 08/2026): §10 — 1 młodzieżowiec (rocznik 2006 i młodsi, obywatel polski lub szkolony w PZPN) przez cały mecz w IV i Piątej lidze, w okręgowej, A i B bez obowiązku; §9 — dowolna liczba cudzoziemców spoza UE (amatorzy z legalnym pobytem); §28 ust. 8 — wymiana 9 zawodników (IV liga–klasa B), klasa C oldbojów — zmiany powrotne; zał. 1 pkt VII.11 — baraże: remis w dwumeczu → od razu karne; Regulamin PP WZPN II.5–6 — karne, dogrywka tylko w finale wojewódzkim.",
+    "rundyWojewodzkie": [
+      "1/16 finału",
+      "1/8 finału",
+      "Ćwierćfinał",
+      "Półfinał",
+      "Finał"
+    ]
   },
   "reguly": {
     "IV>V": {
       "awans": 1,
       "spadekMin": 2,
-      "opis": "Mistrzowie 3 grup Piątej ligi awansują; wicemistrzowie i najniżej sklasyfikowany nie spadający zespół IV ligi grają dwustopniowy baraż o 1 miejsce; z IV ligi spadają 17.–18. (zał. 1 WZPN, I–II).",
+      "opis": "Mistrzowie 3 grup Piątej ligi awansują; wicemistrzowie i najniżej sklasyfikowany nie spadający zespół IV ligi grają dwustopniowy baraż (półfinał i finał, gospodarzem czwartoligowiec lub lepszy bilans) o 1 miejsce; z IV ligi spadają 17.–18. + po 1 za każdego wielkopolskiego spadkowicza z 3. ligi (zał. 1 WZPN 2026/27, I–II).",
       "baraz": {
         "od": 2,
         "do": 2,
@@ -72,7 +79,7 @@
     "V>OKR": {
       "awans": 1,
       "spadekMin": 3,
-      "opis": "Mistrzowie 6 grup okręgówki awansują; wicemistrzowie grają dwumecze o 3 miejsca; z Piątej ligi spadają 14.–16. (gr. 2: 14.–17.).",
+      "opis": "Mistrzowie 6 grup okręgówki awansują; 6 wicemistrzów gra dwumecze (losowanie par, remis → karne) o 3 miejsca; z Piątej ligi spadają 14.–16. (+ dodatkowe spadki z IV ligi) (zał. 1 WZPN 2026/27, II–III).",
       "baraz": {
         "od": 2,
         "do": 2,
@@ -85,17 +92,17 @@
     "OKR>A": {
       "awans": 2,
       "spadekMin": 3,
-      "opis": "Z każdej z 9 grup klasy A awansują 1. i 2. drużyna; z okręgówki spadają 14.–16. i najsłabsze 13. drużyny (zał. 1 WZPN, III–IV)."
+      "opis": "Z każdej z 9 grup klasy A awansują 1. i 2. drużyna; z okręgówki spadają 14.–16. i najsłabsze 13. drużyny wg tabeli pomocniczej (zał. 1 WZPN 2026/27, III–IV)."
     },
     "A>B": {
       "awans": 2,
       "spadekMin": 3,
-      "opis": "Z klasy B awansują 1. i 2. drużyna każdej grupy; z klasy A spadają 12.–14. (zał. 1 WZPN, IV–V)."
+      "opis": "Z klasy B awansują 1. i 2. drużyna każdej grupy; z klasy A spadają 12.–14. (+ dodatkowe spadki z okręgówki) (zał. 1 WZPN 2026/27, IV–V)."
     }
   },
   "regulyOpis": [
-    "Awanse/spadki — zał. nr 1 do RR WZPN: IV liga 1. → III liga gr. II, 2. → baraże (VI/85), spadają 17.–18.; Piąta liga (3×16): mistrzowie + baraż;",
-    "okręgowa (6×16): mistrzowie + 3 z baraży wicemistrzów, spadają 14.–16.; klasa A (9×14) i B: po 2 awansują."
+    "Awanse/spadki — zał. nr 1 do RR WZPN 2026/27 (uchw. 07/2026): IV liga (18) 1. → 3. liga gr. II, 2. → baraże (uchw. PZPN VI/85), spadają 17.–18. (+1 za każdego spadkowicza z 3. ligi);",
+    "Piąta liga (3×16): mistrzowie + baraż wicemistrzów z ostatnim utrzymanym IV ligi; okręgowa (6×16): mistrzowie + 3 z dwumeczów wicemistrzów, spadają 14.–16. + najsłabsze 13.; klasa A (9×14) i B: po 2 awansują; baraże bez dogrywki (karne); licencja: IV liga 3, Piąta liga 2, okręgowa 1 drużyna młodzieżowa."
   ],
   "wymiana": [
     3,
@@ -122,8 +129,77 @@
     "browar"
   ],
   "braki": [
-    "Regulamin Rozgrywek WZPN 2026/27 (młodzieżowcy, cudzoziemcy, zmiany) — nie pobrany; wartości przyjęte.",
-    "Regulamin PP WZPN 2026/27 — link z wyszukiwarki zwraca 404."
+    "Nagrody finansowe w PP WZPN i za mistrzostwa lig — regulaminy ich nie określają (brak źródła).",
+    "Kwota awansów ze stref do etapu wojewódzkiego — z losowania 2026/27 (po 1 zwycięzcy strefy); regulamin nie podaje liczby."
   ],
-  "bazaHerbow": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn"
+  "bazaHerbow": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "nazwyOficjalne": {
+    "IV": "MetaLaser IV Liga",
+    "V": "REDBOX V Liga, grupa {nr}",
+    "OKR": "REDBOX Klasa Okręgowa, grupa {nr}",
+    "A": "PROTON A Klasa, grupa {nr}",
+    "B": "PROTON B Klasa, grupa {nr}"
+  },
+  "pp": {
+    "obow": [
+      "III",
+      "IV",
+      "V",
+      "OKR"
+    ],
+    "dobr": [
+      "A",
+      "B",
+      "C"
+    ],
+    "nz": true,
+    "etapI": "podokreg",
+    "kwotaInne": 1,
+    "wejscieII": [
+      "IV",
+      "III"
+    ],
+    "warstwy": [
+      [
+        "NZ",
+        "C",
+        "B"
+      ],
+      [
+        "A"
+      ],
+      [
+        "OKR"
+      ],
+      [
+        "V"
+      ]
+    ],
+    "rundyII": [
+      "1/16 finału",
+      "1/8 finału",
+      "Ćwierćfinał",
+      "Półfinał",
+      "Finał"
+    ],
+    "dogI": false,
+    "dogIIod": 4,
+    "nazwaEtapuI": "etap strefowy (strefy: poznańska, kaliska, konińska, leszczyńska, pilska)",
+    "zmiany": 9,
+    "zrodlo": "Regulamin PP na szczeblu WZPN 2026/27 (II–IV): etap strefowy jesienią (od klasy B i niezrzeszonych do Piątej ligi; finały strefowe 11 listopada), etap wojewódzki wiosną od 1/16 (zwycięzcy 5 stref + IV liga + 3. liga, gospodarz — drużyna niższej ligi); remis → karne, w finale dogrywka; 9 zmian bez powrotów; wielkopolskizpn.pl — losowanie 1/16 (30.11.2026)."
+  },
+  "zmianyTab": {
+    "IV": 9,
+    "V": 9,
+    "OKR": 9,
+    "A": 9,
+    "B": 9,
+    "C": "P",
+    "zrodlo": "WZPN 2026/27 — Regulamin rozgrywek seniorów § 28 ust. 8 (9 zawodników; klasa C oldbojów — zmiany powrotne)"
+  },
+  "zmianyPuchar": {
+    "limit": 9,
+    "dogr": 0,
+    "zrodlo": "Regulamin PP WZPN 2026/27, IV.4 (9 zmian, bez powrotów)"
+  }
 }

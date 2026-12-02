@@ -45,15 +45,15 @@
       "B": 1
     },
     "zmiany": {
-      "IV": 5,
-      "OKR": 5,
-      "A": 5,
-      "B": 5
+      "IV": 7,
+      "OKR": 7,
+      "A": 7,
+      "B": 7
     },
     "dogrywkaPuchar": "final",
     "dogrywkaBaraz": true,
     "barazDwumecz": true,
-    "zrodlo": "RR ŁZPN 2026/27: § 25 (młodzieżowcy rocznik 2006+, obywatele polscy: IV liga i okręgowa 2, klasa A 1, klasa B 0), § 15 (1 zawodnik spoza UE na boisku w IV lidze i niżej oraz w pucharach; Ukraińcy nie liczeni); Aneks nr 1 § 3 ust. 5 (baraże wicemistrzów okręgówek — dwumecze). Liczba zmian — RR ŁZPN nie określa odrębnie: przyjęto 5 (przepisy gry); dogrywka w pucharze — regulamin PP ŁZPN niedostępny (przyjęto: tylko finał)."
+    "zrodlo": "RR ŁZPN 2026/27 (uchwała XXVI/38/2026): § 25 (młodzieżowcy rocznik 2006+, obywatele polscy: IV liga i okręgowa 2, klasa A 1, klasa B 0), § 15 (1 zawodnik spoza UE na boisku; Ukraińcy nie liczeni), § 32 ust. 1 (7 wymian w IV lidze, okręgowej, A i B); Regulamin PP ŁZPN (zał. 1 do RR) § 4/§ 15 (karne po 90 min, dogrywka tylko w finale), § 17 (7 wymian); Aneks nr 1 § 3 ust. 5 (baraże wicemistrzów okręgówek — dwumecze)."
   },
   "reguly": {
     "IV>OKR": {
@@ -96,15 +96,16 @@
   "nazwyOficjalne": {
     "OKR": "Klasa Okręgowa grupa {nr} ({et})",
     "A": "Klasa A grupa {nr} (ŁZPN)",
-    "B": "Klasa B grupa {nr} (ŁZPN)"
+    "B": "Klasa B grupa {nr} (ŁZPN)",
+    "IV": "IV Liga (ŁZPN)"
   },
   "etykiety": {},
   "zmianyTab": {
-    "IV": 5,
-    "OKR": 5,
-    "A": 5,
-    "B": 5,
-    "zrodlo": "ŁZPN — RR 2026/27 bez odrębnego limitu: przyjęto 5 (przepisy gry)"
+    "IV": 7,
+    "OKR": 7,
+    "A": 7,
+    "B": 7,
+    "zrodlo": "RR ŁZPN 2026/27 § 32 ust. 1 — siedem wymian bez prawa powrotu"
   },
   "media": {
     "gazeta": "Dziennik Łódzki",
@@ -121,7 +122,56 @@
     "firma logistyczna"
   ],
   "braki": [
-    "Regulamin PP ŁZPN 2026/27 — niepublikowany na stronie (tylko PP kobiet): struktura pucharu z regiowyniki.pl (etap OZPN Łódź/Piotrków/Sieradz/Skierniewice → etap wojewódzki).",
-    "Liczba zmian w lidze — brak w RR ŁZPN (przyjęto 5)."
+    "Szczegóły rund PP ŁZPN (§7: „zostaną przedstawione w późniejszym terminie”) — nieopublikowane; struktura z terminarzy regiowyniki.pl."
+  ],
+  "nazwyOficjalneZrodlo": "Aneks nr 1 do RR ŁZPN 2026/27 (uchwała XXVI/9/2026) § 2: IV Liga, Klasa Okręgowa grupa 1–4, Klasa A grupa 1–8, Klasa B grupa 1–12",
+  "zmianyPuchar": {
+    "limit": 7,
+    "dogr": 0,
+    "zrodlo": "Regulamin PP ŁZPN 2026/27 § 17 — 7 wymian"
+  },
+  "pp": {
+    "obow": [
+      "III",
+      "IV",
+      "OKR"
+    ],
+    "dobr": [
+      "A",
+      "B"
+    ],
+    "nz": true,
+    "etapI": "podokreg",
+    "kwotaInne": 2,
+    "warstwy": [
+      [
+        "NZ",
+        "B"
+      ],
+      [
+        "A"
+      ],
+      [
+        "OKR"
+      ],
+      [
+        "IV",
+        "III"
+      ]
+    ],
+    "rundyII": [
+      "Ćwierćfinał",
+      "Półfinał",
+      "Finał"
+    ],
+    "dogI": false,
+    "dogIIod": 2,
+    "nazwaEtapuI": "eliminacje w okręgach ŁZPN (Łódź, Piotrków Trybunalski, Sieradz, Skierniewice)",
+    "zmiany": 7,
+    "zrodlo": "Regulamin PP ŁZPN 2026/27 (zał. nr 1 do uchwały XXVI/38/2026): obowiązkowo III i IV liga oraz okręgowa, A i B po deklaracji, drużyny szkolne/niezrzeszone (§3, §10); remis → karne, w finale dogrywka 2×15 (§4, §15); 7 wymian (§17). Struktura rund (eliminacje okręgowe I–III runda, 1/8, 1/4, 1/2 → etap wojewódzki) wg terminarzy regiowyniki.pl 2026/27; liczba drużyn z okręgu do etapu wojewódzkiego (2) — przyjęta z terminarza (okręgi kończą na półfinałach)."
+  },
+  "gwara": [
+    "„Łódzkie gra na trzy zmiany, jak dawniej w przędzalni!”",
+    "„Ale żeście pograli, aż miło!”"
   ]
 }

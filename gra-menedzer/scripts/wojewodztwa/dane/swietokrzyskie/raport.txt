@@ -18,21 +18,21 @@ RAPORT GENERATORA — świętokrzyskie (sezon 2026/2027)
 3. KOMPLETNOŚĆ (106 klubów)
    miejscowość                   106/106  (100%)
    współrzędne miejscowości      106/106  (100%)
-   stadion (nazwa)                95/106  (89%)
-   adres obiektu                  95/106  (89%)
-   pojemność                      20/106  (18%)
-   wymiary boiska                 95/106  (89%)
-   rok założenia                  33/106  (31%)
+   stadion (nazwa)               101/106  (95%)
+   adres obiektu                 101/106  (95%)
+   pojemność                      58/106  (54%)
+   wymiary boiska                 11/106  (10%)
+   rok założenia                  36/106  (33%)
    artykuł Wikipedii              22/106  (20%)
-   barwy (Wikipedia)              35/106  (33%)
-   barwy z herbu                  68/106  (64%)
+   barwy (Wikipedia)              38/106  (35%)
+   barwy z herbu                  65/106  (61%)
    komplety strojów               10/106  (9%)
    przydomek                       8/106  (7%)
-   herb                          102/106  (96%)
+   herb                          103/106  (97%)
    BEZ miejscowości: —
    bez współrzędnych: —
-   bez herbu: ['Hubal Linów', 'Olimpia Pogoń Staszów', 'Płomień Oleszno', 'Sparta Koniemłoty']
-   bez stadionu w protokołach: ['Czarni II Połaniec', 'Hubal Linów', 'Instal Michałów', 'KSZO III Ostrowiec Świętokrzyski', 'Korona III Kielce', 'Lechia II Strawczyn', 'Neptun II Końskie', 'Olimpia Pogoń Staszów', 'Płomień Oleszno', 'Sparta Koniemłoty', 'Wicher II Miedziana Góra']
+   bez herbu: ['Hubal Linów', 'Płomień Oleszno', 'Sparta Koniemłoty']
+   bez stadionu w protokołach: ['Hubal Linów', 'Instal Michałów', 'Lechia II Strawczyn', 'Płomień Oleszno', 'Sparta Koniemłoty']
 
 4. ŚCIEŻKI KARIERY (3)
    Świętokrzyskie — Kielce I                     IV liga świętokrzyska → Klasa okręgowa — świętokrzyska → Klasa A — świętokrzyska (Kielce I) → Klasa B — świętokrzyska (Kielce I)
@@ -47,5 +47,17 @@ RAPORT GENERATORA — świętokrzyskie (sezon 2026/2027)
    BRAK: 90minut.pl — brak połączenia z sieci generatora (nieużyte).
 
 6. STADIONY 3D (OSM, scripts/stadiony): 60/106 klubów z prawdziwym otoczeniem
+
+7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
+   pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski | świętokrzysk
+   herb                      99%   100%   100%   100%    99%   100%   100%   100%   100%    99%  |   97%
+   rok założenia             58%    83%    79%    91%    58%    81%    68%    76%    90%    65%  |   33%
+   pojemność                 99%    75%    99%    76%    47%    97%    74%    95%    99%    77%  |   54%
+   barwy                     46%    86%    65%    98%    54%    71%    81%    73%    91%    58%  |   97%
+   stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%  |    9%
+   przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%  |    7%
+   kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    11%    17%    10%     6%  |    7%
+   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    58%    72%    79%    86%  |   47%
+   (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544; nowe 106)
 
 BŁĘDY KRYTYCZNE: 0

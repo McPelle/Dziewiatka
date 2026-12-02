@@ -24,7 +24,7 @@
     "dop": "Mazowieckiego ZPN",
     "skrot": "MZPN Warszawa",
     "przymiotnik": "Mazowiecka",
-    "pucharKrotki": "Puchar Polski na szczeblu Mazowieckiego ZPN",
+    "pucharKrotki": "DONGFENG Mazowiecki Puchar Polski",
     "okregi": [
       "Warszawa",
       "Ciechanów",
@@ -52,9 +52,9 @@
       "A": 7,
       "B": 7
     },
-    "dogrywkaPuchar": "final",
+    "dogrywkaPuchar": "nigdy",
     "dogrywkaBaraz": false,
-    "zrodlo": "Regulamin Rozgrywek Mazowieckiego ZPN 2026/27: § 8 (młodzieżowcy obywatele polscy, rocznik 2006+: IV liga 2, V liga 1, ligi okręgowe 1, klasy A/B 0), § 7 (3 zawodników spoza UE na boisku — uchw. PZPN XI/200), § 21 ust. 8–9 (7 wymian w IV/V lidze, LO, A i B; klasa B Delegatury Płock — zmiany powrotne). Dogrywki w pucharze/barażach — regulamin PP nie analizowany (przyjęto)."
+    "zrodlo": "Regulamin Rozgrywek Mazowieckiego ZPN 2026/27: § 8 (młodzieżowcy obywatele polscy, rocznik 2006+: IV liga 2, V liga 1, ligi okręgowe 1, klasy A/B 0), § 7 (3 zawodników spoza UE na boisku — uchw. PZPN XI/200), § 21 ust. 8–9 (7 wymian w IV/V lidze, LO, A i B; klasa B Delegatury Płock — zmiany powrotne). Puchar: Regulamin PP na szczeblu MZPN 2026/27 (zał. nr 9 do RR) § 3 — na każdym etapie przy remisie od razu karne, § 8 — 7 wymian, bez obowiązku młodzieżowca."
   },
   "reguly": {
     "IV>V": {
@@ -138,7 +138,69 @@
     "mleczarnia",
     "firma budowlana"
   ],
-  "braki": [
-    "Regulamin PP Mazowieckiego ZPN 2026/27 — nie analizowany: struktura pucharu z regiowyniki.pl (etap OZPN → etap wojewódzki)."
+  "braki": [],
+  "nazwyOficjalne": {
+    "IV": "Decathlon IV Liga Mazowiecka",
+    "V": "Decathlon V Liga Mazowiecka, gr. {nr}",
+    "OKR": "KEEZA Liga Okręgowa — {et}",
+    "A": "KEEZA A Klasa — {et}",
+    "B": "KEEZA B Klasa — {et}"
+  },
+  "nazwyOficjalneZrodlo": "mzpn.pl: „Ruszyły Decathlon IV i V Liga Mazowiecka” (11.08.2026), „Pogoń Słupia … Płockiej KEEZA A Klasy” (31.08.2026), „Keeza z nowym logo … sponsor tytularny lig okręgowych oraz Keeza Klasy A i B” (26.03.2026)",
+  "pp": {
+    "obow": [
+      "III",
+      "IV",
+      "V"
+    ],
+    "dobr": [
+      "OKR",
+      "A",
+      "B"
+    ],
+    "nz": true,
+    "etapI": "podokreg",
+    "kwotaInne": 1,
+    "warstwy": [
+      [
+        "NZ",
+        "B"
+      ],
+      [
+        "A"
+      ],
+      [
+        "OKR"
+      ],
+      [
+        "V"
+      ],
+      [
+        "IV"
+      ]
+    ],
+    "wejscieII": [
+      "III"
+    ],
+    "rundyII": [
+      "1/8 finału",
+      "Ćwierćfinał",
+      "Półfinał",
+      "Finał"
+    ],
+    "dogI": false,
+    "dogIIod": 99,
+    "nazwaEtapuI": "DONGFENG Okręgowy Puchar Polski (Warszawa i delegatury Ciechanów-Ostrołęka, Płock, Radom, Siedlce)",
+    "zmiany": 7,
+    "zrodlo": "Regulamin rozgrywek o Puchar Polski na szczeblu MZPN 2026/27 (zał. nr 9 do RR MZPN, 25.06.2026): obowiązkowo III, IV i V liga, reszta i niezrzeszeni dobrowolnie; etap I w delegaturach i Warszawie (do 16.11.2026; IV liga wchodzi w V rundzie — mzpn.pl 12.09.2026), etap II: III liga + 5 zwycięzców etapów okręgowych; zawsze od razu karne (§3), 7 wymian (§8); niższa klasa gospodarzem (§10). Komunikat mzpn.pl z 11.11.2026 wymienia także IV ligę w etapie wojewódzkim — przyjęto regulamin."
+  },
+  "zmianyPuchar": {
+    "limit": 7,
+    "dogr": 0,
+    "zrodlo": "Regulamin PP MZPN 2026/27 § 8 — 7 wymian bez powrotów"
+  },
+  "gwara": [
+    "„Mazowsze gra do ostatniego gwizdka!”",
+    "„Ale się działo, panie, jak za dawnych lat!”"
   ]
 }

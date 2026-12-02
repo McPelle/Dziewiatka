@@ -678,5 +678,853 @@
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat grójecki",
   "niejednoznaczne": false
+ },
+ "507": {
+  "miasto": "Iłża",
+  "lat": 51.1624,
+  "lon": 21.2373,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "569": {
+  "miasto": "Przytyk",
+  "lat": 51.4669,
+  "lon": 20.9056,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "6613": {
+  "miasto": "Stromiec",
+  "lat": 51.6465,
+  "lon": 21.091,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat białobrzeski",
+  "niejednoznaczne": false
+ },
+ "728": {
+  "miasto": "Radom",
+  "lat": 51.4023,
+  "lon": 21.1542,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "Radom",
+  "niejednoznaczne": false
+ },
+ "581": {
+  "miasto": "Kazanów",
+  "lat": 51.2749,
+  "lon": 21.4684,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zwoleński",
+  "niejednoznaczne": false
+ },
+ "582": {
+  "miasto": "Tczów",
+  "lat": 51.3257,
+  "lon": 21.4465,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zwoleński",
+  "niejednoznaczne": false
+ },
+ "381": {
+  "miasto": "Wierzbica",
+  "lat": 51.2493,
+  "lon": 21.0792,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": true
+ },
+ "6210": {
+  "miasto": "Radom",
+  "lat": 51.4023,
+  "lon": 21.1542,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "Radom",
+  "niejednoznaczne": false
+ },
+ "579": {
+  "miasto": "Orońsko",
+  "lat": 51.3134,
+  "lon": 20.9902,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szydłowiecki",
+  "niejednoznaczne": false
+ },
+ "700": {
+  "miasto": "Sucha",
+  "lat": 51.422,
+  "lon": 21.5091,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": true
+ },
+ "4300": {
+  "miasto": "Jedlnia",
+  "lat": 51.4639,
+  "lon": 21.3614,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": true
+ },
+ "692": {
+  "miasto": "Mińsk Mazowiecki",
+  "lat": 52.1812,
+  "lon": 21.5587,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": false
+ },
+ "685": {
+  "miasto": "Mrozy",
+  "lat": 52.1656,
+  "lon": 21.8002,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": true
+ },
+ "595": {
+  "miasto": "Sobolew",
+  "lat": 51.7419,
+  "lon": 21.6683,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat garwoliński",
+  "niejednoznaczne": true
+ },
+ "584": {
+  "miasto": "Skórzec",
+  "lat": 52.107,
+  "lon": 22.13,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat siedlecki",
+  "niejednoznaczne": false
+ },
+ "684": {
+  "miasto": "Siennica",
+  "lat": 52.0916,
+  "lon": 21.6194,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": true
+ },
+ "598": {
+  "miasto": "Unin",
+  "lat": 51.908,
+  "lon": 21.6952,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat garwoliński",
+  "niejednoznaczne": true
+ },
+ "693": {
+  "miasto": "Gołąbek",
+  "lat": 52.0919,
+  "lon": 22.1886,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat siedlecki",
+  "niejednoznaczne": false
+ },
+ "4316": {
+  "miasto": "Małkinia",
+  "lat": 52.6932,
+  "lon": 22.0351,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "592": {
+  "miasto": "Kałuszyn",
+  "lat": 52.2088,
+  "lon": 21.8119,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": true
+ },
+ "589": {
+  "miasto": "Miastków Kościelny",
+  "lat": 51.884,
+  "lon": 21.8235,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat garwoliński",
+  "niejednoznaczne": false
+ },
+ "594": {
+  "miasto": "Żelechów",
+  "lat": 51.8097,
+  "lon": 21.8955,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat garwoliński",
+  "niejednoznaczne": true
+ },
+ "7780": {
+  "miasto": "Sokołów Podlaski",
+  "lat": 52.4082,
+  "lon": 22.2526,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sokołowski",
+  "niejednoznaczne": false
+ },
+ "802": {
+  "miasto": "Żeliszew",
+  "lat": 52.1384,
+  "lon": 22.0073,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat siedlecki",
+  "niejednoznaczne": false
+ },
+ "7566": {
+  "miasto": "Łosice",
+  "lat": 52.2115,
+  "lon": 22.7173,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat łosicki",
+  "niejednoznaczne": false
+ },
+ "691": {
+  "miasto": "Ruda",
+  "lat": 51.9789,
+  "lon": 20.8708,
+  "zrodlo": "obiekt",
+  "powiat": "powiat piaseczyński",
+  "niejednoznaczne": true
+ },
+ "499": {
+  "miasto": "Węgrów",
+  "lat": 52.3989,
+  "lon": 22.0174,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat węgrowski",
+  "niejednoznaczne": false
+ },
+ "606": {
+  "miasto": "Radzymin",
+  "lat": 52.4176,
+  "lon": 21.1808,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wołomiński",
+  "niejednoznaczne": true
+ },
+ "665": {
+  "miasto": "Wiązowna",
+  "lat": 52.1712,
+  "lon": 21.304,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat otwocki",
+  "niejednoznaczne": false
+ },
+ "8024": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "7303": {
+  "miasto": "Zielonka",
+  "lat": 52.3108,
+  "lon": 21.1523,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wołomiński",
+  "niejednoznaczne": true
+ },
+ "6178": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9650": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "614": {
+  "miasto": "Legionowo",
+  "lat": 52.3952,
+  "lon": 20.9308,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat legionowski",
+  "niejednoznaczne": false
+ },
+ "661": {
+  "miasto": "Sulejówek",
+  "lat": 52.2434,
+  "lon": 21.2777,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": false
+ },
+ "603": {
+  "miasto": "Ząbki",
+  "lat": 52.2935,
+  "lon": 21.1157,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wołomiński",
+  "niejednoznaczne": false
+ },
+ "675": {
+  "miasto": "Nowy Dwór Mazowiecki",
+  "lat": 52.4307,
+  "lon": 20.7155,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat nowodworski",
+  "niejednoznaczne": false
+ },
+ "1500": {
+  "miasto": "Halinów",
+  "lat": 52.2259,
+  "lon": 21.353,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat miński",
+  "niejednoznaczne": true
+ },
+ "615": {
+  "miasto": "Wesoła",
+  "lat": 52.2518,
+  "lon": 21.2293,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "607": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "7783": {
+  "miasto": "Nieporęt",
+  "lat": 52.4233,
+  "lon": 21.0355,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat legionowski",
+  "niejednoznaczne": false
+ },
+ "4270": {
+  "miasto": "Białołęka",
+  "lat": 52.3316,
+  "lon": 21.0206,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6245": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "8075": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "508": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "386": {
+  "miasto": "Piastów",
+  "lat": 52.1813,
+  "lon": 20.8416,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pruszkowski",
+  "niejednoznaczne": true
+ },
+ "628": {
+  "miasto": "Chylice",
+  "lat": 52.0785,
+  "lon": 21.0636,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat piaseczyński",
+  "niejednoznaczne": true
+ },
+ "624": {
+  "miasto": "Teresin",
+  "lat": 52.1989,
+  "lon": 20.4168,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sochaczewski",
+  "niejednoznaczne": true
+ },
+ "551": {
+  "miasto": "Leszno",
+  "lat": 52.2579,
+  "lon": 20.5914,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat warszawski zachodni",
+  "niejednoznaczne": true
+ },
+ "632": {
+  "miasto": "Nowa Sucha",
+  "lat": 52.1537,
+  "lon": 20.181,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sochaczewski",
+  "niejednoznaczne": true
+ },
+ "647": {
+  "miasto": "Żabieniec",
+  "lat": 52.0567,
+  "lon": 21.044,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat piaseczyński",
+  "niejednoznaczne": true
+ },
+ "825": {
+  "miasto": "Kampinos",
+  "lat": 52.2701,
+  "lon": 20.4617,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat warszawski zachodni",
+  "niejednoznaczne": true
+ },
+ "7561": {
+  "miasto": "Podolszyn",
+  "lat": 52.116,
+  "lon": 20.9416,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat piaseczyński",
+  "niejednoznaczne": false
+ },
+ "4275": {
+  "miasto": "Obory",
+  "lat": 52.3528,
+  "lon": 20.0751,
+  "zrodlo": "obiekt",
+  "powiat": "powiat sochaczewski",
+  "niejednoznaczne": true
+ },
+ "636": {
+  "miasto": "Grodzisk Mazowiecki",
+  "lat": 52.1066,
+  "lon": 20.6313,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grodziski",
+  "niejednoznaczne": false
+ },
+ "658": {
+  "miasto": "Góra Kalwaria",
+  "lat": 51.9844,
+  "lon": 21.214,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat piaseczyński",
+  "niejednoznaczne": false
+ },
+ "656": {
+  "miasto": "Baniocha",
+  "lat": 52.0217,
+  "lon": 21.1302,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat piaseczyński",
+  "niejednoznaczne": false
+ },
+ "6171": {
+  "miasto": "Warszawa",
+  "lat": 52.232,
+  "lon": 21.0067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "7560": {
+  "miasto": "Wilanów",
+  "lat": 52.1531,
+  "lon": 21.1104,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "547": {
+  "miasto": "Nowe Miasto",
+  "lat": 52.6563,
+  "lon": 20.6307,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płoński",
+  "niejednoznaczne": true
+ },
+ "9103": {
+  "miasto": "Maków Mazowiecki",
+  "lat": 52.8657,
+  "lon": 21.1012,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat makowski",
+  "niejednoznaczne": false
+ },
+ "540": {
+  "miasto": "Bieżuń",
+  "lat": 52.9618,
+  "lon": 19.89,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat żuromiński",
+  "niejednoznaczne": false
+ },
+ "770": {
+  "miasto": "Goworowo",
+  "lat": 52.432,
+  "lon": 20.4198,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płoński",
+  "niejednoznaczne": true
+ },
+ "7779": {
+  "miasto": "Cieksyn",
+  "lat": 52.5743,
+  "lon": 20.6678,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat nowodworski",
+  "niejednoznaczne": false
+ },
+ "743": {
+  "miasto": "Sochocin",
+  "lat": 52.6899,
+  "lon": 20.4708,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płoński",
+  "niejednoznaczne": false
+ },
+ "8896": {
+  "miasto": "Przasnysz",
+  "lat": 53.019,
+  "lon": 20.8804,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przasnyski",
+  "niejednoznaczne": false
+ },
+ "765": {
+  "miasto": "Myszyniec",
+  "lat": 53.3832,
+  "lon": 21.3421,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrołęcki",
+  "niejednoznaczne": true
+ },
+ "766": {
+  "miasto": "Krasnosielc",
+  "lat": 53.0336,
+  "lon": 21.1575,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat makowski",
+  "niejednoznaczne": true
+ },
+ "6869": {
+  "miasto": "Nasielsk",
+  "lat": 52.5868,
+  "lon": 20.813,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat nowodworski",
+  "niejednoznaczne": false
+ },
+ "6485": {
+  "miasto": "Radzanów",
+  "lat": 52.9431,
+  "lon": 20.0926,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat mławski",
+  "niejednoznaczne": true
+ },
+ "6873": {
+  "miasto": "Długosiodło",
+  "lat": 52.7596,
+  "lon": 21.5929,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat wyszkowski",
+  "niejednoznaczne": false
+ },
+ "546": {
+  "miasto": "Krasne",
+  "lat": 52.9225,
+  "lon": 20.9669,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przasnyski",
+  "niejednoznaczne": true
+ },
+ "8299": {
+  "miasto": "Płońsk",
+  "lat": 52.6227,
+  "lon": 20.3705,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płoński",
+  "niejednoznaczne": false
+ },
+ "6262": {
+  "miasto": "Sochaczew",
+  "lat": 52.2297,
+  "lon": 20.2379,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sochaczewski",
+  "niejednoznaczne": true
+ },
+ "559": {
+  "miasto": "Staroźreby",
+  "lat": 52.6322,
+  "lon": 19.9876,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": true
+ },
+ "554": {
+  "miasto": "Drobin",
+  "lat": 52.7378,
+  "lon": 19.9893,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "497": {
+  "miasto": "Raciąż",
+  "lat": 52.7811,
+  "lon": 20.1181,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płoński",
+  "niejednoznaczne": false
+ },
+ "4310": {
+  "miasto": "Główina",
+  "lat": 52.6379,
+  "lon": 19.4067,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "8897": {
+  "miasto": "Płock",
+  "lat": 52.5465,
+  "lon": 19.7009,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "735": {
+  "miasto": "Szczawin Kościelny",
+  "lat": 52.37,
+  "lon": 19.6118,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat gostyniński",
+  "niejednoznaczne": false
+ },
+ "783": {
+  "miasto": "Lucień",
+  "lat": 52.4895,
+  "lon": 19.4762,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat gostyniński",
+  "niejednoznaczne": false
+ },
+ "4302": {
+  "miasto": "Góra",
+  "lat": 52.6418,
+  "lon": 20.095,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "562": {
+  "miasto": "Mała Wieś",
+  "lat": 52.8034,
+  "lon": 20.0158,
+  "zrodlo": "obiekt",
+  "powiat": "powiat płoński",
+  "niejednoznaczne": true
+ },
+ "567": {
+  "miasto": "Słupia",
+  "lat": 52.76,
+  "lon": 19.8549,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sierpecki",
+  "niejednoznaczne": true
+ },
+ "560": {
+  "miasto": "Czermno",
+  "lat": 52.3991,
+  "lon": 19.7975,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat płocki",
+  "niejednoznaczne": false
+ },
+ "722": {
+  "miasto": "Gózd",
+  "lat": 52.0621,
+  "lon": 21.4367,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat otwocki",
+  "niejednoznaczne": true
+ },
+ "574": {
+  "miasto": "Sienno",
+  "lat": 51.085,
+  "lon": 21.4735,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat lipski",
+  "niejednoznaczne": false
+ },
+ "583": {
+  "miasto": "Skaryszew",
+  "lat": 51.3106,
+  "lon": 21.2524,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "716": {
+  "miasto": "Jastrzębia",
+  "lat": 51.7005,
+  "lon": 20.7607,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grójecki",
+  "niejednoznaczne": true
+ },
+ "4308": {
+  "miasto": "Magnuszew",
+  "lat": 51.7624,
+  "lon": 21.3828,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kozienicki",
+  "niejednoznaczne": true
+ },
+ "4301": {
+  "miasto": "Łaziska",
+  "lat": 52.3332,
+  "lon": 20.0875,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sochaczewski",
+  "niejednoznaczne": true
+ },
+ "577": {
+  "miasto": "Głowaczów",
+  "lat": 51.6232,
+  "lon": 21.3177,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kozienicki",
+  "niejednoznaczne": false
+ },
+ "8013": {
+  "miasto": "Tczów",
+  "lat": 51.3257,
+  "lon": 21.4465,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zwoleński",
+  "niejednoznaczne": false
+ },
+ "576": {
+  "miasto": "Zwoleń",
+  "lat": 51.3565,
+  "lon": 21.5845,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zwoleński",
+  "niejednoznaczne": true
+ },
+ "6250": {
+  "miasto": "Pionki",
+  "lat": 51.473,
+  "lon": 21.4438,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "720": {
+  "miasto": "Chomentów",
+  "lat": 51.2865,
+  "lon": 21.1828,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "718": {
+  "miasto": "Jastrząb",
+  "lat": 51.2468,
+  "lon": 20.9469,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat szydłowiecki",
+  "niejednoznaczne": true
+ },
+ "714": {
+  "miasto": "Maków",
+  "lat": 52.8657,
+  "lon": 21.1012,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat makowski",
+  "niejednoznaczne": true
+ },
+ "4309": {
+  "miasto": "Stanisławice",
+  "lat": 51.5726,
+  "lon": 21.4764,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kozienicki",
+  "niejednoznaczne": false
+ },
+ "575": {
+  "miasto": "Nowe Miasto nad Pilicą",
+  "lat": 51.6167,
+  "lon": 20.5796,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat grójecki",
+  "niejednoznaczne": false
+ },
+ "703": {
+  "miasto": "Gielniów",
+  "lat": 51.3997,
+  "lon": 20.4762,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przysuski",
+  "niejednoznaczne": false
+ },
+ "4297": {
+  "miasto": "Wyśmierzyce",
+  "lat": 51.6251,
+  "lon": 20.8119,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat białobrzeski",
+  "niejednoznaczne": false
+ },
+ "705": {
+  "miasto": "Taczów",
+  "lat": 51.4526,
+  "lon": 21.031,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "8352": {
+  "miasto": "Promna",
+  "lat": 51.6806,
+  "lon": 20.9604,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat białobrzeski",
+  "niejednoznaczne": false
+ },
+ "706": {
+  "miasto": "Wolanów",
+  "lat": 51.3796,
+  "lon": 20.9757,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat radomski",
+  "niejednoznaczne": false
+ },
+ "6612": {
+  "miasto": "Odrzywół",
+  "lat": 51.5193,
+  "lon": 20.5558,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przysuski",
+  "niejednoznaczne": true
  }
 }
