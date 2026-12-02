@@ -31,6 +31,12 @@ export interface MetaKroniki {
   centralne: Record<string, 0 | 1>;      // id klubu → czy szczebel centralny (ustalone przy pierwszym zobaczeniu)
   ps: Record<string, number>;            // id klubu → poziom na starcie gry (symulacja wsteczna)
   uzyte: number[];                       // hasze użytych nagłówków (unikalność)
+  sez: Record<string, number[][]>;       // id klubu → zakończone sezony w grze: [sezon, poziom, miejsce, drużyn, wynik 0=utrz. 1=awans 2=spadek 3=mistrz]
+  rekW: Record<string, string>;          // id klubu → „a:b|opis” najwyższej wygranej w grze
+  wyn: Record<string, number>;           // nazwa ligi → ile kolejek wyników przetworzono
+  wynSez?: number;                       // sezon, którego dotyczy `wyn`
+  zam?: number;                          // ostatni sezon, którego tabelę końcową zapisano
+  sezOst?: number;                       // ostatni sezon, dla którego wygenerowano wpisy „na start sezonu”
 }
 
 export interface StanKronikiSwiata { wersja: 1; ziarno: number; startSezon: number; wpisy: WpisKroniki[]; meta: MetaKroniki }
@@ -45,11 +51,11 @@ export function stanSwiata(s: StanGry): StanKronikiSwiata {
     // ziarno: z niezmiennych cech kariery (stare zapisy dostają zawsze to samo), potem zapisane na stałe
     let h = 2166136261;
     for (const c of `${s.sciezka}|${start}|${s.mojKlub}|${s.trenerSeed ?? s.trener}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-    x.kronikaSwiata = { wersja: 1, ziarno: h, startSezon: start, wpisy: [], meta: { jub: {}, rek: {}, ser: {}, lid: {}, poz: {}, tre: {}, roc: {}, centralne: {}, ps: {}, uzyte: [] } };
+    x.kronikaSwiata = { wersja: 1, ziarno: h, startSezon: start, wpisy: [], meta: { jub: {}, rek: {}, ser: {}, lid: {}, poz: {}, tre: {}, roc: {}, centralne: {}, ps: {}, uzyte: [], sez: {}, rekW: {}, wyn: {} } };
     for (const k of Object.values(s.kluby)) x.kronikaSwiata.meta.ps[k.id] = k.poziom;
   }
   const m = x.kronikaSwiata.meta;
-  m.jub ??= {}; m.rek ??= {}; m.ser ??= {}; m.lid ??= {}; m.poz ??= {}; m.tre ??= {}; m.roc ??= {}; m.centralne ??= {}; m.ps ??= {}; m.uzyte ??= [];
+  m.jub ??= {}; m.rek ??= {}; m.ser ??= {}; m.lid ??= {}; m.poz ??= {}; m.tre ??= {}; m.roc ??= {}; m.centralne ??= {}; m.ps ??= {}; m.uzyte ??= []; m.sez ??= {}; m.rekW ??= {}; m.wyn ??= {};
   return x.kronikaSwiata;
 }
 

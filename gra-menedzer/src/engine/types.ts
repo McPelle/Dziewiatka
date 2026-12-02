@@ -130,6 +130,7 @@ export interface Zawodnik {
   nagrody?: WpisNagrody[]; // nagrody indywidualne i medale (engine/nagrody.ts)
   zgranie?: number; // chemia/zgranie z drużyną 0–100 (nowy transfer startuje nisko, rośnie z meczami); brak = zgrany skład (C3)
   pochodzenie?: string; // miasto pochodzenia (wychowankowie akademii — miasto z województwa klubu) (B2)
+  bio?: import("./generatorKarier/typy").KotwicaBio; // kotwica biografii + wydarzenia z życia (engine/generatorKarier)
 }
 
 /** Cechy generowanego awatara (indeksy do palet w Twarz.tsx). */

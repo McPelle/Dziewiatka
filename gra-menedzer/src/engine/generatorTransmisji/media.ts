@@ -35,7 +35,7 @@ const ROLE_E: Record<CharakterE, string[]> = {
 
 function osoba(r: () => number): { imie: string; nazwisko: string } {
   const im = IMIONA[Math.floor(r() * IMIONA.length)];
-  let nz = NAZWISKA[Math.floor(r() * NAZWISKA.length)];
+  const nz = NAZWISKA[Math.floor(r() * NAZWISKA.length)];
   return { imie: im, nazwisko: nz };
 }
 
@@ -86,6 +86,6 @@ export function ekipaMeczu(s: StanGry, domId: string, goscId: string, ziarno: nu
 export function podpisGlosu(ek: Ekipa, kto: "s" | "e"): string {
   const g = kto === "s" ? ek.s : ek.e;
   if (ek.medium === "tekst") return kto === "s" ? "📱 Admin" : "💬 Komentarze";
-  if (ek.medium === "kibic") return kto === "s" ? `📹 ${g.imie}` : `🍺 Szwagier ${g.imie}`;
+  if (ek.medium === "kibic") return kto === "s" ? `📹 ${g.imie}` : `🧢 Szwagier ${g.imie}`;
   return `${kto === "s" ? "🎙" : "🎧"} ${g.nazwisko}`;
 }

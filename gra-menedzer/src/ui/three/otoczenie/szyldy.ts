@@ -9,7 +9,7 @@ const U_KOGO = ["Basi", "Krysi", "Hani", "Gosi", "Ani", "Eli", "Zosi", "Jadzi", 
 const POD = ["Pod Lipą", "Pod Kasztanem", "Na Rogu", "Przy Kościele", "Pod Topolami", "Przy Szkole", "Na Górce", "Za Mostem", "Przy Rynku", "Pod Dębem", "Na Zakręcie", "Przy Stadionie"];
 const NAZWY = ["Jagódka", "Kasztanek", "Wrzos", "Bratek", "Malwa", "Słonecznik", "Kłosek", "Bocian", "Jaskółka", "Wiewiórka", "Sasanka", "Rumianek", "Jarzębina", "Koniczynka", "Stokłosa", "Pszczółka", "Złoty Kłos", "Kolorowy", "Tęcza", "Gosposia", "Swojski", "Smakosz", "Przysmak", "Wygoda", "Pod Ręką"];
 const IMIONA_Z = ["HAL", "KRYS", "EL", "BOŻ", "MAR", "EW", "AN", "JAD", "DOR", "BAR", "GRAŻ", "TER"];
-const IMIONA_M = ["MAR", "TOM", "JAN", "KRZYŚ", "ROM", "STAN", "ZBYCH", "WIT", "PIOTR", "BOG", "LECH", "RYŚ"];
+const IMIONA_M = ["MAR", "TOM", "JAN", "ROM", "STAN", "WIT", "BOG", "LECH", "POL", "PAW", "KAZ", "ZEN"];
 
 function nazwaWlasna(h: number, h2: number): string {
   const f = Math.floor(h * 5);
@@ -18,6 +18,11 @@ function nazwaWlasna(h: number, h2: number): string {
   if (f === 2) { const a = wybierz(IMIONA_Z, h2), b = wybierz(IMIONA_M, (h2 * 7.31) % 1); return `„${a}-${b === a ? "POL" : b}”`; }
   if (f === 3) return `„${wybierz(NAZWY, h2)}”`;
   return h2 < 0.5 ? `„${wybierz(NAZWY, (h2 * 3.7) % 1)}”` : `„u ${wybierz(U_KOGO, (h2 * 5.3) % 1)}”`;
+}
+const ZDROWIE = ["Pod Lipą", "Rodzinna", "Centralna", "Na Rogu", "Przy Rynku", "Zdrowie", "Pod Kasztanem", "Przy Szkole"];
+function nazwaFirmy(h: number, h2: number): string { // budowlany, rolniczy, hurtownia: zbitka imion albo „u X”
+  if (h < 0.7) { const a = wybierz(IMIONA_Z, h2), b = wybierz(IMIONA_M, (h2 * 7.31) % 1); return `„${a}-${b}”`; }
+  return `„u ${wybierz(U_KOGO.slice(14), h2)}”`;
 }
 const TABLICE: [string, string][] = [["#1f6b35", "#ffffff"], ["#c8202a", "#ffffff"], ["#f2c230", "#1a1a1a"], ["#ffffff", "#c8202a"], ["#1d4f94", "#ffffff"], ["#ffffff", "#1f6b35"], ["#2a2a2a", "#f2c230"], ["#e8641e", "#ffffff"]];
 
@@ -28,7 +33,7 @@ export function szyld(ziarno: number, opcje: { rodzaj?: RodzajSklepu; wies?: boo
     ? [["spozywczy", 6], ["delikatesy", 2], ["przemyslowy", 1.2], ["rolniczy", 1], ["budowlany", 0.6], ["bar", 0.6], ["monopolowy", 0.5], ["fryzjer", 0.4]]
     : [["spozywczy", 4], ["delikatesy", 3], ["piekarnia", 1.2], ["miesny", 1], ["apteka", 1], ["kwiaciarnia", 0.7], ["fryzjer", 0.9], ["bar", 1], ["warzywa", 0.8], ["monopolowy", 0.8], ["budowlany", 0.4]], h(1));
   const [tlo, kolor] = rodzaj === "apteka" ? ["#ffffff", "#1f7a3a"] as [string, string] : wybierz(TABLICE, h(2));
-  const wl = nazwaWlasna(h(3), h(4));
+  const wl = rodzaj === "budowlany" || rodzaj === "rolniczy" || rodzaj === "hurtownia" ? nazwaFirmy(h(3), h(4)) : rodzaj === "apteka" ? `„${wybierz(ZDROWIE, h(4))}”` : nazwaWlasna(h(3), h(4));
   let tekst: string, pod: string | undefined;
   switch (rodzaj) {
     case "spozywczy": tekst = wazony([["SKLEP SPOŻYWCZY", 3], ["SPOŻYWCZY", 2], ["ARTYKUŁY SPOŻYWCZE", 1], ["MINI MARKET", 1.5], ["SKLEP", 1]] as const, h(5)); pod = wl; break;

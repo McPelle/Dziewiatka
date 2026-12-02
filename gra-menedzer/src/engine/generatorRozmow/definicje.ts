@@ -11,6 +11,7 @@ export interface Ctx {
   /** generator wypowiedzi rozmówcy (mówi NPC do trenera) */ gN: Generator;
   /** generator wypowiedzi trenera (mówi trener do NPC) */ gT: Generator;
   publicznie: boolean;
+  /** cele rozmowy wyliczone z kontekstu (np. id zawodnika, o którym mówi asystent) */ cel: Record<string, string>;
 }
 export interface DefOpcji {
   id: string; ton: TonOdp; t: readonly string[]; sk: Skutki; akcja?: string; uwaga?: string;
