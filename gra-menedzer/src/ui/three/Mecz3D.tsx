@@ -323,15 +323,18 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       p.g.position.set(x, 0, z); p.g.rotation.y = Math.PI; scena.add(p.g); policja.push({ p, baza: new THREE.Vector3(x, 0, z) });
     }
     // B45: dalekie postacie służb jako uproszczona sylwetka (1 siatka z kolorami wierzchołków zamiast ~10 siatek ze szkieletem)
-    const sylwetki: { p: Postac; s: THREE.Mesh }[] = [];
+    const sylwetki: { p: Postac; s: THREE.Mesh; d: number }[] = [];
     const matSylw = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const sylwetka = (p: Postac, gora: string, dol: string) => {
-      const czesci: [THREE.BufferGeometry, string][] = [[new THREE.CylinderGeometry(0.2, 0.17, 0.62, 7).translate(0, 1.2, 0), gora], [new THREE.CylinderGeometry(0.16, 0.12, 0.86, 7).translate(0, 0.45, 0), dol], [new THREE.SphereGeometry(0.12, 7, 5).translate(0, 1.65, 0), "#c99a78"]];
+    // d — odległość od kamery (m), od której postać rysowana jest jako sylwetka (mnożnik jakości w pętli)
+    const sylwetka = (p: Postac, gora: string, dol: string, nogi?: string, d = 52) => {
+      const czesci: [THREE.BufferGeometry, string][] = nogi
+        ? [[new THREE.CylinderGeometry(0.2, 0.17, 0.62, 7).translate(0, 1.2, 0), gora], [new THREE.CylinderGeometry(0.17, 0.15, 0.3, 7).translate(0, 0.78, 0), dol], [new THREE.CylinderGeometry(0.15, 0.1, 0.64, 7).translate(0, 0.32, 0), nogi], [new THREE.SphereGeometry(0.12, 7, 5).translate(0, 1.65, 0), "#c99a78"]]
+        : [[new THREE.CylinderGeometry(0.2, 0.17, 0.62, 7).translate(0, 1.2, 0), gora], [new THREE.CylinderGeometry(0.16, 0.12, 0.86, 7).translate(0, 0.45, 0), dol], [new THREE.SphereGeometry(0.12, 7, 5).translate(0, 1.65, 0), "#c99a78"]];
       const geos = czesci.map(([g, k]) => { const c = new THREE.Color(k), n = g.getAttribute("position").count, kol = new Float32Array(n * 3); for (let j = 0; j < n; j++) c.toArray(kol, j * 3); g.setAttribute("color", new THREE.BufferAttribute(kol, 3)); return g.toNonIndexed(); });
       const pos: number[] = [], kol: number[] = [], nor: number[] = [];
       for (const g of geos) { pos.push(...(g.getAttribute("position").array as Float32Array)); kol.push(...(g.getAttribute("color").array as Float32Array)); nor.push(...(g.getAttribute("normal").array as Float32Array)); g.dispose(); }
       const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); bg.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-      const sm = new THREE.Mesh(bg, matSylw); sm.visible = false; p.g.add(sm); sylwetki.push({ p, s: sm });
+      const sm = new THREE.Mesh(bg, matSylw); sm.visible = false; p.g.add(sm); sylwetki.push({ p, s: sm, d });
     };
     stewardzi.forEach((x, i) => sylwetka(x.p, i % 2 ? "#ffd400" : "#ff8a00", "#1b1b1b")); policja.forEach((x) => sylwetka(x.p, "#14264a", "#14264a"));
     if (ilePolicji) for (let i = 0; i < Math.min(4, Math.max(1, Math.round(ilePolicji / 4))); i++) { // radiowozy / suki policyjne za trybuną gości
@@ -681,6 +684,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const animowane = new Set<Postac>();
     let skalaAnim = 1;
     const anim = (p: Postac, v: number, dtA: number) => { animowane.add(p); if (p.rig) p.rig.skalaCzasu = skalaAnim; animuj(p, v, p.rig ? dtA : dtA * skalaAnim); };
+    // sylwetki dalekich postaci: zawodnicy (w barwach stroju) od ~95 m, ławka, sztab, fotoreporterzy, chłopcy od piłek od ~45 m
+    for (const [id, p] of postacie) { const sd = strona.get(id); if (!sd || !p.rig) continue; const k = s.zawodnicy[id]?.poz === "BR" ? stroje[sd].br : stroje[sd].pole; sylwetka(p, k.baza, k.dodatek, k.baza, 95); }
+    for (const p of [...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...trenerzy.map((x) => x.t)]) if (p.rig) sylwetka(p, "#2b3038", "#1d2536", "#1d2536", 45);
     const wszystkiePostacie = (): Postac[] => [...postacie.values(), sedzia, ...asystenci, techniczny, fizjo, intruz, ...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...trenerzy.map((x) => x.t), ...stewardzi.map((x) => x.p), ...policja.map((x) => x.p), ...gniazdowi.map((x) => x.p), ...pirotechnicy.map((x) => x.p)];
     const predk = new Map<Postac, number>(), predkV = new Map<Postac, THREE.Vector3>(); // bieżąca prędkość (m/s czasu gry) — przyspieszanie i hamowanie
     const lezyT = new Map<Postac, number>(); // krótkie leżenie po faulu
@@ -1314,7 +1320,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         anim(p, d > 0.2 ? 2.6 : 0, dt); } }
       // B45: dalekie postacie służb — uproszczone sylwetki (co 8. klatkę sprawdzana odległość od kamery)
       if (klatkaNr % 8 === 0) { const prog2 = (ust.lekka ? 38 : 52) ** 2;
-        for (const x of sylwetki) { const dal = x.p.g.visible && x.p.g.position.distanceToSquared(cam.position) > prog2; x.s.visible = dal; if (x.p.rig) x.p.rig.korzen.visible = !dal; } }
+        // mnożnik progu: tryb lekki i niska jakość — wcześniejsze przejście na sylwetki (mniej wywołań rysowania na iPhonie)
+        const mn = (ust.lekka ? 0.75 : 1) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.62); void prog2;
+        for (const x of sylwetki) { const dal = x.p.g.visible && x.p.g.position.distanceToSquared(cam.position) > (x.d * (x.d >= 90 ? Math.max(0.8, mn) : mn)) ** 2 && powtorka <= 0; x.s.visible = dal; if (x.p.rig) x.p.rig.korzen.visible = !dal; } }
       // rezerwowi siedzą na ławce przez cały mecz (także w tunelu, celebracji i powtórce)
       // fotoreporterzy: aparat przy oku, gdy akcja zbliża się do ich bramki; chłopcy od piłek podają piłkę przy aucie; sztab przy ławce
       for (const p of fotografowie) { const sx = Math.sign(p.g.position.x); anim(p, 0, dt); if (Math.sign(pilka.position.x) === sx && Math.abs(pilka.position.x) > 22) { gestZgiety(p, 0, [-0.25, -0.25, 1], [0.35, 0.85, 0.45]); gestZgiety(p, 1, [0.25, -0.3, 1], [-0.3, 0.6, 0.7]); obrocDo(p.g, Math.atan2(pilka.position.x - p.g.position.x, pilka.position.z - p.g.position.z), dt, 2); } }

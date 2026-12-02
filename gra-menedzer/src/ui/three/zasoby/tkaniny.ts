@@ -9,9 +9,9 @@ import { TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, T
 export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
 
 /** Powtórzenia kafla na UV modelu (UV MakeHuman: cały człowiek w kwadracie 0..1, tułów ≈ 0,5 UV ≈ 1 m obwodu). */
-const POWTORZENIA: Record<RodzajTkaniny, number> = { koszulka: 22, spodenki: 26, getry: 30 };
+const POWTORZENIA: Record<RodzajTkaniny, number> = { koszulka: 32, spodenki: 30, getry: 34 };
 /** Siła mapy normalnych (dzianina wyraźniejsza niż gładki poliester spodenek). */
-const SILA: Record<RodzajTkaniny, number> = { koszulka: 0.7, spodenki: 0.45, getry: 0.8 };
+const SILA: Record<RodzajTkaniny, number> = { koszulka: 0.55, spodenki: 0.4, getry: 0.7 };
 const ZRODLA: Record<RodzajTkaniny, [string, string]> = {
   koszulka: [TK_KOSZULKA_N, TK_KOSZULKA_ORM], spodenki: [TK_SPODENKI_N, TK_SPODENKI_ORM], getry: [TK_GETRY_N, TK_GETRY_ORM],
 };

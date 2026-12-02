@@ -73,8 +73,9 @@ def sciagacz(r, zeberka: int, rzad: int, n=N):
 
 def faldy(r, n=128):
     """Fałdy materiału: miękkie, wydłużone poziomo (koszulka marszczy się w pasie i pod pachami)."""
-    h = szum(r, n, 1.5, 9, 1.6, aniz=(0.45, 1.0))
-    h = gladz(h, 1.5)
+    s = szum(r, n, 1.5, 8, 1.5, aniz=(1.0, 0.4))  # struktura wydłużona poziomo
+    h = 1 - np.abs(2 * s - 1) ** 0.8  # grzbiety fałd (szum „grzbietowy”) zamiast plam
+    h = gladz(h * (0.6 + 0.4 * szum(r, n, 1, 3, 1.0)), 1.8)
     return (h - h.mean()) / (h.std() + 1e-6)
 
 
@@ -102,7 +103,7 @@ def generuj():
     r = rng('tkaniny')
     # koszulka: 16 kolumn × 20 rzędów oczek w kaflu, mikroperforacja
     hk, dk = dzianina(r, 16, 20, perforacja=0.33)
-    nk = normalne(hk, 3.2)
+    nk = normalne(hk, 2.6)
     ok = orm(hk, dk, 0.66, 0.92, nadruk(r))
     # spodenki: splot skośny, gładszy poliester
     hs = splot_skosny(r, 64)
