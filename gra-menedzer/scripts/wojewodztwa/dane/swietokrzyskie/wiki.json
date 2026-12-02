@@ -69,6 +69,8 @@
     "paski_kos": "_korona2526a"
    }
   ],
+  "pojemnosc": 3000,
+  "pojemnoscZ": "Korona Kielce (sekcja o stadionie)",
   "artykul": "Korona Kielce"
  },
  "5270": {},
@@ -99,6 +101,8 @@
     "skarpety": "4169E1"
    }
   ],
+  "pojemnosc": 2500,
+  "pojemnoscZ": "Granat Skarżysko-Kamienna (sekcja o stadionie)",
   "artykul": "Granat Skarżysko-Kamienna"
  },
  "5202": {
@@ -140,6 +144,8 @@
  "427": {
   "rokZalozenia": 1948,
   "barwy": "żółto-czarno-zielone",
+  "pojemnosc": 1000,
+  "pojemnoscZ": "Łysica Bodzentyn (sekcja o stadionie)",
   "artykul": "Łysica Bodzentyn"
  },
  "5271": {},

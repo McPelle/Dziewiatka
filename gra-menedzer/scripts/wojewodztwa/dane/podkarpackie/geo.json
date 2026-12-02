@@ -1,0 +1,2780 @@
+{
+ "953": {
+  "miasto": "Dębica",
+  "lat": 50.0515,
+  "lon": 21.4105,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "954": {
+  "miasto": "Ropczyce",
+  "lat": 50.0529,
+  "lon": 21.6116,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6723": {
+  "miasto": "Sanok",
+  "lat": 49.5609,
+  "lon": 22.207,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "972": {
+  "miasto": "Wiązownica",
+  "lat": 50.0749,
+  "lon": 22.7118,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "994": {
+  "miasto": "Strachocina",
+  "lat": 49.6112,
+  "lon": 22.0731,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "1010": {
+  "miasto": "Rzeszów",
+  "lat": 50.0375,
+  "lon": 22.0047,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "299": {
+  "miasto": "Boguchwała",
+  "lat": 49.9807,
+  "lon": 21.9392,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "1019": {
+  "miasto": "Nisko",
+  "lat": 50.5199,
+  "lon": 22.1399,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat niżański",
+  "niejednoznaczne": false
+ },
+ "939": {
+  "miasto": "Sieniawa",
+  "lat": 50.1781,
+  "lon": 22.6102,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "940": {
+  "miasto": "Pilzno",
+  "lat": 49.9786,
+  "lon": 21.2908,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "298": {
+  "miasto": "Jasło",
+  "lat": 49.747,
+  "lon": 21.4743,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9020": {
+  "miasto": "Lubaczów",
+  "lat": 50.1574,
+  "lon": 23.1226,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6114": {
+  "miasto": "Łańcut",
+  "lat": 50.0691,
+  "lon": 22.2321,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "295": {
+  "miasto": "Przemyśl",
+  "lat": 50.0232,
+  "lon": 22.3428,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "956": {
+  "miasto": "Wiśniowa",
+  "lat": 49.8688,
+  "lon": 21.6536,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat strzyżowski",
+  "niejednoznaczne": true
+ },
+ "1002": {
+  "miasto": "Tyczyn",
+  "lat": 49.9638,
+  "lon": 22.0337,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "958": {
+  "miasto": "Radomyśl Wielki",
+  "lat": 50.1964,
+  "lon": 21.2762,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "948": {
+  "miasto": "Leżajsk",
+  "lat": 50.2622,
+  "lon": 22.4189,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1142": {
+  "miasto": "Mielec",
+  "lat": 50.2895,
+  "lon": 21.4229,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "959": {
+  "miasto": "Sędziszów Małopolski",
+  "lat": 50.0716,
+  "lon": 21.7008,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "944": {
+  "miasto": "Kolbuszowa",
+  "lat": 50.2433,
+  "lon": 21.7755,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kolbuszowski",
+  "niejednoznaczne": true
+ },
+ "1045": {
+  "miasto": "Głowaczowa",
+  "lat": 50.0571,
+  "lon": 21.3146,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "955": {
+  "miasto": "Czermin",
+  "lat": 50.3397,
+  "lon": 21.3335,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "961": {
+  "miasto": "Pustków",
+  "lat": 50.1428,
+  "lon": 21.4906,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6087": {
+  "miasto": "Podborze",
+  "lat": 50.2397,
+  "lon": 21.3169,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "8938": {
+  "miasto": "Dębica",
+  "lat": 50.0515,
+  "lon": 21.4105,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1237": {
+  "miasto": "Stara Jastrząbka",
+  "lat": 50.1201,
+  "lon": 21.2428,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1144": {
+  "miasto": "Wadowice Górne",
+  "lat": 50.2621,
+  "lon": 21.2985,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "965": {
+  "miasto": "Brzostek",
+  "lat": 49.8785,
+  "lon": 21.4119,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1039": {
+  "miasto": "Golemki",
+  "lat": 50.0638,
+  "lon": 21.2692,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1213": {
+  "miasto": "Gnojnica",
+  "lat": 50.0393,
+  "lon": 21.6538,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "1040": {
+  "miasto": "Pustków",
+  "lat": 50.1428,
+  "lon": 21.4906,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6153": {
+  "miasto": "Mielec",
+  "lat": 50.2895,
+  "lon": 21.4229,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6073": {
+  "miasto": "Ostrowy Tuszowskie",
+  "lat": 50.3187,
+  "lon": 21.6556,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kolbuszowski",
+  "niejednoznaczne": false
+ },
+ "978": {
+  "miasto": "Przemyśl",
+  "lat": 50.0232,
+  "lon": 22.3428,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "297": {
+  "miasto": "Przeworsk",
+  "lat": 50.0602,
+  "lon": 22.4924,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9048": {
+  "miasto": "Arłamów",
+  "lat": 49.5781,
+  "lon": 22.6674,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat bieszczadzki",
+  "niejednoznaczne": false
+ },
+ "1195": {
+  "miasto": "Gorliczyna",
+  "lat": 50.0896,
+  "lon": 22.4902,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "971": {
+  "miasto": "Kańczuga",
+  "lat": 49.9844,
+  "lon": 22.4132,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1097": {
+  "miasto": "Horyniec",
+  "lat": 50.191,
+  "lon": 23.3626,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": false
+ },
+ "1101": {
+  "miasto": "Lisie Jamy",
+  "lat": 50.1183,
+  "lon": 22.6183,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1050": {
+  "miasto": "Morawsko",
+  "lat": 49.9698,
+  "lon": 22.7026,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "968": {
+  "miasto": "Wólka Pełkińska",
+  "lat": 50.0923,
+  "lon": 22.6062,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1241": {
+  "miasto": "Chłopice",
+  "lat": 49.9484,
+  "lon": 22.6746,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1184": {
+  "miasto": "Urzejowice",
+  "lat": 50.0121,
+  "lon": 22.4629,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "938": {
+  "miasto": "Tuczempy",
+  "lat": 49.981,
+  "lon": 22.7457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1058": {
+  "miasto": "Pawłosiów",
+  "lat": 49.9954,
+  "lon": 22.6455,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1051": {
+  "miasto": "Święte",
+  "lat": 49.9262,
+  "lon": 22.8562,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1324": {
+  "miasto": "Torki",
+  "lat": 49.8314,
+  "lon": 22.9193,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "970": {
+  "miasto": "Pruchnik",
+  "lat": 49.9061,
+  "lon": 22.5161,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "7867": {
+  "miasto": "Sanok",
+  "lat": 49.5609,
+  "lon": 22.207,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1086": {
+  "miasto": "Nienaszów",
+  "lat": 49.6179,
+  "lon": 21.5848,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1068": {
+  "miasto": "Posada Zarszyńska",
+  "lat": 49.577,
+  "lon": 22.0124,
+  "zrodlo": "obiekt",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "945": {
+  "miasto": "Dukla",
+  "lat": 49.5564,
+  "lon": 21.6848,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "984": {
+  "miasto": "Targowiska",
+  "lat": 49.6355,
+  "lon": 21.8234,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "9249": {
+  "miasto": "Sanok",
+  "lat": 49.5609,
+  "lon": 22.207,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "992": {
+  "miasto": "Jedlicze",
+  "lat": 49.7141,
+  "lon": 21.6422,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "6017": {
+  "miasto": "Odrzykoń",
+  "lat": 49.7407,
+  "lon": 21.7408,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "987": {
+  "miasto": "Besko",
+  "lat": 49.5918,
+  "lon": 21.9572,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "9248": {
+  "miasto": "Ustrzyki Dolne",
+  "lat": 49.4302,
+  "lon": 22.5877,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat bieszczadzki",
+  "niejednoznaczne": false
+ },
+ "1087": {
+  "miasto": "Kołaczyce",
+  "lat": 49.8077,
+  "lon": 21.4341,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1281": {
+  "miasto": "Mrukowa",
+  "lat": 49.5911,
+  "lon": 21.4522,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "993": {
+  "miasto": "Rymanów",
+  "lat": 49.5761,
+  "lon": 21.8676,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": true
+ },
+ "1036": {
+  "miasto": "Frysztak",
+  "lat": 49.8394,
+  "lon": 21.6073,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1071": {
+  "miasto": "Brzozów",
+  "lat": 49.695,
+  "lon": 22.0197,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "986": {
+  "miasto": "Iwonicz",
+  "lat": 49.6027,
+  "lon": 21.802,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": true
+ },
+ "1006": {
+  "miasto": "Stobierna",
+  "lat": 50.0299,
+  "lon": 21.4884,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1004": {
+  "miasto": "Rakszawa",
+  "lat": 50.17,
+  "lon": 22.2325,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1014": {
+  "miasto": "Wólka Niedźwiedzka",
+  "lat": 50.2421,
+  "lon": 22.1852,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6102": {
+  "miasto": "Strażów",
+  "lat": 50.068,
+  "lon": 22.1328,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "1208": {
+  "miasto": "Zgłobień",
+  "lat": 50.0117,
+  "lon": 21.8487,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "1159": {
+  "miasto": "Żołynia",
+  "lat": 50.1618,
+  "lon": 22.3075,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1017": {
+  "miasto": "Zaczernie",
+  "lat": 50.0525,
+  "lon": 21.3384,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6161": {
+  "miasto": "Jasionka",
+  "lat": 49.5497,
+  "lon": 21.726,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": true
+ },
+ "1008": {
+  "miasto": "Głogów Małopolski",
+  "lat": 50.1512,
+  "lon": 21.9628,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "1001": {
+  "miasto": "Niechobrz",
+  "lat": 49.9823,
+  "lon": 21.869,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "6106": {
+  "miasto": "Trzebuska",
+  "lat": 50.2087,
+  "lon": 22.0883,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "1007": {
+  "miasto": "Przybyszówka",
+  "lat": 50.0519,
+  "lon": 21.9405,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1011": {
+  "miasto": "Błażowa",
+  "lat": 49.8856,
+  "lon": 22.1008,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": true
+ },
+ "6158": {
+  "miasto": "Trzeboś",
+  "lat": 50.2063,
+  "lon": 22.1465,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1196": {
+  "miasto": "Sokołów Małopolski",
+  "lat": 50.2312,
+  "lon": 22.1189,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "946": {
+  "miasto": "Malawa",
+  "lat": 49.6804,
+  "lon": 22.4087,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1028": {
+  "miasto": "Kamień",
+  "lat": 50.5322,
+  "lon": 22.1814,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "941": {
+  "miasto": "Nowa Dęba",
+  "lat": 50.4135,
+  "lon": 21.7541,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat tarnobrzeski",
+  "niejednoznaczne": false
+ },
+ "1130": {
+  "miasto": "Łowisko",
+  "lat": 50.3027,
+  "lon": 22.1808,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6144": {
+  "miasto": "Stalowa Wola",
+  "lat": 50.5653,
+  "lon": 22.0644,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat stalowowolski",
+  "niejednoznaczne": false
+ },
+ "1023": {
+  "miasto": "Pysznica",
+  "lat": 50.5752,
+  "lon": 22.1234,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat stalowowolski",
+  "niejednoznaczne": false
+ },
+ "300": {
+  "miasto": "Nowa Sarzyna",
+  "lat": 50.3198,
+  "lon": 22.3435,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1018": {
+  "miasto": "Grębów",
+  "lat": 50.5654,
+  "lon": 21.8746,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat tarnobrzeski",
+  "niejednoznaczne": false
+ },
+ "1024": {
+  "miasto": "Zdziary",
+  "lat": 50.5703,
+  "lon": 22.2572,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1127": {
+  "miasto": "Podlesie",
+  "lat": 50.0025,
+  "lon": 21.1856,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1027": {
+  "miasto": "Jeżowe",
+  "lat": 50.3758,
+  "lon": 22.1456,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6143": {
+  "miasto": "Tarnobrzeg",
+  "lat": 50.5729,
+  "lon": 21.6792,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6038": {
+  "miasto": "Wólka Tanewska",
+  "lat": 50.4997,
+  "lon": 22.2628,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1026": {
+  "miasto": "Gorzyce",
+  "lat": 49.6337,
+  "lon": 21.5266,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1117": {
+  "miasto": "Stany",
+  "lat": 50.4379,
+  "lon": 21.9786,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat stalowowolski",
+  "niejednoznaczne": false
+ },
+ "6147": {
+  "miasto": "Lipa",
+  "lat": 49.6978,
+  "lon": 22.3818,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1121": {
+  "miasto": "Kotowa Wola",
+  "lat": 50.6163,
+  "lon": 21.9254,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat stalowowolski",
+  "niejednoznaczne": false
+ },
+ "1143": {
+  "miasto": "Przecław",
+  "lat": 50.1939,
+  "lon": 21.4799,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9253": {
+  "miasto": "Dębica",
+  "lat": 50.0515,
+  "lon": 21.4105,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1216": {
+  "miasto": "Paszczyna",
+  "lat": 50.0874,
+  "lon": 21.5207,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1225": {
+  "miasto": "Nagoszyn",
+  "lat": 50.1347,
+  "lon": 21.4229,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1044": {
+  "miasto": "Ocieka",
+  "lat": 50.1403,
+  "lon": 21.5885,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1037": {
+  "miasto": "Kawęczyn Sędziszowski",
+  "lat": 50.0797,
+  "lon": 21.7345,
+  "zrodlo": "obiekt",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "9961": {
+  "miasto": "Kamionka",
+  "lat": 49.4938,
+  "lon": 21.7745,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "8396": {
+  "miasto": "Pilzno",
+  "lat": 49.9786,
+  "lon": 21.2908,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1047": {
+  "miasto": "Żyraków",
+  "lat": 50.0859,
+  "lon": 21.3948,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1038": {
+  "miasto": "Łopuchowa",
+  "lat": 50.0114,
+  "lon": 21.5452,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "957": {
+  "miasto": "Wielopole Skrzyńskie",
+  "lat": 49.9458,
+  "lon": 21.6142,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1035": {
+  "miasto": "Straszęcin",
+  "lat": 50.0626,
+  "lon": 21.3575,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "966": {
+  "miasto": "Czarna",
+  "lat": 50.0611,
+  "lon": 21.2472,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1218": {
+  "miasto": "Góra Ropczycka",
+  "lat": 50.0532,
+  "lon": 21.6827,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "6024": {
+  "miasto": "Szówsko",
+  "lat": 50.0515,
+  "lon": 22.7131,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "976": {
+  "miasto": "Skołoszów",
+  "lat": 49.9322,
+  "lon": 22.8077,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "8617": {
+  "miasto": "Tuczempy",
+  "lat": 49.981,
+  "lon": 22.7457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "969": {
+  "miasto": "Radymno",
+  "lat": 49.9517,
+  "lon": 22.8183,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1064": {
+  "miasto": "Dobkowice",
+  "lat": 49.9255,
+  "lon": 22.6945,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "6022": {
+  "miasto": "Manasterz (k. Jarosławia)",
+  "lat": null,
+  "lon": null,
+  "zrodlo": "obiekt=nazwa (bez współrzędnych)"
+ },
+ "982": {
+  "miasto": "Laszki",
+  "lat": 50.0216,
+  "lon": 22.9009,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1096": {
+  "miasto": "Piwoda",
+  "lat": 50.0746,
+  "lon": 22.7501,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "974": {
+  "miasto": "Rokietnica",
+  "lat": 49.9001,
+  "lon": 22.6428,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1251": {
+  "miasto": "Surochów",
+  "lat": 50.0194,
+  "lon": 22.7547,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1255": {
+  "miasto": "Nienowice",
+  "lat": 49.9419,
+  "lon": 22.9262,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1257": {
+  "miasto": "TUCHLA",
+  "lat": 50.0186,
+  "lon": 23.0122,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1053": {
+  "miasto": "Łowce",
+  "lat": 49.9407,
+  "lon": 22.7382,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1055": {
+  "miasto": "Ostrów",
+  "lat": 50.0994,
+  "lon": 21.5935,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1181": {
+  "miasto": "Kosienice",
+  "lat": 49.8814,
+  "lon": 22.7005,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1169": {
+  "miasto": "Orły",
+  "lat": 49.8722,
+  "lon": 22.8124,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1170": {
+  "miasto": "Leszno",
+  "lat": 49.8515,
+  "lon": 22.9552,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1172": {
+  "miasto": "Kaszyce",
+  "lat": 49.9059,
+  "lon": 22.7386,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1176": {
+  "miasto": "Olszany",
+  "lat": 49.7399,
+  "lon": 22.6437,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "977": {
+  "miasto": "Stubno",
+  "lat": 49.8997,
+  "lon": 22.9513,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1320": {
+  "miasto": "Nakło",
+  "lat": 49.8737,
+  "lon": 22.9598,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1330": {
+  "miasto": "Ujkowice",
+  "lat": 49.8412,
+  "lon": 22.7233,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1322": {
+  "miasto": "Bolestraszyce",
+  "lat": 49.8114,
+  "lon": 22.8417,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1174": {
+  "miasto": "Wyszatyce",
+  "lat": 49.8337,
+  "lon": 22.8769,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1173": {
+  "miasto": "Medyka",
+  "lat": 49.8058,
+  "lon": 22.9375,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1171": {
+  "miasto": "Dubiecko",
+  "lat": 49.8253,
+  "lon": 22.3916,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "950": {
+  "miasto": "Żurawica",
+  "lat": 49.8237,
+  "lon": 22.7998,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": false
+ },
+ "1187": {
+  "miasto": "Siennów",
+  "lat": 49.9639,
+  "lon": 22.4887,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1188": {
+  "miasto": "Krzeczowice",
+  "lat": 49.9887,
+  "lon": 22.4627,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1339": {
+  "miasto": "Rozbórz",
+  "lat": 50.0549,
+  "lon": 22.5452,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1183": {
+  "miasto": "Gorzyce",
+  "lat": 49.6337,
+  "lon": 21.5266,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1343": {
+  "miasto": "Rożniatów-Kolonia",
+  "lat": 49.5883,
+  "lon": 21.5445,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "975": {
+  "miasto": "Gniewczyna",
+  "lat": 50.1158,
+  "lon": 22.5053,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9108": {
+  "miasto": "Przeworsk",
+  "lat": 50.0602,
+  "lon": 22.4924,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1334": {
+  "miasto": "Jodłówka",
+  "lat": 49.8914,
+  "lon": 22.4651,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "973": {
+  "miasto": "Grzęska",
+  "lat": 50.082,
+  "lon": 22.4559,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1192": {
+  "miasto": "Majdan Sieniawski",
+  "lat": 50.2903,
+  "lon": 22.718,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1336": {
+  "miasto": "Mirocin",
+  "lat": 50.0387,
+  "lon": 22.5634,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8731": {
+  "miasto": "Zarzecze",
+  "lat": 49.6775,
+  "lon": 21.4822,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1341": {
+  "miasto": "Hawłowice",
+  "lat": 49.9288,
+  "lon": 22.5366,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1337": {
+  "miasto": "Łopuszka Wielka",
+  "lat": 49.9325,
+  "lon": 22.3923,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1105": {
+  "miasto": "Wielkie Oczy",
+  "lat": 50.026,
+  "lon": 23.1627,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": false
+ },
+ "980": {
+  "miasto": "Miękisz Nowy",
+  "lat": 50.0394,
+  "lon": 22.9797,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1098": {
+  "miasto": "Basznia Dolna",
+  "lat": 50.1761,
+  "lon": 23.2251,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": false
+ },
+ "1109": {
+  "miasto": "Dachnów",
+  "lat": 50.2067,
+  "lon": 23.109,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1103": {
+  "miasto": "Młodów",
+  "lat": 50.1608,
+  "lon": 23.1541,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": false
+ },
+ "1106": {
+  "miasto": "Krowica",
+  "lat": 50.1066,
+  "lon": 23.2332,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": false
+ },
+ "1099": {
+  "miasto": "Oleszyce",
+  "lat": 50.1682,
+  "lon": 23.0315,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1307": {
+  "miasto": "Antoniki",
+  "lat": 50.1877,
+  "lon": 23.159,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": false
+ },
+ "1310": {
+  "miasto": "Stary Lubliniec",
+  "lat": 50.2911,
+  "lon": 23.0823,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1102": {
+  "miasto": "Narol",
+  "lat": 50.3488,
+  "lon": 23.3274,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": true
+ },
+ "1317": {
+  "miasto": "Wólka Krowicka",
+  "lat": 50.1257,
+  "lon": 23.1914,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat lubaczowski",
+  "niejednoznaczne": false
+ },
+ "1107": {
+  "miasto": "Cieszanów",
+  "lat": 50.2454,
+  "lon": 23.1301,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1306": {
+  "miasto": "Stary Dzików",
+  "lat": 50.2466,
+  "lon": 22.9298,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "991": {
+  "miasto": "Grabówka",
+  "lat": 49.9953,
+  "lon": 21.3664,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1072": {
+  "miasto": "Długie",
+  "lat": 49.6891,
+  "lon": 21.6379,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1275": {
+  "miasto": "Grabownica Starzeńska",
+  "lat": 49.6584,
+  "lon": 22.0776,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "942": {
+  "miasto": "Nowotaniec",
+  "lat": 49.5089,
+  "lon": 22.0302,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "1273": {
+  "miasto": "Małe",
+  "lat": 50.2322,
+  "lon": 21.2411,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1266": {
+  "miasto": "Bezmiechowa",
+  "lat": 49.5032,
+  "lon": 22.3577,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "985": {
+  "miasto": "Pisarowce",
+  "lat": 49.5583,
+  "lon": 22.102,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "1264": {
+  "miasto": "Pakoszówka",
+  "lat": 49.6212,
+  "lon": 22.1069,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "1067": {
+  "miasto": "Lesko",
+  "lat": 49.4689,
+  "lon": 22.3304,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat leski",
+  "niejednoznaczne": false
+ },
+ "1080": {
+  "miasto": "Nowosielce",
+  "lat": 50.0586,
+  "lon": 22.4024,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1069": {
+  "miasto": "Izdebki",
+  "lat": 49.7628,
+  "lon": 22.0947,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "998": {
+  "miasto": "Uherce",
+  "lat": 49.4613,
+  "lon": 22.4043,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat leski",
+  "niejednoznaczne": false
+ },
+ "7196": {
+  "miasto": "Tarnawa",
+  "lat": 49.4736,
+  "lon": 22.2547,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "1077": {
+  "miasto": "Pielnia",
+  "lat": 49.5415,
+  "lon": 22.0579,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "1271": {
+  "miasto": "Niebieszczany",
+  "lat": 49.5071,
+  "lon": 22.1546,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "294": {
+  "miasto": "Krosno",
+  "lat": 49.9086,
+  "lon": 21.615,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1078": {
+  "miasto": "Klimkówka",
+  "lat": 49.581,
+  "lon": 21.8232,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "1305": {
+  "miasto": "Górki",
+  "lat": 50.3688,
+  "lon": 21.28,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6006": {
+  "miasto": "Wzdów",
+  "lat": 49.6397,
+  "lon": 21.9979,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "1070": {
+  "miasto": "Haczów",
+  "lat": 49.6123,
+  "lon": 21.5587,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "999": {
+  "miasto": "Rogi",
+  "lat": 49.6111,
+  "lon": 21.7528,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "1095": {
+  "miasto": "Zręcin",
+  "lat": 49.6686,
+  "lon": 21.6883,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "996": {
+  "miasto": "Korczyna",
+  "lat": 49.7145,
+  "lon": 21.8112,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": true
+ },
+ "1066": {
+  "miasto": "Zmiennica",
+  "lat": 49.678,
+  "lon": 21.9625,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "1297": {
+  "miasto": "Lubatówka",
+  "lat": 49.5835,
+  "lon": 21.7504,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "1292": {
+  "miasto": "Lubatowa",
+  "lat": 49.546,
+  "lon": 21.7595,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "997": {
+  "miasto": "Przysietnica",
+  "lat": 49.7282,
+  "lon": 22.0513,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "990": {
+  "miasto": "Głowienka",
+  "lat": 49.6609,
+  "lon": 21.7518,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "1299": {
+  "miasto": "Domaradz",
+  "lat": 49.7953,
+  "lon": 21.9473,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": true
+ },
+ "6001": {
+  "miasto": "Posada Górna",
+  "lat": 49.5579,
+  "lon": 21.8556,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": true
+ },
+ "1279": {
+  "miasto": "Osobnica",
+  "lat": 49.6998,
+  "lon": 21.4029,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "989": {
+  "miasto": "Skołyszyn",
+  "lat": 49.7521,
+  "lon": 21.3353,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1083": {
+  "miasto": "Lubla",
+  "lat": 49.8069,
+  "lon": 21.5951,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1284": {
+  "miasto": "Łęki Dukielskie",
+  "lat": 49.6051,
+  "lon": 21.6672,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "1092": {
+  "miasto": null,
+  "zrodlo": "brak"
+ },
+ "5986": {
+  "miasto": "Świerzowa",
+  "lat": 49.5476,
+  "lon": 21.4041,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1091": {
+  "miasto": "Jasło",
+  "lat": 49.747,
+  "lon": 21.4743,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1280": {
+  "miasto": "Jasło",
+  "lat": 49.747,
+  "lon": 21.4743,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7391": {
+  "miasto": "Osiek Jasielski",
+  "lat": 49.6354,
+  "lon": 21.4918,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1301": {
+  "miasto": "Krosno",
+  "lat": 49.9086,
+  "lon": 21.615,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1090": {
+  "miasto": "Kopytowa",
+  "lat": 49.6656,
+  "lon": 21.6111,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1082": {
+  "miasto": "Nowy Żmigród",
+  "lat": 49.6039,
+  "lon": 21.5235,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1081": {
+  "miasto": "Bieździedza",
+  "lat": 49.8037,
+  "lon": 21.475,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1205": {
+  "miasto": "Rzeszów",
+  "lat": 50.0375,
+  "lon": 22.0047,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6159": {
+  "miasto": "Nosówka",
+  "lat": 50.0248,
+  "lon": 21.8772,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "6724": {
+  "miasto": "Niebylec",
+  "lat": 49.9072,
+  "lon": 21.6084,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1206": {
+  "miasto": "Budy Głogowskie",
+  "lat": 50.1469,
+  "lon": 21.9115,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "1207": {
+  "miasto": "Czudec",
+  "lat": 49.9464,
+  "lon": 21.8358,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat strzyżowski",
+  "niejednoznaczne": false
+ },
+ "6125": {
+  "miasto": "Budziwój",
+  "lat": 49.9674,
+  "lon": 21.9826,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6160": {
+  "miasto": "Rzeszów",
+  "lat": 50.0375,
+  "lon": 22.0047,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1015": {
+  "miasto": "Trzebownisko",
+  "lat": 50.078,
+  "lon": 22.0365,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "6133": {
+  "miasto": "Wysoka Głogowska",
+  "lat": 50.1574,
+  "lon": 22.0219,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "6121": {
+  "miasto": "Lutoryż",
+  "lat": 49.9666,
+  "lon": 21.9093,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "1201": {
+  "miasto": "Rzeszów",
+  "lat": 50.0375,
+  "lon": 22.0047,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6132": {
+  "miasto": "Trzciana",
+  "lat": 50.3017,
+  "lon": 21.3419,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "943": {
+  "miasto": "Rzeszów",
+  "lat": 50.0375,
+  "lon": 22.0047,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6162": {
+  "miasto": "Pstrągowa",
+  "lat": 49.9352,
+  "lon": 21.76,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat strzyżowski",
+  "niejednoznaczne": false
+ },
+ "951": {
+  "miasto": "Krasne",
+  "lat": 50.2524,
+  "lon": 22.7284,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1005": {
+  "miasto": "Dynów",
+  "lat": 49.8135,
+  "lon": 22.2338,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1153": {
+  "miasto": "Jawornik Polski",
+  "lat": 49.8887,
+  "lon": 22.2837,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1013": {
+  "miasto": "Pogwizdów",
+  "lat": 49.9101,
+  "lon": 21.5465,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1003": {
+  "miasto": "Sonina",
+  "lat": 50.0639,
+  "lon": 22.2693,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8132": {
+  "miasto": "Łańcut",
+  "lat": 50.0691,
+  "lon": 22.2321,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1009": {
+  "miasto": "Dąbrówki",
+  "lat": 50.1165,
+  "lon": 22.2322,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6108": {
+  "miasto": "Stobierna",
+  "lat": 50.0299,
+  "lon": 21.4884,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1152": {
+  "miasto": "Krzemienica",
+  "lat": 50.4235,
+  "lon": 21.4238,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6156": {
+  "miasto": "Markowa",
+  "lat": 50.0245,
+  "lon": 22.3112,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1012": {
+  "miasto": "Grodzisko Dolne",
+  "lat": 50.1638,
+  "lon": 22.4596,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1163": {
+  "miasto": "Nienadówka",
+  "lat": 50.1941,
+  "lon": 22.1044,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat rzeszowski",
+  "niejednoznaczne": false
+ },
+ "6111": {
+  "miasto": "Hyżne",
+  "lat": 49.9185,
+  "lon": 22.1733,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9050": {
+  "miasto": "Pawłokoma",
+  "lat": 49.8118,
+  "lon": 22.2867,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1154": {
+  "miasto": "Handzlówka",
+  "lat": 49.9881,
+  "lon": 22.225,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1139": {
+  "miasto": "Trześń",
+  "lat": 50.334,
+  "lon": 21.4964,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6152": {
+  "miasto": "Chrząstów",
+  "lat": 50.3544,
+  "lon": 21.4042,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6072": {
+  "miasto": "Siedlanka",
+  "lat": 50.2709,
+  "lon": 22.4252,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6091": {
+  "miasto": "Wola Chorzelowska",
+  "lat": 50.3296,
+  "lon": 21.5182,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7862": {
+  "miasto": "Grochowe",
+  "lat": 50.3644,
+  "lon": 21.4931,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6077": {
+  "miasto": "Trześń",
+  "lat": 50.334,
+  "lon": 21.4964,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1149": {
+  "miasto": "Babicha",
+  "lat": 50.3826,
+  "lon": 21.4203,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9052": {
+  "miasto": "Radomyśl Wielki",
+  "lat": 50.1964,
+  "lon": 21.2762,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6075": {
+  "miasto": "Werynia",
+  "lat": 50.2499,
+  "lon": 21.8217,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kolbuszowski",
+  "niejednoznaczne": false
+ },
+ "964": {
+  "miasto": "Wola Mielecka",
+  "lat": 50.2815,
+  "lon": 21.388,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6086": {
+  "miasto": "Dobrynin",
+  "lat": 50.2039,
+  "lon": 21.5395,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6092": {
+  "miasto": "Złotniki",
+  "lat": 50.3156,
+  "lon": 21.4118,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1138": {
+  "miasto": "Cmolas",
+  "lat": 50.2949,
+  "lon": 21.7444,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kolbuszowski",
+  "niejednoznaczne": false
+ },
+ "6097": {
+  "miasto": "Dębiaki",
+  "lat": 50.3449,
+  "lon": 21.5499,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6167": {
+  "miasto": "Wielowieś",
+  "lat": 50.6337,
+  "lon": 21.753,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1118": {
+  "miasto": "Żabno",
+  "lat": 50.1103,
+  "lon": 21.2233,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1110": {
+  "miasto": "Chwałowice",
+  "lat": 50.7659,
+  "lon": 21.8871,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat stalowowolski",
+  "niejednoznaczne": false
+ },
+ "6049": {
+  "miasto": "Trześń",
+  "lat": 50.334,
+  "lon": 21.4964,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1032": {
+  "miasto": "Zarzecze",
+  "lat": 49.6775,
+  "lon": 21.4822,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6048": {
+  "miasto": "Stalowa Wola",
+  "lat": 50.5653,
+  "lon": 22.0644,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat stalowowolski",
+  "niejednoznaczne": false
+ },
+ "6057": {
+  "miasto": "Żupawa",
+  "lat": 50.5814,
+  "lon": 21.7853,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat tarnobrzeski",
+  "niejednoznaczne": false
+ },
+ "1020": {
+  "miasto": "Jastkowice",
+  "lat": 50.6067,
+  "lon": 22.1032,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat stalowowolski",
+  "niejednoznaczne": false
+ },
+ "1030": {
+  "miasto": "Kłyżów",
+  "lat": 50.5474,
+  "lon": 22.1644,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6061": {
+  "miasto": "Zakrzów",
+  "lat": 50.6065,
+  "lon": 21.7064,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6066": {
+  "miasto": "Ocice",
+  "lat": 50.5443,
+  "lon": 21.6812,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1119": {
+  "miasto": "Tarnowska Wola",
+  "lat": 50.4538,
+  "lon": 21.7388,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat tarnobrzeski",
+  "niejednoznaczne": false
+ },
+ "1025": {
+  "miasto": "Skopanie",
+  "lat": 50.4835,
+  "lon": 21.5703,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1113": {
+  "miasto": "Jadachy",
+  "lat": 50.4938,
+  "lon": 21.6791,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat tarnobrzeski",
+  "niejednoznaczne": false
+ },
+ "6028": {
+  "miasto": "Przychojec",
+  "lat": 50.2987,
+  "lon": 22.4011,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9266": {
+  "miasto": "Leżajsk",
+  "lat": 50.2622,
+  "lon": 22.4189,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1129": {
+  "miasto": "Ulanów",
+  "lat": 50.4904,
+  "lon": 22.2626,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6042": {
+  "miasto": "Sójkowa",
+  "lat": 50.3997,
+  "lon": 22.046,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat niżański",
+  "niejednoznaczne": false
+ },
+ "6035": {
+  "miasto": "Hucisko",
+  "lat": 50.2787,
+  "lon": 22.2997,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1137": {
+  "miasto": "Brzyska Wola",
+  "lat": 50.3394,
+  "lon": 22.5647,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1126": {
+  "miasto": "Wola Zarczycka",
+  "lat": 50.2865,
+  "lon": 22.251,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6046": {
+  "miasto": "Bieliny",
+  "lat": 50.4458,
+  "lon": 22.2926,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1124": {
+  "miasto": "Krzeszów",
+  "lat": 50.4028,
+  "lon": 22.3406,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6031": {
+  "miasto": "Giedlarowa",
+  "lat": 50.2265,
+  "lon": 22.4014,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8668": {
+  "miasto": "Groble",
+  "lat": 50.3671,
+  "lon": 22.2189,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1029": {
+  "miasto": "Podwolina",
+  "lat": 50.4935,
+  "lon": 22.1699,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6043": {
+  "miasto": "Hucisko",
+  "lat": 50.2787,
+  "lon": 22.2997,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1016": {
+  "miasto": "Górno",
+  "lat": 50.2819,
+  "lon": 22.1464,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7859": {
+  "miasto": "Sędziszów Małopolski",
+  "lat": 50.0716,
+  "lon": 21.7008,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "1203": {
+  "miasto": "Klęczany",
+  "lat": 50.0742,
+  "lon": 21.7934,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "7387": {
+  "miasto": "Olchowa",
+  "lat": 50.0673,
+  "lon": 22.8108,
+  "zrodlo": "obiekt",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1211": {
+  "miasto": "Brzeźnica",
+  "lat": 50.1008,
+  "lon": 21.482,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1046": {
+  "miasto": "Lubzina",
+  "lat": 50.0643,
+  "lon": 21.5237,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1217": {
+  "miasto": "Wolica Piaskowa",
+  "lat": 50.0875,
+  "lon": 21.6993,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "1214": {
+  "miasto": "Borek Wielki",
+  "lat": 50.0934,
+  "lon": 21.6571,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "1043": {
+  "miasto": "Krzywa",
+  "lat": 49.9757,
+  "lon": 22.1883,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1222": {
+  "miasto": "Mała",
+  "lat": 49.9644,
+  "lon": 21.5049,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1219": {
+  "miasto": "Nockowa",
+  "lat": 50.0199,
+  "lon": 21.7919,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ropczycko-sędziszowski",
+  "niejednoznaczne": false
+ },
+ "1234": {
+  "miasto": "Zasów",
+  "lat": 50.1314,
+  "lon": 21.3351,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "9046": {
+  "miasto": "Jodłowa",
+  "lat": 49.8769,
+  "lon": 21.3053,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1223": {
+  "miasto": "Zawada",
+  "lat": 50.0551,
+  "lon": 21.4795,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "10015": {
+  "miasto": "Pustków",
+  "lat": 50.1428,
+  "lon": 21.4906,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1215": {
+  "miasto": "Stasiówka",
+  "lat": 50.015,
+  "lon": 21.4766,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1231": {
+  "miasto": "Żdżary",
+  "lat": 50.0377,
+  "lon": 21.2064,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "7389": {
+  "miasto": "Golemki",
+  "lat": 50.0638,
+  "lon": 21.2692,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1230": {
+  "miasto": "Wiewiórka",
+  "lat": 50.1056,
+  "lon": 21.337,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1041": {
+  "miasto": "Łęki Górne",
+  "lat": 49.9756,
+  "lon": 21.1877,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1226": {
+  "miasto": "Korzeniów",
+  "lat": 50.1511,
+  "lon": 21.4511,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1240": {
+  "miasto": "Kidałowice",
+  "lat": 49.9874,
+  "lon": 22.6761,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1056": {
+  "miasto": "Węgierka",
+  "lat": 49.8886,
+  "lon": 22.5591,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "979": {
+  "miasto": "Roźwienica",
+  "lat": 49.9527,
+  "lon": 22.5921,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1167": {
+  "miasto": "Zadąbrowie",
+  "lat": 49.8951,
+  "lon": 22.8178,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat przemyski",
+  "niejednoznaczne": true
+ },
+ "1242": {
+  "miasto": "Sośnica",
+  "lat": 49.9006,
+  "lon": 22.8767,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": true
+ },
+ "6164": {
+  "miasto": "Wietlin",
+  "lat": 50.0056,
+  "lon": 22.8094,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1259": {
+  "miasto": "Młyny",
+  "lat": 49.8297,
+  "lon": 21.4058,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1243": {
+  "miasto": "Jankowice",
+  "lat": 49.9622,
+  "lon": 22.648,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "1052": {
+  "miasto": "Duńkowice",
+  "lat": 49.9646,
+  "lon": 22.8895,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "10016": {
+  "miasto": "Munina",
+  "lat": 50.0098,
+  "lon": 22.7099,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1248": {
+  "miasto": "Jarosław",
+  "lat": 50.0159,
+  "lon": 22.6797,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1258": {
+  "miasto": "Łazy",
+  "lat": 49.4708,
+  "lon": 22.0811,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1062": {
+  "miasto": "Michałówka",
+  "lat": 49.9509,
+  "lon": 22.8734,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": true
+ },
+ "10017": {
+  "miasto": "Boratyn",
+  "lat": 49.936,
+  "lon": 22.6601,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat jarosławski",
+  "niejednoznaczne": false
+ },
+ "6007": {
+  "miasto": "Zagórz",
+  "lat": 49.5099,
+  "lon": 22.2633,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1265": {
+  "miasto": "Poraż",
+  "lat": 49.4849,
+  "lon": 22.2154,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "6009": {
+  "miasto": "Jankowce",
+  "lat": 49.4844,
+  "lon": 22.3573,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat leski",
+  "niejednoznaczne": false
+ },
+ "1268": {
+  "miasto": "Srogów Górny",
+  "lat": 49.6104,
+  "lon": 22.1451,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6014": {
+  "miasto": "Myczkowce",
+  "lat": 49.4343,
+  "lon": 22.4106,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat leski",
+  "niejednoznaczne": false
+ },
+ "995": {
+  "miasto": "Baligród",
+  "lat": 49.3368,
+  "lon": 22.2866,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat leski",
+  "niejednoznaczne": false
+ },
+ "1276": {
+  "miasto": "Czerteż",
+  "lat": 49.5748,
+  "lon": 22.1475,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "1277": {
+  "miasto": "Czaszyn",
+  "lat": 49.4494,
+  "lon": 22.2171,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "6012": {
+  "miasto": "Łukowe",
+  "lat": 49.4222,
+  "lon": 22.2373,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "8501": {
+  "miasto": "Mrzygłód",
+  "lat": 49.62,
+  "lon": 22.2745,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1274": {
+  "miasto": "Lutowiska",
+  "lat": 49.2507,
+  "lon": 22.6955,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat bieszczadzki",
+  "niejednoznaczne": false
+ },
+ "1079": {
+  "miasto": "Polańczyk",
+  "lat": 49.3721,
+  "lon": 22.4298,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat leski",
+  "niejednoznaczne": false
+ },
+ "9250": {
+  "miasto": "Strachocina",
+  "lat": 49.6112,
+  "lon": 22.0731,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "1073": {
+  "miasto": "Bażanówka",
+  "lat": 49.6052,
+  "lon": 22.0532,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "6002": {
+  "miasto": "Hłudno",
+  "lat": 49.7801,
+  "lon": 22.1357,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "1076": {
+  "miasto": "Bukowsko",
+  "lat": 49.479,
+  "lon": 22.0609,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6004": {
+  "miasto": "Niebocko",
+  "lat": 49.6778,
+  "lon": 22.1054,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "1267": {
+  "miasto": "Golcowa",
+  "lat": 49.7733,
+  "lon": 22.0248,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "5999": {
+  "miasto": "Wesoła",
+  "lat": 50.1242,
+  "lon": 21.1425,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": true
+ },
+ "6008": {
+  "miasto": "Markowce",
+  "lat": 49.5371,
+  "lon": 22.1156,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "10018": {
+  "miasto": "Zarszyn",
+  "lat": 49.5598,
+  "lon": 21.5201,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "5997": {
+  "miasto": "Odrzechowa",
+  "lat": 49.5473,
+  "lon": 21.9801,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": false
+ },
+ "6741": {
+  "miasto": "Jaćmierz",
+  "lat": 49.6204,
+  "lon": 22.0192,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat sanocki",
+  "niejednoznaczne": true
+ },
+ "9256": {
+  "miasto": "Konieczkowa",
+  "lat": 49.8438,
+  "lon": 21.9254,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat strzyżowski",
+  "niejednoznaczne": false
+ },
+ "6003": {
+  "miasto": "Dydnia",
+  "lat": 49.6877,
+  "lon": 22.1713,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "6010": {
+  "miasto": "Jabłonka",
+  "lat": 49.6959,
+  "lon": 22.1166,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "6018": {
+  "miasto": "Jabłonica Polska",
+  "lat": 49.6979,
+  "lon": 21.8982,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "1300": {
+  "miasto": "Jaśliska",
+  "lat": 49.4417,
+  "lon": 21.8023,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "1303": {
+  "miasto": "Głębokie",
+  "lat": 49.8411,
+  "lon": 22.3092,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "5988": {
+  "miasto": "Pustyny",
+  "lat": 49.6589,
+  "lon": 21.8359,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "6163": {
+  "miasto": "Krościenko Wyżne",
+  "lat": 49.6744,
+  "lon": 21.8299,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "1075": {
+  "miasto": "Jasienica Rosielna",
+  "lat": 49.7507,
+  "lon": 21.9403,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat brzozowski",
+  "niejednoznaczne": false
+ },
+ "1302": {
+  "miasto": "Rymanów-Zdrój",
+  "lat": 49.5498,
+  "lon": 21.8513,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krośnieński",
+  "niejednoznaczne": false
+ },
+ "1294": {
+  "miasto": "Jasionów",
+  "lat": 49.7297,
+  "lon": 22.2781,
+  "zrodlo": "nazwa klubu",
+  "powiat": "",
+  "niejednoznaczne": false
+ }
+}

@@ -20,18 +20,18 @@ RAPORT GENERATORA — świętokrzyskie (sezon 2026/2027)
    współrzędne miejscowości      106/106  (100%)
    stadion (nazwa)                95/106  (89%)
    adres obiektu                  95/106  (89%)
-   pojemność                      18/106  (16%)
+   pojemność                      20/106  (18%)
    wymiary boiska                 95/106  (89%)
-   rok założenia                  22/106  (20%)
+   rok założenia                  33/106  (31%)
    artykuł Wikipedii              22/106  (20%)
-   barwy (Wikipedia)              22/106  (20%)
-   barwy z herbu                  79/106  (74%)
+   barwy (Wikipedia)              35/106  (33%)
+   barwy z herbu                  68/106  (64%)
    komplety strojów               10/106  (9%)
    przydomek                       8/106  (7%)
-   herb                          101/106  (95%)
+   herb                          102/106  (96%)
    BEZ miejscowości: —
    bez współrzędnych: —
-   bez herbu: ['Hubal Linów', 'Instal Michałów', 'Olimpia Pogoń Staszów', 'Płomień Oleszno', 'Sparta Koniemłoty']
+   bez herbu: ['Hubal Linów', 'Olimpia Pogoń Staszów', 'Płomień Oleszno', 'Sparta Koniemłoty']
    bez stadionu w protokołach: ['Czarni II Połaniec', 'Hubal Linów', 'Instal Michałów', 'KSZO III Ostrowiec Świętokrzyski', 'Korona III Kielce', 'Lechia II Strawczyn', 'Neptun II Końskie', 'Olimpia Pogoń Staszów', 'Płomień Oleszno', 'Sparta Koniemłoty', 'Wicher II Miedziana Góra']
 
 4. ŚCIEŻKI KARIERY (3)
@@ -46,6 +46,6 @@ RAPORT GENERATORA — świętokrzyskie (sezon 2026/2027)
    BRAK: Strona szpnkielce.pl wyświetla wyzwanie anty-botowe — użyto tylko bezpośrednich plików PDF i publicznego API wpisów WordPress.
    BRAK: 90minut.pl — brak połączenia z sieci generatora (nieużyte).
 
-6. STADIONY 3D (OSM, scripts/stadiony): 0/106 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 60/106 klubów z prawdziwym otoczeniem
 
 BŁĘDY KRYTYCZNE: 0

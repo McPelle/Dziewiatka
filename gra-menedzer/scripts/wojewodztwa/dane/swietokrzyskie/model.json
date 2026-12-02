@@ -5,6 +5,7 @@
    "kat": "IV",
    "nazwa": "IV liga świętokrzyska",
    "et": "",
+   "nr": "",
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/",
    "liczba": 18,
    "druzyny": [
@@ -104,6 +105,7 @@
    "kat": "OKR",
    "nazwa": "Klasa okręgowa — świętokrzyska",
    "et": "",
+   "nr": "",
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/",
    "liczba": 16,
    "druzyny": [
@@ -193,6 +195,7 @@
    "kat": "A",
    "nazwa": "Klasa A — świętokrzyska (Kielce I)",
    "et": "Kielce I",
+   "nr": 1,
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_I/",
    "liczba": 12,
    "druzyny": [
@@ -262,6 +265,7 @@
    "kat": "A",
    "nazwa": "Klasa A — świętokrzyska (Kielce II)",
    "et": "Kielce II",
+   "nr": 2,
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/",
    "liczba": 12,
    "druzyny": [
@@ -331,6 +335,7 @@
    "kat": "A",
    "nazwa": "Klasa A — świętokrzyska (Sandomierz)",
    "et": "Sandomierz",
+   "nr": "",
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/",
    "liczba": 13,
    "druzyny": [
@@ -409,6 +414,7 @@
    "kat": "B",
    "nazwa": "Klasa B — świętokrzyska (Kielce I)",
    "et": "Kielce I",
+   "nr": 1,
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/",
    "liczba": 12,
    "druzyny": [
@@ -486,6 +492,7 @@
    "kat": "B",
    "nazwa": "Klasa B — świętokrzyska (Kielce II)",
    "et": "Kielce II",
+   "nr": 2,
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_II/",
    "liczba": 9,
    "druzyny": [
@@ -544,6 +551,7 @@
    "kat": "B",
    "nazwa": "Klasa B — świętokrzyska (Sandomierz)",
    "et": "Sandomierz",
+   "nr": "",
    "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/",
    "liczba": 14,
    "druzyny": [
@@ -832,8 +840,8 @@
    "wiki": null,
    "herb": "5265",
    "barwyHerbu": [
-    "#f0f0f0",
-    "#d0d0d0"
+    "#b03030",
+    "#301070"
    ]
   },
   "5205": {
@@ -1022,8 +1030,8 @@
    "wiki": null,
    "herb": "5270",
    "barwyHerbu": [
-    "#f0f0f0",
-    "#d0d0d0"
+    "#303030",
+    "#d03050"
    ]
   },
   "433": {
@@ -1059,8 +1067,8 @@
    "lon": 20.8579,
    "stadion": "Stadion Rejów",
    "adres": "Słoneczna 19, Skarżysko-Kamienna",
-   "pojemnosc": null,
-   "pojemnoscZ": null,
+   "pojemnosc": 2500,
+   "pojemnoscZ": "pl.wikipedia: Granat Skarżysko-Kamienna (sekcja o stadionie)",
    "wymiary": "? x ?",
    "rok": 1928,
    "przydomek": "trójkolorowi",
@@ -1211,8 +1219,8 @@
    "lon": 20.9582,
    "stadion": "Stadion LKS Łysica",
    "adres": "Wolności 3, Bodzentyn",
-   "pojemnosc": null,
-   "pojemnoscZ": null,
+   "pojemnosc": 1000,
+   "pojemnoscZ": "pl.wikipedia: Łysica Bodzentyn (sekcja o stadionie)",
    "wymiary": "? x ?",
    "rok": 1948,
    "przydomek": null,
@@ -1328,8 +1336,8 @@
    "wiki": null,
    "herb": "5204",
    "barwyHerbu": [
-    "#105090",
-    "#3070b0"
+    "#1090d0",
+    "#b0b0b0"
    ]
   },
   "430": {
@@ -1437,8 +1445,8 @@
    "wiki": null,
    "herb": "5295",
    "barwyHerbu": [
-    "#7070b0",
-    "#b0b0d0"
+    "#f0f0f0",
+    "#7070b0"
    ]
   },
   "1488": {
@@ -1482,7 +1490,7 @@
    "herb": "5289",
    "barwyHerbu": [
     "#f0f0f0",
-    "#f0f0d0"
+    "#70b010"
    ]
   },
   "5291": {
@@ -1570,7 +1578,7 @@
    "herb": "5292",
    "barwyHerbu": [
     "#f0f010",
-    "#509070"
+    "#109030"
    ]
   },
   "8430": {
@@ -1608,14 +1616,15 @@
    "pojemnosc": 300,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/830/informacje/Stadion_KS_Nidzianka/",
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 1993,
    "przydomek": null,
    "wiki": null,
    "herb": "5294",
-   "barwyHerbu": [
-    "#70f0f0",
-    "#f0f0f0"
-   ]
+   "barwy": [
+    "#ffffff",
+    "#0000ff"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://granatborki.futbolowo.pl/club/10965"
   },
   "5253": {
    "id": "5253",
@@ -1630,7 +1639,7 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 2000,
    "przydomek": null,
    "wiki": null,
    "herb": "5253",
@@ -1657,8 +1666,8 @@
    "wiki": null,
    "herb": "8432",
    "barwyHerbu": [
-    "#303030",
-    "#505050"
+    "#101010",
+    "#303030"
    ]
   },
   "8051": {
@@ -1674,14 +1683,15 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 2002,
    "przydomek": null,
    "wiki": null,
    "herb": "8051",
-   "barwyHerbu": [
-    "#f0f0f0",
-    "#3090d0"
-   ]
+   "barwy": [
+    "#ffffff",
+    "#007fff"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://hetmanwloszczowa.futbolowo.pl/club/5163"
   },
   "5208": {
    "id": "5208",
@@ -1723,8 +1733,8 @@
    "wiki": null,
    "herb": "5296",
    "barwyHerbu": [
-    "#309030",
-    "#307030"
+    "#f0f010",
+    "#f0f0d0"
    ]
   },
   "5248": {
@@ -1766,10 +1776,11 @@
    "przydomek": null,
    "wiki": null,
    "herb": "6297",
-   "barwyHerbu": [
-    "#f0f0f0",
-    "#101050"
-   ]
+   "barwy": [
+    "#ffffff",
+    "#ff0000"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://granatborki.futbolowo.pl/club/8516"
   },
   "5252": {
    "id": "5252",
@@ -1806,7 +1817,7 @@
    "pojemnosc": 610,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/861/informacje/Kompleks_Sportowy/",
    "wymiary": "103 x 67",
-   "rok": null,
+   "rok": 2007,
    "przydomek": null,
    "wiki": null,
    "herb": "6670",
@@ -1874,7 +1885,7 @@
    "herb": "5266",
    "barwyHerbu": [
     "#f0f0f0",
-    "#f0d0d0"
+    "#f05070"
    ]
   },
   "5259": {
@@ -1912,14 +1923,15 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 1946,
    "przydomek": null,
    "wiki": null,
    "herb": "5280",
-   "barwyHerbu": [
-    "#3090f0",
-    "#1090d0"
-   ]
+   "barwy": [
+    "#0000ff",
+    "#ffffff"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lzs-czarnocin.futbolowo.pl/club/8364"
   },
   "5276": {
    "id": "5276",
@@ -2006,8 +2018,8 @@
    "wiki": null,
    "herb": "5285",
    "barwyHerbu": [
-    "#f0f0f0",
-    "#101010"
+    "#101010",
+    "#f0f0f0"
    ]
   },
   "5269": {
@@ -2159,7 +2171,7 @@
    "herb": "5224",
    "barwyHerbu": [
     "#f0f0f0",
-    "#d0d0d0"
+    "#d03030"
    ]
   },
   "10025": {
@@ -2175,11 +2187,15 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1948,
    "przydomek": null,
    "wiki": null,
-   "herb": "439",
-   "herbZ": "herb pierwszej drużyny (Czarni Połaniec)"
+   "herb": "10025",
+   "barwy": [
+    "#ffff00",
+    "#000000"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://czarnipolaniec.futbolowo.pl/club/398"
   },
   "5293": {
    "id": "5293",
@@ -2199,8 +2215,8 @@
    "wiki": null,
    "herb": "5293",
    "barwyHerbu": [
-    "#f0f0f0",
-    "#f0f050"
+    "#303030",
+    "#50b0f0"
    ]
   },
   "9640": {
@@ -2243,8 +2259,8 @@
    "wiki": null,
    "herb": "5229",
    "barwyHerbu": [
-    "#f0f0f0",
-    "#d0f0f0"
+    "#1050d0",
+    "#5090f0"
    ]
   },
   "5268": {
@@ -2286,10 +2302,11 @@
    "przydomek": null,
    "wiki": null,
    "herb": "5284",
-   "barwyHerbu": [
-    "#d0d010",
-    "#107010"
-   ]
+   "barwy": [
+    "#008000",
+    "#ffff00"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://hetmanwloszczowa.futbolowo.pl/club/2982"
   },
   "5215": {
    "id": "5215",
@@ -2309,8 +2326,8 @@
    "wiki": null,
    "herb": "5215",
    "barwyHerbu": [
-    "#f01030",
-    "#303090"
+    "#f03030",
+    "#f0f0f0"
    ]
   },
   "8005": {
@@ -2329,7 +2346,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8005",
+   "barwyHerbu": [
+    "#f0f0f0",
+    "#107030"
+   ]
   },
   "8997": {
    "id": "8997",
@@ -2366,10 +2387,11 @@
    "przydomek": null,
    "wiki": null,
    "herb": "5263",
-   "barwyHerbu": [
-    "#f0f0f0",
-    "#90d0f0"
-   ]
+   "barwy": [
+    "#ffffff",
+    "#0000ff"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://hetmanwloszczowa.futbolowo.pl/club/5168"
   },
   "5255": {
    "id": "5255",
@@ -2606,11 +2628,10 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": "5270",
-   "herbZ": "herb pierwszej drużyny (Wicher Miedziana Góra)",
+   "herb": "9281",
    "barwyHerbu": [
-    "#f0f0f0",
-    "#d0d0d0"
+    "#303030",
+    "#d03050"
    ]
   },
   "6300": {
@@ -2740,10 +2761,11 @@
    "przydomek": null,
    "wiki": null,
    "herb": "7150",
-   "barwyHerbu": [
-    "#f0f0f0",
-    "#107030"
-   ]
+   "barwy": [
+    "#ffff00",
+    "#0000ff"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lzs-czarnocin.futbolowo.pl/club/36752"
   },
   "6251": {
    "id": "6251",
@@ -2758,14 +2780,15 @@
    "pojemnosc": 100,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/467/informacje/Stadion_Strzelca_Chroberz/",
    "wymiary": "100 x 64",
-   "rok": null,
+   "rok": 1998,
    "przydomek": null,
    "wiki": null,
    "herb": "6251",
-   "barwyHerbu": [
-    "#f0f0f0",
-    "#101010"
-   ]
+   "barwy": [
+    "#ffffff",
+    "#ff0000"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lzs-czarnocin.futbolowo.pl/club/33569"
   },
   "9735": {
    "id": "9735",
@@ -2803,14 +2826,15 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 1976,
    "przydomek": null,
    "wiki": null,
    "herb": "6295",
-   "barwyHerbu": [
-    "#109010",
-    "#101010"
-   ]
+   "barwy": [
+    "#008000",
+    "#ffff00"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lzs-czarnocin.futbolowo.pl/club/11374"
   },
   "5245": {
    "id": "5245",
@@ -2825,14 +2849,15 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 1995,
    "przydomek": null,
    "wiki": null,
    "herb": "5245",
-   "barwyHerbu": [
-    "#f0f0f0",
-    "#f03010"
-   ]
+   "barwy": [
+    "#ff0000",
+    "#008000"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lzs-czarnocin.futbolowo.pl/club/1512"
   },
   "5279": {
    "id": "5279",
@@ -2847,14 +2872,15 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 1950,
    "przydomek": null,
    "wiki": null,
    "herb": "5279",
-   "barwyHerbu": [
-    "#b0b010",
-    "#103010"
-   ]
+   "barwy": [
+    "#008000",
+    "#ffffff"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lzs-czarnocin.futbolowo.pl/club/8361"
   },
   "6301": {
    "id": "6301",
@@ -3084,14 +3110,15 @@
    "pojemnosc": null,
    "pojemnoscZ": null,
    "wymiary": "? x ?",
-   "rok": null,
+   "rok": 1932,
    "przydomek": null,
    "wiki": null,
    "herb": "5257",
-   "barwyHerbu": [
-    "#303090",
-    "#f0f0f0"
-   ]
+   "barwy": [
+    "#ffffff",
+    "#0000ff"
+   ],
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://koprzywiankakoprzywnica.futbolowo.pl/club/10964"
   },
   "5261": {
    "id": "5261",
@@ -3112,7 +3139,7 @@
    "herb": "5261",
    "barwyHerbu": [
     "#101010",
-    "#d01010"
+    "#703030"
    ]
   },
   "6305": {
@@ -3156,7 +3183,7 @@
    "herb": "6660",
    "barwyHerbu": [
     "#b01010",
-    "#901010"
+    "#101010"
    ]
   },
   "8801": {

@@ -20,7 +20,7 @@
  "5207": {
   "status": "nowy",
   "klucz": "5207",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5207.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/2/0f682d0a02fcc9b0e6f5e671cc442eef9d4b44.png",
   "kolory": [
    "#d03030",
    "#f0f0f0"
@@ -47,10 +47,10 @@
  "5265": {
   "status": "nowy",
   "klucz": "5265",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5265.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/f8f8b23e011020e143d00c54b1c008b37929db.png",
   "kolory": [
-   "#f0f0f0",
-   "#d0d0d0"
+   "#b03030",
+   "#301070"
   ]
  },
  "5205": {
@@ -65,7 +65,7 @@
  "5256": {
   "status": "nowy",
   "klucz": "5256",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5256.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/5/e5ea754b2d90f224c502f4cb173b2d723b023b.jpg",
   "kolory": [
    "#103070",
    "#101010"
@@ -101,28 +101,28 @@
  "5206": {
   "status": "nowy",
   "klucz": "5206",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5206.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/8/2980a72fbaa34a33d978ad01ff9e995d4ccd41.png",
   "kolory": [
    "#f0f0f0",
-   "#707090"
+   "#f0b010"
   ]
  },
  "7250": {
   "status": "nowy",
   "klucz": "7250",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7250.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/1/ca019bb48e0d5f9ee01169ad8b0d6c63888db1.png",
   "kolory": [
-   "#f0f010",
-   "#107030"
+   "#f01010",
+   "#f0f010"
   ]
  },
  "5270": {
   "status": "nowy",
   "klucz": "5270",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5270.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/b/065575c6678ceb238be611f2d716b7c4546b46.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#d0d0d0"
+   "#303030",
+   "#d03050"
   ]
  },
  "433": {
@@ -146,19 +146,19 @@
  "5202": {
   "status": "nowy",
   "klucz": "5202",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5202.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/4/2db0ea629c3fcdc403a8d23c482fdf23e4526c.png",
   "kolory": [
-   "#f09030",
-   "#f0b070"
+   "#b01010",
+   "#f09030"
   ]
  },
  "5201": {
   "status": "nowy",
   "klucz": "5201",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5201.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/be30d25b35024fef4d2a6d79817f7174d4f3cd.png",
   "kolory": [
-   "#f0f0f0",
-   "#1090d0"
+   "#1090d0",
+   "#f0f0f0"
   ]
  },
  "5964": {
@@ -182,10 +182,10 @@
  "427": {
   "status": "nowy",
   "klucz": "427",
-  "zrodlo": "https://static.regiowyniki.pl/flags/427.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/c/5dbebcc4c3a9c360bd87d99468c723181104ef.png",
   "kolory": [
-   "#103050",
-   "#707050"
+   "#103030",
+   "#f0d010"
   ]
  },
  "5271": {
@@ -212,10 +212,10 @@
  "5204": {
   "status": "nowy",
   "klucz": "5204",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5204.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/add382fb5227c654840e863a380109ecf44d0b.png",
   "kolory": [
-   "#105090",
-   "#3070b0"
+   "#1090d0",
+   "#b0b0b0"
   ]
  },
  "430": {
@@ -248,10 +248,10 @@
  "5295": {
   "status": "nowy",
   "klucz": "5295",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5295.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/f/d14028501a53addcff3bb2dcbd3ff177d35a52.png",
   "kolory": [
-   "#7070b0",
-   "#b0b0d0"
+   "#f0f0f0",
+   "#7070b0"
   ]
  },
  "1488": {
@@ -266,16 +266,16 @@
  "5289": {
   "status": "nowy",
   "klucz": "5289",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5289.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/5/5f2f9cbfbbaf29a7143b2a222084cb1752da6d.jpg",
   "kolory": [
    "#f0f0f0",
-   "#f0f0d0"
+   "#70b010"
   ]
  },
  "5291": {
   "status": "nowy",
   "klucz": "5291",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5291.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/1/9a2bb36ad21e173627ea01bb83aea0f112aeb4.jpg",
   "kolory": [
    "#d03010",
    "#109050"
@@ -293,7 +293,7 @@
  "5277": {
   "status": "nowy",
   "klucz": "5277",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5277.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/6/6d3f6f47d4479f077927cc6ecdca77ab890812.png",
   "kolory": [
    "#f0f0f0",
    "#50b030"
@@ -302,10 +302,10 @@
  "5292": {
   "status": "nowy",
   "klucz": "5292",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5292.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/c/227f229dda7620855069e4c34fc4b4e634d7ed.jpg",
   "kolory": [
    "#f0f010",
-   "#509070"
+   "#109030"
   ]
  },
  "8430": {
@@ -320,16 +320,16 @@
  "5294": {
   "status": "nowy",
   "klucz": "5294",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5294.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/b/1dd81f18dcd6a2a14198ab85e1c851166ac597.jpg",
   "kolory": [
-   "#70f0f0",
-   "#f0f0f0"
+   "#b0f0f0",
+   "#101010"
   ]
  },
  "5253": {
   "status": "nowy",
   "klucz": "5253",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5253.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/e05f6e47c0b8f02f958f836a2b7e959fdb97e3.jpg",
   "kolory": [
    "#30b0f0",
    "#30b0d0"
@@ -338,19 +338,19 @@
  "8432": {
   "status": "nowy",
   "klucz": "8432",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8432.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/a/82580ba4bc37e5b45fbf139cdb23e3a0e9bdf2.jpg",
   "kolory": [
-   "#303030",
-   "#505050"
+   "#101010",
+   "#303030"
   ]
  },
  "8051": {
   "status": "nowy",
   "klucz": "8051",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8051.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/a/a54612856e2a92e35940085a2976d35f052066.png",
   "kolory": [
-   "#f0f0f0",
-   "#3090d0"
+   "#1090d0",
+   "#f0f0f0"
   ]
  },
  "5208": {
@@ -365,10 +365,10 @@
  "5296": {
   "status": "nowy",
   "klucz": "5296",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5296.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/d/62f97a925015f8372e370950b39bffed1fd7bb.jpg",
   "kolory": [
-   "#309030",
-   "#307030"
+   "#f0f010",
+   "#f0f0d0"
   ]
  },
  "5248": {
@@ -422,10 +422,10 @@
  "5266": {
   "status": "nowy",
   "klucz": "5266",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5266.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/1/3b9f28e76f78ead318c5eb4de5e1e1bc4f2e2c.jpg",
   "kolory": [
    "#f0f0f0",
-   "#f0d0d0"
+   "#f05070"
   ]
  },
  "5259": {
@@ -440,10 +440,10 @@
  "5280": {
   "status": "nowy",
   "klucz": "5280",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5280.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/a/7e74cbefbca7e46fed8a8b45dd4c4986e708f1.png",
   "kolory": [
-   "#3090f0",
-   "#1090d0"
+   "#1010f0",
+   "#f0f0f0"
   ]
  },
  "5276": {
@@ -467,7 +467,7 @@
  "5273": {
   "status": "nowy",
   "klucz": "5273",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5273.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/4/16cb1b7a772cbbec035c8b188f94302ee5f559.jpg",
   "kolory": [
    "#f0f010",
    "#309010"
@@ -476,10 +476,10 @@
  "5285": {
   "status": "nowy",
   "klucz": "5285",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5285.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/6/8f3024be4f63393bcc50f8c146852b74f15b0e.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
+   "#101010",
+   "#f0f0f0"
   ]
  },
  "5269": {
@@ -512,7 +512,7 @@
  "5260": {
   "status": "nowy",
   "klucz": "5260",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5260.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/3/93d50e8bc7cf4624a12a8e32e6920261714fda.jpg",
   "kolory": [
    "#f0f010",
    "#303010"
@@ -530,22 +530,28 @@
  "5224": {
   "status": "nowy",
   "klucz": "5224",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5224.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/7/604246f590dadc684eee7adfd5a239ba9be736.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#d03030"
   ]
  },
  "10025": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "10025",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/6/92653735d03e8101f6113e358c9ce99f32e627.png",
+  "kolory": [
+   "#f0d010",
+   "#101010"
+  ]
  },
  "5293": {
   "status": "nowy",
   "klucz": "5293",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5293.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/0/a780a07d7364a8129b535d859ecff741c63df5.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#f0f050"
+   "#303030",
+   "#50b0f0"
   ]
  },
  "9640": {
@@ -560,10 +566,10 @@
  "5229": {
   "status": "nowy",
   "klucz": "5229",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5229.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/3/93da06d02b1a4aacd71705ed32682f62ce6a70.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#d0f0f0"
+   "#1050d0",
+   "#5090f0"
   ]
  },
  "5268": {
@@ -578,23 +584,29 @@
  "5284": {
   "status": "nowy",
   "klucz": "5284",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5284.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/f/7d29205753e47627d1fbc640c8288473fedf32.jpg",
   "kolory": [
-   "#d0d010",
-   "#107010"
+   "#f0f030",
+   "#f05050"
   ]
  },
  "5215": {
   "status": "nowy",
   "klucz": "5215",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5215.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/8/c5b3628e0a22f3d5cb3e71ae5b747200f03684.png",
   "kolory": [
-   "#f01030",
-   "#303090"
+   "#f03030",
+   "#f0f0f0"
   ]
  },
  "8005": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8005",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/a/2f8634f2cf21bcade8cc9431867b82e39e8eb3.png",
+  "kolory": [
+   "#f0f0f0",
+   "#107030"
+  ]
  },
  "8997": {
   "status": "brak"
@@ -602,19 +614,19 @@
  "5263": {
   "status": "nowy",
   "klucz": "5263",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5263.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/d/e781edbea1e3f9dd089d9654404f75270f62c7.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#90d0f0"
+   "#90d0f0",
+   "#f0f0f0"
   ]
  },
  "5255": {
   "status": "nowy",
   "klucz": "5255",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5255.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/be30d25b35024fef4d2a6d79817f7174d4f3cd.png",
   "kolory": [
-   "#f0f0f0",
-   "#1090d0"
+   "#1090d0",
+   "#f0f0f0"
   ]
  },
  "5226": {
@@ -669,7 +681,13 @@
   ]
  },
  "9281": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9281",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/b/065575c6678ceb238be611f2d716b7c4546b46.jpg",
+  "kolory": [
+   "#303030",
+   "#d03050"
+  ]
  },
  "6300": {
   "status": "nowy",
@@ -719,34 +737,34 @@
  "7150": {
   "status": "nowy",
   "klucz": "7150",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7150.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/0/a1b3dae6826b2279f23fe9d642bf64e97fe0c8.png",
   "kolory": [
-   "#f0f0f0",
-   "#107030"
+   "#f0f010",
+   "#109030"
   ]
  },
  "6251": {
   "status": "nowy",
   "klucz": "6251",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6251.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/7/e80e144a67d1acff85219f9e91267e97cffc8b.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
+   "#303030"
   ]
  },
  "9735": {
   "status": "nowy",
   "klucz": "9735",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9735.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/5/1b61443682a1731bcd4cb2a676101434d511e1.png",
   "kolory": [
    "#101010",
-   "#f0f0f0"
+   "#d01010"
   ]
  },
  "6295": {
   "status": "nowy",
   "klucz": "6295",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6295.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/c/ffb82a032277eadeee4085749c26f53fb516f6.png",
   "kolory": [
    "#109010",
    "#101010"
@@ -755,7 +773,7 @@
  "5245": {
   "status": "nowy",
   "klucz": "5245",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5245.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/1/9e969b5f9901dc3a9b017d7f5f753b2f5f59a9.png",
   "kolory": [
    "#f0f0f0",
    "#f03010"
@@ -809,7 +827,7 @@
  "5267": {
   "status": "nowy",
   "klucz": "5267",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5267.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/e/499f795a95798f4907f8349f466c07e4b362a8.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -848,19 +866,19 @@
  "5257": {
   "status": "nowy",
   "klucz": "5257",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5257.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/b/8ad7ee9b47650937fbe68c9d8df695ef09c15a.png",
   "kolory": [
-   "#303090",
-   "#f0f0f0"
+   "#105070",
+   "#d0d0d0"
   ]
  },
  "5261": {
   "status": "nowy",
   "klucz": "5261",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5261.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/b/fe6ccc7feb110113d91402e9191c727a0b76c4.png",
   "kolory": [
    "#101010",
-   "#d01010"
+   "#703030"
   ]
  },
  "6305": {
@@ -875,10 +893,10 @@
  "6660": {
   "status": "nowy",
   "klucz": "6660",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6660.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/4/a66d2fe4af0ca0188c9bdee807f2a3f07e0038.png",
   "kolory": [
    "#b01010",
-   "#901010"
+   "#101010"
   ]
  },
  "8801": {
