@@ -40,6 +40,7 @@ export interface Rig {
   gest?: { g: THREE.Object3D; tulow: THREE.Object3D; ramiona: [THREE.Object3D, THREE.Object3D]; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D] };
   kosci: Record<string, THREE.Bone | undefined>; ost: number;
   tempo: number; // własny rytm kroku postaci (0,9–1,12)
+  postawa: [THREE.Object3D, THREE.Quaternion][]; // własna maniera: pochylenie, głowa, ręce, stopy (lokalne korekty kości)
 }
 
 const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qg = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -55,6 +56,7 @@ function obrocKosc(k: THREE.Bone | undefined, R: THREE.Quaternion) {
 export function klatkaRig(r: Rig) {
   const t = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
   r.mixer.update(dt);
+  for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa na animacji
   const gs = r.gest; if (!gs) return;
   if (zero(gs.tulow) && gs.ramiona.every(zero) && gs.uda.every(zero) && gs.lydki.every(zero)) return;
   r.korzen.updateMatrixWorld(true); gs.g.getWorldQuaternion(_qg);
@@ -195,7 +197,14 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   const kosci: Record<string, THREE.Bone | undefined> = {};
   for (const n of ["spine_01", "upperarm_l", "upperarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
-  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: 0.9 + ((o.seed >> 5) % 23) / 100 };
+  const postawa: [THREE.Object3D, THREE.Quaternion][] = [];
+  { let h = (o.seed * 40503 + 17) >>> 0; const los = (a: number, b: number) => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return a + ((h ^ (h >>> 16)) >>> 0) % 1000 / 1000 * (b - a); };
+    const dodaj = (n: string, x: number, y: number, z: number) => { const b = korzen.getObjectByName(n); if (b) postawa.push([b, new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z))]); };
+    dodaj("spine_01", los(-0.05, 0.07), 0, los(-0.025, 0.025)); dodaj("spine_03", los(-0.04, 0.05), los(-0.03, 0.03), 0);
+    dodaj("neck_01", los(-0.07, 0.06), los(-0.05, 0.05), los(-0.03, 0.03)); dodaj("head", los(-0.05, 0.05), los(-0.06, 0.06), los(-0.04, 0.04));
+    for (const st of ["l", "r"]) { dodaj("upperarm_" + st, los(-0.06, 0.06), los(-0.05, 0.05), los(-0.09, 0.09)); dodaj("lowerarm_" + st, los(-0.1, 0.05), 0, 0); dodaj("foot_" + st, 0, 0, los(-0.08, 0.08)); }
+  }
+  const rig: Rig = { korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: 0.9 + ((o.seed >> 5) % 23) / 100, postawa };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig); } }; }
