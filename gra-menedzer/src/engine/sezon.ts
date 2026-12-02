@@ -1211,7 +1211,7 @@ export function zagrajKolejke(s: StanGry) {
   if (s.kolejka >= ileKolejek(s)) {
     s.koniecSezonu = true;
     wiadomosc(s, "Koniec sezonu w Twojej lidze! Zobacz tabelę i przejdź do nowego sezonu.");
-    { const l = mojaLiga(s); const t = tabelaLigi(s, l); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; const w = rozliczWyzwanie(s, m > t.length - 3 && s.kluby[s.mojKlub].poziom < s.ligi.length); if (w) wiadomosc(s, w); }
+    { const l = mojaLiga(s); const t = tabelaLigi(s, l); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; const pz = s.kluby[s.mojKlub].poziom; const w = rozliczWyzwanie(s, m > t.length - strefyTabeli(s, pz, t.length).spadek && pz < s.ligi.length); // SIL-040: faktyczna strefa spadku wg regulaminu if (w) wiadomosc(s, w); }
     przygotujBarazeGracza(s); // Twoje baraże (jeśli jesteś w strefie) — do rozegrania przed zakończeniem sezonu
   } else {
     przygotujKolejke(s);
