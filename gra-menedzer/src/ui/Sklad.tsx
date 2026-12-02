@@ -17,6 +17,8 @@ import { Trening } from "./Trening";
 import { fokus, intensywnosc } from "../engine/trening";
 import { barwyKlubu } from "./barwy";
 import { ProfilZawodnika } from "./ProfilZawodnika";
+import { TaktykaPanel } from "./TaktykaPanel";
+import { um } from "../engine/umiejetnosci";
 import { etapUrazu } from "../engine/urazy";
 import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
@@ -169,96 +171,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <Text style={st.przyciskMalyTekst}>➕ Stwórz zawodnika (kreator twarzy albo własne zdjęcie)</Text>
         </Pressable>
       </>}
-      {widok === "taktyka" && (
-        <Sekcja tytul="Taktyka zespołu" ikona="📋">
-          <Text style={st.naglowek}>Formacja</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {Object.keys(FORMACJE).map((nazwa) => (
-              <Pressable
-                key={nazwa}
-                onPress={() => { t.formacja = nazwa; t.reczneSloty = false; if (t.auto) { t.sklad = autoSklad(s, s.mojKlub, nazwa); t.reczneSloty = true; } odswiez(); }}
-                style={[st.chip, nazwa === t.formacja && st.chipAktywny]}
-              >
-                <Text style={{ color: nazwa === t.formacja ? K.naZlocie : K.tekst, fontWeight: "700" }}>{nazwa}</Text>
-              </Pressable>
-            ))}
-          </View>
-          {t.sklad.length === 11 && (() => {
-            const role = przydzielSloty(s, t.sklad, t.formacja, !!t.reczneSloty);
-            return (
-              <View style={{ marginTop: 6 }}>
-                <Text style={st.naglowek}>Ustawienie — role ({t.formacja})</Text>
-                <View style={[st.wiersz, { flexWrap: "wrap", gap: 4 }]}>
-                  {role.map((r, i) => {
-                    const z = r.id ? s.zawodnicy[r.id] : null;
-                    const poza = r.dopas < 0.999;
-                    const o = opisDopasowania(r.dopas);
-                    return (
-                      <View key={i} style={{ borderWidth: 1, borderColor: poza ? o.kolor : K.linia, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, marginBottom: 2 }}>
-                        <Text style={{ fontSize: 10, color: poza ? o.kolor : K.szary, fontWeight: "700" }}>{SKROT_POZ[r.slot]}{z ? ` · ${Math.floor(z.umiej * r.dopas)}` : ""}{poza && z ? ` (${Math.round((r.dopas - 1) * 100)}%)` : ""}</Text>
-                        <Text style={{ fontSize: 11, color: K.tekst }} numberOfLines={1}>{z ? z.nazwisko : "—"}{poza ? " ⚠" : ""}</Text>
-                      </View>
-                    );
-                  })}
-                </View>
-                {role.some((r) => r.dopas < 0.999) && <Text style={[st.maly, { color: M.akcent, marginTop: 2 }]}>⚠ = gra poza swoją pozycją — liczba po pozycji to jego OVR na tej pozycji (np. ŚP na LP ok. −18%, ŚP na LO ok. −34%). Naucz go pozycji w Centrum treningu, by grał pełną siłą.</Text>}
-              </View>
-            );
-          })()}
-          <Text style={st.naglowek}>Nastawienie</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {NASTAWIENIA.map(([n, opis]) => (
-              <Pressable key={n} onPress={() => { t.nastawienie = n; odswiez(); }} style={[st.chip, n === t.nastawienie && st.chipAktywny]}>
-                <Text style={{ color: n === t.nastawienie ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text style={st.naglowek}>Tempo gry</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {([["wolne", "Wolne"], ["normalne", "Normalne"], ["szybkie", "Szybkie"]] as const).map(([n, opis]) => {
-              const akt = (t.tempo ?? "normalne") === n;
-              return <Pressable key={n} onPress={() => { t.tempo = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
-            })}
-          </View>
-          <Text style={st.naglowek}>Pressing</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {([["niski", "Niski"], ["sredni", "Średni"], ["wysoki", "Wysoki"]] as const).map(([n, opis]) => {
-              const akt = (t.pressing ?? "sredni") === n;
-              return <Pressable key={n} onPress={() => { t.pressing = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
-            })}
-          </View>
-          <Text style={[st.maly, { marginTop: 2 }]}>Szybkie tempo = więcej bramek, większe zmęczenie. Wysoki pressing = więcej odbiorów, ale ryzyko z tyłu i zmęczenie.</Text>
-          <Text style={st.naglowek}>Styl ataku</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {([["normalny", "Zbalansowany"], ["posiadanie", "Posiadanie"], ["skrzydla", "Skrzydłami"], ["dlugie", "Długie piłki"], ["kontra", "Z kontry"]] as const).map(([n, opis]) => {
-              const akt = (t.stylAtaku ?? "normalny") === n;
-              return <Pressable key={n} onPress={() => { t.stylAtaku = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
-            })}
-          </View>
-          <Text style={st.naglowek}>Linia obrony</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {([["niska", "Niska (blok)"], ["normalna", "Normalna"], ["wysoka", "Wysoka (pułapka ofsajdowa)"]] as const).map(([n, opis]) => {
-              const akt = (t.liniaObrony ?? "normalna") === n;
-              return <Pressable key={n} onPress={() => { t.liniaObrony = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
-            })}
-          </View>
-          <Text style={st.naglowek}>Szerokość</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {([["waska", "Wąska"], ["normalna", "Normalna"], ["szeroka", "Szeroka"]] as const).map(([n, opis]) => {
-              const akt = (t.szerokosc ?? "normalna") === n;
-              return <Pressable key={n} onPress={() => { t.szerokosc = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
-            })}
-          </View>
-          <Text style={st.naglowek}>Krycie</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-            {([["strefowe", "Strefowe"], ["za_czlowiekiem", "Za człowiekiem"]] as const).map(([n, opis]) => {
-              const akt = (t.krycie ?? "strefowe") === n;
-              return <Pressable key={n} onPress={() => { t.krycie = n; odswiez(); }} style={[st.chip, akt && st.chipAktywny]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600" }}>{opis}</Text></Pressable>;
-            })}
-          </View>
-          <Text style={[st.maly, { marginTop: 2 }]}>Posiadanie/kontra kontrolują mecz; wysoka linia podnosi atak, ale odkrywa tyły; szeroko = więcej miejsca z przodu i z tyłu.</Text>
-        </Sekcja>
-      )}
+      {widok === "taktyka" && <TaktykaPanel s={s} odswiez={odswiez} />}
       {widok === "klub" && <>
         <Sekcja tytul="Trening i akademia" ikona="🏋️">
           <Pressable style={[st.karta, { marginTop: 4, marginHorizontal: 0 }]} onPress={() => setTrening(true)}>
@@ -359,7 +272,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               </Pressable>
               {sfg && [...s.kluby[s.mojKlub].zawodnicy].map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR")
                 .sort((a, b) => {
-                  const oc = (z: Zawodnik) => { const at = z.atrybuty; if (!at) return z.umiej; if (sfg === "karne") return at.str + (z.cechy?.includes("egzekutor") ? 8 : 0); if (sfg === "wolne") return at.str * 0.6 + at.dry * 0.5 + at.pod * 0.2; return at.pod * 0.6 + at.dry * 0.5; };
+                  const oc = (z: Zawodnik) => sfg === "karne" ? um(z, "karne") * 0.7 + um(z, "opan") * 0.3 + (z.cechy?.includes("egzekutor") ? 6 : 0) : sfg === "wolne" ? um(z, "wolne") * 0.8 + um(z, "dyst") * 0.2 : um(z, "rozne") * 0.8 + um(z, "dosr") * 0.2;
                   return oc(b) - oc(a);
                 })
                 .map((z) => {
@@ -367,7 +280,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                   return (
                     <Pressable key={z.id} onPress={() => { ustawWykonawca(s, sfg, z.id); setSfg(null); odswiez(); }} style={{ paddingVertical: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }}>
                       <Text style={[st.tekst, { fontSize: 14, color: wybrany ? M.akcent : K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko}{wybrany ? " ✓" : ""}</Text>
-                      <Text style={[st.maly, { marginTop: 2 }]}>str {z.atrybuty?.str ?? "—"} · tech {z.atrybuty?.dry ?? "—"} · pod {z.atrybuty?.pod ?? "—"}</Text>
+                      <Text style={[st.maly, { marginTop: 2 }]}>{sfg === "karne" ? `karne ${Math.round(um(z, "karne"))} · opanowanie ${Math.round(um(z, "opan"))}` : sfg === "wolne" ? `rzuty wolne ${Math.round(um(z, "wolne"))} · z dystansu ${Math.round(um(z, "dyst"))}` : `rożne ${Math.round(um(z, "rozne"))} · dośrodkowania ${Math.round(um(z, "dosr"))}`}</Text>
                     </Pressable>
                   );
                 })}
