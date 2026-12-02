@@ -34,7 +34,7 @@ const _cacheMurawy = new Map<string, THREE.CanvasTexture>();
 interface WariantMurawy { pasy: number; kratka: boolean; krzywe: number; kaluze: boolean; ziarno: number; lysiny: number }
 function wariantMurawy(klub: Klub, deszcz: boolean): WariantMurawy {
   const r = dnaStadionu("murawa:" + klub.nazwa), p = klub.poziom;
-  return { pasy: [12, 14, 16, 18, 18, 20, 22, 24][Math.floor(r() * 8)], kratka: p <= 4 ? r() < 0.7 : r() < 0.25, krzywe: p >= 7 ? 0.5 + r() * 0.5 : p >= 5 ? r() * 0.35 : 0,
+  return { pasy: [12, 14, 16, 18, 18, 20, 22, 24][Math.floor(r() * 8)], kratka: p <= 4 ? r() < 0.7 : r() < 0.25, krzywe: p >= 7 ? 0.25 + r() * 0.35 : 0, // tylko klasy A/B/C i subtelnie; wyżej linie proste i ostre
     kaluze: deszcz && p >= 4 && r() < (p >= 6 ? 0.85 : 0.45), ziarno: Math.floor(r() * 1e6), lysiny: p >= 7 ? 1.25 : p >= 5 ? 1.05 : 0.85 };
 }
 function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w?: WariantMurawy): THREE.CanvasTexture {
@@ -90,7 +90,7 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
   const cl = w.krzywe > 0 ? canvas(W, H) : null, gL = g; const gli = cl ? cl.getContext("2d")! : g;
   { const g = gli;
   const sx = W / DL, sy = H / SZ, L = (x: number) => x * sx, T = (y: number) => y * sy;
-  g.strokeStyle = snieg ? "#ff5a1f" : "rgba(255,255,255,0.95)"; g.lineWidth = (3.4 + w.krzywe * 1.6) * S; g.lineCap = "round";
+  g.strokeStyle = snieg ? "#ff5a1f" : "rgba(255,255,255,0.95)"; g.lineWidth = (3.4 + w.krzywe * 1.2) * S; g.lineCap = "round";
   g.shadowColor = snieg ? "rgba(255,90,31,0.4)" : "rgba(255,255,255,0.35)"; g.shadowBlur = 2 * S;
   g.strokeRect(L(0.5), T(0.5), L(DL - 1), T(SZ - 1));
   g.beginPath(); g.moveTo(L(DL / 2), T(0.5)); g.lineTo(L(DL / 2), T(SZ - 0.5)); g.stroke();
@@ -108,7 +108,7 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
   g.beginPath(); g.arc(L(DL / 2), T(SZ / 2), 3 * S, 0, Math.PI * 2); g.fill();
   g.shadowBlur = 0; }
   if (cl) { // przesunięcie pasami (falujące linie) + wytarcia farby
-    const tmp = canvas(W, H), gt = tmp.getContext("2d")!, n = 28, amp = w.krzywe * 3.2 * S;
+    const tmp = canvas(W, H), gt = tmp.getContext("2d")!, n = 14, amp = w.krzywe * 1.6 * S;
     let f0 = los() * 6;
     for (let i = 0; i < n; i++) { const x0 = (i * W) / n; gt.drawImage(cl, x0, 0, W / n + 1, H, x0, Math.sin(f0 + i * 0.7) * amp, W / n + 1, H); }
     const gc = cl.getContext("2d")!; gc.clearRect(0, 0, W, H); f0 = los() * 6;
