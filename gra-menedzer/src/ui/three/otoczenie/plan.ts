@@ -6,7 +6,7 @@
 // w dzień meczu), pola w pasy (szachownica upraw zależna od miesiąca), kałuże. Zabudowa dogęszczana proceduralnie tam,
 // gdzie OSM ma tylko część budynków (limit 90 na klub) — wzdłuż ulic osiedli i wsi.
 import type { OtoczenieOsm } from "../otoczenieDane";
-import { hp, wybierz, wazony } from "./los";
+import { hp, wybierz, wazony, ziarno } from "./los";
 import { type P2, type Obb, obb, pole, rogi, srodek, wSrodku, wypukly, najblizszy, dlugosc, naLamanej } from "./geom";
 import { type Warunki, type Uprawa, UPRAWY } from "./pora";
 import { type Szyld, szyld, szyldRemizy } from "./szyldy";
@@ -48,10 +48,19 @@ export class Siatka {
   i(x: number, z: number) { const a = Math.floor((x + this.R) / this.c), b = Math.floor((z + this.R) / this.c); return a < 0 || b < 0 || a >= this.n || b >= this.n ? -1 : b * this.n + a; }
   get(x: number, z: number) { const i = this.i(x, z); return i < 0 ? 0 : this.f[i]; }
   ustaw(x: number, z: number, fl: number) { const i = this.i(x, z); if (i >= 0) this.f[i] |= fl; }
-  wielokat(p: P2[], fl: number, marg = 0) {
-    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-    for (let x = Math.max(-this.R, x0 - marg) + 1; x < Math.min(this.R, x1 + marg); x += this.c) for (let z = Math.max(-this.R, z0 - marg) + 1; z < Math.min(this.R, z1 + marg); z += this.c) {
-      if (wSrodku(x, z, p)) this.ustaw(x, z, fl);
+  /** wypełnienie wielokąta (scanline po środkach komórek) */
+  wielokat(p: P2[], fl: number) {
+    const n = p.length; if (n < 3) return;
+    let z0 = Infinity, z1 = -Infinity; for (const q of p) { z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+    const j0 = Math.max(0, Math.floor((z0 + this.R) / this.c)), j1 = Math.min(this.n - 1, Math.floor((z1 + this.R) / this.c)), xs: number[] = [];
+    for (let j = j0; j <= j1; j++) {
+      const z = -this.R + (j + 0.5) * this.c; xs.length = 0;
+      for (let i = 0, k = n - 1; i < n; k = i++) { const [xi, zi] = p[i], [xk, zk] = p[k]; if ((zi > z) !== (zk > z)) xs.push(xi + ((z - zi) * (xk - xi)) / (zk - zi)); }
+      xs.sort((a2, b2) => a2 - b2);
+      for (let q = 0; q + 1 < xs.length; q += 2) {
+        const i0 = Math.max(0, Math.ceil((xs[q] + this.R) / this.c - 0.5)), i1 = Math.min(this.n - 1, Math.floor((xs[q + 1] + this.R) / this.c - 0.5));
+        for (let i = i0; i <= i1; i++) this.f[j * this.n + i] |= fl;
+      }
     }
   }
   pas(p: P2[], w: number, fl: number) {
@@ -106,7 +115,7 @@ const KOL = {
 };
 
 export function zbudujPlan(we: WejsciePlanu): Plan {
-  const { d, strefa, klucz, w } = we, Z = klucz.length * 131 + (klucz.charCodeAt(0) || 0);
+  const { d, strefa, klucz, w } = we, Z = ziarno(klucz) % 1000003;
   const H = (a: number, b: number, s: number) => hp(a, b, s * 7919 + Z);
   const S = new Siatka(), lek = !!we.lekka;
   const stat: Record<string, number> = {};
@@ -180,7 +189,7 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
       }
       case "kosciol": {
         b.h = hOsm > 6 ? Math.min(hOsm, 16) : Math.min(14, 8 + o.W * 0.35); b.pietro = b.h; b.dach = prost || o.W < 25 ? "dwu" : "plaski"; b.nach = 1.0;
-        const cegla = h0 < 0.45; b.sciana = cegla ? wybierz(KOL.cegla, h2) : h2 < 0.5 ? "#f2eee4" : "#efe3c0"; b.fasada = cegla ? FAS.cegla : FAS.kosciol;
+        const cegla = h0 < 0.45; b.sciana = cegla ? wybierz(["#b0603f", "#a8563e", "#b86a48"], h2) : h2 < 0.5 ? "#f2eee4" : "#efe3c0"; b.fasada = cegla ? FAS.cegla : FAS.kosciol;
         b.dachK = h1 < 0.5 ? "#8a3b2a" : h1 < 0.75 ? "#3e7a66" : "#4a4d52"; licz("kosciol"); break;
       }
       case "remiza": {

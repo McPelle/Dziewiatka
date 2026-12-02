@@ -42,7 +42,9 @@ uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
 uniform vec3 uOkoT;
 uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
-uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka włosów (cała w kolorze włosów)
+uniform vec2 uKrajT[9]; // krawędź „czapki” włosów: min/max elewacji co 22,5° azymutu (styk siatek skóry i czapki)
+uniform vec3 uSkoraP;   // płaska karnacja (jak czapka bez tekstury) — skóra przy styku dostaje ten sam kolor, styk znika
+uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka dłuższej fryzury (gęste włosy, linia nieco niżej)
 varying vec3 vTw;
 float h13t(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float szumT(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -62,12 +64,20 @@ vec3 twarzKolor(vec3 alb){
   vec3 p = vTw; float ax = abs(p.x);
   if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
   vec3 kW = mix(uWlosyT * uWlosyT, vec3(0.3), uSiwT);
+  // styk skóry z czapką (poszarpana krawędź siatki): pas skóry przy krawędzi w kolorze czapki — bez widocznego zygzaka
+  if (uLinT.w > 0.5 && uLinT.w < 1.5 && uSkoraP.r > 0.0) {
+    vec3 q0 = p - vec3(0.0, 0.012, -0.072); float r0 = length(q0);
+    float el0 = asin(clamp(q0.y / r0, -1.0, 1.0)), a0 = degrees(abs(atan(q0.x, q0.z))) / 22.5;
+    int i0 = int(clamp(floor(a0), 0.0, 7.0)); float f0 = clamp(a0 - float(i0), 0.0, 1.0);
+    vec2 k0 = mix(uKrajT[i0], uKrajT[i0 + 1], f0);
+    alb = mix(alb, uSkoraP, smoothstep(k0.x - 0.09, k0.x + 0.01, el0));
+  }
   // włosy na głowie: malowane na skórze i na „czapce” włosów — gładka linia włosów, zakola, łysina, siwienie od skroni
   if (uLinT.w > 0.5) {
     vec3 q = p - vec3(0.0, 0.012, -0.072); float r = length(q);
     float el = asin(clamp(q.y / r, -1.0, 1.0)), az = abs(atan(q.x, q.z));
     float nW = szumT(p * 150.0) * 0.6 + szumT(p * 420.0) * 0.4;
-    float pole = el - liniaT(az) + (nW - 0.5) * 0.035;
+    float pole = el - liniaT(az) + (nW - 0.5) * 0.035 + (uLinT.w > 1.5 ? 0.08 : 0.0); // dłuższa fryzura: włosy opadają nieco na czoło
     float wl = smoothstep(-0.012, 0.012, pole);
     wl *= smoothstep(1.0, 1.35, length(vec3((ax - 0.0753) / 0.017, (p.y + 0.0192) / 0.032, (p.z + 0.0801) / 0.024))); // uszy
     if (uLinT.z > 0.0) { float d = acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)); wl *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, d + (nW - 0.5) * 0.12); }
@@ -77,7 +87,7 @@ vec3 twarzKolor(vec3 alb){
     if (uFrT.x > 2.5 && uFrT.x < 3.5) gestW *= 0.28; // ogolona: tylko cień włosów
     float krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
     float pokrycie = wl * mix(1.0, (0.6 + 0.4 * szumT(p * 450.0)) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
-    if (uLinT.w > 1.5 && uLinT.w < 2.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach
+    if (uLinT.w > 1.5) pokrycie = max(pokrycie, wl); // czapka dłuższej fryzury — gęsto we włosach
     float siw = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0);
     vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
     kG *= 0.85 + 0.5 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie);
@@ -116,9 +126,38 @@ vec3 twarzKolor(vec3 alb){
 }
 `;
 
-function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1): THREE.Material {
+/** Krawędź czapki włosów (w układzie głowy portretowej): dla 9 azymutów 0–180° min. i maks. elewacja wierzchołków brzegowych. */
+const krajeCzapek = new WeakMap<THREE.BufferGeometry, THREE.Vector2[]>();
+function krajCzapki(geo: THREE.BufferGeometry): THREE.Vector2[] {
+  const z = krajeCzapek.get(geo); if (z) return z;
+  const wynik = Array.from({ length: 9 }, () => new THREE.Vector2(9, -9));
+  const idx = geo.index, pos = geo.getAttribute("position") as THREE.BufferAttribute | undefined;
+  if (idx && pos) {
+    const krawedzie = new Map<number, number>();
+    const klucz = (a: number, b: number) => (a < b ? a * 65536 + b : b * 65536 + a);
+    for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2); for (const k of [klucz(a, b), klucz(b, c), klucz(c, a)]) krawedzie.set(k, (krawedzie.get(k) ?? 0) + 1); }
+    // wierzchołki brzegowe (krawędź w jednym trójkącie); siatka może mieć zduplikowane wierzchołki (szwy UV) — porównujemy położenia
+    const v = new THREE.Vector3();
+    for (const [k, n] of krawedzie) {
+      if (n !== 1) continue;
+      for (const w of [Math.floor(k / 65536), k % 65536]) {
+        v.fromBufferAttribute(pos, w).sub(DOPAS_T).multiplyScalar(DOPAS_S); v.y -= 0.012; v.z += 0.072;
+        const r = v.length(); if (r < 1e-4) continue;
+        const el = Math.asin(Math.max(-1, Math.min(1, v.y / r))), az = Math.abs(Math.atan2(v.x, v.z)) * 180 / Math.PI;
+        if (el < -0.9) continue;
+        const i = Math.round(az / 22.5); const b = wynik[Math.max(0, Math.min(8, i))]; b.x = Math.min(b.x, el); b.y = Math.max(b.y, el);
+      }
+    }
+    // puste przedziały — z sąsiadów
+    for (let i = 0; i < 9; i++) if (wynik[i].x > 8) { const s = wynik[i - 1] ?? wynik[i + 1]; if (s && s.x < 8) wynik[i].copy(s); else wynik[i].set(9, 9); }
+  }
+  krajeCzapek.set(geo, wynik); return wynik;
+}
+
+function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1, kraj?: THREE.Vector2[], skoraP?: THREE.Color): THREE.Material {
   const mat = m.clone() as THREE.MeshStandardMaterial;
   const uni = {
+    uKrajT: { value: kraj ?? Array.from({ length: 9 }, () => new THREE.Vector2(9, 9)) }, uSkoraP: { value: skoraP ?? new THREE.Color(0, 0, 0) },
     uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) },
     uWlosyT: { value: new THREE.Color(p.wlosy[0], p.wlosy[1], p.wlosy[2]) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
@@ -129,7 +168,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS;");
     sh.fragmentShader = GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n");
   };
-  mat.customProgramCacheKey = () => "twarzModelu3";
+  mat.customProgramCacheKey = () => "twarzModelu4";
   mat.userData.twarz = uni;
   return mat;
 }
@@ -169,9 +208,12 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const czesc = (m: THREE.Mesh) => (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
   let matSkory: THREE.Material | null = null;
   const skoraM = glowy.find((m) => czesc(m) === "Skora") ?? glowy.find((m) => czesc(m) !== "Wlosy");
+  const czapka = glowy.find((m) => m !== skoraM && czesc(m) === "Wlosy");
+  const krajC = czapka ? krajCzapki(czapka.geometry) : undefined;
+  const skoraPlaska = kolorSkory3D(p).multiplyScalar(0.93); // skóra pod włosami bez tekstury — jasność jak czoło z teksturą
   if (skoraM) {
     const mm = skoraM.material as THREE.MeshStandardMaterial;
-    if (!mm.userData.twarz) { if ("color" in mm) mm.color.copy(skoraKol); /* dłonie/przedramiona tej postaci */ const nm = przygotujMaterial(mm, p) as THREE.MeshStandardMaterial; nm.color.copy(skoraKol); nowe.push(nm); skoraM.material = nm; matSkory = nm; }
+    if (!mm.userData.twarz) { if ("color" in mm) mm.color.copy(skoraKol); /* dłonie/przedramiona tej postaci */ const nm = przygotujMaterial(mm, p, 1, krajC, skoraPlaska) as THREE.MeshStandardMaterial; nm.color.copy(skoraKol); nowe.push(nm); skoraM.material = nm; matSkory = nm; }
     else { mm.color.copy(skoraKol); matSkory = mm; }
   }
   // pozostałe części w materiale skóry (dłonie, przedramiona, nogi przy opuszczonych getrach) — ta sama karnacja
@@ -184,7 +226,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const src = (matSkory ?? m.material) as THREE.MeshStandardMaterial;
     const baza = src.clone() as THREE.MeshStandardMaterial; baza.map = null; baza.onBeforeCompile = () => undefined; // bez tekstury skóry (UV czapki są inne)
     const nm = przygotujMaterial(baza, p, objetosc ? 2 : 1) as THREE.MeshStandardMaterial; baza.dispose();
-    nm.color.copy(kolorSkory3D(p)).multiplyScalar(0.93); // skóra pod włosami bez tekstury — jasność jak czoło z teksturą if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
+    nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
     nowe.push(nm); m.material = nm;
   }
   // morfy tożsamości

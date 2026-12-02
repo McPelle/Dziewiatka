@@ -31,6 +31,13 @@ młodzi), sponsorzy, prognoza pogody, terminarz — i decyduje, czy i co się wy
 | pogoda | `odsniezanie` (prognoza śnieg/mróz + naturalna murawa: odśnieżone boisko = mecz się odbywa) |
 | świat | `klubWKlopotach` (klub AI w Twojej lidze: kłopoty → walkower → wycofanie przez mechanizm realia5), `rozmowyFuzyjne` |
 
+**Wieści z lig** (`wiesci.ts`, skrzynka wiadomości, raz na kolejkę 0–2 pozycje z lig centralnych i regionu, wg „newsowości”):
+zmiana lidera, przesądzony awans/mistrzostwo (bez drużyn rezerw), serie, pogrom kolejki, progi króla strzelców,
+zbiorcza karuzela trenerska (co ≥4 kolejki). **Prawdziwe kluby (`k.prawdziwy`) dostają wyłącznie neutralne fakty
+sportowe wyliczone ze stanu gry.** Zdarzenia pozaboiskowe (licencja z nadzorem i inspekcja stadionu — tylko do V ligi,
+zmiana właściciela, kara punktowa za zaległości) oraz łańcuchy `klubWKlopotach`/`rozmowyFuzyjne` dotyczą wyłącznie
+klubów wygenerowanych przez grę. (Kronika klubów na ekranie klubu to osobny moduł `generatorSwiata`.)
+
 **Obserwacje** (reakcje na inne systemy, bez dublowania): „nowa miotła” u najbliższego rywala (karuzela trenerska
 z `sezon.ts`), termin zastępczy z datą po przełożeniu meczu (`s.zaleglosc`), rywal po fuzji (`polaczKluby`) w lidze.
 
@@ -46,6 +53,6 @@ Dodaj obiekt `Szablon` w `szablony/*.ts` i zarejestruj w `szablony/index.ts`. Et
 
 ## Testy
 ```
-npx tsx scripts/wydarzenia/symulacja.ts [sezony=3] [szczeble=1,4,6,8] [losowo|domyslna] [próbka=12]
+npx tsx scripts/wydarzenia/symulacja.ts [sezony=3] [szczeble=1,4,6,8] [losowo|domyslna] [próbka=12]   # SCIEZKA=0 — region z prawdziwymi klubami
 npx tsx scripts/wydarzenia/kryzys.ts [poziom=5] [dni=90]
 ```

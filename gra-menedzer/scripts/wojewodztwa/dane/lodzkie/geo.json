@@ -82,5 +82,77 @@
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat zgierski",
   "niejednoznaczne": false
+ },
+ "4036": {
+  "miasto": "Wygoda",
+  "lat": 51.3372,
+  "lon": 19.6011,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat piotrkowski",
+  "niejednoznaczne": true
+ },
+ "3953": {
+  "miasto": "Zgierz",
+  "lat": 51.8561,
+  "lon": 19.4052,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zgierski",
+  "niejednoznaczne": false
+ },
+ "3979": {
+  "miasto": "Głowno",
+  "lat": 51.9661,
+  "lon": 19.7136,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zgierski",
+  "niejednoznaczne": false
+ },
+ "7799": {
+  "miasto": "Łódź",
+  "lat": 51.7687,
+  "lon": 19.457,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "8045": {
+  "miasto": "Wojsławice",
+  "lat": 51.6562,
+  "lon": 18.9161,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat zduńskowolski",
+  "niejednoznaczne": true
+ },
+ "3951": {
+  "miasto": "Piotrków Trybunalski",
+  "lat": 51.4083,
+  "lon": 19.6962,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "",
+  "niejednoznaczne": false
+ },
+ "3982": {
+  "miasto": "Justynów",
+  "lat": 51.2463,
+  "lon": 20.0102,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat piotrkowski",
+  "niejednoznaczne": true
+ },
+ "3975": {
+  "miasto": "Pabianice",
+  "lat": 51.664,
+  "lon": 19.3535,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pabianicki",
+  "niejednoznaczne": false
+ },
+ "383": {
+  "miasto": "Rzgów",
+  "lat": 51.6628,
+  "lon": 19.4909,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat łódzki wschodni",
+  "niejednoznaczne": false
  }
 }

@@ -1,0 +1,5532 @@
+{
+ "zrodlo": "regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/",
+ "ligi": [
+  {
+   "kat": "IV",
+   "katalog": "4_Liga",
+   "grupa": "mazowiecka",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/4_Liga/mazowiecka/",
+   "tytul": "Mazowieckie | 4. Liga | mazowiecka",
+   "etykieta": "mazowiecka",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka",
+    "31\n. kolejka",
+    "32\n. kolejka",
+    "33\n. kolejka",
+    "34\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "13 sie - 15 sie",
+    "21 sie - 22 sie",
+    "26 sie",
+    "29 sie - 30 sie",
+    "05 wrz",
+    "12 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź",
+    "09 paź - 11 paź",
+    "17 paź",
+    "23 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "14 lis",
+    "20 lis - 21 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4276",
+     "nazwa": "MKS Piaseczno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_Piaseczno/mazowiecka/",
+     "poz": 1,
+     "mecze": 17
+    },
+    {
+     "id": "7285",
+     "nazwa": "Polonia II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Polonia_II_Warszawa/mazowiecka/",
+     "poz": 2,
+     "mecze": 17
+    },
+    {
+     "id": "586",
+     "nazwa": "Podlasie Sokołów Podlaski",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Podlasie_Sokolow_Podlaski/mazowiecka/",
+     "poz": 3,
+     "mecze": 17
+    },
+    {
+     "id": "369",
+     "nazwa": "Legionovia Legionowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Legionovia_Legionowo/mazowiecka/",
+     "poz": 4,
+     "mecze": 17
+    },
+    {
+     "id": "371",
+     "nazwa": "Ursus Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ursus_Warszawa/mazowiecka/",
+     "poz": 5,
+     "mecze": 17
+    },
+    {
+     "id": "544",
+     "nazwa": "Makowianka Maków Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Makowianka_Makow_Mazowiecki/mazowiecka/",
+     "poz": 6,
+     "mecze": 17
+    },
+    {
+     "id": "425",
+     "nazwa": "Hutnik Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Hutnik_Warszawa/mazowiecka/",
+     "poz": 7,
+     "mecze": 17
+    },
+    {
+     "id": "518",
+     "nazwa": "Mszczonowianka Mszczonów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mszczonowianka_Mszczonow/mazowiecka/",
+     "poz": 8,
+     "mecze": 17
+    },
+    {
+     "id": "7590",
+     "nazwa": "Talent Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Talent_Warszawa/mazowiecka/",
+     "poz": 9,
+     "mecze": 17
+    },
+    {
+     "id": "376",
+     "nazwa": "Broń Radom",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Bron_Radom/mazowiecka/",
+     "poz": 10,
+     "mecze": 17
+    },
+    {
+     "id": "568",
+     "nazwa": "Oskar Przysucha",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Oskar_Przysucha/mazowiecka/",
+     "poz": 11,
+     "mecze": 17
+    },
+    {
+     "id": "385",
+     "nazwa": "Błonianka Błonie",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blonianka_Blonie/mazowiecka/",
+     "poz": 12,
+     "mecze": 17
+    },
+    {
+     "id": "514",
+     "nazwa": "ENEA KS Energia Kozienice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/ENEA_KS_Energia_Kozienice/mazowiecka/",
+     "poz": 13,
+     "mecze": 17
+    },
+    {
+     "id": "380",
+     "nazwa": "Mazur Karczew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_Karczew/mazowiecka/",
+     "poz": 14,
+     "mecze": 17
+    },
+    {
+     "id": "520",
+     "nazwa": "Victoria Sulejówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Victoria_Sulejowek/mazowiecka/",
+     "poz": 15,
+     "mecze": 17
+    },
+    {
+     "id": "493",
+     "nazwa": "Nadnarwianka Pułtusk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Nadnarwianka_Pultusk/mazowiecka/",
+     "poz": 16,
+     "mecze": 17
+    },
+    {
+     "id": "490",
+     "nazwa": "KS Łomianki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Lomianki/mazowiecka/",
+     "poz": 17,
+     "mecze": 17
+    },
+    {
+     "id": "494",
+     "nazwa": "MKS Przasnysz",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_Przasnysz/mazowiecka/",
+     "poz": 18,
+     "mecze": 17
+    }
+   ],
+   "liczba": 18,
+   "mecze": 153
+  },
+  {
+   "kat": "V",
+   "katalog": "5_Liga",
+   "grupa": "mazowiecka_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/5_Liga/mazowiecka_I/",
+   "tytul": "Mazowieckie | 5. Liga | mazowiecka I",
+   "etykieta": "mazowiecka I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 19 sie",
+    "14 sie - 16 sie",
+    "21 sie - 23 sie",
+    "26 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "09 paź - 11 paź",
+    "16 paź - 17 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "13 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "616",
+     "nazwa": "Ożarowianka Ożarów Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ozarowianka_Ozarow_Mazowiecki/mazowiecka_I/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "498",
+     "nazwa": "Narew Ostrołęka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Narew_Ostroleka/mazowiecka_I/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "600",
+     "nazwa": "Drukarz Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Drukarz_Warszawa/mazowiecka_I/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "630",
+     "nazwa": "Naprzód Zielonki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Naprzod_Zielonki/mazowiecka_I/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "492",
+     "nazwa": "Huragan Wołomin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Huragan_Wolomin/mazowiecka_I/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "4307",
+     "nazwa": "PAF Płońsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/PAF_Plonsk/mazowiecka_I/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "6211",
+     "nazwa": "Białe Orły Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Biale_Orly_Warszawa/mazowiecka_I/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "496",
+     "nazwa": "Bug Wyszków",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Bug_Wyszkow/mazowiecka_I/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "513",
+     "nazwa": "Znicz II Pruszków",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Znicz_II_Pruszkow/mazowiecka_I/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "605",
+     "nazwa": "Marcovia Marki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Marcovia_Marki/mazowiecka_I/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "6866",
+     "nazwa": "Escola Varsovia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Escola_Varsovia/mazowiecka_I/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "744",
+     "nazwa": "Gladiator Słoszewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Gladiator_Sloszewo/mazowiecka_I/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "502",
+     "nazwa": "Błękitni Gąbin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blekitni_Gabin/mazowiecka_I/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "609",
+     "nazwa": "Sokół Serock",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sokol_Serock/mazowiecka_I/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "602",
+     "nazwa": "Wicher Kobyłka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wicher_Kobylka/mazowiecka_I/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "506",
+     "nazwa": "Kasztelan Sierpc",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Kasztelan_Sierpc/mazowiecka_I/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "V",
+   "katalog": "5_Liga",
+   "grupa": "mazowiecka_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/5_Liga/mazowiecka_II/",
+   "tytul": "Mazowieckie | 5. Liga | mazowiecka II",
+   "etykieta": "mazowiecka II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "15 sie - 16 sie",
+    "21 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "516",
+     "nazwa": "Józefovia Józefów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jozefovia_Jozefow/mazowiecka_II/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "512",
+     "nazwa": "Wilga Garwolin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wilga_Garwolin/mazowiecka_II/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "522",
+     "nazwa": "Pilica Białobrzegi",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pilica_Bialobrzegi/mazowiecka_II/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "521",
+     "nazwa": "Żyrardowianka Żyrardów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zyrardowianka_Zyrardow/mazowiecka_II/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "626",
+     "nazwa": "Ursus II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ursus_II_Warszawa/mazowiecka_II/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "710",
+     "nazwa": "Drogowiec Jedlińsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Drogowiec_Jedlinsk/mazowiecka_II/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "729",
+     "nazwa": "Radomiak II Radom",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Radomiak_II_Radom/mazowiecka_II/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "573",
+     "nazwa": "Jodła Jedlnia-Letnisko",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jodla_Jedlnia-Letnisko/mazowiecka_II/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "572",
+     "nazwa": "Powiślanka Lipsko",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Powislanka_Lipsko/mazowiecka_II/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "588",
+     "nazwa": "Tygrys Huta Mińska",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tygrys_Huta_Minska/mazowiecka_II/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "8071",
+     "nazwa": "Champion Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Champion_Warszawa/mazowiecka_II/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "571",
+     "nazwa": "Proch Pionki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Proch_Pionki/mazowiecka_II/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "623",
+     "nazwa": "LKS Chlebnia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_Chlebnia/mazowiecka_II/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "617",
+     "nazwa": "Perła Złotokłos",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Perla_Zlotoklos/mazowiecka_II/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "509",
+     "nazwa": "MKP Pogoń II Siedlce",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKP_Pogon_II_Siedlce/mazowiecka_II/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "688",
+     "nazwa": "Wektra Zbuczyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wektra_Zbuczyn/mazowiecka_II/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Liga_okregowa",
+   "grupa": "Ciechanow-Ostroleka",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Liga_okregowa/Ciechanow-Ostroleka/",
+   "tytul": "Mazowieckie | Liga okręgowa | Ciechanów-Ostrołęka",
+   "etykieta": "Ciechanów-Ostrołęka",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź",
+    "07 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "11 lis - 14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "501",
+     "nazwa": "Wkra Żuromin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wkra_Zuromin/Ciechanow-Ostroleka/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "754",
+     "nazwa": "Kurpik Kadzidło",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Kurpik_Kadzidlo/Ciechanow-Ostroleka/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "761",
+     "nazwa": "Opia Opinogóra",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Opia_Opinogora/Ciechanow-Ostroleka/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "545",
+     "nazwa": "Kryształ Glinojeck",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Krysztal_Glinojeck/Ciechanow-Ostroleka/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "6233",
+     "nazwa": "Mławianka II Mława",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mlawianka_II_Mlawa/Ciechanow-Ostroleka/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "500",
+     "nazwa": "Ostrovia Ostrów Mazowiecka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ostrovia_Ostrow_Mazowiecka/Ciechanow-Ostroleka/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "751",
+     "nazwa": "Rzekunianka Rzekuń",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Rzekunianka_Rzekun/Ciechanow-Ostroleka/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "539",
+     "nazwa": "MKS Ciechanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_Ciechanow/Ciechanow-Ostroleka/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "541",
+     "nazwa": "Korona Szydłowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Korona_Szydlowo/Ciechanow-Ostroleka/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "8006",
+     "nazwa": "Narew II Ostrołęka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Narew_II_Ostroleka/Ciechanow-Ostroleka/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "550",
+     "nazwa": "GKS Strzegowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Strzegowo/Ciechanow-Ostroleka/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "535",
+     "nazwa": "Mazowsze Jednorożec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazowsze_Jednorozec/Ciechanow-Ostroleka/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "7201",
+     "nazwa": "ULKS Ołdaki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/ULKS_Oldaki/Ciechanow-Ostroleka/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "543",
+     "nazwa": "Żbik Nasielsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zbik_Nasielsk/Ciechanow-Ostroleka/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "537",
+     "nazwa": "Orzeł Sypniewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Sypniewo/Ciechanow-Ostroleka/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "755",
+     "nazwa": "Konopianka Konopki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Konopianka_Konopki/Ciechanow-Ostroleka/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Liga_okregowa",
+   "grupa": "Plock",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Liga_okregowa/Plock/",
+   "tytul": "Mazowieckie | Liga okręgowa | Płock",
+   "etykieta": "Płock",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 08 wrz",
+    "05 wrz - 08 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 29 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "553",
+     "nazwa": "Amator Maszewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Amator_Maszewo/Plock/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "504",
+     "nazwa": "Mazur Gostynin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_Gostynin/Plock/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "785",
+     "nazwa": "Delta Słupno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Delta_Slupno/Plock/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "6874",
+     "nazwa": "Polonia Radzanowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Polonia_Radzanowo/Plock/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "737",
+     "nazwa": "Sparta Mochowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sparta_Mochowo/Plock/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "563",
+     "nazwa": "Stoczniowiec Płock",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Stoczniowiec_Plock/Plock/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "738",
+     "nazwa": "Lwówianka Lwówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Lwowianka_Lwowek/Plock/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "564",
+     "nazwa": "Unia Iłów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Unia_Ilow/Plock/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "6597",
+     "nazwa": "Szopen Sanniki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Szopen_Sanniki/Plock/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "558",
+     "nazwa": "Skrwa Łukomie",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Skrwa_Lukomie/Plock/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "556",
+     "nazwa": "Zryw Bielsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zryw_Bielsk/Plock/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "731",
+     "nazwa": "Wicher Cieszewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wicher_Cieszewo/Plock/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "734",
+     "nazwa": "Stegny Wyszogród",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Stegny_Wyszogrod/Plock/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "730",
+     "nazwa": "Start Proboszczewice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Start_Proboszczewice/Plock/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Liga_okregowa",
+   "grupa": "Radom",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Liga_okregowa/Radom/",
+   "tytul": "Mazowieckie | Liga okręgowa | Radom",
+   "etykieta": "Radom",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "12 sie - 16 sie",
+    "22 sie - 23 sie",
+    "26 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "14 paź - 17 paź",
+    "24 paź - 25 paź",
+    "29 paź - 31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "698",
+     "nazwa": "LKS Promna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_Promna/Radom/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "517",
+     "nazwa": "Szydłowianka Szydłowiec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Szydlowianka_Szydlowiec/Radom/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "515",
+     "nazwa": "Mazowsze Grójec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazowsze_Grojec/Radom/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "724",
+     "nazwa": "Energia II Kozienice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Energia_II_Kozienice/Radom/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "570",
+     "nazwa": "KS Warka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Warka/Radom/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "507",
+     "nazwa": "Polonia Iłża",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Polonia_Ilza/Radom/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "569",
+     "nazwa": "Sokół Przytyk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sokol_Przytyk/Radom/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "6613",
+     "nazwa": "KS Stromiec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Stromiec/Radom/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "728",
+     "nazwa": "Centrum Radom",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Centrum_Radom/Radom/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "581",
+     "nazwa": "Iłżanka Kazanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ilzanka_Kazanow/Radom/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "582",
+     "nazwa": "Gracja Tczów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Gracja_Tczow/Radom/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "381",
+     "nazwa": "Orzeł Wierzbica",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Wierzbica/Radom/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "6210",
+     "nazwa": "Młodzik 18 Radom",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mlodzik_18_Radom/Radom/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "579",
+     "nazwa": "Oronka Orońsko",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Oronka_Oronsko/Radom/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "700",
+     "nazwa": "Zodiak Sucha",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zodiak_Sucha/Radom/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "4300",
+     "nazwa": "Królewscy Jedlnia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Krolewscy_Jedlnia/Radom/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Liga_okregowa",
+   "grupa": "Siedlce",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Liga_okregowa/Siedlce/",
+   "tytul": "Mazowieckie | Liga okręgowa | Siedlce",
+   "etykieta": "Siedlce",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "07 sie - 09 sie",
+    "13 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "692",
+     "nazwa": "Mazovia II Mińsk Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazovia_II_Minsk_Mazowiecki/Siedlce/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "685",
+     "nazwa": "Watra Mrozy",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Watra_Mrozy/Siedlce/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "595",
+     "nazwa": "Zryw Sobolew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zryw_Sobolew/Siedlce/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "584",
+     "nazwa": "Naprzód Skórzec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Naprzod_Skorzec/Siedlce/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "684",
+     "nazwa": "Fenix Siennica",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Fenix_Siennica/Siedlce/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "598",
+     "nazwa": "Orzeł Unin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Unin/Siedlce/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "693",
+     "nazwa": "ULKS Gołąbek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/ULKS_Golabek/Siedlce/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "4316",
+     "nazwa": "MKS Małkinia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_Malkinia/Siedlce/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "592",
+     "nazwa": "Victoria Kałuszyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Victoria_Kaluszyn/Siedlce/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "589",
+     "nazwa": "Wilga Miastków Kościelny",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wilga_Miastkow_Koscielny/Siedlce/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "594",
+     "nazwa": "Sęp Żelechów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sep_Zelechow/Siedlce/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "7780",
+     "nazwa": "Podlasie II Sokołów Podlaski",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Podlasie_II_Sokolow_Podlaski/Siedlce/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "802",
+     "nazwa": "Jastrząb Żeliszew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jastrzab_Zeliszew/Siedlce/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "7566",
+     "nazwa": "ŁDK Łosice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LDK_Losice/Siedlce/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "691",
+     "nazwa": "Płomień Dębe Wielkie",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Plomien_Debe_Wielkie/Siedlce/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "499",
+     "nazwa": "Czarni Węgrów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Czarni_Wegrow/Siedlce/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Liga_okregowa",
+   "grupa": "Warszawa_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Liga_okregowa/Warszawa_I/",
+   "tytul": "Mazowieckie | Liga okręgowa | Warszawa I",
+   "etykieta": "Warszawa I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 12 sie",
+    "15 sie - 26 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 14 paź",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "16 paź - 19 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "06 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "606",
+     "nazwa": "Mazur Radzymin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_Radzymin/Warszawa_I/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "665",
+     "nazwa": "Advit Wiązowna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Advit_Wiazowna/Warszawa_I/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "8024",
+     "nazwa": "EsKadra Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/EsKadra_Warszawa/Warszawa_I/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "7303",
+     "nazwa": "Orły Zielonka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orly_Zielonka/Warszawa_I/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "6178",
+     "nazwa": "Delta Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Delta_Warszawa/Warszawa_I/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "9650",
+     "nazwa": "Talent II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Talent_II_Warszawa/Warszawa_I/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "614",
+     "nazwa": "Legionovia II Legionowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Legionovia_II_Legionowo/Warszawa_I/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "661",
+     "nazwa": "Victoria II Sulejówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Victoria_II_Sulejowek/Warszawa_I/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "603",
+     "nazwa": "Ząbkovia II Ząbki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zabkovia_II_Zabki/Warszawa_I/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "675",
+     "nazwa": "Świt II Nowy Dwór Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Swit_II_Nowy_Dwor_Mazowiecki/Warszawa_I/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "1500",
+     "nazwa": "Ślimak Halinów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Slimak_Halinow/Warszawa_I/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "615",
+     "nazwa": "KS Wesoła",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Wesola/Warszawa_I/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "607",
+     "nazwa": "Grom Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Grom_Warszawa/Warszawa_I/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "7783",
+     "nazwa": "Madziar Nieporęt",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Madziar_Nieporet/Warszawa_I/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "4270",
+     "nazwa": "Agape Białołęka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Agape_Bialoleka/Warszawa_I/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "6245",
+     "nazwa": "Hutnik II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Hutnik_II_Warszawa/Warszawa_I/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Liga_okregowa",
+   "grupa": "Warszawa_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Liga_okregowa/Warszawa_II/",
+   "tytul": "Mazowieckie | Liga okręgowa | Warszawa II",
+   "etykieta": "Warszawa II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "07 sie - 09 sie",
+    "15 sie - 26 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "06 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "8075",
+     "nazwa": "Polonia III Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Polonia_III_Warszawa/Warszawa_II/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "508",
+     "nazwa": "Okęcie Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Okecie_Warszawa/Warszawa_II/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "386",
+     "nazwa": "Piast Piastów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Piast_Piastow/Warszawa_II/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "628",
+     "nazwa": "Laura Chylice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Laura_Chylice/Warszawa_II/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "624",
+     "nazwa": "KS Teresin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Teresin/Warszawa_II/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "551",
+     "nazwa": "Partyzant Leszno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Partyzant_Leszno/Warszawa_II/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "632",
+     "nazwa": "Promyk Nowa Sucha",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Promyk_Nowa_Sucha/Warszawa_II/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "647",
+     "nazwa": "Jedność Żabieniec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jednosc_Zabieniec/Warszawa_II/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "825",
+     "nazwa": "Orzeł Kampinos",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Kampinos/Warszawa_II/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "7561",
+     "nazwa": "GKS Podolszyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Podolszyn/Warszawa_II/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "4275",
+     "nazwa": "SEMP Ursynów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/SEMP_Ursynow/Warszawa_II/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "636",
+     "nazwa": "Pogoń II Grodzisk Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pogon_II_Grodzisk_Mazowiecki/Warszawa_II/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "658",
+     "nazwa": "Korona Góra Kalwaria",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Korona_Gora_Kalwaria/Warszawa_II/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "656",
+     "nazwa": "Orzeł Baniocha",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Baniocha/Warszawa_II/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "6171",
+     "nazwa": "Unia Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Unia_Warszawa/Warszawa_II/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "7560",
+     "nazwa": "City Wilanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/City_Wilanow/Warszawa_II/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 119
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Ciechanow-Ostroleka",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Ciechanow-Ostroleka/",
+   "tytul": "Mazowieckie | Klasa A | Ciechanów-Ostrołęka",
+   "etykieta": "Ciechanów-Ostrołęka",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 29 wrz",
+    "03 paź - 04 paź",
+    "09 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "547",
+     "nazwa": "Sona Nowe Miasto",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sona_Nowe_Miasto/Ciechanow-Ostroleka/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "9103",
+     "nazwa": "Makowianka II Maków Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Makowianka_II_Makow_Mazowiecki/Ciechanow-Ostroleka/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "540",
+     "nazwa": "Wkra Bieżuń",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wkra_Biezun/Ciechanow-Ostroleka/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "770",
+     "nazwa": "Orz Goworowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orz_Goworowo/Ciechanow-Ostroleka/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "7779",
+     "nazwa": "Wkra Cieksyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wkra_Cieksyn/Ciechanow-Ostroleka/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "743",
+     "nazwa": "Wkra Sochocin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wkra_Sochocin/Ciechanow-Ostroleka/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "8896",
+     "nazwa": "MKS II Przasnysz",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_II_Przasnysz/Ciechanow-Ostroleka/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "765",
+     "nazwa": "ALDO Bartnik Myszyniec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/ALDO_Bartnik_Myszyniec/Ciechanow-Ostroleka/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "766",
+     "nazwa": "GUKS Krasnosielc",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GUKS_Krasnosielc/Ciechanow-Ostroleka/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "6869",
+     "nazwa": "Żbik II Nasielsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zbik_II_Nasielsk/Ciechanow-Ostroleka/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6485",
+     "nazwa": "Wkra Radzanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wkra_Radzanow/Ciechanow-Ostroleka/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "6873",
+     "nazwa": "Wymakracz Długosiodło",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wymakracz_Dlugosiodlo/Ciechanow-Ostroleka/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "546",
+     "nazwa": "Iskra Krasne",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Iskra_Krasne/Ciechanow-Ostroleka/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "8299",
+     "nazwa": "PAF II Płońsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/PAF_II_Plonsk/Ciechanow-Ostroleka/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 89
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Plock",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Plock/",
+   "tytul": "Mazowieckie | Klasa A | Płock",
+   "etykieta": "Płock",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6262",
+     "nazwa": "Orkan Sochaczew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orkan_Sochaczew/Plock/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "559",
+     "nazwa": "Świt Staroźreby",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Swit_Starozreby/Plock/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "554",
+     "nazwa": "Skra Drobin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Skra_Drobin/Plock/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "497",
+     "nazwa": "Błękitni Raciąż",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blekitni_Raciaz/Plock/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "4310",
+     "nazwa": "Wisła Główina-Sobowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wisla_Glowina-Sobowo/Plock/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "8897",
+     "nazwa": "Stoczniowiec II Płock",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Stoczniowiec_II_Plock/Plock/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "735",
+     "nazwa": "Zorza Szczawin Kościelny",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zorza_Szczawin_Koscielny/Plock/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "783",
+     "nazwa": "Błyskawica Lucień",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blyskawica_Lucien/Plock/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "4302",
+     "nazwa": "GKS Góra",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Gora/Plock/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "562",
+     "nazwa": "Huragan Bodzanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Huragan_Bodzanow/Plock/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "567",
+     "nazwa": "Pogoń Słupia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pogon_Slupia/Plock/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "560",
+     "nazwa": "Unia Czermno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Unia_Czermno/Plock/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 63
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Radom_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Radom_I/",
+   "tytul": "Mazowieckie | Klasa A | Radom I",
+   "etykieta": "Radom I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "722",
+     "nazwa": "Iskra Gózd",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Iskra_Gozd/Radom_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "574",
+     "nazwa": "Zawisza Sienno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zawisza_Sienno/Radom_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "583",
+     "nazwa": "Skaryszewianka Skaryszew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Skaryszewianka_Skaryszew/Radom_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "716",
+     "nazwa": "Akcja Jastrzębia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Akcja_Jastrzebia/Radom_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "4308",
+     "nazwa": "LZS Magnuszew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LZS_Magnuszew/Radom_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "4301",
+     "nazwa": "Postęp Łaziska",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Postep_Laziska/Radom_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "577",
+     "nazwa": "Legion Głowaczów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Legion_Glowaczow/Radom_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "8013",
+     "nazwa": "Gracja II Tczów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Gracja_II_Tczow/Radom_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "576",
+     "nazwa": "Zwolenianka Zwoleń",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zwolenianka_Zwolen/Radom_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "6250",
+     "nazwa": "Proch II Pionki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Proch_II_Pionki/Radom_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "720",
+     "nazwa": "KS Chomentów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Chomentow/Radom_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "718",
+     "nazwa": "KS Jastrząb",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Jastrzab/Radom_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "714",
+     "nazwa": "KS Maków",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Makow/Radom_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "4309",
+     "nazwa": "KP Stanisławice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KP_Stanislawice/Radom_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Radom_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Radom_II/",
+   "tytul": "Mazowieckie | Klasa A | Radom II",
+   "etykieta": "Radom II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "21 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "575",
+     "nazwa": "Pilica Nowe Miasto nad Pilicą",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pilica_Nowe_Miasto_nad_Pilica/Radom_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "703",
+     "nazwa": "Orzeł Gielniów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Gielniow/Radom_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "4297",
+     "nazwa": "MKS Wyśmierzyce",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_Wysmierzyce/Radom_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "705",
+     "nazwa": "Powała Taczów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Powala_Taczow/Radom_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "8352",
+     "nazwa": "LKS II Promna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_II_Promna/Radom_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "706",
+     "nazwa": "Jaguar Wolanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jaguar_Wolanow/Radom_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "6612",
+     "nazwa": "Blask Odrzywół",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blask_Odrzywol/Radom_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "702",
+     "nazwa": "KS Potworów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Potworow/Radom_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "709",
+     "nazwa": "KS Błotnica Stara",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Blotnica_Stara/Radom_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "578",
+     "nazwa": "Ruszcovia Borkowice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ruszcovia_Borkowice/Radom_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "797",
+     "nazwa": "GKS Belsk Duży",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Belsk_Duzy/Radom_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "701",
+     "nazwa": "Sadownik Błędów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sadownik_Bledow/Radom_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "7575",
+     "nazwa": "KS Wysokin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Wysokin/Radom_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "726",
+     "nazwa": "Zorza Kowala",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zorza_Kowala/Radom_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 89
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Siedlce",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Siedlce/",
+   "tytul": "Mazowieckie | Klasa A | Siedlce",
+   "etykieta": "Siedlce",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "597",
+     "nazwa": "Zorza Sterdyń",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zorza_Sterdyn/Siedlce/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "6594",
+     "nazwa": "GKS Andrzejewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Andrzejewo/Siedlce/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "696",
+     "nazwa": "GKS Dobre",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Dobre/Siedlce/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "7998",
+     "nazwa": "Tygrys II Huta Mińska",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tygrys_II_Huta_Minska/Siedlce/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "804",
+     "nazwa": "Kosovia Kosów Lacki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Kosovia_Kosow_Lacki/Siedlce/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "587",
+     "nazwa": "Jabłonianka Jabłonna Lacka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jablonianka_Jablonna_Lacka/Siedlce/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "593",
+     "nazwa": "Hutnik Huta Czechy",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Hutnik_Huta_Czechy/Siedlce/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "7770",
+     "nazwa": "Amazonka Wiśniew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Amazonka_Wisniew/Siedlce/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "686",
+     "nazwa": "Tajfun Jartypory",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tajfun_Jartypory/Siedlce/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "805",
+     "nazwa": "Olimpia Latowicz",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Olimpia_Latowicz/Siedlce/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "697",
+     "nazwa": "Jutrzenka Cegłów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jutrzenka_Ceglow/Siedlce/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "6595",
+     "nazwa": "Iskra Zaręby Kościelne",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Iskra_Zareby_Koscielne/Siedlce/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "694",
+     "nazwa": "Błękitni Stoczek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blekitni_Stoczek/Siedlce/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "801",
+     "nazwa": "Grodzisk Krzymosze",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Grodzisk_Krzymosze/Siedlce/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Warszawa_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_I/",
+   "tytul": "Mazowieckie | Klasa A | Warszawa I",
+   "etykieta": "Warszawa I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "16 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9179",
+     "nazwa": "Tornado Dobczyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tornado_Dobczyn/Warszawa_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "4272",
+     "nazwa": "Sokół II Serock",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sokol_II_Serock/Warszawa_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "591",
+     "nazwa": "ŁKS Łochów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_Lochow/Warszawa_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "7777",
+     "nazwa": "Płudy Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pludy_Warszawa/Warszawa_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "817",
+     "nazwa": "Mazur II Radzymin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_II_Radzymin/Warszawa_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "604",
+     "nazwa": "Bóbr Tłuszcz",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Bobr_Tluszcz/Warszawa_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "4271",
+     "nazwa": "Inter Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Inter_Warszawa/Warszawa_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "8901",
+     "nazwa": "AP FFK Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/AP_FFK_Warszawa/Warszawa_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "9175",
+     "nazwa": "Lider Zakroczym",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Lider_Zakroczym/Warszawa_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "676",
+     "nazwa": "KS II Łomianki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_II_Lomianki/Warszawa_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "671",
+     "nazwa": "Dąb Wieliszew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Dab_Wieliszew/Warszawa_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "8749",
+     "nazwa": "Orły II Zielonka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orly_II_Zielonka/Warszawa_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "8643",
+     "nazwa": "Nadbużanka Słopsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Nadbuzanka_Slopsk/Warszawa_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "629",
+     "nazwa": "Ryś Laski",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Rys_Laski/Warszawa_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Warszawa_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_II/",
+   "tytul": "Mazowieckie | Klasa A | Warszawa II",
+   "etykieta": "Warszawa II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "04 wrz - 05 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 03 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "23 paź - 25 paź",
+    "29 paź - 31 paź",
+    "06 lis - 08 lis",
+    "14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "378",
+     "nazwa": "OKS Start Otwock",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/OKS_Start_Otwock/Warszawa_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "663",
+     "nazwa": "Józefovia II Józefów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jozefovia_II_Jozefow/Warszawa_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "662",
+     "nazwa": "Wisła Dziecinów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wisla_Dziecinow/Warszawa_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "6261",
+     "nazwa": "Mazur II Karczew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_II_Karczew/Warszawa_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "6188",
+     "nazwa": "Drukarz II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Drukarz_II_Warszawa/Warszawa_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "7565",
+     "nazwa": "Promnik Gończyce",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Promnik_Gonczyce/Warszawa_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "657",
+     "nazwa": "Vulcan Wólka Mlądzka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Vulcan_Wolka_Mladzka/Warszawa_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "9447",
+     "nazwa": "EsKadra II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/EsKadra_II_Warszawa/Warszawa_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "850",
+     "nazwa": "Amur Wilga",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Amur_Wilga/Warszawa_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "601",
+     "nazwa": "PKS Radość Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/PKS_Radosc_Warszawa/Warszawa_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "847",
+     "nazwa": "Wilga II Garwolin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wilga_II_Garwolin/Warszawa_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "9419",
+     "nazwa": "GKP Targówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKP_Targowek/Warszawa_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "849",
+     "nazwa": "Orzeł Parysów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Parysow/Warszawa_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "852",
+     "nazwa": "KS Glinianka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Glinianka/Warszawa_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Warszawa_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_III/",
+   "tytul": "Mazowieckie | Klasa A | Warszawa III",
+   "etykieta": "Warszawa III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 16 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 21 paź",
+    "24 paź - 25 paź",
+    "28 paź - 31 paź",
+    "07 lis - 18 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6174",
+     "nazwa": "MKS II Piaseczno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_II_Piaseczno/Warszawa_III/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "8903",
+     "nazwa": "Ursus III Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ursus_III_Warszawa/Warszawa_III/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "618",
+     "nazwa": "Przyszłość Włochy",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Przyszlosc_Wlochy/Warszawa_III/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "8651",
+     "nazwa": "Hubertus Zalesie Górne",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Hubertus_Zalesie_Gorne/Warszawa_III/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "652",
+     "nazwa": "Perła II Złotokłos",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Perla_II_Zlotoklos/Warszawa_III/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "519",
+     "nazwa": "Sparta Jazgarzew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sparta_Jazgarzew/Warszawa_III/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "608",
+     "nazwa": "Olimpia Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Olimpia_Warszawa/Warszawa_III/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "644",
+     "nazwa": "Sarmata Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sarmata_Warszawa/Warszawa_III/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "8120",
+     "nazwa": "Progres Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Progres_Warszawa/Warszawa_III/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "621",
+     "nazwa": "KS Raszyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Raszyn/Warszawa_III/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "8026",
+     "nazwa": "Victoria Głosków",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Victoria_Gloskow/Warszawa_III/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "6242",
+     "nazwa": "Farmacja Tarchomin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Farmacja_Tarchomin/Warszawa_III/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "8019",
+     "nazwa": "Orzeł II Baniocha",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_II_Baniocha/Warszawa_III/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "625",
+     "nazwa": "Świt Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Swit_Warszawa/Warszawa_III/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "Warszawa_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_A/Warszawa_IV/",
+   "tytul": "Mazowieckie | Klasa A | Warszawa IV",
+   "etykieta": "Warszawa IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "08 paź - 11 paź",
+    "17 paź - 18 paź",
+    "23 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6172",
+     "nazwa": "Żyrardowianka II Żyrardów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zyrardowianka_II_Zyrardow/Warszawa_IV/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "9410",
+     "nazwa": "AMT Nowa Wieś",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/AMT_Nowa_Wies/Warszawa_IV/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "823",
+     "nazwa": "Wrzos Międzyborów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wrzos_Miedzyborow/Warszawa_IV/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "619",
+     "nazwa": "GLKS Nadarzyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GLKS_Nadarzyn/Warszawa_IV/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "7856",
+     "nazwa": "Naprzód II Zielonki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Naprzod_II_Zielonki/Warszawa_IV/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "634",
+     "nazwa": "Naprzód Brwinów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Naprzod_Brwinow/Warszawa_IV/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "824",
+     "nazwa": "LKS II Chlebnia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_II_Chlebnia/Warszawa_IV/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "7803",
+     "nazwa": "FC Komorów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/FC_Komorow/Warszawa_IV/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "8700",
+     "nazwa": "GTS Grodzisk Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GTS_Grodzisk_Mazowiecki/Warszawa_IV/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "821",
+     "nazwa": "Zaborowianka Zaborów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zaborowianka_Zaborow/Warszawa_IV/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "4259",
+     "nazwa": "Błękitni Korytów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blekitni_Korytow/Warszawa_IV/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "622",
+     "nazwa": "Milan Milanówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Milan_Milanowek/Warszawa_IV/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "822",
+     "nazwa": "LKS Osuchów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_Osuchow/Warszawa_IV/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "633",
+     "nazwa": "UKS Ołtarzew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/UKS_Oltarzew/Warszawa_IV/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Ciechanow",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ciechanow/",
+   "tytul": "Mazowieckie | Klasa B | Ciechanów",
+   "etykieta": "Ciechanów",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "764",
+     "nazwa": "Orlęta Baboszewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orleta_Baboszewo/Ciechanow/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "548",
+     "nazwa": "Boruta Kuczbork",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Boruta_Kuczbork/Ciechanow/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "7571",
+     "nazwa": "Olimp Ciechanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Olimp_Ciechanow/Ciechanow/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "536",
+     "nazwa": "Wieczfnianka Wieczfnia Kościelna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wieczfnianka_Wieczfnia_Koscielna/Ciechanow/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "757",
+     "nazwa": "Gryf Kownaty Żędowe",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Gryf_Kownaty_Zedowe/Ciechanow/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "763",
+     "nazwa": "Korona Karolinowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Korona_Karolinowo/Ciechanow/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "8894",
+     "nazwa": "GKS Świercze",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Swiercze/Ciechanow/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "9097",
+     "nazwa": "Mazur Ojrzeń",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_Ojrzen/Ciechanow/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "760",
+     "nazwa": "Tamka Dzierzgowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tamka_Dzierzgowo/Ciechanow/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "6850",
+     "nazwa": "GKS Gumino",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Gumino/Ciechanow/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "759",
+     "nazwa": "Żak Szreńsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zak_Szrensk/Ciechanow/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "753",
+     "nazwa": "Jutrzenka Unieck",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jutrzenka_Unieck/Ciechanow/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Ostroleka",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/",
+   "tytul": "Mazowieckie | Klasa B | Ostrołęka",
+   "etykieta": "Ostrołęka",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "22 paź - 25 paź",
+    "31 paź",
+    "06 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4306",
+     "nazwa": "FC 2012 Różan",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/FC_2012_Rozan/Ostroleka/",
+     "poz": 1,
+     "mecze": 10
+    },
+    {
+     "id": "749",
+     "nazwa": "Świt Baranowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Swit_Baranowo/Ostroleka/",
+     "poz": 2,
+     "mecze": 10
+    },
+    {
+     "id": "8300",
+     "nazwa": "GKS Łyse",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Lyse/Ostroleka/",
+     "poz": 3,
+     "mecze": 10
+    },
+    {
+     "id": "748",
+     "nazwa": "KS Wąsewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Wasewo/Ostroleka/",
+     "poz": 4,
+     "mecze": 10
+    },
+    {
+     "id": "9346",
+     "nazwa": "FDP Ostrów Mazowiecka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/FDP_Ostrow_Mazowiecka/Ostroleka/",
+     "poz": 5,
+     "mecze": 10
+    },
+    {
+     "id": "6247",
+     "nazwa": "Nadnarwianka II Pułtusk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Nadnarwianka_II_Pultusk/Ostroleka/",
+     "poz": 6,
+     "mecze": 10
+    },
+    {
+     "id": "756",
+     "nazwa": "Pełta Karniewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pelta_Karniewo/Ostroleka/",
+     "poz": 7,
+     "mecze": 10
+    },
+    {
+     "id": "746",
+     "nazwa": "Orzyc Chorzele",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzyc_Chorzele/Ostroleka/",
+     "poz": 8,
+     "mecze": 10
+    },
+    {
+     "id": "6872",
+     "nazwa": "Kurpik II Kadzidło",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Kurpik_II_Kadzidlo/Ostroleka/",
+     "poz": 9,
+     "mecze": 10
+    },
+    {
+     "id": "745",
+     "nazwa": "GKS Pokrzywnica",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Pokrzywnica/Ostroleka/",
+     "poz": 10,
+     "mecze": 10
+    },
+    {
+     "id": "769",
+     "nazwa": "Krzyniak Krzynowłoga Mała",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Krzyniak_Krzynowloga_Mala/Ostroleka/",
+     "poz": 11,
+     "mecze": 10
+    }
+   ],
+   "liczba": 11,
+   "mecze": 54
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Plock",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/",
+   "tytul": "Mazowieckie | Klasa B | Płock",
+   "etykieta": "Płock",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9836",
+     "nazwa": "Orkan II Sochaczew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orkan_II_Sochaczew/Plock/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "552",
+     "nazwa": "Wisła Nowy Duninów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wisla_Nowy_Duninow/Plock/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "9107",
+     "nazwa": "Gotard Rybno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Gotard_Rybno/Plock/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "555",
+     "nazwa": "Orzeł Goleszyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_Goleszyn/Plock/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "6875",
+     "nazwa": "Zjednoczeni Bulkowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zjednoczeni_Bulkowo/Plock/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "9230",
+     "nazwa": "Mazur II Gostynin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_II_Gostynin/Plock/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "8301",
+     "nazwa": "Sparta Miszewo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sparta_Miszewo/Plock/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "9387",
+     "nazwa": "Sparta II Mochowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sparta_II_Mochowo/Plock/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "9105",
+     "nazwa": "Szopen II Sanniki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Szopen_II_Sanniki/Plock/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "732",
+     "nazwa": "Spójnia Mała Wieś",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Spojnia_Mala_Wies/Plock/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "9231",
+     "nazwa": "Delta II Słupno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Delta_II_Slupno/Plock/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "557",
+     "nazwa": "ULKS Ciółkowo",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/ULKS_Ciolkowo/Plock/",
+     "poz": 12,
+     "mecze": 11
+    },
+    {
+     "id": "560",
+     "nazwa": "Unia Czermno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Unia_Czermno/Plock/",
+     "poz": 13,
+     "mecze": 0
+    }
+   ],
+   "liczba": 13,
+   "mecze": 62
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Radom_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/",
+   "tytul": "Mazowieckie | Klasa B | Radom I",
+   "etykieta": "Radom I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "16 sie",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź - 11 lis",
+    "07 lis - 08 lis",
+    "11 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "778",
+     "nazwa": "WKS Zajezierze",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/WKS_Zajezierze/Radom_I/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "9174",
+     "nazwa": "Jodła II Jedlnia-Letnisko",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jodla_II_Jedlnia-Letnisko/Radom_I/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "773",
+     "nazwa": "Gryfia Mirów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Gryfia_Mirow/Radom_I/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "777",
+     "nazwa": "Wisła Solec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wisla_Solec/Radom_I/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "721",
+     "nazwa": "Gryf Policzna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Gryf_Policzna/Radom_I/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "6879",
+     "nazwa": "Video Ciepielów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Video_Ciepielow/Radom_I/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "774",
+     "nazwa": "Krępianka Rzeczniów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Krepianka_Rzeczniow/Radom_I/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "9171",
+     "nazwa": "Polonia II Iłża",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Polonia_II_Ilza/Radom_I/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "6877",
+     "nazwa": "Legion Suskowola",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Legion_Suskowola/Radom_I/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "580",
+     "nazwa": "Plon Garbatka-Letnisko",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Plon_Garbatka-Letnisko/Radom_I/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "9357",
+     "nazwa": "Orzeł II Wierzbica",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_II_Wierzbica/Radom_I/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "725",
+     "nazwa": "Megawat Świerże Górne",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Megawat_Swierze_Gorne/Radom_I/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "779",
+     "nazwa": "Wisła Chotcza",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wisla_Chotcza/Radom_I/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "9832",
+     "nazwa": "Talent Przyłęk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Talent_Przylek/Radom_I/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "715",
+     "nazwa": "Hubal Chlewiska",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Hubal_Chlewiska/Radom_I/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 105
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Radom_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/",
+   "tytul": "Mazowieckie | Klasa B | Radom II",
+   "etykieta": "Radom II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "15 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź - 11 lis",
+    "06 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9830",
+     "nazwa": "MKKS Błędów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKKS_Bledow/Radom_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "8665",
+     "nazwa": "Akcja II Jastrzębia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Akcja_II_Jastrzebia/Radom_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "699",
+     "nazwa": "Mogielanka Mogielnica",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mogielanka_Mogielnica/Radom_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "791",
+     "nazwa": "Strażak Wielogóra",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Strazak_Wielogora/Radom_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "792",
+     "nazwa": "Iskra Zbrosza Duża",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Iskra_Zbrosza_Duza/Radom_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6616",
+     "nazwa": "Legion II Głowaczów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Legion_II_Glowaczow/Radom_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "793",
+     "nazwa": "Chojniak Wieniawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Chojniak_Wieniawa/Radom_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "9829",
+     "nazwa": "Pilica II Białobrzegi",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pilica_II_Bialobrzegi/Radom_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "9384",
+     "nazwa": "Młode Wilki Radzanów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mlode_Wilki_Radzanow/Radom_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "798",
+     "nazwa": "KS Lesznowola",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Lesznowola/Radom_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "4298",
+     "nazwa": "Zorza Klwów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zorza_Klwow/Radom_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "8781",
+     "nazwa": "KS Jedlanka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Jedlanka/Radom_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "708",
+     "nazwa": "Kraska Jasieniec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Kraska_Jasieniec/Radom_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "795",
+     "nazwa": "GPSZ Głuchów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GPSZ_Gluchow/Radom_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Siedlce_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_I/",
+   "tytul": "Mazowieckie | Klasa B | Siedlce I",
+   "etykieta": "Siedlce I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 24 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "11 paź",
+    "18 paź",
+    "25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9093",
+     "nazwa": "Wektra II Zbuczyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wektra_II_Zbuczyn/Siedlce_I/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "8641",
+     "nazwa": "ŁDK II Łosice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LDK_II_Losice/Siedlce_I/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "6880",
+     "nazwa": "Niwa Tęczki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Niwa_Teczki/Siedlce_I/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "807",
+     "nazwa": "Kolektyw Oleśnica",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Kolektyw_Olesnica/Siedlce_I/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "8620",
+     "nazwa": "Armia Żelków",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Armia_Zelkow/Siedlce_I/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "6232",
+     "nazwa": "Tęcza Korczew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tecza_Korczew/Siedlce_I/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "9909",
+     "nazwa": "ULKS II Gołąbek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/ULKS_II_Golabek/Siedlce_I/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "8887",
+     "nazwa": "MKL SEMP Siedlce",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKL_SEMP_Siedlce/Siedlce_I/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "9835",
+     "nazwa": "Jastrząb II Żeliszew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jastrzab_II_Zeliszew/Siedlce_I/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "9091",
+     "nazwa": "Korona Kornica",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Korona_Kornica/Siedlce_I/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 45
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Siedlce_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Siedlce_II/",
+   "tytul": "Mazowieckie | Klasa B | Siedlce II",
+   "etykieta": "Siedlce II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "810",
+     "nazwa": "Rywal Ruchna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Rywal_Ruchna/Siedlce_II/",
+     "poz": 1,
+     "mecze": 7
+    },
+    {
+     "id": "695",
+     "nazwa": "Tęcza Stanisławów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tecza_Stanislawow/Siedlce_II/",
+     "poz": 2,
+     "mecze": 7
+    },
+    {
+     "id": "690",
+     "nazwa": "Wicher Sadowne",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wicher_Sadowne/Siedlce_II/",
+     "poz": 3,
+     "mecze": 7
+    },
+    {
+     "id": "8631",
+     "nazwa": "Santoryn Nowinki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Santoryn_Nowinki/Siedlce_II/",
+     "poz": 4,
+     "mecze": 7
+    },
+    {
+     "id": "9397",
+     "nazwa": "MKS II Małkinia",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_II_Malkinia/Siedlce_II/",
+     "poz": 5,
+     "mecze": 7
+    },
+    {
+     "id": "596",
+     "nazwa": "LKS Ostrówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_Ostrowek/Siedlce_II/",
+     "poz": 6,
+     "mecze": 7
+    },
+    {
+     "id": "7305",
+     "nazwa": "Płomień II Dębe Wielkie",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Plomien_II_Debe_Wielkie/Siedlce_II/",
+     "poz": 7,
+     "mecze": 7
+    },
+    {
+     "id": "854",
+     "nazwa": "LUKS Rzakta",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LUKS_Rzakta/Siedlce_II/",
+     "poz": 8,
+     "mecze": 7
+    }
+   ],
+   "liczba": 8,
+   "mecze": 29
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa I",
+   "etykieta": "Warszawa I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "03 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9841",
+     "nazwa": "Czosnów United",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Czosnow_United/Warszawa_I/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "674",
+     "nazwa": "Mewa Krubin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mewa_Krubin/Warszawa_I/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "9323",
+     "nazwa": "Agape II Białołęka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Agape_II_Bialoleka/Warszawa_I/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "8015",
+     "nazwa": "Impet Łajski",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Impet_Lajski/Warszawa_I/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "7792",
+     "nazwa": "Victoria Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Victoria_Warszawa/Warszawa_I/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "8016",
+     "nazwa": "Lotnisko Modlin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Lotnisko_Modlin/Warszawa_I/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "680",
+     "nazwa": "Wisła Jabłonna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wisla_Jablonna/Warszawa_I/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "677",
+     "nazwa": "Rządza Załubice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Rzadza_Zalubice/Warszawa_I/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "613",
+     "nazwa": "Wkra Pomiechówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wkra_Pomiechowek/Warszawa_I/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "6499",
+     "nazwa": "Dąb II Wieliszew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Dab_II_Wieliszew/Warszawa_I/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "6867",
+     "nazwa": "Rotavia Nieporęt",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Rotavia_Nieporet/Warszawa_I/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "9412",
+     "nazwa": "Pensylwania Łajski",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pensylwania_Lajski/Warszawa_I/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 65
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa II",
+   "etykieta": "Warszawa II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 02 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "23 paź - 25 paź",
+    "31 paź",
+    "07 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9177",
+     "nazwa": "Orły Klembów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orly_Klembow/Warszawa_II/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "681",
+     "nazwa": "Huragan II Wołomin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Huragan_II_Wolomin/Warszawa_II/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "6237",
+     "nazwa": "Marcovia II Marki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Marcovia_II_Marki/Warszawa_II/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "682",
+     "nazwa": "Korona Jadów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Korona_Jadow/Warszawa_II/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "816",
+     "nazwa": "Wicher II Kobyłka",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wicher_II_Kobylka/Warszawa_II/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "9180",
+     "nazwa": "SEMP II Ursynów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/SEMP_II_Ursynow/Warszawa_II/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "9325",
+     "nazwa": "Mazur III Radzymin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mazur_III_Radzymin/Warszawa_II/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "673",
+     "nazwa": "WKS Rząśnik",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/WKS_Rzasnik/Warszawa_II/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "9413",
+     "nazwa": "Tornado II Dobczyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tornado_II_Dobczyn/Warszawa_II/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "7304",
+     "nazwa": "ŁKS II Łochów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/LKS_II_Lochow/Warszawa_II/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "9861",
+     "nazwa": "Nadbużanka II Słopsk",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Nadbuzanka_II_Slopsk/Warszawa_II/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "9414",
+     "nazwa": "Inter II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Inter_II_Warszawa/Warszawa_II/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 71
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa III",
+   "etykieta": "Warszawa III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "23 sie - 03 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 16 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9409",
+     "nazwa": "Zły Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Zly_Warszawa/Warszawa_III/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "9178",
+     "nazwa": "Pahonia Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pahonia_Warszawa/Warszawa_III/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "9842",
+     "nazwa": "SEMP III Ursynów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/SEMP_III_Ursynow/Warszawa_III/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "7302",
+     "nazwa": "Bianconeri Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Bianconeri_Warszawa/Warszawa_III/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "648",
+     "nazwa": "Amigos Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Amigos_Warszawa/Warszawa_III/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6868",
+     "nazwa": "PKS II Radość Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/PKS_II_Radosc_Warszawa/Warszawa_III/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "8038",
+     "nazwa": "KKS Żoliborz Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KKS_Zoliborz_Warszawa/Warszawa_III/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "7857",
+     "nazwa": "KP Marymont Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KP_Marymont_Warszawa/Warszawa_III/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "8647",
+     "nazwa": "Unia II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Unia_II_Warszawa/Warszawa_III/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "9417",
+     "nazwa": "Real Varsovia Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Real_Varsovia_Warszawa/Warszawa_III/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "8649",
+     "nazwa": "KS Warszawiak",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Warszawiak/Warszawa_III/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "6846",
+     "nazwa": "Jedność Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jednosc_Warszawa/Warszawa_III/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "7778",
+     "nazwa": "Sparta Marki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sparta_Marki/Warszawa_III/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "9860",
+     "nazwa": "Mewa II Krubin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mewa_II_Krubin/Warszawa_III/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 88
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa IV",
+   "etykieta": "Warszawa IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "10 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "30 wrz - 07 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "28 paź - 22 lis",
+    "04 lis - 21 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "8739",
+     "nazwa": "Impuls Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Impuls_Warszawa/Warszawa_IV/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "815",
+     "nazwa": "Błyskawica Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blyskawica_Warszawa/Warszawa_IV/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "8899",
+     "nazwa": "Polonez Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Polonez_Warszawa/Warszawa_IV/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "819",
+     "nazwa": "Kamionek Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Kamionek_Warszawa/Warszawa_IV/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "9415",
+     "nazwa": "Witolin Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Witolin_Warszawa/Warszawa_IV/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "9416",
+     "nazwa": "AP Deyna Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/AP_Deyna_Warszawa/Warszawa_IV/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "610",
+     "nazwa": "ASzWoj Rembertów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/ASzWoj_Rembertow/Warszawa_IV/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "8074",
+     "nazwa": "KS II Wesoła",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_II_Wesola/Warszawa_IV/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "7593",
+     "nazwa": "Piorun Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Piorun_Warszawa/Warszawa_IV/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "9843",
+     "nazwa": "Torpedo Mokotów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Torpedo_Mokotow/Warszawa_IV/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "9418",
+     "nazwa": "Grochovia Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Grochovia_Warszawa/Warszawa_IV/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "846",
+     "nazwa": "Victoria Zerzeń",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Victoria_Zerzen/Warszawa_IV/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "9862",
+     "nazwa": "Legia Soccer Schools Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Legia_Soccer_Schools_Warszawa/Warszawa_IV/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "672",
+     "nazwa": "GKP II Targówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKP_II_Targowek/Warszawa_IV/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_V",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_V/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa V",
+   "etykieta": "Warszawa V",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 16 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 22 wrz",
+    "26 wrz - 06 paź",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 20 paź",
+    "24 paź - 25 paź",
+    "31 paź - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "660",
+     "nazwa": "Promnik Łaskarzew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Promnik_Laskarzew/Warszawa_V/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "9448",
+     "nazwa": "Advit II Wiązowna",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Advit_II_Wiazowna/Warszawa_V/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "8347",
+     "nazwa": "Korona II Góra Kalwaria",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Korona_II_Gora_Kalwaria/Warszawa_V/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "7559",
+     "nazwa": "Sokół Kołbiel",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sokol_Kolbiel/Warszawa_V/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "659",
+     "nazwa": "Bór Regut",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Bor_Regut/Warszawa_V/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "4265",
+     "nazwa": "Nadstal Krzaki Czaplinkowskie",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Nadstal_Krzaki_Czaplinkowskie/Warszawa_V/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "670",
+     "nazwa": "Wisła Maciejowice",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Wisla_Maciejowice/Warszawa_V/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "9845",
+     "nazwa": "Iskra Pilawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Iskra_Pilawa/Warszawa_V/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "9844",
+     "nazwa": "Orzeł II Unin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_II_Unin/Warszawa_V/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "851",
+     "nazwa": "KS Sobienie Jeziory",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Sobienie_Jeziory/Warszawa_V/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "666",
+     "nazwa": "OKS Start II Otwock",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/OKS_Start_II_Otwock/Warszawa_V/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "668",
+     "nazwa": "KS Puznówka 1996",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/KS_Puznowka_1996/Warszawa_V/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 64
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_VI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_VI/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa VI",
+   "etykieta": "Warszawa VI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 02 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 05 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "05 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9181",
+     "nazwa": "Champion II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Champion_II_Warszawa/Warszawa_VI/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "6240",
+     "nazwa": "UKS Tarczyn",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/UKS_Tarczyn/Warszawa_VI/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "8022",
+     "nazwa": "RKS Mirków 1923 Konstancin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/RKS_Mirkow_1923_Konstancin/Warszawa_VI/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "835",
+     "nazwa": "Jedność II Żabieniec",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jednosc_II_Zabieniec/Warszawa_VI/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "8750",
+     "nazwa": "MKS III Piaseczno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/MKS_III_Piaseczno/Warszawa_VI/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "8020",
+     "nazwa": "Urzecze Gassy",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Urzecze_Gassy/Warszawa_VI/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "653",
+     "nazwa": "Walka Kosów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Walka_Kosow/Warszawa_VI/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "651",
+     "nazwa": "Sparta II Jazgarzew",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Sparta_II_Jazgarzew/Warszawa_VI/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "712",
+     "nazwa": "GKS Chynów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/GKS_Chynow/Warszawa_VI/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "4262",
+     "nazwa": "Jeziorka Prażmów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Jeziorka_Prazmow/Warszawa_VI/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "845",
+     "nazwa": "Grom Prace Małe",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Grom_Prace_Male/Warszawa_VI/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "9846",
+     "nazwa": "Victoria II Głosków",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Victoria_II_Gloskow/Warszawa_VI/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_VII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_VII/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa VII",
+   "etykieta": "Warszawa VII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "08 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "05 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "836",
+     "nazwa": "Ożarowianka II Ożarów Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ozarowianka_II_Ozarow_Mazowiecki/Warszawa_VII/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "9848",
+     "nazwa": "Ursus IV Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Ursus_IV_Warszawa/Warszawa_VII/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "828",
+     "nazwa": "Błonianka II Błonie",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Blonianka_II_Blonie/Warszawa_VII/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "8644",
+     "nazwa": "Przyszłość II Włochy",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Przyszlosc_II_Wlochy/Warszawa_VII/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "9847",
+     "nazwa": "Polonia IV Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Polonia_IV_Warszawa/Warszawa_VII/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "838",
+     "nazwa": "Piast II Piastów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Piast_II_Piastow/Warszawa_VII/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "655",
+     "nazwa": "Okęcie II Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Okecie_II_Warszawa/Warszawa_VII/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "654",
+     "nazwa": "FC Płochocin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/FC_Plochocin/Warszawa_VII/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "637",
+     "nazwa": "UKS Borzęcin",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/UKS_Borzecin/Warszawa_VII/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "641",
+     "nazwa": "Passovia Pass",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Passovia_Pass/Warszawa_VII/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "9182",
+     "nazwa": "AMT II Nowa Wieś",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/AMT_II_Nowa_Wies/Warszawa_VII/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "8348",
+     "nazwa": "Skra 1921 Warszawa",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Skra_1921_Warszawa/Warszawa_VII/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 65
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "Warszawa_VIII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_VIII/",
+   "tytul": "Mazowieckie | Klasa B | Warszawa VIII",
+   "etykieta": "Warszawa VIII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 31 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "505",
+     "nazwa": "Bzura Chodaków",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Bzura_Chodakow/Warszawa_VIII/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "638",
+     "nazwa": "Guzovia Guzów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Guzovia_Guzow/Warszawa_VIII/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "8908",
+     "nazwa": "Partyzant II Leszno",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Partyzant_II_Leszno/Warszawa_VIII/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "8037",
+     "nazwa": "Pogoń III Grodzisk Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Pogon_III_Grodzisk_Mazowiecki/Warszawa_VIII/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "640",
+     "nazwa": "Mszczonowianka II Mszczonów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Mszczonowianka_II_Mszczonow/Warszawa_VIII/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "683",
+     "nazwa": "Tur Jaktorów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Tur_Jaktorow/Warszawa_VIII/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "827",
+     "nazwa": "Promyk II Nowa Sucha",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Promyk_II_Nowa_Sucha/Warszawa_VIII/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "841",
+     "nazwa": "Milan II Milanówek",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Milan_II_Milanowek/Warszawa_VIII/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "635",
+     "nazwa": "Piast Feliksów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Piast_Feliksow/Warszawa_VIII/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "639",
+     "nazwa": "Relax Radziwiłłów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Relax_Radziwillow/Warszawa_VIII/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "642",
+     "nazwa": "Orion Cegłów",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orion_Ceglow/Warszawa_VIII/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "7200",
+     "nazwa": "Orzeł II Kampinos",
+     "href": "/druzyna/Pilka_Nozna/Mazowieckie/Orzel_II_Kampinos/Warszawa_VIII/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  }
+ ],
+ "puchary": [
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "Mazowiecki_ZPN",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Puchar_Polski/Mazowiecki_ZPN/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [],
+   "terminy": []
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Ciechanow-Ostroleka",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Puchar_Polski/OZPN_Ciechanow-Ostroleka/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "IV runda",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "06 sie - 09 sie",
+    "18 sie - 20 sie",
+    "01 wrz - 02 wrz",
+    "08 wrz - 10 wrz",
+    "22 wrz - 23 wrz",
+    "30 wrz - 07 paź",
+    "14 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Plock",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Puchar_Polski/OZPN_Plock/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "Runda wstępna",
+    "1/16 finału",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "12 sie - 19 sie",
+    "02 wrz",
+    "09 wrz - 16 wrz",
+    "23 wrz",
+    "07 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Radom",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Puchar_Polski/OZPN_Radom/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "IV runda",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "09 sie - 13 sie",
+    "18 sie - 19 sie",
+    "01 wrz - 02 wrz",
+    "08 wrz - 09 wrz",
+    "22 wrz - 23 wrz",
+    "07 paź",
+    "28 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Siedlce",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Puchar_Polski/OZPN_Siedlce/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "08 sie - 16 sie",
+    "21 sie - 26 sie",
+    "09 wrz",
+    "23 wrz",
+    "07 paź",
+    "21 paź"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Warszawa",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Puchar_Polski/OZPN_Warszawa/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "IV runda",
+    "V runda",
+    "VI runda",
+    "1/4 finału",
+    "1/2 finału",
+    "Finał"
+   ],
+   "terminy": [
+    "07 sie - 12 sie",
+    "15 sie - 20 sie",
+    "01 wrz - 02 wrz",
+    "08 wrz - 09 wrz",
+    "23 wrz - 30 wrz",
+    "30 wrz",
+    "07 paź",
+    "14 paź",
+    "04 lis"
+   ]
+  }
+ ]
+}

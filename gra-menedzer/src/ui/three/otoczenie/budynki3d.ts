@@ -10,7 +10,7 @@ import type { Szyld } from "./szyldy";
 
 export interface SzyldNaScianie { a: P2; b: P2; y0: number; y1: number; nx: number; nz: number; s: Szyld }
 
-const MOD: Record<number, number> = { [FAS.dom]: 3.4, [FAS.kostka]: 3.3, [FAS.drewno]: 3.0, [FAS.blok]: 3.0, [FAS.kamienica]: 3.3, [FAS.sklep]: 3.6, [FAS.hala]: 4, [FAS.kosciol]: 4.6, [FAS.garaze]: 3.0, [FAS.remiza]: 4.4, [FAS.publ]: 3.6, [FAS.stodola]: 4, [FAS.cegla]: 3.4, [FAS.gladka]: 3 };
+const MOD: Record<number, number> = { [FAS.dom]: 3.4, [FAS.kostka]: 3.3, [FAS.drewno]: 3.0, [FAS.blok]: 3.0, [FAS.kamienica]: 3.3, [FAS.sklep]: 3.6, [FAS.hala]: 4, [FAS.kosciol]: 4.6, [FAS.garaze]: 3.0, [FAS.remiza]: 4.4, [FAS.publ]: 3.6, [FAS.stodola]: 4, [FAS.cegla]: 3.4, [FAS.gladka]: 3, 15: 4.6 };
 
 function sciemnij(h: string, f: number): string { const c = K(h).clone().multiplyScalar(f); return "#" + c.getHexString(); }
 
@@ -29,14 +29,14 @@ export function zbudujBudynek(B: Bryly, b: Budynek, detal: boolean, poludnie: P2
       case "garaze": return front ? FAS.garaze : FAS.gladka;
       case "dom": return front && b.szyld ? FAS.sklep : b.fasada;
       case "kamienica": return front && b.szyld ? FAS.sklep : b.fasada;
-      case "kosciol": return FAS.kosciol;
+      case "kosciol": return b.fasada === FAS.cegla ? 15 : FAS.kosciol;
       default: return b.fasada;
     }
   };
   const ht = b.h;
   for (let i = 0; i < p.length; i++) {
     const a = p[i], c = p[(i + 1) % p.length], wz = wzorSciany(i);
-    let pi = b.pietro; if (wz === FAS.sklep && b.rodzaj !== "sklep") pi = b.pietro; if (wz === FAS.kosciol) pi = ht;
+    let pi = b.pietro; if (wz === FAS.sklep && b.rodzaj !== "sklep") pi = b.pietro; if (wz === FAS.kosciol || wz === 15) pi = ht;
     if (b.rodzaj === "komorka" || b.rodzaj === "altana") { const l = Math.hypot(c[0] - a[0], c[1] - a[1]); B.sciana(a, c, 0, ht, kS, [wz + (z % 997) / 1000, l < 4 ? 2.2 : 3, ht + 0.3, l > 2.6 && i % 2 === 0 ? 1 : 0]); continue; }
     B.scianaOkna(a, c, 0, ht, kS, wz, z + i * 13, MOD[wz] ?? 3.3, pi);
   }
@@ -93,7 +93,7 @@ export function zbudujBudynek(B: Bryly, b: Budynek, detal: boolean, poludnie: P2
     let sx = 1; if (b.front) sx = b.front[0] * o.ux + b.front[1] * o.uz >= 0 ? 1 : -1;
     const tw = Math.min(Math.max(o.W * 0.5, 4), 7.5), dl = o.L / 2 + tw * 0.25, tx = o.cx + o.ux * sx * dl, tz = o.cz + o.uz * sx * dl;
     const H = ht + Math.min(o.W, 18) * b.nach * 0.5 + 7 + h(70) * 8, rot = -Math.atan2(o.uz, o.ux);
-    B.box(tx, 0, tz, tw, H, tw, rot, kS, [FAS.kosciol + (z % 997) / 1000, tw, H + 1.2, 1]);
+    B.box(tx, 0, tz, tw, H, tw, rot, kS, [(b.fasada === FAS.cegla ? 15 : FAS.kosciol) + (z % 997) / 1000, tw, H + 1.2, 1]);
     B.box(tx, H, tz, tw + 0.4, 0.35, tw + 0.4, rot, K(sciemnij(b.sciana, 0.9)));
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const wx = o.ux * dx - o.uz * dz, wz = o.uz * dx + o.ux * dz; B.box(tx + wx * (tw / 2 + 0.02), H - 3.4, tz + wz * (tw / 2 + 0.02), 1.0, 2.2, 0.06, -Math.atan2(wz, wx) + Math.PI / 2, K("#2a2622")); }
     let top: number;

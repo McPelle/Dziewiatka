@@ -27,6 +27,8 @@ import type { StrojeMeczu } from "../strojeDane";
 import { DL, SZ, swiatla, uproscMaterialy, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { animuj, emocja, gest, gestZgiety, naGlowie, obrocDo, pochyl, stworzPostac, stylPostaci, wDloni, wyglad3D, type Postac } from "./zawodnik3d";
 import { zwolnijWidok } from "./sprzatanie";
+import { podlaczSilnik } from "./debugSilnika";
+import { ulepszObraz } from "./jakoscObrazu";
 import { ustawStanStroju } from "./zasoby/tkaniny";
 import { sponsorKoszulki } from "./zasoby/sponsorKlubu";
 import { ustawMurawe } from "./zasoby/murawa";
@@ -150,7 +152,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       for (let i = 0; i < n; i++) { pos[i * 3] = -30 + Math.random() * 60; pos[i * 3 + 1] = 3 + Math.random() * 6; pos[i * 3 + 2] = SZ / 2 + 9 + Math.random() * 10; }
       const gm = new THREE.BufferGeometry(); gm.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       race = new THREE.Points(gm, new THREE.PointsMaterial({ color: 0xff3010, size: 0.9, transparent: true, opacity: 1 })); scena.add(race);
-      dym = new THREE.Mesh(new THREE.SphereGeometry(12, 12, 8), new THREE.MeshBasicMaterial({ color: 0xbfb6b0, transparent: true, opacity: 0.0, depthWrite: false }));
+      dym = new THREE.Mesh(new THREE.SphereGeometry(12, 28, 16), new THREE.MeshBasicMaterial({ color: 0xbfb6b0, transparent: true, opacity: 0.0, depthWrite: false }));
       dym.scale.set(2.6, 0.7, 0.9); dym.position.set(0, 12, SZ / 2 + 14); scena.add(dym);
     }
     // piłka (zimą pomarańczowa) + cień
@@ -175,9 +177,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     cienP.rotation.x = -Math.PI / 2; scena.add(cienP);
     // ślady na murawie po deszczu: błoto i ślizgi zostają w polach karnych
     if (ust.pogoda === "deszcz") {
-      const mat = new THREE.MeshBasicMaterial({ color: 0x3b2a17, transparent: true, opacity: 0.42, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ color: 0x3b2a17, transparent: true, opacity: 0.42, depthWrite: false }); let geoSladu: THREE.CircleGeometry | undefined;
       for (const sd of [-1, 1]) for (let i = 0; i < 10; i++) {
-        const sl = new THREE.Mesh(new THREE.CircleGeometry(1, 10), mat); sl.rotation.x = -Math.PI / 2; sl.rotation.z = Math.random() * Math.PI;
+        const sl = new THREE.Mesh(geoSladu ??= new THREE.CircleGeometry(1, 32), mat); sl.rotation.x = -Math.PI / 2; sl.rotation.z = Math.random() * Math.PI; // 32 segmenty: plama rozciągnięta do ~4 m nie jest kanciasta
         const slizg = Math.random() < 0.5; sl.scale.set(slizg ? 2 + Math.random() * 1.8 : 0.7 + Math.random(), slizg ? 0.3 : 0.5 + Math.random() * 0.6, 1);
         sl.position.set(sd * (DL / 2 - 3 - Math.random() * 13), 0.016, (Math.random() - 0.5) * 28); scena.add(sl);
       }
@@ -895,7 +897,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             if (gk && gk.g.position.distanceTo(sg.b) < 12) {
               const ry = gk.g.rotation.y; const lx = Math.cos(ry), lz = -Math.sin(ry); // lokalne +x postaci w świecie
               const bok = (sg.b.x - gk.g.position.x) * lx + (sg.b.z - gk.g.position.z) * lz;
-              if (Math.abs(bok) > 0.5 || sg.hk > 1.4) { gk.poza = "rzut"; gk.pozaT = 1.4; gk.kierParady = bok >= 0 ? 1 : -1; }
+              if (Math.abs(bok) > 0.5 || sg.hk > 1.4) { gk.poza = "rzut"; gk.pozaT = 1.4; gk.kierParady = bok >= 0 ? 1 : -1; gk.g.userData.paradaWysoka = sg.hk > 1.3; } // parada wysoka/niska (klipy generatora ruchu)
               gkNurek = { p: gk, cel: tmp.set(sg.b.x - Math.sign(sg.b.x) * 0.6, 0, sg.p.zdarzenie === "gol" ? gk.g.position.z + (sg.b.z - gk.g.position.z) * 0.55 : sg.b.z).clone(), t: 0.45 };
             }
           }
@@ -1128,6 +1130,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           // pochylenie w łuku (do środka skrętu), proporcjonalne do prędkości kątowej i prędkości
           { let dr = p.g.rotation.y - rot0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); const lean = Math.max(-0.22, Math.min(0.22, -dr / Math.max(1e-3, dt) * vr * 0.02)); p.g.rotation.z += (lean - p.g.rotation.z) * Math.min(1, dt * 6); }
           if (p.rig) p.rig.wstecz = tylem;
+          if (p.rig) { // generator ruchu: cięższy krok przy niskiej kondycji i w końcówce; bramkarz w postawie gotowości, gdy piłka blisko
+            p.rig.zmeczenie = m.koniec ? 0 : Math.max(0, Math.min(1, (0.6 - kond) / 0.3 + (m.min > 75 ? (m.min - 75) / 45 : 0) * (kond < 0.75 ? 1 : 0.3)));
+            if (u.br) p.g.userData.bramkarzCzujny = !m.koniec && Math.hypot(bx - p.g.position.x, bz - p.g.position.z) < 26;
+          }
           anim(p, vr, dt);
           if (murIds.includes(u.id) && si === murSi && segs[si] && !czekaNaKrok) { const tt = segs[si].t; if (tt > 0 && tt < 0.5) p.g.position.y = Math.sin((tt / 0.5) * Math.PI) * 0.38; } // mur podskakuje przy strzale
           if (u.br && p.g.userData.slupek && dist < 0.6) { const bok = tz * -Math.sin(p.g.rotation.y); gest(p, bok > 0 ? 1 : 0, [bok > 0 ? 0.9 : -0.9, 0.1, 0.3]); } // dłoń na słupku
@@ -1458,6 +1464,13 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       stopy: (i: number) => { const p = postacie.get(m.gosc.naBoisku[i]); const r = p?.rig; if (!r) return null; const v = new THREE.Vector3(); return ["foot_l", "foot_r"].map((n) => r.kosci[n]?.getWorldPosition(v).toArray().map((x) => +x.toFixed(3))); }, perf: () => ({ ...perf, goscie: stad.goscieDiag, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles }), poza: (i: number, nazwa: string, t = 1.2, kier?: number) => { const p = postacie.get(m.dom.naBoisku[i]); if (p) { p.poza = nazwa as Postac["poza"]; p.pozaT = t; if (kier) p.kierParady = kier; } return p ? [p.g.position.x, p.g.position.z, p.g.rotation.y] : null; }, obiekt: (n: string) => (n === "sedzia" ? sedzia : n === "trener" ? trenerzy[0].t : undefined), asystenci: () => asystenci.map((x) => x.g.position.toArray()), trenerzy: () => trenerzy.map((x) => x.t.g.position.toArray()) };
     const materialyMurawy: THREE.Material[] = []; // murawa PBR (zasoby/murawa.ts) — tańsza ścieżka shadera przy niskim FPS
     stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) materialyMurawy.push(mm); });
+    // generator silnika: uchwyt audytu (no-op poza audytem) + cienie kontaktowe postaci jedną siatką instancjonowaną (1 wywołanie
+    // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
+    podlaczSilnik({ renderer, scena, kamera: cam, composer });
+    ulepszObraz({ renderer, scena, kamera: cam, composer }, { kontakt: true });
+    { const krazki: THREE.Mesh[] = []; // dawne krążki cieni pod postaciami z modelem (szkielet) — zastąpione cieniami kontaktowymi
+      scena.traverse((o) => { const c = o as THREE.Mesh; const P = (c.geometry as THREE.CircleGeometry | undefined)?.parameters; if (c.isMesh && c.geometry?.type === "CircleGeometry" && P?.radius === 0.42 && (c.material as THREE.MeshBasicMaterial).color?.getHex() === 0) krazki.push(c); });
+      for (const c of krazki) { let szk = false; c.parent?.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh) szk = true; }); if (szk) c.visible = false; } }
     const ustawJakosc = () => {
       ustawOszczednosc(jakosc >= 3 ? 0 : jakosc === 2 ? 0 : jakosc === 1 ? 1 : 2); // IK stóp i gęstość aktualizacji animacji wg jakości
       if (cienie4) cienie4.visible = jakosc >= 2;

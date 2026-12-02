@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { type Plan, FL, uprawaW } from "./plan";
 import { kolorUprawy } from "./pora";
-import { hp } from "./los";
+import { hp, ziarno } from "./los";
 import { type P2, pozaProstokatem, wSrodku } from "./geom";
 import { teksturaGruntu } from "./materialy";
 import { Bryly, K } from "./bryly";
@@ -47,7 +47,7 @@ export interface WynikTerenu { obiekty: THREE.Object3D[]; kraw: Bryly }
 
 export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
   const w = pl.w, S = pl.siatka, sn = w.snieg, obiekty: THREE.Object3D[] = [], szum = typeof document !== "undefined" ? teksturaGruntu() : null;
-  const Z = pl.klucz.length * 977;
+  const Z = ziarno(pl.klucz) % 1000003;
   // ——— maska zabudowy (wirtualne pola tylko z dala od domów) ———
   const MN = 60, maska = new Uint8Array(MN * MN), drz = new Uint8Array(MN * MN * 4);
   for (let i = 0; i < S.n; i++) for (let j = 0; j < S.n; j++) { const f = S.f[j * S.n + i]; if (f & (FL.BUD | FL.MIESZK | FL.PODWORKO | FL.ZIELEN | FL.PRZEM | FL.SPORT | FL.STREFA)) maska[Math.floor(j / 5) * MN + Math.floor(i / 5)] = 1; }
@@ -187,6 +187,7 @@ if (vPoleW > 0.02) {
 }`);
   };
   m.customProgramCacheKey = () => "otoczenie-grunt";
+  Object.assign(m, { teksturaPol: tex, teksturaMaski: tm }); // widoczne dla sprzatanie.ts (zwolnienie pamięci GPU)
   return m;
 }
 

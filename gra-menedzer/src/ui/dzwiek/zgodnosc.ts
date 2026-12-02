@@ -6,6 +6,8 @@ import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiekMeczu"
 
 /** Czy widok 3D używa nowego silnika (włączyć razem z podmianą importu w Mecz3D.tsx). */
 export const DZWIEK_3D_NOWY = false;
+/** Flaga + przełącznik testowy (localStorage „dz_dzwiek3d” = "1"/"0") — do pomiarów przed podmianą importu w Mecz3D. */
+export function dzwiek3DNowy(): boolean { try { const v = localStorage.getItem("dz_dzwiek3d"); if (v === "1") return true; if (v === "0") return false; } catch { /* */ } return DZWIEK_3D_NOWY; }
 
 export function startDzwieku(frekwencja: number) { if (!dzwiekMeczu.aktywny) dzwiekMeczu.start({ klucz: "mecz", pojemnosc: 5000, poziom: 4, widzow: Math.round(Math.max(0, Math.min(1, frekwencja)) * 5000) }); }
 export const stopDzwieku = () => dzwiekMeczu.stop();

@@ -39,11 +39,12 @@ if (rz >= 1 && rz <= 19) {
   float ww = 0.42, y0 = 0.32, y1 = 0.76, rama = 0.07; vec3 kRama = zr < 0.6 ? vec3(0.95) : zr < 0.85 ? vec3(0.32, 0.22, 0.15) : vec3(0.22, 0.23, 0.24);
   bool firanki = true, okno = true; float kWzor = 1.0;
   // faktura ściany
+  if (rz == 10 || rz == 15) { float row = floor(v / 0.075), off = mod(row, 2.0) * 0.125, br = fract((uc + off) / 0.25);
+    bool spoina = fract(v / 0.075) < 0.14 || br < 0.05; diffuseColor.rgb *= spoina ? 1.35 : 0.9 + 0.18 * h21(vec2(floor((uc + off) / 0.25), row)); }
   if (rz == 9) { kWzor = 0.88 + 0.1 * step(0.12, fract(v / 0.17)); }
   else if (rz == 12) { float d = floor(uc / 0.26); kWzor = (0.84 + 0.16 * h21(vec2(d, zr))) * (fract(uc / 0.26) < 0.07 ? 0.6 : 1.0); okno = false;
     if (abs(uc) < 1.9 && v < 3.4) kWzor *= abs(uc) > 1.75 || v > 3.25 ? 0.55 : 0.8; }
-  else if (rz == 10) { float row = floor(v / 0.075), off = mod(row, 2.0) * 0.125, br = fract((uc + off) / 0.25);
-    bool spoina = fract(v / 0.075) < 0.14 || br < 0.05; kWzor = spoina ? 1.35 : 0.9 + 0.18 * h21(vec2(floor((uc + off) / 0.25), row)); ww = 0.36; y0 = 0.25; y1 = 0.78; }
+  else if (rz == 10) { ww = 0.36; y0 = 0.25; y1 = 0.78; }
   else if (rz == 5) { kWzor = 0.93 + 0.07 * sin(uc * 20.94); okno = false;
     if (v > 3.0 && v < 3.9) { diffuseColor.rgb = mix(vec3(0.2, 0.26, 0.32), vec3(0.5, 0.6, 0.68), fract(v)); if (fract(uc / 1.25) < 0.05) diffuseColor.rgb = vec3(0.7); kWzor = 1.0; }
     if (abs(uc) < 2.4 && v < 4.2) { kWzor = 0.75 + 0.05 * step(0.5, fract(v / 0.3)); } }
@@ -57,7 +58,7 @@ if (rz >= 1 && rz <= 19) {
   else if (rz == 11) { ww = 0.68; y0 = 0.28; y1 = 0.8; firanki = false; }
   else if (rz == 13) { ww = 0.46; y0 = 0.3; y1 = 0.77; kWzor = 0.94 + 0.08 * h21(floor(vec2(uc, v) * 9.0)); }
   else if (rz == 4) { if (fl < 0.5) { ww = 0.8; y0 = abs(uc) < mw * 0.5 && mod(nn, 2.0) > 0.5 ? 0.0 : 0.1; y1 = 0.8; rama = 0.03; kRama = vec3(0.55, 0.57, 0.6); firanki = false; } }
-  else if (rz == 6) { ww = 0.26; okno = false;
+  else if (rz == 6 || rz == 15) { ww = 0.26; okno = false;
     float top = pi - 1.6, dol = 2.4, hx = (lx - 0.5) * mw, r = ww * mw * 0.5;
     bool wOknie = abs(hx) < r && v > dol && (v < top - r || length(vec2(hx, v - (top - r))) < r);
     if (wOknie && wn > 0.5) { diffuseColor.rgb = mix(vec3(0.15, 0.17, 0.25), vec3(0.42, 0.36, 0.5), h21(floor(vec2(hx * 4.0, v * 3.0)))); emis += uCiemno * 0.35 * vec3(1.0, 0.75, 0.45) * step(0.5, h21(vec2(cx, zr))); }

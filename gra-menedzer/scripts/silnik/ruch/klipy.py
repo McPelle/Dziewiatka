@@ -170,6 +170,14 @@ def wslizg(styl):
     ]
 
 
+def stoi(styl):
+    """Stanie (pętla 3 s): przenoszenie ciężaru z nogi na nogę, oddech (klatka), drobny ruch głowy; stopy płasko na murawie."""
+    b = dict(pz=-0.002, L_gx=0.13, R_gx=-0.13, L_gy=-0.12, R_gy=-0.14, L_yaw=8, R_yaw=-6, L_abd=54, R_abd=54, L_el=12, R_el=14, s_pitch=1.5)
+    return [(0.0, dict(b, px=0.0, proll=0.0, h_yaw=0)), (0.25, dict(px=0.016, proll=-1.4, pz=-0.005, s_pitch=2.3, L_sw=2, R_sw=-1, h_yaw=4)),
+            (0.5, dict(px=0.0, proll=0.0, pz=-0.002, s_pitch=1.5, L_sw=0, R_sw=0, h_yaw=0)), (0.75, dict(px=-0.016, proll=1.4, pz=-0.005, s_pitch=2.3, L_sw=-1, R_sw=2, h_yaw=-3)),
+            (1.0, dict(px=0.0, proll=0.0, pz=-0.002, s_pitch=1.5, L_sw=0, R_sw=0, h_yaw=0))]
+
+
 def bramkarz_gotowy(styl):
     baza = dict(pz=-0.17, ppitch=12, s_pitch=16, L_gx=0.23, R_gx=-0.23, L_gy=-0.15, R_gy=-0.15, L_pitch=8, R_pitch=8, L_yaw=12, R_yaw=-12,
                 L_kp=14, R_kp=-14, L_abd=30, R_abd=30, L_sw=-48, R_sw=-48, L_el=55, R_el=55, L_tw=-10, R_tw=-10, h_pitch=-2)
@@ -285,6 +293,7 @@ def katalog(styl, nazwa_stylu):
         K.append(Akcja('wslizg' + sfx, 36, wslizg(styl), styl=styl, slizg_dozwolony=True, opis='wślizg: obniżenie na lewe biodro, prawa noga wyprostowana, podparcie ręką, powstanie'))
         K.append(Akcja('aut' + sfx, 30, aut(styl), styl=styl, opis='wrzut z autu: obie stopy na murawie, piłka za głową, łuk pleców, bicz'))
     if nazwa_stylu == 'neutralny':
+        K.append(Akcja('stoi', 90, stoi(styl), petla=True, styl=styl, opis='stanie: przenoszenie ciężaru, oddech; stopy płasko na murawie'))
         K.append(Akcja('bramkarzGotowy', 30, bramkarz_gotowy(styl), petla=True, styl=styl, opis='bramkarz: postawa gotowości (pętla)'))
         for wys, nn in ((False, 'paradaNiska'), (True, 'paradaWysoka')):
             p = parada(styl, wys); K.append(Akcja(nn + 'L', 30, p, styl=styl, opis='parada w lewo', slizg_dozwolony=True)); K.append(Akcja(nn + 'P', 30, lustro(p), styl=styl, opis='parada w prawo', slizg_dozwolony=True))

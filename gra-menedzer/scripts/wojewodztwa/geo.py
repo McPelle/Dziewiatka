@@ -16,24 +16,65 @@ OVERPASS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://
 _indeks = {}
 
 
+def kontur(woj: str):
+    """Kontur województwa (lon,lat) z danych gry (src/data/granice.ts — PRG/GUGiK, uproszczony)."""
+    import os, re
+    from wspolne import GRA
+    t = open(os.path.join(GRA, "src/data/granice.ts"), encoding="utf-8").read()
+    m = re.search(rf'"{re.escape(woj)}":\s*"([^"]+)"', t)
+    return [tuple(map(float, p.split(","))) for p in m.group(1).split()] if m else None
+
+
+def w_konturze(lon, lat, poly, bufor=0.03):
+    """Punkt w wielokącie (ray casting) albo bliżej granicy niż `bufor` stopnia (kontur jest uproszczony)."""
+    ins = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]; x2, y2 = poly[(i + 1) % n]
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1 + 1e-12) + x1:
+            ins = not ins
+    if ins or not bufor:
+        return ins
+    return min(abs(lon - x) + abs(lat - y) for x, y in poly) < bufor
+
+
 def indeks(woj: str, cache: str):
-    """Wszystkie miejscowości województwa z OSM (jedno zapytanie Overpass, w pamięci podręcznej): nazwa → [kandydaci]."""
+    """Wszystkie miejscowości województwa z OSM: zapytania Overpass po kafelkach bbox konturu (w pamięci podręcznej),
+    przynależność do województwa — punkt w konturze. Gdy całe województwo jedną kwerendą „area” się nie uda (przeciążenie)."""
     if woj in _indeks:
         return _indeks[woj]
-    q = (f'[out:json][timeout:180];area["boundary"="administrative"]["admin_level"="4"]["name"="województwo {woj}"]->.a;'
-         'node["place"~"^(city|town|village|hamlet|suburb|quarter|neighbourhood|isolated_dwelling)$"](area.a);out qt;')
-    t = None
-    for u in OVERPASS:
-        t = pobierz(u, cache, dane_post={"data": q}, proby=2, timeout=240)
-        if t and t.lstrip().startswith("{"):
-            break
-        t = None
+    poly = kontur(woj)
     ind = {}
-    if t:
-        for el in json.loads(t).get("elements", []):
-            tg = el.get("tags", {})
-            for n in {tg.get("name"), tg.get("name:pl")} - {None}:
-                ind.setdefault(n.lower(), []).append({"lat": round(el["lat"], 4), "lon": round(el["lon"], 4), "typ": tg.get("place"), "nazwa": n})
+    if poly:
+        lo = [p[0] for p in poly]; la = [p[1] for p in poly]
+        s, w, n, e = min(la), min(lo), max(la), max(lo)
+        krok = 0.5
+        y = s
+        ok = True
+        while y < n:
+            x = w
+            while x < e:
+                q = (f'[out:json][timeout:90];node["place"~"^(city|town|village|hamlet|suburb|quarter|neighbourhood|isolated_dwelling)$"]'
+                     f'({y:.3f},{x:.3f},{min(y + krok, n):.3f},{min(x + krok, e):.3f});out qt;')
+                t = None
+                for u in OVERPASS * 2:
+                    t = pobierz(u, cache, dane_post={"data": q}, proby=1, timeout=120)
+                    if t and t.lstrip().startswith("{"):
+                        break
+                    t = None
+                if t is None:
+                    ok = False
+                else:
+                    for el in json.loads(t).get("elements", []):
+                        if not w_konturze(el["lon"], el["lat"], poly):
+                            continue
+                        tg = el.get("tags", {})
+                        for nz in {tg.get("name"), tg.get("name:pl")} - {None}:
+                            ind.setdefault(nz.lower(), []).append({"lat": round(el["lat"], 4), "lon": round(el["lon"], 4), "typ": tg.get("place"), "nazwa": nz})
+                x += krok
+            y += krok
+        if not ok:
+            print("  ! część kafelków Overpass niepobrana — brakujące miejscowości przez Nominatim", flush=True)
     _indeks[woj] = ind
     return ind
 
@@ -56,8 +97,6 @@ def szukaj(nazwa: str, woj: str, cache: str, blisko=None):
         c["niejednoznaczne"] = len({(k["lat"], k["lon"]) for k in k2 if k["_r"] <= 2}) > 1 and not blisko
         c["powiat"] = ""; c["gmina"] = ""
         return c
-    if ind:
-        return None  # indeks kompletny — nie ma takiej miejscowości w województwie
     return szukaj_nominatim(nazwa, woj, cache, blisko)
 
 

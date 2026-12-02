@@ -33,7 +33,7 @@ import { grafika3D, lekkaGrafika } from "./three/Stadion3DWidok";
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
-import { DZWIEK_3D_NOWY } from "./dzwiek/zgodnosc";
+import { dzwiek3DNowy } from "./dzwiek/zgodnosc";
 import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
 import { liczba, dec, zl } from "./format";
 import { potwierdz } from "./okna";
@@ -212,12 +212,12 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       if (w.typ === "przerwa" || w.typ === "koniec") { gwizdek(true, w.typ === "koniec" ? 3 : 2); setPredkosc(0); }
       else if (autoPauza && (w.typ === "czerwona" || (w.typ === "uraz" && (w.strona === m.moja)))) { setPredkosc(0); if (w.typ === "uraz") { setZakl("zmiany"); setSchodzi(w.id ?? null); } }
     }
-    dzwiekMinuty(s, m, 1400 / Math.max(0.25, predkosc || 1), { boisko: bez3D, pozniej }); // nowy dźwięk (widok 2D; w 3D gdy DZWIEK_3D_NOWY)
+    dzwiekMinuty(s, m, 1400 / Math.max(0.25, predkosc || 1), { boisko: bez3D, pozniej }); // nowy dźwięk (widok 2D; w 3D gdy dzwiek3DNowy())
     odswiez();
   };
   // dźwięk meczu: widok 2D (i 3D po podpięciu nakładki) — nowy silnik src/ui/dzwiek; przy zmianie widoku przełączenie silników
   const startNowego = () => { stopDzwieku(); dzwiekMeczu.start(startZMeczu(s, para[0], para[1], ust.widzowie, ust.pogoda, ust.noc)); };
-  useEffect(() => { if (startTxt) return; if ((bez3D || DZWIEK_3D_NOWY) && !dzwiekMeczu.aktywny) startNowego(); else if (!bez3D && !DZWIEK_3D_NOWY && dzwiekMeczu.aktywny) { dzwiekMeczu.stop(); startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc)); } }, [bez3D]);
+  useEffect(() => { if (startTxt) return; if ((bez3D || dzwiek3DNowy()) && !dzwiekMeczu.aktywny) startNowego(); else if (!bez3D && !dzwiek3DNowy() && dzwiekMeczu.aktywny) { dzwiekMeczu.stop(); startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc)); } }, [bez3D]);
   useEffect(() => () => dzwiekMeczu.stop(), []);
   // widok 2D: zegar meczu bez silnika 3D
   useEffect(() => {
@@ -228,7 +228,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   const graj = (v: number) => {
     setPredkosc(v); if (v > 0) setOstatniaPr(v);
     if (startTxt) {
-      setStartTxt(false); if (bez3D || DZWIEK_3D_NOWY) startNowego(); else startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc));
+      setStartTxt(false); if (bez3D || dzwiek3DNowy()) startNowego(); else startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc));
       for (const u of stroje.uwagi) m.komentarz.unshift({ min: "0'", typ: "info", tekst: u });
       if (stroje.kolizja) { const kara = [5000, 3000, 2000, 1000, 500, 300, 200, 150, 100][Math.min(8, kg.poziom - 1)]; kg.kasa -= kara; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Kolizja strojów — ${kg.nazwa} ukarany kwotą ${zl(kara)} (§ 13 ust. 2 uchwały PZPN IX/140).` }); }
       m.komentarz.unshift({ min: "0'", typ: "info", tekst: `👕 Stroje: ${kd.nazwa} — ${stroje.dom.pole.nazwa.toLowerCase()}, ${kg.nazwa} — ${stroje.gosc.pole.nazwa.toLowerCase()}. Sędzia w kolorze: ${stroje.sedzia.nazwa}.` });
