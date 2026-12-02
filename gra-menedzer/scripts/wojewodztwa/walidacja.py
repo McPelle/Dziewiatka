@@ -2,7 +2,8 @@
 → dane/<woj>/raport.txt (oraz wydruk)."""
 import os, re
 from collections import Counter
-from wspolne import DANE, GRA, log, wczytaj_json, norm
+from wspolne import DANE, GRA, log, wczytaj_json, norm, pobierz, html_tekst
+import html as _html
 
 
 def etap_walidacja(woj, kf, odswiez=False):
@@ -22,6 +23,25 @@ def etap_walidacja(woj, kf, odswiez=False):
             uw += f"  (terminarz: {mecze} meczów, oczekiwano {oczek // 2} lub {oczek})"
         bledy += n_gra != n_zr
         R.append(f"   {l['nazwa']:<55} {n_gra:>3} / {n_zr:<3}{uw}")
+    # porównanie z oficjalnymi terminarzami ZPN (gdy podane w konfiguracji: tabeleZpn)
+    if kf.get("tabeleZpn"):
+        R.append("   — kontrola z oficjalnymi terminarzami ZPN (liczba drużyn: gra / ZPN):")
+        for k, url in kf["tabeleZpn"].items():
+            n_zpn, uzyty = None, ""
+            for suf in ("-1.html", ".html", "-RW-1.html", "-RW.html"):
+                tx = pobierz(url + suf, os.path.join(d, "cache"))
+                if tx:
+                    s = _html.unescape(re.sub(r"<[^>]+>", "|", tx)); s = re.sub(r"\|\s*\|+", "|", s)
+                    dr = set()
+                    for a, b in re.findall(r"\|\d+\|([^|]+)\| - \|([^|]+)\|", s):
+                        dr.add(a.strip()); dr.add(b.strip())
+                    dr.discard("pauza"); dr.discard("PAUZA")
+                    n_zpn, uzyty = len(dr), url + suf
+                    break
+            if k in m["ligi"]:
+                n_gra = len(m["ligi"][k]["druzyny"])
+                uw = "" if n_zpn == n_gra else ("  <-- RÓŻNICA" if n_zpn is not None else "  (brak strony ZPN)")
+                R.append(f"   {m['ligi'][k]['nazwa']:<55} {n_gra:>3} / {n_zpn if n_zpn is not None else '?':<3}{uw}")
     pominiete = [k for k in zr if k not in m["ligi"]]
     if pominiete:
         R.append(f"   pominięte grupy (konfiguracja „pominGrupy”): {', '.join(pominiete)}")

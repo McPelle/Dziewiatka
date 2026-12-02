@@ -40,6 +40,7 @@ def zbierz(x):
         for k, w in x.items():
             if k in ('accessor', 'indices', 'input', 'output', 'inverseBindMatrices') and isinstance(w, int): uzyte.add(w)
             elif k == 'attributes': uzyte.update(w.values())
+            elif k == 'targets' and isinstance(w, list): [uzyte.update(t.values()) for t in w]  # morph targets (mimika twarzy)
             else: zbierz(w)
     elif isinstance(x, list):
         for w in x: zbierz(w)
@@ -50,6 +51,9 @@ def dodaj_bv(bajty, extra):
     d = {'buffer': 0, 'byteOffset': len(nowy_bin), 'byteLength': len(bajty)}; d.update(extra); nowy_bin.extend(bajty); nowe_bv.append(d); return len(nowe_bv) - 1
 # bufferView-y nieakcesorowe (obrazy) i akcesorowe używane
 uzyte_bv = {js['accessors'][i]['bufferView'] for i in uzyte if 'bufferView' in js['accessors'][i]}
+for i in uzyte:  # akcesory rzadkie (sparse, np. morph targets twarzy): ich bufferView-y indeksów i wartości
+    sp = js['accessors'][i].get('sparse')
+    if sp: uzyte_bv.update((sp['indices']['bufferView'], sp['values']['bufferView']))
 for im in js.get('images', []):
     if 'bufferView' in im: uzyte_bv.add(im['bufferView'])
 for i, bv in enumerate(stare_bv):
@@ -65,13 +69,16 @@ for i, a in enumerate(js['accessors']):
         if WSP[0] is None: WSP[0] = bytearray()
         a['byteOffset'] = len(WSP[0]); WSP[0].extend(bajty); a['bufferView'] = -1
         if a['type'] != 'SCALAR': a.pop('min', None); a.pop('max', None)
-    else: a['bufferView'] = mapa_bv[a['bufferView']]
+    else:
+        if 'bufferView' in a: a['bufferView'] = mapa_bv[a['bufferView']]
+        if 'sparse' in a: a['sparse']['indices']['bufferView'] = mapa_bv[a['sparse']['indices']['bufferView']]; a['sparse']['values']['bufferView'] = mapa_bv[a['sparse']['values']['bufferView']]
     mapa_acc[i] = len(nowe_akc); nowe_akc.append(a)
 def przemapuj(x):
     if isinstance(x, dict):
         for k, w in list(x.items()):
             if k in ('accessor', 'indices', 'input', 'output', 'inverseBindMatrices') and isinstance(w, int): x[k] = mapa_acc[w]
             elif k == 'attributes': x[k] = {kk: mapa_acc[vv] for kk, vv in w.items()}
+            elif k == 'targets' and isinstance(w, list): x[k] = [{kk: mapa_acc[vv] for kk, vv in t.items()} for t in w]
             else: przemapuj(w)
     elif isinstance(x, list):
         for w in x: przemapuj(w)
@@ -79,7 +86,7 @@ przemapuj({k: v for k, v in js.items() if k != 'accessors'})
 if WSP[0] is not None:
     iw = dodaj_bv(bytes(WSP[0]), {})
     for a in nowe_akc:
-        if a['bufferView'] == -1: a['bufferView'] = iw
+        if a.get('bufferView') == -1: a['bufferView'] = iw
 js['accessors'] = nowe_akc; js['bufferViews'] = nowe_bv
 while len(nowy_bin) % 4: nowy_bin.append(0)
 js['buffers'] = [{'byteLength': len(nowy_bin)}]

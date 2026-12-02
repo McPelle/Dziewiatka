@@ -135,7 +135,16 @@ float chw = uChwasty > 0.0 ? smoothstep(0.62, 0.72, mFbm(pp * 0.7 + 3.0)) * uChw
 kol = mix(kol, vec3(0.07, 0.17, 0.06) * (0.8 + 0.4 * tA.r), chw * 0.6);
 kol *= mix(1.0, 0.6 + 0.4 * tA.b, 0.55); // gęstość darni: przestrzenie między źdźbłami
 // sztuczna murawa: równy, nasycony kolor, granulat gumowy między włóknami
-if (uSztuczna > 0.5) { kol = uKol * vec3(0.85, 1.15, 0.85) * (0.85 + 0.3 * tA.r); kol = mix(kol, vec3(0.03), smoothstep(0.35, 0.15, tA.b) * 0.6); }
+if (uSztuczna > 0.5) {
+  // sztuczna: włókna w jednym odcieniu (lekko niebieskawa zieleń), rolki 4 m układane wzdłuż boiska — co druga z włóknem
+  // pochylonym w drugą stronę (widoczne pasy zależne od kąta kamery), granulat gumowy między włóknami, wytarte okolice bramek
+  float rolka = step(0.5, fract(pp.x / 8.0)) * 2.0 - 1.0;
+  kol = vec3(0.045, 0.17, 0.055) * (0.78 + 0.44 * tA.r) * (0.93 + 0.14 * makro);
+  vec3 kv = normalize(-vViewPosition); vec2 vh0 = vec2(dot(kv, vMT), dot(kv, vMB)); vh0 /= max(1e-4, length(vh0));
+  kol *= 1.0 + 0.07 * rolka * vh0.y + 0.02 * rolka;
+  kol *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.06, abs(fract(pp.x / 4.0 + 0.5) - 0.5) * 4.0)); // szew między rolkami
+  kol = mix(kol, vec3(0.025, 0.022, 0.02), smoothstep(0.4, 0.15, tA.b) * 0.55); // granulat
+}
 // pasy koszenia: połysk zależny od kierunku patrzenia względem pochylenia źdźbeł
 vec2 d2; float s2; vec4 ko = mKoszenie(pp, d2, s2);
 vec3 kierV = normalize(-vViewPosition);
@@ -144,7 +153,7 @@ float skos = 1.0 - abs(dot(kierV, normalize(cross(vMT, vMB))));
 float sheen = ko.x * dot(ko.yz, vh) + 0.35 * ko.x;
 if (uWzor > 1.5 && uWzor < 2.5) sheen = 0.6 * sheen + 0.6 * (s2 * dot(d2, vh) + 0.35 * s2);
 float niereg = uKrzywe > 0.0 ? 0.6 + 0.8 * mSzum(pp * 0.15) : 1.0; // niższe ligi: koszone nierówno
-kol *= 1.0 + uSheen * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ? 0.5 : 1.0);
+kol *= 1.0 + uSheen * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ? 0.0 : 1.0);
 // zużycie: mapa boiska + plamistość + poszarpany brzeg (szum i źdźbła)
 vec2 mu = vec2(pp.x / uZasieg.x, pp.y / uZasieg.y) * 0.5 + 0.5;
 vec4 zm = texture2D(uMapa, mu);
