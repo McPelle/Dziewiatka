@@ -29,7 +29,7 @@ export function splot(x: Float32Array, h: Float32Array): Float32Array {
 }
 
 /** Poziomy warstw — wspólne z silnikiem na żywo (dzwiekMeczu.ts). */
-export const POZIOMY = { gwar: 1.0, trybuny: 0.9, boisko: 0.8, pogoda: 0.6, otoczenie: 0.7, poglos: 0.55 };
+export const POZIOMY = { gwar: 0.45, trybuny: 0.9, boisko: 0.8, pogoda: 0.6, otoczenie: 0.7, poglos: 0.55 };
 
 export function renderujScene(sc: Scena, sr: number): Stereo {
   const p = sc.profil, suchy = nowyStereo(sc.sek, sr), wyslij = nowyStereo(sc.sek, sr);

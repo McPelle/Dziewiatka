@@ -64,7 +64,7 @@ export const protegowanyPrezesa: Szablon = {
     const sr = c.kadra.reduce((a, z) => a + z.umiej, 0) / Math.max(1, c.kadra.length);
     const kand = c.kadra.filter((z) => z.kontuzja === 0 && z.mecze <= 2 && z.umiej < sr && !c.s.taktyka.sklad.includes(z.id));
     const z = r.wybierz(kand.length ? kand : [undefined as never]); if (!z) return null;
-    const kim = c.szczebel === "zawodowy" ? (z.kontraktOd === c.s.sezon ? "nowy nabytek, którego właściciel osobiście „wybrał na nagraniach”" : "zawodnik, w którego klub zainwestował") : z.wiek <= 21 ? r.wybierz(["syn głównego sponsora", "bratanek prezesa", "syn radnego, który załatwił klubowi nowe bramki"]) : r.wybierz(["szwagier wiceprezesa", "kolega prezesa z pracy", "syn właściciela firmy, która dowozi drużynę na mecze"]);
+    const kim = c.szczebel === "zawodowy" ? (z.kontraktOd === c.s.sezon ? "nowy nabytek, którego właściciel osobiście „wybrał na nagraniach”" : "zawodnik, w którego klub zainwestował") : z.wiek <= 21 ? r.wybierz(["syn głównego sponsora", "bratanek członka zarządu", "syn radnego, który załatwił klubowi nowe bramki"]) : r.wybierz(["szwagier wiceprezesa", "kolega prezesa z pracy", "syn właściciela firmy, która dowozi drużynę na mecze"]);
     return { z1: z.id, kim, mecze0: z.mecze };
   },
   etapy: {
@@ -72,7 +72,7 @@ export const protegowanyPrezesa: Szablon = {
       const z = zaw(c, l); if (!z) return { koniec: true };
       return {
         decyzja: {
-          tytul: `Prezes ma „prośbę” w sprawie składu`, etap: "reakcja",
+          tytul: `${kap(prezes(c.k, c.szczebel))} ma „prośbę” w sprawie składu`, etap: "reakcja",
           tekst: `${kap(prezes(c.k, c.szczebel))} wpada po treningu „na słówko”. Chodzi o ${dop(z)} — ${l.dane.kim}. „Niech chłopak w końcu pogra, przecież nie jest gorszy od innych.” Wszyscy w szatni wiedzą, o co chodzi.`,
           opcje: [
             { id: "zgoda", etykieta: "Zgoda — zagra w najbliższym meczu" },
@@ -85,14 +85,14 @@ export const protegowanyPrezesa: Szablon = {
     reakcja: (c, l, r, o) => {
       const z = zaw(c, l); if (!z) return { koniec: true };
       l.dane.obietnica = o ?? "kompromis"; l.dane.mecze0 = z.mecze;
-      if (o === "odmowa") return { tekst: `🧱 Odmówiłeś. Prezes wyszedł bez słowa, za to szatnia doceniła, że skład ustala trener.${skutki(zarzad(c.s, -6), moraleDruzyny(c.s, 2, [z.id]), morale(z, -4))}`, koniec: true };
-      return { tekst: o === "zgoda" ? `🤝 Obiecałeś, że ${pelne(z)} zagra w najbliższym meczu. Prezes zadowolony, część szatni kręci nosem.${skutki(zarzad(c.s, 4), moraleDruzyny(c.s, -2, [z.id]), morale(z, 6))}` : `🤝 Kompromis: ${pelne(z)} dostanie szansę, „jeśli wynik pozwoli”. Prezes przyjął to bez entuzjazmu.${skutki(zarzad(c.s, 1))}`, dalej: { etap: "sprawdzenie", zaDni: 7 } };
+      if (o === "odmowa") return { tekst: `🧱 Odmówiłeś. Działacz wyszedł bez słowa, za to szatnia doceniła, że skład ustala trener.${skutki(zarzad(c.s, -6), moraleDruzyny(c.s, 2, [z.id]), morale(z, -4))}`, koniec: true };
+      return { tekst: o === "zgoda" ? `🤝 Obiecałeś, że ${pelne(z)} zagra w najbliższym meczu. Na górze zadowolenie, część szatni kręci nosem.${skutki(zarzad(c.s, 4), moraleDruzyny(c.s, -2, [z.id]), morale(z, 6))}` : `🤝 Kompromis: ${pelne(z)} dostanie szansę, „jeśli wynik pozwoli”. Zarząd przyjął to bez entuzjazmu.${skutki(zarzad(c.s, 1))}`, dalej: { etap: "sprawdzenie", zaDni: 7 } };
     },
     sprawdzenie: (c, l) => {
       const z = zaw(c, l); if (!z) return { koniec: true };
       const zagral = z.mecze > Number(l.dane.mecze0);
-      if (zagral) return { tekst: `🎩 ${pelne(z)} zagrał — prezes po meczu klepie Cię po plecach: „Widzi pan? Da się.”${skutki(zarzad(c.s, l.dane.obietnica === "zgoda" ? 3 : 4))}`, koniec: true };
-      return { tekst: `🎩 ${pelne(z)} nie podniósł się z ławki. Prezes ${l.dane.obietnica === "zgoda" ? "czuje się oszukany — „umawialiśmy się inaczej”" : "zauważył, ale nic nie powiedział. Na razie"}.${skutki(zarzad(c.s, l.dane.obietnica === "zgoda" ? -7 : -2))}`, koniec: true };
+      if (zagral) return { tekst: `🎩 ${pelne(z)} zagrał — po meczu słyszysz z loży: „Widzi pan? Da się.”${skutki(zarzad(c.s, l.dane.obietnica === "zgoda" ? 3 : 4))}`, koniec: true };
+      return { tekst: `🎩 ${pelne(z)} nie podniósł się z ławki. Na górze ${l.dane.obietnica === "zgoda" ? "czuje się oszukany — „umawialiśmy się inaczej”" : "zauważył, ale nic nie powiedział. Na razie"}.${skutki(zarzad(c.s, l.dane.obietnica === "zgoda" ? -7 : -2))}`, koniec: true };
     },
   },
 };

@@ -1,0 +1,10 @@
+import { Los, rms } from "../../src/ui/dzwiek/dsp";
+import { profilStadionu } from "../../src/ui/dzwiek/profil";
+import { gwar, masa, reakcja } from "../../src/ui/dzwiek/tlum";
+const E = profilStadionu({ klucz: "Lech Poznań", pojemnosc: 42000, poziom: 1, zadaszenie: "pelne", nazwaKlubu: "Lech Poznań", mlyn: true, zapal: 0.85 });
+const sr = 22050;
+let t = Date.now(); const m = masa({ sek: 10, sr, los: new Los(1), grup: 10, naGrupe: 10, f0: () => 130, rozrzut: 300, samogloska: null, obw: () => 1, wysilek: 0.4, meskie: 0.9 }); console.log("masa 100 zr 10s", Date.now() - t, "ms");
+t = Date.now(); const g = gwar(E, 38000, 0.45, 10, new Los(2), sr); console.log("gwar ekstra 10s", Date.now() - t, "ms rms", rms(g.l).toFixed(3));
+t = Date.now(); const g2 = gwar(E, 38000, 0.1, 10, new Los(2), sr); console.log("gwar spokoj", Date.now() - t, "ms rms", rms(g2.l).toFixed(3));
+t = Date.now(); const r = reakcja("gol", E, 38000, {}, new Los(3), sr); let pk = 0; const n = Math.floor(sr * 0.5); let a = 0; for (let i = Math.floor(sr*0.3); i < Math.floor(sr*0.3)+n; i++) a += r.l[i] ** 2; console.log("gol", Date.now() - t, "ms rms(0.3-0.8s)", Math.sqrt(a / n).toFixed(3));
+void pk; void m;

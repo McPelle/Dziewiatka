@@ -158,6 +158,7 @@ export const imprezaPrzedMeczem: Szablon = {
     start: (c, l, r) => {
       const z = zaw(c, l); if (!z) return { koniec: true };
       const rec = recydywa(c, z.id);
+      if (rec) l.dane.gdzie = r.wybierz(GDZIE[c.szczebel].filter((g) => g !== l.dane.gdzie));
       const jak = c.szczebel === "amatorski" ? "Następnego dnia na treningu ledwo stał na nogach, a filmik z parkietu krąży po wsi" : `Zdjęcia opublikował ${media(c.szczebel, r)}`;
       return {
         decyzja: {

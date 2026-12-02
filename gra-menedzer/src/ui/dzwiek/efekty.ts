@@ -2,7 +2,7 @@
 // kontaktu (czas styku 6–16 ms) pobudzający rezonanse powłoki i wnęki powietrza (~1 kHz), słupek jako zestaw modów
 // rury aluminiowej/stalowej z dudnieniem, siatka jako szum sznurków, bęben jako membrana z modami Bessela.
 // Pogoda: deszcz (krople = rezonanse pęcherzyków Minnaerta, bębnienie po dachu), wiatr (porywy, świst masztów, flagi).
-import { Bq, Dryf, Jb, Los, Rez, Rozowy, Stereo, dodajMono, nowyStereo, zakres } from "./dsp";
+import { Bq, Dryf, Los, Praca, Rez, Rozowy, Stereo, dodajMono, nowyStereo, wykonaj, zakres } from "./dsp";
 
 // ——— gwizdek sędziego ———
 export type RodzajGwizdka = "krotki" | "przewinienie" | "dlugi" | "podwojny" | "potrojny" | "karny" | "przerywany";
@@ -40,13 +40,13 @@ export function gwizdek(rodzaj: RodzajGwizdka, los: Los, sr: number, fSedziego?:
       // kulka: nieregularny obrót (częstotliwość i głębokość dryfują) — to odróżnia prawdziwy gwizdek od pisku
       fazaK += (kulkaHz * (1 + 0.25 * dK.p())) / sr; if (fazaK >= 1) { fazaK -= 1; glebK = zakres(glebK + los.z() * 0.25, 0.35, 1); }
       const k = 0.5 + 0.5 * Math.sin(2 * Math.PI * fazaK) + 0.18 * Math.sin(4 * Math.PI * fazaK + 1.3);
-      const fi = f0 * (0.86 + 0.14 * Math.min(1, P / Math.max(0.3, sila))) * (1 + 0.022 * glebK * (k - 0.5));
+      const fi = f0 * (0.86 + 0.14 * Math.min(1, P / Math.max(0.3, sila))) * (1 + 0.04 * glebK * (k - 0.5));
       faza += fi / sr; if (faza > 1) faza -= 1;
       const ton = Math.sin(2 * Math.PI * faza) + 0.13 * Math.sin(4 * Math.PI * faza + 0.4) + 0.045 * Math.sin(6 * Math.PI * faza + 1.1);
-      const am = 1 - 0.38 * glebK * k;
+      const am = 1 - 0.5 * glebK * k;
       const w = los.z();
       const atakSzum = t < at * 2.5 ? chuch.p(w) * 0.5 * (1 - t / (at * 2.5)) : 0;
-      out[s0 + i] += (ton * am * P * 0.55 + oddech.p(w) * P * 0.09 + szum.p(w) * P * 0.012 + atakSzum * sila) * (P > 0.02 ? 1 : P / 0.02);
+      out[s0 + i] += (ton * am * P * 0.55 + oddech.p(w) * P * 0.09 + szum.p(w) * P * 0.004 + atakSzum * sila) * (P > 0.02 ? 1 : P / 0.02);
     }
   }
   return out;
@@ -59,17 +59,18 @@ export function kopniecie(sila: number, rodzaj: RodzajKopniecia, los: Los, sr: n
   const tau = { strzal: 0.0068, wybicie: 0.0075, podanie: 0.0092, glowka: 0.014, przyjecie: 0.016, rzut: 0.02 }[rodzaj] * los.od(0.9, 1.12);
   const S = zakres(sila, 0.05, 1.2);
   const n = Math.ceil(0.22 * sr), out = new Float32Array(n);
-  const wneka = new Rez(sr, los.od(980, 1080) * (0.97 + 0.03 * cisnienie), los.od(0.05, 0.085), 1);
-  const powl1 = new Rez(sr, los.od(320, 380), 0.03, 1), powl2 = new Rez(sr, los.od(520, 640), 0.025, 1), but = new Rez(sr, los.od(110, 150), 0.03, 1);
-  const skora = new Bq(sr, "hp", 2200, 0.7), jasn = new Bq(sr, "lp", 2500 + 5000 * S * (0.008 / tau), 0.7);
+  const wneka = new Rez(sr, los.od(980, 1080) * (0.97 + 0.03 * cisnienie), los.od(0.04, 0.07), 1);
+  const powl1 = new Rez(sr, los.od(300, 380), 0.025, 1), powl2 = new Rez(sr, los.od(560, 700), 0.02, 1), but = new Rez(sr, los.od(110, 150), 0.02, 1);
+  const skora = new Bq(sr, "bp", los.od(2200, 3200), 0.8), jasn = new Bq(sr, "lp", 2500 + 6000 * S * (0.008 / tau), 0.7), hp = new Bq(sr, "hp", 120, 0.7);
+  const miekki = rodzaj === "glowka" || rodzaj === "przyjecie" || rodzaj === "rzut";
   const nT = Math.ceil(tau * sr); let prev = 0;
   for (let i = 0; i < n; i++) {
     const F = i < nT ? Math.sin((Math.PI * i) / nT) * S : 0;
-    const dF = (F - prev) * (nT / Math.PI); prev = F;
+    const dF = (F - prev) * (nT / Math.PI); prev = F; // pochodna siły ~ ciśnienie promieniowane (szerokopasmowe)
     const w = los.z();
-    const klik = i < nT * 1.5 ? skora.p(w) * S * 0.25 * (1 - i / (nT * 1.5)) : 0;
-    const y = dF * 0.9 + wneka.p(F) * (rodzaj === "glowka" || rodzaj === "przyjecie" ? 0.6 : 1.4) + powl1.p(F) * 0.8 + powl2.p(F) * 0.5 + but.p(F) * (rodzaj === "glowka" ? 0.3 : 1.1) + klik;
-    out[i] = jasn.p(y) * 0.5;
+    const klik = i < nT * 1.2 ? skora.p(w) * S * 0.5 * (1 - i / (nT * 1.2)) : skora.p(0);
+    const y = dF * 0.2 + wneka.p(dF) * (miekki ? 1.2 : 3.2) + powl1.p(dF) * 1.6 + powl2.p(dF) * 1.3 + but.p(F) * (miekki ? 0.2 : 0.35) + klik * (miekki ? 0.6 : 1.6);
+    out[i] = hp.p(jasn.p(y)) * 0.5;
   }
   return out;
 }
@@ -87,11 +88,11 @@ export function odbicie(pow: Powierzchnia, sila: number, los: Los, sr: number, s
     st.forEach((r, i) => { const f = f1 * r * (1 + los.z() * 0.01); mody.push(new Rez(sr, f, t60[i] * los.od(0.8, 1.2), amp[i])); mody.push(new Rez(sr, f * (1 + los.od(0.004, 0.012)), t60[i] * los.od(0.7, 1.1), amp[i] * los.od(0.4, 0.8))); });
     const n = Math.ceil((t60[0] + 0.1) * sr), out = new Float32Array(n);
     const pilka = kopniecie(S * 0.8, "strzal", los.pod("p"), sr);
-    const nT = Math.ceil(0.0055 * sr), klang = new Bq(sr, "bp", los.od(4500, 7000), 1.5);
+    let pF = 0; const nT = Math.ceil(0.0055 * sr), klang = new Bq(sr, "bp", los.od(4500, 7000), 1.5);
     for (let i = 0; i < n; i++) {
-      const F = i < nT ? Math.sin((Math.PI * i) / nT) * S : 0;
-      let y = 0; for (const m of mody) y += m.p(F);
-      out[i] = y * 0.9 + (i < pilka.length ? pilka[i] * 0.7 : 0) + (i < nT * 3 ? klang.p(los.z()) * S * 0.4 * (1 - i / (nT * 3)) : 0);
+      const F = i < nT ? Math.sin((Math.PI * i) / nT) * S : 0, dF = (F - pF) * (nT / Math.PI); pF = F;
+      let y = 0; for (const m of mody) y += m.p(dF);
+      out[i] = y * 2.2 + (i < pilka.length ? pilka[i] * 0.6 : 0) + (i < nT * 3 ? klang.p(los.z()) * S * 0.12 * (1 - i / (nT * 3)) : 0);
     }
     return out;
   }
@@ -132,13 +133,13 @@ export function odbicie(pow: Powierzchnia, sila: number, los: Los, sr: number, s
   // murawa (naturalna / sztuczna): głuchy łup, szelest trawy, na sztucznej grysik gumowy
   const sztuczna = pow === "sztuczna";
   const p = kopniecie(S * 0.55, "przyjecie", los.pod("m"), sr, 0.97);
-  const n = Math.ceil(0.2 * sr), out = new Float32Array(n), trawa = new Bq(sr, "hp", sztuczna ? 2500 : 3500, 0.6), dol = new Rez(sr, los.od(70, 100), 0.04, 1);
+  const n = Math.ceil(0.2 * sr), out = new Float32Array(n), trawa = new Bq(sr, "bp", sztuczna ? 2000 : 2600, 0.7), dol = new Rez(sr, los.od(70, 100), 0.04, 1);
   const nT = Math.ceil(0.013 * sr);
   const granulki: number[] = []; if (sztuczna) { let t = 0; while (t < 0.07) { t += los.wykl(0.003); granulki.push(Math.floor(t * sr)); } }
   const gr = new Rez(sr, los.od(3000, 5000), 0.003, 1); let gi = 0;
   for (let i = 0; i < n; i++) {
     const F = i < nT ? Math.sin((Math.PI * i) / nT) * S : 0;
-    let y = p[i] * 0.6 + dol.p(F) * 1.3 + trawa.p(los.z()) * S * 0.18 * Math.exp(-i / (0.03 * sr));
+    let y = p[i] * 0.6 + dol.p(F) * 1.3 + trawa.p(los.z()) * S * 0.1 * Math.exp(-i / (0.03 * sr));
     if (sztuczna) { let imp = 0; while (gi < granulki.length && granulki[gi] === i) { imp += los.od(0.1, 0.4) * S; gi++; } y += gr.p(imp) * 0.5; }
     out[i] = y;
   }
@@ -152,12 +153,13 @@ export function beben(f: number, sila: number, los: Los, sr: number): Float32Arr
   const st = [1.59, 2.14, 2.3, 2.65, 2.92, 3.16, 3.5], t6 = [0.32, 0.24, 0.2, 0.15, 0.12, 0.1, 0.08], am = [0.55, 0.45, 0.3, 0.28, 0.2, 0.16, 0.12];
   const mody = st.map((r, i) => new Rez(sr, f * r * (1 + los.z() * 0.01), t6[i] * los.od(0.8, 1.2), am[i]));
   const pal = new Bq(sr, "lp", 2500, 0.7), nT = Math.ceil(los.od(0.004, 0.006) * sr);
-  const t60_1 = los.od(0.45, 0.7); let faza = 0;
+  const t60_1 = los.od(0.45, 0.7); let faza = 0, pF = 0;
   for (let i = 0; i < n; i++) {
     const t = i / sr, F = i < nT ? Math.sin((Math.PI * i) / nT) * S : 0;
     faza += (f * (1 + 0.35 * S * Math.exp(-t / 0.035))) / sr;
     const pod = Math.sin(2 * Math.PI * faza) * Math.exp((-t * 6.9) / t60_1) * Math.min(1, t / 0.002) * S;
-    let y = pod * 1.1; for (const m of mody) y += m.p(F) * 0.9;
+    const dF = (F - pF) * (nT / Math.PI); pF = F;
+    let y = pod * 1.1; for (const m of mody) y += m.p(dF) * 1.4;
     out[i] = y + pal.p(los.z()) * S * 0.12 * Math.exp(-t / 0.008);
   }
   return out;
@@ -171,15 +173,17 @@ export function klask(los: Los, sr: number, g = 1): Float32Array {
 }
 
 // ——— pogoda i otoczenie (pętle stereo) ———
-export function deszcz(intensywnosc: number, dach: number, sek: number, los: Los, sr: number): Stereo {
+export const deszcz = (intensywnosc: number, dach: number, sek: number, los: Los, sr: number) => wykonaj(deszczP(intensywnosc, dach, sek, los, sr));
+export function* deszczP(intensywnosc: number, dach: number, sek: number, los: Los, sr: number): Praca<Stereo> {
   const I = zakres(intensywnosc, 0.05, 1.5), s = nowyStereo(sek, sr), n = s.l.length;
   for (const [kan, ziarno] of [[s.l, "L"], [s.r, "R"]] as const) {
     const lr = los.pod(ziarno), pk = new Rozowy(lr), hp = new Bq(sr, "hp", 500, 0.6), lp = new Bq(sr, "lp", 8500, 0.6), por = new Dryf(lr.pod("d"), sr, 0.3), bul = new Bq(sr, "lp", 250, 0.7);
-    for (let i = 0; i < n; i++) { const w = pk.p(); kan[i] = lp.p(hp.p(w)) * 0.5 * I * (0.85 + 0.15 * por.p()) + bul.p(w) * 0.25 * I * I; }
+    for (let i = 0; i < n; i++) { if ((i & 8191) === 0) yield; const w = pk.p(); kan[i] = lp.p(hp.p(w)) * 0.5 * I * (0.85 + 0.15 * por.p()) + bul.p(w) * 0.25 * I * I; }
   }
   // krople: rezonans pęcherzyka (Minnaert) z ćwierknięciem w górę; na dachu blaszanym niższe, dzwoniące „bębnienie”
   const naS = 250 + 2600 * I, ile = Math.floor(naS * sek);
   for (let k = 0; k < ile; k++) {
+    if ((k & 127) === 0) yield;
     const t0 = los.f() * sek, dachowa = los.f() < dach * 0.6, f = dachowa ? los.od(700, 2200) : los.od(1800, 7500), d = dachowa ? los.od(0.02, 0.06) : los.od(0.004, 0.018);
     const m = Math.ceil(d * 1.6 * sr), buf = new Float32Array(m), a = Math.exp(los.g() * 0.7) * 0.03 * (dachowa ? 1.4 : 1);
     let faza = 0; for (let i = 0; i < m; i++) { const t = i / sr; faza += (f * (1 + (dachowa ? 0 : 0.4 * t / d))) / sr; buf[i] = Math.sin(2 * Math.PI * faza) * Math.exp((-t * 6.9) / d) * a; }
@@ -187,7 +191,8 @@ export function deszcz(intensywnosc: number, dach: number, sek: number, los: Los
   }
   return s;
 }
-export function wiatr(sila: number, sek: number, los: Los, sr: number, flagi = 0.5): Stereo {
+export const wiatr = (sila: number, sek: number, los: Los, sr: number, flagi = 0.5) => wykonaj(wiatrP(sila, sek, los, sr, flagi));
+export function* wiatrP(sila: number, sek: number, los: Los, sr: number, flagi = 0.5): Praca<Stereo> {
   const W = zakres(sila, 0.05, 1.5), s = nowyStereo(sek, sr), n = s.l.length;
   const por1 = new Dryf(los.pod("p1"), sr, 0.12), por2 = new Dryf(los.pod("p2"), sr, 0.45);
   const g = new Float32Array(n); for (let i = 0; i < n; i++) { const v = 0.55 + 0.35 * por1.p() + 0.15 * por2.p(); g[i] = Math.max(0, v) * W; }
@@ -195,6 +200,7 @@ export function wiatr(sila: number, sek: number, los: Los, sr: number, flagi = 0
     const lr = los.pod(z), pk = new Rozowy(lr), lp = new Bq(sr, "lp", 420, 0.6), sw1 = new Bq(sr, "bp", 600, 18), sw2 = new Bq(sr, "bp", 1100, 25), fl = new Bq(sr, "bp", 900, 0.7);
     const f1 = lr.od(450, 750), f2 = lr.od(950, 1500); let flF = lr.f(); const flHz = lr.od(7, 13);
     for (let i = 0; i < n; i++) {
+      if ((i & 8191) === 0) yield;
       const w = pk.p(), gi = g[i];
       if ((i & 63) === 0) { lp.ustaw("lp", 200 + 500 * gi, 0.6); sw1.ustaw("bp", f1 * (0.7 + 0.6 * gi), 18); sw2.ustaw("bp", f2 * (0.75 + 0.5 * gi), 25); }
       let y = lp.p(w) * gi * gi * 1.6 + (sw1.p(w) + sw2.p(w) * 0.7) * Math.pow(gi, 3) * 1.2;
@@ -208,11 +214,12 @@ export function wiatr(sila: number, sek: number, los: Los, sr: number, flagi = 0
   return s;
 }
 /** Otoczenie małego boiska: ptaki (dzień, ciepła pora), daleki ruch uliczny, czasem pies zza płotu. */
-export function otoczenie(o: { ptaki: number; ruch: number; pies: number }, sek: number, los: Los, sr: number): Stereo {
+export const otoczenie = (o: { ptaki: number; ruch: number; pies: number }, sek: number, los: Los, sr: number) => wykonaj(otoczenieP(o, sek, los, sr));
+export function* otoczenieP(o: { ptaki: number; ruch: number; pies: number }, sek: number, los: Los, sr: number): Praca<Stereo> {
   const s = nowyStereo(sek, sr), n = s.l.length;
   if (o.ruch > 0) for (const [kan, z] of [[s.l, "L"], [s.r, "R"]] as const) {
     const lr = los.pod(z), pk = new Rozowy(lr), lp = new Bq(sr, "lp", 180, 0.6), lp2 = new Bq(sr, "bp", 700, 0.6), d = new Dryf(lr, sr, 0.07);
-    for (let i = 0; i < n; i++) { const w = pk.p(), dd = 0.6 + 0.4 * d.p(); kan[i] += (lp.p(w) * 0.5 + lp2.p(w) * 0.04 * dd) * o.ruch * dd; }
+    for (let i = 0; i < n; i++) { if ((i & 8191) === 0) yield; const w = pk.p(), dd = 0.6 + 0.4 * d.p(); kan[i] += (lp.p(w) * 0.5 + lp2.p(w) * 0.04 * dd) * o.ruch * dd; }
   }
   if (o.ptaki > 0) {
     let t = los.od(0, 2);

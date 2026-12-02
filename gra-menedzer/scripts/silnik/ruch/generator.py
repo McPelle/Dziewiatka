@@ -1,6 +1,6 @@
 # GENERATOR RUCHU — uruchamiany w Blenderze (bez okna):
 #   blender -b <baza.blend> --python generator.py -- --wyjscie DIR [--style neutralny,dynamiczny,...] [--klipy trucht,strzal]
-#           [--dna 123456] [--podglad] [--podmien trucht,sprint,...]
+#           [--dna 123456] [--podglad [--podglad-katalog DIR] [--podglad-klipy a,b]] [--podmien trucht,sprint,...]
 # Wynik: DIR/ruch_gen.glb (szkielet + siatka + nowe klipy), DIR/ruch_manifest.json (klipy, v_proj, metryki jakości),
 #        DIR/ruch_cechy.json (cechy pozy/prędkości na klatkę — dopasowanie ruchu w grze), opcjonalnie DIR/pilkarz_gen.glb
 #        (plik gry z podmienionymi klipami o tych samych nazwach) i DIR/podglad/*.png (arkusze klatek).
@@ -109,7 +109,7 @@ if '--podglad' in argv:
     import podglad
     lista = [n for n in wyniki if '@' not in n or n.split('@')[1] in ('zmeczony', 'dynamiczny')]
     if opt('--podglad-klipy'): lista = [n for n in wyniki if n in opt('--podglad-klipy').split(',')]
-    podglad.arkusze(arm, wyniki, lista, os.path.join(WY, 'podglad'))
+    podglad.arkusze(arm, wyniki, lista, opt('--podglad-katalog', os.path.join(WY, 'podglad')))
 
 json.dump(manifest, open(os.path.join(WY, 'ruch_manifest.json'), 'w'), ensure_ascii=False, indent=1)
 json.dump(cechy, open(os.path.join(WY, 'ruch_cechy.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

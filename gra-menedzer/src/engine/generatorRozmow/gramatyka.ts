@@ -137,7 +137,8 @@ export class Generator {
       }
       if (c === "{") {
         const j = t.indexOf("}", i + 1);
-        const w = this.slot(t.slice(i + 1, j));
+        let w = this.slot(t.slice(i + 1, j));
+        if (w != null && /[[#<]/.test(w)) w = this.rozwin(w);
         if (w == null) return null;
         out += w; i = j + 1; continue;
       }
@@ -153,7 +154,7 @@ export function popraw(t: string): string {
   s = s.replace(/\s+([,.!?…:;)])/g, "$1").replace(/([(„])\s+/g, "$1");
   s = s.replace(/,\s*,/g, ",").replace(/,\s*([.!?…])/g, "$1").replace(/([.!?])\s*\./g, "$1").replace(/\?\s*\?/g, "?").replace(/!\s*!/g, "!");
   s = s.replace(/^[,;:\s]+/, "").replace(/—\s*—/g, "—").replace(/,\s*—/g, " —");
-  s = s.replace(/([,.!?…;:])(?=[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż„])/g, "$1 ");
+  s = s.replace(/([,.!?;:])(?=[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż„])/g, "$1 ").replace(/(?<=\p{L})…(?=\p{Lu})/gu, "… ");
   // wielka litera na początku i po końcu zdania (nie po „…” w środku zdania, gdy dalej mała — zawahanie)
   s = s.replace(/^(\(?[„"]?)([a-ząćęłńóśźż])/, (_, a, b) => a + b.toUpperCase());
   s = s.replace(/([.!?]\s+[„"(]?)([a-ząćęłńóśźż])/g, (_, a, b) => a + b.toUpperCase());

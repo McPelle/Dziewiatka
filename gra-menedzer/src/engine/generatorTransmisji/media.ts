@@ -75,7 +75,7 @@ export function ekipaMeczu(s: StanGry, domId: string, goscId: string, ziarno: nu
   const chE = (["taktyk", "zrzeda", "luzak", "byly_napastnik", "byly_bramkarz"] as CharakterE[])[Math.floor(re() * 5)];
   const os = osoba(rs), oe = osoba(re);
   const rolaS = medium === "tv" || medium === "region" ? "sprawozdawca" : medium === "stream" ? "spiker i rzecznik klubu" : medium === "radio" ? "redaktor sportowy" : medium === "tekst" ? "admin profilu" : "kibic z telefonem";
-  const rolaE = medium === "tekst" ? "komentarze kibiców pod relacją" : medium === "kibic" ? "szwagier obok na ławce" : medium === "radio" ? `gość w studiu — ${ROLE_E[chE][Math.floor(re() * 3)]}` : medium === "stream" ? `ekspert — wychowanek, ${ROLE_E[chE][Math.floor(re() * 3)]}` : ROLE_E[chE][Math.floor(re() * 3)];
+  const rolaE = medium === "tekst" ? "komentarze kibiców pod relacją" : medium === "kibic" ? "szwagier obok na ławce" : medium === "radio" ? `gość w studiu — ${ROLE_E[chE][Math.floor(re() * 3)]}` : medium === "stream" ? `wychowanek klubu, ${ROLE_E[chE][Math.floor(re() * 3)]}` : ROLE_E[chE][Math.floor(re() * 3)];
   const s1: Glos = { ...os, rola: rolaS, charakter: chS, powiedzonko: POW_S[chS][Math.floor(rs() * POW_S[chS].length)] };
   const e1: Glos = { ...oe, rola: rolaE, charakter: chE, powiedzonko: POW_E[chE][Math.floor(re() * POW_E[chE].length)] };
   if (medium === "kibic") e1.imie = ["Mirek", "Zbyszek", "Heniek", "Darek", "Waldek", "Rysiek"][Math.floor(re() * 6)];

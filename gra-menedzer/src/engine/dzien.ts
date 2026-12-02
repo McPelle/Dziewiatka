@@ -1,4 +1,5 @@
 import { zapewnijDna } from "./dna";
+import { zapewnijBiografie, wydarzeniaZycia } from "./generatorKarier";
 import { zapewnijUmiejetnosci } from "./umiejetnosci";
 import { synchronizujUrazy } from "./urazy";
 import { zakonczMisjeJesliCzas } from "./skauting";
@@ -24,6 +25,7 @@ import { meczPucharuGracza } from "./puchar";
 import { mnoznikSesji } from "./treningLive";
 import type { StanGry, Zawodnik } from "./types";
 import { tydzienKursu } from "./licencje";
+import { rezyserDnia, decyzjeRezysera } from "./generatorWydarzen";
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "odprawa" | "mecz" | "wolne";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
@@ -125,15 +127,18 @@ function raportMedyczny(s: StanGry): string[] {
 export function dalejDzien(s: StanGry): boolean {
   zapewnijUmiejetnosci(s); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   zapewnijDna(s as any); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu
+  zapewnijBiografie(s); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię
   if (s.koniecSezonu || s.zwolniony) return false;
   for (const t of synchronizujUrazy(s)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // urazy liczone w dniach
   zakonczMisjeJesliCzas(s); // raporty skautów po realnej liczbie dni
   { const mk = s.kluby[s.mojKlub]; if (mk?.juniorzy) mk.juniorzy = mk.juniorzy.filter((id, i, t) => t.indexOf(id) === i && s.zawodnicy[id]?.klubId === mk.id && !mk.zawodnicy.includes(id)); } // akademia: bez zwolnionych/promowanych (naprawia też stare zapisy)
   { const mk = s.kluby[s.mojKlub]; if (mk) { uzupelnijNumery(s, mk); if (mk.rezerwaId && s.kluby[mk.rezerwaId]) uzupelnijNumery(s, s.kluby[mk.rezerwaId]); } } // numery na koszulkach dla nowych zawodników
   s.licznikDni = (s.licznikDni ?? 0) + 1;
+  wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
   przetworzNegocjacje(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu
+  rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
   const pol = Math.ceil(ileKolejek(s) / 2);
   if (!s.okres && s.kolejka === pol && (s.dzien ?? 0) === 0 && s.zimaSezon !== s.sezon) { s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima"); }
@@ -238,7 +243,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
       if (!o.mecze && d.typ === "mecz") { w.powod = "⚽ Dzień meczu — zagraj na żywo albo rozegraj sam."; break; }
       if (!o.mecze && d.typ === "puchar" && meczPucharuGracza(s) && !s.meczLivePuchar) { w.powod = "🏆 Mecz pucharowy Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
     }
-    const k0 = kontuzjowani(), of0 = s.oferty.length, ot0 = (s.ofertyTrenera ?? []).length, n0 = czekajace(), okres0 = !!s.okres;
+    const k0 = kontuzjowani(), of0 = s.oferty.length, ot0 = (s.ofertyTrenera ?? []).length, n0 = czekajace(), okres0 = !!s.okres, dec0 = decyzjeRezysera(s).length;
     const dzien = s.okres ? null : dzisiaj(s);
     const mecz = dalejDzien(s);
     w.dni++; if (mecz) w.mecze++;
@@ -247,6 +252,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
     if (o.stopOferta && s.oferty.length > of0) { w.powod = "💰 Nowa oferta za Twojego zawodnika — sprawdź Transfery."; break; }
     if (o.stopOferta && (s.ofertyTrenera ?? []).length > ot0) { w.powod = "📞 Oferta pracy dla Ciebie od innego klubu."; break; }
     if (o.stopNegocjacje && czekajace() > n0) { w.powod = "✉️ Negocjacje czekają na Twoją decyzję."; break; }
+    if (o.stopNegocjacje && decyzjeRezysera(s).length > dec0) { w.powod = `📌 ${decyzjeRezysera(s).at(-1)?.decyzja.tytul ?? "Sprawa"} — czeka na Twoją decyzję (pulpit).`; break; }
     if (o.stopOkres && okres0 !== !!s.okres) { w.powod = s.okres ? "❄️ Przerwa w rozgrywkach — zaczyna się okres przygotowawczy." : "🏟 Koniec przygotowań — startują rozgrywki!"; break; }
     if (mecz && !o.mecze) break;
     void dzien;

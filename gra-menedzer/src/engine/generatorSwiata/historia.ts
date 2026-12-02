@@ -7,7 +7,7 @@
 // Kluby szczebla centralnego (udokumentowana prawdziwa historia) NIE dostają zmyślonych legend, rekordów ani sezonów.
 import { jestDerby } from "../derby";
 import { dorobekWKlubie } from "../muzeum";
-import { dopKlubu, dopOsoby, narzKlubu } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, narzOsoby } from "../odmiana";
 import { odm } from "../losuj";
 import type { Klub, Pozycja, StanGry } from "../types";
 import { wspolrzedneMiasta, odlegloscMiast } from "../../data/miasta";
@@ -119,7 +119,7 @@ function opisLegendy(los: Los, f: FaktyKlubu, o: OsobaSwiata, poz: Pozycja, od: 
   const zdania: string[] = [];
   zdania.push(los.z([
     `${kto} grał w ${dopKlubu(f.nazwa)} w latach ${lata}.`,
-    `W barwach klubu w latach ${lata}: ${mecze} meczów${gole ? `, ${gole} goli` : ""}.`,
+    `W barwach klubu w latach ${lata}: ${odm(mecze, "mecz", "mecze", "meczów")}${gole ? `, ${odm(gole, "gol", "gole", "goli")}` : ""}.`,
     `Debiutował jako ${od - o.rokUr}-latek w ${od} roku, ostatni mecz rozegrał w ${doR}.`,
   ]));
   zdania.push(los.z([
@@ -188,8 +188,9 @@ export function rywalizacjeKlubu(s: StanGry, k: Klub, f = faktyKlubu(s, k)): Ryw
   }
   kand.sort((a, b) => b.pkt - a.pkt);
   return kand.slice(0, 3).map(({ kl, km, derby, gracz }) => {
-    const etykieta = gracz ? "odwieczny rywal (wg klubu)" : derby && !/^Derby miasta/.test(derby) ? derby
-      : kl.miasto === k.miasto ? `derby ${k.miasto}` : km != null && km <= 8 ? "sąsiedzi zza miedzy" : km != null && km <= 22 ? "derby okolicy" : "rywalizacja regionalna";
+    const geo = kl.miasto === k.miasto ? `derby ${k.miasto}` : km != null && km <= 8 ? "sąsiedzi zza miedzy" : km != null && km <= 22 ? "derby okolicy" : "rywalizacja regionalna";
+    const etykieta = gracz ? "odwieczny rywal (wg klubu)" : derby && /^Derby/.test(derby) && !/^Derby miasta/.test(derby) ? derby
+      : derby && km != null && km > 45 ? "rywalizacja kibicowska" : derby && !/^Derby/.test(derby) ? `${geo}, rywalizacja kibicowska` : kl.miasto === k.miasto ? `derby ${k.miasto}` : km != null && km <= 8 ? "sąsiedzi zza miedzy" : km != null && km <= 22 ? "derby okolicy" : "rywalizacja regionalna";
     const r: Rywalizacja = { klubId: kl.id, nazwa: kl.nazwa, etykieta, km, zrodloRelacji: gracz ? "gracz" : derby ? "dane" : "odleglosc" };
     if (k.id === s.mojKlub) {
       const m = (s.archiwumMeczow ?? []).filter((x) => x.rywal === kl.nazwa);
@@ -222,7 +223,7 @@ export function tradycjeKlubu(s: StanGry, k: Klub, f = faktyKlubu(s, k), legendy
   out.push({ ikona: "🎪", nazwa: f.poziom <= 3 ? "Dzień Kibica" : los.z(["Festyn klubowy", "Piknik rodzinny na boisku", "Święto Klubu", wies ? "Festyn gminny przy boisku" : "Rodzinny Dzień Sportu"]),
     opis: `Co roku w ${MIESIACE[mies]}: ${atr.join(", ")}.${f.zalozony ? ` W okrągłe rocznice założenia (${f.zalozony}) — z wystawą starych zdjęć i pucharów.` : ""}`, zrodlo: "kronika" });
   const patron = legendy[0];
-  out.push({ ikona: "👴", nazwa: patron ? `Mecz oldbojów — Memoriał ${patron.osoba.imie[0]}. ${patron.osoba.nazwisko}` : "Mecz oldbojów",
+  out.push({ ikona: "👴", nazwa: patron ? `Mecz oldbojów — Memoriał ${dopOsoby(patron.osoba)}` : "Mecz oldbojów",
     opis: `Byli zawodnicy ${dopKlubu(f.nazwa)} grają raz w roku z drużyną: ${los.z(RYWALE_OLDBOJOW)}. ${los.z(["Wynik się nie liczy, liczy się grill po meczu.", "Sędziuje zawsze ten sam emerytowany arbiter z okręgu.", "Najstarszy uczestnik dostaje pamiątkową koszulkę."])}`, zrodlo: "kronika" });
   if (f.poziom >= 4) out.push({ ikona: "🏆", nazwa: `Turniej o Puchar ${f.samorzad === "wójt" ? "Wójta" : f.samorzad === "burmistrz" ? "Burmistrza" : "Prezydenta Miasta"}`,
     opis: `${los.z(["Letni", "Przedsezonowy", "Zimowy halowy"])} turniej z udziałem ${los.int(4, 8)} drużyn z okolicy — ${los.z(["puchar wręcza osobiście włodarz", "zwycięzca zabiera puchar przechodni", "nagrodą jest komplet piłek meczowych"])}.`, zrodlo: "kronika" });
@@ -343,7 +344,7 @@ function wstepKlubu(los: Los, f: FaktyKlubu, legendy: Legenda[], ryw: Rywalizacj
   zd.push(`${f.nazwa}${f.przydomek ? ` („${f.przydomek}”)` : ""} — klub ${gdzie}${f.zalozony ? `, założony w ${f.zalozony} roku` : ""}. Obecnie: ${f.liga || f.ligaOgolna}.`);
   zd.push(`Mecze u siebie: ${f.stadion}${f.pojemnosc ? ` (${f.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}.`);
   if (legendy.length) zd.push(los.z([
-    `Kronika gry pamięta ${legendy.length === 1 ? "jedną legendę" : odm(legendy.length, "legendę", "legendy", "legend")} — na czele z ${legendy[0].osoba.imie[0]}. ${legendy[0].osoba.nazwisko}${legendy[0].przydomek ? ` „${legendy[0].przydomek}”` : ""}.`,
+    `Kronika gry pamięta ${legendy.length === 1 ? "jedną legendę" : odm(legendy.length, "legendę", "legendy", "legend")} — na czele z ${narzOsoby(legendy[0].osoba)}${legendy[0].przydomek ? ` „${legendy[0].przydomek}”` : ""}.`,
     `Najstarsi kibice wciąż wspominają czasy, gdy w drużynie grał ${legendy[0].osoba.imie} ${legendy[0].osoba.nazwisko} (kronika gry).`,
   ]));
   if (ryw[0]) zd.push(`Najbardziej elektryzują mecze z ${narzKlubu(ryw[0].nazwa)} — ${ryw[0].etykieta}${ryw[0].km != null ? `, ${ryw[0].km} km` : ""}.`);

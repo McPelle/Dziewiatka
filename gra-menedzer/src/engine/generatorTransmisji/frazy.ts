@@ -80,7 +80,7 @@ export const KONTEKST_WYNIKU: Record<string, Pula> = {
   ponownie: ["Znowu prowadzenie {drD}! {wynik}.", "{wynik} — {dr} znów z przodu!", "Odpowiedź błyskawiczna — {wynik}!", "{wynik}! Remis nie trwał długo!"],
   pogrom: ["{wynik}! To już jest pogrom!", "{wynik} — demolka!", "{wynik}! Kolejny cios dla {rwD}.", "{wynik} — {rw} na deskach.", "{wynik}! Rozbiórka w biały dzień!"],
   zwyciezki: ["{wynik} w samej końcówce — to może być gol na wagę trzech punktów!", "{wynik}! Czy to gol na wagę zwycięstwa?", "{wynik} — i zegar teraz gra dla {drD}!"],
-  odrabianie: ["{wynik} — {dr} wciąż z tyłu, ale goni.", "{wynik}. Pościg trwa!", "{wynik} — nadzieja wraca!"],
+  odrabianie: ["{wynik} — {dr} wciąż z tyłu, ale pościg trwa.", "{wynik}. Pościg trwa!", "{wynik} — nadzieja wraca!"],
 };
 
 export const KONTEKST_MINUTY: Record<string, Pula> = {
@@ -274,7 +274,7 @@ export const FREKWENCJA: Record<string, Pula> = {
 export const DERBY: Pula = ["Derby to derby — tabela się nie liczy.", "W derbach każdy pojedynek jest na noże.", "Atmosfera derbów — gęsta jak smoła.", "Derby! Tu się gra o honor, nie tylko o punkty.", "W takich meczach nogi same niosą."];
 
 export const EKSPERT_WYP: Record<string, Pula> = {
-  taktyk: ["{dr} gra wysoko, ale zostawia za dużo miejsca za plecami.", "Brakuje mi zawodnika między liniami.", "Boczni obrońcy za rzadko podłączają się do ataku.", "Pressing jest, ale bez asekuracji.", "Środek pola to dziś klucz do tego meczu.", "Zwróćmy uwagę na odległości między formacjami — za duże.", "Druga piłka — kto ją wygrywa, ten rządzi."],
+  taktyk: ["{dr} — linia obrony wysoko, a za plecami za dużo miejsca.", "Brakuje mi zawodnika między liniami.", "Boczni obrońcy za rzadko podłączają się do ataku.", "Pressing jest, ale bez asekuracji.", "Środek pola to dziś klucz do tego meczu.", "Zwróćmy uwagę na odległości między formacjami — za duże.", "Druga piłka — kto ją wygrywa, ten rządzi."],
   zrzeda: ["Dużo biegania, mało grania.", "Nikt nie chce wziąć gry na siebie.", "Podanie do tyłu, podanie w bok… nuda.", "Kiedyś to się grało do przodu!", "Ja za to bym biletów nie kupił.", "Ile można dośrodkowywać na aferę?", "Gdzie jest odwaga w tej drużynie?"],
   luzak: ["Mecz się rozkręca, czuję to.", "Kibice chcą gola, ja też.", "Nie narzekam, oglądam z przyjemnością.", "Fajnie się to ogląda, mimo wszystko.", "Takie mecze lubię — otwarte, z jajem.", "Spokojnie, gole przyjdą."],
   byly_napastnik: ["Napastnicy są odcięci od podań.", "Trzeba częściej uderzać, bramkarz nie jest z gumy.", "Napastnik musi dostać piłkę w polu karnym, a nie na trzydziestym metrze.", "Brakuje ruchu bez piłki z przodu.", "Jedna dobra piłka i będzie gol — ja to czuję."],
@@ -291,7 +291,7 @@ export const KIBIC_WYP: Pula = [
   "Przy barierce sami znajomi, pozdrawiamy!", "Piłka znowu za płotem, młody leci szukać.", "Nasi grają lewą stroną, tam jest dziura.", "Sędzia ma chyba dziś zły dzień.",
   "Wiatr taki, że czapkę mi zwiało.", "Bateria 30%, ale nagrywam do końca!",
 ];
-export const SZWAGIER_WYP: Pula = ["Daj mi zobaczyć, nic nie widzę przez ten telefon.", "Ten sędzia to chyba z gminy obok.", "Za moich czasów to my tu wygrywali sześć zero.", "Ten lewy obrońca to syn sołtysa?", "Idę po kiełbasę, nie strzelać beze mnie.", "Mówię ci, przed przerwą coś wpadnie."];
+export const SZWAGIER_WYP: Pula = ["Daj mi zobaczyć, nic nie widzę przez ten telefon.", "Ten sędzia to chyba z gminy obok.", "Za moich czasów to my tu wygrywali sześć zero.", "Ten lewy obrońca to syn sołtysa?", "Idę po kiełbasę, nie strzelać beze mnie.", "Mówię ci, zaraz coś wpadnie."];
 
 /** Powód kartki z silnika → biernik do zdania „za {powod}” (większość form jest taka sama jak w mianowniku). */
 export function powodKartki(opis: string): string {
@@ -301,3 +301,37 @@ export function powodKartki(opis: string): string {
   if (/symul/.test(o)) return "symulowanie";
   return o;
 }
+
+// ——————————————————————— Dopiski (druga część zdania wypełniaczy — kompozycja A + B) ———————————————————————
+export const KIBIC_WYP2: Pula = [
+  "Na boisku tymczasem bez zmian.", "Wynik dalej {wynik}.", "Gramy dalej.", "Nic się nie dzieje, ale klimat jest.", "Ktoś ma ładowarkę?", "Piszcie w komentarzach, kto ogląda!",
+  "Pozdro dla tych, co nie mogli przyjść.", "Za chwilę pokażę ławkę rezerwowych.", "Sędzia coś tam liczy na palcach.", "Kiełbasa po 8 zł, polecam.", "Słychać tylko nasze krzyki i wronę.", "Trawa wysoka, piłka staje.",
+];
+export const KIBIC_WYP_A: Pula = [
+  "Dobra, nic się nie dzieje, pokażę wam trybunę.", "Zimno, ręce mi grabieją.", "Pan Józek z bufetu właśnie przyniósł kiełbaski.", "Sorry za obraz, ktoś mi zasłania.", "Przy barierce sami znajomi.",
+  "Piłka znowu za płotem, młody leci szukać.", "Nasi grają lewą stroną, tam jest dziura.", "Sędzia ma chyba dziś zły dzień.", "Wiatr taki, że czapkę mi zwiało.", "Bateria 30%, ale nagrywam do końca.",
+  "Trener naszych coś się wydziera przy linii.", "Na parkingu ktoś trąbi, chyba na naszą cześć.", "Bramkarz gości stoi i drapie się po głowie.", "Dziadek obok mnie komentuje lepiej niż w telewizji.",
+  "Kierownik drużyny biega z wiaderkiem wody.", "Słońce mi świeci prosto w ekran.", "Pies sołtysa wbiegł na boisko, już go łapią.", "Chłopaki z juniorów podają piłki.", "Ktoś z ławki krzyczy: grać na nogę!",
+  "Kolejny aut, dzisiaj chyba rekord.", "Kamera mi się trzęsie, bo skaczę z zimna.", "Na tablicy wyników ktoś ręcznie przekłada cyfry.",
+];
+export const TEKST_WYP2: Pula = ["Dalej!", "Trzymajcie kciuki!", "Jesteśmy z Wami! 💪", "Do boju!", "Wynik: {wynik}.", "Relacja trwa, zostańcie z nami.", "💚", "Walczymy!", "Cierpliwie…", "Dajemy radę!"];
+export const TEKST_WYP_A: Pula = [
+  "Gramy w środku pola, wynik bez zmian.", "Nasi przeważają, brakuje ostatniego podania.", "Walka na całym boisku.", "Rzut rożny dla nas — nic z tego.", "Goście próbują kontr, nasi czujni.",
+  "Sędzia gwiżdże dużo fauli, gra się rwie.", "Dobra akcja lewą stroną, dośrodkowanie za mocne.", "Strzał z dystansu, ale nad bramką.", "Rzut wolny dla nas z 25 metrów — w mur.", "Spokojne rozegranie, szukamy luki.",
+  "Goście cofnięci, bronią się całym zespołem.", "Mocne wejście rywala, nasz zawodnik już wstał.", "Trener przestawia ustawienie.", "Nasza obrona pewna, bez nerwów.", "Gra się wyrównała.",
+  "Boisko ciężkie, sporo walki w powietrzu.", "Kolejny aut, kolejna przepychanka.", "Nasza ławka już rozgrzewa zmienników.",
+];
+export const KOMENTARZE_A: Pula = [
+  "Dawać, chłopaki!", "Kiedy gol?", "Pozdro z Holandii, śledzę relację 🇳🇱", "Jaki wynik?", "Sędzia znowu kalosz?", "Wiem, że dacie radę 💪", "Kto gra na bramce?", "Relacja na medal, dzięki admin!",
+  "Ile ludzi na meczu?", "Pozdrowienia z pracy, nie mogłem przyjść 😢", "Dajcie znać jak gol!", "Trener, więcej odwagi!", "Ten nasz nowy z przodu jest szybki jak strzała", "Słychać was aż u mnie na osiedlu 😄",
+  "Wujek gra? Pozdro wujek!", "Murawa da radę po tym deszczu?", "Admin, dzięki że jesteś!", "Kto stoi na bramce u gości?", "Bez nerwów, mamy czas", "Byle do zwycięstwa",
+];
+export const SZWAGIER_A: Pula = [
+  "Daj mi zobaczyć, nic nie widzę przez ten telefon.", "Ten sędzia to chyba z gminy obok.", "Za moich czasów to my tu wygrywali sześć zero.", "Ten lewy obrońca to syn sołtysa?", "Idę po kiełbasę, nie strzelać beze mnie.",
+  "Mówię ci, zaraz coś wpadnie.", "Ja bym tego środkowego zmienił.", "Oni grają za wąsko, trzeba skrzydłami.", "Ten ich napastnik to grał kiedyś w okręgówce.", "Herbata w termosie, chcesz?",
+  "Ten nasz bramkarz to złote ręce, ale nogi drewniane.", "Trzeba im krzyknąć, żeby szybciej grali.", "Ja w ich wieku to biegałem jak sarna.", "Zobacz, jak ten mały kiwa.", "Czemu oni ciągle grają do tyłu?",
+  "Sędzia liniowy znowu zaspał.", "Na wiosnę będzie lepiej, mówię ci.", "Ten numer dziewięć się nie męczy, w ogóle nie biega.",
+];
+export const GRA2: Pula = [
+  "", "", "", "Tempo spada.", "Bez większego zagrożenia.", "Kibice domagają się więcej.", "Na razie bez konkretów.", "Wynik wciąż {wynik}.", "Gra się zagęszcza.", "Cierpliwość będzie dziś kluczem.",
+];

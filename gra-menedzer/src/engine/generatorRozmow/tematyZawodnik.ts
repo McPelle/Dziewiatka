@@ -79,8 +79,8 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     pilnosc: (c) => Math.min(0.95, 0.35 + (1 - Z(c).udzial) * 0.4 + c.r.os.ambicja * 0.2 + (zlamal(c) ? 0.3 : 0)), powaga: 0.6,
     emocja: (c) => (zlamal(c) ? "zlosc" : c.r.os.temperament > 0.6 ? "frustracja" : "rozczarowanie"),
     npcZaczyna: [
-      "{zwrot}, [chcę grać.|ja muszę grać.|ile jeszcze mam czekać?] [Siedzenie na #lawkaMs# mnie wykańcza.|{mecze} w sezonie to dla mnie za mało.|Trenuję na sto procent i nic.]",
-      "[Powiem prosto:|Nie będę owijał w bawełnę:|Przyszedłem, bo dłużej nie wytrzymam.] [nie wiem, co jeszcze mam zrobić, żeby wyjść w {skladMs}.|czuję się jak piąte koło u wozu.|na treningach jestem lepszy niż połowa tych, co grają.]",
+      "{zwrot}, [chcę grać.|ja muszę grać.|ile jeszcze mam czekać?] [Siedzenie na #lawkaMs# mnie wykańcza.|{meczeZdanie}|Trenuję na sto procent i nic.]",
+      "[Powiem prosto:|Nie będę owijał w bawełnę:|Przyszedłem, bo dłużej nie wytrzymam.] [nie wiem, co jeszcze mam zrobić, żeby wyjść w pierwszym składzie.|czuję się jak piąte koło u wozu.|na treningach jestem lepszy niż połowa tych, co grają.]",
       "[Znowu ławka w sobotę.|Kolejny mecz z ławki.|Zgrzałem się na rozgrzewce i nic.] [Ja tu nie przyszedłem, żeby nosić znaczniki.|Mam {wiek} lat, nie mogę tracić sezonu.|Rodzina pyta, czemu nie gram — i co mam powiedzieć?]",
     ],
     trenerZaczyna: ["{zdrob}, [wiem, że jesteś wkurzony na brak minut.|widzę, że chodzisz struty.|porozmawiajmy o twojej sytuacji w składzie.]", "[Siadaj.|Chodź na chwilę.] [Wiem, że chcesz grać.|Nie gram tobą i chcę ci wytłumaczyć dlaczego.]"],
@@ -106,9 +106,9 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "obietnica.odrzucil": ["[Pan już raz to mówił.|Kolejna obietnica? Serio?|Wie pan, ile warte są obietnice w tym klubie?] [Wolałbym konkrety niż słowa.|Uwierzę, jak zobaczę skład.]"],
       "stanowczy.przyjal": ["[Dobra, pokażę, że zasługuję.|Okej. Będę walczył.|Jasne, wezmę się do roboty.]"],
       "stanowczy.odrzucil": ["[Robię to od tygodni.|Przecież to robię!|Ile jeszcze?] [I co z tego mam?|Nikt tego nie widzi.]"],
-      "wspierajacy.przyjal": ["[Poczekam, ale nie wiecznie.|Dobra, dzięki, że pan mówi wprost.|Okej. Cierpliwości mi jeszcze trochę zostało.]"],
+      "wspierajacy.przyjal": ["~chlod~[Poczekam, ale nie wiecznie.|Okej. Cierpliwości mi jeszcze trochę zostało.]", "~ulga~[Dobra, dzięki, że pan mówi wprost.|Dobrze to usłyszeć.]"],
       "wspierajacy.odrzucil": ["[Cierpliwości? Ja mam {wiek} lat!|Ciągle słyszę to samo.|Klepanie po plecach mi minut nie da.] [Ile mam czekać?|To mi nic nie daje.]"],
-      "krytyczny.przyjal": ["[Rozumiem… choć to boli.|Dobra. Przynajmniej wiem, na czym stoję.|Dzięki za szczerość.]"],
+      "krytyczny.przyjal": ["~smutek~[Rozumiem… choć to boli.|Dobra. Przynajmniej wiem, na czym stoję.|Dzięki za szczerość.]"],
       "krytyczny.odrzucil": ["[W takim razie pomyślę o zmianie klubu.|To ja nie mam tu czego szukać.|Super. Dzięki.] [Agent już pytał, czy się nie nudzę.|Zimą chcę odejść.]"],
       "zartobliwy.przyjal": ["[Haha, dobre.|No, piwnica, jasne.] [Ale niech pan o mnie pamięta.|Dobra, rozumiem przekaz.]"],
       "zartobliwy.odrzucil": ["[Pan sobie jaja robi?|Bardzo śmieszne.|Ha. Ha.] [Ja tu o karierze mówię.|Nie przyszedłem na kabaret.]"],
@@ -152,7 +152,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     trenerZaczyna: ["{zdrob}, [chcę pogadać o twoim rozwoju.|siadaj, porozmawiamy o tym, gdzie możesz dojść.]"],
     npcOdp: ["[O… jasne.|Okej, słucham.|Super, że pan pyta.] [Bardzo mi zależy.|Zrobię wszystko.]"],
     opcje: [
-      { id: "potencjal", ton: "wspierajacy", sk: { morale: 5, relacja: 3, sympatia: 2 }, t: ["Masz potencjał na [wyższą ligę|dużo więcej niż {liga}] — [pracuj tak dalej.|tylko nie odpuszczaj.]"] },
+      { id: "potencjal", ton: "wspierajacy", sk: { morale: 5, relacja: 3, sympatia: 2 }, t: ["Masz potencjał na {wyzejCel} — [pracuj tak dalej.|tylko nie odpuszczaj.]"] },
       { id: "indyw", ton: "stanowczy", sk: { morale: 3, relacja: 2 }, akcja: "trening_indyw", t: ["[Dodatkowe zajęcia indywidualne — od jutra.|Od jutra pół godziny przed treningiem: technika i siłownia.]"] },
       { id: "pozycja", ton: "stanowczy", sk: { morale: 2 }, akcja: "nauka_pozycji", t: ["[Naucz się nowej pozycji — zwiększy to twoje szanse.|Spróbujemy cię na innej pozycji. Uniwersalni grają częściej.]"] },
       { id: "cierpliwie", ton: "krytyczny", sk: { morale: -2 }, t: ["[Na razie słuchaj starszych i nie wychylaj się.|Najpierw nauka, potem ambicje.]"] },
@@ -336,7 +336,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       { id: "tak", ton: "wspierajacy", sk: { morale: 3 }, akcja: "nauka_pozycji", t: ["[Tak — zacznijmy naukę nowej pozycji.|Dobra, próbujemy. Od przyszłego tygodnia.]"] },
       { id: "nie", ton: "stanowczy", sk: { morale: 1 }, t: ["[Skup się na swojej pozycji — tam jesteś najlepszy.|Nie kombinujmy. Rób swoje.]"] },
     ],
-    reakcje: { przyjal: ["[Super, chętnie spróbuję!|Okej, doskonalę to, co mam.]"], chlodno: ["[No dobra.]"], odrzucil: ["[Szkoda.]"] },
+    reakcje: { "wspierajacy.przyjal": ["[Super, chętnie spróbuję!|O, to jest coś! Dzięki.]"], "stanowczy.przyjal": ["[Okej, doskonalę to, co mam.|Jasne, trzymam się swojego.]"], przyjal: ["[Dobra.]"], chlodno: ["~niepewnosc~[No dobra.|Hm. Zobaczymy.]"], odrzucil: ["~rozczarowanie~[Szkoda.|Myślałem, że pan się zgodzi.]"] },
   },
   // ——— przywództwo ———
   {
@@ -368,7 +368,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     npcZaczyna: [
       "[Pracuję {praca}|Robię {praca}] [i ledwo się wyrabiam na treningi.|— szef znowu dał mi zmianę na czwartek.|i w sobotę mam nadgodziny.] [Nie wiem, czy zdążę na odprawę.|Mogę się spóźnić na mecz.|Nie chcę zawalić drużyny.]",
       "[Mam {dojazd} dojazdu na trening, paliwo kosztuje.|Wracam z roboty o osiemnastej, trening o osiemnastej trzydzieści.] [Nie zawsze daję radę.|Jakby się dało przesunąć zajęcia…]",
-      "[Sprawa prywatna, {zwrot}.|Mam teraz w domu trochę na głowie] — {rodzina}. [Mogę mieć gorszy tydzień.|Głowa mi trochę lata.]",
+      "[Sprawa prywatna, {zwrot}: |Mam teraz w domu trochę na głowie — |Nie chcę się tłumaczyć, ale ]{rodzina}. [Mogę mieć gorszy tydzień.|Głowa mi trochę lata.|Nie zawsze będę na sto procent.]",
     ],
     trenerZaczyna: ["{zdrob}, [jak ogarniasz robotę i treningi?|widzę, że jesteś zmęczony — praca?]"],
     npcOdp: ["[Ciężko, nie będę ściemniał.|Jakoś daję radę, ale…] [szef nie lubi, jak się zwalniam.|w sobotę mam zmianę do czternastej.]"],

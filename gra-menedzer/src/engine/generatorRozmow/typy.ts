@@ -50,7 +50,7 @@ export interface Rozmowca {
   opis?: string;
 }
 
-export type KtoMowi = "npc" | "trener" | "inny";
+export type KtoMowi = "npc" | "trener" | "inny" | "narrator";
 export interface Kwestia {
   kto: KtoMowi;
   /** Imię mówiącego, gdy kto = „inny” (np. asystent wtrącający się do rozmowy). */

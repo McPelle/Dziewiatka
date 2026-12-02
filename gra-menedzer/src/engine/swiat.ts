@@ -9,6 +9,7 @@ import { przypiszTrenera } from "../data/trenerzy";
 import { obsadzSztabKlubu, odswiezRynekSztabu } from "./sztab";
 import { generujPuleSedziow } from "../data/sedziowie";
 import { losujAgentaReal } from "../data/agenci";
+import { klubDoKariery } from "./generatorKarier/klubyKariery";
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GORALSKIE, PRZEDROSTKI, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../data/nazwy";
 import ROSTERY_JSON from "../../assets/rostery.json";
 import ROSTERY_POZ_JSON from "../../assets/rostery-poz.json";
@@ -372,7 +373,9 @@ export function generujKariere(s: StanGry, z: Zawodnik, aktualnyKlub: string): W
     rok += span;
     let klubNazwa = aktualnyKlub;
     if (!biezacy) {
-      do { klubNazwa = `${wybierz(POLSKIE_KLUBY_RDZEN)} ${wybierz(MIEJSCOWOSCI)}`; } while (uzyteKluby.has(klubNazwa));
+      const reg = klubDoKariery(s, z, aktualnyKlub, uzyteKluby, i, stints); // prawdziwy klub z regionu (generatorKarier)
+      if (reg) klubNazwa = reg;
+      else do { klubNazwa = `${wybierz(POLSKIE_KLUBY_RDZEN)} ${wybierz(MIEJSCOWOSCI)}`; } while (uzyteKluby.has(klubNazwa));
       uzyteKluby.add(klubNazwa);
     }
     const sezonyDoNaliczenia = biezacy ? span - 1 : span; // bieżący sezon obecnego klubu liczony na żywo

@@ -29,7 +29,7 @@ export const zaleglePensje: Szablon = {
       };
     },
     reakcja: (c, l, r, o) => {
-      if (o === "plan") return r.szansa(0.7) ? { tekst: `📅 Harmonogram spłat podpisany przez ${prezes(c.k, c.szczebel)}. Drużyna przyjęła to z rezerwą, ale gra dalej.${skutki(moraleDruzyny(c.s, -2), zarzad(c.s, 1))}`, koniec: true } : { tekst: "📅 Harmonogram spłat… pierwsza rata się spóźniła.", dalej: { etap: "protest", zaDni: r.int(5, 10) } };
+      if (o === "plan") return r.szansa(0.7) ? { tekst: `📅 Harmonogram spłat podpisany przez ${prezes(c.k, c.szczebel, "d")}. Drużyna przyjęła to z rezerwą, ale gra dalej.${skutki(moraleDruzyny(c.s, -2), zarzad(c.s, 1))}`, koniec: true } : { tekst: "📅 Harmonogram spłat… pierwsza rata się spóźniła.", dalej: { etap: "protest", zaDni: r.int(5, 10) } };
       if (o === "prezes") {
         const k = kwota(Math.max(800, c.placeTyg * r.int(2, 4)));
         return { tekst: `💼 ${kap(prezes(c.k, c.szczebel))} pożyczył klubowi ${zl(k)} — zaległości częściowo spłacone. Wróci po swoje, gdy w kasie będzie lepiej.${skutki(kasa(c.s, k), zarzad(c.s, -3), moraleDruzyny(c.s, 3))}`, pamiec: { dlugPrezesa: (pam(c.s).dlugPrezesa ?? 0) + k }, dalej: { etap: "zwrot", zaDni: 30 } };
@@ -45,7 +45,7 @@ export const zaleglePensje: Szablon = {
     zwrot: (c) => {
       const d = pam(c.s).dlugPrezesa ?? 0; if (d <= 0) return { koniec: true };
       if (c.k.kasa < d * 2) return { dalej: { etap: "zwrot", zaDni: 14 } };
-      return { tekst: `🧾 Klub oddał ${prezes(c.k, c.szczebel)} pożyczkę: ${zl(d)}.${skutki(kasa(c.s, -d), zarzad(c.s, 2))}`, pamiec: { dlugPrezesa: 0 }, koniec: true };
+      return { tekst: `🧾 Klub oddał ${prezes(c.k, c.szczebel, "c")} pożyczkę: ${zl(d)}.${skutki(kasa(c.s, -d), zarzad(c.s, 2))}`, pamiec: { dlugPrezesa: 0 }, koniec: true };
     },
   },
 };
@@ -54,7 +54,7 @@ const ZA_CO = ["remont szatni", "wymianę oświetlenia", "przewozy na mecze wyja
 export const komornik: Szablon = {
   id: "komornik", kategoria: "finanse", ikona: "⚖️", cooldownDni: 150, ciezar: 22,
   waga: (c) => (c.poziom >= 3 && c.kasa < -(c.placeTyg * 6 + (c.szczebel === "amatorski" ? 3000 : 25000)) ? 1.4 : 0),
-  obsada: (c, r) => { const f = firma(c.s, c.szczebel, r, c.k.miasto); return { firma: f.nazwa, zaCo: r.wybierz(ZA_CO), dlug: kwota(Math.max(2000, -c.kasa * (0.15 + r.f() * 0.2))) }; },
+  obsada: (c, r) => { const f = firma(c.s, c.szczebel === "amatorski" ? "polzawodowy" : c.szczebel, r); return { firma: f.nazwa, zaCo: r.wybierz(ZA_CO), dlug: kwota(Math.max(2000, -c.kasa * (0.15 + r.f() * 0.2))) }; },
   etapy: {
     start: (c, l) => ({
       tekst: `⚖️ Komornik zajął rachunek ${c.k.nazwa}. Wierzyciel: ${l.dane.firma} — nieopłacone faktury za ${l.dane.zaCo} (${zl(Number(l.dane.dlug))} z odsetkami).${skutki(zarzad(c.s, -4), kibice(c.s, -2))}`,

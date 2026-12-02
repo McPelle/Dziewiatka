@@ -314,6 +314,24 @@ function fryzura3d(f: number, lysina: number, zakola: number, R: () => number): 
   }
 }
 
+// ——— rejestr osób (jedno źródło prawdy wyglądu) ———
+// Portret (Twarz.tsx) zna imię i nazwisko, wiek i kraj osoby; sceny 3D bez stanu gry (konferencja, rozmowa: trener) znają tylko DNA.
+// Portret zapisuje osobę pod jej DNA, a model 3D uzupełnia brakujące dane z rejestru — ta sama płeć, wiek, fryzura i zarost.
+const rejestr = new Map<number, OsobaTwarzy>();
+export function zapamietajOsobe(o: OsobaTwarzy) {
+  if (o.dna == null || !o.seed) return;
+  const k = o.dna >>> 0; if (rejestr.has(k)) rejestr.delete(k);
+  rejestr.set(k, { dna: k, seed: o.seed, wiek: o.wiek, kraj: o.kraj, rola: o.rola, plec: o.plec, cechy: o.cechy });
+  if (rejestr.size > 4000) rejestr.delete(rejestr.keys().next().value as number);
+}
+/** Osoba uzupełniona danymi z rejestru portretów (gdy scena 3D podała tylko DNA i techniczny klucz). */
+export function uzupelnijOsobe(o: OsobaTwarzy): OsobaTwarzy {
+  if (o.dna == null) return o;
+  const r = rejestr.get(o.dna >>> 0); if (!r) return o;
+  const techniczny = !o.seed || /^(seed:|trener-|osoba:)/.test(o.seed);
+  return { ...o, seed: techniczny ? r.seed : o.seed, wiek: o.wiek ?? r.wiek, kraj: o.kraj ?? r.kraj, plec: o.plec ?? r.plec, cechy: o.cechy ?? r.cechy };
+}
+
 /** DNA osoby do twarzy: zapisane DNA, a gdy brak — hasz napisu (np. imię i nazwisko). */
 export function dnaTwarzy(o: OsobaTwarzy): number { return o.dna != null ? o.dna >>> 0 : haszDna("nazwa:" + (o.seed || "?")); }
 

@@ -8,6 +8,7 @@ import { OSIAGNIECIA } from "./osiagniecia";
 import type { StanGry, WpisTrenera } from "./types";
 import { aktualizujMuzeum } from "./muzeum";
 import { aktualizujZdjecia } from "./zdjeciaDruzyny";
+import { aktualizujKronikeSwiata } from "./generatorSwiata";
 
 export type TypMomentu =
   | "start" | "debiut" | "pierwszaWygrana" | "pierwszyMecz" | "jubileusz"
@@ -283,4 +284,6 @@ export function aktualizujKronike(s: StanGry) {
     // kronika nigdy nie może zatrzymać rozgrywki
     if (typeof console !== "undefined") console.warn("kronika:", e);
   }
+  try { for (const m of aktualizujKronikeSwiata(s)) zapiszMoment(s, m); } // kronika świata: historia klubów, prasa lokalna, jubileusze
+  catch (e) { if (typeof console !== "undefined") console.warn("kronika świata:", e); }
 }

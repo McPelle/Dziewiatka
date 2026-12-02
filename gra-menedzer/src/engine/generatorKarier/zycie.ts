@@ -80,23 +80,23 @@ const LIGI_ZAGR = ["z ligi czeskiej", "z ligi słowackiej", "z ligi cypryjskiej"
 const DEFS: Def[] = [
   { kod: "poznal", waga: 3, warunek: (z, k) => z.wiek >= 18 && k.rodz.zw === 0 && !k.ostatnio("rozstanie", 120), morale: 3, forma: 0.2 },
   { kod: "rozstanie", waga: 0.8, warunek: (z, k) => z.wiek >= 19 && (k.rodz.zw === 1 || k.rodz.zw === 2) && k.rodz.dzieci.length === 0 && !k.ostatnio("poznal", 200), morale: -6, forma: -0.6 },
-  { kod: "zareczyny", waga: 2, warunek: (z, k) => z.wiek >= 21 && k.rodz.zw === 1 && !k.ostatnio("poznal", 240), morale: 3, forma: 0.2 },
-  { kod: "slub", waga: 3, warunek: (z, k) => z.wiek >= 22 && k.rodz.zw === 2 && k.mies >= 5 && k.mies <= 9 && !k.ostatnio("zareczyny", 180), morale: 5, forma: 0.3, kondycja: -4 },
-  { kod: "dziecko", waga: 2.4, warunek: (z, k) => z.wiek >= 22 && k.rodz.zw >= 1 && k.rodz.dzieci.length < 3 && !k.ostatnio("dziecko", 420) && !k.ostatnio("slub", 120), morale: 7, forma: 0.4, kondycja: -6,
+  { kod: "zareczyny", waga: 2.5, warunek: (z, k) => z.wiek >= 21 && k.rodz.zw === 1 && !k.ostatnio("poznal", 240), morale: 3, forma: 0.2 },
+  { kod: "slub", waga: 6, warunek: (z, k) => z.wiek >= 22 && k.rodz.zw === 2 && k.mies >= 5 && k.mies <= 9 && !k.ostatnio("zareczyny", 180), morale: 5, forma: 0.3, kondycja: -4 },
+  { kod: "dziecko", waga: 1.1, warunek: (z, k) => z.wiek >= 22 && (k.rodz.zw === 3 || (k.rodz.zw >= 1 && z.wiek >= 26)) && k.rodz.dzieci.length < 3 && !k.ostatnio("dziecko", 420) && !k.ostatnio("slub", 120), morale: 7, forma: 0.4, kondycja: -6,
     arg: (z, _k, r) => { const c = r() < 0.5; return polak(z) ? `${c ? "c" : "s"}:${wez(r, c ? IMIONA_C : IMIONA_S)}` : c ? "c" : "s"; } },
   { kod: "studia", waga: 1.5, jednorazowe: true, warunek: (z, k) => polak(z) && z.wiek >= 18 && z.wiek <= 24 && (k.mies === 10 || k.mies === 9) && z.kontraktTyp !== "zawodowy", morale: 2, forma: 0, arg: (_z, _k, r) => wez(r, KIERUNKI) },
   { kod: "sesja", waga: 4, warunek: (z, k) => k.ma("studia") && !k.ma("dyplom") && (k.mies === 1 || k.mies === 2 || k.mies === 6) && !k.ostatnio("sesja", 90), morale: -2, forma: -0.5, kondycja: -4 },
   { kod: "dyplom", waga: 3, jednorazowe: true, warunek: (z, k) => k.ma("studia") && !k.ostatnio("studia", 700) && (k.mies === 6 || k.mies === 7 || k.mies === 9), morale: 5, forma: 0.2 },
-  { kod: "praca", waga: 1.6, warunek: (z, k) => z.kontraktTyp !== "zawodowy" && z.wiek >= 19 && !k.ostatnio("praca", 300), morale: 3, forma: 0, arg: (_z, _k, r) => wez(r, PRACE) },
+  { kod: "praca", waga: 0.9, warunek: (z, k) => z.kontraktTyp !== "zawodowy" && z.wiek >= 19 && !k.ostatnio("praca", 300), morale: 3, forma: 0, arg: (_z, _k, r) => wez(r, PRACE) },
   { kod: "awansPraca", waga: 0.9, warunek: (z, k) => z.kontraktTyp !== "zawodowy" && z.wiek >= 23 && !k.ostatnio("awansPraca", 500), morale: 3, forma: 0 },
   { kod: "zmiany", waga: 1.2, warunek: (z, k) => z.kontraktTyp === "amator" && z.wiek >= 19 && !k.ostatnio("zmiany", 150), morale: -3, forma: -0.6, kondycja: -5 },
-  { kod: "utrataPracy", waga: 0.5, warunek: (z, k) => z.kontraktTyp !== "zawodowy" && z.wiek >= 20 && !k.ostatnio("utrataPracy", 400), morale: -5, forma: -0.3 },
+  { kod: "utrataPracy", waga: 0.35, warunek: (z, k) => z.kontraktTyp !== "zawodowy" && z.wiek >= 20 && !k.ostatnio("utrataPracy", 400), morale: -5, forma: -0.3 },
   { kod: "tesknota", waga: 4, warunek: (z, k) => !polak(z) && (z.polski ?? 30) < 75 && k.sezonyWKlubie <= 2 && !k.ostatnio("tesknota", 100), morale: -6, forma: -0.5 },
   { kod: "odwiedziny", waga: 2.5, warunek: (z, k) => !polak(z) && !k.ostatnio("odwiedziny", 150), morale: 5, forma: 0.3 },
-  { kod: "ofertaPracyZagr", waga: 1, warunek: (z, k) => polak(z) && z.kontraktTyp !== "zawodowy" && z.wiek >= 20 && z.wiek <= 34 && !k.ostatnio("ofertaPracyZagr", 300), morale: -3, forma: -0.2, arg: (_z, _k, r) => wez(r, KRAJE_PRACY) },
+  { kod: "ofertaPracyZagr", waga: 0.5, warunek: (z, k) => polak(z) && z.kontraktTyp !== "zawodowy" && z.wiek >= 20 && z.wiek <= 34 && !k.ostatnio("ofertaPracyZagr", 300), morale: -3, forma: -0.2, arg: (_z, _k, r) => wez(r, KRAJE_PRACY) },
   { kod: "ofertaKlubZagr", waga: 1.2, warunek: (z, k) => z.kontraktTyp === "zawodowy" && z.umiej >= 58 && z.wiek <= 31 && !k.ostatnio("ofertaKlubZagr", 200), morale: -2, forma: -0.2, arg: (_z, _k, r) => wez(r, LIGI_ZAGR) },
   { kod: "dom", waga: 0.7, jednorazowe: true, warunek: (z, k) => z.wiek >= 25 && k.rodz.zw >= 1 && polak(z), morale: 2, forma: -0.2, kondycja: -3 },
-  { kod: "mieszkanie", waga: 0.7, jednorazowe: true, warunek: (z, k) => z.wiek >= 22 && !k.ma("dom"), morale: 3, forma: 0 },
+  { kod: "mieszkanie", waga: 0.4, jednorazowe: true, warunek: (z, k) => z.wiek >= 22 && !k.ma("dom"), morale: 3, forma: 0 },
   { kod: "prawoJazdy", waga: 1.5, jednorazowe: true, warunek: (z) => z.wiek >= 17 && z.wiek <= 20, morale: 2, forma: 0 },
   { kod: "matura", waga: 6, jednorazowe: true, warunek: (z, k) => polak(z) && z.wiek >= 18 && z.wiek <= 19 && (k.mies === 5 || k.mies === 6), morale: 4, forma: -0.2 },
   { kod: "uefaC", waga: 0.6, jednorazowe: true, warunek: (z) => z.wiek >= 27, morale: 2, forma: 0 },
@@ -154,7 +154,7 @@ export function wydarzeniaZycia(s: StanGry): number {
     n++;
     if (moi.has(z.id)) {
       const ef = [w.def.morale ? `morale ${w.def.morale > 0 ? "+" : ""}${w.def.morale}` : "", w.def.forma ? `forma ${w.def.forma > 0 ? "+" : ""}${w.def.forma}` : ""].filter(Boolean).join(", ");
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `👪 Z życia szatni: ${z.imie} ${z.nazwisko} ${OPIS_ZYCIA[w.kod](z, w.arg)}.${ef ? ` (${ef})` : ""}` });
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `👪 Z życia szatni — ${z.imie} ${z.nazwisko}: ${OPIS_ZYCIA[w.kod](z, w.arg)}.${ef ? ` (${ef})` : ""}` });
     }
   }
   return n;

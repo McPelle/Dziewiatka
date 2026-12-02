@@ -31,6 +31,7 @@ import { Twarz, TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
+import { BiografiaZawodnika } from "./BiografiaZawodnika";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
@@ -422,6 +423,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 );
               })()}
 
+              <BiografiaZawodnika s={s} z={z} />
               <WykresRozwoju z={z} />
 
               {z.kadry?.length ? <>

@@ -135,14 +135,18 @@ class Szkielet:
         h = (du.cross(f) + lat * 0.3).normalized()
         el = max(0.0, min(150.0, el))
         df = Quaternion(h, math.radians(el)) @ du
-        self.celuj('upperarm_' + st, du)
+        self.celuj('upperarm_' + st, du, baza=Dc @ Vector((sg, 0, 0)))  # skręt liczony od poziomu (bez przeskoku przy rękach w górze)
         self.celuj('lowerarm_' + st, df)
 
-    def celuj(self, n, kier):
-        """Minimalny obrót kości tak, by jej oś (głowa→ogon) wskazywała kierunek `kier` (świat)."""
+    def celuj(self, n, kier, baza=None):
+        """Minimalny obrót kości tak, by jej oś (głowa→ogon) wskazywała kierunek `kier` (świat). `baza`: kierunek pośredni
+        (np. ręka poziomo w bok) — obrót składany z dwóch krótkich łuków, żeby skręt nie przeskakiwał przy kątach ~180°."""
         self.ustaw(n, Quaternion()); R = self.obrotS(n)
         cur = R @ Vector((0, 1, 0))
-        q = cur.rotation_difference(kier.normalized())
+        if baza is not None:
+            q1 = cur.rotation_difference(baza.normalized()); q = baza.normalized().rotation_difference(kier.normalized()) @ q1
+        else:
+            q = cur.rotation_difference(kier.normalized())
         self.ustaw(n, R.inverted() @ q @ R)
 
     def punkt_stopy(self, st, nazwa):

@@ -614,6 +614,7 @@ export interface StanGry {
   plebiscytRok?: number; // rok, za który rozstrzygnięto plebiscyt „Piłki Nożnej”
   miesiacSnapshot?: Record<string, number>; // migawka dorobku zawodników do wyboru Zawodnika Miesiąca
   kapitan: string | null; // id kapitana
+  transmisja?: import("./generatorTransmisji/typy").PamiecTransmisji; // pamięć fraz komentatorów między meczami (bez powtórek)
   sponsorzy: Sponsor[]; // sponsorzy klubu gracza (główny, techniczny, stadionowy)
 }
 

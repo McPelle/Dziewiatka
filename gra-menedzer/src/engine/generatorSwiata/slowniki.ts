@@ -63,7 +63,7 @@ export const GAZETY_LOKALNE = [
   "Kronika Okolic", "Wiadomości znad Murawy", "Tygodnik „Nasza Okolica”", "Głos Powiatu i Gmin", "Gazeta „Spalony”", "Kurier Bocznego Boiska",
 ];
 export const PORTALE_LOKALNE = (miasto: string, slug: string): string[] => [
-  `${miasto} Na Sportowo`, `portal ${slug}-futbol.info`, `Sportowy ${miasto} (portal)`, `portal „Gol w Gminie”`, `serwis „Pod Słupkiem”`, `${slug}sport24.info`,
+  `${miasto} Na Sportowo`, `portal ${slug}-futbol.info`, `portal „Sport ${miasto}”`, `portal „Gol w Gminie”`, `serwis „Pod Słupkiem”`, `${slug}sport24.info`,
   `portal „Ósma Ławka”`, `serwis „Szósty Gol”`, `portal „Kibic Lokalny”`,
 ];
 export const RADIA_LOKALNE = ["Radio Dolina FM", "Radio Wiatrak", "Radio Pod Lipą", "Radio Ósemka", "Radio Zegar", "Radio Gminna Fala", "Radio Kropka", "Radio Rynek"];

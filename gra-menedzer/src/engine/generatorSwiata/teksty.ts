@@ -35,6 +35,8 @@ const nazw = (pelne: string) => pelne.slice(pelne.indexOf(" ") + 1);
 /** Miejscownik nazwy szczebla: „w klasie A”, „w IV lidze”, „w klasie okręgowej”. */
 export const miejLigi = (l: string) => l.replace(/^klasa okręgowa$/, "klasie okręgowej").replace(/^klasa /, "klasie ").replace(/ liga$/, " lidze").replace(/^Ekstraklasa$/, "Ekstraklasie");
 const dopLigi = (l: string) => l.replace(/^klasa okręgowa$/, "klasy okręgowej").replace(/^klasa /, "klasy ").replace(/ liga$/, " ligi").replace(/^Ekstraklasa$/, "Ekstraklasy");
+/** „z Spartą” → „ze Spartą”, „w Wrocławiu” → „we Wrocławiu” (przyimki przed zbitką spółgłosek). */
+export const przyimki = (t: string) => t.replace(/(^|[\s(„])([zZ]) (?=[SsZzŚśŹźŻż][^aeiouyąęóAEIOUYĄĘÓ\s])/g, "$1$2e ").replace(/(^|[\s(„])([wW]) (?=[WwFf][^aeiouyąęóAEIOUYĄĘÓ\s])/g, "$1$2e ");
 const sez = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
 const IKONY: Record<string, string> = {
@@ -115,7 +117,7 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
         nag = roz > 0 ? los.z([`Derby dla ${Kd}!`, `${K} ${cz(rK, "wygrywa", "wygrywają")} derby z ${Rn}`, `Okolica należy do ${Kd} — ${a}:${b} z ${Rn}`, `${derby || "Derby"}: ${a}:${b} i radość w ${cz(rK, "obozie", "obozie")} ${Kd}`])
           : roz === 0 ? los.z([`Derby bez zwycięzcy: ${K} – ${R} ${a}:${b}`, `Remis w derbach z ${Rn}`, `Nikt nie ustąpił. ${a}:${b} w derbach`])
           : los.z([`Derby dla ${Rd}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} derby z ${Rn}`]);
-        lead = `${derby ? `${derby}. ` : ""}${dom ? "Na własnym boisku" : "Na wyjeździe"} ${K} ${roz > 0 ? przesz(rK, "pokonał", "pokonali") + " " + R : roz < 0 ? przesz(rK, "przegrał", "przegrali") + " z " + Rn : przesz(rK, "zremisował", "zremisowali") + " z " + Rn} ${a}:${b}.${strzelcy()}`;
+        lead = `${derby ? `${derby}. ` : ""}${dom ? "Na własnym boisku" : "Na wyjeździe"} ${K} ${roz > 0 ? przesz(rK, "wygrał", "wygrali") + " z " + Rn : roz < 0 ? przesz(rK, "przegrał", "przegrali") + " z " + Rn : przesz(rK, "zremisował", "zremisowali") + " z " + Rn} ${a}:${b}.${strzelcy()}`;
         lead += cytat(s, los, w.k, roz > 0 ? "plus" : roz < 0 ? "minus" : "remis");
         break;
       }
@@ -140,14 +142,14 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
         nag = roz <= -4 ? los.z([`Blamaż ${Kd}: ${a}:${b} z ${Rn}`, `Klęska w meczu z ${Rn}`, `Czarny dzień ${Kd}`, `${b} straconych goli w meczu z ${Rn}`])
           : los.z([`Porażka ${Kd} z ${Rn}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} z ${Rn} ${a}:${b}`, `${R} za ${rR === "z" ? "mocna" : rR === "mn" ? "mocni" : rR === "n" ? "mocne" : "mocny"} dla ${Kd}`, `Bez punktów w meczu z ${Rn}`, `Zabrakło niewiele — ${a}:${b} z ${Rn}`]);
       }
-      lead = `${los.z([dom ? "Na własnym boisku" : "Na wyjeździe", `W ${w.kol}. kolejce${dom ? " u siebie" : " na wyjeździe"}`])} ${K} ${roz > 0 ? przesz(rK, "pokonał", "pokonali") + " " + R : roz < 0 ? przesz(rK, "przegrał", "przegrali") + " z " + Rn : przesz(rK, "zremisował", "zremisowali") + " z " + Rn} ${a}:${b}.${strzelcy()}`;
+      lead = `${los.z([dom ? "Na własnym boisku" : "Na wyjeździe", `W ${w.kol}. kolejce${dom ? " u siebie" : " na wyjeździe"}`])} ${K} ${roz > 0 ? przesz(rK, "wygrał", "wygrali") + " z " + Rn : roz < 0 ? przesz(rK, "przegrał", "przegrali") + " z " + Rn : przesz(rK, "zremisował", "zremisowali") + " z " + Rn} ${a}:${b}.${strzelcy()}`;
       if (los.szansa(0.7)) lead += cytat(s, los, w.k, roz > 0 ? "plus" : roz < 0 ? "minus" : "remis");
       break;
     }
     case "seria":
       nag = n >= 7 ? los.z([`Nikt nie potrafi zatrzymać ${Kd}! ${wielka(odm(n, "zwycięstwo", "zwycięstwa", "zwycięstw"))} z rzędu`, `Niesamowita seria ${Kd}: ${odm(n, "wygrana", "wygrane", "wygranych")} z rzędu`, `${wielka(ordN(n))} zwycięstwo z rzędu. ${K} ${cz(rK, "jest", "są")} w transie`])
         : los.z([`${wielka(ordN(n))} zwycięstwo z rzędu ${Kd}`, `${K} ${cz(rK, "łapie", "łapią")} wiatr w żagle — ${odm(n, "wygrana", "wygrane", "wygranych")} z rzędu`, `Seria trwa! ${K} ${cz(rK, "wygrywa", "wygrywają")} po raz ${n === 3 ? "trzeci" : n === 4 ? "czwarty" : n === 5 ? "piąty" : n === 6 ? "szósty" : `${n}.`} z rzędu`, `${K} w gazie: ${n} na ${n}`]);
-      lead = `Ostatnie ${n} meczów ligowych — ${n} zwycięstw. ${los.z(["W szatni nikt nie chce mówić o awansie, ale kibice już liczą punkty.", "Trener studzi nastroje: „Gramy od meczu do meczu”.", "Takiej passy nie było w klubie od dawna."])}${los.szansa(0.5) ? cytat(s, los, w.k, "plus") : ""}`;
+      lead = `${n} ostatnich meczów ligowych — ${odm(n, "zwycięstwo", "zwycięstwa", "zwycięstw")}. ${los.z(["W szatni nikt nie chce mówić o awansie, ale kibice już liczą punkty.", "Trener studzi nastroje: „Gramy od meczu do meczu”.", "Takiej passy nie było w klubie od dawna."])}${los.szansa(0.5) ? cytat(s, los, w.k, "plus") : ""}`;
       break;
     case "seriaP":
       nag = los.z([`Czarna seria ${Kd} trwa — ${odm(n, "porażka", "porażki", "porażek")} z rzędu`, `${wielka(ordZ(n))} porażka z rzędu. Co dalej z ${Kn}?`, `Alarm w klubie: ${odm(n, "przegrany mecz", "przegrane mecze", "przegranych meczów")} z rzędu`, `Kibice ${Kd} tracą cierpliwość`]);
@@ -229,5 +231,5 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
       break;
   }
   if (w.n >= 20) nag = `${nag} (${kiedy})`; // ostateczność: nagłówek z datą — zawsze unikalny
-  return { ikona: IKONY[w.t] ?? "📰", medium, naglowek: nag, lead: lead.trim(), kiedy };
+  return { ikona: IKONY[w.t] ?? "📰", medium, naglowek: przyimki(nag), lead: przyimki(lead.trim()), kiedy };
 }

@@ -162,7 +162,7 @@ float snieg = uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp 
 kol = mix(kol, vec3(0.86, 0.88, 0.92) * (0.93 + 0.07 * mSzum(pp * 6.0)), snieg);
 kol *= mix(1.0, 0.78, uMokro * (1.0 - lysa) * (1.0 - snieg)); // mokre źdźbła ciemniejsze i bardziej nasycone
 // kałuże w zagłębieniach
-float woda = uKaluze * uMokro * smoothstep(0.56, 0.62, zm.b + (mFbm(pp * 0.6) - 0.5) * 0.3);
+float woda = uKaluze * uMokro * smoothstep(0.64, 0.69, zm.b + (mFbm(pp * 0.6) - 0.5) * 0.3);
 kol = mix(kol, kol * 0.35 + vec3(0.02, 0.025, 0.03), woda);
 // linie (malowane): lekko falujące i wytarte w niższych ligach
 float farba = 0.0;
@@ -182,7 +182,7 @@ vec3 mTN = tN;
 `)
       .replace("#include <roughnessmap_fragment>", /* glsl */ `#include <roughnessmap_fragment>
 roughnessFactor = mix(0.82, 0.95, mLysa);
-roughnessFactor = mix(roughnessFactor, mix(0.58, 0.3, mLysa), uMokro * (1.0 - mSnieg)); // mokro: połysk źdźbeł, błoto lśni
+roughnessFactor = mix(roughnessFactor, mix(0.58, 0.45, mLysa), uMokro * (1.0 - mSnieg)); // mokro: połysk źdźbeł, błoto lśni
 roughnessFactor = mix(roughnessFactor, 0.62, mFarba);
 roughnessFactor = mix(roughnessFactor, 0.92, max(mSzr, mSnieg));
 if (uSztuczna > 0.5) roughnessFactor = mix(0.6, 0.35, uMokro);

@@ -329,7 +329,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     sm.castShadow = !lekka; sm.receiveShadow = false;
     // odrzucanie poza kadrem: sfera z zapasem na pozy (parada, leżenie, ręce w górze) zamiast frustumCulled = false
     sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);
-    const nazwa = (sm.material as THREE.Material).name;
+    const nazwa = (sm.material as THREE.Material).name; sm.userData.czesc = nazwa; // część ciała/stroju — materiały są podmieniane (twarzModelu.ts rozpoznaje skórę i włosy)
     if (nazwa === "Koszulka") sm.material = matKosz;
     else if (nazwa === "Spodenki") sm.material = matSpod ??= new M({ color: o.spodenki });
     else if (nazwa === "Getry") sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka); // część zawodników z getrami opuszczonymi

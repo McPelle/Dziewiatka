@@ -5,7 +5,7 @@ import { kwota, zl } from "../teksty";
 import type { Szablon } from "../typy";
 
 export const sprawaRodzinna: Szablon = {
-  id: "sprawaRodzinna", kategoria: "prywatne", ikona: "🏠", cooldownDni: 45, ciezar: 8,
+  id: "sprawaRodzinna", kategoria: "prywatne", ikona: "🏠", cooldownDni: 60, ciezar: 8,
   waga: (c) => (c.okres ? 0.4 : 0.9),
   obsada: (c, r) => {
     const z = r.wybierz(c.kadra.filter((x) => x.wiek >= 22)); if (!z) return null;
@@ -44,13 +44,13 @@ export const sprawaRodzinna: Szablon = {
         const k = kwota(c.szczebel === "zawodowy" ? 3000 : c.szczebel === "polzawodowy" ? 1000 : 400);
         return { tekst: l.dane.rodzaj === "dziecko" ? `👶 Gratulacje! ${pelne(z)} został ojcem — drużyna przygotowała kosz z prezentami, klub dorzucił premię na wyprawkę. Na treningu tort i „sto lat”.${skutki(nb, kasa(c.s, -k), morale(z, 12), relacja(z, 10), moraleDruzyny(c.s, 2, [z.id]))}` : `💙 Klub pomógł załatwić konsultację u specjalisty dla bliskiej osoby ${dop(z)}. Zawodnik tego nie zapomni.${skutki(nb, kasa(c.s, -k), morale(z, 8), relacja(z, 12))}`, koniec: true, moment: l.dane.rodzaj === "dziecko" ? { tytul: `${z.nazwisko} został ojcem`, waga: 1, ikona: "👶" } : undefined };
       }
-      return { tekst: l.dane.rodzaj === "dziecko" ? `👶 ${pelne(z)} dostał wolne i został ojcem — w szatni gratulacje i obowiązkowy „kołyskowy” cieszynek przy następnym golu.${skutki(nb, morale(z, 8), relacja(z, 6))}` : `🕯 ${pelne(z)} dostał wolne. Drużyna wspiera kolegę.${skutki(nb, morale(z, 4), relacja(z, 7))}`, koniec: true };
+      return { tekst: l.dane.rodzaj === "dziecko" ? `👶 ${pelne(z)} dostał wolne i został ojcem — w szatni gratulacje i obowiązkowa „kołyska” po następnym golu.${skutki(nb, morale(z, 8), relacja(z, 6))}` : `🕯 ${pelne(z)} dostał wolne. Drużyna wspiera kolegę.${skutki(nb, morale(z, 4), relacja(z, 7))}`, koniec: true };
     },
   },
 };
 
 export const pracaNaZmiany: Szablon = {
-  id: "pracaNaZmiany", kategoria: "prywatne", ikona: "🏭", cooldownDni: 60, ciezar: 8,
+  id: "pracaNaZmiany", kategoria: "prywatne", ikona: "🏭", cooldownDni: 100, ciezar: 8,
   waga: (c) => (c.szczebel === "amatorski" ? 0.9 : c.poziom === 4 ? 0.3 : 0),
   obsada: (c, r) => { const z = r.wazone(c.kadra.filter((x) => x.wiek >= 19 && x.wiek <= 34), (x) => x.umiej); return z ? { z1: z.id, gdzie: r.wybierz(["w zakładzie produkcyjnym", "na magazynie centrum logistycznego", "na budowie za granicą (dwa tygodnie tam, tydzień w domu)", "jako kierowca w firmie przewozowej", "w piekarni na nocnej zmianie"]) } : null; },
   etapy: {

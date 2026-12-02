@@ -122,15 +122,15 @@ export type TypPowitania = "puka" | "zaczepia" | "wzywa" | "telefonNpc" | "telef
 /** Powitania: kto zaczyna i jak (gramatyka, sloty: {zwrot}, {zdrob}, {imie}…). */
 export const POWITANIA: Record<TypPowitania, { npc?: string[]; trener?: string[]; npcOdp?: string[]; trenerOdp?: string[] }> = {
   puka: {
-    npc: ["[Puk, puk.|*puka*|(puka we framugę)] [Można na chwilę, {zwrot}?|{zwrot}, ma pan moment?|Nie przeszkadzam?|Da pan radę pięć minut?]", "[Dzień dobry.|Cześć, {zwrot}.|Siema, {zwrot}.] [Można?|Mogę wejść?|Ma pan chwilę?]"],
+    npc: ["[Puk, puk.|*puka*|(puka we framugę)] [Można na chwilę, {zwrot}?|{zwrot}, ma pan moment?|Nie przeszkadzam?|Da pan radę pięć minut?]", "{hej}, {zwrot}. [Można?|Mogę wejść?|Ma pan chwilę?]"],
     trenerOdp: ["[Wchodź|Wejdź|Siadaj], [śmiało|{zdrob}|nie stój w drzwiach].", "[Jasne|Pewnie], [siadaj|wchodź]. [Co tam?|Co cię sprowadza?|Słucham.]"],
   },
   zaczepia: {
     npc: ["{zwrot}! [Ma pan minutkę?|Mogę na słowo?|Złapię pana na chwilę?|Da się na moment?]", "[Przepraszam|Sorki], {zwrot} — [jedna sprawa|krótka piłka|tylko na chwilę]."],
-    trenerOdp: ["[Mów|Dawaj|Słucham], [{zdrob}|byle szybko|co jest]?", "[Jasne|No pewnie]. [Co jest?|O co chodzi?|Wal śmiało.]"],
+    trenerOdp: ["[Mów|Dawaj|Słucham], {zdrob}.", "[Mów|Dawaj], byle szybko.", "Co jest, {zdrob}?", "[Jasne|No pewnie]. [Co jest?|O co chodzi?|Wal śmiało.]"],
   },
   wzywa: {
-    trener: ["[Siadaj|Usiądź], {zdrob}. [Chciałem z tobą pogadać.|Musimy chwilę porozmawiać.|Mamy temat.|Dobrze, że jesteś.]", "{zdrob}, [chodź na chwilę|zostań po treningu|wpadnij do mnie] — [pogadamy|jest sprawa|chcę coś omówić]."],
+    trener: ["{przywolanie}, {zdrob}. [Chciałem z tobą pogadać.|Musimy chwilę porozmawiać.|Mamy temat.|Dobrze, że jesteś.]", "{zdrob}, {przywolanieM} — [pogadamy|jest sprawa|chcę coś omówić]."],
     npcOdp: ["[Coś się stało?|Słucham, {zwrot}.|Coś zrobiłem?|Jasne.|Wiedziałem, że pan zawoła.]", "(siada) [No to słucham.|Okej… o co chodzi?|Jestem.]"],
   },
   telefonNpc: {
@@ -165,9 +165,9 @@ export const SMALLTALK: Gramatyka = {
 
 export type TypZamkniecia = "uscisk" | "logistyka" | "zart" | "cisza" | "trzask" | "przerwanie" | "podziekowanie" | "przypomnienie" | "telefon";
 export const ZAMKNIECIA: Record<TypZamkniecia, { npc?: string[]; trener?: string[]; narracja?: string[]; nastroj: "plus" | "minus" | "oba" }> = {
-  uscisk: { nastroj: "plus", npc: ["[Dobra, {zwrot}.|Dzięki, {zwrot}.|To lecę.] [Do jutra.|Widzimy się na treningu.|Nie zawiodę.]"], narracja: ["(podaje rękę [mocno|krótko, po męsku|i przytrzymuje chwilę dłużej])", "(wstaje, [przybija piątkę|ściska dłoń|kiwa głową])"] },
+  uscisk: { nastroj: "plus", npc: ["[Dobra, {zwrot}.|Dzięki, {zwrot}.|To lecę.|No to tyle.] {doZobaczenia}"], narracja: ["(podaje rękę [mocno|krótko, po męsku|i przytrzymuje chwilę dłużej])", "(wstaje, [przybija piątkę|ściska dłoń|kiwa głową])"] },
   logistyka: { nastroj: "oba", trener: ["[Dobra.|Okej.] [Jutro trening o {godzina}, nie spóźnij się.|Widzimy się jutro o {godzina}.|Odprawa w czwartek o {godzina}.]"], npc: ["[Będę.|Jasne.|Będę wcześniej.]"] },
-  zart: { nastroj: "plus", npc: ["[I niech pan nie mówi chłopakom, że byłem u pana na dywaniku!|Tylko niech kierownik nie widzi, że wychodzę z gabinetu, bo pomyśli, że coś przeskrobałem.|To ja lecę, zanim mnie pan zapisze na dodatkowe biegi.]"], trener: ["[Spadaj już.|Zmykaj.|Leć, leć.] [Haha.|(śmiech)|]"] },
+  zart: { nastroj: "plus", npc: ["[I niech pan nie mówi chłopakom, że byłem na dywaniku!|To ja lecę, zanim mnie pan zapisze na dodatkowe biegi.|Dobra, uciekam, zanim pan zmieni zdanie.|To ja spadam, bo jeszcze mnie pan wystawi na bramkę.]"], trener: ["[Spadaj już.|Zmykaj.|Leć, leć.] [Haha.|(śmiech)|]"] },
   cisza: { nastroj: "minus", narracja: ["(wychodzi bez słowa)", "(długa cisza; kiwa głową i wychodzi)", "(wstaje powoli, nie patrzy w oczy)", "(zamyka za sobą drzwi — cicho, za cicho)"] },
   trzask: { nastroj: "minus", npc: ["[Dobra.|Jasne.|No to wszystko jasne.]"], narracja: ["(trzaska drzwiami)", "(wychodzi szybkim krokiem; drzwi odbijają się od framugi)", "(kopie w kosz na śmieci przy wyjściu)"] },
   przerwanie: { nastroj: "oba", narracja: ["#przerywacz#"] },
@@ -177,10 +177,10 @@ export const ZAMKNIECIA: Record<TypZamkniecia, { npc?: string[]; trener?: string
 };
 export const PRZERYWACZE: Gramatyka = {
   przerywacz: [
-    "(ktoś puka) — {kierownikImie}: „[Szefie|Trenerze], [autokar czeka|bus już pod bramą|sędzia chce protokół|prezes dzwoni]!”",
-    "(do drzwi zagląda {asystentImie}) — „[Przepraszam, ale chłopaki już na rozgrzewce.|Trenerze, zaczynamy za pięć minut.|Jest telefon z ZPN-u.]”",
-    "(dzwoni telefon trenera — na wyświetlaczu „Prezes”)",
-    "(z korytarza ktoś krzyczy, że [zalało szatnię gości|ktoś zablokował wyjazd z parkingu|przyjechała dostawa wody])",
+    "Ktoś puka. To {kierownikImie}: „[Szefie|Trenerze], [autokar czeka|bus już pod bramą|sędzia chce protokół|prezes dzwoni]!”",
+    "Zagląda {asystentImie}: „[Przepraszam, ale chłopaki już na rozgrzewce.|Trenerze, zaczynamy za pięć minut.|Jest telefon z ZPN-u.]”",
+    "Dzwoni telefon trenera — na wyświetlaczu „Prezes”. Rozmowa urywa się w pół słowa.",
+    "Z korytarza ktoś krzyczy, że [zalało szatnię gości|ktoś zablokował wyjazd z parkingu|przyjechała dostawa wody]. Trzeba kończyć.",
   ],
 };
 

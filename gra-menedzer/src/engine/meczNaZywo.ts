@@ -97,6 +97,8 @@ export interface MeczLive {
   zmianyAIPo?: { sd: "dom" | "gosc"; id: string; min: number }[];
   /** Liczba kibiców w sektorze gości (0/brak = brak klatki gości). */
   sektorGosci?: number;
+  /** Transmisja i komentarz (engine/generatorTransmisji) — dwa głosy, studio przed/po meczu. */
+  transmisja?: import("./generatorTransmisji/typy").StanTransmisji;
 }
 
 const nz = (s: StanGry, id: string) => { const z = s.zawodnicy[id]; return z ? `${z.imie[0]}. ${z.nazwisko}` : "?"; };

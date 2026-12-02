@@ -35,7 +35,7 @@ export interface Kontekst {
 
 const PRACE = ["na budowie", "w warsztacie samochodowym", "na magazynie w Kauflandzie", "w piekarni na nocki", "jako kierowca busa", "w tartaku", "na produkcji, na trzy zmiany",
   "w hurtowni", "na kasie w markecie", "jako elektryk", "w gospodarstwie u ojca", "na stacji paliw", "w szkole — uczy WF-u", "jako kurier", "przy wykończeniówkach",
-  "w straży (OSP i etat w gminie)", "w ochronie", "w biurze rachunkowym", "na studiach zaocznych i w knajpie na zmywaku", "w serwisie opon", "jako dekarz", "w zakładzie stolarskim"];
+  "w gminie, przy drogach", "w ochronie", "w biurze rachunkowym", "na studiach zaocznych i w knajpie na zmywaku", "w serwisie opon", "jako dekarz", "w zakładzie stolarskim"];
 const RODZINA = ["mała córka", "syn w drodze", "żona w ciąży", "ślub w czerwcu", "chora mama", "budowa domu", "sesja na uczelni", "kredyt na mieszkanie", "dziewczyna z innego miasta"];
 
 export function wynikDla(w: Wynik, klubId: string): { moje: number; ich: number; uSiebie: boolean; rywalId: string } {

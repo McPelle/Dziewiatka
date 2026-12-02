@@ -14,6 +14,7 @@ import type { StanGry, Zawodnik } from "../types";
 import type { Biografia, KotwicaBio, SekcjaBio } from "./typy";
 import { indeksMiejsc, klubZMiejscowosci, km, najblizszaAkademia, polozenieKlubu, wMiejscowosci, wybierzMiejscowosc, zKraju, type IndeksMiejsc } from "./miejsca";
 import { stanRodziny, OPIS_ZYCIA } from "./zycie";
+import { uregulujKarieryFikcyjne } from "./klubyKariery";
 
 type R = () => number;
 export const losB = (x: number, klucz: string): R => losDna(haszDna(`${x}|${klucz}`));
@@ -28,6 +29,7 @@ export function odmL(n: number, jeden: string, dwa: string, piec: string): strin
 const ileL = (n: number, j: string, d: string, p: string) => `${n} ${odmL(n, j, d, p)}`;
 const SLOW = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć"];
 const polak = (z: Zawodnik) => !z.kraj || z.kraj === "Polska";
+const bezRezerw = (n: string) => n.replace(/\s+(II|III|IV)(?=\s|$)/, "");
 const pierwszaDuza = (t: string) => t ? t[0].toUpperCase() + t.slice(1) : t;
 
 // ——————————————————————————— KOTWICA ———————————————————————————
@@ -63,14 +65,19 @@ export function utworzKotwice(s: StanGry, z: Zawodnik, ix: IndeksMiejsc, pamiec 
   // wychowanek tego klubu → najpewniej z miasta klubu albo tuż obok
   if (!dom && z.wychowanek && k && (z.wychowanek === k.nazwa || z.wychowanek === k.id)) dom = r() < 0.6 ? polozenieKlubu(ix, k) : wybierzMiejscowosc(ix, k, 9, r);
   if (!dom) dom = wybierzMiejscowosc(ix, kOdn, Math.max(p, k ? p : 6), r);
-  if (dom) { kot.m = dom.nazwa; if (dom.woj ?? (kOdn ? wojKlubu(kOdn) : undefined)) kot.wj = dom.woj ?? wojKlubu(kOdn!); }
+  if (dom) {
+    kot.m = dom.nazwa;
+    const pk = polozenieKlubu(ix, kOdn);
+    const wj = dom.woj ?? (kOdn && pk && dom.lat && km(dom, pk) < 40 ? wojKlubu(kOdn) : undefined);
+    if (wj) kot.wj = wj;
+  }
   // pierwszy klub: wychowanek (z danych) albo prawdziwy klub z miejscowości/okolicy
-  if (z.wychowanek && !/^\w+\d+$/.test(z.wychowanek)) kot.j = s.kluby[z.wychowanek]?.nazwa ?? z.wychowanek;
-  else { const j = klubZMiejscowosci(ix, dom, r); if (j) kot.j = j.nazwa; }
+  if (z.wychowanek && !/^\w+\d+$/.test(z.wychowanek)) kot.j = bezRezerw(s.kluby[z.wychowanek]?.nazwa ?? z.wychowanek);
+  else { const j = klubZMiejscowosci(ix, dom, r); if (j) kot.j = bezRezerw(j.nazwa); }
   // akademia większego klubu: w Ekstraklasie/I lidze większość, niżej — ci, których kiedyś wypatrzono (i często odrzucono)
   const talent = Math.max(z.umiej, z.potencjal ?? z.umiej);
   const pAkad = p <= 2 ? 0.72 : p <= 3 ? 0.5 : p <= 5 ? 0.26 : 0.12 + (talent >= 60 ? 0.1 : 0);
-  if (r() < pAkad) { const a = najblizszaAkademia(ix, dom, r); if (a && a.nazwa !== kot.j && a.id !== z.klubId) kot.a = a.nazwa; }
+  if (r() < pAkad) { const a = najblizszaAkademia(ix, dom, r); if (a && bezRezerw(a.nazwa) !== kot.j && a.id !== z.klubId) kot.a = bezRezerw(a.nazwa); }
   return kot;
 }
 
@@ -82,12 +89,16 @@ export function zapewnijBiografie(s: StanGry): number {
   let ix: IndeksMiejsc | null = null;
   const pamiec = new Map<string, unknown>();
   let n = 0;
+  const nowi = new Set<string>();
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z || z.bio) continue;
     ix ??= indeksMiejsc(s);
     z.bio = utworzKotwice(s, z, ix, pamiec);
+    nowi.add(z.id);
     n++;
   }
+  // nowi zawodnicy (np. ze świata budowanego od góry): fikcyjne kluby w karierze → prawdziwe kluby z regionu, blisko domu
+  if (nowi.size) uregulujKarieryFikcyjne(s, nowi);
   return n;
 }
 
@@ -95,7 +106,7 @@ export function zapewnijBiografie(s: StanGry): number {
 
 const ZACZYNAL_GDZIE = ["na orliku", "na boisku przy szkole", "na osiedlowym boisku", "na trawie za blokiem", "na boisku przy remizie", "na szkolnym boisku"];
 const TRENER_PIERWSZY = ["pan od WF-u", "sąsiad, który prowadził żaków", "wujek, trener orlików", "ojciec kolegi z klasy", "miejscowy trener-społecznik"];
-const POWODY_ODRZUCENIA = ["za niski", "za wolny", "„nie rokuje”", "za słaby fizycznie", "zbyt nierówny", "„za mało agresywny”"];
+const POWODY_ODRZUCENIA = ["za niski", "za wolny", "za mało dynamiczny", "za słaby fizycznie", "zbyt nierówny", "„za mało agresywny”"];
 const INNE_SPORTY = ["piłkę ręczną", "judo", "lekkoatletykę", "pływanie", "siatkówkę", "zapasy", "tenis stołowy", "koszykówkę"];
 
 function sekcjaPochodzenie(s: StanGry, z: Zawodnik, kot: KotwicaBio, ix: IndeksMiejsc | null): SekcjaBio | null {
@@ -108,8 +119,8 @@ function sekcjaPochodzenie(s: StanGry, z: Zawodnik, kot: KotwicaBio, ix: IndeksM
     const wschod = ["Ukraina", "Białoruś", "Mołdawia", "Gruzja", "Armenia"].includes(z.kraj!);
     if (sasiad && kot.p >= 5) t.push(wez(r, ["Mieszka po drugiej stronie granicy i na treningi dojeżdża kilka razy w tygodniu.", "Pracuje w Polsce przy granicy, a w weekendy gra — tak było mu najprościej.", "Do klubu trafił przez kolegę z pracy, który grał tu wcześniej."]));
     else if (wschod && kot.p >= 4) t.push(wez(r, [`Do Polski przyjechał za pracą ${kot.w >= 24 ? "kilka lat temu" : "jako nastolatek, z rodzicami"}; piłkę traktował jako odskocznię, aż ktoś z klubu zobaczył go na orliku.`, "Przyjechał do Polski do pracy; do drużyny zaprosił go kolega z tej samej firmy.", "W Polsce zaczynał od pracy w magazynie, a grał po godzinach — w końcu klub zaproponował mu umowę."]));
-    else if (kot.p <= 3) t.push(wez(r, ["Do Polski ściągnął go agent po udanym sezonie w lidze ojczystej.", "Trafił do Polski po testach w zimowym okresie przygotowawczym.", "W Polsce wylądował po polecenia kolegi z młodzieżowej reprezentacji, który grał tu wcześniej.", "Polska liga miała być dla niego trampoliną do lepszych lig — tak przynajmniej mówił na powitanie."]));
-    else t.push(wez(r, ["W Polsce znalazł się trochę przypadkiem — przyjechał na testy z polecenia znajomego i został.", "Do Polski przyjechał na studia, a piłkę wrócił po latach przerwy.", "Przyjechał za partnerką, która dostała tu pracę; klub znalazł sobie sam."]));
+    else if (kot.p <= 3) t.push(wez(r, ["Do Polski ściągnął go agent po udanym sezonie w lidze ojczystej.", "Trafił do Polski po testach w zimowym okresie przygotowawczym.", "W Polsce wylądował z polecenia kolegi z młodzieżowej reprezentacji, który grał tu wcześniej.", "Polska liga miała być dla niego trampoliną do lepszych lig — tak przynajmniej mówił na powitanie."]));
+    else t.push(wez(r, ["W Polsce znalazł się trochę przypadkiem — przyjechał na testy z polecenia znajomego i został.", "Do Polski przyjechał na studia, a do piłki wrócił po latach przerwy.", "Przyjechał za partnerką, która dostała tu pracę; klub znalazł sobie sam."]));
     const pl = z.polski ?? 30;
     t.push(pl < 30 ? wez(r, ["Po polsku zna kilkanaście słów — na boisku dogaduje się gestami i po angielsku.", "Z językiem walczy: w szatni pomagają mu translator w telefonie i dobra wola kolegów."]) : pl < 70 ? wez(r, ["Polski łapie coraz lepiej; najszybciej nauczył się boiskowych komend.", "Mówi po polsku z wyraźnym akcentem, ale rozumie prawie wszystko."]) : "Mówi po polsku swobodnie, koledzy żartują, że lepiej niż połowa szatni.");
     return { klucz: "pochodzenie", ikona: "🌍", tytul: "Pochodzenie", tekst: t };
@@ -121,7 +132,7 @@ function sekcjaPochodzenie(s: StanGry, z: Zawodnik, kot: KotwicaBio, ix: IndeksM
   const dom = ix?.poNazwie.get(kot.m), pk = ix && k ? polozenieKlubu(ix, k) : undefined;
   if (k && dom && pk && dom.lat) {
     const d = Math.round(km(dom, pk) * 1.27);
-    if (k.miasto === kot.m || d < 3) t.push(wez(r, ["Gra więc praktycznie pod domem — na stadion ma kilka minut.", "Na mecze u siebie przychodzi z buta, a na trybunach zawsze siedzi ktoś z rodziny.", "Dla miejscowych jest „swoim chłopakiem” — zna go pół miasta."]));
+    if (k.miasto === kot.m || d < 3) t.push(k.poziom <= 3 ? wez(r, ["Gra w klubie z rodzinnego miasta — mówi, że to coś więcej niż praca.", "Na trybunach zawsze siedzi ktoś z jego rodziny."]) : wez(r, ["Gra więc praktycznie pod domem — na stadion ma kilka minut.", "Na mecze u siebie przychodzi z buta, a na trybunach zawsze siedzi ktoś z rodziny.", "Dla miejscowych jest „swoim chłopakiem” — zna go pół miasta."]));
     else if (d <= 25) t.push(wez(r, [`Na treningi dojeżdża ok. ${d} km.`, `Do klubu ma ${d} km — dojeżdża z kolegą, który mieszka po drodze.`]));
     else if (d <= 80 && (k.poziom >= 4)) t.push(wez(r, [`Na treningi dojeżdża aż ${d} km, trzy razy w tygodniu — mówi, że w aucie najlepiej słucha się podcastów o taktyce.`, `Do klubu ma ok. ${d} km; po treningach wraca do domu późnym wieczorem.`]));
     else if (d > 80) t.push(wez(r, ["Dla piłki wyprowadził się z domu; w rodzinne strony wraca na święta i w przerwach między rundami.", "Od lat mieszka z dala od rodzinnego domu — mama do dziś pakuje mu słoiki na drogę."]));
@@ -141,15 +152,15 @@ function sekcjaJuniorzy(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio {
     t.push(wez(r, [`Grać zaczynał jako ${startW}-latek na ulicy i w szkolnej drużynie.`, `W dzieciństwie trenował też ${wez(r, INNE_SPORTY)}, ale piłka wygrała.`, "Szkolił się w akademii klubu z rodzinnego miasta."]));
     if (kot.p <= 3) t.push(wez(r, ["W młodzieżowych rocznikach uchodził za jednego z ciekawszych zawodników w regionie.", "Przez młodzieżowe drużyny przeszedł bez fajerwerków — rozkręcił się dopiero jako senior."]));
   } else if (kot.a && kot.p <= 2 && czy(r, 0.6)) {
-    t.push(`Zaczynał jako ${startW}-latek ${pierwszy}, ale już w wieku ${zakresI(r, 10, 13)} lat trafił do akademii ${kot.a}.`);
+    t.push(`Zaczynał jako ${startW}-latek ${pierwszy}, ale już w wieku ${zakresI(r, 10, 13)} lat trafił do akademii klubu ${kot.a}.`);
     t.push(wez(r, ["Przeszedł tam wszystkie roczniki, grał w Centralnej Lidze Juniorów.", "W akademii był kapitanem swojego rocznika.", "W juniorach strzelał tyle, że trenerzy przesuwali go do starszych roczników.", "Mieszkał w bursie przy akademii — do domu wracał na weekendy."]));
   } else if (kot.a) {
     const wiekOdrz = zakresI(r, 15, 17);
     t.push(`Pierwsze kroki stawiał ${pierwszy}${czy(r, 0.5) ? ` — zaczynał ${wez(r, ZACZYNAL_GDZIE)}, a do klubu przyprowadził go ${wez(r, TRENER_PIERWSZY)}` : ""}.`);
     t.push(wez(r, [
-      `W wieku ${zakresI(r, 12, 14)} lat wypatrzyli go skauci ${kot.a}. Jako ${wiekOdrz}-latek usłyszał jednak, że jest ${wez(r, POWODY_ODRZUCENIA)}, i nie dostał propozycji kontraktu.`,
-      `Kilka sezonów spędził w akademii ${kot.a}, ale w wieku ${wiekOdrz} lat podziękowano mu — był ${wez(r, POWODY_ODRZUCENIA)}.`,
-      `Był na testach w akademii ${kot.a}; zaproszono go na drugi tydzień, potem na trzeci… i na tym się skończyło.`,
+      `W wieku ${zakresI(r, 12, 14)} lat wypatrzyli go skauci klubu ${kot.a}. Jako ${wiekOdrz}-latek usłyszał jednak, że jest ${wez(r, POWODY_ODRZUCENIA)}, i nie dostał propozycji kontraktu.`,
+      `Kilka sezonów spędził w akademii klubu ${kot.a}, ale w wieku ${wiekOdrz} lat podziękowano mu — był ${wez(r, POWODY_ODRZUCENIA)}.`,
+      `Był na testach w akademii klubu ${kot.a}; zaproszono go na drugi tydzień, potem na trzeci… i na tym się skończyło.`,
     ]));
     t.push(wez(r, ["Wrócił do domu i przez pół roku myślał o rzuceniu piłki.", "Mówi, że to odrzucenie było najlepszym, co go spotkało — zaczął wtedy naprawdę pracować.", "Wrócił do macierzystego klubu i tam odbudował się w juniorach starszych.", `${kot.p >= 5 ? "Do dziś" : "Długo"} ma do akademii żal — „nikt nie dał mi szansy”.`]));
   } else if (czy(r, 0.22) && !br) {
@@ -202,7 +213,7 @@ function sekcjaDroga(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio {
     } else if (kot.w >= 20 && czy(r, 0.12)) {
       t.push(wez(r, ["Jedną rundę stracił przez studia — sesja i praktyki nie dały się pogodzić z treningami.", "Był moment, gdy chciał skończyć z piłką; przekonał go kolega z drużyny i wrócił po kilku miesiącach.", "Zimą grywa w futsal w lidze halowej — mówi, że to najlepszy trening techniki."]));
     }
-    if (kot.p >= 3 && kot.p <= 6 && czy(r, 0.18)) t.push(wez(r, ["Ma za sobą awans z drużyną o klasę wyżej — do dziś trzyma zdjęcie z szatni po ostatnim meczu tamtego sezonu.", "Przeżył też spadek — mówi, że ten sezon nauczył go więcej niż wszystkie zwycięstwa.", "Raz był bliski przejścia do klubu z wyższej ligi, ale transfer upadł w ostatnim dniu okna."]));
+    if (kot.p >= 3 && kot.p <= 6 && kot.w >= 22 && czy(r, 0.18)) t.push(wez(r, ["Ma za sobą awans z drużyną o klasę wyżej — do dziś trzyma zdjęcie z szatni po ostatnim meczu tamtego sezonu.", "Przeżył też spadek — mówi, że ten sezon nauczył go więcej niż wszystkie zwycięstwa.", "Raz był bliski przejścia do klubu z wyższej ligi, ale transfer upadł w ostatnim dniu okna."]));
   }
   return { klucz: "droga", ikona: "🛤", tytul: "Droga do klubu", tekst: t };
 }
@@ -251,7 +262,7 @@ function sekcjaPozaBoiskiem(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio
     else if (praca?.[2]) t.push(`Na co dzień pracuje — ${praca[2]}.`);
     else if (polak(z) && z.wiek <= 23 && czy(r, 0.45)) t.push(`Studiuje ${wez(r, KIERUNKI)} ${wez(r, ["zaocznie", "dziennie"])}; na treningi przyjeżdża prosto z zajęć.`);
     else if (polak(z) && kot.m && kot.p >= 7 && czy(r, 0.15)) t.push("Prowadzi z ojcem rodzinne gospodarstwo — w żniwa trener wie, że na treningu go nie będzie.");
-    else t.push(`${z.kontraktTyp === "amator" ? "Na co dzień pracuje" : "Pieniądze z klubu to dodatek — na etacie pracuje"} jako ${wez(r, ZAWODY)}${czy(r, 0.5) ? ` ${miejsce}` : ""}.`);
+    else t.push(`${z.kontraktTyp === "amator" ? "Na co dzień pracuje" : "Pieniądze z klubu to dodatek — na etacie pracuje"} ${czy(r, 0.45) ? miejsce : `jako ${wez(r, ZAWODY)}`}.`);
     t.push(wez(r, ["Na treningi przyjeżdża prosto z pracy, często bez obiadu.", "Pracuje na zmiany, więc zdarza mu się opuścić środowy trening.", "Szef jest kibicem klubu, więc z urlopem na wyjazdowe mecze nie ma problemu.", "Mówi, że po ośmiu godzinach pracy trening to dla niego odpoczynek.", "W sezonie bierze urlop na zgrupowanie — zamiast wakacji."]));
   }
   if (z.kontraktTyp !== "zawodowy" && kot.p >= 7 && polak(z) && czy(r, 0.2)) t.push("Jest też druhem w ochotniczej straży pożarnej — zdarzało się, że z treningu wyjeżdżał prosto do akcji.");
@@ -275,7 +286,7 @@ function sekcjaRodzina(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio | nu
   if (!polak(z)) {
     t.push(wez(r, ["Rodzina została w domu; codziennie wieczorem rozmawiają przez wideo.", "Odwiedza go mama — zawsze przywozi ze sobą przyprawy, których w Polsce nie da się dostać.", "Rodzina mieszka z nim w Polsce; dzieci chodzą już do polskiej szkoły."]));
   } else {
-    const kl = kot.j ? `w ${kot.j}` : "w miejscowym klubie";
+    const kl = kot.j ? `w klubie ${kot.j}` : "w miejscowym klubie";
     const pool = [
       `Ojciec przez lata grał w klasie A${kot.j ? `, także w barwach klubu ${kot.j}` : ""} — do dziś ocenia każdy jego mecz.`,
       "Starszy brat też grał w piłkę, ale skończył po kontuzji; teraz jest jego najostrzejszym krytykiem.",
@@ -293,9 +304,9 @@ function sekcjaRodzina(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio | nu
 
 const URAZY_CIEZKIE: [string, number, number][] = [
   ["zerwał więzadło krzyżowe przednie", 7, 10], ["złamał kość piszczelową", 5, 8], ["zerwał ścięgno Achillesa", 6, 9],
-  ["przeszedł operację łąkotki", 2, 4], ["złamał kość śródstopia", 2, 4], ["zerwał więzadło poboczne w kolanie", 2, 4], ["zwichnął bark i przeszedł jego operację", 3, 5],
+  ["przeszedł operację łąkotki", 2, 4], ["złamał kość śródstopia", 2, 4], ["zerwał więzadło poboczne w kolanie", 2, 4], ["zwichnął bark (skończyło się operacją)", 3, 5],
 ];
-const URAZY_LEKKIE = ["naderwany mięsień dwugłowy uda", "skręcona kostka", "złamany palec u ręki", "naciągnięta pachwina", "stłuczone żebra", "pęknięta kość nosa"];
+const URAZY_LEKKIE = ["naderwanego mięśnia dwugłowego uda", "skręconej kostki", "złamanego palca u ręki", "naciągniętej pachwiny", "stłuczonych żeber", "pękniętej kości nosa"];
 
 function sekcjaZdrowie(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio | null {
   const r = losB(kot.x, "uraz");
@@ -309,7 +320,7 @@ function sekcjaZdrowie(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio | nu
     t.push(`W ${rok} roku ${co} i pauzował ${ileL(mies, "miesiąc", "miesiące", "miesięcy")}.`);
     t.push(wez(r, ["Rehabilitację opłacił częściowo z własnej kieszeni.", "Mówi, że wtedy pierwszy raz pomyślał o końcu kariery.", "Wrócił silniejszy — od tamtej pory nie odpuszcza ćwiczeń prewencyjnych.", "Do dziś przed każdym treningiem robi swój zestaw ćwiczeń na kolano."]));
   } else if (kot.w >= 18) {
-    t.push(`Poważniejszych urazów dotąd unikał — najdłużej pauzował przez ${wez(r, URAZY_LEKKIE)} (${ileL(zakresI(r, 2, 6), "tydzień", "tygodnie", "tygodni")}).`);
+    t.push(`Poważniejszych urazów dotąd unikał — najdłużej, ${ileL(zakresI(r, 2, 6), "tydzień", "tygodnie", "tygodni")}, pauzował z powodu ${wez(r, URAZY_LEKKIE)}.`);
   }
   if (z.urazy && z.urazy > 0) t.push(`W trakcie gry: ${ileL(z.urazy, "uraz", "urazy", "urazów")} w karierze${(z.podatnosc ?? 1) >= 1.25 ? " — sztab trzyma rękę na pulsie" : ""}.`);
   return t.length ? { klucz: "zdrowie", ikona: "🩹", tytul: "Zdrowie", tekst: t } : null;
@@ -331,6 +342,7 @@ export function wymyslonaAgencja(ziarno: string, woj?: string): string {
   const reg = woj && WOJ_PRZYM[woj] && r() < 0.55 ? `${WOJ_PRZYM[woj]} ` : "";
   return `${reg}${typ} „${nazwa}”`;
 }
+const AGENCJA_ANG = /\b(Sports?|Football|Management|Agency|Talent|Partners|Group|Elite|Apex|Vertex|Prime|Pro|Global|Star|Vision|United|Core|Summit|Atlas|Legacy|Premier|Top|Match|Goal|Pivot|Icon|Orbit|Vantage|Catalyst)\b/;
 const REALNI = new Set([...AGENCI_REAL, ...AGENCJE_REAL]);
 
 function sekcjaAgent(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio | null {
@@ -340,9 +352,8 @@ function sekcjaAgent(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio | null
   const woj = k ? wojKlubu(k) : kot.wj;
   if (z.agent) {
     if (REALNI.has(z.agent)) t.push(`Reprezentuje go: ${z.agent}.`); // prawdziwa agencja/osoba — bez dopowiadania czegokolwiek
-    else if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+ [A-ZŁŚŻŹĆ][\wąćęłńóśźż-]+$/.test(z.agent)) {
-      const ag = wymyslonaAgencja(z.agent, woj);
-      t.push(`Jego sprawami zajmuje się ${z.agent} z ${ag.replace(/^(\S+ )?(Agencja|Kancelaria|Grupa)/, (m0, a1, a2) => `${a1 ? a1.replace(/a $/, "iej ") : ""}${({ Agencja: "Agencji", Kancelaria: "Kancelarii", Grupa: "Grupy" } as Record<string, string>)[a2]}`)}.`);
+    else if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+ [A-ZŁŚŻŹĆ][a-ząćęłńóśźż-]+$/.test(z.agent) && !AGENCJA_ANG.test(z.agent)) {
+      t.push(`Jego sprawami zajmuje się ${z.agent} (${wymyslonaAgencja(z.agent, woj)}).`);
       t.push(wez(r, ["Agencja prowadzi głównie zawodników z regionu i kilku trenerów.", "Agent zna wszystkich prezesów w okolicy — i każdy prezes zna jego numer.", "Agent bywa na meczach rzadko, ale zawsze wtedy, gdy na trybunach jest skaut.", "Z agentem zna się jeszcze ze szkoły — współpraca bardziej na zaufanie niż na papierze."]));
     } else t.push(`Reprezentuje go agencja ${z.agent}.`);
   } else if (z.kontraktTyp !== "zawodowy") {
@@ -446,7 +457,7 @@ function biografiaRealna(s: StanGry, z: Zawodnik, kot: KotwicaBio): Biografia {
   const kar = z.kariera ?? [];
   const t: string[] = [];
   if (kar.length) {
-    t.push(`Ścieżka klubowa: ${kar.map((w) => `${w.klub} (${w.od}${w.do === null ? "–" : w.do && w.do !== w.od ? `–${w.do}` : ""}${w.wypozyczenie ? ", wyp." : ""})`).join(" → ")}.`);
+    t.push(`${kar.map((w) => `${w.klub} (${w.od}${w.do === null ? "–" : w.do && w.do !== w.od ? `–${w.do}` : ""}${w.wypozyczenie ? ", wyp." : ""})`).join(" → ")}.`);
     const m = kar.reduce((a, w) => a + w.mecze, 0) + z.mecze, g = kar.reduce((a, w) => a + w.gole, 0) + z.gole;
     if (m > 0) t.push(`Łącznie (dane klubowe + gra): ${ileL(m, "mecz", "mecze", "meczów")}${z.poz !== "BR" ? `, ${ileL(g, "gol", "gole", "goli")}` : ""}.`);
   } else t.push("Brak danych o wcześniejszych klubach.");

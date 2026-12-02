@@ -2,11 +2,11 @@
 // + ile wysłać do pogłosu. Używa tego silnik na żywo (Web Audio) i mikser testera (OfflineAudio/WAV) — identyczny
 // dźwięk w obu. Ziarno = klucz stadionu + typ + licznik zdarzenia, więc każde kopnięcie i każdy gwizdek są inne,
 // a powtórzenie meczu z tym samym kluczem brzmi tak samo.
-import { Los, Stereo, dodajMono, nowyStereo, oddal, zakres } from "./dsp";
+import { Los, Praca, Stereo, dodajMono, nowyStereo, oddal, wykonaj, zakres } from "./dsp";
 import { beben, gwizdek, kopniecie, odbicie, type Powierzchnia, type RodzajGwizdka, type RodzajKopniecia } from "./efekty";
 import { powiedz } from "./mowa";
 import { glosOsoby, type ProfilStadionu } from "./profil";
-import { doping, reakcja } from "./tlum";
+import { dopingP, reakcjaP } from "./tlum";
 
 export type TypZdarzenia =
   | "gwizdek" | "kopniecie" | "odbicie" | "gol" | "golGosci" | "pudlo" | "uuu" | "obrona" | "gwizdy" | "buczenie" | "oklaski"
@@ -37,7 +37,9 @@ const ZAWODNIK = ["graj", "tutaj", "dawaj", "plecy", "sam", "moja", "zostaw", "w
 const TRENER = ["wyżej", "przesuń się", "dawaj", "pressing", "wracamy", "spokojnie", "szeroko", "graj piłką", "kryj go", "uwaga", "naprzód", "ustaw się", "zamknij środek", "dobrze", "brawo", "biegamy"];
 const BRAMKARZ = ["moja", "wychodzę", "mur", "zostaw", "puść", "uwaga", "dalej", "ustaw mur", "kryj", "jest"];
 
-export function wygeneruj(typ: TypZdarzenia, par: ParametryZdarzenia, p: ProfilStadionu, widzow: number, licznik: number, sr: number): Wygenerowany {
+export const wygeneruj = (typ: TypZdarzenia, par: ParametryZdarzenia, p: ProfilStadionu, widzow: number, licznik: number, sr: number) => wykonaj(wygenerujP(typ, par, p, widzow, licznik, sr));
+/** Zdarzenia tłumu są ciężkie (setki ms) — jako generator dają się liczyć w tle po kawałku. */
+export function* wygenerujP(typ: TypZdarzenia, par: ParametryZdarzenia, p: ProfilStadionu, widzow: number, licznik: number, sr: number): Praca<Wygenerowany> {
   const los = new Los(`${p.klucz}|${typ}|${licznik}`);
   const x = zakres(par.x ?? los.z() * 0.4, -1, 1), S = par.sila ?? 1;
   const mono = (m: Float32Array, odl: number, pogl: number, tryb = false): Wygenerowany => { const s = nowyStereo(m.length / sr, sr); dodajMono(s, oddal(m, sr, odl), 0, x); return { s, poglos: pogl, trybuny: tryb }; };
@@ -60,15 +62,15 @@ export function wygeneruj(typ: TypZdarzenia, par: ParametryZdarzenia, p: ProfilS
     case "okrzykZawodnika": return glosOkrzyku(ZAWODNIK, "zawodnik", 20);
     case "okrzykTrenera": return glosOkrzyku(TRENER, "trener", 9);
     case "okrzykBramkarza": return glosOkrzyku(BRAMKARZ, "bramkarz", 28);
-    case "gol": return { s: reakcja("gol", p, widzow, { sila: S, udzial: par.udzial ?? 0.9, sek: par.sek }, los, sr), poglos: 0.5, trybuny: true };
-    case "golGosci": return { s: reakcja("gol", p, widzow, { sila: S * 0.8, udzial: par.udzial ?? 0.08, sek: par.sek ?? 6, pan: x }, los, sr), poglos: 0.6, trybuny: true };
-    case "pudlo": return { s: reakcja("jek", p, widzow, { sila: S, udzial: par.udzial ?? 0.85 }, los, sr), poglos: 0.5, trybuny: true };
-    case "uuu": return { s: reakcja("uuu", p, widzow, { sila: S, udzial: par.udzial ?? 0.8 }, los, sr), poglos: 0.5, trybuny: true };
-    case "obrona": return { s: reakcja("ooo", p, widzow, { sila: S, udzial: par.udzial ?? 0.8 }, los, sr), poglos: 0.5, trybuny: true };
-    case "gwizdy": return { s: reakcja("gwizdy", p, widzow, { sila: S, udzial: par.udzial ?? 0.7, sek: par.sek }, los, sr), poglos: 0.5, trybuny: true };
-    case "buczenie": return { s: reakcja("buczenie", p, widzow, { sila: S, udzial: par.udzial ?? 0.7, sek: par.sek }, los, sr), poglos: 0.5, trybuny: true };
-    case "oklaski": return { s: reakcja("oklaski", p, widzow, { sila: S, udzial: par.udzial ?? 0.6, sek: par.sek }, los, sr), poglos: 0.45, trybuny: true };
-    case "okrzykKibica": return { s: reakcja("okrzyk", p, widzow, { sila: S, pan: par.x }, los, sr), poglos: 0.5, trybuny: true };
-    case "doping": return { s: doping(p, widzow, { nazwa: par.tekst, miasto: par.miasto, sila: S, szablon: par.szablon, powtorzen: par.powtorzen }, los, sr), poglos: 0.55, trybuny: true };
+    case "gol": return { s: yield* reakcjaP("gol", p, widzow, { sila: S, udzial: par.udzial ?? 0.9, sek: par.sek }, los, sr), poglos: 0.5, trybuny: true };
+    case "golGosci": return { s: yield* reakcjaP("gol", p, widzow, { sila: S * 0.8, udzial: par.udzial ?? 0.08, sek: par.sek ?? 6, pan: x }, los, sr), poglos: 0.6, trybuny: true };
+    case "pudlo": return { s: yield* reakcjaP("jek", p, widzow, { sila: S, udzial: par.udzial ?? 0.85 }, los, sr), poglos: 0.5, trybuny: true };
+    case "uuu": return { s: yield* reakcjaP("uuu", p, widzow, { sila: S, udzial: par.udzial ?? 0.8 }, los, sr), poglos: 0.5, trybuny: true };
+    case "obrona": return { s: yield* reakcjaP("ooo", p, widzow, { sila: S, udzial: par.udzial ?? 0.8 }, los, sr), poglos: 0.5, trybuny: true };
+    case "gwizdy": return { s: yield* reakcjaP("gwizdy", p, widzow, { sila: S, udzial: par.udzial ?? 0.7, sek: par.sek }, los, sr), poglos: 0.5, trybuny: true };
+    case "buczenie": return { s: yield* reakcjaP("buczenie", p, widzow, { sila: S, udzial: par.udzial ?? 0.7, sek: par.sek }, los, sr), poglos: 0.5, trybuny: true };
+    case "oklaski": return { s: yield* reakcjaP("oklaski", p, widzow, { sila: S, udzial: par.udzial ?? 0.6, sek: par.sek }, los, sr), poglos: 0.45, trybuny: true };
+    case "okrzykKibica": return { s: yield* reakcjaP("okrzyk", p, widzow, { sila: S, pan: par.x }, los, sr), poglos: 0.5, trybuny: true };
+    case "doping": return { s: yield* dopingP(p, widzow, { nazwa: par.tekst, miasto: par.miasto, sila: S, szablon: par.szablon, powtorzen: par.powtorzen }, los, sr), poglos: 0.55, trybuny: true };
   }
 }

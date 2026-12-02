@@ -7,7 +7,7 @@
 //   t?.ustawEmocje({ radosc: 1 }, 0.25);   // np. po golu; t?.ustawEmocje({}) — powrót do neutralnej miny osoby
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
-import { morfyMimiki, parametryTwarzy, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+import { morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 
 export type { EmocjaTwarzy, OsobaTwarzy } from "./twarzParametry";
 
@@ -105,7 +105,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy): THREE.Materia
  */
 export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { korzen: THREE.Object3D }, osoba: OsobaTwarzy, emocja?: EmocjaTwarzy): TwarzModelu | null {
   const root: THREE.Object3D = (obiekt as { g?: THREE.Object3D }).g ?? (obiekt as { korzen?: THREE.Object3D }).korzen ?? (obiekt as THREE.Object3D);
-  const p = parametryTwarzy({ ...osoba, nastroj: 0 });
+  const p = parametryTwarzy({ ...uzupelnijOsobe(osoba), nastroj: 0 }); // ta sama osoba co na portrecie (imię, wiek, kraj z rejestru portretów)
   const glowy: THREE.Mesh[] = [];
   const nowe: THREE.Material[] = [];
   root.traverse((o) => {
@@ -126,23 +126,31 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   });
   if (!glowy.length) return null;
   // kolory: skóra (materiał „Skora” — jeden na postać) i włosy
-  const skoraKol = new THREE.Color().setRGB(p.skora[0] * (1 - Math.max(0, p.opalenizna) * 0.12), p.skora[1] * (1 - Math.max(0, p.opalenizna) * 0.18), p.skora[2] * (1 - Math.max(0, p.opalenizna) * 0.25), THREE.SRGBColorSpace);
-  const sw = p.siwizna, wl = new THREE.Color().setRGB(p.wlosy[0] * (1 - sw) + 0.62 * sw, p.wlosy[1] * (1 - sw) + 0.61 * sw, p.wlosy[2] * (1 - sw) + 0.6 * sw, THREE.SRGBColorSpace);
-  const lysy = p.fryzura === 3 || p.lysina > 0.55 || p.dlugosc < 0.3;
+  // materiał skóry ma teksturę MakeHuman (twarz ≈ BAZA_TWARZY) — kolor materiału jest MNOŻNIKIEM tekstury, nie kolorem skóry
+  // (wcześniej kolor skóry × tekstura = skóra ciemna i pomarańczowo-czerwona, inna niż na portrecie)
+  const skoraKol = mnoznikSkory(p);
+  const wl = kolorWlosow3D(p);
+  const lysy = lysyModel(p);
+  // część rozpoznawana po userData.czesc (pilkarzModel.ts — materiały są tam podmieniane, nazwy z glb giną)
+  const czesc = (m: THREE.Mesh) => (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
   let matSkory: THREE.Material | null = null;
-  for (const m of glowy) {
-    const mm = m.material as THREE.MeshStandardMaterial;
-    if (mm.name === "Skora" || (!matSkory && mm.name !== "Wlosy" && !lysy)) {
-      if (!mm.userData.twarz) { if ("color" in mm) mm.color.copy(skoraKol); /* dłonie/przedramiona tej postaci */ const nm = przygotujMaterial(mm, p) as THREE.MeshStandardMaterial; nm.color.copy(skoraKol); nowe.push(nm); m.material = nm; matSkory = nm; }
-      else { mm.color.copy(skoraKol); matSkory = mm; }
-    }
+  const skoraM = glowy.find((m) => czesc(m) === "Skora") ?? glowy.find((m) => czesc(m) !== "Wlosy");
+  if (skoraM) {
+    const mm = skoraM.material as THREE.MeshStandardMaterial;
+    if (!mm.userData.twarz) { if ("color" in mm) mm.color.copy(skoraKol); /* dłonie/przedramiona tej postaci */ const nm = przygotujMaterial(mm, p) as THREE.MeshStandardMaterial; nm.color.copy(skoraKol); nowe.push(nm); skoraM.material = nm; matSkory = nm; }
+    else { mm.color.copy(skoraKol); matSkory = mm; }
   }
+  // pozostałe części w materiale skóry (dłonie, przedramiona, nogi przy opuszczonych getrach) — ta sama karnacja
+  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m === skoraM) return; const c = czesc(m); if (c === "Dlonie" || c === "Przedramie") { const mm = m.material as THREE.MeshStandardMaterial; if (mm.map && "color" in mm) mm.color.copy(skoraKol); } });
   for (const m of glowy) {
-    const mm = m.material as THREE.MeshStandardMaterial;
-    if (mm.name === "Wlosy" || (m.material !== matSkory && /wlosy/i.test(mm.name))) {
-      if (lysy && matSkory) m.material = matSkory; // czaszka modelu jest pod włosami — „łysa” fryzura to włosy w kolorze skóry
-      else { const nm = mm.clone(); nm.color.copy(wl); nowe.push(nm); m.material = nm; }
-    }
+    if (m === skoraM || czesc(m) !== "Wlosy") continue;
+    if (lysy && matSkory) { m.material = matSkory; continue; } // czaszka modelu jest pod włosami — „łysa” fryzura to włosy w kolorze skóry
+    // krótko przy skórze (maszynka, zakola): przez włosy prześwituje skóra — kolor między skórą a włosami, jak na portrecie
+    const src = m.material as THREE.MeshStandardMaterial;
+    const nm = (src.map ? new (src.constructor as typeof THREE.MeshStandardMaterial)({ roughness: 0.85 }) : src.clone()) as THREE.MeshStandardMaterial; nm.color.copy(wl);
+    const przez = p.fryzura === 1 ? 0.45 : p.dlugosc < 0.8 ? 0.3 : p.gestosc < 0.7 ? 0.2 : 0;
+    if (przez > 0) nm.color.lerp(kolorSkory3D(p), przez);
+    nowe.push(nm); m.material = nm;
   }
   // morfy tożsamości
   const baza: Record<string, number> = {};
@@ -179,13 +187,32 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   };
 }
 
+/** Średni kolor twarzy na teksturze skóry modeli (policzki/czoło MakeHuman) — do przeliczenia karnacji na mnożnik tekstury. */
+const BAZA_TWARZY = new THREE.Color("#d6a07c");
+/** Karnacja osoby (sRGB → liniowy THREE.Color) z opalenizną — jak na portrecie 3D. */
+export function kolorSkory3D(p: ParametryTwarzy): THREE.Color {
+  const o = Math.max(0, p.opalenizna);
+  return new THREE.Color().setRGB(p.skora[0] * (1 - o * 0.12), p.skora[1] * (1 - o * 0.18), p.skora[2] * (1 - o * 0.25), THREE.SRGBColorSpace);
+}
+/** Mnożnik dla materiału z teksturą skóry: tekstura × mnożnik ≈ karnacja osoby. */
+export function mnoznikSkory(p: ParametryTwarzy): THREE.Color {
+  const c = kolorSkory3D(p);
+  return new THREE.Color(Math.min(1.35, c.r / BAZA_TWARZY.r), Math.min(1.35, c.g / BAZA_TWARZY.g), Math.min(1.35, c.b / BAZA_TWARZY.b));
+}
+/** Kolor włosów z siwizną (jak w portrecie: siwe pasma mieszane do jasnej szarości). */
+export function kolorWlosow3D(p: ParametryTwarzy): THREE.Color {
+  const sw = p.siwizna;
+  return new THREE.Color().setRGB(p.wlosy[0] * (1 - sw) + 0.66 * sw, p.wlosy[1] * (1 - sw) + 0.65 * sw, p.wlosy[2] * (1 - sw) + 0.63 * sw, THREE.SRGBColorSpace);
+}
+/** Czy na modelu „czapka” włosów ma być w kolorze skóry (łysy, ogolony, mocno łysiejący) — ta sama reguła co portret. */
+export function lysyModel(p: ParametryTwarzy): boolean { return p.fryzura === 3 || p.lysina > 0.55 || p.dlugosc < 0.3; }
+
 /** Kolor skóry osoby (sRGB hex) — do materiałów, które nie są głową (np. dłonie, przedramiona). */
 export function kolorSkory(osoba: OsobaTwarzy): string {
-  const p = parametryTwarzy(osoba); return "#" + new THREE.Color().setRGB(p.skora[0], p.skora[1], p.skora[2], THREE.SRGBColorSpace).getHexString(THREE.SRGBColorSpace);
+  return "#" + kolorSkory3D(parametryTwarzy(uzupelnijOsobe(osoba))).getHexString(THREE.SRGBColorSpace);
 }
 /** Kolor włosów osoby (z siwizną) i czy jest łysa/ogolona — dla starszego API stworzModel (opcje wlosy/lysy). */
 export function wlosyOsoby(osoba: OsobaTwarzy): { wlosy: string; lysy: boolean } {
-  const p = parametryTwarzy(osoba), sw = p.siwizna;
-  const c = new THREE.Color().setRGB(p.wlosy[0] * (1 - sw) + 0.62 * sw, p.wlosy[1] * (1 - sw) + 0.61 * sw, p.wlosy[2] * (1 - sw) + 0.6 * sw, THREE.SRGBColorSpace);
-  return { wlosy: "#" + c.getHexString(THREE.SRGBColorSpace), lysy: p.fryzura === 3 || p.lysina > 0.55 || p.dlugosc < 0.3 };
+  const p = parametryTwarzy(uzupelnijOsobe(osoba));
+  return { wlosy: "#" + kolorWlosow3D(p).getHexString(THREE.SRGBColorSpace), lysy: lysyModel(p) };
 }

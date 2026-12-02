@@ -4,6 +4,7 @@ import type { WpisTrofeum } from "../engine/types";
 import { ProfilTrenera } from "./ProfilTrenera";
 import { CoDzisWazne } from "./ZywySwiat";
 import { OfertyPracyKarta } from "./OfertyPracy";
+import { DecyzjeRezysera } from "./DecyzjeRezysera";
 import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { Feta3D } from "./three/Trofea3D";
@@ -181,6 +182,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       <KontraktTrenera s={s} odswiez={odswiez} />
 
       <OfertyPracyKarta s={s} odswiez={odswiez} />
+
+      <DecyzjeRezysera s={s} odswiez={odswiez} />
 
       <View style={st.karta}>
         <Text style={st.naglowek}>{s.koniecSezonu ? "Koniec sezonu" : `Kolejka ${s.kolejka + 1} z ${ileKolejek(s)}`}</Text>

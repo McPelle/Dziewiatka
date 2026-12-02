@@ -120,13 +120,14 @@ def strzal(styl, wariant='podbicie'):
 def podanie_wew(styl):
     return [
         (0.00, dict(pz=-0.04, R_gy=0.08, R_pitch=20, L_gy=-0.10, L_lift=0.08, L_gx=0.12, L_sw=15, R_sw=-15, h_pitch=14)),
+        (0.08, dict(R_lift=0.05, R_pitch=24)),
         (0.22, dict(py=-0.04, pz=-0.07, L_gy=-0.24, L_gx=0.16, L_lift=0.0, L_pitch=-6, R_gy=0.14, R_lift=0.10, R_pitch=15, R_yaw=-55, R_kp=-50,
                     pyaw=-14, s_yaw=-6, L_abd=20, L_sw=-15, h_pitch=26, stab=0.5)),
         (0.36, dict(L_pitch=0, R_gy=0.10, R_gx=-0.20, R_lift=0.12, R_yaw=-82, R_pitch=-4, R_kp=-62)),
         (0.52, dict(py=-0.08, pyaw=6, R_gy=-0.20, R_gx=-0.07, R_lift=0.09, R_yaw=-86, R_pitch=-8, R_kp=-62, s_yaw=4, L_abd=25, L_sw=-5, R_sw=15)),
         (0.68, dict(R_gy=-0.40, R_gx=-0.03, R_lift=0.14, R_yaw=-70, R_pitch=-4, h_pitch=14)),
         (0.84, dict(R_gy=-0.30, R_gx=-0.13, R_lift=0.0, R_yaw=-6, R_pitch=0, R_kp=-4, pyaw=0, s_yaw=0)),
-        (1.00, dict(py=-0.10, pz=-0.015, L_gy=-0.26, L_gx=0.125, L_abd=52, L_sw=0, R_sw=0, h_pitch=0, stab=1.0)),
+        (1.00, dict(py=-0.10, pz=-0.015, L_abd=52, L_sw=0, R_sw=0, h_pitch=0, stab=1.0)),
     ]
 
 
@@ -140,8 +141,9 @@ def glowka(styl):
             w['L_lift'] = w['R_lift'] = max(0.0, z + 0.06) + 0.05 * math.sin(math.pi * (u - t0) / (t1 - t0))
     pozy = [
         (0.00, dict(pz=-0.02, h_pitch=-10)),
-        (0.20, dict(pz=-0.24, ppitch=18, s_pitch=14, L_sw=50, R_sw=50, L_abd=45, R_abd=45, L_el=20, R_el=20, h_pitch=-18, L_pitch=0, R_pitch=0)),
-        (0.30, dict(pz=-0.02, ppitch=2, s_pitch=-4, L_sw=-90, R_sw=-90, L_abd=15, R_abd=15, L_el=70, R_el=70, L_pitch=38, R_pitch=38)),
+        (0.20, dict(pz=-0.24, ppitch=18, s_pitch=14, L_sw=35, R_sw=35, L_abd=45, R_abd=45, L_el=20, R_el=20, h_pitch=-18, L_pitch=0, R_pitch=0)),
+        (0.30, dict(pz=-0.02, ppitch=2, s_pitch=-4, L_sw=-45, R_sw=-45, L_abd=30, R_abd=30, L_el=50, R_el=50, L_pitch=38, R_pitch=38)),
+        (0.38, dict(L_sw=-85, R_sw=-85, L_abd=10, R_abd=10, L_el=75, R_el=75)),
         (0.44, dict(s_pitch=-22, h_pitch=-25, L_sw=-70, R_sw=-70, L_abd=-10, R_abd=-10, L_el=95, R_el=95, L_pitch=30, R_pitch=30, stab=0.0)),
         (0.54, dict(s_pitch=24, h_pitch=22)),
         (0.62, dict(s_pitch=10, h_pitch=8, L_sw=-20, R_sw=-20, L_abd=20, R_abd=20, L_el=50, R_el=50, L_pitch=12, R_pitch=12)),
@@ -180,7 +182,7 @@ def parada(styl, wysoka):
     lot_z = 0.22 if wysoka else -0.35
     pozy = [
         (0.00, dict(b)),
-        (0.14, dict(pz=-0.26, proll=8, px=0.05, L_pitch=0, R_pitch=20, L_kp=20)),  # przeniesienie ciężaru na bliższą nogę (antycypacja)
+        (0.14, dict(pz=-0.26, proll=8, px=0.05, L_pitch=0, R_pitch=20, L_kp=20, L_abd=0, R_abd=10, L_sw=-40, R_sw=-40)),  # przeniesienie ciężaru na bliższą nogę (antycypacja)
         (0.30, dict(pz=lot_z, proll=55 if wysoka else 62, px=0.18, ppitch=0, s_pitch=4, s_roll=10,
                     L_w=0.9, L_bx=0.12, L_by=0.0, L_bz=-0.92, R_w=0.9, R_bx=-0.25, R_by=0.05, R_bz=-0.82, R_pitch=30, L_pitch=30,
                     L_abd=-130 if wysoka else -100, R_abd=-120 if wysoka else -95, L_sw=-20, R_sw=-30, L_el=8, R_el=10, h_roll=10, stab=0.4)),
@@ -217,7 +219,8 @@ def radosc_skok(styl):
     return [
         (0.0, dict(pz=-0.02, R_abd=52)),
         (0.25, dict(pz=-0.22, ppitch=14, s_pitch=10, R_abd=40, R_sw=20, R_el=110, L_sw=30, L_el=40, h_pitch=-10)),
-        (0.35, dict(pz=-0.02, ppitch=-4, s_pitch=-10, R_abd=-125, R_sw=-10, R_el=15, R_piesc=1, L_abd=-20, L_el=30, h_pitch=-25, L_pitch=35, R_pitch=35, stab=0.0)),
+        (0.35, dict(pz=-0.02, ppitch=-4, s_pitch=-10, R_abd=-40, R_sw=-30, R_el=40, R_piesc=1, L_abd=-20, L_el=30, h_pitch=-25, L_pitch=35, R_pitch=35, stab=0.0)),
+        (0.46, dict(R_abd=-125, R_sw=-10, R_el=15)),
         (t1 - 0.05, dict(L_pitch=10, R_pitch=10)),
         (t1, dict(pz=-0.02, L_pitch=0, R_pitch=0)),
         (min(0.95, t1 + 0.1), dict(pz=-0.18, ppitch=10, R_abd=-100, R_el=40)),
@@ -267,11 +270,13 @@ def katalog(styl, nazwa_stylu):
     K.append(lokomocja('chod' + sfx, 'chod', styl))
     K.append(lokomocja('trucht' + sfx, 'trucht', styl))
     K.append(lokomocja('sprint' + sfx, 'sprint', styl))
-    K.append(lokomocja('biegTylem' + sfx, 'biegTylem', styl))
+    zm = nazwa_stylu == 'zmeczony'  # zmęczenie: tylko chód/trucht/sprint/start/hamowanie
+    if not zm: K.append(lokomocja('biegTylem' + sfx, 'biegTylem', styl))
     K.append(przyspieszenie('przyspieszenie' + sfx, styl))
     K.append(hamowanie('hamowanie' + sfx, styl))
-    K.append(krok_boczny('krokBocznyL' + sfx, styl, 1)); K.append(krok_boczny('krokBocznyP' + sfx, styl, -1))
-    K.append(bieg_luk('sprintLukL' + sfx, styl, 1)); K.append(bieg_luk('sprintLukP' + sfx, styl, -1))
+    if not zm:
+        K.append(krok_boczny('krokBocznyL' + sfx, styl, 1)); K.append(krok_boczny('krokBocznyP' + sfx, styl, -1))
+        K.append(bieg_luk('sprintLukL' + sfx, styl, 1)); K.append(bieg_luk('sprintLukP' + sfx, styl, -1))
     if nazwa_stylu in ('neutralny', 'dynamiczny', 'oszczedny'):
         K.append(Akcja('strzal' + sfx, 28, strzal(styl), styl=styl, opis='strzał podbiciem: rozbieg, noga postawna obok piłki, zamach (biodro–kolano–kostka), uderzenie, wybrzmienie'))
         K.append(Akcja('podanie' + sfx, 22, podanie_wew(styl), styl=styl, opis='podanie wewnętrzną częścią stopy (rotacja zewnętrzna biodra)'))
@@ -289,4 +294,5 @@ def katalog(styl, nazwa_stylu):
         K.append(radosc_samolot('radoscSamolot', styl))
     for k in K:
         if not hasattr(k, 'v_proj'): k.v_proj = 0.0
+        if k.n.startswith(('parada', 'radoscSkok')): k.prog_skoku = 70  # wyrzut rąk bramkarza ~1500°/s — realny
     return K

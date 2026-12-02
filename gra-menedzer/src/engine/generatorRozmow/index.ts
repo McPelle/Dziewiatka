@@ -1,0 +1,12 @@
+// GENERATOR ROZMÓW — publiczne API.
+// Każda rozmowa w grze (zawodnicy, sztab, prezes, agenci, dziennikarze) powstaje tu: osobowość z DNA i danych,
+// pamięć relacji, fakty z bieżącego stanu gry, rekurencyjna gramatyka z odmianą, drzewo dialogowe ze skutkami,
+// emocje sterujące mimiką 3D i intonacją głosu, strażnik unikalności.
+export * from "./typy";
+export { EMOCJE_INFO, infoEmocji } from "./emocje";
+export { losZ, losGry, type Los } from "./los";
+export { imieP, nazwiskoP, klubP, miastoMs, wMiescie, rozbierzKlub, zdrobnienie, ksywka, odmL } from "./odmiana";
+export { osobowoscZawodnika, osobowoscOsoby, rozmowcaZawodnik, rozmowcaPracownik, rozmowcaPrezes, rozmowcaLekarz, rozmowcaKierownik, rozmowcaAgent, rozmowcaWirtualny } from "./osobowosc";
+export { zbudujKontekst, type Kontekst } from "./kontekst";
+export { zapewnijPamiecRozmow, pamiecOsoby, zapamietaj, dodajEcho, swiezeEcha, szatnia, zmienSzatnie, sympatia, kolNr, type StanRozmow, type Echo } from "./pamiec";
+export { rozpocznijRozmowe, odpowiedzWRozmowie, przerwijRozmowe, tematyDostepne, ocenOdbior, WSZYSTKIE_TEMATY, type Sesja, type OpcjeRozmowy } from "./silnik";

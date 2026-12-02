@@ -5,6 +5,7 @@ import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { biografiaZawodnika, indeksMiejsc, wydarzeniaZycia, zapewnijBiografie, wydarzenieZawodnika, OPIS_ZYCIA } from "../../src/engine/generatorKarier";
 import { km, polozenieKlubu } from "../../src/engine/generatorKarier/miejsca";
+import { fikcyjnyKlub, uregulujKarieryFikcyjne } from "../../src/engine/generatorKarier/klubyKariery";
 import type { Zawodnik } from "../../src/engine/types";
 
 const arg = process.argv.slice(2);
@@ -34,6 +35,27 @@ for (const z of wszyscy) {
 }
 console.log("Mediana odległości dom–klub [km] wg szczebla: " + Object.entries(odl).map(([p, t]) => { t.sort((x, y) => x - y); return `${p}: ${Math.round(t[Math.floor(t.length / 2)])}`; }).join(" · "));
 
+// wcześniejsze kluby: ile fikcyjnych, jak daleko od obecnego klubu, różnica szczebla
+{
+  const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k]));
+  let fik = 0, wsz = 0; const d: Record<number, number[]> = {}; const dp: number[] = [];
+  for (const z of wszyscy) {
+    if (z.realny || !z.klubId) continue; const k = s.kluby[z.klubId]; const pk = polozenieKlubu(ix, k);
+    for (const w of z.kariera.filter((w) => w.do !== null)) {
+      wsz++; if (fikcyjnyKlub(s, w.klub)) { fik++; continue; }
+      const c = poNazwie.get(w.klub); const pc = polozenieKlubu(ix, c);
+      if (c && pc && pk) { (d[k.poziom] ??= []).push(km(pk, pc)); dp.push(c.poziom - k.poziom); }
+    }
+  }
+  const med = (t: number[]) => { t.sort((a, b) => a - b); return Math.round(t[Math.floor(t.length / 2)] ?? 0); };
+  console.log(`Wcześniejsze kluby: ${wsz}, fikcyjnych ${fik}; mediana odległości od obecnego klubu wg szczebla: ${Object.entries(d).map(([p, t]) => `${p}: ${med(t)} km`).join(" · ")}; śr. różnica szczebla ${(dp.reduce((a, b) => a + b, 0) / Math.max(1, dp.length)).toFixed(2)}`);
+  // migracja: wstrzyknij stary fikcyjny klub spoza regionu i sprawdź podmianę
+  const ofiary = wszyscy.filter((z) => !z.realny && z.kariera.length >= 2).slice(0, 50);
+  for (const z of ofiary) z.kariera[0].klub = "Piast Pcim";
+  const zm = uregulujKarieryFikcyjne(s);
+  console.log(`Migracja: podmieniono ${zm} wpisów (wstrzyknięto 50 × „Piast Pcim”; w Małopolsce część zostaje jako regionalna); przykład: ${ofiary[0]?.kariera.map((w) => w.klub).join(" → ")}`);
+  console.log(`Migracja ponownie (idempotencja): ${uregulujKarieryFikcyjne(s)}`);
+}
 // determinizm
 const zx = wszyscy.find((z) => !z.realny)!;
 const b1 = JSON.stringify(biografiaZawodnika(s, zx, ix)), b2 = JSON.stringify(biografiaZawodnika(s, zx, ix));

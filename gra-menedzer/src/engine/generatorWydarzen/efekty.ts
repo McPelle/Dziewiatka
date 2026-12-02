@@ -7,7 +7,7 @@ const ogr = (x: number, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const znak = (d: number) => (d > 0 ? `+${Math.round(d)}` : `${Math.round(d)}`);
 
 export function morale(z: Zawodnik | undefined, d: number): string {
-  if (!z || !d) return ""; z.morale = ogr(z.morale + d); return `morale ${z.nazwisko} ${znak(d)}`;
+  if (!z || !d) return ""; z.morale = ogr(z.morale + d); return `${z.nazwisko}: morale ${znak(d)}`;
 }
 export function moraleDruzyny(s: StanGry, d: number, poza: string[] = []): string {
   if (!d) return "";
@@ -15,7 +15,7 @@ export function moraleDruzyny(s: StanGry, d: number, poza: string[] = []): strin
   return `morale drużyny ${znak(d)}`;
 }
 export function relacja(z: Zawodnik | undefined, d: number): string {
-  if (!z || !d) return ""; z.relacja = ogr((z.relacja ?? 60) + d); return `zaufanie ${z.nazwisko} do trenera ${znak(d)}`;
+  if (!z || !d) return ""; z.relacja = ogr((z.relacja ?? 60) + d); return `${z.nazwisko}: zaufanie do trenera ${znak(d)}`;
 }
 export function zarzad(s: StanGry, d: number): string { if (!d) return ""; s.zarzad = ogr(s.zarzad + d); return `zaufanie zarządu ${znak(d)}`; }
 export function kibice(s: StanGry, d: number): string { if (!d) return ""; s.zaufanieKibicow = ogr((s.zaufanieKibicow ?? 60) + d); return `zaufanie kibiców ${znak(d)}`; }

@@ -66,7 +66,7 @@ def analizuj(sz, k, klatki, info, dt):
     if slizg_cm > 2.0 and not getattr(k, 'slizg_dozwolony', False): pr.append('ŚLIZG')
     if pen < -0.012: pr.append('PENETRACJA')
     if min(kolana) < -1.0: pr.append('PRZEPROST')
-    if skok > 50: pr.append('SKOK')
+    if skok > getattr(k, 'prog_skoku', 50): pr.append('SKOK')  # akcje eksplozywne (parady) mają wyższy próg
     if brak > 0.015: pr.append('ZASIĘG')
     m['problemy'] = pr
     # cechy do dopasowania ruchu

@@ -269,7 +269,7 @@ class Chod:
                 H = R['wymach'] * s.get('wymach', 1.0)
                 if ka is not None and kb is not None: H *= min(1.0, (kb['on'] - ka['off']) / 0.36) ** 1.5  # krótki wymach — niżej
                 wys = H * math.sin(math.pi * min(1.0, u ** 0.8))
-                if R['typ'] == 'chod': wys = H * math.sin(math.pi * u) ** 1.5
+                if R['typ'] == 'chod': wys = H * math.sin(math.pi * u) ** 0.8
             else:
                 kat, wys = 0.0, 0.0
             Dyaw = Q((Z, toe))

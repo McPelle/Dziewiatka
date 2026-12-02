@@ -21,13 +21,14 @@ export function gwara(t: string, os: Osobowosc, r: Los): string {
   const g = GWARY[os.gwara];
   let out = t;
   for (const [re, zam] of g.podmiany) if (czy(r, os.gwaraSila * 0.55)) out = out.replace(re, () => wez(r, zam));
-  if (czy(r, os.gwaraSila * 0.22) && !/^[(*„]/.test(out)) { const w = wez(r, g.wstep); if (w) out = w + out.charAt(0).toLowerCase() + out.slice(1); }
+  if (t.length > 30 && czy(r, os.gwaraSila * 0.12) && !/^[(*„]/.test(out)) { const w = wez(r, g.wstep); if (w) out = w + out.charAt(0).toLowerCase() + out.slice(1); }
   if (czy(r, os.gwaraSila * 0.15)) { const k = wez(r, g.koniec); if (k) out = out.replace(/[.!]$/, "") + k; }
   return out;
 }
 
 /** Osobiste wtrącenia (głos postaci) — z prawdopodobieństwem zależnym od gadatliwości. */
 export function wtracenia(t: string, os: Osobowosc, r: Los): string {
+  if (t.length < 40 || /^[^,.!?]{0,25}!/.test(t)) return t;
   if (!os.wtracenia.length || !czy(r, 0.12 + os.gadatliwosc * 0.25)) return t;
   const w = wez(r, os.wtracenia);
   if (t.toLowerCase().includes(w.toLowerCase())) return t;
@@ -41,7 +42,7 @@ export function wtracenia(t: string, os: Osobowosc, r: Los): string {
 export function zawahania(t: string, e: Emocja, os: Osobowosc, r: Los): string {
   const p = e === "niepewnosc" || e === "zawstydzenie" ? 0.6 : e === "smutek" || e === "rozczarowanie" ? 0.4 : e === "niepokoj" ? 0.3 : 0;
   if (!p || !czy(r, p)) return t;
-  const m = t.match(/^([^,.!?]{6,40}?)( |, )/);
+  const m = t.match(/^([^,.!?]{6,40}?),\s/) ?? t.match(/^((?:\S+\s){3}\S+)\s/);
   if (m && czy(r, 0.6)) return t.slice(0, m[1].length) + "…" + t.slice(m[1].length).replace(/^,/, "");
   const start = os.rejestr === "prosty" || os.rejestr === "potoczny" ? wez(r, ["No… ", "Eee… ", "Wie pan… ", "Bo… ", "Ja… "]) : wez(r, ["Cóż… ", "Hm… ", "No cóż… ", "Jak by to powiedzieć… "]);
   return start + t.charAt(0).toLowerCase() + t.slice(1);
@@ -76,4 +77,42 @@ export function intencjaZEmocji(e: Emocja): string {
   if (e === "niepewnosc" || e === "zaskoczenie") return "pytanie";
   if (e === "rozbawienie") return "zart";
   return "zgoda";
+}
+
+/** Łamana polszczyzna z zachowaniem sensu wypowiedzi: typowe błędy cudzoziemca (bezokolicznik, brak „się”, brak odmiany). */
+const BLEDY: [RegExp, string][] = [
+  [/(?<!\p{L})jestem(?!\p{L})/gu, "ja jest"], [/(?<!\p{L})chcę(?!\p{L})/gu, "ja chce"], [/(?<!\p{L})mogę(?!\p{L})/gu, "ja może"], [/(?<!\p{L})rozumiem(?!\p{L})/gu, "rozumie"],
+  [/(?<!\p{L})nie wiem(?!\p{L})/gu, "nie wie"], [/(?<!\p{L})wiem(?!\p{L})/gu, "ja wie"], [/(?<!\p{L})trenerze(?!\p{L})/gu, "trener"], [/(?<!\p{L})panie trener(?!\p{L})/gu, "trener"],
+  [/(?<!\p{L})się(?!\p{L})\s?/gu, ""], [/(?<!\p{L})będę(?!\p{L})/gu, "ja będzie"], [/(?<!\p{L})muszę(?!\p{L})/gu, "ja musi"], [/(?<!\p{L})zagram(?!\p{L})/gu, "ja grać"],
+  [/(?<!\p{L})dziękuję(?!\p{L})/gu, "dziękuje"], [/(?<!\p{L})myślę(?!\p{L})/gu, "ja myśli"], [/(?<!\p{L})grać(?!\p{L})/gu, "grać"], [/(?<!\p{L})mnie(?!\p{L})/gu, "ja"],
+  [/(?<!\p{L})mi(?!\p{L})/gu, "dla mnie"], [/(?<!\p{L})pan(?!\p{L})/gu, "ty"], [/(?<!\p{L})pani(?!\p{L})/gu, "ty"], [/ą(?!\p{L})/gu, "a"],
+];
+export function polamPolski(t: string, poziomPl: number, r: Los): string {
+  let out = t.replace(/\[[^\]]*\]/g, "");
+  const p = 0.85 - (poziomPl - 25) / 60;
+  for (const [re, z] of BLEDY) if (czy(r, p)) out = out.replace(re, z);
+  return out.replace(/\s+/g, " ").replace(/\s+([,.!?…])/g, "$1").trim();
+}
+
+/** Zwroty do trenerki: „mówił pan” → „mówiła pani”, „panu” → „pani”, „pana” → „pani”. */
+export function naPania(t: string): string {
+  return t
+    .replace(/(\p{L}+)ł(?=\s+pan(?!\p{L}))/gu, "$1ła")
+    .replace(/((?<!\p{L})[Pp]an\s+)(\p{L}+)ł(?!\p{L})/gu, "$1$2ła")
+    .replace(/(?<!\p{L})Pański(?!\p{L})/gu, "Pani").replace(/(?<!\p{L})pański(?!\p{L})/gu, "pani")
+    .replace(/(?<!\p{L})([Pp])anem(?!\p{L})/gu, "$1anią").replace(/(?<!\p{L})([Pp])an(u|a)?(?!\p{L})/gu, "$1ani")
+    .replace(/(?<!\p{L})([Pp])anie trenerze(?!\p{L})/gu, "$1ani trener");
+}
+
+/** Pierwsza osoba w rodzaju żeńskim: „przyszedłem” → „przyszłam”, „chciałem” → „chciałam”, „jestem gotowy” → „jestem gotowa”. */
+export function naKobiete(t: string): string {
+  return t
+    .replace(/(\p{L}*)szedłem(?!\p{L})/gu, "$1szłam").replace(/(\p{L}*)ziąłem(?!\p{L})/gu, "$1zięłam").replace(/(\p{L}*)niosłem(?!\p{L})/gu, "$1niosłam")
+    .replace(/(\p{L}+)łem(?!\p{L})/gu, "$1łam").replace(/(\p{L}+)łbym(?!\p{L})/gu, "$1łabym")
+    .replace(/((?:jestem|byłam|będę|czuję się)\s+)(\p{L}+)y(?!\p{L})/gu, "$1$2a")
+    .replace(/(?<!\p{L})sam(?=\s+(?:nie|muszę|wiem|to))/gu, "sama");
+}
+/** Biernik „pana” → „panią” po typowych czasownikach (dla trenerki). */
+export function biernikPani(t: string): string {
+  return t.replace(/(?<!\p{L})((?:złapię|zapytam|przepraszam|proszę|trzymam|zapraszam|szanuję|popieram|cenię|rozumiem|wołam|złapać|zapytać)\s+)pana(?!\p{L})/gu, "$1panią");
 }

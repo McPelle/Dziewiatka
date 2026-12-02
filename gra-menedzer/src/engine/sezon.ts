@@ -37,7 +37,7 @@ import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { autoSklad, raportAsystenta, skladZPlanu, dostepny, FORMACJE, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { pogodaMeczu, pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { rozwinAtrybuty } from "./atrybuty";
-import { synchronizujUrazy } from "./urazy";
+import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
 import { bonusRegeneracji, kosztSztabuNaKolejke, modRozwoj, modRozwojBR, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { obsadaMiedzynarodowa, obsadaMeczu } from "../data/sedziowie";
@@ -1467,6 +1467,12 @@ function tydzien(s: StanGry) {
     }
     // trening: rozwój ku potencjałowi; fokus klubowy + intensywność działają na Twoją kadrę.
     // Twoja kadra: część tygodnia mogła już zostać wytrenowana dzień po dniu (kalendarz) — tu dokładamy resztę.
+    // Urazy treningowe klubów AI (klub gracza ma własne — kontuzjaTreningowa / plan dnia): UEFA ECIS — ok. 40% urazów
+    // powstaje na treningu; szansa rośnie z liczbą zajęć w tygodniu, podatnością i wiekiem. Typ i długość — engine/urazy.ts.
+    if (!moj && z.klubId && z.kontuzja === 0 && szansa(KALIBRACJA.urazy.treningAINaSesje * freq * (z.podatnosc ?? 1) * (z.wiek >= 30 ? 1.3 : 1))) {
+      const ur = losujUraz(s, z, { lekki: szansa(0.75), murawa: s.kluby[z.klubId]?.murawa });
+      nadajUraz(s, z, ur.typ, ur.dni, ur.ciezki); z.urazy = (z.urazy ?? 0) + 1;
+    }
     const frac = moj ? Math.max(0, 1 - (s.treningiDni ?? 0) / 3) : 1;
     if (frac > 0) rozwojTreningowy(s, z, frac, { moj, wSkladzie, graWRezerwach, freq, aMoj, maWeterana }, (m) => wiadomosc(s, m));
   }
@@ -1748,7 +1754,7 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
   c: { moj: boolean; wSkladzie: boolean; graWRezerwach: boolean; freq: number; aMoj: number; maWeterana: boolean }, msg: (t: string) => void) {
   let bazaDelta = 0;
   if (z.umiej < z.potencjal) {
-    let mn = (z.wiek <= 20 ? 0.18 : z.wiek <= 24 ? 0.1 : 0.04) * (c.graWRezerwach ? 1.4 : 1) * treningMn(c.freq) * KALIBRACJA.rozwojTreningowy; // kalibracja: realne tempo rozwoju (engine/kalibracja.ts)
+    let mn = (z.wiek <= 20 ? 0.18 : z.wiek <= 24 ? 0.1 : 0.04) * (c.graWRezerwach ? 1.4 : 1) * treningMn(c.freq) * KALIBRACJA.rozwojTreningowy * (z.wiek <= 20 ? KALIBRACJA.rozwojWiek.do20 : z.wiek <= 24 ? KALIBRACJA.rozwojWiek.do24 : 1); // kalibracja: realne tempo rozwoju (engine/kalibracja.ts)
     if (c.moj) {
       mn *= mnoznikFokus(s, z); // fokus (ogólny/gra/umiejętność/młodzież) + intensywność
       if (z.wiek <= 21) mn *= 1.3 + c.aMoj * 0.5; // akademia przyspiesza juniorów
@@ -2644,7 +2650,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (z.wiek >= (z.poz === "BR" ? 32 : 30)) {
         const profMn = z.cechy?.includes("profesjonalista") ? 0.6 : 1; // dba o formę — wolniej słabnie z wiekiem
         const brMn = z.poz === "BR" ? 0.55 : 1; // #138 bramkarze starzeją się wolniej (doświadczenie, ustawianie się)
-        rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? 4 : 2) * profMn * brMn); // spadek wiekowy — przez atrybuty
+        rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * profMn * brMn); // spadek wiekowy — przez atrybuty
       }
       if (konczyKariere(z, k.poziom)) {
         const meczeK = (z.kariera || []).reduce((a, w) => a + (w.mecze || 0), 0);
@@ -2729,7 +2735,7 @@ function nowySezonWlasciwy(s: StanGry) {
       const z = s.zawodnicy[id]; if (!z || z.klubId || odkr.has(id)) continue;
       naliczSezonDoKariery(z);
       z.wiek++; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.mecze = 0; z.meczeJesien = 0; z.meczeRezerwy = 0; z.kartki = 0; z.forma = 0;
-      if (z.wiek >= (z.poz === "BR" ? 32 : 30)) rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? 4 : 2) * (z.poz === "BR" ? 0.55 : 1));
+      if (z.wiek >= (z.poz === "BR" ? 32 : 30)) rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * (z.poz === "BR" ? 0.55 : 1));
       if (!z.test && !chron.has(id) && konczyKariere(z, mojP)) koniec.add(id);
     }
     if (koniec.size) { s.wolni = s.wolni.filter((x) => !koniec.has(x)); if (s.testRynek) s.testRynek = s.testRynek.filter((x) => !koniec.has(x)); for (const id of koniec) delete s.zawodnicy[id]; } }

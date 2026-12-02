@@ -9,7 +9,7 @@ import type { Szablon } from "../typy";
 
 export const plotkaTransferowa: Szablon = {
   id: "plotkaTransferowa", kategoria: "plotki", ikona: "👀", cooldownDni: 45, ciezar: 9,
-  waga: (c) => (c.poziom === 1 ? 0.5 : 1) * (c.okres || oknoOtwarte(c.s) ? 1.6 : 0.8),
+  waga: (c) => (c.poziom === 1 ? 0.5 : c.szczebel === "amatorski" ? 0.6 : 0.85) * (c.okres || oknoOtwarte(c.s) ? 1.6 : 0.8),
   obsada: (c, r) => {
     const top = [...c.kadra].filter((z) => !z.macierzysty && z.wiek <= 31).sort((a, b) => b.umiej + (b.gole * 2) - a.umiej - a.gole * 2).slice(0, 4);
     const z = r.wybierz(top); if (!z) return null;

@@ -53,11 +53,12 @@ export function media(szczebel: Szczebel, r: Rng): string {
 }
 
 // ——— Działacze wg szczebla i modelu własności ———
-export function prezes(k: Klub, szczebel: Szczebel): string {
-  if (k.wlasciciel === "inwestor") return "właściciel klubu";
-  if (k.wlasciciel === "samorzad") return szczebel === "amatorski" ? "wójt (klub gminny)" : "prezydent miasta (klub miejski)";
-  if (k.wlasciciel === "stowarzyszenie") return "prezes stowarzyszenia";
-  return szczebel === "zawodowy" ? "prezes spółki" : szczebel === "polzawodowy" ? "prezes zarządu" : "prezes klubu";
+/** Najważniejszy działacz klubu: przypadek „m” (mianownik), „d” (dopełniacz/biernik), „n” (narzędnik), „c” (celownik). */
+export function prezes(k: Klub, szczebel: Szczebel, p: "m" | "d" | "n" | "c" = "m"): string {
+  const glowa = k.wlasciciel === "inwestor" ? "właściciel" : "prezes";
+  const reszta = k.wlasciciel === "inwestor" ? "klubu" : k.wlasciciel === "samorzad" ? (szczebel === "amatorski" ? "klubu gminnego" : "klubu miejskiego") : k.wlasciciel === "stowarzyszenie" ? "stowarzyszenia" : szczebel === "zawodowy" ? "spółki" : szczebel === "polzawodowy" ? "zarządu" : "klubu";
+  const odm = glowa === "prezes" ? { m: "prezes", d: "prezesa", n: "prezesem", c: "prezesowi" } : { m: "właściciel", d: "właściciela", n: "właścicielem", c: "właścicielowi" };
+  return `${odm[p]} ${reszta}`;
 }
 
 // ——— Transparenty protestu (kompozycyjne; bez wulgaryzmów, polityki i adresów do osób prywatnych) ———

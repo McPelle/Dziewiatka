@@ -3,6 +3,9 @@
 // generator liczb z ziarna (mulberry32 jak w engine/dna.ts), więc ten sam klucz stadionu = ten sam dźwięk.
 import { haszDna } from "../../engine/dna";
 
+/** Praca dzielona na kawałki (generator): silnik na żywo liczy ją po kilka ms na klatkę, tester — od razu do końca. */
+export type Praca<T> = Generator<void, T, void>;
+export function wykonaj<T>(g: Praca<T>): T { let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 export interface Stereo { l: Float32Array; r: Float32Array; sr: number }
 export const nowyStereo = (sek: number, sr: number): Stereo => { const n = Math.max(1, Math.ceil(sek * sr)); return { l: new Float32Array(n), r: new Float32Array(n), sr }; };
 export const dlugosc = (s: Stereo) => s.l.length / s.sr;
@@ -60,7 +63,7 @@ export class Rez {
   private a1: number; private a2: number; private y1 = 0; private y2 = 0; g: number;
   constructor(sr: number, f: number, t60: number, amp = 1) {
     const r = Math.exp(-6.9078 / (Math.max(0.002, t60) * sr)), w = (2 * Math.PI * Math.min(f, sr * 0.45)) / sr;
-    this.a1 = 2 * r * Math.cos(w); this.a2 = -r * r; this.g = amp * (1 - r) * 2;
+    this.a1 = 2 * r * Math.cos(w); this.a2 = -r * r; this.g = amp * (1 - r) * 2 * Math.sin(w); // wzmocnienie w rezonansie ≈ amp
   }
   p(x: number): number { const y = this.a1 * this.y1 + this.a2 * this.y2 + this.g * x; this.y2 = this.y1; this.y1 = y; return y; }
 }
@@ -96,19 +99,30 @@ export class Dryf {
   p(): number { this.t += this.krok; if (this.t >= 1) { this.t -= 1; this.a = this.b; this.b = this.los.z(); } const u = this.t * this.t * (3 - 2 * this.t); return this.a + (this.b - this.a) * u; }
 }
 
-/** Źródło głośni (impuls Rosenberga, pochodna przepływu): jitter, shimmer, przydech. Wysokość ustawiana na bieżąco. */
+/** Źródło głośni (impuls Rosenberga, pochodna przepływu): jitter, shimmer, przydech. Wysokość ustawiana na bieżąco.
+ *  Kształt okresu z tablicy (512 punktów, interpolacja) — dziesiątki źródeł tłumu liczą się w czasie rzeczywistym. */
+const TABLICE = new Map<string, { d: Float32Array; f: Float32Array }>();
+function tablicaGlosni(oq: number, zam: number) {
+  const k = `${oq.toFixed(2)}|${zam.toFixed(2)}`; let t = TABLICE.get(k); if (t) return t;
+  const N = 512, d = new Float32Array(N + 1), f = new Float32Array(N + 1), op = oq * (1 - zam), cl = oq * zam;
+  const flow = (ph: number) => (ph < op ? 0.5 * (1 - Math.cos((Math.PI * ph) / op)) : ph < op + cl ? Math.cos((Math.PI / 2) * ((ph - op) / cl)) : 0);
+  // pochodna przepływu znormalizowana tak, by najostrzejsze zamknięcie ≈ −1
+  for (let i = 0; i <= N; i++) { const ph = i / N; f[i] = flow(ph); d[i] = ((flow(Math.min(1, ph + 0.5 / N)) - flow(Math.max(0, ph - 0.5 / N))) * N) * ((2 * cl) / Math.PI); }
+  t = { d, f }; TABLICE.set(k, t); return t;
+}
 export class Glosnia {
   f0 = 120; oq = 0.6; zam = 0.34; jitter = 0.012; shimmer = 0.06; przydech = 0.08;
-  private faza = 0; private fOkres = 120; private ampOkres = 1; private prev = 0;
+  private faza = 0; private fOkres = 120; private ampOkres = 1; private tab: { d: Float32Array; f: Float32Array } | null = null; private klucz = "";
   constructor(private sr: number, private los: Los) { this.faza = los.f(); }
   p(): number {
     this.faza += this.fOkres / this.sr;
-    if (this.faza >= 1) { this.faza -= Math.floor(this.faza); this.fOkres = this.f0 * (1 + this.jitter * this.los.g()); this.ampOkres = 1 + this.shimmer * this.los.g(); }
-    const op = this.oq * (1 - this.zam), cl = this.oq * this.zam, ph = this.faza;
-    const flow = ph < op ? 0.5 * (1 - Math.cos((Math.PI * ph) / op)) : ph < op + cl ? Math.cos((Math.PI / 2) * ((ph - op) / cl)) : 0;
-    const d = flow - this.prev; this.prev = flow;
-    const norm = (2 * cl) / Math.PI / Math.max(1e-4, this.fOkres / this.sr);
-    return d * norm * this.ampOkres + this.los.z() * this.przydech * (0.25 + flow);
+    if (this.faza >= 1 || !this.tab) {
+      this.faza -= Math.floor(this.faza); this.fOkres = this.f0 * (1 + this.jitter * this.los.g()); this.ampOkres = 1 + this.shimmer * this.los.g();
+      const k = `${this.oq}|${this.zam}`; if (k !== this.klucz) { this.klucz = k; this.tab = tablicaGlosni(this.oq, this.zam); }
+    }
+    const x = this.faza * 512, i = x | 0, u = x - i, t = this.tab!;
+    const d = t.d[i] + (t.d[i + 1] - t.d[i]) * u;
+    return d * this.ampOkres + (this.przydech > 0 ? (this.los.f() * 2 - 1) * this.przydech * (0.25 + t.f[i]) : 0);
   }
 }
 

@@ -19,16 +19,25 @@ export function nazwisko(z: Zawodnik | undefined): Formy {
 }
 
 /** Krótka nazwa drużyny, jak mówi się na trybunach: „Wisła”, „Olimpia”; skróty i nazwy nieodmienne — pełne. */
-export function krotkaNazwa(nazwa: string): string {
-  const sl = nazwa.split(" ");
-  if (sl.length > 1 && dopKlubu(sl[0]) !== sl[0]) return sl[0];
-  return nazwa;
+export function krotkaNazwa(nazwa: string, rywal?: string): string {
+  const pelne = nazwa.split(" ");
+  let k = 0; while (k < pelne.length - 1 && /^[A-ZŁŚŻ0-9.\-]{2,}$/.test(pelne[k])) k++; // skróty: LKS, GLKS, MKS…
+  const sl = pelne.slice(k);
+  const bez = sl.join(" ");
+  if (dopKlubu(sl[0]) === sl[0]) return nazwa; // „LKS Wińsko”, „GKS Katowice” — zostaje pełna nazwa
+  if (sl.length > 1 && (!rywal || krotkaNazwa(rywal) !== sl[0])) return sl[0];
+  return bez; // dwie „Pogonie” w meczu — „Pogoń Limanowa” kontra „Pogoń Sokolniki”
+}
+/** Krótka nazwa drużyny w danym meczu (rozróżnia imienników). */
+export function krotka(s: StanGry, m: MeczLive, klubId: string): string {
+  const inny = klubId === m.dom.klubId ? m.gosc.klubId : m.dom.klubId;
+  return krotkaNazwa(s.kluby[klubId].nazwa, s.kluby[inny]?.nazwa);
 }
 
 /** Odniesienie do drużyny — losowo: krótka nazwa, „gospodarze/goście”, „nasi” (media klubowe), przydomek. */
 export function druzyna(s: StanGry, m: MeczLive, ek: Ekipa, klubId: string, los: () => number): Formy {
   const k = s.kluby[klubId];
-  const kr = krotkaNazwa(k.nazwa);
+  const kr = krotka(s, m, klubId);
   const dom = m.dom.klubId === klubId;
   const r = los();
   if (ek.nasz && ek.nasz === klubId && r < 0.55) return { M: "nasi", D: "naszych", N: "naszymi" };
@@ -39,7 +48,7 @@ export function druzyna(s: StanGry, m: MeczLive, ek: Ekipa, klubId: string, los:
 
 /** Wynik z perspektywy gospodarza („2:1”) i pełny („Wisła 2:1 Lech”). */
 export const wynik = (m: MeczLive) => `${m.gd}:${m.gg}`;
-export const wynikPelny = (s: StanGry, m: MeczLive) => `${krotkaNazwa(s.kluby[m.dom.klubId].nazwa)} ${m.gd}:${m.gg} ${krotkaNazwa(s.kluby[m.gosc.klubId].nazwa)}`;
+export const wynikPelny = (s: StanGry, m: MeczLive) => `${krotka(s, m, m.dom.klubId)} ${m.gd}:${m.gg} ${krotka(s, m, m.gosc.klubId)}`;
 
 /** Liczba z odstępami tysięcy (12 345). */
 export function liczbaPl(n: number): string {
@@ -77,7 +86,7 @@ export interface Fakt { id: string; tekst: string; waga: number }
 export function fakty(s: StanGry, m: MeczLive): Fakt[] {
   const out: Fakt[] = [];
   for (const zesp of [m.dom, m.gosc]) {
-    const k = s.kluby[zesp.klubId]; const kr = krotkaNazwa(k.nazwa); const krD = dopKlubu(kr);
+    const k = s.kluby[zesp.klubId]; const kr = krotka(s, m, k.id); const krD = dopKlubu(kr);
     const xi = zesp.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
     if (k.seria && Math.abs(k.seria) >= 2) out.push({ id: `seria:${k.id}`, waga: 3, tekst: k.seria > 0 ? `${kr} — ${k.seria} ${lp(k.seria, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu przed tym meczem.` : `${kr} — ${-k.seria} ${lp(-k.seria, "porażka", "porażki", "porażek")} z rzędu przed tym meczem. Czas przełamać złą passę.` });
     const t = wTabeli(s, k.id);
@@ -87,7 +96,7 @@ export function fakty(s: StanGry, m: MeczLive): Fakt[] {
     const mlody = [...xi].sort((a, b) => a.wiek - b.wiek)[0];
     if (mlody && mlody.wiek <= 19) out.push({ id: `mlody:${mlody.id}`, waga: 2, tekst: `Najmłodszy w składzie ${krD}: ${mlody.nazwisko}, ${mlody.wiek} ${lp(mlody.wiek, "rok", "lata", "lat")}.` });
     const stary = [...xi].sort((a, b) => b.wiek - a.wiek)[0];
-    if (stary && stary.wiek >= 34) out.push({ id: `stary:${stary.id}`, waga: 2, tekst: `Weteran w składzie ${krD}: ${stary.nazwisko} ma ${stary.wiek} lat, a wciąż gra pełne mecze.` });
+    if (stary && stary.wiek >= 34) out.push({ id: `stary:${stary.id}`, waga: 2, tekst: `Weteran w składzie ${krD}: ${stary.nazwisko} ma ${stary.wiek} ${lp(stary.wiek, "rok", "lata", "lat")}, a wciąż gra pełne mecze.` });
     const wych = xi.filter((z) => z.wychowanek === k.nazwa || z.wychowanek === k.id);
     if (wych.length >= 2) out.push({ id: `wych:${k.id}`, waga: 2, tekst: `W wyjściowym składzie ${krD} aż ${wych.length} ${lp(wych.length, "wychowanek", "wychowanków", "wychowanków")} klubu.` });
     const repr = xi.find((z) => z.reprezentant);

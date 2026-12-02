@@ -13,6 +13,8 @@ export class Losownik {
     this.uzyteMecz = new Set(t.uzyte);
     this.ostatnie = new Set(pamiec?.ostatnie ?? []);
   }
+  /** Filtr wariantów (np. odrzuca szablony z dopełniaczem nazwiska, którego nie umiemy odmienić). */
+  filtr?: (wariant: string) => boolean;
   los(): number { return this.r(); }
   szansa(p: number): boolean { return this.r() < p; }
   int(a: number, b: number): number { return a + Math.floor(this.r() * (b - a + 1)); }
@@ -25,9 +27,12 @@ export class Losownik {
     if (!pula.length) return "";
     const idx = pula.map((_, i) => i);
     const k = (i: number) => `${klucz}#${haszDna(pula[i]) % 100000}`;
-    let kand = idx.filter((i) => !this.uzyteMecz.has(k(i)) && !this.ostatnie.has(k(i)));
-    if (!kand.length) kand = idx.filter((i) => !this.uzyteMecz.has(k(i)));
-    if (!kand.length) kand = idx;
+    const f = this.filtr;
+    const dobre = f ? idx.filter((i) => f(pula[i])) : idx;
+    const baza = dobre.length ? dobre : idx;
+    let kand = baza.filter((i) => !this.uzyteMecz.has(k(i)) && !this.ostatnie.has(k(i)));
+    if (!kand.length) kand = baza.filter((i) => !this.uzyteMecz.has(k(i)));
+    if (!kand.length) kand = baza;
     const i = kand[Math.floor(this.r() * kand.length)];
     this.zapamietaj(k(i));
     return pula[i];
