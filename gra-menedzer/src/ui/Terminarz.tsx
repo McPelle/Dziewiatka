@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import { mojaLiga } from "../engine/sezon";
 import type { StanGry, Wynik } from "../engine/types";
 import { Herb } from "./Herb";
+import { daneKs } from "../data/sedziowie";
 import { K, KOLOR_POZ, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { dec, zl } from "./format";
@@ -110,6 +111,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
       {w.sedzia && (
         <View style={{ marginTop: 6 }}>
           <Text style={[st.maly, { textAlign: "center" }]}>🧑‍⚖️ Sędzia: {w.sedzia.glowny}{w.sedzia.fifa ? " 🌐FIFA" : ""} ({w.sedzia.styl})</Text>
+          {(() => { const [i0, ...r] = w.sedzia!.glowny.split(" "); const d = daneKs(i0, r.join(" ")); return d ? <Text style={[st.maly, { textAlign: "center", color: K.szary }]}>{[d.zpn, d.miasto, d.kat?.toLowerCase(), d.fifa].filter(Boolean).join(" · ")}</Text> : null; })()}
           {w.sedzia.klasa && <Text style={[st.maly, { textAlign: "center", color: w.sedzia.real ? K.zielony : K.szary }]}>{w.sedzia.klasa}</Text>}
           {w.sedzia.asystenci.length > 0 && <Text style={[st.maly, { textAlign: "center" }]}>Asystenci: {w.sedzia.asystenci.join(", ")}</Text>}
           {w.sedzia.techniczny && <Text style={[st.maly, { textAlign: "center" }]}>Techniczny (4.): {w.sedzia.techniczny}</Text>}
