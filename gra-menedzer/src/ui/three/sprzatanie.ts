@@ -15,6 +15,7 @@ function zwolnijMaterial(m: THREE.Material, tex: Set<THREE.Texture>) {
 export function zwolnijScene(scena: THREE.Object3D) {
   const tex = new Set<THREE.Texture>(), mat = new Set<THREE.Material>(), geo = new Set<THREE.BufferGeometry>();
   scena.traverse((o) => {
+    const tw = o.userData?.twarz as { zwolnij?: () => void } | undefined; if (tw?.zwolnij) { try { tw.zwolnij(); } catch { /* */ } o.userData.twarz = undefined; }
     const m = o as THREE.Mesh;
     if (m.geometry) geo.add(m.geometry);
     const mm = m.material as THREE.Material | THREE.Material[] | undefined;

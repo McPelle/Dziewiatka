@@ -2,9 +2,10 @@
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
 import * as THREE from "three";
 import { animujModel, stworzModel, type Rig } from "./pilkarzModel";
+import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
 
 export interface Twarz3D { usta: THREE.Mesh; brwi: [THREE.Mesh, THREE.Mesh]; oczy: [THREE.Mesh, THREE.Mesh]; glowa: THREE.Object3D }
-export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze" | "mowi" | "sluchaSiedzi" | "siedziSmutny" | "siedziRadosc" | "rekeSkrzyz" | "przyStole" | "mowiPrzyStole" | "podpis" | "trzymaSzal" | "siedziRekeSkrzyz"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig; kierParady?: number }
+export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze" | "mowi" | "sluchaSiedzi" | "siedziSmutny" | "siedziRadosc" | "rekeSkrzyz" | "przyStole" | "mowiPrzyStole" | "podpis" | "trzymaSzal" | "siedziRekeSkrzyz"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig; kierParady?: number; /** twarz modelu (morfy, mimika) */ twarzM?: TwarzModelu | null; emocjaT?: string }
 const SKORA = [0xf1c9a5, 0xe8b48c, 0xd29b74, 0xb07a52, 0x7a4e30, 0x4e3220];
 const WLOSY = [0x2b1d12, 0x4a3020, 0x8a6a3a, 0xc9a35a, 0x111111, 0x6b4a2a];
 
@@ -18,7 +19,7 @@ function teksturaNumeru(nr: number, kolor: string, tlo: string, nazwisko?: strin
 }
 const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; };
 
-export function stworzPostac(o: { dna?: number; rola?: import("../../engine/dna").RolaOsoby; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string }): Postac {
+export function stworzPostac(o: { twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dna?: number; rola?: import("../../engine/dna").RolaOsoby; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string }): Postac {
   if (o.model) {
     const md = stworzModel({ ...o, skora: o.skora, wlosy: o.siwy ? "#a7a7a2" : o.wlosy });
     if (md) {
@@ -28,7 +29,11 @@ export function stworzPostac(o: { dna?: number; rola?: import("../../engine/dna"
       const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
       cien.rotation.x = -Math.PI / 2; cien.position.y = 0.015; md.g.add(cien);
       const uda: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], lydki: [THREE.Object3D, THREE.Object3D] = [atrapa(), atrapa()], ramiona: [THREE.Object3D, THREE.Object3D] = [bark(-0.22), bark(0.22)];
-      return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig };
+      // twarz z DNA osoby (ta sama co na portrecie): morfy kształtu, karnacja, włosy, mimika i mruganie
+      let twarzM: TwarzModelu | null = null;
+      if (!o.bezTwarzy) { try { twarzM = ustawTwarz(md.g, o.twarzOs ?? { dna: o.dna, seed: o.osoba ?? `seed:${o.seed}`, rola: o.rola }); } catch { twarzM = null; } }
+      if (twarzM) md.g.userData.twarz = twarzM;
+      return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }
   const g = new THREE.Group();
@@ -182,13 +187,13 @@ import { domyslneCechy, SKORY, WLOSY as WLOSY_2D } from "../Twarz";
 import type { Zawodnik } from "../../engine/types";
 import { dnaOsoby } from "../../engine/dna";
 /** Kolor skóry i włosów 3D zgodny z portretem zawodnika w grze (karnacja wg kraju). */
-export function wyglad3D(z?: Zawodnik): { dna?: number; rola?: "zawodnik" | "bramkarz"; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
+export function wyglad3D(z?: Zawodnik): { twarzOs?: OsobaTwarzy; dna?: number; rola?: "zawodnik" | "bramkarz"; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
   if (!z) return {};
   const c = z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj);
   let h = 0; for (const ch of z.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const lysy = c.stylWlosow === 3 || (z.wiek >= 33 && h % 5 === 0); // z wiekiem łysienie i siwizna
   const ix = (x: number | undefined, n: number) => Math.abs(Math.floor(x || 0)) % n; // stare zapisy: ujemne/ułamkowe
-  return { dna: dnaOsoby("zawodnik", z.id, z.dna), rola: z.poz === "BR" ? "bramkarz" : "zawodnik", osoba: z.id, skora: SKORY[ix(c.skora, SKORY.length)], wlosy: WLOSY_2D[ix(c.wlosy, WLOSY_2D.length)], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
+  return { twarzOs: { dna: dnaOsoby("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", cechy: z.twarz }, dna: dnaOsoby("zawodnik", z.id, z.dna), rola: z.poz === "BR" ? "bramkarz" : "zawodnik", osoba: z.id, skora: SKORY[ix(c.skora, SKORY.length)], wlosy: WLOSY_2D[ix(c.wlosy, WLOSY_2D.length)], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
 }
 
 /** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.
@@ -244,3 +249,9 @@ export function gestZgiety(p: Postac, reka: 0 | 1, ramie: [number, number, numbe
 }
 /** Pochylenie tułowia na tę klatkę (zmęczenie: ręce na kolanach, poprawianie getrów). */
 export function pochyl(p: Postac, kat: number) { if (p.rig) p.rig.pochylenie = kat; else p.tulow.rotation.x = kat; }
+
+/** Mimika postaci (model z twarzą): nazwa z EMOCJE (gol, radosc, kartka, krzyk, porazka, zmeczenie, zdziwienie, skupienie, bol, neutralna).
+ *  Bez ponownego ustawiania tej samej emocji co klatkę. */
+export function emocja(p: Postac, nazwa: keyof typeof EMOCJE | string, czas = 0.3) {
+  if (!p.twarzM || p.emocjaT === nazwa) return; p.emocjaT = nazwa; p.twarzM.ustawEmocje(EMOCJE[nazwa] ?? {}, czas);
+}
