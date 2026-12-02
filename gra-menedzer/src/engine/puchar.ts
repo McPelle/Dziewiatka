@@ -584,6 +584,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
   }
   if (pole.length < 2) return false;
   p.grano = s.sezon * 100 + s.kolejka;
+  const rundaPrzed = p.rundaAI ?? 0; // numer rundy przed jej rozegraniem (etap I / etap II pucharu ZPN)
   const nazwy = p.fazaGry === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
   // SIL-046: finał wyznacza liczba drużyn (2), nie numer rundy — przy większym polu rundy trwają aż zostanie jeden zwycięzca
   const fin = pole.length === 2;
@@ -592,7 +593,12 @@ export function rundaPucharuAI(s: StanGry): boolean {
   for (let i = 0; i + 1 < lista.length; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
-  if (zw.length === 1) {
+  const etapII = p.fazaGry !== "regionalny" || rundaPrzed >= ileWstepnych(s, p);
+  if (zw.length === 1 && !etapII) { // koniec etapu I (podokręg/strefa) — zwycięzca podokręgu idzie dalej, to jeszcze nie zdobywca pucharu ZPN
+    const z = zw[0]; const f = pary[0] ? (pary[0].dom === z ? pary[0].gosc : pary[0].dom) : undefined;
+    const t = trofeumPucharu(s, "podokreg", z, f);
+    wiadomosc(s, `🏆 ${t?.nazwa ?? pucharRegion(s).nom}: zwycięzcą etapu podokręgu ${s.kluby[z]?.nazwa}${pary[0] ? ` (finał ${pary[0].wynik})` : ""} — gra dalej w etapie wojewódzkim.`);
+  } else if (zw.length === 1) {
     const z = zw[0]; p.zdobywcaAI = z;
     if (p.fazaGry === "regionalny") p.zdobywcaRegion = z; else p.zdobywcaGlowny = z;
     { const f = pary[0] ? (pary[0].dom === z ? pary[0].gosc : pary[0].dom) : undefined; trofeumPucharu(s, p.fazaGry === "regionalny" ? "region" : "glowny", z, f); }

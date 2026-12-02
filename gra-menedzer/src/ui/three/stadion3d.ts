@@ -301,7 +301,7 @@ diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włos�
   m.customProgramCacheKey = () => "kibic-atlas";
   _matKib = m; return m;
 }
-export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy;
+export interface Stadion3D { grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy; goscieDiag?: string[];
   /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number) => void;
   /** fala meksykańska (0 = brak, 1 = pełna), latarki telefonów, wychodzenie kibiców (ułamek, który wyszedł) */ fala?: (sila: number) => void; latarki?: (wl: boolean) => void; kibiceWychodza?: (ulamek: number) => void }
 
@@ -437,6 +437,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   // ——— kibice (instancje; osobno dla każdej trybuny, by chować je razem z trybuną przy kamerze „na trybunie") ———
   // każdy kibic: próg wstawania (różne reakcje), czy ma szalik; młyn (trybuna za bramką gospodarzy) stoi i skacze cały mecz
   const limity: { n: number }[] = [];
+  const goscieDiag: string[] = []; // diagnostyka: ilu kibiców gości w sektorach (tryb deweloperski)
   const grupyKibicow: { im: THREE.InstancedMesh; baza: Float32Array; prog: Float32Array; mlyn: boolean; szal?: THREE.InstancedMesh; szalIdx?: Int32Array; yaw: Float32Array }[] = [];
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
@@ -504,6 +505,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
       }
       gK.setAttribute("aGosc", new THREE.InstancedBufferAttribute(aGosc, 1));
+      if (o.goscie) goscieDiag.push(`${z.klucz}:${aGosc.reduce((a, b) => a + b, 0)}/${n}`);
       const ileSz = Math.round(n * (mlyn ? 0.7 : 0.35)); const szalIdx = new Int32Array(ileSz);
       for (let i = 0; i < ileSz; i++) szalIdx[i] = Math.floor(r() * n);
       let szal: THREE.InstancedMesh | undefined;
@@ -664,7 +666,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   const latarki = (wl: boolean) => { U_KIB.uLatarki.value = wl ? 1 : 0; };
   const kibiceWychodza = (ulamek: number) => { const f = Math.max(0, Math.min(0.95, ulamek)); grupyKibicow.forEach((g, i) => { if (limity[i]) limity[i].n = Math.round((g.baza.length / 3) * (1 - f)); }); };
   fala(0); latarki(false);
-  return { grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza };
+  return { grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag };
 }
 
 /** Prosty robotnik budowlany (kask, kamizelka). */

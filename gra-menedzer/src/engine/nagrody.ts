@@ -7,7 +7,7 @@ import { NAGRODY_IND_CENTRALNE, PREMIE_PP_CENTRALNY, TROFEA_CENTRALNE, type KodN
 import { nagrodyZpnKod, type NagrodaLigiZpn, type NagrodyZpn, type SzczebelReg } from "../data/nagrodyZpn";
 import { dateKolejki, kalendarzSzczebla, rokJesieni } from "./kalendarz";
 import { podokregLigi } from "./regiony";
-import { jestMlodziezowcem } from "./swiat";
+import { jestMlodziezowcem, tabelaLigi } from "./swiat";
 import type { Historia, Liga, StanGry, WpisNagrody, WpisTrofeum, Zawodnik } from "./types";
 import { zpnGracza, zpnZnany, podokregSciezki } from "./zpn";
 
@@ -220,12 +220,14 @@ export function nagrodyIndywidualneSezonu(s: StanGry, ligaMoja: Liga, tabMoja: {
   const zaw = (l: Liga) => l.kluby.flatMap((kid) => (s.kluby[kid]?.zawodnicy ?? []).map((id) => s.zawodnicy[id])).filter(Boolean);
   const nazwaKlubu = (z: Zawodnik) => s.kluby[z.klubId ?? ""]?.nazwa ?? "?";
   const moj = (z?: Zawodnik | null) => !!z && z.klubId === s.mojKlub;
-  const dodaj = (z: Zawodnik | null, kod: KodNagrodyInd, nazwa: string, tekst: string, opis?: string, ikona = "🏅") => {
-    przyznajNagrode(s, kod, nazwa, z, { rozgrywki: ligaMoja.nazwa, opis });
-    if (z && moj(z)) { laury.push(`${ikona} ${nazwa}: ${z.imie} ${z.nazwisko}${opis ? ` (${opis})` : ""}`); z.morale = Math.min(100, z.morale + 6); }
-    wiadomosc(s, tekst);
-  };
   const eks = s.ligi.find((l) => l.poziom === 1 || /ekstraklasa/i.test(l.nazwa));
+  const galaZbiorczo: string[] = []; // gracz spoza Ekstraklasy: wyniki Gali w jednej wiadomości
+  const dodaj = (z: Zawodnik | null, kod: KodNagrodyInd, nazwa: string, tekst: string, opis?: string, ikona = "🏅") => {
+    przyznajNagrode(s, kod, nazwa, z, { rozgrywki: kod.startsWith("eks-") && eks ? eks.nazwa : ligaMoja.nazwa, opis });
+    if (z && moj(z)) { laury.push(`${ikona} ${nazwa}: ${z.imie} ${z.nazwisko}${opis ? ` (${opis})` : ""}`); z.morale = Math.min(100, z.morale + 6); }
+    if (kod.startsWith("eks-") && eks !== ligaMoja && !moj(z)) galaZbiorczo.push(tekst.replace(/^\S+ Gala Ekstraklasy — /, "").replace(/ \(głosują piłkarze ligi\)| \(spośród Młodzieżowców Miesiąca\)/, "").replace(/\.$/, ""));
+    else wiadomosc(s, tekst);
+  };
   // —— Gala Ekstraklasy (kategorie realne: Piłkarz, Trener, Bramkarz, Obrońca, Pomocnik, Napastnik, Młodzieżowiec Sezonu, Król strzelców)
   if (eks && eks.kluby.length) {
     const zE = zaw(eks);
@@ -243,7 +245,7 @@ export function nagrodyIndywidualneSezonu(s: StanGry, ligaMoja: Liga, tabMoja: {
     const mlodz = (mm.length ? mm : zE.filter((z) => jestMlodziezowcem(z) && polak(z) && z.mecze >= 8)).sort((a, b) => ocenaSezonu(b) - ocenaSezonu(a))[0];
     if (mlodz) dodaj(mlodz, "eks-mlodziezowiec", NAGRODY_IND_CENTRALNE["eks-mlodziezowiec"]!.nazwa, `🌟 Gala Ekstraklasy — Młodzieżowiec Sezonu (spośród Młodzieżowców Miesiąca): ${mlodz.imie} ${mlodz.nazwisko} (${nazwaKlubu(mlodz)}).`, undefined, "🌟");
     // Trener Sezonu — wynik ponad oczekiwania (renoma) w Ekstraklasie
-    const tabE = eks === ligaMoja ? tabMoja : null;
+    const tabE = eks === ligaMoja ? tabMoja : tabelaLigi(s, eks);
     if (tabE) {
       const oczek = [...tabE].sort((a, b) => (s.kluby[b.klubId]?.renoma ?? 0) - (s.kluby[a.klubId]?.renoma ?? 0)).map((w) => w.klubId);
       const przeb = (kid: string) => oczek.indexOf(kid) - tabE.findIndex((w) => w.klubId === kid) + (tabE[0]?.klubId === kid ? 3 : 0);
@@ -252,7 +254,7 @@ export function nagrodyIndywidualneSezonu(s: StanGry, ligaMoja: Liga, tabMoja: {
         const k = s.kluby[kid]; const mojT = kid === s.mojKlub;
         const kto = mojT ? s.trener : `${k?.trenerImie ?? ""} ${k?.trenerNazwisko ?? ""}`.trim() || `trener ${k?.nazwa}`;
         przyznajNagrode(s, "eks-trener", NAGRODY_IND_CENTRALNE["eks-trener"]!.nazwa, null, { rozgrywki: eks.nazwa, trener: kto, klubId: kid });
-        wiadomosc(s, `🎖 Gala Ekstraklasy — Trener Sezonu: ${kto} (${k?.nazwa}).`);
+        if (eks === ligaMoja) wiadomosc(s, `🎖 Gala Ekstraklasy — Trener Sezonu: ${kto} (${k?.nazwa}).`); else galaZbiorczo.push(`Trener Sezonu: ${kto} (${k?.nazwa})`);
         if (mojT) { s.zarzad = Math.min(100, s.zarzad + 6); laury.push(`🎖 Trener Sezonu PKO BP Ekstraklasy: ${s.trener}`); }
       }
     }
@@ -267,6 +269,7 @@ export function nagrodyIndywidualneSezonu(s: StanGry, ligaMoja: Liga, tabMoja: {
       }
     }
   }
+  if (galaZbiorczo.length) wiadomosc(s, `🎤 Gala Ekstraklasy (${sezonNagrody(s.sezon)}): ${galaZbiorczo.join(" · ")}.`);
   // —— Król strzelców ligi gracza (poza Ekstraklasą — tytuł z klasyfikacji strzelców)
   if (ligaMoja !== eks) {
     const zL = zaw(ligaMoja);

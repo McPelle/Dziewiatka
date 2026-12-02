@@ -27,12 +27,7 @@ export function wydarzeniaSezonowe(s: StanGry, r: number, n: number): string[] {
       out.push(`📰 Plebiscyt „${mediaRegionu(s).gazeta}” na Najpopularniejszego Sportowca Regionu: ${g.imie} ${g.nazwisko} z ${narzKlubu(k.nazwa)} na ${miejsce}. miejscu${miejsce === 1 ? " — WYGRYWA! Statuetka trafia do klubowej gabloty" : miejsce <= 3 ? " — na podium!" : ""}.`);
     }
   }
-  if (r === n - 1) { // gala ZPN na koniec sezonu
-    const g = gwiazda(s); const nagr = pick(["Odkrycie sezonu", "Najlepszy zawodnik ligi", "Fair Play", "Trener sezonu", "Kibice sezonu"]);
-    const nasz = Math.random() < (k.poziom >= 5 ? 0.35 : 0.2);
-    out.push(`🎩 Gala podsumowania sezonu ${k.poziom <= 3 ? "PZPN" : "wojewódzkiego ZPN"}: ${nasz ? (nagr === "Trener sezonu" ? `nagroda „Trener sezonu” dla Ciebie (${s.trener})!` : nagr === "Kibice sezonu" ? `wyróżnienie „Kibice sezonu” dla trybun ${k.nazwa}!` : `„${nagr}” — ${g ? `${g.imie} ${g.nazwisko}` : "zawodnik"} (${k.nazwa})!`) : "statuetki rozdane — tym razem bez nagrody dla Twojego klubu, ale delegacja była obecna."}`);
-    if (nasz) { s.zarzad = Math.min(100, s.zarzad + 2); kibice(s, 2); }
-  }
+  // (dawna losowa „gala ZPN” usunięta — realne gale i plebiscyty z danymi i źródłami: engine/nagrody.ts, data/nagrodyZpn.ts)
   return out;
 }
 
