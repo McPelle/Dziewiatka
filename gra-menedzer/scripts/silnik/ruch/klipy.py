@@ -107,7 +107,7 @@ def strzal(styl, wariant='podbicie'):
         (0.47, dict(py=-0.14 if not lob else -0.08, pz=-0.08, pyaw=8, ppitch=10 if not lob else -6, s_pitch=12 if not lob else -10, s_yaw=6,
                     R_gy=-0.18, R_gx=-0.11, R_lift=0.06 if not lob else 0.02, R_pitch=72 if not lob else 40,
                     L_abd=-5, L_sw=-10, R_abd=35, R_sw=35, h_pitch=30)),
-        (0.60, dict(py=-0.18, pz=-0.03, pyaw=14, R_gy=-0.58, R_lift=0.50 if not lob else 0.68, R_pitch=40, R_gx=-0.07, L_pitch=18,
+        (0.60, dict(py=-0.18, pz=-0.03, pyaw=14, R_gy=-0.95, R_lift=0.55 if not lob else 0.72, R_pitch=35, R_gx=-0.07, L_pitch=18,
                     s_pitch=6 if not lob else -14, L_abd=15, L_sw=10, R_abd=20, R_sw=-15, h_pitch=12, stab=0.8)),
         (0.78, dict(py=-0.16, pz=-0.05, pyaw=4, R_gy=-0.40, R_lift=0.0, R_pitch=-8, R_gx=-0.12, L_pitch=30, s_pitch=6)),
         (0.88, dict(L_gy=-0.34, L_lift=0.06, L_pitch=5, L_gx=0.13, R_pitch=0)),
@@ -158,7 +158,7 @@ def wslizg(styl):
         (0.16, dict(pz=-0.18, L_pitch=0, R_gy=0.05, R_lift=0.18, R_pitch=10)),
         (0.30, dict(pz=-0.55, proll=28, ppitch=-20, s_pitch=-18, R_gy=-0.55, R_lift=0.10, R_pitch=-20, R_gx=-0.05,
                     L_w=0.7, L_bx=0.22, L_by=0.25, L_bz=-0.40, L_pitch=20, L_roll=50,
-                    L_abd=20, L_sw=55, L_el=20, R_abd=-30, R_sw=-25, h_pitch=20, stab=0.6)),
+                    L_abd=20, L_sw=55, L_el=20, R_abd=0, R_sw=-35, R_el=50, h_pitch=20, stab=0.6)),
         (0.42, dict(pz=-0.80, proll=42, ppitch=-28, s_pitch=-24, R_gy=-0.85, R_lift=0.08, L_w=1.0, L_bx=0.25, L_by=0.35, L_bz=-0.25)),
         (0.68, dict(pz=-0.80, R_gy=-0.86)),
         (0.82, dict(pz=-0.50, proll=12, ppitch=10, s_pitch=26, R_gy=-0.55, R_lift=0.0, R_pitch=0, L_w=0.5, L_by=0.30, L_bz=-0.55,
@@ -187,7 +187,7 @@ def parada(styl, wysoka):
         (0.46, dict(pz=-0.62 if wysoka else -0.78, proll=78, px=0.22)),
         (0.56, dict(pz=-0.84, proll=86, px=0.24, L_bz=-0.85, R_bz=-0.78, R_bx=-0.05, R_by=-0.15, h_roll=0)),
         (0.62, dict(pz=-0.80)),
-        (0.72, dict(pz=-0.85, R_by=-0.30, R_bx=0.05, L_abd=-110, R_abd=-80, R_sw=-50, R_el=30)),
+        (0.72, dict(pz=-0.85, R_by=-0.30, R_bx=0.05, L_abd=-110, R_abd=25, R_sw=-20, R_el=40)),
         (1.00, dict(pz=-0.85)),
     ]
     return pozy

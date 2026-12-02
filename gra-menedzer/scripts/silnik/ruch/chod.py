@@ -46,7 +46,7 @@ def krzywa(punkty, u):
 RODZAJE = {
     #           v     kad(kroki/min) duty  dz0    lean  rece  lokiec  wys_wymach  szer  stopa_lad  bias   yaw  przech  kolce
     'chod':    dict(v=1.45, kad=112, duty=0.61, dz0=-0.012, lean=3, rece=18, lokiec=22, wymach=0.10, szer=0.085, lad=-16, bias=-0.03, yaw=5, obl=4, palce=38, typ='chod'),
-    'trucht':  dict(v=3.2, kad=168, duty=0.38, dz0=-0.045, lean=7, rece=32, lokiec=78, wymach=0.30, szer=0.06, lad=-5, bias=-0.02, yaw=6, obl=4, palce=34, typ='bieg'),
+    'trucht':  dict(v=3.2, kad=168, duty=0.38, dz0=-0.045, lean=7, rece=30, lokiec=78, wymach=0.22, szer=0.06, lad=-5, bias=-0.02, yaw=6, obl=4, palce=34, typ='bieg'),
     'sprint':  dict(v=6.5, kad=200, duty=0.27, dz0=-0.06, lean=13, rece=55, lokiec=88, wymach=0.46, szer=0.05, lad=10, bias=0.05, yaw=8, obl=3, palce=45, typ='bieg'),
     'biegTylem': dict(styczna=0.35, v=2.6, kad=176, duty=0.36, dz0=-0.07, lean=12, rece=16, lokiec=70, wymach=0.16, szer=0.09, lad=8, bias=0.0, yaw=4, obl=3, palce=26, typ='bieg', wstecz=True),
 }
