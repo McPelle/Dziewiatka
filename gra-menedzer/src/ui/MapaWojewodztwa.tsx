@@ -65,7 +65,7 @@ const Podklad = memo(function Podklad({ woj, akcent }: { woj: string; akcent: st
 
 // ——— Podpisy (zależne od skali: rozmiar czcionki w px), bez nakładania się — ważniejsze wypierają mniej ważne ———
 type Podp = { key: string; prio: number; b: [number, number, number, number]; el: ReactElement[] };
-const Podpisy = memo(function Podpisy({ woj, z, zFit }: { woj: string; z: number; zFit: number }) {
+const Podpisy = memo(function Podpisy({ woj, z, zFit, przeszkody }: { woj: string; z: number; zFit: number; przeszkody: [number, number, number, number][] }) {
   const px = (v: number) => v / z;
   const polska = woj === "polska";
   const halo = { stroke: "#081221", strokeWidth: px(3), strokeLinejoin: "round" as const, paintOrder: "stroke" } as object;
@@ -126,7 +126,8 @@ const Podpisy = memo(function Podpisy({ woj, z, zFit }: { woj: string; z: number
   const out: ReactElement[] = [];
   for (const p of lista.sort((a, b) => a.prio - b.prio)) {
     const [x0, y0, x1, y1] = p.b;
-    if (przyjete.some((q) => !(x1 < q[0] || x0 > q[2] || y1 < q[1] || y0 > q[3]))) continue;
+    const koliduje = (q: [number, number, number, number]) => !(x1 < q[0] || x0 > q[2] || y1 < q[1] || y0 > q[3]);
+    if (przyjete.some(koliduje) || (p.prio > 1 && przeszkody.some(koliduje))) continue; // znaczniki klubów zasłaniają mniej ważne podpisy
     przyjete.push(p.b); out.push(...p.el);
   }
   return <G>{out}</G>;
@@ -151,11 +152,10 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const derby = useMemo(() => new Set(punkty.filter((p) => p.id !== s.mojKlub && p.rodzic !== moj.nazwa && nazwaPierwszejDruzyny(moj.nazwa) !== p.k.nazwa
     && (p.k.miasto === moj.miasto || (p.wSwiecie && !!jestDerby(s, s.mojKlub, p.id)))).map((p) => p.id)), [punkty]);
   const katObecne = useMemo(() => KATEGORIE.filter((x) => punkty.some((p) => p.kat === x.k)), [punkty]);
-  const katGracza = punkty.find((p) => p.id === s.mojKlub)?.kat;
   const [filtr, setFiltr] = useState<Set<Kat> | null>(null);
   const [tylkoLiga, setTylkoLiga] = useState(false);
   const [relacje, setRelacje] = useState(false);
-  const aktywne = filtr ?? new Set<Kat>(woj === "polska" ? (["E", "1", "2", "3", ...(katGracza ? [katGracza] : [])] as Kat[]) : katObecne.map((x) => x.k));
+  const aktywne = filtr ?? new Set<Kat>(woj === "polska" ? (["E", "1", "2", "3"] as Kat[]) : katObecne.map((x) => x.k));
   const [wyb, setWyb] = useState<string | null>(null);
   const [podglad, setPodglad] = useState<string | null>(null);
   const widoczne = useMemo(() => punkty.filter((p) => p.id === s.mojKlub || p.id === wyb || rywale.has(p.id) || (!tylkoLiga && aktywne.has(p.kat))), [punkty, wyb, rywale, tylkoLiga, [...aktywne].join()]);
@@ -303,6 +303,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   }, [widoczne, r.vx, r.vy, r.z, szer, wys, wyb]);
   const poz = new Map(znaczniki.flatMap((z) => (z.p ? [[z.p.k.nazwa, z] as const] : z.kl!.czlonkowie.map((c) => [c.k.nazwa, z] as const))));
   const ekranMoj = ja ? poz.get(ja.k.nazwa) : undefined;
+  const przeszkody = useMemo(() => znaczniki.map((z) => [r.vx + (z.sx - z.r) / r.z, r.vy + (z.sy - z.r) / r.z, r.vx + (z.sx + z.r) / r.z, r.vy + (z.sy + z.r) / r.z] as [number, number, number, number]), [znaczniki]);
 
   // podpisy znaczników bez nakładania się
   const podpisy = useMemo(() => {
@@ -411,7 +412,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         <View ref={warstwa} style={{ position: "absolute", left: 0, top: 0, width: szer, height: wys, ...web({ transformOrigin: "0 0", willChange: "transform" }) }}>
           <Svg width={szer + 2 * M_} height={wys + 2 * M_} viewBox={vb} style={{ position: "absolute", left: -M_, top: -M_ }}>
             <Podklad woj={woj} akcent={akcent} />
-            <Podpisy woj={woj} z={zPodp} zFit={zFit} />
+            <Podpisy woj={woj} z={zPodp} zFit={zFit} przeszkody={przeszkody} />
           </Svg>
           <Svg width={szer} height={wys} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">
             {linie.map((l, i) => <Line key={i} x1={l.a[0]} y1={l.a[1]} x2={l.b[0]} y2={l.b[1]} stroke={l.kolor} strokeWidth={l.w} strokeDasharray={l.dash} strokeLinecap="round" opacity={l.o} />)}
