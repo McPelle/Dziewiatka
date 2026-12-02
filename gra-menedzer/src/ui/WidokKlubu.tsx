@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ListaTrybun, ProjektTrybunyModal } from "./ProjektTrybuny";
 import { OPIS_STANDARDU, STANDARD_MN } from "../engine/projektTrybuny";
 import { HistoriaTransferow } from "./HistoriaTransferow";
+import { KronikaKlubu } from "./KronikaKlubu";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { odm } from "../engine/losuj";
 import { dzisiaj } from "../engine/dzien";
@@ -188,6 +189,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   {sank.map((t, i) => <Text key={i} style={[st.maly, { color: K.czerwony }]}>{t}</Text>)}
                 </View>); })()}
               <HistoriaTransferow s={s} klub={klub} onZawodnik={(id) => (onZawodnik ? onZawodnik(id) : setProfil(id))} />
+              <KronikaKlubu s={s} klub={klub} />
               <View style={{ marginTop: 16 }}>
                 <Stroje s={s} klub={klub} />
               </View>

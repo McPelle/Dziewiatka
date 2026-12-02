@@ -1,3 +1,4 @@
+import { MIASTA_WOJ_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // Współrzędne miejscowości, których nazwy powtarzają się w różnych województwach (klucz: „województwo|miejscowość").
 // Źródło: OpenStreetMap Nominatim (geokodowanie nazwy + województwa). Używane, gdy klub ma zapisane województwo.
 export const MIASTA_WOJ: Record<string, [number, number]> = {
@@ -168,3 +169,4 @@ export const MIASTA_WOJ: Record<string, [number, number]> = {
   "śląskie|Nowa Wieś": [50.1173, 18.3592],
   "śląskie|Rędziny": [50.8809, 19.2255],
 };
+uzupelnij(MIASTA_WOJ, MIASTA_WOJ_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

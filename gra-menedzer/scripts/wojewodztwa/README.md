@@ -1,0 +1,81 @@
+# Generator województw
+
+Jeden program dla wszystkich 16 województw: zbiera **prawdziwe** dane rozgrywek sezonu 2026/27 (IV liga → V liga →
+klasa okręgowa → A → B → C), klubów (nazwa, miejscowość, grupa, stadion, adres, pojemność, wymiary boiska, rok założenia,
+barwy, stroje, przydomek, herb) i wpina województwo do gry w formacie identycznym jak ręcznie dodane województwa
+(`src/data/opolskie.ts`, `slaskie.ts`).
+
+## Jedna komenda
+
+```bash
+cd gra-menedzer
+python3 scripts/wojewodztwa/generuj.py --woj swietokrzyskie            # wszystkie etapy (wznawialnie)
+python3 scripts/wojewodztwa/generuj.py --woj lodzkie --etap kluby      # jeden etap (można powtarzać --etap)
+python3 scripts/wojewodztwa/generuj.py --woj lodzkie --od model        # od etapu do końca
+python3 scripts/wojewodztwa/generuj.py --wpnij                          # tylko przebuduj pliki gry ze wszystkich gotowych województw
+python3 scripts/wojewodztwa/generuj.py --woj lodzkie --etap stadiony3d # stadiony 3D z OSM (uruchamia scripts/stadiony/buduj.py --woj)
+npx tsx scripts/wojewodztwa/test-wojewodztwa.ts [Prefiks] [sezony]     # test dymny: kariera na każdej ścieżce, sezon(y), kontrola regionów
+```
+
+Wymagania: Python 3 z Pillow i numpy, Node (`npx tsx`), sieć. Bez kluczy API.
+
+## Etapy (wyniki w `dane/<woj>/`, pamięć podręczna HTTP w `dane/<woj>/cache/` — przerwanie niczego nie psuje)
+
+| etap | co robi | wynik |
+|---|---|---|
+| `struktura` | indeks rozgrywek województwa na regiowyniki.pl (kalendarz 2026/2027): wszystkie grupy IV/V liga, okręgówki, A, B, C i puchary ZPN/podokręgów; tabele (drużyny, liczba), terminarze, rundy pucharów | `struktura.json` |
+| `kluby` | dla każdej drużyny ostatni mecz domowy → protokół meczu (stadion, miejscowość, ulica) → karta obiektu (pojemność, wymiary) | `kluby.json`, `stadiony.json` |
+| `geo` | miejscowość klubu (z protokołu i z nazwy klubu) + współrzędne: jedno zapytanie Overpass o wszystkie miejscowości województwa (OSM, ODbL), rezerwowo Nominatim; powtarzające się nazwy wsi rozstrzyga środek grupy | `geo.json` |
+| `wiki` | kategoria „Kluby piłkarskie w województwie …” (z podkategoriami) na pl.wikipedia → infoboks: rok założenia, barwy, przydomek, stadion i pojemność, komplety strojów | `wiki.json` |
+| `herby` | herb z tabeli regiowyniki.pl (`flags/<id>.jpg`) — **ten sam proces co wcześniej**: białe tło usuwane wypełnieniem od krawędzi (jak `scripts/dane/wytnij-herby.py`), ciasne kadrowanie, skalowanie z premultiplikacją alfy (256 px), PNG `assets/herby/<id>.png`; zaślepki odrzucane; istniejące pliki gry nie są nadpisywane | `herby.json` |
+| `stroje` | barwy: infoboks Wikipedii (`barwa1/2` albo opis „biało-niebieskie” → odcienie przybliżone); komplety strojów z infoboksu; gdy brak — 2 dominujące kolory herbu (`BARWY_Z_HERBU`, gra składa z nich komplety) | `stroje.json` |
+| `model` | nazwy lig w grze, nazwy klubów (kolizje z klubami innych województw → dopisek miejscowości), hierarchia grup (B → A → okręgowa → V → IV: konfiguracja > ta sama nazwa grupy > nazwa podokręgu > położenie klubów), ścieżki kariery | `model.json` |
+| `ts` | generuje pliki gry i (jednorazowo) haki — patrz niżej | `src/data/…` |
+| `walidacja` | liczba drużyn w każdej grupie = źródło, spójność terminarza, duplikaty, miejscowości, kompletność pól, ścieżki, braki regulaminów | `raport.txt` |
+| `stadiony3d` | (osobno) `scripts/stadiony/buduj.py --woj <woj>` — prawdziwe otoczenie stadionów z OSM | `src/data/stadionyOsm.ts`, `otoczenieOsm.ts` |
+
+## Konfiguracja województwa (`konfig/<woj>.json`)
+
+Pola podstawowe (wystarczą do etapów 1–7): `woj`, `regio` (katalog na regiowyniki.pl), `plik`, `stala`, `prefiks`
+(początek nazw ścieżek, np. „Łódzkie”), `etykieta`, `przym` („łódzka” → „IV liga łódzka”, „Klasa A — łódzka (…)”),
+`iiiLiga` (grupa III ligi: I/II/III/IV), `kod`/`region` (rejestr ZPN), `wikiKategorie`, `barwyWoj`, `najnizsza`.
+`"wpiete": false` — województwo zbierane, ale jeszcze niewpinane do gry (zmień na `true` po sprawdzeniu raportu).
+
+Regulaminy (wpisywać tylko ze źródeł; czego nie ma — opisać w `braki`, wtedy gra używa zasad domyślnych):
+`zpn` (młodzieżowcy, limit spoza UE, zmiany, dogrywki; `zrodlo` z paragrafami), `reguly` (`"IV>OKR"`, `"OKR>A"`, … jak
+`engine/regulyZpn.ts`: `awans`, `spadekMin`, `opis`, `baraz`, `podokregi`), `wymiana`, `pp` (regulamin pucharu w formacie
+`engine/ppZpn.ts`), `zmianyTab`, `zmianyPuchar`, `nazwyOficjalne` (po szczeblu `IV/OKR/A/B` lub kluczu grupy
+`Klasa_A/Kielce_I`, `{et}` = etykieta grupy), `media`, `branze`, `gwara`, `sasiad`.
+Ręczne poprawki danych: `przypisanie` (`"Klasa_B/X": "Klasa_A/Y"` — przydział grupy wg regulaminu), `etykiety`,
+`nazwy` (nazwa źródłowa → nazwa w grze), `miasta` (nazwa klubu → miejscowość), `pominGrupy`.
+
+## Pliki gry tworzone przez etap `ts`
+
+- `src/data/<plik>.ts` — kluby i ścieżki województwa (jak `opolskie.ts`), komentarze ze źródłami i przydziałem grup,
+- `src/data/sciezkiGen.ts` — ścieżki wszystkich wygenerowanych województw,
+- `src/data/wojewodztwaGen.ts` — rejestr (bez importów modułów gry): `WOJ_GEN`, `ZPN_GEN`, `KAL_GEN`, `REGULY_GEN`,
+  `NAZWY_GEN`, `MEDIA_GEN`, `BRANZE_GEN`, `PP_GEN`, `ZMIANY_GEN`, `ZMIANY_PUCHAR_GEN`, `GWARA_GEN`,
+- `src/data/wojewodztwaGenDane.ts` — barwy, stroje, barwy z herbu, rok założenia, pojemność, przydomek, herb, współrzędne,
+- `src/data/herbyGen.ts` — `require()` nowych herbów.
+
+Haki (dopisywane raz, idempotentnie; znacznik `wojewodztwaGen`): `data/sciezki.ts` (`...SCIEZKI_GEN`),
+`engine/regiony.ts` (`PREFIKS_WOJ` → `wojSciezki`, mapa i spadki), `engine/zpn.ts` (typy `KodZpn`/`RegionZpn`, `ZPN`,
+`KOLEJNOSC`), `engine/types.ts` (region sędziego), `engine/kalendarz.ts`, `engine/regulyZpn.ts`, `engine/region.ts`,
+`engine/ppZpn.ts`, `engine/zmiany.ts`, `engine/realia.ts`, `data/nazwyLigOficjalne.ts`, `ui/NowaGra.tsx`,
+`ui/PrzegladLig.tsx`, oraz uzupełnienie słowników (dane ręczne mają pierwszeństwo) w `data/barwy.ts`, `zalozenie.ts`,
+`pojemnosci.ts`, `przydomki.ts`, `stroje.ts`, `herby.ts`, `herbyNazwy.ts`, `miastaWoj.ts`, `miasta.ts`.
+DNA, twarze, zawodnicy, trenerzy i sędziowie regionu generują się automatycznie. Stare zapisy działają bez migracji:
+nowe województwo pojawia się w nowych karierach (zapisy trzymają własne ligi i kluby; nowe dane są tylko dodawane).
+
+## Zasady źródeł
+
+Tylko publiczne strony bez logowania: regiowyniki.pl (kalendarz, tabele, protokoły, karty obiektów), pl.wikipedia
+(strony `/wiki/` i `?action=raw`; API bywa limitowane), OpenStreetMap (Overpass, Nominatim), strony i pliki PDF ZPN.
+Uczciwy User-Agent generatora (bez podszywania się pod przeglądarkę), odstępy między zapytaniami (`wspolne.ODSTEP`),
+pamięć podręczna. Bez obchodzenia captchy/Cloudflare/logowania, bez proxy i „readerów”, bez `curl -k`, bez Facebooka.
+Źródło blokuje → notujemy w `braki` konfiguracji i w raporcie, używamy innego. Nic nie jest zmyślane: brak danych = brak
+pola (gra generuje wtedy wartość jak dla innych klubów bez danych) i wpis w `raport.txt`.
+
+Znane ograniczenia źródeł: karty drużyn regiowyniki przekierowują do innego serwisu (nieużywane — stadion z protokołu
+meczu); herby regiowyniki mają 100 px (skalowane do 256 px); 90minut.pl niedostępny z sieci generatora; część stron ZPN
+(np. szpnkielce.pl) stoi za wyzwaniem anty-botowym — wtedy tylko bezpośrednie pliki PDF.

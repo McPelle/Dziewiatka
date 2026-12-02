@@ -32,16 +32,19 @@ export function wtracenia(t: string, os: Osobowosc, r: Los): string {
   if (!os.wtracenia.length || !czy(r, 0.12 + os.gadatliwosc * 0.25)) return t;
   const w = wez(r, os.wtracenia);
   if (t.toLowerCase().includes(w.toLowerCase())) return t;
-  // wstaw po pierwszym przecinku albo na początku
-  const i = t.indexOf(", ");
-  if (i > 3 && i < 60 && czy(r, 0.5)) return t.slice(0, i) + ", " + w + t.slice(i);
-  return w.charAt(0).toUpperCase() + w.slice(1) + ", " + t.charAt(0).toLowerCase() + t.slice(1);
+  // na początku wypowiedzi albo na początku jednego ze zdań (nie w środku zdania)
+  const zd = t.split(/(?<=[.!?])\s+/);
+  const i = zd.length > 1 && czy(r, 0.5) ? 1 + Math.floor(r() * (zd.length - 1)) : 0;
+  const z = zd[i];
+  if (!z || z.length < 12) return t;
+  zd[i] = w.charAt(0).toUpperCase() + w.slice(1) + ", " + z.charAt(0).toLowerCase() + z.slice(1);
+  return zd.join(" ");
 }
 
 /** Zawahania i pauzy w środku zdania przy niepewności, smutku, zakłopotaniu. */
 export function zawahania(t: string, e: Emocja, os: Osobowosc, r: Los): string {
-  const p = e === "niepewnosc" || e === "zawstydzenie" ? 0.6 : e === "smutek" || e === "rozczarowanie" ? 0.4 : e === "niepokoj" ? 0.3 : 0;
-  if (!p || !czy(r, p)) return t;
+  const p = e === "niepewnosc" || e === "zawstydzenie" ? 0.55 : e === "smutek" ? 0.4 : e === "rozczarowanie" || e === "niepokoj" ? 0.2 : 0;
+  if (!p || t.length < 40 || t.includes("…") || !czy(r, p)) return t;
   const m = t.match(/^([^,.!?]{6,40}?),\s/) ?? t.match(/^((?:\S+\s){3}\S+)\s/);
   if (m && czy(r, 0.6)) return t.slice(0, m[1].length) + "…" + t.slice(m[1].length).replace(/^,/, "");
   const start = os.rejestr === "prosty" || os.rejestr === "potoczny" ? wez(r, ["No… ", "Eee… ", "Wie pan… ", "Bo… ", "Ja… "]) : wez(r, ["Cóż… ", "Hm… ", "No cóż… ", "Jak by to powiedzieć… "]);

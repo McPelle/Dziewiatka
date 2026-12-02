@@ -1,4 +1,5 @@
 import { BARWY_Z_HERBU } from "./stroje";
+import { BARWY_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // Prawdziwe barwy klubów (fakt publiczny). Emblemat rysuje się w tych kolorach.
 // Para [tło, akcent] — akcent = obwódka i napis (kontrast do tła). Brak w słowniku → barwy z nazwy → z hasza.
 
@@ -2312,3 +2313,4 @@ export function barwyKlubu(nazwa: string): [string, string] {
   for (const c of nazwa) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PALETA[h % PALETA.length];
 }
+uzupelnij(BARWY_KLUBOW, BARWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

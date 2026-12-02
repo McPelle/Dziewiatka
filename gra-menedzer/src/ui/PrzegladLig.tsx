@@ -17,13 +17,14 @@ import { CZCIONKA, K, KOLOR_POZ, st, szklo3D } from "./styl";
 import { M, akcentA } from "./motyw";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
+import { WOJ_GEN } from "../data/wojewodztwaGen";
 // „Wszystkie ligi” — podgląd całej gry z dowolnej kariery: ligi centralne, III liga (grupy) i 10 województw (IV liga → klasa B/C).
 // Ligi z Twojej piramidy są symulowane (żywa tabela, pełne kluby, oferty za zawodników).
 // Pozostałe grupy/województwa: lista klubów z herbami i podgląd kadry (bez symulacji wyników — gra liczy tylko Twoją piramidę).
 
 type LigaKat = { nazwa: string; poziom: number; kluby: KlubDane[] };
-const WOJ = ["Małopolska", "Pomorskie", "Zachodniopomorskie", "Kujawsko-Pomorskie", "Warmińsko-Mazurskie", "Podlaskie", "Lubuskie", "Opolskie", "Dolnośląskie", "Śląskie"];
-const WOJ_ETYK: Record<string, string> = { "Małopolska": "Małopolskie", "Pomorskie": "Pomorskie", "Zachodniopomorskie": "Zachodniopomorskie", "Kujawsko-Pomorskie": "Kujawsko-pomorskie", "Warmińsko-Mazurskie": "Warmińsko-mazurskie", "Podlaskie": "Podlaskie", "Lubuskie": "Lubuskie", "Opolskie": "Opolskie", "Dolnośląskie": "Dolnośląskie", "Śląskie": "Śląskie" };
+const WOJ = ["Małopolska", "Pomorskie", "Zachodniopomorskie", "Kujawsko-Pomorskie", "Warmińsko-Mazurskie", "Podlaskie", "Lubuskie", "Opolskie", "Dolnośląskie", "Śląskie", ...WOJ_GEN.map((w) => w.prefiks)];
+const WOJ_ETYK: Record<string, string> = { ...Object.fromEntries(WOJ_GEN.map((w) => [w.prefiks, w.etykieta])), "Małopolska": "Małopolskie", "Pomorskie": "Pomorskie", "Zachodniopomorskie": "Zachodniopomorskie", "Kujawsko-Pomorskie": "Kujawsko-pomorskie", "Warmińsko-Mazurskie": "Warmińsko-mazurskie", "Podlaskie": "Podlaskie", "Lubuskie": "Lubuskie", "Opolskie": "Opolskie", "Dolnośląskie": "Dolnośląskie", "Śląskie": "Śląskie" };
 
 /** Katalog wszystkich lig w danych gry (bez duplikatów). */
 function katalog() {

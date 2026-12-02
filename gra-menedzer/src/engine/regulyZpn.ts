@@ -6,6 +6,7 @@
 import type { StanGry } from "./types";
 import { zpnSciezki } from "./zpn";
 
+import { REGULY_GEN } from "../data/wojewodztwaGen";
 export type TypLigi = "IV" | "V" | "OKR" | "A" | "B" | "C";
 export interface BarazRegionalny {
   od: number; do: number;          // miejsca w grupie niższej ligi uprawnione do baraży
@@ -22,6 +23,7 @@ const B = (od: number, d: number, format: BarazRegionalny["format"], dogrywka: b
 
 /** Reguły: klucz `KOD:górna>dolna`, opcjonalnie lista nadpisań dla podokręgów (wzorzec na nazwie ścieżki). */
 const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, RegulaGranicy][] }> = {
+  ...REGULY_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   // ——— Pomorski ZPN ———
   "POM:IV>OKR": { domyslna: R(1, 3, "Mistrz okręgówki awansuje; wicemistrzowie (i najlepsza 3. drużyna) grają turniej o 1 miejsce (półfinały i finał, remis → od razu karne). Spadają 16.–18.", B(2, 2, "turniej", false, 4, 1)) },
   "POM:OKR>A": { domyslna: R(1, 2, "Mistrz klasy A awansuje; wicemistrzowie dwóch grup grają dwumecz o 1 miejsce (remis → karne). Spadają 15.–16.", B(2, 2, "dwumecz", false, 2, 1)) },

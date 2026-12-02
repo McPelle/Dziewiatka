@@ -23,7 +23,7 @@ export interface Warunki {
   /** kolor trawy (hex) */ trawa: string;
 }
 
-const TRAWA = ["#7d8257", "#7a8456", "#7d8a50", "#6f9a45", "#5f9a3c", "#5a9438", "#6e9442", "#7a9645", "#6f9244", "#6d8a45", "#75834f", "#7a7f58"];
+const TRAWA = ["#7a7d58", "#787f57", "#7a8452", "#6e8f4a", "#668f44", "#628a42", "#6f8a46", "#7a8c4a", "#6f8848", "#6d8448", "#737d52", "#777a58"];
 
 export function warunki(w: WejscieWarunkow, klucz = ""): Warunki {
   const m = Math.max(1, Math.min(12, Math.round(w.miesiac ?? 9))), d = Math.max(1, Math.min(31, w.dzien ?? 15));

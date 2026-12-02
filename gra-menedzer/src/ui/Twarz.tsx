@@ -6,6 +6,8 @@ import { hashNazwy } from "./barwy";
 import { web } from "./styl";
 import { PORTRETY, PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
 import { portret3d, portret3dZPamieci, webglDostepny, type OsobaTwarzy } from "./three/twarz3d";
+import { dnaTwarzy, parametryTwarzy, zapamietajOsobe, type ParametryTwarzy } from "./three/twarzParametry";
+import { PORTRETY_CECHY } from "./zasoby/portretyCechy";
 import { dnaOsoby, type RolaOsoby } from "../engine/dna";
 export { dnaOsoby } from "../engine/dna";
 
@@ -65,6 +67,37 @@ function usePortret3d(o: OsobaTwarzy | null): string | null {
   return obraz;
 }
 
+// ——— portret z puli dobrany do cech osoby (DNA) ———
+// Pula (Blender) to 96 gotowych twarzy; zanim powstanie portret 3D tej osoby (albo gdy brak WebGL), pokazujemy z puli twarz
+// o tych samych cechach co DNA: karnacja, kolor włosów (czarne/brąz/blond/rude/siwe) i broda — nie losową.
+function klasaWlosow(p: ParametryTwarzy): number {
+  if (p.siwizna > 0.5) return 5;
+  const [r, g, b] = p.wlosy, mx = Math.max(r, g, b), mn = Math.min(r, g, b), L = (mx + mn) / 2, S = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * L - 1));
+  if (r > g * 1.6 && S > 0.45 && L > 0.2) return 4;
+  return L < 0.12 ? 0 : L < 0.22 ? 1 : L < 0.4 ? 2 : 3;
+}
+const pamiecPuli = new Map<string, number>();
+function idPortretuPuli(o: OsobaTwarzy, wiekP: number, h: number): number {
+  const k = `${o.dna ?? ""}|${o.seed}|${wiekP}|${o.kraj ?? ""}|${o.rola ?? ""}|${o.cechy?.skora},${o.cechy?.wlosy},${o.cechy?.zarost}`;
+  const z = pamiecPuli.get(k); if (z != null) return z;
+  const p = parametryTwarzy(o);
+  const L = p.skora[0] * 0.3 + p.skora[1] * 0.59 + p.skora[2] * 0.11;
+  const rasa = L < 0.56 ? "a" : L < 0.72 ? "s" : "c";
+  const kw = klasaWlosow(p), broda = p.zarost >= 2 && p.zarost <= 4 ? 1 : p.zarost === 1 || p.zarost === 5 ? 0.5 : 0;
+  const w = Math.max(0, PORTRETY_WIEK.indexOf(wiekP));
+  let naj = 0, najK = Infinity;
+  for (let i = 0; i < PORTRETY_RASY.length; i++) {
+    const r = PORTRETY_RASY[i]; if (r === "-") continue;
+    const c = 2 * (5 * i + w), pw = +PORTRETY_CECHY[c], pb = +PORTRETY_CECHY[c + 1];
+    const kRasa = r === rasa ? 0 : (r === "s" || rasa === "s") && r !== "a" && rasa !== "a" ? 30 : 100;
+    const kWl = pw === kw ? 0 : pw >= 4 || kw >= 4 ? 7 : Math.abs(pw - kw) * 4;
+    const koszt = kRasa + kWl + Math.abs(pb - broda) * 6 + (((h >>> 3) + i * 2654435761) >>> 0) % 997 / 997; // remis: stały wybór z hasza
+    if (koszt < najK) { najK = koszt; naj = i; }
+  }
+  pamiecPuli.set(k, naj); if (pamiecPuli.size > 3000) pamiecPuli.delete(pamiecPuli.keys().next().value as string);
+  return naj;
+}
+
 export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki }: {
   seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: "jednolity" | "pasy" | "rekaw";
   /** DNA wyglądu (engine/dna.ts) — klucz unikalności twarzy; brak → z napisu seed */
@@ -73,7 +106,10 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
   const uzyj3d = portrety3d && !zdjecie && !cechy?.wektor && webglDostepny();
-  const obraz3d = usePortret3d(uzyj3d ? { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined } : null);
+  const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined };
+  // rejestr: sceny 3D znające tylko DNA (trener na konferencji) biorą stąd imię, wiek i kraj — ta sama twarz co na portrecie
+  if (!zdjecie && !cechy?.wektor) zapamietajOsobe({ ...osoba, dna: dnaTwarzy(osoba), nastroj: undefined, przezroczyste: undefined });
+  const obraz3d = usePortret3d(uzyj3d ? osoba : null);
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
   // (prawdziwe zdjęcia z puli ZDJECIA wyłączone — wszystkie twarze są generowane; zostaje tylko zdjęcie wgrane przez gracza)
@@ -90,11 +126,8 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   // ——— portret z Blendera (realistyczna twarz tej samej osoby w kolejnych latach życia) ———
   const portret = (() => {
     if (!PORTRETY_RASY.length || cechy?.wektor) return null;
-    const sk = Math.abs(Math.floor(c.skora || 0)) % SKORY.length, rasa = sk >= 5 ? "a" : sk >= 3 ? (h % 3 === 0 ? "s" : "c") : "c";
-    const ids: number[] = []; for (let i = 0; i < PORTRETY_RASY.length; i++) if (PORTRETY_RASY[i] === rasa) ids.push(i);
-    if (!ids.length) return null;
-    const id = ids[(h >>> 3) % ids.length];
     const wiekP = PORTRETY_WIEK.reduce((a, b) => (Math.abs(b - lata) < Math.abs(a - lata) ? b : a), PORTRETY_WIEK[0]);
+    const id = idPortretuPuli(osoba, wiekP, h);
     return PORTRETY[`o${String(id).padStart(2, "0")}_${wiekP}`] ?? null;
   })();
   // wiek zmienia twarz: junior — bez zarostu, krąglejsza twarz; z wiekiem mocniejsza szczęka, zmarszczki, siwizna, łysienie

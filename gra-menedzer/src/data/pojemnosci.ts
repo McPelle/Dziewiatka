@@ -1,3 +1,4 @@
+import { POJEMNOSC_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // Prawdziwe pojemności stadionów (fakt; źródła: stadiony.net / stadiumdb.com / Wikipedia).
 // Tylko kluby ze znanym, udokumentowanym stadionem. Brak = pojemność generowana (dla amatorów ~gminne boisko).
 
@@ -2659,3 +2660,4 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
 export function pojemnoscKlubu(nazwa: string): number | undefined {
   return POJEMNOSC_KLUBOW[nazwa];
 }
+uzupelnij(POJEMNOSC_KLUBOW, POJEMNOSC_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

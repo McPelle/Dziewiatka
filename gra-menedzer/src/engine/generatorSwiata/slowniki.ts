@@ -94,9 +94,9 @@ export const ROLE_POSTACI: RolaPostaci[] = [
     "Opiekuje się obiektem od {rok}. Po każdym meczu sam zbiera butelki zza bramki.",
   ] },
   { kod: "prezes", nazwa: "prezes klubu, lokalny przedsiębiorca", od: "prezes", minPoziom: 4, opisy: [
-    "Prezes od {rok}, właściciel firmy {firma}. Gdy brakuje na busa, dokłada z własnej kieszeni.",
-    "Szefuje klubowi od {rok}. Jego {firma} wykonała ogrodzenie boiska „po kosztach”, a logo firmy wisi na banerze przy ławkach.",
-    "Prezes od {rok}. Na co dzień prowadzi {firma}, w weekend stoi przy linii i wszystkich zna po imieniu.",
+    "Prezes od {rok}. Prywatnie przedsiębiorca ({firma}). Gdy brakuje na busa, dokłada z własnej kieszeni.",
+    "Szefuje klubowi od {rok}. Jego firma ({firma}) postawiła ogrodzenie boiska „po kosztach”, a jej logo wisi na banerze przy ławkach.",
+    "Prezes od {rok}. W tygodniu prowadzi interes ({firma}), w weekend stoi przy linii i wszystkich zna po imieniu.",
   ] },
   { kod: "bufet", nazwa: "prowadzi klubowy bufet", od: "z bufetu", plec: "K", maxPoziom: 9, minPoziom: 3, opisy: [
     "Bufet prowadzi od {rok}. Jej kiełbasa z grilla i drożdżówki to tradycja, o której piszą nawet goście.",
@@ -131,7 +131,7 @@ export const ROLE_POSTACI: RolaPostaci[] = [
 // ——— Tradycje i zwyczaje ———
 export const ATRAKCJE_FESTYNU = ["grochówka z kotła", "loteria fantowa", "dmuchańce dla dzieci", "pokaz sprzętu strażackiego OSP", "konkurs rzutów karnych na bramkarza pierwszej drużyny", "ciasta od koła gospodyń", "zabawa taneczna do północy", "mecz kawalerowie kontra żonaci", "turniej orlików", "przeciąganie liny drużyna kontra kibice", "kiełbaska z grilla dla każdego", "licytacja koszulek z autografami"];
 export const ATRAKCJE_MIEJSKIE = ["dzień otwarty stadionu", "zwiedzanie szatni i trybun", "turniej szkółek piłkarskich", "spotkanie z drużyną i autografy", "strefa kibica z grami dla dzieci", "pokaz tricków piłkarskich", "loteria z koszulkami meczowymi"];
-export const MIESIACE = ["styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku", "listopadzie", "grudniu"];
+export const MIESIACE = ["w styczniu", "w lutym", "w marcu", "w kwietniu", "w maju", "w czerwcu", "w lipcu", "w sierpniu", "we wrześniu", "w październiku", "w listopadzie", "w grudniu"];
 export const RYWALE_OLDBOJOW = ["samorządowcy z urzędu gminy", "strażacy z OSP", "nauczyciele z miejscowej szkoły", "oldboje sąsiedniego klubu", "rodzice zawodników akademii", "dawni trenerzy klubu", "reprezentacja lokalnych przedsiębiorców"];
 export const PRZESADY = [
   "przed każdym meczem u siebie kierownik obchodzi boisko dookoła — zawsze zgodnie z ruchem wskazówek zegara",

@@ -103,7 +103,7 @@ function slotyRozmowy(s: StanGry, r: Rozmowca, kx: Kontekst, cel: Record<string,
     meczeZdanie: z.mecze === 0 ? "[W tym sezonie nie zagrałem jeszcze ani minuty.|Zero meczów w tym sezonie. Zero.]" : z.mecze <= 3 ? `[${z.mecze === 1 ? "Jeden mecz" : slownie(z.mecze) + " mecze"} w sezonie to dla mnie za mało.|Zagrałem ${z.mecze === 1 ? "raz" : slownie(z.mecze) + " razy"} — i to w końcówkach.]` : `Uzbierałem ${z.mecze} ${odmL(z.mecze, "mecz", "mecze", "meczów")}, ale głównie ogony.`, gole: `${z.gole} ${odmL(z.gole, "gol", "gole", "goli")}`,
     gol: kx.ostatni?.gole ? (kx.ostatni.gole === 1 ? "[Gol|Bramka|Trafienie] w sobotę" : `${slownie(kx.ostatni.gole, kx.ostatni.gole === 2 ? "m" : "m")} gole w sobotę`) : null,
     kontuzjaCzas: z.kontuzjaDni > 0 ? czasDni(z.kontuzjaDni) : null, urazTyp: z.urazTyp ?? null,
-    kontraktCzas: czasMies(Math.max(1, z.kontraktMies)), pensja: `${Math.round(z.pensja).toLocaleString("pl-PL")} zł`,
+    kontraktZa: czasMies(Math.max(1, z.kontraktMies)), kontraktIle: czasMies(Math.max(1, z.kontraktMies)).replace(/^za /, ""), pensja: `${Math.round(z.pensja).toLocaleString("pl-PL")} zł`,
     praca: z.praca ?? null, dojazd: z.dojazdKm ? `${z.dojazdKm} km` : null, rodzina: z.rodzina ?? null,
     zaint1: z.zainteresowani[0] ? rozbierzKlub(z.zainteresowani[0]).rdzen : null, zaint1D: z.zainteresowani[0] ? klubP(z.zainteresowani[0], undefined, "D") : null, zaint1N: z.zainteresowani[0] ? klubP(z.zainteresowani[0], undefined, "N") : null,
   });
@@ -200,6 +200,7 @@ function narracja(c: Ctx, szablony: readonly string[]): Kwestia | null {
 
 // ——— dialog: węzły generyczne (eskalacja, dopytanie, poboczny) ———
 const DIALOG: Gramatyka = {
+  eskalacjaOgolna: ["[Wie pan co? Mam dość takich tekstów!|Serio? Tak pan to załatwia?|Nie, tak się ze mną nie rozmawia!|To jest jakiś żart?!] [Ja tu traktuję sprawę poważnie.|Nie jestem dzieciakiem z juniorów.|Oczekiwałem rozmowy, a nie kazania.]"],
   deeskaluj: ["[Spokojnie.|Hej, hej.|Usiądź.|Oddychaj.] [Porozmawiajmy jak dorośli ludzie.|Nikt tu z nikim nie walczy.|Rozumiem, że jesteś wkurzony — ja też bym był.|Krzykiem nic nie załatwimy.]"],
   twardo: ["[Dość.|Stop.|Koniec.] [Nie podnoś na mnie głosu.|Wyjdź i ochłoń.|Jeszcze jedno słowo i trenujesz z rezerwami.|W tym gabinecie się nie krzyczy.]"],
   ustap: ["[Dobra.|Okej, słyszę cię.|Masz trochę racji.] [Przemyślę to jeszcze raz.|Może faktycznie przesadziłem.|Dam ci szansę, żebyś mi udowodnił, że się mylę.]"],
@@ -241,7 +242,8 @@ export function ocenOdbior(c: Ctx, t: DefTematu | undefined, ton: TonOdp): { odb
   if (t?.odbior) x += t.odbior(c, ton);
   x += (c.los() - 0.5) * 0.5;
   let odbior: Odbior = x >= 0.28 ? "przyjal" : x >= -0.06 ? "chlodno" : "odrzucil";
-  if (odbior === "odrzucil" && ton !== "wspierajacy" && ton !== "obietnica" && (x < -0.62 || (os.temperament > 0.6 && x < -0.22))) odbior = "eskalacja";
+  const mozeEskalowac = ton === "grozba" || ton === "krytyczny" || (ton === "zartobliwy" && pw > 0.5) || (ton === "stanowczy" && os.temperament > 0.75);
+  if (odbior === "odrzucil" && mozeEskalowac && (x < -0.62 || (os.temperament > 0.6 && x < -0.22))) odbior = "eskalacja";
   return { odbior, wynik: x };
 }
 function emocjaReakcji(ton: TonOdp, o: Odbior, os: Rozmowca["os"], los: Los): Emocja {
@@ -379,6 +381,7 @@ function probaOtwarcia(s: StanGry, r: Rozmowca, los: Los, cel: Record<string, st
   const dost = WSZYSTKIE_TEMATY.filter((t) => t.role.includes(r.rola)).filter((t) => { try { return t.dostepny(c); } catch { return false; } });
   if (!dost.length) return null;
   const glowny = (o.temat && dost.find((t) => t.id === o.temat)) || wazone(los, dost, (t) => 0.05 + t.pilnosc(c) ** 2);
+  glowny.dostepny(c); // cel rozmowy (np. zawodnik, o którym mowa) — z głównego tematu
   odswiezSloty(c);
   // wątek poboczny (rozmówca sam go podnosi) — nie zawsze
   const reszta = dost.filter((t) => t.id !== glowny.id && (t.poboczny || t.pilnosc(c) > 0.3));
@@ -544,7 +547,7 @@ export function odpowiedzWRozmowie(s: StanGry, ses: Sesja, opcjaId: string): Kwe
     if (przerywa) { const sl = tr.tekst.split(" "); if (sl.length > 5) tr.tekst = sl.slice(0, Math.ceil(sl.length * 0.6)).join(" ").replace(/[,.!?…]$/, "") + "—"; }
     const reakcja = t ? reakcjaTematu(c, t, op.ton, odbior, op.akcja) : null;
     const rk = reakcja ?? ["[Dobra.|Okej.|Rozumiem.]"];
-    const k = wypowiedzNpc(c, odbior === "eskalacja" && t?.eskalacja ? t.eskalacja : rk, em, { przerywa });
+    const k = wypowiedzNpc(c, odbior === "eskalacja" ? (t?.eskalacja ?? ["#eskalacjaOgolna#"]) : rk, em, { przerywa });
     if (k) nowe.push(k);
     // dalszy przebieg
     if (odbior === "eskalacja") { ses.etap = "eskalacja"; ses.wezel = { kwestie: nowe, opcje: opcjeEskalacji(c, t) }; }
@@ -612,14 +615,20 @@ function nastepnyLubKoniec(ses: Sesja, nowe: Kwestia[]) {
   if (ses.idx + 1 < ses.plan.length && ses.ostatniOdbior !== "eskalacja") {
     ses.idx++;
     const t = tematPoId(ses.plan[ses.idx])!;
+    const celPrzed = { ...c.cel };
+    let ok = false; try { ok = t.dostepny(c); } catch { ok = false; }
     odswiezSloty(c);
     const wst = wypowiedzNpc(c, ["#wstepPoboczny#"], "neutralna", { bezStylu: true });
     const otw = wypowiedzNpc(c, t.npcZaczyna, t.emocja(c));
-    if (wst && otw && c.r.os.polski >= 80) { otw.tekst = popraw(wst.tekst + " " + (otw.tekst.charAt(0).toLowerCase() + otw.tekst.slice(1))); if (otw.tlumaczenie) otw.tlumaczenie = popraw(wst.tekst + " " + otw.tlumaczenie); nowe.push(otw); }
-    else if (otw) nowe.push(otw);
-    ses.etap = "poboczny";
-    ses.wezel = { kwestie: nowe, opcje: instancjaOpcji(c, t) };
-    return;
+    const opcje = ok && otw ? instancjaOpcji(c, t) : [];
+    if (ok && otw && opcje.length) {
+      if (wst && c.r.os.polski >= 80) { otw.tekst = popraw(wst.tekst + " " + (otw.tekst.charAt(0).toLowerCase() + otw.tekst.slice(1))); if (otw.tlumaczenie) otw.tlumaczenie = popraw(wst.tekst + " " + otw.tlumaczenie); }
+      nowe.push(otw);
+      ses.etap = "poboczny";
+      ses.wezel = { kwestie: nowe, opcje };
+      return;
+    }
+    c.cel = celPrzed; ses.plan = ses.plan.slice(0, ses.idx); ses.idx--;
   }
   nowe.push(...zakonczenie(ses));
   ses.etap = "koniec"; ses.zakonczona = true; ses.wezel = { kwestie: nowe, opcje: [] };

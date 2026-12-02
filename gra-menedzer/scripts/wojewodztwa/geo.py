@@ -12,7 +12,56 @@ def km(a, b):
     return 2 * 6371 * math.asin(math.sqrt(s))
 
 
+OVERPASS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+_indeks = {}
+
+
+def indeks(woj: str, cache: str):
+    """Wszystkie miejscowości województwa z OSM (jedno zapytanie Overpass, w pamięci podręcznej): nazwa → [kandydaci]."""
+    if woj in _indeks:
+        return _indeks[woj]
+    q = (f'[out:json][timeout:180];area["boundary"="administrative"]["admin_level"="4"]["name"="województwo {woj}"]->.a;'
+         'node["place"~"^(city|town|village|hamlet|suburb|quarter|neighbourhood|isolated_dwelling)$"](area.a);out qt;')
+    t = None
+    for u in OVERPASS:
+        t = pobierz(u, cache, dane_post={"data": q}, proby=2, timeout=240)
+        if t and t.lstrip().startswith("{"):
+            break
+        t = None
+    ind = {}
+    if t:
+        for el in json.loads(t).get("elements", []):
+            tg = el.get("tags", {})
+            for n in {tg.get("name"), tg.get("name:pl")} - {None}:
+                ind.setdefault(n.lower(), []).append({"lat": round(el["lat"], 4), "lon": round(el["lon"], 4), "typ": tg.get("place"), "nazwa": n})
+    _indeks[woj] = ind
+    return ind
+
+
 def szukaj(nazwa: str, woj: str, cache: str, blisko=None):
+    """Miejscowość: najpierw indeks OSM województwa (Overpass), potem Nominatim."""
+    ind = indeks(woj, cache)
+    kand = ind.get(nazwa.lower())
+    if not kand and ind:  # „Masłów” → „Masłów Pierwszy”, „Tumlin” → „Tumlin-Podgród” (części jednej miejscowości)
+        pre = [c for k, v in ind.items() if k.startswith(nazwa.lower() + " ") or k.startswith(nazwa.lower() + "-") for c in v]
+        if pre:
+            kand = [dict(c, nazwa=nazwa) for c in pre]
+    if kand:
+        k2 = [dict(c, _r=TYPY.get(c["typ"], 5)) for c in kand]
+        if blisko:
+            k2.sort(key=lambda c: (km(blisko, [c["lat"], c["lon"]]) > 25, c["_r"], km(blisko, [c["lat"], c["lon"]])))
+        else:
+            k2.sort(key=lambda c: c["_r"])
+        c = dict(k2[0]); c.pop("_r")
+        c["niejednoznaczne"] = len({(k["lat"], k["lon"]) for k in k2 if k["_r"] <= 2}) > 1 and not blisko
+        c["powiat"] = ""; c["gmina"] = ""
+        return c
+    if ind:
+        return None  # indeks kompletny — nie ma takiej miejscowości w województwie
+    return szukaj_nominatim(nazwa, woj, cache, blisko)
+
+
+def szukaj_nominatim(nazwa: str, woj: str, cache: str, blisko=None):
     """Zwraca {lat, lon, typ, gmina, nazwa} albo None. `blisko` = [lat, lon] — rozstrzyga wieś o tej samej nazwie."""
     q = urllib.parse.urlencode({"q": f"{nazwa}, województwo {woj}", "countrycodes": "pl", "format": "jsonv2",
                                 "addressdetails": 1, "limit": 12, "accept-language": "pl"})

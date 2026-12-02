@@ -448,6 +448,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   // każdy kibic: próg wstawania (różne reakcje), czy ma szalik; młyn (trybuna za bramką gospodarzy) stoi i skacze cały mecz
   const limity: { n: number }[] = [];
   const goscieDiag: string[] = []; // diagnostyka: ilu kibiców gości w sektorach (tryb deweloperski)
+  const rekwizyty: Rekwizyty[] = []; // flagi kibiców (zasoby/flagi.ts)
   const grupyKibicow: { im: THREE.InstancedMesh; baza: Float32Array; prog: Float32Array; mlyn: boolean; szal?: THREE.InstancedMesh; szalIdx?: Int32Array; yaw: Float32Array }[] = [];
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
@@ -539,6 +540,20 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         szal.visible = mlyn;
         szal.frustumCulled = false; if (ukryj) { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { sz0.count = ukryj(cam) === 0 ? ileSz : 0; }; } // trybuna przy kamerze schowana → bez „latających” szalików
         grupa.add(szal);
+      }
+      // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)
+      if (mlyn && !o.lekka && n > 12) {
+        const pf: number[] = [], ileF = Math.min(28, Math.max(3, Math.round(n * 0.06)));
+        for (let k = 0; k < ileF; k++) { const b = Math.floor(r() * n); pf.push(baza[b * 3] + (r() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
+        let yMin = Infinity; for (let i = 0; i < n; i++) yMin = Math.min(yMin, baza[i * 3 + 1]);
+        const rzad = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3 + 1] < yMin + 0.3).sort((a, b) => baza[a * 3 + 2] - baza[b * 3 + 2]);
+        const pp: number[] = [], ob: number[] = []; let ostZ = -1e9;
+        for (const i of rzad) { const zz = baza[i * 3 + 2]; if (zz - ostZ < 3.4 || ob.length >= 8) continue; ostZ = zz; const kier = Math.sign(-baza[i * 3]) || 1; pp.push(baza[i * 3] + kier * 0.85, baza[i * 3 + 1] - 0.55, zz); ob.push(kier * Math.PI / 2); }
+        for (const rk of [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) }), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
+          const im2 = rk.obiekt, nn = im2.count;
+          if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; }; // trybuna przy kamerze schowana
+          grupa.add(im2); rekwizyty.push(rk);
+        }
       }
       grupyKibicow.push({ im, baza, prog, mlyn, szal, szalIdx, yaw });
     }
@@ -662,6 +677,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   // obiekty animowane zebrane raz (było: traverse całego stadionu w każdej klatce)
   const dzwigi: THREE.Object3D[] = [], robotnicy: THREE.Object3D[] = [];
   grupa.traverse((x) => { if (x.name === "wysiegnik") dzwigi.push(x); if (x.name === "robotnik") robotnicy.push(x); });
+  let tRekw = 0;
   const aktualizuj = (t: number, emocje: number, rk?: ReakcjeTrybun) => {
     U_KIB.uEmocjeG.value = rk?.emG ?? emocje; U_KIB.uDoping.value = rk?.doping ?? 0; U_KIB.uDopingG.value = rk?.dopingG ?? 0; U_KIB.uTakt.value = rk?.takt ?? 2; U_KIB.uOch.value = rk?.och ?? 0; U_KIB.uGwizdy.value = rk?.gwizdy ?? 0;
     // kibice: siedzą; przy groźnej akcji wstają (każdy z innym progiem), przy golu skaczą; młyn stoi i skacze cały mecz —
@@ -672,6 +688,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     for (const x of robotnicy) x.position.y = Math.abs(Math.sin(t * 3 + x.id)) * 0.08;
     for (const f of choragiewkiRozne) f.rotation.y = Math.sin(t * 2.2 + f.position.z) * 0.25; // chorągiewki rożne na wietrze
     detale.aktualizuj(t); // flagi, dym z grilla
+    const dtR = Math.min(0.1, Math.max(0, t - tRekw)); tRekw = t; for (const x of rekwizyty) x.aktualizuj(dtR, Math.max(rk?.doping ?? 0, emocje * 0.8)); // flagi łopoczą szybciej przy dopingu
   };
   // fala meksykańska / latarki telefonów (wieczorem, nocą) / wychodzenie kibiców (ułamek 0..1 — najpierw górne rzędy i końce list)
   const fala = (sila: number) => { U_KIB.uFala.value = Math.max(0, Math.min(1, sila)); };

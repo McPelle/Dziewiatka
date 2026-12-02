@@ -96,6 +96,7 @@ export const KONTEKST_ZAWODNIKA: Record<string, Pula> = {
   hattrick: ["Hat-trick! {zaw} ma trzy gole!", "Klasyczny hat-trick {zawD}!", "Trzeci gol {zawD} — piłka meczowa należy do niego!"],
   wiecej: ["{n}. gol {zawD} w tym meczu — niesamowite!", "{zaw} strzela po raz {n}. — kosmos!"],
   pierwszy: ["Pierwszy gol {zawD} w tym sezonie!", "{zaw} przełamał się — pierwsze trafienie w sezonie!", "Wreszcie! {zaw} z pierwszym golem w sezonie!"],
+  premiera: ["Premierowe trafienie w tym sezonie.", "Otwiera swój licznik goli w tym sezonie.", "Pierwsza bramka w nowych rozgrywkach."],
   sezon: ["To jego {n}. gol w sezonie.", "{zaw} ma już na koncie {gole} w sezonie.", "Licznik {zawD}: {gole} w tym sezonie.", "{n}. trafienie {zawD} w tych rozgrywkach."],
   jubileusz: ["Jubileuszowe, {n}. trafienie w karierze!", "{n}. gol w karierze {zawD} — okrągła liczba!"],
   mlody: ["A ma dopiero {wiek} lat!", "{wiek}-latek z zimną krwią!", "Młodzież wchodzi do gry — {wiek} lat i taki gol!"],
@@ -129,7 +130,7 @@ export const EKSPERT_GOL: Record<string, Pula> = {
   ],
   byly_bramkarz: [
     "Bramkarz był bez szans, nie ma się do czego przyczepić.", "Moim zdaniem bramkarz był źle ustawiony — za daleko od bliższego słupka.", "Z perspektywy bramkarza: ręce nie miały gdzie pójść. Świetny strzał.",
-    "Tu bramkarz mógł wyjść wcześniej. Pół sekundy spóźnienia.", "Zasłonięty, piłka przeszła między nogami obrońcy — nie widział jej do końca.", "Bez szans. Tak się strzela w okienko.",
+    "Tu bramkarz mógł wyjść wcześniej. Pół sekundy spóźnienia.", "Zasłonięty, piłka przeszła między nogami obrońcy — nie widział jej do końca.", "Bez szans. Tak się wykańcza akcje.",
     "Rękawice same nie bronią — tu trzeba było szybciej zareagować.", "Bramkarz zrobił, co mógł. Strzał był za dobry.",
   ],
 };

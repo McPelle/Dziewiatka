@@ -3,6 +3,7 @@
 // Każdy wpis ma `pewnosc` i `zrodla` (URL). Czego nie potwierdzono — nie wpisujemy (silnik daje wtedy sam TYTUŁ, bez nagrody rzeczowej/pieniędzy).
 // Jak dodać województwo: skopiuj blok „mazowieckie”, ustaw `kod` (KodZpn z engine/zpn.ts, gdy region trafi do gry) i uzupełnij pola.
 import type { FormaNagrody, Pewnosc, Zrodlo } from "./nagrodyCentralne";
+import type { KodZpnGen } from "./wojewodztwaGen";
 
 export type SzczebelReg = "IV" | "V" | "OKR" | "A" | "B" | "C";
 
@@ -70,7 +71,7 @@ export interface NagrodyZpn {
   woj: string;
   zpn: string;
   /** KodZpn z engine/zpn.ts — gdy województwo jest w grze. */
-  kod?: "MZPN" | "POM" | "ZZPN" | "KP" | "WM" | "POD" | "LUB" | "OPO" | "DOL" | "SLA";
+  kod?: "MZPN" | "POM" | "ZZPN" | "KP" | "WM" | "POD" | "LUB" | "OPO" | "DOL" | "SLA" | KodZpnGen;
   status: "uzupelnione" | "czesciowe" | "do-uzupelnienia";
   ligi: NagrodaLigiZpn[];
   pucharWoj?: PucharWojZpn;
@@ -198,7 +199,15 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
   lodzkie: brak("łódzkie", "Łódzki ZPN"),
   lubelskie: brak("lubelskie", "Lubelski ZPN"),
   podkarpackie: brak("podkarpackie", "Podkarpacki ZPN"),
-  swietokrzyskie: brak("świętokrzyskie", "Świętokrzyski ZPN"),
+  // Świętokrzyskie — w grze od generatora województw (scripts/wojewodztwa); nagrody PP wg regulaminu ŚZPN 2025/26 (wersja 2026/27 niedostępna).
+  swietokrzyskie: {
+    woj: "świętokrzyskie", zpn: "Świętokrzyski ZPN", kod: "SWK", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Puchar Polski na szczeblu Świętokrzyskiego ZPN", model3d: "zpn", trofeumOpis: "Wygląd trofeum nieustalony (model ogólny ZPN). Zwycięzca reprezentuje ŚZPN w PP szczebla centralnego.",
+      premiaZwyciezca: 15_000, premiaFinalista: 10_000, premiaPolfinalista: 3_000, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://szpnkielce.pl/wp-content/uploads/2025/08/Projekt-Regulaminu-Pucharu-Polski-SZPN-2025-2026-z-dn-28.07.2025.pdf", opis: "Regulamin PP ŚZPN 2025/26 (projekt), § 17: 15 000 / 10 000 / 2 × 3 000 zł" }] },
+    uwagi: "Nagrody za mistrzostwa lig (KEEZA 4 Liga, okręgowa, klasy A/B) — brak potwierdzonych źródeł; strona ŚZPN za wyzwaniem anty-botowym.",
+  },
 };
 
 /** Wpis ZPN po kodzie z engine/zpn.ts. */

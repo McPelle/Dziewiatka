@@ -30,8 +30,8 @@ const ordN = (n: number) => ORD_N[n] ?? `${n}.`;
 const ordZ = (n: number) => ORD_Z[n] ?? `${n}.`;
 const wielka = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const osoba = (pelne: string) => { const i = pelne.indexOf(" "); return { imie: pelne.slice(0, i), nazwisko: pelne.slice(i + 1) }; };
-const dopO = (pelne: string) => (pelne.includes(" ") ? dopOsoby(osoba(pelne)) : pelne);
-const nazw = (pelne: string) => pelne.slice(pelne.indexOf(" ") + 1);
+const dopO = (pelne: string) => (pelne.startsWith("~") ? pelne.slice(1) : pelne.includes(" ") ? dopOsoby(osoba(pelne)) : pelne);
+const nazw = (pelne: string) => pelne.replace(/^~/, "").slice(pelne.replace(/^~/, "").indexOf(" ") + 1);
 /** Miejscownik nazwy szczebla: „w klasie A”, „w IV lidze”, „w klasie okręgowej”. */
 export const miejLigi = (l: string) => l.replace(/^klasa okręgowa$/, "klasie okręgowej").replace(/^klasa /, "klasie ").replace(/ liga$/, " lidze").replace(/^Ekstraklasa$/, "Ekstraklasie");
 const dopLigi = (l: string) => l.replace(/^klasa okręgowa$/, "klasy okręgowej").replace(/^klasa /, "klasy ").replace(/ liga$/, " ligi").replace(/^Ekstraklasa$/, "Ekstraklasy");
@@ -53,6 +53,10 @@ const CYTATY: Record<"plus" | "minus" | "remis" | "wspomnienie" | "duma", string
     "Linie wymalowane, murawa przycięta, wynik jest — tak ma być w każdą sobotę",
     "Herbata w przerwie musiała być dobra",
     "Jak grają tak dalej, to trzeba będzie dostawić ławki",
+    "Dawno nie wracałem z meczu tak zadowolony. Żona mówi, że uśmiechałem się przez sen",
+    "Tak się gra w piłkę! Niech wszyscy w okolicy to zobaczą",
+    "Zasłużyli. Trenowali w deszczu, w błocie, po ciemku — należało im się",
+    "Na następny mecz biorę wnuka. Niech zobaczy, jak się wygrywa",
   ],
   minus: [
     "Bywały gorsze dni. Ale nie pamiętam kiedy",
@@ -60,22 +64,33 @@ const CYTATY: Record<"plus" | "minus" | "remis" | "wspomnienie" | "duma", string
     "Chłopaki wiedzą, co zawalili. Nie trzeba im mówić dwa razy",
     "Na treningu wszystko wychodzi, a w sobotę jakby ktoś zabrał im nogi",
     "Kibic ma prawo być zły. Ja też jestem",
+    "Nie będę owijał w bawełnę — to był słaby mecz",
+    "Głowy do góry. Liga jest długa, a w sobotę kolejny mecz",
+    "Ja tu jestem od lat i wiem jedno: po takim meczu trzeba porozmawiać w szatni po męsku",
   ],
   remis: [
     "Punkt to punkt — w tabeli też się liczy",
     "Mogło być lepiej, mogło być gorzej. Szanujemy",
     "Remis na tym boisku to nie wstyd",
+    "Ani radości, ani rozpaczy. Taki mecz, jak pogoda",
+    "Lepszy punkt niż nic, ale apetyty były większe",
   ],
   wspomnienie: [
     "Pamiętam, jak przychodził na trening z siatką piłek pod pachą. Już wtedy było widać, że to ktoś",
     "Takich ludzi klub potrzebuje — mniej gadania, więcej roboty",
     "Jak się słyszy takie liczby, to człowiekowi aż się ciepło robi",
     "W kronice mam dla niego osobną stronę. Teraz trzeba będzie dokleić następną",
+    "Chłopak z charakterem. Nigdy nie odpuścił treningu, nawet jak padał śnieg",
+    "Pamiętam jego pierwszy mecz. Trząsł się jak osika, a teraz proszę",
+    "Takich zawodników nie kupuje się za pieniądze. Takich się wychowuje",
+    "Należy mu się porządny tort i oklaski całych trybun",
   ],
   duma: [
     "To nie jest klub jednego pokolenia. To jest klub całej okolicy",
     "Przez ten klub przeszli nasi ojcowie, teraz przechodzą nasze dzieci",
     "Zdjęcia z dawnych lat wiszą w szatni. Niech młodzi wiedzą, czyje koszulki noszą",
+    "Ile tu było meczów w błocie, ile wyjazdów furgonetką… Warto było",
+    "Klub to ludzie. Jak długo są ludzie, tak długo jest piłka",
   ],
 };
 function cytat(s: StanGry, los: Los, klubId: string, nastroj: keyof typeof CYTATY): string {
@@ -95,7 +110,7 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
   const rK = rodzajKlubu(K), rR = rodzajKlubu(R || "Klub");
   const Kd = dopKlubu(K), Kn = narzKlubu(K), Rd = R ? dopKlubu(R) : "", Rn = R ? narzKlubu(R) : "";
   const a = Number(d.a ?? 0), b = Number(d.b ?? 0);
-  const zn = String(d.zn ?? ""), zD = zn ? dopO(zn) : "";
+  const zn = String(d.zn ?? ""), zD = zn ? (d.zo ? zn : dopO(zn)) : "";
   const n = Number(d.n ?? 0);
   const medium = String(d.m ?? historiaKlubu(s, w.k)?.media.gazeta ?? "Kronika klubu");
   const kiedy = w.kol > 0 ? `${sez(w.s)} · ${w.kol}. kolejka` : `${sez(w.s)} · przerwa`;
@@ -114,9 +129,9 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
       const roz = a - b;
       const derby = d.dn ? String(d.dn) : "";
       if (w.t === "derby" || derby) {
-        nag = roz > 0 ? los.z([`Derby dla ${Kd}!`, `${K} ${cz(rK, "wygrywa", "wygrywają")} derby z ${Rn}`, `Okolica należy do ${Kd} — ${a}:${b} z ${Rn}`, `${derby || "Derby"}: ${a}:${b} i radość w ${cz(rK, "obozie", "obozie")} ${Kd}`])
-          : roz === 0 ? los.z([`Derby bez zwycięzcy: ${K} – ${R} ${a}:${b}`, `Remis w derbach z ${Rn}`, `Nikt nie ustąpił. ${a}:${b} w derbach`])
-          : los.z([`Derby dla ${Rd}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} derby z ${Rn}`]);
+        nag = roz > 0 ? los.z([`Derby dla ${Kd}!`, `${K} ${cz(rK, "wygrywa", "wygrywają")} derby z ${Rn}`, `Okolica należy do ${Kd} — ${a}:${b} z ${Rn}`, `Prestiżowa wygrana ${Kd} z ${Rn}`, `Derby po myśli ${Kd}: ${a}:${b}`, `Lokalny prestiż dla ${Kd}`, `Duma okolicy: ${K} – ${R} ${a}:${b}`, `${derby || "Derby"}: ${a}:${b} i radość w ${cz(rK, "obozie", "obozie")} ${Kd}`])
+          : roz === 0 ? los.z([`Derby bez zwycięzcy: ${K} – ${R} ${a}:${b}`, `Remis w derbach z ${Rn}`, `Nikt nie ustąpił. ${a}:${b} w derbach`, `Podział punktów w derbach z ${Rn}`, `Derby na remis: ${a}:${b} z ${Rn}`, `Sąsiedzi bez rozstrzygnięcia — ${a}:${b}`])
+          : los.z([`Derby dla ${Rd}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} derby z ${Rn}`, `Bolesne derby: ${a}:${b} z ${Rn}`, `${R} ${cz(rR, "rządzi", "rządzą")} w okolicy — ${b}:${a}`, `Przegrane derby. Kibice ${Kd} spuszczają głowy`, `Sąsiedzi górą: ${K} – ${R} ${a}:${b}`, `Derby nie dla ${Kd}`, `Lokalny prestiż dla ${Rd}`]);
         lead = `${derby ? `${derby}. ` : ""}${dom ? "Na własnym boisku" : "Na wyjeździe"} ${K} ${roz > 0 ? przesz(rK, "wygrał", "wygrali") + " z " + Rn : roz < 0 ? przesz(rK, "przegrał", "przegrali") + " z " + Rn : przesz(rK, "zremisował", "zremisowali") + " z " + Rn} ${a}:${b}.${strzelcy()}`;
         lead += cytat(s, los, w.k, roz > 0 ? "plus" : roz < 0 ? "minus" : "remis");
         break;
@@ -191,6 +206,12 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
       lead = `${zn} (${String(d.poz ?? "zawodnik")}, ${odm(Number(d.wiek ?? 25), "rok", "lata", "lat")}) ${d.z ? `przechodzi z ${dopKlubu(String(d.z))}` : "dołącza jako wolny zawodnik"}${d.kw ? ` za ${Number(d.kw).toLocaleString("pl-PL")} zł` : ""}.`;
       break;
     case "odejscie":
+      if (d.lista) {
+        const l = String(d.lista).split(";");
+        nag = los.z([`Porządki w kadrze ${Kd}: odchodzi ${odm(l.length, "zawodnik", "zawodników", "zawodników").replace(/^(\d+) zawodników$/, "$1 zawodników")}`, `${l.length} pożegnań w ${cz(rK, "drużynie", "drużynie")} ${Kd}`, `Zmiany w szatni ${Kd} — ${l.length} zawodników odchodzi`]);
+        lead = `Z klubem żegnają się: ${l.join(", ")}. ${los.z(["Umowy wygasły i nie zostały przedłużone.", "Trener zapowiada, że na ich miejsce przyjdą nowi.", "Kierownik drużyny już szuka następców."])}`;
+        break;
+      }
       nag = los.z([`${zn} odchodzi z ${Kd}`, `${zn} żegna się z ${Kn}`, `Strata ${Kd}: ${zn}${d.do ? ` przenosi się do ${dopKlubu(String(d.do))}` : " odchodzi"}`]);
       lead = `${zn} ${d.do ? `przechodzi do ${dopKlubu(String(d.do))}` : "kończy przygodę z klubem"}${d.kw ? ` (kwota transferu: ${Number(d.kw).toLocaleString("pl-PL")} zł)` : ""}.`;
       break;

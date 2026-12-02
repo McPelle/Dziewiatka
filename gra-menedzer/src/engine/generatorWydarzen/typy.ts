@@ -38,6 +38,7 @@ export interface StanRezysera {
   trenerzy?: Record<string, string>; // migawka trenerów klubów mojej ligi (wykrywanie zmian)
   zaleglosc?: number;          // migawka przełożonych meczów (termin zastępczy)
   sezonObs?: number;           // sezon ostatniej obserwacji (wykrycie nowego sezonu)
+  karuzela?: string[];         // zmiany trenerów w innych ligach czekające na zbiorczą wiadomość
 }
 
 /** Kontekst żywego stanu — liczony raz na dzień. */

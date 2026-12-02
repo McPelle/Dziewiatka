@@ -11,6 +11,8 @@ import { POZIOMY } from "./mikser";
 import { odpowiedzImpulsowa } from "./poglos";
 import { profilStadionu, type KodPogody, type ProfilStadionu, type WejscieStadionu } from "./profil";
 import { gwarP, skalaTlumu } from "./tlum";
+import { PRZYSPIEWKI } from "../../data/przyspiewki";
+import { doGlosu } from "../../engine/przyspiewki";
 
 // ——— ustawienia (localStorage) ———
 const LS = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -30,7 +32,7 @@ export interface StartDzwieku extends WejscieStadionu { widzow: number; emocja?:
 
 const SR_TLUM = 22050, SR_EF = 44100;
 const CIEZKIE: TypZdarzenia[] = ["gol", "golGosci", "pudlo", "uuu", "obrona", "gwizdy", "buczenie", "oklaski", "doping"];
-const PULA: Partial<Record<TypZdarzenia, number>> = { gol: 2, pudlo: 2, uuu: 2, obrona: 1, gwizdy: 1, oklaski: 1, golGosci: 1, doping: 1 };
+const PULA: Partial<Record<TypZdarzenia, number>> = { gol: 2, pudlo: 1, uuu: 1, obrona: 1, gwizdy: 1, oklaski: 1, golGosci: 1, doping: 1 };
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 interface Zadanie { gen: Praca<unknown>; gotowe: (v: unknown) => void; prio: number; anuluj?: boolean }
@@ -69,7 +71,8 @@ class DzwiekMeczu {
       // łańcuch: [trybuny + boisko + pogłos] → przytłumienie (śnieg/mgła) → kompresor → głośność → wyjście
       this.wyj = c.createGain(); this.komp = c.createDynamicsCompressor(); this.komp.threshold.value = -14; this.komp.ratio.value = 3; this.komp.attack.value = 0.01; this.komp.release.value = 0.25;
       this.przytl = c.createBiquadFilter(); this.przytl.type = "lowpass"; this.przytl.frequency.value = 18000;
-      this.przytl.connect(this.komp); this.komp.connect(this.wyj); this.wyj.connect(c.destination);
+      const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 45; // bez dudnienia poniżej słyszalnego basu
+      this.przytl.connect(hp); hp.connect(this.komp); this.komp.connect(this.wyj); this.wyj.connect(c.destination);
       this.trybuny = c.createGain(); this.boisko = c.createGain(); this.trybuny.connect(this.przytl); this.boisko.connect(this.przytl);
       this.poglos = c.createConvolver(); this.poglos.normalize = false; this.wysylka = c.createGain(); this.wysylka.gain.value = POZIOMY.poglos;
       this.poglos.buffer = this.bufor(odpowiedzImpulsowa(this.p, this.widzow / this.p.pojemnosc, SR_TLUM));
@@ -91,7 +94,7 @@ class DzwiekMeczu {
   stop() {
     this.dziala = false;
     if (this.auto) clearInterval(this.auto); this.auto = null;
-    if (this.pompaT) clearTimeout(this.pompaT); this.pompaT = null;
+    if (this.pompaT) { clearTimeout(this.pompaT); try { (window as any).cancelIdleCallback?.(this.pompaT); } catch { /* */ } } this.pompaT = null;
     for (const z of this.zadania) z.anuluj = true; this.zadania = [];
     for (const l of [this.bedA, this.bedB, this.otocz, ...this.pogoda]) if (l) { try { l.src.stop(); } catch { /* */ } try { l.g.disconnect(); } catch { /* */ } }
     this.bedA = this.bedB = this.otocz = null; this.pogoda = [];
@@ -212,7 +215,7 @@ class DzwiekMeczu {
     if (ma + 1 < ile) setTimeout(() => this.dopelnijPule(typ), 0); // kolejne warianty
     if ((typ === "doping" && (this.p.mlyn < 0.12 || this.widzow < 40)) || (this.widzow < 1 && typ !== "doping")) return;
     this.wToku.set(typ, (this.wToku.get(typ) ?? 0) + 1);
-    const par: ParametryZdarzenia = typ === "doping" ? { tekst: this.gospodarz, miasto: this.miasto, powtorzen: 2 } : {};
+    const par: ParametryZdarzenia = typ === "doping" ? { tekst: this.gospodarz, miasto: this.miasto, powtorzen: 2, przyspiewka: this.fragmentPrzyspiewki() } : {};
     const widzow = this.widzow;
     this.praca(wygenerujP(typ, par, this.p, widzow, this.nast(typ), SR_TLUM), (w) => {
       this.wToku.set(typ, Math.max(0, (this.wToku.get(typ) ?? 1) - 1));
@@ -220,22 +223,35 @@ class DzwiekMeczu {
       const l = this.pula.get(typ) ?? []; l.push(w as Wygenerowany); this.pula.set(typ, l);
     }, typ === "gol" ? 1 : 4);
   }
+  /** Co druga przyśpiewka — krótki fragment prawdziwej przyśpiewki klubu (data/przyspiewki), bez wulgaryzmów. */
+  private fragmentPrzyspiewki(): string | undefined {
+    const l = (PRZYSPIEWKI[this.gospodarz]?.przyspiewki ?? []).filter((x) => x.typ !== "rywal");
+    const n = this.licz.doping ?? 0; if (!l.length || n % 2 === 0) return undefined;
+    const kand = l.map((x) => x.tekst.split(/(?<=[!.?])\s+/)[0].replace(/[„”"]/g, "")).filter((t) => t.length >= 6 && t.length <= 48 && doGlosu(t) === t);
+    return kand.length ? kand[(n >> 1) % kand.length] : undefined;
+  }
   /** Kolejka pracy w tle: wyższy priorytet (mniejsza liczba) najpierw, ~5 ms na kawałek, żeby nie gubić klatek 3D. */
   private praca<T>(gen: Praca<T>, gotowe: (v: T) => void, prio: number) {
     const z: Zadanie = { gen: gen as Praca<unknown>, gotowe: gotowe as (v: unknown) => void, prio };
     const i = this.zadania.findIndex((x) => x.prio > prio); if (i < 0) this.zadania.push(z); else this.zadania.splice(i, 0, z);
-    if (!this.pompaT) this.pompaT = setTimeout(this.pompa, 0);
+    this.planujPompe(0);
   }
-  private pompa = () => {
+  /** Praca w czasie bezczynności przeglądarki (między klatkami), awaryjnie zwykłym zegarem. */
+  private planujPompe(ms: number) {
+    if (this.pompaT) return;
+    const ric = typeof window !== "undefined" ? (window as any).requestIdleCallback : undefined;
+    this.pompaT = ric ? (ric((d: { timeRemaining: () => number }) => this.pompa(Math.min(8, Math.max(3, d.timeRemaining()))), { timeout: 300 }) as any) : setTimeout(() => this.pompa(4), ms);
+  }
+  private pompa = (budzet = 4) => {
     this.pompaT = null; const t0 = teraz();
-    while (this.zadania.length && teraz() - t0 < 4) {
+    while (this.zadania.length && teraz() - t0 < budzet) {
       const z = this.zadania[0];
       if (z.anuluj) { this.zadania.shift(); continue; }
       let r: IteratorResult<void, unknown>;
-      const tq = teraz(); try { r = z.gen.next(); } catch { this.zadania.shift(); continue; } if (teraz() - tq > 25) console.log('DLUGI', z.prio, (teraz() - tq).toFixed(0), new Error().stack?.split('\n').length);
-      if (r.done) { this.zadania.shift(); const tg = teraz(); if (this.dziala) { try { z.gotowe(r.value); } catch { /* */ } } if (teraz() - tg > 25) console.log('GOTOWE', z.prio, (teraz() - tg).toFixed(0)); }
+      try { r = z.gen.next(); } catch { this.zadania.shift(); continue; }
+      if (r.done) { this.zadania.shift(); if (this.dziala) { try { z.gotowe(r.value); } catch { /* */ } } }
     }
-    if (this.zadania.length) this.pompaT = setTimeout(this.pompa, 16);
+    if (this.zadania.length) this.planujPompe(16);
   };
   /** Życie trybun co 250 ms: wygładzanie emocji, pojedyncze okrzyki, przyśpiewki młyna. */
   private tik() {

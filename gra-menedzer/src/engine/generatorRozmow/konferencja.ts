@@ -44,7 +44,7 @@ const PYT: Gramatyka = {
   wstepDz: [
     "", "", "{dzImie} {dzNazwisko}, {redakcja}. ",
     "[Dzień dobry.|Dobry wieczór.|Witam.] {redakcja}. ",
-    "Pytanie od {redakcjaD}: ",
+    "{redakcja}, krótko: ",
   ],
   wstepStyl_dociekliwy: ["[Konkretnie:|Bez owijania w bawełnę:|Zapytam wprost:] ", ""],
   wstepStyl_zyczliwy: ["[Gratuluję atmosfery wokół drużyny. |Kibice w regionie trzymają kciuki. |]", ""],
@@ -84,7 +84,7 @@ const PYTANIA: Record<string, string[]> = {
     "[Brakuje {zawodnikD}.|Bez {zawodnikD} to inna drużyna.|Kontuzja {zawodnikD} — jak duży to problem?] [Jak sobie poradzicie?|Kto go zastąpi?]",
   ],
   "Cel sezonu": [
-    "[Cel zarządu to „{cel}”. Realne?|Prezes mówi o „{cel}”. Podpisuje się pan pod tym?|„{cel}” — to dla pana minimum czy marzenie?]",
+    "[Cel zarządu to „{cel}”. Realne?|Prezes mówi jasno: „{cel}”. Podpisuje się pan pod tym?|„{cel}” — to dla pana minimum czy marzenie?]",
   ],
   "przed:Kibice": [
     "[Kibice apelują o więcej ofensywnej gry. Słyszy ich pan?|Trybuny chcą widowiska. Dostaną je?|Na forach kibice piszą, że gra jest zbyt zachowawcza. Co pan na to?]",
@@ -139,7 +139,7 @@ const NAGLOWKI: Record<string, string[]> = {
   krytyka: ["[Trener {klubD} krytykuje zespół|Mocne słowa pod adresem drużyny]: „{cytat}”", "„{cytat}” — [czy w {klubMs} iskrzy?|szatnia {klubD} pod presją]"],
   unik: ["[Trener {klubD} unika odpowiedzi|Cisza w {klubMs}]: „{cytat}”", "„{cytat}”. [Trener {klubD} nie chce rozmawiać o problemach|Dyplomatycznie, ale bez konkretów]"],
   kibice: ["[Ukłon w stronę trybun|Trener {klubD} do kibiców]: „{cytat}”", "„{cytat}” — kibice {klubD} [zachwyceni|to kupią]"],
-  pochwala: ["„{cytat}” — [trener {klubD} chwali|wielkie słowa o] {zawodnikMs}", "[Laurka dla {zawodnikD}|Trener stawia na {zawodnikB}]: „{cytat}”"],
+  pochwala: ["„{cytat}” — [trener {klubD} chwali {zawodnikB}|wielkie słowa o {zawodnikMs}]", "[Laurka dla {zawodnikD}|Trener stawia na {zawodnikB}]: „{cytat}”"],
 };
 
 function kategoriaOdpowiedzi(o: OpcjaKonfG): keyof typeof NAGLOWKI {
@@ -153,8 +153,11 @@ function kategoriaOdpowiedzi(o: OpcjaKonfG): keyof typeof NAGLOWKI {
 const UNIK_RE = /nie komentuj|nie składam obietnic|krok po kroku|to sprawa klubu|jak każdy inny|nie wyróżniam|w cztery oczy|każdy ma prawo do opinii|nie liczę zwycięstw|bez paniki/i;
 
 function cytat(t: string): string {
-  const c = t.replace(/[„”"]/g, "").split(/(?<=[.!?—])\s/)[0].replace(/[.!]$/, "");
-  return c.length > 70 ? c.slice(0, 67).replace(/\s+\S*$/, "") + "…" : c;
+  const zd = t.replace(/[„”"]/g, "").replace(/\s*😄/g, "").split(/(?<=[.!?])\s+/);
+  let c = zd[0];
+  if (c.length < 18 && zd[1]) c += " " + zd[1];
+  c = c.replace(/[.!]$/, "");
+  return c.length > 75 ? c.slice(0, 72).replace(/\s+\S*$/, "").replace(/[,—–-]$/, "") + "…" : c;
 }
 
 interface DaneKonf { rywalId?: string; zawodnikId?: string; seria?: number; wynik?: string }
@@ -170,15 +173,21 @@ export function ubierzKonferencje(s: StanGry, typ: "przed" | "po", pytania: Pyta
   pytania.forEach((p, i) => {
     let idx = Math.floor(r() * dz.length); if (idx === ostatni && dz.length > 1) idx = (idx + 1) % dz.length; ostatni = idx;
     const dzi = dz[idx];
-    const g = generatorKonf(s, kx, dzi, r, d, p);
+    const zawId = d.zawodnikId ?? p.opcje.find((o) => o.zawodnik)?.zawodnik?.id;
+    const g = generatorKonf(s, kx, dzi, r, { ...d, zawodnikId: zawId }, p);
     const bank = PYTANIA[`${typ}:${p.kontekst}`] ?? (WSPOLNE_KONTEKSTY.has(p.kontekst) ? PYTANIA[p.kontekst] : undefined);
     const nowe = bank ? g.jedno(bank, "pyt:" + p.kontekst) : null;
-    const wstep = (g.jedno(["#wstepDz#"]) ?? "") + " " + (g.jedno(["#wstepStyl_" + dzi.styl + "#"]) ?? "");
-    const tresc = popraw(`${wstep} ${nowe ?? p.pytanie}`);
+    const w1 = g.jedno(["#wstepDz#"]) ?? "";
+    const wstep = /:$/.test(w1.trim()) ? w1 : w1 + " " + (g.jedno(["#wstepStyl_" + dzi.styl + "#"]) ?? "");
+    const tr = nowe ?? p.pytanie;
+    const tresc = popraw(`${wstep.trim()} ${/:$/.test(wstep.trim()) ? tr.charAt(0).toLowerCase() + tr.slice(1) : tr}`);
     const opcje = p.opcje.map((o) => {
       const oo: OpcjaKonfG = { ...o, tekst: parafraza(g, o.tekst, r) };
       oo.unik = UNIK_RE.test(o.tekst) || (o.morale === 0 && o.zarzad <= 0 && !o.kibice);
-      oo.naglowek = g.jedno(NAGLOWKI[kategoriaOdpowiedzi(oo)].map((n) => n.replace("{cytat}", cytat(oo.tekst).replace(/[[\]{}#<>|]/g, ""))), "nag") ?? undefined;
+      const kat = kategoriaOdpowiedzi(oo);
+      const gN = o.zawodnik ? generatorKonf(s, kx, dzi, r, { ...d, zawodnikId: o.zawodnik.id }, p) : g;
+      const szab = (k: keyof typeof NAGLOWKI) => NAGLOWKI[k].map((n) => n.replace("{cytat}", cytat(o.tekst).replace(/[[\]{}#<>|]/g, "")));
+      oo.naglowek = gN.jedno(szab(kat), "nag") ?? g.jedno(szab("spokoj"), "nag") ?? undefined;
       if (oo.unik && (dzi.styl === "dociekliwy" || dzi.styl === "prowokator" || dzi.styl === "analityk" || czy(r, 0.35))) oo.dopytanie = dopytanie(g, p, dzi);
       return oo;
     });
@@ -223,7 +232,7 @@ function generatorKonf(s: StanGry, kx: Kontekst, dz: Dziennikarz, r: Los, d: Dan
     zawodnik: zw ? `${zw.imie} ${zw.nazwisko}` : null, zawodnikD: () => os("D"), zawodnikN: () => os("N"), zawodnikMs: () => os("Ms"), zawodnikB: () => os("B"), zZawodnikN: () => zZ(os("N")),
     ocena: d.zawodnikId ? (s.ostatnieOceny ?? []).find((o) => o.id === d.zawodnikId)?.ocena.toFixed(1).replace(".", ",") ?? null : null,
     klubD: klub ? klubP(klub.nazwa, klub.miasto, "D") : null, klubMs: klub ? klubP(klub.nazwa, klub.miasto, "Ms") : null,
-    derbyNazwa: kx.nastepny?.derby ?? (p?.kontekst === "Przed derbami" ? "Derby" : null),
+    derbyNazwa: (kx.nastepny?.derby ?? (p?.kontekst === "Przed derbami" ? "Derby" : null))?.replace(/\s*\(.*\)\s*$/, "") ?? null,
   };
   return new Generator({ r, gram: PYT, sloty, plecMowiacego: dz.plec, plecAdresata: "M", pamiec: pamiecGlobalna });
 }

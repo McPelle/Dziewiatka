@@ -1,0 +1,902 @@
+{
+ "5217": {
+  "status": "nowy",
+  "klucz": "5217",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5217.jpg",
+  "kolory": [
+   "#1090f0",
+   "#101010"
+  ]
+ },
+ "5213": {
+  "status": "nowy",
+  "klucz": "5213",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5213.jpg",
+  "kolory": [
+   "#107010",
+   "#105010"
+  ]
+ },
+ "5207": {
+  "status": "nowy",
+  "klucz": "5207",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5207.jpg",
+  "kolory": [
+   "#d03030",
+   "#f0f0f0"
+  ]
+ },
+ "5283": {
+  "status": "nowy",
+  "klucz": "5283",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5283.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "5281": {
+  "status": "nowy",
+  "klucz": "5281",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5281.jpg",
+  "kolory": [
+   "#1010f0",
+   "#f0f010"
+  ]
+ },
+ "5265": {
+  "status": "nowy",
+  "klucz": "5265",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5265.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "5205": {
+  "status": "nowy",
+  "klucz": "5205",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5205.jpg",
+  "kolory": [
+   "#105070",
+   "#103050"
+  ]
+ },
+ "5256": {
+  "status": "nowy",
+  "klucz": "5256",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5256.jpg",
+  "kolory": [
+   "#103070",
+   "#101010"
+  ]
+ },
+ "8805": {
+  "status": "nowy",
+  "klucz": "8805",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8805.jpg",
+  "kolory": [
+   "#f0f010",
+   "#b01010"
+  ]
+ },
+ "5282": {
+  "status": "nowy",
+  "klucz": "5282",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5282.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5209": {
+  "status": "nowy",
+  "klucz": "5209",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5209.jpg",
+  "kolory": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "5206": {
+  "status": "nowy",
+  "klucz": "5206",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5206.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#707090"
+  ]
+ },
+ "7250": {
+  "status": "nowy",
+  "klucz": "7250",
+  "zrodlo": "https://static.regiowyniki.pl/flags/7250.jpg",
+  "kolory": [
+   "#f0f010",
+   "#107030"
+  ]
+ },
+ "5270": {
+  "status": "nowy",
+  "klucz": "5270",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5270.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "433": {
+  "status": "nowy",
+  "klucz": "433",
+  "zrodlo": "https://static.regiowyniki.pl/flags/433.jpg",
+  "kolory": [
+   "#d03010",
+   "#f0f010"
+  ]
+ },
+ "428": {
+  "status": "nowy",
+  "klucz": "428",
+  "zrodlo": "https://static.regiowyniki.pl/flags/428.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "5202": {
+  "status": "nowy",
+  "klucz": "5202",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5202.jpg",
+  "kolory": [
+   "#f09030",
+   "#f0b070"
+  ]
+ },
+ "5201": {
+  "status": "nowy",
+  "klucz": "5201",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5201.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
+ },
+ "5964": {
+  "status": "nowy",
+  "klucz": "5964",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5964.jpg",
+  "kolory": [
+   "#f0f030",
+   "#103090"
+  ]
+ },
+ "5203": {
+  "status": "nowy",
+  "klucz": "5203",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5203.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#107010"
+  ]
+ },
+ "427": {
+  "status": "nowy",
+  "klucz": "427",
+  "zrodlo": "https://static.regiowyniki.pl/flags/427.jpg",
+  "kolory": [
+   "#103050",
+   "#707050"
+  ]
+ },
+ "5271": {
+  "status": "nowy",
+  "klucz": "5271",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5271.jpg",
+  "kolory": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "1489": {
+  "status": "nowy",
+  "klucz": "1489",
+  "zrodlo": "https://static.regiowyniki.pl/flags/1489.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#7070b0"
+  ]
+ },
+ "9863": {
+  "status": "brak"
+ },
+ "5204": {
+  "status": "nowy",
+  "klucz": "5204",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5204.jpg",
+  "kolory": [
+   "#105090",
+   "#3070b0"
+  ]
+ },
+ "430": {
+  "status": "nowy",
+  "klucz": "430",
+  "zrodlo": "https://static.regiowyniki.pl/flags/430.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#1070b0"
+  ]
+ },
+ "5290": {
+  "status": "nowy",
+  "klucz": "5290",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5290.jpg",
+  "kolory": [
+   "#d01030",
+   "#f0f0f0"
+  ]
+ },
+ "8431": {
+  "status": "nowy",
+  "klucz": "8431",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8431.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#f03010"
+  ]
+ },
+ "5295": {
+  "status": "nowy",
+  "klucz": "5295",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5295.jpg",
+  "kolory": [
+   "#7070b0",
+   "#b0b0d0"
+  ]
+ },
+ "1488": {
+  "status": "nowy",
+  "klucz": "1488",
+  "zrodlo": "https://static.regiowyniki.pl/flags/1488.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5289": {
+  "status": "nowy",
+  "klucz": "5289",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5289.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#f0f0d0"
+  ]
+ },
+ "5291": {
+  "status": "nowy",
+  "klucz": "5291",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5291.jpg",
+  "kolory": [
+   "#d03010",
+   "#109050"
+  ]
+ },
+ "5237": {
+  "status": "nowy",
+  "klucz": "5237",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5237.jpg",
+  "kolory": [
+   "#1090d0",
+   "#f0f0f0"
+  ]
+ },
+ "5277": {
+  "status": "nowy",
+  "klucz": "5277",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5277.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#50b030"
+  ]
+ },
+ "5292": {
+  "status": "nowy",
+  "klucz": "5292",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5292.jpg",
+  "kolory": [
+   "#f0f010",
+   "#509070"
+  ]
+ },
+ "8430": {
+  "status": "nowy",
+  "klucz": "8430",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8430.jpg",
+  "kolory": [
+   "#101010",
+   "#303030"
+  ]
+ },
+ "5294": {
+  "status": "nowy",
+  "klucz": "5294",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5294.jpg",
+  "kolory": [
+   "#70f0f0",
+   "#f0f0f0"
+  ]
+ },
+ "5253": {
+  "status": "nowy",
+  "klucz": "5253",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5253.jpg",
+  "kolory": [
+   "#30b0f0",
+   "#30b0d0"
+  ]
+ },
+ "8432": {
+  "status": "nowy",
+  "klucz": "8432",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8432.jpg",
+  "kolory": [
+   "#303030",
+   "#505050"
+  ]
+ },
+ "8051": {
+  "status": "nowy",
+  "klucz": "8051",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8051.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#3090d0"
+  ]
+ },
+ "5208": {
+  "status": "nowy",
+  "klucz": "5208",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5208.jpg",
+  "kolory": [
+   "#d0d0d0",
+   "#509070"
+  ]
+ },
+ "5296": {
+  "status": "nowy",
+  "klucz": "5296",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5296.jpg",
+  "kolory": [
+   "#309030",
+   "#307030"
+  ]
+ },
+ "5248": {
+  "status": "nowy",
+  "klucz": "5248",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5248.jpg",
+  "kolory": [
+   "#f0d030",
+   "#f0f0f0"
+  ]
+ },
+ "6297": {
+  "status": "nowy",
+  "klucz": "6297",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6297.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101050"
+  ]
+ },
+ "5252": {
+  "status": "nowy",
+  "klucz": "5252",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5252.jpg",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "6670": {
+  "status": "nowy",
+  "klucz": "6670",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6670.jpg",
+  "kolory": [
+   "#103070",
+   "#b0b0b0"
+  ]
+ },
+ "9619": {
+  "status": "brak"
+ },
+ "5262": {
+  "status": "nowy",
+  "klucz": "5262",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5262.jpg",
+  "kolory": [
+   "#109010",
+   "#f0f030"
+  ]
+ },
+ "5266": {
+  "status": "nowy",
+  "klucz": "5266",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5266.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#f0d0d0"
+  ]
+ },
+ "5259": {
+  "status": "nowy",
+  "klucz": "5259",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5259.jpg",
+  "kolory": [
+   "#d01030",
+   "#b01030"
+  ]
+ },
+ "5280": {
+  "status": "nowy",
+  "klucz": "5280",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5280.jpg",
+  "kolory": [
+   "#3090f0",
+   "#1090d0"
+  ]
+ },
+ "5276": {
+  "status": "nowy",
+  "klucz": "5276",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5276.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#f03030"
+  ]
+ },
+ "5240": {
+  "status": "nowy",
+  "klucz": "5240",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5240.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#f0b0b0"
+  ]
+ },
+ "5273": {
+  "status": "nowy",
+  "klucz": "5273",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5273.jpg",
+  "kolory": [
+   "#f0f010",
+   "#309010"
+  ]
+ },
+ "5285": {
+  "status": "nowy",
+  "klucz": "5285",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5285.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5269": {
+  "status": "nowy",
+  "klucz": "5269",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5269.jpg",
+  "kolory": [
+   "#f0f010",
+   "#109030"
+  ]
+ },
+ "5244": {
+  "status": "nowy",
+  "klucz": "5244",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5244.jpg",
+  "kolory": [
+   "#107010",
+   "#709010"
+  ]
+ },
+ "5238": {
+  "status": "nowy",
+  "klucz": "5238",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5238.jpg",
+  "kolory": [
+   "#101010",
+   "#d01010"
+  ]
+ },
+ "5260": {
+  "status": "nowy",
+  "klucz": "5260",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5260.jpg",
+  "kolory": [
+   "#f0f010",
+   "#303010"
+  ]
+ },
+ "5258": {
+  "status": "nowy",
+  "klucz": "5258",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5258.jpg",
+  "kolory": [
+   "#101010",
+   "#f0f010"
+  ]
+ },
+ "5224": {
+  "status": "nowy",
+  "klucz": "5224",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5224.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "10025": {
+  "status": "brak"
+ },
+ "5293": {
+  "status": "nowy",
+  "klucz": "5293",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5293.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#f0f050"
+  ]
+ },
+ "9640": {
+  "status": "nowy",
+  "klucz": "9640",
+  "zrodlo": "https://static.regiowyniki.pl/flags/9640.jpg",
+  "kolory": [
+   "#101010",
+   "#f0d010"
+  ]
+ },
+ "5229": {
+  "status": "nowy",
+  "klucz": "5229",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5229.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#d0f0f0"
+  ]
+ },
+ "5268": {
+  "status": "nowy",
+  "klucz": "5268",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5268.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5284": {
+  "status": "nowy",
+  "klucz": "5284",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5284.jpg",
+  "kolory": [
+   "#d0d010",
+   "#107010"
+  ]
+ },
+ "5215": {
+  "status": "nowy",
+  "klucz": "5215",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5215.jpg",
+  "kolory": [
+   "#f01030",
+   "#303090"
+  ]
+ },
+ "8005": {
+  "status": "brak"
+ },
+ "8997": {
+  "status": "brak"
+ },
+ "5263": {
+  "status": "nowy",
+  "klucz": "5263",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5263.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#90d0f0"
+  ]
+ },
+ "5255": {
+  "status": "nowy",
+  "klucz": "5255",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5255.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
+ },
+ "5226": {
+  "status": "nowy",
+  "klucz": "5226",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5226.jpg",
+  "kolory": [
+   "#105070",
+   "#103050"
+  ]
+ },
+ "10041": {
+  "status": "brak"
+ },
+ "9639": {
+  "status": "brak"
+ },
+ "5278": {
+  "status": "nowy",
+  "klucz": "5278",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5278.jpg",
+  "kolory": [
+   "#5090d0",
+   "#507090"
+  ]
+ },
+ "5272": {
+  "status": "nowy",
+  "klucz": "5272",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5272.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#109010"
+  ]
+ },
+ "7845": {
+  "status": "nowy",
+  "klucz": "7845",
+  "zrodlo": "https://static.regiowyniki.pl/flags/7845.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#307090"
+  ]
+ },
+ "6302": {
+  "status": "nowy",
+  "klucz": "6302",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6302.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "9281": {
+  "status": "brak"
+ },
+ "6300": {
+  "status": "nowy",
+  "klucz": "6300",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6300.jpg",
+  "kolory": [
+   "#b0b0b0",
+   "#5090f0"
+  ]
+ },
+ "5286": {
+  "status": "nowy",
+  "klucz": "5286",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5286.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5250": {
+  "status": "nowy",
+  "klucz": "5250",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5250.jpg",
+  "kolory": [
+   "#1090f0",
+   "#1090d0"
+  ]
+ },
+ "6911": {
+  "status": "nowy",
+  "klucz": "6911",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6911.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#5050b0"
+  ]
+ },
+ "5236": {
+  "status": "nowy",
+  "klucz": "5236",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5236.jpg",
+  "kolory": [
+   "#f03010",
+   "#d03010"
+  ]
+ },
+ "7150": {
+  "status": "nowy",
+  "klucz": "7150",
+  "zrodlo": "https://static.regiowyniki.pl/flags/7150.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#107030"
+  ]
+ },
+ "6251": {
+  "status": "nowy",
+  "klucz": "6251",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6251.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "9735": {
+  "status": "nowy",
+  "klucz": "9735",
+  "zrodlo": "https://static.regiowyniki.pl/flags/9735.jpg",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "6295": {
+  "status": "nowy",
+  "klucz": "6295",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6295.jpg",
+  "kolory": [
+   "#109010",
+   "#101010"
+  ]
+ },
+ "5245": {
+  "status": "nowy",
+  "klucz": "5245",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5245.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#f03010"
+  ]
+ },
+ "5279": {
+  "status": "nowy",
+  "klucz": "5279",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5279.jpg",
+  "kolory": [
+   "#b0b010",
+   "#103010"
+  ]
+ },
+ "6301": {
+  "status": "nowy",
+  "klucz": "6301",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6301.jpg",
+  "kolory": [
+   "#d03010",
+   "#f0f010"
+  ]
+ },
+ "9284": {
+  "status": "nowy",
+  "klucz": "9284",
+  "zrodlo": "https://static.regiowyniki.pl/flags/9284.jpg",
+  "kolory": [
+   "#d03030",
+   "#f0f0f0"
+  ]
+ },
+ "5222": {
+  "status": "nowy",
+  "klucz": "5222",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5222.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#109010"
+  ]
+ },
+ "5210": {
+  "status": "nowy",
+  "klucz": "5210",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5210.jpg",
+  "kolory": [
+   "#1030f0",
+   "#f0d010"
+  ]
+ },
+ "5267": {
+  "status": "nowy",
+  "klucz": "5267",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5267.jpg",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "9618": {
+  "status": "nowy",
+  "klucz": "9618",
+  "zrodlo": "https://static.regiowyniki.pl/flags/9618.jpg",
+  "kolory": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "5233": {
+  "status": "nowy",
+  "klucz": "5233",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5233.jpg",
+  "kolory": [
+   "#103090",
+   "#103070"
+  ]
+ },
+ "10045": {
+  "status": "nowy",
+  "klucz": "10045",
+  "zrodlo": "https://static.regiowyniki.pl/flags/10045.jpg",
+  "kolory": [
+   "#101010",
+   "#f0f010"
+  ]
+ },
+ "9283": {
+  "status": "brak"
+ },
+ "5257": {
+  "status": "nowy",
+  "klucz": "5257",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5257.jpg",
+  "kolory": [
+   "#303090",
+   "#f0f0f0"
+  ]
+ },
+ "5261": {
+  "status": "nowy",
+  "klucz": "5261",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5261.jpg",
+  "kolory": [
+   "#101010",
+   "#d01010"
+  ]
+ },
+ "6305": {
+  "status": "nowy",
+  "klucz": "6305",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6305.jpg",
+  "kolory": [
+   "#5070f0",
+   "#101010"
+  ]
+ },
+ "6660": {
+  "status": "nowy",
+  "klucz": "6660",
+  "zrodlo": "https://static.regiowyniki.pl/flags/6660.jpg",
+  "kolory": [
+   "#b01010",
+   "#901010"
+  ]
+ },
+ "8801": {
+  "status": "nowy",
+  "klucz": "8801",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8801.jpg",
+  "kolory": [
+   "#101010",
+   "#f0f010"
+  ]
+ },
+ "5214": {
+  "status": "nowy",
+  "klucz": "5214",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5214.jpg",
+  "kolory": [
+   "#f0f0f0",
+   "#509070"
+  ]
+ }
+}

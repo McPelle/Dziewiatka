@@ -1,3 +1,4 @@
+import { ZALOZENIE_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // Rok założenia klubu (fakt publiczny). Znane kluby + pomorskie III/IV/V ligi (z infoboksów Wikipedii).
 // Brak w słowniku = nie pokazujemy roku (nie zgadujemy — amatorskie kluby często nie mają udokumentowanej daty).
 
@@ -2270,3 +2271,4 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
 export function rokZalozenia(nazwa: string): number | undefined {
   return ZALOZENIE_KLUBOW[nazwa];
 }
+uzupelnij(ZALOZENIE_KLUBOW, ZALOZENIE_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

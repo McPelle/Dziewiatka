@@ -1,0 +1,387 @@
+{
+ "5217": {},
+ "5213": {},
+ "5207": {
+  "rokZalozenia": 1921,
+  "barwy": "czerwono-niebiesko-białe",
+  "artykul": "Sparta Kazimierza Wielka"
+ },
+ "5283": {},
+ "5281": {
+  "rokZalozenia": 1946,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Konie",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "0000FF",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "00AA00",
+    "koszulka": "00AA00",
+    "prawareka": "00AA00",
+    "spodenki": "000000",
+    "skarpety": "00AA00"
+   }
+  ],
+  "artykul": "Neptun Końskie"
+ },
+ "5265": {},
+ "5205": {
+  "rokZalozenia": 1972,
+  "barwy": "czerwono-granatowe",
+  "artykul": "Spartakus Daleszyce"
+ },
+ "5256": {},
+ "8805": {},
+ "5282": {},
+ "5209": {},
+ "5206": {
+  "rokZalozenia": 1947,
+  "barwy": "biało–granatowe",
+  "stadion": "Stadion piłkarski w Ożarowie",
+  "artykul": "Alit Ożarów"
+ },
+ "7250": {
+  "rokZalozenia": 1973,
+  "barwyHex": [
+   "#ffc125",
+   "#b80000"
+  ],
+  "barwy": "żółto-czerwone",
+  "przydomek": "Scyzory; Złocisto-Krwiści; Koroniarze",
+  "stadion": "Exbud Arena",
+  "stadionArtykul": "Arena Kielce",
+  "stroje": [
+   {
+    "lewareka": "FFEE00",
+    "prawareka": "FFEE00",
+    "spodenki": "FF1100",
+    "skarpety": "FFFF00",
+    "paski_kos": "_korona2526h"
+   },
+   {
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_korona2526a"
+   }
+  ],
+  "artykul": "Korona Kielce"
+ },
+ "5270": {},
+ "433": {
+  "rokZalozenia": 1978,
+  "barwy": "niebiesko-biało-czerwone",
+  "artykul": "Wierna Małogoszcz"
+ },
+ "428": {
+  "rokZalozenia": 1928,
+  "barwy": "niebiesko-biało-czerwone",
+  "przydomek": "trójkolorowi",
+  "stadion": "Stadion Rejów",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "211288",
+    "skarpety": "FF0000",
+    "paski_kos": "_red_stripes"
+   },
+   {
+    "lewareka": "4169E1",
+    "koszulka": "4169E1",
+    "prawareka": "4169E1",
+    "spodenki": "4169E1",
+    "skarpety": "4169E1"
+   }
+  ],
+  "artykul": "Granat Skarżysko-Kamienna"
+ },
+ "5202": {
+  "rokZalozenia": 1947,
+  "barwy": "pomarańczowo-bordowe",
+  "artykul": "Hetman Włoszczowa"
+ },
+ "5201": {
+  "rokZalozenia": 1924,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Suchedniowie (pojemność 1000 osób)",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF",
+    "paski_kos": "_bluestripes"
+   },
+   {
+    "lewareka": "FAF231",
+    "koszulka": "FAF231",
+    "prawareka": "FAF231",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Orlicz Suchedniów"
+ },
+ "5964": {
+  "rokZalozenia": 1946,
+  "barwy": "żółto-niebieskie",
+  "stadion": "Stadion MOSiR-u",
+  "stadionArtykul": "Stadion MOSiR-u w Pińczowie",
+  "artykul": "Nida Pińczów"
+ },
+ "5203": {},
+ "427": {
+  "rokZalozenia": 1948,
+  "barwy": "żółto-czarno-zielone",
+  "artykul": "Łysica Bodzentyn"
+ },
+ "5271": {},
+ "1489": {},
+ "9863": {
+  "rokZalozenia": 1945,
+  "barwy": "zielono-czarne",
+  "przydomek": "Armia ze Staszowa",
+  "stadion": "Stadion przy ulicy Koszarowej 7",
+  "stroje": [
+   {
+    "koszulka": "009B3A",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   },
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "000000",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Olimpia Pogoń Staszów"
+ },
+ "5204": {},
+ "430": {
+  "rokZalozenia": 1925,
+  "barwy": "niebiesko-biało-czerwone",
+  "stadion": "Miejski Stadion Sportowy w Sandomierzu",
+  "stadionArtykul": "Miejski Stadion Sportowy w Sandomierzu",
+  "artykul": "Wisła Sandomierz"
+ },
+ "5290": {},
+ "8431": {
+  "rokZalozenia": 1926,
+  "barwy": "zielono-czarne",
+  "przydomek": "Zielono-Czarni",
+  "stadion": "Miejski Stadion Sportowy w Starachowicach",
+  "stadionArtykul": "Stadion Miejski w Starachowicach",
+  "stroje": [
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "000000",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "008000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Star Starachowice"
+ },
+ "5295": {},
+ "1488": {},
+ "5289": {},
+ "5291": {},
+ "5237": {},
+ "5277": {},
+ "5292": {},
+ "8430": {},
+ "5294": {},
+ "5253": {},
+ "8432": {},
+ "8051": {},
+ "5208": {},
+ "5296": {},
+ "5248": {},
+ "6297": {},
+ "5252": {},
+ "6670": {},
+ "9619": {},
+ "5262": {},
+ "5266": {},
+ "5259": {},
+ "5280": {},
+ "5276": {},
+ "5240": {
+  "rokZalozenia": 1972,
+  "barwy": "czerwono–białe",
+  "stadion": "Stadion w Bukowie",
+  "artykul": "Bucovia Bukowa"
+ },
+ "5273": {},
+ "5285": {},
+ "5269": {},
+ "5244": {},
+ "5238": {},
+ "5260": {},
+ "5258": {
+  "rokZalozenia": 1929,
+  "barwy": "pomarańczowo-czarne",
+  "przydomek": "Pomarańczowo-Czarni,; Świętokrzyska Duma,; KSZOki",
+  "stadion": "Miejski Stadion Sportowy „KSZO”",
+  "stadionArtykul": "Miejski Stadion Sportowy KSZO w Ostrowcu Świętokrzyskim",
+  "stroje": [
+   {
+    "lewareka": "FF6600",
+    "koszulka": "FF6600",
+    "prawareka": "FF6600",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_jomachampion1819ob"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "FF6600",
+    "paski_kos": "_jomachampion1819bw"
+   }
+  ],
+  "artykul": "KSZO Ostrowiec Świętokrzyski (piłka nożna)"
+ },
+ "5224": {},
+ "10025": {},
+ "5293": {},
+ "9640": {},
+ "5229": {},
+ "5268": {},
+ "5284": {},
+ "5215": {},
+ "8005": {},
+ "8997": {},
+ "5263": {},
+ "5255": {
+  "rokZalozenia": 1924,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Suchedniowie (pojemność 1000 osób)",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF",
+    "paski_kos": "_bluestripes"
+   },
+   {
+    "lewareka": "FAF231",
+    "koszulka": "FAF231",
+    "prawareka": "FAF231",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Orlicz Suchedniów"
+ },
+ "5226": {
+  "rokZalozenia": 1972,
+  "barwy": "czerwono-granatowe",
+  "artykul": "Spartakus Daleszyce"
+ },
+ "10041": {
+  "rokZalozenia": 1946,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Konie",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "0000FF",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "00AA00",
+    "koszulka": "00AA00",
+    "prawareka": "00AA00",
+    "spodenki": "000000",
+    "skarpety": "00AA00"
+   }
+  ],
+  "artykul": "Neptun Końskie"
+ },
+ "9639": {},
+ "5278": {},
+ "5272": {},
+ "7845": {},
+ "6302": {},
+ "9281": {},
+ "6300": {},
+ "5286": {},
+ "5250": {},
+ "6911": {},
+ "5236": {},
+ "7150": {},
+ "6251": {},
+ "9735": {
+  "rokZalozenia": 1946,
+  "barwy": "biało-czerwono-czarne",
+  "artykul": "AKS 1947 Busko-Zdrój"
+ },
+ "6295": {},
+ "5245": {},
+ "5279": {},
+ "6301": {
+  "rokZalozenia": 1978,
+  "barwy": "niebiesko-biało-czerwone",
+  "artykul": "Wierna Małogoszcz"
+ },
+ "9284": {},
+ "5222": {},
+ "5210": {},
+ "5267": {},
+ "9618": {},
+ "5233": {},
+ "10045": {
+  "rokZalozenia": 1929,
+  "barwy": "pomarańczowo-czarne",
+  "przydomek": "Pomarańczowo-Czarni,; Świętokrzyska Duma,; KSZOki",
+  "stadion": "Miejski Stadion Sportowy „KSZO”",
+  "stadionArtykul": "Miejski Stadion Sportowy KSZO w Ostrowcu Świętokrzyskim",
+  "stroje": [
+   {
+    "lewareka": "FF6600",
+    "koszulka": "FF6600",
+    "prawareka": "FF6600",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_jomachampion1819ob"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "FF6600",
+    "paski_kos": "_jomachampion1819bw"
+   }
+  ],
+  "artykul": "KSZO Ostrowiec Świętokrzyski (piłka nożna)"
+ },
+ "9283": {},
+ "5257": {},
+ "5261": {},
+ "6305": {},
+ "6660": {},
+ "8801": {},
+ "5214": {}
+}

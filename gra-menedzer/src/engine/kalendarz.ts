@@ -3,6 +3,7 @@
 // przerwa zimowa, runda wiosenna mar-cze). Sezon 0 = 2026/27.
 import type { StanGry } from "./types";
 
+import { KAL_GEN } from "../data/wojewodztwaGen";
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 
 function fmt(d: Date): string {
@@ -123,6 +124,7 @@ export interface KalSzczebla { startJesien: [number, number]; startWiosna: [numb
 // Realne terminarze 2026/27 (PZPN B1L/B2L/B3L, ekstraklasa.org, ramowe terminarze K-PZPN i ZZPN; MZPN i Pomorski ZPN —
 // wiosna wg 2025/26). Urlop + przygotowania = przerwa między ostatnią a pierwszą kolejką danej rundy.
 const KAL: { re: RegExp; k: KalSzczebla }[] = [
+  ...KAL_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   // Warmińsko-Mazurski ZPN — ramowy kalendarz 2026/27 (wmzpn.pl): IV liga i okręgówka 1–2.08 → 14–15.11, wiosna od 6–7.03,
   // koniec 12–13.06; klasa A 15–16.08 → 14–15.11, wiosna od 20–21.03; klasa B 15–16.08 → 24–25.10, wiosna od 3–4.04.
   { re: /iv liga warmińsko|okręgowa — warmińsko/i, k: { startJesien: [8, 1], startWiosna: [3, 6], urlopLato: 21, urlopZima: 60, przygLato: 28, przygZima: 51 } },

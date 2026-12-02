@@ -11,9 +11,11 @@ import { tabelaLigi } from "./swiat";
 import { typLigi } from "./regulyZpn";
 import type { StanGry, Zawodnik } from "./types";
 
+import { MEDIA_GEN, BRANZE_GEN } from "../data/wojewodztwaGen";
 export interface MediaRegionu { gazeta: string; tv: string; radio: string; portal: string }
 /** Prawdziwe media regionalne wg województwa (kod ZPN). */
 export const MEDIA_REGIONU: Record<string, MediaRegionu> = {
+  ...MEDIA_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   MZPN: { gazeta: "Gazeta Krakowska", tv: "TVP3 Kraków", radio: "Radio Kraków", portal: "sportowetempo.pl" },
   POM: { gazeta: "Dziennik Bałtycki", tv: "TVP3 Gdańsk", radio: "Radio Gdańsk", portal: "trojmiasto.pl" },
   ZZPN: { gazeta: "Głos Szczeciński", tv: "TVP3 Szczecin", radio: "Radio Szczecin", portal: "wszczecinie.pl" },
@@ -135,6 +137,7 @@ export function transmisjaRegionalna(s: StanGry, domId: string, goscId: string):
 // ——— Realia niższych lig (wołane co kolejkę razem z tydzienRegionu) ———
 /** Typowe branże lokalnych sponsorów w regionie (realia gospodarcze województw). */
 export const BRANZE_REGIONU: Record<string, string[]> = {
+  ...BRANZE_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   MZPN: ["piekarnia", "tartak", "pensjonat z Podhala", "hurtownia budowlana", "firma transportowa"],
   POM: ["przetwórnia ryb", "stocznia remontowa", "port jachtowy", "pensjonat nad morzem", "firma logistyczna"],
   ZZPN: ["port i logistyka", "przetwórnia ryb", "firma budowlana", "hotel nad Bałtykiem", "skład drewna"],

@@ -17,10 +17,12 @@ import { typLigi } from "./regulyZpn";
 import { zpnSciezki } from "./zpn";
 import type { StanGry } from "./types";
 
+import { ZMIANY_GEN, ZMIANY_PUCHAR_GEN } from "../data/wojewodztwaGen";
 export interface RegulaZmian { limit: number; okienka: number; powrotne: boolean; rezerwowi: number; maxIIpol?: number; opis: string; zrodlo: string }
 
 type Wpis = number | "P";
 const TAB: Record<string, { IV: Wpis; V?: Wpis; OKR: Wpis; A: Wpis; B: Wpis; C?: Wpis; okienka?: number; maxIIpol?: number; maxIIpolIV?: number; rez?: number; zrodlo: string }> = {
+  ...ZMIANY_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   POM: { IV: 5, V: 5, OKR: 5, A: 5, B: 7, zrodlo: "Pomorski ZPN 2026/27" },
   DOL: { IV: 9, OKR: 9, A: 9, B: 9, C: 9, okienka: 99, maxIIpol: 6, zrodlo: "Dolnośląski ZPN 2026/27, § 21" },
   KP: { IV: 5, OKR: 7, A: 7, B: 7, zrodlo: "Kujawsko-Pomorski ZPN 2026/27, zał. 5" },
@@ -35,6 +37,7 @@ const TAB: Record<string, { IV: Wpis; V?: Wpis; OKR: Wpis; A: Wpis; B: Wpis; C?:
 
 // Puchar Polski na szczeblu ZPN — zmiany wg regulaminów pucharowych 2026/27 (dogrywka: +1 tam, gdzie regulamin to przewiduje).
 const PUCHAR_ZPN: Record<string, { limit: number; dogr: number; okienka?: number; maxIIpol?: number; zrodlo: string }> = {
+  ...ZMIANY_PUCHAR_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   POM: { limit: 5, dogr: 1, zrodlo: "Regulamin PP Pomorskiego ZPN 2026/27" },
   KP: { limit: 5, dogr: 1, zrodlo: "Regulamin PP K-PZPN 2026/27" },
   ZZPN: { limit: 7, dogr: 0, zrodlo: "Regulamin PP ZZPN 2026/27" },

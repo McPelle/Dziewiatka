@@ -289,12 +289,12 @@ const SZABLONY: { tekst: string; rytm: string; melodia: number[] }[] = [
   { tekst: "Cała {M} śpiewa z nami!", rytm: "rownie", melodia: [0, 0, 2, 2, 4, 2, 0, 0, 0] },
   { tekst: "Jeszcze jeden, jeszcze jeden!", rytm: "rownie", melodia: [0, 0, 2, 2, 0, 0, 2, 2] },
 ];
-export interface OpcjeDopingu { nazwa?: string; miasto?: string; sila?: number; powtorzen?: number; szablon?: number }
+export interface OpcjeDopingu { nazwa?: string; miasto?: string; sila?: number; powtorzen?: number; szablon?: number; /** Prawdziwa przyśpiewka klubu (krótki fragment z data/przyspiewki). */ przyspiewka?: string }
 /** Przyśpiewka młyna: chór (pojedynczy śpiewacy + masa) z rytmem, bęben i klaskanie. Zwraca stereo i tempo. */
 export const doping = (p: ProfilStadionu, widzow: number, o: OpcjeDopingu, los: Los, sr: number) => wykonaj(dopingP(p, widzow, o, los, sr));
 export function* dopingP(p: ProfilStadionu, widzow: number, o: OpcjeDopingu, los: Los, sr: number): Praca<Stereo> {
   const K = nazwaDoSpiewu(o.nazwa || p.nazwaKlubu || "Hej"), M = o.miasto ?? K;
-  const sz = SZABLONY[(o.szablon ?? los.int(0, SZABLONY.length - 1)) % SZABLONY.length];
+  const sz = o.przyspiewka ? { tekst: o.przyspiewka, rytm: "rownie", melodia: [0, 0, 2, 2, 4, 2, 0, 0, 2, 2, 0, 0] } : SZABLONY[(o.szablon ?? los.int(0, SZABLONY.length - 1)) % SZABLONY.length];
   const tekst = sz.tekst.replace(/\{K\}/g, K).replace(/\{M\}/g, M);
   const beat = 60 / p.tempo, sila = zakres(o.sila ?? 1, 0.1, 1.5), powt = o.powtorzen ?? 2;
   // rytm: słowa → sylaby; każde słowo zajmuje 1 ćwierćnutę na sylabę (wykrzyknik = pauza ćwierćnuty)
@@ -322,6 +322,15 @@ export function* dopingP(p: ProfilStadionu, widzow: number, o: OpcjeDopingu, los
       const buf = yield* powiedzP(sy.slowo, { glos: g, sr, los: lk.pod(sy.t), wysilek: 0.85, czasy, nuty, zrodla: masaG ? Math.min(16, 4 + sk.naGrupe * 2) : 1, rozrzut: masaG ? 45 : 0 });
       yield;
       dodajMono(s, oddal(buf, sr, masaG ? 30 : lk.od(8, 35)), Math.floor((r * fraza + sy.t + opozn + 0.3) * sr), masaG ? 0 : lk.z() * 0.9, (masaG ? 0.9 + sk.masa * 0.6 : 0.6) * sila);
+    }
+  }
+  // tysiące gardeł: gęsta „ściana” śpiewu idąca za obwiednią chóru (widmo śpiewu krzykiem, dekorelacja L/P)
+  if (sk.masa > 0) {
+    const n = s.l.length, ob = new Float32Array(n), sl = new Jb(sr, 12);
+    for (let i = 0; i < n; i++) ob[i] = sl.p(Math.abs(s.l[i] + s.r[i]));
+    for (const [kan, z] of [[s.l, "L"], [s.r, "R"]] as const) {
+      const lr = los.pod(`sciana${z}`), pk = new Rozowy(lr), hp = new Bq(sr, "hp", 220, 0.7), f1 = new Bq(sr, "peak", 650, 1.2, 9), f2 = new Bq(sr, "peak", 1700, 1.4, 6), lp = new Bq(sr, "lp", 4200, 0.6);
+      for (let i = 0; i < n; i++) { if ((i & 8191) === 0) yield; kan[i] += lp.p(f2.p(f1.p(hp.p(pk.p())))) * ob[i] * sk.masa * 1.6 * sila; }
     }
   }
   // bęben: na każde „mocne” — sylaby na raz, plus przejście na koniec frazy

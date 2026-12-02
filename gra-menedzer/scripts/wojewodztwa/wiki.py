@@ -46,7 +46,7 @@ def raw(tytul: str, cache: str):
 
 
 def _pole(inf: str, n: str) -> str:
-    m = re.search(rf"\|\s*{re.escape(n)}\s*=\s*(.*?)\n\s*(?:\||\}}\}})", inf, re.S)
+    m = re.search(rf"\|[ \t]*{re.escape(n)}[ \t]*=[ \t]*([^\n]*)", inf)
     return m.group(1).strip() if m else ""
 
 

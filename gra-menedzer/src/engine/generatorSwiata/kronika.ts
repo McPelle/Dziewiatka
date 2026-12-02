@@ -113,7 +113,7 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
           const dom = persp === w.dom;
           const a = dom ? w.gd : w.gg, b = dom ? w.gg : w.gd;
           const rid = dom ? w.gosc : w.dom;
-          const str = (w.zdarzenia ?? []).filter((z) => z.typ === "gol" && z.klubId === persp).map((z) => { const p = s.zawodnicy[z.zawodnikId]; return p ? `${p.imie} ${p.nazwisko}` : ""; }).filter(Boolean).join(";");
+          const str = (w.zdarzenia ?? []).filter((z) => z.typ === "gol" && z.klubId === persp).map((z) => { const p = s.zawodnicy[z.zawodnikId]; return p ? `${p.kraj && p.kraj !== "Polska" ? "~" : ""}${p.imie} ${p.nazwisko}` : ""; // „~” = cudzoziemiec (bez odmiany) }).filter(Boolean).join(";");
           const pozno = (w.zdarzenia ?? []).some((z) => z.typ === "gol" && z.klubId === persp && z.min >= 85) ? 1 : 0;
           const t: TypWpisu = derbyN ? "derby" : a - b >= 4 ? "pogrom" : "wynik";
           dodaj(c, persp, t, { rn: s.kluby[rid].nazwa, rid, a, b, dom: dom ? 1 : 0, ...(str ? { str } : {}), ...(pozno ? { pozno } : {}), ...(derbyN ? { dn: derbyN } : {}) }, mojMecz ? (t === "wynik" ? 1 : 2) : 1, i + 1);
@@ -143,8 +143,8 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
       const k = s.kluby[id]; if (!k) continue;
       const ser = k.seria ?? 0, bylo = st.meta.ser[id] ?? 0;
       if (!zimny && ser !== bylo) {
-        if (ser >= 3 && ser > bylo && (ser === 5 || ser === 7 || ser >= 10 || (ser === 3 && (blizej || id === s.mojKlub)))) dodaj(c, id, "seria", { n: ser }, ser >= 7 ? 2 : 1);
-        if (ser <= -4 && ser < bylo && (ser === -5 || ser === -8 || ser <= -10 || (ser === -4 && id === s.mojKlub))) dodaj(c, id, "seriaP", { n: -ser }, 1);
+        if (ser >= 3 && ser > bylo && (ser === 5 || ser === 7 || (ser >= 10 && ser % 5 === 0) || (ser === 3 && (blizej || id === s.mojKlub)))) dodaj(c, id, "seria", { n: ser }, ser >= 7 ? 2 : 1);
+        if (ser <= -4 && ser < bylo && (ser === -5 || ser === -8 || (ser <= -10 && ser % 5 === 0) || (ser === -4 && id === s.mojKlub))) dodaj(c, id, "seriaP", { n: -ser }, 1);
       }
       st.meta.ser[id] = ser;
       const tr = k.trenerNazwisko ? `${k.trenerImie ?? ""} ${k.trenerNazwisko}`.trim() : "";
@@ -181,16 +181,17 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
       if (!prev || zimny) continue;
       const [pm, pg, pk] = prev;
       const zn = `${z.imie} ${z.nazwisko}`;
+      const zo: Record<string, number> = z.kraj && z.kraj !== "Polska" ? { zo: 1 } : {}; // cudzoziemiec — nazwisko bez odmiany
       const moj = k.id === s.mojKlub;
-      const progM = (x: number) => (x >= 100 ? Math.floor(x / 50) * 50 : moj && x >= 50 ? 50 : 0);
-      const progG = (x: number) => (x >= 50 ? Math.floor(x / 25) * 25 : moj && x >= 25 ? 25 : 0);
-      if (progM(dk.mecze) > progM(pm) && progM(dk.mecze) > 0) dodaj(c, k.id, "jubileuszM", { zn, n: progM(dk.mecze) }, progM(dk.mecze) >= 200 ? 2 : 1);
-      if (progG(dk.gole) > progG(pg) && progG(dk.gole) > 0) dodaj(c, k.id, "jubileuszG", { zn, n: progG(dk.gole) }, progG(dk.gole) >= 100 ? 2 : 1);
+      const progM = (x: number) => (moj ? (x >= 100 ? Math.floor(x / 50) * 50 : x >= 50 ? 50 : 0) : Math.floor(x / 100) * 100);
+      const progG = (x: number) => (moj ? (x >= 50 ? Math.floor(x / 25) * 25 : x >= 25 ? 25 : 0) : Math.floor(x / 50) * 50);
+      if (progM(dk.mecze) > progM(pm) && progM(dk.mecze) > 0) dodaj(c, k.id, "jubileuszM", { zn, ...zo, n: progM(dk.mecze) }, progM(dk.mecze) >= 200 ? 2 : 1);
+      if (progG(dk.gole) > progG(pg) && progG(dk.gole) > 0) dodaj(c, k.id, "jubileuszG", { zn, ...zo, n: progG(dk.gole) }, progG(dk.gole) >= 100 ? 2 : 1);
       const pK = (x: number) => Math.floor(x / 100) * 100;
-      if (moj && pK(kar) > pK(pk) && pK(kar) >= 100 && pK(kar) !== progM(dk.mecze)) dodaj(c, k.id, "jubileuszK", { zn, n: pK(kar) }, 1);
-      if (moj && pm === 0 && dk.mecze >= 1 && z.wiek <= 18) dodaj(c, k.id, "debiut", { zn, n: z.wiek }, 1);
-      if (rekM && !rek[0] && dk.mecze > rekM.mecze && pm <= rekM.mecze) { rek[0] = 1; dodaj(c, k.id, "rekordM", { zn, n: dk.mecze, leg: `${rekM.osoba.imie} ${rekM.osoba.nazwisko}`, stary: rekM.mecze }, 3); }
-      if (rekG && rekG.gole > 0 && !rek[1] && dk.gole > rekG.gole && pg <= rekG.gole) { rek[1] = 1; dodaj(c, k.id, "rekordG", { zn, n: dk.gole, leg: `${rekG.osoba.imie} ${rekG.osoba.nazwisko}`, stary: rekG.gole }, 3); }
+      if (moj && pK(kar) > pK(pk) && pK(kar) >= 100 && pK(kar) !== progM(dk.mecze)) dodaj(c, k.id, "jubileuszK", { zn, ...zo, n: pK(kar) }, 1);
+      if (moj && pm === 0 && dk.mecze >= 1 && z.wiek <= 18) dodaj(c, k.id, "debiut", { zn, ...zo, n: z.wiek }, 1);
+      if (rekM && !rek[0] && dk.mecze > rekM.mecze && pm <= rekM.mecze) { rek[0] = 1; dodaj(c, k.id, "rekordM", { zn, ...zo, n: dk.mecze, leg: `${rekM.osoba.imie} ${rekM.osoba.nazwisko}`, stary: rekM.mecze }, 3); }
+      if (rekG && rekG.gole > 0 && !rek[1] && dk.gole > rekG.gole && pg <= rekG.gole) { rek[1] = 1; dodaj(c, k.id, "rekordG", { zn, ...zo, n: dk.gole, leg: `${rekG.osoba.imie} ${rekG.osoba.nazwisko}`, stary: rekG.gole }, 3); }
     }
   }
 
@@ -198,18 +199,26 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
   const rej = wpisyTransferow(s);
   const odIdx = st.meta.trIdx ?? (zimny ? rej.length : 0);
   if (!zimny) {
+    const bezKlubu: string[] = [];
     const poNazwie = new Map<string, Klub>(); for (const k of Object.values(s.kluby)) poNazwie.set(k.nazwa, k);
     for (let i = odIdx; i < rej.length; i++) {
       const t = rej[i];
+      const zo: Record<string, number> = (s.zawodnicy[t.z]?.kraj ?? "Polska") !== "Polska" ? { zo: 1 } : {};
       if (t.t === "akademia" || t.t === "nowy" || t.t === "koniec" || t.t === "wyroznienie") continue;
       const doK = t.do ? poNazwie.get(t.do) : undefined, odK = t.od ? poNazwie.get(t.od) : undefined;
       if (doK && (blisko(s, doK) || doK.id === s.mojKlub)) {
         const bylWczesniej = t.t !== "powrot" && rej.slice(0, i).reverse().find((x) => x.z === t.z && x.od === doK.nazwa && x.t !== "wypozyczenie");
-        if (bylWczesniej) dodaj(c, doK.id, "powrot", { zn: t.n, z: t.od ?? "", lat: Math.max(0, t.s - bylWczesniej.s) }, 2);
-        else if (t.t !== "powrot" && (doK.id === s.mojKlub || (t.k ?? 0) > 0)) dodaj(c, doK.id, "transfer", { zn: t.n, z: t.od ?? "", poz: t.p, wiek: t.w, ...(t.k ? { kw: t.k } : {}) }, doK.id === s.mojKlub ? 1 : 1);
+        if (bylWczesniej) dodaj(c, doK.id, "powrot", { zn: t.n, ...zo, z: t.od ?? "", lat: Math.max(0, t.s - bylWczesniej.s) }, 2);
+        else if (t.t !== "powrot" && (doK.id === s.mojKlub || (t.k ?? 0) > 0)) dodaj(c, doK.id, "transfer", { zn: t.n, ...zo, z: t.od ?? "", poz: t.p, wiek: t.w, ...(t.k ? { kw: t.k } : {}) }, doK.id === s.mojKlub ? 1 : 1);
       }
-      if (odK && odK.id === s.mojKlub && t.t !== "powrot") dodaj(c, odK.id, "odejscie", { zn: t.n, do: t.do ?? "", ...(t.k ? { kw: t.k } : {}) }, 1);
+      if (odK && odK.id === s.mojKlub && t.t !== "powrot") {
+        if (t.do) dodaj(c, odK.id, "odejscie", { zn: t.n, ...zo, do: t.do, ...(t.k ? { kw: t.k } : {}) }, 1);
+        else bezKlubu.push(t.n);
+      }
     }
+    // odejścia „w nieznane” (koniec umowy, rozwiązanie) — jeden zbiorczy wpis zamiast lawiny
+    if (bezKlubu.length === 1) dodaj(c, s.mojKlub, "odejscie", { zn: bezKlubu[0] }, 1);
+    else if (bezKlubu.length > 1) dodaj(c, s.mojKlub, "odejscie", { lista: bezKlubu.join(";"), n: bezKlubu.length }, 1);
   }
   st.meta.trIdx = rej.length;
 

@@ -219,7 +219,7 @@ export function* otoczenieP(o: { ptaki: number; ruch: number; pies: number }, se
   const s = nowyStereo(sek, sr), n = s.l.length;
   if (o.ruch > 0) for (const [kan, z] of [[s.l, "L"], [s.r, "R"]] as const) {
     const lr = los.pod(z), pk = new Rozowy(lr), lp = new Bq(sr, "lp", 180, 0.6), lp2 = new Bq(sr, "bp", 700, 0.6), d = new Dryf(lr, sr, 0.07);
-    for (let i = 0; i < n; i++) { if ((i & 8191) === 0) yield; const w = pk.p(), dd = 0.6 + 0.4 * d.p(); kan[i] += (lp.p(w) * 0.5 + lp2.p(w) * 0.04 * dd) * o.ruch * dd; }
+    for (let i = 0; i < n; i++) { if ((i & 8191) === 0) yield; const w = pk.p(), dd = 0.6 + 0.4 * d.p(); kan[i] += (lp.p(w) * 0.2 + lp2.p(w) * 0.02 * dd) * o.ruch * dd; }
   }
   if (o.ptaki > 0) {
     let t = los.od(0, 2);

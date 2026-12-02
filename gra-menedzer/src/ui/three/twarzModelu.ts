@@ -42,8 +42,9 @@ uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
 uniform vec3 uOkoT;
 uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
-uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka włosów (cała w kolorze włosów)
+uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka włosów (cała w kolorze włosów), 3 czapka wycinana poza włosami
 varying vec3 vTw;
+float gPokrycieT = 1.0;
 float h13t(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float szumT(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h13t(i), h13t(i + vec3(1,0,0)), f.x), mix(h13t(i + vec3(0,1,0)), h13t(i + vec3(1,1,0)), f.x), f.y),
@@ -77,25 +78,26 @@ vec3 twarzKolor(vec3 alb){
     if (uFrT.x > 2.5 && uFrT.x < 3.5) gestW *= 0.28; // ogolona: tylko cień włosów
     float krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
     float pokrycie = wl * mix(1.0, (0.6 + 0.4 * szumT(p * 450.0)) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
-    if (uLinT.w > 1.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach
+    if (uLinT.w > 1.5 && uLinT.w < 2.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach
+    gPokrycieT = wl;
     float siw = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0);
     vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
-    kG *= 0.7 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie);
+    kG *= 0.85 + 0.5 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie);
     kG *= mix(0.75, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
     alb = mix(alb, kG, pokrycie);
   }
   // brwi
   float u = (ax - 0.0075 - uBrwiT.w) / 0.046;
   float yb = 0.0165 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4);
-  float gr = (0.0029 + 0.0022 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
+  float gr = (0.0024 + 0.0018 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
   float br = smoothstep(gr * 1.15, gr * 0.25, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * step(-0.02, p.z);
-  alb = mix(alb, mix(uWlosyT * uWlosyT * 0.75, vec3(0.3), uSiwT * 0.45), br * 0.6); // brwi w kolorze włosów (jak portret)
+  alb = mix(alb, mix(uWlosyT * uWlosyT * 0.75, vec3(0.3), uSiwT * 0.45), br * 0.5 * mix(0.75, 1.0, szumT(p * 600.0))); // brwi w kolorze włosów (jak portret), z przerwami między włoskami
   // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, cień powieki)
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
   float bial = smoothstep(1.0, 0.8, length(qo / vec2(0.0128, 0.0058))) * step(0.0, p.z + 0.01);
   float tecz = smoothstep(0.0062, 0.0052, length(qo));
   float zr = smoothstep(0.0026, 0.0019, length(qo));
-  vec3 oko = mix(vec3(0.62, 0.58, 0.54), uOkoT * uOkoT * 0.8, tecz); oko = mix(oko, vec3(0.02), zr);
+  vec3 oko = mix(vec3(0.36, 0.34, 0.32), uOkoT * uOkoT * 0.7, tecz); // białko przygaszone (małe oko z daleka nie „świeci”) oko = mix(oko, vec3(0.02), zr);
   oko *= 1.0 - smoothstep(-0.001, 0.0055, qo.y) * 0.5;
   float linia = smoothstep(0.0, 0.0012, abs(length(qo / vec2(0.0128, 0.0058)) - 1.0)); alb *= mix(0.7, 1.0, linia * 0.5 + 0.5 * (1.0 - step(0.0, qo.y))); // linia rzęs nad okiem
   alb = mix(alb, oko, bial);
@@ -127,9 +129,9 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS;");
-    sh.fragmentShader = GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);");
+    sh.fragmentShader = GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n");
   };
-  mat.customProgramCacheKey = () => "twarzModelu2";
+  mat.customProgramCacheKey = () => "twarzModelu3";
   mat.userData.twarz = uni;
   return mat;
 }
@@ -184,7 +186,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const src = (matSkory ?? m.material) as THREE.MeshStandardMaterial;
     const baza = src.clone() as THREE.MeshStandardMaterial; baza.map = null; baza.onBeforeCompile = () => undefined; // bez tekstury skóry (UV czapki są inne)
     const nm = przygotujMaterial(baza, p, objetosc ? 2 : 1) as THREE.MeshStandardMaterial; baza.dispose();
-    nm.color.copy(kolorSkory3D(p)); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
+    nm.color.copy(kolorSkory3D(p)).multiplyScalar(0.86); // skóra pod włosami bez tekstury — przyciemniona jak skóra z teksturą (AO) if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
     nowe.push(nm); m.material = nm;
   }
   // morfy tożsamości
@@ -195,7 +197,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   };
   baza.grzywka = 0; // morf „grzywka” (podniesienie włosów) — po naprawie modelu niepotrzebny
   // skorupa włosów przy czaszce: łysi, ogoleni i krótko ostrzyżeni; objętość tylko dla dłuższych fryzur (jak grubość włosów portretu)
-  baza.lysy = lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.6 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0, 0.45 - p.dlugosc * 0.15) : 0;
+  baza.lysy = lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.7 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0.3, 0.6 - p.dlugosc * 0.12) : 0.25;
   ustaw(baza);
   // mimika w czasie
   let cel = morfyMimiki(p.mimika, emocja ?? {}), akt: Record<string, number> = { ...cel }, tempo = 6;

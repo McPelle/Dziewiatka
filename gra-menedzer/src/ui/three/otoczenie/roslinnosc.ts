@@ -14,13 +14,13 @@ const NK = DRZEWA_GATUNKI.length;
 const KAF = (g: string) => DRZEWA_GATUNKI.map((n, i) => (n.startsWith(g) ? i : -1)).filter((i) => i >= 0);
 interface Gat { kafle: number[]; wys: number; sx: number; iglaste: boolean; jesien: string[] }
 const GAT: Record<Exclude<Gatunek, "tuja">, Gat> = {
-  brzoza: { kafle: KAF("brzoza"), wys: 15, sx: 1, iglaste: false, jesien: ["#e8c838", "#dcb830"] },
-  klon: { kafle: KAF("klon"), wys: 12, sx: 1, iglaste: false, jesien: ["#e8802a", "#d0482a", "#e8a030", "#c83828"] },
-  lipa: { kafle: KAF("klon"), wys: 15, sx: 1.08, iglaste: false, jesien: ["#d8b032", "#c8a038", "#b89a40"] },
+  brzoza: { kafle: KAF("brzoza"), wys: 15, sx: 1, iglaste: false, jesien: ["#c8a83a", "#bc9c36", "#8a9a40"] },
+  klon: { kafle: KAF("klon"), wys: 12, sx: 1, iglaste: false, jesien: ["#c8702c", "#b04a2a", "#c89038", "#8a8a3a"] },
+  lipa: { kafle: KAF("klon"), wys: 15, sx: 1.08, iglaste: false, jesien: ["#b89a38", "#a8903a", "#8a8a3c"] },
   dab: { kafle: KAF("klon"), wys: 16, sx: 1.2, iglaste: false, jesien: ["#9a6a2a", "#a87a34", "#8a5a28"] },
-  topola: { kafle: KAF("klon"), wys: 22, sx: 0.42, iglaste: false, jesien: ["#d8c040", "#c8b440"] },
-  wierzba: { kafle: KAF("wierzba"), wys: 11, sx: 1.05, iglaste: false, jesien: ["#c8c050", "#b8b048"] },
-  glowiasta: { kafle: KAF("wierzba"), wys: 6.5, sx: 1.15, iglaste: false, jesien: ["#c0b850"] },
+  topola: { kafle: KAF("klon"), wys: 22, sx: 0.42, iglaste: false, jesien: ["#bca83a", "#a89a3c"] },
+  wierzba: { kafle: KAF("wierzba"), wys: 11, sx: 1.05, iglaste: false, jesien: ["#a8a848", "#9a9a44"] },
+  glowiasta: { kafle: KAF("wierzba"), wys: 6.5, sx: 1.15, iglaste: false, jesien: ["#a8a448"] },
   sosna: { kafle: KAF("sosna"), wys: 17, sx: 1, iglaste: true, jesien: [] },
   swierk: { kafle: KAF("swierk"), wys: 18, sx: 1, iglaste: true, jesien: [] },
   owocowe: { kafle: KAF("klon"), wys: 5.2, sx: 1.2, iglaste: false, jesien: ["#d0a040", "#c87a30", "#b8a040"] },
@@ -76,11 +76,12 @@ export function zbudujDrzewa(drzewa: Drzewo[], w: Warunki, u: UniformyOtoczenia)
       let tk = K("#ffffff"), sila = 0, goly = 0;
       if (!g.iglaste) {
         const opoz = (h3 - 0.5) * 0.35; // drzewa przebarwiają się i gubią liście w różnym tempie
-        goly = Math.max(0, Math.min(0.97, 1 - w.liscie + opoz * (w.liscie < 1 ? 1 : 0)));
+        goly = Math.max(0, Math.min(0.72, 1 - w.liscie + opoz * (w.liscie < 1 ? 1 : 0)));
         if (t.g === "dab" && w.liscie < 0.3) goly = Math.min(goly, 0.55); // dęby długo trzymają suche liście
         const js = Math.max(0, Math.min(1, w.jesien + opoz));
-        if (js > 0) { tk = K(wybierz(g.jesien, h1)); sila = 0.25 + js * 0.75; }
-        if (w.liscie < 0.35) { tk = K(t.g === "dab" ? "#8a6a3a" : "#7a5a3a"); sila = 0.85; }
+        if (js > 0) { tk = K(wybierz(g.jesien, h1)); sila = 0.12 + js * 0.6; }
+        else if ((t.g === "wierzba" || t.g === "glowiasta") && w.liscie > 0.5) { tk = K("#5a7a38"); sila = 0.35; }
+        if (w.liscie < 0.35) { tk = K(t.g === "dab" ? "#7a6040" : t.g === "brzoza" ? "#8a7a6a" : "#5e5248"); sila = 0.92; }
         if (t.g === "owocowe" && w.kwiaty > 0) { tk = K(h1 < 0.7 ? "#f4f0ee" : "#f4c8d8"); sila = w.kwiaty * 0.85; }
         else if (w.miesiac === 4 && sila === 0) { tk = K("#a8d060"); sila = 0.35; }
       } else if (w.pora === "zima") { tk = K("#2f4a30"); sila = 0.25; }

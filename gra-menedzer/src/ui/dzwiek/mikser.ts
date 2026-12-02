@@ -1,6 +1,6 @@
 // Mikser offline (bez Web Audio): renderuje scenę meczu — gwar, pogodę, otoczenie i zdarzenia na osi czasu — z tym
 // samym pogłosem stadionu (splot FFT z odpowiedzią impulsową) co ConvolverNode w przeglądarce. Dla testera i podglądu.
-import { Los, Stereo, dodajStereo, miekko, nowyStereo, zakres } from "./dsp";
+import { Bq, Los, Stereo, dodajStereo, miekko, nowyStereo, zakres } from "./dsp";
 import { deszcz, otoczenie, wiatr } from "./efekty";
 import { wygeneruj, type ParametryZdarzenia, type TypZdarzenia } from "./generator";
 import { odpowiedzImpulsowa } from "./poglos";
@@ -47,7 +47,8 @@ export function renderujScene(sc: Scena, sr: number): Stereo {
   });
   const ir = odpowiedzImpulsowa(p, zap, sr);
   const wl = splot(wyslij.l, ir.l), wr = splot(wyslij.r, ir.r);
-  for (let i = 0; i < suchy.l.length; i++) { suchy.l[i] = miekko((suchy.l[i] + wl[i] * POZIOMY.poglos) * 0.9); suchy.r[i] = miekko((suchy.r[i] + wr[i] * POZIOMY.poglos) * 0.9); }
+  const hpL = new Bq(sr, "hp", 45, 0.7), hpR = new Bq(sr, "hp", 45, 0.7);
+  for (let i = 0; i < suchy.l.length; i++) { suchy.l[i] = miekko(hpL.p(suchy.l[i] + wl[i] * POZIOMY.poglos) * 0.9); suchy.r[i] = miekko(hpR.p(suchy.r[i] + wr[i] * POZIOMY.poglos) * 0.9); }
   return suchy;
 }
 

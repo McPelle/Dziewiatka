@@ -1,0 +1,800 @@
+{
+ "5217": {
+  "barwyHerbu": [
+   "#1090f0",
+   "#101010"
+  ]
+ },
+ "5213": {
+  "barwyHerbu": [
+   "#107010",
+   "#105010"
+  ]
+ },
+ "5207": {
+  "barwy": [
+   "#d7141a",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Sparta Kazimierza Wielka („czerwono-niebiesko-białe”; odcienie przybliżone wg opisu)"
+ },
+ "5283": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "5281": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Neptun Końskie („żółto-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffff00",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ffff00"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#00aa00",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#00aa00"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Neptun Końskie"
+ },
+ "5265": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "5205": {
+  "barwy": [
+   "#d7141a",
+   "#1e2a50"
+  ],
+  "barwyZ": "pl.wikipedia: Spartakus Daleszyce („czerwono-granatowe”; odcienie przybliżone wg opisu)"
+ },
+ "5256": {
+  "barwyHerbu": [
+   "#103070",
+   "#101010"
+  ]
+ },
+ "8805": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#b01010"
+  ]
+ },
+ "5282": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5209": {
+  "barwyHerbu": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "5206": {
+  "barwy": [
+   "#ffffff",
+   "#1e2a50"
+  ],
+  "barwyZ": "pl.wikipedia: Alit Ożarów („biało–granatowe”; odcienie przybliżone wg opisu)"
+ },
+ "7250": {
+  "barwy": [
+   "#ffc125",
+   "#b80000"
+  ],
+  "barwyZ": "pl.wikipedia: Korona Kielce",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffee00",
+    "dodatek": "#ff1100",
+    "wzor": "jednolity",
+    "spodenki": "#ff1100",
+    "getry": "#ffff00"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Korona Kielce"
+ },
+ "5270": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "433": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Wierna Małogoszcz („niebiesko-biało-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "428": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Granat Skarżysko-Kamienna („niebiesko-biało-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#211288",
+    "wzor": "jednolity",
+    "spodenki": "#211288",
+    "getry": "#ff0000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#4169e1",
+    "dodatek": "#4169e1",
+    "wzor": "jednolity",
+    "spodenki": "#4169e1",
+    "getry": "#4169e1"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Granat Skarżysko-Kamienna"
+ },
+ "5202": {
+  "barwy": [
+   "#f39200",
+   "#7b1e2e"
+  ],
+  "barwyZ": "pl.wikipedia: Hetman Włoszczowa („pomarańczowo-bordowe”; odcienie przybliżone wg opisu)"
+ },
+ "5201": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Orlicz Suchedniów („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#faf231",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Orlicz Suchedniów"
+ },
+ "5964": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Nida Pińczów („żółto-niebieskie”; odcienie przybliżone wg opisu)"
+ },
+ "5203": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107010"
+  ]
+ },
+ "427": {
+  "barwy": [
+   "#ffd700",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Łysica Bodzentyn („żółto-czarno-zielone”; odcienie przybliżone wg opisu)"
+ },
+ "5271": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "1489": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#7070b0"
+  ]
+ },
+ "9863": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Olimpia Pogoń Staszów („zielono-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#009b3a",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Olimpia Pogoń Staszów"
+ },
+ "5204": {
+  "barwyHerbu": [
+   "#105090",
+   "#3070b0"
+  ]
+ },
+ "430": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Wisła Sandomierz („niebiesko-biało-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "5290": {
+  "barwyHerbu": [
+   "#d01030",
+   "#f0f0f0"
+  ]
+ },
+ "8431": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Star Starachowice („zielono-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#008000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#008000",
+    "wzor": "jednolity",
+    "spodenki": "#008000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Star Starachowice"
+ },
+ "5295": {
+  "barwyHerbu": [
+   "#7070b0",
+   "#b0b0d0"
+  ]
+ },
+ "1488": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5289": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0f0d0"
+  ]
+ },
+ "5291": {
+  "barwyHerbu": [
+   "#d03010",
+   "#109050"
+  ]
+ },
+ "5237": {
+  "barwyHerbu": [
+   "#1090d0",
+   "#f0f0f0"
+  ]
+ },
+ "5277": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#50b030"
+  ]
+ },
+ "5292": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#509070"
+  ]
+ },
+ "8430": {
+  "barwyHerbu": [
+   "#101010",
+   "#303030"
+  ]
+ },
+ "5294": {
+  "barwyHerbu": [
+   "#70f0f0",
+   "#f0f0f0"
+  ]
+ },
+ "5253": {
+  "barwyHerbu": [
+   "#30b0f0",
+   "#30b0d0"
+  ]
+ },
+ "8432": {
+  "barwyHerbu": [
+   "#303030",
+   "#505050"
+  ]
+ },
+ "8051": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#3090d0"
+  ]
+ },
+ "5208": {
+  "barwyHerbu": [
+   "#d0d0d0",
+   "#509070"
+  ]
+ },
+ "5296": {
+  "barwyHerbu": [
+   "#309030",
+   "#307030"
+  ]
+ },
+ "5248": {
+  "barwyHerbu": [
+   "#f0d030",
+   "#f0f0f0"
+  ]
+ },
+ "6297": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101050"
+  ]
+ },
+ "5252": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "6670": {
+  "barwyHerbu": [
+   "#103070",
+   "#b0b0b0"
+  ]
+ },
+ "5262": {
+  "barwyHerbu": [
+   "#109010",
+   "#f0f030"
+  ]
+ },
+ "5266": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0d0d0"
+  ]
+ },
+ "5259": {
+  "barwyHerbu": [
+   "#d01030",
+   "#b01030"
+  ]
+ },
+ "5280": {
+  "barwyHerbu": [
+   "#3090f0",
+   "#1090d0"
+  ]
+ },
+ "5276": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f03030"
+  ]
+ },
+ "5240": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Bucovia Bukowa („czerwono–białe”; odcienie przybliżone wg opisu)"
+ },
+ "5273": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#309010"
+  ]
+ },
+ "5285": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5269": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#109030"
+  ]
+ },
+ "5244": {
+  "barwyHerbu": [
+   "#107010",
+   "#709010"
+  ]
+ },
+ "5238": {
+  "barwyHerbu": [
+   "#101010",
+   "#d01010"
+  ]
+ },
+ "5260": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#303010"
+  ]
+ },
+ "5258": {
+  "barwy": [
+   "#f39200",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: KSZO Ostrowiec Świętokrzyski (piłka nożna) („pomarańczowo-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff6600",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#000000",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#ff6600"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): KSZO Ostrowiec Świętokrzyski (piłka nożna)"
+ },
+ "5224": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "5293": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0f050"
+  ]
+ },
+ "9640": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0d010"
+  ]
+ },
+ "5229": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0f0f0"
+  ]
+ },
+ "5268": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5284": {
+  "barwyHerbu": [
+   "#d0d010",
+   "#107010"
+  ]
+ },
+ "5215": {
+  "barwyHerbu": [
+   "#f01030",
+   "#303090"
+  ]
+ },
+ "5263": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#90d0f0"
+  ]
+ },
+ "5255": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Orlicz Suchedniów („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#faf231",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Orlicz Suchedniów"
+ },
+ "5226": {
+  "barwy": [
+   "#d7141a",
+   "#1e2a50"
+  ],
+  "barwyZ": "pl.wikipedia: Spartakus Daleszyce („czerwono-granatowe”; odcienie przybliżone wg opisu)"
+ },
+ "10041": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Neptun Końskie („żółto-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffff00",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ffff00"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#00aa00",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#00aa00"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Neptun Końskie"
+ },
+ "5278": {
+  "barwyHerbu": [
+   "#5090d0",
+   "#507090"
+  ]
+ },
+ "5272": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#109010"
+  ]
+ },
+ "7845": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#307090"
+  ]
+ },
+ "6302": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "6300": {
+  "barwyHerbu": [
+   "#b0b0b0",
+   "#5090f0"
+  ]
+ },
+ "5286": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "5250": {
+  "barwyHerbu": [
+   "#1090f0",
+   "#1090d0"
+  ]
+ },
+ "6911": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#5050b0"
+  ]
+ },
+ "5236": {
+  "barwyHerbu": [
+   "#f03010",
+   "#d03010"
+  ]
+ },
+ "7150": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107030"
+  ]
+ },
+ "6251": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "9735": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: AKS 1947 Busko-Zdrój („biało-czerwono-czarne”; odcienie przybliżone wg opisu)"
+ },
+ "6295": {
+  "barwyHerbu": [
+   "#109010",
+   "#101010"
+  ]
+ },
+ "5245": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f03010"
+  ]
+ },
+ "5279": {
+  "barwyHerbu": [
+   "#b0b010",
+   "#103010"
+  ]
+ },
+ "6301": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Wierna Małogoszcz („niebiesko-biało-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "9284": {
+  "barwyHerbu": [
+   "#d03030",
+   "#f0f0f0"
+  ]
+ },
+ "5222": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#109010"
+  ]
+ },
+ "5210": {
+  "barwyHerbu": [
+   "#1030f0",
+   "#f0d010"
+  ]
+ },
+ "5267": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "9618": {
+  "barwyHerbu": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "5233": {
+  "barwyHerbu": [
+   "#103090",
+   "#103070"
+  ]
+ },
+ "10045": {
+  "barwy": [
+   "#f39200",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: KSZO Ostrowiec Świętokrzyski (piłka nożna) („pomarańczowo-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff6600",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#000000",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#ff6600"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): KSZO Ostrowiec Świętokrzyski (piłka nożna)"
+ },
+ "5257": {
+  "barwyHerbu": [
+   "#303090",
+   "#f0f0f0"
+  ]
+ },
+ "5261": {
+  "barwyHerbu": [
+   "#101010",
+   "#d01010"
+  ]
+ },
+ "6305": {
+  "barwyHerbu": [
+   "#5070f0",
+   "#101010"
+  ]
+ },
+ "6660": {
+  "barwyHerbu": [
+   "#b01010",
+   "#901010"
+  ]
+ },
+ "8801": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f010"
+  ]
+ },
+ "5214": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#509070"
+  ]
+ }
+}

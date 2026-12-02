@@ -608,7 +608,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     m.koniec = true;
     const sd = m.gd + (m.puchar?.bilans?.d ?? 0), sg = m.gg + (m.puchar?.bilans?.g ?? 0); // dwumecz: liczy się bilans obu meczów
     const wyn = m.puchar?.remis ? null : sd > sg ? s.kluby[m.dom.klubId].nazwa : sg > sd ? s.kluby[m.gosc.klubId].nazwa : null;
-    m.komentarz.unshift({ min: "FT", typ: "info", tekst: `🏁 Koniec meczu${m.polowa === 4 ? " po dogrywce" : ""}! ${s.kluby[m.dom.klubId].nazwa} ${m.gd}:${m.gg} ${s.kluby[m.gosc.klubId].nazwa}. ${m.puchar?.remis ? "Rozstrzygnięcie w rewanżu." : m.puchar ? `${m.puchar.bilans ? `Dwumecz ${sd}:${sg} — ` : ""}Awans: ${wyn}!` : wyn ? `Trzy punkty dla ${wyn}.` : "Podział punktów."}` });
+    m.komentarz.unshift({ min: "FT", typ: "info", tekst: `🏁 Koniec meczu${m.polowa === 4 ? " po dogrywce" : ""}! ${s.kluby[m.dom.klubId].nazwa} ${m.gd}:${m.gg} ${s.kluby[m.gosc.klubId].nazwa}. ${m.puchar?.remis ? "Rozstrzygnięcie w rewanżu." : m.puchar ? `${m.puchar.bilans ? `Dwumecz ${sd}:${sg} — ` : ""}Awans: ${wyn}!` : wyn ? `Trzy punkty dla ${dopKlubu(wyn)}.` : "Podział punktów."}` });
     ocenyKoncowe(s, m);
     m.wazne = { typ: "koniec", tekst: "Koniec meczu" };
   }

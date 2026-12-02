@@ -180,7 +180,7 @@ export const TEMATY_SZTAB: DefTematu[] = [
     emocja: (c) => (c.s.zarzad < 40 ? "chlod" : c.s.zarzad > 70 ? "radosc" : "neutralna"),
     npcZaczyna: ["#prezesOtwarcie#"],
     trenerZaczyna: ["[Chciałem porozmawiać o sytuacji drużyny.|Chodzi mi o drużynę i najbliższe tygodnie.|Chcę uczciwie podsumować, gdzie jesteśmy.]"],
-    npcOdp: ["#prezesOtwarcie#"],
+    npcOdp: ["[Dobrze, że pan przyszedł.|Właśnie, ja też chciałem pogadać.|Słucham uważnie.] [Jesteśmy na {pozycjaMs} miejscu.|Patrzę w tabelę i widzę nas na {pozycjaMs} miejscu.] [Cel zarządu to „{celZarzadu}”.|Sponsorzy pytają, co dalej.] {prezesNastroj}"],
     opcje: [
       { id: "zrobimy", ton: "obietnica", sk: { zarzad: 3 }, akcja: "obietnica_zarzad", uwaga: "zarząd zapamięta", t: ["[Cel jest realny. Zrobimy to.|Daję słowo, że do końca rundy będziemy {celZarzaduKrotko}.]"] },
       { id: "spokoj", ton: "wspierajacy", sk: { zarzad: 1, sympatia: 2 }, t: ["[Proszę o cierpliwość — budujemy coś na lata.|Drużyna idzie w dobrą stronę, wyniki przyjdą.]"] },

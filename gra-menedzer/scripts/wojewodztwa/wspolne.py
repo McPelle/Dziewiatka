@@ -50,7 +50,7 @@ def _czekaj(host):
     _ostatnio[host] = time.time()
 
 
-def pobierz(url: str, cache_dir: str, binarny=False, odswiez=False, proby=4, dane_post=None):
+def pobierz(url: str, cache_dir: str, binarny=False, odswiez=False, proby=4, dane_post=None, timeout=45):
     """Pobiera URL (GET; POST gdy dane_post) z pamięcią podręczną (gzip). Zwraca str/bytes albo None (404/blokada).
     Błędy blokady (403/429) NIE są obchodzone — po kilku próbach z rosnącą przerwą zwracamy None i notujemy."""
     klucz = hashlib.sha1((url + (json.dumps(dane_post, sort_keys=True) if dane_post else "")).encode()).hexdigest()
@@ -69,7 +69,7 @@ def pobierz(url: str, cache_dir: str, binarny=False, odswiez=False, proby=4, dan
         _czekaj(host)
         try:
             req = urllib.request.Request(url, data=body, headers={"User-Agent": UA, "Accept-Language": "pl"})
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 b = r.read()
             os.makedirs(cache_dir, exist_ok=True)
             with gzip.open(plik, "wb") as f:

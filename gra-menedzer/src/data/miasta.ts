@@ -4,6 +4,7 @@ import { gorskie } from "../engine/pogoda";
 import { MIASTA_WOJ } from "./miastaWoj";
 import { MIASTA_DODATKOWE } from "./miastaDodatkowe";
 
+import { MIASTA_WOJ_GEN } from "./wojewodztwaGenDane";
 export const MIASTA: Record<string, [number, number]> = {
   // Pomorskie
   "Gdańsk": [54.35, 18.65], "Gdynia": [54.52, 18.53], "Sopot": [54.44, 18.56], "Rumia": [54.57, 18.39],
@@ -428,3 +429,4 @@ export function odlegloscDrogowa(a: string, b: string, wa?: string, wb?: string)
   const gory = gorskie(a) || gorskie(b);
   return Math.round(prosta * (gory ? 1.42 : 1.27));
 }
+for (const [k, v] of Object.entries(MIASTA_WOJ_GEN)) { const m = k.slice(k.indexOf("|") + 1); if (!(m in MIASTA)) MIASTA[m] = v; } // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

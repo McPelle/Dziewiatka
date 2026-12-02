@@ -180,6 +180,7 @@ const PROBKUJ = (ms) => new Promise((ok) => {
   const V = (o) => { const e = o.matrixWorld.elements; return [e[12], e[13], e[14]]; };
   const wynik = { postaci: postacie.length, probek_kosci: 0, skoki_kosci: 0, najgorsze: {}, predk_katowe: [], pilka: pilka ? { min_nad_murawa_cm: 99, klatek_w_murawie: 0 } : null, stopa_pod_murawa: 0 };
   const t0 = performance.now(); let tp = t0;
+  const kam = window.__silnik?.uchwyt?.()?.kamera; // znana kamera: ślizg liczony tylko dla postaci < 35 m (tam mikser liczy każdą klatkę)
   const krok = (t) => {
     const dt = (t - tp) / 1000; tp = t;
     for (const p of postacie) {
@@ -199,7 +200,8 @@ const PROBKUJ = (ms) => new Promise((ok) => {
       const sk = p.m.matrixWorld.getMaxScaleOnAxis() || 1;
       for (const [st, f, b] of [["l", p.fl, p.bl], ["r", p.fr, p.br]]) {
         const pf = V(f), pb = b ? V(b) : pf; const pel = V(p.pel);
-        p.slad[st].push([t, pf[0], pf[1], pf[2], pb[1], pel[0], pel[2]]);
+        const blisko = !kam || Math.hypot(pel[0] - kam.position.x, pel[1] - kam.position.y, pel[2] - kam.position.z) < 35;
+        if (blisko) p.slad[st].push([t, pf[0], pf[1], pf[2], pb[1], pel[0], pel[2]]); else p.slad[st].push(null);
         if (pb[1] < -0.02 * sk) wynik.stopa_pod_murawa++;
       }
     }
@@ -210,10 +212,10 @@ const PROBKUJ = (ms) => new Promise((ok) => {
     // ślizg: stopa w kontakcie (≤ 2,5 cm nad własnym minimum w oknie) w dwóch kolejnych próbkach — prędkość pozioma w świecie
     const slizgi = []; let kontaktow = 0;
     for (const p of postacie) for (const st of ["l", "r"]) {
-      const s = p.slad[st]; if (s.length < 10) continue;
-      const min = Math.min(...s.map((x) => x[2]));
+      const s = p.slad[st]; const ok = s.filter(Boolean); if (ok.length < 10) continue;
+      const min = Math.min(...ok.map((x) => x[2]));
       for (let i = 1; i < s.length; i++) {
-        const a = s[i - 1], b = s[i]; const dt = (b[0] - a[0]) / 1000; if (dt <= 0) continue;
+        const a = s[i - 1], b = s[i]; if (!a || !b) continue; const dt = (b[0] - a[0]) / 1000; if (dt <= 0) continue;
         if (a[2] - min < 0.025 && b[2] - min < 0.025) {
           const v = Math.hypot(b[1] - a[1], b[3] - a[3]) / dt; const vc = Math.hypot(b[5] - a[5], b[6] - a[6]) / dt;
           if (vc > 0.2 || v > 0.05) { slizgi.push([v, vc]); kontaktow++; }

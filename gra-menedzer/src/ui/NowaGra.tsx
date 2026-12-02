@@ -17,6 +17,7 @@ import { stworzWlasnyKlub } from "../engine/wlasnyKlub";
 import { cien, CZCIONKA, ikona3D, K, st, szklo3D } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
+import { WOJ_GEN } from "../data/wojewodztwaGen";
 // Barwy oryginalnych herbów lig (wg szczebla) i województw (wg regionu) — własne, nie kopie logo.
 const BARWY_LIGI: [string, string, string][] = [
   ["Ekstraklasa", "#123a22", "#ffce47"], // złoto-zielony premium
@@ -25,6 +26,7 @@ const BARWY_LIGI: [string, string, string][] = [
   ["Trzecia Liga", "#123320", "#36d989"], // szmaragdowy
 ];
 const BARWY_WOJ: Record<string, [string, string]> = {
+  ...Object.fromEntries(WOJ_GEN.map((w) => [w.etykieta, w.barwy])), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   "Małopolskie": ["#9c1b2e", "#ffffff"],
   "Pomorskie": ["#123a63", "#ffd34d"],
   "Zachodniopomorskie": ["#1b4b86", "#e24b4b"],
@@ -37,15 +39,16 @@ const NAZWY_LOGO = ["PKO BP Ekstraklasa", "Betclic 1. Liga", "Betclic 2. Liga", 
 const crestLigi = (idx: number, r = 38) => idx === 0
   ? <View style={{ width: r * 3.4, height: r, justifyContent: "center" }}><LogoLigi nazwa={NAZWY_LOGO[0]} poziom={1} rozmiar={r * 0.68} /></View> // pełne logo PKO BP Ekstraklasy
   : <View style={{ width: r * 1.25, height: r, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={NAZWY_LOGO[Math.min(idx, 3)]} poziom={idx + 1} rozmiar={r * 0.9} maxSzer={r * 1.25} /></View>;
-const KLUCZ_WOJ: Record<string, string> = { "Małopolskie": "małopolskie", "Pomorskie": "pomorskie", "Zachodniopomorskie": "zachodniopomorskie", "Kujawsko-pomorskie": "kujawsko-pomorskie", "Warmińsko-mazurskie": "warmińsko-mazurskie", "Podlaskie": "podlaskie" };
+const KLUCZ_WOJ: Record<string, string> = { ...Object.fromEntries(WOJ_GEN.map((w) => [w.etykieta, w.woj])), "Małopolskie": "małopolskie", "Pomorskie": "pomorskie", "Zachodniopomorskie": "zachodniopomorskie", "Kujawsko-pomorskie": "kujawsko-pomorskie", "Warmińsko-mazurskie": "warmińsko-mazurskie", "Podlaskie": "podlaskie" };
 // województwo = herb jego wojewódzkiego ZPN (oryginalne logo związku, bez tła)
 const crestWoj = (label: string, r = 38) => <View style={{ width: r * 1.15, height: r * 1.15, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={`${label} ZPN`} rozmiar={r * 1.1} maxSzer={r * 1.15} /></View>;
 
 /** Najniższa klasa rozgrywkowa województwa (podlaskie kończy się na klasie A — brak klasy B). */
-const najnizsza = (label: string) => (label === "Podlaskie" ? "klasa A" : label === "Śląskie" ? "klasa B / C" : "klasa B");
+const najnizsza = (label: string) => WOJ_GEN.find((w) => w.etykieta === label)?.najnizsza ?? (label === "Podlaskie" ? "klasa A" : label === "Śląskie" ? "klasa B / C" : "klasa B");
 // ——— Struktura wyboru: ligi krajowe + województwa (IV liga → najniższa klasa) ———
 const PREF = (n: string) => n.split(" — ")[0].trim();
 const WOJ_LABEL: Record<string, string> = {
+  ...Object.fromEntries(WOJ_GEN.map((w) => [w.prefiks, w.etykieta])), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   "Małopolska": "Małopolskie", "Pomorskie": "Pomorskie", "Zachodniopomorskie": "Zachodniopomorskie", "Kujawsko-Pomorskie": "Kujawsko-pomorskie",
   "Warmińsko-Mazurskie": "Warmińsko-mazurskie", "Podlaskie": "Podlaskie", "Lubuskie": "Lubuskie", "Opolskie": "Opolskie", "Dolnośląskie": "Dolnośląskie", "Śląskie": "Śląskie",
 };

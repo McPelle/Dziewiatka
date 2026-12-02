@@ -12,14 +12,14 @@ export const RZ = { latarniaSod: 30, karoseria: 31, latarniaLed: 32, sztachety: 
 
 const GLSL_WSPOLNE = /* glsl */ `
 uniform float uOkna; uniform float uSnieg; uniform float uMokro; uniform float uCiemno;
-varying vec4 vF; varying vec2 vU; varying vec3 vNw;
+flat varying vec4 vF; varying vec2 vU; varying vec3 vNw;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 `;
 
 function elewacja(): string {
   return /* glsl */ `
 vec3 emis = vec3(0.0);
-int rz = int(floor(vF.x + 0.001)); float zr = fract(vF.x);
+int rz = int(floor(vF.x + 0.001)); float zr = floor(fract(vF.x) * 997.0 + 0.5) / 997.0;
 #ifdef PLOT
 {
   float uc = vU.x, v = vU.y, top = vF.z;
@@ -101,7 +101,7 @@ export function materialBryl(u: UniformyOtoczenia, plot = false): THREE.MeshLamb
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec4 aF; attribute vec2 aU; varying vec4 vF; varying vec2 vU; varying vec3 vNw;")
+      .replace("#include <common>", "#include <common>\nattribute vec4 aF; attribute vec2 aU; flat varying vec4 vF; varying vec2 vU; varying vec3 vNw;")
       .replace("#include <color_vertex>", `#include <color_vertex>
 #ifdef USE_INSTANCING_COLOR
 vColor.xyz = color.xyz * ((aF.x > 30.5 && aF.x < 31.5) ? instanceColor.xyz : vec3(1.0));

@@ -27,6 +27,7 @@ import type { StanGry } from "./types";
 import { typLigi } from "./regulyZpn";
 import { zpnSciezki } from "./zpn";
 
+import { PP_GEN } from "../data/wojewodztwaGen";
 export type KlasaPP = "III" | "IV" | "V" | "OKR" | "A" | "B" | "C" | "NZ";
 
 export interface RegPP {
@@ -56,6 +57,7 @@ export interface RegPP {
 
 const R4 = ["1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"];
 export const PP_ZPN: Record<string, RegPP> = {
+  ...(PP_GEN as Record<string, RegPP>), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   POM: { obow: ["III", "IV", "OKR"], dobr: ["A", "B"], nz: true, etapI: "podokreg", kwoty: { Gdańsk: 10, Słupsk: 4, Malbork: 2 }, kwotaInne: 2,
     warstwy: [["NZ", "B"], ["A"], ["OKR", "V"], ["IV"], ["III"]], rundyII: R4, dogI: true, dogIIod: 0, nazwaEtapuI: "etap terytorialny", zrodlo: "Regulamin PP Pomorskiego ZPN 2026/27" },
   KP: { obow: ["III", "IV", "OKR"], dobr: ["A", "B"], nz: false, etapI: "podokreg", kwoty: { Bydgoszcz: 8, Toruń: 4, Włocławek: 4 }, kwotaInne: 4,

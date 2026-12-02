@@ -1,8 +1,10 @@
+import { NAZWY_GEN } from "./wojewodztwaGen";
 // Oficjalne nazwy rozgrywek 2026/27 (z nazwami sponsorów tytularnych i oznaczeniami grup wg komunikatów ZPN:
 // pomorski-zpn.pl, kpzpn.pl, zzpn.pl, malopolskizpn.pl, wmzpn.pl, podlaskizpn.org, lubuskizpn.pl; Betclic 3. Liga — PZPN).
 // Wewnętrzne nazwy lig w danych gry pozostają unikalne (te same „Klasa A Grupa 1” są w kilku województwach, a silnik
 // rozpoznaje po nazwie szczebel i województwo) — gracz widzi nazwę oficjalną przez nazwaLigi().
 export const NAZWY_OFICJALNE: Record<string, string> = {
+ ...NAZWY_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
  "IV liga kujawsko-pomorska": "Unisport IV liga K-PZPN",
  "Klasa okręgowa — kujawsko-pomorska I": "Klasa okręgowa gr. 1 (K-PZPN)",
  "Klasa okręgowa — kujawsko-pomorska II": "Klasa okręgowa gr. 2 (K-PZPN)",

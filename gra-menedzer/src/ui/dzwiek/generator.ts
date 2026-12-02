@@ -29,6 +29,8 @@ export interface ParametryZdarzenia {
   sek?: number;
   miasto?: string;
   szablon?: number;
+  /** Fragment prawdziwej przyśpiewki klubu do zaśpiewania (doping). */
+  przyspiewka?: string;
   powtorzen?: number;
 }
 export interface Wygenerowany { s: Stereo; poglos: number; trybuny: boolean }
@@ -71,6 +73,6 @@ export function* wygenerujP(typ: TypZdarzenia, par: ParametryZdarzenia, p: Profi
     case "buczenie": return { s: yield* reakcjaP("buczenie", p, widzow, { sila: S, udzial: par.udzial ?? 0.7, sek: par.sek }, los, sr), poglos: 0.5, trybuny: true };
     case "oklaski": return { s: yield* reakcjaP("oklaski", p, widzow, { sila: S, udzial: par.udzial ?? 0.6, sek: par.sek }, los, sr), poglos: 0.45, trybuny: true };
     case "okrzykKibica": return { s: yield* reakcjaP("okrzyk", p, widzow, { sila: S, pan: par.x }, los, sr), poglos: 0.5, trybuny: true };
-    case "doping": return { s: yield* dopingP(p, widzow, { nazwa: par.tekst, miasto: par.miasto, sila: S, szablon: par.szablon, powtorzen: par.powtorzen }, los, sr), poglos: 0.55, trybuny: true };
+    case "doping": return { s: yield* dopingP(p, widzow, { nazwa: par.tekst, miasto: par.miasto, sila: S, szablon: par.szablon, powtorzen: par.powtorzen, przyspiewka: par.przyspiewka }, los, sr), poglos: 0.55, trybuny: true };
   }
 }

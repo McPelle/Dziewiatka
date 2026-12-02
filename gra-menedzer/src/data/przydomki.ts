@@ -1,3 +1,4 @@
+import { PRZYDOMKI_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // Realne, powszechnie znane przydomki klubów (koloryt). Tylko potwierdzone — reszta bez przydomka.
 export const PRZYDOMKI: Record<string, string> = {
   "Wisła Kraków": "Biała Gwiazda",
@@ -265,3 +266,4 @@ export const PRZYDOMKI: Record<string, string> = {
 export function przydomek(nazwa: string): string | undefined {
   return PRZYDOMKI[nazwa];
 }
+uzupelnij(PRZYDOMKI, PRZYDOMKI_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

@@ -161,7 +161,7 @@ function kontekstZawodnika(P: Pisarz, z: Zawodnik, klubId: string, minuta: numbe
   if (wMeczu >= 4) opcje.push(["wiecej", 10, { n: wMeczu }]);
   else if (wMeczu === 3) opcje.push(["hattrick", 10, {}]);
   else if (wMeczu === 2) opcje.push(["dublet", 8, {}]);
-  if (sezon === 1) opcje.push(["pierwszy", 5, {}]);
+  if (sezon === 1) opcje.push((z.mecze ?? 0) >= 4 ? ["pierwszy", 5, {}] : ["premiera", 1, {}]); // „wreszcie” tylko po kilku meczach bez gola
   if (kar >= 50 && kar % 50 === 0) opcje.push(["jubileusz", 7, { n: kar }]);
   if (zm) opcje.push(["zmiennik", 5, { n: zm.min }]);
   if (z.wiek <= 19) opcje.push(["mlody", 4, { wiek: z.wiek }]);

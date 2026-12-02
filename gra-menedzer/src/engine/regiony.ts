@@ -4,6 +4,7 @@ import { SCIEZKI } from "../data/sciezki";
 import { MIASTA } from "../data/miasta";
 import type { Klub, StanGry } from "./types";
 
+import { WOJ_GEN } from "../data/wojewodztwaGen";
 export type Woj =
   | "małopolskie" | "pomorskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "wielkopolskie" | "świętokrzyskie"
   | "podkarpackie" | "lubelskie" | "mazowieckie" | "łódzkie" | "podlaskie" | "warmińsko-mazurskie" | "dolnośląskie"
@@ -43,7 +44,7 @@ const GRUPY_III: { re: RegExp; woj: Woj[] }[] = [
   { re: /gr(upa)?\.?\s*III\b/i, woj: ["dolnośląskie", "lubuskie", "opolskie", "śląskie"] },
   { re: /gr(upa)?\.?\s*IV\b/i, woj: ["małopolskie", "świętokrzyskie", "podkarpackie", "lubelskie"] },
 ];
-const PREFIKS_WOJ: [string, Woj][] = [["Zachodniopomorskie", "zachodniopomorskie"], ["Kujawsko-Pomorskie", "kujawsko-pomorskie"], ["Pomorskie", "pomorskie"], ["Warmińsko-Mazurskie", "warmińsko-mazurskie"], ["Podlaskie", "podlaskie"], ["Lubuskie", "lubuskie"], ["Opolskie", "opolskie"], ["Dolnośląskie", "dolnośląskie"], ["Śląskie", "śląskie"], ["Małopolska", "małopolskie"]];
+const PREFIKS_WOJ: [string, Woj][] = [["Zachodniopomorskie", "zachodniopomorskie"], ["Kujawsko-Pomorskie", "kujawsko-pomorskie"], ["Pomorskie", "pomorskie"], ["Warmińsko-Mazurskie", "warmińsko-mazurskie"], ["Podlaskie", "podlaskie"], ["Lubuskie", "lubuskie"], ["Opolskie", "opolskie"], ["Dolnośląskie", "dolnośląskie"], ["Śląskie", "śląskie"], ["Małopolska", "małopolskie"], ...WOJ_GEN.map((w): [string, Woj] => [w.prefiks, w.woj as Woj])]; // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 export const wojSciezki = (nazwa: string): Woj | undefined => PREFIKS_WOJ.find(([p]) => nazwa.startsWith(p))?.[1];
 
 // ——— Drzewo lig z danych (wszystkie ścieżki 4 województw) ———

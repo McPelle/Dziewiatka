@@ -17,7 +17,7 @@ window.renderuj = async (z) => {
   sc.background = new THREE.Color(niebo); sc.fog = new THREE.Fog(niebo, mgla ? 120 : 260, mgla ? 520 : 900);
   sc.add(new THREE.HemisphereLight(noc ? 0x334466 : 0xdfefff, noc ? 0x101010 : 0x5a5a40, noc ? 0.35 : wiecz ? 0.7 : 1.4));
   const sl = new THREE.DirectionalLight(noc ? 0x6070a0 : wiecz ? 0xffb070 : 0xfff2dd, noc ? 0.25 : wiecz ? 1.2 : z.opcje.deszcz ? 0.9 : 2.2);
-  sl.position.set(-150, wiecz ? 60 : 220, 120); sl.castShadow = true; sl.shadow.mapSize.set(2048, 2048); Object.assign(sl.shadow.camera, { left: -250, right: 250, top: 250, bottom: -250, far: 800 }); sl.shadow.bias = -0.0005; sc.add(sl);
+  sl.position.set(-150, wiecz ? 60 : 220, 120); sl.castShadow = true; sl.shadow.mapSize.set(2048, 2048); Object.assign(sl.shadow.camera, { left: -250, right: 250, top: 250, bottom: -250, far: 800 }); sl.shadow.bias = -0.0005; sl.shadow.normalBias = 0.6; sc.add(sl);
   const strefa = { hx: 75, hz: 58 };
   const ot = zbudujOtoczenieRozwiniete(d, strefa, { ...z.opcje, klucz: z.klub, miasto: z.miasto ?? "", woj: z.woj });
   sc.add(ot.grupa);
@@ -31,7 +31,7 @@ window.renderuj = async (z) => {
   else if (z.widok === "tv") { kam.position.set(0, 17, 50); kam.lookAt(0, 6, -250); }
   else { // widok z ulicy: odcinek drogi z domami
     const pl = ot.plan; let best: { x: number; z: number; tx: number; tz: number; s: number } | null = null;
-    for (const dr of pl.drogi) { if (dr.k > (z.widok === "wies" ? 2 : 3)) continue; const L = dlugosc(dr.p); for (let s = 10; s < L - 10; s += 15) { const q = naLamanej(dr.p, s); if (Math.abs(q.x) < strefa.hx + 15 && Math.abs(q.z) < strefa.hz + 15) continue; const n = pl.budynki.filter((b) => Math.hypot(b.o.cx - q.x, b.o.cz - q.z) < 45).length + pl.budynki.filter((b) => b.szyld && Math.hypot(b.o.cx - q.x, b.o.cz - q.z) < 45).length * 4; if (!best || n > best.s) best = { x: q.x, z: q.z, tx: q.tx, tz: q.tz, s: n }; } }
+    for (const dr of pl.drogi) { if (dr.k < 1 || dr.k > 2) continue; const L = dlugosc(dr.p); for (let s = 10; s < L - 10; s += 15) { const q = naLamanej(dr.p, s); if (Math.abs(q.x) < strefa.hx + 15 && Math.abs(q.z) < strefa.hz + 15) continue; const n = pl.budynki.filter((b) => (b.rodzaj === "dom" || b.rodzaj === "blok" || b.rodzaj === "kamienica") && Math.hypot(b.o.cx - q.x, b.o.cz - q.z) < 45).length + pl.budynki.filter((b) => b.szyld && Math.hypot(b.o.cx - q.x, b.o.cz - q.z) < 45).length * 4; if (!best || n > best.s) best = { x: q.x, z: q.z, tx: q.tx, tz: q.tz, s: n }; } }
     const b = best ?? { x: 120, z: 0, tx: 1, tz: 0, s: 0 };
     kam.position.set(b.x - b.tx * 18 + b.tz * 1.5, 1.7, b.z - b.tz * 18 - b.tx * 1.5); kam.lookAt(b.x + b.tx * 30, 2.5, b.z + b.tz * 30);
   }

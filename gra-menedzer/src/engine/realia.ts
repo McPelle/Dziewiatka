@@ -16,6 +16,7 @@ import { LIMIT_JUNIOROW } from "./juniorzy";
 import { proceduraLicencyjna } from "./licencjaKlubu";
 import { zezwolenieNaImprezy } from "./bezpieczenstwo";
 
+import { GWARA_GEN } from "../data/wojewodztwaGen";
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
 /** Typ mojej ligi wg nazwy (numer szczebla różni się między województwami — np. w MZPN okręgówka to poziom 7). */
@@ -210,6 +211,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
 // ═══════════ Partia 3: boisko, przygotowania, region, amatorzy ═══════════
 /** Okrzyki i powiedzonka kibiców wg regionu (koloryt relacji po wygranej). */
 const GWARA: Record<string, string[]> = {
+  ...GWARA_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   SLA: ["„Ale to była gra, pieronie!”", "„Grubo zagrali, jak na grubie!”"],
   MZPN: ["„Ale bajtle dziś pograły!”", "„Hej, górale, jak żeście grali!”"],
   POM: ["„Ale to było tęgie granie!”", "„Kaszuby górą!”"],

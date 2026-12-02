@@ -7,6 +7,7 @@ import { kontekst } from "./kontekst";
 import { rng } from "./los";
 import { SZABLONY } from "./szablony";
 import { dataTxt } from "./teksty";
+import { kronikaSwiata } from "./wiesci";
 import type { Decyzja, Kontekst, Lancuch, StanRezysera, Szablon, WynikEtapu } from "./typy";
 
 type Z = StanGry & { rezyser?: StanRezysera };
@@ -37,6 +38,7 @@ export function rezyserDnia(s: StanGry): void {
   const c = kontekst(s); if (!c) return;
   st.napiecie = Math.max(0, st.napiecie * 0.965);
   obserwacje(c, st);
+  kronikaSwiata(c, st, (t) => wiad(s, t)); // wiadomości z innych lig (centralnych i regionu)
   // 1) decyzje po terminie → odpowiedź domyślna
   for (const l of [...st.aktywne]) if (l.decyzja && l.decyzja.termin <= dzien) odpowiedz(s, l, l.decyzja.domyslna, true);
   // 2) zaplanowane etapy łańcuchów

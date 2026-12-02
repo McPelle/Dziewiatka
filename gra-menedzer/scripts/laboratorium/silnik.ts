@@ -157,7 +157,7 @@ export interface StatPoziomuSezon {
   widzowie: number[]; pensjeMies: number[]; kwoty: number[]; serie: number[];
   rozwojSuma: number; rozwojN: number; kadraStart: number[]; kadraKoniec: number[];
   /** Rozbicie zmiany średniego OVR kadr szczebla (wszyscy zawodnicy): skąd przyszli, kto odszedł. */
-  bilans: Record<"start" | "koniec" | "zostali" | "zGory" | "zDolu" | "nowi" | "odeszli", { n: number; suma: number }> & { zostaliDelta: number };
+  bilans: Record<"start" | "koniec" | "zostali" | "zGory" | "zGoryKlub" | "zDolu" | "nowi" | "odeszli", { n: number; suma: number }> & { zostaliDelta: number };
 }
 export interface WynikSezonow {
   poziomy: Record<number, StatPoziomuSezon>;
@@ -168,7 +168,7 @@ export interface WynikSezonow {
 }
 
 const nowyPoziom = (): StatPoziomuSezon => ({ mecze: new StatMeczow(), mistrz: [], spadek: [], ostatni: [], urazy: 0, dniUrazow: 0, dniNiedost: 0, dniKadry: 0, klubSezony: 0, przyjscia: 0, ovrStart: [], ovrKoniec: [], widzowie: [], pensjeMies: [], kwoty: [], serie: [], rozwojSuma: 0, rozwojN: 0, kadraStart: [], kadraKoniec: [],
-  bilans: { start: { n: 0, suma: 0 }, koniec: { n: 0, suma: 0 }, zostali: { n: 0, suma: 0 }, zGory: { n: 0, suma: 0 }, zDolu: { n: 0, suma: 0 }, nowi: { n: 0, suma: 0 }, odeszli: { n: 0, suma: 0 }, zostaliDelta: 0 } });
+  bilans: { start: { n: 0, suma: 0 }, koniec: { n: 0, suma: 0 }, zostali: { n: 0, suma: 0 }, zGory: { n: 0, suma: 0 }, zGoryKlub: { n: 0, suma: 0 }, zDolu: { n: 0, suma: 0 }, nowi: { n: 0, suma: 0 }, odeszli: { n: 0, suma: 0 }, zostaliDelta: 0 } });
 const mediana = (t: number[]) => { if (!t.length) return NaN; const a = [...t].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
 export { mediana };
 
@@ -196,8 +196,8 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
   for (const l of s.ligi) ovr0[l.poziom] = ovrLigi(s, l.poziom);
   let sezony = 0;
   for (let sz = 0; sz < ileSezonow; sz++) {
-    const migawka = new Map<string, { wiek: number; umiej: number; br: boolean; poziom: number }>();
-    for (const z of Object.values(s.zawodnicy)) if (z.klubId && s.kluby[z.klubId]) migawka.set(z.id, { wiek: z.wiek, umiej: z.umiej, br: z.poz === "BR", poziom: s.kluby[z.klubId].poziom });
+    const migawka = new Map<string, { wiek: number; umiej: number; br: boolean; poziom: number; klub: string }>();
+    for (const z of Object.values(s.zawodnicy)) if (z.klubId && s.kluby[z.klubId]) migawka.set(z.id, { wiek: z.wiek, umiej: z.umiej, br: z.poz === "BR", poziom: s.kluby[z.klubId].poziom, klub: z.klubId });
     for (const l of s.ligi) poziomy[l.poziom].kadraStart.push(sredniaKadra(s, l.poziom));
     const nTrans0 = wpisyTransferow(s).length;
     for (const l of s.ligi) poziomy[l.poziom].ovrStart.push(ovrLigi(s, l.poziom));
@@ -294,7 +294,7 @@ export function warstwaSezonow(ileSezonow: number, log: (t: string) => void = ()
         dodaj(P.bilans.koniec, z.umiej);
         if (!m) dodaj(P.bilans.nowi, z.umiej);
         else if (m.poziom === pz) { dodaj(P.bilans.zostali, z.umiej); P.bilans.zostaliDelta += z.umiej - m.umiej; }
-        else if (m.poziom < pz) dodaj(P.bilans.zGory, z.umiej); else dodaj(P.bilans.zDolu, z.umiej);
+        else if (m.poziom < pz) { dodaj(P.bilans.zGory, z.umiej); if (z.klubId === m.klub) dodaj(P.bilans.zGoryKlub, z.umiej); } else dodaj(P.bilans.zDolu, z.umiej);
       } }
     sezony++;
     log(`  sezon ${sezony}/${ileSezonow} (${s.sezon - 1}) — ${dni} dni, ${((Date.now() - t0) / 1000).toFixed(0)} s`);

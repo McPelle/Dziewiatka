@@ -16,8 +16,9 @@ export const klubWKlopotach: Szablon = {
   waga: (c) => (c.poziom >= 5 && !c.okres && c.frac > 0.1 && c.frac < 0.6 && pam9(c).wycof?.sezon !== c.s.sezon ? 1 : 0),
   obsada: (c, r) => {
     const l = mojaLiga(c); if (!l) return null;
-    const kand = l.kluby.map((id) => c.s.kluby[id]).filter((k) => k && k.id !== c.k.id && !k.rezerwaDla && !k.wycofany);
-    const k = r.wazone(kand, (x) => (x.kasa < 0 ? 4 : 1) * (1.2 - x.renoma) * (x.prawdziwy ? 0.3 : 1)); if (!k) return null;
+    // pozaboiskowe kłopoty wyłącznie dla klubów wygenerowanych przez grę (prawdziwym klubom nie przypisujemy fikcyjnych afer)
+    const kand = l.kluby.map((id) => c.s.kluby[id]).filter((k) => k && k.id !== c.k.id && !k.rezerwaDla && !k.wycofany && !k.prawdziwy && !k.wlasny);
+    const k = r.wazone(kand, (x) => (x.kasa < 0 ? 4 : 1) * (1.2 - x.renoma)); if (!k) return null;
     return { klub: k.id, sponsor: firma(c.s, "amatorski", r, k.miasto).nazwa };
   },
   etapy: {
@@ -54,7 +55,7 @@ export const rozmowyFuzyjne: Szablon = {
   waga: (c) => (c.poziom >= 5 && !c.okres && c.frac > 0.55 ? 0.35 : 0),
   obsada: (c, r) => {
     const woj = wojKlubu(c.k);
-    const lok = Object.values(c.s.kluby).filter((k) => k.id !== c.k.id && k.poziom >= 6 && !k.wycofany && !k.rezerwaDla && !k.rezerwaId && !k.pozaPiramida && wojKlubu(k) === woj);
+    const lok = Object.values(c.s.kluby).filter((k) => k.id !== c.k.id && k.poziom >= 6 && !k.prawdziwy && !k.wlasny && !k.wycofany && !k.rezerwaDla && !k.rezerwaId && !k.pozaPiramida && wojKlubu(k) === woj);
     const wgMiasta = new Map<string, typeof lok>(); for (const k of lok) (wgMiasta.get(k.miasto) ?? wgMiasta.set(k.miasto, []).get(k.miasto)!).push(k);
     const pary = [...wgMiasta.values()].filter((x) => x.length >= 2); const p = r.wybierz(pary); if (!p) return null;
     const [a, b] = r.tasuj(p); return { a: a.id, b: b.id };

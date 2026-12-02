@@ -221,10 +221,10 @@ export function tradycjeKlubu(s: StanGry, k: Klub, f = faktyKlubu(s, k), legendy
   const atr = los.kilka(f.poziom <= 3 ? ATRAKCJE_MIEJSKIE : wies ? ATRAKCJE_FESTYNU : [...ATRAKCJE_FESTYNU.slice(0, 6), ...ATRAKCJE_MIEJSKIE], 3);
   const mies = los.z([5, 6, 7, 8]);
   out.push({ ikona: "🎪", nazwa: f.poziom <= 3 ? "Dzień Kibica" : los.z(["Festyn klubowy", "Piknik rodzinny na boisku", "Święto Klubu", wies ? "Festyn gminny przy boisku" : "Rodzinny Dzień Sportu"]),
-    opis: `Co roku w ${MIESIACE[mies]}: ${atr.join(", ")}.${f.zalozony ? ` W okrągłe rocznice założenia (${f.zalozony}) — z wystawą starych zdjęć i pucharów.` : ""}`, zrodlo: "kronika" });
+    opis: `Co roku ${MIESIACE[mies]}: ${atr.join(", ")}.${f.zalozony ? ` W okrągłe rocznice założenia (${f.zalozony}) — z wystawą starych zdjęć i pucharów.` : ""}`, zrodlo: "kronika" });
   const patron = legendy[0];
   out.push({ ikona: "👴", nazwa: patron ? `Mecz oldbojów — Memoriał ${dopOsoby(patron.osoba)}` : "Mecz oldbojów",
-    opis: `Byli zawodnicy ${dopKlubu(f.nazwa)} grają raz w roku z drużyną: ${los.z(RYWALE_OLDBOJOW)}. ${los.z(["Wynik się nie liczy, liczy się grill po meczu.", "Sędziuje zawsze ten sam emerytowany arbiter z okręgu.", "Najstarszy uczestnik dostaje pamiątkową koszulkę."])}`, zrodlo: "kronika" });
+    opis: `Byli zawodnicy ${dopKlubu(f.nazwa)} grają raz w roku z drużyną: ${los.z(RYWALE_OLDBOJOW).replace("urzędu gminy", f.typMiejscowosci === "wies" ? "urzędu gminy" : "urzędu miasta").replace("miejscowej szkoły", f.typMiejscowosci === "miasto" ? "szkół sportowych" : "miejscowej szkoły")}. ${los.z(["Wynik się nie liczy, liczy się grill po meczu.", "Sędziuje zawsze ten sam emerytowany arbiter z okręgu.", "Najstarszy uczestnik dostaje pamiątkową koszulkę."])}`, zrodlo: "kronika" });
   if (f.poziom >= 4) out.push({ ikona: "🏆", nazwa: `Turniej o Puchar ${f.samorzad === "wójt" ? "Wójta" : f.samorzad === "burmistrz" ? "Burmistrza" : "Prezydenta Miasta"}`,
     opis: `${los.z(["Letni", "Przedsezonowy", "Zimowy halowy"])} turniej z udziałem ${los.int(4, 8)} drużyn z okolicy — ${los.z(["puchar wręcza osobiście włodarz", "zwycięzca zabiera puchar przechodni", "nagrodą jest komplet piłek meczowych"])}.`, zrodlo: "kronika" });
   out.push({ ikona: "🕯", nazwa: "Uroczystość klubowa", opis: los.z(UROCZYSTOSCI), zrodlo: "kronika" });

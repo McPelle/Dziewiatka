@@ -5,8 +5,9 @@
 // Rozpoznanie po nazwie ścieżki (np. „Kujawsko-Pomorskie — Toruń I") albo po nazwach lig świata gry.
 import type { StanGry } from "./types";
 
-export type KodZpn = "MZPN" | "POM" | "ZZPN" | "KP" | "WM" | "POD" | "LUB" | "OPO" | "DOL" | "SLA";
-export type RegionZpn = "malopolskie" | "pomorskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie";
+import { ZPN_GEN, type KodZpnGen, type RegionZpnGen } from "../data/wojewodztwaGen";
+export type KodZpn = "MZPN" | "POM" | "ZZPN" | "KP" | "WM" | "POD" | "LUB" | "OPO" | "DOL" | "SLA" | KodZpnGen;
+export type RegionZpn = "malopolskie" | "pomorskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie" | RegionZpnGen;
 
 export interface DaneZpn {
   kod: KodZpn;
@@ -37,6 +38,7 @@ export interface DaneZpn {
 }
 
 export const ZPN: Record<KodZpn, DaneZpn> = {
+  ...(ZPN_GEN as Record<KodZpnGen, DaneZpn>), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   ZZPN: {
     kod: "ZZPN", region: "zachodniopomorskie", woj: "zachodniopomorskie", prefiksy: ["Zachodniopomorskie"], wzorLigi: /zachodniopomor/i,
     mian: "Zachodniopomorski ZPN", dop: "Zachodniopomorskiego ZPN", skrot: "ZZPN", przymiotnik: "Zachodniopomorska", pucharKrotki: "Puchar Zachodniopomorski",
@@ -109,7 +111,7 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
 };
 
 // Kolejność sprawdzania ważna: „Zachodniopomorskie" i „Kujawsko-Pomorskie" zawierają „pomor".
-const KOLEJNOSC: KodZpn[] = ["ZZPN", "KP", "WM", "POD", "LUB", "OPO", "DOL", "SLA", "POM", "MZPN"]; // DOL przed SLA („dolnośląsk" zawiera „śląsk")
+const KOLEJNOSC: KodZpn[] = [...(Object.keys(ZPN_GEN) as KodZpnGen[]), "ZZPN", "KP", "WM", "POD", "LUB", "OPO", "DOL", "SLA", "POM", "MZPN"]; // DOL przed SLA („dolnośląsk" zawiera „śląsk")
 
 /** ZPN po nazwie ścieżki (regionu gracza). Domyślnie Małopolski (zachowanie sprzed rejestru). */
 export function zpnSciezki(sciezka: string | undefined): DaneZpn {

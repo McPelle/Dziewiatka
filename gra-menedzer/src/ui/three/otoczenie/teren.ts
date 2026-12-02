@@ -56,17 +56,20 @@ export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
   const trawa = C(w.trawa), las = C(w.pora === "zima" ? "#5a5a44" : w.pora === "jesien" ? "#5f5530" : "#3f5530"), przem = C("#8a877c"), bialy = C("#eef2f5"), bloto = C("#5a4630"), lisc = C("#b0702a");
   const laka = C(w.miesiac >= 6 && w.miesiac <= 8 ? "#8a9a4a" : w.trawa), miedza = C(w.miesiac >= 6 && w.miesiac <= 9 ? "#a8a868" : "#7d8457"), warzywnik = C(w.miesiac >= 6 && w.miesiac <= 8 ? "#5a8a3a" : "#6e5338");
   const tmp = new THREE.Color();
+  const poleW = { w: 0, i: 0 };
   const kolor = (x: number, z: number, out: THREE.Color) => {
+    poleW.w = 0;
     const f = S.get(x, z), hn = hp(Math.floor(x / 7), Math.floor(z / 7), Z + 1);
     let snW = sn;
     if (f & FL.STREFA) out.copy(trawa).multiplyScalar(0.94);
     else if (f & FL.LAS) { out.copy(las); snW *= 0.75; }
     else if (f & FL.PRZEM) out.copy(przem);
-    else if (f & (FL.ROLNE | FL.LAKA) || (pl.wies && !(f & (FL.MIESZK | FL.ZIELEN | FL.SPORT | FL.PODWORKO | FL.WODA)) && !mz[Math.floor((z + 300) / 10) * MN + Math.floor((x + 300) / 10)])) {
-      let pas = null; if (!(f & FL.LAKA)) for (const p of pl.pola) { if (p.wiel && (!(f & FL.ROLNE) || !wSrodku(x, z, p.wiel))) continue; pas = uprawaW(p, x, z); if (pas || p.wiel) break; }
+    else if (f & (FL.ROLNE | FL.LAKA) || (pl.wies && !(f & (FL.MIESZK | FL.ZIELEN | FL.SPORT | FL.PODWORKO | FL.WODA | FL.BUD)))) {
+      let pas = null, pi = -1; if (!(f & FL.LAKA)) for (let k = 0; k < pl.pola.length && k < 16; k++) { const p = pl.pola[k]; if (p.wiel && (!(f & FL.ROLNE) || !wSrodku(x, z, p.wiel))) continue; pas = uprawaW(p, x, z); pi = k; if (pas || p.wiel) break; }
       if (f & FL.LAKA) out.copy(laka).lerp(trawa, hn * 0.6);
-      else if (pas) out.set(kolorUprawy(pas.uprawa, w, pas.h));
-      else out.copy(miedza);
+      else if (pas) { out.set(kolorUprawy(pas.uprawa, w, pas.h)); poleW.w = 1; poleW.i = pi; }
+      else { out.copy(pi >= 0 && !pl.pola[pi].wiel ? trawa : miedza); if (pi >= 0) { poleW.w = 1; poleW.i = pi; } }
+      if (pi >= 0 && !pl.pola[pi].wiel && mz[Math.floor((z + 300) / 10) * MN + Math.floor((x + 300) / 10)]) out.copy(trawa);
       if (w.bloto > 0.3 && (out.r > out.g)) out.lerp(bloto, w.bloto * 0.35);
     } else if (f & FL.ZIELEN) out.copy(trawa).offsetHSL(0, 0.03, 0.02);
     else if (f & (FL.MIESZK | FL.PODWORKO)) { out.copy(trawa); if (hp(Math.floor(x / 6), Math.floor(z / 6), Z + 2) < 0.1) out.copy(warzywnik); }
@@ -79,10 +82,10 @@ export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
   { // siatka gruntu
     const krok = lekka ? 6 : 4, n = Math.round(600 / krok) + 1;
     const g = new THREE.PlaneGeometry(600, 600, n - 1, n - 1); g.rotateX(-Math.PI / 2);
-    const pos = g.getAttribute("position") as THREE.BufferAttribute, uv = g.getAttribute("uv") as THREE.BufferAttribute, kol = new Float32Array(pos.count * 3), c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); kolor(x, z, c); kol[i * 3] = c.r; kol[i * 3 + 1] = c.g; kol[i * 3 + 2] = c.b; uv.setXY(i, x / 5, z / 5); }
-    g.setAttribute("color", new THREE.BufferAttribute(kol, 3));
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, map: szum })); m.position.y = -0.03; m.renderOrder = -6; m.receiveShadow = true; m.name = "grunt"; obiekty.push(m);
+    const pos = g.getAttribute("position") as THREE.BufferAttribute, uv = g.getAttribute("uv") as THREE.BufferAttribute, kol = new Float32Array(pos.count * 3), ap = new Float32Array(pos.count * 2), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); kolor(x, z, c); kol[i * 3] = c.r; kol[i * 3 + 1] = c.g; kol[i * 3 + 2] = c.b; ap[i * 2] = poleW.w; ap[i * 2 + 1] = poleW.i; uv.setXY(i, x / 5, z / 5); }
+    g.setAttribute("color", new THREE.BufferAttribute(kol, 3)); g.setAttribute("aPole", new THREE.BufferAttribute(ap, 2));
+    const m = new THREE.Mesh(g, materialGruntu(pl, szum, miedza, mz)); m.position.y = -0.03; m.renderOrder = -6; m.receiveShadow = true; m.name = "grunt"; obiekty.push(m);
   }
   // ——— jezdnie, chodniki, podjazdy, parkingi, tory ———
   const hx = pl.strefa.hx, hz = pl.strefa.hz;
@@ -129,6 +132,62 @@ export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
     const m = new THREE.Mesh(g, materialBoiska(b.k, sn > 0.5)); m.position.set(b.x, 0, b.z); m.rotation.y = -b.kat; m.renderOrder = -1; obiekty.push(m);
   }
   return { obiekty, kraw };
+}
+
+/** Grunt: kolor z wierzchołków + pola uprawne liczone na piksel (ostre granice pasów, miedze, rzędy upraw, śnieg, błoto). */
+function materialGruntu(pl: Plan, szum: THREE.Texture | null, miedza: THREE.Color, maska: Uint8Array): THREE.MeshLambertMaterial {
+  const w = pl.w, NS = Math.max(1, Math.min(16, pl.pola.length)), NP = 64;
+  const dane = new Float32Array(NP * 3 * NS * 4), O: THREE.Vector4[] = [], N: number[] = [];
+  for (let s = 0; s < 16; s++) { const p = pl.pola[s]; O.push(p ? new THREE.Vector4(p.ox, p.oz, p.ux, p.uz) : new THREE.Vector4()); N.push(p ? Math.min(NP, p.pasy.length) : 0); }
+  const c = new THREE.Color();
+  for (let s = 0; s < NS; s++) { const p = pl.pola[s]; if (!p) continue;
+    // pasy po środku układu (wirtualne pola mają ich dużo — bierzemy te najbliżej stadionu)
+    let st = 0; if (p.pasy.length > NP) { const v0 = -p.ox * -p.uz + -p.oz * p.ux; let k = 0; while (k < p.pasy.length && p.pasy[k].do < v0) k++; st = Math.max(0, Math.min(p.pasy.length - NP, k - NP / 2)); }
+    for (let k = 0; k < NP && st + k < p.pasy.length; k++) { const ps = p.pasy[st + k], i = ((s * NP + k) * 3) * 4;
+      dane.set([ps.od, ps.do, ps.ciecia[0], 0], i); c.set(kolorUprawy(ps.uprawa, w, ps.h)); dane.set([c.r, c.g, c.b, 0], i + 4);
+      const po = uprawaW(p, p.ox + p.ux * (ps.ciecia[0] + 5) - p.uz * ((ps.od + ps.do) / 2), p.oz + p.uz * (ps.ciecia[0] + 5) + p.ux * ((ps.od + ps.do) / 2));
+      c.set(po ? kolorUprawy(po.uprawa, w, po.h) : kolorUprawy(ps.uprawa, w, ps.h)); dane.set([c.r, c.g, c.b, 0], i + 8); }
+  }
+  const tex = new THREE.DataTexture(dane, NP * 3, NS, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
+  const mk = new Uint8Array(maska.length); for (let i = 0; i < maska.length; i++) mk[i] = maska[i] ? 255 : 0;
+  const tm = new THREE.DataTexture(mk, 60, 60, THREE.RedFormat, THREE.UnsignedByteType); tm.needsUpdate = true;
+  const WI = pl.pola.map((p) => (p.wiel ? 0 : 1)).concat(new Array(16).fill(0)).slice(0, 16);
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: szum });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uPola: { value: tex }, uPoleO: { value: O }, uPoleN: { value: N }, uMiedza: { value: miedza }, uMaska: { value: tm }, uWirt: { value: WI }, uSn: { value: w.snieg }, uBl: { value: w.bloto } });
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aPole; varying float vPoleW; flat varying int vPoleI; varying vec2 vPozW;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPoleW = aPole.x; vPoleI = int(aPole.y + 0.5); vPozW = (modelMatrix * vec4(position, 1.0)).xz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+uniform highp sampler2D uPola; uniform sampler2D uMaska; uniform float uWirt[16]; uniform vec4 uPoleO[16]; uniform float uPoleN[16]; uniform vec3 uMiedza; uniform float uSn; uniform float uBl;
+varying float vPoleW; flat varying int vPoleI; varying vec2 vPozW;`)
+      .replace("#include <color_fragment>", `vec3 fakt = diffuseColor.rgb;
+#include <color_fragment>
+if (vPoleW > 0.02) {
+  int si = vPoleI; vec4 O = uPoleO[si]; int n = int(uPoleN[si]);
+  vec2 d = vPozW - O.xy; float u = dot(d, O.zw), v = -d.x * O.w + d.y * O.z;
+  int lo = 0, hi = n - 1;
+  for (int k = 0; k < 7; k++) { if (lo >= hi) break; int m = (lo + hi) / 2; if (texelFetch(uPola, ivec2(m * 3, si), 0).y < v) lo = m + 1; else hi = m; }
+  vec4 A = texelFetch(uPola, ivec2(lo * 3, si), 0);
+  vec3 kol = uMiedza; float pw = 1.0;
+  if (uWirt[si] > 0.5) { // pola wirtualne: całe działki (pas × odcinek 60 m) z dala od zabudowy — granice wzdłuż pasów
+    float uc = (floor(u / 60.0) + 0.5) * 60.0, vc = (A.x + A.y) * 0.5;
+    vec2 sw = O.xy + O.zw * uc + vec2(-O.w, O.z) * vc;
+    if (v < A.x || v > A.y || texelFetch(uMaska, ivec2(clamp((sw + 300.0) / 10.0, vec2(0.0), vec2(59.0))), 0).r > 0.5 || abs(sw.x) > 300.0 || abs(sw.y) > 300.0) pw = 0.0;
+  }
+  if (pw > 0.5 && n > 0 && v >= A.x && v <= A.y) {
+    kol = texelFetch(uPola, ivec2(lo * 3 + (u > A.z ? 2 : 1), si), 0).rgb;
+    float gleba = step(kol.g, kol.r * 1.02);
+    kol *= 0.93 + 0.07 * step(0.5, fract(v / 0.8)) + gleba * 0.04 * sin(v * 9.0);
+    kol = mix(kol, kol * vec3(0.72, 0.68, 0.62), gleba * uBl * 0.6);
+    float m = min(min(v - A.x, A.y - v), abs(u - A.z) * 1.5);
+    kol = mix(uMiedza, kol, smoothstep(0.35, 0.8, m));
+  }
+  kol = mix(kol, vec3(0.92, 0.94, 0.96), uSn * 0.95);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fakt * kol, clamp(vPoleW * 1.4 - 0.2, 0.0, 1.0) * pw);
+}`);
+  };
+  m.customProgramCacheKey = () => "otoczenie-grunt";
+  return m;
 }
 
 const _tb = new Map<string, THREE.CanvasTexture>();

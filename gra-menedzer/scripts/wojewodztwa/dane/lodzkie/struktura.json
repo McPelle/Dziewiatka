@@ -1,0 +1,3936 @@
+{
+ "zrodlo": "regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/",
+ "ligi": [
+  {
+   "kat": "IV",
+   "katalog": "4_Liga",
+   "grupa": "lodzka",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/4_Liga/lodzka/",
+   "tytul": "Łódzkie | 4. Liga | łódzka",
+   "etykieta": "łódzka",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka",
+    "31\n. kolejka",
+    "32\n. kolejka",
+    "33\n. kolejka",
+    "34\n. kolejka"
+   ],
+   "terminy": [
+    "08 sie - 09 sie",
+    "14 sie - 16 sie",
+    "19 sie",
+    "22 sie",
+    "28 sie - 29 sie",
+    "05 wrz - 06 wrz",
+    "09 wrz - 16 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "31 paź",
+    "06 lis - 07 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4319",
+     "nazwa": "RKS Radomsko",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/RKS_Radomsko/lodzka/",
+     "poz": 1,
+     "mecze": 17
+    },
+    {
+     "id": "4003",
+     "nazwa": "Orkan Buczek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orkan_Buczek/lodzka/",
+     "poz": 2,
+     "mecze": 17
+    },
+    {
+     "id": "3985",
+     "nazwa": "Polonia Piotrków Trybunalski",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Polonia_Piotrkow_Trybunalski/lodzka/",
+     "poz": 3,
+     "mecze": 17
+    },
+    {
+     "id": "3949",
+     "nazwa": "Zjednoczeni Stryków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zjednoczeni_Strykow/lodzka/",
+     "poz": 4,
+     "mecze": 17
+    },
+    {
+     "id": "6908",
+     "nazwa": "AKS SMS Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/AKS_SMS_Lodz/lodzka/",
+     "poz": 5,
+     "mecze": 17
+    },
+    {
+     "id": "4125",
+     "nazwa": "Włókniarz Pabianice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_Pabianice/lodzka/",
+     "poz": 6,
+     "mecze": 17
+    },
+    {
+     "id": "8634",
+     "nazwa": "GKS Bełchatów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Belchatow/lodzka/",
+     "poz": 7,
+     "mecze": 17
+    },
+    {
+     "id": "375",
+     "nazwa": "KS Kutno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Kutno/lodzka/",
+     "poz": 8,
+     "mecze": 17
+    },
+    {
+     "id": "3997",
+     "nazwa": "Ceramika Opoczno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Ceramika_Opoczno/lodzka/",
+     "poz": 9,
+     "mecze": 17
+    },
+    {
+     "id": "370",
+     "nazwa": "Sokół Aleksandrów Łódzki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_Aleksandrow_Lodzki/lodzka/",
+     "poz": 10,
+     "mecze": 17
+    },
+    {
+     "id": "3968",
+     "nazwa": "Orzeł Parzęczew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orzel_Parzeczew/lodzka/",
+     "poz": 11,
+     "mecze": 17
+    },
+    {
+     "id": "4036",
+     "nazwa": "Zryw Wygoda",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zryw_Wygoda/lodzka/",
+     "poz": 12,
+     "mecze": 17
+    },
+    {
+     "id": "3953",
+     "nazwa": "Boruta Zgierz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Boruta_Zgierz/lodzka/",
+     "poz": 13,
+     "mecze": 17
+    },
+    {
+     "id": "3979",
+     "nazwa": "Stal Głowno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Stal_Glowno/lodzka/",
+     "poz": 14,
+     "mecze": 17
+    },
+    {
+     "id": "7799",
+     "nazwa": "ŁKS III Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_III_Lodz/lodzka/",
+     "poz": 15,
+     "mecze": 17
+    },
+    {
+     "id": "8045",
+     "nazwa": "Ekolog Wojsławice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Ekolog_Wojslawice/lodzka/",
+     "poz": 16,
+     "mecze": 17
+    },
+    {
+     "id": "3951",
+     "nazwa": "Concordia Piotrków Trybunalski",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Concordia_Piotrkow_Trybunalski/lodzka/",
+     "poz": 17,
+     "mecze": 17
+    },
+    {
+     "id": "3982",
+     "nazwa": "LZS Justynów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Justynow/lodzka/",
+     "poz": 18,
+     "mecze": 17
+    }
+   ],
+   "liczba": 18,
+   "mecze": 153
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Lodz__grupa_I_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_okregowa/Lodz__grupa_I_/",
+   "tytul": "Łódzkie | Klasa okręgowa | Łódź (grupa I)",
+   "etykieta": "Łódź (grupa I)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "13 sie - 16 sie",
+    "19 sie",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "11 wrz - 13 wrz",
+    "18 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "02 paź - 03 paź",
+    "09 paź - 11 paź",
+    "16 paź - 18 paź",
+    "23 paź - 25 paź",
+    "29 paź - 31 paź",
+    "06 lis - 08 lis",
+    "13 lis - 14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3975",
+     "nazwa": "PTC Pabianice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/PTC_Pabianice/Lodz__grupa_I_/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "383",
+     "nazwa": "Zawisza Rzgów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zawisza_Rzgow/Lodz__grupa_I_/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "3959",
+     "nazwa": "Termy Ner Poddębice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Termy_Ner_Poddebice/Lodz__grupa_I_/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "4126",
+     "nazwa": "GKS Ksawerów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Ksawerow/Lodz__grupa_I_/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "3976",
+     "nazwa": "LKS Różyca",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Rozyca/Lodz__grupa_I_/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "8752",
+     "nazwa": "Łódzka Akademia Futbolu",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Lodzka_Akademia_Futbolu/Lodz__grupa_I_/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "4133",
+     "nazwa": "Iskra Dobroń",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Iskra_Dobron/Lodz__grupa_I_/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "8940",
+     "nazwa": "Teofilek Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Teofilek_Lodz/Lodz__grupa_I_/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "6915",
+     "nazwa": "KAS Konstantynów Łódzki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KAS_Konstantynow_Lodzki/Lodz__grupa_I_/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "4249",
+     "nazwa": "Boruta II Zgierz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Boruta_II_Zgierz/Lodz__grupa_I_/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "8253",
+     "nazwa": "AKS SMS II Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/AKS_SMS_II_Lodz/Lodz__grupa_I_/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "8388",
+     "nazwa": "Rosa Rosanów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Rosa_Rosanow/Lodz__grupa_I_/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "6910",
+     "nazwa": "Włókniarz Zgierz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_Zgierz/Lodz__grupa_I_/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "4109",
+     "nazwa": "Bzura Ozorków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Bzura_Ozorkow/Lodz__grupa_I_/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "8753",
+     "nazwa": "PSV Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/PSV_Lodz/Lodz__grupa_I_/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 103
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Piotrkow_Trybunalski__grupa_II_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_okregowa/Piotrkow_Trybunalski__grupa_II_/",
+   "tytul": "Łódzkie | Klasa okręgowa | Piotrków Trybunalski (grupa II)",
+   "etykieta": "Piotrków Trybunalski (grupa II)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "19 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "02 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 27 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "373",
+     "nazwa": "Omega Kleszczów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Omega_Kleszczow/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "382",
+     "nazwa": "Włókniarz Zelów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_Zelow/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "4094",
+     "nazwa": "Stal Niewiadów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Stal_Niewiadow/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "3988",
+     "nazwa": "MGKS Drzewica",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/MGKS_Drzewica/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "4088",
+     "nazwa": "Polonia Gorzędów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Polonia_Gorzedow/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3992",
+     "nazwa": "Skalnik Sulejów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Skalnik_Sulejow/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "3956",
+     "nazwa": "Włókniarz Moszczenica",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_Moszczenica/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "3987",
+     "nazwa": "Świt Kamieńsk",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Swit_Kamiensk/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "3996",
+     "nazwa": "Szczerbiec Wolbórz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Szczerbiec_Wolborz/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "1467",
+     "nazwa": "GKS II Bełchatów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_II_Belchatow/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "7695",
+     "nazwa": "Ceramika II Opoczno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Ceramika_II_Opoczno/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "6906",
+     "nazwa": "Lechia II Tomaszów Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Lechia_II_Tomaszow_Mazowiecki/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "3986",
+     "nazwa": "GUKS Gorzkowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GUKS_Gorzkowice/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "3995",
+     "nazwa": "LKS Wola Krzysztoporska",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Wola_Krzysztoporska/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "9373",
+     "nazwa": "Piast Gmina Lgota Wielka",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Piast_Gmina_Lgota_Wielka/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "4206",
+     "nazwa": "ESPN Bełchatów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/ESPN_Belchatow/Piotrkow_Trybunalski__grupa_II_/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Sieradz__grupa_III_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_okregowa/Sieradz__grupa_III_/",
+   "tytul": "Łódzkie | Klasa okręgowa | Sieradz (grupa III)",
+   "etykieta": "Sieradz (grupa III)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "19 sie",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 09 wrz",
+    "11 wrz - 13 wrz",
+    "17 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź",
+    "17 paź - 18 paź",
+    "23 paź - 24 paź",
+    "30 paź - 31 paź",
+    "07 lis",
+    "14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7691",
+     "nazwa": "WKS 1957 Wieluń",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/WKS_1957_Wielun/Sieradz__grupa_III_/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3954",
+     "nazwa": "Jutrzenka Warta",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Jutrzenka_Warta/Sieradz__grupa_III_/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "7247",
+     "nazwa": "Warta II Sieradz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Warta_II_Sieradz/Sieradz__grupa_III_/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "8385",
+     "nazwa": "UKS Galewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/UKS_Galewice/Sieradz__grupa_III_/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "4170",
+     "nazwa": "TS Janiszewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/TS_Janiszewice/Sieradz__grupa_III_/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "3958",
+     "nazwa": "Warta Działoszyn",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Warta_Dzialoszyn/Sieradz__grupa_III_/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "4008",
+     "nazwa": "Warta Osjaków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Warta_Osjakow/Sieradz__grupa_III_/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "4000",
+     "nazwa": "Piast Błaszki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Piast_Blaszki/Sieradz__grupa_III_/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "4009",
+     "nazwa": "Prosna Wieruszów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Prosna_Wieruszow/Sieradz__grupa_III_/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "3957",
+     "nazwa": "Pogoń Zduńska Wola",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pogon_Zdunska_Wola/Sieradz__grupa_III_/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "3961",
+     "nazwa": "Zawisza Pajęczno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zawisza_Pajeczno/Sieradz__grupa_III_/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "7692",
+     "nazwa": "UMKS Korab Łask",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/UMKS_Korab_Lask/Sieradz__grupa_III_/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "3963",
+     "nazwa": "Astoria Szczerców",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Astoria_Szczercow/Sieradz__grupa_III_/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "4166",
+     "nazwa": "Złoczevia Złoczew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zloczevia_Zloczew/Sieradz__grupa_III_/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "4005",
+     "nazwa": "LUKS Bałucz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LUKS_Balucz/Sieradz__grupa_III_/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "4048",
+     "nazwa": "Olimpia Karsznice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpia_Karsznice/Sieradz__grupa_III_/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "OKR",
+   "katalog": "Klasa_okregowa",
+   "grupa": "Skierniewice__grupa_IV_",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_okregowa/Skierniewice__grupa_IV_/",
+   "tytul": "Łódzkie | Klasa okręgowa | Skierniewice (grupa IV)",
+   "etykieta": "Skierniewice (grupa IV)",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "14 sie - 16 sie",
+    "18 sie - 09 wrz",
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "04 wrz - 06 wrz",
+    "12 wrz - 16 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "01 paź - 07 paź",
+    "10 paź - 11 paź",
+    "16 paź - 18 paź",
+    "24 paź - 25 paź",
+    "29 paź - 31 paź",
+    "07 lis - 08 lis",
+    "12 lis - 14 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "7349",
+     "nazwa": "Unia II Skierniewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Unia_II_Skierniewice/Skierniewice__grupa_IV_/",
+     "poz": 1,
+     "mecze": 15
+    },
+    {
+     "id": "3966",
+     "nazwa": "Start Brzeziny",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_Brzeziny/Skierniewice__grupa_IV_/",
+     "poz": 2,
+     "mecze": 15
+    },
+    {
+     "id": "3964",
+     "nazwa": "Mazovia Rawa Mazowiecka",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Mazovia_Rawa_Mazowiecka/Skierniewice__grupa_IV_/",
+     "poz": 3,
+     "mecze": 15
+    },
+    {
+     "id": "4022",
+     "nazwa": "Pogoń Bełchów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pogon_Belchow/Skierniewice__grupa_IV_/",
+     "poz": 4,
+     "mecze": 15
+    },
+    {
+     "id": "4112",
+     "nazwa": "Witonianka Witonia",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Witonianka_Witonia/Skierniewice__grupa_IV_/",
+     "poz": 5,
+     "mecze": 15
+    },
+    {
+     "id": "4027",
+     "nazwa": "Orlęta Cielądz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orleta_Cieladz/Skierniewice__grupa_IV_/",
+     "poz": 6,
+     "mecze": 15
+    },
+    {
+     "id": "1465",
+     "nazwa": "UKS SMS Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/UKS_SMS_Lodz/Skierniewice__grupa_IV_/",
+     "poz": 7,
+     "mecze": 15
+    },
+    {
+     "id": "4247",
+     "nazwa": "LKS Gałkówek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Galkowek/Skierniewice__grupa_IV_/",
+     "poz": 8,
+     "mecze": 15
+    },
+    {
+     "id": "8944",
+     "nazwa": "SAP Andrespolia Wiśniowa Góra",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/SAP_Andrespolia_Wisniowa_Gora/Skierniewice__grupa_IV_/",
+     "poz": 9,
+     "mecze": 15
+    },
+    {
+     "id": "4017",
+     "nazwa": "Olimpia Chąśno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpia_Chasno/Skierniewice__grupa_IV_/",
+     "poz": 10,
+     "mecze": 15
+    },
+    {
+     "id": "3972",
+     "nazwa": "KKS Koluszki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KKS_Koluszki/Skierniewice__grupa_IV_/",
+     "poz": 11,
+     "mecze": 15
+    },
+    {
+     "id": "3950",
+     "nazwa": "Widok Skierniewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Widok_Skierniewice/Skierniewice__grupa_IV_/",
+     "poz": 12,
+     "mecze": 15
+    },
+    {
+     "id": "4019",
+     "nazwa": "Jutrzenka Drzewce",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Jutrzenka_Drzewce/Skierniewice__grupa_IV_/",
+     "poz": 13,
+     "mecze": 15
+    },
+    {
+     "id": "4016",
+     "nazwa": "Juvenia Wysokienice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Juvenia_Wysokienice/Skierniewice__grupa_IV_/",
+     "poz": 14,
+     "mecze": 15
+    },
+    {
+     "id": "4021",
+     "nazwa": "Laktoza Łyszkowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Laktoza_Lyszkowice/Skierniewice__grupa_IV_/",
+     "poz": 15,
+     "mecze": 15
+    },
+    {
+     "id": "4015",
+     "nazwa": "Korona Wejsce",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Korona_Wejsce/Skierniewice__grupa_IV_/",
+     "poz": 16,
+     "mecze": 15
+    }
+   ],
+   "liczba": 16,
+   "mecze": 120
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_I/",
+   "tytul": "Łódzkie | Klasa A | łódzka I",
+   "etykieta": "łódzka I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "21 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 07 wrz",
+    "12 wrz - 30 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "15 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3980",
+     "nazwa": "Termy Uniejów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Termy_Uniejow/lodzka_I/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "8254",
+     "nazwa": "Róża Kutno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Roza_Kutno/lodzka_I/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "4131",
+     "nazwa": "Kobra Leźnica Wielka",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Kobra_Leznica_Wielka/lodzka_I/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "9238",
+     "nazwa": "SAP Parzęczew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/SAP_Parzeczew/lodzka_I/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "4106",
+     "nazwa": "GLKS Sarnów/Dalików",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GLKS_Sarnow_Dalikow/lodzka_I/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "7109",
+     "nazwa": "KS II Kutno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_II_Kutno/lodzka_I/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "4242",
+     "nazwa": "Czarni Smardzew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Czarni_Smardzew/lodzka_I/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "9913",
+     "nazwa": "Termy II Poddębice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Termy_II_Poddebice/lodzka_I/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "4113",
+     "nazwa": "Kotan Ozorków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Kotan_Ozorkow/lodzka_I/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "4103",
+     "nazwa": "Magnat Sierpów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Magnat_Sierpow/lodzka_I/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "4104",
+     "nazwa": "Ostrowia Ostrowy",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Ostrowia_Ostrowy/lodzka_I/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "4228",
+     "nazwa": "Kanarki Małachowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Kanarki_Malachowice/lodzka_I/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "7409",
+     "nazwa": "KP Byszewy",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KP_Byszewy/lodzka_I/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "4254",
+     "nazwa": "MKS Mianów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/MKS_Mianow/lodzka_I/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_II/",
+   "tytul": "Łódzkie | Klasa A | łódzka II",
+   "etykieta": "łódzka II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "15 sie - 16 sie",
+    "22 sie - 09 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 16 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 31 paź",
+    "31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4128",
+     "nazwa": "Jagiellonia Tuszyn",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Jagiellonia_Tuszyn/lodzka_II/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "6918",
+     "nazwa": "Orzeł Kazimierz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orzel_Kazimierz/lodzka_II/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "3981",
+     "nazwa": "Zawisza II Rzgów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zawisza_II_Rzgow/lodzka_II/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "4134",
+     "nazwa": "Jutrzenka Bychlew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Jutrzenka_Bychlew/lodzka_II/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "4052",
+     "nazwa": "LKS Kwiatkowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Kwiatkowice/lodzka_II/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6916",
+     "nazwa": "Metalowiec Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Metalowiec_Lodz/lodzka_II/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3978",
+     "nazwa": "GLKS Dłutów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GLKS_Dlutow/lodzka_II/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "6564",
+     "nazwa": "Kolejarz Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Kolejarz_Lodz/lodzka_II/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "3969",
+     "nazwa": "Włókniarz Konstantynów Łódzki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_Konstantynow_Lodzki/lodzka_II/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "4251",
+     "nazwa": "Victoria Rąbień",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Rabien/lodzka_II/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "7213",
+     "nazwa": "Włókniarz II Pabianice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_II_Pabianice/lodzka_II/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "4255",
+     "nazwa": "Victoria Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Lodz/lodzka_II/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "8941",
+     "nazwa": "AKS SMS III Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/AKS_SMS_III_Lodz/lodzka_II/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "4043",
+     "nazwa": "Victoria Szadek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Szadek/lodzka_II/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_III/",
+   "tytul": "Łódzkie | Klasa A | łódzka III",
+   "etykieta": "łódzka III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 09 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 16 wrz",
+    "19 wrz - 20 wrz",
+    "25 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9571",
+     "nazwa": "Football Campus Tomaszów Mazowiecki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Football_Campus_Tomaszow_Mazowiecki/lodzka_III/",
+     "poz": 1,
+     "mecze": 11
+    },
+    {
+     "id": "4097",
+     "nazwa": "Kasztelan Żarnów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Kasztelan_Zarnow/lodzka_III/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "9043",
+     "nazwa": "Inter Sławno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Inter_Slawno/lodzka_III/",
+     "poz": 3,
+     "mecze": 11
+    },
+    {
+     "id": "4090",
+     "nazwa": "RKS Rzeczyca",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/RKS_Rzeczyca/lodzka_III/",
+     "poz": 4,
+     "mecze": 11
+    },
+    {
+     "id": "4100",
+     "nazwa": "LKS Białaczów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Bialaczow/lodzka_III/",
+     "poz": 5,
+     "mecze": 11
+    },
+    {
+     "id": "4222",
+     "nazwa": "Olimpia Wola Załężna",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpia_Wola_Zalezna/lodzka_III/",
+     "poz": 6,
+     "mecze": 11
+    },
+    {
+     "id": "4218",
+     "nazwa": "IKS Inowłódz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/IKS_Inowlodz/lodzka_III/",
+     "poz": 7,
+     "mecze": 11
+    },
+    {
+     "id": "4089",
+     "nazwa": "LKS Radzice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Radzice/lodzka_III/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "7459",
+     "nazwa": "Skalnik II Sulejów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Skalnik_II_Sulejow/lodzka_III/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "4093",
+     "nazwa": "Relax Czerniewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Relax_Czerniewice/lodzka_III/",
+     "poz": 10,
+     "mecze": 11
+    },
+    {
+     "id": "3984",
+     "nazwa": "LKS Lubochnia",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Lubochnia/lodzka_III/",
+     "poz": 11,
+     "mecze": 11
+    },
+    {
+     "id": "3952",
+     "nazwa": "KS Paradyż",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Paradyz/lodzka_III/",
+     "poz": 12,
+     "mecze": 11
+    }
+   ],
+   "liczba": 12,
+   "mecze": 66
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_IV/",
+   "tytul": "Łódzkie | Klasa A | łódzka IV",
+   "etykieta": "łódzka IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 30 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4085",
+     "nazwa": "Zapał Krzętów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zapal_Krzetow/lodzka_IV/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "3960",
+     "nazwa": "Pilica Przedbórz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pilica_Przedborz/lodzka_IV/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "4081",
+     "nazwa": "Hetman Rusiec",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Hetman_Rusiec/lodzka_IV/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "4082",
+     "nazwa": "Czarni Rozprza",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Czarni_Rozprza/lodzka_IV/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "7463",
+     "nazwa": "GKS III Bełchatów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_III_Belchatow/lodzka_IV/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "4079",
+     "nazwa": "Victoria Żytno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Zytno/lodzka_IV/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "3998",
+     "nazwa": "Grabka Grabica",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Grabka_Grabica/lodzka_IV/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "3983",
+     "nazwa": "Omega II Kleszczów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Omega_II_Kleszczow/lodzka_IV/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "4078",
+     "nazwa": "LUKS Gomunice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LUKS_Gomunice/lodzka_IV/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "4084",
+     "nazwa": "Start Niechcice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_Niechcice/lodzka_IV/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "6913",
+     "nazwa": "RKS II Radomsko",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/RKS_II_Radomsko/lodzka_IV/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "8448",
+     "nazwa": "Lechia Bełchatów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Lechia_Belchatow/lodzka_IV/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "9300",
+     "nazwa": "Sparta Bełchatów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sparta_Belchatow/lodzka_IV/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "4196",
+     "nazwa": "Orzeł Wola Wiązowa",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orzel_Wola_Wiazowa/lodzka_IV/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_V",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_V/",
+   "tytul": "Łódzkie | Klasa A | łódzka V",
+   "etykieta": "łódzka V",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka",
+    "27\n. kolejka",
+    "28\n. kolejka",
+    "29\n. kolejka",
+    "30\n. kolejka"
+   ],
+   "terminy": [
+    "13 sie - 16 sie",
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "30 paź - 31 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4044",
+     "nazwa": "LKS Zapole",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Zapole/lodzka_V/",
+     "poz": 1,
+     "mecze": 14
+    },
+    {
+     "id": "4060",
+     "nazwa": "UKS Ustków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/UKS_Ustkow/lodzka_V/",
+     "poz": 2,
+     "mecze": 14
+    },
+    {
+     "id": "6457",
+     "nazwa": "Olimpia II Karsznice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpia_II_Karsznice/lodzka_V/",
+     "poz": 3,
+     "mecze": 14
+    },
+    {
+     "id": "9576",
+     "nazwa": "Ekolog II Wojsławice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Ekolog_II_Wojslawice/lodzka_V/",
+     "poz": 4,
+     "mecze": 14
+    },
+    {
+     "id": "4164",
+     "nazwa": "Iskra Stolec",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Iskra_Stolec/lodzka_V/",
+     "poz": 5,
+     "mecze": 14
+    },
+    {
+     "id": "4071",
+     "nazwa": "Prosna Wyszanów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Prosna_Wyszanow/lodzka_V/",
+     "poz": 6,
+     "mecze": 14
+    },
+    {
+     "id": "6491",
+     "nazwa": "LZS Centra Walichnowy",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Centra_Walichnowy/lodzka_V/",
+     "poz": 7,
+     "mecze": 14
+    },
+    {
+     "id": "4002",
+     "nazwa": "LGKS Charłupia Mała",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LGKS_Charlupia_Mala/lodzka_V/",
+     "poz": 8,
+     "mecze": 14
+    },
+    {
+     "id": "4188",
+     "nazwa": "KS Osiek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Osiek/lodzka_V/",
+     "poz": 9,
+     "mecze": 14
+    },
+    {
+     "id": "4012",
+     "nazwa": "Widawia Widawa",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Widawia_Widawa/lodzka_V/",
+     "poz": 10,
+     "mecze": 14
+    },
+    {
+     "id": "9242",
+     "nazwa": "UKS II Galewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/UKS_II_Galewice/lodzka_V/",
+     "poz": 11,
+     "mecze": 14
+    },
+    {
+     "id": "4057",
+     "nazwa": "Ostrovia Ostrówek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Ostrovia_Ostrowek/lodzka_V/",
+     "poz": 12,
+     "mecze": 14
+    },
+    {
+     "id": "4046",
+     "nazwa": "Sokół Goszczanów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_Goszczanow/lodzka_V/",
+     "poz": 13,
+     "mecze": 14
+    },
+    {
+     "id": "4058",
+     "nazwa": "GKS Gruszczyce",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Gruszczyce/lodzka_V/",
+     "poz": 14,
+     "mecze": 14
+    },
+    {
+     "id": "6936",
+     "nazwa": "GKS Sędziejowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Sedziejowice/lodzka_V/",
+     "poz": 15,
+     "mecze": 14
+    }
+   ],
+   "liczba": 15,
+   "mecze": 102
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_VI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_VI/",
+   "tytul": "Łódzkie | Klasa A | łódzka VI",
+   "etykieta": "łódzka VI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 26 sie",
+    "29 sie - 02 wrz",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 31 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4203",
+     "nazwa": "KS Radoszewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Radoszewice/lodzka_VI/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "4066",
+     "nazwa": "LKS Wierzchlas",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Wierzchlas/lodzka_VI/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "4190",
+     "nazwa": "LZS Staw",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Staw/lodzka_VI/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "4063",
+     "nazwa": "Słowian Dworszowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Slowian_Dworszowice/lodzka_VI/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "4064",
+     "nazwa": "GKS Czastary",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Czastary/lodzka_VI/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "4199",
+     "nazwa": "LZS Kiełczygłów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Kielczyglow/lodzka_VI/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "6578",
+     "nazwa": "Orion Olewin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orion_Olewin/lodzka_VI/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "4072",
+     "nazwa": "Victoria Skomlin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Skomlin/lodzka_VI/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "4202",
+     "nazwa": "Płomień Makowiska",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Plomien_Makowiska/lodzka_VI/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "4014",
+     "nazwa": "Start Łubnice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_Lubnice/lodzka_VI/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "4010",
+     "nazwa": "GLKS Strzelce Wielkie",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GLKS_Strzelce_Wielkie/lodzka_VI/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "4076",
+     "nazwa": "LZS Łaszew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Laszew/lodzka_VI/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "4069",
+     "nazwa": "GLKS Biała",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GLKS_Biala/lodzka_VI/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "3965",
+     "nazwa": "Czarni Rząśnia",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Czarni_Rzasnia/lodzka_VI/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_VII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_VII/",
+   "tytul": "Łódzkie | Klasa A | łódzka VII",
+   "etykieta": "łódzka VII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 02 wrz",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "08 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4018",
+     "nazwa": "Pelikan II Łowicz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pelikan_II_Lowicz/lodzka_VII/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "4148",
+     "nazwa": "Naprzód Jamno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Naprzod_Jamno/lodzka_VII/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "4119",
+     "nazwa": "Zjednoczeni II Stryków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zjednoczeni_II_Strykow/lodzka_VII/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "4107",
+     "nazwa": "GKS Bedlno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Bedlno/lodzka_VII/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "4040",
+     "nazwa": "Dar Placencja",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Dar_Placencja/lodzka_VII/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "6909",
+     "nazwa": "AMII Nowosolna Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/AMII_Nowosolna_Lodz/lodzka_VII/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "8718",
+     "nazwa": "Zryw II Wygoda",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zryw_II_Wygoda/lodzka_VII/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "6571",
+     "nazwa": "LKS II Gałkówek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_II_Galkowek/lodzka_VII/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "9657",
+     "nazwa": "SAP Andrespolia II Wiśniowa Góra",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/SAP_Andrespolia_II_Wisniowa_Gora/lodzka_VII/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "8121",
+     "nazwa": "SPMKS Żychlin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/SPMKS_Zychlin/lodzka_VII/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "4024",
+     "nazwa": "Czarni Bednary",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Czarni_Bednary/lodzka_VII/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "4154",
+     "nazwa": "Victoria Bielawy",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Bielawy/lodzka_VII/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "4120",
+     "nazwa": "Sokół Popów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_Popow/lodzka_VII/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "4121",
+     "nazwa": "Błękitni Dmosin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Blekitni_Dmosin/lodzka_VII/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 91
+  },
+  {
+   "kat": "A",
+   "katalog": "Klasa_A",
+   "grupa": "lodzka_VIII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_VIII/",
+   "tytul": "Łódzkie | Klasa A | łódzka VIII",
+   "etykieta": "łódzka VIII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "28 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "17 wrz - 20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "23 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4034",
+     "nazwa": "GLKS Wołucza",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GLKS_Wolucza/lodzka_VIII/",
+     "poz": 1,
+     "mecze": 13
+    },
+    {
+     "id": "9239",
+     "nazwa": "LZS II Justynów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_II_Justynow/lodzka_VIII/",
+     "poz": 2,
+     "mecze": 13
+    },
+    {
+     "id": "4039",
+     "nazwa": "Manchatan Nowy Kawęczyn",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Manchatan_Nowy_Kaweczyn/lodzka_VIII/",
+     "poz": 3,
+     "mecze": 13
+    },
+    {
+     "id": "4031",
+     "nazwa": "Macovia Maków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Macovia_Makow/lodzka_VIII/",
+     "poz": 4,
+     "mecze": 13
+    },
+    {
+     "id": "6585",
+     "nazwa": "Białka Biała Rawska",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Bialka_Biala_Rawska/lodzka_VIII/",
+     "poz": 5,
+     "mecze": 13
+    },
+    {
+     "id": "4020",
+     "nazwa": "Olympic Słupia",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olympic_Slupia/lodzka_VIII/",
+     "poz": 6,
+     "mecze": 13
+    },
+    {
+     "id": "4023",
+     "nazwa": "Olimpia Jeżów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpia_Jezow/lodzka_VIII/",
+     "poz": 7,
+     "mecze": 13
+    },
+    {
+     "id": "4146",
+     "nazwa": "Mazovia II Rawa Mazowiecka",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Mazovia_II_Rawa_Mazowiecka/lodzka_VIII/",
+     "poz": 8,
+     "mecze": 13
+    },
+    {
+     "id": "4141",
+     "nazwa": "Start Pukinin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_Pukinin/lodzka_VIII/",
+     "poz": 9,
+     "mecze": 13
+    },
+    {
+     "id": "4035",
+     "nazwa": "Sierakowianka Sierakowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sierakowianka_Sierakowice/lodzka_VIII/",
+     "poz": 10,
+     "mecze": 13
+    },
+    {
+     "id": "4143",
+     "nazwa": "GKS Głuchów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Gluchow/lodzka_VIII/",
+     "poz": 11,
+     "mecze": 13
+    },
+    {
+     "id": "4033",
+     "nazwa": "Sokół Regnów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_Regnow/lodzka_VIII/",
+     "poz": 12,
+     "mecze": 13
+    },
+    {
+     "id": "4037",
+     "nazwa": "Pogoń Godzianów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pogon_Godzianow/lodzka_VIII/",
+     "poz": 13,
+     "mecze": 13
+    },
+    {
+     "id": "4150",
+     "nazwa": "Jutrzenka Mokra Prawa",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Jutrzenka_Mokra_Prawa/lodzka_VIII/",
+     "poz": 14,
+     "mecze": 13
+    }
+   ],
+   "liczba": 14,
+   "mecze": 90
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_I",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_I/",
+   "tytul": "Łódzkie | Klasa B | łódzka I",
+   "etykieta": "łódzka I",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 08 wrz",
+    "01 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 14 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9567",
+     "nazwa": "Stal II Głowno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Stal_II_Glowno/lodzka_I/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "9565",
+     "nazwa": "Boruta III Zgierz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Boruta_III_Zgierz/lodzka_I/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "9569",
+     "nazwa": "SAP II Parzęczew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/SAP_II_Parzeczew/lodzka_I/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "9235",
+     "nazwa": "KAS II Konstantynów Łódzki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KAS_II_Konstantynow_Lodzki/lodzka_I/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "9910",
+     "nazwa": "Bzura II Ozorków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Bzura_II_Ozorkow/lodzka_I/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "7689",
+     "nazwa": "Włókniarz II Konstantynów Łódzki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_II_Konstantynow_Lodzki/lodzka_I/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "8445",
+     "nazwa": "Łódzki Klub Sportowy",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Lodzki_Klub_Sportowy/lodzka_I/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "9912",
+     "nazwa": "Olimpijczyk Pęczniew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpijczyk_Peczniew/lodzka_I/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "9911",
+     "nazwa": "Metalowiec II Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Metalowiec_II_Lodz/lodzka_I/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "4256",
+     "nazwa": "KS Ner Łódzki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Ner_Lodzki/lodzka_I/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 45
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_II",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_II/",
+   "tytul": "Łódzkie | Klasa B | łódzka II",
+   "etykieta": "łódzka II",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 11 lis",
+    "14 lis - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "10061",
+     "nazwa": "MKS Krośniewianka",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/MKS_Krosniewianka/lodzka_II/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "4115",
+     "nazwa": "Górnik Łęczyca",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Gornik_Leczyca/lodzka_II/",
+     "poz": 2,
+     "mecze": 11
+    },
+    {
+     "id": "4232",
+     "nazwa": "Zryw Śliwniki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zryw_Sliwniki/lodzka_II/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "4124",
+     "nazwa": "Malina Piątek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Malina_Piatek/lodzka_II/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "4243",
+     "nazwa": "Start Szczawin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_Szczawin/lodzka_II/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "4235",
+     "nazwa": "Iskra Góra Świętej Małgorzaty",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Iskra_Gora_Swietej_Malgorzaty/lodzka_II/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "4108",
+     "nazwa": "LKS Świnice Warckie",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Swinice_Warckie/lodzka_II/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "4102",
+     "nazwa": "Victoria Grabów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Grabow/lodzka_II/",
+     "poz": 8,
+     "mecze": 11
+    },
+    {
+     "id": "4236",
+     "nazwa": "Grom Powodów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Grom_Powodow/lodzka_II/",
+     "poz": 9,
+     "mecze": 11
+    },
+    {
+     "id": "4123",
+     "nazwa": "LKS Dąbrówka",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Dabrowka/lodzka_II/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "4237",
+     "nazwa": "LKS Modlna",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Modlna/lodzka_II/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "4110",
+     "nazwa": "GKS Byszew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Byszew/lodzka_II/",
+     "poz": 12,
+     "mecze": 11
+    },
+    {
+     "id": "4239",
+     "nazwa": "Sokół Skromnica",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_Skromnica/lodzka_II/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 76
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_III",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_III/",
+   "tytul": "Łódzkie | Klasa B | łódzka III",
+   "etykieta": "łódzka III",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "19 wrz - 20 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "6567",
+     "nazwa": "KKS II Koluszki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KKS_II_Koluszki/lodzka_III/",
+     "poz": 1,
+     "mecze": 8
+    },
+    {
+     "id": "9042",
+     "nazwa": "KS II Ner Łódzki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_II_Ner_Lodzki/lodzka_III/",
+     "poz": 2,
+     "mecze": 8
+    },
+    {
+     "id": "7344",
+     "nazwa": "Sokół Lutomiersk",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_Lutomiersk/lodzka_III/",
+     "poz": 3,
+     "mecze": 8
+    },
+    {
+     "id": "7099",
+     "nazwa": "Błękitni Ciosny",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Blekitni_Ciosny/lodzka_III/",
+     "poz": 4,
+     "mecze": 8
+    },
+    {
+     "id": "3970",
+     "nazwa": "Polonia Andrzejów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Polonia_Andrzejow/lodzka_III/",
+     "poz": 5,
+     "mecze": 8
+    },
+    {
+     "id": "4241",
+     "nazwa": "Powstaniec Dobra",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Powstaniec_Dobra/lodzka_III/",
+     "poz": 6,
+     "mecze": 8
+    },
+    {
+     "id": "9918",
+     "nazwa": "Miazga Brójce",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Miazga_Brojce/lodzka_III/",
+     "poz": 7,
+     "mecze": 8
+    },
+    {
+     "id": "8447",
+     "nazwa": "Unia Wzniesień Łódzkich Plichtów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Unia_Wzniesien_Lodzkich_Plichtow/lodzka_III/",
+     "poz": 8,
+     "mecze": 8
+    },
+    {
+     "id": "7852",
+     "nazwa": "AMII Nowosolna II Łódź",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/AMII_Nowosolna_II_Lodz/lodzka_III/",
+     "poz": 9,
+     "mecze": 8
+    }
+   ],
+   "liczba": 9,
+   "mecze": 35
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_IV",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IV/",
+   "tytul": "Łódzkie | Klasa B | łódzka IV",
+   "etykieta": "łódzka IV",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 16 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "31 paź - 11 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9573",
+     "nazwa": "Concordia II Piotrków Trybunalski",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Concordia_II_Piotrkow_Trybunalski/lodzka_IV/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "9572",
+     "nazwa": "Stal II Niewiadów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Stal_II_Niewiadow/lodzka_IV/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "4091",
+     "nazwa": "Polonia Rokiciny",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Polonia_Rokiciny/lodzka_IV/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "4083",
+     "nazwa": "Luciąża Przygłów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Luciaza_Przyglow/lodzka_IV/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "4092",
+     "nazwa": "Pionier Baby",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pionier_Baby/lodzka_IV/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "4223",
+     "nazwa": "Zjednoczeni Budziszewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zjednoczeni_Budziszewice/lodzka_IV/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "9938",
+     "nazwa": "Inter II Sławno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Inter_II_Slawno/lodzka_IV/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "4219",
+     "nazwa": "Błysk Aleksandrów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Blysk_Aleksandrow/lodzka_IV/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "4220",
+     "nazwa": "LKS Czarnocin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Czarnocin/lodzka_IV/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "4096",
+     "nazwa": "Tęcza Janków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Tecza_Jankow/lodzka_IV/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "3989",
+     "nazwa": "LKS Mniszków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Mniszkow/lodzka_IV/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "4095",
+     "nazwa": "LKS Atom Januszewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Atom_Januszewice/lodzka_IV/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "9939",
+     "nazwa": "Inter Gomulin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Inter_Gomulin/lodzka_IV/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 77
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_V",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_V/",
+   "tytul": "Łódzkie | Klasa B | łódzka V",
+   "etykieta": "łódzka V",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka",
+    "19\n. kolejka",
+    "20\n. kolejka",
+    "21\n. kolejka",
+    "22\n. kolejka",
+    "23\n. kolejka",
+    "24\n. kolejka",
+    "25\n. kolejka",
+    "26\n. kolejka"
+   ],
+   "terminy": [
+    "22 sie - 23 sie",
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "07 lis - 08 lis",
+    "11 lis",
+    "31 paź - 15 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4210",
+     "nazwa": "LKS Dobryszyce",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Dobryszyce/lodzka_V/",
+     "poz": 1,
+     "mecze": 12
+    },
+    {
+     "id": "3962",
+     "nazwa": "LKS Mierzyn",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Mierzyn/lodzka_V/",
+     "poz": 2,
+     "mecze": 12
+    },
+    {
+     "id": "4207",
+     "nazwa": "VIS Gidle",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/VIS_Gidle/lodzka_V/",
+     "poz": 3,
+     "mecze": 12
+    },
+    {
+     "id": "4221",
+     "nazwa": "Motor Bujniczki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Motor_Bujniczki/lodzka_V/",
+     "poz": 4,
+     "mecze": 12
+    },
+    {
+     "id": "7696",
+     "nazwa": "Włókniarz II Zelów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wlokniarz_II_Zelow/lodzka_V/",
+     "poz": 5,
+     "mecze": 12
+    },
+    {
+     "id": "4216",
+     "nazwa": "Victoria Woźniki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Wozniki/lodzka_V/",
+     "poz": 6,
+     "mecze": 12
+    },
+    {
+     "id": "8140",
+     "nazwa": "Czartoria Ręczno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Czartoria_Reczno/lodzka_V/",
+     "poz": 7,
+     "mecze": 12
+    },
+    {
+     "id": "9044",
+     "nazwa": "LUKS II Gomunice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LUKS_II_Gomunice/lodzka_V/",
+     "poz": 8,
+     "mecze": 12
+    },
+    {
+     "id": "9045",
+     "nazwa": "Polonia II Gorzędów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Polonia_II_Gorzedow/lodzka_V/",
+     "poz": 9,
+     "mecze": 12
+    },
+    {
+     "id": "4211",
+     "nazwa": "Świt II Kamieńsk",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Swit_II_Kamiensk/lodzka_V/",
+     "poz": 10,
+     "mecze": 12
+    },
+    {
+     "id": "4087",
+     "nazwa": "Ruch Chrzanowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Ruch_Chrzanowice/lodzka_V/",
+     "poz": 11,
+     "mecze": 12
+    },
+    {
+     "id": "4212",
+     "nazwa": "KS Grocholice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Grocholice/lodzka_V/",
+     "poz": 12,
+     "mecze": 12
+    },
+    {
+     "id": "9937",
+     "nazwa": "Sokół Kaszewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_Kaszewice/lodzka_V/",
+     "poz": 13,
+     "mecze": 12
+    }
+   ],
+   "liczba": 13,
+   "mecze": 77
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_VI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VI/",
+   "tytul": "Łódzkie | Klasa B | łódzka VI",
+   "etykieta": "łódzka VI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4004",
+     "nazwa": "LKS Kobierzycko",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Kobierzycko/lodzka_VI/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "6581",
+     "nazwa": "MUKS Wróblew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/MUKS_Wroblew/lodzka_VI/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "4045",
+     "nazwa": "GKS Chojne",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Chojne/lodzka_VI/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "4167",
+     "nazwa": "LKS Kalinowa",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Kalinowa/lodzka_VI/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "4177",
+     "nazwa": "Inter Woźniki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Inter_Wozniki/lodzka_VI/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "4007",
+     "nazwa": "LZS Brąszewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Braszewice/lodzka_VI/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "4165",
+     "nazwa": "LKS Pyszków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Pyszkow/lodzka_VI/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "8710",
+     "nazwa": "Hetman Sieradz",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Hetman_Sieradz/lodzka_VI/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "6583",
+     "nazwa": "ULKS Zryw Brzeźnio",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/ULKS_Zryw_Brzeznio/lodzka_VI/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "4169",
+     "nazwa": "LKS Kamienna",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Kamienna/lodzka_VI/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 45
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_VII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VII/",
+   "tytul": "Łódzkie | Klasa B | łódzka VII",
+   "etykieta": "łódzka VII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "8713",
+     "nazwa": "KS Rębieskie",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Rebieskie/lodzka_VII/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "4059",
+     "nazwa": "RKS Rychłocice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/RKS_Rychlocice/lodzka_VII/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "4051",
+     "nazwa": "Rokita Rokitnica",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Rokita_Rokitnica/lodzka_VII/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "4252",
+     "nazwa": "Pisia Zygry",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pisia_Zygry/lodzka_VII/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "6229",
+     "nazwa": "Amatorzy Zapolice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Amatorzy_Zapolice/lodzka_VII/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "9575",
+     "nazwa": "Talent Burzenin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Talent_Burzenin/lodzka_VII/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "8384",
+     "nazwa": "Orkan II Buczek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orkan_II_Buczek/lodzka_VII/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "8046",
+     "nazwa": "UKS Wiewiórczyn",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/UKS_Wiewiorczyn/lodzka_VII/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "4178",
+     "nazwa": "Victoria II Szadek",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_II_Szadek/lodzka_VII/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "4179",
+     "nazwa": "LZS Chrząstawa",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Chrzastawa/lodzka_VII/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 42
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_VIII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VIII/",
+   "tytul": "Łódzkie | Klasa B | łódzka VIII",
+   "etykieta": "łódzka VIII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "29 sie - 30 sie",
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "26 wrz - 27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9243",
+     "nazwa": "Warta II Osjaków",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Warta_II_Osjakow/lodzka_VIII/",
+     "poz": 1,
+     "mecze": 8
+    },
+    {
+     "id": "6935",
+     "nazwa": "Zawisza II Pajęczno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zawisza_II_Pajeczno/lodzka_VIII/",
+     "poz": 2,
+     "mecze": 8
+    },
+    {
+     "id": "4061",
+     "nazwa": "GKS Siemkowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/GKS_Siemkowice/lodzka_VIII/",
+     "poz": 3,
+     "mecze": 8
+    },
+    {
+     "id": "4195",
+     "nazwa": "Zryw Ożegów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zryw_Ozegow/lodzka_VIII/",
+     "poz": 4,
+     "mecze": 8
+    },
+    {
+     "id": "4191",
+     "nazwa": "Piast Ruda",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Piast_Ruda/lodzka_VIII/",
+     "poz": 5,
+     "mecze": 8
+    },
+    {
+     "id": "4197",
+     "nazwa": "KS Kraszkowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Kraszkowice/lodzka_VIII/",
+     "poz": 6,
+     "mecze": 8
+    },
+    {
+     "id": "4181",
+     "nazwa": "LZS Pątnów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Patnow/lodzka_VIII/",
+     "poz": 7,
+     "mecze": 8
+    },
+    {
+     "id": "6561",
+     "nazwa": "Warta II Działoszyn",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Warta_II_Dzialoszyn/lodzka_VIII/",
+     "poz": 8,
+     "mecze": 8
+    },
+    {
+     "id": "9936",
+     "nazwa": "Orion II Olewin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orion_II_Olewin/lodzka_VIII/",
+     "poz": 9,
+     "mecze": 8
+    }
+   ],
+   "liczba": 9,
+   "mecze": 36
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_IX",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IX/",
+   "tytul": "Łódzkie | Klasa B | łódzka IX",
+   "etykieta": "łódzka IX",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "30 sie",
+    "05 wrz - 06 wrz",
+    "13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "04 paź",
+    "11 paź",
+    "18 paź",
+    "24 paź - 25 paź",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "9241",
+     "nazwa": "Mogre Mokrsko",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Mogre_Mokrsko/lodzka_IX/",
+     "poz": 1,
+     "mecze": 8
+    },
+    {
+     "id": "4073",
+     "nazwa": "Jaga Lututów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Jaga_Lututow/lodzka_IX/",
+     "poz": 2,
+     "mecze": 8
+    },
+    {
+     "id": "4065",
+     "nazwa": "KKS Kurów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KKS_Kurow/lodzka_IX/",
+     "poz": 3,
+     "mecze": 8
+    },
+    {
+     "id": "4185",
+     "nazwa": "LZS Młynisko",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LZS_Mlynisko/lodzka_IX/",
+     "poz": 4,
+     "mecze": 8
+    },
+    {
+     "id": "4184",
+     "nazwa": "Zryw Wójcin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Zryw_Wojcin/lodzka_IX/",
+     "poz": 5,
+     "mecze": 8
+    },
+    {
+     "id": "9240",
+     "nazwa": "KS Ożarów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Ozarow/lodzka_IX/",
+     "poz": 6,
+     "mecze": 8
+    },
+    {
+     "id": "4062",
+     "nazwa": "LKS Masłowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/LKS_Maslowice/lodzka_IX/",
+     "poz": 7,
+     "mecze": 8
+    },
+    {
+     "id": "4182",
+     "nazwa": "Start Świątkowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_Swiatkowice/lodzka_IX/",
+     "poz": 8,
+     "mecze": 8
+    },
+    {
+     "id": "8947",
+     "nazwa": "KS Sokolniki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Sokolniki/lodzka_IX/",
+     "poz": 9,
+     "mecze": 8
+    }
+   ],
+   "liczba": 9,
+   "mecze": 36
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_X",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_X/",
+   "tytul": "Łódzkie | Klasa B | łódzka X",
+   "etykieta": "łódzka X",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "05 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "19 wrz - 20 wrz",
+    "26 wrz - 27 wrz",
+    "04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 31 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "8138",
+     "nazwa": "Start II Brzeziny",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_II_Brzeziny/lodzka_X/",
+     "poz": 1,
+     "mecze": 9
+    },
+    {
+     "id": "9303",
+     "nazwa": "Sercovia Koluszki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sercovia_Koluszki/lodzka_X/",
+     "poz": 2,
+     "mecze": 9
+    },
+    {
+     "id": "4142",
+     "nazwa": "Korona Stary Dwór",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Korona_Stary_Dwor/lodzka_X/",
+     "poz": 3,
+     "mecze": 9
+    },
+    {
+     "id": "3977",
+     "nazwa": "Pogoń Rogów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pogon_Rogow/lodzka_X/",
+     "poz": 4,
+     "mecze": 9
+    },
+    {
+     "id": "9934",
+     "nazwa": "KS 67 Stars Rawa Mazowiecka",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_67_Stars_Rawa_Mazowiecka/lodzka_X/",
+     "poz": 5,
+     "mecze": 9
+    },
+    {
+     "id": "4145",
+     "nazwa": "Wola Wola Chojnata",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Wola_Wola_Chojnata/lodzka_X/",
+     "poz": 6,
+     "mecze": 9
+    },
+    {
+     "id": "9570",
+     "nazwa": "KS Jordanów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Jordanow/lodzka_X/",
+     "poz": 7,
+     "mecze": 9
+    },
+    {
+     "id": "9935",
+     "nazwa": "Białka II Biała Rawska",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Bialka_II_Biala_Rawska/lodzka_X/",
+     "poz": 8,
+     "mecze": 9
+    },
+    {
+     "id": "4038",
+     "nazwa": "Sobpol Konopnica",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sobpol_Konopnica/lodzka_X/",
+     "poz": 9,
+     "mecze": 9
+    },
+    {
+     "id": "4138",
+     "nazwa": "Victoria Chrząszczew",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Chrzaszczew/lodzka_X/",
+     "poz": 10,
+     "mecze": 9
+    }
+   ],
+   "liczba": 10,
+   "mecze": 45
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_XI",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_XI/",
+   "tytul": "Łódzkie | Klasa B | łódzka XI",
+   "etykieta": "łódzka XI",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "04 wrz - 06 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz",
+    "27 wrz",
+    "04 paź - 06 paź",
+    "11 paź",
+    "17 paź - 18 paź",
+    "25 paź",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "3955",
+     "nazwa": "Orzeł Nieborów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Orzel_Nieborow/lodzka_XI/",
+     "poz": 1,
+     "mecze": 7
+    },
+    {
+     "id": "9311",
+     "nazwa": "Kalina Domaniewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Kalina_Domaniewice/lodzka_XI/",
+     "poz": 2,
+     "mecze": 7
+    },
+    {
+     "id": "9079",
+     "nazwa": "Pogoń II Bełchów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Pogon_II_Belchow/lodzka_XI/",
+     "poz": 3,
+     "mecze": 7
+    },
+    {
+     "id": "9577",
+     "nazwa": "Laktoza II Łyszkowice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Laktoza_II_Lyszkowice/lodzka_XI/",
+     "poz": 4,
+     "mecze": 7
+    },
+    {
+     "id": "10060",
+     "nazwa": "Widok II Skierniewice",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Widok_II_Skierniewice/lodzka_XI/",
+     "poz": 5,
+     "mecze": 7
+    },
+    {
+     "id": "4152",
+     "nazwa": "Victoria Zabostów Duży",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Victoria_Zabostow_Duzy/lodzka_XI/",
+     "poz": 6,
+     "mecze": 7
+    },
+    {
+     "id": "4028",
+     "nazwa": "Rawka Bolimów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Rawka_Bolimow/lodzka_XI/",
+     "poz": 7,
+     "mecze": 7
+    },
+    {
+     "id": "9578",
+     "nazwa": "Naprzód II Jamno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Naprzod_II_Jamno/lodzka_XI/",
+     "poz": 8,
+     "mecze": 7
+    }
+   ],
+   "liczba": 8,
+   "mecze": 28
+  },
+  {
+   "kat": "B",
+   "katalog": "Klasa_B",
+   "grupa": "lodzka_XII",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_XII/",
+   "tytul": "Łódzkie | Klasa B | łódzka XII",
+   "etykieta": "łódzka XII",
+   "rundy": [
+    "1\n. kolejka",
+    "2\n. kolejka",
+    "3\n. kolejka",
+    "4\n. kolejka",
+    "5\n. kolejka",
+    "6\n. kolejka",
+    "7\n. kolejka",
+    "8\n. kolejka",
+    "9\n. kolejka",
+    "10\n. kolejka",
+    "11\n. kolejka",
+    "12\n. kolejka",
+    "13\n. kolejka",
+    "14\n. kolejka",
+    "15\n. kolejka",
+    "16\n. kolejka",
+    "17\n. kolejka",
+    "18\n. kolejka"
+   ],
+   "terminy": [
+    "06 wrz - 16 wrz",
+    "12 wrz - 13 wrz",
+    "20 wrz - 30 wrz",
+    "27 wrz",
+    "03 paź - 04 paź",
+    "10 paź - 11 paź",
+    "17 paź - 18 paź",
+    "24 paź - 14 lis",
+    "07 lis - 08 lis",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "druzyny": [
+    {
+     "id": "4026",
+     "nazwa": "Astra Zduny",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Astra_Zduny/lodzka_XII/",
+     "poz": 1,
+     "mecze": 8
+    },
+    {
+     "id": "8717",
+     "nazwa": "Olimpia II Chąśno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpia_II_Chasno/lodzka_XII/",
+     "poz": 2,
+     "mecze": 7
+    },
+    {
+     "id": "9993",
+     "nazwa": "Sokół II Popów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Sokol_II_Popow/lodzka_XII/",
+     "poz": 3,
+     "mecze": 7
+    },
+    {
+     "id": "4151",
+     "nazwa": "Start Złaków Borowy",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Start_Zlakow_Borowy/lodzka_XII/",
+     "poz": 4,
+     "mecze": 8
+    },
+    {
+     "id": "4231",
+     "nazwa": "Olimpia Oporów",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Olimpia_Oporow/lodzka_XII/",
+     "poz": 5,
+     "mecze": 8
+    },
+    {
+     "id": "8386",
+     "nazwa": "Fair Play Kutno",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Fair_Play_Kutno/lodzka_XII/",
+     "poz": 6,
+     "mecze": 8
+    },
+    {
+     "id": "4156",
+     "nazwa": "Fenix Boczki",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Fenix_Boczki/lodzka_XII/",
+     "poz": 7,
+     "mecze": 8
+    },
+    {
+     "id": "4155",
+     "nazwa": "Kopernik Kiernozia",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/Kopernik_Kiernozia/lodzka_XII/",
+     "poz": 8,
+     "mecze": 8
+    },
+    {
+     "id": "6566",
+     "nazwa": "KS Żychlin",
+     "href": "/druzyna/Pilka_Nozna/Lodzkie/KS_Zychlin/lodzka_XII/",
+     "poz": 9,
+     "mecze": 8
+    }
+   ],
+   "liczba": 9,
+   "mecze": 35
+  }
+ ],
+ "puchary": [
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "Lodzki_ZPN",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Puchar_Polski/Lodzki_ZPN/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda"
+   ],
+   "terminy": [
+    "29 lip - 02 sie",
+    "08 sie - 11 sie",
+    "01 wrz - 08 wrz"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Lodz",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Puchar_Polski/OZPN_Lodz/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "29 lip - 02 sie",
+    "08 sie - 11 sie",
+    "01 wrz - 08 wrz",
+    "23 wrz - 30 wrz",
+    "14 paź - 21 paź",
+    "18 lis"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Piotrkow_Tryb",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Puchar_Polski/OZPN_Piotrkow_Tryb/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "01 sie - 02 sie",
+    "07 sie - 12 sie",
+    "01 wrz - 02 wrz",
+    "22 wrz - 23 wrz",
+    "13 paź - 14 paź",
+    "10 lis - 11 lis"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Sieradz",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Puchar_Polski/OZPN_Sieradz/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "1/8 finału",
+    "1/4 finału",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "01 sie - 02 sie",
+    "08 sie - 09 sie",
+    "02 wrz - 09 wrz",
+    "23 wrz - 30 wrz",
+    "14 paź",
+    "11 lis"
+   ]
+  },
+  {
+   "kat": "PP",
+   "katalog": "Puchar_Polski",
+   "grupa": "OZPN_Skierniewice",
+   "url": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Puchar_Polski/OZPN_Skierniewice/",
+   "tytul": "",
+   "etykieta": "",
+   "rundy": [
+    "I runda",
+    "II runda",
+    "III runda",
+    "1/4 finału",
+    "1/2 finału"
+   ],
+   "terminy": [
+    "04 sie - 11 sie",
+    "26 sie - 09 wrz",
+    "23 wrz - 30 wrz",
+    "14 paź - 20 paź",
+    "11 lis"
+   ]
+  }
+ ]
+}

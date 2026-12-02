@@ -2,6 +2,9 @@
 // Sprawdza częstość (nie spam, nie pustka), rozkład kategorii, łańcuchy i decyzje; drukuje próbkę tekstów.
 // Uruchom: npx tsx scripts/wydarzenia/symulacja.ts [sezony=3] [szczeble=1,4,6,8] [polityka=losowo|domyslna] [probka=12]
 import { nowaGra } from "../../src/engine/swiat";
+import { SCIEZKI } from "../../src/data/sciezki";
+// SCIEZKA=<indeks> — region z prawdziwymi klubami (domyślnie świat z generowanymi klubami niższych lig)
+const sciezka = process.env.SCIEZKA != null ? SCIEZKI[Number(process.env.SCIEZKA)] : undefined;
 import { rozpocznijKariere, nowySezon } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
 import { ustawAutoBadania } from "../../src/engine/extranet";
@@ -15,7 +18,7 @@ let biezace: string[] = [];
 sluchaczeWiadomosci.push((t) => biezace.push(t));
 
 for (const poz of szcz.split(",").map(Number)) {
-  const s: StanGry = nowaGra("Tester");
+  const s: StanGry = (sciezka ? nowaGra("Tester", sciezka) : nowaGra("Tester"));
   const klub = s.ligi[poz - 1].kluby[5]; rozpocznijKariere(s, klub);
   const st = stanRezysera(s);
   const probki: string[] = []; let decyzje = 0; const widziane = new Set<string>();

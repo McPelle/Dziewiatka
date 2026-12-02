@@ -156,6 +156,20 @@ def etap_geo(woj, kf, odswiez=False):
         else:
             gw[fid] = {"miasto": None, "zrodlo": "brak"}
         zapisz_json(P(woj, "geo.json"), gw)
+    # druga runda: miejscowości o powtarzających się nazwach — wybór najbliższej środka grupy (pozostałe kluby grupy)
+    st = wczytaj_json(P(woj, "struktura.json"))
+    for l in st["ligi"]:
+        pew = [gw[t["id"]] for t in l["druzyny"] if (gw.get(t["id"]) or {}).get("lat") and not gw[t["id"]].get("niejednoznaczne")]
+        if not pew:
+            continue
+        sr = [sum(x["lat"] for x in pew) / len(pew), sum(x["lon"] for x in pew) / len(pew)]
+        for t in l["druzyny"]:
+            v = gw.get(t["id"]) or {}
+            if v.get("niejednoznaczne") and v.get("miasto"):
+                r = geo.szukaj(v["miasto"], wn, c, sr)
+                if r:
+                    v.update({"lat": r["lat"], "lon": r["lon"], "niejednoznaczne": False, "rozstrzygniete": "najbliżej środka grupy"})
+    zapisz_json(P(woj, "geo.json"), gw)
     ok = sum(1 for v in gw.values() if v.get("lat"))
     log(f"geo: {ok}/{len(kl)} klubów z miejscowością i współrzędnymi")
 
@@ -244,6 +258,23 @@ def _hex(v):
     return "#" + v.lower() if re.fullmatch(r"[0-9A-Fa-f]{6}", v) else None
 
 
+KOLORY_SLOW = [("biał", "#ffffff"), ("czerwon", "#d7141a"), ("niebiesk", "#0057b8"), ("zielon", "#1b8a3a"), ("żółt", "#ffd700"),
+               ("czarn", "#000000"), ("granat", "#1e2a50"), ("pomarańcz", "#f39200"), ("bordo", "#7b1e2e"), ("fiolet", "#6a2c91"),
+               ("złot", "#d4af37"), ("srebr", "#c0c0c0"), ("błękit", "#5aa9e6"), ("szar", "#808080"), ("brąz", "#7b4a1e"),
+               ("amarant", "#c4153a"), ("seledyn", "#9fd8a0"), ("różow", "#e85a9b"), ("kremow", "#f3e5c0")]
+
+
+def barwy_z_opisu(opis):
+    """„biało-niebieskie” → ['#ffffff', '#0057b8'] (kolejność jak w opisie; odcienie przybliżone)."""
+    znal = []
+    s = opis.lower()
+    for m in re.finditer(r"[a-ząćęłńóśźż]+", s):
+        for rdzen, hx in KOLORY_SLOW:
+            if m.group(0).startswith(rdzen) and hx not in znal:
+                znal.append(hx)
+    return znal[:2] if len(znal) >= 2 else None
+
+
 def etap_stroje(woj, kf, odswiez=False):
     """Barwy: z infoboksu Wikipedii (barwa1/barwa2); stroje: komplety z infoboksu (koszulka/spodenki/getry);
     gdy brak — dwa dominujące kolory herbu (BARWY_Z_HERBU: gra buduje z nich komplety)."""
@@ -254,6 +285,8 @@ def etap_stroje(woj, kf, odswiez=False):
         r = {}
         if len(w.get("barwyHex", [])) >= 2:
             r["barwy"] = w["barwyHex"][:2]; r["barwyZ"] = "pl.wikipedia: " + w["artykul"]
+        elif w.get("barwy") and barwy_z_opisu(w["barwy"]):
+            r["barwy"] = barwy_z_opisu(w["barwy"]); r["barwyZ"] = f"pl.wikipedia: {w['artykul']} („{w['barwy']}”; odcienie przybliżone wg opisu)"
         stroje = []
         for i, s in enumerate(w.get("stroje", [])[:2]):
             baza = _hex(s.get("koszulka", "")) or _hex(s.get("lewareka", ""))

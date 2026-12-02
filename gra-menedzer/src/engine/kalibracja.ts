@@ -68,6 +68,13 @@ export interface KalibracjaSilnika {
    *  trafić na listę wolnych). Wcześniej 0: zwolnieni z wyższych lig masowo zasilali niższe (diagnoza laboratorium: ~70–90
    *  zawodników „z góry” na szczebel na sezon, ~6 OVR powyżej średniej), a najniższe klasy nie miały odpływu → inflacja OVR. */
   porzucenieAmatorow: { odPoziomu: number; szansa: number };
+  /** Rozrzut siły klubów generowanych w obrębie ligi (± OVR, jednostajnie) — swiat.ts (nowaGra). Wcześniej 0 (tylko renoma:
+   *  odchylenie siły klubów ~0,8–1,5 OVR, a różnica między szczeblami ~6 OVR — spadkowicze dominowali niższe ligi). */
+  rozrzutKlubowGeneratora: number;
+  /** Percentyl siły w lidze dla zawodnika z PRAWDZIWEGO składu bez wyceny rynkowej (Ekstraklasa, 1. i 2. Liga).
+   *  Wcześniej 0,12 wszędzie — w 2. Lidze większość zawodników nie ma wyceny, przez co liga startowała SŁABSZA od III ligi
+   *  (śr. OVR 48 vs 51,5) i potem „doganiała” (+8 OVR w 4 sezony). */
+  percentylBezWyceny: readonly number[];
   /** Mnożnik kwoty transferu między klubami AI wg szczebla KUPUJĄCEGO. Wartość rynkowa (swiat.ts: wartosc) zależy tylko od
    *  OVR i wieku, więc w niższych ligach kwoty wychodziły nierealnie wysokie (mediana: 1. Liga ~490 tys. zł, okręgówka ~60 tys.);
    *  realnie: 1. Liga ~50–300 tys., II–IV liga kilka–kilkadziesiąt tys., niżej ekwiwalenty / symboliczne kwoty. Wcześniej: 1. */
@@ -82,7 +89,7 @@ export interface KalibracjaSilnika {
 
 export const KALIBRACJA: KalibracjaSilnika = {
   goleSzczebla: [0.74, 0.68, 0.7, 0.77, 0.88, 0.93, 1.03, 1.1, 1.1],
-  rozrzutSil: [0.55, 0.55, 0.9, 0.95, 1.0, 1.05, 1.15, 1.2, 1.25],
+  rozrzutSil: [0.55, 0.55, 0.9, 0.9, 0.9, 0.95, 1.0, 1.05, 1.1],
   atutSzczebla: [1, 1, 1, 1.02, 1.07, 1.07, 1.07, 1.07, 1.07],
   narastanieGoli: 0.8,
   efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },
@@ -109,6 +116,8 @@ export const KALIBRACJA: KalibracjaSilnika = {
   rozwojWiek: { do20: 0.65, do24: 0.85 },
   spadekWiekowy33: 5,
   porzucenieAmatorow: { odPoziomu: 5, szansa: 0.6 },
+  rozrzutKlubowGeneratora: 3,
+  percentylBezWyceny: [0.12, 0.25, 0.42],
   cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
   kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
 };

@@ -7,11 +7,11 @@ export const LIMIT_PAMIECI = 1500;
 export class Losownik {
   private r: () => number;
   private uzyteMecz: Set<string>;
-  private ostatnie: Set<string>;
+  private ostatnie: Map<string, number>; // klucz → pozycja ostatniego użycia (im mniejsza, tym dawniej)
   constructor(private t: StanTransmisji, private pamiec: PamiecTransmisji | undefined) {
     this.r = losDna(haszDna(`${t.ziarno}:${t.licznik++}`));
     this.uzyteMecz = new Set(t.uzyte);
-    this.ostatnie = new Set(pamiec?.ostatnie ?? []);
+    this.ostatnie = new Map((pamiec?.ostatnie ?? []).map((k, i) => [k, i] as [string, number]));
   }
   /** Filtr wariantów (np. odrzuca szablony z dopełniaczem nazwiska, którego nie umiemy odmienić). */
   filtr?: (wariant: string) => boolean;
@@ -31,7 +31,10 @@ export class Losownik {
     const dobre = f ? idx.filter((i) => f(pula[i])) : idx;
     const baza = dobre.length ? dobre : idx;
     let kand = baza.filter((i) => !this.uzyteMecz.has(k(i)) && !this.ostatnie.has(k(i)));
-    if (!kand.length) kand = baza.filter((i) => !this.uzyteMecz.has(k(i)));
+    if (!kand.length) { // wszystko było niedawno — bierzemy najdawniej użyte (z odrobiną losowości)
+      const wolne = baza.filter((i) => !this.uzyteMecz.has(k(i))).sort((a, b) => (this.ostatnie.get(k(a)) ?? -1) - (this.ostatnie.get(k(b)) ?? -1));
+      kand = wolne.slice(0, Math.max(1, Math.ceil(wolne.length / 4)));
+    }
     if (!kand.length) kand = baza;
     const i = kand[Math.floor(this.r() * kand.length)];
     this.zapamietaj(k(i));

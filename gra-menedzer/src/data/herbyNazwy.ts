@@ -1,3 +1,4 @@
+import { HERB_NAZWY_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // WYGENEROWANE — nazwa klubu (jak w danych gry) → klucz herbu w HERBY (src/data/herby.ts).
 // Dzięki temu oryginalny herb pokazuje się w KAŻDEJ karierze i na każdej liście (nie tylko tam, gdzie dane klubu mają pole `herb`).
 // Kluby bez pliku herbu (brak w nadesłanych herbach) dostają generowany emblemat w barwach klubu.
@@ -3111,3 +3112,4 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Solar Władysławowo": "zn-solar-wladyslawowo", // https://futbolowe.abceo.pl/klub/solar-wladyslawowo
   "AP Przywidz": "zn-ap-przywidz", // https://futbolowe.abceo.pl/klub/ap-filsport-przywidz
 };
+uzupelnij(HERB_PO_NAZWIE, HERB_NAZWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

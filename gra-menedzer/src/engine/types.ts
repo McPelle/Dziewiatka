@@ -1,3 +1,4 @@
+import type { RegionZpnGen } from "../data/wojewodztwaGen";
 export type Pozycja = "BR" | "OBR" | "POM" | "NAP"; // kategoria (używana przez formacje i silnik meczu)
 /** Szczegółowa pozycja boiskowa (nad kategorią). Każda mapuje się na jedną z 4 kategorii. */
 export type PozycjaSzczegolowa =
@@ -626,7 +627,7 @@ export interface StanGry {
 
 /** Role w sztabie szkoleniowym. */
 /** Jeden sędzia w kadrze świata: imię/nazwisko, klasa uprawnień (szczebel PZPN), region kolegium, odznaka FIFA. */
-export interface SedziaOsoba { imie: string; nazwisko: string; klasa: string; region: "centralny" | "pomorskie" | "malopolskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie"; fifa?: boolean; }
+export interface SedziaOsoba { imie: string; nazwisko: string; klasa: string; region: "centralny" | "pomorskie" | "malopolskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie" | RegionZpnGen; fifa?: boolean; }
 /** Kadra sędziowska świata. Szczebel centralny = realni (Ekstraklasa/I/II liga + Puchar Polski); region = generowani (III liga→B klasa + puchary wojewódzkie). */
 export interface Sedziowie {
   ekstraklasa: SedziaOsoba[]; // sędziowie główni Ekstraklasy (realni)

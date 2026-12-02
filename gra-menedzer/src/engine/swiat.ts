@@ -1,3 +1,4 @@
+import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { noweDna } from "./dna";
 import { OBIEKTY_OSM } from "../data/stadionyOsm";
 import { zasiejRejestr } from "./rejestrTransferow";
@@ -652,11 +653,15 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
       ids.push(klub.id);
       // Mocniejsze kluby (wysoka renoma) mają trochę lepszych piłkarzy.
       const premia = (klub.renoma - 0.55) * 8;
+      // Klasa sportowa klubu w obrębie ligi (kalibracja): realnie czołówka i dół ligi różnią się wyraźnie, a spadkowicz z ligi
+      // wyżej jest mniej więcej na poziomie czołówki ligi niższej. Bez tego kluby generowane miały prawie równe składy
+      // (odchylenie ~1 OVR przy ~6 OVR różnicy między szczeblami) → spadkowicze dominowali i średni OVR niższych lig rósł.
+      const klasaKlubu = los(-KALIBRACJA.rozrzutKlubowGeneratora, KALIBRACJA.rozrzutKlubowGeneratora);
       // Prawdziwe nazwiska tylko dla zawodowców (poziom 1–3: Ekstraklasa, 1. i 2. liga);
       // III liga → klasa B mają zawodników w pełni generowanych (amatorzy = bez danych osobowych). Atrybuty zawsze generowane.
       const dodajZaw = (poz: Pozycja, imie?: string, nazw?: string) => {
         const z = nowyZawodnik(s, poziom, poz); // nowyZawodnik nadaje konkretną pozycję szczegółową (pozS) w obrębie kategorii
-        rozwinAtrybuty(z, premia);
+        rozwinAtrybuty(z, premia + klasaKlubu);
         z.potencjal = Math.max(z.potencjal, z.umiej);
         z.pensja = pensjaDla(z.umiej, poziom);
         z.klubId = klub.id;
@@ -690,7 +695,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
           // OVR wg realnej wyceny: percentyl wartości wśród wszystkich prawdziwych zawodników tej ligi
           // (gwiazdy ligi u góry, rezerwowi i juniorzy bez wyceny u dołu) + lekki wpływ renomy klubu + mały szum.
           const [ua, ub] = zakresUmiej(poziom);
-          const p = wart > 0 ? percentylWartosci(poziom, wart) : Math.max(0, 0.12 - (z.wiek <= 19 ? 0.08 : 0));
+          const p = wart > 0 ? percentylWartosci(poziom, wart) : Math.max(0, zSzczebla(KALIBRACJA.percentylBezWyceny, poziom) - (z.wiek <= 19 ? 0.08 : 0));
           let cel = ua - 3 + (ub - ua + 6) * p + premia * 0.4 + los(-1.5, 1.5);
           // Wycena młodych to w dużej mierze potencjał — obecny OVR niższy, zapas idzie w potencjał.
           const mlodyMinus = z.wiek <= 21 ? (22 - z.wiek) * 1.6 : 0;
