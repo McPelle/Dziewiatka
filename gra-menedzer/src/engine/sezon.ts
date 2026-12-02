@@ -42,7 +42,7 @@ import { prestizKlubu } from "../data/renoma";
 import { dojrzewanieTalentow, zakonczMisjeJesliCzas, skautingNowySezon } from "./skauting";
 import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIntensywnosci } from "./trening";
 import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
-import { awanseSpadkiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJuniorow";
+import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJuniorow";
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
@@ -2779,6 +2779,7 @@ function nowySezonWlasciwy(s: StanGry) {
   s.cel = celSezonu(s, s.mojKlub);
   (s as unknown as { _ppObronca?: string })._ppObronca = s.puchar?.zdobywcaRegion ?? undefined; // obrońca trofeum PP ZPN (MZPN, K-PZPN — od 1/8)
   s.puchar = nowyPuchar(s);
+  dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
   awanseSpadkiJun(s);     // awanse/spadki w piramidzie juniorskiej wg minionych tabel (PZPN)
   inicjujRozgrywkiJun(s); // nowe ligi/puchary juniorów wg zaktualizowanych szczebli juniorskich
   // Europejska kampania, jeśli zakwalifikowani w minionym sezonie.

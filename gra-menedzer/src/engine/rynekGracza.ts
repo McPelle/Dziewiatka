@@ -11,6 +11,14 @@ const okolica = (s: StanGry, a: string, b: string) => { const ka = s.kluby[a], k
 
 /** Co kolejkę w oknie: oferty wypożyczenia za wystawionych na wypożyczenie i licytacja o wystawionych na sprzedaż. */
 export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
+  // SIL-080: oferta wygasa także po 14 dniach (w okresie przygotowawczym kolejka stoi przez 30–70 dni)
+  if (dzienny && s.oferty.length) {
+    const dzis = s.licznikDni ?? 0;
+    for (const o of s.oferty) o.odDnia ??= dzis;
+    const stare = s.oferty.filter((o) => dzis - (o.odDnia ?? dzis) > 14);
+    for (const o of stare.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${z.imie} ${z.nazwisko} wygasła bez odpowiedzi.`); }
+    if (stare.length) s.oferty = s.oferty.filter((o) => !stare.includes(o));
+  }
   const moj = s.kluby[s.mojKlub]; if (!moj || !oknoOtwarte(s)) return;
   const m = dzienny ? 0.3 : 1; // wołane też codziennie (okres przygotowawczy = większość okna) — mniejsza szansa na dzień
   const kadra: Zawodnik[] = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);

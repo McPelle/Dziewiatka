@@ -148,6 +148,12 @@ function losujPary(kluby: string[]): { a: string; b: string | null }[] {
 }
 
 /** Co kolejkę seniorów: rozegraj kolejkę ligi juniorów i (co kilka kolejek) rundę pucharu. */
+/** SIL-075: po sezonie seniorów dogrywa nierozegrane kolejki lig juniorów (liga juniorów dłuższa niż liga gracza),
+ *  żeby awanse/spadki liczyć z pełnej tabeli. Bez komunikatów. */
+export function dokonczLigiJun(s: StanGry): void {
+  for (const liga of s.juniorRozgrywki?.ligi ?? []) for (let r = 0; r < liga.terminarz.length; r++)
+    if (!liga.wyniki[r]) liga.wyniki[r] = liga.terminarz[r].map(([d, g]) => grajMeczJun(s, d, g, liga.kat));
+}
 export function juniorKolejka(s: StanGry, r: number): void {
   const rg = s.juniorRozgrywki;
   if (!rg) return;

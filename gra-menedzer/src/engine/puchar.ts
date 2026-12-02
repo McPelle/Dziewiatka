@@ -547,7 +547,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   } else {
     p.zdobywcaGlowny = s.mojKlub;
     p.faza = "zdobyty";
-    wiadomosc(s, `🏆🏆 ZDOBYLIŚCIE PUCHAR POLSKI! Historyczny sukces — zagracie w europejskich pucharach (Liga Konferencji Europy)!`);
+    wiadomosc(s, `🏆🏆 ZDOBYLIŚCIE PUCHAR POLSKI! Historyczny sukces — zagracie w europejskich pucharach (eliminacje Ligi Europy UEFA)!`);
     s.zarzad = Math.min(100, s.zarzad + 20);
     s.kluby[s.mojKlub].kasa += 3_000_000;
     s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.08);

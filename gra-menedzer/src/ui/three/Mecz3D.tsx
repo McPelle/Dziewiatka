@@ -1102,7 +1102,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         camPoz.set(0, 24, SZ / 2 + 46); camCel.set(bx * 0.92, 0, bz * 0.45);
         const fovCel = 22 + Math.min(12, Math.abs(bx) * 0.08); if (Math.abs(cam.fov - fovCel) > 0.05) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 2); cam.updateProjectionMatrix(); }
       }
-      else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 22), 9, bz * 0.3 + 6); camCel.set(bx * 0.8, 1, bz * 0.6); }
+      else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 20), 12, bz * 0.3 + 12); camCel.set(bx * 0.8, 1, bz * 0.6); } // ponad tablicą wyników za bramką
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }
       else if (tryb === "zawodnik") { // kamera zawodnika: z perspektywy piłkarza na boisku najbliżej piłki, patrzy na piłkę
         let best: Postac | null = null, bd = 1e9; for (const u of ukladCache) { const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const d = (p.g.position.x - bx) ** 2 + (p.g.position.z - bz) ** 2; if (d < bd) { bd = d; best = p; } }

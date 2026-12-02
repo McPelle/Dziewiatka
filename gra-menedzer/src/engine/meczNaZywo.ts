@@ -84,7 +84,7 @@ export interface MeczLive {
   transparentTeraz?: { tekst: string; sektor: "gospodarzy" | "gosci"; min: number };
   wizualTeraz?: { typ: "dach" | "dron" | "kukla" | "balony" | "pirotechnika" | "graffiti" | "papier"; sektor: "gospodarzy" | "gosci"; min: number };
   /** Seria rzutów karnych (po 5, potem do pierwszej pomyłki). */
-  karne?: { d: boolean[]; g: boolean[]; wykD: string[]; wykG: string[]; zwyciezca?: "dom" | "gosc" };
+  karne?: { d: boolean[]; g: boolean[]; wykD: string[]; wykG: string[]; zwyciezca?: "dom" | "gosc"; pierwszy?: "dom" | "gosc" };
   /** Doliczony czas ustalony (ogłoszony) dla połowy [1, 2, dogrywka 1, dogrywka 2] — wcześniej rośnie z przebiegu gry. */
   dolUst?: boolean[]; dolDog?: [number, number];
   /** Zmiany AI po kontuzji — wykonywane minutę później (po opatrzeniu zawodnika na murawie). */
@@ -528,8 +528,11 @@ function startKarnych(s: StanGry, m: MeczLive, powod: string) {
   const wykD = kolejka(m.dom), wykG = kolejka(m.gosc);
   // pierwszy w kolejce własny wykonawca karnych (ustawiony przez trenera)
   for (const [z, l] of [[m.dom, wykD], [m.gosc, wykG]] as const) { const w = z.klubId === s.mojKlub ? s.wykonawcy?.karne : undefined; if (w && l.includes(w)) { l.splice(l.indexOf(w), 1); l.unshift(w); } }
-  m.karne = { d: [], g: [], wykD, wykG };
-  m.komentarz.unshift({ min: m.polowa >= 3 ? "120'" : "90'", typ: "karny", tekst: `🎯 ${powod} RZUTY KARNE! Kapitanowie losują bramkę i kolejność. Po 5 strzałów, potem do pierwszej pomyłki.` });
+  // IFAB: obie drużyny strzelają tylu wykonawcami, ilu ma drużyna z mniejszą liczbą zawodników (po czerwonych kartkach)
+  const ile = Math.min(wykD.length, wykG.length); wykD.length = ile; wykG.length = ile;
+  const pierwszy: "dom" | "gosc" = szansa(0.5) ? "dom" : "gosc"; // losowanie monetą: kto strzela pierwszy
+  m.karne = { d: [], g: [], wykD, wykG, pierwszy };
+  m.komentarz.unshift({ min: m.polowa >= 3 ? "120'" : "90'", typ: "karny", tekst: `🎯 ${powod} RZUTY KARNE! Kapitanowie losują bramkę i kolejność — zaczyna ${s.kluby[(pierwszy === "dom" ? m.dom : m.gosc).klubId].nazwa}. Po 5 strzałów, potem do pierwszej pomyłki.` });
   m.sekwencja = [{ x: 89, y: 50 }]; m.pilka = { x: 89, y: 50, strona: "dom" };
   m.wazne = { typ: "karny", tekst: "Seria rzutów karnych!" };
 }
@@ -537,7 +540,7 @@ function startKarnych(s: StanGry, m: MeczLive, powod: string) {
 /** Jeden strzał serii karnych (na zmianę: gospodarze, goście). */
 function krokKarnych(s: StanGry, m: MeczLive) {
   const k = m.karne!; if (k.zwyciezca) return;
-  const kolejD = k.d.length <= k.g.length;
+  const kolejD = (k.pierwszy ?? "dom") === "dom" ? k.d.length <= k.g.length : k.d.length < k.g.length;
   const strona: "dom" | "gosc" = kolejD ? "dom" : "gosc";
   const lista = kolejD ? k.wykD : k.wykG, nr = (kolejD ? k.d : k.g).length;
   const wid = lista[nr % Math.max(1, lista.length)];
