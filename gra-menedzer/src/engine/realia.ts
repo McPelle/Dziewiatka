@@ -13,6 +13,7 @@ import { typLigi } from "./regulyZpn";
 import type { StanGry, Zawodnik } from "./types";
 import { LIMIT_JUNIOROW } from "./juniorzy";
 import { proceduraLicencyjna } from "./licencjaKlubu";
+import { zezwolenieNaImprezy } from "./bezpieczenstwo";
 
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
@@ -270,6 +271,7 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
     if (wygr) s.zarzad = Math.min(100, s.zarzad + 2);
   }
   // #13 Procedura licencyjna (III liga i wyżej): termin złożenia wniosku zimą, decyzja wiosną.
+  { const zz = zezwolenieNaImprezy(s, r, n); if (zz) out.push(zz); } // R115: zezwolenie na imprezy masowe
   out.push(...proceduraLicencyjna(s, r, n)); // R101/R102: licencja na wyższy szczebel (stadion, stadion zastępczy, brak awansu)
   if (k.poziom <= 4 && r === pol - 1) out.push(`📑 Termin złożenia wniosku licencyjnego na kolejny sezon (${k.poziom <= 3 ? "Komisja ds. Licencji Klubowych PZPN" : "Komisja Licencyjna ZPN"}): dokumenty prawne, finansowe, stadion i sztab — uzupełnij braki przed decyzją wiosną.`);
   if (k.poziom <= 4 && r === n - 4) out.push(`📑 Decyzja licencyjna (obecny szczebel): ${k.kasa >= 0 ? "licencja przyznana na kolejny sezon" : "licencja z nadzorem finansowym — zarząd musi przedstawić plan spłaty zobowiązań"}.`);

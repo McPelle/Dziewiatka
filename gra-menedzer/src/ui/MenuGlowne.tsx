@@ -44,7 +44,8 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
       {/* SCENA TYTUŁOWA */}
       <View style={{ height: wysSceny, borderBottomWidth: 2, borderBottomColor: K.akcent, overflow: "hidden" }}>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{Platform.OS === "web" ? (stan && biuro && grafika3D() ? <Biuro3D s={stan} klub={klub!} /> : <Stadion3DMenu s={stan} klub={stan ? klub! : KLUB_DEMO} />) : <TloStadion />}</View>
-        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(5,8,14,0.35)" }} />
+        {/* maska góry kadru: niebo sceny 3D (niebieski pas u góry na iPhonie) przechodzi w kolor nocnego stadionu, nie w błękit */}
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(5,8,14,0.35)", ...web({ backgroundColor: "transparent", backgroundImage: "linear-gradient(180deg, #05080e 0%, rgba(5,8,14,0.92) 14%, rgba(5,8,14,0.55) 30%, rgba(5,8,14,0.3) 48%, rgba(5,8,14,0.38) 100%)" }) }} />
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: Platform.OS === "android" ? 20 : 0 }}>
           {/* logo gry (Inkscape): tarcza z „9” i napis */}
           <Image source={{ uri: LOGO_TARCZA }} style={{ width: 132, height: 132 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />

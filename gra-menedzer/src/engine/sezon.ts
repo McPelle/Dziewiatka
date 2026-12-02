@@ -36,6 +36,7 @@ import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { autoSklad, raportAsystenta, skladZPlanu, dostepny, FORMACJE, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { pogodaMeczu, pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { rozwinAtrybuty } from "./atrybuty";
+import { synchronizujUrazy } from "./urazy";
 import { bonusRegeneracji, kosztSztabuNaKolejke, modRozwoj, modRozwojBR, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { obsadaMiedzynarodowa, obsadaMeczu } from "../data/sedziowie";
@@ -873,6 +874,7 @@ let zawieszeniPrzed = new Set<string>(), kontuzjowaniPrzed = new Set<string>();
 export function zagrajKolejke(s: StanGry) {
   if (s.koniecSezonu || s.zwolniony) return;
   pzpnPrzedKolejka(s); // wpisowe / wycofania
+  for (const t of synchronizujUrazy(s)) wiadomosc(s, t); // urazy w dniach: powroty wg kalendarza (engine/urazy.ts)
   const r = s.kolejka;
   // Kto pauzuje/leczy się PRZED tą kolejką (kara odbywana tylko w meczu, który klub faktycznie rozgrywa; nowe kary od następnej).
   zawieszeniPrzed = new Set(); kontuzjowaniPrzed = new Set();
@@ -1452,7 +1454,7 @@ function tydzien(s: StanGry) {
       z.kontuzja = losInt(1, 2);
       wiadomosc(s, `🧎 ${z.imie} ${z.nazwisko} nabawił się urazu z przeciążenia (zmęczenie sezonowe) — pauza ${z.kontuzja} kol. Rozważ rotację składu.`);
     }
-    if (z.kontuzja > 0 && kontuzjowaniPrzed.has(z.id)) { z.kontuzja--; if (z.kontuzja === 0) { z.forma = Math.max(-5, z.forma - 1.5); z.kondycja = Math.min(z.kondycja, 72); } } // powrót po urazie: brak rytmu meczowego (uraz z tej kolejki liczy się od następnej)
+    if (z.kontuzja > 0 && kontuzjowaniPrzed.has(z.id) && !z.uraz) { z.kontuzja--; if (z.kontuzja === 0) { z.forma = Math.max(-5, z.forma - 1.5); z.kondycja = Math.min(z.kondycja, 72); } } // powrót po urazie: brak rytmu meczowego (uraz z tej kolejki liczy się od następnej)
     if (z.zawieszenie > 0 && zawieszeniPrzed.has(z.id)) z.zawieszenie--; // pauza odbyta w meczu rozegranym przez klub
     { // forma falowa: każdy zawodnik ma własny cykl (szczyt formy i dołek co ~8–14 kolejek)
       let h = 0; for (let i = 0; i < z.id.length; i++) h = (h * 31 + z.id.charCodeAt(i)) >>> 0;
@@ -2706,7 +2708,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (z.bonusy) z.bonusLicz = { g: 0, m: 0 }; // SIL-034: licznik premii od zera w nowym sezonie
       z.forma = 0;
       z.kondycja = 100;
-      z.kontuzja = Math.max(0, (z.kontuzja ?? 0) - 6); // SIL-035: przerwa letnia ≈ 6 tygodni — długi uraz nie znika w całości
+      if (!z.uraz) z.kontuzja = Math.max(0, (z.kontuzja ?? 0) - 6); // SIL-035 (urazy w dniach goją się wg kalendarza — engine/urazy.ts): przerwa letnia ≈ 6 tygodni — długi uraz nie znika w całości
       z.kartki = 0;
       // niewykonana kara dyskwalifikacji przechodzi na kolejny sezon (Regulamin Dyscyplinarny PZPN) — kartki się zerują, pauza zostaje
       if (z.wiek >= (z.poz === "BR" ? 32 : 30)) {

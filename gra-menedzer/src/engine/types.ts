@@ -81,7 +81,9 @@ export interface Zawodnik {
   forma: number; // -5..+5
   pensja: number; // zł za kolejkę
   klubId: string | null;
-  kontuzja: number; // kolejki do wyleczenia
+  kontuzja: number; // niedostępność po urazie (≈ tygodnie; synchronizowane z `uraz.do` — engine/urazy.ts)
+  uraz?: import("./urazy").Uraz; // bieżący uraz w DNIACH: typ, data urazu, etapy powrotu, data powrotu
+  powrotPoUrazie?: number; // dzień powrotu po ostatnim urazie (okno ryzyka nawrotu)
   podatnosc?: number; // podatność na urazy (mnożnik ~0.8–1.6; wyższy = częstsze i dłuższe kontuzje)
   urazy?: number; // historia: liczba doznanych urazów w karierze
   gole: number;

@@ -200,3 +200,15 @@ export function opisSankcji(k: Klub): string[] {
   if (x.zakazyStadionowe) o.push(`👮 zakazy stadionowe kibiców klubu (łącznie): ${x.zakazyStadionowe}`);
   return o;
 }
+
+/** R115: zezwolenie na imprezy masowe (ustawa o bezpieczeństwie imprez masowych, rozdz. 5): wydaje wójt/burmistrz/prezydent
+ *  miasta; wniosek najpóźniej 30 dni przed imprezą (z opiniami Policji, PSP, pogotowia ratunkowego i sanepidu), decyzja
+ *  najpóźniej 7 dni przed; dla meczów wg terminarza zezwolenie może objąć wskazaną liczbę imprez — tu: mecze u siebie rundy.
+ *  Brak zezwolenia = mecz bez publiczności (w grze: kara wojewody / kontrola służby porządkowej). Komunikat na start rundy. */
+export function zezwolenieNaImprezy(s: StanGry, r: number, n: number): string | null {
+  const k = s.kluby[s.mojKlub]; if (!k || (k.pojemnosc ?? 0) < 1000) return null; // impreza masowa: stadion od 1000 miejsc
+  const pol = Math.ceil(n / 2); if (r !== 0 && r !== pol) return null;
+  const organ = `wójt, burmistrz lub prezydent miasta właściwy dla ${k.miasto}`;
+  const z = k.poziom <= 4 ? "terminarza PZPN" : "terminarza ZPN";
+  return `📝 Impreza masowa (stadion ${k.pojemnosc.toLocaleString("pl")} miejsc): klub złożył wniosek o zezwolenie na mecze u siebie w rundzie ${r === 0 ? "jesiennej" : "wiosennej"} (wg ${z}) — najpóźniej 30 dni przed 1. meczem, z opiniami Policji, Państwowej Straży Pożarnej, pogotowia i sanepidu. Zezwolenie wydaje ${organ} (decyzja najpóźniej 7 dni przed imprezą). Bez zezwolenia lub przy zbyt małej służbie porządkowej mecz odbędzie się bez publiczności.`;
+}

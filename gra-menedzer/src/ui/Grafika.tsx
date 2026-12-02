@@ -1,6 +1,5 @@
-import { SvgXml } from "react-native-svg";
-import { LOGO_SVG } from "./logoSvg";
-import { View, Text } from "react-native";
+import { LOGO_TARCZA, LOGO_TARCZA_WH } from "./zasoby/logo";
+import { Image, View, Text } from "react-native";
 import { CZCIONKA, K } from "./styl";
 
 // Tło w pasy skoszonej murawy (jak boisko) — subtelne, kładzione pod treść nagłówka.
@@ -20,8 +19,9 @@ export function MurawaTlo({ pasy = 10, mocne = false }: { pasy?: number; mocne?:
 
 // Herb gry „DZIEWIĄTKA” — tarcza w barwach murawy z wielką złotą 9 i piłką. Rysowany wektorowo (ostry wszędzie).
 export function HerbGry({ rozmiar = 96 }: { rozmiar?: number }) {
-  // nowe logo 3D (wektor — ostre w każdym rozmiarze); proporcje 512×600
-  return <View style={{ width: rozmiar * 0.86, height: rozmiar, alignItems: "center", justifyContent: "center" }}><SvgXml xml={LOGO_SVG} width={rozmiar * 0.86} height={rozmiar} /></View>;
+  // aktualne logo gry: tarcza z „9” i piłką (LOGO_TARCZA, render z Blendera) — to samo co ikona aplikacji
+  const w = (rozmiar * LOGO_TARCZA_WH[0]) / LOGO_TARCZA_WH[1];
+  return <View style={{ width: w, height: rozmiar, alignItems: "center", justifyContent: "center" }}><Image source={{ uri: LOGO_TARCZA }} style={{ width: w, height: rozmiar }} resizeMode="contain" /></View>;
 }
 
 // Emblemat gry — piłka w pierścieniu, z akcentem złota. Używany na ekranie startowym.

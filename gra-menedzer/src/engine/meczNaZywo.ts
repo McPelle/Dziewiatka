@@ -21,6 +21,7 @@ import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
+import { losujUraz, ryzykoNawrotu } from "./urazy";
 
 export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boolean; lawka: number; opis: string }
 export function zasadyZmian(s: StanGry): ZasadyZmian {
@@ -53,7 +54,7 @@ export interface MeczLive {
   dom: ZespolLive; gosc: ZespolLive; moja: "dom" | "gosc";
   min: number; polowa: 1 | 2 | 3 | 4; dolicz: [number, number]; gd: number; gg: number; koniec: boolean;
   gole: ScenGol[]; kartki: { min: number; klubId: string; id: string; typ: "zolta" | "czerwona"; opis: string }[];
-  urazy: { min: number; klubId: string; id: string; tyg: number; opis: string }[];
+  urazy: { min: number; klubId: string; id: string; tyg: number; dni?: number; opis: string }[];
   zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string; powod: string }[];
   komentarz: Komentarz[];
   staty: { strz: [number, number]; celne: [number, number]; rozne: [number, number]; faule: [number, number]; spalone: [number, number]; posD: number; posN: number; xg: [number, number]; slupki: [number, number]; obrony: [number, number]; strzaly: { x: number; y: number; strona: "dom" | "gosc"; gol: boolean; xg: number }[] };
@@ -493,10 +494,10 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     }
     // urazy
     if (szansa(0.001) && z.naBoisku.length) {
-      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1))!.id, ciezka = szansa(0.15);
-      const tyg = ciezka ? losInt(6, 16) : losInt(1, 4);
-      const opis = ciezka ? wybierz(["zerwane więzadła", "złamanie", "naderwany mięsień dwugłowy"]) : wybierz(["stłuczenie", "naciągnięcie mięśnia", "uraz kostki", "skurcz łydki"]);
-      m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, opis });
+      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330))!.id, ciezka = szansa(0.15);
+      const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka });
+      const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
+      m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis });
       m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${moje ? " Trzeba zrobić zmianę!" : ""}` });
       dolicz(m, 1);
       if (!moje) (m.zmianyAIPo ??= []).push({ sd: j ? "gosc" : "dom", id, min: m.min + 1 }); // zmiana po opatrzeniu (minutę później)

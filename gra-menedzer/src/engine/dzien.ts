@@ -1,5 +1,7 @@
 import { zapewnijDna } from "./dna";
 import { zapewnijUmiejetnosci } from "./umiejetnosci";
+import { synchronizujUrazy } from "./urazy";
+import { zakonczMisjeJesliCzas } from "./skauting";
 import { zarejestrujFormacjeWlasne } from "./taktyka";
 import { ofertyRynkuGracza } from "./rynekGracza";
 import { uzupelnijNumery } from "./swiat";
@@ -124,6 +126,8 @@ export function dalejDzien(s: StanGry): boolean {
   zapewnijUmiejetnosci(s); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   zapewnijDna(s as any); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu
   if (s.koniecSezonu || s.zwolniony) return false;
+  for (const t of synchronizujUrazy(s)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // urazy liczone w dniach
+  zakonczMisjeJesliCzas(s); // raporty skautów po realnej liczbie dni
   { const mk = s.kluby[s.mojKlub]; if (mk?.juniorzy) mk.juniorzy = mk.juniorzy.filter((id, i, t) => t.indexOf(id) === i && s.zawodnicy[id]?.klubId === mk.id && !mk.zawodnicy.includes(id)); } // akademia: bez zwolnionych/promowanych (naprawia też stare zapisy)
   { const mk = s.kluby[s.mojKlub]; if (mk) { uzupelnijNumery(s, mk); if (mk.rezerwaId && s.kluby[mk.rezerwaId]) uzupelnijNumery(s, s.kluby[mk.rezerwaId]); } } // numery na koszulkach dla nowych zawodników
   s.licznikDni = (s.licznikDni ?? 0) + 1;

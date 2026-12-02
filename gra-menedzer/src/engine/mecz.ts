@@ -24,6 +24,7 @@ function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
   return z.poz === poz || (z.pozycjeDodatkowe ?? []).some((p) => KAT_POZ[p] === poz) || dopasZaw(z, poz) >= 1;
 }
 import { modKontuzja, modZmeczenie, poziomSztabu, skrocenieKontuzji } from "./sztab";
+import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
 import { regulaZmian } from "./zmiany";
 import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
@@ -420,21 +421,18 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     if (szansa(0.09 * kontuzjaMn * (d.klubId === s.mojKlub ? modKontuzja(s) : 1))) {
       // Wybór poszkodowanego ważony PODATNOŚCIĄ na urazy — „szklani" zawodnicy łapią kontuzje częściej.
       const kandydaci = d.sklad.map((id) => s.zawodnicy[id]).filter(Boolean);
-      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1)) : undefined;
+      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1) * ryzykoNawrotu(s, p) * (1.15 - U(p, "spraw") / 330)) : undefined;
       if (z) {
         const pod = z.podatnosc ?? 1;
         const ciezka = szansa(0.15 * Math.min(1.6, pod)); // podatni częściej łapią poważny uraz
-        let tyg = ciezka ? losInt(6, 16) : losInt(1, 4);
-        if (pod >= 1.2) tyg += 1; // podatni leczą się dłużej
-        if (d.klubId === s.mojKlub) tyg = Math.max(1, tyg - skrocenieKontuzji(s) * (ciezka ? 2 : 1)); // fizjo skraca
-        z.kontuzja = tyg;
+        // uraz w DNIACH (engine/urazy.ts): realny typ i czas przerwy; fizjo i baza skracają, naturalna sprawność pomaga
+        const ur = losujUraz(s, z, { ciezki: ciezka });
+        nadajUraz(s, z, ur.typ, ur.dni, ciezka);
         z.urazy = (z.urazy ?? 0) + 1; // historia urazów
-        const opis = ciezka
-          ? wybierz(["zerwane więzadła krzyżowe", "złamanie kości", "naderwany mięsień dwugłowy", "uszkodzenie łąkotki", "zerwane ścięgno Achillesa"])
-          : wybierz(["stłuczenie", "naciągnięcie mięśnia", "uraz kostki", "przeciążenie", "uraz kolana"]);
-        zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${opis} — ${tyg} kol.` });
+        const opis = ur.typ;
+        zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${opis} — ok. ${ur.dni} dni` });
         kontuzjowani.push(z.id);
-        if (d.klubId === s.mojKlub && ciezka) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 Poważny uraz: ${z.imie} ${z.nazwisko} — ${opis}, pauza ok. ${tyg} kolejek. Rehabilitacja ${skrocenieKontuzji(s) ? "skrócona dzięki fizjoterapeucie" : "— rozważ zatrudnienie fizjoterapeuty"}.` });
+        if (d.klubId === s.mojKlub && ciezka) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 Poważny uraz: ${z.imie} ${z.nazwisko} — ${opis}, przerwa ok. ${ur.dni} dni (${ur.dni >= 60 ? `${Math.round(ur.dni / 30)} mies.` : `${Math.round(ur.dni / 7)} tyg.`}): leczenie, potem trening indywidualny i powrót do zajęć z drużyną. Rehabilitacja ${skrocenieKontuzji(s) ? "skrócona dzięki fizjoterapeucie" : "— rozważ zatrudnienie fizjoterapeuty"}.` });
       }
     }
     // ZMIANY wg regulaminu (engine/zmiany.ts): limit i okienka PZPN/ZPN, zmiany powrotne w najniższych klasach,
@@ -804,9 +802,9 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     }
     for (const u of m.urazy.filter((x) => x.klubId === zesp.klubId)) {
       const z = s.zawodnicy[u.id]; if (!z) continue;
-      let tyg = u.tyg; if (zesp.klubId === s.mojKlub) tyg = Math.max(1, tyg - skrocenieKontuzji(s) * (tyg >= 6 ? 2 : 1));
-      z.kontuzja = tyg; z.urazy = (z.urazy ?? 0) + 1;
-      zdarzenia.push({ min: u.min, klubId: zesp.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${u.opis} — ${tyg} kol.` });
+      const dni = u.dni ?? u.tyg * 7;
+      nadajUraz(s, z, u.opis, dni); z.urazy = (z.urazy ?? 0) + 1;
+      zdarzenia.push({ min: u.min, klubId: zesp.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${u.opis} — ok. ${dni} dni` });
     }
     for (const x of m.zmianyLog.filter((x) => x.klubId === zesp.klubId))
       zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
