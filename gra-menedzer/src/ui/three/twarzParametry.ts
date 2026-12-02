@@ -224,7 +224,8 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const stylZapisany = o.cechy?.stylWlosow;
   const fr = (R2() < 0.6 ? (D.fryzura + 0.5) / 12 : Rf());
   if (ciemna > 0.5) fryzura = fr < 0.35 ? 1 : fr < 0.55 ? 3 : fr < 0.72 ? 4 : fr < 0.86 ? 5 : fr < 0.94 ? 2 : 0;
-  else fryzura = fr < 0.3 ? 0 : fr < 0.52 ? 2 : fr < 0.66 ? 1 : fr < 0.74 ? 3 : fr < 0.88 ? 7 : fr < 0.93 ? 4 : 6;
+  else fryzura = fr < 0.32 ? 0 : fr < 0.56 ? 2 : fr < 0.7 ? 1 : fr < 0.75 ? 3 : fr < 0.89 ? 7 : fr < 0.94 ? 4 : 6;
+  if (fryzura === 3 && wiek < 28 && Rf() < 0.6) fryzura = 1;
   if (stylZapisany != null && Number.isFinite(stylZapisany) && !znane) fryzura = [0, 1, 2, 3, 4, 7, 2, 1][Math.abs(Math.floor(stylZapisany)) % 8];
   if (!gracz && (fryzura === 5 || fryzura === 6) && wiek > 40) fryzura = 0;
   if (wiek > 55 && fryzura === 4) fryzura = 0;

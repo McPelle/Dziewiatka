@@ -257,6 +257,7 @@ void main(){
   float siwPas = smoothstep(1.0 - siw - 0.15, 1.0 - siw + 0.15, szum(p * vec3(500.0, 500.0, 150.0) + 3.1));
   vec3 kW = mix(kWl, siwy * 1.15, mix(siw * 0.8, 1.0, siwPas * siw));
   kW *= 0.55 + 0.75 * pasma;
+  kW *= mix(0.7, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
   alb = mix(alb, kW, pokrycie);
   // opaska
   float op = 0.0;
@@ -282,9 +283,9 @@ void main(){
   bial = mix(bial, vec3(0.75, 0.5, 0.45), smoothstep(0.007, 0.012, r) * 0.35);
   vec3 tecz = pow(uTeczowka, vec3(2.2));
   float wl = szum(vec3(atan(d.y, d.x) * 22.0, r * 900.0, uZiarno * 10.0));
-  tecz *= 0.6 + 0.8 * wl; tecz = mix(tecz, tecz * 0.35, smoothstep(0.0046, 0.0062, r));
-  vec3 c = mix(tecz, bial, smoothstep(0.0062, 0.0069, r));
-  c = mix(vec3(0.01), c, smoothstep(0.0019, 0.0024, r));
+  tecz *= 0.6 + 0.8 * wl; tecz = mix(tecz, tecz * 0.35, smoothstep(0.005, 0.0068, r));
+  vec3 c = mix(tecz, bial, smoothstep(0.0068, 0.0075, r));
+  c = mix(vec3(0.01), c, smoothstep(0.0021, 0.0027, r));
   float cienPow = smoothstep(-0.004, 0.006, vRest.y);
   c *= 1.0 - cienPow * 0.75;
   vec3 kol = swiatloSkory(n, v, c, 1.6, 0.05, 0.85, 0.0);
@@ -496,7 +497,7 @@ function renderuj(o: OsobaTwarzy): string | null {
   s.kolczyki.forEach((k, i) => { k.visible = p.kolczyk > i; if (!k.visible) return; const v = d.plat[i]; k.position.set(s.pos[v * 3] + (i ? -0.002 : 0.002), s.pos[v * 3 + 1] - 0.003, s.pos[v * 3 + 2] + 0.002); });
   s.kok.visible = p.fryzura === 6;
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona
-  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.045, -0.04), odl = 1.22;
+  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.04, -0.04), odl = 1.13;
   s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
   s.renderer.render(s.scena, s.kamera);
   try { return s.renderer.domElement.toDataURL("image/jpeg", 0.86); } catch { return null; }

@@ -118,31 +118,33 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
     }
   }
   // ——— zaplecze niższych lig: kontenery szatni, budka spikera, bufet z grillem i ludźmi ———
-  const strBud = r() < 0.5 ? -1 : 1; // po której stronie boiska stoi zaplecze (z DNA)
-  const zZap = zS + 6 + r() * 4;
+  const strBud = r() < 0.5 ? -1 : 1; // przy którym narożniku stoi zaplecze (z DNA)
+  // po której stronie: najczęściej naprzeciw kamery TV (N) — tam, gdzie patrzy widz; obrót modeli przodem do boiska
+  const sZ = r() < 0.75 ? -1 : 1, zB = sZ < 0 ? zN : zS, rotB = sZ < 0 ? 0 : Math.PI;
+  const zZap = sZ * (zB + 6 + r() * 4);
   if (p >= 7 || k.poj < 400) {
     const KOL = ["#2d6db5", "#3a8a4a", "#e8e8e2", "#c9c2a8", "#8a8f96", "#b5472d"], ile = 1 + Math.floor(r() * (p >= 8 ? 3 : 2)), kk = KOL[Math.floor(r() * KOL.length)];
-    for (let i = 0; i < ile; i++) wstaw(g, "kontener", strBud * (DL / 2 - 6 - i * 6.6), zZap + (r() < 0.2 ? 3 : 0), Math.PI, 1, i && r() < 0.3 ? KOL[Math.floor(r() * KOL.length)] : kk, !lek);
+    for (let i = 0; i < ile; i++) wstaw(g, "kontener", strBud * (DL / 2 - 6 - i * 6.6), zZap + sZ * (r() < 0.2 ? 3 : 0), rotB, 1, i && r() < 0.3 ? KOL[Math.floor(r() * KOL.length)] : kk, !lek);
   }
-  if (p >= 5 && p <= 9 && r() < 0.65) wstaw(g, "budka", -strBud * (8 + r() * 14), zS + 4.5, Math.PI, 1, r() < 0.5 ? "#e8e4d8" : "#7a5a3a", !lek);
+  if (p >= 5 && p <= 9 && r() < 0.65) wstaw(g, "budka", -strBud * (8 + r() * 14), sZ * (zB + 4.5), rotB, 1, r() < 0.5 ? "#e8e4d8" : "#7a5a3a", !lek);
   const ludzieMiejsca: { x: number; z: number; rot: number }[] = [];
   let dym: THREE.Points | null = null;
   if (p >= 5 && r() < 0.8) {
-    const bx = strBud * (DL / 2 + 4 + r() * 6), bz = zS + 7 + r() * 5;
+    const bx = strBud * (DL / 2 - 2 - r() * 8), bz = sZ * (zB + 8 + r() * 5);
     const markiza = ["#c8102e", "#1d3f94", "#2f8a3a", "#f2c230", k.kol1][Math.floor(r() * 5)];
-    wstaw(g, "bufet", bx, bz, Math.PI + (r() - 0.5) * 0.3, 1, markiza, !lek);
+    wstaw(g, "bufet", bx, bz, rotB + (r() - 0.5) * 0.3, 1, markiza, !lek);
     const grill = p >= 6 || r() < 0.5;
     if (grill) {
-      const gx = bx - strBud * 5, gz = bz - 1; wstaw(g, "grill", gx, gz, Math.PI / 2 * strBud, 1, ["#c8102e", "#f2f2f2", "#2f8a3a"][Math.floor(r() * 3)], !lek);
+      const gx = bx - strBud * 5, gz = bz - sZ; wstaw(g, "grill", gx, gz, Math.PI / 2 * strBud, 1, ["#c8102e", "#f2f2f2", "#2f8a3a"][Math.floor(r() * 3)], !lek);
       if (!lek) { // dym z grilla: kilka kropek unoszących się w shaderze-free (aktualizacja pozycji na CPU, 24 punkty)
         const n = 24, pz = new Float32Array(n * 3); const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pz, 3));
         dym = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xd8d8d8, size: 0.9, transparent: true, opacity: 0.35, depthWrite: false }));
         const d = dym; g.add(d); d.frustumCulled = false;
         animacje.push((t) => { for (let i = 0; i < n; i++) { const f = (t * 0.35 + i / n) % 1; pz[i * 3] = gx + Math.sin(i * 1.7 + t) * 0.3 + f * 1.2; pz[i * 3 + 1] = 1.1 + f * 4; pz[i * 3 + 2] = gz + Math.cos(i * 2.3) * 0.3; } geo.attributes.position.needsUpdate = true; });
       }
-      for (let i = 0; i < 2 + Math.floor(r() * 4); i++) ludzieMiejsca.push({ x: gx + (r() - 0.5) * 4, z: gz + 1.5 + r() * 2.5, rot: Math.PI + (r() - 0.5) });
+      for (let i = 0; i < 2 + Math.floor(r() * 4); i++) ludzieMiejsca.push({ x: gx + (r() - 0.5) * 4, z: gz - sZ * (1.5 + r() * 2.5), rot: rotB + Math.PI + (r() - 0.5) });
     }
-    for (let i = 0; i < 2 + Math.floor(r() * 5); i++) ludzieMiejsca.push({ x: bx + (r() - 0.5) * 3, z: bz - 2.2 - i * 0.7 - r() * 0.3, rot: (r() - 0.5) * 0.6 });
+    for (let i = 0; i < 2 + Math.floor(r() * 5); i++) ludzieMiejsca.push({ x: bx + (r() - 0.5) * 3, z: bz - sZ * (2.2 + i * 0.7 + r() * 0.3), rot: rotB + Math.PI + (r() - 0.5) * 0.6 });
   }
   // kibice przy barierce za bramką / na nasypie (niższe ligi bez trybun za bramkami)
   if (p >= 6) for (let i = 0; i < 4 + Math.floor(r() * 10); i++) { const sx = r() < 0.6 ? -1 : 1; ludzieMiejsca.push({ x: sx * (DL / 2 + 4.5 + r() * 2), z: (r() - 0.5) * SZ * 0.8, rot: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }); }
@@ -150,7 +152,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   // ——— flagi na masztach przy wejściu (Polska, klub, trzecia: barwy gminy/regionu z DNA) ———
   const flagi: THREE.Mesh[] = [];
   if (p <= 8 && r() < 0.75) {
-    const n = p <= 4 ? 3 + Math.floor(r() * 3) : 2 + Math.floor(r() * 2), fx = -strBud * (DL / 2 + 8 + r() * 10), fz = zS + 3 + r() * 6;
+    const n = p <= 4 ? 3 + Math.floor(r() * 3) : 2 + Math.floor(r() * 2), fx = -strBud * (DL / 2 - 4 - r() * 10), fz = sZ * (zB + 3 + r() * 6);
     const barwy: [string, string][] = [["#ffffff", "#dc143c"], [k.kol1, k.kol2], [["#f2c230", "#1d3f94", "#2f8a3a", "#c8102e"][Math.floor(r() * 4)], "#ffffff"], [k.kol2, k.kol1], ["#003399", "#ffcc00"]];
     const matM = new THREE.MeshLambertMaterial({ color: 0xd8dadc });
     for (let i = 0; i < n; i++) {
@@ -166,7 +168,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
     animacje.push((t) => { flagi.forEach((f, i) => { f.rotation.y = kier + Math.sin(t * 1.6 + i) * 0.25; const pz = f.geometry.attributes.position as THREE.BufferAttribute; for (let j = 0; j < pz.count; j++) { const x = pz.getX(j); pz.setZ(j, Math.sin(t * 5 + x * 3 + i) * 0.12 * x); } pz.needsUpdate = true; }); });
   }
   // ——— zegar (część obiektów) ———
-  if (p <= 6 && r() < 0.45) wstaw(g, "zegar", strBud * (DL / 2 - 4 - r() * 12), zS + 1.5, Math.PI, 1, undefined, !lek);
+  if (p <= 6 && r() < 0.45) wstaw(g, "zegar", strBud * (DL / 2 - 4 - r() * 12), sZ * (zB + 1.5), rotB, 1, undefined, !lek);
   // ——— tablica wyników: LED (wyższe ligi), ręczna (IV liga – A klasa), w klasie B często brak ———
   const led = p <= 4 || (p <= 6 && r() < 0.25);
   const maTablice = !(p >= 8 && r() < 0.55);

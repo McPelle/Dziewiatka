@@ -9,6 +9,8 @@ import { ETYKIETA_POZ, SKROT_POZ } from "../data/pozycje";
 import type { FokusMeta } from "../engine/trening";
 import type { StanGry, Trening as TreningT } from "../engine/types";
 import { K, st } from "./styl";
+import { PustyStan } from "./komponenty";
+import { TwarzZawodnika } from "./Twarz";
 
 const GRUPY: { grupa: FokusMeta["grupa"]; tytul: string }[] = [
   { grupa: "ogolny", tytul: "Ogólny" },
@@ -113,10 +115,11 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             {/* ——— Podopieczni: trening indywidualny ——— */}
             <Text style={[st.naglowek, { marginTop: 6 }]}>Trening indywidualny ({ileIndywidualnych(s)}/{limitIndywidualnych(s)})</Text>
             {indyw.length === 0 ? (
-              <Text style={[st.maly, { marginBottom: 6 }]}>Nikt nie trenuje indywidualnie. Otwórz profil zawodnika → „Trening indywidualny”.</Text>
+              <PustyStan maly ikona="🎯" tytul="Nikt nie trenuje indywidualnie" podpowiedz="Otwórz profil zawodnika → „Trening indywidualny”." />
             ) : indyw.map((z) => (
-              <View key={z.id} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                <Pressable style={{ flex: 1 }} onPress={() => otworzProfil?.(z.id)}>
+              <View key={z.id} style={[st.wiersz, { justifyContent: "space-between", gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
+                <TwarzZawodnika s={s} z={z} rozmiar={34} />
+                <Pressable style={{ flex: 1, minWidth: 0 }} onPress={() => otworzProfil?.(z.id)}>
                   <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
                   <Text style={st.maly}>rozwija: <Text style={{ color: K.akcent }}>{ETYKIETA_ATRYB[z.treningIndywidualny!]}</Text></Text>
                 </Pressable>
@@ -129,7 +132,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             {/* ——— Podopieczni: nauka pozycji ——— */}
             <Text style={[st.naglowek, { marginTop: 10 }]}>Nauka nowej pozycji ({ileNauki(s)}/{limitNauki(s)})</Text>
             {nauka.length === 0 ? (
-              <Text style={[st.maly, { marginBottom: 6 }]}>Nikt nie uczy się nowej pozycji. Otwórz profil zawodnika → „Naucz nowej pozycji”.</Text>
+              <PustyStan maly ikona="🧭" tytul="Nikt nie uczy się nowej pozycji" podpowiedz="Otwórz profil zawodnika → „Naucz nowej pozycji”." />
             ) : nauka.map((z) => (
               <View key={z.id} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
                 <View style={[st.wiersz, { justifyContent: "space-between" }]}>
