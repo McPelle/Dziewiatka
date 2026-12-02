@@ -49,9 +49,9 @@ export interface PaletaKlubu {
 
 /** Paleta z barw klubu z dbałością o kontrast: z dwóch barw akcentem zostaje ta bardziej „kolorowa” (biel/czerń słabo
  *  nadają się na akcent), ciemna barwa jest rozjaśniana, a tekst na przyciskach dobierany wg kontrastu WCAG. */
-export function paletaKlubu(nazwa: string): PaletaKlubu {
+export function paletaKlubu(nazwa: string, wlasne?: [string, string]): PaletaKlubu {
   const baza = nazwaPierwszejDruzyny(nazwa) ?? nazwa;
-  const [pa, pb] = barwyKlubu(baza);
+  const [pa, pb] = wlasne ?? barwyKlubu(baza);
   const a = hex(pa), b = hex(pb);
   const chrom = (c: RGB) => nasycenie(c) > 0.28 && Math.max(...c) > 50;
   let glowny: RGB, drugi: RGB;
@@ -128,7 +128,7 @@ export function zastosujMotyw(klub: Klub | null): void {
   ostatni = klucz;
   for (const z of ZMIENNE) el.style.removeProperty(z);
   if (!klucz || !klub) return;
-  const p = paletaKlubu(klub.nazwa);
+  const p = paletaKlubu(klub.nazwa, klub.barwyWlasne);
   const a = hex(p.akcent), t = hex(p.tlo);
   const ciemny = miesz(a, 0, 0.32), jasny = miesz(a, 255, 0.35);
   const set = (k: string, val: string) => el.style.setProperty(k, val);

@@ -15,7 +15,12 @@ import { startMuzyki } from "./src/ui/muzyka";
 import { SzybkiMecz } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { losowaCiekawostka } from "./src/data/ciekawostki";
-import { koloryMotywu } from "./src/ui/motyw";
+import { koloryMotywu, M, motywKlubu, zastosujMotyw } from "./src/ui/motyw";
+import { LogoLigi } from "./src/ui/LogoLigi";
+import { przydomek } from "./src/data/przydomki";
+import { rokZalozenia } from "./src/data/zalozenie";
+import { nazwaPierwszejDruzyny } from "./src/ui/Herb";
+import { zarejestrujWlasneFormacje } from "./src/ui/formacje";
 import { AnimLiczba } from "./src/ui/KafelkiPulpitu";
 import { metaMenu } from "./src/ui/zapis";
 import { NowaGra } from "./src/ui/NowaGra";
@@ -96,6 +101,11 @@ export default function App() {
     } else setEkran("menu");
   };
 
+  // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
+  const klubKariery = ekran === "gra" && stan ? stan.kluby[stan.mojKlub] ?? null : null;
+  useEffect(() => { zastosujMotyw(klubKariery); });
+  useEffect(() => { if (stan) zarejestrujWlasneFormacje(stan); }, [stan]);
+
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (wczytywanie) return <EkranWczytywania />;
 
@@ -124,7 +134,7 @@ export default function App() {
             {zakladka === "transfery" && <Transfery s={stan} odswiez={odswiez} />}
             {zakladka === "wiecej" && <Wiecej s={stan} odswiez={odswiez} />}
           </PrzejscieTV>
-          <PasekZakladek zakladka={zakladka} na={setZakladka} akcent={koloryMotywu(stan.kluby[stan.mojKlub]?.nazwa ?? "").akcent} />
+          <PasekZakladek zakladka={zakladka} na={setZakladka} akcent={motywKlubu() ? M.akcent : K.akcent} />
         </View>
       )}
     </SafeAreaView>
@@ -174,18 +184,32 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
   const ile = ileKolejek(s);
   const kol = Math.min(ile, (s.kolejka ?? 0) + 1);
   const mot = koloryMotywu(s.kluby[s.mojKlub]?.nazwa ?? "");
+  const akc = motywKlubu() ? M.akcent : K.akcent;
+  // smaczki: przydomek (z danych albo tożsamości klubu), rok założenia pod herbem, odznaka ligi przy herbie
+  const baza = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa;
+  const pd = klub.tozsamosc?.przydomek || przydomek(baza);
+  const rok = klub.zalozony ?? rokZalozenia(baza);
   return (
-    <View style={[{ paddingHorizontal: 12, paddingTop: Platform.OS === "android" ? 32 : 9, paddingBottom: 9, backgroundColor: K.tlo, borderBottomWidth: 2, borderBottomColor: mot.akcent, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}ee 0%, ${mot.tlo}88 22%, rgba(8,13,22,0.94) 48%, rgba(6,10,17,0.98) 100%)`, boxShadow: `0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 ${mot.akcent}55`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }) }]}>
+    <View style={[{ paddingHorizontal: 12, paddingTop: Platform.OS === "android" ? 32 : 9, paddingBottom: 9, backgroundColor: K.tlo, borderBottomWidth: 2, borderBottomColor: akc, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}f2 0%, ${mot.tlo}aa 30%, rgba(8,13,22,0.95) 62%, rgba(6,10,17,0.98) 100%)`, boxShadow: `0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 ${mot.akcent}55` }) }]}>
+      {/* barwy klubu jako cienkie paski u góry (jak szalik) */}
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, flexDirection: "row" }}>
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? mot.akcent : "rgba(255,255,255,0.85)", opacity: 0.75 }} />)}
+      </View>
       <View style={st.wiersz}>
       <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
-        <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", marginRight: 2 }}>‹</Text>
+        <Text style={{ color: akc, fontSize: 16, fontWeight: "900", marginRight: 2 }}>‹</Text>
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
       </Pressable>
-      <View style={{ borderRadius: 12, padding: 3, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)", ...web({ boxShadow: `0 0 16px ${mot.akcent}55` }) }}>
-        <Herb klub={klub} rozmiar={36} />
+      <View style={{ alignItems: "center" }}>
+        <View style={{ borderRadius: 12, padding: 3, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)", ...web({ boxShadow: `0 0 16px ${mot.akcent}55` }) }}>
+          <Herb klub={klub} rozmiar={36} />
+          {liga?.nazwa ? <View style={{ position: "absolute", right: -9, bottom: -7, borderRadius: 7, backgroundColor: "rgba(6,10,17,0.92)", padding: 1.5, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}><LogoLigi nazwa={liga.nazwa} poziom={klub.poziom} rozmiar={15} znak /></View> : null}
+        </View>
+        {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 8.5, fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
       </View>
-      <View style={{ flex: 1, marginLeft: 10 }}>
+      <View style={{ flex: 1, marginLeft: 12 }}>
         <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "900", fontSize: klub.nazwa.length > 24 ? 13 : klub.nazwa.length > 16 ? 15 : 17, lineHeight: klub.nazwa.length > 24 ? 16 : klub.nazwa.length > 16 ? 18 : 21, letterSpacing: 0.2, textTransform: "uppercase", fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 8px rgba(0,0,0,0.7)" }) }}>{klub.nazwa}</Text>
+        {pd ? <Text numberOfLines={1} style={{ color: akc, fontSize: 11, fontWeight: "800", fontStyle: "italic", marginTop: 1, fontFamily: CZCIONKA }}>„{pd}”</Text> : null}
       </View>
       <Pressable onPress={onNowa} style={({ pressed }) => [{ marginLeft: 6, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Nowa</Text>
@@ -208,13 +232,13 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
 
 function PasekZakladek({ zakladka, na, akcent = K.akcent }: { zakladka: Zakladka; na: (z: Zakladka) => void; akcent?: string }) {
   return (
-    <View style={[st.wiersz, { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)", backgroundColor: K.pas, paddingTop: 0, paddingBottom: Platform.OS === "ios" ? 2 : 8, paddingHorizontal: 4 }, web({ backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.96) 0%, rgba(6,10,17,0.99) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" })]}>
+    <View style={[st.wiersz, { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)", backgroundColor: K.pas, paddingTop: 0, paddingBottom: Platform.OS === "ios" ? 2 : 8, paddingHorizontal: 4 }, web({ backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" })]}>
       {ZAKLADKI.map(([id, ikona, nazwa]) => {
         const akt = zakladka === id;
         return (
           <Pressable key={id} onPress={() => na(id)} style={{ flex: 1, alignItems: "center" }}>
             <View style={{ height: 3, alignSelf: "stretch", marginHorizontal: 10, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: akt ? akcent : "transparent" }} />
-            <View style={[{ alignItems: "center", paddingTop: 6, paddingBottom: 4, paddingHorizontal: 8, borderRadius: 14, minWidth: 50, marginTop: 3 }, akt ? web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03))", boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px ${akcent}44` }) : {}]}>
+            <View style={[{ alignItems: "center", paddingTop: 6, paddingBottom: 4, paddingHorizontal: 8, borderRadius: 14, minWidth: 50, marginTop: 3 }, akt ? web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03))", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px rgba(0,0,0,0.3)", borderWidth: 1, borderColor: akcent === K.akcent ? "rgba(255,206,71,0.35)" : M.akcentBrzeg }) : {}]}>
               {IKONY_MENU[KLUCZ_IKONY[id]] ? <Image source={{ uri: IKONY_MENU[KLUCZ_IKONY[id]] }} style={{ width: 28, height: 28, marginBottom: 1, opacity: akt ? 1 : 0.55, transform: [{ scale: akt ? 1.1 : 1 }] }} /> : <Text style={{ fontSize: 19, opacity: akt ? 1 : 0.5, marginBottom: 2 }}>{ikona}</Text>}
               <Text style={{ color: akt ? akcent : K.szary, fontSize: 10, fontWeight: akt ? "800" : "600", letterSpacing: 0.1, fontFamily: CZCIONKA }}>{nazwa}</Text>
             </View>
@@ -242,7 +266,7 @@ function PrzejscieTV({ klucz, children, onSwipe }: { klucz: string; children: Re
   return (
     <View style={{ flex: 1, overflow: "hidden" }} {...pan.panHandlers}>
       <Animated.View style={{ flex: 1, opacity: a.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0.6, 1] }), transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }}>{children}</Animated.View>
-      <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, width: 70, backgroundColor: K.akcent, opacity: a.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0.85, 0.5, 0] }), transform: [{ skewX: "-14deg" }, { translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-90, 520] }) }] }} />
+      <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, width: 70, backgroundColor: motywKlubu() ? M.akcent : K.akcent, opacity: a.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0.85, 0.5, 0] }), transform: [{ skewX: "-14deg" }, { translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-90, 520] }) }] }} />
     </View>
   );
 }
