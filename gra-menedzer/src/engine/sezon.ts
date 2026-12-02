@@ -26,7 +26,7 @@ import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
-import { regulaGranicy, type RegulaGranicy } from "./regulyZpn";
+import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { rozliczObietnice } from "./rozmowy";
 import { rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
@@ -742,10 +742,16 @@ function wycofanieKlubow(s: StanGry) {
 /** Ekwiwalent za wyszkolenie (uchwała PZPN V/88): E = L × W × M — suma stawek za lata szkolenia od 12. r.ż.
  *  (12–14 l.: 500 zł/rok, 15–18: 2 000 zł/rok, 19–21: 3 000 zł/rok) × mnożnik szczebla klubu pozyskującego
  *  (Ekstraklasa ×6, 1. i 2. Liga ×3, 3. Liga ×1, IV liga i okręgowa ×0,5, klasy A–C — 0). Od 22 lat 75%, od 23 — 50%, od 24 — 0. */
-export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number): number {
+/** R006: JEDEN wzór ekwiwalentu za wyszkolenie dla wszystkich ścieżek (zakup amatora, oferty za amatorów, podkupienie
+ *  z akademii) — uchwała Zarządu PZPN nr V/88 z 23.05.2018 (tekst jednolity): E = L × W × M, W = 500 zł (12–14 lat),
+ *  2000 zł (15–18), 3000 zł (19–21); M wg kategorii klubu POZYSKUJĄCEGO: Ekstraklasa 6, I i II liga 3, III liga 1,
+ *  IV liga / V liga / klasa okręgowa 0,5, klasy A–C 0 (kwoty roczne z tabeli ZPN: 18 000 / 9 000 / 3 000 / 1 500 / 0 zł
+ *  dla 19–21 lat). Gra przyjmuje, że całe szkolenie od 12. roku życia odbyło się w klubie odstępującym. */
+export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number, nazwaLigiNabywcy = ""): number {
   let suma = 0;
   for (let w = 12; w <= Math.min(21, wiek); w++) suma += w <= 14 ? 500 : w <= 18 ? 2000 : 3000;
-  const M = poziomNabywcy <= 1 ? 6 : poziomNabywcy <= 3 ? 3 : poziomNabywcy === 4 ? 1 : poziomNabywcy <= 6 ? 0.5 : 0;
+  const typ = typLigi(nazwaLigiNabywcy);
+  const M = typ === "A" || typ === "B" || typ === "C" ? 0 : poziomNabywcy <= 1 ? 6 : poziomNabywcy <= 3 ? 3 : poziomNabywcy === 4 ? 1 : poziomNabywcy <= 6 || typ ? 0.5 : 0;
   const red = wiek >= 24 ? 0 : wiek >= 23 ? 0.5 : wiek >= 22 ? 0.75 : 1;
   return Math.round((suma * M * red) / 100) * 100;
 }
@@ -1346,7 +1352,7 @@ function zasluzoneZaufanie(s: StanGry): number {
   const promo = poziom > 1 ? st.awans + (st.barazA ? 1 : 0) : 2; // awans bezpośredni lub przez baraże (PZPN)
   const spadkowcy = st.spadek;
   const nadSpadkiem = n - spadkowcy;
-  if (s.cel === CEL_PUCHARY) return poz <= 3 ? 85 : poz <= 5 ? 60 : poz <= n / 2 ? 45 : 28;
+  if (s.cel === CEL_PUCHARY) return poz <= 4 ? 85 : poz <= 6 ? 60 : poz <= n / 2 ? 45 : 28;
   if (s.cel === "Awans") return poz <= promo ? 85 : poz <= promo + 2 ? 60 : poz <= n / 2 ? 45 : 28;
   if (s.cel === "Górna połowa tabeli") return poz <= n / 2 ? 75 : poz <= n / 2 + 2 ? 52 : poz <= nadSpadkiem ? 40 : 25;
   // Utrzymanie
@@ -2052,6 +2058,39 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 export function nowySezon(s: StanGry) {
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
 }
+/** R001: program PZPN „Młodzieżowiec 2.0” (uchwała Zarządu PZPN nr V/65 z 19.05.2025, od 2025/26; zastąpił Pro Junior
+ *  System). Punkty za minuty zawodników programu (rocznik młodzieżowca, obywatel polski): minuta = 1 pkt, wychowanek ×2
+ *  (+0,1 za każdy rok szkolenia w klubie ponad 3, maks. ×2,5). Pula min. 28 mln zł/sezon: Ekstraklasa 10 mln zł
+ *  (4 mln PZPN + 6 mln Ekstraklasa SA), reszta (18 mln) dla klubów Betclic 1. i 2. Ligi — dzielona proporcjonalnie do
+ *  punktów; spadkowicz dostaje 50% należnej kwoty. Gra liczy minuty jako 90 × występy w lidze (bez minut w kadrze, PP i
+ *  pucharach europejskich, za które program też daje punkty). Bez kar za niewypełnienie (w Ekstraklasie brak nakazu). */
+function mlodziezowiec20(s: StanGry) {
+  const pule: { ligi: number[]; kwota: number }[] = [{ ligi: [0], kwota: 10_000_000 }, { ligi: [1, 2], kwota: 18_000_000 }];
+  for (const pula of pule) {
+    const pkt = new Map<string, number>(); const zLigi = new Map<string, number>(); let suma = 0;
+    for (const li of pula.ligi) for (const kid of s.ligi[li]?.kluby ?? []) {
+      const k = s.kluby[kid]; if (!k || k.rezerwaDla) continue;
+      let p = 0;
+      for (const id of k.zawodnicy) {
+        const z = s.zawodnicy[id]; if (!z || !z.mecze || !jestMlodziezowcem(z) || (z.kraj && z.kraj !== "Polska")) continue;
+        let mn = 1;
+        if (z.wychowanek === k.nazwa) {
+          const lata = (z.kariera ?? []).filter((w) => w.klub === k.nazwa).reduce((a, w) => a + ((w.do ?? s.sezon) - w.od + 1), 0);
+          mn = Math.min(2.5, 2 + 0.1 * Math.max(0, lata - 3));
+        }
+        p += z.mecze * 90 * mn;
+      }
+      if (p > 0) { pkt.set(kid, p); zLigi.set(kid, li); suma += p; }
+    }
+    if (!suma) continue;
+    for (const [kid, p] of pkt) {
+      const k = s.kluby[kid]; const spadl = k.poziom > (zLigi.get(kid) ?? 0) + 1; // poziom po awansach/spadkach > poziom ligi, w której zbierał punkty
+      const kw = Math.round(pula.kwota * (p / suma) * (spadl ? 0.5 : 1) / 100) * 100;
+      k.kasa += kw;
+      if (kid === s.mojKlub) wiadomosc(s, `⚽ Młodzieżowiec 2.0 (PZPN): ${Math.round(p).toLocaleString("pl")} pkt za minuty młodzieżowców (${Math.round(100 * p / suma)}% puli ${zl(pula.kwota)}) — klub otrzymuje ${zl(kw)}${spadl ? " (spadkowicz: 50%)" : ""}.`);
+    }
+  }
+}
 function nowySezonWlasciwy(s: StanGry) {
   wprowadzoneTeraz = new Set();
   skautingNowySezon(s);
@@ -2351,7 +2390,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const n = liczbaD;
     const awans = nowyPoziom < mojPoziom, spadek = nowyPoziom > mojPoziom;
     let stan: "przekroczony" | "spelniony" | "niespelniony";
-    if (s.cel === CEL_PUCHARY) stan = mojeMiejsce === 1 ? "przekroczony" : mojeMiejsce <= 3 ? "spelniony" : "niespelniony";
+    if (s.cel === CEL_PUCHARY) stan = mojeMiejsce <= 2 ? "przekroczony" : mojeMiejsce <= 4 ? "spelniony" : "niespelniony"; // 1.–2. LM, 3.–4. LK (lista dostępu 2026/27)
     else if (s.cel === "Awans") stan = mojeMiejsce === 1 ? "przekroczony" : awans ? "spelniony" : "niespelniony";
     else if (s.cel === "Górna połowa tabeli") stan = mojeMiejsce <= 3 ? "przekroczony" : mojeMiejsce <= Math.ceil(n / 2) ? "spelniony" : "niespelniony";
     else stan = spadek ? "niespelniony" : mojeMiejsce <= Math.ceil(n / 2) ? "przekroczony" : "spelniony"; // Utrzymanie
@@ -2490,7 +2529,7 @@ function nowySezonWlasciwy(s: StanGry) {
   else if (wynik === "spadek") {
     const beniaminek = s.historia.length >= 2 && s.historia[s.historia.length - 2].wynik === "awans";
     start = beniaminek ? 48 : 34; // spadek beniaminka wybaczalny
-  } else if (s.cel === CEL_PUCHARY) start = mojeMiejsce <= 3 ? 70 : mojeMiejsce <= 5 ? 52 : 40;
+  } else if (s.cel === CEL_PUCHARY) start = mojeMiejsce <= 4 ? 70 : mojeMiejsce <= 6 ? 52 : 40;
   else if (s.cel === "Awans") start = mojeMiejsce <= 5 ? 52 : 40; // nie awansował mimo celu
   else start = 58; // utrzymanie/górna połowa osiągnięte
   zarzadPrzedOcena = s.zarzad; // ocena końcowa: fatalny sezon (zaufanie bliskie zera) = zwolnienie mimo nowego „otwarcia"
@@ -2551,7 +2590,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const mk = s.kluby[s.mojKlub];
     const w = ustalWlasciciela(s, mk);
     const baza = NAGRODA_LIGA[Math.max(0, nowyPoziom - 1)] || 50000;
-    const spelniony = wynik === "mistrz" || wynik === "awans" || (s.cel === CEL_PUCHARY ? mojeMiejsce <= 3 : s.cel !== "Awans" && wynik !== "spadek");
+    const spelniony = wynik === "mistrz" || wynik === "awans" || (s.cel === CEL_PUCHARY ? mojeMiejsce <= 4 : s.cel !== "Awans" && wynik !== "spadek");
     const tys = (x: number) => Math.round(x / 1000) * 1000;
     if (w === "samorzad") {
       const dot = tys(baza * (nowyPoziom >= 6 ? 0.22 : 0.12));
@@ -2603,6 +2642,7 @@ function nowySezonWlasciwy(s: StanGry) {
     }
   }
 
+  mlodziezowiec20(s); // R001: Młodzieżowiec 2.0 — podział puli wg punktów (przed wyzerowaniem statystyk i starzeniem)
   const chronieni = chronieniZawodnicy(s); // SIL-087
   rozliczPremieKontraktowe(s); // SIL-034: premie za ostatnią kolejkę sezonu, zanim statystyki się wyzerują
   // starzenie, rozwój, emerytury
@@ -2730,13 +2770,6 @@ function nowySezonWlasciwy(s: StanGry) {
     if (koniec.size) { s.wolni = s.wolni.filter((x) => !koniec.has(x)); if (s.testRynek) s.testRynek = s.testRynek.filter((x) => !koniec.has(x)); for (const id of koniec) delete s.zawodnicy[id]; } }
   juniorzyNowySezon(s);   // juniorzy U-21 starzeją się; absolwenci awansują albo odchodzą
   for (const k of Object.values(s.kluby)) k.seria = 0; // nowy sezon — passa od zera
-  // Młodzieżowiec 2.0 (uchwała PZPN z 19.05.2025): nagrody za minuty młodzieżowców zamiast nakazu w Ekstraklasie.
-  { const mk = s.kluby[s.mojKlub]; const wyst = s.mlodziezoweWystepy ?? 0;
-    if (mk && mk.poziom <= 2 && wyst > 0) {
-      const bonus = Math.round(wyst * (mk.poziom === 1 ? 40000 : 12000) / 1000) * 1000;
-      mk.kasa += bonus;
-      wiadomosc(s, `⚽ Młodzieżowiec 2.0 (PZPN): za ogrywanie młodzieżowców (U-21) w ${wyst} kolejkach klub dostał ${zl(bonus)} premii.`);
-    } }
   s.mlodziezoweWystepy = 0; // licznik młodzieżowca od nowa
   s.miesiacSnapshot = {};    // Zawodnik Miesiąca liczony od nowa
   s.celPodniesiony = false;  // dynamiczny cel znów możliwy

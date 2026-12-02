@@ -1,11 +1,13 @@
-import { Image, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Image, Platform, View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import type { TwarzCechy } from "../engine/types";
 import { hashNazwy } from "./barwy";
 import { web } from "./styl";
 import { PORTRETY, PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
-import { ZDJECIA } from "./zasoby/zdjecia";
-const normN = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[\s-]/g, "");
+import { portret3d, portret3dZPamieci, webglDostepny, type OsobaTwarzy } from "./three/twarz3d";
+import { dnaOsoby, type RolaOsoby } from "../engine/dna";
+export { dnaOsoby } from "../engine/dna";
 
 // Generowany awatar — realistyczny portret wektorowy (światłocień, rysy zależne od wieku, fryzury, zarost).
 // Oryginalny, deterministyczny z nazwiska: ta sama osoba zawsze wygląda tak samo. NIE jest zdjęciem realnej osoby.
@@ -46,14 +48,34 @@ const mix = (a: string, b: string, t: number) => {
   return `#${c.join("")}`;
 };
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor }: {
+// Portret 3D (twarz3d.ts): na webie z WebGL — generowana głowa 3D unikalna dla DNA osoby; najpierw pokazujemy portret z puli,
+// po wyrenderowaniu (kolejka w tle, pamięć RAM + IndexedDB) podmieniamy go. Bez WebGL zostaje pula portretów z Blendera.
+const portrety3d = Platform.OS === "web";
+function usePortret3d(o: OsobaTwarzy | null): string | null {
+  const [obraz, setObraz] = useState<string | null>(() => (o ? portret3dZPamieci(o) : null));
+  const klucz = o ? `${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}` : "";
+  useEffect(() => {
+    if (!o) { setObraz(null); return; }
+    const z = portret3dZPamieci(o); setObraz(z);
+    if (z) return;
+    let zyje = true;
+    portret3d(o).then((u) => { if (zyje && u) setObraz(u); }).catch(() => undefined);
+    return () => { zyje = false; };
+  }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
+  return obraz;
+}
+
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj }: {
   seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: "jednolity" | "pasy" | "rekaw";
+  /** DNA wyglądu (engine/dna.ts) — klucz unikalności twarzy; brak → z napisu seed */
+  dna?: number; rola?: RolaOsoby; /** −1..1 — mina na portrecie */ nastroj?: number;
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
+  const uzyj3d = portrety3d && !zdjecie && !cechy?.wektor && webglDostepny();
+  const obraz3d = usePortret3d(uzyj3d ? { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined } : null);
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
-  // prawdziwe zdjęcie na wolnej licencji (Commons/Openverse) — gdy gracz nie wgrał własnego
-  if (!zdjecie && seed && !cechy?.wektor) zdjecie = ZDJECIA[normN(seed)];
+  // (prawdziwe zdjęcia z puli ZDJECIA wyłączone — wszystkie twarze są generowane; zostaje tylko zdjęcie wgrane przez gracza)
   if (zdjecie) return <Image source={{ uri: zdjecie }} style={{ ...ramka }} resizeMode="cover" />;
 
   const h = hashNazwy(seed || "?");
@@ -113,8 +135,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
           <Defs><RadialGradient id={`${id}tl`} cx="35%" cy="25%" r="85%"><Stop offset="0" stopColor="#3b5d7c" /><Stop offset="1" stopColor="#172736" /></RadialGradient></Defs>
           <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}tl)`} />
         </Svg>
-        {/* unikalność: każda osoba ma własne odbicie, proporcje twarzy, odcień skóry i kontrast (z nazwiska) */}
-        {(() => { const v = (n: number, z: number) => ((h >>> n) % 1000) / 1000 * z; const sx = 0.93 + v(2, 0.14), sy = 0.95 + v(9, 0.1), lustro = (h >>> 4) % 2 === 1;
+        {obraz3d ? <Image source={{ uri: obraz3d }} style={{ position: "absolute", left: 0, top: 0, width: R, height: R }} resizeMode="cover" /> : (() => { const v = (n: number, z: number) => ((h >>> n) % 1000) / 1000 * z; const sx = 0.93 + v(2, 0.14), sy = 0.95 + v(9, 0.1), lustro = (h >>> 4) % 2 === 1;
           const filtr = `brightness(${(0.96 + v(21, 0.08)).toFixed(2)}) contrast(${(1.0 + v(5, 0.06)).toFixed(2)})`;
           return <Image source={{ uri: portret }} style={[{ position: "absolute", left: R * 0.08, top: R * 0.06 + (1 - sy) * R * 0.4, width: R * 0.84, height: R * 0.84, transform: [{ scaleX: lustro ? -sx : sx }, { scaleY: sy }] }, web({ filter: filtr })]} resizeMode="cover" />; })()}
         <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: "absolute" }}>
@@ -190,8 +211,14 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
 
 import type { StanGry, Zawodnik } from "../engine/types";
 import { strojPortretu } from "./strojeDane";
+/** Nastrój na portrecie: morale (0–100) i forma (−5..+5) → −1..1. */
+export function nastrojZawodnika(z: Zawodnik): number {
+  const m = Number.isFinite(z.morale) ? (z.morale - 50) / 50 : 0, f = Number.isFinite(z.forma) ? z.forma / 5 : 0;
+  return Math.max(-1, Math.min(1, m * 0.7 + f * 0.3));
+}
 /** Portret zawodnika w aktualnym stroju klubu (bramkarz — bramkarskim; bez klubu — treningowym). */
 export function TwarzZawodnika({ s, z, rozmiar }: { s: StanGry; z: Zawodnik; rozmiar?: number }) {
   const k = strojPortretu(s, z);
-  return <Twarz seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={k.baza} dodatek={k.dodatek} wzor={k.wzor} />;
+  return <Twarz seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={k.baza} dodatek={k.dodatek} wzor={k.wzor}
+    dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={nastrojZawodnika(z)} />;
 }

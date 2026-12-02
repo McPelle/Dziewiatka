@@ -19,8 +19,26 @@ export function dateKolejki(sezon: number, liczbaKolejek: number, kolejka: numbe
   const half = Math.ceil(liczbaKolejek / 2);
   const rJ = rokJesieni(sezon), rW = rJ + 1;
   const [mJ, dJ] = kal?.startJesien ?? [8, 2], [mW, dW] = kal?.startWiosna ?? [3, 1];
-  if (kolejka < half) { const d = new Date(rJ, mJ - 1, dJ); d.setDate(d.getDate() + kolejka * 7); return d; }
-  const d = new Date(rW, mW - 1, dW); d.setDate(d.getDate() + (kolejka - half) * 7); return d;
+  const jesien = kolejka < half;
+  const d = jesien ? new Date(rJ, mJ - 1, dJ) : new Date(rW, mW - 1, dW);
+  const ile = jesien ? kolejka : kolejka - half;
+  if (!kal?.przerwyFifa) { d.setDate(d.getDate() + ile * 7); return d; }
+  // R044: przerwy reprezentacyjne — weekend w oknie FIFA jest wolny od ligi, kolejne kolejki przesuwają się o tydzień
+  const okna = oknaFifa(rJ);
+  const wOknie = (x: Date) => okna.some(([a, b]) => x >= a && x <= b);
+  while (wOknie(d)) d.setDate(d.getDate() + 7);
+  for (let i = 0; i < ile; i++) { d.setDate(d.getDate() + 7); while (wOknie(d)) d.setDate(d.getDate() + 7); }
+  return d;
+}
+/** Okna FIFA dla reprezentacji (mężczyźni) w sezonie zaczynającym się w roku `rJ` — kalendarz FIFA 2026–2030:
+ *  koniec września/początek października 16 dni (od poniedziałku 20–26 IX; 2026: 21.09–6.10), listopad 9 dni
+ *  (od poniedziałku 8–14 XI; 2026: 9–17.11) i marzec 9 dni (od poniedziałku 22–28 III; 2027: 22–30.03). */
+export function oknaFifa(rJ: number): [Date, Date][] {
+  const odPon = (r: number, m: number, d0: number, dni: number): [Date, Date] => {
+    const a = new Date(r, m - 1, d0); while (a.getDay() !== 1) a.setDate(a.getDate() + 1);
+    const b = new Date(a); b.setDate(b.getDate() + dni - 1); b.setHours(23, 59); return [a, b];
+  };
+  return [odPon(rJ, 9, 20, 16), odPon(rJ, 11, 8, 9), odPon(rJ + 1, 3, 22, 9)];
 }
 
 /** Data (tekst) danej kolejki wg rytmu jesień/wiosna. */
@@ -101,7 +119,7 @@ export function koniecPrzerwyZimowej(s: StanGry, liczbaKolejek: number): boolean
 // ——— Kalendarz szczebli: start rund i okresy przygotowawcze (lato / zima) ———
 // Wartości wg typowych terminarzy PZPN/ZPN (Ekstraklasa startuje pod koniec lipca, klasy A/B pod koniec sierpnia;
 // runda wiosenna: Ekstraklasa koniec stycznia/luty, niższe ligi marzec–kwiecień). Urlop i przygotowania liczone w dniach.
-export interface KalSzczebla { startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number }
+export interface KalSzczebla { startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number; /** liga pauzuje w oknach FIFA (Ekstraklasa) */ przerwyFifa?: boolean }
 // Realne terminarze 2026/27 (PZPN B1L/B2L/B3L, ekstraklasa.org, ramowe terminarze K-PZPN i ZZPN; MZPN i Pomorski ZPN —
 // wiosna wg 2025/26). Urlop + przygotowania = przerwa między ostatnią a pierwszą kolejką danej rundy.
 const KAL: { re: RegExp; k: KalSzczebla }[] = [
@@ -129,7 +147,7 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   // (wiosna 2027 jeszcze nieopublikowana — przyjęty typowy rytm szczebla).
   { re: /iv liga podlaska|okręgowa — podlaska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 26, urlopZima: 60, przygLato: 30, przygZima: 52 } },
   { re: /klasa a — podlaska/i, k: { startJesien: [8, 29], startWiosna: [3, 21], urlopLato: 50, urlopZima: 76, przygLato: 28, przygZima: 43 } },
-  { re: /ekstraklasa/i, k: { startJesien: [7, 25], startWiosna: [1, 30], urlopLato: 27, urlopZima: 21, przygLato: 37, przygZima: 28 } },
+  { re: /ekstraklasa/i, k: { startJesien: [7, 25], startWiosna: [1, 23], urlopLato: 27, urlopZima: 20, przygLato: 37, przygZima: 28, przerwyFifa: true } }, // R043/R044: start 24–25.07.2026, przerwy FIFA, ostatnia kolejka 22.05.2027 (terminarz ESA 2026/27)
   { re: /\b1\.? liga|\bi liga/i, k: { startJesien: [7, 25], startWiosna: [2, 6], urlopLato: 24, urlopZima: 21, przygLato: 33, przygZima: 35 } },
   { re: /\b2\.? liga|\bii liga/i, k: { startJesien: [7, 25], startWiosna: [2, 20], urlopLato: 24, urlopZima: 28, przygLato: 33, przygZima: 49 } },
   { re: /\b3\.? liga|\biii liga/i, k: { startJesien: [8, 1], startWiosna: [2, 27], urlopLato: 28, urlopZima: 35, przygLato: 36, przygZima: 56 } },

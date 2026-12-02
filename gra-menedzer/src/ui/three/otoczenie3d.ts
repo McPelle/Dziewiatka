@@ -7,6 +7,8 @@ import { dom, geoImpostora, kafleGatunku, materialDrzewa, WYS_DRZEWA, type TypDo
 import type { Klub, StanGry } from "../../engine/types";
 import type { KsztaltStadionu } from "../../data/ksztaltyStadionow";
 import { Geo, kolor } from "./trybuny3d";
+import { otoczenieKlubu } from "./otoczenieDane";
+import { zbudujOtoczenieOsm, type StrefaStadionu } from "./otoczenieOsm3d";
 
 export type TypOtoczenia = "metropolia" | "miasto" | "wies";
 
@@ -87,8 +89,20 @@ function geoDrzewa(iglaste: boolean): THREE.BufferGeometry {
   return g.zbuduj();
 }
 
+/** Otoczenie klubu: PRAWDZIWE z OpenStreetMap (dane z pipeline'u scripts/stadiony → src/data/otoczenieOsm.ts), a gdy klub
+ *  danych nie ma — proceduralne, deterministycznie unikalne (ziarno z nazwy klubu + cechy regionu). `osm` = użyto danych OSM. */
+export function zbudujOtoczenieKlubu(klub: Klub, typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita: number, strefa: StrefaStadionu): { grupa: THREE.Group; osm: boolean } {
+  const d = otoczenieKlubu(klub.nazwa);
+  if (d) {
+    let h = 2166136261; for (let i = 0; i < klub.nazwa.length; i++) h = Math.imul(h ^ klub.nazwa.charCodeAt(i), 16777619);
+    return { grupa: zbudujOtoczenieOsm(d, strefa, { noc: o.noc, snieg: o.snieg, lekka: o.lekka, wies: typ === "wies" }, h >>> 0), osm: true };
+  }
+  return { grupa: zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub), osm: false };
+}
+
 /** Buduje otoczenie wokół stadionu. R0 — promień wolny od zabudowy (stadion + plac). */
-export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita = 0): THREE.Group {
+export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita = 0, klub?: Klub): THREE.Group {
+  void klub;
   const grupa = new THREE.Group(); grupa.name = "otoczenie";
   const C = 28, RMAX = o.lekka ? Math.min(300, R0 + 150) : 300;
   const snieg = o.snieg;

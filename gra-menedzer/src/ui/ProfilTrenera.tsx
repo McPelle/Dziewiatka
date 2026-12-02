@@ -5,13 +5,14 @@ import type { StanGry } from "../engine/types";
 import { doszkalanie, imieNazwisko, stanLicencji, uprawnieniaLicencji, zmienDaneTrenera } from "../engine/trenerProfil";
 import { KURSY, nastepnaLicencja, punktyDorobku, zapiszNaKurs } from "../engine/licencje";
 import { K, st } from "./styl";
+import { Twarz } from "./Twarz";
 import { zl } from "./format";
 
 const Pole = ({ et, v, set, ph }: { et: string; v: string; set: (x: string) => void; ph?: string }) => (
   <View style={{ marginTop: 8 }}>
     <Text style={st.maly}>{et}</Text>
     <TextInput value={v} onChangeText={set} placeholder={ph} placeholderTextColor={K.szary}
-      style={{ color: K.tekst, borderWidth: 1, borderColor: K.linia, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, marginTop: 3, fontSize: 16 }} />
+      style={[st.input, { minWidth: 0, paddingVertical: 10, marginTop: 4 }]} />
   </View>
 );
 
@@ -29,7 +30,19 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <Text style={st.tytul}>🪪 Profil trenera</Text>
+            {/* nagłówek jak karta menedżera: twarz, nazwisko, licencja, klub */}
+            <View style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 0, gap: 12, borderColor: "rgba(255,206,71,0.45)" }]}>
+              <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={60} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase" }]}>🪪 Profil trenera</Text>
+                <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{imie} {nazwisko}</Text>
+                <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
+                  <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: "rgba(255,206,71,0.16)", borderWidth: 1, borderColor: K.akcent }}><Text style={{ color: K.akcent, fontSize: 11.5, fontWeight: "900" }}>UEFA {s.trenerLicencja ?? "C"}</Text></View>
+                  <Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]} numberOfLines={1}>{s.kluby[s.mojKlub]?.nazwa}</Text>
+                </View>
+              </View>
+            </View>
+            <Text style={[st.naglowek, { marginTop: 14 }]}>Dane osobowe</Text>
             <Text style={st.maly}>Twoje dane w karierze — widoczne w protokołach meczowych, konferencjach i kronice klubu.</Text>
             <Pole et="Imię" v={imie} set={setImie} />
             <Pole et="Nazwisko (może być dwuczłonowe)" v={nazwisko} set={setNazwisko} />

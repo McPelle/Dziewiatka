@@ -6,6 +6,7 @@ import { DOMY_GLB, DRZEWA_ATLAS, DRZEWA_GATUNKI } from "./zasoby/otoczenie";
 import { OBIEKTY_GLB } from "./zasoby/obiekty";
 import { TROFEA_GLB } from "./zasoby/trofea";
 import { MEDALE_GLB } from "./zasoby/medale";
+import { DETALE_GLB } from "./zasoby/detale";
 
 export type TypDomu = "kostka" | "dwuspad" | "blok" | "stodola" | "pawilon" | "kamienica";
 let domy: Partial<Record<TypDomu, { geo: THREE.BufferGeometry; mat: THREE.Material; rozm: THREE.Vector3 }>> | null = null;
@@ -37,6 +38,10 @@ export function ladujZasobyOtoczenia(): Promise<void> {
           const b3 = atob(TROFEA_GLB); const u3 = new Uint8Array(b3.length); for (let i = 0; i < b3.length; i++) u3[i] = b3.charCodeAt(i);
           new GLTFLoader().parse(u3.buffer, "", (o3) => { for (const ch of [...o3.scene.children]) { ch.position.set(0, 0, 0); trofea[ch.name.toLowerCase()] = ch; } }, () => undefined);
         } catch { /* zostają proste puchary */ }
+        try { // detale stadionów i otoczenia (kontener, wiata, budka spikera, bufet, tablice, zegar, wieże, auto, latarnia…)
+          const b5 = atob(DETALE_GLB); const u5 = new Uint8Array(b5.length); for (let i = 0; i < b5.length; i++) u5[i] = b5.charCodeAt(i);
+          new GLTFLoader().parse(u5.buffer, "", (o5) => { o5.scene.updateMatrixWorld(true); for (const ch of [...o5.scene.children]) { ch.position.set(0, 0, 0); ch.updateMatrixWorld(true); detale[ch.name.toLowerCase()] = ch; } }, () => undefined);
+        } catch { /* bez detali */ }
         try { // medale
           const b4 = atob(MEDALE_GLB); const u4 = new Uint8Array(b4.length); for (let i = 0; i < b4.length; i++) u4[i] = b4.charCodeAt(i);
           new GLTFLoader().parse(u4.buffer, "", (o4) => { for (const ch of [...o4.scene.children]) { ch.position.set(0, 0, 0); trofea[ch.name.toLowerCase()] = ch; } }, () => undefined);
@@ -51,6 +56,28 @@ if (typeof window !== "undefined") setTimeout(() => { void ladujZasobyOtoczenia(
 export const dom = (t: TypDomu) => domy?.[t] ?? null;
 const obiekty: Record<string, THREE.Object3D> = {};
 const trofea: Record<string, THREE.Object3D> = {};
+const detale: Record<string, THREE.Object3D> = {};
+export type Detal = "kontener" | "wiata" | "budka" | "bufet" | "grill" | "tablica_reczna" | "tablica_led" | "zegar" | "wieza_kosciola" | "wieza_remizy" | "auto" | "latarnia" | "kapliczka" | "wieza_cisnien" | "lawka_park";
+/** Części detalu z Blendera (geometria + materiał na każdą część) — do instancjonowania; null, gdy jeszcze niewczytany. */
+export function czesciDetalu(n: Detal): { geo: THREE.BufferGeometry; mat: THREE.Material }[] | null {
+  const o = detale[n]; if (!o) return null;
+  const wynik: { geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];
+  o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { const g = m.geometry.clone(); g.applyMatrix4(m.matrixWorld); wynik.push({ geo: g, mat: m.material as THREE.Material }); } });
+  return wynik;
+}
+/** Wszystkie instancje detalu jedną grupą InstancedMesh (po jednej na materiał). Materiały „kolor”/„lakier” barwione kolorem instancji. */
+export function instancjeDetalu(n: Detal, macierze: THREE.Matrix4[], kolory?: THREE.Color[], cien = true): THREE.Group | null {
+  const cz = czesciDetalu(n); if (!cz || !macierze.length) return null;
+  const g = new THREE.Group(); g.name = "detal_" + n;
+  for (const { geo, mat } of cz) {
+    const barw = !!kolory && (mat.name === "kolor" || mat.name === "lakier");
+    const im = new THREE.InstancedMesh(geo, barw ? (mat as THREE.MeshStandardMaterial).clone() : mat, macierze.length);
+    macierze.forEach((m, i) => { im.setMatrixAt(i, m); if (barw) im.setColorAt(i, kolory![i % kolory!.length]); });
+    if (barw) ((im.material as THREE.MeshStandardMaterial).color.set(0xffffff));
+    im.castShadow = cien; im.receiveShadow = cien; im.computeBoundingSphere(); g.add(im);
+  }
+  return g;
+}
 export type Trofeum = string; // ekstraklasa, liga1, liga1_awans, liga2, liga3, pp, superpuchar, zpn, wegiel, pp_<województwo>
 /** Trofeum z Blendera (wysokość ok. 0,55–0,7 m, podstawa w y=0) albo null, gdy jeszcze niewczytane. */
 /** Medal z Blendera; wstążka barwiona kolorem (np. barwy rozgrywek). */

@@ -7,7 +7,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 // rejestracja w Extranecie PZPN → zawodnik w klubie. Dodatkowo: ekwiwalent za wyszkolenie (U-23), umowa wstępna
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { cenaWywolawcza, latDoKonca, prowizjaAgenta, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
+import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, prowizjaAgenta, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
 import { koniecUmowy, wartosc } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
@@ -161,10 +161,9 @@ export function ekwiwalentZaWyszkolenie(s: StanGry, z: Zawodnik): { kwota: numbe
   const ostatni = [...(z.kariera ?? [])].reverse().find((w) => w.klub && w.klub !== s.kluby[s.mojKlub].nazwa);
   if (!ostatni) return { kwota: 0 };
   const poz = s.kluby[s.mojKlub].poziom;
-  const typ = typLigi(s.ligi[poz - 1]?.nazwa ?? "");
-  if (typ === "A" || typ === "B" || typ === "C") return { kwota: 0 }; // klasy A–C: bez ekwiwalentu (tylko od klasy okręgowej w górę)
-  const baza = [60000, 30000, 15000, 8000, 4000, 2000, 1000, 1000, 1000][Math.min(8, poz - 1)];
-  return { kwota: Math.round(baza * (z.wiek <= 19 ? 1.3 : 1) / 100) * 100, klub: ostatni.klub };
+  // R006: ten sam wzór co wszędzie (uchwała PZPN V/88: E = L × W × M; klasy A–C — M = 0)
+  const kwota = ekwiwalentPZPN(z.wiek, poz, s.ligi[poz - 1]?.nazwa ?? "");
+  return kwota > 0 ? { kwota, klub: ostatni.klub } : { kwota: 0 };
 }
 
 /** Codzienne przetwarzanie negocjacji (wołane z kalendarza). */

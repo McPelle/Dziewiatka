@@ -131,7 +131,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       <View style={[st.karta, { marginTop: 8 }]}>
         <Pressable style={[st.wiersz, { alignItems: "center" }]} onPress={() => setKariera(true)}>
-          <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
+          <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} jersey="#2b2f45"  rola="trener" dna={s.trenerDna} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={[st.tekst, { fontWeight: "800", fontSize: 17 }]} numberOfLines={1}>{s.trener}</Text>
             {s.trenerLicencja ? <Text style={{ color: K.akcent, fontWeight: "700", marginTop: 1 }}>🎓 Licencja UEFA {s.trenerLicencja}</Text> : null}

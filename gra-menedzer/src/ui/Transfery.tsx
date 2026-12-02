@@ -15,6 +15,8 @@ import { KAT_POZ, SKROT_POZ, ETYKIETA_POZ } from "../data/pozycje";
 import type { OfertaTransferu } from "../engine/sezon";
 import type { Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../engine/types";
 import { K, KOLOR_POZ, st, web } from "./styl";
+import { OcenaOVR, PlakietkaPoz } from "./komponenty";
+import { Herb } from "./Herb";
 import { dzwiekUI } from "./muzyka";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
@@ -323,14 +325,16 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
     <View style={[st.karta, { marginTop: 6, paddingVertical: 10 }]}>
       {/* dane zawodnika — cały blok otwiera profil; akcje pod spodem na całą szerokość */}
       <Pressable onPress={onProfil} disabled={!onProfil} style={st.wiersz}>
-        <View style={{ width: 44 }}>
-          <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "900", ...web({ textShadow: `0 0 8px ${KOLOR_POZ[z.poz]}88, 0 1px 0 #000` }) }}>{z.poz}</Text>
-          {z.pozS && <Text style={{ color: K.szary, fontSize: 10.5, fontWeight: "700" }}>{SKROT_POZ[z.pozS]}</Text>}
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={st.tekst}>{z.imie} {z.nazwisko} <Text style={st.maly}>({z.wiek} l.)</Text>{onProfil ? <Text style={[st.maly, { color: K.niebieski }]}>  ⓘ</Text> : null}</Text>
-          <Text style={st.maly}>
-            {parent ? parent.nazwa : "wolny zawodnik"} · {wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")} · pensja {zl(z.pensja)}/kol.
+        <View style={{ marginRight: 10 }}><TwarzZawodnika s={s} z={z} rozmiar={44} /></View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={1}>{z.imie} {z.nazwisko}{onProfil ? <Text style={[st.maly, { color: K.niebieski }]}>  ⓘ</Text> : null}</Text>
+          <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
+            <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
+            {parent ? <Herb klub={parent} rozmiar={14} /> : null}
+            <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l. · {parent ? parent.nazwa : "wolny zawodnik"}</Text>
+          </View>
+          <Text style={[st.maly, { marginTop: 3 }]} numberOfLines={1}>
+            <Text style={{ color: cena ? K.akcent : K.zielony, fontWeight: "800" }}>{wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")}</Text> · pensja {zl(z.pensja)}/kol.
           </Text>
           <Text style={[st.maly, { fontSize: 11.5 }]}>
             {wyp
@@ -339,9 +343,8 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
           </Text>
           {poBilans < 0 && <Text style={[st.maly, { color: K.czerwony }]}>Po {wyp ? "wypożyczeniu" : "transferze"} bilans kolejki: {zl(poBilans)}</Text>}
         </View>
-        <View style={{ alignItems: "center", marginLeft: 8 }}>
-          <Text style={{ color: K.tekst, fontSize: 18, fontWeight: "800" }}>{Math.floor(z.umiej)}</Text>
-          <Text style={[st.maly, { fontSize: 11 }]}>pot. {Math.floor(z.potencjal)}</Text>
+        <View style={{ marginLeft: 8 }}>
+          <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
         </View>
       </Pressable>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
@@ -382,18 +385,18 @@ function WierszSprzedazy({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: 
   return (
     <View style={[st.karta, { marginTop: 6, paddingVertical: 10 }]}>
       <View style={st.wiersz}>
-        <View style={{ width: 44 }}>
-          <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.poz}</Text>
-          {z.pozS && <Text style={{ color: K.szary, fontSize: 10, fontWeight: "700" }}>{SKROT_POZ[z.pozS]}</Text>}
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={st.tekst}>{z.imie} {z.nazwisko} <Text style={st.maly}>({z.wiek} l.)</Text></Text>
-          <Text style={st.maly}>{NAZWA_KONTRAKTU[z.kontraktTyp]} · do {dataKontraktu(z.kontraktDo)} · wartość ~{zl(wartosc(z))}</Text>
+        <View style={{ marginRight: 10 }}><TwarzZawodnika s={s} z={z} rozmiar={44} /></View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
+          <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
+            <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
+            <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l. · wartość ~{zl(wartosc(z))}</Text>
+          </View>
+          <Text style={[st.maly, { marginTop: 2 }]} numberOfLines={1}>{NAZWA_KONTRAKTU[z.kontraktTyp]} · do {dataKontraktu(z.kontraktDo)}</Text>
           {(z.wystawiony ?? 0) > 0 && <Text style={[st.maly, { color: K.akcent, fontWeight: "700" }]}>🏷 Na sprzedaż: {zl(z.wystawiony!)}</Text>}
         </View>
-        <View style={{ alignItems: "center", marginLeft: 8 }}>
-          <Text style={{ color: K.tekst, fontSize: 18, fontWeight: "800" }}>{Math.floor(z.umiej)}</Text>
-          <Text style={[st.maly, { fontSize: 11 }]}>pot. {Math.floor(z.potencjal)}</Text>
+        <View style={{ marginLeft: 8 }}>
+          <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
         </View>
       </View>
       {amator && <Text style={[st.maly, { marginTop: 6, color: K.szary }]}>Umowa amatorska — zamiast kwoty transferowej klub dostaje symboliczną opłatę / ekwiwalent za wyszkolenie (uchwała PZPN) za zgodę na zmianę barw.</Text>}

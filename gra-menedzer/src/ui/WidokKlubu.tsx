@@ -30,7 +30,7 @@ import { EdytorKlubu } from "./EdytorKlubu";
 import { Herb } from "./Herb";
 import { przydomek } from "../data/przydomki";
 import { stazTrenera, trenerKlubu } from "../data/trenerzy";
-import { Twarz } from "./Twarz";
+import { Twarz, dnaOsoby } from "./Twarz";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
 import { kulturaTrybun } from "../engine/flagi";
@@ -116,7 +116,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 14 }}>
                 <Text style={st.naglowek}>👔 Trener</Text>
                 <View style={[st.wiersz, { gap: 12, marginTop: 4 }]}>
-                  <Twarz seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} jersey="#2a2f3a" />
+                  <Twarz seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} jersey="#2a2f3a" rola="trener" dna={moj ? (s.trenerDna ?? dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "Trener")) : dnaOsoby("trener", `${klub.id}:${trenerKlubu(klub)}`)} />
                   <View style={{ flex: 1 }}>
                     <Text style={[st.tekst, { fontSize: 15, fontWeight: "700" }]}>{moj ? `${s.trener} (Ty)` : trenerKlubu(klub)}</Text>
                     <Text style={st.maly}>
@@ -161,7 +161,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     if (!p) return null;
                     return (
                       <View key={rola} style={[st.wiersz, { gap: 10, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                        <Twarz seed={`${p.imie} ${p.nazwisko}`} rozmiar={30} jersey="#2a2f3a" />
+                        <Twarz seed={`${p.imie} ${p.nazwisko}`} rozmiar={30} jersey="#2a2f3a" rola="sztab" dna={p.dna ?? dnaOsoby("sztab", `${klub.id}:${p.imie} ${p.nazwisko}`)} />
                         <View style={{ flex: 1 }}>
                           <Text style={[st.tekst, { fontSize: 13 }]}>{p.imie} {p.nazwisko}</Text>
                           <Text style={st.maly}>{NAZWA_ROLI[rola]} · {"★".repeat(p.poziom)}{"☆".repeat(5 - p.poziom)}{p.kontraktDo != null ? ` · do ${p.kontraktDo}` : ""}</Text>

@@ -10,6 +10,7 @@ import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { typLigi } from "./regulyZpn";
 import { IMIONA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
+import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 
 type Pamiec = { dlugTyg?: number; solid?: number; ubezp?: number; godziny?: number; minPlaca?: number };
 const pam = (s: StanGry): Pamiec => ((s as unknown as { _lista2?: Pamiec })._lista2 ??= {});
@@ -369,11 +370,15 @@ export function tydzienListy2f(s: StanGry, r: number, n: number): string[] {
 type Pamiec7 = { kasaStart?: number; sezonStart?: number; polowa?: number; raport?: number };
 const pam7 = (s: StanGry): Pamiec7 => ((s as unknown as { _lista2g?: Pamiec7 })._lista2g ??= {});
 
-/** #191 Okna FIFA (przerwy reprezentacyjne) — po której kolejce sezonu wypada przerwa: wrzesień, październik, listopad, marzec. */
-export function oknoFifa(r: number, n: number): string | null {
-  const pol = Math.ceil(n / 2);
-  const okna: [number, string][] = [[Math.round(pol * 0.35), "wrzesień"], [Math.round(pol * 0.6), "październik"], [Math.round(pol * 0.85), "listopad"], [pol + Math.round(pol * 0.2), "marzec"]];
-  return okna.find(([k]) => k === r)?.[1] ?? null;
+/** #191/R044 Okna FIFA: czy PRZED kolejką `r` (0-based) wypada przerwa reprezentacyjna — wg dat terminarza Ekstraklasy
+ *  (kalendarz FIFA 2026–2030: wrzesień/październik, listopad, marzec). Zwraca nazwę okna albo null. */
+export function oknoFifa(r: number, n: number, sezon = 2026): string | null {
+  if (r <= 0 || r >= n || r === Math.ceil(n / 2)) return null;
+  const kal = kalendarzSzczebla("Ekstraklasa", 1);
+  const a = dateKolejki(sezon, n, r - 1, kal), b = dateKolejki(sezon, n, r, kal);
+  if (b.getTime() - a.getTime() <= 8 * 86400000) return null;
+  const m = b.getMonth();
+  return m === 9 ? "wrzesień/październik" : m === 10 || m === 11 ? "listopad" : m === 2 || m === 3 ? "marzec" : "przerwa reprezentacyjna";
 }
 
 export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
@@ -392,8 +397,8 @@ export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
   };
 
   // #191 Okna FIFA: przerwa reprezentacyjna w ligach centralnych (Ekstraklasa, I liga); niżej gra się normalnie.
-  const okno = oknoFifa(r + 1, n);
-  if (okno && k.poziom <= 2) out.push(`🌍 Przed nami okno FIFA (${okno}) — przerwa reprezentacyjna w ${k.poziom === 1 ? "Ekstraklasie" : "I lidze"}. Powołani zawodnicy jadą na zgrupowania kadr; klub ma obowiązek ich zwolnić.`);
+  const okno = oknoFifa(r + 1, n, s.sezon);
+  if (okno && k.poziom === 1) // R044: przerwa w terminarzu Ekstraklasy (daty kolejek z oknami FIFA) out.push(`🌍 Przed nami okno FIFA (${okno}) — przerwa reprezentacyjna w ${k.poziom === 1 ? "Ekstraklasie" : "I lidze"}. Powołani zawodnicy jadą na zgrupowania kadr; klub ma obowiązek ich zwolnić.`);
 
   // #193 Ocena pracy trenera przez zarząd po rundzie jesiennej.
   if (r === pol - 1 && p.polowa !== s.sezon && w) {

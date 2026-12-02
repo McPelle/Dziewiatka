@@ -101,23 +101,23 @@ const GLSL_SWIATLO = /* glsl */ `
 uniform vec3 uKlucz, uWypel, uKontra, uKontra2;
 vec3 swiatloSkory(vec3 n, vec3 v, vec3 alb, float spec, float rough, float ao, float sss){
   vec3 L[4]; L[0] = normalize(uKlucz); L[1] = normalize(uWypel); L[2] = normalize(uKontra); L[3] = normalize(uKontra2);
-  vec3 K[4]; K[0] = vec3(2.35, 2.12, 1.92); K[1] = vec3(0.42, 0.48, 0.58); K[2] = vec3(0.95, 1.0, 1.12); K[3] = vec3(0.55, 0.58, 0.65);
-  vec3 w = vec3(0.5, 0.24, 0.15) * sss;
+  vec3 K[4]; K[0] = vec3(1.25, 1.1, 0.96); K[1] = vec3(0.12, 0.135, 0.18); K[2] = vec3(0.8, 0.85, 0.95); K[3] = vec3(0.45, 0.48, 0.55);
+  vec3 w = vec3(0.32, 0.12, 0.07) * sss;
   vec3 dif = vec3(0.0), sp = vec3(0.0);
   for (int i = 0; i < 4; i++) {
     float d = dot(n, L[i]);
     vec3 dd = clamp((vec3(d) + w) / (1.0 + w), 0.0, 1.0);
-    dif += dd * dd * K[i] * (i < 2 ? 1.0 : 0.55);
+    dif += dd * K[i] * (i < 2 ? 1.0 : 0.55);
     vec3 hv = normalize(L[i] + v); float nh = max(dot(n, hv), 0.0);
     float e = mix(90.0, 12.0, rough);
     float fr = 0.04 + 0.96 * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
     sp += K[i] * pow(nh, e) * (e + 8.0) / 25.0 * fr * max(d, 0.0) * (i >= 2 ? 1.8 : 1.0);
   }
-  vec3 amb = mix(vec3(0.16, 0.13, 0.12), vec3(0.3, 0.34, 0.4), n.y * 0.5 + 0.5) * ao;
-  float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.18;
-  return alb * (dif * ao + amb) + sp * spec + rim * vec3(0.55, 0.62, 0.75) * ao * spec * 2.0;
+  vec3 amb = mix(vec3(0.1, 0.085, 0.08), vec3(0.2, 0.22, 0.26), n.y * 0.5 + 0.5) * ao;
+  float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.08;
+  return alb * (dif * (0.35 + 0.65 * ao) + amb) + sp * spec + rim * vec3(0.55, 0.62, 0.75) * ao * spec * 2.0;
 }
-vec3 tonuj(vec3 c){ c *= 0.92; c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+vec3 tonuj(vec3 c){ c *= 0.84; c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
 `;
 
 const VS = /* glsl */ `
@@ -156,13 +156,13 @@ void main(){
   vec4 ta = texture2D(tA, vUv), tb = texture2D(tB, vUv);
   // ——— skóra ———
   vec3 det = pow(ta.rgb * 2.0, vec3(2.2));
-  vec3 baza = pow(uSkora, vec3(2.2));
-  float ciem = smoothstep(0.35, 0.08, dot(baza, vec3(0.3, 0.55, 0.15)));
+  vec3 baza = pow(uSkora, vec3(2.2)) * 0.72;
+  float ciem = smoothstep(0.25, 0.06, dot(baza, vec3(0.3, 0.55, 0.15)));
   baza *= mix(vec3(1.0), vec3(0.86, 0.8, 0.72), clamp(uOpal, 0.0, 1.0)) * mix(vec3(1.0), vec3(1.08, 1.1, 1.12), clamp(-uOpal, 0.0, 1.0));
   vec3 alb = baza * mix(det, vec3(dot(det, vec3(0.33))) * vec3(1.02, 0.99, 0.97), ciem * 0.55);
   float wS = smoothstep(26.0, 45.0, uWiek) * (1.0 - smoothstep(50.0, 66.0, uWiek)), wO = smoothstep(45.0, 72.0, uWiek);
   float starzenie = ((tb.r - 0.5) * wS + (tb.g - 0.5) * wO * 1.3) / 1.2 * 2.2 * (0.5 + uZmarszczki * 0.6);
-  alb *= exp(starzenie);
+  alb *= exp(starzenie * smoothstep(-0.125, -0.095, p.y));
   float twarz = smoothstep(-0.04, 0.0, p.z);
   // rumieniec policzków, nosa i uszu
   float pol = exp(-pow(length(vec2(ax - 0.04, p.y + 0.03)) / 0.022, 2.0)) * twarz;
@@ -177,7 +177,7 @@ void main(){
   float rzesy = smoothstep(1.35, 1.02, dOk) * smoothstep(0.75, 0.98, dOk) * twarz;
   float gornaPow = rzesy * smoothstep(-0.002, 0.003, p.y);
   alb *= 1.0 - gornaPow * 0.72 - rzesy * 0.25;
-  float ao = 1.0 - smoothstep(1.6, 1.0, dOk) * 0.35 * twarz;
+  float ao = (1.0 - smoothstep(1.6, 1.0, dOk) * 0.2 * twarz) * mix(1.0, tb.a, 0.8 * smoothstep(-0.13, -0.1, p.y));
   // zmarszczki proceduralne: czoło, kurze łapki, bruzdy nosowo-wargowe
   float zm = uZmarszczki;
   float czolo = smoothstep(0.03, 0.04, p.y) * smoothstep(0.075, 0.06, p.y) * smoothstep(0.055, 0.03, ax) * twarz;
@@ -188,7 +188,7 @@ void main(){
   alb *= 1.0 - (czolo * linieCz * 0.22 * smoothstep(0.3, 1.0, zm) + kurze * 0.25 * smoothstep(0.35, 1.0, zm) + bruzda * (0.1 + 0.25 * zm));
   // piegi, przebarwienia, pieprzyki, blizna
   float piegiR = smoothstep(0.0, 0.05, p.z + 0.02) * (exp(-pow(length(vec2(ax - 0.025, p.y + 0.025)) / 0.035, 2.0)) + 0.3);
-  float pg = smoothstep(0.62, 0.78, szum(p * 900.0 + uZiarno * 50.0)) * piegiR * uPiegi;
+  float pg = smoothstep(0.55, 0.8, szum(p * 520.0 + uZiarno * 50.0)) * piegiR * uPiegi;
   alb *= mix(vec3(1.0), vec3(0.72, 0.58, 0.46), pg * 0.7);
   float pl = smoothstep(0.55, 0.8, fbm(p * 140.0 + uZiarno * 20.0)) * uPlamy * (smoothstep(0.02, 0.05, p.y) + smoothstep(0.03, 0.06, ax) * 0.5);
   alb *= mix(vec3(1.0), vec3(0.8, 0.68, 0.55), pl * 0.6);
@@ -199,21 +199,21 @@ void main(){
   float u = (ax - 0.0075 - uBrwiPrz) / 0.046;
   float yb = 0.0165 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwi.y) + uBrwi.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
   float grub = (0.0032 + 0.0026 * uBrwi.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
-  float br = smoothstep(grub, grub * 0.45, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
-  float wlosBrwi = szum(vec3(p.x * 2600.0 - p.y * 900.0 * sign(p.x), p.y * 520.0, p.z * 300.0));
+  float br = smoothstep(grub * 1.15, grub * 0.2, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
+  float wlosBrwi = szum(vec3(p.x * 700.0 - p.y * 300.0 * sign(p.x), p.y * 260.0, p.z * 200.0));
   br *= smoothstep(0.2, 0.6, wlosBrwi + uBrwi.w * 0.45);
   vec3 kWl = pow(uWlosy, vec3(2.2));
   vec3 siwy = vec3(0.55, 0.54, 0.52);
   vec3 kBrwi = mix(kWl * 0.75, siwy, uSiwizna * 0.45);
-  alb = mix(alb, kBrwi, br * 0.88);
+  alb = mix(alb, kBrwi, br * 0.62);
   // ——— zarost ———
   float zs = uZar.x;
   float gora = -0.058 + 0.038 * smoothstep(0.03, 0.068, ax) - p.y;
   float dol = p.y + 0.135 + max(0.0, -0.03 - p.z) * 0.15;
   float tyl = p.z + 0.068;
   float poleB = min(min(gora, dol), tyl);
-  float szB = szum(p * 1400.0 + uZiarno);
-  float region = smoothstep(-0.002, 0.004, poleB + (szB - 0.5) * 0.006);
+  float szB = szum(p * 380.0 + uZiarno);
+  float region = smoothstep(-0.003, 0.012, poleB + (szB - 0.5) * 0.008) * smoothstep(-0.003, 0.012, gora + 0.006);
   float usta = length(vec2(ax / 0.028, (p.y + 0.071) / (p.y > -0.071 ? 0.0085 : 0.0105)));
   region *= smoothstep(1.0, 1.25, usta);
   float wasy = smoothstep(0.03, 0.024, ax) * smoothstep(-0.066, -0.062, p.y) * smoothstep(-0.047, -0.052, p.y) * smoothstep(-0.005, 0.01, p.z);
@@ -221,23 +221,23 @@ void main(){
   float brodka = smoothstep(0.026, 0.019, ax) * smoothstep(-0.076, -0.082, p.y) * step(-0.14, p.y) * smoothstep(-0.05, -0.03, p.z);
   float z = 0.0, gest = 0.0;
   if (zs < 0.5) { z = 0.0; }
-  else if (zs < 1.5) { z = region; gest = 0.42; }
+  else if (zs < 1.5) { z = region; gest = 0.3; }
   else if (zs < 2.5) { z = region; gest = 0.7 + 0.2 * uZar.y; }
   else if (zs < 3.5) { z = region; gest = 0.95; }
   else if (zs < 4.5) { z = max(brodka, wasy) * smoothstep(1.0, 1.15, usta); gest = 0.85; }
   else if (zs < 5.5) { z = max(region * 0.45, wasyK * smoothstep(1.0, 1.12, usta)); gest = 0.8; }
   else { z = wasy * smoothstep(1.0, 1.1, usta); gest = 0.85; }
-  float kropki = smoothstep(0.5 - gest * 0.45, 0.85 - gest * 0.3, szum(p * 2300.0 + 7.0));
-  float pokrycieZ = z * mix(kropki * gest, 1.0, smoothstep(0.75, 0.95, gest) * 0.85);
+  float kropki = mix(0.55, 1.0, szum(p * 420.0 + 7.0)) * mix(0.7, 1.0, szum(p * 140.0));
+  float pokrycieZ = z * mix(kropki * gest, kropki, smoothstep(0.75, 0.95, gest));
   float cienGol = region * uZar.z * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
-  alb *= mix(vec3(1.0), vec3(0.84, 0.86, 0.88), cienGol * 0.55);
-  vec3 kZar = mix(kWl * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
-  alb = mix(alb, kZar, pokrycieZ * 0.92);
+  alb *= mix(vec3(1.0), vec3(0.88, 0.9, 0.92), cienGol * 0.45);
+  vec3 kZar = mix(mix(alb * vec3(0.62, 0.64, 0.68), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
+  alb = mix(alb, kZar, pokrycieZ * mix(0.55, 0.95, smoothstep(0.5, 0.9, gest)));
   // ——— włosy na głowie ———
   vec3 q = p - vec3(0.0, 0.012, -0.072); float r = length(q);
   float el = asin(clamp(q.y / r, -1.0, 1.0)), az = abs(atan(q.x, q.z));
   float fr = uFr.x, dl = uFr.y;
-  float nW = szum(p * vec3(700.0, 700.0, 160.0) + uZiarno * 13.0);
+  float nW = szum(p * vec3(420.0, 420.0, 160.0) + uZiarno * 13.0) * 0.7 + szum(p * 120.0) * 0.3;
   float pole = el - linia(az) + (nW - 0.5) * mix(0.05, 0.03, smoothstep(0.5, 2.0, dl));
   float wl = smoothstep(-0.012, 0.012, pole);
   wl *= smoothstep(1.0, 1.35, length(vec3((ax - 0.0753) / 0.017, (p.y + 0.0192) / 0.032, (p.z + 0.0801) / 0.024)));
@@ -247,14 +247,14 @@ void main(){
   float gestW = mix(uFr.z, uFr.w * mix(0.55, 1.0, smoothstep(-0.45, 0.15, el)), bok);
   if (fr > 2.5 && fr < 3.5) gestW *= 0.28;
   float krotkie = 1.0 - smoothstep(0.3, 1.6, dl);
-  float wlKropki = smoothstep(0.35, 0.75, szum(p * 2600.0) + gestW * 0.5);
+  float wlKropki = mix(0.6, 1.0, szum(p * 450.0)) * mix(0.75, 1.0, szum(p * 120.0));
   float pokrycie = wl * mix(1.0, wlKropki * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
   // siwienie: skronie najpierw, potem całość
   float siw = clamp(uSiwizna * (1.0 + bok * 0.9) - (1.0 - smoothstep(0.0, 0.5, uSiwizna)) * 0.1, 0.0, 1.0);
-  float pasma = szum(p * vec3(1800.0, 1800.0, 260.0) + vec3(az * 4.0));
-  if (fr > 3.5 && fr < 4.5) pasma = smoothstep(0.25, 0.75, szum(p * 420.0)) * 0.7 + szum(p * 1400.0) * 0.3;
-  if (fr > 4.5 && fr < 5.5) pasma = smoothstep(0.2, 0.9, abs(sin(az * 34.0 + szum(p * 90.0) * 3.0))) * 0.75 + szum(p * 900.0) * 0.25;
-  float siwPas = step(1.0 - siw, szum(p * vec3(1500.0, 1500.0, 300.0) + 3.1));
+  float pasma = szum(p * vec3(520.0, 520.0, 140.0) + vec3(az * 4.0)) * 0.7 + szum(p * 90.0) * 0.3;
+  if (fr > 3.5 && fr < 4.5) pasma = smoothstep(0.25, 0.75, szum(p * 260.0)) * 0.75 + szum(p * 600.0) * 0.25;
+  if (fr > 4.5 && fr < 5.5) pasma = smoothstep(0.2, 0.9, abs(sin(az * 30.0 + szum(p * 90.0) * 3.0))) * 0.75 + szum(p * 500.0) * 0.25;
+  float siwPas = smoothstep(1.0 - siw - 0.15, 1.0 - siw + 0.15, szum(p * vec3(500.0, 500.0, 150.0) + 3.1));
   vec3 kW = mix(kWl, siwy * 1.15, mix(siw * 0.8, 1.0, siwPas * siw));
   kW *= 0.55 + 0.75 * pasma;
   alb = mix(alb, kW, pokrycie);
@@ -278,15 +278,15 @@ ${GLSL_SWIATLO}
 void main(){
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
   vec2 d = (vUv - 0.5) * 0.03; float r = length(d);
-  vec3 bial = vec3(0.78, 0.74, 0.7) * (0.92 + 0.08 * szum(vRest * 900.0));
+  vec3 bial = vec3(0.6, 0.56, 0.52) * (0.92 + 0.08 * szum(vRest * 600.0));
   bial = mix(bial, vec3(0.75, 0.5, 0.45), smoothstep(0.007, 0.012, r) * 0.35);
   vec3 tecz = pow(uTeczowka, vec3(2.2));
   float wl = szum(vec3(atan(d.y, d.x) * 22.0, r * 900.0, uZiarno * 10.0));
-  tecz *= 0.6 + 0.8 * wl; tecz = mix(tecz, tecz * 0.35, smoothstep(0.0042, 0.0058, r));
-  vec3 c = mix(tecz, bial, smoothstep(0.0058, 0.0066, r));
+  tecz *= 0.6 + 0.8 * wl; tecz = mix(tecz, tecz * 0.35, smoothstep(0.0046, 0.0062, r));
+  vec3 c = mix(tecz, bial, smoothstep(0.0062, 0.0069, r));
   c = mix(vec3(0.01), c, smoothstep(0.0019, 0.0024, r));
-  float cienPow = smoothstep(-0.002, 0.007, vRest.y);
-  c *= 1.0 - cienPow * 0.6;
+  float cienPow = smoothstep(-0.004, 0.006, vRest.y);
+  c *= 1.0 - cienPow * 0.75;
   vec3 kol = swiatloSkory(n, v, c, 1.6, 0.05, 0.85, 0.0);
   gl_FragColor = vec4(tonuj(kol), 1.0);
 }
@@ -321,7 +321,7 @@ export function webglDostepny(): boolean {
   try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); if (!g) { brakWebGL = true; return false; } (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { brakWebGL = true; return false; }
 }
 
-export const SWIATLA = { klucz: new THREE.Vector3(-0.9, 0.75, 1.15), wypel: new THREE.Vector3(1.2, 0.1, 0.9), kontra: new THREE.Vector3(1.0, 0.6, -1.1), kontra2: new THREE.Vector3(-1.1, 0.4, -1.0) };
+export const SWIATLA = { klucz: new THREE.Vector3(-1.4, 0.9, 0.75), wypel: new THREE.Vector3(1.3, -0.1, 0.9), kontra: new THREE.Vector3(1.0, 0.6, -1.1), kontra2: new THREE.Vector3(-1.1, 0.4, -1.0) };
 function uniSwiatla() { return { uKlucz: { value: SWIATLA.klucz }, uWypel: { value: SWIATLA.wypel }, uKontra: { value: SWIATLA.kontra }, uKontra2: { value: SWIATLA.kontra2 } }; }
 
 function tekstura(url: string): THREE.Texture {
@@ -496,8 +496,8 @@ function renderuj(o: OsobaTwarzy): string | null {
   s.kolczyki.forEach((k, i) => { k.visible = p.kolczyk > i; if (!k.visible) return; const v = d.plat[i]; k.position.set(s.pos[v * 3] + (i ? -0.002 : 0.002), s.pos[v * 3 + 1] - 0.003, s.pos[v * 3 + 2] + 0.002); });
   s.kok.visible = p.fryzura === 6;
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona
-  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.045, -0.04), odl = 1.38;
-  s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.06, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
+  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.045, -0.04), odl = 1.22;
+  s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
   s.renderer.render(s.scena, s.kamera);
   try { return s.renderer.domElement.toDataURL("image/jpeg", 0.86); } catch { return null; }
 }

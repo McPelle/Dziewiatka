@@ -7,6 +7,7 @@ import { tabelaLigi } from "../engine/swiat";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
+import { KropkiFormy } from "./komponenty";
 
 import { zl } from "./format";
 /** Liczba, która płynnie dobiega do nowej wartości (np. kasa po transferze). */
@@ -33,10 +34,8 @@ export function KafelkiPulpitu({ s }: { s: StanGry }) {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginHorizontal: 12, marginTop: 12 }}>
       <Kafel tytul="Forma">
-        <View style={{ flexDirection: "row", gap: 5 }}>
-          {(w?.forma ?? []).slice(-5).map((r, j) => <View key={j} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: kol(r), alignItems: "center", justifyContent: "center" }}><Text style={{ color: kol(r) === K.szary ? K.tlo : "#fff", fontWeight: "900", fontSize: 12 }}>{r === "W" ? "Z" : r}</Text></View>)}
-          {!(w?.forma ?? []).length && <Text style={st.maly}>Brak meczów</Text>}
-        </View>
+        <KropkiFormy forma={w?.forma ?? []} rozmiar={24} />
+        {!(w?.forma ?? []).length && <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>Brak meczów w sezonie</Text>}
         <Text style={[st.maly, { marginTop: 6, fontSize: 12 }]}>Miejsce <Text style={{ color: K.tekst, fontWeight: "900" }}>{i + 1}.</Text> · <AnimLiczba wartosc={w?.pkt ?? 0} style={{ color: K.akcent, fontWeight: "900" }} /> pkt</Text>
       </Kafel>
       <Kafel tytul="Finanse">

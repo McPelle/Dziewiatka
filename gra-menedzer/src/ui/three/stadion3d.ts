@@ -13,7 +13,7 @@ import { barwyKlubu } from "../../data/barwy";
 import { podzialTrybun } from "../WidokStadionu";
 import { ksztaltStadionu, type KsztaltStadionu, type TrybunaKsztalt } from "../../data/ksztaltyStadionow";
 import { DL, SZ, Geo, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
-import { typOtoczenia, zbudujOtoczenie } from "./otoczenie3d";
+import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 
 export { DL, SZ };
 
@@ -522,7 +522,13 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   }
   // ——— otoczenie: metropolia / miasto / wieś (#32) ———
   const typ = typOtoczenia(klub, s, ksReal);
-  grupa.add(zbudujOtoczenie(typ, r, (tryb?.zasieg ?? 75) + 18, matTryb, { noc: o.noc, snieg: o.snieg, lekka: !!o.lekka }, 70 + Math.sqrt(poj) * 0.9)); // orbita kamery menu (Stadion3DMenu/Widok)
+  { // prawdziwe otoczenie z OSM (bez zabudowy w prostokącie stadionu) albo proceduralne
+    const bz = !!ks.bieznia, mx = Math.max(strony.E ?? 0, strony.W ?? 0), mz = Math.max(strony.S ?? 0, strony.N ?? 0);
+    const strefa = { hx: Math.max(DL / 2 + 20, (bz ? 89.6 : DL / 2 + 6) + mx + 8), hz: Math.max(SZ / 2 + 22, (bz ? 47.9 : SZ / 2 + 6) + mz + 8) };
+    const ot = zbudujOtoczenieKlubu(klub, typ, r, (tryb?.zasieg ?? 75) + 18, matTryb, { noc: o.noc, snieg: o.snieg, lekka: !!o.lekka }, 70 + Math.sqrt(poj) * 0.9, strefa); // orbita kamery menu (Stadion3DMenu/Widok)
+    if (ot.osm) teren.visible = false; // podłoże daje otoczenie OSM (warstwy użytków, dróg, wód)
+    grupa.add(ot.grupa);
+  }
   // ——— place budowy: ogrodzenie, dźwig, robotnicy ———
   for (const b of o.budowy ?? []) {
     const bud = new THREE.Group();

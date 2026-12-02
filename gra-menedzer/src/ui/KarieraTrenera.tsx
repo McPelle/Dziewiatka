@@ -60,7 +60,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 {r.krol && <Text style={st.maly}>Najlepszy strzelec za Twojej kadencji: {r.krol[0]} — {odm(r.krol[1], "gol", "gole", "goli")}</Text>}
               </View>) : null; })()}
             <View style={[st.wiersz, { gap: 14 }]}>
-              <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={54} zdjecie={s.trenerZdjecie} jersey="#2b2f45" />
+              <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={54} zdjecie={s.trenerZdjecie} jersey="#2b2f45"  rola="trener" dna={s.trenerDna} />
               <View style={{ flex: 1 }}>
                 <Text style={st.tytul}>{s.trener}</Text>
                 <Text style={st.maly}>Trener · {kariera.length} {kariera.length === 1 ? "klub" : "kluby/klubów"} w karierze</Text>

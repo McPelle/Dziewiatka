@@ -24,7 +24,8 @@ import { EdytorZawodnika } from "./EdytorZawodnika";
 import { Rozmowa } from "./Rozmowa";
 import { StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
-import { K, KOLOR_POZ, st, G, web } from "./styl";
+import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
+import { PasekAtrybutu, Sekcja, SiatkaKafli } from "./komponenty";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
@@ -35,45 +36,27 @@ const CECHA_NAZWA: Record<Cecha, string> = {
   profesjonalista: "💎 Profesjonalista", lojalny: "🤝 Lojalny klubowi", niespokojny: "✈️ Niespokojny duch",
 };
 
-/** Paski atrybutów zawodnika (kluczowe podświetlone) + przywództwo. */
+/** Paski atrybutów zawodnika w skali kolorów FM (kluczowe dla pozycji wyróżnione ★) + przywództwo. */
 function Atrybuty({ z }: { z: Zawodnik }) {
   if (!z.atrybuty) return null;
   const klucz = new Set(kluczoweAtryby(z.poz));
-  const kolor = (v: number) => (v >= 75 ? K.zielony : v >= 55 ? K.akcent : v >= 38 ? K.tekst : K.szary);
   return (
-    <View style={{ marginTop: 16 }}>
-      <Text style={st.naglowek}>Atrybuty</Text>
-      {SKILL.map((k) => {
-        const v = Math.round(z.atrybuty![k]);
-        const key = klucz.has(k);
-        return (
-          <View key={k} style={[st.wiersz, { alignItems: "center", gap: 8, paddingVertical: 2 }]}>
-            <Text style={[st.maly, { width: 108, color: key ? K.tekst : K.szary, fontWeight: key ? "700" : "400" }]} numberOfLines={1}>
-              {key ? "★ " : ""}{ETYKIETA_ATRYB[k]}
-            </Text>
-            <View style={{ flex: 1, height: 7, backgroundColor: K.linia, borderRadius: 4, overflow: "hidden" }}>
-              <View style={{ width: `${Math.min(100, v)}%`, height: 7, backgroundColor: kolor(v) }} />
-            </View>
-            <Text style={[st.tekst, { width: 26, textAlign: "right", fontWeight: "700", fontSize: 13 }]}>{v}</Text>
-          </View>
-        );
-      })}
-      <View style={[st.wiersz, { alignItems: "center", gap: 8, paddingVertical: 3, borderTopWidth: 1, borderTopColor: K.linia, marginTop: 3 }]}>
-        <Text style={[st.maly, { width: 108, fontWeight: "700" }]}>👑 Przywództwo</Text>
-        <View style={{ flex: 1, height: 7, backgroundColor: K.linia, borderRadius: 4, overflow: "hidden" }}>
-          <View style={{ width: `${Math.min(100, Math.round(z.atrybuty.prz))}%`, height: 7, backgroundColor: kolor(z.atrybuty.prz) }} />
-        </View>
-        <Text style={[st.tekst, { width: 26, textAlign: "right", fontWeight: "700", fontSize: 13 }]}>{Math.round(z.atrybuty.prz)}</Text>
+    <Sekcja tytul="Atrybuty" ikona="📊" styl={{ marginHorizontal: 0, marginTop: 14 }} prawy={<Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>★ kluczowe</Text>}>
+      {SKILL.map((k) => (
+        <PasekAtrybutu key={k} etykieta={`${klucz.has(k) ? "★ " : ""}${ETYKIETA_ATRYB[k]}`} v={z.atrybuty![k]} wyrozniony={klucz.has(k)} />
+      ))}
+      <View style={{ borderTopWidth: 1, borderTopColor: K.linia, marginTop: 4, paddingTop: 4 }}>
+        <PasekAtrybutu etykieta="👑 Przywództwo" v={z.atrybuty.prz} wyrozniony />
       </View>
-    </View>
+    </Sekcja>
   );
 }
 
 function Wiersz({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) {
   return (
     <View style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }]}>
-      <Text style={st.maly}>{etyk}</Text>
-      <Text style={[st.tekst, { fontSize: 14, fontWeight: "600", color: kolor ?? K.tekst }]}>{wart}</Text>
+      <Text style={[st.maly, { flexShrink: 1, marginRight: 10 }]}>{etyk}</Text>
+      <Text style={[st.tekst, { fontSize: 14, fontWeight: "700", color: kolor ?? K.tekst, textAlign: "right", maxWidth: "64%" }]}>{wart}</Text>
     </View>
   );
 }
@@ -232,6 +215,17 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 </Pressable>
               )}
 
+              <View style={{ marginTop: 14 }}>
+                <SiatkaKafli kolumny={3} kafle={[
+                  { etykieta: "Mecze", wartosc: z.mecze },
+                  z.poz === "BR" ? { etykieta: "Czyste konta", wartosc: z.czysteKonta, kolor: K.niebieski } : { etykieta: "Gole", wartosc: z.gole, kolor: K.zielony },
+                  { etykieta: "Asysty", wartosc: z.asysty, kolor: K.niebieski },
+                  { etykieta: "Forma", wartosc: `${z.forma > 0 ? "+" : ""}${dec(z.forma, 1)}`, kolor: z.forma >= 1 ? K.zielony : z.forma <= -1 ? K.czerwony : K.tekst },
+                  { etykieta: "Kondycja", wartosc: `${Math.round(z.kondycja)}%`, kolor: z.kondycja >= 80 ? K.zielony : z.kondycja >= 60 ? K.akcent : K.czerwony },
+                  { etykieta: "Morale", wartosc: `${Math.round(z.morale)}%`, kolor: moraleKolor },
+                ]} />
+              </View>
+              <Atrybuty z={z} />
               {z.klubId && (() => {
                 // #195 porównanie z zawodnikami ligi (percentyle): OVR, gole i asysty na tle tej samej ligi i pozycji
                 const liga = s.ligi.find((l) => l.kluby.includes(z.klubId!)); if (!liga) return null;
@@ -240,8 +234,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 const pc = (f: (x: NonNullable<typeof z>) => number) => Math.round((pula.filter((x) => f(x) < f(z)).length / (pula.length - 1 || 1)) * 100);
                 const wiersze: [string, number][] = [["Umiejętności (OVR)", pc((x) => x.umiej)], ["Gole w sezonie", pc((x) => x.gole)], ["Asysty w sezonie", pc((x) => x.asysty)], ["Forma", pc((x) => x.forma)]];
                 return (
-                  <View style={{ marginTop: 14 }}>
-                    <Text style={[st.maly, { fontWeight: "800" }]}>Na tle ligi ({pula.length} zawodników na pozycji {z.poz})</Text>
+                  <Sekcja tytul="Na tle ligi" ikona="📈" styl={{ marginHorizontal: 0, marginTop: 14 }} prawy={<Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>{pula.length} na poz. {z.poz}</Text>}>
                     {wiersze.map(([et, v]) => (
                       <View key={et} style={[st.wiersz, { marginTop: 4 }]}>
                         <Text style={[st.maly, { width: 130 }]}>{et}</Text>
@@ -249,10 +242,10 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                         <Text style={[st.maly, { width: 92, textAlign: "right" }]} numberOfLines={1}>lepszy od {v}%</Text>
                       </View>
                     ))}
-                  </View>
+                  </Sekcja>
                 );
               })()}
-              <View style={{ marginTop: 14 }}>
+              <Sekcja tytul="Dane i kontrakt" ikona="📄" styl={{ marginHorizontal: 0, marginTop: 14 }}>
                 {z.wychowanek && <Wiersz etyk="Wychowanek" wart={`🎓 ${z.wychowanek}${z.pochodzenie ? ` · ${z.pochodzenie}` : ""}`} kolor={K.zielony} />}
                 {!z.wychowanek && z.pochodzenie && <Wiersz etyk="Pochodzenie" wart={z.pochodzenie} />}
                 {z.reprezentant && <Wiersz etyk="Reprezentacja" wart={`🏟 ${z.reprezentant}${z.kadraStat?.mecze ? ` · ${z.kadraStat.mecze} m., ${z.kadraStat.gole} g.` : ""}`} kolor={K.akcent} />}
@@ -287,9 +280,8 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${z.mecze} mecz. · ${z.gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
                 {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={`${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
-              </View>
+              </Sekcja>
 
-              <Atrybuty z={z} />
 
               {mojKlubowicz && (() => {
                 const ATRYBUTY: AtrybutKlucz[] = [...SKILL, "prz"];

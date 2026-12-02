@@ -9,6 +9,8 @@ import type { KatJun, StanGry } from "../engine/types";
 import { SKROT_POZ } from "../data/pozycje";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { K, KOLOR_POZ, st } from "./styl";
+import { OcenaOVR, PlakietkaPoz, PustyStan, WierszKarta } from "./komponenty";
+import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -86,15 +88,15 @@ function AkademiaWidok({ s, poziom, nabor, kosztAk, rozbuduj, otworz }: any) {
 
       <Text style={[st.naglowek, { marginTop: 16 }]}>Wychowankowie w pierwszym zespole (młodzieżowcy) — {mlodzi.length}</Text>
       {mlodzi.length === 0 ? (
-        <Text style={st.maly}>Brak U-21 w kadrze pierwszego zespołu. Powołuj juniorów do seniorów w zakładkach U-19/U-17.</Text>
+        <PustyStan maly ikona="🎓" tytul="Brak U-21 w pierwszym zespole" podpowiedz="Powołuj juniorów do seniorów w zakładkach U-19/U-17." />
       ) : mlodzi.map((z: any) => {
         const roznica = z.potencjal - z.umiej; const znak = roznica >= 20 ? "🌟" : roznica >= 12 ? "⬆" : "";
         return (
-          <Pressable key={z.id} onPress={() => otworz(z.id)} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
-            <Text style={{ color: KOLOR_POZ[z.poz], width: 36, fontWeight: "700", fontSize: 12 }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text>
-            <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko} {znak}</Text><Text style={st.maly}>{z.wiek} lat</Text></View>
-            <Text style={{ color: K.tekst, fontWeight: "800" }}>{Math.floor(z.umiej)} <Text style={st.maly}>/ {Math.floor(z.potencjal)}</Text></Text>
-          </Pressable>
+          <WierszKarta key={z.id} onPress={() => otworz(z.id)}
+            lewy={<TwarzZawodnika s={s} z={z} rozmiar={40} />}
+            tytul={`${z.imie} ${z.nazwisko} ${znak}`}
+            meta={<><Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "900" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · {z.wiek} lat{z.potencjal - z.umiej >= 12 ? ` · rośnie o ${Math.floor(z.potencjal - z.umiej)}` : ""}</>}
+            prawy={<OcenaOVR v={z.umiej} rozmiar={36} podpis={`pot. ${Math.floor(z.potencjal)}`} />} />
         );
       })}
     </>
@@ -113,12 +115,13 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
     <>
       <Text style={[st.naglowek, { marginTop: 14 }]}>Skład {kat === "U19" ? "U-19 (juniorzy starsi)" : "U-17 (juniorzy młodsi)"} — {sklad.length}</Text>
       {sklad.length === 0 ? (
-        <Text style={st.maly}>Brak zawodników w tej kategorii wiekowej. Adepci dołączą z akademii.</Text>
+        <PustyStan maly ikona="🧒" tytul="Brak zawodników w tej kategorii" podpowiedz="Adepci dołączą z akademii (nabór na starcie sezonu)." />
       ) : sklad.map((z) => (
         <View key={z.id} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
-          <Pressable onPress={() => otworz(z.id)} style={[st.wiersz, { flex: 1 }]}>
-            <Text style={{ color: KOLOR_POZ[z.poz], width: 34, fontWeight: "700", fontSize: 12 }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text>
-            <View style={{ flex: 1 }}>
+          <Pressable onPress={() => otworz(z.id)} style={[st.wiersz, { flex: 1, minWidth: 0 }]}>
+            <View style={{ marginRight: 8 }}><TwarzZawodnika s={s} z={z} rozmiar={36} /></View>
+            <View style={{ marginRight: 8 }}><PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz} maly /></View>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.potencjal - z.umiej >= 18 ? " 🌟" : ""}</Text>
               <Text style={st.maly}>{z.wiek} l. · OVR {Math.floor(z.umiej)} / pot. {Math.floor(z.potencjal)} · #{[...sklad].sort((a, b) => b.potencjal - a.potencjal).findIndex((x) => x.id === z.id) + 1} w kategorii{z.jun && z.jun.sezon === s.sezon && z.jun.m ? ` · ${z.jun.m} m., ${z.jun.g} g.` : ""}</Text>
             </View>

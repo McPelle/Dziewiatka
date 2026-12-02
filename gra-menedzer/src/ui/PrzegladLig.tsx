@@ -1,3 +1,5 @@
+import { LiczbaOceny, PlakietkaPoz } from "./komponenty";
+import { LogoLigi } from "./LogoLigi";
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
@@ -90,9 +92,10 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
   const wstecz = () => (hist.length > 1 ? setHist(hist.slice(0, -1)) : onClose());
   const zyjaca = (l: LigaKat) => s.ligi.find((x) => x.nazwa === l.nazwa || (l.poziom <= 3 && x.poziom === l.poziom));
 
-  const Wiersz = ({ tytul, pod, onPress, herb, zlote }: { tytul: string; pod?: string; onPress: () => void; herb?: Klub; zlote?: boolean }) => (
-    <Pressable onPress={onPress} style={[st.karta, st.wiersz, { marginTop: 6, paddingVertical: 10, borderColor: zlote ? K.akcent : K.linia, borderWidth: zlote ? 1 : 0 }]}>
+  const Wiersz = ({ tytul, pod, onPress, herb, zlote, liga }: { tytul: string; pod?: string; onPress: () => void; herb?: Klub; zlote?: boolean; liga?: LigaKat }) => (
+    <Pressable onPress={onPress} style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 6, paddingVertical: 10, minHeight: 56, borderColor: zlote ? K.akcent : K.linia, borderWidth: zlote ? 1 : 0 }]}>
       {herb ? <View style={{ marginRight: 10 }}><Herb klub={herb} rozmiar={32} /></View> : null}
+      {liga ? <View style={{ marginRight: 10, width: 40, alignItems: "center" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={28} maxSzer={40} znak /></View> : null}
       <View style={{ flex: 1 }}>
         <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14.5, fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
         {pod ? <Text style={st.maly} numberOfLines={1}>{pod}</Text> : null}
@@ -109,9 +112,9 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
       <View>
         <Text style={[st.maly, { marginBottom: 4 }]}>Ligi z Twojej piramidy są rozgrywane na żywo (★). Pozostałe — podgląd klubów i kadr.</Text>
         <Text style={st.naglowek}>Ligi centralne</Text>
-        {kat.centralne.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")} ★`} onPress={() => idz({ t: "liga", l })} zlote={l.poziom === 1} />)}
+        {kat.centralne.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")} ★`} onPress={() => idz({ t: "liga", l })} zlote={l.poziom === 1} liga={l} />)}
         <Text style={[st.naglowek, { marginTop: 12 }]}>Betclic 3. Liga</Text>
-        {kat.trzecia.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja grupa" : ""}`} onPress={() => idz({ t: "liga", l })} />)}
+        {kat.trzecia.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja grupa" : ""}`} onPress={() => idz({ t: "liga", l })} liga={l} />)}
         <Text style={[st.naglowek, { marginTop: 12 }]}>Województwa — IV liga → klasa B</Text>
         {WOJ.filter((x) => kat.woj[x]).map((x) => <Wiersz key={x} tytul={WOJ_ETYK[x]} pod={odm(Object.values(kat.woj[x]).flat().length, "liga", "ligi", "lig")} onPress={() => idz({ t: "woj", w: x })} />)}
       </View>
@@ -121,7 +124,7 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
     tresc = <View>{KOLEJNOSC.filter((sz) => kat.woj[w.w]?.[sz]).map((sz) => <Wiersz key={sz} tytul={sz} pod={`${kat.woj[w.w][sz].length === 1 ? "1 liga" : odm(kat.woj[w.w][sz].length, "grupa", "grupy", "grup")}`} onPress={() => idz({ t: "szczebel", w: w.w, sz })} />)}</View>;
   } else if (w.t === "szczebel") {
     tytul = `${WOJ_ETYK[w.w]} · ${w.sz}`;
-    tresc = <View>{kat.woj[w.w][w.sz].map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja piramida" : ""}`} onPress={() => idz({ t: "liga", l })} />)}</View>;
+    tresc = <View>{kat.woj[w.w][w.sz].map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja piramida" : ""}`} onPress={() => idz({ t: "liga", l })} liga={l} />)}</View>;
   } else if (w.t === "liga") {
     tytul = nazwaLigi(w.l.nazwa);
     const live = zyjaca(w.l);
@@ -171,10 +174,10 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
         <Text style={[st.maly, { marginBottom: 4 }]}>Amatorzy spoza symulacji: składy generowane (podgląd), bez transferów.</Text>
         {kadra.map((z) => (
           <View key={z.id} style={[st.wiersz, { paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }]}>
-            <Text style={{ color: KOLOR_POZ[z.poz], width: 34, fontWeight: "800", fontSize: 12 }}>{z.pozS ? SKROT_POZ[z.pozS] : z.poz}</Text>
-            <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
+            <View style={{ width: 42 }}><PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly /></View>
+            <Text style={[st.tekst, { flex: 1, fontSize: 14, marginLeft: 6 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
             <Text style={[st.maly, { width: 40 }]}>{z.wiek} l.</Text>
-            <Text style={{ color: K.tekst, fontWeight: "800", width: 28, textAlign: "right" }}>{Math.floor(z.umiej)}</Text>
+            <LiczbaOceny v={Math.floor(z.umiej)} rozmiar={15} />
           </View>
         ))}
       </View>

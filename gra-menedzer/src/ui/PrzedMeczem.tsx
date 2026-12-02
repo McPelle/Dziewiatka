@@ -4,7 +4,8 @@ import { tekstRocznika } from "./wiekOsoby";
 // 1) szatnia: przebranie z dresów w stroje meczowe, rozmowy zawodników, kitman, asystent; wybór strojów,
 // 2) rozgrzewka 3D na boisku (obie drużyny, sztab, kibice się schodzą) z wyborem intensywności,
 // 3) ostatnie słowa w szatni: mowa trenera i reakcje zawodników — potem wyjście z tunelu.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Herb } from "./Herb";
 import { Platform, Pressable, Text, View } from "react-native";
 import type { MeczLive } from "../engine/meczNaZywo";
 import { MOWY_PRZED, mowaPrzedMeczem, ROZGRZEWKI, rozmowySzatni, zastosujRozgrzewke, type Kwestia, type MowaPrzed, type Rozgrzewka } from "../engine/przedmecz";
@@ -95,11 +96,30 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
   if (etap === "start") return (
     <View>
       <View style={[st.karta, { marginHorizontal: 0 }]}>
-        <Text style={[st.tytul, { fontSize: 18 }]}>⏳ Przed meczem</Text>
-        <Text style={[st.maly, { marginTop: 4 }]}>{gospodarz.stadion ?? `Stadion w ${gospodarz.miasto}`} · początek {ust.godz ?? ""}. Możesz być przy wszystkim albo zostawić to sztabowi.</Text>
-        <Text style={[st.tekst, { marginTop: 8 }]}>👕 1. Szatnia: przebranie, rozmowy, wybór strojów</Text>
-        <Text style={st.tekst}>🏃 2. Rozgrzewka na boisku (3D)</Text>
-        <Text style={st.tekst}>🗣 3. Ostatnie słowa trenera przed wyjściem</Text>
+        <Text style={st.naglowek}>⏳ Przed meczem</Text>
+        {/* zestawienie jak w grach konsolowych: herby, VS, stadion i godzina */}
+        <View style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6 }]}>
+          {[m.dom.klubId, m.gosc.klubId].map((id, i) => (
+            <Fragment key={id}>
+              {i === 1 && <Text style={{ color: K.akcent, fontSize: 24, fontWeight: "900", fontStyle: "italic", marginHorizontal: 6, fontFamily: CZCIONKA }}>VS</Text>}
+              <View style={{ flex: 1, alignItems: "center" }}>
+                <Herb klub={s.kluby[id]} rozmiar={52} />
+                <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13, fontWeight: id === mojZ.klubId ? "900" : "600", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{s.kluby[id].nazwa}</Text>
+              </View>
+            </Fragment>
+          ))}
+        </View>
+        <Text style={[st.maly, { textAlign: "center", marginTop: 4 }]} numberOfLines={2}>🏟 {gospodarz.stadion ?? `Stadion w ${gospodarz.miasto}`}{ust.godz ? ` · ⏰ ${ust.godz}` : ""}</Text>
+        <View style={{ marginTop: 12, gap: 6 }}>
+          {[["👕", "Szatnia", "przebranie, rozmowy, wybór strojów"], ["🏃", "Rozgrzewka", "na boisku (3D), intensywność"], ["🗣", "Mowa trenera", "ostatnie słowa przed wyjściem"]].map(([ik, t, o], i) => (
+            <View key={t} style={[st.wiersz, { gap: 10, padding: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: K.linia }]}>
+              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: "rgba(255,206,71,0.16)", borderWidth: 1, borderColor: "rgba(255,206,71,0.6)", alignItems: "center", justifyContent: "center" }}><Text style={{ color: K.akcent, fontWeight: "900", fontSize: 12 }}>{i + 1}</Text></View>
+              <Text style={{ fontSize: 16 }}>{ik}</Text>
+              <View style={{ flex: 1 }}><Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14, fontFamily: CZCIONKA }}>{t}</Text><Text style={[st.maly, { fontSize: 12 }]}>{o}</Text></View>
+            </View>
+          ))}
+        </View>
+        <Text style={[st.maly, { marginTop: 8 }]}>Możesz być przy wszystkim albo zostawić to sztabowi.</Text>
       </View>
       {(() => { // przepis PZPN o młodzieżowcu (wiek ≤ WIEK_MLODZIEZOWCA): brak młodzieżowca w jedenastce = walkower 0:3 po meczu
         const wym = m.puchar ? 0 : wymogMlodziezowca(klub.poziom, s.sciezka, s.ligi[klub.poziom - 1]?.nazwa); const ma = mojZ.start.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], klub.poziom, s.sciezka)).length;

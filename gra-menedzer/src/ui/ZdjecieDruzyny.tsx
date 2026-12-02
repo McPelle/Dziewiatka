@@ -11,12 +11,13 @@ import { barwyKlubu, hashNazwy, odcien } from "./barwy";
 import { Herb } from "./Herb";
 import { kity, type Kit } from "./strojeDane";
 import { CZCIONKA, K, st } from "./styl";
-import { domyslneCechy, SKORY, Twarz } from "./Twarz";
+import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
 // ——— Postać na zdjęciu ———
-function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka }: {
+function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka, dna, wiek, rola }: {
+  dna?: number; wiek?: number; rola?: "zawodnik" | "trener" | "sztab";
   seed: string; cechy?: TwarzCechy; kraj?: string; zdjecie?: string; kit: Kit; numer?: number; w: number; siedzi: boolean; dres?: boolean; pilka?: boolean;
 }) {
   const glowa = w * 0.66;
@@ -64,7 +65,7 @@ function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka
       </View>}
       {/* głowa (generowany awatar) */}
       <View style={{ position: "absolute", top: 0 }}>
-        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} />
+        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} dna={dna} wiek={wiek} rola={rola} nastroj={0.6} />
       </View>
     </View>
   );
@@ -126,9 +127,9 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
   const rzad = (osoby: OsobaNaZdjeciu[], y: number, sk: number, siedzi: boolean, sztabL: typeof osobySztabu = [], sztabP: typeof osobySztabu = []) => {
     const ww = w * sk;
     const elementy = [
-      ...sztabL.map((p) => ({ k: `l${p.nazwisko}${p.rola}`, el: <Postac seed={p.rola === "trener" ? p.nazwisko : `${p.imie} ${p.nazwisko}`} zdjecie={p.rola === "trener" ? fotoTrenera : undefined} kit={dres} w={ww} siedzi={siedzi} dres /> })),
-      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
-      ...sztabP.map((p) => ({ k: `p${p.nazwisko}${p.rola}`, el: <Postac seed={`${p.imie} ${p.nazwisko}`} kit={dres} w={ww} siedzi={siedzi} dres /> })),
+      ...sztabL.map((p) => ({ k: `l${p.nazwisko}${p.rola}`, el: <Postac rola={p.rola === "trener" ? "trener" : "sztab"} seed={p.rola === "trener" ? p.nazwisko : `${p.imie} ${p.nazwisko}`} zdjecie={p.rola === "trener" ? fotoTrenera : undefined} kit={dres} w={ww} siedzi={siedzi} dres /> })),
+      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} dna={dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
+      ...sztabP.map((p) => ({ k: `p${p.nazwisko}${p.rola}`, el: <Postac rola="sztab" seed={`${p.imie} ${p.nazwisko}`} kit={dres} w={ww} siedzi={siedzi} dres /> })),
     ];
     return (
       <View style={{ position: "absolute", top: y, left: 0, right: 0, flexDirection: "row", justifyContent: "center" }} pointerEvents="none">

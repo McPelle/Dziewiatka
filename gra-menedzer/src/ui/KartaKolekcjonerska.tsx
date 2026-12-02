@@ -8,7 +8,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 import { SKROT_POZ } from "../data/pozycje";
 import { barwyKlubu } from "./barwy";
 import { Herb } from "./Herb";
-import { Twarz } from "./Twarz";
+import { Twarz, dnaOsoby } from "./Twarz";
 import { CZCIONKA } from "./styl";
 
 const SKROT_KAT: Record<string, string> = { BR: "BR", OBR: "OBR", POM: "POM", NAP: "NAP" };
@@ -63,7 +63,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
 
       {/* twarz */}
       <View style={{ position: "absolute", left: (W - 72 * f) / 2 + 6 * f, top: 16 * f }}>
-        <Twarz seed={z.id} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} jersey={jersey} kraj={z.kraj} wiek={z.wiek} />
+        <Twarz seed={z.imie + z.nazwisko} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} jersey={jersey} kraj={z.kraj} wiek={z.wiek} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} />
       </View>
 
       {/* nazwisko */}

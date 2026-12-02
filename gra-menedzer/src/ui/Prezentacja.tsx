@@ -7,7 +7,7 @@ import { Prezentacja3D } from "./three/Prezentacja3D";
 import { grafika3D } from "./three/Stadion3DWidok";
 import type { StanGry } from "../engine/types";
 import { kity } from "./strojeDane";
-import { Twarz } from "./Twarz";
+import { Twarz, dnaOsoby } from "./Twarz";
 import { Herb } from "./Herb";
 import { mow, zamilknij } from "./three/glos";
 import { CZCIONKA, K, st } from "./styl";
@@ -50,7 +50,7 @@ export function Prezentacja({ s, id, onClose }: { s: StanGry; id: string; onClos
           <View style={{ width: 44, height: 48, backgroundColor: kit.baza, borderRadius: 6, borderWidth: 2, borderColor: kit.dodatek, alignItems: "center", justifyContent: "center" }}><Text style={{ color: kit.dodatek, fontWeight: "900", fontSize: 18 }}>{z.numer || "?"}</Text></View>
         </View>
         {Platform.OS === "web" && grafika3D() ? <Prezentacja3D s={s} klub={k} z={z} mowi={akt && nr < linie.length ? (akt.kto === "tlumacz" ? "zawodnik" : akt.kto) : null} akcja={akt?.akcja} />
-          : <Twarz seed={z.imie + z.nazwisko} rozmiar={70} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={kit.baza} />}
+          : <Twarz seed={z.imie + z.nazwisko} rozmiar={70} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={kit.baza} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} nastroj={0.8} />}
         <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
           {widoczne.map((l, i) => (
             <View key={i} style={{ marginVertical: 3, opacity: i === widoczne.length - 1 ? 1 : 0.6 }}>

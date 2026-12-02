@@ -2,7 +2,8 @@ import { komunikat, potwierdz } from "./okna";
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
-import type { StanGry } from "../engine/types";
+import type { Klub, StanGry } from "../engine/types";
+import { Herb } from "./Herb";
 import { importujZPliku, listaZapisow, usunSlot, wczytaj as wczytajAuto, wczytajSlot, type MetaZapisu } from "./zapis";
 import { CZCIONKA, ikona3D, K, st, szklo3D } from "./styl";
 
@@ -36,7 +37,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
       <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 28 }}>
         {auto && auto.kluby?.[auto.mojKlub] ? (
           <Pressable onPress={() => onWczytaj(auto)} style={[st.karta, st.wiersz, { marginTop: 8, paddingVertical: 12, borderColor: K.akcent2, borderWidth: 1 }]}>
-            <View style={{ width: 42, height: 42, borderRadius: 11, backgroundColor: K.karta2, ...ikona3D, alignItems: "center", justifyContent: "center", marginRight: 12 }}><Text style={{ fontSize: 20 }}>⏱</Text></View>
+            <View style={{ marginRight: 12 }}><Herb klub={auto.kluby[auto.mojKlub]} rozmiar={42} /></View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: K.akcent2, fontSize: 11, fontWeight: "900", fontFamily: CZCIONKA }}>AUTOZAPIS · OSTATNIA GRA</Text>
               <Text numberOfLines={1} style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{auto.kluby[auto.mojKlub].nazwa}</Text>
@@ -61,10 +62,8 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
         ) : (
           lista.map((m) => (
             <View key={m.id} style={[st.karta, st.wiersz, { marginTop: 8, paddingVertical: 12 }]}>
-              <View style={{ width: 42, height: 42, borderRadius: 11, backgroundColor: K.karta2, ...ikona3D, borderWidth: 1, borderColor: K.liniaMocna, alignItems: "center", justifyContent: "center", marginRight: 12 }}>
-                <Text style={{ fontSize: 20 }}>⚽</Text>
-              </View>
-              <Pressable onPress={() => wczytaj(m)} style={{ flex: 1 }}>
+              <View style={{ marginRight: 12 }}><Herb klub={{ nazwa: m.nazwa } as Klub} rozmiar={40} /></View>
+              <Pressable onPress={() => wczytaj(m)} style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{m.nazwa}</Text>
                 <Text numberOfLines={1} style={{ color: K.szary, fontSize: 12, marginTop: 1, fontFamily: CZCIONKA }}>{m.liga} · sezon {m.sezon}{m.trener ? ` · ${m.trener}` : ""}</Text>
                 <Text style={{ color: K.szary, fontSize: 10.5, opacity: 0.8, marginTop: 1, fontFamily: CZCIONKA }}>zapisano {kiedyTekst(m.kiedy)}</Text>

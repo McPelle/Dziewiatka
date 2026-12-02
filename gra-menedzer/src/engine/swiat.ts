@@ -761,8 +761,14 @@ export function polaczRezerwy(s: StanGry) {
 /** Młodzieżowiec w sezonie 2026/27 = rocznik 2006 i młodsi (wiek ≤ 20 na starcie sezonu) — uchwała PZPN VI/78 art. 5 ust. 4
  *  i regulaminy wszystkich 6 ZPN. Musi przebywać na boisku przez cały mecz (zmiana tylko na innego młodzieżowca). */
 export const WIEK_MLODZIEZOWCA = 20;
+/** R002: definicja ROCZNIKOWA (uchwała PZPN — młodzieżowiec = rocznik sezon−20 i młodsi, np. 2026/27 → 2006). `z.wiek` to wiek
+ *  w dniu startu sezonu (1 lipca), więc 20-latek jest z właściwego rocznika tylko wtedy, gdy urodził się do 1 lipca
+ *  (urodzony od 2 lipca do 31 grudnia ma już rocznik o rok starszy). Data urodzenia: prawdziwa (dataUr) albo stała z id. */
 export function jestMlodziezowcem(z: Zawodnik): boolean {
-  return z.wiek <= WIEK_MLODZIEZOWCA;
+  if (z.wiek < WIEK_MLODZIEZOWCA) return true;
+  if (z.wiek > WIEK_MLODZIEZOWCA) return false;
+  const [d, m] = dataUrodzenia(z, 2000 + z.wiek).split(".").map(Number); // rok nieistotny — liczy się dzień i miesiąc
+  return !(m > 7 || (m === 7 && d > 1));
 }
 /** Czy zawodnik spełnia wymóg młodzieżowca na danym szczeblu (1. Liga i ZZPN — tylko obywatele polscy). */
 export function liczySieJakoMlodziezowiec(z: Zawodnik, poziom: number, sciezka?: string): boolean {
@@ -822,7 +828,7 @@ export function ligaKlubu(s: StanGry, klubId: string): Liga {
   return s.ligi[s.kluby[klubId].poziom - 1];
 }
 
-/** Cel dla czołówki ligi: w Ekstraklasie — miejsce dające europejskie puchary (1.–3.), niżej — awans. */
+/** Cel dla czołówki ligi: w Ekstraklasie — miejsce dające europejskie puchary (1.–4. wg listy dostępu UEFA 2026/27), niżej — awans. */
 export const CEL_PUCHARY = "Europejskie puchary";
 export function celCzolowki(poziom: number): string { return poziom <= 1 ? CEL_PUCHARY : "Awans"; }
 export function celSezonu(s: StanGry, klubId: string): string {

@@ -8,11 +8,11 @@ import { CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
 
 /** Kolor oceny 1–100 w skali „jak w FM”: czerwień → pomarańcz → żółć → zieleń → turkus (elita). */
 export function kolorOceny(v: number): string {
-  if (v >= 80) return "#2fe0c8";
-  if (v >= 68) return "#3fd47f";
-  if (v >= 56) return "#a6dc4a";
-  if (v >= 44) return "#ffce47";
-  if (v >= 32) return "#ff9f43";
+  if (v >= 75) return "#2fe0c8";
+  if (v >= 62) return "#3fd47f";
+  if (v >= 50) return "#a6dc4a";
+  if (v >= 40) return "#ffce47";
+  if (v >= 28) return "#ff9f43";
   return "#ff6470";
 }
 
@@ -108,7 +108,7 @@ export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolu
         <View key={i} style={{ width: szer as unknown as number, padding: 4 }}>
           <View style={{ backgroundColor: "rgba(255,255,255,0.045)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", minHeight: 66, justifyContent: "center", ...plyta3D }}>
             <Text style={{ color: k.kolor ?? K.tekst, fontSize: 19, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1} adjustsFontSizeToFit>{k.ikona ? `${k.ikona} ` : ""}{k.wartosc}</Text>
-            <Text style={{ color: K.szary, fontSize: 10.5, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", marginTop: 3, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={1}>{k.etykieta}</Text>
+            <Text style={{ color: K.szary, fontSize: kolumny >= 4 ? 9.5 : 10.5, fontWeight: "800", letterSpacing: kolumny >= 4 ? 0.2 : 0.8, textTransform: "uppercase", marginTop: 3, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={1}>{k.etykieta}</Text>
             {k.pod ? <Text style={{ color: K.szary, fontSize: 11, marginTop: 1, fontFamily: CZCIONKA }} numberOfLines={1}>{k.pod}</Text> : null}
           </View>
         </View>

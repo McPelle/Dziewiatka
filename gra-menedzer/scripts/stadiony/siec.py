@@ -1,0 +1,115 @@
+# Sieć: Nominatim (≤1 zapytanie/s), Overpass (lustra, maks. 2 równoległe zapytania), API OSM /map (≤1/s) — z czekaniem
+# przy 429/509/503 i wątkobezpiecznym limitem na host. User-Agent ogólny (bez danych osobowych).
+import json, math, threading, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+UA = {'User-Agent': 'football-manager-game-map-import/1.0'}
+OVERPASS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+_t = {}; _lock = {}; _glob = threading.Lock(); _ovp = threading.Semaphore(2); _ovp_ok = [0]
+def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+def _host_lock(h):
+    with _glob: return _lock.setdefault(h, threading.Lock())
+def get(url, delay=1.1, data=None, timeout=120):
+    h = urllib.parse.urlparse(url).netloc
+    for proba in range(4):
+        with _host_lock(h):
+            d = time.time() - _t.get(h, 0)
+            if d < delay: time.sleep(delay - d)
+            _t[h] = time.time()
+        try:
+            req = urllib.request.Request(url, headers=UA, data=urllib.parse.urlencode(data).encode() if data else None)
+            return urllib.request.urlopen(req, timeout=timeout).read(), 200
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 509, 503, 502, 504):
+                log('limit', h, e.code, 'czekam'); time.sleep(45 * (proba + 1)); continue
+            return None, e.code
+        except Exception as e:
+            log('błąd sieci', h, str(e)[:80]); time.sleep(8)
+    return None, 0
+
+def nominatim(q, gps=None):
+    par = {'q': q, 'format': 'json', 'limit': 8, 'countrycodes': 'pl'}
+    if gps: par.update({'viewbox': f'{gps[1]-0.09},{gps[0]+0.06},{gps[1]+0.09},{gps[0]-0.06}', 'bounded': 1})
+    b, _ = get('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(par), delay=1.15)
+    try: return json.loads(b) if b else []
+    except ValueError: return []
+
+def bbox(lat, lon, r):
+    dlat = r / 110540; dlon = r / (111320 * math.cos(math.radians(lat)))
+    return lat - dlat, lon - dlon, lat + dlat, lon + dlon
+
+# ——— wspólna struktura danych: nodes {id: (lat, lon, tags)}, ways {id: (refs, tags)}, rels [(members, tags)] ———
+def z_xml(b):
+    root = ET.fromstring(b); nodes = {}; ways = {}; rels = []
+    for n in root.findall('node'): nodes[n.get('id')] = (float(n.get('lat')), float(n.get('lon')), {t.get('k'): t.get('v') for t in n.findall('tag')})
+    for w in root.findall('way'): ways[w.get('id')] = ([nd.get('ref') for nd in w.findall('nd')], {t.get('k'): t.get('v') for t in w.findall('tag')})
+    for rl in root.findall('relation'): rels.append(([(m.get('type'), m.get('ref'), m.get('role')) for m in rl.findall('member')], {t.get('k'): t.get('v') for t in rl.findall('tag')}))
+    return nodes, ways, rels
+def z_overpass(js):
+    nodes = {}; ways = {}; rels = []
+    def droga(wid, geom, tags):
+        refs = []
+        for i, g in enumerate(geom or []):
+            if g is None: continue
+            nid = f'{wid}_{i}'; nodes[nid] = (g['lat'], g['lon'], {}); refs.append(nid)
+        if len(refs) > 2 and nodes[refs[0]][:2] == nodes[refs[-1]][:2]: refs[-1] = refs[0]
+        ways[wid] = (refs, tags)
+    for e in js.get('elements', []):
+        if e['type'] == 'node': nodes[str(e['id'])] = (e['lat'], e['lon'], e.get('tags', {}))
+        elif e['type'] == 'way': droga(str(e['id']), e.get('geometry'), e.get('tags', {}))
+        elif e['type'] == 'relation':
+            mem = []
+            for i, m in enumerate(e.get('members', [])):
+                if m['type'] == 'way' and m.get('geometry'):
+                    wid = f"{m['ref']}"
+                    if wid not in ways: droga(wid, m['geometry'], {})
+                    mem.append(('way', wid, m.get('role', '')))
+            rels.append((mem, e.get('tags', {})))
+    return nodes, ways, rels
+
+ZAPYTANIE = '''[out:json][timeout:90];(
+way["building"]({b});relation["building"]({b});node["natural"="tree"]({b});
+way["natural"~"^(tree_row|wood|water|scrub|heath|grassland|wetland|sand)$"]({b});relation["natural"~"^(wood|water)$"]({b});
+way["landuse"]({b});relation["landuse"]({b});way["highway"]({b});way["railway"]({b});
+way["barrier"~"^(fence|wall|hedge|retaining_wall)$"]({b});way["waterway"]({b});way["water"]({b});
+way["leisure"]({b});relation["leisure"]({b});way["amenity"]({b});way["man_made"]({b});
+node["man_made"~"^(water_tower|chimney|mast|tower|communications_tower|floodlight)$"]({b});node["power"~"^(tower|generator)$"]({b});
+node["historic"~"^(wayside_shrine|wayside_cross|memorial)$"]({b});node["highway"~"^(street_lamp|bus_stop)$"]({b});
+node["amenity"~"^(bench|waste_basket|bicycle_parking)$"]({b});node["leisure"="playground"]({b});node["light_source"]({b});
+);out tags geom;'''
+def overpass(lat, lon, r, zap=ZAPYTANIE):
+    s, w, n, e = bbox(lat, lon, r); b = f'{s:.6f},{w:.6f},{n:.6f},{e:.6f}'
+    with _ovp:
+        for i in range(len(OVERPASS)):
+            url = OVERPASS[(_ovp_ok[0] + i) % len(OVERPASS)]
+            raw, kod = get(url, delay=0.5, data={'data': zap.replace('{b}', b)}, timeout=150)
+            if raw:
+                try: js = json.loads(raw)
+                except ValueError: continue
+                if js.get('remark', '').startswith('runtime error'): continue
+                _ovp_ok[0] = (_ovp_ok[0] + i) % len(OVERPASS); return z_overpass(js)
+    return None
+def mapa_api(lat, lon, r):
+    s, w, n, e = bbox(lat, lon, r)
+    b, kod = get(f'https://api.openstreetmap.org/api/0.6/map?bbox={w:.6f},{s:.6f},{e:.6f},{n:.6f}', delay=1.2)
+    if not b: return None, kod
+    try: return z_xml(b), 200
+    except ET.ParseError: return None, -1
+def pobierz_obszar(lat, lon, r, zrodlo='overpass'):
+    """Dane OSM obszaru ±r m: Overpass (lżejsze, tylko potrzebne obiekty), w razie kłopotów API /map."""
+    if zrodlo == 'overpass':
+        m = overpass(lat, lon, r)
+        if m: return m
+    m, kod = mapa_api(lat, lon, r)
+    if not m and kod == 400: m, kod = mapa_api(lat, lon, min(r, 220))
+    if not m and zrodlo != 'overpass': m = overpass(lat, lon, r)
+    return m
+def geometria_drogi(wid):
+    b, _ = get(f'https://api.openstreetmap.org/api/0.6/way/{wid}/full', delay=1.2)
+    if not b: return None
+    try: rt = ET.fromstring(b)
+    except ET.ParseError: return None
+    return [(float(n.get('lat')), float(n.get('lon'))) for n in rt.findall('node')]
+def boiska_w_obszarze(lat, lon, r):
+    m = overpass(lat, lon, r, '[out:json][timeout:60];(way["leisure"="pitch"]({b}););out tags geom;')
+    if m is None:
+        m, _ = mapa_api(lat, lon, min(r, 600))
+    return m

@@ -41,7 +41,7 @@ export function Rozmowa({ s, z, widoczny, onClose, odswiez }: { s: StanGry; z: Z
 
   const Dymek = ({ tekst, trenera }: { tekst: string; trenera?: boolean }) => (
     <View style={[st.wiersz, { gap: 8, marginTop: 8, flexDirection: trenera ? "row-reverse" : "row" }]}>
-      {trenera ? <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={32} zdjecie={s.trenerZdjecie} jersey="#2b2f45" /> : <TwarzZawodnika s={s} z={z} rozmiar={32} />}
+      {trenera ? <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={32} zdjecie={s.trenerZdjecie} jersey="#2b2f45"  rola="trener" dna={s.trenerDna} /> : <TwarzZawodnika s={s} z={z} rozmiar={32} />}
       <View style={{ flex: 1, backgroundColor: trenera ? K.karta2 : "rgba(90,169,255,0.14)", borderRadius: 14, padding: 10, maxWidth: "85%", borderWidth: 1, borderColor: trenera ? "rgba(255,206,71,0.25)" : "rgba(90,169,255,0.35)", ...(trenera ? { borderTopRightRadius: 4 } : { borderTopLeftRadius: 4 }), ...web({ backgroundImage: trenera ? "linear-gradient(180deg, #23344c 0%, #17263a 100%)" : "linear-gradient(180deg, rgba(90,169,255,0.28) 0%, rgba(40,80,140,0.22) 100%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
         {(() => { if (trenera) return <Text style={st.tekst}>{tekst}</Text>; const w = wypowiedz(s, z, tekst, { ton: tekst === reakcja && wynik ? (wynik.delta >= 0 ? "plus" : "minus") : undefined }); return (<>
           <Text style={st.tekst}>{w.tekst}</Text>

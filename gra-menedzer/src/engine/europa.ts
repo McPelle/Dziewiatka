@@ -9,6 +9,7 @@ import { dopKlubu, narzKlubu } from "./odmiana";
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../data/europa-kluby";
 import { los, poisson, szansa, wybierz, zl } from "./losuj";
 import { silaKlubu } from "./swiat";
+import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 import { obsadaMiedzynarodowa } from "../data/sedziowie";
 import type { Europa, EuroRywal, MeczLigowy, StanGry } from "./types";
 
@@ -33,10 +34,11 @@ function etapy(r: Europa["rozgrywki"]): Etap[] {
     { nazwa: "Półfinał", typ: "ko" },
     { nazwa: "FINAŁ", typ: "final" },
   ];
+  // R162: lista dostępu 2026/27 dla Polski — wszystkie polskie drużyny zaczynają od II rundy eliminacji (LM, LE, LK)
   if (r === "LM")
-    return [{ nazwa: "3. runda eliminacji", typ: "kwal" }, { nazwa: "Runda play-off eliminacji", typ: "kwal" }, { nazwa: "Faza ligowa", typ: "liga" }, ...koniec];
+    return [{ nazwa: "2. runda eliminacji", typ: "kwal" }, { nazwa: "3. runda eliminacji", typ: "kwal" }, { nazwa: "Runda play-off eliminacji", typ: "kwal" }, { nazwa: "Faza ligowa", typ: "liga" }, ...koniec];
   if (r === "LE")
-    return [{ nazwa: "Runda play-off eliminacji", typ: "kwal" }, { nazwa: "Faza ligowa", typ: "liga" }, ...koniec];
+    return [{ nazwa: "2. runda eliminacji", typ: "kwal" }, { nazwa: "3. runda eliminacji", typ: "kwal" }, { nazwa: "Runda play-off eliminacji", typ: "kwal" }, { nazwa: "Faza ligowa", typ: "liga" }, ...koniec];
   return [{ nazwa: "2. runda eliminacji", typ: "kwal" }, { nazwa: "3. runda eliminacji", typ: "kwal" }, { nazwa: "Runda play-off eliminacji", typ: "kwal" }, { nazwa: "Faza ligowa", typ: "liga" }, ...koniec]; // LK
 }
 
@@ -119,28 +121,54 @@ function nagrodaEtapu(r: Europa["rozgrywki"], etap: Etap, pkt: number): number {
   return Math.round((baza * mn) / 100_000) * 100_000;
 }
 
-/** Kwalifikacja europejska wg miejsca w Ekstraklasie i zdobycia Pucharu Polski (dostęp zbliżony do realnego dla Polski). */
+/** Kwalifikacja europejska — lista dostępu UEFA dla Polski na 2026/27 (15. miejsce w rankingu krajowym UEFA po sezonie
+ *  2024/25 → 5 drużyn): mistrz i wicemistrz — eliminacje Ligi Mistrzów (od II rundy), zdobywca Pucharu Polski — Liga Europy,
+ *  dwie kolejne drużyny tabeli — Liga Konferencji. R162/R163: gdy zdobywca PP jest w czołowej dwójce, jego miejsce w LE
+ *  przechodzi na 3. drużynę, a LK na 4. i 5. (tak było w 2026/27: Górnik — wicemistrz i zdobywca PP; LE Jagiellonia,
+ *  LK Raków i GKS Katowice). Gdy zdobywca PP jest na 3.–4. miejscu, LK dostają kolejne drużyny. Zdobywca PP z niższej ligi
+ *  też gra w LE (SIL-078; np. Wisła Kraków 2024). Gra przyjmuje tę listę dostępu na kolejne sezony (rankingu UEFA nie symuluje). */
 export function kwalifikacjaEuropejska(poziom: number, miejsce: number, zdobywcaPP: boolean, miejsceZdobywcyPP?: number): Europa["rozgrywki"] | null {
-  // SIL-078: miejsce zdobywcy Pucharu Polski nie zależy od ligi (np. Wisła Kraków z I ligi — eliminacje LE 2024/25)
-  if (zdobywcaPP && !(poziom === 1 && miejsce === 1)) return "LE"; // zdobywca Pucharu Polski → Liga Europy
+  if (zdobywcaPP && !(poziom === 1 && miejsce <= 2)) return "LE";
   if (poziom !== 1) return null; // z ligi — tylko Ekstraklasa
-  if (miejsce === 1) return "LM"; // mistrz → eliminacje Ligi Mistrzów
-  // Zasady UEFA: gdy zdobywca Pucharu Polski zakwalifikował się już z ligi (mistrz), jego miejsce w LE przechodzi na wicemistrza,
-  // a miejsca w Lidze Konferencji przesuwają się w dół tabeli; gdy zdobywca PP jest na 2.–3. miejscu, LK dostaje 4. drużyna.
-  const ppZLigi = miejsceZdobywcyPP != null && miejsceZdobywcyPP >= 1 && miejsceZdobywcyPP <= 3;
-  if (miejsceZdobywcyPP === 1 && miejsce === 2) return "LE";
-  const ostatnieLK = ppZLigi ? 4 : 3;
-  if (miejsce >= 2 && miejsce <= ostatnieLK) return "LK";
+  if (miejsce <= 2) return "LM";
+  const ppWCzolowce = miejsceZdobywcyPP === 1 || miejsceZdobywcyPP === 2;
+  const sloty: Europa["rozgrywki"][] = ppWCzolowce ? ["LE", "LK", "LK"] : ["LK", "LK"];
+  let i = 0;
+  for (let poz = 3; i < sloty.length; poz++) {
+    if (poz === miejsceZdobywcyPP) continue; // zdobywca PP ma już miejsce w LE
+    if (poz === miejsce) return sloty[i];
+    i++;
+  }
   return null;
 }
 
 /** Tworzy europejską kampanię na nowy sezon (rozkłada etapy na kolejki). */
 export function nowaEuropa(s: StanGry, rozgrywki: Europa["rozgrywki"]): Europa {
   const et = etapy(rozgrywki);
-  const kolejek = s.ligi[0].terminarz.length;
-  const krok = Math.max(2, Math.floor((kolejek - 2) / et.length));
+  // R164: etapy w realnych terminach UEFA (rozstrzygnięcie = rewanż / ostatni mecz etapu): II runda el. koniec lipca,
+  // III runda połowa sierpnia, play-off koniec sierpnia, faza ligowa wrzesień–styczeń (LK do połowy grudnia),
+  // play-off fazy pucharowej koniec lutego, 1/8 marzec, ćwierćfinały kwiecień, półfinały początek maja, finał koniec maja.
+  // Mecz europejski przypisany jest do pierwszej kolejki ligowej po tym terminie.
+  const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1] ?? s.ligi[0];
+  const kolejek = lg.terminarz.length;
+  const kal = kalendarzSzczebla(lg.nazwa, lg.poziom);
+  const rJ = s.sezon;
+  const termin: Record<string, [number, number, number]> = {
+    "2. runda eliminacji": [rJ, 7, 29], "3. runda eliminacji": [rJ, 8, 12], "Runda play-off eliminacji": [rJ, 8, 26],
+    "Faza ligowa": rozgrywki === "LK" ? [rJ, 12, 17] : [rJ + 1, 1, 28],
+    "Runda play-off fazy pucharowej": [rJ + 1, 2, 25], "1/8 finału": [rJ + 1, 3, 18], "Ćwierćfinał": [rJ + 1, 4, 15],
+    "Półfinał": [rJ + 1, 5, 6], "FINAŁ": [rJ + 1, 5, 26],
+  };
+  const daty = Array.from({ length: kolejek }, (_, k) => dateKolejki(s.sezon, kolejek, k, kal).getTime());
   const harmonogram: number[] = [];
-  for (let i = 0; i < et.length; i++) harmonogram.push(2 + i * krok);
+  for (const e of et) {
+    const [r, m, d] = termin[e.nazwa] ?? [rJ + 1, 5, 26];
+    const t = new Date(r, m - 1, d).getTime();
+    let k = daty.findIndex((x) => x >= t); if (k < 0) k = kolejek - 1;
+    const poprz = harmonogram[harmonogram.length - 1];
+    if (poprz != null && k <= poprz) k = Math.min(kolejek - 1, poprz + 1);
+    harmonogram.push(k);
+  }
   return { rozgrywki, faza: "w_toku", runda: 0, przeciwnik: null, nazwaRundy: et[0].nazwa, harmonogram, sciezka: [] };
 }
 

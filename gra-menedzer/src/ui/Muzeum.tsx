@@ -10,7 +10,7 @@ import type { Klub, StanGry } from "../engine/types";
 import { barwyKlubu } from "./barwy";
 import { Herb } from "./Herb";
 import { K, KOLOR_POZ, st } from "./styl";
-import { Twarz } from "./Twarz";
+import { Twarz, dnaOsoby } from "./Twarz";
 import { GaleriaZdjec, ZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { liczba } from "./format";
 
@@ -44,7 +44,7 @@ function WierszLegendy({ s, klubId, l, miejsce, miara, odswiez }: { s: StanGry; 
   return (
     <View style={[st.wiersz, { gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
       <Text style={{ width: 20, color: miejsce <= 3 ? K.akcent : K.szary, fontWeight: "900", textAlign: "right" }}>{miejsce}.</Text>
-      <Twarz seed={l.imie + l.nazwisko} cechy={l.twarz} kraj={l.kraj} rozmiar={34} jersey={jersey} zdjecie={s.zawodnicy[l.id]?.zdjecie} />
+      <Twarz seed={l.imie + l.nazwisko} cechy={l.twarz} kraj={l.kraj} rozmiar={34} jersey={jersey} zdjecie={s.zawodnicy[l.id]?.zdjecie} dna={s.zawodnicy[l.id]?.dna ?? dnaOsoby("zawodnik", l.id)} />
       <View style={{ flex: 1 }}>
         <Text style={[st.tekst, { fontSize: 14, fontWeight: "700" }]} numberOfLines={1}>
           {l.imie} {l.nazwisko} {l.wychowanek ? "🎓" : ""}{l.kapitan ? " ©" : ""}{zastrzezony ? " 🏛" : ""}

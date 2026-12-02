@@ -9,10 +9,12 @@ import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import { WidokKlubu } from "./WidokKlubu";
 import { K, st, web } from "./styl";
+import { PlakietkaPoz, PustyStan } from "./komponenty";
+import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
-const KOL = { nr: 30, herb: 28, ovr: 32, liczba: 26, br: 46, pkt: 30 };
+const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
 type Widok = "tabela" | "strzelcy" | "asysty" | "konta" | "xi";
 const WIDOKI: [Widok, string][] = [["tabela", "Tabela"], ["strzelcy", "Strzelcy"], ["asysty", "Asysty"], ["konta", "Czyste konta"], ["xi", "⭐ XI kolejki"]];
 
@@ -23,6 +25,7 @@ export function Tabela({ s }: { s: StanGry }) {
   const [profil, setProfil] = useState<string | null>(null);
   const [, setT] = useState(0);
   const [xiIdx, setXiIdx] = useState<number | null>(null);
+  const [pelna, setPelna] = useState(false); // widok kolumn: skrót (M, +/−, forma, pkt) albo pełny (OVR, W, R, P, bramki)
   const liga = s.ligi[poziom - 1];
   const tabela = tabelaLigi(s, liga);
   const strefy = strefyTabeli(s, poziom, tabela.length);
@@ -65,12 +68,17 @@ export function Tabela({ s }: { s: StanGry }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         <View style={[st.wiersz, { gap: 10, paddingHorizontal: 14, paddingTop: 8 }]}>
           <LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={34} />
-          <Text style={[st.tytul, { fontSize: 17, flex: 1 }]}>{nazwaLigi(liga.nazwa)}</Text>
+          <Text style={[st.tytul, { fontSize: 17, flex: 1 }]} numberOfLines={2}>{nazwaLigi(liga.nazwa)}</Text>
+          {widok === "tabela" && (
+            <Pressable onPress={() => setPelna((x) => !x)} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>
+              <Text style={[st.przyciskMalyTekst, { fontSize: 12.5 }]}>{pelna ? "◧ Skrót" : "▦ Pełna"}</Text>
+            </Pressable>
+          )}
         </View>
         {widok === "xi" ? (
           (() => {
             const hist = s.xiHistoria ?? (s.xiKolejki ? [s.xiKolejki] : []);
-            if (!hist.length) return <View style={st.karta}><Text style={st.naglowek}>⭐ Najlepsza jedenastka kolejki</Text><Text style={st.maly}>Rozegraj kolejkę — po niej wybierzemy XI kolejki Twojej ligi.</Text></View>;
+            if (!hist.length) return <View style={st.karta}><Text style={st.naglowek}>⭐ Najlepsza jedenastka kolejki</Text><PustyStan ikona="⭐" tytul="Jeszcze bez jedenastki kolejki" podpowiedz="Rozegraj kolejkę — po niej wybierzemy XI kolejki Twojej ligi." /></View>;
             const idx = xiIdx == null ? hist.length - 1 : Math.max(0, Math.min(hist.length - 1, xiIdx));
             const xi = hist[idx];
             return (
@@ -94,11 +102,17 @@ export function Tabela({ s }: { s: StanGry }) {
               <View style={[st.wiersz, { paddingBottom: 6 }]}>
                 <Text style={[st.maly, { width: KOL.nr }]}>#</Text>
                 <Text style={[st.maly, { flex: 1, marginLeft: KOL.herb }]}>Drużyna</Text>
-                <Text style={[st.maly, { width: KOL.ovr, textAlign: "center" }]}>OVR</Text>
-                {["M", "W", "R", "P"].map((h) => (
-                  <Text key={h} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{h}</Text>
-                ))}
-                <Text style={[st.maly, { width: KOL.br, textAlign: "center" }]}>Br</Text>
+                {pelna ? <>
+                  <Text style={[st.maly, { width: KOL.ovr, textAlign: "center" }]}>OVR</Text>
+                  {["M", "W", "R", "P"].map((h) => (
+                    <Text key={h} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{h}</Text>
+                  ))}
+                  <Text style={[st.maly, { width: KOL.br, textAlign: "center" }]}>Br</Text>
+                </> : <>
+                  <Text style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>M</Text>
+                  <Text style={[st.maly, { width: KOL.rb, textAlign: "center" }]}>+/−</Text>
+                  <Text style={[st.maly, { width: KOL.forma, textAlign: "center" }]}>Forma</Text>
+                </>}
                 <Text style={[st.maly, { width: KOL.pkt, textAlign: "center" }]}>Pkt</Text>
               </View>
               {tabela.map((w, i) => {
@@ -113,12 +127,20 @@ export function Tabela({ s }: { s: StanGry }) {
                       <Text style={{ color: kolor === "transparent" ? K.tekst : "#08130c", fontWeight: "900", fontSize: 12 }}>{i + 1}</Text>
                     </View>
                     <Herb klub={k} rozmiar={22} />
-                    <Text numberOfLines={1} style={[st.tekst, { flex: 1, marginLeft: KOL.herb - 22, fontWeight: moj ? "800" : "400", fontSize: 14 }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}</Text>
-                    <Text style={{ width: KOL.ovr, textAlign: "center", color: K.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
-                    {[w.m, w.w, w.r, w.p].map((x, j) => (
-                      <Text key={j} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{x}</Text>
-                    ))}
-                    <Text style={[st.maly, { width: KOL.br, textAlign: "center" }]}>{w.bz}:{w.bs}</Text>
+                    <Text numberOfLines={1} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: KOL.herb - 22, fontWeight: moj ? "800" : "500", fontSize: 14 }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}</Text>
+                    {pelna ? <>
+                      <Text style={{ width: KOL.ovr, textAlign: "center", color: K.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
+                      {[w.m, w.w, w.r, w.p].map((x, j) => (
+                        <Text key={j} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{x}</Text>
+                      ))}
+                      <Text style={[st.maly, { width: KOL.br, textAlign: "center" }]}>{w.bz}:{w.bs}</Text>
+                    </> : <>
+                      <Text style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{w.m}</Text>
+                      <Text style={[st.maly, { width: KOL.rb, textAlign: "center", fontWeight: "700", color: w.bz - w.bs > 0 ? K.zielony : w.bz - w.bs < 0 ? K.czerwony : K.szary }]}>{w.bz - w.bs > 0 ? "+" : ""}{w.bz - w.bs}</Text>
+                      <View style={{ width: KOL.forma, flexDirection: "row", justifyContent: "center", gap: 2 }}>
+                        {Array.from({ length: 5 }, (_, j) => { const r = w.forma.slice(-5)[j]; return <View key={j} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: !r ? "rgba(255,255,255,0.12)" : r === "W" || r === "Z" ? K.zielony : r === "P" ? K.czerwony : "#8a9bb0" }} />; })}
+                      </View>
+                    </>}
                     <Text style={[st.tekst, { width: KOL.pkt, textAlign: "center", fontWeight: "900", color: moj ? K.akcent : K.tekst, fontSize: 15 }, web({ textShadow: "0 1px 4px rgba(0,0,0,0.6)" })]}>{w.pkt}</Text>
                   </Pressable>
                 );
@@ -133,7 +155,13 @@ export function Tabela({ s }: { s: StanGry }) {
             <View style={st.karta}>
               <Text style={st.naglowek}>Najlepsza obrona</Text>
               {[...tabela].sort((a, b) => a.bs - b.bs).slice(0, 3).map((w, i) => (
-                <Text key={w.klubId} style={st.maly}>{i + 1}. {s.kluby[w.klubId].nazwa} — straconych bramek: {w.bs}</Text>
+                <View key={w.klubId} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
+                  <Text style={[st.maly, { width: 18, fontWeight: "800" }]}>{i + 1}.</Text>
+                  <Herb klub={s.kluby[w.klubId]} rozmiar={22} />
+                  <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{s.kluby[w.klubId].nazwa}</Text>
+                  <Text style={{ color: K.zielony, fontWeight: "900", fontSize: 15 }}>{w.bs}</Text>
+                  <Text style={[st.maly, { fontSize: 11 }]}>str.</Text>
+                </View>
               ))}
             </View>
           </>
@@ -145,14 +173,18 @@ export function Tabela({ s }: { s: StanGry }) {
             {(() => {
               const klucz = widok === "strzelcy" ? "gole" : widok === "asysty" ? "asysty" : "czysteKonta";
               const lista = ranking(klucz as "gole" | "asysty" | "czysteKonta");
-              if (!lista.length) return <Text style={st.maly}>Brak danych — rozegraj kilka kolejek.</Text>;
+              if (!lista.length) return <PustyStan ikona={widok === "strzelcy" ? "⚽" : widok === "asysty" ? "🎯" : "🧤"} tytul="Brak danych" podpowiedz="Ranking pojawi się po pierwszych kolejkach." />;
               return lista.map((z, i) => (
                 <Pressable key={z.id} onPress={() => setProfil(z.id)} style={[st.wiersz, { paddingVertical: 6, minHeight: 44, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                   <Text style={[st.maly, { width: 24 }]}>{i + 1}.</Text>
-                  {z.klubId && s.kluby[z.klubId] ? <Herb klub={s.kluby[z.klubId]} rozmiar={18} /> : null}
-                  <View style={{ flex: 1, marginLeft: 6 }}>
+                  <TwarzZawodnika s={s} z={z} rozmiar={34} />
+                  <View style={{ flex: 1, marginLeft: 8, minWidth: 0 }}>
                     <Text numberOfLines={1} style={[st.tekst, { fontSize: 14, fontWeight: z.klubId === s.mojKlub ? "800" : "400" }]}>{z.imie} {z.nazwisko}</Text>
-                    <Text style={st.maly} numberOfLines={1}>{z.klubId ? s.kluby[z.klubId]?.nazwa ?? "" : ""}</Text>
+                    <View style={[st.wiersz, { gap: 5, marginTop: 2 }]}>
+                      <PlakietkaPoz poz={z.poz} maly />
+                      {z.klubId && s.kluby[z.klubId] ? <Herb klub={s.kluby[z.klubId]} rozmiar={14} /> : null}
+                      <Text style={[st.maly, { flex: 1 }]} numberOfLines={1}>{z.klubId ? s.kluby[z.klubId]?.nazwa ?? "" : ""}</Text>
+                    </View>
                   </View>
                   <Text style={{ color: K.akcent, fontSize: 18, fontWeight: "900", width: 36, textAlign: "right" }}>
                     {widok === "strzelcy" ? z.gole : widok === "asysty" ? z.asysty : z.czysteKonta}

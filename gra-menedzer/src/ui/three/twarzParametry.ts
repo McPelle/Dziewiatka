@@ -184,7 +184,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const tuszaWiek = Math.max(0, wiek - 30) / 30 * (0.3 + R() * 0.7) * (gracz ? 0.3 : 1);
   morfy.waga = clamp(tusza0 + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza0 * 1.5, 0, 1) * (gracz ? 1 : 0.6);
   morfy.tusza = clamp(morfy.tusza + morfy.waga * 0.4, -0.5, 1.1);
-  morfy.mlody = clamp((24 - wiek) / 8, 0, 1) * 0.85;
+  morfy.mlody = clamp((24 - wiek) / 8, 0, 1) * 0.5;
   morfy.stary = clamp((wiek - 28) / 45, 0, 1) * 1.1;
   morfy.afryka = afr; morfy.azja = azjata;
   // ——— blizny, smaczki ———
