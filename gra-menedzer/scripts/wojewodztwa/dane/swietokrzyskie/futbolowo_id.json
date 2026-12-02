@@ -11,21 +11,26 @@
   "bolmin",
   "bucovia-bukowa",
   "bucoviabukowa",
+  "cukrownikwlostow",
   "czarnipolaniec",
   "dab-naglowice",
   "dabnaglowice",
+  "dolomit-bogoria",
+  "dolomitbogoria",
   "dziki-skarzysko-kamienna",
   "dzikiskarzyskokamienna",
   "falkow",
   "gks-gorno",
   "gks-imielno",
   "gks-nowiny",
+  "gks-obrazow",
   "gks-rudki",
   "gks-solec-zdroj",
   "gks-wojciechowice",
   "gksgorno",
   "gksimielno",
   "gksnowiny",
+  "gksobrazow",
   "gksrudki",
   "gkssoleczdroj",
   "gkswojciechowice",
@@ -39,6 +44,8 @@
   "grod-wislica",
   "grodcminsk",
   "grodwislica",
+  "gts-rakow",
+  "gtsrakow",
   "hetmanwloszczowa",
   "hubal-linow",
   "huballinow",
@@ -47,6 +54,7 @@
   "kkpkoronakielce",
   "klimontowianka-klimontow",
   "klimontowiankaklimontow",
+  "koprzywiankakoprzywnica",
   "korona-kielce",
   "koronakielce",
   "ks-smykow",
@@ -56,6 +64,7 @@
   "ksimielno",
   "kslaczna",
   "ksnowiny",
+  "ksobrazow",
   "ksopatow",
   "ksrudki",
   "kssamborzec",
@@ -67,9 +76,14 @@
   "lechiastrawczyn",
   "lks-bolmin",
   "lksbolmin",
+  "lkslagow",
   "lysicabodzentyn",
+  "lzs-czarnocin",
   "lzs-samborzec",
+  "lzsczarnocin",
   "lzssamborzec",
+  "marol-jacentow",
+  "maroljacentow",
   "mss-maslow",
   "mssmaslow",
   "neptun-konskie",
@@ -84,6 +98,7 @@
   "nidzica-dobieslawice",
   "nidzicadobieslawice",
   "nowiny",
+  "obrazow",
   "oks-opatow",
   "oksopatow",
   "olimpia-pogon-staszow",
@@ -103,6 +118,8 @@
   "plomienwolkaklucka",
   "polanie-pierzchnica",
   "polaniepierzchnica",
+  "polesie-wiazownica",
+  "polesiewiazownica",
   "polonia-bialogon-kielce",
   "poloniabialogonkielce",
   "radiators-staporkow",
@@ -118,11 +135,15 @@
   "sokolrykoszyn",
   "soleczdroj",
   "sparta-kazimierza-wielka",
+  "sparta-koniemloty",
   "spartakazimierzawielka",
+  "spartakoniemloty",
   "spartakus-daleszyce",
   "spartakusdaleszyce",
   "star-starachowice",
   "starstarachowice",
+  "strzelec-chroberz",
+  "strzelecchroberz",
   "tecza-gowarczow",
   "teczagowarczow",
   "top-spin-promnik",
@@ -344,5 +365,49 @@
  "aks busko zdroj": [
   "385",
   "czarnipolaniec"
+ ],
+ "mgts dzialoszyce": [
+  "36749",
+  "lzs-czarnocin"
+ ],
+ "solec zdroj": [
+  "36752",
+  "lzs-czarnocin"
+ ],
+ "strzelec chroberz": [
+  "33569",
+  "lzs-czarnocin"
+ ],
+ "deko wloszczowa": [
+  "19658",
+  "lzs-czarnocin"
+ ],
+ "zielen zelislawice": [
+  "8361",
+  "lzs-czarnocin"
+ ],
+ "zryw skroniow": [
+  "8364",
+  "lzs-czarnocin"
+ ],
+ "czarnocin": [
+  "11374",
+  "lzs-czarnocin"
+ ],
+ "jawornik gorzkow": [
+  "13395",
+  "lzs-czarnocin"
+ ],
+ "start slupia jedrzejowska": [
+  "1512",
+  "lzs-czarnocin"
+ ],
+ "samborzec": [
+  "10968",
+  "koprzywiankakoprzywnica"
+ ],
+ "koprzywianka koprzywnica": [
+  "10964",
+  "koprzywiankakoprzywnica"
  ]
 }

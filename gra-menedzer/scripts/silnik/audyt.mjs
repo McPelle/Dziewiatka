@@ -200,7 +200,7 @@ const PROBKUJ = (ms) => new Promise((ok) => {
           if (kat > 0.01) { // kość się zmieniła (dalecy zawodnicy liczeni co 2.–3. klatkę — liczymy na czas od ostatniej zmiany)
             const czas = (t - s.t) / 1000; const w = kat / Math.max(czas, 1 / 120);
             wynik.probek_kosci++; if (wynik.predk_katowe.length < 40000) wynik.predk_katowe.push(w);
-            if (kat > 30) { wynik.skoki_kosci++; wynik.najgorsze[k.name] = (wynik.najgorsze[k.name] || 0) + 1; }
+            if (kat > 30 && w > 1500) { /* >30° i >1500°/s: przy kilku FPS duży kąt między próbkami bywa poprawny */ wynik.skoki_kosci++; wynik.najgorsze[k.name] = (wynik.najgorsze[k.name] || 0) + 1; }
             p.q.set(k, { x: q.x, y: q.y, z: q.z, w: q.w, t });
           }
         } else p.q.set(k, { x: q.x, y: q.y, z: q.z, w: q.w, t });

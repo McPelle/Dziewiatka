@@ -257,7 +257,8 @@ function fazaKroku(r: Rig, dtF: number) {
   let sw = 0, sl = 0;
   for (const n in V_PROJ) { const a = r.akcje[n]; if (!a) continue; const w = a.getEffectiveWeight(); if (w > 0.001) { sw += w; sl += w * V_PROJ[n] * a.getClip().duration; } }
   const L = sw > 0.01 ? sl / sw : (r.Lkroku ?? 2.2); r.Lkroku = L;
-  if (!r.jednorazowa) r.faza = ((r.faza ?? 0) + ((r.vAkt ?? 0) * dtF * (r.skalaCzasu ?? 1)) / Math.max(0.5, L)) % 1;
+  void dtF; // faza rośnie w lokomocjaGen() z rzeczywistego przesunięcia postaci (logika meczu ogranicza krok czasu do 0,05 s,
+  // więc przy niskim FPS świat zwalnia — animacja liczona z czasu rysowania wyprzedzała ruch i stopy się ślizgały)
   for (const n in V_PROJ) { const a = r.akcje[n]; if (a) a.time = (r.faza ?? 0) * a.getClip().duration; }
 }
 const _qk = new THREE.Quaternion(), _qm = new THREE.Quaternion();
@@ -543,6 +544,8 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
     if (r.pozPop) {
       _pd.subVectors(_pl, r.pozPop); _pd.y = 0; const d = _pd.length();
       if (d > 1e-4) { const ry = g.rotation.y; bok = (_pd.x * Math.cos(ry) - _pd.z * Math.sin(ry)) / d; } // +1: w lewo postaci (+X modelu)
+      // faza kroku z przebytej drogi (długość cyklu klipu × skala postaci): stopa w podporze stoi na murawie przy każdym FPS i tempie meczu
+      if (d < 1.5 && !r.jednorazowa) r.faza = ((r.faza ?? 0) + d / Math.max(0.4, (r.Lkroku ?? 2.2) * (g.scale.y || 1))) % 1;
       let dr = g.rotation.y - (r.rotPop ?? g.rotation.y); dr = Math.atan2(Math.sin(dr), Math.cos(dr)); om = dr / dt;
     }
     (r.pozPop ??= new THREE.Vector3()).copy(_pl); r.rotPop = g.rotation.y;
