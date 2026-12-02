@@ -13,6 +13,26 @@ let gltfCywil: GLTF | null = null;
 let ladowanie: Promise<boolean> | null = null;
 
 export const modelGotowy = () => !!gltf;
+/** Zapętlone klipy scen (szatnia, rozmowa, konferencja, prezentacja). */
+const KLIPY_SCEN = ["mowi", "sluchaSiedzi", "siedziSmutny", "siedziRadosc", "rekeSkrzyz", "przyStole", "mowiPrzyStole", "podpis", "trzymaSzal", "siedziRekeSkrzyz"];
+/** Wysokość siedziska (pod pośladkami) w klipach siedzących i blatu w „przyStole” — dla postaci o skali 1 (mnożyć przez g.scale.y). */
+export const WYS_SIEDZISKA = 0.43, WYS_BLATU = 0.76;
+/** Oba modele (piłkarz + cywil) gotowe — sceny z trenerem, prezesem, dziennikarzami. */
+export const modeleGotowe = () => !!gltf && !!gltfCywil;
+/** Wczytuje piłkarza i cywila (cywil dochodzi chwilę po piłkarzu). */
+export function ladujModele(): Promise<boolean> {
+  return ladujModelPilkarza().then((ok) => ok && new Promise<boolean>((r) => {
+    const t0 = Date.now(); const czekaj = () => { if (gltfCywil) r(true); else if (Date.now() - t0 > 4000) r(false); else setTimeout(czekaj, 40); }; czekaj();
+  }));
+}
+/** Kość rigu po nazwie (hand_r, head, spine_03…). */
+export function koscRig(r: Rig | undefined, nazwa: string): THREE.Object3D | undefined { return r?.korzen.getObjectByName(nazwa) ?? undefined; }
+/** Przyczepia rekwizyt do kości. `ob.position` podane w układzie postaci (g) w pozie spoczynkowej modelu (A-poza, przodem do +Z) —
+ *  wołać zaraz po stworzeniu postaci, zanim mikser ją wyrenderuje. */
+export function przyczep(g: THREE.Object3D, r: Rig | undefined, nazwa: string, ob: THREE.Object3D): boolean {
+  const k = koscRig(r, nazwa); if (!k) return false;
+  g.add(ob); g.updateMatrixWorld(true); k.attach(ob); return true;
+}
 
 /** Wczytuje model raz na całą grę (base64 w paczce — działa offline i w aplikacji PWA). */
 export function ladujModelPilkarza(): Promise<boolean> {
@@ -41,9 +61,10 @@ export interface Rig {
   kosci: Record<string, THREE.Bone | undefined>; ost: number;
   tempo: number; // własny rytm kroku postaci (0,9–1,12)
   postawa: [THREE.Object3D, THREE.Quaternion][]; // własna maniera: pochylenie, głowa, ręce, stopy (lokalne korekty kości)
+  postawaOst?: THREE.Quaternion[]; // korekty nałożone w ostatniej klatce (do zdjęcia przed kolejną)
 }
 
-const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qg = new THREE.Quaternion(), _e = new THREE.Euler();
+const _qCof = new THREE.Quaternion(), _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qg = new THREE.Quaternion(), _e = new THREE.Euler();
 const zero = (o: THREE.Object3D) => !o.rotation.x && !o.rotation.y && !o.rotation.z;
 /** Obrót R (w przestrzeni postaci) wokół stawu kości: q_lok' = qp⁻¹·R·qp·q_lok (qp — obrót rodzica względem postaci). */
 function obrocKosc(k: THREE.Bone | undefined, R: THREE.Quaternion) {
@@ -55,8 +76,12 @@ function obrocKosc(k: THREE.Bone | undefined, R: THREE.Quaternion) {
 /** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj(). */
 export function klatkaRig(r: Rig) {
   const t = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
+  // zdejmij korektę postawy z poprzedniej klatki: mikser nadpisuje kość tylko wtedy, gdy wartość z klipu się zmieniła —
+  // przy stałych kanałach (pozy statyczne, stopy, głowa) korekty kumulowały się klatka po klatce i wykręcały ciało
+  if (r.postawaOst) r.postawa.forEach(([k], i) => k.quaternion.multiply(_qCof.copy(r.postawaOst![i]).invert()));
   r.mixer.update(dt);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa na animacji
+  r.postawaOst = r.postawa.map(([, q], i) => (r.postawaOst?.[i] ?? new THREE.Quaternion()).copy(q));
   const gs = r.gest; if (!gs) return;
   if (zero(gs.tulow) && gs.ramiona.every(zero) && gs.uda.every(zero) && gs.lydki.every(zero)) return;
   r.korzen.updateMatrixWorld(true); gs.g.getWorldQuaternion(_qg);
@@ -180,7 +205,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const akcje: Record<string, THREE.AnimationAction> = {};
   for (const clip of zrodlo.animations) {
     const a = mixer.clipAction(clip); akcje[clip.name] = a;
-    if (!["trucht", "sprint", "stoi", "radosc", "siedzi", "klaszcze"].includes(clip.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (!["trucht", "sprint", "stoi", "radosc", "siedzi", "klaszcze", ...KLIPY_SCEN].includes(clip.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   }
   for (const n of ["stoi", "trucht", "sprint"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = (o.seed % 17) / 17 * a.getClip().duration; } }
   // każda postać inna: wzrost 1,68–1,96 m i budowa (smukła ↔ krępa) z nasionka osoby
@@ -211,7 +236,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   return { g, rig };
 }
 
-const POZA_KLIP: Record<string, string> = { strzal: "strzal", podanie: "podanie", glowka: "glowka", wslizg: "wslizg", radosc: "radosc", rzut: "parada", lezy: "lezy", aut: "aut", siedzi: "siedzi", klaszcze: "klaszcze" };
+const POZA_KLIP: Record<string, string> = { strzal: "strzal", podanie: "podanie", glowka: "glowka", wslizg: "wslizg", radosc: "radosc", rzut: "parada", lezy: "lezy", aut: "aut", siedzi: "siedzi", klaszcze: "klaszcze",
+  // sceny (szatnia, rozmowa, konferencja, prezentacja): klipy z Blendera, zapętlone
+  mowi: "mowi", sluchaSiedzi: "sluchaSiedzi", siedziSmutny: "siedziSmutny", siedziRadosc: "siedziRadosc", rekeSkrzyz: "rekeSkrzyz", przyStole: "przyStole", mowiPrzyStole: "mowiPrzyStole", podpis: "podpis", trzymaSzal: "trzymaSzal", siedziRekeSkrzyz: "siedziRekeSkrzyz" };
 
 /** Steruje animacją: poza jednorazowa (strzał, parada…) albo mieszanie stoi/trucht/sprint wg prędkości (m/s). */
 export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro = false) {

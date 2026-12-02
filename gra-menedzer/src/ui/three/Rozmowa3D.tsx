@@ -1,6 +1,6 @@
 // Rozmowa z zawodnikiem w gabinecie trenera (3D): biurko, okno z widokiem na boisko, tablica taktyczna, gablota z pucharami,
 // herb klubu na ścianie. Zawodnik siedzi naprzeciwko w stroju treningowym klubu i reaguje mimiką i gestami.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
 import { uproscMaterialy } from "./stadion3d";
@@ -11,16 +11,20 @@ import type { Klub, Zawodnik } from "../../engine/types";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { kity } from "../strojeDane";
-import { minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { grajPoze, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { ladujModele, modeleGotowe, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
 
 export function Rozmowa3D({ klub, z, emocja, mowi, trofea }: { klub: Klub; z: Zawodnik; emocja: number; mowi: "trener" | "zawodnik" | null; trofea: number }) {
   const host = useRef<any>(null);
   const stan = useRef({ emocja, mowi }); stan.current = { emocja, mowi };
+  // postacie z Blendera; gdy model się nie wczyta w kilka sekund — postacie proceduralne
+  const [model, setModel] = useState(modeleGotowe());
+  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
-    if (!el || typeof document === "undefined") return;
+    if (!model || !el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
@@ -59,20 +63,26 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea }: { klub: Klub; z: Za
     const gab = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.8, 1.4), new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.4 })); gab.position.set(2.72, 0.9, -1.2); scena.add(gab);
     const zloto = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.25 });
     for (let i = 0; i < Math.min(8, trofea); i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.03, 0.22, 10), zloto); p.position.set(2.5, 0.55 + Math.floor(i / 3) * 0.45, -1.7 + (i % 3) * 0.45); scena.add(p); }
+    // zawodnik (strój treningowy klubu) — siedzi naprzeciw kamery; trener (od tyłu, przy kamerze)
+    const zaw: Postac = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor === "pasy" ? "jednolity" : kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
+    const trener = stworzPostac({ koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const mdl = !!zaw.rig; // model z Blendera: biurko i krzesła na wysokość klipów (postacie przy stole w skali 1)
+    for (const q of [zaw, trener]) if (q.rig) q.g.scale.multiplyScalar(1 / q.g.scale.y);
+    const BY = mdl ? WYS_BLATU - 0.04 : 0.78, dB = BY - 0.78, SY = mdl ? WYS_SIEDZISKA - 0.03 : 0.48, KZ = mdl ? 0.86 : 0.95;
     // biurko, laptop, krzesła
-    const biurko = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 1.0), drewno); biurko.position.set(0, 0.78, 0); biurko.castShadow = true; biurko.receiveShadow = true; scena.add(biurko);
-    for (const [x, zz] of [[-0.9, -0.42], [0.9, -0.42], [-0.9, 0.42], [0.9, 0.42]]) { const n = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 0.06), drewno); n.position.set(x, 0.39, zz); scena.add(n); }
-    const laptop = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.02, 0.28), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.7 })); laptop.position.set(0.45, 0.83, 0.15); scena.add(laptop);
-    const ekran = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.24), new THREE.MeshStandardMaterial({ color: 0x223355, emissive: new THREE.Color(0x335588), emissiveIntensity: 0.8 })); ekran.position.set(0.45, 0.96, 0.02); ekran.rotation.x = -0.2; scena.add(ekran);
-    const kubek = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 12), new THREE.MeshStandardMaterial({ color: kit.baza })); kubek.position.set(-0.5, 0.87, 0.1); scena.add(kubek);
-    const krzeslo = (zz: number) => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x222222 })); k.position.set(0, 0.48, zz); scena.add(k); const opar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x222222 })); opar.position.set(0, 0.8, zz + Math.sign(zz) * 0.25); scena.add(opar); };
-    krzeslo(-0.95); krzeslo(0.95);
-    // zawodnik (strój treningowy klubu) — siedzi naprzeciw kamery
-    const zaw: Postac = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor === "pasy" ? "jednolity" : kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0) });
-    zaw.g.position.set(0, -0.38 + 0.3, -0.95); zaw.uda.forEach((u) => (u.rotation.x = -1.45)); zaw.lydki.forEach((l) => (l.rotation.x = 1.45)); scena.add(zaw.g);
-    // trener (od tyłu, przy kamerze)
-    const trener = stworzPostac({ koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21 });
-    trener.g.position.set(0.45, -0.08, 0.95); trener.g.rotation.y = Math.PI; trener.uda.forEach((u) => (u.rotation.x = -1.45)); trener.lydki.forEach((l) => (l.rotation.x = 1.45)); scena.add(trener.g);
+    const biurko = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 1.0), drewno); biurko.position.set(0, BY, 0); biurko.castShadow = true; biurko.receiveShadow = true; scena.add(biurko);
+    for (const [x, zz] of [[-0.9, -0.42], [0.9, -0.42], [-0.9, 0.42], [0.9, 0.42]]) { const n = new THREE.Mesh(new THREE.BoxGeometry(0.06, BY, 0.06), drewno); n.position.set(x, BY / 2, zz); scena.add(n); }
+    const laptop = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.02, 0.28), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.7 })); laptop.position.set(0.45, 0.83 + dB, 0.15); scena.add(laptop);
+    const ekran = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.24), new THREE.MeshStandardMaterial({ color: 0x223355, emissive: new THREE.Color(0x335588), emissiveIntensity: 0.8 })); ekran.position.set(0.45, 0.96 + dB, 0.02); ekran.rotation.x = -0.2; scena.add(ekran);
+    const kubek = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 12), new THREE.MeshStandardMaterial({ color: kit.baza })); kubek.position.set(-0.5, 0.87 + dB, 0.1); scena.add(kubek);
+    const krzeslo = (zz: number) => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x222222 })); k.position.set(zz > 0 && mdl ? 0.45 : 0, SY, zz); scena.add(k); const opar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x222222 })); opar.position.set(zz > 0 && mdl ? 0.45 : 0, SY + 0.32, zz + Math.sign(zz) * 0.25); scena.add(opar); };
+    krzeslo(-KZ); krzeslo(KZ);
+    if (zaw.rig) { zaw.g.position.set(0, 0, -0.8); zaw.poza = "sluchaSiedzi"; zaw.pozaT = 1; }
+    else { zaw.g.position.set(0, -0.38 + 0.3, -0.95); zaw.uda.forEach((u) => (u.rotation.x = -1.45)); zaw.lydki.forEach((l) => (l.rotation.x = 1.45)); }
+    scena.add(zaw.g);
+    if (trener.rig) { trener.g.position.set(0.45, 0, 0.8); trener.g.rotation.y = Math.PI; trener.poza = "przyStole"; trener.pozaT = 1; }
+    else { trener.g.position.set(0.45, -0.08, 0.95); trener.g.rotation.y = Math.PI; trener.uda.forEach((u) => (u.rotation.x = -1.45)); trener.lydki.forEach((l) => (l.rotation.x = 1.45)); }
+    scena.add(trener.g);
     const cam = new THREE.PerspectiveCamera(36, W() / H(), 0.05, 50);
     const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam)); composer.addPass(new OutputPass());
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
@@ -85,20 +95,23 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea }: { klub: Klub; z: Za
       minka(zaw, emo, t, m === "zawodnik");
       // mowa ciała: zadowolony — otwarte ręce i kiwanie; zły — skrzyżowane ręce, odchylony; neutralny — słucha
       const [r1, r2] = zaw.ramiona;
-      if (emo < -0.3) { r1.rotation.x = -1.2; r2.rotation.x = -1.2; r1.rotation.z = 0.9; r2.rotation.z = -0.9; zaw.tulow.rotation.x = -0.12; zaw.tulow.rotation.y = Math.sin(t * 0.8) * 0.12; }
+      if (zaw.rig) grajPoze(zaw, m === "zawodnik" ? "mowiPrzyStole" : emo < -0.3 ? "siedziRekeSkrzyz" : emo > 0.3 ? "sluchaSiedzi" : "przyStole", dt, 0.3);
+      else if (emo < -0.3) { r1.rotation.x = -1.2; r2.rotation.x = -1.2; r1.rotation.z = 0.9; r2.rotation.z = -0.9; zaw.tulow.rotation.x = -0.12; zaw.tulow.rotation.y = Math.sin(t * 0.8) * 0.12; }
       else if (emo > 0.3) { r1.rotation.x = -0.9 - Math.abs(Math.sin(t * 2)) * 0.3; r2.rotation.x = -0.9; r1.rotation.z = -0.25; r2.rotation.z = 0.25; zaw.tulow.rotation.x = 0.1 + Math.sin(t * 3) * 0.03; zaw.tulow.rotation.y = 0; }
       else { r1.rotation.x = -0.7; r2.rotation.x = -0.7; r1.rotation.z = 0.05; r2.rotation.z = -0.05; zaw.tulow.rotation.x = 0.05 + Math.sin(t * 1.2) * 0.01; zaw.tulow.rotation.y = 0; }
-      trener.tulow.rotation.y = m === "trener" ? Math.sin(t * 2) * 0.1 : 0; trener.ramiona[0].rotation.x = m === "trener" ? -1.0 - Math.abs(Math.sin(t * 3)) * 0.5 : -0.8;
+      if (trener.rig) grajPoze(trener, m === "trener" ? "mowiPrzyStole" : "przyStole", dt, 0.6);
+      else trener.tulow.rotation.y = m === "trener" ? Math.sin(t * 2) * 0.1 : 0; trener.ramiona[0].rotation.x = m === "trener" ? -1.0 - Math.abs(Math.sin(t * 3)) * 0.5 : -0.8;
       // kamera: zza ramienia trenera, przy reakcji zbliżenie na twarz zawodnika
       const blisko = m === "zawodnik" || Math.abs(emo) > 0.5;
-      const pc = blisko ? new THREE.Vector3(-0.35, 1.95, 0.55) : new THREE.Vector3(-1.05, 1.95, 2.0);
-      cam.position.lerp(pc, 1 - Math.exp(-dt * 1.8)); cam.lookAt(0, blisko ? 1.9 : 1.6, -0.95);
+      // siedzący model jest niższy od dawnej postaci — kamera niżej
+      const pc = mdl ? (blisko ? new THREE.Vector3(-0.3, 1.38, 0.35) : new THREE.Vector3(-1.05, 1.75, 2.0)) : blisko ? new THREE.Vector3(-0.35, 1.95, 0.55) : new THREE.Vector3(-1.05, 1.95, 2.0);
+      cam.position.lerp(pc, 1 - Math.exp(-dt * 1.8)); if (mdl) cam.lookAt(0, blisko ? 1.2 : 1.0, -0.8); else cam.lookAt(0, blisko ? 1.9 : 1.6, -0.95);
       if (lekka) renderer.render(scena, cam); else composer.render(dt);
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
-  }, [klub.id, z.id]);
+  }, [klub.id, z.id, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#2a2520", borderRadius: 12, overflow: "hidden" }} />;
 }

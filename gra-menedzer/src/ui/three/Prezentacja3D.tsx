@@ -1,6 +1,6 @@
 // Prezentacja nowego zawodnika w 3D: ścianka z herbem klubu, stolik z kontraktem, prezes, trener i zawodnik w koszulce
 // z numerem; flesze fotoreporterów; kto mówi — gestykuluje; akcje: podpis, szalik w górę, całowanie herbu, żonglerka.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
 import type { Klub, StanGry, Zawodnik } from "../../engine/types";
@@ -10,14 +10,18 @@ import { kluczHerbu } from "../Herb";
 import { kity } from "../strojeDane";
 import { uriObrazka } from "./Konferencja3D";
 import { uproscMaterialy } from "./stadion3d";
-import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { animuj, grajPoze, idzModel, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { koscRig, ladujModele, modeleGotowe, przyczep } from "./pilkarzModel";
 
 export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: Klub; z: Zawodnik; mowi: KtoMowi | null; akcja?: string }) {
   const host = useRef<any>(null);
   const stan = useRef({ mowi, akcja }); stan.current = { mowi, akcja };
+  // postacie z Blendera (zawodnik w stroju klubu, prezes i trener — cywile); bez modelu — postacie proceduralne
+  const [model, setModel] = useState(modeleGotowe());
+  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
-    if (!el || typeof document === "undefined") return;
+    if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
@@ -42,9 +46,10 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     const obrus = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 0.04), new THREE.MeshLambertMaterial({ color: new THREE.Color(kit.baza) })); obrus.position.set(0, 0.42, 1.05); scena.add(obrus);
     const kontrakt = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.4), new THREE.MeshLambertMaterial({ color: 0xf5f5f5 })); kontrakt.position.set(0, 0.83, 0.6); scena.add(kontrakt);
     // postacie
-    const prezes = stworzPostac({ twarz: true, koszulka: "#3b3f46", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 777, lysy: true } as any);
-    const trener = stworzPostac({ twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21 });
-    const zaw = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0) });
+    const prezes = stworzPostac({ twarz: true, koszulka: "#3b3f46", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 777, lysy: true, model: true, cywil: true } as any);
+    const trener = stworzPostac({ twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const zaw = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
+    if (zaw.rig) zaw.g.scale.multiplyScalar(1 / zaw.g.scale.y); // skala 1: podpis dokładnie na blacie stołu
     const ustaw = (p: Postac, x: number) => { p.g.position.set(x, 0, 0); scena.add(p.g); };
     ustaw(prezes, -1.3); ustaw(zaw, 0); ustaw(trener, 1.3);
     // koszulka trzymana w rękach + szalik
@@ -52,6 +57,12 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     const koszulka = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(kc), side: THREE.DoubleSide })); koszulka.position.set(-0.65, 1.25, 0.25); scena.add(koszulka);
     const szalik = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 0.02), new THREE.MeshLambertMaterial({ color: new THREE.Color(kit.dodatek) })); szalik.visible = false; scena.add(szalik);
     const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshLambertMaterial({ color: 0xffffff })); pilka.visible = false; scena.add(pilka);
+    // model: długopis w prawej dłoni (widoczny przy podpisie), szalik rozpięty między dłońmi (liczony z kości co klatkę)
+    const dlugopis = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.15, 6), new THREE.MeshLambertMaterial({ color: 0x1b2a5a })); dlugopis.visible = false;
+    if (zaw.rig) { dlugopis.position.set(-0.55, 1.1, 0.31); dlugopis.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.38, 0.43, 0.8).normalize()); przyczep(zaw.g, zaw.rig, "hand_r", dlugopis); }
+    const dlL = koscRig(zaw.rig, "middle_01_l"), dlP = koscRig(zaw.rig, "middle_01_r"), pioro = koscRig(zaw.rig, "index_02_r");
+    const vL = new THREE.Vector3(), vP = new THREE.Vector3(), osX = new THREE.Vector3(1, 0, 0);
+    let zonglT = 0;
     uproscMaterialy(scena);
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.1, 60);
     let t = 0, ost = performance.now(), raf = 0, fleszT = 0;
@@ -60,16 +71,30 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
       const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
       const { mowi: m, akcja: a } = stan.current;
       for (const [p, kto] of [[prezes, "prezes"], [trener, "trener"], [zaw, "zawodnik"]] as const) {
+        if (p.rig) { // model: mówiący gestykuluje (klip „mowi”), zawodnik wykonuje akcję (podpis, szalik, żonglerka)
+          if (p === zaw && (a === "szalik" || a === "herb")) grajPoze(p, "trzymaSzal", dt);
+          else if (p === zaw && a === "podpis") grajPoze(p, "podpis", dt);
+          else if (p === zaw && a === "zonglerka") { zonglT -= dt; if (zonglT <= 0) { zonglT = Math.PI / 5; p.poza = "podanie"; p.pozaT = 0.45; } animuj(p, 0, dt); }
+          else if (m === kto) grajPoze(p, "mowi", dt, kto === "prezes" ? 0.2 : 0.6);
+          else idzModel(p, 0, dt);
+          continue;
+        }
         animuj(p, 0, dt); minka(p, 0.4, t, m === kto);
         if (m === kto) { p.ramiona[0].rotation.x = -0.9 - Math.abs(Math.sin(t * 4)) * 0.6; }
       }
       // akcje
       szalik.visible = a === "szalik" || a === "herb";
-      if (szalik.visible) { zaw.ramiona[0].rotation.x = zaw.ramiona[1].rotation.x = -2.9; szalik.position.set(0, 2.35, 0.1); }
+      if (szalik.visible && dlL && dlP) { // szalik między dłońmi modelu
+        dlL.getWorldPosition(vL); dlP.getWorldPosition(vP); szalik.position.copy(vL).add(vP).multiplyScalar(0.5); szalik.position.y += 0.03;
+        szalik.scale.x = (vL.distanceTo(vP) + 0.3) / 1.3; szalik.quaternion.setFromUnitVectors(osX, vL.sub(vP).normalize());
+      } else if (szalik.visible) { zaw.ramiona[0].rotation.x = zaw.ramiona[1].rotation.x = -2.9; szalik.position.set(0, 2.35, 0.1); }
+      dlugopis.visible = a === "podpis";
+      if (a === "podpis" && pioro) { pioro.getWorldPosition(vP); kontrakt.position.set(vP.x + 0.06, 0.83, Math.min(0.95, Math.max(0.3, vP.z + 0.05))); } else kontrakt.position.set(0, 0.83, 0.6);
       koszulka.visible = a !== "szalik" && a !== "herb" && a !== "zonglerka";
       if (a === "herb") { zaw.tulow.rotation.x = 0.15; }
       pilka.visible = a === "zonglerka";
-      if (a === "zonglerka") { pilka.position.set(0.15, 0.25 + Math.abs(Math.sin(t * 5)) * 0.9, 0.35); zaw.uda[1].rotation.x = -Math.max(0, Math.sin(t * 5)) * 0.8; }
+      if (a === "zonglerka" && zaw.rig) pilka.position.set(-0.16, 0.25 + Math.abs(Math.sin(t * 5)) * 0.9, 0.38);
+      else if (a === "zonglerka") { pilka.position.set(0.15, 0.25 + Math.abs(Math.sin(t * 5)) * 0.9, 0.35); zaw.uda[1].rotation.x = -Math.max(0, Math.sin(t * 5)) * 0.8; }
       if (a === "podpis") { zaw.ramiona[1].rotation.x = -0.9; zaw.tulow.rotation.x = 0.35; }
       // flesze fotoreporterów
       fleszT -= dt; if (fleszT <= 0) { fleszT = 0.25 + Math.random() * (a === "flesz" || a === "szalik" || a === "herb" ? 0.4 : 1.6); flesz.intensity = 14; flesz.position.set((Math.random() - 0.5) * 6, 1.5 + Math.random(), 4 + Math.random() * 2); }
@@ -83,6 +108,6 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     window.addEventListener("resize", resize); setTimeout(resize, 60);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [z.id]);
+  }, [z.id, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#15181d", borderRadius: 12, overflow: "hidden" }} />;
 }

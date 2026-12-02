@@ -1,6 +1,6 @@
 // Szatnia w przerwie meczu (3D): szafki z koszulkami i numerami, ławki pod ścianami, zawodnicy w strojach meczowych
 // (z twarzami i mimiką), trener na środku gestykuluje; reakcja drużyny na mowę (radość / spokój / zwieszone głowy).
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
 import { uproscMaterialy } from "./stadion3d";
@@ -11,7 +11,8 @@ import type { Klub, StanGry } from "../../engine/types";
 import type { Kit } from "../strojeDane";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
-import { minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { grajPoze, idzModel, minka, obrocDo, skretGlowy, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { ladujModele, modeleGotowe, przyczep, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
 import type { Mowa } from "../../engine/meczNaZywo";
@@ -23,6 +24,8 @@ const G_RECZ_SZYJA = new THREE.TorusGeometry(0.12, 0.035, 5, 12), G_RECZ_KON = n
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Ile trwa mowa trenera (ruch ust, kamera na trenerze) — w sekundach. */
 const CZAS_MOWY = 4.2;
+/** Miejsca, między którymi przechadza się trener (model) w szatni przed meczem. */
+const SPOTY = [-0.9, 0.4, 1.1, -0.2, 0.7];
 
 /** `przed` — szatnia przed meczem: zawodnicy przychodzą w dresach treningowych i po kolei przebierają się w stroje meczowe.
  *  `mowiId` — kto teraz mówi (rusza ustami, gestykuluje).
@@ -32,9 +35,12 @@ const CZAS_MOWY = 4.2;
 export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed, mowiId, przerwa, mowa }: { s: StanGry; klub: Klub; zawodnicy: string[]; kit: Kit; kitBr: Kit; nastroj: number; mowi: boolean; przed?: boolean; mowiId?: string | null; przerwa?: boolean; mowa?: Mowa | null }) {
   const host = useRef<any>(null);
   const stan = useRef({ nastroj, mowi, mowiId, mowa }); stan.current = { nastroj, mowi, mowiId, mowa };
+  // postacie z Blendera (piłkarze + trener-cywil); gdy model się nie wczyta w kilka sekund — postacie proceduralne
+  const [model, setModel] = useState(modeleGotowe());
+  useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
-    if (!el || typeof document === "undefined") return;
+    if (!model || !el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
@@ -69,6 +75,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     /** dodatki zawodnika w przerwie; zwraca, czy trzyma bidon w ręce i czy ma ręcznik na szyi */
     const rekw = new Map<Postac, { bidon: boolean; recznik: boolean }>();
     const rekwizyty = (p: Postac, i: number, m: { x: number; z: number; ry: number }, kolor: string) => {
+      if (p.rig) { rekwizytyModel(p, i, m, kolor); return; }
       const sk = (p.twarz?.glowa as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined;
       if (sk) { sk.roughness = 0.28; sk.metalness = 0.08; } // spocona, błyszcząca skóra (cała postać ma wspólny materiał skóry)
       for (const [x, y] of [[-0.06, 0.97], [0.05, 0.99], [0.01, 0.95]].slice(0, 1 + (i % 3))) { const kr = new THREE.Mesh(G_KROPLA, mKropla); kr.position.set(x, y, 0.118); kr.scale.y = 1.4; p.tulow.add(kr); }
@@ -84,6 +91,22 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       else { const b = bidon(); b.position.set(m.x + Math.sin(m.ry) * 0.5 + Math.cos(m.ry) * 0.25, 0.1, m.z + Math.cos(m.ry) * 0.5); scena.add(b); }
       rekw.set(p, { bidon: wRece, recznik });
     };
+    // model z Blendera: rekwizyty przyczepione do kości (pozycje w pozie spoczynkowej modelu, przodem do +Z)
+    const rekwizytyModel = (p: Postac, i: number, m: { x: number; z: number; ry: number }, kolor: string) => {
+      const r = p.rig!;
+      for (const [x, y, z] of [[-0.04, 1.86, 0.105], [0.035, 1.875, 0.1], [0.005, 1.845, 0.112]].slice(0, 1 + (i % 3))) { const kr = new THREE.Mesh(G_KROPLA, mKropla); kr.position.set(x, y, z); kr.scale.y = 1.4; przyczep(p.g, r, "head", kr); }
+      let pm = plamy.get(kolor); if (!pm) { pm = new THREE.MeshBasicMaterial({ color: new THREE.Color(kolor).multiplyScalar(0.55), transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }); plamy.set(kolor, pm); }
+      for (const z of [0.155, -0.165]) { const pl = new THREE.Mesh(G_PLAMA, pm); pl.position.set(0, 1.33, z); pl.scale.set(0.9, 1.3, 1); if (z < 0) pl.rotation.y = Math.PI; przyczep(p.g, r, "spine_03", pl); }
+      const recznik = i % 3 !== 1, wRece = i % 2 === 0;
+      if (recznik) {
+        const mr = mRecznik[i % 4 === 0 ? 1 : 0];
+        const sz = new THREE.Mesh(G_RECZ_SZYJA, mr); sz.rotation.x = Math.PI / 2 - 0.35; sz.position.set(0, 1.56, 0.015); sz.scale.set(1.2, 1.05, 1); przyczep(p.g, r, "spine_03", sz);
+        for (const x of [-0.1, 0.1]) { const kn = new THREE.Mesh(G_RECZ_KON, mr); kn.position.set(x, 1.4, 0.155); kn.rotation.x = -0.12; przyczep(p.g, r, "spine_03", kn); }
+      } else { const rr = new THREE.Mesh(G_RECZ_LAWKA, mRecznik[0]); rr.position.set(m.x + Math.cos(m.ry) * 0.34, WYS_SIEDZISKA * p.g.scale.y + 0.02, m.z - Math.sin(m.ry) * 0.34); rr.rotation.y = m.ry; scena.add(rr); }
+      if (wRece) { const b = bidon(); b.position.set(0.545, 1.11, 0.3); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-0.38, 0.43, 0.8).normalize()); przyczep(p.g, r, "hand_l", b); }
+      else { const b = bidon(); b.position.set(m.x + Math.sin(m.ry) * 0.5 + Math.cos(m.ry) * 0.25, 0.1, m.z + Math.cos(m.ry) * 0.5); scena.add(b); }
+      rekw.set(p, { bidon: wRece, recznik });
+    };
     const ids = zawodnicy.slice(0, 16);
     // rozstaw: 8 przy tylnej ścianie, po 4 przy bocznych
     const miejsca: { x: number; z: number; ry: number }[] = [];
@@ -92,6 +115,14 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     for (let i = 0; i < 4; i++) miejsca.push({ x: 4.8, z: -1.8 + i * 1.1, ry: -Math.PI / 2 });
     const postacie: Postac[] = [];
     const mapa = new Map<string, { p: Postac; dres?: Postac; kiedy: number }>();
+    const wpis = new Map<Postac, { p: Postac; dres?: Postac; kiedy: number }>();
+    /** model: poza z klipu + wstawanie z ławki (krok do przodu, żeby nogi nie weszły w ławkę) */
+    const ustawModel = (p: Postac, poza: Postac["poza"], wstaje: boolean, i: number, dt: number) => {
+      const u = p.g.userData, sd = u.sad as { x: number; z: number };
+      u.wst = (u.wst ?? 0) + ((wstaje ? 1 : 0) - (u.wst ?? 0)) * Math.min(1, dt * 5);
+      const ry = p.g.rotation.y; p.g.position.x = sd.x + Math.sin(ry) * 0.36 * u.wst; p.g.position.z = sd.z + Math.cos(ry) * 0.36 * u.wst;
+      if (poza === "stoi") idzModel(p, 0, dt); else grajPoze(p, poza, dt, (i * 0.37) % 1);
+    };
     ids.forEach((id, i) => {
       const z = s.zawodnicy[id]; const m = miejsca[i]; if (!z || !m) return;
       const k = z.poz === "BR" ? kitBr : kit;
@@ -103,18 +134,21 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       g.fillStyle = k.baza; g.fillRect(8, 10, 48, 50); g.fillStyle = k.dodatek; g.font = "bold 26px Arial"; g.textAlign = "center"; g.fillText(String(z.numer || ""), 32, 46);
       const kosz = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
       kosz.position.copy(back).add(new THREE.Vector3(Math.sin(m.ry), 0, Math.cos(m.ry)).multiplyScalar(0.27)).setY(1.9); kosz.rotation.y = m.ry; scena.add(kosz); // na drzwiach szafki (nad głową siedzącego)
-      const lawka = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.45), drewno); lawka.position.set(m.x, 0.46, m.z); lawka.rotation.y = m.ry; scena.add(lawka);
-      const p = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0) });
-      const posadz = (q: Postac) => { q.g.position.set(m.x, -0.4 + 0.3, m.z + (m.ry === 0 ? 0.12 : 0)); q.g.rotation.y = m.ry; q.uda.forEach((u) => (u.rotation.x = -1.45)); q.lydki.forEach((l) => (l.rotation.x = 1.45)); scena.add(q.g); postacie.push(q); };
+      const p = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
+      const lawka = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.45), drewno); lawka.position.set(m.x, p.rig ? WYS_SIEDZISKA * p.g.scale.y - 0.04 : 0.46, m.z); lawka.rotation.y = m.ry; scena.add(lawka);
+      const posadz = (q: Postac) => {
+        if (q.rig) { q.g.scale.copy(p.g.scale); q.g.position.set(m.x, 0, m.z + (m.ry === 0 ? 0.08 : 0)); q.g.rotation.y = m.ry; q.g.userData.sad = { x: q.g.position.x, z: q.g.position.z }; q.poza = "sluchaSiedzi"; q.pozaT = 1; scena.add(q.g); postacie.push(q); return; }
+        q.g.position.set(m.x, -0.4 + 0.3, m.z + (m.ry === 0 ? 0.12 : 0)); q.g.rotation.y = m.ry; q.uda.forEach((u) => (u.rotation.x = -1.45)); q.lydki.forEach((l) => (l.rotation.x = 1.45)); scena.add(q.g); postacie.push(q);
+      };
       posadz(p);
       // przed meczem: dres treningowy (ciemny, z wykończeniem w barwach), przebranie po kolei
       let dres: Postac | undefined;
-      if (przed) { dres = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: "#262b33", dodatek: kit.baza, wzor: "rekaw", spodenki: "#262b33", getry: "#262b33", nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0) }); posadz(dres); p.g.visible = false; }
-      mapa.set(id, { p, dres, kiedy: 2 + i * 0.9 });
+      if (przed) { dres = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: "#262b33", dodatek: kit.baza, wzor: "rekaw", spodenki: "#262b33", getry: "#262b33", nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: !!p.rig, dlugiRekaw: true }); posadz(dres); p.g.visible = false; }
+      const wp = { p, dres, kiedy: 2 + i * 0.9 }; mapa.set(id, wp); wpis.set(p, wp); if (dres) wpis.set(dres, wp);
       if (przerwa) rekwizyty(p, i, m, k.baza);
     });
     // trener na środku
-    const trener = stworzPostac({ twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21 });
+    const trener = stworzPostac({ twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie
     let kopany: THREE.Group | null = null; const kopV = new THREE.Vector3(); let kopniety = false;
@@ -145,13 +179,22 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       const { nastroj: e, mowi: m, mowiId } = stan.current;
       // przebieranie: zawodnik wstaje, zmienia koszulkę i siada
       for (const v of mapa.values()) if (v.dres && v.dres.g.visible && t > v.kiedy) {
-        const dt2 = t - v.kiedy; v.dres.g.position.y = Math.min(0.4, dt2 * 1.2) - 0.1; v.dres.uda.forEach((u) => (u.rotation.x = -1.45 + Math.min(1.4, dt2 * 3)));
+        const dt2 = t - v.kiedy;
+        if (v.dres.rig) { if (dt2 > 1.0) { v.dres.g.visible = false; v.p.g.visible = true; v.p.g.userData.wst = 1; } continue; } v.dres.g.position.y = Math.min(0.4, dt2 * 1.2) - 0.1; v.dres.uda.forEach((u) => (u.rotation.x = -1.45 + Math.min(1.4, dt2 * 3)));
         v.dres.ramiona.forEach((r) => (r.rotation.x = -2.8)); if (dt2 > 0.9) { v.dres.g.visible = false; v.p.g.visible = true; }
       }
       emo += (e - emo) * Math.min(1, dt * 1.5);
       if (przerwa) { klatkaPrzerwy(dt); return; }
       const mowiacy = mowiId ? mapa.get(mowiId) : undefined;
       postacie.forEach((p, i) => {
+        if (p.rig) {
+          if (!p.g.visible) return;
+          const w = wpis.get(p);
+          let poza: Postac["poza"] = emo < -0.2 ? "siedziSmutny" : emo > 0.5 ? "siedziRadosc" : "sluchaSiedzi", wstaje = false;
+          if (mowiacy && (mowiacy.p === p || mowiacy.dres === p)) { poza = "mowi"; wstaje = true; } // mówiący wstaje
+          else if (w?.dres && ((w.dres === p && t > w.kiedy) || (w.p === p && t < w.kiedy + 2.0))) { poza = "stoi"; wstaje = true; } // przebiera się
+          ustawModel(p, poza, wstaje, i, dt); return;
+        }
         if (mowiacy && (mowiacy.p === p || mowiacy.dres === p)) { minka(p, Math.max(0.2, emo), t + i, true); p.tulow.rotation.x = -0.05; p.ramiona[0].rotation.x = -1.0 - Math.abs(Math.sin(t * 4)) * 0.6; p.ramiona[1].rotation.x = -0.5; return; }
         if (p.g.visible && mapa.size && [...mapa.values()].some((v) => v.dres === p && t > v.kiedy)) return;
         minka(p, emo + Math.sin(i * 7.1) * 0.15, t + i);
@@ -160,11 +203,19 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
         p.ramiona[0].rotation.x = p.ramiona[1].rotation.x = emo > 0.5 ? -2.6 + Math.sin(t * 6 + i) * 0.2 : -0.6;
       });
       // trener chodzi i gestykuluje
+      if (trener.rig) { // model: przejście na nowe miejsce, potem stoi i mówi (gesty z klipu „mowi”)
+        const seg = Math.floor(t / 6), u = smooth(0, 2.2, t - seg * 6), A = SPOTY[seg % SPOTY.length], B = SPOTY[(seg + 1) % SPOTY.length];
+        const x = A + (B - A) * u, vx = (x - trener.g.position.x) / Math.max(dt, 1e-3); trener.g.position.x = x;
+        const idzie = Math.abs(vx) > 0.25;
+        obrocDo(trener.g, idzie ? (vx > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.PI + Math.sin(t * 0.4) * 0.3, dt, 5);
+        if (idzie) idzModel(trener, Math.abs(vx) * 1.4, dt); else if (m) grajPoze(trener, "mowi", dt); else idzModel(trener, 0, dt);
+      } else {
       trener.g.position.x = Math.sin(t * 0.5) * 1.2;
       trener.g.rotation.y = Math.PI + Math.sin(t * 0.5) * 0.6;
       minka(trener, m ? (e >= 0 ? 0.3 : -0.6) : 0, t, m);
       trener.ramiona[0].rotation.x = m ? -1.2 - Math.abs(Math.sin(t * 4)) * 0.8 : -0.3; trener.ramiona[1].rotation.x = m ? -0.9 - Math.abs(Math.sin(t * 3 + 1)) * 0.6 : -0.3;
       trener.uda[0].rotation.x = Math.sin(t * 2) * 0.25; trener.uda[1].rotation.x = -Math.sin(t * 2) * 0.25;
+      }
       if (mowiacy && (mowiacy.p.g.visible ? mowiacy.p : mowiacy.dres ?? mowiacy.p)) { const g = (mowiacy.p.g.visible ? mowiacy.p : mowiacy.dres ?? mowiacy.p).g; camCel.lerp(tmpV.set(g.position.x, 1.0, g.position.z), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(g.position.x * 0.5, 2.0, g.position.z + 3.6), Math.min(1, dt * 1.5)); }
       else { camCel.lerp(tmpV.set(0, 1.0, -1.2), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(Math.sin(t * 0.12) * 1.2, 2.6, 4.2), Math.min(1, dt * 1.5)); }
       cam.position.copy(camPoz); cam.lookAt(camCel);
@@ -181,6 +232,21 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       const trafila = emo >= 0;
       // —— zawodnicy
       postacie.forEach((p, i) => {
+        if (p.rig) { // model: zmęczenie (łokcie na kolanach / odchylony) → reakcja na mowę klipami z Blendera
+          let poza: Postac["poza"] = i % 3 === 0 ? "sluchaSiedzi" : "siedziSmutny", wstaje = false, patrz = 0.35;
+          if (mowa && r > 0.5) {
+            patrz = 0.9;
+            if (mowa === "ochrzan") { const otrz = trafila ? smooth(CZAS_MOWY + 0.5, CZAS_MOWY + 2.5, tm) : 0; poza = otrz > 0.5 ? (i % 3 === 0 ? "siedziRadosc" : "sluchaSiedzi") : "siedziSmutny"; patrz = otrz * 0.8; }
+            else if (mowa === "wiara") { poza = trafila || i % 2 ? "siedziRadosc" : "sluchaSiedzi"; if (trafila && i % 2 === 0 && tm > CZAS_MOWY) { poza = "radosc"; wstaje = true; } }
+            else if (mowa === "pochwala") poza = trafila && i % 3 !== 2 ? (i % 3 === 0 ? "siedziRadosc" : "sluchaSiedzi") : "sluchaSiedzi";
+            else poza = "sluchaSiedzi";
+          }
+          ustawModel(p, poza, wstaje, i, dt);
+          // patrzą na trenera (skręt tułowia i głowy); po nieudanym ochrzanie część kręci głową
+          const dx = trener.g.position.x - p.g.position.x, dz = trener.g.position.z - p.g.position.z; let k = Math.atan2(dx, dz) - p.g.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k));
+          skretGlowy(p, mowa === "ochrzan" && !trafila && i % 4 === 1 && r > 0.5 ? Math.sin(t * 5 + i) * 0.35 : Math.max(-0.8, Math.min(0.8, k)) * patrz);
+          return;
+        }
         const v = rekw.get(p) ?? { bidon: false, recznik: false };
         const [r1, r2] = p.ramiona;
         const oddech = Math.sin(t * 3.4 + i * 1.3);
@@ -245,11 +311,22 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
         }
       }
       if (mowa && tm > CZAS_MOWY + 0.6) cel = 1.9 + Math.sin(t * 0.4) * 0.3; // po mowie trener odchodzi pod tablicę — widać reakcje drużyny
+      const trX0 = trX;
       trX += (cel - trX) * Math.min(1, dt * 1.6);
+      if (trener.rig) { // model: chodzi (trucht w wolnym tempie), stoi z założonymi rękami albo mówi; przy ochrzanie kopie bidon
+        const vx = (trX - trX0) / Math.max(dt, 1e-3), idzie = Math.abs(vx) > 0.3;
+        trener.g.position.x = trX; trener.g.position.y = 0;
+        trRy += (celRy - trRy) * Math.min(1, dt * 3);
+        obrocDo(trener.g, idzie ? (vx > 0 ? Math.PI / 2 : -Math.PI / 2) : trRy, dt, 6);
+        if (mowa === "ochrzan" && kopany && tm > 0.75 && tm < 1.5) grajPoze(trener, "strzal", dt);
+        else if (idzie) idzModel(trener, Math.abs(vx) * 1.4, dt);
+        else grajPoze(trener, !mowa ? "rekeSkrzyz" : tm < CZAS_MOWY + 0.6 ? "mowi" : "rekeSkrzyz", dt);
+      } else {
       const krok = Math.abs(cel - trX) > 0.05 ? 1 : 0.25;
       trener.g.position.x = trX; trRy += (celRy - trRy) * Math.min(1, dt * 3); trener.g.rotation.y = trRy;
       trener.uda[0].rotation.x = Math.sin(t * 5) * 0.3 * krok * kroki; trener.uda[1].rotation.x = -trener.uda[0].rotation.x;
       if (mowa === "ochrzan" && kopany && tm > 0.8 && tm < 1.3) trener.uda[1].rotation.x = -1.1 * Math.sin(((tm - 0.8) / 0.5) * Math.PI); // kopnięcie
+      }
       minka(trener, emoT, t, mowiTr);
       if (kopany && kopniety) { kopany.position.addScaledVector(kopV, dt); kopV.y -= 9.8 * dt; kopany.rotation.z += dt * 14; if (kopany.position.y < 0.05) { kopany.position.y = 0.05; kopV.multiplyScalar(0.45); kopV.y = Math.abs(kopV.y) > 0.4 ? -kopV.y : 0; } if (Math.abs(kopany.position.x) > 5) kopV.x = -kopV.x * 0.5; if (kopany.position.z < -3) kopV.z = Math.abs(kopV.z) * 0.4; }
       // —— kamera: w trakcie mowy na trenera (zza pleców zawodników), potem reakcje drużyny
@@ -263,6 +340,6 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); scena.clear(); };
-  }, [klub.id]);
+  }, [klub.id, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#1b1f24", borderRadius: 12, overflow: "hidden" }} />;
 }

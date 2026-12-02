@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { animujModel, stworzModel, type Rig } from "./pilkarzModel";
 
 export interface Twarz3D { usta: THREE.Mesh; brwi: [THREE.Mesh, THREE.Mesh]; oczy: [THREE.Mesh, THREE.Mesh]; glowa: THREE.Object3D }
-export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig }
+export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze" | "mowi" | "sluchaSiedzi" | "siedziSmutny" | "siedziRadosc" | "rekeSkrzyz" | "przyStole" | "mowiPrzyStole" | "podpis" | "trzymaSzal" | "siedziRekeSkrzyz"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig }
 const SKORA = [0xf1c9a5, 0xe8b48c, 0xd29b74, 0xb07a52, 0x7a4e30, 0x4e3220];
 const WLOSY = [0x2b1d12, 0x4a3020, 0x8a6a3a, 0xc9a35a, 0x111111, 0x6b4a2a];
 
@@ -189,3 +189,23 @@ export function wyglad3D(z?: Zawodnik): { skora?: string; wlosy?: string; lysy?:
   const lysy = c.stylWlosow === 3 || (z.wiek >= 33 && h % 5 === 0); // z wiekiem łysienie i siwizna
   return { skora: SKORY[c.skora % SKORY.length], wlosy: WLOSY_2D[c.wlosy % WLOSY_2D.length], lysy, styl: c.stylWlosow, zarost: !!c.zarost || (z.wiek >= 28 && h % 4 === 1), siwy: z.wiek >= 34 && h % 3 === 0 };
 }
+
+/** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.
+ *  `faza` (0–1) przesuwa klip, żeby sąsiedzi nie ruszali się identycznie. Postać proceduralna (bez modelu) — bez zmian. */
+export function grajPoze(p: Postac, poza: Postac["poza"], dt: number, faza = 0) {
+  p.poza = poza; p.pozaT = 1; animuj(p, 0, dt);
+  const r = p.rig; if (!r || !r.jednorazowa || p.g.userData.klip === r.jednorazowa) return;
+  p.g.userData.klip = r.jednorazowa; const a = r.akcje[r.jednorazowa]; if (a) a.time = (faza % 1) * a.getClip().duration;
+}
+/** Model: chód/stanie wg prędkości (klipy stoi/trucht) — wyjście z pozy sceny. */
+export function idzModel(p: Postac, v: number, dt: number) { p.poza = "stoi"; p.pozaT = 0; p.g.userData.klip = undefined; animuj(p, v, dt); }
+/** Model: skręt tułowia i głowy o `kat` (rad, + w lewo postaci) nałożony na animację — przez korekty postawy rigu. */
+export function skretGlowy(p: Postac, kat: number) {
+  const r = p.rig; if (!r) return;
+  const baza: Map<THREE.Object3D, THREE.Quaternion> = p.g.userData.postawa0 ?? (p.g.userData.postawa0 = new Map(r.postawa.map(([k, q]) => [k, q.clone()])));
+  for (const [k, q] of r.postawa) {
+    const udzial = k.name === "neck_01" ? 0.6 : k.name === "spine_03" ? 0.4 : 0; if (!udzial) continue;
+    q.copy(baza.get(k)!).multiply(_qSkret.setFromAxisAngle(_osY, kat * udzial));
+  }
+}
+const _qSkret = new THREE.Quaternion(), _osY = new THREE.Vector3(0, 1, 0);
