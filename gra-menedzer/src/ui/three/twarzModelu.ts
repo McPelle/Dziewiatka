@@ -42,9 +42,8 @@ uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
 uniform vec3 uOkoT;
 uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
-uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka włosów (cała w kolorze włosów), 3 czapka wycinana poza włosami
+uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka włosów (cała w kolorze włosów)
 varying vec3 vTw;
-float gPokrycieT = 1.0;
 float h13t(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float szumT(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h13t(i), h13t(i + vec3(1,0,0)), f.x), mix(h13t(i + vec3(0,1,0)), h13t(i + vec3(1,1,0)), f.x), f.y),
@@ -79,7 +78,6 @@ vec3 twarzKolor(vec3 alb){
     float krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
     float pokrycie = wl * mix(1.0, (0.6 + 0.4 * szumT(p * 450.0)) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
     if (uLinT.w > 1.5 && uLinT.w < 2.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach
-    gPokrycieT = wl;
     float siw = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0);
     vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
     kG *= 0.85 + 0.5 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie);

@@ -91,8 +91,8 @@ export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
   const hx = pl.strefa.hx, hz = pl.strefa.hz;
   const jezdnie = new Plaska(), linie = new Plaska(), chodniki = new Plaska(), kraw = new Bryly();
   const mok = w.mokro > 0.45, cie = (h: string, f = 1) => C(h).multiplyScalar(f * (1 - w.mokro * 0.25));
-  const asf = [cie("#45474b"), cie("#4c4e52"), cie("#55575b"), cie("#5c5e60")], kostka = cie("#9a948c"), szuter = cie(sn ? "#d8d8d4" : "#a09276"), grunt = cie(sn ? "#e0ddd6" : w.bloto > 0.5 ? "#6a5238" : "#8a7559"), plyty = cie("#a8a6a0"), trawK = C(w.trawa);
-  const kChod = cie(hp(Z, 1, 3) < 0.5 ? "#a8a49c" : "#b2a39a"), kKraw = K("#b8b6b0"), bialaL = C(sn ? "#d8dcdc" : "#e8e8e0");
+  const asf = [cie("#45474b"), cie("#4c4e52"), cie("#55575b"), cie("#5c5e60")].map((c, i) => c.lerp(C("#b8bcc0"), sn * (0.12 + i * 0.12))), kostka = cie("#9a948c"), szuter = cie(sn ? "#d8d8d4" : "#a09276"), grunt = cie(sn ? "#e0ddd6" : w.bloto > 0.5 ? "#6a5238" : "#8a7559"), plyty = cie("#a8a6a0"), trawK = C(w.trawa);
+  const kChod = cie(hp(Z, 1, 3) < 0.5 ? "#a8a49c" : "#b2a39a").lerp(C("#d4d8dc"), sn * 0.7), kKraw = K("#b8b6b0"), bialaL = C(sn ? "#d8dcdc" : "#e8e8e0");
   for (const r of pl.drogi) for (const p of pozaProstokatem(r.p, hx, hz)) {
     if (r.nawierzchnia === "grunt") { jezdnie.pas(p, r.szer, grunt); if (!sn) for (const o of [-0.85, 0.85]) linie.pas(p, 0.45, cie("#5a4630", 0.95), o); }
     else if (r.nawierzchnia === "plyty") { jezdnie.pas(p, r.szer, trawK); for (const o of [-0.9, 0.9]) jezdnie.pas(p, 1.1, plyty, o); }
@@ -108,7 +108,7 @@ export function zbudujTeren(pl: Plan, lekka: boolean): WynikTerenu {
     if (r.chodnik) for (const st of r.chodnik === 2 ? [1, -1] : [r.stronaChodnika]) chodniki.pas(p, 2.2, kChod, st * (r.szer / 2 + 1.35));
     if (r.kraw && !lekka) for (const st of [1, -1]) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.3) continue; const nx = (-(bz - az) / l) * st * (r.szer / 2 + 0.08), nz = ((bx - ax) / l) * st * (r.szer / 2 + 0.08); kraw.belka([ax + nx, az + nz], [bx + nx, bz + nz], 0, 0.13, 0.16, kKraw); }
   }
-  for (const u of pl.utwardzenia) chodniki.wielokat(u.p, u.rodzaj === "kostka" ? cie("#a39c92") : u.rodzaj === "beton" ? cie("#b0aca4") : szuter);
+  for (const u of pl.utwardzenia) chodniki.wielokat(u.p, (u.rodzaj === "kostka" ? cie("#a39c92") : u.rodzaj === "beton" ? cie("#b0aca4") : szuter.clone()).lerp(C("#dde1e4"), sn * 0.8));
   for (const pk of pl.parkingi) jezdnie.wielokat(pk, asf[2]);
   for (const t of pl.tory) for (const p of pozaProstokatem(t, hx, hz)) { jezdnie.pas(p, 4.2, cie(sn ? "#d8dadc" : "#7d7468")); if (!lekka) for (const o of [-0.75, 0.75]) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.3) continue; const nx = (-(bz - az) / l) * o, nz = ((bx - ax) / l) * o; kraw.belka([ax + nx, az + nz], [bx + nx, bz + nz], 0.1, 0.16, 0.08, K("#7a7470")); } }
   if (!jezdnie.pusta) obiekty.push(jezdnie.siatka(matWarstwy(3, szum, mok), -4));

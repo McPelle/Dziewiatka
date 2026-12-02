@@ -113,7 +113,7 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
           const dom = persp === w.dom;
           const a = dom ? w.gd : w.gg, b = dom ? w.gg : w.gd;
           const rid = dom ? w.gosc : w.dom;
-          const str = (w.zdarzenia ?? []).filter((z) => z.typ === "gol" && z.klubId === persp).map((z) => { const p = s.zawodnicy[z.zawodnikId]; return p ? `${p.kraj && p.kraj !== "Polska" ? "~" : ""}${p.imie} ${p.nazwisko}` : ""; // „~” = cudzoziemiec (bez odmiany) }).filter(Boolean).join(";");
+          const str = (w.zdarzenia ?? []).filter((z) => z.typ === "gol" && z.klubId === persp).map((z) => { const p = s.zawodnicy[z.zawodnikId]; return p ? `${p.kraj && p.kraj !== "Polska" ? "~" : ""}${p.imie} ${p.nazwisko}` : ""; /* „~” = cudzoziemiec (bez odmiany) */ }).filter(Boolean).join(";");
           const pozno = (w.zdarzenia ?? []).some((z) => z.typ === "gol" && z.klubId === persp && z.min >= 85) ? 1 : 0;
           const t: TypWpisu = derbyN ? "derby" : a - b >= 4 ? "pogrom" : "wynik";
           dodaj(c, persp, t, { rn: s.kluby[rid].nazwa, rid, a, b, dom: dom ? 1 : 0, ...(str ? { str } : {}), ...(pozno ? { pozno } : {}), ...(derbyN ? { dn: derbyN } : {}) }, mojMecz ? (t === "wynik" ? 1 : 2) : 1, i + 1);

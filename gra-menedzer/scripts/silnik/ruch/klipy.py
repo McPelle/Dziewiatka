@@ -107,7 +107,7 @@ def strzal(styl, wariant='podbicie'):
         (0.47, dict(py=-0.14 if not lob else -0.08, pz=-0.08, pyaw=8, ppitch=10 if not lob else -6, s_pitch=12 if not lob else -10, s_yaw=6,
                     R_gy=-0.18, R_gx=-0.11, R_lift=0.06 if not lob else 0.02, R_pitch=72 if not lob else 40,
                     L_abd=-5, L_sw=-10, R_abd=35, R_sw=35, h_pitch=30)),
-        (0.60, dict(py=-0.18, pz=-0.03, pyaw=14, R_gy=-0.95, R_lift=0.55 if not lob else 0.72, R_pitch=35, R_gx=-0.07, L_pitch=18,
+        (0.60, dict(py=-0.18, pz=-0.03, pyaw=14, R_gy=-1.10, R_lift=0.80 if not lob else 0.92, R_pitch=35, R_gx=-0.07, L_pitch=18,
                     s_pitch=6 if not lob else -14, L_abd=15, L_sw=10, R_abd=20, R_sw=-15, h_pitch=12, stab=0.8)),
         (0.78, dict(py=-0.16, pz=-0.05, pyaw=4, R_gy=-0.40, R_lift=0.0, R_pitch=-8, R_gx=-0.12, L_pitch=30, s_pitch=6)),
         (0.88, dict(L_gy=-0.34, L_lift=0.06, L_pitch=5, L_gx=0.13, R_pitch=0)),

@@ -11,7 +11,7 @@ import { klubP, rozbierzKlub, wMiescie } from "./odmiana";
 export type Szczebel = "zawodowy" | "polprof" | "amator";
 
 export interface MeczKontekst {
-  rywalId: string; rywal: string; rywalKrotko: string; uSiebie: boolean; moje: number; ich: number;
+  rywalId: string; rywal: string; rywalMiasto?: string; rywalKrotko: string; uSiebie: boolean; moje: number; ich: number;
   wynik: "W" | "R" | "P"; derby: string | null;
   /** Dane zawodnika z tego meczu (gdy rozmowa z zawodnikiem). */
   zagral?: boolean; ocena?: number; gole?: number; asysty?: number; czerwona?: boolean; zolta?: boolean;
@@ -20,7 +20,7 @@ export interface Kontekst {
   sezon: number; kolejka: number; poziom: number; szczebel: Szczebel; liga: string;
   klub: string; klubKrotko: string; miasto: string; wMiescie: string | null;
   pozycja: number; druzyn: number; punkty: number; strefa: "awans" | "gora" | "srodek" | "dol" | "spadek"; seria: number;
-  ostatni?: MeczKontekst; nastepny?: { rywalId: string; rywal: string; rywalKrotko: string; uSiebie: boolean; derby: string | null; pozycjaRywala: number; dniDo: number };
+  ostatni?: MeczKontekst; nastepny?: { rywalId: string; rywal: string; rywalMiasto?: string; rywalKrotko: string; uSiebie: boolean; derby: string | null; pozycjaRywala: number; dniDo: number };
   miesiac: number; poraRoku: "zima" | "wiosna" | "lato" | "jesien"; dzienTyg: number;
   temp?: number;
   // zawodnik
@@ -68,7 +68,7 @@ export function zbudujKontekst(s: StanGry, z?: Zawodnik): Kontekst {
   if (ost) {
     const x = wynikDla(ost, s.mojKlub); const r = s.kluby[x.rywalId];
     if (r) {
-      kx.ostatni = { rywalId: x.rywalId, rywal: r.nazwa, rywalKrotko: rozbierzKlub(r.nazwa, r.miasto).rdzen, uSiebie: x.uSiebie, moje: x.moje, ich: x.ich, wynik: x.moje > x.ich ? "W" : x.moje < x.ich ? "P" : "R", derby: safeDerby(s, ost.dom, ost.gosc) };
+      kx.ostatni = { rywalId: x.rywalId, rywal: r.nazwa, rywalMiasto: r.miasto, rywalKrotko: rozbierzKlub(r.nazwa, r.miasto).rdzen, uSiebie: x.uSiebie, moje: x.moje, ich: x.ich, wynik: x.moje > x.ich ? "W" : x.moje < x.ich ? "P" : "R", derby: safeDerby(s, ost.dom, ost.gosc) };
       if (z) {
         const oc = (ost.oceny ?? s.ostatnieOceny ?? []).find((o) => o.id === z.id);
         const zd = (ost.zdarzenia ?? []).filter((e) => e.zawodnikId === z.id);
@@ -84,7 +84,7 @@ export function zbudujKontekst(s: StanGry, z?: Zawodnik): Kontekst {
   const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
   if (para) {
     const rid = para[0] === s.mojKlub ? para[1] : para[0]; const r = s.kluby[rid];
-    if (r) kx.nastepny = { rywalId: rid, rywal: r.nazwa, rywalKrotko: rozbierzKlub(r.nazwa, r.miasto).rdzen, uSiebie: para[0] === s.mojKlub, derby: safeDerby(s, para[0], para[1]), pozycjaRywala: tab.findIndex((w) => w.klubId === rid) + 1, dniDo: Math.max(0, 5 - (s.dzien ?? 0)) };
+    if (r) kx.nastepny = { rywalId: rid, rywal: r.nazwa, rywalMiasto: r.miasto, rywalKrotko: rozbierzKlub(r.nazwa, r.miasto).rdzen, uSiebie: para[0] === s.mojKlub, derby: safeDerby(s, para[0], para[1]), pozycjaRywala: tab.findIndex((w) => w.klubId === rid) + 1, dniDo: Math.max(0, 5 - (s.dzien ?? 0)) };
   }
   if (z) kx.z = kontekstZawodnika(s, z, kx);
   return kx;
@@ -122,14 +122,15 @@ function kontekstZawodnika(s: StanGry, z: Zawodnik, kx: Kontekst): NonNullable<K
 /** Sloty gramatyki z faktów kontekstu (odmienione nazwy). Brak faktu → null (szablon odpada). */
 export function slotyKontekstu(kx: Kontekst): Record<string, string | number | null | undefined> {
   const o = kx.ostatni, n = kx.nastepny;
-  const k = (nazwa: string | undefined, p: "M" | "D" | "C" | "B" | "N" | "Ms") => (nazwa ? klubP(nazwa, undefined, p, true) : null);
+  const k = (nazwa: string | undefined, p: "M" | "D" | "C" | "B" | "N" | "Ms", miasto?: string) => (nazwa ? klubP(nazwa, miasto, p, true) : null);
+  const ko = (p: "D" | "B" | "N") => (o ? k(o.rywal, p, o.rywalMiasto) : null), kn = (p: "D" | "B" | "N" | "C") => (n ? k(n.rywal, p, n.rywalMiasto) : null);
   return {
-    klub: kx.klubKrotko, klubD: k(kx.klub, "D"), klubN: k(kx.klub, "N"), miasto: kx.miasto, wMiescie: kx.wMiescie, liga: kx.liga,
+    klub: kx.klubKrotko, ostRywalPelny: o?.rywal, nastRywalPelny: n?.rywal, klubD: k(kx.klub, "D", kx.miasto), klubN: k(kx.klub, "N", kx.miasto), miasto: kx.miasto, wMiescie: kx.wMiescie, liga: kx.liga,
     pozycja: kx.pozycja, druzyn: kx.druzyn, punkty: kx.punkty,
-    ostRywal: o?.rywalKrotko, ostRywalD: o ? k(o.rywal, "D") : null, ostRywalN: o ? k(o.rywal, "N") : null, ostRywalB: o ? k(o.rywal, "B") : null,
+    ostRywal: o?.rywalKrotko, ostRywalD: ko("D"), ostRywalN: ko("N"), ostRywalB: ko("B"),
     ostWynik: o ? `${o.moje}:${o.ich}` : null, ostWynikIch: o ? `${o.ich}:${o.moje}` : null,
     ostOcena: o?.ocena != null ? o.ocena.toFixed(1).replace(".", ",") : null,
-    nastRywal: n?.rywalKrotko, nastRywalD: n ? k(n.rywal, "D") : null, nastRywalN: n ? k(n.rywal, "N") : null, nastRywalB: n ? k(n.rywal, "B") : null, nastRywalC: n ? k(n.rywal, "C") : null,
+    nastRywal: n?.rywalKrotko, nastRywalD: kn("D"), nastRywalN: kn("N"), nastRywalB: kn("B"), nastRywalC: kn("C"),
     nastPozycja: n && n.pozycjaRywala > 0 ? n.pozycjaRywala : null, derbyNazwa: n?.derby ?? null,
     dniDoMeczu: n ? n.dniDo : null,
   };

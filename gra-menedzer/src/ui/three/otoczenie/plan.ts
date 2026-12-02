@@ -39,7 +39,7 @@ export interface Utwardzenie { p: P2[]; rodzaj: "kostka" | "beton" | "szuter" }
 export interface Kaluza { x: number; z: number; rx: number; rz: number; rot: number }
 export interface PasPola { od: number; do: number; uprawa: Uprawa; h: number; ciecia: number[] }
 export interface Pole { wiel?: P2[]; ux: number; uz: number; pasy: PasPola[]; ox: number; oz: number }
-export interface Poi { k: number; x: number; z: number; h: number }
+export interface Poi { k: number; x: number; z: number; h: number; rot?: number; tyl?: [number, number] }
 
 export const FL = { BUD: 1, DROGA: 2, WODA: 4, LAS: 8, SPORT: 16, STREFA: 32, MIESZK: 64, ROLNE: 128, ZIELEN: 256, PRZEM: 512, TOR: 1024, PODWORKO: 2048, LAKA: 4096 } as const;
 /** Siatka zajętości 2 m × 2 m na obszarze ±R — kolizje przy dogęszczaniu, kolor terenu. */
@@ -476,7 +476,14 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
     pola.push({ ux: -kier.tz, uz: kier.tx, ox: kier.x, oz: kier.z, pasy: pasy(1300, Z + 999) });
   }
   // ——— POI ———
-  const poi: Poi[] = d.poi.filter((t) => t.k !== 8 && !wStrefie(t.x, t.z)).map((t) => ({ k: t.k, x: t.x, z: t.z, h: H(t.x, t.z, 190) }));
+  // POI (bez masztów/wież tuż przy stadionie — to zwykle jego oświetlenie); przystanki, ławki i kapliczki frontem do drogi
+  const poi: Poi[] = [];
+  for (const t of d.poi) {
+    if (t.k === 8 || t.k === 6 || t.k === 7 || wStrefie(t.x, t.z, t.k === 2 || t.k === 1 ? 45 : 0)) continue;
+    const e: Poi = { k: t.k, x: t.x, z: t.z, h: H(t.x, t.z, 190) };
+    if (t.k === 9 || t.k === 5 || t.k === 4) { const nd = najblizszaDroga(t.x, t.z); if (nd && nd.q.d < 25) { const o = nd.r.szer / 2 + (nd.r.chodnik ? 3.2 : 1.6); let nx = -nd.q.tz, nz = nd.q.tx; if ((t.x - nd.q.px) * nx + (t.z - nd.q.pz) * nz < 0) { nx = -nx; nz = -nz; } if (nd.q.d < o + 0.8) { e.x = nd.q.px + nx * (o + 0.8); e.z = nd.q.pz + nz * (o + 0.8); } e.rot = -Math.atan2(nd.q.tz, nd.q.tx); e.tyl = [nx, nz]; } }
+    poi.push(e);
+  }
   licz("budynki", budynki.length);
   return {
     klucz, wies, miejskosc, w, siatka: S, strefa, budynki, ploty, zywoploty, drzewa, lampy, slupy, przewody, auta, drogi, utwardzenia, kaluze, pola, poi,

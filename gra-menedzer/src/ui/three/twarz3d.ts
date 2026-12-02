@@ -632,14 +632,18 @@ function wstrzymane(): boolean {
 function planuj() { if (zaplanowane || !kolejka.length) return; zaplanowane = true; (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : (f: () => void) => setTimeout(f, 16))(petla); }
 function petla() {
   zaplanowane = false;
-  if (wstrzymane()) { setTimeout(planuj, 800); return; }
+  if (wstrzymanoRecznie) { setTimeout(planuj, 800); return; }
+  // obok sceny 3D (rozmowa, konferencja, szatnia) portrety renderują się powoli, po jednym — zamiast czekać do zamknięcia sceny
+  // (wcześniej przy rozmowie zostawał portret zastępczy z puli, niepodobny do postaci 3D)
+  const wolno = wstrzymane();
   const t0 = performance.now();
-  while (kolejka.length && performance.now() - t0 < 12) {
+  while (kolejka.length && performance.now() - t0 < (wolno ? 1 : 12)) {
     const z = kolejka.shift()!;
     let wynik: string | null = null; try { wynik = renderuj(z.o); } catch { wynik = null; }
     if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); }
     z.ok(wynik);
   }
+  if (wolno) { if (kolejka.length) setTimeout(planuj, 350); return; }
   planuj();
 }
 function zapamietaj(k: string, v: string) { if (pamiec.has(k)) pamiec.delete(k); pamiec.set(k, v); if (pamiec.size > PAMIEC_MAX) pamiec.delete(pamiec.keys().next().value as string); }

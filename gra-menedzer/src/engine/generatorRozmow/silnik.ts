@@ -103,7 +103,9 @@ function slotyRozmowy(s: StanGry, r: Rozmowca, kx: Kontekst, cel: Record<string,
     meczeZdanie: z.mecze === 0 ? "[W tym sezonie nie zagrałem jeszcze ani minuty.|Zero meczów w tym sezonie. Zero.]" : z.mecze <= 3 ? `[${z.mecze === 1 ? "Jeden mecz" : slownie(z.mecze) + " mecze"} w sezonie to dla mnie za mało.|Zagrałem ${z.mecze === 1 ? "raz" : slownie(z.mecze) + " razy"} — i to w końcówkach.]` : `Uzbierałem ${z.mecze} ${odmL(z.mecze, "mecz", "mecze", "meczów")}, ale głównie ogony.`, gole: `${z.gole} ${odmL(z.gole, "gol", "gole", "goli")}`,
     gol: kx.ostatni?.gole ? (kx.ostatni.gole === 1 ? "[Gol|Bramka|Trafienie] w sobotę" : `${slownie(kx.ostatni.gole, kx.ostatni.gole === 2 ? "m" : "m")} gole w sobotę`) : null,
     kontuzjaCzas: z.kontuzjaDni > 0 ? czasDni(z.kontuzjaDni) : null, urazTyp: z.urazTyp ?? null,
-    kontraktZa: czasMies(Math.max(1, z.kontraktMies)), kontraktIle: czasMies(Math.max(1, z.kontraktMies)).replace(/^za /, ""), pensja: `${Math.round(z.pensja).toLocaleString("pl-PL")} zł`,
+    kontraktZa: czasMies(Math.max(1, z.kontraktMies)), kontraktIle: czasMies(Math.max(1, z.kontraktMies)).replace(/^za /, ""),
+    kontraktZostalo: (() => { const m = Math.max(1, z.kontraktMies); const ile = czasMies(m).replace(/^za /, ""); return m === 1 ? `został mi ${ile}` : m >= 2 && m <= 4 ? `zostały mi ${ile}` : `zostało mi ${ile}`; })(),
+    samopoczucieOtw: z.morale < 40 ? "[Szczerze? Ostatnio coś mi ciąży.|Nie najlepiej, nie będę ściemniał.|Bywało lepiej.] [Atmosfera nie ta.|Czuję się trochę z boku.|Głowa nie tam, gdzie trzeba.]" : z.morale > 72 ? "[Jest świetnie!|Dobrze mi tu.|Najlepiej od dawna.] [Czuję, że jestem na swoim miejscu.|Fajna ekipa, fajny klub.]" : "[Jest w porządku.|Dobrze, nie narzekam.|Jakoś leci.] [Może być lepiej, ale jest okej.|Chłopaki fajni, trener… też.]", pensja: `${Math.round(z.pensja).toLocaleString("pl-PL")} zł`,
     praca: z.praca ?? null, dojazd: z.dojazdKm ? `${z.dojazdKm} km` : null, rodzina: z.rodzina ?? null,
     zaint1: z.zainteresowani[0] ? rozbierzKlub(z.zainteresowani[0]).rdzen : null, zaint1D: z.zainteresowani[0] ? klubP(z.zainteresowani[0], undefined, "D") : null, zaint1N: z.zainteresowani[0] ? klubP(z.zainteresowani[0], undefined, "N") : null,
   });
@@ -169,7 +171,7 @@ function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { 
   const k: Kwestia = { kto: "npc", tekst, emocja, gest, pauza: pauzaEmocji(emocja, os.gadatliwosc), przerywa: o.przerywa };
   // cudzoziemiec: łamany polski albo przez tłumacza
   if (os.polski < 55 && c.r.z) {
-    if (os.polski >= 25) { k.tekst = polamPolski(tekst, os.polski, c.los); if (k.tekst.length > 90 || czy(c.los, 0.25)) k.tlumaczenie = tekst; if (k.tekst.length > 110) k.tekst = lamanyPolski(o.intencja ?? intencjaZEmocji(emocja), c.los); }
+    if (os.polski >= 25) { k.tekst = polamPolski(tekst, os.polski, c.los); if (k.tekst !== tekst && (k.tekst.length > 90 || czy(c.los, 0.25))) k.tlumaczenie = tekst; if (k.tekst.length > 110) k.tekst = lamanyPolski(o.intencja ?? intencjaZEmocji(emocja), c.los); }
     else {
       const w = wypowiedz(c.s, c.r.z, tekst, { ton: emocjaWalencja(emocja) >= 0 ? "plus" : "minus" });
       k.tekst = w.tekst; k.tlumaczenie = tekst; k.glos = w.glos; k.tlumacz = w.tlumaczNazwa ?? (tlumaczDla(c.s, jezykZawodnika(c.r.z)) ? "tłumacz" : undefined);
@@ -313,6 +315,7 @@ function typPowitania(c: Ctx, m: Miejsce, kto: "npc" | "trener", emocja: Emocja)
   if (m.telefon) return kto === "npc" ? "telefonNpc" : "telefonTrener";
   if (kto === "trener") return ["prezes", "agent", "dziennikarz"].includes(c.r.rola) ? "oficjalnie" : "wzywa";
   const silna = ["zlosc", "frustracja", "radosc"].includes(emocja);
+  if (["prezes", "agent", "dziennikarz"].includes(c.r.rola)) return wazone(c.los, [["umowione", 3], ["zMarszu", 1], ["smalltalk", 1]] as [TypPowitania, number][], (x) => x[1])[0];
   const opcje: [TypPowitania, number][] = [
     ["puka", ["gabinet", "gabinetFizjo", "biuroPrezesa", "magazyn", "salaOdpraw"].includes(m.id) ? 3 : 0],
     ["zaczepia", ["korytarz", "boisko", "parking", "silownia", "szatniaPusta", "trybuna", "autokar", "bus", "klubowka"].includes(m.id) ? 3 : 0.4],
@@ -408,7 +411,8 @@ function probaOtwarcia(s: StanGry, r: Rozmowca, los: Los, cel: Record<string, st
   const ksz: string[] = [m.id, pw, kto, ...plan];
   const dodaj = (k: Kwestia | null) => { if (k) kw.push(k); };
   if (kto === "npc") {
-    if (P.npc && pw !== "zMarszu") { dodaj(wypowiedzNpc(c, P.npc, pw === "smalltalk" ? "neutralna" : "neutralna")); if (P.trenerOdp) dodaj(wypowiedzTrenera(c, P.trenerOdp)); }
+    const oficj = ["prezes", "agent", "dziennikarz"].includes(r.rola);
+    if (P.npc && pw !== "zMarszu") { dodaj(wypowiedzNpc(c, P.npc, "neutralna")); const odp = oficj ? (P.trenerOdpOficjalnie ?? P.trenerOdp) : P.trenerOdp; if (odp) dodaj(wypowiedzTrenera(c, odp)); }
   } else if (P.trener) { dodaj(wypowiedzTrenera(c, P.trener)); }
   const ech = kwestieEcha(c);
   if (ech.k && kto === "npc") { kw.push(ech.k); ech.e!.u = (ech.e!.u ?? 0) + 1; ksz.push("echo:" + ech.e!.t); }
@@ -428,8 +432,8 @@ function probaOtwarcia(s: StanGry, r: Rozmowca, los: Los, cel: Record<string, st
     }
     if (P.npcOdp && r.rola === "zawodnik" && czy(los, 0.35)) dodaj(wypowiedzNpc(c, P.npcOdp, "niepewnosc"));
     if (ech.k) kw.push(ech.k);
-    if (wspK) { kw.push(wspK); ksz.push("pam"); }
     dodaj(wypowiedzNpc(c, glowny.npcOdp ?? glowny.npcZaczyna, em0));
+    if (wspK) { kw.push(wspK); ksz.push("pam"); }
   }
   const opcje = instancjaOpcji(c, glowny);
   const ses: Sesja = {
@@ -648,7 +652,7 @@ function zakonczenie(ses: Sesja): Kwestia[] {
   ses.ksztaltCz.push("z:" + typ);
   const Z = ZAMKNIECIA[typ];
   const out: Kwestia[] = [];
-  const em: Emocja = plus ? (typ === "zart" ? "rozbawienie" : "radosc") : typ === "trzask" ? "zlosc" : "chlod";
+  const em: Emocja = plus ? (typ === "zart" ? "rozbawienie" : ses.ostatniOdbior === "przyjal" ? "radosc" : "neutralna") : typ === "trzask" ? "zlosc" : "chlod";
   if (Z.trener && (typ === "logistyka" || typ === "przypomnienie" || typ === "zart")) { const t = wypowiedzTrenera(c, Z.trener); if (t) out.push(t); }
   if (Z.npc) { const k = wypowiedzNpc(c, Z.npc, em, { intencja: plus ? "pozegnanie" : "zgoda" }); if (k) out.push(k); }
   if (Z.narracja) { const n = narracja(c, Z.narracja); if (n) out.push(n); }

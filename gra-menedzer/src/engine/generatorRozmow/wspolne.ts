@@ -120,7 +120,7 @@ export const MIEJSCA: Miejsce[] = [
 export type TypPowitania = "puka" | "zaczepia" | "wzywa" | "telefonNpc" | "telefonTrener" | "zMarszu" | "smalltalk" | "umowione" | "oficjalnie";
 
 /** Powitania: kto zaczyna i jak (gramatyka, sloty: {zwrot}, {zdrob}, {imie}…). */
-export const POWITANIA: Record<TypPowitania, { npc?: string[]; trener?: string[]; npcOdp?: string[]; trenerOdp?: string[] }> = {
+export const POWITANIA: Record<TypPowitania, { npc?: string[]; trener?: string[]; npcOdp?: string[]; trenerOdp?: string[]; trenerOdpOficjalnie?: string[] }> = {
   puka: {
     npc: ["[Puk, puk.|*puka*|(puka we framugę)] [Można na chwilę, {zwrot}?|{zwrot}, ma pan moment?|Nie przeszkadzam?|Da pan radę pięć minut?]", "{hej}, {zwrot}. [Można?|Mogę wejść?|Ma pan chwilę?]"],
     trenerOdp: ["[Wchodź|Wejdź|Siadaj], [śmiało|{zdrob}|nie stój w drzwiach].", "[Jasne|Pewnie], [siadaj|wchodź]. [Co tam?|Co cię sprowadza?|Słucham.]"],
@@ -134,8 +134,9 @@ export const POWITANIA: Record<TypPowitania, { npc?: string[]; trener?: string[]
     npcOdp: ["[Coś się stało?|Słucham, {zwrot}.|Coś zrobiłem?|Jasne.|Wiedziałem, że pan zawoła.]", "(siada) [No to słucham.|Okej… o co chodzi?|Jestem.]"],
   },
   telefonNpc: {
-    npc: ["[Halo, {zwrot}?|Dzień dobry, {zwrot}, tu {imie}.|{zwrot}, nie przeszkadzam?|Cześć, {zwrot} — [masz|ma pan] chwilę?]"],
+    npc: ["[Halo, {zwrot}?|Dzień dobry, {zwrot}, tu {imie}.|{zwrot}, nie przeszkadzam?|Cześć, {zwrot} — ma pan chwilę?]"],
     trenerOdp: ["[Słucham.|Tak, słucham.|Cześć, {zdrob}. Co tam?|No, mów.]"],
+    trenerOdpOficjalnie: ["[Słucham.|Dzień dobry, słucham pana.|Tak, mam chwilę.]"],
   },
   telefonTrener: {
     trener: ["[Cześć|Dzień dobry], {zdrob}, [nie przeszkadzam?|masz chwilę?|dzwonię w jednej sprawie.]"],
@@ -148,10 +149,12 @@ export const POWITANIA: Record<TypPowitania, { npc?: string[]; trener?: string[]
   smalltalk: {
     npc: ["#smalltalk#"],
     trenerOdp: ["#smalltalkOdp#"],
+    trenerOdpOficjalnie: ["[Racja.|No właśnie.|Ano.] [Ale do rzeczy.|Ale pewnie nie o tym chciał pan rozmawiać.|Słucham, co pana sprowadza.]"],
   },
   umowione: {
     npc: ["[Dzień dobry, {zwrot}.|Jestem, tak jak się umawialiśmy.|Punktualnie, jak pan lubi.]"],
     trenerOdp: ["[Siadaj.|Dzięki, że przyszedłeś.|Dobra, to do rzeczy.]"],
+    trenerOdpOficjalnie: ["[Dzień dobry. Proszę usiąść.|Dziękuję, że pan znalazł czas.|Dzień dobry. To do rzeczy.]"],
   },
 };
 

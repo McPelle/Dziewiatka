@@ -94,6 +94,7 @@ efekt("t_gol_ekstra", "gol", { sila: 1 }, EKSTRA, 30000);
 efekt("t_gol_bklasa", "gol", { sila: 1 }, BKLASA, 45);
 efekt("t_doping_ekstra", "doping", { tekst: "Lech Poznań", szablon: 0, powtorzen: 2 }, EKSTRA, 30000);
 efekt("t_doping_okregowka", "doping", { tekst: "KS Sokół Wąchock", szablon: 1, powtorzen: 2 }, OKREGOWKA, 500);
+efekt("t_doping_przyspiewka", "doping", { tekst: "Lech Poznań", przyspiewka: "Lech Poznań, zawsze z Tobą", powtorzen: 2 }, EKSTRA, 30000);
 proby.push(["p_deszcz", () => normalizuj(deszcz(0.7, 0.8, 6, new Los("d"), SR), 0.7)]);
 proby.push(["p_wiatr", () => normalizuj(wiatr(1, 8, new Los("w"), SR), 0.7)]);
 

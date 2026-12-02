@@ -10,13 +10,13 @@ import { BARWY_KLUBOW } from "../../src/data/barwy";
 import { ZALOZENIE_KLUBOW } from "../../src/data/zalozenie";
 import { POJEMNOSC_KLUBOW } from "../../src/data/pojemnosci";
 
-const kluby: Record<string, { woj: string; miasto: string; poziom: number }> = {};
+const kluby: Record<string, { woj: string; miasto: string; poziom: number; herb?: string }> = {};
 const ligiIII: Record<string, string[]> = {};
 for (const sc of SCIEZKI) {
   const woj = wojSciezki(sc.nazwa) ?? "";
   sc.ligi.forEach((l, i) => {
     if (i === 3) ligiIII[l.nazwa] = l.kluby.map((k) => k.nazwa);
-    for (const k of l.kluby) if (!kluby[k.nazwa] || i < kluby[k.nazwa].poziom - 1) kluby[k.nazwa] = { woj: i <= 3 ? "" : woj, miasto: k.miasto, poziom: i + 1 };
+    for (const k of l.kluby) if (!kluby[k.nazwa] || i < kluby[k.nazwa].poziom - 1) kluby[k.nazwa] = { woj: i <= 3 ? "" : woj, miasto: k.miasto, poziom: i + 1, herb: k.herb ?? HERB_PO_NAZWIE[k.nazwa] };
   });
 }
 writeFileSync(process.argv[2], JSON.stringify({

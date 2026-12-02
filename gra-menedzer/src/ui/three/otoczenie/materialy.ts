@@ -75,7 +75,7 @@ if (rz >= 1 && rz <= 19) {
       else {
         vec3 szk = mix(vec3(0.13, 0.17, 0.22), vec3(0.42, 0.5, 0.6), wy * 0.8 + 0.1 * los2);
         bool fir = firanki && los2 < 0.7 && wy > 0.35;
-        if (fir) szk = mix(szk, vec3(0.8, 0.8, 0.78), 0.75);
+        if (fir) szk = mix(szk, vec3(0.8, 0.8, 0.78), 0.5);
         diffuseColor.rgb = szk;
         float pal = rz == 4 && fl < 0.5 ? 1.0 : step(los, uOkna * (rz == 5 ? 0.3 : rz == 11 ? 0.45 : 1.0));
         vec3 kSw = los > 0.9 * uOkna && los2 < 0.25 ? vec3(0.55, 0.7, 1.0) : mix(vec3(1.0, 0.72, 0.38), vec3(1.0, 0.86, 0.6), los2);

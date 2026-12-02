@@ -375,7 +375,12 @@ def etap_model(woj, kf, odswiez=False):
             nazwa = f"{nazwa} ({miasto})" if miasto and miasto not in nazwa else f"{nazwa} ({kf['etykieta']})"
         uzyte_nazwy.add(nazwa)
         s = stadiony.get(k.get("stadionId") or "", {})
-        adres = ", ".join(x for x in (k.get("ulica") or s.get("ulica"), k.get("miejscowoscStadionu")) if x)
+        ul = re.sub(r"\s*[-–]\s*$", "", (k.get("ulica") or s.get("ulica") or "").strip())
+        mst = (k.get("miejscowoscStadionu") or "").strip()
+        if re.fullmatch(r"\d+[a-zA-Z]?(/\d+)?", ul) and mst:
+            adres = f"{mst} {ul}"  # wieś bez ulic: „Pawłów 89”
+        else:
+            adres = ", ".join(x for x in (ul, mst) if x)
         w = ww.get(fid) or {}
         kluby[fid] = {
             "id": fid, "nazwa": nazwa, "nazwaZrodlo": k["nazwaZrodlo"], "kolizja": bool(kolizja), "miasto": miasto,
@@ -384,6 +389,21 @@ def etap_model(woj, kf, odswiez=False):
             "wymiary": s.get("wymiary") or None, "rok": w.get("rokZalozenia"), "przydomek": w.get("przydomek"), "wiki": w.get("artykul"),
             "herb": (hw.get(fid) or {}).get("klucz"), **({k2: v for k2, v in (sw.get(fid) or {}).items()}),
         }
+    # drużyny rezerw („Neptun II Końskie”) dziedziczą herb, barwy i rok założenia pierwszej drużyny (ten sam klub)
+    po_nazwie = {c["nazwaZrodlo"]: c for c in kluby.values()}
+    for c in kluby.values():
+        baza = re.sub(r"\s+(II|III|IV)(?=\s|$)", "", c["nazwaZrodlo"])
+        if baza == c["nazwaZrodlo"]:
+            continue
+        p1 = po_nazwie.get(baza)
+        gra = zr["kluby"].get(baza) or {}
+        if not c.get("herb"):
+            h = (p1 or {}).get("herb") or gra.get("herb")
+            if h:
+                c["herb"] = h; c["herbZ"] = f"herb pierwszej drużyny ({baza})"
+        for pole in ("rok", "barwy", "barwyHerbu", "stroje", "przydomek"):
+            if p1 and p1.get(pole) and not c.get(pole):
+                c[pole] = p1[pole]
     # centroidy grup
     def centr(l):
         pts = [(kluby[t["id"]]["lat"], kluby[t["id"]]["lon"]) for t in l["druzyny"] if kluby[t["id"]].get("lat")]

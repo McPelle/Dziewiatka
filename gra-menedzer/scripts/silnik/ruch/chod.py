@@ -246,7 +246,7 @@ class Chod:
             przed = max(0.0, -ph)
             lok = R['lokiec'] * s.get('lokiec', 1.0) + 18 * przed * (R['lokiec'] / 80)
             odw = (6 + 8 * przed) if R['typ'] == 'bieg' else 3  # lekko w poprzek ciała z przodu
-            if self.boczny: sw, lok, odw = 8 * ph, 35, -22
+            if self.boczny: sw, lok, odw = 8 * ph - 10, 45, -60  # ręce lekko na boki (równowaga)
             ob = w['obl' + st].krok(-fl * 0.4 + ph * 3, dt) if w else 0.0
             sz.wzgledny('clavicle_' + st, Q((Y, sg * ob * 0.6)))
             sz.reka_fk(st, 52 - odw * 0.25, sw, odw, lok)

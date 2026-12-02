@@ -45,7 +45,7 @@ export function wtracenia(t: string, os: Osobowosc, r: Los): string {
 export function zawahania(t: string, e: Emocja, os: Osobowosc, r: Los): string {
   const p = e === "niepewnosc" || e === "zawstydzenie" ? 0.55 : e === "smutek" ? 0.4 : e === "rozczarowanie" || e === "niepokoj" ? 0.2 : 0;
   if (!p || t.length < 40 || t.includes("…") || !czy(r, p)) return t;
-  const m = t.match(/^([^,.!?]{6,40}?),\s/) ?? t.match(/^((?:\S+\s){3}\S+)\s/);
+  const m = t.match(/^([^,.!?]{6,40}?),\s/) ?? t.match(/^((?:[^\s.!?]+\s){3}[^\s.!?,]+)\s/);
   if (m && czy(r, 0.6)) return t.slice(0, m[1].length) + "…" + t.slice(m[1].length).replace(/^,/, "");
   const start = os.rejestr === "prosty" || os.rejestr === "potoczny" ? wez(r, ["No… ", "Eee… ", "Wie pan… ", "Bo… ", "Ja… "]) : wez(r, ["Cóż… ", "Hm… ", "No cóż… ", "Jak by to powiedzieć… "]);
   return start + t.charAt(0).toLowerCase() + t.slice(1);
@@ -84,9 +84,10 @@ export function intencjaZEmocji(e: Emocja): string {
 
 /** Łamana polszczyzna z zachowaniem sensu wypowiedzi: typowe błędy cudzoziemca (bezokolicznik, brak „się”, brak odmiany). */
 const BLEDY: [RegExp, string][] = [
-  [/(?<!\p{L})jestem(?!\p{L})/gu, "ja jest"], [/(?<!\p{L})chcę(?!\p{L})/gu, "ja chce"], [/(?<!\p{L})mogę(?!\p{L})/gu, "ja może"], [/(?<!\p{L})rozumiem(?!\p{L})/gu, "rozumie"],
-  [/(?<!\p{L})nie wiem(?!\p{L})/gu, "nie wie"], [/(?<!\p{L})wiem(?!\p{L})/gu, "ja wie"], [/(?<!\p{L})trenerze(?!\p{L})/gu, "trener"], [/(?<!\p{L})panie trener(?!\p{L})/gu, "trener"],
-  [/(?<!\p{L})się(?!\p{L})\s?/gu, ""], [/(?<!\p{L})będę(?!\p{L})/gu, "ja będzie"], [/(?<!\p{L})muszę(?!\p{L})/gu, "ja musi"], [/(?<!\p{L})zagram(?!\p{L})/gu, "ja grać"],
+  [/(?<!\p{L})nie (mogę|chcę|wiem|jestem|będę|muszę|rozumiem)(?!\p{L})/gu, "ja nie $1"],
+  [/(?<!\p{L})(ja )?jestem(?!\p{L})/gu, "ja jest"], [/(?<!\p{L})(ja )?chcę(?!\p{L})/gu, "ja chce"], [/(?<!\p{L})(ja )?mogę(?!\p{L})/gu, "ja może"], [/(?<!\p{L})rozumiem(?!\p{L})/gu, "rozumie"],
+  [/(?<!\p{L})(ja )?wiem(?!\p{L})/gu, "ja wie"], [/(?<!\p{L})trenerze(?!\p{L})/gu, "trener"], [/(?<!\p{L})panie trener(?!\p{L})/gu, "trener"],
+  [/(?<!\p{L})się(?!\p{L})\s?/gu, ""], [/(?<!\p{L})(ja )?będę(?!\p{L})/gu, "ja będzie"], [/(?<!\p{L})(ja )?muszę(?!\p{L})/gu, "ja musi"], [/(?<!\p{L})zagram(?!\p{L})/gu, "ja grać"],
   [/(?<!\p{L})dziękuję(?!\p{L})/gu, "dziękuje"], [/(?<!\p{L})myślę(?!\p{L})/gu, "ja myśli"], [/(?<!\p{L})grać(?!\p{L})/gu, "grać"], [/(?<!\p{L})mnie(?!\p{L})/gu, "ja"],
   [/(?<!\p{L})mi(?!\p{L})/gu, "dla mnie"], [/(?<!\p{L})pan(?!\p{L})/gu, "ty"], [/(?<!\p{L})pani(?!\p{L})/gu, "ty"], [/ą(?!\p{L})/gu, "a"],
 ];

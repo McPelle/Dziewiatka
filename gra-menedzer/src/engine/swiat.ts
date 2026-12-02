@@ -696,7 +696,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
           // (gwiazdy ligi u góry, rezerwowi i juniorzy bez wyceny u dołu) + lekki wpływ renomy klubu + mały szum.
           const [ua, ub] = zakresUmiej(poziom);
           const p = wart > 0 ? percentylWartosci(poziom, wart) : Math.max(0, zSzczebla(KALIBRACJA.percentylBezWyceny, poziom) - (z.wiek <= 19 ? 0.08 : 0));
-          let cel = ua - 3 + (ub - ua + 6) * p + premia * 0.4 + los(-1.5, 1.5);
+          let cel = ua - 3 + (ub - ua + 6) * p + premia * 0.4 + (poziom >= 3 ? klasaKlubu : 0) + los(-1.5, 1.5); // 2. Liga: mało wycen — różnice klubów z kalibracji
           // Wycena młodych to w dużej mierze potencjał — obecny OVR niższy, zapas idzie w potencjał.
           const mlodyMinus = z.wiek <= 21 ? (22 - z.wiek) * 1.6 : 0;
           cel -= mlodyMinus;
