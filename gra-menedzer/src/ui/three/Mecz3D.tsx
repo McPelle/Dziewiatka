@@ -275,6 +275,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
     let wyjscie = m.min === 0 && !m.koniec ? 10 : 0;
     // stałe fragmenty jako sceny (karny, rożny, aut): gra stoi, zawodnicy ustawiają się, potem wykonanie; opóźnienie wznowienia po aucie/wybiciu
+    const spray = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); spray.rotation.x = -Math.PI / 2; spray.position.y = 0.025; spray.visible = false; scena.add(spray);
     let staly: { typ: "karny" | "rozny" | "aut"; t: number; poz: THREE.Vector3; atak?: "dom" | "gosc"; wyk?: string } | null = null, koniecOpozn = 0, sprayT = 0;
     let trzymaj = 0, murCzekaj = 0, murPkt: THREE.Vector3 | null = null, murIds: string[] = [], murSi = -1, murSrodek0: THREE.Vector3 | null = null;
     // ——— służby: stewardzi w kamizelkach wzdłuż trybun, policja przy sektorze gości, radiowozy przed stadionem ———
@@ -283,9 +284,11 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const stewardzi: { p: Postac; baza: THREE.Vector3 }[] = [];
     for (let i = 0; i < ileSteward; i++) {
       const p = stworzPostac({ dna: dnaTla("steward", m.dom.klubId, i), rola: "steward", osoba: `steward-${m.dom.klubId}-${i}`, koszulka: i % 2 ? "#ffd400" : "#ff8a00", spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: "OCHRONA", napisKolor: "#111111" });
-      const strona = i % 4; let x = 0, z = 0, ry = 0;
-      if (strona < 2) { x = -DL / 2 + 6 + ((i >> 2) / Math.max(1, ileSteward / 4)) * (DL - 12); z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
-      else { z = -SZ / 2 + 6 + ((i >> 2) / Math.max(1, ileSteward / 4)) * (SZ - 12); x = (strona === 2 ? -1 : 1) * (DL / 2 + 5.5); ry = strona === 2 ? -Math.PI / 2 : Math.PI / 2; }
+      // stewardzi parami (rozmawiają ze sobą), pary rozstawione wzdłuż czterech stron boiska
+      const para = i >> 1, strona = para % 4, nPar = Math.max(1, Math.ceil(ileSteward / 2) / 4), obok = (i & 1) * 1.2; let x = 0, z = 0, ry = 0;
+      if (strona < 2) { x = -DL / 2 + 6 + ((para >> 2) / nPar) * (DL - 12) + obok; z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
+      else { z = -SZ / 2 + 6 + ((para >> 2) / nPar) * (SZ - 12) + obok; x = (strona === 2 ? -1 : 1) * (DL / 2 + 5.5); ry = strona === 2 ? -Math.PI / 2 : Math.PI / 2; }
+      p.g.userData.ry0 = ry;
       p.g.traverse((o) => (o.castShadow = false)); // daleko od kamery — bez przebiegu cieni
       if (p.rig) { p.rig.maniera = true; if (p.rig.styl?.telefon) { const tel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.012), new THREE.MeshBasicMaterial({ color: 0x111418 })); wDloni(p, 0, tel, 0.06); p.g.userData.telefon = true; } }
       p.g.position.set(x, 0, z); p.g.rotation.y = ry; scena.add(p.g); stewardzi.push({ p, baza: new THREE.Vector3(x, 0, z) });
@@ -300,6 +303,18 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       const x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1;
       p.g.position.set(x, 0, z); p.g.rotation.y = Math.PI; scena.add(p.g); policja.push({ p, baza: new THREE.Vector3(x, 0, z) });
     }
+    // B45: dalekie postacie służb jako uproszczona sylwetka (1 siatka z kolorami wierzchołków zamiast ~10 siatek ze szkieletem)
+    const sylwetki: { p: Postac; s: THREE.Mesh }[] = [];
+    const matSylw = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const sylwetka = (p: Postac, gora: string, dol: string) => {
+      const czesci: [THREE.BufferGeometry, string][] = [[new THREE.CylinderGeometry(0.2, 0.17, 0.62, 7).translate(0, 1.2, 0), gora], [new THREE.CylinderGeometry(0.16, 0.12, 0.86, 7).translate(0, 0.45, 0), dol], [new THREE.SphereGeometry(0.12, 7, 5).translate(0, 1.65, 0), "#c99a78"]];
+      const geos = czesci.map(([g, k]) => { const c = new THREE.Color(k), n = g.getAttribute("position").count, kol = new Float32Array(n * 3); for (let j = 0; j < n; j++) c.toArray(kol, j * 3); g.setAttribute("color", new THREE.BufferAttribute(kol, 3)); return g.toNonIndexed(); });
+      const pos: number[] = [], kol: number[] = [], nor: number[] = [];
+      for (const g of geos) { pos.push(...(g.getAttribute("position").array as Float32Array)); kol.push(...(g.getAttribute("color").array as Float32Array)); nor.push(...(g.getAttribute("normal").array as Float32Array)); g.dispose(); }
+      const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); bg.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+      const sm = new THREE.Mesh(bg, matSylw); sm.visible = false; p.g.add(sm); sylwetki.push({ p, s: sm });
+    };
+    stewardzi.forEach((x, i) => sylwetka(x.p, i % 2 ? "#ffd400" : "#ff8a00", "#1b1b1b")); policja.forEach((x) => sylwetka(x.p, "#14264a", "#14264a"));
     if (ilePolicji) for (let i = 0; i < Math.min(4, Math.max(1, Math.round(ilePolicji / 4))); i++) { // radiowozy / suki policyjne za trybuną gości
       const v = new THREE.Group(); const kar = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2, 1.9), new THREE.MeshLambertMaterial({ color: 0xf2f2f2 })); kar.position.y = 1.1; v.add(kar);
       const pas = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.35, 1.92), new THREE.MeshLambertMaterial({ color: 0x1846b8 })); pas.position.y = 0.9; v.add(pas);
