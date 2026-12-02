@@ -69,7 +69,8 @@ const _cache = new Map<string, OtoczenieOsm | null>();
 /** Prawdziwe otoczenie klubu z OSM (leniwie, z małą pamięcią podręczną) albo null. */
 export function otoczenieKlubu(nazwa: string): OtoczenieOsm | null {
   if (_cache.has(nazwa)) return _cache.get(nazwa)!;
-  const s = OTOCZENIE_OSM[nazwa];
+  // rezerwy („Hutnik II Kraków”, „Cracovia II”) bez własnych danych grają zwykle na obiekcie klubu macierzystego
+  const s = OTOCZENIE_OSM[nazwa] ?? OTOCZENIE_OSM[nazwa.replace(/\s+(II|III)(?=\s|$)/, "")];
   let d: OtoczenieOsm | null = null;
   if (s) { try { d = dekodujOtoczenie(s); } catch { d = null; } }
   if (_cache.size >= 2) _cache.delete(_cache.keys().next().value as string);
