@@ -115,7 +115,7 @@ function RadarProfilu({ s, z }: { s: StanGry; z: Zawodnik }) {
   const sr = porown && pula.length >= 4 ? sredniaRadaru(pula, osie) : null;
   return (
     <Sekcja tytul="Profil umiejętności" ikona="🕸" styl={{ marginHorizontal: 0, marginTop: 12 }}
-      prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }}><Text style={{ color: porown ? K.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
+      prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }}><Text style={{ color: porown ? M.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
       <RadarUmiejetnosci osie={osie.map((o) => o.etykieta)} wartosci={v} porownanie={sr} klucz={z.id} rozmiar={250}
         podpisPorownania={sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
     </Sekcja>
@@ -352,7 +352,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   return (
                     <View style={{ paddingVertical: 4 }}>
                       <View style={{ height: 6, backgroundColor: K.linia, borderRadius: 3, overflow: "hidden", flexDirection: "row" }}>
-                        <View style={{ width: `${Math.round(uplyw / caly * 100)}%`, backgroundColor: e.etap === "leczenie" ? K.czerwony : e.etap === "trening indywidualny" ? K.akcent : K.zielony }} />
+                        <View style={{ width: `${Math.round(uplyw / caly * 100)}%`, backgroundColor: e.etap === "leczenie" ? K.czerwony : e.etap === "trening indywidualny" ? M.akcent : K.zielony }} />
                       </View>
                       <Text style={[st.maly, { fontSize: 11, marginTop: 2 }]}>Leczenie → trening indywidualny → pełny trening → gra. Po powrocie przez ok. 3 tygodnie większe ryzyko nawrotu (fizjoterapeuta je zmniejsza).</Text>
                     </View>

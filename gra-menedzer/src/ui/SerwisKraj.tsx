@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { serwisKraju } from "../engine/serwisKraj";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { M } from "./motyw";
 
 export function SerwisKraj({ s }: { s: StanGry }) {
   const [ile, setIle] = useState(8); const n = serwisKraju(s);
@@ -15,7 +16,7 @@ export function SerwisKraj({ s }: { s: StanGry }) {
           <Text style={[st.tekst, { fontWeight: "800", fontSize: 13.5 }]}>{x.ikona} {x.tytul}</Text>
           <Text style={[st.maly, { fontSize: 12 }]}>{x.tekst} · kolejka {x.kolejka + 1}</Text>
         </View>))}
-      {n.length > ile && <Pressable onPress={() => setIle(ile + 10)}><Text style={[st.maly, { color: K.akcent, marginTop: 6 }]}>Więcej ›</Text></Pressable>}
+      {n.length > ile && <Pressable onPress={() => setIle(ile + 10)}><Text style={[st.maly, { color: M.akcent, marginTop: 6 }]}>Więcej ›</Text></Pressable>}
     </View>
   );
 }

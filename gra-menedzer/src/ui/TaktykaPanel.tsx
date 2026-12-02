@@ -13,6 +13,7 @@ import type { Nastawienie, PlanTaktyczny, StanGry, Taktyka, Zawodnik } from "../
 import { SKROT_POZ, opisDopasowania } from "../data/pozycje";
 import { kolorOceny, Sekcja } from "./komponenty";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 
 type Opcja<T extends string> = [T, string];
 function Wybor<T extends string>({ tytul, opis, wartosc, opcje, na, blokada }: { tytul: string; opis?: string; wartosc: T; opcje: Opcja<T>[]; na: (v: T) => void; blokada?: string }) {
@@ -59,7 +60,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
     <>
       <Sekcja tytul="Twoje możliwości" ikona="🎓" styl={{ marginTop: 12 }}>
         <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-          <Text style={st.maly}>Poziom narzędzi: <Text style={{ color: K.akcent, fontWeight: "800" }}>{["", "podstawowy", "rozszerzony", "pełny"][P]}</Text> (licencja UEFA {s.trenerLicencja ?? "C"}{s.kluby[s.mojKlub]?.sztab?.asystent ? `, asystent ${s.kluby[s.mojKlub].sztab!.asystent!.poziom}` : ""}{s.kluby[s.mojKlub]?.sztab?.analityk ? `, analityk ${s.kluby[s.mojKlub].sztab!.analityk!.poziom}` : ""})</Text>
+          <Text style={st.maly}>Poziom narzędzi: <Text style={{ color: M.akcent, fontWeight: "800" }}>{["", "podstawowy", "rozszerzony", "pełny"][P]}</Text> (licencja UEFA {s.trenerLicencja ?? "C"}{s.kluby[s.mojKlub]?.sztab?.asystent ? `, asystent ${s.kluby[s.mojKlub].sztab!.asystent!.poziom}` : ""}{s.kluby[s.mojKlub]?.sztab?.analityk ? `, analityk ${s.kluby[s.mojKlub].sztab!.analityk!.poziom}` : ""})</Text>
         </View>
         <View style={[st.wiersz, { gap: 8, marginTop: 6 }]}>
           <Text style={[st.maly, { width: 128 }]}>Jakość wykonania</Text>
@@ -77,8 +78,8 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
       </Sekcja>
 
       <Sekcja tytul="Ustawienie" ikona="📐">
-        <Text style={[st.maly, { marginTop: 2 }]}>Aktualnie: <Text style={{ color: K.akcent, fontWeight: "800" }}>{t.formacja}</Text> · {opisUstawienia(siatka)}</Text>
-        {wal.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: K.akcent }]}>⚠ {u}</Text>)}
+        <Text style={[st.maly, { marginTop: 2 }]}>Aktualnie: <Text style={{ color: M.akcent, fontWeight: "800" }}>{t.formacja}</Text> · {opisUstawienia(siatka)}</Text>
+        {wal.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: M.akcent }]}>⚠ {u}</Text>)}
         <Text style={[st.naglowek, { marginTop: 8 }]}>Formacje standardowe</Text>
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {standard.map((n) => (
@@ -93,7 +94,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
         {wlasne.map((f) => (
           <View key={f.nazwa} style={[st.wiersz, { gap: 6, marginTop: 6 }]}>
             <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{f.nazwa}{f.robocza ? " (robocza)" : ""} <Text style={st.maly}>· {opisUstawienia(f.sloty)} · zgranie {zgranieTaktyczne(s, f.nazwa)}%</Text></Text>
-            <Pressable style={[st.przyciskMaly, f.nazwa === t.formacja && { borderColor: K.akcent }]} onPress={() => { const b = wczytajFormacje(s, f.nazwa); setInfo(b); odswiez(); }}><Text style={st.przyciskMalyTekst}>{f.nazwa === t.formacja ? "✓ Aktywna" : "Ustaw"}</Text></Pressable>
+            <Pressable style={[st.przyciskMaly, f.nazwa === t.formacja && { borderColor: M.akcent }]} onPress={() => { const b = wczytajFormacje(s, f.nazwa); setInfo(b); odswiez(); }}><Text style={st.przyciskMalyTekst}>{f.nazwa === t.formacja ? "✓ Aktywna" : "Ustaw"}</Text></Pressable>
             <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { usunFormacje(s, f.nazwa); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>✕</Text></Pressable>
           </View>
         ))}
@@ -120,7 +121,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
                   );
                 })}
               </View>
-              {role.some((r) => r.dopas < 0.999) && <Text style={[st.maly, { color: K.akcent, marginTop: 2 }]}>⚠ = gra poza swoją pozycją (liczba = OVR na tej pozycji). Naucz go pozycji w Centrum treningu.</Text>}
+              {role.some((r) => r.dopas < 0.999) && <Text style={[st.maly, { color: M.akcent, marginTop: 2 }]}>⚠ = gra poza swoją pozycją (liczba = OVR na tej pozycji). Naucz go pozycji w Centrum treningu.</Text>}
             </View>
           );
         })()}

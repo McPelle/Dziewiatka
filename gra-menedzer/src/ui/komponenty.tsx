@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
-import { akcentA } from "./motyw";
+import { M, akcentA } from "./motyw";
 
 /** Kolor oceny 1–100 w skali „jak w FM”: czerwień → pomarańcz → żółć → zieleń → turkus (elita). */
 export function kolorOceny(v: number): string {
@@ -83,7 +83,7 @@ export function KropkiFormy({ forma, ile = 5, rozmiar = 22 }: { forma: string[];
 }
 
 /** Karta sekcji z paskiem tytułu (ikona + tytuł + opcjonalny element po prawej). */
-export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = K.akcent2, bezOdstepu }: {
+export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = M.akcent2, bezOdstepu }: {
   tytul: string; ikona?: string; prawy?: ReactNode; children?: ReactNode; styl?: object; akcent?: string; bezOdstepu?: boolean;
 }) {
   return (

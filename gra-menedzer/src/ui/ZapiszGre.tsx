@@ -3,6 +3,7 @@ import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react
 import type { StanGry } from "../engine/types";
 import { eksportujDoPliku, kopiujZapisDoSchowka, listaZapisow, type MetaZapisu, zapiszSlot } from "./zapis";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const potwierdz = (t: string, ok: () => void) => {
@@ -43,8 +44,8 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
             <Text style={[st.maly, { marginTop: 2 }]}>Wybierz, gdzie zapisać bieżącą karierę.</Text>
 
             {biezacy && (
-              <Pressable disabled={trwa} onPress={() => zapisz({ id: biezacy.id })} style={[st.karta, { marginTop: 12, borderColor: K.akcent, borderWidth: 1 }]}>
-                <Text style={{ color: K.akcent, fontWeight: "900", fontFamily: CZCIONKA }}>↻ Nadpisz bieżący zapis</Text>
+              <Pressable disabled={trwa} onPress={() => zapisz({ id: biezacy.id })} style={[st.karta, { marginTop: 12, borderColor: M.akcent, borderWidth: 1 }]}>
+                <Text style={{ color: M.akcent, fontWeight: "900", fontFamily: CZCIONKA }}>↻ Nadpisz bieżący zapis</Text>
                 <Text style={st.maly}>{biezacy.nazwa} · sezon {biezacy.sezon} · {kiedyTekst(biezacy.kiedy)}</Text>
               </Pressable>
             )}

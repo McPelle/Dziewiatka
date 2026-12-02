@@ -47,7 +47,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
   // boisko + przypięta u dołu ławka mieszczą się bez przewijania (iPhone SE 375×667: boisko ~265 px szer.)
   const boiskoW = Math.round(Math.min(szer - 16, 470, Math.max(230, (wys - (zwin ? 196 : 300)) * BOISKO_PROPORCJA)));
   const boiskoH = boiskoW / BOISKO_PROPORCJA;
-  const kartaW = Math.round(Math.min(60, boiskoW * 0.835 * 0.185));
+  const kartaW = Math.round(Math.max(46, Math.min(60, boiskoW * 0.835 * 0.195)));
 
   const klub = s.kluby[s.mojKlub];
   const kadra = klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
@@ -318,8 +318,8 @@ export function KartaBoisko({ s, z, slot, etykieta, w, podswietl, wybrany, onPre
         {!xi && <View style={{ height: 3, backgroundColor: "rgba(0,0,0,0.6)" }}><View style={{ width: `${Math.max(3, Math.min(100, z.kondycja))}%`, height: 3, backgroundColor: KOL_KOND(z.kondycja) }} /></View>}
       </View>
       {poza ? (
-        <View style={{ marginTop: 1, backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 5, paddingHorizontal: 3 }}>
-          <Text style={{ color: d < 0.8 ? "#ff6470" : "#ff9f43", fontSize: 8.5, fontWeight: "900", fontFamily: CZCIONKA }}>⚠ {etykieta} −{Math.round(z.umiej - ovr)}</Text>
+        <View style={{ marginTop: 1, backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 5, paddingHorizontal: 3, minWidth: w * 0.9, alignItems: "center" }}>
+          <Text numberOfLines={1} style={{ color: d < 0.8 ? "#ff6470" : "#ff9f43", fontSize: 8.5, fontWeight: "900", fontFamily: CZCIONKA }}>⚠{etykieta} −{Math.round(z.umiej - ovr)}</Text>
         </View>
       ) : null}
     </Pressable>

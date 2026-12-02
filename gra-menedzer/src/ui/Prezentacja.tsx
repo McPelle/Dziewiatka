@@ -12,6 +12,7 @@ import { Twarz, dnaOsoby } from "./Twarz";
 import { Herb } from "./Herb";
 import { mow, zamilknij } from "./three/glos";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 
 /** Nowi zawodnicy w kadrze (od ostatniego sprawdzenia). Pierwsze wywołanie zapamiętuje obecną kadrę bez prezentacji. */
 export function nowiWKlubie(s: StanGry): string[] {
@@ -44,7 +45,7 @@ export function Prezentacja({ s, id, onClose }: { s: StanGry; id: string; onClos
   return (
     <Modal visible animationType="fade" onRequestClose={onClose}>
       <ScrollView style={{ flex: 1, backgroundColor: K.tlo }} contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
-        <Text style={{ color: K.akcent, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>OFICJALNIE · PREZENTACJA NOWEGO ZAWODNIKA</Text>
+        <Text style={{ color: M.akcent, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>OFICJALNIE · PREZENTACJA NOWEGO ZAWODNIKA</Text>
         <View style={[st.wiersz, { gap: 10, marginVertical: 8, alignItems: "center" }]}>
           <Herb klub={k} rozmiar={36} />
           <View style={{ flex: 1 }}><Text style={st.tytul}>{z.imie} {z.nazwisko}</Text><Text style={st.maly}>{z.poz} · {z.wiek} lat · {z.kraj ?? "Polska"} · OVR {Math.floor(z.umiej)} · nr {z.numer || "?"}</Text></View>
@@ -56,7 +57,7 @@ export function Prezentacja({ s, id, onClose }: { s: StanGry; id: string; onClos
           {widoczne.map((l, i) => (
             <View key={i} style={{ marginVertical: 3, opacity: i === widoczne.length - 1 ? 1 : 0.6 }}>
               {l.kto === "narrator" ? <Text style={[st.maly, { fontStyle: "italic", color: K.tekst }]}>{l.tekst}</Text>
-                : <Text style={st.tekst}><Text style={{ color: l.kto === "zawodnik" ? K.akcent : l.kto === "prezes" ? K.niebieski : K.zielony, fontWeight: "800" }}>{kto(l.kto)}: </Text>„{l.tekst}”</Text>}
+                : <Text style={st.tekst}><Text style={{ color: l.kto === "zawodnik" ? M.akcent : l.kto === "prezes" ? K.niebieski : K.zielony, fontWeight: "800" }}>{kto(l.kto)}: </Text>„{l.tekst}”</Text>}
               {l.tlumaczenie && <Text style={[st.maly, { fontStyle: "italic" }]}>↳ „{l.tlumaczenie}”</Text>}
             </View>))}
         </View>

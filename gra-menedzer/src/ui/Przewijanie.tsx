@@ -6,6 +6,7 @@ import { dataBiezaca, dniDoMeczu, DOMYSLNE_PRZEWIJANIE, fmtData, przewin, type O
 import { dniRazem } from "../engine/okres";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
+import { M } from "./motyw";
 
 const SKOKI: [number, string][] = [[1, "1 dzień"], [2, "2 dni"], [3, "3 dni"], [5, "5 dni"], [7, "Tydzień"], [14, "2 tygodnie"], [30, "Miesiąc"]];
 const NAZWY_DNI = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
@@ -14,8 +15,8 @@ export function PrzyciskPrzewijania({ s, odswiez, onMecz }: { s: StanGry; odswie
   const [otw, setOtw] = useState(false);
   return (
     <>
-      <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: K.akcent }]} onPress={() => setOtw(true)}>
-        <Text style={[st.przyciskMalyTekst, { color: K.akcent }]}>⏩ Przewiń…</Text>
+      <Pressable style={[st.przyciskMaly, { justifyContent: "center", borderColor: M.akcent }]} onPress={() => setOtw(true)}>
+        <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>⏩ Przewiń…</Text>
       </Pressable>
       {otw && <Przewijanie s={s} onClose={() => { setOtw(false); odswiez(); }} onMecz={onMecz} odswiez={odswiez} />}
     </>
@@ -54,17 +55,17 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
             <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-              <Text style={{ color: K.akcent, fontWeight: "900", fontSize: 18, fontFamily: CZCIONKA }}>⏩ Przewiń kalendarz</Text>
+              <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 18, fontFamily: CZCIONKA }}>⏩ Przewiń kalendarz</Text>
               <Pressable onPress={onClose} hitSlop={6} accessibilityLabel="Zamknij" style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text></Pressable>
             </View>
             <Text style={[st.maly, { marginTop: 2 }]}>Dziś: {NAZWY_DNI[dzis.getDay()]} {fmtData(dzis)}. Każdy dzień wykonuje się normalnie (treningi z planu, regeneracja, negocjacje, budowy) — tylko szybciej.</Text>
 
             {wynik ? (
               <View style={{ marginTop: 12 }}>
-                <View style={[st.karta, { marginHorizontal: 0, borderColor: wynik.powod ? K.akcent : K.zielony }]}>
+                <View style={[st.karta, { marginHorizontal: 0, borderColor: wynik.powod ? M.akcent : K.zielony }]}>
                   <Text style={[st.tekst, { fontWeight: "900", fontSize: 15 }]}>Przewinięto {wynik.dni} {wynik.dni === 1 ? "dzień" : "dni"}{wynik.mecze ? ` · rozegrane mecze: ${wynik.mecze}` : ""}</Text>
                   <Text style={st.maly}>Teraz: {NAZWY_DNI[dataBiezaca(s).getDay()]} {fmtData(dataBiezaca(s))}</Text>
-                  {wynik.powod ? <Text style={[st.tekst, { color: K.akcent, marginTop: 6, fontWeight: "800" }]}>⏸ Zatrzymano: {wynik.powod}</Text> : null}
+                  {wynik.powod ? <Text style={[st.tekst, { color: M.akcent, marginTop: 6, fontWeight: "800" }]}>⏸ Zatrzymano: {wynik.powod}</Text> : null}
                 </View>
                 {wynik.dzienne.length > 0 && <Text style={[st.naglowek, { marginTop: 10 }]}>📆 Przebieg</Text>}
                 {wynik.dzienne.map((d, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>{d.ikona} {d.data} — {d.tytul}</Text>)}
@@ -93,7 +94,7 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
                 <View style={[st.wiersz, { marginTop: 8, gap: 10, justifyContent: "center" }]}>
                   <Pressable onPress={() => ust({ dni: Math.max(1, o.dni - 1) })} style={[st.przyciskMaly, { width: 46, justifyContent: "center" }]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>−</Text></Pressable>
                   <View style={{ alignItems: "center", minWidth: 150 }}>
-                    <Text style={[st.tekst, { fontSize: 22, fontWeight: "900", color: K.akcent }]}>{o.dni} {o.dni === 1 ? "dzień" : "dni"}</Text>
+                    <Text style={[st.tekst, { fontSize: 22, fontWeight: "900", color: M.akcent }]}>{o.dni} {o.dni === 1 ? "dzień" : "dni"}</Text>
                     <Text style={st.maly}>do: {NAZWY_DNI[cel.getDay()]} {fmtData(cel)}</Text>
                   </View>
                   <Pressable onPress={() => ust({ dni: Math.min(120, o.dni + 1) })} style={[st.przyciskMaly, { width: 46, justifyContent: "center" }]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>+</Text></Pressable>

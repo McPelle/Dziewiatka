@@ -12,7 +12,7 @@ const SLOT_KAT: Record<Pozycja, PozycjaSzczegolowa> = { BR: "BR", OBR: "SO", POM
 export function BoiskoXI({ s, gracze, mojaNazwa }: { s: StanGry; gracze: GraczXI[]; mojaNazwa: string }) {
   const [szer, setSzer] = useState(0);
   const linia = (poz: Pozycja) => gracze.filter((g) => g.poz === poz);
-  const kartaW = Math.round(Math.min(60, szer * 0.835 * 0.185));
+  const kartaW = Math.round(Math.max(46, Math.min(60, szer * 0.835 * 0.195)));
   const klubPoNazwie = (n: string) => Object.values(s.kluby).find((k) => k.nazwa === n);
   return (
     <View style={{ width: "100%", aspectRatio: BOISKO_PROPORCJA }} onLayout={(e) => setSzer(e.nativeEvent.layout.width)}>
