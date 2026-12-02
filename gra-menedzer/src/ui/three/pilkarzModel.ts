@@ -77,7 +77,9 @@ export interface Rig {
   /** Kości modyfikowane po mikserze i ich wartości z miksera (przywracane przed kolejną aktualizacją — korekty się nie kumulują). */
   zapK?: THREE.Object3D[]; zapQ?: THREE.Quaternion[]; bind?: Map<THREE.Object3D, THREE.Quaternion>;
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
-  pochylenie?: number; maniera?: boolean; czasW?: number; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
+  pochylenie?: number; maniera?: boolean; czasW?: number;
+  /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
+  stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
@@ -134,6 +136,34 @@ function celujKosc(k: THREE.Object3D | undefined, dziecko: THREE.Object3D | unde
   // q_lok' = qp⁻¹ · R · q_świat
   k.quaternion.copy(_qb.invert().multiply(_qa).multiply(_qCof)); k.updateMatrixWorld(true);
 }
+const _H = new THREE.Vector3(), _K = new THREE.Vector3(), _A = new THREE.Vector3(), _T = new THREE.Vector3(), _P = new THREE.Vector3(), _D = new THREE.Vector3(), _K2 = new THREE.Vector3();
+/** IK stóp (foot locking): w staniu i wolnym ruchu stopa dotykająca murawy zostaje w miejscu w świecie, a biodro–kolano–kostka
+ *  dopasowują się analitycznym IK dwóch kości (kolano w stronę bieguna z animacji). Gdy stopa odjedzie > 0,28 m — „krok” (nowa blokada). */
+function stopyIK(r: Rig) {
+  if (!r.stopyIK || !r.blisko || r.jednorazowa || !r.g) { r.lockStopy = undefined; return; }
+  const wBieg = (r.akcje.trucht?.getEffectiveWeight() ?? 0) + (r.akcje.sprint?.getEffectiveWeight() ?? 0) + (r.akcje.biegTylem?.getEffectiveWeight() ?? 0);
+  if (wBieg > 0.45) { r.lockStopy = undefined; return; }
+  r.korzen.updateMatrixWorld(true);
+  const L = (r.lockStopy ??= { l: null, r: null }), sk = r.g.scale.y;
+  for (const st of ["l", "r"] as const) {
+    const th = r.kosci["thigh_" + st], ca = r.kosci["calf_" + st], fo = r.kosci["foot_" + st]; if (!th || !ca || !fo) continue;
+    th.getWorldPosition(_H); ca.getWorldPosition(_K); fo.getWorldPosition(_A);
+    const naZiemi = _A.y < 0.15 * sk;
+    if (!naZiemi) { L[st] = null; continue; }
+    const lock = L[st];
+    if (!lock || lock.distanceTo(_A) > 0.28 * sk) { L[st] = _A.clone(); continue; }
+    _T.set(lock.x, _A.y, lock.z);
+    const a = _K.distanceTo(_H), b = _A.distanceTo(_K);
+    _D.subVectors(_T, _H); const dl = Math.min(Math.max(_D.length(), Math.abs(a - b) + 1e-3), a + b - 1e-3); _D.normalize();
+    const ca2 = (a * a + dl * dl - b * b) / (2 * a * dl), sa = Math.sqrt(Math.max(0, 1 - ca2 * ca2));
+    _P.subVectors(_K, _H); _P.addScaledVector(_D, -_P.dot(_D)); if (_P.lengthSq() < 1e-8) _P.set(0, 0, 1).applyQuaternion(r.g.quaternion); _P.normalize(); // biegun: kierunek kolana z animacji
+    _K2.copy(_H).addScaledVector(_D, a * ca2).addScaledVector(_P, a * sa);
+    celujKosc(th, ca, _K2.sub(_H).normalize(), 1);
+    ca.getWorldPosition(_K);
+    celujKosc(ca, fo, _T.sub(_K).normalize(), 1);
+  }
+}
+
 /** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj().
  *  Daleko od kamery mikser liczony rzadziej (co 2.–3. klatkę) — mniej pracy procesora na iPhonie przy ~100 postaciach. */
 export function klatkaRig(r: Rig, cam?: THREE.Camera) {
@@ -141,7 +171,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   r.dtZal = (r.dtZal ?? 0) + dtR * (r.skalaCzasu ?? 1);
   if (cam && r.g) {
     r.klatkaNr = (r.klatkaNr ?? 0) + 1;
-    const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position);
+    const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position); r.blisko = d2 < 38 * 38;
     const co = d2 > 85 * 85 ? 3 : d2 > 45 * 45 ? 2 : 1;
     if (co > 1 && r.klatkaNr % co !== 0 && r.dtZal < 0.15) return;
   }
@@ -183,6 +213,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   }
   r.pochylenie = 0;
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
+  stopyIK(r);
   const c = r.cele; if (!c || !r.g || (!c.r && !c.l)) return;
   r.korzen.updateMatrixWorld(true); r.g.getWorldQuaternion(_qGr);
   for (const st of ["r", "l"] as const) {

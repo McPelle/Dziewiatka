@@ -28,7 +28,7 @@ const ODCIENIE_PODOKREGOW = ["#ffce47", "#5aa9ff", "#3fd47f", "#ff8a65", "#c56cf
 const SKROT_WOJ: Record<string, string> = { "kujawsko-pomorskie": "KUJ.-POM.", "warmińsko-mazurskie": "WARM.-MAZ.", "zachodniopomorskie": "ZACH.-POM.", "świętokrzyskie": "ŚWIĘTOKRZ." };
 
 // ——— Warstwa stała: ląd, relief, wody, granice, autostrady (bez zależności od skali — linie „non-scaling”) ———
-const Podklad = memo(function Podklad({ woj, akcent }: { woj: string; akcent: string }) {
+const Podklad = memo(function Podklad({ woj, akcent, reliefO }: { woj: string; akcent: string; reliefO: number }) {
   const g = WOJ_GEO[woj];
   const pod = PODOKREGI[woj] ?? [];
   const [x0, y0, x1, y1] = RAMA;
@@ -43,7 +43,7 @@ const Podklad = memo(function Podklad({ woj, akcent }: { woj: string; akcent: st
       <Rect x={x0 - 3000} y={y0 - 3000} width={x1 - x0 + 6000} height={y1 - y0 + 6000} fill="url(#mpMorze)" />
       <Path d={LAD_D} fill="#18263b" />
       <Path d={POLSKA_D} fill="#20375a" />
-      <SvgImage href={RELIEF.uri} x={RELIEF.x} y={RELIEF.y} width={RELIEF.w} height={RELIEF.h} preserveAspectRatio="none" opacity={0.95} {...({ style: { mixBlendMode: "hard-light" } } as object)} />
+      <SvgImage href={RELIEF.uri} x={RELIEF.x} y={RELIEF.y} width={RELIEF.w} height={RELIEF.h} preserveAspectRatio="none" opacity={reliefO} {...({ style: { mixBlendMode: "hard-light" } } as object)} />
       {pod.map((p, i) => <Path key={p.n} d={p.d} fill={ODCIENIE_PODOKREGOW[i % ODCIENIE_PODOKREGOW.length]} fillOpacity={0.075} />)}
       <Path d={GRANICE_PANSTW_D} fill="none" stroke="#6b7d96" strokeWidth={0.9} strokeDasharray="5 3" opacity={0.6} {...NS} />
       <Path d={WODY_D} fill="#1f5a92" stroke="#4b8fd0" strokeWidth={0.6} {...NS} />
@@ -150,7 +150,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const ligaGracza = s.ligi[moj.poziom - 1];
   const rywale = useMemo(() => new Set((ligaGracza?.kluby ?? []).filter((id) => id !== s.mojKlub)), [ligaGracza]);
   const derby = useMemo(() => new Set(punkty.filter((p) => p.id !== s.mojKlub && p.rodzic !== moj.nazwa && nazwaPierwszejDruzyny(moj.nazwa) !== p.k.nazwa
-    && (p.k.miasto === moj.miasto || (p.wSwiecie && !!jestDerby(s, s.mojKlub, p.id)))).map((p) => p.id)), [punkty]);
+    && (p.k.miasto === moj.miasto || (p.wSwiecie && !!mojLl && km(mojLl, p.ll) <= 25 && !!jestDerby(s, s.mojKlub, p.id)))).map((p) => p.id)), [punkty, mojLl]);
   const katObecne = useMemo(() => KATEGORIE.filter((x) => punkty.some((p) => p.kat === x.k)), [punkty]);
   const [filtr, setFiltr] = useState<Set<Kat> | null>(null);
   const [tylkoLiga, setTylkoLiga] = useState(false);
@@ -291,15 +291,24 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
     const out: Zn[] = [];
     for (const c of kl) { const [sx, sy] = doEkranu(c.x, c.y); out.push(c.n > 1 ? { kl: c, sx, sy, r: (22 + Math.min(12, Math.log2(c.n) * 3)) / 2 } : { p: c.czlonkowie[0], sx, sy, r: (rozm - RANGA_KAT[c.kat] * 0.6) / 2 }); }
     for (const p of przypiete) { const [sx, sy] = doEkranu(p.x, p.y); out.push({ p, sx, sy, r: p.id === s.mojKlub ? 20 : (rozm + 5) / 2 }); }
-    // ten sam punkt (np. pierwsza drużyna i rezerwy na jednym boisku) — rozsuwamy po okręgu, żeby każdy herb był dotykalny
-    const grupy = new Map<string, Zn[]>();
-    for (const z of out) { const k = `${Math.round(z.sx / 9)}|${Math.round(z.sy / 9)}`; grupy.set(k, [...(grupy.get(k) ?? []), z]); }
-    for (const g of grupy.values()) if (g.length > 1) {
-      g.sort((a, b) => (a.p?.id === s.mojKlub ? -1 : 0) - (b.p?.id === s.mojKlub ? -1 : 0));
-      const R = Math.max(...g.map((z) => z.r)) * 1.25;
-      g.forEach((z, i) => { if (i === 0 && g[0].p?.id === s.mojKlub) return; const kat = (i / g.length) * Math.PI * 2 - Math.PI / 2; z.sx += Math.cos(kat) * R; z.sy += Math.sin(kat) * R; });
+    // rozsuwanie nakładających się znaczników (np. pierwsza drużyna i rezerwy na jednym boisku, sąsiednie wsie) —
+    // kilka przebiegów odpychania; Twój klub stoi w miejscu, każdy herb zostaje dotykalny
+    for (let it = 0; it < 6; it++) {
+      let ruszone = false;
+      for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+        const A = out[i], B = out[j];
+        let dx = B.sx - A.sx, dy = B.sy - A.sy; let d = Math.hypot(dx, dy);
+        const min = (A.r + B.r) * 0.92;
+        if (d >= min) continue;
+        if (d < 0.01) { const k = (j * 2.39996) % (Math.PI * 2); dx = Math.cos(k); dy = Math.sin(k); d = 1; }
+        const wA = A.p?.id === s.mojKlub ? 0 : 1, wB = B.p?.id === s.mojKlub ? 0 : 1; if (!wA && !wB) continue;
+        const push = (min - d) / (wA + wB);
+        A.sx -= (dx / d) * push * wA; A.sy -= (dy / d) * push * wA; B.sx += (dx / d) * push * wB; B.sy += (dy / d) * push * wB; ruszone = true;
+      }
+      if (!ruszone) break;
     }
-    return out.sort((a, b) => (a.p?.id === s.mojKlub ? 1 : 0) - (b.p?.id === s.mojKlub ? 1 : 0) || (a.p && rywale.has(a.p.id) ? 1 : 0) - (b.p && rywale.has(b.p.id) ? 1 : 0));
+    const waga = (z: Zn) => (z.p?.id === wyb ? 3 : z.p?.id === s.mojKlub ? 2 : z.p && rywale.has(z.p.id) ? 1 : 0);
+    return out.sort((a, b) => waga(a) - waga(b));
   }, [widoczne, r.vx, r.vy, r.z, szer, wys, wyb]);
   const poz = new Map(znaczniki.flatMap((z) => (z.p ? [[z.p.k.nazwa, z] as const] : z.kl!.czlonkowie.map((c) => [c.k.nazwa, z] as const))));
   const ekranMoj = ja ? poz.get(ja.k.nazwa) : undefined;
@@ -411,7 +420,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       >
         <View ref={warstwa} style={{ position: "absolute", left: 0, top: 0, width: szer, height: wys, ...web({ transformOrigin: "0 0", willChange: "transform" }) }}>
           <Svg width={szer + 2 * M_} height={wys + 2 * M_} viewBox={vb} style={{ position: "absolute", left: -M_, top: -M_ }}>
-            <Podklad woj={woj} akcent={akcent} />
+            <Podklad woj={woj} akcent={akcent} reliefO={r.z > 3 ? Math.max(0.4, Math.round((0.95 - Math.log2(r.z / 3) * 0.22) * 20) / 20) : 0.95} />
             <Podpisy woj={woj} z={zPodp} zFit={zFit} przeszkody={przeszkody} />
           </Svg>
           <Svg width={szer} height={wys} style={{ position: "absolute", left: 0, top: 0 }} pointerEvents="none">

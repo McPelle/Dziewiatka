@@ -57,12 +57,13 @@ vec3 twarzKolor(vec3 alb){
   float br = smoothstep(gr * 1.2, gr * 0.3, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * step(-0.02, p.z);
   alb = mix(alb, kW * 0.8, br * 0.7);
   // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, cień powieki)
-  vec2 qo = vec2(ax - 0.0293, p.y + 0.0005);
-  float bial = smoothstep(1.0, 0.8, length(qo / vec2(0.0125, 0.0048))) * step(0.0, p.z + 0.01);
+  vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
+  float bial = smoothstep(1.0, 0.8, length(qo / vec2(0.0128, 0.0058))) * step(0.0, p.z + 0.01);
   float tecz = smoothstep(0.0062, 0.0052, length(qo));
   float zr = smoothstep(0.0026, 0.0019, length(qo));
   vec3 oko = mix(vec3(0.62, 0.58, 0.54), uOkoT * uOkoT * 0.8, tecz); oko = mix(oko, vec3(0.02), zr);
-  oko *= 1.0 - smoothstep(-0.001, 0.0045, qo.y) * 0.45;
+  oko *= 1.0 - smoothstep(-0.001, 0.0055, qo.y) * 0.5;
+  float linia = smoothstep(0.0, 0.0012, abs(length(qo / vec2(0.0128, 0.0058)) - 1.0)); alb *= mix(0.55, 1.0, linia * 0.5 + 0.5 * (1.0 - step(0.0, qo.y))); // linia rzęs nad okiem
   alb = mix(alb, oko, bial);
   // zarost
   float zs = uZarT.x;

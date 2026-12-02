@@ -1079,6 +1079,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
           const tylem = vr > 0.6 && vr < 4.2 && atakuje !== u.sd && !u.br && Math.abs(dRoz) > 2.2;
           const kCel = tylem ? kPilka : vr > 1 ? kRuch : kPilka;
           const rot0 = p.g.rotation.y;
+          { let dz = kCel - rot0; dz = Math.atan2(Math.sin(dz), Math.cos(dz)); // zwrot o ~180°: hamowanie i obrót bioder (klip) zamiast obrotu w miejscu
+            if (Math.abs(dz) > 2.3 && vr > 0.8 && vr < 4 && !tylem && p.rig && (p.poza === "bieg" || p.poza === "stoi") && ((p.g.userData.zwrotDo as number) ?? 0) < czas) { p.poza = "zwrot"; p.pozaT = 0.55; p.g.userData.zwrotDo = czas + 2.5; } }
           obrocDo(p.g, kCel, dt * Math.max(1, Math.min(4, sp)), vr > 5 ? 6 : 9);
           // pochylenie w łuku (do środka skrętu), proporcjonalne do prędkości kątowej i prędkości
           { let dr = p.g.rotation.y - rot0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); const lean = Math.max(-0.22, Math.min(0.22, -dr / Math.max(1e-3, dt) * vr * 0.02)); p.g.rotation.z += (lean - p.g.rotation.z) * Math.min(1, dt * 6); }
