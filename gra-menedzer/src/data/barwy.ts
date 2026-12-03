@@ -2254,6 +2254,108 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "KS Narewka": ["#0057b8", "#ffffff"], // https://pl.wikipedia.org/wiki/LZS_Narewka
   "LZS Borki Wielkie": ["#000000", "#808080"], // https://lzsborkiwielkie.futbolowo.pl/club/15811
   "Polonia Biała": ["#ffffff", "#008000"], // https://lzs-zawada.futbolowo.pl/club/33809
+  "Agra Zawada (k. Opola)": ["#ffd700", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=10732&id_sezon=109
+  "Amfibolit Leszczyniec": ["#d7141a", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=3490&id_sezon=109
+  "Burza Dzikowiec": ["#1b8a3a", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=3493&id_sezon=109
+  "Burza Dębina": ["#000000", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=17222&id_sezon=109
+  "Burza Godzieszowa": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=8700&id_sezon=109
+  "Bór Oborniki Śląskie": ["#1b8a3a", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=854&id_sezon=109
+  "Błyskawica Szewce": ["#1b8a3a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=8653&id_sezon=109
+  "Błękitni Koskowice": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=838&id_sezon=109
+  "Błękitni Niedźwiedź": ["#ffffff", "#5aa9e6"], // http://www.90minut.pl/skarb.php?id_klub=7695&id_sezon=109
+  "Czarni Braszowice": ["#000000", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=7676&id_sezon=109
+  "Czarni Chrząstawa": ["#000000", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3860&id_sezon=109
+  "Czarni Kondratowice": ["#000000", "#f39200"], // http://www.90minut.pl/skarb.php?id_klub=901&id_sezon=109
+  "Czarni Przylesie Dolne": ["#ffffff", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=7841&id_sezon=109
+  "Dąb Dobroszyce": ["#1b8a3a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=5802&id_sezon=109
+  "GKS Tomaszów Bolesławiecki": ["#d7141a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=3301&id_sezon=109
+  "GKS Warta Bolesławiecka": ["#ffd700", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=11807&id_sezon=109
+  "Granica Bogatynia": ["#ffd700", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=990&id_sezon=109
+  "Granica Tłumaczów": ["#7b1e2e", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=13702&id_sezon=109
+  "Granit Rogoźnica": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=13589&id_sezon=109
+  "Grom Kryniczno - Ligota Piękna": ["#d7141a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=13008&id_sezon=109
+  "Grom Szczodrów": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=3804&id_sezon=109
+  "Gromnik Kuropatnik": ["#0057b8", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=3838&id_sezon=109
+  "Górnik Nowe Miasto Wałbrzych": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=10164&id_sezon=109
+  "Górnik Węgliniec": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=11805&id_sezon=109
+  "Huragan Olszany": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=7703&id_sezon=109
+  "Iskra Janówek": ["#7b1e2e", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=13755&id_sezon=109
+  "Iskra Pasikurowice": ["#1b8a3a", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=130&id_sezon=109
+  "KS Dobroszów": ["#d7141a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=12169&id_sezon=109
+  "KS Gręboszyce": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=20814&id_sezon=109
+  "KS Skarbimierz": ["#0057b8", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=9996&id_sezon=109
+  "Kolejarz Miłkowice": ["#000000", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=3302&id_sezon=109
+  "Kłos Moskorzyn": ["#ffd700", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=3352&id_sezon=109
+  "LKS Biała Nyska": ["#ffd700", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=1915&id_sezon=109
+  "LKS Chmielowice": ["#ffd700", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=6833&id_sezon=109
+  "LKS Kraśnik Dolny": ["#ffd700", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=8780&id_sezon=109
+  "LZS Budziszów Wielki": ["#000000", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=16041&id_sezon=109
+  "LZS Kamienica Nyska": ["#ffffff", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=4120&id_sezon=109
+  "LZS Korona Radostów": ["#ffffff", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=6485&id_sezon=109
+  "LZS Ligota Bialska Radostynia": ["#1b8a3a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=12935&id_sezon=109
+  "LZS Ligota Wołczyńska": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=12862&id_sezon=109
+  "LZS Maciejowice": ["#ffd700", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=7940&id_sezon=109
+  "LZS Niwnice": ["#ffd700", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=8752&id_sezon=109
+  "LZS Stary Śleszów": ["#ffd700", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=3547&id_sezon=109
+  "Lechia Rokitnica": ["#ffffff", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=3424&id_sezon=109
+  "Lesk Sędzisław": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=6441&id_sezon=109
+  "MKS Sołtysowice": ["#ffffff", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=3883&id_sezon=109
+  "Mewa Goliszów": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=3409&id_sezon=109
+  "Nysa Kłaczyna": ["#0057b8", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=5733&id_sezon=109
+  "Odra Uraz": ["#d7141a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=3797&id_sezon=109
+  "Ognisko Przeworno": ["#d7141a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=1295&id_sezon=109
+  "Olsza Olszyna Lubańska": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=1315&id_sezon=109
+  "Orlęta Krosnowice": ["#d7141a", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=3492&id_sezon=109
+  "Orzeł Dzierżysław": ["#f39200", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=4108&id_sezon=109
+  "Orzeł Szlichtyngowa": ["#ffffff", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=8666&id_sezon=109
+  "Piast Bolków": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=6442&id_sezon=109
+  "Piast Czerwona Woda": ["#0057b8", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=3528&id_sezon=109
+  "Piast Wykroty": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=6452&id_sezon=109
+  "Piast Zawidów": ["#0057b8", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=1396&id_sezon=109
+  "Platan Siedlce": ["#1b8a3a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3349&id_sezon=109
+  "Podgórze Wałbrzych": ["#d7141a", "#1e2a50"], // http://www.90minut.pl/skarb.php?id_klub=7721&id_sezon=109
+  "Pogoń Cieszków": ["#d7141a", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=13478&id_sezon=109
+  "Pogoń Markocice": ["#0057b8", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=3527&id_sezon=109
+  "Pogoń Wińsko": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3796&id_sezon=109
+  "Pogoń Wleń": ["#d7141a", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=6443&id_sezon=109
+  "Polonia Ernestynów": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=3420&id_sezon=109
+  "Polonia Grabowno Wielkie": ["#d7141a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=9760&id_sezon=109
+  "Potok Karpniki": ["#d7141a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=9798&id_sezon=109
+  "Prosna Zdziechowice": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=1497&id_sezon=109
+  "Pub Gol Jelenia Góra": ["#000000", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=8830&id_sezon=109
+  "Płomień Michów": ["#ffffff", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=3411&id_sezon=109
+  "Płomień Radwanice": ["#ffd700", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=3321&id_sezon=109
+  "Płomień Wisznia Mała": ["#1b8a3a", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=9757&id_sezon=109
+  "Radziechowianka Radziechów": ["#f39200", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=3416&id_sezon=109
+  "Rolnik Lewice": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=4107&id_sezon=109
+  "Skra Wojnowice": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=12174&id_sezon=109
+  "Sokół Kostrza": ["#d7141a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=17085&id_sezon=109
+  "Sokół Krzywa": ["#ffffff", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=3410&id_sezon=109
+  "Sokół Smolec": ["#ffffff", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=3539&id_sezon=109
+  "Sokół Wielka Lipa": ["#d7141a", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=3557&id_sezon=109
+  "Sparta Przedmoście": ["#ffffff", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=1607&id_sezon=109
+  "Sparta Zebrzydowa": ["#ffd700", "#1b8a3a"], // http://www.90minut.pl/skarb.php?id_klub=3297&id_sezon=109
+  "Stella Lubomierz": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3517&id_sezon=109
+  "Stobrawa Wachowice": ["#ffd700", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=1652&id_sezon=109
+  "Szaluna Zębice": ["#5aa9e6", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3852&id_sezon=109
+  "Tarant Krzyżowice": ["#1b8a3a", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=3827&id_sezon=109
+  "Tarnovia Tarnów (k. Ząbkowic Śląskich)": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=9065&id_sezon=109
+  "Unia Jaroszów": ["#1b8a3a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=4905&id_sezon=109
+  "Uran Okrzeszyn": ["#ffd700", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=9796&id_sezon=109
+  "Victoria Dobrzyń": ["#ffffff", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=2069&id_sezon=109
+  "Victoria Tuszyn": ["#d7141a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=1751&id_sezon=109
+  "Wenus Nowice": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3474&id_sezon=109
+  "Wicher Domasław": ["#ffffff", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=12163&id_sezon=109
+  "Widawa Stradomia": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3555&id_sezon=109
+  "Wierzbianka Wierzbna": ["#ffffff", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=6865&id_sezon=109
+  "Wieża Rudnica": ["#ffffff", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=7680&id_sezon=109
+  "Wilki Różana": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3434&id_sezon=109
+  "Wratislavia Wrocław": ["#1b8a3a", "#d7141a"], // http://www.90minut.pl/skarb.php?id_klub=438&id_sezon=109
+  "Zalesie Wójcice": ["#1b8a3a", "#000000"], // http://www.90minut.pl/skarb.php?id_klub=8695&id_sezon=109
+  "Zamek Trzebieszowice": ["#d7141a", "#ffd700"], // http://www.90minut.pl/skarb.php?id_klub=3502&id_sezon=109
+  "Znicz Lubnów": ["#ffd700", "#5aa9e6"], // http://www.90minut.pl/skarb.php?id_klub=7688&id_sezon=109
+  "Zryw Gola Świdnicka": ["#ffd700", "#0057b8"], // http://www.90minut.pl/skarb.php?id_klub=12834&id_sezon=109
+  "Łagoszowia Łagoszów": ["#0057b8", "#ffffff"], // http://www.90minut.pl/skarb.php?id_klub=3340&id_sezon=109
 };
 
 // Słowa-kolory w nazwie → barwa (gdy klubu nie ma w słowniku). Sprawdzane po kolei.

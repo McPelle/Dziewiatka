@@ -13,11 +13,11 @@ export const OPO_IV: KlubDane[] = [
   k("Odra II Opole", "Opole", "OO", "Centrum Sportu", "Wandy Rutkiewicz 10, Opole"),
   k("LZS Starowice", "Starowice Dolne", "LS", "Stadion LZS Starowice", "Starowice Dolne"),
   k("LZS Starościn", "Starościn", "LS2", "Stadion LZS Starościn", "Kluczborska 4, Starościn"),
-  k("Ruch Zdzieszowice", "Zdzieszowice", "RZ", "Stadion Miejski", "Rozwadzka 2, Zdzieszowice"),
-  k("Start Namysłów", "Namysłów", "SN", "Stadion Miejski", "Pułaskiego 5, Namysłów"),
+  k("Ruch Zdzieszowice", "Zdzieszowice", "RZ", "Stadion Miejski w Zdzieszowicach", "Rozwadzka 2, Zdzieszowice"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski/stadion-4670.html
+  k("Start Namysłów", "Namysłów", "SN", "Stadion Sportowy w Namysłowie", "Pułaskiego 5, Namysłów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski/stadion-6667.html
   k("LZS Domaszkowice", "Domaszkowice", "LD", "Boisko LZS Domaszkowice", "Domaszkowice 81"),
   k("Adamietz Kadłub", "Kadłub", "AK", "Boisko LKS Kadłub", "Powstańców Śląskich 12, Kadłub"),
-  k("Małapanew Ozimek", "Ozimek", "MO", "Stadion Miejski", "Częstochowska 27, Ozimek"),
+  k("Małapanew Ozimek", "Ozimek", "MO", "Stadion Miejski w Ozimku", "Częstochowska 27, Ozimek"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-ozimku/stadion-11536.html
   k("Stal Zawadzkie", "Zawadzkie", "SZ", "Stadion Miejski", "Opolska 1, Zawadzkie"),
   k("Porawie Większyce", "Większyce", "PW", "Boisko LKS Porawie", "Raciborska 9, Większyce"),
   k("MKS Gogolin", "Gogolin", "MG", "Stadion Miejski", "Kasztanowa 22, Gogolin"),
@@ -31,9 +31,9 @@ export const OPO_OKR_1: KlubDane[] = [
   k("KS Krasiejów", "Krasiejów", "KK", "Stadion Sportowy", "Spóracka 19, Krasiejów"),
   k("Źródło Krośnica", "Krośnica", "ŹK", "Boisko LKS Źródło", "Szkolna 1, Krośnica"),
   k("Orzeł Źlinice", "Źlinice", "OŹ", "Boisko ULKS Orzeł", "Opolska, Źlinice"),
-  k("TOR Dobrzeń Wielki", "Dobrzeń Wielki", "TDW", "Stadion MOSiR", "Sportowa 1, Dobrzeń Wielki"),
+  k("TOR Dobrzeń Wielki", "Dobrzeń Wielki", "TDW", "Stadion w Dobrzeniu Wielkim", "Sportowa 1, Dobrzeń Wielki"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-ul-sportowa/stadion-3664.html
   k("Stal II Brzeg", "Brzeg", "SB", "Stadion Miejski", "Sportowa 1, Brzeg"),
-  k("OKS Olesno", "Olesno", "OO2", "Stadion Miejski", "Wachowska 10, Olesno"),
+  k("OKS Olesno", "Olesno", "OO2", "Stadion Miejski ul. Wachowska", "Wachowska 10, Olesno"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-olenso/stadion-19329.html
   k("Skalnik Gracze", "Gracze", "SG", "Stadion Miejski", "Sportowa 5, Gracze"),
   k("LZS Ligota Turawska", "Ligota Turawska", "LLT", "Boisko LZS Ligota Turawska", "Dworska 2 b, Ligota Turawska"),
   k("LZS Mechnice", "Mechnice", "LM", "Boisko SSTiR LZS Mechnice", "Strażacka 6, Mechnice"),
@@ -43,25 +43,25 @@ export const OPO_OKR_1: KlubDane[] = [
   k("LZS Kuniów", "Kuniów", "LK", "Boisko LZS Kuniów", "Kuniów 76A"),
   k("Motor Praszka", "Praszka", "MP", "Boisko ZKS Motor", "Sportowa 7, Praszka"),
   k("Swornica Czarnowąsy", "Czarnowąsy", "SC", "Boisko LZS Swornica", "Jagiełły 2a, Opole-Czarnowąsy"),
-  k("Piast Strzelce Opolskie", "Strzelce Opolskie", "PSO", "Stadion Miejski", "Strzelców Bytomskich 2, Strzelce Opolskie"),
+  k("Piast Strzelce Opolskie", "Strzelce Opolskie", "PSO", "Stadion Miejski w Strzelcach Opolskich", "Strzelców Bytomskich 2, Strzelce Opolskie"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-strzelcach-opolskich/stadion-22051.html
 ];
 
 // Klasa okręgowa "Football World" – grupa 2 (16) — południe: powiaty nyski, prudnicki, głubczycki, kędzierzyńsko-kozielski, krapkowicki, strzelecki (część), brzeski (Grodków) — https://pilkaopolska.pl/klasa-okregowa-grupa-ii/
 export const OPO_OKR_2: KlubDane[] = [
-  k("GKS Grodków", "Grodków", "GG", "Stadion Miejski", "Sportowa 3, Grodków"),
+  k("GKS Grodków", "Grodków", "GG", "Stadion Miejski ul. Sportowa", "Sportowa 3, Grodków"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-grodk%25F3wie/stadion-24799.html
   k("Orzeł Branice", "Branice", "OB", "KS Orzeł", "Szkolna 1, Branice"),
   k("Pogoń Prudnik", "Prudnik", "PP", "Stadion MKS Sparta", "Włoska 10, Prudnik"),
-  k("Polonia Głubczyce", "Głubczyce", "PG", "Stadion Miejski", "plac Sportowy 4, Głubczyce"),
+  k("Polonia Głubczyce", "Głubczyce", "PG", "Stadion Miejski w Głubczycach", "plac Sportowy 4, Głubczyce"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-g%2526%2523322ubczycach/stadion-19321.html
   k("Czarni Otmuchów", "Otmuchów", "CO", "Stadion Miejski w Otmuchowie", "Sportowa 1, Otmuchów"),
   k("Orzeł Reńska Wieś", "Reńska Wieś", "ORW", "Boisko piłkarskie", "Reńska Wieś 9a"),
-  k("Union Ujazd", "Ujazd", "UU", "Stadion Miejski", "Bolesława Chrobrego 7, Ujazd"),
+  k("Union Ujazd", "Ujazd", "UU", "Stadion w Ujeździe", "Bolesława Chrobrego 7, Ujazd"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-w-uje%2526%2523378dzie/stadion-58121.html
   k("KS Twardawa", "Twardawa", "KT", "Boisko KS Twardawa", "Kozielska, Twardawa"),
   k("LZS Racławiczki", "Racławiczki", "LR"),
   k("Chemik Kędzierzyn-Koźle", "Kędzierzyn-Koźle", "CKK", "Stadion \"Kuźniczka\"", "Grunwaldzka 71, Kędzierzyn-Koźle"),
   k("LZS II Starowice", "Starowice Dolne", "LS3", "Stadion LZS Starowice", "Starowice Dolne"),
   k("Unia Krapkowice", "Krapkowice", "UK", "Stadion KS Unia", "Sportowa 1, Krapkowice"),
-  k("Polonia Prószków", "Prószków", "PP2", "Stadion Miejski", "Sportowa 1, Prószków"),
-  k("GKS Głuchołazy", "Głuchołazy", "GG2", "Stadion Miejski", "Konopnickiej 2, Głuchołazy"),
+  k("Polonia Prószków", "Prószków", "PP2", "Stadion w Prószkowie", "Sportowa 1, Prószków"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-w-pr%25C3%25B3szkowie/stadion-88274.html
+  k("GKS Głuchołazy", "Głuchołazy", "GG2", "Stadion Miejski w Głuchołazach", "Konopnickiej 2, Głuchołazy"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-g%2526%2523322ucho%2526%2523322azach/stadion-27928.html
   k("LZS Raszowa", "Raszowa", "LR2", "Boisko LZS Raszowa", "Kościelna 9c, Raszowa"),
   k("KS Cisowa (Kędzierzyn-Koźle)", "Kędzierzyn-Koźle", "KCK", "Stadion Klubu Sportowego Cisowa", "Jana Brzechwy 78, Kędzierzyn-Koźle"),
 ];
@@ -70,8 +70,8 @@ export const OPO_OKR_2: KlubDane[] = [
 export const OPO_A_1: KlubDane[] = [
   k("Unia Kolonowskie", "Kolonowskie", "UK2", "Boisko KS Unia", "Księdza Czerwionki 2a, Kolonowskie"),
   k("Sokół Bierdzany", "Bierdzany", "SB2", "Boisko Sokół Bierdzany", "Boiskowa, Bierdzany"),
-  k("Start II Namysłów", "Namysłów", "SN2", "Stadion Miejski", "Pułaskiego 5, Namysłów"),
-  k("OKS II Olesno", "Olesno", "OO3", "Stadion Miejski", "Wachowska 10, Olesno"),
+  k("Start II Namysłów", "Namysłów", "SN2", "Stadion Sportowy w Namysłowie", "Pułaskiego 5, Namysłów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski/stadion-6667.html
+  k("OKS II Olesno", "Olesno", "OO3", "Stadion Miejski ul. Wachowska", "Wachowska 10, Olesno"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-olenso/stadion-19329.html
   k("Budowlani Strojec", "Strojec", "BS", "Stadion Budowlani Strojec", "Ogrodowa 4, Strojec"),
   k("Naprzód Jemielnica", "Jemielnica", "NJ", "Stadion LKS Naprzód", "Leśna 2, Jemielnica"),
   k("KS II Krasiejów", "Krasiejów", "KK2", "Stadion Sportowy", "Spóracka 19, Krasiejów"),
@@ -81,7 +81,7 @@ export const OPO_A_1: KlubDane[] = [
   k("LZS Chocianowice", "Chocianowice", "LC", "Boisko LZS Chocianowice", "Chocianowice 99a"),
   k("LZS Uszyce", "Uszyce", "LU", "Boisko Uszyce", "Uszyce 36"),
   k("LZS Ligota Wołczyńska", "Ligota Wołczyńska", "LLW", "Boisko LZS Ligota Wołczyńska", "Ligota Wołczyńska 1"),
-  k("Start Dobrodzień", "Dobrodzień", "SD", "Stadion Miejski", "Piastowska 115, Dobrodzień"),
+  k("Start Dobrodzień", "Dobrodzień", "SD", "Stadion Miejski w Dobrodzieniu", "Piastowska 115, Dobrodzień"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-dobrodzieniu/stadion-57740.html
   k("LZS Żytniów", "Żytniów", "LŻ", "Boisko LZS Żytniów", "Żytniów"),
   k("KS Bogacica", "Bogacica", "KB", "Boisko KS Bogacica", "Nowa 1, Bogacica"),
 ];
@@ -137,7 +137,7 @@ export const OPO_A_4: KlubDane[] = [
   k("GLKS Kietrz", "Kietrz", "GK", "Stadion miejski", "Sportowa 1, Kietrz"),
   k("Naprzód Ujazd Niezdrowice", "Niezdrowice", "NUN", "Boisko Niezdrowice", "Lipowa 3, Niezdrowice"),
   k("Victoria Łany", "Łany", "VŁ", "Boisko piłkarskie", "Główna 101C, Łany"),
-  k("LZS Lisięcice", "Lisięcice", "LL", "Stadion Miejski", "plac Sportowy 4, Głubczyce"),
+  k("LZS Lisięcice", "Lisięcice", "LL", "Stadion Miejski w Głubczycach", "plac Sportowy 4, Głubczyce"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-g%2526%2523322ubczycach/stadion-19321.html
   k("Górnik Januszkowice", "Januszkowice", "GJ", "Boisko Januszkowice", "Działkowca, Januszkowice"),
   k("LZS Rzepce", "Rzepcze", "LR5", "Boisko Sportowe Rzepcze", "Rzepcze 53A"),
   k("Plon Błotnica Strzelecka", "Błotnica Strzelecka", "PBS", "Boisko LKS Plon", "Dworcowa 25, Błotnica Strzelecka"),
@@ -211,7 +211,7 @@ export const OPO_B_4: KlubDane[] = [
 
 // Klasa B – grupa 5 (12) — Opole — https://pilkaopolska.pl/klasa-b-grupa-v/
 export const OPO_B_5: KlubDane[] = [
-  k("TOR II Dobrzeń Wielki", "Dobrzeń Wielki", "TDW2", "Stadion MOSiR", "Sportowa 1, Dobrzeń Wielki"),
+  k("TOR II Dobrzeń Wielki", "Dobrzeń Wielki", "TDW2", "Stadion w Dobrzeniu Wielkim", "Sportowa 1, Dobrzeń Wielki"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-ul-sportowa/stadion-3664.html
   k("LZS Grudzice", "Grudzice", "LG2", "Stadion LZS Grudzice", "Strzelecka, Grudzice"),
   k("LZS Sławice", "Sławice", "LS7", "Boisko sportowe", "Opolska, Sławice"),
   k("LZS Popielów", "Popielów", "LP3", "Boisko sportowe", "Popielów"),
@@ -219,7 +219,7 @@ export const OPO_B_5: KlubDane[] = [
   k("Groszmal Opole", "Opole", "GO", "Stadion Groszmal Opole", "Brzegowa 3, Opole"),
   k("Victoria II Chróścice", "Chróścice", "VC3", "Stadion LZS Victoria Chróścice", "Świętego Rocha, Chróścice"),
   k("Grom Świerkle", "Świerkle", "GŚ", "Boisko LZS Grom Świerkle", "Brynicka, Świerkle"),
-  k("Polonia II Prószków", "Prószków", "PP4", "Stadion Miejski", "Sportowa 1, Prószków"),
+  k("Polonia II Prószków", "Prószków", "PP4", "Stadion w Prószkowie", "Sportowa 1, Prószków"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-w-pr%25C3%25B3szkowie/stadion-88274.html
   k("Agra Zawada (k. Opola)", "Zawada", "AZO"),
   k("Gazownik II Wawelno", "Wawelno", "GW2", "Stadion Sportowy Klubu LZS Wawelno", "Wawelno"),
   k("LZS Kup", "Kup", "LK6", "Boisko sportowe", "Ligonia, Kup"),
@@ -267,7 +267,7 @@ export const OPO_B_8: KlubDane[] = [
   k("LZS Zębowice", "Zębowice", "LZ2", "Boisko do piłki nożnej", "Zębowice"),
   k("LZS Staniszcze Wielkie", "Staniszcze Wielkie", "LSW2", "Boisko piłkarskie", "Leśna 14, Staniszcze Wielkie"),
   k("Naprzód II Jemielnica", "Jemielnica", "NJ2", "Stadion LKS Naprzód", "Leśna 2, Jemielnica"),
-  k("Start II Dobrodzień", "Dobrodzień", "SD4", "Stadion Miejski", "Piastowska 115, Dobrodzień"),
+  k("Start II Dobrodzień", "Dobrodzień", "SD4", "Stadion Miejski w Dobrodzieniu", "Piastowska 115, Dobrodzień"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-dobrodzieniu/stadion-57740.html
   k("LZS Radawie", "Radawie", "LR9", "Boisko sportowe", "Opolska, Radawie"),
   k("Rzemiosło Dziewkowice", "Dziewkowice", "RD", "Boisko LKS Rzemiosło", "Strzelecka 3, Dziewkowice"),
   k("Plon II Błotnica Strzelecka", "Błotnica Strzelecka", "PBS2", "Boisko LKS Plon", "Dworcowa 25, Błotnica Strzelecka"),
@@ -342,7 +342,7 @@ export const OPO_B_13: KlubDane[] = [
   k("Sokół Boguchwałów", "Boguchwałów", "SB4", "Boisko Sportowe \"Sokół\" Boguchwałów", "Baborów"),
   k("Polonia Ściborzyce Wielkie", "Ściborzyce Wielkie", "PŚW", "Boisko Polonia Ściborzyce Wielkie", "Ściborzyce Wielkie 60"),
   k("Partyzant Kazimierz", "Kazimierz", "PK", "stadion Partyzant Kazimierz", "Kazimierz"),
-  k("Orzeł Dzierżysław", "Dzierżysław", "OD2", "Boisko sportowe", "Dożynkowa, Dzierżysław"),
+  k("Orzeł Dzierżysław", "Dzierżysław", "OD2", "Boisko Orzeł Dzierżysław", "Dożynkowa, Dzierżysław"), // stadion: europlan-online.de https://www.europlan-online.de/boisko-orze%25C5%2582-dzier%25C5%25BCys%25C5%2582aw/stadion-92510.html
   k("Pogoń Wojnowice", "Wojnowice", "PW2", "Klub sportowy Pogoń Wojnowice", "Sportowa 1, Wojnowice"),
   k("Start Bogdanowice", "Bogdanowice", "SB5", "Stadion Startu Bogdanowice", "Głubczycka 36, Bogdanowice"),
   k("Rolnik Lewice", "Lewice", "RL2", "Boisko sportowe LZS Rolnik Lewice", "Lewice"),

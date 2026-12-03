@@ -4639,5 +4639,120 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=12056&id_sezon=109",
    "oswietlenie": "brak"
   }
+ },
+ "1285": {
+  "id": "7128",
+  "nazwa90": "Liwocz Brzyska",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7128&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1278": {
+  "id": "10087",
+  "nazwa90": "Dragon Nowy Glinik",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10087&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1084": {
+  "id": "7252",
+  "nazwa90": "Gaudium Łężyny",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7252&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "93 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8502": {
+  "id": "24258",
+  "nazwa90": "KS II Zarzecze",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24258&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9606": {
+  "id": "27763",
+  "nazwa90": "Wiar Sierakośce",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27763&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6142": {
+  "id": "17124",
+  "nazwa90": "LKS Niziny",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17124&id_sezon=109",
+   "wymiary": "100 x 57 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1332": {
+  "id": "5377",
+  "nazwa90": "Cresovia Kalników",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5377&id_sezon=109",
+   "rok": 1982,
+   "zalozenie": "20 czerwca 1982",
+   "barwy": "czerwono-niebiesko-zielone",
+   "pojemnosc": 200,
+   "wymiary": "104 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1331": {
+  "id": "15308",
+  "nazwa90": "LKS Olszynka",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15308&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1328": {
+  "id": "5376",
+  "nazwa90": "Korona Trójczyce",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5376&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 250,
+   "wymiary": "120 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1326": {
+  "id": "7072",
+  "nazwa90": "Walawianka Walawa",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7072&id_sezon=109",
+   "barwy": "czarno-zielono-białe",
+   "oswietlenie": "brak"
+  }
  }
 }

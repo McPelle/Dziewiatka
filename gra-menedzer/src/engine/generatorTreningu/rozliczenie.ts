@@ -173,7 +173,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   // —— zmęczenie (≈ dawne −1/−2 na dzień, rozłożone wg obciążenia sesji) ——
   const obcSuma = plan.sesje.reduce((a, x) => a + x.obc * (x.typ === "silownia" ? 0.7 : x.typ === "boisko" || x.typ === "sala" ? 1 : 0), 0);
   for (const z of obecni) if (!zdjeci.has(z.id)) z.kondycja = Math.max(40, z.kondycja - Math.min(4, obcSuma / 6) * (intens.zmeczenie * 0.6 + 0.4));
-  const nadw = treningNadwagi(obecni.filter((z) => !zdjeci.has(z.id)), obcSuma); // budowa: nadwaga męczy bardziej (engine/budowaGra.ts)
+  const nadw = treningNadwagi(s, obecni.filter((z) => !zdjeci.has(z.id)), obcSuma); // budowa: nadwaga męczy bardziej (engine/budowaGra.ts)
   // —— raport ——
   const naglowek = `🗓 ${plan.faza} · ${pogT}${plan.ciemno ? " · po zmroku, przy sztucznym świetle" : ""}${(plan.boisko.kod !== "dobry" || plan.boisko.opis.includes("odśnież")) && !plan.przeniesienie ? ` · ${plan.boisko.opis}` : ""}`;
   wpisy.push(naglowek);

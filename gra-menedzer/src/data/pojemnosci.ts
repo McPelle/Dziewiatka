@@ -2657,6 +2657,37 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   // audyt województw — grudzień 2026 (scripts/audyt-wojewodztw; źródło przy wpisie)
   "Ajaks Częstochowa": 552, // https://regiowyniki.pl/stadion/Pilka_Nozna/Slaskie/682/informacje/Stadion_Ajaks_Czestochowa/
   "Naprzód Ostrowy": 300, // https://regiowyniki.pl/stadion/Pilka_Nozna/Slaskie/684/informacje/Stadion_LKS_Naprzod_Ostrowy/
+  "GLKS Kamiennik": 1000, // http://www.90minut.pl/skarb.php?id_klub=7938&id_sezon=109
+  "Gazownik Wawelno": 200, // http://www.90minut.pl/skarb.php?id_klub=1912&id_sezon=109
+  "Groszmal Opole": 500, // http://www.90minut.pl/skarb.php?id_klub=6816&id_sezon=109
+  "Górnik Januszkowice": 500, // http://www.90minut.pl/skarb.php?id_klub=7431&id_sezon=109
+  "KGKS Krasna Góra": 350, // http://www.90minut.pl/skarb.php?id_klub=6824&id_sezon=109
+  "LKS Biała Nyska": 600, // http://www.90minut.pl/skarb.php?id_klub=1915&id_sezon=109
+  "LKS Chmielowice": 300, // http://www.90minut.pl/skarb.php?id_klub=6833&id_sezon=109
+  "LKS Rusocin": 500, // http://www.90minut.pl/skarb.php?id_klub=10513&id_sezon=109
+  "LZS Dytmarów": 150, // http://www.90minut.pl/skarb.php?id_klub=6974&id_sezon=109
+  "LZS Gościce": 1000, // http://www.90minut.pl/skarb.php?id_klub=7959&id_sezon=109
+  "LZS Kadłubiec": 500, // http://www.90minut.pl/skarb.php?id_klub=5470&id_sezon=109
+  "LZS Kamienica Nyska": 1000, // http://www.90minut.pl/skarb.php?id_klub=4120&id_sezon=109
+  "LZS Karłowice Wielkie": 500, // http://www.90minut.pl/skarb.php?id_klub=7937&id_sezon=109
+  "LZS Komorzno": 600, // http://www.90minut.pl/skarb.php?id_klub=12086&id_sezon=109
+  "LZS Kujakowice": 500, // http://www.90minut.pl/skarb.php?id_klub=4081&id_sezon=109
+  "LZS Maciejowice": 800, // http://www.90minut.pl/skarb.php?id_klub=7940&id_sezon=109
+  "LZS Polski Świętów": 500, // http://www.90minut.pl/skarb.php?id_klub=7927&id_sezon=109
+  "LZS Rudziczka": 100, // http://www.90minut.pl/skarb.php?id_klub=6973&id_sezon=109
+  "LZS Sławice": 300, // http://www.90minut.pl/skarb.php?id_klub=6837&id_sezon=109
+  "LZS Uszyce": 450, // http://www.90minut.pl/skarb.php?id_klub=4085&id_sezon=109
+  "LZS Śliwice": 500, // http://www.90minut.pl/skarb.php?id_klub=7935&id_sezon=109
+  "Naprzód Ujazd Niezdrowice": 1100, // http://www.90minut.pl/skarb.php?id_klub=4104&id_sezon=109
+  "Odra Kąty Opolskie": 1000, // http://www.90minut.pl/skarb.php?id_klub=6813&id_sezon=109
+  "Partyzant Kazimierz": 200, // http://www.90minut.pl/skarb.php?id_klub=6971&id_sezon=109
+  "Plon Skoroszyce": 1500, // http://www.90minut.pl/skarb.php?id_klub=7918&id_sezon=109
+  "Pogoń Łosiów": 500, // http://www.90minut.pl/skarb.php?id_klub=1432&id_sezon=109
+  "Polonia Domaszowice": 3000, // http://www.90minut.pl/skarb.php?id_klub=1453&id_sezon=109
+  "Prosna Zdziechowice": 300, // http://www.90minut.pl/skarb.php?id_klub=1497&id_sezon=109
+  "Rolnik Lasocice": 500, // http://www.90minut.pl/skarb.php?id_klub=7909&id_sezon=109
+  "UKS Karnków": 600, // http://www.90minut.pl/skarb.php?id_klub=10965&id_sezon=109
+  "Widawa Wilków": 300, // http://www.90minut.pl/skarb.php?id_klub=18271&id_sezon=109
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

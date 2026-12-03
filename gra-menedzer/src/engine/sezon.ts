@@ -2499,7 +2499,6 @@ function nowySezonWlasciwy(s: StanGry) {
       if (chronieni.has(ofiara) || !nowe[ost].includes(ofiara)) continue;
       nowe[ost] = nowe[ost].filter((x) => x !== ofiara); if (!wychodza.includes(ofiara)) wychodza.push(ofiara);
     }
-    if (process.env.DBG_GRUPA) console.error("CAP", sufit, nowe[ost].length, nowe[ost].map((x) => s.kluby[x].nazwa).join(", "));
   }
   for (const id of wychodza) opuscPiramide(s, id);
   // rywale z baraży spoza symulacji, którzy nie awansowali — wracają do swoich rozgrywek (kadra nie jest już potrzebna)
@@ -2823,7 +2822,6 @@ function nowySezonWlasciwy(s: StanGry) {
       if (k && (i === s.kluby[s.mojKlub].poziom - 1)) wiadomosc(s, `🗺 ${k.nazwa} gra w rozgrywkach swojego województwa (${wojKlubu(k)}) — korekta Wydziału Gier${nowy ? `; miejsce w ${dopKlubu(s.ligi[i].nazwa)} zajmuje ${s.kluby[nowy].nazwa}` : ""}.`);
     }
   }
-  if (process.env.DBG_GRUPA) console.error("KONIEC", nowe[nowe.length - 1].length, nowe[nowe.length - 1].map((x) => s.kluby[x].nazwa).join(", "));
   for (let i = 0; i < s.ligi.length; i++) {
     const liga = s.ligi[i];
     liga.kluby = nowe[i];

@@ -547,6 +547,7 @@ export interface StanGry {
   trenerWaga?: number; // waga trenera gracza (kg)
   budowaWersja?: number; // liczba wpisów prawdziwych danych budowy przy ostatnim uzupełnieniu (nowe dane = aktualizacja)
   budowaWesele?: number; // licznikDni ostatniego „po weselu” (z umiarem)
+  budowaUwaga?: number; // licznikDni ostatniego komentarza o nadwadze w raporcie treningu
   trenerDna?: number; // „DNA wyglądu” trenera gracza (engine/dna.ts)
   trenerSeed?: string; // stałe „ziarno” wyglądu trenera (twarz nie zmienia się po edycji nazwiska)
   trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza

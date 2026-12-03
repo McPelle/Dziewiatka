@@ -10,13 +10,13 @@ const k = (nazwa: string, miasto: string, skrot: string, stadion?: string, adres
 // Koleje Dolnośląskie IV Liga (4. Liga dolnośląska) (18) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/4_Liga/dolnoslaska/
 export const DOL_IV: KlubDane[] = [
   k("Lechia Dzierżoniów", "Dzierżoniów", "LD", "Stadion im. Jerzego Michałowicza", "Wrocławska 47, Dzierżoniów"),
-  k("Piast Żmigród", "Żmigród", "PŻ", "Stadion OSiR", "Sportowa 13, Żmigród"),
+  k("Piast Żmigród", "Żmigród", "PŻ", "Stadion OSiR w Żmigrodzie", "Sportowa 13, Żmigród"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-w-%C5%BCmigrodzie/stadion-10206.html
   k("Chrobry II Głogów", "Głogów", "CG", "Stadion Miejski Chrobry Głogów - boisko boczne", "Wita Stwosza 3, Głogów"),
   k("Górnik Złotoryja", "Złotoryja", "GZ", "Stadion ZKS Górnik Złotoryja", "Sportowa 7, Złotoryja"), // stadion: OSM https://www.openstreetmap.org/way/193530863
   k("GKS Raciborowice", "Raciborowice Górne", "GR", "Stadion GKS Cement", "Raciborowice Górne 196d"),
   k("Orzeł Ząbkowice Śląskie", "Ząbkowice Śląskie", "OZŚ", "Stadion OSiR w Ząbkowicach Śląskich", "Kusocińskiego 17, Ząbkowice Śląskie"), // stadion: https://pl.wikipedia.org/wiki/Orzeł_Ząbkowice_Śląskie
   k("GKS Mirków/Długołęka", "Mirków", "GMD", "Boisko GKS Mirków", "Kiełczowska, Mirków"),
-  k("AKS Strzegom", "Strzegom", "AS", "Stadion OSiR", "Mickiewicza 2, Strzegom"),
+  k("AKS Strzegom", "Strzegom", "AS", "Stadion OSiR w Strzegomiu", "Mickiewicza 2, Strzegom"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-strzegomiu/stadion-19372.html
   k("Błyskawica Gać", "Gać", "BG", "Boisko LKS Błyskawica", "Gać 8a"),
   k("Polonia Środa Śląska", "Środa Śląska", "PŚŚ", "Stadion Miejski", "Konstytucji 3-go Maja 4, Środa Śląska"),
   k("WKS Wierzbice", "Wierzbice", "WW", "Boisko WKS Wierzbice", "Tarnopolska 21, Wierzbice"),
@@ -26,7 +26,7 @@ export const DOL_IV: KlubDane[] = [
   k("Odra Ścinawa", "Ścinawa", "OŚ", "Stadion MKS Odra Ścinawa", "Sportowa 16, Ścinawa"), // stadion: OSM https://www.openstreetmap.org/way/1216794597
   k("Iskra Księginice", "Księginice", "IK", "Stadion LKS Iskra", "Księginice 46A"),
   k("Prochowiczanka Prochowice", "Prochowice", "PP", "Stadion Miejski", "II Armii Wojska Polskiego 21, Prochowice"),
-  k("Polonia-Stal Świdnica", "Świdnica", "PSŚ", "Stadion OSiR", "Śląska 35, Świdnica"),
+  k("Polonia-Stal Świdnica", "Świdnica", "PSŚ", "Stadion OSiR w Świdnicy", "Śląska 35, Świdnica"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-w-%C5%9Bwidnicy/stadion-4697.html
 ];
 
 // JAKO Klasa Okręgowa – Wrocław (16) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_okregowa/Wroclaw/
@@ -35,8 +35,8 @@ export const DOL_OKR_WROCLAW: KlubDane[] = [
   k("Orzeł Pawłowice", "Wrocław", "OP", "MCS Pawłowice", "Pawłowicka 25, Wrocław"),
   k("Rokita 1946 Brzeg Dolny", "Brzeg Dolny", "R1BD", "Stadion Miejski w Brzegu Dolnym", "Kolejowa 1, Brzeg Dolny"), // stadion: OSM https://www.openstreetmap.org/way/243606536
   k("KS Żórawina", "Żórawina", "KŻ", "Stadion KS Żórawina", "Wrocławska 1a, Żórawina"),
-  k("Piast II Żmigród", "Żmigród", "PŻ2", "Stadion OSiR", "Sportowa 13, Żmigród"),
-  k("ZKS Polar Wrocław", "Wrocław", "ZPW", "Stadion Miejski", "Niepodległości 6, Wrocław"),
+  k("Piast II Żmigród", "Żmigród", "PŻ2", "Stadion OSiR w Żmigrodzie", "Sportowa 13, Żmigród"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-w-%C5%BCmigrodzie/stadion-10206.html
+  k("ZKS Polar Wrocław", "Wrocław", "ZPW", "Stadion Zakrzów", "Niepodległości 6, Wrocław"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-mcs-zakrz%25F3w/stadion-33069.html
   k("Parasol Wrocław", "Wrocław", "PW", "Stadion MKS Parasol", "Lotnicza 72, Wrocław"),
   k("Zenit Międzybórz", "Międzybórz", "ZM", "Boisko KS Zenit", "Wrocławska 45, Międzybórz"),
   k("Strzelinianka Strzelin", "Strzelin", "SS", "Stadion Miejski", "Stefana Okrzei 14, Strzelin"),
@@ -64,8 +64,8 @@ export const DOL_OKR_LEGNICA: KlubDane[] = [
   k("Zryw Kłębanowice", "Kłębanowice", "ZK", "Boisko KS Zryw", "Kłębanowice"),
   k("GKS Męcinka", "Męcinka", "GM", "Boisko sportowe", "Męcinka"),
   k("LZS Komorniki (k. Polkowic)", "Komorniki", "LKP", "Boisko piłkarskie LZS Komorniki", "Komorniki"),
-  k("Pogoń Góra", "Góra", "PG", "Stadion Miejski", "Sportowa 1, Góra"),
-  k("Stal Chocianów", "Chocianów", "SC", "Stadion Miejski", "Ratuszowa 18, Chocianów"),
+  k("Pogoń Góra", "Góra", "PG", "Stadion Ośrodka Kultury Fizycznej w Górze", "Sportowa 1, Góra"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-o%2526%2523347rodka-kultury-fizycznej-w-g%25F3rze/stadion-58442.html
+  k("Stal Chocianów", "Chocianów", "SC", "Stadion Miejski w Chocianowie", "Ratuszowa 18, Chocianów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-chocianowie/stadion-19371.html
   k("Konfeks Legnica", "Legnica", "KL", "Stadion KS Konfeks", "Władysława Grabskiego 24, Legnica"),
 ];
 
@@ -76,10 +76,10 @@ export const DOL_OKR_WALBRZYCH: KlubDane[] = [
   k("Górnik Nowe Miasto Wałbrzych", "Wałbrzych", "GNMW", "Stadion 1000-lecia", "Ratuszowa 6, Wałbrzych"),
   k("Zamek Kamieniec Ząbkowicki", "Kamieniec Ząbkowicki", "ZKZ", "Stadion GLKS Zamek", "Złotostocka 7, Kamieniec Ząbkowicki"),
   k("Zdrój Jedlina Zdrój", "Jedlina-Zdrój", "ZJZ", "Stadion przy Kompleksie Sportowo-Rekreacyjnym", "Kłodzka, Jedlina-Zdrój"),
-  k("Zjednoczeni Żarów", "Żarów", "ZŻ", "Stadion Miejski", "Zamkowa 2, Żarów"),
+  k("Zjednoczeni Żarów", "Żarów", "ZŻ", "Miejski Stadion Sportowy w Żarowie", "Zamkowa 2, Żarów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-sportowy-w-%C5%BCarowie/stadion-24285.html
   k("LKS Bystrzyca Górna", "Bystrzyca Górna", "LBG", "Boisko LKS Bystrzyca", "Bystrzyca Górna 51B"),
   k("Skałki Stolec", "Stolec", "SS2", "Boisko LZS Skałki", "Stolec 74"),
-  k("Sparta Ziębice", "Ziębice", "SZ", "Stadion Miejski", "Sportowa 4, Ziębice"),
+  k("Sparta Ziębice", "Ziębice", "SZ", "Stadion Miejski w Ziębicach", "Sportowa 4, Ziębice"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-zi%2526%2523281bicach/stadion-59692.html
   k("MKS Szczawno Zdrój", "Szczawno-Zdrój", "MSZ", "Boisko MOSiR", "Topolowa 5, Szczawno-Zdrój"),
   k("Nysa Kłodzko", "Kłodzko", "NK", "Stadion Ośrodka Sportu i Rekreacji w Kłodzku", "Kusocińskiego 2, Kłodzko"), // stadion: https://pl.wikipedia.org/wiki/Nysa_Kłodzko
   k("Zieloni Mokrzeszów", "Mokrzeszów", "ZM2", "Stadion Wiejski", "Mokrzeszów 37"),
@@ -135,7 +135,7 @@ export const DOL_A_WROCLAW2: KlubDane[] = [
   k("Ślęza II Wrocław", "Wrocław", "ŚW", "Centrum Piłkarskie Ślęza", "Kłokczycka 5, Wrocław"),
   k("Wratislavia Wrocław", "Wrocław", "WW3", "Stadion MKP Wratislavia", "Gitarowa 1, Wrocław"),
   k("Bór Oborniki Śląskie", "Oborniki Śląskie", "BOŚ", "Stadion Miejski KP Bór Oborniki", "Wolności 16, Oborniki Śląskie"), // stadion: OSM https://www.openstreetmap.org/way/1041445610
-  k("Barycz Milicz", "Milicz", "BM", "Stadion Miejski", "Powstańców Wielkopolskich 5, Milicz"),
+  k("Barycz Milicz", "Milicz", "BM", "Stadion Miejski w Miliczu", "Powstańców Wielkopolskich 5, Milicz"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-miliczu/stadion-82898.html
   k("Dolpasz Skokowa", "Skokowa", "DS2", "Boisko LKS Dolpasz", "Prusicka 8, Skokowa"),
   k("Polonia II Trzebnica", "Trzebnica", "PT2", "Stadion Miejski „Fair Play Arena”", "Sportowa 1, Trzebnica"), // stadion: OSM https://www.openstreetmap.org/way/1321687896
   k("Sparta Wszemirów", "Wszemirów", "SW", "Stadion ULKS Sparta", "Wszemirów 101"),
@@ -143,7 +143,7 @@ export const DOL_A_WROCLAW2: KlubDane[] = [
   k("Wiwa Goszcz", "Goszcz", "WG2", "Boisko KS Wiwa", "Twardogórska 16, Goszcz"),
   k("Orzeł Prusice", "Prusice", "OP2", "Boisko MKS Orzeł", "Powstańców Śląskich 18, Prusice"),
   k("Pogoń Cieszków", "Cieszków", "PC", "Stadion Pogoń Cieszków", "aleja Sportowa 2, Cieszków"),
-  k("Piast III Żmigród", "Żmigród", "PŻ3", "Stadion OSiR", "Sportowa 13, Żmigród"),
+  k("Piast III Żmigród", "Żmigród", "PŻ3", "Stadion OSiR w Żmigrodzie", "Sportowa 13, Żmigród"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-w-%C5%BCmigrodzie/stadion-10206.html
   k("Plon Gądkowice", "Gądkowice", "PG2", "Boisko UKS Plon", "Gądkowice"),
   k("Lotnik Twardogóra", "Twardogóra", "LT", "Boisko piłkarskie", "Sportowa 1, Twardogóra"),
   k("Sparta Wrocław", "Wrocław", "SW2", "Stadion Sztabowa", "Sztabowa 101, Wrocław"),
@@ -176,7 +176,7 @@ export const DOL_A_WROCLAW4: KlubDane[] = [
   k("Energetyk Siechnice", "Siechnice", "ES", "Boiska Sportowe OSIR", "Sportowa, Siechnice"),
   k("Esthetic Ludów Śląski", "Ludów Śląski", "ELŚ", "Boisko piłkarskie", "Ludów Śląski 85"),
   k("KP Kobierzyce", "Kobierzyce", "KK", "Stadion Sportowy", "Sportowa 28, Kobierzyce"),
-  k("Ślęża Sobótka", "Sobótka", "ŚS", "Stadion Miejski", "al. św. Anny 12, Sobótka"),
+  k("Ślęża Sobótka", "Sobótka", "ŚS", "Stadion OSiR w Sobótce", "al. św. Anny 12, Sobótka"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-w-sob%C3%B3tce/stadion-67151.html
   k("LZS Stary Śleszów", "Stary Śleszów", "LSŚ", "Boisko sportowe Stary Śleszów", "Ślężna 5B, Stary Śleszów"),
   k("Zorza Zabardowice", "Zabardowice", "ZZ", "Boisko Zorzy Zabardowice", "Bażantowa, Zabardowice"),
   k("Moto Jelcz II Oława", "Oława", "MJO2", "Stadion Oławskiego Centrum Kultury Fizycznej", "Sportowa 1, Oława"), // stadion: https://pl.wikipedia.org/wiki/Moto_Jelcz_Oława
@@ -260,10 +260,10 @@ export const DOL_A_WALBRZYCH1: KlubDane[] = [
   k("Gwarek Wałbrzych", "Wałbrzych", "GW5", "Stadion KP Gwarek", "Jagiellońska 24, Wałbrzych"),
   k("Błękitni Słotwina", "Słotwina", "BS2", "Boisko w Słotwinie", "Słotwina 63K"),
   k("Czarni Wałbrzych", "Wałbrzych", "CW", "Stadion Stare Zagłębie", "Jarosława Dąbrowskiego 21a, Wałbrzych"),
-  k("Silesia Żarów", "Żarów", "SŻ", "Stadion Miejski", "Zamkowa 2, Żarów"),
+  k("Silesia Żarów", "Żarów", "SŻ", "Miejski Stadion Sportowy w Żarowie", "Zamkowa 2, Żarów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-sportowy-w-%C5%BCarowie/stadion-24285.html
   k("Victoria Świebodzice", "Świebodzice", "VŚ", "Stadion Miejski im. Ludwika Paluszaka", "Sportowa 15, Świebodzice"),
   k("Nysa Kłaczyna", "Kłaczyna", "NK2", "Nysa Kłaczyna - boisko piłkarskie", "Kłaczyna"),
-  k("AKS II Strzegom", "Strzegom", "AS2", "Stadion OSiR", "Mickiewicza 2, Strzegom"),
+  k("AKS II Strzegom", "Strzegom", "AS2", "Stadion OSiR w Strzegomiu", "Mickiewicza 2, Strzegom"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-strzegomiu/stadion-19372.html
   k("Iskra Witków Śląski", "Witków Śląski", "IWŚ", "Stadion LZS Iskra", "Witków Śląski 13"),
   k("Sudety Dziećmorowice", "Dziećmorowice", "SD", "Boisko LZS Sudety", "Sienkiewicza 38a, Dziećmorowice"),
   k("Podgórze Wałbrzych", "Wałbrzych", "PW4", "Boisko KP Podgórze", "Nowy Dom 151, Wałbrzych"),
@@ -280,8 +280,8 @@ export const DOL_A_WALBRZYCH2: KlubDane[] = [
   k("Pogoń Pieszyce", "Pieszyce", "PP2", "Stadion Miejski w Pieszycach", "Władysława Hermana 4, Pieszyce"), // stadion: https://pl.wikipedia.org/wiki/Pogoń_Pieszyce
   k("LKS Dobrocin", "Dobrocin", "LD3", "Boisko LKS Dobrocin", "Kościuszki 14a, Dobrocin"),
   k("Cukrownik Pszenno", "Pszenno", "CP", "Boisko LKS Cukrownik", "Kolejowa 1, Pszenno"),
-  k("STEP Tąpadła-Wiry", "Wiry", "STW", "Boisko Sportowe", "Wiry 10C"),
-  k("Zjednoczeni II Żarów", "Żarów", "ZŻ2", "Stadion Miejski", "Zamkowa 2, Żarów"),
+  k("STEP Tąpadła-Wiry", "Wiry", "STW", "Boisko w Wiry", "Wiry 10C"), // stadion: europlan-online.de https://www.europlan-online.de/boisko-w-wiry/stadion-68022.html
+  k("Zjednoczeni II Żarów", "Żarów", "ZŻ2", "Miejski Stadion Sportowy w Żarowie", "Zamkowa 2, Żarów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-sportowy-w-%C5%BCarowie/stadion-24285.html
   k("LZS Break Farm Roztocznik", "Roztocznik", "LBFR", "Boisko LZS Roztocznik", "Roztocznik 48b"),
   k("Sudety Kątki", "Kątki", "SK", "Boisko LKS Sudety", "Kątki 6B"),
   k("Piast Jaźwina", "Jaźwina", "PJ2", "Boisko Piłkarskie w Jaźwinie", "Jaźwina 75"),
@@ -381,7 +381,7 @@ export const DOL_B_WROCLAW1: KlubDane[] = [
 export const DOL_B_WROCLAW2: KlubDane[] = [
   k("Barycz III Sułów", "Sułów", "BS3", "Stadion LKS Barycz", "Polna 2, Sułów"),
   k("KS Łazy Wielkie", "Łazy Wielkie", "KŁW", "Boisko Klubu Sportowego Łazy", "Łazy Wielkie 31A"),
-  k("Sparta Górka", "Górka", "SG2", "Stadion Miejski", "Powstańców Wielkopolskich 5, Milicz"),
+  k("Sparta Górka", "Górka", "SG2", "Stadion Miejski w Miliczu", "Powstańców Wielkopolskich 5, Milicz"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-miliczu/stadion-82898.html
   k("KS Postolin", "Postolin", "KP2", "Boisko sportowe \"El Catedral\"", "Postolin"),
   k("Orla Korzeńsko", "Korzeńsko", "OK3", "Stadion ULKS Orla Korzeńsko", "Kolejowa 14, Korzeńsko"),
   k("Płomień Brzyków", "Brzyków", "PB", "Stadion Sportowy Promień Brzyków", "Brzyków"),
@@ -501,9 +501,9 @@ export const DOL_B_WROCLAW8: KlubDane[] = [
 
 // Keeza Klasa B – Wrocław, grupa IX (14) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_B/Wroclaw_IX/
 export const DOL_B_WROCLAW9: KlubDane[] = [
-  k("MKS Sołtysowice", "Wrocław", "MS2", "Stadion Miejski", "Niepodległości 6, Wrocław"),
+  k("MKS Sołtysowice", "Wrocław", "MS2", "Stadion Zakrzów", "Niepodległości 6, Wrocław"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-mcs-zakrz%25F3w/stadion-33069.html
   k("Grom Kryniczno - Ligota Piękna", "Ligota Piękna", "GKLP", "Płomień Wisznia Mała", "Szkolna 51, Wisznia Mała"),
-  k("Różanka Wrocław", "Wrocław", "RW", "Stadion Miejski", "Niepodległości 6, Wrocław"),
+  k("Różanka Wrocław", "Wrocław", "RW", "Stadion Zakrzów", "Niepodległości 6, Wrocław"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-mcs-zakrz%25F3w/stadion-33069.html
   k("Błyskawica Szewce", "Szewce", "BS5", "LZS Błyskawica Szewce", "Sportowa 1, Szewce"),
   k("Wratislavia II Wrocław", "Wrocław", "WW6", "Stadion MKP Wratislavia", "Gitarowa 1, Wrocław"),
   k("Silesia Szymanów", "Szymanów", "SS6", "Boisko KS Silesia Szymanów", "Lotnicza, Szymanów"),
@@ -523,7 +523,7 @@ export const DOL_B_LEGNICA1: KlubDane[] = [
   k("Odra Grodziec Mały", "Grodziec Mały", "OGM", "Boisko LZS Odra", "Grodziec Mały 88"),
   k("Perła Potoczek", "Potoczek", "PP4", "Boisko Sportowe Potoczek", "Gaiki"),
   k("Orzeł Szlichtyngowa", "Szlichtyngowa", "OS3"),
-  k("Pogoń II Góra", "Góra", "PG4", "Stadion Miejski", "Sportowa 1, Góra"),
+  k("Pogoń II Góra", "Góra", "PG4", "Stadion Ośrodka Kultury Fizycznej w Górze", "Sportowa 1, Góra"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-o%2526%2523347rodka-kultury-fizycznej-w-g%25F3rze/stadion-58442.html
   k("LZS Koźlice", "Koźlice", "LK4", "Stadion LZS Koźlice", "Koźlice"),
   k("Piast II Rzeczyca", "Rzeczyca", "PR4", "Boisko Sportowe Piast Rzeczyca", "Rzeczyca 1"),
   k("Victoria Siciny", "Siciny", "VS", "Boisko Victoria Siciny", "Siciny (DW305)"),
@@ -541,7 +541,7 @@ export const DOL_B_LEGNICA2: KlubDane[] = [
   k("Kryształ Chocianowiec", "Chocianowiec", "KC", "Boisko sportowe w Chocianowcu", "Chocianowiec"),
   k("Skarpa Orsk", "Orsk", "SO", "Stadion Wiejski w Orsku", "Orsk"),
   k("Sparta II Rudna", "Rudna", "SR2", "Stadion Gminny w Rudnej", "Polkowicka 23, Rudna"), // stadion: OSM https://www.openstreetmap.org/way/611203332
-  k("Stal II Chocianów", "Chocianów", "SC2", "Stadion Miejski", "Ratuszowa 18, Chocianów"),
+  k("Stal II Chocianów", "Chocianów", "SC2", "Stadion Miejski w Chocianowie", "Ratuszowa 18, Chocianów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-chocianowie/stadion-19371.html
   k("Relaks Szklary Dolne", "Szklary Dolne", "RSD", "Boisko Piłkarskie - RELAKS ARENA", "Szklary Dolne 48"),
   k("Victoria Parchów", "Parchów", "VP", "Boisko Victoria Parchów", "Parchów 44c"),
   k("Victoria Niemstów", "Niemstów", "VN", "Boisko Piłkarskie W Niemstowie", "Orzechowa, Niemstów"),
@@ -607,20 +607,20 @@ export const DOL_B_WALBRZYCH1: KlubDane[] = [
   k("Orzeł Goczałków", "Goczałków", "OG2", "Klub Sportowy Orzeł Goczałków", "Kolejowa 10, Goczałków"),
   k("Granit Rogoźnica", "Rogoźnica", "GR2", "Boisko RKS Granit", "Parkowa 12, Rogoźnica"),
   k("Granit Roztoka", "Roztoka", "GR3", "Stadion LKS Granit", "Sportowa 2, Roztoka"),
-  k("KP MCK Mieroszów", "Mieroszów", "KMM", "Stadion Miejski", "Sportowa 4/1, Mieroszów"),
+  k("KP MCK Mieroszów", "Mieroszów", "KMM", "Stadion w Mieroszowie", "Sportowa 4/1, Mieroszów"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-w-mieroszowie/stadion-82595.html
   k("Huragan Olszany", "Olszany", "HO", "Boisko w Olszanach „Huragan”", "Olszany"),
   k("Zagłębie Wałbrzych", "Wałbrzych", "ZW3", "Stadion Stare Zagłębie", "Jarosława Dąbrowskiego 21a, Wałbrzych"),
   k("Szczyt II Boguszów-Gorce", "Boguszów-Gorce", "SBG2", "Stadion OSiR Szczyt", "Kusocińskiego 1, Boguszów-Gorce"),
-  k("Sokół Kostrza", "Kostrza", "SK4", "Stadion OSiR", "Mickiewicza 2, Strzegom"),
+  k("Sokół Kostrza", "Kostrza", "SK4", "Stadion OSiR w Strzegomiu", "Mickiewicza 2, Strzegom"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-strzegomiu/stadion-19372.html
   k("Nysa II Kłaczyna", "Kłaczyna", "NK3", "Nysa Kłaczyna - boisko piłkarskie", "Kłaczyna"),
   k("Błękitni Komorów (k. Świdnicy)", "Komorów", "BKŚ", "Boisko w Słotwinie", "Słotwina 63K"),
 ];
 
 // Keeza Klasa B – Wałbrzych, grupa II (14) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_B/Walbrzych_II/
 export const DOL_B_WALBRZYCH2: KlubDane[] = [
-  k("Karolina Jaworzyna Śląska", "Jaworzyna Śląska", "KJŚ", "Stadion Miejski", "Sportowa 1, Jaworzyna Śląska"),
+  k("Karolina Jaworzyna Śląska", "Jaworzyna Śląska", "KJŚ", "Stadion Miejski w Jaworzynie Śląskiej", "Sportowa 1, Jaworzyna Śląska"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-miejski-w-jaworzynie-%C5%9Bl%C4%85skiej/stadion-19365.html
   k("Wierzbianka Wierzbna", "Wierzbna", "WW8", "Boisko LKS Wierzbianka", "Świdnicka, Wierzbna"),
-  k("Polonia-Stal II Świdnica", "Świdnica", "PSŚ2", "Stadion OSiR", "Śląska 35, Świdnica"),
+  k("Polonia-Stal II Świdnica", "Świdnica", "PSŚ2", "Stadion OSiR w Świdnicy", "Śląska 35, Świdnica"), // stadion: europlan-online.de https://www.europlan-online.de/stadion-osir-w-%C5%9Bwidnicy/stadion-4697.html
   k("Błyskawica Kalno", "Kalno", "BK5", "Boisko LKS Błyskawica", "Bursztynowa, Kalno"),
   k("Wenus Nowice", "Nowice", "WN", "Boisko LKS Venus", "Nowice 44"),
   k("LKS Piotrowice Świdnickie", "Piotrowice Świdnickie", "LPŚ", "Boisko Piotrowice Świdnickie", "Piotrowice Świdnickie 3B"),

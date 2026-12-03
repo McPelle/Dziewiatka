@@ -222,7 +222,7 @@ export function dzienBudowy(s: StanGry, data: Date): string[] {
       const z = kand[Math.floor(r() * kand.length)];
       if (z) {
         const kg = Math.round((1.2 + r() * 1.3) * 10) / 10;
-        z.waga = (z.waga ?? 0) + kg; z.forma = Math.max(-5, z.forma - 0.3); s.budowaWesele = dzien;
+        z.waga = Math.round(((z.waga ?? 0) + kg) * 100) / 100; z.forma = Math.max(-5, z.forma - 0.3); s.budowaWesele = dzien;
         const kto = ["kuzyna", "brata", "kolegi z pracy", "siostry", "szwagra", "kolegi z drużyny juniorów"][Math.floor(r() * 6)];
         out.push(r() < 0.5
           ? `💒 ${z.imie} ${z.nazwisko} wrócił z wesela ${kto} — dwa dni stołu, poprawiny i +${pl(kg)} kg. Trener po rozruchu: „Dziś biegasz z nami, jutro biegasz za nas”.`
@@ -260,8 +260,9 @@ export function wazeniePoUrlopie(s: StanGry, wytrz: (z: Zawodnik) => number): st
   // test wydolnościowy (szacunkowe VO₂max, ml/kg/min): wytrzymałość, nadwaga, BMI
   const vo2 = kadra.map((z) => {
     const b = budowaZawodnika(z, k.poziom);
-    const v = 47 + (wytrz(z) - 50) * 0.22 - nadwaga(z) * 1.1 - Math.max(0, b.bmi - 24.5) * 1.2 - Math.max(0, z.wiek - 30) * 0.35 - (k.poziom - 1) * 0.7;
-    return { z, v: klamra(v, 36, 66) };
+    // Ekstraklasa ~56–60, II liga ~53, okręgówka ~49, klasa B ~46 (amatorzy po pracy); wytrzymałość, nadwaga, BMI, wiek
+    const v = 57 - (k.poziom - 1) * 1.35 + (wytrz(z) - 50) * 0.12 - nadwaga(z) * 0.9 - Math.max(0, b.bmi - 24.5) * 1.1 - Math.max(0, z.wiek - 30) * 0.3;
+    return { z, v: klamra(v, 37, 67) };
   }).sort((a, b) => b.v - a.v);
   const srV = vo2.reduce((a, x) => a + x.v, 0) / vo2.length;
   wp.push(`🫁 Badania wydolnościowe (bieżnia, VO₂max): średnio ${pl(srV)} ml/kg/min · najlepszy ${vo2[0].z.nazwisko} (${pl(vo2[0].v)}), najsłabszy ${vo2[vo2.length - 1].z.nazwisko} (${pl(vo2[vo2.length - 1].v)}).`);
@@ -269,11 +270,13 @@ export function wazeniePoUrlopie(s: StanGry, wytrz: (z: Zawodnik) => number): st
 }
 
 /** Nadwaga na treningu: dodatkowe zmęczenie i komentarz trenera (generatorTreningu). Zwraca wpisy. */
-export function treningNadwagi(obecni: Zawodnik[], obciazenie: number): string[] {
+export function treningNadwagi(s: StanGry, obecni: Zawodnik[], obciazenie: number): string[] {
   const wp: string[] = [];
   const ciezcy = obecni.filter((z) => nadwaga(z) >= 2);
   for (const z of ciezcy) z.kondycja = Math.max(40, z.kondycja - Math.min(2, (nadwaga(z) - 1.5) * 0.25 * Math.max(0.5, obciazenie / 6)));
-  if (ciezcy.length) {
+  const dzien = s.licznikDni ?? 0;
+  if (ciezcy.length && dzien - (s.budowaUwaga ?? -99) >= 10) { // komentarz w raporcie najwyżej co ~1,5 tygodnia (bez spamu)
+    s.budowaUwaga = dzien;
     const z = ciezcy.sort((a, b) => nadwaga(b) - nadwaga(a))[0];
     wp.push(`⚖ ${z.imie ? z.imie[0] + ". " : ""}${z.nazwisko} wciąż ${pl(nadwaga(z))} kg ponad wagę meczową — po zajęciach dodatkowe bieganie i rozmowa z dietetykiem.`);
   }

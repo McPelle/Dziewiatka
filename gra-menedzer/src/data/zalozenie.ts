@@ -2270,6 +2270,21 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "LZS Borki Wielkie": 2007, // https://lzsborkiwielkie.futbolowo.pl/club/15811
   "LZS Ligota Wołczyńska": 2008, // https://poloniasmardy.futbolowo.pl/club/10674
   "LZS Starowice": 2002, // https://lzsstarowice.futbolowo.pl/club/2729
+  "Bazalt Piotrowice": 2005, // http://www.90minut.pl/skarb.php?id_klub=9781&id_sezon=109
+  "GKS Podgórzyn": 1995, // http://www.90minut.pl/skarb.php?id_klub=13336&id_sezon=109
+  "Górnik Januszkowice": 2011, // http://www.90minut.pl/skarb.php?id_klub=7431&id_sezon=109
+  "Górnik Lubin": 2010, // http://www.90minut.pl/skarb.php?id_klub=14417&id_sezon=109
+  "KS Kłobuczyn": 1950, // http://www.90minut.pl/skarb.php?id_klub=21619&id_sezon=109
+  "KS Skarbimierz": 2002, // http://www.90minut.pl/skarb.php?id_klub=9996&id_sezon=109
+  "LZS Niwnica-Konradowa": 2011, // http://www.90minut.pl/skarb.php?id_klub=15418&id_sezon=109
+  "Perła Potoczek": 1970, // http://www.90minut.pl/skarb.php?id_klub=3342&id_sezon=109
+  "Polonia Gościęcin": 2010, // http://www.90minut.pl/skarb.php?id_klub=17190&id_sezon=109
+  "Polonia Jaksonów": 2010, // http://www.90minut.pl/skarb.php?id_klub=14536&id_sezon=109
+  "Płomień Wisznia Mała": 2003, // http://www.90minut.pl/skarb.php?id_klub=9757&id_sezon=109
+  "Tatra Krzeniów": 2011, // http://www.90minut.pl/skarb.php?id_klub=15244&id_sezon=109
+  "Viktoria Borek": 2014, // http://www.90minut.pl/skarb.php?id_klub=19086&id_sezon=109
+  "Wratislavia Wrocław": 1987, // http://www.90minut.pl/skarb.php?id_klub=438&id_sezon=109
+  "Zachód Sobótka": 1998, // http://www.90minut.pl/skarb.php?id_klub=3837&id_sezon=109
 };
 
 /** Rok założenia klubu (jeśli znany). */
