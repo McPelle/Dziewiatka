@@ -12,7 +12,7 @@ async function main() {
   const ids = Object.keys(p.szczegoly);
   const fl = ids.filter((id) => p.szczegoly[id].udzial.some((u) => u.etap === "faza ligowa"));
   const bledy: string[] = [], ostrz: string[] = [];
-  const st = { kadra: 0, zaw: 0, dob: 0, wzrost: 0, waga: 0, numer: 0, kraj: 0, hist: 0, trener: 0, sztab: 0, stadion: 0, poj: 0, geo: 0, osm: 0, stroje2: 0, stroje3: 0, wzor: 0, kolnierz: 0, sezon2627: 0, zrodla: 0, wsp: 0 };
+  const st = { kadra: 0, zaw: 0, dob: 0, wzrost: 0, waga: 0, numer: 0, kraj: 0, hist: 0, trener: 0, sztab: 0, stadion: 0, poj: 0, geo: 0, osm: 0, stroje2: 0, stroje3: 0, wzor: 0, kolnierz: 0, sezon2627: 0, zrodla: 0, wsp: 0, bramkarze: 0, mecze: 0, meczeKl: 0, sukcesy: 0, legendy: 0, stSmaczki: 0, frekw: 0 };
   for (const id of ids) {
     const u = uz.get(id), s = p.szczegoly[id];
     if (!u) { bledy.push(`${id}: brak rekordu w uzupelnienia.ts`); continue; }
@@ -43,6 +43,17 @@ async function main() {
     if (u.stroje?.domowy?.kolnierz) st.kolnierz++;
     if (u.stroje?.sezon === "2026/27") st.sezon2627++;
     if (s.wspUefa != null) st.wsp++;
+    if (u.stroje?.bramkarz?.length) st.bramkarze++;
+    const sm = s.smaczki;
+    if (sm) {
+      if (!sm.zrodla.length || !sm.zrodla.every((z) => /^https:\/\//.test(z))) bledy.push(`${id}: smaczki bez źródła`);
+      if (sm.meczeZPolska?.length) { st.meczeKl++; st.mecze += sm.meczeZPolska.length; }
+      for (const m of sm.meczeZPolska ?? []) if (!m.rywal || !m.wyniki.some((w) => /\d–\d/.test(w))) bledy.push(`${id}: mecz z polskim klubem bez wyniku (${m.sezon} ${m.rywal})`);
+      if (sm.sukcesyEuropa?.length) st.sukcesy++;
+      if (sm.legendy?.length) st.legendy++;
+      if (sm.stadion) st.stSmaczki++;
+      if (sm.stadion?.rekordFrekwencji) st.frekw++;
+    }
   }
   const n = ids.length;
   console.log(`KLUBY EUROPEJSKIE 2026/27 — ${n} klubów (faza ligowa: ${fl.length}/108), zawodników ${st.zaw}`);
@@ -52,8 +63,9 @@ async function main() {
   console.log(`  trener                ${st.trener}/${n}   sztab: ${st.sztab}/${n}`);
   console.log(`  stadion               ${st.stadion}/${n}   pojemność ${st.poj}/${n} · współrzędne ${st.geo}/${n} · otoczenie OSM ${st.osm}/${n}`);
   console.log(`  stroje                ≥2 komplety ${st.stroje2}/${n} · 3 komplety ${st.stroje3}/${n} · sezon 2026/27 ${st.sezon2627}/${n} · wzór ${st.wzor} · kołnierz ${st.kolnierz}`);
-  console.log(`  bramkarze             0/${n} realnych (brak publicznego źródła) → generator gry (strojeDane.kity: kontrast z kompletami)`);
+  console.log(`  bramkarze             ${st.bramkarze}/${n} realnych (artykuły sezonowe 2026/27) · reszta → generator gry (strojeDane.kity)`);
   console.log(`  współczynnik UEFA     ${st.wsp}/${n}`);
+  console.log(`  smaczki               mecze z polskimi klubami: ${st.mecze} w ${st.meczeKl} klubach · sukcesy w Europie ${st.sukcesy} · legendy ${st.legendy} · stadion (infoboks) ${st.stSmaczki}, rekord frekwencji ${st.frekw}`);
   const flBez = fl.filter((id) => (p.kadry[id] ?? []).length < 18 || !uz.get(id)?.stroje || !uz.get(id)?.trener);
   console.log(`  faza ligowa z brakami ${flBez.length}: ${flBez.join(", ") || "—"}`);
   if (process.argv.includes("--szczegoly")) { for (const o of ostrz) console.log("  ⚠ " + o); }
@@ -68,6 +80,9 @@ async function main() {
   for (const z of k.zawodnicy.slice(0, 30)) console.log(`  ${String(z.numer ?? "").padStart(2)} ${z.pozycja.padEnd(3)} ${(z.imie + " " + z.nazwisko).padEnd(28)} ${z.kraj ?? "—"} · ${z.wiek ?? "?"} l. · ${z.wzrost ?? "?"} cm · DNA ${z.dna}`);
   const zh = k.zawodnicy.find((z) => z.dataUr);
   if (zh) { const h = await historiaZawodnikaEuro(k.id, zh); console.log(`  kariera ${zh.nazwisko}: ${h ? h.h.map((w) => `${w[0]} ${w[1]}–${w[2] || ""}`).join("; ") : "—"}`); }
+  for (const m of k.szczegoly?.smaczki?.meczeZPolska ?? []) console.log(`  vs PL: ${m.sezon} ${m.rozgrywki} ${m.runda} — ${m.rywal}: ${m.wyniki.join(" / ")}`);
+  for (const x of k.szczegoly?.smaczki?.sukcesyEuropa ?? []) console.log(`  sukces: ${x}`);
+  if (k.szczegoly?.smaczki?.legendy) console.log(`  legendy: ${k.szczegoly.smaczki.legendy.join(", ")}`);
   console.log(`  ludzie: ${k.ludzie.map((o) => `${o.rola}: ${o.imie} ${o.nazwisko}`).join(" · ")}`);
   const unik = new Set([...k.zawodnicy, ...k.ludzie].map((o) => o.dna));
   if (unik.size !== k.zawodnicy.length + k.ludzie.length) bledy.push(`${k.id}: powtórzone DNA`);
