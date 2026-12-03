@@ -1,5 +1,6 @@
 // Tester spójności ścieżek klubowych i kadr + pokrycie prawdziwymi danymi.
-//   npx tsx scripts/kariery/tester.ts [--sezony=3] [--region=0] [--pokaz="Imię Nazwisko"] [--lista] [--fuzz=2000]
+//   npx tsx scripts/kariery/tester.ts [--sezony=3] [--region=0] [--wszystkie-regiony] [--pokaz="Imię Nazwisko"] [--lista] [--fuzz=2000]
+//   --wszystkie-regiony: świat startowy każdej z regionalnych ścieżek (różne niższe ligi z generowanymi zawodnikami)
 // 1) świat startowy: KAŻDY zawodnik (Ekstraklasa → klasa B, juniorzy, wolni) — reguły R1–R8 (generatorKarier/sciezka.ts),
 //    kadry (bez duplikatów, mecze ≥ gole, A = kadraStat), sumy w profilu = sumyKariery (bieżący sezon doliczony raz);
 // 2) pokrycie prawdziwymi danymi: zawodowcy (poziom 1–3) per liga — pełne / niepełne / bez liczb / bez danych, każdy brak
@@ -146,6 +147,11 @@ function migracja(s: StanGry) {
 }
 
 // ——— przebieg ———
+if (arg.includes("--wszystkie-regiony")) {
+  let suma = 0;
+  for (const sc of SCIEZKI) { const sw = nowaGra("Tester", sc); suma += Object.keys(sw.zawodnicy).length; sprawdzSwiat(sw, sc.nazwa); }
+  console.log(`\nWszystkie regiony (${SCIEZKI.length}): ${suma} zawodników sprawdzonych; ${bledy ? `BŁĘDY: ${bledy}` : "0 naruszeń"}`);
+}
 const sc = SCIEZKI[REGION % SCIEZKI.length];
 console.log(`Region: ${sc.nazwa}`);
 let t = Date.now();

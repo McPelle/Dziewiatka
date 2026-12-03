@@ -31,6 +31,16 @@ function napisNa(g: CanvasRenderingContext2D, t: string, x: number, y: number, w
   g.fillStyle = kol; g.fillText(t, px, py); g.restore();
 }
 
+/** Tabliczka pod numerem na koszulce wzorzystej (pasy, szachownica…): jednolite pole w kolorze bazy, jak na prawdziwych
+ *  strojach w pasy — przepisy rozgrywek wymagają numeru wyraźnie kontrastującego z koszulką. */
+function tabliczkaNa(g: CanvasRenderingContext2D, cyfr: number, x: number, y: number, wys: number, panel: { x0: number; y1: number; s: number }, oy: number, kol: string) {
+  const px = ((x - panel.x0) / panel.s) * R, py = oy + ((panel.y1 - y) / panel.s) * R, H = (wys / panel.s) * R;
+  const w = H * (0.5 + 0.68 * cyfr), h = H * 1.18, rr = H * 0.16, x0 = px - w / 2, y0 = py - h / 2;
+  g.save(); g.fillStyle = kol; g.beginPath();
+  g.moveTo(x0 + rr, y0); g.lineTo(x0 + w - rr, y0); g.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + rr); g.lineTo(x0 + w, y0 + h - rr); g.quadraticCurveTo(x0 + w, y0 + h, x0 + w - rr, y0 + h);
+  g.lineTo(x0 + rr, y0 + h); g.quadraticCurveTo(x0, y0 + h, x0, y0 + h - rr); g.lineTo(x0, y0 + rr); g.quadraticCurveTo(x0, y0, x0 + rr, y0); g.closePath(); g.fill(); g.restore();
+}
+
 interface Komplet { k: Kit; baza: string; dodatek: string; spodenki: string; getry: string; plotno: HTMLCanvasElement; wzorzysty: boolean }
 async function komplet(we: WejscieZdjecia3D, br: boolean, kap: boolean): Promise<Komplet> {
   const k = br ? we.bramkarz : we.pole;
@@ -45,8 +55,9 @@ function projektZawodnika(km: Komplet, numer: number): ProjektTekstura {
   const c = document.createElement("canvas"); c.width = c.height = 2 * R;
   const g = c.getContext("2d")!; g.drawImage(km.plotno, 0, 0);
   if (numer > 0) {
-    const kol = kolorNapisow({ baza: km.baza }), obw = km.wzorzysty ? (jasnosc(kol) > 0.5 ? "#151515" : "#ffffff") : null;
-    napisNa(g, String(numer), 0, 1.205, 0.095, panelK, 0, kol, obw);
+    const kol = kolorNapisow({ baza: km.baza });
+    if (km.wzorzysty) tabliczkaNa(g, String(numer).length, 0, 1.205, 0.095, panelK, 0, km.baza); // numer na jednolitym polu, nie na pasach
+    napisNa(g, String(numer), 0, 1.205, 0.095, panelK, 0, kol, null);
     napisNa(g, String(numer), -0.1, 0.86, 0.1, panelS, R, kolorNapisow({ baza: km.spodenki }), null);
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -98,10 +109,15 @@ function teksturaMurawy(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
+/** Render progresywny: chce() — czy ktoś czeka (okno otwarte), daj(uri) — obraz w niskiej rozdzielczości przed pełnym. */
+export interface PodgladZdjecia { chce: () => boolean; daj: (uri: string) => void }
+
+// sztab: buty treningowe / halówki w neutralnych kolorach (czarne, grafitowe, białe, granatowe) — nie korki meczowe
+const BUTY_SZTABU = ["#16181c", "#16181c", "#3a3d44", "#e9e9e6", "#1d2638"];
 const RAKIWICE = ["#f2f2f2", "#c6ff00", "#ff4fa0", "#111111", "#ff7a00"];
 
 /** Renderuje zdjęcie drużyny. null — brak WebGL / modelu. */
-export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdjecia3D | null> {
+export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZdjecia): Promise<WynikZdjecia3D | null> {
   const czasy: Record<string, number> = {}; let t = teraz(); const odc = (n: string) => { const x = teraz(); czasy[n] = Math.round(x - t); t = x; };
   const [ok, herb] = await Promise.all([ladujModele(), obraz(we.herb)]);
   if (!ok) return null;
@@ -149,7 +165,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
           projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiczki: br ? RAKIWICE[h % RAKIWICE.length] : undefined });
       } else {
         const s = m.p, ub = strojSztabu(s.funkcja, we);
-        p = stworzPostac({ ...ub, dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
+        p = stworzPostac({ ...ub, buty: BUTY_SZTABU[hasz(s.klucz + "|buty") % BUTY_SZTABU.length], dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
           twarzOs: { dna: s.dna, seed: `${s.imie} ${s.nazwisko}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
       }
       const h = hasz(`${x}|${rzad}`) / 4294967296;
@@ -200,6 +216,18 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     try { if (renderer.compileAsync) await renderer.compileAsync(scena, cam); else renderer.compile(scena, cam); } catch { /* skompiluje się przy renderze */ }
     odc("shadery");
     await klatka(); // mimika (uśmiech) dochodzi w czasie — co najmniej jedna klatka od stworzenia ostatniej postaci
+    // render progresywny: gdy ktoś czeka na zdjęcie (okno otwarte), najpierw szybka klatka w niskiej rozdzielczości
+    // (ta sama scena i skompilowane shadery — koszt to tylko piksele), potem pełna
+    if (podglad?.chce()) {
+      const sk = 0.4, ws = Math.max(64, Math.round(we.szer * sk)), hs = Math.max(32, Math.round(we.wys * sk));
+      renderer.setSize(ws, hs, false); renderer.render(scena, cam);
+      const cp = document.createElement("canvas"); cp.width = ws; cp.height = hs; cp.getContext("2d")!.drawImage(renderer.domElement, 0, 0);
+      const bp = await new Promise<Blob | null>((ok) => { try { cp.toBlob((b) => ok(b), "image/jpeg", 0.75); } catch { ok(null); } });
+      if (bp) podglad.daj(URL.createObjectURL(bp));
+      odc("podglad");
+      await klatka(); // przeglądarka pokazuje podgląd, zanim zajmiemy ją pełną klatką
+      renderer.setSize(we.szer, we.wys, false);
+    }
     renderer.render(scena, cam);
     odc("render");
     // JPEG: kodowanie kilka razy szybsze od WebP (Safari i tak nie koduje WebP), zdjęcie bez przezroczystości

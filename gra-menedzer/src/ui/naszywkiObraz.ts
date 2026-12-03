@@ -12,7 +12,6 @@ import { uriZasobu } from "./uriZasobu";
 import { uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 
-const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 /** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji, plakietka ligi) — oryginalne odznaki z generatora odznakaRekawa. */
 export function uriNaszywkiTekstowej(tekst: string, tlo: string, kolor: string): { uri: string; prop: number } {
   return uriOdznakiTekstowej(tekst, tlo, kolor);

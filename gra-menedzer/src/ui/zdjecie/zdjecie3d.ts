@@ -10,6 +10,8 @@ const zaladuj = () => (modul ??= import("./scena3d").catch((e) => { modul = null
 
 const pamiec = new Map<string, string>(); // klucz → URL obrazu (blob:)
 const wToku = new Map<string, Promise<string | null>>();
+const podglady = new Map<string, string>(); // klucz → podgląd w niskiej rozdzielczości (tylko na czas renderu)
+const sluchacze = new Map<string, Set<(uri: string) => void>>();
 const PAMIEC_MAX = 12, IDB_MAX = 40;
 /** Ostatnie czasy etapów (do pomiarów: scripts/zdjecie-druzyny). */
 export const ostatnieCzasy: { wartosc: Record<string, number> | null } = { wartosc: null };
@@ -59,7 +61,10 @@ export function zdjecie3D(we: WejscieZdjecia3D): Promise<string | null> {
     const zap = await idbCzytaj(k);
     if (zap) { const u = URL.createObjectURL(zap); zapamietaj(k, u); return u; }
     const sc = await zaladuj();
-    const wynik = await sc.renderujZdjecie3D(we);
+    const wynik = await sc.renderujZdjecie3D(we, {
+      chce: () => (sluchacze.get(k)?.size ?? 0) > 0,
+      daj: (u) => { podglady.set(k, u); sluchacze.get(k)?.forEach((f) => f(u)); },
+    }).finally(() => { const u = podglady.get(k); podglady.delete(k); if (u) setTimeout(() => { try { URL.revokeObjectURL(u); } catch { /* */ } }, 5000); });
     if (!wynik) return null;
     ostatnieCzasy.wartosc = wynik.czasy;
     zapamietaj(k, wynik.uri);
@@ -68,6 +73,15 @@ export function zdjecie3D(we: WejscieZdjecia3D): Promise<string | null> {
   })().catch(() => null).finally(() => wToku.delete(k));
   wToku.set(k, pr);
   return pr;
+}
+
+/** Podgląd w niskiej rozdzielczości (render progresywny), gdy okno czeka na zdjęcie. Zwraca funkcję odpinającą. */
+export function sluchajPodgladu(we: WejscieZdjecia3D, f: (uri: string) => void): () => void {
+  const k = kluczZdjecia3D(we);
+  let zb = sluchacze.get(k); if (!zb) sluchacze.set(k, (zb = new Set()));
+  zb.add(f);
+  const jest = podglady.get(k); if (jest) f(jest);
+  return () => { const z = sluchacze.get(k); if (!z) return; z.delete(f); if (!z.size) sluchacze.delete(k); };
 }
 
 /** Wstępne ładowanie (ekran klubu): kod sceny i modele postaci — w tle, po chwili bezczynności. Opcjonalnie od razu render zdjęcia. */

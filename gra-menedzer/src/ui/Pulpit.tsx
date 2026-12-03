@@ -20,7 +20,8 @@ import { FinalUefaPoSezonie } from "./FinalUefaPoSezonie"; // finały LM/LE/LK p
 import { barazDoRozegrania, symulujBarazGracza, zapiszBaraz, kalMojejLigi } from "../engine/sezon";
 import { nowiWKlubie, Prezentacja } from "./Prezentacja";
 import { prognozaMeczu } from "../engine/pogoda";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { PustyStan } from "./komponenty";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { sezonTxt, zl } from "./format";
@@ -49,6 +50,7 @@ const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Aler
 
 export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => void; pokazMecz: () => void }) {
   const [feta, setFeta] = useState<string | null>(null);
+  useEffect(() => przygotujZdjecieDruzyny(s, 7000), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D przygotowane w bezczynności po starcie (zimne otwarcie bez czekania)
   const [fetaTrofea, setFetaTrofea] = useState<WpisTrofeum[]>([]);
   const [magazyn, setMagazyn] = useState(false);
   const [wszystkieWiad, setWszystkieWiad] = useState(false);

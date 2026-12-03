@@ -7,7 +7,7 @@ import { dniOdDo, dniOkna, okna, plus, zIso } from "./kalendarz";
 import { kodKraju, krajeKonf, PO_KODZIE, type Konf } from "./kraje";
 import { mecz, pkt, type Ctx } from "./kontekst";
 import { dalejKO, dwumecz, grupaPolskiPZPN, LITERY, lustroGrupy, nowaEdycja, poGrupachTurnieju, terminarzGrupy, utworzTurniej, zwyciezcaDwumeczu, type DefTurnieju } from "./formaty";
-import { MECZE_REALNE_2026, PUCHAR_AZJI_2027 } from "./dane/realne";
+import { FINALY_CNL_BC, GRUPY_REALNE, MECZE_REALNE_2026, PARY_ELIM_ZP_2027, PUCHAR_AZJI_2027, TERMINARZ_REALNY } from "./dane/realne";
 import { grupa12, grupa6, grupa8 } from "./rozplan";
 import { koszyki, losujGrupy, rankingMiejsca, tabela, zwyciezca, type Rng } from "./silnik";
 import { zrodlo } from "./zrodla";
@@ -744,8 +744,12 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
   add(turniejWpis(T({ id: "pa2027", def: "turniej", nazwa: "Puchar Azji 2027 (Arabia Saudyjska)", skrot: "Puchar Azji", konf: "AFC", rok: 2027, start: "2027-12-23", grup: 6, trzecie: 4, ko: [["1/8 finału", 14], ["ćwierćfinał", 19], ["półfinał", 23], ["finał", 29]], gosp: ["KSA"],
     grupyStale: PUCHAR_AZJI_2027, zasady: ["24 drużyny, 6 grup po 4; dwie pierwsze + 4 najlepsze trzecie → 1/8 finału.", "Turniej przełożony z 7.01–5.02.2027 na 23.12.2027–21.01.2028 (decyzja AFC).", "Grupy z losowania (rzeczywiste).", "Waga FIFA: I = 35 (do ćwierćfinału), 40 (od ćwierćfinału)."], zrodla: zrodla("pa2027") }), "2026-07-01", () => Object.values(PUCHAR_AZJI_2027).flat()));
   add(turniejWpis(T({ id: "pna2027", nazwa: "Puchar Narodów Afryki 2027 (Kenia, Tanzania, Uganda)", skrot: "PNA", konf: "CAF", rok: 2027, start: "2027-06-19", grup: 6, trzecie: 4, ko: [["1/8 finału", 13], ["ćwierćfinał", 18], ["półfinał", 22], ["finał", 28]], mecz3: 27, gosp: ["KEN", "TAN", "UGA"],
-    zasady: ["24 drużyny, 6 grup po 4; dwie pierwsze + 4 najlepsze trzecie → 1/8 finału; mecz o 3. miejsce.", "Eliminacje 2026–27 rozgrywane w tle (w grze awans wg siły z czynnikiem losowym; gospodarze z urzędu).", "Waga FIFA: I = 35 / 40."], zrodla: zrodla("pna2027", "pnaEl2027") }),
-    "2027-04-01", (c, r) => ["KEN", "TAN", "UGA", ...wgSily(c, "CAF", 21, r, ["KEN", "TAN", "UGA"], 90)]));
+    zasady: ["24 drużyny, 6 grup po 4; dwie pierwsze + 4 najlepsze trzecie → 1/8 finału; mecz o 3. miejsce.", "Uczestnicy z eliminacji 2026–27 (12 grup po 4); gospodarze z urzędu.", "Waga FIFA: I = 35 / 40."], zrodla: zrodla("pna2027", "pnaEl2027") }),
+    "2027-04-01", (c, r) => zElim(c, "elpna2027", "CAF", 21, r, GOSP_PNA27)));
+  add({ id: "elpna2027", data: "2026-07-01", utworz: () => utworzElPna2027(), dalej: dalejElPna2027 });
+  add({ id: "cnlb2027", data: "2026-07-01", utworz: () => utworzCnlBC("B"), dalej: dalejCnlBC });
+  add({ id: "cnlc2027", data: "2026-07-01", utworz: () => utworzCnlBC("C"), dalej: dalejCnlBC });
+  add({ id: "elgc2027", data: "2026-12-01", utworz: (c) => utworzElGc2027(c), dalej: (_c, e) => { e.awans = e.inne!.klucze.map((k) => zwycDw(e, k)!).filter(Boolean); koniec(e); } });
   add({ id: "gc2027", data: "2027-04-05", utworz: (c) => utworzGoldCup(c, 2027, "2027-06-17"), dalej: dalejGoldCup });
   add(turniejWpis(T({ id: "meu21-2027", nazwa: "ME U-21 2027 (Albania i Serbia)", skrot: "ME U-21", kat: "U21", rok: 2027, start: "2027-06-16", grup: 4, ko: KO16, mecz3: undefined, gosp: ["ALB", "SRB"], lustro: "meu21-2027", I: [0, 0],
     grupyStale: Object.fromEntries(ME_U21_2027_GRUPY.map(([n, d]) => [n, d.map(K)])), zasady: ["16 drużyn, 4 grupy po 4 (rzeczywiste losowanie 26.11.2026); dwie pierwsze → ćwierćfinały.", "Turniej wyłania 3 drużyny UEFA na igrzyska olimpijskie 2028."], zrodla: zrodla("meU21", "io2028") }), "2026-12-01", () => []));
@@ -862,6 +866,85 @@ function utworzCnl2027(c: Ctx): Edycja {
   if (zw.length === 4) { mecz(e, { d: "2027-03-25", a: zw[0], b: zw[3], f: "półfinał", ko: 1, n: 1 }); mecz(e, { d: "2027-03-25", a: zw[1], b: zw[2], f: "półfinał", ko: 1, n: 1 }); e.etap = "ko0"; }
   e.awans = zw; return e;
 }
+/** Zwycięzca dwumeczu z regułą bramek na wyjeździe (LN CONCACAF, eliminacje Złotego Pucharu), potem karne. */
+function zwycDw(e: Edycja, klucz: string): string | undefined {
+  const [m1, m2] = e.mecze.filter((m) => m.dw === klucz).sort((a, b) => a.d.localeCompare(b.d)); if (m1?.ga == null || m2?.ga == null) return undefined;
+  const a = m1.ga + m2.gb!, b = m1.gb! + m2.ga; if (a !== b) return a > b ? m1.a : m1.b;
+  if (m2.gb !== m1.gb) return m2.gb! > m1.gb! ? m1.a : m1.b; // gole na wyjeździe: m1.a strzelał na wyjeździe w rewanżu
+  return zwyciezca(m2, m1) ?? m1.b;
+}
+/** Rzeczywiste mecze z danych → edycja (dwumecze: klucz wg pary, rewanż oznaczony `ko`). */
+function realneDoEdycji(e: Edycja, roz: string, f: (m: (typeof MECZE_REALNE_2026)[number]) => string, dw?: string) {
+  const pary: Record<string, string> = {};
+  for (const m of MECZE_REALNE_2026.filter((x) => x[5] === roz).sort((a, b) => a[0].localeCompare(b[0]))) {
+    const x = mecz(e, { d: m[0], a: m[1], b: m[2], ga: m[3], gb: m[4], f: f(m), real: 1, st: m[7] || undefined, w: m[8] || undefined, k: m[9] ?? undefined });
+    if (dw) { const k = [m[1], m[2]].sort().join("-"); if (pary[k]) x.ko = 1; else pary[k] = `${dw}${Object.keys(pary).length + 1}`; x.dw = pary[k]; }
+  }
+  return Object.values(pary);
+}
+
+// ════════ CAF: eliminacje PNA 2027 — rzeczywista runda wstępna, losowanie grup (19.05.2026, Kair) i wyniki do listopada 2026 ════════
+const GOSP_PNA27 = ["KEN", "TAN", "UGA"];
+function utworzElPna2027(): Edycja {
+  const e = nowaEdycja({ id: "elpna2027", def: "elim", nazwa: "Eliminacje PNA 2027", skrot: "el. PNA 2027", kat: "A", konf: "CAF", rok: 2027, I: [25, 25],
+    zasady: ["Runda wstępna (25–31.03.2026): drużyny z miejsc 43.–54. w sześciu dwumeczach; zwycięzcy dołączyli do 42 drużyn z wolnym losem.",
+      "Faza grupowa: 48 drużyn, 12 grup po 4 (losowanie 19.05.2026 w Kairze, cztery koszyki wg rankingu FIFA z kwietnia 2026); mecz i rewanż — wrzesień–październik i listopad 2026 oraz marzec 2027.",
+      "Awans: dwie pierwsze drużyny każdej grupy. W grupach współgospodarzy (Kenia, Tanzania, Uganda — awans z urzędu) awansuje gospodarz i najlepsza z pozostałych drużyn.",
+      "Kolejność w grupie: punkty, potem mecze bezpośrednie (punkty, bilans, gole), następnie bilans i gole we wszystkich meczach.",
+      "Wyniki do listopada 2026 — rzeczywiste; 5. i 6. kolejka według ogłoszonego terminarza.", "Waga w rankingu FIFA: I = 25."],
+    zrodla: zrodla("pnaEl2027", "pnaEl2027Grupy") });
+  const gr = GRUPY_REALNE["PNA-el"] ?? {};
+  realneDoEdycji(e, "PNA-el-W", () => "runda wstępna", "W");
+  for (const n of Object.keys(gr).sort()) {
+    e.grupy.push({ n, d: gr[n], f: "Grupa" });
+    const real = MECZE_REALNE_2026.filter((m) => m[5] === `PNA-el-${n}`).sort((a, b) => a[0].localeCompare(b[0]));
+    real.forEach((m, i) => mecz(e, { d: m[0], a: m[1], b: m[2], ga: m[3], gb: m[4], f: `Grupa ${n} — ${Math.floor(i / 2) + 1}. kolejka`, real: 1, st: m[7] || undefined, w: m[8] || undefined }));
+    TERMINARZ_REALNY.filter((m) => m[3] === `PNA-el-${n}`).sort((a, b) => a[0].localeCompare(b[0])).forEach((m, i) => mecz(e, { d: m[0], a: m[1], b: m[2], f: `Grupa ${n} — ${Math.floor((real.length + i) / 2) + 1}. kolejka`, st: m[4] && m[4] !== "TBD" ? m[4] : undefined }));
+    // brakujące mecze dwurundowego terminarza (gdyby terminarz był niepełny) — w marcowym oknie
+    for (const a of gr[n]) for (const b of gr[n]) if (a !== b && !e.mecze.some((m) => m.a === a && m.b === b && m.f.startsWith("Grupa"))) mecz(e, { d: "2027-03-28", a, b, f: `Grupa ${n} — 6. kolejka` });
+  }
+  return e;
+}
+function dalejElPna2027(_c: Ctx, e: Edycja) {
+  const aw: string[] = [];
+  for (const g of e.grupy) { const t = tabela(g, e.mecze).map((x) => x.d); const h = t.find((x) => GOSP_PNA27.includes(x)); aw.push(...(h ? [h, t.find((x) => x !== h)!] : t.slice(0, 2))); }
+  e.awans = aw; koniec(e);
+}
+
+// ════════ CONCACAF: ligi B i C Ligi Narodów 2026/27 (rzeczywiste grupy i wyniki, Play-in, turnieje finałowe) ════════
+function utworzCnlBC(lit: "B" | "C"): Edycja {
+  const e = nowaEdycja({ id: `cnl${lit.toLowerCase()}2027`, def: "cnl-bc", nazwa: `Liga Narodów CONCACAF 2026/27 — liga ${lit}`, skrot: `LN CONCACAF ${lit}`, kat: "A", konf: "CONCACAF", rok: 2027, I: [15, 25],
+    zasady: lit === "B"
+      ? ["16 drużyn w 4 grupach po 4, mecz i rewanż w centralnych lokalizacjach (wrzesień–listopad 2026).", "Zwycięzcy grup: awans do ligi A 2028/29, Złoty Puchar 2027 i turniej finałowy ligi B (półfinały, mecz o 3. miejsce, finał — marzec 2027).",
+        "Dwie najlepsze drużyny z drugich miejsc → eliminacje Złotego Pucharu; czwarte miejsca — spadek do ligi C.", "Wyniki fazy grupowej — rzeczywiste."]
+      : ["9 drużyn w 3 grupach po 3, mecz i rewanż (wrzesień–październik 2026).", "Zwycięzcy grup i najlepsza drużyna z drugich miejsc: awans do ligi B 2028/29, Play-in z drużynami z 5. i 6. miejsc ligi A (listopad 2026) i turniej finałowy ligi C (czerwiec 2027).",
+        "Play-in: dwumecze, zwycięzcy → eliminacje Złotego Pucharu 2027; obowiązuje reguła bramek na wyjeździe.", "Turniej finałowy przeniesiony z marca na czerwiec, bo Aruba awansowała do marcowych eliminacji Złotego Pucharu.", "Wyniki fazy grupowej i Play-in — rzeczywiste."],
+    zrodla: zrodla("cnl", lit === "B" ? "cnlB" : "cnlC", ...(lit === "C" ? ["cnlPlayIn"] : [])) });
+  const gr = GRUPY_REALNE[`CNL-${lit}`] ?? {};
+  for (const n of Object.keys(gr).sort()) e.grupy.push({ n, d: gr[n], f: `Liga ${lit}, grupa` });
+  realneDoEdycji(e, `CNL-${lit}`, (m) => `Liga ${lit}, ${m[6].replace("Group", "grupa")}`);
+  if (lit === "C") realneDoEdycji(e, "CNL-PI", () => "Play-in", "PI");
+  for (const [d, a, b] of FINALY_CNL_BC[lit] ?? []) mecz(e, { d, a, b, f: "półfinał", ko: 1, n: 1 });
+  const fin = FINALY_CNL_BC[lit]?.[0]?.[0];
+  e.par = { ko: fin ? [["półfinał", fin], ["mecz o 3. miejsce", plus(fin, 3)], ["finał", plus(fin, 3)]] : [], neutral: true };
+  e.awans = e.grupy.map((g) => tabela(g, e.mecze)[0]?.d).filter((x): x is string => !!x);
+  e.inne = { drugie: rankingMiejsca(e.grupy, e.mecze, 2).map((x) => x.d) };
+  if (lit === "C") e.inne.playIn = (e.mecze.filter((m) => m.f === "Play-in" && m.ko).map((m) => zwycDw(e, m.dw!)).filter(Boolean) as string[]);
+  e.etap = "ko0"; return e;
+}
+function dalejCnlBC(c: Ctx, e: Edycja) { if (!e.mecze.some((m) => m.f === "półfinał")) { koniec(e); return; } dalejKO(c, e); }
+
+/** Eliminacje Złotego Pucharu 2027 („Prelims”): 7 rzeczywistych par, dwumecze w marcu 2027 (rewanż u wyżej notowanego), reguła bramek na wyjeździe. */
+function utworzElGc2027(c: Ctx): Edycja {
+  const e = nowaEdycja({ id: "elgc2027", def: "elim-zp", nazwa: "Eliminacje Złotego Pucharu 2027", skrot: "el. Złotego Pucharu", kat: "A", konf: "CONCACAF", rok: 2027, I: [25, 25],
+    zasady: ["14 drużyn z Ligi Narodów 2026/27 (przegrani ćwierćfinałów i 3.–4. miejsca grup ligi A, dwie najlepsze drugie drużyny ligi B, zwycięzcy Play-in) w 7 dwumeczach.",
+      "Rewanż u wyżej notowanej drużyny; przy remisie w dwumeczu decydują gole na wyjeździe, potem dogrywka (bez tej reguły) i rzuty karne.", "Zwycięzcy → Złoty Puchar 2027.", "Pary — rzeczywiste."],
+    zrodla: zrodla("goldCupEl2027") });
+  const o = okna(2027).find((x) => x.od.startsWith("2027-03")); const [d1, d2] = o ? dniOkna(o, "inne") : ["2027-03-25", "2027-03-30"];
+  const klucze: string[] = [];
+  PARY_ELIM_ZP_2027.forEach(([a, b], i) => { const k = `ZP${i + 1}`; klucze.push(k); dwumecz(e, a, b, d1, d2, "eliminacje", k); });
+  e.inne = { klucze }; void c; return e;
+}
 function najlepsiGoldCup(c: Ctx, id: string, n: number): string[] {
   const e = c.sw.edycje[id]; if (!e) return wgSily(c, "CONCACAF", n, c.los(`gc|${id}`), ["USA"], 50);
   const kol = [e.mistrz, e.finalista, ...e.mecze.filter((m) => m.f === "półfinał").flatMap((m) => [m.a, m.b]), ...e.mecze.filter((m) => m.f === "ćwierćfinał").flatMap((m) => [m.a, m.b])].filter((x): x is string => !!x);
@@ -869,10 +952,12 @@ function najlepsiGoldCup(c: Ctx, id: string, n: number): string[] {
 }
 function utworzGoldCup(c: Ctx, rok: number, start: string): Edycja {
   const r = c.los(`gc${rok}`); const cnl = c.sw.edycje[`cnl${rok}`];
-  const ucz = [...(cnl?.awans ?? []), ...wgSily(c, "CONCACAF", 16, r, cnl?.awans ?? [], 60)].filter((x, i, t) => t.indexOf(x) === i).slice(0, 16).sort((a, b) => pkt(c, b) - pkt(c, a));
+  // 2027: zwycięzcy ćwierćfinałów ligi A, zwycięzcy grup ligi B, zwycięzcy eliminacji i zaproszona Arabia Saudyjska (rzeczywista kwalifikacja)
+  const real27 = rok === 2027 ? [...(cnl?.awans ?? []), ...(c.sw.edycje.cnlb2027?.awans ?? []), ...(c.sw.edycje.elgc2027?.awans ?? []), "KSA"] : [];
+  const ucz = [...real27, ...(cnl?.awans ?? []), ...wgSily(c, "CONCACAF", 16, r, [...real27, ...(cnl?.awans ?? [])], 60)].filter((x, i, t) => t.indexOf(x) === i).slice(0, 16).sort((a, b) => pkt(c, b) - pkt(c, a));
   const e = nowaEdycja({ id: `gc${rok}`, def: "goldcup", nazwa: `Złoty Puchar CONCACAF ${rok}`, skrot: "Złoty Puchar", kat: "A", konf: "CONCACAF", rok, I: [35, 40], orient: rok > 2027,
     zasady: ["Od 2027: dwie grupy po 8 drużyn w czterech „pasmach” (po dwie z każdego koszyka); każdy gra jeden mecz z rywalem z każdego pasma (4 mecze).", "Cztery pierwsze drużyny grup → ćwierćfinały, półfinały, finał.",
-      rok === 2027 ? "Kwalifikacja: Liga Narodów CONCACAF 2026/27 (półfinaliści finałów, zwycięzcy grup ligi B) i eliminacje — w grze uzupełnienie wg siły. Sześć najlepszych drużyn zagra w Copa América 2028." : "Format jak 2027 (orientacyjnie).", "Waga FIFA: I = 35 / 40."],
+      rok === 2027 ? "Kwalifikacja: Liga Narodów CONCACAF 2026/27 (zwycięzcy ćwierćfinałów ligi A, zwycięzcy grup ligi B), 7 zwycięzców eliminacji (marzec 2027) i zaproszona Arabia Saudyjska. Sześć najlepszych drużyn CONCACAF zagra w Copa América 2028." : "Format jak 2027 (orientacyjnie).", "Waga FIFA: I = 35 / 40."],
     zrodla: zrodla("goldCup2027", "cnl") });
   e.gosp = ["USA"]; e.par = { ko: [["ćwierćfinał", plus(start, 15)], ["półfinał", plus(start, 19)], ["finał", plus(start, 24)]], neutral: true, start };
   const pasma = koszyki(ucz, 4); const g: string[][] = [[], []];

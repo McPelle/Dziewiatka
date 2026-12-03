@@ -16,7 +16,7 @@ import { M } from "./motyw";
 import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
 import { webglDostepny } from "./leniwe/twarz3d";
 import { proporcjaZdjecia, wejscieZdjecia3D } from "./zdjecie/opis";
-import { przygotujZdjecie3D, zdjecie3D, zdjecie3DZPamieci } from "./zdjecie/zdjecie3d";
+import { przygotujZdjecie3D, sluchajPodgladu, zdjecie3D, zdjecie3DZPamieci } from "./zdjecie/zdjecie3d";
 import type { WejscieZdjecia3D } from "./zdjecie/typy";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -90,13 +90,13 @@ function wejscie(s: StanGry, zdjecie: Zdjecie, W: number): WejscieZdjecia3D | nu
   try { return wejscieZdjecia3D(s, zdjecie, rzedyZdjecia(zdjecie), Math.min(1500, Math.round(W * gestosc()))); } catch { return null; }
 }
 /** Ekran klubu: kod sceny i modele postaci wczytane w tle, a zdjęcie, które galeria pokaże jako pierwsze, wyrenderowane zawczasu. */
-export function przygotujZdjecieDruzyny(s: StanGry): () => void {
+export function przygotujZdjecieDruzyny(s: StanGry, opoznienie?: number): () => void {
   if (!z3d()) return () => undefined;
   return przygotujZdjecie3D(() => {
     const lista = zdjeciaDruzyny(s).filter((z) => z.klubId === s.mojKlub);
     const z = lista[lista.length - 1] ?? (!s.zwolniony ? kadrZdjecia(s) : null);
     return z ? wejscie(s, z, Math.max(280, Math.min(Dimensions.get("window").width - 36, 760))) : null;
-  });
+  }, opoznienie);
 }
 
 /** Szkic od razu (zanim obraz 3D będzie gotowy): sylwetki w barwach stroju w trzech rzędach — tani, bez portretów i renderów. */
@@ -137,27 +137,29 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
   const klucz = we ? `${we.szer}x${we.wys}|${zdjecie.sezon}|${zdjecie.klubId}|${zdjecie.zawodnicy.length}` : "";
   const [obraz, setObraz] = useState<string | null>(() => (we ? zdjecie3DZPamieci(we) : null));
   const [porazka, setPorazka] = useState(false);
+  const [podglad, setPodglad] = useState<string | null>(null); // render progresywny: najpierw niska rozdzielczość
   useEffect(() => {
     if (!we) return;
-    const z = zdjecie3DZPamieci(we); setObraz(z); setPorazka(false);
+    const z = zdjecie3DZPamieci(we); setObraz(z); setPorazka(false); setPodglad(null);
     if (z) return;
     let zyje = true;
-    zdjecie3D(we).then((u) => { if (!zyje) return; if (u) setObraz(u); else setPorazka(true); }).catch(() => zyje && setPorazka(true));
-    return () => { zyje = false; };
+    const odepnij = sluchajPodgladu(we, (u) => { if (zyje) setPodglad(u); });
+    zdjecie3D(we).then((u) => { if (!zyje) return; if (u) setObraz(u); else setPorazka(true); }).catch(() => zyje && setPorazka(true)).finally(odepnij);
+    return () => { zyje = false; odepnij(); };
   }, [we, klucz]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!we || porazka) return <ZdjecieDruzyny2D s={s} zdjecie={zdjecie} szerokosc={szerokosc} />; // bez WebGL — zapas 2D
   const H = Math.round(W * proporcjaZdjecia(we.tyl.length, we.srodek.length, we.przod.length));
   const ramka = { width: W, height: H, borderRadius: 6, overflow: "hidden" as const, backgroundColor: "#0b1a10", borderWidth: 3, borderColor: "#f4efe3" };
   return (
-    <View style={ramka} {...({ dataSet: { zdjecie3d: obraz ? "gotowe" : "szkic" } } as object)}>
-      {obraz
-        ? <Image source={{ uri: obraz }} style={{ width: W - 6, height: H - 6 }} resizeMode="cover" accessibilityLabel={`Zdjęcie drużyny ${zdjecie.klubNazwa}, sezon ${sezTxt(zdjecie.sezon)}`} />
+    <View style={ramka} {...({ dataSet: { zdjecie3d: obraz ? "gotowe" : podglad ? "podglad" : "szkic" } } as object)}>
+      {obraz || podglad
+        ? <Image source={{ uri: (obraz ?? podglad)! }} style={{ width: W - 6, height: H - 6 }} resizeMode="cover" accessibilityLabel={`Zdjęcie drużyny ${zdjecie.klubNazwa}, sezon ${sezTxt(zdjecie.sezon)}`} />
         : (
           <View style={web({ filter: "blur(2px)" })}>
             <SzkicZdjecia we={we} W={W - 6} H={H - 6} />
           </View>
         )}
-      {!obraz && <Text style={{ position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", color: "#fff", fontWeight: "800", fontSize: 12, fontFamily: CZCIONKA, textShadowColor: "#000", textShadowRadius: 4 }}>📸 Fotograf ustawia drużynę…</Text>}
+      {!obraz && !podglad && <Text style={{ position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", color: "#fff", fontWeight: "800", fontSize: 12, fontFamily: CZCIONKA, textShadowColor: "#000", textShadowRadius: 4 }}>📸 Fotograf ustawia drużynę…</Text>}
       <Text style={{ position: "absolute", right: 6, bottom: 4, color: "rgba(255,255,255,0.75)", fontSize: Math.max(7, W * 0.018), fontFamily: CZCIONKA, fontStyle: "italic" }}>Fot. klubowa · {sezTxt(zdjecie.sezon)}</Text>
     </View>
   );

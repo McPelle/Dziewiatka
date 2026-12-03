@@ -76,6 +76,15 @@ M += mecze("en_2026–27_CONCACAF_Nations_League_A.txt", "CNL-A")
 M += mecze("en_2027_Africa_Cup_of_Nations_qualification_preliminary_round.txt", "PNA-el-W")
 for g in "ABCDEFGHIJKL": M += mecze(f"en_2027_Africa_Cup_of_Nations_qualification_Group_{g}.txt", f"PNA-el-{g}")
 for lit in "BC": M += mecze(f"en_2026–27_CONCACAF_Nations_League_{lit}.txt", f"CNL-{lit}")
+M += mecze("en_2026–27_CONCACAF_Nations_League_Play-in.txt", "CNL-PI")
+# pary turniejów finałowych lig B i C (drabinka) i eliminacji Złotego Pucharu 2027 („Prelims”, marzec 2027)
+MIES = {m: i + 1 for i, m in enumerate("January February March April May June July August September October November December".split())}
+FIN_CNL = {}
+for lit in "BC":
+    for d, mi, y, a, b in re.findall(r"\|(\d+) (\w+) (\d{4}) – [^|]*\|\{\{fb\|([A-Z]{3})\}\}\|[^|]*\|\{\{fb\|([A-Z]{3})\}\}", czyt(f"en_2026–27_CONCACAF_Nations_League_{lit}.txt")):
+        FIN_CNL.setdefault(lit, []).append([f"{y}-{MIES[mi]:02d}-{int(d):02d}", a, b])
+GCQ = re.findall(r"\|\{\{fb-rt\|([A-Z]{3})\}\}\|–\|\{\{fb\|([A-Z]{3})\}\}", czyt("en_2027_CONCACAF_Gold_Cup_qualification.txt"))
+print("finały CNL B/C", FIN_CNL, "eliminacje ZP", GCQ)
 # składy grup z pełnego terminarza (także mecze jeszcze nierozegrane)
 GR = {}
 for m in M:
@@ -121,7 +130,7 @@ for en, m, _, p in re.findall(r'\{\s*"([^"]+)",\s*(\d+),\s*(-?\d+),\s*([\d.]+)\s
 updw = re.search(r"data.updated\s*=\s*\{\s*day = (\d+),\s*month = '(\w+)',\s*year =\s*(\d+)", tw)
 print("kobiety", len(KOB), updw.groups() if updw else None)
 ZRODLA = {"rankingKobiet": url("en_Module:SportsRankings_data_FIFA_Women's_World_Rankings.txt"), "ranking": "https://inside.fifa.com/fifa-rankings/world-ranking/men (kopia: " + url("en_Module:SportsRankings_data_FIFA_World_Rankings.txt") + ")",
-          "hymny": ZR_HYMN, "LN": [url(f"en_2026–27_UEFA_Nations_League_{l}.txt") for l in "ABCD"], "CNL": [url(f"en_2026–27_CONCACAF_Nations_League_{l}.txt") for l in "ABC"], "PNAel": [url(f"en_2027_Africa_Cup_of_Nations_qualification_Group_{g}.txt") for g in "ABCDEFGHIJKL"],
+          "hymny": ZR_HYMN, "LN": [url(f"en_2026–27_UEFA_Nations_League_{l}.txt") for l in "ABCD"], "CNL": [url(f"en_2026–27_CONCACAF_Nations_League_{l}.txt") for l in "ABC"], "CNLpi": url("en_2026–27_CONCACAF_Nations_League_Play-in.txt"), "ZPel": url("en_2027_CONCACAF_Gold_Cup_qualification.txt"), "PNAel": [url(f"en_2027_Africa_Cup_of_Nations_qualification_Group_{g}.txt") for g in "ABCDEFGHIJKL"],
           "PA2027": url("en_2027_AFC_Asian_Cup.txt"), "finalyMS": url("en_List_of_FIFA_World_Cup_finals.txt"), "finalyEURO": url("en_List_of_UEFA_European_Championship_finals.txt")}
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 ali = {pl: k for k, l in ALIASY.items() for pl in l}
@@ -141,6 +150,7 @@ with open(os.path.join(OUT, "realne.ts"), "w") as f:
     f.write(f"/** Puchar Azji 2027 (Arabia Saudyjska) — grupy z losowania */\nexport const PUCHAR_AZJI_2027: Record<string, string[]> = {J(PA)};\n")
     f.write(f"/** składy grup z losowań (eliminacje PNA 2027, ligi B/C LN CONCACAF 2026/27) */\nexport const GRUPY_REALNE: Record<string, Record<string, string[]>> = {J(GR)};\n")
     f.write(f"/** ogłoszony terminarz meczów jeszcze nierozegranych: [data, gospodarz, gość, rozgrywki, stadion] */\nexport const TERMINARZ_REALNY: [string, string, string, string, string][] = {J(TERM)};\n")
+    f.write(f"/** LN CONCACAF 2026/27: półfinały turniejów finałowych lig B i C [data, A, B] oraz pary eliminacji Złotego Pucharu 2027 (pierwszy mecz u pierwszej drużyny) */\nexport const FINALY_CNL_BC: Record<string, [string, string, string][]> = {J(FIN_CNL)};\nexport const PARY_ELIM_ZP_2027: [string, string][] = {J([list(x) for x in GCQ])};\n")
     f.write("/** finały: [rok, zwycięzca, finalista, wynik, po dogrywce, karne] */\n")
     f.write(f"export const FINALY_MS: [number, string, string, string, boolean, boolean][] = {J(FMS)};\nexport const FINALY_EURO: [number, string, string, string, boolean, boolean][] = {J(FEU)};\n")
     f.write(f"export const ZRODLA_DANYCH = {J(ZRODLA)};\n")
