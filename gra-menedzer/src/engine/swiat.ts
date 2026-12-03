@@ -1,7 +1,7 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { noweDna, zapewnijDna } from "./dna";
 import { OBIEKTY_OSM } from "../data/stadionyOsm";
-import { zasiejRejestr } from "./rejestrTransferow";
+import { ustawHakKariery, zasiejRejestr } from "./rejestrTransferow";
 import { KLUBY_PRAWDZIWE, LIGI_NAZWY, ROZMIAR_LIGI, WYMIANA_DOMYSLNA, type Sciezka } from "../data/kluby";
 import { RENOMA_BONUS, RENOMA_POZIOM } from "../data/renoma";
 import { rokZalozenia } from "../data/zalozenie";
@@ -486,6 +486,9 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   const klub = wg && wg.nazwa === klubNazwa ? wg : Object.values(s.kluby).find((k) => k.nazwa === klubNazwa && !k.pozaPiramida && !k.pozaLiga) ?? Object.values(s.kluby).find((k) => k.nazwa === klubNazwa);
   if (klub) nadajNumerNowemu(s, klub, z);
 }
+
+// każdy ruch zapisany w rejestrze transferów ma etap w ścieżce klubowej (gdy zawodnik jest już w klubie docelowym)
+ustawHakKariery((s, z, doK) => { if (z.klubId && s.kluby[z.klubId]?.nazwa === doK) przejscieDoKlubu(s, z, doK); });
 
 /** Numery preferowane wg pozycji (polska tradycja: 1 bramkarz, 2–5 obrońcy, 6/8/10 pomoc, 7/11 skrzydła, 9 napastnik). */
 const NUMERY_POZ: Record<string, number[]> = {

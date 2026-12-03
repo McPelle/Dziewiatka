@@ -50,7 +50,7 @@ nie jest liczone podwójnie. Brak liczb to „–” albo „N+”, a nie zero.
 - Otwarty jest tylko jeden etap: w obecnym klubie (albo wypożyczenie i otwarty właściciel).
 - Statystyki nie są ujemne, gole są proporcjonalne do meczów, czystych kont jest nie więcej niż meczów, a dorobek nie
   jest zdublowany.
-- Kariera seniorska zaczyna się najwcześniej w wieku 15 lat i nie sięga w przyszłość.
+- Kariera seniorska zaczyna się najwcześniej w wieku 14 lat (tylu najmłodszych gra przyjmuje do kadr) i nie sięga w przyszłość.
 
 `naprawKariere` doprowadza każdą karierę do zgodności. Używają jej dane prawdziwe, generator, stare zapisy (krok
 „spójność karier” przy wczytaniu) i ruchy w grze. Tester sprawdza:

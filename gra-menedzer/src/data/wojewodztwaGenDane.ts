@@ -3839,6 +3839,7 @@ export const POJEMNOSC_GEN: Record<string, number> = {
   "Kania Gostyń": 1500,
   "Kania II Gostyń": 1500,
   "Karamba Czerwonak": 250,
+  "Karpaty Krosno": 5531,
   "Kaskada Ostrów-Kamionka": 200,
   "Kasztelan Sierpc": 500,
   "Kasztelan Żarnów": 800,

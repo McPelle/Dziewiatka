@@ -88,7 +88,7 @@ export const SWK_A_3: KlubDane[] = [
   k("Baszta Rytwiany", "Rytwiany", "BR", "Boisko KS Baszta", "Staszowska 15, Rytwiany", "5260"),
   k("KSZO II Ostrowiec Świętokrzyski", "Ostrowiec Świętokrzyski", "KOŚ", "Miejski Stadion Sportowy KSZO", "Świętokrzyska 11, Ostrowiec Świętokrzyski", "5258"),
   k("UKS Baćkowice", "Baćkowice", "UB", "Boisko w Boćkowicach", "Baćkowice 100B", "5224"),
-  k("Czarni II Połaniec", "Połaniec", "CP", "Stadion Miejski", "Sportowa 1, Połaniec", "10025"),
+  k("Czarni II Połaniec", "Połaniec", "CP", "Stadion Miejski OSiR w Połańcu", "Sportowa 1, Połaniec", "10025"),
   k("Stal Kunów", "Kunów", "SK", "Stadion LKS Stal", "Partyzantów, Kunów", "5293"),
   k("GKS Wojciechowice", "Wojciechowice", "GW", "Boisko KS Ester", "Wojciechowice 29", "9640"),
   k("Piast Osiek", "Osiek", "PO", "Stadion Klubu MKS Piast Osiek", "Sportowa 1, Osiek", "5229"),

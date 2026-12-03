@@ -3698,7 +3698,7 @@
    "miasto": "Rzeszów",
    "lat": 50.0375,
    "lon": 22.0047,
-   "stadion": "Stadion Miejski",
+   "stadion": "Stadion Miejski „Stal” w Rzeszowie",
    "adres": "Hetmańska 69, Rzeszów",
    "pojemnosc": 11547,
    "oswietlenie": "ja",
@@ -3732,7 +3732,8 @@
      "getry": "#0088ff"
     }
    ],
-   "strojeZ": "pl.wikipedia (infoboks): Stal Rzeszów (piłka nożna)"
+   "strojeZ": "pl.wikipedia (infoboks): Stal Rzeszów (piłka nożna)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/stal-rzeszow"
   },
   "299": {
    "id": "299",
@@ -3803,7 +3804,7 @@
    "miasto": "Sieniawa",
    "lat": 50.1781,
    "lon": 22.6102,
-   "stadion": "Stadion Miejski",
+   "stadion": "Stadion Miejski „Sokół” w Sieniawie",
    "adres": "dr płk Stanisława Czyrnego 1, Sieniawa",
    "pojemnosc": 900,
    "oswietlenie": "ja",
@@ -3818,7 +3819,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "pl.wikipedia: Sokół Sieniawa („biało-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "pl.wikipedia: Sokół Sieniawa („biało-niebieskie”; odcienie przybliżone wg opisu)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/sokol-sieniawa"
   },
   "940": {
    "id": "940",
@@ -3918,7 +3920,7 @@
    "miasto": "Łańcut",
    "lat": 50.0691,
    "lon": 22.2321,
-   "stadion": "Stadion Miejski",
+   "stadion": "Stadion Miejski MOSiR w Łańcucie",
    "adres": "Romualda Traugutta 11, Łańcut",
    "pojemnosc": 1000,
    "oswietlenie": "nein",
@@ -3937,7 +3939,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1628&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1628&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/stal-lancut"
   },
   "295": {
    "id": "295",
@@ -4619,7 +4622,7 @@
    "miasto": "Przeworsk",
    "lat": 50.0602,
    "lon": 22.4924,
-   "stadion": "Stadion Miejski",
+   "stadion": "Stadion Lekkoatletyczny w Przeworsku",
    "adres": "Budowlanych 2, Przeworsk",
    "pojemnosc": 1100,
    "oswietlenie": "ja",
@@ -4634,7 +4637,8 @@
     "#ffffff",
     "#d7141a"
    ],
-   "barwyZ": "pl.wikipedia: Orzeł Przeworsk („biało-czerwono-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "pl.wikipedia: Orzeł Przeworsk („biało-czerwono-białe”; odcienie przybliżone wg opisu)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/orzel-przeworsk"
   },
   "9048": {
    "id": "9048",
@@ -6006,7 +6010,7 @@
    "miasto": "Stalowa Wola",
    "lat": 50.5653,
    "lon": 22.0644,
-   "stadion": "Stadion MOSiR",
+   "stadion": "Podkarpackie Centrum Piłki Nożnej",
    "adres": "Hutnicza 10a, Stalowa Wola",
    "pojemnosc": 3764,
    "oswietlenie": "ja",
@@ -6040,7 +6044,8 @@
      "getry": "#008000"
     }
    ],
-   "strojeZ": "pl.wikipedia (infoboks): Stal Stalowa Wola (piłka nożna)"
+   "strojeZ": "pl.wikipedia (infoboks): Stal Stalowa Wola (piłka nożna)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/stal-stalowa-wola"
   },
   "1023": {
    "id": "1023",
@@ -7745,7 +7750,7 @@
    "miasto": "Przeworsk",
    "lat": 50.0602,
    "lon": 22.4924,
-   "stadion": "Stadion Miejski",
+   "stadion": "Stadion Lekkoatletyczny w Przeworsku",
    "adres": "Budowlanych 2, Przeworsk",
    "pojemnosc": 1100,
    "oswietlenie": "ja",
@@ -7760,7 +7765,8 @@
     "#ffffff",
     "#d7141a"
    ],
-   "barwyZ": "pl.wikipedia: Orzeł Przeworsk („biało-czerwono-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "pl.wikipedia: Orzeł Przeworsk („biało-czerwono-białe”; odcienie przybliżone wg opisu)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/orzel-przeworsk"
   },
   "1334": {
    "id": "1334",
@@ -8616,7 +8622,7 @@
    "miasto": "Uherce",
    "lat": 49.4613,
    "lon": 22.4043,
-   "stadion": "Boisko sportowe",
+   "stadion": "Stadion LKS Szarotka Uherce",
    "adres": "Uherce Mineralne 126",
    "pojemnosc": 250,
    "oswietlenie": "nein",
@@ -8631,7 +8637,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=386&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=386&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/szarotka-uherce"
   },
   "7196": {
    "id": "7196",
@@ -10032,7 +10039,7 @@
    "miasto": "Łańcut",
    "lat": 50.0691,
    "lon": 22.2321,
-   "stadion": "Stadion Miejski",
+   "stadion": "Stadion Miejski MOSiR w Łańcucie",
    "adres": "Romualda Traugutta 11, Łańcut",
    "pojemnosc": 1000,
    "oswietlenie": "nein",
@@ -10051,7 +10058,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7569&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7569&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/stal-lancut"
   },
   "1009": {
    "id": "1009",
@@ -13092,7 +13100,7 @@
    "miasto": "Jaśliska",
    "lat": 49.4417,
    "lon": 21.8023,
-   "stadion": "Boisko sportowe",
+   "stadion": "Stadion Sportowy w Jaśliskach",
    "adres": "Jaśliska 170a",
    "pojemnosc": 450,
    "oswietlenie": null,
@@ -13112,7 +13120,8 @@
     "#ffffff",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7233&id_sezon=109 („biało-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7233&id_sezon=109 („biało-czerwone”; odcienie przybliżone wg opisu)",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/jasiolka-jasliska"
   },
   "1303": {
    "id": "1303",
@@ -18345,22 +18354,19 @@
  "model+abceo": {
   "zrodlo": "futbolowe.abceo.pl (karty klubów)",
   "par": 269,
-  "uzupelniono": {
-   "barwy": 4,
-   "rok": 96,
-   "pojemnosc": 1
-  }
+  "uzupelniono": {}
  },
  "uzupelnienia": {
   "wikidata": {
-   "rok": 2,
+   "rok": 0,
    "barwy": 0,
    "pojemnosc": 0,
-   "stadion": 0
+   "stadion": 0,
+   "stadionAbceo": 9
   },
   "kontrola": {
-   "barwy90": 103,
-   "pojemnoscNierealna": 1
+   "barwy90": 0,
+   "pojemnoscNierealna": 0
   }
  }
 }

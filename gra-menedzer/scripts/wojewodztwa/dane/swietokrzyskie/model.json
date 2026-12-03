@@ -2479,7 +2479,7 @@
    "miasto": "Połaniec",
    "lat": 50.4329,
    "lon": 21.281,
-   "stadion": "Stadion Miejski",
+   "stadion": "Stadion Miejski OSiR w Połańcu",
    "adres": "Sportowa 1, Połaniec",
    "pojemnosc": 900,
    "oswietlenie": "ja",
@@ -2494,7 +2494,8 @@
     "#ffff00",
     "#000000"
    ],
-   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://czarnipolaniec.futbolowo.pl/club/398"
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://czarnipolaniec.futbolowo.pl/club/398",
+   "stadionZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/czarni-polaniec"
   },
   "5293": {
    "id": "5293",
@@ -3732,29 +3733,28 @@
  "model+": {
   "zrodlo": "90minut.pl (karty klubów)",
   "uzupelniono": {
-   "rok": 9,
-   "pojemnosc": 20,
-   "barwy": 51,
-   "wymiary": 49
+   "rok": 0,
+   "pojemnosc": 0,
+   "barwy": 0,
+   "wymiary": 0
   }
  },
  "model+abceo": {
   "zrodlo": "futbolowe.abceo.pl (karty klubów)",
   "par": 74,
-  "uzupelniono": {
-   "rok": 24
-  }
+  "uzupelniono": {}
  },
  "uzupelnienia": {
   "wikidata": {
    "rok": 0,
    "barwy": 0,
    "pojemnosc": 0,
-   "stadion": 0
+   "stadion": 0,
+   "stadionAbceo": 1
   },
   "kontrola": {
-   "barwy90": 10,
-   "pojemnoscNierealna": 1
+   "barwy90": 0,
+   "pojemnoscNierealna": 0
   }
  }
 }

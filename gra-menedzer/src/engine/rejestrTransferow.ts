@@ -93,8 +93,14 @@ export function wpisyTransferow(s: StanGry): WpisTransferu[] {
   return wpisy;
 }
 
+/** Hak ścieżki klubowej (rejestruje swiat.ts → przejscieDoKlubu): każdy zapisany ruch ma etap w z.kariera, także gdy
+ *  wołający przeniósł zawodnika bez przejscieDoKlubu (wypożyczenia AI, powroty, wolni). Idempotentny. */
+let hakKariery: ((s: StanGry, z: Zawodnik, doK: string) => void) | undefined;
+export function ustawHakKariery(f: (s: StanGry, z: Zawodnik, doK: string) => void) { hakKariery = f; }
+
 export function zapiszTransfer(s: StanGry, z: Zawodnik | undefined, od: string | undefined, doK: string | undefined, t: TypTransferu, k?: number): void {
   if (!z) return;
+  if (doK && hakKariery) hakKariery(s, z, doK);
   const mk = s.kluby?.[s.mojKlub]; const n = s.ligi?.[(mk?.poziom ?? 1) - 1]?.terminarz?.length ?? s.ligi?.[0]?.terminarz?.length ?? 34; // SIL-025: kolejki ligi gracza (wg nich biegnie s.kolejka)
   const o: "L" | "Z" = s.okres?.rodzaj === "zima" || (!s.okres && s.kolejka > 0 && s.kolejka >= Math.floor(n / 2) && !s.koniecSezonu) ? "Z" : "L";
   const d = s.okres ? "okres przygotowawczy" : s.koniecSezonu ? "po sezonie" : `${Math.min(n, s.kolejka + 1)}. kolejka`;

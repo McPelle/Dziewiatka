@@ -13,7 +13,7 @@
 //  R6 co najwyżej jeden otwarty etap własny (ostatni) i jedno otwarte wypożyczenie; otwarty etap = obecny klub zawodnika;
 //  R7 statystyki ≥ 0, gole ≤ mecze·3, czyste konta ≤ mecze, brak zdublowanych etapów (ta sama rodzina klubu,
 //     nakładające się lata i identyczny dorobek > 0 — typowy błąd źródeł: rezerwy skopiowane z pierwszego zespołu);
-//  R8 kariera seniorska nie zaczyna się przed 15. rokiem życia ani po bieżącym sezonie.
+//  R8 kariera seniorska nie zaczyna się przed 14. rokiem życia (najmłodsi w kadrach gry) ani po bieżącym sezonie.
 // Sumy: każdy mecz liczony raz — etap właściciela NIE zawiera meczów z wypożyczeń, `rez` jest osobno, a bieżący sezon
 // (z.mecze/z.gole) dolicza się wyłącznie do otwartego etapu.
 import type { StanGry, WpisKariery, Zawodnik } from "../types";
@@ -41,6 +41,8 @@ export interface KontekstKariery {
 }
 
 const koniec = (w: WpisKariery, sezon: number) => w.do ?? sezon;
+/** Najniższy wiek etapu seniorskiego (rocznik; gra przyjmuje do kadr 14–15-latków z akademii). */
+const WIEK_MIN = 14;
 
 /** Właściciel wypożyczenia nr i: etap własny obejmujący okres (zagnieżdżenie) albo poprzedni etap własny. */
 export function wlascicielWypozyczenia(k: WpisKariery[], i: number, sezon: number): WpisKariery | undefined {
@@ -62,7 +64,7 @@ export function sprawdzKariere(k: WpisKariery[], ctx: KontekstKariery): Naruszen
     if (w.do !== null && w.do < w.od) n.push({ kod: "R1", opis: `koniec przed początkiem (${w.od}–${w.do})`, i });
     if (i > 0 && w.od < k[i - 1].od) n.push({ kod: "R2", opis: `etapy nie rosną (${k[i - 1].od} → ${w.od})`, i });
     if (w.od > S || (w.do !== null && w.do > S + 1)) n.push({ kod: "R8", opis: `etap w przyszłości (${w.od}–${w.do})`, i });
-    if (ctx.rokUr && w.od < ctx.rokUr + 15) n.push({ kod: "R8", opis: `etap seniorski w wieku ${w.od - ctx.rokUr} lat`, i });
+    if (ctx.rokUr && w.od < ctx.rokUr + WIEK_MIN) n.push({ kod: "R8", opis: `etap seniorski w wieku ${w.od - ctx.rokUr} lat`, i });
     if (w.mecze < 0 || w.gole < 0 || !Number.isFinite(w.mecze) || !Number.isFinite(w.gole)) n.push({ kod: "R7", opis: "ujemne/niepoprawne statystyki", i });
     if (w.gole > Math.max(3, w.mecze * 3)) n.push({ kod: "R7", opis: `gole (${w.gole}) nieproporcjonalne do meczów (${w.mecze})`, i });
     if ((w.ck ?? 0) > w.mecze) n.push({ kod: "R7", opis: "więcej czystych kont niż meczów", i });
@@ -131,7 +133,7 @@ function naprawRaz(wej: WpisKariery[], ctx: KontekstKariery): WpisKariery[] {
     if (x.do !== null) x.do = Math.max(x.od, Math.round(Number(x.do)));
     if (x.od > S) x.od = S;
     if (x.do !== null && x.do > S) x.do = S;
-    if (ctx.rokUr && x.od < ctx.rokUr + 15) x.od = ctx.rokUr + 15;
+    if (ctx.rokUr && x.od < ctx.rokUr + WIEK_MIN) x.od = ctx.rokUr + WIEK_MIN;
     if (x.do !== null && x.do < x.od) x.do = x.od;
     if (x.gole > Math.max(3, x.mecze * 3)) x.gole = Math.max(3, x.mecze * 3);
     if (x.ck !== undefined) x.ck = Math.min(x.ck, x.mecze);
