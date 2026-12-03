@@ -39,7 +39,7 @@ export function naszywkiOkolicznosciowe(s: S, r: Rozgrywki, klubId: string, data
   if ((r.rodzaj === "liga" || r.rodzaj === "superpuchar") && r.poziom === 1 && aktualnyMistrzPolski(s, klubId))
     out.push({ id: "mistrz", nazwa: `Mistrz Polski ${s.sezon - 1}/${String(s.sezon).slice(2)}`, emblemat: { typ: "zasob", klucz: "ekstraklasaZnak" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#b8892b", obwodka: "#f3d27a", promien: 1.6, zlota: true }, pewnosc: "V2", zrodla: [zrodlo("wikiEkstra")], uwaga: "złota wersja naszywki ligi zamiast zwykłej — tylko w sezonie po tytule" });
   const zal = k ? k.zalozony ?? rokZalozenia(k.nazwa) : undefined; const jub = jubileusz({ zalozony: zal }, s.sezon);
-  if (jub) out.push({ id: `jubileusz:${jub}`, nazwa: `${jub} lat klubu (${zal}–${s.sezon})`, emblemat: { typ: "tekst", tekst: `${jub} LAT`, tlo: "#c9a227", kolor: "#1a1a1a" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#7a5c10", promien: 4 }, pewnosc: "V", zrodla: [zrodlo("pmBetclic2526")], uwaga: "koszulka/naszywka okolicznościowa (rocznica powstania klubu) za zgodą PZPN/PLP — art. 6 ust. 3" });
+  if (jub) out.push({ id: `jubileusz:${jub}`, nazwa: `${jub} lat klubu (${zal}–${s.sezon})`, emblemat: { typ: "tekst", tekst: `${jub} LAT`, tlo: "#c9a227", kolor: "#1a1a1a" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#7a5c10", promien: 4 }, pewnosc: "V", zrodla: [zrodlo("pmBetclic2526")], uwaga: "koszulka/naszywka okolicznościowa (rocznica powstania klubu) za zgodą PZPN/PLP" });
   const d = data;
   if (d && d.getMonth() === 10 && d.getDate() >= 7 && d.getDate() <= 15) // kolejka „niepodległościowa” (tydzień 11 listopada)
     out.push({ id: "11listopada", nazwa: "Narodowe Święto Niepodległości", emblemat: { typ: "tekst", tekst: "11.11", tlo: "#ffffff", kolor: "#d4213d" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#d4213d", promien: 2 }, pewnosc: "NV", zrodla: [zrodlo("pmBetclic2526")], uwaga: "biało-czerwona naszywka w kolejce wokół 11 listopada — jako element okolicznościowy za zgodą ligi (zwyczaj, brak przepisu)" });
@@ -57,18 +57,18 @@ export function brakiOznaczen(s: S, klubId: string): string[] {
 
 /** Numery i nazwiska wg regulaminu rozgrywek (do UI i nadruku). */
 export function zasadyNapisow(r: Rozgrywki): { numery: string; nazwisko: string; czcionka: string; zrodlo: string } {
-  if (r.rodzaj === "uefa") return { numery: "1–99 (nr 1 tylko bramkarz), cyfry 25–35 cm, grubość 2–5 cm; na spodenkach 10–15 cm", nazwisko: "nad numerem", czcionka: "dowolna, jednolity kolor kontrastujący (art. 10.01–10.09)", zrodlo: zrodlo("uefaEq2026") };
-  if (r.poziom <= 4) return { numery: r.poziom === 1 ? "stałe 1–99 na cały sezon (art. 33.1)" : "1–99, stałe na sezon; koszulka 25–35 cm, prawa nogawka spodenek 10–12 cm", nazwisko: "WIELKIE litery 5,5–7,5 cm nad numerem, odstęp 3–5 cm, kolor jak numer", czcionka: "numer i nazwisko tym samym fontem; po wprowadzeniu fontu ligowego — obowiązkowo ligowy (art. 6 ust. 17–18)", zrodlo: r.poziom === 1 ? zrodlo("regEkstra2627") : zrodlo("pmBetclic2526") };
-  return { numery: "koszulki ponumerowane zgodnie z protokołem (Uchwała IX/140)", nazwisko: "niewymagane (często brak nazwisk w ligach ZPN)", czcionka: "dowolna", zrodlo: zrodlo("ix140") };
+  if (r.rodzaj === "uefa") return { numery: "1–99 (nr 1 tylko bramkarz), cyfry 25–35 cm, grubość 2–5 cm; na spodenkach 10–15 cm", nazwisko: "nad numerem", czcionka: "dowolna, jednolity kolor kontrastujący", zrodlo: zrodlo("uefaEq2026") };
+  if (r.poziom <= 4) return { numery: r.poziom === 1 ? "stałe 1–99 na cały sezon" : "1–99, stałe na sezon; koszulka 25–35 cm, prawa nogawka spodenek 10–12 cm", nazwisko: "WIELKIE litery 5,5–7,5 cm nad numerem, odstęp 3–5 cm, kolor jak numer", czcionka: "numer i nazwisko tym samym fontem; po wprowadzeniu fontu ligowego — obowiązkowo ligowy", zrodlo: r.poziom === 1 ? zrodlo("regEkstra2627") : zrodlo("pmBetclic2526") };
+  return { numery: "koszulki ponumerowane zgodnie z protokołem", nazwisko: "niewymagane (często brak nazwisk w ligach ZPN)", czcionka: "dowolna", zrodlo: zrodlo("ix140") };
 }
 
 /** Opaska kapitana (i żałobna) wg rozgrywek. */
 export function opaski(r: Rozgrywki, o: { zaloba?: boolean } = {}): { kapitan: { kolor: string; napis: string; opis: string; pewnosc: string }; zaloba?: { kolor: string; opis: string } } {
   const kapitan = r.rodzaj === "uefa"
-    ? { kolor: "#ffffff", napis: "C", opis: "opaska drużyny (herb ≤50 cm², bez producenta i ozdób; UEFA może dostarczyć opaski kampanii) — art. 42.01h", pewnosc: "V" }
+    ? { kolor: "#ffffff", napis: "C", opis: "opaska drużyny (herb ≤50 cm², bez producenta i ozdób; UEFA może dostarczyć opaski kampanii)", pewnosc: "V" }
     : r.poziom === 1 && r.rodzaj === "liga"
       ? { kolor: "#0e1d45", napis: "C", opis: "opaska w barwach ligi (granat, znak Ekstraklasy) — praktyka ligi, regulamin strojów niepubliczny", pewnosc: "NV" }
-      : { kolor: "#ffd200", napis: "C", opis: "opaska klubowa (brak przepisu ligowego — Podręcznik PZPN i IX/140 nie regulują)", pewnosc: "V" };
+      : { kolor: "#ffd200", napis: "C", opis: "opaska klubowa", pewnosc: "V" };
   return { kapitan, zaloba: o.zaloba ? { kolor: "#111111", opis: "czarna opaska na lewym ramieniu (minuta ciszy) — za zgodą organizatora rozgrywek" } : undefined };
 }
 

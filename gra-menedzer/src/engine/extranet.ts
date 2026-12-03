@@ -133,7 +133,7 @@ export function aktualizujExtranet(s: StanGry) {
     let k = e.karty[id];
     if (!k) {
       k = e.karty[id] = nowaKarta(s, z, dzis, start, nazwyKlubow);
-      if (k.itc) wiad(s, `🌍 ${z.imie} ${z.nazwisko} był ostatnio zarejestrowany za granicą (${k.itc.kraj}) — PZPN wystąpił przez FIFA TMS o certyfikat ITC${k.itc.maloletni ? " (zawodnik małoletni: wymagana zgoda FIFA, art. 19 RSTP — potrwa dłużej)" : ""}. Do czasu wydania nie może grać.`);
+      if (k.itc) wiad(s, `🌍 ${z.imie} ${z.nazwisko} był ostatnio zarejestrowany za granicą (${k.itc.kraj}) — PZPN wystąpił przez FIFA TMS o certyfikat ITC${k.itc.maloletni ? " (zawodnik małoletni: wymagana zgoda FIFA — potrwa dłużej)" : ""}. Do czasu wydania nie może grać.`);
       else if (!start && k.badaniaDo < dzis) wiad(s, `🩺 ${z.imie} ${z.nazwisko} nie ma ważnych badań lekarskich — umów badania (Extranet), inaczej nie wpiszesz go do protokołu.`);
     }
     if (k.badaniaTermin !== undefined && k.badaniaTermin < dzis) {

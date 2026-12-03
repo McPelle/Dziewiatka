@@ -25,7 +25,7 @@ export function ustawTryb(s: StanGry, tryb: TrybGry) {
     const dlug = Math.round(Math.max(15000, Math.abs(k.kasa) * 4) / 1000) * 1000;
     k.kasa = -dlug; s.zarzad = 55;
     dane(s).ratuj = { dlug, sezon: s.sezon };
-    wiadomosc(s, `🆘 Wyzwanie „Ratuj klub przed upadłością”: ${k.nazwa} ma ${zl(dlug)} długu (zaległe pensje, ZUS, faktury). Cel na koniec sezonu: wyjść na plus i utrzymać się w lidze. Grożą: odejścia zawodników z winy klubu (art. 14bis FIFA), komornik, problemy z licencją i zgłoszeniem do rozgrywek.`);
+    wiadomosc(s, `🆘 Wyzwanie „Ratuj klub przed upadłością”: ${k.nazwa} ma ${zl(dlug)} długu (zaległe pensje, ZUS, faktury). Cel na koniec sezonu: wyjść na plus i utrzymać się w lidze. Grożą: odejścia zawodników z winy klubu, komornik, problemy z licencją i zgłoszeniem do rozgrywek.`);
   }
 }
 

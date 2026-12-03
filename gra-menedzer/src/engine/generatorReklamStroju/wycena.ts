@@ -30,7 +30,7 @@ export function mnoznikOferty(s: S, typ: SponsorTyp): { mnoznik: number; powody:
   const miejsca = MIEJSCA_TYPU[typ];
   if (miejsca && !miejsca.some((x) => z.miejsca.includes(x))) { m *= 0.6; powody.push("miejsce niedostępne w regulaminie ligi — tylko stadion"); }
   if (typ === "plecy" && r.poziom === 2) { m *= 0.92; powody.push("1. Liga: pole nad nazwiskiem należy do sponsora rozgrywek — tylko pod numerem"); }
-  if (s.europa && s.europa.faza === "w_toku" && (typ === "plecy" || typ === "spodenki")) { m *= 0.9; powody.push("klauzula UEFA: brak ekspozycji na koszulce w meczach europejskich (UEFA art. 26.01/28)"); }
+  if (s.europa && s.europa.faza === "w_toku" && (typ === "plecy" || typ === "spodenki")) { m *= 0.9; powody.push("klauzula UEFA: brak ekspozycji na koszulce w meczach europejskich"); }
   const konf = konfliktySponsorow(r, [{ nazwa: "", typ }]);
   if (konf.length) { m *= konf[0].mnoznikEkspozycji; powody.push(`konflikt branżowy ze sponsorem rozgrywek (${konf[0].sponsorLigi}) — mniej nośników`); }
   return { mnoznik: Math.round(m * 100) / 100, powody };

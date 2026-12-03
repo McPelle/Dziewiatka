@@ -172,7 +172,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   if (!doAkademii && moj.zawodnicy.length >= 26) return `Ma już ${z.wiek} lat — nie może trafić do akademii (U-19), a kadra pierwszego zespołu jest pełna (max 26).`;
   const minW = !z.kraj || z.kraj === "Polska" ? 0 : wiekMinimalny(z); // Polak — rejestracja amatorska w akademii w każdym wieku (kontrakt zawodowy od 15 lat)
   if (z.wiek < minW) {
-    const powod = !z.kraj ? "przepisy PZPN (pierwszy kontrakt od 15 lat)" : narodowoscKraju(z.kraj)?.ue ? "FIFA art. 19 (UE: od 16 lat)" : "FIFA art. 19 (spoza UE: od 18 lat)";
+    const powod = !z.kraj ? "przepisy PZPN (pierwszy kontrakt od 15 lat)" : narodowoscKraju(z.kraj)?.ue ? "(UE: od 16 lat)" : "(spoza UE: od 18 lat)";
     return `${z.imie} ${z.nazwisko} ma dopiero ${z.wiek} lat — ${powod}. Na razie go obserwujecie; podpiszecie, gdy dorośnie.`;
   }
   z.klubId = moj.id;
@@ -328,11 +328,11 @@ export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, 
     const k = s.kluby[z.klubId];
     uwagi.push(`${k?.nazwa ?? "klub"} (${k?.poziom ?? "?"}. szczebel) · kontrakt do ${z.kontraktDo ?? "?"}${z.kontraktTyp === "amator" ? " (amator — bez kwoty odstępnego)" : ""}`);
     if (k && k.poziom < moj.poziom - 1) uwagi.push(`Mało realny: gra ${moj.poziom - k.poziom} szczeble wyżej — zejdzie niżej tylko za wyraźnie lepsze warunki.`);
-    if ((z.kontraktDo ?? 0) <= s.sezon) uwagi.push("Kontrakt wygasa po sezonie — umowa wstępna możliwa (art. 18 ust. 3 RSTP FIFA: w ostatnich 6 miesiącach umowy).");
+    if ((z.kontraktDo ?? 0) <= s.sezon) uwagi.push("Kontrakt wygasa po sezonie — umowa wstępna możliwa (w ostatnich 6 miesiącach umowy).");
   } else uwagi.push("Bez przynależności klubowej — można podpisać także poza oknem (wolny zawodnik, rejestracja w Extranecie PZPN).");
   const minW = wiekMinimalny(z);
   if (z.wiek < minW) uwagi.push(`Za młody na kontrakt: ${minW} lat (${!z.kraj ? "PZPN" : "FIFA art. 19"}). Można obserwować i trenować w akademii.`);
-  else if (z.wiek < 18) uwagi.push("Niepełnoletni — umowa maks. 3 lata (FIFA art. 18 ust. 2), zgoda rodziców/opiekunów.");
+  else if (z.wiek < 18) uwagi.push("Niepełnoletni — umowa maks. 3 lata, zgoda rodziców/opiekunów.");
   if (z.wiek <= 23 && z.kariera?.length) uwagi.push("U-23: przy podpisie ekwiwalent za wyszkolenie dla poprzedniego klubu (uchwała PZPN).");
   if (z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue) uwagi.push("Spoza UE — wymagane zezwolenie na pracę i certyfikat ITC (transfer międzynarodowy).");
   else if (z.kraj && z.kraj !== "Polska") uwagi.push("Z UE — certyfikat ITC z federacji macierzystej (transfer międzynarodowy).");

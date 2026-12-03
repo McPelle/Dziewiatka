@@ -22,7 +22,7 @@ export function godzinaPucharu(data: string, swiatla: boolean, tv: boolean, fina
   if (final) return { godz: "16:00", noc: false };
   const d = zIso(data); const zach = ZACHOD[d.getMonth()];
   const wieczor = tv ? (ziarno % 2 ? 20.5 : 18) : [17, 18, 19][ziarno % 3];
-  if (swiatla) return { godz: godzinaZ(wieczor), noc: wieczor + 0.5 > zach, opis: wieczor + 0.5 > zach ? "przy sztucznym oświetleniu (min. 800 lx, światła 60 min przed meczem — regulamin PP)" : undefined };
+  if (swiatla) return { godz: godzinaZ(wieczor), noc: wieczor + 0.5 > zach, opis: wieczor + 0.5 > zach ? "przy sztucznym oświetleniu — jupitery włączone godzinę przed meczem" : undefined };
   const h = Math.min(wieczor, Math.floor(zach - 2.25)); // 105 min + zapas przed zmrokiem
   return { godz: godzinaZ(Math.max(12, h)), noc: false, opis: h < wieczor ? `o ${godzinaZ(Math.max(12, h))} — gospodarz nie ma sztucznego oświetlenia, mecz musi skończyć się przed zmrokiem` : undefined };
 }
@@ -45,7 +45,7 @@ export function oprawModel(s: StanGry, roz: Rozgrywki, ziarno: number) {
     if (fin || m.neutralny || !kd?.pojemnosc) continue;
     if (m.widzowie > kd.pojemnosc) {
       const z = m.gosc.poziom <= 2 && kd.pojemnosc < 2500 ? stadionZastepczy(s, kd, m.widzowie) : undefined;
-      if (z) { m.obiekt = `${z.stadion || `stadion ${z.nazwa}`}, ${z.miasto} (przeniesiony — za mały obiekt gospodarza; pkt 13.5–13.6)`; m.przeniesiony = true; m.widzowie = Math.min(m.widzowie, z.pojemnosc ?? m.widzowie); }
+      if (z) { m.obiekt = `${z.stadion || `stadion ${z.nazwa}`}, ${z.miasto} (przeniesiony — za mały obiekt gospodarza)`; m.przeniesiony = true; m.widzowie = Math.min(m.widzowie, z.pojemnosc ?? m.widzowie); }
       else { m.widzowie = kd.pojemnosc; m.komplet = true; }
     }
   }
@@ -79,12 +79,12 @@ export function oprawaMeczuGracza(s: StanGry, domId: string, goscId: string, o: 
   const gz = godzinaPucharu(iso, maSwiatla(kd), medium === "tv", final, ziarno);
   if (gz.opis) opis.push(`🕒 Początek ${gz.opis.startsWith("o ") ? gz.opis : `o ${gz.godz} ${gz.opis}`}.`);
   let obiekt: string | undefined, pojemnosc = kd?.pojemnosc, widzowie: number | undefined;
-  if (final) { obiekt = "PGE Narodowy, Warszawa"; pojemnosc = 58000; widzowie = 44000 + (ziarno % 9000); opis.push("🏟 Finał na PGE Narodowym (pkt 10.1) — formalnym gospodarzem zwycięzca pierwszej pary półfinałowej."); }
+  if (final) { obiekt = "PGE Narodowy, Warszawa"; pojemnosc = 58000; widzowie = 44000 + (ziarno % 9000); opis.push("🏟 Finał na PGE Narodowym — formalnym gospodarzem zwycięzca pierwszej pary półfinałowej."); }
   else if (kd && kg && kg.poziom < kd.poziom) {
     const popyt = Math.round((kd.pojemnosc ?? 500) * 1.6 + (kd.poziom - kg.poziom) * 400 * (kg.poziom <= 2 ? 3 : 1));
     if ((kd.pojemnosc ?? 0) < 2500 && kg.poziom <= 2 && o.faza === "glowny") {
       const z = stadionZastepczy(s, kd, popyt);
-      if (z) { obiekt = `${z.stadion || `stadion ${z.nazwa}`}, ${z.miasto}`; pojemnosc = z.pojemnosc; widzowie = Math.min(z.pojemnosc ?? popyt, popyt); opis.push(`🏟 Mecz przeniesiony na ${obiekt} (${(z.pojemnosc ?? 0).toLocaleString("pl-PL")} miejsc) — własny obiekt ${kd.nazwa} za mały na taki mecz; obiekt z licencją (regulamin PP pkt 13.5–13.6).`); }
+      if (z) { obiekt = `${z.stadion || `stadion ${z.nazwa}`}, ${z.miasto}`; pojemnosc = z.pojemnosc; widzowie = Math.min(z.pojemnosc ?? popyt, popyt); opis.push(`🏟 Mecz przeniesiony na ${obiekt} (${(z.pojemnosc ?? 0).toLocaleString("pl-PL")} miejsc) — własny obiekt ${kd.nazwa} za mały na taki mecz; obiekt z licencją na ten szczebel.`); }
     }
     if (!widzowie && kd.pojemnosc) { widzowie = Math.min(kd.pojemnosc, popyt); if (popyt >= kd.pojemnosc) opis.push(`🎟 Komplet: ${kd.pojemnosc.toLocaleString("pl-PL")} widzów — przyjazd ${kg.nazwa} to święto w ${kd.miasto}.`); }
   }

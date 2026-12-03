@@ -2191,7 +2191,7 @@ function sportowoUzasadnionaPrzyczyna(s: StanGry) {
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
     z.klubId = null; z.kontraktDo = s.sezon; if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
-    wiadomosc(s, `📜 ${z.imie} ${z.nazwisko} rozwiązał kontrakt ze sportowo uzasadnionej przyczyny (art. 15 RSTP FIFA): jako zawodnik uznany zagrał w ${z.mecze ?? 0} z ${kolejek} meczów (<10%). Odchodzi jako wolny zawodnik — bez kar sportowych.`);
+    wiadomosc(s, `📜 ${z.imie} ${z.nazwisko} rozwiązał kontrakt ze sportowo uzasadnionej przyczyny: jako zawodnik uznany zagrał w ${z.mecze ?? 0} z ${kolejek} meczów (<10%). Odchodzi jako wolny zawodnik — bez kar sportowych.`);
   }
 }
 /** R001: program PZPN „Młodzieżowiec 2.0” (uchwała Zarządu PZPN nr V/65 z 19.05.2025, od 2025/26; zastąpił Pro Junior
@@ -3970,8 +3970,8 @@ function limitWypozyczen(s: StanGry, mojId: string, innyId: string, z: Zawodnik,
   const licz = (f: (x: Zawodnik) => boolean) => Object.values(s.zawodnicy).filter((x) => x.macierzysty && x.wiek > 21 && f(x)).length;
   const doMnie = licz((x) => x.klubId === mojId), odeMnie = licz((x) => x.macierzysty === mojId);
   const zTym = kierunek === "do" ? licz((x) => x.klubId === mojId && x.macierzysty === innyId) : licz((x) => x.macierzysty === mojId && x.klubId === innyId);
-  if (kierunek === "do" && doMnie >= 8) return "Limit PZPN: masz już 8 wypożyczonych zawodników powyżej 21 lat (uchwała VIII/124 §26).";
-  if (kierunek === "z" && odeMnie >= 8) return "Limit PZPN: wypożyczyłeś już 8 zawodników powyżej 21 lat (uchwała VIII/124 §26).";
+  if (kierunek === "do" && doMnie >= 8) return "Limit PZPN: masz już 8 wypożyczonych zawodników powyżej 21 lat.";
+  if (kierunek === "z" && odeMnie >= 8) return "Limit PZPN: wypożyczyłeś już 8 zawodników powyżej 21 lat.";
   if (zTym >= 4) return "Limit PZPN: z tym samym klubem możesz wymienić najwyżej 4 wypożyczenia w jedną stronę.";
   return null;
 }

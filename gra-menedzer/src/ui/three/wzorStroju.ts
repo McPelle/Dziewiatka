@@ -36,6 +36,7 @@ export interface OpcjeStroju3D {
   herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu;
   /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
   edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
+  /** kamera z boku (podgląd rękawa): lewy — lewy rękaw zawodnika, prawy — prawy */ widok?: "lewy" | "prawy";
   /** krój kołnierza z danych kompletu (kluby europejskie, reprezentacje: "okragly" | "v" | "polo" | "stojka"); brak — gra dobiera sama */ kolnierz?: string;
 }
 /** Krój kołnierza z danych → krój rysowany (stójka ≈ polo bez wyłogów: wyższy ściągacz). */

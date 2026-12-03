@@ -11,6 +11,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub } from "../../engine/types";
 import { barwyKlubu } from "../../data/barwy";
+import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { animuj, grajPoze, skretGlowy, stworzPostac, type Postac } from "./zawodnik3d";
@@ -80,7 +81,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     // ścianka sponsorska
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.6), new THREE.MeshStandardMaterial({ map: scianka(klub, sponsorzy, () => {}), roughness: 0.6 }));
     sc.position.set(0, 2.2, -3.0); scena.add(sc);
-    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: "#1d2536", dodatek: "#e8e8e8", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
+    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.baza, dodatek: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
     const rzecznik = stworzPostac({ koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
     const mdl = !!trener.rig && !!rzecznik.rig;
     // prawdziwy wzrost (sylwetka3d): krzesło dopasowane do osoby — przedramiona na blacie, nogi schowane za obrusem

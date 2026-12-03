@@ -37,9 +37,9 @@ export const FAKTY: { t: string; url: string }[] = [
 ];
 /** Przynależność reprezentacyjna (art. 5–9 Regulaminu stosowania Statutu FIFA) — tekst do karty zawodnika / UI. */
 export const PRZYNALEZNOSC = [
-  "Art. 5: zawodnik ze stałym obywatelstwem może grać dla federacji tego kraju.",
-  "Art. 7: nowe obywatelstwo — urodzenie na terytorium, rodzic lub dziadek urodzony na terytorium albo 5 lat zamieszkania po 18. urodzinach.",
-  "Art. 9: jednorazowa zmiana federacji — do 3 meczów oficjalnych kadry A przed 21. urodzinami, 3 lata przerwy, bez występu w turnieju finałowym; zawodnicy grający tylko w kadrach młodzieżowych — swobodniej.",
+  "Zawodnik ze stałym obywatelstwem może grać dla federacji tego kraju.",
+  "Nowe obywatelstwo — urodzenie na terytorium, rodzic lub dziadek urodzony na terytorium albo 5 lat zamieszkania po 18. urodzinach.",
+  "Jednorazowa zmiana federacji — do 3 meczów oficjalnych kadry A przed 21. urodzinami, 3 lata przerwy, bez występu w turnieju finałowym; zawodnicy grający tylko w kadrach młodzieżowych — swobodniej.",
 ];
 
 // ——— hak dnia ———

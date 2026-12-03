@@ -66,7 +66,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "") : 0;
     const kw = ekw > 0 ? ekw : Math.max(50, Math.round(Math.min(z.wystawiony!, wartosc(z) * los(0.6, 1.1)) / 50) * 50);
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
-    wiadomosc(s, `🤝 ${k.nazwa} prosi o zgodę na przejście amatora ${z.imie} ${z.nazwisko}${ekw > 0 ? " — zapłaci ekwiwalent za wyszkolenie (uchwała PZPN V/88)" : ""}: ${zl(kw)}.`);
+    wiadomosc(s, `🤝 ${k.nazwa} prosi o zgodę na przejście amatora ${z.imie} ${z.nazwisko}${ekw > 0 ? " — zapłaci ekwiwalent za wyszkolenie" : ""}: ${zl(kw)}.`);
   }
 }
 

@@ -19,7 +19,7 @@ import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
-  return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.numer ?? "", o.nazwisko ?? "",
+  return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.widok ?? "", o.numer ?? "", o.nazwisko ?? "",
     (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? ""].join("|");
 }
 
@@ -239,7 +239,7 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   // postać (zdjęcie drużyny): kadr jak StrojSvg — górna krawędź barków przy 3% wysokości, szerokość ~ rękawy; komplet: od korków po kołnierz
   const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;
   const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * (o.skora ? 1 : 1.04);
-  const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
+  const kat = o.widok ? (o.widok === "lewy" ? 1.15 : -1.15) : (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
   s.kamera.position.set(Math.sin(kat) * odl, yC + dyK, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix();
   s.renderer.setClearColor(0x000000, 0); s.renderer.clear();
   s.grupa.updateMatrixWorld(true);

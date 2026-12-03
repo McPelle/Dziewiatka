@@ -54,13 +54,13 @@ function barwy(k: Klub, z?: [string, string]): [string, string] {
 /** Zgoda organizatora na koszulkę okolicznościową wg rozgrywek. */
 export function zgodaNaEdycje(r: Rozgrywki, charytatywna = false): EdycjaStroju["zgoda"] {
   if (r.rodzaj === "uefa") return charytatywna
-    ? { wymagana: true, kto: "UEFA (administracja)", tryb: "deklaracja fundacji (non-profit, apolityczna, bez wynagrodzenia) + potwierdzenie klubu (art. 32.02–32.03)", zrodlo: zrodlo("uefaArt10_11"), pewnosc: "V" }
-    : { wymagana: true, kto: "UEFA (administracja)", tryb: "tylko zgłoszone stroje; herb jubileuszowy za zgodą UEFA (art. 14.04)", zrodlo: zrodlo("uefaArt10_11"), pewnosc: "V" };
+    ? { wymagana: true, kto: "UEFA (administracja)", tryb: "deklaracja fundacji (non-profit, apolityczna, bez wynagrodzenia) + potwierdzenie klubu", zrodlo: zrodlo("uefaArt10_11"), pewnosc: "V" }
+    : { wymagana: true, kto: "UEFA (administracja)", tryb: "tylko zgłoszone stroje; herb jubileuszowy za zgodą UEFA", zrodlo: zrodlo("uefaArt10_11"), pewnosc: "V" };
   if (r.rodzaj === "reprezentacja") return { wymagana: true, kto: "PZPN/UEFA", tryb: "stroje reprezentacji — poza klubem", zrodlo: zrodlo("uefaEq2026"), pewnosc: "V" };
-  if (r.poziom === 1 && (r.rodzaj === "liga" || r.rodzaj === "baraz")) return { wymagana: true, kto: "Ekstraklasa S.A.", tryb: "zgłoszenie wzoru przed meczem (Regulamin Strojów Meczowych — zał. 2, niepubliczny; praktyka ligi jak w Podręczniku PZPN art. 6 ust. 3)", zrodlo: zrodlo("regEkstra2627"), pewnosc: "NV" };
-  if (r.rodzaj === "pucharPolski" || r.rodzaj === "superpuchar") return { wymagana: true, kto: "PZPN", tryb: "każdorazowa zgoda organizatora (jak art. 6 ust. 2–3 Podręcznika)", zrodlo: zrodlo("regPP2627"), pewnosc: "NV" };
-  if (r.poziom <= 4) return { wymagana: true, kto: "PZPN/PLP", tryb: "każdorazowa pisemna zgoda PZPN/PLP (art. 6 ust. 3); niezatwierdzony strój — kara dyscyplinarna (art. 6 ust. 4)", zrodlo: zrodlo("pmBetclic2526"), pewnosc: "V" };
-  return { wymagana: false, kto: "—", tryb: "ligi ZPN: brak przepisu o strojach okolicznościowych (Uchwała IX/140) — decyzja klubu; kolory odróżniające od rywala", zrodlo: zrodlo("ix140"), pewnosc: "V" };
+  if (r.poziom === 1 && (r.rodzaj === "liga" || r.rodzaj === "baraz")) return { wymagana: true, kto: "Ekstraklasa S.A.", tryb: "zgłoszenie wzoru przed meczem (praktyka ligi jak w Podręczniku)", zrodlo: zrodlo("regEkstra2627"), pewnosc: "NV" };
+  if (r.rodzaj === "pucharPolski" || r.rodzaj === "superpuchar") return { wymagana: true, kto: "PZPN", tryb: "każdorazowa zgoda organizatora", zrodlo: zrodlo("regPP2627"), pewnosc: "NV" };
+  if (r.poziom <= 4) return { wymagana: true, kto: "PZPN/PLP", tryb: "każdorazowa pisemna zgoda PZPN/PLP; niezatwierdzony strój — kara dyscyplinarna", zrodlo: zrodlo("pmBetclic2526"), pewnosc: "V" };
+  return { wymagana: false, kto: "—", tryb: "ligi ZPN: brak przepisu o strojach okolicznościowych — decyzja klubu; kolory odróżniające od rywala", zrodlo: zrodlo("ix140"), pewnosc: "V" };
 }
 
 /** Wszystkie edycje możliwe w danym meczu (priorytet malejąco). Pusta lista = zwykły komplet. */
@@ -77,7 +77,7 @@ export function edycjeMeczu(s: S, r: Rozgrywki, klubId: string, o: { derby?: str
   const zal = rokZalozeniaKlubu(k); const jub = jubileusz({ zalozony: zal }, s.sezon);
   if (jub && uSiebie) out.push(nowa("jubileusz", `Koszulka na ${jub}-lecie`, `barwy z ${zal} r., kołnierzyk polo, złote obszycia, herb jubileuszowy „${zal}–${s.sezon}” w wieńcu`,
     uefa ? { herbJubileuszowy: { od: zal!, do: s.sezon, kolor: ZLOTY } } : { kolnierz: "polo", kolorKolnierza: ZLOTY, mankiety: [ZLOTY], napisKark: `${zal} · ${s.sezon}`, herbJubileuszowy: { od: zal!, do: s.sezon, kolor: ZLOTY } },
-    uefa ? [] : [ZLOTY], [`herb jubileuszowy ≤100 cm² (UEFA 14.04); w lidze — koszulka okolicznościowa „w związku z rocznicą powstania klubu” (Podręcznik art. 6 ust. 3)`]));
+    uefa ? [] : [ZLOTY], [`herb jubileuszowy ≤100 cm²; w lidze — koszulka okolicznościowa „w związku z rocznicą powstania klubu”`]));
   if (uefa) return out; // w UEFA tylko zgłoszone stroje (+ ewentualnie herb jubileuszowy / logo charytatywne)
   // ——— derby u siebie: wzór z historii klubu, hasło na karku ———
   if (o.derby && uSiebie) {
@@ -90,7 +90,7 @@ export function edycjeMeczu(s: S, r: Rozgrywki, klubId: string, o: { derby?: str
   const dt = o.data;
   if (dt && dt.getMonth() === 10 && dt.getDate() >= 7 && dt.getDate() <= 15) {
     const pelna = kolorow(BIALY, CZERWONY) <= 3 || r.poziom >= 5;
-    out.push(nowa("niepodlegla", "Edycja niepodległościowa", pelna ? "biało-czerwone mankiety, flaga na karku, napis „NIEPODLEGŁA” — kolejka wokół 11 listopada" : "flaga na karku i napis „NIEPODLEGŁA” (biel i czerwień przekroczyłyby 3 kolory stroju — art. 6 ust. 5)",
+    out.push(nowa("niepodlegla", "Edycja niepodległościowa", pelna ? "biało-czerwone mankiety, flaga na karku, napis „NIEPODLEGŁA” — kolejka wokół 11 listopada" : "flaga na karku i napis „NIEPODLEGŁA” (biel i czerwień przekroczyłyby 3 kolory stroju)",
       pelna ? { mankiety: [BIALY, CZERWONY], flagaKark: true, napisKark: "NIEPODLEGŁA" } : { flagaKark: true, napisKark: "NIEPODLEGŁA" }, pelna ? [BIALY, CZERWONY] : []));
   }
   // ——— retro: okrągła rocznica (25/50 lat) mistrzostwa Polski klubu — kołnierz polo, jednolity wzór ———
@@ -101,10 +101,10 @@ export function edycjeMeczu(s: S, r: Rozgrywki, klubId: string, o: { derby?: str
   // ——— charytatywna: raz w sezonie (mecz u siebie, kolejka z hasza klubu) — sponsor główny odstępuje pierś fundacji ———
   const kolCh = 3 + (h32(`charyt:${k.id}:${s.sezon}`) % 12);
   if (uSiebie && s.kolejka === kolCh) out.push(nowa("charytatywna", "Koszulka charytatywna", `zamiast sponsora na piersi logo fundacji „${k.miasto} Pomaga” — koszulki meczowe na licytację po meczu`,
-    { piersCharytatywna: `Fundacja ${k.miasto} Pomaga` }, [], ["sponsor główny odstępuje miejsce na 1 mecz (zapis w umowie); w UEFA dozwolone jedno logo charytatywne (art. 32)"]));
+    { piersCharytatywna: `Fundacja ${k.miasto} Pomaga` }, [], ["sponsor główny odstępuje miejsce na 1 mecz (zapis w umowie); w UEFA dozwolone jedno logo charytatywne"]));
   // ——— „różowa” (październik, profilaktyka): różowe numery i nazwiska, różowe mankiety ———
   if (dt && dt.getMonth() === 9 && uSiebie && h32(`roz:${k.id}:${s.sezon}`) % 3 === 0 && dt.getDate() >= 15) out.push(nowa("rozowa", "Edycja profilaktyczna (październik)", "różowe numery, nazwiska i mankiety — akcja zachęcająca do badań profilaktycznych",
-    { kolorNapisow: ROZ, mankiety: [ROZ] }, [ROZ], ["kolor numerów musi kontrastować z koszulką (art. 6 ust. 12) — przy jasnej koszulce zostają zwykłe numery"]));
+    { kolorNapisow: ROZ, mankiety: [ROZ] }, [ROZ], ["kolor numerów musi kontrastować z koszulką — przy jasnej koszulce zostają zwykłe numery"]));
   return out.filter((e) => r.poziom >= 5 || e.kolorow <= 3 || e.rodzaj === "jubileusz");
 }
 
@@ -122,11 +122,11 @@ export function opaskaKapitana(r: Rozgrywki, o: { data?: Date; barwy?: [string, 
   const dt = o.data; const niep = !!dt && dt.getMonth() === 10 && dt.getDate() >= 7 && dt.getDate() <= 15;
   if (r.rodzaj === "uefa") return r.fazaUefa && r.fazaUefa !== "eliminacje" && r.fazaUefa !== "playoff"
     ? { kolor: "#0b1e5b", napis: "C", obwodka: BIALY, opis: "opaska kampanii UEFA (RESPECT) — dostarcza UEFA w fazie ligowej", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") }
-    : { kolor: o.barwy?.[0] ?? "#ffd200", napis: "C", opis: "opaska drużyny: jedno oznaczenie ≤50 cm², bez producenta i ozdób (art. 42.01h)", pewnosc: "V", zrodlo: zrodlo("uefaArt10_11") };
+    : { kolor: o.barwy?.[0] ?? "#ffd200", napis: "C", opis: "opaska drużyny: jedno oznaczenie ≤50 cm², bez producenta i ozdób", pewnosc: "V", zrodlo: zrodlo("uefaArt10_11") };
   if (r.rodzaj === "reprezentacja") return { kolor: BIALY, napis: "C", obwodka: CZERWONY, opis: "opaska reprezentacji (biało-czerwona)", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") };
   if (niep) return { kolor: BIALY, napis: "C", obwodka: CZERWONY, opis: "biało-czerwona opaska w kolejce niepodległościowej (za zgodą organizatora)", pewnosc: "gra", zrodlo: zrodlo("ifabPrawo4") };
   if (r.poziom === 1 && r.rodzaj === "liga") return { kolor: "#0e1d45", napis: "C", obwodka: "#c9a227", opis: "opaska ligowa (granat, znak Ekstraklasy) — praktyka ligi, regulamin strojów niepubliczny", pewnosc: "NV", zrodlo: zrodlo("regEkstra2627") };
-  return { kolor: o.barwy?.[1] && o.barwy[1].toLowerCase() !== BIALY ? o.barwy[1] : "#ffd200", napis: "C", opis: "opaska klubowa (Podręcznik PZPN i Uchwała IX/140 nie regulują wzoru)", pewnosc: "V", zrodlo: zrodlo("pmBetclic2526") };
+  return { kolor: o.barwy?.[1] && o.barwy[1].toLowerCase() !== BIALY ? o.barwy[1] : "#ffd200", napis: "C", opis: "opaska klubowa", pewnosc: "V", zrodlo: zrodlo("pmBetclic2526") };
 }
 
 /** Czarna opaska żałobna całej drużyny: pamięć zmarłego (kibic, zasłużony działacz) — minuta ciszy przed meczem. */

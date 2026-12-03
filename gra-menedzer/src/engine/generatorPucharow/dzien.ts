@@ -44,7 +44,7 @@ function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch, i: number): s
     if (kop && r.mecze.length >= 4) sm.push(`Kopciuszek rundy: ${kop.d.nazwa} (${NAZWA_KLASY[kop.d.klasa] ?? kop.d.klasa}) — najniżej notowany w stawce, która została w grze`);
     if (pog[0]) sm.push(`pogromcy faworytów: ${pog[0].d.nazwa} (${NAZWA_KLASY[pog[0].d.klasa] ?? pog[0].d.klasa}) — za burtą już ${pog[0].ofiary.map((o) => o.nazwa).join(", ")}`);
     const rek = noweRekordy(s, r, rokJesieni(s.sezon)); if (rek.length) sm.push(`rekord frekwencji: ${rek.slice(0, 2).join("; ")}`);
-    const prz = r.mecze.filter((m) => m.przeniesiony); if (prz.length) sm.push(`przeniesione na większy stadion (pkt 13.5–13.6 regulaminu): ${prz.slice(0, 3).map((m) => `${m.dom.nazwa} – ${m.gosc.nazwa} → ${m.obiekt?.split(" (")[0]}`).join("; ")}`);
+    const prz = r.mecze.filter((m) => m.przeniesiony); if (prz.length) sm.push(`przeniesione na większy stadion: ${prz.slice(0, 3).map((m) => `${m.dom.nazwa} – ${m.gosc.nazwa} → ${m.obiekt?.split(" (")[0]}`).join("; ")}`);
     const dzienne = r.mecze.filter((m) => !m.swiatla && m.godz && m.godz < "15:00").length; if (dzienne >= 3) sm.push(`${dzienne} meczów w środku dnia — gospodarze bez sztucznego oświetlenia muszą skończyć przed zmrokiem`);
     if (sm.length) out.push(`✨ STS PP — ${r.nazwa}: ${sm.join(" · ")}.`);
     return out;

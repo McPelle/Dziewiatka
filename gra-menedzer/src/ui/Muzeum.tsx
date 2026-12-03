@@ -12,7 +12,8 @@ import { barwyKlubu } from "./barwy";
 import { Herb } from "./Herb";
 import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
-import { Twarz, dnaOsoby } from "./Twarz";
+import { Twarz, dnaOsoby, propsStroju } from "./Twarz";
+import { strojZawodnikaTeraz } from "./strojOsoby";
 import { GaleriaZdjec, ZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { liczba } from "./format";
 import { gablotaKlubu } from "../engine/nagrody";
@@ -41,11 +42,12 @@ function Koszulka({ numer, nazwisko, sezon, kol1, kol2 }: { numer: number; nazwi
 function WierszLegendy({ s, klubId, l, miejsce, miara, odswiez }: { s: StanGry; klubId: string; l: LegendaKlubu; miejsce: number; miara: "mecze" | "gole"; odswiez: () => void }) {
   const blad = mozeZastrzec(s, klubId, l.id);
   const zastrzezony = (s.kluby[klubId]?.numeryZastrzezone ?? []).includes(l.numer) && muzeumOdczyt(s, klubId)?.zastrzezone.some((n) => n.id === l.id || (n.numer === l.numer && n.nazwisko === l.nazwisko));
-  const jersey = barwyKlubu(s.kluby[klubId]?.nazwa ?? "")[0];
+  // legenda w muzeum klubu — w stroju TEGO klubu (bramkarz w bramkarskim), z herbem i bieżącym kluczem pamięci (strojOsoby.ts)
+  const stroj = strojZawodnikaTeraz(s, { id: l.id, klubId, poz: l.poz, wiek: s.zawodnicy[l.id]?.wiek, kraj: l.kraj });
   return (
     <View style={[st.wiersz, { gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
       <Text style={{ width: 20, color: miejsce <= 3 ? M.akcent : K.szary, fontWeight: "900", textAlign: "right" }}>{miejsce}.</Text>
-      <Twarz seed={l.imie + l.nazwisko} cechy={l.twarz} kraj={l.kraj} rozmiar={34} jersey={jersey} zdjecie={s.zawodnicy[l.id]?.zdjecie} dna={s.zawodnicy[l.id]?.dna ?? dnaOsoby("zawodnik", l.id)} />
+      <Twarz seed={l.imie + l.nazwisko} cechy={l.twarz} kraj={l.kraj} rozmiar={34} key={stroj.klucz} {...propsStroju(s, stroj)} zdjecie={s.zawodnicy[l.id]?.zdjecie} dna={s.zawodnicy[l.id]?.dna ?? dnaOsoby("zawodnik", l.id)} />
       <View style={{ flex: 1 }}>
         <Text style={[st.tekst, { fontSize: 14, fontWeight: "700" }]} numberOfLines={1}>
           {l.imie} {l.nazwisko} {l.wychowanek ? "🎓" : ""}{l.kapitan ? " ©" : ""}{zastrzezony ? " 🏛" : ""}

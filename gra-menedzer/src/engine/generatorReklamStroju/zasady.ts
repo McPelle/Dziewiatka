@@ -31,7 +31,7 @@ export function zasadyReklam(r: Rozgrywki): ZasadyReklam {
         zrodla: [zrodlo("uefaEq2026"), zrodlo("uefaArt28")], pewnosc: "V" };
     }
     case "reprezentacja":
-      return { miejsca: [], limity: {}, maxPrzod: 0, maxTyl: 0, stadion: { bandy: false, scianka: false, czysty: "mecz reprezentacji — powierzchnie PZPN/UEFA" }, opis: "Reprezentacje: reklamy na strojach meczowych zakazane (UEFA art. 26.02)", zrodla: [zrodlo("uefaEq2026")], pewnosc: "V" };
+      return { miejsca: [], limity: {}, maxPrzod: 0, maxTyl: 0, stadion: { bandy: false, scianka: false, czysty: "mecz reprezentacji — powierzchnie PZPN/UEFA" }, opis: "Reprezentacje: reklamy na strojach meczowych zakazane", zrodla: [zrodlo("uefaEq2026")], pewnosc: "V" };
     case "pucharPolski":
       return { miejsca: ["piers", "plecyGora", "plecyDol", "spodenki"], limity: { piers: 350, plecyGora: 80, plecyDol: 80, spodenki: 200 }, maxPrzod: 3, maxTyl: 2,
         stadion: { bandy: !r.cwiercfinalPlus, scianka: false, ledLigi: "tablica centralna PP 6×1 m", czysty: r.cwiercfinalPlus ? "od 1/4 finału wszystkie powierzchnie reklamowe stadionu w dyspozycji PZPN" : undefined },
@@ -51,13 +51,13 @@ export function zasadyReklam(r: Rozgrywki): ZasadyReklam {
   if (p <= 4 && r.rodzaj !== "pucharZPN") return { miejsca: ["piers", "rekaw", "plecyGora", "plecyDol", "spodenki"], limity: PZPN_LIMITY, maxPrzod: 3, maxTyl: 2, stadion: { bandy: true, scianka: p === 4, ledLigi: "tablica centralna 6×1 m w pierwszym rzędzie; nośniki partnerów ligi" },
     opis: `Betclic ${p - 1}. Liga: śliniak ≤96 cm², prawy rękaw — logo ligi ≤81 cm²; klub: przód ≤350 cm² (max 3), lewy rękaw ≤64 cm², tył max 2, spodenki ≤200 cm²`, zrodla: [z25], pewnosc: "V" };
   return { miejsca: ["piers", "rekaw", "plecyGora", "plecyDol", "kark", "spodenki"], limity: {}, maxPrzod: 3, maxTyl: 3, stadion: { bandy: true, scianka: true },
-    opis: "Ligi i puchary ZPN: brak przepisów o reklamach na strojach (Uchwała IX/140) — obowiązuje tylko prawo (zakaz tytoniu, alkoholu poza piwem 0,0%)", zrodla: [zrodlo("ix140"), zrodlo("uwtpa")], pewnosc: "V" };
+    opis: "Ligi i puchary ZPN: brak przepisów o reklamach na strojach — obowiązuje tylko prawo (zakaz tytoniu, alkoholu poza piwem 0,0%)", zrodla: [zrodlo("ix140"), zrodlo("uwtpa")], pewnosc: "V" };
 }
 
 /** Prawo: branża marki → dozwolone / wariant zgodny z prawem (UEFA 27.01, 31.07; u.w.t.p.a. art. 13¹; ustawa tytoniowa art. 8). */
 export function prawoReklamy(nazwa: string): { dozwolona: boolean; wariant?: string; powod?: string } {
-  if (/tyto|papieros|cygar|e-?papier/i.test(nazwa)) return { dozwolona: false, powod: "zakaz reklamy wyrobów tytoniowych (ustawa tytoniowa, art. 8; UEFA 27.01)" };
-  if (/wódk|wodk|gorzel|spirytus|destylarn|whisk|likier|winiarn|winnic/i.test(nazwa)) return { dozwolona: false, powod: "zakaz reklamy alkoholu poza piwem (u.w.t.p.a. art. 13¹ ust. 1; UEFA 27.01 — >15%)" };
-  if (/browar|piw/i.test(nazwa) && !/0,0/.test(nazwa)) return { dozwolona: true, wariant: `${nazwa} 0,0%`, powod: "producent alkoholu nie może informować o sponsorowaniu imprez sportowych (art. 13¹ ust. 6) — marka bezalkoholowa 0,0%" };
+  if (/tyto|papieros|cygar|e-?papier/i.test(nazwa)) return { dozwolona: false, powod: "zakaz reklamy wyrobów tytoniowych" };
+  if (/wódk|wodk|gorzel|spirytus|destylarn|whisk|likier|winiarn|winnic/i.test(nazwa)) return { dozwolona: false, powod: "zakaz reklamy alkoholu poza piwem (>15%)" };
+  if (/browar|piw/i.test(nazwa) && !/0,0/.test(nazwa)) return { dozwolona: true, wariant: `${nazwa} 0,0%`, powod: "producent alkoholu nie może informować o sponsorowaniu imprez sportowych — marka bezalkoholowa 0,0%" };
   return { dozwolona: true };
 }

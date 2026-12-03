@@ -53,7 +53,7 @@ export function zgodaNaZmiane(s: StanGry, z: Zawodnik, nowy: Klub, r: Rng): Decy
   }
   // „Porozumienie” za zgodę: symboliczne, zależne od roli; dla młodych zamiast tego ekwiwalent (nie łączymy obu).
   const porozumienie = ekw > 0 ? 0 : Math.round(((kluczowy ? r.int(4, 15) : r.int(0, 6)) * 100) * (stary.poziom <= 6 ? 1.5 : 1) / 100) * 100;
-  return { zgoda: true, porozumienie, ekwiwalent: ekw, powod: porozumienie > 0 ? `zgoda za porozumieniem (zwrot kosztów: ${porozumienie} zł)` : ekw > 0 ? "zgoda — klub pozyskujący zapłaci ekwiwalent za wyszkolenie (uchwała PZPN V/88)" : "zgoda bez warunków" };
+  return { zgoda: true, porozumienie, ekwiwalent: ekw, powod: porozumienie > 0 ? `zgoda za porozumieniem (zwrot kosztów: ${porozumienie} zł)` : ekw > 0 ? "zgoda — klub pozyskujący zapłaci ekwiwalent za wyszkolenie" : "zgoda bez warunków" };
 }
 
 /** Wypożyczenie (transfer czasowy) amatora jest dopuszczalne: min. jedna runda, max do końca sezonu i nie dłużej niż deklaracja. */
@@ -65,6 +65,6 @@ export const ZASADY_AMATORA = [
   "Amator gra na podstawie deklaracji gry (czas określony). W trakcie deklaracji zmiana klubu tylko za zgodą klubu macierzystego (potwierdzenie w Extranecie).",
   "Bez zgody — po wygaśnięciu deklaracji (30 czerwca). Nowy klub można związać wcześniej, gdy do końca deklaracji zostało najwyżej 6 miesięcy.",
   "Rozwiązanie deklaracji w trakcie sezonu — tylko pisemnym porozumieniem klubu i zawodnika; zmiana barw w najbliższym okresie transferowym.",
-  "Za amatora nie płaci się kwoty transferowej. Za zawodnika do 23 lat klub pozyskujący płaci ekwiwalent za wyszkolenie (uchwała PZPN V/88) — chyba że minęło 18 miesięcy karencji.",
+  "Za amatora nie płaci się kwoty transferowej. Za zawodnika do 23 lat klub pozyskujący płaci ekwiwalent za wyszkolenie — chyba że minęło 18 miesięcy karencji.",
   "Wypożyczenie amatora: co najmniej jedna runda, najdłużej do końca sezonu i nie dłużej niż jego deklaracja.",
 ];

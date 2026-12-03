@@ -69,11 +69,11 @@ const KRYT_ESA = [
   "mniej punktów karnych za kartki (żółta 1, czerwona 3, dwie żółte 3)", "wyższe miejsce w klasyfikacji Fair Play", "losowanie (Ekstraklasa SA)",
 ];
 const INNE_ZPN = {
-  rezerwy: "Rezerwy (II, III…) grają tylko w klasie niższej niż pierwszy zespół; gdy pierwszy zespół spadnie do klasy rezerw albo rezerwy wywalczą awans do klasy pierwszego zespołu, rezerwy są automatycznie przesuwane klasę niżej, a awans przechodzi na kolejną drużynę (IX/140 § 2 ust. 6–8; XII/183 § 2–3).",
-  wycofanie: "Drużyna, która zrezygnuje z rozgrywek albo nie rozegra z własnej winy 3 meczów, jest przesuwana o dwie klasy niżej; gdy rozegrała < 50% meczów — jej wyniki są anulowane, przy ≥ 50% — w pozostałych meczach walkowery dla rywali (IX/140 § 19).",
-  walkower: "Walkower 0:3 na niekorzyść drużyny winnej (IX/140 § 7); niestawienie się — także kara finansowa wg regulaminu ZPN.",
+  rezerwy: "Rezerwy (II, III…) grają tylko w klasie niższej niż pierwszy zespół; gdy pierwszy zespół spadnie do klasy rezerw albo rezerwy wywalczą awans do klasy pierwszego zespołu, rezerwy są automatycznie przesuwane klasę niżej, a awans przechodzi na kolejną drużynę.",
+  wycofanie: "Drużyna, która zrezygnuje z rozgrywek albo nie rozegra z własnej winy 3 meczów, jest przesuwana o dwie klasy niżej; gdy rozegrała < 50% meczów — jej wyniki są anulowane, przy ≥ 50% — w pozostałych meczach walkowery dla rywali.",
+  walkower: "Walkower 0:3 na niekorzyść drużyny winnej; niestawienie się — także kara finansowa wg regulaminu ZPN.",
   kary: "Kara ujemnych punktów (np. za zadłużenie lub decyzję komisji dyscyplinarnej) odejmowana od dorobku — dorobek może być ujemny.",
-  uzupelnianie: "Miejsce klubu bez licencji / rezygnującego zajmuje kolejna drużyna tabeli ligi niżej, a gdy jej brak — najwyżej sklasyfikowany spadkowicz (XII/183 § 1–3). Liczebność grup stała wg regulaminu (spadki zależne od liczby spadkowiczów z ligi wyżej).",
+  uzupelnianie: "Miejsce klubu bez licencji / rezygnującego zajmuje kolejna drużyna tabeli ligi niżej, a gdy jej brak — najwyżej sklasyfikowany spadkowicz. Liczebność grup stała wg regulaminu (spadki zależne od liczby spadkowiczów z ligi wyżej).",
 };
 
 /** Opis jednego baraży wojewódzkiego (regulyZpn) jako etapy ścieżki. */
@@ -112,41 +112,41 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   const n = rozmiar ?? (sz === "E" || sz === "1L" || sz === "2L" || sz === "3L" ? 18 : 0);
   const p: PrzepisyLigi = { poziom, nazwa, szczebel: sz, organizator: "", liczebnosc: "", awans: [], spadek: [], baraze: { oAwans: [], oUtrzymanie: [] },
     kryteria: KRYT_PZPN, inne: { ...INNE_ZPN, licencja: "" }, nagrody: [], zrodla: [] };
-  const licAwans = (cel: number) => minPojemnoscLicencji(cel) ? `Awans i baraże tylko z licencją na wyższy szczebel (stadion min. ${minPojemnoscLicencji(cel).toLocaleString("pl-PL")} miejsc siedzących — albo umowa na stadion zastępczy w województwie); bez licencji miejsce przechodzi na kolejną drużynę (XII/183).` : "Licencja ZPN na sezon (wymogi organizacyjne ZPN) — bez kryterium pojemności stadionu w grze.";
+  const licAwans = (cel: number) => minPojemnoscLicencji(cel) ? `Awans i baraże tylko z licencją na wyższy szczebel (stadion min. ${minPojemnoscLicencji(cel).toLocaleString("pl-PL")} miejsc siedzących — albo umowa na stadion zastępczy w województwie); bez licencji miejsce przechodzi na kolejną drużynę.` : "Licencja ZPN na sezon (wymogi organizacyjne ZPN) — bez kryterium pojemności stadionu w grze.";
   const pzpnInne = { ...INNE_ZPN,
-    wycofanie: "Rezygnacja przed lub w trakcie sezonu albo 3 niestawiennictwa z własnej winy — przesunięcie o dwie klasy niżej i kara (1. Liga 8000 zł, 2./3. Liga 5000 zł); < 50% meczów — wyniki anulowane, ≥ 50% — walkowery w pozostałych (VI/78 art. 12 ust. 2–4).",
-    walkower: "Walkower 0:3; za niestawienie się kara: 1. Liga 100 000 zł, 2. Liga 30 000 zł, 3. Liga 10 000 zł (VI/78 art. 10 ust. 7, art. 12 ust. 1).",
+    wycofanie: "Rezygnacja przed lub w trakcie sezonu albo 3 niestawiennictwa z własnej winy — przesunięcie o dwie klasy niżej i kara (1. Liga 8000 zł, 2./3. Liga 5000 zł); < 50% meczów — wyniki anulowane, ≥ 50% — walkowery w pozostałych.",
+    walkower: "Walkower 0:3; za niestawienie się kara: 1. Liga 100 000 zł, 2. Liga 30 000 zł, 3. Liga 10 000 zł.",
   };
 
   if (sz === "E") {
     p.organizator = "Ekstraklasa SA (z upoważnienia PZPN)";
     p.liczebnosc = "18 drużyn, mecz i rewanż (34 kolejki).";
     p.awans = ["1. miejsce — Mistrz Polski, eliminacje Ligi Mistrzów UEFA; dalsze miejsca i zdobywca Pucharu Polski — eliminacje Ligi Europy / Ligi Konferencji (lista dostępu UEFA)."];
-    p.spadek = ["16., 17. i 18. miejsce spadają do Betclic 1. Ligi — bez baraży o utrzymanie (art. 7.1)."];
+    p.spadek = ["16., 17. i 18. miejsce spadają do Betclic 1. Ligi — bez baraży o utrzymanie."];
     p.kryteria = KRYT_ESA;
-    p.inne = { ...pzpnInne, rezerwy: "Rezerwy klubów Ekstraklasy grają w niższych ligach (najwyżej 2. Liga w grze); nigdy w lidze pierwszego zespołu (IX/140 § 2 ust. 7).",
-      walkower: "Walkower orzeka Komisja Ligi Ekstraklasy SA (art. 5.6).", licencja: `Licencja na Ekstraklasę: stadion min. ${minPojemnoscLicencji(1).toLocaleString("pl-PL")} miejsc siedzących (1000 zadaszonych), kryteria sportowe, finansowe, prawne, personalne.` };
+    p.inne = { ...pzpnInne, rezerwy: "Rezerwy klubów Ekstraklasy grają w niższych ligach (najwyżej 2. Liga w grze); nigdy w lidze pierwszego zespołu.",
+      walkower: "Walkower orzeka Komisja Ligi Ekstraklasy SA.", licencja: `Licencja na Ekstraklasę: stadion min. ${minPojemnoscLicencji(1).toLocaleString("pl-PL")} miejsc siedzących (1000 zadaszonych), kryteria sportowe, finansowe, prawne, personalne.` };
     const t1 = TROFEA_CENTRALNE["ekstraklasa-1"];
-    p.nagrody = [`${t1?.nazwa ?? "Trofeum Mistrza Polski"} + 45 złotych medali (art. 6.1); 2. miejsce — 45 srebrnych, 3. — brązowe medale.`,
+    p.nagrody = [`${t1?.nazwa ?? "Trofeum Mistrza Polski"} + 45 złotych medali; 2. miejsce — 45 srebrnych, 3. — brązowe medale.`,
       "Prawa TV (model gry wg zasad podziału Ekstraklasy SA, rozliczenie 2025/26 — pula ok. 301 mln zł): 50% po równo, 33,5% wg miejsca w tabeli, 14% ranking historyczny.",
-      "Młodzieżowiec 2.0 (uchwała PZPN V/65): pula 10 mln zł za minuty młodzieżowców.", "Gala Ekstraklasy: Piłkarz, Trener, Bramkarz, Obrońca, Pomocnik, Napastnik, Młodzieżowiec Sezonu, Król strzelców."];
+      "Młodzieżowiec 2.0: pula 10 mln zł za minuty młodzieżowców.", "Gala Ekstraklasy: Piłkarz, Trener, Bramkarz, Obrońca, Pomocnik, Napastnik, Młodzieżowiec Sezonu, Król strzelców."];
     p.zrodla = [{ ...PZPN.ekstraklasa, paragraf: "art. 5.2, 6, 7.1" }, PZPN.licencje];
     return p;
   }
   if (sz === "1L" || sz === "2L") {
     const jedynka = sz === "1L";
     p.organizator = "PZPN — Departament Rozgrywek Krajowych";
-    p.liczebnosc = "18 drużyn w jednej grupie, mecz i rewanż (VI/78 art. 1 ust. " + (jedynka ? "1" : "2") + ").";
-    p.awans = [`1. i 2. miejsce — awans do ${jedynka ? "Ekstraklasy" : "1. Ligi"}.`, `3.–6. miejsce — baraże o 1 miejsce w ${jedynka ? "Ekstraklasie" : "1. Lidze"} (art. 11 ${jedynka ? "I" : "II"} ust. 2).`];
+    p.liczebnosc = "18 drużyn w jednej grupie, mecz i rewanż ( ust. " + (jedynka ? "1" : "2") + ").";
+    p.awans = [`1. i 2. miejsce — awans do ${jedynka ? "Ekstraklasy" : "1. Ligi"}.`, `3.–6. miejsce — baraże o 1 miejsce w ${jedynka ? "Ekstraklasie" : "1. Lidze"} ( ${jedynka ? "I" : "II"} ust. 2).`];
     p.baraze.oAwans = [
       { etap: "Półfinały", uczestnicy: "3. vs 6. oraz 4. vs 5.", format: "mecz", gospodarz: "3. i 4. drużyna tabeli", remis: "dogrywka 2×15, potem rzuty karne" },
       { etap: "Finał", uczestnicy: "zwycięzcy półfinałów", format: "mecz", gospodarz: "drużyna wyżej sklasyfikowana w tabeli", remis: "dogrywka 2×15, potem rzuty karne" },
     ];
-    p.spadek = jedynka ? ["16.–18. miejsce spada do 2. Ligi (art. 11 I ust. 4); baraż o utrzymanie zniesiony."]
-      : ["15.–18. miejsce spada do właściwej terytorialnie grupy 3. Ligi (art. 11 II ust. 4).", "13. i 14. miejsce — baraż o utrzymanie: dwumecz ze zwycięzcami I etapu baraży wicemistrzów grup 3. Ligi (art. 11 II ust. 5, IV)."];
+    p.spadek = jedynka ? ["16.–18. miejsce spada do 2. Ligi; baraż o utrzymanie zniesiony."]
+      : ["15.–18. miejsce spada do właściwej terytorialnie grupy 3. Ligi.", "13. i 14. miejsce — baraż o utrzymanie: dwumecz ze zwycięzcami I etapu baraży wicemistrzów grup 3. Ligi."];
     if (!jedynka) p.baraze.oUtrzymanie = [{ etap: "II etap baraży o 2. Ligę", uczestnicy: "13. drużyna vs zwycięzca pary nr 1 I etapu, 14. vs zwycięzca pary nr 2 (wicemistrzowie grup 3. Ligi)", format: "dwumecz", gospodarz: "pierwszy mecz u drużyny z 3. Ligi", remis: "dogrywka i rzuty karne po rewanżu" }];
     p.inne = { ...pzpnInne, licencja: `Licencja na ${jedynka ? "1. Ligę" : "2. Ligę"} (stadion min. ${minPojemnoscLicencji(jedynka ? 2 : 3).toLocaleString("pl-PL")} miejsc). ${licAwans(jedynka ? 1 : 2)}`,
-      rezerwy: jedynka ? "Rezerwy nie mogą grać w 1. Lidze (w grze: najwyżej 2. Liga) ani w lidze pierwszego zespołu (IX/140 § 2 ust. 7)." : INNE_ZPN.rezerwy };
+      rezerwy: jedynka ? "Rezerwy nie mogą grać w 1. Lidze (w grze: najwyżej 2. Liga) ani w lidze pierwszego zespołu." : INNE_ZPN.rezerwy };
     const t = TROFEA_CENTRALNE[jedynka ? "liga1-1" : "liga2-1"];
     p.nagrody = [t ? `${t.nazwa}${t.medale ? " + złote medale" : ""}.` : "Tytuł mistrza ligi.", jedynka ? (TROFEA_CENTRALNE["liga1-awans"]?.nazwa ?? "") + " dla drużyn awansujących." : "", "Młodzieżowiec 2.0: pula 18 mln zł dla 1. i 2. Ligi (punkty za minuty młodzieżowców)."].filter(Boolean);
     p.zrodla = [{ ...PZPN.regulamin123, paragraf: `art. 1, art. 10–12 (art. 11 ${jedynka ? "I" : "II i IV"})` }, PZPN.licencje];
@@ -156,14 +156,14 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
     const g = (/gr\.?\s*(IV|III|II|I|\d)/i.exec(nazwa)?.[1] ?? "").toUpperCase();
     const nr = ({ I: 1, II: 2, III: 3, IV: 4, "1": 1, "2": 2, "3": 3, "4": 4 } as Record<string, 1 | 2 | 3 | 4>)[g];
     p.organizator = "PZPN — Departament Rozgrywek Krajowych";
-    p.liczebnosc = `72 drużyny w 4 grupach po 18; ta grupa${nr ? ` (gr. ${nr})` : ""}: kluby z województw ${nr ? GRUPY_III_LIGI[nr].join(", ") : "wg siedziby"} (VI/78 art. 1 ust. 3).`;
-    p.awans = ["1. miejsce każdej grupy — awans do 2. Ligi (art. 11 III ust. 1).", "2. miejsce — baraże o 2. Ligę: I etap wicemistrzów 4 grup, II etap — dwumecz z 13./14. drużyną 2. Ligi (art. 11 III ust. 2, IV)."];
+    p.liczebnosc = `72 drużyny w 4 grupach po 18; ta grupa${nr ? ` (gr. ${nr})` : ""}: kluby z województw ${nr ? GRUPY_III_LIGI[nr].join(", ") : "wg siedziby"} .`;
+    p.awans = ["1. miejsce każdej grupy — awans do 2. Ligi.", "2. miejsce — baraże o 2. Ligę: I etap wicemistrzów 4 grup, II etap — dwumecz z 13./14. drużyną 2. Ligi."];
     p.baraze.oAwans = [
       { etap: "I etap", uczestnicy: "wicemistrzowie 4 grup 3. Ligi — 2 pary", format: "mecz", gospodarz: "układ par i gospodarzy losowany", remis: "dogrywka 2×15, potem rzuty karne" },
       { etap: "II etap", uczestnicy: "zwycięzca pary nr 1 vs 13. drużyna 2. Ligi, zwycięzca pary nr 2 vs 14. drużyna 2. Ligi", format: "dwumecz", gospodarz: "pierwszy mecz u drużyny z 3. Ligi", remis: "dogrywka i rzuty karne po rewanżu" },
     ];
-    p.spadek = ["Bazowo 15.–18. miejsce spada do właściwej terytorialnie 4. ligi (art. 11 III ust. 3).",
-      "Spadki zależne: liczba spadkowiczów z grupy rośnie o każdego spadkowicza z 2. Ligi (i przegranego baraż 13./14.) z województw tej grupy i maleje, gdy jej wicemistrz wygra baraże (art. 11 III ust. 4). Do grupy awansują mistrzowie 4. lig jej 4 województw + zwycięzca baraży wicemistrzów 4. lig (VI/85)."];
+    p.spadek = ["Bazowo 15.–18. miejsce spada do właściwej terytorialnie 4. ligi.",
+      "Spadki zależne: liczba spadkowiczów z grupy rośnie o każdego spadkowicza z 2. Ligi (i przegranego baraż 13./14.) z województw tej grupy i maleje, gdy jej wicemistrz wygra baraże. Do grupy awansują mistrzowie 4. lig jej 4 województw + zwycięzca baraży wicemistrzów 4. lig."];
     p.inne = { ...pzpnInne, licencja: `Licencja na 3. Ligę (stadion min. ${minPojemnoscLicencji(4)} miejsc). ${licAwans(3)}` };
     p.nagrody = [`${TROFEA_CENTRALNE["liga3-1"]?.nazwa ?? "Mistrzostwo grupy"} — regulamin nie przewiduje trofeum (w grze tytuł + patera bez logo).`];
     p.zrodla = [{ ...PZPN.regulamin123, paragraf: "art. 1 ust. 3, art. 11 III–IV, art. 12" }, PZPN.vi85, PZPN.licencje];
@@ -180,13 +180,13 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   const wyzsza = ligi[poziom - 2] ?? "", nizsza = ligi[poziom] ?? "";
   if (sz === "IV") {
     const g = woj ? grupaIIILigi(woj) : undefined;
-    p.awans = [`1. miejsce — awans do 3. Ligi${g ? ` gr. ${g}` : ""} (VI/85; ${zr?.dokument ?? "regulamin ZPN"}).`,
-      `2. miejsce — baraże wicemistrzów 4. lig województw grupy${g ? ` ${g} (${GRUPY_III_LIGI[g].join(", ")})` : ""} o 1 miejsce w 3. Lidze (VI/85).`];
+    p.awans = [`1. miejsce — awans do 3. Ligi${g ? ` gr. ${g}` : ""} ( ${zr?.dokument ?? "regulamin ZPN"}).`,
+      `2. miejsce — baraże wicemistrzów 4. lig województw grupy${g ? ` ${g} (${GRUPY_III_LIGI[g].join(", ")})` : ""} o 1 miejsce w 3. Lidze.`];
     p.baraze.oAwans = [
-      { etap: "I etap (półfinały)", uczestnicy: "wicemistrzowie 4. lig 4 województw grupy 3. Ligi (z licencją na 3. Ligę; przy kilku grupach 4. ligi w województwie uczestnika wyłania WZPN) — 2 pary, po 1 meczu (VI/85 art. 6 ust. 1–2, 4–5)", format: "mecz", gospodarz: "układ par i gospodarzy — losowanie (art. 6 ust. 2c)", remis: "dogrywka, potem rzuty karne (VI/78 art. 7 — 6. zmiana i 4. przerwa w dogrywce meczu barażowego)" },
-      { etap: "II etap (finał)", uczestnicy: "zwycięzcy I etapu — 1 mecz; zwycięzca gra w 3. Lidze (art. 6 ust. 3–4). Baraże prowadzi WZPN właściwy dla grupy 3. Ligi, prowadzący jej procedurę licencyjną", format: "mecz", gospodarz: "losowanie (art. 6 ust. 4b)", remis: "dogrywka, potem rzuty karne" },
+      { etap: "I etap (półfinały)", uczestnicy: "wicemistrzowie 4. lig 4 województw grupy 3. Ligi (z licencją na 3. Ligę; przy kilku grupach 4. ligi w województwie uczestnika wyłania WZPN) — 2 pary, po 1 meczu", format: "mecz", gospodarz: "układ par i gospodarzy — losowanie", remis: "dogrywka, potem rzuty karne (6. zmiana i 4. przerwa w dogrywce meczu barażowego)" },
+      { etap: "II etap (finał)", uczestnicy: "zwycięzcy I etapu — 1 mecz; zwycięzca gra w 3. Lidze. Baraże prowadzi WZPN właściwy dla grupy 3. Ligi, prowadzący jej procedurę licencyjną", format: "mecz", gospodarz: "losowanie", remis: "dogrywka, potem rzuty karne" },
     ];
-    p.inne = { ...INNE_ZPN, licencja: `Licencja na 3. Ligę — proces nadzwyczajny: wniosek do 5 dni od wezwania po sezonie (System licencyjny 2026/27 pkt 3.6). ${licAwans(4)}` };
+    p.inne = { ...INNE_ZPN, licencja: `Licencja na 3. Ligę — proces nadzwyczajny: wniosek do 5 dni od wezwania po sezonie. ${licAwans(4)}` };
     p.zrodla.push(PZPN.vi85, { ...PZPN.regulamin123, paragraf: "art. 1 ust. 3, art. 11 III" }, { ...PZPN.licencje, paragraf: "pkt 3.6" });
   } else if (rGora) {
     p.awans = [`Do ${dopLigi(wyzsza)} ${rGora.awans === 1 ? "awansuje bezpośrednio mistrz grupy" : rGora.awans ? `awansują bezpośrednio drużyny z miejsc 1.–${rGora.awans}.` : "awans wyłania grupa finałowa albo baraż"}${rGora.baraz ? `, a o kolejne miejsce gra się ${rGora.baraz.format === "dwumecz" ? "dwumecz barażowy" : rGora.baraz.format === "turniej" ? "turniej barażowy" : "mecz barażowy"}` : ""}. ${rGora.opis}`];
@@ -201,7 +201,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
     const bu = rDol.barazUtrzymania;
     if (bu) p.baraze.oUtrzymanie = [...p.baraze.oUtrzymanie, { etap: `Baraż o utrzymanie ${bu.miejsce}. drużyn grup (warunkowy)`, uczestnicy: `${bu.miejsce}. drużyny równoległych grup ${nazwa} — rozgrywany tylko, gdy łączna liczba spadkowiczów z grup jest nieparzysta (spadli z ligi wyżej + awanse z klas niżej − awanse wyżej); przegrany spada`, format: bu.format, gospodarz: bu.format === "dwumecz" ? "rewanż u drużyny z lepszym bilansem w tabeli" : "wg losowania", remis: bu.dogrywka ? "dogrywka i rzuty karne" : "rzuty karne" }];
   } else if (nizsza) p.spadek = [`Spadek do ${nizsza} wg regulaminu ${zpn.skrot}.`];
-  else p.spadek = ["Najniższa klasa — bez spadków. Nowe kluby i reaktywowane drużyny zaczynają tu (IX/140 § 17)."];
+  else p.spadek = ["Najniższa klasa — bez spadków. Nowe kluby i reaktywowane drużyny zaczynają tu."];
   if (sz !== "IV") p.inne.licencja = licAwans(poziom - 1);
   if (zr) p.zrodla.unshift(zr);
   p.zrodla.push({ ...PZPN.ix140, paragraf: "§ 2 ust. 6–8, § 16 ust. 3, § 17, § 19" }, PZPN.xii183);

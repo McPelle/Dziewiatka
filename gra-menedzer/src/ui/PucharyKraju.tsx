@@ -1,17 +1,20 @@
 // Puchary kraju (generatorPucharow): drabinki wszystkich rozgrywek pucharowych sezonu — podokręgi → 16 × PP ZPN →
-// STS Puchar Polski → Superpuchar (+ Superpuchar Dolnego Śląska), terminy, wyniki, droga klubu gracza, regulaminy ze źródłami,
+// STS Puchar Polski → Superpuchar (+ Superpuchar Dolnego Śląska), terminy, wyniki, droga klubu gracza, regulaminy (bez przypisów i adresów źródeł),
 // nagrody i archiwum zdobywców. Ładowany WYŁĄCZNIE leniwie (import() z PucharEkran) — razem z silnikiem kraju i encyklopedią.
-import { useEffect, useMemo, useState } from "react";
-import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { sezonPucharow } from "../engine/generatorPucharow/kraj";
 import { iso, tekstWyniku } from "../engine/generatorPucharow/model";
-import { finalyPP, historiaSuperpucharu, zdobywcyZpn, liczbaTrofeowPP, zrodlaArchiwum, type WpisArchiwum } from "../engine/generatorPucharow/archiwum";
-import type { MeczPuch, Rozgrywki, RundaPuch, SezonPucharow } from "../engine/generatorPucharow/typy";
+import { finalyPP, historiaSuperpucharu, zdobywcyZpn, liczbaTrofeowPP, type WpisArchiwum } from "../engine/generatorPucharow/archiwum";
+import type { Druzyna, GolPP, MeczPuch, Rozgrywki, RundaPuch, SezonPucharow } from "../engine/generatorPucharow/typy";
+import { zawodnikZKadry } from "../engine/generatorPucharow/silnik";
+import { losowanieNaZywo } from "../engine/puchar";
+import { ProfilZawodnika } from "./ProfilZawodnika";
 import { zpnSciezki } from "../engine/zpn";
 import { dataGry } from "../engine/extranet";
 import { krolowieStrzelcow, strzelcyMeczu, tekstGola } from "../engine/generatorPucharow/kadry";
-import { kopciuszek, NAZWA_KLASY, niespodzianki, paryLosowania, pogromcy, premieRund, rekordyFrekwencji } from "../engine/generatorPucharow/smaczki";
+import { bezPrzypisow, kopciuszek, NAZWA_KLASY, niespodzianki, paryLosowania, pogromcy, premieRund, rekordyFrekwencji } from "../engine/generatorPucharow/smaczki";
 import { LogoLigi } from "./LogoLigi";
 import { zl } from "./format";
 import { K, st } from "./styl";
@@ -20,7 +23,8 @@ import { M } from "./motyw";
 type Zakladka = "droga" | "sts" | "zpn" | "super" | "terminy" | "archiwum";
 const ZAKLADKI: [Zakladka, string][] = [["droga", "Nasza droga"], ["sts", "STS Puchar Polski"], ["zpn", "PP ZPN (16)"], ["super", "Superpuchary"], ["terminy", "Terminarz"], ["archiwum", "Archiwum"]];
 const dataPl = (t: string) => (t ? t.split("-").reverse().join(".") : "termin wg kolejki");
-const otworz = (u: string) => { Linking.openURL(u).catch(() => {}); };
+/** Podgląd zawodnika z kadry pucharowej: utrwala drużynę w świecie gry (skauting, obserwacja, transfer) i otwiera profil. */
+const PokazZawodnika = createContext<(d: Druzyna, g: { dna?: number; id?: string; kto: string }) => void>(() => {});
 
 function Mecz({ m, moj, s }: { m: MeczPuch; moj: string; s: StanGry }) {
   const [otw, setOtw] = useState(false);
@@ -28,7 +32,7 @@ function Mecz({ m, moj, s }: { m: MeczPuch; moj: string; s: StanGry }) {
   const w = m.wynikTekst ? m.wynikTekst : tekstWyniku(m);
   const zwD = m.zwyciezca === m.dom.klucz;
   if (m.wynikTekst && m.wynikTekst.includes(m.dom.nazwa)) return <Text style={[st.maly, { color: nasz ? M.akcent : K.tekst, paddingVertical: 2 }]}>{m.wynikTekst}</Text>;
-  const gole = otw ? strzelcyMeczu(s, m) : [];
+  const gole = otw ? strzelcyMeczu(s, m) : []; const pokaz = useContext(PokazZawodnika);
   return (
     <Pressable style={{ paddingVertical: 2 }} onPress={() => setOtw(!otw)} accessibilityRole="button">
       <Text numberOfLines={2} style={[st.maly, { color: nasz ? M.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>
@@ -41,7 +45,7 @@ function Mecz({ m, moj, s }: { m: MeczPuch; moj: string; s: StanGry }) {
       {(m.widzowie > 0 || m.transmisja || m.obiekt) && (
         <Text style={[st.maly, { color: K.szary, fontSize: 11 }]}>{[m.godz ? `🕒 ${m.godz}${m.swiatla ? " 💡" : ""}` : "", m.widzowie > 0 ? `👥 ${m.widzowie.toLocaleString("pl-PL")}${m.komplet ? " (komplet)" : ""}` : "", m.transmisja ? `📺 ${m.transmisja}` : "", m.obiekt ? `🏟 ${m.obiekt}` : "", m.neutralny ? "teren neutralny" : ""].filter(Boolean).join(" · ")}</Text>
       )}
-      {otw && (gole.length ? <Text style={[st.maly, { fontSize: 11 }]}>⚽ {gole.map((g) => `${tekstGola(g)} (${g.strona === "dom" ? m.dom.nazwa : m.gosc.nazwa})`).join(" · ")}</Text>
+      {otw && (gole.length ? <Text style={[st.maly, { fontSize: 11 }]}>⚽ {gole.map((g, i) => <Text key={i}>{i ? " · " : ""}<Text style={{ color: g.samoboj ? K.szary : K.niebieski }} onPress={g.samoboj ? undefined : () => pokaz(g.strona === "dom" ? m.dom : m.gosc, g)}>{tekstGola(g)}</Text> ({g.strona === "dom" ? m.dom.nazwa : m.gosc.nazwa})</Text>)}</Text>
         : <Text style={[st.maly, { fontSize: 11, color: K.szary }]}>{m.zKariery ? "Mecz Twojego klubu — pełny zapis w historii meczów." : m.walkower ? "Walkower — bez strzelców." : "Bez goli w regulaminowym czasie."}</Text>)}
     </Pressable>
   );
@@ -70,18 +74,12 @@ function Zasady({ roz }: { roz: Rozgrywki }) {
   const [pokaz, setPokaz] = useState(false);
   return (
     <View style={{ marginTop: 8, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 6 }}>
-      <Pressable onPress={() => setPokaz(!pokaz)}><Text style={[st.maly, { fontWeight: "800" }]}>{pokaz ? "▾" : "▸"} 📜 Regulamin, nagrody i źródła</Text></Pressable>
+      <Pressable onPress={() => setPokaz(!pokaz)}><Text style={[st.maly, { fontWeight: "800" }]}>{pokaz ? "▾" : "▸"} 📜 Regulamin i nagrody</Text></Pressable>
       {pokaz && (
         <View>
-          {roz.zasady.map((z, i) => <Text key={i} style={st.maly}>• {z}</Text>)}
+          {roz.zasady.map((z, i) => <Text key={i} style={st.maly}>• {bezPrzypisow(z)}</Text>)}
           {roz.nagrody.length > 0 && <Text style={[st.maly, { fontWeight: "800", marginTop: 4 }]}>🏅 Nagrody</Text>}
           {roz.nagrody.map((n, i) => <Text key={"n" + i} style={st.maly}>• {n.za}: {n.kwota ? zl(n.kwota) : ""}{n.kwota && n.rzecz ? " + " : ""}{n.rzecz ?? ""}</Text>)}
-          {roz.zrodla.length > 0 && <Text style={[st.maly, { fontWeight: "800", marginTop: 4 }]}>🔗 Źródła</Text>}
-          {roz.zrodla.map((z, i) => (
-            <Pressable key={"z" + i} onPress={() => otworz(z.url)}>
-              <Text style={[st.maly, { color: K.niebieski }]} numberOfLines={2}>{z.opis} — {z.url}</Text>
-            </Pressable>
-          ))}
         </View>
       )}
     </View>
@@ -290,7 +288,6 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
                   </View>
                 )}
                 <ListaArchiwum tytul={`🏆 Puchar Polski ZPN — ${kod}`} lista={zdobywcyZpn(s, kod)} />
-                <View style={st.karta}>{zrodlaArchiwum().map((u) => <Pressable key={u} onPress={() => otworz(u)}><Text style={[st.maly, { color: K.niebieski }]} numberOfLines={1}>{u}</Text></Pressable>)}</View>
               </View>
             )}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 10 }]} onPress={onClose}>

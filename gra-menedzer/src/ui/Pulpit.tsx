@@ -38,7 +38,8 @@ import { Sztab } from "./Sztab";
 import { WidokKlubu } from "./WidokKlubu";
 import { Herb } from "./Herb";
 import { TwarzSztabu } from "./Twarz";
-import { wybierzZdjecie } from "./zdjecie";
+import { EdytorKadru, wybierzZdjecieDoKadru } from "./wizerunek/EdytorKadru";
+import { OSOBA_TRENERA, ustawWizerunek } from "./wizerunek";
 import { K, pasek3D, st, web, CZCIONKA } from "./styl";
 import { M, koloryMotywu, akcentA } from "./motyw";
 import { ZnakWodny } from "./ZnakWodny";
@@ -55,6 +56,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
   const [widokKlub, setWidokKlub] = useState<string | null>(null);
   const [kariera, setKariera] = useState(false);
   const [profilTr, setProfilTr] = useState(false);
+  const [kadrTrenera, setKadrTrenera] = useState<string | null>(null); // generator wizerunku: kadr zdjęcia trenera
   const [scout, setScout] = useState<string | null>(null);
   const [sztabOtw, setSztabOtw] = useState(false);
   const [finanse, setFinanse] = useState(false);
@@ -152,9 +154,9 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         </Pressable>
         <View style={[st.wiersz, { gap: 8, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: K.linia, flexWrap: "wrap" }]}>
         <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={async () => {
-          const r = await wybierzZdjecie();
+          const r = await wybierzZdjecieDoKadru();
           if (r === "BRAK_PICKERA") { komunikat("Wgrywanie zdjęcia z telefonu wymaga pakietu expo-image-picker. Na komputerze (web) działa od razu."); return; }
-          if (r) { s.trenerZdjecie = r; odswiez(); }
+          if (r) setKadrTrenera(r);
         }}>
           <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📷 {s.trenerZdjecie ? "Zmień" : "Wgraj"}</Text>
         </Pressable>
@@ -162,11 +164,12 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>✏️ Edytuj</Text>
         </Pressable>
         {s.trenerZdjecie ? (
-          <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { s.trenerZdjecie = undefined; odswiez(); }}>
+          <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { ustawWizerunek(s, OSOBA_TRENERA, undefined); odswiez(); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń</Text>
           </Pressable>
         ) : null}
         </View>
+        {kadrTrenera && <EdytorKadru zrodlo={kadrTrenera} tytul="📷 Zdjęcie trenera — kadr na twarz" onAnuluj={() => setKadrTrenera(null)} onGotowe={(k) => { setKadrTrenera(null); ustawWizerunek(s, OSOBA_TRENERA, k); odswiez(); }} />}
       </View>
 
       <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setSztabOtw(true)}>

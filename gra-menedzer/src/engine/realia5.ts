@@ -39,7 +39,7 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
 
   // #4 Art. 14bis RSTP FIFA: zaległości ponad 2 miesiące = „uzasadniona przyczyna” rozwiązania umowy przez zawodnika.
   if (k.kasa < 0) p.dlugTyg = (p.dlugTyg ?? 0) + 1; else p.dlugTyg = 0;
-  if ((p.dlugTyg ?? 0) === 5) out.push(`⚠️ Zaległości płacowe trwają już ponad miesiąc. Zawodnicy z umowami zawodowymi mogą po 2 miesiącach rozwiązać kontrakty z winy klubu (art. 14bis RSTP FIFA).`);
+  if ((p.dlugTyg ?? 0) === 5) out.push(`⚠️ Zaległości płacowe trwają już ponad miesiąc. Zawodnicy z umowami zawodowymi mogą po 2 miesiącach rozwiązać kontrakty z winy klubu.`);
   if ((p.dlugTyg ?? 0) >= 9 && szansa(0.35) && kadra.length > 16) {
     const zaw = kadra.filter((x) => x.kontraktTyp === "zawodowy" && !x.macierzysty).sort((a, b) => b.pensja - a.pensja);
     const x = zaw[0];
@@ -52,7 +52,7 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
       if (s.kapitan === x.id) s.kapitan = null;
       k.renoma = Math.max(0, k.renoma - 0.02);
       p.dlugTyg = 5;
-      out.push(`📜 ${x.imie} ${x.nazwisko} rozwiązał umowę z winy klubu (zaległości ponad 2 miesiące, art. 14bis RSTP FIFA) i odchodzi jako wolny zawodnik. Izba ds. Rozwiązywania Sporów PZPN może dodatkowo zasądzić zaległe pensje.`);
+      out.push(`📜 ${x.imie} ${x.nazwisko} rozwiązał umowę z winy klubu (zaległości ponad 2 miesiące) i odchodzi jako wolny zawodnik. Izba ds. Rozwiązywania Sporów PZPN może dodatkowo zasądzić zaległe pensje.`);
     }
   }
 
@@ -754,7 +754,7 @@ export function tydzienListy2p(s: StanGry, r: number, n: number, oknoOtwarte: bo
   s.wolni.push(z.id); k.kasa += odszk;
   if (wOchronie) z.zawieszenie = Math.max(z.zawieszenie, Math.round(n * 0.35)); // ok. 4 miesiące zakazu gry
   zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
-  out.push(`⚖️ ${z.imie} ${z.nazwisko} jednostronnie rozwiązał kontrakt bez uzasadnionej przyczyny. Izba ds. Rozwiązywania Sporów Sportowych PZPN zasądziła odszkodowanie dla klubu: ${zl(odszk)} (pozostała wartość umowy, art. 17 RSTP FIFA).${wOchronie ? ` Zerwanie w okresie ochronnym (${ochrona} lata od podpisania) — dodatkowo kara sportowa: ok. 4 miesiące zakazu gry.` : " Okres ochronny już minął — bez kary sportowej."}`);
+  out.push(`⚖️ ${z.imie} ${z.nazwisko} jednostronnie rozwiązał kontrakt bez uzasadnionej przyczyny. Izba ds. Rozwiązywania Sporów Sportowych PZPN zasądziła odszkodowanie dla klubu: ${zl(odszk)} (pozostała wartość umowy).${wOchronie ? ` Zerwanie w okresie ochronnym (${ochrona} lata od podpisania) — dodatkowo kara sportowa: ok. 4 miesiące zakazu gry.` : " Okres ochronny już minął — bez kary sportowej."}`);
   void r;
   return out;
 }

@@ -9,20 +9,20 @@
 
 const SERWISY = "90minut|regiowyniki|łączy ?nas ?piłka|laczynaspilka|kassiesa|transfermarkt|openstreetmap|\\bOSM\\b|rsssf|worldfootball|eu-football|national-football-teams|soccerway|flashscore|footballdatabase|stadionowioprawcy|wikipedi\\w*|wikidan\\w*|wikidat\\w*|wikimedi\\w*|\\bCommons\\b|en\\.wiki\\w*|infobo[kx]\\w*";
 const DOMENA = "(?:https?:\\/\\/\\S+|\\bwww\\.\\S+|\\b(?!R-GOL\\.com)[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:com\\.pl|org\\.pl|pl|com|org|net|eu)\\b(?:\\/\\S*)?)";
-const ARTYKUL = "(?:\\b(?:UEFA|FIFA|PZPN|RSTP|u\\.w\\.t\\.p\\.a\\.|ustawa \\w+)[\\s,]+)?\\bart\\.\\s*\\d[\\w.¹²]*(?:\\/\\d+)?(?:\\s*(?:[IVX]+(?:\\s*[–-]\\s*[IVX]+)?\\b|§\\s*\\d[\\d.–-]*|ust\\.\\s*[\\d–-]+\\w*|pkt\\.?\\s*[\\d.]+\\w*|lit\\.\\s*\\w+)|\\s*[,–-]\\s*(?:\\d[\\w.]*|[IVX]+\\b))*(?:\\s+(?:RSTP(?:\\s+FIFA)?|Regulaminu[^,.;)]*|Podręcznika[^,.;)]*|FIFA|UEFA))?";
+const ARTYKUL = "(?:\\b(?:UEFA|FIFA|PZPN|RSTP|u\\.w\\.t\\.p\\.a\\.|ustawa \\w+)\\s+)?\\bart\\.\\s*\\d[\\w.¹²]*(?:\\/\\d+)?(?:\\s*(?:[IVX]+(?:\\s*[–-]\\s*[IVX]+)?\\b|§\\s*\\d[\\d.–-]*|ust\\.\\s*[\\d–-]+\\w*|pkt\\.?\\s*[\\d.]+\\w*|lit\\.\\s*\\w+)|\\s*[,–-]\\s*(?:\\d[\\w.]*|[IVX]+\\b))*(?:\\s+(?:RSTP(?:\\s+FIFA)?|Regulaminu[^,.;)]*|Podręcznika[^,.;)]*|FIFA|UEFA))?";
 const PARAGRAF = "§\\s*\\d[\\d.–-]*\\w*(?:\\s*ust\\.\\s*[\\d–-]+\\w*)*(?:\\s+uchwały\\s+(?:PZPN\\s+)?[IVXL]{1,6}\\/\\d{1,4})?";
 const NR_UEFA = "\\b(?:UEFA|FIFA)\\s+\\d{1,2}\\.\\d{2}\\w*(?:\\s*[–\\/-]\\s*\\d+(?:\\.\\d+)?)?";
 const UCHWALA = "(?:\\b(?:uchwał[aąyi]|Uchwała)\\s+(?:nr\\s+)?(?:PZPN\\s+|Zarządu\\s+\\S+\\s+)?)?\\b(?:\\d+\\/)?[IVXL]{1,6}\\/\\d{1,4}(?:\\/\\d{4})?\\b";
 
 /** Czy fragment jest przypisem / źródłem (do wycięcia w całości). */
 const PRZYPIS = new RegExp([
-  "źródł|zrodl", "\\bwg\\s+(?:" + SERWISY + "|" + DOMENA + "|infoboxu|źródła|danych|oryginał\\w*|artykułu)", SERWISY, DOMENA,
+  "źródł(?![a-ząęółśżźćń]*\\s+(?:finansowani|przychod|dochod|utrzymani|wpływ))|zrodl", "\\bwg\\s+(?:" + SERWISY + "|" + DOMENA + "|infoboxu|źródła|danych|oryginał\\w*|artykułu)", SERWISY, DOMENA,
   "\\bart\\.\\s*\\d", "§", NR_UEFA, "\\bust\\.\\s*\\d", "\\bpkt\\.?\\s*\\d", UCHWALA, "\\bAneks\\w*\\s+nr", "\\bzał\\.\\s*\\d",
-  "potwierdz", "wyszukiwark", "nie znaleziono", "\\bRSTP\\b", "Podręcznik\\w*\\s+(?:PZPN|\\d)", "Regulamin\\w*\\s+(?:Rozgrywek\\s+)?\\S*ZPN\\s+\\d{4}", "(?:^|\\s)_[a-z]{2,}\\d+\\w*",
+  "\\b(?:nie)?potwierdzon[a-ząęółśżźćń]*\\b(?!\\s+w\\s+Extranecie)|brak potwierdzeni", "wyszukiwark", "nie znaleziono", "\\bRSTP\\b", "Podręcznik\\w*\\s+(?:PZPN|\\d)", "Regulamin\\w*\\s+(?:Rozgrywek\\s+)?\\S*ZPN\\s+\\d{4}", "(?:^|\\s)_[a-z]{2,}\\d+\\w*",
 ].join("|"), "i");
 
 /** Zdania, które są notatką z researchu, a nie treścią gry — usuwane w całości. */
-const NOTATKA = /źródł|zrodl|wyszukiwark|nie znaleziono|\bpotwierdzon|infobo|wikipedi|wikidan|serwer nie wysyła|certyfikat\w* pośredni/i;
+const NOTATKA = /źródł(?![a-ząęółśżźćń]*\s+(?:finansowani|przychod|dochod|utrzymani|wpływ))|zrodl|wyszukiwark|nie znaleziono|\b(?:nie)?potwierdzon\w*\b(?!\s+w\s+Extranecie)|infobo|wikipedi|wikidan|serwer nie wysyła|certyfikat\w* pośredni/i;
 
 /** Gołe przypisy w tekście (bez nawiasów): „— art. 6 ust. 3”, „§ 13 ust. 1”, „uchwała IX/140”, „wg pzpn.pl”, URL-e. */
 function czyscPrzypisy(t: string): string {

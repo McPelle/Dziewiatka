@@ -70,19 +70,16 @@ export function noweRekordy(s: StanGry, r: RundaPuch, rok: number): string[] {
   return out;
 }
 
-/** Pary losowania rundy `i` (do pokazu „na żywo”): mecze bazowej symulacji; para klubu gracza — z silnika gry (`najblizszy`). */
-export function paryLosowania(s: StanGry, roz: Rozgrywki, i: number, moj: string): { dom: string; gosc: string; nasz?: boolean; czeka?: boolean }[] {
-  const r = roz.rundy[i]; if (!r) return [];
-  const pary = r.mecze.map((m) => ({ dom: m.dom.nazwa, gosc: m.gosc.nazwa }));
-  const p = s.puchar; const n = p?.najblizszy;
-  const fazaOk = roz.kod === "STS" ? p?.faza === "glowny" : p?.faza === "regionalny";
-  const rywal = n && fazaOk && n.runda === p?.runda ? s.kluby[n.rywal]?.nazwa : undefined;
-  const mojaPara = pary.findIndex((x) => x.dom === moj || x.gosc === moj); if (mojaPara < 0) return pary;
-  if (!rywal) { const x = pary.splice(mojaPara, 1)[0]; const sam = x.dom === moj ? x.gosc : x.dom; return [...pary, { dom: moj, gosc: "?", nasz: true, czeka: true }, { dom: sam, gosc: "?", czeka: true }]; }
-  const a = pary.splice(mojaPara, 1)[0]; const sierota1 = a.dom === moj ? a.gosc : a.dom;
-  const j = pary.findIndex((x) => x.dom === rywal || x.gosc === rywal);
-  let sierota2: string | undefined; if (j >= 0) { const b = pary.splice(j, 1)[0]; sierota2 = b.dom === rywal ? b.gosc : b.dom; }
-  const out = [...pary, n!.uSiebie ? { dom: moj, gosc: rywal, nasz: true } : { dom: rywal, gosc: moj, nasz: true }];
-  if (sierota2 && sierota1 !== rywal) out.push({ dom: sierota1, gosc: sierota2 });
-  return out;
+/** Pary losowania rundy `i` w rozgrywkach bez klubu gracza (losowanie kraju: losowanie.ts — ten sam kod co w silniku gry). */
+export function paryLosowania(_s: StanGry, roz: Rozgrywki, i: number): { dom: string; gosc: string }[] {
+  return (roz.rundy[i]?.mecze ?? []).map((m) => ({ dom: m.dom.nazwa, gosc: m.gosc.nazwa }));
+}
+
+/** Tekst bez przypisów do regulaminów/źródeł (UI pucharów: „(pkt 5.2)”, „(regulamin …)”, „(uchwała …)”, adresy, „zrodla.ts”). */
+export function bezPrzypisow(t: string): string {
+  return t
+    .replace(/\s*\((?=[^()]*(?:pkt|regulamin|uchwał|źródł|zrodla|http|audyt|\.pdf|wg 2024))[^()]*\)/gi, "")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/\s*—\s*(?:regulamin|uchwała)[^.;]*?(?=[.;]|$)/gi, "")
+    .replace(/\s+([.,;:])/g, "$1").replace(/\s{2,}/g, " ").trim();
 }

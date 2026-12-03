@@ -40,12 +40,12 @@ const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, Reg
     podokregi: [[/zachodniopomorska (I|II|III|IV|V)$/, R(2, 1, "Klasa B gr. 1–5: mistrz i wicemistrz awansują bezpośrednio do klasy A. Spada ostatni.")]] },
   // ——— Kujawsko-Pomorski ZPN ———
   "KP:IV>OKR": { domyslna: R(2, 1, "Miejsca 1–2 okręgówki awansują bez baraży; spadek zmienny (IV liga 18 drużyn).") },
-  "KP:OKR>A": { domyslna: R(1, 1, "Mistrz klasy A awansuje; wicemistrzowie grają baraż (A I–A III, A II–A IV) — dogrywka i karne (§31.6).", B(2, 2, "dwumecz", true, 2, 1)) },
+  "KP:OKR>A": { domyslna: R(1, 1, "Mistrz klasy A awansuje; wicemistrzowie grają baraż (A I–A III, A II–A IV) — dogrywka i karne.", B(2, 2, "dwumecz", true, 2, 1)) },
   "KP:A>B": { domyslna: R(1, 1, "Toruń: mistrzowie obu grup klasy B awansują; wicemistrzowie grają dwumecz (dogrywka i karne).", B(2, 2, "dwumecz", true, 2, 1)),
     podokregi: [[/Włocławek/, R(2, 1, "Włocławek: miejsca 1–2 klasy B awansują bezpośrednio.")],
-      [/Bydgoszcz/, R(1, 1, "Bydgoszcz: mistrzowie grup klasy B awansują bezpośrednio (bez baraży); z klasy A spada co najmniej ostatni (zał. 7 pkt 4–5).")]] },
+      [/Bydgoszcz/, R(1, 1, "Bydgoszcz: mistrzowie grup klasy B awansują bezpośrednio (bez baraży); z klasy A spada co najmniej ostatni.")]] },
   // ——— Małopolski ZPN ———
-  "MZPN:IV>V": { domyslna: R(2, 1, "Miejsca 1–2 każdej grupy V ligi awansują; z IV ligi spada zmienna liczba, zawsze ostatni (§20).") },
+  "MZPN:IV>V": { domyslna: R(2, 1, "Miejsca 1–2 każdej grupy V ligi awansują; z IV ligi spada zmienna liczba, zawsze ostatni.") },
   "MZPN:V>OKR": { domyslna: R(1, 3, "Mistrz okręgówki awansuje; 4 wicemistrzów regionu gra półfinały i finał (pojedyncze mecze u wyżej sklasyfikowanego, remis → karne) o 1 miejsce.", B(2, 2, "turniej", false, 4, 1)) },
   "MZPN:OKR>A": { domyslna: R(1, 1, "Mistrz klasy A awansuje; wicemistrzowie par grup grają dwumecz (remis → karne). Z okręgówki zawsze spada ostatni.", B(2, 2, "dwumecz", false, 2, 1)) },
   "MZPN:A>B": { domyslna: R(1, 1, "Mistrz klasy B awansuje; z klasy A spada co najmniej ostatni (aneks podokręgu)."),
@@ -62,20 +62,20 @@ const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, Reg
   "POD:IV>OKR": { domyslna: R(2, 1, "Miejsca 1–2 okręgówki awansują; 3. drużyna gra dwumecz z najniżej sklasyfikowanym utrzymanym zespołem IV ligi.", B(3, 3, "dwumecz", true, 2, 1, "ostatniUtrzymany")) },
   "POD:OKR>A": { domyslna: R(1, 1, "Mistrzowie grup klasy A awansują; spadek z okręgówki zmienny.") },
   // ——— Lubuski ZPN ———
-  "LUB:IV>OKR": { domyslna: R(2, 3, "Miejsca 1–2 obu grup okręgówki awansują bez baraży; z IV ligi spadają 3 ostatnie (art. 17 §20; 2026/27: Pogoń Skwierzyna wycofana po 14. kolejce — w tabeli 17 drużyn, wycofana liczy się jako spadkowicz).") },
+  "LUB:IV>OKR": { domyslna: R(2, 3, "Miejsca 1–2 obu grup okręgówki awansują bez baraży; z IV ligi spadają 3 ostatnie (2026/27: Pogoń Skwierzyna wycofana po 14. kolejce — w tabeli 17 drużyn, wycofana liczy się jako spadkowicz).") },
   "LUB:OKR>A": { domyslna: R(1, 2, "Zielona Góra: mistrzowie 3 grup A + najlepszy wicemistrz; spadają 2 ostatnie (grupa Zielona Góra 2026/27: 15 drużyn)."),
     podokregi: [[/Gorzów/, R(1, 1, "Gorzów: mistrzowie 2 grup A + lepszy wicemistrz; spada ostatni.")]] },
   "LUB:A>B": { domyslna: R(1, 2, "Zielona Góra: mistrzowie grup B + 2 najlepszych wicemistrzów; z A spadają 2 ostatnie (grupy 13–14 drużyn)."),
     podokregi: [[/Gorzów/, R(1, 1, "Gorzów: mistrzowie 3 grup B + 1 wicemistrz; z A spada ostatni.")]] },
   // ——— Opolski ZPN ———
-  "OPO:IV>OKR": { domyslna: R(2, 2, "Miejsca 1–2 obu grup okręgówki awansują; z IV ligi spadają 2 ostatnie (3 ostatnie, gdy wicemistrz nie awansuje do III ligi); 2026/27: 14 drużyn (regiowyniki.pl).") },
+  "OPO:IV>OKR": { domyslna: R(2, 2, "Miejsca 1–2 obu grup okręgówki awansują; z IV ligi spadają 2 ostatnie (3 ostatnie, gdy wicemistrz nie awansuje do III ligi); 2026/27: 14 drużyn.") },
   // OZPN 2026/27 (pilkaopolska.pl): łącznie spadkowiczów z 2 grup okręgówki = spadli z IV ligi + 8 awansujących z 4 grup klasy A
   // − 4 awansujących do IV ligi; przy nieparzystej sumie 13. drużyny obu grup grają dwumecz o utrzymanie (przegrany spada).
   "OPO:OKR>A": { domyslna: { ...R(2, 3, "Miejsca 1–2 każdej z 4 grup klasy A awansują; z okręgówki spadają 14.–16.; gdy łączna liczba spadkowiczów z obu grup jest nieparzysta, 13. drużyny grają dwumecz o utrzymanie (dogrywka i karne) — przegrany spada."),
     barazUtrzymania: { miejsce: 13, format: "dwumecz", dogrywka: true, korektaSumy: 4 } } },
   "OPO:A>B": { domyslna: R(1, 3, "Mistrzowie grup klasy B awansują; z klasy A spadają 14.–16. + najsłabsza 13. drużyna.") },
   // ——— Dolnośląski ZPN ———
-  "DOL:IV>OKR": { domyslna: R(1, 3, "Mistrzowie 4 okręgówek awansują; 4 wicemistrzów gra turniej (losowane pary, remis → od razu karne) o 5. miejsce. Spadają bazowo 14.–18., zależnie od spadków z III ligi i awansu wicemistrza — co najmniej 16.–18. (§29 ust. 1 lit. d).", B(2, 2, "turniej", false, 4, 1)) },
+  "DOL:IV>OKR": { domyslna: R(1, 3, "Mistrzowie 4 okręgówek awansują; 4 wicemistrzów gra turniej (losowane pary, remis → od razu karne) o 5. miejsce. Spadają bazowo 14.–18., zależnie od spadków z III ligi i awansu wicemistrza — co najmniej 16.–18.", B(2, 2, "turniej", false, 4, 1)) },
   "DOL:OKR>A": { domyslna: R(1, 4, "Mistrzowie grup A awansują; 3 wicemistrzów + najlepsza 3. drużyna grają turniej o 1 miejsce; spadają 13.–16.", B(2, 2, "turniej", false, 4, 1)),
     podokregi: [[/Wrocław/, R(1, 5, "Wrocław: mistrzowie 4 grup A + turniej 4 wicemistrzów o 1 miejsce; spadają 12.–16.", B(2, 2, "turniej", false, 4, 1))]] },
   "DOL:A>B": { domyslna: R(1, 2, "Mistrzowie grup B + najlepszy wicemistrz (współczynnik punktowy); z A spadają 15. i dalsze."),

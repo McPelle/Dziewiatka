@@ -33,7 +33,7 @@ export type KontekstStroju =
   | { typ: "uefa"; rozgrywki: RozgrywkiUefa }
   | { typ: "pzpn"; szczebel: Szczebel; puchar?: "polski" | "woj" | "superpuchar" | "superpuchar-woj" | "podokreg"; fifa?: boolean };
 
-const UEFA_ZRODLO = "uefa.com (13.08.2025): stroje sędziów UEFA 2025/26–2026/27";
+const UEFA_ZRODLO = "(13.08.2025): stroje sędziów UEFA 2025/26–2026/27";
 const UEFA_KROJ = "dzianinowa koszulka z okrągłym dekoltem, błyszczące trójkątne wstawki na piersi";
 const uefa = (nazwa: string, baza: string, dodatek: string): KompletSedziego =>
   ({ nazwa, baza, dodatek, wzor: "jednolity", spodenki: "#101010", getry: baza, getryDetal: { kolor: "#101010", ksztalt: "V" }, kroj: UEFA_KROJ, naszywka: "", potwierdzony: true, zrodlo: UEFA_ZRODLO });
@@ -50,7 +50,7 @@ const EMBLEMAT_UEFA: Record<RozgrywkiUefa, string> = {
   LK: "emblemat rozgrywek: zielony pierścień (własny wzór gry)",
 };
 
-const PZPN_ZRODLO = "MODEL: kolory kompletów KS PZPN 2026/27 niepublikowane (krój i zasady — Postanowienia PZPN do Przepisów Gry 2026/27 pkt 37, 40–41)";
+const PZPN_ZRODLO = "MODEL: kolory kompletów KS PZPN 2026/27 niepublikowane";
 const pzpn = (nazwa: string, baza: string, dodatek: string): KompletSedziego =>
   ({ nazwa, baza, dodatek, wzor: "rekaw", spodenki: "#111111", getry: "#111111", kroj: "koszulka z kołnierzykiem, kontrastowe rękawy", naszywka: "", potwierdzony: false, zrodlo: PZPN_ZRODLO });
 /** Paleta KS PZPN (Ekstraklasa–III liga, STS Puchar Polski od 1/32, Superpuchar) — model, bez potwierdzenia na 2026/27. */

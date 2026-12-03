@@ -12,7 +12,8 @@ import { nowyZawodnik, zakresUmiej, zmienNumer } from "../engine/swiat";
 import { generujAtrybuty, kluczoweAtryby, overall, SKILL } from "../engine/atrybuty";
 import { ETYKIETA_POZ, KAT_POZ } from "../data/pozycje";
 import { NARODOWOSCI } from "../data/narodowosci";
-import { wybierzZdjecie } from "./zdjecie";
+import { EdytorKadru, wybierzZdjecieDoKadru } from "./wizerunek/EdytorKadru";
+import { osobaZawodnika, TEKST_PRYWATNOSCI, ustawWizerunek } from "./wizerunek";
 import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
 import { SuwakBudowy, opisSylwetkiDlugi } from "./BudowaInfo";
@@ -93,6 +94,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const [wychowanek, setWychowanek] = useState(false);
   const [realizm, setRealizm] = useState(true);
   const [zdjecie, setZdjecie] = useState<string | undefined>(undefined);
+  const [kadrZrodlo, setKadrZrodlo] = useState<string | null>(null); // edytor kadru (generator wizerunku)
   const [twarz, setTwarz] = useState<TwarzCechy>({ skora: 0, wlosy: 0, stylWlosow: 0, zarost: 0, wektor: true });
 
   useEffect(() => {
@@ -113,9 +115,9 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const klucz = useMemo(() => new Set(kluczoweAtryby(poz)), [poz]);
 
   const wgraj = async () => {
-    const r = await wybierzZdjecie();
+    const r = await wybierzZdjecieDoKadru();
     if (r === "BRAK_PICKERA") { komunikat("Wgrywanie zdjęcia z telefonu wymaga pakietu expo-image-picker. W wersji w przeglądarce działa od razu."); return; }
-    if (r) { setZdjecie(r); setTryb("zdjecie"); }
+    if (r) setKadrZrodlo(r); // kadr na twarz → zdjęcie w IndexedDB, w zapisie tylko klucz
   };
   const liczba = (t: string, min: number, max: number, dom: number) => { const n = parseInt(t.replace(/[^0-9]/g, ""), 10); return isNaN(n) ? dom : Math.max(min, Math.min(max, n)); };
   const zmienAtr = (k: AtrybutKlucz, d: number) => setAtr((a) => {
@@ -155,6 +157,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
       if (!z.numer || k.zawodnicy.some((id) => id !== z.id && s.zawodnicy[id]?.numer === z.numer)) { for (let n = 2; n < 100; n++) if (!k.zawodnicy.some((id) => s.zawodnicy[id]?.numer === n)) { z.numer = n; break; } }
       s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `✍️ ${z.imie} ${z.nazwisko} (${ETYKIETA_POZ[pozS]}, ${z.wiek} l., OVR ${Math.round(z.umiej)}) dołącza do kadry — zawodnik stworzony przez Ciebie.` });
     }
+    ustawWizerunek(s, osobaZawodnika(z.id), z.zdjecie); // generator wizerunku: rejestr 2D/3D, karnacja i włosy modelu ze zdjęcia
     odswiez(); onClose();
   };
 
@@ -243,6 +246,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                     <View style={{ flex: 1, gap: 8 }}>
                       <Pressable style={[st.przyciskMaly, { alignItems: "center", borderColor: K.niebieski }]} onPress={wgraj}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📷 {zdjecie ? "Zmień zdjęcie" : "Wgraj zdjęcie"}</Text></Pressable>
                       {zdjecie && <Pressable style={[st.przyciskMaly, { alignItems: "center", borderColor: K.czerwony }]} onPress={() => { setZdjecie(undefined); setTryb("kreator"); }}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń zdjęcie</Text></Pressable>}
+                      <Text style={[st.maly, { marginTop: 4 }]}>{TEKST_PRYWATNOSCI} Zdjęcie trafi na twarz zawodnika także w 3D (mecz, zbliżenia, zdjęcie drużyny).</Text>
                       <Text style={st.maly}>Twoje zdjęcie (np. selfie) z telefonu lub komputera — najlepiej twarz na wprost, jasne tło. Zostaje tylko na tym urządzeniu i pojawia się w składzie, profilu, na kartach i w meczu.</Text>
                     </View>
                   )}
@@ -321,6 +325,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
           )}
         </View>
       </View>
+      {kadrZrodlo && <EdytorKadru zrodlo={kadrZrodlo} tytul="📷 Zdjęcie zawodnika — kadr na twarz" onAnuluj={() => setKadrZrodlo(null)} onGotowe={(k) => { setKadrZrodlo(null); setZdjecie(k); setTryb("zdjecie"); }} />}
     </Modal>
   );
 }

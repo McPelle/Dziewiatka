@@ -12,6 +12,7 @@ import type { Klub, StanGry } from "../../engine/types";
 import type { Kit } from "../strojeDane";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
+import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
 import { grajPoze, idzModel, minka, obrocDo, skretGlowy, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe, przyczep, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
@@ -150,7 +151,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       if (przerwa) rekwizyty(p, i, m, k.baza);
     });
     // trener na środku
-    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit.baza, dodatek: strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie
     let kopany: THREE.Group | null = null; const kopV = new THREE.Vector3(); let kopniety = false;

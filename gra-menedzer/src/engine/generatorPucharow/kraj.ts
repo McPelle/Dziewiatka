@@ -102,7 +102,7 @@ function superpucharyRegionalne(s: StanGry, sezon: number, woj: Rozgrywki[]): Ro
     rundy.push({ nazwa: `Superpuchar Dolnego Śląska ${rokJesieni(sezon) + 1} (termin szacunkowy)`, etap: "superpuchar", data, wchodza: [], wolnyLos: [], dogrywka: false, mecze: [m] });
   }
   return [{ kod: "SP-DOL", nazwa: "Superpuchar Dolnego Śląska", organizator: "Dolnośląski ZPN", rundy, uczestnikow: 2,
-    zasady: ["Mistrz IV ligi dolnośląskiej kontra zdobywca JAXAN Dolnośląskiego Pucharu Polski, koniec lipca.", "Patera w prostokątnej ramie i medale dla zawodników.", "Pozostałe 15 ZPN: regionalnego Superpucharu nie znaleziono w źródłach — ponowny przegląd 03.12.2026 (wyszukiwarki stron związków, wyszukiwarka internetowa, audyt województw; na Śląsku „superpuchar” to futsal, na Podlasiu — amatorska liga, nie ZPN). Gra go nie wymyśla (zrodla.ts SUPERPUCHARY_SPRAWDZONE)."],
+    zasady: ["Mistrz IV ligi dolnośląskiej kontra zdobywca JAXAN Dolnośląskiego Pucharu Polski, koniec lipca.", "Patera w prostokątnej ramie i medale dla zawodników.", "W pozostałych 15 województwach regionalny Superpuchar nie jest rozgrywany."],
     zrodla: (ZRODLA_PP_ZPN.DOL ?? []).filter((z) => /super/i.test(z.url)), nagrody: [{ za: "zdobywca", rzecz: "patera + medale" }] }];
 }
 

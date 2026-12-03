@@ -5,6 +5,7 @@ Klucze w `dane.ts` (`zrodlo`) i w komentarzach wskazują na poniższe pozycje.
 ## Struktura kadr, sztaby, ścieżka szkolenia
 - **pzpn-u21 … pzpn-u15** — oficjalne strony PZPN, „Sztab szkoleniowy” kadr młodzieżowych: `https://www.pzpn.pl/reprezentacje/reprezentacje-mlodziezowe/reprezentacja-u-XX/sztab-szkoleniowy` (XX = 21, 20, 19, 17, 16, 15).
 - **wiki-a** — sztab kadry A: pl/en.wikipedia „Reprezentacja Polski w piłce nożnej” / „Poland national football team” (lipiec 2026) oraz `https://www.pzpn.pl/reprezentacje/reprezentacja-a/kadra`. Jan Urban pozostaje selekcjonerem (komunikat PZPN, listopad 2026).
+- **pzpn-u18** — https://www.pzpn.pl/reprezentacje/reprezentacje-mlodziezowe/reprezentacja-u-18/sztab-szkoleniowy (pobrane 3.12.2026: Surma, Kaim, Popielarz, Sikorski, Grzyb, Kozioł, Kuligowski, Czapla, Gołas).
 - **etoto-sztaby** — U-18: Łukasz Surma (artykuł z 26.06.2026 o sztabach kadr młodzieżowych).
 - Puchar Deyny (U-15), Puchar Górskiego (U-14), Unifikacja, Akademia Młodych Orłów: regulaminy i opisy programów na pzpn.pl i stronach WZPN.
 - Roczniki: rocznik U-X w sezonie Y/Y+1 = Y+1−X (praktyka UEFA/PZPN). U-21: urodzeni od 1.01. roku (start eliminacji − 21).

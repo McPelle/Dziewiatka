@@ -76,7 +76,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
   // FIFA RSTP art. 6 ust. 1 / uchwała PZPN: zawodnik bez przynależności klubowej (wolny) może być zarejestrowany także poza oknem.
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
-  if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej — art. 18 ust. 3 RSTP FIFA).";
+  if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
   if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
   // PZPN (uchwała o statusie zawodników): amator z ważną deklaracją gry — najpierw zgoda klubu macierzystego.
   const doKlubu = !!z.klubId && (z.kontraktTyp !== "amator" || deklaracjaWazna(s, z)) && !opcje.wstepna;
@@ -129,7 +129,7 @@ export function zaproponujKontrakt(s: StanGry, negId: string, w: WarunkiKontrakt
   const z = s.zawodnicy[n.zawodnikId];
   // FIFA RSTP art. 18 ust. 2 + uchwała PZPN: kontrakt maks. 5 lat; zawodnik niepełnoletni — maks. 3 lata.
   if (w.lata < 1 || w.lata > 5) return "Kontrakt: od 1 do 5 sezonów (przepisy FIFA/PZPN).";
-  if (z && z.wiek < 18 && w.lata > 3) return `${z.imie} ${z.nazwisko} jest niepełnoletni — umowa maks. na 3 lata (FIFA art. 18 ust. 2).`;
+  if (z && z.wiek < 18 && w.lata > 3) return `${z.imie} ${z.nazwisko} jest niepełnoletni — umowa maks. na 3 lata.`;
   if (z && z.wiek < 15) return "Pierwszy kontrakt najwcześniej w wieku 15 lat (PZPN).";
   n.propozycja = w; n.odpowiedz = dzienGry(s) + 1;
   n.dziennik.push(`Propozycja: ${zl(w.pensja)}/kol., ${w.lata} sez., premia ${zl(w.premia)}, rola: ${ROLA_NAZWA[w.rola]} — czekamy na odpowiedź.`);

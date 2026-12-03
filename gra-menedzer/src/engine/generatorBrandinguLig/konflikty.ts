@@ -31,8 +31,8 @@ export function konfliktySponsorow(r: Rozgrywki, lista: Pick<Sponsor, "nazwa" | 
     out.push({
       sponsor: sp.nazwa, typ: sp.typ, branza: b, sponsorLigi: st.sponsor,
       skutek: pzpn || r.rodzaj === "pucharPolski"
-        ? `Konkurent ${st.sponsor}: na stroju dozwolony (umowa indywidualna klubu), ale bez ścianek ligowych i tablicy centralnej${b === "bukmacher" ? "; bez akredytacji do zbierania danych bukmacherskich (art. 9)" : ""}.`
-        : `Konkurent ${st.sponsor}: regulamin marketingowy Ekstraklasy S.A. (zał. 1) niepubliczny — w grze jak w ligach PZPN (bez zakazu na stroju, bez nośników ligi).`,
+        ? `Konkurent ${st.sponsor}: na stroju dozwolony (umowa indywidualna klubu), ale bez ścianek ligowych i tablicy centralnej${b === "bukmacher" ? "; bez akredytacji do zbierania danych bukmacherskich" : ""}.`
+        : `Konkurent ${st.sponsor}: regulamin marketingowy Ekstraklasy S.A. niepubliczny — w grze jak w ligach PZPN (bez zakazu na stroju, bez nośników ligi).`,
       zakazNaStroju: false,
       mnoznikEkspozycji: b === "bukmacher" ? 0.9 : 0.95,
       zrodlo: r.poziom === 1 ? zrodlo("regEkstra2627") : zrodlo("pmBetclic2526"),
