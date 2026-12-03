@@ -250,7 +250,7 @@ const KP_B_TORUN_II: KlubDane[] = [
   k("Zryw Książki", "Książki", "ZK"),
 ];
 
-// Klasa B — Włocławek (11)
+// Klasa B — Włocławek (10)
 const KP_B_WLOCLAWEK: KlubDane[] = [
   k("Power Chodecz", "Chodecz", "PC"),
   k("Młoda Włocławianka Włocławek", "Włocławek", "MWW"),
@@ -262,7 +262,6 @@ const KP_B_WLOCLAWEK: KlubDane[] = [
   k("Skompensis Skępe", "Skępe", "SS4"),
   k("GKS Waganiec", "Waganiec", "GW2"),
   k("Viking Aleksandrów Kujawski", "Aleksandrów Kujawski", "VAK"),
-  k("Sadownik Waganiec", "Waganiec", "SW2"),
 ];
 
 const GORA: { nazwa: string; kluby: KlubDane[] }[] = [

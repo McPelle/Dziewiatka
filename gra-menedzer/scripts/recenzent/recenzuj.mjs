@@ -90,7 +90,7 @@ for (const kat of (arg("--dolacz") ?? "").split(",").filter(Boolean).map((k) => 
 if (!flaga("--bez-kariery") && !(arg("--zrzuty") && fs.existsSync(path.join(ZRZUTY, "kariery.json")))) {
   await uruchomSerwer();
   log("• dodatkowe kariery (województwa / szczeble)");
-  const k = await fotografujKariery(chromium, { url: URL_GRY, wy: ZRZUTY, rozmiary: ROZMIARY.split(",").map((t) => t.split("x").map(Number)), dpr: +arg("--dpr", 2), tylko: arg("--kariery")?.split(","), log });
+  const k = await fotografujKariery(chromium, { url: URL_GRY, wy: ZRZUTY, rozmiary: arg("--kariery-rozmiary", ROZMIARY.split(",")[0]).split(",").map((t) => t.split("x").map(Number)), dpr: +arg("--dpr", 2), tylko: arg("--kariery")?.split(","), log });
   const b = await chromium.launch(); await analizuj(b, ZRZUTY, k.rekordy, null); await b.close();
   fs.writeFileSync(path.join(ZRZUTY, "kariery.json"), JSON.stringify(k, null, 1));
 }
