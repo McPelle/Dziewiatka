@@ -948,7 +948,7 @@ function utworzElGc2027(c: Ctx): Edycja {
 function najlepsiGoldCup(c: Ctx, id: string, n: number): string[] {
   const e = c.sw.edycje[id]; if (!e) return wgSily(c, "CONCACAF", n, c.los(`gc|${id}`), ["USA"], 50);
   const kol = [e.mistrz, e.finalista, ...e.mecze.filter((m) => m.f === "półfinał").flatMap((m) => [m.a, m.b]), ...e.mecze.filter((m) => m.f === "ćwierćfinał").flatMap((m) => [m.a, m.b])].filter((x): x is string => !!x);
-  return [...new Set(kol)].filter((x) => x !== "USA" && PO_KODZIE[x]?.fifa).slice(0, n);
+  return [...new Set(kol)].filter((x) => x !== "USA" && PO_KODZIE[x]?.fifa && PO_KODZIE[x]?.konf === "CONCACAF").slice(0, n);
 }
 function utworzGoldCup(c: Ctx, rok: number, start: string): Edycja {
   const r = c.los(`gc${rok}`); const cnl = c.sw.edycje[`cnl${rok}`];

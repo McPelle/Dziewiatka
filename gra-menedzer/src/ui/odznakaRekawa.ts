@@ -63,7 +63,7 @@ function odznakaReprezentacji(tekst: string, tlo: string, kolor: string): { uri:
   const cx = 50, cy = 36, R = 21;
   for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; s += gwiazda(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 3.4, zloto); }
   s += pilka(cx, cy, 12, "#ffffff", tlo);
-  const f1 = dopasuj(w1, 70, 13), f2 = dopasuj(w2, 74, 17);
+  const f1 = dopasuj(w1, 66, 13), f2 = dopasuj(w2, 58, 17, 0.78);
   s += `<text x="50" y="${71 + f1 * 0.35}" text-anchor="middle" ${FONT2} font-size="${f1.toFixed(1)}" letter-spacing="0.6" fill="${zloto}">${esc(w1)}</text>`;
   if (w2) s += `<text x="50" y="${88 + f2 * 0.36}" text-anchor="middle" ${FONT} font-size="${f2.toFixed(1)}" fill="${kolor}">${esc(w2)}</text>`;
   s += `</svg>`;
