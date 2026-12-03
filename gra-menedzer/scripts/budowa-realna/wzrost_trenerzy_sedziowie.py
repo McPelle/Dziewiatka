@@ -262,7 +262,7 @@ def rozstrzygnij(log: dict, wybrane: dict, dob: str | None) -> None:
     (co najmniej 2 źródła i więcej niż każda inna); bez większości — wzrost odrzucony jako niepewny."""
     kand = [c for c in log["kandydaci"] if c["w"] and c.get("trenerski", True) is not False and (not dob or not c["dob"] or c["dob"] == dob)]
     wz = sorted({c["w"] for c in kand})
-    if not wz or wz[-1] - wz[0] <= 2:
+    if not wz or wz[-1] - wz[0] <= 1:
         return
     log["konflikt"] = wz
     glosy = {w: sum(1 for c in kand if abs(c["w"] - w) <= 1) for w in wz}
