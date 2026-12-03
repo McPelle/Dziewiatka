@@ -13,13 +13,17 @@ import { kity, type Kit } from "./strojeDane";
 import { naszywkaLigi, StrojSvg } from "./StrojSvg";
 import { strojMeczu } from "./naszywkiObraz";
 import { NAZWA_MIEJSCA } from "../engine/generatorReklamStroju";
-import type { NaszywkiProjektu } from "./three/wzorStroju";
+import type { EdycjaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
+import { katalogEdycji, nazwiskoNaKoszulce, numerNaSpodenkach } from "../engine/generatorBrandinguLig/edycje";
+import { fairPlay } from "../engine/generatorBrandinguLig/smaczki";
+import { dataGry } from "../engine/extranet";
+import { jestDerby } from "../engine/derby";
 
 export { uriHerbu };
 export { kity };
 
 /** Komplet (grafika SVG: koszulka z rękawami i kołnierzem, spodenki, getry) z naszywką ligi, herbem, producentem i sponsorem. */
-function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, bramkarz, sponsorzy, naszywki }: { kit: Kit; klub: Klub; sponsor?: string; producent?: string; skrot: string; numer?: number; nazwisko?: string; tyl?: boolean; bramkarz?: boolean; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu }) {
+function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, bramkarz, sponsorzy, naszywki, edycja, opaski, podpis }: { kit: Kit; klub: Klub; sponsor?: string; producent?: string; skrot: string; numer?: number; nazwisko?: string; tyl?: boolean; bramkarz?: boolean; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu; edycja?: EdycjaProjektu; opaski?: OpaskiProjektu; podpis?: string }) {
   const W = 92, k = W / 100;
   const w3d = Platform.OS === "web" && webglDostepny(); // stroje 3D: herb i producent są nadrukiem na tkaninie
   return (
@@ -27,7 +31,7 @@ function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, 
       <View style={{ width: W, height: W * 1.5 }}>
         <StrojSvg kit={kit} szer={W} bramkarz={bramkarz} tyl={tyl} numer={tyl ? (numer && numer > 0 ? numer : bramkarz ? 1 : 10) : undefined}
           nazwisko={tyl ? nazwisko : undefined} sponsor={tyl ? undefined : sponsor ?? skrot} naszywka={naszywkaLigi(klub.poziom)}
-          sponsorzy={sponsorzy} naszywki={naszywki} herb={uriHerbu(klub)} />
+          sponsorzy={sponsorzy} naszywki={naszywki} herb={uriHerbu(klub)} edycja={edycja} opaski={opaski} />
         {!tyl && !w3d && (
           <>
             {/* herb klubu na lewej piersi zawodnika (na rysunku po prawej), logo producenta po drugiej stronie — naszyte/nadrukowane:
@@ -37,7 +41,7 @@ function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, 
           </>
         )}
       </View>
-      <Text style={[st.maly, { fontSize: 11, marginTop: 4, fontWeight: "700" }]}>{kit.nazwa}</Text>
+      <Text style={[st.maly, { fontSize: 11, marginTop: 4, fontWeight: "700", textAlign: "center" }]}>{podpis ?? kit.nazwa}</Text>
     </View>
   );
 }
@@ -49,7 +53,7 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
   const moj = klub.id === s.mojKlub;
   const sponsorGlowny = moj ? aktywniSponsorzy(s).find((sp) => sp.typ === "glowny")?.nazwa : undefined;
   const producent = moj ? producentStrojow(s) : undefined;
-  return <Koszulka kit={kit} klub={klub} sponsor={sponsorGlowny} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} numer={numer} nazwisko={nazwisko} tyl bramkarz={bramkarz} sponsorzy={sponsorzyStroju(s, klub)} naszywki={strojMeczu(s, null, klub.id).projekt} />;
+  return <Koszulka kit={kit} klub={klub} sponsor={sponsorGlowny} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} numer={numer} nazwisko={nazwisko ? nazwiskoNaKoszulce(nazwisko) : undefined} tyl bramkarz={bramkarz} sponsorzy={sponsorzyStroju(s, klub)} naszywki={strojMeczu(s, null, klub.id, { bezEdycji: true }).projekt} />;
 }
 
 /** Wersje stroju w podglądzie: ligowa / pucharowa / UEFA (naszywki i reklamy wg regulaminu danych rozgrywek). */
@@ -67,7 +71,13 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
   const [wersja, setWersja] = useState<Wersja>("liga");
   const sponsorGlowny = moj ? aktywniSponsorzy(s).find((sp) => sp.typ === "glowny")?.nazwa : undefined;
   const producent = moj ? producentStrojow(s) : undefined;
-  const sm = strojMeczu(s, meczWersji(wersja, klub), klub.id);
+  let dzis: Date | undefined; try { dzis = dataGry(s); } catch { dzis = undefined; }
+  const sm = strojMeczu(s, meczWersji(wersja, klub), klub.id, { data: dzis, kit: kit.pole[0], bezEdycji: true });
+  // derby klubu (pierwszy rywal z ligi, z którym gra derby) — do katalogu edycji specjalnych
+  let derbyN: string | null = null;
+  try { const lg = s.ligi.find((l) => l.kluby.includes(klub.id)); for (const r of lg?.kluby ?? []) { if (r === klub.id) continue; const d = jestDerby(s, klub.id, r); if (d) { derbyN = d; break; } } } catch { derbyN = null; }
+  const katalog = wersja === "uefa" ? [] : katalogEdycji(s, sm.naszywki.rozgrywki, klub.id, { barwy: [kit.pole[0].baza, kit.pole[0].dodatek], wzor: kit.pole[0].wzorSvg ?? kit.pole[0].wzor, derby: derbyN });
+  const fp = fairPlay(sm.naszywki.rozgrywki), ns = numerNaSpodenkach(sm.naszywki.rozgrywki);
   const sponzy: SponsorzyStroju = sm.reklamy.naKoszulce;
   const rzad = (kits: typeof kit.pole, bramkarz?: boolean) => (
     <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
@@ -91,6 +101,27 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
       {rzad(kit.pole)}
       <Text style={[st.naglowek, { marginTop: 8 }]}>Stroje bramkarza</Text>
       {rzad(kit.bramkarz, true)}
+      <Text style={[st.naglowek, { marginTop: 8 }]}>Kapitan i żałoba</Text>
+      <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
+        <Koszulka kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={sm.opaski(true)} podpis="Opaska kapitana" />
+        <Koszulka kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={{ zaloba: true }} podpis="Czarna opaska (żałoba)" />
+      </View>
+      <Text style={[st.maly, { marginTop: 2 }]}>Kapitan: {sm.kapitan.opis}. Żałoba: czarne opaski całej drużyny i minuta ciszy (pamięć zmarłego) — znak żałoby, nie hasło; na opaskach i strojach żadnych haseł politycznych ani światopoglądowych (IFAB, Przepis 4).</Text>
+      <Text style={[st.maly, { marginTop: 2 }]}>Numer na spodenkach: {ns.nogawka === "prawa" ? "przód prawej nogawki" : "przód, dowolna nogawka"}, {ns.wysCm[0]}–{ns.wysCm[1]} cm{ns.obowiazkowy ? "" : " (w ligach ZPN — zwyczaj, nie obowiązek)"}; nazwisko wielkimi literami z polskimi znakami (np. {nazwiskoNaKoszulce("Żółkiewski")}). Fair Play: {fp.opis}.</Text>
+      {katalog.length > 0 && (
+        <>
+          <Text style={[st.naglowek, { marginTop: 8 }]}>Edycje specjalne {s.sezon}/{String(s.sezon + 1).slice(2)}</Text>
+          <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
+            {katalog.map(({ edycja }) => (
+              <Koszulka key={edycja.rodzaj} kit={edycja.projekt.wzor ? { ...kit.pole[0], wzor: edycja.projekt.wzor as Kit["wzor"], wzorSvg: undefined } : kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")}
+                sponsorzy={sponzy} naszywki={sm.projekt} edycja={edycja.projekt as EdycjaProjektu} podpis={edycja.nazwa} tyl={!!edycja.projekt.napisKark && !edycja.projekt.herbJubileuszowy && !edycja.projekt.piersCharytatywna} numer={10} nazwisko={moj ? undefined : undefined} />
+            ))}
+          </View>
+          {katalog.map(({ edycja, kiedy }) => (
+            <Text key={edycja.rodzaj} style={[st.maly, { marginTop: 2 }]}>• {edycja.nazwa} ({kiedy}): {edycja.opis}. Zgoda: {edycja.zgoda.wymagana ? `${edycja.zgoda.kto} — ${edycja.zgoda.tryb}` : edycja.zgoda.tryb}.</Text>
+          ))}
+        </>
+      )}
       <Text style={[st.maly, { marginTop: 4 }]}>Na koszulce: {Object.entries(sponzy).filter(([m]) => m !== "producent").map(([m, n]) => `${n} (${NAZWA_MIEJSCA[m as keyof typeof NAZWA_MIEJSCA] ?? m})`).join(", ") || "bez reklam"}.</Text>
       {sm.reklamy.utraceni.length > 0 && (
         <Text style={[st.maly, { marginTop: 2, color: K.akcent }]}>Bez koszulki w tej wersji: {sm.reklamy.utraceni.map((e) => e.nazwa).join(", ")} — klauzula: ekspozycja zastępcza na stadionie i w programie.</Text>

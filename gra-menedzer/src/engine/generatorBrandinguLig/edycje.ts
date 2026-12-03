@@ -149,3 +149,25 @@ export function numerNaSpodenkach(r: Rozgrywki): { nogawka: "prawa" | "dowolna";
   if (r.poziom <= 4 || r.rodzaj === "pucharPolski") return { nogawka: "prawa", wysCm: [10, 12], zrodlo: zrodlo("pmBetclic2526"), obowiazkowy: true };
   return { nogawka: "prawa", wysCm: [10, 12], zrodlo: zrodlo("ix140"), obowiazkowy: false };
 }
+
+/** Katalog edycji specjalnych klubu w BIEŻĄCYM sezonie (ekran Stroje): każda z terminem i warunkiem zgody. */
+export function katalogEdycji(s: S, r: Rozgrywki, klubId: string, o: { barwy?: [string, string]; wzor?: string; derby?: string | null } = {}): { edycja: EdycjaStroju; kiedy: string }[] {
+  const out: { edycja: EdycjaStroju; kiedy: string }[] = [];
+  const k = s.kluby[klubId]; if (!k) return out;
+  const baza = { barwy: o.barwy, wzor: o.wzor, u_siebie: true };
+  const kolCh = 3 + (h32(`charyt:${k.id}:${s.sezon}`) % 12);
+  const proby: [Partial<S>, Parameters<typeof edycjeMeczu>[3], RodzajEdycji, string][] = [
+    [{}, {}, "jubileusz", "mecze u siebie w sezonie jubileuszu"],
+    [{}, { derby: o.derby }, "derby", "derby u siebie"],
+    [{}, { data: new Date(s.sezon, 10, 11) }, "niepodlegla", "kolejka 7–15 listopada"],
+    [{}, {}, "retro", "mecze u siebie w roku rocznicy tytułu"],
+    [{ kolejka: kolCh }, {}, "charytatywna", `${kolCh + 1}. kolejka (mecz u siebie)`],
+    [{}, { data: new Date(s.sezon, 9, 20) }, "rozowa", "druga połowa października"],
+  ];
+  for (const [zm, op, rodzaj, kiedy] of proby) {
+    if (rodzaj === "derby" && !o.derby) continue;
+    const e = edycjeMeczu({ ...s, ...zm } as S, r, klubId, { ...baza, ...op }).find((x) => x.rodzaj === rodzaj);
+    if (e) out.push({ edycja: e, kiedy });
+  }
+  return out;
+}

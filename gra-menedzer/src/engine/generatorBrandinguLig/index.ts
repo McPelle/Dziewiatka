@@ -7,4 +7,4 @@ export { sponsorTytularnyLigi, sponsorTytularnyRozgrywek, naszywkiSponsoraLigi, 
 export { konfliktySponsorow, branzaUmowy, type KonfliktBranzowy } from "./konflikty";
 export { naszywkiOkolicznosciowe, aktualnyMistrzPolski, aktualnyZdobywcaPP, tytulyMistrza, jubileusz, brakiOznaczen, fairPlay, zasadyNapisow, opaski } from "./smaczki";
 export { komunikatNaszywek } from "./komunikat";
-export { edycjeMeczu, edycjaMeczu, zgodaNaEdycje, opaskaKapitana, opaskaZalobna, nazwiskoNaKoszulce, numerNaSpodenkach, rokZalozeniaKlubu, type EdycjaStroju, type ProjektEdycji, type RodzajEdycji, type Opaska } from "./edycje";
+export { edycjeMeczu, edycjaMeczu, katalogEdycji, zgodaNaEdycje, opaskaKapitana, opaskaZalobna, nazwiskoNaKoszulce, numerNaSpodenkach, rokZalozeniaKlubu, type EdycjaStroju, type ProjektEdycji, type RodzajEdycji, type Opaska } from "./edycje";

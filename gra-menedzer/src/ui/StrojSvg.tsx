@@ -44,6 +44,8 @@ export interface PropsStroju { kit: StrojRysunek; szer?: number; bramkarz?: bool
   /** (3D) sponsorzy na miejscach stroju — sponsorzyStroju(s, klub); brak → tylko `sponsor` na piersi */ sponsorzy?: SponsorzyStroju;
   /** (3D) herb klubu na piersi — obraz (uri) */ herb?: string | null;
   /** (3D) pełny układ naszywek meczu (ui/naszywkiObraz.ts: strojMeczu) — zastępuje `naszywka` */ naszywki?: import("./three/wzorStroju").NaszywkiProjektu;
+  /** (3D) edycja okolicznościowa (generatorBrandinguLig/edycje) */ edycja?: import("./three/wzorStroju").EdycjaProjektu;
+  /** (3D) opaski: kapitańska, żałobna */ opaski?: import("./three/wzorStroju").OpaskiProjektu;
   /** wymuś grafikę wektorową (bez 3D) */ plaski?: boolean }
 
 /** Grafika wektorowa kompletu (zapas bez WebGL i do pierwszego wyrenderowania stroju 3D). */
@@ -253,7 +255,7 @@ export function StrojSvg(p: PropsStroju) {
     baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzorSvg ?? kit.wzor, spodenki: kit.spodenki, getry: kit.getry, bramkarz: p.bramkarz, tylkoKoszulka, tyl: p.tyl,
     numer: p.numer, nazwisko: p.nazwisko, herb: p.herb ?? null, skora: p.skora,
     sponsorzy: p.sponsorzy ?? (p.sponsor ? { piers: p.sponsor } : undefined),
-    naszywki: p.naszywki,
+    naszywki: p.naszywki, edycja: p.edycja, opaski: p.opaski,
     naszywka: p.naszywka ? (() => { const u = uriZasobu(p.naszywka!.logo); return u ? { uri: u, tlo: p.naszywka!.tlo, obwodka: p.naszywka!.obwodka, prop: p.naszywka!.prop, promien: p.naszywka!.promien } : null; })() : null,
   } : null;
   const klucz = o ? JSON.stringify(o) : "";
