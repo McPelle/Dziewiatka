@@ -33,6 +33,8 @@ def miejscowosc(k):
         przed = k['nazwa'].split('(')[0].split()
         m = przed[-1] if przed else m
     m = re.sub(r'\s*\(.*?\)\s*', ' ', m).strip()
+    r = re.search(r'([A-ZĄĆĘŁŃÓŚŹŻ][\wąćęłńóśźż]+)\s+' + re.escape(m) + r'\b', k.get('adres') or '')
+    if r and r.group(1) + ' ' + m in k['nazwa']: m = r.group(1) + ' ' + m  # „Dunajec” → „Czarny Dunajec” (z adresu i nazwy)
     return m, blisko
 
 def tokeny(k, miasto):
@@ -283,6 +285,13 @@ def lokalizuj(k, ile_w_miescie):
     jedyny = ile_w_miescie <= 1 or bool(blisko)  # „(k. X)” odróżnia klub od imienników z innej miejscowości
     duze_miasto = pm and pm[2] in ('city',) or not jedyny and ile_w_miescie >= 4
     pa = punkt_adresu(k, miasto, srodek)
+    if not pa and k.get('adres') and norm(miasto) in norm(k['adres']):  # współrzędne z gry wskazują imiennika — adres w całym kraju
+        ad = czysc_adres(k['adres'])
+        r = [x for x in siec.nominatim(ad, None, okno=0, limit=5) if x.get('class') not in ('place', 'boundary') and norm(miasto) in norm(x.get('display_name', ''))
+             and (not k.get('woj') or norm(k['woj']) in norm(x.get('display_name', '')))]
+        if r:
+            pa = (float(r[0]['lat']), float(r[0]['lon']), int(r[0].get('place_rank', 26) or 26), r[0])
+            if odl(srodek[0], srodek[1], pa[0], pa[1]) > 3000: srodek = (pa[0], pa[1]); pm = (pa[0], pa[1], pm[2] if pm else 'village')
     if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) > (15000 if duze_miasto else 8000): pa = None  # adres z innej miejscowości
     kt, ks = tokeny(k, miasto)
     R = 6000 if duze_miasto else 2200

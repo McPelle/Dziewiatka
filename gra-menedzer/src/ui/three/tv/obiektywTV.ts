@@ -157,8 +157,8 @@ export function obiektywTV(o: { pogoda: string; pora: "dzien" | "zlota" | "zmier
     pass,
     klatka: (czas, ruch, dt) => {
       u.uCzas.value = czas;
-      // krople przybywają w deszczu (pełne szkło po ~40 s), w śniegu wolniej; spływ — kumulowany, nie liniowy z czasu
-      if (opad && poziom >= 2) { krople = Math.min(1, krople + dt * (o.pogoda === "deszcz" ? 0.025 : 0.012)); splyw += dt * 0.004; }
+      // krople (najwyżej połowa mapy — szkło mokre, kadr czytelny) przybywają w deszczu (pełne szkło po ~40 s), w śniegu wolniej; spływ — kumulowany, nie liniowy z czasu
+      if (opad && poziom >= 2) { krople = Math.min(0.5, krople + dt * (o.pogoda === "deszcz" ? 0.025 : 0.012)); splyw += dt * 0.004; }
       u.uKrople.value = opad && poziom >= 2 ? krople : 0; u.uSplyw.value = splyw;
       const dl = ruch.length();
       if (poziom >= 3 && dl > 0.006) u.uRuch.value.copy(ruch).multiplyScalar(Math.min(1, (dl - 0.006) / dl) * 0.8).clampLength(0, 0.022); // migawka ~180°: smuga tylko przy szybkiej panoramie (mocniej rozmywało cały kadr) else u.uRuch.value.set(0, 0);
