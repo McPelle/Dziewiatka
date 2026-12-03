@@ -53,9 +53,9 @@ def main():
                         kom[ref] = ss[int(v)] if 't="s"' in typ else v
                     kl = klasa(kom.get("B", ""))
                     if not kl: continue
-                    for kol, rola in (("H", "g"), ("I", "a"), ("J", "a")):
-                        m = OS.match(kom.get(kol, "").strip())
-                        if m: dodaj(m.group(1), m.group(2), m.group(3), kl, rola)
+                    osoby = [OS.match(v.strip()) for k, v in sorted(kom.items(), key=lambda kv: (len(kv[0]), kv[0])) if k > "G" or len(k) > 1]
+                    osoby = [m for m in osoby if m]
+                    for j, m in enumerate(osoby[:3]): dodaj(m.group(1), m.group(2), m.group(3), kl, "g" if j == 0 else "a")  # kolejność: główny, asystenci
         else:
             t = subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True, text=True).stdout
             kl = None

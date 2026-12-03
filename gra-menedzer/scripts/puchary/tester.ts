@@ -170,7 +170,7 @@ for (const { sc, opis } of SCEN) {
   const pr = kad.przesuniecia(); const zII = new Set(kII.slice(0, 14).map((z) => z.dna)); const wI = kad(I).filter((z) => zII.has(z.dna)).length;
   if (kolizja || !a1 || (przeg && (pr.length !== 1 || pr[0].ile > 3 || wI > 3 || wI < 1))) blad(`pkt 3: kolizje ${kolizja}, przesunięcia ${JSON.stringify(pr)}, w I drużynie z rezerw ${wI}`);
   else ok(`pkt 3 (drużyny jednego klubu): kadry rozłączne, po odpadnięciu rezerw ${wI} zawodników (≤ 3) w I drużynie`);
-  const kop = pucharowyKopciuszek(sp.sts); ok(`pucharowy Kopciuszek STS PP: ${kop ? `${kop.d.nazwa} (${kop.d.klasa}) — ${kop.runda}, wyeliminował ${kop.ofiary.length}` : "brak (żadna drużyna III ligi i niżej nie wygrała 2 rund)"}`);
+  const kop = pucharowyKopciuszek(sp.sts); ok(`pucharowy Kopciuszek STS PP: ${kop ? `${kop.d.nazwa} (${kop.d.klasa}) — ${kop.runda}, wyeliminował ${kop.ofiary.length}` : "brak (żadna drużyna III ligi i niżej nie wyeliminowała wyżej notowanego)"}`);
   const neu = stadionNeutralny({ puchar: { obiekt: "PGE Narodowy, Warszawa" } }, s.kluby[s.ligi[0].kluby[0]]);
   if (!neu || neu.nazwa !== "PGE Narodowy" || neu.pojemnosc < 50000 || !ksztaltStadionu("PGE Narodowy")) blad("finał: brak stadionu PGE Narodowy dla 3D"); else ok("finał STS PP w 3D: PGE Narodowy (kształt misy, 58 tys.)");
   // Superpuchar z udziałem gracza: odłożony do lipca, rozstrzygany na żywo albo — po terminie — przez silnik

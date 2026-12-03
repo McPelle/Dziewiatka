@@ -44,7 +44,7 @@ export function pucharowyKopciuszek(roz: Rozgrywki, doRundy = roz.rundy.length -
       const ep = st.get(p.klucz) ?? { d: p, ost: i, wGrze: false, ofiary: [], wygrane: 0 }; ep.ost = i; ep.wGrze = false; st.set(p.klucz, ep);
     }
   });
-  const k = [...st.values()].filter((e) => ranga(e.d) >= 4 && e.wygrane >= 2 && e.ofiary.length >= 1)
+  const k = [...st.values()].filter((e) => ranga(e.d) >= 4 && e.wygrane >= 1 && e.ofiary.length >= 1)
     .sort((a, b) => b.ost - a.ost || ranga(b.d) - ranga(a.d) || b.ofiary.length - a.ofiary.length)[0];
   if (!k) return undefined;
   const r = roz.rundy[Math.min(k.ost, roz.rundy.length - 1)];

@@ -25,8 +25,7 @@ def infobox(tx):
         i = tx.find("{{")
     if i < 0:
         return {}
-    t = wt.znajdz_szablon(tx[i:], tx[i + 2:i + 40].split("|")[0].split("\n")[0].strip()) if hasattr(wt, "znajdz_szablon") else None
-    if not t:
+    if True:
         # zbalansowane nawiasy od i
         g, j = 0, i
         while j < len(tx) - 1:

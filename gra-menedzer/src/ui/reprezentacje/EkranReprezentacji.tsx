@@ -16,6 +16,7 @@ import { ProfilZawodnika } from "../ProfilZawodnika";
 import { ZakladkaRegulaminy, ZakladkaStroje, ZakladkaSztab } from "./StrojeKadry";
 import { PodgladReprezentacji } from "./PodgladReprezentacji";
 import { leniwy } from "../leniwe/leniwy";
+import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
 const SwiatReprezentacji = leniwy(() => import("./SwiatReprezentacji").then((m) => m.SwiatReprezentacji)); // generatorSwiataReprezentacji: rozgrywki świata, ranking, archiwum
 
 type Zakladka = "kadry" | "stroje" | "sztab" | "terminarz" | "tabele" | "powolani" | "ranking" | "historia" | "sciezka" | "regulaminy" | "selekcjoner" | "swiat";
@@ -120,8 +121,9 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
       {!zg ? <PustyStan maly ikona="📋" tytul="Jeszcze bez powołań" podpowiedz="Lista pojawi się w dniu ogłoszenia powołań." /> : (["BR", "OBR", "POM", "NAP"] as const).map((poz) => <View key={poz} style={{ marginTop: 6 }}>
         <Text style={[st.maly, { fontWeight: "900" }]}>{{ BR: "Bramkarze", OBR: "Obrońcy", POM: "Pomocnicy", NAP: "Napastnicy" }[poz]}</Text>
         {zg.powolani!.filter((p) => p.poz === poz && !p.rez).map((p) => { const zw = zg.zwolnieni?.find((x) => x.id === p.id); return (
-          <Pressable key={p.id} onPress={() => s.zawodnicy[p.id] && setProfil(p.id)} style={{ minHeight: 36, justifyContent: "center" }}>
-            <Text style={[st.tekst, { fontSize: 13.5, color: moj(p.id) ? M.akcent : K.tekst, textDecorationLine: zw ? "line-through" : "none" }]}>{nazwa(p.id)}{zg.kapitan === p.id ? " (k)" : ""} <Text style={st.maly}>· {klub(p.id)}{st0.poza[p.id] ? (() => { const b = budowaKadrowicza(st0.poza[p.id], rJ); return ` · ${b.wzrost} cm, ${Math.round(b.waga)} kg`; })() : ""}{zw ? ` · ${zw.powod}` : ""}</Text></Text>
+          <Pressable key={p.id} onPress={() => s.zawodnicy[p.id] && setProfil(p.id)} style={[st.wiersz, { minHeight: 36, gap: 6 }]}>
+            <HerbKlubuNazwa s={s} nazwa={klub(p.id)} rozmiar={14} />
+            <Text style={[st.tekst, { flex: 1, fontSize: 13.5, color: moj(p.id) ? M.akcent : K.tekst, textDecorationLine: zw ? "line-through" : "none" }]}>{nazwa(p.id)}{zg.kapitan === p.id ? " (k)" : ""} <Text style={st.maly}>· {klub(p.id)}{st0.poza[p.id] ? (() => { const b = budowaKadrowicza(st0.poza[p.id], rJ); return ` · ${b.wzrost} cm, ${Math.round(b.waga)} kg`; })() : ""}{zw ? ` · ${zw.powod}` : ""}</Text></Text>
           </Pressable>); })}
       </View>)}
       {zg && <Text style={[st.maly, { marginTop: 8 }]}>Rezerwowi: {zg.powolani!.filter((p) => p.rez).map((p) => nazwa(p.id)).join(", ") || "—"}</Text>}
@@ -227,6 +229,7 @@ function WyborKadry({ s, zgId, kat, poczatkowe, zapisz }: { s: StanGry; zgId: st
     {lista.map(({ k, oc }) => { const w = wyb.includes(k.id); return (
       <Pressable key={k.id} onPress={() => setWyb(w ? wyb.filter((x) => x !== k.id) : wyb.length < limit ? [...wyb, k.id] : wyb)} style={[st.wiersz, { minHeight: 38, gap: 8, borderTopWidth: 1, borderTopColor: K.linia }]}>
         <Text style={{ width: 22, color: w ? K.zielony : K.szary, fontWeight: "900" }}>{w ? "✔" : "○"}</Text>
+        <HerbKlubuNazwa s={s} nazwa={k.klub} rozmiar={14} />
         <Text style={[st.tekst, { flex: 1, fontSize: 13 }]} numberOfLines={1}>{k.poz} {k.imie} {k.nazwisko} <Text style={st.maly}>· {k.klub} · {k.wiek} l.</Text></Text>
         <Text style={[st.maly, { width: 44, textAlign: "right" }]}>{Math.round(k.umiej)}/{Math.round(oc)}</Text>
       </Pressable>); })}
