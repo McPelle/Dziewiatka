@@ -91,7 +91,8 @@ const SZABLONY: Szablon[] = [
         `Zima w klubie: ${g?.potocznie ?? "gospodarz"} dogrzewa szatnię piecykiem — ${sk?.plec === "K" ? "skarbniczka" : "skarbnik"} już liczy, ile wyjdzie za prąd.`,
         `Grafik hali na zimę: drużyna seniorów ma salę w szkole ${wDzien(1 + (c.nr % 3))} i ${wDzien(4)} od 19:00 — wynajem ${zl(kwota(120 * skalaKwot(c.poziom) * 4))} miesięcznie.`,
         `Orlik przy szkole odśnieżony przez ${g?.potocznie ?? "gospodarza"} i dwóch zawodników — można grać w środę wieczorem.`,
-        `Woda w szatni zakręcona na zimę, żeby rury nie popękały — prysznic dopiero od marca.`,
+        `${los.z(["Woda w szatni zakręcona na zimę", "Rury w szatni spuszczone na zimę", "Zawór główny w budynku klubowym zakręcony"])}, ${los.z(["żeby nie popękały przy mrozie", "bo zeszłej zimy pękło kolanko", "po tym, jak w nocy było minus " + los.int(8, 19)])} — ${los.z(["prysznic dopiero od marca", "zawodnicy myją się w domu", "na sparingi wynajęta szatnia w szkole", g ? `klucz do zaworu ma tylko ${g.potocznie}` : "klucz do zaworu ma tylko gospodarz"])}.`,
+        `${duza(g?.potocznie ?? "Gospodarz")} ${cz(g, "odgarnia", "odgarnia")} śnieg z ${los.z(["dojścia do szatni", "trybunki", "parkingu", "boiska bocznego"])} — ${los.z(["łopatą, bo pług gminy jeździ tylko po drodze", "pożyczonym od sąsiada odśnieżaczem", "z pomocą dwóch juniorów", "o szóstej rano, przed pracą"])}.`,
       ]), osoby: [g].filter(Boolean) as OsobaKlubu[] };
     } },
   // ——— SPRZĘT ———
@@ -127,7 +128,7 @@ const SZABLONY: Szablon[] = [
         : m === 3 ? `${c.gmina} ogłosiła wyniki konkursu na sport — ${p?.potocznie ?? "prezes"} ${cz(p, "pojechał", "pojechała")} do urzędu podpisać umowę.`
         : m === 12 ? `Rozliczenie dotacji: ${sk?.potocznie ?? "skarbnik"} ${cz(sk, "zbiera", "zbiera")} faktury i listy obecności — sprawozdanie do urzędu ${gminaD(c.gmina)} do końca stycznia.`
         : los.z([`${duza(p?.potocznie ?? "prezes")} na rozmowie u ${c.samorzad === "wójt" ? "wójta" : c.samorzad === "burmistrz" ? "burmistrza" : "zastępcy prezydenta miasta"}: ${los.z(["nowe piłkochwyty", "dofinansowanie wyjazdów młodzieży", "oświetlenie boiska", "remont szatni", "transport na mecze"])} — „rozważymy przy korekcie budżetu”.`,
-          `Radni ${c.samorzad === "wójt" ? "gminy" : "miasta"} pytają o klub na komisji sportu — ${p?.potocznie ?? "prezes"} ${cz(p, "przygotował", "przygotowała")} krótkie sprawozdanie z wynikami i liczbą dzieci.`,
+          `Radni ${c.samorzad === "wójt" ? "gminy" : "miasta"} ${los.z(["pytają o klub na komisji sportu", "chcą wiedzieć, na co poszła dotacja", "dopytują o stan boiska na sesji", "zapraszają klub na komisję budżetową"])} — ${p?.potocznie ?? "prezes"} ${cz(p, "przygotował", "przygotowała")} ${los.z(["krótkie sprawozdanie z wynikami i liczbą dzieci", "zdjęcia z treningów młodzieży i listę zawodników", "zestawienie wydatków na sędziów i dojazdy", "prezentację o planach na nowy sezon"])}.`,
           `Transza dotacji z ${gminaD(c.gmina)} wpłynęła na konto — ${sk?.potocznie ?? "skarbnik"} od razu ${cz(sk, "opłacił", "opłaciła")} zaległe faktury.`]);
       return { tekst: etap, osoby: [p, sk].filter(Boolean) as OsobaKlubu[] };
     } },
@@ -180,7 +181,7 @@ const SZABLONY: Szablon[] = [
     tekst: (c, L, los) => {
       const k = L.rola("kierownik"); const km = c.odlegloscRywala ?? los.int(15, 80);
       const dojazd = km > 0 ? `${km} km w jedną stronę` : "derby za miedzą";
-      if (gora(c.szczebel)) return { tekst: `Wyjazd na mecz${c.rywal ? ` ${zZe(narzKlubu(c.rywal))}` : ""}: ${dojazd}. ${km > 280 ? "Autokar dzień wcześniej, nocleg w hotelu, rozruch na miejscu." : "Autokar w dniu meczu, obiad przedmeczowy po drodze."} ${k ? `${duza(k.potocznie)} ${cz(k, "potwierdził", "potwierdziła")} rezerwacje.` : ""}`.trim(), osoby: [k].filter(Boolean) as OsobaKlubu[] };
+      if (gora(c.szczebel)) return { tekst: `Wyjazd na mecz${c.rywal ? ` ${zZe(narzKlubu(c.rywal))}` : ""}: ${dojazd}. ${km > 280 ? los.z(["Autokar dzień wcześniej, nocleg w hotelu, rozruch na miejscu.", `Wyjazd ${wDzien(c.dzienTyg + Math.max(0, (c.dniDoMeczu ?? 1) - 1))} po treningu, hotel pod miastem, odprawa wideo wieczorem.`, "Część drogi pociągiem — autokar podjedzie na dworzec, nocleg na miejscu."]) : los.z(["Autokar w dniu meczu, obiad przedmeczowy po drodze.", `Zbiórka pod stadionem o ${los.int(7, 11)}:${los.z(["00", "15", "30", "45"])}, posiłek w hotelu przy trasie.`, "Wyjazd rano, rozruch w parku przy hotelu, powrót tej samej nocy."])} ${k ? `${duza(k.potocznie)} ${cz(k, "potwierdził", "potwierdziła")} rezerwacje.` : ""}`.trim(), osoby: [k].filter(Boolean) as OsobaKlubu[] };
       const zwrot = kwota(km * 2 * (c.szczebel === "gminny" ? 0.5 : 0.8));
       return { tekst: `Wyjazd${c.rywal ? ` na mecz ${zZe(narzKlubu(c.rywal))}` : ""}: ${dojazd}. ${los.z([`Jedziemy ${odm(los.int(3, 5), "autem", "autami", "autami")} prywatnymi — klub zwraca za paliwo (${zl(zwrot)} na auto).`, `Bus od ${firmaLokalna(c.klubId, "bus").nazwa}, kierowca — ${k?.potocznie ?? "kierownik"}.`, `Autokar zamówiony na ${los.int(8, 13)}:${los.z(["00", "30"])} spod ${los.z(["kościoła", "remizy", "szkoły", "stacji paliw", "urzędu gminy"])}.`, "Dwóch zawodników dojedzie sami prosto z pracy."])}`, osoby: [k].filter(Boolean) as OsobaKlubu[] };
     } },
@@ -188,7 +189,7 @@ const SZABLONY: Szablon[] = [
     tekst: (c, L, los) => {
       const r = najostrzejszyKonflikt(L.o, L.st); if (!r) return null;
       const a = L.o.find((o) => o.id === r.a), b = L.o.find((o) => o.id === r.b); if (!a || !b) return null;
-      return { tekst: `${los.z(["Na zebraniu zarządu iskrzyło", "W biurze klubu znów nerwowo", "Przy kawie w bufecie podniesione głosy", "Po treningu wymiana zdań na parkingu"])}: ${a.potocznie} kontra ${b.potocznie} — ${r.powod}. (${NAZWA_RELACJI[r.typ]})`, osoby: [a, b], waga: 2 };
+      return { tekst: `${los.z(["Na zebraniu zarządu iskrzyło", "W biurze klubu znów nerwowo", "Przy kawie w bufecie podniesione głosy", "Po treningu wymiana zdań na parkingu", "Przy wydawaniu strojów zgrzyt", "Telefon za telefonem, a na końcu trzaśnięcie drzwiami"])}: ${a.potocznie} kontra ${b.potocznie} — ${r.powod}. ${los.z(["Reszta udaje, że nie słyszy.", "Ktoś musi ich w końcu pogodzić.", "Na razie nie podają sobie ręki.", "Cała wieś już wie.", "Skończyło się na „zobaczymy na walnym”.", "Prezes prosi, żeby nie mieszać w to drużyny.", "Do jutra pewnie przejdzie — a może nie."]).replace("Cała wieś już wie.", dol(c.szczebel) ? "Cała okolica już wie." : "Plotka obiegła już biuro.")} (${NAZWA_RELACJI[r.typ]})`, osoby: [a, b], waga: 2 };
     } },
   { kod: "urodziny", kat: "ludzie", ikona: "serce", waga: (c) => 0.35 + (c.dzienTyg === 4 ? 0.3 : 0),
     tekst: (c, L, los) => {
@@ -239,7 +240,7 @@ const SZABLONY: Szablon[] = [
         `Social media klubu: wideo z treningu ${los.z(["ma kilkadziesiąt tysięcy wyświetleń", "stało się hitem po golu z rzutu wolnego", "wywołało dyskusję o składzie"])}. ${r ? duza(r.potocznie) : "Rzecznik"} ${r ? cz(r, "moderuje", "moderuje") : "moderuje"} komentarze.`,
         `Konferencja przedmeczowa ${wDzien(c.dzienTyg + 1)} o ${los.z(["12:00", "13:00", "14:30"])} — ${r ? r.potocznie : "rzecznik"} ${r ? cz(r, "przygotował", "przygotowała") : "przygotował"} notatkę z tematami, o które mogą pytać dziennikarze.`,
       ]), osoby: [r].filter(Boolean) as OsobaKlubu[] };
-      return { tekst: `${m ? duza(m.gazeta) : "Lokalna gazeta"} ${los.z(["chce zdjęcie drużyny do wkładki o sporcie w gminie", "prosi o krótką rozmowę z trenerem po meczu", "pisze o klubie w cyklu „Nasze drużyny”", "opublikowała tabelę z błędem — prostujemy"])}. ${r ? `${duza(r.potocznie)} ${cz(r, "odpowiada", "odpowiada")} w imieniu klubu.` : `Fanpage klubu (${m?.kibice ?? "prowadzony przez wolontariusza"}) udostępnił artykuł.`}`, osoby: [r].filter(Boolean) as OsobaKlubu[] };
+      return { tekst: `${m ? duza(m.gazeta) : "Lokalna gazeta"} ${los.z(["chce zdjęcie drużyny do wkładki o sporcie w gminie", "prosi o krótką rozmowę z trenerem po meczu", "pisze o klubie w cyklu „Nasze drużyny”", "pomyliła w relacji strzelców bramek — prostujemy", "szuka starych zdjęć do wspomnień o klubie", `pyta o ${los.z(["najmłodszego", "najstarszego"])} zawodnika w drużynie`, "chce nagrać rozmowę z gospodarzem obiektu", "zaprasza trenera do studia w lokalnym radiu"])}. ${r ? `${duza(r.potocznie)} ${cz(r, "odpowiada", "odpowiada")} w imieniu klubu.` : `Fanpage klubu (${m?.kibice ?? "prowadzony przez wolontariusza"}) udostępnił artykuł.`}`, osoby: [r].filter(Boolean) as OsobaKlubu[] };
     } },
   // ——— AKADEMIA ———
   { kod: "akademia", kat: "akademia", ikona: "czapka", waga: (c) => (gora(c.szczebel) ? 1.8 : c.szczebel === "trzecia" ? 1.2 : 0.7),
@@ -249,7 +250,7 @@ const SZABLONY: Szablon[] = [
       if (gora(c.szczebel)) return { tekst: los.z([
         los.szansa(0.25) ? `${duza(kto)}: ${los.z(["audyt certyfikacji szkółek PZPN — komisja sprawdza licencje trenerów i dokumentację grup", "przegląd programu szkolenia przed audytem certyfikacji PZPN", "rozmowy o współpracy z klubami partnerskimi z regionu — przybywa szkółek pod skrzydłami akademii"])}.` : `${duza(kto)}: ${los.z(["nabór do rocznika", "testy dla chłopców z regionu", "turniej z udziałem akademii z kilku województw", "dzień otwarty dla dzieci z okolicznych szkół"])} — ${odm(los.int(20, 140), "kandydat", "kandydaci", "kandydatów")}.`,
         `Drużyna CLJ ${los.z(["U-17", "U-19"])} ${los.z(["wygrała", "zremisowała", "przegrała"])} w weekend; ${kto} ${los.z(["typuje dwóch do treningów z pierwszym zespołem", "prosi o boisko ze sztuczną nawierzchnią na środy", "zgłasza kontuzję skrzydłowego"])}.`,
-        `Spotkanie z rodzicami w internacie akademii: ${los.z(["oceny w szkole", "dieta i regeneracja", "plan dnia zawodnika", "kontrakty młodzieżowe"])}.`,
+        `${los.z(["Spotkanie z rodzicami w internacie akademii", "Zebranie z rodzicami rocznika " + (L.s.sezon - los.int(13, 17)), "Rozmowy indywidualne z rodzicami wychowanków"])}: ${los.z(["oceny w szkole", "dieta i regeneracja", "plan dnia zawodnika", "kontrakty młodzieżowe", "telefon komórkowy w internacie", "wyjazd na turniej za granicę", "badania wydolnościowe"])}. Prowadzi ${kto}.`,
       ]), osoby: [d].filter(Boolean) as OsobaKlubu[] };
       return { tekst: los.z([
         `${duza(kto)} ${los.z(["zabiera orlików na turniej halowy", "prowadzi trening żaków — na boisku 25 dzieci i 15 rodziców", "szuka trenera do nowego rocznika", "zapisał trampkarzy do ligi okręgowej"])}. ${los.z(["Rodzice dowożą dzieci na zmianę.", "Brakuje znaczników — dzieci grają w kolorowych koszulkach z domu.", "Mama jednego z chłopców upiekła ciasto dla całej drużyny.", "Bramki dla dzieci trzeba będzie pożyczyć ze szkoły."])}`,
@@ -281,9 +282,9 @@ const SZABLONY: Szablon[] = [
       const p = L.jeden(["prezes", "dzialacz", "gospodarz"], los);
       return { tekst: los.z([
         `Szkoła prosi o boisko na zawody międzyszkolne w ${los.z(["piątek", "czwartek", "środę"])} — ${p?.potocznie ?? "gospodarz"} ${cz(p, "zgodził", "zgodziła")} się „byle po południu nie było treningu”.`,
-        `OSP pożyczy namiot na mecz — w zamian klub pomoże przy zawodach strażackich.`,
+        `${los.z(["OSP", "Ochotnicza straż pożarna", "Strażacy z remizy"])} ${los.z(["pożyczy namiot na mecz", "zabezpieczy festyn po meczu", "udostępni salę w remizie na zebranie"])} — w zamian ${los.z(["klub pomoże przy zawodach strażackich", "seniorzy rozstawią ławki na dożynkach", "juniorzy posprzątają plac po pikniku", "drużyna zagra mecz charytatywny ze strażakami"])}.`,
         `Sąsiedzi skarżą się na piłki wpadające do ogródków — ${p?.potocznie ?? "prezes"} ${cz(p, "obiecał", "obiecała")} wyższy piłkochwyt.`,
-        `Koło gospodyń wiejskich zaproponowało ciasta do bufetu na najbliższy mecz u siebie.`,
+        `${los.z(["Koło gospodyń wiejskich", "Panie z koła gospodyń", "Rada sołecka"])} ${los.z(["zaproponowało ciasta do bufetu na najbliższy mecz u siebie", "chce zrobić stoisko z pierogami w przerwie meczu", "organizuje kiermasz — dochód na stroje dla juniorów", "pyta o salkę klubową na próby zespołu"]).replace(/^zaproponowało/, (x) => x)}${los.szansa(0.5) && p ? ` ${duza(p.potocznie)} ${cz(p, "się zgodził", "się zgodziła")}.` : "."}`.replace(/Rada sołecka zaproponowało/, "Rada sołecka zaproponowała").replace(/Panie z koła gospodyń (zaproponowało|chce|organizuje|pyta)/, (_, v) => `Panie z koła gospodyń ${({ zaproponowało: "zaproponowały", chce: "chcą", organizuje: "organizują", pyta: "pytają" } as Record<string, string>)[v]}`).replace(/Rada sołecka chce zrobić/, "Rada sołecka chce zrobić"),
         `${duza(c.samorzad)} ${los.z(["przyjdzie na mecz", "wręczy dzieciom medale na turnieju", "obiecał zajrzeć na trening młodzieży"])} — ${p?.potocznie ?? "prezes"} ${cz(p, "prosi", "prosi")}, żeby szatnia wyglądała porządnie.`,
         `Właściciel ${los.z(["pobliskiego zakładu", "firmy z sąsiedniej miejscowości", "rodzinnego interesu"])} (${branzaRegionu(new Los("zycie-br", c.klubId, c.nr), faktyKlubu(L.s, L.s.kluby[c.klubId]))}) oddał klubowi ${los.z(["paletę kostki brukowej na alejkę", "farby na barierki", "drewno na nowe ławki", "stare kontenery na magazyn"])}.`,
       ]), osoby: [p].filter(Boolean) as OsobaKlubu[] };
