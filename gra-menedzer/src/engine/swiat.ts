@@ -22,7 +22,7 @@ import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — tylko do migracji starych zapisów (odjęcie jej liczb)
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
 import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
-import { naprawKariere, tenSamKlub, toRezerwy, uporzadkujKariery } from "./generatorKarier/sciezka";
+import { kontekstZawodnika, naprawKariere, tenSamKlub, toRezerwy, uporzadkujKariery } from "./generatorKarier/sciezka";
 
 const ROSTERY = ROSTERY_JSON as unknown as Record<string, [string, string][]>;
 // Realne składy z pozycjami (herb → [imię, nazwisko, kategoria BR/OBR/POM/NAP]); źródło: Wikipedia.
@@ -385,12 +385,16 @@ function dorobekZGry(z: Zawodnik, w: WpisKariery): { mecze: number; gole: number
 
 /** Strażnik ścieżek klubowych (koniec i start sezonu): zawodnik dołożony do kadry w trakcie gry bez historii dostaje
  *  wygenerowaną (jak na starcie), a każda kariera niezgodna z regułami jest naprawiana (generatorKarier/sciezka.ts). */
-export function straznikKarier(s: StanGry): number {
+export function straznikKarier(s: StanGry, pelny = true): number {
+  let n = 0;
   for (const k of Object.values(s.kluby)) for (const id of k.zawodnicy) {
     const z = s.zawodnicy[id];
-    if (z && z.klubId === k.id && !z.kariera?.length) z.kariera = generujKariere(s, z, k.nazwa);
+    if (!z || z.klubId !== k.id) continue;
+    if (!z.kariera?.length) { z.kariera = generujKariere(s, z, k.nazwa); n++; continue; }
+    // tryb tygodniowy (szybki): tylko brak otwartego etapu w obecnym klubie — pełne reguły sprawdza tryb sezonowy
+    if (!pelny && !z.kariera.some((w) => w.do === null && tenSamKlub(w.klub, k.nazwa))) { z.kariera = naprawKariere(z.kariera, kontekstZawodnika(s, z)); n++; }
   }
-  return uporzadkujKariery(s);
+  return n + (pelny ? uporzadkujKariery(s) : 0);
 }
 
 export function generujKariere(s: StanGry, z: Zawodnik, aktualnyKlub: string): WpisKariery[] {

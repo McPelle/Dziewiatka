@@ -222,8 +222,13 @@ def zastosuj(woj):
     licz["stadionAbceo"] = 0
     if os.path.exists(os.path.join(d, "abceo.json")):
         import abceo
+        licz["pojAbceoRez"] = 0
         for fid, v in abceo.pary(woj).items():
             c, a = m["kluby"][fid], v["karta"]
+            # rezerwy (abceo.scal bierze tylko pierwsze drużyny): pojemność, gdy obiekt ten sam co na karcie (ulica z protokołu w adresie)
+            ul4 = [w for w in abceo.tok((c.get("adres") or "").split(",")[0]) if len(w) >= 4 and not w.isdigit()]
+            if not v["pierwsza"] and not c.get("pojemnosc") and a.get("pojemnosc") and ul4 and all(w in abceo.tok(a.get("adresStadionu") or "") for w in ul4):
+                c["pojemnosc"] = a["pojemnosc"]; c["pojemnoscZ"] = f"futbolowe.abceo.pl: {a['url']} („{a.get('stadion', '')} ({a['pojemnosc']} miejsc)”)"; licz["pojAbceoRez"] += 1
             n = (a.get("stadion") or "").strip()
             if not n or (c.get("stadion") and not OGOLNY.match(c["stadion"].strip())):
                 continue

@@ -1315,7 +1315,7 @@ export function zagrajKolejke(s: StanGry) {
     przygotujKolejke(s);
   }
   pzpnPoKolejce(s);
-  straznikKarier(s); // ścieżki klubowe: zawodnicy dołożeni w tygodniu (kadry pucharowe, amatorzy, przyjazdy) i ruchy bez etapu
+  straznikKarier(s, false); // ścieżki klubowe: zawodnicy dołożeni w tygodniu (kadry pucharowe, amatorzy, przyjazdy) i ruchy bez etapu
   aktualizujKronike(s); // dziennik kariery, muzeum (legendy), zdjęcie drużyny
 }
 
