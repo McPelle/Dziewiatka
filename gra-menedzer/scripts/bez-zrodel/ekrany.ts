@@ -1,7 +1,9 @@
 // TEST EKRANÓW „BEZ ŹRÓDEŁ” — Playwright (Chromium) przechodzi główne ekrany gry i sprawdza TEKST STRONY pod kątem
 // zakazanych wzorców (scripts/bez-zrodel/wzorce.ts: URL-e, nazwy serwisów, „źródło”, „infobox”, „potwierdzone”,
 // kody techniczne, przypisy „art. 26.02” / „§ 13 ust. 1” / „uchwała IX/140”).
-//   npx tsx scripts/bez-zrodel/ekrany.ts --url http://localhost:PORT/ [--wyjscie katalog] [--dni 12]
+//   npx tsx scripts/bez-zrodel/ekrany.ts --url http://localhost:PORT/ [--wyjscie katalog] [--dni N] [--pelny]
+// Tryb SZYBKI (domyślny, kilka minut): 4 dni gry, jedno przejście zakładek i „Więcej”, mniej kliknięć w każdym ekranie.
+// Tryb PEŁNY (--pelny, ok. 25–30 min): 12 dni, w każdym ekranie do 14–30 kliknięć, drugie przejście wszystkiego po dniach gry.
 // Trasa: menu → Nowa kariera → Ekstraklasa → klub → zakładki (Klub, Skład, Tabela, Mecze, Transfery, Więcej) → każda pozycja
 // „Więcej” (puchary, europejskie puchary, reprezentacje, stroje, akademia, sztab, życie klubu, encyklopedia…) i w każdej
 // klikane zakładki/wiersze (krótkie przyciski, bez akcji zmieniających grę) → kilkanaście dni „Dalej” → wiadomości i
@@ -16,7 +18,8 @@ import { WYJATKI, WZORCE } from "./wzorce";
 const arg = (n: string, d?: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const URL_GRY = arg("--url");
 const WY = path.resolve(arg("--wyjscie", "/tmp/bez-zrodel-ekrany")!);
-const DNI = +(arg("--dni", "12")!);
+const PELNY = process.argv.includes("--pelny");
+const DNI = +(arg("--dni", PELNY ? "12" : "4")!);
 if (!URL_GRY) { console.error("Użycie: npx tsx scripts/bez-zrodel/ekrany.ts --url http://localhost:PORT/"); process.exit(2); }
 fs.mkdirSync(WY, { recursive: true });
 
@@ -117,7 +120,7 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
     await zamknijNakladki(); console.log(`  (wznowiono kartę: ${etap})`);
   };
   const zakladki = async (etap: string) => {
-    for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery"]) { await zakladka(z); await skanuj(`${etap}: ${z}`); await przeklikaj(`${etap}: ${z}`, 10); await zamknijModal(); await zakladka(z); }
+    for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery"]) { await zakladka(z); await skanuj(`${etap}: ${z}`); await przeklikaj(`${etap}: ${z}`, PELNY ? 10 : 4); await zamknijModal(); await zakladka(z); }
   };
   await zakladki("start");
   const POZYCJE = ["Puchar", "Reprezentacje", "Stroje", "Akademia", "Sztab", "Trening", "Finanse", "Życie klubu", "Sponsorzy", "Historia transferów",
@@ -131,7 +134,8 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
       if (!(await el.isVisible().catch(() => false))) continue;
       await el.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(1200);
       await skanuj(`${etap}: Więcej › ${poz}`);
-      await przeklikaj(`${etap}: Więcej › ${poz}`, poz === "Reprezentacje" || poz === "Puchar" || poz === "Encyklopedia" ? 30 : 14);
+      const duze = poz === "Reprezentacje" || poz === "Puchar" || poz === "Encyklopedia";
+      await przeklikaj(`${etap}: Więcej › ${poz}`, PELNY ? (duze ? 30 : 14) : (duze ? 16 : 5));
       await zamknijModal();
       } catch (e) { bledy.push(`${etap}: ${poz}: ${(e as Error).message.split("\n")[0]}`); console.log(`  ! ${etap}: ${poz}: ${(e as Error).message.split("\n")[0]}`); await wznow(etap); }
     }
@@ -146,13 +150,13 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
     await d.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(700); await skanuj(`dzień ${i + 1}`);
   }
   await zamknijModal();
-  await zakladki("po dniach");
-  await wiecej("po dniach");
+  if (PELNY) { await zakladki("po dniach"); await wiecej("po dniach"); }
+  else for (const z of ["Klub", "Mecze"]) { await zakladka(z); await skanuj(`po dniach: ${z}`); } // wiadomości i raporty po dniach gry
 
   zapisz();
   console.log(`Ekrany odwiedzone: ${odwiedzone.length} (zapis: ${path.join(WY, "ekrany.json")})`);
   if (bledy.length) console.log(`Błędy strony: ${bledy.slice(0, 5).join(" | ")}`);
-  console.log(`BEZ ŹRÓDEŁ (ekrany): ${wyniki.length} trafień, błędów strony: ${bledy.length}.`);
+  console.log(`BEZ ŹRÓDEŁ (ekrany, tryb ${PELNY ? "pełny" : "szybki"}): ${wyniki.length} trafień, błędów strony: ${bledy.length}.`);
   await b.close();
   process.exit(wyniki.length || bledy.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(3); });

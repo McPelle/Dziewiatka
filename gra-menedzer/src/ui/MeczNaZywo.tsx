@@ -18,6 +18,7 @@ import { CZCIONKA, K, st, G, web } from "./styl";
 import { dobierzStroje, dostepneStroje, kity, type Kit } from "./strojeDane";
 import { zKompletemSedziow } from "./three/strojSedziego3d";
 import { StrojSvg } from "./StrojSvg";
+import { Dotknij360 } from "./stroj360/Stroj360";
 import { M, akcentA } from "./motyw";
 import type { Kamera, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
 import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar"; // silnik 3D ładowany przy pierwszym meczu
@@ -564,6 +565,10 @@ const Probka = ({ k, wybrany, blokada, on, bramkarz }: { k: Kit; wybrany: boolea
   <Pressable onPress={blokada ? undefined : on} style={{ alignItems: "center", marginRight: 8, marginBottom: 6, opacity: blokada ? 0.35 : 1 }}>
     <View style={{ width: 58, paddingVertical: 4, alignItems: "center", borderRadius: 10, borderWidth: wybrany ? 2 : 1, borderColor: wybrany ? M.akcent : K.linia, backgroundColor: wybrany ? M.akcentMiekki : "rgba(255,255,255,0.03)" }}>
       <StrojSvg kit={k} szer={42} bramkarz={bramkarz} />
+      {/* stuknięcie w kartę wybiera komplet; plakietka 360° otwiera obrót całego stroju */}
+      <Dotknij360 opcje={{ komplety: [{ etykieta: k.nazwa, kit: k, bramkarz }], tytul: `Komplet: ${k.nazwa}` }} style={{ position: "absolute", top: 2, right: 2, paddingHorizontal: 3, borderRadius: 6, backgroundColor: "rgba(5,8,13,0.7)" }}>
+        <Text style={{ color: K.tekst, fontSize: 8.5, fontWeight: "800" }}>360°</Text>
+      </Dotknij360>
     </View>
     <Text style={{ color: wybrany ? M.akcent : K.szary, fontSize: 10, marginTop: 2, fontFamily: CZCIONKA }}>{k.nazwa}{blokada ? " 🚫" : ""}</Text>
   </Pressable>

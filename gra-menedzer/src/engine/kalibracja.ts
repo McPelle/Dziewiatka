@@ -126,7 +126,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
   rozrzutKlubowGeneratora: 3,
   percentylBezWyceny: [0.12, 0.25, 0.42],
   exodusPoSpadku: 0.6,
-  exodusProg: [1, 1, 0.65, 0.55, 0.55, 0.65, 0.6, 0.7, 0.7],
+  exodusProg: [1, 1, 0.5, 0.55, 0.55, 0.65, 0.5, 0.7, 0.7],
   cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
   kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
 };

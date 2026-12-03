@@ -42,17 +42,18 @@ export async function start() {
   }
   const div = document.createElement("div"); div.style.cssText = `display:grid;grid-template-columns:repeat(${WIEKI.length},1fr);width:${W}px;text-align:center`;
   div.innerHTML = et.map((e) => `<div>${e}</div>`).join(""); document.body.appendChild(div);
-  // pomiar: 24 postacie w wieku 25 vs 24 w wieku 80, po 60 klatek (SwiftShader — liczy się różnica, nie wartość bezwzględna)
+  // pomiar: 16 postaci w wieku 25 vs 24 w wieku 80, po 60 klatek (SwiftShader — liczy się różnica, nie wartość bezwzględna)
   const mierz = async (wiek: number) => {
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2)); const ps: Postac[] = [];
-    for (let i = 0; i < 24; i++) { const d = dnaOsoby("trener", "pomiar-" + i); const p = stworzPostac({ dna: d, rola: "trener", osoba: "pomiar-" + i, koszulka: "#333", spodenki: "#222", getry: "#222", nr: 0, seed: i, model: true, cywil: true, lekka: true, twarzOs: { dna: d, seed: "Jan P", wiek, rola: "trener" } } as Parameters<typeof stworzPostac>[0]); p.g.position.set((i % 8) - 4, 0, Math.floor(i / 8) * 2); sc.add(p.g); ps.push(p); }
+    for (let i = 0; i < 16; i++) { const d = dnaOsoby("trener", "pomiar-" + i); const p = stworzPostac({ dna: d, rola: "trener", osoba: "pomiar-" + i, koszulka: "#333", spodenki: "#222", getry: "#222", nr: 0, seed: i, model: true, cywil: true, lekka: true, twarzOs: { dna: d, seed: "Jan P", wiek, rola: "trener" } } as Parameters<typeof stworzPostac>[0]); p.g.position.set((i % 8) - 4, 0, Math.floor(i / 8) * 2); sc.add(p.g); ps.push(p); }
     for (let k = 0; k < 10; k++) { for (const p of ps) { animuj(p, 1.2, 1 / 30); if (p.rig) klatkaRig(p.rig); } renderer.render(sc, cam); }
     const t = performance.now();
     for (let k = 0; k < 60; k++) { for (const p of ps) { animuj(p, 1.2, 1 / 30); if (p.rig) klatkaRig(p.rig); } renderer.render(sc, cam); }
-    renderer.getContext().finish(); return (performance.now() - t) / 60;
+    renderer.getContext().finish(); const ms = (performance.now() - t) / 60;
+    sc.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); }); return ms;
   };
   const m25 = await mierz(25), m80 = await mierz(80), m25b = await mierz(25);
-  const pm = document.createElement("div"); pm.style.cssText = "padding:6px"; pm.innerHTML = `Czas klatki (24 postacie, chód): 25 l. ${((m25 + m25b) / 2).toFixed(1)} ms, 80 l. ${m80.toFixed(1)} ms`;
+  const pm = document.createElement("div"); pm.style.cssText = "padding:6px"; pm.innerHTML = `Czas klatki (16 postaci, chód): 25 l. ${((m25 + m25b) / 2).toFixed(1)} ms, 80 l. ${m80.toFixed(1)} ms`;
   document.body.appendChild(pm);
   renderer.render(scena, cam);
   (window as unknown as { wynik: unknown }).wynik = { m25, m80, m25b };

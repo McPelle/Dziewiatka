@@ -165,12 +165,18 @@ fuzz(FUZZ);
 migracja(s);
 if (SEZONY > 0) {
   rozpocznijKariere(s, s.ligi[Math.min(s.ligi.length - 1, 3)].kluby[0]);
+  let zw = 0;
   for (let n = 0; n < SEZONY; n++) {
     t = Date.now();
     let dni = 0;
     while (!s.koniecSezonu && !s.zwolniony && dni++ < 700) { ustawAutoBadania(s, true); dalejDzien(s); }
     sprawdzSwiat(s, `Koniec sezonu ${s.sezon}/${(s.sezon + 1) % 100} (${dni} dni, ${((Date.now() - t) / 1000).toFixed(0)} s)`);
-    if (s.zwolniony) { console.log("  (trener zwolniony — koniec symulacji)"); break; }
+    if (s.zwolniony) { // trener gracza zwolniony — symulacja świata idzie dalej z innym klubem
+      const nowy = s.ligi[Math.min(s.ligi.length - 1, 4)].kluby.find((id) => id !== s.mojKlub)!;
+      console.log(`  (trener zwolniony — dalej w klubie ${s.kluby[nowy].nazwa})`);
+      rozpocznijKariere(s, nowy);
+      if (!s.koniecSezonu && zw++ < 3) { n--; continue; }
+    }
     nowySezon(s);
     sprawdzSwiat(s, `Po starcie sezonu ${s.sezon}/${(s.sezon + 1) % 100}`);
   }

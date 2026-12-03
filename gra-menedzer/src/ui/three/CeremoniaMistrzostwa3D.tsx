@@ -43,7 +43,9 @@ function medal(kolor: KolorMedalu, wst: string): THREE.Group {
   return g;
 }
 
-export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucharem = true }: { s: StanGry; klub: Klub; liga: string; kolor?: KolorMedalu; zPucharem?: boolean }) {
+export type PropsCeremoniiMistrza = { s: StanGry; klub: Klub; liga: string; kolor?: KolorMedalu; zPucharem?: boolean };
+
+export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucharem = true }: PropsCeremoniiMistrza) {
   const host = useRef<HTMLElement | null>(null);
   const [model, setModel] = useState(modeleGotowe());
   useEffect(() => {

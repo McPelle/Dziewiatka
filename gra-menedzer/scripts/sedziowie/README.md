@@ -97,8 +97,7 @@ npx tsx scripts/sedziowie/kalibracja.ts --mecze 3000 --na-zywo 300   # przed/po 
   podpisywany pod fikcyjną ocenę), Extranet kolegium — sędzia kolejki (generowani, ocena ≥ 8,5), klasyfikacja po rundzie +
   nabór na zimowy kurs, debiut po awansie / po kursie, mecz pożegnalny przed granicą wieku, komunikat egzaminów (test FIFA
   6×40 m + 40×75/25 m, Przepisy Gry). Granice wieku: Konwencja Sędziowska § 41 (uchwała VII/94): III liga 45, klasy ZPN — wg uchwał ZPN (`wiek.ts`);
-  osiągnięcie granicy = koniec kariery po sezonie. Debiutów w Ekstraklasie realnych sędziów gra nie wymyśla (listy KS nie podają
-  debiutów; generowani z III ligi odchodzą na listę szczebla centralnego).
+  osiągnięcie granicy = koniec kariery po sezonie. Debiuty w Ekstraklasie realnych sędziów — z archiwum (patrz Etap 3); generowani z III ligi odchodzą na listę szczebla centralnego.
 
 ### Etap 3 (3.12): obsady → realni, limity wieku, obserwator anonimowy, studio ruchu
 * **ZPN bez publicznych list** — sędziowie z obsad meczów (tylko osoby, które prowadziły mecz jako główni; klasa = najwyższa
@@ -121,6 +120,9 @@ npx tsx scripts/sedziowie/kalibracja.ts --mecze 3000 --na-zywo 300   # przed/po 
   `gestStudia(p, klip)` (gdy klipu nie ma w paczce — zwraca false i działa stary gest IK), `planRozgrzewki`/`stanRozgrzewki`/
   `zespolRozgrzewki` — rozgrzewka trójki sędziów przed meczem w `Cwiczenia3D` (prop `sedziowieMeczu`, podany z `PrzedMeczem`).
   Paczkę klipów (`node scripts/studio-ruchu/studio.mjs pakuj`) uruchamia właściciel Studia ruchu.
+* **Debiuty w Ekstraklasie** — `data/sedziowieDebiuty.ts` (z `buduj_dane.py` ← `zrodla/pobierz_90minut.py debiuty`, 28 sędziów KS PZPN):
+  wizytówka „w Ekstraklasie od 2008/09” / „debiutant w Ekstraklasie” (`stazEkstraklasy`), we wstępie meczu Ekstraklasy co trzeci raz
+  „Debiut w Ekstraklasie: gospodarz – gość (wynik), data”.
 
 ### Haki DO ZROBIENIA
 * Transmisja/komentarz: nazwiska są w `Wynik.sedzia` i `sedziaNaZywo(s,m).obsada`; `opisStatystyk(statystykiSedziow(s).find(...))`

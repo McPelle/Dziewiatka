@@ -11,7 +11,7 @@
 //     (zapis zagnieżdżony, dane prawdziwe) albo poprzedni etap własny (zapis kolejny, transfery w grze);
 //  R5 gra w rezerwach własnego klubu to nie wypożyczenie i nie osobny etap obok pierwszego zespołu — idzie do `rez`;
 //  R6 co najwyżej jeden otwarty etap własny (ostatni) i jedno otwarte wypożyczenie; otwarty etap = obecny klub zawodnika;
-//  R7 statystyki ≥ 0, gole ≤ mecze·3, czyste konta ≤ mecze, brak zdublowanych etapów (ta sama rodzina klubu,
+//  R7 statystyki ≥ 0, gole ≤ mecze·3 (gdy liczba meczów jest pełna), czyste konta ≤ mecze, brak zdublowanych etapów (ta sama rodzina klubu,
 //     nakładające się lata i identyczny dorobek > 0 — typowy błąd źródeł: rezerwy skopiowane z pierwszego zespołu);
 //  R8 kariera seniorska nie zaczyna się przed 14. rokiem życia (najmłodsi w kadrach gry) ani po bieżącym sezonie.
 // Sumy: każdy mecz liczony raz — etap właściciela NIE zawiera meczów z wypożyczeń, `rez` jest osobno, a bieżący sezon
@@ -75,7 +75,7 @@ export function sprawdzKariere(k: WpisKariery[], ctx: KontekstKariery): Naruszen
     if (w.od > S || (w.do !== null && w.do > S + 1)) n.push({ kod: "R8", opis: `etap w przyszłości (${w.od}–${w.do})`, i });
     if (ctx.rokUr && w.od < ctx.rokUr + WIEK_MIN) n.push({ kod: "R8", opis: `etap seniorski w wieku ${w.od - ctx.rokUr} lat`, i });
     if (w.mecze < 0 || w.gole < 0 || !Number.isFinite(w.mecze) || !Number.isFinite(w.gole)) n.push({ kod: "R7", opis: "ujemne/niepoprawne statystyki", i });
-    if (w.gole > Math.max(3, w.mecze * 3)) n.push({ kod: "R7", opis: `gole (${w.gole}) nieproporcjonalne do meczów (${w.mecze})`, i });
+    if (w.gole > Math.max(3, w.mecze * 3) && !w.czesciowe && !w.bezStat) n.push({ kod: "R7", opis: `gole (${w.gole}) nieproporcjonalne do meczów (${w.mecze})`, i });
     if ((w.ck ?? 0) > w.mecze) n.push({ kod: "R7", opis: "więcej czystych kont niż meczów", i });
     if (w.wypozyczenie) {
       const wl = wlascicielWypozyczenia(k, i, S);
@@ -144,7 +144,7 @@ function naprawRaz(wej: WpisKariery[], ctx: KontekstKariery): WpisKariery[] {
     if (x.do !== null && x.do > S) x.do = S;
     if (ctx.rokUr && x.od < ctx.rokUr + WIEK_MIN) x.od = ctx.rokUr + WIEK_MIN;
     if (x.do !== null && x.do < x.od) x.do = x.od;
-    if (x.gole > Math.max(3, x.mecze * 3)) x.gole = Math.max(3, x.mecze * 3);
+    if (x.gole > Math.max(3, x.mecze * 3) && !x.czesciowe && !x.bezStat) x.gole = Math.max(3, x.mecze * 3);
     if (x.ck !== undefined) x.ck = Math.min(x.ck, x.mecze);
     if (!x.wypozyczenie) { delete x.wypozyczenie; delete x.z; }
     return x;

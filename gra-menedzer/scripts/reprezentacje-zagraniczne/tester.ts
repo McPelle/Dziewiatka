@@ -11,6 +11,8 @@ import { wczytajStrojeRywali } from "../../src/engine/reprezentacjeZagraniczne/s
 const pelny = process.argv.includes("--pelny");
 const bledy: string[] = [], uwagi: string[] = [];
 const ok = (w: boolean, t: string) => { if (!w) bledy.push(t); };
+/** angielskie wtrącenia w tekstach widocznych w grze (powołanie, stan kadry) — gra jest po polsku */
+const ANG = /\b(the|players|called up|against|matches|qualification|Championship|respectively|friendly|squad|between|November|October|September|as of)\b|\{\{/i;
 const MARKI = /\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Strawberry|Friends Arena|Aviva|Groupama|MetLife|SoFi|AT&T|Hard Rock|Air Albania|Bolt Arena|Itaka|Opus Arena|Josko|Ziraat|Vodafone|First National Bank)\b/;
 
 (async () => {
@@ -32,6 +34,7 @@ const MARKI = /\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Strawberry|Frien
       ok(k.zrodla.length > 0 && k.zrodla.every((z) => /^https:\/\//.test(z)), `${kraj} ${kat}: źródła bez URL`);
       for (const s of k.stadiony) { ok(!!s.zrodlo, `${kraj} ${kat}: stadion bez źródła`); ok(!MARKI.test(s.nazwa), `${kraj} ${kat}: marka w nazwie stadionu „${s.nazwa}”`); }
       if (k.stadiony.length) stad++;
+      for (const t of [k.powolanie, k.stan]) if (t) ok(!ANG.test(t), `${kraj} ${kat}: angielski tekst w grze „${t.slice(0, 80)}”`);
       if (k.trener) tren += kat === "A" ? 1 : 0;
       const pk = kompletyZ(r, kat);
       if (kat === "A") { pole += k.pole.length; if (k.pole.length) zWlasnymiStrojami++; if (pk.length < 3) uwagi.push(`${kraj}: ${pk.length} komplet(y) z pola — reszty brak w źródle (nie zgadujemy)`); }

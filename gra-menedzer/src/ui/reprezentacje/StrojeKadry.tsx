@@ -8,6 +8,7 @@ import { naszywkiDlaRozgrywek } from "../../engine/generatorNaszywek";
 import type { StanGry } from "../../engine/types";
 import { naszywkiProjektu } from "../naszywkiObraz";
 import { StrojSvg } from "../StrojSvg";
+import { Stroj360 } from "../stroj360/Stroj360";
 import { IkonaLubEmoji } from "../Ikona";
 import { K, st } from "../styl";
 
@@ -28,7 +29,7 @@ export function ZakladkaStroje({ s, kat }: { s: StanGry; kat: Kat }) {
   const komplety = strojeKadry(kat); const info = STROJE_KADR[kat];
   const wybor = kompletNaMecz(kat, rywal, true), wyborW = kompletNaMecz(kat, rywal, false);
   const karta = (k: KompletR) => <View key={k.id} style={{ width: 168, marginRight: 10, marginBottom: 10 }}>
-    <StrojSvg kit={{ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }} szer={150} bramkarz={k.bramkarz} herb={herb} naszywki={naszywki} numer={k.bramkarz ? 1 : 9} tyl={tyl} nazwisko={tyl ? "POLSKA" : undefined} />
+    <StrojSvg kit={{ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }} szer={150} bramkarz={k.bramkarz} herb={herb} naszywki={naszywki} numer={k.bramkarz ? 1 : 9} tyl={tyl} nazwisko={tyl ? "POLSKA" : undefined} podglad360={{ nazwisko: "POLSKA", tytul: `${KADRY[kat].nazwa} — ${k.nazwa}` }} />
     <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "800" }]}>{k.nazwa}</Text>
   </View>;
   return <>
@@ -40,6 +41,9 @@ export function ZakladkaStroje({ s, kat }: { s: StanGry; kat: Kat }) {
         <Pressable onPress={() => setTyl((x) => !x)} style={[st.chip, { paddingHorizontal: 10 }]}><Text style={{ color: K.tekst, fontSize: 12.5 }}>{tyl ? "przód" : "tył"}</Text></Pressable>
       </View>
       <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>{nm.brak ? "W tym meczu bez odznaki rozgrywek na rękawie; reklam sponsorów na strojach reprezentacji nie ma." : "Na prawym rękawie odznaka rozgrywek; reklam sponsorów na strojach reprezentacji nie ma."}</Text>
+      <Text style={[st.naglowek, { marginTop: 10 }]}>Strój 360°</Text>
+      <Stroj360 komplety={komplety.map((k) => ({ etykieta: k.nazwa, kit: { baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }, bramkarz: k.bramkarz, numer: k.bramkarz ? 1 : 9 }))}
+        szer={320} wys={420} herb={herb} naszywki={naszywki} nazwisko="POLSKA" osoba={`manekin:kadra:${kat}`} tytul={`${KADRY[kat].nazwa} — stroje`} style={{ alignSelf: "center", maxWidth: "100%" }} />
       <Text style={[st.naglowek, { marginTop: 10 }]}>Zawodnicy z pola</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>{komplety.filter((k) => !k.bramkarz).map(karta)}</ScrollView>
       <Text style={st.maly}>{TRZECI_2026.opis}</Text>
@@ -64,7 +68,7 @@ export function ZakladkaStroje({ s, kat }: { s: StanGry; kat: Kat }) {
       <Naglowek ikona="📜" t="Historia strojów" />
       {HISTORIA_STROJOW.map((h) => <View key={h.rok} style={{ marginBottom: 10 }}>
         <View style={[st.wiersz, { gap: 8 }]}>
-          <StrojSvg kit={h.dom} szer={64} plaski />{h.wyj && <StrojSvg kit={h.wyj} szer={64} plaski />}
+          <StrojSvg kit={h.dom} szer={64} plaski podglad360={{ tytul: `${h.rok} — ${h.okazja}` }} />{h.wyj && <StrojSvg kit={h.wyj} szer={64} plaski podglad360={{ tytul: `${h.rok} — ${h.okazja} (wyjazdowy)` }} />}
           <View style={{ flex: 1 }}><Text style={[st.tekst, { fontWeight: "800" }]}>{h.rok} — {h.okazja}</Text><Text style={[st.maly, { fontSize: 12 }]}>{h.opis}</Text></View>
         </View>
       </View>)}

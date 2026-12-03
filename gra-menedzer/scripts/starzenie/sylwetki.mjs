@@ -23,7 +23,7 @@ const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("console
 await p.goto("file://" + html + "?widok=" + widok);
 await p.waitForFunction(() => window.gotowe === true, null, { timeout: 300000 });
 const out = path.join(TMP, `sylwetki_${widok}.png`);
-await p.screenshot({ path: out, fullPage: true });
 console.log(JSON.stringify(await p.evaluate(() => window.wynik)));
+await p.screenshot({ path: out, fullPage: false });
 await b.close();
 console.log(out + (bledy.length ? "\nBŁĘDY: " + bledy.slice(0, 5).join(" | ") : ""));

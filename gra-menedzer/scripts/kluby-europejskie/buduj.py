@@ -1,12 +1,11 @@
 """Scalenie zebranych danych → pliki gry (format src/data/kluby-europejskie/typy.ts, UzupelnienieKlubu) + szczegóły, historia, OSM.
 Brak danych = pole puste (nic nie zgadujemy)."""
-import urllib.parse
 import json, os, re, sys, unicodedata, collections
 B = os.environ.get("KE_DANE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".dane")
 G = os.environ.get("GRA") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 D = os.path.join(G, "src", "data", "kluby-europejskie")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parsuj import czysc  # noqa: E402
+from parsuj import czysc, link  # noqa: E402
 
 
 def slug(t):
@@ -20,6 +19,9 @@ def n(s):
 
 L = json.load(open(f"{B}/kluby_scal.json"))
 KW = {k["qid"]: k for k in json.load(open(f"{B}/kluby_wiki.json"))}
+for _k in L:  # stroje zawsze z kluby_wiki.json (parsuj → sezony → kity_jezyki), bez ponownego przebiegu wikidane.py
+    if _k["qid"] in KW:
+        _k["kit"] = KW[_k["qid"]]["kit"]; _k["kitSezon"] = KW[_k["qid"]].get("kitSezon")
 W = json.load(open(f"{B}/wikidane.json"))
 OS, KL, DE = W["osoby"], W["kluby"], W["druzyny_en"]
 TQ = json.load(open(f"{B}/tytuly_qid.json"))
@@ -27,6 +29,11 @@ UQ = json.load(open(f"{B}/uefa_qid.json"))
 UZ = {z["id"]: z for z in json.load(open(f"{B}/uefa_zawodnicy.json"))}
 MB = json.load(open(f"{B}/mapa_baza.json"))
 KITY = json.load(open(f"{B}/kity_klas.json")) if os.path.exists(f"{B}/kity_klas.json") else {}
+def _j(n):
+    return json.load(open(f"{B}/{n}")) if os.path.exists(f"{B}/{n}") else {}
+
+
+SM, TJ, WW = _j("smaczki.json"), _j("trenerzy_jezyki.json"), _j("wzrost_wiki.json")  # smaczki.py, kity_jezyki.py, wzrost.py
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}
 baza_txt = open(os.path.join(D, "baza.ts"), encoding="utf-8").read()
 BAZA = {r[0]: r for r in re.findall(r'\["([^"]+)", "([^"]+)", "([^"]+)", "([A-Z]{3})"', baza_txt)}
@@ -177,10 +184,11 @@ def zawodnik(g, k):
     nr = g.get("nr") or (z or {}).get("clubJerseyNumber")
     if nr and str(nr).isdigit():
         r["numer"] = int(nr)
-    h = (z or {}).get("height") or (round(float(w["wzrost"]) * 100) if w.get("wzrost") else None)
+    ww = WW.get(q or "", {})  # infoboksy artykułów (en/it/es/de), gdy brak w UEFA i Wikidanych
+    h = (z or {}).get("height") or (round(float(w["wzrost"]) * 100) if w.get("wzrost") else None) or ww.get("wzrost")
     if h and 150 <= h <= 210:
         r["wzrost"] = int(h)
-    m = (z or {}).get("weight") or (round(float(w["waga"])) if w.get("waga") else None)
+    m = (z or {}).get("weight") or (round(float(w["waga"])) if w.get("waga") else None) or ww.get("waga")
     if m and 50 <= m <= 110:
         r["waga"] = int(m)
     zr = []
@@ -229,11 +237,32 @@ def komplet(k, nr):
     c["spodenki"] = kl.get("spodenki") or sh or kos
     c["getry"] = kl.get("getry") or so or c["spodenki"]
     m = re.search(r"(\d{2})(\d{2})", st.get("pattern_b") or st.get("pattern_la") or "")
-    sezon = None
-    if m and int(m.group(2)) == (int(m.group(1)) + 1) % 100:
+    sezon = st.get("_sezon")
+    if not sezon and m and int(m.group(2)) == (int(m.group(1)) + 1) % 100:
         sezon = f"20{m.group(1)}/{m.group(2)}"
-    c["opis"] = ("Domowy", "Wyjazdowy", "Trzeci")[int(nr) - 1] + (f" {sezon}" if sezon else "")
+    c["opis"] = ("Bramkarski" + (" (2)" if nr == "bk2" else "") if nr.startswith("bk") else ("Domowy", "Wyjazdowy", "Trzeci")[int(nr) - 1]) + (f" {sezon}" if sezon else "")
     return c, sezon
+
+
+RUNDY = {"1R": "I runda", "2R": "II runda", "3R": "III runda", "1Q": "I runda el.", "2Q": "II runda el.", "3Q": "III runda el.", "Q": "eliminacje",
+         "PO": "baraż", "1/16": "1/16 finału", "1/8": "1/8 finału", "1/4": "ćwierćfinał", "1/2": "półfinał", "F": "finał", "First round": "I runda",
+         "Second round": "II runda", "Third round": "III runda", "Play-off round": "baraż", "Quarter-finals": "ćwierćfinał", "Semi-finals": "półfinał", "Final": "finał"}
+ROZGR = {"UEFA Champions League": "Liga Mistrzów", "European Cup": "Puchar Europy", "UEFA Cup": "Puchar UEFA", "UEFA Europa League": "Liga Europy",
+         "UEFA Europa Conference League": "Liga Konferencji Europy", "UEFA Conference League": "Liga Konferencji Europy", "Liga Konferencji": "Liga Konferencji Europy",
+         "European Cup Winners' Cup": "Puchar Zdobywców Pucharów", "UEFA Cup Winners' Cup": "Puchar Zdobywców Pucharów", "UEFA Intertoto Cup": "Puchar Intertoto",
+         "Inter-Cities Fairs Cup": "Puchar Miast Targowych"}
+GDZIE = {"D": "u siebie", "W": "na wyjeździe", "N": "na neutralnym boisku", "H": "u siebie", "A": "na wyjeździe"}
+
+
+def mecz_pl(x):
+    """Mecz z polskim klubem po polsku: sezon 1976/77, nazwy rozgrywek i rund, „(W)” → „na wyjeździe”."""
+    r = re.sub(r"[;\s]+", " ", x["runda"]).strip()
+    m = re.match(r"(?i)grupa\s+(\w+)$|group\s+(\w+)$", r)
+    r = f"faza grupowa, gr. {m.group(1) or m.group(2)}" if m else ("faza ligowa" if re.match(r"(?i)faza ligowa|league phase", r) else RUNDY.get(r, r))
+    wyn = [re.sub(r"\s*\(([DWNHA])\)$", lambda g: " " + GDZIE[g.group(1)], w) for w in x["wyniki"]]
+    rywal = x["rywal"].replace("Warsaw", "Warszawa").replace("Dyskobolia Grodzisk", "Dyskobolia Grodzisk Wlkp.")
+    return {"sezon": re.sub(r"^(\d{4})[–-](\d{2})$", r"\1/\2", x["sezon"]), "rozgrywki": ROZGR.get(x["rozgrywki"], x["rozgrywki"]), "runda": r,
+            "rywal": rywal, "wyniki": wyn, "kolumny": x["kolumny"]}
 
 
 # ——— budowa ———
@@ -246,9 +275,7 @@ for k in L:
     ib = k["ib"]
     rec = {"id": kid}
     if kid not in BAZA:
-        plw = w.get("plw") or ""  # plw — URL artykułu plwiki: tytuł z końcówki adresu (wcześniej trafiał do nazwy cały URL)
-        plw = urllib.parse.unquote(plw.rsplit("/", 1)[-1]).replace("_", " ") if plw.startswith("http") else plw
-        rec["nazwa"] = (w.get("pl") or plw or k["nazwaEn"]).split(" (")[0]
+        rec["nazwa"] = (w.get("plw") or w.get("pl") or k["nazwaEn"]).split(" (")[0]
         rec["nazwaUefa"] = k.get("uefaNazwa") or k["nazwaEn"]
         rec["kraj"] = k["kraj3"]
         BRAKI["poza_baza"].append(kid)
@@ -288,6 +315,9 @@ for k in L:
         if not rec["przydomek"]:
             rec.pop("przydomek")
     tr = osoba_z(ib.get("manager") or ib.get("head_coach") or ib.get("mgrname"), k["ib_link"].get("manager") or k["ib_link"].get("head_coach") or k["ib_link"].get("mgrname"))
+    tj = TJ.get(k["qid"])
+    if not tr and tj:  # infoboks Wikipedii w innym języku (np. pt: „treinador”)
+        tr = osoba_z(czysc(link(tj["tekst"])[1] or tj["tekst"]), None)
     if tr:
         rec["trener"] = tr
     else:
@@ -330,6 +360,9 @@ for k in L:
             sety[nazwa] = c
             if sz:
                 sez[sz] += 1
+    bk = [c for c in (komplet(k, n)[0] for n in ("bk1", "bk2")) if c]
+    if bk:
+        sety["bramkarz"] = bk
     if "domowy" in sety and "wyjazdowy" in sety:
         rec["stroje"] = {"sezon": sez.most_common(1)[0][0] if sez else "", **sety}
     else:
@@ -340,6 +373,8 @@ for k in L:
     zrodla = [art, f"https://www.wikidata.org/wiki/{k['qid']}"]
     if k.get("uefaId"):
         zrodla.append(f"https://comp.uefa.com/v2/players (zgłoszenia UEFA 2026/27, clubId={k['uefaId']})")
+    if tj and rec.get("trener"):
+        zrodla.append(tj["zrodlo"])
     rec["zrodla"] = zrodla
     UZUP.append(rec)
     # szczegóły (rozszerzenie formatu — osobny plik)
@@ -371,12 +406,24 @@ for k in L:
                 sztab.append({"rola": x["rola"], **o})
     if sztab:
         sz["sztab"] = sztab[:20]
-    sz["kity"] = {nr: k["kit"][nr] for nr in k["kit"]}
+    sz["kity"] = {nr: {a: b for a, b in k["kit"][nr].items() if not a.startswith("_")} for nr in k["kit"]}
     sz["zrodla"] = {"dane": art, "wikidane": f"https://www.wikidata.org/wiki/{k['qid']}",
-                    "stroje": [f"https://commons.wikimedia.org/wiki/File:Kit_body{st.get('pattern_b')}.png" for st in k["kit"].values() if st.get("pattern_b")]}
+                    "stroje": [f"https://commons.wikimedia.org/wiki/File:Kit_body{st.get('pattern_b')}.png" for st in k["kit"].values() if st.get("pattern_b")]
+                    + sorted({st["_zrodlo"] for st in k["kit"].values() if st.get("_zrodlo")}) + ([k["kitSezon"]] if k.get("kitSezon") else [])}
     o = OSM.get(kid, {})
     if o.get("uklad"):
         sz["uklad"] = {a: o["uklad"][a] for a in ("boisko", "trybuny", "bieznia", "maszty") if a in o["uklad"]}
+    sm = SM.get(k["qid"], {})
+    smk = {a: sm[a] for a in ("meczeZPolska", "sukcesyEuropa", "legendy") if sm.get(a)}
+    if smk.get("meczeZPolska"):
+        smk["meczeZPolska"] = [mecz_pl(x) for x in smk["meczeZPolska"]]
+    if smk.get("sukcesyEuropa"):
+        smk["sukcesyEuropa"] = [re.sub(r"\s*wg źródła", "", x) for x in smk["sukcesyEuropa"]]
+    if sm.get("stadion"):
+        smk["stadion"] = {a: b for a, b in sm["stadion"].items() if a != "zr"}
+    if smk:
+        zr = list(dict.fromkeys(sm.get("zrMecze", []) + [x for x in (sm.get("zrSukcesy"), sm.get("zrLegendy"), sm.get("stadion", {}).get("zr")) if x]))
+        sz["smaczki"] = dict(smk, zrodla=zr)
     SZCZ[kid] = sz
     if not kadra:
         BRAKI["kadra"].append(kid)

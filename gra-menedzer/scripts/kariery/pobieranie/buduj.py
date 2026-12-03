@@ -123,7 +123,7 @@ def segmenty_90(k: dict):
     return segs, jw, akademia
 
 
-def oznacz_wypozyczenia(segs, akademia, jawne):
+def oznacz_wypozyczenia(segs, akademia, jawne, wlasne=()):
     """jawne: lista (rodzina, od, do) wypożyczeń z infoboksów/Wikidanych. Ustawia seg['wyp'] i seg['wl'] (rodzina właściciela)."""
     n = len(segs)
     krotki = lambda s: len(s["sloty"]) <= 4
@@ -135,12 +135,17 @@ def oznacz_wypozyczenia(segs, akademia, jawne):
         for f, a, b in jawne:
             if zgodne(f, s["f"]) and a is not None and a <= do + 1 and (b if b is not None else 9999) >= od - 1 and krotki(s) is not None:
                 s["wyp"] = True
-    # 2) wzorzec A → (krótkie B…) → A
+    # 2) wzorzec A → (krótkie B…) → A — A nie może być samo wypożyczeniem, a B nie może być w infoboksie etapem własnym
+    def wlasny_wg_infoboksu(x):
+        od, do = slot_rok(x["sloty"][0]), slot_rok(x["sloty"][-1])
+        return any(zgodne(f, x["f"]) and a is not None and a <= do and (b if b is not None else 9999) >= od for f, a, b in wlasne)
     for i in range(n):
+        if segs[i]["wyp"]:
+            continue
         for j in range(i + 2, n):
             if segs[j]["f"] == segs[i]["f"]:
                 srodek = segs[i + 1:j]
-                if all(krotki(x) and x["f"] != segs[i]["f"] for x in srodek) and sum(len(x["sloty"]) for x in srodek) <= 6:
+                if all(krotki(x) and x["f"] != segs[i]["f"] and not wlasny_wg_infoboksu(x) for x in srodek) and sum(len(x["sloty"]) for x in srodek) <= 6:
                     for x in srodek:
                         x["wyp"] = True
                         x["wl"] = segs[i]["f"]
@@ -387,7 +392,9 @@ def main():
                 zrodlo = "90minut"
                 segs, jw, akad = segmenty_90(k90)
                 jun = [[nazwa(fam(n), n), a, b] for n, a, b in jw]
-                oznacz_wypozyczenia(segs, akad, jawne)
+                wlasne = [(fam(x.get("klub") or x.get("tekst")), x["od"], x["do"]) for jz in ("pl", "en") for x in (wk.get("ib_" + jz) or {}).get("kluby", [])
+                          if not x.get("wyp") and not x.get("pod") and not rezerwy(x.get("tekst") or "")]
+                oznacz_wypozyczenia(segs, akad, jawne, wlasne)
                 # podział bloku „wypożyczenie → transfer definitywny” wg infoboksu (np. Chrobry 2022–23 wyp., 2023– definitywnie)
                 ib = wk.get("ib_pl") or wk.get("ib_en")
                 if ib:

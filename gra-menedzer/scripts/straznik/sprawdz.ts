@@ -10,7 +10,8 @@
  *  4. importy nieistniejących modułów / zasobów / pakietów,
  *  5. pliki zmieniane jednocześnie przez wiele źródeł (git status + mtime + generatory w scripts/),
  *  6. martwy kod: nieużywane eksporty, pliki nieosiągalne ze startu, nieużywane zasoby,
- *  7. zbyt duże pliki i zasoby.
+ *  7. zbyt duże pliki i zasoby,
+ *  8. „bez-zrodel”: żadnych źródeł danych widocznych dla gracza (URL-e, serwisy, „źródło”, przypisy art./§) — scripts/bez-zrodel/.
  * Kod wyjścia: 0 = brak błędów (ostrzeżenia dozwolone), 1 = są błędy.
  */
 import { execFileSync } from "child_process";
@@ -19,6 +20,7 @@ import * as path from "path";
 import { cykle, Graf, KORZEN, Modul, rodzajEksportu, rozwiaz, sciezka, symulujStart, zbudujGraf } from "./graf";
 import { katalogRoboczy, testStartuApp, testStartuModulow, WynikStartu } from "./testStartu";
 import { sprawdzHerbyNazw } from "../herby-transferow/regula";
+import { SAMOTEST_MIN, sprawdzBezZrodel } from "../bez-zrodel/tester";
 
 const arg = process.argv.slice(2);
 const opcja = (n: string) => arg.includes(n);
@@ -365,6 +367,14 @@ async function main() {
   sprawdzRozmiary(g);
   // herb przy każdej nazwie klubu z transferu/historii/kadry (scripts/herby-transferow/regula.ts)
   for (const x of sprawdzHerbyNazw(KORZEN)) dodaj(x.znany ? "UWAGA" : "BŁĄD", "herb-nazwy", `${x.plik}:${x.linia} ${x.tekst}`);
+  // bez źródeł w grze (scripts/bez-zrodel/tester.ts): każde źródło/URL/przypis widoczny dla gracza zamyka bramkę.
+  // Tekst z src/data pokazywany graczowi → bezZrodel() z src/engine/bezZrodel.ts. Wyjątek: ekran licencji (AutorzyZdjec.tsx).
+  {
+    const bz = sprawdzBezZrodel();
+    if (bz.samotest < SAMOTEST_MIN) dodaj("BŁĄD", "bez-zrodel", `samotest skanera źródeł wykrył ${bz.samotest}/${SAMOTEST_MIN} przypadków — skaner zepsuty`);
+    for (const x of bz.trafienia) dodaj("BŁĄD", "bez-zrodel", `${x.plik}:${x.linia} [${x.rodzaj}] ${x.tekst}`);
+    if (!bz.trafienia.length && bz.samotest >= SAMOTEST_MIN) dodaj("INFO", "bez-zrodel", "brak źródeł widocznych dla gracza (samotest " + bz.samotest + "/" + SAMOTEST_MIN + ")");
+  }
 
   let starty: WynikStartu[] = [];
   if (!BEZ_STARTU) {
@@ -387,7 +397,7 @@ async function main() {
 
   // ───── raport ─────
   const kolejnosc: Poziom[] = ["BŁĄD", "UWAGA", "INFO"];
-  const kat = ["start", "cykl-start", "cykl", "warstwy", "brak", "duplikat", "konflikt", "herb-nazwy", "równoległe", "rozmiar", "martwy"];
+  const kat = ["start", "cykl-start", "cykl", "warstwy", "brak", "duplikat", "konflikt", "herb-nazwy", "bez-zrodel", "równoległe", "rozmiar", "martwy"];
   wpisy.sort((a, b) => kolejnosc.indexOf(a.poziom) - kolejnosc.indexOf(b.poziom) || kat.indexOf(a.kategoria) - kat.indexOf(b.kategoria));
   const ile = (p: Poziom) => wpisy.filter(w => w.poziom === p).length;
   const linie: string[] = [];

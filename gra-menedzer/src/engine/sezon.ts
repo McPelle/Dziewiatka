@@ -2332,6 +2332,9 @@ function nowySezonWlasciwy(s: StanGry) {
     // w klasach A/B/C grupa po prostu się zmniejsza.
     const zFuzji = gorna.filter((id) => fuzjeB.has(id) && !wGore[i].includes(id));
     const wycofani = zFuzji.length ? zFuzji : i + 1 >= 6 ? gorna.filter((id) => id !== s.mojKlub && !s.kluby[id]?.rezerwaDla && !wGore[i].includes(id) && szansa(0.008 + (1 - (s.kluby[id]?.renoma ?? 0.5)) * 0.012)).slice(0, 1) : [];
+    // generatorAwansowSpadkow: dodatkowy awans za wycofanego jest odroczony (komunikat po bilansie) — gdy grupa i tak musi przyjąć
+    // nadwyżkę spadkowiczów, wycofany zalicza się do spadkowiczów (OZPN § 21 ust. 15, ZZPN § 15 ust. 4b) zamiast dodatkowego awansu.
+    const zastepcy = new Map<string, string>();
     for (const id of wycofani) {
       const k = s.kluby[id];
       nowe[i] = nowe[i].filter((x) => x !== id);
@@ -2339,7 +2342,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (fuzjeB.has(id)) { // #22: miejsce klubu wchłoniętego w fuzji — uzupełnienie jak po wycofaniu (uchwała PZPN XII/183)
         const przejal = s.kluby[fuzjeB.get(id)!]?.nazwa ?? "inny klub";
         const kolejny = !klasaZmienna(s.ligi[i].nazwa) ? dolnaE.find((x) => !awansuja.includes(x)) : undefined;
-        if (kolejny) { awansuja = [...awansuja, kolejny]; wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} zwolniło się miejsce (${s.ligi[i].nazwa}) — awansuje kolejna drużyna z ligi niżej (${s.ligi[i + 1].nazwa}): ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`); }
+        if (kolejny) { awansuja = [...awansuja, kolejny]; zastepcy.set(kolejny, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} zwolniło się miejsce (${s.ligi[i].nazwa}) — awansuje kolejna drużyna z ligi niżej (${s.ligi[i + 1].nazwa}): ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`); }
         else wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} grupa (${s.ligi[i].nazwa}) będzie w nowym sezonie mniejsza o jedną drużynę.`);
         continue;
       }
@@ -2351,7 +2354,7 @@ function nowySezonWlasciwy(s: StanGry) {
         const kolejny = dolnaE.find((x) => !awansuja.includes(x));
         if (kolejny) {
           awansuja = [...awansuja, kolejny];
-          wiadomosc(s, `📉 ${k.nazwa} wycofał się z ${narzKlubu(s.ligi[i].nazwa)} (problemy finansowe). Na jego miejsce awansuje kolejna drużyna z ${narzKlubu(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`);
+          zastepcy.set(kolejny, `📉 ${k.nazwa} wycofał się z ${narzKlubu(s.ligi[i].nazwa)} (problemy finansowe). Na jego miejsce awansuje kolejna drużyna z ${narzKlubu(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`);
         }
       } else wiadomosc(s, `📉 ${k.nazwa} wycofał się z rozgrywek ${s.ligi[i].nazwa} (problemy finansowe) — grupa w nowym sezonie będzie mniejsza.`);
     }
@@ -2394,9 +2397,17 @@ function nowySezonWlasciwy(s: StanGry) {
         if (!wychodza.includes(id)) wychodza.push(id);
         bilansSurowy--;
       }
+      // Brak grupy równoległej w jednostce: wycofany zalicza się do spadkowiczów — bez dodatkowego awansu za niego.
+      for (const id of [...zastepcy.keys()]) {
+        if (bilansSurowy <= limit) break;
+        if (id === s.mojKlub) continue;
+        awansuja = awansuja.filter((x) => x !== id); wGore[i + 1] = awansuja; zastepcy.delete(id);
+        if (s.ligi[i + 1]?.kluby.includes(s.mojKlub)) wiadomosc(s, `📉 Drużyna wycofana z ${narzKlubu(s.ligi[i].nazwa)} zalicza się do spadkowiczów — z ${narzKlubu(s.ligi[i + 1].nazwa)} nie będzie dodatkowego awansu.`);
+        bilansSurowy--;
+      }
     }
+    for (const m of zastepcy.values()) wiadomosc(s, m);
     let ileSpada = Math.max(0, Math.min(gorna.length - 2, bilansSurowy));
-    if (typeof process !== "undefined" && process.env?.DBGK && /Lubliniec/.test(s.ligi[i].nazwa)) console.log("DBGK", s.sezon, s.ligi[i].nazwa, "n", gorna.length, "bilans", bilansSurowy, "spMin", reg?.spadekMin, "aw", awansuja.length, "wirt", wirtualni.length, "zGory", zGory[i].length, "wGore", wGore[i].length, "wyc", ileWycofanych, "grupy", JSON.stringify(zGory[i].map((id) => inneGrupyJednostki(s.kluby[id], s.ligi[i].nazwa))));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
     if (klasaZmienna(s.ligi[i].nazwa) && !LICZEBNOSC_STALA) { // generatorAwansowSpadkow: liczebność stała wg regulaminu
       const d = szansa(0.3) ? (szansa(0.5) ? 1 : -1) : 0;

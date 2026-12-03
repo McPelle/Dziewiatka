@@ -5,6 +5,7 @@ oryginałów). Nic nie zgadujemy: brak w źródłach = pole puste."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import B, GRA, TU
+from powolania import powolanie_pl
 from flaga_norm import normalizuj
 
 P = json.load(open(f"{B}/parsed.json"))
@@ -436,9 +437,9 @@ for kod, k in P.items():
             if d.get(a):
                 x[a] = pl_tekst(d[a])
         if d.get("powolanie"):
-            x["powolanie"] = d["powolanie"]
+            x["powolanie"] = powolanie_pl(d["powolanie"])   # powolania.py: szablony po polsku
         if d.get("stanKadry"):
-            x["stan"] = pl_tekst(d["stanKadry"])
+            x["stan"] = pl_tekst(re.sub(r"\{\{\s*as of\s*\|\s*(\d{4})(?:\|(\d{1,2}))?(?:\|(\d{1,2}))?.*", lambda m: " ".join(g for g in (m.group(3), list(MIES)[int(m.group(2)) - 1] if m.group(2) else None, m.group(1)) if g), d["stanKadry"], flags=re.I))
         for nr, st in (d.get("kity") or {}).items():
             c = komplet(f"{kod}:{kat}", st, nr)
             if c:

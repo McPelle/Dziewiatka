@@ -112,7 +112,8 @@ vec3 skora = lin(d1 < 0.3 ? vec3(0.96, 0.8, 0.69) : d1 < 0.6 ? vec3(0.9, 0.72, 0
 vec3 wlosy = lin(d2 < 0.28 ? vec3(0.08, 0.07, 0.06) : d2 < 0.55 ? vec3(0.22, 0.15, 0.1) : d2 < 0.7 ? vec3(0.42, 0.3, 0.18) : d2 < 0.8 ? vec3(0.75, 0.62, 0.4) : d2 < 0.9 ? vec3(0.62, 0.62, 0.6) : skora * 1.0);
 // generator starzenia (engine/generatorStarzenia/tlo.ts): wiek z DNA kibica (vInd = ułamek DNA, ten sam co budowaGra.osobaTla) —
 // siwienie i łysina rosną z wiekiem; dzieci i młodzież bez zmian
-vec2 stK = starzenieKibica(wiekKibica(vInd), d2);
+float wkK = wiekKibica(vInd); vec2 stK = starzenieKibica(wkK, d2);
+if (d2 >= 0.8 && wkK < 40.0) wlosy = lin(d2 < 0.9 ? vec3(0.3, 0.2, 0.12) : vec3(0.14, 0.1, 0.07)); // siwe i łyse warianty palety tylko u starszych
 wlosy = mix(wlosy, lin(vec3(0.66, 0.65, 0.63)), stK.x * 0.9);
 if (stK.y > 0.5) wlosy = skora * 0.97;
 bool czapka = d3 < 0.27;

@@ -448,6 +448,8 @@ export function naliczSezonDoKariery(z: Zawodnik, sezon?: number, klubGry?: stri
     return;
   }
   o.mecze += z.mecze; o.gole += z.gole;
+  // gole bez odnotowanych występów (część meczów niższych lig liczy tylko strzelców) — liczba meczów niepełna („N+”)
+  if (z.gole > Math.max(3, z.mecze * 3)) o.czesciowe = true;
   if (z.poz === "BR" && z.czysteKonta) o.ck = (o.ck ?? 0) + z.czysteKonta;
   if (z.meczeRezerwy) o.rez = { mecze: (o.rez?.mecze ?? 0) + z.meczeRezerwy, gole: o.rez?.gole ?? 0 };
   // sezon rozegrany w grze (profil: rozwinięcie etapu) — raz na sezon, bez pustych wpisów
@@ -546,6 +548,8 @@ export function zmienNumer(s: StanGry, zId: string, numer: number, zamien = true
 
 /** Nadaje numery na koszulki całej kadrze klubu (bramkarze 1/12/22, reszta 2–33). */
 export function nadajNumery(s: StanGry, klub: Klub) {
+  // nowo złożona kadra (kluby pucharowe spoza lig, nowe kluby, uzupełnienia): każdy bez historii dostaje ścieżkę klubową
+  for (const id of klub.zawodnicy) { const z = s.zawodnicy[id]; if (z && z.klubId === klub.id && !z.kariera?.length) z.kariera = generujKariere(s, z, klub.nazwa); }
   const uzyte = new Set<number>(klub.numeryZastrzezone ?? []); // numery zastrzeżone po legendach pomijamy
   // Oryginalne numery realnych zawodników (z danymi urodzenia) zostają — rezerwujemy je najpierw.
   const zachowaj = new Set<string>();

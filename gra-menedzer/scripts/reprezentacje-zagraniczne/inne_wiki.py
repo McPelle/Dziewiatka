@@ -10,9 +10,12 @@ import wt
 
 P = json.load(open(f"{B}/parsed.json"))
 ART = json.load(open(f"{B}/artykuly.json"))
-JEZ = ("es", "fr", "pt", "it", "de", "ar", "ru")
+JEZ = ("fr", "it", "es", "pt", "de", "ar", "ru")
+BRAKI = json.load(open(f"{B}/braki_a.json"))   # luki kadry A po zbudowaniu danych (rz_braki: stadion, trener, pole0, pole1)
+ALIAS_KIT = {"body": ("color_cuerpo", "corpo", "cuerpo"), "leftarm": ("color_brazo_izq", "braçoesquerdo"), "rightarm": ("color_brazo_der", "braçodireito"),
+             "shorts": ("color_pantalón", "calções"), "socks": ("color_medias", "meias"), "pattern_b": ("trama_cuerpo",), "pattern_sh": ("trama_pantalón",), "pattern_so": ("trama_medias",)}
 STADION = ("estadio", "stade", "estádio", "stadio", "stadion", "ملعب", "стадион", "home stadium", "sede")
-TRENER = ("entrenador", "seleccionador", "sélectionneur", "entraîneur", "treinador", "selecionador", "allenatore", "ct", "trainer", "nationaltrainer", "مدرب", "главный тренер", "тренер", "coach")
+TRENER = ("director técnico", "técnico", "entrenador", "seleccionador", "sélectionneur", "entraîneur", "treinador", "selecionador", "allenatore", "ct", "trainer", "nationaltrainer", "مدرب", "главный тренер", "тренер", "coach")
 POLA_KIT = ("pattern_la", "pattern_b", "pattern_ra", "pattern_sh", "pattern_so", "leftarm", "body", "rightarm", "shorts", "socks")
 
 
@@ -37,7 +40,7 @@ def infobox(tx):
                     break
                 continue
             j += 1
-        t = tx[i:j]
+        t = tx[i + 2:j - 2]
     _, p = wt.szablony_param(t)
     return {k.strip().lower(): v for k, v in p.items()}
 
@@ -47,7 +50,8 @@ def kity(p):
     for nr in "123":
         st = {}
         for pole in POLA_KIT:
-            v = wt.czysc(p.get(pole + nr, "") or p.get(pole.replace("_", " ") + nr, "")).strip().lstrip("#")
+            v = next((p[a + nr] for a in (pole, pole.replace("_", " ")) + ALIAS_KIT.get(pole, ()) if p.get(a + nr)), "")
+            v = wt.czysc(v).strip().lstrip("#")
             if v:
                 st[pole] = v
         if st.get("body"):
@@ -60,9 +64,9 @@ def main():
     for k in kraje():
         kod = k["kod"]
         a = (P.get(kod) or {}).get("kat", {}).get("A", {})
-        brak_kit = len(a.get("kity") or {}) < 2
-        brak_st = not a.get("stadion") or re.search(r"various|#", a.get("stadion", ""), re.I)
-        brak_tr = not a.get("trener")
+        brak_kit = kod in BRAKI["pole0"] + BRAKI["pole1"]
+        brak_st = kod in BRAKI["stadion"]
+        brak_tr = kod in BRAKI["trener"] and not a.get("trener")
         if not (brak_kit or brak_st or brak_tr):
             continue
         qa = (ART.get(k["art"]) or {}).get("qid")

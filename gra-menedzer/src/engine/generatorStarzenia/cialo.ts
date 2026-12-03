@@ -28,7 +28,7 @@ export function starzenieCiala(dna: number, wiek: number, k: KontekstCiala = {})
   const koniec = k.koniecKariery ?? 34;
   const deltaBmi = k.bylyZawodnik || k.rola === "trener" || k.rola === "sztab" ? g.tycie * ss(0, 12, wiek - koniec) * 4 : 0;
   return {
-    garb: st * 0.14, pochylenie: st * 0.05, glowa: st * 0.08,
+    garb: st * 0.11, pochylenie: st * 0.03, glowa: st * 0.06, // „lekki garb” — bez karykatury
     tempo: 1 - ch * 0.16, krok: 1 - ch * 0.22, wymach: 1 - ch * 0.35, podskok: 1 - ch * 0.5,
     ciezkosc: Math.min(0.7, ch * 0.55 + Math.max(0, deltaBmi - 2) * 0.03),
     deltaBmi,

@@ -7,7 +7,7 @@ import type { StanGry } from "../engine/types";
 import { tabelaLigi } from "../engine/swiat";
 import { medaleLigi } from "../engine/generatorAwansowSpadkow/wydarzenia";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
-import { CeremoniaMistrzostwa3D } from "./three/CeremoniaMistrzostwa3D";
+import { CeremoniaMistrzostwa3D } from "./leniwe/ceremoniaMistrza"; // scena 3D leniwie — three.js poza paczką startową
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
 

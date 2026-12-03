@@ -134,7 +134,42 @@ const ROLE: Record<string, string> = {
   "kit manager": "Kierownik sprzętu", "chief scout": "Szef skautingu", "head of scouting": "Szef skautingu", "rehabilitation coach": "Trener rehabilitacji",
   "conditioning coach": "Trener przygotowania motorycznego", "nutritionist": "Dietetyk", "psychologist": "Psycholog",
 };
-export const rolaPl = (r: string) => ROLE[r.toLowerCase()] ?? r;
+/** Rola sztabu po polsku: słownik, a dla pozostałych (kilkaset wariantów w źródłach) — złożenie z rdzenia funkcji i przedrostka. */
+const RDZEN: [RegExp, string][] = [
+  [/goal ?keep(?:er|ing|ers)?|\bgk\b/, "Trener bramkarzy"],
+  [/set.?piece/, "Trener stałych fragmentów gry"], [/throw.?in/, "Trener wyrzutów z autu"],
+  [/s&c|strength|conditioning|power/, "Trener przygotowania motorycznego"],
+  [/fitness|physical|athletic/, "Trener przygotowania fizycznego"],
+  [/rehab|reconditioning/, "Trener rehabilitacji"],
+  [/physio|osteopath/, "Fizjoterapeuta"], [/masseur|massage/, "Masażysta"],
+  [/doctor|medical|medic/, "Lekarz"], [/nutrition|dietit|food/, "Dietetyk"],
+  [/psycholog/, "Psycholog"], [/mental/, "Trener mentalny"],
+  [/video/, "Analityk wideo"], [/data/, "Analityk danych"], [/analys|analyst|analysis|opposition/, "Analityk"],
+  [/scout|recruit|talent/, "Skaut"], [/kit ?m[ae]n|kit manager|equipment/, "Kierownik sprzętu"],
+  [/liaison|team manager|operations manager/, "Kierownik drużyny"],
+  [/director of football|sporting director|sports? director|director of sport|football operations/, "Dyrektor sportowy"],
+  [/technical director|technical manager/, "Dyrektor techniczny"],
+  [/finance/, "Dyrektor finansowy"], [/marketing|commercial/, "Dyrektor marketingu"],
+  [/general director|managing director|general manager|ceo|chief executive/, "Dyrektor generalny"],
+  [/performance|sports science/, "Specjalista przygotowania"],
+  [/individual|development/, "Trener indywidualny"],
+  [/assistant (?:head )?(?:coach|manager)|assistent|technical assistant/, "Asystent trenera"],
+  [/head coach|^manager$/, "Trener"], [/coach|trainer/, "Trener drużyny"], [/manager/, "Kierownik"],
+];
+export function rolaPl(r: string): string {
+  const n = r.toLowerCase().replace(/\((?:e?s|assistance)\)|:/g, "").trim();
+  if (ROLE[n]) return ROLE[n];
+  const pierwsza = n.split(/\s*(?:\/|&| and |;)\s*/)[0] || n;
+  for (const kand of [pierwsza, n]) {
+    const t = RDZEN.find(([w]) => w.test(kand))?.[1];
+    if (t) {
+      if (/^(?:head of|head|chief|lead|senior)\b/.test(kand) && !/^Trener$|^Asystent/.test(t)) return `${t} — szef działu`;
+      if (/^assistant\b/.test(kand) && !/^Asystent/.test(t)) return `${t} (asystent)`;
+      return t;
+    }
+  }
+  return "Członek sztabu";
+}
 
 /** Statystyka pokrycia (tester, raport). */
 export async function pokrycieEuro() {

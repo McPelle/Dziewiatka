@@ -26,8 +26,15 @@ cd gra-menedzer
 # 1. statyczny (AST TypeScript, bez komentarzy): UI + silnik + dane, z samotestem skanera
 npx tsx scripts/bez-zrodel/tester.ts [--pelny] [--json wynik.json]
 # 2. ekrany w przeglądarce (Playwright, build strony z bramki): tekst KAŻDEGO odwiedzonego ekranu
-npx tsx scripts/bez-zrodel/ekrany.ts --url http://localhost:PORT/ [--wyjscie katalog] [--dni 12]
+npx tsx scripts/bez-zrodel/ekrany.ts --url http://localhost:PORT/ [--wyjscie katalog] [--dni N] [--pelny]
 ```
+
+**Strażnik:** tester statyczny jest regułą `bez-zrodel` w `scripts/straznik/sprawdz.ts` (API `sprawdzBezZrodel()` z `tester.ts`) —
+każde trafienie albo nieudany samotest to BŁĄD, który zamyka bramkę wydania.
+
+**Ekrany — tryby:** szybki (domyślny, kilka minut: 4 dni gry, jedno przejście zakładek i „Więcej”, mniej kliknięć) i pełny
+(`--pelny`, ok. 25–30 min: 12 dni, więcej kliknięć, drugie przejście wszystkiego po dniach gry). Po awarii karty
+(brak pamięci) test otwiera nową kartę i wraca przez „Kontynuuj karierę”; wyniki zapisuje po każdym ekranie.
 
 Tester statyczny sprawdza:
 - **UI** (`App.tsx`, `src/ui/**`): renderowanie pól `zrodlo`/`zrodla`/`url`/`linki` w JSX i szablonach, `Linking.openURL`,
@@ -41,7 +48,7 @@ Tester statyczny sprawdza:
 Test ekranów: menu → nowa kariera (Ekstraklasa) → zakładki Klub/Skład/Tabela/Mecze/Transfery → każda pozycja „Więcej”
 (Puchar, Reprezentacje z zakładkami, Stroje, Akademia, Sztab, Życie klubu, Encyklopedia, Muzeum…) i klikane w nich
 zakładki/wiersze (bez akcji zmieniających grę) → kilkanaście dni „Dalej” (wiadomości) → wszystko jeszcze raz.
-Uruchamiany w kolejce buildów: `$S/bin/bramka_bez_zrodel.sh` (ta sama bramka co `bramka_strona.sh` + ten test).
+Uruchamiany w kolejce buildów: `$S/bin/bramka_bez_zrodel.sh` (ta sama bramka co `bramka_strona.sh` + ten test; `PELNY=1` — tryb pełny).
 
 ## Dodając nowy ekran / dane
 

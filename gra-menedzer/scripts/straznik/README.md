@@ -32,6 +32,7 @@ Kod wyjścia `bramka.sh`: **0** — wszystkie kroki przeszły, **1** — który�
 | `równoległe` | UWAGA / INFO | Raport ryzyka niezatwierdzonych plików: `git status` + `git diff -U0` (liczba rozproszonych fragmentów) + mtime (ktoś edytuje TERAZ) + wspólne węzły (`types.ts`, `dzien.ts`, `swiat.ts`, `zapis.ts`, `sezon.ts`, `App.tsx`…) + fan-in + churn z 3 dni + **pliki generowane przez skrypty w `scripts/`** (ręczna zmiana zostanie nadpisana; plik zapisywany przez kilka generatorów — ostatni wygrywa). |
 | `martwy` | INFO | Eksporty nigdzie nieużywane, eksporty używane tylko we własnym pliku, eksporty używane tylko przez `scripts/`, pliki nieosiągalne ze startu gry, zasoby `assets/` bez odwołania. |
 | `rozmiar` | UWAGA / INFO | Pliki źródłowe > 400 KB / 5000 linii (UWAGA > 3 MB), zasoby > 512 KB, herby > 200 KB, łączny rozmiar `assets/`. |
+| `bez-zrodel` | BŁĄD | Źródło danych widoczne dla gracza (polecenie użytkownika: „bez źródeł w grze”): URL-e, nazwy serwisów (Wikipedia, 90minut, OSM…), „źródło”, „wg infoboxu”, „potwierdzone”, kody techniczne, przypisy art./§/uchwał, UI renderujące pola `zrodlo`/`zrodla`/`url` albo `Linking.openURL`. Skaner AST z `scripts/bez-zrodel/tester.ts` (z samotestem). Tekst z `src/data` → `bezZrodel()`; wyjątek: ekran licencji `AutorzyZdjec.tsx`. README: `scripts/bez-zrodel/README.md`. |
 
 ## Jak naprawiać cykl (wzorzec)
 

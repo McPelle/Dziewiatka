@@ -11,6 +11,7 @@ import { wybierzZdjecie } from "./zdjecie";
 import { CZCIONKA, K, st, szklo3D } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { liczba } from "./format";
+import { Stroj360 } from "./stroj360/Stroj360";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const PALETA = ["#c8102e", "#8b0000", "#0033a0", "#00a3e0", "#1a237e", "#006a3c", "#2e7d32", "#7cb342", "#ffd100", "#ff6f00", "#000000", "#ffffff", "#6a1b9a", "#9e9e9e", "#7b1e1e", "#f06292", "#00838f", "#c0a062"];
@@ -101,16 +102,6 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
   const HerbPodglad = ({ r }: { r: number }) => herbTryb === "plik" && herbPlik
     ? <Image source={{ uri: herbPlik }} style={{ width: r, height: r }} resizeMode="contain" />
     : <HerbGenerowany nazwa={nazwa.trim() || "Nowy Klub"} tlo={b1} akcent={b2} rok={rokN} rozmiar={r} projekt={projekt} />;
-  // Prosty podgląd stroju (koszulka w barwach klubu)
-  const Koszulka = ({ a, b, etyk }: { a: string; b: string; etyk: string }) => (
-    <View style={{ alignItems: "center", marginRight: 14 }}>
-      <View style={{ width: 54, height: 58, backgroundColor: a, borderRadius: 8, borderWidth: 2, borderColor: b, alignItems: "center", justifyContent: "center" }}>
-        <View style={{ position: "absolute", top: 0, width: 18, height: 10, backgroundColor: b, borderBottomLeftRadius: 9, borderBottomRightRadius: 9 }} />
-        <Text style={{ color: b, fontWeight: "900", fontSize: 18 }}>9</Text>
-      </View>
-      <Text style={[st.maly, { fontSize: 10.5 }]}>{etyk}</Text>
-    </View>
-  );
 
   return (
     <View style={st.ekran}>
@@ -177,7 +168,9 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
           <Text style={st.maly}>Podstawowa</Text><Paleta v={b1} set={setB1} />
           <Text style={[st.maly, { marginTop: 6 }]}>Dodatkowa</Text><Paleta v={b2} set={setB2} />
           <Text style={[st.naglowek, { marginTop: 12 }]}>Stroje</Text>
-          <View style={[st.wiersz, { marginTop: 6 }]}><Koszulka a={b1} b={b2} etyk="Domowy" /><Koszulka a={b2} b={b1} etyk="Wyjazdowy" /><Koszulka a="#1d1d1d" b={b1} etyk="Trzeci" /></View>
+          {/* Studio strojów 3D: nowe komplety od razu na manekinie — obrót palcem/myszą o 360° */}
+          <Stroj360 komplety={[{ etykieta: "Domowy", kit: { baza: b1, dodatek: b2, wzor: "jednolity" } }, { etykieta: "Wyjazdowy", kit: { baza: b2, dodatek: b1, wzor: "jednolity" } }, { etykieta: "Trzeci", kit: { baza: "#1d1d1d", dodatek: b1, wzor: "jednolity" } }]}
+            numer={9} szer={260} wys={330} osoba="manekin:kreator" tytul="Nowe stroje klubu" style={{ marginTop: 6, alignSelf: "center", maxWidth: "100%" }} />
           <Text style={st.maly}>Stroje rozwiniesz później w zakładce Więcej → Stroje (sponsor na koszulce, wzory).</Text>
         </>)}
 
