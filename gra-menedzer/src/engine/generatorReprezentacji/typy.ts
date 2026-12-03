@@ -26,6 +26,7 @@ export interface MeczR {
   sd?: string[]; sg?: string[]; // strzelcy (nazwiska) gospodarzy / gości
   realny?: boolean; // wynik prawdziwy (rozegrany w rzeczywistości — źródło w zrodla.md)
   widzowie?: number;
+  /** komplety meczu (stroje.ts: kompletNaMecz — kontrast z rywalem): id kompletu Polski z pola i bramkarza, komplet rywala */ stroje?: { pl: string; gk: string; rywal: "domowy" | "wyjazdowy" | "trzeci" };
   sklad?: string[]; // id polskich zawodników, którzy zagrali (osoby gry albo kadrowicze spoza ligi)
   kartki?: { id: string; k: "Z" | "C" }[];
   sedzia?: string;

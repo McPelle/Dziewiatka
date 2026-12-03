@@ -40,7 +40,7 @@ def zawodnicy(tx):
         _, p = wt.szablony_param(t)
         art, nazwa = wt.link(p.get("name", ""))
         klub_art, klub = wt.link(p.get("club", ""))
-        out.append({"nr": int(re.sub(r"\D", "", p.get("no", "")) or 0) or None, "poz": POZ.get(p.get("pos", "").strip().upper()), "nazwa": wt.czysc(nazwa),
+        out.append({"nr": int(re.sub(r"\D", "", p.get("no", "")) or 0) or None, "poz": POZ.get(p.get("pos", "").strip().upper()), "nazwa": wt.czysc(nazwa), "sort": p.get("sortname", "").strip(),
                     "art": art, "dataUr": data_ur(p.get("age", "")), "mecze": int(p["caps"]) if re.fullmatch(r"\d+", p.get("caps", "").strip()) else None,
                     "gole": int(p["goals"]) if re.fullmatch(r"\d+", p.get("goals", "").strip()) else None, "klub": wt.czysc(klub), "klubArt": klub_art,
                     "klubKraj": p.get("clubnat", "").strip().upper() or None, "kapitan": bool(re.search(r"captain", p.get("other", ""), re.I))})

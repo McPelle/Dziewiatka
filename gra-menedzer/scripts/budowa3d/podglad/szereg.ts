@@ -66,14 +66,15 @@ export async function start() {
   const ileKl = widok === "glowka" ? 7 : 40;
   for (let k = 0; k < ileKl; k++) {
     for (const p of postacie) {
-      if (widok === "bieg") { p.g.position.z += 0.05; p.g.rotation.y = Math.PI / 2; }
-      animuj(p, widok === "bieg" ? 3.2 : 0, 1 / 30);
+      if (widok === "bieg" || widok === "sprint") { p.g.rotation.y = Math.PI / 2; p.g.position.x += (widok === "sprint" ? 6.5 : 3.2) / 30 * (k === ileKl - 1 ? 0.37 : 1); } // ruch wzdłuż kierunku twarzy, krok fazy z drogi
+      animuj(p, widok === "bieg" ? 3.2 : widok === "sprint" ? 6.5 : 0, 1 / 30); if ((widok === "bieg" || widok === "sprint") && p.rig) klatkaRig(p.rig);
       if (widok === "glowka" && k === 2) { p.poza = "glowka"; p.pozaT = 1; }
       if (widok === "glowka" && k === ileKl - 1 && p.rig?.jednorazowa) { const a = p.rig.akcje[p.rig.jednorazowa]; if (a) a.time = 0.66; p.rig.ost = performance.now() / 1000; klatkaRig(p.rig); } // szczyt lotu w klipie
     }
     renderer.render(scena, cam);
     await new Promise((r) => setTimeout(r, widok === "glowka" ? 11 : 30));
   }
+  if (widok === "bieg" || widok === "sprint") postacie.forEach((p, i) => { const dx = x0 + i * odst - p.g.position.x; p.g.position.x += dx; if (p.rig) { p.rig.pozPop?.x !== undefined && (p.rig.pozPop.x += dx); } }); // z powrotem w szereg (faza zostaje)
   const ms = performance.now() - t0;
   // koszt nałożenia sylwetki (raz przy tworzeniu postaci): 100× na istniejącej postaci
   let msSyl = 0; { const p = postacie[0], s0 = p.g.userData.sylwetka as Sylwetka; if (p.rig) { const t1 = performance.now(); for (let i = 0; i < 100; i++) nalozSylwetke(p.g, p.rig.korzen, s0.budowa, { barki: 1, nogi: 1, rece: 1 }); msSyl = (performance.now() - t1) / 100; } }
@@ -84,7 +85,7 @@ export async function start() {
   div.innerHTML = etykiety.map((e, i) => `<div>${e}<br>czubek głowy ${pomiary[i]} cm</div>`).join("");
   document.body.appendChild(div);
   const r0 = postacie[0].rig; const wagi = r0 ? Object.fromEntries(Object.entries(r0.akcje).filter(([, a]) => a.getEffectiveWeight() > 0.01).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)])) : {};
-  (window as unknown as { wynik: unknown }).wynik = { msSylwetkaNaPostac: msSyl, ms, pomiary, wagi, gen: r0?.gen, faza: r0?.faza, jedn: r0?.jednorazowa, poza: postacie[0].poza, vAkt: r0?.vAkt, tr: r0?.akcje.trucht?.weight, trE: r0?.akcje.trucht?.enabled, trR: r0?.akcje.trucht?.isRunning(), klipy: r0 ? Object.keys(r0.akcje).length : 0 };
+  (window as unknown as { wynik: unknown }).wynik = { msSylwetkaNaPostac: msSyl, ms, pomiary, wagi, gen: r0?.gen, faza: r0?.faza, jedn: r0?.jednorazowa, poza: postacie[0].poza, vAkt: r0?.vAkt, tr: r0?.akcje.trucht?.weight, trE: r0?.akcje.trucht?.enabled, trR: r0?.akcje.trucht?.isRunning(), cykl: postacie.map((p) => +(((p.rig?.Lkroku ?? 0) * p.g.scale.y)).toFixed(2)), klipy: r0 ? Object.keys(r0.akcje).length : 0 };
   (window as unknown as { gotowe: boolean }).gotowe = true;
 }
 start();

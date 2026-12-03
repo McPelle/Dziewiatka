@@ -27,5 +27,5 @@ for (let se = 0; se < SEZ; se++) {
     const od = przed[i].filter((x) => !po.has(x)), pr = [...po].filter((x) => !przed[i].includes(x));
     console.log(`  ${s.ligi[i].nazwa}: ${przed[i].length} → ${po.size}\n    odeszli: ${od.map(nm).join(", ")}\n    przyszli: ${pr.map((x) => `${nm(x)}[${przed[i - 1]?.includes(x) ? "z góry" : przed[i + 1]?.includes(x) ? "z dołu" : "nowy/spoza"}]`).join(", ")}`);
   }
-  for (const t of wi) if (/przesunięty|Nowy klub|zgłasza|Reaktywacja|założon|wycofa/i.test(t)) console.log("   •", t.slice(0, 200));
+  for (const t of wi) if (/przesunięty|Nowy klub|Reaktywacja|Wydział Gier ZPN/i.test(t)) console.log("   •", t.slice(0, 200));
 }

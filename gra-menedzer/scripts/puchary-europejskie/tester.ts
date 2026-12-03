@@ -64,7 +64,7 @@ sekcja("A1. Lista dostępu Polski (Annex D / access list 2026/27 i 2027/28)");
   // obrońca tytułu z Polski → zwolnione miejsce krajowe dla kolejnego
   p = przydzielFederacji(15, t, t[6], { obroncy: new Set(["pl:0"]) });
   sprawdz(!p.some((x) => x.k === "pl:0") && p[0].nazwa === "Górnik Zabrze", "obrońca tytułu poza listą krajową", p.map((x) => x.nazwa));
-  sprawdz(ZRODLA_UEFA.every((z) => /^https?:\/\//.test(z.url)), "każde źródło ma URL", ZRODLA_UEFA.filter((z) => !/^https?:/.test(z.url)).map((z) => z.klucz));
+  sprawdz(ZRODLA_UEFA.every((z) => /^https?:\/\//.test(z.url) || z.pewnosc === "model"), "każde źródło faktów ma URL (model gry — ścieżka skryptu)", ZRODLA_UEFA.filter((z) => !/^https?:/.test(z.url)).map((z) => z.klucz));
 }
 
 // ================================================================ A2–A8: 3 sezony ================================================================
@@ -76,11 +76,11 @@ const weekendyLigi = (rok: number) => new Set(Array.from({ length: 34 }, (_, k) 
 
 function sezon(rok: number, h: HistoriaUefa, ziarno: number, przesun = 0): { sz: SezonUefa; migawkaLP: Record<Rozg, MeczU[]> } {
   const t = tabelaPL(przesun);
-  const { wejscie } = obsadaSezonu(rok, ziarno, h, { tabela: t, zdobywcaPP: t[(rok + przesun) % 7] });
-  const sz = utworzSezon(wejscie);
-  // migawka fazy ligowej przed zamknięciem tabeli (potem mecze zagraniczne są usuwane z zapisu)
+  const { wejscie, przydzialPL } = obsadaSezonu(rok, ziarno, h, { tabela: t, zdobywcaPP: t[(rok + przesun) % 7] });
+  const sz = utworzSezon(wejscie); sz.przydzialPL = przydzialPL; // jak gra.ts (nowySezonGry)
+  // migawka fazy ligowej po losowaniu (referencje — wyniki dopisują się w trakcie; po zamknięciu tabeli mecze zagraniczne znikają z zapisu)
   przetworzDo(sz, `${rok}-09-05`);
-  const migawkaLP = Object.fromEntries(ROZG.map((r) => [r, (sz.rozg[r].lpMecze ?? []).map((id) => ({ ...sz.mecze[id] }))])) as Record<Rozg, MeczU[]>;
+  const migawkaLP = Object.fromEntries(ROZG.map((r) => [r, (sz.rozg[r].lpMecze ?? []).map((id) => sz.mecze[id])])) as Record<Rozg, MeczU[]>;
   // wszystkie mecze sezonu (w tym usuwane później): śledzimy daty po drodze
   return { sz, migawkaLP };
 }
@@ -142,7 +142,7 @@ for (const rok of [2026, 2027, 2028]) {
       const zKosz = [0, 1, 2, 3, 4, 5].slice(0, st.koszyki!.length).map((i) => ryw.filter((x) => kosz(x) === i).length);
       if (zKosz.some((v) => v !== (r === "LK" ? 1 : 2))) sprawdz(false, `${rok} ${r}: rywale z koszyków — ${sz.uczestnicy[k].nazwa}`, zKosz);
       const dnia = new Set(moje.map((m) => m.data)); if (dnia.size !== nMecz) sprawdz(false, `${rok} ${r}: dwa mecze jednego dnia — ${sz.uczestnicy[k].nazwa}`);
-      const rl = rywaleLP(sz, r, k); if (rl.length && rl.length !== nMecz) sprawdz(false, `${rok} ${r}: rywaleLP po zapisie`, rl.length);
+      if (k.startsWith("pl:")) { const rl = rywaleLP(sz, r, k); if (rl.length !== nMecz) sprawdz(false, `${rok} ${r}: mecze polskiego klubu zostają w zapisie`, rl.length); }
     }
     ok++;
     const t = st.tabela!;
@@ -268,11 +268,11 @@ async function czescB() {
   const kasa0 = s.kluby[lech.id].kasa;
   const pelny = argv.includes("--pelny");
   let dniGry = 0, meczeDniaUefa = 0, wyjatki: string[] = [];
-  const t1 = Date.now();
+  const t1 = performance.now();
   const dzis = () => (s.okres ? dataOkresu(s) : dataGry(s));
-  while (dniGry < 420) {
+  while (dniGry < 520) {
     const d = dzis(); const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    if (!pelny && iso >= `${2026}-12-20`) break;
+    if (!pelny && iso >= "2026-12-20") break;
     if (s.koniecSezonu) break;
     if (meczUefaDnia(s, d)) meczeDniaUefa++;
     bot.dzien(s); for (const b of bot.bledy.splice(0)) wyjatki.push(`${b.akcja}: ${b.komunikat}`);
@@ -280,7 +280,7 @@ async function czescB() {
     dniGry++;
   }
   const sz = s.uefa;
-  console.log(`  ${dniGry} dni gry w ${((Date.now() - t1) / 1000).toFixed(1)} s · dni z meczem UEFA w planie: ${meczeDniaUefa}`);
+  console.log(`  ${dniGry} dni gry w ${((performance.now() - t1) / 1000).toFixed(1)} s · dni z meczem UEFA w planie: ${meczeDniaUefa}`);
   sprawdz(wyjatki.length === 0, "dalejDzien bez wyjątków", wyjatki.slice(0, 3));
   if (!sz) { sprawdz(false, "s.uefa utworzony"); return; }
   const k = sz.mojKlub!;
@@ -314,7 +314,14 @@ async function czescB() {
   sprawdz(!!s2 && JSON.stringify(s2.uefa) === JSON.stringify(s.uefa), "zapis i odczyt stanu UEFA bez strat");
   sprawdz(JSON.stringify(sz).length < 400_000, "rozmiar s.uefa w zapisie", `${(JSON.stringify(sz).length / 1024).toFixed(0)} KB`);
   if (pelny) {
-    sprawdz(!!s.uefaHist?.polska?.[2026] || !!sz.gotowy, "sezon UEFA zamknięty/archiwizowany po końcu sezonu gry");
+    // koniec sezonu gry → nowy sezon (jak testy-gry/kariera.ts): sezon UEFA 2026/27 domknięty (finały), archiwum, sezon 2027/28
+    const { nowySezon } = await import("../../src/engine/sezon");
+    try { bot.koniecSezonu(s); nowySezon(s); for (let i = 0; i < 3; i++) { bot.dzien(s); dalejDzien(s); } } catch (e) { sprawdz(false, "nowy sezon gry — wyjątek", (e as Error).stack?.split("\n").slice(0, 5).join(" | ")); }
+    sprawdz(!!s.uefaHist?.polska?.[2026], "archiwum UEFA 2026/27 (Polska: miejsce, współczynnik, drużyny)", Object.keys(s.uefaHist?.polska ?? {}));
+    sprawdz(!!s.uefaHist?.finaly?.[2026]?.LM, "finały 2026/27 rozegrane i zapisane", s.uefaHist?.finaly?.[2026]);
+    sprawdz(s.uefa?.rok === 2027, "nowy sezon UEFA 2027/28 utworzony", s.uefa?.rok);
+    sprawdz(Object.values(s.kluby).filter((x) => (x as { goscUefa?: number }).goscUefa === 2026).length === 0, "kluby-goście 2026/27 usunięte ze świata gry");
+    if (s.uefa) console.log(`  2027/28: Polska ${s.uefa.ranking.indexOf("POL") + 1}. (${s.uefa.rankingZrodlo}) · ${s.uefa.przydzialPL.map((x) => `${x.nazwa} ${x.r} ${x.e}`).join(" · ")}`);
   }
 }
 

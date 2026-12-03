@@ -559,6 +559,10 @@ const CIESZYNKI = ["radosc", "radoscSkok", "radoscPiesc", "radosc", "radoscSamol
 const _pl = new THREE.Vector3(), _pd = new THREE.Vector3();
 const rampa = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 
+/** Trwa przenikanie wagi (fadeIn/fadeOut) — wtedy waga należy do miksera. Uwaga: `isScheduled()` w three ≥ r1xx znaczy „akcja aktywna
+ *  w mikserze” (prawda dla każdego grającego klipu), więc blokowało to KAŻDĄ zmianę wag lokomocji (postać biegła w pozie „stoi”). */
+const trwaFade = (a: THREE.AnimationAction) => (a as unknown as { _weightInterpolant: unknown })._weightInterpolant != null;
+
 /** Steruje animacją: poza jednorazowa (strzał, parada…) albo mieszanie stoi/trucht/sprint wg prędkości (m/s). */
 export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro = false) {
   let klip = POZA_KLIP[poza];
@@ -592,7 +596,7 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     // bieg tyłem: własny klip (krótkie kroki, ugięte kolana) zamiast truchtu
     const tyl = !!r.wstecz && !!r.akcje.biegTylem;
     const ws: Record<string, number> = { stoi: 1 - wT, trucht: tyl ? 0 : wT * (1 - wS), sprint: tyl ? 0 : wT * wS, biegTylem: tyl ? wT : 0 };
-    for (const [n, w] of Object.entries(ws)) { const a = r.akcje[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !a.isScheduled()) a.setEffectiveWeight(w); }
+    for (const [n, w] of Object.entries(ws)) { const a = r.akcje[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !trwaFade(a)) a.setEffectiveWeight(w); }
     // tempo klipu dopasowane do prędkości (mniej ślizgania stóp): trucht ~3,2 m/s, sprint ~6,5 m/s przy tempie 1
     if (r.akcje.trucht) r.akcje.trucht.timeScale = Math.max(0.35, Math.min(1.8, v / 3.2)) * r.tempo * (r.wstecz && !r.akcje.biegTylem ? -1 : 1);
     if (r.akcje.biegTylem) r.akcje.biegTylem.timeScale = Math.max(0.5, Math.min(1.6, v / 2.6)) * r.tempo;
@@ -650,7 +654,7 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
     krokBocznyL: ruch * Math.max(0, r.wBok ?? 0) * (1 - wAuto), krokBocznyP: ruch * Math.max(0, -(r.wBok ?? 0)) * (1 - wAuto),
     biegTylem: tyl ? ruch * (1 - wAuto) : 0,
   };
-  for (const [n, w] of Object.entries(ws)) { const a = A[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !a.isScheduled()) a.setEffectiveWeight(w); }
+  for (const [n, w] of Object.entries(ws)) { const a = A[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !trwaFade(a)) a.setEffectiveWeight(w); }
   if (A.stoi) A.stoi.timeScale = r.tempo; if (A.bramkarzGotowy) A.bramkarzGotowy.timeScale = r.tempo;
 }
 

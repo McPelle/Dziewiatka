@@ -82,11 +82,18 @@ print("Puchar Azji 2027", PA)
 def finaly(plik):
     t = bez_ref(czyt(plik)); out = []
     for r in t.split("\n|-"):
-        y = re.search(r"scope=\"?row\"?[^|]*\|\s*\[\[[^|\]]*\|(\d{4})\]\]", r); a = re.search(r"\{\{fb-rt\|([A-Z]{3})", r); b = re.search(r"\n\|(?:align=left)?\s*\{\{fb\|([A-Z]{3})", r)
-        sc = re.search(r"\[\[[^|\]]*final\|(\d+)[–-](\d+)\]\]", r)
-        if y and a and b and sc: out.append([int(y.group(1)), a.group(1), b.group(1), f"{sc.group(1)}:{sc.group(2)}", "aet" in r or "a.e.t" in r, bool(re.search(r"\{\{pen\.?\}\}|penalt", r))])
+        y = re.search(r"scope=\"?row\"?[^|]*\|\s*\[\[[^|\]]*\|(\d{4})\]\]", r); a = re.search(r"\{\{fb-rt\|([A-Z]{3})", r); b = re.search(r"\n\|[^\n{]*?\{\{fb\|([A-Z]{3})", r)
+        sc = re.search(r"\[\[[^|\]]*\|(\d+)[–-](\d+)\]\]", r)
+        if y and a and b and sc: out.append([int(y.group(1)), a.group(1), b.group(1), f"{sc.group(1)}:{sc.group(2)}", "FBCEB1" in r.upper() or "CEDFF2" in r.upper() or "{{aet}}" in r, "CEDFF2" in r.upper()])
     return out
 FMS, FEU = finaly("en_List_of_FIFA_World_Cup_finals.txt"), finaly("en_List_of_UEFA_European_Championship_finals.txt")
+# wiersze z rowspan (parser ich nie czyta) — uzupełnione ręcznie z tych samych tabel en.wikipedii
+FMS += [[1966, "ENG", "FRG", "4:2", True, False], [1982, "ITA", "FRG", "3:1", False, False], [1986, "ARG", "FRG", "3:2", False, False]]
+FEU += [[1976, "TCH", "FRG", "2:2", True, True]]
+for f in FEU:
+    if f[0] == 1968: f[3] = "2:0"  # finał powtórzony po 1:1 po dogrywce
+    if f[0] == 1996: f[4] = True  # złoty gol w dogrywce
+FMS.sort(); FEU.sort()
 print("finały MŚ", len(FMS), FMS[-2:], "EURO", len(FEU), FEU[-2:])
 ZRODLA = {"ranking": "https://inside.fifa.com/fifa-rankings/world-ranking/men (kopia: " + url("en_Module:SportsRankings_data_FIFA_World_Rankings.txt") + ")",
           "hymny": ZR_HYMN, "LN": [url(f"en_2026–27_UEFA_Nations_League_{l}.txt") for l in "ABCD"], "CNL": url("en_2026–27_CONCACAF_Nations_League_A.txt"),

@@ -2441,6 +2441,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (obcy.length && s.kluby[s.mojKlub].poziom >= i + 1 && s.kluby[s.mojKlub].poziom <= i + 2)
       wiadomosc(s, `🗺 Spadek z ${nazwaG}: ${obcy.map((id) => s.kluby[id].nazwa).join(", ")} — trafiają do lig swoich województw/podokręgów (nie do ${nazwaD}).`);
   }
+  const nadmiarOst: string[] = []; // drużyny usunięte z przepełnionej najniższej grupy — wydział gier przydziela je niżej (przenieśNadmiar)
   // Najniższa liga: po awansach uzupełniamy ją nowymi zgłoszeniami z regionu (nowe kluby / spadkowicze z klasy C),
   // a nadmiar (gdy z góry przybyło więcej) — spada do klasy C (poza symulacją).
   {
@@ -2457,7 +2458,7 @@ function nowySezonWlasciwy(s: StanGry) {
     while (lista.length > docel) {
       const ofiara = [...kolejnoscOst].reverse().find((id) => lista.includes(id) && id !== s.mojKlub);
       if (!ofiara) break;
-      lista = lista.filter((x) => x !== ofiara); wychodza.push(ofiara);
+      lista = lista.filter((x) => x !== ofiara); wychodza.push(ofiara); nadmiarOst.push(ofiara);
     }
     if (lista.length < docel) lista = lista.concat(uzupelnijLige(s, ost, docel - lista.length));
     nowe[ost] = lista;
@@ -2534,22 +2535,26 @@ function nowySezonWlasciwy(s: StanGry) {
     const sufit = LICZEBNOSC_STALA ? liczebnoscRegulaminowa(typowa) : ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
     const chronieni = new Set([s.mojKlub]);
     const kolejka = [...[...tabele[ost]].reverse(), ...nowe[ost].filter((x) => !tabele[ost].includes(x) && !s.kluby[x]?.rezerwaDla).reverse()];
-    // Wydział gier: nadmiarowa drużyna trafia najpierw do innej grupy tej samej klasy w SWOIM podokręgu (generatorPrzynaleznosci),
-    // jeśli tamta ma miejsce (limit ZPN albo 14); dopiero gdy miejsca nie ma — nie zostaje dopuszczona (poza piramidą).
-    const dodane = new Map<string, number>();
-    const komunikaty: string[] = [];
-    const nazwaOst = s.ligi[ost].nazwa;
     for (const ofiara of kolejka) {
       if (nowe[ost].length <= sufit) break;
       if (chronieni.has(ofiara) || !nowe[ost].includes(ofiara)) continue;
-      nowe[ost] = nowe[ost].filter((x) => x !== ofiara); if (!wychodza.includes(ofiara)) wychodza.push(ofiara);
-      const k = s.kluby[ofiara]; if (!k) continue;
-      const gr = inneGrupyJednostki(k, nazwaOst).find((g) => g.kluby + (dodane.get(g.nazwa) ?? 0) < (maksGrupyZpn(g.nazwa) ?? Math.max(14, sufit)));
-      if (gr) { dodane.set(gr.nazwa, (dodane.get(gr.nazwa) ?? 0) + 1); komunikaty.push(`${k.nazwa} → ${oficjalnaLigi(gr.nazwa)}`); }
-      else komunikaty.push(`${k.nazwa} — nie dopuszczony do rozgrywek ligowych w tym sezonie (brak miejsca w grupach podokręgu)`);
+      nowe[ost] = nowe[ost].filter((x) => x !== ofiara); if (!wychodza.includes(ofiara)) wychodza.push(ofiara); nadmiarOst.push(ofiara);
+    }
+  }
+  // Wydział gier: nadmiarowa drużyna najniższej grupy trafia do innej grupy tej samej klasy w SWOIM podokręgu
+  // (generatorPrzynaleznosci.inneGrupyJednostki), jeśli tamta ma miejsce (limit ZPN albo 14); gdy miejsca nie ma — nie zostaje
+  // dopuszczona do rozgrywek ligowych. W obu przypadkach klub gra dalej poza symulacją; gracz z tej grupy dostaje komunikat.
+  if (nadmiarOst.length) {
+    const ost = s.ligi.length - 1, nazwaOst = s.ligi[ost].nazwa;
+    const dodane = new Map<string, number>(); const komunikaty: string[] = [];
+    for (const id of nadmiarOst) {
+      const k = s.kluby[id]; if (!k) continue;
+      const gr = inneGrupyJednostki(k, nazwaOst).find((g) => g.kluby + (dodane.get(g.nazwa) ?? 0) < (maksGrupyZpn(g.nazwa) ?? Math.max(14, nowe[ost].length)));
+      if (gr) { dodane.set(gr.nazwa, (dodane.get(gr.nazwa) ?? 0) + 1); komunikaty.push(`${k.nazwa} przeniesiony do grupy: ${oficjalnaLigi(gr.nazwa)}`); }
+      else komunikaty.push(`${k.nazwa} nie dopuszczony do rozgrywek ligowych w tym sezonie (brak miejsca w grupach podokręgu)`);
     }
     if (komunikaty.length && nowe[ost].includes(s.mojKlub))
-      wiadomosc(s, `📋 Wydział Gier ZPN: ${oficjalnaLigi(nazwaOst)} liczy w nowym sezonie ${nowe[ost].length} drużyn (więcej nie pozwala regulamin). Decyzje: ${komunikaty.join("; ")}.`);
+      wiadomosc(s, `📋 Wydział Gier ZPN: ${oficjalnaLigi(nazwaOst)} liczy w nowym sezonie ${nowe[ost].length} drużyn (więcej nie pozwala regulamin). ${komunikaty.join("; ")}.`);
   }
   // generatorAwansowSpadkow: IX/140 § 2 ust. 7–8 także w najniższej klasie ścieżki — rezerwy, których pierwszy zespół spadł do tej
   // samej grupy, schodzą klasę niżej (klasa C / inna grupa podokręgu — poza symulacją); miejsce zajmuje nowe zgłoszenie z okręgu.
