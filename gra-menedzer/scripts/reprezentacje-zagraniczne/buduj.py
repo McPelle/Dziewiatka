@@ -267,6 +267,38 @@ def stadiony(kod, kat, d):
     return out
 
 
+NAZWANE = {"white": "#ffffff", "red": "#ff0000", "blue": "#0000ff", "green": "#008000", "yellow": "#ffff00", "black": "#000000", "navy": "#000080", "gold": "#ffd700"}
+
+
+def emblemat_auto(kod, svg, skrot, nazwa_fed):
+    """Emblemat federacji bez opisu oryginału: tarcza w barwach flagi (kolejność barw jak w pliku flagi), piłka, skrót federacji.
+    Oznaczony jako uproszczony — nie udaje oryginalnego znaku."""
+    kol = []
+    for m in re.finditer(r'fill(?:="|:)\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}\b|[a-z]+)', svg):
+        c = m.group(1).lower()
+        c = NAZWANE.get(c, c)
+        if not c.startswith("#"):
+            continue
+        if len(c) == 4:
+            c = "#" + "".join(ch * 2 for ch in c[1:])
+        if c not in kol:
+            kol.append(c)
+        if len(kol) == 3:
+            break
+    if not kol:
+        kol = ["#1e3a8a", "#ffffff"]
+    jasny = lambda h: int(h[1:3], 16) * 0.299 + int(h[3:5], 16) * 0.587 + int(h[5:7], 16) * 0.114 > 150
+    tlo0 = kol[0]
+    e = {"ksztalt": "tarcza", "tlo": kol, "obwodka": "#c8a24a", "motyw": {"typ": "pilka", "kolor": "#111111", "kolor2": "#ffffff"},
+         "tekst": {"t": skrot[:8], "kolor": "#111111" if jasny(tlo0) else "#ffffff", "miejsce": "gora", "tlo": tlo0},
+         "opis": f"emblemat uproszczony w barwach flagi ({nazwa_fed or kod}) — oryginalny znak federacji nieopisany; rysunek własny gry"}
+    if len(kol) == 3:
+        e["podzial"] = "trzyPoz"
+    elif len(kol) == 2:
+        e["podzial"] = "poziomy"
+    return e
+
+
 def osoba(nazwa, art, rola, kraj_kod=None):
     imie, nazw = dziel(nazwa)
     o = {"rola": rola, "imie": imie, "nazwisko": nazw}
@@ -319,6 +351,8 @@ for kod, k in P.items():
         r["bilansZPolska"]["stan"] = pl_tekst(r["bilansZPolska"]["stan"].replace("after match against Sweden", "po meczu ze Szwecją"))
     if kod in EMB:
         r["emblemat"] = EMB[kod]
+    elif os.path.exists(f"{B}/flagi/{kod}.svg"):
+        r["emblemat"] = emblemat_auto(kod, open(f"{B}/flagi/{kod}.svg", encoding="utf-8").read(), fed.get("skrot") or kod, fed.get("nazwa") or "")
     if kod in FL and os.path.exists(f"{B}/flagi/{kod}.svg"):
         r["flaga"] = {"plik": FL[kod]["plik"], "zrodlo": FL[kod]["strona"]}
         sv = open(f"{B}/flagi/{kod}.svg", encoding="utf-8").read()
