@@ -511,10 +511,15 @@ const turniejWpis = (d: DefTurnieju, data: string, ucz: (c: Ctx, r: Rng) => stri
   utworz: (c) => {
     const r = c.los(`ucz|${d.id}`); let u = [...new Set(ucz(c, r))]; const n = d.grup * 4;
     // uzupełnienie (np. brak rankingu kobiet / kadr młodzieżowych w małej konfederacji) — kolejne drużyny wg siły z innych konfederacji
-    if (!d.grupyStale) for (const k of ["UEFA", "CONMEBOL", "AFC", "CAF", "CONCACAF", "OFC"] as Konf[]) { if (u.length >= n) break; u = [...u, ...wgSily(c, k, n - u.length, r, u, 0, d.kat)]; }
-    return utworzTurniej(c, d, u.slice(0, d.grupyStale ? undefined : n));
+    if (!d.grupyStale && !d.bezUzup) for (const k of ["UEFA", "CONMEBOL", "AFC", "CAF", "CONCACAF", "OFC"] as Konf[]) { if (u.length >= n) break; u = [...u, ...wgSily(c, k, n - u.length, r, u, 0, d.kat)]; }
+    return utworzTurniej(c, d, u.slice(0, d.grupyStale || d.bezUzup ? undefined : n));
   },
-  dalej: (c, e) => { if (e.etap === "grupy") { poGrupachTurnieju(c, e); return; } if (dalejKO(c, e)) po?.(c, e); },
+  dalej: (c, e) => {
+    if (e.etap === "grupy" && !e.par?.ko?.length) { // turniej „każdy z każdym” bez fazy pucharowej (np. EAFF E-1) — decyduje tabela
+      const t = tabela(e.grupy[0], e.mecze); e.mistrz = t[0]?.d; e.finalista = t[1]?.d; e.trzeci = t[2]?.d; e.awans = t.map((w) => w.d); koniec(e); po?.(c, e); return;
+    }
+    if (e.etap === "grupy") { poGrupachTurnieju(c, e); return; } if (dalejKO(c, e)) po?.(c, e);
+  },
 });
 
 export function katalog(rokOd: number, rokDo: number): Wpis[] {
