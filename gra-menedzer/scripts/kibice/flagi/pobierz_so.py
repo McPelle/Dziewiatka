@@ -71,6 +71,6 @@ if __name__ == "__main__":
     print(f"adresów: {len(lista)}", flush=True)
     for i, u in enumerate(lista):
         pobierz(u)
-        if i % 200 == 0:
-            print(i, u, flush=True)
+        if i % 50 == 0:
+            print(i, time.strftime("%H:%M:%S"), u, flush=True)
     print("koniec", flush=True)
