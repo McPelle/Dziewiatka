@@ -19,3 +19,4 @@ export { KOMPLETY_2026, HISTORIA_STROJOW, STROJE_KADR, TRZECI_2026, NASTEPNY_CYK
 export { BIOGRAMY, sztabKadry, wiekOsoby, ZRODLO_SZTABU, type Biogram, type CzlonekSztabu } from "./sztabOsoby";
 export { REGULAMINY, regulaminDla, type Regulamin } from "./regulaminy";
 export { powolaniNaDzien, powolaniaPolskie, naKadrze, rejestrujPowolania, kwalifikujeSieDoPolski, opisPowolania, type PowolanieInfo } from "./powolaniaApi";
+export { emblematRozgrywek } from "./emblematy";

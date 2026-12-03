@@ -81,6 +81,8 @@ export interface KontekstMeczu {
   godz?: string;
   noc?: boolean;
   puchar?: string;
+  /** Stacja wymuszona przez rozgrywki (puchar: oprawa TV rundy z generatorPucharow/oprawa.ts). */
+  stacja?: { medium: Medium; stacja: string; format: string };
 }
 
 export interface StudioPrzed {

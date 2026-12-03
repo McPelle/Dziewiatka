@@ -2,9 +2,9 @@
 // tabele grup, powołani na zgrupowania, ranking FIFA, historia i archiwum, ścieżka szkolenia PZPN (kadry wojewódzkie)
 // oraz tryb selekcjonera (oferta PZPN, ręczne powołania). Dane: engine/generatorReprezentacji.
 import { useMemo, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { KADRY, KATEGORIE, KOMPLETY_2026, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOfertePZPN, przyjmijOfertePZPN, rezygnujZKadry,
+import { KADRY, KATEGORIE, KOMPLETY_2026, emblematRozgrywek, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOfertePZPN, przyjmijOfertePZPN, rezygnujZKadry,
   selekcjoner, stanReprezentacji, tabelaGrupy, ustawPowolania, type Kat, type MeczR } from "../../engine/generatorReprezentacji";
 import { dataGry } from "../../engine/extranet";
 import { IkonaLubEmoji } from "../Ikona";
@@ -86,7 +86,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     </View>;
   } else if (zak === "tabele") {
     tresc = <>{rozgKat.filter((r) => r.typ !== "towarzyskie").map((r) => <View key={r.id} style={st.karta}>
-      <Naglowek ikona={r.typ === "turniej" ? "🏆" : "📊"} t={r.nazwa} />
+      <View style={[st.wiersz, { gap: 8 }]}><Image source={{ uri: emblematRozgrywek(r.rodzaj) }} style={{ width: 30, height: 35 }} /><View style={{ flex: 1 }}><Naglowek ikona={r.typ === "turniej" ? "🏆" : "📊"} t={r.nazwa} /></View></View>
       {r.wynik && <Text style={[st.tekst, { fontSize: 13.5, color: M.akcent, marginBottom: 4 }]}>{r.wynik}</Text>}
       {r.grupy.filter((g) => g.druzyny.includes("Polska")).map((g) => <View key={g.nazwa} style={{ marginBottom: 6 }}>
         <Text style={[st.maly, { fontWeight: "800" }]}>{r.grupy.length > 1 ? `Grupa ${g.nazwa}` : ""}</Text>

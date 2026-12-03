@@ -1682,5 +1682,39 @@
   "url": "https://futbolowe.abceo.pl/images/kluby/korona-strozewo-chodziez.png",
   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
   "data": "2026-12-03"
+ },
+ "pom-ap-koleczkowo": {
+  "klub": "KKS Koleczkowo",
+  "druzyny": [
+   "KKS Koleczkowo"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/koleczkowo (herb https://futbolowe.abceo.pl/images/kluby/koleczkowo.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/koleczkowo.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu (ręcznie: tarcza-koło wycięta z ciemnego kwadratu po zewnętrznej krawędzi żółtego pierścienia)",
+  "poprzedni": "pom-ap-koleczkowo",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "assets/herby/pomorskie/pom-ap-koleczkowo.png"
+ },
+ "5881": {
+  "klub": "Tarnovia Tarnów",
+  "druzyny": [
+   "Tarnovia Tarnów"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/tarnovia-tarnow (herb https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5881",
+  "powod": [
+   "generowany"
+  ],
+  "plik": "assets/herby/5881.png"
  }
 }

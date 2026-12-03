@@ -2857,12 +2857,11 @@
   }
  },
  "małopolskie|tarnovia tarnow": {
-  "nazwa": "Tarnovia Tarnów (k. Ząbkowic Śląskich)",
+  "nazwa": "Tarnovia Tarnów",
   "miasto": "Tarnów",
   "woj": "małopolskie",
   "druzyny": [
-   "Tarnovia Tarnów",
-   "Tarnovia Tarnów (k. Ząbkowic Śląskich)"
+   "Tarnovia Tarnów"
   ],
   "klucz": "5881",
   "uwagi": [

@@ -33,7 +33,7 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
   if (klub.herbWlasny) // własny herb gracza (wgrany plik)
     return (
       <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }}>
-        <Image source={{ uri: klub.herbWlasny }} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
+        <HerbWlasny klub={klub} rozmiar={rozmiar} />
       </View>
     );
   const klucz = kluczHerbu(klub);
@@ -65,6 +65,23 @@ function HerbObraz({ zrodlo, klub, rozmiar }: { zrodlo: ImageSourcePropType; klu
   const src: ImageSourcePropType = proba > 0 && typeof zrodlo === "object" && zrodlo && "uri" in (zrodlo as object)
     ? { ...(zrodlo as { uri: string }), uri: (zrodlo as { uri: string }).uri + ((zrodlo as { uri: string }).uri.includes("?") ? "&" : "?") + "p=" + proba }
     : zrodlo;
-  return <Image key={proba} source={src} style={{ width: "100%", height: "100%" }} resizeMode="contain"
+  const obraz = <Image key={proba} source={src} style={proba > 0 ? { position: "absolute", width: "100%", height: "100%" } : { width: "100%", height: "100%" }} resizeMode="contain"
     onError={() => setTimeout(() => setProba((p) => p + 1), 1500 * (proba + 1))} />;
+  if (proba === 0) return obraz;
+  // po pierwszym błędzie (np. 404 po podmianie pliku w trakcie budowy) od razu herb proceduralny pod spodem — udane ponowienie go przykryje
+  const nazwa = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa;
+  const [tlo, akcent] = barwyKlubu(nazwa);
+  return (
+    <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }}>
+      <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />
+      {obraz}
+    </View>
+  );
+}
+
+/** Własny herb gracza (wgrany plik) — gdy obraz się nie wczyta, herb proceduralny w barwach klubu zamiast pustego pola. */
+function HerbWlasny({ klub, rozmiar }: { klub: Klub; rozmiar: number }) {
+  const [blad, setBlad] = useState(false);
+  if (blad) { const [tlo, akcent] = barwyKlubu(klub.nazwa); return <HerbGenerowany nazwa={klub.nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(klub.nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />; }
+  return <Image source={{ uri: klub.herbWlasny }} style={{ width: "100%", height: "100%" }} resizeMode="contain" onError={() => setBlad(true)} />;
 }

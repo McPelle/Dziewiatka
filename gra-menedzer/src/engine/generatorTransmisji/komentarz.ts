@@ -29,7 +29,7 @@ export function startTransmisji(s: StanGry, m: MeczLive, kontekst: KontekstMeczu
   if (m.transmisja?.wersja === 1) return m.transmisja;
   const ziarno = haszDna(`tr:${s.sezon}:${s.kolejka}:${m.dom.klubId}:${m.gosc.klubId}:${pamiecTransmisji(s).mecze}`);
   const t: StanTransmisji = {
-    wersja: 1, ziarno, licznik: 0, ekipa: ekipaMeczu(s, m.dom.klubId, m.gosc.klubId, ziarno), linie: [],
+    wersja: 1, ziarno, licznik: 0, ekipa: ekipaMeczu(s, m.dom.klubId, m.gosc.klubId, ziarno, kontekst.stacja), linie: [],
     wid: { gole: m.gole.length, kartki: m.kartki.length, urazy: m.urazy.length, zmiany: m.zmianyLog.length, celne: [...m.staty.celne] as [number, number], strz: [...m.staty.strz] as [number, number], slupki: [...m.staty.slupki] as [number, number] },
     ostKom: sig(m.komentarz[0]), ostMin: m.min, ostPolowa: m.polowa, ostWyp: m.min, uzyte: [], hasze: [], fakty: [], kontekst,
   };

@@ -1,5 +1,5 @@
 {
- "_opis": "Źródła herbów znalezione ręcznie (tylko publiczne strony). woj → id drużyny (regiowyniki) → url (plik herbu), strona (gdzie opublikowany jako herb klubu), opis. pominFutbolowo: profil z futbolowo.json należy do innego klubu.",
+ "_opis": "Źródła herbów znalezione ręcznie (tylko publiczne strony). woj → id drużyny (regiowyniki) → url (plik herbu), strona (gdzie opublikowany jako herb klubu), opis. pominFutbolowo: profil z futbolowo.json należy do innego klubu. bezAutomatu: herb drużyny nie jest zmieniany przez automat (herby_dobierz.py); zakazaneUrl: fragmenty adresów plików, których nie wolno użyć.",
  "podkarpackie": {
   "1032": {
    "url": "https://bazaherbow.pl/wp-content/uploads/2021/09/KPZarzecze.png",
@@ -401,6 +401,13 @@
    "url": "https://static.regiowyniki.pl/flags/3966.jpg",
    "strona": "https://regiowyniki.pl/",
    "opis": "regiowyniki.pl — herb klubu Start Brzeziny; plik z infoboksu Wikipedii to herb miasta Brzeziny (POL Brzeziny COA.svg), nie klubu"
+  },
+  "1465": {
+   "bezAutomatu": true,
+   "zakazaneUrl": [
+    "477189553293ffe2674bd45985f841f81165d9"
+   ],
+   "opis": "UKS SMS Łódź: herb z tabeli regiowyniki (flags/1465). Wyszukiwarka futbolowo zwraca profil AKS SMS Łódź (Wyższa Szkoła Sportowa, 2015) — inny klub; automat nie może go wstawić."
   }
  },
  "lubelskie": {

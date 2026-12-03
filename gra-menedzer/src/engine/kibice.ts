@@ -39,13 +39,9 @@ export function gdzieStadion(k: Pick<Klub, "adres" | "miasto">): string {
   const nazwa = seg0.replace(/^(ul\.|al\.|aleja|ulica)\s*/i, "").replace(/(\s+\d+[a-zA-Z]?(\/\d+)?)+$/, "").trim();
   const wies = !nazwa || nazwa === k.miasto || /^(pl\.|plac|os\.|osiedle)\b/i.test(nazwa) || (!/^(ul\.|al\.)/i.test(seg0) && !(k.adres ?? "").includes(","));
   if (wies) return wMiejscowosci(k.miasto);
-  const slowa = nazwa.split(" ");
-  const ost = slowa[slowa.length - 1];
-  if (slowa.length === 1 || /^[a-ząćęłńóśźż]/.test(ost) === false) {
-    // przymiotnikowe nazwy ulic: Sportowa → Sportowej, Długa → Długiej, Zakopiańska → Zakopiańskiej; dopełniacze (Mickiewicza, Chopina) bez zmian
-    const m = (w: string) => /(ga|ka)$/.test(w) ? w.slice(0, -1) + "iej" : /(owa|ewa|[^i]na|ła|wa)$/.test(w) ? w.slice(0, -1) + "ej" : w;
-    if (slowa.length === 1) return `przy ${prefiks} ${m(ost)}`;
-  }
+  // jednowyrazowe przymiotnikowe nazwy ulic: Sportowa → Sportowej, Długa → Długiej, Zakopiańska → Zakopiańskiej;
+  // dopełniacze (Mickiewicza, Chopina, Kościuszki) i nazwy wielowyrazowe (Wojska Polskiego) — bez zmian
+  if (!nazwa.includes(" ")) return `przy ${prefiks} ${/(ga|ka)$/.test(nazwa) ? nazwa.slice(0, -1) + "iej" : /(owa|ewa|[^i]na|ła|wa)$/.test(nazwa) ? nazwa.slice(0, -1) + "ej" : nazwa}`;
   return `przy ${prefiks} ${nazwa}`;
 }
 const krotko = (k: Klub) => k.nazwa.split(" ").filter((w) => w.length > 2 && !/^(KS|MKS|GKS|LKS|LZS|TS|SKS|KP|MZKS|ZKS|FC|II|III)$/.test(w))[0] ?? k.nazwa;

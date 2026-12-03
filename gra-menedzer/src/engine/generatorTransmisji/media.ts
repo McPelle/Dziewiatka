@@ -54,8 +54,8 @@ export function mediumMeczu(s: StanGry, domId: string, goscId: string): Medium {
   }
 }
 
-export function ekipaMeczu(s: StanGry, domId: string, goscId: string, ziarno: number): Ekipa {
-  const medium = mediumMeczu(s, domId, goscId);
+export function ekipaMeczu(s: StanGry, domId: string, goscId: string, ziarno: number, wymuszona?: { medium: Medium; stacja: string; format: string }): Ekipa {
+  const medium = wymuszona?.medium ?? mediumMeczu(s, domId, goscId);
   const kd = s.kluby[domId];
   const woj = kd.woj ?? (kd.poziom >= 4 ? zpnSciezki(s.sciezka).woj ?? "" : ""); // ligi centralne bez zapisanego województwa — pasmo ogólne
   const Woj = woj ? woj.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("-") : "Regionalne";
@@ -69,6 +69,7 @@ export function ekipaMeczu(s: StanGry, domId: string, goscId: string, ziarno: nu
     case "tekst": stacja = `profil klubu ${kd.nazwa}`; format = "relacja tekstowa minuta po minucie"; nasz = domId; break;
     default: stacja = `live z telefonu spod barierki (${kd.miasto})`; format = "nagranie kibica"; nasz = domId;
   }
+  if (wymuszona) { stacja = wymuszona.stacja; format = wymuszona.format; nasz = /^stream klubowy/.test(stacja) ? domId : null; } // puchar: stacja rundy
   const rs = losDna(haszDna(`${stacja}:${s.sezon}:s:${ziarno % (medium === "tv" ? 4 : 2)}`));
   const re = losDna(haszDna(`${stacja}:${s.sezon}:e:${(ziarno >>> 3) % (medium === "tv" ? 4 : 2)}`));
   const chS = (["emocjonalny", "rzeczowy", "poeta", "gawedziarz"] as CharakterS[])[Math.floor(rs() * 4)];

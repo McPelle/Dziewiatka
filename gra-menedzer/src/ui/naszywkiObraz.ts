@@ -6,7 +6,8 @@ import { reklamyStroju, type ReklamyStroju } from "../engine/generatorReklamStro
 import type { StanGry } from "../engine/types";
 import { zrodloLogoLigi, zrodloZasobuLigi } from "./LogoLigi";
 import { uriLogo } from "./logoSponsora";
-import type { NaszywkaProjektu, NaszywkiProjektu } from "./three/wzorStroju";
+import type { EdycjaProjektu, NaszywkaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
+import { edycjaMeczu, opaskaKapitana, opaskaZalobna, type EdycjaStroju, type Opaska } from "../engine/generatorBrandinguLig/edycje";
 import { uriZasobu } from "./uriZasobu";
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -54,8 +55,30 @@ export function naszywkiProjektu(nm: NaszywkiMeczu): NaszywkiProjektu {
 
 type StanUI = Pick<StanGry, "ligi" | "kluby" | "sezon" | "mojKlub"> & { sponsorzy?: StanGry["sponsorzy"]; trofeaKlubow?: StanGry["trofeaKlubow"] };
 
-/** Wszystko do stroju klubu w meczu: naszywki (silnik + obrazy) i reklamy (sponsorzy wg regulaminu). */
-export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeNaszywek = {}): { naszywki: NaszywkiMeczu; projekt: NaszywkiProjektu; reklamy: ReklamyStroju } {
+export interface OpcjeStrojuMeczu extends OpcjeNaszywek {
+  /** komplet meczu (barwy do edycji okolicznościowej i liczenia kolorów) */ kit?: { baza: string; dodatek: string; wzor?: string };
+  /** nazwa derbów (engine/derby.ts → jestDerby) */ derby?: string | null;
+  uSiebie?: boolean;
+  /** powód żałoby (np. „pamięć zmarłego kibica”) → czarne opaski całej drużyny */ zaloba?: string | null;
+  /** bez edycji okolicznościowej (podgląd zwykłego kompletu) */ bezEdycji?: boolean;
+}
+export interface StrojMeczu {
+  naszywki: NaszywkiMeczu; projekt: NaszywkiProjektu; reklamy: ReklamyStroju;
+  edycja: EdycjaStroju | null; edycjaProjektu?: EdycjaProjektu;
+  kapitan: Opaska; zaloba: Opaska | null;
+  /** opaski do projektu: zawodnik (kapitan = true → opaska kapitańska) */ opaski: (kapitan: boolean) => OpaskiProjektu | undefined;
+}
+
+/** Wszystko do stroju klubu w meczu: naszywki (silnik + obrazy), reklamy (sponsorzy wg regulaminu), edycja okolicznościowa
+ *  (jubileusz, derby, 11.11, retro, charytatywna, „różowa”) i opaski (kapitan wg rozgrywek, żałoba). */
+export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeStrojuMeczu = {}): StrojMeczu {
   const naszywki = naszywkaMeczu(s, mecz, klubId, o);
-  return { naszywki, projekt: naszywkiProjektu(naszywki), reklamy: reklamyStroju(s, mecz, klubId) };
+  const r = naszywki.rozgrywki;
+  const edycja = o.bezEdycji ? null : edycjaMeczu(s as never, r, klubId, { derby: o.derby, data: o.data, u_siebie: o.uSiebie, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, wzor: o.kit?.wzor });
+  const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined });
+  const zaloba = opaskaZalobna(o.zaloba);
+  return {
+    naszywki, projekt: naszywkiProjektu(naszywki), reklamy: reklamyStroju(s, mecz, klubId), edycja, edycjaProjektu: edycja?.projekt as EdycjaProjektu | undefined, kapitan, zaloba,
+    opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka } : undefined, zaloba: !!zaloba } : undefined),
+  };
 }

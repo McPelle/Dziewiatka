@@ -41,24 +41,26 @@ import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } f
 import { liczba, dec, zl } from "./format";
 import { potwierdz } from "./okna";
 import { krokTransmisji, podpisGlosu, startTransmisji } from "../engine/generatorTransmisji";
+import type { OprawaMeczu } from "../engine/generatorPucharow/oprawa";
 
 type Zakl = "relacja" | "transmisja" | "staty" | "sklady" | "taktyka" | "zmiany";
 const KAMERY: [Kamera, string][] = [["auto", "🎬 Reżyser"], ["tv", "📺 TV"], ["bramka", "🥅 Zza bramki"], ["gora", "🛰 Z góry"], ["blisko", "🔍 Zbliżenie"], ["zawodnik", "👁 Kamera zawodnika"], ["obrot", "🔄 Obrotowa (przeciągnij)"]];
 
 /** Warunki meczu: pora (wieczór pod reflektorami), pogoda wg miesiąca, frekwencja wg renomy. */
-function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean): Ustawienia3D {
+function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean, op?: OprawaMeczu): Ustawienia3D {
   const k = s.kluby[domId];
   const d = dzisiaj(s).data, mies = d.getMonth() + 1;
   const h = (s.sezon * 31 + s.kolejka * 7 + domId.length) % 100;
   const gm = godzinaMeczu(s, domId, s.kolejka, d);
-  const noc = maOswietlenie(k) && gm.wieczor;
+  if (op) gm.godz = op.godz; // puchar: godzina z oprawy rundy (TV wieczorem pod światłami / bez świateł przed zmrokiem)
+  const noc = op ? op.noc : maOswietlenie(k) && gm.wieczor;
   const zima = mies === 12 || mies <= 2, jesien = mies >= 10 && mies <= 11;
   const pr = (domId === s.mojKlub || goscId === s.mojKlub) ? pogodaWDniuMeczu(s, k.miasto, s.kolejka, s.ligi[k.poziom - 1]?.terminarz.length ?? 30) : undefined; // ta sama pogoda co w prognozie i w wyniku
   const zPrognozy: Ustawienia3D["pogoda"] | undefined = pr?.widok3d ?? (pr?.kod ? (pr.kod === "snieg" || pr.kod === "mroz" ? "snieg" : pr.kod === "deszcz" || pr.kod === "sztorm" ? "deszcz" : pr.kod === "mgla" ? "mgla" : "slonce") : undefined);
   const pogoda: Ustawienia3D["pogoda"] = zPrognozy ?? (zima && h % 3 === 0 ? "snieg" : (jesien || mies === 3 || mies === 4) && h % 4 === 1 ? "deszcz" : jesien && h % 9 === 2 ? "mgla" : h % 11 === 3 ? "deszcz" : "slonce");
   const pusto = domId === s.mojKlub && (s.zakazTrybun ?? 0) > 0; // kara ZPN: mecz przy pustych trybunach
   const wielkiPuchar = !!puchar && s.kluby[goscId].poziom < k.poziom; // gość z wyższej ligi w pucharze — komplet
-  const widzowie = pusto ? 0 : wielkiPuchar ? Math.round(k.pojemnosc * 0.97) : Math.round(k.pojemnosc * Math.min(0.95, 0.3 + k.renoma * 0.55));
+  const widzowie = pusto ? 0 : op?.widzowie ? op.widzowie : wielkiPuchar ? Math.round(k.pojemnosc * 0.97) : Math.round(k.pojemnosc * Math.min(0.95, 0.3 + k.renoma * 0.55));
   const lekka = lekkaGrafika();
   // „złota godzina”: ok. 2,5 h przed zachodem słońca w danym miesiącu (Polska, z czasem letnim) — niskie słońce, długie cienie
   const ZACHOD = [15.9, 16.8, 17.7, 19.6, 20.4, 21.0, 20.9, 20.1, 19.0, 17.9, 16.0, 15.5];
@@ -96,14 +98,14 @@ function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
   } catch { /* brak miejsca — mecz i tak trwa */ }
 }
 
-export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number } }; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
+export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number }; oprawa?: OprawaMeczu }; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
   useEffect(() => { wyciszMuzyke(true); return () => wyciszMuzyke(false); }, []); // soundtrack cichnie na czas transmisji
   const [m] = useState<MeczLive>(() => {
     const z = zapisanyMecz(s, para);
     if (z) { for (const [id, k] of Object.entries(z.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; z.m.komentarz.unshift({ min: `${z.m.min}'`, typ: "info", tekst: "▶ Wznowiono zapisany mecz." }); return z.m; }
     const nm = rozpocznijMeczNaZywo(s, para[0], para[1]);
     { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
-      const u = warunki(s, para[0], para[1], !!puchar), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
+      const u = warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
       const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, !!u.derby) : undefined;
       nm.bezp = { ryzyko: ryzykoIncydentow(s, kd0, kg0, u.widzowie, !!u.derby, plan), plan, derby: !!u.derby, widzowie: u.widzowie };
       // oprawy — kilka w meczu (derby, zgody, wielkie mecze), każda inna, nigdy się nie powtarza
@@ -152,11 +154,12 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     if (puchar) {
       nm.puchar = { nazwa: puchar.nazwa, dogrywka: puchar.dogrywka, remis: puchar.remis, bilans: puchar.bilans };
       if (puchar.neutralny) nm.atut = 1;
+      if (puchar.oprawa?.opis.length) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: `${puchar.oprawa.obiekt ? `🏟 ${puchar.oprawa.obiekt}. ` : ""}${puchar.oprawa.opis.filter((x) => !x.startsWith("🏟")).join(" ")}`.trim() }); // oprawa rundy: TV, premia, światła, przeniesienie
       nm.komentarz.unshift({ min: "0'", typ: "info", tekst: `🏆 ${puchar.nazwa}. ${puchar.remis ? "Pierwszy mecz dwumeczu — remis możliwy, rozstrzygnięcie w rewanżu." : puchar.bilans ? `Rewanż — pierwszy mecz ${puchar.bilans.g}:${puchar.bilans.d} dla gości; przy remisie w dwumeczu dogrywka 2×15 min i rzuty karne.` : `Mecz o wszystko — przy remisie ${puchar.dogrywka ? "dogrywka 2×15 min, a potem rzuty karne" : "od razu rzuty karne (regulamin związku)"}.`}${puchar.neutralny ? " Neutralny obiekt — bez atutu własnego boiska." : ""}` });
     }
     return nm;
   });
-  const ust = useMemo(() => warunki(s, para[0], para[1], !!puchar), []);
+  const ust = useMemo(() => warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), []);
   const [wersja, setWersja] = useState(0);
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
@@ -180,7 +183,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, puchar?.nazwa), [wyborStroju]); // studio sędziów: komplet z rozgrywek
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   // transmisja i komentarz (dwa głosy, studio przed/po) — engine/generatorTransmisji
-  useMemo(() => { const pr = s.prognoza && s.prognoza.miasto === kd.miasto ? (s.prognoza.final ?? s.prognoza.p).kod : undefined; startTransmisji(s, m, { pogoda: pr ?? ust.pogoda, widzowie: ust.pusto ? 0 : ust.widzowie, derby: jestDerby(s, m.dom.klubId, m.gosc.klubId), godz: ust.godz, noc: ust.noc, puchar: puchar?.nazwa }); }, []);
+  useMemo(() => { const pr = s.prognoza && s.prognoza.miasto === kd.miasto ? (s.prognoza.final ?? s.prognoza.p).kod : undefined; startTransmisji(s, m, { pogoda: pr ?? ust.pogoda, widzowie: ust.pusto ? 0 : ust.widzowie, derby: jestDerby(s, m.dom.klubId, m.gosc.klubId), godz: ust.godz, noc: ust.noc, puchar: puchar?.nazwa, stacja: puchar?.oprawa?.transmisja && puchar.oprawa.medium ? { medium: puchar.oprawa.medium, stacja: puchar.oprawa.transmisja, format: puchar.oprawa.format ?? "transmisja na żywo" } : undefined }); }, []);
   const moj = m.moja === "dom" ? m.dom : m.gosc;
   const odswiez = () => setWersja((v) => v + 1);
   // B18: wynik, „GOOOL!”, komentarz i lektor dopiero, gdy piłka wpadnie do siatki w 3D (sygnał onGol z Mecz3D)
@@ -294,7 +297,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           <Herb klub={kg} rozmiar={34} />
         </View>
         <View style={[st.wiersz, { justifyContent: "center", gap: 10, paddingVertical: 4, backgroundColor: K.tlo }]}>
-          {m.puchar ? <Text style={{ color: M.akcent, fontSize: 11, fontWeight: "800" }}>🏆 {m.puchar.nazwa}</Text> : <LogoLigi nazwa={s.ligi[kd.poziom - 1]?.nazwa ?? ""} poziom={kd.poziom} rozmiar={18} />}
+          {m.puchar ? <>{/Puchar/.test(m.puchar.nazwa) && <LogoLigi nazwa={m.puchar.nazwa} rozmiar={18} />}<Text style={{ color: M.akcent, fontSize: 11, fontWeight: "800" }}>🏆 {m.puchar.nazwa}</Text>{puchar?.oprawa?.transmisja && <Text style={[st.maly, { fontWeight: "800" }]}>{puchar.oprawa.medium === "stream" ? "💻" : "📺"} {puchar.oprawa.transmisja}</Text>}</> : <LogoLigi nazwa={s.ligi[kd.poziom - 1]?.nazwa ?? ""} poziom={kd.poziom} rozmiar={18} />}
           <Text style={{ color: M.akcent, fontWeight: "900", fontFamily: CZCIONKA }}>{minuta}</Text>
           <Text style={st.maly}>🕒 {ust.godz} · {ust.noc ? "🌙 pod reflektorami" : ust.wieczor ? "🌇 zachód słońca" : ust.pogoda === "slonce" ? "☀️ dzień" : "🌥 dzień"} · {{ slonce: "pogodnie", deszcz: "🌧 deszcz", snieg: "❄️ śnieg (pomarańczowa piłka)", mgla: "🌫 mgła" }[ust.pogoda]} · {ust.pusto ? "🚷 puste trybuny (kara ZPN)" : `${liczba(ust.widzowie)} widzów`}{ust.derby ? (/derb/i.test(jestDerby(s, m.dom.klubId, m.gosc.klubId) ?? "") ? " · ⚔ DERBY" : " · ⚠ mecz podwyższonego ryzyka") : ""}</Text>
         </View>

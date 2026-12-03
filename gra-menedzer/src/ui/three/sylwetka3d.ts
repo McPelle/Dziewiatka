@@ -101,7 +101,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   // (u niskich głowa względnie większa, więc tułów krótszy). Wcześniej dobierano skalę całości i brzuch/głowa przesuwały nogi.
   const k = (H / KORONA_MODELU) * dlNog;
   let tulY = 1;
-  for (let it = 0; it < 4; it++) {
+  for (let it = 0; it < 5; it++) {
     // przekrój poprzeczny: izometryczne skalowanie o k daje BMI = BMI_MODELU·k; reszta masy idzie w szerokość i głębokość
     const w = Math.max(0.8, Math.min(1.42, Math.sqrt(bmi / (BMI_MODELU * k))));
     const wKon = w * (1 - 0.07 * ekto + 0.03 * mezo); // kończyny: szczypiorek smuklejszy niż tułów, mezomorfik umięśniony
@@ -126,13 +126,13 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
       cel["foot_" + s] = [Math.pow(w, 0.3), 1, 1];
     }
     nalozSkale(korzen, cel);
-    // zmierz czubek głowy przy skali 1 i dobierz k tak, by wzrost był co do centymetra
+    // zmierz czubek głowy przy skali 1 i dobierz długość tułowia tak, by wzrost był co do centymetra
     const sk0 = g.scale.clone(); g.scale.set(1, 1, 1); g.updateMatrixWorld(true);
     const kosc = korzen.getObjectByName("head");
     let korona = KORONA_MODELU;
     if (kosc) { kosc.getWorldPosition(_v); g.worldToLocal(_v); korona = _v.y + GLOWA_NAD_KOSCIA * (glowa / k); }
     g.scale.copy(sk0);
-    tulY = Math.max(0.82, Math.min(1.18, tulY * (H / k - BIODRO) / Math.max(0.3, korona - BIODRO)));
+    if (it < 4) tulY = Math.max(0.82, Math.min(1.18, tulY * (H / k - BIODRO) / Math.max(0.3, korona - BIODRO)));
   }
   g.scale.setScalar(k);
   const syl = parametrySylwetki(b, k, skocz);

@@ -2,8 +2,8 @@
 // Źródło i licencja każdego herbu — komentarz przy nazwie klubu; szczegóły: scripts/oryginaly/dane/herby_zrodla.json.
 /** Nazwa drużyny (jak w danych gry) → klucz herbu; rezerwy dziedziczą herb pierwszej drużyny (ui/Herb.tsx). */
 export const HERB_NAZWY_ORYG: Record<string, string> = {
+  "AS Kolbudy": "or-as-kolbudy", // https://static.regiowyniki.pl/flags/1373.jpg — herb z tabeli regiowyniki.pl — jak dotychczas w grze
   "Arka Babice": "5856", // https://futbolowe.abceo.pl/images/kluby/arka-babice.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
-  "AS Kolbudy": "or-as-kolbudy", // https://static.regiowyniki.pl/flags/1373.jpg — herb z tabeli regiowyniki.pl (klasa okręgowa Gdańsk I 2026/27) — jak dotychczas w grze
   "Biebrza Goniądz": "nowy-pod-biebrza-goniadz", // https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Brda Rytel": "pom-brda-rytel", // https://futbolowe.abceo.pl/images/kluby/brda-rytel.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Błękitni Modlnica": "5824", // https://futbolowe.abceo.pl/images/kluby/blekitni-modlnica.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
@@ -19,10 +19,11 @@ export const HERB_NAZWY_ORYG: Record<string, string> = {
   "GLKS Mietków": "or-glks-mietkow", // https://static.futbolowo.pl/assets/300/e/e/491b38c9545b06124f9da47dee924c10da0568.jpg — znak publikowany przez klub na jego stronie (futbolowo.pl) — jak dotychczas w grze; to herb gminy używany przez klub
   "Gryf Kamień Pomorski": "zp-gryf-kamien-pomorski", // https://futbolowe.abceo.pl/images/kluby/gryf-kamien-pomorski.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Gwiazda Ściejowice": "5360", // https://futbolowe.abceo.pl/images/kluby/gwiazda-sciejowice.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
-  "Iskra Szemud": "or-iskra-szemud", // https://static.regiowyniki.pl/flags/8991.jpg — herb z tabeli regiowyniki.pl (klasa B Gdańsk II 2026/27) — jak dotychczas w grze
   "Iskra Janczewo": "nowy-lub-iskra-janczewo", // https://futbolowe.abceo.pl/images/kluby/iskra-janczewo.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Iskra Jaszkowa Dolna": "nowy-dol-iskra-jaszkowa-dolna", // https://futbolowe.abceo.pl/images/kluby/iskra-jaszkowa-dolna.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
+  "Iskra Szemud": "or-iskra-szemud", // https://static.regiowyniki.pl/flags/8991.jpg — herb z tabeli regiowyniki.pl — jak dotychczas w grze
   "Jutrzenka Giebułtów": "5941", // https://futbolowe.abceo.pl/images/kluby/jutrzenka-giebultow.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
+  "KKS Koleczkowo": "pom-ap-koleczkowo", // https://futbolowe.abceo.pl/images/kluby/koleczkowo.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "KR Jodłówka": "7914", // https://futbolowe.abceo.pl/images/kluby/kr-jodlowka.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "KS Chełmek": "5871", // https://futbolowe.abceo.pl/images/kluby/ks-chelmek.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "KS Michałowo": "nowy-pod-ks-michalowo", // https://futbolowe.abceo.pl/images/kluby/ks-michalowo.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
@@ -55,11 +56,13 @@ export const HERB_NAZWY_ORYG: Record<string, string> = {
   "Rozwój Katowice": "nowy-sla-rozwoj-katowice", // https://futbolowe.abceo.pl/images/kluby/rozwoj-katowice.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Ruch Zdzieszowice": "nowy-opo-ruch-zdzieszowice", // https://futbolowe.abceo.pl/images/kluby/ruch-zdzieszowice.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Rudnia Zabłudów": "nowy-pod-rudnia-zabludow", // https://futbolowe.abceo.pl/images/kluby/rudnia-zabludow.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
+  "Siódemka Tychy": "nowy-sla-siodemka-tychy", // https://futbolowe.abceo.pl/images/kluby/siodemka-tychy.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Sokół Olsztyn": "nowy-sla-sokol-olsztyn", // https://futbolowe.abceo.pl/images/kluby/sokol-olsztyn.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Sparta 1951 Szepietowo": "nowy-pod-sparta-1951-szepietowo", // https://futbolowe.abceo.pl/images/kluby/sparta-1951-szepietowo.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Sparta Konarzyny": "zn-sparta-konarzyny", // https://static.futbolowo.pl/assets/300/9/e/66dd7d95a4c5249cd351933de35f2e394e2b93.jpg — herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze
   "Sportowiec Modlniczka": "5825", // https://futbolowe.abceo.pl/images/kluby/sportowiec-modlniczka.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Start Jełowa": "nowy-opo-start-jelowa", // https://futbolowe.abceo.pl/images/kluby/start-jelowa.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
+  "Tarnovia Tarnów": "5881", // https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Victoria Sianów": "zp-victoria-sianow", // https://futbolowe.abceo.pl/images/kluby/victoria-sianow.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Warmia Grajewo": "nowy-pod-warmia-grajewo", // https://futbolowe.abceo.pl/images/kluby/warmia-grajewo.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Warta Słońsk": "nowy-lub-warta-slonsk", // https://futbolowe.abceo.pl/images/kluby/warta-slonsk.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze

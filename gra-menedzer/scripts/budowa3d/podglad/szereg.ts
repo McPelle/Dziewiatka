@@ -75,6 +75,7 @@ export async function start() {
     await new Promise((r) => setTimeout(r, widok === "glowka" ? 11 : 30));
   }
   if (widok === "bieg" || widok === "sprint") postacie.forEach((p, i) => { const dx = x0 + i * odst - p.g.position.x; p.g.position.x += dx; if (p.rig) { p.rig.pozPop?.x !== undefined && (p.rig.pozPop.x += dx); } }); // z powrotem w szereg (faza zostaje)
+  if (widok === "bieg" || widok === "sprint") renderer.render(scena, cam);
   const ms = performance.now() - t0;
   // koszt nałożenia sylwetki (raz przy tworzeniu postaci): 100× na istniejącej postaci
   let msSyl = 0; { const p = postacie[0], s0 = p.g.userData.sylwetka as Sylwetka; if (p.rig) { const t1 = performance.now(); for (let i = 0; i < 100; i++) nalozSylwetke(p.g, p.rig.korzen, s0.budowa, { barki: 1, nogi: 1, rece: 1 }); msSyl = (performance.now() - t1) / 100; } }

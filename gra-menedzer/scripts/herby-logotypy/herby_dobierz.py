@@ -194,6 +194,10 @@ def main():
             if (r.get(fid) or {}).get("url"):
                 e = r[fid]
                 kand.append((e["url"], {"zrodloTyp": "reczne", "strona": e.get("strona"), "opis": e.get("opis"), "obrobka": e.get("obrobka")}))
+            if (r.get(fid) or {}).get("bezAutomatu"):
+                # ręczna blokada: automat (wyszukiwarka futbolowo, bazaherbow, profil futbolowo) nie zmienia herbu tej drużyny —
+                # np. trafienie po nazwie należy do innego klubu (UKS SMS Łódź ≠ AKS SMS Łódź)
+                continue
             if not (r.get(fid) or {}).get("url"):
                 tk = tokeny(x["nazwa"])
                 bh = [b for b in bh_indeks if len(tk) >= 2 and tokeny(b["nazwa"]) == tk]
@@ -204,6 +208,8 @@ def main():
                         kand.append((u.replace("/assets/500/", f"/assets/{roz}/"), {"zrodloTyp": "futbolowo-szukaj", "strona": strona, "opis": f"futbolowo.pl: klub „{nz}”"}))
             for u in ([] if (r.get(fid) or {}).get("pominFutbolowo") else (fw.get(fid) or {}).get("herb", [])):
                 kand.append((u, {"zrodloTyp": "futbolowo", "strona": (fw.get(fid) or {}).get("url")}))
+            zakaz = (r.get(fid) or {}).get("zakazaneUrl") or []
+            kand = [(u, m) for u, m in kand if not any(z in u for z in zakaz)]
             if ulepsz:  # zamiana ma sens tylko na plik większy niż 100 px
                 kand = [(u, m) for u, m in kand if not re.search(r"/assets/(45|70|130)/", u)]
             for u, meta in kand:
