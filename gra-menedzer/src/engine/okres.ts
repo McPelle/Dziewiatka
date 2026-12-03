@@ -13,6 +13,8 @@ import { okresyDlaPoziomu } from "./kalendarz";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { mozeTesty, obserwujTestowanych, odswiezRynekTestow, wezNaTesty } from "./testy";
 import type { StanGry, Zawodnik } from "./types";
+import { wazeniePoUrlopie } from "./budowaGra";
+import { um } from "./umiejetnosci";
 import { opisAkt, planNa, wykonajAktywnosc } from "./planDnia";
 import { rozwinAtrybuty } from "./atrybuty";
 import { generatorTreninguAktywny, opisDniaPrzygotowan } from "./generatorTreningu/rozliczenie";
@@ -191,7 +193,7 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
     const ob = o.oboz && o.dzien >= o.oboz.od && o.dzien < o.oboz.od + o.oboz.dni ? OBOZY_PRZYG.find((x) => x.id === o.oboz!.id) : undefined;
     const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik);
     const wpisy: string[] = [];
-    if (o.dzien === o.dniUrlopu) { wpisy.push("Powrót z urlopu — testy wydolnościowe, pierwsze zajęcia."); for (const z of kadra) z.kondycja = Math.min(z.kondycja, 72); }
+    if (o.dzien === o.dniUrlopu) { wpisy.push("Powrót z urlopu — testy wydolnościowe, pierwsze zajęcia."); for (const z of kadra) z.kondycja = Math.min(z.kondycja, 72); wpisy.push(...wazeniePoUrlopie(s, (z) => um(z, "wytrz"))); } // ważenie, VO₂max, regulamin wewnętrzny (engine/budowaGra.ts)
     if (testySzczebel(s) && o.dzien === o.dniUrlopu) {
       odswiezRynekTestow(s);
       const n = (s.testRynek ?? []).length;

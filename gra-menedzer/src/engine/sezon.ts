@@ -53,6 +53,7 @@ import { dojrzewanieTalentow, zakonczMisjeJesliCzas, skautingNowySezon } from ".
 import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIntensywnosci } from "./trening";
 import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
 import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from "./generatorTalentow";
+import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJuniorow";
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
@@ -2791,6 +2792,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (koniec.size) { s.wolni = s.wolni.filter((x) => !koniec.has(x)); if (s.testRynek) s.testRynek = s.testRynek.filter((x) => !koniec.has(x)); for (const id of koniec) delete s.zawodnicy[id]; } }
   juniorzyNowySezon(s);   // juniorzy U-21 starzeją się; absolwenci awansują albo odchodzą
   rocznyPrzegladTalentow(s); // generatorTalentow: przekwalifikowania, kadra wojewódzka, skoki wzrostowe, roczniki akademii
+  rocznyRozwojCiala(s); // engine/budowaGra: juniorzy rosną (krzywa z DNA + skok wzrostowy), waga meczowa idzie za wiekiem
   for (const k of Object.values(s.kluby)) k.seria = 0; // nowy sezon — passa od zera
   s.mlodziezoweWystepy = 0; // licznik młodzieżowca od nowa
   s.miesiacSnapshot = {};    // Zawodnik Miesiąca liczony od nowa

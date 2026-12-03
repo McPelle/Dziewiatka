@@ -11,6 +11,7 @@ import { zapewnijPamiecRozmow } from "../engine/generatorRozmow/pamiec";
 import { uregulujKarieryFikcyjne, zapewnijBiografie } from "../engine/generatorKarier";
 import { zapewnijTalenty } from "../engine/generatorTalentow";
 import { zapewnijUmiejetnosci } from "../engine/umiejetnosci";
+import { zapewnijBudowe } from "../engine/budowaGra";
 import { migrujTaktyke } from "../engine/taktyka";
 import { zasiejRejestr } from "../engine/rejestrTransferow";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -212,6 +213,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
   krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
   krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
+  krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
   krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
   krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)
   krok("kariery regionalne", () => { uregulujKarieryFikcyjne(s); }); // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu

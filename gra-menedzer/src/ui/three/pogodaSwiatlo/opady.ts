@@ -86,8 +86,8 @@ void main() {
   vec4 mv = viewMatrix * vec4(p, 1.0);
   float d = -mv.z;
   vec3 q = abs((p - uSrodek) / (uRozmiar * 0.5));
-  vA = smoothstep(0.8, 3.0, d) * (1.0 - smoothstep(0.75, 1.0, max(q.x, max(q.y, q.z)))) * step(aLos, uGest);
-  gl_PointSize = clamp((0.035 + aLos * 0.035) * uSkala / max(d, 0.1), 1.0, 24.0);
+  vA = smoothstep(2.0, 6.0, d) * (1.0 - smoothstep(0.75, 1.0, max(q.x, max(q.y, q.z)))) * step(aLos, uGest);
+  gl_PointSize = clamp((0.02 + aLos * 0.025) * uSkala / max(d, 0.1), 1.0, 7.0); // płatek 2–4,5 cm; z bliska nie „kule”
   gl_Position = projectionMatrix * mv;
 }`,
     fragmentShader: /* glsl */ `uniform vec3 uKolor; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.35, 1.0, d)) * vA * 0.9; if (a < 0.01) discard; gl_FragColor = vec4(uKolor, a); }`,

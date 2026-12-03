@@ -69,6 +69,7 @@ export function wiekNaStartSezonu(dataUr: string, sezon: number): number {
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone } from "./losuj";
 import { generujAtrybuty, overall, rozwinAtrybuty } from "./atrybuty";
 import { zapewnijUmiejetnosci } from "./umiejetnosci";
+import { zapewnijBudowe } from "./budowaGra";
 import { KAT_POZ, POZ_WAGI } from "../data/pozycje";
 import { losujNarodowosc, NARODOWOSCI } from "../data/narodowosci";
 import type { Cecha, Klub, KontraktTyp, Liga, Pozycja, PozycjaSzczegolowa, StanGry, WpisKariery, Zawodnik } from "./types";
@@ -751,8 +752,9 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
   odswiezRynekSztabu(s); // rynek wolnych specjalistów sztabu (bez klubu) na start
   generujPuleSedziow(s); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); // prawdziwe transfery z letniego okna sezonu startowego
-  zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu, cech i DNA
   zapewnijDna(s); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
+  zapewnijBudowe(s); // wzrost i waga każdej osoby (prawdziwe dane → DNA) — PRZED umiejętnościami (główki, siła, zwinność)
+  zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA
   return s;
 }
 

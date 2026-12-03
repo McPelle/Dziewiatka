@@ -292,6 +292,7 @@ for k in kluby:
 # z terminarzy — klub należy do grupy klasy okręgowej swojej ścieżki (B → A → okręgowa wg regulaminu ZPN); gdy okręgówka
 # jest jedna — do grupy klasy A. Okręgówka z podokręgiem w nazwie („Klasa okręgowa — łódzka (Łódź)”) daje podokręg.
 TYP_STREFY = {}
+WOJ_PODSC = set()  # województwa z podokręgami z nazw ścieżek
 def strefa_grupy(nazwa, poziom):
     m = re.search(r"\(([^)]*)\)", nazwa)
     if m and not re.match(r"^(gr\.|grupa)", m.group(1).strip(), re.I):
@@ -305,6 +306,7 @@ for woj in sorted({k["woj"] for k in kluby if k.get("woj")}):
     # gdy nazwy lig ich nie niosą (grupy numerowane) — pierwszeństwo przed strefami terytorialnymi grup
     ps = [k for k in kluby if k.get("woj") == woj and k.get("podSc") and k["poz"] >= 6]
     if len({k["podSc"] for k in ps}) >= 2:
+        WOJ_PODSC.add(woj)
         for k in ps:
             pod_kand[woj].add(k["podSc"])
             o = obiekty.get(k["nazwa"])
@@ -353,6 +355,9 @@ for woj in sorted({w for w, _, _ in pkt_kluby}):
         tot = g.boundary.length
         if sas and sas.most_common(1)[0][1] / tot > 0.8:
             p = sas.most_common(1)[0][0]; przyp[p].append((pn, g)); PRZYPISANIE[f"{woj}|{pn}"] = f"{p} (otoczony)"
+        elif woj in WOJ_PODSC and c:
+            # podokręgi ZPN pokrywają całe województwo (bez dziur): powiat graniczny — większość klubów
+            p = Counter(c).most_common(1)[0][0]; przyp[p].append((pn, g)); PRZYPISANIE[f"{woj}|{pn}"] = f"{p} (większość {c})"
         else: PRZYPISANIE[f"{woj}|{pn}"] = f"— nierozstrzygnięty {c}"
     polig = []
     for p, lst in sorted(przyp.items()):

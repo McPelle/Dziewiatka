@@ -63,6 +63,7 @@ async function przebieg(b, sc, wariant) {
     await p.reload({ timeout: 180000 });
     await p.getByText("Nowa kariera").first().waitFor({ state: "visible", timeout: 120000 });
     await czekaj(2500);
+    if (wariant === "po") { await czekaj(6000); const f = path.join(kat, "po_00_menu.png"); try { await p.screenshot({ path: f, timeout: 90000 }); st.zrzuty.menu = path.relative(WY, f); } catch { /* */ } }
     const klikDo = async (t, oczek, opc = {}) => { for (let i = 0; i < 4; i++) { await klik(t, opc); try { await p.getByText(oczek, { exact: !oczek.startsWith("PKO") && !oczek.startsWith("Betclic") }).first().waitFor({ state: "visible", timeout: 20000 }); return true; } catch { /* */ } } return false; };
     await klikDo("Szybki mecz", sc.woj ?? sc.liga);
     if (sc.woj) await klikDo(sc.woj, sc.liga, { dokladnie: true });
