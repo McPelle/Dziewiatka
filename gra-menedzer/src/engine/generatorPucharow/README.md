@@ -37,6 +37,9 @@ Pozostałe: `sezonPucharow(s, sezon)` (cały sezon kraju z nakładką kariery), 
 | `centralny.ts` | STS PP: skład 70 drużyn, schemat rundy wstępnej, koszyki I rundy, 5 klubów UEFA od 1/16, finał PGE Narodowy, transmisje | statyczne |
 | `kraj.ts` | sezon kraju, nakładka kariery, Superpuchar, zapis zwycięzców (`s.pucharyKraju`), API | statyczne |
 | `silnik.ts` | most z `engine/puchar.ts`: runda wejścia, kluby-goście (z DNA), losowanie wg regulaminu, zwycięzcy podokręgów, harmonogram rund | statyczne |
+| `kadry.ts` | kadry wszystkich drużyn w pucharach (klub świata gry → jego zawodnicy; prawdziwy roster `ROSTERY_PELNE`; inaczej 18 osób z DNA, regionalne nazwiska, rotacja ¼ kadry na sezon), strzelcy meczów (minuty, karne, samobóje), król strzelców | statyczne (liczone na żądanie) |
+| `oprawa.ts` | oprawa meczu: godzina (TV wieczorem pod światłami / bez świateł przed zmrokiem), przeniesienie na większy obiekt z licencją (pkt 13.5–13.6), nadkomplet; `oprawaMeczuGracza` → MeczNaZywo/transmisja/3D | statyczne |
+| `smaczki.ts` | Kopciuszek, niespodzianki, pogromcy faworytów, rekordy frekwencji (`s.pucharyRekordy`), premie rund, pary losowania na żywo | statyczne |
 | `dzien.ts` | krok dzienny (`engine/dzien.ts`): wiadomości (rundy, niespodzianki, finały), zapis zdobywców | statyczne |
 | `archiwum.ts` | finały PP od 1926, Superpuchar od 1983 (encyklopedia), zdobywcy PP ZPN 2021–2025 (archiwum 90minut) + sezony z gry | **tylko `import()`** |
 | `index.ts` | lekkie API (bez archiwum) | — |
@@ -95,7 +98,10 @@ Finały PP ZPN przesunięte na środę; finały w terminach finałów 2025/26 da
 - **STS Superpuchar Polski**: 16.07.2026 Lech Poznań 3:1 Górnik Zabrze (prawdziwy wynik); kolejne — mecz rozgrywa silnik gry
   (`sezon.ts`: mistrz vs zdobywca PP, przy dublecie finalista, remis → od razu karne, stadion mistrza; bez premii PZPN — patera).
 - **Superpuchar Dolnego Śląska**: 25.07.2026 Barycz Sułów (mistrz IV ligi) — zdobywca DPP; kolejne — symulacja (koniec lipca).
-- Inne ZPN: regionalnego Superpucharu nie znaleziono (`scripts/audyt-wojewodztw/sprawdzone.ts`) — gra go nie wymyśla.
+- Inne ZPN: regionalnego Superpucharu nie znaleziono — ponowny przegląd 03.12.2026 dla 15 ZPN (`zrodla.ts` →
+  `SUPERPUCHARY_SPRAWDZONE`: wyszukiwarki stron związków, wyszukiwarka internetowa, `scripts/audyt-wojewodztw/sprawdzone.ts`).
+  Fałszywe tropy: „Dwa superpuchary…” na slzpn.pl to futsal; „Superpuchar Podlaskiej Ligi Piłkarskiej” — liga amatorska, nie ZPN.
+  malopolskizpn.pl (Cloudflare) i lodzkizpn.pl (pusta odpowiedź) — sprawdzone pośrednio. Gra go nie wymyśla.
 
 ## Integracja z grą
 
@@ -106,6 +112,18 @@ Finały PP ZPN przesunięte na środę; finały w terminach finałów 2025/26 da
   „I runda STS Pucharu Polski” (dawniej 1/32), statystyki pucharowe zawodników (`p.statystyki`: mecze, gole, kartki).
 - `engine/dzien.ts`: `pucharyKrajuDzien(s, data)` — raz dziennie (tanio; ciężko tylko w dniu rozstrzygnięcia).
 - `ui/PucharEkran.tsx`: przycisk „Puchary w całej Polsce” → leniwy `ui/PucharyKraju.tsx`.
+- Mecz gracza na żywo: `meczPucharuGracza(s).oprawa` (generator włączony) → `MeczNaZywo`: godzina i światła (`warunki`),
+  frekwencja (komplet / przeniesiony obiekt), komentarz startowy (stacja, premia za rundę, oświetlenie, stadion), logo PP i stacja
+  w nagłówku, `startTransmisji(..., { stacja })` → `generatorTransmisji/media.ts ekipaMeczu` (wymuszona stacja rundy: STS PP
+  wstępna — stream klubowy; I runda / 1/16 — „Kanał Stadion” albo „Związkowa platforma wideo”; od 1/8 — TV; finał ZPN — pasmo
+  regionalne). `m.puchar.transmisja/obiekt` idą z `MeczLive` do Mecz3D bez zmian w `ui/three`. Naszywki (`generatorNaszywek`
+  → `rozgrywkiMeczu`: pucharPolski / pucharZPN / ćwierćfinał+) i komplet sędziów (`zKompletemSedziow`, puchar „polski”/„woj”)
+  rozpoznają rundę po nazwie „STS Puchar Polski — <runda>”.
+- Smaczki w wiadomościach (`dzien.ts`): strzelcy finału i niespodzianki, król strzelców edycji, seria niespodzianek (≥ 3),
+  Kopciuszek rundy, pogromcy faworytów, rekordy frekwencji gospodarzy z III ligi i niżej, przeniesione mecze, mecze w dzień.
+- UI (`PucharyKraju`): mecz po dotknięciu → strzelcy; godzina/💡/komplet; premia PZPN przy rundzie; Kopciuszek i niespodzianki;
+  pogromcy; król strzelców; 🎱 losowanie na żywo następnej rundy (pary odsłaniane co 0,65 s; para klubu gracza z silnika
+  `p.najblizszy`, inaczej „rywal z koszyka w tygodniu meczu”); archiwum: rekordy frekwencji.
 - Stare zapisy: brak `s.pucharyKraju` / `pucharyKursor` — liczone od nowa (bez zalewu zaległych wiadomości).
 
 ## Tester
@@ -119,11 +137,16 @@ npx tsx scripts/puchary/tester.ts --pokaz     # wypisz drabinki i wiadomości
 Sprawdza: 16/16 PP ZPN ze zdobywcą (finał maj–czerwiec, środy, bez okien FIFA, każda drużyna raz w rundzie), 16 zdobywców
 → I runda STS PP kolejnego sezonu (zawsze u siebie), rundy 11/27/16/8/4/2/1 i 70 drużyn, okna wt–czw z terminarza PZPN,
 finał 2 maja na PGE Narodowym, brak kolizji z dniami kolejek Ekstraklasy/1./2. ligi, Superpuchar, determinizm, API
-`zdobywcaPP`/`finalistaPP`, źródła z URL; w karierze — zapis 16 zdobywców i zdobywcy STS PP, wiadomości.
+`zdobywcaPP`/`finalistaPP`, źródła z URL; strzelcy = gole w każdym meczu (minuty w czasie gry), kadry z DNA, oprawa (godzina
+każdego meczu, światła tylko u gospodarzy z oświetleniem, przeniesienia bez dubli obiektu), premie rund, Kopciuszek ≥ III liga,
+pary losowania, przegląd Superpucharów 16/16 ZPN, godziny (listopad bez świateł, TV pod światłami, finał 16:00); w karierze —
+zapis 16 zdobywców i zdobywcy STS PP, wiadomości, oprawa meczów gracza (`meczPucharuGracza().oprawa`).
 
 ## Ograniczenia
 
 - MZPN: regulamin 2026/27 nieodnaleziony (model wg 2024/25 + komunikatów); WMZPN: tylko komunikat (bez pełnego PDF).
-- Kluby innych województw nie mają kadr — ich mecze są symulowane z siły klasy (bez strzelców); goście w STS PP dostają kadrę.
+- Kluby spoza świata gry mają kadry generowane (`kadry.ts`) — strzelcy są dopisywani do wyniku symulacji (wynik z siły klasy,
+  nie z kadry); zawodnicy tych kadr nie istnieją w `s.zawodnicy` (nie mają karier, transferów).
 - Przydział rund pucharu do tygodni gracza zależy od kalendarza jego ligi (zimowa przerwa niższych lig → runda w najbliższym tygodniu).
-- Transmisja meczu gracza w 3D — bez zmian w `ui/three` (zakaz edycji); stacja jest w danych meczu generatora.
+- Oprawa w 3D: noc/widzowie/godzina z `ust` i `m.puchar` — grafika TV stacji (belka) w 3D niezmieniona (`ui/three` bez edycji).
+- Losowanie na żywo pokazuje pary bazowej symulacji; parę klubu gracza silnik losuje w tygodniu meczu (regulamin: jeden koszyk).

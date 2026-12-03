@@ -32,6 +32,9 @@ Po dopisaniu herbów pliki gry odświeża pipeline województw: `python3 scripts
 Wpis ręczny z `"zastap": true` podmienia istniejący herb (np. kafelek z niewyciętym tłem, zdjęcie stadionu z infoboksu
 Wikipedii, herb gminy zamiast herbu klubu); `"obrobka": "grabcut"` (+ opcjonalnie `"ramka"` w ułamkach) — tło niebiałe
 i niejednolite usuwane OpenCV GrabCut (`scripts/oryginaly/wytnij_tlo.py`); każdy taki wynik obejrzany na arkuszu.
+`"bezAutomatu": true` — automat (wyszukiwarka futbolowo, bazaherbow, profil futbolowo, także `--ulepsz`) nie rusza
+herbu tej drużyny (np. UKS SMS Łódź: trafienie po nazwie to herb AKS SMS); `"zakazaneUrl": [fragmenty]` — kandydaci
+o adresie zawierającym fragment są pomijani.
 
 `--ulepsz`: herb z tabeli regiowyniki.pl (100 px) zamieniany na plik z futbolowo.pl tylko, gdy to ten sam znak:
 `podobienstwo.py` (korelacja obrazów po wyrównaniu kadru, te same proporcje ±8%) ≥ 0,6 — kalibracja: ten sam herb
