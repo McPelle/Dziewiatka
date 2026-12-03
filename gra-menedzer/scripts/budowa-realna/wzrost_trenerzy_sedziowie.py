@@ -83,7 +83,7 @@ def trenerzy_z_gry() -> list[dict]:
         if "// ===" in linia:
             aktywna = ("EKSTRAKLASA" in linia or "I LIGA" in linia or "II LIGA" in linia or "uzupełnienia E–II" in linia) and "III LIGA" not in linia and "IV liga" not in linia
             continue
-        if linia.startswith("};"):
+        if linia.startswith("};") and wynik:
             break
         m = re.match(r'\s*"([^"]+)": \{ ?imie: +"([^"]+)", nazwisko: +"([^"]+)"', linia)
         if aktywna and m:
@@ -334,12 +334,14 @@ def sedziowie() -> tuple[dict, list]:
         # 90minut (sędziowie polscy): data urodzenia do weryfikacji — profil arbitra wskazany po mieście/okręgu.
         dob90 = None
         if s["kraj"] == "Polska":
-            traf = [sc for sc, n in m90_szukaj(nazwa, "arbiter") if sc.startswith("/sedzia") and norm(re.sub(r"\s*\(.*", "", n)) == norm(nazwa)
-                    and (not s.get("miasto") or norm(s["miasto"]) in norm(n) or len([1 for _, n2 in []]) == 0)]
+            traf = [(sc, n) for sc, n in m90_szukaj(nazwa, "arbiter") if sc.startswith("/sedzia") and norm(re.sub(r"\s*\(.*", "", n)) == norm(nazwa)]
+            if len(traf) > 1 and s.get("miasto"):
+                traf = [(sc, n) for sc, n in traf if norm(s["miasto"]) in norm(n)]
+            traf = [sc for sc, _ in traf]
             if len(traf) == 1:
                 p = m90_profil(traf[0]); dob90 = p.get("dob"); log["m90"] = {"url": p["url"], "dob": dob90}
         slowa = [norm(s["kraj"])[:5], "pzpn", "polsk", "fifa", "uefa"] if s["kraj"] == "Polska" else ["fifa", "uefa"]
-        wiki = wiki_osoba(nazwa, "sedzia", slowa) if s["kraj"] == "Polska" or True else []
+        wiki = wiki_osoba(nazwa, "sedzia", slowa)
         wdl = wd.get(nazwa, [])
         for x in wiki + wdl:
             log["kandydaci"].append({"zrodlo": x["url"], "dob": x["dob"], "w": x["w"], "k": x["k"]})
