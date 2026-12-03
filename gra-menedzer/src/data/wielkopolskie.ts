@@ -185,7 +185,7 @@ export const WLKP_OKR_5: KlubDane[] = [
   k("KS Rogaszyce", "Rogaszyce", "KR", "Boisko piłkarskie", "Rogaszyce 68"),
   k("Ostrovia 1909 II Ostrów Wielkopolski", "Ostrów Wielkopolski", "OOW2", "Stadion „Za parowozownią”", "Kilińskiego 11, Ostrów Wielkopolski", "6981"),
   k("Piast Czekanów", "Czekanów", "PC", "Boisko LKS Piast", "Strażacka 1, Czekanów", "1483"),
-  k("Masovia Kraszewice", "Kraszewice", "MK", "Stadion LZS Masovia Kraszewice", "bn, Kraszewice"),
+  k("Masovia Kraszewice", "Kraszewice", "MK", "Stadion LZS Masovia Kraszewice", "bn, Kraszewice", "3798"),
   k("Pelikan Grabów", "Grabów", "PG", "Boisko LZS Pelikan", "Przemysłowa 2, Grabów", "3797"),
   k("Huragan Szczury", "Szczury", "HS", "Boisko KS Huragan", "Szczury 38", "3941"),
 ];
@@ -218,9 +218,9 @@ export const WLKP_A_1: KlubDane[] = [
   k("Błękitni Kuźnica Czarnkowska", "Czarnków", "BKC", "Boisko Błękitni Kuźnica Czarnkowska", "Sportowa, Czarnków", "3872"),
   k("Zryw Sypniewo", "Sypniewo", "ZS", "Boisko GLKS Zryw", "Ogrodowa 9, Sypniewo", "3712"),
   k("Sparta II Złotów", "Złotów", "SZ", "Stadion Miejski", "Wioślarska 5, Złotów", "9163"),
-  k("Stella Białośliwie", "Białośliwie", "SB", "Stadion Piłkarski w Białośliwiu im. prof. Lecha Wałęsy", "Pojemność, Białośliwie", "3721"),
+  k("Stella Białośliwie", "Białośliwie", "SB", "Stadion Piłkarski w Białośliwiu im. prof. Lecha Wałęsy", "Białośliwie", "3721"),
   k("Błyskawica Nieżychowo", "Nieżychowo", "BN", "Nieżychowo stadion", "Nieżychowo 75", "3723"),
-  k("KS Leżenica", "Leżenica", "KL", "Boisko Leżenica", "Pojemność, Leżenica", "3735"),
+  k("KS Leżenica", "Leżenica", "KL", "Boisko Leżenica", "Leżenica", "3735"),
   k("Łobzonka Wyrzysk", "Wyrzysk", "ŁW", "Stadion Miejski im. Leszka Paplińskiego", "Parkowa 11, Wyrzysk", "3716"),
   k("Zjednoczeni Kaczory", "Kaczory", "ZK", "Stadion w Kaczorach", "Pilska 4, Kaczory", "3717"),
   k("Iskra Bądecz", "Bądecz", "IB", "Stadion Iskra Bądecz", "Bądecz 19", "3725"),
@@ -239,7 +239,7 @@ export const WLKP_A_2: KlubDane[] = [
   k("Nałęcz Ostroróg", "Ostroróg", "NO", "Stadion Nałęcz Ostroróg", "Pniewska 58, Ostroróg", "3839"),
   k("Iskra Wyszyny", "Wyszyny", "IW", "Boisko Wyszyny", "Czarnkowska 10, Wyszyny", "3739"),
   k("Gryf Zofiowo", "Zofiowo", "GZ", "Boisko Gryfu Zofiowo", "Zofiowo 53", "3736"),
-  k("KS Rogoźno", "Rogoźno", "KR", "Stadion Miejski im. Bernarda Nowaka w Rogoźnie", "Wielka Poznańska 128, Rogoźno"),
+  k("KS Rogoźno", "Rogoźno", "KR", "Stadion Miejski im. Bernarda Nowaka w Rogoźnie", "Wielka Poznańska 128, Rogoźno", "9166"),
   k("Radwan Lubasz", "Wieleń", "RL", "Boisko sportowe", "Czarnkowska 1, Wieleń", "3729"),
   k("Orzeł Pęckowo", "Pęckowo", "OP", "Boisko", "Wybudowanie 1, Pęckowo", "3636"),
   k("Orzeł Słopanowo", "Słopanowo", "OS", "Stadion KS Orzeł Słopanowo", "Słopanowo 36A", "3853"),
@@ -252,7 +252,7 @@ export const WLKP_A_3: KlubDane[] = [
   k("Rokita Rokietnica", "Rokietnica", "RR", "Centrum Sportowe Rokietnica", "Szamotulska, Rokietnica", "3692"),
   k("Sokół Pniewy", "Pniewy", "SP", "Stadion Miejski", "Konińska 9, Pniewy", "3579"),
   k("Orły Komorniki", "Komorniki", "OK", "Stadion GOSiR", "Poznańska 2, Szreniawa", "8770"),
-  k("Old Boys Sady/Pluton Przeźmierowo", "Przeźmierowo", "OBSP", "Boisko Sady", "Poprzeczna 3, Sady"),
+  k("Old Boys Sady/Pluton Przeźmierowo", "Przeźmierowo", "OBSP", "Boisko Sady", "Poprzeczna 3, Sady", "8769"),
   k("Lotnik-1997 Poznań", "Poznań", "LP2", "Boisko OSIR", "Gluszyna 232", "3862"),
   k("KS Kąsinowo", "Kąsinowo", "KK", "Boisko KS Kąsinowo", "Kąsinowo", "3848"),
   k("Huragan Podrzewie", "Podrzewie", "HP", "Boisko Sportowe w Podrzewiu", "Sportowa, Podrzewie"),
@@ -285,7 +285,7 @@ export const WLKP_A_4: KlubDane[] = [
 export const WLKP_A_5: KlubDane[] = [
   k("Grom Wolsztyn", "Wolsztyn", "GW", "Stadion MOSiR", "Bohaterów Bielnika 30, Wolsztyn", "3589"),
   k("Wicher Strzyżewo", "Strzyżewo", "WS", "ATE Wicher Strzyżewo", "Strzyżewo 46A", "3673"),
-  k("Huragan Michorzewo", "Michorzewo", "HM", "Stadion LZS Huragan Michorzewo", "Szkolna 2, Michorzewo"),
+  k("Huragan Michorzewo", "Michorzewo", "HM", "Stadion LZS Huragan Michorzewo", "Szkolna 2, Michorzewo", "3833"),
   k("Znicz Obra", "Obra", "ZO", "Stadion LKS Znicz Obra", "Wolsztyńska 13A, Obra", "3745"),
   k("Gwiazda Siedlec", "Siedlec", "GS", "Stadion LZS Gwiazda Siedlec", "Leśna 20, Siedlec", "3753"),
   k("OSiR Lwówek", "Lwówek", "OL", "Stadion Miejski we Lwówku", "Parkowa 2, Lwówek", "8768"),
@@ -295,7 +295,7 @@ export const WLKP_A_5: KlubDane[] = [
   k("Huragan Łomnica", "Łomnica", "HŁ", "Stadion LZS Huragan Łomnica", "Wrzosowa 4, Łomnica", "3674"),
   k("Ogrol Sielinko", "Sielinko", "OS", "Stadion Ogrol Sielinko", "Klonowa 6, Sielinko", "3823"),
   k("Błyskawica Jaromierz", "Jaromierz", "BJ", "Boisko Jaromierz Błyskawica", "Jaromierz 1", "3888"),
-  k("Sokół-Orkan Chobienice", "Chobienice", "SOC", "Stadion w Chobienicach", "Pojemność, Chobienice", "3892"),
+  k("Sokół-Orkan Chobienice", "Chobienice", "SOC", "Stadion w Chobienicach", "Chobienice", "3892"),
   k("Błędno Nądnia", "Nądnia", "BN", "Teren Boiska Sportowego LZS \"Błędno\" Nądnia", "Boiskowa 1, Nądnia", "3826"),
 ];
 
@@ -323,7 +323,7 @@ export const WLKP_A_7: KlubDane[] = [
   k("Orlik Miłosław", "Miłosław", "OM", "Stadion Miejski", "Bugaj 7, Miłosław", "3786"),
   k("Kasztelania Brudzew", "Brudzew", "KB", "Stadion Piłkarski Klubu Kasztelania Brudzew", "Piaski, Brudzew", "3654"),
   k("Polonia II Golina", "Golina", "PG", "Stadion Miejski", "Kusocińskiego, Golina", "9135"),
-  k("Piast Grodziec", "Grodziec", "PG2", "Boisko GKS Piast Grodziec", "Pojemność, Grodziec", "6817"),
+  k("Piast Grodziec", "Grodziec", "PG2", "Boisko GKS Piast Grodziec", "Grodziec", "6817"),
   k("Błękitni Helenów", "Helenów", "BH", "Stadion Błękitni Helenów", "Helenów Drugi 28", "8478"),
   k("Górnik Kłodawa", "Kłodawa", "GK", "Stadion Miejski im. Zbigniewa Niewiarowskiego", "Sportowa 2, Kłodawa", "3668"),
   k("Baszta Przedecz", "Przedecz", "BP", "Boisko Baszty Przedecz", "Zamkowa 5, Przedecz", "3770"),
@@ -350,7 +350,7 @@ export const WLKP_A_8: KlubDane[] = [
   k("Dąbroczanka II Pępowo", "Pępowo", "DP", "Stadion LKS Dąbroczanka", "Sportowa 1, Pępowo", "7206"),
   k("GKS Żerków", "Żerków", "GŻ", "Stadion Miejski", "Adama Mickiewicza, Żerków", "3810"),
   k("Sokoły Droszew", "Droszew", "SD", "Boisko w Droszewie", "Droszew 9", "3918"),
-  k("Błękitni Chruszczyny", "Chruszczyny", "BC", "Boisko piłkarskie", "Chruszczyny 46"),
+  k("Błękitni Chruszczyny", "Chruszczyny", "BC", "Boisko piłkarskie", "Chruszczyny 46", "6475"),
 ];
 
 // Klasa A — wielkopolska (gr. IX) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/
@@ -359,7 +359,7 @@ export const WLKP_A_9: KlubDane[] = [
   k("Dąb Dębnica", "Dębnica", "DD", "Boisko Piłkarskie Dąb Dębnica", "Ostrowska 9, Dębnica", "7711"),
   k("LZS Trzcinica", "Trzcinica", "LT", "Stadion Sportowy", "Jana Pawła II 92, Trzcinica", "1476"),
   k("LZS Godziesze", "Godziesze", "LG", "LZS Godziesze", "Cmentarna 5, Godziesze", "3915"),
-  k("Tarchalanka Tarchały Wielkie", "Tarchały Wielkie", "TTW", "Boisko sportowe w Tarchałach Wielkich", "Leśna, Tarchały Wielkie"),
+  k("Tarchalanka Tarchały Wielkie", "Tarchały Wielkie", "TTW", "Boisko sportowe w Tarchałach Wielkich", "Leśna, Tarchały Wielkie", "3816"),
   k("Pogoń Trębaczów", "Trębaczów", "PT", "Boisko Pogoń Trębaczów", "Osiedle Kolonia Trębaczów 126, Trębaczów", "1473"),
   k("LZS Mikorzyn", "Mikorzyn", "LM", "Boisko w Mikorzynie", "Mikorzyn 65", "3903"),
   k("LZS Czajków", "Czajków", "LC", "Stadion Sportowy w Czajkowie", "Czajków 56", "3801"),
@@ -402,7 +402,7 @@ export const WLKP_B_2: KlubDane[] = [
   k("ZKS Zelgniewo", "Zelgniewo", "ZZ", "Boisko sportowe", "Wspólna 63, Zelgniewo", "3881"),
   k("Orkan Śmiłowo", "Śmiłowo", "OŚ", "Boisko LZS Orkan", "Osiedle Sportowe 1, Śmiłowo", "3714"),
   k("Leśnik II Margonin", "Margonin", "LM", "Stadion KS Leśnik", "Budzyńska 4, Margonin", "7974"),
-  k("Leśni Zawada", "Zawada", "LZ", "Boisko sportowe Leśni Zawada", "Pojemność, Zawada", "3871"),
+  k("Leśni Zawada", "Zawada", "LZ", "Boisko sportowe Leśni Zawada", "Zawada", "3871"),
 ];
 
 // Klasa B — wielkopolska (gr. III) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/
@@ -420,7 +420,7 @@ export const WLKP_B_3: KlubDane[] = [
   k("Grom Binino", "Binino", "GB", "Boisko Sportowe Gromu Binino", "Binino 115", "6989"),
   k("Sokół Drawsko", "Drawsko", "SD", "Boisko Akademii Piłkarskiej Drawsko", "Szkolna 13, Drawsko", "3737"),
   k("Tarzani Wrzeszczyna", "Wrzeszczyna", "TW", "Boisko piłkarskie", "Pilska 3, Wieleń", "3869"),
-  k("Byki Obrowo", "Obrowo", "BO", "Stadion KS Byki Oborowo", "Pojemność, Obrowo", "3694"),
+  k("Byki Obrowo", "Obrowo", "BO", "Stadion KS Byki Oborowo", "Obrowo", "3694"),
 ];
 
 // Klasa B — wielkopolska (gr. IV) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/
@@ -433,7 +433,7 @@ export const WLKP_B_4: KlubDane[] = [
   k("KS Gaj Wielki", "Gaj Wielki", "KGW", "Boisko Sportowe Bytyń", "Jeziorna 35, Bytyń", "3689"),
   k("Borusja Boruja Kościelna", "Boruja Kościelna", "BBK", "Boisko Borusja Boruja Kościelna", "Szkolna 21, Boruja Kościelna", "3824"),
   k("Sokół Duszniki", "Duszniki", "SD", "Stadion Sokół Duszniki", "Sportowa 2, Duszniki", "3594"),
-  k("Sparta Brody", "Brody", "SB", "Boisko piłkarskie Sparty Brody", "Pojemność, Brody", "3844"),
+  k("Sparta Brody", "Brody", "SB", "Boisko piłkarskie Sparty Brody", "Brody", "3844"),
   k("Orzeł Łowyń", "Łowyń", "OŁ", "Boisko KS Orzeł", "Sportowa, Łowyń", "3837"),
   k("Sokół II Pniewy", "Pniewy", "SP", "Stadion Miejski", "Konińska 9, Pniewy", "3579"),
   k("LZS Wąsowo", "Wąsowo", "LW", "Boisko LZS Wąsowo", "Kościelna, Wąsowo"),
@@ -559,7 +559,7 @@ export const WLKP_B_12: KlubDane[] = [
   k("Sparta Konin", "Konin", "SK", "Stadion MOSiR", "Łężyńska 4, Konin", "3665"),
   k("KS Dąbie", "Dąbie", "KD", "Stadion Miejski", "Asnyka 16, Dąbie n/Nerem"),
   k("Wicher Dobra", "Dobra", "WD", "Stadion Miejsko-Gminny", "Długa Wieś 35, Dobra", "3669"),
-  k("Straszkovia Straszków", "Straszków", "SS", "Stadion Straszkovii Straszków", "Pojemność, Straszków", "7170"),
+  k("Straszkovia Straszków", "Straszków", "SS", "Stadion Straszkovii Straszków", "Straszków", "7170"),
   k("Tur II Turek", "Turek", "TT", "Stadion Tura Turek", "Sportowa 3, Turek", "9979"),
   k("KS Mostki", "Mostki", "KM", "Stadion KS Mostki", "Mostki 81", "6818"),
   k("Górnik Wierzbinek", "Wierzbinek", "GW", "Boisko sportowe w Wierzbinku", "Wierzbinek", "3775"),
@@ -581,14 +581,14 @@ export const WLKP_B_13: KlubDane[] = [
   k("Błękitni/Sparta Kotlin", "Kotlin", "BK", "Stadion w Magnuszewicach", "Magnuszewice 110", "3813"),
   k("Wicher Mycielin", "Mycielin", "WM", "Boisko LZS Wicher Mycielin", "Słuszków 27", "3926"),
   k("Zieloni II Koźminek", "Koźminek", "ZK", "Stadion GOS Zieloni", "Nakwasińska 16, Koźminek", "9016"),
-  k("KS Kamień", "Kamień", "KK", "Boisko KS Kamień", "Pojemność, Kamień"),
+  k("KS Kamień", "Kamień", "KK", "Boisko KS Kamień", "Kamień"),
   k("Żaki Taczanów", "Taczanów", "ŻT", "Żaki", "Taczanów 2, Taczanów", "1474"),
 ];
 
 // Klasa B — wielkopolska (gr. XIV) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/
 export const WLKP_B_14: KlubDane[] = [
   k("LKS Czarnylas", "Czarnylas", "LC", "Boisko piłkarskie LKS Czarnylas", "Sportowa 13, Czarnylas", "3792"),
-  k("Błysk Daniszyn", "Daniszyn", "BD", "Boisko Sportowe w Daniszynie", "Pojemność, Daniszyn"),
+  k("Błysk Daniszyn", "Daniszyn", "BD", "Boisko Sportowe w Daniszynie", "Daniszyn"),
   k("LKS Gorzyce Małe", "Gorzyce Małe", "LGM", "Boisko piłkarskie w Gorzycach Małych", "Gorzyce Małe"),
   k("LZS Siedlików", "Siedlików", "LS", "Boisko piłkarskie LZS Siedlików", "Siedlików 58", "3805"),
   k("Zryw Kierzno", "Kierzno", "ZK", "Boisko Sportowe ZRYW Kierzno", "Kierzno 8", "3905"),
@@ -623,7 +623,7 @@ export const WLKP_S2: Sciezka = {
   ],
 };
 export const WLKP_S3: Sciezka = {
-  id: "wielkopolskie-pila-klasa-b-gr-iii", nazwa: "Wielkopolskie — Piła / klasa B gr. III",
+  id: "wielkopolskie-poznan-klasa-b-gr-iii", nazwa: "Wielkopolskie — Poznań / klasa B gr. III",
   ligi: [...GORA,
     { nazwa: "V liga — wielkopolska (gr. I)", kluby: WLKP_V_1 },
     { nazwa: "Klasa okręgowa — wielkopolska (gr. II)", kluby: WLKP_OKR_2 },
@@ -634,9 +634,9 @@ export const WLKP_S3: Sciezka = {
 export const WLKP_S4: Sciezka = {
   id: "wielkopolskie-poznan-klasa-b-gr-iv", nazwa: "Wielkopolskie — Poznań / klasa B gr. IV",
   ligi: [...GORA,
-    { nazwa: "V liga — wielkopolska (gr. II)", kluby: WLKP_V_2 },
-    { nazwa: "Klasa okręgowa — wielkopolska (gr. III)", kluby: WLKP_OKR_3 },
-    { nazwa: "Klasa A — wielkopolska (gr. V)", kluby: WLKP_A_5 },
+    { nazwa: "V liga — wielkopolska (gr. I)", kluby: WLKP_V_1 },
+    { nazwa: "Klasa okręgowa — wielkopolska (gr. II)", kluby: WLKP_OKR_2 },
+    { nazwa: "Klasa A — wielkopolska (gr. III)", kluby: WLKP_A_3 },
     { nazwa: "Klasa B — wielkopolska (gr. IV)", kluby: WLKP_B_4 },
   ],
 };
@@ -689,8 +689,8 @@ export const WLKP_S10: Sciezka = {
   id: "wielkopolskie-leszno-klasa-b-gr-x", nazwa: "Wielkopolskie — Leszno / klasa B gr. X",
   ligi: [...GORA,
     { nazwa: "V liga — wielkopolska (gr. III)", kluby: WLKP_V_3 },
-    { nazwa: "Klasa okręgowa — wielkopolska (gr. V)", kluby: WLKP_OKR_5 },
-    { nazwa: "Klasa A — wielkopolska (gr. VIII)", kluby: WLKP_A_8 },
+    { nazwa: "Klasa okręgowa — wielkopolska (gr. IV)", kluby: WLKP_OKR_4 },
+    { nazwa: "Klasa A — wielkopolska (gr. VI)", kluby: WLKP_A_6 },
     { nazwa: "Klasa B — wielkopolska (gr. X)", kluby: WLKP_B_10 },
   ],
 };
@@ -753,13 +753,13 @@ export const WLKP_S14: Sciezka = {
 // Klasa B — wielkopolska (gr. I) → Klasa A — wielkopolska (gr. I)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. II) → Klasa A — wielkopolska (gr. I)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. III) → Klasa A — wielkopolska (gr. II)  [położenie klubów (najbliższa grupa)]
-// Klasa B — wielkopolska (gr. IV) → Klasa A — wielkopolska (gr. V)  [położenie klubów (najbliższa grupa)]
+// Klasa B — wielkopolska (gr. IV) → Klasa A — wielkopolska (gr. III)  [konfiguracja (regulamin ZPN)]
 // Klasa B — wielkopolska (gr. V) → Klasa A — wielkopolska (gr. III)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. VI) → Klasa A — wielkopolska (gr. IV)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. VII) → Klasa A — wielkopolska (gr. III)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. VIII) → Klasa A — wielkopolska (gr. V)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. IX) → Klasa A — wielkopolska (gr. VI)  [położenie klubów (najbliższa grupa)]
-// Klasa B — wielkopolska (gr. X) → Klasa A — wielkopolska (gr. VIII)  [położenie klubów (najbliższa grupa)]
+// Klasa B — wielkopolska (gr. X) → Klasa A — wielkopolska (gr. VI)  [konfiguracja (regulamin ZPN)]
 // Klasa B — wielkopolska (gr. XI) → Klasa A — wielkopolska (gr. VII)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. XII) → Klasa A — wielkopolska (gr. VII)  [położenie klubów (najbliższa grupa)]
 // Klasa B — wielkopolska (gr. XIII) → Klasa A — wielkopolska (gr. VIII)  [położenie klubów (najbliższa grupa)]

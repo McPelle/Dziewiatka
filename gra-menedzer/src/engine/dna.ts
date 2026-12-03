@@ -72,14 +72,18 @@ export function plecZImienia(imie: string): "M" | "K" {
   return "M";
 }
 
-export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: "M" | "K"): ProfilWygladu {
+/**
+ * `cialo` (opcjonalnie) — mnożniki postury z prawdziwej/generowanej budowy ciała (engine/budowa.ts: posturaZCiala(budowaOsoby(...))):
+ * nadpisują postura.wzrost i postura.budowa, żeby 3D i statystyki (cm/kg) wynikały z tych samych liczb.
+ */
+export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: "M" | "K", cialo?: { wzrost: number; budowa: number }): ProfilWygladu {
   const r = losDna(dna);
   const g = () => (r() + r() + r()) / 3; // rozkład zbliżony do normalnego (większość osób „przeciętna”, skrajności rzadkie)
   const w = (a: number, b: number) => a + (b - a) * g();
   const twarz = Array.from({ length: 32 }, () => g());
   const sportowiec = rola === "zawodnik" || rola === "bramkarz" || rola === "junior" || rola === "sedzia";
   const grajacy = rola === "zawodnik" || rola === "bramkarz" || rola === "junior";
-  return {
+  const p: ProfilWygladu = {
     twarz, plec,
     mimika: { intensywnosc: w(0.5, 1.3), asymetria: w(-0.35, 0.35), neutralna: w(-0.6, 0.6), brwi: w(-0.4, 0.4), mruganie: w(0.15, 0.45) },
     postura: {
@@ -100,6 +104,8 @@ export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: 
     },
     zwyczaje: { cieszynka: Math.floor(r() * 8), rytual: Math.floor(r() * 6), reakcja: Math.floor(r() * 4), stanie: Math.floor(r() * 5), getry: r() < 0.25 ? 1 : 0, rekawy: r() < 0.2 ? 1 : 0 },
   };
+  if (cialo) { p.postura.wzrost = cialo.wzrost; p.postura.budowa = cialo.budowa; }
+  return p;
 }
 
 /**

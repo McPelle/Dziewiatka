@@ -95,6 +95,7 @@ export function mglaWarstwy(scena: THREE.Scene, gestosc: number, kolor: THREE.Co
   return { grupa: g, aktualizuj: (czas: number) => { u.uCzas.value = czas; } };
 }
 
+const glowiceIle = (o: OpcjeOswietlenia) => o.reflektory.length;
 export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswietlenia): OswietlenieTV {
   const slonce = polozenieSlonca(o.data, o.godz, orientacjaBoiska(o.klucz), o.lat, o.lon);
   let pora = poraZeSlonca(slonce.wys);
@@ -132,6 +133,8 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
     if (sw.kontra) sw.kontra.intensity = pora === "zmierzch" ? 0.5 : 0.3;
   } else {
     s.shadow.intensity = 0.55; // noc: „słońce” = suma jupiterów z góry, cień miękki (cztery maszty rozmywają go)
+    // noc w TV: otoczenie (trybuny, dach, dal) wyraźnie ciemniejsze od murawy w snopach jupiterów — mniej światła z „nieba”
+    if (glowiceIle(o) > 0) { sw.hemi.intensity *= 0.6; s.intensity *= 0.85; }
   }
   s.shadow.camera.near = 1; s.shadow.camera.far = 420; s.shadow.bias = -0.00025; s.shadow.normalBias = 0.02;
 

@@ -231,7 +231,7 @@ export const LUBL_B_2: KlubDane[] = [
   k("Orlęta Gołaszyn", "Gołaszyn", "OG", "Boisko LZS Orlęta", "Gołaszyn 29", "192"),
   k("Unia Żabików", "Żabików", "UŻ", "Boisko GLKS Unia", "Żabików 65", "23"),
   k("Bad Boys Zastawie", "Zastawie", "BBZ", "Boisko sportowe", "Zastawie 9, Tuchowicz", "5969"),
-  k("Gręzovia Gręzówka", "Gręzówka", "GG", "Boisko LZS Gręzovia", "Pojemność, Gręzówka", "196"),
+  k("Gręzovia Gręzówka", "Gręzówka", "GG", "Boisko LZS Gręzovia", "Gręzówka", "196"),
   k("Start Gózd", "Gózd", "SG", "KS Start Gózd", "Zagoździe 5, Zagoździe", "195"),
   k("Wenus Oszczepalin", "Oszczepalin", "WO", "Boisko ULKS Wenus", "Oszczepalin Drugi 31", "83"),
   k("Bystrzyca Borki", "Borki", "BB", "Boisko UKS Bystrzyca", "Stara Wieś, Borki", "8443"),
@@ -257,7 +257,7 @@ export const LUBL_B_3: KlubDane[] = [
 export const LUBL_B_4: KlubDane[] = [
   k("Janowianka II Janów Lubelski", "Janów Lubelski", "JJL", "Stadion Miejski", "Sukiennicza 1, Janów Lubelski", "9894"),
   k("GAP Niedrzwica Duża", "Niedrzwica Duża", "GND", "Stadion Gminny", "Parafialna 4, Niedrzwica Kościelna", "9893"),
-  k("Iskra Krzemień", "Krzemień", "IK", "Stadion Gminny", "Pojemność, Krzemień Drugi", "56"),
+  k("Iskra Krzemień", "Krzemień", "IK", "Stadion Gminny", "Krzemień Drugi", "56"),
   k("Płomień Trzydnik Duży", "Trzydnik Duży", "PTD", "Boisko GKS Płomień", "Trzydnik Duży 59A", "119"),
   k("Roztocze Batorz", "Batorz", "RB", "Boisko KS Roztocze", "Batorz", "214"),
   k("Sprint Wierzchowiska", "Wierzchowiska", "SW", "Stadion Gminny", "Józefa Piłsudskiego 63, Modliborzyce", "5965"),

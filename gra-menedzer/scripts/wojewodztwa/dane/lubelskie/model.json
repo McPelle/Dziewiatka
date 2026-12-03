@@ -2430,7 +2430,12 @@
    "barwyHerbu": [
     "#103070",
     "#b01010"
-   ]
+   ],
+   "barwy": [
+    "#d7141a",
+    "#0057b8"
+   ],
+   "barwyZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/ks-drelow („czerwono-niebieskie”; odcienie przybliżone wg opisu)"
   },
   "8000": {
    "id": "8000",
@@ -4728,7 +4733,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4696&id_sezon=109",
    "wymiary": "98 x 55 m",
-   "rok": null,
+   "rok": 1999,
    "przydomek": null,
    "wiki": null,
    "herb": "111",
@@ -4740,7 +4745,8 @@
     "#5aa9e6",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4696&id_sezon=109 („błękitno-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4696&id_sezon=109 („błękitno-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/lks-stroza („Rok założenia: 1999”)"
   },
   "221": {
    "id": "221",
@@ -4807,7 +4813,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4688&id_sezon=109",
    "wymiary": "115 x 58 m",
-   "rok": null,
+   "rok": 1982,
    "przydomek": null,
    "wiki": null,
    "herb": "107",
@@ -4819,7 +4825,8 @@
     "#ffd700",
     "#1b8a3a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4688&id_sezon=109 („żółto-zielono-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4688&id_sezon=109 („żółto-zielono-niebieskie”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/lks-goscieradow („Rok założenia: 1982”)"
   },
   "116": {
    "id": "116",
@@ -4836,7 +4843,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=10889&id_sezon=109",
    "wymiary": "96 x 60 m",
-   "rok": null,
+   "rok": 1995,
    "przydomek": null,
    "wiki": null,
    "herb": "116",
@@ -4848,7 +4855,8 @@
     "#1b8a3a",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=10889&id_sezon=109 („zielono-biało-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=10889&id_sezon=109 („zielono-biało-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/ulks-dzierzkowice („Rok założenia: 1995”)"
   },
   "125": {
    "id": "125",
@@ -5001,7 +5009,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1387/informacje/Stadion_OSiR/",
    "wymiary": "102 x 64",
-   "rok": null,
+   "rok": 2012,
    "przydomek": null,
    "wiki": null,
    "herb": "227",
@@ -5009,7 +5017,8 @@
     "#1b8a3a",
     "#000000"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=16120&id_sezon=109 („zielono-czarne”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=16120&id_sezon=109 („zielono-czarne”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/ks-uniszowice („Rok założenia: 2012”)"
   },
   "148": {
    "id": "148",
@@ -5164,7 +5173,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1387/informacje/Stadion_OSiR/",
    "wymiary": "102 x 64",
-   "rok": null,
+   "rok": 1962,
    "przydomek": null,
    "wiki": null,
    "herb": "199",
@@ -5176,7 +5185,8 @@
     "#d7141a",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6060&id_sezon=109 („czerwono-żółto-zielone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6060&id_sezon=109 („czerwono-żółto-zielone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/lzs-poniatowa-wies („Rok założenia: 1962”)"
   },
   "136": {
    "id": "136",
@@ -6143,7 +6153,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": "90 x 54 m",
-   "rok": null,
+   "rok": 1975,
    "przydomek": null,
    "wiki": null,
    "herb": "30",
@@ -6155,7 +6165,8 @@
     "#d7141a",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=968&id_sezon=109 („czerwono-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=968&id_sezon=109 („czerwono-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/glks-rokitno („Rok założenia: 1975”)"
   },
   "9952": {
    "id": "9952",
@@ -7552,7 +7563,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4715&id_sezon=109",
    "wymiary": "105 x 65 m",
-   "rok": null,
+   "rok": 1988,
    "przydomek": null,
    "wiki": null,
    "herb": "134",
@@ -7564,7 +7575,8 @@
     "#ffd700",
     "#1b8a3a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4715&id_sezon=109 („żółto-zielono-granatowe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4715&id_sezon=109 („żółto-zielono-granatowe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/gks-niedzwiada („Rok założenia: 1988”)"
   },
   "9486": {
    "id": "9486",
@@ -8519,10 +8531,10 @@
  },
  "model+abceo": {
   "zrodlo": "futbolowe.abceo.pl (karty klubów)",
-  "par": 158,
+  "par": 175,
   "uzupelniono": {
-   "rok": 38,
-   "barwy": 4
+   "rok": 45,
+   "barwy": 5
   }
  }
 }

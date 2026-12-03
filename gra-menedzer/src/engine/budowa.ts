@@ -100,9 +100,9 @@ function bmiWiekZawodnika(wiek: number): number {
   if (wiek <= 30) return 0;
   return Math.min(2.2, (wiek - 30) * 0.17); // 35 l. ≈ +0,85
 }
-/** Zmiana BMI z wiekiem w populacji (dorośli tyją do ~60 r.ż.; dzieci — niższe BMI). */
+/** Zmiana BMI z wiekiem w populacji dorosłych (tyją do ~60 r.ż.). */
 function bmiWiekPopulacji(wiek: number): number {
-  if (wiek < 18) return -klamra((18 - wiek) * 0.55, 0, 7); // 10 l. ≈ −4,4
+  if (wiek < 18) return -1.5;
   if (wiek < 60) return (wiek - 40) * 0.07;
   return 1.4 - (wiek - 60) * 0.04;
 }
@@ -163,7 +163,7 @@ export function budowaOsoby(
   let bmiSr: number, bmiSd: number;
   if (grajacy) {
     bmiSr = 23 + (bramkarz ? 0.5 : 0) + (poz === "SO" ? 0.3 : 0) + (poz === "LS" || poz === "PS" || poz === "LP" || poz === "PP" || poz === "OP" ? -0.25 : 0);
-    bmiSr += (poziom - 1) * 0.28 + bmiWiekZawodnika(wiek) * (poziom >= 5 ? 1.5 : 1);
+    bmiSr += (poziom - 1) * 0.19 + bmiWiekZawodnika(wiek) * (poziom >= 5 && wiek > 30 ? 1.4 : 1);
     bmiSd = 0.95 + (poziom - 1) * 0.16;
     if (plec === "k") bmiSr -= 1.5;
     // niski wzrost: zwykle bardziej krępi (gęstość mięśni) — lekka korekta
@@ -173,7 +173,8 @@ export function budowaOsoby(
   else if (rola === "policja") { bmiSr = plec === "k" ? 23.8 : 26.4; bmiSd = 2.3; }
   else if (rola === "trener") { bmiSr = (plec === "k" ? 23.5 : 25.2) + bmiWiekPopulacji(wiek) * 0.8; bmiSd = 2.6; }
   else if (rola === "sztab") { bmiSr = (plec === "k" ? 23.5 : 25.6) + bmiWiekPopulacji(wiek) * 0.8; bmiSd = 3; }
-  else { bmiSr = (plec === "k" ? 24.6 : 26.4) + bmiWiekPopulacji(wiek); bmiSd = wiek < 18 ? 2.4 : 4; }
+  else if (wiek < 18) { bmiSr = 15.6 + Math.max(0, wiek - 6) * 0.52 - (plec === "k" ? 0.2 : 0); bmiSd = 2.3; } // dzieci/młodzież (siatki centylowe)
+  else { bmiSr = (plec === "k" ? 24.6 : 26.4) + bmiWiekPopulacji(wiek); bmiSd = 4; }
   let bmi = bmiSr + zb * bmiSd;
   // „brzuszek” w klasie B/C (i rzadziej w A-klasie/okręgówce) — część amatorów po pracy, nie z akademii
   if (grajacy && wiek >= 22) {
@@ -207,8 +208,13 @@ export function posturaZCiala(b: { wzrost: number; bmi: number }, plec: "m" | "k
 }
 
 /** Typ sylwetki słowami (profil, skauting, transmisja). */
-export function typSylwetki(b: { wzrost: number; bmi: number; somatotyp?: Somatotyp }, grajacy = true): string {
-  const { wzrost: w, bmi } = b;
+export function typSylwetki(b: { wzrost: number; bmi: number; somatotyp?: Somatotyp }, grajacy = true, o: { plec?: "m" | "k"; wiek?: number } = {}): string {
+  const k = o.plec === "k";
+  // porównujemy z dorosłym mężczyzną: kobiety +14 cm, młodzież — przeliczenie na przewidywany wzrost dorosły
+  let w = b.wzrost / (o.wiek != null && o.wiek < 19 ? ulamekWzrostu(o.wiek, 0, k ? "k" : "m") : 1) + (k ? 14 : 0);
+  let bmi = b.bmi + (k ? 1.2 : 0) + (o.wiek != null && o.wiek < 21 ? (21 - o.wiek) * (grajacy ? 0.42 : 0.5) : 0);
+  if (o.wiek != null && o.wiek < 13) return bmi >= 27 ? "pulchny maluch" : w >= 191 ? "wysoki jak na swój wiek" : w <= 170 ? "drobny" : "dziecięca sylwetka";
+  w = Math.round(w); bmi = Math.round(bmi * 10) / 10;
   if (bmi >= (grajacy ? 27.5 : 31)) return grajacy ? "z brzuszkiem" : "otyły";
   if (w >= 192 && bmi >= 23.5) return "wieża";
   if (w >= 186 && bmi < 21.6) return "szczypiorek";
@@ -222,9 +228,9 @@ export function typSylwetki(b: { wzrost: number; bmi: number; somatotyp?: Somato
 }
 
 /** Krótki opis do profilu: „187 cm · 82 kg · BMI 23,4 · atletyczny (mezomorfik)”. */
-export function opisBudowy(b: BudowaCiala, grajacy = true): string {
+export function opisBudowy(b: BudowaCiala, grajacy = true, o: { plec?: "m" | "k"; wiek?: number } = {}): string {
   const pl = (x: number) => String(x).replace(".", ",");
-  return `${b.wzrost} cm · ${pl(Math.round(b.waga))} kg · BMI ${pl(b.bmi)} · ${typSylwetki(b, grajacy)} (${b.somatotyp})`;
+  return `${b.wzrost} cm · ${pl(Math.round(b.waga))} kg · BMI ${pl(b.bmi)} · ${typSylwetki(b, grajacy, o)} (${b.somatotyp})`;
 }
 
 // ── Wpływ na grę (mnożniki/punkty — małe, wyśrodkowane na średniej, by nie było dryfu) ──

@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""
+Prawdziwy wzrost i waga zawodników I i II ligi (kadry z assets/rostery-pelne.json).
+
+Źródło: 90minut.pl — strona kariery zawodnika (kariera.php?id=…), wiersz „Wzrost / waga”.
+Kadry klubów: kadra.php (runda jesienna i wiosenna bieżącego sezonu), id klubów ze „Skarbu”
+I i II ligi (skarb.php?id_rozgrywki=…).
+
+Zasady (wspólne dla budowy-realnej):
+  * tylko publiczne strony dostępne zwykłym HTTP bez JS/logowania/captcha; uczciwy User-Agent,
+    odstęp między zapytaniami (domyślnie 2 s), pamięć podręczna w scripts/budowa-realna/.cache/
+    (gitignorowana) — ponowne uruchomienie nie obciąża serwisu;
+  * dopasowanie zawodnika: TEN SAM KLUB + TA SAMA DATA URODZENIA + zbliżone imię/nazwisko
+    (transliteracja). Wpis trafia do wyniku tylko przy jednoznacznym dopasowaniu;
+  * brak pola = brak danych (gra generuje z DNA). Nic nie zgadujemy.
+
+Uruchomienie (z katalogu gra-menedzer):
+  python3 scripts/budowa-realna/ligi-90minut.py            # pobiera (z pamięcią podręczną) i zapisuje
+                                                           # assets/budowa-realna/i-liga.json, ii-liga.json
+  python3 scripts/budowa-realna/ligi-90minut.py --odswiez  # ignoruje pamięć podręczną kadr (nowe transfery)
+  python3 scripts/budowa-realna/ligi-90minut.py --klub="Odra Opole"   # tylko jeden klub (test)
+Raport pokrycia: scripts/budowa-realna/.cache/raport-ligi.txt (i na stdout).
+"""
+import hashlib, json, os, re, sys, time, unicodedata, urllib.request, urllib.error
+from difflib import SequenceMatcher
+
+KAT = os.path.dirname(os.path.abspath(__file__))
+GRA = os.path.abspath(os.path.join(KAT, "..", ".."))
+CACHE = os.path.join(KAT, ".cache", "90minut")
+ROSTERY = os.path.join(GRA, "assets", "rostery-pelne.json")
+KLUBY_TS = os.path.join(GRA, "src", "data", "kluby.ts")
+WYJ = os.path.join(GRA, "assets", "budowa-realna")
+BAZA = "http://www.90minut.pl"  # serwis działa tylko po HTTP
+UA = "Dziewiatka-dane/1.0 (prywatny projekt gry menedzerskiej; pobieranie jednorazowe z pamiecia podreczna)"
+ODSTEP = 2.0
+SEZON = 109  # 2026/2027 w numeracji 90minut
+ROZGRYWKI = {2: 14676, 3: 14677}  # I liga, II liga 2026/27
+ROZGRYWKI_INNE = [14675]  # Ekstraklasa — gdyby klub z gry grał realnie wyżej
+PLIK_WYJ = {2: "i-liga.json", 3: "ii-liga.json"}
+
+# nazwa w grze → nazwa (lub fragment) w 90minut, gdy się różnią
+ALIASY = {
+    "Bruk-Bet Termalica Nieciecza": ["Bruk-Bet Termalica Nieciecza", "Termalica"],
+    "Podbeskidzie Bielsko-Biała": ["Podbeskidzie"],
+    "Śląsk II Wrocław": ["Śląsk II Wrocław", "Śląsk Wrocław II"],
+    "Legia II Warszawa": ["Legia II Warszawa", "Legia Warszawa II"],
+    "Resovia": ["Resovia", "Resovia Rzeszów"],
+    "Sokół Kleczew": ["Sokół Kleczew"],
+    "Pogoń Grodzisk Mazowiecki": ["Pogoń Grodzisk Mazowiecki", "Pogoń Grodzisk Maz."],
+}
+
+ODSWIEZ = "--odswiez" in sys.argv
+TYLKO = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--klub=")), None)
+_ostatni = [0.0]
+
+
+def pobierz(sciezka, trwale=True):
+    """GET z pamięcią podręczną. trwale=False → odświeżane przy --odswiez."""
+    os.makedirs(CACHE, exist_ok=True)
+    plik = os.path.join(CACHE, hashlib.sha1(sciezka.encode()).hexdigest()[:20] + ".html")
+    if os.path.exists(plik) and (trwale or not ODSWIEZ):
+        return open(plik, encoding="utf-8").read()
+    czekaj = ODSTEP - (time.time() - _ostatni[0])
+    if czekaj > 0:
+        time.sleep(czekaj)
+    req = urllib.request.Request(BAZA + sciezka, headers={"User-Agent": UA})
+    for proba in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                tekst = r.read().decode("iso-8859-2", errors="replace")
+            break
+        except urllib.error.HTTPError as e:
+            _ostatni[0] = time.time()
+            if e.code in (403, 429, 503):
+                print(f"  blokada/limit {e.code} dla {sciezka} — pomijam", file=sys.stderr)
+                return ""
+            if proba == 2:
+                return ""
+        except Exception as e:
+            if proba == 2:
+                print(f"  błąd {e} dla {sciezka}", file=sys.stderr)
+                return ""
+            time.sleep(5)
+    _ostatni[0] = time.time()
+    with open(plik, "w", encoding="utf-8") as f:
+        f.write(tekst)
+    return tekst
+
+
+def norm(s):
+    s = s.replace("ł", "l").replace("Ł", "L").replace("ø", "o").replace("đ", "d").replace("ß", "ss")
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    return re.sub(r"[^a-z ]", " ", s).split()
+
+
+def translit(t):
+    """Ujednolica popularne warianty transliteracji (polska vs angielska)."""
+    t = " ".join(t)
+    for a, b in [("szcz", "shch"), ("sz", "sh"), ("cz", "ch"), ("w", "v"), ("j", "y"), ("kh", "ch"),
+                 ("ij", "iy"), ("yi", "y"), ("iy", "y"), ("ii", "i"), ("ks", "x"), ("dz", "dz")]:
+        t = t.replace(a, b)
+    return t
+
+
+def podobne(a, b):
+    na, nb = norm(a), norm(b)
+    if not na or not nb:
+        return 0.0
+    # nazwisko = ostatni człon; porównujemy zbiór członów i całość
+    r1 = SequenceMatcher(None, translit(na), translit(nb)).ratio()
+    wsp = set(na) & set(nb)
+    r2 = 1.0 if wsp else 0.0
+    r3 = max(SequenceMatcher(None, translit([x]), translit([y])).ratio() for x in na for y in nb)
+    return max(r1, 0.9 * r2, 0.85 * r3 if r3 > 0.8 else 0)
+
+
+MIESIACE = {"stycznia": 1, "lutego": 2, "marca": 3, "kwietnia": 4, "maja": 5, "czerwca": 6, "lipca": 7,
+            "sierpnia": 8, "września": 9, "października": 10, "listopada": 11, "grudnia": 12}
+
+
+def tekst(h):
+    t = re.sub(r"<script.*?</script>", " ", h, flags=re.S)
+    t = re.sub(r"<[^>]+>", " ", t).replace("&nbsp;", " ")
+    return re.sub(r"\s+", " ", t)
+
+
+def profil(pid):
+    url = f"/kariera.php?id={pid}"
+    t = tekst(pobierz(url))
+    m = re.search(r"Imię (.+?) Nazwisko (.+?) Kraj", t)
+    d = re.search(r"Data urodzenia (\d{1,2}) (\w+) (\d{4})", t)
+    if not m:
+        return None
+    wynik = {"imie": m.group(1).strip(), "nazwisko": m.group(2).strip(), "url": BAZA + url}
+    if d and d.group(2) in MIESIACE:
+        wynik["data"] = f"{int(d.group(1)):02d}.{MIESIACE[d.group(2)]:02d}.{d.group(3)}"
+    ww = re.search(r"Wzrost / waga ([0-9 ?-]*)\s*cm\s*/\s*([0-9 ?-]*)\s*kg", t)
+    if ww:
+        w, k = ww.group(1).strip(), ww.group(2).strip()
+        if w.isdigit() and 150 <= int(w) <= 215:
+            wynik["w"] = int(w)
+        if k.isdigit() and 50 <= int(k) <= 120:
+            wynik["k"] = int(k)
+    else:
+        w1 = re.search(r"Wzrost (\d{3}) cm", t)
+        k1 = re.search(r"Waga (\d{2,3}) kg", t)
+        if w1 and 150 <= int(w1.group(1)) <= 215:
+            wynik["w"] = int(w1.group(1))
+        if k1 and 50 <= int(k1.group(1)) <= 120:
+            wynik["k"] = int(k1.group(1))
+    return wynik
+
+
+def kluby_gry():
+    src = open(KLUBY_TS, encoding="utf-8").read()
+    out = {}
+    for poz in (2, 3):
+        blok = re.search(rf"\n  {poz}: \[(.*?)\n  \]", src, re.S).group(1)
+        out[poz] = re.findall(r'k\("([^"]+)"', blok)
+    return out
+
+
+def id_klubow():
+    mapa = {}
+    for rid in list(ROZGRYWKI.values()) + ROZGRYWKI_INNE:
+        h = pobierz(f"/skarb.php?id_rozgrywki={rid}", trwale=False)
+        for kid, nazwa in re.findall(r'skarb\.php\?id_sezon=\d+&id_klub=(\d+)" class="main"><img[^>]*alt="([^"]+)"', h):
+            mapa.setdefault(nazwa, kid)
+    return mapa
+
+
+def znajdz_id(nazwa, mapa):
+    for kand in ALIASY.get(nazwa, [nazwa]):
+        if kand in mapa:
+            return mapa[kand], kand
+    najl = max(mapa, key=lambda n: SequenceMatcher(None, norm(n) and " ".join(norm(n)), " ".join(norm(nazwa))).ratio())
+    r = SequenceMatcher(None, " ".join(norm(najl)), " ".join(norm(nazwa))).ratio()
+    return (mapa[najl], najl) if r >= 0.85 else (None, None)
+
+
+def main():
+    rostery = json.load(open(ROSTERY, encoding="utf-8"))
+    kl = kluby_gry()
+    mapa = id_klubow()
+    raport = []
+    suma = {"zaw": 0, "w": 0, "k": 0}
+    for poz in (2, 3):
+        wynik = {}
+        sciezka_wyj = os.path.join(WYJ, PLIK_WYJ[poz])
+        if TYLKO and os.path.exists(sciezka_wyj):
+            wynik = json.load(open(sciezka_wyj, encoding="utf-8"))
+        raport.append(f"\n=== {'I liga' if poz == 2 else 'II liga'} ===")
+        for klub in kl[poz]:
+            if TYLKO and klub != TYLKO:
+                continue
+            kadra = rostery.get(klub, [])
+            kid, nazwa90 = znajdz_id(klub, mapa)
+            if not kid:
+                raport.append(f"{klub}: brak klubu w 90minut — pominięty (0/{len(kadra)})")
+                continue
+            ids = []
+            for runda in ("jesien", "wiosna"):
+                h = pobierz(f"/kadra.php?id_sezon={SEZON}&{runda}=1&id_klub={kid}", trwale=False)
+                for pid in re.findall(r'href="/kariera\.php\?id=(\d+)"', h):
+                    if pid not in ids:
+                        ids.append(pid)
+            profile = [p for p in (profil(pid) for pid in ids) if p]
+            n_w = n_k = 0
+            braki = []
+            for r in kadra:
+                imie, nazw, data = r[0], r[1], r[3]
+                pelne = f"{imie} {nazw}".strip()
+                kand = [p for p in profile if p.get("data") == data]
+                kand = [(podobne(pelne, f"{p['imie']} {p['nazwisko']}"), p) for p in kand]
+                kand = [x for x in kand if x[0] >= 0.6]
+                if len(kand) != 1:
+                    braki.append(pelne + (" (niejednoznaczne)" if len(kand) > 1 else ""))
+                    continue
+                p = kand[0][1]
+                if "w" not in p and "k" not in p:
+                    braki.append(pelne + " (90minut bez wzrostu/wagi)")
+                    continue
+                wpis = {}
+                if "w" in p:
+                    wpis["w"] = p["w"]; wpis["zw"] = p["url"]; n_w += 1
+                if "k" in p:
+                    wpis["k"] = p["k"]; wpis["zk"] = p["url"]; n_k += 1
+                rozn = f" [gra miała {r[9]} cm]" if r[9] and "w" in p and abs(r[9] - p["w"]) >= 3 else ""
+                if rozn:
+                    raport.append(f"   różnica wzrostu: {pelne} {data}: 90minut {p['w']} cm{rozn}")
+                wynik[f"{pelne}|{data}"] = wpis
+            suma["zaw"] += len(kadra); suma["w"] += n_w; suma["k"] += n_k
+            raport.append(f"{klub} (90minut: {nazwa90}, id {kid}): wzrost {n_w}/{len(kadra)}, waga {n_k}/{len(kadra)}")
+            if braki:
+                raport.append("   braki: " + "; ".join(braki))
+            print(raport[-2] if braki else raport[-1], flush=True)
+        os.makedirs(WYJ, exist_ok=True)
+        with open(sciezka_wyj, "w", encoding="utf-8") as f:
+            json.dump(dict(sorted(wynik.items())), f, ensure_ascii=False, indent=1)
+            f.write("\n")
+    raport.append(f"\nRAZEM: {suma['zaw']} zawodników, wzrost {suma['w']}, waga {suma['k']}")
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    open(os.path.join(KAT, ".cache", "raport-ligi.txt"), "w", encoding="utf-8").write("\n".join(raport) + "\n")
+    print("\n".join(raport))
+
+
+if __name__ == "__main__":
+    main()
