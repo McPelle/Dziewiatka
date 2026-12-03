@@ -41,7 +41,6 @@ export interface PrzepisyLigi {
 }
 
 const SZCZ_DOP: Record<Szczebel, string> = { E: "Ekstraklasy", "1L": "1. Ligi", "2L": "2. Ligi", "3L": "3. Ligi", IV: "IV ligi", V: "V ligi", OKR: "klasy okręgowej", A: "klasy A", B: "klasy B", C: "klasy C" };
-const SZCZ_NAZWA: Record<Szczebel, string> = { E: "Ekstraklasa", "1L": "1. Liga", "2L": "2. Liga", "3L": "3. Liga", IV: "IV liga", V: "V liga", OKR: "klasa okręgowa", A: "klasa A", B: "klasa B", C: "klasa C" };
 const zl = (x: number) => `${Math.round(x).toLocaleString("pl-PL")} zł`;
 
 /** Szczebel ligi z nazwy i poziomu ścieżki (1–4 centralne, niżej wg nazwy). */

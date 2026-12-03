@@ -2,7 +2,7 @@
 // i sztab po bokach, w tle trybuna w barwach klubu z herbem. Renderowanie jest w pełni deterministyczne
 // z minimalnych danych zdjęcia (sezon + osoby z numerami) — patrz src/engine/zdjeciaDruzyny.ts.
 import { useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Dimensions, Image, Modal, PixelRatio, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import type { Klub, StanGry, TwarzCechy } from "../engine/types";
 import { kadrZdjecia, zdjeciaDruzyny, zdjecieSezonu, zrobZdjecieDruzyny, type OsobaNaZdjeciu, type ZdjecieDruzyny as Zdjecie } from "../engine/zdjeciaDruzyny";
@@ -11,9 +11,13 @@ import { barwyKlubu, hashNazwy, odcien } from "./barwy";
 import { Herb } from "./Herb";
 import { kity, type Kit } from "./strojeDane";
 import { StrojSvg } from "./StrojSvg";
-import { CZCIONKA, K, st } from "./styl";
+import { CZCIONKA, K, st, web } from "./styl";
 import { M } from "./motyw";
 import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
+import { webglDostepny } from "./leniwe/twarz3d";
+import { proporcjaZdjecia, wejscieZdjecia3D } from "./zdjecie/opis";
+import { przygotujZdjecie3D, zdjecie3D, zdjecie3DZPamieci } from "./zdjecie/zdjecie3d";
+import type { WejscieZdjecia3D } from "./zdjecie/typy";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
@@ -79,8 +83,88 @@ export function rzedyZdjecia(z: Zdjecie): { tyl: OsobaNaZdjeciu[]; srodek: Osoba
   return { tyl: odSrodka(tyl), srodek: odSrodka(srodek), przod: odSrodka(przod) };
 }
 
-// ——— Samo zdjęcie ———
+// ——— Samo zdjęcie: scena 3D (zdjecie/scena3d.ts — jedna scena i jeden renderer na całe zdjęcie, obraz w pamięci i IndexedDB) ———
+const gestosc = () => Math.min(2, Math.max(1, PixelRatio.get() || 1));
+const z3d = () => Platform.OS === "web" && webglDostepny();
+function wejscie(s: StanGry, zdjecie: Zdjecie, W: number): WejscieZdjecia3D | null {
+  try { return wejscieZdjecia3D(s, zdjecie, rzedyZdjecia(zdjecie), Math.min(1500, Math.round(W * gestosc()))); } catch { return null; }
+}
+/** Ekran klubu: kod sceny i modele postaci wczytane w tle, a zdjęcie, które galeria pokaże jako pierwsze, wyrenderowane zawczasu. */
+export function przygotujZdjecieDruzyny(s: StanGry): () => void {
+  if (!z3d()) return () => undefined;
+  return przygotujZdjecie3D(() => {
+    const lista = zdjeciaDruzyny(s).filter((z) => z.klubId === s.mojKlub);
+    const z = lista[lista.length - 1] ?? (!s.zwolniony ? kadrZdjecia(s) : null);
+    return z ? wejscie(s, z, Math.max(280, Math.min(Dimensions.get("window").width - 36, 760))) : null;
+  });
+}
+
+/** Szkic od razu (zanim obraz 3D będzie gotowy): sylwetki w barwach stroju w trzech rzędach — tani, bez portretów i renderów. */
+function SzkicZdjecia({ we, W, H }: { we: WejscieZdjecia3D; W: number; H: number }) {
+  const rzad = (l: WejscieZdjecia3D["tyl"], y: number, sk: number, siedzi: boolean) => {
+    const w = Math.min(W * 0.92 / Math.max(1, l.length), W / 6) * sk;
+    return (
+      <View style={{ position: "absolute", top: y, left: 0, right: 0, flexDirection: "row", justifyContent: "center" }}>
+        {l.map((m, i) => {
+          const br = m.typ === "zawodnik" && m.o.poz === "BR", kol = m.typ === "sztab" ? "#2a3140" : br ? we.bramkarz.baza : we.pole.baza;
+          return (
+            <View key={i} style={{ width: w, alignItems: "center" }}>
+              <View style={{ width: w * 0.42, height: w * 0.42, borderRadius: w, backgroundColor: "#d9b49a" }} />
+              <View style={{ width: w * 0.86, height: w * (siedzi ? 0.8 : 1.15), borderTopLeftRadius: w * 0.3, borderTopRightRadius: w * 0.3, backgroundColor: kol, marginTop: 1, alignItems: "center", justifyContent: "center" }}>
+                {m.typ === "zawodnik" && m.o.numer ? <Text style={{ color: we.pole.dodatek, fontWeight: "900", fontSize: Math.max(7, w * 0.26) }}>{m.o.numer}</Text> : null}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    );
+  };
+  return (
+    <View style={{ width: W, height: H, backgroundColor: we.kolory[0] }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H * 0.42, backgroundColor: "#2f8f46" }} />
+      <View style={{ position: "absolute", left: W * 0.22, right: W * 0.22, top: H * 0.04, height: H * 0.14, backgroundColor: "rgba(0,0,0,0.35)", borderRadius: 4 }} />
+      {rzad(we.tyl, H * 0.22, 0.9, false)}
+      {rzad(we.srodek, H * 0.38, 0.95, false)}
+      {rzad(we.przod, H * 0.56, 1, true)}
+    </View>
+  );
+}
+
 export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie: Zdjecie; szerokosc: number }) {
+  const W = Math.max(280, szerokosc);
+  const uzyj3d = z3d();
+  const we = useMemo(() => (uzyj3d ? wejscie(s, zdjecie, W) : null), [uzyj3d, s, zdjecie, W]);
+  const klucz = we ? `${we.szer}x${we.wys}|${zdjecie.sezon}|${zdjecie.klubId}|${zdjecie.zawodnicy.length}` : "";
+  const [obraz, setObraz] = useState<string | null>(() => (we ? zdjecie3DZPamieci(we) : null));
+  const [porazka, setPorazka] = useState(false);
+  useEffect(() => {
+    if (!we) return;
+    const z = zdjecie3DZPamieci(we); setObraz(z); setPorazka(false);
+    if (z) return;
+    let zyje = true;
+    zdjecie3D(we).then((u) => { if (!zyje) return; if (u) setObraz(u); else setPorazka(true); }).catch(() => zyje && setPorazka(true));
+    return () => { zyje = false; };
+  }, [we, klucz]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!we || porazka) return <ZdjecieDruzyny2D s={s} zdjecie={zdjecie} szerokosc={szerokosc} />; // bez WebGL — zapas 2D
+  const H = Math.round(W * proporcjaZdjecia(we.tyl.length, we.srodek.length, we.przod.length));
+  const ramka = { width: W, height: H, borderRadius: 6, overflow: "hidden" as const, backgroundColor: "#0b1a10", borderWidth: 3, borderColor: "#f4efe3" };
+  return (
+    <View style={ramka} dataSet={{ zdjecie3d: obraz ? "gotowe" : "szkic" }}>
+      {obraz
+        ? <Image source={{ uri: obraz }} style={{ width: W - 6, height: H - 6 }} resizeMode="cover" accessibilityLabel={`Zdjęcie drużyny ${zdjecie.klubNazwa}, sezon ${sezTxt(zdjecie.sezon)}`} />
+        : (
+          <View style={web({ filter: "blur(2px)" })}>
+            <SzkicZdjecia we={we} W={W - 6} H={H - 6} />
+          </View>
+        )}
+      {!obraz && <Text style={{ position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", color: "#fff", fontWeight: "800", fontSize: 12, fontFamily: CZCIONKA, textShadowColor: "#000", textShadowRadius: 4 }}>📸 Fotograf ustawia drużynę…</Text>}
+      <Text style={{ position: "absolute", right: 6, bottom: 4, color: "rgba(255,255,255,0.75)", fontSize: Math.max(7, W * 0.018), fontFamily: CZCIONKA, fontStyle: "italic" }}>Fot. klubowa · {sezTxt(zdjecie.sezon)}</Text>
+    </View>
+  );
+}
+
+// ——— Zapas 2D (bez WebGL): portrety na strojach SVG ———
+function ZdjecieDruzyny2D({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie: Zdjecie; szerokosc: number }) {
   const W = Math.max(280, szerokosc);
   const klub: Klub = s.kluby[zdjecie.klubId] ?? ({ nazwa: zdjecie.klubNazwa } as Klub);
   const komplety = kity(klub);

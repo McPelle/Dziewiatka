@@ -994,7 +994,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "zielono-złoty znak Football Australia z kangurem (rysunek uproszczony)"
+  "opis": "zielono-złoty znak Football Australia z kangurem"
  },
  "IRN": {
   "ksztalt": "kolo",
@@ -1015,7 +1015,7 @@
    "miejsce": "gora"
   },
   "podzial": "trzyPoz",
-  "opis": "znak federacji Iranu w barwach flagi z piłką (rysunek uproszczony)"
+  "opis": "znak federacji Iranu w barwach flagi z piłką"
  },
  "IRQ": {
   "ksztalt": "kolo",
@@ -1033,7 +1033,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "zielone koło z piłką, napis IFA (Iracki Związek Piłki Nożnej) (rysunek uproszczony)"
+  "opis": "zielone koło z piłką, napis IFA (Iracki Związek Piłki Nożnej)"
  },
  "JPN": {
   "ksztalt": "tarcza",
@@ -1052,7 +1052,7 @@
    "miejsce": "dol"
   },
   "pasGorny": "#0b2a6f",
-  "opis": "tarcza z czarnym trójnogim krukiem Yatagarasu trzymającym piłkę, napis JFA (rysunek uproszczony)"
+  "opis": "tarcza z czarnym trójnogim krukiem Yatagarasu trzymającym piłkę, napis JFA"
  },
  "JOR": {
   "ksztalt": "kolo",
@@ -1072,7 +1072,7 @@
    "miejsce": "gora"
   },
   "podzial": "trzyPoz",
-  "opis": "znak federacji Jordanii w barwach flagi z siedmioramienną gwiazdą (rysunek uproszczony)"
+  "opis": "znak federacji Jordanii w barwach flagi z siedmioramienną gwiazdą"
  },
  "QAT": {
   "ksztalt": "kolo",
@@ -1090,7 +1090,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "bordowy znak Katarskiego Związku Piłki Nożnej z piłką (rysunek uproszczony)"
+  "opis": "bordowy znak Katarskiego Związku Piłki Nożnej z piłką"
  },
  "KSA": {
   "ksztalt": "tarcza",
@@ -1108,7 +1108,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "zielony znak SAFF z piłką (rysunek uproszczony)"
+  "opis": "zielony znak SAFF z piłką"
  },
  "KOR": {
   "ksztalt": "tarcza",
@@ -1126,7 +1126,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "tarcza z białym tygrysem, barwy czerwona i niebieska, napis KFA (rysunek uproszczony)"
+  "opis": "tarcza z białym tygrysem, barwy czerwona i niebieska, napis KFA"
  },
  "UZB": {
   "ksztalt": "kolo",
@@ -1147,7 +1147,7 @@
    "miejsce": "gora"
   },
   "podzial": "trzyPoz",
-  "opis": "znak federacji Uzbekistanu w barwach flagi z piłką (rysunek uproszczony)"
+  "opis": "znak federacji Uzbekistanu w barwach flagi z piłką"
  },
  "ALG": {
   "ksztalt": "kolo",
@@ -1168,7 +1168,7 @@
    "n": 2,
    "kolor": "#d4af37"
   },
-  "opis": "zielone koło z czerwonym półksiężycem i gwiazdą, napis FAF, dwie gwiazdy (Puchar Narodów Afryki 1990, 2019) (rysunek uproszczony)"
+  "opis": "zielone koło z czerwonym półksiężycem i gwiazdą, napis FAF, dwie gwiazdy (Puchar Narodów Afryki 1990, 2019)"
  },
  "CPV": {
   "ksztalt": "tarcza",
@@ -1190,7 +1190,7 @@
    "n": 10,
    "kolor": "#f7d116"
   },
-  "opis": "niebieska tarcza z kręgiem dziesięciu gwiazd (jak na fladze), piłka, FCF (rysunek uproszczony)"
+  "opis": "niebieska tarcza z kręgiem dziesięciu gwiazd (jak na fladze), piłka, FCF"
  },
  "COD": {
   "ksztalt": "kolo",
@@ -1208,7 +1208,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "niebieskie koło z lampartem, napis FECOFA (rysunek uproszczony)"
+  "opis": "niebieskie koło z lampartem, napis FECOFA"
  },
  "EGY": {
   "ksztalt": "tarcza",
@@ -1230,7 +1230,7 @@
    "n": 7,
    "kolor": "#c09300"
   },
-  "opis": "czerwona tarcza ze złotym orłem Saladyna, siedem gwiazd (Puchar Narodów Afryki) (rysunek uproszczony)"
+  "opis": "czerwona tarcza ze złotym orłem Saladyna, siedem gwiazd (Puchar Narodów Afryki)"
  },
  "GHA": {
   "ksztalt": "kolo",
@@ -1248,7 +1248,7 @@
    "miejsce": "dol"
   },
   "obwodka2": "#fcd116",
-  "opis": "biały krąg w barwach Ghany z czarną gwiazdą (Black Stars), napis GFA (rysunek uproszczony)"
+  "opis": "biały krąg w barwach Ghany z czarną gwiazdą (Black Stars), napis GFA"
  },
  "CIV": {
   "ksztalt": "kolo",
@@ -1269,7 +1269,7 @@
    "n": 3,
    "kolor": "#d4af37"
   },
-  "opis": "pomarańczowe koło ze słoniem, napis FIF, trzy gwiazdy (Puchar Narodów Afryki 1992, 2015, 2023) (rysunek uproszczony)"
+  "opis": "pomarańczowe koło ze słoniem, napis FIF, trzy gwiazdy (Puchar Narodów Afryki 1992, 2015, 2023)"
  },
  "MAR": {
   "ksztalt": "kolo",
@@ -1291,7 +1291,7 @@
    "kolor": "#d4af37"
   },
   "korona": "#d4af37",
-  "opis": "czerwone koło z zieloną gwiazdą (pentagram), korona królewska, napis FRMF, gwiazda (Puchar Narodów Afryki 1976) (rysunek uproszczony)"
+  "opis": "czerwone koło z zieloną gwiazdą (pentagram), korona królewska, napis FRMF, gwiazda (Puchar Narodów Afryki 1976)"
  },
  "SEN": {
   "ksztalt": "tarcza",
@@ -1313,7 +1313,7 @@
    "n": 1,
    "kolor": "#d4af37"
   },
-  "opis": "zielona tarcza z żółtym lwem, napis FSF, gwiazda (Puchar Narodów Afryki 2021) (rysunek uproszczony)"
+  "opis": "zielona tarcza z żółtym lwem, napis FSF, gwiazda (Puchar Narodów Afryki 2021)"
  },
  "RSA": {
   "ksztalt": "tarcza",
@@ -1335,7 +1335,7 @@
    "n": 1,
    "kolor": "#ffb81c"
   },
-  "opis": "zielona tarcza SAFA z piłką, gwiazda (Puchar Narodów Afryki 1996) (rysunek uproszczony)"
+  "opis": "zielona tarcza SAFA z piłką, gwiazda (Puchar Narodów Afryki 1996)"
  },
  "TUN": {
   "ksztalt": "kolo",
@@ -1357,7 +1357,7 @@
    "n": 1,
    "kolor": "#d4af37"
   },
-  "opis": "czerwone koło z białym orłem, napis FTF, gwiazda (Puchar Narodów Afryki 2004) (rysunek uproszczony)"
+  "opis": "czerwone koło z białym orłem, napis FTF, gwiazda (Puchar Narodów Afryki 2004)"
  },
  "CAN": {
   "ksztalt": "tarcza",
@@ -1374,7 +1374,7 @@
    "kolor": "#ffffff",
    "miejsce": "gora"
   },
-  "opis": "czerwona tarcza z białym liściem klonu, napis CANADA SOCCER (rysunek uproszczony)"
+  "opis": "czerwona tarcza z białym liściem klonu, napis CANADA SOCCER"
  },
  "CUW": {
   "ksztalt": "tarcza",
@@ -1391,7 +1391,7 @@
    "kolor": "#f9e814",
    "miejsce": "dol"
   },
-  "opis": "niebieska tarcza z białą gwiazdą i żółtym pasem (barwy Curaçao), napis FFK (rysunek uproszczony)"
+  "opis": "niebieska tarcza z białą gwiazdą i żółtym pasem (barwy Curaçao), napis FFK"
  },
  "HAI": {
   "ksztalt": "kolo",
@@ -1411,7 +1411,7 @@
    "miejsce": "dol"
   },
   "podzial": "poziomy",
-  "opis": "znak federacji Haiti w barwach flagi (niebieski, czerwony) z piłką (rysunek uproszczony)"
+  "opis": "znak federacji Haiti w barwach flagi (niebieski, czerwony) z piłką"
  },
  "MEX": {
   "ksztalt": "tarcza",
@@ -1429,7 +1429,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "zielona tarcza ze złotym orłem, napis FMF (rysunek uproszczony)"
+  "opis": "zielona tarcza ze złotym orłem, napis FMF"
  },
  "PAN": {
   "ksztalt": "tarcza",
@@ -1448,7 +1448,7 @@
    "miejsce": "dol"
   },
   "podzial": "pionowy",
-  "opis": "tarcza w barwach Panamy z gwiazdą, napis FEPAFUT (rysunek uproszczony)"
+  "opis": "tarcza w barwach Panamy z gwiazdą, napis FEPAFUT"
  },
  "USA": {
   "ksztalt": "tarcza",
@@ -1468,7 +1468,7 @@
   },
   "podzial": "pasyPion",
   "pasGorny": "#0a3161",
-  "opis": "tarcza z czerwono-białymi pasami, granatowe pole, napis USA (rysunek uproszczony)"
+  "opis": "tarcza z czerwono-białymi pasami, granatowe pole, napis USA"
  },
  "ARG": {
   "ksztalt": "tarcza",
@@ -1487,7 +1487,7 @@
    "kolor": "#d4af37"
   },
   "podzial": "pasyPion",
-  "opis": "tarcza w błękitno-białe pasy, napis AFA, trzy gwiazdy (mistrzostwa świata 1978, 1986, 2022) (rysunek uproszczony)"
+  "opis": "tarcza w błękitno-białe pasy, napis AFA, trzy gwiazdy (mistrzostwa świata 1978, 1986, 2022)"
  },
  "BRA": {
   "ksztalt": "tarcza",
@@ -1508,7 +1508,7 @@
    "n": 5,
    "kolor": "#ffdf00"
   },
-  "opis": "niebieska tarcza z żółtym krzyżem i napisem CBF, pięć gwiazd (mistrzostwa świata) (rysunek uproszczony)"
+  "opis": "niebieska tarcza z żółtym krzyżem i napisem CBF, pięć gwiazd (mistrzostwa świata)"
  },
  "COL": {
   "ksztalt": "kolo",
@@ -1529,7 +1529,7 @@
    "miejsce": "gora"
   },
   "podzial": "trzyPoz",
-  "opis": "znak FCF w barwach flagi Kolumbii z piłką (rysunek uproszczony)"
+  "opis": "znak FCF w barwach flagi Kolumbii z piłką"
  },
  "ECU": {
   "ksztalt": "tarcza",
@@ -1545,7 +1545,7 @@
    "miejsce": "srodek"
   },
   "podzial": "trzyPoz",
-  "opis": "tarcza w barwach Ekwadoru z napisem FEF (rysunek uproszczony)"
+  "opis": "tarcza w barwach Ekwadoru z napisem FEF"
  },
  "PAR": {
   "ksztalt": "tarcza",
@@ -1565,7 +1565,7 @@
    "miejsce": "srodek"
   },
   "podzial": "trzyPoz",
-  "opis": "tarcza w barwach Paragwaju z gwiazdą i napisem APF (rysunek uproszczony)"
+  "opis": "tarcza w barwach Paragwaju z gwiazdą i napisem APF"
  },
  "URU": {
   "ksztalt": "tarcza",
@@ -1586,7 +1586,7 @@
    "n": 4,
    "kolor": "#d4af37"
   },
-  "opis": "błękitna tarcza ze Słońcem Majowym, napis AUF, cztery gwiazdy (MŚ 1930, 1950, igrzyska 1924, 1928) (rysunek uproszczony)"
+  "opis": "błękitna tarcza ze Słońcem Majowym, napis AUF, cztery gwiazdy (MŚ 1930, 1950, igrzyska 1924, 1928)"
  },
  "NZL": {
   "ksztalt": "kolo",
@@ -1603,7 +1603,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "czarne koło z białym liściem paproci srebrzystej, napis NZF (rysunek uproszczony)"
+  "opis": "czarne koło z białym liściem paproci srebrzystej, napis NZF"
  },
  "CHI": {
   "ksztalt": "tarcza",
@@ -1622,7 +1622,7 @@
    "miejsce": "dol"
   },
   "podzial": "poziomy",
-  "opis": "tarcza w barwach Chile (niebieski, czerwony) z białą gwiazdą, skrót federacji (rysunek uproszczony)"
+  "opis": "tarcza w barwach Chile (niebieski, czerwony) z białą gwiazdą, skrót federacji"
  },
  "PER": {
   "ksztalt": "tarcza",
@@ -1642,7 +1642,7 @@
    "miejsce": "gora"
   },
   "podzial": "skos",
-  "opis": "biała tarcza z czerwonym skosem (szarfa jak na koszulce), piłka, napis FPF (rysunek uproszczony)"
+  "opis": "biała tarcza z czerwonym skosem (szarfa jak na koszulce), piłka, napis FPF"
  },
  "BOL": {
   "ksztalt": "tarcza",
@@ -1663,7 +1663,7 @@
    "miejsce": "gora"
   },
   "podzial": "trzyPoz",
-  "opis": "tarcza w barwach Boliwii z piłką, napis FBF (rysunek uproszczony)"
+  "opis": "tarcza w barwach Boliwii z piłką, napis FBF"
  },
  "VEN": {
   "ksztalt": "tarcza",
@@ -1681,7 +1681,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "bordowa (vinotinto) tarcza z piłką, napis FVF (rysunek uproszczony)"
+  "opis": "bordowa (vinotinto) tarcza z piłką, napis FVF"
  },
  "CMR": {
   "ksztalt": "kolo",
@@ -1703,7 +1703,7 @@
    "n": 5,
    "kolor": "#fcd116"
   },
-  "opis": "zielone koło z żółtym lwem (Nieposkromione Lwy), napis FECAFOOT, pięć gwiazd (Puchar Narodów Afryki) (rysunek uproszczony)"
+  "opis": "zielone koło z żółtym lwem (Nieposkromione Lwy), napis FECAFOOT, pięć gwiazd (Puchar Narodów Afryki)"
  },
  "NGA": {
   "ksztalt": "tarcza",
@@ -1721,7 +1721,7 @@
    "kolor": "#ffffff",
    "miejsce": "dol"
   },
-  "opis": "zielona tarcza z białym orłem (Super Eagles), napis NFF (rysunek uproszczony)"
+  "opis": "zielona tarcza z białym orłem (Super Eagles), napis NFF"
  },
  "CRC": {
   "ksztalt": "tarcza",
@@ -1742,7 +1742,7 @@
    "miejsce": "gora"
   },
   "podzial": "trzyPoz",
-  "opis": "tarcza w barwach Kostaryki z piłką, napis FCRF (rysunek uproszczony)"
+  "opis": "tarcza w barwach Kostaryki z piłką, napis FCRF"
  },
  "JAM": {
   "ksztalt": "kolo",
@@ -1760,7 +1760,7 @@
    "kolor": "#fed100",
    "miejsce": "dol"
   },
-  "opis": "zielono-złoto-czarny znak JFF z piłką (rysunek uproszczony)"
+  "opis": "zielono-złoto-czarny znak JFF z piłką"
  },
  "MLI": {
   "ksztalt": "kolo",
@@ -1780,7 +1780,7 @@
    "miejsce": "dol"
   },
   "podzial": "trzyPion",
-  "opis": "koło w barwach Mali ze słoniem (Orły), napis FEMAFOOT (rysunek uproszczony)"
+  "opis": "koło w barwach Mali ze słoniem (Orły), napis FEMAFOOT"
  },
  "UAE": {
   "ksztalt": "tarcza",
@@ -1800,7 +1800,7 @@
    "miejsce": "gora"
   },
   "podzial": "trzyPoz",
-  "opis": "tarcza w barwach ZEA z sokołem, napis UAEFA (rysunek uproszczony)"
+  "opis": "tarcza w barwach ZEA z sokołem, napis UAEFA"
  },
  "CHN": {
   "ksztalt": "tarcza",
@@ -1818,6 +1818,6 @@
    "kolor": "#ffde00",
    "miejsce": "dol"
   },
-  "opis": "czerwona tarcza z żółtą piłką, napis CFA (rysunek uproszczony)"
+  "opis": "czerwona tarcza z żółtą piłką, napis CFA"
  }
 }

@@ -10,8 +10,8 @@
 /** Geometria rękawa w siatce piłkarza (poza spoczynkowa, metry): krótki rękaw do t ≈ 0,145; długi (bramkarz) do ≈ 0,50. */
 export const REKAW = {
   /** długość rozwinięcia tekstury rękawa wzdłuż osi (metry) */ TL: 0.52,
-  /** średni promień rękawa (metry) — przelicznik obwodu */ PROMIEN: 0.058,
-  /** dół krótkiego rękawa */ BRZEG_KROTKI: 0.142,
+  /** średni promień rękawa (metry) — przelicznik obwodu (siatka: 0,05–0,095 m) */ PROMIEN: 0.068,
+  /** dół krótkiego rękawa */ BRZEG_KROTKI: 0.146,
   /** dół długiego rękawa (nadgarstek) */ BRZEG_DLUGI: 0.5,
   /** kąt środka naszywek i napisów (ku przodowi — widoczne z kamery TV i w podglądzie) */ TH_NASZYWKI: 0.62,
 } as const;
@@ -90,7 +90,7 @@ export function planRekawow(w: WejscieRekawow): PlanRekawow {
   const brzeg = dlugi ? REKAW.BRZEG_DLUGI : REKAW.BRZEG_KROTKI;
   (w.mankiety ?? []).slice(0, 2).forEach((k, i) => { for (const L of [lewy, prawy]) L.push({ typ: "mankiet", t0: brzeg - 0.014 - i * 0.012 - 0.002, t1: brzeg - 0.002 - i * 0.012 - 0.002, th0: -PI, th1: PI, kolor: k }); });
   // strefa opaski
-  const [o0, o1] = dlugi ? [0.16, 0.21] : [0.09, 0.128];
+  const [o0, o1] = dlugi ? [0.16, 0.212] : [0.088, 0.13];
   // opaska kapitana — LEWE ramię; żałobna — lewe, a u kapitana prawe
   if (w.kapitan) {
     const op = opaskaNaRekaw(w.kapitan, w.kolorRekawa);

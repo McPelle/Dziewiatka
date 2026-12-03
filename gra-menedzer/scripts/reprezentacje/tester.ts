@@ -7,6 +7,7 @@
 //
 // Sprawdza: brak wyjątków, rozgrywki i etapy, okna FIFA, powołania (rocznik, pozycje, rezerwowi), tabele, ranking FIFA,
 // wiadomości (limit tygodniowy), determinizm (dwie kopie stanu → identyczny wynik), czas przetwarzania.
+import { readFileSync, readdirSync } from "fs";
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere, nowySezon } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
@@ -14,7 +15,7 @@ import { ustawAutoBadania } from "../../src/engine/extranet";
 import { KADRY, KATEGORIE, reprezentacjeDo, sluchaczeReprezentacji, stanReprezentacji, tabelaGrupy, meczeRozgrywek, type Kat, type StanReprezentacji } from "../../src/engine/generatorReprezentacji";
 import type { StanGry } from "../../src/engine/types";
 import { umiejPoza } from "../../src/engine/generatorReprezentacji/pula";
-import { KOMPLETY_2026, herbKadryUri, kompletNaMecz, kompletyBramkarzy, kompletyPola, rozniceBarw, rejestrujPowolania, powolaniNaDzien, sztabKadry, REGULAMINY, emblematRozgrywek, HISTORIA_STROJOW } from "../../src/engine/generatorReprezentacji";
+import { KOMPLETY_2026, herbKadryUri, kompletNaMecz, kompletyBramkarzy, kompletyPola, rozniceBarw, STROJE_KADR, TRZECI_2026, NASTEPNY_CYKL, rejestrujPowolania, powolaniNaDzien, sztabKadry, REGULAMINY, emblematRozgrywek, HISTORIA_STROJOW } from "../../src/engine/generatorReprezentacji";
 
 const argv = process.argv.slice(2);
 const opt = (n: string, d?: string) => { const i = argv.indexOf(`--${n}`); return i < 0 ? d : argv[i + 1]; };
@@ -146,6 +147,28 @@ for (const t of wiad) ok(!zakazane.test(t), `wiadomość z błędem: ${t}`);
 if (GRA > 0) {
   const moi = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z?.kadry?.length);
   console.log(`\nTwoi zawodnicy z dorobkiem w kadrach: ${moi.map((z) => `${z.nazwisko} (${z.kadry!.map((k) => `${k.druzyna} ${k.mecze}/${k.gole}`).join("; ")})`).join(", ") || "—"}`);
+}
+
+// ——— ŻADNYCH ŹRÓDEŁ W UI: teksty widoczne dla gracza bez URL-i, nazw serwisów, kodów, numerów artykułów, „potwierdzone” ———
+{
+  const ZAKAZ = /https?:|www\.|wikipedi|infobox|_pol\d|\bart\. ?\d|RSTP|Regulations|Programme|potwierdz|źródł|\bwg (strony|PZPN|Wikipedii)/i;
+  const teksty: [string, string][] = [
+    ...KOMPLETY_2026.map((k) => [`komplet ${k.id}`, `${k.nazwa} ${k.opis}`] as [string, string]),
+    ...KATEGORIE.map((k) => [`STROJE_KADR.${k}`, STROJE_KADR[k].opis] as [string, string]),
+    ["TRZECI_2026", TRZECI_2026.opis], ["NASTEPNY_CYKL", NASTEPNY_CYKL.opis],
+    ...HISTORIA_STROJOW.map((h) => [`historia ${h.rok}`, `${h.okazja} ${h.opis}`] as [string, string]),
+    ...REGULAMINY.flatMap((r) => r.zasady.map((z) => [`regulamin ${r.id}`, `${r.nazwa} ${z}`] as [string, string])),
+  ];
+  for (const [g, t] of teksty) ok(!ZAKAZ.test(t), `UI: tekst ze źródłem/kodem w ${g}: ${t.slice(0, 80)}`);
+  const katUI = "src/ui/reprezentacje"; // uruchamiać z katalogu gra-menedzer
+  for (const f of readdirSync(katUI).filter((x: string) => x.endsWith(".tsx"))) {
+    readFileSync(`${katUI}/${f}`, "utf8").split("\n").forEach((l: string, i: number) => {
+      const kod = l.trim(); if (kod.startsWith("//") || kod.startsWith("*") || kod.startsWith("/*")) return;
+      const napisy = kod.match(/"[^"]*"|`[^`]*`|>[^<>{}]+</g) ?? [];
+      for (const n of napisy) if (ZAKAZ.test(n) && !/xmlns|svg/.test(n)) ok(false, `UI: ${f}:${i + 1} ${n.slice(0, 80)}`);
+    });
+  }
+  console.log(`\n=== UI bez źródeł === sprawdzone teksty: ${teksty.length} + pliki ${katUI}`);
 }
 console.log(bledy.length ? `\n❌ BŁĘDY (${bledy.length}):\n  ${bledy.slice(0, 40).join("\n  ")}` : "\n✅ Bez błędów.");
 process.exit(bledy.length ? 1 : 0);

@@ -1,6 +1,7 @@
 // Puchar Polski na szczeblu ZPN (16 województw) — etap I w podokręgach/strefach/delegaturach albo jedna drabinka,
 // warstwy wejścia klas (od najniższej), kwoty awansu z podokręgów, etap II z nazwami rund z regulaminu, gospodarz — niższa klasa,
 // dogrywka/karne wg regulaminu, walkowery, drużyny niezrzeszone i rezerwy. Regulaminy: engine/ppZpn.ts (PP_ZPN, z konfigów województw).
+import { losujPary } from "./losowanie";
 import { dostawcaKadr } from "./kadry";
 import { ZPN, type KodZpn } from "../zpn";
 import { kwotaOkregu } from "../ppZpn";
@@ -21,9 +22,8 @@ interface Plan { nazwa: string; wchodza: Druzyna[]; graja: [Druzyna, Druzyna][];
 /** Losowanie rundy: przy rundzie „dopasowującej” (pole > kwota) grają najpierw najniższe klasy, reszta ma wolny los. */
 function losuj(pole: Druzyna[], mecze: number, r: () => number): { graja: [Druzyna, Druzyna][]; wolni: Druzyna[] } {
   const kol = tasuj(pole, r).sort((a, b) => b.poziom - a.poziom);
-  const gr = tasuj(kol.slice(0, mecze * 2), r); const graja: [Druzyna, Druzyna][] = [];
-  for (let i = 0; i + 1 < gr.length; i += 2) graja.push(gospodarz(gr[i], gr[i + 1]));
-  return { graja, wolni: kol.slice(mecze * 2) };
+  const los = losujPary(kol.slice(0, mecze * 2), r, { klasa: (d) => d.poziom }); // losowanie.ts — jeden koszyk, gospodarz niższa klasa
+  return { graja: los.pary, wolni: [...kol.slice(mecze * 2), ...(los.wolny ? [los.wolny] : [])] };
 }
 
 export interface OpcjeWoj { obronca?: string; /** zamiast symulacji: mecze z drogi gracza (silnik gry) */ }

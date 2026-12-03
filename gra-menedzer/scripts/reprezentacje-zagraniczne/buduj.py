@@ -302,7 +302,7 @@ def emblemat_auto(kod, svg, skrot, nazwa_fed):
     tlo0 = kol[0]
     e = {"ksztalt": "tarcza", "tlo": kol, "obwodka": "#c8a24a", "motyw": {"typ": "pilka", "kolor": "#111111", "kolor2": "#ffffff"},
          "tekst": {"t": skrot[:8], "kolor": "#111111" if jasny(tlo0) else "#ffffff", "miejsce": "gora", "tlo": tlo0},
-         "opis": f"emblemat uproszczony w barwach flagi ({nazwa_fed or kod}) — oryginalny znak federacji nieopisany; rysunek własny gry"}
+         "opis": f"{nazwa_fed or kod} — barwy narodowe"}  # emblemat zastępczy (gdy brak pliku herbu) — tylko w danych; skąd: emblemat_auto
     if len(kol) == 3:
         e["podzial"] = "trzyPoz"
     elif len(kol) == 2:

@@ -93,6 +93,11 @@ export function paraWstepna(s: StanGry, id: string): [string, string] | null {
   const p = sk.wstepna.find(([a, b]) => a.nazwa === n || b.nazwa === n); if (!p) return null;
   return [klubDlaDruzyny(s, p[0]), klubDlaDruzyny(s, p[1])];
 }
+/** Schemat rundy wstępnej STS PP jako pary klubów gry (pkt 4.2): [gospodarz, gość]. */
+export function schematWstepnej(s: StanGry): [string, string][] {
+  const sk = skladBiezacy(s); if (!sk) return [];
+  return sk.wstepna.map(([a, b]) => [klubDlaDruzyny(s, a), klubDlaDruzyny(s, b)] as [string, string]);
+}
 /** Kolejność losowania par rundy STS PP: wstępna — schemat; I runda — zdobywcy PP ZPN (koszyk I) z rywalami z koszyka II. */
 export function ulozPary(s: StanGry, runda: number, lista: string[]): string[] {
   const sk = skladBiezacy(s); if (!sk) return lista;

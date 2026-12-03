@@ -21,7 +21,8 @@ import { PREMIE_PP_CENTRALNY } from "../data/nagrodyCentralne";
 // Generator pucharów (src/engine/generatorPucharow): skład STS PP wg regulaminu 2026/27, terminy rund, zwycięzcy innych podokręgów
 import { oprawaMeczuGracza, type OprawaMeczu } from "./generatorPucharow/oprawa";
 import { dataGry } from "./extranet";
-import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
+import { kolejnoscZLosowania, losowanieRundy, losujRundeSilnika, type LosowanieRundy } from "./generatorPucharow/losowanie";
+import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, schematWstepnej, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
 // Poziomy 5+ (IV liga i niżej) grają najpierw wojewódzki (regionalny) Puchar Polski — nazwa zależna od regionu.
@@ -267,7 +268,7 @@ function nowyPucharWew(s: StanGry): Puchar {
   let pole: string[] = [];
   for (let i = 0; i < startI; i++) {
     pole = [...pole, ...plan[i].wchodza.filter((id) => id !== s.mojKlub)];
-    const { zw, pary } = rozegrajRunde(s, pole, r.dogI, false);
+    const { zw, pary } = rozegrajRunde(s, pole, r.dogI, false, undefined, i);
     p.historia!.push({ nazwa: `${plan[i].nazwa} — ${r.nazwaEtapuI}${p.okreg ? `, ${p.okreg}` : ""}`, faza: "regionalny", pary }); pole = zw;
   }
   p.pole = pole;
@@ -289,8 +290,9 @@ function harmonogramRund(ile: number, kolejek: number): number[] {
   return Array.from({ length: ile }, (_, i) => Math.min(kolejek - 1, start + i));
 }
 /** Rozegranie całej rundy (pary losowane, gospodarz — niższa klasa); nieparzysta liczba — wolny los. */
-function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny: boolean, rundaSts?: number): { zw: string[]; pary: { dom: string; gosc: string; wynik: string }[] } {
-  const lista = rundaSts != null ? ulozPary(s, rundaSts, tasuj([...pole])) : tasuj([...pole]); // STS PP: schemat rundy wstępnej, koszyki I rundy
+function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny: boolean, rundaSts?: number, rundaZpn?: number): { zw: string[]; pary: { dom: string; gosc: string; wynik: string }[] } {
+  const los = rundaSts != null ? losowanieSilnika(s, "glowny", rundaSts, pole) : rundaZpn != null ? losowanieSilnika(s, "regionalny", rundaZpn, pole) : undefined; // losowanie.ts (koszyki wg regulaminu)
+  const lista = los ? kolejnoscZLosowania(los, pole) : rundaSts != null ? ulozPary(s, rundaSts, tasuj([...pole])) : tasuj([...pole]); // STS PP: schemat rundy wstępnej, koszyki I rundy
   const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
@@ -347,6 +349,22 @@ function rozegrajPare(s: StanGry, aId: string, bId: string, dogrywka = true, neu
 
 /** Regulamin PP (PZPN/ZPN): gospodarzem jest drużyna z niższej klasy rozgrywkowej; przy równych — kolejność z losowania. */
 function gospodarzNizszy(s: StanGry, a: string, b: string): [string, string] { const pa = s.kluby[a]?.pozaLiga ? 99 : s.kluby[a]?.poziom ?? 0, pb = s.kluby[b]?.pozaLiga ? 99 : s.kluby[b]?.poziom ?? 0; return pb > pa ? [b, a] : [a, b]; }
+
+/** Losowanie całej rundy w silniku (generatorPucharow/losowanie.ts): schemat rundy wstępnej, koszyki I rundy STS PP,
+ *  od 1/16 i w PP ZPN jeden koszyk; zapisane w p.losowanie — z niego para gracza i wszystkie pozostałe mecze rundy. */
+function losowanieSilnika(s: StanGry, faza: string, runda: number, pole: string[]): LosowanieRundy | undefined {
+  if (!zGeneratora(s) || (faza !== "glowny" && faza !== "regionalny")) return undefined;
+  const gl = faza === "glowny";
+  return losujRundeSilnika(s, faza, runda, pole, { schemat: gl && runda === 0 ? schematWstepnej(s) : undefined, koszykI: gl && runda === 1 ? (id) => zdobywcaZpnWStsPP(s, id) : undefined, final: gl && runda === NAZWY_GLOWNY.length - 1 });
+}
+/** Losowanie na żywo (UI): losuje teraz rundę, w której gra klub gracza (zapis jak w dniu meczu). */
+export function losowanieNaZywo(s: StanGry): { los: LosowanieRundy; nazwa: string } | null {
+  const p = s.puchar; if (!p || !moznaPuchar(s) || !zGeneratora(s)) return null;
+  losowanieMojegoMeczu(s, p);
+  const los = losowanieRundy(s, p.faza, p.runda); if (!los) return null;
+  const nazwy = p.faza === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
+  return { los, nazwa: nazwy[Math.min(p.runda, nazwy.length - 1)] };
+}
 
 /** Losuje rywala pucharowego z właściwej puli (regionalny = amatorzy regionu; główny = zawodowcy, coraz mocniejsi). */
 function losujRywala(s: StanGry, faza: "regionalny" | "glowny", runda: number): string {
@@ -542,7 +560,8 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
 
   // Pełne losowanie par rundy: mój mecz + pozostałe pary z pola uczestników (rozegrane szybko), zwycięzcy → kolejna runda.
   {
-    const pozostali = p.faza === "glowny" ? ulozPary(s, p.runda, tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub))) : tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub));
+    const losR = losowanieRundy(s, p.faza, p.runda);
+    const pozostali = losR ? kolejnoscZLosowania(losR, p.pole ?? [], [rywalId, s.mojKlub]) : p.faza === "glowny" ? ulozPary(s, p.runda, tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub))) : tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub));
     const pary: { dom: string; gosc: string; wynik: string }[] = [{ dom: uSiebie ? s.mojKlub : rywalId, gosc: uSiebie ? rywalId : s.mojKlub, wynik: wynikTekst }];
     const zwyciezcy: string[] = [awans ? s.mojKlub : rywalId];
     for (let i = 0; i + 1 < pozostali.length; i += 2) {
@@ -634,7 +653,8 @@ export function rundaPucharuAI(s: StanGry): boolean {
   // SIL-046: finał wyznacza liczba drużyn (2), nie numer rundy — przy większym polu rundy trwają aż zostanie jeden zwycięzca
   const fin = pole.length === 2;
   const r = fin ? nazwy.length - 1 : Math.max(0, Math.min(p.rundaAI ?? 0, nazwy.length - 2)); const nazwa = nazwy[r];
-  const lista = p.fazaGry === "glowny" ? ulozPary(s, rundaPrzed, tasuj([...pole])) : tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
+  const losAI = losowanieSilnika(s, p.fazaGry, rundaPrzed, pole);
+  const lista = losAI ? kolejnoscZLosowania(losAI, pole) : p.fazaGry === "glowny" ? ulozPary(s, rundaPrzed, tasuj([...pole])) : tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   for (let i = 0; i + 1 < lista.length; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
@@ -672,7 +692,15 @@ export function etapPucharu(s: StanGry): string {
 function losowanieMojegoMeczu(s: StanGry, p: Puchar): { rywal: string; uSiebie: boolean } {
   const n = p.najblizszy;
   if (n && n.sezon === s.sezon && n.kolejka === s.kolejka && n.runda === p.runda && n.faza === p.faza && s.kluby[n.rywal]) return n;
-  const rywal = losujRywala(s, p.faza as "regionalny" | "glowny", p.runda);
+  const rywal0 = losujRywala(s, p.faza as "regionalny" | "glowny", p.runda); // przygotowanie pola rundy (dochodzący, etap ZPN)
+  const finalG = p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1;
+  { const los = losowanieRundy(s, p.faza, p.runda) ?? losowanieSilnika(s, p.faza, p.runda, [s.mojKlub, ...(p.pole ?? [])]);
+    const para = los?.pary.find((x) => x.includes(s.mojKlub));
+    if (para && s.kluby[para[0]] && s.kluby[para[1]]) { // para z losowania całej rundy (koszyki i gospodarz wg regulaminu)
+      p.najblizszy = { sezon: s.sezon, kolejka: s.kolejka, runda: p.runda, faza: p.faza, rywal: para[0] === s.mojKlub ? para[1] : para[0], uSiebie: !finalG && para[0] === s.mojKlub };
+      return p.najblizszy;
+    } }
+  const rywal = rywal0;
   // Finał głównego PP na neutralnym obiekcie (PGE Narodowy). Regulaminy PP (PZPN/ZPN): gospodarzem jest drużyna z NIŻSZEJ klasy; przy równych — losowanie.
   const finalGlowny = p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1;
   const pM = s.kluby[s.mojKlub].poziom, pR = s.kluby[rywal].poziom;

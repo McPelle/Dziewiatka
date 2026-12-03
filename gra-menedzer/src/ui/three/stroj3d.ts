@@ -10,11 +10,11 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { nalozTkanine } from "./zasoby/tkaniny";
-import { malujProjekt, projektZOpcji, RZUT, type ProjektStroju } from "./wzorStroju";
+import { malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 
-const WERSJA = 2; // 2: bramkarz z rękami wzdłuż tułowia
+const WERSJA = 3; // 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska)
 import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
@@ -142,7 +142,7 @@ function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial
 
 // ————————————————————————————— silnik —————————————————————————————
 const SZ = 320;
-interface Silnik { renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; grupa: THREE.Group; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture }
+interface Silnik { renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; grupa: THREE.Group; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture; plotnoR: HTMLCanvasElement; texR: THREE.CanvasTexture }
 let silnik: Silnik | null = null, brak = false;
 
 export function webglDostepny(): boolean {
@@ -168,13 +168,15 @@ function zbuduj(): Silnik | null {
     const grupa = new THREE.Group(); scena.add(grupa);
     const plotno = document.createElement("canvas");
     const tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
-    silnik = { renderer, scena, kamera, grupa, plotno, tex };
+    const plotnoR = document.createElement("canvas"); // rękawy: osobna tekstura (rozwinięcie wokół ramienia) — ostre naszywki, napisy, opaska
+    const texR = new THREE.CanvasTexture(plotnoR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 8; texR.generateMipmaps = true;
+    silnik = { renderer, scena, kamera, grupa, plotno, tex, plotnoR, texR };
     return silnik;
   } catch { brak = true; return null; }
 }
 function zwolnij() {
   const s = silnik; silnik = null; if (!s) return;
-  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }
+  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.texR.dispose(); s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }
 }
 
 /** Tkaniny (mapy normalnych i ORM) dekodują się asynchronicznie — pierwszy render czeka na nie (najwyżej 3 s). */
@@ -190,10 +192,12 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   const s = zbuduj(); if (!s) return null;
   const model = await ladujCzesci(); if (!model) return null; const lista = model.czesci;
   const p = projektZOpcji(o);
-  await malujProjekt(p, 1024, s.plotno); s.tex.needsUpdate = true;
+  await malujProjekt(p, 1024, s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
+  await malujRekawy(p, 1024, s.plotnoR); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
   for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | undefined; m?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);
+  wlaczRekawy(kosz, s.texR, { value: 1 }, { poz: "vSP", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
   const trimG = p.getry.toLowerCase() === p.dodatek.toLowerCase() ? p.baza : p.dodatek;
   const getry = materialGetrow(p.getry, trimG);
   const skora = o.skora ? new THREE.MeshStandardMaterial({ color: ODCIEN_SKORY(o.skora), roughness: 0.6 }) : null;

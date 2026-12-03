@@ -75,7 +75,7 @@ const ZMIENNA_DANYCH = /^(ZRODL|ZR_|URL|LINK|WIKI|SVG_NS|ZRODLA_)/i;
 const POLA_UI = new Set(["zrodlo", "zrodla", "zrodloUrl", "zrodlaUrl", "url", "urle", "linki", "link", "faktyZrodla", "infobox", "wiki", "zrodloOpisu", "przypis"]);
 const IDENT_UI = new Set(["ZRODLO_ARCHIWUM", "zrodlaArchiwum", "openURL"]);
 
-interface Trafienie { plik: string; linia: number; rodzaj: string; tekst: string }
+interface Trafienie { plik: string; linia: number; rodzaj: string; tekst: string; pelny?: string }
 
 function nazwaWlasciwosci(n: ts.Node | undefined): string | undefined {
   if (!n) return undefined;
@@ -140,7 +140,7 @@ function skanuj(plik: string, wszystko: boolean): Trafienie[] {
   const linia = (n: ts.Node) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
   const sprawdzTekst = (t: string, n: ts.Node, gdzie = "") => {
     if (WYJATKI.some(([f, re]) => f.test(rel) && re.test(t))) return;
-    for (const [rodzaj, re] of WZORCE) if (re.test(t)) { out.push({ plik: rel, linia: linia(n), rodzaj, tekst: (gdzie ? gdzie + ": " : "") + t.replace(/\s+/g, " ").trim().slice(0, 160) }); break; }
+    for (const [rodzaj, re] of WZORCE) if (re.test(t)) { out.push({ plik: rel, linia: linia(n), rodzaj, tekst: (gdzie ? gdzie + ": " : "") + t.replace(/\s+/g, " ").trim().slice(0, 160), pelny: t }); break; }
   };
   /** Teksty w zagnieżdżonym JSON-ie (dane wczytywane JSON.parse) — z pominięciem pól źródeł. */
   const json = (v: unknown, n: ts.Node, klucz: string) => {

@@ -4,8 +4,10 @@
 // tył — lustrzanie (widz patrzy na plecy). Wzór (pasy, obręcze, szarfa, połówki, szachownica, rękawy), herb, logo producenta,
 // sponsorzy (wersja jednokolorowa z logoSponsora — nadruk w kontrze do materiału), naszywka ligi, nazwisko i numer.
 // Shader rzutuje panel na tkaninę: nadruk dostaje fałdy, splot i światło materiału (wtopiony, nie naklejony).
+import type * as THREE from "three";
 import { kolorNadruku, uriLogo } from "../logoSponsora";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
+import { planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
 
 export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
 export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number }
@@ -173,7 +175,8 @@ function wieniec(P: Panel, cx: number, cy: number, kolor: string, od: number, do
 }
 
 /** Maluje cały projekt stroju. `R` — bok jednego panelu w pikselach (płótno 2R × 2R). */
-export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanvasElement): Promise<HTMLCanvasElement> {
+export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanvasElement, o: { rekawy?: "osobno" | "rzut" } = {}): Promise<HTMLCanvasElement> {
+  const rzutRekawow = o.rekawy !== "osobno"; // „osobno” — rękawy maluje malujRekawy (osobna tekstura, wlaczRekawy w shaderze)
   const c = plotno ?? document.createElement("canvas"); c.width = c.height = 2 * R;
   const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, 2 * R);
   const K = RZUT.koszulka, S = RZUT.spodenki;
@@ -182,10 +185,11 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   wzorKoszulki(przod, p); wzorKoszulki(tyl, p);
   const ed = p.edycja ?? {};
   // mankiety edycji (obszycie: 1–2 paski przy brzegu rękawa; bramkarz — przy nadgarstku)
-  if (ed.mankiety?.length) for (const P of [przod, tyl]) for (const st of [1, -1] as const) ed.mankiety.slice(0, 2).forEach((k, i) => p.bramkarz ? pasRekawa(P, st, 0.1 + i * 0.012, 0.112 + i * 0.012, k, true) : pasRekawa(P, st, 0.112 + i * 0.012, 0.124 + i * 0.012, k));
+  if (rzutRekawow && ed.mankiety?.length) for (const P of [przod, tyl]) for (const st of [1, -1] as const) ed.mankiety.slice(0, 2).forEach((k, i) => p.bramkarz ? pasRekawa(P, st, 0.1 + i * 0.012, 0.112 + i * 0.012, k, true) : pasRekawa(P, st, 0.112 + i * 0.012, 0.124 + i * 0.012, k));
   // opaski: kapitańska na lewym rękawie (+x), żałobna na lewym (u kapitana — na prawym)
-  for (const P of [przod, tyl]) {
-    if (p.opaski?.kapitan) opaskaNa(P, 1, p.opaski.kapitan.kolor, p.opaski.kapitan.napis, p.opaski.kapitan.obwodka);
+  const opR = p.opaski?.kapitan ? planRekawow(wejscieRekawow(p)).lewy.find((e) => e.typ === "opaska") : undefined; // kolor zawsze kontrastowy do rękawa
+  if (rzutRekawow) for (const P of [przod, tyl]) {
+    if (p.opaski?.kapitan) opaskaNa(P, 1, opR?.kolor ?? p.opaski.kapitan.kolor, p.opaski.kapitan.napis, opR?.obwodka ?? p.opaski.kapitan.obwodka);
     if (p.opaski?.zaloba) opaskaNa(P, p.opaski.kapitan ? -1 : 1, "#111111", "");
   }
   const sp = p.sponsorzy ?? {};
@@ -203,14 +207,14 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105, "poziomy", wzorzysty);
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
   // prawy rękaw (−x): naszywka rozgrywek, pod nią druga (sponsor rozgrywek 1. Ligi / kampania UEFA) — mniejsza
-  for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072);
+  if (rzutRekawow) for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072);
   // lewy rękaw (+x): naszywka (PP na obu rękawach, kampania reprezentacji) — sponsor rękawa niżej
-  for (const n of nzw.lewy.slice(0, 1)) await naszywkaNa(przod, n, 0.275, 1.482, 0.062);
+  if (rzutRekawow) for (const n of nzw.lewy.slice(0, 1)) await naszywkaNa(przod, n, 0.275, 1.482, 0.062);
   // śliniak: przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi)
   if (nzw.sliniak) await naszywkaNa(przod, nzw.sliniak, 0, p.kolnierz === "V" ? 1.425 : 1.445, 0.036);
   for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) await naszywkaNa(przod, n, 0.088 + i * 0.05 - (nzw.nadHerbem.length > 1 ? 0.025 : 0), 1.512, 0.022);
   const kolRekawa = p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza;
-  await nadruk(przod, sp.rekaw, kolRekawa, 0.275, nzw.lewy.length ? 1.415 : 1.475, 0.09, nzw.lewy.length ? 0.04 : 0.05, "napis");
+  if (rzutRekawow) await nadruk(przod, sp.rekaw, kolRekawa, 0.275, nzw.lewy.length ? 1.415 : 1.475, 0.09, nzw.lewy.length ? 0.04 : 0.05, "napis");
   // ——— tył: kark, sponsor nad nazwiskiem, nazwisko, numer, sponsor pod numerem ———
   if (ed.napisKark || ed.flagaKark) { // edycja: hasło / lata / flaga na karku zamiast sponsora karku
     const fx = ed.napisKark ? -0.075 : 0;
@@ -238,4 +242,116 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   if (p.herb) { const im = await obraz(p.herb); if (im) { const s2 = m2p(sPrz, 0.045), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s2 : s2 * a, h = a > 1 ? s2 / a : s2; g.drawImage(im, px(sPrz, 0.1) - w / 2, py(sPrz, 0.93) - h / 2, w, h); } }
   await nadruk(sPrz, sp.spodenki, p.spodenki, 0.1, p.herb ? 0.86 : 0.85, 0.09, 0.03, "napis");
   return c;
+}
+
+// ————————————————————————————— RĘKAWY: osobna tekstura (rozwinięcie walca wokół osi ramienia) —————————————————————————————
+// Płótno 2R × R: lewa połowa — LEWY rękaw zawodnika (+x), prawa — PRAWY (−x). Oś pozioma — kąt wokół ramienia (środek panelu =
+// zewnętrzna strona; na lewym rękawie kąt rośnie w lewo, żeby napisy czytały się z zewnątrz), oś pionowa — odległość od barku
+// (0 … REKAW.TL m). Co i gdzie — WYŁĄCZNIE z planu engine/generatorNaszywek/rekawy.ts (planRekawow), ten sam w testerze.
+/** Kolor rękawa koszulki (wzór „rękaw” i połówki — kolor dodatkowy). */
+export function kolorRekawaProjektu(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek">): string { return p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza; }
+/** Wejście planu rękawów z projektu stroju. */
+export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
+  const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
+  const n = (x: NaszywkaProjektu) => ({ klucz: x.uri, prop: x.prop, tlo: x.tlo, obwodka: x.obwodka });
+  return { bramkarz: p.bramkarz, kolorRekawa: kolorRekawaProjektu(p), prawy: nzw.prawy.slice(0, 2).map(n), lewy: nzw.lewy.slice(0, 1).map(n), sponsorRekawa: p.sponsorzy?.rekaw,
+    kapitan: p.opaski?.kapitan, zaloba: !!p.opaski?.zaloba, mankiety: p.edycja?.mankiety };
+}
+/** Plan rękawów projektu (do testów i podpowiedzi). */
+export function planRekawowProjektu(p: ProjektStroju): PlanRekawow { return planRekawow(wejscieRekawow(p)); }
+
+export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement): Promise<HTMLCanvasElement> {
+  const c = plotno ?? document.createElement("canvas"); c.width = 2 * R; c.height = R;
+  const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, R);
+  const plan = planRekawowProjektu(p);
+  const nasz = new Map<string, NaszywkaProjektu>();
+  const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
+  for (const x of [...nzw.prawy, ...nzw.lewy]) nasz.set(x.uri, x);
+  const kx = R / (2 * Math.PI * REKAW.PROMIEN), ky = R / REKAW.TL; // px na metr: wokół i wzdłuż
+  for (const [strona, L] of [[1, plan.lewy], [-1, plan.prawy]] as const) {
+    const ox = strona > 0 ? 0 : R, f = strona > 0 ? -1 : 1;
+    const X = (th: number) => ox + (0.5 + f * th / (2 * Math.PI)) * R, Y = (t: number) => t * ky;
+    g.save(); g.beginPath(); g.rect(ox, 0, R, R); g.clip();
+    for (const e of L) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
+    g.restore();
+  }
+  return c;
+}
+async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { X: (th: number) => number; Y: (t: number) => number; kx: number; ky: number; ox: number; R: number; f: number; nasz: Map<string, NaszywkaProjektu>; kolorRekawa: string }) {
+  const y0 = k.Y(e.t0), y1 = k.Y(e.t1), cy = (y0 + y1) / 2, hPx = y1 - y0;
+  const xa = k.X(e.th0), xb = k.X(e.th1), x0 = Math.min(xa, xb), wPx = Math.abs(xb - xa), cx = x0 + wPx / 2;
+  const tekst = (t: string, x: number, y: number, wysM: number, kol: string, maxSzerPx?: number) => {
+    g.save(); g.translate(x, y); g.scale(k.kx / k.ky, 1); // tekst w jednostkach „wzdłuż”, rozciągnięty do fizycznych proporcji wokół rękawa
+    const H = wysM * k.ky; g.font = `900 ${H}px 'Arial Black', 'Helvetica Neue', Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    if (maxSzerPx) { const w = g.measureText(t).width * (k.kx / k.ky); if (w > maxSzerPx) g.scale(maxSzerPx / w, 1); }
+    g.fillStyle = kol; g.fillText(t, 0, H * 0.05); g.restore();
+  };
+  switch (e.typ) {
+    case "mankiet": case "zaloba": g.fillStyle = e.kolor!; g.fillRect(k.ox, y0, k.R, hPx); break;
+    case "opaska": {
+      g.fillStyle = e.obwodka ?? e.kolor!; g.fillRect(k.ox, y0, k.R, hPx);
+      const b = Math.max(1, hPx * 0.12); g.fillStyle = e.kolor!; g.fillRect(k.ox, y0 + b, k.R, hPx - 2 * b);
+      // „C” z przodu-boku i z boku (widoczne z każdej kamery), napis w kontrze
+      for (const th of [REKAW.TH_NASZYWKI, REKAW.TH_NASZYWKI + 1.1, REKAW.TH_NASZYWKI - 1.1]) tekst(e.napis ?? "C", k.X(th), cy, e.wysNapisu ?? (e.t1 - e.t0) * 0.75, e.kolorNapisu ?? "#ffffff");
+      break;
+    }
+    case "naszywka": case "naszywkaPod": {
+      const n = e.klucz ? k.nasz.get(e.klucz) : undefined; if (!n) break;
+      const im = await obraz(n.uri), r = Math.min(wPx, hPx) * (n.promien / 8);
+      const zaokr = () => { g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + wPx, y0, x0 + wPx, y1, r); g.arcTo(x0 + wPx, y1, x0, y1, r); g.arcTo(x0, y1, x0, y0, r); g.arcTo(x0, y0, x0 + wPx, y0, r); g.closePath(); };
+      if (n.tlo) { zaokr(); g.fillStyle = n.tlo; g.fill(); }
+      if (im) { g.save(); zaokr(); g.clip(); const s = n.tlo ? 0.8 : 1; g.drawImage(im, cx - wPx * s / 2, cy - hPx * s / 2, wPx * s, hPx * s); g.restore(); }
+      zaokr(); g.lineWidth = Math.max(1.5, hPx * 0.05); g.strokeStyle = n.obwodka; g.stroke();
+      break;
+    }
+    case "sponsor": {
+      const wiersze = e.wiersze ?? [e.klucz ?? ""], kol = e.kolorNapisu ?? kolorNadruku(k.kolorRekawa);
+      const hW = (e.wysNapisu ?? 0.02) * k.ky, krok = hPx / wiersze.length;
+      for (const [i, w] of wiersze.entries()) {
+        const im = await obraz(uriLogo(w, { uklad: "napis", mono: kol }));
+        const yc = y0 + krok * (i + 0.5);
+        if (im) { const a = im.naturalWidth / Math.max(1, im.naturalHeight); let dh = hW * 1.15, dw = dh * a * (k.kx / k.ky); if (dw > wPx) { dw = wPx; dh = dw / a / (k.kx / k.ky); } g.drawImage(im, cx - dw / 2, yc - dh / 2, dw, dh); }
+        else tekst(w, cx, yc, e.wysNapisu ?? 0.02, kol, wPx);
+      }
+      break;
+    }
+  }
+}
+
+/** GLSL: kolor z tekstury rękawów dla punktu siatki w pozie spoczynkowej (p — position). Zwraca rgba (a = 0 poza rękawem). */
+export const REKAW_GLSL = /* glsl */ `
+uniform sampler2D uRekTex; uniform float uRekGot;
+vec4 rekawKolor(vec3 p) {
+  float s = p.x > 0.0 ? 1.0 : -1.0;
+  vec3 B = vec3(0.21 * s, 1.516, 0.019), L = vec3(0.395 * s, 1.304, 0.02), D = vec3(0.54 * s, 1.165, 0.227);
+  vec3 ax = normalize(L - B); float Lu = length(L - B);
+  vec3 d = p - B; float t = dot(d, ax); float tt = t; vec3 baza = B;
+  if (t > Lu) { ax = normalize(D - L); baza = L; d = p - L; t = dot(d, ax); tt = Lu + t; }
+  vec3 r = d - ax * t;
+  float w = (1.0 - smoothstep(0.1, 0.112, length(r))) * smoothstep(0.004, 0.014, tt) * step(0.16, p.x * s);
+  if (w <= 0.0) return vec4(0.0);
+  vec3 o = normalize(cross(cross(ax, vec3(0.0, 0.0, 1.0)), ax)); if (o.x * s < 0.0) o = -o;
+  vec3 fr = normalize(cross(ax, o)); if (fr.z < 0.0) fr = -fr;
+  float th = atan(dot(r, fr), dot(r, o));
+  float u = 0.5 + (s > 0.0 ? -th : th) / 6.2831853;
+  float v = tt / ${REKAW.TL.toFixed(3)};
+  vec4 c = texture2D(uRekTex, vec2((s > 0.0 ? 0.0 : 0.5) + clamp(u, 0.002, 0.998) * 0.5, 1.0 - clamp(v, 0.002, 0.998)));
+  return vec4(c.rgb, c.a * w * uRekGot);
+}`;
+/** Dokleja rękawy do materiału stroju (stroj3d, pilkarzModel — przez łańcuch onBeforeCompile): po linii `kotwica` w shaderze
+ *  fragmentów miesza kolor rękawów. `poz` — nazwa varying z pozycją spoczynkową wierzchołka. Jeden program dla wszystkich. */
+export function wlaczRekawy(m: THREE.Material, tex: THREE.Texture, gotowe: { value: number }, o: { poz: string; kotwica: string }) {
+  if ((m.userData as { rekawy?: boolean }).rekawy) { (m.userData.rekTex as { value: THREE.Texture }).value = tex; m.userData.rekGot = gotowe; return; }
+  const uTex = { value: tex }; m.userData.rekawy = true; m.userData.rekTex = uTex;
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
+    sh.uniforms.uRekTex = uTex; sh.uniforms.uRekGot = m.userData.rekGot ?? gotowe;
+    if (!sh.fragmentShader.includes(o.kotwica)) return;
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + REKAW_GLSL)
+      .replace(o.kotwica, `${o.kotwica}\n{ vec4 cR = rekawKolor(${o.poz}); diffuseColor.rgb = mix(diffuseColor.rgb, cR.rgb, cR.a); }`);
+  };
+  m.userData.rekGot = gotowe;
+  m.customProgramCacheKey = () => `${prevKey.call(m)}|rekawy`;
+  m.needsUpdate = true;
 }
