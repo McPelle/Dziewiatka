@@ -38,6 +38,7 @@ import { ustawStanStroju } from "./zasoby/tkaniny";
 import { strojMeczu } from "../naszywkiObraz";
 import { dataGry } from "../../engine/extranet";
 import { jestDerby } from "../../engine/derby";
+import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
 import { malujProjekt, projektZOpcji } from "./wzorStroju";
 import type { ProjektTekstura } from "./pilkarzModel";
@@ -131,8 +132,9 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
     // tryb deweloperski: test dużego stadionu (window.__mecz3dStadion = fragment nazwy klubu, __mecz3dWidzowie = liczba widzów)
     const testS = typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__ ? (window as any).__mecz3dStadion as string | undefined : undefined;
-    const kdS = (testS && Object.values(s.kluby).find((k) => k.nazwa.includes(testS))) || kd;
-    if (kdS !== kd) { ust = { ...ust, widzowie: (window as any).__mecz3dWidzowie ?? Math.round(kdS.pojemnosc * 0.9), derby: true, wieczor: true }; m.sektorGosci = 1200; }
+    const kdS = (testS && Object.values(s.kluby).find((k) => k.nazwa.includes(testS))) || stadionNeutralny(m, kd) || kd; // finał STS PP — PGE Narodowy
+    if (kdS !== kd && kdS.nazwa === "PGE Narodowy" && !testS) { ust = { ...ust, widzowie: Math.max(ust.widzowie ?? 0, Math.round(kdS.pojemnosc * 0.85)) }; } // finał na neutralnym obiekcie: pełny Narodowy
+    else if (kdS !== kd) { ust = { ...ust, widzowie: (window as any).__mecz3dWidzowie ?? Math.round(kdS.pojemnosc * 0.9), derby: true, wieczor: true }; m.sektorGosci = 1200; }
     // studio pogody i światła (pogodaSwiatlo/): plan z daty gry, godziny, miasta klubu i generatora pogody — śnieg tylko zimą, jupitery tylko z masztami
     const pogPlan = tvObraz && !studio?.pogodaSwiatlo?.wylacz ? planMeczu(s, kdS, dataMeczu, studio?.godz ?? ust.godz, { pogoda: ust.pogoda, noc: ust.noc, lekka: ust.lekka, telefon: typeof navigator !== "undefined" && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? ""), nadpisz: studio?.pogodaSwiatlo }) : undefined;
     if (pogPlan) { ust = { ...ust, pogoda: pogPlan.pogoda }; if (pogPlan.jupitery.wlaczone && !ust.noc) wieczor = true; }

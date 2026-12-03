@@ -29,7 +29,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Arka Babice": { stadion: "Boisko Arka Babice", adres: "Zakopiańska 23, Babice" },
   "Arka Prusewo": { stadion: "Stadion \"Wembley\" Prusewo", adres: "Słoneczna 12, Prusewo" },
   "Arkadia Malechowo": { stadion: "Boisko KS Arkadia", adres: "Malechowo 65B" },
-  "Astra Ustronie Morskie": { stadion: "Stadion NKS Astra", adres: "ul. Wojska Polskiego (adres klubu wg 90minut; brak nr), 78-111 Ustronie Morskie" }, // stadion: https://regiowyniki.pl/mecz/303534/Pilka_Nozna/Zachodniopomorskie/4_Liga/
+  "Astra Ustronie Morskie": { stadion: "Stadion NKS Astra", adres: "ul. Wojska Polskiego, 78-111 Ustronie Morskie" }, // stadion: https://regiowyniki.pl/mecz/303534/Pilka_Nozna/Zachodniopomorskie/4_Liga/
   "Ava Grądy": { stadion: "Boisko piłkarskie", adres: "Grądy 99" },
   "Babia Góra Lipnica Wielka": { stadion: "Stadion KS Babia Góra", adres: "Lipnica Wielka 560A" },
   "Babia Góra Sucha Beskidzka": { stadion: "Stadion MKS Babia Góra Sucha Beskidzka", adres: "Adama Mickiewicza 9, Sucha Beskidzka" },
@@ -295,7 +295,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Jedność Przewłoki": { stadion: "Boisko piłkarskie", adres: "Przewłoki, 73-116" },
   "Jedność Tuczno": { stadion: "Boisko piłkarskie", adres: "Wolności, 78-640 Tuczno" }, // stadion: https://regiowyniki.pl/mecz/302009/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Jeziorak II Szczecin": { adres: "Produkcyjna 25/10 (dz. Załom), 70-895 Szczecin" },
-  "Jeziorak Szczecin": { stadion: "Obiekt Sportowy Szczecin-Załom", adres: "Produkcyjna 25/10 (adres klubu wg 90minut; dz. Załom), 70-895 Szczecin" }, // stadion: https://regiowyniki.pl/mecz/303861/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
+  "Jeziorak Szczecin": { stadion: "Obiekt Sportowy Szczecin-Załom", adres: "Produkcyjna 25/10, 70-895 Szczecin" }, // stadion: https://regiowyniki.pl/mecz/303861/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Jeziorak Zbiczno": { stadion: "Boisko sportowe", adres: "Szosa Brodnicka 77, Zbiczno" },
   "Jordan Jordanów": { stadion: "Stadion Miejski", adres: "Kolejowa 79, Jordanów" },
   "Jordan Sum II Zakliczyn": { stadion: "Boisko KS Jordan", adres: "Podlesie 63, Zakliczyn" },
@@ -535,7 +535,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Orzeł Kcynia": { stadion: "Boisko MLKS Orzeł", adres: "Poznańska 31, Kcynia" },
   "Orzeł Małkocin": { stadion: "Boisko KP Orzeł", adres: "Małkocin, 73-110" },
   "Orzeł Miechowice Małe": { stadion: "Stadion sportowy Miechowice Małe" },
-  "Orzeł Mrzeżyno": { stadion: "Stadion OSiR", adres: "Jednostka Wojskowa 3346 (lokalizacja stadionu wg 90minut), 72-331 Mrzeżyno" }, // stadion: https://regiowyniki.pl/mecz/305442/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
+  "Orzeł Mrzeżyno": { stadion: "Stadion OSiR", adres: "Jednostka Wojskowa 3346, 72-331 Mrzeżyno" }, // stadion: https://regiowyniki.pl/mecz/305442/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Orzeł Myślenice": { stadion: "Stadion LKS Orzeł", adres: "Andrzeja Marka 7, Myślenice" },
   "Orzeł Nowa Wieś": { stadion: "Boisko UKS Orzeł", adres: "Nowa Wieś 41" },
   "Orzeł Osowo": { stadion: "Stadion Sportowy KS Orzeł Osowo", adres: "Wielewska 46, Osowo" },
@@ -617,7 +617,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Potok Więckowice": { stadion: "Stadion LKS Potok Więckowice", adres: "Sportowa 1, Więckowice" },
   "Power Chodecz": { stadion: "Stadion Miejski im. rotmistrza Witolda Pileckiego", adres: "Warszawska 17, Chodecz" },
   "Powiśle Bolesław": { stadion: "Boisko sportowe w Bolesławie", adres: "Bolesław 22" },
-  "Prawobrzeże Świnoujście": { stadion: "Stadion OSiR", adres: "Białoruska 2 (siedziba/biuro klubu wg 90minut; NIE potwierdzony stadion — Świnoujście wieloobiektowe), 72-602" }, // stadion: https://regiowyniki.pl/mecz/305169/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
+  "Prawobrzeże Świnoujście": { stadion: "Stadion OSiR", adres: "Białoruska 2, 72-602" }, // stadion: https://regiowyniki.pl/mecz/305169/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Promień II Kowalewo Pomorskie": { stadion: "Stadion LKS Promień", adres: "Chopina 26, Kowalewo Pomorskie" },
   "Promień Kowalewo Pomorskie": { stadion: "Stadion LKS Promień", adres: "Chopina 26, Kowalewo Pomorskie" },
   "Promień Mikluszowice": { stadion: "Boisko piłkarskie", adres: "Mikluszowice 32, 32-708 Mikluszowice" }, // stadion: https://regiowyniki.pl/mecz/298052/Pilka_Nozna/Malopolskie/Klasa_B/
@@ -820,7 +820,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Victoria Sianów": { stadion: "Gminny Stadion w Sianowie", adres: "ul. Strzelecka 11, 76-004 Sianów" },
   "Victoria Smólnik": { stadion: "Boisko piłkarskie", adres: "Smólnik 24, 87-815 Smólnik" },
   "Victoria Zalas": { stadion: "LKS Victoria Zalas", adres: "Sportowa 32, Zalas" },
-  "Vielgovia Szczecin": { stadion: "Boisko OKS Vielgovia", adres: "ul. Bałtycka 36 (adres klubu wg 90minut; dz. Wielgowo), 70-880 Szczecin" },
+  "Vielgovia Szczecin": { stadion: "Boisko OKS Vielgovia", adres: "ul. Bałtycka 36, 70-880 Szczecin" },
   "Viking Aleksandrów Kujawski": { stadion: "Stadion Miejski", adres: "Władysława Sikorskiego 8, Aleksandrów Kujawski" },
   "Vimobilia Będzino": { stadion: "Boisko Gminne", adres: "Będzino, 76-037" },
   "Vineta Wolin": { stadion: "Stadion Miejski", adres: "ul. Gryfitów 3 (nowszy wpis; starsze: Świerczewskiego 3), 72-510 Wolin" },

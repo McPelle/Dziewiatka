@@ -17,7 +17,7 @@ const UCHWALA = "(?:\\b(?:uchwał[aąyi]|Uchwała)\\s+(?:nr\\s+)?(?:PZPN\\s+|Zar
 /** Czy fragment jest przypisem / źródłem (do wycięcia w całości). */
 const PRZYPIS = new RegExp([
   "źródł(?![a-ząęółśżźćń]*\\s+(?:finansowani|przychod|dochod|utrzymani|wpływ))|zrodl", "\\bwg\\s+(?:" + SERWISY + "|" + DOMENA + "|infoboxu|źródła|danych|oryginał\\w*|artykułu)", SERWISY, DOMENA,
-  "\\bart\\.\\s*\\d", "§", NR_UEFA, "\\bust\\.\\s*\\d", "\\bpkt\\.?\\s*\\d", UCHWALA, "\\bAneks\\w*\\s+nr", "\\bzał\\.\\s*\\d",
+  "\\bart\\.\\s*\\d", "§", NR_UEFA, "\\bust\\.\\s*\\d", "\\bpkt\\.?\\s*\\d", UCHWALA, "\\bAneks\\w*\\s+nr", "uchwał\\w*\\s+(?:nr\\s+\\S+\\s+)?Zarządu", "\\bzał\\.\\s*\\d",
   "\\b(?:nie)?potwierdzon[a-ząęółśżźćń]*\\b(?!\\s+w\\s+Extranecie)|brak potwierdzeni", "wyszukiwark", "nie znaleziono", "\\bRSTP\\b", "Podręcznik\\w*\\s+(?:PZPN|\\d)", "Regulamin\\w*\\s+(?:Rozgrywek\\s+)?\\S*ZPN\\s+\\d{4}", "(?:^|\\s)_[a-z]{2,}\\d+\\w*",
 ].join("|"), "i");
 
@@ -38,7 +38,7 @@ function czyscPrzypisy(t: string): string {
 }
 
 /** Co zostaje z nawiasu po wycięciu przypisu i nie niesie treści („(PZPN)”, „(Podręcznik)”, „(IV)”, „(jak)”). */
-const RESZTKA = /^(?:[IVX]+(?:\s*[–-]\s*[IVX]+)?|lit\.\s*\w+|jak|i|w|\/\d+|PZPN|UEFA|FIFA|ZPN|PLP|RSTP|Podręcznik\w*(?:\s+PZPN)?|Regulamin\w*(?:\s+[\d./ ]+\w*(?:\s+Ligi)?)?|ustawa\s+\w+|u\.w\.t\.p\.a\.|nie reguluj\w*|zał\.?\s*\d*)$/i;
+const RESZTKA = /^(?:[IVX]+(?:\s*[–-]\s*[IVX]+)?|lit\.\s*\w+|jak|i|w|\/\d+|PZPN|UEFA|FIFA|ZPN|PLP|RSTP|Podręcznik\w*(?:\s+PZPN)?|Regulamin\w*(?:\s+[\d./ ]+\w*(?:\s+Ligi)?)?|ustawa\s+\w+|u\.w\.t\.p\.a\.|nie reguluj\w*|Zarządu\s+\S+|zał\.?\s*\d*)$/i;
 
 function czyscNawiasy(t: string): string {
   // od najbardziej zagnieżdżonych: (…) i […]
