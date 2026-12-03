@@ -1,0 +1,26 @@
+{
+  "baza": "CMU Graphics Lab Motion Capture Database",
+  "url": "http://mocap.cs.cmu.edu/",
+  "licencja": "„The motion capture data may be copied, modified, or redistributed without permission.” (mocap.cs.cmu.edu/faqs.php, sprawdzone 2026-12-03). Dozwolone także w produktach komercyjnych; bez konta i bez rejestracji.",
+  "atrybucja": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+  "uwaga": "Pobieramy wyłącznie pliki ASF/AMC wymienione niżej. Do repozytorium trafiają tylko wyprowadzone, przycięte trajektorie (wzorce/*.json), surowe pliki zostają w katalogu roboczym.",
+  "proby": [
+    {"id": "10_02", "fps": 120, "opis": "soccer - kick ball", "do": "strzał podbiciem (rozbieg, noga postawna, zamach, kontakt, wybrzmienie)"},
+    {"id": "10_05", "fps": 120, "opis": "soccer - kick ball", "do": "strzał podbiciem — druga próba (uśrednienie faz)"},
+    {"id": "11_01", "fps": 120, "opis": "soccer - kick ball", "do": "strzał — inny wykonawca (rozrzut stylu)"},
+    {"id": "16_35", "fps": 120, "opis": "run/jog", "do": "walidacja truchtu (krzywe kątów kolana/biodra)"},
+    {"id": "16_08", "fps": 120, "opis": "run/jog, sudden stop", "do": "hamowanie / zatrzymanie"},
+    {"id": "127_13", "fps": 120, "opis": "Run Side Step Left", "do": "zmiana kierunku w lewo (odbicie z nogi zewnętrznej)"},
+    {"id": "127_14", "fps": 120, "opis": "Run Side Step Right", "do": "zmiana kierunku w prawo"},
+    {"id": "90_16", "fps": 120, "opis": "fall on face", "do": "upadek po faulu (do przodu)"},
+    {"id": "140_01", "fps": 120, "opis": "Get Up Face Down", "do": "wstawanie z leżenia na brzuchu"},
+    {"id": "140_08", "fps": 120, "opis": "Get Up From Ground Laying on Back", "do": "wstawanie z leżenia na plecach"},
+    {"id": "143_22", "fps": 120, "opis": "Catch And Throw Football", "do": "wyrzut ręką bramkarza (rzut górny)"},
+    {"id": "111_33", "fps": 120, "opis": "Throwing", "do": "wyrzut — drugi wykonawca"},
+    {"id": "113_15", "fps": 120, "opis": "Sit in chair and get up", "do": "ławka: wstawanie z siedzenia"},
+    {"id": "18_10", "fps": 120, "opis": "quarrel - angry hand gestures", "do": "ławka/trener: złość, gestykulacja"},
+    {"id": "13_27", "fps": 120, "opis": "direct traffic, wave, point", "do": "sędzia: wskazanie kierunku, gest ręką"},
+    {"id": "49_06", "fps": 120, "opis": "cartwheel", "do": "cieszynka: gwiazda"},
+    {"id": "102_26", "fps": 120, "opis": "DefensiveMoveZigZag", "do": "krok odstawny obrońcy / sędzia bokiem"}
+  ]
+}
