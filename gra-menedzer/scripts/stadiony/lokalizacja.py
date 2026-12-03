@@ -8,7 +8,7 @@
 #      (nie boisko sąsiedniej wsi); przy kilku — z trybunami/stadionem, potem największe i najbliższe centrum,
 #   4. bez narysowanego boiska, gdy miejscowość jest pewna — wolne miejsce przy centrum (otoczenie z OSM, obiekt z profilu).
 # Zwraca słownik jak w dane/obiekty.json: lat, lon, zapytanie, typ, pewnosc (+ 'osm' boiska do analizy) albo None.
-import math, re, time, unicodedata
+import json, math, os, re, threading, time, unicodedata
 import siec
 
 OGOLNE = set('''ks lks gks mks uks luks klks sks kks tks zks lzs ap akademia pilkarska pilkarski sportowa sportowy sportowe klub
@@ -72,23 +72,61 @@ def w_wielokacie(p, poly):
 
 MIEJSCA = ('city', 'town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling', 'borough')
 
+KAFEL = 0.25  # stopnie; kafle danych sportowych OSM (boiska, stadiony, ośrodki, trybuny, miejscowości) — raz na przebieg i na dysku
+_KAFLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.cache', 'kafle'); _kafle_mem = {}; _kafle_lock = threading.Lock(); _kafel_locks = {}
+def kafel(i, j):
+    """Wszystkie boiska/obiekty sportowe i miejscowości w kaflu (i, j) — jedno zapytanie Overpass zamiast jednego na klub."""
+    key = f'{i}_{j}'
+    with _kafle_lock:
+        if key in _kafle_mem: return _kafle_mem[key]
+        lk = _kafel_locks.setdefault(key, threading.Lock())
+    with lk:
+        if key in _kafle_mem: return _kafle_mem[key]
+        os.makedirs(_KAFLE, exist_ok=True); pc = os.path.join(_KAFLE, key + '.json'); el = None
+        if os.path.exists(pc):
+            try: el = json.load(open(pc, encoding='utf-8'))
+            except ValueError: el = None
+        if el is None:
+            b = f'{i * KAFEL:.4f},{j * KAFEL:.4f},{(i + 1) * KAFEL:.4f},{(j + 1) * KAFEL:.4f}'
+            zap = f'''[out:json][timeout:180];(
+way["leisure"="pitch"][!"sport"]({b});way["leisure"="pitch"]["sport"~"soccer|football"]({b});
+way["leisure"~"^(stadium|sports_centre)$"]({b});relation["leisure"~"^(stadium|sports_centre|pitch)$"]({b});
+way["building"~"^(grandstand|stadium)$"]({b});way["leisure"="bleachers"]({b});
+node["place"~"^({'|'.join(MIEJSCA)})$"]({b});
+);out tags geom;'''
+            js = None
+            for proba in range(5):  # lustra Overpass bywają chwilowo przeciążone
+                js = siec.overpass_json(zap)
+                if js is not None: break
+                time.sleep(15 * (proba + 1))
+            if js is None: return None
+            el = js.get('elements', [])
+            for e in el:  # do szybkiego filtrowania: obrys → bounds
+                if e['type'] == 'way' and e.get('geometry') and 'bounds' not in e:
+                    g = [x for x in e['geometry'] if x]
+                    e['bounds'] = {'minlat': min(x['lat'] for x in g), 'maxlat': max(x['lat'] for x in g), 'minlon': min(x['lon'] for x in g), 'maxlon': max(x['lon'] for x in g)}
+            tmp = pc + '.tmp'; json.dump(el, open(tmp, 'w', encoding='utf-8'), separators=(',', ':')); os.replace(tmp, pc)
+        with _kafle_lock: _kafle_mem[key] = el
+        return el
+def elementy_obszaru(s, w, n, e):
+    wyn = {}
+    for i in range(math.floor(s / KAFEL), math.floor(n / KAFEL) + 1):
+        for j in range(math.floor(w / KAFEL), math.floor(e / KAFEL) + 1):
+            el = kafel(i, j)
+            if el is None: return None
+            for x in el: wyn[(x['type'], x['id'])] = x
+    return list(wyn.values())
+
 def kandydaci(lat, lon, r):
     """Boiska piłkarskie w promieniu r m wraz z nazwami obejmujących obiektów, trybunami i miejscowościami w okolicy."""
-    s_, w_, n_, e_ = siec.bbox(lat, lon, r); b = f'{s_:.5f},{w_:.5f},{n_:.5f},{e_:.5f}'
-    s2, w2, n2, e2 = siec.bbox(lat, lon, r + 2500); b2 = f'{s2:.5f},{w2:.5f},{n2:.5f},{e2:.5f}'
-    zap = f'''[out:json][timeout:80];(
-way["leisure"~"^(pitch|stadium|sports_centre)$"]({b});
-relation["leisure"~"^(stadium|sports_centre|pitch)$"]({b});
-way["building"~"^(grandstand|stadium)$"]({b});
-way["leisure"="bleachers"]({b});
-node["place"~"^({'|'.join(MIEJSCA)})$"]({b2});
-);out tags geom;'''
-    js = None
-    for proba in range(4):  # lustra Overpass bywają chwilowo przeciążone
-        js = siec.overpass_json(zap)
-        if js is not None: break
-        time.sleep(10 * (proba + 1))
-    if js is None: return None
+    s_, w_, n_, e_ = siec.bbox(lat, lon, r); s2, w2, n2, e2 = siec.bbox(lat, lon, r + 2500)
+    elem = elementy_obszaru(s2, w2, n2, e2)
+    if elem is None: return None
+    def w_bbox(e):
+        if e['type'] == 'node': return s2 <= e['lat'] <= n2 and w2 <= e['lon'] <= e2
+        bb = e.get('bounds')
+        return bb and bb['minlat'] <= n_ and bb['maxlat'] >= s_ and bb['minlon'] <= e_ and bb['maxlon'] >= w_
+    js = {'elements': [e for e in elem if w_bbox(e)]}
     boiska, obiekty, trybuny, miejsca = [], [], [], []
     for e in js.get('elements', []):
         t = e.get('tags', {})
