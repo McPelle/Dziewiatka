@@ -116,7 +116,7 @@ export function logoSponsora(nazwa: string, o: OpcjeLogo = {}): LogoSvg {
     return `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${d.kroj.r}" font-weight="${d.kroj.w}" font-size="${f(s)}"${ls} textLength="${f(dl)}" lengthAdjust="spacingAndGlyphs" fill="${kolNapisu}">${tt}</text>`;
   };
   let w: number, h: number, body: string;
-  if (uklad === "znak") { w = 100; h = 100; body = znak(0, 0, 100); }
+  if (uklad === "znak") { w = 100; h = 100; body = o.tlo ? znak(11, 11, 78) : znak(0, 0, 100); }
   else if (uklad === "napis") {
     w = Math.ceil(tekstW + 16); h = Math.ceil(sz * 1.25);
     body = txt(w / 2, sz * 0.98, "middle") + (d.kreska ? `<rect x="${f(w * 0.2)}" y="${f(sz * 1.08)}" width="${f(w * 0.6)}" height="${f(sz * 0.09)}" fill="${kolAk}"/>` : "");

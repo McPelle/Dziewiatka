@@ -1,6 +1,8 @@
 // Prezentacja nowego zawodnika: koszulka z numerem i nazwiskiem, pierwsze słowa (cudzoziemiec — w swoim języku z tłumaczeniem),
 // reakcja kibiców. Pokazywana automatycznie dla każdego nowego zawodnika w kadrze.
 import { StrojSvg } from "./StrojSvg";
+import { uriHerbu } from "./Stroje";
+import { sponsorzyStroju } from "./sponsorzyStroju";
 import { useEffect, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { prezesKlubu, scenariuszPrezentacji } from "../engine/prezentacja";
@@ -49,7 +51,7 @@ export function Prezentacja({ s, id, onClose }: { s: StanGry; id: string; onClos
         <View style={[st.wiersz, { gap: 10, marginVertical: 8, alignItems: "center" }]}>
           <Herb klub={k} rozmiar={36} />
           <View style={{ flex: 1 }}><Text style={st.tytul}>{z.imie} {z.nazwisko}</Text><Text style={st.maly}>{z.poz} · {z.wiek} lat · {z.kraj ?? "Polska"} · OVR {Math.floor(z.umiej)} · nr {z.numer || "?"}</Text></View>
-          <StrojSvg kit={z.poz === "BR" ? kity(k).bramkarz[0] : kit} szer={52} tylkoKoszulka tyl bramkarz={z.poz === "BR"} numer={z.numer || "?"} />
+          <StrojSvg kit={z.poz === "BR" ? kity(k).bramkarz[0] : kit} szer={52} tylkoKoszulka tyl bramkarz={z.poz === "BR"} numer={z.numer || "?"} nazwisko={z.nazwisko} sponsorzy={sponsorzyStroju(s, k)} herb={uriHerbu(k)} />
         </View>
         {Platform.OS === "web" && grafika3D() ? <Prezentacja3D s={s} klub={k} z={z} mowi={akt && nr < linie.length ? (akt.kto === "tlumacz" ? "zawodnik" : akt.kto) : null} akcja={akt?.akcja} />
           : <Twarz seed={z.imie + z.nazwisko} rozmiar={70} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={kit.baza} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} nastroj={0.8} />}
