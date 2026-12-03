@@ -15,7 +15,7 @@ import { zbudujOpady, type Opady } from "./opady";
 import { wiatrSceny, type Wiatr } from "./wiatr";
 import { ustawieniaStudia } from "../tv/studio";
 
-export { planPogodySwiatla, planMeczu, sniegDozwolony, PROFILE, type PlanPogodySwiatla, type KategoriaPogody, type ProfilJakosci } from "./plan";
+export { planPogodySwiatla, planMeczu, pogodaUbioruMeczu, sniegDozwolony, PROFILE, type PogodaUbioru, type PlanPogodySwiatla, type KategoriaPogody, type ProfilJakosci } from "./plan";
 export { koloryNieba } from "./niebo";
 
 export interface StudioPogody {

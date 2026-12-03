@@ -19,6 +19,11 @@ z barw klubu). Stroje: bez logotypów producentów; sponsorzy — fikcyjne marki
 | kadry pierwszych drużyn, trener, prezes, sztab, stadion, pojemność, przydomek, stroje (kolory + nakładki) | en.wikipedia — artykuł klubu (infoboks, „Current squad”, „Technical staff”) |
 | data ur., wzrost, waga, obywatelstwo, kariera (P54 z P580/P582/P1350/P1351), stadion (P115, P1083, P625, P131), rok założenia (P571), barwy (P6364) | Wikidane — publiczny SPARQL query.wikidata.org |
 | wzór, drugi kolor, kołnierz, kolory spodenek/getr bez parametru | grafiki infoboksu z Commons (upload.wikimedia.org, Kit_body/Kit_left_arm…) — tylko parametry, bez kopiowania grafiki |
+| stroje 2026/27 z artykułów sezonowych (w tym bramkarskie) | en.wikipedia: „2026–27 <klub> season” ({{Football kit}}) |
+| brakujące komplety (głównie trzeci), trener gdy brak w en | infoboksy klubów na es/it/fr/de/pt/uk/ru/tr/nl/pl i w języku kraju klubu — komplet tylko z kodem bieżącego sezonu |
+| wzrost / waga, gdy brak w UEFA i Wikidanych | infoboksy artykułów zawodników: en (height), it (Altezza, Peso), es (altura, peso), de (Größe) |
+| mecze z polskimi klubami, sukcesy w Europie, legendy | pl.wikipedia (tabele „Europejskie puchary”, „… w europejskich pucharach”, szablon „Trofea międzynarodowe”), en.wikipedia („European record”, „Notable players”) |
+| przydomek stadionu, rekord frekwencji, architekt | en.wikipedia — infoboks artykułu stadionu |
 | układ obiektu i otoczenie | OpenStreetMap (API /map) — moduły `scripts/stadiony` (siec, analiza, koduj), © autorzy OSM, ODbL |
 
 Transfermarkt / worldfootball blokują skrypty — **nie używamy**; dlatego **wartości rynkowe są puste**.
@@ -34,6 +39,10 @@ python3 -I uefa.py             # zgłoszenia UEFA + współczynniki
 python3 -I dopasuj_uefa.py && python3 -I mapuj_baze.py   # klub ↔ id UEFA ↔ id bazy generatora pucharów
 python3 -I parsuj.py           # infoboksy, kadry, sztaby, stroje
 python3 -I wikidane.py         # SPARQL: osoby, kariery, kluby, stadiony
+python3 -I sezony.py           # artykuły sezonowe 2026–27: komplety + bramkarze (dopisuje do kluby_wiki.json)
+python3 -I kity_jezyki.py      # brakujące komplety i trenerzy z innych wersji językowych
+python3 -I wzrost.py           # wzrost/waga z infoboksów zawodników
+python3 -I smaczki.py          # mecze z polskimi klubami, sukcesy, legendy, stadion
 python3 -I kity.py && python3 -I kity_klas.py              # grafiki strojów → wzór/kolory/kołnierz
 python3 -I buduj.py            # → src/data/kluby-europejskie/{uzupelnienia,kadry,historia,szczegoly,otoczenie}.ts (+ osm_wej.json)
 python3 -I osm.py .dane/osm_wej.json 60 && python3 -I buduj.py   # otoczenie OSM stadionów, potem ponowne scalenie
@@ -58,7 +67,11 @@ Dane pośrednie: `.dane/` (poza repo). Zmienna `KE_DANE` zmienia katalog, `GRA` 
 
 ## Ograniczenia
 
-- Stroje bramkarskie: brak publicznego, wolnego źródła → generator gry (`strojeDane.kity`, kontrast z kompletami).
+- Stroje bramkarskie: realne tylko tam, gdzie artykuł sezonu 2026–27 je podaje; reszta → generator gry (`strojeDane.kity`).
+- Komplety z innych wersji językowych przyjmujemy tylko z kodem bieżącego sezonu w nazwie nakładki (2627, a w ligach
+  grających w roku kalendarzowym 26) albo bez nakładki, gdy domowy z tego samego infoboksu ma kod bieżącego sezonu.
+- Mecze z polskimi klubami: tylko wiersze z pewną kolejnością kolumn (dom · wyjazd · dwumecz); wyniki z perspektywy
+  klubu zagranicznego. Sukcesy wg stanu w źródle (szablon podaje datę „stan na”).
 - Trzeci komplet tylko tam, gdzie infoboks go podaje; sezon kompletu z nazwy nakładki (np. `_realmadrid2627h` → 2026/27),
   kluby bez nakładek mają kolory z infoboksu bez oznaczenia sezonu.
 - Kołnierz rozpoznawany z grafiki (V / okrągły); generator 3D bierze krój z koloru, dopóki `OpcjeStroju3D` nie przyjmie
