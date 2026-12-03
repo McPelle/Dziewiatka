@@ -1,6 +1,7 @@
 // WYGENEROWANE z regiowyniki.pl, sezon 2026/2027 — oryginalne nazwy i herby klubów.
 // Dane faktograficzne (nazwy). Herby = pliki w assets/herby (znaki klubów; użytek prywatny).
 import type { Sciezka } from "./kluby";
+import { SCIEZKI_PPN } from "./malopolskaPpn";
 
 const GORA = [
   { nazwa: "PKO BP Ekstraklasa", kluby: [
@@ -665,6 +666,27 @@ const MALOPOLSKA_REGIONY_RAW: Sciezka[] = [
   ] },
 ];
 
-export const MALOPOLSKA_REGIONY: Sciezka[] = MALOPOLSKA_REGIONY_RAW.map((sc) => ({ ...sc, wymiana: MAL_WYMIANA }));
+/** Klasa B (Nowy Sącz) gra pod klasą A (Nowy Sącz), nie pod „Nowy Sącz-Gorlice” (= grupa PPN Gorlice; PPN Gorlice nie ma klasy B
+ *  w sezonie 2026/27 — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Malopolskie/Klasa_B/). */
+const B_NOWY_SACZ = MALOPOLSKA_REGIONY_RAW.find((s) => s.id === "nowy-sacz-gorlice")!.ligi.find((l) => l.nazwa === "Klasa B (Nowy Sącz)")!;
+
+/** Ścieżki podokręgów dobudowane z src/data/malopolskaPpn.ts: liga okręgowa ścieżki-rodzica → klasa A → klasa B PPN. */
+const MALOPOLSKA_PPN: Sciezka[] = SCIEZKI_PPN.map((p) => {
+  const rodzic = MALOPOLSKA_REGIONY_RAW.find((s) => s.id === p.rodzic)!;
+  return {
+    id: p.id,
+    nazwa: p.nazwa,
+    ligi: [...rodzic.ligi.slice(0, 7), ...p.ligi.map((l) => (l.kluby.length ? l : l.nazwa === B_NOWY_SACZ.nazwa ? B_NOWY_SACZ : l))],
+  };
+});
+
+export const MALOPOLSKA_REGIONY: Sciezka[] = [
+  ...MALOPOLSKA_REGIONY_RAW.map((sc) =>
+    sc.id === "nowy-sacz-gorlice"
+      ? { ...sc, ligi: sc.ligi.filter((l) => l !== B_NOWY_SACZ), wymiana: MAL_WYMIANA.slice(0, 7) }
+      : { ...sc, wymiana: MAL_WYMIANA },
+  ),
+  ...MALOPOLSKA_PPN.map((sc) => ({ ...sc, wymiana: MAL_WYMIANA })),
+];
 
 export const MALOPOLSKA = MALOPOLSKA_REGIONY[0];

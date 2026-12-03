@@ -36,7 +36,7 @@ export const ZRODLA_UEFA: ZrodloUefa[] = [
   { klucz: "LICENCJA_PZPN", url: "https://www.pzpn.pl/federacja/dokumenty/licencje-klubowe", pewnosc: "wtorne",
     opis: "Licencje klubowe PZPN — licencja na rozgrywki UEFA wydawana przez Komisję ds. Licencji Klubowych PZPN (podręcznik licencyjny dla klubów Ekstraklasy; kryteria sportowe, infrastrukturalne, kadrowe, prawne i finansowe — m.in. brak zaległości)" },
   { klucz: "EKSTRAKLASA_TERMINY", url: "https://ekstraklasa.org/dokumenty", pewnosc: "model",
-    opis: "Ekstraklasa ustala terminy kolejek z uwzględnieniem meczów polskich klubów w pucharach UEFA (kluby grające w czwartek — mecz ligowy w niedzielę/poniedziałek; przełożenia w okresie eliminacji). Gra: czwartek w Europie → mecz ligowy w niedzielę" },
+    opis: "Ekstraklasa ustala terminy kolejek z uwzględnieniem meczów polskich klubów w pucharach UEFA (kluby grające w czwartek — mecz ligowy w niedzielę/poniedziałek; przełożenia w okresie eliminacji). Gra: kolejki ligowe mają stały dzień (data kolejki z kalendarz.ts, od 2027/28 wyrównana do dnia tygodnia z 2026/27), mecze UEFA wt–czw — min. 2 dni przerwy, bez kolizji (tester); przenoszenie pojedynczych meczów ligowych nie jest modelowane" },
   { klucz: "KURS_EUR", url: "https://nbp.pl/statystyka-i-sprawozdawczosc/kursy/", pewnosc: "model",
     opis: "Przeliczenie premii UEFA na złote — kurs ok. 4,25 zł/€ (NBP, 2026; w grze stały)" },
   { klucz: "MODEL_SILY", url: "scripts/puchary-europejskie/buduj_kluby.py", pewnosc: "model",

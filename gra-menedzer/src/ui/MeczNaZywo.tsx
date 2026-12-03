@@ -52,7 +52,7 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean, op
   const d = dzisiaj(s).data, mies = d.getMonth() + 1;
   const h = (s.sezon * 31 + s.kolejka * 7 + domId.length) % 100;
   const gm = godzinaMeczu(s, domId, s.kolejka, d);
-  if (op) gm.godz = op.godz; // puchar: godzina z oprawy rundy (TV wieczorem pod światłami / bez świateł przed zmrokiem)
+  const godzM = op?.godz ?? gm.godz; // puchar: godzina z oprawy rundy (TV wieczorem pod światłami / bez świateł przed zmrokiem)
   const noc = op ? op.noc : maOswietlenie(k) && gm.wieczor;
   const zima = mies === 12 || mies <= 2, jesien = mies >= 10 && mies <= 11;
   const pr = (domId === s.mojKlub || goscId === s.mojKlub) ? pogodaWDniuMeczu(s, k.miasto, s.kolejka, s.ligi[k.poziom - 1]?.terminarz.length ?? 30) : undefined; // ta sama pogoda co w prognozie i w wyniku
@@ -64,9 +64,9 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean, op
   const lekka = lekkaGrafika();
   // „złota godzina”: ok. 2,5 h przed zachodem słońca w danym miesiącu (Polska, z czasem letnim) — niskie słońce, długie cienie
   const ZACHOD = [15.9, 16.8, 17.7, 19.6, 20.4, 21.0, 20.9, 20.1, 19.0, 17.9, 16.0, 15.5];
-  const hm = gm.godz.split(":").map(Number), godzF = (hm[0] || 0) + (hm[1] || 0) / 60, zach = ZACHOD[mies - 1];
+  const hm = godzM.split(":").map(Number), godzF = (hm[0] || 0) + (hm[1] || 0) / 60, zach = ZACHOD[mies - 1];
   const wieczor = !noc && godzF >= zach - 2.5;
-  const w: Ustawienia3D = { noc, wieczor, pogoda, widzowie, lekka, derby: !!jestDerby(s, domId, goscId), pusto, godz: gm.godz };
+  const w: Ustawienia3D = { noc, wieczor, pogoda, widzowie, lekka, derby: !!jestDerby(s, domId, goscId), pusto, godz: godzM };
   // kontrola wizualna (scripts/zrzuty): localStorage „dz_zrzuty_warunki” = {"noc":true,"pogoda":"deszcz",...} nadpisuje porę i pogodę
   try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_zrzuty_warunki") : null; if (t) Object.assign(w, JSON.parse(t)); } catch { /* brak */ }
   return w;
@@ -152,7 +152,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
       if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
     }
     if (puchar) {
-      nm.puchar = { nazwa: puchar.nazwa, dogrywka: puchar.dogrywka, remis: puchar.remis, bilans: puchar.bilans };
+      nm.puchar = { nazwa: puchar.nazwa, dogrywka: puchar.dogrywka, remis: puchar.remis, bilans: puchar.bilans, transmisja: puchar.oprawa?.transmisja, obiekt: puchar.oprawa?.obiekt }; // m.puchar → Mecz3D (naszywki, piłka) + stacja rundy
       if (puchar.neutralny) nm.atut = 1;
       if (puchar.oprawa?.opis.length) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: `${puchar.oprawa.obiekt ? `🏟 ${puchar.oprawa.obiekt}. ` : ""}${puchar.oprawa.opis.filter((x) => !x.startsWith("🏟")).join(" ")}`.trim() }); // oprawa rundy: TV, premia, światła, przeniesienie
       nm.komentarz.unshift({ min: "0'", typ: "info", tekst: `🏆 ${puchar.nazwa}. ${puchar.remis ? "Pierwszy mecz dwumeczu — remis możliwy, rozstrzygnięcie w rewanżu." : puchar.bilans ? `Rewanż — pierwszy mecz ${puchar.bilans.g}:${puchar.bilans.d} dla gości; przy remisie w dwumeczu dogrywka 2×15 min i rzuty karne.` : `Mecz o wszystko — przy remisie ${puchar.dogrywka ? "dogrywka 2×15 min, a potem rzuty karne" : "od razu rzuty karne (regulamin związku)"}.`}${puchar.neutralny ? " Neutralny obiekt — bez atutu własnego boiska." : ""}` });

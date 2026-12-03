@@ -42,8 +42,8 @@ Słońce, cienie i jupitery w miejscu masztów liczy dalej `tv/oswietlenieTV.ts`
 
 | profil | krople | płatki | rozbryzgi | oktawy chmur | mapa cieni | zaspy |
 |---|---|---|---|---|---|---|
-| komputer | 7000 | 4500 | 700 | 5 | 2048 | 64 |
-| telefon | 2600 | 1600 | 260 | 3 | 1024 | 32 |
+| komputer | 7000 | 6000 | 700 | 5 | 2048 | 64 |
+| telefon | 1800 | 2200 | 160 | 3 | 1024 | 32 |
 | lekki | 1200 | 900 | 0 | 2 | 1024 | 16 |
 
 Auto-jakość meczu (0–3) dodatkowo przerzedza opady (×0,65 / ×0,4), wyłącza rozbryzgi < 2 i płaty mgły doliny < 1.

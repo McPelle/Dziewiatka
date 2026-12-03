@@ -40,7 +40,7 @@ const RECZNE: Record<string, { terc: string; zrodlo: string }> = {
 
 // Ręczne poprawki jednostki (gdy grupa obejmuje kilka jednostek, a gmina leży w podokręgu spoza tej grupy).
 const RECZNE_JEDN: Record<string, { jedn: string; zrodlo: string }> = {
-  "Jordan Jordanów": { jedn: "MZPN/Podhale", zrodlo: "Jordanów (pow. suski) gra w okręgówce Limanowa-Podhale — podokręg Podhale (najbliższy z grupy)" },
+  "Jordan Jordanów": { jedn: "MZPN/Podhale", zrodlo: "potwierdzone: rezerwy Jordan II Jordanów grają w klasie B Podhale I 2026/27 (PPN Podhale) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Malopolskie/Klasa_B/Podhale_I/; pierwszy zespół w okręgówce Limanowa-Podhale" },
 };
 
 type Klub = { nazwa: string; miasto: string; woj: string; poz: number; liga: string; sciezki: string[] };

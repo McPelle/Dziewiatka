@@ -14,6 +14,7 @@ import { ustawAutoBadania } from "../../src/engine/extranet";
 import { KADRY, KATEGORIE, reprezentacjeDo, sluchaczeReprezentacji, stanReprezentacji, tabelaGrupy, meczeRozgrywek, type Kat, type StanReprezentacji } from "../../src/engine/generatorReprezentacji";
 import type { StanGry } from "../../src/engine/types";
 import { umiejPoza } from "../../src/engine/generatorReprezentacji/pula";
+import { KOMPLETY_2026, herbKadryUri, kompletNaMecz, kompletyBramkarzy, kompletyPola, rozniceBarw, rejestrujPowolania, powolaniNaDzien, sztabKadry, REGULAMINY, emblematRozgrywek, HISTORIA_STROJOW } from "../../src/engine/generatorReprezentacji";
 
 const argv = process.argv.slice(2);
 const opt = (n: string, d?: string) => { const i = argv.indexOf(`--${n}`); return i < 0 ? d : argv[i + 1]; };
@@ -109,6 +110,37 @@ console.log(`\n=== RANKING FIFA === ${st.ranking.miejsce}. miejsce (${st.ranking
 ok(st.ranking.miejsce >= 1 && st.ranking.miejsce <= 210, "ranking poza zakresem");
 console.log(`\n=== WIADOMOŚCI (${wiad.length}) — próbka ===`);
 for (const t of wiad.filter((_, i) => i % Math.max(1, Math.floor(wiad.length / 25)) === 0).slice(0, 30)) console.log("  " + t);
+// ——— stroje: komplety, kołnierz V (formuła kolnierzStroju z wzorStroju.ts), herb, kontrast z rywalem ———
+console.log("\n=== STROJE ===");
+const rgbT = (h: string) => { const n = parseInt(h.slice(1, 7), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const kolnierz = (b: string, d: string) => (["okragly", "V", "polo", "okragly", "V"] as const)[(rgbT(b).reduce((x, y) => x + y, 0) + rgbT(d)[1] * 3) % 5];
+for (const k of KATEGORIE) { ok(kompletyPola(k).length >= 2, `${k}: mniej niż 2 komplety z pola`); ok(kompletyBramkarzy(k).length === 3, `${k}: nie 3 komplety bramkarskie`); }
+for (const k of KOMPLETY_2026) { ok(k.zrodla.length > 0 && k.zrodla.every((u) => u.startsWith("https://")), `${k.id}: brak źródła URL`); if (!k.bramkarz) ok(kolnierz(k.baza, k.dodatek) === "V", `${k.id}: kołnierz ${kolnierz(k.baza, k.dodatek)} zamiast V`); console.log(`  ${k.nazwa.padEnd(34)} ${k.baza}/${k.spodenki}/${k.getry} wzór ${k.wzor}${k.bramkarz ? "" : `, kołnierz ${kolnierz(k.baza, k.dodatek)}`} · ${k.pewnosc}`); }
+ok(herbKadryUri().startsWith("data:image/svg+xml") && decodeURIComponent(herbKadryUri()).includes("<svg"), "herb: zły SVG");
+ok(HISTORIA_STROJOW.length >= 8, "historia strojów: za mało kompletów");
+for (const [ryw, dom, ocz] of [["Szwecja", true, "pl26-dom"], ["Anglia", false, "pl26-wyj"], ["Niemcy", false, "pl26-wyj"], ["Szwajcaria", false, "pl26-dom"], ["Dania", false, "pl26-dom"]] as [string, boolean, string][]) {
+  const w = kompletNaMecz("A", ryw, dom); console.log(`  ${dom ? "Polska –" : ""} ${ryw}${dom ? "" : " – Polska"}: ${w.pole.nazwa} / ${w.bramkarz.nazwa} · rywal ${w.rywalKomplet} · kontrast ${Math.round(rozniceBarw(w.pole.baza, w.rywal.baza))}`);
+  ok(w.pole.id === ocz, `kontrast ${ryw}: ${w.pole.id} zamiast ${ocz}`); ok(rozniceBarw(w.bramkarz.baza, w.pole.baza) > 150 && rozniceBarw(w.bramkarz.baza, w.rywal.baza) > 150, `bramkarz ${ryw} nie odróżnia się`);
+}
+const zKoszulka = Object.values(st.mecze).filter((m) => m.gd != null && (m.dom === "Polska" || m.gosc === "Polska") && m.stroje).length;
+console.log(`  mecze Polski z dobranym kompletem: ${zKoszulka}`);
+// ——— emblematy, regulaminy, sztab ———
+for (const r of ["LN", "EL_EURO", "MS", "ME_U21", "TOW"] as const) ok(decodeURIComponent(emblematRozgrywek(r)).includes("<svg"), `emblemat ${r}`);
+for (const r of REGULAMINY) ok(r.zrodla.length > 0 && r.zrodla.every((u) => u.startsWith("https://")), `regulamin ${r.id}: brak URL`);
+console.log("\n=== SZTABY (biogramy) ===");
+for (const k of KATEGORIE) { const sz = sztabKadry(k); console.log(`  [${k}] ${sz.length} osób, z biogramem ${sz.filter((c) => c.bio).length}: ${sz.filter((c) => c.bio).map((c) => `${c.nazwa} (ur. ${c.bio!.ur})`).join(", ")}`); ok(sz[0].funkcja === "selekcjoner", `${k}: brak selekcjonera`); }
+// ——— wspólne API powołań: rejestracja obcej federacji, Polacy tylko z PZPN ———
+{
+  const zg = st.zgrupowania.find((z) => z.powolani?.length && z.kat === "A");
+  if (zg) {
+    const d = zg.od; const pl = powolaniNaDzien(s, d).filter((p) => p.kraj === "Polska");
+    ok(pl.length >= KADRY.A.kadra, `API powołań: ${pl.length} Polaków w dniu ${d}`);
+    rejestrujPowolania("tester", () => [{ zawodnikId: "x1", kraj: "Czechy", kat: "A", zgrupowanieId: "cz", od: d, do: d, obowiazkowe: true, zrodlo: "tester" }, { zawodnikId: "x2", kraj: "Polska", kat: "A", zgrupowanieId: "zly", od: d, do: d, obowiazkowe: true, zrodlo: "tester" }]);
+    const all = powolaniNaDzien(s, d);
+    ok(all.some((p) => p.zawodnikId === "x1") && !all.some((p) => p.zawodnikId === "x2"), "API powołań: rejestracja obcej federacji / blokada Polaków spoza PZPN");
+    console.log(`\n=== API POWOŁAŃ === ${d}: PZPN ${pl.length}, razem z zarejestrowanymi ${all.length}`);
+  }
+}
 const zakazane = /undefined|NaN|\[object|null\b/;
 for (const t of wiad) ok(!zakazane.test(t), `wiadomość z błędem: ${t}`);
 if (GRA > 0) {

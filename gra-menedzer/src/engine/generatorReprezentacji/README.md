@@ -20,6 +20,11 @@ Wszystko jest deterministyczne z ziarna kariery i nie używa `Math.random`.
 | `etapy.ts` | sezon 2026/27 z rzeczywistości i cykl dla kolejnych sezonów (szczegóły niżej) |
 | `studio.ts` | przetwarzanie dzień po dniu, wiadomości (limit 4 na tydzień, mecze kadry A zawsze), skutki dla klubu, ranking FIFA, świadczenia dla klubów, migracja, przełącznik |
 | `selekcjoner.ts` | oferta PZPN (licencja i renoma), tryb selekcjonera, decyzje PZPN wobec selekcjonerów AI, tematy rozmów |
+| `stroje.ts` | stroje 2026 (2 komplety z pola + 3 bramkarskie, każdy z URL i pewnością), komplety kadr młodzieżowych, historia strojów, herb na koszulce (własny SVG), dobór kompletu na mecz (kontrast), API strojów rywali |
+| `emblematy.ts` | emblematy rozgrywek (własne stylizowane SVG — kształt trofeum i barwy, bez plików logo) |
+| `sztabOsoby.ts` | biogramy sztabów (data/miejsce urodzenia, kariera zawodnicza i trenerska) z Wikipedii; osoby bez biogramu — tylko funkcja z PZPN |
+| `regulaminy.ts` | regulaminy UEFA/FIFA wszystkich rozgrywek Polski (zasady, uproszczenia gry, URL, pewność) |
+| `powolaniaApi.ts`, `rejestrPowolan.ts` | wspólne API powołań (PZPN + inne federacje), szczegóły niżej |
 | `index.ts` | publiczne API |
 
 Szczegóły trzech plików:
@@ -32,6 +37,8 @@ Szczegóły trzech plików:
   - Elite League U-20;
   - U-19 i U-17: rundy jesienne i wiosenne, ME U-19 i ME U-17, MŚ U-20 i MŚ U-17;
   - Turniej Syrenki i sparingi w wolnych terminach okien FIFA.
+  - Liga Narodów wg regulaminu 2026/27 (system awansów i spadków UEFA z 15.09.2026): w A ćwierćfinały (dwumecz) i Final Four (`LN_KO`),
+    baraże najsłabszych trzecich i najlepszych czwartych, spadek najsłabszych czwartych; w B baraże 2. i 4. miejsc; w C bez spadków; D awansuje cała.
 
 ## Haki (integracja)
 
@@ -42,7 +49,7 @@ Szczegóły trzech plików:
 - `engine/sezon.ts`, `nowySezon` → `reprezentacjeNowySezon(s)` zamiast `turniejReprezentacji(s)`. Dogrywa czerwcowe turnieje i planuje nowy sezon kadr.
 - `engine/types.ts` → pole `reprezentacjePZPN?`. Zgodność: `s.kadraMecze` (A i U-21) jest dalej wypełniane dla `SerwisKraj` i widżetu `ui/Reprezentacja.tsx`.
 - `ui/zapis.ts` → `krok("reprezentacje", migrujReprezentacje)`. Stare zapisy dostają stan od 1 lipca sezonu, a dni do „dziś” są przeliczane po cichu.
-- UI: Więcej → kafel „Reprezentacje” otwiera leniwy `ui/reprezentacje/EkranReprezentacji.tsx` z zakładkami: kadry i sztaby, terminarz, tabele, powołani, ranking FIFA, historia, ścieżka PZPN, selekcjoner. Ikona 🇵🇱 → `flaga` ze Studia graficznego.
+- UI: Więcej → kafel „Reprezentacje” otwiera leniwy `ui/reprezentacje/EkranReprezentacji.tsx` z zakładkami: kadry, stroje (3D, historia, kontrast), sztab (biogramy, rekordy kadry A), terminarz (z kompletem meczu), tabele (z emblematami), powołani (wąska, rezerwowa, szeroka), ranking FIFA, historia, ścieżka PZPN, regulaminy (UEFA/FIFA z URL), selekcjoner (`ui/reprezentacje/StrojeKadry.tsx`). Ikona 🇵🇱 → `flaga` ze Studia graficznego.
 
 ## Realia (stan 3.12.2026, źródła w `zrodla.md`)
 
@@ -86,6 +93,40 @@ Gracz:
 - dostaje cele PZPN i ocenę 0–100; przy porażce i ocenie poniżej 40 może zostać zwolniony.
 
 Media naciskają, gdy ocena spada poniżej 30.
+
+## API dla modułów rywali (src/data/reprezentacje-zagraniczne/, src/engine/generatorSwiataReprezentacji/)
+
+Jeden mechanizm powołań i jedno źródło strojów rywali — bez dublowania:
+
+```ts
+import { rejestrujPowolania, rejestrujStrojeRywali, kwalifikujeSieDoPolski, powolaniNaDzien, naKadrze } from "../generatorReprezentacji";
+// 1) powołania innych federacji (FIFA RSTP zał. 1): zwracaj tylko zawodników, dla których kwalifikujeSieDoPolski(z) === false
+rejestrujPowolania("swiatReprezentacji", (s, dataIso) => [{ zawodnikId, kraj: "Czechy", kat: "A", zgrupowanieId, od, do, obowiazkowe: true, zrodlo: "swiatReprezentacji" }]);
+// 2) stroje rywali (3 z pola + 3 bramkarskie): używane przez kompletNaMecz() do kontrastu
+rejestrujStrojeRywali((kraj, kat) => ({ dom: { baza, spodenki, getry }, wyj: {...}, trzeci: {...}, bramkarze: [...], zrodla: [url] }));
+```
+
+- `powolaniNaDzien(s, data)` / `naKadrze(s, id, data)` — jedyne miejsce, z którego klub/terminarz biorą powołania (PZPN + zarejestrowane).
+- Polskich zawodników (U-15…A) powołuje wyłącznie PZPN (ten moduł): kandydaci z każdej ligi gry, także niższych, i z zagranicy;
+  lista szeroka (`zg.szeroka`, przed turniejami finałowymi), wąska (`zg.powolani`) i rezerwowa (`rez`); terminy ogłoszeń 8–10 dni przed zgrupowaniem.
+- `naKadrzePrzedSkladem` oznacza w `s.niedostepni` także zawodników mojego klubu powołanych przez inne federacje.
+- Przerwy ligowe w oknach FIFA — po stronie generatora świata reprezentacji; ten moduł podaje okna (`oknaSezonu(rJ)`).
+- Z modułu rywali biorę: stroje (domowy/wyjazdowy/trzeci + bramkarze) przez `rejestrujStrojeRywali`, powołania obcych federacji przez `rejestrujPowolania`.
+  Do czasu rejestracji kontrast liczony jest z barw flag (`strojeRywala(...).zrodlo === "flaga"`).
+
+## Stroje (stroje.ts)
+
+- Komplety 2026 (dostawca 2009–2026; od 2027 nowy dostawca, projekty nieopublikowane — do ich publikacji gra używa 2026): domowy biały,
+  czerwony dekolt V, czerwone panele boczne, czerwone spodenki, białe getry; wyjazdowy ciemnoczerwony (Noble Red) z jaśniejszym wzorem,
+  spodenki i getry czerwone. Trzeciego kompletu w cyklu 2026 nie było. Bramkarski 1 — zielony z żółtym zygzakiem (pewność NV);
+  bramkarskie 2 i 3 — brak publicznych danych, komplety zastępcze oznaczone w UI.
+- Kadry młodzieżowe: te same wzory (infoboksy Wikipedii U-21 i U-17), pozostałe — przyjęte (NV).
+- Rysowane generatorem strojów 3D (`ui/StrojSvg` → `ui/three/stroj3d.ts`), herb: `herbKadryUri()` (własny SVG), bez znaku producenta
+  i bez reklam (zasady reklam: `generatorReklamStroju`, rodzaj „reprezentacja”), naszywka rozgrywek z `generatorNaszywek` (LN, el. EURO, el. MŚ).
+- `kompletNaMecz(kat, rywal, polskaGospodarzem)` — komplet z pola i bramkarski kontrastujące z rywalem; zapisywane w `m.stroje` każdego meczu.
+- Hak w plikach chronionych (do dopisania przez właściciela `ui/three/wzorStroju.ts`): opcjonalne pola `kolnierz`, `kolorNumeru`,
+  `wzorRekawow` w `OpcjeStroju3D`/`ProjektStroju` (dziś kołnierz wynika z kolorów — odcienie dodatków dobrano tak, by wyszedł dekolt V;
+  numery domowe są czerwone w rzeczywistości, a generator rysuje je ciemne na jasnym).
 
 ## Ograniczenia i haki do zrobienia (pliki chronione)
 

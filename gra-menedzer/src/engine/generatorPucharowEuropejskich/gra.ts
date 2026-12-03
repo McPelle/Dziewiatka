@@ -161,7 +161,7 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
   const kadra = kl?.kadra?.length ? kl.kadra : KADRY_REALNE.get(k);
   if (kadra?.length && kadra.length >= 14) {
     let i = 0;
-    for (const p of kadra.slice(0, 28)) {
+    for (const p of kadra.slice(0, 25)) { // lista A (maks. 25)
       const z = nowyZawodnik(s, 1, p.pozycja); z.imie = p.imie; z.nazwisko = p.nazwisko; z.kraj = p.kraj ?? krajN;
       if (p.dataUr) { const [y, mm, dd] = p.dataUr.split("-"); z.dataUr = `${dd}.${mm}.${y}`; z.wiek = sz.rok - Number(y); }
       const L = (p as { ovr?: number }).ovr ?? Math.max(35, Math.min(94, u.sila + (i++ < 16 ? 1 : -6) + (R() - 0.5) * 6)); z.atrybuty = generujAtrybuty(p.pozycja, L, z.wiek); z.umiej = overall(p.pozycja, z.atrybuty); z.potencjal = Math.max(z.potencjal, z.umiej);

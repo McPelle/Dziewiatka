@@ -60,6 +60,7 @@ export async function start() {
   const cam = new THREE.PerspectiveCamera(widok === "blisko" ? 2.2 : 3.6, W / H, 1, 200);
   const cx = widok === "blisko" ? x0 + 2 * odst : 0; cam.position.set(cx, 1.12, 58); cam.lookAt(cx, 1.12, 0);
   if (widok === "blisko") { cam.position.set(cx + 20, 1.6, 54); cam.lookAt(cx, 1.05, 0); }
+  if (widok === "twarz") { const i = +(par.get("i") ?? 2), x = x0 + i * odst, h = postacie[i].rig?.korzen.getObjectByName("head"); const v0 = new THREE.Vector3(x, 1.75, 0); postacie[i].g.updateMatrixWorld(true); h?.getWorldPosition(v0); cam.fov = 0.45; cam.updateProjectionMatrix(); cam.position.set(v0.x + 6, v0.y + 1.5, 57); cam.lookAt(v0.x, v0.y + 0.05, v0.z); }
   if (widok.startsWith("jeden")) { const i = +(par.get("i") ?? 0), x = x0 + i * odst; cam.fov = 1.1; cam.updateProjectionMatrix(); cam.position.set(x + 8, 1.2, 57); cam.lookAt(x, 0.85, 0); }
   // animacja: stanie (pozy) albo bieg / główka
   const t0 = performance.now();

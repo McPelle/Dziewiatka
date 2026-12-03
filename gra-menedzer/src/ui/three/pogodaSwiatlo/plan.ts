@@ -24,8 +24,8 @@ export interface ProfilJakosci {
   /** zaspy przy liniach bocznych (instancje) */ zaspy: number;
 }
 export const PROFILE: Record<NazwaProfilu, ProfilJakosci> = {
-  komputer: { nazwa: "komputer", krople: 7000, platki: 4500, rozbryzgi: 700, oktawy: 5, cienMaks: 2048, zaspy: 64 },
-  telefon: { nazwa: "telefon", krople: 1800, platki: 1400, rozbryzgi: 160, oktawy: 3, cienMaks: 1024, zaspy: 32 },
+  komputer: { nazwa: "komputer", krople: 7000, platki: 6000, rozbryzgi: 700, oktawy: 5, cienMaks: 2048, zaspy: 64 },
+  telefon: { nazwa: "telefon", krople: 1800, platki: 2200, rozbryzgi: 160, oktawy: 3, cienMaks: 1024, zaspy: 32 },
   lekki: { nazwa: "lekki", krople: 1200, platki: 900, rozbryzgi: 0, oktawy: 2, cienMaks: 1024, zaspy: 16 },
 };
 

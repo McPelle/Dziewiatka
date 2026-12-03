@@ -391,16 +391,17 @@
  "978": {
   "status": "nowy",
   "klucz": "978",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/f/6eec4a3cba25dc70597af49a0bdb1cd2805969.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://ksczuwaj99.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Czuwaj Przemyśl”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/CzuwajPrzemysl.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czuwaj-przemysl/",
+  "opis": "bazaherbow.pl: „Czuwaj Przemyśl” (Powiat przemyski) — ten sam znak co dotychczasowy plik futbolowo 300 px (podobieństwo 0.96), 500 px",
   "podobienstwo": 0.901,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/978.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/f/6eec4a3cba25dc70597af49a0bdb1cd2805969.png",
   "kolory": [
    "#f01010",
    "#f0f0f0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "297": {
   "status": "nowy",
@@ -539,11 +540,16 @@
  "970": {
   "status": "nowy",
   "klucz": "970",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/1/4c1d9843777f2f86fc5ada548a0a9df8e9929b.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StartPruchnik.png",
   "kolory": [
    "#f01010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/1/4c1d9843777f2f86fc5ada548a0a9df8e9929b.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/start-pruchnik/",
+  "opis": "bazaherbow.pl: „Start Pruchnik” (Powiat jarosławski) — ten sam znak co dotychczasowy plik futbolowo 300 px (podobieństwo 0.88), 500 px",
+  "obrobka": "alfa"
  },
  "7867": {
   "status": "nowy",
@@ -1268,16 +1274,17 @@
  "1096": {
   "status": "nowy",
   "klucz": "1096",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/2/8f403ae255bfe4130a68674de0849765b288cf.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://santosjuniorstarszy.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Santos Piwoda”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/SantosPiwoda.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/santos-piwoda/",
+  "opis": "bazaherbow.pl: „Santos Piwoda” (Powiat jarosławski) — ten sam znak co dotychczasowy plik futbolowo 300 px (podobieństwo 0.94), 500 px",
   "podobienstwo": 0.956,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1096.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/2/8f403ae255bfe4130a68674de0849765b288cf.png",
   "kolory": [
    "#101010",
    "#f0d010"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "974": {
   "status": "nowy",

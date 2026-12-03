@@ -867,7 +867,7 @@ export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: nu
     const awansR = rGora ? rGora.awans : zCentralnej ? 1 : (poziom > 1 ? s.wymiana[poziom - 2] : 0);
     const barazA: [number, number] | null = !rGora && zCentralnej ? [2, 2] : bz && !bz.vsWyzsza ? [Math.max(bz.od, awansR + 1), Math.max(bz.od, bz.do)] : bz?.vsWyzsza ? [bz.od, bz.do] : null;
     const bzD = rDol?.baraz;
-    const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : bzD.vsWyzsza === "pierwszySpadkowy" ? [n - rDol!.spadekMin + 1, n - rDol!.spadekMin + 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : null;
+    const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : bzD.vsWyzsza === "pierwszySpadkowy" ? [n - rDol!.spadekMin + 1, n - rDol!.spadekMin + 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : rDol?.barazUtrzymania ? [rDol.barazUtrzymania.miejsce, rDol.barazUtrzymania.miejsce] : null; // OZPN: 13. miejsce — baraż warunkowy
     const spadek = poziom < s.ligi.length ? (rDol ? Math.max(rDol.spadekMin, s.wymiana[poziom - 1] ?? 0) : s.wymiana[poziom - 1]) : 0;
     return { awans: awansR, barazA, barazU, spadek };
   }
@@ -2288,6 +2288,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const wGore: string[][] = s.ligi.map(() => []);   // awansowali z danej ligi wyżej
   const wychodza: string[] = [];                    // opuszczają symulowaną piramidę
   const fuzjeB = new Map<string, string>();         // #22: klub wchłonięty w fuzji → klub przejmujący (miejsce zwalnia się w jego lidze)
+  let spadloZWyzszej = 0;                           // generatorAwansowSpadkow: spadkowicze z ligi wyżej w tym przejściu (parzystość baraży OZPN)
   for (let i = 0; i < s.ligi.length - 1; i++) {
     const n = s.wymiana[i];
     const gorna = tabele[i];      // wyższa liga (spadki)
@@ -2381,6 +2382,18 @@ function nowySezonWlasciwy(s: StanGry) {
     let spadaja = spadajaPZPN ?? [...kandydaci.slice(kandydaci.length - directDown), ...spadekBaraz];
     // Regulamin ZPN: obowiązkowa liczba spadających z grupy (np. „16.–18.", „zawsze ostatni") — gdy bilans dał mniej.
     if (reg && !spadajaPZPN && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
+    // generatorAwansowSpadkow: baraż o utrzymanie drużyn z tego samego miejsca równoległych grup (OZPN 2026/27: 13. drużyny obu grup
+    // okręgówki) — tylko przy nieparzystej łącznej liczbie spadkowiczów; przegrany spada (wolne miejsce: spadki zależne niżej).
+    const bu = !spadajaPZPN ? reg?.barazUtrzymania : undefined;
+    if (bu && (spadloZWyzszej + bu.korektaSumy) % 2 === 1) {
+      const id = gorna[bu.miejsce - 1];
+      if (id && kandydaci.includes(id) && !spadaja.includes(id)) {
+        const sa = silaKlubu(s, id), sb = silaWirtualna(s, gorna.slice(bu.miejsce - 2, bu.miejsce + 1));
+        const wyg = bu.format === "dwumecz" ? dwumecz(sa, sb) : (() => { const r = rozstrzygnij(sa, sb, { dogrywka: bu.dogrywka }); return { zwyciezcaA: r.zwyciezca === "dom", tekst: r.tekst }; })();
+        if (!wyg.zwyciezcaA) spadaja = [...spadaja, id];
+        if (id === s.mojKlub) wiadomosc(s, `⚽ Baraż o utrzymanie ${bu.miejsce}. drużyn grup (${bu.format}, nieparzysta liczba spadkowiczów — regulamin OZPN): ${s.kluby[id].nazwa} ${wyg.tekst} ${bu.miejsce}. drużyna drugiej grupy — ${wyg.zwyciezcaA ? "utrzymanie!" : "spadek."}`);
+      }
+    }
     // Spadki zależne: gdy obowiązkowych spadkowiczów jest więcej, niż wynika z bilansu (mniej drużyn z regionu spadło z ligi wyżej),
     // wolne miejsce zajmuje kolejna drużyna z ligi niżej — liga zachowuje regulaminowy rozmiar.
     // Bilans liczony bez obcięcia do zera: gdy wyżej awansowało więcej drużyn, niż przybyło (bilans ujemny), luka jest większa
@@ -2431,6 +2444,7 @@ function nowySezonWlasciwy(s: StanGry) {
       k.kasa += PREMIA_AWANS[i];
       if (id === s.mojKlub) wiadomosc(s, `Premia za awans: ${zl(PREMIA_AWANS[i])}.`);
     }
+    spadloZWyzszej = spadaja.length;
     for (const id of spadaja) {
       s.kluby[id].poziom = i + 2;
       exodusPoSpadku(s, s.kluby[id]);

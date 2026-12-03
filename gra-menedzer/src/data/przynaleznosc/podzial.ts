@@ -38,6 +38,8 @@ export interface PodzialZpn {
   skrot: string;
   www: string;
   bezPodokregow?: boolean;
+  /** Najniższa klasa rozgrywek jednostki, gdy niższej w 2026/27 nie ma (linia klubu kończy się na niej — bez grupy wirtualnej). */
+  najnizszaKlasa?: Record<string, { rodzaj: RodzajLigi; zrodlo: string }>;
   jednostki: JednostkaZpn[];
   reguly: RegulaNazwy[];
   zrodla: string[];
@@ -135,6 +137,8 @@ export const PODZIAL_ZPN: PodzialZpn[] = [
   },
   {
     woj: "małopolskie", kod: "MZPN", nazwa: "Małopolski Związek Piłki Nożnej", skrot: "MZPN", www: "https://mzpnkrakow.pl",
+    // PPN Gorlice nie prowadzi klasy B w 2026/27 (lista grup klasy B MZPN bez Gorlic) — kluby gorlickie kończą na klasie A
+    najnizszaKlasa: { "MZPN/Gorlice": { rodzaj: "A", zrodlo: `${RW}/Malopolskie/Klasa_B/` } },
     jednostki: [
       J("MZPN", "OZPN Kraków", "OZPN", "OZPN Kraków", "Kraków", `${RW}/Malopolskie/Puchar_Polski/OZPN_Krakow/`),
       J("MZPN", "OZPN Nowy Sącz", "OZPN", "OZPN Nowy Sącz", "Nowy Sącz", `${RW}/Malopolskie/Puchar_Polski/OZPN_Nowy_Sacz/`),
@@ -164,7 +168,8 @@ export const PODZIAL_ZPN: PodzialZpn[] = [
       { rodzaje: ["A", "B", "C"], wzor: /\(Oświęcim\)/, jednostki: ["MZPN/Oświęcim"] },
       { rodzaje: ["A", "B", "C"], wzor: /\(Wadowice( I| II)?\)/, jednostki: ["MZPN/Wadowice"] },
       { rodzaje: ["A", "B", "C"], wzor: /\(Wieliczka\)/, jednostki: ["MZPN/Wieliczka"] },
-      { rodzaje: ["A", "B", "C"], wzor: /\(Nowy Sącz-Gorlice\)/, jednostki: ["MZPN/Nowy Sącz", "MZPN/Gorlice"] },
+      // „Klasa A (Nowy Sącz-Gorlice)” = grupa PPN Gorlice (same kluby pow. gorlickiego); PPN Nowy Sącz ma własną klasę A
+      { rodzaje: ["A", "B", "C"], wzor: /\(Nowy Sącz-Gorlice\)/, jednostki: ["MZPN/Gorlice"] },
       { rodzaje: ["A", "B", "C"], wzor: /\(Nowy Sącz\)/, jednostki: ["MZPN/Nowy Sącz"] },
       { rodzaje: ["A", "B", "C"], wzor: /\(Gorlice\)/, jednostki: ["MZPN/Gorlice"] },
       { rodzaje: ["A", "B", "C"], wzor: /\(Limanowa\)/, jednostki: ["MZPN/Limanowa"] },

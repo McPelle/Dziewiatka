@@ -64,7 +64,16 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
       const ilu = gosciWidzow <= 4 ? "Garstka kibiców" : gosciWidzow < 10 ? "Kilku kibiców" : gosciWidzow < 20 ? "Kilkunastu kibiców" : gosciWidzow < 30 ? "Dwudziestu kilku kibiców" : gosciWidzow < 100 ? "Kilkudziesięciu kibiców" : `Ok. ${Math.round(gosciWidzow / 10) * 10} kibiców`;
       const garstka = gosciWidzow <= 4; // „garstka” — rodzaj żeński; liczebniki („kilku”, „kilkunastu”) — forma nijaka
       const gdzie = bezKlatki ? wybierz(["stoi za barierką przy linii", garstka ? "zajęła miejsce przy płocie za bramką" : "zajęło miejsce przy płocie za bramką", garstka ? "stanęła przy barierce obok ławki gości" : "stanęło przy barierce obok ławki gości", "stoi w rogu przy chorągiewce, z dala od miejscowych"]) : garstka ? "zajęła skrawek pustego sektora gości" : "zajęło skrawek pustego sektora gości";
-      out.push({ min: 0, sektor: "gosci", tekst: `🚩 ${ilu} ${dopKlubu(kg.nazwa)} ${gdzie}${fl.length ? `; na barierce zawisła flaga „${fl[0].tekst}”` : ""}.` });
+      // smaczki niższych lig: kto i jak przyjechał na mecz „za wsią” (realia klas A–C)
+      const smaczek = bezKlatki && szansa(0.6) ? wybierz([
+        " Przyjechali busem prezesa, kierowca został na meczu",
+        " Część dojechała rowerami polną drogą",
+        " Znają wszystkich zawodników, więc dopingują ich po imieniu",
+        " Z termosem herbaty i kiełbasą z przyklubowego grilla",
+        " Jeden przyniósł bęben, pozostali klaszczą do rytmu",
+        " Wśród nich ojcowie i dziewczyny zawodników — najgłośniej przy każdym rzucie rożnym",
+      ]) + "." : "";
+      out.push({ min: 0, sektor: "gosci", tekst: `🚩 ${ilu} ${dopKlubu(kg.nazwa)} ${gdzie}${fl.length ? `; na barierce zawisła flaga „${fl[0].tekst}”` : ""}.${smaczek}` });
     } else out.push({ min: 0, sektor: "gosci", tekst: `🚩 W klatce gości zawisły flagi ${dopKlubu(kg.nazwa)}: ${fl.map((f) => `„${f.tekst}”`).join(", ")}${ek.length ? " — ekipa jak zawsze na wyjeździe" : ""}.` });
   }
   if (derby && !bezKlatki && !malaGrupa && szansa(0.12)) {

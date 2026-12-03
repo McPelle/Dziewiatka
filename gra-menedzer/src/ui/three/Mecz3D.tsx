@@ -36,6 +36,9 @@ import { podlaczSilnik } from "./debugSilnika";
 import { ulepszObraz } from "./jakoscObrazu";
 import { ustawStanStroju } from "./zasoby/tkaniny";
 import { strojMeczu } from "../naszywkiObraz";
+import { dataGry } from "../../engine/extranet";
+import { jestDerby } from "../../engine/derby";
+import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
 import { malujProjekt, projektZOpcji } from "./wzorStroju";
 import type { ProjektTekstura } from "./pilkarzModel";
 import { ustawMurawe } from "./zasoby/murawa";
@@ -258,17 +261,28 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // tekstura drużyny (osobno bramkarz); sponsorzy z sponsorzyStroju (klub gracza — umowy, AI — fikcyjne marki z nazwy klubu)
     // naszywki rozgrywek TEGO meczu i reklamy wg regulaminu (generatorNaszywek / generatorReklamStroju / generatorBrandinguLig):
     // liga → naszywka ligi klubu, STS PP → logo PP na obu rękawach, UEFA → odznaka + tylko pierś i lewy rękaw
-    const smDom = strojMeczu(s, m, m.dom.klubId), smGosc = strojMeczu(s, m, m.gosc.klubId);
+    // + edycja okolicznościowa (jubileusz, derby, 11.11, retro, charytatywna — generatorBrandinguLig/edycje), opaska kapitana
+    // wg rozgrywek (osobna tekstura kapitana) i czarne opaski żałobne całej drużyny (pamięć zmarłego kibica — okazje meczu)
+    const klDom = s.kluby[m.dom.klubId], klGosc = s.kluby[m.gosc.klubId];
+    let dzienMeczu: Date | undefined; try { dzienMeczu = dataGry(s); } catch { dzienMeczu = undefined; }
+    let derbyN: string | null = null; try { derbyN = jestDerby(s, m.dom.klubId, m.gosc.klubId); } catch { derbyN = null; }
+    let zalobaN: string | null = null; try { zalobaN = klDom && klGosc && okazjeMeczu(s, klDom, klGosc, {}).some((x) => x.typ === "pamiec") ? "pamięć zmarłego kibica" : null; } catch { zalobaN = null; }
+    const opcjeSm = (sd: "dom" | "gosc") => ({ kit: stroje[sd].pole, derby: derbyN, uSiebie: sd === "dom", data: dzienMeczu, zaloba: zalobaN });
+    const smDom = strojMeczu(s, m, m.dom.klubId, opcjeSm("dom")), smGosc = strojMeczu(s, m, m.gosc.klubId, opcjeSm("gosc"));
+    const smSd = { dom: smDom, gosc: smGosc };
     const sponsorzySd = { dom: smDom.reklamy.naKoszulce, gosc: smGosc.reklamy.naKoszulce };
     const naszywkiSd = { dom: smDom.projekt, gosc: smGosc.projekt };
+    // kapitan: klub gracza — wybrany kapitan; rywal — najstarszy z wyjściowej jedenastki
+    const kapitanSd = { dom: "", gosc: "" };
+    for (const sd of ["dom", "gosc"] as const) { const zz = m[sd]; kapitanSd[sd] = zz.klubId === s.mojKlub && s.kapitan && zz.start.includes(s.kapitan) ? s.kapitan : [...zz.start].sort((a, b) => (s.zawodnicy[b]?.wiek ?? 0) - (s.zawodnicy[a]?.wiek ?? 0) || a.localeCompare(b))[0] ?? ""; }
     const projekty = new Map<string, ProjektTekstura>();
-    const projektDruzyny = (sd: "dom" | "gosc", br: boolean): ProjektTekstura | undefined => {
+    const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false): ProjektTekstura | undefined => {
       if (ust.lekka || typeof document === "undefined") return undefined;
-      const kl = `${sd}|${br}`; let pt = projekty.get(kl); if (pt) return pt;
+      const kl = `${sd}|${br}|${kap}`; let pt = projekty.get(kl); if (pt) return pt;
       const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
-      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd] }), 256, c)
+      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) }), 256, c)
         .then(() => { tex.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
     };
@@ -278,7 +292,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         const z = s.zawodnicy[id];
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
-        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br), ...ubiorPogodowy(id, br, k.baza, k.dodatek) });
+        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd]), ...ubiorPogodowy(id, br, k.baza, k.dodatek) });
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
         if (p.rig) p.rig.stopyIK = true; // stopy bez ślizgania w staniu i wolnym ruchu

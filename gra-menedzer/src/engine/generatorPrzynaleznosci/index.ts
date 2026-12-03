@@ -272,7 +272,9 @@ export function liniaKlubu(k: KlubWe): DocelowaLiga[] | null {
   const out: DocelowaLiga[] = [];
   let cur: Wezel | undefined = korzen;
   if (cur) out.push({ poziom: 1, nazwa: cur.nazwa, wGrze: true, jednostka: p.jednostka, powod: kotwica === cur.nazwa ? "liga klubu 2026/27" : "liga centralna" });
-  while (cur && cur.dzieci.length) {
+  // najniższa klasa jednostki (np. PPN Gorlice nie ma klasy B) — poniżej niej linia się kończy, bez grupy wirtualnej
+  const dno = podzialWoj(p.woj)?.najnizszaKlasa?.[p.jednostka]?.rodzaj;
+  while (cur && cur.dzieci.length && !(dno && cur.rodzaj === dno)) {
     const kot: string | undefined = kotwica && cur.ligiPod.has(kotwica) && cur.nazwa !== kotwica ? kotwica : undefined;
     let wyb = wybierzDziecko(cur, p, jedn, kot);
     if (!wyb && cur.poziom >= 5) {

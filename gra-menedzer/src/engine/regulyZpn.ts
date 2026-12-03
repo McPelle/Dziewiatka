@@ -16,7 +16,11 @@ export interface BarazRegionalny {
   awansuje: number;                // ile drużyn awansuje z baraży (łącznie)
   vsWyzsza?: "przedostatni" | "pierwszySpadkowy" | "ostatniUtrzymany" | [number, number]; // baraż z drużyną ligi wyższej
 }
-export interface RegulaGranicy { awans: number; baraz?: BarazRegionalny; spadekMin: number; opis: string }
+/** Baraż o utrzymanie drużyn z tego samego miejsca RÓWNOLEGŁYCH grup (np. OZPN: 13. drużyny obu grup okręgówki) — rozgrywany
+ *  tylko, gdy łączna liczba spadkowiczów z tych grup jest nieparzysta: (spadło z ligi wyżej) + `korektaSumy` (awanse z klas niżej
+ *  minus awanse do ligi wyżej, łącznie dla wszystkich grup). Przegrany spada. */
+export interface BarazUtrzymaniaGrup { miejsce: number; format: "mecz" | "dwumecz"; dogrywka: boolean; korektaSumy: number }
+export interface RegulaGranicy { awans: number; baraz?: BarazRegionalny; spadekMin: number; opis: string; barazUtrzymania?: BarazUtrzymaniaGrup }
 
 const R = (awans: number, spadekMin: number, opis: string, baraz?: BarazRegionalny): RegulaGranicy => ({ awans, spadekMin, opis, baraz });
 const B = (od: number, d: number, format: BarazRegionalny["format"], dogrywka: boolean, uczestnikow: number, awansuje: number, vsWyzsza?: BarazRegionalny["vsWyzsza"]): BarazRegionalny => ({ od, do: d, format, dogrywka, uczestnikow, awansuje, vsWyzsza });
@@ -65,7 +69,10 @@ const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, Reg
     podokregi: [[/Gorzów/, R(1, 1, "Gorzów: mistrzowie 3 grup B + 1 wicemistrz; z A spada ostatni.")]] },
   // ——— Opolski ZPN ———
   "OPO:IV>OKR": { domyslna: R(2, 2, "Miejsca 1–2 obu grup okręgówki awansują; z IV ligi spadają 2 ostatnie (3 ostatnie, gdy wicemistrz nie awansuje do III ligi); 2026/27: 14 drużyn (regiowyniki.pl).") },
-  "OPO:OKR>A": { domyslna: R(2, 3, "Miejsca 1–2 każdej z 4 grup klasy A awansują; z okręgówki spadają 14.–16. + przegrany dwumeczu 13. drużyn (dogrywka i karne).") },
+  // OZPN 2026/27 (pilkaopolska.pl): łącznie spadkowiczów z 2 grup okręgówki = spadli z IV ligi + 8 awansujących z 4 grup klasy A
+  // − 4 awansujących do IV ligi; przy nieparzystej sumie 13. drużyny obu grup grają dwumecz o utrzymanie (przegrany spada).
+  "OPO:OKR>A": { domyslna: { ...R(2, 3, "Miejsca 1–2 każdej z 4 grup klasy A awansują; z okręgówki spadają 14.–16.; gdy łączna liczba spadkowiczów z obu grup jest nieparzysta, 13. drużyny grają dwumecz o utrzymanie (dogrywka i karne) — przegrany spada."),
+    barazUtrzymania: { miejsce: 13, format: "dwumecz", dogrywka: true, korektaSumy: 4 } } },
   "OPO:A>B": { domyslna: R(1, 3, "Mistrzowie grup klasy B awansują; z klasy A spadają 14.–16. + najsłabsza 13. drużyna.") },
   // ——— Dolnośląski ZPN ———
   "DOL:IV>OKR": { domyslna: R(1, 3, "Mistrzowie 4 okręgówek awansują; 4 wicemistrzów gra turniej (losowane pary, remis → od razu karne) o 5. miejsce. Spadają bazowo 14.–18., zależnie od spadków z III ligi i awansu wicemistrza — co najmniej 16.–18. (§29 ust. 1 lit. d).", B(2, 2, "turniej", false, 4, 1)) },

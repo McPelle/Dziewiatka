@@ -197,6 +197,8 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
     const sp = `Spadek (do: ${nizsza}) — obowiązkowo ${k ? `co najmniej ${k === 1 ? "ostatnia drużyna" : `${k} ostatnie drużyny`}${n && k > 1 ? ` (${n - k + 1}.–${n}.)` : ""}` : "tylko w ramach spadków zależnych"}. Regulamin: ${rDol.opis}`;
     p.spadek = [sp, "Spadki zależne: liczba spadkowiczów rośnie o każdego spadkowicza z ligi wyższej z tego okręgu i maleje, gdy z ligi awansuje więcej drużyn (kaskada do najniższej klasy) — liga zachowuje regulaminową liczebność."];
     if (rDol.baraz?.vsWyzsza) p.baraze.oUtrzymanie = etapyZpn(rDol, nazwa, rDol.baraz).slice(-1).map((e) => ({ ...e, etap: "Baraż o utrzymanie" }));
+    const bu = rDol.barazUtrzymania;
+    if (bu) p.baraze.oUtrzymanie = [...p.baraze.oUtrzymanie, { etap: `Baraż o utrzymanie ${bu.miejsce}. drużyn grup (warunkowy)`, uczestnicy: `${bu.miejsce}. drużyny równoległych grup ${nazwa} — rozgrywany tylko, gdy łączna liczba spadkowiczów z grup jest nieparzysta (spadli z ligi wyżej + awanse z klas niżej − awanse wyżej); przegrany spada`, format: bu.format, gospodarz: bu.format === "dwumecz" ? "rewanż u drużyny z lepszym bilansem w tabeli" : "wg losowania", remis: bu.dogrywka ? "dogrywka i rzuty karne" : "rzuty karne" }];
   } else if (nizsza) p.spadek = [`Spadek do ${nizsza} wg regulaminu ${zpn.skrot}.`];
   else p.spadek = ["Najniższa klasa — bez spadków. Nowe kluby i reaktywowane drużyny zaczynają tu (IX/140 § 17)."];
   if (sz !== "IV") p.inne.licencja = licAwans(poziom - 1);

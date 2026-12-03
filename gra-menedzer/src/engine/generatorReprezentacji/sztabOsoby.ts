@@ -8,6 +8,9 @@ import type { Kat } from "./typy";
 export interface Biogram { ur: string; miejsce: string; wiki: string; zawodnik: [string, string][]; trener: [string, string][]; reprezentacja?: [string, string][] }
 
 export const BIOGRAMY: Record<string, Biogram> = {
+  "Piotr Klepczarek": { ur: "1984-07-12", miejsce: "Olsztyn", wiki: "https://en.wikipedia.org/wiki/Piotr_Klepczarek_(footballer,_born_1984)",
+    zawodnik: [["2002–2003", "Stomil Olsztyn"], ["2003–2004", "MKS Mława"], ["2004–2005", "Kujawiak Włocławek"], ["2005–2006", "Zawisza Bydgoszcz"], ["2007–2008", "Polonia Warszawa"], ["2009–2010", "Znicz Pruszków"], ["2010–2012", "ŁKS Łódź"], ["2012–2016", "Dolcan Ząbki"], ["2016–2017", "Stomil Olsztyn"], ["2017–2018", "Znicz Pruszków"]],
+    trener: [["2021", "Stomil Olsztyn"], ["2021–2022", "Unia Janikowo"], ["2022–2024", "Świt Szczecin"], ["2024–2025", "Warta Poznań"], ["2026", "Polska U-15 (rocznik 2011; komunikat PZPN 1.04.2026)"], ["2026–", "Polska U-16"]] },
   "Jan Urban": { ur: "1962-05-14", miejsce: "Jaworzno", wiki: "https://pl.wikipedia.org/wiki/Jan_Urban_%28pi%C5%82karz%29",
     zawodnik: [["1981–1985", "Zagłębie Sosnowiec"], ["1985–1989", "Górnik Zabrze"], ["1989–1995", "CA Osasuna"], ["1995", "Real Valladolid"], ["1995–1996", "CD Toledo"], ["1996–1997", "VfB Oldenburg"], ["1998", "Górnik Zabrze"]],
     trener: [["2008", "Polska (asystent)"], ["2010", "Polonia Bytom"], ["2011", "Zagłębie Lubin"], ["2012–2013", "Legia Warszawa"], ["2014–2015", "CA Osasuna"], ["2015–2016", "Lech Poznań"], ["2017–2018", "Śląsk Wrocław"], ["2021–2022", "Górnik Zabrze"], ["2023–2025", "Górnik Zabrze"], ["2025–", "Polska (selekcjoner)"]], reprezentacja: [["1985–1991", "Polska"]] },

@@ -87,10 +87,10 @@ void main() {
   float d = -mv.z;
   vec3 q = abs((p - uSrodek) / (uRozmiar * 0.5));
   vA = smoothstep(2.0, 6.0, d) * (1.0 - smoothstep(0.75, 1.0, max(q.x, max(q.y, q.z)))) * step(aLos, uGest);
-  gl_PointSize = clamp((0.009 + aLos * 0.013) * uSkala / max(d, 0.1), 1.0, 4.5); // płatek ~1–2 cm; z bliska nie „kule”
+  gl_PointSize = clamp((0.014 + aLos * 0.016) * uSkala / max(d, 0.1), 1.0, 5.5); // płatek ~1,5–3 cm; z bliska nie „kule”
   gl_Position = projectionMatrix * mv;
 }`,
-    fragmentShader: /* glsl */ `uniform vec3 uKolor; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.35, 1.0, d)) * vA * 0.8; if (a < 0.01) discard; gl_FragColor = vec4(uKolor, a); }`,
+    fragmentShader: /* glsl */ `uniform vec3 uKolor; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.35, 1.0, d)) * vA * 0.88; if (a < 0.01) discard; gl_FragColor = vec4(uKolor, a); }`,
   });
   const pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 5; pts.name = "sniegStudia"; return pts;
 }
@@ -103,7 +103,7 @@ export function zbudujOpady(scena: THREE.Scene, p: PlanPogodySwiatla, o: { jasno
   const sniezy = p.opad.rodzaj === "snieg";
   const spad = sniezy ? 1.1 : p.opad.mzawka ? 4.5 : 7.5 + nat * 2;
   const predk = new THREE.Vector3(w.kier[0] * wMs, -spad, w.kier[1] * wMs);
-  const rozm = sniezy ? new THREE.Vector3(64, 34, 64) : new THREE.Vector3(46, 26, 46);
+  const rozm = sniezy ? new THREE.Vector3(46, 28, 46) : new THREE.Vector3(46, 26, 46);
   const kol = sniezy ? new THREE.Color(0.92, 0.94, 0.98).multiplyScalar(Math.max(0.55, Math.min(1.1, o.jasnosc))) : new THREE.Color(0.55, 0.6, 0.68).multiplyScalar(0.22 * Math.max(0.5, Math.min(1.6, o.jasnosc)) * (0.6 + nat * 0.6));
   const U: Record<string, THREE.IUniform> = {
     uSrodek: { value: new THREE.Vector3() }, uRozmiar: { value: rozm }, uPredk: { value: predk }, uCzas: { value: 0 }, uKolor: { value: kol },

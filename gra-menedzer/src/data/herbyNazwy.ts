@@ -2034,7 +2034,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Chemik II Police": "zp-chemik-police",
   "Chemik III Police": "zp-chemik-police",
   "Chemik Police": "zp-chemik-police",
-  "Chełmianka Chełm": "247",
+  "Chełmianka Chełm": "247", // plik podmieniony na ostrzejszą wersję tego samego znaku: https://bazaherbow.pl/wp-content/uploads/2021/10/ChelmiankaChelm.png (https://bazaherbow.pl/chelmianka-chelm/, 500 px)
   "Chełmianka Gdańsk": "pom-chelmianka-gdansk",
   "Chełminianka Chełmno": "kp-chelminianka-chelmno",
   "Chojniczanka Chojnice": "389",
@@ -2342,7 +2342,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Korona Cedry Małe": "pom-korona-cedry-male",
   "Korona Człopa": "zp-korona-czlopa",
   "Korona II Kielce": "303",
-  "Korona Kielce": "303",
+  "Korona Kielce": "303", // plik podmieniony na ostrzejszą wersję tego samego znaku: https://bazaherbow.pl/wp-content/uploads/2021/08/KoronaKielce.png (https://bazaherbow.pl/korona-kielce/, 500 px)
   "Korona Lgota": "5849",
   "Korona Raduń": "zp-korona-radun",
   "Korona Rywałd": "pom-korona-rywald",
@@ -2878,7 +2878,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Unia Janikowo": "kp-unia-janikowo",
   "Unia Klawkowo": "pom-unia-klawkowo",
   "Unia Leszcze": "kp-unia-leszcze",
-  "Unia Niedomice": "5888",
+  "Unia Niedomice": "5888", // plik podmieniony na ostrzejszą wersję tego samego znaku: https://bazaherbow.pl/wp-content/uploads/2025/06/Unia_Niedomice.png (https://bazaherbow.pl/unia-niedomice/, 500 px)
   "Unia Oświęcim": "5867",
   "Unia Skierniewice": "4136",
   "Unia Solec Kujawski": "kp-unia-solec-kujawski",

@@ -3,6 +3,7 @@
 import { gorskie } from "./geografiaPogody";
 import { MIASTA_WOJ } from "./miastaWoj";
 import { MIASTA_DODATKOWE } from "./miastaDodatkowe";
+import { MIASTA_PPN } from "./malopolskaPpn";
 
 import { MIASTA_WOJ_GEN } from "./wojewodztwaGenDane";
 export const MIASTA: Record<string, [number, number]> = {
@@ -403,6 +404,8 @@ export const MIASTA: Record<string, [number, number]> = {
 };
 
 for (const [m, w] of Object.entries(MIASTA_DODATKOWE)) if (!MIASTA[m]) MIASTA[m] = w;
+// miejscowości klubów klas A/B podokręgów MZPN (src/data/malopolskaPpn.ts, Nominatim w powiatach PPN)
+for (const [m, w] of Object.entries(MIASTA_PPN)) { MIASTA_WOJ[`małopolskie|${m}`] ??= w; if (!MIASTA[m]) MIASTA[m] = w; }
 
 const SRODEK: [number, number] = [50.3, 19.5]; // domyślny środek (gdy brak miasta)
 
