@@ -45,3 +45,21 @@ export function zasadyZmianUefa(s: StanGry): { limit: number; okna: number; powr
   return (s as { _uefaNaZywo?: boolean })._uefaNaZywo ? { limit: 5, okna: 3, powrotne: false, lawka: 12, opis: "UEFA: 5 zmian w maks. 3 przerwach (+1 w dogrywce), 23 zawodników w protokole" } : null;
 }
 export function ustawMeczUefaNaZywo(s: StanGry, tak: boolean) { const x = s as { _uefaNaZywo?: boolean }; if (tak) x._uefaNaZywo = true; else delete x._uefaNaZywo; }
+
+/** Mecze UEFA klubu gracza po zakończeniu sezonu ligowego (finały LM/LE/LK, gdy liga już skończona): najbliższy nierozegrany mecz
+ *  (z klubem-gościem przygotowanym do meczu na żywo). Pusta lista, gdy silnik niezaładowany albo brak takich meczów. */
+export function meczeUefaPoSezonie(s: StanGry): MeczUefaGracza[] {
+  const sz = s.uefa; if (!mod || !s.koniecSezonu || !sz?.mojKlub || sz.pozno) return [];
+  const k = sz.mojKlub; const od = sz.przetworzono ?? "";
+  const lista = Object.values(sz.mecze).filter((m) => m.gd == null && m.data > od && (m.d === k || m.g === k)).sort((a, b) => a.data.localeCompare(b.data));
+  const out: MeczUefaGracza[] = [];
+  for (const m of lista) {
+    const r = m.d === k ? m.g : m.d; if (!r.startsWith("pl:")) mod.klubGoscia(s, sz, r);
+    const [y, mm, d] = m.data.split("-").map(Number); const x = meczUefaDnia(s, new Date(y, mm - 1, d)); if (x) out.push(x);
+  }
+  return out;
+}
+/** Rozgrywa sezon UEFA do dnia meczu po lidze (mecz gracza: na żywo — gdy ustawiono s.meczLiveUefa — albo silnikiem gry). */
+export function rozegrajUefaPoSezonie(s: StanGry, data: string) {
+  if (!mod) return; const [y, mm, d] = data.split("-").map(Number); mod.dzienUefa(s, new Date(y, mm - 1, d));
+}

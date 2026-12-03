@@ -310,8 +310,24 @@ def kluby_w_miejscowosci(kluby):
             wyn[k['nazwa']] = max(1, len(bazy))
     return wyn
 
+def gps_gminy(k):
+    """Środek gminy klubu z powiatem w zapytaniu (odróżnia gminy-imienniczki: Adamów łukowski / zamojski). (lat, lon) albo None."""
+    g, pw = k.get('gmina'), k.get('powiat')
+    if not g or not pw: return None
+    pwq = pw if pw[:1].isupper() else f'powiat {pw}'
+    r = [x for x in siec.nominatim(f'gmina {g}, {pwq}', None, okno=0, limit=5)
+         if x.get('class') in ('boundary', 'place') and norm(g) in norm(x.get('name', '') or x['display_name'].split(',')[0])
+         and (not pw[:1].islower() or norm(pw) in norm(x.get('display_name', '')))]
+    if not r: r = [x for x in siec.nominatim(f'{g}, {pwq}', None, okno=0, limit=5) if x.get('class') in ('boundary', 'place') and norm(pw) in norm(x.get('display_name', ''))]
+    if not r and k.get('woj'):  # Nominatim nie zna zapytania z powiatem — imienniki z województwa, odsiane po powiecie w adresie
+        r = [x for x in siec.nominatim(f"{g}, województwo {k['woj']}", None, okno=0, limit=12) if x.get('class') in ('boundary', 'place')
+             and _nazwa(x) == norm(g) and norm(pw) in norm(x.get('display_name', ''))]
+    return (float(r[0]['lat']), float(r[0]['lon'])) if r else None
+
 def lokalizuj(k, ile_w_miescie):
     """Lokalizacja v2 (opis na górze pliku). ile_w_miescie — z kluby_w_miejscowosci (różne kluby w tej miejscowości)."""
+    gg = gps_gminy(k)  # gmina z przynależności (TERYT) poprawia współrzędne z gry, gdy te wskazują imiennika
+    if gg and (not k.get('gps') or odl(gg[0], gg[1], k['gps'][0], k['gps'][1]) > 15000): k = dict(k, gps=list(gg))
     miasto, blisko = miejscowosc(k)
     pm = punkt_miejscowosci(k, miasto, blisko)
     srodek = (pm[0], pm[1]) if pm else (tuple(k['gps']) if k.get('gps') else None)
@@ -416,6 +432,8 @@ def srodek_gminy(k):
     """Środek gminy klubu (pola gmina/powiat z kluby.ts ← przynaleznoscKlubu) z Nominatim (cache). (lat, lon) albo None."""
     g = k.get('gmina'); woj = k.get('wojGminy') or k.get('woj') or ''
     if not g: return None
+    gg = gps_gminy(k)
+    if gg: return gg
     pyt = [f'gmina {g}, województwo {woj}', f'{g}, województwo {woj}']
     for q in pyt:
         r = [x for x in siec.nominatim(q, None, okno=0, limit=6)

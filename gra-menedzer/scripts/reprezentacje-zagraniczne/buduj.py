@@ -5,6 +5,7 @@ oryginałów). Nic nie zgadujemy: brak w źródłach = pole puste."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import B, GRA, TU
+from flaga_norm import normalizuj
 
 P = json.load(open(f"{B}/parsed.json"))
 WD = json.load(open(f"{B}/wikidane.json")) if os.path.exists(f"{B}/wikidane.json") else {"osoby": {}, "federacje": {}, "druzyny": {}, "stadiony": {}}
@@ -365,11 +366,7 @@ for kod, k in P.items():
         r["emblemat"] = emblemat_auto(kod, open(f"{B}/flagi/{kod}.svg", encoding="utf-8").read(), fed.get("skrot") or kod, fed.get("nazwa") or "")
     if kod in FL and os.path.exists(f"{B}/flagi/{kod}.svg"):
         r["flaga"] = {"plik": FL[kod]["plik"], "zrodlo": FL[kod]["strona"]}
-        sv = open(f"{B}/flagi/{kod}.svg", encoding="utf-8").read()
-        sv = re.sub(r"<\?xml.*?\?>|<!DOCTYPE.*?>|<!--.*?-->|<metadata.*?</metadata>|<title>.*?</title>", "", sv, flags=re.S)
-        sv = re.sub(r"<sodipodi:[^>]*?/>|<sodipodi:.*?</sodipodi:[^>]*>|\s(?:sodipodi|inkscape):[a-z-]+=\"[^\"]*\"", "", sv, flags=re.S)
-        sv = re.sub(r"(\d+\.\d{2})\d+", r"\1", sv)  # precyzja 2 miejsc — mniejszy plik, bez widocznej różnicy
-        flagi[kraj] = re.sub(r">\s+<", "><", sv).strip()
+        flagi[kraj] = normalizuj(open(f"{B}/flagi/{kod}.svg", encoding="utf-8").read())  # viewBox, CSS → atrybuty (flaga_norm.py)
     stad_sync[kraj] = {}
     kats = dict(k["kat"])
     for kat_ in ("A", "U21", "U19", "U17"):

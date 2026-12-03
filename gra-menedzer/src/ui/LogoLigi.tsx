@@ -56,14 +56,16 @@ const LOGA = {
 // proporcje (szerokość / wysokość) wyciętych logo — bez tła, jasne wersje dla ciemnego interfejsu
 const PROP: Record<keyof typeof LOGA, number> = { ekstraklasa: 4.65, ekstraklasaZnak: 0.99, l1: 0.92, l2: 0.92, l3: 0.924, superpuchar: 0.835, pucharpolski: 0.575, lm: 1.05, le: 0.685, lk: 1.01, zpnPom: 1, zpnKp: 0.985, zpnZach: 1, zpnMal: 0.835, l4Kp: 0.785, l4Zach: 3.213, zpnWm: 0.756, l4Mal: 0.662, zpnPod: 0.835, l4Wm: 0.753, ppWm: 0.654, zpnLub: 0.989, zpnOpo: 1.06, l4Opo: 1.302, okrOpo: 0.982, aOpo: 1.035, bOpo: 1.0, zpnDol: 0.809, zpnSla: 1, l4Sla: 1.712, aZyw: 2.107, bZyw: 2.107, l4Dol: 0.875, okrDol: 1, aDol: 1, bDol: 1, zpnMaz: 0.994, zpnPkr: 0.949, zpnLbl: 0.982, zpnSwk: 0.895, zpnWlkp: 1, zpnLdz: 0.988 };
 /** Źródło obrazu emblematu ligi (bez renderu) — generator naszywek (ui/naszywkiObraz.ts). `zpn` = znak związku (puchary ZPN). */
-export function zrodloLogoLigi(nazwa: string, poziom?: number, zpn?: boolean): { src: unknown; prop: number } | null {
-  const g = zpn ? undefined : LOGA_LIG_GEN?.[nazwa] ?? (LOGA_LIG_WZORY ?? []).find(([w]) => w.test(nazwa))?.[1];
-  if (g) return { src: g.src, prop: g.prop };
+export function zrodloLogoLigi(nazwa: string, poziom?: number, zpn?: boolean): { src: unknown; prop: number; plik?: string } | null {
+  const dokl = zpn ? undefined : LOGA_LIG_GEN?.[nazwa];
+  const wz = zpn || dokl ? undefined : (LOGA_LIG_WZORY ?? []).find(([w]) => w.test(nazwa));
+  const g = dokl ?? wz?.[1];
+  if (g) return { src: g.src, prop: g.prop, plik: plikLogo(dokl ? { nazwa } : { wzor: wz?.[0] }) };
   const k = kluczLogoLigi(nazwa, zpn ? undefined : poziom);
-  return k ? { src: LOGA[k], prop: PROP[k] } : null;
+  return k ? { src: LOGA[k], prop: PROP[k], plik: plikLogo({ klucz: k }) } : null;
 }
-/** Zasób logo rozgrywek po kluczu (ekstraklasaZnak, l1–l3, pucharpolski, superpuchar, lm, le, lk). */
-export function zrodloZasobuLigi(klucz: keyof typeof LOGA): { src: unknown; prop: number } { return { src: LOGA[klucz], prop: PROP[klucz] }; }
+/** Zasób logo rozgrywek po kluczu (ekstraklasaZnak, l1–l3, pucharpolski, superpuchar, lm, le, lk). `plik` — klucz w generatorze kontrastu. */
+export function zrodloZasobuLigi(klucz: keyof typeof LOGA): { src: unknown; prop: number; plik?: string } { return { src: LOGA[klucz], prop: PROP[klucz], plik: plikLogo({ klucz }) }; }
 /** Nazwa, po której dobieramy logo całego SZCZEBLA (kafelek „Klasa A” w wyborze województwa): gdy wszystkie grupy szczebla
  *  mają ten sam oryginalny emblemat (np. PROTON A Klasa WZPN, KEEZA ŚZPN, klasy DZPN/OZPN) — nazwa pierwszej grupy; gdy grupy mają
  *  różne emblematy (podokręgi) albo żadna go nie ma — `zapas` (znak związku województwa). */

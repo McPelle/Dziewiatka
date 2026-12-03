@@ -142,8 +142,8 @@ function goleZeSkladu(lam: number, strona: "dom" | "gosc", kadra: ZawodnikPP[], 
   const obr = rywal.slice(0, 11).filter((z) => z.poz === "OBR");
   const minuta = (a: number) => a + 1 + Math.floor(r() * (doMin - a));
   const lGry = lam * 0.85, lKarne = lam * 0.11, lSam = lam * 0.04;
-  for (const { z, w, od: a } of wagi) { const n = poisson(lGry * w / suma, r); for (let i = 0; i < n; i++) out.push({ min: minuta(a), strona, kto: skrotOsoby(z), nr: z.nr, id: z.id }); }
-  if (kar) { const n = poisson(lKarne, r); for (let i = 0; i < n; i++) out.push({ min: minuta(od), strona, kto: skrotOsoby(kar), nr: kar.nr, id: kar.id, karny: true }); }
+  for (const { z, w, od: a } of wagi) { const n = poisson(lGry * w / suma, r); for (let i = 0; i < n; i++) out.push({ min: minuta(a), strona, kto: skrotOsoby(z), nr: z.nr, id: z.id, dna: z.dna }); }
+  if (kar) { const n = poisson(lKarne, r); for (let i = 0; i < n; i++) out.push({ min: minuta(od), strona, kto: skrotOsoby(kar), nr: kar.nr, id: kar.id, dna: kar.dna, karny: true }); }
   { const n = poisson(lSam, r); for (let i = 0; i < n; i++) { const z = obr[Math.floor(r() * obr.length)] ?? rywal[0]; if (z) out.push({ min: minuta(od), strona, kto: `${skrotOsoby(z)} (sam.)`, nr: z.nr, samoboj: true }); } }
   return out;
 }

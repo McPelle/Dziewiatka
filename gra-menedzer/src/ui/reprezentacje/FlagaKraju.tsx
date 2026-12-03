@@ -7,7 +7,7 @@ import { flagaSvg } from "../../engine/reprezentacjeZagraniczne";
 
 const pamiec = new Map<string, string | null>();
 /** Proporcje z viewBox (szer./wys.), domyślnie 3:2. */
-const proporcje = (svg: string) => { const m = svg.match(/viewBox="\s*[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)/); return m ? Number(m[1]) / Number(m[2]) : 1.5; };
+const proporcje = (svg: string) => { const m = svg.match(/viewBox="\s*[-\d.e]+[ ,]+[-\d.e]+[ ,]+([\d.e]+)[ ,]+([\d.e]+)/); return m ? Number(m[1]) / Number(m[2]) : 1.5; };
 
 export function FlagaKraju({ kraj, wys = 18, kod }: { kraj: string; wys?: number; kod?: string }) {
   const [svg, setSvg] = useState<string | null | undefined>(pamiec.get(kraj));
@@ -22,10 +22,11 @@ export function FlagaKraju({ kraj, wys = 18, kod }: { kraj: string; wys?: number
       {kod ? <Text style={{ color: "#fff", fontSize: wys * 0.42, fontWeight: "800" }}>{kod}</Text> : null}
     </View>
   );
-  const p = Math.min(2.2, Math.max(1, proporcje(svg)));
+  // pełna flaga w jej prawdziwych proporcjach (viewBox z danych; „meet” — bez przycinania pasów, gwiazd i herbów)
+  const p = Math.min(2.6, Math.max(0.8, proporcje(svg)));
   return (
     <View style={{ width: wys * p, height: wys, borderRadius: 2, overflow: "hidden", borderWidth: 0.5, borderColor: "rgba(0,0,0,0.25)" }}>
-      <SvgXml xml={svg} width={wys * p} height={wys} preserveAspectRatio="xMidYMid slice" />
+      <SvgXml xml={svg} width={wys * p} height={wys} preserveAspectRatio="xMidYMid meet" />
     </View>
   );
 }

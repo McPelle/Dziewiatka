@@ -1,7 +1,7 @@
 // Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i cieszynki.
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
 import * as THREE from "three";
-import { animujModel, stworzModel, type Rig } from "./pilkarzModel";
+import { animujModel, klatkaRig, stworzModel, type Rig } from "./pilkarzModel";
 import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
 
 export interface Twarz3D { usta: THREE.Mesh; brwi: [THREE.Mesh, THREE.Mesh]; oczy: [THREE.Mesh, THREE.Mesh]; glowa: THREE.Object3D }
@@ -219,6 +219,28 @@ export function grajPoze(p: Postac, poza: Postac["poza"], dt: number, faza = 0) 
   p.poza = poza; p.pozaT = 1; animuj(p, 0, dt);
   const r = p.rig; if (!r || !r.jednorazowa || p.g.userData.klip === r.jednorazowa) return;
   p.g.userData.klip = r.jednorazowa; const a = r.akcje[r.jednorazowa]; if (a) a.time = (faza % 1) * a.getClip().duration;
+}
+/** Poza do zdjęcia (zdjęcie drużyny, plakat, okładka) — także do pojedynczego renderu bez pętli animacji. */
+export type PozaZdjecia = "stoi" | "rekeZaPlecami" | "rekeNaBiodrach" | "rekeSkrzyz" | "siedzi" | "siedziRekeSkrzyz" | "trzymaSzal";
+/** Ustawia pozę NATYCHMIAST (wagi klipów bez przenikania + przeliczenie szkieletu): postać nie stoi w pozie T/A nawet wtedy,
+ *  gdy scena renderuje jedną klatkę zaraz po stworzPostac. `faza` (0–1) — przesunięcie klipu, żeby sąsiedzi nie byli identyczni.
+ *  Siedzenie: siedzisko na wysokości WYS_SIEDZISKA × skala postaci (p.g.scale.y), jak w Rozmowa3D/Konferencja3D.
+ *  Kolejne klatki (onBeforeRender → klatkaRig) animują dalej spokojne oddychanie i mikroruchy tej pozy. */
+export function ustawPozeZdjecia(p: Postac, poza: PozaZdjecia, faza = 0) {
+  const r = p.rig;
+  const klip = poza === "rekeZaPlecami" || poza === "rekeNaBiodrach" ? "stoi" : poza;
+  if (!r) { if (klip === "stoi") { p.poza = "stoi"; p.pozaT = 0; animuj(p, 0, 0); } else grajPoze(p, klip, 0, faza); return; }
+  r.rece = poza === "rekeZaPlecami" ? "zaPlecami" : poza === "rekeNaBiodrach" ? "biodra" : undefined;
+  if (klip === "stoi") idzModel(p, 0, 0.016); else grajPoze(p, klip, 0.016, faza);
+  // bez przenikania: docelowy klip z wagą 1, pozostałe wyłączone — pierwsza klatka już w pozie
+  const cel = r.akcje[klip];
+  for (const [n, a] of Object.entries(r.akcje)) {
+    a.stopFading();
+    if (a === cel) { a.enabled = true; a.play(); a.setEffectiveWeight(1); a.time = (faza % 1) * a.getClip().duration; }
+    else if (n !== klip) a.setEffectiveWeight(0);
+  }
+  r.ost = performance.now() / 1000; r.dtZal = 0; klatkaRig(r);
+  p.g.updateMatrixWorld(true);
 }
 /** Model: chód/stanie wg prędkości (klipy stoi/trucht) — wyjście z pozy sceny. */
 export function idzModel(p: Postac, v: number, dt: number) { p.poza = "stoi"; p.pozaT = 0; p.g.userData.klip = undefined; animuj(p, v, dt); }

@@ -22,7 +22,7 @@ export interface Druzyna {
 /** Zawodnik kadry pucharowej (kadry.ts): osoba z DNA; `id` — gdy istnieje w s.zawodnicy (klub świata gry / utrwalony gość). */
 export interface ZawodnikPP { imie: string; nazwisko: string; poz: "BR" | "OBR" | "POM" | "NAP"; nr: number; dna: number; q: number; id?: string; realny?: boolean }
 /** Gol meczu symulowanego ze składami (model.ts zagraj): minuta, strona, strzelec (nazwisko z kadry), karny/samobój. */
-export interface GolPP { min: number; strona: "dom" | "gosc"; kto: string; nr?: number; id?: string; karny?: boolean; samoboj?: boolean }
+export interface GolPP { min: number; strona: "dom" | "gosc"; kto: string; nr?: number; id?: string; dna?: number; karny?: boolean; samoboj?: boolean }
 
 export interface MeczPuch {
   id: string;

@@ -58,11 +58,11 @@ export function strzelcyMeczu(_s: StanGry, m: MeczPuch, _sezon?: number): GolPP[
 /** Dostawca kadr do symulacji (zagraj → o.kadra). */
 export const dostawcaKadr = (s: StanGry, sezon: number) => (d: Druzyna) => kadraDruzyny(s, d, sezon);
 /** Król strzelców rozgrywek (bez meczów rozegranych przez silnik gry). */
-export function krolowieStrzelcow(s: StanGry, mecze: MeczPuch[], ile = 10, sezon = s.sezon): { kto: string; klub: string; gole: number }[] {
-  const m = new Map<string, { kto: string; klub: string; gole: number }>();
+export function krolowieStrzelcow(s: StanGry, mecze: MeczPuch[], ile = 10, sezon = s.sezon): { kto: string; klub: string; gole: number; druzyna: Druzyna; dna?: number; id?: string }[] {
+  const m = new Map<string, { kto: string; klub: string; gole: number; druzyna: Druzyna; dna?: number; id?: string }>();
   for (const x of mecze) for (const g of strzelcyMeczu(s, x, sezon)) {
-    if (g.samoboj) continue; const klub = (g.strona === "dom" ? x.dom : x.gosc).nazwa; const k = `${g.kto}|${klub}`;
-    const w = m.get(k) ?? { kto: g.kto, klub, gole: 0 }; w.gole++; m.set(k, w);
+    if (g.samoboj) continue; const d = g.strona === "dom" ? x.dom : x.gosc; const k = `${g.dna ?? g.kto}|${d.nazwa}`;
+    const w = m.get(k) ?? { kto: g.kto, klub: d.nazwa, gole: 0, druzyna: d, dna: g.dna, id: g.id }; w.gole++; m.set(k, w);
   }
   return [...m.values()].sort((a, b) => b.gole - a.gole || a.kto.localeCompare(b.kto, "pl")).slice(0, ile);
 }

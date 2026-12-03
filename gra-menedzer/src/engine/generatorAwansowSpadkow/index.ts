@@ -8,6 +8,7 @@
 // Deterministyczny (bez losowania), czysty (nie zmienia stanu). Ile i KTO awansuje/spada liczy silnik (sezon.ts nowySezon,
 // strefyTabeli); do której GRUPY trafia klub — generatorPrzynaleznosci (osobny agent). Nowe województwo z generatora województw
 // dostaje opis automatycznie (reguły REGULY_GEN, ZPN_GEN), wystarczy wpis źródła w ZRODLA_ZPN.
+import { naturalnie } from "./tekst";
 import type { StanGry } from "../types";
 import { regulaGranicy, typLigi, type RegulaGranicy, type BarazRegionalny } from "../regulyZpn";
 import { zpnSciezki, podokregSciezki } from "../zpn";
@@ -215,12 +216,21 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
 /** Przepisy ligi na poziomie `poziom` ścieżki gracza (UI: tabela ligi). */
 export function przepisyLigi(s: StanGry, poziom: number): PrzepisyLigi {
   const ligi = s.ligi.map((l) => l.nazwa);
-  return przepisyNaSciezce(ligi, s.sciezka ?? "", poziom, s.ligi[poziom - 1]?.kluby.length);
+  return naturalnePrzepisy(przepisyNaSciezce(ligi, s.sciezka ?? "", poziom, s.ligi[poziom - 1]?.kluby.length));
+}
+
+/** Wersja dla gracza: te same zasady opisane naturalnie, bez numerów uchwał/artykułów (źródła zostają w `zrodla` — UI ich nie pokazuje). */
+export function naturalnePrzepisy(p: PrzepisyLigi): PrzepisyLigi {
+  const n = (x: string) => naturalnie(x);
+  const e = (x: EtapBarazu): EtapBarazu => ({ ...x, etap: n(x.etap), uczestnicy: n(x.uczestnicy), gospodarz: n(x.gospodarz), remis: n(x.remis) });
+  return { ...p, organizator: n(p.organizator), liczebnosc: n(p.liczebnosc), awans: p.awans.map(n), spadek: p.spadek.map(n),
+    baraze: { oAwans: p.baraze.oAwans.map(e), oUtrzymanie: p.baraze.oUtrzymanie.map(e) }, kryteria: p.kryteria.map(n),
+    inne: Object.fromEntries(Object.entries(p.inne).map(([k, v]) => [k, n(v)])) as PrzepisyLigi["inne"], nagrody: p.nagrody.map(n) };
 }
 
 /** Krótki opis zasad ligi do UI (jeden akapit + źródło). */
 export function opisZasadLigi(s: StanGry, poziom: number): { tekst: string; zrodlo: string } {
   const p = przepisyLigi(s, poziom);
   const zr = p.zrodla[0];
-  return { tekst: [...p.awans, ...p.spadek].join(" "), zrodlo: zr ? `${zr.dokument}${zr.paragraf ? `, ${zr.paragraf}` : ""}` : "" };
+  return { tekst: [...p.awans, ...p.spadek].join(" "), /* tylko dla skryptów — nie wyświetlać w grze */ zrodlo: zr ? `${zr.dokument}${zr.paragraf ? `, ${zr.paragraf}` : ""}` : "" };
 }

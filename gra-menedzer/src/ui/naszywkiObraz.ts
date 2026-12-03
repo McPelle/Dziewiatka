@@ -9,6 +9,7 @@ import { uriLogo } from "./logoSponsora";
 import type { EdycjaProjektu, NaszywkaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
 import { edycjaMeczu, opaskaKapitana, opaskaZalobna, type EdycjaStroju, type Opaska } from "../engine/generatorBrandinguLig/edycje";
 import { uriZasobu } from "./uriZasobu";
+import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 /** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji) jako SVG. */
@@ -38,7 +39,20 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number } | nul
 /** Naszywka → element projektu 3D (wzorStroju). */
 export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   const o = obrazEmblematu(n.emblemat); if (!o) return null;
-  return { uri: o.uri, prop: Math.max(0.5, Math.min(3.2, o.prop)), tlo: n.styl.tlo, obwodka: n.styl.obwodka, promien: n.styl.promien };
+  return { uri: o.uri, prop: Math.max(0.5, Math.min(3.2, o.prop)), ...tloNaszywki(n), promien: n.styl.promien };
+}
+
+/** Tło i obwódka naszywki z emblematem ligi: generator kontrastu (scripts/loga-lig/kontrast.py). Emblematy ZPN (konwencja gry) zawsze
+ *  dostają plakietkę z generatora; regulaminowe (Ekstraklasa, PP, UEFA) zachowują swoje tło, chyba że logo zlałoby się z nim
+ *  (tło jasne vs logo wymagające ciemnego — i odwrotnie). */
+export function tloNaszywki(n: Naszywka): { tlo?: string; obwodka: string } {
+  const e = n.emblemat;
+  if (e.typ !== "liga" && e.typ !== "zasob") return { tlo: n.styl.tlo, obwodka: n.styl.obwodka };
+  const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn);
+  const k = kontrastLogo(z?.plik, z?.src);
+  if (!k) return { tlo: n.styl.tlo ?? PLAKIETKA_ZAPAS.tlo, obwodka: n.styl.obwodka };
+  if (e.typ === "zasob" && jasnyKolor(n.styl.tlo) === k.jasne) return { tlo: n.styl.tlo, obwodka: n.styl.obwodka };
+  return { tlo: k.tlo, obwodka: k.jasne ? n.styl.obwodka : "#c0c6d0" };
 }
 
 /** Zestaw naszywek meczu → układ na koszulce (prawy rękaw: góra→dół; lewy; śliniak; plecy nad nazwiskiem; nad herbem). */

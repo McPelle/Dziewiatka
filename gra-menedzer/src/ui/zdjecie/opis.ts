@@ -10,7 +10,17 @@ import { kity } from "../strojeDane";
 import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
 
-export const WERSJA_ZDJECIA_3D = 1;
+export const WERSJA_ZDJECIA_3D = 2;
+/** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
+export const UKLAD = { SP: 0.6, SP_PRZOD: 0.66 } as const;
+/** Połowa szerokości grupy (m) z liczności rzędów (z zapasem na barki skrajnych). */
+export function polSzerokosci(nT: number, nS: number, nP: number): number {
+  return Math.max((nT - 1) * UKLAD.SP / 2 + UKLAD.SP / 2, (nS - 1) * UKLAD.SP / 2 + UKLAD.SP / 2, (nP - 1) * UKLAD.SP_PRZOD / 2, 1) + 0.42;
+}
+/** Proporcja zdjęcia (wysokość / szerokość): grupa ~2,75 m wysokości zajmuje ~2/3 kadru, nad nią baner z herbem. */
+export function proporcjaZdjecia(nT: number, nS: number, nP: number): number {
+  return Math.min(0.8, Math.max(0.42, 2.75 / 0.64 / (2 * polSzerokosci(nT, nS, nP))));
+}
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
 const FUNKCJE: [RegExp, FunkcjaSztabu][] = [[/^asystent/, "asystent"], [/bramkarzy/, "bramkarzy"], [/przygotowania|kondycj/, "kondycja"], [/fizjo|masaż|lekarz/, "fizjo"], [/analityk/, "analityk"], [/skaut/, "skaut"]];
@@ -36,7 +46,7 @@ export function sztabZdjecia(s: StanGry, z: ZdjecieDruzyny): SztabNaZdjeciu3D[] 
 }
 
 /** Dane sceny: rzędy (trener i pierwszy asystent siedzą na skrajach pierwszego rzędu, reszta sztabu stoi po bokach środkowego). */
-export function wejscieZdjecia3D(s: StanGry, z: ZdjecieDruzyny, rzedy: { tyl: OsobaNaZdjeciu[]; srodek: OsobaNaZdjeciu[]; przod: OsobaNaZdjeciu[] }, szerPx: number, wysPx: number): WejscieZdjecia3D {
+export function wejscieZdjecia3D(s: StanGry, z: ZdjecieDruzyny, rzedy: { tyl: OsobaNaZdjeciu[]; srodek: OsobaNaZdjeciu[]; przod: OsobaNaZdjeciu[] }, szerPx: number): WejscieZdjecia3D {
   const klub: Klub = s.kluby[z.klubId] ?? ({ id: z.klubId, nazwa: z.klubNazwa, poziom: 9 } as Klub);
   const k = kity(klub);
   const kol = barwyKlubu(klub.nazwa) as [string, string];
@@ -48,12 +58,11 @@ export function wejscieZdjecia3D(s: StanGry, z: ZdjecieDruzyny, rzedy: { tyl: Os
   const przodS = sz.slice(0, 2), srodekS = sz.slice(2);
   const lewo = <T,>(l: T[]) => l.filter((_, i) => i % 2 === 0), prawo = <T,>(l: T[]) => l.filter((_, i) => i % 2 === 1);
   let opaska; try { opaska = sm?.opaski(true); } catch { opaska = undefined; }
+  const tyl = rzedy.tyl.map(zaw), srodek = [...lewo(srodekS), ...rzedy.srodek.map(zaw), ...prawo(srodekS)], przod = [...lewo(przodS), ...rzedy.przod.map(zaw), ...prawo(przodS)];
   return {
-    szer: Math.round(szerPx), wys: Math.round(wysPx), klubNazwa: z.klubNazwa, podpisSezonu: sezTxt(z.sezon), podpisLigi: z.liga, herb: uriHerbu(klub), kolory: kol,
+    szer: Math.round(szerPx), wys: Math.round(szerPx * proporcjaZdjecia(tyl.length, srodek.length, przod.length)), klubNazwa: z.klubNazwa, podpisSezonu: sezTxt(z.sezon), podpisLigi: z.liga, herb: uriHerbu(klub), kolory: kol,
     pole: k.pole[0], bramkarz: k.bramkarz[0], sponsorzy, naszywki: sm?.projekt, opaskaKapitana: opaska, poziom: klub.poziom,
-    tyl: rzedy.tyl.map(zaw),
-    srodek: [...lewo(srodekS), ...rzedy.srodek.map(zaw), ...prawo(srodekS)],
-    przod: [...lewo(przodS), ...rzedy.przod.map(zaw), ...prawo(przodS)],
+    tyl, srodek, przod,
   };
 }
 

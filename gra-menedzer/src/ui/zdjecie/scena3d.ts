@@ -5,7 +5,8 @@
 // (każda funkcja inaczej), pozy z klipów modelu: górny rząd na podeście z rękami za plecami, środkowy stoi, pierwszy siedzi na ławce.
 // Wynik: jeden obraz WebP/JPEG (Blob) — UI trzyma go w pamięci i IndexedDB (zdjecie3d.ts), kolejne otwarcia są natychmiastowe.
 import * as THREE from "three";
-import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
+import { klatkaRig, ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
+import { polSzerokosci, UKLAD } from "./opis";
 import { stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { kolorNapisow, malujProjekt, projektZOpcji, RZUT } from "../three/wzorStroju";
 import { zwolnijWidok } from "../three/sprzatanie";
@@ -72,16 +73,15 @@ function obraz(uri: string | null): Promise<HTMLImageElement | null> {
   if (!uri) return Promise.resolve(null);
   return new Promise((ok) => { const im = new Image(); const t = setTimeout(() => ok(null), 2500); im.onload = () => { clearTimeout(t); ok(im); }; im.onerror = () => { clearTimeout(t); ok(null); }; im.src = uri; });
 }
-function teksturaTrybuny(we: WejscieZdjecia3D, herb: HTMLImageElement | null, sz: number, wy: number): THREE.CanvasTexture {
+function teksturaTrybuny(we: WejscieZdjecia3D, herb: HTMLImageElement | null, sz: number, wy: number, banerDo: number): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 1536; c.height = Math.round(1536 * wy / sz); const g = c.getContext("2d")!;
   const W = c.width, H = c.height, [k1, k2] = we.kolory;
-  g.fillStyle = "#9cc7e8"; g.fillRect(0, 0, W, H * 0.08);
-  g.fillStyle = "#2b2f36"; g.fillRect(0, H * 0.06, W, H * 0.06); // dach
-  const y0 = H * 0.12, rz = Math.max(10, Math.round(H / 34));
+  g.fillStyle = "#2b2f36"; g.fillRect(0, 0, W, H * 0.03); // krawędź dachu
+  const y0 = H * 0.03, rz = Math.max(10, Math.round(H / 34));
   for (let y = y0, i = 0; y < H; y += rz, i++) { g.fillStyle = i % 2 ? mieszaj(k1, "#000000", 0.14) : k1; g.fillRect(0, y, W, rz * 0.72); g.fillStyle = mieszaj(k2 === k1 ? "#000000" : k2, "#000000", 0.4); g.fillRect(0, y + rz * 0.72, W, rz * 0.28); }
   g.fillStyle = "rgba(70,76,86,0.9)"; for (const x of [0.1, 0.3, 0.7, 0.9]) g.fillRect(W * x - 10, y0, 20, H);
   // baner z herbem
-  const bw = W * 0.56, bh = H * 0.2, bx = (W - bw) / 2, by = H * 0.16;
+  const bh = Math.min(H * 0.22, Math.max(H * 0.08, banerDo * H - H * 0.05)), bw = Math.min(W * 0.62, bh * 6.5), bx = (W - bw) / 2, by = banerDo * H - bh;
   g.fillStyle = mieszaj(k1, "#000000", 0.2); g.fillRect(bx, by, bw, bh); g.lineWidth = 8; g.strokeStyle = k2 === k1 ? "#ffffff" : k2; g.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
   let tx = bx + bw * 0.06;
   if (herb) { const s = bh * 0.8, a = herb.naturalWidth / Math.max(1, herb.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(herb, tx + (s - w) / 2, by + (bh - h) / 2, w, h); tx += s + bw * 0.03; }
@@ -133,7 +133,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     const lampa = new THREE.DirectionalLight(0xffffff, 0.9); lampa.position.set(2.5, 2, 10); scena.add(lampa); // błysk fotografa: twarze bez głębokich cieni
 
     // ——— rzędy: pozycje, staffaż (ludzie z różnych rzędów między sobą), wysokości ———
-    const SP = 0.6, SP_PRZOD = 0.66;
+    const { SP, SP_PRZOD } = UKLAD;
     const RZ = { tyl: { z: -0.78, y: 0.44 }, srodek: { z: -0.08, y: 0 }, przod: { z: 0.72, y: 0 } };
     const xRzedu = (n: number, sp: number, prz: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp + prz);
     const nP = we.przod.length, nS = we.srodek.length, nT = we.tyl.length;
@@ -143,7 +143,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
       ...xRzedu(nS, SP, przS).map((x, i) => ({ m: we.srodek[i], x, rzad: "srodek" as const })),
       ...xRzedu(nP, SP_PRZOD, 0).map((x, i) => ({ m: we.przod[i], x, rzad: "przod" as const })),
     ];
-    const polSzer = Math.max(...pozycje.map((p) => Math.abs(p.x)), 1) + 0.42;
+    const polSzer = Math.max(polSzerokosci(nT, nS, nP), Math.max(...pozycje.map((p) => Math.abs(p.x))) + 0.42);
 
     // ——— postacie (w kawałkach po kilka — interfejs nie zamarza na telefonie) ———
     const postacie: { p: Postac; rzad: string; stoiSztab: boolean }[] = [];
@@ -184,29 +184,37 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     const kap = pozycje.find((q) => q.m.typ === "zawodnik" && q.m.o.kapitan && q.rzad === "przod");
     if (kap) { const tp = new THREE.TextureLoader().load(PILKA_TEX); tp.colorSpace = THREE.SRGBColorSpace; const pil = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: tp, roughness: 0.5 })); pil.position.set(kap.x, 0.11, RZ.przod.z + 0.52); pil.rotation.set(0.4, 0.8, 0); scena.add(pil); }
 
-    // kamera: teleobiektyw z kilku metrów, lekko z góry — wszystkie trzy rzędy widoczne
-    const aspekt = we.szer / we.wys, fov = 26;
+    // kamera: teleobiektyw z kilku metrów, lekko z góry; dół kadru = stopy pierwszego rzędu, nad głowami zostaje miejsce na baner
+    const aspekt = we.szer / we.wys, fov = 24;
     const cam = new THREE.PerspectiveCamera(fov, aspekt, 0.5, 80);
     const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspekt);
-    const D = polSzer / Math.tan(hfov / 2) + RZ.przod.z;
-    cam.position.set(0, 1.62, D); cam.lookAt(0, 1.0, 0); cam.updateMatrixWorld();
-    const zTla = -3.2, odlTla = D - zTla;
-    const wysTla = 2 * odlTla * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * 1.25, szerTla = wysTla * aspekt * 1.1;
-    const tlo = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, wysTla), new THREE.MeshBasicMaterial({ map: teksturaTrybuny(we, herb, szerTla, wysTla), toneMapped: false }));
-    tlo.position.set(0, 0.55 + wysTla / 2, zTla); scena.add(tlo);
-    const bandy = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, 0.6), new THREE.MeshBasicMaterial({ color: 0x15171c, toneMapped: false })); bandy.position.set(0, 0.3, zTla + 0.05); scena.add(bandy);
+    const D = polSzer / Math.tan(hfov / 2) + RZ.przod.z + 0.3;
+    const ndcY = (p: THREE.Vector3) => p.clone().project(cam).y;
+    const stopy = new THREE.Vector3(0, 0, RZ.przod.z + 0.55);
+    let lo = -1, hi = 3; // wysokość punktu celowania: bisekcja, aż stopy pierwszego rzędu trafią w 93% wysokości kadru
+    for (let i = 0; i < 24; i++) { const ty = (lo + hi) / 2; cam.position.set(0, 1.7, D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); if (ndcY(stopy) < -0.86) lo = ty; else hi = ty; }
+    // tło: płaszczyzna dokładnie w kadrze na głębokości zTla (od murawy do górnej krawędzi kadru)
+    const zTla = -2.6;
+    const naTle = (ny: number) => { const v = new THREE.Vector3(0, ny, 0.5).unproject(cam).sub(cam.position); const s = (zTla - cam.position.z) / v.z; return cam.position.y + v.y * s; };
+    const yGora = naTle(1) + 0.05, odlTla = D - zTla;
+    const szerTla = 2 * odlTla * Math.tan(hfov / 2) * 1.08, wysTla = yGora;
+    const glowyTyl = ndcY(new THREE.Vector3(0, RZ.tyl.y + 2.0, RZ.tyl.z)); // górna krawędź głów górnego rzędu (NDC)
+    const banerDo = Math.max(0.1, Math.min(0.3, (yGora - naTle(Math.min(0.98, glowyTyl + 0.03))) / wysTla)); // dolna krawędź banera (ułamek wysokości tła od góry) tuż nad głowami
+    const tlo = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, wysTla), new THREE.MeshBasicMaterial({ map: teksturaTrybuny(we, herb, szerTla, wysTla, banerDo), toneMapped: false }));
+    tlo.position.set(0, wysTla / 2, zTla); scena.add(tlo);
+    const bandy = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, 0.55), new THREE.MeshBasicMaterial({ color: 0x15171c, toneMapped: false })); bandy.position.set(0, 0.275, zTla + 0.05); scena.add(bandy);
     const tm = teksturaMurawy(); tm.repeat.set(szerTla / 5, 1);
-    const murawa = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, D + 6), new THREE.MeshStandardMaterial({ map: tm, roughness: 1 })); murawa.rotation.x = -Math.PI / 2; murawa.position.set(0, 0, zTla + (D + 6) / 2); scena.add(murawa);
+    const murawa = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, D + 4), new THREE.MeshStandardMaterial({ map: tm, roughness: 1 })); murawa.rotation.x = -Math.PI / 2; murawa.position.set(0, 0, zTla + (D + 4) / 2); scena.add(murawa);
 
     // ——— kompilacja shaderów (równolegle, jeśli przeglądarka umie) i jedna klatka ———
     try { if (renderer.compileAsync) await renderer.compileAsync(scena, cam); else renderer.compile(scena, cam); } catch { /* skompiluje się przy renderze */ }
     odc("shadery");
     await klatka(); // mimika (uśmiech) dochodzi w czasie — co najmniej jedna klatka od stworzenia ostatniej postaci
-    for (const q of postacie) if (q.rzad === "tyl" && !q.stoiSztab) rekeZaPlecami(q.p);
+    for (const q of postacie) { if (q.rzad === "tyl" && !q.stoiSztab) rekeZaPlecami(q.p); if (q.p.rig) klatkaRig(q.p.rig); } // poza teraz (bez kamery: dalekie postacie nie pomijają klatki miksera)
     renderer.render(scena, cam);
     odc("render");
-    const blob = await new Promise<Blob | null>((ok) => { try { renderer.domElement.toBlob((b) => ok(b), "image/webp", 0.88); } catch { ok(null); } });
-    const wynik = blob && blob.type === "image/webp" ? blob : await new Promise<Blob | null>((ok) => { try { renderer.domElement.toBlob((b) => ok(b), "image/jpeg", 0.9); } catch { ok(null); } });
+    // JPEG: kodowanie kilka razy szybsze od WebP (Safari i tak nie koduje WebP), zdjęcie bez przezroczystości
+    const wynik = await new Promise<Blob | null>((ok) => { try { renderer.domElement.toBlob((b) => ok(b), "image/jpeg", 0.9); } catch { ok(null); } });
     odc("eksport");
     if (!wynik) return null;
     return { uri: URL.createObjectURL(wynik), czasy, blob: wynik };

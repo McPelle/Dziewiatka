@@ -54,7 +54,7 @@ export function smaczkiPoMeczu(s: StanGry, w: Wynik, kolejka: number, oc: OcenaO
   const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 0) - 1];
   const ost = (liga?.terminarz.length ?? 0) - 1;
   if (ost >= 0 && kolejka >= ost && wiekSedziego(o, s.sezon) >= limitWieku(o))
-    wiad(s, `👋 Mecz pożegnalny: ${pelne(o)} (${NAZWA_KLASY[o.klasa]}, ${wiekSedziego(o, s.sezon)} lat) kończy karierę — granica wieku ${limitWieku(o)} lat (Konwencja Sędziowska PZPN § 41${o.klasa === "3liga" ? "" : "; limit klas ZPN — model gry"}). Obie drużyny ustawiły szpaler.`);
+    wiad(s, `👋 Mecz pożegnalny: ${pelne(o)} (${NAZWA_KLASY[o.klasa]}, ${wiekSedziego(o, s.sezon)} lat) kończy karierę — osiąga granicę wieku ${limitWieku(o)} lat. Obie drużyny ustawiły szpaler.`);
 }
 
 /** Extranet kolegium — „sędzia kolejki”: najwyższa ocena obserwatora wśród generowanych sędziów w kolejce Twojej ligi. */

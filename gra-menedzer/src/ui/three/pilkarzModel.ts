@@ -96,6 +96,8 @@ export interface Rig {
   zapK?: THREE.Object3D[]; zapQ?: THREE.Quaternion[]; bind?: Map<THREE.Object3D, THREE.Quaternion>;
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
   pochylenie?: number; maniera?: boolean; czasW?: number;
+  /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
+  rece?: "zaPlecami" | "biodra";
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
   /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; nr?: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
@@ -295,9 +297,11 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
     dodajObrot(kk.head, 0, st.glowaY, st.glowaZ);
     dodajObrot(kk.foot_l, 0, 0, st.stopy * wSt); dodajObrot(kk.foot_r, 0, 0, -st.stopy * wSt); // rozstaw stóp w staniu
     // maniera w staniu (trenerzy, stewardzi): ręce za plecami / na biodrach / „w kieszeniach”
-    if (r.maniera && wSt > 0.85 && !r.cele?.r && !r.cele?.l) {
+    if ((r.maniera || r.rece) && wSt > 0.85 && !r.cele?.r && !r.cele?.l) {
       const c0 = (r.cele ??= {});
-      if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.12, -1, -0.38); c0.l = new THREE.Vector3(0.12, -1, -0.38); c0.wr = c0.wl = 0.85; }
+      if (r.rece === "zaPlecami") { c0.r = new THREE.Vector3(-0.16, -1, -0.32); c0.rp = new THREE.Vector3(0.7, -0.45, -0.38); c0.l = new THREE.Vector3(0.16, -1, -0.32); c0.lp = new THREE.Vector3(-0.7, -0.45, -0.38); c0.wr = c0.wl = 0.9; } // dłonie splecione na krzyżu
+      else if (r.rece === "biodra") { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
+      else if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.12, -1, -0.38); c0.l = new THREE.Vector3(0.12, -1, -0.38); c0.wr = c0.wl = 0.85; }
       else if (st.maniera === 2) { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
       else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.08, -1, -0.12); c0.l = new THREE.Vector3(0.08, -1, -0.12); c0.wr = c0.wl = 0.8; }
     }
