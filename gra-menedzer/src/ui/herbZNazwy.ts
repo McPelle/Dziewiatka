@@ -29,7 +29,7 @@ export type ZrodloHerbu =
 const ZNAKI: Record<string, string> = { ł: "l", ø: "o", æ: "ae", ß: "ss", đ: "d", ı: "i", þ: "th", ð: "d", œ: "oe", ŀ: "l", ħ: "h" };
 /** „FK Bodø/Glimt” → „fk bodo glimt”: małe litery, bez diakrytyków i interpunkcji. */
 export function zlozNazwe(n: string): string {
-  return n.toLowerCase().replace(/\[\[|\]\]/g, "").replace(/\b(?:u|under)[- ]?(\d\d)\b/g, "u$1").replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  return n.toLowerCase().replace(/\[\[|\]\]/g, "").replace(/(?<![\p{L}\d])(\p{L})\.(?=\p{L}\.)/gu, "$1").replace(/(?<![\p{L}\d])(\p{L}{1,2})\.(?=\p{L}\.)/gu, "$1") // „U.S.”, „F.C.” → „us”, „fc”.replace(/\b(?:u|under)[- ]?(\d\d)\b/g, "u$1").replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
 const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez", "academy", "akademia", "juvenil", "youth", "talang", "a"]);
@@ -144,9 +144,10 @@ const MIASTA: [RegExp, string][] = [
 ];
 /** Warianty nazwy do ponownej próby: [nazwa, czy wolno szukać luźno]. Kolejność: akademia → klub macierzysty, miasto,
  *  człony łączone („Pogoń-Ekolog”, „Wulkan/MKS”), nazwa sponsorska na początku („Finishparkiet Drwęca …”, „Mieszko Piast …”). */
-export function wariantyNazwy(n: string): [string, boolean][] {
-  const w: [string, boolean][] = []; const byl = new Set([n]);
-  const dodajW = (v: string, luz: boolean) => { v = v.replace(/\s+/g, " ").trim(); if (v.split(" ").length >= 2 && !byl.has(v)) { byl.add(v); w.push([v, luz]); } };
+export function wariantyNazwy(n: string): [string, boolean, boolean][] {
+  const w: [string, boolean, boolean][] = []; const byl = new Set([n]);
+  /** luz — wolno szukać luźno (bez FC/KS, po początku nazwy); pl — przyjmujemy tylko klub ze świata / plik herbu (polskie kluby) */
+  const dodajW = (v: string, luz: boolean, pl = false) => { v = v.replace(/\s+/g, " ").trim(); if (v.split(" ").length >= 2 && !byl.has(v)) { byl.add(v); w.push([v, luz, pl]); } };
   let m = n; for (const [re, z] of MIASTA) m = m.replace(re, z);
   dodajW(m, true);
   for (const baza of [n, m]) {
@@ -157,15 +158,23 @@ export function wariantyNazwy(n: string): [string, boolean][] {
     const t = baza.split(" ");
     if (baza.includes("/")) {                                              // „Wulkan/MKS Oława”, „Chojniczanka II/Jantar Pawłowo”
       const cz = baza.split("/"); const ost = cz[cz.length - 1].trim().split(" ");
-      for (const c of cz) dodajW(c, false);
-      for (const c of cz.slice(0, -1)) dodajW(`${c.trim()} ${ost.slice(1).join(" ")}`, false);
+      for (const c of cz) dodajW(c, false, true);
+      for (const c of cz.slice(0, -1)) dodajW(`${c.trim()} ${ost.slice(1).join(" ")}`, false, true);
     }
     if (/^\p{Lu}[\p{L}]+-\p{Lu}[\p{L}]+$/u.test(t[0]) && t.length >= 2) {      // „Pogoń-Ekolog Zduńska Wola”, „Czarni-Góral Żywiec”
-      for (const c of t[0].split("-")) dodajW(`${c} ${t.slice(1).join(" ")}`, false);
+      for (const c of t[0].split("-")) dodajW(`${c} ${t.slice(1).join(" ")}`, false, true);
     }
-    if (t.length >= 3) dodajW(t.slice(1).join(" "), false);                // „Finishparkiet Drwęca Nowe Miasto Lubawskie”
+    if (t.length >= 3) dodajW(t.slice(1).join(" "), false, true);                // „Finishparkiet Drwęca Nowe Miasto Lubawskie”
     const bezRoku = baza.replace(/\s+(?:18|19|20)\d\d(?=\s|$)/u, "");
-    if (bezRoku !== baza) dodajW(bezRoku, false);                          // „Narew 1962 Ostrołęka”
+    if (bezRoku !== baza) dodajW(bezRoku, false, true);                         // „Narew 1962 Ostrołęka”
+  }
+  for (const baza of [...new Set([n, m])]) {                              // „1.FC Slovácko Uherské Hradiště” → „1.FC Slovácko” (miasto dopisane)
+    const t = baza.split(" ");
+    for (let k = 1; k <= 2 && t.length - k >= 2; k++) {
+      if (!/^\p{Lu}/u.test(t[t.length - k])) break;
+      const r = t.slice(0, -k).join(" ");
+      if (luznyKlucz(zlozNazwe(r)).split(" ").some((x) => x.length >= 4)) dodajW(r, false); // tylko dokładnie (bez „Santos de …” → „Santos”)
+    }
   }
   return w;
 }
@@ -198,6 +207,8 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
     const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
     const z = st.spoza.get(k) ?? st.spoza.get(bezRezerwKlucz(k));
+    // ten sam klub ma plik herbu pod pełną nazwą („Odra Wodzisław Śląski” ↔ „WTS Odra Wodzisław Śląski”) — herb przed emblematem
+    if (z) { const hl = st.herb.luz.get(luznyKlucz(k)); if (hl) return { typ: "plik", klucz: st.klucz[hl], nazwa: hl }; }
     if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;
   };
@@ -216,10 +227,10 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   if (wynik) return wynik;
   if (zapas) { const h = herbDlaNazwy(s, zapas, rodzajBrak); if (h.typ !== "nieznany") return h; } // „Astana (Kazachstan)” → „Astana”
   // szkoła / akademia klubu, nazwa sponsorska lub łączona, dawna nazwa miasta, polski egzonim → klub macierzysty / właściwy
-  for (const [v, luz] of wariantyNazwy(n)) {
+  for (const [v, luz, pl] of wariantyNazwy(n)) {
     const a = aliasDla(v);
     const h = proba(v) ?? (a ? proba(a) ?? luzno(a) : undefined) ?? (luz ? luzno(v) : undefined);
-    if (h) return h;
+    if (h && (!pl || h.typ === "klub" || h.typ === "plik")) return h;
   }
   const baza = n.replace(/\s+(II|III|IV|B|2)(?=\s|$)/, "").trim();
   if (nazwaFikcyjna(baza)) { const [t, a] = barwyKlubu(baza); return { typ: "barwy", nazwa: baza, barwy: [t, a], zagraniczny: false, fikcyjny: true }; }

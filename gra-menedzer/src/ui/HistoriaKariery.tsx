@@ -127,7 +127,7 @@ export function HistoriaKariery({ s, z }: { s: StanGry; z: Zawodnik }) {
           {suma.nieznane ? <Text style={st.maly}>Dla części etapów brak pełnych liczb meczów.</Text> : null}
         </View>
       )}
-      {k.length === 0 && <Text style={st.maly}>Wychowanek klubu — zaczyna karierę.</Text>}
+      {k.length === 0 && <Text style={st.maly}>Bez wcześniejszych klubów seniorskich.</Text>}
     </>
   );
 }

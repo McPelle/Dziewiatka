@@ -25,17 +25,19 @@ Bez Facebooka, bez logowania, uczciwy User-Agent (`scripts/wojewodztwa/wspolne.p
 Odrzucone: herby miast na stronach podokręgów LZPN (to nie znaki rozgrywek, 150 px), sam znak firmy sponsora
 (np. Bank Spółdzielczy w Bielsku Podlaskim — logotyp banku, nie emblemat ligi), grafiki-banery z tabelami.
 
-## Kontrast plakietek (logo nigdy nie zlewa się z tłem)
+## Kontrast emblematów (logo nigdy nie zlewa się z tłem)
 
 ```bash
 python3 -I scripts/loga-lig/kontrast.py [--raport] [--arkusz KATALOG] [--sprawdz]
+npx tsx scripts/loga-lig/test-kontrast.ts      # każda liga w grze ma wpis
 ```
 
-Dla każdego `assets/ligi/*.png` (oryginały lig, wzory szczebli z `logaLigGen.ts`, znaki ZPN, puchary, UEFA) liczy kolory
-sylwetki (pierścień przy krawędzi alfy) i całego logo, dobiera tło plakietki (kość słoniowa / biel / granat / grafit) z
-kontrastem WCAG ≥ 3:1 (kryterium: udział pikseli ≥ 3:1, potem minimum), obrys kontrastujący z plakietką, a dla logo
-„dwubiegunowych” (biel + czerń) — `halo` (poświata w barwie przeciwnej do tła). Zapis: `src/data/kontrastLogoLig.ts`
-(atomowo, bez zmian = bez zapisu) + mapy nazwa ligi / wzór / klucz zasobu → plik. Uruchamiany automatycznie na końcu
-`scripts/herby-logotypy/logotypy.py`. W grze: `<LogoLigi … plakietka />` (`"kolo"` — okrągła odznaka); logo bez wpisu
-mierzone w przeglądarce canvasem (`src/ui/kontrastLogo.ts`, cache), a gdy się nie da — jasna plakietka z ciemnym obrysem.
-Naszywki ZPN na strojach biorą tło z tego samego generatora (`tloNaszywki` w `src/ui/naszywkiObraz.ts`).
+Decyzja gracza: emblematy lig i ZPN w UI są ZAWSZE BEZ TŁA (bez kafelków). Generator dla każdego `assets/ligi/*.png`
+liczy kolory sylwetki (pierścień ~3 px przy krawędzi alfy) i całego logo i sprawdza kontrast WCAG z ciemnym tłem UI
+(`#0f1a2e`). Gdy sylwetka ma < 3:1 (np. czarny napis „1 LIGA” śląska), logo dostaje jasną poświatę `halo` o sile
+`hs` 1–3 (na webie `(hs+1) × drop-shadow 0,7 px`). Dodatkowo dobiera tło/obrys plakietki (kość słoniowa/biel/granat/grafit,
+≥ 3:1) — używane tylko przez naszywki na strojach (`tloNaszywki` w `src/ui/naszywkiObraz.ts`). Zapis:
+`src/data/kontrastLogoLig.ts` (atomowo) + mapy nazwa ligi / wzór / klucz zasobu → plik. Uruchamiany automatycznie na końcu
+`scripts/herby-logotypy/logotypy.py`. W grze: `<LogoLigi … plakietka />` (w `LogoLigi.tsx` stała `BEZ_TLA = true` → samo logo
++ poświata); logo bez wpisu mierzone w przeglądarce canvasem (`src/ui/kontrastLogo.ts`, cache), a gdy się nie da — jasna poświata.
+`--arkusz` rysuje każde logo na granacie UI bez i z poświatą.

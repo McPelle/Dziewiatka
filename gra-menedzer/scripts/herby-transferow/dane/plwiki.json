@@ -1,4 +1,260 @@
 {
-"/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/braki0.json": {},
-"/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/nz1.json": {}
+"1.FC Slovácko Uherské Hradiště": {},
+"AO Triglía Rafínas": {},
+"AO Xánthi": {},
+"AS Furiani-Agliani": {},
+"AS Otohô": {
+"artykul": "AS Otohô",
+"barwy": [
+"#ffff00",
+"#000062"
+],
+"rok": 2014,
+"zrodloBarw": "plwiki:colorbox"
+},
+"ASU Poli Timișoara": {},
+"Apóllon FC": {},
+"Atlético Albacete": {},
+"BV Borussia 1909 II (Dortmund)": {},
+"Bohemians 1905": {
+"artykul": "Bohemians Praga 1905",
+"barwy": [
+"#01824a",
+"#ffffff"
+],
+"rok": 1905,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Budapest Honvéd FC": {
+"artykul": "Budapest Honvéd FC",
+"barwy": [
+"#ff0000",
+"#000000"
+],
+"rok": 1909,
+"zrodloBarw": "plwiki:colorbox"
+},
+"CDyS Vida (La Ceiba)": {},
+"CSKA Moskwa": {
+"artykul": "CSKA Moskwa (piłka nożna)",
+"barwy": [
+"#d9020d",
+"#123163"
+],
+"rok": 1911,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Civil Service Strollers FC": {},
+"Club Recreativo Granada": {},
+"Cowdenbeath FC": {},
+"Dnipro-1 Dniepropietrowsk": {},
+"Dóxa Katokopiás": {},
+"ES Troyes Aube Champagne": {},
+"FC Alcarràs": {},
+"FC Bourg-Péronnas": {
+"artykul": "FC Bourg-Péronnas",
+"barwy": [
+"#0000dd",
+"#ffffff"
+],
+"rok": 1942,
+"zrodloBarw": "plwiki:colorbox"
+},
+"FC Eindhoven": {
+"artykul": "FC Eindhoven",
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
+"rok": 1909,
+"zrodloBarw": "plwiki:colorbox"
+},
+"FC Fehérvár": {
+"artykul": "Fehérvár FC",
+"barwy": [
+"#f00000",
+"#000080"
+],
+"rok": 1941,
+"zrodloBarw": "plwiki:colorbox"
+},
+"FC Hertha Wels": {},
+"FC Vlašim": {},
+"FC Voluntari": {
+"artykul": "FC Voluntari",
+"barwy": [
+"#59c8df",
+"#023b75"
+],
+"rok": 2010,
+"zrodloBarw": "plwiki:colorbox"
+},
+"FC Zürich": {
+"artykul": "FC Zürich",
+"barwy": [
+"#ffffff",
+"#0098c9"
+],
+"rok": 1896,
+"zrodloBarw": "plwiki:colorbox"
+},
+"FCSB Bukareszt": {},
+"FK Bakı": {},
+"FK Mariupol": {
+"artykul": "FK Mariupol",
+"barwy": [
+"#ee8021",
+"#2e0098"
+],
+"rok": 1936,
+"zrodloBarw": "plwiki:colorbox"
+},
+"FKS Nemšová": {},
+"Girona FC": {
+"artykul": "Girona FC",
+"barwy": [
+"#ffffff",
+"#d01f2f"
+],
+"rok": 1930,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Jong FC Groningen": {},
+"KVV Quick Boys": {},
+"Kallithéa GS": {},
+"Kastrioti Krujë": {
+"artykul": "KS Kastrioti",
+"barwy": [
+"#f74a42",
+"#ffffff"
+],
+"rok": 1926,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Koral Dębnica": {},
+"Lierse Kempenzonen": {
+"artykul": "Lierse Kempenzonen",
+"barwy": [
+"#ffff00",
+"#000000"
+],
+"rok": 1943,
+"zrodloBarw": "plwiki:colorbox"
+},
+"NK Dubrava (Zagrzeb)": {},
+"NK Kustošija (Zagrzeb)": {},
+"NK Lokomotiva (Zagrzeb)": {
+"artykul": "NK Lokomotiva Zagrzeb",
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
+"rok": 1914,
+"zrodloBarw": "plwiki:colorbox"
+},
+"NK Tehničar 1974 (Cvetkovec)": {},
+"NK Višnjevac": {},
+"OGC Nice-Côte d'Azur": {},
+"Oud-Heverlee Leuven": {
+"artykul": "Oud-Heverlee Leuven",
+"barwy": [
+"#ffffff",
+"#53a935",
+"#d30012"
+],
+"rok": 2002,
+"zrodloBarw": "plwiki:colorbox"
+},
+"RC Deportivo de La Coruña": {},
+"Randers FC": {
+"artykul": "Randers FC",
+"barwy": [
+"#77bbff",
+"#0a236b"
+],
+"rok": 2003,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Real Zaragoza CD": {},
+"Royal Knokke FC": {
+"artykul": "Royal Knokke FC",
+"barwy": [
+"#0044ff",
+"#ffffff"
+],
+"rok": 1905,
+"zrodloBarw": "plwiki:colorbox"
+},
+"SEF Torres 1903": {
+"artykul": "ASD Torres",
+"barwy": [
+"#ea0000",
+"#000080"
+],
+"rok": 1903,
+"zrodloBarw": "plwiki:colorbox"
+},
+"SKA Chabarowsk": {
+"artykul": "SKA-Chabarowsk",
+"barwy": [
+"#f30532",
+"#002a69",
+"#f0f0f0"
+],
+"rok": 1946,
+"zrodloBarw": "plwiki:colorbox"
+},
+"SS Monopoli 1966": {
+"artykul": "SS Monopoli 1966",
+"barwy": [
+"#ffffff",
+"#008a3e"
+],
+"rok": 2003,
+"zrodloBarw": "plwiki:slowa"
+},
+"Sochaux": {},
+"Steaua Bukareszt": {},
+"Szombathelyi Haladás": {
+"artykul": "Szombathelyi Haladás",
+"barwy": [
+"#2e8b57",
+"#ffffff"
+],
+"rok": 1919,
+"zrodloBarw": "plwiki:colorbox"
+},
+"UE Llagostera": {},
+"UE Lleida": {
+"artykul": "UE Lleida",
+"barwy": [
+"#0055ff",
+"#ffffff"
+],
+"rok": 1939,
+"zrodloBarw": "plwiki:colorbox"
+},
+"US Boulogne Côte d'Opale": {},
+"US Salernitana 1919": {
+"artykul": "US Salernitana 1919",
+"barwy": [
+"#800000"
+],
+"rok": 1919,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Urał Jekaterynburg": {
+"artykul": "Urał Jekaterynburg",
+"barwy": [
+"#ff6000",
+"#000000"
+],
+"rok": 1930,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Viitorul Constanța": {},
+"Vision FC": {},
+"Zébra Élites Charleroi": {},
+"Ålborg Boldspilklub": {},
+"İstanbulspor Kulübü": {}
 }

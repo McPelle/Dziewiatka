@@ -4,8 +4,8 @@
 //   npx tsx scripts/herby-transferow/buduj.ts
 // Źródła (kolejność pierwszeństwa):
 //   1) dane/reczne.json   — ręczne uzupełnienia [nazwa, barwa, barwa2, rok, źródło] (źródło tylko tutaj, nie w grze),
-//   2) data/kluby-europejskie (ranking UEFA + uzupełnienia agenta danych europejskich: barwy, stroje, rok założenia),
-//   3) data/europa-kluby.ts (barwy klubów rynku zagranicznego),
+//   2) data/europa-kluby.ts (barwy klubów rynku zagranicznego), potem data/kluby-europejskie (ranking UEFA + uzupełnienia
+//      agenta danych europejskich: barwy, stroje, rok założenia),
 //   4) dane/wikidane.json — Wikidane (CC0): barwy oficjalne P6364/P465, rok założenia P571 (pobierz.py),
 //      dane/plwiki.json — infoboks pl.wikipedii (pobierz_plwiki.py), komplety en.wikipedii/DBpedii (pobierz_kity.py, pobierz_dbpedia.py).
 // Aliasy: dane/aliasy.json (ręczne) + nazwy UEFA/oryginalne z bazy pucharów.
@@ -33,7 +33,10 @@ const aliasy: Record<string, string> = {};
 
 // 1) ręczne
 for (const [n, a, b, rok] of czytaj<[string, string, string, number, string?][]>(join(KAT, "dane/reczne.json"), [])) dodaj(n, a, b, rok);
-// 2) kluby europejskie (pełny rekord: baza + uzupełnienia)
+// 2a) rynek zagraniczny (data/europa-kluby.ts — barwy dobrane ręcznie do strojów; przed Wikidanymi z uzupełnień, gdzie barwy
+//     oficjalne bywają kolorem z herbu: Real Madryt P6364 = fiolet)
+for (const e of EURO_WSZYSTKIE) dodaj(e.nazwa, e.kolor, e.kolor2, e.zalozony);
+// 2b) kluby europejskie (pełny rekord: baza + uzupełnienia)
 for (const k of klubyEuropejskie()) {
   const b = k.barwy ?? (k.stroje?.domowy ? [k.stroje.domowy.koszulka, k.stroje.domowy.kolor2 ?? k.stroje.domowy.spodenki] as [string, string] : undefined);
   if (k.nazwaUefa && k.nazwaUefa !== k.nazwa) aliasy[k.nazwaUefa] = k.nazwa; // „FC Zürich” → „FC Zurych” (barwy mogą przyjść z innego źródła)
@@ -45,8 +48,6 @@ for (const u of UZUPELNIENIA as unknown as { nazwa?: string; barwy?: [string, st
   const b = u.barwy ?? (u.stroje?.domowy ? [u.stroje.domowy.koszulka, u.stroje.domowy.kolor2 ?? u.stroje.domowy.spodenki] : undefined);
   if (b) dodaj(u.nazwa, b[0], b[1], u.zalozony);
 }
-// 3) rynek zagraniczny
-for (const e of EURO_WSZYSTKIE) dodaj(e.nazwa, e.kolor, e.kolor2, e.zalozony);
 // 4) Wikidane
 const wd = czytaj<Record<string, { q?: string; barwy?: string[]; rok?: number; wariant?: string }>>(join(KAT, "dane/wikidane.json"), {});
 let zWd = 0;

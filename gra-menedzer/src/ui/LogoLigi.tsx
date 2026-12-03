@@ -79,12 +79,13 @@ export function nazwaLogoSzczebla(grupy: string[], zapas: string): string {
  *  NIGDY nie zlewał się z tłem interfejsu. `plakietka`: true = zaokrąglony kafelek, "kolo" = okrągła odznaka (np. róg herbu). */
 const BEZ_TLA = true;
 export type RodzajPlakietki = boolean | "kolo";
-function Plakietka({ plik, src, rodzaj, szer, wys, rozmiar, cien, children }: { plik?: string; src: unknown; rodzaj: RodzajPlakietki; szer: number; wys: number; rozmiar: number; cien?: boolean; children: (halo?: string) => ReactNode }) {
+function Plakietka({ plik, src, rodzaj, szer, wys, rozmiar, cien, children }: { plik?: string; src: unknown; rodzaj: RodzajPlakietki; szer: number; wys: number; rozmiar: number; cien?: boolean; children: (halo?: string, hs?: number) => ReactNode }) {
   const k = useKontrastLogo(plik, src, !!rodzaj);
   if (!rodzaj) return <>{children()}</>;
   // Decyzja gracza: emblematy lig i ZPN zawsze BEZ TŁA (jak oryginały wycięte z tła). Kontrast z tłem interfejsu daje tylko
   // cienka poświata wokół sylwetki (halo z generatora kontrastu; logo ciemne → jasna poświata). Kafelek poniżej nieużywany.
-  if (BEZ_TLA) return <>{children(k.halo ?? (k.jasne ? "rgba(255,255,255,0.8)" : undefined))}</>;
+  // halo/hs liczy scripts/loga-lig/kontrast.py względem ciemnego UI (sylwetka < 3:1 z granatem) — logo bez wpisu: pomiar w przeglądarce
+  if (BEZ_TLA) return <>{children(k.halo, k.hs)}</>;
   const pad = Math.max(2, Math.round(rozmiar * 0.16));
   const kolo = rodzaj === "kolo";
   const bok = kolo ? Math.max(szer, wys) * 1.18 + pad * 2 : 0; // koło mieści prostokąt logo (przekątna ≈ 1,2 × dłuższy bok dla logo ~kwadratowych)
@@ -92,11 +93,12 @@ function Plakietka({ plik, src, rodzaj, szer, wys, rozmiar, cien, children }: { 
     <View style={[{ alignItems: "center", justifyContent: "center", backgroundColor: k.tlo, borderWidth: Math.max(1, rozmiar / 22), borderColor: k.obrys },
       kolo ? { width: bok, height: bok, borderRadius: bok / 2 } : { paddingHorizontal: pad, paddingVertical: pad * 0.8, borderRadius: Math.max(4, rozmiar * 0.26) },
       cien === false ? null : web({ boxShadow: k.jasne ? "0 1px 4px rgba(0,0,0,0.55)" : "0 1px 4px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10)" })]}>
-      {children(k.halo)}
+      {children(k.halo, k.hs)}
     </View>
   );
 }
-const stylHalo = (halo?: string) => (halo ? web({ filter: `drop-shadow(0 0 0.7px ${halo}) drop-shadow(0 0 0.7px ${halo})` }) : null);
+// poświata: (hs + 1) warstw drop-shadow 0,7 px — im ciemniejsza sylwetka, tym wyraźniejszy jasny kontur
+const stylHalo = (halo?: string, hs = 1) => (halo ? web({ filter: Array.from({ length: Math.min(2, hs + 1) }, () => `drop-shadow(0 0 0.7px ${halo})`).join(" ") }) : null);
 
 export function LogoLigi({ nazwa, poziom, rozmiar = 28, znak, maxSzer, plakietka, cien }: { nazwa: string; poziom?: number; rozmiar?: number; znak?: boolean; maxSzer?: number; plakietka?: RodzajPlakietki; cien?: boolean }) {
   // oficjalny emblemat grupy (np. mazowieckie ligi MZPN) albo całego szczebla województwa (wzór nazwy) — przed znakiem związku
@@ -107,7 +109,7 @@ export function LogoLigi({ nazwa, poziom, rozmiar = 28, znak, maxSzer, plakietka
   if (g) {
     const szer = Math.min(rozmiar * g.prop, maxSzer ?? rozmiar * 1.6); // szerokie emblematy (np. WZPN ~2,9:1) nie wychodzą poza miejsce
     const plik = plikLogo(dokl ? { nazwa } : { wzor: wz?.[0] });
-    return <Plakietka plik={plik} src={g.src} rodzaj={plakietka ?? false} szer={szer} wys={szer / g.prop} rozmiar={rozmiar} cien={cien}>{(halo) => <Image source={g.src} style={[{ width: szer, height: szer / g.prop, resizeMode: "contain" }, stylHalo(halo)]} />}</Plakietka>;
+    return <Plakietka plik={plik} src={g.src} rodzaj={plakietka ?? false} szer={szer} wys={szer / g.prop} rozmiar={rozmiar} cien={cien}>{(halo, hs) => <Image source={g.src} style={[{ width: szer, height: szer / g.prop, resizeMode: "contain" }, stylHalo(halo, hs)]} />}</Plakietka>;
   }
   const k0 = kluczLogoLigi(nazwa, poziom); const k = k0 === "ekstraklasa" && znak ? "ekstraklasaZnak" : k0; // znak = sama piłka Ekstraklasy (małe miejsca)
   if (k) {
@@ -115,7 +117,7 @@ export function LogoLigi({ nazwa, poziom, rozmiar = 28, znak, maxSzer, plakietka
     const maks = maxSzer ?? (k === "ekstraklasa" ? Infinity : rozmiar * 1.6);
     const szer = Math.min(rozmiar * PROP[k], maks);
     const wys = szer / PROP[k];
-    return <Plakietka plik={plikLogo({ klucz: k })} src={LOGA[k]} rodzaj={plakietka ?? false} szer={szer} wys={wys} rozmiar={rozmiar} cien={cien}>{(halo) => <Image source={LOGA[k]} style={[{ width: szer, height: wys, resizeMode: "contain" }, stylHalo(halo)]} />}</Plakietka>;
+    return <Plakietka plik={plikLogo({ klucz: k })} src={LOGA[k]} rodzaj={plakietka ?? false} szer={szer} wys={wys} rozmiar={rozmiar} cien={cien}>{(halo, hs) => <Image source={LOGA[k]} style={[{ width: szer, height: wys, resizeMode: "contain" }, stylHalo(halo, hs)]} />}</Plakietka>;
   }
   const skrot = /Puchar|PP/i.test(nazwa) ? "🏆" : /IV liga/i.test(nazwa) ? "IV" : /V liga/i.test(nazwa) ? "V" : /okręg/i.test(nazwa) ? "OKR" : /klasa A|A klasa/i.test(nazwa) ? "A" : /klasa B|B klasa/i.test(nazwa) ? "B" : /klasa C|C klasa/i.test(nazwa) ? "C" : "•";
   // plakietka generowana (brak oryginału) — sama jest plakietką: granat z białym obrysem (kontrast 12:1) + cień jak u pozostałych

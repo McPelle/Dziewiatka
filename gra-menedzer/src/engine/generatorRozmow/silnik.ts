@@ -20,10 +20,11 @@ import {
 import { biernikPani, gwara, intencjaZEmocji, lamanyPolski, naKobiete, naPania, polamPolski, przeklenstwo, wtracenia, zawahania } from "./styl";
 import { GRAM_SZTAB, TEMATY_SZTAB } from "./tematySztab";
 import { GRAM_ZAWODNIK, TEMATY_ZAWODNIK } from "./tematyZawodnik";
+import { GRAM_KADRA, TEMATY_KADRA } from "./tematyKadry";
 import type { Bilans, Emocja, Kwestia, Odbior, OpcjaDialogu, Rozmowca, Scena, Skutki, TonOdp, Wezel } from "./typy";
 import { GODZINY, MIEJSCA, POWITANIA, PRZERYWACZE, REJESTRY, SMALLTALK, WSPOLNE, ZAMKNIECIA, type Miejsce, type TypPowitania, type TypZamkniecia } from "./wspolne";
 
-export const WSZYSTKIE_TEMATY: DefTematu[] = [...TEMATY_ZAWODNIK, ...TEMATY_SZTAB, ...TEMATY_OSOBISTE];
+export const WSZYSTKIE_TEMATY: DefTematu[] = [...TEMATY_ZAWODNIK, ...TEMATY_SZTAB, ...TEMATY_OSOBISTE, ...TEMATY_KADRA];
 const tematPoId = (id: string) => WSZYSTKIE_TEMATY.find((t) => t.id === id);
 
 const cl = (v: number, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -32,7 +33,7 @@ const cl = (v: number, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const cacheGram = new Map<string, Gramatyka>();
 function gramatykaDla(rej: keyof typeof REJESTRY): Gramatyka {
   let g = cacheGram.get(rej);
-  if (!g) { g = { ...WSPOLNE, ...SMALLTALK, ...PRZERYWACZE, ...GRAM_ZAWODNIK, ...GRAM_SZTAB, ...GRAM_OSOBISTE, ...DIALOG, ...REJESTRY[rej] }; cacheGram.set(rej, g); }
+  if (!g) { g = { ...WSPOLNE, ...SMALLTALK, ...PRZERYWACZE, ...GRAM_ZAWODNIK, ...GRAM_SZTAB, ...GRAM_OSOBISTE, ...GRAM_KADRA, ...DIALOG, ...REJESTRY[rej] }; cacheGram.set(rej, g); }
   return g;
 }
 

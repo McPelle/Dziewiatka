@@ -16,6 +16,7 @@ npx tsx scripts/rozmowy/probka.ts --stres 10000   # test nasycenia na 10 000 roz
 npx tsx scripts/rozmowy/probka.ts --rozmiar       # szacunek przestrzeni kombinacji szablonów
 npx tsx scripts/rozmowy/probka.ts --przyklady     # v2: 10 rozmów z różnymi zawodnikami (tematy własne, drzewo, pamięć) + sztab + 3 konferencje
 npx tsx scripts/rozmowy/probka.ts --masowo 100000 # v2: test 100 000 rozmów i konferencji (otwarcia, zdania, kształty, krzywa nasycenia)
+npx tsx scripts/rozmowy/probka.ts --kadra         # tematy kadry: powołany (przed zgrupowaniem / po powrocie), pominięty, kadra wojewódzka; kod 1 = błąd
 ```
 
 ## Studio rozmów v2 — charakter, tematy własne, drzewo, konferencje

@@ -123,8 +123,6 @@ def warianty(n: str) -> list[str]:
     m = re.match(r"^(.*?)\s*\(([^()]+)\)$", n)
     if m:
         w += [f"{m.group(1)} {m.group(2)}", m.group(1)]
-    for x in list(w):
-        w.append(f"{x} (piłka nożna)")
     return list(dict.fromkeys(x for x in w if x.strip()))
 
 
@@ -136,13 +134,16 @@ def main():
     try:
         for i, n in enumerate(do):
             traf = None
-            for t in warianty(n):
+            kolejka = warianty(n)
+            while kolejka:
+                t = kolejka.pop(0)
                 tt, w = tekst(t)
                 if not w:
                     continue
-                if re.search(r"\{\{\s*(disambig|ujednoznacznienie|strona ujednoznaczniająca)", w, re.I):
+                r = None if re.search(r"\{\{\s*(disambig|ujednoznacznienie|strona ujednoznaczniająca)", w, re.I) else barwy_z(w)
+                if not r and not t.endswith("(piłka nożna)"):
+                    kolejka.insert(0, f"{t} (piłka nożna)")  # artykuł istnieje, ale to klub wielosekcyjny / ujednoznacznienie
                     continue
-                r = barwy_z(w)
                 if r:
                     traf = {"barwy": r[0], "zrodloBarw": "plwiki:" + r[1], "artykul": tt}
                     m = re.search(r"\|\s*(?:data założenia|rok założenia|założony)\s*=\s*[^\n]*?(1[89]\d\d|20[0-2]\d)", w)

@@ -139,7 +139,7 @@ rejestrujStrojeRywali((kraj, kat) => ({ dom: { baza, spodenki, getry }, wyj: {..
   - w `studio.ts → zagraj()`, gdy `st.gracz?.kat === m.kat`, zamiast `rozegrajMeczPolski` otworzyć mecz 3D;
   - jako drużyny podać skład z `ustawSklad(s, st, zg, roz, m)` i rywala z `mlodziezowaSila(rywal, kat)`;
   - wynik wpisać do `m.gd/m.gg` i wywołać `rozstrzygnij`.
-- **Tematy rozmów** — `tematyKadry(s, st, zawodnikId)` zwraca tematy (powołanie, kadra wojewódzka, praca selekcjonera, ranking). Hak w `generatorRozmow/` (plik chroniony): dołączyć te tematy do puli tematów zawodnika i dziennikarza.
+- **Tematy rozmów** — `tematyKadry(s, st, zawodnikId)` zwraca tematy (powołanie, kadra wojewódzka, praca selekcjonera, ranking). Podpięte: `generatorRozmow/tematyKadry.ts` (`sprawaKadry` + tematy `kadraPowolanie`, `kadraPominiety`, `kadraWojewodzka` w `WSZYSTKIE_TEMATY`); test: `npx tsx scripts/rozmowy/probka.ts --kadra`.
 - **MŚ 2030/2034 i EURO 2032** — gospodarze i format zgodnie z cyklem (48/24 drużyny). Uczestników spoza UEFA jest w danych tylko 9, więc w MŚ dobiera się więcej drużyn europejskich.
 - **Siła rywali** — z punktów FIFA (20 drużyn) albo z koszyka EURO 2028 (pozostałe); kadry młodzieżowe są skompresowane względem seniorów. Polska: siła z rankingu ± forma powołanej jedenastki (`REF_XI` skalibrowane testerem na świecie gry).
 - **Wirtualni juniorzy** (`rw:`) — nie trafiają do lig świata gry. W kadrach U-18 i starszych pojawiają się tylko wtedy, gdy w ligach brakuje chłopców z rocznika.

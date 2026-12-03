@@ -7,6 +7,7 @@
 //   --trenerka                                        → trenerka (zgodność rodzajowa „pani”)
 //   npx tsx scripts/rozmowy/probka.ts --przyklady      → v2: 10 rozmów z RÓŻNYMI zawodnikami (tematy własne, drzewo, pamięć) + sztab + 3 konferencje
 //   npx tsx scripts/rozmowy/probka.ts --masowo 100000  → v2: test 100 000 rozmów i konferencji (otwarcia, zdania, kształty, czas)
+//   npx tsx scripts/rozmowy/probka.ts --kadra          → tematy kadry: powołany / pominięty / kadra wojewódzka (kod wyjścia 1 = błąd)
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere, zagrajKolejke } from "../../src/engine/sezon";
 import { konferencjaPo, konferencjaPrzed, type PytanieKonf } from "../../src/engine/konferencje";
@@ -18,6 +19,8 @@ import {
 import { pytanieWyniku, zapamietajOdpowiedzKonf } from "../../src/engine/generatorRozmow/konferencja";
 import { kartaRozmowcy, tematyDostepne } from "../../src/engine/generatorRozmow";
 import { podobienstwo, _trigramy } from "../../src/engine/generatorRozmow/pamiec";
+import { stanReprezentacji } from "../../src/engine/generatorReprezentacji";
+import { dataGry } from "../../src/engine/extranet";
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] ?? "1" : undefined; };
 const trenerka = process.argv.includes("--trenerka");
@@ -373,7 +376,46 @@ function masowo(ile: number) {
   console.log(`  unikalne zdania pytań:     ${zdK.size} różnych z ${wszZdK} (${pr(zdK.size, wszZdK)})`);
 }
 
-if (process.argv.includes("--przyklady")) przyklady();
+// ——— tematy kadry (hak generatora reprezentacji: tematyKadry → generatorRozmow/tematyKadry.ts) ———
+function kadra() {
+  const s = stan(1, 0, 3);
+  const st = stanReprezentacji(s);
+  const dzis = (() => { const d = dataGry(s); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const kad = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => !z.kraj || z.kraj === "Polska").sort((a, b) => b.umiej - a.umiej);
+  const plusD = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  // zgrupowanie „za tydzień”, powołania ogłoszone — jeśli generator akurat go nie ma, test ustawia najbliższe okno kadry A
+  const zg = st.zgrupowania.find((x) => x.kat === "A" && x.od > dzis) ?? st.zgrupowania[0];
+  if (!zg || kad.length < 3) { console.log("BŁĄD: brak zgrupowania albo kadry do testu"); process.exit(1); }
+  const [pow, pom] = kad;
+  zg.ogloszenie = dzis; zg.od = plusD(dzis, 6); zg.do = plusD(dzis, 14);
+  zg.powolani = [...(zg.powolani ?? []).filter((p) => p.id !== pom.id && p.id !== pow.id), { id: pow.id, poz: pow.poz as "BR" | "OBR" | "POM" | "NAP", klub: s.kluby[s.mojKlub].nazwa }];
+  // pominięty: był na poprzednim zgrupowaniu kadry A
+  st.zgrupowania.push({ ...zg, id: zg.id + "-poprz", od: plusD(dzis, -80), do: plusD(dzis, -72), ogloszenie: plusD(dzis, -90), zakonczone: true, powolani: [{ id: pom.id, poz: pom.poz as "BR", klub: "" }] });
+  // junior w kadrze wojewódzkiej (wpis „kw” jak w generatorTalentow/wydarzenia.ts)
+  const jun = [...kad].sort((a, b) => a.wiek - b.wiek)[0]; jun.wiek = Math.min(jun.wiek, 16);
+  jun.tal = { ...(jun.tal ?? {}), e: [[s.sezon, "kw", "U-16"]] } as unknown as typeof jun.tal;
+  let bledy = 0;
+  for (const [z, temat] of [[pow, "kadraPowolanie"], [pom, "kadraPominiety"], [jun, "kadraWojewodzka"]] as const) {
+    const r = rozmowcaZawodnik(s, z);
+    const tem = tematyDostepne(s, r);
+    const jest = tem.find((x) => x.id === temat);
+    console.log(`\n━━━ ${temat} · ${opisZ(s, r)} ━━━\n   menu: ${tem.map((x) => `${x.ikona} ${x.etykieta}`).join(" | ")}`);
+    if (!jest) { console.log(`   BŁĄD: brak tematu ${temat} w menu`); bledy++; continue; }
+    for (let i = 0; i < 3; i++) {
+      const ses = przeprowadz(s, r, { temat, wypisz: i === 0 });
+      const tekst = ses?.historia.map((k) => k.tekst).join(" ") ?? "";
+      if (!ses || /\{s_kd|#kd|undefined|null/.test(tekst)) { console.log(`   BŁĄD: niewypełniony szablon: ${tekst.slice(0, 300)}`); bledy++; }
+    }
+  }
+  // kontrola: zawodnik bez sprawy kadrowej nie widzi tematów kadry
+  const inny = kad.find((z) => z !== pow && z !== pom && z !== jun && !(z.kadry ?? []).length && !z.reprezentant && !st.zgrupowania.some((x) => x.powolani?.some((p) => p.id === z.id)));
+  if (inny && tematyDostepne(s, rozmowcaZawodnik(s, inny)).some((x) => x.id.startsWith("kadra"))) { console.log("BŁĄD: temat kadry u zawodnika bez sprawy kadrowej"); bledy++; }
+  console.log(bledy ? `\nKADRA: ${bledy} błędów` : "\nKADRA: OK — powołany, pominięty i junior z kadry wojewódzkiej rozmawiają o kadrze");
+  if (bledy) process.exit(1);
+}
+
+if (process.argv.includes("--kadra")) kadra();
+else if (process.argv.includes("--przyklady")) przyklady();
 else if (arg("--masowo")) masowo(Number(arg("--masowo")) || 100000);
 else if (process.argv.includes("--rozmiar")) rozmiar();
 else if (arg("--ta-sama")) taSama(Number(arg("--ta-sama")) || 200);

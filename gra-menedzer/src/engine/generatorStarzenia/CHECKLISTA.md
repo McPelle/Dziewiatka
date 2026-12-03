@@ -11,6 +11,6 @@
 - [x] Zdjęcie gracza: bez siwienia/łysienia z DNA; opcja „Postarzaj model 3D ze zdjęcia” (punkt zerowy = wiek przy wgraniu).
 - [x] Klucz portretu: pełne lata (odświeżenie po urodzinach/sezonie), WERSJA 11.
 - [x] Role postaci bez roli w scenach (prezes w prezentacji, rzecznik/dziennikarze na konferencji, działacz na ceremonii, UEFA, sztab na treningu).
-- [ ] Muzeum/legendy: portret z epoki — `osobaWEpoce(o, rokTeraz, rokEpoki)` gotowe; hak w src/ui/Muzeum.tsx (plik agenta nagród).
+- [x] Muzeum/legendy: portret z epoki — `osobaWEpoce(o, rokTeraz, rokEpoki)` w src/ui/Muzeum.tsx (WierszLegendy: wiek z połowy okresu gry w klubie; obecny zawodnik — dziś).
 - [ ] Mecz3D: asystenci klubowi (`dnaTla("inna", …)`) i postacie na dachu/kukła bez `rola` — hak: dodać `rola: "inna"` / `rola: "kibic"` w stworzPostac.
 - [ ] Fotoreporterzy/robotnicy (detaleStadionu.ts: sylwetki-płaszczyzny z atlasu) — bez twarzy; wiek z `wiekDomyslny(dna, "inna")`, gdy dostaną model 3D.

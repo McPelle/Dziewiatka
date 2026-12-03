@@ -109,9 +109,11 @@ def dobierz(kk):
     ui = hex2rgb(TLO_UI)
     pk = sum(u for c, u in kr if kontrast(c, ui) >= PROG) if kr else 1
     pa = sum(u for c, u in kol if kontrast(c, ui) >= PROG)
-    wpis["ui"] = round(min(pk, pa), 3)
-    if pk < 0.9 or pa < 0.75:
-        p = min(pk, pa)
+    # o odcięciu od tła decyduje sylwetka (logo z białym rantem jest czytelne, choćby wnętrze było ciemne); całość — gdy logo to
+    # sam ciemny napis bez rantu (np. „1 LIGA” śląska: pk i pa bliskie 0)
+    wpis["ui"] = round(pk, 3)
+    if pk < 0.85 or (pa < 0.4 and pk < 0.95):
+        p = min(pk, max(pa, 0.3) if pk >= 0.85 else pk)
         wpis["halo"] = "rgba(255,255,255,0.9)" if p < 0.5 else "rgba(255,255,255,0.75)"
         wpis["hs"] = 3 if p < 0.3 else 2 if p < 0.6 else 1
     return wpis

@@ -8,7 +8,8 @@ import { KONTRAST_LOGO_LIG, PLIK_LOGO_KLUCZA, PLIK_LOGO_NAZWY, PLIK_LOGO_WZORU, 
 import { uriZasobu } from "./uriZasobu";
 
 export type { KontrastLogo };
-export const PLAKIETKA_ZAPAS: KontrastLogo = { tlo: "#f6f1e4", obrys: "rgba(15,26,46,0.55)", k: 0, jasne: true };
+// zapas: emblemat bez tła z jasną poświatą (czytelny na ciemnym UI niezależnie od barw); tlo/obrys — dla naszywek
+export const PLAKIETKA_ZAPAS: KontrastLogo = { tlo: "#f6f1e4", obrys: "rgba(15,26,46,0.55)", k: 0, jasne: true, halo: "rgba(255,255,255,0.8)", hs: 1 };
 const JASNE = "#f6f1e4", CIEMNE = "#0f1a2e";
 
 /** Plik emblematu (bez .png) dla gałęzi doboru LogoLigi: dokładna nazwa / wzór nazwy / klucz zasobu. */
@@ -36,7 +37,7 @@ const L_JASNE = lum(246, 241, 228), L_CIEMNE = lum(15, 26, 46);
 
 /** Ten sam dobór co kontrast.py (uproszczony): udział pikseli sylwetki i całości z kontrastem ≥ 3:1 na tle jasnym vs ciemnym. */
 export function dobierzZPikseli(d: Uint8ClampedArray | number[], w: number, h: number): KontrastLogo {
-  let pokJ = 0, pokC = 0, n = 0, minJ = 21, minC = 21;
+  let pokJ = 0, pokC = 0, n = 0, minJ = 21, minC = 21, kr = 0, krUI = 0; // krUI: piksele sylwetki z ≥ 3:1 względem ciemnego UI (logo bez tła)
   const widz = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] >= 128;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = (y * w + x) * 4; if (d[i + 3] < 128) continue;
@@ -44,12 +45,14 @@ export function dobierzZPikseli(d: Uint8ClampedArray | number[], w: number, h: n
     const waga = krawedz ? 3 : 1; // sylwetka liczy się bardziej — to ona odcina logo od plakietki
     const l = lum(d[i], d[i + 1], d[i + 2]); const kj = kontrast(l, L_JASNE), kc = kontrast(l, L_CIEMNE);
     n += waga; if (kj >= 3) pokJ += waga; if (kc >= 3) pokC += waga;
-    if (krawedz) { minJ = Math.min(minJ, kj); minC = Math.min(minC, kc); }
+    if (krawedz) { minJ = Math.min(minJ, kj); minC = Math.min(minC, kc); kr++; if (kc >= 3) krUI++; }
   }
   if (!n) return PLAKIETKA_ZAPAS;
   const jasne = pokJ >= pokC;
   const k = Math.round((jasne ? minJ : minC) * 100) / 100;
-  return { tlo: jasne ? JASNE : CIEMNE, obrys: jasne ? "rgba(15,26,46,0.55)" : "rgba(255,255,255,0.45)", k, jasne, ...(Math.max(pokJ, pokC) / n < 0.97 ? { halo: jasne ? CIEMNE : "#ffffff" } : {}) };
+  const pk = kr ? krUI / kr : 1; // jak kontrast.py: poświata, gdy sylwetka zlewa się z granatem UI
+  const halo = pk < 0.85 ? { halo: pk < 0.5 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.75)", hs: pk < 0.3 ? 3 : pk < 0.6 ? 2 : 1 } : {};
+  return { tlo: jasne ? JASNE : CIEMNE, obrys: jasne ? "rgba(15,26,46,0.55)" : "rgba(255,255,255,0.45)", k, jasne, ...halo };
 }
 
 function zmierz(uri: string): Promise<KontrastLogo> {
