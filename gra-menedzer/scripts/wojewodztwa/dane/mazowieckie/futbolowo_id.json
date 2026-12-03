@@ -1,0 +1,1607 @@
+{
+ "_strony": [
+  "18radom",
+  "advit-wiazowna",
+  "advitwiazowna",
+  "agape-bialoleka",
+  "agapebialoleka",
+  "akcja-jastrzebia",
+  "akcjajastrzebia",
+  "amatormaszewo",
+  "amigos-warszawa",
+  "amigoswarszawa",
+  "amt-nowa-wies",
+  "amtnowawies",
+  "amur-wilga",
+  "amurwilga",
+  "ap-deyna-warszawa",
+  "ap-ffk-warszawa",
+  "apdeynawarszawa",
+  "apffkwarszawa",
+  "armia-zelkow",
+  "armiazelkow",
+  "aszwoj-rembertow",
+  "aszwojrembertow",
+  "biale-orly-warszawa",
+  "bialeorlywarszawa",
+  "bianconeri-warszawa",
+  "bianconeriwarszawa",
+  "blask-odrzywol",
+  "blaskodrzywol",
+  "blekitni-raciaz",
+  "blekitnikorytow",
+  "blekitniraciaz",
+  "blonianka-blonie",
+  "bloniankablonie",
+  "blotnicastara",
+  "blyskawica-lucien",
+  "blyskawicalucien",
+  "bobr-tluszcz",
+  "bobrtluszcz",
+  "bor-regut",
+  "borregut",
+  "borzecin",
+  "bron-radom",
+  "bronradom",
+  "bug-wyszkow",
+  "bugwyszkow",
+  "bzura-chodakow",
+  "bzurachodakow",
+  "centrum-radom",
+  "centrumradom",
+  "champion-warszawa",
+  "championwarszawa",
+  "chlebnia",
+  "chojniak-wieniawa",
+  "chojniakwieniawa",
+  "chomentow",
+  "chynow",
+  "ciechanow",
+  "ciolkowo",
+  "city-wilanow",
+  "citywilanow",
+  "czarniwegrow",
+  "czosnow-united",
+  "czosnowunited",
+  "dab-wieliszew",
+  "dabwieliszew",
+  "delta-warszawa",
+  "deltawarszawa",
+  "deynawarszawa",
+  "dobre",
+  "drogowiec-jedlinsk",
+  "drogowiecjedlinsk",
+  "drukarz-warszawa",
+  "drukarzwarszawa",
+  "dwormazowiecki",
+  "enea-ks-energia-kozienice",
+  "eneaenergiakozienice",
+  "eneaksenergiakozienice",
+  "energia-kozienice",
+  "energiakozienice",
+  "escola-varsovia",
+  "escolavarsovia",
+  "eskadra-warszawa",
+  "eskadrawarszawa",
+  "fc-komorow",
+  "fc-plochocin",
+  "fckomorow",
+  "fcplochocin",
+  "fdp-ostrow-mazowiecka",
+  "fdpostrowmazowiecka",
+  "fenix-siennica",
+  "fenixsiennica",
+  "ffkwarszawa",
+  "garbatkaletnisko",
+  "gkp-targowek",
+  "gkptargowek",
+  "gks-chynow",
+  "gks-dobre",
+  "gks-gora",
+  "gks-pokrzywnica",
+  "gks-strzegowo",
+  "gksbelskduzy",
+  "gkschynow",
+  "gksdobre",
+  "gksgora",
+  "gksgumino",
+  "gkspokrzywnica",
+  "gksstrzegowo",
+  "gladiatorsloszewo",
+  "glinianka",
+  "glowinasobowo",
+  "golabek",
+  "gora",
+  "gotard-rybno",
+  "gotardrybno",
+  "gpszgluchow",
+  "gracja-tczow",
+  "gracjatczow",
+  "grochovia-warszawa",
+  "grochoviawarszawa",
+  "grodziskmazowiecki",
+  "grompracemale",
+  "gromwarszawa",
+  "gryf-policzna",
+  "gryfpoliczna",
+  "gts-grodzisk-mazowiecki",
+  "gtsgrodziskmazowiecki",
+  "guzovia-guzow",
+  "guzoviaguzow",
+  "hubal-chlewiska",
+  "hubalchlewiska",
+  "hubertus-zalesie-gorne",
+  "hubertuszalesiegorne",
+  "huragan-bodzanow",
+  "huragan-wolomin",
+  "huraganbodzanow",
+  "huraganwolomin",
+  "hutaczechy",
+  "hutaminska",
+  "hutnik-huta-czechy",
+  "hutnik-warszawa",
+  "hutnikhutaczechy",
+  "hutnikwarszawa",
+  "ilzanka-kazanow",
+  "ilzankakazanow",
+  "impet-lajski",
+  "impetlajski",
+  "interwarszawa",
+  "iskra-gozd",
+  "iskra-pilawa",
+  "iskra-zbrosza-duza",
+  "iskragozd",
+  "iskrapilawa",
+  "iskrazbroszaduza",
+  "jablonianka-jablonna-lacka",
+  "jabloniankajablonnalacka",
+  "jablonnalacka",
+  "jaguar-wolanow",
+  "jaguarwolanow",
+  "jastrzab",
+  "jastrzab-zeliszew",
+  "jastrzabzeliszew",
+  "jedlanka",
+  "jedlnialetnisko",
+  "jednosc-zabieniec",
+  "jednosczabieniec",
+  "jeziorka-prazmow",
+  "jeziorkaprazmow",
+  "jodla-jedlnia-letnisko",
+  "jodlajedlnialetnisko",
+  "jozefovia-jozefow",
+  "jozefoviajozefow",
+  "kolektyw-olesnica",
+  "kolektywolesnica",
+  "konopianka-konopki",
+  "konopiankakonopki",
+  "korona-jadow",
+  "korona-karolinowo",
+  "korona-kornica",
+  "korona-szydlowo",
+  "koronajadow",
+  "koronakarolinowo",
+  "koronakornica",
+  "koronaszydlowo",
+  "kosovia-kosow-lacki",
+  "kosoviakosowlacki",
+  "kosowlacki",
+  "kp-stanislawice",
+  "kpstanislawice",
+  "kraska-jasieniec",
+  "kraskajasieniec",
+  "krepianka-rzeczniow",
+  "krepiankarzeczniow",
+  "krolewscy-jedlnia",
+  "krolewscyjedlnia",
+  "krysztal-glinojeck",
+  "krysztalglinojeck",
+  "krzakiczaplinkowskie",
+  "ks-blotnica-stara",
+  "ks-chomentow",
+  "ks-glinianka",
+  "ks-jastrzab",
+  "ks-jedlanka",
+  "ks-lesznowola",
+  "ks-lomianki",
+  "ks-makow",
+  "ks-potworow",
+  "ks-puznowka",
+  "ks-sobienie-jeziory",
+  "ks-stromiec",
+  "ks-warka",
+  "ks-warszawiak",
+  "ks-wesola",
+  "ksblotnicastara",
+  "ksborzecin",
+  "kschlebnia",
+  "kschomentow",
+  "kschynow",
+  "ksciechanow",
+  "ksciolkowo",
+  "ksdobre",
+  "kseneaenergiakozienice",
+  "ksglinianka",
+  "ksgora",
+  "ksjastrzab",
+  "ksjedlanka",
+  "kslesznowola",
+  "kslomianki",
+  "ksmagnuszew",
+  "ksmakow",
+  "ksmalkinia",
+  "ksoltarzew",
+  "ksosuchow",
+  "kspokrzywnica",
+  "kspotworow",
+  "kspromna",
+  "ksprzasnysz",
+  "kspuznowka",
+  "ksraszyn",
+  "kssobieniejeziory",
+  "ksstartotwock",
+  "ksstromiec",
+  "ksstrzegowo",
+  "kswarka",
+  "kswarszawiak",
+  "kswesola",
+  "kurpik-kadzidlo",
+  "kurpikkadzidlo",
+  "ldk-losice",
+  "ldklosice",
+  "legia-soccer-schools-warszawa",
+  "legiasoccerschoolswarszawa",
+  "legion-glowaczow",
+  "legion-suskowola",
+  "legionglowaczow",
+  "legionovia-legionowo",
+  "legionovialegionowo",
+  "legionsuskowola",
+  "lesznowola",
+  "lider-zakroczym",
+  "liderzakroczym",
+  "lks-chlebnia",
+  "lks-lochow",
+  "lks-ostrowek",
+  "lks-osuchow",
+  "lks-promna",
+  "lkschlebnia",
+  "lkslochow",
+  "lksostrowek",
+  "lksosuchow",
+  "lkspromna",
+  "lochow",
+  "lomianki",
+  "lotnisko-modlin",
+  "lotniskomodlin",
+  "luks-rzakta",
+  "luksrzakta",
+  "lzs-magnuszew",
+  "lzsmagnuszew",
+  "magnuszew",
+  "makow",
+  "makowianka-makow-mazowiecki",
+  "makowiankamakowmazowiecki",
+  "makowmazowiecki",
+  "malawies",
+  "malkinia",
+  "marcovia-marki",
+  "marcoviamarki",
+  "mazovia-minsk-mazowiecki",
+  "mazoviaminskmazowiecki",
+  "mazowsze-grojec",
+  "mazowsze-jednorozec",
+  "mazowszegrojec",
+  "mazowszejednorozec",
+  "mazur-karczew",
+  "mazur-radzymin",
+  "mazurkarczew",
+  "mazurradzymin",
+  "megawat-swierze-gorne",
+  "megawatswierzegorne",
+  "mewa-krubin",
+  "mewakrubin",
+  "miastkowkoscielny",
+  "milan-milanowek",
+  "milanmilanowek",
+  "minskmazowiecki",
+  "mkks-bledow",
+  "mkksbledow",
+  "mkl-semp-siedlce",
+  "mklsempsiedlce",
+  "mkp-pogon-siedlce",
+  "mkppogonsiedlce",
+  "mks-ciechanow",
+  "mks-malkinia",
+  "mks-piaseczno",
+  "mks-przasnysz",
+  "mks-wysmierzyce",
+  "mksciechanow",
+  "mksmalkinia",
+  "mkspiaseczno",
+  "mksprzasnysz",
+  "mkswysmierzyce",
+  "mlawianka-mlawa",
+  "mlawiankamlawa",
+  "mlode-wilki-radzanow",
+  "mlodewilkiradzanow",
+  "mlodzik-18-radom",
+  "mlodzik18radom",
+  "mogielanka-mogielnica",
+  "mogielankamogielnica",
+  "mszczonowianka-mszczonow",
+  "mszczonowiankamszczonow",
+  "nadbuzanka-slopsk",
+  "nadbuzankaslopsk",
+  "nadnarwianka-pultusk",
+  "nadnarwiankapultusk",
+  "nadpilica",
+  "nadstal-krzaki-czaplinkowskie",
+  "nadstalkrzakiczaplinkowskie",
+  "naprzod-brwinow",
+  "naprzod-skorzec",
+  "naprzod-zielonki",
+  "naprzodbrwinow",
+  "naprzodskorzec",
+  "naprzodzielonki",
+  "narew-ostroleka",
+  "narewostroleka",
+  "nowasucha",
+  "nowawies",
+  "nowemiasto",
+  "nowyduninow",
+  "oks-start-otwock",
+  "oksstartotwock",
+  "olimpia-latowicz",
+  "olimpia-warszawa",
+  "olimpialatowicz",
+  "olimpiawarszawa",
+  "oltarzew",
+  "opia-opinogora",
+  "opiaopinogora",
+  "orion-ceglow",
+  "orionceglow",
+  "orkan-sochaczew",
+  "orkansochaczew",
+  "orly-klembow",
+  "orlyklembow",
+  "orlywarszawa",
+  "orlyzielonka",
+  "oronka-oronsko",
+  "oronkaoronsko",
+  "orzel-baniocha",
+  "orzel-gielniow",
+  "orzel-goleszyn",
+  "orzel-kampinos",
+  "orzel-parysow",
+  "orzel-sypniewo",
+  "orzel-unin",
+  "orzel-wierzbica",
+  "orzelbaniocha",
+  "orzelgielniow",
+  "orzelgoleszyn",
+  "orzelkampinos",
+  "orzelparysow",
+  "orzelsypniewo",
+  "orzelunin",
+  "orzelwierzbica",
+  "oskar-przysucha",
+  "oskarprzysucha",
+  "ostrovia-ostrow-mazowiecka",
+  "ostroviaostrowmazowiecka",
+  "ostrowek",
+  "ostrowmazowiecka",
+  "osuchow",
+  "ozarowianka-ozarow-mazowiecki",
+  "ozarowiankaozarowmazowiecki",
+  "ozarowmazowiecki",
+  "paf-plonsk",
+  "pafplonsk",
+  "pahonia-warszawa",
+  "pahoniawarszawa",
+  "partyzant-leszno",
+  "partyzantleszno",
+  "passovia-pass",
+  "passoviapass",
+  "pensylwania-lajski",
+  "pensylwanialajski",
+  "perla-zlotoklos",
+  "perlazlotoklos",
+  "piaseczno",
+  "piast-feliksow",
+  "piastfeliksow",
+  "pilica-bialobrzegi",
+  "pilica-nowe-miasto-nad-pilica",
+  "pilicabialobrzegi",
+  "pilicanowemiastonadpilica",
+  "piorun-warszawa",
+  "piorunwarszawa",
+  "pks-radosc-warszawa",
+  "pksradoscwarszawa",
+  "plon-garbatka-letnisko",
+  "plongarbatkaletnisko",
+  "pludy-warszawa",
+  "pludywarszawa",
+  "podlasie-sokolow-podlaski",
+  "podlasiesokolowpodlaski",
+  "pogon-slupia",
+  "pogonsiedlce",
+  "pogonslupia",
+  "pokrzywnica",
+  "polonez-warszawa",
+  "polonezwarszawa",
+  "polonia-ilza",
+  "polonia-warszawa",
+  "poloniailza",
+  "poloniawarszawa",
+  "postep-laziska",
+  "posteplaziska",
+  "potworow",
+  "powala-taczow",
+  "powalataczow",
+  "powislanka-lipsko",
+  "powislankalipsko",
+  "proch-pionki",
+  "prochpionki",
+  "promna",
+  "promnik-laskarzew",
+  "promniklaskarzew",
+  "promyk-nowa-sucha",
+  "promyknowasucha",
+  "przasnysz",
+  "przyszlosc-wlochy",
+  "przyszloscwlochy",
+  "puznowka",
+  "radomiak-radom",
+  "radomiakradom",
+  "radoscwarszawa",
+  "real-varsovia-warszawa",
+  "realvarsoviawarszawa",
+  "relax-radziwillow",
+  "relaxradziwillow",
+  "rotavia-nieporet",
+  "rotavianieporet",
+  "ruszcovia-borkowice",
+  "ruszcoviaborkowice",
+  "rywal-ruchna",
+  "rywalruchna",
+  "rzadza-zalubice",
+  "rzadzazalubice",
+  "rzekunianka-rzekun",
+  "rzekuniankarzekun",
+  "santoryn-nowinki",
+  "santorynnowinki",
+  "sarmata-warszawa",
+  "sarmatawarszawa",
+  "schoolswarszawa",
+  "semp-ursynow",
+  "sempsiedlce",
+  "sempursynow",
+  "sep-zelechow",
+  "sepzelechow",
+  "skaryszewianka-skaryszew",
+  "skaryszewiankaskaryszew",
+  "skra-drobin",
+  "skra-warszawa",
+  "skradrobin",
+  "skrawarszawa",
+  "sobieniejeziory",
+  "sokol-kolbiel",
+  "sokol-przytyk",
+  "sokolkolbiel",
+  "sokolowpodlaski",
+  "sokolprzytyk",
+  "sona-nowe-miasto",
+  "sonanowemiasto",
+  "sparta-marki",
+  "sparta-miszewo",
+  "spartamarki",
+  "spartamiszewo",
+  "spojnia-mala-wies",
+  "spojniamalawies",
+  "startotwock",
+  "strazak-wielogora",
+  "strazakwielogora",
+  "stromiec",
+  "strzegowo",
+  "swierzegorne",
+  "swit-nowy-dwor-mazowiecki",
+  "swit-warszawa",
+  "switnowydwormazowiecki",
+  "switstarozreby",
+  "switwarszawa",
+  "szczawinkoscielny",
+  "szydlowianka-szydlowiec",
+  "szydlowiankaszydlowiec",
+  "tajfun-jartypory",
+  "tajfunjartypory",
+  "talent-przylek",
+  "talent-warszawa",
+  "talentprzylek",
+  "talentwarszawa",
+  "tecza-korczew",
+  "tecza-stanislawow",
+  "teczakorczew",
+  "teczastanislawow",
+  "tornado-dobczyn",
+  "tornadodobczyn",
+  "torpedo-mokotow",
+  "torpedomokotow",
+  "tur-jaktorow",
+  "turjaktorow",
+  "tygrys-huta-minska",
+  "tygryshutaminska",
+  "uks-borzecin",
+  "uks-oltarzew",
+  "uksborzecin",
+  "uksoltarzew",
+  "ulks-ciolkowo",
+  "ulks-golabek",
+  "ulksciolkowo",
+  "ulksgolabek",
+  "ulksoldaki",
+  "unia-czermno",
+  "unia-warszawa",
+  "uniaczermno",
+  "uniawarszawa",
+  "ursus-warszawa",
+  "ursuswarszawa",
+  "urzecze-gassy",
+  "urzeczegassy",
+  "varsoviawarszawa",
+  "victoria-kaluszyn",
+  "victoria-zerzen",
+  "victoriakaluszyn",
+  "victoriasulejowek",
+  "victoriazerzen",
+  "video-ciepielow",
+  "videociepielow",
+  "vulcan-wolka-mladzka",
+  "vulcanwolkamladzka",
+  "walka-kosow",
+  "walkakosow",
+  "warka",
+  "warszawiak",
+  "watra-mrozy",
+  "watramrozy",
+  "wektrazbuczyn",
+  "wesola",
+  "wicher-sadowne",
+  "wichersadowne",
+  "wilga-garwolin",
+  "wilga-miastkow-koscielny",
+  "wilgagarwolin",
+  "wilgamiastkowkoscielny",
+  "wilkiradzanow",
+  "wisla-chotcza",
+  "wisla-glowina-sobowo",
+  "wisla-jablonna",
+  "wisla-maciejowice",
+  "wisla-nowy-duninow",
+  "wisla-solec",
+  "wislachotcza",
+  "wislaglowinasobowo",
+  "wislajablonna",
+  "wislamaciejowice",
+  "wislanowyduninow",
+  "wislasolec",
+  "witolin-warszawa",
+  "witolinwarszawa",
+  "wkra-pomiechowek",
+  "wkra-sochocin",
+  "wkra-zuromin",
+  "wkrabiezun",
+  "wkrapomiechowek",
+  "wkrasochocin",
+  "wkrazuromin",
+  "wks-rzasnik",
+  "wks-zajezierze",
+  "wksrzasnik",
+  "wkszajezierze",
+  "wolkamladzka",
+  "wrzos-miedzyborow",
+  "wrzosmiedzyborow",
+  "wysmierzyce",
+  "zabkovia-zabki",
+  "zabkoviazabki",
+  "zaborowianka-zaborow",
+  "zaborowiankazaborow",
+  "zalesiegorne",
+  "zawisza-sienno",
+  "zawiszasienno",
+  "zbik-nasielsk",
+  "zbiknasielsk",
+  "zbroszaduza",
+  "zjednoczeni-bulkowo",
+  "zjednoczenibulkowo",
+  "zly-warszawa",
+  "zlywarszawa",
+  "znicz-pruszkow",
+  "zniczpruszkow",
+  "zodiak-sucha",
+  "zodiaksucha",
+  "zorza-klwow",
+  "zorza-szczawin-koscielny",
+  "zorzaklwow",
+  "zorzasterdyn",
+  "zorzaszczawinkoscielny",
+  "zryw-sobolew",
+  "zrywsobolew",
+  "zwolenianka-zwolen",
+  "zwoleniankazwolen",
+  "zyrardowianka-zyrardow",
+  "zyrardowiankazyrardow"
+ ],
+ "team lebork": [
+  "26501",
+  "victoriasulejowek"
+ ],
+ "azs uw darkomp wilanow": [
+  "9307",
+  "victoriasulejowek"
+ ],
+ "futsal oborniki": [
+  "22259",
+  "victoriasulejowek"
+ ],
+ "azs ug gdansk futsal": [
+  "12354",
+  "victoriasulejowek"
+ ],
+ "fc 10 zgierz": [
+  "30676",
+  "victoriasulejowek"
+ ],
+ "taf torun": [
+  "30750",
+  "victoriasulejowek"
+ ],
+ "dragon bojano": [
+  "30680",
+  "victoriasulejowek"
+ ],
+ "gniezno": [
+  "4730",
+  "victoriasulejowek"
+ ],
+ "victoria sulejowek": [
+  "826",
+  "victoriasulejowek"
+ ],
+ "zawisza wns malwee rzgow": [
+  "2133",
+  "victoriasulejowek"
+ ],
+ "futsal pila": [
+  "32432",
+  "victoriasulejowek"
+ ],
+ "ozarowianka ozarow mazowiecki": [
+  "3588",
+  "gladiatorsloszewo"
+ ],
+ "narew ostroleka": [
+  "1379",
+  "gladiatorsloszewo"
+ ],
+ "drukarz warszawa": [
+  "1378",
+  "gladiatorsloszewo"
+ ],
+ "naprzod zielonki": [
+  "3985",
+  "gladiatorsloszewo"
+ ],
+ "pwks huragan wolomin": [
+  "22820",
+  "gladiatorsloszewo"
+ ],
+ "paf plonsk": [
+  "5842",
+  "gladiatorsloszewo"
+ ],
+ "biale orly warszawa": [
+  "1229",
+  "gladiatorsloszewo"
+ ],
+ "bug wyszkow": [
+  "24251",
+  "gladiatorsloszewo"
+ ],
+ "znicz pruszkow": [
+  "5205",
+  "gladiatorsloszewo"
+ ],
+ "marcovia marki": [
+  "9844",
+  "gladiatorsloszewo"
+ ],
+ "escola varsovia": [
+  "11582",
+  "gladiatorsloszewo"
+ ],
+ "gladiator sloszewo bank bs plonsk": [
+  "9339",
+  "gladiatorsloszewo"
+ ],
+ "blekitni gabin": [
+  "2875",
+  "gladiatorsloszewo"
+ ],
+ "sokol serock": [
+  "4528",
+  "gladiatorsloszewo"
+ ],
+ "wicher kobylka": [
+  "307",
+  "gladiatorsloszewo"
+ ],
+ "kasztelan sierpc": [
+  "9175",
+  "gladiatorsloszewo"
+ ],
+ "wektra zbuczyn": [
+  "8863",
+  "wektrazbuczyn"
+ ],
+ "chlebnia": [
+  "9094",
+  "wektrazbuczyn"
+ ],
+ "zyrardowianka zyrardow": [
+  "2031",
+  "wektrazbuczyn"
+ ],
+ "stf champion warszawa": [
+  "30585",
+  "wektrazbuczyn"
+ ],
+ "tygrys huta minska": [
+  "8954",
+  "wektrazbuczyn"
+ ],
+ "wilga garwolin": [
+  "823",
+  "wektrazbuczyn"
+ ],
+ "proch pionki": [
+  "683",
+  "wektrazbuczyn"
+ ],
+ "ursus warszawa": [
+  "6300",
+  "wektrazbuczyn"
+ ],
+ "drogowiec jedlinsk": [
+  "3238",
+  "wektrazbuczyn"
+ ],
+ "perla zlotoklos": [
+  "33864",
+  "wektrazbuczyn"
+ ],
+ "powislanka lipsko": [
+  "673",
+  "wektrazbuczyn"
+ ],
+ "pogon siedlce": [
+  "5203",
+  "wektrazbuczyn"
+ ],
+ "radomiak radom": [
+  "678",
+  "wektrazbuczyn"
+ ],
+ "pilica bialobrzegi": [
+  "7054",
+  "wektrazbuczyn"
+ ],
+ "jodla jedlnia letnisko": [
+  "677",
+  "wektrazbuczyn"
+ ],
+ "jozefovia jozefow": [
+  "483",
+  "wektrazbuczyn"
+ ],
+ "iskra zareby koscielne": [
+  "18768",
+  "ulksoldaki"
+ ],
+ "wks mystkowiec stary": [
+  "4215",
+  "ulksoldaki"
+ ],
+ "guks krasnosielc": [
+  "4145",
+  "ulksoldaki"
+ ],
+ "pniewo": [
+  "9338",
+  "ulksoldaki"
+ ],
+ "orz goworowo": [
+  "11745",
+  "ulksoldaki"
+ ],
+ "fc rozan": [
+  "12101",
+  "ulksoldaki"
+ ],
+ "lelis": [
+  "23172",
+  "ulksoldaki"
+ ],
+ "andrzejewo": [
+  "23173",
+  "ulksoldaki"
+ ],
+ "wymakracz dlugosiodlo": [
+  "27892",
+  "ulksoldaki"
+ ],
+ "oldaki": [
+  "11695",
+  "ulksoldaki"
+ ],
+ "korona ostroleka": [
+  "27891",
+  "ulksoldaki"
+ ],
+ "amator maszewo": [
+  "2868",
+  "amatormaszewo"
+ ],
+ "delta slupno": [
+  "17059",
+  "amatormaszewo"
+ ],
+ "mazur gostynin": [
+  "2877",
+  "amatormaszewo"
+ ],
+ "polonia radzanowo": [
+  "24043",
+  "amatormaszewo"
+ ],
+ "sparta mochowo": [
+  "2050",
+  "amatormaszewo"
+ ],
+ "stoczniowiec plock": [
+  "10316",
+  "amatormaszewo"
+ ],
+ "lwowianka lwowek": [
+  "2057",
+  "amatormaszewo"
+ ],
+ "unia ilow": [
+  "10354",
+  "amatormaszewo"
+ ],
+ "szopen sanniki": [
+  "19150",
+  "amatormaszewo"
+ ],
+ "skrwa lukomie": [
+  "10353",
+  "amatormaszewo"
+ ],
+ "zryw bielsk": [
+  "10348",
+  "amatormaszewo"
+ ],
+ "wicher cieszewo": [
+  "2055",
+  "amatormaszewo"
+ ],
+ "stegny wyszogrod": [
+  "2058",
+  "amatormaszewo"
+ ],
+ "start proboszczewice": [
+  "9163",
+  "amatormaszewo"
+ ],
+ "jutrzenka ceglow": [
+  "949",
+  "golabek"
+ ],
+ "plomien debe wielkie": [
+  "27689",
+  "golabek"
+ ],
+ "golabek": [
+  "9158",
+  "golabek"
+ ],
+ "promnik gonczyce": [
+  "23747",
+  "golabek"
+ ],
+ "grodzisk krzymosze": [
+  "9162",
+  "golabek"
+ ],
+ "swit barczaca": [
+  "9913",
+  "golabek"
+ ],
+ "niwa teczki": [
+  "22854",
+  "golabek"
+ ],
+ "nojszewianka dobre": [
+  "9917",
+  "golabek"
+ ],
+ "amazonka wisniew": [
+  "30674",
+  "golabek"
+ ],
+ "podlasie sokolow podlaski": [
+  "9901",
+  "golabek"
+ ],
+ "bts verifis wyrozeby": [
+  "32202",
+  "golabek"
+ ],
+ "blekitni stoczek wegrowski": [
+  "9172",
+  "golabek"
+ ],
+ "korona olszyc": [
+  "26171",
+  "golabek"
+ ],
+ "strzelec chodow": [
+  "30571",
+  "golabek"
+ ],
+ "mszczonowianka mszczonow": [
+  "3587",
+  "advit-wiazowna"
+ ],
+ "mazur karczew": [
+  "887",
+  "advit-wiazowna"
+ ],
+ "wisla dziecinow": [
+  "634",
+  "advit-wiazowna"
+ ],
+ "advit wiazowna": [
+  "829",
+  "advit-wiazowna"
+ ],
+ "okecie warszawa": [
+  "10011",
+  "advit-wiazowna"
+ ],
+ "slimak halinow": [
+  "12253",
+  "advit-wiazowna"
+ ],
+ "piast piastow": [
+  "9268",
+  "advit-wiazowna"
+ ],
+ "orly zielonka": [
+  "8323",
+  "orlyzielonka"
+ ],
+ "madziar nieporet": [
+  "32589",
+  "orlyzielonka"
+ ],
+ "laura chylice": [
+  "471",
+  "gromwarszawa"
+ ],
+ "polonia warszawa": [
+  "33810",
+  "gromwarszawa"
+ ],
+ "teresin": [
+  "8554",
+  "gromwarszawa"
+ ],
+ "korona gora kalwaria": [
+  "874",
+  "gromwarszawa"
+ ],
+ "nadarzyn": [
+  "7659",
+  "gromwarszawa"
+ ],
+ "podolszyn": [
+  "31550",
+  "gromwarszawa"
+ ],
+ "pogon grodzisk mazowiecki": [
+  "1210",
+  "gromwarszawa"
+ ],
+ "blonianka blonie": [
+  "2450",
+  "gromwarszawa"
+ ],
+ "grom warszawa": [
+  "4661",
+  "gromwarszawa"
+ ],
+ "rys laski": [
+  "4529",
+  "gromwarszawa"
+ ],
+ "blizne": [
+  "11691",
+  "gromwarszawa"
+ ],
+ "sparta jazgarzew": [
+  "867",
+  "gromwarszawa"
+ ],
+ "swit baranowo": [
+  "9040",
+  "wkrabiezun"
+ ],
+ "przasnysz": [
+  "2615",
+  "wkrabiezun"
+ ],
+ "mazur ojrzen": [
+  "36414",
+  "wkrabiezun"
+ ],
+ "iskra krasne": [
+  "6509",
+  "wkrabiezun"
+ ],
+ "football dreams passion ostrow mazowiecka": [
+  "35056",
+  "wkrabiezun"
+ ],
+ "gryf kownaty zedowe": [
+  "6510",
+  "wkrabiezun"
+ ],
+ "tamka dzierzgowo": [
+  "5848",
+  "wkrabiezun"
+ ],
+ "boruta kuczbork": [
+  "7981",
+  "wkrabiezun"
+ ],
+ "mlode orly pultusk": [
+  "32664",
+  "wkrabiezun"
+ ],
+ "zbik nasielsk": [
+  "9747",
+  "wkrabiezun"
+ ],
+ "elektro energetyka ostroleka": [
+  "37299",
+  "wkrabiezun"
+ ],
+ "swiercze": [
+  "27723",
+  "wkrabiezun"
+ ],
+ "wkra biezun": [
+  "9739",
+  "wkrabiezun"
+ ],
+ "orzyc chorzele": [
+  "9748",
+  "wkrabiezun"
+ ],
+ "lyse": [
+  "37006",
+  "wkrabiezun"
+ ],
+ "pelta karniewo": [
+  "9742",
+  "wkrabiezun"
+ ],
+ "aldo bartnik myszyniec": [
+  "9336",
+  "wkrabiezun"
+ ],
+ "wasewo": [
+  "9337",
+  "wkrabiezun"
+ ],
+ "makowianka makow mazowiecki": [
+  "5530",
+  "wkrabiezun"
+ ],
+ "jutrzenka unieck": [
+  "9335",
+  "wkrabiezun"
+ ],
+ "wkra cieksyn": [
+  "32491",
+  "wkrabiezun"
+ ],
+ "orleta baboszewo": [
+  "5847",
+  "wkrabiezun"
+ ],
+ "wkra radzanow": [
+  "11259",
+  "wkrabiezun"
+ ],
+ "zak szrensk": [
+  "5845",
+  "wkrabiezun"
+ ],
+ "sona nowe miasto": [
+  "9741",
+  "wkrabiezun"
+ ],
+ "krzyniak krzynowloga mala": [
+  "11746",
+  "wkrabiezun"
+ ],
+ "wieczfnianka wieczfnia koscielna": [
+  "9743",
+  "wkrabiezun"
+ ],
+ "apn olimp ciechanow": [
+  "24632",
+  "wkrabiezun"
+ ],
+ "nadnarwianka pultusk": [
+  "9179",
+  "wkrabiezun"
+ ],
+ "wkra zuromin": [
+  "2621",
+  "wkrabiezun"
+ ],
+ "ciechanow": [
+  "10453",
+  "wkrabiezun"
+ ],
+ "rzekunianka rzekun": [
+  "9749",
+  "wkrabiezun"
+ ],
+ "krysztal glinojeck": [
+  "1381",
+  "wkrabiezun"
+ ],
+ "strzegowo": [
+  "9350",
+  "wkrabiezun"
+ ],
+ "mlawianka mlawa": [
+  "2869",
+  "wkrabiezun"
+ ],
+ "opia opinogora": [
+  "5849",
+  "wkrabiezun"
+ ],
+ "konopianka konopki": [
+  "5844",
+  "wkrabiezun"
+ ],
+ "korona szydlowo": [
+  "9177",
+  "wkrabiezun"
+ ],
+ "kurpik kadzidlo": [
+  "22029",
+  "wkrabiezun"
+ ],
+ "orzel sypniewo": [
+  "9334",
+  "wkrabiezun"
+ ],
+ "ostrovia ostrow mazowiecka": [
+  "2622",
+  "wkrabiezun"
+ ],
+ "zawisza sienno": [
+  "685",
+  "skaryszewianka-skaryszew"
+ ],
+ "gryfia mirow": [
+  "4879",
+  "skaryszewianka-skaryszew"
+ ],
+ "skaryszewianka skaryszew 02": [
+  "27882",
+  "skaryszewianka-skaryszew"
+ ],
+ "iskra gozd": [
+  "1618",
+  "skaryszewianka-skaryszew"
+ ],
+ "pilica nowe miasto nad pilica": [
+  "682",
+  "gksbelskduzy"
+ ],
+ "orzel gielniow": [
+  "1943",
+  "gksbelskduzy"
+ ],
+ "wysmierzyce": [
+  "2087",
+  "gksbelskduzy"
+ ],
+ "powala taczow": [
+  "5498",
+  "gksbelskduzy"
+ ],
+ "promna": [
+  "1425",
+  "gksbelskduzy"
+ ],
+ "jaguar wolanow": [
+  "1938",
+  "gksbelskduzy"
+ ],
+ "blask odrzywol": [
+  "18769",
+  "gksbelskduzy"
+ ],
+ "potworow": [
+  "5493",
+  "gksbelskduzy"
+ ],
+ "blotnica": [
+  "1621",
+  "gksbelskduzy"
+ ],
+ "ruszcovia borkowice": [
+  "684",
+  "gksbelskduzy"
+ ],
+ "belsk duzy": [
+  "2082",
+  "gksbelskduzy"
+ ],
+ "sadownik bledow": [
+  "1616",
+  "gksbelskduzy"
+ ],
+ "wysokin": [
+  "30431",
+  "gksbelskduzy"
+ ],
+ "zorza kowala": [
+  "1614",
+  "gksbelskduzy"
+ ],
+ "lochow": [
+  "448",
+  "lochow"
+ ],
+ "akademia pilkarska brychczy": [
+  "25482",
+  "interwarszawa"
+ ],
+ "targowek warszawa": [
+  "33912",
+  "interwarszawa"
+ ],
+ "impuls warszawa": [
+  "36030",
+  "interwarszawa"
+ ],
+ "sp inter warszawa": [
+  "12705",
+  "interwarszawa"
+ ],
+ "victoria warszawa": [
+  "32367",
+  "interwarszawa"
+ ],
+ "cuervos f c": [
+  "33722",
+  "interwarszawa"
+ ],
+ "blyskawica warszawa": [
+  "30311",
+  "interwarszawa"
+ ],
+ "zoliborz warszawa": [
+  "35115",
+  "interwarszawa"
+ ],
+ "bednarska warszawa": [
+  "30312",
+  "interwarszawa"
+ ],
+ "kamionek warszawa": [
+  "10397",
+  "interwarszawa"
+ ],
+ "farmacja tarchomin": [
+  "10379",
+  "interwarszawa"
+ ],
+ "warszawiak warszawa": [
+  "36029",
+  "interwarszawa"
+ ],
+ "jednosc warszawa": [
+  "9149",
+  "interwarszawa"
+ ],
+ "marymont warszawa": [
+  "24127",
+  "interwarszawa"
+ ],
+ "herosi krzaki slomiana": [
+  "33724",
+  "glinianka"
+ ],
+ "tanew harasiuki": [
+  "2463",
+  "glinianka"
+ ],
+ "san rozwadow": [
+  "27582",
+  "glinianka"
+ ],
+ "orzel glinianka": [
+  "12514",
+  "glinianka"
+ ],
+ "huragan zdziechowice": [
+  "9437",
+  "glinianka"
+ ],
+ "orzel rudnik nad sanem": [
+  "2570",
+  "glinianka"
+ ],
+ "turbia": [
+  "8673",
+  "glinianka"
+ ],
+ "rotunda krzeszow": [
+  "7340",
+  "glinianka"
+ ],
+ "jutrzenka kopki": [
+  "8651",
+  "glinianka"
+ ],
+ "sanna zaklikow": [
+  "8675",
+  "glinianka"
+ ],
+ "wichry rzeczyca dluga": [
+  "3796",
+  "glinianka"
+ ],
+ "wks kurzyna": [
+  "12520",
+  "glinianka"
+ ],
+ "polonia przedzel": [
+  "2384",
+  "glinianka"
+ ],
+ "czarni lipa": [
+  "8671",
+  "glinianka"
+ ],
+ "jednosc zabieniec": [
+  "470",
+  "piaseczno"
+ ],
+ "promyk nowa sucha": [
+  "9598",
+  "piaseczno"
+ ],
+ "ap progres warszawa": [
+  "31714",
+  "piaseczno"
+ ],
+ "piaseczno": [
+  "871",
+  "piaseczno"
+ ],
+ "semp ursynow": [
+  "4641",
+  "ksraszyn"
+ ],
+ "tarczyn": [
+  "4642",
+  "ksraszyn"
+ ],
+ "raszyn": [
+  "1103",
+  "ksraszyn"
+ ],
+ "fc lesznowola": [
+  "2059",
+  "ksraszyn"
+ ],
+ "city wilanow": [
+  "16117",
+  "ksraszyn"
+ ],
+ "sarmata warszawa": [
+  "1373",
+  "ksraszyn"
+ ],
+ "przyszlosc wlochy": [
+  "33866",
+  "ksraszyn"
+ ],
+ "rks mirkow": [
+  "33307",
+  "ksraszyn"
+ ],
+ "orzel baniocha": [
+  "469",
+  "ksraszyn"
+ ],
+ "victoria gloskow": [
+  "868",
+  "ksraszyn"
+ ],
+ "kojoty": [
+  "11185",
+  "nowawies"
+ ],
+ "nowi fc": [
+  "29972",
+  "nowawies"
+ ],
+ "kcp team": [
+  "11184",
+  "nowawies"
+ ],
+ "ogry keckie": [
+  "26876",
+  "nowawies"
+ ],
+ "k 3": [
+  "29970",
+  "nowawies"
+ ],
+ "dp team": [
+  "29971",
+  "nowawies"
+ ],
+ "wlatcy stadionuf": [
+  "11182",
+  "nowawies"
+ ],
+ "andrychow fc": [
+  "17644",
+  "nowawies"
+ ],
+ "avengers 18": [
+  "29969",
+  "nowawies"
+ ],
+ "korona karolinowo": [
+  "5843",
+  "gksgumino"
+ ],
+ "gumino": [
+  "19152",
+  "gksgumino"
+ ],
+ "wilga miastkow": [
+  "8958",
+  "ostrowek"
+ ],
+ "victoria kaluszyn": [
+  "8956",
+  "ostrowek"
+ ],
+ "dobre": [
+  "34544",
+  "ostrowek"
+ ],
+ "tecza stanislawow": [
+  "9174",
+  "ostrowek"
+ ],
+ "kosovia kosow lacki": [
+  "9164",
+  "ostrowek"
+ ],
+ "zorza sterdyn": [
+  "9170",
+  "ostrowek"
+ ],
+ "olimpia latowicz": [
+  "9918",
+  "ostrowek"
+ ],
+ "tajfun jartypory": [
+  "8957",
+  "ostrowek"
+ ],
+ "ostrowek": [
+  "9168",
+  "ostrowek"
+ ],
+ "orzel parysow": [
+  "306",
+  "promnik-laskarzew"
+ ],
+ "wesola": [
+  "833",
+  "promnik-laskarzew"
+ ],
+ "talent warszawa": [
+  "30516",
+  "promnik-laskarzew"
+ ],
+ "amur wilga": [
+  "462",
+  "promnik-laskarzew"
+ ],
+ "promnik laskarzew": [
+  "473",
+  "promnik-laskarzew"
+ ],
+ "glinianka": [
+  "467",
+  "promnik-laskarzew"
+ ],
+ "start otwock": [
+  "873",
+  "promnik-laskarzew"
+ ],
+ "pks radosc": [
+  "886",
+  "promnik-laskarzew"
+ ],
+ "zly warszawa": [
+  "24128",
+  "promnik-laskarzew"
+ ],
+ "muks kosa konstancin": [
+  "1380",
+  "grompracemale"
+ ],
+ "sobienie jeziory": [
+  "464",
+  "grompracemale"
+ ],
+ "sf wilanow": [
+  "27664",
+  "grompracemale"
+ ],
+ "otwock fc champion": [
+  "31554",
+  "grompracemale"
+ ],
+ "puznowka": [
+  "832",
+  "grompracemale"
+ ],
+ "sokol kolbiel": [
+  "31555",
+  "grompracemale"
+ ],
+ "piorun warszawa": [
+  "26638",
+  "grompracemale"
+ ],
+ "grom prace male": [
+  "3071",
+  "grompracemale"
+ ],
+ "urzecze gassy": [
+  "33741",
+  "grompracemale"
+ ]
+}

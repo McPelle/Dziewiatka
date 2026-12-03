@@ -1,0 +1,112 @@
+{
+ "grupy": {
+  "Warta Sieradz": {
+   "kosy": [
+    "Legia Warszawa",
+    "ŁKS Łódź"
+   ]
+  },
+  "Lechia Tomaszów Mazowiecki": {
+   "zgody": [
+    "Unia Skierniewice",
+    "Pelikan Łowicz"
+   ],
+   "kosy": [
+    "Świt Nowy Dwór Mazowiecki"
+   ]
+  },
+  "GKS Bełchatów": {
+   "zgody": [
+    "Hutnik Kraków"
+   ]
+  },
+  "Włókniarz Pabianice": {
+   "zgody": [
+    "Stal Brzeg",
+    "Stal II Brzeg"
+   ]
+  }
+ },
+ "relacje": [
+  {
+   "a": "Legia Warszawa",
+   "b": "Warta Sieradz",
+   "typ": "kosa",
+   "nazwa": "Kosa Legia Warszawa – Warta Sieradz"
+  },
+  {
+   "a": "ŁKS Łódź",
+   "b": "Warta Sieradz",
+   "typ": "kosa",
+   "nazwa": "Kosa ŁKS Łódź – Warta Sieradz"
+  },
+  {
+   "a": "Unia Skierniewice",
+   "b": "Lechia Tomaszów Mazowiecki",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Unia Skierniewice – Lechia Tomaszów Mazowiecki"
+  },
+  {
+   "a": "Pelikan Łowicz",
+   "b": "Lechia Tomaszów Mazowiecki",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Pelikan Łowicz – Lechia Tomaszów Mazowiecki"
+  },
+  {
+   "a": "Świt Nowy Dwór Mazowiecki",
+   "b": "Lechia Tomaszów Mazowiecki",
+   "typ": "kosa",
+   "nazwa": "Kosa Świt Nowy Dwór Mazowiecki – Lechia Tomaszów Mazowiecki"
+  },
+  {
+   "a": "Hutnik Kraków",
+   "b": "GKS Bełchatów",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Hutnik Kraków – GKS Bełchatów"
+  },
+  {
+   "a": "Stal Brzeg",
+   "b": "Włókniarz Pabianice",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Stal Brzeg – Włókniarz Pabianice"
+  },
+  {
+   "a": "Stal II Brzeg",
+   "b": "Włókniarz Pabianice",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Stal II Brzeg – Włókniarz Pabianice"
+  }
+ ],
+ "derby": [],
+ "afiliacje": {},
+ "zrodla": [
+  "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
+  "derby: pl.wikipedia — Concordia Piotrków Trybunalski",
+  "derby: pl.wikipedia — Górnik Łęczyca",
+  "derby: pl.wikipedia — ŁKS Łódź (piłka nożna)",
+  "derby: pl.wikipedia — Mazovia Rawa Mazowiecka",
+  "derby: pl.wikipedia — Stal Niewiadów",
+  "derby: pl.wikipedia — Sokół Aleksandrów Łódzki",
+  "derby: pl.wikipedia — Warta Sieradz",
+  "derby: pl.wikipedia — GKS Bełchatów",
+  "derby: pl.wikipedia — Widok Skierniewice",
+  "derby: pl.wikipedia — KS Paradyż",
+  "derby: pl.wikipedia — Pogoń Zduńska Wola",
+  "derby: pl.wikipedia — Włókniarz Zelów",
+  "derby: pl.wikipedia — Jagiellonia Tuszyn",
+  "derby: pl.wikipedia — Unia Skierniewice",
+  "derby: pl.wikipedia — Stal Głowno",
+  "derby: pl.wikipedia — Boruta Zgierz (piłka nożna)",
+  "derby: pl.wikipedia — Włókniarz Pabianice",
+  "derby: pl.wikipedia — Czarni Rząśnia",
+  "derby: pl.wikipedia — Włókniarz Zgierz (piłka nożna)",
+  "derby: pl.wikipedia — RKS Radomsko",
+  "derby: pl.wikipedia — Lechia Tomaszów Mazowiecki",
+  "derby: pl.wikipedia — Ceramika Opoczno",
+  "derby: pl.wikipedia — PTC Pabianice",
+  "derby: pl.wikipedia — MKS Kutno",
+  "derby: pl.wikipedia — Kolejarz Łódź",
+  "derby: pl.wikipedia — Laktoza Łyszkowice",
+  "derby: pl.wikipedia — Pelikan Łowicz"
+ ]
+}

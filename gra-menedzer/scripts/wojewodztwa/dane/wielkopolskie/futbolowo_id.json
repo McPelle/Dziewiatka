@@ -1,0 +1,1746 @@
+{
+ "_strony": [
+  "/dabzaborowo",
+  "13poznan",
+  "antares-zalasewo",
+  "antareszalasewo",
+  "ap-blekitni-owinska",
+  "ap-grom-plewiska",
+  "apblekitniowinska",
+  "apgromplewiska",
+  "as-czempin",
+  "as-wronki",
+  "asczempin",
+  "astra-krotoszyn",
+  "astrakrotoszyn",
+  "aswronki",
+  "avia-kamionki",
+  "aviakamionki",
+  "baborowko",
+  "basztaprzedecz",
+  "bialy-orzel-kozmin-wielkopolski",
+  "bialyorzelkozminwielkopolski",
+  "bledno-nadnia",
+  "blednonadnia",
+  "blekitni-chruszczyny",
+  "blekitni-helenow",
+  "blekitni-kakolewo",
+  "blekitni-makolno",
+  "blekitni-psary-polskie",
+  "blekitni/sparta-kotlin",
+  "blekitni/spartakotlin",
+  "blekitnichruszczyny",
+  "blekitnihelenow",
+  "blekitnikakolewo",
+  "blekitnimakolno",
+  "blekitniowinska",
+  "blekitnipsarypolskie",
+  "blysk-daniszyn",
+  "blyskawica-bronislawki",
+  "blyskawica-jaromierz",
+  "blyskawica-szczurawice",
+  "blyskawicabronislawki",
+  "blyskawicajaromierz",
+  "blyskawicaszczurawice",
+  "blyskdaniszyn",
+  "bonikowia-bonikow",
+  "bonikowiabonikow",
+  "borujakoscielna",
+  "borusja-boruja-koscielna",
+  "borusjaborujakoscielna",
+  "brenewia-wijewo",
+  "brenewiawijewo",
+  "byki-obrowo",
+  "bykiobrowo",
+  "calisia-kalisz",
+  "calisiakalisz",
+  "canarinhos-skorzewo",
+  "canarinhosskorzewo",
+  "centra-ostrow-wielkopolski",
+  "centraostrowwielkopolski",
+  "chrzypskowielkie",
+  "cielcza",
+  "cks-zduny",
+  "ckszbiersk",
+  "ckszduny",
+  "clescevia-kleszczewo",
+  "clesceviakleszczewo",
+  "concordia-murowana-goslina",
+  "concordiamurowanagoslina",
+  "czarni-dobrzyca",
+  "czarni-kazmierz",
+  "czarni-ostrowite",
+  "czarni-wierzbno",
+  "czarnidobrzyca",
+  "czarnikazmierz",
+  "czarniostrowite",
+  "czarniwierzbno",
+  "dab-bolewice",
+  "dab-debnica",
+  "dabbolewice",
+  "dabdebnica",
+  "dabie",
+  "dabroczanka-pepowo",
+  "dabroczankapepowo",
+  "dopiewo",
+  "doradoskornik",
+  "dragon-dzierzbin",
+  "dragondzierzbin",
+  "falkowo",
+  "fara-pelikan-zydowo",
+  "farapelikanzydowo",
+  "future-puszczykowo",
+  "futurepuszczykowo",
+  "gajwielki",
+  "ges-poznan",
+  "gespoznan",
+  "gks-dopiewo",
+  "gks-goleczewo",
+  "gks-gultowy",
+  "gks-jaraczewo",
+  "gks-sompolno",
+  "gksdopiewo",
+  "gksgoleczewo",
+  "gksgultowy",
+  "gksjaraczewo",
+  "gkssompolno",
+  "gladiatorzy-pieruszyce",
+  "gladiatorzypieruszyce",
+  "goleczewo",
+  "golnica-ryczywol",
+  "golnicaryczywol",
+  "goluchow",
+  "gorka-wronki",
+  "gorkawronki",
+  "gornik-klodawa",
+  "gornik-konin",
+  "gornik-wierzbinek",
+  "gornikklodawa",
+  "gornikkonin",
+  "gornikwierzbinek",
+  "gorzna",
+  "gorzycemale",
+  "gorzycewielkie",
+  "gorzyczanka-gorzyce-wielkie",
+  "gorzyczankagorzycewielkie",
+  "grodziskwielkopolski",
+  "grom-binino",
+  "grom-gasawy",
+  "grom-zebowo",
+  "grombinino",
+  "gromgasawy",
+  "gromplewiska",
+  "gromzebowo",
+  "gts-lipka",
+  "gtslipka",
+  "gultowy",
+  "gwiazda-siedlec",
+  "gwiazdasiedlec",
+  "helios-bucz",
+  "heliosbucz",
+  "hetman-orchowo",
+  "hetmanorchowo",
+  "huragan-gosciejewo",
+  "huragan-jastrowie",
+  "huragan-lomnica",
+  "huragan-michorzewo",
+  "huragan-pobiedziska",
+  "huragan-podrzewie",
+  "huragan-szczury",
+  "huragangosciejewo",
+  "huraganjastrowie",
+  "huraganlomnica",
+  "huraganmichorzewo",
+  "huraganpobiedziska",
+  "huraganpodrzewie",
+  "huraganszczury",
+  "igliczna-cisew",
+  "iglicznacisew",
+  "iskra-badecz",
+  "iskra-woniesc",
+  "iskrabadecz",
+  "iskrawoniesc",
+  "jankowy",
+  "jaraczewo",
+  "jarota-jarocin",
+  "jarotajarocin",
+  "jastrzebskostare",
+  "jurand-kozieglowy",
+  "jurandkozieglowy",
+  "kalisz",
+  "kamien",
+  "kamile-dobrojewo",
+  "kamiledobrojewo",
+  "kania-gostyn",
+  "kaniagostyn",
+  "karamba-czerwonak",
+  "karambaczerwonak",
+  "kasinowo",
+  "kasztelania-brudzew",
+  "kasztelaniabrudzew",
+  "kazimierzbiskupi",
+  "kicin",
+  "kks-kalisz",
+  "kkskalisz",
+  "klos-budzyn",
+  "klos-galowo",
+  "klos-garzyn",
+  "klos-zaniemysl",
+  "klosbudzyn",
+  "klosgalowo",
+  "klosgarzyn",
+  "kloszaniemysl",
+  "korona-chelmce",
+  "korona-czernina",
+  "korona-debno",
+  "korona-piaski",
+  "korona-zakrzewo",
+  "korona/pogon-stawiszyn",
+  "korona/pogonstawiszyn",
+  "koronachelmce",
+  "koronaczernina",
+  "koronadebno",
+  "koronapiaski",
+  "koronazakrzewo",
+  "koscierzynwielki",
+  "koziolek-poznan",
+  "koziolekpoznan",
+  "kozminwielkopolski",
+  "kp-pila",
+  "kp-slupia",
+  "kppila",
+  "kpslupia",
+  "krajanpodrozna",
+  "krajna-slawianowo",
+  "krajnaslawianowo",
+  "krobianka-krobia",
+  "krobiankakrobia",
+  "ks-dabie",
+  "ks-falkowo",
+  "ks-gaj-wielki",
+  "ks-kamien",
+  "ks-kasinowo",
+  "ks-lopuchowo",
+  "ks-opatowek",
+  "ks-rogaszyce",
+  "ks-rogozno",
+  "ks-sekowo",
+  "ks-splawie",
+  "ks-uchorowo",
+  "ks13poznan",
+  "ksbaborowko",
+  "kscielcza",
+  "ksdabie",
+  "ksdopiewo",
+  "ksfalkowo",
+  "ksgajwielki",
+  "ksgb-manieczki",
+  "ksgbmanieczki",
+  "ksgoleczewo",
+  "ksgoluchow",
+  "ksgorzna",
+  "ksgorzycemale",
+  "ksgultowy",
+  "ksjankowy",
+  "ksjaraczewo",
+  "kskalisz",
+  "kskamien",
+  "kskasinowo",
+  "kskicin",
+  "kslopuchowo",
+  "kslubonski",
+  "ksmikorzyn",
+  "ksopatowek",
+  "ksostrowwielkopolski",
+  "ksotorowo",
+  "kspiotrowo",
+  "ksrogaszyce",
+  "ksrogozno",
+  "kssekowo",
+  "kssompolno",
+  "kssplawie",
+  "ksstareoborzyska",
+  "kstrzcinica",
+  "ksuchorowo",
+  "kswasowo",
+  "lampart-gostyn",
+  "lampart-poznan",
+  "lampartgostyn",
+  "lampartpoznan",
+  "las-kuczkow",
+  "laskuczkow",
+  "lechapoznan",
+  "lechiakostrzyn",
+  "legion-krepsko",
+  "legionkrepsko",
+  "lekaopatowska",
+  "lesni-zawada",
+  "lesnik-swietno",
+  "lesnikswietno",
+  "lesnizawada",
+  "lichenstary",
+  "lider-swarzedz",
+  "liderswarzedz",
+  "lilia-mikstat",
+  "liliamikstat",
+  "lipno-steszew",
+  "lipnosteszew",
+  "liskowiak-liskow",
+  "liskowiakliskow",
+  "lks-baborowko",
+  "lks-goluchow",
+  "lks-gorzyce-male",
+  "lks-jankowy",
+  "lks-kicin",
+  "lks-piotrowo",
+  "lksbaborowko",
+  "lksgoluchow",
+  "lksgorzycemale",
+  "lksjankowy",
+  "lkskicin",
+  "lkspiotrowo",
+  "lopuchowo",
+  "lubonski",
+  "lubonski-ks",
+  "lubonskiks",
+  "lubuszanin-trzcianka",
+  "lubuszanintrzcianka",
+  "luks-stare-bojanowo",
+  "luks-szkaradowo",
+  "luksstarebojanowo",
+  "luksszkaradowo",
+  "lzs-cielcza",
+  "lzs-gorzna",
+  "lzs-mikorzyn",
+  "lzs-otorowo",
+  "lzs-stare-oborzyska",
+  "lzs-trzcinica",
+  "lzs-wasowo",
+  "lzs-wronczyn",
+  "lzscielcza",
+  "lzsgorzna",
+  "lzsmikorzyn",
+  "lzsotorowo",
+  "lzsstareoborzyska",
+  "lzstrzcinica",
+  "lzswasowo",
+  "lzswronczyn",
+  "maratonczykbrzezno",
+  "masovia-kraszewice",
+  "masoviakraszewice",
+  "meblorz-swarzedz",
+  "meblorzswarzedz",
+  "mieszko-gniezno",
+  "mieszkogniezno",
+  "mikorzyn",
+  "murowanagoslina",
+  "nalecz-ostrorog",
+  "naleczostrorog",
+  "naprzodstarawisniewka",
+  "nasza-dyskobolia-grodzisk-wielkopolski",
+  "naszadyskoboliagrodziskwielkopolski",
+  "nielba-wagrowiec",
+  "nielbawagrowiec",
+  "nks-niepruszewo",
+  "nksniepruszewo",
+  "notec-czarnkow",
+  "notecczarnkow",
+  "noweskalmierzyce",
+  "obra-koscian",
+  "obra-zbaszyn",
+  "obrakoscian",
+  "obrazbaszyn",
+  "odlew-poznan",
+  "odlewpoznan",
+  "odolanovia-odolanow",
+  "odolanoviaodolanow",
+  "ogniwo-lakociny",
+  "ogniwolakociny",
+  "ogrol-sielinko",
+  "ogrolsielinko",
+  "okon-skrzynki",
+  "okonskrzynki",
+  "oks-ostrow-wielkopolski",
+  "oksostrowwielkopolski",
+  "old-boys-sady/pluton-przezmierowo",
+  "oldboyssady/plutonprzezmierowo",
+  "olimpia-kolo",
+  "olimpia-stary-lubosz",
+  "olimpiakolo",
+  "olimpiastarylubosz",
+  "olympique-poznan",
+  "olympiquepoznan",
+  "opatowek",
+  "orkan-chorzemin",
+  "orkan-objezierze",
+  "orkan-smilowo",
+  "orkanchobienice",
+  "orkanchorzemin",
+  "orkanobjezierze",
+  "orkansmilowo",
+  "orlajutrosin",
+  "orly-komorniki",
+  "orly-plewiska",
+  "orly-zagorow",
+  "orlykomorniki",
+  "orlyplewiska",
+  "orlyzagorow",
+  "orzel-grzegorzew",
+  "orzel-kaweczyn",
+  "orzel-lipno",
+  "orzel-lowyn",
+  "orzel-peckowo",
+  "orzel-rostarzewo",
+  "orzel-slopanowo",
+  "orzel-stawnica",
+  "orzelgrzegorzew",
+  "orzelkaweczyn",
+  "orzellipno",
+  "orzellowyn",
+  "orzelpeckowo",
+  "orzelrostarzewo",
+  "orzelslopanowo",
+  "orzelstawnica",
+  "orzelwysockowielkie",
+  "osir-lwowek",
+  "osirlwowek",
+  "ostrovia-ostrow-wielkopolski",
+  "ostroviaostrowwielkopolski",
+  "ostrowwielkopolski",
+  "otorowo",
+  "pelikanniechanowo",
+  "pelikanzydowo",
+  "piast-belecin",
+  "piast-czekanow",
+  "piast-glubczyn",
+  "piast-jablonna",
+  "piast-kobylnica",
+  "piastbelecin",
+  "piastczekanow",
+  "piastglubczyn",
+  "piastgrodziec",
+  "piastjablonna",
+  "piastkobylnica",
+  "piotrowo",
+  "plomien-chrzypsko-wielkie",
+  "plomien-przyprostynia",
+  "plomienchrzypskowielkie",
+  "plomiennekla",
+  "plomienopatow",
+  "plomienprzyprostynia",
+  "pogon-nowe-skalmierzyce",
+  "pogon-trebaczow",
+  "pogonlobzenica",
+  "pogonnoweskalmierzyce",
+  "pogontrebaczow",
+  "polanin-strzalkowo",
+  "polaninstrzalkowo",
+  "polonia-/dab-zaborowo",
+  "polonia-chodziez",
+  "polonia-golina",
+  "polonia-kepno",
+  "polonia-leszno",
+  "polonia-poznan",
+  "polonia-sroda-wielkopolska",
+  "polonia/dabzaborowo",
+  "poloniachodziez",
+  "poloniagolina",
+  "poloniakepno",
+  "polonialeszno",
+  "poloniapoznan",
+  "poloniasrodawielkopolska",
+  "polonus-kazimierz-biskupi",
+  "polonuskazimierzbiskupi",
+  "pompa-team-jaroslawiec",
+  "pompateamjaroslawiec",
+  "poznan-fc",
+  "poznanfc",
+  "poznanska-13-poznan",
+  "poznanska13poznan",
+  "promien-opalenica",
+  "promienopalenica",
+  "przemyslaw-poznan",
+  "przemyslawpoznan",
+  "psarypolskie",
+  "raszkowiankaraszkow",
+  "rawia-rawicz",
+  "rawiarawicz",
+  "rks-radliczyce",
+  "rksradliczyce",
+  "rogaszyce",
+  "rogozno",
+  "rokita-rokietnica",
+  "rokitarokietnica",
+  "ruch-bojanowo",
+  "ruchbojanowo",
+  "rydzyniak-rydzyna",
+  "rydzyniakrydzyna",
+  "rywal-klon-mochy",
+  "rywalklonmochy",
+  "rzemieslnik-kwilcz",
+  "rzemieslnik-makoszyce",
+  "rzemieslnikkwilcz",
+  "rzemieslnikmakoszyce",
+  "sady/plutonprzezmierowo",
+  "sam-jastrzebsko-stare",
+  "samjastrzebskostare",
+  "sekowo",
+  "skorpion-roznowo",
+  "skorpionroznowo",
+  "skp-slupca",
+  "skpslupca",
+  "sks-13-poznan",
+  "sks13poznan",
+  "sokol-bralin",
+  "sokol-chwaliszew",
+  "sokol-drawsko",
+  "sokol-duszniki",
+  "sokol-gebice",
+  "sokol-kaszczor",
+  "sokol-koscierzyn-wielki",
+  "sokol-orkan-chobienice",
+  "sokol-pniewy",
+  "sokol-rakoniewice",
+  "sokol-swiba",
+  "sokolbralin",
+  "sokolchwaliszew",
+  "sokolchwalkowo",
+  "sokoldrawsko",
+  "sokolduszniki",
+  "sokolgebice",
+  "sokolkaszczor",
+  "sokolkoscierzynwielki",
+  "sokolorkanchobienice",
+  "sokolpniewy",
+  "sokolrakoniewice",
+  "sokolswiba",
+  "sompolno",
+  "sparta-brody",
+  "sparta-kluczewo",
+  "sparta-konin",
+  "sparta-oborniki",
+  "sparta-orzechowo",
+  "sparta-szamotuly",
+  "spartabrody",
+  "spartakluczewo",
+  "spartakonin",
+  "spartaoborniki",
+  "spartaorzechowo",
+  "spartaszamotuly",
+  "splawie",
+  "sporting-przemet",
+  "sportingprzemet",
+  "srodawielkopolska",
+  "srodmiescie-wronki",
+  "srodmiesciewronki",
+  "ssg-kamieniec",
+  "ssgkamieniec",
+  "stal-pleszew",
+  "stalpleszew",
+  "starebojanowo",
+  "stareoborzyska",
+  "starylubosz",
+  "straszkovia-straszkow",
+  "straszkoviastraszkow",
+  "strazak-lichen-stary",
+  "strazaklichenstary",
+  "suchary-suchy-las",
+  "sucharysuchylas",
+  "suchylas",
+  "suenos-dorados-kornik",
+  "suenosdoradoskornik",
+  "talenty-poznan",
+  "talentypoznan",
+  "tarchalanka-tarchaly-wielkie",
+  "tarchalankatarchalywielkie",
+  "tarchalywielkie",
+  "tarnovia-tarnowka",
+  "tarnovia-tarnowo-podgorne",
+  "tarnoviatarnowka",
+  "tarnoviatarnowopodgorne",
+  "tarnowopodgorne",
+  "teamjaroslawiec",
+  "tecza-tuchorza",
+  "tecza/osa-osieczna",
+  "tecza/osaosieczna",
+  "teczatuchorza",
+  "teleszyna-przykona",
+  "teleszynaprzykona",
+  "tornado-trzebaw",
+  "tornadotrzebaw",
+  "tps-winogrady-poznan",
+  "tpswinogrady",
+  "tpswinogradypoznan",
+  "trzcinica",
+  "tulisia-tuliszkow",
+  "tulisiatuliszkow",
+  "tur-turek",
+  "turturek",
+  "uampoznan",
+  "uchorowo",
+  "ukssrem",
+  "unia-blizanow",
+  "unia-swarzedz",
+  "unia-ujscie",
+  "uniablizanow",
+  "uniaswarzedz",
+  "uniaujscie",
+  "victoria-laski",
+  "victoria-ostrzeszow",
+  "victoria-wrzesnia",
+  "victorialaski",
+  "victoriaostrzeszow",
+  "victoriaskarszew",
+  "victoriawrzesnia",
+  "warta-miedzychod",
+  "warta-obrzycko",
+  "warta-poznan",
+  "warta-sierakow",
+  "warta-srem",
+  "warta-wartoslaw",
+  "wartamiedzychod",
+  "wartaobrzycko",
+  "wartapoznan",
+  "wartasierakow",
+  "wartasrem",
+  "wartawartoslaw",
+  "wasowo",
+  "welna-skoki",
+  "welnaskoki",
+  "welnianka-kiszkowo",
+  "welniankakiszkowo",
+  "wenus-jedrzejewo",
+  "wenusjedrzejewo",
+  "wiara-lecha-/azs-uam-poznan",
+  "wiara-lecha-poznan",
+  "wiaralecha/azsuampoznan",
+  "wiaralechapoznan",
+  "wicher-mycielin",
+  "wicher-strzyzewo",
+  "wichermycielin",
+  "wicherstrzyzewo",
+  "wilki-wilczyn",
+  "wilkiwilczyn",
+  "winogradypoznan",
+  "zaki-taczanow",
+  "zakitaczanow",
+  "zamekgolancz",
+  "zawisza-dolsk",
+  "zawisza-leka-opatowska",
+  "zawisza-sosnie",
+  "zawiszadolsk",
+  "zawiszalekaopatowska",
+  "zawiszasosnie",
+  "zelgniewo",
+  "zjednoczeni-kaczory",
+  "zjednoczeni-rychwal",
+  "zjednoczeni-trzemeszno",
+  "zjednoczenikaczory",
+  "zjednoczenirychwal",
+  "zjednoczenitrzemeszno",
+  "zks-zelgniewo",
+  "zkszelgniewo",
+  "zloci-zlotkowo",
+  "zlocizlotkowo",
+  "znicz-obra",
+  "zniczobra",
+  "zryw-kierzno",
+  "zrywkierzno"
+ ],
+ "lubuszanin trzcianka": [
+  "1712",
+  "zamekgolancz"
+ ],
+ "piast skic": [
+  "33680",
+  "zamekgolancz"
+ ],
+ "tarzani wrzeszczyna": [
+  "10864",
+  "zamekgolancz"
+ ],
+ "blekitni kuznica czarnkowska": [
+  "11340",
+  "zamekgolancz"
+ ],
+ "victoria mialy": [
+  "19654",
+  "zamekgolancz"
+ ],
+ "plomien polajewo": [
+  "4498",
+  "zamekgolancz"
+ ],
+ "lezenica": [
+  "6578",
+  "zamekgolancz"
+ ],
+ "stella bialosliwie": [
+  "8418",
+  "zamekgolancz"
+ ],
+ "drawa krzyz wielkopolski": [
+  "11937",
+  "zamekgolancz"
+ ],
+ "nielba wagrowiec": [
+  "1684",
+  "zamekgolancz"
+ ],
+ "huragan mlynkowo": [
+  "6579",
+  "zamekgolancz"
+ ],
+ "iskra wyszyny": [
+  "4812",
+  "zamekgolancz"
+ ],
+ "iskra czernice": [
+  "11091",
+  "zamekgolancz"
+ ],
+ "wlokniarz okonek": [
+  "2368",
+  "zamekgolancz"
+ ],
+ "gryf zofiowo": [
+  "6583",
+  "zamekgolancz"
+ ],
+ "lesnik margonin": [
+  "1715",
+  "zamekgolancz"
+ ],
+ "zryw sypniewo": [
+  "10799",
+  "zamekgolancz"
+ ],
+ "blyskawica niezychowo": [
+  "11343",
+  "zamekgolancz"
+ ],
+ "orzel osiek nad notecia": [
+  "24487",
+  "zamekgolancz"
+ ],
+ "jednosc zakrzewo": [
+  "10797",
+  "zamekgolancz"
+ ],
+ "patriot miescisko": [
+  "32014",
+  "zamekgolancz"
+ ],
+ "notec dziembowo": [
+  "11341",
+  "zamekgolancz"
+ ],
+ "polonia jastrowie": [
+  "4500",
+  "zamekgolancz"
+ ],
+ "radwan lubasz": [
+  "251",
+  "zamekgolancz"
+ ],
+ "zamek golancz": [
+  "2362",
+  "zamekgolancz"
+ ],
+ "korona strozewo": [
+  "4494",
+  "zamekgolancz"
+ ],
+ "klos budzyn": [
+  "6580",
+  "zamekgolancz"
+ ],
+ "fortuna wielen": [
+  "2359",
+  "zamekgolancz"
+ ],
+ "sokol szamocin": [
+  "4501",
+  "zamekgolancz"
+ ],
+ "pila": [
+  "28040",
+  "zamekgolancz"
+ ],
+ "orzel gulcz": [
+  "19140",
+  "zamekgolancz"
+ ],
+ "welna skoki": [
+  "4497",
+  "zamekgolancz"
+ ],
+ "sparta zlotow": [
+  "24027",
+  "zamekgolancz"
+ ],
+ "unia wapno": [
+  "573",
+  "zamekgolancz"
+ ],
+ "notec rosko": [
+  "6577",
+  "zamekgolancz"
+ ],
+ "wysoka": [
+  "4504",
+  "zamekgolancz"
+ ],
+ "iskra krajenka": [
+  "4506",
+  "zamekgolancz"
+ ],
+ "iskra szydlowo": [
+  "1710",
+  "zamekgolancz"
+ ],
+ "sokol damaslawek": [
+  "4502",
+  "zamekgolancz"
+ ],
+ "mkp powiat pilski": [
+  "35146",
+  "zamekgolancz"
+ ],
+ "tarnowia tarnowka": [
+  "7768",
+  "zamekgolancz"
+ ],
+ "sokol miescisko": [
+  "11333",
+  "zamekgolancz"
+ ],
+ "wielkopolska komorniki": [
+  "13046",
+  "ukssrem"
+ ],
+ "pogon ksiaz wielkopolski": [
+  "3808",
+  "ukssrem"
+ ],
+ "dab keblowo": [
+  "3246",
+  "ukssrem"
+ ],
+ "tms stella lubon": [
+  "31340",
+  "ukssrem"
+ ],
+ "korona bukowiec": [
+  "10039",
+  "ukssrem"
+ ],
+ "pogon smigiel": [
+  "2210",
+  "ukssrem"
+ ],
+ "orzel granowo": [
+  "4961",
+  "ukssrem"
+ ],
+ "pks racot": [
+  "2641",
+  "ukssrem"
+ ],
+ "spojnia strykowo": [
+  "9014",
+  "ukssrem"
+ ],
+ "helios czempin": [
+  "12002",
+  "ukssrem"
+ ],
+ "patria buk": [
+  "4285",
+  "ukssrem"
+ ],
+ "mosina": [
+  "27969",
+  "ukssrem"
+ ],
+ "srem seniorzy": [
+  "36719",
+  "ukssrem"
+ ],
+ "orkan konarzewo": [
+  "4963",
+  "ukssrem"
+ ],
+ "obra zbaszyn": [
+  "17733",
+  "ukssrem"
+ ],
+ "grom wolsztyn": [
+  "24495",
+  "ukssrem"
+ ],
+ "lechia kostrzyn": [
+  "1711",
+  "lechiakostrzyn"
+ ],
+ "wisla borek wielkopolski": [
+  "5399",
+  "orlajutrosin"
+ ],
+ "grom czacz": [
+  "10148",
+  "orlajutrosin"
+ ],
+ "promien krzywin": [
+  "13517",
+  "orlajutrosin"
+ ],
+ "mts pawlowice": [
+  "10137",
+  "orlajutrosin"
+ ],
+ "term pir splawie": [
+  "33834",
+  "orlajutrosin"
+ ],
+ "korona wilkowice": [
+  "9666",
+  "orlajutrosin"
+ ],
+ "iskra dlugie stare": [
+  "12655",
+  "orlajutrosin"
+ ],
+ "orla jutrosin": [
+  "3759",
+  "orlajutrosin"
+ ],
+ "piast kobylin": [
+  "4801",
+  "orlajutrosin"
+ ],
+ "krobianka krobia": [
+  "32165",
+  "orlajutrosin"
+ ],
+ "zjednoczeni pudliszki": [
+  "5432",
+  "orlajutrosin"
+ ],
+ "grom czeluscin": [
+  "3221",
+  "orlajutrosin"
+ ],
+ "pogon lobzenica": [
+  "4523",
+  "pogonlobzenica"
+ ],
+ "lipa": [
+  "8266",
+  "pogonlobzenica"
+ ],
+ "sokol koscierzyn wielki": [
+  "23013",
+  "pogonlobzenica"
+ ],
+ "notec miasteczko krajenskie": [
+  "26556",
+  "pogonlobzenica"
+ ],
+ "lobzonka wyrzysk": [
+  "9083",
+  "pogonlobzenica"
+ ],
+ "antares zalasewo": [
+  "11698",
+  "antares-zalasewo"
+ ],
+ "mieszko gniezno": [
+  "1708",
+  "antares-zalasewo"
+ ],
+ "czarni czerniejewo": [
+  "5621",
+  "antares-zalasewo"
+ ],
+ "unia swarzedz": [
+  "4130",
+  "antares-zalasewo"
+ ],
+ "gminy brodnica manieczki": [
+  "24290",
+  "antares-zalasewo"
+ ],
+ "warta pyzdry": [
+  "36276",
+  "antares-zalasewo"
+ ],
+ "kosynier sokolowo": [
+  "18689",
+  "antares-zalasewo"
+ ],
+ "piast lubowo": [
+  "2665",
+  "antares-zalasewo"
+ ],
+ "lotnik poznan": [
+  "32600",
+  "antares-zalasewo"
+ ],
+ "kotwica kornik": [
+  "3806",
+  "antares-zalasewo"
+ ],
+ "wks owieczki": [
+  "2662",
+  "antares-zalasewo"
+ ],
+ "orlik miloslaw": [
+  "10088",
+  "antares-zalasewo"
+ ],
+ "las puszczykowo": [
+  "10015",
+  "antares-zalasewo"
+ ],
+ "strazak slupia": [
+  "18546",
+  "plomienopatow"
+ ],
+ "plomien opatow": [
+  "10392",
+  "plomienopatow"
+ ],
+ "doruchow": [
+  "10760",
+  "plomienopatow"
+ ],
+ "czarnylas": [
+  "11178",
+  "plomienopatow"
+ ],
+ "rychtal skoroszow": [
+  "19035",
+  "plomienopatow"
+ ],
+ "wielkopolanin siemianice": [
+  "10393",
+  "plomienopatow"
+ ],
+ "sokol bralin": [
+  "11180",
+  "plomienopatow"
+ ],
+ "grebanin": [
+  "10388",
+  "plomienopatow"
+ ],
+ "jankowy": [
+  "10940",
+  "plomienopatow"
+ ],
+ "sulimirczyk sulmierzyce": [
+  "2773",
+  "plomienopatow"
+ ],
+ "czajkow": [
+  "12951",
+  "plomienopatow"
+ ],
+ "pelikan grabow": [
+  "12953",
+  "plomienopatow"
+ ],
+ "chynowa": [
+  "25600",
+  "plomienopatow"
+ ],
+ "siedlikow": [
+  "10395",
+  "plomienopatow"
+ ],
+ "jarota witaszyce": [
+  "34327",
+  "ckszbiersk"
+ ],
+ "bialy orzel kozmin wielkopolski": [
+  "9262",
+  "ckszbiersk"
+ ],
+ "olimpia brzeziny": [
+  "12033",
+  "ckszbiersk"
+ ],
+ "goluchow": [
+  "29596",
+  "ckszbiersk"
+ ],
+ "cks zbiersk": [
+  "12037",
+  "ckszbiersk"
+ ],
+ "zieloni kozminek": [
+  "2162",
+  "ckszbiersk"
+ ],
+ "zawisza leka opatowska": [
+  "19037",
+  "ckszbiersk"
+ ],
+ "ogniwo lakociny": [
+  "3892",
+  "ckszbiersk"
+ ],
+ "prosna kalisz": [
+  "3890",
+  "ckszbiersk"
+ ],
+ "barycz jankow przygodzki": [
+  "11179",
+  "ckszbiersk"
+ ],
+ "grom golina": [
+  "11218",
+  "ckszbiersk"
+ ],
+ "goleczewo": [
+  "5581",
+  "tpswinogrady"
+ ],
+ "clescevia kleszczewo": [
+  "10016",
+  "tpswinogrady"
+ ],
+ "polonia poznan": [
+  "2771",
+  "tpswinogrady"
+ ],
+ "nks niepruszewo": [
+  "6609",
+  "tpswinogrady"
+ ],
+ "canarinhos skorzewo": [
+  "3989",
+  "tpswinogrady"
+ ],
+ "przemyslaw poznan": [
+  "632",
+  "tpswinogrady"
+ ],
+ "concordia murowana goslina": [
+  "5576",
+  "tpswinogrady"
+ ],
+ "otorowo": [
+  "5116",
+  "tpswinogrady"
+ ],
+ "warta wartoslaw": [
+  "7764",
+  "tpswinogrady"
+ ],
+ "blekitni owinska": [
+  "4282",
+  "tpswinogrady"
+ ],
+ "tarnovia tarnowo podgorne": [
+  "1704",
+  "tpswinogrady"
+ ],
+ "rzemieslnik kwilcz": [
+  "5777",
+  "tpswinogrady"
+ ],
+ "zloci zlotkowo": [
+  "8229",
+  "tpswinogrady"
+ ],
+ "zjednoczeni wrzesnia": [
+  "32164",
+  "tpswinogrady"
+ ],
+ "otps winogrady poznan": [
+  "3987",
+  "tpswinogrady"
+ ],
+ "klos zaniemysl": [
+  "7257",
+  "plomiennekla"
+ ],
+ "polonia sroda wielkopolska": [
+  "1682",
+  "plomiennekla"
+ ],
+ "cielcza": [
+  "3889",
+  "plomiennekla"
+ ],
+ "plomien nekla": [
+  "3104",
+  "plomiennekla"
+ ],
+ "orkan pompa jaroslawiec": [
+  "3128",
+  "plomiennekla"
+ ],
+ "avia kamionki": [
+  "14173",
+  "plomiennekla"
+ ],
+ "lider swarzedz": [
+  "628",
+  "plomiennekla"
+ ],
+ "lechita klecko": [
+  "24257",
+  "plomiennekla"
+ ],
+ "srem": [
+  "30731",
+  "plomiennekla"
+ ],
+ "suchary suchy las": [
+  "630",
+  "plomiennekla"
+ ],
+ "zerkow": [
+  "7226",
+  "plomiennekla"
+ ],
+ "euromebel rydzyniak rydzyna": [
+  "22763",
+  "sokolchwalkowo"
+ ],
+ "piast belecin": [
+  "17668",
+  "sokolchwalkowo"
+ ],
+ "sokol chwalkowo": [
+  "1956",
+  "sokolchwalkowo"
+ ],
+ "sarnowianka sarnowa": [
+  "3212",
+  "sokolchwalkowo"
+ ],
+ "krzemieniewo": [
+  "3216",
+  "sokolchwalkowo"
+ ],
+ "czantoria goscieczyn": [
+  "13524",
+  "sokolchwalkowo"
+ ],
+ "sokol kaszczor": [
+  "5513",
+  "sokolchwalkowo"
+ ],
+ "brenewia wijewo": [
+  "3755",
+  "sokolchwalkowo"
+ ],
+ "apol term pil splawie": [
+  "33832",
+  "sokolchwalkowo"
+ ],
+ "helios bucz": [
+  "4905",
+  "sokolchwalkowo"
+ ],
+ "sokol wroniawy": [
+  "5055",
+  "sokolchwalkowo"
+ ],
+ "karpik kopanica": [
+  "10548",
+  "sokolchwalkowo"
+ ],
+ "kormoran swieciechowa": [
+  "3217",
+  "sokolchwalkowo"
+ ],
+ "sokol orkan chobienice": [
+  "10155",
+  "sokolchwalkowo"
+ ],
+ "rywal ewmar kurza gora": [
+  "10149",
+  "sokolchwalkowo"
+ ],
+ "dab boguszyn": [
+  "10147",
+  "sokolchwalkowo"
+ ],
+ "4p4s rydzyniak rydzyna": [
+  "5434",
+  "sokolchwalkowo"
+ ],
+ "sokol wloszakowice": [
+  "9665",
+  "sokolchwalkowo"
+ ],
+ "tecza osa osieczna": [
+  "2660",
+  "sokolchwalkowo"
+ ],
+ "sparta miejska gorka": [
+  "3757",
+  "sokolchwalkowo"
+ ],
+ "juna trans stare oborzyska": [
+  "5512",
+  "sokolchwalkowo"
+ ],
+ "ruch bojanowo": [
+  "3211",
+  "sokolchwalkowo"
+ ],
+ "awdaniec pakoslaw": [
+  "3188",
+  "sokolchwalkowo"
+ ],
+ "dabroczanka pepowo": [
+  "2129",
+  "sokolchwalkowo"
+ ],
+ "pelikan debno polskie": [
+  "3219",
+  "sokolchwalkowo"
+ ],
+ "oldboje wolsztyn": [
+  "34551",
+  "sokolchwalkowo"
+ ],
+ "gwiazda siedlec": [
+  "13525",
+  "sokolchwalkowo"
+ ],
+ "pks racot turew": [
+  "34549",
+  "sokolchwalkowo"
+ ],
+ "luks stare bojanowo": [
+  "3213",
+  "sokolchwalkowo"
+ ],
+ "orkan chorzemin": [
+  "5057",
+  "sokolchwalkowo"
+ ],
+ "kania gostyn": [
+  "4453",
+  "sokolchwalkowo"
+ ],
+ "rawia walbet rawicz": [
+  "4904",
+  "sokolchwalkowo"
+ ],
+ "piast poniec": [
+  "4452",
+  "sokolchwalkowo"
+ ],
+ "korona piaski": [
+  "3214",
+  "sokolchwalkowo"
+ ],
+ "lew pogorzela": [
+  "3218",
+  "sokolchwalkowo"
+ ],
+ "korona pogon stawiszyn": [
+  "12032",
+  "piastgrodziec"
+ ],
+ "sokoly droszew": [
+  "24533",
+  "piastgrodziec"
+ ],
+ "orzel kaweczyn": [
+  "2792",
+  "piastgrodziec"
+ ],
+ "piast grodziec": [
+  "18943",
+  "piastgrodziec"
+ ],
+ "godziesze": [
+  "11217",
+  "piastgrodziec"
+ ],
+ "prosna chocz kwilen": [
+  "13023",
+  "piastgrodziec"
+ ],
+ "jaskiniowiec rajsko": [
+  "3727",
+  "piastgrodziec"
+ ],
+ "iskra sieroszewice": [
+  "12952",
+  "piastgrodziec"
+ ],
+ "szczyt szczytniki": [
+  "3720",
+  "piastgrodziec"
+ ],
+ "teleszyna przykona": [
+  "2791",
+  "piastgrodziec"
+ ],
+ "wicher dobra": [
+  "3115",
+  "piastgrodziec"
+ ],
+ "grom malanow": [
+  "2785",
+  "piastgrodziec"
+ ],
+ "kasztelania brudzew": [
+  "2788",
+  "basztaprzedecz"
+ ],
+ "gornik klodawa": [
+  "3122",
+  "basztaprzedecz"
+ ],
+ "warta kramsk": [
+  "10261",
+  "basztaprzedecz"
+ ],
+ "czarni brzezno": [
+  "2796",
+  "basztaprzedecz"
+ ],
+ "nalecz babiak": [
+  "2786",
+  "basztaprzedecz"
+ ],
+ "blekitni helenow": [
+  "14055",
+  "basztaprzedecz"
+ ],
+ "baszta przedecz": [
+  "233",
+  "basztaprzedecz"
+ ],
+ "osiek wielki": [
+  "2794",
+  "basztaprzedecz"
+ ],
+ "polonia golina": [
+  "3124",
+  "basztaprzedecz"
+ ],
+ "tulisia tuliszkow": [
+  "3112",
+  "raszkowiankaraszkow"
+ ],
+ "sompolno": [
+  "3121",
+  "raszkowiankaraszkow"
+ ],
+ "wilki wilczyn": [
+  "3123",
+  "raszkowiankaraszkow"
+ ],
+ "orzel mroczen": [
+  "4794",
+  "raszkowiankaraszkow"
+ ],
+ "skp slupca": [
+  "4797",
+  "raszkowiankaraszkow"
+ ],
+ "zjednoczeni rychwal": [
+  "8133",
+  "raszkowiankaraszkow"
+ ],
+ "polonus kazimierz biskupi": [
+  "3119",
+  "raszkowiankaraszkow"
+ ],
+ "astra krotoszyn": [
+  "7133",
+  "raszkowiankaraszkow"
+ ],
+ "zefka kobyla gora": [
+  "9898",
+  "raszkowiankaraszkow"
+ ],
+ "stal pleszew": [
+  "5470",
+  "raszkowiankaraszkow"
+ ],
+ "odolanovia odolanow": [
+  "11307",
+  "raszkowiankaraszkow"
+ ],
+ "piast czekanow": [
+  "3924",
+  "raszkowiankaraszkow"
+ ],
+ "raszkowianka raszkow": [
+  "3887",
+  "raszkowiankaraszkow"
+ ],
+ "tur turek": [
+  "4213",
+  "raszkowiankaraszkow"
+ ],
+ "krajan podrozna": [
+  "14655",
+  "krajanpodrozna"
+ ],
+ "piast glubczyn": [
+  "14656",
+  "krajanpodrozna"
+ ],
+ "piast zalesie": [
+  "7233",
+  "krajanpodrozna"
+ ],
+ "orzel scholastykowo": [
+  "11338",
+  "krajanpodrozna"
+ ],
+ "gorzna": [
+  "35999",
+  "krajanpodrozna"
+ ],
+ "perfecta zlotow": [
+  "36000",
+  "krajanpodrozna"
+ ],
+ "plomien radawnica": [
+  "5768",
+  "krajanpodrozna"
+ ],
+ "unia bartoszkowo": [
+  "14652",
+  "krajanpodrozna"
+ ],
+ "iskra badecz": [
+  "10798",
+  "zelgniewo"
+ ],
+ "orzel osiek": [
+  "9082",
+  "zelgniewo"
+ ],
+ "notec miasteczko": [
+  "10801",
+  "zelgniewo"
+ ],
+ "czarni ferdynandowo": [
+  "19910",
+  "zelgniewo"
+ ],
+ "gts lipka": [
+  "11337",
+  "zelgniewo"
+ ],
+ "korona brzeznica": [
+  "10802",
+  "zelgniewo"
+ ],
+ "korona debno": [
+  "13234",
+  "zelgniewo"
+ ],
+ "zelgniewo": [
+  "11344",
+  "zelgniewo"
+ ],
+ "legion krepsko": [
+  "14653",
+  "zelgniewo"
+ ],
+ "stella lubon": [
+  "33861",
+  "lzs-wronczyn"
+ ],
+ "orly plewiska": [
+  "7789",
+  "lzs-wronczyn"
+ ],
+ "korona zakrzewo": [
+  "11685",
+  "lzs-wronczyn"
+ ],
+ "zjednoczony parafialny amicus morka": [
+  "29768",
+  "lzs-wronczyn"
+ ],
+ "tornado trzebaw": [
+  "37928",
+  "lzs-wronczyn"
+ ],
+ "lipno steszew": [
+  "37927",
+  "lzs-wronczyn"
+ ],
+ "af orly komorniki": [
+  "12161",
+  "lzs-wronczyn"
+ ],
+ "gluchowo": [
+  "2659",
+  "lzs-wronczyn"
+ ],
+ "poznan fc": [
+  "37929",
+  "lzs-wronczyn"
+ ],
+ "wronczyn": [
+  "10038",
+  "lzs-wronczyn"
+ ],
+ "ap grom plewiska": [
+  "37930",
+  "lzs-wronczyn"
+ ],
+ "sokol rakoniewice": [
+  "2189",
+  "rywal-klon-mochy"
+ ],
+ "gminy kamieniec": [
+  "17689",
+  "rywal-klon-mochy"
+ ],
+ "wicher strzyzewo": [
+  "10043",
+  "rywal-klon-mochy"
+ ],
+ "ogrol sielinko": [
+  "17782",
+  "rywal-klon-mochy"
+ ],
+ "znicz obra": [
+  "3245",
+  "rywal-klon-mochy"
+ ],
+ "rywal klon mochy": [
+  "10551",
+  "rywal-klon-mochy"
+ ],
+ "orzel rostarzewo": [
+  "10036",
+  "rywal-klon-mochy"
+ ],
+ "pieczarka wielichowo": [
+  "9987",
+  "piast-jablonna"
+ ],
+ "czantoria goscieszyn": [
+  "25068",
+  "piast-jablonna"
+ ],
+ "orzel belecin": [
+  "38696",
+  "piast-jablonna"
+ ],
+ "piast jablonna": [
+  "17781",
+  "piast-jablonna"
+ ],
+ "sparta sklejka orzechowo": [
+  "10447",
+  "pelikanniechanowo"
+ ],
+ "hetman orchowo": [
+  "3111",
+  "pelikanniechanowo"
+ ],
+ "blekitni psary polskie": [
+  "6082",
+  "pelikanniechanowo"
+ ],
+ "pelikan niechanowo": [
+  "5393",
+  "pelikanniechanowo"
+ ],
+ "vitcovia witkowo": [
+  "16278",
+  "pelikanniechanowo"
+ ],
+ "warta rumin": [
+  "3456",
+  "pelikanniechanowo"
+ ],
+ "orly zagorow": [
+  "35116",
+  "pelikanniechanowo"
+ ],
+ "rzgow": [
+  "9649",
+  "pelikanniechanowo"
+ ],
+ "orion skulsk": [
+  "4231",
+  "pelikanniechanowo"
+ ],
+ "slesin": [
+  "38622",
+  "pelikanniechanowo"
+ ],
+ "sparta barlogi": [
+  "2789",
+  "sparta-konin"
+ ],
+ "mostki": [
+  "19194",
+  "sparta-konin"
+ ],
+ "sparta konin": [
+  "3118",
+  "sparta-konin"
+ ],
+ "znicz wladyslawow": [
+  "6134",
+  "sparta-konin"
+ ],
+ "osiek luczywno": [
+  "24269",
+  "sparta-konin"
+ ],
+ "lmks czarni brzezno": [
+  "31052",
+  "sparta-konin"
+ ],
+ "warta krzymow": [
+  "2444",
+  "sparta-konin"
+ ],
+ "victoria wrzesnia": [
+  "4792",
+  "sparta-konin"
+ ],
+ "orly huta lukomska": [
+  "3451",
+  "sparta-konin"
+ ],
+ "zagorow": [
+  "3113",
+  "sparta-konin"
+ ],
+ "ap ostrzeszow": [
+  "11139",
+  "orzelwysockowielkie"
+ ],
+ "trzcinica": [
+  "19036",
+  "orzelwysockowielkie"
+ ],
+ "luzyczanka": [
+  "17789",
+  "orzelwysockowielkie"
+ ],
+ "orzel wysocko wielkie": [
+  "14686",
+  "orzelwysockowielkie"
+ ],
+ "victoria ostrzeszow": [
+  "4798",
+  "orzelwysockowielkie"
+ ]
+}

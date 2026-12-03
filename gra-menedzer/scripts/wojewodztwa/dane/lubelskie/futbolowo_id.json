@@ -1,0 +1,987 @@
+{
+ "_strony": [
+  "agros-suchawa",
+  "agrossuchawa",
+  "agrotexmilanow",
+  "albatros-swidnik",
+  "albatrosswidnik",
+  "aleksandria-aleksandrow",
+  "aleksandriaaleksandrow",
+  "alwa-brody-male",
+  "alwabrodymale",
+  "armaty-stoczek-lukowski",
+  "armatystoczeklukowski",
+  "astra-lesniowice",
+  "astralesniowice",
+  "avia-swidnik",
+  "aviaswidnik",
+  "az-bud-komarowka-podlaska",
+  "azbudkomarowkapodlaska",
+  "bad-boys-zastawie",
+  "badboyszastawie",
+  "bezek",
+  "bialapodlaska",
+  "bizon-jeleniec",
+  "bizonjeleniec",
+  "bks-bodaczow",
+  "bksbodaczow",
+  "blekit-cycow",
+  "blekitcycow",
+  "bor-dabie",
+  "bordabie",
+  "boyszastawie",
+  "brodymale",
+  "bystrzyca-borki",
+  "bystrzycaborki",
+  "cisowianka-drzewce",
+  "cisowiankadrzewce",
+  "cosmos-jozefow",
+  "cosmosjozefow",
+  "dab-debowa-kloda",
+  "dabdebowakloda",
+  "debowakloda",
+  "delta-nielisz",
+  "deltanielisz",
+  "dobryn",
+  "drelow",
+  "dwernicki-stoczek-lukowski",
+  "dwernickistoczeklukowski",
+  "ekorozanka",
+  "gap-niedrzwica-duza",
+  "gapniedrzwicaduza",
+  "gks-goscieradow",
+  "gks-niedzwiada",
+  "gks-plawanice/kamien",
+  "gks-tarnawatka",
+  "gksgoscieradow",
+  "gksniedzwiada",
+  "gksplawanice/kamien",
+  "gkstarnawatka",
+  "glks-potok-wielki",
+  "glks-rokitno",
+  "glkspolichna",
+  "glkspotokwielki",
+  "glksrokitno",
+  "gminazamosc",
+  "goscieradow",
+  "graf-chodywance",
+  "grafchodywance",
+  "granica-lubycza-krolewska",
+  "granica-terespol",
+  "granicalubyczakrolewska",
+  "granicaterespol",
+  "grezovia-grezowka",
+  "grezoviagrezowka",
+  "grom-kakolewnica",
+  "grom-rozaniec",
+  "gromkakolewnica",
+  "gromrozaniec",
+  "gryf-gmina-zamosc",
+  "gryfgminazamosc",
+  "gsks-leokadiow",
+  "gsksleokadiow",
+  "hetman-golab",
+  "hetmangolab",
+  "huragan-miedzyrzec-podlaski",
+  "huraganmiedzyrzecpodlaski",
+  "hutnik-dubeczno",
+  "hutnik-ruda-huta",
+  "hutnikdubeczno",
+  "hutnikrudahuta",
+  "igros-krasnobrod",
+  "igroskrasnobrod",
+  "iskra-krzemien",
+  "iskrakrzemien",
+  "janowia-janow-podlaski",
+  "janowiajanowpodlaski",
+  "janowianka-janow-lubelski",
+  "janowiankajanowlubelski",
+  "janowlubelski",
+  "janowpodlaski",
+  "komarowkapodlaska",
+  "krysztalwerbkowice",
+  "krzczonovia-krzczonow",
+  "krzczonoviakrzczonow",
+  "ks-bezek",
+  "ks-drelow",
+  "ks-roztocze-szczebrzeszyn",
+  "ksagrotexmilanow",
+  "ksbezek",
+  "ksdobryn",
+  "ksdrelow",
+  "ksgorapulawska",
+  "ksgoscieradow",
+  "ksniedzwiada",
+  "ksplawanice/kamien",
+  "ksrokitno",
+  "ksroztoczeszczebrzeszyn",
+  "kssiedliska",
+  "ksstroza",
+  "kstarnawatka",
+  "lada-bilgoraj",
+  "ladabilgoraj",
+  "lesovia-trzebieszow",
+  "lesoviatrzebieszow",
+  "lewart-lubartow",
+  "lewartlubartow",
+  "lkpturka",
+  "lks-agrotex-milanow",
+  "lks-stroza",
+  "lksagrotexmilanow",
+  "lksstroza",
+  "lublinianka-lublin",
+  "lubliniankalublin",
+  "lubyczakrolewska",
+  "lutniapiszczac",
+  "lzs-dobryn",
+  "lzsdobryn",
+  "machnownowy",
+  "majdanstary",
+  "metalowiec-goraj",
+  "metalowiecgoraj",
+  "miedzyrzecpodlaski",
+  "mks-siedliska",
+  "mkssiedliska",
+  "niedrzwicaduza",
+  "niedzwiada",
+  "niwa-lomazy",
+  "niwalomazy",
+  "olender-sol",
+  "olendersol",
+  "olesniaolesniki",
+  "olimpia-jablon",
+  "olimpia-miaczyn",
+  "olimpiajablon",
+  "olimpiamiaczyn",
+  "olimpiaokrzeja",
+  "orion-dereznia",
+  "orion-jacnia",
+  "oriondereznia",
+  "orionjacnia",
+  "orkan-belzec",
+  "orkan-wojcieszkow",
+  "orkanbelzec",
+  "orkanwojcieszkow",
+  "orleta-golaszyn",
+  "orleta-radzyn-podlaski",
+  "orletagolaszyn",
+  "orletaradzynpodlaski",
+  "orzel-czemierniki",
+  "orzel-urzedow",
+  "orzelczemierniki",
+  "orzelurzedow",
+  "ostoja-skierbieszow",
+  "ostojaskierbieszow",
+  "perelki-pulawy",
+  "perelkipulawy",
+  "perla-borzechow",
+  "perla-deszkowice",
+  "perla-slawatycze",
+  "perlaborzechow",
+  "perladeszkowice",
+  "perlaslawatycze",
+  "perlatelatyn",
+  "piast-babice",
+  "piastbabice",
+  "piotrawinlaziska",
+  "plawanice/kamien",
+  "plomien-spartan-nieledew",
+  "plomien-trzydnik-duzy",
+  "plomienspartannieledew",
+  "plomientrzydnikduzy",
+  "podlasie-biala-podlaska",
+  "podlasiebialapodlaska",
+  "pogon-laszczowka",
+  "pogonlaszczowka",
+  "polesiekock",
+  "potok-sitno",
+  "potoksitno",
+  "potokwielki",
+  "powislak-konskowola",
+  "powislakkonskowola",
+  "radzynpodlaski",
+  "rejowiecfabryczny",
+  "relax-ksiezpol",
+  "relaxksiezpol",
+  "rokitno",
+  "rozanieckaluchow",
+  "roztoczeszczebrzeszyn",
+  "ruch-machnow-nowy",
+  "ruch-popkowice",
+  "ruchmachnownowy",
+  "ruchpopkowice",
+  "rudahuta",
+  "sawena-sawin",
+  "sawenasawin",
+  "serokomla-janowiec",
+  "serokomlajanowiec",
+  "siedliska",
+  "siennicarozana",
+  "sokol-zwierzyniec",
+  "sokolzwierzyniec",
+  "sparta-rejowiec-fabryczny",
+  "sparta-wozuczyn",
+  "spartannieledew",
+  "spartarejowiecfabryczny",
+  "spartawozuczyn",
+  "spoldzielca-siedliszcze",
+  "spoldzielcasiedliszcze",
+  "stacja-naleczow",
+  "stacjanaleczow",
+  "start-gozd",
+  "start-krasnystaw",
+  "start-pawlow",
+  "startgozd",
+  "startkrasnystaw",
+  "startpawlow",
+  "stoczeklukowski",
+  "stroza",
+  "swidniczankaswidnik",
+  "sygnal-chodel",
+  "sygnalchodel",
+  "szumy-susiec",
+  "szumysusiec",
+  "szyszla-tarnoszyn",
+  "szyszlatarnoszyn",
+  "tanew-majdan-stary",
+  "tanewmajdanstary",
+  "tarnawatka",
+  "tarpan-korchow",
+  "tarpankorchow",
+  "tatran-krasniczyn",
+  "tatrankrasniczyn",
+  "tecza-krasnik",
+  "teczakrasnik",
+  "trzydnikduzy",
+  "tur-turze-rogi",
+  "turturzerogi",
+  "turzerogi",
+  "twierdza-kobylany",
+  "twierdzakobylany",
+  "tytan-wisznice",
+  "tytanwisznice",
+  "unia-belzyce",
+  "unia-bialopole",
+  "unia-hrubieszow",
+  "unia-wilkolaz",
+  "uniabelzyce",
+  "uniabialopole",
+  "uniahrubieszow",
+  "uniawilkolaz",
+  "victoria-parczew",
+  "victoria-rybczewice",
+  "victoria-zmudz",
+  "victoriaparczew",
+  "victoriarybczewice",
+  "victoriazmudz",
+  "vir-dorohucza",
+  "virdorohucza",
+  "vojslawia-wojslawice",
+  "vojslawiawojslawice",
+  "wenus-oszczepalin",
+  "wenusoszczepalin",
+  "wilki-wilkow",
+  "wilkiwilkow",
+  "wisla-annopol",
+  "wislaannopol",
+  "wlokniarz-frampol",
+  "wlokniarzframpol",
+  "wodniak-piotrawin-laziska",
+  "wodniakpiotrawinlaziska",
+  "wodnik-siemien",
+  "wodniksiemien",
+  "wola-rozaniecka-luchow",
+  "wolarozanieckaluchow",
+  "woldom-wolka-domaszewska",
+  "woldomwolkadomaszewska",
+  "wolkadomaszewska",
+  "wrzos-szyszkow",
+  "wrzosszyszkow",
+  "znicz-siennica-rozana",
+  "zniczsiennicarozana"
+ ],
+ "lublinianka lublin": [
+  "1859",
+  "swidniczankaswidnik"
+ ],
+ "avia swidnik": [
+  "1347",
+  "swidniczankaswidnik"
+ ],
+ "lada bilgoraj": [
+  "1865",
+  "swidniczankaswidnik"
+ ],
+ "orleta spomlek radzyn podlaski": [
+  "4967",
+  "swidniczankaswidnik"
+ ],
+ "granit bychawa": [
+  "2063",
+  "swidniczankaswidnik"
+ ],
+ "tomasovia tomaszow lubelski": [
+  "1345",
+  "swidniczankaswidnik"
+ ],
+ "lewart lubartow": [
+  "5259",
+  "swidniczankaswidnik"
+ ],
+ "victoria lukowa": [
+  "3103",
+  "swidniczankaswidnik"
+ ],
+ "powislak konskowola": [
+  "1967",
+  "swidniczankaswidnik"
+ ],
+ "tur milejow": [
+  "481",
+  "swidniczankaswidnik"
+ ],
+ "bug hanna": [
+  "10308",
+  "swidniczankaswidnik"
+ ],
+ "ruch ryki": [
+  "1864",
+  "swidniczankaswidnik"
+ ],
+ "orleta lukow": [
+  "1349",
+  "swidniczankaswidnik"
+ ],
+ "janowianka janow lubelski": [
+  "1868",
+  "swidniczankaswidnik"
+ ],
+ "swidniczanka swidnik": [
+  "458",
+  "swidniczankaswidnik"
+ ],
+ "gornik leczna": [
+  "54",
+  "swidniczankaswidnik"
+ ],
+ "lutnia piszczac": [
+  "1871",
+  "lutniapiszczac"
+ ],
+ "milanow": [
+  "7858",
+  "lutniapiszczac"
+ ],
+ "az bud komarowka podlaska": [
+  "27800",
+  "lutniapiszczac"
+ ],
+ "victoria parczew": [
+  "4920",
+  "lutniapiszczac"
+ ],
+ "unia zabikow": [
+  "4918",
+  "lutniapiszczac"
+ ],
+ "orzel czemierniki": [
+  "7859",
+  "lutniapiszczac"
+ ],
+ "podlasie biala podlaska": [
+  "1970",
+  "lutniapiszczac"
+ ],
+ "red sielczyk": [
+  "9672",
+  "lutniapiszczac"
+ ],
+ "lazy": [
+  "4919",
+  "lutniapiszczac"
+ ],
+ "grom kakolewnica": [
+  "4922",
+  "lutniapiszczac"
+ ],
+ "absolwent domaszewnica": [
+  "7857",
+  "lutniapiszczac"
+ ],
+ "sokol adamow": [
+  "4908",
+  "lutniapiszczac"
+ ],
+ "unia krzywda": [
+  "1873",
+  "lutniapiszczac"
+ ],
+ "kujawiak stanin": [
+  "7795",
+  "lutniapiszczac"
+ ],
+ "eko rozanka": [
+  "7244",
+  "ekorozanka"
+ ],
+ "granica dorohusk": [
+  "339",
+  "ekorozanka"
+ ],
+ "ogniwo wierzbica": [
+  "342",
+  "ekorozanka"
+ ],
+ "frassati fajslawice": [
+  "345",
+  "ekorozanka"
+ ],
+ "ruch izbica": [
+  "349",
+  "ekorozanka"
+ ],
+ "chelmianka chelm": [
+  "202",
+  "ekorozanka"
+ ],
+ "vitrum wola uhruska": [
+  "1540",
+  "ekorozanka"
+ ],
+ "brat cukrownik siennica nadolna": [
+  "346",
+  "ekorozanka"
+ ],
+ "wlodawianka wlodawa": [
+  "351",
+  "ekorozanka"
+ ],
+ "hetman zolkiewka": [
+  "1860",
+  "ekorozanka"
+ ],
+ "orzel srebrzyszcze": [
+  "9408",
+  "ekorozanka"
+ ],
+ "klos gmina chelm": [
+  "35830",
+  "ekorozanka"
+ ],
+ "unia rejowiec": [
+  "343",
+  "ekorozanka"
+ ],
+ "lopiennik": [
+  "35583",
+  "ekorozanka"
+ ],
+ "cisowianka drzewce": [
+  "6054",
+  "polesiekock"
+ ],
+ "pom iskra piotrowice": [
+  "1971",
+  "polesiekock"
+ ],
+ "opolanin opole lubelskie": [
+  "1866",
+  "polesiekock"
+ ],
+ "polesie kock": [
+  "2060",
+  "polesiekock"
+ ],
+ "hetman golab": [
+  "2304",
+  "polesiekock"
+ ],
+ "sygnal lublin": [
+  "12684",
+  "polesiekock"
+ ],
+ "stal poniatowa": [
+  "1874",
+  "polesiekock"
+ ],
+ "wiara leczna": [
+  "35859",
+  "polesiekock"
+ ],
+ "orion niedrzwica": [
+  "1870",
+  "polesiekock"
+ ],
+ "cisy naleczow": [
+  "2301",
+  "polesiekock"
+ ],
+ "kamionka": [
+  "9720",
+  "polesiekock"
+ ],
+ "piaskovia piaski": [
+  "2299",
+  "polesiekock"
+ ],
+ "trawena trawniki": [
+  "6014",
+  "polesiekock"
+ ],
+ "amator leopoldow rososz": [
+  "7856",
+  "polesiekock"
+ ],
+ "gryf gmina zamosc": [
+  "9646",
+  "krysztalwerbkowice"
+ ],
+ "olimpiakos tarnogrod": [
+  "3934",
+  "krysztalwerbkowice"
+ ],
+ "bks bodaczow": [
+  "33591",
+  "krysztalwerbkowice"
+ ],
+ "huragan hrubieszow": [
+  "36419",
+  "krysztalwerbkowice"
+ ],
+ "pogon laszczowka": [
+  "24437",
+  "krysztalwerbkowice"
+ ],
+ "huczwa tyszowce": [
+  "3097",
+  "krysztalwerbkowice"
+ ],
+ "mgks igros krasnobrod": [
+  "3090",
+  "krysztalwerbkowice"
+ ],
+ "graf chodywance": [
+  "14811",
+  "krysztalwerbkowice"
+ ],
+ "krysztal werbkowice": [
+  "3096",
+  "krysztalwerbkowice"
+ ],
+ "andoria mircze": [
+  "7033",
+  "krysztalwerbkowice"
+ ],
+ "omega stary zamosc": [
+  "6113",
+  "krysztalwerbkowice"
+ ],
+ "korona laszczow": [
+  "5586",
+  "krysztalwerbkowice"
+ ],
+ "tanew majdan stary": [
+  "3927",
+  "krysztalwerbkowice"
+ ],
+ "sokol zwierzyniec": [
+  "3099",
+  "krysztalwerbkowice"
+ ],
+ "sparta labunie": [
+  "2991",
+  "krysztalwerbkowice"
+ ],
+ "blekitni obsza": [
+  "6111",
+  "krysztalwerbkowice"
+ ],
+ "gabaryty deblin": [
+  "443",
+  "olimpiaokrzeja"
+ ],
+ "olimpia okrzeja": [
+  "7426",
+  "olimpiaokrzeja"
+ ],
+ "polesie serokomla": [
+  "7779",
+  "olimpiaokrzeja"
+ ],
+ "ar tig huta dabrowa": [
+  "29705",
+  "olimpiaokrzeja"
+ ],
+ "orleta nowodwor": [
+  "20475",
+  "olimpiaokrzeja"
+ ],
+ "dwernicki stoczek lukowski": [
+  "4917",
+  "olimpiaokrzeja"
+ ],
+ "roztocze batorz": [
+  "6012",
+  "glkspolichna"
+ ],
+ "czarni puszno godowskie": [
+  "11420",
+  "glkspolichna"
+ ],
+ "pogon trzebiesza": [
+  "11416",
+  "glkspolichna"
+ ],
+ "dzierzkowice": [
+  "6909",
+  "glkspolichna"
+ ],
+ "tecza krasnik": [
+  "298",
+  "glkspolichna"
+ ],
+ "perla rudnik": [
+  "2165",
+  "glkspolichna"
+ ],
+ "dabrowiak dabrowa wronowska": [
+  "11418",
+  "glkspolichna"
+ ],
+ "roztoczanie chrzanow": [
+  "241",
+  "glkspolichna"
+ ],
+ "poraj kraczewice": [
+  "11419",
+  "glkspolichna"
+ ],
+ "sprint wierzchowiska": [
+  "621",
+  "glkspolichna"
+ ],
+ "polichna": [
+  "8825",
+  "glkspolichna"
+ ],
+ "ruch popkowice zadworze": [
+  "8819",
+  "ksgorapulawska"
+ ],
+ "bks bogucin": [
+  "6049",
+  "ksgorapulawska"
+ ],
+ "legion tomaszowice": [
+  "5076",
+  "ksgorapulawska"
+ ],
+ "wisla pulawy": [
+  "1278",
+  "ksgorapulawska"
+ ],
+ "tarasola cisy naleczow": [
+  "37871",
+  "ksgorapulawska"
+ ],
+ "zyrzyniak zyrzyn": [
+  "4670",
+  "ksgorapulawska"
+ ],
+ "gora pulawska": [
+  "4899",
+  "ksgorapulawska"
+ ],
+ "wodniak piotrawin laziska": [
+  "3911",
+  "ksgorapulawska"
+ ],
+ "tajfun ostrow lubelski": [
+  "480",
+  "ksgorapulawska"
+ ],
+ "sokol konopnica": [
+  "2307",
+  "ksgorapulawska"
+ ],
+ "wodnik uscimow": [
+  "482",
+  "ksgorapulawska"
+ ],
+ "unia wilkolaz": [
+  "2303",
+  "ksgorapulawska"
+ ],
+ "czarni deblin": [
+  "1965",
+  "ksgorapulawska"
+ ],
+ "zawisza garbow": [
+  "1146",
+  "ksgorapulawska"
+ ],
+ "nasutow": [
+  "1144",
+  "ksgorapulawska"
+ ],
+ "michow": [
+  "1143",
+  "ksgorapulawska"
+ ],
+ "huragan siostrzytow": [
+  "475",
+  "ksgorapulawska"
+ ],
+ "poniatowa wies": [
+  "10421",
+  "ksgorapulawska"
+ ],
+ "stroza": [
+  "8820",
+  "ksgorapulawska"
+ ],
+ "perla borzechow": [
+  "299",
+  "ksgorapulawska"
+ ],
+ "zakrzowek": [
+  "38579",
+  "ksgorapulawska"
+ ],
+ "garbarnia kurow": [
+  "5362",
+  "ksgorapulawska"
+ ],
+ "widok sp 51 lublin": [
+  "1279",
+  "ksgorapulawska"
+ ],
+ "gap niedzwica duza": [
+  "38578",
+  "ksgorapulawska"
+ ],
+ "glusk": [
+  "5258",
+  "ksgorapulawska"
+ ],
+ "pilkarscy sedziowie lublin": [
+  "38577",
+  "ksgorapulawska"
+ ],
+ "sparta spiczyn": [
+  "37873",
+  "ksgorapulawska"
+ ],
+ "tjmmnw lublin": [
+  "37872",
+  "ksgorapulawska"
+ ],
+ "laskowia baranow": [
+  "27599",
+  "ksgorapulawska"
+ ],
+ "orly kazimierz": [
+  "7436",
+  "ksgorapulawska"
+ ],
+ "perla melgiew": [
+  "19541",
+  "ksgorapulawska"
+ ],
+ "piotrcovia piotrkow": [
+  "9715",
+  "ksgorapulawska"
+ ],
+ "serniki": [
+  "19230",
+  "ksgorapulawska"
+ ],
+ "wierzchowiska": [
+  "5261",
+  "ksgorapulawska"
+ ],
+ "wisla jozefow": [
+  "10609",
+  "ksgorapulawska"
+ ],
+ "kadet lisow": [
+  "446",
+  "ksgorapulawska"
+ ],
+ "wawel wawolnica": [
+  "10420",
+  "ksgorapulawska"
+ ],
+ "mazowsze stezyca": [
+  "6053",
+  "ksgorapulawska"
+ ],
+ "ciecierzyn": [
+  "476",
+  "ksgorapulawska"
+ ],
+ "avenir jablonna": [
+  "9714",
+  "ksgorapulawska"
+ ],
+ "ludwiniak ludwin": [
+  "1141",
+  "ksgorapulawska"
+ ],
+ "bobry karczmiska": [
+  "3912",
+  "ksgorapulawska"
+ ],
+ "uniszowice": [
+  "453",
+  "ksgorapulawska"
+ ],
+ "sygnal chodel": [
+  "8823",
+  "ksgorapulawska"
+ ],
+ "lublinianka": [
+  "6447",
+  "ksgorapulawska"
+ ],
+ "wisla annopol": [
+  "2062",
+  "potokwielki"
+ ],
+ "stok zakrzowek": [
+  "8821",
+  "potokwielki"
+ ],
+ "kowalin": [
+  "8818",
+  "potokwielki"
+ ],
+ "stal krasnik": [
+  "24479",
+  "potokwielki"
+ ],
+ "iskra krzemien": [
+  "2300",
+  "potokwielki"
+ ],
+ "potok wielki": [
+  "20459",
+  "potokwielki"
+ ],
+ "elzbieta": [
+  "11417",
+  "potokwielki"
+ ],
+ "goscieradow": [
+  "30146",
+  "potokwielki"
+ ],
+ "plomien trzydnik duzy": [
+  "8816",
+  "potokwielki"
+ ],
+ "olafy": [
+  "8892",
+  "albatros-swidnik"
+ ],
+ "kompania lysego": [
+  "29503",
+  "albatros-swidnik"
+ ],
+ "mlode wilki": [
+  "29504",
+  "albatros-swidnik"
+ ],
+ "promil lechowek": [
+  "26291",
+  "albatros-swidnik"
+ ],
+ "dobre chlopaki": [
+  "2695",
+  "albatros-swidnik"
+ ],
+ "team futsal": [
+  "29507",
+  "albatros-swidnik"
+ ],
+ "albatros swidnik": [
+  "13363",
+  "albatros-swidnik"
+ ],
+ "zlota woda": [
+  "29495",
+  "albatros-swidnik"
+ ],
+ "yakuza": [
+  "29496",
+  "albatros-swidnik"
+ ],
+ "volturi piotrow": [
+  "26294",
+  "albatros-swidnik"
+ ],
+ "promnik": [
+  "29497",
+  "albatros-swidnik"
+ ],
+ "scendo team": [
+  "29498",
+  "albatros-swidnik"
+ ],
+ "dejta wygrac": [
+  "29502",
+  "albatros-swidnik"
+ ],
+ "artysta kombinator": [
+  "29501",
+  "albatros-swidnik"
+ ],
+ "ck med kielce": [
+  "29499",
+  "albatros-swidnik"
+ ],
+ "milano": [
+  "29500",
+  "albatros-swidnik"
+ ],
+ "biskupice": [
+  "6013",
+  "lkpturka"
+ ],
+ "blekit cycow": [
+  "1140",
+  "lkpturka"
+ ],
+ "victoria rybczewice": [
+  "6009",
+  "lkpturka"
+ ],
+ "niedzwiada": [
+  "1145",
+  "lkpturka"
+ ],
+ "lkp turka": [
+  "455",
+  "lkpturka"
+ ],
+ "ggfggdf": [
+  "474",
+  "olesniaolesniki"
+ ],
+ "olesnia olesniki": [
+  "477",
+  "olesniaolesniki"
+ ],
+ "krzczonovia krzczonow": [
+  "2166",
+  "olesniaolesniki"
+ ],
+ "rohland tuszow": [
+  "9716",
+  "olesniaolesniki"
+ ],
+ "perla rokitno": [
+  "478",
+  "olesniaolesniki"
+ ]
+}

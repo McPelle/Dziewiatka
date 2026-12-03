@@ -6,7 +6,8 @@ import json, os, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(TU), "wojewodztwa"))
 import regio  # noqa: E402
-from wspolne import log  # noqa: E402
+from wspolne import log, pobierz  # noqa: E402
+import re  # noqa: E402
 
 WOJ = {  # klucz (jak konfig/ generatora) → katalog regiowyniki
     "malopolskie": "Malopolskie", "pomorskie": "Pomorskie", "zachodniopomorskie": "Zachodniopomorskie",
@@ -31,6 +32,14 @@ def main():
         if os.path.exists(cel):
             log(woj, "już pobrane"); continue
         cache = os.path.join(sys.argv[1], "cache", woj); os.makedirs(cache, exist_ok=True)
+        # katalogi z nazwą sponsora (np. „Superscore_IV_Liga” w W-M) — regio.KATEGORIE ich nie zna: dopisujemy wg wzorca
+        t = pobierz(f"{regio.BAZA}/kalendarz/Pilka_Nozna/{regio.SEZON}/{WOJ[woj]}/", cache) or ""
+        for kat in set(re.findall(rf'/kalendarz/Pilka_Nozna/{re.escape(regio.SEZON)}/{re.escape(WOJ[woj])}/([^/"]+)/', t)):
+            if kat in regio.KATEGORIE:
+                continue
+            for wz, sz in ((r"(^|_)(IV|4)_Liga", "IV"), (r"(^|_)(V|5)_Liga", "V"), (r"okregow", "OKR"), (r"Klasa_A$", "A"), (r"Klasa_B$", "B"), (r"Klasa_C$", "C")):
+                if re.search(wz, kat, re.I):
+                    regio.KATEGORIE[kat] = sz; log(f"  {woj}: katalog {kat} → {sz}"); break
         ind = [r for r in regio.indeks(WOJ[woj], cache) if r["kat"] != "PP"]
         ligi = []
         for r in ind:

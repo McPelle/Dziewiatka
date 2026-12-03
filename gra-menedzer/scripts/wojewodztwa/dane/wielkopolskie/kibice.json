@@ -1,0 +1,171 @@
+{
+ "grupy": {
+  "Polonia Środa Wielkopolska": {
+   "kosy": [
+    "Elana Toruń",
+    "KKS 1925 Kalisz"
+   ]
+  },
+  "Górnik Konin": {
+   "kosy": [
+    "KKS 1925 Kalisz",
+    "Stilon Gorzów Wielkopolski",
+    "Victoria Koronowo"
+   ]
+  },
+  "Astra Krotoszyn": {
+   "kosy": [
+    "KKS 1925 Kalisz"
+   ]
+  },
+  "Victoria Września": {
+   "kosy": [
+    "KKS 1925 Kalisz"
+   ]
+  },
+  "Nielba Wągrowiec": {
+   "zgody": [
+    "Noteć Czarnków"
+   ]
+  },
+  "Polonia Chodzież": {
+   "zgody": [
+    "Noteć Czarnków"
+   ]
+  },
+  "Jarota Jarocin": {
+   "kosy": [
+    "Noteć Czarnków"
+   ]
+  },
+  "KKS Kalisz": {
+   "kosy": [
+    "Unia Janikowo"
+   ]
+  },
+  "Polonia Leszno": {
+   "kosy": [
+    "Noteć Inowrocław"
+   ]
+  }
+ },
+ "relacje": [
+  {
+   "a": "Elana Toruń",
+   "b": "Polonia Środa Wielkopolska",
+   "typ": "kosa",
+   "nazwa": "Kosa Elana Toruń – Polonia Środa Wielkopolska"
+  },
+  {
+   "a": "KKS 1925 Kalisz",
+   "b": "Polonia Środa Wielkopolska",
+   "typ": "kosa",
+   "nazwa": "Kosa KKS 1925 Kalisz – Polonia Środa Wielkopolska"
+  },
+  {
+   "a": "KKS 1925 Kalisz",
+   "b": "Górnik Konin",
+   "typ": "kosa",
+   "nazwa": "Kosa KKS 1925 Kalisz – Górnik Konin"
+  },
+  {
+   "a": "Stilon Gorzów Wielkopolski",
+   "b": "Górnik Konin",
+   "typ": "kosa",
+   "nazwa": "Kosa Stilon Gorzów Wielkopolski – Górnik Konin"
+  },
+  {
+   "a": "Victoria Koronowo",
+   "b": "Górnik Konin",
+   "typ": "kosa",
+   "nazwa": "Kosa Victoria Koronowo – Górnik Konin"
+  },
+  {
+   "a": "KKS 1925 Kalisz",
+   "b": "Astra Krotoszyn",
+   "typ": "kosa",
+   "nazwa": "Kosa KKS 1925 Kalisz – Astra Krotoszyn"
+  },
+  {
+   "a": "KKS 1925 Kalisz",
+   "b": "Victoria Września",
+   "typ": "kosa",
+   "nazwa": "Kosa KKS 1925 Kalisz – Victoria Września"
+  },
+  {
+   "a": "Noteć Czarnków",
+   "b": "Nielba Wągrowiec",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Noteć Czarnków – Nielba Wągrowiec"
+  },
+  {
+   "a": "Noteć Czarnków",
+   "b": "Polonia Chodzież",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Noteć Czarnków – Polonia Chodzież"
+  },
+  {
+   "a": "Noteć Czarnków",
+   "b": "Jarota Jarocin",
+   "typ": "kosa",
+   "nazwa": "Kosa Noteć Czarnków – Jarota Jarocin"
+  },
+  {
+   "a": "Unia Janikowo",
+   "b": "KKS Kalisz",
+   "typ": "kosa",
+   "nazwa": "Kosa Unia Janikowo – KKS Kalisz"
+  },
+  {
+   "a": "Noteć Inowrocław",
+   "b": "Polonia Leszno",
+   "typ": "kosa",
+   "nazwa": "Kosa Noteć Inowrocław – Polonia Leszno"
+  }
+ ],
+ "derby": [],
+ "afiliacje": {},
+ "zrodla": [
+  "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
+  "derby: pl.wikipedia — LKS Jankowy",
+  "derby: pl.wikipedia — KKS Kalisz",
+  "derby: pl.wikipedia — Grom Wolsztyn",
+  "derby: pl.wikipedia — Mieszko Gniezno",
+  "derby: pl.wikipedia — Olimpia Koło",
+  "derby: pl.wikipedia — Tur Turek",
+  "derby: pl.wikipedia — Huragan Pobiedziska",
+  "derby: pl.wikipedia — Polonia Poznań",
+  "derby: pl.wikipedia — Kotwica Kórnik",
+  "derby: pl.wikipedia — Victoria Ostrzeszów",
+  "derby: pl.wikipedia — Sparta Oborniki",
+  "derby: pl.wikipedia — Stella Luboń",
+  "derby: pl.wikipedia — Górnik Konin",
+  "derby: pl.wikipedia — Unia Swarzędz",
+  "derby: pl.wikipedia — Warta Śrem",
+  "derby: pl.wikipedia — Polonia Kępno",
+  "derby: pl.wikipedia — Calisia Kalisz",
+  "derby: pl.wikipedia — Promień Opalenica",
+  "derby: pl.wikipedia — Victoria Września",
+  "derby: pl.wikipedia — Astra Krotoszyn",
+  "derby: pl.wikipedia — Warta Poznań (piłka nożna)",
+  "derby: pl.wikipedia — Sparta Szamotuły",
+  "derby: pl.wikipedia — Sokół Pniewy",
+  "derby: pl.wikipedia — Jarota Jarocin",
+  "derby: pl.wikipedia — Fortuna Wieleń",
+  "derby: pl.wikipedia — Polonia Środa Wielkopolska",
+  "derby: pl.wikipedia — Prosna Kalisz",
+  "derby: pl.wikipedia — Nielba Wągrowiec (piłka nożna)",
+  "derby: pl.wikipedia — Pogoń Nowe Skalmierzyce",
+  "derby: pl.wikipedia — Polonia Jastrowie",
+  "derby: pl.wikipedia — SKP Słupca",
+  "derby: pl.wikipedia — TPS Winogrady",
+  "derby: pl.wikipedia — Górnik Kłodawa",
+  "derby: pl.wikipedia — Kania Gostyń",
+  "derby: pl.wikipedia — Patria Buk",
+  "derby: pl.wikipedia — CKS Zbiersk",
+  "derby: pl.wikipedia — Rawia Rawicz",
+  "derby: pl.wikipedia — Przemysław Poznań",
+  "derby: pl.wikipedia — Obra Kościan",
+  "derby: pl.wikipedia — Polonia Chodzież"
+ ]
+}

@@ -689,7 +689,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/5_Liga/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Kompleks boisk sportowych Zaborowo",
+  "idMeczowe": "0",
+  "stadionId": "2466",
+  "miejscowoscStadionu": "Leszno",
+  "ulica": "Górowska 49",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304165/Pilka_Nozna/Wielkopolskie/5_Liga/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3800": {
   "id": "3800",
@@ -745,7 +751,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/5_Liga/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski w Osiecznej",
+  "idMeczowe": "0",
+  "stadionId": "3466",
+  "miejscowoscStadionu": "Osieczna",
+  "ulica": "Gostyńska 25",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300515/Pilka_Nozna/Wielkopolskie/5_Liga/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3648": {
   "id": "3648",
@@ -1269,7 +1281,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion Dąb Kębłowo",
+  "idMeczowe": "0",
+  "stadionId": "3319",
+  "miejscowoscStadionu": "Kębłowo",
+  "ulica": "Rauera",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303841/Pilka_Nozna/Wielkopolskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3575": {
   "id": "3575",
@@ -1289,7 +1307,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Zespół boisk Golęcin",
+  "idMeczowe": "0",
+  "stadionId": "1643",
+  "miejscowoscStadionu": "Poznań",
+  "ulica": "Warmińska 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301716/Pilka_Nozna/Wielkopolskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3676": {
   "id": "3676",
@@ -1609,7 +1633,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Las Kuczków",
+  "idMeczowe": "0",
+  "stadionId": "1396",
+  "miejscowoscStadionu": "Kuczków",
+  "ulica": "Osiedlowa 5",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303981/Pilka_Nozna/Wielkopolskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3802": {
   "id": "3802",
@@ -1665,7 +1695,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie",
+  "idMeczowe": "0",
+  "stadionId": "3405",
+  "miejscowoscStadionu": "Rogaszyce",
+  "ulica": "68",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300088/Pilka_Nozna/Wielkopolskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6981": {
   "id": "6981",
@@ -1697,7 +1733,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Stadion LZS Masovia Kraszewice",
+  "idMeczowe": "0",
+  "stadionId": "5326",
+  "miejscowoscStadionu": "Kraszewice",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304347/Pilka_Nozna/Wielkopolskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3797": {
   "id": "3797",
@@ -1765,7 +1807,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Stadion MOSiR",
+  "idMeczowe": "0",
+  "stadionId": "258",
+  "miejscowoscStadionu": "Konin",
+  "ulica": "Dmowskiego 4",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298594/Pilka_Nozna/Wielkopolskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3788": {
   "id": "3788",
@@ -1809,7 +1857,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Błękitni",
+  "idMeczowe": "0",
+  "stadionId": "3073",
+  "miejscowoscStadionu": "Psary Polskie",
+  "ulica": "147",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303240/Pilka_Nozna/Wielkopolskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3785": {
   "id": "3785",
@@ -1901,7 +1955,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko LZS Skic",
+  "idMeczowe": "0",
+  "stadionId": "3418",
+  "miejscowoscStadionu": "Złotów",
+  "ulica": "Skic",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301547/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3626": {
   "id": "3626",
@@ -2053,7 +2113,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko Iskra Czernice",
+  "idMeczowe": "0",
+  "stadionId": "3417",
+  "miejscowoscStadionu": "Zakrzewo",
+  "ulica": "Czernice",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303351/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9170": {
   "id": "9170",
@@ -2097,7 +2163,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion Nałęcz Ostroróg",
+  "idMeczowe": "0",
+  "stadionId": "3437",
+  "miejscowoscStadionu": "Ostroróg",
+  "ulica": "Pniewska 58",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302048/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8078": {
   "id": "8078",
@@ -2117,7 +2189,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion KS Golnica",
+  "idMeczowe": "0",
+  "stadionId": "3434",
+  "miejscowoscStadionu": "Ryczywół",
+  "ulica": "Szkolna 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301786/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3687": {
   "id": "3687",
@@ -2161,7 +2239,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_II/"
   ],
-  "stadion": null
+  "stadion": "Boisko Gryfu Zofiowo",
+  "idMeczowe": "0",
+  "stadionId": "3497",
+  "miejscowoscStadionu": "Zofiowo",
+  "ulica": "53",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301374/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9166": {
   "id": "9166",
@@ -2169,7 +2253,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski im. Bernarda Nowaka w Rogoźnie",
+  "idMeczowe": "0",
+  "stadionId": "5500",
+  "miejscowoscStadionu": "Rogoźno",
+  "ulica": "Wielka Poznańska 128",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301938/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3729": {
   "id": "3729",
@@ -2225,7 +2315,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion Patria Buk",
+  "idMeczowe": "0",
+  "stadionId": "3317",
+  "miejscowoscStadionu": "Buk",
+  "ulica": "Sportowa 14",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304361/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3692": {
   "id": "3692",
@@ -2233,7 +2329,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Centrum Sportowe Rokietnica",
+  "idMeczowe": "0",
+  "stadionId": "3439",
+  "miejscowoscStadionu": "Rokietnica",
+  "ulica": "Szamotulska",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300814/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3579": {
   "id": "3579",
@@ -2253,7 +2355,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion GOSiR",
+  "idMeczowe": "0",
+  "stadionId": "2886",
+  "miejscowoscStadionu": "Szreniawa",
+  "ulica": "Poznańska 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304175/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8769": {
   "id": "8769",
@@ -2261,7 +2369,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sady",
+  "idMeczowe": "0",
+  "stadionId": "3438",
+  "miejscowoscStadionu": "Sady",
+  "ulica": "Poprzeczna 3",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303606/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3862": {
   "id": "3862",
@@ -2293,7 +2407,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe w Podrzewiu",
+  "idMeczowe": "0",
+  "stadionId": "3511",
+  "miejscowoscStadionu": "Podrzewie",
+  "ulica": "Sportowa",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303943/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9676": {
   "id": "9676",
@@ -2301,7 +2421,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion Skrzynki",
+  "idMeczowe": "0",
+  "stadionId": "5485",
+  "miejscowoscStadionu": "Skrzynki",
+  "ulica": "Wodna 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284126/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6834": {
   "id": "6834",
@@ -2309,7 +2435,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe",
+  "idMeczowe": "0",
+  "stadionId": "3502",
+  "miejscowoscStadionu": "Baborówko",
+  "ulica": "Szkolna 10",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304064/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3709": {
   "id": "3709",
@@ -2473,7 +2605,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "8766",
+  "stadionId": "269",
+  "miejscowoscStadionu": "Swarzędz",
+  "ulica": "Świętego Marcina 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/276741/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7716": {
   "id": "7716",
@@ -2541,7 +2679,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Stadion LZS Huragan Michorzewo",
+  "idMeczowe": "0",
+  "stadionId": "3455",
+  "miejscowoscStadionu": "Michorzewo",
+  "ulica": "Szkolna 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298645/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3745": {
   "id": "3745",
@@ -2573,7 +2717,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski we Lwówku",
+  "idMeczowe": "0",
+  "stadionId": "3440",
+  "miejscowoscStadionu": "Lwówek",
+  "ulica": "Parkowa 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303213/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3680": {
   "id": "3680",
@@ -2725,7 +2875,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe Czernina",
+  "idMeczowe": "0",
+  "stadionId": "5404",
+  "miejscowoscStadionu": "Czernina",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300810/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3652": {
   "id": "3652",
@@ -2757,7 +2913,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Stadion KS Spławie",
+  "idMeczowe": "0",
+  "stadionId": "3467",
+  "miejscowoscStadionu": "Spławie",
+  "ulica": "38",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304162/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3747": {
   "id": "3747",
@@ -2789,7 +2951,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko Rywal Kurza Góra",
+  "idMeczowe": "0",
+  "stadionId": "3464",
+  "miejscowoscStadionu": "Kurza Góra",
+  "ulica": "Leśna 29A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299923/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3761": {
   "id": "3761",
@@ -2809,7 +2977,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe Długie Stare",
+  "idMeczowe": "0",
+  "stadionId": "3462",
+  "miejscowoscStadionu": "Długie Stare",
+  "ulica": "Krótka 8",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303819/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8773": {
   "id": "8773",
@@ -2817,7 +2991,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sporting Przemęt",
+  "idMeczowe": "0",
+  "stadionId": "3536",
+  "miejscowoscStadionu": "Przemęt",
+  "ulica": "Jagiellońska 8",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303194/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9015": {
   "id": "9015",
@@ -2873,7 +3053,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Boisko GKS Piast Grodziec",
+  "idMeczowe": "0",
+  "stadionId": "3470",
+  "miejscowoscStadionu": "Grodziec",
+  "ulica": "",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301039/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8478": {
   "id": "8478",
@@ -2905,7 +3091,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Boisko Baszty Przedecz",
+  "idMeczowe": "0",
+  "stadionId": "3475",
+  "miejscowoscStadionu": "Przedecz",
+  "ulica": "Zamkowa 5",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300691/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3661": {
   "id": "3661",
@@ -2925,7 +3117,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Boisko GKS Osiek Wielki",
+  "idMeczowe": "0",
+  "stadionId": "3550",
+  "miejscowoscStadionu": "Osiek Wielki",
+  "ulica": "Osiedle Leśne 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304116/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3774": {
   "id": "3774",
@@ -2945,7 +3143,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Gminny Stadion w Babiaku",
+  "idMeczowe": "0",
+  "stadionId": "3554",
+  "miejscowoscStadionu": "Babiak",
+  "ulica": "Poznańska 22",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304278/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3773": {
   "id": "3773",
@@ -3073,7 +3277,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VIII/"
   ],
-  "stadion": null
+  "stadion": "Czarni Wierzbno",
+  "idMeczowe": "0",
+  "stadionId": "1857",
+  "miejscowoscStadionu": "Wierzbno",
+  "ulica": "Strażacka 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298992/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "367": {
   "id": "367",
@@ -3093,7 +3303,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VIII/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Dąbroczanka",
+  "idMeczowe": "0",
+  "stadionId": "666",
+  "miejscowoscStadionu": "Pępowo",
+  "ulica": "Sportowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301164/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3810": {
   "id": "3810",
@@ -3125,7 +3341,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_VIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie",
+  "idMeczowe": "0",
+  "stadionId": "2293",
+  "miejscowoscStadionu": "Chruszczyny",
+  "ulica": "46",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300882/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3795": {
   "id": "3795",
@@ -3133,7 +3355,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe Świba",
+  "idMeczowe": "0",
+  "stadionId": "3572",
+  "miejscowoscStadionu": "Świba",
+  "ulica": "54",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301934/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7711": {
   "id": "7711",
@@ -3141,7 +3369,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko Piłkarskie Dąb Dębnica",
+  "idMeczowe": "0",
+  "stadionId": "3482",
+  "miejscowoscStadionu": "Dębnica",
+  "ulica": "Ostrowska 9",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304057/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1476": {
   "id": "1476",
@@ -3173,7 +3407,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe w Tarchałach Wielkich",
+  "idMeczowe": "0",
+  "stadionId": "3480",
+  "miejscowoscStadionu": "Tarchały Wielkie",
+  "ulica": "Leśna",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301178/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1473": {
   "id": "1473",
@@ -3193,7 +3433,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko w Mikorzynie",
+  "idMeczowe": "0",
+  "stadionId": "3565",
+  "miejscowoscStadionu": "Mikorzyn",
+  "ulica": "65",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301802/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3801": {
   "id": "3801",
@@ -3201,7 +3447,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy w Czajkowie",
+  "idMeczowe": "0",
+  "stadionId": "3486",
+  "miejscowoscStadionu": "Czajków",
+  "ulica": "56",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299319/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3808": {
   "id": "3808",
@@ -3269,7 +3521,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_A/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie KS Bonikowia Boników",
+  "idMeczowe": "0",
+  "stadionId": "4852",
+  "miejscowoscStadionu": "Boników",
+  "ulica": "Odolanowska 35",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301008/Pilka_Nozna/Wielkopolskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3718": {
   "id": "3718",
@@ -3289,7 +3547,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko Legion Krępsko",
+  "idMeczowe": "0",
+  "stadionId": "3489",
+  "miejscowoscStadionu": "Krępsko",
+  "ulica": "69",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301657/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3877": {
   "id": "3877",
@@ -3297,7 +3561,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko - Głubczyn",
+  "idMeczowe": "0",
+  "stadionId": "5271",
+  "miejscowoscStadionu": "Głubczyn",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300912/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8450": {
   "id": "8450",
@@ -3305,7 +3575,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "3025",
+  "miejscowoscStadionu": "Krajenka",
+  "ulica": "Parkowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303286/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3886": {
   "id": "3886",
@@ -3313,7 +3589,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko GTS Lipka",
+  "idMeczowe": "0",
+  "stadionId": "3492",
+  "miejscowoscStadionu": "Lipka",
+  "ulica": "Szkolna",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301381/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9510": {
   "id": "9510",
@@ -3321,7 +3603,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe",
+  "idMeczowe": "0",
+  "stadionId": "3494",
+  "miejscowoscStadionu": "Skórka",
+  "ulica": "Klonowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301334/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9505": {
   "id": "9505",
@@ -3329,7 +3617,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy LZS Górzna",
+  "idMeczowe": "0",
+  "stadionId": "5270",
+  "miejscowoscStadionu": "Górzna",
+  "ulica": "7",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302297/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3885": {
   "id": "3885",
@@ -3349,7 +3643,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko Krajna Sławianowo",
+  "idMeczowe": "0",
+  "stadionId": "3490",
+  "miejscowoscStadionu": "Sławianowo",
+  "ulica": "1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301865/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3884": {
   "id": "3884",
@@ -3357,7 +3657,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie KS Krajan Podróżna",
+  "idMeczowe": "0",
+  "stadionId": "5269",
+  "miejscowoscStadionu": "Podróżna",
+  "ulica": "Sportowa bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304382/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9162": {
   "id": "9162",
@@ -3377,7 +3683,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "2885",
+  "miejscowoscStadionu": "Jastrowie",
+  "ulica": "Wojska Polskiego 90",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304141/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9506": {
   "id": "9506",
@@ -3385,7 +3697,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "LZS \"ORZEŁ\" Stawnica",
+  "idMeczowe": "0",
+  "stadionId": "5364",
+  "miejscowoscStadionu": "Stawnica",
+  "ulica": "26",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304272/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9504": {
   "id": "9504",
@@ -3393,7 +3711,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko w Zalesiu",
+  "idMeczowe": "0",
+  "stadionId": "5402",
+  "miejscowoscStadionu": "Zalesie",
+  "ulica": "1a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304290/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3875": {
   "id": "3875",
@@ -3413,7 +3737,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy w Gościejewie",
+  "idMeczowe": "0",
+  "stadionId": "5327",
+  "miejscowoscStadionu": "Gościejewo",
+  "ulica": "80B",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300506/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3732": {
   "id": "3732",
@@ -3469,7 +3799,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_II/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe w Gębicach",
+  "idMeczowe": "0",
+  "stadionId": "3501",
+  "miejscowoscStadionu": "Gębice",
+  "ulica": "Szkolna 13",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297522/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9509": {
   "id": "9509",
@@ -3477,7 +3813,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion Olimpijski",
+  "idMeczowe": "0",
+  "stadionId": "3419",
+  "miejscowoscStadionu": "Osiek nad Notecią",
+  "ulica": "Sportowa 3A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300435/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3881": {
   "id": "3881",
@@ -3545,7 +3887,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko w Piotrowie",
+  "idMeczowe": "0",
+  "stadionId": "3507",
+  "miejscowoscStadionu": "Piotrowo",
+  "ulica": "64",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303791/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9245": {
   "id": "9245",
@@ -3553,7 +3901,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "boisko AS Wronki",
+  "idMeczowe": "0",
+  "stadionId": "5529",
+  "miejscowoscStadionu": "Wróblewo",
+  "ulica": "33a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302584/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3604": {
   "id": "3604",
@@ -3573,7 +3927,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Borek Arena",
+  "idMeczowe": "0",
+  "stadionId": "3508",
+  "miejscowoscStadionu": "Wronki",
+  "ulica": "Prasłowiańska",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301998/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6828": {
   "id": "6828",
@@ -3581,7 +3941,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko KS \"VICTORIA\" Miały",
+  "idMeczowe": "0",
+  "stadionId": "3499",
+  "miejscowoscStadionu": "Miały",
+  "ulica": "Osiedle Letnie",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303224/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9008": {
   "id": "9008",
@@ -3589,7 +3955,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion Piłkarski",
+  "idMeczowe": "0",
+  "stadionId": "597",
+  "miejscowoscStadionu": "Wronki",
+  "ulica": "Leśna 15a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300588/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7381": {
   "id": "7381",
@@ -3597,7 +3969,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe Chrzypsko Wielkie",
+  "idMeczowe": "0",
+  "stadionId": "3504",
+  "miejscowoscStadionu": "Chrzypsko Wielkie",
+  "ulica": "Sportowa 3A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304344/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6829": {
   "id": "6829",
@@ -3605,7 +3983,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko Orzeł Gulcz",
+  "idMeczowe": "0",
+  "stadionId": "5325",
+  "miejscowoscStadionu": "Gulcz",
+  "ulica": "Czarnkowska 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301715/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7379": {
   "id": "7379",
@@ -3625,7 +4009,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe Gromu Binino",
+  "idMeczowe": "0",
+  "stadionId": "3503",
+  "miejscowoscStadionu": "Binino",
+  "ulica": "115",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299164/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3737": {
   "id": "3737",
@@ -3633,7 +4023,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko Akademii Piłkarskiej Drawsko",
+  "idMeczowe": "0",
+  "stadionId": "3496",
+  "miejscowoscStadionu": "Drawsko",
+  "ulica": "Szkolna 13",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301947/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3869": {
   "id": "3869",
@@ -3677,7 +4073,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion SAM Jastrzębsko Stare",
+  "idMeczowe": "0",
+  "stadionId": "3457",
+  "miejscowoscStadionu": "Jastrzębsko Stare",
+  "ulica": "Sportowa",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300265/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3832": {
   "id": "3832",
@@ -3697,7 +4099,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "2608",
+  "miejscowoscStadionu": "Zbąszyń",
+  "ulica": "Senatorska -",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300531/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3683": {
   "id": "3683",
@@ -3705,7 +4113,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy w Bolewicach",
+  "idMeczowe": "0",
+  "stadionId": "3505",
+  "miejscowoscStadionu": "Bolewice",
+  "ulica": "Sportowa 1A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301130/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3689": {
   "id": "3689",
@@ -3713,7 +4127,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe Bytyń",
+  "idMeczowe": "0",
+  "stadionId": "4632",
+  "miejscowoscStadionu": "Bytyń",
+  "ulica": "Jeziorna 35",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300917/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3824": {
   "id": "3824",
@@ -3745,7 +4165,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie Sparty Brody",
+  "idMeczowe": "0",
+  "stadionId": "3512",
+  "miejscowoscStadionu": "Brody",
+  "ulica": "",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304346/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3837": {
   "id": "3837",
@@ -3765,7 +4191,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1104",
+  "miejscowoscStadionu": "Pniewy",
+  "ulica": "Konińska 9",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303531/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3829": {
   "id": "3829",
@@ -3773,7 +4205,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Boisko LZS Wąsowo",
+  "idMeczowe": "0",
+  "stadionId": "3452",
+  "miejscowoscStadionu": "Wąsowo",
+  "ulica": "Kościelna",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303491/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3678": {
   "id": "3678",
@@ -3793,7 +4231,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion pilkarski Zębowo",
+  "idMeczowe": "0",
+  "stadionId": "4221",
+  "miejscowoscStadionu": "Zębowo",
+  "ulica": "Parkowa",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301552/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9967": {
   "id": "9967",
@@ -3801,7 +4245,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Zespół boisk Golęcin",
+  "idMeczowe": "0",
+  "stadionId": "1643",
+  "miejscowoscStadionu": "Poznań",
+  "ulica": "Warmińska 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284102/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9514": {
   "id": "9514",
@@ -3809,7 +4259,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Stadion Rożnovii Rożnowo",
+  "idMeczowe": "0",
+  "stadionId": "3118",
+  "miejscowoscStadionu": "Różnowo",
+  "ulica": "Dworcowa 42",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297988/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9168": {
   "id": "9168",
@@ -3817,7 +4273,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Zespół boisk Golęcin",
+  "idMeczowe": "0",
+  "stadionId": "1643",
+  "miejscowoscStadionu": "Poznań",
+  "ulica": "Warmińska 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301618/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3690": {
   "id": "3690",
@@ -3837,7 +4299,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Zespół boisk Golęcin",
+  "idMeczowe": "0",
+  "stadionId": "1643",
+  "miejscowoscStadionu": "Poznań",
+  "ulica": "Warmińska 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301768/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9583": {
   "id": "9583",
@@ -3845,7 +4313,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Vemat Arena",
+  "idMeczowe": "0",
+  "stadionId": "4223",
+  "miejscowoscStadionu": "Poznań",
+  "ulica": "Wandy Modlibowskiej",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301964/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8414": {
   "id": "8414",
@@ -3853,7 +4327,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie Korona Zakrzewo",
+  "idMeczowe": "0",
+  "stadionId": "3420",
+  "miejscowoscStadionu": "Zakrzewo",
+  "ulica": "Długa 68",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296948/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9581": {
   "id": "9581",
@@ -3861,7 +4341,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Centrum Sportowe Rokietnica",
+  "idMeczowe": "0",
+  "stadionId": "3439",
+  "miejscowoscStadionu": "Rokietnica",
+  "ulica": "Szamotulska",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297083/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9010": {
   "id": "9010",
@@ -3869,7 +4355,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sparta Kluczewo",
+  "idMeczowe": "0",
+  "stadionId": "3510",
+  "miejscowoscStadionu": "Kluczewo",
+  "ulica": "6",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296707/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7488": {
   "id": "7488",
@@ -3877,7 +4369,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Stadion TPS Winogrady",
+  "idMeczowe": "0",
+  "stadionId": "1197",
+  "miejscowoscStadionu": "Poznań",
+  "ulica": "oś. Wichrowe Wzgórze 106",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296711/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9580": {
   "id": "9580",
@@ -3885,7 +4383,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie Gąsawy",
+  "idMeczowe": "0",
+  "stadionId": "5273",
+  "miejscowoscStadionu": "Gąsawy",
+  "ulica": "Gąsawska 60",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301590/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9966": {
   "id": "9966",
@@ -3893,7 +4397,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe",
+  "idMeczowe": "0",
+  "stadionId": "3502",
+  "miejscowoscStadionu": "Baborówko",
+  "ulica": "Szkolna 10",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301090/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3703": {
   "id": "3703",
@@ -3901,7 +4411,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko Brzeźno, Maratończyk Brzeźno",
+  "idMeczowe": "0",
+  "stadionId": "3523",
+  "miejscowoscStadionu": "Brzeźno",
+  "ulica": "Długa",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303292/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3706": {
   "id": "3706",
@@ -3909,7 +4425,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Kompleks sportowy",
+  "idMeczowe": "3706",
+  "stadionId": "2595",
+  "miejscowoscStadionu": "Owińska",
+  "ulica": "Poprzeczna 13A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279860/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6832": {
   "id": "6832",
@@ -3917,7 +4439,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe KS Uchorowo",
+  "idMeczowe": "0",
+  "stadionId": "3513",
+  "miejscowoscStadionu": "Uchorowo",
+  "ulica": "25",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303621/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9522": {
   "id": "9522",
@@ -3925,7 +4453,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Kompleks sportowo-rekreacyjny w Czerwonaku",
+  "idMeczowe": "0",
+  "stadionId": "4057",
+  "miejscowoscStadionu": "Czerwonak",
+  "ulica": "Leśna 42",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301677/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7972": {
   "id": "7972",
@@ -3993,7 +4527,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VI/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy UAM",
+  "idMeczowe": "0",
+  "stadionId": "5403",
+  "miejscowoscStadionu": "Poznań",
+  "ulica": "Zagajnikowa 9",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284112/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3868": {
   "id": "3868",
@@ -4061,7 +4601,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Boisko SP Szczodrzykowo",
+  "idMeczowe": "0",
+  "stadionId": "2898",
+  "miejscowoscStadionu": "Szczodrzykowo",
+  "ulica": "Ogrodowa 21",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279865/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9970": {
   "id": "9970",
@@ -4069,7 +4615,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Stadion MOSiR",
+  "idMeczowe": "0",
+  "stadionId": "2887",
+  "miejscowoscStadionu": "Puszczykowo",
+  "ulica": "Kościelna -",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296268/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3825": {
   "id": "3825",
@@ -4101,7 +4653,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Stadion GOSiR",
+  "idMeczowe": "0",
+  "stadionId": "2886",
+  "miejscowoscStadionu": "Szreniawa",
+  "ulica": "Poznańska 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279868/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9127": {
   "id": "9127",
@@ -4109,7 +4667,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Boisko Tornado Trzebaw",
+  "idMeczowe": "0",
+  "stadionId": "3519",
+  "miejscowoscStadionu": "Trzebaw",
+  "ulica": "Mosińska 1A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297703/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8087": {
   "id": "8087",
@@ -4129,7 +4693,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "2366",
+  "miejscowoscStadionu": "Stęszew",
+  "ulica": "Trzebawska 15",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296905/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3843": {
   "id": "3843",
@@ -4149,7 +4719,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Stadion MOSiR",
+  "idMeczowe": "0",
+  "stadionId": "2887",
+  "miejscowoscStadionu": "Puszczykowo",
+  "ulica": "Kościelna -",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301935/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3670": {
   "id": "3670",
@@ -4157,7 +4733,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VII/"
   ],
-  "stadion": null
+  "stadion": "Boisko LZS Wronczyn",
+  "idMeczowe": "0",
+  "stadionId": "3518",
+  "miejscowoscStadionu": "Wronczyn",
+  "ulica": "Główna 58",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301943/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3750": {
   "id": "3750",
@@ -4225,7 +4807,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VIII/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Znicz Obra",
+  "idMeczowe": "0",
+  "stadionId": "3325",
+  "miejscowoscStadionu": "Obra",
+  "ulica": "Wolsztyńska 13A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279874/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3748": {
   "id": "3748",
@@ -4233,7 +4821,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VIII/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sokół Wroniawy",
+  "idMeczowe": "0",
+  "stadionId": "3532",
+  "miejscowoscStadionu": "Wroniawy",
+  "ulica": "Źródlana",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297806/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3681": {
   "id": "3681",
@@ -4241,7 +4835,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe Wielichowo",
+  "idMeczowe": "0",
+  "stadionId": "3535",
+  "miejscowoscStadionu": "Wielichowo",
+  "ulica": "Parkowa 4",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297308/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9130": {
   "id": "9130",
@@ -4249,7 +4849,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_VIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe Orła Belęcin",
+  "idMeczowe": "0",
+  "stadionId": "3530",
+  "miejscowoscStadionu": "Belęcin",
+  "ulica": "76",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301717/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7474": {
   "id": "7474",
@@ -4317,7 +4923,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe w Dalewie",
+  "idMeczowe": "0",
+  "stadionId": "3515",
+  "miejscowoscStadionu": "Dalewo",
+  "ulica": "41",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303683/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3762": {
   "id": "3762",
@@ -4349,7 +4961,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie Czempiń",
+  "idMeczowe": "0",
+  "stadionId": "5625",
+  "miejscowoscStadionu": "Czempiń",
+  "ulica": "Wspólna 11, 64-02",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304135/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7172": {
   "id": "7172",
@@ -4381,7 +4999,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Stadion Wiejski Garzyn",
+  "idMeczowe": "0",
+  "stadionId": "3468",
+  "miejscowoscStadionu": "Garzyn",
+  "ulica": "Leszczyńska 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303154/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8103": {
   "id": "8103",
@@ -4401,7 +5025,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe Stary Lubosz",
+  "idMeczowe": "0",
+  "stadionId": "5274",
+  "miejscowoscStadionu": "Stary Lubosz",
+  "ulica": "Kościańska 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301979/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9973": {
   "id": "9973",
@@ -4409,7 +5039,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski w Osiecznej",
+  "idMeczowe": "0",
+  "stadionId": "3466",
+  "miejscowoscStadionu": "Osieczna",
+  "ulica": "Gostyńska 25",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/276909/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9335": {
   "id": "9335",
@@ -4417,7 +5053,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko Wonieść",
+  "idMeczowe": "0",
+  "stadionId": "5329",
+  "miejscowoscStadionu": "Wonieść",
+  "ulica": "13",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301554/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3641": {
   "id": "3641",
@@ -4461,7 +5103,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_X/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy Szkaradowo",
+  "idMeczowe": "0",
+  "stadionId": "5365",
+  "miejscowoscStadionu": "Szkaradowo",
+  "ulica": "1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300697/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9976": {
   "id": "9976",
@@ -4469,7 +5117,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_X/"
   ],
-  "stadion": null
+  "stadion": "Boisko w Dębnie Polskim",
+  "idMeczowe": "0",
+  "stadionId": "5268",
+  "miejscowoscStadionu": "Dębno Polskie",
+  "ulica": "Pelikana 4",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279887/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9975": {
   "id": "9975",
@@ -4477,7 +5131,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_X/"
   ],
-  "stadion": null
+  "stadion": "Stadion OSiR",
+  "idMeczowe": "0",
+  "stadionId": "752",
+  "miejscowoscStadionu": "Gostyń",
+  "ulica": "Sportowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/276927/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3809": {
   "id": "3809",
@@ -4497,7 +5157,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_X/"
   ],
-  "stadion": null
+  "stadion": "Stadion OSiR",
+  "idMeczowe": "0",
+  "stadionId": "631",
+  "miejscowoscStadionu": "Krotoszyn",
+  "ulica": "Sportowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296947/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3760": {
   "id": "3760",
@@ -4565,7 +5231,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XI/"
   ],
-  "stadion": null
+  "stadion": "Boisko LGKS Hetman",
+  "idMeczowe": "0",
+  "stadionId": "3091",
+  "miejscowoscStadionu": "Orchowo",
+  "ulica": "Szkolna 6",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300756/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3611": {
   "id": "3611",
@@ -4585,7 +5257,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XI/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Błękitni",
+  "idMeczowe": "0",
+  "stadionId": "3073",
+  "miejscowoscStadionu": "Psary Polskie",
+  "ulica": "147",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297082/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3608": {
   "id": "3608",
@@ -4605,7 +5283,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XI/"
   ],
-  "stadion": null
+  "stadion": "Stadion Warty Rumin",
+  "idMeczowe": "0",
+  "stadionId": "3557",
+  "miejscowoscStadionu": "Rumin",
+  "ulica": "11A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296116/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9978": {
   "id": "9978",
@@ -4613,7 +5297,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XI/"
   ],
-  "stadion": null
+  "stadion": "ZKS Orły Zagórów",
+  "idMeczowe": "0",
+  "stadionId": "1404",
+  "miejscowoscStadionu": "Zagórów",
+  "ulica": "Łąkowa 25",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297231/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6802": {
   "id": "6802",
@@ -4633,7 +5323,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XI/"
   ],
-  "stadion": null
+  "stadion": "Stadion Mniszki Orion Skulsk",
+  "idMeczowe": "0",
+  "stadionId": "3551",
+  "miejscowoscStadionu": "Mniszki",
+  "ulica": "Jodłowa 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279894/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9977": {
   "id": "9977",
@@ -4641,7 +5337,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XI/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "460",
+  "miejscowoscStadionu": "Ślesin",
+  "ulica": "Napoleona 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279892/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3665": {
   "id": "3665",
@@ -4661,7 +5363,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1114",
+  "miejscowoscStadionu": "Dąbie n/Nerem",
+  "ulica": "Asnyka 16",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297055/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3669": {
   "id": "3669",
@@ -4693,7 +5401,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/"
   ],
-  "stadion": null
+  "stadion": "Stadion Tura Turek",
+  "idMeczowe": "0",
+  "stadionId": "268",
+  "miejscowoscStadionu": "Turek",
+  "ulica": "Sportowa 3",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301199/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6818": {
   "id": "6818",
@@ -4713,7 +5427,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe w Wierzbinku",
+  "idMeczowe": "0",
+  "stadionId": "4762",
+  "miejscowoscStadionu": "Wierzbinek",
+  "ulica": "-",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300965/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3777": {
   "id": "3777",
@@ -4733,7 +5453,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/"
   ],
-  "stadion": null
+  "stadion": "Stadion GKS Łuczywno",
+  "idMeczowe": "0",
+  "stadionId": "3545",
+  "miejscowoscStadionu": "Łuczywno",
+  "ulica": "1A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300289/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9559": {
   "id": "9559",
@@ -4741,7 +5467,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/"
   ],
-  "stadion": null
+  "stadion": "Stadion GKS Orzeł",
+  "idMeczowe": "0",
+  "stadionId": "3229",
+  "miejscowoscStadionu": "Kawęczyn",
+  "ulica": "Tokary Pierwsze 54",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297104/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8771": {
   "id": "8771",
@@ -4749,7 +5481,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe w Krzymowie",
+  "idMeczowe": "8771",
+  "stadionId": "4601",
+  "miejscowoscStadionu": "Krzymów",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/283994/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9981": {
   "id": "9981",
@@ -4757,7 +5495,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie",
+  "idMeczowe": "0",
+  "stadionId": "5615",
+  "miejscowoscStadionu": "Blizanów",
+  "ulica": "Rychnów 16",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296642/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6812": {
   "id": "6812",
@@ -4765,7 +5509,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie Nowy Karolew",
+  "idMeczowe": "0",
+  "stadionId": "1122",
+  "miejscowoscStadionu": "Nowy Karolew",
+  "ulica": "Karolew 18",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297548/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3924": {
   "id": "3924",
@@ -4809,7 +5559,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe KS Dragon Dzierzbin",
+  "idMeczowe": "0",
+  "stadionId": "1657",
+  "miejscowoscStadionu": "Dzierzbin-Kolonia",
+  "ulica": "32",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301452/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3815": {
   "id": "3815",
@@ -4865,7 +5621,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko KS Kamień",
+  "idMeczowe": "0",
+  "stadionId": "3555",
+  "miejscowoscStadionu": "Kamień",
+  "ulica": "",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297895/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1474": {
   "id": "1474",
@@ -4897,7 +5659,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe w Daniszynie",
+  "idMeczowe": "0",
+  "stadionId": "3560",
+  "miejscowoscStadionu": "Daniszyn",
+  "ulica": "",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298990/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3921": {
   "id": "3921",
@@ -4905,7 +5673,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie w Gorzycach Małych",
+  "idMeczowe": "0",
+  "stadionId": "4731",
+  "miejscowoscStadionu": "Gorzyce Małe",
+  "ulica": "-",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301152/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3805": {
   "id": "3805",
@@ -4913,7 +5687,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie LZS Siedlików",
+  "idMeczowe": "0",
+  "stadionId": "3568",
+  "miejscowoscStadionu": "Siedlików",
+  "ulica": "58",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304207/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3905": {
   "id": "3905",
@@ -4921,7 +5701,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe ZRYW Kierzno",
+  "idMeczowe": "0",
+  "stadionId": "3569",
+  "miejscowoscStadionu": "Kierzno",
+  "ulica": "8",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303933/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3934": {
   "id": "3934",
@@ -4929,7 +5715,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy w Sośniach",
+  "idMeczowe": "0",
+  "stadionId": "3409",
+  "miejscowoscStadionu": "Sośnie",
+  "ulica": "Wielkopolska 33",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299292/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1472": {
   "id": "1472",
@@ -4961,7 +5753,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Boisko trawiaste OKS",
+  "idMeczowe": "0",
+  "stadionId": "3479",
+  "miejscowoscStadionu": "Świeligów",
+  "ulica": "14",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/283671/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3922": {
   "id": "3922",
@@ -5005,7 +5803,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe",
+  "idMeczowe": "0",
+  "stadionId": "5524",
+  "miejscowoscStadionu": "Szczurawice",
+  "ulica": "48",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300476/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8778": {
   "id": "8778",
@@ -5013,6 +5817,12 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XIV/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe klubu Rzemieślnik Mąkoszyce",
+  "idMeczowe": "0",
+  "stadionId": "4384",
+  "miejscowoscStadionu": "Mąkoszyce",
+  "ulica": "140",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301116/Pilka_Nozna/Wielkopolskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  }
 }

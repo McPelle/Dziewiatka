@@ -1,0 +1,2540 @@
+{
+ "70": {
+  "nazwa": "Łada Biłgoraj",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+   "https://static.futbolowo.pl/assets/300/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+   "https://static.futbolowo.pl/assets/130/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png"
+  ],
+  "miasto": "Biłgoraj",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1865"
+ },
+ "244": {
+  "nazwa": "Lublinianka Lublin",
+  "rok": 1985,
+  "data": "03.12.1985",
+  "barwy": [
+   "#008000",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/4/13db8b09c8625fe975df8ae2c9852f7d12b0c6.png",
+   "https://static.futbolowo.pl/assets/300/b/4/13db8b09c8625fe975df8ae2c9852f7d12b0c6.png",
+   "https://static.futbolowo.pl/assets/130/b/4/13db8b09c8625fe975df8ae2c9852f7d12b0c6.png"
+  ],
+  "miasto": "Lublin",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1859"
+ },
+ "9": {
+  "nazwa": "Lewart Lubartów",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/e/cc9b152456a6ad6103e9c5e3cb446b6610bb83.png",
+   "https://static.futbolowo.pl/assets/300/1/e/cc9b152456a6ad6103e9c5e3cb446b6610bb83.png",
+   "https://static.futbolowo.pl/assets/130/1/e/cc9b152456a6ad6103e9c5e3cb446b6610bb83.png"
+  ],
+  "miasto": "-",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/5259"
+ },
+ "253": {
+  "nazwa": "Orlęta-Spomlek  Radzyń Podlaski",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/7/d6e4303d713d46b6dc91bcd772d04b9f6c4f65.png",
+   "https://static.futbolowo.pl/assets/300/1/7/d6e4303d713d46b6dc91bcd772d04b9f6c4f65.png",
+   "https://static.futbolowo.pl/assets/130/1/7/d6e4303d713d46b6dc91bcd772d04b9f6c4f65.png"
+  ],
+  "miasto": "-",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/4967"
+ },
+ "60": {
+  "nazwa": "Powiślak Końskowola",
+  "rok": 1985,
+  "data": "03.12.1985",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/8/405463f5f80187f7fc3c6922328a06b5251894.png",
+   "https://static.futbolowo.pl/assets/300/d/8/405463f5f80187f7fc3c6922328a06b5251894.png",
+   "https://static.futbolowo.pl/assets/130/d/8/405463f5f80187f7fc3c6922328a06b5251894.png"
+  ],
+  "miasto": "Końskowola",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1967"
+ },
+ "6862": {
+  "nazwa": "Avia Świdnik",
+  "rok": 1952,
+  "data": "01.05.1952",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/1/4f4ac936ff98693a3029ee786d11c6ef4f6206.png",
+   "https://static.futbolowo.pl/assets/300/d/1/4f4ac936ff98693a3029ee786d11c6ef4f6206.png",
+   "https://static.futbolowo.pl/assets/130/d/1/4f4ac936ff98693a3029ee786d11c6ef4f6206.png"
+  ],
+  "miasto": "Świdnik",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1347"
+ },
+ "17": {
+  "nazwa": "Janowianka Janów Lubelski",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+   "https://static.futbolowo.pl/assets/300/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+   "https://static.futbolowo.pl/assets/130/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif"
+  ],
+  "miasto": "Janów Lubelski",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1868"
+ },
+ "149": {
+  "nazwa": "Świdniczanka  Świdnik",
+  "rok": 1960,
+  "data": "24.02.1960",
+  "barwy": [
+   "#008000",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/5/0/a44610e60a0f4fa023ab68d3043914e18251fe.jpg",
+   "https://static.futbolowo.pl/assets/300/5/0/a44610e60a0f4fa023ab68d3043914e18251fe.jpg",
+   "https://static.futbolowo.pl/assets/130/5/0/a44610e60a0f4fa023ab68d3043914e18251fe.jpg"
+  ],
+  "miasto": "Lublin",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/458"
+ },
+ "67": {
+  "nazwa": "Victoria Łukowa",
+  "rok": 1977,
+  "data": "01.01.1977",
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/1/5dbde14bc086705a833980cc4b8d4e15b750a9.jpg",
+   "https://static.futbolowo.pl/assets/300/4/1/5dbde14bc086705a833980cc4b8d4e15b750a9.jpg",
+   "https://static.futbolowo.pl/assets/130/4/1/5dbde14bc086705a833980cc4b8d4e15b750a9.jpg"
+  ],
+  "miasto": "Łukowa",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/3103"
+ },
+ "5979": {
+  "nazwa": "Górnik Łęczna",
+  "rok": 1979,
+  "data": "20.09.1979",
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/b/91421140273d322ade41b220c8a443f2bbcef5.jpg",
+   "https://static.futbolowo.pl/assets/300/b/b/91421140273d322ade41b220c8a443f2bbcef5.jpg",
+   "https://static.futbolowo.pl/assets/130/b/b/91421140273d322ade41b220c8a443f2bbcef5.jpg"
+  ],
+  "miasto": "Łęczna",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/54"
+ },
+ "140": {
+  "nazwa": "Tur Milejów",
+  "rok": 1946,
+  "data": "01.01.1946",
+  "barwy": [
+   "#ff0000",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/1/81b1f5fd77653deb35a3d5bf6274434853ee2f.jpg",
+   "https://static.futbolowo.pl/assets/300/1/1/81b1f5fd77653deb35a3d5bf6274434853ee2f.jpg",
+   "https://static.futbolowo.pl/assets/130/1/1/81b1f5fd77653deb35a3d5bf6274434853ee2f.jpg"
+  ],
+  "miasto": "Milejów",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/481"
+ },
+ "251": {
+  "nazwa": "Tomasovia Tomaszów Lubelski",
+  "rok": 2014,
+  "data": "25.02.2014",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/1/67e6181ec9e791ed9914bbfa642ef2ca857404.jpg",
+   "https://static.futbolowo.pl/assets/300/a/1/67e6181ec9e791ed9914bbfa642ef2ca857404.jpg",
+   "https://static.futbolowo.pl/assets/130/a/1/67e6181ec9e791ed9914bbfa642ef2ca857404.jpg"
+  ],
+  "miasto": "Tomaszów Lubelski",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1345"
+ },
+ "52": {
+  "nazwa": "Granit Bychawa",
+  "rok": 1965,
+  "data": "01.01.1965",
+  "barwy": [
+   "#ffff00",
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/9/b9d975749fad284ca026f3961fd91c762177d3.jpg",
+   "https://static.futbolowo.pl/assets/300/c/9/b9d975749fad284ca026f3961fd91c762177d3.jpg",
+   "https://static.futbolowo.pl/assets/130/c/9/b9d975749fad284ca026f3961fd91c762177d3.jpg"
+  ],
+  "miasto": "Bychawa",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/2063"
+ },
+ "20": {
+  "nazwa": "Ruch Ryki",
+  "rok": 1948,
+  "data": "01.01.1948",
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/d/c051a347a19238f09af35fc99c1181b8dda80c.png",
+   "https://static.futbolowo.pl/assets/300/b/d/c051a347a19238f09af35fc99c1181b8dda80c.png",
+   "https://static.futbolowo.pl/assets/130/b/d/c051a347a19238f09af35fc99c1181b8dda80c.png"
+  ],
+  "miasto": "Ryki",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1864"
+ },
+ "99": {
+  "nazwa": "Bug Hanna",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/6/9/f1a6be28ac0cae73f71c7518ec84bd341a15ac.png",
+   "https://static.futbolowo.pl/assets/300/6/9/f1a6be28ac0cae73f71c7518ec84bd341a15ac.png",
+   "https://static.futbolowo.pl/assets/130/6/9/f1a6be28ac0cae73f71c7518ec84bd341a15ac.png"
+  ],
+  "miasto": "-",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/10308"
+ },
+ "246": {
+  "nazwa": "Orlęta Łuków",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+   "https://static.futbolowo.pl/assets/300/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+   "https://static.futbolowo.pl/assets/130/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png"
+  ],
+  "miasto": "Łuków",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1349"
+ },
+ "8353": {
+  "nazwa": "Podlasie Biała Podlaska",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/7/58032c3d52c28207efe42bed8716fad44225cb.jpg",
+   "https://static.futbolowo.pl/assets/300/0/7/58032c3d52c28207efe42bed8716fad44225cb.jpg",
+   "https://static.futbolowo.pl/assets/130/0/7/58032c3d52c28207efe42bed8716fad44225cb.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/1970"
+ },
+ "32": {
+  "nazwa": "Victoria Parczew",
+  "rok": 1967,
+  "data": "01.06.1967",
+  "barwy": [
+   "#ffff00",
+   "#ff0000",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/8/9b344eea1087b87592d54357241c71a86d2a4f.jpg",
+   "https://static.futbolowo.pl/assets/300/1/8/9b344eea1087b87592d54357241c71a86d2a4f.jpg",
+   "https://static.futbolowo.pl/assets/130/1/8/9b344eea1087b87592d54357241c71a86d2a4f.jpg"
+  ],
+  "miasto": "Parczew",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/4920"
+ },
+ "22": {
+  "nazwa": "Grom Kąkolewnica",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/1/d0dfc032bed4f66afea79bacf4b993ce66e88e.jpg",
+   "https://static.futbolowo.pl/assets/300/3/1/d0dfc032bed4f66afea79bacf4b993ce66e88e.jpg",
+   "https://static.futbolowo.pl/assets/130/3/1/d0dfc032bed4f66afea79bacf4b993ce66e88e.jpg"
+  ],
+  "miasto": "Kąkolewnica",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/4922"
+ },
+ "92": {},
+ "82": {},
+ "7390": {
+  "nazwa": "KS AZ-BUD Komarówka Podlaska",
+  "rok": 2017,
+  "data": "15.06.2017",
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/9/1db4eef85bb237a7bfa0b948228baab7eb7371.png",
+   "https://static.futbolowo.pl/assets/300/d/9/1db4eef85bb237a7bfa0b948228baab7eb7371.png",
+   "https://static.futbolowo.pl/assets/130/d/9/1db4eef85bb237a7bfa0b948228baab7eb7371.png"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/27800"
+ },
+ "88": {
+  "nazwa": "Orzeł Czemierniki",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/a/4c32352e9f995dd5cfa830b7097064f340d99f.jpg",
+   "https://static.futbolowo.pl/assets/300/8/a/4c32352e9f995dd5cfa830b7097064f340d99f.jpg",
+   "https://static.futbolowo.pl/assets/130/8/a/4c32352e9f995dd5cfa830b7097064f340d99f.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/7859"
+ },
+ "21": {
+  "nazwa": "Lutnia Piszczac",
+  "rok": 1972,
+  "data": "29.11.1972",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/0/a2a227f792d343d69b58064926bb82581fa116.jpg",
+   "https://static.futbolowo.pl/assets/300/0/0/a2a227f792d343d69b58064926bb82581fa116.jpg",
+   "https://static.futbolowo.pl/assets/130/0/0/a2a227f792d343d69b58064926bb82581fa116.jpg"
+  ],
+  "miasto": "Piszczac",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/1871"
+ },
+ "31": {},
+ "35": {
+  "nazwa": "ŁKS Łazy",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/d/0c6b2a6dd68e624bb9329bd9605a21777568ea.jpg",
+   "https://static.futbolowo.pl/assets/300/4/d/0c6b2a6dd68e624bb9329bd9605a21777568ea.jpg",
+   "https://static.futbolowo.pl/assets/130/4/d/0c6b2a6dd68e624bb9329bd9605a21777568ea.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/4919"
+ },
+ "5971": {
+  "nazwa": "RED Sielczyk",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/0/b74fe484f7129c62b654e49b917d72705984dc.gif",
+   "https://static.futbolowo.pl/assets/300/3/0/b74fe484f7129c62b654e49b917d72705984dc.gif",
+   "https://static.futbolowo.pl/assets/130/3/0/b74fe484f7129c62b654e49b917d72705984dc.gif"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/9672"
+ },
+ "8892": {},
+ "8000": {
+  "nazwa": "Orlęta Łuków",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+   "https://static.futbolowo.pl/assets/300/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+   "https://static.futbolowo.pl/assets/130/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png"
+  ],
+  "miasto": "Łuków",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1349"
+ },
+ "181": {
+  "nazwa": "Absolwent Domaszewnica",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/c/0c5092822bad3ebb194734b17673a4181edcd4.png",
+   "https://static.futbolowo.pl/assets/300/e/c/0c5092822bad3ebb194734b17673a4181edcd4.png",
+   "https://static.futbolowo.pl/assets/130/e/c/0c5092822bad3ebb194734b17673a4181edcd4.png"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/7857"
+ },
+ "29": {
+  "nazwa": "Unia Krzywda",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#0000ff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/f/0/3aabba2c9aecd754d89f68407940d8a4e4e3a0.jpg",
+   "https://static.futbolowo.pl/assets/300/f/0/3aabba2c9aecd754d89f68407940d8a4e4e3a0.jpg",
+   "https://static.futbolowo.pl/assets/130/f/0/3aabba2c9aecd754d89f68407940d8a4e4e3a0.jpg"
+  ],
+  "miasto": "Krzywda",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/1873"
+ },
+ "28": {
+  "nazwa": "Sokół Adamów",
+  "rok": 1949,
+  "data": "01.04.1949",
+  "barwy": [
+   "#008000",
+   "#ffff00",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/9/0c23cf7de6b7f9b28ceee9f8015f1f9420d3dc.jpg",
+   "https://static.futbolowo.pl/assets/300/8/9/0c23cf7de6b7f9b28ceee9f8015f1f9420d3dc.jpg",
+   "https://static.futbolowo.pl/assets/130/8/9/0c23cf7de6b7f9b28ceee9f8015f1f9420d3dc.jpg"
+  ],
+  "miasto": "Adamów",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/4908"
+ },
+ "6271": {
+  "nazwa": "EKO Różanka",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#008000",
+   "#ffff00"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/5/2b894748a199d8ffb5a7a0c9e79af0beeaa4b4.jpg",
+   "https://static.futbolowo.pl/assets/300/a/5/2b894748a199d8ffb5a7a0c9e79af0beeaa4b4.jpg",
+   "https://static.futbolowo.pl/assets/130/a/5/2b894748a199d8ffb5a7a0c9e79af0beeaa4b4.jpg"
+  ],
+  "miasto": "Różanka",
+  "url": "https://ekorozanka.futbolowo.pl/club/7244"
+ },
+ "48": {
+  "nazwa": "Granica Dorohusk",
+  "rok": 1968,
+  "data": "23.04.1968",
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/c/6d74b45918a9a65d37911579d478b67d21f9c2.png",
+   "https://static.futbolowo.pl/assets/300/2/c/6d74b45918a9a65d37911579d478b67d21f9c2.png",
+   "https://static.futbolowo.pl/assets/130/2/c/6d74b45918a9a65d37911579d478b67d21f9c2.png"
+  ],
+  "miasto": "Dorohusk",
+  "url": "https://ekorozanka.futbolowo.pl/club/339"
+ },
+ "37": {
+  "nazwa": "Ogniwo Wierzbica",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/d/2c49d105f4e88847e6e0996d57704ef556716a.png",
+   "https://static.futbolowo.pl/assets/300/3/d/2c49d105f4e88847e6e0996d57704ef556716a.png",
+   "https://static.futbolowo.pl/assets/130/3/d/2c49d105f4e88847e6e0996d57704ef556716a.png"
+  ],
+  "miasto": "Wierzbica",
+  "url": "https://ekorozanka.futbolowo.pl/club/342"
+ },
+ "43": {
+  "nazwa": "Frassati Fajsławice",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/9/8c133e5484abfdc9576739845217ff5ab49758.png",
+   "https://static.futbolowo.pl/assets/300/a/9/8c133e5484abfdc9576739845217ff5ab49758.png",
+   "https://static.futbolowo.pl/assets/130/a/9/8c133e5484abfdc9576739845217ff5ab49758.png"
+  ],
+  "miasto": "-",
+  "url": "https://ekorozanka.futbolowo.pl/club/345"
+ },
+ "36": {
+  "nazwa": "Ruch Izbica",
+  "rok": 1926,
+  "data": "01.01.1926",
+  "barwy": [
+   "#0000ff",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/6/3c5ee86b6a66b82562ed12186a99653f31db7c.png",
+   "https://static.futbolowo.pl/assets/300/e/6/3c5ee86b6a66b82562ed12186a99653f31db7c.png",
+   "https://static.futbolowo.pl/assets/130/e/6/3c5ee86b6a66b82562ed12186a99653f31db7c.png"
+  ],
+  "miasto": "Izbica",
+  "url": "https://ekorozanka.futbolowo.pl/club/349"
+ },
+ "8672": {
+  "nazwa": "Chełmianka Chełm",
+  "rok": 1955,
+  "data": "20.08.1955",
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/0/75e28fd8aa86aa4d0e0cbec1b73c313dff6dc0.png",
+   "https://static.futbolowo.pl/assets/300/4/0/75e28fd8aa86aa4d0e0cbec1b73c313dff6dc0.png",
+   "https://static.futbolowo.pl/assets/130/4/0/75e28fd8aa86aa4d0e0cbec1b73c313dff6dc0.png"
+  ],
+  "miasto": "Chełm",
+  "url": "https://ekorozanka.futbolowo.pl/club/202"
+ },
+ "49": {
+  "nazwa": "Vitrum Wola Uhruska",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/5/5418b1eac39dbd534b72a657d74136104c97d2.png",
+   "https://static.futbolowo.pl/assets/300/b/5/5418b1eac39dbd534b72a657d74136104c97d2.png",
+   "https://static.futbolowo.pl/assets/130/b/5/5418b1eac39dbd534b72a657d74136104c97d2.png"
+  ],
+  "miasto": "-",
+  "url": "https://ekorozanka.futbolowo.pl/club/1540"
+ },
+ "41": {
+  "nazwa": "Brat Cukrownik Siennica Nadolna",
+  "rok": 1994,
+  "data": "01.01.1994",
+  "barwy": [
+   "#ffffff",
+   "#ff0000",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/1/9866081195716748e855ca0502b3c3689b74b4.png",
+   "https://static.futbolowo.pl/assets/300/1/1/9866081195716748e855ca0502b3c3689b74b4.png",
+   "https://static.futbolowo.pl/assets/130/1/1/9866081195716748e855ca0502b3c3689b74b4.png"
+  ],
+  "miasto": "Siennica Nadolna",
+  "url": "https://ekorozanka.futbolowo.pl/club/346"
+ },
+ "7": {
+  "nazwa": "Włodawianka Włodawa",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/5/1f40328beb55223bd9e6c4312701204813a67a.png",
+   "https://static.futbolowo.pl/assets/300/2/5/1f40328beb55223bd9e6c4312701204813a67a.png",
+   "https://static.futbolowo.pl/assets/130/2/5/1f40328beb55223bd9e6c4312701204813a67a.png"
+  ],
+  "miasto": "-",
+  "url": "https://ekorozanka.futbolowo.pl/club/351"
+ },
+ "45": {
+  "nazwa": "Hetman Żółkiewka",
+  "rok": 1970,
+  "data": "18.02.1970",
+  "barwy": [
+   "#ff0000",
+   "#ffffff",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/e/af185af33a8accfa28a96a3cbb08b13a868897.png",
+   "https://static.futbolowo.pl/assets/300/4/e/af185af33a8accfa28a96a3cbb08b13a868897.png",
+   "https://static.futbolowo.pl/assets/130/4/e/af185af33a8accfa28a96a3cbb08b13a868897.png"
+  ],
+  "miasto": "Żółkiewka",
+  "url": "https://ekorozanka.futbolowo.pl/club/1860"
+ },
+ "5978": {
+  "nazwa": "Orzeł Srebrzyszcze",
+  "rok": 2013,
+  "data": "01.08.2013",
+  "barwy": [
+   "#000000",
+   "#ffff00"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/c/3b62d47ea6db45c4b06e71688dba89874818f8.png",
+   "https://static.futbolowo.pl/assets/300/d/c/3b62d47ea6db45c4b06e71688dba89874818f8.png",
+   "https://static.futbolowo.pl/assets/130/d/c/3b62d47ea6db45c4b06e71688dba89874818f8.png"
+  ],
+  "miasto": "Chełm",
+  "url": "https://ekorozanka.futbolowo.pl/club/9408"
+ },
+ "44": {
+  "nazwa": "Kłos Gmina Chełm",
+  "rok": 2022,
+  "data": "17.06.2022",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/4/a59f2b3f853f933340b3e79b7d319dd128c255.png",
+   "https://static.futbolowo.pl/assets/300/9/4/a59f2b3f853f933340b3e79b7d319dd128c255.png",
+   "https://static.futbolowo.pl/assets/130/9/4/a59f2b3f853f933340b3e79b7d319dd128c255.png"
+  ],
+  "miasto": "-",
+  "url": "https://ekorozanka.futbolowo.pl/club/35830"
+ },
+ "47": {
+  "nazwa": "Unia Rejowiec",
+  "rok": 1995,
+  "data": "01.04.1995",
+  "barwy": [
+   "#ff0000",
+   "#ffffff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/7/e/7f52d198c29890c4d80932a04be688acd114c4.png",
+   "https://static.futbolowo.pl/assets/300/7/e/7f52d198c29890c4d80932a04be688acd114c4.png",
+   "https://static.futbolowo.pl/assets/130/7/e/7f52d198c29890c4d80932a04be688acd114c4.png"
+  ],
+  "miasto": "Rejowiec",
+  "url": "https://ekorozanka.futbolowo.pl/club/343"
+ },
+ "8311": {
+  "nazwa": "GKS Łopiennik",
+  "rok": 2022,
+  "data": "13.01.2022",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/f/7a8d282d91d7f7810b7003db882c52c20b6476.png",
+   "https://static.futbolowo.pl/assets/300/2/f/7a8d282d91d7f7810b7003db882c52c20b6476.png",
+   "https://static.futbolowo.pl/assets/130/2/f/7a8d282d91d7f7810b7003db882c52c20b6476.png"
+  ],
+  "miasto": "-",
+  "url": "https://ekorozanka.futbolowo.pl/club/35583"
+ },
+ "127": {
+  "nazwa": "Cisowianka Drzewce",
+  "rok": 2002,
+  "data": "01.01.2002",
+  "barwy": [
+   "#ffffff",
+   "#007fff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/d/1019940af9f4d29e694196fcb0218c9ef4e47a.jpg",
+   "https://static.futbolowo.pl/assets/300/b/d/1019940af9f4d29e694196fcb0218c9ef4e47a.jpg",
+   "https://static.futbolowo.pl/assets/130/b/d/1019940af9f4d29e694196fcb0218c9ef4e47a.jpg"
+  ],
+  "miasto": "Nałęczów",
+  "url": "https://polesiekock.futbolowo.pl/club/6054"
+ },
+ "59": {
+  "nazwa": "Hetman Gołąb",
+  "rok": 1977,
+  "data": "01.01.1977",
+  "barwy": [
+   "#ff0000",
+   "#ffff00",
+   "#007fff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/7/6d254f16c509bfaee958c951e6fe92048556cc.jpg",
+   "https://static.futbolowo.pl/assets/300/2/7/6d254f16c509bfaee958c951e6fe92048556cc.jpg",
+   "https://static.futbolowo.pl/assets/130/2/7/6d254f16c509bfaee958c951e6fe92048556cc.jpg"
+  ],
+  "miasto": "Gołąb",
+  "url": "https://polesiekock.futbolowo.pl/club/2304"
+ },
+ "58": {
+  "nazwa": "Polesie Kock",
+  "rok": 1985,
+  "data": "16.09.1985",
+  "barwy": [
+   "#000000",
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/c/13204b5558d56dd11c4abddce48f2eb40ca333.jpg",
+   "https://static.futbolowo.pl/assets/300/3/c/13204b5558d56dd11c4abddce48f2eb40ca333.jpg",
+   "https://static.futbolowo.pl/assets/130/3/c/13204b5558d56dd11c4abddce48f2eb40ca333.jpg"
+  ],
+  "miasto": "Kock",
+  "url": "https://polesiekock.futbolowo.pl/club/2060"
+ },
+ "51": {
+  "nazwa": "POM-Iskra Piotrowice",
+  "rok": 1972,
+  "data": "01.01.1972",
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/d/f223bceab4db5094ff700d35903134418f9fcb.png",
+   "https://static.futbolowo.pl/assets/300/1/d/f223bceab4db5094ff700d35903134418f9fcb.png",
+   "https://static.futbolowo.pl/assets/130/1/d/f223bceab4db5094ff700d35903134418f9fcb.png"
+  ],
+  "miasto": "Strzyżewice",
+  "url": "https://polesiekock.futbolowo.pl/club/1971"
+ },
+ "8652": {
+  "nazwa": "Wiara Łęczna",
+  "rok": 2022,
+  "data": "12.07.2022",
+  "barwy": [],
+  "herb": [],
+  "miasto": "-",
+  "url": "https://polesiekock.futbolowo.pl/club/35859"
+ },
+ "62": {
+  "nazwa": "Cisy Nałęczów",
+  "rok": 1951,
+  "data": "01.01.1951",
+  "barwy": [
+   "#ff0000",
+   "#008000",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/6/49169dfe392df27ac79ff1331df986b6e9759f.jpg",
+   "https://static.futbolowo.pl/assets/300/8/6/49169dfe392df27ac79ff1331df986b6e9759f.jpg",
+   "https://static.futbolowo.pl/assets/130/8/6/49169dfe392df27ac79ff1331df986b6e9759f.jpg"
+  ],
+  "miasto": "Nałęczów",
+  "url": "https://polesiekock.futbolowo.pl/club/2301"
+ },
+ "15": {
+  "nazwa": "Opolanin Opole Lubelskie",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/4/c9a368875b9c604e333933b5a84253c011c6f3.png",
+   "https://static.futbolowo.pl/assets/300/3/4/c9a368875b9c604e333933b5a84253c011c6f3.png",
+   "https://static.futbolowo.pl/assets/130/3/4/c9a368875b9c604e333933b5a84253c011c6f3.png"
+  ],
+  "miasto": "Opole Lubelskie",
+  "url": "https://polesiekock.futbolowo.pl/club/1866"
+ },
+ "6": {
+  "nazwa": "Stal Poniatowa",
+  "rok": 1951,
+  "data": "01.05.1951",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/5/42b471f5df82f0a52531a49dbd89f25e94dc25.png",
+   "https://static.futbolowo.pl/assets/300/9/5/42b471f5df82f0a52531a49dbd89f25e94dc25.png",
+   "https://static.futbolowo.pl/assets/130/9/5/42b471f5df82f0a52531a49dbd89f25e94dc25.png"
+  ],
+  "miasto": "Poniatowa",
+  "url": "https://polesiekock.futbolowo.pl/club/1874"
+ },
+ "14": {
+  "nazwa": "Orion Niedrzwica",
+  "rok": 1964,
+  "data": "31.07.1964",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/1/94c8c9b429e7f00b5b0021f899f1cd06213c2e.jpg",
+   "https://static.futbolowo.pl/assets/300/9/1/94c8c9b429e7f00b5b0021f899f1cd06213c2e.jpg",
+   "https://static.futbolowo.pl/assets/130/9/1/94c8c9b429e7f00b5b0021f899f1cd06213c2e.jpg"
+  ],
+  "miasto": "Niedrzwica Duża",
+  "url": "https://polesiekock.futbolowo.pl/club/1870"
+ },
+ "154": {
+  "nazwa": "Sygnał Lublin",
+  "rok": 2014,
+  "data": "08.08.2014",
+  "barwy": [
+   "#000080",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/a/c14b980dac4cb45345df8564e73326d6304887.png",
+   "https://static.futbolowo.pl/assets/300/9/a/c14b980dac4cb45345df8564e73326d6304887.png",
+   "https://static.futbolowo.pl/assets/130/9/a/c14b980dac4cb45345df8564e73326d6304887.png"
+  ],
+  "miasto": "Lublin",
+  "url": "https://polesiekock.futbolowo.pl/club/12684"
+ },
+ "145": {
+  "nazwa": "Trawena  Trawniki",
+  "rok": 1958,
+  "data": "01.01.1958",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/e/566c0402118ad667d5087d01ac1a9cdd3faf73.jpg",
+   "https://static.futbolowo.pl/assets/300/0/e/566c0402118ad667d5087d01ac1a9cdd3faf73.jpg",
+   "https://static.futbolowo.pl/assets/130/0/e/566c0402118ad667d5087d01ac1a9cdd3faf73.jpg"
+  ],
+  "miasto": "Trawniki",
+  "url": "https://polesiekock.futbolowo.pl/club/6014"
+ },
+ "121": {
+  "nazwa": "Amator Leopoldów-Rososz",
+  "rok": 1961,
+  "data": "01.01.1961",
+  "barwy": [
+   "#ffffff",
+   "#007fff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/9/02f9e3168bdfee4509df74fbe69dc4176c2a1f.png",
+   "https://static.futbolowo.pl/assets/300/a/9/02f9e3168bdfee4509df74fbe69dc4176c2a1f.png",
+   "https://static.futbolowo.pl/assets/130/a/9/02f9e3168bdfee4509df74fbe69dc4176c2a1f.png"
+  ],
+  "miasto": "Rososz",
+  "url": "https://polesiekock.futbolowo.pl/club/7856"
+ },
+ "156": {
+  "nazwa": "LKS Kamionka",
+  "rok": 1965,
+  "data": "10.03.1965",
+  "barwy": [
+   "#0000ff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/a/60c2f026507f064d6cf2ee8ebb0903c471a149.png",
+   "https://static.futbolowo.pl/assets/300/d/a/60c2f026507f064d6cf2ee8ebb0903c471a149.png",
+   "https://static.futbolowo.pl/assets/130/d/a/60c2f026507f064d6cf2ee8ebb0903c471a149.png"
+  ],
+  "miasto": "Kamionka",
+  "url": "https://polesiekock.futbolowo.pl/club/9720"
+ },
+ "65": {
+  "nazwa": "Piaskovia Piaski",
+  "rok": 1969,
+  "data": "22.01.1969",
+  "barwy": [
+   "#ffff00",
+   "#ff0000",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/4/204e6ac99490ac0e057ca0179ed356d2667ea4.jpg",
+   "https://static.futbolowo.pl/assets/300/2/4/204e6ac99490ac0e057ca0179ed356d2667ea4.jpg",
+   "https://static.futbolowo.pl/assets/130/2/4/204e6ac99490ac0e057ca0179ed356d2667ea4.jpg"
+  ],
+  "miasto": "Piaski",
+  "url": "https://polesiekock.futbolowo.pl/club/2299"
+ },
+ "533": {
+  "nazwa": "Graf Chodywańce",
+  "rok": 2014,
+  "data": "16.11.2014",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/e/7c5089ad48b69c24056751828db98c8dcb4077.png",
+   "https://static.futbolowo.pl/assets/300/d/e/7c5089ad48b69c24056751828db98c8dcb4077.png",
+   "https://static.futbolowo.pl/assets/130/d/e/7c5089ad48b69c24056751828db98c8dcb4077.png"
+  ],
+  "miasto": "-",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/14811"
+ },
+ "71": {
+  "nazwa": "Tanew Majdan Stary",
+  "rok": 1971,
+  "data": "01.01.1971",
+  "barwy": [
+   "#ffffff",
+   "#008000",
+   "#ffff00"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/d/52276f2aa46c1b4b00a1329e6a63509a484728.png",
+   "https://static.futbolowo.pl/assets/300/4/d/52276f2aa46c1b4b00a1329e6a63509a484728.png",
+   "https://static.futbolowo.pl/assets/130/4/d/52276f2aa46c1b4b00a1329e6a63509a484728.png"
+  ],
+  "miasto": "Majdan Stary",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/3927"
+ },
+ "5974": {
+  "nazwa": "Gryf Gmina Zamość",
+  "rok": 2011,
+  "data": "17.11.2011",
+  "barwy": [
+   "#ff0000",
+   "#ffff00",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/d/b153b20c9206428a9e2f9d24a8d9d08a3157f0.png",
+   "https://static.futbolowo.pl/assets/300/2/d/b153b20c9206428a9e2f9d24a8d9d08a3157f0.png",
+   "https://static.futbolowo.pl/assets/130/2/d/b153b20c9206428a9e2f9d24a8d9d08a3157f0.png"
+  ],
+  "miasto": "Zamość",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/9646"
+ },
+ "7775": {
+  "nazwa": "BKS Bodaczów",
+  "rok": 2020,
+  "data": "18.06.2020",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/7/9b56a59e92393340984ef6a73e3df3040ba654.jpg",
+   "https://static.futbolowo.pl/assets/300/8/7/9b56a59e92393340984ef6a73e3df3040ba654.jpg",
+   "https://static.futbolowo.pl/assets/130/8/7/9b56a59e92393340984ef6a73e3df3040ba654.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/33591"
+ },
+ "171": {
+  "nazwa": "Sokół Zwierzyniec",
+  "rok": 2014,
+  "data": "06.03.2014",
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/9/27454ba25726faa24e6ff50b747eb4460feeb6.png",
+   "https://static.futbolowo.pl/assets/300/1/9/27454ba25726faa24e6ff50b747eb4460feeb6.png",
+   "https://static.futbolowo.pl/assets/130/1/9/27454ba25726faa24e6ff50b747eb4460feeb6.png"
+  ],
+  "miasto": "Zwierzyniec",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/3099"
+ },
+ "529": {
+  "nazwa": "Pogoń Łaszczówka",
+  "rok": 2016,
+  "data": "08.08.2016",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/f/a6c4b6fa5416d3a938e0840bfd4dbff7658ccf.jpg",
+   "https://static.futbolowo.pl/assets/300/d/f/a6c4b6fa5416d3a938e0840bfd4dbff7658ccf.jpg",
+   "https://static.futbolowo.pl/assets/130/d/f/a6c4b6fa5416d3a938e0840bfd4dbff7658ccf.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/24437"
+ },
+ "79": {
+  "nazwa": "MGKS Igros Krasnobród",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/f/3/1f79e8a23b44b22406b2428568239a08078343.png",
+   "https://static.futbolowo.pl/assets/300/f/3/1f79e8a23b44b22406b2428568239a08078343.png",
+   "https://static.futbolowo.pl/assets/130/f/3/1f79e8a23b44b22406b2428568239a08078343.png"
+  ],
+  "miasto": "Krasnobród",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/3090"
+ },
+ "76": {
+  "nazwa": "Kryształ Werbkowice",
+  "rok": 1973,
+  "data": "13.01.1973",
+  "barwy": [
+   "#008000",
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/c/6785bae63d821c87bbb6c6db315696ce4d833a.png",
+   "https://static.futbolowo.pl/assets/300/c/c/6785bae63d821c87bbb6c6db315696ce4d833a.png",
+   "https://static.futbolowo.pl/assets/130/c/c/6785bae63d821c87bbb6c6db315696ce4d833a.png"
+  ],
+  "miasto": "Werbkowice",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/3096"
+ },
+ "13": {
+  "nazwa": "Omega Stary Zamość",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/5/1157f32abd421693bc18edb578d7ae33780de0.png",
+   "https://static.futbolowo.pl/assets/300/a/5/1157f32abd421693bc18edb578d7ae33780de0.png",
+   "https://static.futbolowo.pl/assets/130/a/5/1157f32abd421693bc18edb578d7ae33780de0.png"
+  ],
+  "miasto": "-",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/6113"
+ },
+ "75": {
+  "nazwa": "Korona Łaszczów",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/5/c/0add7e5bcffcf6b1930407a0772177eb716b4d.png",
+   "https://static.futbolowo.pl/assets/300/5/c/0add7e5bcffcf6b1930407a0772177eb716b4d.png",
+   "https://static.futbolowo.pl/assets/130/5/c/0add7e5bcffcf6b1930407a0772177eb716b4d.png"
+  ],
+  "miasto": "Łaszczów",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/5586"
+ },
+ "1492": {
+  "nazwa": "Andoria Mircze",
+  "rok": 1974,
+  "data": "01.01.1974",
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/4/25d4b8be0dfe1e78833327bbbe51086d4b69a8.png",
+   "https://static.futbolowo.pl/assets/300/a/4/25d4b8be0dfe1e78833327bbbe51086d4b69a8.png",
+   "https://static.futbolowo.pl/assets/130/a/4/25d4b8be0dfe1e78833327bbbe51086d4b69a8.png"
+  ],
+  "miasto": "Mircze",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/7033"
+ },
+ "528": {
+  "nazwa": "GKS Huragan Hrubieszów",
+  "rok": 2023,
+  "data": "01.02.2023",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/a/cc7d53d74d9da039755bd3f1cb870fab8dfbd3.png",
+   "https://static.futbolowo.pl/assets/300/3/a/cc7d53d74d9da039755bd3f1cb870fab8dfbd3.png",
+   "https://static.futbolowo.pl/assets/130/3/a/cc7d53d74d9da039755bd3f1cb870fab8dfbd3.png"
+  ],
+  "miasto": "Hrubieszów",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/36419"
+ },
+ "173": {
+  "nazwa": "Olimpiakos Tarnogród",
+  "rok": 1966,
+  "data": "01.07.1966",
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/e/1747ae6ca6b0a7351da53a8c0f2a94df002663.png",
+   "https://static.futbolowo.pl/assets/300/d/e/1747ae6ca6b0a7351da53a8c0f2a94df002663.png",
+   "https://static.futbolowo.pl/assets/130/d/e/1747ae6ca6b0a7351da53a8c0f2a94df002663.png"
+  ],
+  "miasto": "Tarnogród",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/3934"
+ },
+ "1493": {
+  "nazwa": "Błękitni Obsza",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/f/1/040c59ae57a1023a8c0cce66894246bca8bfdb.jpg",
+   "https://static.futbolowo.pl/assets/300/f/1/040c59ae57a1023a8c0cce66894246bca8bfdb.jpg",
+   "https://static.futbolowo.pl/assets/130/f/1/040c59ae57a1023a8c0cce66894246bca8bfdb.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/6111"
+ },
+ "8": {
+  "nazwa": "Huczwa Tyszowce",
+  "rok": 1948,
+  "data": "01.01.1948",
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/6/0b9bc3946c13040a97fefb58b215253eef1b8b.jpg",
+   "https://static.futbolowo.pl/assets/300/e/6/0b9bc3946c13040a97fefb58b215253eef1b8b.jpg",
+   "https://static.futbolowo.pl/assets/130/e/6/0b9bc3946c13040a97fefb58b215253eef1b8b.jpg"
+  ],
+  "miasto": "Tyszowce",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/3097"
+ },
+ "77": {
+  "nazwa": "GKS Sparta Łabunie",
+  "rok": 1951,
+  "data": "01.01.1951",
+  "barwy": [
+   "#ffffff",
+   "#ff0000",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/a/66159f020ecee9e69020e81d418f5cdc4dd520.png",
+   "https://static.futbolowo.pl/assets/300/b/a/66159f020ecee9e69020e81d418f5cdc4dd520.png",
+   "https://static.futbolowo.pl/assets/130/b/a/66159f020ecee9e69020e81d418f5cdc4dd520.png"
+  ],
+  "miasto": "Łabunie",
+  "url": "https://krysztalwerbkowice.futbolowo.pl/club/2991"
+ },
+ "86": {},
+ "34": {
+  "nazwa": "Dwernicki Stoczek Łukowski",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/5/2e7e118f061b08b4cdd5e06815b5269bc176ca.jpg",
+   "https://static.futbolowo.pl/assets/300/2/5/2e7e118f061b08b4cdd5e06815b5269bc176ca.jpg",
+   "https://static.futbolowo.pl/assets/130/2/5/2e7e118f061b08b4cdd5e06815b5269bc176ca.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://olimpiaokrzeja.futbolowo.pl/club/4917"
+ },
+ "27": {},
+ "7065": {},
+ "84": {
+  "nazwa": "Olimpia Okrzeja",
+  "rok": 2004,
+  "data": "01.06.2004",
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/7/b/d4fce3926d356051203dde3a99e01d631bb9d3.png",
+   "https://static.futbolowo.pl/assets/300/7/b/d4fce3926d356051203dde3a99e01d631bb9d3.png",
+   "https://static.futbolowo.pl/assets/130/7/b/d4fce3926d356051203dde3a99e01d631bb9d3.png"
+  ],
+  "miasto": "Okrzeja",
+  "url": "https://olimpiaokrzeja.futbolowo.pl/club/7426"
+ },
+ "7675": {},
+ "94": {},
+ "9479": {},
+ "8372": {
+  "nazwa": "Orlęta-Spomlek  Radzyń Podlaski",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/7/d6e4303d713d46b6dc91bcd772d04b9f6c4f65.png",
+   "https://static.futbolowo.pl/assets/300/1/7/d6e4303d713d46b6dc91bcd772d04b9f6c4f65.png",
+   "https://static.futbolowo.pl/assets/130/1/7/d6e4303d713d46b6dc91bcd772d04b9f6c4f65.png"
+  ],
+  "miasto": "-",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/4967"
+ },
+ "187": {},
+ "95": {},
+ "25": {},
+ "24": {},
+ "89": {
+  "nazwa": "Polesie Serokomla",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/f/cd83263ccce3b2c0973dff14223aae1693b6e9.jpg",
+   "https://static.futbolowo.pl/assets/300/c/f/cd83263ccce3b2c0973dff14223aae1693b6e9.jpg",
+   "https://static.futbolowo.pl/assets/130/c/f/cd83263ccce3b2c0973dff14223aae1693b6e9.jpg"
+  ],
+  "miasto": "Serokomla",
+  "url": "https://olimpiaokrzeja.futbolowo.pl/club/7779"
+ },
+ "193": {
+  "nazwa": "Kujawiak Stanin",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/7/8ad0551bf769ea8b37114fc4597ef4f1912a9e.jpg",
+   "https://static.futbolowo.pl/assets/300/e/7/8ad0551bf769ea8b37114fc4597ef4f1912a9e.jpg",
+   "https://static.futbolowo.pl/assets/130/e/7/8ad0551bf769ea8b37114fc4597ef4f1912a9e.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/7795"
+ },
+ "19": {},
+ "18": {},
+ "42": {},
+ "46": {},
+ "103": {},
+ "104": {},
+ "38": {},
+ "7311": {},
+ "96": {},
+ "39": {},
+ "6528": {},
+ "8910": {
+  "nazwa": "Ruch Izbica",
+  "rok": 1926,
+  "data": "01.01.1926",
+  "barwy": [
+   "#0000ff",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/6/3c5ee86b6a66b82562ed12186a99653f31db7c.png",
+   "https://static.futbolowo.pl/assets/300/e/6/3c5ee86b6a66b82562ed12186a99653f31db7c.png",
+   "https://static.futbolowo.pl/assets/130/e/6/3c5ee86b6a66b82562ed12186a99653f31db7c.png"
+  ],
+  "miasto": "Izbica",
+  "url": "https://ekorozanka.futbolowo.pl/club/349"
+ },
+ "6527": {},
+ "118": {
+  "nazwa": "Tęcza Kraśnik",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/e/92e38048646fca67ce6e7c316602c453d31a30.jpg",
+   "https://static.futbolowo.pl/assets/300/8/e/92e38048646fca67ce6e7c316602c453d31a30.jpg",
+   "https://static.futbolowo.pl/assets/130/8/e/92e38048646fca67ce6e7c316602c453d31a30.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://glkspolichna.futbolowo.pl/club/298"
+ },
+ "112": {},
+ "108": {
+  "nazwa": "Sygnał Chodel",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/b/1c21278b1f2a50f0c21afd75931e8e24b015c8.png",
+   "https://static.futbolowo.pl/assets/300/2/b/1c21278b1f2a50f0c21afd75931e8e24b015c8.png",
+   "https://static.futbolowo.pl/assets/130/2/b/1c21278b1f2a50f0c21afd75931e8e24b015c8.png"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/8823"
+ },
+ "106": {
+  "nazwa": "Perła Borzechów",
+  "rok": 2003,
+  "data": "07.06.2003",
+  "barwy": [
+   "#ffffff",
+   "#808080",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/6/a/b8c2f554b6169113bc21acd0e84a785faac848.jpg",
+   "https://static.futbolowo.pl/assets/300/6/a/b8c2f554b6169113bc21acd0e84a785faac848.jpg",
+   "https://static.futbolowo.pl/assets/130/6/a/b8c2f554b6169113bc21acd0e84a785faac848.jpg"
+  ],
+  "miasto": "Borzechów",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/299"
+ },
+ "115": {
+  "nazwa": "GLKS Polichna",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#000000",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/d/c1dc4d66c87696fb5a174ceeff832de4bf7200.png",
+   "https://static.futbolowo.pl/assets/300/0/d/c1dc4d66c87696fb5a174ceeff832de4bf7200.png",
+   "https://static.futbolowo.pl/assets/130/0/d/c1dc4d66c87696fb5a174ceeff832de4bf7200.png"
+  ],
+  "miasto": "Szastarka",
+  "url": "https://glkspolichna.futbolowo.pl/club/8825"
+ },
+ "223": {
+  "nazwa": "Ruch Popkowice-Zadworze",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/1/4043766be5478f67ac1203818fb49696976e88.jpg",
+   "https://static.futbolowo.pl/assets/300/2/1/4043766be5478f67ac1203818fb49696976e88.jpg",
+   "https://static.futbolowo.pl/assets/130/2/1/4043766be5478f67ac1203818fb49696976e88.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/8819"
+ },
+ "53": {
+  "nazwa": "Wisła Annopol",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/3/3f5fd02474a1d417141c1b07d27cfa8dcd1da0.png",
+   "https://static.futbolowo.pl/assets/300/9/3/3f5fd02474a1d417141c1b07d27cfa8dcd1da0.png",
+   "https://static.futbolowo.pl/assets/130/9/3/3f5fd02474a1d417141c1b07d27cfa8dcd1da0.png"
+  ],
+  "miasto": "Annopol",
+  "url": "https://potokwielki.futbolowo.pl/club/2062"
+ },
+ "54": {
+  "nazwa": "Unia Wilkołaz",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/f/e85bfcfeec752cba3c33803fff93161497b9f5.jpg",
+   "https://static.futbolowo.pl/assets/300/d/f/e85bfcfeec752cba3c33803fff93161497b9f5.jpg",
+   "https://static.futbolowo.pl/assets/130/d/f/e85bfcfeec752cba3c33803fff93161497b9f5.jpg"
+  ],
+  "miasto": "Wilkołaz",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/2303"
+ },
+ "200": {
+  "nazwa": "Wodniak Piotrawin-Łaziska",
+  "rok": 1968,
+  "data": "22.07.1968",
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/0/c75ba5a5b89a22138a73379e8cf9dda8869dc1.jpg",
+   "https://static.futbolowo.pl/assets/300/1/0/c75ba5a5b89a22138a73379e8cf9dda8869dc1.jpg",
+   "https://static.futbolowo.pl/assets/130/1/0/c75ba5a5b89a22138a73379e8cf9dda8869dc1.jpg"
+  ],
+  "miasto": "Piotrawin",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/3911"
+ },
+ "111": {
+  "nazwa": "LKS Stróża",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/f/3/ba5f9902ac4355712b9959de46ecd18a699ce4.jpg",
+   "https://static.futbolowo.pl/assets/300/f/3/ba5f9902ac4355712b9959de46ecd18a699ce4.jpg",
+   "https://static.futbolowo.pl/assets/130/f/3/ba5f9902ac4355712b9959de46ecd18a699ce4.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/8820"
+ },
+ "221": {
+  "nazwa": "Perła Rudnik",
+  "rok": 2005,
+  "data": "01.04.2005",
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/1/c4a3b139f0fda4ef99535aa9dc0f1d3a00d336.jpg",
+   "https://static.futbolowo.pl/assets/300/b/1/c4a3b139f0fda4ef99535aa9dc0f1d3a00d336.jpg",
+   "https://static.futbolowo.pl/assets/130/b/1/c4a3b139f0fda4ef99535aa9dc0f1d3a00d336.jpg"
+  ],
+  "miasto": "Wilkołaz",
+  "url": "https://glkspolichna.futbolowo.pl/club/2165"
+ },
+ "213": {
+  "nazwa": "Granit Bychawa",
+  "rok": 1965,
+  "data": "01.01.1965",
+  "barwy": [
+   "#ffff00",
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/9/b9d975749fad284ca026f3961fd91c762177d3.jpg",
+   "https://static.futbolowo.pl/assets/300/c/9/b9d975749fad284ca026f3961fd91c762177d3.jpg",
+   "https://static.futbolowo.pl/assets/130/c/9/b9d975749fad284ca026f3961fd91c762177d3.jpg"
+  ],
+  "miasto": "Bychawa",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/2063"
+ },
+ "107": {
+  "nazwa": "GKS Gościeradów",
+  "rok": 2018,
+  "data": "02.05.2018",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/a/ddc5774d46e2d8a6858e2cb9deddf9ed2e19b8.jpg",
+   "https://static.futbolowo.pl/assets/300/b/a/ddc5774d46e2d8a6858e2cb9deddf9ed2e19b8.jpg",
+   "https://static.futbolowo.pl/assets/130/b/a/ddc5774d46e2d8a6858e2cb9deddf9ed2e19b8.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://potokwielki.futbolowo.pl/club/30146"
+ },
+ "116": {
+  "nazwa": "ULKS Dzierzkowice",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/c/5288362dbb5711b3af7314f69209a724850b5f.jpg",
+   "https://static.futbolowo.pl/assets/300/1/c/5288362dbb5711b3af7314f69209a724850b5f.jpg",
+   "https://static.futbolowo.pl/assets/130/1/c/5288362dbb5711b3af7314f69209a724850b5f.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://glkspolichna.futbolowo.pl/club/6909"
+ },
+ "125": {
+  "nazwa": "KS Góra Puławska",
+  "rok": 2005,
+  "data": "01.01.2005",
+  "barwy": [
+   "#fe7f00",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/5/21a7ffbd3cd1f6bdb2d19216a1ed4262951bc8.jpg",
+   "https://static.futbolowo.pl/assets/300/0/5/21a7ffbd3cd1f6bdb2d19216a1ed4262951bc8.jpg",
+   "https://static.futbolowo.pl/assets/130/0/5/21a7ffbd3cd1f6bdb2d19216a1ed4262951bc8.jpg"
+  ],
+  "miasto": "Góra Puławska",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/4899"
+ },
+ "287": {
+  "nazwa": "Wisła Puławy",
+  "rok": 1923,
+  "data": "01.01.1923",
+  "barwy": [
+   "#ffffff",
+   "#0000ff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/7/79477b2b3ecb0b915c072198c62d53be150e7c.png",
+   "https://static.futbolowo.pl/assets/300/0/7/79477b2b3ecb0b915c072198c62d53be150e7c.png",
+   "https://static.futbolowo.pl/assets/130/0/7/79477b2b3ecb0b915c072198c62d53be150e7c.png"
+  ],
+  "miasto": "Puławy",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/1278"
+ },
+ "124": {
+  "nazwa": "Garbarnia Kurów",
+  "rok": 1953,
+  "data": "22.06.1953",
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/e/40192d3e645a1092c8b732fb0ff959154317af.jpg",
+   "https://static.futbolowo.pl/assets/300/4/e/40192d3e645a1092c8b732fb0ff959154317af.jpg",
+   "https://static.futbolowo.pl/assets/130/4/e/40192d3e645a1092c8b732fb0ff959154317af.jpg"
+  ],
+  "miasto": "Kurów",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/5362"
+ },
+ "8367": {
+  "nazwa": "Czarni Dęblin",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#0000ff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/9/0cb5fdffe0d0ea7e25dd16fdfbbf42a96b7e4e.jpg",
+   "https://static.futbolowo.pl/assets/300/b/9/0cb5fdffe0d0ea7e25dd16fdfbbf42a96b7e4e.jpg",
+   "https://static.futbolowo.pl/assets/130/b/9/0cb5fdffe0d0ea7e25dd16fdfbbf42a96b7e4e.jpg"
+  ],
+  "miasto": "Dęblin",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/1965"
+ },
+ "129": {
+  "nazwa": "Żyrzyniak Żyrzyn",
+  "rok": 1993,
+  "data": "05.09.1993",
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/c/db6e0e8963f3597fa87b3b36e5c3180af0b48f.png",
+   "https://static.futbolowo.pl/assets/300/2/c/db6e0e8963f3597fa87b3b36e5c3180af0b48f.png",
+   "https://static.futbolowo.pl/assets/130/2/c/db6e0e8963f3597fa87b3b36e5c3180af0b48f.png"
+  ],
+  "miasto": "Żyrzyn",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/4670"
+ },
+ "227": {
+  "nazwa": "KS Uniszowice",
+  "rok": 2013,
+  "data": "17.12.2013",
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/1/8c9f9c14a08e5e5371470ca882e3b29fd4491a.png",
+   "https://static.futbolowo.pl/assets/300/1/1/8c9f9c14a08e5e5371470ca882e3b29fd4491a.png",
+   "https://static.futbolowo.pl/assets/130/1/1/8c9f9c14a08e5e5371470ca882e3b29fd4491a.png"
+  ],
+  "miasto": "Motycz",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/453"
+ },
+ "148": {
+  "nazwa": "BKS Bogucin",
+  "rok": 1993,
+  "data": "01.08.1993",
+  "barwy": [
+   "#ffff00",
+   "#008000",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/a/b312924eb34d3b972915fb9899134ecd9990be.png",
+   "https://static.futbolowo.pl/assets/300/4/a/b312924eb34d3b972915fb9899134ecd9990be.png",
+   "https://static.futbolowo.pl/assets/130/4/a/b312924eb34d3b972915fb9899134ecd9990be.png"
+  ],
+  "miasto": "Bogucin",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/6049"
+ },
+ "6280": {},
+ "233": {},
+ "120": {},
+ "126": {
+  "nazwa": "Orły Kazimierz",
+  "rok": 1998,
+  "data": "27.09.1998",
+  "barwy": [
+   "#0000ff",
+   "#ffff00"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/1/9494a718f5e4ae6d5b6a89bb44ed3c53406a6d.png",
+   "https://static.futbolowo.pl/assets/300/0/1/9494a718f5e4ae6d5b6a89bb44ed3c53406a6d.png",
+   "https://static.futbolowo.pl/assets/130/0/1/9494a718f5e4ae6d5b6a89bb44ed3c53406a6d.png"
+  ],
+  "miasto": "Kazimierz Dolny",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/7436"
+ },
+ "199": {
+  "nazwa": "LKS Poniatowa Wieś",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/c/8891925cd8e13138fcfe7edb35160e5903453c.jpg",
+   "https://static.futbolowo.pl/assets/300/e/c/8891925cd8e13138fcfe7edb35160e5903453c.jpg",
+   "https://static.futbolowo.pl/assets/130/e/c/8891925cd8e13138fcfe7edb35160e5903453c.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/10421"
+ },
+ "136": {
+  "nazwa": "GLKS Michów",
+  "rok": 1999,
+  "data": "02.03.1999",
+  "barwy": [
+   "#ff0000",
+   "#ffffff",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/5/c/0f5d7fcda858ce37f8ea54c7215da21bf2930d.jpg",
+   "https://static.futbolowo.pl/assets/300/5/c/0f5d7fcda858ce37f8ea54c7215da21bf2930d.jpg",
+   "https://static.futbolowo.pl/assets/130/5/c/0f5d7fcda858ce37f8ea54c7215da21bf2930d.jpg"
+  ],
+  "miasto": "Michów",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/1143"
+ },
+ "133": {
+  "nazwa": "Mazowsze Stężyca",
+  "rok": 1947,
+  "data": "01.01.1947",
+  "barwy": [
+   "#ff0000",
+   "#ffff00",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/6/82ea552a7e40627d08a441fe30af407b1e8f00.jpg",
+   "https://static.futbolowo.pl/assets/300/3/6/82ea552a7e40627d08a441fe30af407b1e8f00.jpg",
+   "https://static.futbolowo.pl/assets/130/3/6/82ea552a7e40627d08a441fe30af407b1e8f00.jpg"
+  ],
+  "miasto": "Stężyca",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/6053"
+ },
+ "63": {
+  "nazwa": "Tajfun Ostrów Lubelski",
+  "rok": 1992,
+  "data": "01.01.1992",
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/a/7e9ac8f2cffbd395540432efa7f4cdaff6765f.png",
+   "https://static.futbolowo.pl/assets/300/1/a/7e9ac8f2cffbd395540432efa7f4cdaff6765f.png",
+   "https://static.futbolowo.pl/assets/130/1/a/7e9ac8f2cffbd395540432efa7f4cdaff6765f.png"
+  ],
+  "miasto": "Ostrów Lubelski",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/480"
+ },
+ "152": {
+  "nazwa": "GLKS Głusk",
+  "rok": 1993,
+  "data": "01.01.1993",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/5/b/61279f624ed55aa3b2a6f69bfaa461a6e18239.png",
+   "https://static.futbolowo.pl/assets/300/5/b/61279f624ed55aa3b2a6f69bfaa461a6e18239.png",
+   "https://static.futbolowo.pl/assets/130/5/b/61279f624ed55aa3b2a6f69bfaa461a6e18239.png"
+  ],
+  "miasto": "Lublin",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/5258"
+ },
+ "161": {
+  "nazwa": "Avenir Jabłonna",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/6/2928cae68454f5dfe31d084c3c415520f3136d.jpg",
+   "https://static.futbolowo.pl/assets/300/4/6/2928cae68454f5dfe31d084c3c415520f3136d.jpg",
+   "https://static.futbolowo.pl/assets/130/4/6/2928cae68454f5dfe31d084c3c415520f3136d.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/9714"
+ },
+ "6225": {
+  "nazwa": "Widok SP 51 Lublin",
+  "rok": 2001,
+  "data": "01.09.2001",
+  "barwy": [
+   "#0000ff",
+   "#ff0000",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/2/01706400468a5edf5603af85af97f797987cfa.jpg",
+   "https://static.futbolowo.pl/assets/300/9/2/01706400468a5edf5603af85af97f797987cfa.jpg",
+   "https://static.futbolowo.pl/assets/130/9/2/01706400468a5edf5603af85af97f797987cfa.jpg"
+  ],
+  "miasto": "Lublin",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/1279"
+ },
+ "159": {
+  "nazwa": "Sokół Konopnica",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/0/e68508d741f701190800161180ba50e4ff32a7.jpg",
+   "https://static.futbolowo.pl/assets/300/8/0/e68508d741f701190800161180ba50e4ff32a7.jpg",
+   "https://static.futbolowo.pl/assets/130/8/0/e68508d741f701190800161180ba50e4ff32a7.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/2307"
+ },
+ "222": {
+  "nazwa": "Victoria Rybczewice",
+  "rok": 2003,
+  "data": "10.06.2003",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/5/d72c43a7080a12548058bf61a5fb35d3fd938c.jpg",
+   "https://static.futbolowo.pl/assets/300/2/5/d72c43a7080a12548058bf61a5fb35d3fd938c.jpg",
+   "https://static.futbolowo.pl/assets/130/2/5/d72c43a7080a12548058bf61a5fb35d3fd938c.jpg"
+  ],
+  "miasto": "Rybczewice",
+  "url": "https://lkpturka.futbolowo.pl/club/6009"
+ },
+ "147": {
+  "nazwa": "Wodnik Uścimów",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/1/9679f549b53793e66b0bbe11b970027124a5d3.png",
+   "https://static.futbolowo.pl/assets/300/c/1/9679f549b53793e66b0bbe11b970027124a5d3.png",
+   "https://static.futbolowo.pl/assets/130/c/1/9679f549b53793e66b0bbe11b970027124a5d3.png"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/482"
+ },
+ "155": {
+  "nazwa": "LKS Wierzchowiska",
+  "rok": 1965,
+  "data": "01.01.1965",
+  "barwy": [
+   "#000080",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/8/c558447534a898c7bd7177f484bb1faa8f8ebe.png",
+   "https://static.futbolowo.pl/assets/300/1/8/c558447534a898c7bd7177f484bb1faa8f8ebe.png",
+   "https://static.futbolowo.pl/assets/130/1/8/c558447534a898c7bd7177f484bb1faa8f8ebe.png"
+  ],
+  "miasto": "Piaski",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/5261"
+ },
+ "215": {
+  "nazwa": "Piotrcovia Piotrków",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/8/6c75740fb7685cbb44a0b697da31bacfb738c2.jpg",
+   "https://static.futbolowo.pl/assets/300/0/8/6c75740fb7685cbb44a0b697da31bacfb738c2.jpg",
+   "https://static.futbolowo.pl/assets/130/0/8/6c75740fb7685cbb44a0b697da31bacfb738c2.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/9715"
+ },
+ "9484": {
+  "nazwa": "Tur Milejów",
+  "rok": 1946,
+  "data": "01.01.1946",
+  "barwy": [
+   "#ff0000",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/1/81b1f5fd77653deb35a3d5bf6274434853ee2f.jpg",
+   "https://static.futbolowo.pl/assets/300/1/1/81b1f5fd77653deb35a3d5bf6274434853ee2f.jpg",
+   "https://static.futbolowo.pl/assets/130/1/1/81b1f5fd77653deb35a3d5bf6274434853ee2f.jpg"
+  ],
+  "miasto": "Milejów",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/481"
+ },
+ "6532": {
+  "nazwa": "Perła Mełgiew",
+  "rok": 2015,
+  "data": "05.08.2015",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/e/30229bc18119020bf7c1ed9fe6fb466e231ba2.png",
+   "https://static.futbolowo.pl/assets/300/c/e/30229bc18119020bf7c1ed9fe6fb466e231ba2.png",
+   "https://static.futbolowo.pl/assets/130/c/e/30229bc18119020bf7c1ed9fe6fb466e231ba2.png"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/19541"
+ },
+ "153": {
+  "nazwa": "KS Ciecierzyn",
+  "rok": 2003,
+  "data": "28.06.2003",
+  "barwy": [
+   "#ff0000",
+   "#008000",
+   "#ffff00"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/9/7d6ff1018bbcc8cc6ad1817ab4d80ff77ec6b0.png",
+   "https://static.futbolowo.pl/assets/300/3/9/7d6ff1018bbcc8cc6ad1817ab4d80ff77ec6b0.png",
+   "https://static.futbolowo.pl/assets/130/3/9/7d6ff1018bbcc8cc6ad1817ab4d80ff77ec6b0.png"
+  ],
+  "miasto": "Ciecierzyn",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/476"
+ },
+ "137": {
+  "nazwa": "Ludwiniak Ludwin",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/3/276c7fd0a8a0c5abb499b271a8421e5f53c88c.jpg",
+   "https://static.futbolowo.pl/assets/300/e/3/276c7fd0a8a0c5abb499b271a8421e5f53c88c.jpg",
+   "https://static.futbolowo.pl/assets/130/e/3/276c7fd0a8a0c5abb499b271a8421e5f53c88c.jpg"
+  ],
+  "miasto": "Ludwin",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/1141"
+ },
+ "144": {
+  "nazwa": "Błękit Cyców",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/8/60ea83b73aaae2efb77266f053da338ef804c5.png",
+   "https://static.futbolowo.pl/assets/300/a/8/60ea83b73aaae2efb77266f053da338ef804c5.png",
+   "https://static.futbolowo.pl/assets/130/a/8/60ea83b73aaae2efb77266f053da338ef804c5.png"
+  ],
+  "miasto": "Cyców",
+  "url": "https://lkpturka.futbolowo.pl/club/1140"
+ },
+ "73": {},
+ "7961": {},
+ "72": {},
+ "80": {},
+ "69": {},
+ "7246": {
+  "nazwa": "Tomasovia Tomaszów Lubelski",
+  "rok": 2014,
+  "data": "25.02.2014",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/1/67e6181ec9e791ed9914bbfa642ef2ca857404.jpg",
+   "https://static.futbolowo.pl/assets/300/a/1/67e6181ec9e791ed9914bbfa642ef2ca857404.jpg",
+   "https://static.futbolowo.pl/assets/130/a/1/67e6181ec9e791ed9914bbfa642ef2ca857404.jpg"
+  ],
+  "miasto": "Tomaszów Lubelski",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1345"
+ },
+ "169": {},
+ "241": {},
+ "168": {},
+ "174": {},
+ "78": {},
+ "8955": {},
+ "7453": {
+  "nazwa": "Łada Biłgoraj",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+   "https://static.futbolowo.pl/assets/300/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+   "https://static.futbolowo.pl/assets/130/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png"
+  ],
+  "miasto": "Biłgoraj",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1865"
+ },
+ "527": {},
+ "8444": {
+  "nazwa": "KS AZ-BUD Komarówka Podlaska",
+  "rok": 2017,
+  "data": "15.06.2017",
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/9/1db4eef85bb237a7bfa0b948228baab7eb7371.png",
+   "https://static.futbolowo.pl/assets/300/d/9/1db4eef85bb237a7bfa0b948228baab7eb7371.png",
+   "https://static.futbolowo.pl/assets/130/d/9/1db4eef85bb237a7bfa0b948228baab7eb7371.png"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/27800"
+ },
+ "6268": {},
+ "184": {
+  "nazwa": "Lutnia Piszczac",
+  "rok": 1972,
+  "data": "29.11.1972",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/0/a2a227f792d343d69b58064926bb82581fa116.jpg",
+   "https://static.futbolowo.pl/assets/300/0/0/a2a227f792d343d69b58064926bb82581fa116.jpg",
+   "https://static.futbolowo.pl/assets/130/0/0/a2a227f792d343d69b58064926bb82581fa116.jpg"
+  ],
+  "miasto": "Piszczac",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/1871"
+ },
+ "5973": {},
+ "30": {},
+ "9952": {},
+ "90": {
+  "nazwa": "Ar-Tig Huta Dąbrowa",
+  "rok": 2018,
+  "data": "04.03.2018",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/7/6/696b223797e8073fbe8716f99f3a3ea9839900.gif",
+   "https://static.futbolowo.pl/assets/300/7/6/696b223797e8073fbe8716f99f3a3ea9839900.gif",
+   "https://static.futbolowo.pl/assets/130/7/6/696b223797e8073fbe8716f99f3a3ea9839900.gif"
+  ],
+  "miasto": "-",
+  "url": "https://olimpiaokrzeja.futbolowo.pl/club/29705"
+ },
+ "91": {},
+ "189": {},
+ "192": {},
+ "23": {
+  "nazwa": "Unia Żabików",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/1/2d359280e16b0fb38ef45db554bc12ef5b40e2.jpg",
+   "https://static.futbolowo.pl/assets/300/e/1/2d359280e16b0fb38ef45db554bc12ef5b40e2.jpg",
+   "https://static.futbolowo.pl/assets/130/e/1/2d359280e16b0fb38ef45db554bc12ef5b40e2.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://lutniapiszczac.futbolowo.pl/club/4918"
+ },
+ "5969": {},
+ "196": {},
+ "195": {},
+ "83": {},
+ "8443": {},
+ "26": {},
+ "191": {},
+ "9518": {},
+ "100": {},
+ "105": {},
+ "101": {},
+ "9517": {
+  "nazwa": "Orzeł Srebrzyszcze",
+  "rok": 2013,
+  "data": "01.08.2013",
+  "barwy": [
+   "#000000",
+   "#ffff00"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/c/3b62d47ea6db45c4b06e71688dba89874818f8.png",
+   "https://static.futbolowo.pl/assets/300/d/c/3b62d47ea6db45c4b06e71688dba89874818f8.png",
+   "https://static.futbolowo.pl/assets/130/d/c/3b62d47ea6db45c4b06e71688dba89874818f8.png"
+  ],
+  "miasto": "Chełm",
+  "url": "https://ekorozanka.futbolowo.pl/club/9408"
+ },
+ "40": {},
+ "9906": {},
+ "8911": {
+  "nazwa": "Frassati Fajsławice",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/9/8c133e5484abfdc9576739845217ff5ab49758.png",
+   "https://static.futbolowo.pl/assets/300/a/9/8c133e5484abfdc9576739845217ff5ab49758.png",
+   "https://static.futbolowo.pl/assets/130/a/9/8c133e5484abfdc9576739845217ff5ab49758.png"
+  ],
+  "miasto": "-",
+  "url": "https://ekorozanka.futbolowo.pl/club/345"
+ },
+ "8671": {
+  "nazwa": "Bug Hanna",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/6/9/f1a6be28ac0cae73f71c7518ec84bd341a15ac.png",
+   "https://static.futbolowo.pl/assets/300/6/9/f1a6be28ac0cae73f71c7518ec84bd341a15ac.png",
+   "https://static.futbolowo.pl/assets/130/6/9/f1a6be28ac0cae73f71c7518ec84bd341a15ac.png"
+  ],
+  "miasto": "-",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/10308"
+ },
+ "10063": {
+  "nazwa": "Vitrum Wola Uhruska",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/5/5418b1eac39dbd534b72a657d74136104c97d2.png",
+   "https://static.futbolowo.pl/assets/300/b/5/5418b1eac39dbd534b72a657d74136104c97d2.png",
+   "https://static.futbolowo.pl/assets/130/b/5/5418b1eac39dbd534b72a657d74136104c97d2.png"
+  ],
+  "miasto": "-",
+  "url": "https://ekorozanka.futbolowo.pl/club/1540"
+ },
+ "9894": {
+  "nazwa": "Janowianka Janów Lubelski",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+   "https://static.futbolowo.pl/assets/300/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+   "https://static.futbolowo.pl/assets/130/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif"
+  ],
+  "miasto": "Janów Lubelski",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1868"
+ },
+ "9893": {},
+ "56": {
+  "nazwa": "Iskra Krzemień",
+  "rok": 1968,
+  "data": "01.01.1968",
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/f/f344e9fce2e4a4785e0d14142bfca39247efb1.png",
+   "https://static.futbolowo.pl/assets/300/3/f/f344e9fce2e4a4785e0d14142bfca39247efb1.png",
+   "https://static.futbolowo.pl/assets/130/3/f/f344e9fce2e4a4785e0d14142bfca39247efb1.png"
+  ],
+  "miasto": "Krzemień",
+  "url": "https://potokwielki.futbolowo.pl/club/2300"
+ },
+ "119": {
+  "nazwa": "Płomień Trzydnik Duży",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/9/b22349f5572a6dd3c5807870a89b372b04f0e9.jpg",
+   "https://static.futbolowo.pl/assets/300/e/9/b22349f5572a6dd3c5807870a89b372b04f0e9.jpg",
+   "https://static.futbolowo.pl/assets/130/e/9/b22349f5572a6dd3c5807870a89b372b04f0e9.jpg"
+  ],
+  "miasto": "Trzydnik Duży",
+  "url": "https://potokwielki.futbolowo.pl/club/8816"
+ },
+ "214": {
+  "nazwa": "Roztocze Batorz",
+  "rok": 2003,
+  "data": "01.09.2003",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/0/e/2449260f782fd0a0561b135c07ca22ea053482.jpg",
+   "https://static.futbolowo.pl/assets/300/0/e/2449260f782fd0a0561b135c07ca22ea053482.jpg",
+   "https://static.futbolowo.pl/assets/130/0/e/2449260f782fd0a0561b135c07ca22ea053482.jpg"
+  ],
+  "miasto": "Batorz",
+  "url": "https://glkspolichna.futbolowo.pl/club/6012"
+ },
+ "5965": {
+  "nazwa": "Sprint Wierzchowiska",
+  "rok": 1998,
+  "data": "14.05.1998",
+  "barwy": [
+   "#007fff",
+   "#ffff00",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/5/9/35736874c6ce7131f9264fcad2c5154e4b9821.png",
+   "https://static.futbolowo.pl/assets/300/5/9/35736874c6ce7131f9264fcad2c5154e4b9821.png",
+   "https://static.futbolowo.pl/assets/130/5/9/35736874c6ce7131f9264fcad2c5154e4b9821.png"
+  ],
+  "miasto": "Modliborzyce",
+  "url": "https://glkspolichna.futbolowo.pl/club/621"
+ },
+ "109": {
+  "nazwa": "Roztoczanie Chrzanów",
+  "rok": 1999,
+  "data": "01.01.1999",
+  "barwy": [
+   "#ffffff",
+   "#0000ff",
+   "#ffff00"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/e/1c97b340bf9d280b741f31635f0db2ff9866e1.jpg",
+   "https://static.futbolowo.pl/assets/300/8/e/1c97b340bf9d280b741f31635f0db2ff9866e1.jpg",
+   "https://static.futbolowo.pl/assets/130/8/e/1c97b340bf9d280b741f31635f0db2ff9866e1.jpg"
+  ],
+  "miasto": "Chrzanów",
+  "url": "https://glkspolichna.futbolowo.pl/club/241"
+ },
+ "9895": {},
+ "117": {
+  "nazwa": "GLKS Potok Wielki",
+  "rok": 1970,
+  "data": "05.04.1970",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/8/f/a155be9cbf96011bd5d176ca78978a277545c2.png",
+   "https://static.futbolowo.pl/assets/300/8/f/a155be9cbf96011bd5d176ca78978a277545c2.png",
+   "https://static.futbolowo.pl/assets/130/8/f/a155be9cbf96011bd5d176ca78978a277545c2.png"
+  ],
+  "miasto": "Potok Wielki",
+  "url": "https://potokwielki.futbolowo.pl/club/20459"
+ },
+ "113": {
+  "nazwa": "Stok Zakrzówek",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/9/10c73b4139cc4615f1eb7d2124061f0b63a7bc.jpg",
+   "https://static.futbolowo.pl/assets/300/2/9/10c73b4139cc4615f1eb7d2124061f0b63a7bc.jpg",
+   "https://static.futbolowo.pl/assets/130/2/9/10c73b4139cc4615f1eb7d2124061f0b63a7bc.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://potokwielki.futbolowo.pl/club/8821"
+ },
+ "6863": {
+  "nazwa": "Stal Poniatowa",
+  "rok": 1951,
+  "data": "01.05.1951",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/5/42b471f5df82f0a52531a49dbd89f25e94dc25.png",
+   "https://static.futbolowo.pl/assets/300/9/5/42b471f5df82f0a52531a49dbd89f25e94dc25.png",
+   "https://static.futbolowo.pl/assets/130/9/5/42b471f5df82f0a52531a49dbd89f25e94dc25.png"
+  ],
+  "miasto": "Poniatowa",
+  "url": "https://polesiekock.futbolowo.pl/club/1874"
+ },
+ "5966": {
+  "nazwa": "Dąbrowiak Dąbrowa Wronowska",
+  "rok": 1991,
+  "data": "01.01.1991",
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/f/1462da8b9aca2a25e4399d62c84d60348e0fff.jpg",
+   "https://static.futbolowo.pl/assets/300/a/f/1462da8b9aca2a25e4399d62c84d60348e0fff.jpg",
+   "https://static.futbolowo.pl/assets/130/a/f/1462da8b9aca2a25e4399d62c84d60348e0fff.jpg"
+  ],
+  "miasto": "Poniatowa",
+  "url": "https://glkspolichna.futbolowo.pl/club/11418"
+ },
+ "201": {
+  "nazwa": "Wisła Józefów",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/0/bc9fb24e994edf8639005acadfa27b59321d2e.png",
+   "https://static.futbolowo.pl/assets/300/3/0/bc9fb24e994edf8639005acadfa27b59321d2e.png",
+   "https://static.futbolowo.pl/assets/130/3/0/bc9fb24e994edf8639005acadfa27b59321d2e.png"
+  ],
+  "miasto": "Józefów nad Wisłą",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/10609"
+ },
+ "5982": {},
+ "130": {
+  "nazwa": "Bobry Karczmiska",
+  "rok": 1961,
+  "data": "01.01.1961",
+  "barwy": [
+   "#ff0000",
+   "#0000ff",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/d/5ec6f2da44237712030515558fcda97cdbf445.jpg",
+   "https://static.futbolowo.pl/assets/300/2/d/5ec6f2da44237712030515558fcda97cdbf445.jpg",
+   "https://static.futbolowo.pl/assets/130/2/d/5ec6f2da44237712030515558fcda97cdbf445.jpg"
+  ],
+  "miasto": "Karczmiska Pierwsze",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/3912"
+ },
+ "131": {
+  "nazwa": "Poraj Kraczewice",
+  "rok": 1962,
+  "data": "01.01.1962",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/5/6/ade5fa28cb11e7935cda58a8d562b8b0488051.jpg",
+   "https://static.futbolowo.pl/assets/300/5/6/ade5fa28cb11e7935cda58a8d562b8b0488051.jpg",
+   "https://static.futbolowo.pl/assets/130/5/6/ade5fa28cb11e7935cda58a8d562b8b0488051.jpg"
+  ],
+  "miasto": "Poniatowa",
+  "url": "https://glkspolichna.futbolowo.pl/club/11419"
+ },
+ "150": {
+  "nazwa": "Legion Tomaszowice",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/6/f/442e9777ff31ce4547f60126c27fefde94303b.jpg",
+   "https://static.futbolowo.pl/assets/300/6/f/442e9777ff31ce4547f60126c27fefde94303b.jpg",
+   "https://static.futbolowo.pl/assets/130/6/f/442e9777ff31ce4547f60126c27fefde94303b.jpg"
+  ],
+  "miasto": "Tomaszowice",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/5076"
+ },
+ "204": {
+  "nazwa": "LZS Elżbieta",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/9/3/258f8a441f858afbbd9c266419ac75a675a47a.jpg",
+   "https://static.futbolowo.pl/assets/300/9/3/258f8a441f858afbbd9c266419ac75a675a47a.jpg",
+   "https://static.futbolowo.pl/assets/130/9/3/258f8a441f858afbbd9c266419ac75a675a47a.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://potokwielki.futbolowo.pl/club/11417"
+ },
+ "6273": {
+  "nazwa": "Wawel Wąwolnica",
+  "rok": 1954,
+  "data": "01.01.1954",
+  "barwy": [
+   "#0000ff",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/7/f4330a03aee65b411040f9eaf53340100a6341.jpg",
+   "https://static.futbolowo.pl/assets/300/3/7/f4330a03aee65b411040f9eaf53340100a6341.jpg",
+   "https://static.futbolowo.pl/assets/130/3/7/f4330a03aee65b411040f9eaf53340100a6341.jpg"
+  ],
+  "miasto": "Wąwolnica",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/10420"
+ },
+ "7999": {},
+ "208": {
+  "nazwa": "Pogoń Trzebiesza",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#007fff",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/e/f01a3ca06c9d1ef0d5d02e4facfb60005d124a.jpg",
+   "https://static.futbolowo.pl/assets/300/e/e/f01a3ca06c9d1ef0d5d02e4facfb60005d124a.jpg",
+   "https://static.futbolowo.pl/assets/130/e/e/f01a3ca06c9d1ef0d5d02e4facfb60005d124a.jpg"
+  ],
+  "miasto": "Trzebiesza",
+  "url": "https://glkspolichna.futbolowo.pl/club/11416"
+ },
+ "6484": {
+  "nazwa": "Lewart Lubartów",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/e/cc9b152456a6ad6103e9c5e3cb446b6610bb83.png",
+   "https://static.futbolowo.pl/assets/300/1/e/cc9b152456a6ad6103e9c5e3cb446b6610bb83.png",
+   "https://static.futbolowo.pl/assets/130/1/e/cc9b152456a6ad6103e9c5e3cb446b6610bb83.png"
+  ],
+  "miasto": "-",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/5259"
+ },
+ "141": {
+  "nazwa": "Zawisza Garbów",
+  "rok": 1972,
+  "data": "01.07.1972",
+  "barwy": [
+   "#ffff00",
+   "#000000",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/9/16ea19bbb167b8e572c1cc4439919b3ba37a0b.png",
+   "https://static.futbolowo.pl/assets/300/d/9/16ea19bbb167b8e572c1cc4439919b3ba37a0b.png",
+   "https://static.futbolowo.pl/assets/130/d/9/16ea19bbb167b8e572c1cc4439919b3ba37a0b.png"
+  ],
+  "miasto": "Garbów",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/1146"
+ },
+ "234": {
+  "nazwa": "Kadet Lisów",
+  "rok": 1976,
+  "data": "01.06.1976",
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/0/da1a9354989488054ea16a603fce2690f164b6.jpg",
+   "https://static.futbolowo.pl/assets/300/a/0/da1a9354989488054ea16a603fce2690f164b6.jpg",
+   "https://static.futbolowo.pl/assets/130/a/0/da1a9354989488054ea16a603fce2690f164b6.jpg"
+  ],
+  "miasto": "Wandzin",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/446"
+ },
+ "143": {
+  "nazwa": "KS Nasutów",
+  "rok": 2006,
+  "data": "01.01.2006",
+  "barwy": [
+   "#ffffff",
+   "#fe7f00",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/f/a18e3f2130d7b334da55d2c751e377b195bc5a.png",
+   "https://static.futbolowo.pl/assets/300/4/f/a18e3f2130d7b334da55d2c751e377b195bc5a.png",
+   "https://static.futbolowo.pl/assets/130/4/f/a18e3f2130d7b334da55d2c751e377b195bc5a.png"
+  ],
+  "miasto": "Nasutów",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/1144"
+ },
+ "8366": {
+  "nazwa": "Laskowia Baranów",
+  "rok": 2017,
+  "data": "02.08.2017",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/e/25a7576c43534f8109bb6ccf5fe15339106077.png",
+   "https://static.futbolowo.pl/assets/300/2/e/25a7576c43534f8109bb6ccf5fe15339106077.png",
+   "https://static.futbolowo.pl/assets/130/2/e/25a7576c43534f8109bb6ccf5fe15339106077.png"
+  ],
+  "miasto": "Baranów",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/27599"
+ },
+ "9277": {
+  "nazwa": "Powiślak Końskowola",
+  "rok": 1985,
+  "data": "03.12.1985",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/8/405463f5f80187f7fc3c6922328a06b5251894.png",
+   "https://static.futbolowo.pl/assets/300/d/8/405463f5f80187f7fc3c6922328a06b5251894.png",
+   "https://static.futbolowo.pl/assets/130/d/8/405463f5f80187f7fc3c6922328a06b5251894.png"
+  ],
+  "miasto": "Końskowola",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1967"
+ },
+ "6533": {
+  "nazwa": "Orlęta Nowodwór",
+  "rok": 2015,
+  "data": "14.09.2015",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/a/e/aa15ab32f44d1c59bdf7a6f15cbaf293eea811.png",
+   "https://static.futbolowo.pl/assets/300/a/e/aa15ab32f44d1c59bdf7a6f15cbaf293eea811.png",
+   "https://static.futbolowo.pl/assets/130/a/e/aa15ab32f44d1c59bdf7a6f15cbaf293eea811.png"
+  ],
+  "miasto": "-",
+  "url": "https://olimpiaokrzeja.futbolowo.pl/club/20475"
+ },
+ "9896": {},
+ "134": {
+  "nazwa": "GKS Niedźwiada",
+  "rok": 2016,
+  "data": "04.06.2016",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/4/7/2e8aa76c810eee0e8c3491b5837ecfe01679f9.jpg",
+   "https://static.futbolowo.pl/assets/300/4/7/2e8aa76c810eee0e8c3491b5837ecfe01679f9.jpg",
+   "https://static.futbolowo.pl/assets/130/4/7/2e8aa76c810eee0e8c3491b5837ecfe01679f9.jpg"
+  ],
+  "miasto": "Niedźwiada",
+  "url": "https://lkpturka.futbolowo.pl/club/1145"
+ },
+ "9486": {
+  "nazwa": "Hetman Gołąb",
+  "rok": 1977,
+  "data": "01.01.1977",
+  "barwy": [
+   "#ff0000",
+   "#ffff00",
+   "#007fff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/2/7/6d254f16c509bfaee958c951e6fe92048556cc.jpg",
+   "https://static.futbolowo.pl/assets/300/2/7/6d254f16c509bfaee958c951e6fe92048556cc.jpg",
+   "https://static.futbolowo.pl/assets/130/2/7/6d254f16c509bfaee958c951e6fe92048556cc.jpg"
+  ],
+  "miasto": "Gołąb",
+  "url": "https://polesiekock.futbolowo.pl/club/2304"
+ },
+ "9898": {
+  "nazwa": "Lublinianka Lublin",
+  "rok": 1985,
+  "data": "03.12.1985",
+  "barwy": [
+   "#008000",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/b/4/13db8b09c8625fe975df8ae2c9852f7d12b0c6.png",
+   "https://static.futbolowo.pl/assets/300/b/4/13db8b09c8625fe975df8ae2c9852f7d12b0c6.png",
+   "https://static.futbolowo.pl/assets/130/b/4/13db8b09c8625fe975df8ae2c9852f7d12b0c6.png"
+  ],
+  "miasto": "Lublin",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1859"
+ },
+ "9899": {
+  "nazwa": "Avia Świdnik",
+  "rok": 1952,
+  "data": "01.05.1952",
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/1/4f4ac936ff98693a3029ee786d11c6ef4f6206.png",
+   "https://static.futbolowo.pl/assets/300/d/1/4f4ac936ff98693a3029ee786d11c6ef4f6206.png",
+   "https://static.futbolowo.pl/assets/130/d/1/4f4ac936ff98693a3029ee786d11c6ef4f6206.png"
+  ],
+  "miasto": "Świdnik",
+  "url": "https://swidniczankaswidnik.futbolowo.pl/club/1347"
+ },
+ "9480": {
+  "nazwa": "TJMMNW Lublin",
+  "rok": 2025,
+  "data": "21.07.2025",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/c/4/42aa7a8da96dc757b6453ea619f60168014451.png",
+   "https://static.futbolowo.pl/assets/300/c/4/42aa7a8da96dc757b6453ea619f60168014451.png",
+   "https://static.futbolowo.pl/assets/130/c/4/42aa7a8da96dc757b6453ea619f60168014451.png"
+  ],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/37872"
+ },
+ "8371": {
+  "nazwa": "Albatros   Świdnik",
+  "rok": 2021,
+  "data": "07.05.2021",
+  "barwy": [
+   "#000080",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/b/7bc46563e579acdcc06074d1bc3b675eab1516.jpg",
+   "https://static.futbolowo.pl/assets/300/e/b/7bc46563e579acdcc06074d1bc3b675eab1516.jpg",
+   "https://static.futbolowo.pl/assets/130/e/b/7bc46563e579acdcc06074d1bc3b675eab1516.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://albatros-swidnik.futbolowo.pl/club/13363"
+ },
+ "135": {
+  "nazwa": "Huragan Siostrzytów",
+  "rok": null,
+  "data": "",
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/d/9/bfc4e8e1b7afdaccd7fd3a3cc26d87e5266dae.png",
+   "https://static.futbolowo.pl/assets/300/d/9/bfc4e8e1b7afdaccd7fd3a3cc26d87e5266dae.png",
+   "https://static.futbolowo.pl/assets/130/d/9/bfc4e8e1b7afdaccd7fd3a3cc26d87e5266dae.png"
+  ],
+  "miasto": "Trawniki",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/475"
+ },
+ "9508": {
+  "nazwa": "LKP Turka",
+  "rok": 2003,
+  "data": "01.08.2003",
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/3/5/ea07fbb22c84474872dd0d89315274ba1ccbfe.png",
+   "https://static.futbolowo.pl/assets/300/3/5/ea07fbb22c84474872dd0d89315274ba1ccbfe.png",
+   "https://static.futbolowo.pl/assets/130/3/5/ea07fbb22c84474872dd0d89315274ba1ccbfe.png"
+  ],
+  "miasto": "Lublin",
+  "url": "https://lkpturka.futbolowo.pl/club/455"
+ },
+ "142": {},
+ "224": {
+  "nazwa": "Krzczonovia Krzczonów",
+  "rok": null,
+  "data": "",
+  "barwy": [],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/e/7/2805531a243146c91fc8c886ae14167fe26fe5.jpg",
+   "https://static.futbolowo.pl/assets/300/e/7/2805531a243146c91fc8c886ae14167fe26fe5.jpg",
+   "https://static.futbolowo.pl/assets/130/e/7/2805531a243146c91fc8c886ae14167fe26fe5.jpg"
+  ],
+  "miasto": "-",
+  "url": "https://olesniaolesniki.futbolowo.pl/club/2166"
+ },
+ "220": {
+  "nazwa": "Oleśnia Oleśniki",
+  "rok": 1992,
+  "data": "04.09.1992",
+  "barwy": [
+   "#008000",
+   "#000000",
+   "#ffffff"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/6/a/2c40506df3daa188feffb2804c958f72418574.jpg",
+   "https://static.futbolowo.pl/assets/300/6/a/2c40506df3daa188feffb2804c958f72418574.jpg",
+   "https://static.futbolowo.pl/assets/130/6/a/2c40506df3daa188feffb2804c958f72418574.jpg"
+  ],
+  "miasto": "Trawniki",
+  "url": "https://olesniaolesniki.futbolowo.pl/club/477"
+ },
+ "9482": {
+  "nazwa": "Sparta Spiczyn",
+  "rok": 2025,
+  "data": "21.07.2025",
+  "barwy": [],
+  "herb": [],
+  "miasto": "-",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/37873"
+ },
+ "9897": {
+  "nazwa": "LKS Wierzchowiska",
+  "rok": 1965,
+  "data": "01.01.1965",
+  "barwy": [
+   "#000080",
+   "#ffffff",
+   "#ff0000"
+  ],
+  "herb": [
+   "https://static.futbolowo.pl/assets/500/1/8/c558447534a898c7bd7177f484bb1faa8f8ebe.png",
+   "https://static.futbolowo.pl/assets/300/1/8/c558447534a898c7bd7177f484bb1faa8f8ebe.png",
+   "https://static.futbolowo.pl/assets/130/1/8/c558447534a898c7bd7177f484bb1faa8f8ebe.png"
+  ],
+  "miasto": "Piaski",
+  "url": "https://ksgorapulawska.futbolowo.pl/club/5261"
+ },
+ "81": {},
+ "6672": {},
+ "170": {},
+ "162": {},
+ "167": {},
+ "236": {},
+ "534": {},
+ "172": {},
+ "1494": {},
+ "239": {},
+ "66": {},
+ "237": {},
+ "530": {},
+ "177": {},
+ "532": {},
+ "9309": {},
+ "74": {},
+ "9951": {},
+ "525": {},
+ "175": {}
+}

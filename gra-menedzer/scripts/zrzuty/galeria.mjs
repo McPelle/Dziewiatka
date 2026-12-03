@@ -75,7 +75,7 @@ export async function analizuj(przegladarka, wy, rekordy, porownaj) {
 
 /** Galeria HTML: siatka zrzutów z usterkami, filtrami i podglądem różnic. */
 export function galeria(wy, raport) {
-  const { zrzuty, zniknely = [], porownaj, start, czas, html } = raport;
+  const { zrzuty, zniknely = [], porownaj, start, czas, html, nawigacja = [] } = raport;
   const typy = {};
   for (const r of zrzuty) for (const u of r.usterki) typy[u.typ] = (typy[u.typ] || 0) + 1;
   const grupy = [...new Set(zrzuty.map((r) => r.rozmiar))];
@@ -92,12 +92,13 @@ ${r.roznica?.plik ? `<a class="diff" href="${esc(r.roznica.plik)}" target="_blan
 <style>body{background:#0b1220;color:#dfe7f2;font:14px system-ui,sans-serif;margin:16px}h1{margin:0 0 4px}h2{margin:26px 0 8px;border-bottom:1px solid #2a3a55}
 .siatka{display:flex;flex-wrap:wrap;gap:14px}figure{margin:0;width:260px;background:#121c2e;border:1px solid #24344f;border-radius:10px;padding:8px}
 figure img{width:100%;border-radius:6px;display:block}figcaption{margin-top:6px}ul{padding-left:16px;margin:4px 0;font-size:12px}
-li{margin:2px 0}.u-konsola,.u-pusta_scena,.u-jednolity,.u-pusty_obraz{color:#ff8a8a}.u-obciety{color:#ffd27a}.u-nachodzace,.u-poza_ekranem,.u-poziomy_scroll{color:#ffb070}.u-biale_tlo{color:#c9a7ff}.u-nawigacja{color:#ff6b6b}
+li{margin:2px 0}.u-konsola,.u-pusta_scena,.u-jednolity,.u-pusty_obraz{color:#ff8a8a}.u-obciety{color:#ffd27a}.u-nachodzace,.u-poza_ekranem,.u-poziomy_scroll{color:#ffb070}.u-biale_tlo,.u-kontrast{color:#c9a7ff}.u-nawigacja{color:#ff6b6b}
 .rz{font-size:11px;padding:1px 6px;border-radius:8px}.zero{background:#1d3b2a}.mala{background:#4a3d14}.duza{background:#5a1f25}.nowy{background:#1f3d5a}
 .diff{font-size:12px;color:#7fc4ff}.filtry button{background:#1b2a44;color:#dfe7f2;border:1px solid #33496d;border-radius:8px;margin:2px;padding:4px 9px;cursor:pointer}.filtry button.akt{background:#ffce47;color:#111}</style></head><body>
 <h1>Dziewiątka — zrzuty do kontroli wizualnej</h1>
 <div>${esc(start)} · ${zrzuty.length} zrzutów · ${Math.round(czas / 60)} min · kompilacja: ${esc(html)}${porownaj ? ` · porównanie z: ${esc(porownaj)}` : ""}</div>
 <div class="filtry">Filtr: <button class="akt" data-f="">wszystkie</button>${Object.entries(typy).map(([t, n]) => `<button data-f="${esc(t)}">${esc(t)} (${n})</button>`).join("")}<button data-f="konsola">konsola (${zrzuty.filter((r) => r.konsola?.length).length})</button>${porownaj ? `<button data-f="__zmiana">zmienione &gt;0,5%</button>` : ""}</div>
+${nawigacja.length ? `<details open><summary style="color:#ff6b6b">Problemy nawigacji: ${nawigacja.length}</summary><ul>${nawigacja.map((n) => `<li class="u-nawigacja">[${esc(n.rozmiar)}] ${esc(n.krok)}: ${esc(n.blad)}</li>`).join("")}</ul></details>` : ""}
 ${zniknely.length ? `<p style="color:#ff8a8a">Brak w tym przebiegu (były w poprzednim): ${zniknely.map(esc).join(", ")}</p>` : ""}
 ${grupy.map((g) => `<h2>${esc(g)}</h2><div class="siatka">${zrzuty.filter((r) => r.rozmiar === g).map(karta).join("\n")}</div>`).join("\n")}
 <script>document.querySelectorAll(".filtry button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filtry button").forEach(x=>x.classList.toggle("akt",x===b));const f=b.dataset.f;

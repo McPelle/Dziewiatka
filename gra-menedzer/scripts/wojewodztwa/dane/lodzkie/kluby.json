@@ -1073,7 +1073,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1782",
+  "miejscowoscStadionu": "Ozorków",
+  "ulica": "Łęczycka 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304093/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4103": {
   "id": "4103",
@@ -1309,7 +1315,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion im. Braci Gadajów",
+  "idMeczowe": "0",
+  "stadionId": "957",
+  "miejscowoscStadionu": "Tomaszów Mazowiecki",
+  "ulica": "Nowowiejska 9/27",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300826/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4097": {
   "id": "4097",
@@ -1425,7 +1437,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion Gminny",
+  "idMeczowe": "0",
+  "stadionId": "2022",
+  "miejscowoscStadionu": "Lubochnia",
+  "ulica": "Łódzka 57a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302128/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "3952": {
   "id": "3952",
@@ -1625,7 +1643,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko UKS Ustków",
+  "idMeczowe": "0",
+  "stadionId": "2946",
+  "miejscowoscStadionu": "Ustków",
+  "ulica": "26",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302523/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6457": {
   "id": "6457",
@@ -1645,7 +1669,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Ekolog",
+  "idMeczowe": "0",
+  "stadionId": "2889",
+  "miejscowoscStadionu": "Wojsławice",
+  "ulica": "105",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302447/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4164": {
   "id": "4164",
@@ -1701,7 +1731,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko KS Osiek",
+  "idMeczowe": "0",
+  "stadionId": "2940",
+  "miejscowoscStadionu": "Osiek",
+  "ulica": "120",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303371/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4012": {
   "id": "4012",
@@ -1841,7 +1877,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_VI/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe",
+  "idMeczowe": "0",
+  "stadionId": "2041",
+  "miejscowoscStadionu": "Obrów",
+  "ulica": "",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303728/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6578": {
   "id": "6578",
@@ -2041,7 +2083,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_VII/"
   ],
-  "stadion": null
+  "stadion": "Boisko OSiR",
+  "idMeczowe": "0",
+  "stadionId": "3157",
+  "miejscowoscStadionu": "Wiśniowa Góra",
+  "ulica": "Tuszyńska 113",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/305506/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8121": {
   "id": "8121",
@@ -2121,7 +2169,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_VIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko LZS Justynów",
+  "idMeczowe": "0",
+  "stadionId": "2312",
+  "miejscowoscStadionu": "Justynów",
+  "ulica": "Główna 82",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286755/Pilka_Nozna/Lodzkie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4039": {
   "id": "4039",
@@ -2273,7 +2327,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1631",
+  "miejscowoscStadionu": "Głowno",
+  "ulica": "Kopernika 37",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297021/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9565": {
   "id": "9565",

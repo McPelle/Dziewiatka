@@ -120,7 +120,17 @@
   "klub": "LKS Klimontowianka Klimontów",
   "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-klimont%25F3w/stadion-25793.html"
  },
- "5206": {},
+ "5206": {
+  "pojemnosc": 5000,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski w Ożarowie",
+  "adres": "Leśna 2, 27-530 Ożarów",
+  "klub": "MKS Alit w Ożarowie",
+  "url": "https://www.europlan-online.de/stadion-miejski-w-o%2526%2523380arowie/stadion-19504.html"
+ },
  "7250": {
   "pojemnosc": 15700,
   "siedzace": null,

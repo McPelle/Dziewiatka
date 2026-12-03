@@ -1,0 +1,1826 @@
+{
+ "70": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Łada Biłgoraj („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Łada Biłgoraj"
+ },
+ "244": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1859"
+ },
+ "9": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Lewart Lubartów"
+ },
+ "253": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "barwyZ": "pl.wikipedia: Orlęta Radzyń Podlaski („biało-zielone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#008000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ff0000",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Orlęta Radzyń Podlaski"
+ },
+ "60": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1967"
+ },
+ "6862": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Avia Świdnik (piłka nożna) („żółto-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffff00",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ffff00"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ffff00"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Avia Świdnik (piłka nożna)"
+ },
+ "17": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1868"
+ },
+ "149": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Świdniczanka Świdnik („zielono-biało-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "67": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/3103"
+ },
+ "5979": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Górnik Łęczna („zielono-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#00cc66",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#00cc66"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Górnik Łęczna"
+ },
+ "140": {
+  "barwy": [
+   "#ff0000",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/481"
+ },
+ "251": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Tomasovia Tomaszów Lubelski (piłka nożna) („niebiesko-białe”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Tomasovia Tomaszów Lubelski (piłka nożna)"
+ },
+ "52": {
+  "barwy": [
+   "#ffff00",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/2063"
+ },
+ "20": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1864"
+ },
+ "99": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#b09070"
+  ]
+ },
+ "246": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Orlęta Łuków („żółto-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "8353": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "barwyZ": "pl.wikipedia: Podlasie Biała Podlaska („biało-zielone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#008000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#008000",
+    "wzor": "jednolity",
+    "spodenki": "#008000",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Podlasie Biała Podlaska"
+ },
+ "32": {
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lutniapiszczac.futbolowo.pl/club/4920"
+ },
+ "22": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107010"
+  ]
+ },
+ "92": {
+  "barwyHerbu": [
+   "#701010",
+   "#101050"
+  ]
+ },
+ "82": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Huragan Międzyrzec Podlaski („żółto-niebiesko-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "7390": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lutniapiszczac.futbolowo.pl/club/27800"
+ },
+ "88": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#d0d0d0"
+  ]
+ },
+ "21": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lutniapiszczac.futbolowo.pl/club/1871"
+ },
+ "31": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0f0f0"
+  ]
+ },
+ "35": {
+  "barwyHerbu": [
+   "#f01010",
+   "#d01010"
+  ]
+ },
+ "5971": {
+  "barwyHerbu": [
+   "#f05030",
+   "#f0f0f0"
+  ]
+ },
+ "8892": {
+  "barwyHerbu": [
+   "#103070",
+   "#101010"
+  ]
+ },
+ "8000": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Orlęta Łuków („żółto-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "181": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#101070"
+  ]
+ },
+ "29": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lutniapiszczac.futbolowo.pl/club/1873"
+ },
+ "28": {
+  "barwy": [
+   "#008000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lutniapiszczac.futbolowo.pl/club/4908"
+ },
+ "6271": {
+  "barwy": [
+   "#008000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/7244"
+ },
+ "48": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/339"
+ },
+ "37": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/342"
+ },
+ "43": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "36": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Ruch Izbica („biało-niebiesko-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "8672": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "barwyZ": "pl.wikipedia: Chełmianka Chełm („biało-zielone”; odcienie przybliżone wg opisu)"
+ },
+ "49": {
+  "barwyHerbu": [
+   "#309010",
+   "#103010"
+  ]
+ },
+ "41": {
+  "barwy": [
+   "#ffffff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/346"
+ },
+ "7": {
+  "barwy": [
+   "#d7141a",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Włodawianka Włodawa („czerwono-niebieskie”; odcienie przybliżone wg opisu)"
+ },
+ "45": {
+  "barwy": [
+   "#ff0000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/1860"
+ },
+ "5978": {
+  "barwy": [
+   "#000000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/9408"
+ },
+ "44": {
+  "barwyHerbu": [
+   "#105010",
+   "#d03010"
+  ]
+ },
+ "47": {
+  "barwy": [
+   "#ff0000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/343"
+ },
+ "8311": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#103050"
+  ]
+ },
+ "127": {
+  "barwy": [
+   "#ffffff",
+   "#007fff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/6054"
+ },
+ "59": {
+  "barwy": [
+   "#ff0000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/2304"
+ },
+ "58": {
+  "barwy": [
+   "#000000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/2060"
+ },
+ "51": {
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/1971"
+ },
+ "8652": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "62": {
+  "barwy": [
+   "#d7141a",
+   "#1b8a3a"
+  ],
+  "barwyZ": "pl.wikipedia: Cisy Nałęczów („czerwono-zielono-granatowe”; odcienie przybliżone wg opisu)"
+ },
+ "15": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/1866"
+ },
+ "6": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/1874"
+ },
+ "14": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/1870"
+ },
+ "154": {
+  "barwy": [
+   "#7b1e2e",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Sygnał Lublin („bordowo-biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Sygnał Lublin"
+ },
+ "145": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/6014"
+ },
+ "121": {
+  "barwy": [
+   "#ffffff",
+   "#007fff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/7856"
+ },
+ "156": {
+  "barwy": [
+   "#0000ff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/9720"
+ },
+ "65": {
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/2299"
+ },
+ "533": {
+  "barwyHerbu": [
+   "#10f010",
+   "#f0f010"
+  ]
+ },
+ "71": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/3927"
+ },
+ "5974": {
+  "barwy": [
+   "#ff0000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/9646"
+ },
+ "7775": {
+  "barwyHerbu": [
+   "#f0f030",
+   "#109010"
+  ]
+ },
+ "171": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/3099"
+ },
+ "529": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107010"
+  ]
+ },
+ "79": {
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/3090"
+ },
+ "76": {
+  "barwy": [
+   "#008000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/3096"
+ },
+ "13": {
+  "barwyHerbu": [
+   "#107010",
+   "#101010"
+  ]
+ },
+ "75": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/5586"
+ },
+ "1492": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/7033"
+ },
+ "528": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "173": {
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/3934"
+ },
+ "1493": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#10b0f0"
+  ]
+ },
+ "8": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/3097"
+ },
+ "77": {
+  "barwy": [
+   "#ffffff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krysztalwerbkowice.futbolowo.pl/club/2991"
+ },
+ "86": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#f0f0f0"
+  ]
+ },
+ "34": {
+  "barwyHerbu": [
+   "#307010",
+   "#303010"
+  ]
+ },
+ "27": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "7065": {
+  "barwyHerbu": [
+   "#b0b0b0",
+   "#109030"
+  ]
+ },
+ "84": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://olimpiaokrzeja.futbolowo.pl/club/7426"
+ },
+ "7675": {
+  "barwyHerbu": [
+   "#109030",
+   "#d03030"
+  ]
+ },
+ "94": {
+  "barwyHerbu": [
+   "#f03010",
+   "#f0f0f0"
+  ]
+ },
+ "9479": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d03030"
+  ]
+ },
+ "8372": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "barwyZ": "pl.wikipedia: Orlęta Radzyń Podlaski („biało-zielone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#008000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ff0000",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Orlęta Radzyń Podlaski"
+ },
+ "187": {
+  "barwyHerbu": [
+   "#101070",
+   "#1010f0"
+  ]
+ },
+ "95": {
+  "barwyHerbu": [
+   "#107090",
+   "#f0f0f0"
+  ]
+ },
+ "25": {
+  "barwyHerbu": [
+   "#90d090",
+   "#f0d090"
+  ]
+ },
+ "24": {
+  "barwyHerbu": [
+   "#1010d0",
+   "#1010b0"
+  ]
+ },
+ "89": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#303030"
+  ]
+ },
+ "193": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "19": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#109010"
+  ]
+ },
+ "18": {
+  "barwyHerbu": [
+   "#5070f0",
+   "#3070f0"
+  ]
+ },
+ "42": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0b030"
+  ]
+ },
+ "46": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Start Krasnystaw („niebiesko-biało–czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Start Krasnystaw"
+ },
+ "103": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f010"
+  ]
+ },
+ "104": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "38": {
+  "barwyHerbu": [
+   "#1050d0",
+   "#f0f0f0"
+  ]
+ },
+ "7311": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d03030"
+  ]
+ },
+ "96": {
+  "barwyHerbu": [
+   "#f03030",
+   "#101010"
+  ]
+ },
+ "39": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "6528": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "8910": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Ruch Izbica („biało-niebiesko-czerwone”; odcienie przybliżone wg opisu)"
+ },
+ "6527": {
+  "barwyHerbu": [
+   "#307050",
+   "#5090b0"
+  ]
+ },
+ "118": {
+  "barwyHerbu": [
+   "#5090b0",
+   "#707090"
+  ]
+ },
+ "112": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "108": {
+  "barwyHerbu": [
+   "#f05030",
+   "#101010"
+  ]
+ },
+ "106": {
+  "barwy": [
+   "#ffffff",
+   "#808080"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/299"
+ },
+ "115": {
+  "barwy": [
+   "#000000",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://glkspolichna.futbolowo.pl/club/8825"
+ },
+ "223": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#3090d0"
+  ]
+ },
+ "53": {
+  "barwyHerbu": [
+   "#d03030",
+   "#f0d010"
+  ]
+ },
+ "54": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/2303"
+ },
+ "200": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/3911"
+ },
+ "111": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
+ },
+ "221": {
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://glkspolichna.futbolowo.pl/club/2165"
+ },
+ "213": {
+  "barwy": [
+   "#ffff00",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/2063"
+ },
+ "107": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#1090d0"
+  ]
+ },
+ "116": {
+  "barwyHerbu": [
+   "#109030",
+   "#d03030"
+  ]
+ },
+ "125": {
+  "barwy": [
+   "#fe7f00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/4899"
+ },
+ "287": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Wisła Puławy (piłka nożna) („biało-niebieskie”; odcienie przybliżone wg opisu)"
+ },
+ "124": {
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/5362"
+ },
+ "8367": {
+  "barwy": [
+   "#0000ff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/1965"
+ },
+ "129": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/4670"
+ },
+ "227": {
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/453"
+ },
+ "148": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/6049"
+ },
+ "6280": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101090"
+  ]
+ },
+ "233": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "120": {
+  "barwyHerbu": [
+   "#101010",
+   "#109010"
+  ]
+ },
+ "126": {
+  "barwy": [
+   "#0000ff",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/7436"
+ },
+ "199": {
+  "barwyHerbu": [
+   "#303030",
+   "#f0d030"
+  ]
+ },
+ "136": {
+  "barwy": [
+   "#ff0000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/1143"
+ },
+ "133": {
+  "barwy": [
+   "#ff0000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/6053"
+ },
+ "63": {
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/480"
+ },
+ "152": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/5258"
+ },
+ "161": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "6225": {
+  "barwy": [
+   "#0000ff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/1279"
+ },
+ "159": {
+  "barwyHerbu": [
+   "#b0b0b0",
+   "#f0f0f0"
+  ]
+ },
+ "222": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lkpturka.futbolowo.pl/club/6009"
+ },
+ "147": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101070"
+  ]
+ },
+ "155": {
+  "barwy": [
+   "#000080",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/5261"
+ },
+ "215": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/9715"
+ },
+ "9484": {
+  "barwy": [
+   "#ff0000",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/481"
+ },
+ "6532": {
+  "barwyHerbu": [
+   "#f03010",
+   "#301070"
+  ]
+ },
+ "153": {
+  "barwy": [
+   "#ff0000",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/476"
+ },
+ "137": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1070b0"
+  ]
+ },
+ "144": {
+  "barwyHerbu": [
+   "#1070f0",
+   "#f0f0f0"
+  ]
+ },
+ "73": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Unia Hrubieszów („biało-niebiesko-czerwono-zielone”; odcienie przybliżone wg opisu)"
+ },
+ "7961": {
+  "barwyHerbu": [
+   "#1010f0",
+   "#f0f0f0"
+  ]
+ },
+ "72": {
+  "barwyHerbu": [
+   "#1070f0",
+   "#10d010"
+  ]
+ },
+ "80": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "69": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#303030"
+  ]
+ },
+ "7246": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Tomasovia Tomaszów Lubelski (piłka nożna) („niebiesko-białe”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Tomasovia Tomaszów Lubelski (piłka nożna)"
+ },
+ "169": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "241": {
+  "barwyHerbu": [
+   "#305010",
+   "#507030"
+  ]
+ },
+ "168": {
+  "barwyHerbu": [
+   "#101010",
+   "#909070"
+  ]
+ },
+ "174": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0f0f0"
+  ]
+ },
+ "78": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "8955": {
+  "barwyHerbu": [
+   "#b01010",
+   "#107030"
+  ]
+ },
+ "7453": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Łada Biłgoraj („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Łada Biłgoraj"
+ },
+ "527": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d03030"
+  ]
+ },
+ "8444": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lutniapiszczac.futbolowo.pl/club/27800"
+ },
+ "6268": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0d010"
+  ]
+ },
+ "184": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lutniapiszczac.futbolowo.pl/club/1871"
+ },
+ "5973": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0d010"
+  ]
+ },
+ "30": {
+  "barwyHerbu": [
+   "#d05050",
+   "#b05050"
+  ]
+ },
+ "90": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "91": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "189": {
+  "barwyHerbu": [
+   "#3070b0",
+   "#305070"
+  ]
+ },
+ "192": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#505090"
+  ]
+ },
+ "23": {
+  "barwyHerbu": [
+   "#107010",
+   "#f0f010"
+  ]
+ },
+ "5969": {
+  "barwyHerbu": [
+   "#f01030",
+   "#d01030"
+  ]
+ },
+ "196": {
+  "barwyHerbu": [
+   "#f01010",
+   "#309010"
+  ]
+ },
+ "195": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0f0"
+  ]
+ },
+ "83": {
+  "barwyHerbu": [
+   "#109050",
+   "#303030"
+  ]
+ },
+ "8443": {
+  "barwyHerbu": [
+   "#f0f030",
+   "#3090f0"
+  ]
+ },
+ "26": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#501010"
+  ]
+ },
+ "191": {
+  "barwyHerbu": [
+   "#f05030",
+   "#d05030"
+  ]
+ },
+ "9518": {
+  "barwyHerbu": [
+   "#109010",
+   "#301050"
+  ]
+ },
+ "100": {
+  "barwyHerbu": [
+   "#3070d0",
+   "#f0f050"
+  ]
+ },
+ "105": {
+  "barwyHerbu": [
+   "#5050f0",
+   "#d03010"
+  ]
+ },
+ "101": {
+  "barwyHerbu": [
+   "#f0d010",
+   "#101010"
+  ]
+ },
+ "9517": {
+  "barwy": [
+   "#000000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/9408"
+ },
+ "40": {
+  "barwyHerbu": [
+   "#10b0d0",
+   "#90d0d0"
+  ]
+ },
+ "8911": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "8671": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#b09070"
+  ]
+ },
+ "10063": {
+  "barwyHerbu": [
+   "#309010",
+   "#103010"
+  ]
+ },
+ "9894": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1868"
+ },
+ "9893": {
+  "barwyHerbu": [
+   "#303050",
+   "#d07030"
+  ]
+ },
+ "56": {
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://potokwielki.futbolowo.pl/club/2300"
+ },
+ "119": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://potokwielki.futbolowo.pl/club/8816"
+ },
+ "214": {
+  "barwyHerbu": [
+   "#107030",
+   "#f0f030"
+  ]
+ },
+ "5965": {
+  "barwy": [
+   "#007fff",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://glkspolichna.futbolowo.pl/club/621"
+ },
+ "109": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://glkspolichna.futbolowo.pl/club/241"
+ },
+ "9895": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "117": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://potokwielki.futbolowo.pl/club/20459"
+ },
+ "113": {
+  "barwyHerbu": [
+   "#101010",
+   "#701010"
+  ]
+ },
+ "6863": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/1874"
+ },
+ "5966": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://glkspolichna.futbolowo.pl/club/11418"
+ },
+ "201": {
+  "barwyHerbu": [
+   "#109010",
+   "#1070b0"
+  ]
+ },
+ "5982": {
+  "barwyHerbu": [
+   "#3070d0",
+   "#f0f030"
+  ]
+ },
+ "130": {
+  "barwy": [
+   "#ff0000",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/3912"
+ },
+ "131": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://glkspolichna.futbolowo.pl/club/11419"
+ },
+ "150": {
+  "barwyHerbu": [
+   "#109050",
+   "#f0f0f0"
+  ]
+ },
+ "204": {
+  "barwyHerbu": [
+   "#101010",
+   "#d01010"
+  ]
+ },
+ "6273": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/10420"
+ },
+ "7999": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "208": {
+  "barwy": [
+   "#007fff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://glkspolichna.futbolowo.pl/club/11416"
+ },
+ "6484": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Lewart Lubartów"
+ },
+ "141": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/1146"
+ },
+ "234": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/446"
+ },
+ "143": {
+  "barwy": [
+   "#ffffff",
+   "#fe7f00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/1144"
+ },
+ "8366": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0d010"
+  ]
+ },
+ "9277": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1967"
+ },
+ "6533": {
+  "barwyHerbu": [
+   "#303050",
+   "#f0d050"
+  ]
+ },
+ "134": {
+  "barwyHerbu": [
+   "#f05030",
+   "#f0f0f0"
+  ]
+ },
+ "9486": {
+  "barwy": [
+   "#ff0000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://polesiekock.futbolowo.pl/club/2304"
+ },
+ "9898": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1859"
+ },
+ "9899": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Avia Świdnik (piłka nożna) („żółto-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffff00",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ffff00"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ffff00"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Avia Świdnik (piłka nożna)"
+ },
+ "9480": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "8371": {
+  "barwy": [
+   "#000080",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://albatros-swidnik.futbolowo.pl/club/13363"
+ },
+ "135": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/475"
+ },
+ "9508": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lkpturka.futbolowo.pl/club/455"
+ },
+ "142": {
+  "barwyHerbu": [
+   "#b0d030",
+   "#301050"
+  ]
+ },
+ "224": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "220": {
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://olesniaolesniki.futbolowo.pl/club/477"
+ },
+ "9482": {
+  "barwyHerbu": [
+   "#f0d010",
+   "#101010"
+  ]
+ },
+ "9897": {
+  "barwy": [
+   "#000080",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/5261"
+ },
+ "81": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1090f0"
+  ]
+ },
+ "6672": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "170": {
+  "barwyHerbu": [
+   "#105090",
+   "#f0f0f0"
+  ]
+ },
+ "162": {
+  "barwyHerbu": [
+   "#109030",
+   "#70d010"
+  ]
+ },
+ "167": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#503010"
+  ]
+ },
+ "236": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#105010"
+  ]
+ },
+ "534": {
+  "barwyHerbu": [
+   "#101010",
+   "#107010"
+  ]
+ },
+ "172": {
+  "barwyHerbu": [
+   "#905010",
+   "#105030"
+  ]
+ },
+ "1494": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107010"
+  ]
+ },
+ "239": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1050d0"
+  ]
+ },
+ "66": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f07030"
+  ]
+ },
+ "237": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d03030"
+  ]
+ },
+ "530": {
+  "barwyHerbu": [
+   "#305030",
+   "#105030"
+  ]
+ },
+ "177": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f010"
+  ]
+ },
+ "532": {
+  "barwyHerbu": [
+   "#f01010",
+   "#505050"
+  ]
+ },
+ "9309": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0f0f0"
+  ]
+ },
+ "74": {
+  "barwyHerbu": [
+   "#101010",
+   "#d01010"
+  ]
+ },
+ "9951": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Unia Hrubieszów („biało-niebiesko-czerwono-zielone”; odcienie przybliżone wg opisu)"
+ },
+ "525": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107010"
+  ]
+ },
+ "175": {
+  "barwyHerbu": [
+   "#305010",
+   "#903030"
+  ]
+ }
+}

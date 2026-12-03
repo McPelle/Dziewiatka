@@ -1,0 +1,651 @@
+{
+ "70": {
+  "rokZalozenia": 1945,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Lwy Lubelszczyzny",
+  "stadion": "Stadion Ośrodka Sportu i Rekreacji w Biłgoraju; (Pojemność: 1495)",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF",
+    "paski_kos": "_whiteshoulders"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_whiteshoulders"
+   }
+  ],
+  "pojemnosc": 130,
+  "pojemnoscZ": "Łada Biłgoraj (sekcja o stadionie)",
+  "artykul": "Łada Biłgoraj"
+ },
+ "244": {},
+ "9": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Biało-niebiescy",
+  "stadion": "Miejski Ośrodek Sportu i Rekreacji \"Lewart\" Lubartów",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Lewart Lubartów (sekcja o stadionie)",
+  "artykul": "Lewart Lubartów"
+ },
+ "253": {
+  "rokZalozenia": 1924,
+  "barwy": "biało-zielone",
+  "przydomek": "Biało-Zieloni",
+  "stadion": "Stadion Miejski,; Radzyń Podlaski",
+  "stadionArtykul": "Radzyń Podlaski",
+  "stroje": [
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "FFFFFF",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Orlęta Radzyń Podlaski"
+ },
+ "60": {},
+ "6862": {
+  "rokZalozenia": 1952,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Duma Lotniczego Miasta",
+  "stadion": "Stadion Miejski im. Czesława Krygiera",
+  "stadionArtykul": "Stadion Miejski im. Czesława Krygiera w Świdniku",
+  "stroje": [
+   {
+    "lewareka": "0000ff",
+    "koszulka": "ffff00",
+    "prawareka": "0000ff",
+    "spodenki": "0000ff",
+    "skarpety": "ffff00"
+   },
+   {
+    "lewareka": "0000ff",
+    "koszulka": "0000ff",
+    "prawareka": "0000ff",
+    "spodenki": "0000ff",
+    "skarpety": "ffff00"
+   }
+  ],
+  "artykul": "Avia Świdnik (piłka nożna)"
+ },
+ "17": {},
+ "149": {
+  "rokZalozenia": 1960,
+  "barwy": "zielono-biało-czerwone",
+  "przydomek": "Świdnia",
+  "stadion": "Stadion KS Świdniczanka",
+  "artykul": "Świdniczanka Świdnik"
+ },
+ "67": {},
+ "5979": {
+  "rokZalozenia": 1979,
+  "barwy": "zielono-czarne",
+  "przydomek": "Zielono-Czarni; Duma Lubelszczyzny",
+  "stadion": "Stadion Górnika Łęczna",
+  "stadionArtykul": "Stadion Górnika Łęczna",
+  "stroje": [
+   {
+    "lewareka": "00cc66",
+    "koszulka": "00cc66",
+    "prawareka": "00cc66",
+    "spodenki": "000000",
+    "skarpety": "00cc66",
+    "paski_kos": "_leczna2223h"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "000000",
+    "paski_kos": "_leczna2223a"
+   },
+   {
+    "lewareka": "ffdd00",
+    "koszulka": "ffdd00",
+    "prawareka": "ffdd00",
+    "spodenki": "ffdd00",
+    "skarpety": "ffdd00",
+    "paski_kos": "_leczna2324"
+   }
+  ],
+  "pojemnosc": 746,
+  "pojemnoscZ": "Górnik Łęczna (sekcja o stadionie)",
+  "artykul": "Górnik Łęczna"
+ },
+ "140": {},
+ "251": {
+  "rokZalozenia": 1923,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion Miejski w Tomaszowie Lubelskim",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "0000ff",
+    "paski_kos": "_bluestripes"
+   }
+  ],
+  "artykul": "Tomasovia Tomaszów Lubelski (piłka nożna)"
+ },
+ "52": {},
+ "20": {},
+ "99": {},
+ "246": {
+  "rokZalozenia": 1923,
+  "barwy": "żółto-czerwone",
+  "przydomek": "Orły",
+  "stadion": "Stadion Miejski w Łukowie",
+  "artykul": "Orlęta Łuków"
+ },
+ "8353": {
+  "rokZalozenia": 1957,
+  "barwy": "biało-zielone",
+  "przydomek": "Akademicy, Wschodnie Charaktery",
+  "stadion": "Stadion MKS Podlasie",
+  "stadionArtykul": "Stadion MKS Podlasie w Białej Podlaskiej",
+  "stroje": [
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "FFFFFF",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "FDE910",
+    "koszulka": "FDE910",
+    "prawareka": "FDE910",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Podlasie Biała Podlaska"
+ },
+ "32": {},
+ "22": {},
+ "92": {},
+ "82": {
+  "rokZalozenia": 1926,
+  "barwy": "żółto-niebiesko-czerwone",
+  "przydomek": "żółto-niebiesko-czerwoni, huraganiści",
+  "stadion": "MOSiR w Międzyrzecu Podlaskim im. Bronisława Saczuka",
+  "pojemnosc": 1000,
+  "pojemnoscZ": "Huragan Międzyrzec Podlaski (sekcja o stadionie)",
+  "artykul": "Huragan Międzyrzec Podlaski"
+ },
+ "7390": {},
+ "88": {},
+ "21": {},
+ "31": {},
+ "35": {},
+ "5971": {},
+ "8892": {},
+ "8000": {
+  "rokZalozenia": 1923,
+  "barwy": "żółto-czerwone",
+  "przydomek": "Orły",
+  "stadion": "Stadion Miejski w Łukowie",
+  "artykul": "Orlęta Łuków"
+ },
+ "181": {},
+ "29": {},
+ "28": {},
+ "6271": {},
+ "48": {},
+ "37": {},
+ "43": {},
+ "36": {
+  "rokZalozenia": 1926,
+  "barwy": "biało-niebiesko-czerwone",
+  "przydomek": "Biało-niebiesko-czerwoni",
+  "stadion": "Sportowa 1 Izbica, Polska",
+  "stadionArtykul": "Izbica (miasto)",
+  "artykul": "Ruch Izbica"
+ },
+ "8672": {
+  "rokZalozenia": 1955,
+  "barwy": "biało-zielone",
+  "stadion": "Stadion Miejski",
+  "stadionArtykul": "Stadion Miejski w Chełmie",
+  "artykul": "Chełmianka Chełm"
+ },
+ "49": {},
+ "41": {},
+ "7": {
+  "rokZalozenia": 1923,
+  "barwy": "czerwono-niebieskie",
+  "stadion": "Stadion Miejski im, Edmunda Świtki",
+  "artykul": "Włodawianka Włodawa"
+ },
+ "45": {},
+ "5978": {},
+ "44": {},
+ "47": {},
+ "8311": {},
+ "127": {},
+ "59": {},
+ "58": {},
+ "51": {},
+ "8652": {},
+ "62": {
+  "rokZalozenia": 1951,
+  "barwy": "czerwono-zielono-granatowe",
+  "artykul": "Cisy Nałęczów"
+ },
+ "15": {},
+ "6": {
+  "rokZalozenia": 1951,
+  "artykul": "Stal Poniatowa"
+ },
+ "14": {},
+ "154": {
+  "rokZalozenia": 1945,
+  "barwy": "bordowo-biało-niebieskie",
+  "stadion": "Stadion MKS Sygnał, Lublin",
+  "stadionArtykul": "Stadion MKS Sygnał w Lublinie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 400,
+  "pojemnoscZ": "Sygnał Lublin (sekcja o stadionie)",
+  "artykul": "Sygnał Lublin"
+ },
+ "145": {},
+ "121": {},
+ "156": {},
+ "65": {},
+ "533": {},
+ "71": {},
+ "5974": {},
+ "7775": {},
+ "171": {},
+ "529": {},
+ "79": {},
+ "76": {},
+ "13": {},
+ "75": {},
+ "1492": {},
+ "528": {},
+ "173": {},
+ "1493": {},
+ "8": {},
+ "77": {},
+ "86": {},
+ "34": {},
+ "27": {},
+ "7065": {},
+ "84": {},
+ "7675": {},
+ "94": {},
+ "9479": {},
+ "8372": {
+  "rokZalozenia": 1924,
+  "barwy": "biało-zielone",
+  "przydomek": "Biało-Zieloni",
+  "stadion": "Stadion Miejski,; Radzyń Podlaski",
+  "stadionArtykul": "Radzyń Podlaski",
+  "stroje": [
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "FFFFFF",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Orlęta Radzyń Podlaski"
+ },
+ "187": {},
+ "95": {},
+ "25": {},
+ "24": {},
+ "89": {},
+ "193": {},
+ "19": {},
+ "18": {},
+ "42": {},
+ "46": {
+  "rokZalozenia": 1944,
+  "barwy": "niebiesko-biało–czerwone",
+  "przydomek": "Startowcy",
+  "stadion": "Stadion Miejski w Krasnymstawie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF",
+    "paski_kos": "_whitecollar"
+   }
+  ],
+  "pojemnosc": 197,
+  "pojemnoscZ": "Start Krasnystaw (sekcja o stadionie)",
+  "artykul": "Start Krasnystaw"
+ },
+ "103": {},
+ "104": {},
+ "38": {},
+ "7311": {},
+ "96": {},
+ "39": {},
+ "6528": {},
+ "8910": {
+  "rokZalozenia": 1926,
+  "barwy": "biało-niebiesko-czerwone",
+  "przydomek": "Biało-niebiesko-czerwoni",
+  "stadion": "Sportowa 1 Izbica, Polska",
+  "stadionArtykul": "Izbica (miasto)",
+  "artykul": "Ruch Izbica"
+ },
+ "6527": {},
+ "118": {},
+ "112": {},
+ "108": {},
+ "106": {},
+ "115": {},
+ "223": {},
+ "53": {},
+ "54": {},
+ "200": {},
+ "111": {},
+ "221": {},
+ "213": {},
+ "107": {},
+ "116": {},
+ "125": {},
+ "287": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Duma Powiśla",
+  "stadion": "Stadion MOSiR w Puławach",
+  "stadionArtykul": "Stadion MOSiR w Puławach",
+  "artykul": "Wisła Puławy (piłka nożna)"
+ },
+ "124": {},
+ "8367": {},
+ "129": {},
+ "227": {},
+ "148": {},
+ "6280": {},
+ "233": {},
+ "120": {},
+ "126": {},
+ "199": {},
+ "136": {},
+ "133": {},
+ "63": {},
+ "152": {},
+ "161": {},
+ "6225": {},
+ "159": {},
+ "222": {},
+ "147": {},
+ "155": {},
+ "215": {},
+ "9484": {},
+ "6532": {},
+ "153": {},
+ "137": {},
+ "144": {},
+ "73": {
+  "rokZalozenia": 1945,
+  "barwy": "biało-niebiesko-czerwono-zielone",
+  "przydomek": "Uniści",
+  "stadion": "Stadion Miejski MKS Unia Hrubieszów",
+  "pojemnosc": 780,
+  "pojemnoscZ": "Unia Hrubieszów (sekcja o stadionie)",
+  "artykul": "Unia Hrubieszów"
+ },
+ "7961": {},
+ "72": {},
+ "80": {},
+ "69": {},
+ "7246": {
+  "rokZalozenia": 1923,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion Miejski w Tomaszowie Lubelskim",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "0000ff",
+    "paski_kos": "_bluestripes"
+   }
+  ],
+  "artykul": "Tomasovia Tomaszów Lubelski (piłka nożna)"
+ },
+ "169": {},
+ "241": {},
+ "168": {},
+ "174": {},
+ "78": {},
+ "8955": {},
+ "7453": {
+  "rokZalozenia": 1945,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Lwy Lubelszczyzny",
+  "stadion": "Stadion Ośrodka Sportu i Rekreacji w Biłgoraju; (Pojemność: 1495)",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF",
+    "paski_kos": "_whiteshoulders"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_whiteshoulders"
+   }
+  ],
+  "pojemnosc": 130,
+  "pojemnoscZ": "Łada Biłgoraj (sekcja o stadionie)",
+  "artykul": "Łada Biłgoraj"
+ },
+ "527": {},
+ "8444": {},
+ "6268": {},
+ "184": {},
+ "5973": {},
+ "30": {},
+ "9952": {},
+ "90": {},
+ "91": {},
+ "189": {},
+ "192": {},
+ "23": {},
+ "5969": {},
+ "196": {},
+ "195": {},
+ "83": {},
+ "8443": {},
+ "26": {},
+ "191": {},
+ "9518": {},
+ "100": {},
+ "105": {},
+ "101": {},
+ "9517": {},
+ "40": {},
+ "9906": {},
+ "8911": {},
+ "8671": {},
+ "10063": {},
+ "9894": {},
+ "9893": {},
+ "56": {},
+ "119": {},
+ "214": {},
+ "5965": {},
+ "109": {},
+ "9895": {},
+ "117": {},
+ "113": {},
+ "6863": {
+  "rokZalozenia": 1951,
+  "artykul": "Stal Poniatowa"
+ },
+ "5966": {},
+ "201": {},
+ "5982": {},
+ "130": {},
+ "131": {},
+ "150": {},
+ "204": {},
+ "6273": {},
+ "7999": {},
+ "208": {},
+ "6484": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Biało-niebiescy",
+  "stadion": "Miejski Ośrodek Sportu i Rekreacji \"Lewart\" Lubartów",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Lewart Lubartów (sekcja o stadionie)",
+  "artykul": "Lewart Lubartów"
+ },
+ "141": {},
+ "234": {},
+ "143": {},
+ "8366": {},
+ "9277": {},
+ "6533": {},
+ "9896": {},
+ "134": {},
+ "9486": {},
+ "9898": {},
+ "9899": {
+  "rokZalozenia": 1952,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Duma Lotniczego Miasta",
+  "stadion": "Stadion Miejski im. Czesława Krygiera",
+  "stadionArtykul": "Stadion Miejski im. Czesława Krygiera w Świdniku",
+  "stroje": [
+   {
+    "lewareka": "0000ff",
+    "koszulka": "ffff00",
+    "prawareka": "0000ff",
+    "spodenki": "0000ff",
+    "skarpety": "ffff00"
+   },
+   {
+    "lewareka": "0000ff",
+    "koszulka": "0000ff",
+    "prawareka": "0000ff",
+    "spodenki": "0000ff",
+    "skarpety": "ffff00"
+   }
+  ],
+  "artykul": "Avia Świdnik (piłka nożna)"
+ },
+ "9480": {},
+ "8371": {},
+ "135": {},
+ "9508": {},
+ "142": {},
+ "224": {},
+ "220": {},
+ "9482": {},
+ "9897": {},
+ "81": {},
+ "6672": {},
+ "170": {},
+ "162": {},
+ "167": {},
+ "236": {},
+ "534": {},
+ "172": {},
+ "1494": {},
+ "239": {},
+ "66": {},
+ "237": {},
+ "530": {},
+ "177": {},
+ "532": {},
+ "9309": {},
+ "74": {},
+ "9951": {
+  "rokZalozenia": 1945,
+  "barwy": "biało-niebiesko-czerwono-zielone",
+  "przydomek": "Uniści",
+  "stadion": "Stadion Miejski MKS Unia Hrubieszów",
+  "pojemnosc": 780,
+  "pojemnoscZ": "Unia Hrubieszów (sekcja o stadionie)",
+  "artykul": "Unia Hrubieszów"
+ },
+ "525": {},
+ "175": {}
+}

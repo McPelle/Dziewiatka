@@ -1477,7 +1477,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_A/Lublin_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion OSiR",
+  "idMeczowe": "227",
+  "stadionId": "1387",
+  "miejscowoscStadionu": "Poniatowa",
+  "ulica": "11 Listopada 21",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284374/Pilka_Nozna/Lubelskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "148": {
   "id": "148",
@@ -1977,7 +1983,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Biala_Podlaska_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko GLZS Dąb",
+  "idMeczowe": "0",
+  "stadionId": "1458",
+  "miejscowoscStadionu": "Dębowa Kłoda",
+  "ulica": "Dębowa Kłoda 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/285451/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "90": {
   "id": "90",
@@ -2129,7 +2141,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
   ],
-  "stadion": null
+  "stadion": "Boisko LZS Leszkopol",
+  "idMeczowe": "9518",
+  "stadionId": "3081",
+  "miejscowoscStadionu": "Bezek",
+  "ulica": "-",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/276516/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "100": {
   "id": "100",
@@ -2197,7 +2215,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy",
+  "idMeczowe": "0",
+  "stadionId": "1706",
+  "miejscowoscStadionu": "Ruda-Huta",
+  "ulica": "Stanisława Wójtowicza -",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/279075/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8911": {
   "id": "8911",
@@ -2205,7 +2229,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Chelm/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe",
+  "idMeczowe": "8911",
+  "stadionId": "1649",
+  "miejscowoscStadionu": "Fajsławice",
+  "ulica": "Suchodoły 118",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/276513/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8671": {
   "id": "8671",
@@ -2321,7 +2351,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Gminny",
+  "idMeczowe": "9895",
+  "stadionId": "989",
+  "miejscowoscStadionu": "Urzędów",
+  "ulica": "Mikuszewskie 65",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/273516/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "117": {
   "id": "117",
@@ -2353,7 +2389,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion OSiR",
+  "idMeczowe": "6863",
+  "stadionId": "1387",
+  "miejscowoscStadionu": "Poniatowa",
+  "ulica": "11 Listopada 21",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/275942/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5966": {
   "id": "5966",
@@ -2565,7 +2607,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion MOSiR / boisko boczne",
+  "idMeczowe": "0",
+  "stadionId": "2777",
+  "miejscowoscStadionu": "Puławy",
+  "ulica": "Hauke-Bosaka 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/271981/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "134": {
   "id": "134",
@@ -2597,7 +2645,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
   ],
-  "stadion": null
+  "stadion": "Arena Lublin - boisko boczne",
+  "idMeczowe": "9898",
+  "stadionId": "1640",
+  "miejscowoscStadionu": "Lublin",
+  "ulica": "Stadionowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/280613/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9899": {
   "id": "9899",
@@ -2605,7 +2659,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion MKS Avia / boisko boczne",
+  "idMeczowe": "9899",
+  "stadionId": "2114",
+  "miejscowoscStadionu": "Świdnik",
+  "ulica": "Sportowa 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/274347/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9480": {
   "id": "9480",
@@ -2649,7 +2709,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie",
+  "idMeczowe": "9508",
+  "stadionId": "5582",
+  "miejscowoscStadionu": "Pliszczyn",
+  "ulica": "108A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/277394/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "142": {
   "id": "142",
@@ -2701,7 +2767,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Lublin_IV/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Wierzchowiska",
+  "idMeczowe": "0",
+  "stadionId": "1741",
+  "miejscowoscStadionu": "Wierzchowiska Pierwsze",
+  "ulica": "63",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302819/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "81": {
   "id": "81",
@@ -2913,7 +2985,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/Klasa_B/Zamosc_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1285",
+  "miejscowoscStadionu": "Hrubieszów",
+  "ulica": "Ciesielczuka 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295513/Pilka_Nozna/Lubelskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "525": {
   "id": "525",

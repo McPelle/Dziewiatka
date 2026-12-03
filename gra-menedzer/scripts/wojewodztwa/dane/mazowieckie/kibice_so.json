@@ -1,0 +1,267 @@
+{
+ "Broń Radom": {
+  "url": "https://stadionowioprawcy.net/ekipy/bron-radom/",
+  "nazwa": "Broń Radom",
+  "zgody": [
+   "Powiślanka Lipsko"
+  ],
+  "kosy": [
+   "Radomiak Radom",
+   "Legia Warszawa"
+  ],
+  "grupy": [
+   "MG'04 - Młoda Gwardia (h)",
+   "MB'12 (h)",
+   "Ultras Broń Radom (u)"
+  ],
+  "rok": 1926,
+  "barwy": "biało-czerwono-niebieskie"
+ },
+ "GKP Targówek": {
+  "url": "https://stadionowioprawcy.net/ekipy/gkp-targowek/",
+  "nazwa": "GKP Targówek",
+  "zgody": [
+   "Nadnarwianka Pułtusk",
+   "Mazur Radzymin",
+   "Dolcan Ząbki"
+  ],
+  "kosy": [
+   "Polonia Warszawa",
+   "Broń Radom"
+  ],
+  "grupy": [
+   "UTZH'08 - Ultras Targówek Zielona Horda (u)"
+  ],
+  "rok": 1953,
+  "barwy": "zielono-białe"
+ },
+ "MKS Ciechanów": {
+  "url": "https://stadionowioprawcy.net/ekipy/mks-ciechanow/",
+  "nazwa": "MKS Ciechanów",
+  "zgody": [
+   "Świt Nowy Dwór Mazowiecki",
+   "Bug Wyszków"
+  ],
+  "kosy": [
+   "Wisła Płock",
+   "Polonia Warszawa",
+   "Kasztelan Sierpc",
+   "Mławianka Mława"
+  ],
+  "grupy": [
+   "BZ'03 - Brygaza Zamek (u)",
+   "Młoda Wiara (h)"
+  ],
+  "rok": 1927,
+  "barwy": "zielono-biało-czerwone"
+ },
+ "Mazovia Mińsk Mazowiecki": {
+  "url": "https://stadionowioprawcy.net/ekipy/mazovia-minsk-mazowiecki/",
+  "nazwa": "Mazovia Mińsk Mazowiecki",
+  "zgody": [
+   "Pogoń Siedlce",
+   "AZS Podlasie Biała Podlaska",
+   "Dolcan Ząbki"
+  ],
+  "uklady": [
+   "Hutnik Huta Czechy"
+  ],
+  "kosy": [
+   "Polonia Warszawa"
+  ],
+  "grupy": [
+   "EP'11",
+   "MM'15"
+  ],
+  "rok": 1925,
+  "barwy": "czerwono-biało-niebieskie"
+ },
+ "Mazur Radzymin": {
+  "url": "https://stadionowioprawcy.net/ekipy/mazur-radzymin/",
+  "nazwa": "Mazur Radzymin",
+  "zgody": [
+   "Dolcan Ząbki",
+   "GKP Targówek"
+  ],
+  "kosy": [
+   "Polonia Warszawa",
+   "Orły Zielonka",
+   "Bóbr Tłuszcz"
+  ],
+  "grupy": [
+   "Młody Mazur (u/h)",
+   "Nowe Pokolenie'13 (u/h)"
+  ],
+  "rok": 1923,
+  "barwy": "biało-czarne"
+ },
+ "Nadnarwianka Pułtusk": {
+  "url": "https://stadionowioprawcy.net/ekipy/nadnarwianka-pultusk/",
+  "nazwa": "Nadnarwianka Pułtusk",
+  "zgody": [
+   "GKP Targówek"
+  ],
+  "kosy": [
+   "Polonia Warszawa"
+  ],
+  "rok": 1921,
+  "barwy": "niebiesko-żółto-czerwone"
+ },
+ "Narew Ostrołęka": {
+  "url": "https://stadionowioprawcy.net/ekipy/narew-ostroleka/",
+  "nazwa": "Narew Ostrołęka",
+  "zgody": [
+   "KS Piaseczno",
+   "AZS AWF Warszawa"
+  ],
+  "kosy": [
+   "Polonia Warszawa",
+   "Wisła Płock",
+   "Mazur Karczew",
+   "Szydłowianka Szydłowiec"
+  ],
+  "grupy": [
+   "NU - Narew Ultras'12 (u)"
+  ],
+  "rok": 1962,
+  "barwy": "niebiesko-czerwone"
+ },
+ "Pogoń Grodzisk Mazowiecki": {
+  "url": "https://stadionowioprawcy.net/ekipy/pogon-grodzisk-mazowiecki/",
+  "nazwa": "Pogoń Grodzisk Mazowiecki",
+  "zgody": [
+   "Znicz Pruszków"
+  ],
+  "kosy": [
+   "Widzew Łódź",
+   "Broń Radom",
+   "Polonia Warszawa"
+  ],
+  "grupy": [
+   "Mad Boys",
+   "Young Fans"
+  ],
+  "rok": 1922,
+  "barwy": "czerwono-białe"
+ },
+ "Polonia Warszawa": {
+  "url": "https://stadionowioprawcy.net/ekipy/polonia-warszawa/",
+  "nazwa": "Polonia Warszawa",
+  "uklady": [
+   "Ligallo Fondo Norte – Real Saragossa"
+  ],
+  "grupy": [
+   "Crazy Group’01 (h)",
+   "Ultras Enigma (u)"
+  ],
+  "rok": 1911,
+  "barwy": "czarno-biało-czerwono-czarne"
+ },
+ "Powiślanka Lipsko": {
+  "url": "https://stadionowioprawcy.net/ekipy/powislanka-lipsko/",
+  "nazwa": "Powiślanka Lipsko",
+  "zgody": [
+   "Broń Radom"
+  ],
+  "uklady": [
+   "KSZO Ostrowiec Świętokrzyski",
+   "Zwolenianka Zwoleń"
+  ],
+  "kosy": [
+   "Radomiak Radom",
+   "Korona Kielce",
+   "Proch Pionki",
+   "Szydłowianka Szydłowiec"
+  ],
+  "rok": 1964,
+  "barwy": "biało-zielono-czerwone"
+ },
+ "Radomiak Radom": {
+  "url": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
+  "nazwa": "Radomiak Radom",
+  "zgody": [
+   "Legia Warszawa"
+  ],
+  "kosy": [
+   "Broń Radom",
+   "Korona Kielce",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Motor Lublin",
+   "GKS Tychy",
+   "Polonia Warszawa",
+   "Resovia Rzeszów"
+  ],
+  "grupy": [
+   "Radomscy Chuligani (h)",
+   "Ultras Radomiak (u)"
+  ],
+  "rok": 1910,
+  "barwy": "zielono-biało-zielone"
+ },
+ "Victoria Sulejówek": {
+  "url": "https://stadionowioprawcy.net/ekipy/victoria-sulejowek/",
+  "nazwa": "Victoria Sulejówek",
+  "zgody": [
+   "Józefovia Józefów",
+   "Płomień Dębe Wielkie",
+   "Victoria Kałuszyn",
+   "KS Warka"
+  ],
+  "kosy": [
+   "Unia Skierniewice",
+   "Polonia Warszawa",
+   "Widzew Łódź",
+   "Powiślanka Lipsko",
+   "Broń Radom",
+   "Pelikan Łowicz"
+  ],
+  "grupy": [
+   "Victoria Sulejówek Ultras (u)",
+   "Młoda Victoria Sulejówek (u)"
+  ],
+  "rok": 1957,
+  "barwy": "żółto-biało-niebieskie"
+ },
+ "Znicz Pruszków": {
+  "url": "https://stadionowioprawcy.net/ekipy/znicz-pruszkow/",
+  "nazwa": "Znicz Pruszków",
+  "zgody": [
+   "Pogoń Grodzisk Mazowiecki",
+   "Ursus Warszawa",
+   "GLKS Nadarzyn"
+  ],
+  "kosy": [
+   "Polonia Warszawa",
+   "Wisła Płock",
+   "Podbeskidzie Bielsko-Biała"
+  ],
+  "grupy": [
+   "Pruszkowscy Fanatycy"
+  ],
+  "rok": 1923,
+  "barwy": "żółto-czerwone"
+ },
+ "Świt Nowy Dwór Mazowiecki": {
+  "url": "https://stadionowioprawcy.net/ekipy/swit-nowy-dwor-mazowiecki/",
+  "nazwa": "Świt Nowy Dwór Mazowiecki",
+  "zgody": [
+   "MKS Ciechanów"
+  ],
+  "uklady": [
+   "Legionovia Legionowo"
+  ],
+  "kosy": [
+   "Polonia Warszawa",
+   "Broń Radom",
+   "Unia Skierniewice",
+   "Pelikan Łowicz",
+   "Szydłowianka Szydłowiec"
+  ],
+  "grupy": [
+   "MKS Stoned Hunters (h)",
+   "Ultras Świt (u)"
+  ],
+  "rok": 1935,
+  "barwy": "biało-zielone"
+ }
+}

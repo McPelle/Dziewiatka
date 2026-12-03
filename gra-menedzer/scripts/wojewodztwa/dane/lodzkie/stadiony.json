@@ -1766,5 +1766,45 @@
   "wymiary": "? x ?",
   "oswietlenie": "",
   "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2245/informacje/Boisko_LKS_Kopernik/"
+ },
+ "957": {
+  "miejscowosc": "Tomaszów Mazowiecki",
+  "ulica": "Nowowiejska 9/27",
+  "pojemnosc": 8000,
+  "wymiary": "99 x 66",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/957/informacje/Stadion_im_Braci_Gadajow/"
+ },
+ "2022": {
+  "miejscowosc": "Lubochnia",
+  "ulica": "Łódzka 57a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2022/informacje/Stadion_Gminny/"
+ },
+ "2946": {
+  "miejscowosc": "Ustków",
+  "ulica": "26",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2946/informacje/Boisko_UKS_Ustkow/"
+ },
+ "2940": {
+  "miejscowosc": "Osiek",
+  "ulica": "120",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2940/informacje/Boisko_KS_Osiek/"
+ },
+ "2041": {
+  "miejscowosc": "Obrów",
+  "ulica": "Pojemność",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lodzkie/2041/informacje/Boisko_sportowe/"
  }
 }

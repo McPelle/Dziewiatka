@@ -1,0 +1,3070 @@
+{
+ "368": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Górnik Konin („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Górnik Konin"
+ },
+ "1475": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Pogoń Nowe Skalmierzyce („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Pogoń Nowe Skalmierzyce"
+ },
+ "3567": {
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Mieszko Gniezno",
+  "barwy": [
+   "#000000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://antares-zalasewo.futbolowo.pl/club/1708"
+ },
+ "3728": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107030"
+  ]
+ },
+ "3613": {
+  "barwyHerbu": [
+   "#105090",
+   "#f0f0f0"
+  ]
+ },
+ "3584": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Obra Kościan („czerwono-biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ff0000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#0000ff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Obra Kościan"
+ },
+ "3660": {
+  "barwy": [
+   "#ffffff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://basztaprzedecz.futbolowo.pl/club/3124"
+ },
+ "3639": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Kania Gostyń („biało-niebiesko-białe”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#000099",
+    "wzor": "jednolity",
+    "spodenki": "#000099",
+    "getry": "#ffffff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#000099",
+    "dodatek": "#000099",
+    "wzor": "jednolity",
+    "spodenki": "#000099",
+    "getry": "#000099"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Kania Gostyń"
+ },
+ "3631": {
+  "barwy": [
+   "#0057b8",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Polonia Chodzież („niebiesko-czerwono-żółte”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#003fff",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ffff00"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Polonia Chodzież"
+ },
+ "360": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0f0d0"
+  ]
+ },
+ "3592": {
+  "barwyHerbu": [
+   "#f0d030",
+   "#f0d010"
+  ]
+ },
+ "3612": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Warta Śrem („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#000066",
+    "dodatek": "#000066",
+    "wzor": "jednolity",
+    "spodenki": "#000066",
+    "getry": "#fcfcff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#fafffa",
+    "dodatek": "#1600cc",
+    "wzor": "jednolity",
+    "spodenki": "#1600cc",
+    "getry": "#1600cc"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Warta Śrem"
+ },
+ "1470": {
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#000000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ff0000",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Astra Krotoszyn",
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#103070"
+  ]
+ },
+ "3865": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "3573": {
+  "barwy": [
+   "#d7141a",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Huragan Pobiedziska („czerwono-czarne”; odcienie przybliżone wg opisu)"
+ },
+ "359": {
+  "barwy": [
+   "#ffd700",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Nielba Wągrowiec (piłka nożna) („żółto-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffcc33",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#ffcc33"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#000000",
+    "dodatek": "#ffcc33",
+    "wzor": "jednolity",
+    "spodenki": "#ffcc33",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Nielba Wągrowiec (piłka nożna)"
+ },
+ "355": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f01030"
+  ]
+ },
+ "3859": {
+  "barwyHerbu": [
+   "#1090d0",
+   "#1090b0"
+  ]
+ },
+ "3565": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "7384": {
+  "barwyHerbu": [
+   "#109050",
+   "#109030"
+  ]
+ },
+ "3623": {
+  "barwy": [
+   "#0000ff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/4497"
+ },
+ "7271": {
+  "barwyHerbu": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "366": {
+  "barwyHerbu": [
+   "#70b0f0",
+   "#f0f0f0"
+  ]
+ },
+ "3726": {
+  "barwy": [
+   "#ffff00",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/2362"
+ },
+ "3566": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "barwyZ": "pl.wikipedia: Sparta Oborniki („biało-zielono-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#008000",
+    "wzor": "jednolity",
+    "spodenki": "#008000",
+    "getry": "#008000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#008000",
+    "dodatek": "#008000",
+    "wzor": "jednolity",
+    "spodenki": "#008000",
+    "getry": "#008000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Sparta Oborniki"
+ },
+ "3570": {
+  "barwyHerbu": [
+   "#50b050",
+   "#d0b070"
+  ]
+ },
+ "3606": {
+  "barwyHerbu": [
+   "#307010",
+   "#101010"
+  ]
+ },
+ "3624": {
+  "barwy": [
+   "#000080",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/24027"
+ },
+ "3603": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0f0f0"
+  ]
+ },
+ "3625": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Polonia Jastrowie („biało-czerwono-niebieskie”; odcienie przybliżone wg opisu)"
+ },
+ "3632": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/4494"
+ },
+ "3598": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Sparta Szamotuły („niebiesko-biało-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Sparta Szamotuły"
+ },
+ "3688": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#103070"
+  ]
+ },
+ "3720": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/11341"
+ },
+ "7382": {
+  "barwyHerbu": [
+   "#309030",
+   "#f0f0f0"
+  ]
+ },
+ "3699": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "3614": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Stella Luboń („żółto-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#d0213b",
+    "dodatek": "#d0213b",
+    "wzor": "jednolity",
+    "spodenki": "#d0213b",
+    "getry": "#d0213b"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#e3cd34",
+    "dodatek": "#9f0521",
+    "wzor": "jednolity",
+    "spodenki": "#9f0521",
+    "getry": "#9f0521"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Stella Luboń"
+ },
+ "3704": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Polonia Środa Wielkopolska („niebiesko-białe-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff0000",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ff0000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#0300fd",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#0300fd",
+    "getry": "#0300fd"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Polonia Środa Wielkopolska"
+ },
+ "3662": {
+  "barwyHerbu": [
+   "#1090d0",
+   "#f0f010"
+  ]
+ },
+ "8966": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "8765": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Unia Swarzędz („niebiesko-białe”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0041f6",
+    "dodatek": "#0041f6",
+    "wzor": "jednolity",
+    "spodenki": "#0041f6",
+    "getry": "#0041f6"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#f5f814",
+    "dodatek": "#f5f814",
+    "wzor": "jednolity",
+    "spodenki": "#f5f814",
+    "getry": "#f5f814"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Unia Swarzędz"
+ },
+ "8003": {
+  "barwy": [
+   "#007953",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Warta Poznań (piłka nożna)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#004300",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#ffffff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#008000",
+    "wzor": "jednolity",
+    "spodenki": "#008000",
+    "getry": "#008000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Warta Poznań (piłka nożna)"
+ },
+ "3609": {
+  "barwyHerbu": [
+   "#303050",
+   "#d0d0d0"
+  ]
+ },
+ "3587": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Olimpia Koło („biało-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#ff0033",
+    "wzor": "jednolity",
+    "spodenki": "#ff0033",
+    "getry": "#ffffff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#000080",
+    "dodatek": "#000080",
+    "wzor": "jednolity"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Olimpia Koło"
+ },
+ "3591": {
+  "barwy": [
+   "#0057b8",
+   "#ffd700"
+  ],
+  "barwyZ": "pl.wikipedia: SKP Słupca („niebiesko-żółte”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#006633",
+    "wzor": "jednolity",
+    "spodenki": "#006633"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): SKP Słupca"
+ },
+ "3569": {
+  "barwy": [
+   "#ff0000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lechiakostrzyn.futbolowo.pl/club/1711"
+ },
+ "3666": {
+  "barwy": [
+   "#008000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://raszkowiankaraszkow.futbolowo.pl/club/3112"
+ },
+ "3710": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#303030"
+  ]
+ },
+ "3667": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3658": {
+  "barwyHerbu": [
+   "#103050",
+   "#101050"
+  ]
+ },
+ "399": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Jarota Jarocin („żółto-czerwono-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff0033",
+    "dodatek": "#ff0033",
+    "wzor": "jednolity",
+    "spodenki": "#ff0033",
+    "getry": "#ff0033"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Jarota Jarocin"
+ },
+ "3778": {
+  "barwyHerbu": [
+   "#f01010",
+   "#d01010"
+  ]
+ },
+ "3765": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/3214"
+ },
+ "3946": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1070d0"
+  ]
+ },
+ "3804": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: LKS Jankowy („biało-niebieskie”; odcienie przybliżone wg opisu)"
+ },
+ "3644": {
+  "barwyHerbu": [
+   "#3050b0",
+   "#b05090"
+  ]
+ },
+ "3642": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f03030"
+  ]
+ },
+ "3800": {
+  "barwyHerbu": [
+   "#305090",
+   "#f0f010"
+  ]
+ },
+ "7376": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: KKS Kalisz („niebiesko-biało-zielone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#164cb0",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#20a566"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#20a566",
+    "dodatek": "#20a566",
+    "wzor": "jednolity",
+    "spodenki": "#20a566",
+    "getry": "#20a566"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): KKS Kalisz"
+ },
+ "1482": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "1478": {
+  "barwyHerbu": [
+   "#105090",
+   "#f0f0f0"
+  ]
+ },
+ "3758": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/2660"
+ },
+ "3648": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/3759"
+ },
+ "3580": {
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/2129"
+ },
+ "3898": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/9666"
+ },
+ "3713": {
+  "barwyHerbu": [
+   "#30b090",
+   "#b0b070"
+  ]
+ },
+ "6984": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0f0f0"
+  ]
+ },
+ "3715": {
+  "barwyHerbu": [
+   "#30b0f0",
+   "#103030"
+  ]
+ },
+ "3633": {
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/573"
+ },
+ "3568": {
+  "barwy": [
+   "#0000ff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/1715"
+ },
+ "3634": {
+  "barwy": [
+   "#ffff00",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pogonlobzenica.futbolowo.pl/club/4523"
+ },
+ "3722": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pogonlobzenica.futbolowo.pl/club/26556"
+ },
+ "3635": {
+  "barwyHerbu": [
+   "#f03030",
+   "#d03030"
+  ]
+ },
+ "3622": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "3730": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "3727": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/6577"
+ },
+ "3571": {
+  "barwyHerbu": [
+   "#f0d010",
+   "#101030"
+  ]
+ },
+ "9006": {
+  "barwyHerbu": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "3637": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "3627": {
+  "barwyHerbu": [
+   "#d03030",
+   "#f0f0f0"
+  ]
+ },
+ "6805": {
+  "barwyHerbu": [
+   "#1090f0",
+   "#90d0f0"
+  ]
+ },
+ "3867": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://antares-zalasewo.futbolowo.pl/club/11698"
+ },
+ "3698": {
+  "barwyHerbu": [
+   "#f01030",
+   "#f0f0f0"
+  ]
+ },
+ "6807": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomiennekla.futbolowo.pl/club/628"
+ },
+ "3619": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Polonia Poznań („biało-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Polonia Poznań"
+ },
+ "3621": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomiennekla.futbolowo.pl/club/630"
+ },
+ "3858": {
+  "barwy": [
+   "#ffffff",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://tpswinogrady.futbolowo.pl/club/10016"
+ },
+ "3835": {
+  "barwy": [
+   "#ffffff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://tpswinogrady.futbolowo.pl/club/7764"
+ },
+ "6830": {
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/11333"
+ },
+ "3856": {
+  "barwyHerbu": [
+   "#10b010",
+   "#101090"
+  ]
+ },
+ "3851": {
+  "barwyHerbu": [
+   "#1010f0",
+   "#f0f0f0"
+  ]
+ },
+ "7103": {
+  "barwy": [
+   "#007fff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://tpswinogrady.futbolowo.pl/club/4282"
+ },
+ "3691": {
+  "barwyHerbu": [
+   "#50b050",
+   "#d0b070"
+  ]
+ },
+ "8083": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f010"
+  ]
+ },
+ "3695": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101050"
+  ]
+ },
+ "3707": {
+  "barwy": [
+   "#ffffff",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Przemysław Poznań („biało-czarno-zielone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#fbfbfb",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#fbfbfb"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#008000",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Przemysław Poznań"
+ },
+ "6835": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://tpswinogrady.futbolowo.pl/club/5116"
+ },
+ "6478": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3646": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101090"
+  ]
+ },
+ "3595": {
+  "barwyHerbu": [
+   "#10b030",
+   "#d0d030"
+  ]
+ },
+ "3605": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Patria Buk („zielono-białe”; odcienie przybliżone wg opisu)"
+ },
+ "3864": {
+  "barwyHerbu": [
+   "#f07010",
+   "#f0f0f0"
+  ]
+ },
+ "3746": {
+  "barwyHerbu": [
+   "#1090d0",
+   "#f0f0f0"
+  ]
+ },
+ "3846": {
+  "barwyHerbu": [
+   "#1070b0",
+   "#f0f030"
+  ]
+ },
+ "3596": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "3744": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ukssrem.futbolowo.pl/club/3246"
+ },
+ "3575": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#10b0f0"
+  ]
+ },
+ "3676": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Promień Opalenica („niebiesko-białe”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Promień Opalenica"
+ },
+ "3671": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ukssrem.futbolowo.pl/club/4961"
+ },
+ "3601": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#1010b0"
+  ]
+ },
+ "3682": {
+  "barwyHerbu": [
+   "#105050",
+   "#103050"
+  ]
+ },
+ "3602": {
+  "barwy": [
+   "#0000ff",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://rywal-klon-mochy.futbolowo.pl/club/2189"
+ },
+ "1468": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ckszbiersk.futbolowo.pl/club/9262"
+ },
+ "3757": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/3211"
+ },
+ "3647": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "3756": {
+  "barwyHerbu": [
+   "#907030",
+   "#503010"
+  ]
+ },
+ "3588": {
+  "barwyHerbu": [
+   "#305070",
+   "#f0f0f0"
+  ]
+ },
+ "3653": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
+ },
+ "3640": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ukssrem.futbolowo.pl/club/2210"
+ },
+ "7473": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "6822": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3938": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#b0b0d0"
+  ]
+ },
+ "3895": {
+  "barwyHerbu": [
+   "#70d0f0",
+   "#70b0d0"
+  ]
+ },
+ "3742": {
+  "barwyHerbu": [
+   "#101030",
+   "#103070"
+  ]
+ },
+ "3645": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/5399"
+ },
+ "3751": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#101090"
+  ]
+ },
+ "7648": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#d0d030"
+  ]
+ },
+ "3708": {
+  "barwyHerbu": [
+   "#303010",
+   "#101010"
+  ]
+ },
+ "3907": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomienopatow.futbolowo.pl/club/10392"
+ },
+ "3582": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Victoria Ostrzeszów („biało-niebieskie”; odcienie przybliżone wg opisu)"
+ },
+ "1469": {
+  "barwyHerbu": [
+   "#b09010",
+   "#907010"
+  ]
+ },
+ "1481": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://raszkowiankaraszkow.futbolowo.pl/club/11307"
+ },
+ "3940": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3802": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "3799": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomienopatow.futbolowo.pl/club/10760"
+ },
+ "3806": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#303050"
+  ]
+ },
+ "1477": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "6981": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0d0d0"
+  ]
+ },
+ "1483": {
+  "barwyHerbu": [
+   "#101010",
+   "#f09010"
+  ]
+ },
+ "3797": {
+  "barwyHerbu": [
+   "#f03030",
+   "#f0f0f0"
+  ]
+ },
+ "3941": {
+  "barwyHerbu": [
+   "#f0f050",
+   "#f0f0f0"
+  ]
+ },
+ "3817": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: CKS Zbiersk („biało-czerwono-zielone”; odcienie przybliżone wg opisu)"
+ },
+ "402": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffd700"
+  ],
+  "barwyZ": "pl.wikipedia: Tur Turek („Zielono-Żółto-Czarne”; odcienie przybliżone wg opisu)"
+ },
+ "1479": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "3783": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Górnik Konin („biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Górnik Konin"
+ },
+ "3788": {
+  "barwyHerbu": [
+   "#101010",
+   "#307010"
+  ]
+ },
+ "3779": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1070b0"
+  ]
+ },
+ "3768": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#507010"
+  ]
+ },
+ "8767": {
+  "barwyHerbu": [
+   "#305090",
+   "#305070"
+  ]
+ },
+ "3785": {
+  "barwy": [
+   "#0000ff",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://raszkowiankaraszkow.futbolowo.pl/club/8133"
+ },
+ "3656": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://raszkowiankaraszkow.futbolowo.pl/club/3121"
+ },
+ "8100": {
+  "barwyHerbu": [
+   "#f03030",
+   "#f0f0f0"
+  ]
+ },
+ "3655": {
+  "barwyHerbu": [
+   "#305050",
+   "#303050"
+  ]
+ },
+ "1480": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ckszbiersk.futbolowo.pl/club/2162"
+ },
+ "3787": {
+  "barwyHerbu": [
+   "#101010",
+   "#b0b0b0"
+  ]
+ },
+ "3819": {
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://piastgrodziec.futbolowo.pl/club/12032"
+ },
+ "7975": {
+  "barwyHerbu": [
+   "#301010",
+   "#901010"
+  ]
+ },
+ "3626": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#50b030"
+  ]
+ },
+ "3719": {
+  "barwyHerbu": [
+   "#b0d090",
+   "#b0d070"
+  ]
+ },
+ "8451": {
+  "barwyHerbu": [
+   "#10b0d0",
+   "#301030"
+  ]
+ },
+ "3872": {
+  "barwy": [
+   "#007fff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/11340"
+ },
+ "3712": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107010"
+  ]
+ },
+ "9163": {
+  "barwy": [
+   "#000080",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/24027"
+ },
+ "3721": {
+  "barwyHerbu": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "3723": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d03030"
+  ]
+ },
+ "3735": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/6578"
+ },
+ "3716": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pogonlobzenica.futbolowo.pl/club/9083"
+ },
+ "3717": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3725": {
+  "barwyHerbu": [
+   "#50b0f0",
+   "#90d0f0"
+  ]
+ },
+ "7476": {
+  "barwyHerbu": [
+   "#b09090",
+   "#909090"
+  ]
+ },
+ "9170": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "barwyZ": "pl.wikipedia: Sparta Oborniki („biało-zielono-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#008000",
+    "wzor": "jednolity",
+    "spodenki": "#008000",
+    "getry": "#008000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#008000",
+    "dodatek": "#008000",
+    "wzor": "jednolity",
+    "spodenki": "#008000",
+    "getry": "#008000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Sparta Oborniki"
+ },
+ "6477": {
+  "barwy": [
+   "#ffd700",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Nielba Wągrowiec (piłka nożna) („żółto-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffcc33",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#ffcc33"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#000000",
+    "dodatek": "#ffcc33",
+    "wzor": "jednolity",
+    "spodenki": "#ffcc33",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Nielba Wągrowiec (piłka nożna)"
+ },
+ "3733": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Fortuna Wieleń („żółto-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffff00",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#ffff00",
+    "getry": "#ffff00"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Fortuna Wieleń"
+ },
+ "8078": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#107030"
+  ]
+ },
+ "3687": {
+  "barwyHerbu": [
+   "#f0d050",
+   "#f0f0f0"
+  ]
+ },
+ "3839": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0f0f0"
+  ]
+ },
+ "3739": {
+  "barwy": [
+   "#fe7f00",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/4812"
+ },
+ "3736": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3729": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/251"
+ },
+ "3636": {
+  "barwyHerbu": [
+   "#f07010",
+   "#f0f0f0"
+  ]
+ },
+ "3853": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "3617": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0f050"
+  ]
+ },
+ "3828": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Patria Buk („zielono-białe”; odcienie przybliżone wg opisu)"
+ },
+ "3579": {
+  "barwy": [
+   "#0057b8",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Sokół Pniewy („niebiesko-czerwono-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff0000",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ff0000",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Sokół Pniewy"
+ },
+ "8770": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#103050"
+  ]
+ },
+ "3862": {
+  "barwyHerbu": [
+   "#1070b0",
+   "#f0f0f0"
+  ]
+ },
+ "3848": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "3709": {
+  "barwyHerbu": [
+   "#101010",
+   "#d0b090"
+  ]
+ },
+ "3684": {
+  "barwyHerbu": [
+   "#101010",
+   "#f01010"
+  ]
+ },
+ "387": {
+  "barwyHerbu": [
+   "#105070",
+   "#103050"
+  ]
+ },
+ "9084": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "8471": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Kotwica Kórnik („zielono-białe”; odcienie przybliżone wg opisu)"
+ },
+ "3616": {
+  "barwy": [
+   "#f39200",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: TPS Winogrady („Pomarańczowo-Czarne”; odcienie przybliżone wg opisu)"
+ },
+ "6801": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Victoria Września („zielono-białe”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#00c060",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#00c060",
+    "getry": "#00c060"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Victoria Września"
+ },
+ "7480": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Polonia Środa Wielkopolska („niebiesko-białe-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff0000",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ff0000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#0300fd",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#0300fd",
+    "getry": "#0300fd"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Polonia Środa Wielkopolska"
+ },
+ "6986": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0f050"
+  ]
+ },
+ "3663": {
+  "barwyHerbu": [
+   "#1070b0",
+   "#f0d010"
+  ]
+ },
+ "7970": {
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ffffff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Mieszko Gniezno",
+  "barwy": [
+   "#000000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://antares-zalasewo.futbolowo.pl/club/1708"
+ },
+ "3861": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f03010"
+  ]
+ },
+ "8474": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://antares-zalasewo.futbolowo.pl/club/18689"
+ },
+ "8766": {
+  "barwyHerbu": [
+   "#f01010",
+   "#f0f0f0"
+  ]
+ },
+ "7716": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3576": {
+  "barwyHerbu": [
+   "#f03030",
+   "#309030"
+  ]
+ },
+ "3705": {
+  "barwy": [
+   "#000000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ukssrem.futbolowo.pl/club/3808"
+ },
+ "3589": {
+  "barwy": [
+   "#0057b8",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Grom Wolsztyn („niebiesko-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#0000ff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Grom Wolsztyn"
+ },
+ "3673": {
+  "barwyHerbu": [
+   "#105090",
+   "#f0f0f0"
+  ]
+ },
+ "3745": {
+  "barwyHerbu": [
+   "#7090d0",
+   "#5090d0"
+  ]
+ },
+ "3753": {
+  "barwyHerbu": [
+   "#101010",
+   "#1050b0"
+  ]
+ },
+ "3680": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3577": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#3090b0"
+  ]
+ },
+ "3889": {
+  "barwyHerbu": [
+   "#303030",
+   "#101010"
+  ]
+ },
+ "3674": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1070d0"
+  ]
+ },
+ "3823": {
+  "barwyHerbu": [
+   "#f0f0d0",
+   "#d0d0b0"
+  ]
+ },
+ "3888": {
+  "barwyHerbu": [
+   "#109010",
+   "#101010"
+  ]
+ },
+ "3892": {
+  "barwy": [
+   "#800000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/10155"
+ },
+ "3826": {
+  "barwyHerbu": [
+   "#90d0d0",
+   "#f0f0f0"
+  ]
+ },
+ "8774": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "barwyZ": "pl.wikipedia: Kania Gostyń („biało-niebiesko-białe”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#000099",
+    "wzor": "jednolity",
+    "spodenki": "#000099",
+    "getry": "#ffffff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#000099",
+    "dodatek": "#000099",
+    "wzor": "jednolity",
+    "spodenki": "#000099",
+    "getry": "#000099"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Kania Gostyń"
+ },
+ "8422": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Obra Kościan („czerwono-biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#ff0000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#0000ff",
+    "dodatek": "#ffffff",
+    "wzor": "jednolity",
+    "spodenki": "#ffffff",
+    "getry": "#ffffff"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Obra Kościan"
+ },
+ "3743": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/13517"
+ },
+ "3649": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/5513"
+ },
+ "3652": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3755": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/1956"
+ },
+ "3747": {
+  "barwy": [
+   "#0000ff",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/10148"
+ },
+ "3754": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#909090"
+  ]
+ },
+ "3761": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/3216"
+ },
+ "3896": {
+  "barwy": [
+   "#0000ff",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/12655"
+ },
+ "9015": {
+  "barwyHerbu": [
+   "#f01010",
+   "#d01010"
+  ]
+ },
+ "3786": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3654": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
+ },
+ "9135": {
+  "barwy": [
+   "#ffffff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://basztaprzedecz.futbolowo.pl/club/3124"
+ },
+ "6817": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://piastgrodziec.futbolowo.pl/club/18943"
+ },
+ "8478": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "3668": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Górnik Kłodawa („zielono-czarne”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#008000",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#800000",
+    "dodatek": "#000000",
+    "wzor": "jednolity",
+    "spodenki": "#000000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Górnik Kłodawa"
+ },
+ "3770": {
+  "barwy": [
+   "#ff0000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://basztaprzedecz.futbolowo.pl/club/233"
+ },
+ "3661": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#90d0f0"
+  ]
+ },
+ "3772": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3774": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://basztaprzedecz.futbolowo.pl/club/2796"
+ },
+ "3776": {
+  "barwy": [
+   "#ff0000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://basztaprzedecz.futbolowo.pl/club/2786"
+ },
+ "3773": {
+  "barwy": [
+   "#008000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://piastgrodziec.futbolowo.pl/club/2785"
+ },
+ "3790": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f03010"
+  ]
+ },
+ "3818": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://raszkowiankaraszkow.futbolowo.pl/club/3887"
+ },
+ "3812": {
+  "barwyHerbu": [
+   "#507050",
+   "#305030"
+  ]
+ },
+ "3814": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0f0d0"
+  ]
+ },
+ "397": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "barwyZ": "pl.wikipedia: Calisia Kalisz („czerwono-biało-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "getry": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Calisia Kalisz"
+ },
+ "3933": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "6809": {
+  "barwyHerbu": [
+   "#1050b0",
+   "#d0d0d0"
+  ]
+ },
+ "3807": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Prosna Kalisz („biało-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ffffff",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Prosna Kalisz"
+ },
+ "7965": {
+  "barwyHerbu": [
+   "#b09010",
+   "#907010"
+  ]
+ },
+ "367": {
+  "barwy": [
+   "#000000",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/4801"
+ },
+ "7206": {
+  "barwy": [
+   "#008000",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/2129"
+ },
+ "3810": {
+  "barwy": [
+   "#ff0000",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomiennekla.futbolowo.pl/club/7226"
+ },
+ "3918": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f05050"
+  ]
+ },
+ "1476": {
+  "barwyHerbu": [
+   "#f0f0d0",
+   "#305090"
+  ]
+ },
+ "3915": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://piastgrodziec.futbolowo.pl/club/11217"
+ },
+ "1473": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "3801": {
+  "barwy": [
+   "#0000ff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomienopatow.futbolowo.pl/club/12951"
+ },
+ "3808": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101050"
+  ]
+ },
+ "3794": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "3581": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1050d0"
+  ]
+ },
+ "3803": {
+  "barwyHerbu": [
+   "#1050b0",
+   "#b01010"
+  ]
+ },
+ "3913": {
+  "barwyHerbu": [
+   "#f03030",
+   "#f0f0f0"
+  ]
+ },
+ "3718": {
+  "barwy": [
+   "#ffffff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/10797"
+ },
+ "3878": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zelgniewo.futbolowo.pl/club/14653"
+ },
+ "3877": {
+  "barwyHerbu": [
+   "#10b0f0",
+   "#f01010"
+  ]
+ },
+ "3886": {
+  "barwyHerbu": [
+   "#10b030",
+   "#f0d010"
+  ]
+ },
+ "9505": {
+  "barwyHerbu": [
+   "#105090",
+   "#d0d0d0"
+  ]
+ },
+ "3885": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#303010"
+  ]
+ },
+ "3884": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://krajanpodrozna.futbolowo.pl/club/14655"
+ },
+ "9162": {
+  "barwyHerbu": [
+   "#b0d090",
+   "#b0d070"
+  ]
+ },
+ "3875": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#f0f0f0"
+  ]
+ },
+ "3732": {
+  "barwyHerbu": [
+   "#303050",
+   "#303030"
+  ]
+ },
+ "6826": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/11341"
+ },
+ "3629": {
+  "barwyHerbu": [
+   "#105090",
+   "#f0d010"
+  ]
+ },
+ "3731": {
+  "barwyHerbu": [
+   "#101010",
+   "#109050"
+  ]
+ },
+ "9509": {
+  "barwyHerbu": [
+   "#30b0f0",
+   "#103030"
+  ]
+ },
+ "3881": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zelgniewo.futbolowo.pl/club/11344"
+ },
+ "3714": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#707070"
+  ]
+ },
+ "7974": {
+  "barwy": [
+   "#0000ff",
+   "#ff0000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/1715"
+ },
+ "3871": {
+  "barwyHerbu": [
+   "#103010",
+   "#b0b0b0"
+  ]
+ },
+ "7378": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/6577"
+ },
+ "3604": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
+ },
+ "6828": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/19654"
+ },
+ "6829": {
+  "barwy": [
+   "#ffff00",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/19140"
+ },
+ "7379": {
+  "barwyHerbu": [
+   "#f07010",
+   "#f0f0f0"
+  ]
+ },
+ "3869": {
+  "barwyHerbu": [
+   "#10f090",
+   "#10f070"
+  ]
+ },
+ "3694": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "3849": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3832": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "3824": {
+  "barwyHerbu": [
+   "#50d0f0",
+   "#f0f0f0"
+  ]
+ },
+ "3594": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "3837": {
+  "barwyHerbu": [
+   "#505050",
+   "#101030"
+  ]
+ },
+ "9965": {
+  "barwy": [
+   "#0057b8",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Sokół Pniewy („niebiesko-czerwono-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff0000",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#0000ff"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ff0000",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Sokół Pniewy"
+ },
+ "3678": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0d010"
+  ]
+ },
+ "3690": {
+  "barwyHerbu": [
+   "#f0f050",
+   "#f0f010"
+  ]
+ },
+ "9583": {
+  "barwyHerbu": [
+   "#101010",
+   "#d0b090"
+  ]
+ },
+ "8414": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#7090b0"
+  ]
+ },
+ "3706": {
+  "barwyHerbu": [
+   "#109030",
+   "#70b030"
+  ]
+ },
+ "7972": {
+  "barwy": [
+   "#d7141a",
+   "#000000"
+  ],
+  "barwyZ": "pl.wikipedia: Huragan Pobiedziska („czerwono-czarne”; odcienie przybliżone wg opisu)"
+ },
+ "3620": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomiennekla.futbolowo.pl/club/24257"
+ },
+ "7973": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#301070"
+  ]
+ },
+ "3857": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
+ },
+ "8762": {
+  "barwy": [
+   "#0000ff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://zamekgolancz.futbolowo.pl/club/4497"
+ },
+ "3868": {
+  "barwyHerbu": [
+   "#1050b0",
+   "#f0f0f0"
+  ]
+ },
+ "3615": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
+ },
+ "3863": {
+  "barwyHerbu": [
+   "#90b0d0",
+   "#303050"
+  ]
+ },
+ "3702": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "9126": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "9970": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#f0f050"
+  ]
+ },
+ "3825": {
+  "barwyHerbu": [
+   "#1090d0",
+   "#1090b0"
+  ]
+ },
+ "9219": {
+  "barwyHerbu": [
+   "#103070",
+   "#b0d0f0"
+  ]
+ },
+ "9969": {
+  "barwyHerbu": [
+   "#10b030",
+   "#d0d030"
+  ]
+ },
+ "9127": {
+  "barwyHerbu": [
+   "#105030",
+   "#103030"
+  ]
+ },
+ "8087": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Stella Luboń („żółto-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#d0213b",
+    "dodatek": "#d0213b",
+    "wzor": "jednolity",
+    "spodenki": "#d0213b",
+    "getry": "#d0213b"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#e3cd34",
+    "dodatek": "#9f0521",
+    "wzor": "jednolity",
+    "spodenki": "#9f0521",
+    "getry": "#9f0521"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Stella Luboń"
+ },
+ "7485": {
+  "barwyHerbu": [
+   "#3050b0",
+   "#f0f0f0"
+  ]
+ },
+ "3843": {
+  "barwyHerbu": [
+   "#d01010",
+   "#101070"
+  ]
+ },
+ "3670": {
+  "barwy": [
+   "#ffffff",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://lzs-wronczyn.futbolowo.pl/club/10038"
+ },
+ "3750": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d03050"
+  ]
+ },
+ "3740": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/10147"
+ },
+ "3821": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#b01010"
+  ]
+ },
+ "3752": {
+  "barwyHerbu": [
+   "#105010",
+   "#f0f0f0"
+  ]
+ },
+ "3827": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://piast-jablonna.futbolowo.pl/club/17781"
+ },
+ "3748": {
+  "barwy": [
+   "#ffff00",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/5055"
+ },
+ "3681": {
+  "barwyHerbu": [
+   "#b01010",
+   "#101010"
+  ]
+ },
+ "9130": {
+  "barwyHerbu": [
+   "#d0f0f0",
+   "#b0f0f0"
+  ]
+ },
+ "7474": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#101090"
+  ]
+ },
+ "9014": {
+  "barwyHerbu": [
+   "#101030",
+   "#103070"
+  ]
+ },
+ "3890": {
+  "barwyHerbu": [
+   "#101030",
+   "#101010"
+  ]
+ },
+ "7205": {
+  "barwyHerbu": [
+   "#f03030",
+   "#105090"
+  ]
+ },
+ "8106": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/9666"
+ },
+ "8109": {
+  "barwyHerbu": [
+   "#30b0f0",
+   "#30b0d0"
+  ]
+ },
+ "3762": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "6821": {
+  "barwyHerbu": [
+   "#101010",
+   "#f0f0f0"
+  ]
+ },
+ "7172": {
+  "barwyHerbu": [
+   "#305070",
+   "#f0f0f0"
+  ]
+ },
+ "9131": {
+  "barwyHerbu": [
+   "#d03010",
+   "#f0d010"
+  ]
+ },
+ "8103": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/13517"
+ },
+ "9973": {
+  "barwy": [
+   "#ff0000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/2660"
+ },
+ "3641": {
+  "barwyHerbu": [
+   "#101070",
+   "#101050"
+  ]
+ },
+ "3593": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "barwyZ": "pl.wikipedia: Jarota Jarocin („żółto-czerwono-niebieskie”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#ff0033",
+    "dodatek": "#ff0033",
+    "wzor": "jednolity",
+    "spodenki": "#ff0033",
+    "getry": "#ff0033"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Jarota Jarocin"
+ },
+ "6476": {
+  "barwyHerbu": [
+   "#b01010",
+   "#101010"
+  ]
+ },
+ "9976": {
+  "barwyHerbu": [
+   "#709090",
+   "#307070"
+  ]
+ },
+ "3809": {
+  "barwyHerbu": [
+   "#f01010",
+   "#101050"
+  ]
+ },
+ "9136": {
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#0000ff",
+    "wzor": "jednolity",
+    "spodenki": "#0000ff",
+    "getry": "#000000"
+   },
+   {
+    "nazwa": "Wyjazdowy",
+    "baza": "#ff0000",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#000000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Astra Krotoszyn"
+ },
+ "3760": {
+  "barwy": [
+   "#000000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sokolchwalkowo.futbolowo.pl/club/3188"
+ },
+ "7968": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orlajutrosin.futbolowo.pl/club/5399"
+ },
+ "3767": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "3780": {
+  "barwyHerbu": [
+   "#309030",
+   "#d0f0d0"
+  ]
+ },
+ "8439": {
+  "barwy": [
+   "#ffff00",
+   "#ffff00"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://tpswinogrady.futbolowo.pl/club/32164"
+ },
+ "3657": {
+  "barwy": [
+   "#ffffff",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pelikanniechanowo.futbolowo.pl/club/3111"
+ },
+ "3611": {
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pelikanniechanowo.futbolowo.pl/club/5393"
+ },
+ "9588": {
+  "barwyHerbu": [
+   "#305090",
+   "#305070"
+  ]
+ },
+ "3608": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pelikanniechanowo.futbolowo.pl/club/16278"
+ },
+ "3784": {
+  "barwy": [
+   "#0000ff",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pelikanniechanowo.futbolowo.pl/club/3456"
+ },
+ "9978": {
+  "barwyHerbu": [
+   "#f03030",
+   "#f0f0f0"
+  ]
+ },
+ "6802": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://pelikanniechanowo.futbolowo.pl/club/9649"
+ },
+ "9134": {
+  "barwyHerbu": [
+   "#b0b0b0",
+   "#305050"
+  ]
+ },
+ "9977": {
+  "barwyHerbu": [
+   "#f03030",
+   "#f0f0f0"
+  ]
+ },
+ "3665": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://sparta-konin.futbolowo.pl/club/3118"
+ },
+ "3669": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://piastgrodziec.futbolowo.pl/club/3115"
+ },
+ "7170": {
+  "barwyHerbu": [
+   "#f01030",
+   "#303030"
+  ]
+ },
+ "9979": {
+  "barwy": [
+   "#ffff00",
+   "#008000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://raszkowiankaraszkow.futbolowo.pl/club/4213"
+ },
+ "6818": {
+  "barwyHerbu": [
+   "#b01010",
+   "#901010"
+  ]
+ },
+ "3777": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#301070"
+  ]
+ },
+ "6820": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#b0d0f0"
+  ]
+ },
+ "8771": {
+  "barwy": [
+   "#ffff00",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://basztaprzedecz.futbolowo.pl/club/2796"
+ },
+ "3924": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101070"
+  ]
+ },
+ "3939": {
+  "barwy": [
+   "#008000",
+   "#000000"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://piastgrodziec.futbolowo.pl/club/13023"
+ },
+ "3930": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#505010"
+  ]
+ },
+ "3815": {
+  "barwyHerbu": [
+   "#f0f010",
+   "#307010"
+  ]
+ },
+ "3813": {
+  "barwyHerbu": [
+   "#d03010",
+   "#1090d0"
+  ]
+ },
+ "3926": {
+  "barwyHerbu": [
+   "#d07050",
+   "#509050"
+  ]
+ },
+ "9016": {
+  "barwy": [
+   "#008000",
+   "#ffffff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ckszbiersk.futbolowo.pl/club/2162"
+ },
+ "1474": {
+  "barwyHerbu": [
+   "#107010",
+   "#b0b0b0"
+  ]
+ },
+ "3792": {
+  "barwyHerbu": [
+   "#701010",
+   "#501010"
+  ]
+ },
+ "3805": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#101010"
+  ]
+ },
+ "1472": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#d03030"
+  ]
+ },
+ "1471": {
+  "barwyHerbu": [
+   "#b01010",
+   "#107010"
+  ]
+ },
+ "3922": {
+  "barwy": [
+   "#000000",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://orzelwysockowielkie.futbolowo.pl/club/14686"
+ },
+ "3935": {
+  "barwyHerbu": [
+   "#f0f0f0",
+   "#305030"
+  ]
+ },
+ "3910": {
+  "barwy": [
+   "#ffffff",
+   "#0000ff"
+  ],
+  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://plomienopatow.futbolowo.pl/club/10393"
+ }
+}

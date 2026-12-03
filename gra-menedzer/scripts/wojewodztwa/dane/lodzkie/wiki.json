@@ -27,14 +27,7 @@
  "4003": {},
  "3985": {},
  "3949": {},
- "6908": {
-  "rokZalozenia": 1999,
-  "barwy": "niebiesko-białe",
-  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
-  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
-  "artykul": "UKS SMS Łódź (piłka nożna)",
-  "dopasowanie": "wiki+"
- },
+ "6908": {},
  "4125": {
   "rokZalozenia": 1946,
   "barwy": "niebiesko-biało-zielone",
@@ -281,14 +274,7 @@
   "pojemnoscZ": "Boruta Zgierz (piłka nożna) (sekcja o stadionie)",
   "artykul": "Boruta Zgierz (piłka nożna)"
  },
- "8253": {
-  "rokZalozenia": 1999,
-  "barwy": "niebiesko-białe",
-  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
-  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
-  "artykul": "UKS SMS Łódź (piłka nożna)",
-  "dopasowanie": "wiki+"
- },
+ "8253": {},
  "8388": {},
  "6910": {
   "rokZalozenia": 1946,
@@ -420,7 +406,30 @@
  "3995": {},
  "9373": {},
  "4206": {},
- "7691": {},
+ "7691": {
+  "rokZalozenia": 1957,
+  "barwy": "czarno-czerwone",
+  "przydomek": "Czarno-Czerwoni; Duma Ziemi Wieluńskiej",
+  "stadion": "Stadion WOSiR w Wieluniu",
+  "stroje": [
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "000000",
+    "skarpety": "0000"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "WKS Wieluń",
+  "dopasowanie": "wiki+"
+ },
  "3954": {},
  "7247": {
   "rokZalozenia": 1945,
@@ -508,7 +517,31 @@
   ],
   "artykul": "Unia Skierniewice"
  },
- "3966": {},
+ "3966": {
+  "rokZalozenia": 1924,
+  "barwy": "czarno-czerwone",
+  "stadion": "Stadion Miejski,; Brzeziny, Polska",
+  "stadionArtykul": "Brzeziny",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_red_stripes"
+   },
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "FFFF00",
+    "skarpety": "FFFF00"
+   }
+  ],
+  "artykul": "Start Brzeziny",
+  "dopasowanie": "wiki+"
+ },
  "3964": {
   "rokZalozenia": 1930,
   "barwy": "Biało-Niebieskie",
@@ -536,7 +569,14 @@
  "4022": {},
  "4112": {},
  "4027": {},
- "1465": {},
+ "1465": {
+  "rokZalozenia": 1999,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
+  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
+  "artykul": "UKS SMS Łódź (piłka nożna)",
+  "dopasowanie": "wiki+"
+ },
  "4247": {},
  "8944": {},
  "4017": {},
@@ -621,14 +661,7 @@
   "artykul": "Włókniarz Pabianice"
  },
  "4255": {},
- "8941": {
-  "rokZalozenia": 1999,
-  "barwy": "niebiesko-białe",
-  "stadion": "Stadion Szkoły Mistrzostwa Sportowego",
-  "stadionArtykul": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
-  "artykul": "UKS SMS Łódź (piłka nożna)",
-  "dopasowanie": "wiki+"
- },
+ "8941": {},
  "4043": {},
  "9571": {},
  "4097": {},
@@ -699,7 +732,12 @@
  "4079": {},
  "3998": {},
  "3983": {},
- "4078": {},
+ "4078": {
+  "rokZalozenia": 1997,
+  "barwy": "niebiesko-białe",
+  "artykul": "LKS Gomunice",
+  "dopasowanie": "wiki+"
+ },
  "4084": {},
  "6913": {
   "rokZalozenia": 1979,
@@ -1001,7 +1039,12 @@
  },
  "4216": {},
  "8140": {},
- "9044": {},
+ "9044": {
+  "rokZalozenia": 1997,
+  "barwy": "niebiesko-białe",
+  "artykul": "LKS Gomunice",
+  "dopasowanie": "wiki+"
+ },
  "9045": {},
  "4211": {},
  "4087": {},
@@ -1045,7 +1088,31 @@
  "4062": {},
  "4182": {},
  "8947": {},
- "8138": {},
+ "8138": {
+  "rokZalozenia": 1924,
+  "barwy": "czarno-czerwone",
+  "stadion": "Stadion Miejski,; Brzeziny, Polska",
+  "stadionArtykul": "Brzeziny",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_red_stripes"
+   },
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "FFFF00",
+    "skarpety": "FFFF00"
+   }
+  ],
+  "artykul": "Start Brzeziny",
+  "dopasowanie": "wiki+"
+ },
  "9303": {},
  "4142": {},
  "3977": {},

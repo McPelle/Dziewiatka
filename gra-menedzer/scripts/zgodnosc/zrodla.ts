@@ -1,0 +1,110 @@
+// Rejestr ZWERYFIKOWANYCH źródeł zewnętrznych (regulaminy ZPN/PZPN pobrane z publicznych stron, bez logowania i bez
+// obchodzenia blokad). Każdy wpis to wartości odczytane z dokumentu — sprawdz.ts porównuje je automatycznie z tym, co
+// faktycznie liczy silnik gry. Niczego tu nie zgadujemy: brak dokumentu = brak wpisu (macierz pokaże wtedy tylko źródło
+// zapisane w kodzie albo „bez źródła”).
+//
+// Jak dodać: znajdź dokument (najlepiej PDF regulaminu na stronie ZPN — media WordPress: /wp-json/wp/v2/media?search=regulamin),
+// dopisz wpis z URL-em, paragrafem i wartościami w formacie jak niżej, uruchom `npx tsx scripts/zgodnosc/sprawdz.ts`.
+
+export type Mechanizm =
+  | "rejestr" | "mlodziezowiec" | "spozaUE" | "zmianyLiga" | "zmianyPuchar" | "pucharZpn" | "baraze" | "awanseSpadki"
+  | "lancuch" | "symulacja" | "kalendarz" | "nazwyOficjalne" | "nagrody" | "licencjeTrenerskie" | "kartki" | "oknaTransferowe"
+  | "licencjaKlubowa" | "asystentPrzepisow";
+
+export type Szczebel = "IV" | "V" | "OKR" | "A" | "B" | "C";
+/** Liczba zmian: liczba albo „P” (zmiany powrotne). */
+export type Zm = number | "P";
+
+interface Baza { url: string; dokument: string; paragraf: string; pobrano: string; uwagi?: string }
+export type Weryfikacja = Baza & (
+  | { mech: "zmianyLiga"; wartosci: Partial<Record<Szczebel, Zm>> }
+  | { mech: "mlodziezowiec"; wartosci: Partial<Record<Szczebel, number>> }
+  | { mech: "spozaUE"; wartosci: Partial<Record<Szczebel, number>> }
+  | { mech: "licencjeTrenerskie"; wartosci: Partial<Record<Szczebel, "PRO" | "A" | "B" | "C">> }
+  | { mech: "awanseSpadki"; granica: string; podokreg?: string; awans?: number; spadekMin?: number; baraz?: false | { format?: "mecz" | "dwumecz" | "turniej"; dogrywka?: boolean } }
+  | { mech: "kartki"; liga: [number, number][]; puchar: [number, number][] }
+  | { mech: "baraze"; dogrywka: boolean }
+);
+
+/** Klucz = klucz województwa (jak scripts/wojewodztwa/konfig) albo „PZPN” dla przepisów ogólnopolskich. */
+export const WERYFIKACJE: Record<string, Weryfikacja[]> = {
+  PZPN: [
+    { mech: "kartki", url: "https://slzpn.pl/wp-content/uploads/2025/02/7374-REGULAMIN-DYSCYPLINARNY-PO-ZMIANACH-STYCZEN-2026-002.pdf",
+      dokument: "Regulamin Dyscyplinarny PZPN (tekst jednolity po zmianach, styczeń 2026)", paragraf: "art. 58 § 1 (liga), art. 60 § 1 (puchar)", pobrano: "2026-12-02",
+      liga: [[4, 1], [8, 1], [12, 2], [16, 2]], puchar: [[2, 1], [4, 2], [6, 2]],
+      uwagi: "Art. 58 § 1 zd. 2: od IV ligi w dół o stosowaniu automatycznej dyskwalifikacji decyduje wojewódzki ZPN (np. DZPN § 2.1–2.2 i K-PZPN — te same progi 4/8/12)." },
+  ],
+  "kujawsko-pomorskie": [
+    { mech: "zmianyLiga", url: "https://kpzpn.pl/wp-content/uploads/2026/06/ZALACZNIK-NR-5.pdf", dokument: "Załącznik nr 5 do Regulaminu rozgrywek mistrzowskich K-PZPN 2026/2027", paragraf: "pkt 13", pobrano: "2026-12-02",
+      wartosci: { IV: 5, OKR: 7, A: 7, B: 7 }, uwagi: "Zmiany w przerwie + maks. 3 inne przerwy w grze; 9 rezerwowych (pkt 9)." },
+    { mech: "licencjeTrenerskie", url: "https://kpzpn.pl/wp-content/uploads/2026/06/ZALACZNIK-NR-5.pdf", dokument: "Załącznik nr 5 do Regulaminu rozgrywek mistrzowskich K-PZPN 2026/2027", paragraf: "pkt 12", pobrano: "2026-12-02",
+      wartosci: { IV: "A", OKR: "B", A: "C", B: "C" }, uwagi: "IV liga — UEFA A; klasa okręgowa — UEFA B; klasy A i B — Grassroots C (w grze odpowiada mu licencja C)." },
+    { mech: "mlodziezowiec", url: "https://kpzpn.pl/wp-content/uploads/2026/06/Regulamin-Rozgrywek-26-27.pdf", dokument: "Regulamin rozgrywek mistrzowskich K-PZPN 2026/2027", paragraf: "§ 17 ust. 1–2", pobrano: "2026-12-02",
+      wartosci: { IV: 1, OKR: 1, A: 0, B: 0 } },
+    { mech: "spozaUE", url: "https://kpzpn.pl/wp-content/uploads/2026/06/Regulamin-Rozgrywek-26-27.pdf", dokument: "Regulamin rozgrywek mistrzowskich K-PZPN 2026/2027", paragraf: "§ 16 ust. 1, 7", pobrano: "2026-12-02",
+      wartosci: { IV: 2, OKR: 2, A: 2, B: 2 }, uwagi: "Obywatele Ukrainy nie są liczeni." },
+    { mech: "baraze", url: "https://kpzpn.pl/wp-content/uploads/2026/06/Regulamin-Rozgrywek-26-27.pdf", dokument: "Regulamin rozgrywek mistrzowskich K-PZPN 2026/2027", paragraf: "§ 31 (rozstrzyganie baraży)", pobrano: "2026-12-02",
+      dogrywka: true, uwagi: "Jeden mecz i dwumecz: remis → dogrywka, potem karne." },
+    { mech: "awanseSpadki", granica: "IV>OKR", awans: 2, baraz: false, url: "https://kpzpn.pl/wp-content/uploads/2026/06/ZALACZNIK-NR-7.pdf", dokument: "Załącznik nr 7 K-PZPN 2026/2027 — zasady awansów i spadków", paragraf: "pkt 2–3", pobrano: "2026-12-02",
+      uwagi: "Z IV ligi spada tyle drużyn, by IV liga liczyła 18 (spadek zależny od spadków z III ligi)." },
+    { mech: "awanseSpadki", granica: "OKR>A", awans: 1, baraz: { format: "dwumecz", dogrywka: true }, url: "https://kpzpn.pl/wp-content/uploads/2026/06/ZALACZNIK-NR-7.pdf", dokument: "Załącznik nr 7 K-PZPN 2026/2027", paragraf: "pkt 4", pobrano: "2026-12-02",
+      uwagi: "Mistrzowie 4 grup A; wicemistrzowie: A I (Bydgoszcz)–A III (Toruń), A II (Bydgoszcz)–A IV (Włocławek)." },
+    { mech: "awanseSpadki", granica: "A>B", podokreg: "Bydgoszcz", awans: 1, spadekMin: 1, baraz: false, url: "https://kpzpn.pl/wp-content/uploads/2026/06/ZALACZNIK-NR-7.pdf", dokument: "Załącznik nr 7 K-PZPN 2026/2027", paragraf: "pkt 4–5", pobrano: "2026-12-02",
+      uwagi: "Z klasy B awansują bezpośrednio mistrzowie grup; baraż wicemistrzów przewidziano tylko w Podokręgu Toruń (2 grupy). Z A spada co najmniej ostatni." },
+    { mech: "awanseSpadki", granica: "A>B", podokreg: "Toruń", awans: 1, baraz: { format: "dwumecz" }, url: "https://kpzpn.pl/wp-content/uploads/2026/06/ZALACZNIK-NR-7.pdf", dokument: "Załącznik nr 7 K-PZPN 2026/2027", paragraf: "pkt 5", pobrano: "2026-12-02" },
+    { mech: "awanseSpadki", granica: "A>B", podokreg: "Włocławek", awans: 2, baraz: false, url: "https://kpzpn.pl/wp-content/uploads/2026/06/ZALACZNIK-NR-7.pdf", dokument: "Załącznik nr 7 K-PZPN 2026/2027", paragraf: "pkt 5", pobrano: "2026-12-02" },
+  ],
+  "warminsko-mazurskie": [
+    { mech: "zmianyLiga", url: "https://wmzpn.pl/wp-content/uploads/2026/07/regulaminy_rozgrywek_wmzpn_2026-27-zatwierdzone-lipiec-2026.pdf", dokument: "Regulaminy rozgrywek WMZPN 2026/2027 (zatwierdzone, lipiec 2026), załącznik — skrócone przepisy gry", paragraf: "pkt 13", pobrano: "2026-12-02",
+      wartosci: { IV: 7, OKR: 9, A: 9, B: "P" }, uwagi: "IV liga — przerwa + maks. 4 inne przerwy; okręgowa i A — przerwa + maks. 5 innych przerw; B — zmiany powrotne." },
+    { mech: "mlodziezowiec", url: "https://wmzpn.pl/wp-content/uploads/2026/07/regulaminy_rozgrywek_wmzpn_2026-27-zatwierdzone-lipiec-2026.pdf", dokument: "Regulaminy rozgrywek WMZPN 2026/2027", paragraf: "§ 36 ust. 1", pobrano: "2026-12-02",
+      wartosci: { IV: 2, OKR: 2, A: 1, B: 0 } },
+    { mech: "licencjeTrenerskie", url: "https://wmzpn.pl/wp-content/uploads/2026/07/regulaminy_rozgrywek_wmzpn_2026-27-zatwierdzone-lipiec-2026.pdf", dokument: "Regulaminy rozgrywek WMZPN 2026/2027 — skrócone przepisy gry", paragraf: "pkt 12", pobrano: "2026-12-02",
+      wartosci: { IV: "B", OKR: "B", A: "C" } },
+    { mech: "awanseSpadki", granica: "IV>OKR", awans: 1, baraz: { format: "dwumecz" }, url: "https://wmzpn.pl/wp-content/uploads/2026/07/regulaminy_rozgrywek_wmzpn_2026-27-zatwierdzone-lipiec-2026.pdf", dokument: "Regulaminy rozgrywek WMZPN 2026/2027, załącznik nr 7", paragraf: "pkt 2–3, 6", pobrano: "2026-12-02",
+      uwagi: "Wicemistrzowie obu grup okręgówki grają dwumecz z dwiema najwyżej sklasyfikowanymi drużynami spadającymi z IV ligi (pary losowane; 1. mecz u drużyny IV ligi). IV liga 2027/28 — 16 drużyn." },
+    { mech: "awanseSpadki", granica: "OKR>A", awans: 1, baraz: { format: "dwumecz" }, url: "https://wmzpn.pl/wp-content/uploads/2026/07/regulaminy_rozgrywek_wmzpn_2026-27-zatwierdzone-lipiec-2026.pdf", dokument: "Regulaminy rozgrywek WMZPN 2026/2027, załącznik nr 7", paragraf: "pkt 3–4, 7", pobrano: "2026-12-02",
+      uwagi: "Wicemistrzowie 4 grup A vs po 2 najwyżej sklasyfikowanych spadkowiczów każdej grupy okręgówki (1. mecz u drużyny okręgówki)." },
+    { mech: "awanseSpadki", granica: "A>B", awans: 2, baraz: false, url: "https://wmzpn.pl/wp-content/uploads/2026/07/regulaminy_rozgrywek_wmzpn_2026-27-zatwierdzone-lipiec-2026.pdf", dokument: "Regulaminy rozgrywek WMZPN 2026/2027, załącznik nr 7", paragraf: "pkt 5", pobrano: "2026-12-02",
+      uwagi: "Mistrz i wicemistrz (grupy ≥ 8 drużyn); w grupach do 7 drużyn — tylko mistrz." },
+  ],
+  dolnoslaskie: [
+    { mech: "zmianyLiga", url: "https://dzpn.pl/wp-content/uploads/2026/07/Ostateczna_Regulamin-rozgrywek-na-sezon-2026_2027_v1.3.pdf", dokument: "Regulamin rozgrywek DZPN 2026/2027 v1.3", paragraf: "§ 21 ust. 1", pobrano: "2026-12-02",
+      wartosci: { IV: 9, OKR: 9, A: 9, B: 9 }, uwagi: "Maks. 6 zmian w II połowie; w IV lidze zmiany w II połowie w maks. 3 przerwach." },
+    { mech: "mlodziezowiec", url: "https://dzpn.pl/wp-content/uploads/2026/07/Ostateczna_Regulamin-rozgrywek-na-sezon-2026_2027_v1.3.pdf", dokument: "Regulamin rozgrywek DZPN 2026/2027 v1.3", paragraf: "§ 12 ust. 2", pobrano: "2026-12-02",
+      wartosci: { IV: 0, OKR: 0, A: 0, B: 0 }, uwagi: "Znosi się obowiązek gry młodzieżowców w 4. lidze i klasach niższych." },
+    { mech: "spozaUE", url: "https://dzpn.pl/wp-content/uploads/2026/07/Ostateczna_Regulamin-rozgrywek-na-sezon-2026_2027_v1.3.pdf", dokument: "Regulamin rozgrywek DZPN 2026/2027 v1.3", paragraf: "§ 11 ust. 17", pobrano: "2026-12-02",
+      wartosci: { IV: 2, OKR: 2, A: 2, B: 2 }, uwagi: "W tekście 2026/27 pozostało zdanie „W sezonie 2025/2026 … dwóch zawodników spoza UE” (Ukraińcy nie liczeni)." },
+    { mech: "awanseSpadki", granica: "IV>OKR", awans: 1, spadekMin: 3, baraz: { format: "turniej", dogrywka: false }, url: "https://dzpn.pl/wp-content/uploads/2026/07/Ostateczna_Regulamin-rozgrywek-na-sezon-2026_2027_v1.3.pdf", dokument: "Regulamin rozgrywek DZPN 2026/2027 v1.3", paragraf: "§ 29 ust. 1 lit. d, ust. 2", pobrano: "2026-12-02",
+      uwagi: "Bazowo spadają 14.–18., ale gdy wicemistrz awansuje do III ligi i z III ligi nikt nie spadnie — tylko 16.–18. (3 drużyny); przy 1 spadkowiczu z III ligi — 15.–18. Minimum obowiązkowe = 3." },
+  ],
+  lubuskie: [
+    { mech: "zmianyLiga", url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf", dokument: "Regulamin rozgrywek IV ligi i niższych klas LZPN 2026/2027", paragraf: "§ 16 ust. 18", pobrano: "2026-12-02",
+      wartosci: { IV: 6, OKR: 6, A: 6, B: "P" } },
+    { mech: "awanseSpadki", granica: "IV>OKR", awans: 2, spadekMin: 3, baraz: false, url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf", dokument: "Regulamin rozgrywek LZPN 2026/2027", paragraf: "art. 17 § 20 ust. 1 pkt 2, ust. 2 pkt 1", pobrano: "2026-12-02" },
+    { mech: "awanseSpadki", granica: "OKR>A", podokreg: "Zielona Góra", awans: 1, spadekMin: 2, url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf", dokument: "Regulamin rozgrywek LZPN 2026/2027", paragraf: "art. 17 § 20 ust. 1 pkt 3, ust. 2 pkt 2", pobrano: "2026-12-02",
+      uwagi: "Mistrzowie grup A + 1 najlepszy wicemistrz (bilans) — wicemistrz nie jest modelowany jako mechanizm (tylko opis)." },
+    { mech: "awanseSpadki", granica: "OKR>A", podokreg: "Gorzów", awans: 1, spadekMin: 1, url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf", dokument: "Regulamin rozgrywek LZPN 2026/2027", paragraf: "art. 17 § 20 ust. 1 pkt 4, ust. 2 pkt 3", pobrano: "2026-12-02" },
+  ],
+  malopolskie: [
+    { mech: "awanseSpadki", granica: "V>OKR", awans: 1, baraz: { format: "turniej", dogrywka: false }, url: "https://malopolskizpn.pl/wp-content/uploads/2026/06/2026_06_11-Komunikat-Wydzial-Gier-nr-22-2025-2026-Malopolska.pdf", dokument: "Komunikat WG MZPN nr 22/2025-26 (cytuje § 21 ust. 1.4 regulaminu 2025/26)", paragraf: "pkt II", pobrano: "2026-12-02",
+      uwagi: "Źródło dotyczy sezonu 2025/26 (regulaminu 2026/27 MZPN nie udało się pobrać — strona za wyzwaniem Cloudflare). 4 wicemistrzów regionu: półfinały 1–4, 2–3 i finał, remis → od razu karne." },
+  ],
+};
+
+/** Poprawki: co zmieniono w grze (tylko 10 „ręcznych” województw, tylko z potwierdzonym źródłem) albo co zostaje do zrobienia. */
+export interface Poprawka { woj: string; mech: Mechanizm; plik: string; opis: string; zrodlo: string; stan: "wprowadzona" | "do zrobienia" | "dla generatora" }
+export const POPRAWKI: Poprawka[] = [
+  { woj: "warmińsko-mazurskie", mech: "zmianyLiga", plik: "src/engine/zmiany.ts (TAB.WM)", stan: "wprowadzona",
+    opis: "Mecze symulowane liczyły 7 zmian w okręgówce i klasie A (regulamin 2025/26), a mecz na żywo (zpn.ts) — 9. Ujednolicono do 9 (IV liga 7, B powrotne).",
+    zrodlo: "Regulaminy rozgrywek WMZPN 2026/27 (lipiec 2026), skrócone przepisy gry pkt 13" },
+  { woj: "kujawsko-pomorskie", mech: "licencjeTrenerskie", plik: "src/engine/licencje.ts", stan: "wprowadzona",
+    opis: "K-PZPN wymaga w IV lidze licencji UEFA A (gra: UEFA B). Dodano wymagania licencyjne według ZPN (tylko potwierdzone: K-PZPN, WMZPN); pozostałe — dotychczasowe wartości ogólne.",
+    zrodlo: "Załącznik nr 5 K-PZPN 2026/27, pkt 12" },
+  { woj: "kujawsko-pomorskie", mech: "awanseSpadki", plik: "src/engine/regulyZpn.ts (KP:A>B)", stan: "wprowadzona",
+    opis: "Podokręg Bydgoszcz: z klasy B awansują tylko mistrzowie grup (gra dawała wicemistrzom dwumecz barażowy, przewidziany wyłącznie w Podokręgu Toruń).",
+    zrodlo: "Załącznik nr 7 K-PZPN 2026/27, pkt 5" },
+  { woj: "dolnośląskie", mech: "awanseSpadki", plik: "src/engine/regulyZpn.ts (DOL:IV>OKR)", stan: "wprowadzona",
+    opis: "Obowiązkowe minimum spadków z IV ligi to 3 (nie 5): przy awansie wicemistrza do III ligi i braku spadkowiczów z III ligi utrzymują się 14. i 15. Wcześniej gra przy „pustym” roku dopychała dodatkowe awanse z okręgówek zamiast utrzymywać 14./15. drużynę.",
+    zrodlo: "Regulamin rozgrywek DZPN 2026/27 v1.3, § 29 ust. 1 lit. d" },
+];

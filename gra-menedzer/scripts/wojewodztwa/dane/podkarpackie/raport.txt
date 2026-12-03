@@ -1,0 +1,142 @@
+RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
+Źródło struktury: regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/
+
+1. GRUPY (liczba drużyn: gra / źródło)
+   IV liga podkarpacka                                      18 / 18 
+   Klasa okręgowa — podkarpacka (Dębica)                    16 / 16   (terminarz: 119 meczów, oczekiwano 120 lub 240)
+   Klasa okręgowa — podkarpacka (Jarosław)                  16 / 16 
+   Klasa okręgowa — podkarpacka (Krosno)                    16 / 16   (terminarz: 119 meczów, oczekiwano 120 lub 240)
+   Klasa okręgowa — podkarpacka (Rzeszów)                   16 / 16 
+   Klasa okręgowa — podkarpacka (Stalowa Wola)              16 / 16   (terminarz: 118 meczów, oczekiwano 120 lub 240)
+   Klasa A — podkarpacka (Dębica)                           14 / 14   (terminarz: 90 meczów, oczekiwano 91 lub 182)
+   Klasa A — podkarpacka (Jarosław I)                       14 / 14   (terminarz: 89 meczów, oczekiwano 91 lub 182)
+   Klasa A — podkarpacka (Jarosław II (Przemyśl))           13 / 13 
+   Klasa A — podkarpacka (Jarosław III (Przeworsk))         14 / 14 
+   Klasa A — podkarpacka (Jarosław IV (Lubaczów))           13 / 13   (terminarz: 77 meczów, oczekiwano 78 lub 156)
+   Klasa A — podkarpacka (Krosno I)                         15 / 15 
+   Klasa A — podkarpacka (Krosno II)                        15 / 15 
+   Klasa A — podkarpacka (Krosno III)                       13 / 13 
+   Klasa A — podkarpacka (Rzeszów I)                        14 / 14 
+   Klasa A — podkarpacka (Rzeszów II (Łańcut))              15 / 15 
+   Klasa A — podkarpacka (Rzeszów III (Mielec))             14 / 14 
+   Klasa A — podkarpacka (Stalowa Wola I)                   14 / 14 
+   Klasa A — podkarpacka (Stalowa Wola II)                  14 / 14 
+   Klasa B — podkarpacka (Dębica I)                         10 / 10 
+   Klasa B — podkarpacka (Dębica II)                        10 / 10 
+   Klasa B — podkarpacka (Jarosław I)                       14 / 14   (terminarz: 89 meczów, oczekiwano 91 lub 182)
+   Klasa B — podkarpacka (Krosno I)                         12 / 12   (terminarz: 64 meczów, oczekiwano 66 lub 132)
+   Klasa B — podkarpacka (Krosno II)                        14 / 14 
+   Klasa B — podkarpacka (Krosno III)                       13 / 13   (terminarz: 76 meczów, oczekiwano 78 lub 156)
+   Klasa B — podkarpacka (Krosno IV)                        13 / 13   (terminarz: 77 meczów, oczekiwano 78 lub 156)
+   Klasa B — podkarpacka (Krosno V)                         12 / 12 
+   Klasa B — podkarpacka (Jarosław II (Przemyśl))           14 / 14   (terminarz: 90 meczów, oczekiwano 91 lub 182)
+   Klasa B — podkarpacka (Jarosław III (Przeworsk))         14 / 14 
+   Klasa B — podkarpacka (Jarosław IV (Lubaczów))            9 / 9    (terminarz: 34 meczów, oczekiwano 36 lub 72)
+   Klasa B — podkarpacka (Rzeszów I)                        12 / 12 
+   Klasa B — podkarpacka (Rzeszów II (Strzyżów))            10 / 10   (terminarz: 44 meczów, oczekiwano 45 lub 90)
+   Klasa B — podkarpacka (Rzeszów III (Łańcut))              7 / 7    (terminarz: 41 meczów, oczekiwano 21 lub 42)
+   Klasa B — podkarpacka (Rzeszów IV (Łańcut))              13 / 13   (terminarz: 76 meczów, oczekiwano 78 lub 156)
+   Klasa B — podkarpacka (Rzeszów V (Mielec))               12 / 12 
+   Klasa B — podkarpacka (Rzeszów VI (Mielec))              12 / 12 
+   Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))         13 / 13 
+   Klasa B — podkarpacka (Stalowa Wola I)                   13 / 13 
+   Klasa B — podkarpacka (Stalowa Wola II)                  14 / 14   (terminarz: 88 meczów, oczekiwano 91 lub 182)
+   Klasa B — podkarpacka (Stalowa Wola III)                 13 / 13 
+   — kontrola z oficjalnymi terminarzami ZPN (liczba drużyn: gra / ZPN):
+   Klasa okręgowa — podkarpacka (Dębica)                    16 / 0    <-- RÓŻNICA
+   Klasa okręgowa — podkarpacka (Jarosław)                  16 / 0    <-- RÓŻNICA
+   Klasa okręgowa — podkarpacka (Krosno)                    16 / 0    <-- RÓŻNICA
+   Klasa okręgowa — podkarpacka (Rzeszów)                   16 / 0    <-- RÓŻNICA
+   Klasa okręgowa — podkarpacka (Stalowa Wola)              16 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Dębica)                           14 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Jarosław I)                       14 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Jarosław II (Przemyśl))           13 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Jarosław III (Przeworsk))         14 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Jarosław IV (Lubaczów))           13 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Krosno I)                         15 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Krosno II)                        15 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Krosno III)                       13 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Rzeszów I)                        14 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Rzeszów II (Łańcut))              15 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Rzeszów III (Mielec))             14 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Stalowa Wola I)                   14 / 0    <-- RÓŻNICA
+   Klasa A — podkarpacka (Stalowa Wola II)                  14 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Dębica I)                         10 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Dębica II)                        10 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Jarosław I)                       14 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Krosno I)                         12 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Krosno II)                        14 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Krosno III)                       13 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Krosno IV)                        13 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Krosno V)                         12 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Jarosław II (Przemyśl))           14 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Jarosław III (Przeworsk))         14 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Jarosław IV (Lubaczów))            9 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Rzeszów I)                        12 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Rzeszów II (Strzyżów))            10 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Rzeszów III (Łańcut))              7 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Rzeszów IV (Łańcut))              13 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Rzeszów V (Mielec))               12 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Rzeszów VI (Mielec))              12 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))         13 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Stalowa Wola I)                   13 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Stalowa Wola II)                  14 / 0    <-- RÓŻNICA
+   Klasa B — podkarpacka (Stalowa Wola III)                 13 / 0    <-- RÓŻNICA
+   puchary ZPN/podokręgów w źródle: ZPN_Jaroslaw, ZPN_Krosno, ZPN_Rzeszow-Debica, ZPN_Stalowa_Wola, Podkarpacki_ZPN
+
+2. DUPLIKATY: nazwy 0 []; klub w kilku grupach 0 []
+   kolizje z klubami innych województw (doprecyzowano nazwą miejscowości): 2
+     Sokół Krzywa → Sokół Krzywa (Podkarpackie)
+     Łazowianka Łazy → Łazowianka Łazy (Podkarpackie)
+
+3. KOMPLETNOŚĆ (534 klubów)
+   miejscowość                   530/534  (99%)
+   współrzędne miejscowości      529/534  (99%)
+   stadion (nazwa)               455/534  (85%)
+   adres obiektu                 455/534  (85%)
+   pojemność                      93/534  (17%)
+   wymiary boiska                455/534  (85%)
+   rok założenia                 141/534  (26%)
+   artykuł Wikipedii              30/534  (5%)
+   barwy (Wikipedia)             169/534  (31%)
+   barwy z herbu                 326/534  (61%)
+   komplety strojów               20/534  (3%)
+   przydomek                      15/534  (2%)
+   herb                          495/534  (92%)
+   BEZ miejscowości: ['GKS Zarzecze-Dębowiec', 'GKS II Zarzecze-Dębowiec', 'Jasiołka Hankówka-Brzyszczki', 'Herosi Krzaki-Słomiana']
+   bez współrzędnych: ['LKS Manasterz (k. Jarosławia)']
+   bez herbu: ['AP Wisłok Strzyżów', 'Apollo Dulcza Mała', 'Błękitni Maćkówka', 'Cresovia Kalników', 'DAP Dębica', 'Dragon Glinik Nowy', 'Ekoball II Sanok', 'GAS Baranów Sandomierski', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Herosi Krzaki-Słomiana', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Miękisz Nowy', 'LKS Munina', 'LKS Olszynka', 'Madras Goleszów', 'Olimpia Boratyn', 'Pasja Krosno', 'Piast Nowosielce', 'Piastovia Miejsce Piastowe', 'Potok Dobrynin', 'Rada Orzechowce', 'Roztocze Ruda Różaniecka', 'San Mrzygłód', 'Sanovia Michałówka', 'TS Jodłowa', 'ULKS Czerteż', 'Walawianka Walawa', 'Wesoła Zadąbrowie', 'Wiar Sierakośce', 'Wojak Kramarzówka', 'Łazowianka Łazy (Podkarpackie)']
+   bez stadionu w protokołach: ['AP Wisłok Strzyżów', 'Apollo Dulcza Mała', 'Atlantic Chałupki Dębniańskie', 'Atut II Podborze', 'Błażowianka II Błażowa', 'Błyskawica Rozbórz', 'Błękitni Maćkówka', 'Ceramika Harasiuki', 'Cresovia Kalników', 'Czardasz Osiek Jasielski', 'Czuwaj II Przemyśl', 'DAP Dębica', 'Dragon Glinik Nowy', 'Ekoball II Sanok', 'GAS Baranów Sandomierski', 'GKS Groble', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Gabry Łukowe', 'Grabniak Hucisko', 'Grom Krzemienica', 'Górnik II Strachocina', 'Herosi Krzaki-Słomiana', 'Iwonka II Iwonicz', 'JKS Jasionów', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'Jasiołka Jaśliska', 'Jasiołka Świerzowa', 'Jutrzenka Jaćmierz', 'KS II Arłamów', 'KS II Przybyszówka', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Golcowa', 'LKS II Pustków', 'LKS Miękisz Nowy', 'LKS Munina', 'LKS Odrzechowa', 'LKS Olszynka', 'LKS Płowce/Stróże Małe', 'LKS Warzyce', 'LKS Wesoła', 'Madras Goleszów', 'Nafta Chorkówka', 'Nelson Polańczyk', 'Olimpia Boratyn', 'Olimpia II Pysznica', 'Orkan Markowce', 'Pasja Krosno', 'Piast II Wadowice Górne', 'Piast Nowosielce', 'Piastovia Miejsce Piastowe', 'Pogórze Husów', 'Potok Dobrynin', 'Rada Orzechowce', 'Roztocze Ruda Różaniecka', 'San Mrzygłód', 'Sanovia Michałówka', 'Santos Piwoda', 'Strug II Tyczyn', 'Słowianin II Grębów', 'TS Jodłowa', 'Tytan Konieczkowa', 'ULKS Czerteż', 'Victoria II Czermin', 'Walawianka Walawa', 'Wesoła Zadąbrowie', 'Wiar Sierakośce', 'Wisłoka Borowa', 'Wisłoka Błażkowa', 'Wojak Kramarzówka', 'Zalew Myczkowce', 'Zgoda II Zarszyn', 'Łazowianka Łazy (Podkarpackie)']
+
+4. ŚCIEŻKI KARIERY (21)
+   Podkarpackie — Dębica I                       IV liga podkarpacka → Klasa okręgowa — podkarpacka (Dębica) → Klasa A — podkarpacka (Dębica) → Klasa B — podkarpacka (Dębica I)
+   Podkarpackie — Dębica II                      IV liga podkarpacka → Klasa okręgowa — podkarpacka (Dębica) → Klasa A — podkarpacka (Dębica) → Klasa B — podkarpacka (Dębica II)
+   Podkarpackie — Jarosław I                     IV liga podkarpacka → Klasa okręgowa — podkarpacka (Jarosław) → Klasa A — podkarpacka (Jarosław I) → Klasa B — podkarpacka (Jarosław I)
+   Podkarpackie — Jarosław II (Przemyśl)         IV liga podkarpacka → Klasa okręgowa — podkarpacka (Jarosław) → Klasa A — podkarpacka (Jarosław II (Przemyśl)) → Klasa B — podkarpacka (Jarosław II (Przemyśl))
+   Podkarpackie — Jarosław III (Przeworsk)       IV liga podkarpacka → Klasa okręgowa — podkarpacka (Jarosław) → Klasa A — podkarpacka (Jarosław III (Przeworsk)) → Klasa B — podkarpacka (Jarosław III (Przeworsk))
+   Podkarpackie — Jarosław IV (Lubaczów)         IV liga podkarpacka → Klasa okręgowa — podkarpacka (Jarosław) → Klasa A — podkarpacka (Jarosław IV (Lubaczów)) → Klasa B — podkarpacka (Jarosław IV (Lubaczów))
+   Podkarpackie — Krosno I                       IV liga podkarpacka → Klasa okręgowa — podkarpacka (Krosno) → Klasa A — podkarpacka (Krosno I) → Klasa B — podkarpacka (Krosno I)
+   Podkarpackie — Krosno II                      IV liga podkarpacka → Klasa okręgowa — podkarpacka (Krosno) → Klasa A — podkarpacka (Krosno II) → Klasa B — podkarpacka (Krosno II)
+   Podkarpackie — Krosno III                     IV liga podkarpacka → Klasa okręgowa — podkarpacka (Krosno) → Klasa A — podkarpacka (Krosno III) → Klasa B — podkarpacka (Krosno III)
+   Podkarpackie — Krosno IV                      IV liga podkarpacka → Klasa okręgowa — podkarpacka (Krosno) → Klasa A — podkarpacka (Krosno II) → Klasa B — podkarpacka (Krosno IV)
+   Podkarpackie — Krosno V                       IV liga podkarpacka → Klasa okręgowa — podkarpacka (Krosno) → Klasa A — podkarpacka (Krosno III) → Klasa B — podkarpacka (Krosno V)
+   Podkarpackie — Rzeszów I                      IV liga podkarpacka → Klasa okręgowa — podkarpacka (Rzeszów) → Klasa A — podkarpacka (Rzeszów I) → Klasa B — podkarpacka (Rzeszów I)
+   Podkarpackie — Rzeszów II (Strzyżów)          IV liga podkarpacka → Klasa okręgowa — podkarpacka (Rzeszów) → Klasa A — podkarpacka (Rzeszów I) → Klasa B — podkarpacka (Rzeszów II (Strzyżów))
+   Podkarpackie — Rzeszów III (Łańcut)           IV liga podkarpacka → Klasa okręgowa — podkarpacka (Rzeszów) → Klasa A — podkarpacka (Rzeszów II (Łańcut)) → Klasa B — podkarpacka (Rzeszów III (Łańcut))
+   Podkarpackie — Rzeszów IV (Łańcut)            IV liga podkarpacka → Klasa okręgowa — podkarpacka (Rzeszów) → Klasa A — podkarpacka (Rzeszów II (Łańcut)) → Klasa B — podkarpacka (Rzeszów IV (Łańcut))
+   Podkarpackie — Rzeszów V (Mielec)             IV liga podkarpacka → Klasa okręgowa — podkarpacka (Stalowa Wola) → Klasa A — podkarpacka (Rzeszów III (Mielec)) → Klasa B — podkarpacka (Rzeszów V (Mielec))
+   Podkarpackie — Rzeszów VI (Mielec)            IV liga podkarpacka → Klasa okręgowa — podkarpacka (Stalowa Wola) → Klasa A — podkarpacka (Rzeszów III (Mielec)) → Klasa B — podkarpacka (Rzeszów VI (Mielec))
+   Podkarpackie — Rzeszów VII (Kolbuszowa)       IV liga podkarpacka → Klasa okręgowa — podkarpacka (Stalowa Wola) → Klasa A — podkarpacka (Rzeszów III (Mielec)) → Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))
+   Podkarpackie — Stalowa Wola I                 IV liga podkarpacka → Klasa okręgowa — podkarpacka (Stalowa Wola) → Klasa A — podkarpacka (Stalowa Wola I) → Klasa B — podkarpacka (Stalowa Wola I)
+   Podkarpackie — Stalowa Wola II                IV liga podkarpacka → Klasa okręgowa — podkarpacka (Stalowa Wola) → Klasa A — podkarpacka (Stalowa Wola II) → Klasa B — podkarpacka (Stalowa Wola II)
+   Podkarpackie — Stalowa Wola III               IV liga podkarpacka → Klasa okręgowa — podkarpacka (Stalowa Wola) → Klasa A — podkarpacka (Stalowa Wola II) → Klasa B — podkarpacka (Stalowa Wola III)
+
+5. REGULAMINY I KONFIGURACJA
+   ZPN: Regulamin Rozgrywek Podkarpackiego ZPN 2026/27: § 17 (młodzieżowiec — obywatel polski lub szkolony w PZPN, rocznik 2006+: IV liga i okręgowa po 1), § 16 (spoza UE: IV liga 3, niższe 2), wymiany seniorów — 8 zawodników; baraże o IV ligę — mecze, dogrywka i karne. Dogrywka w pucharze — regulamin PP nie analizowany (przyjęto: finał).
+   reguły awansów: IV>OKR, OKR>A, A>B
+   BRAK: Zasady awansów klas A/B — uchwały podokręgów (częściowo w PDF podokręgów, niepobierane automatycznie).
+   BRAK: Regulamin PP Podkarpackiego ZPN 2026/27 — nie analizowany: struktura pucharu z regiowyniki.pl (podokręgi → etap wojewódzki).
+
+6. STADIONY 3D (OSM, scripts/stadiony): 0/534 klubów z prawdziwym otoczeniem
+
+BŁĘDY KRYTYCZNE: 4

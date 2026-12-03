@@ -43,7 +43,9 @@ def karta(url, c):
                      ("kosy", r"Kosy:(.*?)(?=<span class=\"far|<span class=\"fas|$)")):
         x = re.search(wz, blok, re.S)
         if x:
-            out[pole] = _lista(x.group(1))
+            seg = re.split(r"<br|</div>|-->", x.group(1))[0]
+            seg = re.sub(r"\([^)]*\)", "", re.sub(r"<[^>]+>", ",", seg))
+            out[pole] = _lista(seg)
     g = re.search(r"Grupy:\s*<span[^>]*>(.*?)</span>", blok, re.S)
     if g:
         out["grupy"] = [html.unescape(x).strip() for x in re.split(r",\s*(?![^()]*\))", re.sub(r"<[^>]+>", "", g.group(1))) if x.strip()]

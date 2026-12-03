@@ -4,6 +4,7 @@
 //   npx tsx scripts/finanse/symuluj-finanse.ts --sezony 3 --ziarno 7
 //   npx tsx scripts/finanse/symuluj-finanse.ts --profile 2          # tylko struktura budżetów (2 kluby na szczebel), bez symulacji
 //   npx tsx scripts/finanse/symuluj-finanse.ts --klub "Wisła"        # pełny budżet wybranego klubu (+ symulacja, jeśli --sezony > 0)
+import "../../src/data/sciezki"; // kolejność ładowania: przerywa cykl importów swiat ↔ data/sciezki
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere, nowySezon } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";

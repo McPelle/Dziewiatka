@@ -1,0 +1,121 @@
+{
+ "grupy": {
+  "Wisła Puławy": {
+   "zgody": [
+    "Pogoń Siedlce"
+   ]
+  },
+  "Łada Biłgoraj": {
+   "zgody": [
+    "Stal Stalowa Wola",
+    "Avia Świdnik"
+   ],
+   "kosy": [
+    "Chełmianka Chełm",
+    "Hetman Zamość"
+   ]
+  },
+  "Orlęta Radzyń Podlaski": {
+   "kosy": [
+    "Avia Świdnik",
+    "Podlasie Biała Podlaska"
+   ]
+  },
+  "Unia Hrubieszów": {
+   "kosy": [
+    "Chełmianka Chełm"
+   ]
+  },
+  "Orlęta Łuków": {
+   "kosy": [
+    "Podlasie Biała Podlaska"
+   ]
+  }
+ },
+ "relacje": [
+  {
+   "a": "Pogoń Siedlce",
+   "b": "Wisła Puławy",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Pogoń Siedlce – Wisła Puławy"
+  },
+  {
+   "a": "Stal Stalowa Wola",
+   "b": "Łada Biłgoraj",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Stal Stalowa Wola – Łada Biłgoraj"
+  },
+  {
+   "a": "Avia Świdnik",
+   "b": "Łada Biłgoraj",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Avia Świdnik – Łada Biłgoraj"
+  },
+  {
+   "a": "Chełmianka Chełm",
+   "b": "Łada Biłgoraj",
+   "typ": "kosa",
+   "nazwa": "Kosa Chełmianka Chełm – Łada Biłgoraj"
+  },
+  {
+   "a": "Hetman Zamość",
+   "b": "Łada Biłgoraj",
+   "typ": "kosa",
+   "nazwa": "Kosa Hetman Zamość – Łada Biłgoraj"
+  },
+  {
+   "a": "Avia Świdnik",
+   "b": "Orlęta Radzyń Podlaski",
+   "typ": "kosa",
+   "nazwa": "Kosa Avia Świdnik – Orlęta Radzyń Podlaski"
+  },
+  {
+   "a": "Podlasie Biała Podlaska",
+   "b": "Orlęta Radzyń Podlaski",
+   "typ": "kosa",
+   "nazwa": "Kosa Podlasie Biała Podlaska – Orlęta Radzyń Podlaski"
+  },
+  {
+   "a": "Chełmianka Chełm",
+   "b": "Unia Hrubieszów",
+   "typ": "kosa",
+   "nazwa": "Kosa Chełmianka Chełm – Unia Hrubieszów"
+  },
+  {
+   "a": "Podlasie Biała Podlaska",
+   "b": "Orlęta Łuków",
+   "typ": "kosa",
+   "nazwa": "Kosa Podlasie Biała Podlaska – Orlęta Łuków"
+  }
+ ],
+ "derby": [
+  {
+   "a": "Sygnał Lublin",
+   "b": "Motor Lublin",
+   "nazwa": "Derby Sygnał Lublin – Motor Lublin"
+  }
+ ],
+ "afiliacje": {},
+ "zrodla": [
+  "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
+  "derby: pl.wikipedia — Ruch Izbica",
+  "derby: pl.wikipedia — Włodawianka Włodawa",
+  "derby: pl.wikipedia — Cisy Nałęczów",
+  "derby: pl.wikipedia — Wisła Puławy (piłka nożna)",
+  "derby: pl.wikipedia — Chełmianka Chełm",
+  "derby: pl.wikipedia — Świdniczanka Świdnik",
+  "derby: pl.wikipedia — Start Krasnystaw",
+  "derby: pl.wikipedia — Lewart Lubartów",
+  "derby: pl.wikipedia — Unia Hrubieszów",
+  "derby: pl.wikipedia — Stal Poniatowa",
+  "derby: pl.wikipedia — Orlęta Łuków",
+  "derby: pl.wikipedia — Łada Biłgoraj",
+  "derby: pl.wikipedia — Avia Świdnik (piłka nożna)",
+  "derby: pl.wikipedia — Podlasie Biała Podlaska",
+  "derby: pl.wikipedia — Sygnał Lublin",
+  "derby: pl.wikipedia — Górnik Łęczna",
+  "derby: pl.wikipedia — Orlęta Radzyń Podlaski",
+  "derby: pl.wikipedia — Tomasovia Tomaszów Lubelski (piłka nożna)",
+  "derby: pl.wikipedia — Huragan Międzyrzec Podlaski"
+ ]
+}

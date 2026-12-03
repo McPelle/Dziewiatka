@@ -40,6 +40,7 @@ export const KONTROLE = (opcje) => {
     }
     return false;
   };
+  const przewijak = (el) => { let e = el.parentElement; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.overflowY === "auto" || cs.overflowY === "scroll" || cs.position === "fixed" || cs.position === "sticky") return e; e = e.parentElement; } return document.body; };
   const prost = (r) => ({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
 
   // 1. ucięty tekst
@@ -58,6 +59,22 @@ export const KONTROLE = (opcje) => {
       juz.add(t);
       wynik.push({ typ: "obciety", opis: `ucięty tekst (${clamp ? "line-clamp " + cs.webkitLineClamp : ellipsis ? "wielokropek" : "overflow"})`, tekst: t, rect: prost(el.getBoundingClientRect()) });
     }
+  }
+
+  // 1b. nieczytelny tekst: kolor napisu prawie taki jak jednolite tło najbliższego przodka (bez gradientu/obrazu)
+  const rgb = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const v = m[1].split(",").map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const lum = ({ r, g, b }) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const juzK = new Set();
+  for (const el of teksty) {
+    if (!widoczny(el) || !(el.innerText || "").trim()) continue;
+    if (el.querySelector('div[dir="auto"]')) continue; // tylko liście
+    const cs = getComputedStyle(el); const kt = rgb(cs.color); if (!kt || kt.a < 0.5) continue;
+    let e = el, tlo = null;
+    while (e && e !== document.body) { const c = getComputedStyle(e); if (c.backgroundImage && c.backgroundImage !== "none") break; const b = rgb(c.backgroundColor); if (b && b.a > 0.85) { tlo = b; break; } if (b && b.a > 0.05) break; e = e.parentElement; }
+    if (!tlo) continue;
+    const l1 = lum(kt), l2 = lum(tlo); const kr = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    const t = tekstEl(el);
+    if (kr < 1.8 && !juzK.has(t)) { juzK.add(t); wynik.push({ typ: "kontrast", opis: `nieczytelny tekst (kontrast ${kr.toFixed(2)}:1, ${cs.color} na ${getComputedStyle(e).backgroundColor})`, tekst: t, rect: prost(el.getBoundingClientRect()) }); }
   }
 
   // 2. poza ekranem (poziomo)
@@ -83,6 +100,8 @@ export const KONTROLE = (opcje) => {
     for (let j = i + 1; j < przyc.length; j++) {
       const a = przyc[i], b = przyc[j];
       if (a.contains(b) || b.contains(a)) continue;
+      // różne przewijane warstwy (lista przewinięta pod przyklejonym nagłówkiem) to nie usterka
+      if (przewijak(a) !== przewijak(b)) continue;
       const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
       const ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
       if (ix <= 3 || iy <= 3) continue;

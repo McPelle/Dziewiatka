@@ -5,7 +5,8 @@ etap „wiki” nie dopasował po dokładnej nazwie z kategorii województwa.
   python3 scripts/wojewodztwa/wiki_dodatkowe.py --woj lodzkie
 
 Kolejno: 1) dopasowanie luźne do tytułów z kategorii województwa (wszystkie słowa nazwy klubu bez skrótów typu LKS/GKS
-+ miejscowość), 2) wyszukiwarka pl.wikipedia (opensearch; jedno zapytanie na klub, odstęp jak dla Wikipedii).
++ miejscowość), 2) bezpośrednie tytuły artykułów: pełna nazwa, nazwa bez skrótu (LKS/GKS…), „… (piłka nożna)” — strony ?action=raw
+(API wyszukiwarki odpowiada 429 przy większym ruchu, więc nie jest używane).
 Artykuł przyjmujemy tylko, gdy ma infoboks klubu, dotyczy piłki nożnej, a miejscowość klubu występuje w tytule albo
 w polu „siedziba”/„adres”/„obiekt” infoboksu. Wynik dopisywany do dane/<woj>/wiki.json (pole „dopasowanie”: „wiki+”),
 dalej używany przez etapy „kibice”, „stroje” i „model” bez zmian.
@@ -91,18 +92,17 @@ def main():
             continue
         kand = [t for t in tytuly if all(w in norm(t).split() for w in slowa)]
         if not a.bez_szukania and not kand:
-            q = " ".join(slowa)
-            if norm(miasto) not in q:
-                q += " " + miasto
-            u = "https://pl.wikipedia.org/w/api.php?action=opensearch&format=json&namespace=0&limit=8&search=" + urllib.parse.quote(q)
-            r = pobierz(u, c)
-            try:
-                kand = json.loads(r)[1] if r else []
-            except Exception:
-                kand = []
+            # bezpośrednie tytuły (strony /w/index.php?action=raw — API wyszukiwarki Wikipedii odpowiada 429 przy większym ruchu)
+            pelna = re.sub(r"\s+(II|III|IV)(?=\s|$)", "", k["nazwaZrodlo"]).strip()
+            kand = list(dict.fromkeys([pelna, " ".join(w.capitalize() if w.islower() else w for w in pelna.split()[1:]) if pelna.split()[0].lower() in SKROTY else None] ))
+            kand = [x for x in kand if x]
+            kand.append(kand[-1] + " (piłka nożna)")
         traf = None
+        inne = {norm(re.sub(r"\s+(II|III|IV)(?=\s|$)", "", x["nazwaZrodlo"])) for f, x in kl.items() if f != fid} - {norm(k["nazwaZrodlo"])}
         for t in kand[:6]:
             t2, tx = tekst_artykulu(t, c)
+            if norm(re.sub(r"\([^)]*\)", "", t2)) in inne:
+                continue  # artykuł o innym klubie z tych samych rozgrywek (np. UKS SMS Łódź ≠ AKS SMS Łódź)
             if pasuje(t2, tx, miasto, slowa):
                 traf = (t2, tx); break
         if not traf:

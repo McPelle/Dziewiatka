@@ -1718,5 +1718,37 @@
   "wymiary": "105 x 7",
   "oswietlenie": "",
   "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1795/informacje/Boisko_GKS_Perla/"
+ },
+ "3081": {
+  "miejscowosc": "Bezek",
+  "ulica": "",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/3081/informacje/Boisko_LZS_Leszkopol/"
+ },
+ "2777": {
+  "miejscowosc": "Puławy",
+  "ulica": "Hauke-Bosaka 1",
+  "pojemnosc": 300,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/2777/informacje/Stadion_MOSiR___boisko_boczne/"
+ },
+ "5582": {
+  "miejscowosc": "Pliszczyn",
+  "ulica": "108A",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lubuskie/5582/informacje/Boisko_pilkarskie/"
+ },
+ "1285": {
+  "miejscowosc": "Hrubieszów",
+  "ulica": "Ciesielczuka 2",
+  "pojemnosc": 760,
+  "wymiary": "105 x 6",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1285/informacje/Stadion_Miejski/"
  }
 }

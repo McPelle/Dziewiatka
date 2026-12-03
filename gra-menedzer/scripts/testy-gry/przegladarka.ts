@@ -1,0 +1,153 @@
+// Tryb przeglądarkowy: Playwright (Chromium) przechodzi główne ekrany webowej wersji gry i zbiera błędy JS
+// (pageerror, console.error, nieudane żądania). Źródło gry (w kolejności): --url, --dist (katalog `npx expo export
+// --platform web`), --html (jednoplikowy build, np. ../index.html), a bez nich — świeży build do katalogu tymczasowego.
+// Scenariusz: menu → Nowa kariera → wybór ligi i klubu → zakładki (Klub, Skład, Tabela, Mecze, Transfery, Więcej, pozycje
+// menu „Więcej”) → kilkanaście dni „Dalej” z meczem → potem wstrzyknięty zapis z silnika (inna liga, środek sezonu) → zakładki.
+import { createRequire } from "node:module";
+import { execSync, spawnSync } from "node:child_process";
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { ustawZiarno, przywrocLosowosc } from "./srodowisko";
+
+export interface WynikPrzegladarki { url: string; ekrany: { nazwa: string; ok: boolean; ms: number; uwagi?: string; zrzut?: string }[]; bledy: { ekran: string; tekst: string }[] }
+interface Op { url?: string; dist?: string; html?: string; wyjscie: string; ziarno: number }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function playwright(): any { // Playwright jest globalny (npm -g), nie w zależnościach projektu
+  const req = createRequire(__filename);
+  try { return req("playwright"); } catch { /* brak lokalnie — globalny */ }
+  const root = execSync("npm root -g").toString().trim();
+  return req(path.join(root, "playwright"));
+}
+
+/** Prosty serwer statyczny (SPA: nieznane ścieżki → index.html). */
+function serwuj(katalog: string, plikGlowny = "index.html"): Promise<{ url: string; zamknij: () => void }> {
+  const typy: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".ttf": "font/ttf", ".woff2": "font/woff2", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".ico": "image/x-icon", ".svg": "image/svg+xml" };
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent((req.url ?? "/").split("?")[0]);
+    if (p === "/") p = "/" + plikGlowny;
+    let f = path.join(katalog, p);
+    if (!f.startsWith(katalog) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(katalog, plikGlowny);
+    res.writeHead(200, { "content-type": typy[path.extname(f)] ?? "application/octet-stream" });
+    fs.createReadStream(f).pipe(res);
+  });
+  return new Promise((ok) => srv.listen(0, "127.0.0.1", () => { const a = srv.address() as { port: number }; ok({ url: `http://127.0.0.1:${a.port}/`, zamknij: () => srv.close() }); }));
+}
+
+/** Zapis kariery z silnika (środek sezonu, najniższa klasa ostatniego województwa) — do wstrzyknięcia w IndexedDB. */
+async function zapisZSilnika(ziarno: number): Promise<string> {
+  const { SCIEZKI } = await import("../../src/data/sciezki");
+  const { nowaGra } = await import("../../src/engine/swiat");
+  const { rozpocznijKariere } = await import("../../src/engine/sezon");
+  const { dalejDzien } = await import("../../src/engine/dzien");
+  ustawZiarno(ziarno);
+  const sc = SCIEZKI[ziarno % SCIEZKI.length];
+  const s = nowaGra("Tester Przeglądarki", sc);
+  const lg = s.ligi[s.ligi.length - 1];
+  rozpocznijKariere(s, lg.kluby[ziarno % lg.kluby.length]);
+  for (let i = 0; i < 90 && !s.koniecSezonu; i++) dalejDzien(s);
+  przywrocLosowosc();
+  return JSON.stringify(s);
+}
+
+export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
+  let url = op.url; let serwer: { url: string; zamknij: () => void } | undefined;
+  if (!url) {
+    let katalog = op.dist, glowny = "index.html";
+    if (!katalog && op.html) { katalog = path.dirname(path.resolve(op.html)); glowny = path.basename(op.html); }
+    if (!katalog) {
+      katalog = path.join(os.tmpdir(), "dziewiatka-testy-gry-web");
+      console.log(`   budowanie wersji web (npx expo export) → ${katalog} …`);
+      const r = spawnSync("npx", ["expo", "export", "--platform", "web", "--output-dir", katalog], { cwd: path.join(__dirname, "..", ".."), stdio: "inherit", env: { ...process.env, CI: "1" } });
+      if (r.status !== 0) return { url: "(build nieudany)", ekrany: [{ nazwa: "build expo export", ok: false, ms: 0, uwagi: `kod ${r.status}` }], bledy: [{ ekran: "build", tekst: "npx expo export --platform web zakończony błędem" }] };
+    }
+    serwer = await serwuj(path.resolve(katalog), glowny); url = serwer.url;
+  }
+  const wynik: WynikPrzegladarki = { url, ekrany: [], bledy: [] };
+  const { chromium } = playwright();
+  const przegl = await chromium.launch({ headless: true });
+  let ekran = "start";
+  const zrzuty = path.join(op.wyjscie, "zrzuty"); fs.mkdirSync(zrzuty, { recursive: true });
+  try {
+    const kontekst = await przegl.newContext({ viewport: { width: 414, height: 860 }, deviceScaleFactor: 1, locale: "pl-PL" });
+    const strona = await kontekst.newPage();
+    strona.on("pageerror", (e: Error) => wynik.bledy.push({ ekran, tekst: `${e.message}\n${(e.stack ?? "").split("\n").slice(1, 6).join("\n")}` }));
+    strona.on("console", (m: { type(): string; text(): string }) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(mp3|ogg|woff)/i.test(m.text())) wynik.bledy.push({ ekran, tekst: `console.error: ${m.text().slice(0, 600)}` }); });
+    strona.on("dialog", (d: { accept(): Promise<void> }) => d.accept().catch(() => {}));
+    const krok = async (nazwa: string, f: () => Promise<string | void>) => {
+      ekran = nazwa; const t = Date.now(); const bledyPrzed = wynik.bledy.length;
+      try {
+        const uw = await f();
+        await strona.waitForTimeout(250);
+        const zrzut = path.join(zrzuty, `${String(wynik.ekrany.length + 1).padStart(2, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`);
+        await strona.screenshot({ path: zrzut }).catch(() => {});
+        wynik.ekrany.push({ nazwa, ok: wynik.bledy.length === bledyPrzed, ms: Date.now() - t, uwagi: uw || undefined, zrzut });
+      } catch (e) { wynik.ekrany.push({ nazwa, ok: false, ms: Date.now() - t, uwagi: (e as Error).message.split("\n")[0].slice(0, 300) }); }
+    };
+    const kliknijTekst = async (re: RegExp | string, timeout = 8000) => { const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await l.click(); await strona.waitForTimeout(300); };
+    const zakladki = async (prefiks: string) => {
+      for (const z of ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"]) await krok(`${prefiks}: ${z}`, async () => { await kliknijTekst(new RegExp(`^${z}$`)); });
+    };
+
+    // ——— 1. Menu i nowa kariera przez UI ———
+    await krok("menu główne", async () => { await strona.goto(url!, { waitUntil: "load", timeout: 120000 }); await strona.getByText("Nowa kariera").first().waitFor({ timeout: 60000 }); });
+    await krok("nowa kariera — wybór", async () => { await kliknijTekst("Nowa kariera"); });
+    await krok("lista klubów", async () => { await kliknijTekst(/Ekstraklasa/); await strona.waitForTimeout(800); const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: 30000 }); return `${await w.count()} klubów`; });
+    await krok("start kariery", async () => { await strona.getByText("Wybierz ›").nth(3).click(); await strona.getByText(/^Skład$/).first().waitFor({ timeout: 60000 }); });
+    await zakladki("kariera UI");
+    await krok("Więcej — pozycje menu", async () => {
+      await kliknijTekst(/^Więcej$/);
+      const pozycje = (await strona.locator('[role="button"]').allInnerTexts() as string[]).map((t: string) => t.split("\n").find((x: string) => x.trim().length > 2)?.trim() ?? "").filter((t: string) => t && !/^(Klub|Skład|Tabela|Mecze|Transfery|Więcej)$/.test(t)).slice(0, 14);
+      const odwiedzone: string[] = [];
+      for (const p of pozycje) {
+        ekran = `Więcej › ${p}`;
+        try {
+          await strona.getByText(p, { exact: true }).first().click({ timeout: 3000 }); await strona.waitForTimeout(600);
+          odwiedzone.push(p);
+          await strona.keyboard.press("Escape").catch(() => {});
+          const zamknij = strona.getByText(/^(✕|Zamknij|‹ Wstecz|Wróć)$/).first();
+          if (await zamknij.isVisible().catch(() => false)) await zamknij.click({ timeout: 2000 }).catch(() => {});
+          await kliknijTekst(/^Więcej$/, 4000).catch(() => {});
+        } catch { /* pozycja niedostępna — dalej */ }
+      }
+      return `odwiedzone: ${odwiedzone.join(", ")}`;
+    });
+    await krok("kalendarz — 14 × Dalej", async () => {
+      await kliknijTekst(/^Klub$/);
+      let mecze = 0;
+      for (let i = 0; i < 14; i++) {
+        const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›|🏆 Rozegraj mecz pucharowy ›)/).first();
+        if (!(await b.isVisible().catch(() => false))) { await strona.keyboard.press("Escape").catch(() => {}); await kliknijTekst(/^Klub$/, 3000).catch(() => {}); continue; }
+        const t = await b.innerText(); if (/Rozegraj/.test(t)) mecze++;
+        await b.click(); await strona.waitForTimeout(500);
+      }
+      return `meczów: ${mecze}`;
+    });
+    await zakladki("po meczach");
+
+    // ——— 2. Zapis z silnika wstrzyknięty do IndexedDB → „Kontynuuj karierę” ———
+    const zapis = await zapisZSilnika(op.ziarno);
+    await krok("wstrzyknięty zapis (IndexedDB)", async () => {
+      await strona.evaluate(async (t: string) => {
+        await new Promise<void>((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onerror = () => zle(r.error);
+          r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(t, "menedzer-zapis-1"); tx.oncomplete = () => ok(); tx.onerror = () => zle(tx.error); }; });
+        localStorage.removeItem("dz_meta");
+      }, zapis);
+      await strona.reload({ waitUntil: "load" });
+      await kliknijTekst("Kontynuuj karierę", 60000);
+      await strona.getByText(/^Skład$/).first().waitFor({ timeout: 60000 });
+      return `${Math.round(zapis.length / 1024)} KB`;
+    });
+    await zakladki("wczytany zapis");
+    await krok("wczytany zapis — 7 × Dalej", async () => {
+      for (let i = 0; i < 7; i++) { const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›)/).first(); if (!(await b.isVisible().catch(() => false))) break; await b.click(); await strona.waitForTimeout(500); }
+    });
+    await kontekst.close();
+  } finally {
+    await przegl.close();
+    serwer?.zamknij();
+  }
+  return wynik;
+}

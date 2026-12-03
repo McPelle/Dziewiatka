@@ -1,0 +1,154 @@
+{
+ "grupy": {
+  "Broń Radom": {
+   "kosy": [
+    "Radomiak Radom",
+    "Pogoń Grodzisk Mazowiecki"
+   ]
+  },
+  "Mazowsze Grójec": {
+   "kosy": [
+    "Unia Skierniewice"
+   ]
+  },
+  "Victoria Sulejówek": {
+   "kosy": [
+    "Unia Skierniewice"
+   ]
+  },
+  "Ursus Warszawa": {
+   "zgody": [
+    "Znicz Pruszków"
+   ]
+  },
+  "GLKS Nadarzyn": {
+   "zgody": [
+    "Znicz Pruszków"
+   ]
+  },
+  "Mławianka Mława": {
+   "zgody": [
+    "Sparta Brodnica",
+    "Mazur Pisz"
+   ],
+   "kosy": [
+    "Polonia Iłowo"
+   ]
+  },
+  "Kasztelan Sierpc": {
+   "zgody": [
+    "Wisła Dobrzyń nad Wisłą"
+   ]
+  }
+ },
+ "relacje": [
+  {
+   "a": "Radomiak Radom",
+   "b": "Broń Radom",
+   "typ": "kosa",
+   "nazwa": "Kosa Radomiak Radom – Broń Radom"
+  },
+  {
+   "a": "Pogoń Grodzisk Mazowiecki",
+   "b": "Broń Radom",
+   "typ": "kosa",
+   "nazwa": "Kosa Pogoń Grodzisk Mazowiecki – Broń Radom"
+  },
+  {
+   "a": "Unia Skierniewice",
+   "b": "Mazowsze Grójec",
+   "typ": "kosa",
+   "nazwa": "Kosa Unia Skierniewice – Mazowsze Grójec"
+  },
+  {
+   "a": "Unia Skierniewice",
+   "b": "Victoria Sulejówek",
+   "typ": "kosa",
+   "nazwa": "Kosa Unia Skierniewice – Victoria Sulejówek"
+  },
+  {
+   "a": "Znicz Pruszków",
+   "b": "Ursus Warszawa",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Znicz Pruszków – Ursus Warszawa"
+  },
+  {
+   "a": "Znicz Pruszków",
+   "b": "GLKS Nadarzyn",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Znicz Pruszków – GLKS Nadarzyn"
+  },
+  {
+   "a": "Sparta Brodnica",
+   "b": "Mławianka Mława",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Sparta Brodnica – Mławianka Mława"
+  },
+  {
+   "a": "Mazur Pisz",
+   "b": "Mławianka Mława",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Mazur Pisz – Mławianka Mława"
+  },
+  {
+   "a": "Polonia Iłowo",
+   "b": "Mławianka Mława",
+   "typ": "kosa",
+   "nazwa": "Kosa Polonia Iłowo – Mławianka Mława"
+  },
+  {
+   "a": "Wisła Dobrzyń nad Wisłą",
+   "b": "Kasztelan Sierpc",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Wisła Dobrzyń nad Wisłą – Kasztelan Sierpc"
+  }
+ ],
+ "derby": [
+  {
+   "a": "Polonia Warszawa",
+   "b": "Legia Warszawa",
+   "nazwa": "Derby Warszawy"
+  }
+ ],
+ "afiliacje": {},
+ "zrodla": [
+  "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
+  "derby: pl.wikipedia — Narew Ostrołęka",
+  "derby: pl.wikipedia — Bug Wyszków",
+  "derby: pl.wikipedia — Znicz Pruszków (piłka nożna)",
+  "derby: pl.wikipedia — MKS Ciechanów",
+  "derby: pl.wikipedia — Błękitni Raciąż",
+  "derby: pl.wikipedia — Podlasie Sokołów Podlaski",
+  "derby: pl.wikipedia — Powiślanka Lipsko",
+  "derby: pl.wikipedia — Żyrardowianka Żyrardów",
+  "derby: pl.wikipedia — Szydłowianka Szydłowiec",
+  "derby: pl.wikipedia — Proch Pionki",
+  "derby: pl.wikipedia — Nadnarwianka Pułtusk",
+  "derby: pl.wikipedia — Olimpia Warszawa",
+  "derby: pl.wikipedia — Wkra Żuromin",
+  "derby: pl.wikipedia — Przyszłość Włochy",
+  "derby: pl.wikipedia — Pogoń Grodzisk Mazowiecki",
+  "derby: pl.wikipedia — Drukarz Warszawa",
+  "derby: pl.wikipedia — Sęp Żelechów",
+  "derby: pl.wikipedia — Polonia Warszawa (piłka nożna)",
+  "derby: pl.wikipedia — Polonez Warszawa",
+  "derby: pl.wikipedia — Legionovia Legionowo (piłka nożna)",
+  "derby: pl.wikipedia — Bzura Chodaków",
+  "derby: pl.wikipedia — Okęcie Warszawa (piłka nożna)",
+  "derby: pl.wikipedia — MKS Piaseczno",
+  "derby: pl.wikipedia — Orzeł Wierzbica",
+  "derby: pl.wikipedia — MKS Przasnysz",
+  "derby: pl.wikipedia — Sarmata Warszawa",
+  "derby: pl.wikipedia — Mazowsze Grójec",
+  "derby: pl.wikipedia — Huragan Wołomin",
+  "derby: pl.wikipedia — Polonia Iłża",
+  "derby: pl.wikipedia — Ząbkovia Ząbki",
+  "derby: pl.wikipedia — Ursus Warszawa",
+  "derby: pl.wikipedia — GLKS Nadarzyn",
+  "derby: pl.wikipedia — Błonianka Błonie",
+  "derby: pl.wikipedia — Mazur Karczew",
+  "derby: pl.wikipedia — Świt Nowy Dwór Mazowiecki",
+  "derby: pl.wikipedia — Mławianka Mława",
+  "derby: pl.wikipedia — Hutnik Warszawa"
+ ]
+}

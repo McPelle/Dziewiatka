@@ -5,7 +5,8 @@
   "lon": 18.2521,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1475": {
   "miasto": "Nowe Skalmierzyce",
@@ -29,7 +30,8 @@
   "lon": 16.9836,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat chodzieski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3613": {
   "miasto": "Kobylnica",
@@ -53,7 +55,8 @@
   "lon": 18.0953,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3639": {
   "miasto": "Gostyń",
@@ -93,7 +96,8 @@
   "lon": 17.0157,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat śremski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1470": {
   "miasto": "Krotoszyn",
@@ -141,7 +145,8 @@
   "lon": 16.9944,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3565": {
   "miasto": "Międzychód",
@@ -149,7 +154,8 @@
   "lon": 15.8935,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat międzychodzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7384": {
   "miasto": "Grodzisk Wielkopolski",
@@ -165,15 +171,17 @@
   "lon": 17.1531,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wągrowiecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7271": {
   "miasto": "Piła",
-  "lat": 53.1511,
-  "lon": 16.738,
+  "lat": 52.7243,
+  "lon": 16.4009,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "366": {
   "miasto": "Trzcianka",
@@ -181,7 +189,8 @@
   "lon": 16.4615,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3726": {
   "miasto": "Gołańcz",
@@ -277,7 +286,8 @@
   "lon": 17.0157,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat śremski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3699": {
   "miasto": "Poznań",
@@ -317,7 +327,8 @@
   "lon": 17.2289,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat średzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8765": {
   "miasto": "Swarzędz",
@@ -373,7 +384,8 @@
   "lon": 17.2289,
   "zrodlo": "obiekt",
   "powiat": "powiat średzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3710": {
   "miasto": "Poznań",
@@ -413,15 +425,17 @@
   "lon": 18.5344,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat turecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3765": {
   "miasto": "Piaski",
-  "lat": 51.8848,
-  "lon": 17.0742,
+  "lat": 51.6644,
+  "lon": 17.0668,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat gostyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3946": {
   "miasto": "Ostrów Wielkopolski",
@@ -457,11 +471,12 @@
  },
  "9369": {
   "miasto": "Zaborowo",
-  "lat": 52.4161,
-  "lon": 18.4092,
+  "lat": 51.6144,
+  "lon": 17.1919,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3800": {
   "miasto": "Łęka Opatowska",
@@ -621,7 +636,8 @@
   "lon": 16.612,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9006": {
   "miasto": "Piła",
@@ -645,7 +661,8 @@
   "lon": 17.0797,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6805": {
   "miasto": "Krzyż Wielkopolski",
@@ -701,7 +718,8 @@
   "lon": 17.171,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3835": {
   "miasto": "Wartosław",
@@ -721,11 +739,12 @@
  },
  "3856": {
   "miasto": "Lipa",
-  "lat": 52.741,
-  "lon": 16.8085,
+  "lat": 52.7263,
+  "lon": 16.7761,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat obornicki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3851": {
   "miasto": "Złotkowo",
@@ -805,7 +824,8 @@
   "lon": 16.8081,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3605": {
   "miasto": "Buk",
@@ -845,7 +865,8 @@
   "lon": 16.7142,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3744": {
   "miasto": "Kębłowo",
@@ -853,7 +874,8 @@
   "lon": 16.1007,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat wolsztyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3575": {
   "miasto": "Mosina",
@@ -909,7 +931,8 @@
   "lon": 16.2739,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat grodziski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1468": {
   "miasto": "Koźmin Wielkopolski",
@@ -969,11 +992,12 @@
  },
  "7473": {
   "miasto": "Pawłowice",
-  "lat": 52.0488,
-  "lon": 17.5424,
+  "lat": 51.8249,
+  "lon": 16.7543,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat jarociński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6822": {
   "miasto": "Nowy Belęcin",
@@ -997,7 +1021,8 @@
   "lon": 16.6917,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat leszczyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3742": {
   "miasto": "Bucz",
@@ -1005,7 +1030,8 @@
   "lon": 16.3849,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wolsztyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3645": {
   "miasto": "Borek Wielkopolski",
@@ -1029,7 +1055,8 @@
   "lon": 17.2981,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat jarociński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3708": {
   "miasto": "Dolsk",
@@ -1053,7 +1080,8 @@
   "lon": 17.9332,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat ostrzeszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1469": {
   "miasto": "Pleszew",
@@ -1117,7 +1145,8 @@
   "lon": 17.6026,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pleszewski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3908": {
   "miasto": "Rogaszyce",
@@ -1125,7 +1154,8 @@
   "lon": 17.9549,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat ostrzeszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6981": {
   "miasto": "Ostrów Wielkopolski",
@@ -1197,7 +1227,8 @@
   "lon": 18.2521,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3788": {
   "miasto": "Ostrowite",
@@ -1205,7 +1236,8 @@
   "lon": 18.0461,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat słupecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3779": {
   "miasto": "Przykona",
@@ -1221,7 +1253,8 @@
   "lon": 18.7348,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kolski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8767": {
   "miasto": "Psary Polskie",
@@ -1309,7 +1342,8 @@
   "lon": 16.8478,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat złotowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8451": {
   "miasto": "Stara Wiśniewka",
@@ -1333,7 +1367,8 @@
   "lon": 17.075,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat chodzieski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9163": {
   "miasto": "Złotów",
@@ -1365,7 +1400,8 @@
   "lon": 16.5276,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3716": {
   "miasto": "Wyrzysk",
@@ -1373,7 +1409,8 @@
   "lon": 17.2627,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3717": {
   "miasto": "Kaczory",
@@ -1381,7 +1418,8 @@
   "lon": 16.8843,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3725": {
   "miasto": "Bądecz",
@@ -1397,7 +1435,8 @@
   "lon": 17.1333,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat złotowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9170": {
   "miasto": "Oborniki",
@@ -1421,7 +1460,8 @@
   "lon": 16.1713,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9511": {
   "miasto": "Dobrojewo",
@@ -1437,7 +1477,8 @@
   "lon": 16.9836,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat chodzieski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6985": {
   "miasto": "Ryczywół",
@@ -1493,7 +1534,8 @@
   "lon": 16.1713,
   "zrodlo": "obiekt",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3636": {
   "miasto": "Pęckowo",
@@ -1501,7 +1543,8 @@
   "lon": 16.4834,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat szamotulski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3853": {
   "miasto": "Słopanowo",
@@ -1517,7 +1560,8 @@
   "lon": 16.8596,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3828": {
   "miasto": "Buk",
@@ -1549,7 +1593,8 @@
   "lon": 16.8081,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8769": {
   "miasto": "Przeźmierowo",
@@ -1589,7 +1634,8 @@
   "lon": 16.6058,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6834": {
   "miasto": "Baborówko",
@@ -1637,7 +1683,8 @@
   "lon": 17.0901,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3616": {
   "miasto": "Winogrady",
@@ -1689,11 +1736,12 @@
  },
  "3861": {
   "miasto": "Żydowo",
-  "lat": 52.0027,
-  "lon": 16.6107,
+  "lat": 52.4534,
+  "lon": 17.5877,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kościański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8474": {
   "miasto": "Sokołowo",
@@ -1701,7 +1749,8 @@
   "lon": 17.5665,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wrzesiński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8766": {
   "miasto": "Swarzędz",
@@ -1713,11 +1762,12 @@
  },
  "7716": {
   "miasto": "Owieczki",
-  "lat": 52.781,
-  "lon": 16.9112,
+  "lat": 52.5496,
+  "lon": 17.4519,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat obornicki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3576": {
   "miasto": "Trzemeszno",
@@ -1725,7 +1775,8 @@
   "lon": 17.8209,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat gnieźnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3705": {
   "miasto": "Książ Wielkopolski",
@@ -1745,11 +1796,12 @@
  },
  "3673": {
   "miasto": "Strzyżewo",
-  "lat": 52.4073,
-  "lon": 17.5115,
+  "lat": 52.2808,
+  "lon": 15.8968,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wrzesiński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3833": {
   "miasto": "Michorzewo",
@@ -1773,7 +1825,8 @@
   "lon": 16.003,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wolsztyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8768": {
   "miasto": "Lwówek",
@@ -1785,11 +1838,12 @@
  },
  "3680": {
   "miasto": "Kamieniec",
-  "lat": 52.5478,
-  "lon": 17.9662,
+  "lat": 52.1665,
+  "lon": 16.4635,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat gnieźnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3577": {
   "miasto": "Przyprostynia",
@@ -1813,7 +1867,8 @@
   "lon": 15.9643,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat nowotomyski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3823": {
   "miasto": "Sielinko",
@@ -1893,11 +1948,12 @@
  },
  "3755": {
   "miasto": "Chwałkowo",
-  "lat": 52.1918,
-  "lon": 17.2635,
+  "lat": 51.7447,
+  "lon": 17.0219,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat średzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8108": {
   "miasto": "Spławie",
@@ -1905,7 +1961,8 @@
   "lon": 16.6346,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat kościański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3747": {
   "miasto": "Czacz",
@@ -1961,7 +2018,8 @@
   "lon": 18.5344,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat turecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3786": {
   "miasto": "Miłosław",
@@ -1977,7 +2035,8 @@
   "lon": 18.6045,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat turecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9135": {
   "miasto": "Golina",
@@ -1985,7 +2044,8 @@
   "lon": 18.0953,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6817": {
   "miasto": "Grodziec",
@@ -2025,7 +2085,8 @@
   "lon": 18.426,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3772": {
   "miasto": "Osiek Wielki",
@@ -2037,19 +2098,21 @@
  },
  "3774": {
   "miasto": "Brzeźno",
-  "lat": 52.906,
-  "lon": 16.611,
+  "lat": 52.1946,
+  "lon": 18.3051,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3776": {
   "miasto": "Babiak",
-  "lat": 52.3445,
-  "lon": 18.6667,
+  "lat": 52.0473,
+  "lon": 18.3861,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat kolski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3773": {
   "miasto": "Malanów",
@@ -2133,11 +2196,12 @@
  },
  "3914": {
   "miasto": "Wierzbno",
-  "lat": 52.27,
-  "lon": 17.8924,
+  "lat": 51.6373,
+  "lon": 17.6657,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat słupecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "367": {
   "miasto": "Kobylin",
@@ -2189,11 +2253,12 @@
  },
  "7711": {
   "miasto": "Dębnica",
-  "lat": 52.5784,
-  "lon": 17.4724,
+  "lat": 51.5459,
+  "lon": 17.7856,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat gnieźnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "1476": {
   "miasto": "Trzcinica",
@@ -2201,7 +2266,8 @@
   "lon": 18.0052,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kępiński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3915": {
   "miasto": "Godziesze",
@@ -2209,7 +2275,8 @@
   "lon": 18.16,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kaliski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3816": {
   "miasto": "Tarchały Wielkie",
@@ -2229,27 +2296,30 @@
  },
  "3903": {
   "miasto": "Mikorzyn",
-  "lat": 52.3439,
-  "lon": 18.301,
+  "lat": 51.3597,
+  "lon": 18.0293,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3801": {
   "miasto": "Czajków",
-  "lat": 51.9071,
-  "lon": 18.587,
+  "lat": 51.4881,
+  "lon": 18.3266,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat turecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3808": {
   "miasto": "Brzeziny",
-  "lat": 52.25,
-  "lon": 17.178,
+  "lat": 51.5966,
+  "lon": 18.2547,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat średzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3794": {
   "miasto": "Kobyla Góra",
@@ -2269,11 +2339,12 @@
  },
  "3803": {
   "miasto": "Laski",
-  "lat": 51.9959,
-  "lon": 18.5605,
+  "lat": 51.1943,
+  "lon": 18.0263,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat turecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3913": {
   "miasto": "Mikstat",
@@ -2281,7 +2352,8 @@
   "lon": 17.9711,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat ostrzeszowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "8101": {
   "miasto": "Boników",
@@ -2293,11 +2365,12 @@
  },
  "3718": {
   "miasto": "Zakrzewo",
-  "lat": 52.3698,
-  "lon": 18.6476,
+  "lat": 53.4129,
+  "lon": 17.1453,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kolski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3878": {
   "miasto": "Krępsko",
@@ -2325,11 +2398,12 @@
  },
  "3886": {
   "miasto": "Lipka",
-  "lat": 51.7073,
-  "lon": 18.3904,
+  "lat": 53.4958,
+  "lon": 17.2502,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat kaliski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9510": {
   "miasto": "Piła",
@@ -2337,7 +2411,8 @@
   "lon": 16.738,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9505": {
   "miasto": "Górzna",
@@ -2349,11 +2424,12 @@
  },
  "3885": {
   "miasto": "Dębno",
-  "lat": 52.0994,
-  "lon": 17.4798,
+  "lat": 53.2358,
+  "lon": 17.3825,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat średzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3724": {
   "miasto": "Sławianowo",
@@ -2377,7 +2453,8 @@
   "lon": 16.8478,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat złotowski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9164": {
   "miasto": "Jastrowie",
@@ -2397,11 +2474,12 @@
  },
  "9504": {
   "miasto": "Zalesie",
-  "lat": 52.1451,
-  "lon": 17.9273,
+  "lat": 53.3616,
+  "lon": 16.9519,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat słupecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3875": {
   "miasto": "Bronisławki",
@@ -2417,15 +2495,17 @@
   "lon": 16.9575,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat obornicki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3732": {
   "miasto": "Jędrzejewo",
-  "lat": 52.9106,
-  "lon": 16.3909,
+  "lat": 52.8439,
+  "lon": 16.6118,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6826": {
   "miasto": "Dziembowo",
@@ -2445,11 +2525,12 @@
  },
  "3731": {
   "miasto": "Młynkowo",
-  "lat": 52.4665,
-  "lon": 16.4477,
+  "lat": 52.8089,
+  "lon": 16.6322,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat szamotulski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3874": {
   "miasto": "Gębice",
@@ -2457,7 +2538,8 @@
   "lon": 16.6887,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9509": {
   "miasto": "Osiek nad Notecią",
@@ -2477,11 +2559,12 @@
  },
  "3714": {
   "miasto": "Śmiłowo",
-  "lat": 52.6153,
-  "lon": 16.5343,
+  "lat": 53.1363,
+  "lon": 16.9224,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat szamotulski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7974": {
   "miasto": "Margonin",
@@ -2497,7 +2580,8 @@
   "lon": 16.6467,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat pilski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7378": {
   "miasto": "Rosko",
@@ -2509,11 +2593,12 @@
  },
  "7971": {
   "miasto": "Piotrowo",
-  "lat": 52.8363,
-  "lon": 16.7406,
+  "lat": 52.7298,
+  "lon": 16.4924,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat obornicki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9245": {
   "miasto": "Wronki",
@@ -2573,11 +2658,12 @@
  },
  "7379": {
   "miasto": "Pęckowo",
-  "lat": 52.661,
-  "lon": 16.4834,
+  "lat": 52.8371,
+  "lon": 16.0871,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat szamotulski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6989": {
   "miasto": "Binino",
@@ -2633,7 +2719,8 @@
   "lon": 16.089,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat nowotomyski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9584": {
   "miasto": "Zbąszyń",
@@ -2681,7 +2768,8 @@
   "lon": 16.2948,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat nowotomyski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3837": {
   "miasto": "Łowyń",
@@ -2709,11 +2797,12 @@
  },
  "3678": {
   "miasto": "Bukowiec",
-  "lat": 52.8565,
-  "lon": 17.2387,
+  "lat": 52.2934,
+  "lon": 16.2466,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wągrowiecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3842": {
   "miasto": "Zębowo",
@@ -2737,7 +2826,8 @@
   "lon": 16.8765,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat obornicki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9168": {
   "miasto": "Poznań",
@@ -2769,11 +2859,12 @@
  },
  "8414": {
   "miasto": "Zakrzewo",
-  "lat": 52.3698,
-  "lon": 18.6476,
+  "lat": 52.3991,
+  "lon": 16.7189,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat kolski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9581": {
   "miasto": "Rokietnica",
@@ -2785,11 +2876,12 @@
  },
  "9010": {
   "miasto": "Kluczewo",
-  "lat": 52.0368,
-  "lon": 16.3712,
+  "lat": 52.6333,
+  "lon": 16.4939,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat wolsztyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7488": {
   "miasto": "Poznań",
@@ -2817,11 +2909,12 @@
  },
  "3703": {
   "miasto": "Brzeźno",
-  "lat": 52.906,
-  "lon": 16.611,
+  "lat": 52.6349,
+  "lon": 17.104,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3706": {
   "miasto": "Kicin",
@@ -2885,7 +2978,8 @@
   "lon": 17.1531,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wągrowiecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9968": {
   "miasto": "Poznań",
@@ -2929,11 +3023,12 @@
  },
  "9126": {
   "miasto": "Jarosławiec",
-  "lat": 52.2532,
-  "lon": 17.2289,
+  "lat": 52.2832,
+  "lon": 16.804,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat średzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9971": {
   "miasto": "Kórnik",
@@ -2941,7 +3036,8 @@
   "lon": 17.0901,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9970": {
   "miasto": "Puszczykowo",
@@ -2949,7 +3045,8 @@
   "lon": 16.8596,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3825": {
   "miasto": "Kamionki",
@@ -2957,7 +3054,8 @@
   "lon": 16.9944,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9219": {
   "miasto": "Plewiska",
@@ -2973,7 +3071,8 @@
   "lon": 16.8081,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9127": {
   "miasto": "Trzebaw",
@@ -3013,15 +3112,17 @@
   "lon": 16.8596,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3670": {
   "miasto": "Wronczyn",
-  "lat": 52.5071,
-  "lon": 17.2128,
+  "lat": 52.2227,
+  "lon": 16.6645,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat poznański",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3750": {
   "miasto": "Włoszakowice",
@@ -3033,11 +3134,12 @@
  },
  "3740": {
   "miasto": "Boguszyn",
-  "lat": 52.0641,
-  "lon": 17.337,
+  "lat": 51.9437,
+  "lon": 16.4714,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat średzki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3821": {
   "miasto": "Rostarzewo",
@@ -3057,11 +3159,12 @@
  },
  "3827": {
   "miasto": "Jabłonna",
-  "lat": 51.7231,
-  "lon": 16.6587,
+  "lat": 52.2064,
+  "lon": 16.2059,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat leszczyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3887": {
   "miasto": "Świętno",
@@ -3085,7 +3188,8 @@
   "lon": 16.3521,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat grodziski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9130": {
   "miasto": "Belęcin",
@@ -3109,7 +3213,8 @@
   "lon": 16.3849,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat wolsztyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3890": {
   "miasto": "Gościeszyn",
@@ -3245,7 +3350,8 @@
   "lon": 18.0953,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9338": {
   "miasto": "Szkaradowo",
@@ -3277,7 +3383,8 @@
   "lon": 17.3776,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat krotoszyński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9136": {
   "miasto": "Krotoszyn",
@@ -3289,11 +3396,12 @@
  },
  "3760": {
   "miasto": "Pakosław",
-  "lat": 52.4348,
-  "lon": 16.2469,
+  "lat": 51.6167,
+  "lon": 17.0575,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat nowotomyski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7968": {
   "miasto": "Borek Wielkopolski",
@@ -3305,11 +3413,12 @@
  },
  "3767": {
   "miasto": "Czeluścin",
-  "lat": 52.4044,
-  "lon": 17.5825,
+  "lat": 51.7292,
+  "lon": 17.1646,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat gnieźnieński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3780": {
   "miasto": "Orzechowo",
@@ -3381,7 +3490,8 @@
   "lon": 18.0512,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9134": {
   "miasto": "Skulsk",
@@ -3405,7 +3515,8 @@
   "lon": 18.2521,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9980": {
   "miasto": "Dąbie",
@@ -3421,7 +3532,8 @@
   "lon": 18.616,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat turecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "7170": {
   "miasto": "Straszków",
@@ -3429,7 +3541,8 @@
   "lon": 18.5983,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kolski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9979": {
   "miasto": "Turek",
@@ -3445,7 +3558,8 @@
   "lon": 18.59,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat koniński",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3775": {
   "miasto": "Wierzbinek",
@@ -3461,7 +3575,8 @@
   "lon": 18.7669,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kolski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6820": {
   "miasto": "Łuczywno",
@@ -3481,11 +3596,12 @@
  },
  "8771": {
   "miasto": "Brzeźno",
-  "lat": 52.906,
-  "lon": 16.611,
+  "lat": 52.1946,
+  "lon": 18.3051,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat czarnkowsko-trzcianecki",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "9981": {
   "miasto": "Blizanów",
@@ -3493,7 +3609,8 @@
   "lon": 18.0137,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat kaliski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "6812": {
   "miasto": "Radliczyce",
@@ -3509,7 +3626,8 @@
   "lon": 18.3325,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kaliski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3939": {
   "miasto": "Chocz",
@@ -3533,7 +3651,8 @@
   "lon": 18.246,
   "zrodlo": "nazwa klubu",
   "powiat": "powiat kaliski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3815": {
   "miasto": "Lisków",
@@ -3541,7 +3660,8 @@
   "lon": 18.3993,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kaliski",
-  "niejednoznaczne": true
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
  },
  "3813": {
   "miasto": "Kotlin",
@@ -3565,6 +3685,136 @@
   "lon": 18.3384,
   "zrodlo": "obiekt=nazwa",
   "powiat": "powiat kaliski",
+  "niejednoznaczne": false
+ },
+ "6810": {
+  "miasto": "Kamień",
+  "lat": 51.8222,
+  "lon": 18.2323,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat słupecki",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "1474": {
+  "miasto": "Taczanów",
+  "lat": 51.8555,
+  "lon": 17.7615,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat pleszewski",
+  "niejednoznaczne": false,
+  "rozstrzygniete": "najbliżej środka grupy"
+ },
+ "3792": {
+  "miasto": "Czarnylas",
+  "lat": 51.5072,
+  "lon": 17.7631,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3942": {
+  "miasto": "Daniszyn",
+  "lat": 51.6552,
+  "lon": 17.6367,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3921": {
+  "miasto": "Gorzyce Małe",
+  "lat": 51.6068,
+  "lon": 17.7093,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3805": {
+  "miasto": "Siedlików",
+  "lat": 51.4781,
+  "lon": 17.9623,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrzeszowski",
+  "niejednoznaczne": false
+ },
+ "3905": {
+  "miasto": "Kierzno",
+  "lat": 51.3277,
+  "lon": 18.0648,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat kępiński",
+  "niejednoznaczne": false
+ },
+ "3934": {
+  "miasto": "Sośnie",
+  "lat": 51.4738,
+  "lon": 17.6306,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "1472": {
+  "miasto": "Gorzyce Wielkie",
+  "lat": 51.6374,
+  "lon": 17.7295,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "1471": {
+  "miasto": "Janków Przygodzki",
+  "lat": 51.5969,
+  "lon": 17.79,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "9982": {
+  "miasto": "Ostrów Wielkopolski",
+  "lat": 51.6495,
+  "lon": 17.8167,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3922": {
+  "miasto": "Wysocko Wielkie",
+  "lat": 51.6219,
+  "lon": 17.8536,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "3935": {
+  "miasto": "Sulmierzyce",
+  "lat": 51.6064,
+  "lon": 17.5278,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat krotoszyński",
+  "niejednoznaczne": false
+ },
+ "3910": {
+  "miasto": "Siemianice",
+  "lat": 51.1795,
+  "lon": 18.1434,
+  "zrodlo": "obiekt=nazwa",
+  "powiat": "powiat kępiński",
+  "niejednoznaczne": false
+ },
+ "9592": {
+  "miasto": "Szczurawice",
+  "lat": 51.7204,
+  "lon": 17.7916,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrowski",
+  "niejednoznaczne": false
+ },
+ "8778": {
+  "miasto": "Mąkoszyce",
+  "lat": 51.3545,
+  "lon": 17.795,
+  "zrodlo": "nazwa klubu",
+  "powiat": "powiat ostrzeszowski",
   "niejednoznaczne": false
  }
 }

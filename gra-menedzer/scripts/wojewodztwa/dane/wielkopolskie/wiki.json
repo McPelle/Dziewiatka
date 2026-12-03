@@ -1,0 +1,1366 @@
+{
+ "368": {
+  "rokZalozenia": 1957,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Biało-Niebiescy, Łańcuchy",
+  "stadion": "Stadion im. Złotej Jedenastki Kazimierza Górskiego w Koninie",
+  "stadionArtykul": "Stadion im. Złotej Jedenastki Kazimierza Górskiego w Koninie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 787,
+  "pojemnoscZ": "Górnik Konin (sekcja o stadionie)",
+  "artykul": "Górnik Konin"
+ },
+ "1475": {
+  "rokZalozenia": 1921,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejsko-Gminny w Nowych Skalmierzycach",
+  "stadionArtykul": "Stadion Miejsko-Gminny w Nowych Skalmierzycach",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF",
+    "paski_kos": "_whitestripes"
+   }
+  ],
+  "artykul": "Pogoń Nowe Skalmierzyce"
+ },
+ "3567": {
+  "rokZalozenia": 1974,
+  "przydomek": "Biało-Niebiescy",
+  "stadion": "Stadion Miejski w Gnieźnie",
+  "stadionArtykul": "Stadion Miejski w Gnieźnie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "ffffff",
+    "skarpety": "ffffff"
+   }
+  ],
+  "artykul": "Mieszko Gniezno"
+ },
+ "3728": {},
+ "3613": {},
+ "3584": {
+  "rokZalozenia": 1912,
+  "barwy": "czerwono-biało-niebieskie",
+  "przydomek": "Duma Kościana; Obrzanka",
+  "stadion": "Miejski im. dr. med. Henryka Tomkiewicza w Kościanie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "FF0000"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "ffffff",
+    "skarpety": "ffffff",
+    "paski_kos": "_thinsidesonwhite"
+   }
+  ],
+  "artykul": "Obra Kościan"
+ },
+ "3660": {},
+ "3639": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebiesko-białe",
+  "przydomek": "Niebiesko-Biali",
+  "stadion": "Miejski w Gostyniu",
+  "stroje": [
+   {
+    "lewareka": "000099",
+    "koszulka": "FFFFFF",
+    "prawareka": "000099",
+    "spodenki": "000099",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "000099",
+    "koszulka": "000099",
+    "prawareka": "000099",
+    "spodenki": "000099",
+    "skarpety": "000099"
+   }
+  ],
+  "pojemnosc": 250,
+  "pojemnoscZ": "Kania Gostyń (sekcja o stadionie)",
+  "artykul": "Kania Gostyń"
+ },
+ "3631": {
+  "rokZalozenia": 1924,
+  "barwy": "niebiesko-czerwono-żółte",
+  "stadion": "im. Stanisława Kitkowskiego - Staszica 12 poj. 1500",
+  "stroje": [
+   {
+    "lewareka": "003FFF",
+    "koszulka": "003FFF",
+    "prawareka": "003FFF",
+    "spodenki": "ff0000",
+    "skarpety": "ffff00"
+   }
+  ],
+  "artykul": "Polonia Chodzież"
+ },
+ "360": {},
+ "3592": {},
+ "3612": {
+  "rokZalozenia": 1921,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski",
+  "stadionArtykul": "Stadion Miejski w Śremie",
+  "stroje": [
+   {
+    "lewareka": "000066",
+    "koszulka": "000066",
+    "prawareka": "000066",
+    "spodenki": "000066",
+    "skarpety": "FCFCFF"
+   },
+   {
+    "lewareka": "fafffa",
+    "koszulka": "fafffa",
+    "prawareka": "fafffa",
+    "spodenki": " 1600cc",
+    "skarpety": " 1600cc"
+   }
+  ],
+  "pojemnosc": 300,
+  "pojemnoscZ": "Warta Śrem (sekcja o stadionie)",
+  "artykul": "Warta Śrem"
+ },
+ "1470": {
+  "rokZalozenia": 1929,
+  "przydomek": "Asterka",
+  "stadion": "Stadion Miejski, Krotoszyn",
+  "stadionArtykul": "Krotoszyn",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "000000"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Astra Krotoszyn"
+ },
+ "3865": {},
+ "3573": {
+  "rokZalozenia": 1924,
+  "barwy": "czerwono-czarne",
+  "przydomek": "Huraganiści",
+  "stadion": "Stadion Miejski",
+  "stadionArtykul": "Stadion Miejski w Pobiedziskach",
+  "artykul": "Huragan Pobiedziska"
+ },
+ "359": {
+  "rokZalozenia": 1925,
+  "barwy": "żółto-czarne",
+  "przydomek": "Żółto-Czarni",
+  "stadion": "Stadion OSiR im. Stanisława Bąka, Wągrowiec",
+  "stadionArtykul": "Stadion im. Stanisława Bąka",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "FFCC33",
+    "prawareka": "FFCC33",
+    "spodenki": "000000",
+    "skarpety": "FFCC33"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "FFCC33",
+    "skarpety": "000000",
+    "paski_kos": "_thinyellowsides"
+   }
+  ],
+  "artykul": "Nielba Wągrowiec (piłka nożna)"
+ },
+ "355": {},
+ "3859": {},
+ "3565": {},
+ "7384": {},
+ "3623": {},
+ "7271": {},
+ "366": {},
+ "3726": {},
+ "3566": {
+  "rokZalozenia": 1922,
+  "barwy": "biało-zielono-czerwone",
+  "przydomek": "MKS",
+  "stadion": "Stadion Obornickiego Centrum Sportu",
+  "stroje": [
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "008000",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "008000",
+    "skarpety": "008000",
+    "paski_kos": "_white_hoops"
+   }
+  ],
+  "artykul": "Sparta Oborniki"
+ },
+ "3570": {},
+ "3606": {},
+ "3624": {},
+ "3603": {},
+ "3625": {
+  "rokZalozenia": 1958,
+  "barwy": "biało-czerwono-niebieskie",
+  "przydomek": "cepeeniarze",
+  "artykul": "Polonia Jastrowie"
+ },
+ "3632": {},
+ "3598": {
+  "rokZalozenia": 1922,
+  "barwy": "niebiesko-biało-czerwone",
+  "stadion": "Stadion im. Stanisława Kurowskiego w Szamotułach",
+  "stadionArtykul": "Stadion im. Stanisława Kurowskiego w Szamotułach",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "Sparta Szamotuły"
+ },
+ "3688": {},
+ "3720": {},
+ "7382": {},
+ "3699": {},
+ "3614": {
+  "rokZalozenia": 1922,
+  "barwy": "żółto-czerwone",
+  "stroje": [
+   {
+    "lewareka": "D0213B",
+    "koszulka": "D0213B",
+    "prawareka": "D0213B",
+    "spodenki": "D0213B",
+    "skarpety": "D0213B"
+   },
+   {
+    "lewareka": "E3CD34",
+    "koszulka": "E3CD34",
+    "prawareka": "E3CD34",
+    "spodenki": "9F0521",
+    "skarpety": "9F0521"
+   }
+  ],
+  "artykul": "Stella Luboń"
+ },
+ "3704": {
+  "rokZalozenia": 1919,
+  "barwy": "niebiesko-białe-czerwone",
+  "stadion": "Stadion 700 - lecia Środy Wielkopolskiej",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FF0000",
+    "prawareka": "FFFFFF",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "0300FD",
+    "prawareka": "FF0000",
+    "spodenki": "0300FD",
+    "skarpety": "0300FD"
+   }
+  ],
+  "artykul": "Polonia Środa Wielkopolska"
+ },
+ "3662": {},
+ "8966": {},
+ "8765": {
+  "rokZalozenia": 1921,
+  "barwy": "niebiesko-białe",
+  "przydomek": "Duma Swarzędza",
+  "stadion": "Stadion Miejski w Swarzędzu",
+  "stadionArtykul": "Stadion Miejski w Swarzędzu",
+  "stroje": [
+   {
+    "lewareka": "0041F6",
+    "prawareka": "0041F6",
+    "spodenki": "0041F6",
+    "skarpety": "0041F6"
+   },
+   {
+    "lewareka": "F5F814",
+    "koszulka": "F5F814",
+    "prawareka": "F5F814",
+    "spodenki": "F5F814",
+    "skarpety": "F5F814"
+   }
+  ],
+  "pojemnosc": 1500,
+  "pojemnoscZ": "Unia Swarzędz (sekcja o stadionie)",
+  "artykul": "Unia Swarzędz"
+ },
+ "8003": {
+  "rokZalozenia": 1912,
+  "barwyHex": [
+   "#007953",
+   "#ffffff"
+  ],
+  "barwy": "zielono-białe",
+  "przydomek": "Duma Wildy; Chłopcy z Drogi Dębińskiej; Warciarze; Zieloni; Zielono-Biali",
+  "stadion": "Stadion przy Drodze Dębińskiej",
+  "stadionArtykul": "Stadion przy Drodze Dębińskiej",
+  "stroje": [
+   {
+    "lewareka": "004300",
+    "koszulka": "008000",
+    "prawareka": "004300",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_wartapoznan2324h"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "008000",
+    "paski_kos": "_wartapoznan2324a"
+   },
+   {
+    "lewareka": "CDFF00",
+    "koszulka": "CDFF00",
+    "prawareka": "CDFF00",
+    "spodenki": "CDFF00",
+    "skarpety": "CDFF00",
+    "paski_kos": "_wartapoznan2324t"
+   }
+  ],
+  "pojemnosc": 270,
+  "pojemnoscZ": "Warta Poznań (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Warta Poznań (piłka nożna)"
+ },
+ "3609": {},
+ "3587": {
+  "rokZalozenia": 1920,
+  "barwy": "biało-czerwone",
+  "stadion": "Stadion MOSiR, Koło",
+  "stadionArtykul": "Stadion MOSiR w Kole",
+  "stroje": [
+   {
+    "lewareka": "FF0033",
+    "koszulka": "FFFFFF",
+    "prawareka": "FF0033",
+    "spodenki": "FF0033",
+    "skarpety": "ffffff",
+    "paski_kos": "_thinredsides"
+   },
+   {
+    "koszulka": "000080"
+   }
+  ],
+  "artykul": "Olimpia Koło"
+ },
+ "3591": {
+  "rokZalozenia": 1997,
+  "barwy": "niebiesko-żółte",
+  "przydomek": "Łotry",
+  "stadion": "Stadion Leśny w Słupcy",
+  "stadionArtykul": "Stadion Leśny w Słupcy",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "006633"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "SKP Słupca"
+ },
+ "3569": {},
+ "3666": {},
+ "3710": {},
+ "3667": {},
+ "3658": {},
+ "399": {
+  "rokZalozenia": 1998,
+  "barwy": "żółto-czerwono-niebieskie",
+  "przydomek": "Żółto-Czerwono-Niebiescy",
+  "stadion": "Stadion Miejski w Jarocinie",
+  "stadionArtykul": "Stadion Miejski w Jarocinie",
+  "stroje": [
+   {
+    "lewareka": "FF0033",
+    "koszulka": "FF0033",
+    "prawareka": "FF0033",
+    "spodenki": "FF0033",
+    "skarpety": "FF0033"
+   }
+  ],
+  "artykul": "Jarota Jarocin"
+ },
+ "3778": {},
+ "3765": {},
+ "3946": {},
+ "3804": {
+  "rokZalozenia": 1968,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Jankowy",
+  "artykul": "LKS Jankowy"
+ },
+ "3644": {},
+ "3642": {
+  "artykul": "Rawia Rawicz"
+ },
+ "9369": {},
+ "3800": {},
+ "7376": {
+  "rokZalozenia": 1925,
+  "barwy": "niebiesko-biało-zielone",
+  "przydomek": "Cebulorz; Duma Kalisza; Kakaesiacy; Trójkolorowi",
+  "stadion": "Stadion Sportowy w Kaliszu",
+  "stadionArtykul": "Stadion Sportowy w Kaliszu",
+  "stroje": [
+   {
+    "lewareka": "164CB0",
+    "koszulka": "164CB0",
+    "prawareka": "164CB0",
+    "spodenki": "FFFFFF",
+    "skarpety": "20A566"
+   },
+   {
+    "lewareka": "20A566",
+    "koszulka": "20A566",
+    "prawareka": "20A566",
+    "spodenki": "20A566",
+    "skarpety": "20A566"
+   }
+  ],
+  "pojemnosc": 300,
+  "pojemnoscZ": "KKS Kalisz (sekcja o stadionie)",
+  "artykul": "KKS Kalisz"
+ },
+ "1482": {},
+ "1478": {
+  "rokZalozenia": 1908,
+  "artykul": "Polonia Kępno"
+ },
+ "3758": {},
+ "3648": {},
+ "3580": {},
+ "3898": {},
+ "3713": {},
+ "6984": {},
+ "3715": {},
+ "3633": {},
+ "3568": {},
+ "3634": {},
+ "3722": {},
+ "3635": {},
+ "3622": {},
+ "3730": {},
+ "3727": {},
+ "3571": {},
+ "9006": {},
+ "3637": {},
+ "3627": {},
+ "6805": {},
+ "3867": {},
+ "3698": {},
+ "6807": {},
+ "3619": {
+  "rokZalozenia": 1921,
+  "barwy": "biało-czerwone",
+  "stadion": "Stadion Polonii Poznań",
+  "stadionArtykul": "Stadion Polonii Poznań",
+  "stroje": [
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "ff0000"
+   }
+  ],
+  "artykul": "Polonia Poznań"
+ },
+ "3621": {},
+ "3858": {},
+ "3835": {},
+ "6830": {},
+ "3856": {},
+ "3851": {},
+ "7103": {},
+ "3691": {},
+ "8083": {},
+ "3695": {},
+ "3707": {
+  "rokZalozenia": 1952,
+  "barwy": "biało-czarno-zielone",
+  "stroje": [
+   {
+    "lewareka": "FBFBFB",
+    "koszulka": "FBFBFB",
+    "prawareka": "FBFBFB",
+    "spodenki": "000000",
+    "skarpety": "FBFBFB"
+   },
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Przemysław Poznań"
+ },
+ "6835": {},
+ "6478": {},
+ "3646": {},
+ "3595": {},
+ "3605": {
+  "rokZalozenia": 1922,
+  "barwy": "zielono-białe",
+  "przydomek": "Bukowskie TGV",
+  "stadion": "Stadion OSIR w Buku",
+  "artykul": "Patria Buk"
+ },
+ "3864": {},
+ "3746": {},
+ "3846": {},
+ "3596": {},
+ "3744": {},
+ "3575": {},
+ "9677": {},
+ "3676": {
+  "rokZalozenia": 1924,
+  "barwy": "niebiesko-białe",
+  "stadion": "Miejski im. Jana Wojdy w Opalenicy",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF"
+   }
+  ],
+  "artykul": "Promień Opalenica"
+ },
+ "3671": {},
+ "3601": {},
+ "3682": {},
+ "3602": {},
+ "1468": {},
+ "3757": {},
+ "3647": {},
+ "3756": {},
+ "3588": {},
+ "3653": {},
+ "3640": {},
+ "7473": {},
+ "6822": {},
+ "3938": {},
+ "3895": {},
+ "3742": {},
+ "3645": {},
+ "3751": {},
+ "7648": {},
+ "3708": {},
+ "3907": {},
+ "3582": {
+  "rokZalozenia": 1920,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Victa",
+  "stadion": "Miejski Ośrodek Sportu i Rekreacji im. Janusza Kusocińskiego w Ostrzeszowie",
+  "stadionArtykul": "Janusz Kusociński",
+  "artykul": "Victoria Ostrzeszów"
+ },
+ "1469": {},
+ "1481": {},
+ "3940": {},
+ "6980": {},
+ "3802": {},
+ "3799": {},
+ "3806": {},
+ "1477": {},
+ "3908": {},
+ "6981": {},
+ "1483": {},
+ "3798": {},
+ "3797": {},
+ "3941": {},
+ "3817": {
+  "rokZalozenia": 1959,
+  "barwy": "biało-czerwono-zielone",
+  "przydomek": "CKSiaki, Cekaesiaki",
+  "stadion": "Stadion w Zbiersku",
+  "stadionArtykul": "Stadion w Zbiersku",
+  "pojemnosc": 150,
+  "pojemnoscZ": "CKS Zbiersk (sekcja o stadionie)",
+  "artykul": "CKS Zbiersk"
+ },
+ "402": {
+  "rokZalozenia": 1921,
+  "barwy": "Zielono-Żółto-Czarne",
+  "przydomek": "Tur Turek",
+  "stadion": "Stadion 1000-lecia,; ul.Sportowa 3, Turek",
+  "stadionArtykul": "Stadion 1000-lecia w Turku",
+  "artykul": "Tur Turek"
+ },
+ "1479": {},
+ "3783": {
+  "rokZalozenia": 1957,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Biało-Niebiescy, Łańcuchy",
+  "stadion": "Stadion im. Złotej Jedenastki Kazimierza Górskiego w Koninie",
+  "stadionArtykul": "Stadion im. Złotej Jedenastki Kazimierza Górskiego w Koninie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 787,
+  "pojemnoscZ": "Górnik Konin (sekcja o stadionie)",
+  "artykul": "Górnik Konin"
+ },
+ "3788": {},
+ "3779": {},
+ "3768": {},
+ "8767": {},
+ "3785": {},
+ "3656": {},
+ "8100": {},
+ "3655": {},
+ "1480": {},
+ "3787": {},
+ "3819": {},
+ "7975": {},
+ "3626": {},
+ "3719": {},
+ "8451": {},
+ "3872": {},
+ "3712": {},
+ "9163": {},
+ "3721": {},
+ "3723": {},
+ "3735": {},
+ "3716": {},
+ "3717": {},
+ "3725": {},
+ "7476": {},
+ "9170": {
+  "rokZalozenia": 1922,
+  "barwy": "biało-zielono-czerwone",
+  "przydomek": "MKS",
+  "stadion": "Stadion Obornickiego Centrum Sportu",
+  "stroje": [
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "008000",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "008000",
+    "koszulka": "008000",
+    "prawareka": "008000",
+    "spodenki": "008000",
+    "skarpety": "008000",
+    "paski_kos": "_white_hoops"
+   }
+  ],
+  "artykul": "Sparta Oborniki"
+ },
+ "6477": {
+  "rokZalozenia": 1925,
+  "barwy": "żółto-czarne",
+  "przydomek": "Żółto-Czarni",
+  "stadion": "Stadion OSiR im. Stanisława Bąka, Wągrowiec",
+  "stadionArtykul": "Stadion im. Stanisława Bąka",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "FFCC33",
+    "prawareka": "FFCC33",
+    "spodenki": "000000",
+    "skarpety": "FFCC33"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "FFCC33",
+    "skarpety": "000000",
+    "paski_kos": "_thinyellowsides"
+   }
+  ],
+  "artykul": "Nielba Wągrowiec (piłka nożna)"
+ },
+ "3733": {
+  "rokZalozenia": 1923,
+  "barwy": "żółto-niebieskie",
+  "stadion": "im. Józefa Noji",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "ffff00",
+    "prawareka": "0000FF",
+    "spodenki": "ffff00",
+    "skarpety": "ffff00"
+   }
+  ],
+  "pojemnosc": 270,
+  "pojemnoscZ": "Fortuna Wieleń (sekcja o stadionie)",
+  "artykul": "Fortuna Wieleń"
+ },
+ "9511": {},
+ "8078": {},
+ "6985": {},
+ "3687": {},
+ "3839": {},
+ "3739": {},
+ "3736": {},
+ "9166": {},
+ "3729": {},
+ "3636": {},
+ "3853": {},
+ "3617": {},
+ "3828": {
+  "rokZalozenia": 1922,
+  "barwy": "zielono-białe",
+  "przydomek": "Bukowskie TGV",
+  "stadion": "Stadion OSIR w Buku",
+  "artykul": "Patria Buk"
+ },
+ "3692": {},
+ "3579": {
+  "rokZalozenia": 1945,
+  "barwy": "niebiesko-czerwono-niebieskie",
+  "stadion": "Stadion Miejski, Pniewy",
+  "stadionArtykul": "Stadion Miejski w Pniewach",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "FF0000",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000",
+    "paski_kos": "_thinsidesonwhite"
+   }
+  ],
+  "artykul": "Sokół Pniewy"
+ },
+ "8770": {},
+ "8769": {},
+ "3862": {},
+ "3848": {},
+ "8080": {},
+ "9676": {},
+ "6834": {},
+ "3709": {},
+ "3684": {},
+ "387": {},
+ "9084": {},
+ "8471": {
+  "rokZalozenia": 1926,
+  "barwy": "zielono-białe",
+  "przydomek": "Kotwa",
+  "stadion": "Stadion miejski w Kórniku na terenie KCRiS OAZA Błonie, ul. Leśnej 6",
+  "artykul": "Kotwica Kórnik"
+ },
+ "3616": {
+  "rokZalozenia": 1965,
+  "barwy": "Pomarańczowo-Czarne",
+  "stadion": "Boisko TPS Winogrady; os. Wichrowe Wzgórze, Poznań",
+  "artykul": "TPS Winogrady"
+ },
+ "6801": {
+  "rokZalozenia": 1931,
+  "barwy": "zielono-białe",
+  "przydomek": "Victa, V-ka",
+  "stadion": "Stadion Miejski we Wrześni",
+  "stadionArtykul": "Września",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "00C060",
+    "prawareka": "FFFFFF",
+    "spodenki": "00C060",
+    "skarpety": "00C060"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "FFFFFF",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Victoria Września"
+ },
+ "7480": {
+  "rokZalozenia": 1919,
+  "barwy": "niebiesko-białe-czerwone",
+  "stadion": "Stadion 700 - lecia Środy Wielkopolskiej",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FF0000",
+    "prawareka": "FFFFFF",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "0300FD",
+    "prawareka": "FF0000",
+    "spodenki": "0300FD",
+    "skarpety": "0300FD"
+   }
+  ],
+  "artykul": "Polonia Środa Wielkopolska"
+ },
+ "6986": {},
+ "3663": {},
+ "7970": {
+  "rokZalozenia": 1974,
+  "przydomek": "Biało-Niebiescy",
+  "stadion": "Stadion Miejski w Gnieźnie",
+  "stadionArtykul": "Stadion Miejski w Gnieźnie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "ffffff",
+    "skarpety": "ffffff"
+   }
+  ],
+  "artykul": "Mieszko Gniezno"
+ },
+ "3861": {},
+ "8474": {},
+ "8766": {},
+ "7716": {},
+ "3576": {},
+ "3705": {},
+ "3589": {
+  "rokZalozenia": 1945,
+  "barwy": "niebiesko-czerwone",
+  "przydomek": "Niebiesko-Czerwoni; Kolejarze",
+  "stadion": "Stadion OSiR im. Józefa Piłsudskiego w Wolsztynie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "FF0000",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 100,
+  "pojemnoscZ": "Grom Wolsztyn (sekcja o stadionie)",
+  "artykul": "Grom Wolsztyn"
+ },
+ "3673": {},
+ "3833": {},
+ "3745": {},
+ "3753": {},
+ "8768": {},
+ "3680": {},
+ "3577": {},
+ "3889": {},
+ "3674": {},
+ "3823": {},
+ "3888": {},
+ "3892": {},
+ "3826": {},
+ "8774": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebiesko-białe",
+  "przydomek": "Niebiesko-Biali",
+  "stadion": "Miejski w Gostyniu",
+  "stroje": [
+   {
+    "lewareka": "000099",
+    "koszulka": "FFFFFF",
+    "prawareka": "000099",
+    "spodenki": "000099",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "000099",
+    "koszulka": "000099",
+    "prawareka": "000099",
+    "spodenki": "000099",
+    "skarpety": "000099"
+   }
+  ],
+  "pojemnosc": 250,
+  "pojemnoscZ": "Kania Gostyń (sekcja o stadionie)",
+  "artykul": "Kania Gostyń"
+ },
+ "8422": {
+  "rokZalozenia": 1912,
+  "barwy": "czerwono-biało-niebieskie",
+  "przydomek": "Duma Kościana; Obrzanka",
+  "stadion": "Miejski im. dr. med. Henryka Tomkiewicza w Kościanie",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "FF0000"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "ffffff",
+    "skarpety": "ffffff",
+    "paski_kos": "_thinsidesonwhite"
+   }
+  ],
+  "artykul": "Obra Kościan"
+ },
+ "3743": {},
+ "3649": {},
+ "9587": {},
+ "3652": {},
+ "3755": {},
+ "8108": {},
+ "3747": {},
+ "3754": {},
+ "3741": {},
+ "3761": {},
+ "3896": {},
+ "8773": {},
+ "9015": {},
+ "3786": {},
+ "3654": {},
+ "9135": {},
+ "6817": {},
+ "8478": {},
+ "3668": {
+  "rokZalozenia": 1955,
+  "barwy": "zielono-czarne",
+  "przydomek": "\"Górnik\"",
+  "stadion": "Stadion Miejski, Kłodawa",
+  "stadionArtykul": "Kłodawa",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "008000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   },
+   {
+    "lewareka": "800000",
+    "koszulka": "800000",
+    "prawareka": "800000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Górnik Kłodawa"
+ },
+ "3770": {},
+ "3661": {},
+ "3772": {},
+ "3774": {},
+ "3776": {},
+ "3773": {},
+ "3790": {},
+ "3818": {},
+ "3812": {},
+ "3814": {},
+ "397": {
+  "rokZalozenia": 1937,
+  "barwy": "czerwono-biało-niebieskie",
+  "przydomek": "Duma Kalisza",
+  "stadion": "Stadion Miejski w Kaliszu",
+  "stadionArtykul": "Stadion Miejski w Kaliszu",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Calisia Kalisz"
+ },
+ "3933": {},
+ "6809": {},
+ "3807": {
+  "rokZalozenia": 1922,
+  "barwy": "biało-czerwone",
+  "przydomek": "Biało-Czerwoni",
+  "stadion": "Stadion Prosny przy ul. Łódzkiej 29",
+  "stroje": [
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "ff0000"
+   }
+  ],
+  "artykul": "Prosna Kalisz"
+ },
+ "7965": {},
+ "3914": {},
+ "367": {},
+ "7206": {},
+ "3810": {},
+ "3918": {},
+ "6475": {},
+ "3795": {},
+ "7711": {},
+ "1476": {},
+ "3915": {},
+ "3816": {},
+ "1473": {},
+ "3903": {},
+ "3801": {},
+ "3808": {},
+ "3794": {},
+ "3581": {},
+ "3803": {},
+ "3913": {},
+ "8101": {},
+ "3718": {},
+ "3878": {},
+ "3877": {},
+ "8450": {},
+ "3886": {},
+ "9510": {},
+ "9505": {},
+ "3885": {},
+ "3724": {},
+ "3884": {},
+ "9162": {},
+ "9164": {},
+ "9506": {},
+ "9504": {},
+ "3875": {},
+ "9633": {},
+ "3732": {},
+ "6826": {},
+ "3629": {},
+ "3731": {},
+ "3874": {},
+ "9509": {},
+ "3881": {},
+ "3714": {},
+ "7974": {},
+ "3871": {},
+ "7378": {},
+ "7971": {},
+ "9245": {},
+ "3604": {},
+ "9009": {},
+ "6828": {},
+ "9008": {},
+ "7381": {},
+ "6829": {},
+ "7379": {},
+ "6989": {},
+ "3737": {},
+ "3869": {},
+ "3694": {},
+ "3849": {},
+ "3830": {},
+ "3832": {},
+ "9584": {},
+ "3683": {},
+ "3689": {},
+ "3824": {},
+ "3594": {},
+ "3844": {},
+ "3837": {},
+ "9965": {
+  "rokZalozenia": 1945,
+  "barwy": "niebiesko-czerwono-niebieskie",
+  "stadion": "Stadion Miejski, Pniewy",
+  "stadionArtykul": "Stadion Miejski w Pniewach",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "FF0000",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000",
+    "paski_kos": "_thinsidesonwhite"
+   }
+  ],
+  "artykul": "Sokół Pniewy"
+ },
+ "3829": {},
+ "3678": {},
+ "3842": {},
+ "9967": {},
+ "9514": {},
+ "9168": {},
+ "3690": {},
+ "9513": {},
+ "9583": {},
+ "8414": {},
+ "9581": {},
+ "9010": {},
+ "7488": {},
+ "9580": {},
+ "9966": {},
+ "3703": {},
+ "3706": {},
+ "6832": {},
+ "9522": {},
+ "7972": {
+  "rokZalozenia": 1924,
+  "barwy": "czerwono-czarne",
+  "przydomek": "Huraganiści",
+  "stadion": "Stadion Miejski",
+  "stadionArtykul": "Stadion Miejski w Pobiedziskach",
+  "artykul": "Huragan Pobiedziska"
+ },
+ "3620": {},
+ "7973": {},
+ "3857": {},
+ "8762": {},
+ "9968": {},
+ "3868": {},
+ "3615": {},
+ "3863": {},
+ "3702": {},
+ "9126": {},
+ "9971": {},
+ "9970": {},
+ "3825": {},
+ "9219": {},
+ "9969": {},
+ "9127": {},
+ "8087": {
+  "rokZalozenia": 1922,
+  "barwy": "żółto-czerwone",
+  "stroje": [
+   {
+    "lewareka": "D0213B",
+    "koszulka": "D0213B",
+    "prawareka": "D0213B",
+    "spodenki": "D0213B",
+    "skarpety": "D0213B"
+   },
+   {
+    "lewareka": "E3CD34",
+    "koszulka": "E3CD34",
+    "prawareka": "E3CD34",
+    "spodenki": "9F0521",
+    "skarpety": "9F0521"
+   }
+  ],
+  "artykul": "Stella Luboń"
+ },
+ "7485": {},
+ "3843": {},
+ "9972": {},
+ "3670": {},
+ "3750": {},
+ "3740": {},
+ "3821": {},
+ "3752": {},
+ "3827": {},
+ "3887": {},
+ "3748": {},
+ "3681": {},
+ "9130": {},
+ "7474": {},
+ "9014": {},
+ "3890": {},
+ "7205": {},
+ "8106": {},
+ "8109": {},
+ "3762": {},
+ "6821": {},
+ "9974": {},
+ "7172": {},
+ "9131": {},
+ "9585": {},
+ "8103": {},
+ "3651": {},
+ "9973": {},
+ "9335": {},
+ "3641": {},
+ "3593": {
+  "rokZalozenia": 1998,
+  "barwy": "żółto-czerwono-niebieskie",
+  "przydomek": "Żółto-Czerwono-Niebiescy",
+  "stadion": "Stadion Miejski w Jarocinie",
+  "stadionArtykul": "Stadion Miejski w Jarocinie",
+  "stroje": [
+   {
+    "lewareka": "FF0033",
+    "koszulka": "FF0033",
+    "prawareka": "FF0033",
+    "spodenki": "FF0033",
+    "skarpety": "FF0033"
+   }
+  ],
+  "artykul": "Jarota Jarocin"
+ },
+ "6476": {},
+ "9338": {},
+ "9976": {},
+ "9975": {},
+ "3809": {},
+ "9136": {
+  "rokZalozenia": 1929,
+  "przydomek": "Asterka",
+  "stadion": "Stadion Miejski, Krotoszyn",
+  "stadionArtykul": "Krotoszyn",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "000000"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Astra Krotoszyn"
+ },
+ "3760": {},
+ "7968": {},
+ "3767": {},
+ "3780": {},
+ "8439": {},
+ "3657": {},
+ "3611": {},
+ "9588": {},
+ "3608": {},
+ "3784": {},
+ "9978": {},
+ "6802": {},
+ "9134": {},
+ "9977": {},
+ "3665": {},
+ "9980": {},
+ "3669": {},
+ "7170": {},
+ "9979": {},
+ "6818": {},
+ "3775": {},
+ "3777": {},
+ "6820": {},
+ "9559": {},
+ "8771": {},
+ "9981": {},
+ "6812": {},
+ "3924": {},
+ "3939": {},
+ "3930": {},
+ "3929": {},
+ "3815": {},
+ "3813": {},
+ "3926": {},
+ "9016": {},
+ "6810": {},
+ "1474": {},
+ "3792": {},
+ "3942": {},
+ "3921": {},
+ "3805": {},
+ "3905": {},
+ "3934": {},
+ "1472": {},
+ "1471": {},
+ "9982": {},
+ "3922": {},
+ "3935": {},
+ "3910": {},
+ "9592": {},
+ "8778": {}
+}

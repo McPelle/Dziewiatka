@@ -286,5 +286,26 @@
     "limit": 8,
     "dogr": 0,
     "zrodlo": "Regulamin WPP Podkarpackiego ZPN 2026/27, pkt 5.3"
+  },
+  "kibiceRecznie": {
+    "derby": [
+      {
+        "a": "Igloopol Dębica",
+        "b": "Wisłoka Dębica",
+        "nazwa": "Derby Dębicy"
+      },
+      {
+        "a": "Polonia Przemyśl",
+        "b": "Czuwaj Przemyśl",
+        "nazwa": "Derby Przemyśla"
+      }
+    ],
+    "afiliacje": {
+      "Polonia Przemyśl": "Wisła Kraków"
+    },
+    "zrodla": [
+      "pl.wikipedia: Igloopol Dębica, sekcja „Derby Dębicy” (kibice obu klubów zwaśnieni)",
+      "en.wikipedia: Polonia Przemyśl — kibice sympatyzują z Wisłą Kraków; największy rywal: Czuwaj Przemyśl (derby)"
+    ]
   }
 }

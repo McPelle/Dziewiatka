@@ -239,7 +239,12 @@ def etap_wikimiasta(woj, kf, odswiez=False):
         wynik = {}
         for zd in re.split(r"(?<=[.;])\s+", s):
             zn = fb.klucz(zd)
-            if not all(w in zn.split() or any(x.startswith(w[:5]) for x in zn.split()) for w in slowa[:2]):
+            if not re.search(r"klub|piłk|sport", zd, re.I):
+                continue
+            if not (set(fb.klucz(baza).split()) - set(fb.klucz(miasto).split())):
+                if fb.klucz(baza) not in zn:  # nazwa bez wyróżnika („KS Tarłów”) — wymagamy pełnej nazwy w zdaniu
+                    continue
+            elif not all(w in zn.split() or any(x.startswith(w[:5]) for x in zn.split()) for w in slowa[:2]):
                 continue
             r1 = re.search(r"(?:założ\w*|powsta\w*|utworzon\w*|zarejestrowan\w*)\D{0,60}?\b(19[0-9]\d|20[01]\d)\b|\b(19[0-9]\d|20[01]\d)\b\D{0,30}?(?:założ\w*|powsta\w*)", zd)
             if r1 and "rok" not in wynik:
@@ -315,11 +320,13 @@ def etap_europlan(woj, kf, odswiez=False):
         mt = set(fb.klucz(miasto).split())
         nasz = set(fb.klucz(baza).split()) - mt
         traf = None
+        pre = lambda s: {w[:5] for w in s}  # „Ożarów” ~ „w Ożarowie” (odmiana)
         for r in ep.szukaj(miasto, c):
             ich = set(fb.klucz(r["klub"]).split())
-            if not (fb.klucz(miasto) and mt <= ich):
+            if not (fb.klucz(miasto) and pre(mt) <= pre(ich)):
                 continue
-            if (nasz and nasz & (ich - mt)) or (not nasz and ich - mt == set()):
+            reszta = {w for w in ich if w[:5] not in pre(mt)}
+            if (nasz and pre(nasz) & pre(reszta)) or (not nasz and not reszta):
                 traf = r; break
         if not traf:
             out[fid] = {}; continue
@@ -383,6 +390,7 @@ def etap_kibice(woj, kf, odswiez=False):
     for k, g in (kf.get("kibiceRecznie") or {}).get("grupy", {}).items():
         grupy.setdefault(k, {}).update(g)
     derby += (kf.get("kibiceRecznie") or {}).get("derby", [])
+    zr += (kf.get("kibiceRecznie") or {}).get("zrodla", [])
     wynik = {"grupy": grupy, "relacje": relacje, "derby": derby, "afiliacje": (kf.get("kibiceRecznie") or {}).get("afiliacje", {}), "zrodla": zr}
     zapisz_json(P(woj, "kibice.json"), wynik)
     log(f"kibice: {len(grupy)} klubów z relacjami (zgody/kosy z innymi województwami), {len(relacje)} relacji, {len(derby)} derby")
@@ -598,6 +606,17 @@ def etap_model(woj, kf, odswiez=False):
             "wymiary": s.get("wymiary") if re.search(r"\d", s.get("wymiary") or "") else None, "rok": w.get("rokZalozenia"), "przydomek": w.get("przydomek"), "wiki": w.get("artykul"),
             "herb": (hw.get(fid) or {}).get("klucz"), **({k2: v for k2, v in (sw.get(fid) or {}).items()}),
         }
+    # ten sam obiekt (id obiektu z protokołów regiowyniki) → ta sama pojemność (np. rezerwy na stadionie pierwszej drużyny)
+    po_obiekcie = {}
+    for fid, c in kluby.items():
+        sid = kl[fid].get("stadionId")
+        if sid and c.get("pojemnosc"):
+            po_obiekcie.setdefault(sid, (c["pojemnosc"], c["pojemnoscZ"]))
+    for fid, c in kluby.items():
+        sid = kl[fid].get("stadionId")
+        if not c.get("pojemnosc") and sid in po_obiekcie:
+            c["pojemnosc"], z0 = po_obiekcie[sid]
+            c["pojemnoscZ"] = f"ten sam obiekt co inny klub ({z0})"
     # drużyny rezerw („Neptun II Końskie”) dziedziczą herb, barwy i rok założenia pierwszej drużyny (ten sam klub)
     po_nazwie = {c["nazwaZrodlo"]: c for c in kluby.values()}
     for c in kluby.values():

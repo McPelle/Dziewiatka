@@ -1,0 +1,1471 @@
+{
+ "4276": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Piasecznie",
+  "stadionArtykul": "Stadion Miejski w Piasecznie",
+  "stroje": [
+   {
+    "lewareka": "ffffff",
+    "koszulka": "FFFFFF",
+    "prawareka": "ffffff",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "MKS Piaseczno"
+ },
+ "7285": {
+  "rokZalozenia": 1911,
+  "barwyHex": [
+   "#000000",
+   "#ffffff",
+   "#c30f32"
+  ],
+  "barwy": "czarno-biało-czerwono-czarne",
+  "przydomek": "Czarne Koszule; Duma Stolicy; Poloniści",
+  "stadion": "Stadion Polonii",
+  "stadionArtykul": "Stadion Polonii Warszawa",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_poloniaw2627h"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000",
+    "paski_kos": "_poloniaw2627a"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Polonia Warszawa (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Polonia Warszawa (piłka nożna)"
+ },
+ "586": {
+  "rokZalozenia": 1936,
+  "barwy": "zielono-żółto-czarne",
+  "stadion": "Stadion Miejski w Sokołowie Podlaskim im. Stanisława Kowalczyka",
+  "artykul": "Podlasie Sokołów Podlaski"
+ },
+ "369": {
+  "rokZalozenia": 1930,
+  "barwy": "biało-żółto-czerwone",
+  "przydomek": "Novia, Biało-żółto-czerwoni",
+  "stadion": "Stadion Miejski; (Pojemność: 1730)",
+  "stadionArtykul": "Stadion Miejski im. ks. płk. Jana Mrugacza w Legionowie",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "FF0000",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Legionovia Legionowo (piłka nożna)"
+ },
+ "371": {
+  "rokZalozenia": 1929,
+  "barwy": "niebiesko-biało-pomarańczowe",
+  "przydomek": "Traktorki",
+  "stadion": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stadionArtykul": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stroje": [
+   {
+    "lewareka": "ec5302",
+    "koszulka": "ec5302",
+    "prawareka": "ec5302",
+    "spodenki": "ec5302",
+    "skarpety": "ec5302"
+   },
+   {
+    "lewareka": "004d99",
+    "koszulka": "0000FF",
+    "prawareka": "004d99",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "Ursus Warszawa"
+ },
+ "544": {},
+ "425": {
+  "rokZalozenia": 1957,
+  "barwy": "czarno-pomarańczowe",
+  "przydomek": "Hutnicy, Duma Bielan",
+  "stadion": "Stadion Hutnika Warszawa",
+  "stadionArtykul": "Stadion Hutnika Warszawa",
+  "stroje": [
+   {
+    "lewareka": "ec5302",
+    "koszulka": "ec5302",
+    "prawareka": "ec5302",
+    "spodenki": "000000",
+    "skarpety": "ec5302"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "ec5302",
+    "skarpety": "ec5302"
+   }
+  ],
+  "artykul": "Hutnik Warszawa"
+ },
+ "518": {},
+ "7590": {},
+ "376": {},
+ "568": {},
+ "385": {
+  "rokZalozenia": 1917,
+  "barwy": "biało-zielone",
+  "stadion": "Stadion Miejski w Błoniu",
+  "stroje": [
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "008000",
+    "paski_kos": "_greenstripes"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "000000",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Błonianka Błonie"
+ },
+ "514": {},
+ "380": {
+  "rokZalozenia": 1942,
+  "barwy": "zielono-biało-czerwone",
+  "przydomek": "Mazury",
+  "stadion": "Stadion im. Mariana Olszewskiego w Karczewie",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "008000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "008000"
+   },
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "DC143C"
+   }
+  ],
+  "pojemnosc": 750,
+  "pojemnoscZ": "Mazur Karczew (sekcja o stadionie)",
+  "artykul": "Mazur Karczew"
+ },
+ "520": {},
+ "493": {
+  "rokZalozenia": 1921,
+  "barwy": "niebiesko-żółto-czerwone",
+  "stadion": "Stadion ul. Sportowa 2A, od strony straży, od ulicy Nowy Rynek główną bramą.",
+  "stroje": [
+   {
+    "lewareka": "265FB0",
+    "koszulka": "265FB0",
+    "prawareka": "265FB0",
+    "spodenki": "265FB0",
+    "skarpety": "265FB0"
+   },
+   {
+    "lewareka": "FF3333",
+    "koszulka": "FF3333",
+    "prawareka": "FF3333",
+    "spodenki": "FF3333",
+    "skarpety": "FF3333"
+   }
+  ],
+  "artykul": "Nadnarwianka Pułtusk"
+ },
+ "490": {},
+ "494": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Przasnyszu",
+  "stadionArtykul": "Stadion Miejski w Przasnyszu",
+  "artykul": "MKS Przasnysz"
+ },
+ "616": {},
+ "498": {
+  "rokZalozenia": 1962,
+  "przydomek": "Narewka; Niebiesko-Czerwoni; Duma Kurpi",
+  "stadion": "Stadion MOSiR (pierwsza drużyna),; ul. Wincentego Witosa 1; 07-410 Ostrołęka; Stadion w Wojciechowicach (rezerwy),; ul. Partyzantów 3; 07-417 Ostrołęka",
+  "stroje": [
+   {
+    "lewareka": "0041b9",
+    "koszulka": "0041b9",
+    "prawareka": "0041b9",
+    "spodenki": "0041b9",
+    "skarpety": "0041b9"
+   },
+   {
+    "lewareka": "dc110d",
+    "koszulka": "dc110d",
+    "prawareka": "dc110d",
+    "spodenki": "dc110d",
+    "skarpety": "dc110d"
+   }
+  ],
+  "pojemnosc": 200,
+  "pojemnoscZ": "Narew Ostrołęka (sekcja o stadionie)",
+  "artykul": "Narew Ostrołęka"
+ },
+ "600": {
+  "rokZalozenia": 1926,
+  "barwy": "niebiesko-biało-czarne",
+  "artykul": "Drukarz Warszawa"
+ },
+ "630": {},
+ "492": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-czarne",
+  "przydomek": "Biało-Czarni, WKS",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_blackandwhitestripes2"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Huragan Wołomin"
+ },
+ "4307": {},
+ "6211": {},
+ "496": {
+  "rokZalozenia": 1922,
+  "stadion": "Stadion Miejski, Wyszków",
+  "stadionArtykul": "Stadion Miejski WOSiR w Wyszkowie",
+  "artykul": "Bug Wyszków"
+ },
+ "513": {
+  "rokZalozenia": 1923,
+  "barwy": "żółto-czerwone",
+  "stadion": "Stadion Piłkarski MZOS Znicz",
+  "stadionArtykul": "Stadion Znicza Pruszków",
+  "stroje": [
+   {
+    "lewareka": "FFff00",
+    "koszulka": "FFff00",
+    "prawareka": "FFff00",
+    "spodenki": "ff0000",
+    "skarpety": "FFff00",
+    "paski_kos": "_znicz2324h"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_znicz2324a"
+   }
+  ],
+  "artykul": "Znicz Pruszków (piłka nożna)"
+ },
+ "605": {},
+ "6866": {},
+ "744": {},
+ "502": {},
+ "609": {},
+ "602": {},
+ "506": {},
+ "516": {},
+ "512": {},
+ "522": {},
+ "521": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-zielone",
+  "przydomek": "Zieloni, Żyrka",
+  "artykul": "Żyrardowianka Żyrardów"
+ },
+ "626": {
+  "rokZalozenia": 1929,
+  "barwy": "niebiesko-biało-pomarańczowe",
+  "przydomek": "Traktorki",
+  "stadion": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stadionArtykul": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stroje": [
+   {
+    "lewareka": "ec5302",
+    "koszulka": "ec5302",
+    "prawareka": "ec5302",
+    "spodenki": "ec5302",
+    "skarpety": "ec5302"
+   },
+   {
+    "lewareka": "004d99",
+    "koszulka": "0000FF",
+    "prawareka": "004d99",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "Ursus Warszawa"
+ },
+ "710": {},
+ "729": {},
+ "573": {},
+ "572": {
+  "rokZalozenia": 1964,
+  "barwy": "biało – zielono – czerwone",
+  "stadion": "Miejski Stadion Sportowy w Lipsku",
+  "stadionArtykul": "Miejski Stadion Sportowy w Lipsku",
+  "stroje": [
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "008000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Powiślanka Lipsko"
+ },
+ "588": {},
+ "8071": {},
+ "571": {
+  "rokZalozenia": 1926,
+  "barwy": "biało-zielone",
+  "przydomek": "Prochownia",
+  "stadion": "Stadion Miejski w Pionkach",
+  "stadionArtykul": "Stadion Miejski w Pionkach",
+  "stroje": [
+   {
+    "lewareka": "29A684",
+    "koszulka": "29A684",
+    "prawareka": "29A684",
+    "spodenki": "29A684",
+    "skarpety": "29A684"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "ffffff",
+    "skarpety": "ffffff"
+   }
+  ],
+  "artykul": "Proch Pionki"
+ },
+ "623": {},
+ "617": {},
+ "509": {},
+ "688": {},
+ "501": {
+  "rokZalozenia": 1968,
+  "barwy": "zielono-czerwone",
+  "stadion": "ul. Żeromskiego 5; 09-300 Żuromin",
+  "stadionArtykul": "Żuromin",
+  "artykul": "Wkra Żuromin"
+ },
+ "754": {},
+ "761": {},
+ "545": {},
+ "6233": {
+  "rokZalozenia": 1923,
+  "barwy": "zielono-białe",
+  "stadion": "Stadion MOSiR-u; pojemność: 1.550 miejsc (wszystkie siedzące)",
+  "stadionArtykul": "Stadion MOSiR-u w Mławie",
+  "artykul": "Mławianka Mława"
+ },
+ "500": {},
+ "751": {},
+ "539": {
+  "rokZalozenia": 1927,
+  "barwy": "zielono-biało-czerwone",
+  "stadion": "Stadion Miejski w Ciechanowie",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "MKS Ciechanów"
+ },
+ "541": {},
+ "8006": {
+  "rokZalozenia": 1962,
+  "przydomek": "Narewka; Niebiesko-Czerwoni; Duma Kurpi",
+  "stadion": "Stadion MOSiR (pierwsza drużyna),; ul. Wincentego Witosa 1; 07-410 Ostrołęka; Stadion w Wojciechowicach (rezerwy),; ul. Partyzantów 3; 07-417 Ostrołęka",
+  "stroje": [
+   {
+    "lewareka": "0041b9",
+    "koszulka": "0041b9",
+    "prawareka": "0041b9",
+    "spodenki": "0041b9",
+    "skarpety": "0041b9"
+   },
+   {
+    "lewareka": "dc110d",
+    "koszulka": "dc110d",
+    "prawareka": "dc110d",
+    "spodenki": "dc110d",
+    "skarpety": "dc110d"
+   }
+  ],
+  "pojemnosc": 200,
+  "pojemnoscZ": "Narew Ostrołęka (sekcja o stadionie)",
+  "artykul": "Narew Ostrołęka"
+ },
+ "550": {},
+ "535": {},
+ "7201": {},
+ "543": {},
+ "537": {},
+ "755": {},
+ "553": {},
+ "504": {},
+ "785": {},
+ "6874": {},
+ "737": {},
+ "563": {},
+ "738": {},
+ "564": {},
+ "6597": {},
+ "558": {},
+ "556": {},
+ "731": {},
+ "734": {},
+ "730": {},
+ "698": {},
+ "517": {
+  "rokZalozenia": 1946,
+  "barwy": "niebiesko-białe",
+  "przydomek": "Niebiescy",
+  "stadion": "Stadion Miejski im. Jana Tatara",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000FF",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "0e0e0e",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Szydłowianka Szydłowiec"
+ },
+ "515": {
+  "rokZalozenia": 1945,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "GKS",
+  "stadion": "Stadion przy ul. Laskowej",
+  "artykul": "Mazowsze Grójec"
+ },
+ "724": {},
+ "570": {},
+ "507": {
+  "rokZalozenia": 1922,
+  "barwy": "biało-zielone",
+  "przydomek": "Poloniści",
+  "stadion": "Stadion Miejski w Iłży",
+  "stroje": [
+   {
+    "lewareka": "009966",
+    "koszulka": "009966",
+    "prawareka": "009966",
+    "spodenki": "009966",
+    "skarpety": "009966"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "00CC66",
+    "skarpety": "00CC66"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Polonia Iłża (sekcja o stadionie)",
+  "artykul": "Polonia Iłża"
+ },
+ "569": {},
+ "6613": {},
+ "728": {},
+ "581": {},
+ "582": {},
+ "381": {
+  "rokZalozenia": 1952,
+  "barwy": "niebiesko-białe",
+  "artykul": "Orzeł Wierzbica"
+ },
+ "6210": {},
+ "579": {},
+ "700": {},
+ "4300": {},
+ "692": {},
+ "685": {},
+ "595": {},
+ "584": {},
+ "684": {},
+ "598": {},
+ "693": {},
+ "4316": {},
+ "592": {},
+ "589": {},
+ "594": {
+  "rokZalozenia": 1921,
+  "barwy": "niebiesko – białe",
+  "stadion": "ul. Chłopickiego08-430 Żelechów",
+  "stadionArtykul": "Żelechów",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "000000",
+    "skarpety": "003ff7",
+    "paski_kos": "_thinfivebluestripes"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "pojemnosc": 180,
+  "pojemnoscZ": "Sęp Żelechów (sekcja o stadionie)",
+  "artykul": "Sęp Żelechów"
+ },
+ "7780": {
+  "rokZalozenia": 1936,
+  "barwy": "zielono-żółto-czarne",
+  "stadion": "Stadion Miejski w Sokołowie Podlaskim im. Stanisława Kowalczyka",
+  "artykul": "Podlasie Sokołów Podlaski"
+ },
+ "802": {},
+ "7566": {},
+ "691": {},
+ "499": {},
+ "606": {},
+ "665": {},
+ "8024": {},
+ "7303": {},
+ "6178": {},
+ "9650": {},
+ "614": {
+  "rokZalozenia": 1930,
+  "barwy": "biało-żółto-czerwone",
+  "przydomek": "Novia, Biało-żółto-czerwoni",
+  "stadion": "Stadion Miejski; (Pojemność: 1730)",
+  "stadionArtykul": "Stadion Miejski im. ks. płk. Jana Mrugacza w Legionowie",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "FF0000",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "artykul": "Legionovia Legionowo (piłka nożna)"
+ },
+ "661": {},
+ "603": {
+  "rokZalozenia": 1927,
+  "barwy": "biało-czerwono-granatowe",
+  "przydomek": "Dolcan",
+  "stadion": "Dozbud Arena",
+  "stadionArtykul": "Dozbud Arena",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "000000",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_16Nike black"
+   },
+   {
+    "lewareka": "E91E1E",
+    "koszulka": "E91E1E",
+    "prawareka": "E91E1E",
+    "spodenki": "1B3163",
+    "skarpety": "E91E1E",
+    "paski_kos": "_16Nike white"
+   }
+  ],
+  "artykul": "Ząbkovia Ząbki"
+ },
+ "675": {
+  "rokZalozenia": 1935,
+  "barwy": "biało-zielone",
+  "stadion": "Stadion Miejski",
+  "stadionArtykul": "Stadion Świtu Nowy Dwór Mazowiecki",
+  "stroje": [
+   {
+    "lewareka": "00CC66",
+    "koszulka": "00CC66",
+    "prawareka": "00CC66",
+    "spodenki": "00CC66",
+    "skarpety": "00CC66"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Świt Nowy Dwór Mazowiecki"
+ },
+ "1500": {},
+ "615": {},
+ "607": {},
+ "7783": {},
+ "4270": {},
+ "6245": {
+  "rokZalozenia": 1957,
+  "barwy": "czarno-pomarańczowe",
+  "przydomek": "Hutnicy, Duma Bielan",
+  "stadion": "Stadion Hutnika Warszawa",
+  "stadionArtykul": "Stadion Hutnika Warszawa",
+  "stroje": [
+   {
+    "lewareka": "ec5302",
+    "koszulka": "ec5302",
+    "prawareka": "ec5302",
+    "spodenki": "000000",
+    "skarpety": "ec5302"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "ec5302",
+    "skarpety": "ec5302"
+   }
+  ],
+  "artykul": "Hutnik Warszawa"
+ },
+ "8075": {
+  "rokZalozenia": 1911,
+  "barwyHex": [
+   "#000000",
+   "#ffffff",
+   "#c30f32"
+  ],
+  "barwy": "czarno-biało-czerwono-czarne",
+  "przydomek": "Czarne Koszule; Duma Stolicy; Poloniści",
+  "stadion": "Stadion Polonii",
+  "stadionArtykul": "Stadion Polonii Warszawa",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_poloniaw2627h"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000",
+    "paski_kos": "_poloniaw2627a"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Polonia Warszawa (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Polonia Warszawa (piłka nożna)"
+ },
+ "508": {
+  "rokZalozenia": 1929,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion RKS Okęcie",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000FF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_thinbluesides"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "000000",
+    "skarpety": "0000FF",
+    "paski_kos": "_thinwhitesides"
+   }
+  ],
+  "artykul": "Okęcie Warszawa (piłka nożna)"
+ },
+ "386": {},
+ "628": {},
+ "624": {},
+ "551": {},
+ "632": {},
+ "647": {},
+ "825": {},
+ "7561": {},
+ "4275": {},
+ "636": {
+  "rokZalozenia": 1922,
+  "barwy": "czerwono-białe",
+  "stadion": "Stadion Znicza Pruszków",
+  "stadionArtykul": "Stadion Znicza Pruszków",
+  "artykul": "Pogoń Grodzisk Mazowiecki"
+ },
+ "658": {},
+ "656": {},
+ "6171": {},
+ "7560": {},
+ "547": {},
+ "9103": {},
+ "540": {},
+ "770": {},
+ "7779": {},
+ "743": {},
+ "8896": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Przasnyszu",
+  "stadionArtykul": "Stadion Miejski w Przasnyszu",
+  "artykul": "MKS Przasnysz"
+ },
+ "765": {},
+ "766": {},
+ "6869": {},
+ "6485": {},
+ "6873": {},
+ "546": {},
+ "8299": {},
+ "6262": {},
+ "559": {},
+ "554": {},
+ "497": {
+  "rokZalozenia": 1922,
+  "barwy": "błękitno-białe",
+  "stadion": "Stadion Miejski im. Jerzego Arceusza (Pojemność: 648)",
+  "artykul": "Błękitni Raciąż"
+ },
+ "4310": {},
+ "8897": {},
+ "735": {},
+ "783": {},
+ "4302": {},
+ "562": {},
+ "567": {},
+ "560": {},
+ "722": {},
+ "574": {},
+ "583": {},
+ "716": {},
+ "4308": {},
+ "4301": {},
+ "577": {},
+ "8013": {},
+ "576": {},
+ "6250": {
+  "rokZalozenia": 1926,
+  "barwy": "biało-zielone",
+  "przydomek": "Prochownia",
+  "stadion": "Stadion Miejski w Pionkach",
+  "stadionArtykul": "Stadion Miejski w Pionkach",
+  "stroje": [
+   {
+    "lewareka": "29A684",
+    "koszulka": "29A684",
+    "prawareka": "29A684",
+    "spodenki": "29A684",
+    "skarpety": "29A684"
+   },
+   {
+    "lewareka": "ffffff",
+    "koszulka": "ffffff",
+    "prawareka": "ffffff",
+    "spodenki": "ffffff",
+    "skarpety": "ffffff"
+   }
+  ],
+  "artykul": "Proch Pionki"
+ },
+ "720": {},
+ "718": {},
+ "714": {},
+ "4309": {},
+ "575": {},
+ "703": {},
+ "4297": {},
+ "705": {},
+ "8352": {},
+ "706": {},
+ "6612": {},
+ "702": {},
+ "709": {},
+ "578": {},
+ "797": {},
+ "701": {},
+ "7575": {},
+ "726": {},
+ "597": {},
+ "6594": {},
+ "696": {},
+ "7998": {},
+ "804": {},
+ "587": {},
+ "593": {},
+ "7770": {},
+ "686": {},
+ "805": {},
+ "697": {},
+ "6595": {},
+ "694": {},
+ "801": {},
+ "9179": {},
+ "4272": {},
+ "591": {},
+ "7777": {},
+ "817": {},
+ "604": {},
+ "4271": {},
+ "8901": {},
+ "9175": {},
+ "676": {},
+ "671": {},
+ "8749": {},
+ "8643": {},
+ "629": {},
+ "378": {},
+ "663": {},
+ "662": {},
+ "6261": {
+  "rokZalozenia": 1942,
+  "barwy": "zielono-biało-czerwone",
+  "przydomek": "Mazury",
+  "stadion": "Stadion im. Mariana Olszewskiego w Karczewie",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "008000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "008000"
+   },
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "DC143C"
+   }
+  ],
+  "pojemnosc": 750,
+  "pojemnoscZ": "Mazur Karczew (sekcja o stadionie)",
+  "artykul": "Mazur Karczew"
+ },
+ "6188": {
+  "rokZalozenia": 1926,
+  "barwy": "niebiesko-biało-czarne",
+  "artykul": "Drukarz Warszawa"
+ },
+ "7565": {},
+ "657": {},
+ "9447": {},
+ "850": {},
+ "601": {},
+ "847": {},
+ "9419": {},
+ "849": {},
+ "852": {},
+ "6174": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Piasecznie",
+  "stadionArtykul": "Stadion Miejski w Piasecznie",
+  "stroje": [
+   {
+    "lewareka": "ffffff",
+    "koszulka": "FFFFFF",
+    "prawareka": "ffffff",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "MKS Piaseczno"
+ },
+ "8903": {
+  "rokZalozenia": 1929,
+  "barwy": "niebiesko-biało-pomarańczowe",
+  "przydomek": "Traktorki",
+  "stadion": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stadionArtykul": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stroje": [
+   {
+    "lewareka": "ec5302",
+    "koszulka": "ec5302",
+    "prawareka": "ec5302",
+    "spodenki": "ec5302",
+    "skarpety": "ec5302"
+   },
+   {
+    "lewareka": "004d99",
+    "koszulka": "0000FF",
+    "prawareka": "004d99",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "Ursus Warszawa"
+ },
+ "618": {
+  "rokZalozenia": 1928,
+  "barwy": "biało-zielone",
+  "stadion": "KS Przyszłość",
+  "artykul": "Przyszłość Włochy"
+ },
+ "8651": {},
+ "652": {},
+ "519": {},
+ "608": {
+  "rokZalozenia": 1952,
+  "barwy": "biało-niebieskie",
+  "przydomek": "Olimpijczycy; Duma Woli; Biało-Niebiescy",
+  "stadion": "Olimpii w Warszawie",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 400,
+  "pojemnoscZ": "Olimpia Warszawa (sekcja o stadionie)",
+  "artykul": "Olimpia Warszawa"
+ },
+ "644": {
+  "rokZalozenia": 1921,
+  "barwy": "czerwono-granatowe",
+  "stadion": "wynajmowany ul. Okopowa 55a",
+  "artykul": "Sarmata Warszawa"
+ },
+ "8120": {},
+ "621": {},
+ "8026": {},
+ "6242": {},
+ "8019": {},
+ "625": {},
+ "6172": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-zielone",
+  "przydomek": "Zieloni, Żyrka",
+  "artykul": "Żyrardowianka Żyrardów"
+ },
+ "9410": {},
+ "823": {},
+ "619": {
+  "rokZalozenia": 1952,
+  "barwy": "żółto-niebieskie",
+  "stadion": "Stadion GOS-u w Nadarzynie",
+  "stadionArtykul": "Stadion GOS-u w Nadarzynie",
+  "artykul": "GLKS Nadarzyn"
+ },
+ "7856": {},
+ "634": {},
+ "824": {},
+ "7803": {},
+ "8700": {},
+ "821": {},
+ "4259": {},
+ "622": {},
+ "822": {},
+ "633": {},
+ "764": {},
+ "548": {},
+ "7571": {},
+ "536": {},
+ "757": {},
+ "763": {},
+ "8894": {},
+ "9097": {},
+ "760": {},
+ "6850": {},
+ "759": {},
+ "753": {},
+ "4306": {},
+ "749": {},
+ "8300": {},
+ "748": {},
+ "9346": {},
+ "6247": {
+  "rokZalozenia": 1921,
+  "barwy": "niebiesko-żółto-czerwone",
+  "stadion": "Stadion ul. Sportowa 2A, od strony straży, od ulicy Nowy Rynek główną bramą.",
+  "stroje": [
+   {
+    "lewareka": "265FB0",
+    "koszulka": "265FB0",
+    "prawareka": "265FB0",
+    "spodenki": "265FB0",
+    "skarpety": "265FB0"
+   },
+   {
+    "lewareka": "FF3333",
+    "koszulka": "FF3333",
+    "prawareka": "FF3333",
+    "spodenki": "FF3333",
+    "skarpety": "FF3333"
+   }
+  ],
+  "artykul": "Nadnarwianka Pułtusk"
+ },
+ "756": {},
+ "746": {},
+ "6872": {},
+ "745": {},
+ "769": {},
+ "9836": {},
+ "552": {},
+ "9107": {},
+ "555": {},
+ "6875": {},
+ "9230": {},
+ "8301": {},
+ "9387": {},
+ "9105": {},
+ "732": {},
+ "9231": {},
+ "557": {},
+ "778": {},
+ "9174": {},
+ "773": {},
+ "777": {},
+ "721": {},
+ "6879": {},
+ "774": {},
+ "9171": {
+  "rokZalozenia": 1922,
+  "barwy": "biało-zielone",
+  "przydomek": "Poloniści",
+  "stadion": "Stadion Miejski w Iłży",
+  "stroje": [
+   {
+    "lewareka": "009966",
+    "koszulka": "009966",
+    "prawareka": "009966",
+    "spodenki": "009966",
+    "skarpety": "009966"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "00CC66",
+    "skarpety": "00CC66"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Polonia Iłża (sekcja o stadionie)",
+  "artykul": "Polonia Iłża"
+ },
+ "6877": {},
+ "580": {},
+ "9357": {
+  "rokZalozenia": 1952,
+  "barwy": "niebiesko-białe",
+  "artykul": "Orzeł Wierzbica"
+ },
+ "725": {},
+ "779": {},
+ "9832": {},
+ "715": {},
+ "9830": {},
+ "8665": {},
+ "699": {},
+ "791": {},
+ "792": {},
+ "6616": {},
+ "793": {},
+ "9829": {},
+ "9384": {},
+ "798": {},
+ "4298": {},
+ "8781": {},
+ "708": {},
+ "795": {},
+ "9093": {},
+ "8641": {},
+ "6880": {},
+ "807": {},
+ "8620": {},
+ "6232": {},
+ "9909": {},
+ "8887": {},
+ "9835": {},
+ "9091": {},
+ "810": {},
+ "695": {},
+ "690": {},
+ "8631": {},
+ "9397": {},
+ "596": {},
+ "7305": {},
+ "854": {},
+ "9841": {},
+ "674": {},
+ "9323": {},
+ "8015": {},
+ "7792": {},
+ "8016": {},
+ "680": {},
+ "677": {},
+ "613": {},
+ "6499": {},
+ "6867": {},
+ "9412": {},
+ "9177": {},
+ "681": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-czarne",
+  "przydomek": "Biało-Czarni, WKS",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_blackandwhitestripes2"
+   },
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000"
+   }
+  ],
+  "artykul": "Huragan Wołomin"
+ },
+ "6237": {},
+ "682": {},
+ "816": {},
+ "9180": {},
+ "9325": {},
+ "673": {},
+ "9413": {},
+ "7304": {},
+ "9861": {},
+ "9414": {},
+ "9409": {},
+ "9178": {},
+ "9842": {},
+ "7302": {},
+ "648": {},
+ "6868": {},
+ "8038": {},
+ "7857": {},
+ "8647": {},
+ "9417": {},
+ "8649": {},
+ "6846": {},
+ "7778": {},
+ "9860": {},
+ "8739": {},
+ "815": {},
+ "8899": {
+  "rokZalozenia": 1954,
+  "barwy": "żółto-niebieskie",
+  "przydomek": "Efesowcy; Polonezowcy",
+  "stadion": "Stadion Poloneza Warszawa; (pojemność: 1062)",
+  "stadionArtykul": "Stadion Poloneza Warszawa",
+  "stroje": [
+   {
+    "lewareka": "FFFF00",
+    "koszulka": "FFFF00",
+    "prawareka": "FFFF00",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "pojemnosc": 106,
+  "pojemnoscZ": "Polonez Warszawa (sekcja o stadionie)",
+  "artykul": "Polonez Warszawa"
+ },
+ "819": {},
+ "9415": {},
+ "9416": {},
+ "610": {},
+ "8074": {},
+ "7593": {},
+ "9843": {},
+ "9418": {},
+ "846": {},
+ "9862": {},
+ "672": {},
+ "660": {},
+ "9448": {},
+ "8347": {},
+ "7559": {},
+ "659": {},
+ "4265": {},
+ "670": {},
+ "9845": {},
+ "9844": {},
+ "851": {},
+ "666": {},
+ "668": {},
+ "9181": {},
+ "6240": {},
+ "8022": {},
+ "835": {},
+ "8750": {
+  "rokZalozenia": 1923,
+  "barwy": "biało-niebieskie",
+  "stadion": "Stadion Miejski w Piasecznie",
+  "stadionArtykul": "Stadion Miejski w Piasecznie",
+  "stroje": [
+   {
+    "lewareka": "ffffff",
+    "koszulka": "FFFFFF",
+    "prawareka": "ffffff",
+    "spodenki": "FFFFFF",
+    "skarpety": "FFFFFF"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "MKS Piaseczno"
+ },
+ "8020": {},
+ "653": {},
+ "651": {},
+ "712": {},
+ "4262": {},
+ "845": {},
+ "9846": {},
+ "836": {},
+ "9848": {
+  "rokZalozenia": 1929,
+  "barwy": "niebiesko-biało-pomarańczowe",
+  "przydomek": "Traktorki",
+  "stadion": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stadionArtykul": "Stadion OSiR Ursus im. Krzysztofa Nowaka",
+  "stroje": [
+   {
+    "lewareka": "ec5302",
+    "koszulka": "ec5302",
+    "prawareka": "ec5302",
+    "spodenki": "ec5302",
+    "skarpety": "ec5302"
+   },
+   {
+    "lewareka": "004d99",
+    "koszulka": "0000FF",
+    "prawareka": "004d99",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "Ursus Warszawa"
+ },
+ "828": {
+  "rokZalozenia": 1917,
+  "barwy": "biało-zielone",
+  "stadion": "Stadion Miejski w Błoniu",
+  "stroje": [
+   {
+    "koszulka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "008000",
+    "paski_kos": "_greenstripes"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "008000",
+    "skarpety": "008000"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "000000",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Błonianka Błonie"
+ },
+ "8644": {
+  "rokZalozenia": 1928,
+  "barwy": "biało-zielone",
+  "stadion": "KS Przyszłość",
+  "artykul": "Przyszłość Włochy"
+ },
+ "9847": {
+  "rokZalozenia": 1911,
+  "barwyHex": [
+   "#000000",
+   "#ffffff",
+   "#c30f32"
+  ],
+  "barwy": "czarno-biało-czerwono-czarne",
+  "przydomek": "Czarne Koszule; Duma Stolicy; Poloniści",
+  "stadion": "Stadion Polonii",
+  "stadionArtykul": "Stadion Polonii Warszawa",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "000000",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "000000",
+    "paski_kos": "_poloniaw2627h"
+   },
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000",
+    "paski_kos": "_poloniaw2627a"
+   }
+  ],
+  "pojemnosc": 500,
+  "pojemnoscZ": "Polonia Warszawa (piłka nożna) (sekcja o stadionie)",
+  "artykul": "Polonia Warszawa (piłka nożna)"
+ },
+ "838": {},
+ "655": {
+  "rokZalozenia": 1929,
+  "barwy": "niebiesko-białe",
+  "stadion": "Stadion RKS Okęcie",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FFFFFF",
+    "prawareka": "FFFFFF",
+    "spodenki": "0000FF",
+    "skarpety": "FFFFFF",
+    "paski_kos": "_thinbluesides"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "000000",
+    "skarpety": "0000FF",
+    "paski_kos": "_thinwhitesides"
+   }
+  ],
+  "artykul": "Okęcie Warszawa (piłka nożna)"
+ },
+ "654": {},
+ "637": {},
+ "641": {},
+ "9182": {},
+ "8348": {},
+ "505": {
+  "rokZalozenia": 1929,
+  "barwy": "biało-zielone",
+  "stadion": "ul. Chopina 101; 96-503 Sochaczew",
+  "artykul": "Bzura Chodaków"
+ },
+ "638": {},
+ "8908": {},
+ "8037": {
+  "rokZalozenia": 1922,
+  "barwy": "czerwono-białe",
+  "stadion": "Stadion Znicza Pruszków",
+  "stadionArtykul": "Stadion Znicza Pruszków",
+  "artykul": "Pogoń Grodzisk Mazowiecki"
+ },
+ "640": {},
+ "683": {},
+ "827": {},
+ "841": {},
+ "635": {},
+ "639": {},
+ "642": {},
+ "7200": {}
+}
