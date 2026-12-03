@@ -56,12 +56,14 @@ export interface DefTurnieju {
   koDw?: boolean;
   /** dni między kolejkami grupy (domyślnie 4) */
   dniKol?: number;
+  /** turniej poza kalendarzem FIFA: „brak” — kluby nie muszą zwalniać; „krajowi” — tylko zawodnicy lig krajowych (CHAN) */
+  zwol?: "brak" | "krajowi";
 }
 /** Utworzenie turnieju: koszyki wg siły (gospodarze w koszyku 1), losowanie, terminarz grup. */
 export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edycja {
   const r = c.los(`turniej|${d.id}`);
   const e = nowaEdycja({ id: d.id, def: d.def, nazwa: d.nazwa, skrot: d.skrot, kat: d.kat, konf: d.konf, rok: d.rok, I: d.I, gosp: d.gosp, zasady: d.zasady, zrodla: d.zrodla, orient: d.orient,
-    par: { grup: d.grup, wych: d.wych, trzecie: d.trzecie, start: d.start, ko: d.ko.map(([n, o]) => [n, plus(d.start, o)] as [string, string]), mecz3: d.mecz3 != null, lustro: d.lustro, neutral: !d.uSiebie, miejsce: d.miejsce, dw: d.koDw || undefined } });
+    par: { grup: d.grup, wych: d.wych, trzecie: d.trzecie, start: d.start, ko: d.ko.map(([n, o]) => [n, plus(d.start, o)] as [string, string]), mecz3: d.mecz3 != null, lustro: d.lustro, neutral: !d.uSiebie, miejsce: d.miejsce, dw: d.koDw || undefined, zwol: d.zwol } });
   if (d.mecz3 != null) e.par!.ko!.splice(e.par!.ko!.length - 1, 0, ["mecz o 3. miejsce", plus(d.start, d.mecz3)]);
   const sila = (k: string) => (d.kat === "K" ? c.sw.pktK[k] ?? 1000 : pkt(c, k));
   let ucz = [...new Set(uczestnicy)];

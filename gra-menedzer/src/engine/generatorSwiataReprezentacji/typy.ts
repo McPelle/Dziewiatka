@@ -33,7 +33,7 @@ export interface Edycja {
   losowanie?: { data: string; miejsce?: string; koszyki?: string[][] };
   krol?: [string, number]; // król strzelców (nazwisko, gole) — gdy znany
   /** parametry formatu (turnieje: grupy, awans, daty fazy pucharowej) */
-  par?: { grup?: number; wych?: number; trzecie?: number; start?: string; ko?: [string, string][]; mecz3?: boolean; lustro?: string; neutral?: boolean; miejsce?: string; dw?: boolean };
+  par?: { grup?: number; wych?: number; trzecie?: number; start?: string; ko?: [string, string][]; mecz3?: boolean; lustro?: string; neutral?: boolean; miejsce?: string; dw?: boolean; zwol?: "brak" | "krajowi" };
 }
 
 export interface Publikacja { data: string; top: string[]; pl: [number, number] }

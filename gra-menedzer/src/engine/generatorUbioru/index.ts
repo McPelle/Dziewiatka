@@ -1,0 +1,204 @@
+// GENERATOR UBIORU — jeden centralny moduł warstw stroju KAŻDEGO zawodnika w KAŻDEJ scenie (mecz 3D, zdjęcie drużyny,
+// portrety, podgląd strojów, trening, ławka, sparingi, reprezentacje, kluby europejskie). Czysty silnik: zwraca opis warstw
+// i kolorów; UI (ui/three/ubior3d.ts) zamienia go na opcje modelu 3D ze współdzielonymi materiałami.
+//
+//   ubiorZawodnika(osoba, warunki, stroj, rola) → Ubior       — pełny opis (koszulka, rękaw, termo, lajkry, spodnie bramkarza,
+//                                                                rękawiczki, getry bez stopy, skarpety antypoślizgowe, taśma,
+//                                                                wierzch rezerwowego/znacznik, opaska kapitana, komin: zawsze brak)
+//   ubiorDruzyny(osoby, warunki, stroj, o)        → Ubior[]   — + jednolity kolor lajkr i termo w drużynie (IFAB 4.3)
+//   kontrolaUbioru(druzyna, ubiory, warunki)      → zdarzenia   — sędzia sprawdza stroje przed meczem (IFAB 4.1/4.6)
+//   przerwaNaSchlodzenie(warunki)                 → przerwy     — upał (IFAB 7.3, FIFA)
+//   zgodnoscZPrzepisami(ubior, stroj, warunki)    → naruszenia  — walidacja (tester, kontrola)
+//
+// Zasady (źródła: zrodla.ts): termo w głównym kolorze rękawa (IFAB 4.3, UEFA 42.01a.iv), lajkry/spodnie spodnie w głównym
+// kolorze spodenek lub ich najniższej części, cała drużyna ten sam kolor (IFAB 4.3, UEFA 42.01b.iv), taśma w kolorze getra
+// (IFAB 4.2, UEFA 42.01d), WIDOCZNE skarpety spodnie w UEFA w kolorze dolnej części getra (UEFA 42.01c.ii) — w lidze polskiej
+// białe antypoślizgowe (brak przepisu PZPN), komin zakazany (IFAB 2011), rękawiczki dozwolone (IFAB 4.4), bramkarz może grać
+// w spodniach dresowych (IFAB 4.4). Wybór warstw deterministyczny z osoby (preferencja z hasza id) i wieku — nigdy per klatka.
+import { zrodloUbioru } from "./zrodla";
+export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
+
+export type RolaUbioru = "pole" | "bramkarz" | "rezerwowy" | "rezerwowyBramkarz" | "rozgrzewka" | "trening" | "portret";
+export type Opad = "deszcz" | "snieg" | null;
+export type Organizator = "UEFA" | "FIFA" | "PZPN" | "ZPN" | "towarzyski";
+
+export interface WarunkiUbioru {
+  /** temperatura powietrza na początku meczu (°C) — generatorPogody */ temp: number;
+  opad?: Opad; /** wiatr m/s */ wiatr?: number;
+  /** organizator rozgrywek (zasady skarpet, znaczników) */ organizator?: Organizator;
+  /** klucz meczu/dnia (determinizm kontroli i drobnych zdarzeń) */ klucz?: string;
+}
+export interface StrojUbioru {
+  koszulka: string; dodatek: string; wzor?: string; spodenki: string; getry: string;
+  /** dolna część spodenek, gdy inna niż główny kolor (lamówka na dole) */ spodenkiDol?: string;
+  /** dolna część getra (widoczna nad butem), gdy inna */ getryDol?: string;
+}
+export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string }
+
+export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka";
+export interface Ubior {
+  rola: RolaUbioru;
+  koszulka: { kolor: string; rekaw: "krotki" | "dlugi"; kolorRekawa: string };
+  termo: { kolor: string } | null;
+  lajkry: { kolor: string; dlugosc: DlugoscLajkr } | null;
+  spodnieBramkarza: { kolor: string } | null;
+  rekawiczki: { kolor: string; bramkarskie: boolean } | null;
+  getry: { kolor: string; bezStopy: true; tasma: string | null };
+  skarpety: { kolor: string; antyposlizgowe: true; widoczne: true; zasada: string };
+  komin: false;
+  /** wierzch rezerwowego (kurtka/bezrękawnik) albo znacznik na rozgrzewce */ wierzch: { rodzaj: "kurtka" | "bezrekawnik" | "znacznik"; kolor: string } | null;
+  /** preferencja zawodnika (dla opisu): zmarzluch / twardziel / zwykly */ typ: "zmarzluch" | "twardziel" | "zwykly";
+  uwagi: string[];
+}
+
+// ————————————————————————————— pomocnicze —————————————————————————————
+const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+/** Liczba 0..1 stała dla osoby i cechy (nigdy losowanie per klatka). */
+const u = (osoba: OsobaUbioru, cecha: string) => (h32(`${osoba.dna ?? ""}:${osoba.id}:${cecha}`) % 10000) / 10000;
+const rgb = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const jasnosc = (h: string) => { const [r, g, b] = rgb(h); return (r * 0.2126 + g * 0.7152 + b * 0.0722) / 255; };
+const roznica = (a: string, b: string) => { const x = rgb(a), y = rgb(b); return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]); };
+export const BIALA_SKARPETA = "#f4f4f4";
+
+/** Główny kolor rękawa koszulki meczowej (wzór „rekaw” — rękawy w kolorze dodatkowym; połówki — umownie kolor główny). */
+export function kolorRekawa(st: StrojUbioru): string { return st.wzor === "rekaw" ? st.dodatek : st.koszulka; }
+/** Kolor lajkr / spodenek spodnich: główny kolor spodenek albo ich najniższej części (IFAB 4.3). */
+export function kolorLajkr(st: StrojUbioru): string { return st.spodenkiDol ?? st.spodenki; }
+/** Kolor widocznej skarpety pod getrem bez stopy: UEFA — kolor dolnej części getra (42.01c.ii), poza UEFA — biała antypoślizgowa. */
+export function kolorSkarpety(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizator">): { kolor: string; zasada: string } {
+  if (w.organizator === "UEFA") return { kolor: st.getryDol ?? st.getry, zasada: `UEFA: widoczna skarpeta w kolorze dolnej części getra — ${zrodloUbioru("uefa42")}` };
+  return { kolor: BIALA_SKARPETA, zasada: "biała skarpeta antypoślizgowa (PZPN/IFAB nie określają koloru widocznej skarpety pod getrem bez stopy)" };
+}
+
+/** Typ zawodnika (stały): ~12% „zmarzluchów” (długi rękaw / termo już od ~15°C), ~10% „twardzieli” (warstwy dopiero w mrozie). */
+export function typZawodnika(o: OsobaUbioru): Ubior["typ"] { const x = u(o, "typ"); return x < 0.12 ? "zmarzluch" : x > 0.9 ? "twardziel" : "zwykly"; }
+
+/** Odczuwalny „chłód” do progów: deszcz i wiatr obniżają (deszcz −3°C, wiatr −0,5°C za każdy m/s ponad 4). */
+export function temperaturaOdczuwalna(w: WarunkiUbioru): number {
+  return w.temp - (w.opad === "deszcz" ? 3 : w.opad === "snieg" ? 2 : 0) - Math.max(0, (w.wiatr ?? 0) - 4) * 0.5;
+}
+
+/** Kolor wierzchu rezerwowych (kurtka/bezrękawnik) — barwy klubu, ciemniejszy wariant gdy koszulka jasna. */
+function kolorWierzchu(st: StrojUbioru): string { return jasnosc(st.koszulka) > 0.75 ? st.dodatek : st.koszulka; }
+/** Znacznik na rozgrzewkę: kontrast do koszulki; w UEFA bez fluorescencyjnej żółci i pomarańczu (art. 47.04). */
+export function kolorZnacznika(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizator">): string {
+  const kand = w.organizator === "UEFA" ? ["#1e88e5", "#2e7d32", "#6a1b9a", "#c62828", "#37474f"] : ["#d4ff1e", "#ff6d00", "#1e88e5", "#ff3d8b"];
+  return kand.find((k) => roznica(k, st.koszulka) > 220 && roznica(k, st.dodatek) > 120) ?? kand[0];
+}
+
+// ————————————————————————————— główna funkcja —————————————————————————————
+/** Pełny ubiór osoby w danych warunkach i stroju. Deterministyczny: ta sama osoba + warunki + strój = ten sam wynik. */
+export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru, rola: RolaUbioru = "pole"): Ubior {
+  const T = temperaturaOdczuwalna(w);
+  const typ = typZawodnika(osoba);
+  const wiek = osoba.wiek ?? 25;
+  const br = rola === "bramkarz" || rola === "rezerwowyBramkarz";
+  const uwagi: string[] = [];
+  // przesunięcie progu: zmarzluch +6°C, twardziel −8°C, weteran (31+) +2°C, młodzieżowiec (≤20) −1°C
+  const T0 = T - (typ === "zmarzluch" ? 6 : typ === "twardziel" ? -8 : 0) - (wiek >= 31 ? 2 : wiek <= 20 ? -1 : 0);
+  const upal = w.temp >= 30;
+  const kr = kolorRekawa(st);
+  // ——— warstwa na ręce: długi rękaw koszulki meczowej albo termo pod krótkim ———
+  let rekaw: "krotki" | "dlugi" = "krotki"; let termo: Ubior["termo"] = null;
+  const pWarstwy = upal ? 0 : T0 < 0 ? 1 : T0 < 5 ? 0.9 : T0 < 10 ? 0.4 : T0 < 14 ? 0.08 : 0;
+  if (br) { rekaw = !upal && (T0 < 22 || u(osoba, "brRekaw") < 0.35) && u(osoba, "brRekaw") < 0.85 ? "dlugi" : "krotki"; if (rekaw === "krotki" && pWarstwy > 0 && u(osoba, "warstwa") < pWarstwy) termo = { kolor: kr }; }
+  else if (u(osoba, "warstwa") < pWarstwy) { if (u(osoba, "dlugiCzyTermo") < 0.45) rekaw = "dlugi"; else termo = { kolor: kr }; }
+  if (termo) uwagi.push(`koszulka termoaktywna w kolorze rękawa (${kr}) — IFAB 4.3`);
+  // ——— lajkry: krótkie u części zawodników zawsze (wygoda/mięśnie), dłuższe w chłodzie ———
+  let lajkry: Ubior["lajkry"] = null;
+  const kl = kolorLajkr(st);
+  const pLajkr = upal ? 0.05 : T0 < 0 ? 1 : T0 < 5 ? 0.95 : T0 < 10 ? 0.6 : 0.3;
+  if (u(osoba, "lajkry") < pLajkr) {
+    const d = u(osoba, "lajkryDl");
+    const dl: DlugoscLajkr = T0 < 0 ? (d < 0.6 ? "lydka" : "kolano") : T0 < 5 ? (d < 0.3 ? "lydka" : d < 0.8 ? "kolano" : "udo") : T0 < 10 ? (d < 0.25 ? "kolano" : d < 0.6 ? "udo" : "krotkie") : (d < 0.15 ? "udo" : "krotkie");
+    lajkry = { kolor: kl, dlugosc: dl };
+  }
+  // ——— bramkarz: spodnie dresowe w mrozie (IFAB 4.4) ———
+  const spodnieBramkarza = br && !upal && T0 < 3 && u(osoba, "brSpodnie") < 0.45 ? { kolor: kl } : null;
+  if (spodnieBramkarza) { lajkry = null; uwagi.push("bramkarz w spodniach dresowych — IFAB 4.4"); }
+  // ——— rękawiczki ———
+  let rekawiczki: Ubior["rekawiczki"] = null;
+  if (br && rola !== "rezerwowyBramkarz") rekawiczki = { kolor: ["#f2f2f2", "#c6ff00", "#ff4fa0", "#111111", "#1e88e5", "#ff6d00"][h32(osoba.id) % 6], bramkarskie: true };
+  else { const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0; if (u(osoba, "rekawiczki") < pR) rekawiczki = { kolor: u(osoba, "rekKol") < 0.7 ? "#111111" : kr, bramkarskie: false }; }
+  // ——— getry bez stopy + skarpety antypoślizgowe (100% zawodników), taśma w kolorze getra ———
+  const sk = kolorSkarpety(st, w);
+  const tasma = u(osoba, "tasma") < 0.22 ? st.getry : null; // część zawodników podtrzymuje getry taśmą — w kolorze getra (IFAB 4.2)
+  // ——— wierzch: rezerwowi i rozgrzewka ———
+  let wierzch: Ubior["wierzch"] = null;
+  if (rola === "rezerwowy" || rola === "rezerwowyBramkarz") wierzch = { rodzaj: T < 14 || w.opad ? "kurtka" : "bezrekawnik", kolor: kolorWierzchu(st) };
+  else if (rola === "rozgrzewka") wierzch = { rodzaj: "znacznik", kolor: kolorZnacznika(st, w) };
+  if (upal && (rola === "pole" || rola === "bramkarz")) uwagi.push("upał: bez warstw, przerwy na schłodzenie");
+  return {
+    rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr }, termo, lajkry, spodnieBramkarza, rekawiczki,
+    getry: { kolor: st.getry, bezStopy: true, tasma }, skarpety: { kolor: sk.kolor, antyposlizgowe: true, widoczne: true, zasada: sk.zasada },
+    komin: false, wierzch, typ, uwagi,
+  };
+}
+
+/** Ubiór całej drużyny: lajkry i termo jednego koloru (z definicji kolorów stroju — tu dodatkowo wymuszone). */
+export function ubiorDruzyny(osoby: { osoba: OsobaUbioru; rola: RolaUbioru; stroj?: StrojUbioru }[], w: WarunkiUbioru, st: StrojUbioru): Ubior[] {
+  const out = osoby.map((x) => ubiorZawodnika(x.osoba, w, x.stroj ?? st, x.rola));
+  const kl = kolorLajkr(st), kr = kolorRekawa(st);
+  for (const [i, x] of out.entries()) { if (osoby[i].stroj) continue; if (x.lajkry) x.lajkry.kolor = kl; if (x.termo) x.termo.kolor = kr; }
+  return out;
+}
+
+// ————————————————————————————— zgodność i kontrola sędziego —————————————————————————————
+export interface Naruszenie { czesc: "termo" | "lajkry" | "tasma" | "skarpety" | "komin" | "getry"; opis: string; zrodlo: string }
+
+/** Naruszenia przepisów w ubiorze (pusta lista = przepisowo). */
+export function zgodnoscZPrzepisami(ub: Ubior, st: StrojUbioru, w: WarunkiUbioru): Naruszenie[] {
+  const n: Naruszenie[] = [];
+  if (ub.termo && ub.termo.kolor.toLowerCase() !== kolorRekawa(st).toLowerCase() && !(st.wzor === "rekaw" && ub.termo.kolor.toLowerCase() === st.koszulka.toLowerCase()))
+    n.push({ czesc: "termo", opis: `koszulka termoaktywna ${ub.termo.kolor} ≠ kolor rękawa ${kolorRekawa(st)}`, zrodlo: zrodloUbioru("ifab4") });
+  if (ub.lajkry && ub.lajkry.kolor.toLowerCase() !== kolorLajkr(st).toLowerCase()) n.push({ czesc: "lajkry", opis: `lajkry ${ub.lajkry.kolor} ≠ spodenki ${kolorLajkr(st)}`, zrodlo: zrodloUbioru("ifab4") });
+  if (ub.getry.tasma && ub.getry.tasma.toLowerCase() !== st.getry.toLowerCase()) n.push({ czesc: "tasma", opis: `taśma ${ub.getry.tasma} na getrze ${st.getry}`, zrodlo: zrodloUbioru("ifab4") });
+  if (w.organizator === "UEFA" && ub.skarpety.kolor.toLowerCase() !== (st.getryDol ?? st.getry).toLowerCase()) n.push({ czesc: "skarpety", opis: "w UEFA widoczna skarpeta w kolorze getra", zrodlo: zrodloUbioru("uefa42") });
+  if (ub.komin) n.push({ czesc: "komin", opis: "komin zakazany", zrodlo: zrodloUbioru("ifabKomin") });
+  if (!ub.getry.bezStopy || !ub.skarpety.widoczne) n.push({ czesc: "getry", opis: "brak getrów bez stopy / skarpety", zrodlo: zrodloUbioru("ifab4") });
+  return n;
+}
+
+export interface ZdarzenieKontroli { kto: "sedzia" | "kierownik"; tekst: string; zawodnikId?: string; zrodlo: string }
+
+/** Kontrola sprzętu przed meczem (IFAB 4.1: zawodnicy sprawdzani przed meczem, rezerwowi przed wejściem). Zwykle wszystko
+ *  przepisowo (wiadomość kierownika); czasem (≈1 mecz na 14, z klucza meczu) ktoś wychodzi w czarnej termoaktywnej pod
+ *  jasnym rękawem albo w taśmie innego koloru — sędzia każe zmienić przed gwizdkiem (IFAB 4.6). Deterministycznie. */
+export function kontrolaUbioru(druzyna: { id: string; nazwisko?: string; ubior: Ubior }[], st: StrojUbioru, w: WarunkiUbioru, nazwaDruzyny = "drużyna"): ZdarzenieKontroli[] {
+  const out: ZdarzenieKontroli[] = [];
+  const kl = w.klucz ?? "mecz";
+  const zbyt = druzyna.filter((x) => zgodnoscZPrzepisami(x.ubior, st, w).length > 0);
+  for (const x of zbyt) out.push({ kto: "sedzia", zawodnikId: x.id, tekst: `Sędzia przy kontroli sprzętu: ${x.nazwisko ?? "zawodnik"} — ${zgodnoscZPrzepisami(x.ubior, st, w)[0].opis}; zmiana przed meczem.`, zrodlo: zrodloUbioru("ifab4") });
+  const zWarstwami = druzyna.filter((x) => x.ubior.termo || x.ubior.lajkry);
+  if (!zbyt.length && zWarstwami.length && h32(`${kl}:kontrola:${nazwaDruzyny}`) % 14 === 0) {
+    const x = zWarstwami[h32(`${kl}:kto`) % zWarstwami.length];
+    const czego = x.ubior.termo ? "czarnej koszulce termoaktywnej pod rękawem w innym kolorze" : "legginsach w kolorze innym niż spodenki";
+    out.push({ kto: "sedzia", zawodnikId: x.id, tekst: `Sędzia przy kontroli w tunelu: ${x.nazwisko ?? "zawodnik"} wyszedł w ${czego} — musi się przebrać (IFAB 4.3/4.6). Kierownik drużyny przynosi przepisową z torby.`, zrodlo: zrodloUbioru("ifab4") });
+  } else if (!zbyt.length) {
+    const ileT = druzyna.filter((x) => x.ubior.termo || x.ubior.koszulka.rekaw === "dlugi").length, ileL = druzyna.filter((x) => x.ubior.lajkry && x.ubior.lajkry.dlugosc !== "krotkie").length;
+    out.push({ kto: "kierownik", tekst: `Kierownik drużyny: sędzia sprawdził sprzęt — wszystko przepisowo${ileT ? `, ${ileT} z długim rękawem/termo w kolorze rękawa` : ""}${ileL ? `, ${ileL} w dłuższych lajkrach w kolorze spodenek` : ""}, getry bez stopy, ${w.organizator === "UEFA" ? "skarpety w kolorze getrów (UEFA)" : "białe skarpety antypoślizgowe"}.`, zrodlo: zrodloUbioru("ifab4") });
+  }
+  return out;
+}
+
+/** Przerwy na schłodzenie w upale: ≥30°C → po jednej w każdej połowie (ok. 30. i 75. minuta, jak silnik meczu), 90 s–3 min
+ *  doliczane (IFAB 7.3); próg z przybliżenia WBGT (FIFA: obowiązkowe przy WBGT ≥ 32°C). Poniżej — przerwy na napój tylko
+ *  przy ≥27°C na wniosek lekarzy (opcjonalne). */
+export function przerwaNaSchlodzenie(w: WarunkiUbioru): { minuty: number[]; czas: string; rodzaj: "schlodzenie" | "napoj" | null; zrodlo: string } {
+  if (w.temp >= 30) return { minuty: [30, 75], czas: "3 min (doliczane)", rodzaj: "schlodzenie", zrodlo: `${zrodloUbioru("ifab7")}; ${zrodloUbioru("fifaChlodzenie")}` };
+  if (w.temp >= 27) return { minuty: [], czas: "≤1 min na napój przy przerwie w grze", rodzaj: "napoj", zrodlo: zrodloUbioru("ifab7") };
+  return { minuty: [], czas: "", rodzaj: null, zrodlo: zrodloUbioru("ifab7") };
+}
+
+/** Krótki opis ubioru (podpowiedź w UI). */
+export function opisUbioru(ub: Ubior): string {
+  const t: string[] = [];
+  t.push(ub.koszulka.rekaw === "dlugi" ? "długi rękaw" : "krótki rękaw");
+  if (ub.termo) t.push("termo pod spodem");
+  if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : ub.lajkry.dlugosc === "udo" ? "lajkry do połowy uda" : ub.lajkry.dlugosc === "kolano" ? "lajkry do kolan" : "lajkry do łydek");
+  if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
+  if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
+  if (ub.getry.tasma) t.push("taśma na getrach");
+  if (ub.wierzch) t.push(ub.wierzch.rodzaj === "kurtka" ? "kurtka" : ub.wierzch.rodzaj === "bezrekawnik" ? "bezrękawnik" : "znacznik");
+  return t.join(", ");
+}

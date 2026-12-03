@@ -96,7 +96,7 @@ export function powolajNaOkno(s: StanGry, sw: StanSwiata, o: OknoFifa, cichy: bo
 /** Kraje grające w danym okresie w turnieju finałowym kadr A (MŚ, EURO, Copa, PNA, Puchar Azji, Złoty Puchar, OFC). */
 function turniejeKadrA(sw: StanSwiata, od: string, doD: string): Set<string> {
   const out = new Set<string>();
-  for (const e of Object.values(sw.edycje)) if (e.kat === "A" && (e.def === "turniej" || e.def === "goldcup") && e.par?.start && e.par.start <= plus(doD, 21) && (e.par.ko?.[e.par.ko.length - 1]?.[1] ?? "") >= od) for (const g of e.grupy) for (const k of g.d) out.add(k);
+  for (const e of Object.values(sw.edycje)) if (e.kat === "A" && (e.def === "turniej" || e.def === "goldcup") && !e.par?.zwol && e.par?.start && e.par.start <= plus(doD, 21) && (e.par.ko?.[e.par.ko.length - 1]?.[1] ?? "") >= od) for (const g of e.grupy) for (const k of g.d) out.add(k);
   return out;
 }
 /** Powołania na turniej finałowy (lista 21 dni przed startem; zgrupowanie od 14 dni przed pierwszym meczem — w grze, orientacyjnie). */
@@ -178,6 +178,7 @@ export function powolaniaDnia(s: StanGry, sw: StanSwiata, t: string, cichy: bool
   for (const o of [...okna(rok), ...okna(rok + 1)]) if (plus(o.od, -10) === t) powolajNaOkno(s, sw, o, cichy);
   for (const e of Object.values(sw.edycje)) {
     if (e.kat !== "A" || (e.def !== "turniej" && e.def !== "goldcup") || !e.par?.start) continue;
+    if (e.par.zwol) continue; // turniej poza kalendarzem FIFA (kluby nie muszą zwalniać) albo tylko dla lig krajowych (CHAN)
     if (plus(e.par.start, -21) === t) powolajNaTurniej(s, sw, e, cichy);
     if (e.par.start <= t) skrocTurniej(sw, e);
   }

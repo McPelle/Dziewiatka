@@ -11,7 +11,7 @@ import { MECZE_REALNE_2026, PUCHAR_AZJI_2027 } from "./dane/realne";
 import { grupa12, grupa6, grupa8 } from "./rozplan";
 import { koszyki, losujGrupy, rankingMiejsca, tabela, zwyciezca, type Rng } from "./silnik";
 import { zrodlo } from "./zrodla";
-import type { Edycja, KatS, MeczS } from "./typy";
+import type { Edycja, GrupaS, KatS, MeczS } from "./typy";
 
 export interface Wpis { id: string; data: string; utworz: (c: Ctx) => Edycja | null; dalej: (c: Ctx, e: Edycja) => void }
 
@@ -522,6 +522,213 @@ const turniejWpis = (d: DefTurnieju, data: string, ucz: (c: Ctx, r: Rng) => stri
   },
 });
 
+// ════════ Turnieje regionalne, młodzieżowe i zaproszeniowe (wszystkie konfederacje) ════════
+// Składy regionów (członkowie federacji regionalnych — en.wikipedia, artykuły turniejów w `zrodla.ts`). Kody FIFA.
+const REG = {
+  UNAF: ["ALG", "EGY", "LBY", "MAR", "TUN"],
+  WAFU_A: ["CPV", "GAM", "GNB", "GUI", "LBR", "MLI", "MTN", "SEN", "SLE"],
+  WAFU_B: ["BEN", "BFA", "CIV", "GHA", "NIG", "NGA", "TOG"],
+  UNIFFAC: ["CMR", "CTA", "CHA", "CGO", "COD", "EQG", "GAB", "STP"],
+  CECAFA: ["BDI", "DJI", "ERI", "ETH", "KEN", "RWA", "SOM", "SSD", "SDN", "TAN", "UGA"],
+  COSAFA: ["ANG", "BOT", "COM", "SWZ", "LES", "MAD", "MWI", "MRI", "MOZ", "NAM", "SEY", "RSA", "ZAM", "ZIM"],
+  GULF: ["BHR", "IRQ", "KUW", "OMA", "QAT", "KSA", "UAE", "YEM"],
+  AFF: ["BRU", "CAM", "IDN", "LAO", "MAS", "MYA", "PHI", "SGP", "THA", "TLS", "VIE"],
+  SAFF: ["BAN", "BHU", "IND", "MDV", "NEP", "PAK", "SRI"],
+  EAFF_F: ["JPN", "KOR", "CHN"],
+  EAFF_W: ["HKG", "TPE", "PRK", "GUM", "MAC", "MNG"],
+  UAFA: ["ALG", "BHR", "COM", "DJI", "EGY", "IRQ", "JOR", "KUW", "LBN", "LBY", "MTN", "MAR", "OMA", "PLE", "QAT", "KSA", "SOM", "SDN", "SYR", "TUN", "UAE", "YEM"],
+};
+/** Lista wg siły z czynnikiem losowym (gospodarze z przodu). */
+function zListy(c: Ctx, lista: string[], n: number, r: Rng, gosp: string[] = [], szum = 100): string[] {
+  const g = gosp.filter((k) => lista.includes(k));
+  return [...g, ...lista.filter((k) => !g.includes(k) && PO_KODZIE[k]).map((k) => [k, pkt(c, k) + (r.f() - 0.5) * 2 * szum] as const).sort((a, b) => b[1] - a[1]).map(([k]) => k)].slice(0, n);
+}
+/** Najlepsi z zakończonego turnieju: mistrz, finalista, 3., potem kolejne fazy od końca (zwycięzca pary przed pokonanym), na końcu `awans`. */
+function najlepsi(c: Ctx, id: string, n: number): string[] {
+  const e = c.sw.edycje[id]; if (!e || e.stan !== "koniec") return [];
+  const out: string[] = []; const push = (k?: string) => { if (k && !out.includes(k)) out.push(k); };
+  push(e.mistrz); push(e.finalista); push(e.trzeci);
+  for (const [f] of [...(e.par?.ko ?? [])].reverse()) for (const m of e.mecze.filter((x) => x.f === f && (!x.dw || x.ko))) { const w = m.dw ? zwyciezcaDwumeczu(e, m.dw) : zwyciezca(m); push(w); push(w === m.a ? m.b : m.a); }
+  for (const k of e.awans ?? []) push(k);
+  return out.slice(0, n);
+}
+/** Awans z turnieju kontynentalnego + uzupełnienie wg siły (gdy turniej poza oknem gry / przycięty). */
+const zTurnieju = (c: Ctx, id: string, n: number, r: Rng, konf: Konf, kat: KatS, wykl: string[] = []) => { const a = najlepsi(c, id, n + wykl.length).filter((k) => !wykl.includes(k)).slice(0, n); return [...a, ...wgSily(c, konf, n - a.length, r, [...a, ...wykl], 150, kat)]; };
+/** Pierwszy termin od `od` (co tydzień), w którym żadna z drużyn nie gra w danej kategorii, a dla reprezentacji A — poza oknami FIFA
+ *  (turnieje regionalne nie są w kalendarzu FIFA: kluby nie muszą zwalniać zawodników). */
+function wolnyTermin(c: Ctx, druzyny: string[], od: string, dni: number, kat: KatS = "A", omijajOkna = kat === "A"): string {
+  const zaj = new Set(druzyny); let d = od;
+  for (let i = 0; i < 60; i++, d = plus(d, 7)) {
+    const kon = plus(d, dni);
+    if (omijajOkna && [...okna(Number(d.slice(0, 4))), ...okna(Number(kon.slice(0, 4)))].some((o) => o.od <= kon && o.do >= d)) continue;
+    if (Object.values(c.sw.edycje).some((e) => e.kat === kat && e.mecze.some((m) => m.d >= plus(d, -2) && m.d <= plus(kon, 2) && (zaj.has(m.a) || zaj.has(m.b))))) continue;
+    return d;
+  }
+  return od;
+}
+const dalejTurnieju = (po?: (c: Ctx, e: Edycja) => void) => (c: Ctx, e: Edycja) => {
+  if (e.etap === "grupy" && !e.par?.ko?.length) {
+    if (e.grupy.length > 1) { e.awans = rankingMiejsca(e.grupy, e.mecze, 1).map((w) => w.d); koniec(e); po?.(c, e); return; } // kwalifikacje: zwycięzcy grup
+    const t = tabela(e.grupy[0], e.mecze); e.mistrz = t[0]?.d; e.finalista = t[1]?.d; e.trzeci = t[2]?.d; e.awans = t.map((w) => w.d); koniec(e); po?.(c, e); return;
+  }
+  if (e.etap === "grupy") { poGrupachTurnieju(c, e); return; } if (dalejKO(c, e)) po?.(c, e);
+};
+/** Turniej, którego termin i skład ustala się w chwili utworzenia (wolny termin, awans z innych turniejów). */
+const turniejDyn = (id: string, data: string, f: (c: Ctx, r: Rng) => { d: DefTurnieju; ucz: string[] }, po?: (c: Ctx, e: Edycja) => void): Wpis => ({
+  id, data, utworz: (c) => { const { d, ucz } = f(c, c.los(`ucz|${id}`)); return utworzTurniej(c, d, ucz); }, dalej: dalejTurnieju(po),
+});
+/** Format CONMEBOL młodzieżowy (Sudamericano Sub-20/Sub-17, Preolímpico): 2 grupy po 5 w kraju gospodarza → faza finałowa
+ *  „każdy z każdym” (`fin` drużyn; punkty z grup nie przechodzą); kolejność fazy finałowej = mistrz i awanse. */
+function wpisConmebolMl(o: { id: string; nazwa: string; skrot: string; kat: KatS; rok: number; od: string; data: string; gosp: string[]; fin: number; zasady: string[]; zrodla: string[]; orient?: boolean }): Wpis {
+  return {
+    id: o.id, data: o.data,
+    utworz: (c) => {
+      const d = T({ id: o.id, nazwa: o.nazwa, skrot: o.skrot, kat: o.kat, konf: "CONMEBOL", rok: o.rok, start: wolnyTermin(c, krajeKonf("CONMEBOL", (k) => pkt(c, k)), o.od, 40, o.kat), grup: 2, ko: [], gosp: o.gosp, I: [0, 0], bezUzup: true, dniKol: 3, orient: o.orient, zasady: o.zasady, zrodla: o.zrodla });
+      return utworzTurniej(c, d, krajeKonf("CONMEBOL", (k) => pkt(c, k)));
+    },
+    dalej: (c, e) => {
+      if (e.etap === "grupy") {
+        const ile = o.fin / 2; const fin = Array.from({ length: ile }, (_, i) => rankingMiejsca(e.grupy, e.mecze, i + 1).map((w) => w.d)).flat();
+        const g: GrupaS = { n: "finałowa", d: fin, f: "Faza finałowa" }; e.grupy.push(g);
+        const od = plus(e.mecze.reduce((x, m) => (m.d > x ? m.d : x), ""), 4);
+        terminarzGrupy(e, g, Array.from({ length: fin.length - 1 }, (_, k) => plus(od, k * 3)), c.los(`fin|${e.id}`), { neutral: true, gosp: e.gosp, etykieta: "Faza" });
+        e.etap = "finał"; return;
+      }
+      const t = tabela(e.grupy[e.grupy.length - 1], e.mecze); e.mistrz = t[0]?.d; e.finalista = t[1]?.d; e.trzeci = t[2]?.d; e.awans = t.map((w) => w.d); koniec(e);
+    },
+  };
+}
+/** FIFA Series (marzec, lata parzyste): mini-turnieje po 4 drużyny z różnych konfederacji w jednym miejscu, każda gra dwa mecze.
+ *  Uczestnicy: drużyny bez meczów o punkty w marcowym oknie (zaproszenia FIFA — w grze losowo spośród wolnych, poza czołówką). */
+function utworzFifaSeries(c: Ctx, rok: number): Edycja | null {
+  const o = okna(rok).find((x) => x.od.slice(5, 7) === "03"); if (!o) return null;
+  const e = nowaEdycja({ id: `fseries${rok}`, def: "seria", nazwa: `FIFA Series ${rok}`, skrot: "FIFA Series", kat: "A", konf: "FIFA", rok, I: [10, 10], orient: true,
+    zasady: ["Turniej zaproszeniowy FIFA w marcowym oknie lat parzystych (od 2024): mini-turnieje po cztery drużyny z różnych konfederacji w jednym miejscu; FIFA finansuje udział.", "Każda drużyna rozgrywa dwa mecze; mecze liczą się do rankingu jak towarzyskie w oknie (I = 10).", "W grze: uczestnicy losowani spośród drużyn bez meczów o punkty w tym oknie (bez czołowej trzydziestki rankingu), gospodarz serii — pierwsza wylosowana drużyna."],
+    zrodla: zrodla("fifaSeries") });
+  const zaj = new Set(Object.values(c.sw.edycje).filter((x) => x.kat === "A").flatMap((x) => x.mecze.filter((m) => m.d >= plus(o.od, -3) && m.d <= plus(o.do, 3)).flatMap((m) => [m.a, m.b])));
+  const r = c.los(`fseries|${rok}`);
+  const top = new Set(Object.entries(c.sw.pkt).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k]) => k));
+  const pule: Record<string, string[]> = {};
+  for (const k of ["UEFA", "CONMEBOL", "AFC", "CAF", "CONCACAF", "OFC"] as Konf[]) pule[k] = r.tasuj(krajeKonf(k, (x) => pkt(c, x), true).filter((x) => !zaj.has(x) && !top.has(x)));
+  for (let i = 0; i < 6; i++) {
+    const konf = r.tasuj(Object.keys(pule).filter((k) => pule[k].length)).slice(0, 4); if (konf.length < 4) break;
+    const d = konf.map((k) => pule[k].shift()!); const g: GrupaS = { n: `${i + 1}`, d }; e.grupy.push(g);
+    const d1 = plus(o.od, 3 + (i % 2)), d2 = plus(d1, 3);
+    [[d[0], d[1], d1], [d[2], d[3], d1], [d[0], d[2], d2], [d[1], d[3], d2]].forEach(([a, b, dd]) => mecz(e, { d: dd, a, b, f: `Seria ${g.n} (gospodarz: ${nazwaKraju(d[0])})`, n: a === d[0] ? undefined : 1 }));
+  }
+  e.etap = "seria"; return e.grupy.length ? e : null;
+}
+const nazwaKraju = (k: string) => PO_KODZIE[k]?.n ?? k;
+
+function katalogRegionalny(add: (w: Wpis) => void, rokDo: number) {
+  const I5: [number, number] = [5, 5]; // turnieje regionalne poza kalendarzem FIFA — w grze waga meczu towarzyskiego poza oknem
+  for (let rok = 2027; rok <= Math.max(2031, rokDo); rok++) {
+    // —— CAF ——
+    if (rok % 2 === 1) add(turniejDyn(`chan${rok}`, `${rok}-06-20`, (c, r) => {
+      const gosp = zListy(c, ["MAR", "ALG", "RSA", "CMR", "CIV", "SEN", "NGA", "KEN", "TAN", "UGA"], 1, c.los(`chan-gosp|${rok}`), [], 400);
+      const strefy: [string[], number][] = [[REG.UNAF, 2], [REG.WAFU_A, 2], [REG.WAFU_B, 3], [REG.UNIFFAC, 3], [REG.CECAFA, 3], [REG.COSAFA, 2]];
+      const ucz = [...gosp, ...strefy.flatMap(([l, n]) => zListy(c, l.filter((k) => !gosp.includes(k)), n, r, [], 150))];
+      return { ucz, d: T({ id: `chan${rok}`, nazwa: `Mistrzostwa Afryki Narodów (CHAN) ${rok}`, skrot: "CHAN", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-08-02`, 28), grup: 4, ko: KO16, mecz3: 20, gosp, I: I5, bezUzup: true, zwol: "krajowi", orient: true,
+        zasady: ["Turniej CAF wyłącznie dla zawodników grających w lidze własnego kraju (powołania tylko z ligi krajowej — kluby zagraniczne, także polskie, nie oddają zawodników).", "Eliminacje strefowe (podział miejsc 2011–2021): Północ 2, Zachód A 2, Zachód B 3, Centrum 3, Centrum-Wschód 3, Południe 2 + gospodarz = 16 drużyn; w grze w tle wg siły.", "4 grupy po 4 → ćwierćfinały, półfinały, mecz o 3. miejsce, finał.", "Historia: od 2009 (8 drużyn; od 2011 — 16, od 2022 — 18); rekordzista Maroko (3 tytuły, także obrońca tytułu), DR Konga 2; od 2014 mecze CHAN liczą się do rankingu FIFA.", "Termin i gospodarz orientacyjne (edycja 2024 rozegrana w sierpniu 2025 w Kenii, Tanzanii i Ugandzie)."], zrodla: zrodla("chan") }) };
+    }));
+    if (rok % 4 === 3) add(turniejDyn(`pnau23-${rok}`, `${rok}-09-01`, (c, r) => {
+      const ucz = wgSily(c, "CAF", 8, r, [], 150, "U23");
+      return { ucz, d: T({ id: `pnau23-${rok}`, nazwa: `Puchar Narodów Afryki U-23 ${rok}`, skrot: "PNA U-23", kat: "U23", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-10-25`, 16, "U23"), grup: 2, ko: KO8, mecz3: 13, I: [0, 0], orient: true,
+        zasady: ["8 drużyn (eliminacje w tle), 2 grupy po 4, półfinały, mecz o 3. miejsce, finał.", rok === 2027 ? "Turniej kwalifikacyjny do IO 2028: dwie najlepsze drużyny jadą do Los Angeles (FIFA i MKOl zmniejszyły liczbę miejsc CAF z trzech do dwóch)." : "Turniej kwalifikacyjny do igrzysk olimpijskich (co cztery lata).", "Historia: od 2011; po jednym tytule Gabon, Maroko (obrońca, 2023), Egipt i Nigeria."], zrodla: zrodla("pnaU23", "io2028") }) };
+    }));
+    if (rok % 2 === 1) add(turniejDyn(`pnau20-${rok}`, `${rok}-03-01`, (c, r) => {
+      const gosp = rok === 2027 ? ["GHA"] : [];
+      const ucz = [...gosp, ...wgSily(c, "CAF", 12 - gosp.length, r, gosp, 150, "U20")];
+      return { ucz, d: T({ id: `pnau20-${rok}`, nazwa: `Puchar Narodów Afryki U-20 ${rok}${rok === 2027 ? " (Ghana)" : ""}`, skrot: "PNA U-20", kat: "U20", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-04-26`, 20, "U20"), grup: 3, trzecie: 2, ko: KO12, mecz3: 18, gosp, I: [0, 0], orient: rok !== 2027,
+        zasady: ["12 drużyn (eliminacje strefowe w tle), 3 grupy po 4; dwie pierwsze + 2 najlepsze trzecie → ćwierćfinały.", "Półfinaliści awansują na MŚ U-20.", rok === 2027 ? "Gospodarz: Ghana (decyzja CAF z 28.04.2026) — drugi turniej w Ghanie, w 70. rocznicę niepodległości; termin orientacyjny." : "Termin i gospodarz orientacyjne.", "Historia: eliminacje od 1979, turniej finałowy od 1991; rekordzista Nigeria (7 tytułów), obrońca — RPA (1. tytuł)."], zrodla: zrodla("pnaU20") }) };
+    }));
+    add(turniejDyn(`pnau17-${rok}`, `${rok}-02-20`, (c, r) => {
+      const ucz = wgSily(c, "CAF", 16, r, [], 150, "U17");
+      return { ucz, d: T({ id: `pnau17-${rok}`, nazwa: `Puchar Narodów Afryki U-17 ${rok}`, skrot: "PNA U-17", kat: "U17", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-04-05`, 21, "U17"), grup: 4, ko: KO16, I: [0, 0], orient: true,
+        zasady: ["16 drużyn (eliminacje strefowe w tle), 4 grupy po 4 → ćwierćfinały, półfinały, finał; turniej coroczny (MŚ U-17 co roku).", "Ćwierćfinaliści i najlepsi z pozostałych awansują na MŚ U-17 (podział miejsc CAF w grze orientacyjny).", "Historia: od 1995; po 2 tytuły: Kamerun, Gambia, Ghana, Mali, Nigeria, Senegal (obrońca)."], zrodla: zrodla("pnaU17") }) };
+    }));
+    add(turniejDyn(`cosafa${rok}`, `${rok}-05-01`, (c, r) => {
+      const ucz = zListy(c, REG.COSAFA, 12, r, [], 150);
+      return { ucz, d: T({ id: `cosafa${rok}`, nazwa: `Puchar COSAFA ${rok}`, skrot: "COSAFA", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-06-20`, 16), grup: 3, wych: 1, trzecie: 1, ko: KO8, I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Coroczny turniej Rady Federacji Afryki Południowej (COSAFA) — od 1997 (poprzednik od 1983); poza kalendarzem FIFA, często z rezerwowymi składami.", "W grze: 12 drużyn, 3 grupy po 4; zwycięzcy grup + najlepsza druga drużyna → półfinały, finał.", "Historia: rekordzista Zambia (7 tytułów), Zimbabwe 6; obrońca — Angola (5. tytuł)."], zrodla: zrodla("cosafa") }) };
+    }));
+    if (rok % 2 === 1) add(turniejDyn(`cecafa${rok}`, `${rok}-10-15`, (c, r) => {
+      const ucz = zListy(c, REG.CECAFA, 11, r, [], 150);
+      return { ucz, d: T({ id: `cecafa${rok}`, nazwa: `Puchar CECAFA ${rok}`, skrot: "CECAFA", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-11-25`, 16), grup: 3, wych: 1, trzecie: 1, ko: KO8, mecz3: 13, I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Najstarszy turniej piłkarski Afryki: Gossage Cup (1926–1966), East and Central African Senior Challenge Cup (1967–1971), od 1973 — Puchar CECAFA.", "W grze: 11 członków FIFA (Zanzibar nie jest członkiem FIFA — pominięty), 3 grupy; zwycięzcy + najlepsza druga → półfinały, mecz o 3. miejsce, finał; termin orientacyjny.", "Historia: Uganda — 40 tytułów (z Gossage Cup) i obrońca."], zrodla: zrodla("cecafa") }) };
+    }));
+    if (rok % 2 === 1 && rok >= 2029) add(turniejDyn(`wafu${rok}`, `${rok}-05-15`, (c, r) => {
+      const ucz = [...REG.WAFU_A, ...REG.WAFU_B].filter((k) => PO_KODZIE[k]);
+      return { ucz, d: T({ id: `wafu${rok}`, nazwa: `Puchar Narodów WAFU ${rok}`, skrot: "WAFU", konf: "CAF", rok, start: wolnyTermin(c, ucz, poCzerwcowymOknie(rok), 18), grup: 4, ko: KO16, mecz3: 20, I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Turniej Zachodnioafrykańskiej Unii Piłkarskiej (strefy A i B, 16 drużyn), trofeum ufundowane w 1974; obecna formuła od 2002.", "W grze: 4 grupy po 4 → ćwierćfinały; termin orientacyjny (turniej nieregularny).", "Historia: rekordzista Ghana (2 tytuły), obrońca Senegal."], zrodla: zrodla("wafu") }) };
+    }));
+    // —— AFC ——
+    if (rok % 4 === 0) add(turniejDyn(`pau23-${rok}`, `${rok}-02-01`, (c, r) => {
+      const ucz = wgSily(c, "AFC", 16, r, [], 150, "U23");
+      return { ucz, d: T({ id: `pau23-${rok}`, nazwa: `Puchar Azji U-23 ${rok}`, skrot: "PA U-23", kat: "U23", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-04-15`, 22, "U23"), grup: 4, ko: KO16, mecz3: 20, I: [0, 0], orient: true,
+        zasady: ["16 drużyn (eliminacje w tle), 4 grupy po 4 → ćwierćfinały, półfinały, mecz o 3. miejsce, finał.", "Od 2028 turniej co cztery lata, tylko jako kwalifikacje olimpijskie: dwie najlepsze drużyny awansują na igrzyska.", "Historia: od 2013 (pierwsza edycja w Omanie); rekordzista i obrońca — Japonia (3 tytuły)."], zrodla: zrodla("paU23", "io2028") }) };
+    }));
+    if (rok % 2 === 1) add(turniejDyn(`pau20-${rok}`, `${rok}-01-05`, (c, r) => {
+      const ucz = wgSily(c, "AFC", 16, r, [], 150, "U20");
+      return { ucz, d: T({ id: `pau20-${rok}`, nazwa: `Puchar Azji U-20 ${rok}`, skrot: "PA U-20", kat: "U20", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-02-12`, 20, "U20"), grup: 4, ko: KO16, I: [0, 0], orient: true,
+        zasady: ["16 drużyn (eliminacje otwarte dla wszystkich członków AFC — w tle), 4 grupy po 4 → ćwierćfinały, półfinały, finał.", "Półfinaliści awansują na MŚ U-20.", "Historia: od 1959 (do 1978 corocznie), od 1980 co dwa lata; rekordzista Korea Płd. (12 tytułów), obrońca Australia (1. tytuł)."], zrodla: zrodla("paU20") }) };
+    }));
+    add(turniejDyn(`pau17-${rok}`, `${rok}-02-20`, (c, r) => {
+      const ucz = wgSily(c, "AFC", 16, r, [], 150, "U17");
+      return { ucz, d: T({ id: `pau17-${rok}`, nazwa: `Puchar Azji U-17 ${rok}`, skrot: "PA U-17", kat: "U17", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-04-03`, 20, "U17"), grup: 4, ko: KO16, I: [0, 0], orient: true,
+        zasady: ["16 drużyn, 4 grupy po 4 → ćwierćfinały, półfinały, finał; od 2026 turniej coroczny (MŚ U-17 co roku).", "Ćwierćfinaliści awansują na MŚ U-17 (podział miejsc AFC w grze orientacyjny).", "Historia: od 1985; rekordzista i obrońca Japonia (5 tytułów)."], zrodla: zrodla("paU17") }) };
+    }));
+    if (rok % 2 === 0) add(turniejDyn(`gulf${rok}`, `${rok}-11-20`, (c, r) => {
+      const ucz = REG.GULF;
+      return { ucz, d: T({ id: `gulf${rok}`, nazwa: `Puchar Zatoki Perskiej ${rok}`, skrot: "Puchar Zatoki", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-12-21`, 15), grup: 2, ko: KO8, gosp: zListy(c, REG.GULF, 1, r, [], 400), I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Turniej Federacji Piłkarskiej Zatoki (8 członków): 2 grupy po 4 → półfinały, finał; zwykle co dwa lata, przełom grudnia i stycznia.", "Historia: pomysł z IO 1968, pierwsza edycja 1970 (zwycięzca Kuwejt); rekordzista Kuwejt (10 tytułów); obrońca — Arabia Saudyjska (4. tytuł na 27. edycji).", "Gospodarz i termin orientacyjne."], zrodla: zrodla("gulf") }) };
+    }));
+    if (rok % 2 === 0) add(turniejDyn(`asean${rok}`, `${rok}-10-15`, (c, r) => {
+      const ucz = zListy(c, REG.AFF, 10, r, [], 120); // 9 najwyżej notowanych + zwycięzca dwumeczu 10.–11. (w tle)
+      return { ucz, d: T({ id: `asean${rok}`, nazwa: `Mistrzostwa ASEAN ${rok}`, skrot: "ASEAN", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-12-08`, 30), grup: 2, ko: [["półfinał", 17], ["finał", 24]], uSiebie: true, koDw: true, dniKol: 3, I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Turniej Federacji Piłkarskiej ASEAN, co dwa lata (od 1996): 9 najwyżej notowanych bezpośrednio, 10. i 11. grają dwumecz o ostatnie miejsce (w grze w tle).", "2 grupy po 5, każdy gra 2 mecze u siebie i 2 na wyjeździe; półfinały i finał dwumeczem (gole na wyjeździe stosowano 2010–2022 — w grze bez nich).", "Poza kalendarzem FIFA (grudzień) — kluby nie muszą zwalniać zawodników.", "Historia: rekordzista Tajlandia (7 tytułów), obrońca Wietnam (4. tytuł); FIFA zapowiedziała nowy format (FIFA ASEAN Cup, dwie dywizje) — szczegóły nieznane, w grze format klasyczny."], zrodla: zrodla("asean") }) };
+    }));
+    if (rok % 2 === 0) add(turniejDyn(`saff${rok}`, `${rok}-05-01`, (c, r) => {
+      const ucz = REG.SAFF;
+      return { ucz, d: T({ id: `saff${rok}`, nazwa: `Mistrzostwa SAFF ${rok}`, skrot: "SAFF", konf: "AFC", rok, start: wolnyTermin(c, ucz, poCzerwcowymOknie(rok), 14), grup: 2, ko: KO8, gosp: zListy(c, REG.SAFF, 1, r, [], 400), I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Mistrzostwa Federacji Piłkarskiej Azji Południowej (Bangladesz, Bhutan, Indie, Malediwy, Nepal, Pakistan, Sri Lanka), mniej więcej co dwa lata; Afganistan grał 2005–2015.", "2 grupy (4 i 3 drużyny) → półfinały, finał; termin i gospodarz orientacyjne.", "Historia: od 1993 (SAARC Gold Cup); rekordzista i obrońca Indie (10 tytułów), Malediwy 2."], zrodla: zrodla("saff") }) };
+    }));
+    if (rok % 2 === 0) add(turniejDyn(`eaff${rok}`, `${rok}-05-20`, (c, r) => {
+      const ucz = [...REG.EAFF_F, ...zListy(c, REG.EAFF_W, 1, r, [], 120)];
+      return { ucz, d: T({ id: `eaff${rok}`, nazwa: `Mistrzostwa Azji Wschodniej EAFF E-1 ${rok}`, skrot: "EAFF E-1", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-07-07`, 8), grup: 1, ko: [], gosp: [r.wybierz(REG.EAFF_F)], dniKol: 3, I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Runda wstępna (Hongkong, Tajwan, Korea Płn., Guam, Makau, Mongolia) — w grze w tle; zwycięzca dołącza do Japonii, Korei Płd. i Chin.", "Turniej finałowy: 4 drużyny „każdy z każdym”, decyduje tabela; poza kalendarzem FIFA (lipiec) — zwykle zawodnicy lig krajowych.", "Historia: od 2003 (wcześniej Dynasty Cup); rekordzista Korea Płd. (5 tytułów), obrońca Japonia (3. tytuł, 2025)."], zrodla: zrodla("eaff") }) };
+    }));
+    // —— CONMEBOL (młodzież) ——
+    if (rok % 2 === 1) add(wpisConmebolMl({ id: `sudu20-${rok}`, nazwa: `Sudamericano Sub-20 ${rok}${rok === 2027 ? " (Kolumbia)" : ""}`, skrot: "Sudamericano U-20", kat: "U20", rok, od: `${rok}-01-17`, data: `${rok - 1}-12-01`, gosp: rok === 2027 ? ["COL"] : [], fin: 6, orient: true,
+      zasady: ["Wszystkie 10 drużyn CONMEBOL w kraju gospodarza: 2 grupy po 5 (każdy z każdym), trzy najlepsze z grup → faza finałowa (6 drużyn, każdy z każdym; punkty z grup nie przechodzą).", "Cztery najlepsze drużyny fazy finałowej awansują na MŚ U-20.", "Historia: od 1954 (Wenezuela); rekordzista i obrońca Brazylia (13 tytułów)."], zrodla: zrodla("sudU20") }));
+    add(wpisConmebolMl({ id: `sudu17-${rok}`, nazwa: `Sudamericano Sub-17 ${rok}`, skrot: "Sudamericano U-17", kat: "U17", rok, od: `${rok}-03-27`, data: `${rok}-02-01`, gosp: [], fin: 6, orient: true,
+      zasady: ["10 drużyn CONMEBOL: 2 grupy po 5 → faza finałowa 6 drużyn (każdy z każdym).", "Najlepsze drużyny fazy finałowej awansują na MŚ U-17 (podział miejsc w grze orientacyjny).", "Historia: od 1985; rekordzista Brazylia (14 tytułów), obrońca Kolumbia (2. tytuł, 2026 w Paragwaju)."], zrodla: zrodla("sudU17") }));
+    if (rok % 4 === 0) add(wpisConmebolMl({ id: `preo${rok}`, nazwa: `Preolímpico CONMEBOL ${rok}`, skrot: "Preolímpico", kat: "U23", rok, od: `${rok}-01-20`, data: `${rok - 1}-12-01`, gosp: [], fin: 4, orient: true,
+      zasady: ["Kwalifikacje olimpijskie CONMEBOL (U-23): 10 drużyn, 2 grupy po 5 → faza finałowa 4 drużyn (każdy z każdym).", "Dwie najlepsze drużyny fazy finałowej jadą na igrzyska.", "Turniej nie odbywał się 2007–2015 (kwalifikacją było Sudamericano Sub-20)."], zrodla: zrodla("preolimpico", "io2028") }));
+    // —— CONCACAF (młodzież) ——
+    if (rok % 2 === 0) add(turniejDyn(`concu20-${rok}`, `${rok}-06-01`, (c, r) => {
+      const ucz = wgSily(c, "CONCACAF", 12, r, [], 150, "U20");
+      return { ucz, d: T({ id: `concu20-${rok}`, nazwa: `Mistrzostwa CONCACAF U-20 ${rok}`, skrot: "CONCACAF U-20", kat: "U20", konf: "CONCACAF", rok, start: wolnyTermin(c, ucz, `${rok}-07-19`, 16, "U20"), grup: 4, ko: [["ćwierćfinał", 11], ["półfinał", 14], ["finał", 18]], dniKol: 3, I: [0, 0], orient: true,
+        zasady: ["Runda kwalifikacyjna (35 federacji) w tle; turniej: 12 drużyn w 4 grupach po 3, dwie pierwsze → ćwierćfinały, półfinały, finał.", "Półfinaliści awansują na MŚ U-20.", "Historia: od 1962; rekordzista i obrońca Meksyk (15 tytułów)."], zrodla: zrodla("concacafU20") }) };
+    }));
+    add(turniejDyn(`concu17-${rok}`, `${rok}-01-10`, (c, r) => {
+      const ucz = wgSily(c, "CONCACAF", 32, r, [], 150, "U17");
+      return { ucz, d: T({ id: `concu17-${rok}`, nazwa: `Eliminacje MŚ U-17 ${rok} (CONCACAF)`, skrot: "CONCACAF U-17", kat: "U17", konf: "CONCACAF", rok, start: wolnyTermin(c, ucz, `${rok}-02-08`, 8, "U17"), grup: 8, ko: [], I: [0, 0], bezUzup: true, orient: true,
+        zasady: ["Od 2025 mistrzostwa U-17 zastąpiono turniejami grupowymi w kilku miejscach: zwycięzcy 8 grup awansują na MŚ U-17 (48 drużyn).", "W grze: 32 drużyny w 8 grupach po 4, jednocześnie; bez meczu o mistrzostwo.", "Historia: mistrzostwa od 1983; rekordzista Meksyk (9 tytułów)."], zrodla: zrodla("concacafU17") }) };
+    }));
+    // —— FIFA: Puchar Arabski, FIFA Series ——
+    if (rok % 4 === 1) add(turniejDyn(`arab${rok}`, `${rok}-10-01`, (c, r) => {
+      const top = [...REG.UAFA].sort((a, b) => pkt(c, b) - pkt(c, a)); const bezp = ["QAT", ...top.filter((k) => k !== "QAT").slice(0, 8)];
+      const resz = top.filter((k) => !bezp.includes(k)); const elim: string[] = []; // kwalifikacje jednomeczowe w Katarze (w tle): pary 10.–23. wg rankingu
+      for (let i = 0; i < Math.floor(resz.length / 2) && elim.length < 7; i++) { const a = resz[i], b = resz[resz.length - 1 - i]; elim.push(r.f() < 1 / (1 + 10 ** ((pkt(c, b) - pkt(c, a)) / 400)) ? a : b); }
+      const ucz = [...bezp, ...elim];
+      return { ucz, d: T({ id: `arab${rok}`, nazwa: `Puchar Arabski FIFA ${rok} (Katar)`, skrot: "Puchar Arabski", konf: "FIFA", rok, start: wolnyTermin(c, ucz, `${rok}-12-01`, 18), grup: 4, ko: KO16, mecz3: 20, gosp: ["QAT"], I: I5, bezUzup: true, zwol: "brak", orient: true,
+        zasady: ["Turniej FIFA (od 2021, wcześniej UAFA) dla członków Związku Arabskich Federacji z Azji i Afryki; Katar gospodarzem w 2025, 2029 i 2033.", "16 drużyn: gospodarz i najwyżej notowani bezpośrednio, pozostali w jednomeczowych kwalifikacjach w Katarze (w grze w tle); 4 grupy po 4 → ćwierćfinały.", "Turniej zaproszeniowy poza kalendarzem FIFA — kluby nie muszą zwalniać zawodników.", "Historia: od 1963 (Liban); rekordzista Irak (4 tytuły), obrońca Maroko (2. tytuł, 2025)."], zrodla: zrodla("arabCup") }) };
+    }));
+    if (rok % 2 === 0) add({ id: `fseries${rok}`, data: `${rok}-02-25`, utworz: (c) => utworzFifaSeries(c, rok), dalej: (_c, e) => koniec(e) });
+  }
+}
+
 export function katalog(rokOd: number, rokDo: number): Wpis[] {
   const W: Wpis[] = [];
   const add = (w: Wpis) => { const r = Number(w.data.slice(0, 4)); if (r >= rokOd - 1 && r <= rokDo) W.push(w); };
@@ -543,11 +750,11 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
     "2027-03-01", (c, r) => ["BRA", ...wgSily(c, "UEFA", 11, r, [], 80, "K"), ...wgSily(c, "AFC", 6, r, [], 80, "K"), ...wgSily(c, "CONCACAF", 4, r, [], 80, "K"), ...wgSily(c, "CONMEBOL", 4, r, ["BRA"], 80, "K"), ...wgSily(c, "CAF", 4, r, [], 80, "K"), ...wgSily(c, "OFC", 1, r, [], 80, "K")].slice(0, 32)));
   add(turniejWpis(T({ id: "msu20-2027", nazwa: "MŚ U-20 2027 (Azerbejdżan i Uzbekistan)", skrot: "MŚ U-20", kat: "U20", konf: "FIFA", rok: 2027, start: "2027-09-17", grup: 6, trzecie: 4, ko: [["1/8 finału", 10], ["ćwierćfinał", 14], ["półfinał", 18], ["finał", 22]], mecz3: 21, gosp: ["AZE", "UZB"], konfLimit: true, lustro: "msu20-2027", I: [0, 0],
     zasady: ["24 drużyny, 6 grup po 4; dwie pierwsze + 4 najlepsze trzecie → 1/8 finału.", "Kwalifikacje konfederacji (mistrzostwa U-19/U-20) w tle — podział miejsc orientacyjny."], zrodla: zrodla("msU20") }),
-    "2027-06-01", (c, r) => ["AZE", "UZB", ...wgSily(c, "UEFA", 4, r, ["AZE"], 150, "U20"), ...wgSily(c, "CONMEBOL", 4, r, [], 150, "U20"), ...wgSily(c, "CAF", 4, r, [], 150, "U20"), ...wgSily(c, "AFC", 3, r, ["UZB"], 150, "U20"), ...wgSily(c, "CONCACAF", 4, r, [], 150, "U20"), ...wgSily(c, "OFC", 1, r, [], 150, "U20")].slice(0, 24)));
+    "2027-06-01", (c, r) => ["AZE", "UZB", ...wgSily(c, "UEFA", 4, r, ["AZE"], 150, "U20"), ...zTurnieju(c, "sudu20-2027", 4, r, "CONMEBOL", "U20"), ...zTurnieju(c, "pnau20-2027", 4, r, "CAF", "U20"), ...zTurnieju(c, "pau20-2027", 3, r, "AFC", "U20", ["UZB"]), ...wgSily(c, "CONCACAF", 4, r, [], 150, "U20"), ...wgSily(c, "OFC", 1, r, [], 150, "U20")].slice(0, 24)));
   for (let rok = 2027; rok <= Math.max(2029, rokDo); rok++) {
     if (rok <= 2029) add(turniejWpis(T({ id: `msu17-${rok}`, nazwa: `MŚ U-17 ${rok} (Katar)`, skrot: "MŚ U-17", kat: "U17", konf: "FIFA", rok, start: `${rok}-11-19`, grup: 12, trzecie: 8, ko: KO48.map(([n, o]) => [n, o - 4] as [string, number]), mecz3: undefined, gosp: ["QAT"], konfLimit: true, lustro: `msu17-${rok}`, I: [0, 0], orient: true,
       zasady: ["48 drużyn, 12 grup po 4; dwie pierwsze + 8 najlepszych trzecich → 1/16 finału (turniej coroczny w Katarze 2025–2029).", "Termin orientacyjny (jak edycja 2026: 19.11–13.12); kwalifikacje w tle."], zrodla: zrodla("msU17") }),
-      `${rok}-09-01`, (c, r) => ["QAT", ...wgSily(c, "UEFA", 11, r, [], 150, "U17"), ...wgSily(c, "AFC", 8, r, ["QAT"], 150, "U17"), ...wgSily(c, "CAF", 10, r, [], 150, "U17"), ...wgSily(c, "CONCACAF", 8, r, [], 150, "U17"), ...wgSily(c, "CONMEBOL", 7, r, [], 150, "U17"), ...wgSily(c, "OFC", 3, r, [], 150, "U17")].slice(0, 48)));
+      `${rok}-09-01`, (c, r) => ["QAT", ...zTurnieju(c, `meu17-${rok}`, 11, r, "UEFA", "U17"), ...zTurnieju(c, `pau17-${rok}`, 8, r, "AFC", "U17", ["QAT"]), ...zTurnieju(c, `pnau17-${rok}`, 10, r, "CAF", "U17"), ...zTurnieju(c, `concu17-${rok}`, 8, r, "CONCACAF", "U17"), ...zTurnieju(c, `sudu17-${rok}`, 7, r, "CONMEBOL", "U17"), ...wgSily(c, "OFC", 3, r, [], 150, "U17")].filter((x, i, t) => t.indexOf(x) === i).slice(0, 48)));
   }
   // —— 2028 ——
   add(turniejWpis(T({ id: "euro2028", nazwa: "EURO 2028 (Anglia, Irlandia, Szkocja, Walia)", skrot: "EURO 2028", rok: 2028, start: "2028-06-09", grup: 6, trzecie: 4, ko: KO24, gosp: ["ENG", "IRL", "SCO", "WAL"], lustro: "euro2028", rozdziel: UEFA_ZAKAZ,
@@ -563,9 +770,9 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
   add(turniejWpis(T({ id: "ofc2028", nazwa: "Puchar Narodów OFC 2028", skrot: "Puchar OFC", konf: "OFC", rok: 2028, start: "2028-06-15", grup: 2, ko: KO8, orient: true, zasady: ["8 drużyn, 2 grupy po 4, półfinały i finał (format edycji 2024).", "Termin wg kalendarza FIFA (czerwiec–lipiec 2028), gospodarz nieustalony."], zrodla: zrodla("ofc", "kalendarz") }),
     "2028-03-01", (c, r) => wgSily(c, "OFC", 8, r, [], 40)));
   add(turniejWpis(T({ id: "io2028", nazwa: "Igrzyska olimpijskie 2028 — turniej mężczyzn (Los Angeles)", skrot: "IO 2028", kat: "U23", konf: "FIFA", rok: 2028, start: "2028-07-10", grup: 3, trzecie: 2, ko: KO12, mecz3: 18, gosp: ["USA"], konfLimit: true, I: [0, 0],
-    zasady: ["12 drużyn (U-23 + do trzech starszych): USA, AFC 2, CAF 2, CONCACAF 1 (Meksyk), CONMEBOL 2, OFC 1, UEFA 3 (z ME U-21 2027).", "3 grupy po 4; dwie pierwsze + 2 najlepsze trzecie → ćwierćfinały; mecz o brązowy medal.", "Nie wpływa na ranking FIFA."], zrodla: zrodla("io2028") }),
-    "2028-05-01", (c, r) => ["USA", "MEX", ...[c.sw.edycje["meu21-2027"]?.mistrz, c.sw.edycje["meu21-2027"]?.finalista, ...(c.sw.edycje["meu21-2027"]?.mecze.filter((m) => m.f === "półfinał").flatMap((m) => [m.a, m.b]) ?? [])].filter((x): x is string => !!x).filter((x, i, t) => t.indexOf(x) === i && !["ENG", "SCO", "WAL", "NIR"].includes(x)).slice(0, 3),
-      ...wgSily(c, "AFC", 2, r, [], 150, "U23"), ...wgSily(c, "CAF", 2, r, [], 150, "U23"), ...wgSily(c, "CONMEBOL", 2, r, [], 150, "U23"), ...wgSily(c, "OFC", 1, r, [], 150, "U23"), ...wgSily(c, "UEFA", 3, r, ["ENG", "SCO", "WAL", "NIR"], 150, "U23")].filter((x, i, t) => t.indexOf(x) === i).slice(0, 12)));
+    zasady: ["12 drużyn (U-23 + do trzech starszych): USA, AFC 2 (Puchar Azji U-23 2028), CAF 2 (PNA U-23 2027), CONCACAF 1 (Meksyk), CONMEBOL 2 (Preolímpico 2028), OFC 1, UEFA 3 (z ME U-21 2027).", "3 grupy po 4; dwie pierwsze + 2 najlepsze trzecie → ćwierćfinały; mecz o brązowy medal.", "Nie wpływa na ranking FIFA."], zrodla: zrodla("io2028") }),
+    "2028-05-20", (c, r) => ["USA", "MEX", ...[c.sw.edycje["meu21-2027"]?.mistrz, c.sw.edycje["meu21-2027"]?.finalista, ...(c.sw.edycje["meu21-2027"]?.mecze.filter((m) => m.f === "półfinał").flatMap((m) => [m.a, m.b]) ?? [])].filter((x): x is string => !!x).filter((x, i, t) => t.indexOf(x) === i && !["ENG", "SCO", "WAL", "NIR"].includes(x)).slice(0, 3),
+      ...zTurnieju(c, "pau23-2028", 2, r, "AFC", "U23"), ...zTurnieju(c, "pnau23-2027", 2, r, "CAF", "U23"), ...zTurnieju(c, "preo2028", 2, r, "CONMEBOL", "U23"), ...wgSily(c, "OFC", 1, r, [], 150, "U23"), ...wgSily(c, "UEFA", 3, r, ["ENG", "SCO", "WAL", "NIR"], 150, "U23")].filter((x, i, t) => t.indexOf(x) === i).slice(0, 12)));
   // —— MŚ 2030 ——
   add({ id: "elms2030-concacaf", data: "2027-08-01", utworz: (c) => utworzConcacaf2030(c, 2030), dalej: dalejConcacaf });
   add({ id: "elms2030-conmebol", data: "2027-08-01", utworz: (c) => utworzConmebol(c, 2030, ["ARG", "PAR", "URU"]), dalej: (_c, e) => dalejConmebol(e) });
@@ -587,7 +794,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
     if (rok >= 2028) { add(turniejWpis(T({ id: `meu19-${rok}`, nazwa: `ME U-19 ${rok}`, skrot: "ME U-19", kat: "U19", rok, start: `${rok}-06-18`, grup: 2, ko: KO8, lustro: `meu19-${rok}`, I: [0, 0], orient: true, zasady: ["8 drużyn, 2 grupy po 4, półfinały i finał."], zrodla: zrodla("meU19") }), `${rok}-04-05`, (c, r) => wgSily(c, "UEFA", 8, r, [], 150, "U19")));
       add(turniejWpis(T({ id: `meu17-${rok}`, nazwa: `ME U-17 ${rok}`, skrot: "ME U-17", kat: "U17", rok, start: `${rok}-05-24`, grup: 2, ko: KO8, lustro: `meu17-${rok}`, I: [0, 0], orient: true, zasady: ["8 drużyn, 2 grupy po 4, półfinały i finał."], zrodla: zrodla("meU17") }), `${rok}-04-01`, (c, r) => wgSily(c, "UEFA", 8, r, [], 150, "U17"))); }
     if (rok >= 2029 && rok % 2 === 1) add(turniejWpis(T({ id: `msu20-${rok}`, nazwa: `MŚ U-20 ${rok}`, skrot: "MŚ U-20", kat: "U20", konf: "FIFA", rok, start: `${rok}-09-17`, grup: 6, trzecie: 4, ko: [["1/8 finału", 10], ["ćwierćfinał", 14], ["półfinał", 18], ["finał", 22]], konfLimit: true, lustro: `msu20-${rok}`, I: [0, 0], orient: true, zasady: ["24 drużyny, format 2027; gospodarz nieustalony."], zrodla: zrodla("msU20") }),
-      `${rok}-06-01`, (c, r) => [...wgSily(c, "UEFA", 6, r, [], 150, "U20"), ...wgSily(c, "CONMEBOL", 4, r, [], 150, "U20"), ...wgSily(c, "CAF", 4, r, [], 150, "U20"), ...wgSily(c, "AFC", 4, r, [], 150, "U20"), ...wgSily(c, "CONCACAF", 4, r, [], 150, "U20"), ...wgSily(c, "OFC", 2, r, [], 150, "U20")]));
+      `${rok}-06-01`, (c, r) => [...zTurnieju(c, `meu19-${rok - 1}`, 6, r, "UEFA", "U20"), ...zTurnieju(c, `sudu20-${rok}`, 4, r, "CONMEBOL", "U20"), ...zTurnieju(c, `pnau20-${rok}`, 4, r, "CAF", "U20"), ...zTurnieju(c, `pau20-${rok}`, 4, r, "AFC", "U20"), ...zTurnieju(c, `concu20-${rok - 1}`, 4, r, "CONCACAF", "U20"), ...wgSily(c, "OFC", 2, r, [], 150, "U20")].filter((x, i, t) => t.indexOf(x) === i)));
     if (rok >= 2030 && rok % 2 === 0) add({ id: `ln${rok + 1}`, data: `${rok}-07-03`, utworz: (c) => utworzLN(c, rok + 1), dalej: dalejLN });
     if (rok >= 2031 && rok % 2 === 1) add({ id: `gc${rok}`, data: `${rok}-04-05`, utworz: (c) => utworzGoldCup(c, rok, `${rok}-06-16`), dalej: dalejGoldCup });
     if (rok >= 2030 && rok % 2 === 0) add(turniejWpis(T({ id: `pna${rok}`, nazwa: `Puchar Narodów Afryki ${rok}`, skrot: "PNA", konf: "CAF", rok, start: `${rok}-01-10`, grup: 6, trzecie: 4, ko: [["1/8 finału", 13], ["ćwierćfinał", 18], ["półfinał", 22], ["finał", 28]], mecz3: 27, orient: true, zasady: ["CAF (29.10.2026): turniej co dwa lata; termin i gospodarz orientacyjne.", "24 drużyny, eliminacje w tle."], zrodla: zrodla("pna") }), `${rok - 1}-11-01`, (c, r) => wgSily(c, "CAF", 24, r, [], 90)));
@@ -613,6 +820,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
         `${ms}-04-01`, (c) => [...gosp, ...["uefa", "conmebol", "concacaf", "caf", "afc", "ofc"].flatMap((k) => c.sw.edycje[`elms${ms}-${k}`]?.awans ?? []), ...(c.sw.edycje[`ic${ms}`]?.awans ?? [])].concat(krajeKonf("UEFA", (k) => pkt(c, k))).filter((x, i, t) => t.indexOf(x) === i).slice(0, 48)));
     }
   }
+  katalogRegionalny(add, rokDo);
   return W.filter((w) => !w.id.endsWith("x"));
 }
 
