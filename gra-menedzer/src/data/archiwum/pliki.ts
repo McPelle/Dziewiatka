@@ -1,4 +1,20 @@
 // WYGENEROWANE przez scripts/archiwum/pobierz.py — rejestr plików archiwum (kolejność: województwa, centralne).
+import { A_CENTRALNE } from "./centralne";
 import { A_DOLNOSLASKIE } from "./dolnoslaskie";
-export const PLIKI_ARCHIWUM = [A_DOLNOSLASKIE];
-export const LATA_ARCHIWUM: number[] = [2022, 2023, 2024, 2025];
+import { A_KUJAWSKO_POMORSKIE } from "./kujawsko-pomorskie";
+import { A_LUBELSKIE } from "./lubelskie";
+import { A_LUBUSKIE } from "./lubuskie";
+import { A_MAZOWIECKIE } from "./mazowieckie";
+import { A_MALOPOLSKIE } from "./malopolskie";
+import { A_OPOLSKIE } from "./opolskie";
+import { A_PODKARPACKIE } from "./podkarpackie";
+import { A_PODLASKIE } from "./podlaskie";
+import { A_POMORSKIE } from "./pomorskie";
+import { A_WARMINSKO_MAZURSKIE } from "./warminsko-mazurskie";
+import { A_WIELKOPOLSKIE } from "./wielkopolskie";
+import { A_ZACHODNIOPOMORSKIE } from "./zachodniopomorskie";
+import { A_LODZKIE } from "./lodzkie";
+import { A_SLASKIE } from "./slaskie";
+import { A_SWIETOKRZYSKIE } from "./swietokrzyskie";
+export const PLIKI_ARCHIWUM = [A_CENTRALNE, A_DOLNOSLASKIE, A_KUJAWSKO_POMORSKIE, A_LUBELSKIE, A_LUBUSKIE, A_MAZOWIECKIE, A_MALOPOLSKIE, A_OPOLSKIE, A_PODKARPACKIE, A_PODLASKIE, A_POMORSKIE, A_WARMINSKO_MAZURSKIE, A_WIELKOPOLSKIE, A_ZACHODNIOPOMORSKIE, A_LODZKIE, A_SLASKIE, A_SWIETOKRZYSKIE];
+export const LATA_ARCHIWUM: number[] = [2021, 2022, 2023, 2024, 2025];
