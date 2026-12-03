@@ -1,6 +1,7 @@
 // Test dymny województw z generatora: dla każdej ścieżki — nowa kariera w najniższej lidze, 1 sezon (opcjonalnie więcej),
 // kontrola: kluby z własnego województwa w ligach regionalnych, ZPN rozpoznany, współrzędne miejscowości, herby, nazwy oficjalne.
 //   npx tsx scripts/wojewodztwa/test-wojewodztwa.ts [prefiks województwa] [liczba sezonów]
+import "../../src/data/sciezki"; // najpierw ścieżki: przerywa cykl importów swiat → … → regiony → sciezki → swiat (TDZ)
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI_GEN } from "../../src/data/sciezkiGen";
 import { WOJ_GEN } from "../../src/data/wojewodztwaGen";

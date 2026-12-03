@@ -2,6 +2,7 @@
 // (IV liga, V liga, okręgowa, A, B, C) jeden klub z ścieżki województwa — pełny sezon i przejście do nowego sezonu.
 // Kontrola: brak wyjątków, liczności lig na starcie = dane, kluby lig regionalnych z własnego województwa po awansach/spadkach.
 //   npx tsx scripts/wojewodztwa/test-kariery.ts [Prefiks województwa] [sezony=1]
+import "../../src/data/sciezki"; // najpierw ścieżki: przerywa cykl importów swiat → … → regiony → sciezki → swiat (TDZ)
 import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
 import { SCIEZKI_GEN } from "../../src/data/sciezkiGen";
 import { WOJ_GEN } from "../../src/data/wojewodztwaGen";
