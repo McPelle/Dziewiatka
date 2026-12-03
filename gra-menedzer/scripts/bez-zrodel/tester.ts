@@ -72,7 +72,7 @@ const ZMIENNA_DANYCH = /(^|_)(ZRODL\w*|ZR|URL\w*|LINK\w*|WIKI\w*)(_|$)|^(ZRODL|Z
 const POLA_UI = new Set(["zrodlo", "zrodla", "zrodloUrl", "zrodlaUrl", "url", "urle", "linki", "link", "faktyZrodla", "infobox", "wiki", "zrodloOpisu", "przypis"]);
 const IDENT_UI = new Set(["ZRODLO_ARCHIWUM", "zrodlaArchiwum", "openURL"]);
 
-interface Trafienie { plik: string; linia: number; rodzaj: string; tekst: string; pelny?: string }
+export interface Trafienie { plik: string; linia: number; rodzaj: string; tekst: string; pelny?: string }
 
 function nazwaWlasciwosci(n: ts.Node | undefined): string | undefined {
   if (!n) return undefined;
@@ -189,20 +189,25 @@ export const A = () => <>
   <Text>{\`Gość się dostosowuje (§ 13 ust. 1)\`}</Text>
   <Text>wzór _pol26h potwierdzone</Text>
 </>;`;
-{
-  const t = skanuj(path.join(GRA, "src/ui/__samotest__.tsx"), false, SAMOTEST);
-  if (t.length < 8) { console.error(`SAMOTEST NIEUDANY: wykryto ${t.length}/8 przypadków`); for (const x of t) console.error("  ", x.rodzaj, x.tekst); process.exit(2); }
-  console.log(`samotest: wykryto ${t.length} zakazanych miejsc w próbce (wymagane ≥ 8) — skaner działa.`);
+export const SAMOTEST_MIN = 8;
+
+/** API dla strażnika (scripts/straznik/sprawdz.ts, reguła „bez-zrodel”): samotest skanera + trafienia w całej grze. */
+export function sprawdzBezZrodel(wszystko = false): { samotest: number; trafienia: Trafienie[] } {
+  const samotest = skanuj(path.join(GRA, "src/ui/__samotest__.tsx"), false, SAMOTEST).length;
+  return { samotest, trafienia: pliki().flatMap((p) => skanuj(p, wszystko)) };
 }
 
-const wszystko = process.argv.includes("--wszystko");
-const traf = pliki().flatMap((p) => skanuj(p, wszystko));
-const wgPliku = new Map<string, Trafienie[]>();
-for (const t of traf) { const l = wgPliku.get(t.plik) ?? []; l.push(t); wgPliku.set(t.plik, l); }
-for (const [p, l] of [...wgPliku].sort((a, b) => b[1].length - a[1].length)) {
-  console.log(`\n${p} — ${l.length}`);
-  for (const t of l.slice(0, process.argv.includes("--pelny") ? 9999 : 30)) console.log(`  ${t.linia}: [${t.rodzaj}] ${t.tekst}`);
+if (/bez-zrodel[\\/]tester\.ts$/.test(process.argv[1] ?? "")) {
+  const { samotest, trafienia: traf } = sprawdzBezZrodel(process.argv.includes("--wszystko"));
+  if (samotest < SAMOTEST_MIN) { console.error(`SAMOTEST NIEUDANY: wykryto ${samotest}/${SAMOTEST_MIN} przypadków`); process.exit(2); }
+  console.log(`samotest: wykryto ${samotest} zakazanych miejsc w próbce (wymagane ≥ ${SAMOTEST_MIN}) — skaner działa.`);
+  const wgPliku = new Map<string, Trafienie[]>();
+  for (const t of traf) { const l = wgPliku.get(t.plik) ?? []; l.push(t); wgPliku.set(t.plik, l); }
+  for (const [p, l] of [...wgPliku].sort((a, b) => b[1].length - a[1].length)) {
+    console.log(`\n${p} — ${l.length}`);
+    for (const t of l.slice(0, process.argv.includes("--pelny") ? 9999 : 30)) console.log(`  ${t.linia}: [${t.rodzaj}] ${t.tekst}`);
+  }
+  const j = arg("--json"); if (j) fs.writeFileSync(j, JSON.stringify(traf, null, 1));
+  console.log(`\nBEZ ŹRÓDEŁ: ${traf.length} trafień w ${wgPliku.size} plikach.`);
+  process.exit(traf.length ? 1 : 0);
 }
-const j = arg("--json"); if (j) fs.writeFileSync(j, JSON.stringify(traf, null, 1));
-console.log(`\nBEZ ŹRÓDEŁ: ${traf.length} trafień w ${wgPliku.size} plikach.`);
-process.exit(traf.length ? 1 : 0);

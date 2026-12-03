@@ -9095,14 +9095,15 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-sportowy-domaradz/stadion-86380.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1999,
    "przydomek": null,
    "wiki": null,
    "herb": "1299",
    "barwyHerbu": [
     "#1090f0",
     "#101010"
-   ]
+   ],
+   "rokZ": "pl.wikipedia, artykuł „Domaradz (województwo podkarpackie)”: https://pl.wikipedia.org/wiki/Domaradz_%28wojew%C3%B3dztwo_podkarpackie%29 („W miejscowości istnieje, założony w 1999 roku, klub piłki nożnej Sokół Domaradz.”)"
   },
   "6001": {
    "id": "6001",
@@ -10543,7 +10544,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8071&id_sezon=109",
    "wymiary": "110 x 65 m",
-   "rok": null,
+   "rok": 1946,
    "przydomek": null,
    "wiki": null,
    "herb": "6075",
@@ -10555,7 +10556,8 @@
     "#1b8a3a",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8071&id_sezon=109 („zielono-biało-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8071&id_sezon=109 („zielono-biało-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "pl.wikipedia, artykuł „Werynia”: https://pl.wikipedia.org/wiki/Werynia („Od roku 1946 we wsi działa klub piłkarski - Werynianka Werynia.”)"
   },
   "964": {
    "id": "964",
@@ -12894,7 +12896,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7114&id_sezon=109",
    "wymiary": "104 x 50 m",
-   "rok": null,
+   "rok": 1969,
    "przydomek": null,
    "wiki": null,
    "herb": "6008",
@@ -12906,7 +12908,8 @@
     "#000000",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7114&id_sezon=109 („czarno-żółte”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7114&id_sezon=109 („czarno-żółte”; odcienie przybliżone wg opisu)",
+   "rokZ": "pl.wikipedia, artykuł „Markowce”: https://pl.wikipedia.org/wiki/Markowce („Markowce mają także swój klub piłkarski o nazwie Orkan Markowce, który historią sięga roku 1969.”)"
   },
   "10018": {
    "id": "10018",
@@ -13761,7 +13764,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": "93 x 62 m",
-   "rok": null,
+   "rok": 2003,
    "przydomek": null,
    "wiki": null,
    "herb": "1084",
@@ -13773,7 +13776,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7252&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7252&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)",
+   "rokZ": "pl.wikipedia, artykuł „Łężyny”: https://pl.wikipedia.org/wiki/%C5%81%C4%99%C5%BCyny („Od 2003 działa klub sportowy KKS Gaudium Łężyny.”)"
   },
   "1347": {
    "id": "1347",
@@ -14073,10 +14077,10 @@
    "lon": 22.6674,
    "stadion": "Boisko piłkarskie",
    "adres": "ARŁAMÓW 1",
-   "pojemnosc": null,
+   "pojemnosc": 380,
    "oswietlenie": null,
    "nawierzchnia": null,
-   "pojemnoscZ": null,
+   "pojemnoscZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/ks-arlamow („Arłamów Arena (380 miejsc)”)",
    "wymiary": null,
    "rok": 2023,
    "przydomek": null,
@@ -15167,7 +15171,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/589/informacje/Stadion_Gminny/",
    "wymiary": "102 x 68",
-   "rok": null,
+   "rok": 1949,
    "przydomek": null,
    "wiki": null,
    "herb": "1197",
@@ -15179,7 +15183,8 @@
     "#ffd700",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=5689&id_sezon=109 („żółto-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=5689&id_sezon=109 („żółto-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "pl.wikipedia, artykuł „Bratkowice (Polska)”: https://pl.wikipedia.org/wiki/Bratkowice_%28Polska%29 („W Bratkowicach działa także Ludowy Klub Sportowy „Bratek” w Bratkowicach – amatorski klub piłkarski założony w 1949 roku, obecnie występujący w rozgrywkach rzeszowskiej klasy B.”)"
   },
   "6137": {
    "id": "6137",
@@ -15893,10 +15898,10 @@
    "lon": 22.2325,
    "stadion": "Stadion KS Włókniarz",
    "adres": "Rakszawa 347",
-   "pojemnosc": null,
+   "pojemnosc": 1000,
    "oswietlenie": null,
    "nawierzchnia": null,
-   "pojemnoscZ": null,
+   "pojemnoscZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/wlokniarz-rakszawa („Stadion KS Włókniarz Rakszawa (1000 miejsc)”)",
    "wymiary": null,
    "rok": 1947,
    "przydomek": null,
@@ -16854,10 +16859,10 @@
    "lon": 21.7755,
    "stadion": "Stadion Miejski",
    "adres": "Wolska 2, Kolbuszowa",
-   "pojemnosc": null,
+   "pojemnosc": 1000,
    "oswietlenie": null,
    "nawierzchnia": null,
-   "pojemnoscZ": null,
+   "pojemnoscZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/kolbuszowianka-kolbuszowa („Stadion Miejski w Kolbuszowej (1000 miejsc)”)",
    "wymiary": null,
    "rok": 1948,
    "przydomek": null,
@@ -17116,14 +17121,15 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7266&id_sezon=109",
    "wymiary": "96 x 46 m",
-   "rok": null,
+   "rok": 1967,
    "przydomek": null,
    "wiki": null,
    "herb": "1150",
    "barwyHerbu": [
     "#f0f0f0",
     "#f01010"
-   ]
+   ],
+   "rokZ": "pl.wikipedia, artykuł „Przyłęk (województwo podkarpackie)”: https://pl.wikipedia.org/wiki/Przy%C5%82%C4%99k_%28wojew%C3%B3dztwo_podkarpackie%29 („Od 1967 roku w Przyłęku działa Ludowy Klub Sportowy \"Marmury\" Przyłęk, którego drużyna piłkarska w sezonie 2025/2026 rozgrywa mecze w rozgrywkach klasy B.”)"
   },
   "6059": {
    "id": "6059",
@@ -17465,7 +17471,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8484&id_sezon=109",
    "wymiary": "98 x 60 m",
-   "rok": null,
+   "rok": 1951,
    "przydomek": null,
    "wiki": null,
    "herb": "1031",
@@ -17477,7 +17483,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8484&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8484&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu)",
+   "rokZ": "pl.wikipedia, artykuł „Wrzawy (województwo podkarpackie)”: https://pl.wikipedia.org/wiki/Wrzawy_%28wojew%C3%B3dztwo_podkarpackie%29 („W 1951 roku powstał klub piłkarski „KS San Wrzawy”, który swoje mecze rozgrywa na miejscowym Stadionie Gminnym.”)"
   },
   "6148": {
    "id": "6148",
@@ -18362,7 +18369,10 @@
    "barwy": 0,
    "pojemnosc": 0,
    "stadion": 0,
-   "stadionAbceo": 9
+   "rokWies": 7,
+   "pojWies": 0,
+   "stadionAbceo": 0,
+   "pojAbceoRez": 3
   },
   "kontrola": {
    "barwy90": 0,

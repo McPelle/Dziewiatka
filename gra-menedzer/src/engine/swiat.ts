@@ -392,7 +392,7 @@ export function straznikKarier(s: StanGry, pelny = true): number {
     if (!z || z.klubId !== k.id) continue;
     if (!z.kariera?.length) { z.kariera = generujKariere(s, z, k.nazwa); n++; continue; }
     // tryb tygodniowy (szybki): tylko brak otwartego etapu w obecnym klubie — pełne reguły sprawdza tryb sezonowy
-    if (!pelny && !z.kariera.some((w) => w.do === null && tenSamKlub(w.klub, k.nazwa))) { z.kariera = naprawKariere(z.kariera, kontekstZawodnika(s, z)); n++; }
+    if (!pelny && !z.kariera.some((w) => w.do === null && (w.klub === k.nazwa || tenSamKlub(w.klub, k.nazwa)))) { z.kariera = naprawKariere(z.kariera, kontekstZawodnika(s, z)); n++; }
   }
   return n + (pelny ? uporzadkujKariery(s) : 0);
 }
