@@ -11,6 +11,9 @@ import { finalZpn, oknaSts, dataSuperpucharu } from "./terminy";
 import { sezonPucharow, zapisKraju } from "./kraj";
 import { generatorWylaczony } from "./silnik";
 import type { MeczPuch, Rozgrywki, RundaPuch } from "./typy";
+import { kopciuszek, niespodzianka, niespodzianki, NAZWA_KLASY, pogromcy, przegranyMeczu, zwyciezcaMeczu } from "./smaczki";
+import { noweRekordy } from "./smaczki";
+import { krolowieStrzelcow, strzelcyMeczu, tekstGola } from "./kadry";
 
 type Kursor = { sezon: number; do: string };
 const kursor = (s: StanGry) => s as unknown as { pucharyKursor?: Kursor };
@@ -23,29 +26,29 @@ function datyZdarzen(sezon: number): string[] {
   return out;
 }
 
-const KLASY_RANGA: Record<string, number> = { E: 1, "1L": 2, "2L": 3, III: 4, IV: 5, V: 6, OKR: 6, A: 7, B: 8, C: 9, NZ: 10 };
-/** Największa niespodzianka rundy (zwycięzca niżej o ≥ 2 klasy). */
-function niespodzianka(r: RundaPuch): MeczPuch | undefined {
-  let best: MeczPuch | undefined; let roz = 1;
-  for (const m of r.mecze) {
-    if (m.walkower) continue;
-    const [w, p] = m.zwyciezca === m.dom.klucz ? [m.dom, m.gosc] : [m.gosc, m.dom];
-    const d = (KLASY_RANGA[w.klasa] ?? w.poziom) - (KLASY_RANGA[p.klasa] ?? p.poziom);
-    if (d > roz) { roz = d; best = m; }
-  }
-  return best;
-}
 const wynik = (m: MeczPuch) => m.wynikTekst ?? `${m.dom.nazwa} ${tekstWyniku(m)} ${m.gosc.nazwa}`;
 const zw = (m: MeczPuch) => (m.zwyciezca === m.dom.klucz ? m.dom : m.gosc);
 
-function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch): string[] {
+function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch, i: number): string[] {
   if (roz.kod === "STS") {
     const fin = r.nazwa === "Finał";
     if (fin && r.mecze[0]) { const m = r.mecze[0];
-      return [`🏆 Finał STS Pucharu Polski (PGE Narodowy, ${m.widzowie ? `${m.widzowie.toLocaleString("pl-PL")} widzów` : "komplet"}): ${wynik(m)}. ${zw(m).nazwa} zdobywa Puchar Polski — 5 mln zł premii PZPN i miejsce w eliminacjach Ligi Europy UEFA.`]; }
+      const gole = m.zKariery ? [] : strzelcyMeczu(s, m); const krol = krolowieStrzelcow(s, roz.rundy.flatMap((x) => x.mecze), 1)[0];
+      return [`🏆 Finał STS Pucharu Polski (PGE Narodowy, ${m.widzowie ? `${m.widzowie.toLocaleString("pl-PL")} widzów` : "komplet"}): ${wynik(m)}${gole.length ? ` (${gole.map(tekstGola).join(", ")})` : ""}. ${zw(m).nazwa} zdobywa Puchar Polski — 5 mln zł premii PZPN i miejsce w eliminacjach Ligi Europy UEFA.${krol && krol.gole >= 4 ? ` Król strzelców edycji: ${krol.kto} (${krol.klub}) — ${krol.gole} goli.` : ""}`]; }
     const n = niespodzianka(r); const mojeIdzie = r.mecze.some((m) => m.zKariery);
     const ileTv = r.mecze.filter((m) => m.transmisja === "Kanał Stadion").length; // telewizja (platforma wideo i streamy klubowe — osobno)
-    return [`🏆 STS Puchar Polski — ${r.nazwa}: rozegrano ${r.mecze.length} ${r.mecze.length === 1 ? "mecz" : r.mecze.length < 5 ? "mecze" : "meczów"}${ileTv ? ` (${ileTv} w telewizji)` : ""}.${n ? ` Niespodzianka dnia: ${wynik(n)}.` : ""}${mojeIdzie ? "" : " Drabinka — zakładka Puchary."}`];
+    const out = [`🏆 STS Puchar Polski — ${r.nazwa}: rozegrano ${r.mecze.length} ${r.mecze.length === 1 ? "mecz" : r.mecze.length < 5 ? "mecze" : "meczów"}${ileTv ? ` (${ileTv} w telewizji)` : ""}.${n ? ` Niespodzianka dnia: ${wynik(n)}${(() => { const g = strzelcyMeczu(s, n).filter((x) => (x.strona === "dom") === (n.zwyciezca === n.dom.klucz)); return g.length ? ` — gole ${g.map(tekstGola).join(", ")}` : ""; })()}.` : ""}${mojeIdzie ? "" : " Drabinka — zakładka Puchary."}`];
+    // smaczki rundy: seria niespodzianek, Kopciuszek, pogromcy, rekordy frekwencji, przeniesione mecze, mecze bez świateł
+    const ns = niespodzianki(r); const kop = kopciuszek(roz, i); const pog = pogromcy(roz, i).filter((p) => p.ofiary.some((o) => r.mecze.some((m) => przegranyMeczu(m).klucz === o.klucz && zwyciezcaMeczu(m).klucz === p.d.klucz)));
+    const sm: string[] = [];
+    if (ns.length >= 3) sm.push(`seria niespodzianek — ${ns.length} razy górą drużyna z niższej klasy`);
+    if (kop && r.mecze.length >= 4) sm.push(`Kopciuszek rundy: ${kop.d.nazwa} (${NAZWA_KLASY[kop.d.klasa] ?? kop.d.klasa}) — najniżej notowany w stawce, która została w grze`);
+    if (pog[0]) sm.push(`pogromcy faworytów: ${pog[0].d.nazwa} wyeliminował już ${pog[0].ofiary.map((o) => o.nazwa).join(", ")}`);
+    const rek = noweRekordy(s, r, rokJesieni(s.sezon)); if (rek.length) sm.push(`rekord frekwencji: ${rek.slice(0, 2).join("; ")}`);
+    const prz = r.mecze.filter((m) => m.przeniesiony); if (prz.length) sm.push(`przeniesione na większy stadion (pkt 13.5–13.6 regulaminu): ${prz.slice(0, 3).map((m) => `${m.dom.nazwa} – ${m.gosc.nazwa} → ${m.obiekt?.split(" (")[0]}`).join("; ")}`);
+    const dzienne = r.mecze.filter((m) => !m.swiatla && m.godz && m.godz < "15:00").length; if (dzienne >= 3) sm.push(`${dzienne} meczów w środku dnia — gospodarze bez sztucznego oświetlenia muszą skończyć przed zmrokiem`);
+    if (sm.length) out.push(`✨ STS PP — ${r.nazwa}: ${sm.join(" · ")}.`);
+    return out;
   }
   if (roz.kod === "SP") return r.mecze[0]?.zKariery && r.mecze[0].id.endsWith("przed") && rokJesieni(s.sezon) === 2026 ? [`🏆 STS Superpuchar Polski ${r.nazwa.replace(/\D+/g, "")}: ${wynik(r.mecze[0])} (16.07.2026). Patera Superpucharu na otwarcie sezonu.`] : []; // dalsze — rozgrywa silnik (sezon.ts), bez dubla
   if (roz.kod === "SP-DOL" && r.mecze[0]) return [`🏆 ${r.nazwa}: ${wynik(r.mecze[0])}.`];
@@ -93,7 +96,7 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
   for (const roz of [sp.sts, sp.superpuchar, ...sp.superpucharyRegionalne]) for (const runda of roz.rundy) {
     const dataR = runda.daty?.[runda.daty.length - 1] ?? runda.data; if (!dataR || dataR <= od || dataR > d) continue;
     if (roz.kod === "STS" && runda.mecze.every((m) => m.zKariery) && runda.nazwa !== "Finał") continue; // runda z udziałem gracza — opisuje ją silnik
-    nowe.push(...wiadomosciRundy(s, roz, runda));
+    nowe.push(...wiadomosciRundy(s, roz, runda, roz.rundy.indexOf(runda)));
   }
   // zwycięzca STS PP sezonu
   const fin = sp.sts.rundy.find((x) => x.nazwa === "Finał");
@@ -105,6 +108,6 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
       if (id) p.zdobywcaGlowny = id;
     }
   }
-  for (const t of nowe.slice(0, 4)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
+  for (const t of nowe.slice(0, 6)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
   if (nowe.length) s.wiadomosci = s.wiadomosci.slice(0, 60);
 }

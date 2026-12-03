@@ -32,7 +32,7 @@ export interface Wiersz { d: string; m: number; w: number; r: number; p: number;
 function zlicz(druzyny: string[], mecze: MeczS[]): Record<string, Wiersz> {
   const w: Record<string, Wiersz> = Object.fromEntries(druzyny.map((d) => [d, { d, m: 0, w: 0, r: 0, p: 0, bz: 0, bs: 0, pkt: 0, wyj: 0 }]));
   for (const m of mecze) {
-    if (m.ga == null || m.ko || !w[m.a] || !w[m.b]) continue;
+    if (m.ga == null || m.ko || m.dw || !w[m.a] || !w[m.b]) continue;
     const A = w[m.a], B = w[m.b]; A.m++; B.m++; A.bz += m.ga; A.bs += m.gb!; B.bz += m.gb!; B.bs += m.ga; B.wyj += m.gb!;
     if (m.ga > m.gb!) { A.w++; B.p++; A.pkt += 3; } else if (m.ga < m.gb!) { B.w++; A.p++; B.pkt += 3; } else { A.r++; B.r++; A.pkt++; B.pkt++; }
   }

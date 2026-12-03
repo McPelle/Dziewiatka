@@ -68,7 +68,8 @@ export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edy
     const gospW = d.gosp.filter((k) => ucz.includes(k) && !(pl?.kody.includes(k)));
     const lista = [...gospW, ...reszta];
     const stale: Record<number, string[]> = {}; if (pl) stale[r.int(0, d.grup - 1)] = pl.kody;
-    const pule = Array.from({ length: per }, (_, i) => lista.slice(i * d.grup - (i > 0 && pl ? 0 : 0), (i + 1) * d.grup)).map((k, i) => (pl ? lista.slice(i * (d.grup - 1), (i + 1) * (d.grup - 1)) : k));
+    const otwarte = pl ? d.grup - 1 : d.grup;
+    const pule = Array.from({ length: per }, (_, i) => lista.slice(i * otwarte, (i + 1) * otwarte));
     grupy = losujGrupy(r, pule, d.grup, { konf: d.konfLimit, rozdziel: d.rozdziel, stale, maks: per });
   }
   const nazwy = d.grupyStale ? Object.keys(d.grupyStale) : LITERY;
