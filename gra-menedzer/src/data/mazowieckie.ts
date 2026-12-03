@@ -380,7 +380,7 @@ export const MAZ_B_2: KlubDane[] = [
   k("Krzyniak Krzynowłoga Mała", "Krzynowłoga Mała", "KKM", "Gminne Boisko Sportowe", "Osiedlowa 3, Krzynowłoga Mała", "769"),
 ];
 
-// Klasa B — mazowiecka (Płock) (12) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/
+// Klasa B — mazowiecka (Płock) (13) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/
 export const MAZ_B_3: KlubDane[] = [
   k("Orkan II Sochaczew", "Sochaczew", "OS", "Stadion KP Orkan", "Warszawska 80, Sochaczew", "9836"),
   k("Wisła Nowy Duninów", "Nowy Duninów", "WND", "Stadion LKS Wisła", "Wrocławska 3, Nowy Duninów", "552"),
@@ -394,6 +394,7 @@ export const MAZ_B_3: KlubDane[] = [
   k("Spójnia Mała Wieś", "Mała Wieś", "SMW", "Stadion Gminny im. Rafała Kozickiego", "Piekarnicza 2, Mała Wieś", "732"),
   k("Delta II Słupno", "Słupno", "DS", "Stadion Victoria", "Wykowo 72, Wykowo", "9231"),
   k("ULKS Ciółkowo", "Ciółkowo", "UC", "Boisko piłkarskie", "Ciółkowo 1", "557"),
+  k("Unia Czermno", "Czermno", "UC2", "Boisko LKS Unia", "Czermno 52", "560"),
 ];
 
 // Klasa B — mazowiecka (Radom I) (15) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/

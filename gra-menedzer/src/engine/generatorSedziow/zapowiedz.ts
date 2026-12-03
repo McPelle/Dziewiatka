@@ -1,5 +1,6 @@
 // Teksty: zapowiedź obsady (przed meczem), wstęp do relacji na żywo, karta sędziego.
 import { KS_PZPN } from "../../data/sedziowieKs";
+import { DEBIUT_EKSTRAKLASA } from "../../data/sedziowieDebiuty";
 import { odm } from "../losuj";
 import { Los } from "../generatorSwiata/los";
 import type { StanGry } from "../types";
@@ -16,7 +17,7 @@ const pelne = (o: { imie: string; nazwisko: string }) => `${o.imie} ${o.nazwisko
 /** Krótka „wizytówka” sędziego: skąd, klasa, wiek (generowani) albo ZPN/miasto/FIFA (realni, z list KS PZPN). */
 export function wizytowka(s: StanGry, o: OsobaObsady): string {
   if (o.real) {
-    for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) { const x = r.find((y) => pelne(y) === pelne(o)); if (x) return [x.zpn, x.miasto, x.fifa].filter(Boolean).join(", "); }
+    for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) { const x = r.find((y) => pelne(y) === pelne(o)); if (x) return [x.zpn, x.miasto, x.fifa, stazEkstraklasy(s, o)].filter(Boolean).join(", "); }
     return "szczebel centralny";
   }
   const g = o.gen!; const k = kadraSedziow(s);
@@ -26,6 +27,19 @@ export function wizytowka(s: StanGry, o: OsobaObsady): string {
   const lat = wiekSedziego(g, s.sezon);
   const staz = s.sezon - g.debiut;
   return `${kolegium(k, g)}, sędzia ${DOP_KLASY[g.klasa]}, ${odm(lat, "rok", "lata", "lat")}, ${staz <= 0 ? "pierwszy sezon z gwizdkiem" : `${odm(staz, "sezon", "sezony", "sezonów")} z gwizdkiem`}`;
+}
+
+/** Staż w Ekstraklasie realnego sędziego (z archiwum debiutów) — „w Ekstraklasie od 2014” / „debiutant w Ekstraklasie”. */
+export function stazEkstraklasy(s: StanGry, o: { imie: string; nazwisko: string }): string | undefined {
+  const d = DEBIUT_EKSTRAKLASA[pelne(o)]; if (!d) return undefined;
+  const rok = Number(d.data.slice(0, 4)) - (Number(d.data.slice(5, 7)) < 7 ? 1 : 0); // sezon jesień–wiosna
+  return rok >= s.sezon ? "debiutant w Ekstraklasie" : `w Ekstraklasie od ${d.sezon || rok}`;
+}
+/** Smaczek do wstępu: pierwszy mecz w Ekstraklasie (realni). */
+function zdanieDebiutu(s: StanGry, o: { imie: string; nazwisko: string }): string {
+  const d = DEBIUT_EKSTRAKLASA[pelne(o)]; if (!d?.mecz) return "";
+  const [r, m, dz] = d.data.split("-");
+  return ` Debiut w Ekstraklasie: ${d.mecz}${d.wynik ? ` (${d.wynik})` : ""}, ${Number(dz)}.${m}.${r}.`;
 }
 
 /** Karta sędziego (UI / tester): wizytówka, styl, opis. */
@@ -74,5 +88,6 @@ export function wstepNaZywo(s: StanGry, ob: ObsadaMeczu): string {
     `Gwizdek w rękach: ${pelne(g)} (${wizytowka(s, g)}). W środowisku uchodzi za arbitra, który ${OPINIA[styl] ?? "prowadzi mecze spokojnie"}.`,
     `Sędziuje ${pelne(g)} — ${wizytowka(s, g)}.`,
   ]);
-  return `🧑‍⚖️ ${zdanie}${b.mecze ? ` Prowadził już ${odm(b.mecze, "mecz", "mecze", "meczów")} Waszej drużyny (${b.w}-${b.r}-${b.p}).` : ""}`;
+  const deb = ob.poziom === 1 && g.real && los.int(0, 2) === 0 ? zdanieDebiutu(s, g) : "";
+  return `🧑‍⚖️ ${zdanie}${deb}${b.mecze ? ` Prowadził już ${odm(b.mecze, "mecz", "mecze", "meczów")} Waszej drużyny (${b.w}-${b.r}-${b.p}).` : ""}`;
 }

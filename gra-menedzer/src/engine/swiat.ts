@@ -19,8 +19,10 @@ import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GO
 import ROSTERY_JSON from "../../assets/rostery.json";
 import ROSTERY_POZ_JSON from "../../assets/rostery-poz.json";
 import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
-import KARIERY_REALNE from "../../assets/kariery-realne.json";
-import KADRY_REALNE from "../../assets/kadry-realne.json";
+import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — tylko do migracji starych zapisów (odjęcie jej liczb)
+import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
+import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
+import { naprawKariere } from "./generatorKarier/sciezka";
 
 const ROSTERY = ROSTERY_JSON as unknown as Record<string, [string, string][]>;
 // Realne składy z pozycjami (herb → [imię, nazwisko, kategoria BR/OBR/POM/NAP]); źródło: Wikipedia.
@@ -324,53 +326,61 @@ function podzielLata(lat: number, ile: number): number[] {
 }
 
 /** Generuje wiarygodną historię kariery z meczami i golami (realne staty amatorów nie istnieją). */
-/** Prawdziwa kariera seniorska realnego zawodnika (assets/kariery-realne.json — źródła: pl/en.wikipedia, strony klubów i lig).
- *  Klucz: „Imię Nazwisko|DD.MM.RRRR”. Ostatni wpis = obecny klub (do: null). Brak danych → undefined (gra NIE dopisuje
- *  wtedy wymyślonych klubów — pokazuje tylko obecny). */
+/** Prawdziwa kariera seniorska realnego zawodnika (src/data/karieryRealne.ts — scripts/kariery/pobieranie/buduj.py).
+ *  Klucz: „Imię Nazwisko|DD.MM.RRRR”. Ostatni etap = obecny klub (do: null); sezon startowy gry liczy się na żywo.
+ *  Brak danych → undefined. Kariera przechodzi przez reguły spójności (generatorKarier/sciezka.ts). */
 export function karieraRealna(s: StanGry, imie: string, nazwisko: string, dataUr: string | undefined, aktualnyKlub: string): WpisKariery[] | undefined {
-  const k = (KARIERY_REALNE as unknown as Record<string, { klub: string; od: number; do: number | null; mecze?: number; gole?: number; wyp?: boolean }[]>)[`${imie} ${nazwisko}|${dataUr ?? ""}`];
-  if (!k?.length) return undefined;
-  const w: WpisKariery[] = k.filter((x) => x.od <= s.sezon).map((x) => ({ klub: x.klub, od: x.od, do: x.do, mecze: x.mecze ?? 0, gole: x.gole ?? 0, ...(x.wyp ? { wypozyczenie: true } : {}) }));
-  if (!w.length) return undefined;
-  const ost = w[w.length - 1];
-  // bieżący sezon (od lipca) nalicza gra na żywo — mecze z tego sezonu w źródle zerujemy, żeby nie liczyć ich dwa razy
-  if (ost.do === null && ost.od >= s.sezon) { ost.mecze = 0; ost.gole = 0; }
-  // obecny klub zawsze na końcu (do: null) — sezon bieżący nalicza się w grze na żywo
-  if (ost.klub !== aktualnyKlub || ost.do !== null) w.push({ klub: aktualnyKlub, od: Math.max(ost.do ?? s.sezon, ost.od), do: null, mecze: 0, gole: 0 });
-  return w;
+  return karieraZDanych(s.sezon, imie, nazwisko, dataUr, aktualnyKlub);
 }
 
-/** Prawdziwe występy w reprezentacjach (seniorskiej i młodzieżowych) — z tych samych źródeł co kariera. */
+/** Prawdziwe występy w reprezentacjach (seniorskiej i młodzieżowych; debiut, turnieje) — z tej samej bazy co kariera. */
 export function kadryRealne(z: Zawodnik, imie: string, nazw: string, dataUr: string | undefined): void {
-  const kd = (KADRY_REALNE as unknown as Record<string, { druzyna: string; od?: number | null; do?: number | null; mecze: number; gole?: number }[]>)[`${imie} ${nazw}|${dataUr ?? ""}`];
-  if (!kd?.length) return;
-  z.kadry = kd.map((x) => ({ druzyna: x.druzyna, od: x.od ?? undefined, do: x.do ?? null, mecze: x.mecze, gole: x.gole ?? 0 }));
-  const sen = kd.filter((x) => !/U-?\d|olimp|B$/i.test(x.druzyna));
-  if (sen.length) { const g = sen[sen.length - 1]; z.kadraStat = { kraj: g.druzyna, mecze: sen.reduce((a, x) => a + x.mecze, 0), gole: sen.reduce((a, x) => a + (x.gole ?? 0), 0), ...(g.od ? { debiut: String(Math.min(...sen.map((x) => x.od ?? 9999))) } : {}) }; }
+  const kopia = { ...z, imie, nazwisko: nazw, dataUr } as Zawodnik;
+  if (kadryZDanych(kopia)) { z.kadry = kopia.kadry; if (kopia.kadraStat) z.kadraStat = kopia.kadraStat; }
 }
 
 /** Wersja bazy prawdziwych karier — po aktualizacji danych stare zapisy dostają poprawione historie przy wczytaniu. */
-export const KARIERY_WERSJA = Object.keys(KARIERY_REALNE as object).length * 1000 + Object.keys(KADRY_REALNE as object).length;
+export const KARIERY_WERSJA = WERSJA_KARIER_REALNYCH;
 /** Stare zapisy: prawdziwi zawodnicy (Ekstraklasa → II liga) dostają prawdziwą historię klubów i reprezentacji sprzed startu
- *  kariery gracza (zamiast wygenerowanej); wpisy powstałe już w grze (transfery po starcie) zostają. */
+ *  kariery gracza (zamiast wygenerowanej/błędnej); etapy i mecze kadry rozegrane już w grze zostają (bez podwójnego liczenia). */
 export function odswiezKarieryRealne(s: StanGry): void {
   if (s.karieryWersja === KARIERY_WERSJA) return;
   const start = Math.min(s.sezon, ...(s.historia ?? []).map((h) => h.sezon));
-  const sStart = { ...s, sezon: start } as StanGry;
+  const stareKadry = KADRY_REALNE as unknown as Record<string, { druzyna: string; mecze: number; gole?: number }[]>;
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z.realny || !z.dataUr) continue;
-    const pocz = karieraRealna(sStart, z.imie, z.nazwisko, z.dataUr, "");
-    if (!pocz) continue;
-    if (pocz.length && pocz[pocz.length - 1].klub === "") pocz.pop();
-    const wGrze = (z.kariera ?? []).filter((w) => w.od > start);       // transfery wykonane już w grze
-    if (wGrze.length && pocz.length) { const o = pocz[pocz.length - 1]; if (o.do === null) o.do = wGrze[0].od; }
-    z.kariera = [...pocz, ...wGrze];
-    if (!z.kariera.length) continue;
-    const ost = z.kariera[z.kariera.length - 1]; const akt = z.klubId ? s.kluby[z.klubId]?.nazwa : undefined;
-    if (akt && (ost.klub !== akt || ost.do !== null)) z.kariera.push({ klub: akt, od: s.sezon, do: null, mecze: 0, gole: 0 });
-    if (!z.kadry) kadryRealne(z, z.imie, z.nazwisko, z.dataUr);
+    const pocz = karieraRealna({ sezon: start } as StanGry, z.imie, z.nazwisko, z.dataUr, "");
+    if (pocz) {
+      const wGrze = (z.kariera ?? []).filter((w) => w.od > start);       // transfery wykonane już w grze
+      const spinajacy = (z.kariera ?? []).find((w) => w.od <= start && (w.do === null || w.do > start)); // etap trwający od startu gry
+      const otw = pocz.filter((w) => w.do === null);
+      for (const o of otw) { // dorobek z gry w etapie trwającym od startu (stary zapis liczył go w tym etapie)
+        if (spinajacy && spinajacy.klub === o.klub) {
+          const stary = (dorobekZGry(z, spinajacy));
+          o.mecze += stary.mecze; o.gole += stary.gole; if (stary.sez) o.sez = stary.sez;
+          if (spinajacy.do !== null) o.do = spinajacy.do;
+        } else if (wGrze.length) o.do = wGrze[0].od;
+      }
+      z.kariera = naprawKariere([...pocz, ...wGrze], { sezon: s.sezon, rokUr: Number(z.dataUr.slice(-4)) || undefined, obecnyKlub: z.klubId ? s.kluby[z.klubId]?.nazwa ?? "" : "", macierzysty: z.macierzysty ? s.kluby[z.macierzysty]?.nazwa : undefined });
+    }
+    // reprezentacje: prawdziwe dane + dorobek dopisany w grze (różnica względem dawnej bazy)
+    const wGrzeK = new Map<string, { mecze: number; gole: number; od?: number }>();
+    const dawne = stareKadry[`${z.imie} ${z.nazwisko}|${z.dataUr}`] ?? [];
+    for (const k of z.kadry ?? []) {
+      const d = dawne.find((x) => x.druzyna === k.druzyna);
+      const m = k.mecze - (d?.mecze ?? 0), g = k.gole - (d?.gole ?? 0);
+      if (m > 0) wGrzeK.set(k.druzyna, { mecze: m, gole: Math.max(0, g), od: k.od });
+    }
+    kadryZDanych(z, wGrzeK);
   }
   s.karieryWersja = KARIERY_WERSJA;
+}
+/** Dorobek z gry zapisany w etapie trwającym od startu (stary zapis: liczby ze starej bazy + sezony z gry). */
+function dorobekZGry(z: Zawodnik, w: WpisKariery): { mecze: number; gole: number; sez?: WpisKariery["sez"] } {
+  if (w.sez?.length) return { mecze: w.sez.reduce((a, x) => a + x[1], 0), gole: w.sez.reduce((a, x) => a + x[2], 0), sez: w.sez };
+  const st = (KARIERY_STARE as unknown as Record<string, { klub: string; od: number; mecze?: number; gole?: number }[]>)[`${z.imie} ${z.nazwisko}|${z.dataUr ?? ""}`];
+  const bazowy = st?.find((x) => x.klub === w.klub && x.od === w.od);
+  return { mecze: Math.max(0, w.mecze - (bazowy?.mecze ?? 0)), gole: Math.max(0, w.gole - (bazowy?.gole ?? 0)) };
 }
 
 export function generujKariere(s: StanGry, z: Zawodnik, aktualnyKlub: string): WpisKariery[] {

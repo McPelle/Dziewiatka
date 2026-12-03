@@ -622,6 +622,8 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Krystian", n: "Pierog", k: "okregowa", r: "glowny", o: "Żywiec", sz: "V liga / klasa okręgowa", z: 8},
     {i: "Kacper", n: "Wojtyła", k: "okregowa", r: "glowny", o: "Żywiec", sz: "V liga / klasa okręgowa", z: 8},
     {i: "Mariusz", n: "Woleń", k: "okregowa", r: "glowny", o: "Żywiec", sz: "V liga / klasa okręgowa", z: 8},
+    {i: "Krzysztof", n: "Glin", k: "3liga", r: "glowny", o: "Częstochowa", z: 26},
+    {i: "Łukasz", n: "Jakubski", k: "3liga", r: "glowny", o: "Rybnik", z: 26},
   ],
   "PKR": [
     {i: "Kamil", n: "Godek", k: "4liga", r: "glowny", o: "Rzeszów", z: 10},
@@ -1233,6 +1235,7 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Tomasz", n: "Wolanin", k: "B", r: "glowny", o: "Poznań", z: 16},
     {i: "Przemysław", n: "Woźny", k: "B", r: "glowny", o: "Poznań", z: 16},
     {i: "Mateusz", n: "Zagłoba", k: "B", r: "glowny", o: "Poznań", z: 16},
+    {i: "Maciej", n: "Skrzypczak", k: "3liga", r: "glowny", o: "Poznań", z: 26},
   ],
   "LUBL": [
     {i: "Piotr", n: "Jamrowski", k: "4liga", r: "glowny", o: "Biała Podlaska", z: 17},
@@ -1602,6 +1605,8 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Kamil", n: "Wojciechowski", k: "B", r: "glowny", o: "Biała Podlaska", z: 21},
     {i: "Adam", n: "Zarzycki", k: "B", r: "glowny", o: "Biała Podlaska", z: 21},
     {i: "Mateusz", n: "Zarzycki", k: "B", r: "glowny", o: "Biała Podlaska", z: 21},
+    {i: "Cezary", n: "Bryda", k: "3liga", r: "glowny", o: "Chełm", z: 26},
+    {i: "Dariusz", n: "Harko", k: "3liga", r: "glowny", o: "Chełm", z: 26},
   ],
   "LOD": [
     {i: "Bartosz", n: "Banasiak", k: "4liga", r: "glowny", o: "Łódź", z: 22},
@@ -1812,13 +1817,14 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Maciej", n: "Wolak", k: "B", r: "glowny", o: "Łódź", sz: "sędzia próbny", z: 22},
     {i: "Karol", n: "Zięba", k: "B", r: "glowny", o: "Łódź", sz: "sędzia próbny", z: 22},
     {i: "Grzegorz", n: "Zygmunt", k: "B", r: "glowny", o: "Łódź", sz: "sędzia próbny", z: 22},
+    {i: "Marcel", n: "Szymański", k: "3liga", r: "glowny", o: "Skierniewice", z: 26},
   ],
   "KP": [
-    {i: "Paweł", n: "Bartoszewski", k: "okregowa", r: "glowny", o: "Toruń", z: 23},
+    {i: "Paweł", n: "Bartoszewski", k: "3liga", r: "glowny", o: "Toruń", z: 26},
     {i: "Karol", n: "Chaciński", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Damian", n: "Dorn", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Mateusz", n: "Fabian", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
-    {i: "Igor", n: "Gabrych", k: "okregowa", r: "glowny", o: "Bydgoszcz", z: 23},
+    {i: "Igor", n: "Gabrych", k: "3liga", r: "glowny", o: "Bydgoszcz", z: 26},
     {i: "Miłosz", n: "Gapiński", k: "okregowa", r: "glowny", o: "Toruń", z: 23},
     {i: "Gerard", n: "Gólcz", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Dariusz", n: "Ignatowski", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
@@ -1827,7 +1833,7 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Rafał", n: "Lewandowski", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Marcin", n: "Liana", k: "B", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Michał", n: "Maliszewski", k: "A", r: "glowny", o: "Bydgoszcz", z: 23},
-    {i: "Adam", n: "Marczuk", k: "4liga", r: "glowny", o: "Toruń", z: 23},
+    {i: "Adam", n: "Marczuk", k: "3liga", r: "glowny", o: "Toruń", z: 26},
     {i: "Aleks", n: "Matuszak", k: "A", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Patryk", n: "Mikołajczyk", k: "B", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Rafał", n: "Podlewski", k: "okregowa", r: "glowny", o: "Bydgoszcz", z: 23},
@@ -1842,6 +1848,7 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Kamil", n: "Winiarski", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Patryk", n: "Winiecki", k: "4liga", r: "glowny", o: "Bydgoszcz", z: 23},
     {i: "Artur", n: "Żeliszczak", k: "B", r: "glowny", o: "Toruń", z: 23},
+    {i: "Piotr", n: "Wiśniewski", k: "3liga", r: "glowny", o: "Bydgoszcz", z: 26},
   ],
   "WM": [
     {i: "Kacper", n: "Adamski", k: "A", r: "glowny", o: "Elbląg", z: 24},
@@ -1863,7 +1870,7 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Roman", n: "Gutkowski", k: "B", r: "glowny", z: 24},
     {i: "Maciej", n: "Kamiński", k: "okregowa", r: "glowny", o: "Olsztyn", z: 24},
     {i: "Krzysztof", n: "Kapela", k: "A", r: "glowny", z: 24},
-    {i: "Miłosz", n: "Karbowski", k: "okregowa", r: "glowny", o: "Olsztyn", z: 24},
+    {i: "Miłosz", n: "Karbowski", k: "3liga", r: "glowny", o: "Olsztyn", z: 26},
     {i: "Paweł", n: "Karbowski", k: "okregowa", r: "glowny", z: 24},
     {i: "Jakub", n: "Kolpert", k: "A", r: "glowny", z: 24},
     {i: "Jonatan", n: "Konstanty", k: "A", r: "glowny", z: 24},
@@ -1920,8 +1927,11 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Mariusz", n: "Zielonka", k: "okregowa", r: "glowny", o: "Olsztyn", z: 24},
     {i: "Marcin", n: "Zommer", k: "A", r: "glowny", z: 24},
     {i: "Alan", n: "Żmijewski", k: "A", r: "glowny", z: 24},
-    {i: "Kamil", n: "Żmijewski", k: "A", r: "glowny", o: "Elbląg", z: 24},
+    {i: "Kamil", n: "Żmijewski", k: "3liga", r: "glowny", o: "Olsztyn", z: 26},
     {i: "Mateusz", n: "Żurański", k: "A", r: "glowny", z: 24},
+    {i: "Błażej", n: "Głowacki", k: "3liga", r: "glowny", o: "Olsztyn", z: 26},
+    {i: "Michał", n: "Chmarycz", k: "3liga", r: "glowny", o: "Olsztyn", z: 26},
+    {i: "Sebastian", n: "Piskorz", k: "3liga", r: "glowny", o: "Olsztyn", z: 26},
   ],
   "POM": [
     {i: "Piotr", n: "Abramowicz", k: "4liga", r: "glowny", z: 25},
@@ -1972,7 +1982,7 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Mikołaj", n: "Krasakiewicz", k: "okregowa", r: "glowny", z: 25},
     {i: "Mateusz", n: "Kruszyński", k: "A", r: "glowny", z: 25},
     {i: "Maciej", n: "Książkiewicz", k: "A", r: "glowny", z: 25},
-    {i: "Adam", n: "Kwapisiewicz", k: "okregowa", r: "glowny", z: 25},
+    {i: "Adam", n: "Kwapisiewicz", k: "3liga", r: "glowny", o: "Gdańsk", z: 26},
     {i: "Sebastian", n: "Kędzia", k: "A", r: "glowny", z: 25},
     {i: "Piotr", n: "Lamentowicz", k: "okregowa", r: "glowny", z: 25},
     {i: "Orest", n: "Lewosiuk", k: "4liga", r: "glowny", z: 25},
@@ -2029,6 +2039,24 @@ export const REALNI_ZPN: Record<string, SedziaZpnReal[]> = {
     {i: "Michał", n: "Łukaszewski", k: "okregowa", r: "glowny", z: 25},
     {i: "Bartłomiej", n: "Żmuda", k: "4liga", r: "glowny", z: 25},
     {i: "Łukasz", n: "Żurawski", k: "A", r: "glowny", z: 25},
+  ],
+  "POD": [
+    {i: "Dawid", n: "Deptuła", k: "3liga", r: "glowny", o: "Białystok", z: 26},
+    {i: "Mateusz", n: "Skrzypko", k: "3liga", r: "glowny", o: "Białystok", z: 26},
+    {i: "Mateusz", n: "Kownacki", k: "3liga", r: "glowny", o: "Łomża", z: 26},
+  ],
+  "SWK": [
+    {i: "Bartosz", n: "Skowronek", k: "3liga", r: "glowny", o: "Kielce", z: 26},
+  ],
+  "OPO": [
+    {i: "Kamil", n: "Zator", k: "3liga", r: "glowny", o: "Kluczbork", z: 26},
+    {i: "Filip", n: "Fortuna", k: "3liga", r: "glowny", o: "Opole", z: 26},
+  ],
+  "MAZ": [
+    {i: "Norbert", n: "Chrząstek", k: "3liga", r: "glowny", o: "Radom", z: 26},
+  ],
+  "LUB": [
+    {i: "Maciej", n: "Dudek", k: "3liga", r: "glowny", o: "Żagań", z: 26},
   ],
 };
 export const OBSERWATORZY_ZPN: Record<string, ObserwatorZpnReal[]> = {"ZZPN": [{"i": "Artur", "n": "Aluszyk", "z": 4}, {"i": "Piotr", "n": "Barański", "z": 4}, {"i": "Robert", "n": "Betlejewski", "z": 4}, {"i": "Jerzy", "n": "Broński", "z": 4}, {"i": "Maciej", "n": "Brzozowski", "z": 4}, {"i": "Kamil", "n": "Kędzierski", "z": 4}, {"i": "Marcin", "n": "Leśniewski", "z": 4}, {"i": "Paweł", "n": "Nagadowski", "z": 4}, {"i": "Andrzej", "n": "Nawojski", "z": 4}, {"i": "Janusz", "n": "Rybarczyk", "z": 4}, {"i": "Michał", "n": "Świderski", "z": 4}, {"i": "Łukasz", "n": "Wilk", "z": 4}], "SLA": [{"i": "Robert", "n": "Reguła", "o": "Katowice", "z": 9}, {"i": "Wiesław", "n": "Grobelny", "o": "Rybnik", "z": 9}, {"i": "Edward", "n": "Konopka", "o": "Zabrze", "z": 9}, {"i": "Józef", "n": "Mazur", "o": "Skoczów", "z": 9}], "MZPN": [{"i": "Bogusław", "n": "Górnik", "o": "Nowy Targ", "z": 11}, {"i": "Łukasz", "n": "Królczyk", "o": "Nowy Targ", "z": 11}, {"i": "Marcin", "n": "Tesarski", "o": "Nowy Targ", "z": 11}, {"i": "Jerzy", "n": "Drabik", "o": "Nowy Targ", "z": 11}, {"i": "Andrzej", "n": "Nowobilski", "o": "Nowy Targ", "z": 11}, {"i": "Czesław", "n": "Żądło", "o": "Nowy Targ", "z": 11}], "LUBL": [{"i": "Mariusz", "n": "Śledź", "o": "Biała Podlaska", "z": 21}, {"i": "Grzegorz", "n": "Jakuszko", "o": "Biała Podlaska", "z": 21}, {"i": "Mariusz", "n": "Tarasiuk", "o": "Biała Podlaska", "z": 21}, {"i": "Sebastian", "n": "Ignaciuk", "o": "Biała Podlaska", "z": 21}, {"i": "Lech", "n": "Łukaszuk", "o": "Biała Podlaska", "z": 21}, {"i": "Jarosław", "n": "Tur", "o": "Biała Podlaska", "z": 21}, {"i": "Andrzej", "n": "Haponiuk", "o": "Biała Podlaska", "z": 21}, {"i": "Krzysztof", "n": "Hordejuk", "o": "Biała Podlaska", "z": 21}, {"i": "Roman", "n": "Rozbicki", "o": "Biała Podlaska", "z": 21}], "LOD": [{"i": "Włodzimierz", "n": "Bartos", "o": "Łódź", "z": 22}, {"i": "Piotr", "n": "Brodecki", "o": "Łódź", "z": 22}, {"i": "Tomasz", "n": "Radkiewicz", "o": "Łódź", "z": 22}, {"i": "Konrad", "n": "Sapela", "o": "Łódź", "z": 22}, {"i": "Radosław", "n": "Siejka", "o": "Łódź", "z": 22}, {"i": "Sebastian", "n": "Stawicki", "o": "Łódź", "z": 22}, {"i": "Piotr", "n": "Banasiak", "o": "Łódź", "z": 22}, {"i": "Rafał", "n": "Przytuła", "o": "Łódź", "z": 22}, {"i": "Piotr", "n": "Szubielski", "o": "Łódź", "z": 22}, {"i": "Marcin", "n": "Muszyński", "o": "Łódź", "z": 22}, {"i": "Rafał", "n": "Przytuła", "o": "Łódź", "z": 22}, {"i": "Robert", "n": "Walisiak", "o": "Łódź", "z": 22}]};

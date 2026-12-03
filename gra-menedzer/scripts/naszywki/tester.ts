@@ -8,6 +8,8 @@
 // • reklamy     — klub z 17 umowami na każdym szczeblu i w każdych rozgrywkach: liczba reklam ≤ regulamin, nadmiar na stadionie
 // • smaczki     — mistrz Polski, jubileusz, 11 listopada, niepełnoletni (bez śliniaka Betclic), konflikty branżowe, prawo (alkohol)
 // • determinizm — identyczny wynik dla kopii stanu
+// • rekawy      — CAŁA gra: wszystkie kluby (każda liga, województwo, rezerwy), kluby europejskie, Polska U-15→A i kadry zagraniczne,
+//                 wszystkie komplety (z pola i bramkarskie) × rozgrywki: duplikaty, opaska widoczna (≥3:1), napisy ≥ 14 px, nachodzenie
 import { readFileSync } from "node:fs";
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -281,7 +283,81 @@ function determinizm() {
   linia(`  źródeł w tabeli: ${Object.keys(ZRODLA).length}`);
 }
 
-const T: Record<string, () => void> = { ligi, puchary, kariera, tydzien, reklamy, smaczki, edycje, determinizm };
-for (const [n, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === n) f();
-linia(`\n${bledy ? "✗" : "✓"} testów: ${testy}, błędów: ${bledy}`);
-process.exit(bledy ? 1 : 0);
+
+// ——————————————————————————— rękawy: CAŁA gra ———————————————————————————
+async function rekawy() {
+  linia("\n════════ RĘKAWY, NASZYWKI, OPASKI — cała gra ════════");
+  const { planRekawow, sprawdzPlan, wejscieZNaszywek, kluczObrazuNaszywki, POJEMNOSC_MIEJSC, naszywkiDlaRozgrywek } = await import("../../src/engine/generatorNaszywek/index");
+  const { naszywkiDlaRozgrywek: nDR } = await import("../../src/engine/generatorNaszywek/naszywki");
+  const { kity } = await import("../../src/ui/strojeDane");
+  const { reklamyDlaRozgrywek } = await import("../../src/engine/generatorReklamStroju/rozmieszczenie") as any;
+  const { KOMPLETY_2026 } = await import("../../src/engine/generatorReprezentacji/stroje");
+  const { KATEGORIE } = await import("../../src/engine/generatorReprezentacji/typy");
+  const { STROJE_RYWALI } = await import("../../src/data/reprezentacje-zagraniczne/stroje");
+  const { klubyEuropejskie } = await import("../../src/data/kluby-europejskie");
+  void naszywkiDlaRozgrywek;
+  const s = swiat(); const sezon = s.sezon;
+  const R = 1024, MIN_PX = 14; // rozdzielczość tekstury rękawów w podglądzie strojów; najmniejsza czytelna wysokość napisu
+  let komb = 0, bl = 0; const przyklady: string[] = []; const typyBl = new Map<string, number>();
+  const DLUGI_SPONSOR = "Przedsiębiorstwo Usług Komunalnych Wąchock";
+  const sprawdz = (opis: string, nm: any, kit: { baza: string; dodatek: string; wzor?: string }, br: boolean, kap: { kolor: string; napis: string; obwodka?: string } | undefined, sponsor: string | undefined, zaloba: boolean) => {
+    komb++;
+    // duplikaty i pojemność miejsc w samym generatorze
+    const ids = nm.naszywki.map((n: any) => n.id); if (new Set(ids).size !== ids.length) { bl++; typyBl.set("duplikat id", (typyBl.get("duplikat id") ?? 0) + 1); if (przyklady.length < 12) przyklady.push(`${opis}: duplikat id`); }
+    const ile = new Map<string, number>(); for (const n of nm.naszywki) ile.set(n.miejsce, (ile.get(n.miejsce) ?? 0) + 1);
+    for (const [m, k] of ile) if (k > (POJEMNOSC_MIEJSC as any)[m]) { bl++; typyBl.set("pojemność miejsca", (typyBl.get("pojemność miejsca") ?? 0) + 1); if (przyklady.length < 12) przyklady.push(`${opis}: ${m} ×${k}`); }
+    const kolorRekawa = kit.wzor === "rekaw" || kit.wzor === "rekawy" || kit.wzor === "polowki" ? kit.dodatek : kit.baza;
+    const w = wejscieZNaszywek(nm, { bramkarz: br, kolorRekawa, sponsorRekawa: sponsor, kapitan: kap, zaloba }, kluczObrazuNaszywki as never);
+    const e = sprawdzPlan(planRekawow(w), w, { R, minPx: MIN_PX });
+    for (const x of e) { bl++; const t = x.opis.replace(/[0-9.,:#a-f]+/g, "").trim(); typyBl.set(t, (typyBl.get(t) ?? 0) + 1); if (przyklady.length < 12) przyklady.push(`${opis}: ${x.strona} — ${x.opis}`); }
+  };
+  const rozgrywkiKlubu = (poziom: number, nazwaLigi: string) => [
+    { rodzaj: "liga", nazwa: nazwaLigi, poziom, nazwaLigi, organizator: poziom === 1 ? "Ekstraklasa S.A." : poziom <= 4 ? "PZPN" : "ZPN", sezon },
+    { rodzaj: "pucharPolski", nazwa: "STS Puchar Polski", poziom, nazwaLigi, cwiercfinalPlus: false, organizator: "PZPN", sezon },
+    { rodzaj: "pucharZPN", nazwa: "Puchar Polski ZPN", poziom, nazwaLigi, organizator: "ZPN", sezon },
+    ...(poziom <= 2 ? (["LM", "LE", "LK"] as const).flatMap((u) => (["eliminacje", "ligowa"] as const).map((f) => ({ rodzaj: "uefa", uefa: u, fazaUefa: f, nazwa: u, poziom, nazwaLigi, organizator: "UEFA", sezon }))) : []),
+  ];
+  // 1) wszystkie kluby polskie: każdy komplet × rozgrywki × (kapitan / żałoba)
+  let kluby = 0;
+  for (const l of s.ligi) for (const id of l.kluby) {
+    const k = s.kluby[id]; if (!k) continue; kluby++;
+    const kk = kity(k);
+    for (const r of rozgrywkiKlubu(l.poziom, l.nazwa)) {
+      const nm = nDR(s, r as any, id);
+      let sp: string | undefined; try { sp = reklamyDlaRozgrywek(s, r, id)?.naKoszulce?.rekaw; } catch { sp = undefined; }
+      const op = opaskaKapitana(r as any, { barwy: [kk.pole[0].baza, kk.pole[0].dodatek] });
+      for (const [i, kit] of [...kk.pole.map((x) => [0, x] as const), ...kk.bramkarz.map((x) => [1, x] as const)]) {
+        const br = i === 1, w = (kit as any).wzorSvg ?? kit.wzor;
+        sprawdz(`${k.nazwa} ${r.nazwa} ${kit.nazwa}`, nm, { baza: kit.baza, dodatek: kit.dodatek, wzor: w }, br, op, sp ?? (komb % 7 === 0 ? DLUGI_SPONSOR : undefined), komb % 5 === 0);
+      }
+    }
+  }
+  // 2) kluby europejskie (każdy komplet) w LM/LE/LK
+  let euro = 0;
+  for (const ke of klubyEuropejskie()) {
+    const st = (ke as any).stroje; if (!st) continue; euro++;
+    const komplety = [st.domowy, st.wyjazdowy, st.trzeci, ...(st.bramkarz ?? [])].filter(Boolean);
+    for (const u of ["LM", "LE", "LK"] as const) {
+      const r = { rodzaj: "uefa", uefa: u, fazaUefa: "ligowa", nazwa: u, poziom: 1, organizator: "UEFA", sezon };
+      const nm = nDR(s, r as any, `euro:${ke.id}`);
+      komplety.forEach((kp: any, i: number) => sprawdz(`${ke.nazwa} ${u}`, nm, { baza: kp.koszulka, dodatek: kp.kolor2 ?? kp.spodenki, wzor: kp.wzor }, i >= 3, opaskaKapitana(r as any, { barwy: [kp.koszulka, kp.kolor2 ?? kp.spodenki] }), "Fikcyjna Marka", false));
+    }
+  }
+  // 3) reprezentacje: Polska U-15→A i kadry zagraniczne × rodzaje meczów
+  const reprR = (["eliminacjeME", "eliminacjeMS", "ligaNarodow", "turniej", "towarzyski"] as const).map((x) => ({ rodzaj: "reprezentacja", repr: x, nazwa: x, poziom: 1, organizator: "UEFA", sezon }));
+  let kadry = 0;
+  for (const kat of KATEGORIE) { kadry++; for (const r of reprR) { const nm = nDR(s, r as any, "repr:POL"); for (const kp of KOMPLETY_2026) sprawdz(`Polska ${kat} ${r.repr} ${kp.nazwa}`, nm, { baza: kp.baza, dodatek: kp.dodatek, wzor: kp.wzor }, kp.bramkarz, opaskaKapitana(r as any, {}), undefined, false); } }
+  for (const [kraj, kat] of Object.entries(STROJE_RYWALI)) for (const [kt, lista] of Object.entries(kat as any)) { kadry++; for (const r of reprR) { const nm = nDR(s, r as any, `repr:${kraj}`); (lista as any[]).forEach((kp, i) => sprawdz(`${kraj} ${kt} ${r.repr}`, nm, { baza: kp.koszulka, dodatek: kp.kolor2 ?? kp.spodenki, wzor: kp.wzor }, i >= 3, { kolor: kp.kolor2 ?? "#ffffff", napis: "C" }, undefined, false)); } }
+  linia(`  sprawdzone: ${kluby} klubów polskich, ${euro} europejskich, ${kadry} kadr (Polska ${KATEGORIE.length} kategorii + zagraniczne) — kombinacji strój × rozgrywki: ${komb}`);
+  for (const [t, n] of typyBl) linia(`  ✗ ${t}: ${n}`);
+  for (const p of przyklady) linia(`    np. ${p}`);
+  testy += komb; bledy += bl;
+  linia(`  ${bl ? "✗" : "✓"} błędów: ${bl}`);
+}
+
+const T: Record<string, () => void | Promise<void>> = { ligi, puchary, kariera, tydzien, reklamy, smaczki, edycje, determinizm, rekawy };
+(async () => {
+  for (const [n, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === n) await f();
+  linia(`\n${bledy ? "✗" : "✓"} testów: ${testy}, błędów: ${bledy}`);
+  process.exit(bledy ? 1 : 0);
+})();

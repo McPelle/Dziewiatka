@@ -62,7 +62,7 @@ export interface Zawodnik {
   naukaPozycji?: { poz: PozycjaSzczegolowa; postep: number } | null; // nauka nowej pozycji (postęp 0–100)
   juniorMacierzysty?: boolean; // wypożyczony junior — po powrocie wraca do akademii (jeśli dalej U-19)
   kadraStat?: { kraj: string; mecze: number; gole: number; debiut?: string }; // kariera reprezentacyjna
-  kadry?: { druzyna: string; od?: number; do: number | null; mecze: number; gole: number }[]; // prawdziwe występy w reprezentacjach (seniorska + młodzieżowe)
+  kadry?: { druzyna: string; od?: number; do: number | null; mecze: number; gole: number; debiut?: string; turnieje?: string[] }[]; // prawdziwe występy w reprezentacjach (seniorska + młodzieżowe); debiut „DD.MM.RRRR vs rywal”, turnieje („Euro 2024”, „ME U-21 2023”)
   reprezentant?: string; // ostatnie powołanie do kadry (np. „Polska", „Polska U-21", kraj) — prestiż
   wychowanek?: string; // klub, którego jest wychowankiem (homegrown) — prestiż i premia zarządu
   test?: { do: number; sezon?: number; obs: number; min: number; max: number; werdykt?: string }; // okres testowy: narastająca ocena skauta (przedział szac. OVR zwęża się z obserwacjami)
@@ -159,6 +159,7 @@ export interface WpisKariery {
   rez?: { mecze: number; gole: number }; // gra w rezerwach TEGO SAMEGO klubu w tym okresie (to nie wypożyczenie; liczone osobno)
   ck?: number; // czyste konta (bramkarze)
   bezStat?: boolean; // statystyki etapu nieznane (brak danych) — UI pokazuje „–”, nie zero
+  czesciowe?: boolean; // statystyki niepełne (brak danych za część sezonów) — UI pokazuje „N+”
   sez?: [number, number, number, number?][]; // sezony rozegrane w grze w tym etapie: [sezon, mecze, gole, czyste konta]
 }
 

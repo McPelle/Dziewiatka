@@ -21,20 +21,19 @@ Kod wyjścia: **0** — 0 prawdziwych osób w III lidze i niżej, **1** — są 
 - wypisuje strukturę wieku seniorów wg szczebla (średnia, odsetek ≤ 21 lat i 33+).
 
 ## Co sprawdza `test-migracja.ts`
-- spadkowicz z 2. Ligi z prawdziwą kadrą i trenerem, prawdziwy zawodnik kupiony przez gracza do klubu III ligi,
-  prawdziwy trener zatrudniony w V lidze → po `odrealnijNizsze(s, "migracja")` 0 prawdziwych osób;
-- zawodnik gracza zostaje (to samo id, numer, siła, gole, mecze, spell w klubie gracza), ale z nową tożsamością
-  (imię, nazwisko, DNA) i bez prawdziwych danych (data urodzenia, kadry, wycena, biografia sprzed gry);
-- suma siły kadr III ligi i niżej bez zmian (brak dryfu siły lig), DNA unikalne, drugi przebieg niczego nie zmienia,
-  prawdziwi zawodnicy Ekstraklasy–2. Ligi nietknięci.
+Zasada dotyczy **danych**: do klubów III ligi i niżej nie wczytujemy prawdziwych ludzi. Kto w trakcie gry trafi niżej
+(spadek klubu, transfer, zatrudnienie), pozostaje prawdziwą osobą — jak w rzeczywistości.
+- „stary zapis” z kadrą z dawnego rostera niższej ligi i dawnym prawdziwym trenerem niższej ligi → po
+  `odrealnijNizsze(s, "migracja")` te osoby mają tożsamość generowaną (siła i numer bez zmian);
+- spadkowicz z 2. Ligi (prawdziwa kadra i trener) i prawdziwy zawodnik Ekstraklasy kupiony przez gracza — **nietknięci**;
+- DNA unikalne, drugi przebieg niczego nie zmienia.
 
 ## Gdzie to działa w grze
 | miejsce | co robi |
 |---|---|
 | `swiat.ts: nowaGra` | rostery realne i prawdziwi trenerzy tylko dla poziomów 1–3; od III ligi wiek seniorów wg klasy (`wiekWgKlasy`); na końcu `odrealnijKluby(s, "start")` |
+| `sezon.ts: rozpocznijKariere` | przy pierwszym starcie kariery `odrealnijKluby(s, "start")` (osoby wygenerowane przy starcie: akademie, puchary, sztab) |
 | `swiat.ts: nowyZawodnik` | od III ligi w dół nowe osoby nie dostają imienia i nazwiska prawdziwej osoby (inne imię, to samo regionalne nazwisko) |
-| `generatorPucharow/kadry.ts` | kadry drużyn spoza świata gry — j.w. |
-| `generatorTalentow/profil.ts` | juniorzy akademii (imię rocznika) — j.w. |
-| `sezon.ts: nowySezon` | `odrealnijNizsze(s, "sezon")`: spadkowicze z 2. Ligi, prawdziwi zawodnicy kupieni niżej, trenerzy z rynku |
-| `data/trenerzy.ts` | rynek trenerów pamięta prawdziwych (`real`) — nie trafiają do klubów III ligi i niżej; w danych nie ma prawdziwych trenerów niższych lig |
-| `ui/zapis.ts` (krok „osoby generowane”) | migracja starych karier |
+| `generatorPucharow/kadry.ts`, `generatorTalentow/profil.ts` | j.w. (kadry drużyn spoza świata gry, juniorzy akademii) |
+| `data/trenerzy.ts` | brak prawdziwych trenerów niższych lig w danych; rynek trenerów pamięta prawdziwych (`real`) — zatrudnieni niżej zostają prawdziwi |
+| `ui/zapis.ts` (krok „osoby generowane”) | migracja: tylko osoby z dawnych danych niższych lig (zastąpił dawny krok „trenerzy”) |

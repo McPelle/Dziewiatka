@@ -1,0 +1,97 @@
+RAPORT GENERATORA — mazowieckie (sezon 2026/2027)
+Źródło struktury: regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/
+
+1. GRUPY (liczba drużyn: gra / źródło)
+   IV liga mazowiecka                                       18 / 18 
+   V liga — mazowiecka (gr. I)                              16 / 16 
+   V liga — mazowiecka (gr. II)                             16 / 16 
+   Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)        16 / 16 
+   Klasa okręgowa — mazowiecka (Płock)                      14 / 14   (terminarz: 90 meczów, oczekiwano 91 lub 182)
+   Klasa okręgowa — mazowiecka (Radom)                      16 / 16 
+   Klasa okręgowa — mazowiecka (Siedlce)                    16 / 16 
+   Klasa okręgowa — mazowiecka (Warszawa I)                 16 / 16 
+   Klasa okręgowa — mazowiecka (Warszawa II)                16 / 16   (terminarz: 119 meczów, oczekiwano 120 lub 240)
+   Klasa A — mazowiecka (Ciechanów-Ostrołęka)               14 / 14   (terminarz: 89 meczów, oczekiwano 91 lub 182)
+   Klasa A — mazowiecka (Płock)                             12 / 12   (terminarz: 63 meczów, oczekiwano 66 lub 132)
+   Klasa A — mazowiecka (Radom I)                           14 / 14 
+   Klasa A — mazowiecka (Radom II)                          14 / 14   (terminarz: 89 meczów, oczekiwano 91 lub 182)
+   Klasa A — mazowiecka (Siedlce)                           14 / 14 
+   Klasa A — mazowiecka (Warszawa I)                        14 / 14 
+   Klasa A — mazowiecka (Warszawa II)                       14 / 14 
+   Klasa A — mazowiecka (Warszawa III)                      14 / 14   (terminarz: 90 meczów, oczekiwano 91 lub 182)
+   Klasa A — mazowiecka (Warszawa IV)                       14 / 14   (terminarz: 90 meczów, oczekiwano 91 lub 182)
+   Klasa B — mazowiecka (Ciechanów)                         12 / 12 
+   Klasa B — mazowiecka (Ostrołęka)                         11 / 11   (terminarz: 54 meczów, oczekiwano 55 lub 110)
+   Klasa B — mazowiecka (Płock)                             13 / 13   (terminarz: 62 meczów, oczekiwano 78 lub 156)
+   Klasa B — mazowiecka (Radom I)                           15 / 15 
+   Klasa B — mazowiecka (Radom II)                          14 / 14   (terminarz: 90 meczów, oczekiwano 91 lub 182)
+   Klasa B — mazowiecka (Siedlce I)                         10 / 10 
+   Klasa B — mazowiecka (Siedlce II)                         8 / 8    (terminarz: 29 meczów, oczekiwano 28 lub 56)
+   Klasa B — mazowiecka (Warszawa I)                        12 / 12   (terminarz: 65 meczów, oczekiwano 66 lub 132)
+   Klasa B — mazowiecka (Warszawa II)                       12 / 12   (terminarz: 71 meczów, oczekiwano 66 lub 132)
+   Klasa B — mazowiecka (Warszawa III)                      14 / 14   (terminarz: 88 meczów, oczekiwano 91 lub 182)
+   Klasa B — mazowiecka (Warszawa IV)                       14 / 14 
+   Klasa B — mazowiecka (Warszawa V)                        12 / 12   (terminarz: 64 meczów, oczekiwano 66 lub 132)
+   Klasa B — mazowiecka (Warszawa VI)                       12 / 12 
+   Klasa B — mazowiecka (Warszawa VII)                      12 / 12   (terminarz: 65 meczów, oczekiwano 66 lub 132)
+   Klasa B — mazowiecka (Warszawa VIII)                     12 / 12 
+   puchary ZPN/podokręgów w źródle: Mazowiecki_ZPN, OZPN_Ciechanow-Ostroleka, OZPN_Plock, OZPN_Radom, OZPN_Siedlce, OZPN_Warszawa
+
+2. DUPLIKATY: nazwy 0 []; klub w kilku grupach 1 ['Unia Czermno']
+   kolizje z klubami innych województw (doprecyzowano nazwą miejscowości): 0
+
+3. KOMPLETNOŚĆ (450 klubów)
+   miejscowość                   450/450  (100%)
+   współrzędne miejscowości      448/450  (99%)
+   stadion (nazwa)               449/450  (99%)
+   adres obiektu                 449/450  (99%)
+   pojemność                     419/450  (93%)
+   wymiary boiska                191/450  (42%)
+   rok założenia                 138/450  (30%)
+   artykuł Wikipedii              69/450  (15%)
+   barwy (Wikipedia)             165/450  (36%)
+   barwy z herbu                 285/450  (63%)
+   komplety strojów               44/450  (9%)
+   przydomek                      29/450  (6%)
+   herb                          447/450  (99%)
+   BEZ miejscowości: —
+   bez współrzędnych: ['Rządza Załubice', 'KS Sobienie Jeziory']
+   bez herbu: ['FDP Ostrów Mazowiecka', 'MKKS Błędów', 'Talent Przyłęk']
+   bez stadionu w protokołach: ['MKKS Błędów']
+
+4. ŚCIEŻKI KARIERY (15)
+   Mazowieckie — Ciechanów                       IV liga mazowiecka → V liga — mazowiecka (gr. I) → Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka) → Klasa A — mazowiecka (Ciechanów-Ostrołęka) → Klasa B — mazowiecka (Ciechanów)
+   Mazowieckie — Ostrołęka                       IV liga mazowiecka → V liga — mazowiecka (gr. I) → Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka) → Klasa A — mazowiecka (Ciechanów-Ostrołęka) → Klasa B — mazowiecka (Ostrołęka)
+   Mazowieckie — Płock                           IV liga mazowiecka → V liga — mazowiecka (gr. I) → Klasa okręgowa — mazowiecka (Płock) → Klasa A — mazowiecka (Płock) → Klasa B — mazowiecka (Płock)
+   Mazowieckie — Radom I                         IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Radom) → Klasa A — mazowiecka (Radom I) → Klasa B — mazowiecka (Radom I)
+   Mazowieckie — Radom II                        IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Radom) → Klasa A — mazowiecka (Radom II) → Klasa B — mazowiecka (Radom II)
+   Mazowieckie — Siedlce I                       IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Siedlce) → Klasa A — mazowiecka (Siedlce) → Klasa B — mazowiecka (Siedlce I)
+   Mazowieckie — Siedlce II                      IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Siedlce) → Klasa A — mazowiecka (Siedlce) → Klasa B — mazowiecka (Siedlce II)
+   Mazowieckie — Warszawa I                      IV liga mazowiecka → V liga — mazowiecka (gr. I) → Klasa okręgowa — mazowiecka (Warszawa I) → Klasa A — mazowiecka (Warszawa I) → Klasa B — mazowiecka (Warszawa I)
+   Mazowieckie — Warszawa II                     IV liga mazowiecka → V liga — mazowiecka (gr. I) → Klasa okręgowa — mazowiecka (Warszawa I) → Klasa A — mazowiecka (Warszawa II) → Klasa B — mazowiecka (Warszawa II)
+   Mazowieckie — Warszawa III                    IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Warszawa II) → Klasa A — mazowiecka (Warszawa III) → Klasa B — mazowiecka (Warszawa III)
+   Mazowieckie — Warszawa IV                     IV liga mazowiecka → V liga — mazowiecka (gr. I) → Klasa okręgowa — mazowiecka (Warszawa I) → Klasa A — mazowiecka (Warszawa II) → Klasa B — mazowiecka (Warszawa IV)
+   Mazowieckie — Warszawa V                      IV liga mazowiecka → V liga — mazowiecka (gr. I) → Klasa okręgowa — mazowiecka (Warszawa I) → Klasa A — mazowiecka (Warszawa II) → Klasa B — mazowiecka (Warszawa V)
+   Mazowieckie — Warszawa VI                     IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Warszawa II) → Klasa A — mazowiecka (Warszawa III) → Klasa B — mazowiecka (Warszawa VI)
+   Mazowieckie — Warszawa VII                    IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Warszawa II) → Klasa A — mazowiecka (Warszawa IV) → Klasa B — mazowiecka (Warszawa VII)
+   Mazowieckie — Warszawa VIII                   IV liga mazowiecka → V liga — mazowiecka (gr. II) → Klasa okręgowa — mazowiecka (Warszawa II) → Klasa A — mazowiecka (Warszawa IV) → Klasa B — mazowiecka (Warszawa VIII)
+
+5. REGULAMINY I KONFIGURACJA
+   ZPN: Regulamin Rozgrywek Mazowieckiego ZPN 2026/27: § 8 (młodzieżowcy obywatele polscy, rocznik 2006+: IV liga 2, V liga 1, ligi okręgowe 1, klasy A/B 0), § 7 (3 zawodników spoza UE na boisku — uchw. PZPN XI/200), § 21 ust. 8–9 (7 wymian w IV/V lidze, LO, A i B; klasa B Delegatury Płock — zmiany powrotne). Puchar: Regulamin PP na szczeblu MZPN 2026/27 (zał. nr 9 do RR) § 3 — na każdym etapie przy remisie od razu karne, § 8 — 7 wymian, bez obowiązku młodzieżowca.
+   reguły awansów: IV>V, V>OKR, OKR>A, A>B
+
+6. STADIONY 3D (OSM, scripts/stadiony): 420/450 klubów z prawdziwym otoczeniem
+
+7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
+   pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | mazowieckie
+   herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%     0%  |   99%
+   rok założenia             60%    83%    79%    91%    60%    81%    62%    76%    90%    65%     0%  |   30%
+   pojemność                 99%    77%    99%    76%    59%    97%    69%    96%    99%    84%     0%  |   93%
+   barwy                     61%    86%    65%    98%    59%    71%    74%    73%    91%    58%     0%  |  100%
+   stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    9%
+   przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    6%
+   kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |   10%
+   stadion 3D (OSM)          86%    84%    73%    71%    79%    77%    63%    79%    87%    90%    75%  |   78%
+   (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 450)
+
+BŁĘDY KRYTYCZNE: 1

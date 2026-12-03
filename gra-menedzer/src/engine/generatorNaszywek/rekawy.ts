@@ -36,7 +36,7 @@ export function luminancja(h: string): number { const [r, g, b] = rgb(h); return
 /** Współczynnik kontrastu WCAG (1–21). */
 export function kontrast(a: string, b: string): number { const x = luminancja(a), y = luminancja(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 /** Kolor napisu na tle (biały albo prawie czarny — wyższy kontrast). */
-export const napisNa = (tlo: string) => (kontrast("#ffffff", tlo) >= kontrast("#141414", tlo) ? "#ffffff" : "#141414");
+export const napisNa = (tlo: string) => ["#ffffff", "#141414", "#000000"].reduce((a, b) => (kontrast(b, tlo) > kontrast(a, tlo) ? b : a));
 
 // ——— opaska kapitana ———
 export interface OpaskaWejscie { kolor: string; napis: string; obwodka?: string }

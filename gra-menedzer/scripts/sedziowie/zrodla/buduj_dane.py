@@ -291,9 +291,15 @@ OKREG_ZPN = {"Bydgoszcz": "KP", "Toruń": "KP", "Włocławek": "KP", "Inowrocła
              "Białystok": "POD", "Łomża": "POD", "Suwałki": "POD", "Podlaski": "POD", "Zielona Góra": "LUB", "Gorzów Wlkp.": "LUB", "Lubuski": "LUB",
              "Opole": "OPO", "Opolski": "OPO", "Wrocław": "DOL", "Legnica": "DOL", "Wałbrzych": "DOL", "Jelenia Góra": "DOL", "Dolnośląski": "DOL",
              "Kielce": "SWK", "Świętokrzyski": "SWK", "Warszawa": "MAZ", "Radom": "MAZ", "Płock": "MAZ", "Ciechanów": "MAZ", "Ostrołęka": "MAZ",
-             "Siedlce": "MAZ", "Mazowiecki": "MAZ", "Łódź": "LOD", "Piotrków Trybunalski": "LOD", "Sieradz": "LOD", "Skierniewice": "LOD", "Łódzki": "LOD"}
+             "Siedlce": "MAZ", "Mazowiecki": "MAZ", "Łódź": "LOD", "Piotrków Trybunalski": "LOD", "Sieradz": "LOD", "Skierniewice": "LOD", "Łódzki": "LOD",
+             "Żary": "LUB", "Żagań": "LUB", "Kluczbork": "OPO", "Nysa": "OPO", "Malbork": "POM", "Gdynia": "POM",
+             "Poznań": "WLKP", "Konin": "WLKP", "Leszno": "WLKP", "Kalisz": "WLKP", "Piła": "WLKP", "Rzeszów": "PKR", "Mielec": "PKR", "Jarosław": "PKR",
+             "Krosno": "PKR", "Przemyśl": "PKR", "Stalowa Wola": "PKR", "Dębica": "PKR", "Szczecin": "ZZPN", "Koszalin": "ZZPN", "Stargard": "ZZPN",
+             "Katowice": "SLA", "Rybnik": "SLA", "Zabrze": "SLA", "Tychy": "SLA", "Częstochowa": "SLA", "Bytom": "SLA", "Sosnowiec": "SLA",
+             "Bielsko-Biała": "SLA", "Lublin": "LUBL", "Chełm": "LUBL", "Biała Podlaska": "LUBL", "Zamość": "LUBL", "Kraków": "MZPN", "Tarnów": "MZPN",
+             "Nowy Sącz": "MZPN", "Wadowice": "MZPN", "Podhale": "MZPN"}
 def iii_liga_90minut(kody):
-    # Sędziowie główni meczów III ligi 2026/27 z protokołów 90minut (pobierz_90minut.py iii). Tylko ZPN bez publicznej listy
+    # Sędziowie główni meczów III ligi 2026/27 z protokołów 90minut (pobierz_90minut.py iii). Dla ZPN z kodów
     # (kody), bez osób z list KS PZPN (te są w sedziowieKs.ts).
     ks = open(os.path.join(REPO, "src/data/sedziowieKs.ts"), encoding="utf-8").read()
     z = zrodlo("http://www.90minut.pl/", "90minut.pl — protokoły meczów III ligi 2026/27 (sędzia i okręg)")
@@ -306,7 +312,7 @@ def iii_liga_90minut(kody):
 
 def zpn():
     zzpn(); slzpn(); podkarpacie(); podhale(); wielkopolska(); lubelskie(); lodzkie(); kujawsko_pomorskie(); warminsko_mazurskie(); pomorskie()
-    iii_liga_90minut({"KP", "WM", "POM", "POD", "LUB", "OPO", "DOL", "SWK", "MAZ"})
+    iii_liga_90minut(set(OKREG_ZPN.values()))  # wszystkie ZPN: sędzia z listy kolegium, który prowadzi mecze III ligi → klasa 3liga
     # bez duplikatów w obrębie ZPN (ta sama osoba na dwóch listach: zostaje wyższa klasa / rola główny)
     rank = {"3liga": 0, "4liga": 1, "okregowa": 2, "A": 3, "B": 4}
     for k, lst in REAL.items():
@@ -334,6 +340,26 @@ def zpn():
         f.write("\n".join(linie) + "\n")
     return {k: len(v) for k, v in REAL.items()}, {k: len(v) for k, v in OBS.items()}
 
+def debiuty():
+    # Pierwszy mecz w Ekstraklasie sędziów prowadzących mecze Ekstraklasy/I ligi 2026/27 — z profili 90minut
+    # (pobierz_90minut.py debiuty). Tylko osoby z list KS PZPN (sedziowieKs.ts) i tylko z ustaloną datą.
+    ks = open(os.path.join(REPO, "src/data/sedziowieKs.ts"), encoding="utf-8").read()
+    out = {}
+    for w in _tsv("90minut_debiuty_ekstraklasa.tsv"):
+        w += [""] * (9 - len(w))
+        cz = w[1].split()
+        if len(cz) < 2 or not re.match(r"\d{4}-\d\d-\d\d$", w[4]): continue
+        if f'imie: "{cz[0]}", nazwisko: "{" ".join(cz[1:])}"' not in ks: continue
+        out[w[1]] = {"data": w[4], "sezon": w[5], "mecz": w[7], "wynik": w[8]}
+    linie = ["// WYGENEROWANE: scripts/sedziowie/zrodla/buduj_dane.py (z profili sędziów w archiwum 90minut) — nie edytować ręcznie.",
+             "// Debiut w Ekstraklasie realnych sędziów KS PZPN: data, sezon, mecz (gospodarz – gość), wynik. Źródło tylko tu, nie w UI.",
+             "export interface DebiutEkstraklasa { data: string; sezon: string; mecz: string; wynik: string }",
+             f"export const DEBIUT_EKSTRAKLASA: Record<string, DebiutEkstraklasa> = {json.dumps(out, ensure_ascii=False, indent=1)};"]
+    with open(os.path.join(REPO, "src/data/sedziowieDebiuty.ts"), "w", encoding="utf-8") as f:
+        f.write("\n".join(linie) + "\n")
+    return len(out)
+
 if __name__ == "__main__":
     print("UEFA:", uefa())
     print("ZPN:", zpn())
+    print("debiuty w Ekstraklasie:", debiuty())
