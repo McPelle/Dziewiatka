@@ -49,6 +49,11 @@ const WYJATKI: [RegExp, RegExp][] = [
   [/extranet\.ts$/, /potwierdzony w Extranecie/],                                   // procedura w grze
 ];
 
+// Pola, których UI nie czyta (sprawdzone grepem po src/ui i App.tsx) — notatki dla programistów: plik → klucz.
+const NIECZYTANE: [RegExp, RegExp][] = [
+  [/generatorNaszywek\/|generatorReprezentacji\/stroje\.ts$/, /^uwaga$/],          // naszywka.uwaga / STROJE_KADR.uwaga („nie wyświetlać”)
+];
+
 // Zakazane wzorce w tekście widocznym dla gracza.
 const WZORCE: [string, RegExp][] = [
   ["URL", /https?:\/\/|\bwww\.|\b[a-z0-9-]+\.(pl|com|org|eu|net|de|uk)\/\S/i],
@@ -85,7 +90,7 @@ function nazwaWlasciwosci(n: ts.Node | undefined): string | undefined {
 }
 
 /** Czy literał jest „danymi źródła” (wartość pola zrodlo/url…, stała ZRODLA_…, import, klucz obiektu). */
-function wDanychZrodla(n: ts.Node): boolean {
+function wDanychZrodla(n: ts.Node, rel = ""): boolean {
   const p = n.parent;
   if (!p) return false;
   if ((ts.isPropertyAssignment(p) || ts.isPropertyDeclaration(p) || ts.isPropertySignature(p) || ts.isMethodDeclaration(p)) && p.name === n) return true; // klucz
@@ -94,7 +99,7 @@ function wDanychZrodla(n: ts.Node): boolean {
   if (ts.isElementAccessExpression(p) && p.argumentExpression === n) return true; // indeks obj["…"]
   for (let a: ts.Node | undefined = p; a; a = a.parent) {
     if (ts.isPropertyAssignment(a) || ts.isPropertySignature(a) || ts.isPropertyDeclaration(a)) {
-      const k = nazwaWlasciwosci(a.name); if (k && KLUCZ_DANYCH.test(k)) return true;
+      const k = nazwaWlasciwosci(a.name); if (k && (KLUCZ_DANYCH.test(k) || NIECZYTANE.some(([f, re]) => f.test(rel) && re.test(k)))) return true;
     }
     if (ts.isVariableDeclaration(a) && ts.isIdentifier(a.name) && ZMIENNA_DANYCH.test(a.name.text)) return true;
     if (ts.isBinaryExpression(a) && a.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(a.left) && KLUCZ_DANYCH.test(a.left.name.text)) return true;
@@ -153,7 +158,7 @@ function skanuj(plik: string, wszystko: boolean): Trafienie[] {
   };
   const tekstLiterału = (t: string, n: ts.Node, jsx: boolean) => {
     if (/^data:|^[A-Za-z0-9+/=]{300,}$/.test(t) || /^\s*<svg[\s>]/.test(t)) return; // obrazy (base64, SVG) — nie tekst
-    if (wDanychZrodla(n)) return;
+    if (wDanychZrodla(n, rel)) return;
     if (/^\s*[[{]/.test(t) && t.length > 200) { try { json(JSON.parse(t), n, ""); return; } catch { /* nie JSON */ } }
     if (t.length > 5000 && !/\s/.test(t.slice(0, 200))) return; // dane spakowane (pary id|nazwa itp.)
     if (!jsx && !/\s/.test(t.trim())) return; // poza JSX: tylko teksty (proza), nie identyfikatory

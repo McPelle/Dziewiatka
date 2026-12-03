@@ -49,14 +49,14 @@ function zalepOczodoly(geo: THREE.BufferGeometry) {
   if (!pos || !nor) return;
   const n = new THREE.Vector3();
   const tw = (i: number) => [(pos.getX(i) - DOPAS_T.x) * DOPAS_S, (pos.getY(i) - DOPAS_T.y) * DOPAS_S, (pos.getZ(i) - DOPAS_T.z) * DOPAS_S];
-  const wOku = (x: number, y: number) => Math.abs(x) > 0.011 && Math.abs(x) < 0.042 && y > -0.02 && y < 0.008;
+  const wOku = (x: number, y: number) => Math.abs(x) < 0.042 && y > -0.02 && y < 0.008; // z nasadą nosa (pas cienia między oczami)
   // powierzchnia twarzy przy oku (z ≥ 1,1 cm przed środkiem dopasowania) i wnętrze oczodołu (głębiej)
   const twarz: number[][] = [], wnetrze: number[] = [];
   for (let i = 0; i < pos.count; i++) { const [x, y, z] = tw(i); if (!wOku(x, y) || z < -0.02) continue; if (z >= 0.011) twarz.push([x, y, z, i]); else wnetrze.push(i); }
   // wnętrze: 2 mm za najbliższą powierzchnią twarzy (zalepia dziury, nie wystaje przed policzek), normalna do przodu
   for (const i of wnetrze) {
     const [x, y] = tw(i); let zMin = 1, d2 = 1;
-    for (const [fx, fy, fz] of twarz) { if (Math.sign(fx) !== Math.sign(x)) continue; const d = (fx - x) ** 2 + (fy - y) ** 2; if (d < 0.007 ** 2) zMin = Math.min(zMin, fz); else if (zMin > 0.5 && d < d2) { d2 = d; zMin = Math.min(zMin, fz) ; } }
+    for (const [fx, fy, fz] of twarz) { if (Math.abs(x) > 0.004 && Math.sign(fx) !== Math.sign(x)) continue; const d = (fx - x) ** 2 + (fy - y) ** 2; if (d < 0.007 ** 2) zMin = Math.min(zMin, fz); else if (zMin > 0.5 && d < d2) { d2 = d; zMin = Math.min(zMin, fz) ; } }
     if (zMin > 0.5) continue;
     pos.setZ(i, (zMin - 0.002) / DOPAS_S + DOPAS_T.z);
     n.set(Math.sign(x) * Math.max(0, Math.abs(x) - 0.025) * 18, 0.05, 1).normalize(); nor.setXYZ(i, n.x, n.y, n.z);

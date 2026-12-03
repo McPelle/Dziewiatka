@@ -17,7 +17,9 @@ import { wszystkieZrodla, SUPERPUCHARY_SPRAWDZONE } from "../../src/engine/gener
 import { kadraDruzyny, strzelcyMeczu, krolowieStrzelcow } from "../../src/engine/generatorPucharow/kadry";
 import { godzinaPucharu, oprawaMeczuGracza } from "../../src/engine/generatorPucharow/oprawa";
 import { kopciuszek, pogromcy, premieRund, paryLosowania, ranga } from "../../src/engine/generatorPucharow/smaczki";
-import { meczPucharuGracza } from "../../src/engine/puchar";
+import { meczPucharuGracza, losowanieNaZywo } from "../../src/engine/puchar";
+import { losujPary, losowanieRundy } from "../../src/engine/generatorPucharow/losowanie";
+import { zawodnikZKadry } from "../../src/engine/generatorPucharow/silnik";
 import type { StanGry } from "../../src/engine/types";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
@@ -90,7 +92,12 @@ function sprawdzSezon(s: StanGry, sezon: number, opis: string) {
     for (const m of wsz) { if (m.zKariery || m.walkower) continue; const g = strzelcyMeczu(s, m, sezon); gole += g.length;
       if (g.filter((x) => x.strona === "dom").length !== m.gd || g.filter((x) => x.strona === "gosc").length !== m.gg) zle++;
       if (g.some((x) => x.min < 1 || x.min > (m.dogrywka ? 120 : 90))) zle++; }
-    for (const m of sts.rundy[1]?.mecze ?? []) for (const d of [m.dom, m.gosc]) { const k = kadraDruzyny(s, d, sezon); if (k.length < 11 || k.some((z) => !z.dna)) bezKadry++; }
+    let realniNisko = 0, bezGoli = 0;
+    for (const m of wsz) if (!m.zKariery && !m.walkower && m.gd + m.gg > 0 && !m.gole) bezGoli++;
+    for (const m of sts.rundy[1]?.mecze ?? []) for (const d of [m.dom, m.gosc]) { const k = kadraDruzyny(s, d, sezon); if (k.length < 11 || k.some((z) => !z.dna)) bezKadry++; if (d.poziom >= 4 && k.some((z) => z.realny)) realniNisko++; }
+    for (const w of sp.wojewodzkie) for (const rd of w.rundy.slice(-1)) for (const m of rd.mecze) for (const d of [m.dom, m.gosc]) if (d.poziom >= 4 && kadraDruzyny(s, d, sezon).some((z) => z.realny)) realniNisko++;
+    if (realniNisko) blad(`kadry: ${realniNisko} drużyn III ligi i niżej z prawdziwymi osobami (mają być generowane)`); else ok("kadry: III liga i niżej — wyłącznie osoby generowane z DNA");
+    if (bezGoli) blad(`strzelcy: ${bezGoli} meczów z golami bez zapisu strzelców z symulacji`);
     if (zle) blad(`strzelcy: ${zle} meczów z liczbą strzelców ≠ goli / minuta poza meczem`); else ok(`strzelcy: ${gole} goli w ${wsz.length} meczach — każdy z autorem (kadry z DNA)`);
     if (bezKadry) blad(`kadry: ${bezKadry} drużyn I rundy STS PP bez pełnej kadry z DNA`);
     const krol = krolowieStrzelcow(s, sts.rundy.flatMap((x) => x.mecze), 3, sezon); if (krol[0]) ok(`król strzelców STS PP: ${krol.map((k) => `${k.kto} (${k.klub}) ${k.gole}`).join(", ")}`); }
@@ -106,7 +113,7 @@ function sprawdzSezon(s: StanGry, sezon: number, opis: string) {
     const kop = sts.rundy.map((_, i) => kopciuszek(sts, i)).filter(Boolean); const pg = pogromcy(sts);
     ok(`smaczki: Kopciuszkowie ${kop.map((k) => `${k!.d.nazwa}(${k!.d.klasa})`).slice(0, 4).join(", ")}${pg[0] ? ` · pogromca ${pg[0].d.nazwa}: ${pg[0].ofiary.map((o) => o.nazwa).join(", ")}` : ""}`);
     for (const [i, x] of kop.entries()) if (x && ranga(x.d) < 4) blad(`Kopciuszek ${i} z klasy ${x.d.klasa}`);
-    const pl = paryLosowania(s, sts, 2, "—"); if (pl.length !== sts.rundy[2].mecze.length) blad(`losowanie: ${pl.length} par ≠ ${sts.rundy[2].mecze.length}`); }
+    const pl = paryLosowania(s, sts, 2); if (pl.length !== sts.rundy[2].mecze.length) blad(`losowanie: ${pl.length} par ≠ ${sts.rundy[2].mecze.length}`); }
   if (arg("--pokaz")) {
     for (const rd of sts.rundy) log(`    ${rd.nazwa} ${rd.daty?.join("/") ?? rd.data}: ${rd.mecze.slice(0, 6).map((m) => `${m.dom.nazwa}(${m.dom.klasa}) ${tekstWyniku(m)} ${m.gosc.nazwa}(${m.gosc.klasa})`).join(" · ")}${rd.mecze.length > 6 ? " …" : ""}`);
     for (const w of sp.wojewodzkie) log(`    ${w.kod} ${w.uczestnikow} druż., ${w.rundy.length} rund: ${w.zwyciezca?.nazwa} (${w.zwyciezca?.klasa}) — ${w.finalista?.nazwa ?? "?"} · ${w.rundy[w.rundy.length - 1]?.data}`);
@@ -139,6 +146,13 @@ for (const { sc, opis } of SCEN) {
   if (zw25?.nazwa !== "Górnik Zabrze" || fin25?.nazwa !== "Raków Częstochowa") blad(`API zdobywcaPP/finalistaPP 2025/26: ${zw25?.nazwa}/${fin25?.nazwa}`);
   if (!zdobywcaPP(s, s.sezon)) blad("API zdobywcaPP(s, sezon) bez wyniku");
 }
+// losowanie wg regulaminu (losowanie.ts): koszyk I zawsze gospodarzem i z rywalem z koszyka II; jeden koszyk — gospodarz niższa klasa
+{ const r = (() => { let x = 7; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })();
+  const pole = Array.from({ length: 20 }, (_, i) => ({ n: i, k: i < 6 ? 6 : 1 + (i % 4), zpn: i < 6 }));
+  const w = losujPary(pole, r, { klasa: (x) => x.k, koszykI: (x) => x.zpn });
+  const zle = w.pary.filter(([a, b]) => (a.zpn && b.zpn) || (b.zpn && !a.zpn)).length + w.pary.filter(([a, b]) => !a.zpn && !b.zpn && b.k > a.k).length;
+  const w2 = losujPary(pole.slice(0, 7), r, { klasa: (x) => x.k });
+  if (zle || w.pary.length !== 10 || w2.pary.length !== 3 || w2.wolny === undefined) blad(`losowanie: koszyki/gospodarze/wolny los (${zle} błędnych par)`); else ok("losowanie: koszyk I → gospodarz z rywalem z koszyka II, jeden koszyk → gospodarz niższa klasa, wolny los przy nieparzystej liczbie"); }
 // regionalne superpuchary: przegląd źródeł dla wszystkich 16 ZPN, rozgrywany tylko potwierdzony
 { const brak = KODY_ZPN.filter((k) => !SUPERPUCHARY_SPRAWDZONE[k]); const sa = Object.entries(SUPERPUCHARY_SPRAWDZONE).filter(([, v]) => v.jest).map(([k]) => k);
   if (brak.length) blad(`superpuchary regionalne: brak wpisu przeglądu dla ${brak.join(", ")}`); else ok(`superpuchary regionalne: 16/16 ZPN sprawdzonych, potwierdzone: ${sa.join(", ")}`); }
@@ -154,9 +168,12 @@ if (arg("--kariera")) for (const poziom of [2, 6]) {
   const s = nowaGra("Tester", SCIEZKI[0]); const l = s.ligi[poziom - 1]; rozpocznijKariere(s, l.kluby[2]);
   log(`\n▶ Kariera: ${s.kluby[s.mojKlub].nazwa} (${l.nazwa}) — start w pucharze: ${s.puchar?.nazwaRundy}, harmonogram ${JSON.stringify(s.puchar?.harmonogram)}`);
   const RE = /STS Puchar Polski —|STS PP —|Finały Pucharu Polski na szczeblu ZPN|Finał STS Pucharu|Superpuchar/; const zebrane = new Set<string>();
-  const opr = { n: 0, zle: 0, przyklad: "" }; const widziane = new Set<string>();
+  const opr = { n: 0, zle: 0, przyklad: "" }; const widziane = new Set<string>(); let losOk = 0, losZle = 0, losBrak = 0;
+  { const l = losowanieNaZywo(s); if (l && !l.los.pary.some((x) => x.includes(s.mojKlub)) && l.los.wolny !== s.mojKlub) blad("losowanie na żywo: klub gracza poza parami"); }
   let d = 0; const t0 = performance.now(); while (!s.koniecSezonu && d++ < 520) {
     const mp = (s.dzien ?? 0) >= 0 && s.puchar && !["odpadl", "zakonczony"].includes(s.puchar.faza) ? (() => { try { return meczPucharuGracza(s); } catch { return null; } })() : null;
+    if (mp) { const p = s.puchar!; const los = losowanieRundy(s, p.faza, p.runda); const para = los?.pary.find((x) => x.includes(s.mojKlub));
+      if (!los) losBrak++; else if (!para || para[0] !== mp.para[0] || para[1] !== mp.para[1]) { if (!(p.faza === "glowny" && p.runda === 6)) losZle++; } else losOk++; }
     if (mp && !widziane.has(mp.nazwa)) { widziane.add(mp.nazwa); opr.n++; const o = mp.oprawa; if (!o?.godz || (/STS/.test(mp.nazwa) && !o.transmisja)) opr.zle++; else if (!opr.przyklad || /STS/.test(mp.nazwa)) opr.przyklad = `${mp.nazwa}: ${o.godz}${o.noc ? " 💡" : ""}, ${o.transmisja ?? "bez transmisji"}${o.obiekt ? `, ${o.obiekt}` : ""}`; }
     dalejDzien(s); for (const w of s.wiadomosci.slice(0, 10)) if (RE.test(w.tekst)) zebrane.add(w.tekst); }
   const zap = (s as StanGry & { pucharyKraju?: Record<number, { zpn: Record<string, unknown>; sts?: { zw: string } }> }).pucharyKraju?.[rokJesieni(s.sezon)];
@@ -166,6 +183,13 @@ if (arg("--kariera")) for (const poziom of [2, 6]) {
   const news = [...zebrane].map((tekst) => ({ tekst }));
   if (news.length < 1) uwaga(`kariera: brak wiadomości o pucharach kraju`); else ok(`kariera: ${news.length} wiadomości o pucharach kraju, ${d} dni w ${Math.round((performance.now() - t0) / 1000)} s`);
   if (arg("--pokaz")) for (const w of news) log(`     · ${w.tekst.slice(0, 260)}`);
+  if (losZle) blad(`kariera: ${losZle} meczów gracza niezgodnych z losowaniem rundy`); else ok(`kariera: mecze gracza z losowania całej rundy przez silnik (${losOk} dni meczowych${losBrak ? `, bez losowania: ${losBrak}` : ""})`);
+  { const sp = sezonPucharow(s); const w = sp.wojewodzkie.find((x) => x.rundy.some((r) => r.mecze.some((m) => (m.gole?.length ?? 0) > 0 && !m.dom.id)));
+    const m = w?.rundy.flatMap((r) => r.mecze).find((x) => (x.gole ?? []).some((g) => g.strona === "dom" && !g.samoboj) && !x.dom.id);
+    const g = m?.gole?.find((x) => x.strona === "dom" && !x.samoboj);
+    if (m && g) { const ile0 = Object.keys(s.zawodnicy).length; const id = zawodnikZKadry(s, m.dom, { dna: g.dna ?? -1, id: g.id, nazwisko: g.kto.replace(/^\S+\s/, "") }); const z = id ? s.zawodnicy[id] : undefined;
+      if (!z || z.dna !== g.dna || !s.kluby[z.klubId ?? ""]) blad(`utrwalenie zawodnika z kadry pucharowej: ${g.kto} (${m.dom.nazwa}) — brak w świecie gry`);
+      else ok(`utrwalenie: ${z.imie} ${z.nazwisko} (${s.kluby[z.klubId!].nazwa}, DNA ${z.dna}) w świecie gry (+${Object.keys(s.zawodnicy).length - ile0} osób) — profil, skauting, transfer`); } }
   if (!opr.n) uwaga("kariera: brak meczu pucharowego z oprawą"); else if (opr.zle) blad(`kariera: oprawa meczu gracza bez godziny/transmisji (${opr.zle}/${opr.n})`); else ok(`kariera: oprawa ${opr.n} meczów pucharowych gracza — ${opr.przyklad}`);
   const nazwy = (s.puchar?.historia ?? []).map((h) => h.nazwa);
   if (nazwy.some((n) => /1\/32/.test(n))) blad("kariera: nazwa rundy „1/32” (od 2026/27: I runda)");

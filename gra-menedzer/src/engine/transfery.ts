@@ -72,7 +72,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   if (!z) return "Brak zawodnika.";
   if (z.klubId === s.mojKlub || z.macierzysty === s.mojKlub) return "To Twój zawodnik (także wypożyczony z Twojego klubu).";
   if (z.macierzysty) return `${z.imie} ${z.nazwisko} jest tylko wypożyczony — oferta do klubu macierzystego po powrocie.`;
-  { const minW = transferMiedzynarodowy(s, z) ? wiekMinimalny(z) : 15; if (z.wiek < minW) return `${z.imie} ${z.nazwisko} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat (${!z.kraj || z.kraj === "Polska" ? "PZPN" : "FIFA art. 19"}).`; }
+  { const minW = transferMiedzynarodowy(s, z) ? wiekMinimalny(z) : 15; if (z.wiek < minW) return `${z.imie} ${z.nazwisko} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat (${!z.kraj || z.kraj === "Polska" ? "PZPN" : "przepisy FIFA"}).`; }
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
   // FIFA RSTP art. 6 ust. 1 / uchwała PZPN: zawodnik bez przynależności klubowej (wolny) może być zarejestrowany także poza oknem.
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";

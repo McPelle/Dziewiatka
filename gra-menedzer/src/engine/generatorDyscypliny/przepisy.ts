@@ -32,7 +32,7 @@ export const PAUZA_ZA_NAPOMNIENIA: Zrodlo & { pauza: (n: number) => number } = {
 /** [RD26] art. 60 § 1 — puchar: 2. napomnienie — 1 mecz, 4. — 2, 6. — 2 (engine/puchar.ts ma własną ewidencję — tu opis). */
 export const PAUZA_PUCHAR: Zrodlo & { progi: [number, number][] } = { progi: [[2, 1], [4, 2], [6, 2]], zrodlo: "Regulamin Dyscyplinarny PZPN (styczeń 2026), art. 60 § 1", pewne: true };
 /** Podstawa do tekstów w grze (zweryfikowana) — kary za napomnienia. */
-export const PODSTAWA_ZOLTE = "art. 58 § 1 Regulaminu Dyscyplinarnego PZPN";
+export const PODSTAWA_ZOLTE = "Regulamin Dyscyplinarny PZPN — kary za napomnienia"; // [RD26] art. 58 § 1
 
 /** Odstępstwa wojewódzkie od pauz za żółte (klucz `KOD:typLigi`) — dopuszczalne, bo wg [RD26] art. 58 § 1 zd. 2 od IV ligi
  *  w dół o stosowaniu automatycznej dyskwalifikacji decyduje wojewódzki ZPN. Brak wpisu = progi 4/8/12/16 (np. DZPN, K-PZPN). */

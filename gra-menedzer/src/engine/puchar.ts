@@ -273,7 +273,7 @@ function nowyPucharWew(s: StanGry): Puchar {
   }
   p.pole = pole;
   s.puchar = p; // nazwy rund zależą od planu
-  if (dobrowolny(s, s.mojKlub)) wiadomosc(s, `📝 ${klasaPP(s, s.mojKlub) === "NZ" ? "" : `Klasa ${klasaPP(s, s.mojKlub)}: `}udział w ${pucharRegion(s).gen} jest dobrowolny (${r.zrodlo}) — zarząd zgłosił drużynę. Zgłoszenie można wycofać w zakładce Puchary przed pierwszym meczem.`);
+  if (dobrowolny(s, s.mojKlub)) wiadomosc(s, `📝 ${klasaPP(s, s.mojKlub) === "NZ" ? "" : `Klasa ${klasaPP(s, s.mojKlub)}: `}udział w ${pucharRegion(s).gen} jest dobrowolny — zarząd zgłosił drużynę. Zgłoszenie można wycofać w zakładce Puchary przed pierwszym meczem.`);
   if (startI >= plan.length) przejdzDoEtapuII(s, p);
   const nazwy = nazwyRegion(s, p);
   p.nazwaRundy = nazwy[0];

@@ -108,7 +108,7 @@ function zawodnicy(c: Ctx, wynikMoj: Wynik | undefined) {
         z.zawieszenie = Math.max(prev[1], z.zawieszenie - zolta);
         if (moj || kwotaZ) dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: moj, pewne: bezPauzy.pewne, kwota: kwotaZ || undefined,
           tresc: `${z.kartki}. napomnienie w sezonie — bez dyskwalifikacji (w tej klasie rozgrywkowej wyłącznie kary pieniężne${kwotaZ ? `: ${zl(kwotaZ)}` : ""})`,
-          podstawa: `regulamin rozgrywek ${zwiazekGracza(s).dop} (art. 58 § 1 zd. 2 RD PZPN)` });
+          podstawa: `regulamin rozgrywek ${zwiazekGracza(s).dop}` }); // RD PZPN art. 58 § 1 zd. 2
         zolta = 0;
       } else if (zolta > 0) {
         dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: moj, pewne: true, wymiar: zolta,
@@ -226,7 +226,7 @@ function walkowery(c: Ctx): string[] {
       } else if (mojPow) {
         powod = mojPow.replace(/^Walkower [0-9]:[0-9]\s*(dla Was|przeciw Wam)?\s*—\s*/, "").replace(/\.$/, "");
         if (/nieuprawnion|zawieszon|karty zgłoszeniowej|protokole/i.test(mojPow)) {
-          kwota = zaokr(skalaKar(winny.poziom) * 0.25); winny.kasa -= kwota; podstawa = NIEUPRAWNIONY.zrodlo.split(" — ")[0];
+          kwota = zaokr(skalaKar(winny.poziom) * 0.25); winny.kasa -= kwota; podstawa = "Regulamin Dyscyplinarny PZPN — wystawienie zawodnika nieuprawnionego"; // NIEUPRAWNIONY.zrodlo
           powod = winnyId === s.mojKlub ? powod : "udział w zawodach zawodnika nieuprawnionego";
         }
       }

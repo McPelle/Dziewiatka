@@ -123,7 +123,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
 
     // ——— rzędy: pozycje, staffaż (ludzie z różnych rzędów między sobą), wysokości ———
     const { SP, SP_PRZOD } = UKLAD;
-    const RZ = { tyl: { z: -0.78, y: 0.44 }, srodek: { z: -0.08, y: 0 }, przod: { z: 0.72, y: 0 } };
+    const RZ = { tyl: { z: -0.85, y: 0.78 }, srodek: { z: -0.08, y: 0 }, przod: { z: 0.72, y: 0 } };
     const xRzedu = (n: number, sp: number, prz: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp + prz);
     const nP = we.przod.length, nS = we.srodek.length, nT = we.tyl.length;
     const przS = (nS - nP) % 2 === 0 ? SP / 2 : 0, przT = (nT - nS) % 2 === 0 ? (przS ? 0 : SP / 2) : przS;
@@ -158,7 +158,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
       const h = hasz(`${x}|${rzad}`) / 4294967296;
       // pozy (studio ruchu: ustawPozeZdjecia — od razu, bez pozy T): górny rząd ręce za plecami, środkowy stoi, pierwszy siedzi;
       // sztab stojący po swojemu (z DNA: ręce za plecami albo na biodrach)
-      ustawPozeZdjecia(p, siedzi ? "siedzi" : rzad === "tyl" ? "rekeZaPlecami" : m.typ === "sztab" ? (hasz(m.p.klucz) % 2 ? "rekeNaBiodrach" : "rekeZaPlecami") : "stoi", siedzi ? 0.2 + h * 0.2 : h);
+      ustawPozeZdjecia(p, siedzi ? (m.typ === "sztab" ? "siedziRekeSkrzyz" : "siedzi") : rzad === "tyl" ? "rekeZaPlecami" : m.typ === "sztab" ? (hasz(m.p.klucz) % 2 ? "rekeNaBiodrach" : "rekeZaPlecami") : "stoi", siedzi ? 0.2 + h * 0.2 : h);
       p.twarzM?.ustawEmocje({ radosc: 0.3 + h * 0.35 }, 0.05); // „uśmiech do zdjęcia”, każdy trochę inaczej
       scena.add(p.g); postacie.push({ p, rzad, stoiSztab: m.typ === "sztab" && !siedzi });
       if (++n % 6 === 0) await klatka();
@@ -181,13 +181,13 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     const ndcY = (p: THREE.Vector3) => p.clone().project(cam).y;
     const stopy = new THREE.Vector3(0, 0, RZ.przod.z + 0.55);
     let lo = -1, hi = 3; // wysokość punktu celowania: bisekcja, aż stopy pierwszego rzędu trafią w 93% wysokości kadru
-    for (let i = 0; i < 24; i++) { const ty = (lo + hi) / 2; cam.position.set(0, 1.7, D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); if (ndcY(stopy) < -0.86) hi = ty; else lo = ty; }
+    for (let i = 0; i < 24; i++) { const ty = (lo + hi) / 2; cam.position.set(0, 2.45, D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); if (ndcY(stopy) < -0.86) hi = ty; else lo = ty; }
     // tło: płaszczyzna dokładnie w kadrze na głębokości zTla (od murawy do górnej krawędzi kadru)
     const zTla = -2.6;
     const naTle = (ny: number) => { const v = new THREE.Vector3(0, ny, 0.5).unproject(cam).sub(cam.position); const s = (zTla - cam.position.z) / v.z; return cam.position.y + v.y * s; };
     const yGora = naTle(1) + 0.05, odlTla = D - zTla;
     const szerTla = 2 * odlTla * Math.tan(hfov / 2) * 1.08, wysTla = yGora;
-    const glowyTyl = ndcY(new THREE.Vector3(0, RZ.tyl.y + 2.0, RZ.tyl.z)); // górna krawędź głów górnego rzędu (NDC)
+    const glowyTyl = ndcY(new THREE.Vector3(0, RZ.tyl.y + 1.98, RZ.tyl.z)); // górna krawędź głów górnego rzędu (NDC)
     const banerDo = Math.max(0.1, Math.min(0.3, (yGora - naTle(Math.min(0.98, glowyTyl + 0.03))) / wysTla)); // dolna krawędź banera (ułamek wysokości tła od góry) tuż nad głowami
     const tlo = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, wysTla), new THREE.MeshBasicMaterial({ map: teksturaTrybuny(we, herb, szerTla, wysTla, banerDo), toneMapped: false }));
     tlo.position.set(0, wysTla / 2, zTla); scena.add(tlo);

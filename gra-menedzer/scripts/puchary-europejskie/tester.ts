@@ -23,10 +23,11 @@ import type { HistoriaUefa, MeczU, Rozg, SezonUefa, Etap } from "../../src/engin
 import { KADRY } from "../../src/data/kluby-europejskie/kadry";
 import { ALIASY_DANYCH } from "../../src/data/kluby-europejskie";
 import type { Silnik } from "../../src/engine/generatorPucharowEuropejskich/symulacja";
-import { kadraZastepcza } from "../../src/engine/generatorPucharowEuropejskich/skladyZastepcze";
+import { kadraZastepcza, puleZKadr } from "../../src/engine/generatorPucharowEuropejskich/skladyZastepcze";
 import { krolowieStrzelcow } from "../../src/engine/generatorPucharowEuropejskich/symulacja";
 // silnik testu: prawdziwe kadry klubów zagranicznych (jak gra.ts → kadraDoSkladu), polskie — bez kadr (świat gry nie jest tu tworzony)
-const SILNIK_TEST: Silnik = { kadra: (k, sz) => { const w = KADRY[k] ?? KADRY[ALIASY_DANYCH[k]]; return w?.length ? w.map(([im, nz, , , poz, , nr]) => ({ n: im ? `${im[0]}. ${nz}` : nz, poz, ...(nr ? { nr } : {}) })) : kadraZastepcza(k, sz.uczestnicy[k]?.kraj ?? "", sz.rok); } };
+const PULE = puleZKadr(KADRY);
+const SILNIK_TEST: Silnik = { kadra: (k, sz) => { const w = KADRY[k] ?? KADRY[ALIASY_DANYCH[k]]; return w?.length ? w.map(([im, nz, , , poz, , nr]) => ({ n: im ? `${im[0]}. ${nz}` : nz, poz, ...(nr ? { nr } : {}) })) : kadraZastepcza(k, sz.uczestnicy[k]?.kraj ?? "", sz.rok, PULE); } };
 const argv = process.argv.slice(2);
 let bledy = 0, ok = 0;
 const sprawdz = (warunek: boolean, opis: string, szczegoly?: unknown) => {

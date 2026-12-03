@@ -331,7 +331,7 @@ export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, 
     if ((z.kontraktDo ?? 0) <= s.sezon) uwagi.push("Kontrakt wygasa po sezonie — umowa wstępna możliwa (w ostatnich 6 miesiącach umowy).");
   } else uwagi.push("Bez przynależności klubowej — można podpisać także poza oknem (wolny zawodnik, rejestracja w Extranecie PZPN).");
   const minW = wiekMinimalny(z);
-  if (z.wiek < minW) uwagi.push(`Za młody na kontrakt: ${minW} lat (${!z.kraj ? "PZPN" : "FIFA art. 19"}). Można obserwować i trenować w akademii.`);
+  if (z.wiek < minW) uwagi.push(`Za młody na kontrakt: ${minW} lat (${!z.kraj ? "PZPN" : "przepisy FIFA"}). Można obserwować i trenować w akademii.`);
   else if (z.wiek < 18) uwagi.push("Niepełnoletni — umowa maks. 3 lata, zgoda rodziców/opiekunów.");
   if (z.wiek <= 23 && z.kariera?.length) uwagi.push("U-23: przy podpisie ekwiwalent za wyszkolenie dla poprzedniego klubu (uchwała PZPN).");
   if (z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue) uwagi.push("Spoza UE — wymagane zezwolenie na pracę i certyfikat ITC (transfer międzynarodowy).");

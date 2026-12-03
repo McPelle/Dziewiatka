@@ -9,9 +9,20 @@ import type { ZawodnikSkladu } from "./symulacja";
 const pamiec = new Map<string, ZawodnikSkladu[]>();
 const UKLAD: [ZawodnikSkladu["poz"], number][] = [["BR", 3], ["OBR", 8], ["POM", 7], ["NAP", 5]];
 
-export function kadraZastepcza(klucz: string, kodKraju: string, rok: number): ZawodnikSkladu[] {
+/** Pule imion i nazwisk wg narodowości z prawdziwych kadr (imię i nazwisko losowane NIEZALEŻNIE — nowe, fikcyjne osoby). */
+export type Pule = Map<string, { imiona: string[]; nazwiska: string[] }>;
+export function puleZKadr(kadry: Record<string, [string, string, string, string, ...unknown[]][]>): Pule {
+  const p: Pule = new Map();
+  for (const lista of Object.values(kadry)) for (const [imie, nazwisko, , kraj] of lista) {
+    if (!kraj) continue; const x = p.get(kraj) ?? { imiona: [], nazwiska: [] }; if (imie) x.imiona.push(imie); if (nazwisko) x.nazwiska.push(nazwisko); p.set(kraj, x);
+  }
+  return p;
+}
+export function kadraZastepcza(klucz: string, kodKraju: string, rok: number, pule?: Pule): ZawodnikSkladu[] {
   const kl = `${klucz}|${rok}`; const jest = pamiec.get(kl); if (jest) return jest;
-  const nar = narodowoscKraju(KRAJE[kodKraju]?.nazwa);
+  const krajN = KRAJE[kodKraju]?.nazwa;
+  const n0 = narodowoscKraju(krajN); const zKadr = krajN ? pule?.get(krajN) : undefined;
+  const nar = n0?.nazwiska.length ? n0 : zKadr && zKadr.nazwiska.length >= 8 ? zKadr : n0;
   const R = rng(hasz(klucz), rok, "kadra-zastepcza");
   const uzyte = new Set<string>(); const out: ZawodnikSkladu[] = []; let nr = 1;
   for (const [poz, n] of UKLAD) for (let i = 0; i < n; i++) {

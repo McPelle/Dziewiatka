@@ -1,10 +1,12 @@
 // 📚 Encyklopedia polskiej piłki: mistrzowie, Puchar i Superpuchar, królowie strzelców, rekordy, reprezentacja,
-// kluby, legendy, stadiony, PZPN, ciekawostki. Zakładki + wyszukiwarka + zwijane sekcje; źródła przy każdej sekcji.
+// kluby, legendy, stadiony, PZPN, ciekawostki. Zakładki + wyszukiwarka + zwijane sekcje. Źródła zostają w danych
+// (pola zrodlo/zrodla) — gracz ich nie widzi; teksty z danych przechodzą przez bezZrodel (bez przypisów i „wg …”).
 import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ENCYKLOPEDIA } from "../data/encyklopedia";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
+import { bezZrodel } from "../engine/bezZrodel";
 
 const ZAKLADKI: [string, string][] = [
   ["mistrzowie", "🏆 Mistrzowie"], ["puchar", "🥇 Puchar i Superpuchar"], ["krolowieStrzelcow", "👑 Królowie strzelców"],
@@ -29,30 +31,23 @@ const etyk = (k: string) => ETYKIETY[k] ?? k.replace(/([A-Z])/g, " $1").replace(
 
 function wartoscTekst(v: unknown): string {
   if (v == null) return "—";
-  if (Array.isArray(v)) return v.map((x) => (typeof x === "object" ? Object.values(x as object).filter((y) => typeof y !== "object").join(" ") : String(x))).join(", ");
+  if (Array.isArray(v)) return v.map((x) => (typeof x === "object" ? Object.entries(x as object).filter(([k, y]) => typeof y !== "object" && !UKRYTE.has(k)).map(([, y]) => bezZrodel(String(y))).join(" ") : bezZrodel(String(x)))).join(", ");
   if (typeof v === "object") return Object.entries(v as object).filter(([k]) => !UKRYTE.has(k)).map(([k, x]) => `${etyk(k)}: ${wartoscTekst(x)}`).join(" · ");
-  return String(v);
-}
-function Zrodla({ v }: { v: unknown }) {
-  const lista = (Array.isArray(v) ? v : v ? [v] : []).map(String);
-  if (!lista.length) return null;
-  const dom = [...new Set(lista.map((u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }))];
-  void dom; return null; // źródeł danych nie pokazujemy w grze
+  return bezZrodel(String(v));
 }
 
 function Element({ x, q }: { x: unknown; q: string }) {
-  if (typeof x !== "object" || x == null) return <Text style={[st.maly, { color: K.tekst, paddingVertical: 2 }]}>• {String(x)}</Text>;
+  if (typeof x !== "object" || x == null) return <Text style={[st.maly, { color: K.tekst, paddingVertical: 2 }]}>• {bezZrodel(String(x))}</Text>;
   const o = x as Record<string, unknown>;
   const tk = TYTUL_POLA.filter((k) => o[k] != null && typeof o[k] !== "object").slice(0, 2);
-  const tytul = tk.map((k) => String(o[k])).join(" · ");
-  const reszta = Object.entries(o).filter(([k]) => !UKRYTE.has(k) && !tk.includes(k));
+  const tytul = tk.map((k) => bezZrodel(String(o[k]))).join(" · ");
+  const reszta = Object.entries(o).filter(([k, v]) => !UKRYTE.has(k) && !tk.includes(k) && wartoscTekst(v) !== "");
   return (
     <View style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
       {!!tytul && <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "800" }]}>{podswietl(tytul, q)}</Text>}
       {reszta.map(([k, v]) => (
         <Text key={k} style={[st.maly, { marginTop: 1 }]}><Text style={{ color: K.szary }}>{etyk(k)}: </Text><Text style={{ color: K.tekst }}>{podswietl(wartoscTekst(v), q)}</Text></Text>
       ))}
-      {"zrodlo" in o && typeof o.zrodlo === "string" && <Zrodla v={o.zrodlo} />}
     </View>
   );
 }
@@ -83,15 +78,14 @@ function Lista({ lista, q }: { lista: unknown[]; q: string }) {
 function Sekcja({ nazwa, v, q, gl }: { nazwa: string; v: unknown; q: string; gl: number }) {
   const [otw, setOtw] = useState(gl === 0 || !!q);
   if (UKRYTE.has(nazwa) || !pasuje(v, q)) return null;
-  if (v == null || typeof v !== "object") return (
-    <Text style={[st.maly, { marginTop: 3 }]}><Text style={{ color: K.szary }}>{etyk(nazwa)}: </Text><Text style={{ color: K.tekst }}>{podswietl(String(v), q)}</Text></Text>
+  if (v == null || typeof v !== "object") return !bezZrodel(String(v ?? "")) ? null : (
+    <Text style={[st.maly, { marginTop: 3 }]}><Text style={{ color: K.szary }}>{etyk(nazwa)}: </Text><Text style={{ color: K.tekst }}>{podswietl(bezZrodel(String(v)), q)}</Text></Text>
   );
   const o = v as Record<string, unknown>;
   const tresc = Array.isArray(v) ? <Lista lista={v} q={q} /> : (
     <View>
-      {typeof o.opis === "string" && <Text style={[st.maly, { marginBottom: 4 }]}>{o.opis}</Text>}
+      {typeof o.opis === "string" && !!bezZrodel(o.opis) && <Text style={[st.maly, { marginBottom: 4 }]}>{bezZrodel(o.opis)}</Text>}
       {Object.entries(o).filter(([k]) => k !== "opis").map(([k, x]) => <Sekcja key={k} nazwa={k} v={x} q={q} gl={gl + 1} />)}
-      <Zrodla v={o.zrodla ?? o.zrodlo} />
     </View>
   );
   if (gl === 0) return tresc;
@@ -117,7 +111,7 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
           <ScrollView contentContainerStyle={{ padding: 16 }} stickyHeaderIndices={[1]}>
             <View>
               <Text style={st.tytul}>{meta.tytul}</Text>
-              <Text style={[st.maly, { marginBottom: 6 }]}>{meta.opis} Stan na {meta.stanNa}.</Text>
+              <Text style={[st.maly, { marginBottom: 6 }]}>Historia polskiej piłki w pigułce: mistrzowie, puchary, rekordy, reprezentacja, kluby i legendy. Stan na {meta.stanNa}.</Text>
             </View>
             <View style={{ backgroundColor: K.tlo ?? "#0d1117", paddingBottom: 6 }}>
               <TextInput value={q} onChangeText={setQ} placeholder="Szukaj: klub, piłkarz, sezon, stadion…" placeholderTextColor={K.szary}

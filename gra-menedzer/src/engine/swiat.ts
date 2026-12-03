@@ -11,6 +11,9 @@ import { obsadzSztabKlubu, odswiezRynekSztabu } from "./sztab";
 import { generujPuleSedziow } from "../data/sedziowie";
 import { nowyAgent } from "./generatorRynku/agenci";
 import { klubDoKariery } from "./generatorKarier/klubyKariery";
+import { POZIOM_REALNYCH, wiekWgKlasy } from "./osobyGenerowane/osoby";
+import { odrealnijKluby } from "./osobyGenerowane/straz";
+import { czyRealnaOsoba } from "./osobyGenerowane/realne";
 import { miastoMs } from "./generatorRozmow/odmiana"; // tylko odczyt (miejscownik miejscowości) — bez importów, bez cykli
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GORALSKIE, PRZEDROSTKI, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../data/nazwy";
 import ROSTERY_JSON from "../../assets/rostery.json";
@@ -180,6 +183,8 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
     kraj = n.kraj; imie = wybierz(n.imiona); nazwisko = wybierz(n.nazwiska);
   } else {
     imie = wybierz(IMIONA); nazwisko = nazwiskoRegionalne(s.sciezka);
+    // III liga i niżej: nikt nie nosi imienia i nazwiska prawdziwej osoby z danych gry (inne imię, to samo regionalne nazwisko)
+    if (poziom > POZIOM_REALNYCH) for (let p = 0; p < 20 && czyRealnaOsoba(imie, nazwisko); p++) imie = wybierz(IMIONA);
   }
   const z: Zawodnik = {
     id: noweId(s, "z"),
@@ -677,7 +682,8 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
       // Prawdziwe nazwiska tylko dla zawodowców (poziom 1–3: Ekstraklasa, 1. i 2. liga);
       // III liga → klasa B mają zawodników w pełni generowanych (amatorzy = bez danych osobowych). Atrybuty zawsze generowane.
       const dodajZaw = (poz: Pozycja, imie?: string, nazw?: string) => {
-        const z = nowyZawodnik(s, poziom, poz); // nowyZawodnik nadaje konkretną pozycję szczegółową (pozS) w obrębie kategorii
+        // III liga i niżej: struktura wieku wg klasy (osobyGenerowane: młodzieżowcy w III lidze, „oldboje” w klasach A–C)
+        const z = nowyZawodnik(s, poziom, poz, poziom > POZIOM_REALNYCH ? { wiek: wiekWgKlasy(poziom, Math.random) } : {}); // nowyZawodnik nadaje konkretną pozycję szczegółową (pozS) w obrębie kategorii
         rozwinAtrybuty(z, premia + klasaKlubu);
         z.potencjal = Math.max(z.potencjal, z.umiej);
         z.pensja = pensjaDla(z.umiej, poziom);
@@ -760,6 +766,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
   odswiezRynekSztabu(s); // rynek wolnych specjalistów sztabu (bez klubu) na start
   generujPuleSedziow(s); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); // prawdziwe transfery z letniego okna sezonu startowego
+  odrealnijKluby(s, "start"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
   zapewnijDna(s); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA

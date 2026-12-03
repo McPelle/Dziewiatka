@@ -23,7 +23,8 @@ import { NAZWA_R, nazwaEtapu } from "./dostep";
 import { obsadaSezonu, klubPoId, type PolskiKandydat } from "./obsada";
 import { doszedl, lambdy, przetworzDo, utworzSezon, ROZG, rywaleLP, tabelaLP, tekstWyniku, wspSezonuKraju, wynikPary, type Kontekst, type Silnik, type WynikU, type ZawodnikSkladu } from "./symulacja";
 import { ALIASY_DANYCH } from "../../data/kluby-europejskie";
-import { kadraZastepcza } from "./skladyZastepcze";
+import { kadraZastepcza, puleZKadr, type Pule } from "./skladyZastepcze";
+let puleKadr: Pule | null = null;
 import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
 import { fmtEur, zl } from "./premie";
@@ -133,11 +134,11 @@ const imieN = (imie: string | undefined, nazwisko: string) => (imie ? `${imie[0]
 function kadraDoSkladu(s: StanGry, sz: SezonUefa, k: string): ZawodnikSkladu[] | undefined {
   const id = idGry(k) ?? sz.goscie?.[k];
   if (id && s.kluby[id]) return s.kluby[id].zawodnicy.map((x) => s.zawodnicy[x]).filter((z) => z && !(z.kontuzja > 0))
-    .sort((a, b) => (b.umiej ?? 0) - (a.umiej ?? 0)).map((z) => ({ n: imieN(z.imie, z.nazwisko), poz: z.pozycja as ZawodnikSkladu["poz"], ...(z.numer ? { nr: z.numer } : {}) }));
+    .sort((a, b) => (b.umiej ?? 0) - (a.umiej ?? 0)).map((z) => ({ n: imieN(z.imie, z.nazwisko), poz: z.poz as ZawodnikSkladu["poz"], ...(z.numer ? { nr: z.numer } : {}) }));
   const w = kadryWszystkie?.[k] ?? kadryWszystkie?.[ALIASY_DANYCH[k]];
   if (w?.length) return w.map(([imie, nazwisko, , , poz, , nr]) => ({ n: imieN(imie, nazwisko), poz, ...(nr ? { nr } : {}) }));
   if (!kadryWszystkie) return undefined; // prawdziwe kadry jeszcze się wczytują — bez strzelców (wynik bez zmian)
-  return kadraZastepcza(k, sz.uczestnicy[k]?.kraj ?? "", sz.rok);
+  return kadraZastepcza(k, sz.uczestnicy[k]?.kraj ?? "", sz.rok, (puleKadr ??= puleZKadr(kadryWszystkie)));
 }
 /** Wszystkie prawdziwe kadry (data/kluby-europejskie/kadry.ts — ładowane w tle przy pierwszym dniu sezonu UEFA). */
 let kadryWszystkie: Record<string, import("../../data/kluby-europejskie/typyRealne").WierszKadryEuro[]> | null = null;

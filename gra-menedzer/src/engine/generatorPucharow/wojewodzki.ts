@@ -147,6 +147,5 @@ export function zasadyWoj(kod: string): string[] {
     `Rozstrzygnięcie: ${dog}. Wymiany: ${r.zmiany ?? z?.zmiany.IV ?? 5} zawodników.`,
     `Kartki: osobna ewidencja pucharowa (2. ŻK — 1 mecz pauzy, 4. — ${kod === "WM" ? 1 : 2}); żółte z etapu ZPN anulowane po awansie do szczebla centralnego, kary za czerwone przechodzą (regulamin PZPN pkt 12.6–12.7).`,
     "Walkower (drużyna nie stawiła się): 3:0 dla rywala, kara wg regulaminu związku; wycofanie zgłoszenia przed meczem — bez kary (WMZPN: kara wg klasy).",
-    `Źródło: ${r.zrodlo}`,
   ];
 }

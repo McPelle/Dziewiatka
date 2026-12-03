@@ -6,6 +6,7 @@
 // utrwalenie w świecie gry (podgląd, skauting, transfer): silnik.ts klubDlaDruzyny / utrwalDruzyne.
 import { dnaTla, haszDna, losDna } from "../dna";
 import { ROSTERY_PELNE } from "../swiat";
+import { czyRealnaOsoba } from "../osobyGenerowane/realne";
 import { IMIONA, NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../../data/nazwy";
 import type { StanGry, Pozycja } from "../types";
 import type { Druzyna, GolPP, MeczPuch, ZawodnikPP } from "./typy";
@@ -44,7 +45,10 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
       const r = losDna(dnaTla("zawodnik", `kadraPP:${d.nazwa}:${gen}`, i));
       const pula = reg && r() < 0.35 ? reg : NAZWISKA;
       const dna = dnaTla("zawodnik", `kadraPP:${d.nazwa}:${gen}`, i);
-      return { imie: IMIONA[Math.floor(r() * IMIONA.length)], nazwisko: pula[Math.floor(r() * pula.length)], poz, nr: i < 11 ? i + 1 : 12 + i - 11, dna, q: 0.8 + losDna(dna ^ 0x5bd1e995)() * 0.4 };
+      let imie = IMIONA[Math.floor(r() * IMIONA.length)];
+      const nazwisko = pula[Math.floor(r() * pula.length)];
+      for (let p = 0; p < 20 && czyRealnaOsoba(imie, nazwisko); p++) imie = IMIONA[Math.floor(r() * IMIONA.length)]; // nigdy imię i nazwisko prawdziwej osoby
+      return { imie, nazwisko, poz, nr: i < 11 ? i + 1 : 12 + i - 11, dna, q: 0.8 + losDna(dna ^ 0x5bd1e995)() * 0.4 };
     });
   }
   pamiec.set(klucz, out); if (pamiec.size > 600) pamiec.delete(pamiec.keys().next().value!);

@@ -4,7 +4,6 @@
 //   node scripts/budowa3d/szereg.mjs [przod|bok|tyl|bieg|glowka]
 // Wynik: scratchpad/budowa3d/szereg_<widok>.png (albo $BUDOWA3D_TMP)
 import { createRequire } from "node:module";
-import { execFileSync } from "node:child_process";
 import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }

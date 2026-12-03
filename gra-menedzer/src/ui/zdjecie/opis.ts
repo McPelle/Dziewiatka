@@ -4,22 +4,23 @@ import { dnaOsoby } from "../../engine/dna";
 import type { Klub, Pracownik, StanGry } from "../../engine/types";
 import type { OsobaNaZdjeciu, ZdjecieDruzyny } from "../../engine/zdjeciaDruzyny";
 import { barwyKlubu } from "../barwy";
+import { wizerunekPoDna } from "../wizerunek"; // zdjęcie gracza na twarzy (trener, własni zawodnicy) — zmiana zdjęcia = nowy obraz
 import { uriHerbu } from "../Herb";
 import { strojMeczu } from "../naszywkiObraz";
 import { kity } from "../strojeDane";
 import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
 
-export const WERSJA_ZDJECIA_3D = 2;
+export const WERSJA_ZDJECIA_3D = 4;
 /** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
 export const UKLAD = { SP: 0.6, SP_PRZOD: 0.66 } as const;
 /** Połowa szerokości grupy (m) z liczności rzędów (z zapasem na barki skrajnych). */
 export function polSzerokosci(nT: number, nS: number, nP: number): number {
   return Math.max((nT - 1) * UKLAD.SP / 2 + UKLAD.SP / 2, (nS - 1) * UKLAD.SP / 2 + UKLAD.SP / 2, (nP - 1) * UKLAD.SP_PRZOD / 2, 1) + 0.42;
 }
-/** Proporcja zdjęcia (wysokość / szerokość): grupa ~2,75 m wysokości zajmuje ~2/3 kadru, nad nią baner z herbem. */
+/** Proporcja zdjęcia (wysokość / szerokość): grupa (z podestem ~2,9 m) zajmuje ~3/4 kadru, nad nią baner z herbem. */
 export function proporcjaZdjecia(nT: number, nS: number, nP: number): number {
-  return Math.min(0.8, Math.max(0.42, 2.75 / 0.64 / (2 * polSzerokosci(nT, nS, nP))));
+  return Math.min(0.78, Math.max(0.38, 3.0 / 0.86 / (2 * polSzerokosci(nT, nS, nP))));
 }
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
@@ -69,8 +70,8 @@ export function wejscieZdjecia3D(s: StanGry, z: ZdjecieDruzyny, rzedy: { tyl: Os
 /** Klucz obrazu: tylko to, co widać na zdjęciu (wersja sceny, wymiary, stroje, osoby z wyglądem) — inne zmiany stanu go nie psują. */
 export function kluczZdjecia3D(we: WejscieZdjecia3D): string {
   const os = (m: MiejsceNaZdjeciu) => m.typ === "zawodnik"
-    ? [m.o.id, m.o.numer, m.o.poz, m.o.kapitan ? 1 : 0, m.z?.dna, m.z?.wiek, m.z?.wzrost, m.z?.waga, m.z?.kraj, JSON.stringify(m.o.twarz ?? m.z?.twarz ?? "")].join(",")
-    : [m.p.klucz, m.p.funkcja, m.p.dna, m.p.budowa?.wzrost, m.p.budowa?.waga, m.p.wiek].join(",");
+    ? [m.o.id, m.o.numer, m.o.poz, m.o.kapitan ? 1 : 0, m.z?.dna, m.z?.wiek, m.z?.wzrost, m.z?.waga, m.z?.kraj, JSON.stringify(m.o.twarz ?? m.z?.twarz ?? ""), wizerunekPoDna(m.z?.dna)?.klucz ?? ""].join(",")
+    : [m.p.klucz, m.p.funkcja, m.p.dna, m.p.budowa?.wzrost, m.p.budowa?.waga, m.p.wiek, wizerunekPoDna(m.p.dna)?.klucz ?? ""].join(",");
   const tekst = JSON.stringify([WERSJA_ZDJECIA_3D, we.szer, we.wys, we.klubNazwa, we.podpisSezonu, we.podpisLigi, we.kolory, we.pole, we.bramkarz, we.sponsorzy ?? null, we.naszywki ?? null, we.opaskaKapitana ?? null, we.herb ?? "",
     we.tyl.map(os), we.srodek.map(os), we.przod.map(os)]);
   let h1 = 2166136261, h2 = 5381;
