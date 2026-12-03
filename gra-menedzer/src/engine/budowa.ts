@@ -15,6 +15,12 @@
 
 import { haszDna, losDna } from "./dna";
 
+/** Wpływ budowy na grę (umiejętności, silnik meczu, uzupełnianie stanu). Wyłączany tylko w laboratorium/testerze „przed/po”
+ *  (ustawWplywBudowy(false) albo zmienna środowiskowa BUDOWA_WYLACZ=1 w Node). */
+let wplyw = !(typeof process !== "undefined" && (process as { env?: Record<string, string | undefined> }).env?.BUDOWA_WYLACZ === "1");
+export function ustawWplywBudowy(on: boolean) { wplyw = on; }
+export function wplywBudowy(): boolean { return wplyw; }
+
 export type RolaBudowy = "zawodnik" | "bramkarz" | "trener" | "sztab" | "sedzia" | "kibic" | "porzadkowy" | "policja";
 export type Somatotyp = "ektomorfik" | "mezomorfik" | "endomorfik";
 

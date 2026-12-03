@@ -95,5 +95,92 @@
    "wymiary": "98 x 58 m",
    "oswietlenie": "zainstalowane"
   }
+ },
+ "939": {
+  "id": "5389",
+  "nazwa90": "Sokół Sieniawa",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5389&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 900,
+   "wymiary": "98 x 64 m",
+   "oswietlenie": "800 lx"
+  }
+ },
+ "9020": {
+  "id": "25787",
+  "nazwa90": "Pogoń-Sokół II Lubaczów",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25787&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6114": {
+  "id": "1628",
+  "nazwa90": "Stal Łańcut",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1628&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "104 x 66 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "299": {
+  "id": "1047",
+  "nazwa90": "Izolator Boguchwała",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1047&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 964,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "298": {
+  "id": "16626",
+  "nazwa90": "Czarni 1910 Jasło",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16626&id_sezon=109",
+   "barwy": "biało-czarne",
+   "pojemnosc": 3000,
+   "wymiary": "103 x 70 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "295": {
+  "id": "314",
+  "nazwa90": "Polonia Przemyśl",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=314&id_sezon=109",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 8000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1019": {
+  "id": "1582",
+  "nazwa90": "Sokół Nisko",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1582&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 1600,
+   "wymiary": "104 x 70 m",
+   "oswietlenie": "brak"
+  }
  }
 }

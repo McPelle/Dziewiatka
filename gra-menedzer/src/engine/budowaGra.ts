@@ -7,7 +7,7 @@
 // (ważenie po urlopie), sezon.ts (roczny rozwój), generatorTreningu (nadwaga na treningu), mecz.ts (główki/urazy).
 
 import type { Klub, Pracownik, SedziaOsoba, StanGry, Zawodnik } from "./types";
-import { budowaOsoby, czynnikiFizyczne, posturaZCiala, type BudowaCiala, type RolaBudowy } from "./budowa";
+import { budowaOsoby, czynnikiFizyczne, posturaZCiala, wplywBudowy, type BudowaCiala, type RolaBudowy } from "./budowa";
 import { budowaRealna, liczbaBudowRealnych } from "../data/budowaRealna";
 import { dnaTla, haszDna, kluczDna, losDna, plecZImienia, type RolaOsoby } from "./dna";
 
@@ -95,6 +95,7 @@ function realnyZawodnik(s: StanGry, z: Zawodnik) {
  * Wołane: nowa gra, wczytanie zapisu (migracja), co dzień (nowe osoby). Zwraca liczbę uzupełnionych osób.
  */
 export function zapewnijBudowe(s: StanGry): number {
+  if (!wplywBudowy()) return 0; // laboratorium „przed”
   let n = 0;
   const wersja = liczbaBudowRealnych();
   const nowaWersja = (s.budowaWersja ?? -1) !== wersja;
@@ -150,6 +151,7 @@ function genW(z: Zawodnik, wiek: number, poziom: number, wzrost?: number): Budow
  * waga meczowa idzie za wiekiem (juniorzy nabierają masy, weterani lekko tyją). Zwraca liczbę zmienionych osób.
  */
 export function rocznyRozwojCiala(s: StanGry): number {
+  if (!wplywBudowy()) return 0;
   let n = 0;
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z || z.wzrost == null) continue;
@@ -188,7 +190,7 @@ function sklonnosc(z: Zawodnik): number {
  * „po weselu” w niższych ligach (rzadko, latem). Nadwaga lekko obniża formę i sufit kondycji. Zwraca wiadomości.
  */
 export function dzienBudowy(s: StanGry, data: Date): string[] {
-  const k = s.kluby[s.mojKlub]; if (!k) return [];
+  const k = s.kluby[s.mojKlub]; if (!k || !wplywBudowy()) return [];
   const out: string[] = [];
   const o = s.okres;
   const urlop = !!o && o.dzien < o.dniUrlopu;
@@ -274,14 +276,14 @@ export function treningNadwagi(obecni: Zawodnik[], obciazenie: number): string[]
 
 /** Mnożnik ryzyka urazu z budowy (wysokie BMI, duża masa) — do wyboru, KTO doznaje urazu (średnio ~1). */
 export function ryzykoUrazuBudowy(z: Zawodnik): number {
-  if (z.wzrost == null || z.waga == null) return 1;
+  if (!wplywBudowy() || z.wzrost == null || z.waga == null) return 1;
   const bmi = z.waga / ((z.wzrost / 100) ** 2);
   return czynnikiFizyczne({ wzrost: z.wzrost, waga: z.waga, bmi }, z.poz === "BR").ryzykoUrazu * (1 + nadwaga(z) * 0.03);
 }
 
 /** Waga wyboru strzelca głową (wysocy stoperzy i „wieże” częściej w polu karnym rywala) — średnio ~1, bez dryfu goli. */
 export function wagaGlowkiBudowy(z: Zawodnik, rozny: boolean): number {
-  if (!z.wzrost) return 1;
+  if (!wplywBudowy() || !z.wzrost) return 1;
   const h = (z.wzrost - 181) / 6.5;
   return klamra(1 + h * (rozny ? 0.16 : 0.11), 0.6, 1.5);
 }

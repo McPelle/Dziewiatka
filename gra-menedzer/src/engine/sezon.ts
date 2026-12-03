@@ -69,7 +69,7 @@ import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
 import { europaNaKolejke, kwalifikacjaEuropejska, nowaEuropa, rundaEuropy } from "./europa";
 import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar";
 import { tydzienJezykow } from "./jezyki";
-import { tydzienLicencji } from "./licencje";
+import { tydzienLicencji, wymaganaLicencja } from "./licencje";
 import { bonusTrudnosci, sprawdzOsiagniecia } from "./osiagniecia";
 import { nalozSankcje, losujIncydent, rozliczBezpieczenstwo, rozliczWyjazd, zuzyjSankcje } from "./bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, wsparcieKibicow, zgodaKibicow } from "./kibice";
@@ -379,7 +379,9 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   s.cel = celSezonu(s, klubId);
   ustawCelDlugo(s, klubId);
   if (zmianaKlubu || poczatek) { s.zarzad = 60; s.zaufanieKibicow = 60; }
-  if (!s.trenerLicencja) s.trenerLicencja = "C";
+  // Licencja startowa wg szczebla: klub zatrudnia trenera z licencją wymaganą przez PZPN/ZPN (Ekstraklasa, I liga — UEFA Pro;
+  // II–III liga — UEFA A; IV liga/okręgówka — UEFA B; klasy A–C — UEFA C). Kariera z niższej ligi zaczyna się od C.
+  if (!s.trenerLicencja) { const kl = s.kluby[klubId]; s.trenerLicencja = wymaganaLicencja(kl.poziom, s.ligi[kl.poziom - 1]?.nazwa, s.sciezka); s.trenerLicencjaOd = s.sezon; }
   s.zwolniony = false;
   if (zmianaKlubu || poczatek) s.taktyka = { formacja: "4-4-2", nastawienie: "zrownowazone", sklad: [], auto: true, ...(s.taktyka?.wlasneFormacje ? { wlasneFormacje: s.taktyka.wlasneFormacje } : {}) }; // własne formacje trener zabiera ze sobą
   if (!poczatek) { przygotujKolejke(s); if (zmianaKlubu) { s.budzetSezonu = undefined; s.zakazTrybun = undefined; } } // reszta sezonu toczy się dalej

@@ -13,8 +13,8 @@
 // • Edytor zawodnika (zmienia stare 9 atrybutów) — przy najbliższym `zapewnijDetale` różnica grupy rozkłada się na
 //   jej umiejętności („synchronizacja z podsumowaniem”).
 import type { Atrybuty, Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "./types";
-import { haszDna, losDna } from "./dna";
-import { budowaOsoby, czynnikiFizyczne } from "./budowa";
+import { haszDna, losDna, profilWygladu } from "./dna";
+import { budowaOsoby, czynnikiFizyczne, wplywBudowy } from "./budowa";
 
 export type GrupaUm = "tech" | "ment" | "fiz" | "br" | "ukr";
 
@@ -264,9 +264,11 @@ export function wyprowadzDetale(z: Zawodnik): Float64Array {
   const cechy = new Set(z.cechy ?? []);
   // budowa ciała: prawdziwy/zapisany wzrost i waga, inaczej z DNA (engine/budowa.ts — te same liczby co w 3D i w profilu)
   const bud = budowaOsoby({ id: z.id, dna: z.dna, wzrost: z.wzrost, waga: z.wagaMeczowa ?? z.waga }, br ? "bramkarz" : "zawodnik", { wiek, pozycja: z.pozS ?? z.poz, kraj: z.kraj });
-  const h = klamp((bud.wzrost - (br ? 189 : 181)) / 6, -2.5, 2.5);
-  const fz = czynnikiFizyczne(bud, br);
-  const masa = klamp((bud.waga - (br ? 85 : 76.5)) / 7.5 - h * 0.55, -2, 2); // masa ponad typową dla wzrostu (krępy/„szczypiorek”)
+  const wpl = wplywBudowy();
+  const h = wpl ? klamp((bud.wzrost - (br ? 189 : 181)) / 6, -2.5, 2.5)
+    : klamp(z.wzrost ? (z.wzrost - (br ? 189 : 181)) / 6 : (profilWygladu(z.dna ?? haszDna("zawodnik:" + z.id), br ? "bramkarz" : "zawodnik").postura.wzrost - (br ? 1.04 : 1.0)) / 0.03, -2.5, 2.5); // laboratorium „przed”
+  const fz = wpl ? czynnikiFizyczne(bud, br) : { wytrzymalosc: 0, szybkosc: 0 };
+  const masa = wpl ? klamp((bud.waga - (br ? 85 : 76.5)) / 7.5 - h * 0.55, -2, 2) : 0; // masa ponad typową dla wzrostu (krępy/„szczypiorek”)
   const sk = klamp((55 - L) / 7, -2, 4); // niższe ligi: słabsza technika i decyzje, relatywnie lepsza „fizyka”
   const off = new Float64Array(N_UM);
   for (let i = 0; i < N_UM; i++) {

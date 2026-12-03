@@ -4107,7 +4107,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/"
   ],
-  "stadion": null
+  "stadion": "Destylator Arena",
+  "idMeczowe": "0",
+  "stadionId": "5067",
+  "miejscowoscStadionu": "Konieczkowa",
+  "ulica": "73",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300755/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6003": {
   "id": "6003",
@@ -4151,7 +4157,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe",
+  "idMeczowe": "0",
+  "stadionId": "4102",
+  "miejscowoscStadionu": "Jaśliska",
+  "ulica": "170a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302076/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1303": {
   "id": "1303",
@@ -4219,7 +4231,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko JKS Jasionów",
+  "idMeczowe": "0",
+  "stadionId": "5285",
+  "miejscowoscStadionu": "Jasionów",
+  "ulica": "263",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300248/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6019": {
   "id": "6019",
@@ -4335,7 +4353,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy Iwonka Iwonicz",
+  "idMeczowe": "0",
+  "stadionId": "4097",
+  "miejscowoscStadionu": "Iwonicz",
+  "ulica": "Zagrodniki 18a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/280527/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7630": {
   "id": "7630",
@@ -4343,7 +4367,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion sportowy Miejsce Piastowe",
+  "idMeczowe": "0",
+  "stadionId": "5335",
+  "miejscowoscStadionu": "Miejsce Piastowe",
+  "ulica": "Dworska 43",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298723/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1304": {
   "id": "1304",

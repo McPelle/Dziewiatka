@@ -100,6 +100,12 @@ export function obsadzSztabKlubu(s: StanGry, klub: Klub): void {
     if (klub.poziom >= 6 && szansa(0.3)) continue;
     sz[rola] = nowyPracownik(s, rola, klub.poziom);
   }
+  // Klub przystępuje do sezonu z przyznaną licencją — sztab startowy spełnia kryteria personalne swojego szczebla
+  // (Podręcznik Licencyjny PZPN): brakująca rola jest obsadzana, a za niskie kwalifikacje podnoszone do minimum.
+  for (const w of wymogiLicencyjne(klub.poziom)) {
+    const p = sz[w.rola] ?? (sz[w.rola] = nowyPracownik(s, w.rola, klub.poziom, { poziom: w.minPoziom }));
+    if (p.poziom < w.minPoziom) { p.poziom = w.minPoziom; p.pensja = pensjaSztabu(p.poziom, klub.poziom); }
+  }
   klub.sztab = sz;
 }
 
