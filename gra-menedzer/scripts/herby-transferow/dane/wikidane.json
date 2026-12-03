@@ -1597,14 +1597,18 @@
 "wariant": "Aarhus GF"
 },
 "Aberdeen": {
-"barwy": [],
+"barwy": [
+"#e41b17",
+"#ffffff"
+],
 "enwiki": "Aberdeen_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q187326",
 "rok": 1903,
 "typ": "Q476028",
-"wariant": "Aberdeen"
+"wariant": "Aberdeen",
+"zrodloBarw": "dbpedia"
 },
 "Aberdeen F.C.": {
 "barwy": [
@@ -2570,14 +2574,18 @@
 "wariant": "América"
 },
 "América Cali": {
-"barwy": [],
+"barwy": [
+"#272727",
+"#313131"
+],
 "enwiki": "América_de_Cali",
 "kraj": "Kolumbia",
 "logo": "",
 "q": "Q391987",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "América Cali"
+"wariant": "América Cali",
+"zrodloBarw": "dbpedia"
 },
 "América Mineiro": {
 "barwy": [
@@ -3956,14 +3964,18 @@
 "wariant": "Ałtaj Öskemen"
 },
 "B 1903 Kopenhaga": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Boldklubben_1903",
 "kraj": "Dania",
 "logo": "",
 "q": "Q797322",
 "rok": 1903,
 "typ": "Q476028",
-"wariant": "B 1903 Kopenhaga"
+"wariant": "B 1903 Kopenhaga",
+"zrodloBarw": "dbpedia"
 },
 "B-SAD": {
 "barwy": [
@@ -4314,14 +4326,17 @@
 "wariant": "Baník Ostrava"
 },
 "Baník Ostrawa": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "FC_Baník_Ostrava",
 "kraj": "Czechy",
 "logo": "FC Baník Ostrava (logo).svg",
 "q": "Q329471",
 "rok": 1922,
 "typ": "Q476028",
-"wariant": "Baník Ostrawa"
+"wariant": "Baník Ostrawa",
+"zrodloBarw": "dbpedia"
 },
 "Baník Ostrawa B": {
 "barwy": [
@@ -5304,14 +5319,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Borussia Mönchengladbach": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Borussia_Mönchengladbach",
 "kraj": "Niemcy",
 "logo": "Borussia Mönchengladbach logo.svg",
 "q": "Q101959",
 "rok": 1900,
 "typ": "Q476028",
-"wariant": "Borussia Mönchengladbach"
+"wariant": "Borussia Mönchengladbach",
+"zrodloBarw": "dbpedia"
 },
 "Borussia Mönchengladbach II": {
 "barwy": [
@@ -7571,14 +7589,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Ceará Fortaleza": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Ceará_Sporting_Club",
 "kraj": "Brazylia",
 "logo": "Ceara logo.png",
 "q": "Q1052219",
 "rok": 1914,
 "typ": "Q476028",
-"wariant": "Ceará Fortaleza"
+"wariant": "Ceará Fortaleza",
+"zrodloBarw": "dbpedia"
 },
 "Ceará SC": {
 "barwy": [
@@ -10041,14 +10062,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Eintracht Braunschweig": {
-"barwy": [],
+"barwy": [
+"#ffff00",
+"#ffdd00"
+],
 "enwiki": "Eintracht_Braunschweig",
 "kraj": "Niemcy",
 "logo": "600px Giallo e Blu con stemma Eintracht Braunschweig.png",
 "q": "Q154053",
 "rok": 1895,
 "typ": "Q476028",
-"wariant": "Eintracht Braunschweig"
+"wariant": "Eintracht Braunschweig",
+"zrodloBarw": "dbpedia"
 },
 "Eintracht Braunschweig II": {
 "barwy": [
@@ -11383,14 +11408,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Fastav Zlín": {
-"barwy": [],
+"barwy": [
+"#ffee00",
+"#ffffff"
+],
 "enwiki": "FC_Zlín",
 "kraj": "Czechy",
 "logo": "",
 "q": "Q39183",
 "rok": 1919,
 "typ": "Q476028",
-"wariant": "FC Fastav Zlín"
+"wariant": "FC Fastav Zlín",
+"zrodloBarw": "dbpedia"
 },
 "FC Fastav Zlín II": {
 "barwy": [
@@ -12163,14 +12192,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Petržalka": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "FC_Petržalka",
 "kraj": "Słowacja",
 "logo": "",
 "q": "Q39877",
 "rok": 1898,
 "typ": "Q476028",
-"wariant": "FC Petržalka"
+"wariant": "FC Petržalka",
+"zrodloBarw": "dbpedia"
 },
 "FC Petržalka 1898": {
 "barwy": [
@@ -13877,14 +13909,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Mladá Boleslav": {
-"barwy": [],
+"barwy": [
+"#ffdd00"
+],
 "enwiki": "FK_Mladá_Boleslav",
 "kraj": "Czechy",
 "logo": "FK Mladá Boleslav logo.png",
 "q": "Q328332",
 "rok": 1902,
 "typ": "Q476028",
-"wariant": "FK Mladá Boleslav"
+"wariant": "FK Mladá Boleslav",
+"zrodloBarw": "dbpedia"
 },
 "FK Mladá Boleslav B": {
 "barwy": [
@@ -14732,14 +14767,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Voždovac": {
-"barwy": [],
+"barwy": [
+"#ffff00",
+"#ffffff"
+],
 "enwiki": "FK_Voždovac",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q1389125",
 "rok": 1912,
 "typ": "Q476028",
-"wariant": "FK Voždovac"
+"wariant": "FK Voždovac",
+"zrodloBarw": "dbpedia"
 },
 "FK Voždovac Belgrad": {
 "barwy": [
@@ -14838,14 +14877,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Čukarički": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "FK_Čukarički",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q213161",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "FK Čukarički"
+"wariant": "FK Čukarički",
+"zrodloBarw": "dbpedia"
 },
 "FK Čukarički Stankom": {
 "barwy": [
@@ -15442,14 +15484,18 @@
 "wariant": "Fortaleza FC"
 },
 "Fortuna Düsseldorf": {
-"barwy": [],
+"barwy": [
+"#b00000",
+"#ffffff"
+],
 "enwiki": "Fortuna_Düsseldorf",
 "kraj": "Niemcy",
 "logo": "Fortuna Düsseldorf.svg",
 "q": "Q151747",
 "rok": 1895,
 "typ": "Q476028",
-"wariant": "Fortuna Düsseldorf"
+"wariant": "Fortuna Düsseldorf",
+"zrodloBarw": "dbpedia"
 },
 "Fortuna Düsseldorf II": {
 "barwy": [
@@ -16327,14 +16373,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Grasshopper Club Zürich": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Grasshopper_Club_Zurich",
 "kraj": "Szwajcaria",
 "logo": "GC Zürich Logo.svg",
 "q": "Q201360",
 "rok": 1886,
 "typ": "Q476028",
-"wariant": "Grasshopper Club Zürich"
+"wariant": "Grasshopper Club Zürich",
+"zrodloBarw": "dbpedia"
 },
 "Grasshopper Club Zürich II": {
 "barwy": [],
@@ -17395,14 +17444,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Hertha BSC": {
-"barwy": [],
+"barwy": [
+"#333399",
+"#dbf35e"
+],
 "enwiki": "Hertha_BSC",
 "kraj": "Niemcy",
 "logo": "Hertha BSC Logo 2012.svg",
 "q": "Q102720",
 "rok": 1892,
 "typ": "Q476028",
-"wariant": "Hertha BSC"
+"wariant": "Hertha BSC",
+"zrodloBarw": "dbpedia"
 },
 "Hertha BSC Berlin": {
 "barwy": [
@@ -17765,14 +17818,17 @@
 "wariant": "Hércules CF"
 },
 "Hódmezővásárhelyi FC": {
-"barwy": [],
+"barwy": [
+"#ffff00"
+],
 "enwiki": "Hódmezővásárhelyi_FC",
 "kraj": "Węgry",
 "logo": "",
 "q": "Q25454582",
 "rok": 1996,
 "typ": "Q476028",
-"wariant": "Hódmezővásárhelyi FC"
+"wariant": "Hódmezővásárhelyi FC",
+"zrodloBarw": "dbpedia"
 },
 "Hódmezővásárhelyi FC II": {
 "barwy": [
@@ -18061,14 +18117,17 @@
 "zrodloBarw": "dbpedia"
 },
 "IK Start": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "IK_Start",
 "kraj": "Norwegia",
 "logo": "Start Kristiansand Logo.svg",
 "q": "Q737947",
 "rok": 1905,
 "typ": "Q476028",
-"wariant": "IK Start"
+"wariant": "IK Start",
+"zrodloBarw": "dbpedia"
 },
 "IK Start 2": {
 "barwy": [
@@ -20466,14 +20525,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Leixões": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Leixões_S.C.",
 "kraj": "Portugalia",
 "logo": "",
 "q": "Q623730",
 "rok": 1907,
 "typ": "Q476028",
-"wariant": "Leixões"
+"wariant": "Leixões",
+"zrodloBarw": "dbpedia"
 },
 "Leixões SC": {
 "barwy": [
@@ -21338,14 +21401,18 @@
 "zrodloBarw": "dbpedia"
 },
 "MFK Karviná": {
-"barwy": [],
+"barwy": [
+"#dadfea",
+"#ffffff"
+],
 "enwiki": "MFK_Karviná",
 "kraj": "Czechy",
 "logo": "",
 "q": "Q1881407",
 "rok": 2003,
 "typ": "Q476028",
-"wariant": "MFK Karviná"
+"wariant": "MFK Karviná",
+"zrodloBarw": "dbpedia"
 },
 "MFK Karviná B": {
 "barwy": [
@@ -21582,14 +21649,17 @@
 "wariant": "MTK Budapest FC"
 },
 "MTK Budapest II": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "MTK_Budapest_FC",
 "kraj": "Węgry",
 "logo": "",
 "q": "Q208406",
 "rok": 1888,
 "typ": "Q476028",
-"wariant": "MTK Budapest"
+"wariant": "MTK Budapest",
+"zrodloBarw": "dbpedia"
 },
 "MTK Budapeszt": {
 "barwy": [
@@ -22330,14 +22400,17 @@
 "q": ""
 },
 "Mjøndalen IF": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Mjøndalen_IF_Fotball",
 "kraj": "Norwegia",
 "logo": "",
 "q": "Q1415807",
 "rok": 1910,
 "typ": "Q476028",
-"wariant": "Mjøndalen IF"
+"wariant": "Mjøndalen IF",
+"zrodloBarw": "dbpedia"
 },
 "Mjøndalen IF II": {
 "barwy": [
@@ -22753,14 +22826,18 @@
 "zrodloBarw": "dbpedia"
 },
 "NK Domžale": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#ffff00"
+],
 "enwiki": "NK_Domžale",
 "kraj": "Słowenia",
 "logo": "",
 "q": "Q384850",
 "rok": 1921,
 "typ": "Q476028",
-"wariant": "NK Domžale"
+"wariant": "NK Domžale",
+"zrodloBarw": "dbpedia"
 },
 "NK Domžale II": {
 "barwy": [
@@ -25194,14 +25271,17 @@
 "q": ""
 },
 "Paris FC": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Paris_FC",
 "kraj": "Francja",
 "logo": "",
 "q": "Q1051013",
 "rok": 1969,
 "typ": "Q476028",
-"wariant": "Paris FC"
+"wariant": "Paris FC",
+"zrodloBarw": "dbpedia"
 },
 "Paris FC B": {
 "barwy": [
@@ -26079,14 +26159,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Primavera Juventus F.C.": {
-"barwy": [],
+"barwy": [
+"#191919",
+"#ffffff"
+],
 "enwiki": "Juventus_FC_Youth_Sector",
 "kraj": "Włochy",
 "logo": "",
 "q": "Q3395169",
 "rok": 1897,
 "typ": "Q476028",
-"wariant": "Primavera Juventus F.C."
+"wariant": "Primavera Juventus F.C.",
+"zrodloBarw": "dbpedia"
 },
 "Primeiro de Agosto": {
 "barwy": [
@@ -28711,14 +28795,17 @@
 "wariant": "SL16 FC"
 },
 "SM Caen": {
-"barwy": [],
+"barwy": [
+"#f1d9c1"
+],
 "enwiki": "Stade_Malherbe_Caen",
 "kraj": "Francja",
 "logo": "",
 "q": "Q193377",
 "rok": 1913,
 "typ": "Q476028",
-"wariant": "SM Caen"
+"wariant": "SM Caen",
+"zrodloBarw": "dbpedia"
 },
 "SM Caen B": {
 "barwy": [
@@ -29548,14 +29635,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Sepsi OSK": {
-"barwy": [],
+"barwy": [
+"#ef0000",
+"#ffffff"
+],
 "enwiki": "Sepsi_OSK_Sfântu_Gheorghe",
 "kraj": "Rumunia",
 "logo": "",
 "q": "Q20429561",
 "rok": 2011,
 "typ": "Q476028",
-"wariant": "Sepsi OSK"
+"wariant": "Sepsi OSK",
+"zrodloBarw": "dbpedia"
 },
 "Sepsi Sfântu Gheorghe": {
 "barwy": [
@@ -31086,14 +31177,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Stade de Reims": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Stade_de_Reims_Féminines",
 "kraj": "Francja",
 "logo": "Stade de reims.jpg",
 "q": "Q3423823",
 "rok": 1968,
 "typ": "Q476028",
-"wariant": "Stade de Reims"
+"wariant": "Stade de Reims",
+"zrodloBarw": "dbpedia"
 },
 "Stade de Reims II": {
 "barwy": [
@@ -31749,14 +31844,18 @@
 "wariant": "Sölvesborgs GoIF"
 },
 "SønderjyskE": {
-"barwy": [],
+"barwy": [
+"#a3d9f8",
+"#ffffff"
+],
 "enwiki": "Sønderjyske_Fodbold",
 "kraj": "Dania",
 "logo": "",
 "q": "Q3511548",
 "rok": 2004,
 "typ": "Q476028",
-"wariant": "SønderjyskE"
+"wariant": "SønderjyskE",
+"zrodloBarw": "dbpedia"
 },
 "SønderjyskE Fodbold": {
 "barwy": [
@@ -31889,14 +31988,17 @@
 "zrodloBarw": "dbpedia"
 },
 "TSG 1899 Hoffenheim": {
-"barwy": [],
+"barwy": [
+"#efefef"
+],
 "enwiki": "TSG_1899_Hoffenheim",
 "kraj": "Niemcy",
 "logo": "TSG Logo-Standard 4c.png",
 "q": "Q22707",
 "rok": 1899,
 "typ": "Q476028",
-"wariant": "TSG 1899 Hoffenheim"
+"wariant": "TSG 1899 Hoffenheim",
+"zrodloBarw": "dbpedia"
 },
 "TSG 1899 Hoffenheim II": {
 "barwy": [
@@ -32162,14 +32264,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Tatran Liptovský Mikuláš": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "MFK_Tatran_Liptovský_Mikuláš",
 "kraj": "Słowacja",
 "logo": "",
 "q": "Q3489919",
 "rok": 1934,
 "typ": "Q476028",
-"wariant": "Tatran Liptovský Mikuláš"
+"wariant": "Tatran Liptovský Mikuláš",
+"zrodloBarw": "dbpedia"
 },
 "Tatran Liptowski Mikułasz": {
 "barwy": [
@@ -34827,14 +34933,18 @@
 "q": ""
 },
 "Viktoria Pilzno": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "FC_Viktoria_Plzeň",
 "kraj": "Czechy",
 "logo": "",
 "q": "Q206838",
 "rok": 1911,
 "typ": "Q476028",
-"wariant": "Viktoria Pilzno"
+"wariant": "Viktoria Pilzno",
+"zrodloBarw": "dbpedia"
 },
 "Viktoria Pilzno B": {
 "barwy": [
@@ -35106,14 +35216,18 @@
 "wariant": "Västerås IK"
 },
 "Västerås SK": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Västerås_SK_Fotboll",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q1680249",
 "rok": 1904,
 "typ": "Q476028",
-"wariant": "Västerås SK"
+"wariant": "Västerås SK",
+"zrodloBarw": "dbpedia"
 },
 "Västerås SK Fotboll": {
 "barwy": [
@@ -36659,14 +36773,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Çorum F.K.": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Çorum_F.K.",
 "kraj": "Turcja",
 "logo": "",
 "q": "Q19613395",
 "rok": 1997,
 "typ": "Q476028",
-"wariant": "Çorum FK"
+"wariant": "Çorum FK",
+"zrodloBarw": "dbpedia"
 },
 "Çorum FK": {
 "barwy": [

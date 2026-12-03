@@ -329,10 +329,11 @@ def gps_gminy(k):
     g, pw = k.get('gmina'), k.get('powiat')
     if not g or not pw: return None
     pwq = pw if pw[:1].isupper() else f'powiat {pw}'
+    wj = norm(k.get('wojGminy') or k.get('woj') or '')
     r = [x for x in siec.nominatim(f'gmina {g}, {pwq}', None, okno=0, limit=5)
          if x.get('class') in ('boundary', 'place') and norm(g) in norm(x.get('name', '') or x['display_name'].split(',')[0])
-         and (not pw[:1].islower() or norm(pw) in norm(x.get('display_name', '')))]
-    if not r: r = [x for x in siec.nominatim(f'{g}, {pwq}', None, okno=0, limit=5) if x.get('class') in ('boundary', 'place') and norm(pw) in norm(x.get('display_name', ''))]
+         and (not pw[:1].islower() or norm(pw) in norm(x.get('display_name', ''))) and (not wj or wj in norm(x.get('display_name', '')))]
+    if not r: r = [x for x in siec.nominatim(f'{g}, {pwq}', None, okno=0, limit=5) if x.get('class') in ('boundary', 'place') and norm(pw) in norm(x.get('display_name', '')) and (not wj or wj in norm(x.get('display_name', '')))]
     if not r and k.get('woj'):  # Nominatim nie zna zapytania z powiatem — imienniki z województwa, odsiane po powiecie w adresie
         r = [x for x in siec.nominatim(f"{g}, województwo {k['woj']}", None, okno=0, limit=12) if x.get('class') in ('boundary', 'place')
              and _nazwa(x) == norm(g) and norm(pw) in norm(x.get('display_name', ''))]
@@ -442,6 +443,11 @@ def lokalizuj(k, ile_w_miescie):
         if nasze:
             nasze.sort(key=lambda b: (-(b['stadion'] or b['trybuny'] > 0), -min(b['pole'], 7000) // 1500, odl(srodek[0], srodek[1], b['c'][0], b['c'][1])))
             return wynik(nasze[0], 'boisko_miejscowosci' if len(nasze) == 1 else 'boisko_miejscowosci_wybor', 'dobra', miasto)
+    # 3b. wieś z 2–3 klubami i JEDNYM dużym boiskiem — dzielą je (typowe na wsi)
+    if not jedyny and ile_w_miescie <= 3 and pm and pm[2] in ('village', 'hamlet', 'administrative') and not duze_miasto:
+        nm = norm(miasto)
+        nasze = [b for b in duze if b['miejsce'] and norm(b['miejsce'][2]) == nm and odl(srodek[0], srodek[1], b['c'][0], b['c'][1]) < 2000]
+        if len(nasze) == 1: return wynik(nasze[0], 'boisko_miejscowosci_wspolne', 'dobra', miasto)
     # 4. bez narysowanego boiska: dokładny adres albo pewna miejscowość z jednym klubem → wolne miejsce (obiekt z profilu)
     if pa and pa[2] >= 28: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'adres_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
     if mo and not pa: return {'lat': mo[1][0], 'lon': mo[1][1], 'zapytanie': k['adres'], 'typ': 'miejscowosc_adresu_bez_boiska', 'pewnosc': 'miejscowosc', 'wolne': True}

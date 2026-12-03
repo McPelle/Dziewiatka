@@ -35,6 +35,7 @@ PUCHARY = {"PP", "SP", "LM", "LE", "LK", "LKE", "bar.", "PI", "PE"}
 
 def rodzina(n: str) -> str:
     n = re.sub(r"\(\s*(rezerwy|juniorzy|ME|PE)\s*\)", " ", n or "")
+    n = re.sub(r"\([^)]*(piłk|klub|sekcj|football|soccer|club|sport|futbol|fußball|calcio)[^)]*\)", " ", n, flags=re.I)
     n = re.sub(r"^Jong\s+", "", n, flags=re.I)
     n = re.sub(r"\s+(II|III|2|B|U-?\d{2}|Castilla|Atl[eè]tic|Primavera|Reserves|Akademia|Akatemia)(?=\s|$)", " ", n, flags=re.I)
     return " ".join(n.split()).lower()
@@ -191,7 +192,7 @@ class Staty:
         return None
 
 
-def wiki_dorobek(wk: dict | None, f: str, od: int, do: int | None):
+def wiki_dorobek(wk: dict | None, f: str, od: int, do: int | None, wyp: bool = False):
     """Suma meczów/goli z infoboksu dla rodziny f w latach od–do (pl, potem en). (m, g, rm, rg, akt) albo None."""
     if not wk:
         return None
@@ -208,6 +209,8 @@ def wiki_dorobek(wk: dict | None, f: str, od: int, do: int | None):
             a, b = r["od"], r["do"] if r["do"] is not None else 9999
             if a is None or a > (do if do is not None else 9999) + 1 or b < od - 1:
                 continue
+            if bool(r.get("wyp")) != wyp:
+                continue  # wypożyczenie liczone tylko do etapu wypożyczenia (i odwrotnie)
             traf = True
             if r.get("pod") and not r.get("wyp") or rezerwy(r.get("tekst", "")):
                 rm += r["m"]; rg += r.get("g") or 0
@@ -372,19 +375,20 @@ def main():
                 if ib:
                     nowe = []
                     for s in segs:
-                        rz = [x for x in ib["kluby"] if fam(x.get("klub") or x.get("tekst")) == s["f"] and not x.get("pod")]
-                        wy = [x for x in ib["kluby"] if fam(x.get("klub") or x.get("tekst")) == s["f"] and x.get("wyp")]
-                        if wy and rz and not s["wyp"]:
-                            gr = min(x["od"] for x in rz if x["od"] is not None)
+                        start = slot_rok(s["sloty"][0])
+                        rz = [x for x in ib["kluby"] if fam(x.get("klub") or x.get("tekst")) == s["f"] and not x.get("pod") and not x.get("wyp") and x["od"] is not None and x["od"] > start]
+                        wy = [x for x in ib["kluby"] if fam(x.get("klub") or x.get("tekst")) == s["f"] and x.get("wyp") and x["od"] is not None and x["od"] <= start]
+                        if wy and rz:
+                            gr = min(x["od"] for x in rz)
                             a = [sl for sl in s["sloty"] if sl // 2 < gr]
                             b = [sl for sl in s["sloty"] if sl // 2 >= gr]
                             if a and b:
                                 s1 = dict(s, sloty=a, wyp=True, rez_sl={x for x in s["rez_sl"] if x in a})
                                 prev = next((x for x in reversed(nowe) if not x["wyp"]), None)
-                                s1["wl"] = prev["f"] if prev else akad
+                                s1["wl"] = s.get("wl") or (prev["f"] if prev else akad)
                                 if s1["wl"] and s1["wl"] != s["f"]:
                                     nowe.append(s1)
-                                    nowe.append(dict(s, sloty=b, rez_sl={x for x in s["rez_sl"] if x in b}))
+                                    nowe.append(dict(s, sloty=b, wyp=False, wl=None, rez_sl={x for x in s["rez_sl"] if x in b}))
                                     continue
                         nowe.append(s)
                     segs = nowe
@@ -410,6 +414,12 @@ def main():
                     if e["wyp"]:
                         e["wl_f"] = g["segs"][0].get("wl")
                     etapy.append(e)
+                # etap właściciela obejmuje jego wypożyczenia (kontrakt trwa także po ostatnim powrocie)
+                for e in etapy:
+                    if e["wyp"] and e.get("wl_f"):
+                        wl = next((x for x in reversed(etapy) if not x["wyp"] and x["f"] == e["wl_f"] and x["od"] <= e["od"]), None)
+                        if wl and wl["do"] is not None and e["do"] is not None and wl["do"] < e["do"]:
+                            wl["do"] = e["do"]
                 # obecny klub: etap obejmujący sezon 2026/27 w klubie z gry → otwarty
                 for e in etapy:
                     if max(e["sl"]) >= 2 * START and e["sl"][-1] == ostatni_sl and (e["f"] == fam(klub)):
@@ -441,7 +451,7 @@ def main():
                         e["ck"] = sumy["ck"] if not sumy["ck_niez"] and not nieznane else None
                     e["zr"] = "90minut-wystepy" if sezony and not nieznane else None
                     if nieznane:
-                        wd = wiki_dorobek(wk, e["f"], e["od"], e["do"] if e["do"] is not None else START)
+                        wd = wiki_dorobek(wk, e["f"], e["od"], e["do"] if e["do"] is not None else START, bool(e["wyp"]))
                         if wd and wd[0] >= e["m"]:
                             m_, g_, rm_, rg_, akt, jez = wd
                             if e["do"] is None and akt and akt >= f"{START}-08-01":

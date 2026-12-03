@@ -2412,13 +2412,16 @@ function nowySezonWlasciwy(s: StanGry) {
     // okręgówki) — tylko przy nieparzystej łącznej liczbie spadkowiczów; przegrany spada (wolne miejsce: spadki zależne niżej).
     const bu = !spadajaPZPN ? reg?.barazUtrzymania : undefined;
     if (bu && (spadloZWyzszej + bu.korektaSumy) % 2 === 1) {
-      const id = gorna[bu.miejsce - 1];
-      if (id && kandydaci.includes(id) && !spadaja.includes(id)) {
-        const sa = silaKlubu(s, id), sb = silaWirtualna(s, gorna.slice(bu.miejsce - 2, bu.miejsce + 1));
-        const wyg = bu.format === "dwumecz" ? dwumecz(sa, sb) : (() => { const r = rozstrzygnij(sa, sb, { dogrywka: bu.dogrywka }); return { zwyciezcaA: r.zwyciezca === "dom", tekst: r.tekst }; })();
+      // OZPN § 21 ust. 6: gdy spadków jest więcej, baraż przesuwa się w górę (np. 12. drużyny) — gra najniższa drużyna nad strefą spadku.
+      const id = [...kandydaci].reverse().find((x) => !spadaja.includes(x));
+      const miejsceB = id ? gorna.indexOf(id) + 1 : bu.miejsce;
+      if (id && miejsceB >= bu.miejsce - 2) {
+        const bu2 = { ...bu, miejsce: miejsceB };
+        const sa = silaKlubu(s, id), sb = silaWirtualna(s, gorna.slice(bu2.miejsce - 2, bu2.miejsce + 1));
+        const wyg = bu2.format === "dwumecz" ? dwumecz(sa, sb) : (() => { const r = rozstrzygnij(sa, sb, { dogrywka: bu2.dogrywka }); return { zwyciezcaA: r.zwyciezca === "dom", tekst: r.tekst }; })();
         if (!wyg.zwyciezcaA) spadaja = [...spadaja, id];
-        dziennikBaraz(s, { liga: s.ligi[i].nazwa, etap: `baraż o utrzymanie ${bu.miejsce}. drużyn grup`, dom: s.kluby[id].nazwa, gosc: `${bu.miejsce}. drużyna drugiej grupy`, wynik: wyg.tekst, zwyciezca: wyg.zwyciezcaA ? s.kluby[id].nazwa : `${bu.miejsce}. drużyna drugiej grupy`, gracza: id === s.mojKlub });
-        if (id === s.mojKlub) wiadomosc(s, `⚽ Baraż o utrzymanie ${bu.miejsce}. drużyn grup (${bu.format === "dwumecz" ? "dwumecz" : "mecz"} — z okręgówek spada w tym roku nieparzysta liczba drużyn): ${s.kluby[id].nazwa} ${wyg.tekst} ${bu.miejsce}. drużyna drugiej grupy — ${wyg.zwyciezcaA ? "utrzymanie!" : "spadek."}`);
+        dziennikBaraz(s, { liga: s.ligi[i].nazwa, etap: `baraż o utrzymanie ${bu2.miejsce}. drużyn grup`, dom: s.kluby[id].nazwa, gosc: `${bu2.miejsce}. drużyna drugiej grupy`, wynik: wyg.tekst, zwyciezca: wyg.zwyciezcaA ? s.kluby[id].nazwa : `${bu2.miejsce}. drużyna drugiej grupy`, gracza: id === s.mojKlub });
+        if (id === s.mojKlub) wiadomosc(s, `⚽ Baraż o utrzymanie ${bu2.miejsce}. drużyn grup (${bu2.format === "dwumecz" ? "dwumecz" : "mecz"} — z okręgówek spada w tym roku nieparzysta liczba drużyn): ${s.kluby[id].nazwa} ${wyg.tekst} ${bu2.miejsce}. drużyna drugiej grupy — ${wyg.zwyciezcaA ? "utrzymanie!" : "spadek."}`);
       }
     }
     // Spadki zależne: gdy obowiązkowych spadkowiczów jest więcej, niż wynika z bilansu (mniej drużyn z regionu spadło z ligi wyżej),

@@ -25,7 +25,8 @@ export const KRAJE_SWIATA: KrajSwiat[] = KRAJE_SUROWE.map(([kod, n, dop, konf, r
   zawieszony: kod === "RUS" ? "zawieszona przez FIFA i UEFA od 28.02.2022 — nie gra w eliminacjach ani turniejach" : undefined,
 }));
 // Członkowie CONCACAF spoza FIFA (Liga Narodów CONCACAF i Złoty Puchar) — en.wikipedia „2026–27 CONCACAF Nations League”.
-for (const [kod, n, dop, hymn] of [["MTQ", "Martynika", "Martyniki", "La Marseillaise"], ["GLP", "Gwadelupa", "Gwadelupy", "La Marseillaise"], ["GUF", "Gujana Francuska", "Gujany Francuskiej", "La Marseillaise"]] as const)
+for (const [kod, n, dop, hymn] of [["MTQ", "Martynika", "Martyniki", "La Marseillaise"], ["GLP", "Gwadelupa", "Gwadelupy", "La Marseillaise"], ["GUF", "Gujana Francuska", "Gujany Francuskiej", "La Marseillaise"],
+  ["SMA", "Sint Maarten", "Sint Maarten", "O Sweet Saint Martin's Land"], ["SMN", "Saint-Martin", "Saint-Martin", "La Marseillaise"], ["BOE", "Bonaire", "Bonaire", "Tera di Solo y Suave Biento"]] as const)
   KRAJE_SWIATA.push({ kod, n, dop, konf: "CONCACAF", region: "CFU", miejsce0: 999, pkt0: 900, hymn, hymnEn: "", fifa: false });
 
 export const PO_KODZIE: Record<string, KrajSwiat> = Object.fromEntries(KRAJE_SWIATA.map((k) => [k.kod, k]));

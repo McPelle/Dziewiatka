@@ -35,7 +35,7 @@ const TAB: Record<string, { IV: Wpis; V?: Wpis; OKR: Wpis; A: Wpis; B: Wpis; C?:
   POD: { IV: 5, OKR: 6, A: 6, B: 6, rez: 7, zrodlo: "Podlaski ZPN 2025/26" },
   LUB: { IV: 6, OKR: 6, A: 6, B: "P", zrodlo: "Lubuski ZPN 2025/26" },
   SLA: { IV: 7, V: 7, OKR: 7, A: 7, B: 7, C: "P", okienka: 4, maxIIpolIV: 4, zrodlo: "Śląski ZPN 2025/26" },
-  OPO: { IV: 6, OKR: 6, A: 7, B: "P", zrodlo: "Regulamin Rozgrywek OZPN 2026/27 (uchwała 14/2026), § 22 — jak zpn.ts" },
+  OPO: { IV: 6, OKR: 6, A: 7, B: "P", zrodlo: "Regulamin Rozgrywek OZPN 2026/27 (uchwała 14/2026), § 22 ust. 1–3 — tekst przeczytany: https://pilkaopolska.pl/wp-content/plugins/download-attachments/includes/download.php?id=44714" },
 };
 
 // Puchar Polski na szczeblu ZPN — zmiany wg regulaminów pucharowych 2026/27 (dogrywka: +1 tam, gdzie regulamin to przewiduje).

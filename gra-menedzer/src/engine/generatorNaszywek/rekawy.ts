@@ -13,7 +13,7 @@ export const REKAW = {
   /** średni promień rękawa (metry) — przelicznik obwodu (siatka: 0,05–0,095 m) */ PROMIEN: 0.068,
   /** dół krótkiego rękawa */ BRZEG_KROTKI: 0.146,
   /** dół długiego rękawa (nadgarstek) */ BRZEG_DLUGI: 0.5,
-  /** kąt środka naszywek i napisów (ku przodowi — widoczne z kamery TV i w podglądzie) */ TH_NASZYWKI: 0.1,
+  /** kąt środka naszywek i napisów (ku przodowi — widoczne z kamery TV i w podglądzie) */ TH_NASZYWKI: 0.45,
 } as const;
 
 export type TypElementuRekawa = "naszywka" | "naszywkaPod" | "sponsor" | "opaska" | "zaloba" | "mankiet";

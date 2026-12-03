@@ -173,7 +173,7 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
     woj: "opolskie", zpn: "Opolski ZPN", kod: "OPO", status: "czesciowe",
     ligi: [
       { szczebel: ["IV"], nazwa: "Okolicznościowy puchar OZPN za mistrzostwo 4 ligi opolskiej", forma: "puchar", model3d: "zpn", kiedy: "po sezonie; z nagrodą finansową 15 000 zł, wypłacaną tylko przy skorzystaniu z awansu do III ligi (§ 21 ust. 1)", pewnosc: "potwierdzone",
-        zrodla: [{ url: "https://pilkaopolska.pl/download/regulamin-rozgrywek-4-ligi-i-klas-nizszych-2024-2025/?wpdmdl=37243", opis: "Regulamin Rozgrywek OZPN 2026/27, § 21 ust. 1" }] },
+        zrodla: [{ url: "https://pilkaopolska.pl/wp-content/plugins/download-attachments/includes/download.php?id=44714", opis: "Regulamin Rozgrywek OZPN 2026/27 (uchwała 14/2026), § 21 ust. 1 lit. c" }] },
     ],
     pucharWoj: { nazwa: "Puchar Polski na szczeblu wojewódzkim OZPN", model3d: "pp_opolskie", trofeumOpis: "Puchar dla zdobywcy i osobny puchar dla finalisty (wygląd nieustalony — model zaprojektowany); 25 złotych i 25 srebrnych medali.",
       medaleZwyciezca: 25, medaleFinalista: 25, pucharFinalista: true, premiaZwyciezca: 50_000, premiaFinalista: 25_000, pewnosc: "potwierdzone",

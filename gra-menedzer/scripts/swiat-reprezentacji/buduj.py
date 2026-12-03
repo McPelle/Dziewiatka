@@ -63,7 +63,8 @@ def mecze(plik, roz, faza_z_naglowka=True):
         pen = re.search(r"\|\s*penaltyscore\s*=\s*(\d+)\s*[–-]\s*(\d+)", blok)
         stad = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]+)\]\]", r"\1", st.group(1)).strip() if st else ""
         stad = re.sub(r"\{\{[^}]*\}\}", "", stad).strip(" ,")
-        out.append([f"{int(d.group(1)):04d}-{int(d.group(2)):02d}-{int(d.group(3)):02d}", a.group(1), b.group(1),
+        KOD = {"DRC": "COD"}  # en.wikipedia używa „DRC”, FIFA „COD”
+        out.append([f"{int(d.group(1)):04d}-{int(d.group(2)):02d}-{int(d.group(3)):02d}", KOD.get(a.group(1), a.group(1)), KOD.get(b.group(1), b.group(1)),
                     int(sc.group(1)) if sc else -1, int(sc.group(2)) if sc else -1, roz, faza, stad, int(at.group(1).replace(",", "")) if at else 0,
                     [int(pen.group(1)), int(pen.group(2))] if pen else None])
     return out
@@ -71,6 +72,19 @@ M = []
 for lit in "ABCD":
     M += mecze(f"en_2026–27_UEFA_Nations_League_{lit}.txt", f"LN-{lit}")
 M += mecze("en_2026–27_CONCACAF_Nations_League_A.txt", "CNL-A")
+# eliminacje PNA 2027 (runda wstępna + grupy A–L) i ligi B/C LN CONCACAF 2026/27
+M += mecze("en_2027_Africa_Cup_of_Nations_qualification_preliminary_round.txt", "PNA-el-W")
+for g in "ABCDEFGHIJKL": M += mecze(f"en_2027_Africa_Cup_of_Nations_qualification_Group_{g}.txt", f"PNA-el-{g}")
+for lit in "BC": M += mecze(f"en_2026–27_CONCACAF_Nations_League_{lit}.txt", f"CNL-{lit}")
+# składy grup z pełnego terminarza (także mecze jeszcze nierozegrane)
+GR = {}
+for m in M:
+    if m[5].startswith("PNA-el-") and m[5] != "PNA-el-W": k, g = "PNA-el", m[5][-1]
+    elif m[5] in ("CNL-B", "CNL-C") and m[6].startswith("Group "): k, g = m[5], m[6][6:]
+    else: continue
+    l = GR.setdefault(k, {}).setdefault(g, [])
+    for x in (m[1], m[2]):
+        if x not in l: l.append(x)
 M = [m for m in M if m[3] >= 0 and m[0] <= "2026-12-03"]
 print("mecze rzeczywiste", len(M), {r: sum(1 for m in M if m[5] == r) for r in sorted(set(m[5] for m in M))})
 # grupy Pucharu Azji 2027 (losowanie wykonane; pary z terminarza)
@@ -105,7 +119,7 @@ for en, m, _, p in re.findall(r'\{\s*"([^"]+)",\s*(\d+),\s*(-?\d+),\s*([\d.]+)\s
 updw = re.search(r"data.updated\s*=\s*\{\s*day = (\d+),\s*month = '(\w+)',\s*year =\s*(\d+)", tw)
 print("kobiety", len(KOB), updw.groups() if updw else None)
 ZRODLA = {"rankingKobiet": url("en_Module:SportsRankings_data_FIFA_Women's_World_Rankings.txt"), "ranking": "https://inside.fifa.com/fifa-rankings/world-ranking/men (kopia: " + url("en_Module:SportsRankings_data_FIFA_World_Rankings.txt") + ")",
-          "hymny": ZR_HYMN, "LN": [url(f"en_2026–27_UEFA_Nations_League_{l}.txt") for l in "ABCD"], "CNL": url("en_2026–27_CONCACAF_Nations_League_A.txt"),
+          "hymny": ZR_HYMN, "LN": [url(f"en_2026–27_UEFA_Nations_League_{l}.txt") for l in "ABCD"], "CNL": [url(f"en_2026–27_CONCACAF_Nations_League_{l}.txt") for l in "ABC"], "PNAel": [url(f"en_2027_Africa_Cup_of_Nations_qualification_Group_{g}.txt") for g in "ABCDEFGHIJKL"],
           "PA2027": url("en_2027_AFC_Asian_Cup.txt"), "finalyMS": url("en_List_of_FIFA_World_Cup_finals.txt"), "finalyEURO": url("en_List_of_UEFA_European_Championship_finals.txt")}
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 ali = {pl: k for k, l in ALIASY.items() for pl in l}
@@ -123,6 +137,7 @@ with open(os.path.join(OUT, "realne.ts"), "w") as f:
     f.write("export type MeczRealny = [string, string, string, number, number, string, string, string, number, [number, number] | null];\n")
     f.write(f"export const MECZE_REALNE_2026: MeczRealny[] = {J(M)};\n")
     f.write(f"/** Puchar Azji 2027 (Arabia Saudyjska) — grupy z losowania */\nexport const PUCHAR_AZJI_2027: Record<string, string[]> = {J(PA)};\n")
+    f.write(f"/** składy grup z losowań (eliminacje PNA 2027, ligi B/C LN CONCACAF 2026/27) */\nexport const GRUPY_REALNE: Record<string, Record<string, string[]>> = {J(GR)};\n")
     f.write("/** finały: [rok, zwycięzca, finalista, wynik, po dogrywce, karne] */\n")
     f.write(f"export const FINALY_MS: [number, string, string, string, boolean, boolean][] = {J(FMS)};\nexport const FINALY_EURO: [number, string, string, string, boolean, boolean][] = {J(FEU)};\n")
     f.write(f"export const ZRODLA_DANYCH = {J(ZRODLA)};\n")

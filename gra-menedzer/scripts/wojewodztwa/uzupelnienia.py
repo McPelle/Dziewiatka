@@ -6,7 +6,7 @@
   python3 scripts/wojewodztwa/uzupelnienia.py --woj podkarpackie              # nałóż na model.json (90minut + Wikidata + kontrola)
 
 Kolejność nakładania (tylko BRAKI — dane z regiowyniki/Wikipedii/europlanu mają pierwszeństwo):
-  1. karty 90minut.pl (dane/<woj>/minut90.json, minut90.scal),
+  1. karty 90minut.pl (dane/<woj>/minut90.json, minut90.scal), potem katalog futbolowe.abceo.pl (abceo.json, abceo.scal),
   2. Wikidata (dane/<woj>/wikidata.json): rok założenia (P571), barwy (P6364, ≥ 2 kolory), pojemność obiektu (P115 → P1083),
      nazwa obiektu (P115) — tylko kluby dopasowane jednoznacznie (słowa nazwy bez form prawnych + miejscowość),
   3. kontrola (kroki 2–3 z kontrola.py, bez kroku herbów): barwy 90minut > futbolowo przy niezgodności, pojemność nierealna
@@ -41,16 +41,13 @@ def sparql(q, c):
 
 def pobierz_wikidata(woj, kf):
     d = katalog_woj(woj); c = os.path.join(d, "cache")
-    r = sparql(f'SELECT ?w WHERE {{ ?w wdt:P31 wd:Q150093; rdfs:label "województwo {kf["woj"]}"@pl }}', c)
-    if not r:
-        sys.exit("Wikidata: nie znaleziono elementu województwa")
-    wd = r[0]["w"]["value"].rsplit("/", 1)[-1]
+    wd = "Q36"  # cała Polska (≈ 600 klubów w Wikidata) — dopasowanie po nazwie i miejscowości zawęża do województwa
     q = f"""SELECT ?k ?kL ?art ?inc ?kolL ?ob ?obL ?poj ?mL WHERE {{
-  ?k wdt:P31 wd:Q476028; wdt:P17 wd:Q36. FILTER EXISTS {{ {{ ?k wdt:P131* wd:{wd} }} UNION {{ ?k wdt:P159/wdt:P131* wd:{wd} }} UNION {{ ?k wdt:P115/wdt:P131* wd:{wd} }} }}
+  ?k wdt:P31 wd:Q476028; wdt:P17 wd:{wd}.
   OPTIONAL {{ ?k wdt:P571 ?inc }}
   OPTIONAL {{ ?k wdt:P6364 ?kol. ?kol rdfs:label ?kolL FILTER(lang(?kolL)="pl") }}
   OPTIONAL {{ ?k wdt:P115 ?ob. ?ob rdfs:label ?obL FILTER(lang(?obL)="pl") OPTIONAL {{ ?ob wdt:P1083 ?poj }} }}
-  OPTIONAL {{ ?k wdt:P131 ?m. ?m rdfs:label ?mL FILTER(lang(?mL)="pl") }}
+  OPTIONAL {{ ?k wdt:P131|wdt:P159 ?m. ?m rdfs:label ?mL FILTER(lang(?mL)="pl") }}
   OPTIONAL {{ ?art schema:about ?k; schema:isPartOf <https://pl.wikipedia.org/> }}
   ?k rdfs:label ?kL FILTER(lang(?kL)="pl")
 }}"""
@@ -101,6 +98,9 @@ def zastosuj(woj):
     if os.path.exists(os.path.join(d, "minut90.json")):
         import minut90
         minut90.scal(woj)
+    if os.path.exists(os.path.join(d, "abceo.json")):
+        import abceo
+        abceo.scal(woj)
     m = wczytaj_json(os.path.join(d, "model.json"))
     wd = wczytaj_json(os.path.join(d, "wikidata.json"), {})
     licz = {"rok": 0, "barwy": 0, "pojemnosc": 0, "stadion": 0}

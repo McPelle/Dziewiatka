@@ -86,7 +86,7 @@ await klik("Skład", { dokladnie: true }); await czekaj(2000); await klik("Klub"
 
 const P = await stan(`const lech = Object.values(s.kluby).find((k) => k.id === s.mojKlub); const legia = Object.values(s.kluby).find((k) => k.nazwa === "Legia Warszawa");
   const z = lech.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.poz !== "BR").sort((a, b) => b.umiej - a.umiej)[0];
-  return { id: z.id, nazwisko: z.nazwisko, imie: z.imie, lech: lech.id, legia: legia.id, junior: (lech.juniorzy || [])[0] && s.zawodnicy[lech.juniorzy[0]].nazwisko };`);
+  return { id: z.id, nazwisko: z.nazwisko, imie: z.imie, lech: lech.id, legia: legia.id, junior: (lech.juniorzy || []).map((id) => s.zawodnicy[id]).filter(Boolean).map((j) => ({ nazwa: j.imie + " " + j.nazwisko, krotko: (j.imie ? j.imie[0] + ". " : "") + j.nazwisko, wiek: j.wiek }))[0] || null };`);
 if (!P || P.brak) { log("✖ brak zapisu gry w IndexedDB"); await b.close(); process.exit(1); }
 log(`Zawodnik: ${P.imie} ${P.nazwisko} (Lech → Legia → wypożyczenie do Lecha → wolny)`);
 
@@ -96,7 +96,12 @@ if (await profilZ(P.nazwisko)) await zrzut("01_przed_transferem_lech", "profil w
 
 // trener (pulpit) i junior (akademia) — przy okazji
 await klik("Klub", { dokladnie: true }); await czekaj(1500); await zrzut("05_trener_pulpit", "trener w stroju sztabu Lecha");
-await klik("Więcej", { dokladnie: true }); if (await klik("Akademia", { dokladnie: true })) { if (P.junior && await profilZ(P.junior)) await zrzut("06_junior_akademii", "junior w stroju akademii"); else await zrzut("06_akademia_lista", "akademia — lista"); await zamknijOkna(); }
+await klik("Więcej", { dokladnie: true }); if (await klik("Akademia", { dokladnie: true })) {
+  log("  junior akademii:", JSON.stringify(P.junior));
+  await klik("U-19", { dokladnie: true }); await czekaj(1500);
+  await zrzut("06a_akademia_u19_lista", "akademia U-19 — lista juniorów (portrety w stroju akademii)");
+  if (P.junior && (await profilZ(P.junior.nazwa.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) || await profilZ(P.junior.krotko.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))) await zrzut("06_junior_akademii", "profil juniora w stroju akademii");
+  await zamknijOkna(); }
 
 // ② kupno przez Legię
 await stan(`const z = s.zawodnicy[dane.id]; const a = s.kluby[dane.lech], b = s.kluby[dane.legia];

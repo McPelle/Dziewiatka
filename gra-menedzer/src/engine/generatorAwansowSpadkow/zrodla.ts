@@ -28,7 +28,7 @@ export const ZRODLA_ZPN: Record<string, ZrodloPrzepisu> = {
   WM: { dokument: "Regulaminy rozgrywek WMZPN 2026/27 (lipiec 2026), załącznik nr 7", paragraf: "zał. 7, § 50", url: "https://wmzpn.pl/wp-content/uploads/2026/07/regulaminy_rozgrywek_wmzpn_2026-27-zatwierdzone-lipiec-2026.pdf" },
   POD: { dokument: "Regulamin rozgrywek Podlaskiego ZPN 2026/27, załącznik nr 3", paragraf: "zał. 3, § 24" },
   LUB: { dokument: "Regulamin rozgrywek IV ligi i niższych klas Lubuskiego ZPN 2026/27", paragraf: "art. 17 § 20–22", url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf" },
-  OPO: { dokument: "Regulamin Rozgrywek Opolskiego ZPN 2026/27 (uchwała 14/2026)", paragraf: "§ 21, § 57–58" },
+  OPO: { dokument: "Regulamin Rozgrywek OZPN 2026/27 (uchwała Zarządu OZPN 14/2026 z 25.06.2026; tekst przeczytany 03.12.2026)", paragraf: "§ 21 ust. 1–17, § 22, § 57–58", url: "https://pilkaopolska.pl/wp-content/plugins/download-attachments/includes/download.php?id=44714" },
   DOL: { dokument: "Regulamin rozgrywek DZPN 2026/27 v1.3 + regulamin baraży", paragraf: "§ 29", url: "https://dzpn.pl/wp-content/uploads/2026/07/Ostateczna_Regulamin-rozgrywek-na-sezon-2026_2027_v1.3.pdf" },
   SLA: { dokument: "Regulaminy rozgrywek IV ligi, V ligi, klasy okręgowej i podokręgów Śl. ZPN 2026/27 (uchw. 42/26/Z i 43/26/Z); Przepisy § 14 ust. 8", url: "https://slzpn.pl/wp-content/uploads/2026/07/Regulamin-rozgrywek-IV-ligi-w-sezonie-2026_27.pdf" },
   LOD: { dokument: "Regulamin Rozgrywek ŁZPN 2026/27 (uchwała XXVI/38/2026), Aneks nr 1 — awanse i spadki", paragraf: "Aneks nr 1 § 3–4" },

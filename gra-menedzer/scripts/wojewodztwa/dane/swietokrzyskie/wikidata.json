@@ -1,1 +1,5440 @@
-{}
+{
+ "Q93585": {
+  "qid": "Q93585",
+  "url": "https://www.wikidata.org/wiki/Q93585",
+  "nazwa": "Górnik Konin",
+  "kolory": [],
+  "miejsca": [
+   "Konin"
+  ],
+  "rok": 1957,
+  "obiekt": "Stadion im. Złotej Jedenastki Kazimierza Górskiego w Koninie",
+  "pojemnosc": 2874,
+  "artykul": "Górnik Konin"
+ },
+ "Q134255": {
+  "qid": "Q134255",
+  "url": "https://www.wikidata.org/wiki/Q134255",
+  "nazwa": "Górnik Zabrze",
+  "kolory": [
+   "biały",
+   "czerwony",
+   "niebieski"
+  ],
+  "miejsca": [
+   "Zabrze"
+  ],
+  "rok": 1948,
+  "obiekt": "Stadion im. Ernesta Pohla",
+  "pojemnosc": 28499,
+  "artykul": "Górnik Zabrze"
+ },
+ "Q140487": {
+  "qid": "Q140487",
+  "url": "https://www.wikidata.org/wiki/Q140487",
+  "nazwa": "Zagłębie Sosnowiec",
+  "kolory": [],
+  "miejsca": [
+   "Sosnowiec"
+  ],
+  "rok": 1906,
+  "obiekt": "Stadion Ludowy",
+  "pojemnosc": 5750,
+  "artykul": "Zagłębie Sosnowiec (piłka nożna)"
+ },
+ "Q140497": {
+  "qid": "Q140497",
+  "url": "https://www.wikidata.org/wiki/Q140497",
+  "nazwa": "Zagłębie Lubin",
+  "kolory": [
+   "barwa miedziana",
+   "biały",
+   "zielony"
+  ],
+  "miejsca": [
+   "Lubin"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion Zagłębia Lubin",
+  "pojemnosc": 16068,
+  "artykul": "Zagłębie Lubin (piłka nożna)"
+ },
+ "Q140500": {
+  "qid": "Q140500",
+  "url": "https://www.wikidata.org/wiki/Q140500",
+  "nazwa": "Zagłębie Wałbrzych",
+  "kolory": [],
+  "miejsca": [
+   "Wałbrzych"
+  ],
+  "rok": 1945,
+  "artykul": "Zagłębie Wałbrzych (piłka nożna)"
+ },
+ "Q162258": {
+  "qid": "Q162258",
+  "url": "https://www.wikidata.org/wiki/Q162258",
+  "nazwa": "1. FC Katowice",
+  "kolory": [],
+  "miejsca": [
+   "Katowice"
+  ],
+  "rok": 1905,
+  "artykul": "1. FC Katowice"
+ },
+ "Q167781": {
+  "qid": "Q167781",
+  "url": "https://www.wikidata.org/wiki/Q167781",
+  "nazwa": "Zawisza Bydgoszcz",
+  "kolory": [],
+  "miejsca": [
+   "Bydgoszcz"
+  ],
+  "rok": 1946,
+  "obiekt": "Stadion im. Zdzisława Krzyszkowiaka",
+  "pojemnosc": 20559,
+  "artykul": "Zawisza Bydgoszcz (piłka nożna)"
+ },
+ "Q189170": {
+  "qid": "Q189170",
+  "url": "https://www.wikidata.org/wiki/Q189170",
+  "nazwa": "Jagiellonia Białystok",
+  "kolory": [
+   "czerwony",
+   "żółty"
+  ],
+  "miejsca": [
+   "Białystok"
+  ],
+  "rok": 1920,
+  "obiekt": "Stadion Miejski w Białymstoku",
+  "pojemnosc": 22372,
+  "artykul": "Jagiellonia Białystok"
+ },
+ "Q189932": {
+  "qid": "Q189932",
+  "url": "https://www.wikidata.org/wiki/Q189932",
+  "nazwa": "Dyskobolia Grodzisk Wielkopolski",
+  "kolory": [],
+  "miejsca": [
+   "Grodzisk Wielkopolski"
+  ],
+  "rok": 1922,
+  "obiekt": "Stadion Dyskobolii Grodzisk Wielkopolski",
+  "pojemnosc": 5383,
+  "artykul": "Dyskobolia Grodzisk Wielkopolski"
+ },
+ "Q190943": {
+  "qid": "Q190943",
+  "url": "https://www.wikidata.org/wiki/Q190943",
+  "nazwa": "Wisła Kraków",
+  "kolory": [],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1906,
+  "obiekt": "Stadion Miejski w Krakowie",
+  "pojemnosc": 33130,
+  "artykul": "Wisła Kraków"
+ },
+ "Q198547": {
+  "qid": "Q198547",
+  "url": "https://www.wikidata.org/wiki/Q198547",
+  "nazwa": "Jutrzenka Kraków",
+  "kolory": [],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1910,
+  "artykul": "Jutrzenka Kraków"
+ },
+ "Q217977": {
+  "qid": "Q217977",
+  "url": "https://www.wikidata.org/wiki/Q217977",
+  "nazwa": "Znicz Pruszków",
+  "kolory": [],
+  "miejsca": [
+   "Pruszków"
+  ],
+  "rok": 1923,
+  "obiekt": "Stadion Znicza Pruszków",
+  "pojemnosc": 2150,
+  "artykul": "Znicz Pruszków (piłka nożna)"
+ },
+ "Q244981": {
+  "qid": "Q244981",
+  "url": "https://www.wikidata.org/wiki/Q244981",
+  "nazwa": "Widzew Łódź",
+  "kolory": [
+   "biały",
+   "czerwony"
+  ],
+  "miejsca": [
+   "Łódź"
+  ],
+  "rok": 1910,
+  "obiekt": "Stadion Widzewa Łódź",
+  "pojemnosc": 18018,
+  "artykul": "Widzew Łódź (piłka nożna)"
+ },
+ "Q2567157": {
+  "qid": "Q2567157",
+  "url": "https://www.wikidata.org/wiki/Q2567157",
+  "nazwa": "MKS Kluczbork",
+  "kolory": [],
+  "miejsca": [
+   "Kluczbork"
+  ],
+  "rok": 2003,
+  "obiekt": "Stadion Miejski w Kluczborku",
+  "pojemnosc": 2776,
+  "artykul": "MKS Kluczbork"
+ },
+ "Q2577908": {
+  "qid": "Q2577908",
+  "url": "https://www.wikidata.org/wiki/Q2577908",
+  "nazwa": "Resovia",
+  "kolory": [],
+  "miejsca": [
+   "Rzeszów"
+  ],
+  "rok": 1910,
+  "obiekt": "Stadion Miejski w Rzeszowie",
+  "pojemnosc": 12700,
+  "artykul": "Resovia (piłka nożna)"
+ },
+ "Q2669757": {
+  "qid": "Q2669757",
+  "url": "https://www.wikidata.org/wiki/Q2669757",
+  "nazwa": "Bałtyk Gdynia",
+  "kolory": [],
+  "miejsca": [
+   "Gdynia"
+  ],
+  "rok": 1930,
+  "obiekt": "Stadion GOSiR",
+  "pojemnosc": 15139,
+  "artykul": "Bałtyk Gdynia"
+ },
+ "Q3191506": {
+  "qid": "Q3191506",
+  "url": "https://www.wikidata.org/wiki/Q3191506",
+  "nazwa": "KS Lublinianka",
+  "kolory": [],
+  "miejsca": [
+   "Lublin"
+  ],
+  "rok": 1921,
+  "obiekt": "Stadion Lublinianki",
+  "pojemnosc": 20000,
+  "artykul": "KS Lublinianka"
+ },
+ "Q3191504": {
+  "qid": "Q3191504",
+  "url": "https://www.wikidata.org/wiki/Q3191504",
+  "nazwa": "Arkonia Szczecin",
+  "kolory": [],
+  "miejsca": [
+   "Szczecin"
+  ],
+  "rok": 1946,
+  "obiekt": "Stadion Arkonii Szczecin",
+  "pojemnosc": 9000,
+  "artykul": "Arkonia Szczecin (piłka nożna)"
+ },
+ "Q3234680": {
+  "qid": "Q3234680",
+  "url": "https://www.wikidata.org/wiki/Q3234680",
+  "nazwa": "Kania Gostyń",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "obiekt": "Stadion Miejski w Gostyniu",
+  "pojemnosc": 925,
+  "artykul": "Kania Gostyń"
+ },
+ "Q3273041": {
+  "qid": "Q3273041",
+  "url": "https://www.wikidata.org/wiki/Q3273041",
+  "nazwa": "Tarnovia Tarnów",
+  "kolory": [],
+  "miejsca": [
+   "Tarnów"
+  ],
+  "rok": 1909,
+  "artykul": "MKS Tarnovia"
+ },
+ "Q3350610": {
+  "qid": "Q3350610",
+  "url": "https://www.wikidata.org/wiki/Q3350610",
+  "nazwa": "Olimpia Koło",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1920,
+  "artykul": "Olimpia Koło"
+ },
+ "Q3564720": {
+  "qid": "Q3564720",
+  "url": "https://www.wikidata.org/wiki/Q3564720",
+  "nazwa": "Wawel Kraków",
+  "kolory": [],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1919,
+  "artykul": "Wawel Kraków"
+ },
+ "Q3637031": {
+  "qid": "Q3637031",
+  "url": "https://www.wikidata.org/wiki/Q3637031",
+  "nazwa": "Baustal Kraków",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1996,
+  "artykul": "Baustal Kraków"
+ },
+ "Q3661004": {
+  "qid": "Q3661004",
+  "url": "https://www.wikidata.org/wiki/Q3661004",
+  "nazwa": "Hasmonea Równe",
+  "kolory": [],
+  "miejsca": [
+   "Równe"
+  ],
+  "rok": 1923,
+  "artykul": "Hasmonea Równe"
+ },
+ "Q3680381": {
+  "qid": "Q3680381",
+  "url": "https://www.wikidata.org/wiki/Q3680381",
+  "nazwa": "Clearex Chorzów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1995,
+  "artykul": "Ruch Chorzów Futsal"
+ },
+ "Q3845557": {
+  "qid": "Q3845557",
+  "url": "https://www.wikidata.org/wiki/Q3845557",
+  "nazwa": "MKP Pogoń Siedlce",
+  "kolory": [],
+  "miejsca": [
+   "Siedlce"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion ROSRRiT w Siedlcach",
+  "pojemnosc": 2901,
+  "artykul": "Pogoń Siedlce (piłka nożna)"
+ },
+ "Q3979685": {
+  "qid": "Q3979685",
+  "url": "https://www.wikidata.org/wiki/Q3979685",
+  "nazwa": "Cuprum Polkowice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1996,
+  "artykul": "Cuprum Polkowice"
+ },
+ "Q4130704": {
+  "qid": "Q4130704",
+  "url": "https://www.wikidata.org/wiki/Q4130704",
+  "nazwa": "GLKS Nadarzyn",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1952,
+  "artykul": "GLKS Nadarzyn"
+ },
+ "Q4174229": {
+  "qid": "Q4174229",
+  "url": "https://www.wikidata.org/wiki/Q4174229",
+  "nazwa": "Jeziorak Iława",
+  "kolory": [],
+  "miejsca": [
+   "Iława"
+  ],
+  "rok": 1945,
+  "artykul": "Jeziorak Iława"
+ },
+ "Q4316779": {
+  "qid": "Q4316779",
+  "url": "https://www.wikidata.org/wiki/Q4316779",
+  "nazwa": "Nielba Wągrowiec",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1925,
+  "obiekt": "Stadion im. Stanisława Bąka",
+  "pojemnosc": 2500,
+  "artykul": "Nielba Wągrowiec (piłka nożna)"
+ },
+ "Q4333904": {
+  "qid": "Q4333904",
+  "url": "https://www.wikidata.org/wiki/Q4333904",
+  "nazwa": "Olimpia Zambrów",
+  "kolory": [],
+  "miejsca": [
+   "Zambrów"
+  ],
+  "rok": 1953,
+  "obiekt": "Stadion Miejski w Zambrowie",
+  "pojemnosc": 1036,
+  "artykul": "Olimpia Zambrów"
+ },
+ "Q4370634": {
+  "qid": "Q4370634",
+  "url": "https://www.wikidata.org/wiki/Q4370634",
+  "nazwa": "Polonia Nowy Tomyśl",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Polonia Nowy Tomyśl"
+ },
+ "Q345142": {
+  "qid": "Q345142",
+  "url": "https://www.wikidata.org/wiki/Q345142",
+  "nazwa": "ŁKS Łódź",
+  "kolory": [
+   "biały",
+   "czerwony"
+  ],
+  "miejsca": [
+   "Łódź"
+  ],
+  "rok": 1908,
+  "obiekt": "Stadion Miejski w Łodzi",
+  "pojemnosc": 18029,
+  "artykul": "ŁKS Łódź (piłka nożna)"
+ },
+ "Q375734": {
+  "qid": "Q375734",
+  "url": "https://www.wikidata.org/wiki/Q375734",
+  "nazwa": "Olimpia Grudziądz",
+  "kolory": [],
+  "miejsca": [
+   "Grudziądz"
+  ],
+  "rok": 1923,
+  "obiekt": "Stadion Miejski w Grudziądzu",
+  "pojemnosc": 8000,
+  "artykul": "Olimpia Grudziądz"
+ },
+ "Q387648": {
+  "qid": "Q387648",
+  "url": "https://www.wikidata.org/wiki/Q387648",
+  "nazwa": "Świt Nowy Dwór Mazowiecki",
+  "kolory": [],
+  "miejsca": [
+   "Nowy Dwór Mazowiecki"
+  ],
+  "rok": 1935,
+  "obiekt": "Stadion Świtu Nowy Dwór Mazowiecki",
+  "pojemnosc": 3400,
+  "artykul": "Świt Nowy Dwór Mazowiecki"
+ },
+ "Q470796": {
+  "qid": "Q470796",
+  "url": "https://www.wikidata.org/wiki/Q470796",
+  "nazwa": "Amica Wronki",
+  "kolory": [],
+  "miejsca": [
+   "Wronki"
+  ],
+  "rok": 1992,
+  "artykul": "Amica Wronki"
+ },
+ "Q561410": {
+  "qid": "Q561410",
+  "url": "https://www.wikidata.org/wiki/Q561410",
+  "nazwa": "AKS Chorzów",
+  "kolory": [],
+  "miejsca": [
+   "Chorzów"
+  ],
+  "rok": 1910,
+  "artykul": "AKS Chorzów"
+ },
+ "Q585379": {
+  "qid": "Q585379",
+  "url": "https://www.wikidata.org/wiki/Q585379",
+  "nazwa": "MUKS Tomaszów Mazowiecki",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1997,
+  "artykul": "MUKS Tomaszów Mazowiecki"
+ },
+ "Q586516": {
+  "qid": "Q586516",
+  "url": "https://www.wikidata.org/wiki/Q586516",
+  "nazwa": "Szombierki Bytom",
+  "kolory": [],
+  "miejsca": [
+   "Bytom"
+  ],
+  "rok": 1919,
+  "obiekt": "Stadion Szombierek Bytom",
+  "pojemnosc": 1000,
+  "artykul": "Szombierki Bytom"
+ },
+ "Q770080": {
+  "qid": "Q770080",
+  "url": "https://www.wikidata.org/wiki/Q770080",
+  "nazwa": "Gwardia Warszawa",
+  "kolory": [],
+  "miejsca": [
+   "Warszawa"
+  ],
+  "rok": 1948,
+  "obiekt": "Stadion Gwardii Warszawa",
+  "pojemnosc": 9000,
+  "artykul": "Gwardia Warszawa (piłka nożna)"
+ },
+ "Q829636": {
+  "qid": "Q829636",
+  "url": "https://www.wikidata.org/wiki/Q829636",
+  "nazwa": "Lechia 06 Mysłowice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1906,
+  "artykul": "Lechia 06 Mysłowice"
+ },
+ "Q836279": {
+  "qid": "Q836279",
+  "url": "https://www.wikidata.org/wiki/Q836279",
+  "nazwa": "Podbeskidzie Bielsko-Biała",
+  "kolory": [
+   "niebieski"
+  ],
+  "miejsca": [
+   "Bielsko-Biała"
+  ],
+  "rok": 1907,
+  "obiekt": "Stadion Miejski w Bielsku-Białej",
+  "pojemnosc": 15076,
+  "artykul": "Podbeskidzie Bielsko-Biała"
+ },
+ "Q836991": {
+  "qid": "Q836991",
+  "url": "https://www.wikidata.org/wiki/Q836991",
+  "nazwa": "Pogoń Szczecin",
+  "kolory": [
+   "granatowy",
+   "barwa bordowa"
+  ],
+  "miejsca": [
+   "Szczecin"
+  ],
+  "rok": 1948,
+  "obiekt": "Stadion Miejski w Szczecinie",
+  "pojemnosc": 21163,
+  "artykul": "Pogoń Szczecin"
+ },
+ "Q847343": {
+  "qid": "Q847343",
+  "url": "https://www.wikidata.org/wiki/Q847343",
+  "nazwa": "Wisłoka Dębica",
+  "kolory": [],
+  "miejsca": [
+   "Dębica"
+  ],
+  "rok": 1908,
+  "obiekt": "Stadion Wisłoki Dębica",
+  "artykul": "Wisłoka Dębica"
+ },
+ "Q24074158": {
+  "qid": "Q24074158",
+  "url": "https://www.wikidata.org/wiki/Q24074158",
+  "nazwa": "Cracovia",
+  "kolory": [
+   "czerwony",
+   "biały"
+  ],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1906,
+  "obiekt": "Stadion Cracovii",
+  "pojemnosc": 15016,
+  "artykul": "Cracovia (piłka nożna)"
+ },
+ "Q24947182": {
+  "qid": "Q24947182",
+  "url": "https://www.wikidata.org/wiki/Q24947182",
+  "nazwa": "Pogoń Pieszyce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1956,
+  "artykul": "Pogoń Pieszyce"
+ },
+ "Q26086341": {
+  "qid": "Q26086341",
+  "url": "https://www.wikidata.org/wiki/Q26086341",
+  "nazwa": "MKS Trzebinia-Siersza",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2000,
+  "artykul": "MKS Trzebinia"
+ },
+ "Q27996494": {
+  "qid": "Q27996494",
+  "url": "https://www.wikidata.org/wiki/Q27996494",
+  "nazwa": "Wisła Puławy (piłka nożna)",
+  "kolory": [],
+  "miejsca": [
+   "Puławy"
+  ],
+  "rok": 1923,
+  "artykul": "Wisła Puławy (piłka nożna)"
+ },
+ "Q28671845": {
+  "qid": "Q28671845",
+  "url": "https://www.wikidata.org/wiki/Q28671845",
+  "nazwa": "SEF Junak Kurytyba",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "SEF Junak Kurytyba"
+ },
+ "Q28672861": {
+  "qid": "Q28672861",
+  "url": "https://www.wikidata.org/wiki/Q28672861",
+  "nazwa": "Sokół Kleczew",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1928,
+  "obiekt": "Stadion Miejski w Kleczewie",
+  "pojemnosc": 800,
+  "artykul": "Sokół Kleczew"
+ },
+ "Q28672893": {
+  "qid": "Q28672893",
+  "url": "https://www.wikidata.org/wiki/Q28672893",
+  "nazwa": "Sokół V Bydgoszcz",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1925,
+  "artykul": "Sokół V Bydgoszcz"
+ },
+ "Q28672901": {
+  "qid": "Q28672901",
+  "url": "https://www.wikidata.org/wiki/Q28672901",
+  "nazwa": "Beckerarena Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2014,
+  "artykul": "Beckerarena Warszawa"
+ },
+ "Q28673033": {
+  "qid": "Q28673033",
+  "url": "https://www.wikidata.org/wiki/Q28673033",
+  "nazwa": "Iron Bydgoszcz",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1927,
+  "artykul": "Iron Bydgoszcz"
+ },
+ "Q28673159": {
+  "qid": "Q28673159",
+  "url": "https://www.wikidata.org/wiki/Q28673159",
+  "nazwa": "Stradom Częstochowa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1934,
+  "artykul": "Stradom Częstochowa"
+ },
+ "Q28673239": {
+  "qid": "Q28673239",
+  "url": "https://www.wikidata.org/wiki/Q28673239",
+  "nazwa": "Zdrowie Garwolin",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2003,
+  "artykul": "Zdrowie Garwolin"
+ },
+ "Q28673270": {
+  "qid": "Q28673270",
+  "url": "https://www.wikidata.org/wiki/Q28673270",
+  "nazwa": "Czarni Rozprza",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1948,
+  "artykul": "Czarni Rozprza"
+ },
+ "Q28673844": {
+  "qid": "Q28673844",
+  "url": "https://www.wikidata.org/wiki/Q28673844",
+  "nazwa": "Olimpia Kowary",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Olimpia Kowary"
+ },
+ "Q28676808": {
+  "qid": "Q28676808",
+  "url": "https://www.wikidata.org/wiki/Q28676808",
+  "nazwa": "Śląsk Wrocław",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Śląsk Wrocław (hokej na lodzie)"
+ },
+ "Q28707805": {
+  "qid": "Q28707805",
+  "url": "https://www.wikidata.org/wiki/Q28707805",
+  "nazwa": "Pidhirja Drohobycz",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Pidhirja Drohobycz"
+ },
+ "Q30909269": {
+  "qid": "Q30909269",
+  "url": "https://www.wikidata.org/wiki/Q30909269",
+  "nazwa": "Kolejarz Starosielce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "artykul": "Kolejarz Starosielce"
+ },
+ "Q30909472": {
+  "qid": "Q30909472",
+  "url": "https://www.wikidata.org/wiki/Q30909472",
+  "nazwa": "Amatorzy Włodzimierz",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Amatorzy Włodzimierz"
+ },
+ "Q30909611": {
+  "qid": "Q30909611",
+  "url": "https://www.wikidata.org/wiki/Q30909611",
+  "nazwa": "Husar Nurzec",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1958,
+  "artykul": "Husar Nurzec"
+ },
+ "Q30910165": {
+  "qid": "Q30910165",
+  "url": "https://www.wikidata.org/wiki/Q30910165",
+  "nazwa": "Chemik Bydgoszcz",
+  "kolory": [],
+  "miejsca": [
+   "Bydgoszcz"
+  ],
+  "rok": 1951,
+  "obiekt": "Stadion im. Czesława Kobusa",
+  "pojemnosc": 15000,
+  "artykul": "Chemik Bydgoszcz (piłka nożna)"
+ },
+ "Q48841951": {
+  "qid": "Q48841951",
+  "url": "https://www.wikidata.org/wiki/Q48841951",
+  "nazwa": "Wissa Szczuczyn",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Stadion Miejski w Szczuczynie",
+  "pojemnosc": 1530,
+  "artykul": "Wissa Szczuczyn"
+ },
+ "Q48842113": {
+  "qid": "Q48842113",
+  "url": "https://www.wikidata.org/wiki/Q48842113",
+  "nazwa": "LKS Czarni Lwówek Śląski",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "LKS Czarni Lwówek Śląski"
+ },
+ "Q48842285": {
+  "qid": "Q48842285",
+  "url": "https://www.wikidata.org/wiki/Q48842285",
+  "nazwa": "Dąb Dąbrowa Białostocka",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1958,
+  "artykul": "Dąb Dąbrowa Białostocka"
+ },
+ "Q48842312": {
+  "qid": "Q48842312",
+  "url": "https://www.wikidata.org/wiki/Q48842312",
+  "nazwa": "Start Krasnystaw",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1944,
+  "artykul": "Start Krasnystaw"
+ },
+ "Q48842448": {
+  "qid": "Q48842448",
+  "url": "https://www.wikidata.org/wiki/Q48842448",
+  "nazwa": "MKS Mielnik",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2000,
+  "artykul": "MKS Mielnik"
+ },
+ "Q48842601": {
+  "qid": "Q48842601",
+  "url": "https://www.wikidata.org/wiki/Q48842601",
+  "nazwa": "LZS Narewka",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1951,
+  "artykul": "LZS Narewka"
+ },
+ "Q48842974": {
+  "qid": "Q48842974",
+  "url": "https://www.wikidata.org/wiki/Q48842974",
+  "nazwa": "PKS Sparta Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "artykul": "PKS Sparta Białystok"
+ },
+ "Q48843013": {
+  "qid": "Q48843013",
+  "url": "https://www.wikidata.org/wiki/Q48843013",
+  "nazwa": "Sokół Kowel",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Sokół Kowel"
+ },
+ "Q48843057": {
+  "qid": "Q48843057",
+  "url": "https://www.wikidata.org/wiki/Q48843057",
+  "nazwa": "Pogoń Siedlce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1944,
+  "artykul": "Pogoń Siedlce (hokej na lodzie)"
+ },
+ "Q48844316": {
+  "qid": "Q48844316",
+  "url": "https://www.wikidata.org/wiki/Q48844316",
+  "nazwa": "BOSO Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "BOSO Białystok"
+ },
+ "Q48844876": {
+  "qid": "Q48844876",
+  "url": "https://www.wikidata.org/wiki/Q48844876",
+  "nazwa": "SE Sokół Porto Alegre",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1913,
+  "artykul": "SE Sokół Porto Alegre"
+ },
+ "Q48844951": {
+  "qid": "Q48844951",
+  "url": "https://www.wikidata.org/wiki/Q48844951",
+  "nazwa": "Stal Mielec",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Stal Mielec (hokej na lodzie)"
+ },
+ "Q48845226": {
+  "qid": "Q48845226",
+  "url": "https://www.wikidata.org/wiki/Q48845226",
+  "nazwa": "Silesia Beach Soccer",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2014,
+  "artykul": "Silesia Beach Soccer"
+ },
+ "Q48849320": {
+  "qid": "Q48849320",
+  "url": "https://www.wikidata.org/wiki/Q48849320",
+  "nazwa": "Legia Bydgoszcz",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1929,
+  "artykul": "Legia Bydgoszcz"
+ },
+ "Q48855857": {
+  "qid": "Q48855857",
+  "url": "https://www.wikidata.org/wiki/Q48855857",
+  "nazwa": "Wisła II Kraków",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski im. Władysława Kawuli w Krakowie",
+  "artykul": "Wisła II Kraków"
+ },
+ "Q48867168": {
+  "qid": "Q48867168",
+  "url": "https://www.wikidata.org/wiki/Q48867168",
+  "nazwa": "Sroki Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Sroki Łódź"
+ },
+ "Q56324579": {
+  "qid": "Q56324579",
+  "url": "https://www.wikidata.org/wiki/Q56324579",
+  "nazwa": "Lechia Sędziszów Małopolski",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1914,
+  "artykul": "Lechia Sędziszów Małopolski"
+ },
+ "Q56324602": {
+  "qid": "Q56324602",
+  "url": "https://www.wikidata.org/wiki/Q56324602",
+  "nazwa": "Świt Szczecin",
+  "kolory": [],
+  "miejsca": [
+   "Szczecin"
+  ],
+  "rok": 1952,
+  "obiekt": "Obiekt Sportowy Skolwin",
+  "pojemnosc": 620,
+  "artykul": "Świt Szczecin"
+ },
+ "Q56324717": {
+  "qid": "Q56324717",
+  "url": "https://www.wikidata.org/wiki/Q56324717",
+  "nazwa": "Polna Przemyśl",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1935,
+  "artykul": "Polna Przemyśl"
+ },
+ "Q859458": {
+  "qid": "Q859458",
+  "url": "https://www.wikidata.org/wiki/Q859458",
+  "nazwa": "Polonia Bytom",
+  "kolory": [],
+  "miejsca": [
+   "Bytom"
+  ],
+  "rok": 1920,
+  "obiekt": "Stadion im. Edwarda Szymkowiaka",
+  "pojemnosc": 6000,
+  "artykul": "Polonia Bytom (piłka nożna)"
+ },
+ "Q925935": {
+  "qid": "Q925935",
+  "url": "https://www.wikidata.org/wiki/Q925935",
+  "nazwa": "GKS Katowice",
+  "kolory": [
+   "czarny",
+   "zielony",
+   "żółty"
+  ],
+  "miejsca": [
+   "Katowice"
+  ],
+  "rok": 1964,
+  "obiekt": "Arena Katowice",
+  "pojemnosc": 15048,
+  "artykul": "GKS Katowice (piłka nożna)"
+ },
+ "Q935163": {
+  "qid": "Q935163",
+  "url": "https://www.wikidata.org/wiki/Q935163",
+  "nazwa": "Promień Żary",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Stadion KS Promień w Żarach",
+  "pojemnosc": 2000,
+  "artykul": "Promień Żary"
+ },
+ "Q948752": {
+  "qid": "Q948752",
+  "url": "https://www.wikidata.org/wiki/Q948752",
+  "nazwa": "RKS Radomsko",
+  "kolory": [],
+  "miejsca": [
+   "Radomsko"
+  ],
+  "rok": 1979,
+  "obiekt": "Stadion Miejski w Radomsku",
+  "pojemnosc": 5000,
+  "artykul": "RKS Radomsko"
+ },
+ "Q953552": {
+  "qid": "Q953552",
+  "url": "https://www.wikidata.org/wiki/Q953552",
+  "nazwa": "P.A. Nova Gliwice",
+  "kolory": [],
+  "miejsca": [
+   "Katowice"
+  ],
+  "rok": 2009,
+  "artykul": "P.A. Nova Gliwice (1987)"
+ },
+ "Q957108": {
+  "qid": "Q957108",
+  "url": "https://www.wikidata.org/wiki/Q957108",
+  "nazwa": "Polonia Bydgoszcz",
+  "kolory": [],
+  "miejsca": [
+   "Bydgoszcz"
+  ],
+  "rok": 1920,
+  "obiekt": "Stadion Polonii Bydgoszcz",
+  "pojemnosc": 20000,
+  "artykul": "Polonia Bydgoszcz (piłka nożna)"
+ },
+ "Q958856": {
+  "qid": "Q958856",
+  "url": "https://www.wikidata.org/wiki/Q958856",
+  "nazwa": "Odra Opole",
+  "kolory": [],
+  "miejsca": [
+   "Opole"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion Opolski",
+  "pojemnosc": 11600,
+  "artykul": "Odra Opole"
+ },
+ "Q1030764": {
+  "qid": "Q1030764",
+  "url": "https://www.wikidata.org/wiki/Q1030764",
+  "nazwa": "Slavia Ruda Śląska",
+  "kolory": [],
+  "miejsca": [
+   "Ruda Śląska"
+  ],
+  "rok": 1919,
+  "artykul": "Slavia Ruda Śląska (piłka nożna)"
+ },
+ "Q1053236": {
+  "qid": "Q1053236",
+  "url": "https://www.wikidata.org/wiki/Q1053236",
+  "nazwa": "Celuloza Kostrzyn nad Odrą",
+  "kolory": [],
+  "miejsca": [
+   "Kostrzyn nad Odrą"
+  ],
+  "rok": 1959,
+  "obiekt": "Stadion MOSiR-u w Kostrzynie nad Odrą",
+  "pojemnosc": 1000,
+  "artykul": "Celuloza Kostrzyn nad Odrą"
+ },
+ "Q1056679": {
+  "qid": "Q1056679",
+  "url": "https://www.wikidata.org/wiki/Q1056679",
+  "nazwa": "Hutnik Kraków",
+  "kolory": [],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1950,
+  "obiekt": "Stadion Miejski Hutnik Kraków",
+  "pojemnosc": 6500,
+  "artykul": "Hutnik Kraków"
+ },
+ "Q1069272": {
+  "qid": "Q1069272",
+  "url": "https://www.wikidata.org/wiki/Q1069272",
+  "nazwa": "Chemik Bydgoszcz",
+  "kolory": [],
+  "miejsca": [
+   "Bydgoszcz"
+  ],
+  "rok": 1949,
+  "artykul": "Chemik Bydgoszcz"
+ },
+ "Q1091780": {
+  "qid": "Q1091780",
+  "url": "https://www.wikidata.org/wiki/Q1091780",
+  "nazwa": "Czarni Żagań",
+  "kolory": [],
+  "miejsca": [
+   "Żagań"
+  ],
+  "rok": 1957,
+  "obiekt": "Stadion Czarnych w Żaganiu",
+  "pojemnosc": 1300,
+  "artykul": "Czarni Żagań"
+ },
+ "Q1142711": {
+  "qid": "Q1142711",
+  "url": "https://www.wikidata.org/wiki/Q1142711",
+  "nazwa": "Górnik Wałbrzych",
+  "kolory": [],
+  "miejsca": [
+   "Wałbrzych"
+  ],
+  "rok": 1946,
+  "artykul": "Górnik Wałbrzych (piłka nożna)"
+ },
+ "Q1164141": {
+  "qid": "Q1164141",
+  "url": "https://www.wikidata.org/wiki/Q1164141",
+  "nazwa": "Lechia Zielona Góra",
+  "kolory": [],
+  "miejsca": [
+   "Zielona Góra"
+  ],
+  "rok": 1946,
+  "obiekt": "Stadion MOSiR w Zielonej Górze",
+  "pojemnosc": 11000,
+  "artykul": "Lechia Zielona Góra"
+ },
+ "Q1198772": {
+  "qid": "Q1198772",
+  "url": "https://www.wikidata.org/wiki/Q1198772",
+  "nazwa": "Warta Poznań",
+  "kolory": [
+   "biały",
+   "zielony"
+  ],
+  "miejsca": [
+   "Poznań"
+  ],
+  "rok": 1912,
+  "obiekt": "Stadion przy Drodze Dębińskiej",
+  "pojemnosc": 1700,
+  "artykul": "Warta Poznań (piłka nożna)"
+ },
+ "Q1198779": {
+  "qid": "Q1198779",
+  "url": "https://www.wikidata.org/wiki/Q1198779",
+  "nazwa": "Górnik Łęczna",
+  "kolory": [],
+  "miejsca": [
+   "Łęczna"
+  ],
+  "rok": 1979,
+  "obiekt": "Stadion Górnika Łęczna",
+  "pojemnosc": 7226,
+  "artykul": "Górnik Łęczna"
+ },
+ "Q1198790": {
+  "qid": "Q1198790",
+  "url": "https://www.wikidata.org/wiki/Q1198790",
+  "nazwa": "Kolejarz Stróże",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1949,
+  "artykul": "Kolejarz Stróże"
+ },
+ "Q262569": {
+  "qid": "Q262569",
+  "url": "https://www.wikidata.org/wiki/Q262569",
+  "nazwa": "Polonia Warszawa",
+  "kolory": [],
+  "miejsca": [
+   "Warszawa"
+  ],
+  "rok": 1911,
+  "obiekt": "Stadion Polonii Warszawa",
+  "pojemnosc": 7150,
+  "artykul": "Polonia Warszawa (piłka nożna)"
+ },
+ "Q287236": {
+  "qid": "Q287236",
+  "url": "https://www.wikidata.org/wiki/Q287236",
+  "nazwa": "Raków Częstochowa",
+  "kolory": [
+   "czerwony",
+   "niebieski"
+  ],
+  "miejsca": [
+   "Częstochowa"
+  ],
+  "rok": 1921,
+  "obiekt": "Miejski Stadion Piłkarski Raków",
+  "pojemnosc": 8000,
+  "artykul": "Raków Częstochowa"
+ },
+ "Q301726": {
+  "qid": "Q301726",
+  "url": "https://www.wikidata.org/wiki/Q301726",
+  "nazwa": "Ruch Chorzów",
+  "kolory": [
+   "biały",
+   "niebieski"
+  ],
+  "miejsca": [
+   "Chorzów"
+  ],
+  "rok": 1920,
+  "obiekt": "Stadion Śląski",
+  "pojemnosc": 54378,
+  "artykul": "Ruch Chorzów"
+ },
+ "Q328655": {
+  "qid": "Q328655",
+  "url": "https://www.wikidata.org/wiki/Q328655",
+  "nazwa": "Śląsk Wrocław",
+  "kolory": [
+   "biały",
+   "czerwony",
+   "zielony"
+  ],
+  "miejsca": [
+   "Wrocław"
+  ],
+  "rok": 1978,
+  "obiekt": "Tarczyński Arena Wrocław",
+  "pojemnosc": 42771,
+  "artykul": "Śląsk Wrocław (piłka nożna)"
+ },
+ "Q4384885": {
+  "qid": "Q4384885",
+  "url": "https://www.wikidata.org/wiki/Q4384885",
+  "nazwa": "Puszcza Niepołomice",
+  "kolory": [
+   "zielony",
+   "biały",
+   "żółty"
+  ],
+  "miejsca": [
+   "Niepołomice"
+  ],
+  "rok": 1923,
+  "obiekt": "Stadion Miejski w Niepołomicach",
+  "pojemnosc": 2000,
+  "artykul": "Puszcza Niepołomice"
+ },
+ "Q4401234": {
+  "qid": "Q4401234",
+  "url": "https://www.wikidata.org/wiki/Q4401234",
+  "nazwa": "Ruch Zdzieszowice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1969,
+  "obiekt": "Stadion Miejski w Zdzieszowicach",
+  "pojemnosc": 952,
+  "artykul": "Ruch Zdzieszowice"
+ },
+ "Q4427552": {
+  "qid": "Q4427552",
+  "url": "https://www.wikidata.org/wiki/Q4427552",
+  "nazwa": "Sokół Sokółka",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "Sokół Sokółka"
+ },
+ "Q4440782": {
+  "qid": "Q4440782",
+  "url": "https://www.wikidata.org/wiki/Q4440782",
+  "nazwa": "Start Otwock",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1924,
+  "artykul": "Start Otwock"
+ },
+ "Q4498918": {
+  "qid": "Q4498918",
+  "url": "https://www.wikidata.org/wiki/Q4498918",
+  "nazwa": "Chojniczanka Chojnice",
+  "kolory": [],
+  "miejsca": [
+   "Chojnice"
+  ],
+  "rok": 1930,
+  "obiekt": "Stadion Miejski Chojniczanka 1930",
+  "pojemnosc": 3500,
+  "artykul": "Chojniczanka Chojnice"
+ },
+ "Q4538945": {
+  "qid": "Q4538945",
+  "url": "https://www.wikidata.org/wiki/Q4538945",
+  "nazwa": "Jarota Jarocin",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1998,
+  "artykul": "Jarota Jarocin"
+ },
+ "Q4835797": {
+  "qid": "Q4835797",
+  "url": "https://www.wikidata.org/wiki/Q4835797",
+  "nazwa": "BKS Stal Bielsko-Biała",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Bielsku-Białej",
+  "pojemnosc": 15076,
+  "artykul": "BKS Stal Bielsko-Biała"
+ },
+ "Q4925971": {
+  "qid": "Q4925971",
+  "url": "https://www.wikidata.org/wiki/Q4925971",
+  "nazwa": "Błękitni Kielce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Błękitni Kielce"
+ },
+ "Q4976958": {
+  "qid": "Q4976958",
+  "url": "https://www.wikidata.org/wiki/Q4976958",
+  "nazwa": "Broń Radom",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "obiekt": "Stadion lekkoatletyczno-piłkarski im. marszałka Józefa Piłsudskiego",
+  "pojemnosc": 5000,
+  "artykul": "Broń Radom"
+ },
+ "Q4978314": {
+  "qid": "Q4978314",
+  "url": "https://www.wikidata.org/wiki/Q4978314",
+  "nazwa": "Kaszubia Kościerzyna",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "Kaszubia Kościerzyna"
+ },
+ "Q5047449": {
+  "qid": "Q5047449",
+  "url": "https://www.wikidata.org/wiki/Q5047449",
+  "nazwa": "Cartusia Kartuzy",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "obiekt": "Stadion miejski w Kartuzach",
+  "pojemnosc": 500,
+  "artykul": "Cartusia Kartuzy"
+ },
+ "Q5113698": {
+  "qid": "Q5113698",
+  "url": "https://www.wikidata.org/wiki/Q5113698",
+  "nazwa": "MZKS Chrobry Głogów",
+  "kolory": [],
+  "miejsca": [
+   "Głogów"
+  ],
+  "rok": 1946,
+  "obiekt": "Stadion Chrobrego Głogów",
+  "pojemnosc": 2817,
+  "artykul": "Chrobry Głogów (piłka nożna)"
+ },
+ "Q5192731": {
+  "qid": "Q5192731",
+  "url": "https://www.wikidata.org/wiki/Q5192731",
+  "nazwa": "Cuiavia Inowrocław",
+  "kolory": [],
+  "miejsca": [
+   "Inowrocław"
+  ],
+  "rok": 1922,
+  "obiekt": "Stadion Miejski w Inowrocławiu",
+  "artykul": "Cuiavia Inowrocław"
+ },
+ "Q5320513": {
+  "qid": "Q5320513",
+  "url": "https://www.wikidata.org/wiki/Q5320513",
+  "nazwa": "Dąb Katowice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1911,
+  "artykul": "Dąb Katowice"
+ },
+ "Q5427952": {
+  "qid": "Q5427952",
+  "url": "https://www.wikidata.org/wiki/Q5427952",
+  "nazwa": "Fablok Chrzanów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "artykul": "Fablok Chrzanów"
+ },
+ "Q5617208": {
+  "qid": "Q5617208",
+  "url": "https://www.wikidata.org/wiki/Q5617208",
+  "nazwa": "Śmigły Wilno",
+  "kolory": [],
+  "miejsca": [
+   "Wilno"
+  ],
+  "rok": 1933,
+  "artykul": "Śmigły Wilno"
+ },
+ "Q5617494": {
+  "qid": "Q5617494",
+  "url": "https://www.wikidata.org/wiki/Q5617494",
+  "nazwa": "Orzeł Kolno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1929,
+  "artykul": "Orzeł Kolno"
+ },
+ "Q5617688": {
+  "qid": "Q5617688",
+  "url": "https://www.wikidata.org/wiki/Q5617688",
+  "nazwa": "Górnik Radlin",
+  "kolory": [],
+  "miejsca": [
+   "Radlin"
+  ],
+  "rok": 1923,
+  "obiekt": "Stadion Górnika Radlin",
+  "artykul": "Górnik Radlin"
+ },
+ "Q5623348": {
+  "qid": "Q5623348",
+  "url": "https://www.wikidata.org/wiki/Q5623348",
+  "nazwa": "Gwarek Zabrze",
+  "kolory": [],
+  "miejsca": [
+   "Zabrze"
+  ],
+  "rok": 1974,
+  "artykul": "Gwarek Zabrze"
+ },
+ "Q5626331": {
+  "qid": "Q5626331",
+  "url": "https://www.wikidata.org/wiki/Q5626331",
+  "nazwa": "Górnik Wieliczka",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "artykul": "Górnik Wieliczka"
+ },
+ "Q9189596": {
+  "qid": "Q9189596",
+  "url": "https://www.wikidata.org/wiki/Q9189596",
+  "nazwa": "Chełmianka Chełm",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1955,
+  "obiekt": "Stadion przy ul. Ceramicznej w Chełmie",
+  "artykul": "Chełmianka Chełm"
+ },
+ "Q9191023": {
+  "qid": "Q9191023",
+  "url": "https://www.wikidata.org/wiki/Q9191023",
+  "nazwa": "Notecianka Pakość",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1951,
+  "artykul": "Notecianka Pakość"
+ },
+ "Q9196687": {
+  "qid": "Q9196687",
+  "url": "https://www.wikidata.org/wiki/Q9196687",
+  "nazwa": "Cresovia Siemiatycze",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "artykul": "Cresovia Siemiatycze"
+ },
+ "Q9198051": {
+  "qid": "Q9198051",
+  "url": "https://www.wikidata.org/wiki/Q9198051",
+  "nazwa": "Czarni Szczecin",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Czarni Szczecin"
+ },
+ "Q9200476": {
+  "qid": "Q9200476",
+  "url": "https://www.wikidata.org/wiki/Q9200476",
+  "nazwa": "DKS Dobre Miasto",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1971,
+  "obiekt": "Stadion Miejski w Dobrym Mieście",
+  "pojemnosc": 108,
+  "artykul": "DKS Dobre Miasto"
+ },
+ "Q9249130": {
+  "qid": "Q9249130",
+  "url": "https://www.wikidata.org/wiki/Q9249130",
+  "nazwa": "Dąb Dębno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Stadion im. Henryka Witkowskiego w Dębnie",
+  "pojemnosc": 1800,
+  "artykul": "Dąb Dębno"
+ },
+ "Q9261034": {
+  "qid": "Q9261034",
+  "url": "https://www.wikidata.org/wiki/Q9261034",
+  "nazwa": "Flota Gdynia",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1936,
+  "artykul": "Flota Gdynia"
+ },
+ "Q9268664": {
+  "qid": "Q9268664",
+  "url": "https://www.wikidata.org/wiki/Q9268664",
+  "nazwa": "Glinik Gorlice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "obiekt": "Stadion OSiR im. Maksymiliana Kumorkiewicza w Gorlicach",
+  "pojemnosc": 726,
+  "artykul": "Glinik Gorlice"
+ },
+ "Q9275489": {
+  "qid": "Q9275489",
+  "url": "https://www.wikidata.org/wiki/Q9275489",
+  "nazwa": "Granat Skarżysko-Kamienna",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1928,
+  "obiekt": "Stadion Rejów",
+  "pojemnosc": 1620,
+  "artykul": "Granat Skarżysko-Kamienna"
+ },
+ "Q9281144": {
+  "qid": "Q9281144",
+  "url": "https://www.wikidata.org/wiki/Q9281144",
+  "nazwa": "Grunwald Choszczno",
+  "kolory": [],
+  "miejsca": [
+   "Choszczno"
+  ],
+  "rok": 1946,
+  "artykul": "Piast Choszczno"
+ },
+ "Q9281145": {
+  "qid": "Q9281145",
+  "url": "https://www.wikidata.org/wiki/Q9281145",
+  "nazwa": "Grunwald Poznań (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Grunwald Poznań (piłka nożna)"
+ },
+ "Q9281610": {
+  "qid": "Q9281610",
+  "url": "https://www.wikidata.org/wiki/Q9281610",
+  "nazwa": "Gryf Słupsk",
+  "kolory": [],
+  "miejsca": [
+   "Słupsk"
+  ],
+  "rok": 1956,
+  "obiekt": "Stadion Gryf Słupsk",
+  "pojemnosc": 1470,
+  "artykul": "Gryf Słupsk"
+ },
+ "Q9283031": {
+  "qid": "Q9283031",
+  "url": "https://www.wikidata.org/wiki/Q9283031",
+  "nazwa": "Gwardia Lublin",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Gwardia Lublin"
+ },
+ "Q9283711": {
+  "qid": "Q9283711",
+  "url": "https://www.wikidata.org/wiki/Q9283711",
+  "nazwa": "Górnik 09 Mysłowice",
+  "kolory": [],
+  "miejsca": [
+   "Mysłowice"
+  ],
+  "rok": 1909,
+  "artykul": "Górnik 09 Mysłowice"
+ },
+ "Q9283722": {
+  "qid": "Q9283722",
+  "url": "https://www.wikidata.org/wiki/Q9283722",
+  "nazwa": "Górnik Murcki",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Górnik Murcki"
+ },
+ "Q9284585": {
+  "qid": "Q9284585",
+  "url": "https://www.wikidata.org/wiki/Q9284585",
+  "nazwa": "HCP Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1927,
+  "artykul": "HCP Poznań"
+ },
+ "Q9285528": {
+  "qid": "Q9285528",
+  "url": "https://www.wikidata.org/wiki/Q9285528",
+  "nazwa": "Hallerczyk Równe",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Hallerczyk Równe"
+ },
+ "Q9295025": {
+  "qid": "Q9295025",
+  "url": "https://www.wikidata.org/wiki/Q9295025",
+  "nazwa": "Huragan Pobiedziska",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1937,
+  "obiekt": "Stadion Miejski w Pobiedziskach",
+  "pojemnosc": 924,
+  "artykul": "Huragan Pobiedziska"
+ },
+ "Q9296555": {
+  "qid": "Q9296555",
+  "url": "https://www.wikidata.org/wiki/Q9296555",
+  "nazwa": "I KS Ślęza Wrocław",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Centrum Piłkarskie Ślęza Wrocław",
+  "artykul": "1 KS Ślęza Wrocław"
+ },
+ "Q9323399": {
+  "qid": "Q9323399",
+  "url": "https://www.wikidata.org/wiki/Q9323399",
+  "nazwa": "Rozwój Katowice",
+  "kolory": [],
+  "miejsca": [
+   "województwo śląskie",
+   "Katowice"
+  ],
+  "rok": 1925,
+  "obiekt": "Ośrodek sportowy przy ul. Asnyka",
+  "pojemnosc": 500,
+  "artykul": "Rozwój Katowice"
+ },
+ "Q9326096": {
+  "qid": "Q9326096",
+  "url": "https://www.wikidata.org/wiki/Q9326096",
+  "nazwa": "SHL Kielce",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "SHL Kielce"
+ },
+ "Q9326133": {
+  "qid": "Q9326133",
+  "url": "https://www.wikidata.org/wiki/Q9326133",
+  "nazwa": "SKP Słupca",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1999,
+  "artykul": "SKP Słupca"
+ },
+ "Q9333688": {
+  "qid": "Q9333688",
+  "url": "https://www.wikidata.org/wiki/Q9333688",
+  "nazwa": "Sanoczanka Sanok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1935,
+  "artykul": "Sanoczanka Sanok"
+ },
+ "Q9338132": {
+  "qid": "Q9338132",
+  "url": "https://www.wikidata.org/wiki/Q9338132",
+  "nazwa": "Skra Częstochowa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "artykul": "Skra Częstochowa"
+ },
+ "Q9338133": {
+  "qid": "Q9338133",
+  "url": "https://www.wikidata.org/wiki/Q9338133",
+  "nazwa": "Skra Czarna Białostocka",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1957,
+  "obiekt": "Stadion Miejski w Czarnej Białostockiej",
+  "pojemnosc": 500,
+  "artykul": "Skra Czarna Białostocka"
+ },
+ "Q9339258": {
+  "qid": "Q9339258",
+  "url": "https://www.wikidata.org/wiki/Q9339258",
+  "nazwa": "Sokół Ostróda",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Stadion Miejski w Ostródzie",
+  "pojemnosc": 4998,
+  "artykul": "Sokół Ostróda"
+ },
+ "Q9339259": {
+  "qid": "Q9339259",
+  "url": "https://www.wikidata.org/wiki/Q9339259",
+  "nazwa": "Sokół Pniewy",
+  "kolory": [],
+  "miejsca": [
+   "Pniewy"
+  ],
+  "rok": 1945,
+  "artykul": "Sokół Pniewy"
+ },
+ "Q9339257": {
+  "qid": "Q9339257",
+  "url": "https://www.wikidata.org/wiki/Q9339257",
+  "nazwa": "Sokół Nisko",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1919,
+  "obiekt": "Stadion Miejski w Nisku",
+  "pojemnosc": 1600,
+  "artykul": "Sokół Nisko"
+ },
+ "Q9339261": {
+  "qid": "Q9339261",
+  "url": "https://www.wikidata.org/wiki/Q9339261",
+  "nazwa": "Sokół Równe",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Sokół Równe"
+ },
+ "Q9339902": {
+  "qid": "Q9339902",
+  "url": "https://www.wikidata.org/wiki/Q9339902",
+  "nazwa": "Soła Oświęcim",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1919,
+  "artykul": "Soła Oświęcim"
+ },
+ "Q9340055": {
+  "qid": "Q9340055",
+  "url": "https://www.wikidata.org/wiki/Q9340055",
+  "nazwa": "Sparta Szamotuły",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Sparta Szamotuły"
+ },
+ "Q9340053": {
+  "qid": "Q9340053",
+  "url": "https://www.wikidata.org/wiki/Q9340053",
+  "nazwa": "Sparta Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1913,
+  "artykul": "Sparta Poznań"
+ },
+ "Q9340059": {
+  "qid": "Q9340059",
+  "url": "https://www.wikidata.org/wiki/Q9340059",
+  "nazwa": "Sparta Zabrze",
+  "kolory": [],
+  "miejsca": [
+   "Zabrze"
+  ],
+  "rok": 1920,
+  "obiekt": "Stadion Sparty Zabrze",
+  "pojemnosc": 13000,
+  "artykul": "Sparta Zabrze"
+ },
+ "Q9340784": {
+  "qid": "Q9340784",
+  "url": "https://www.wikidata.org/wiki/Q9340784",
+  "nazwa": "Spójnia Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Spójnia Warszawa"
+ },
+ "Q9341134": {
+  "qid": "Q9341134",
+  "url": "https://www.wikidata.org/wiki/Q9341134",
+  "nazwa": "Stadion Kielce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1983,
+  "artykul": "Stadion Kielce"
+ },
+ "Q9344274": {
+  "qid": "Q9344274",
+  "url": "https://www.wikidata.org/wiki/Q9344274",
+  "nazwa": "Start Nidzica",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1964,
+  "obiekt": "Stadion Miejski im. ks. Ryszarda Gamanskiego w Nidzicy",
+  "pojemnosc": 399,
+  "artykul": "Start Nidzica"
+ },
+ "Q9345629": {
+  "qid": "Q9345629",
+  "url": "https://www.wikidata.org/wiki/Q9345629",
+  "nazwa": "Stella Gniezno (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1915,
+  "artykul": "Stella Gniezno (piłka nożna)"
+ },
+ "Q9345986": {
+  "qid": "Q9345986",
+  "url": "https://www.wikidata.org/wiki/Q9345986",
+  "nazwa": "Stomil Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1935,
+  "artykul": "Stomil Poznań"
+ },
+ "Q9345985": {
+  "qid": "Q9345985",
+  "url": "https://www.wikidata.org/wiki/Q9345985",
+  "nazwa": "Stomil Grudziądz",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1925,
+  "artykul": "Stomil Grudziądz"
+ },
+ "Q9347123": {
+  "qid": "Q9347123",
+  "url": "https://www.wikidata.org/wiki/Q9347123",
+  "nazwa": "Strzelec Borysław",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Strzelec Borysław"
+ },
+ "Q9347127": {
+  "qid": "Q9347127",
+  "url": "https://www.wikidata.org/wiki/Q9347127",
+  "nazwa": "Strzelec Kowel",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Strzelec Kowel"
+ },
+ "Q9348374": {
+  "qid": "Q9348374",
+  "url": "https://www.wikidata.org/wiki/Q9348374",
+  "nazwa": "Surma Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Surma Poznań"
+ },
+ "Q9353705": {
+  "qid": "Q9353705",
+  "url": "https://www.wikidata.org/wiki/Q9353705",
+  "nazwa": "TG Sokół Sokołów Małopolski",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1894,
+  "artykul": "TG Sokół Sokołów Małopolski"
+ },
+ "Q9353730": {
+  "qid": "Q9353730",
+  "url": "https://www.wikidata.org/wiki/Q9353730",
+  "nazwa": "TKS Toruń",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "TKS Toruń"
+ },
+ "Q9360461": {
+  "qid": "Q9360461",
+  "url": "https://www.wikidata.org/wiki/Q9360461",
+  "nazwa": "Towarzystwo Miłośników Rozwoju Fizycznego",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1910,
+  "artykul": "Towarzystwo Miłośników Rozwoju Fizycznego"
+ },
+ "Q9363832": {
+  "qid": "Q9363832",
+  "url": "https://www.wikidata.org/wiki/Q9363832",
+  "nazwa": "Tęcza Biskupiec",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Miejski w Biskupcu",
+  "pojemnosc": 1500,
+  "artykul": "Tęcza Biskupiec"
+ },
+ "Q9363836": {
+  "qid": "Q9363836",
+  "url": "https://www.wikidata.org/wiki/Q9363836",
+  "nazwa": "Tęcza Kielce (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Tęcza Kielce (piłka nożna)"
+ },
+ "Q9366671": {
+  "qid": "Q9366671",
+  "url": "https://www.wikidata.org/wiki/Q9366671",
+  "nazwa": "Unia Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1915,
+  "artykul": "MK Unia Poznań"
+ },
+ "Q9366749": {
+  "qid": "Q9366749",
+  "url": "https://www.wikidata.org/wiki/Q9366749",
+  "nazwa": "Union Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Union Łódź"
+ },
+ "Q9368389": {
+  "qid": "Q9368389",
+  "url": "https://www.wikidata.org/wiki/Q9368389",
+  "nazwa": "Venetia Ostrów Wielkopolski",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1908,
+  "artykul": "Venetia Ostrów Wielkopolski"
+ },
+ "Q9368650": {
+  "qid": "Q9368650",
+  "url": "https://www.wikidata.org/wiki/Q9368650",
+  "nazwa": "Victoria Jaworzno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1918,
+  "obiekt": "Stadion Miejski w Jaworznie",
+  "pojemnosc": 7000,
+  "artykul": "Victoria Jaworzno"
+ },
+ "Q9368657": {
+  "qid": "Q9368657",
+  "url": "https://www.wikidata.org/wiki/Q9368657",
+  "nazwa": "Victoria Września",
+  "kolory": [],
+  "miejsca": [
+   "Września"
+  ],
+  "rok": 1931,
+  "obiekt": "Stadion Miejski we Wrześni",
+  "artykul": "Victoria Września"
+ },
+ "Q11753574": {
+  "qid": "Q11753574",
+  "url": "https://www.wikidata.org/wiki/Q11753574",
+  "nazwa": "Lechia Kielce (1955-1988)",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Lechia Kielce (1955–1988)"
+ },
+ "Q11753573": {
+  "qid": "Q11753573",
+  "url": "https://www.wikidata.org/wiki/Q11753573",
+  "nazwa": "Lechia Kielce (1920-1948)",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Lechia Kielce (1920–1948)"
+ },
+ "Q11753768": {
+  "qid": "Q11753768",
+  "url": "https://www.wikidata.org/wiki/Q11753768",
+  "nazwa": "Legionovia Legionowo",
+  "kolory": [],
+  "miejsca": [
+   "Legionowo"
+  ],
+  "rok": 1930,
+  "obiekt": "Stadion Miejski im. ks. płk. Jana Mrugacza w Legionowie",
+  "pojemnosc": 1730,
+  "artykul": "Legionovia Legionowo (piłka nożna)"
+ },
+ "Q11756838": {
+  "qid": "Q11756838",
+  "url": "https://www.wikidata.org/wiki/Q11756838",
+  "nazwa": "Limanovia Limanowa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1924,
+  "obiekt": "Stadion im. Romana Szumilasa w Limanowej",
+  "pojemnosc": 959,
+  "artykul": "Limanovia Limanowa"
+ },
+ "Q11762698": {
+  "qid": "Q11762698",
+  "url": "https://www.wikidata.org/wiki/Q11762698",
+  "nazwa": "Lotnik Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1951,
+  "artykul": "Lotnik Warszawa"
+ },
+ "Q1198808": {
+  "qid": "Q1198808",
+  "url": "https://www.wikidata.org/wiki/Q1198808",
+  "nazwa": "Bruk-Bet Termalica Nieciecza KS",
+  "kolory": [],
+  "miejsca": [
+   "Nieciecza"
+  ],
+  "rok": 1922,
+  "obiekt": "Stadion Nieciecza KS",
+  "pojemnosc": 4666,
+  "artykul": "Bruk-Bet Termalica Nieciecza"
+ },
+ "Q1198879": {
+  "qid": "Q1198879",
+  "url": "https://www.wikidata.org/wiki/Q1198879",
+  "nazwa": "Okocimski Klub Sportowy Brzesko",
+  "kolory": [],
+  "miejsca": [
+   "Brzesko"
+  ],
+  "rok": 1933,
+  "artykul": "Okocimski Klub Sportowy Brzesko"
+ },
+ "Q1198933": {
+  "qid": "Q1198933",
+  "url": "https://www.wikidata.org/wiki/Q1198933",
+  "nazwa": "Sandecja Nowy Sącz",
+  "kolory": [],
+  "miejsca": [
+   "Nowy Sącz"
+  ],
+  "rok": 1910,
+  "obiekt": "Stadion im. ojca Władysława Augustynka",
+  "pojemnosc": 5000,
+  "artykul": "Sandecja Nowy Sącz"
+ },
+ "Q1198939": {
+  "qid": "Q1198939",
+  "url": "https://www.wikidata.org/wiki/Q1198939",
+  "nazwa": "GKS Tychy",
+  "kolory": [],
+  "miejsca": [
+   "Tychy"
+  ],
+  "rok": 1971,
+  "obiekt": "Stadion Miejski w Tychach",
+  "pojemnosc": 15150,
+  "artykul": "GKS Tychy (piłka nożna)"
+ },
+ "Q1198944": {
+  "qid": "Q1198944",
+  "url": "https://www.wikidata.org/wiki/Q1198944",
+  "nazwa": "Flota Świnoujście",
+  "kolory": [],
+  "miejsca": [
+   "Świnoujście"
+  ],
+  "rok": 1957,
+  "obiekt": "Stadion Miejski w Świnoujściu",
+  "pojemnosc": 3070,
+  "artykul": "Flota Świnoujście"
+ },
+ "Q1215356": {
+  "qid": "Q1215356",
+  "url": "https://www.wikidata.org/wiki/Q1215356",
+  "nazwa": "Siarka Tarnobrzeg",
+  "kolory": [],
+  "miejsca": [
+   "Tarnobrzeg"
+  ],
+  "rok": 1957,
+  "obiekt": "Stadion Miejski w Tarnobrzegu",
+  "artykul": "Siarka Tarnobrzeg (piłka nożna)"
+ },
+ "Q1343899": {
+  "qid": "Q1343899",
+  "url": "https://www.wikidata.org/wiki/Q1343899",
+  "nazwa": "Kotwica Kołobrzeg",
+  "kolory": [],
+  "miejsca": [
+   "Kołobrzeg"
+  ],
+  "rok": 1946,
+  "obiekt": "Stadion im. Sebastiana Karpiniuka w Kołobrzegu",
+  "pojemnosc": 3014,
+  "artykul": "Kotwica Kołobrzeg (piłka nożna)"
+ },
+ "Q1388790": {
+  "qid": "Q1388790",
+  "url": "https://www.wikidata.org/wiki/Q1388790",
+  "nazwa": "Stal Mielec",
+  "kolory": [
+   "biały",
+   "niebieski"
+  ],
+  "miejsca": [
+   "Mielec"
+  ],
+  "rok": 1939,
+  "obiekt": "Stadion Stali Mielec",
+  "pojemnosc": 7000,
+  "artykul": "Stal Mielec (piłka nożna)"
+ },
+ "Q1459156": {
+  "qid": "Q1459156",
+  "url": "https://www.wikidata.org/wiki/Q1459156",
+  "nazwa": "Zamłynie Radom",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1998,
+  "artykul": "Zamłynie Radom"
+ },
+ "Q1466362": {
+  "qid": "Q1466362",
+  "url": "https://www.wikidata.org/wiki/Q1466362",
+  "nazwa": "Stal Stalowa Wola",
+  "kolory": [],
+  "miejsca": [
+   "Stalowa Wola"
+  ],
+  "rok": 1938,
+  "obiekt": "Podkarpackie Centrum Piłki Nożnej",
+  "pojemnosc": 3764,
+  "artykul": "Stal Stalowa Wola (piłka nożna)"
+ },
+ "Q1475269": {
+  "qid": "Q1475269",
+  "url": "https://www.wikidata.org/wiki/Q1475269",
+  "nazwa": "Wisła Płock",
+  "kolory": [],
+  "miejsca": [
+   "Płock"
+  ],
+  "rok": 1947,
+  "obiekt": "Stadion im. Kazimierza Górskiego",
+  "pojemnosc": 15004,
+  "artykul": "Wisła Płock (piłka nożna)"
+ },
+ "Q1493954": {
+  "qid": "Q1493954",
+  "url": "https://www.wikidata.org/wiki/Q1493954",
+  "nazwa": "Garbarnia Kraków",
+  "kolory": [],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1921,
+  "obiekt": "Stadion Garbarni w Krakowie",
+  "pojemnosc": 5000,
+  "artykul": "Garbarnia Kraków"
+ },
+ "Q1515533": {
+  "qid": "Q1515533",
+  "url": "https://www.wikidata.org/wiki/Q1515533",
+  "nazwa": "Pelikan Łowicz",
+  "kolory": [],
+  "miejsca": [
+   "Łowicz"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion Pelikana Łowicz",
+  "artykul": "Pelikan Łowicz"
+ },
+ "Q1542664": {
+  "qid": "Q1542664",
+  "url": "https://www.wikidata.org/wiki/Q1542664",
+  "nazwa": "MKS Myszków",
+  "kolory": [],
+  "miejsca": [
+   "Myszków"
+  ],
+  "rok": 1947,
+  "artykul": "MKS Myszków"
+ },
+ "Q1551160": {
+  "qid": "Q1551160",
+  "url": "https://www.wikidata.org/wiki/Q1551160",
+  "nazwa": "Gryf Wejherowo",
+  "kolory": [],
+  "miejsca": [
+   "Wejherowo"
+  ],
+  "rok": 1921,
+  "obiekt": "Stadion WKS Gryf Wejherowo",
+  "pojemnosc": 2500,
+  "artykul": "Gryf Wejherowo"
+ },
+ "Q1718933": {
+  "qid": "Q1718933",
+  "url": "https://www.wikidata.org/wiki/Q1718933",
+  "nazwa": "KP Unia Racibórz",
+  "kolory": [],
+  "miejsca": [
+   "Racibórz"
+  ],
+  "rok": 1946,
+  "artykul": "KP Unia Racibórz"
+ },
+ "Q1719028": {
+  "qid": "Q1719028",
+  "url": "https://www.wikidata.org/wiki/Q1719028",
+  "nazwa": "KSZO Ostrowiec Świętokrzyski",
+  "kolory": [],
+  "miejsca": [
+   "Ostrowiec Świętokrzyski"
+  ],
+  "rok": 1929,
+  "obiekt": "Miejski Stadion Sportowy KSZO w Ostrowcu Świętokrzyskim",
+  "pojemnosc": 8000,
+  "artykul": "KSZO Ostrowiec Świętokrzyski (piłka nożna)"
+ },
+ "Q1719050": {
+  "qid": "Q1719050",
+  "url": "https://www.wikidata.org/wiki/Q1719050",
+  "nazwa": "KS Polkowice",
+  "kolory": [],
+  "miejsca": [
+   "Polkowice"
+  ],
+  "rok": 1947,
+  "obiekt": "Stadion KS Polkowice",
+  "pojemnosc": 4365,
+  "artykul": "Górnik Polkowice"
+ },
+ "Q1719048": {
+  "qid": "Q1719048",
+  "url": "https://www.wikidata.org/wiki/Q1719048",
+  "nazwa": "Podgórze Kraków",
+  "kolory": [],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1913,
+  "artykul": "Podgórze Kraków"
+ },
+ "Q1872888": {
+  "qid": "Q1872888",
+  "url": "https://www.wikidata.org/wiki/Q1872888",
+  "nazwa": "Luboński KS",
+  "kolory": [],
+  "miejsca": [
+   "Luboń"
+  ],
+  "rok": 1943,
+  "artykul": "Fogo Luboń"
+ },
+ "Q1923297": {
+  "qid": "Q1923297",
+  "url": "https://www.wikidata.org/wiki/Q1923297",
+  "nazwa": "Kmita Zabierzów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1958,
+  "artykul": "Kmita Zabierzów"
+ },
+ "Q1968202": {
+  "qid": "Q1968202",
+  "url": "https://www.wikidata.org/wiki/Q1968202",
+  "nazwa": "KS Stilon Gorzów Wielkopolski",
+  "kolory": [],
+  "miejsca": [
+   "Gorzów Wielkopolski"
+  ],
+  "rok": 1996,
+  "obiekt": "Stadion Ośrodka Sportu i Rekreacji w Gorzowie Wielkopolskim",
+  "pojemnosc": 4000,
+  "artykul": "Stilon Gorzów Wielkopolski (piłka nożna)"
+ },
+ "Q1983851": {
+  "qid": "Q1983851",
+  "url": "https://www.wikidata.org/wiki/Q1983851",
+  "nazwa": "Tur Turek",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Tur Turek"
+ },
+ "Q2000763": {
+  "qid": "Q2000763",
+  "url": "https://www.wikidata.org/wiki/Q2000763",
+  "nazwa": "Radomiak Radom",
+  "kolory": [
+   "biały",
+   "zielony"
+  ],
+  "miejsca": [
+   "Radom"
+  ],
+  "rok": 1910,
+  "obiekt": "Stadion im. Braci Czachorów",
+  "pojemnosc": 13982,
+  "artykul": "Radomiak Radom"
+ },
+ "Q2019858": {
+  "qid": "Q2019858",
+  "url": "https://www.wikidata.org/wiki/Q2019858",
+  "nazwa": "Olimpia Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "TS Olimpia Poznań"
+ },
+ "Q2034170": {
+  "qid": "Q2034170",
+  "url": "https://www.wikidata.org/wiki/Q2034170",
+  "nazwa": "Junak Drohobycz",
+  "kolory": [],
+  "miejsca": [
+   "Drohobycz"
+  ],
+  "rok": 1931,
+  "artykul": "Junak Drohobycz"
+ },
+ "Q2046799": {
+  "qid": "Q2046799",
+  "url": "https://www.wikidata.org/wiki/Q2046799",
+  "nazwa": "Szczakowianka Jaworzno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "artykul": "Szczakowianka Jaworzno"
+ },
+ "Q2081485": {
+  "qid": "Q2081485",
+  "url": "https://www.wikidata.org/wiki/Q2081485",
+  "nazwa": "Kujawiak Włocławek",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1911,
+  "artykul": "Kujawiak Włocławek"
+ },
+ "Q2086814": {
+  "qid": "Q2086814",
+  "url": "https://www.wikidata.org/wiki/Q2086814",
+  "nazwa": "Polonia Słubice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Stadion SOSiR w Słubicach",
+  "pojemnosc": 7000,
+  "artykul": "Polonia Słubice"
+ },
+ "Q2090343": {
+  "qid": "Q2090343",
+  "url": "https://www.wikidata.org/wiki/Q2090343",
+  "nazwa": "Elana Toruń",
+  "kolory": [],
+  "miejsca": [
+   "Toruń"
+  ],
+  "rok": 1968,
+  "obiekt": "Stadion Miejski w Toruniu",
+  "pojemnosc": 6000,
+  "artykul": "Elana Toruń"
+ },
+ "Q2091717": {
+  "qid": "Q2091717",
+  "url": "https://www.wikidata.org/wiki/Q2091717",
+  "nazwa": "Wigry Suwałki",
+  "kolory": [],
+  "miejsca": [
+   "Suwałki"
+  ],
+  "rok": 1947,
+  "obiekt": "Stadion Miejski w Suwałkach",
+  "pojemnosc": 3060,
+  "artykul": "Wigry Suwałki"
+ },
+ "Q2091730": {
+  "qid": "Q2091730",
+  "url": "https://www.wikidata.org/wiki/Q2091730",
+  "nazwa": "Ruch Wysokie Mazowieckie",
+  "kolory": [],
+  "miejsca": [
+   "Wysokie Mazowieckie"
+  ],
+  "rok": 1955,
+  "obiekt": "Stadion Miejski w Wysokiem Mazowieckiem",
+  "pojemnosc": 999,
+  "artykul": "Ruch Wysokie Mazowieckie"
+ },
+ "Q2178218": {
+  "qid": "Q2178218",
+  "url": "https://www.wikidata.org/wiki/Q2178218",
+  "nazwa": "Concordia Piotrków Trybunalski",
+  "kolory": [],
+  "miejsca": [
+   "Piotrków Trybunalski"
+  ],
+  "rok": 1909,
+  "obiekt": "Stadion Miejski Concordia w Piotrkowie Trybunalskim",
+  "pojemnosc": 2950,
+  "artykul": "Concordia Piotrków Trybunalski"
+ },
+ "Q2232936": {
+  "qid": "Q2232936",
+  "url": "https://www.wikidata.org/wiki/Q2232936",
+  "nazwa": "Hetman Zamość",
+  "kolory": [],
+  "miejsca": [
+   "Zamość"
+  ],
+  "rok": 1934,
+  "obiekt": "Stadion OSiR w Zamościu",
+  "pojemnosc": 16000,
+  "artykul": "Hetman Zamość"
+ },
+ "Q2237748": {
+  "qid": "Q2237748",
+  "url": "https://www.wikidata.org/wiki/Q2237748",
+  "nazwa": "ROW 1964 Rybnik",
+  "kolory": [],
+  "miejsca": [
+   "Rybnik"
+  ],
+  "rok": 1964,
+  "obiekt": "Stadion Miejski w Rybniku",
+  "pojemnosc": 10304,
+  "artykul": "ROW 1964 Rybnik"
+ },
+ "Q2289612": {
+  "qid": "Q2289612",
+  "url": "https://www.wikidata.org/wiki/Q2289612",
+  "nazwa": "ŁKS 1926 Łomża",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "obiekt": "Stadion Miejski w Łomży",
+  "artykul": "ŁKS 1926 Łomża"
+ },
+ "Q2329203": {
+  "qid": "Q2329203",
+  "url": "https://www.wikidata.org/wiki/Q2329203",
+  "nazwa": "Stal Rzeszów",
+  "kolory": [],
+  "miejsca": [
+   "Rzeszów"
+  ],
+  "rok": 1944,
+  "obiekt": "Stadion Miejski w Rzeszowie",
+  "pojemnosc": 12700,
+  "artykul": "Stal Rzeszów (piłka nożna)"
+ },
+ "Q2490918": {
+  "qid": "Q2490918",
+  "url": "https://www.wikidata.org/wiki/Q2490918",
+  "nazwa": "GKS 1962 Jastrzębie",
+  "kolory": [],
+  "miejsca": [
+   "Jastrzębie-Zdrój"
+  ],
+  "rok": 1961,
+  "obiekt": "Stadion Miejski w Jastrzębiu-Zdroju",
+  "pojemnosc": 15000,
+  "artykul": "GKS Jastrzębie (piłka nożna)"
+ },
+ "Q608607": {
+  "qid": "Q608607",
+  "url": "https://www.wikidata.org/wiki/Q608607",
+  "nazwa": "Olimpia Elbląg",
+  "kolory": [],
+  "miejsca": [
+   "Elbląg"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion Miejski w Elblągu",
+  "pojemnosc": 7000,
+  "artykul": "Olimpia Elbląg"
+ },
+ "Q608642": {
+  "qid": "Q608642",
+  "url": "https://www.wikidata.org/wiki/Q608642",
+  "nazwa": "Ząbkovia Ząbki",
+  "kolory": [],
+  "miejsca": [
+   "Ząbki"
+  ],
+  "rok": 1927,
+  "obiekt": "Dozbud Arena",
+  "pojemnosc": 2100,
+  "artykul": "Ząbkovia Ząbki"
+ },
+ "Q651966": {
+  "qid": "Q651966",
+  "url": "https://www.wikidata.org/wiki/Q651966",
+  "nazwa": "Stomil Olsztyn (piłka nożna)",
+  "kolory": [],
+  "miejsca": [
+   "Olsztyn"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion OSiR w Olsztynie",
+  "pojemnosc": 16800,
+  "artykul": "Stomil Olsztyn (piłka nożna)"
+ },
+ "Q666969": {
+  "qid": "Q666969",
+  "url": "https://www.wikidata.org/wiki/Q666969",
+  "nazwa": "Arka Gdynia",
+  "kolory": [],
+  "miejsca": [
+   "Gdynia"
+  ],
+  "rok": 1929,
+  "obiekt": "Stadion GOSiR",
+  "pojemnosc": 15139,
+  "artykul": "Arka Gdynia (piłka nożna)"
+ },
+ "Q667116": {
+  "qid": "Q667116",
+  "url": "https://www.wikidata.org/wiki/Q667116",
+  "nazwa": "Konfeks Legnica",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1971,
+  "artykul": "Konfeks Legnica"
+ },
+ "Q668112": {
+  "qid": "Q668112",
+  "url": "https://www.wikidata.org/wiki/Q668112",
+  "nazwa": "Piast Gliwice",
+  "kolory": [
+   "czerwony",
+   "niebieski"
+  ],
+  "miejsca": [
+   "Gliwice"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion Miejski w Gliwicach",
+  "pojemnosc": 10037,
+  "artykul": "Piast Gliwice"
+ },
+ "Q727918": {
+  "qid": "Q727918",
+  "url": "https://www.wikidata.org/wiki/Q727918",
+  "nazwa": "Motor Lublin",
+  "kolory": [
+   "biały",
+   "niebieski",
+   "żółty"
+  ],
+  "miejsca": [
+   "Lublin"
+  ],
+  "rok": 1950,
+  "obiekt": "Motor Lublin Arena",
+  "pojemnosc": 15247,
+  "artykul": "Motor Lublin (piłka nożna)"
+ },
+ "Q730219": {
+  "qid": "Q730219",
+  "url": "https://www.wikidata.org/wiki/Q730219",
+  "nazwa": "Korona Kielce",
+  "kolory": [
+   "czerwony",
+   "żółty"
+  ],
+  "miejsca": [
+   "Kielce"
+  ],
+  "rok": 1973,
+  "obiekt": "Exbud Arena",
+  "pojemnosc": 15500,
+  "artykul": "Korona Kielce"
+ },
+ "Q731170": {
+  "qid": "Q731170",
+  "url": "https://www.wikidata.org/wiki/Q731170",
+  "nazwa": "Stal Sanok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "Stal Sanok (piłka nożna)"
+ },
+ "Q734785": {
+  "qid": "Q734785",
+  "url": "https://www.wikidata.org/wiki/Q734785",
+  "nazwa": "Lechia Gdańsk",
+  "kolory": [],
+  "miejsca": [
+   "Gdańsk"
+  ],
+  "rok": 1945,
+  "obiekt": "Gdańsk Arena",
+  "pojemnosc": 41620,
+  "artykul": "Lechia Gdańsk (piłka nożna)"
+ },
+ "Q746902": {
+  "qid": "Q746902",
+  "url": "https://www.wikidata.org/wiki/Q746902",
+  "nazwa": "Odra Wodzisław Śląski",
+  "kolory": [],
+  "miejsca": [
+   "Wodzisław Śląski"
+  ],
+  "rok": 1922,
+  "obiekt": "Stadion MOSiR w Wodzisławiu Śląskim",
+  "pojemnosc": 7400,
+  "artykul": "Odra Wodzisław Śląski"
+ },
+ "Q747932": {
+  "qid": "Q747932",
+  "url": "https://www.wikidata.org/wiki/Q747932",
+  "nazwa": "Śląsk Świętochłowice",
+  "kolory": [],
+  "miejsca": [
+   "Świętochłowice"
+  ],
+  "rok": 1920,
+  "obiekt": "Stadion OSiR Skałka",
+  "pojemnosc": 26000,
+  "artykul": "Śląsk Świętochłowice (piłka nożna)"
+ },
+ "Q748684": {
+  "qid": "Q748684",
+  "url": "https://www.wikidata.org/wiki/Q748684",
+  "nazwa": "Igloopol Dębica",
+  "kolory": [],
+  "miejsca": [
+   "Dębica"
+  ],
+  "rok": 1978,
+  "obiekt": "Stadion Miejski im. 70-lecia Odzyskania Niepodległości w Dębicy",
+  "artykul": "Igloopol Dębica"
+ },
+ "Q753580": {
+  "qid": "Q753580",
+  "url": "https://www.wikidata.org/wiki/Q753580",
+  "nazwa": "GKS Bełchatów",
+  "kolory": [],
+  "miejsca": [
+   "Bełchatów"
+  ],
+  "rok": 1977,
+  "obiekt": "Stadion GKS Bełchatów",
+  "pojemnosc": 5238,
+  "artykul": "GKS Bełchatów"
+ },
+ "Q5701344": {
+  "qid": "Q5701344",
+  "url": "https://www.wikidata.org/wiki/Q5701344",
+  "nazwa": "HEKO Czermno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1998,
+  "artykul": "HEKO Czermno"
+ },
+ "Q5747987": {
+  "qid": "Q5747987",
+  "url": "https://www.wikidata.org/wiki/Q5747987",
+  "nazwa": "Hetman Białystok",
+  "kolory": [],
+  "miejsca": [
+   "Białystok"
+  ],
+  "rok": 1948,
+  "artykul": "Hetman Białystok"
+ },
+ "Q5752485": {
+  "qid": "Q5752485",
+  "url": "https://www.wikidata.org/wiki/Q5752485",
+  "nazwa": "Warmia Grajewo",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1924,
+  "obiekt": "Stadion Miejski im. Witolda Terleckiego w Grajewie",
+  "pojemnosc": 1980,
+  "artykul": "Warmia Grajewo"
+ },
+ "Q5950862": {
+  "qid": "Q5950862",
+  "url": "https://www.wikidata.org/wiki/Q5950862",
+  "nazwa": "Hutnik Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1957,
+  "obiekt": "Stadion Hutnika Warszawa",
+  "pojemnosc": 1328,
+  "artykul": "Hutnik Warszawa"
+ },
+ "Q6332124": {
+  "qid": "Q6332124",
+  "url": "https://www.wikidata.org/wiki/Q6332124",
+  "nazwa": "KKS 1925 Kalisz",
+  "kolory": [],
+  "miejsca": [
+   "Ulica Łódzka w Kaliszu",
+   "Kalisz"
+  ],
+  "rok": 1925,
+  "obiekt": "Stadion Miejski w Kaliszu",
+  "artykul": "KKS 1925 Kalisz"
+ },
+ "Q6336054": {
+  "qid": "Q6336054",
+  "url": "https://www.wikidata.org/wiki/Q6336054",
+  "nazwa": "KP Chemik Police",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1968,
+  "obiekt": "Stadion Miejski w Policach",
+  "pojemnosc": 1285,
+  "artykul": "KP Chemik Police"
+ },
+ "Q6336061": {
+  "qid": "Q6336061",
+  "url": "https://www.wikidata.org/wiki/Q6336061",
+  "nazwa": "TP Ostrovia Ostrów Wielkopolski",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1909,
+  "obiekt": "Stadion Miejski w Ostrowie Wielkopolskim",
+  "pojemnosc": 12000,
+  "artykul": "Ostrovia 1909"
+ },
+ "Q6511543": {
+  "qid": "Q6511543",
+  "url": "https://www.wikidata.org/wiki/Q6511543",
+  "nazwa": "Lech Rypin",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "obiekt": "Stadion MOSiR w Rypinie",
+  "artykul": "Lech Rypin"
+ },
+ "Q6518070": {
+  "qid": "Q6518070",
+  "url": "https://www.wikidata.org/wiki/Q6518070",
+  "nazwa": "Legia II Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1916,
+  "obiekt": "Legia Training Center",
+  "pojemnosc": 850,
+  "artykul": "Legia II Warszawa"
+ },
+ "Q6518069": {
+  "qid": "Q6518069",
+  "url": "https://www.wikidata.org/wiki/Q6518069",
+  "nazwa": "Legia Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Legia Poznań"
+ },
+ "Q6536098": {
+  "qid": "Q6536098",
+  "url": "https://www.wikidata.org/wiki/Q6536098",
+  "nazwa": "Lewart Lubartów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "obiekt": "Stadion MOSIR",
+  "artykul": "Lewart Lubartów"
+ },
+ "Q6716461": {
+  "qid": "Q6716461",
+  "url": "https://www.wikidata.org/wiki/Q6716461",
+  "nazwa": "Mławianka Mława",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "obiekt": "Stadion MOSiR-u w Mławie",
+  "pojemnosc": 1550,
+  "artykul": "Mławianka Mława"
+ },
+ "Q6843948": {
+  "qid": "Q6843948",
+  "url": "https://www.wikidata.org/wiki/Q6843948",
+  "nazwa": "Mieszko Gniezno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1974,
+  "obiekt": "Stadion Miejski w Gnieźnie",
+  "pojemnosc": 8000,
+  "artykul": "Mieszko Gniezno"
+ },
+ "Q6957920": {
+  "qid": "Q6957920",
+  "url": "https://www.wikidata.org/wiki/Q6957920",
+  "nazwa": "Nadnarwianka Pułtusk",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "obiekt": "Stadion Miejski w Pułtusku",
+  "pojemnosc": 1500,
+  "artykul": "Nadnarwianka Pułtusk"
+ },
+ "Q6965131": {
+  "qid": "Q6965131",
+  "url": "https://www.wikidata.org/wiki/Q6965131",
+  "nazwa": "Naprzód Jędrzejów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1928,
+  "obiekt": "Stadion Naprzód Jędrzejów",
+  "artykul": "Naprzód Jędrzejów"
+ },
+ "Q6965139": {
+  "qid": "Q6965139",
+  "url": "https://www.wikidata.org/wiki/Q6965139",
+  "nazwa": "Naprzód Lipiny",
+  "kolory": [],
+  "miejsca": [
+   "Świętochłowice"
+  ],
+  "artykul": "Naprzód Lipiny"
+ },
+ "Q6965849": {
+  "qid": "Q6965849",
+  "url": "https://www.wikidata.org/wiki/Q6965849",
+  "nazwa": "Narew Ostrołęka",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1962,
+  "artykul": "Narew Ostrołęka"
+ },
+ "Q7080159": {
+  "qid": "Q7080159",
+  "url": "https://www.wikidata.org/wiki/Q7080159",
+  "nazwa": "Ognisko Pińsk",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Ognisko Pińsk"
+ },
+ "Q7082804": {
+  "qid": "Q7082804",
+  "url": "https://www.wikidata.org/wiki/Q7082804",
+  "nazwa": "Okęcie Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1929,
+  "artykul": "Okęcie Warszawa (piłka nożna)"
+ },
+ "Q7103348": {
+  "qid": "Q7103348",
+  "url": "https://www.wikidata.org/wiki/Q7103348",
+  "nazwa": "Orlęta Radzyń Podlaski",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1924,
+  "obiekt": "Stadion Miejski",
+  "pojemnosc": 1000,
+  "artykul": "Orlęta Radzyń Podlaski"
+ },
+ "Q7209058": {
+  "qid": "Q7209058",
+  "url": "https://www.wikidata.org/wiki/Q7209058",
+  "nazwa": "Polar Wrocław",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Polar Wrocław"
+ },
+ "Q7225940": {
+  "qid": "Q7225940",
+  "url": "https://www.wikidata.org/wiki/Q7225940",
+  "nazwa": "Polonia Przemyśl",
+  "kolory": [],
+  "miejsca": [
+   "Przemyśl"
+  ],
+  "rok": 1909,
+  "obiekt": "Stadion Polonii w Przemyślu",
+  "pojemnosc": 8000,
+  "artykul": "Polonia Przemyśl (piłka nożna)"
+ },
+ "Q7253299": {
+  "qid": "Q7253299",
+  "url": "https://www.wikidata.org/wiki/Q7253299",
+  "nazwa": "Przebój Wolbrom",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1937,
+  "artykul": "Przebój Wolbrom"
+ },
+ "Q7281524": {
+  "qid": "Q7281524",
+  "url": "https://www.wikidata.org/wiki/Q7281524",
+  "nazwa": "Radomiak II Radom",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1910,
+  "artykul": "Radomiak II Radom"
+ },
+ "Q7307894": {
+  "qid": "Q7307894",
+  "url": "https://www.wikidata.org/wiki/Q7307894",
+  "nazwa": "Rega Trzebiatów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2002,
+  "artykul": "Rega Trzebiatów"
+ },
+ "Q7357520": {
+  "qid": "Q7357520",
+  "url": "https://www.wikidata.org/wiki/Q7357520",
+  "nazwa": "Rodło Kwidzyn",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "Rodło Kwidzyn"
+ },
+ "Q7533869": {
+  "qid": "Q7533869",
+  "url": "https://www.wikidata.org/wiki/Q7533869",
+  "nazwa": "Skalnik Gracze",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1953,
+  "artykul": "Skalnik Gracze"
+ },
+ "Q7573826": {
+  "qid": "Q7573826",
+  "url": "https://www.wikidata.org/wiki/Q7573826",
+  "nazwa": "Sparta Brodnica",
+  "kolory": [],
+  "miejsca": [
+   "Brodnica"
+  ],
+  "rok": 1913,
+  "obiekt": "Stadion Miejski OSiR w Brodnicy",
+  "pojemnosc": 2500,
+  "artykul": "Sparta Brodnica"
+ },
+ "Q7625751": {
+  "qid": "Q7625751",
+  "url": "https://www.wikidata.org/wiki/Q7625751",
+  "nazwa": "Strzelec Janowa Dolina",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Strzelec Janowa Dolina"
+ },
+ "Q7644770": {
+  "qid": "Q7644770",
+  "url": "https://www.wikidata.org/wiki/Q7644770",
+  "nazwa": "Supraślanka Supraśl",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1934,
+  "obiekt": "Stadion Miejski w Supraślu",
+  "pojemnosc": 200,
+  "artykul": "Supraślanka Supraśl"
+ },
+ "Q7671789": {
+  "qid": "Q7671789",
+  "url": "https://www.wikidata.org/wiki/Q7671789",
+  "nazwa": "Koszarawa Żywiec",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1910,
+  "artykul": "Koszarawa Żywiec"
+ },
+ "Q7862605": {
+  "qid": "Q7862605",
+  "url": "https://www.wikidata.org/wiki/Q7862605",
+  "nazwa": "Tłoki Gorzyce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1951,
+  "artykul": "Stal Gorzyce"
+ },
+ "Q7864795": {
+  "qid": "Q7864795",
+  "url": "https://www.wikidata.org/wiki/Q7864795",
+  "nazwa": "UKS SMS Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1999,
+  "artykul": "UKS SMS Łódź (piłka nożna)"
+ },
+ "Q7884674": {
+  "qid": "Q7884674",
+  "url": "https://www.wikidata.org/wiki/Q7884674",
+  "nazwa": "Unia Janikowo",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1958,
+  "artykul": "Unia Janikowo"
+ },
+ "Q7886165": {
+  "qid": "Q7886165",
+  "url": "https://www.wikidata.org/wiki/Q7886165",
+  "nazwa": "Union-Touring Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1932,
+  "artykul": "Union-Touring Łódź"
+ },
+ "Q7926820": {
+  "qid": "Q7926820",
+  "url": "https://www.wikidata.org/wiki/Q7926820",
+  "nazwa": "Victoria Koronowo",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1971,
+  "artykul": "Victoria Koronowo"
+ },
+ "Q7951941": {
+  "qid": "Q7951941",
+  "url": "https://www.wikidata.org/wiki/Q7951941",
+  "nazwa": "WKS Grodno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "WKS Grodno"
+ },
+ "Q7971002": {
+  "qid": "Q7971002",
+  "url": "https://www.wikidata.org/wiki/Q7971002",
+  "nazwa": "Warta Zawiercie",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "obiekt": "Stadion 1000-lecia Państwa Polskiego w Zawierciu",
+  "pojemnosc": 9000,
+  "artykul": "Warta Zawiercie (piłka nożna)"
+ },
+ "Q9369359": {
+  "qid": "Q9369359",
+  "url": "https://www.wikidata.org/wiki/Q9369359",
+  "nazwa": "WKS 1 ppLeg Wilno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "artykul": "WKS 1 ppLeg Wilno"
+ },
+ "Q9369362": {
+  "qid": "Q9369362",
+  "url": "https://www.wikidata.org/wiki/Q9369362",
+  "nazwa": "WKS 82 pp Brześć",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "WKS 82 pp Brześć"
+ },
+ "Q9369363": {
+  "qid": "Q9369363",
+  "url": "https://www.wikidata.org/wiki/Q9369363",
+  "nazwa": "WKS Dubno",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "WKS Dubno"
+ },
+ "Q9369360": {
+  "qid": "Q9369360",
+  "url": "https://www.wikidata.org/wiki/Q9369360",
+  "nazwa": "WKS 22 pp Siedlce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "WKS 22 pp Siedlce"
+ },
+ "Q9369361": {
+  "qid": "Q9369361",
+  "url": "https://www.wikidata.org/wiki/Q9369361",
+  "nazwa": "WKS 4 dsp Brześć",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "WKS 4 dsp Brześć"
+ },
+ "Q9369364": {
+  "qid": "Q9369364",
+  "url": "https://www.wikidata.org/wiki/Q9369364",
+  "nazwa": "WKS Brześć",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1934,
+  "artykul": "WKS Brześć"
+ },
+ "Q9369365": {
+  "qid": "Q9369365",
+  "url": "https://www.wikidata.org/wiki/Q9369365",
+  "nazwa": "WKS Kielce",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "WKS Kielce"
+ },
+ "Q9370564": {
+  "qid": "Q9370564",
+  "url": "https://www.wikidata.org/wiki/Q9370564",
+  "nazwa": "Walka Zabrze",
+  "kolory": [],
+  "miejsca": [
+   "Zabrze"
+  ],
+  "rok": 1922,
+  "artykul": "Walka Zabrze"
+ },
+ "Q9371279": {
+  "qid": "Q9371279",
+  "url": "https://www.wikidata.org/wiki/Q9371279",
+  "nazwa": "Warta Śrem",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "obiekt": "Stadion Miejski w Śremie",
+  "pojemnosc": 3000,
+  "artykul": "Warta Śrem"
+ },
+ "Q9382536": {
+  "qid": "Q9382536",
+  "url": "https://www.wikidata.org/wiki/Q9382536",
+  "nazwa": "Włocłavia Włocławek",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "Włocłavia Włocławek"
+ },
+ "Q9387553": {
+  "qid": "Q9387553",
+  "url": "https://www.wikidata.org/wiki/Q9387553",
+  "nazwa": "Zawisza Bydgoszcz SA",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2005,
+  "artykul": "Zawisza Bydgoszcz SA"
+ },
+ "Q11683995": {
+  "qid": "Q11683995",
+  "url": "https://www.wikidata.org/wiki/Q11683995",
+  "nazwa": "AKS Busko-Zdrój",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Miejski",
+  "artykul": "AKS 1947 Busko-Zdrój"
+ },
+ "Q11689039": {
+  "qid": "Q11689039",
+  "url": "https://www.wikidata.org/wiki/Q11689039",
+  "nazwa": "Budowlani Nowy Tomyśl",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1983,
+  "artykul": "Budowlani Nowy Tomyśl"
+ },
+ "Q11691394": {
+  "qid": "Q11691394",
+  "url": "https://www.wikidata.org/wiki/Q11691394",
+  "nazwa": "Concordia Knurów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "artykul": "Concordia Knurów"
+ },
+ "Q11691392": {
+  "qid": "Q11691392",
+  "url": "https://www.wikidata.org/wiki/Q11691392",
+  "nazwa": "Concordia Elbląg",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1986,
+  "obiekt": "Stadion Concordii",
+  "pojemnosc": 300,
+  "artykul": "Concordia Elbląg"
+ },
+ "Q11691634": {
+  "qid": "Q11691634",
+  "url": "https://www.wikidata.org/wiki/Q11691634",
+  "nazwa": "Cresovia Grodno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Cresovia Grodno"
+ },
+ "Q11691961": {
+  "qid": "Q11691961",
+  "url": "https://www.wikidata.org/wiki/Q11691961",
+  "nazwa": "Czarni Radom (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Czarni Radom (piłka nożna)"
+ },
+ "Q11691964": {
+  "qid": "Q11691964",
+  "url": "https://www.wikidata.org/wiki/Q11691964",
+  "nazwa": "Czarni Słupsk (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Czarni Słupsk (piłka nożna)"
+ },
+ "Q11692356": {
+  "qid": "Q11692356",
+  "url": "https://www.wikidata.org/wiki/Q11692356",
+  "nazwa": "Czuwaj Przemyśl",
+  "kolory": [],
+  "miejsca": [
+   "Przemyśl"
+  ],
+  "rok": 1918,
+  "artykul": "Czuwaj Przemyśl"
+ },
+ "Q11699448": {
+  "qid": "Q11699448",
+  "url": "https://www.wikidata.org/wiki/Q11699448",
+  "nazwa": "Gawin Królewska Wola",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1999,
+  "artykul": "Gawin Królewska Wola"
+ },
+ "Q11702674": {
+  "qid": "Q11702674",
+  "url": "https://www.wikidata.org/wiki/Q11702674",
+  "nazwa": "Gryf Toruń",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Gryf Toruń"
+ },
+ "Q11702964": {
+  "qid": "Q11702964",
+  "url": "https://www.wikidata.org/wiki/Q11702964",
+  "nazwa": "Gwardia Olsztyn",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Gwardia Olsztyn"
+ },
+ "Q11712580": {
+  "qid": "Q11712580",
+  "url": "https://www.wikidata.org/wiki/Q11712580",
+  "nazwa": "Inkopax Wrocław",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1994,
+  "artykul": "Inkopax Wrocław"
+ },
+ "Q11714157": {
+  "qid": "Q11714157",
+  "url": "https://www.wikidata.org/wiki/Q11714157",
+  "nazwa": "Iskra Kielce",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Iskra Kielce"
+ },
+ "Q11714864": {
+  "qid": "Q11714864",
+  "url": "https://www.wikidata.org/wiki/Q11714864",
+  "nazwa": "Izolator Boguchwała",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1944,
+  "obiekt": "Izo Arena",
+  "pojemnosc": 954,
+  "artykul": "Izolator Boguchwała"
+ },
+ "Q11716127": {
+  "qid": "Q11716127",
+  "url": "https://www.wikidata.org/wiki/Q11716127",
+  "nazwa": "Jagiellonia Tuszyn",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1949,
+  "artykul": "Jagiellonia Tuszyn"
+ },
+ "Q11719891": {
+  "qid": "Q11719891",
+  "url": "https://www.wikidata.org/wiki/Q11719891",
+  "nazwa": "Janina Złoczów",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Janina Złoczów"
+ },
+ "Q11723961": {
+  "qid": "Q11723961",
+  "url": "https://www.wikidata.org/wiki/Q11723961",
+  "nazwa": "Jehuda Tarnopol",
+  "kolory": [],
+  "miejsca": [
+   "Tarnopol"
+  ],
+  "rok": 1910,
+  "artykul": "Jehuda Tarnopol"
+ },
+ "Q11729478": {
+  "qid": "Q11729478",
+  "url": "https://www.wikidata.org/wiki/Q11729478",
+  "nazwa": "Jurand Bemowo Piskie",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1961,
+  "artykul": "Jurand Bemowo Piskie"
+ },
+ "Q11732974": {
+  "qid": "Q11732974",
+  "url": "https://www.wikidata.org/wiki/Q11732974",
+  "nazwa": "KP Wasilków",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "KP Wasilków"
+ },
+ "Q11732992": {
+  "qid": "Q11732992",
+  "url": "https://www.wikidata.org/wiki/Q11732992",
+  "nazwa": "KS Ełk",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "KS Ełk"
+ },
+ "Q11732999": {
+  "qid": "Q11732999",
+  "url": "https://www.wikidata.org/wiki/Q11732999",
+  "nazwa": "KS Paradyż",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1995,
+  "artykul": "KS Paradyż"
+ },
+ "Q11732996": {
+  "qid": "Q11732996",
+  "url": "https://www.wikidata.org/wiki/Q11732996",
+  "nazwa": "KS Olsztyn",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "KS Olsztyn"
+ },
+ "Q11733003": {
+  "qid": "Q11733003",
+  "url": "https://www.wikidata.org/wiki/Q11733003",
+  "nazwa": "KS Posnania",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1907,
+  "artykul": "KS Posnania"
+ },
+ "Q11733118": {
+  "qid": "Q11733118",
+  "url": "https://www.wikidata.org/wiki/Q11733118",
+  "nazwa": "Kabel Kraków",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1929,
+  "artykul": "Kabel Kraków"
+ },
+ "Q11736513": {
+  "qid": "Q11736513",
+  "url": "https://www.wikidata.org/wiki/Q11736513",
+  "nazwa": "Karpaty Krosno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1928,
+  "artykul": "Karpaty Krosno (piłka nożna)"
+ },
+ "Q11740279": {
+  "qid": "Q11740279",
+  "url": "https://www.wikidata.org/wiki/Q11740279",
+  "nazwa": "Klub Turystów Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1899,
+  "artykul": "Klub Turystów Łódź"
+ },
+ "Q11743735": {
+  "qid": "Q11743735",
+  "url": "https://www.wikidata.org/wiki/Q11743735",
+  "nazwa": "Korona Sambor",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Korona Sambor"
+ },
+ "Q11743742": {
+  "qid": "Q11743742",
+  "url": "https://www.wikidata.org/wiki/Q11743742",
+  "nazwa": "Korona Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1909,
+  "artykul": "Korona Warszawa"
+ },
+ "Q11744419": {
+  "qid": "Q11744419",
+  "url": "https://www.wikidata.org/wiki/Q11744419",
+  "nazwa": "Kotwica Pińsk",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Kotwica Pińsk"
+ },
+ "Q11752331": {
+  "qid": "Q11752331",
+  "url": "https://www.wikidata.org/wiki/Q11752331",
+  "nazwa": "LKS Śląsk Reńska Wieś",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1911,
+  "artykul": "Śląsk Reńska Wieś"
+ },
+ "Q11753563": {
+  "qid": "Q11753563",
+  "url": "https://www.wikidata.org/wiki/Q11753563",
+  "nazwa": "Lechia/Polonia Gdańsk",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1998,
+  "artykul": "Polonia Gdańsk"
+ },
+ "Q11753566": {
+  "qid": "Q11753566",
+  "url": "https://www.wikidata.org/wiki/Q11753566",
+  "nazwa": "Lechia Dzierżoniów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion im. Jerzego Michałowicza w Dzierżoniowie",
+  "artykul": "Lechia Dzierżoniów"
+ },
+ "Q52942": {
+  "qid": "Q52942",
+  "url": "https://www.wikidata.org/wiki/Q52942",
+  "nazwa": "Lech Poznań",
+  "kolory": [
+   "biały",
+   "niebieski"
+  ],
+  "miejsca": [
+   "Poznań"
+  ],
+  "rok": 1922,
+  "obiekt": "Stadion Miejski w Poznaniu",
+  "pojemnosc": 42873,
+  "artykul": "Lech Poznań"
+ },
+ "Q769793": {
+  "qid": "Q769793",
+  "url": "https://www.wikidata.org/wiki/Q769793",
+  "nazwa": "Miedź Legnica",
+  "kolory": [],
+  "miejsca": [
+   "Legnica"
+  ],
+  "rok": 1971,
+  "obiekt": "Stadion Miejski w Legnicy",
+  "pojemnosc": 6200,
+  "artykul": "Miedź Legnica (piłka nożna)"
+ },
+ "Q11762699": {
+  "qid": "Q11762699",
+  "url": "https://www.wikidata.org/wiki/Q11762699",
+  "nazwa": "Lotnik Wrocław",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "Lotnik Wrocław"
+ },
+ "Q11764901": {
+  "qid": "Q11764901",
+  "url": "https://www.wikidata.org/wiki/Q11764901",
+  "nazwa": "MG MZKS Kozienice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1948,
+  "artykul": "MG MZKS Kozienice"
+ },
+ "Q11765035": {
+  "qid": "Q11765035",
+  "url": "https://www.wikidata.org/wiki/Q11765035",
+  "nazwa": "MRKS Czechowice-Dziedzice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "obiekt": "Stadion Miejski w Czechowicach-Dziedzicach",
+  "pojemnosc": 2021,
+  "artykul": "MRKS Czechowice-Dziedzice"
+ },
+ "Q11766526": {
+  "qid": "Q11766526",
+  "url": "https://www.wikidata.org/wiki/Q11766526",
+  "nazwa": "Makkabi Grodno",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Makkabi Grodno"
+ },
+ "Q11766524": {
+  "qid": "Q11766524",
+  "url": "https://www.wikidata.org/wiki/Q11766524",
+  "nazwa": "Makkabi Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "artykul": "Makabi Białystok"
+ },
+ "Q11766530": {
+  "qid": "Q11766530",
+  "url": "https://www.wikidata.org/wiki/Q11766530",
+  "nazwa": "Makkabi Równe",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1918,
+  "artykul": "Makkabi Równe"
+ },
+ "Q11766528": {
+  "qid": "Q11766528",
+  "url": "https://www.wikidata.org/wiki/Q11766528",
+  "nazwa": "Makkabi Kielce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1918,
+  "artykul": "Makkabi Kielce"
+ },
+ "Q11766955": {
+  "qid": "Q11766955",
+  "url": "https://www.wikidata.org/wiki/Q11766955",
+  "nazwa": "Mamry Giżycko",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "obiekt": "Stadion MOSiR w Giżycku",
+  "pojemnosc": 500,
+  "artykul": "Mamry Giżycko"
+ },
+ "Q11770897": {
+  "qid": "Q11770897",
+  "url": "https://www.wikidata.org/wiki/Q11770897",
+  "nazwa": "Marymont Warszawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1911,
+  "artykul": "Marymont Warszawa"
+ },
+ "Q11771992": {
+  "qid": "Q11771992",
+  "url": "https://www.wikidata.org/wiki/Q11771992",
+  "nazwa": "Mazowsze Grójec",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Mazowsze Grójec"
+ },
+ "Q11777616": {
+  "qid": "Q11777616",
+  "url": "https://www.wikidata.org/wiki/Q11777616",
+  "nazwa": "Metal Kluczbork",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1961,
+  "artykul": "Metal Kluczbork"
+ },
+ "Q11796679": {
+  "qid": "Q11796679",
+  "url": "https://www.wikidata.org/wiki/Q11796679",
+  "nazwa": "Ognisko Wilno",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Ognisko Wilno"
+ },
+ "Q11799190": {
+  "qid": "Q11799190",
+  "url": "https://www.wikidata.org/wiki/Q11799190",
+  "nazwa": "Orkan Gdynia",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1975,
+  "artykul": "Orkan Gdynia"
+ },
+ "Q11799412": {
+  "qid": "Q11799412",
+  "url": "https://www.wikidata.org/wiki/Q11799412",
+  "nazwa": "Orzeł Wierzbica",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1952,
+  "artykul": "Orzeł Wierzbica"
+ },
+ "Q11801853": {
+  "qid": "Q11801853",
+  "url": "https://www.wikidata.org/wiki/Q11801853",
+  "nazwa": "PKS Odra Wrocław",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "PKS Odra Wrocław"
+ },
+ "Q11815565": {
+  "qid": "Q11815565",
+  "url": "https://www.wikidata.org/wiki/Q11815565",
+  "nazwa": "Pentatlon Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Pentatlon Poznań"
+ },
+ "Q11816371": {
+  "qid": "Q11816371",
+  "url": "https://www.wikidata.org/wiki/Q11816371",
+  "nazwa": "Piast Nowa Ruda",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Piasta Nowa Ruda",
+  "artykul": "Piast Nowa Ruda"
+ },
+ "Q11818370": {
+  "qid": "Q11818370",
+  "url": "https://www.wikidata.org/wiki/Q11818370",
+  "nazwa": "Piotrcovia Piotrków Trybunalski (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1957,
+  "artykul": "Piotrcovia Piotrków Trybunalski (piłka nożna)"
+ },
+ "Q11820419": {
+  "qid": "Q11820419",
+  "url": "https://www.wikidata.org/wiki/Q11820419",
+  "nazwa": "Podlasie Biała Podlaska",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1957,
+  "obiekt": "Stadion MKS Podlasie w Białej Podlaskiej",
+  "pojemnosc": 5000,
+  "artykul": "Podlasie Biała Podlaska"
+ },
+ "Q11821046": {
+  "qid": "Q11821046",
+  "url": "https://www.wikidata.org/wiki/Q11821046",
+  "nazwa": "Pogoń Grodzisk Mazowiecki",
+  "kolory": [],
+  "miejsca": [
+   "Grodzisk Mazowiecki"
+  ],
+  "rok": 1922,
+  "obiekt": "Stadion Miejski w Grodzisku Mazowieckim",
+  "pojemnosc": 1000,
+  "artykul": "Pogoń Grodzisk Mazowiecki"
+ },
+ "Q11821047": {
+  "qid": "Q11821047",
+  "url": "https://www.wikidata.org/wiki/Q11821047",
+  "nazwa": "Pogoń Leżajsk",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1962,
+  "obiekt": "Stadion Miejski w Leżajsku",
+  "pojemnosc": 860,
+  "artykul": "Pogoń Leżajsk"
+ },
+ "Q11821044": {
+  "qid": "Q11821044",
+  "url": "https://www.wikidata.org/wiki/Q11821044",
+  "nazwa": "Pogoń Brześć",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Pogoń Brześć"
+ },
+ "Q11821051": {
+  "qid": "Q11821051",
+  "url": "https://www.wikidata.org/wiki/Q11821051",
+  "nazwa": "Pogoń Oleśnica",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Pogoń Oleśnica"
+ },
+ "Q11821055": {
+  "qid": "Q11821055",
+  "url": "https://www.wikidata.org/wiki/Q11821055",
+  "nazwa": "Pogoń Prudnik (piłka nożna)",
+  "kolory": [],
+  "miejsca": [
+   "Prudnik"
+  ],
+  "rok": 1945,
+  "artykul": "Pogoń Prudnik (piłka nożna)"
+ },
+ "Q11821058": {
+  "qid": "Q11821058",
+  "url": "https://www.wikidata.org/wiki/Q11821058",
+  "nazwa": "Pogoń Równe",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Pogoń Równe"
+ },
+ "Q11821062": {
+  "qid": "Q11821062",
+  "url": "https://www.wikidata.org/wiki/Q11821062",
+  "nazwa": "Pogoń Staszów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Olimpia Pogoń Staszów"
+ },
+ "Q11821066": {
+  "qid": "Q11821066",
+  "url": "https://www.wikidata.org/wiki/Q11821066",
+  "nazwa": "Pogoń Łapy",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1927,
+  "artykul": "Pogoń Łapy"
+ },
+ "Q11821067": {
+  "qid": "Q11821067",
+  "url": "https://www.wikidata.org/wiki/Q11821067",
+  "nazwa": "Pogoń Świebodzin",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1966,
+  "obiekt": "Stadion Miejski w Świebodzinie",
+  "pojemnosc": 3500,
+  "artykul": "Pogoń Świebodzin"
+ },
+ "Q11821064": {
+  "qid": "Q11821064",
+  "url": "https://www.wikidata.org/wiki/Q11821064",
+  "nazwa": "Pogoń Zduńska Wola",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Pogoń Zduńska Wola"
+ },
+ "Q11821976": {
+  "qid": "Q11821976",
+  "url": "https://www.wikidata.org/wiki/Q11821976",
+  "nazwa": "Stoczniowiec Gdańsk",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Stadion Polonii Gdańsk",
+  "pojemnosc": 7500,
+  "artykul": "Stoczniowiec Gdańsk (piłka nożna)"
+ },
+ "Q11822010": {
+  "qid": "Q11822010",
+  "url": "https://www.wikidata.org/wiki/Q11822010",
+  "nazwa": "Polonia Świdnica",
+  "kolory": [],
+  "miejsca": [
+   "Świdnica"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion Miejski im. Janusza Kusocińskiego w Świdnicy",
+  "artykul": "Polonia Świdnica (piłka nożna)"
+ },
+ "Q11822009": {
+  "qid": "Q11822009",
+  "url": "https://www.wikidata.org/wiki/Q11822009",
+  "nazwa": "Polonia Środa Wielkopolska",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1919,
+  "obiekt": "Stadion 700-lecia Środy Wielkopolskiej",
+  "artykul": "Polonia Środa Wielkopolska"
+ },
+ "Q11825914": {
+  "qid": "Q11825914",
+  "url": "https://www.wikidata.org/wiki/Q11825914",
+  "nazwa": "Powiśle Dzierzgoń",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Powiśla Dzierzgoń",
+  "pojemnosc": 50,
+  "artykul": "Powiśle Dzierzgoń"
+ },
+ "Q11837380": {
+  "qid": "Q11837380",
+  "url": "https://www.wikidata.org/wiki/Q11837380",
+  "nazwa": "Unia Kunice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "Unia Kunice"
+ },
+ "Q12151397": {
+  "qid": "Q12151397",
+  "url": "https://www.wikidata.org/wiki/Q12151397",
+  "nazwa": "Świteź Lwów",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Świteź Lwów"
+ },
+ "Q16533834": {
+  "qid": "Q16533834",
+  "url": "https://www.wikidata.org/wiki/Q16533834",
+  "nazwa": "Brygada Częstochowa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1930,
+  "artykul": "Brygada Częstochowa"
+ },
+ "Q16560428": {
+  "qid": "Q16560428",
+  "url": "https://www.wikidata.org/wiki/Q16560428",
+  "nazwa": "Iskra Wymiarki",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1951,
+  "artykul": "Iskra Wymiarki"
+ },
+ "Q16561955": {
+  "qid": "Q16561955",
+  "url": "https://www.wikidata.org/wiki/Q16561955",
+  "nazwa": "Janina Libiąż",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Górnik Libiąż"
+ },
+ "Q16573669": {
+  "qid": "Q16573669",
+  "url": "https://www.wikidata.org/wiki/Q16573669",
+  "nazwa": "MKS Legion Częstochowa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1943,
+  "artykul": "MKS Legion Częstochowa"
+ },
+ "Q16584067": {
+  "qid": "Q16584067",
+  "url": "https://www.wikidata.org/wiki/Q16584067",
+  "nazwa": "Olimpia Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Olimpia Poznań (piłka nożna)"
+ },
+ "Q16589035": {
+  "qid": "Q16589035",
+  "url": "https://www.wikidata.org/wiki/Q16589035",
+  "nazwa": "Podilla Tarnopol",
+  "kolory": [],
+  "miejsca": [
+   "Tarnopol"
+  ],
+  "rok": 1908,
+  "artykul": "Podille Tarnopol"
+ },
+ "Q16589299": {
+  "qid": "Q16589299",
+  "url": "https://www.wikidata.org/wiki/Q16589299",
+  "nazwa": "Pogoń Skwierzyna",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Miejski w Skwierzynie",
+  "pojemnosc": 1200,
+  "artykul": "Pogoń Skwierzyna"
+ },
+ "Q16617912": {
+  "qid": "Q16617912",
+  "url": "https://www.wikidata.org/wiki/Q16617912",
+  "nazwa": "Włókniarz Aleksandrów Łódzki",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1949,
+  "artykul": "Włókniarz Aleksandrów Łódzki"
+ },
+ "Q16913303": {
+  "qid": "Q16913303",
+  "url": "https://www.wikidata.org/wiki/Q16913303",
+  "nazwa": "Hurtap Łęczyca",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1998,
+  "artykul": "Hurtap Łęczyca"
+ },
+ "Q17155190": {
+  "qid": "Q17155190",
+  "url": "https://www.wikidata.org/wiki/Q17155190",
+  "nazwa": "GKS Victoria Wałbrzych",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "artykul": "GKS Victoria Wałbrzych"
+ },
+ "Q17496758": {
+  "qid": "Q17496758",
+  "url": "https://www.wikidata.org/wiki/Q17496758",
+  "nazwa": "Nadwiślan Góra",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1956,
+  "artykul": "Nadwiślan Góra"
+ },
+ "Q18425309": {
+  "qid": "Q18425309",
+  "url": "https://www.wikidata.org/wiki/Q18425309",
+  "nazwa": "Hutnik Trzebinia",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "artykul": "Hutnik Trzebinia"
+ },
+ "Q18425922": {
+  "qid": "Q18425922",
+  "url": "https://www.wikidata.org/wiki/Q18425922",
+  "nazwa": "KS Olimpia Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "KS Olimpia Poznań"
+ },
+ "Q18426376": {
+  "qid": "Q18426376",
+  "url": "https://www.wikidata.org/wiki/Q18426376",
+  "nazwa": "Korona Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Korona Poznań"
+ },
+ "Q18431775": {
+  "qid": "Q18431775",
+  "url": "https://www.wikidata.org/wiki/Q18431775",
+  "nazwa": "MKS Olimpia Piekary Śląskie",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1968,
+  "artykul": "Olimpia Piekary Śląskie (1968–2014)"
+ },
+ "Q18567301": {
+  "qid": "Q18567301",
+  "url": "https://www.wikidata.org/wiki/Q18567301",
+  "nazwa": "Kraft Grodno",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Kraft Grodno"
+ },
+ "Q18614128": {
+  "qid": "Q18614128",
+  "url": "https://www.wikidata.org/wiki/Q18614128",
+  "nazwa": "Strzelec Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Strzelec Białystok"
+ },
+ "Q18639501": {
+  "qid": "Q18639501",
+  "url": "https://www.wikidata.org/wiki/Q18639501",
+  "nazwa": "Błękitni Wronki",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Błękitni Wronki"
+ },
+ "Q18639825": {
+  "qid": "Q18639825",
+  "url": "https://www.wikidata.org/wiki/Q18639825",
+  "nazwa": "UKP Zielona Góra",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2010,
+  "artykul": "Falubaz Zielona Góra (piłka nożna)"
+ },
+ "Q20032463": {
+  "qid": "Q20032463",
+  "url": "https://www.wikidata.org/wiki/Q20032463",
+  "nazwa": "Hapoel Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1928,
+  "artykul": "Hapoel Białystok"
+ },
+ "Q20032518": {
+  "qid": "Q20032518",
+  "url": "https://www.wikidata.org/wiki/Q20032518",
+  "nazwa": "Jutrznia Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "artykul": "Jutrznia Białystok"
+ },
+ "Q20033168": {
+  "qid": "Q20033168",
+  "url": "https://www.wikidata.org/wiki/Q20033168",
+  "nazwa": "ŻKS Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1918,
+  "artykul": "ŻKS Białystok"
+ },
+ "Q20033169": {
+  "qid": "Q20033169",
+  "url": "https://www.wikidata.org/wiki/Q20033169",
+  "nazwa": "ŻKS Makabi Białystok",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1934,
+  "artykul": "ŻKS Makabi Białystok"
+ },
+ "Q20035502": {
+  "qid": "Q20035502",
+  "url": "https://www.wikidata.org/wiki/Q20035502",
+  "nazwa": "Makabi Łomża",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1916,
+  "artykul": "Makabi Łomża"
+ },
+ "Q20035503": {
+  "qid": "Q20035503",
+  "url": "https://www.wikidata.org/wiki/Q20035503",
+  "nazwa": "Makabi Suwałki",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1924,
+  "artykul": "Makabi Suwałki"
+ },
+ "Q21704616": {
+  "qid": "Q21704616",
+  "url": "https://www.wikidata.org/wiki/Q21704616",
+  "nazwa": "Stolem Gniewino",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Gminny w Gniewinie",
+  "pojemnosc": 1050,
+  "artykul": "Stolem Gniewino"
+ },
+ "Q56324814": {
+  "qid": "Q56324814",
+  "url": "https://www.wikidata.org/wiki/Q56324814",
+  "nazwa": "RKS Radom",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1910,
+  "artykul": "RKS Radom"
+ },
+ "Q56325214": {
+  "qid": "Q56325214",
+  "url": "https://www.wikidata.org/wiki/Q56325214",
+  "nazwa": "BSCC Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2015,
+  "artykul": "BSCC Łódź"
+ },
+ "Q56327329": {
+  "qid": "Q56327329",
+  "url": "https://www.wikidata.org/wiki/Q56327329",
+  "nazwa": "Kabewiak Prudnik",
+  "kolory": [],
+  "miejsca": [
+   "Prudnik"
+  ],
+  "rok": 1950,
+  "artykul": "Kabewiak Prudnik"
+ },
+ "Q56328494": {
+  "qid": "Q56328494",
+  "url": "https://www.wikidata.org/wiki/Q56328494",
+  "nazwa": "Grembach Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2016,
+  "artykul": "Grembach Łódź (piłka nożna plażowa kobiet)"
+ },
+ "Q56329322": {
+  "qid": "Q56329322",
+  "url": "https://www.wikidata.org/wiki/Q56329322",
+  "nazwa": "Stal Niewiadów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1952,
+  "artykul": "Stal Niewiadów"
+ },
+ "Q56337376": {
+  "qid": "Q56337376",
+  "url": "https://www.wikidata.org/wiki/Q56337376",
+  "nazwa": "RKS Radom",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "RKS Radom (piłka siatkowa kobiet)"
+ },
+ "Q56337514": {
+  "qid": "Q56337514",
+  "url": "https://www.wikidata.org/wiki/Q56337514",
+  "nazwa": "Barkochba Radom",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Barkochba Radom"
+ },
+ "Q56337518": {
+  "qid": "Q56337518",
+  "url": "https://www.wikidata.org/wiki/Q56337518",
+  "nazwa": "Makabi Radom",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Makabi Radom"
+ },
+ "Q56337847": {
+  "qid": "Q56337847",
+  "url": "https://www.wikidata.org/wiki/Q56337847",
+  "nazwa": "TPS Winogrady",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1965,
+  "artykul": "TPS Winogrady"
+ },
+ "Q56339135": {
+  "qid": "Q56339135",
+  "url": "https://www.wikidata.org/wiki/Q56339135",
+  "nazwa": "Wilia Wilno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Wilia Wilno"
+ },
+ "Q56339388": {
+  "qid": "Q56339388",
+  "url": "https://www.wikidata.org/wiki/Q56339388",
+  "nazwa": "Pogoń Wilno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Pogoń Wilno"
+ },
+ "Q56340585": {
+  "qid": "Q56340585",
+  "url": "https://www.wikidata.org/wiki/Q56340585",
+  "nazwa": "MKS Poręba",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1919,
+  "artykul": "MKS Poręba"
+ },
+ "Q60833666": {
+  "qid": "Q60833666",
+  "url": "https://www.wikidata.org/wiki/Q60833666",
+  "nazwa": "Dąbski Kraków",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921,
+  "artykul": "Dąbski KS Kraków"
+ },
+ "Q60854771": {
+  "qid": "Q60854771",
+  "url": "https://www.wikidata.org/wiki/Q60854771",
+  "nazwa": "Sprotavia Szprotawa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Miejski w Szprotawie OSiR",
+  "pojemnosc": 1500,
+  "artykul": "Sprotavia Szprotawa"
+ },
+ "Q60854781": {
+  "qid": "Q60854781",
+  "url": "https://www.wikidata.org/wiki/Q60854781",
+  "nazwa": "Korona Kożuchów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Miejski w Kożuchowie",
+  "pojemnosc": 700,
+  "artykul": "Korona Kożuchów"
+ },
+ "Q60855835": {
+  "qid": "Q60855835",
+  "url": "https://www.wikidata.org/wiki/Q60855835",
+  "nazwa": "Tęcza Krosno Odrzańskie",
+  "kolory": [],
+  "miejsca": [
+   "Krosno Odrzańskie"
+  ],
+  "rok": 1945,
+  "artykul": "Tęcza Krosno Odrzańskie"
+ },
+ "Q60860192": {
+  "qid": "Q60860192",
+  "url": "https://www.wikidata.org/wiki/Q60860192",
+  "nazwa": "Lech Sulechów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Lech Sulechów"
+ },
+ "Q60860269": {
+  "qid": "Q60860269",
+  "url": "https://www.wikidata.org/wiki/Q60860269",
+  "nazwa": "Grom Wolsztyn",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Grom Wolsztyn"
+ },
+ "Q65170047": {
+  "qid": "Q65170047",
+  "url": "https://www.wikidata.org/wiki/Q65170047",
+  "nazwa": "Czuwaj Przemyśl",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Czuwaj Przemyśl (piłka nożna)"
+ },
+ "Q100997795": {
+  "qid": "Q100997795",
+  "url": "https://www.wikidata.org/wiki/Q100997795",
+  "nazwa": "ZKS Stal Stalowa Wola",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "ZKS Stal Stalowa Wola"
+ },
+ "Q106253603": {
+  "qid": "Q106253603",
+  "url": "https://www.wikidata.org/wiki/Q106253603",
+  "nazwa": "Skawinka Skawina",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Skawinka Skawina"
+ },
+ "Q107294175": {
+  "qid": "Q107294175",
+  "url": "https://www.wikidata.org/wiki/Q107294175",
+  "nazwa": "Radunia Stężyca",
+  "kolory": [],
+  "miejsca": [
+   "Stężyca"
+  ],
+  "rok": 1982,
+  "obiekt": "Arena Radunia",
+  "pojemnosc": 950,
+  "artykul": "Radunia Stężyca"
+ },
+ "Q107645694": {
+  "qid": "Q107645694",
+  "url": "https://www.wikidata.org/wiki/Q107645694",
+  "nazwa": "Zagłębie II Lubin",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Zagłębia Lubin",
+  "pojemnosc": 16068,
+  "artykul": "Zagłębie II Lubin"
+ },
+ "Q109652271": {
+  "qid": "Q109652271",
+  "url": "https://www.wikidata.org/wiki/Q109652271",
+  "nazwa": "PKS Berlin",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "PKS Berlin"
+ },
+ "Q109652276": {
+  "qid": "Q109652276",
+  "url": "https://www.wikidata.org/wiki/Q109652276",
+  "nazwa": "Unia Krapkowice",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Unia Krapkowice"
+ },
+ "Q109652283": {
+  "qid": "Q109652283",
+  "url": "https://www.wikidata.org/wiki/Q109652283",
+  "nazwa": "TS ROW Rybnik",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "TS ROW Rybnik"
+ },
+ "Q109652312": {
+  "qid": "Q109652312",
+  "url": "https://www.wikidata.org/wiki/Q109652312",
+  "nazwa": "Victoria Ruszów",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Victoria Ruszów"
+ },
+ "Q111945292": {
+  "qid": "Q111945292",
+  "url": "https://www.wikidata.org/wiki/Q111945292",
+  "nazwa": "KTS Weszło",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Hutnika Warszawa",
+  "pojemnosc": 1328,
+  "artykul": "KTS Weszło"
+ },
+ "Q112970817": {
+  "qid": "Q112970817",
+  "url": "https://www.wikidata.org/wiki/Q112970817",
+  "nazwa": "UKS SMS Łódź (piłka nożna kobiet)",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2012,
+  "obiekt": "Stadion Szkoły Mistrzostwa Sportowego w Łodzi",
+  "pojemnosc": 2000,
+  "artykul": "UKS SMS Łódź (piłka nożna kobiet)"
+ },
+ "Q113332034": {
+  "qid": "Q113332034",
+  "url": "https://www.wikidata.org/wiki/Q113332034",
+  "nazwa": "Sokół Sieniawa",
+  "kolory": [],
+  "miejsca": [
+   "Sieniawa"
+  ],
+  "rok": 1960,
+  "obiekt": "Stadion Miejski w Sieniawie",
+  "pojemnosc": 800,
+  "artykul": "Sokół Sieniawa"
+ },
+ "Q115092594": {
+  "qid": "Q115092594",
+  "url": "https://www.wikidata.org/wiki/Q115092594",
+  "nazwa": "Hakoah Bielsko",
+  "kolory": [],
+  "miejsca": [
+   "Bielsko"
+  ],
+  "rok": 1912,
+  "artykul": "Hakoah Bielsko"
+ },
+ "Q119217924": {
+  "qid": "Q119217924",
+  "url": "https://www.wikidata.org/wiki/Q119217924",
+  "nazwa": "Podlesianka Katowice",
+  "kolory": [],
+  "miejsca": [
+   "Katowice"
+  ],
+  "rok": 1938,
+  "obiekt": "Stadion Podlesianki Katowice",
+  "pojemnosc": 296,
+  "artykul": "Podlesianka Katowice"
+ },
+ "Q126678676": {
+  "qid": "Q126678676",
+  "url": "https://www.wikidata.org/wiki/Q126678676",
+  "nazwa": "Rekord Bielsko-Biała",
+  "kolory": [],
+  "miejsca": [
+   "Bielsko-Biała"
+  ],
+  "obiekt": "Centrum Sportu Rekord w Bielsku-Białej",
+  "pojemnosc": 620,
+  "artykul": "Rekord Bielsko-Biała (piłka nożna)"
+ },
+ "Q126726718": {
+  "qid": "Q126726718",
+  "url": "https://www.wikidata.org/wiki/Q126726718",
+  "nazwa": "MKS Kańczuga",
+  "kolory": [],
+  "miejsca": [
+   "Kańczuga"
+  ],
+  "rok": 1949,
+  "artykul": "MKS Kańczuga"
+ },
+ "Q130253550": {
+  "qid": "Q130253550",
+  "url": "https://www.wikidata.org/wiki/Q130253550",
+  "nazwa": "Start Miastko",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1952,
+  "artykul": "Start Miastko"
+ },
+ "Q135274259": {
+  "qid": "Q135274259",
+  "url": "https://www.wikidata.org/wiki/Q135274259",
+  "nazwa": "ŻAKS Lublin",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1930,
+  "artykul": "ŻAKS Lublin"
+ },
+ "Q141598010": {
+  "qid": "Q141598010",
+  "url": "https://www.wikidata.org/wiki/Q141598010",
+  "nazwa": "Arka II Gdynia",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion GOSiR",
+  "pojemnosc": 15139,
+  "artykul": "Arka II Gdynia"
+ },
+ "Q1143301": {
+  "qid": "Q1143301",
+  "url": "https://www.wikidata.org/wiki/Q1143301",
+  "nazwa": "Klub Sportowy Warszawianka",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1921
+ },
+ "Q7225933": {
+  "qid": "Q7225933",
+  "url": "https://www.wikidata.org/wiki/Q7225933",
+  "nazwa": "Polonia Świdnica (piłka nożna)",
+  "kolory": [],
+  "miejsca": []
+ },
+ "Q20032615": {
+  "qid": "Q20032615",
+  "url": "https://www.wikidata.org/wiki/Q20032615",
+  "nazwa": "KS Częstochowa",
+  "kolory": [],
+  "miejsca": []
+ },
+ "Q63036380": {
+  "qid": "Q63036380",
+  "url": "https://www.wikidata.org/wiki/Q63036380",
+  "nazwa": "Sparta Prudnik",
+  "kolory": [],
+  "miejsca": [
+   "Prudnik"
+  ],
+  "rok": 2005
+ },
+ "Q65169035": {
+  "qid": "Q65169035",
+  "url": "https://www.wikidata.org/wiki/Q65169035",
+  "nazwa": "Jedność Niechobrz",
+  "kolory": [],
+  "miejsca": []
+ },
+ "Q96384926": {
+  "qid": "Q96384926",
+  "url": "https://www.wikidata.org/wiki/Q96384926",
+  "nazwa": "Klub Piłkarski Starogard",
+  "kolory": [],
+  "miejsca": [
+   "Starogard Gdański"
+  ],
+  "rok": 2008,
+  "obiekt": "Stadion Miejski im. Kazimierza Deyny",
+  "pojemnosc": 3291
+ },
+ "Q104841589": {
+  "qid": "Q104841589",
+  "url": "https://www.wikidata.org/wiki/Q104841589",
+  "nazwa": "Cracovia II",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Cracovia Training Center"
+ },
+ "Q106609137": {
+  "qid": "Q106609137",
+  "url": "https://www.wikidata.org/wiki/Q106609137",
+  "nazwa": "Lubań Maniowy",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Sportowy Wolski",
+  "pojemnosc": 410
+ },
+ "Q108195628": {
+  "qid": "Q108195628",
+  "url": "https://www.wikidata.org/wiki/Q108195628",
+  "nazwa": "KS Łomianki",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion KS Łomianki",
+  "pojemnosc": 1000
+ },
+ "Q119089796": {
+  "qid": "Q119089796",
+  "url": "https://www.wikidata.org/wiki/Q119089796",
+  "nazwa": "Węgrzcanka Węgrzce Wielkie",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1925
+ },
+ "Q126415128": {
+  "qid": "Q126415128",
+  "url": "https://www.wikidata.org/wiki/Q126415128",
+  "nazwa": "WKS Rząśnik",
+  "kolory": [],
+  "miejsca": [
+   "Rząśnik"
+  ],
+  "rok": 2006
+ },
+ "Q135842954": {
+  "qid": "Q135842954",
+  "url": "https://www.wikidata.org/wiki/Q135842954",
+  "nazwa": "LZS Starowice Dolne",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion LZS Starowice",
+  "pojemnosc": 400
+ },
+ "Q141407460": {
+  "qid": "Q141407460",
+  "url": "https://www.wikidata.org/wiki/Q141407460",
+  "nazwa": "Mazovia Mińsk Mazowiecki",
+  "kolory": [],
+  "miejsca": [
+   "Mińsk Mazowiecki"
+  ],
+  "rok": 1925,
+  "obiekt": "Stadion Miejski",
+  "pojemnosc": 1400
+ },
+ "Q141408585": {
+  "qid": "Q141408585",
+  "url": "https://www.wikidata.org/wiki/Q141408585",
+  "nazwa": "Wisła II Płock",
+  "kolory": [],
+  "miejsca": [
+   "Płock"
+  ],
+  "obiekt": "Stadion Miejski im. Bernarda Szymańskiego"
+ },
+ "Q141411931": {
+  "qid": "Q141411931",
+  "url": "https://www.wikidata.org/wiki/Q141411931",
+  "nazwa": "Widzew II Łódź",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Ośrodek treningowy Łodzianka",
+  "pojemnosc": 828
+ },
+ "Q141412177": {
+  "qid": "Q141412177",
+  "url": "https://www.wikidata.org/wiki/Q141412177",
+  "nazwa": "KS CK Troszyn",
+  "kolory": [],
+  "miejsca": [
+   "Troszyn"
+  ],
+  "obiekt": "Stadion Piłkarski KS CK Troszyn"
+ },
+ "Q141454794": {
+  "qid": "Q141454794",
+  "url": "https://www.wikidata.org/wiki/Q141454794",
+  "nazwa": "Wikęd Luzino",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 2004,
+  "obiekt": "Stadion GOSRiT Luzino"
+ },
+ "Q141454835": {
+  "qid": "Q141454835",
+  "url": "https://www.wikidata.org/wiki/Q141454835",
+  "nazwa": "Kluczevia Stargard",
+  "kolory": [],
+  "miejsca": [
+   "Stargard"
+  ],
+  "rok": 1948,
+  "obiekt": "Stadion Kluczevii Stargard"
+ },
+ "Q141454848": {
+  "qid": "Q141454848",
+  "url": "https://www.wikidata.org/wiki/Q141454848",
+  "nazwa": "Noteć Czarnków",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1920,
+  "obiekt": "Stadion Noteć Czarnków"
+ },
+ "Q141454860": {
+  "qid": "Q141454860",
+  "url": "https://www.wikidata.org/wiki/Q141454860",
+  "nazwa": "Grom Nowy Staw",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Miejski"
+ },
+ "Q141454868": {
+  "qid": "Q141454868",
+  "url": "https://www.wikidata.org/wiki/Q141454868",
+  "nazwa": "Lipno Stęszew",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1926,
+  "obiekt": "Stadion Lipno Stęszew"
+ },
+ "Q141454886": {
+  "qid": "Q141454886",
+  "url": "https://www.wikidata.org/wiki/Q141454886",
+  "nazwa": "Barycz Sułów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Boisko sportowe LKS Barycz"
+ },
+ "Q141454899": {
+  "qid": "Q141454899",
+  "url": "https://www.wikidata.org/wiki/Q141454899",
+  "nazwa": "Odra Bytom Odrzański",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "obiekt": "Stadion miejski w Bytomiu Odrzańskim"
+ },
+ "Q141454928": {
+  "qid": "Q141454928",
+  "url": "https://www.wikidata.org/wiki/Q141454928",
+  "nazwa": "Miedź II Legnica",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "obiekt": "Votum Świerkowa Arena"
+ },
+ "Q141454932": {
+  "qid": "Q141454932",
+  "url": "https://www.wikidata.org/wiki/Q141454932",
+  "nazwa": "Raków II Częstochowa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "obiekt": "Miejski Stadion Piłkarski Raków",
+  "pojemnosc": 8000
+ },
+ "Q141465177": {
+  "qid": "Q141465177",
+  "url": "https://www.wikidata.org/wiki/Q141465177",
+  "nazwa": "Górnik II Zabrze",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Sparty Zabrze",
+  "pojemnosc": 13000
+ },
+ "Q141466339": {
+  "qid": "Q141466339",
+  "url": "https://www.wikidata.org/wiki/Q141466339",
+  "nazwa": "Błękitni Modlnica",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1948,
+  "obiekt": "Boisko w Modlnicy",
+  "pojemnosc": 200
+ },
+ "Q141466359": {
+  "qid": "Q141466359",
+  "url": "https://www.wikidata.org/wiki/Q141466359",
+  "nazwa": "Watra Białka Tatrzańska",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1973,
+  "obiekt": "Boisko w Białce Tatrzańskiej",
+  "pojemnosc": 250
+ },
+ "Q141466364": {
+  "qid": "Q141466364",
+  "url": "https://www.wikidata.org/wiki/Q141466364",
+  "nazwa": "Hutnik II Kraków",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski Hutnik Kraków",
+  "pojemnosc": 6500
+ },
+ "Q141466365": {
+  "qid": "Q141466365",
+  "url": "https://www.wikidata.org/wiki/Q141466365",
+  "nazwa": "Poprad Muszyna",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1959,
+  "obiekt": "Stadion Popradzki",
+  "pojemnosc": 560
+ },
+ "Q141466368": {
+  "qid": "Q141466368",
+  "url": "https://www.wikidata.org/wiki/Q141466368",
+  "nazwa": "Kalwarianka Kalwaria Zebrzydowska",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1923,
+  "obiekt": "Ośrodek Sportu Kalwarianka",
+  "pojemnosc": 1000
+ },
+ "Q141466375": {
+  "qid": "Q141466375",
+  "url": "https://www.wikidata.org/wiki/Q141466375",
+  "nazwa": "Orzeł Ryczów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1956,
+  "obiekt": "Stadion Orzeł Ryczów",
+  "pojemnosc": 120
+ },
+ "Q141466383": {
+  "qid": "Q141466383",
+  "url": "https://www.wikidata.org/wiki/Q141466383",
+  "nazwa": "Pcimianka Pcim",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1969,
+  "obiekt": "Obiekt Sportowy KS Pcimianka",
+  "pojemnosc": 380
+ },
+ "Q141466389": {
+  "qid": "Q141466389",
+  "url": "https://www.wikidata.org/wiki/Q141466389",
+  "nazwa": "Wolania Wola Rzędzińska",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1948,
+  "obiekt": "Obiekt sportowy w Woli Rzędzińskiej",
+  "pojemnosc": 450
+ },
+ "Q141466394": {
+  "qid": "Q141466394",
+  "url": "https://www.wikidata.org/wiki/Q141466394",
+  "nazwa": "Bruk-Bet Termalica II Nieciecza",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Nieciecza KS",
+  "pojemnosc": 4666
+ },
+ "Q141468131": {
+  "qid": "Q141468131",
+  "url": "https://www.wikidata.org/wiki/Q141468131",
+  "nazwa": "Legion Pilzno",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1995,
+  "obiekt": "Stadion Miejski KS Legion Pilzno",
+  "pojemnosc": 700
+ },
+ "Q141468163": {
+  "qid": "Q141468163",
+  "url": "https://www.wikidata.org/wiki/Q141468163",
+  "nazwa": "Stal Łańcut",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1947,
+  "obiekt": "Stadion Miejski MOSiR w Łańcucie"
+ },
+ "Q141468166": {
+  "qid": "Q141468166",
+  "url": "https://www.wikidata.org/wiki/Q141468166",
+  "nazwa": "Pogoń-Sokół II Lubaczów",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski"
+ },
+ "Q141468170": {
+  "qid": "Q141468170",
+  "url": "https://www.wikidata.org/wiki/Q141468170",
+  "nazwa": "Radomyślanka Radomyśl Wielki",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1956,
+  "obiekt": "Stadion Sportowy w Radomyślu Wielkim",
+  "pojemnosc": 600
+ },
+ "Q141468172": {
+  "qid": "Q141468172",
+  "url": "https://www.wikidata.org/wiki/Q141468172",
+  "nazwa": "Strug Tyczyn",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1949,
+  "obiekt": "Stadion Miejski w Tyczynie",
+  "pojemnosc": 500
+ },
+ "Q141468178": {
+  "qid": "Q141468178",
+  "url": "https://www.wikidata.org/wiki/Q141468178",
+  "nazwa": "Górnik Strachocina",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion LKS Górnik Strachocina",
+  "pojemnosc": 300
+ },
+ "Q141468179": {
+  "qid": "Q141468179",
+  "url": "https://www.wikidata.org/wiki/Q141468179",
+  "nazwa": "Wisłok Wiśniowa",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion LKS Wisłok Wiśniowa",
+  "pojemnosc": 220
+ },
+ "Q141468183": {
+  "qid": "Q141468183",
+  "url": "https://www.wikidata.org/wiki/Q141468183",
+  "nazwa": "Stal II Rzeszów",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Rzeszowie",
+  "pojemnosc": 12700
+ },
+ "Q141468191": {
+  "qid": "Q141468191",
+  "url": "https://www.wikidata.org/wiki/Q141468191",
+  "nazwa": "Błękitni Ropczyce",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1963,
+  "obiekt": "Stadion Miejski w Ropczycach",
+  "pojemnosc": 1984
+ },
+ "Q141468199": {
+  "qid": "Q141468199",
+  "url": "https://www.wikidata.org/wiki/Q141468199",
+  "nazwa": "Ekoball Sanok",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion sportowy MOSiR w Sanoku"
+ },
+ "Q141468210": {
+  "qid": "Q141468210",
+  "url": "https://www.wikidata.org/wiki/Q141468210",
+  "nazwa": "KS Wiązownica",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1979,
+  "obiekt": "Stadion Gminny w Wiązownicy",
+  "pojemnosc": 1050
+ },
+ "Q141488287": {
+  "qid": "Q141488287",
+  "url": "https://www.wikidata.org/wiki/Q141488287",
+  "nazwa": "Orlęta Kielce",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion LKS Orlęta Kielce",
+  "pojemnosc": 500
+ },
+ "Q141598011": {
+  "qid": "Q141598011",
+  "url": "https://www.wikidata.org/wiki/Q141598011",
+  "nazwa": "Anioły Garczegorze",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Gminny Kompleks Sportowy Sahara w Garczegorzu"
+ },
+ "Q141598014": {
+  "qid": "Q141598014",
+  "url": "https://www.wikidata.org/wiki/Q141598014",
+  "nazwa": "Sparta Sycewice",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Szkolny w Sycewicach",
+  "pojemnosc": 300
+ },
+ "Q141598012": {
+  "qid": "Q141598012",
+  "url": "https://www.wikidata.org/wiki/Q141598012",
+  "nazwa": "Sokół Bożepole Wielkie",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Sokół Arena"
+ },
+ "Q141598013": {
+  "qid": "Q141598013",
+  "url": "https://www.wikidata.org/wiki/Q141598013",
+  "nazwa": "Dolina Speranda Niepoględzie",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Boisko w Niepoględziu"
+ },
+ "Q141598030": {
+  "qid": "Q141598030",
+  "url": "https://www.wikidata.org/wiki/Q141598030",
+  "nazwa": "Chojniczanka II Chojnice",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski Chojniczanka 1930",
+  "pojemnosc": 3500
+ },
+ "Q141598758": {
+  "qid": "Q141598758",
+  "url": "https://www.wikidata.org/wiki/Q141598758",
+  "nazwa": "Naki Olsztyn",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Boisko przy Szkole Podstawowej nr 18 w Olsztynie",
+  "pojemnosc": 300
+ },
+ "Q141598759": {
+  "qid": "Q141598759",
+  "url": "https://www.wikidata.org/wiki/Q141598759",
+  "nazwa": "Polonia Pasłęk",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Pasłęku",
+  "pojemnosc": 1280
+ },
+ "Q141598756": {
+  "qid": "Q141598756",
+  "url": "https://www.wikidata.org/wiki/Q141598756",
+  "nazwa": "Pisa Barczewo",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Barczewie",
+  "pojemnosc": 100
+ },
+ "Q141598757": {
+  "qid": "Q141598757",
+  "url": "https://www.wikidata.org/wiki/Q141598757",
+  "nazwa": "GKS Wikielec",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion w Wikielcu",
+  "pojemnosc": 600
+ },
+ "Q141599598": {
+  "qid": "Q141599598",
+  "url": "https://www.wikidata.org/wiki/Q141599598",
+  "nazwa": "Spójnia Landek",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Boisko KS Spójnia Landek",
+  "pojemnosc": 200
+ },
+ "Q141599599": {
+  "qid": "Q141599599",
+  "url": "https://www.wikidata.org/wiki/Q141599599",
+  "nazwa": "Drama Zbrosławice",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Boisko w Zbrosławicach",
+  "pojemnosc": 0
+ },
+ "Q141599597": {
+  "qid": "Q141599597",
+  "url": "https://www.wikidata.org/wiki/Q141599597",
+  "nazwa": "Przemsza Siewierz",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Siewierzy",
+  "pojemnosc": 652
+ },
+ "Q141599602": {
+  "qid": "Q141599602",
+  "url": "https://www.wikidata.org/wiki/Q141599602",
+  "nazwa": "Piast II Gliwice",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Centrum Szkoleniowe Robotnicza",
+  "pojemnosc": 500
+ },
+ "Q141599603": {
+  "qid": "Q141599603",
+  "url": "https://www.wikidata.org/wiki/Q141599603",
+  "nazwa": "Unia Turza Śląska",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Turzy Śląskiej",
+  "pojemnosc": 1200
+ },
+ "Q141599600": {
+  "qid": "Q141599600",
+  "url": "https://www.wikidata.org/wiki/Q141599600",
+  "nazwa": "Polonia Łaziska Górne",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski PolArena",
+  "pojemnosc": 858
+ },
+ "Q141599601": {
+  "qid": "Q141599601",
+  "url": "https://www.wikidata.org/wiki/Q141599601",
+  "nazwa": "LKS Bełk",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion w Bełku",
+  "pojemnosc": 574
+ },
+ "Q141599606": {
+  "qid": "Q141599606",
+  "url": "https://www.wikidata.org/wiki/Q141599606",
+  "nazwa": "Podbeskidzie II Bielsko-Biała",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Bielsku-Białej",
+  "pojemnosc": 15076
+ },
+ "Q141599607": {
+  "qid": "Q141599607",
+  "url": "https://www.wikidata.org/wiki/Q141599607",
+  "nazwa": "GKS II Katowice",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion GKS Katowice",
+  "pojemnosc": 6710
+ },
+ "Q141599604": {
+  "qid": "Q141599604",
+  "url": "https://www.wikidata.org/wiki/Q141599604",
+  "nazwa": "Gwarek Tarnowskie Góry",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Gwarek",
+  "pojemnosc": 402
+ },
+ "Q141599605": {
+  "qid": "Q141599605",
+  "url": "https://www.wikidata.org/wiki/Q141599605",
+  "nazwa": "Ruch II Chorzów",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Kompleks boisk piłkarskich Kresy",
+  "pojemnosc": 104
+ },
+ "Q141600127": {
+  "qid": "Q141600127",
+  "url": "https://www.wikidata.org/wiki/Q141600127",
+  "nazwa": "Biali Sądów",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Boisko sportowe Biali Sądów",
+  "pojemnosc": 0
+ },
+ "Q141600130": {
+  "qid": "Q141600130",
+  "url": "https://www.wikidata.org/wiki/Q141600130",
+  "nazwa": "Ina Ińsko",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Ińsku",
+  "pojemnosc": 500
+ },
+ "Q141600131": {
+  "qid": "Q141600131",
+  "url": "https://www.wikidata.org/wiki/Q141600131",
+  "nazwa": "Pogoń II Szczecin",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Szczecinie",
+  "pojemnosc": 21163
+ },
+ "Q141600128": {
+  "qid": "Q141600128",
+  "url": "https://www.wikidata.org/wiki/Q141600128",
+  "nazwa": "Świt II Szczecin",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Obiekt Sportowy Skolwin",
+  "pojemnosc": 620
+ },
+ "Q141600129": {
+  "qid": "Q141600129",
+  "url": "https://www.wikidata.org/wiki/Q141600129",
+  "nazwa": "Astra Ustronie Morskie",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Partnerstwa Gmin im. Jerzego Makowskiego",
+  "pojemnosc": 200
+ },
+ "Q141600134": {
+  "qid": "Q141600134",
+  "url": "https://www.wikidata.org/wiki/Q141600134",
+  "nazwa": "Iskierka Śmierdnica",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion OKS Iskierka",
+  "pojemnosc": 200
+ },
+ "Q141600132": {
+  "qid": "Q141600132",
+  "url": "https://www.wikidata.org/wiki/Q141600132",
+  "nazwa": "Wybrzeże Rewalskie Rewal",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Leśny w Niechorzu",
+  "pojemnosc": 1000
+ },
+ "Q141600133": {
+  "qid": "Q141600133",
+  "url": "https://www.wikidata.org/wiki/Q141600133",
+  "nazwa": "GKS Manowo",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Gminny w Manowie",
+  "pojemnosc": 514
+ },
+ "Q141600266": {
+  "qid": "Q141600266",
+  "url": "https://www.wikidata.org/wiki/Q141600266",
+  "nazwa": "Polonia Golina",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Golinie"
+ },
+ "Q141600267": {
+  "qid": "Q141600267",
+  "url": "https://www.wikidata.org/wiki/Q141600267",
+  "nazwa": "Piast Kobylnica",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion w Gruszczynie"
+ },
+ "Q141600265": {
+  "qid": "Q141600265",
+  "url": "https://www.wikidata.org/wiki/Q141600265",
+  "nazwa": "Meblorz Swarzędz",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion w Gruszczynie"
+ },
+ "Q141600270": {
+  "qid": "Q141600270",
+  "url": "https://www.wikidata.org/wiki/Q141600270",
+  "nazwa": "Avia Kamionki",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Boisko w Kamionkach"
+ },
+ "Q141600268": {
+  "qid": "Q141600268",
+  "url": "https://www.wikidata.org/wiki/Q141600268",
+  "nazwa": "LKS Gołuchów",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion LKS Gołuchów",
+  "pojemnosc": 300
+ },
+ "Q141600269": {
+  "qid": "Q141600269",
+  "url": "https://www.wikidata.org/wiki/Q141600269",
+  "nazwa": "Kłos Budzyń",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Sportowy w Budzyniu",
+  "pojemnosc": 1100
+ },
+ "Q7977030": {
+  "qid": "Q7977030",
+  "url": "https://www.wikidata.org/wiki/Q7977030",
+  "nazwa": "Wda Świecie",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1957,
+  "obiekt": "Stadion Miejski w Świeciu",
+  "artykul": "Wda Świecie"
+ },
+ "Q7999179": {
+  "qid": "Q7999179",
+  "url": "https://www.wikidata.org/wiki/Q7999179",
+  "nazwa": "Wierna Małogoszcz",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1978,
+  "obiekt": "Stadion w Małogoszczy",
+  "pojemnosc": 400,
+  "artykul": "Wierna Małogoszcz"
+ },
+ "Q7999356": {
+  "qid": "Q7999356",
+  "url": "https://www.wikidata.org/wiki/Q7999356",
+  "nazwa": "Wierzyca Pelplin",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1955,
+  "obiekt": "Stadion Miejski w Pelplinie",
+  "pojemnosc": 1400,
+  "artykul": "Wierzyca Pelplin"
+ },
+ "Q8068041": {
+  "qid": "Q8068041",
+  "url": "https://www.wikidata.org/wiki/Q8068041",
+  "nazwa": "Zdrój Ciechocinek",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Zdrój Ciechocinek"
+ },
+ "Q9127807": {
+  "qid": "Q9127807",
+  "url": "https://www.wikidata.org/wiki/Q9127807",
+  "nazwa": "06 Kleofas Katowice",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1906,
+  "artykul": "06 Kleofas Katowice"
+ },
+ "Q9140951": {
+  "qid": "Q9140951",
+  "url": "https://www.wikidata.org/wiki/Q9140951",
+  "nazwa": "Admira Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Admira Poznań"
+ },
+ "Q9142620": {
+  "qid": "Q9142620",
+  "url": "https://www.wikidata.org/wiki/Q9142620",
+  "nazwa": "Agrokompleks Kętrzyn",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Agrokompleks Kętrzyn"
+ },
+ "Q9158698": {
+  "qid": "Q9158698",
+  "url": "https://www.wikidata.org/wiki/Q9158698",
+  "nazwa": "BBTS Włókniarz Bielsko-Biała",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1907,
+  "artykul": "BBTS Włókniarz Bielsko-Biała (piłka nożna)"
+ },
+ "Q9161358": {
+  "qid": "Q9161358",
+  "url": "https://www.wikidata.org/wiki/Q9161358",
+  "nazwa": "Astra Krotoszyn",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1929,
+  "obiekt": "Stadion Miejski w Krotoszynie",
+  "pojemnosc": 4000,
+  "artykul": "Astra Krotoszyn"
+ },
+ "Q9162941": {
+  "qid": "Q9162941",
+  "url": "https://www.wikidata.org/wiki/Q9162941",
+  "nazwa": "Avia Świdnik",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1952,
+  "obiekt": "Stadion Miejski w Świdniku",
+  "pojemnosc": 2800,
+  "artykul": "Avia Świdnik (piłka nożna)"
+ },
+ "Q9167888": {
+  "qid": "Q9167888",
+  "url": "https://www.wikidata.org/wiki/Q9167888",
+  "nazwa": "Bałtyk Koszalin",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion ZOS Bałtyk Koszalin",
+  "artykul": "Bałtyk Koszalin"
+ },
+ "Q9169554": {
+  "qid": "Q9169554",
+  "url": "https://www.wikidata.org/wiki/Q9169554",
+  "nazwa": "Beskid Andrychów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1919,
+  "obiekt": "Stadion Miejski w Andrychowie",
+  "pojemnosc": 914,
+  "artykul": "Beskid Andrychów"
+ },
+ "Q9171203": {
+  "qid": "Q9171203",
+  "url": "https://www.wikidata.org/wiki/Q9171203",
+  "nazwa": "Bielawianka Bielawa",
+  "kolory": [],
+  "miejsca": [
+   "Bielawa"
+  ],
+  "rok": 1946,
+  "obiekt": "Stadion KS Bielawianka",
+  "pojemnosc": 980,
+  "artykul": "Bielawianka Bielawa"
+ },
+ "Q9179134": {
+  "qid": "Q9179134",
+  "url": "https://www.wikidata.org/wiki/Q9179134",
+  "nazwa": "Brda Bydgoszcz",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1924,
+  "artykul": "Brda Bydgoszcz"
+ },
+ "Q9181360": {
+  "qid": "Q9181360",
+  "url": "https://www.wikidata.org/wiki/Q9181360",
+  "nazwa": "Budowlani Lublin (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Budowlani Lublin (piłka nożna)"
+ },
+ "Q9181368": {
+  "qid": "Q9181368",
+  "url": "https://www.wikidata.org/wiki/Q9181368",
+  "nazwa": "Budowlani Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1940,
+  "artykul": "Budowlani Poznań"
+ },
+ "Q9182810": {
+  "qid": "Q9182810",
+  "url": "https://www.wikidata.org/wiki/Q9182810",
+  "nazwa": "Bytovia Bytów",
+  "kolory": [],
+  "miejsca": [
+   "Bytów"
+  ],
+  "rok": 1946,
+  "artykul": "Bytovia Bytów"
+ },
+ "Q9183673": {
+  "qid": "Q9183673",
+  "url": "https://www.wikidata.org/wiki/Q9183673",
+  "nazwa": "Błękitni Kielce (piłka nożna)",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Błękitni Kielce (piłka nożna)"
+ },
+ "Q9183681": {
+  "qid": "Q9183681",
+  "url": "https://www.wikidata.org/wiki/Q9183681",
+  "nazwa": "Błękitni Stargard",
+  "kolory": [],
+  "miejsca": [
+   "Stargard"
+  ],
+  "rok": 1945,
+  "obiekt": "Stadion Miejski w Stargardzie Szczecińskim",
+  "pojemnosc": 6000,
+  "artykul": "Błękitni Stargard"
+ },
+ "Q9185692": {
+  "qid": "Q9185692",
+  "url": "https://www.wikidata.org/wiki/Q9185692",
+  "nazwa": "Dunajec Nowy Sącz",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "artykul": "Dunajec Nowy Sącz"
+ },
+ "Q9185887": {
+  "qid": "Q9185887",
+  "url": "https://www.wikidata.org/wiki/Q9185887",
+  "nazwa": "Łada Biłgoraj",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1945,
+  "obiekt": "Stadion Miejski w Biłgoraju",
+  "artykul": "Łada Biłgoraj"
+ },
+ "Q9187104": {
+  "qid": "Q9187104",
+  "url": "https://www.wikidata.org/wiki/Q9187104",
+  "nazwa": "Mazur Ełk",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1946,
+  "obiekt": "Stadion Miejski w Ełku",
+  "pojemnosc": 2720,
+  "artykul": "Mazur Ełk"
+ },
+ "Q65170141": {
+  "qid": "Q65170141",
+  "url": "https://www.wikidata.org/wiki/Q65170141",
+  "nazwa": "GWKS Rzeszów",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "GWKS Rzeszów"
+ },
+ "Q86659642": {
+  "qid": "Q86659642",
+  "url": "https://www.wikidata.org/wiki/Q86659642",
+  "nazwa": "Górnik Złotoryja",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Złotoryi",
+  "pojemnosc": 1000,
+  "artykul": "Górnik Złotoryja"
+ },
+ "Q86661048": {
+  "qid": "Q86661048",
+  "url": "https://www.wikidata.org/wiki/Q86661048",
+  "nazwa": "Jagiellonka Nieszawa",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Jagiellonka Nieszawa"
+ },
+ "Q86661435": {
+  "qid": "Q86661435",
+  "url": "https://www.wikidata.org/wiki/Q86661435",
+  "nazwa": "Carina Gubin",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Gubinie",
+  "pojemnosc": 2000,
+  "artykul": "Carina Gubin"
+ },
+ "Q86672971": {
+  "qid": "Q86672971",
+  "url": "https://www.wikidata.org/wiki/Q86672971",
+  "nazwa": "LZS Victoria Chróścice",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "LZS Victoria Chróścice"
+ },
+ "Q86677609": {
+  "qid": "Q86677609",
+  "url": "https://www.wikidata.org/wiki/Q86677609",
+  "nazwa": "Wieczysta Kraków",
+  "kolory": [],
+  "miejsca": [
+   "Kraków"
+  ],
+  "rok": 1942,
+  "obiekt": "Stadion Miejski w Krakowie",
+  "pojemnosc": 33130,
+  "artykul": "Wieczysta Kraków"
+ },
+ "Q86678745": {
+  "qid": "Q86678745",
+  "url": "https://www.wikidata.org/wiki/Q86678745",
+  "nazwa": "Zwierzyniecki Kraków",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Zwierzyniecki Kraków"
+ },
+ "Q86681459": {
+  "qid": "Q86681459",
+  "url": "https://www.wikidata.org/wiki/Q86681459",
+  "nazwa": "Metal Tarnów",
+  "kolory": [],
+  "miejsca": [],
+  "rok": 1922,
+  "artykul": "Metal Tarnów"
+ },
+ "Q91179768": {
+  "qid": "Q91179768",
+  "url": "https://www.wikidata.org/wiki/Q91179768",
+  "nazwa": "Pomorzanin Toruń (hokej na lodzie)",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Pomorzanin Toruń (hokej na lodzie)"
+ },
+ "Q97162336": {
+  "qid": "Q97162336",
+  "url": "https://www.wikidata.org/wiki/Q97162336",
+  "nazwa": "Odra Krosno Odrzańskie",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Odra Krosno Odrzańskie"
+ },
+ "Q97170812": {
+  "qid": "Q97170812",
+  "url": "https://www.wikidata.org/wiki/Q97170812",
+  "nazwa": "AKS Zły",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "AKS Zły"
+ },
+ "Q97171974": {
+  "qid": "Q97171974",
+  "url": "https://www.wikidata.org/wiki/Q97171974",
+  "nazwa": "Rolnik Biedrzychowice",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Rolnik Biedrzychowice"
+ },
+ "Q97172726": {
+  "qid": "Q97172726",
+  "url": "https://www.wikidata.org/wiki/Q97172726",
+  "nazwa": "GKS Głuchołazy",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "GKS Głuchołazy"
+ },
+ "Q97373028": {
+  "qid": "Q97373028",
+  "url": "https://www.wikidata.org/wiki/Q97373028",
+  "nazwa": "LKS Perła Złotokłos",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "LKS Perła Złotokłos"
+ },
+ "Q97374926": {
+  "qid": "Q97374926",
+  "url": "https://www.wikidata.org/wiki/Q97374926",
+  "nazwa": "Kuloodporni Bielsko-Biała",
+  "kolory": [],
+  "miejsca": [
+   "Bielsko-Biała"
+  ],
+  "rok": 2015,
+  "obiekt": "Stadion na Górce",
+  "artykul": "Podbeskidzie Kuloodporni Bielsko-Biała"
+ },
+ "Q97376013": {
+  "qid": "Q97376013",
+  "url": "https://www.wikidata.org/wiki/Q97376013",
+  "nazwa": "Lech II Poznań",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Amiki Wronki",
+  "pojemnosc": 5296,
+  "artykul": "Lech II Poznań"
+ },
+ "Q97556349": {
+  "qid": "Q97556349",
+  "url": "https://www.wikidata.org/wiki/Q97556349",
+  "nazwa": "Fortuna Wieleń",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "Fortuna Wieleń"
+ },
+ "Q97969541": {
+  "qid": "Q97969541",
+  "url": "https://www.wikidata.org/wiki/Q97969541",
+  "nazwa": "TAF Toruń",
+  "kolory": [],
+  "miejsca": [],
+  "artykul": "TAF Toruń"
+ },
+ "Q136102635": {
+  "qid": "Q136102635",
+  "url": "https://www.wikidata.org/wiki/Q136102635",
+  "nazwa": "Orzeł Wałcz",
+  "kolory": [],
+  "miejsca": [],
+  "obiekt": "Stadion Miejski w Wałczu",
+  "pojemnosc": 3500,
+  "artykul": "Orzeł Wałcz"
+ },
+ "Q138659038": {
+  "qid": "Q138659038",
+  "url": "https://www.wikidata.org/wiki/Q138659038",
+  "nazwa": "Świdniczanka Świdnik",
+  "kolory": [],
+  "miejsca": [
+   "Świdnik"
+  ],
+  "obiekt": "Stadion KS Świdniczanka",
+  "pojemnosc": 500,
+  "artykul": "Świdniczanka Świdnik"
+ }
+}

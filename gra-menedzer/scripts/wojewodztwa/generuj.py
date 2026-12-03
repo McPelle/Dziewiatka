@@ -798,6 +798,9 @@ def etap_model(woj, kf, odswiez=False):
     log(f"model: {len(klucz_l)} grup, {len(sc_out)} ścieżek, {len(kluby)} klubów, kolizje nazw: {sum(1 for k in kluby.values() if k['kolizja'])}")
     for k, (r, z) in rodzic.items():
         log(f"   {klucz_l[k]['nazwa']} → {klucz_l[r]['nazwa']}  [{z}]")
+    # uzupełnienia (90minut + Wikidata + kontrola) nakładane po każdym przebudowaniu modelu — inaczej giną
+    import uzupelnienia
+    uzupelnienia.zastosuj(woj)
 
 
 # ——————————————————————————————————————— 8. TS (wpięcie w grę) ———————————————————————————————————————
