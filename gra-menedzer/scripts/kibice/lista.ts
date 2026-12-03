@@ -8,8 +8,9 @@ import { dirname, join } from "path";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { wojSciezki } from "../../src/engine/regiony";
 import { GRUPY_KIBICOW } from "../../src/data/grupyKibicow";
-import { RELACJE_KIBICOW } from "../../src/data/relacjeKibicow";
-import { DERBY, PRZYJAZNIE } from "../../src/data/derby";
+import { RELACJE_KIBICOW, RELACJE_KIBICOW_BAZA } from "../../src/data/relacjeKibicow";
+import { ZGODY_KOSY_BAZA } from "../../src/data/grupyKibicow";
+import { DERBY, PRZYJAZNIE, PRZYJAZNIE_BAZA } from "../../src/data/derby";
 
 const WYJ = process.argv[2] ?? join(__dirname, "dane/kluby.json");
 const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/; // jak ui/Herb.tsx i audyt
@@ -37,7 +38,7 @@ for (const p of PRZYJAZNIE) { zRel.add(p.a); zRel.add(p.b); }
 const zDerby = new Set<string>(); for (const d of DERBY) { zDerby.add(d.a); zDerby.add(d.b); }
 const ma = (n: string) => zRel.has(n) || (!!kluby[n]?.pierwsza && zRel.has(kluby[n].pierwsza!));
 
-const SZ = ["Ekstraklasa", "I liga", "II liga", "III liga", "IV liga", "V liga/okręgowa", "kl. okręgowa/A", "kl. A/B", "kl. B/C"];
+const SZ = ["Ekstraklasa", "I liga", "II liga", "III liga", "IV liga", "poz.6 (V/okręg.)", "poz.7 (okręg./A)", "poz.8 (A/B)", "poz.9 (B/C)"];
 const stan: Record<string, { kluby: number; zRelacjami: number; zDerby: number; szczeble: Record<string, [number, number]> }> = {};
 for (const [n, k] of Object.entries(kluby)) {
   const w = k.poziom <= 4 ? "centralne (Ekstraklasa–III liga)" : k.woj || "?";
@@ -46,7 +47,9 @@ for (const [n, k] of Object.entries(kluby)) {
   const sz = (s.szczeble[SZ[k.poziom - 1] ?? "?"] ??= [0, 0]); sz[0]++; if (ma(n)) sz[1]++;
 }
 mkdirSync(dirname(WYJ), { recursive: true });
-writeFileSync(WYJ, JSON.stringify({ kluby, stan }, null, 1));
+// stan danych przed relacjami z sieci (wejście scal.py — żeby oznaczenie „była” nie znikało przy kolejnym przebiegu)
+const baza = { relacje: RELACJE_KIBICOW_BAZA.map((r) => ({ a: r.a, b: r.b, typ: r.typ, nazwa: r.nazwa })), grupy: ZGODY_KOSY_BAZA, przyjaznie: PRZYJAZNIE_BAZA.map((p) => ({ a: p.a, b: p.b, nazwa: p.nazwa })), derby: DERBY.map((d) => ({ a: d.a, b: d.b })) };
+writeFileSync(WYJ, JSON.stringify({ kluby, stan, baza }, null, 1));
 const proc = (a: number, b: number) => (b ? Math.round((100 * a) / b) : 0);
 console.log(`klubów w grze: ${Object.keys(kluby).length}`);
 for (const [w, s] of Object.entries(stan).sort((a, b) => a[0].localeCompare(b[0], "pl")))

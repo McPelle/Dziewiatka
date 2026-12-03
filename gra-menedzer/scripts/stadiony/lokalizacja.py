@@ -8,7 +8,7 @@
 #      (nie boisko sąsiedniej wsi); przy kilku — z trybunami/stadionem, potem największe i najbliższe centrum,
 #   4. bez narysowanego boiska, gdy miejscowość jest pewna — wolne miejsce przy centrum (otoczenie z OSM, obiekt z profilu).
 # Zwraca słownik jak w dane/obiekty.json: lat, lon, zapytanie, typ, pewnosc (+ 'osm' boiska do analizy) albo None.
-import math, re, unicodedata
+import math, re, time, unicodedata
 import siec
 
 OGOLNE = set('''ks lks gks mks uks luks klks sks kks tks zks lzs ap akademia pilkarska pilkarski sportowa sportowy sportowe klub
@@ -74,15 +74,20 @@ MIEJSCA = ('city', 'town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourh
 
 def kandydaci(lat, lon, r):
     """Boiska piłkarskie w promieniu r m wraz z nazwami obejmujących obiektów, trybunami i miejscowościami w okolicy."""
+    s_, w_, n_, e_ = siec.bbox(lat, lon, r); b = f'{s_:.5f},{w_:.5f},{n_:.5f},{e_:.5f}'
+    s2, w2, n2, e2 = siec.bbox(lat, lon, r + 2500); b2 = f'{s2:.5f},{w2:.5f},{n2:.5f},{e2:.5f}'
     zap = f'''[out:json][timeout:80];(
-way["leisure"="pitch"](around:{r},{lat:.6f},{lon:.6f});
-way["leisure"~"^(stadium|sports_centre)$"](around:{r},{lat:.6f},{lon:.6f});
-relation["leisure"~"^(stadium|sports_centre|pitch)$"](around:{r},{lat:.6f},{lon:.6f});
-way["building"~"^(grandstand|stadium)$"](around:{r},{lat:.6f},{lon:.6f});
-way["leisure"="bleachers"](around:{r},{lat:.6f},{lon:.6f});
-node["place"~"^({'|'.join(MIEJSCA)})$"](around:{r + 2500},{lat:.6f},{lon:.6f});
+way["leisure"~"^(pitch|stadium|sports_centre)$"]({b});
+relation["leisure"~"^(stadium|sports_centre|pitch)$"]({b});
+way["building"~"^(grandstand|stadium)$"]({b});
+way["leisure"="bleachers"]({b});
+node["place"~"^({'|'.join(MIEJSCA)})$"]({b2});
 );out tags geom;'''
-    js = siec.overpass_json(zap)
+    js = None
+    for proba in range(4):  # lustra Overpass bywają chwilowo przeciążone
+        js = siec.overpass_json(zap)
+        if js is not None: break
+        time.sleep(10 * (proba + 1))
     if js is None: return None
     boiska, obiekty, trybuny, miejsca = [], [], [], []
     for e in js.get('elements', []):

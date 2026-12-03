@@ -7230,4 +7230,6 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  }
 };
 uzupelnij(GRUPY_KIBICOW, GRUPY_KIBICOW_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+/** Listy zgód/kos przed relacjami z sieci — wejście dla scripts/kibice (lista.ts → scal.py). */
+export const ZGODY_KOSY_BAZA = Object.entries(GRUPY_KIBICOW).map(([k, g]) => [k, [...(g.zgody ?? [])], [...(g.kosy ?? [])]] as const);
 stosujGrupy(GRUPY_KIBICOW); // listy zgód/kos wg relacji z całego kraju (scripts/kibice): byłe usunięte, aktualne dopisane

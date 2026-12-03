@@ -697,4 +697,6 @@ export const AFILIACJE: Record<string, string> = {
   "Gwardia Koszalin": "Arka Gdynia",
 };
 dolozPary(DERBY, DERBY_GEN); uzupelnij(AFILIACJE, AFILIACJE_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+/** Przyjaźnie przed relacjami z sieci — wejście dla scripts/kibice. */
+export const PRZYJAZNIE_BAZA: readonly ParaDerbowa[] = PRZYJAZNIE.slice();
 dolozPary(DERBY, DERBY_SIECI); stosujPrzyjaznie(PRZYJAZNIE); // derby i aktualność przyjaźni wg relacji z całego kraju (scripts/kibice)

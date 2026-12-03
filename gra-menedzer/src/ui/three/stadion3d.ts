@@ -23,7 +23,7 @@ import { rysujReklame, teksturaReklamy, zaladujReklamy } from "./zasoby/reklamy"
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
 import { dnaTla, profilWygladu } from "../../engine/dna";
-import { budowaOsoby } from "../../engine/budowa";
+import { osobaTla } from "../../engine/budowaGra";
 
 export { DL, SZ };
 
@@ -489,7 +489,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
         v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 1.5; q.setFromAxisAngle(OS_Y, yaw[k]);
-        { const bd = budowaOsoby({ dna, id: `kibic:${i}` }, "kibic"), wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowa.ts): prawdziwy wzrost i tusza kibica
+        { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
         im.setColorAt(k, col.set(kolory[(dna >>> 3) % kolory.length]));
         kafel[k] = ((dna >>> 11) % KIBICE_N) + (((dna >>> 20) & 1) ? 1000 : 0); // +1000 = odbicie lustrzane

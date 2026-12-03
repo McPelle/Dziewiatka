@@ -143,7 +143,7 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | podkarpackie
    herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%     0%  |   98%
    rok założenia             60%    83%    79%    91%    60%    81%    62%    76%    90%    65%     0%  |   32%
-   pojemność                 99%    75%    99%    76%    59%    97%    68%    95%    99%    77%     0%  |   31%
+   pojemność                 99%    77%    99%    76%    59%    97%    69%    96%    99%    84%     0%  |   31%
    barwy                     61%    86%    65%    98%    59%    71%    74%    73%    91%    58%     0%  |   94%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    3%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    2%

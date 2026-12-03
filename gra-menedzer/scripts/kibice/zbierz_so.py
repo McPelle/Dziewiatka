@@ -53,6 +53,9 @@ def karta(url):
             p = _pozycje(x.group(1).replace("<br>", ""))
             if p:
                 out[pole] = p
+    g = re.search(r"Grupy:\s*<span[^>]*>(.*?)</span>", blok, re.S)
+    if g:  # nazwy grup NIE trafiają do gry z tego skryptu (flagi/grupy prowadzi osobny etap) — tylko zapis do przekazania
+        out["grupy"] = [html.unescape(x).strip() for x in re.split(r",\s*(?![^()]*\))", re.sub(r"<[^>]+>", "", g.group(1))) if x.strip()]
     r = re.search(r"Rok założenia:\s*<span[^>]*>(\d{4})", blok)
     if r:
         out["rok"] = int(r.group(1))

@@ -95,10 +95,11 @@ def overpass_json(zap):
             if _martwe.get(url, 0) >= 2: continue
             raw, kod = get(url, delay=0.5, data={'data': zap}, timeout=90, proby=1)
             if not raw and kod == 0: _martwe[url] = _martwe.get(url, 0) + 1
+            if not raw: log('overpass', urllib.parse.urlparse(url).netloc, 'kod', kod)
             if raw:
                 try: js = json.loads(raw)
                 except ValueError: continue
-                if js.get('remark', '').startswith('runtime error'): continue
+                if js.get('remark', '').startswith('runtime error'): log('overpass', js['remark'][:80]); continue
                 _ovp_ok[0] = (_ovp_ok[0] + i) % len(OVERPASS); return js
     return None
 def overpass(lat, lon, r, zap=ZAPYTANIE):

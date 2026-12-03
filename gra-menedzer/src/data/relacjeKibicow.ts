@@ -4032,4 +4032,6 @@ export const RELACJE_KIBICOW: RelacjaKibicow[] = [
 
 ];
 dolozPary(RELACJE_KIBICOW, RELACJE_KIBICOW_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+/** Stan przed relacjami z sieci — wejście dla scripts/kibice (lista.ts → scal.py). */
+export const RELACJE_KIBICOW_BAZA: readonly RelacjaKibicow[] = RELACJE_KIBICOW.slice();
 stosujRelacje(RELACJE_KIBICOW); // Relacje z całego kraju (scripts/kibice, stan 2026): byłe usunięte, nowe dopisane, rezerwy dziedziczą

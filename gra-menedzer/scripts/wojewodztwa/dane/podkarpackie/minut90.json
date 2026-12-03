@@ -6425,5 +6425,117 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=9493&id_sezon=109",
    "oswietlenie": "brak"
   }
+ },
+ "6149": {
+  "id": "14181",
+  "nazwa90": "KS Sarzyna",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14181&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6033": {
+  "id": "8491",
+  "nazwa90": "Orzeł Biedaczów",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8491&id_sezon=109",
+   "pojemnosc": 400,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6032": {
+  "id": "19998",
+  "nazwa90": "KS Łukowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19998&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6030": {
+  "id": "11017",
+  "nazwa90": "Kłyż Tarnogóra",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11017&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 600,
+   "oswietlenie": "brak"
+  }
+ },
+ "6029": {
+  "id": "9499",
+  "nazwa90": "Jutrzenka Dębno",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9499&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6027": {
+  "id": "9495",
+  "nazwa90": "San Wierzawice",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9495&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 400,
+   "wymiary": "109 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1135": {
+  "id": "6721",
+  "nazwa90": "Azalia Brzóza Królewska",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6721&id_sezon=109",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 500,
+   "wymiary": "98 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1132": {
+  "id": "12311",
+  "nazwa90": "Advit Łętownia",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12311&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "1131": {
+  "id": "9497",
+  "nazwa90": "Złotsan Kuryłówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9497&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1128": {
+  "id": "10071",
+  "nazwa90": "PUKS Francesco Jelna",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10071&id_sezon=109",
+   "oswietlenie": "brak"
+  }
  }
 }

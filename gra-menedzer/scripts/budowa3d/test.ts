@@ -3,7 +3,8 @@
 //   npx tsx scripts/budowa3d/test.ts
 import { budowaOsoby, typSylwetki, type RolaBudowy } from "../../src/engine/budowa";
 import { parametrySylwetki } from "../../src/ui/three/sylwetka3d";
-import { dnaOsoby, dnaTla, profilWygladu } from "../../src/engine/dna";
+import { dnaOsoby, profilWygladu } from "../../src/engine/dna";
+import { osobaTla } from "../../src/engine/budowaGra";
 
 const pl = (x: number, n = 2) => x.toFixed(n).replace(".", ",");
 const wiersz = (opis: string, b: ReturnType<typeof budowaOsoby>, skocz?: number) => {
@@ -30,7 +31,7 @@ for (const poziom of [1, 8]) {
 console.log("\n── Trybuna: skala instancji kibiców (stadion3d) ──");
 const t0 = performance.now(); let n = 0, sumW = 0, minW = 9, maxW = 0, minS = 9, maxS = 0;
 for (let i = 0; i < 30000; i++) {
-  const dna = dnaTla("kibic", "Test:A:0", i), pw = profilWygladu(dna, "kibic"), bd = budowaOsoby({ dna, id: `kibic:${i}` }, "kibic");
+  const ot = osobaTla("kibic", "Test:A:0", i), dna = ot.dna, pw = profilWygladu(dna, "kibic"), bd = ot.budowa;
   const wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5);
   n++; sumW += wz; minW = Math.min(minW, wz); maxW = Math.max(maxW, wz); minS = Math.min(minS, sz); maxS = Math.max(maxS, sz);
 }
