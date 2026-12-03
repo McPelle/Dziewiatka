@@ -32915,14 +32915,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Génération Foot": {
-"barwy": [],
+"barwy": [
+"#930a00"
+],
 "enwiki": "Génération_Foot",
 "kraj": "Senegal",
 "logo": "",
 "q": "Q23005911",
 "rok": 2000,
 "typ": "Q476028",
-"wariant": "Génération Foot"
+"wariant": "Génération Foot",
+"zrodloBarw": "enwiki"
 },
 "Génération Foot Dakar": {
 "q": ""
@@ -32941,14 +32944,18 @@
 "wariant": "Górnik Jaworzno"
 },
 "Górnik Libiąż": {
-"barwy": [],
+"barwy": [
+"#007f44",
+"#000000"
+],
 "enwiki": "Górnik_Libiąż",
 "kraj": "Polska",
 "logo": "",
 "q": "Q16561955",
 "rok": 1945,
 "typ": "Q476028",
-"wariant": "Górnik Libiąż"
+"wariant": "Górnik Libiąż",
+"zrodloBarw": "enwiki"
 },
 "Górnik Wesoła (Mysłowice)": {
 "barwy": [],
@@ -33075,6 +33082,7 @@
 },
 "HFK Třebíč": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "HFK_Třebíč",
 "kraj": "Czechy",
 "logo": "",
@@ -33227,14 +33235,18 @@
 "zrodloBarw": "dbpedia"
 },
 "HNK Hajduk Split Reserves and Academy": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#0000dd"
+],
 "enwiki": "HNK_Hajduk_Split_Reserves_and_Academy",
 "kraj": "Chorwacja",
 "logo": "",
 "q": "Q5635305",
 "rok": 2014,
 "typ": "Q476028",
-"wariant": "HNK Hajduk Split Reserves and Academy"
+"wariant": "HNK Hajduk Split Reserves and Academy",
+"zrodloBarw": "enwiki"
 },
 "HNK Hajduk Split Reserves and Academy#Reserves (Hajduk II)": {
 "q": ""
@@ -33385,6 +33397,7 @@
 },
 "Hajer FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Hajer_FC",
 "kraj": "Arabia Saudyjska",
 "logo": "Hajer Club wordmark.png",
@@ -33448,6 +33461,7 @@
 },
 "Hallingdal FK": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Hallingdal_FK",
 "kraj": "Norwegia",
 "logo": "",
@@ -33542,6 +33556,7 @@
 },
 "Hamilton Academical F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Hamilton_Academical_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
@@ -33552,6 +33567,7 @@
 },
 "Hamilton City SC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Hamilton_City_SC",
 "kraj": "Kanada",
 "logo": "",
@@ -33584,6 +33600,7 @@
 },
 "Handknattleiksfélag Kópavogs": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Handknattleiksfélag_Kópavogs",
 "kraj": "Islandia",
 "logo": "Logo HK Kopavogur.svg",
@@ -33620,14 +33637,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Hanoi FC": {
-"barwy": [],
+"barwy": [
+"#003895"
+],
 "enwiki": "Hà_Nội_FC_(1956)",
 "kraj": "Wietnam",
 "logo": "",
 "q": "Q560102",
 "rok": 1956,
 "typ": "Q476028",
-"wariant": "Hanoi FC"
+"wariant": "Hanoi FC",
+"zrodloBarw": "enwiki"
 },
 "Hanover Harps FC": {
 "q": ""
@@ -33953,14 +33973,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Hapoel Ra'anana A.F.C.": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Hapoel_Ra'anana_A.F.C._(women)",
 "kraj": "Izrael",
 "logo": "",
 "q": "Q28439809",
 "rok": 2016,
 "typ": "Q476028",
-"wariant": "Hapoel Ra'anana A.F.C."
+"wariant": "Hapoel Ra'anana A.F.C.",
+"zrodloBarw": "enwiki"
 },
 "Hapoel Ramat Gan": {
 "barwy": [
@@ -34033,14 +34056,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Hapoel Umm al-Fahm F.C.": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#000000"
+],
 "enwiki": "Ihud_Umm_al-Fahm_F.C.",
 "kraj": "Izrael",
 "logo": "",
 "q": "Q2898882",
 "rok": 1963,
 "typ": "Q476028",
-"wariant": "Hapoel Umm al-Fahm F.C."
+"wariant": "Hapoel Umm al-Fahm F.C.",
+"zrodloBarw": "enwiki"
 },
 "Happy Hearts": {
 "q": ""
@@ -34114,6 +34141,7 @@
 },
 "Hatayspor": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Hatayspor",
 "kraj": "Turcja",
 "logo": "",
@@ -34123,14 +34151,17 @@
 "wariant": "Hatayspor"
 },
 "Hatta Club": {
-"barwy": [],
+"barwy": [
+"#75aadb"
+],
 "enwiki": "Hatta_Club",
 "kraj": "Zjednoczone Emiraty Arabskie",
 "logo": "",
 "q": "Q2756902",
 "rok": 1981,
 "typ": "Q476028",
-"wariant": "Hatta Club"
+"wariant": "Hatta Club",
+"zrodloBarw": "enwiki"
 },
 "Hattrick Głuchołazy": {
 "q": ""
@@ -34140,6 +34171,7 @@
 },
 "Haukar": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Haukar",
 "kraj": "Islandia",
 "logo": "",
@@ -34150,6 +34182,7 @@
 },
 "Haukar Hafnarfjörður": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Haukar",
 "kraj": "Islandia",
 "logo": "",
@@ -34160,6 +34193,7 @@
 },
 "Hauts Lyonnais": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Hauts_Lyonnais",
 "kraj": "Francja",
 "logo": "",
@@ -34210,6 +34244,7 @@
 },
 "Hazowyk-ChHW Charków": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Hazovyk-KhGV_Kharkiv",
 "kraj": "Ukraina",
 "logo": "",
@@ -34220,6 +34255,7 @@
 },
 "Hałyczyna Lwów": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Halychyna_Lviv",
 "kraj": "Ukraina",
 "logo": "",
@@ -34379,14 +34415,18 @@
 "wariant": "Helsingin Jalkapalloklubi"
 },
 "Hendon F.C.": {
-"barwy": [],
+"barwy": [
+"#00b259",
+"#ffffff"
+],
 "enwiki": "Hendon_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q4497224",
 "rok": 1908,
 "typ": "Q476028",
-"wariant": "Hendon F.C."
+"wariant": "Hendon F.C.",
+"zrodloBarw": "enwiki"
 },
 "Heracles": {
 "q": ""
@@ -34406,6 +34446,7 @@
 },
 "Hereford F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Hereford_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "Forever United, Edgar Street, Hereford - geograph.org.uk - 5596516.jpg",
@@ -34525,14 +34566,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Hinckley United F.C.": {
-"barwy": [],
+"barwy": [
+"#0000c0"
+],
 "enwiki": "Hinckley_United_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q2579105",
 "rok": 1997,
 "typ": "Q476028",
-"wariant": "Hinckley United F.C."
+"wariant": "Hinckley United F.C.",
+"zrodloBarw": "enwiki"
 },
 "Hirnyk-Sport Horiszni Pławni": {
 "barwy": [
@@ -34562,14 +34606,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Ho Chi Minh City FC": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "Cong_An_Ho_Chi_Minh_City_FC",
 "kraj": "Wietnam",
 "logo": "",
 "q": "Q949702",
 "rok": 2013,
 "typ": "Q476028",
-"wariant": "Ho Chi Minh City FC"
+"wariant": "Ho Chi Minh City FC",
+"zrodloBarw": "enwiki"
 },
 "Hobro IK": {
 "barwy": [
@@ -34586,24 +34633,32 @@
 "zrodloBarw": "dbpedia"
 },
 "Hogaborgs BK": {
-"barwy": [],
+"barwy": [
+"#008b45",
+"#000000"
+],
 "enwiki": "Högaborgs_BK",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q3106294",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "Hogaborgs BK"
+"wariant": "Hogaborgs BK",
+"zrodloBarw": "enwiki"
 },
 "Hokkaido Consadole Sapporo": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Hokkaido_Consadole_Sapporo",
 "kraj": "Japonia",
 "logo": "",
 "q": "Q586787",
 "rok": 1935,
 "typ": "Q476028",
-"wariant": "Hokkaido Consadole Sapporo"
+"wariant": "Hokkaido Consadole Sapporo",
+"zrodloBarw": "enwiki"
 },
 "Holbæk B&I": {
 "barwy": [
@@ -34732,14 +34787,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Hovshaga AIF": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "Hovshaga_AIF",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q5917292",
 "rok": 1986,
 "typ": "Q847017",
-"wariant": "Hovshaga AIF"
+"wariant": "Hovshaga AIF",
+"zrodloBarw": "enwiki"
 },
 "Howerła Użhorod": {
 "q": ""
@@ -34771,44 +34829,60 @@
 "wariant": "Huddersfield Town"
 },
 "Huddersfield Town A.F.C.": {
-"barwy": [],
+"barwy": [
+"#037ff8",
+"#000000"
+],
 "enwiki": "Huddersfield_Town_A.F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q19473",
 "rok": 1908,
 "typ": "Q20639856",
-"wariant": "Huddersfield Town A.F.C."
+"wariant": "Huddersfield Town A.F.C.",
+"zrodloBarw": "enwiki"
 },
 "Huddersfield Town AFC": {
-"barwy": [],
+"barwy": [
+"#037ff8",
+"#000000"
+],
 "enwiki": "Huddersfield_Town_A.F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q19473",
 "rok": 1908,
 "typ": "Q20639856",
-"wariant": "Huddersfield Town AFC"
+"wariant": "Huddersfield Town AFC",
+"zrodloBarw": "enwiki"
 },
 "Huddersfield Town F.C.": {
-"barwy": [],
+"barwy": [
+"#037ff8",
+"#000000"
+],
 "enwiki": "Huddersfield_Town_A.F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q19473",
 "rok": 1908,
 "typ": "Q476028",
-"wariant": "Huddersfield Town F.C."
+"wariant": "Huddersfield Town F.C.",
+"zrodloBarw": "enwiki"
 },
 "Huddinge IF": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffd700"
+],
 "enwiki": "Huddinge_IF",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q1468436",
 "rok": 1912,
 "typ": "Q476028",
-"wariant": "Huddinge IF"
+"wariant": "Huddinge IF",
+"zrodloBarw": "enwiki"
 },
 "Hull City": {
 "barwy": [
@@ -34894,14 +34968,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Hyderabad FC": {
-"barwy": [],
+"barwy": [
+"#db0000",
+"#000000"
+],
 "enwiki": "SC_Delhi",
 "kraj": "Indie",
 "logo": "",
 "q": "Q66816187",
 "rok": 2019,
 "typ": "Q476028",
-"wariant": "Hyderabad FC"
+"wariant": "Hyderabad FC",
+"zrodloBarw": "enwiki"
 },
 "Hämeenlinnan Jalkapalloseura": {
 "barwy": [],
@@ -34915,6 +34993,7 @@
 },
 "Håbo FF": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Håbo_FF",
 "kraj": "Szwecja",
 "logo": "",
@@ -35012,14 +35091,17 @@
 "zrodloBarw": "dbpedia"
 },
 "HŠK Posušje": {
-"barwy": [],
+"barwy": [
+"#87cefa"
+],
 "enwiki": "HŠK_Posušje",
 "kraj": "Bośnia i Hercegowina",
 "logo": "",
 "q": "Q1638971",
 "rok": 1950,
 "typ": "Q476028",
-"wariant": "HŠK Posušje"
+"wariant": "HŠK Posušje",
+"zrodloBarw": "enwiki"
 },
 "HŠK Zrinjski (Mostar)": {
 "barwy": [
@@ -35124,6 +35206,7 @@
 },
 "IFK Aspudden-Tellus": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "IFK_Aspudden-Tellus",
 "kraj": "Szwecja",
 "logo": "",
@@ -35222,6 +35305,7 @@
 },
 "IFK Stocksund": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "IFK_Stocksund",
 "kraj": "Szwecja",
 "logo": "",
@@ -35408,6 +35492,7 @@
 },
 "IK Sturehov": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "IK_Sturehov",
 "kraj": "Szwecja",
 "logo": "",
@@ -35506,14 +35591,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Ikast FS": {
-"barwy": [],
+"barwy": [
+"#0099ff",
+"#000000"
+],
 "enwiki": "Ikast_FS",
 "kraj": "Dania",
 "logo": "",
 "q": "Q1084463",
 "rok": 1935,
 "typ": "Q476028",
-"wariant": "Ikast FS"
+"wariant": "Ikast FS",
+"zrodloBarw": "enwiki"
 },
 "Ilkeston F.C.": {
 "barwy": [
@@ -35530,14 +35619,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Ilkeston Town F.C.": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Ilkeston_Town_F.C._(1882)",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q22098039",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Ilkeston Town F.C."
+"wariant": "Ilkeston Town F.C.",
+"zrodloBarw": "enwiki"
 },
 "Illicziweć Mariupol": {
 "q": ""
@@ -35580,14 +35673,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Imbabura Ibarra": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#0000ff"
+],
 "enwiki": "Imbabura_Sporting_Club",
 "kraj": "Ekwador",
 "logo": "",
 "q": "Q163386",
 "rok": 1993,
 "typ": "Q476028",
-"wariant": "Imbabura Ibarra"
+"wariant": "Imbabura Ibarra",
+"zrodloBarw": "enwiki"
 },
 "Imbituba Futebol Clube": {
 "barwy": [
@@ -35604,6 +35701,7 @@
 },
 "Immaculata F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Immaculata_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
@@ -35731,14 +35829,17 @@
 "q": ""
 },
 "Institute F.C.": {
-"barwy": [],
+"barwy": [
+"#67abe8"
+],
 "enwiki": "Institute_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q1082980",
 "rok": 1905,
 "typ": "Q476028",
-"wariant": "Institute F.C."
+"wariant": "Institute F.C.",
+"zrodloBarw": "enwiki"
 },
 "Instituto Atlético Central Córdoba": {
 "barwy": [
@@ -35833,14 +35934,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Inter Toronto FC": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Inter_Toronto_FC",
 "kraj": "Kanada",
 "logo": "",
 "q": "Q53590124",
 "rok": 2018,
 "typ": "Q476028",
-"wariant": "Inter Toronto FC"
+"wariant": "Inter Toronto FC",
+"zrodloBarw": "enwiki"
 },
 "Inter Zaprešić": {
 "barwy": [
@@ -35898,14 +36002,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Internacional de Bogotá": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Internacional_de_Bogotá",
 "kraj": "Kolumbia",
 "logo": "Logo Internacional de Bogota Oficial.png",
 "q": "Q137324985",
 "rok": 2025,
 "typ": "Q476028",
-"wariant": "Internacional de Bogotá"
+"wariant": "Internacional de Bogotá",
+"zrodloBarw": "enwiki"
 },
 "Internacional de Madrid": {
 "barwy": [
@@ -35923,6 +36030,7 @@
 },
 "International Allies F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "International_Allies_F.C.",
 "kraj": "Ghana",
 "logo": "",
@@ -36076,14 +36184,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Iwate Grulla Morioka": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000000"
+],
 "enwiki": "Iwate_Grulla_Morioka",
 "kraj": "Japonia",
 "logo": "",
 "q": "Q5612030",
 "rok": 2004,
 "typ": "Q476028",
-"wariant": "Iwate Grulla Morioka"
+"wariant": "Iwate Grulla Morioka",
+"zrodloBarw": "enwiki"
 },
 "Iğdır F.K.": {
 "barwy": [
@@ -36155,6 +36267,7 @@
 },
 "JK Luunja": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "JK_Luunja",
 "kraj": "Estonia",
 "logo": "",
@@ -36214,24 +36327,30 @@
 "zrodloBarw": "dbpedia"
 },
 "JK Tallinna Kalev": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "JK_Tallinna_Kalev",
 "kraj": "Estonia",
 "logo": "",
 "q": "Q619499",
 "rok": 1911,
 "typ": "Q476028",
-"wariant": "JK Tallinna Kalev"
+"wariant": "JK Tallinna Kalev",
+"zrodloBarw": "enwiki"
 },
 "JK Tallinna Kalev U21": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "JK_Tallinna_Kalev",
 "kraj": "Estonia",
 "logo": "",
 "q": "Q619499",
 "rok": 1911,
 "typ": "Q476028",
-"wariant": "JK Tallinna Kalev"
+"wariant": "JK Tallinna Kalev",
+"zrodloBarw": "enwiki"
 },
 "JK Tammeka II Tartu": {
 "barwy": [],
@@ -36381,14 +36500,17 @@
 "wariant": "Jaguares de Córdoba"
 },
 "Jakobstads BK": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Jakobstads_BK",
 "kraj": "Finlandia",
 "logo": "",
 "q": "Q4356829",
 "rok": 1944,
 "typ": "Q476028",
-"wariant": "Jakobstads BK"
+"wariant": "Jakobstads BK",
+"zrodloBarw": "enwiki"
 },
 "Jakobstads Bollklubb": {
 "q": ""
@@ -36509,14 +36631,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Jeunesse Esch": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffffff"
+],
 "enwiki": "Jeunesse_Esch",
 "kraj": "Luksemburg",
 "logo": "",
 "q": "Q433541",
 "rok": 1907,
 "typ": "Q476028",
-"wariant": "Jeunesse Esch"
+"wariant": "Jeunesse Esch",
+"zrodloBarw": "enwiki"
 },
 "Jeunesse Schieren": {
 "q": ""

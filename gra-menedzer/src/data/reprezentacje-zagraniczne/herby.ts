@@ -20,9 +20,7 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "BUL": require("../../../assets/herby/reprezentacje/BUL.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "CAN": require("../../../assets/herby/reprezentacje/CAN.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "CIV": require("../../../assets/herby/reprezentacje/CIV.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
-  "COD": require("../../../assets/herby/reprezentacje/COD.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "COL": require("../../../assets/herby/reprezentacje/COL.png"), // en.wikipedia (infoboks reprezentacji); Public domain
-  "CPV": require("../../../assets/herby/reprezentacje/CPV.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "CRO": require("../../../assets/herby/reprezentacje/CRO.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "CUW": require("../../../assets/herby/reprezentacje/CUW.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "CYP": require("../../../assets/herby/reprezentacje/CYP.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
@@ -41,7 +39,6 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "GHA": require("../../../assets/herby/reprezentacje/GHA.png"), // en.wikipedia (infoboks reprezentacji); PD
   "GIB": require("../../../assets/herby/reprezentacje/GIB.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "GRE": require("../../../assets/herby/reprezentacje/GRE.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
-  "HAI": require("../../../assets/herby/reprezentacje/HAI.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "HUN": require("../../../assets/herby/reprezentacje/HUN.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "IRL": require("../../../assets/herby/reprezentacje/IRL.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "IRN": require("../../../assets/herby/reprezentacje/IRN.png"), // en.wikipedia (infoboks reprezentacji); PD
@@ -72,12 +69,10 @@ export const HERBY_Z: Record<string, ImageSourcePropType> = {
   "PAR": require("../../../assets/herby/reprezentacje/PAR.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "POL": require("../../../assets/herby/reprezentacje/POL.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "POR": require("../../../assets/herby/reprezentacje/POR.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
-  "QAT": require("../../../assets/herby/reprezentacje/QAT.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "ROU": require("../../../assets/herby/reprezentacje/ROU.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "RSA": require("../../../assets/herby/reprezentacje/RSA.png"), // en.wikipedia (infoboks reprezentacji); Fair use (plik niewolny — znak federacji, użycie jak herby klubów)
   "RUS": require("../../../assets/herby/reprezentacje/RUS.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "SCO": require("../../../assets/herby/reprezentacje/SCO.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
-  "SEN": require("../../../assets/herby/reprezentacje/SEN.png"), // en.wikipedia (infoboks reprezentacji); Public domain
   "SMR": require("../../../assets/herby/reprezentacje/SMR.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "SRB": require("../../../assets/herby/reprezentacje/SRB.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)
   "SUI": require("../../../assets/herby/reprezentacje/SUI.png"), // uefa.com; logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)

@@ -537,7 +537,9 @@ with open(f"{D}/herby.ts", "w", encoding="utf-8") as f:
             "import type { ImageSourcePropType } from \"react-native\";\n\n/** Prawdziwe herby federacji (kod FIFA → plik). */\n"
             "export const HERBY_Z: Record<string, ImageSourcePropType> = {\n"
             + "".join(f"  {js(k)}: require(\"../../../assets/herby/reprezentacje/{k}.png\"), // {v['zrodlo']}; {v.get('licencja', '')[:80]}\n"
-                      for k, v in sorted(HERBY.items()) if os.path.exists(os.path.join(GRA, "assets", "herby", "reprezentacje", f"{k}.png"))) + "};\n")
+                      for k, v in sorted(HERBY.items()) if os.path.exists(os.path.join(GRA, "assets", "herby", "reprezentacje", f"{k}.png"))
+                      # flaga państwa z infoboksu to nie znak federacji (prostokąt z tłem) — emblemat rysuje wtedy gra (emblematSvg.ts)
+                      and "Flag_of" not in (v.get("url", "") + v.get("strona", ""))) + "};\n")
 # mały, synchroniczny spis strojów z pola (dla generatora reprezentacji: rejestrujStrojeRywali → kompletNaMecz)
 with open(f"{D}/stroje.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Komplety z pola kadr rywali (2026; Wikipedia „Football kit”) — mały spis SYNCHRONICZNY dla wyboru strojów na mecz\n"

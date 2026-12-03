@@ -4,6 +4,7 @@
 // sponsorzy, naszywki ligi, opaska kapitana), bramkarze w prawdziwych strojach bramkarskich klubu, sztab w strojach klubowych
 // (każda funkcja inaczej), pozy z klipów modelu: górny rząd na podeście z rękami za plecami, środkowy stoi, pierwszy siedzi na ławce.
 // Wynik: jeden obraz WebP/JPEG (Blob) — UI trzyma go w pamięci i IndexedDB (zdjecie3d.ts), kolejne otwarcia są natychmiastowe.
+import { opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
 import * as THREE from "three";
 import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
 import { polSzerokosci, UKLAD } from "./opis";
@@ -175,7 +176,8 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         const kosz = p.rig?.stroj?.kosz;
         if (km.rekawy && kosz) wlaczRekawy(kosz, km.rekawy, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
       } else {
-        const s = m.p, ub = strojSztabu(s.funkcja, we);
+        // trener: ubiór z generatora ubioru (garnitur / polo / dres klubowy wg szczebla; sesja zdjęciowa latem) — ui/ubiorSztabu3d.ts
+        const s = m.p, ub = s.funkcja === "trener" ? (() => { try { const o = opcjePostaciSztabu(ubiorSztabuZBarw(we.poziom ?? 5, we.kolory, we.pole, "trener", s.klucz, 21)); return { koszulka: o.koszulka, dodatek: o.dodatek, wzor: o.wzor, spodenki: o.spodenki, getry: o.getry }; } catch { return strojSztabu(s.funkcja, we); } })() : strojSztabu(s.funkcja, we);
         p = stworzPostac({ ...ub, buty: BUTY_SZTABU[hasz(s.klucz + "|buty") % BUTY_SZTABU.length], dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
           twarzOs: { dna: s.dna, seed: `${s.imie} ${s.nazwisko}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
       }

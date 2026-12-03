@@ -1,5 +1,6 @@
 // Szatnia w przerwie meczu (3D): szafki z koszulkami i numerami, ławki pod ścianami, zawodnicy w strojach meczowych
 // (z twarzami i mimiką), trener na środku gestykuluje; reakcja drużyny na mowę (radość / spokój / zwieszone głowy).
+import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
@@ -151,8 +152,12 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       if (przerwa) rekwizyty(p, i, m, k.baza);
     });
     // trener na środku
-    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit.baza, dodatek: strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    // ubiór trenera na dzień meczu z generatora ubioru (garnitur/płaszcz/dres wg szczebla i pogody) — ui/ubiorSztabu3d.ts
+    const ubT = (() => { try { return ubiorSztabuKlubu(s, s.kluby[s.mojKlub], "trener", "trener-moj"); } catch { return null; } })();
+    const strT = strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit;
+    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT) : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
+    if (ubT) dodajAkcesoriaSztabu(trener, ubT);
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie
     let kopany: THREE.Group | null = null; const kopV = new THREE.Vector3(); let kopniety = false;
     if (przerwa) {

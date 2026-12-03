@@ -1,6 +1,7 @@
 // Konferencja prasowa w 3D: sala ze ścianką sponsorską (herb + sponsorzy klubu), stół z mikrofonami i butelkami wody,
 // trener w garniturze (gestykuluje przy odpowiedzi), rzecznik klubu, dziennikarze z aparatami i kamerami TV na statywach;
 // flesze przy pytaniach (poświata), kamera jak w transmisji. Pytania i odpowiedzi czytane polskim głosem.
+import { opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -81,7 +82,9 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     // ścianka sponsorska
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.6), new THREE.MeshStandardMaterial({ map: scianka(klub, sponsorzy, () => {}), roughness: 0.6 }));
     sc.position.set(0, 2.2, -3.0); scena.add(sc);
-    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.baza, dodatek: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
+    // trener na konferencji w ubiorze z ławki (garnitur/płaszcz/kurtka sztabu — generator ubioru, ui/ubiorSztabu3d.ts)
+    const ubT = (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "trener", "trener-moj")); } catch { return null; } })();
+    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.baza, dodatek: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw } : {}), model: true, cywil: true });
     const rzecznik = stworzPostac({ rola: "dziennikarz", koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
     const mdl = !!trener.rig && !!rzecznik.rig;
     // prawdziwy wzrost (sylwetka3d): krzesło dopasowane do osoby — przedramiona na blacie, nogi schowane za obrusem

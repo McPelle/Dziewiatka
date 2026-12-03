@@ -1,0 +1,145 @@
+// Ubiór sztabu i wyposażenie ławki w 3D — most między generatorem ubioru (src/engine/generatorUbioru/lawka.ts: ubiorSztabu,
+// wyposazenieLawki, kolorSztabu, regulaminLawki) a modelem postaci (zawodnik3d.ts → stworzPostac z `cywil: true`).
+//
+//   ubiorSztabuKlubu(s, klub, rola, osobaId, o?) → UbiorSztabu (garnitur/płaszcz/dres/kamizelka medyczna…) z pogody dnia i szczebla
+//   opcjePostaciSztabu(ub)                        → kolory i napis dla stworzPostac (koszulka, dodatek, spodnie, buty, napis LEKARZ…)
+//   dodajAkcesoriaSztabu(p, ub)                    → torba medyczna, tablet, notatnik, tablica, bidony (w dłoniach; kość hand_r/hand_l)
+//   lawka3d(wyp, kolor)                            → ławka wg regulaminu: fotele (podgrzewane — czerwone diody), wiata, koce, bidony
+//
+// Jedno miejsce dla scen poza meczem (szatnia, konferencja, zdjęcie drużyny); Mecz3D woła to samo przez hak (patrz raport/README).
+// Materiały i geometrie współdzielone (pamięć podręczna wg koloru) — zero alokacji na klatkę.
+import * as THREE from "three";
+import type { Klub, StanGry } from "../engine/types";
+import { kolorSztabu, napisNaKolorze, regulaminLawki, rozgrywkiLawki, ubiorSztabu, type RolaSztabuLawki, type UbiorSztabu, type WyposazenieLawki } from "../engine/generatorUbioru";
+import type { Organizator } from "../engine/generatorUbioru";
+import { szczebelPoziomu } from "../engine/obsadaSedziowska";
+import { dataGry } from "../engine/extranet";
+import { warunkiUbioru } from "./ubior3d";
+import { pogodaUbioruMeczu } from "./three/pogodaSwiatlo";
+import { barwyKlubu } from "./barwy";
+import { kity } from "./strojeDane";
+import type { Postac } from "./three/zawodnik3d";
+
+const SZCZEBLE = ["ekstraklasa", "1liga", "2liga", "3liga"];
+
+/** Ubiór członka sztabu klubu na dziś (pogoda z planu pogody dnia; bez stanu gry — typowa jesień, 12°C). */
+export function ubiorSztabuKlubu(s: StanGry | null | undefined, klub: Klub, rola: RolaSztabuLawki, osobaId: string, o: { data?: Date; uefa?: boolean; reprezentacja?: boolean; temp?: number } = {}): UbiorSztabu {
+  const szczebel = s ? String(szczebelPoziomu(s, klub.poziom)) : SZCZEBLE[klub.poziom - 1] ?? "zpn";
+  const reg = regulaminLawki(rozgrywkiLawki(szczebel, { uefa: o.uefa, reprezentacja: o.reprezentacja }));
+  const org: Organizator = o.uefa ? "UEFA" : klub.poziom >= 5 ? "ZPN" : "PZPN";
+  let pog: ReturnType<typeof pogodaUbioruMeczu> | undefined;
+  if (s && o.temp == null) { try { pog = pogodaUbioruMeczu(s, klub, o.data ?? dataGry(s)); } catch { pog = undefined; } }
+  const w = warunkiUbioru(pog, org, `${klub.id}|${osobaId}`, { temp: o.temp ?? 12 });
+  const barwy = barwyKlubu(klub.nazwa) as [string, string];
+  let kit: { baza: string; dodatek: string } = { baza: barwy[0], dodatek: barwy[1] };
+  try { kit = kity(klub).pole[0] ?? kit; } catch { /* barwy */ }
+  const ks = kolorSztabu(barwy, [kit.baza, kit.dodatek], ["#111111"]);
+  return ubiorSztabu({ id: osobaId }, rola, w, reg, ks);
+}
+
+/** Wariant bez obiektu klubu (zdjęcie drużyny: poziom, barwy i komplet z wejścia sceny). */
+export function ubiorSztabuZBarw(poziom: number, barwy: [string, string], kit: { baza: string; dodatek: string }, rola: RolaSztabuLawki, osobaId: string, temp = 12): UbiorSztabu {
+  const reg = regulaminLawki(rozgrywkiLawki(SZCZEBLE[poziom - 1] ?? "zpn"));
+  const w = warunkiUbioru(undefined, poziom >= 5 ? "ZPN" : "PZPN", osobaId, { temp });
+  return ubiorSztabu({ id: osobaId }, rola, w, reg, kolorSztabu(barwy, [kit.baza, kit.dodatek], ["#111111"]));
+}
+
+/** Opcje stworzPostac (model cywila) z ubioru sztabu. */
+export function opcjePostaciSztabu(ub: UbiorSztabu): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; napis?: string; napisKolor?: string; dlugiRekaw: boolean } {
+  const ciemneButy = "#16181c";
+  switch (ub.gora) {
+    case "garnitur": return { koszulka: ub.kolor, dodatek: ub.krawat ?? "#e9ecef", wzor: "jednolity", spodenki: ub.spodnie, getry: ub.spodnie, buty: ciemneButy, dlugiRekaw: true };
+    case "plaszcz": return { koszulka: ub.kolor, dodatek: ub.szalik ? ub.dodatek : ub.kolor, wzor: "jednolity", spodenki: ub.spodnie, getry: ub.spodnie, buty: ciemneButy, dlugiRekaw: true };
+    case "kamizelkaMedyczna": case "kurtkaMedyczna":
+      return { koszulka: ub.kolor, dodatek: ub.dodatek, wzor: "jednolity", spodenki: ub.spodnie, getry: ub.spodnie, buty: ciemneButy, napis: ub.napis, napisKolor: napisNaKolorze(ub.kolor), dlugiRekaw: ub.gora === "kurtkaMedyczna" };
+    case "polo": return { koszulka: ub.kolor, dodatek: ub.dodatek, wzor: "jednolity", spodenki: ub.spodnie, getry: ub.spodnie, buty: ciemneButy, dlugiRekaw: false };
+    case "dres": return { koszulka: ub.kolor, dodatek: ub.dodatek, wzor: "rekaw", spodenki: ub.spodnie, getry: ub.spodnie, buty: "#1d2638", dlugiRekaw: true };
+    default: return { koszulka: ub.kolor, dodatek: ub.dodatek, wzor: "jednolity", spodenki: ub.spodnie, getry: ub.spodnie, buty: ciemneButy, napis: ub.napis, napisKolor: ub.napis ? napisNaKolorze(ub.kolor) : undefined, dlugiRekaw: true };
+  }
+}
+
+// ——— akcesoria (współdzielone materiały/geometrie) ———
+const MAT = new Map<string, THREE.Material>();
+const mat = (k: string, f: () => THREE.Material) => { let m = MAT.get(k); if (!m) { m = f(); m.userData.wspolny = true; MAT.set(k, m); } return m; };
+const GEO = new Map<string, THREE.BufferGeometry>();
+const box = (x: number, y: number, z: number) => { const k = `${x}|${y}|${z}`; let g = GEO.get(k); if (!g) { g = new THREE.BoxGeometry(x, y, z); GEO.set(k, g); } return g; };
+function teksturaKrzyza(): THREE.Texture {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!;
+  g.fillStyle = "#c62828"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#ffffff"; g.fillRect(26, 12, 12, 40); g.fillRect(12, 26, 40, 12);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function teksturaEkranu(): THREE.Texture {
+  const c = document.createElement("canvas"); c.width = 96; c.height = 64; const g = c.getContext("2d")!;
+  g.fillStyle = "#0f2a1a"; g.fillRect(0, 0, 96, 64); g.strokeStyle = "#7fe0a0"; g.lineWidth = 1.5; g.strokeRect(4, 4, 88, 56); g.beginPath(); g.moveTo(48, 4); g.lineTo(48, 60); g.stroke();
+  g.fillStyle = "#ffd54f"; for (const [x, y] of [[20, 20], [20, 44], [34, 32], [60, 18], [62, 46], [76, 32]]) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function przedmiot(rodzaj: UbiorSztabu["akcesoria"][number]): THREE.Object3D | null {
+  const g = new THREE.Group(); g.name = `akcesorium-${rodzaj}`;
+  if (rodzaj === "torbaMedyczna") {
+    const m = new THREE.Mesh(box(0.34, 0.22, 0.16), mat("torba", () => new THREE.MeshStandardMaterial({ map: teksturaKrzyza(), roughness: 0.7 }))); m.position.y = -0.17; g.add(m);
+    const ucho = new THREE.Mesh(box(0.2, 0.03, 0.03), mat("czarny", () => new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 }))); ucho.position.y = -0.04; g.add(ucho);
+  } else if (rodzaj === "tablet") {
+    const ob = new THREE.Mesh(box(0.25, 0.012, 0.17), mat("czarny", () => new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 }))); g.add(ob);
+    const ek = new THREE.Mesh(box(0.23, 0.002, 0.15), mat("ekran", () => new THREE.MeshBasicMaterial({ map: teksturaEkranu() }))); ek.position.y = 0.007; g.add(ek);
+  } else if (rodzaj === "notatnik") {
+    const n = new THREE.Mesh(box(0.15, 0.014, 0.21), mat("notes", () => new THREE.MeshStandardMaterial({ color: 0x23272f, roughness: 0.8 }))); g.add(n);
+  } else if (rodzaj === "tablicaTaktyczna") {
+    const t = new THREE.Mesh(box(0.3, 0.012, 0.44), mat("tablica", () => new THREE.MeshStandardMaterial({ map: teksturaEkranu(), roughness: 0.5 }))); g.add(t);
+  } else if (rodzaj === "bidony") {
+    const cyl = GEO.get("bidon") ?? (GEO.set("bidon", new THREE.CylinderGeometry(0.035, 0.035, 0.22, 10)), GEO.get("bidon")!);
+    for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(cyl, mat("bidon", () => new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.4 }))); b.position.set((i - 1) * 0.075, -0.13, 0); g.add(b); }
+  } else return null;
+  return g;
+}
+
+/** Przedmioty z ubioru sztabu w dłoniach postaci (torba i bidony w prawej, tablet/notatnik/tablica w lewej). Koc i parasol — sceny
+ *  (ławka) przez lawka3d. Bez szkieletu (postać proceduralna) — przy biodrze. Skala kości kompensowana (model w cm/m). */
+export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu): THREE.Object3D[] {
+  const out: THREE.Object3D[] = [];
+  p.g.updateMatrixWorld(true);
+  const ws = new THREE.Vector3();
+  for (const a of ub.akcesoria) {
+    const o = przedmiot(a); if (!o) continue;
+    const prawa = a === "torbaMedyczna" || a === "bidony";
+    const kosc = p.rig?.kosci[prawa ? "hand_r" : "hand_l"];
+    if (kosc) {
+      kosc.getWorldScale(ws); const sk = p.g.scale.x || 1; o.scale.setScalar(sk / Math.max(1e-4, ws.x));
+      if (!prawa) o.rotation.set(Math.PI / 2, 0, 0); // płasko w dłoni, ekranem do osoby
+      kosc.add(o);
+    } else { o.position.set(prawa ? 0.28 : -0.28, prawa ? 0.95 : 1.05, 0.12); p.g.add(o); }
+    out.push(o);
+  }
+  return out;
+}
+
+/** Ławka wg wyposażenia (wyposazenieLawki): fotele kubełkowe w barwie sztabu (podgrzewane — czerwony pasek grzałki), wiata
+ *  (zadaszona), koce złożone na co drugim fotelu, skrzynka bidonów. Grupa o szerokości ~0,55 m na miejsce, oś x wzdłuż ławki. */
+export function lawka3d(wyp: WyposazenieLawki, kolor: string, miejsc = Math.min(wyp.miejsc, 16)): THREE.Group {
+  const g = new THREE.Group(); g.name = "lawka-sztabu";
+  const szer = miejsc * 0.55;
+  const mFotel = mat(`fotel${kolor}`, () => new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.45 }));
+  const mRama = mat("rama", () => new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.6, roughness: 0.35 }));
+  const mDrewno = mat("drewno", () => new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.85 }));
+  const mGrzalka = mat("grzalka", () => new THREE.MeshBasicMaterial({ color: 0xff3b2f }));
+  const mKoc = mat("koc", () => new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 1 }));
+  if (wyp.typ === "lawkaDrewniana") { const l = new THREE.Mesh(box(szer, 0.05, 0.35), mDrewno); l.position.y = 0.45; g.add(l); }
+  else for (let i = 0; i < miejsc; i++) {
+    const x = -szer / 2 + 0.275 + i * 0.55;
+    const s = new THREE.Mesh(box(0.48, 0.07, 0.45), mFotel); s.position.set(x, 0.45, 0); g.add(s);
+    const o = new THREE.Mesh(box(0.48, wyp.typ === "foteleStadionowe" ? 0.62 : 0.4, 0.06), mFotel); o.position.set(x, wyp.typ === "foteleStadionowe" ? 0.78 : 0.68, -0.2); g.add(o);
+    if (wyp.podgrzewane) { const h = new THREE.Mesh(box(0.3, 0.012, 0.02), mGrzalka); h.position.set(x, 0.49, 0.2); g.add(h); }
+    if (wyp.koce && i % 2 === 0 && i / 2 < wyp.koce) { const k = new THREE.Mesh(box(0.36, 0.06, 0.26), mKoc); k.position.set(x, 0.52, 0.02); g.add(k); }
+  }
+  const rama = new THREE.Mesh(box(szer + 0.1, 0.05, 0.05), mRama); rama.position.set(0, 0.42, -0.2); g.add(rama);
+  if (wyp.zadaszona) {
+    const mDach = mat(wyp.typ === "wiataProsta" ? "dachBlacha" : "dachAkryl", () => new THREE.MeshStandardMaterial(wyp.typ === "wiataProsta" ? { color: 0x6b737d, roughness: 0.6, metalness: 0.3 } : { color: 0xbfd6e6, roughness: 0.1, transparent: true, opacity: 0.35 }));
+    const dach = new THREE.Mesh(box(szer + 0.3, 0.03, 1.1), mDach); dach.position.set(0, 1.75, 0.15); dach.rotation.x = -0.12; g.add(dach);
+    const tyl = new THREE.Mesh(box(szer + 0.3, 1.3, 0.03), mDach); tyl.position.set(0, 1.08, -0.42); g.add(tyl);
+    for (const sx of [-1, 1]) { const bok = new THREE.Mesh(box(0.03, 1.3, 1.0), mDach); bok.position.set(sx * (szer / 2 + 0.15), 1.08, 0.08); g.add(bok); }
+  }
+  if (wyp.skrzynkaNapojow) {
+    const sk = new THREE.Mesh(box(0.4, 0.26, 0.3), mat("skrzynka", () => new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.6 }))); sk.position.set(szer / 2 + 0.45, 0.13, 0.3); g.add(sk);
+  }
+  return g;
+}
