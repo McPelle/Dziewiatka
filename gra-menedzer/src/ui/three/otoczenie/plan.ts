@@ -389,7 +389,7 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
       if (drzewa.length >= LIM) break;
       const x = gx + (H(gx, gz, 130) - 0.5) * 24, z = gz + (H(gz, gx, 131) - 0.5) * 24;
       if (S.get(x, z) & zajete || wStrefie(x, z, 22) || Math.hypot(x, z) > 290) continue;
-      if (H(x, z, 132) > (S.get(x, z) & FL.PRZEM ? 0.3 : 0.55)) continue;
+      if (H(x, z, 132) > (S.get(x, z) & FL.PRZEM ? 0.22 : 0.4)) continue;
       const g = gatunekKepy(H(x, z, 133)), n = 3 + Math.floor(H(x, z, 134) * (lek ? 6 : 11)), rr = 5 + H(x, z, 135) * 9;
       for (let i = 0; i < n; i++) { const a = H(i, x, 136) * Math.PI * 2, r = Math.sqrt(H(z, i, 137)) * rr; if (dodajDrzewo(x + Math.cos(a) * r, z + Math.sin(a) * r, H(i, z, 138) < 0.2 ? gatunekKepy(H(z, i, 139)) : g, 0.6 + H(x + i, z, 140) * 0.6)) kepy++; }
     }

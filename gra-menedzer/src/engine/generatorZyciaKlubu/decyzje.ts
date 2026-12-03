@@ -48,7 +48,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
       const echo = ost(x, "konflikt");
       return {
         tytul: `Spór: ${a.potocznie} kontra ${b.potocznie}`,
-        tekst: `${los.z(["Sprawa wyszła na zebraniu zarządu", "Obie strony przyszły z tym do Pana osobno", "Atmosfera w biurze klubu gęstnieje"])}: ${r.powod}. ${duza(a.potocznie)} (${a.charakter.cechy[0]}) i ${b.potocznie} (${b.charakter.cechy[0]}) oczekują, że trener zajmie stanowisko.${echo ? ` Wszyscy pamiętają, jak w sporze „${echo.tytul.replace(/^Spór: /, "")}” wybrał Pan: ${echo.etykieta.toLowerCase()}.` : ""}`,
+        tekst: `${los.z(["Sprawa wyszła na zebraniu zarządu", "Obie strony przyszły z tym do Pana osobno", "Atmosfera w biurze klubu gęstnieje"])}: ${r.powod}. ${duza(a.potocznie)} (${a.charakter.cechy[0]}) i ${b.potocznie} (${b.charakter.cechy[0]}) oczekują, że trener zajmie stanowisko.${echo ? ` Wszyscy pamiętają, jak w sporze „${echo.tytul.replace(/^Spór: /, "")}” wybrał Pan — „${echo.etykieta}”.` : ""}`,
         opcje: [
           { id: "a", etykieta: `Stanąć po stronie: ${pelneImie(a)}`, opis: `${a.funkcja}` },
           { id: "b", etykieta: `Stanąć po stronie: ${pelneImie(b)}`, opis: `${b.funkcja}` },
@@ -70,7 +70,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
         return ok ? { tekst: `Rozmowa przy kawie trwała dwie godziny, ale się opłaciła: ${a.potocznie} i ${b.potocznie} podali sobie ręce. W klubie mówią, że trener „ma dar”.`, ef: { relacje: [[a.id, b.id, 24]], sympatia: [[a.id, 5], [b.id, 5]], nastroj: 4 } }
           : { tekst: `Mediacja nie wyszła — po kwadransie ${a.potocznie} i ${b.potocznie} znów podnieśli głos. Przynajmniej obie strony widzą, że trener próbował.`, ef: { relacje: [[a.id, b.id, 4]], sympatia: [[a.id, 2], [b.id, 2]] } };
       }
-      return { tekst: `Trener się nie wtrącił. Spór ${a.potocznie} – ${b.potocznie} tli się dalej i odbija na atmosferze w biurze.`, ef: { relacje: [[a.id, b.id, -5]], nastroj: -2 } };
+      return { tekst: `Trener się nie wtrącił. Spór ${a.potocznie} – ${b.potocznie} tli się dalej i odbija się na atmosferze w klubie.`, ef: { relacje: [[a.id, b.id, -5]], nastroj: -2 } };
     } },
   // ——— PROŚBA GOSPODARZA / SPRZĘT ———
   { kod: "sprzetObiekt", ikona: "zebatka", waga: (x) => (x.c.szczebel === "elita" ? 0.4 : 1.2),
@@ -82,7 +82,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
       const nowa = u(x, baza), lata = kwota(nowa * (0.18 + los.f() * 0.12));
       return {
         tytul: `${duza(g.potocznie)} prosi: ${rzecz}`,
-        tekst: `${duza(g.potocznie)} ${cz(g, "przyszedł", "przyszła")} do Pana z prośbą: ${rzecz}. „${los.z(["Stara ledwo zipie, w sobotę może nie odpalić", "Bez tego nie przygotuję boiska jak trzeba", "Łatam to od trzech lat — już nie ma czego łatać", "Inne kluby w okolicy dawno mają"])}”. Nowe kosztuje ok. ${zl(nowa)}, prowizoryczna naprawa — ok. ${zl(lata)}.`,
+        tekst: `${duza(g.potocznie)} ${cz(g, "przyszedł", "przyszła")} do Pana z prośbą: ${rzecz}. „${los.z(["Stara ledwo zipie, w sobotę może nie odpalić", "Bez tego nie przygotuję boiska jak trzeba", "Łatam to od trzech lat — już nie ma czego łatać", "Inne kluby w okolicy dawno mają"])}”. Zakup nowego sprzętu to ok. ${zl(nowa)}, prowizoryczna naprawa — ok. ${zl(lata)}.`,
         opcje: [
           { id: "kup", etykieta: `Kupić nowe (${zl(nowa)})` },
           { id: "napraw", etykieta: `Naprawić prowizorycznie (${zl(lata)})` },
@@ -149,7 +149,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
       const dz = os(x, d.dane.d);
       if (o === "pelny") { const bilans = Number(d.dane.zysk) - Number(d.dane.koszt); return { tekst: `${duza(String(d.dane.co))} z klubem w roli głównej: ${los.z(["kawalerowie wygrali po karnych", "żonaci wygrali 4:3 po golu sołtysa", "remis i dogrywka przy grillu"])}, kolejka do kiełbasy na pół placu. Bilans ${bilans >= 0 ? "+" : ""}${zl(bilans)}.`, ef: { kasa: bilans, kibice: 3, sympatia: dz ? [[dz.id, 8]] : [], nastroj: 3 } }; }
       if (o === "mecz") return { tekst: `Drużyna zagrała pokazowy mecz na ${d.dane.co} — dzieci zbierały autografy, ${x.c.samorzad} ${x.c.samorzad === "wójt" ? "dziękował" : "dziękował"} ze sceny.`, ef: { kasa: -kwota(Number(d.dane.koszt) / 4), kibice: 2 } };
-      return { tekst: `Klub odmówił udziału w ${String(d.dane.co).replace(/^gminny Dzień/, "Dniu").replace(/^dożynki/, "dożynkach").replace(/^festyn/, "festynie")}. W gminie zapamiętali.`, ef: { nastroj: -1, sympatia: dz ? [[dz.id, -5]] : [] } };
+      return { tekst: `Klub odmówił udziału w ${({ "dożynki gminne": "dożynkach gminnych", "gminny Dzień Dziecka": "gminnym Dniu Dziecka", "festyn w gminie": "festynie w gminie" } as Record<string, string>)[String(d.dane.co)] ?? String(d.dane.co)}. W gminie zapamiętali.`, ef: { nastroj: -1, sympatia: dz ? [[dz.id, -5]] : [] } };
     } },
   // ——— ZBIÓRKA NA WYJAZD ———
   { kod: "zbiorkaWyjazd", ikona: "autobus", waga: (x) => (dol(x) || x.c.szczebel === "trzecia" ? (x.c.kasa < u(x, 4000) ? 1.6 : 0.4) : 0),
@@ -181,7 +181,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
       const r = rola(x, "rzecznik");
       const co = los.z(["cykl wideo „za kulisami” — kamera w szatni przed i po meczu", "reportaż o drużynie do magazynu sportowego", "transmisja na żywo z treningu w sieci klubu", "dzień z życia zawodnika — nagranie u jednego z piłkarzy w domu"]);
       return {
-        tytul: "Kamera w szatni?",
+        tytul: "Kamera w klubie?",
         tekst: `${r ? duza(r.potocznie) : "Dział mediów"} ${r ? cz(r, "proponuje", "proponuje") : "proponuje"}: ${co}. „Kibice to kochają, sponsorzy też — liczby w sieci poszłyby w górę.” Część zawodników woli, żeby szatnia została szatnią.`,
         opcje: [{ id: "tak", etykieta: "Zgoda — pełny dostęp" }, { id: "czesc", etykieta: "Tylko trening i rozgrzewka, szatnia zamknięta" }, { id: "nie", etykieta: "Nie — szatnia to świętość" }],
         domyslna: "nie", osoby: r ? [r] : [], dane: { r: r?.id ?? "" }, terminDni: 4,

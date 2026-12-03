@@ -36,6 +36,8 @@ export interface StartDzwieku extends WejscieStadionu { widzow: number; emocja?:
 const SR_TLUM = 22050, SR_EF = 44100;
 const CIEZKIE: TypZdarzenia[] = ["gol", "golGosci", "pudlo", "uuu", "obrona", "gwizdy", "buczenie", "oklaski", "doping"];
 const PULA: Partial<Record<TypZdarzenia, number>> = { gol: 2, pudlo: 1, uuu: 1, obrona: 1, gwizdy: 1, oklaski: 1, golGosci: 1, doping: 1 };
+/** Wysyłka do pogłosu źródła punktowego w trybie przestrzennym (bufor bez wypalonej odległości). */
+const POGLOS_PUNKTU = 0.2;
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 interface Zadanie { z: Zlecenie; gotowe: (w: Wynik) => void; prio: number; epoka: number; gen?: Praca<Wynik> }
@@ -148,7 +150,8 @@ class DzwiekMeczu {
     try { if (this.hak?.parametry) par = this.hak.parametry(typ, par); } catch { /* */ }
     try { poz = this.hak?.pozycja(typ, par) ?? null; } catch { poz = null; }
     const ucin = par.ucin;
-    if (poz && "punkt" in poz) par = { ...par, x: 0 };
+    // źródło punktowe: bez „wypalonej” panoramy i odległości — kierunek, odległość i powietrze daje PannerNode
+    if (poz && "punkt" in poz) par = { ...par, x: 0, odleglosc: 3 };
     if (CIEZKIE.includes(typ)) {
       const lista = this.pula.get(typ);
       if (lista?.length && (!par.tekst || par.tekst === this.gospodarz) && par.udzial == null && par.sek == null) { this.graj(lista.shift()!, par.sila, poz, ucin); this.dopelnijPule(typ); return; }
@@ -256,7 +259,8 @@ class DzwiekMeczu {
     try { we = poz ? this.hak?.wejscie(poz) ?? null : null; } catch { we = null; }
     const cel = we?.wezel ?? (w.trybuny ? this.trybuny : this.boisko);
     src.connect(g); g.connect(cel);
-    const sw = c.createGain(); sw.gain.value = w.poglos; g.connect(sw); sw.connect(this.wysylka);
+    // pogłos: wysyłka przed panerem; dla źródła punktowego skalowana jak dawne tłumienie odległości (~22 m)
+    const sw = c.createGain(); sw.gain.value = w.poglos * (we && poz && "punkt" in poz ? POGLOS_PUNKTU : 1); g.connect(sw); sw.connect(this.wysylka);
     src.onended = () => { try { g.disconnect(); sw.disconnect(); } catch { /* */ } we?.zwolnij(); };
     src.start();
     if (ucin != null && ucin > 0) { g.gain.setTargetAtTime(0, c.currentTime + ucin, 0.22); try { src.stop(c.currentTime + ucin + 1.5); } catch { /* */ } }

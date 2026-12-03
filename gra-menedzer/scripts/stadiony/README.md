@@ -80,3 +80,29 @@ Modele i tekstury z Blendera: skrypty w `scripts/stadiony/blender/` (`fasady.py`
 
 Zbuduj grę testowo (`npx expo export --platform web` + `node scripts/build-html.mjs …`), rozpocznij mecz klubu z nowego
 województwa i zrób zrzut (widok TV, „Z góry”). W widoku z góry widać prawdziwe ulice i budynki wokół stadionu.
+
+## Audyt widoku „Stadion z lotu ptaka” (wszystkie kluby)
+
+```bash
+npx tsx scripts/stadiony/audyt_widoku.ts                 # wszystkie kluby wszystkich ścieżek (ok. 4 min)
+npx tsx scripts/stadiony/audyt_widoku.ts --woj pomorskie --json /tmp/audyt.json
+```
+
+Dla każdego klubu sprawdza dane sceny 3D tymi samymi funkcjami co gra: czy dane OSM się dekodują i otoczenie nie jest
+pustą łąką (bez OSM → otoczenie generowane), czy trybuny mają realną liczbę rzędów dla pojemności (prawdziwej, z widełek
+ligi i po rozbudowie ×1,6) i mieszczą miejsca, czy stoją na ziemi (min Y = 0), czy murawa ma tekstury, czy pora roku
+i śnieg pochodzą z daty gry i generatora pogody. Wypisuje „przed” (stara logika) i „po”, statystykę wg województw
+i listę klubów z błędami; kod wyjścia 1, gdy są błędy.
+
+Próbka renderów (emulacja iPhone'a, prawdziwy komponent `Stadion3DWidok`) z heurystyką obrazu (biało-szara pustka,
+brak zieleni, czarny obraz, błędy konsoli):
+
+```bash
+npx tsx scripts/stadiony/audyt_widoku/lista.ts /tmp/lista.json        # 2 kluby/województwo + ligi centralne
+node scripts/stadiony/audyt_widoku/build.mjs /tmp/hb                  # harness (esbuild)
+node scripts/stadiony/audyt_widoku/render.mjs /tmp/hb /tmp/zrzuty /tmp/lista.json po
+```
+
+Uwaga: kształt z OSM zna tylko narysowane na mapie trybuny — `dopasujDoPojemnosci` (src/ui/three/trybuny3d.ts)
+dopasowuje go w grze do aktualnej pojemności (wydłuża trybuny, dokłada brakujące boki, przy dużych — drugi poziom),
+więc działa też po rozbudowie stadionu w grze i dla nowych województw bez ponownego pobierania danych.

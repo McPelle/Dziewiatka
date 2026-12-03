@@ -37,9 +37,11 @@ export function zrodlaOtoczenia(osm: OsmDzwieku | null, p: ProfilStadionu, k: Ko
   // ——— psy: przy domach jednorodzinnych (0) i gospodarstwach (6) ———
   const domy = osm ? blisko(osm.budynki.filter((b) => b.typ === 0 || b.typ === 6), 260) : [];
   const wiejskie = osm ? osm.budynki.filter((b) => b.typ === 6).length / Math.max(1, domy.length) : p.poziom >= 7 ? 0.4 : 0.1;
-  const ilePsow = osm ? Math.min(3, Math.floor(domy.length / 9) + (wiejskie > 0.2 ? 1 : 0)) : p.okolica.pies > 0 ? 1 + (p.poziom >= 8 ? 1 : 0) : 0;
+  const ilePsow = osm ? Math.min(wiejskie > 0.25 ? 3 : 2, Math.floor(domy.length / 12) + (wiejskie > 0.2 ? 1 : 0)) : p.okolica.pies > 0 ? 1 + (p.poziom >= 8 ? 1 : 0) : 0;
+  const wolne = domy.slice(0, 14);
   for (let i = 0; i < ilePsow; i++) {
-    const d = domy.length ? domy[L.int(0, Math.min(domy.length - 1, 12))].c : ([L.z() * 120, L.od(60, 140) * (L.szansa(0.5) ? 1 : -1)] as [number, number]);
+    // każdy pies na innej posesji (losowanie bez powtórzeń spośród najbliższych domów)
+    const d = wolne.length ? wolne.splice(L.int(0, wolne.length - 1), 1)[0].c : ([L.z() * 120, L.od(60, 140) * (L.szansa(0.5) ? 1 : -1)] as [number, number]);
     out.push({ rodzaj: "pies", poz: wys(d[0], d[1], 0.6), naMin: L.od(0.4, 1.4) * (k.noc ? 1.4 : 1), harmonogram: [], g: (0.9 - 0.6 * masa) * L.od(0.7, 1), ziarno: `${p.klucz}:pies${i}`, opis: `pies przy ${domy.length ? "domu" : "posesji"} ${Math.round(odl(d))} m od boiska` });
   }
   // ——— auta: najbliższe drogi (k 0 główne, 1 powiatowe, 2 osiedlowe) ———
@@ -65,7 +67,7 @@ export function zrodlaOtoczenia(osm: OsmDzwieku | null, p: ProfilStadionu, k: Ko
   }
   // ——— kosiarka: domki, ciepły suchy dzień, sobota/popołudnie, niższe ligi ———
   const sezon = k.miesiac >= 3 && k.miesiac <= 8, cieplo = k.pogoda.temp >= 12;
-  if ((domy.length >= 4 || (!osm && p.poziom >= 6)) && sezon && cieplo && !pada && !k.noc && p.poziom >= 4 && L.szansa(sobota ? 0.75 : 0.35)) {
+  if ((domy.length >= 4 || (!osm && p.poziom >= 6)) && sezon && cieplo && !pada && !k.noc && p.poziom >= 4 && L.szansa(sobota ? 0.5 : niedziela ? 0.04 : 0.2)) { // w niedzielę się nie kosi
     const d = domy.length ? domy[L.int(0, Math.min(domy.length - 1, 8))].c : ([L.z() * 100, L.od(70, 150)] as [number, number]);
     const start = L.od(5, 70);
     out.push({ rodzaj: "kosiarka", poz: wys(d[0], d[1], 0.4), naMin: 0, harmonogram: [start], g: 0.75 * (1 - 0.8 * masa), ziarno: `${p.klucz}:kosiarka`, opis: `sąsiad kosi trawnik ${Math.round(odl(d))} m od boiska (od ${Math.round(start)}. min.)` });

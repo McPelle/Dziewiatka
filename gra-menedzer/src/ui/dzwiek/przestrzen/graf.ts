@@ -24,8 +24,9 @@ export function budzetUrzadzenia(nav: { hardwareConcurrency?: number; deviceMemo
 export interface OpcjeGrafu { tryb: TrybPrzestrzeni; maxZrodel: number; powietrze: boolean; wspPowietrza?: number; warstwy?: Partial<Record<Warstwa, number>> }
 export interface Cele { trybuny: AudioNode; boisko: AudioNode; wyjscie: AudioNode }
 interface Kotwica { id: string; poz: Wektor; p: PannerNode | StereoPannerNode; lp: BiquadFilterNode | null; wej: AudioNode; ref: number }
-export interface Zrodlo { wezel: AudioNode; przesun: (poz: Wektor, czas?: number) => void; zwolnij: () => void }
+export interface Zrodlo { wezel: AudioNode; przesun: (poz: Wektor, czas?: number) => void; tor: (a: Wektor, b: Wektor, od: number, sek: number) => void; zwolnij: () => void }
 
+export const WYROWNANIE_HRTF = 4;
 const CEL_WARSTWY: Record<Warstwa, "trybuny" | "boisko"> = { trybuny: "trybuny", doping: "trybuny", boisko: "boisko", otoczenie: "boisko", pogoda: "boisko" };
 
 export class GrafPrzestrzenny {
@@ -33,6 +34,8 @@ export class GrafPrzestrzenny {
   readonly wejscie: GainNode; // wejście mastera (tu wpina się wyjście dzwiekMeczu)
   private duck: GainNode; private cisza: GainNode; private limiter: DynamicsCompressorNode; private obciecie: WaveShaperNode; private mono: GainNode; private wyj: GainNode;
   readonly warstwy: Record<Warstwa, GainNode>;
+  /** Wyrównanie poziomu panerów: HRTF w przeglądarkach gra ok. 12 dB ciszej niż „equalpower” (pomiar testera). */
+  private wyrownanie = {} as Record<Warstwa, GainNode>;
   private kotwice = new Map<string, Kotwica>();
   private sl: Sluchacz = { poz: [0, 15, 60], cel: [0, 0, 0] };
   private aktywne = 0;
@@ -56,6 +59,7 @@ export class GrafPrzestrzenny {
     for (const w of Object.keys(CEL_WARSTWY) as Warstwa[]) {
       const n = g(); n.gain.value = o.warstwy?.[w] ?? 1;
       n.connect(CEL_WARSTWY[w] === "trybuny" ? this.cisza : cele.boisko); this.warstwy[w] = n;
+      const wr = g(); wr.gain.value = o.tryb === "hrtf" ? WYROWNANIE_HRTF : 1; wr.connect(n); this.wyrownanie[w] = wr;
     }
   }
 
@@ -67,6 +71,7 @@ export class GrafPrzestrzenny {
     if (t === "mono") { this.wyj.connect(this.mono); this.mono.connect(dest); } else this.wyj.connect(dest);
     this.o.tryb = t;
     for (const k of this.kotwice.values()) if ("panningModel" in k.p) k.p.panningModel = this.model();
+    if (this.wyrownanie) for (const w of Object.values(this.wyrownanie)) w.gain.setTargetAtTime(t === "hrtf" ? WYROWNANIE_HRTF : 1, this.ctx.currentTime, 0.05);
   }
   private model(): PanningModelType { return this.o.tryb === "hrtf" ? "HRTF" : "equalpower"; }
   ustawWarstwe(w: Warstwa, g: number) { this.warstwy[w].gain.setTargetAtTime(zakres(g, 0, 1.5), this.ctx.currentTime, 0.08); }
@@ -97,7 +102,7 @@ export class GrafPrzestrzenny {
     const k = this.kotwice.get(`${id}|${warstwa}`); if (k) return k.wej;
     const p = this.panner(poz, ref), lp = this.o.powietrze ? this.ctx.createBiquadFilter() : null;
     if (lp) { lp.type = "lowpass"; lp.Q.value = 0.5; lp.connect(p); this.powietrze(lp, poz); }
-    p.connect(this.warstwy[warstwa]);
+    p.connect(this.wyrownanie[warstwa]);
     const kk: Kotwica = { id, poz, p, lp, wej: lp ?? p, ref };
     this.kotwice.set(`${id}|${warstwa}`, kk); return kk.wej;
   }
@@ -118,32 +123,35 @@ export class GrafPrzestrzenny {
     return wej;
   }
   /** Źródło punktowe z puli (z limitem węzłów); po przekroczeniu — najbliższa kotwica tej warstwy. */
-  zrodlo(poz: Wektor, warstwa: Warstwa, ref = 6): Zrodlo {
+  zrodlo(poz: Wektor, warstwa: Warstwa, ref = 12): Zrodlo {
     if (this.aktywne >= this.o.maxZrodel) {
       this.stat.doKotwicy++;
       let best: Kotwica | null = null, bd = Infinity;
       for (const k of this.kotwice.values()) { const d = Math.hypot(k.poz[0] - poz[0], k.poz[2] - poz[2]); if (d < bd) { bd = d; best = k; } }
       const wej = best?.wej ?? this.warstwy[warstwa];
       const g = this.ctx.createGain(); g.connect(wej);
-      return { wezel: g, przesun: () => undefined, zwolnij: () => { try { g.disconnect(); } catch { /* */ } } };
+      return { wezel: g, przesun: () => undefined, tor: () => undefined, zwolnij: () => { try { g.disconnect(); } catch { /* */ } } };
     }
     this.aktywne++; this.stat.maksAktywnych = Math.max(this.stat.maksAktywnych, this.aktywne);
     const p = this.panner(poz, ref);
     let lp: BiquadFilterNode | null = null;
     if (this.o.powietrze) { lp = this.ctx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.5; lp.frequency.value = wzgledem(poz, this.sl, { powietrze: this.o.wspPowietrza }).odciecie; lp.connect(p); }
-    p.connect(this.warstwy[warstwa]);
+    p.connect(this.wyrownanie[warstwa]);
     let wolne = false;
     return {
       wezel: lp ?? p,
       przesun: (q, czas = 0.05) => { ustawPoz(p, q, this.ctx.currentTime, czas); if (lp) lp.frequency.setTargetAtTime(wzgledem(q, this.sl, { powietrze: this.o.wspPowietrza }).odciecie, this.ctx.currentTime, czas); },
+      // tor przejazdu zaplanowany automatyką parametrów (dokładnie w czasie audio — także offline)
+      tor: (a, b, od, sek) => {
+        const t = this.ctx.currentTime + od;
+        if (p.positionX) { for (const [prm, i] of [[p.positionX, 0], [p.positionY, 1], [p.positionZ, 2]] as const) { prm.cancelScheduledValues(t); prm.setValueAtTime(a[i], t); prm.linearRampToValueAtTime(b[i], t + sek); } }
+        if (lp) { const m: Wektor = [(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2]; lp.frequency.setValueAtTime(wzgledem(a, this.sl).odciecie, t); lp.frequency.linearRampToValueAtTime(wzgledem(m, this.sl).odciecie, t + sek / 2); lp.frequency.linearRampToValueAtTime(wzgledem(b, this.sl).odciecie, t + sek); }
+      },
       zwolnij: () => { if (wolne) return; wolne = true; this.aktywne--; try { lp?.disconnect(); p.disconnect(); } catch { /* */ } },
     };
   }
   /** Ruch po torze (auto po drodze z OSM): liniowo od a do b przez `sek`. */
-  przejazd(z: Zrodlo, a: Wektor, b: Wektor, sek: number) {
-    const kroki = 12;
-    for (let i = 0; i <= kroki; i++) { const u = i / kroki; setTimeoutAudio(this.ctx, (sek * i) / kroki, () => z.przesun([a[0] + (b[0] - a[0]) * u, a[1], a[2] + (b[2] - a[2]) * u], sek / kroki / 3)); }
-  }
+  przejazd(z: Zrodlo, a: Wektor, b: Wektor, sek: number, od = 0) { z.tor(a, b, od, sek); }
 
   /** Przyciszenie pod komentarz/głos (ducking): atak ~80 ms, powrót ~0,6 s. */
   przycisz(wl: boolean, db = -9, za = 0) {
@@ -168,7 +176,7 @@ export class GrafPrzestrzenny {
   zwolnijWszystko() {
     for (const k of this.kotwice.values()) { try { k.lp?.disconnect(); k.p.disconnect(); } catch { /* */ } }
     this.kotwice.clear();
-    for (const n of [this.wejscie, this.duck, this.cisza, this.limiter, this.obciecie, this.mono, this.wyj, ...Object.values(this.warstwy)]) { try { n.disconnect(); } catch { /* */ } }
+    for (const n of [this.wejscie, this.duck, this.cisza, this.limiter, this.obciecie, this.mono, this.wyj, ...Object.values(this.warstwy), ...Object.values(this.wyrownanie)]) { try { n.disconnect(); } catch { /* */ } }
   }
   get liczbaKotwic() { return this.kotwice.size; }
 }
@@ -183,9 +191,4 @@ function krzywaObciecia(): Float32Array<ArrayBuffer> {
   const n = 4096, c = new Float32Array(n);
   for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1, a = Math.abs(x); c[i] = Math.sign(x) * (a <= 0.8 ? a : 0.8 + 0.18 * Math.tanh((a - 0.8) / 0.18)); }
   return c;
-}
-/** Opóźnione wywołanie w czasie audio (na żywo — setTimeout; offline — od razu, tor i tak liczony z góry). */
-function setTimeoutAudio(ctx: BaseAudioContext, sek: number, f: () => void) {
-  if (typeof OfflineAudioContext !== "undefined" && ctx instanceof OfflineAudioContext) { f(); return; }
-  setTimeout(f, sek * 1000);
 }

@@ -29,6 +29,7 @@ npx tsx scripts/testy-gry/uruchom.ts --tylko-przegladarka --dist /ścieżka/do/d
 | `--limit-zawieszenia S` | po ilu sekundach bez postępu proces kariery uznajemy za zawieszony (domyślnie 180) |
 | `--prog-dnia MS` | dzień dłuższy niż MS ms → ostrzeżenie „czas-dnia” (domyślnie 4000) |
 | `--przegladarka` / `--tylko-przegladarka` | tryb Playwright (Chromium) |
+| `--z-3d` | nie wyłączaj grafiki 3D w teście przeglądarkowym (domyślnie `dz_3d=0`: WebGL na SwiftShader w headless zabija kartę i zasłania przyciski; service worker strony jest blokowany) |
 | `--url` / `--dist` / `--html` | źródło wersji web: działający serwer, gotowy folder strony (wynik `scripts/build-strona.mjs`) albo katalog `expo export`; bez nich — świeży build jak przy wydaniu: `expo export` → `build-strona.mjs` (gra ładowana w częściach; stary jednoplikowy build już nie działa) |
 
 Kod wyjścia: 0 — brak błędów, 1 — są błędy (ostrzeżenia nie psują wyniku), 2 — awaria samego testera.

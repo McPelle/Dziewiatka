@@ -56,6 +56,8 @@ async function serwer(kat) {
   const TYPY = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".css": "text/css", ".glb": "model/gltf-binary", ".wasm": "application/wasm", ".mp3": "audio/mpeg", ".ttf": "font/ttf" };
   const srv = http.createServer((req, res) => {
     let u = decodeURIComponent((req.url || "/").split("?")[0]); if (u.endsWith("/")) u += "index.html";
+    // bez service workera: w tle pobierałby całą grę, a po instalacji przeładowuje stronę (audyt 3D gubił kontekst)
+    if (/\/sw\.js$/.test(u)) { res.writeHead(404); return res.end(); }
     const f = path.join(kat, path.normalize(u).replace(/^(\.\.[/\\])+/, ""));
     if (!f.startsWith(kat) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": TYPY[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
@@ -300,11 +302,11 @@ function porownaj(teraz, ref, pelna) {
 (async () => {
   const wynik = {}, szczegoly = {};
   const t0 = Date.now();
-  if (!flaga("--bez-sezonow")) sezony(wynik, szczegoly);
+  if (!flaga("--bez-sezonow") && !flaga("--tylko-3d")) sezony(wynik, szczegoly);
   const S = arg("--url") ? null : await serwer(STRONA);
   const URL = arg("--url") || S.url;
   try {
-    await przegladarka(wynik, szczegoly, URL);
+    if (!flaga("--tylko-3d")) await przegladarka(wynik, szczegoly, URL);
     if (!flaga("--bez-3d")) await mecz3d(wynik, szczegoly, URL);
   } finally { S?.srv.close(); }
   const hist = fs.existsSync(HIST) ? JSON.parse(fs.readFileSync(HIST, "utf8")) : [];

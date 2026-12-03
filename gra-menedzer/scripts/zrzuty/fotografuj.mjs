@@ -188,15 +188,26 @@ const wolnaPamiec = () => { try { return +(/MemAvailable:\s+(\d+)/.exec(fs.readF
 
 /** Sesja z ponowieniem: czeka na wolną pamięć, a po awarii karty (OOM) powtarza sekcję od zera (do 3 razy). */
 async function sesja(szer, wys, nazwaSekcji, cialo) {
-  const rozmiar = `${szer}x${wys}`;
+  const rozmiar = `${szer}x${wys}`; let najlepsza = null;
+  fs.rmSync(path.join(WY, "_proba"), { recursive: true, force: true });
   for (let proba = 1; proba <= 6; proba++) {
     for (let t = 0; t < 240 && wolnaPamiec() < 3000; t++) { if (t % 12 === 0) log(`  … czekam na wolną pamięć (${Math.round(wolnaPamiec())} MB)`); await new Promise((r) => setTimeout(r, 5000)); }
     const n0 = rekordy.length, nn0 = nawigacja.length;
     if (await sesjaRaz(szer, wys, nazwaSekcji, cialo)) return;
-    rekordy.splice(n0); nawigacja.splice(nn0); // zrzuty z nieudanej próby odrzucamy (pliki zostaną nadpisane)
+    // nieudana próba: zapamiętujemy jej zrzuty (pliki na dysku), a gdy kolejne próby też padną — zostaje najdłuższa
+    const czesc = { rekordy: rekordy.splice(n0), nawigacja: nawigacja.splice(nn0) };
+    if (!najlepsza || czesc.rekordy.length > najlepsza.rekordy.length) {
+      najlepsza = czesc;
+      fs.mkdirSync(path.join(WY, "_proba"), { recursive: true }); // kopia plików — następna próba nadpisze te same nazwy
+      for (const r of czesc.rekordy) try { fs.copyFileSync(path.join(WY, r.plik), path.join(WY, "_proba", path.basename(r.plik))); } catch { /* */ }
+    }
     log(`  ↻ ponawiam ${nazwaSekcji} @ ${rozmiar} (próba ${proba + 1})`);
   }
-  nawigacja.push({ rozmiar, krok: nazwaSekcji, blad: "awaria przeglądarki (brak pamięci?) — 6 prób nieudanych" });
+  if (najlepsza) {
+    for (const r of najlepsza.rekordy) try { fs.copyFileSync(path.join(WY, "_proba", path.basename(r.plik)), path.join(WY, r.plik)); } catch { /* */ }
+    rekordy.push(...najlepsza.rekordy); nawigacja.push(...najlepsza.nawigacja);
+  }
+  nawigacja.push({ rozmiar, krok: nazwaSekcji, blad: `awaria przeglądarki (brak pamięci?) — 6 prób nieudanych${najlepsza ? `, zostaje częściowa próba (${najlepsza.rekordy.length} zrzutów)` : ""}` });
 }
 
 // ———————————————————————————————————————— sekcje

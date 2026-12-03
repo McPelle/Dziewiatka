@@ -54,7 +54,8 @@ function probka(lista: { nazwa: string; s: StanGry }[]) {
 
 function unikalnosc(lista: { nazwa: string; s: StanGry }[]) {
   linia(`\n════════ UNIKALNOŚĆ (kluby × ${DNI} dni) ════════`);
-  let razem = 0; const teksty = new Set<string>(); const naKod = new Map<string, Set<string>>();
+  // unikalność liczona W OBRĘBIE świata: ten sam prawdziwy klub w dwóch ścieżkach ma (celowo, deterministycznie) te same sprawy
+  let razem = 0, unikalnych = 0; const teksty = new Set<string>(); const naKod = new Map<string, Set<string>>();
   const dna = new Map<number, string>(); let kolizjeDna = 0; let osob = 0;
   for (const { s } of lista) {
     for (const k of Object.values(s.kluby)) {
@@ -66,15 +67,17 @@ function unikalnosc(lista: { nazwa: string; s: StanGry }[]) {
         dna.set(o.dna, o.id);
       }
     }
+    const wSwiecie = new Set<string>();
     const kluby = new Los("u", s.sezon).kilka(Object.values(s.kluby).filter((k) => !k.rezerwaDla && !k.pozaLiga), 40);
     for (const k of kluby) for (let d = 0; d < DNI; d++) {
       const data = dzienDaty(s.sezon, 8, 1); data.setDate(data.getDate() + d * 5);
       const c = kontekstZycia(s, k.id, data)!;
-      for (const p of sprawyDnia(s, c, osobyKlubu(s, k.id))) { razem++; teksty.add(p.tekst); if (!naKod.has(p.kod)) naKod.set(p.kod, new Set()); naKod.get(p.kod)!.add(p.tekst); }
+      for (const p of sprawyDnia(s, c, osobyKlubu(s, k.id))) { razem++; teksty.add(p.tekst); wSwiecie.add(p.tekst); if (!naKod.has(p.kod)) naKod.set(p.kod, new Set()); naKod.get(p.kod)!.add(p.tekst); }
     }
+    unikalnych += wSwiecie.size;
   }
-  const pct = (100 * teksty.size) / Math.max(1, razem);
-  linia(`  sprawy dnia: ${razem} tekstów, unikalnych ${teksty.size} (${pct.toFixed(1)}%)`);
+  const pct = (100 * unikalnych) / Math.max(1, razem);
+  linia(`  sprawy dnia: ${razem} tekstów, unikalnych w obrębie świata ${unikalnych} (${pct.toFixed(1)}%), różnych we wszystkich światach ${teksty.size}`);
   linia("  per rodzaj: " + [...naKod.entries()].sort((a, b) => b[1].size - a[1].size).map(([k, v]) => `${k}:${v.size}`).join(" "));
   linia(`  osoby: ${osob}, kolizje DNA między różnymi osobami: ${kolizjeDna}`);
   if (pct < 85) blad(`za mało unikalnych tekstów (${pct.toFixed(1)}% < 85%)`);

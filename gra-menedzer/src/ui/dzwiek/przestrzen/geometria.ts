@@ -62,6 +62,13 @@ export function kameraTV(u: UkladStadionu, pilka: Wektor): Sluchacz {
   return { poz: [zakres(pilka[0] * 0.55, -30, 30), 10 + u.wysokosc * 0.8, PS + u.odsuniecie + 14], cel: [pilka[0], 0, pilka[2] * 0.5] };
 }
 
+/** Odległość odniesienia źródła powierzchniowego (sektor, młyn, klatka): przy typowym ujęciu TV poziom ≈ jak w miksie
+ *  bez przestrzeni, bliżej — nie głośniej (model „inverse” nie wzmacnia poniżej ref), dalej — ciszej. */
+export function refObszaru(u: UkladStadionu, poz: Wektor): number {
+  const k = kameraTV(u, [0, 0, 0]).poz;
+  return Math.max(14, Math.hypot(poz[0] - k[0], poz[1] - k[1], poz[2] - k[2]) * 0.8);
+}
+
 /** Sędzia: kilkanaście metrów od piłki, po przekątnej (system diagonalny), nie wchodzi w pole karne. */
 export function pozycjaSedziego(pilka: Wektor, ziarno = 0): Wektor {
   const strona = pilka[0] >= 0 ? 1 : -1;

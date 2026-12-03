@@ -9,7 +9,7 @@ import { dzwiekMeczu } from "../dzwiekMeczu";
 import type { ParametryZdarzenia, TypZdarzenia } from "../generator";
 import { profilStadionu, type ProfilStadionu } from "../profil";
 import { akustykaMeczu, profilPogody } from "./akustyka";
-import { kameraTV, pozycjaBramki, pozycjaSedziego, punktWSektorze, ukladStadionu, wzgledem } from "./geometria";
+import { kameraTV, refObszaru, pozycjaBramki, pozycjaSedziego, punktWSektorze, ukladStadionu, wzgledem } from "./geometria";
 import { GrafPrzestrzenny, budzetUrzadzenia, type BudzetUrzadzenia, type TrybPrzestrzeni } from "./graf";
 import type { HakPrzestrzeni, PozycjaZdarzenia } from "./hak";
 import { planDzwieku, type MeczDoPlanu, type OpcjePlanu } from "./plan";
@@ -113,7 +113,7 @@ class SilnikPrzestrzenny implements HakPrzestrzeni {
     if (rodzaj === "otoczenie") return g.warstwy.otoczenie;
     // gwar: sektory z wagą z frekwencji, dekorelowane opóźnieniami (jedna pętla → kilka „różnych” trybun)
     const ile = this.budzet.lekki ? 2 : 5;
-    const sekt = this.u.sektory.map((s, i) => ({ id: `sektor:${s.id}`, poz: s.poz, w: this.tl.sektory[i].g + 1e-3, ref: Math.max(14, s.dl * 0.4) })).sort((a, b) => b.w - a.w).slice(0, ile);
+    const sekt = this.u.sektory.map((s, i) => ({ id: `sektor:${s.id}`, poz: s.poz, w: this.tl.sektory[i].g + 1e-3, ref: refObszaru(this.u, s.poz) })).sort((a, b) => b.w - a.w).slice(0, ile);
     return g.powierzchnia(sekt, "trybuny", true);
   }
   profilIR(p: ProfilStadionu, zap: number) { return profilPogody(p, this.ak, zap); }
@@ -145,11 +145,11 @@ class SilnikPrzestrzenny implements HakPrzestrzeni {
   private obszar(o: "dom" | "gosci" | "mlyn" | "wszyscy", w: Warstwa): AudioNode {
     const k = `${o}|${w}`, g = this.graf!; let n = this.obszary.get(k);
     if (n) return n;
-    if (o === "mlyn") n = g.kotwica("mlyn", this.u.mlyn, w, 14);
-    else if (o === "gosci" && this.u.gosci) n = g.kotwica("gosci", this.u.gosci, w, 10);
+    if (o === "mlyn") n = g.kotwica("mlyn", this.u.mlyn, w, refObszaru(this.u, this.u.mlyn));
+    else if (o === "gosci" && this.u.gosci) n = g.kotwica("gosci", this.u.gosci, w, refObszaru(this.u, this.u.gosci));
     else {
       // reakcja całych trybun: sektory gospodarzy, opóźnienie = droga dźwięku do kamery (daleka trybuna „dochodzi” później)
-      const sekt = this.u.sektory.filter((s) => s.udzial > 0.04).map((s) => ({ id: `sektor:${s.id}`, poz: s.poz, w: s.udzial, ref: Math.max(14, s.dl * 0.4) }));
+      const sekt = this.u.sektory.filter((s) => s.udzial > 0.04).map((s) => ({ id: `sektor:${s.id}`, poz: s.poz, w: s.udzial, ref: refObszaru(this.u, s.poz) }));
       const wej = g.ctx.createGain(), suma = sekt.reduce((a, b) => a + b.w, 0) || 1, sl = g.sluchacz;
       for (const s of sekt) {
         const d = g.ctx.createDelay(1), gg = g.ctx.createGain();

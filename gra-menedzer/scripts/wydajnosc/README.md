@@ -34,7 +34,7 @@ npx tsx scripts/wydajnosc/profilSilnika.ts --zakres start --profil /tmp/s.cpupro
 | `--prog 15` | próg alarmu w % (domyślnie 15) |
 | `--cpu 4` / `--dni 60` | spowolnienie CPU i liczba dni `dalejDzien` |
 | `--profil` | profil CPU (CDP) nowej kariery, dni i ekranów → `profil.cpuprofile` + ranking funkcji |
-| `--bez-3d` / `--bez-sezonow` | pomija mecz 3D / przebieg 3 sezonów headless |
+| `--bez-3d` / `--bez-sezonow` / `--tylko-3d` | pomija mecz 3D / przebieg 3 sezonów headless; tylko mecz 3D (np. powtórka, gdy audyt 3D nie przeszedł) |
 | `--scenariusz KOD` | kariera headless (format `scripts/testy-gry`), domyślnie `20261203:slaskie-b-bytom:4:istniejacy:kariera:0` |
 | `--gra KATALOG` | kopia gry dla przebiegu headless (np. migawka kodu „przed”) |
 

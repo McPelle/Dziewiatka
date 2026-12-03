@@ -273,7 +273,10 @@ def ligi():
             wz.append(f"  [/{e['wzor']}/, {req}],")
         log(f"  {e['klucz']}: {im.size}")
     w.append("};"); wz.append("];")
-    open(os.path.join(GRA, "src/ui/logaLigGen.ts"), "w", encoding="utf-8").write("\n".join(w + [""] + wz) + "\n")
+    # zapis atomowy (plik tymczasowy + rename): build/metro nie złapie połowy pliku bez LOGA_LIG_WZORY
+    cel = os.path.join(GRA, "src/ui/logaLigGen.ts")
+    open(cel + ".tmp", "w", encoding="utf-8").write("\n".join(w + [""] + wz) + "\n")
+    os.replace(cel + ".tmp", cel)
     return wyn
 
 

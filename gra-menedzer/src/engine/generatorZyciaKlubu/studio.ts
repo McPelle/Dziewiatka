@@ -205,7 +205,7 @@ function rozstrzygnij(s: StanGry, st: StanZyciaKlubu, d: DecyzjaZycia, opcja: st
   try { w = t.skutek(x, d, op.id, new Los("zycie-sk", s.mojKlub, d.id, op.id)); } catch (e) { console.warn("Studio życia klubu: błąd skutku", d.kod, e); w = { tekst: "", ef: {} }; }
   zastosuj(s, st, w.ef, brak);
   st.pamiec.unshift({ d: s.licznikDni ?? 0, sezon: s.sezon, kod: d.kod, opcja: op.id, etykieta: op.etykieta, tytul: d.tytul, skutek: w.tekst, osoby: d.osoby, ...(brak ? { domyslna: true } : {}) });
-  const tekst = `${t.ikona === "medal" ? "🏅" : "📌"} ${d.tytul} — ${brak ? "bez odpowiedzi w terminie (decyzja zarządu)" : `Twoja decyzja: ${op.etykieta.toLowerCase()}`}. ${w.tekst}${opisSkutkow(w.ef, brak)}`;
+  const tekst = `${t.ikona === "medal" ? "🏅" : "📌"} ${d.tytul} — ${brak ? "bez odpowiedzi w terminie (decyzja zarządu)" : `Twoja decyzja: ${op.etykieta.charAt(0).toLowerCase()}${op.etykieta.slice(1)}`}. ${w.tekst}${opisSkutkow(w.ef, brak)}`;
   wiad(s, st, tekst, true);
   if (["wybory", "jubileusz"].includes(d.kod) || (!dom && Math.abs(w.ef.kasa ?? 0) > 20000 * skalaKwot(c.poziom))) {
     zapiszMoment(s, { klucz: `zycie|${d.id}`, typ: "inne", ikona: d.kod === "jubileusz" ? "🏅" : "👥", tytul: d.tytul, opis: w.tekst, waga: d.kod === "jubileusz" ? 2 : 1 });

@@ -12,7 +12,7 @@ import path from "node:path";
 import { ustawZiarno, przywrocLosowosc } from "./srodowisko";
 
 export interface WynikPrzegladarki { url: string; ekrany: { nazwa: string; ok: boolean; ms: number; uwagi?: string; zrzut?: string }[]; bledy: { ekran: string; tekst: string }[] }
-interface Op { url?: string; dist?: string; html?: string; wyjscie: string; ziarno: number }
+interface Op { url?: string; dist?: string; html?: string; wyjscie: string; ziarno: number; z3d?: boolean }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function playwright(): any { // Playwright jest globalny (npm -g), nie w zależnościach projektu
@@ -76,6 +76,9 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
   const zrzuty = path.join(op.wyjscie, "zrzuty"); fs.mkdirSync(zrzuty, { recursive: true });
   try {
     const kontekst = await przegl.newContext({ viewport: { width: 414, height: 860 }, deviceScaleFactor: 1, locale: "pl-PL", serviceWorkers: "block" }); // sw.js strony po instalacji przeładowuje kartę — test klikałby w znikające ekrany
+    // Grafika 3D (WebGL na programowym SwiftShader) w headless potrafi zabić kartę (Page crashed) i zasłania przyciski —
+    // domyślnie wyłączona przełącznikiem gry `dz_3d=0` (UI 2D jest tym, co testujemy); `--z-3d` zostawia 3D włączone.
+    if (!op.z3d) await kontekst.addInitScript(() => { try { localStorage.setItem("dz_3d", "0"); } catch { /* */ } });
     const strona = await kontekst.newPage();
     strona.on("pageerror", (e: Error) => wynik.bledy.push({ ekran, tekst: `${e.message}\n${(e.stack ?? "").split("\n").slice(1, 6).join("\n")}` }));
     strona.on("console", (m: { type(): string; text(): string }) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(mp3|ogg|woff)/i.test(m.text())) wynik.bledy.push({ ekran, tekst: `console.error: ${m.text().slice(0, 600)}` }); });
