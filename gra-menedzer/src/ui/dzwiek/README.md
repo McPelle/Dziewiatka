@@ -55,3 +55,41 @@ node scripts/dzwiek/buduj_worker.mjs                        # przebudowa workerK
 - Duży tłum (Ekstraklasa) rozgrzewa pulę reakcji w workerze przez kilkadziesiąt sekund — główny wątek tylko kopiuje
   gotowe bufory (pomiar przy CPU 4×: najdłuższy kawałek 14 ms, ok. 0,1–0,7% czasu wątku).
 - Wyłącznik diagnostyczny: `localStorage.dz_dzwiek_wyl = "1"`; przełącznik 3D: `localStorage.dz_dzwiek3d = "0"/"1"`.
+
+## Dźwięk przestrzenny (`przestrzen/`)
+
+Warstwa nad `dzwiekMeczu`: każde źródło stoi w świecie 3D meczu (x wzdłuż boiska ±52,5 m, z > 0 trybuna główna,
+y w górę) i jest słyszane z pozycji kamery przez `PannerNode` (HRTF na słuchawkach, stereo/mono jako zapas).
+Wszystko deterministyczne z klucza stadionu, DNA klubów, sędziego i trenera. Ładowane leniwie
+(`src/ui/leniwe/dzwiekPrzestrzenny.ts`) — moduły `przestrzen/index`, `graf`, `plan`, `otoczenie` i dane OSM
+(`ui/three/otoczenieDane`) nie trafiają do paczki startowej.
+
+| Moduł | Co robi |
+|---|---|
+| `geometria.ts` | układ trybun z pojemności/szczebla (sektory, młyn, klatka gości, ławki), kamera TV, sędzia, panorama/tłumienie/pochłanianie powietrza |
+| `akustyka.ts` | pogłos z wielkości stadionu, zadaszenia i liczby widzów (pusty kryty = długi ogon), pogoda: deszcz/śnieg skracają, wiatr rozmywa echo |
+| `reakcje.ts` | warstwy tłumu wg frekwencji; scenariusze reakcji na akcje: okazja („uuu”), gol, gol nieuznany (radość ucięta → gwizdy), faul, karny (cisza przed strzałem), słupek, obrona |
+| `dopingRytm.ts` | rytmiczny doping sektora z kultury kibiców (`generatorKibicow`): bęben, klaskanie, bezsłowna przyśpiewka pentatoniczna; protest = cisza, zgoda = doping na zmianę |
+| `sedzia.ts` | styl gwizdka z DNA i cech sędziego (`generatorSedziow`): wysokość, długość, siła, „drobne” gwizdnięcia |
+| `otoczenie.ts`, `efektyOtoczenia.ts` | okolica z OSM (niższe ligi): psy przy domach, auta/traktor na najbliższych drogach (Doppler), pociąg, dzwon kościoła (12:00, 18:00, Msze niedzielne — wg zegara meczu), kosiarka (sobota, ciepło, sucho) |
+| `graf.ts` | graf Web Audio: szyny warstw → przyciszanie pod głos (ducking) → limiter + miękkie obcięcie → (mono); limit źródeł (telefon 8, komputer 24) z kotwicami sektorów, degradacja przy przeciążeniu CPU |
+| `plan.ts` | `planDzwieku(s, mecz, opcje)` — zbiera DNA meczu: układ, akustykę, doping obu stron, sędziego, trenerów, otoczenie |
+| `ustawienia.ts` | głośność warstw (doping, boisko, otoczenie, pogoda), tryb (Auto/Słuchawki HRTF/Stereo/Mono), przyciszanie pod głos — w `UstawieniaDzwieku.tsx` |
+| `index.ts` | `SilnikPrzestrzenny` — hak `dzwiekMeczu`; `uruchom`, `ustawKamere`, `mowienie`, `zatrzymaj`; diagnostyka `window.__dzwiekPrzestrzenny` |
+
+Podpięcie: `MeczNaZywo.tsx` woła `wlaczDzwiekPrzestrzenny(...)` przy starcie meczu, `relacja.ts` zgłasza akcje
+(`dzwiekMeczu.akcja(rodzaj, …)`) i minutę. Kamera: widok 3D powinien co klatkę wołać
+`ustawKamereDzwieku([x, y, z], [celX, celY, celZ])` z `ui/dzwiek/zgodnosc`; bez tego słuchacz to wirtualna kamera TV
+prowadząca piłkę. Karta w tle: wyciszenie i wstrzymanie kontekstu.
+
+Tester (OfflineAudioContext w Chromium/Playwright — RMS, brak przesterów, panorama, ducking, limit węzłów, pogłos,
+determinizm):
+
+```bash
+npx tsx scripts/dzwiek/tester.przestrzen.ts                 # testy + rendery (ok. 1–2 min)
+npx tsx scripts/dzwiek/tester.przestrzen.ts --wav <katalog> # dodatkowo zapisuje WAV-y scen do odsłuchu
+npx tsx scripts/dzwiek/tester.przestrzen.ts --bez-przegladarki
+```
+
+Uwaga: `ConvolverNode` w Chromium liczy długie ogony pogłosu w wątku tła, więc render z pogłosem nie jest
+identyczny próbka w próbkę (poziomy zgodne do 0,05 dB); bez pogłosu i na poziomie syntezy — identyczny.

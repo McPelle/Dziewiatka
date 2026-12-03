@@ -43,14 +43,17 @@ function ranking(pr: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] }
   if (plikProfilu) { sesja.connect(); await wyslij("Profiler.enable"); await wyslij("Profiler.setSamplingInterval", { interval: 200 }); }
   if (plikProfilu && ZAKRES !== "dni") await wyslij("Profiler.start");
   const sc = zKodu(kod);
-  let t = performance.now();
+  // czas CPU procesu (user+sys) — mniej czuły na obciążenie maszyny niż czas zegarowy
+  const cpu = (od: NodeJS.CpuUsage) => { const u = process.cpuUsage(od); return (u.user + u.system) / 1000; };
+  let t = performance.now(); let c0 = process.cpuUsage();
   const s: StanGry = startKariery(sc);
-  const czasy: Record<string, number> = { start_kariery: performance.now() - t };
+  const czasy: Record<string, number> = { start_kariery: performance.now() - t, cpu_start: cpu(c0) };
   if (plikProfilu && ZAKRES === "dni") await wyslij("Profiler.start");
   if (plikProfilu && ZAKRES === "start") { const { profile } = await wyslij<{ profile: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] } }>("Profiler.stop"); fs.writeFileSync(plikProfilu, JSON.stringify(profile)); ranking(profile); }
   t = performance.now(); let n = 0; while (s.okres && n < 150) { dalejDzien(s); n++; } czasy[`okres_${n}_dni`] = performance.now() - t;
-  const dni: number[] = [];
+  const dni: number[] = []; c0 = process.cpuUsage();
   for (let i = 0; i < DNI && !s.koniecSezonu; i++) { const t0 = performance.now(); dalejDzien(s); dni.push(performance.now() - t0); }
+  czasy.cpu_dni = cpu(c0);
   czasy.dni_suma = dni.reduce((a, b) => a + b, 0); czasy.dzien_sr = czasy.dni_suma / Math.max(1, dni.length); czasy.dzien_max = Math.max(...dni);
   t = performance.now(); const tekst = JSON.stringify(s); czasy.json = performance.now() - t; czasy.zapis_kb = tekst.length / 1024;
   t = performance.now(); zapisZTekstu(tekst); czasy.wczytanie = performance.now() - t;
