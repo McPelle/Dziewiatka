@@ -152,8 +152,10 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
         window.addEventListener("online", function () { reg.update().catch(function () {}); dociagnij(); });
         setTimeout(dociagnij, 15000);
       }).catch(function () {});
-      var przeladowano = false;
-      navigator.serviceWorker.addEventListener("controllerchange", function () { if (przeladowano) return; przeladowano = true; location.reload(); });
+      // przeładowanie tylko przy zmianie wersji (był już stary service worker); pierwsza instalacja przejmuje stronę bez przeładowania —
+      // inaczej gra restartowałaby się w trakcie pierwszej rozgrywki, gdy w tle skończy się pobieranie części offline
+      var przeladowano = false, bylKontroler = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () { if (!bylKontroler) { bylKontroler = true; return; } if (przeladowano) return; przeladowano = true; location.reload(); });
     });
   })();
 </script>

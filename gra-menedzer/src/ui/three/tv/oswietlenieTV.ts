@@ -141,12 +141,12 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
   for (const p of glowice) cw[(p.x < 0 ? 0 : 1) + (p.z < 0 ? 0 : 2)].push(p);
   const maszty: [number, number][] = cw.filter((g) => g.length).map((g) => [g.reduce((a, p) => a + p.x, 0) / g.length, g.reduce((a, p) => a + p.z, 0) / g.length]);
   if (swieca && sw.spoty.length) {
-    const lux = o.poziom <= 1 ? 1.25 : o.poziom <= 3 ? 1 : o.poziom <= 5 ? 0.72 : 0.5; // Ekstraklasa ~1500–2000 lx, niższe ligi słabiej
+    const lux = o.poziom <= 1 ? 1 : o.poziom <= 3 ? 0.85 : o.poziom <= 5 ? 0.65 : 0.5; // Ekstraklasa ~1500–2000 lx, niższe ligi słabiej
     sw.spoty.forEach((sp, i) => {
       const g = cw[i]; if (!g.length) { sp.intensity *= 0.6 * lux; return; }
       const c = g.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(g.length);
       sp.position.copy(c); sp.target.position.set(-c.x * 0.3, 0, -c.z * 0.3); sp.distance = 260; sp.angle = 0.82;
-      sp.intensity = (o.noc ? 950 : 420) * lux * Math.min(1.4, 0.75 + g.length * 0.12);
+      sp.intensity = (o.noc ? 850 : 380) * lux * Math.min(1.2, 0.8 + g.length * 0.1);
     });
   }
   // poświata naświetlaczy: chmura punktów (1 wywołanie), barwa HDR > 1 — łapie ją bloom; w dzień tylko przy zmierzchu

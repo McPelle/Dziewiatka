@@ -914,6 +914,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Trawniki"
   ],
   "kosy": [
+   "Wisła Puławy",
+   "Łada Biłgoraj",
    "Wisła Kraków",
    "Widzew Łódź",
    "Ruch Chorzów",
@@ -2809,6 +2811,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Milejów"
   ],
   "kosy": [
+   "Wisła Puławy",
+   "Łada Biłgoraj",
    "Avia Świdnik",
    "Stal Stalowa Wola",
    "Podlasie Biała Podlaska",
@@ -4223,6 +4227,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Łęczna"
   ],
   "kosy": [
+   "Wisła Puławy",
    "Hetman Zamość",
    "Avia Świdnik",
    "Łada Biłgoraj",

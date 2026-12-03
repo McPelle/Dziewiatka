@@ -49,7 +49,7 @@ export function zasadyZmian(s: StanGry): ZasadyZmian {
 
 export interface ZespolLive { klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[] }
 export type TypKom = "gol" | "akcja" | "kartka" | "zmiana" | "uraz" | "info" | "taktyka" | "var" | "karny" | "stały" | "kibice";
-export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc" }
+export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc"; /** linia „🔁”: rodzaj budowy akcji (generatorAkcji, Budowa) — czyta transmisja */ akcja?: string }
 export interface ScenGol { min: number; klubId: string; strzelec: string; asysta?: string; typ: "gol" | "karny" | "samoboj"; /** kod akcji (generatorAkcji/tla.ts) */ akcja?: string }
 /** Punkt toru piłki w danej minucie (boisko 0–100: x od bramki gospodarzy do bramki gości, y od lewej linii bocznej). */
 /** Słupki bramki we współrzędnych boiska (y 0–100 przy szerokości 68 m, bramka 7,32 m) — wspólne dla silnika i widoku 3D. */
@@ -502,7 +502,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     }
     // opis budowy akcji — zawsze przy golu / anulowanym golu, czasem przy groźnej sytuacji (wstawiony przed wynikiem akcji)
     { const nowe = m.komentarz.length - kPrzed, wazny = gol || m.wazne?.typ === "var";
-      if (wazny || (xgB >= 0.3 ? G.szansa(0.45) : G.szansa(0.12))) m.komentarz.splice(Math.max(0, nowe), 0, { min: minTxt, typ: "akcja", strona, tekst: `🔁 ${opisA.tekst}` }); }
+      if (wazny || (xgB >= 0.3 ? G.szansa(0.45) : G.szansa(0.12))) m.komentarz.splice(Math.max(0, nowe), 0, { min: minTxt, typ: "akcja", strona, tekst: `🔁 ${opisA.tekst}`, akcja: opisA.budowa }); }
   } else {
     // ——— akcja bez strzału: strata, aut, rożny, spalony ———
     const r = Math.random();

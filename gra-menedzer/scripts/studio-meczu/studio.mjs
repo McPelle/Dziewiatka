@@ -67,7 +67,7 @@ const STATY = (czasy) => {
 
 async function przebieg(b, sc, wariant, wynik) {
   const kat = path.join(WY, sc.id, wariant); fs.mkdirSync(kat, { recursive: true });
-  const p = await b.newPage({ viewport: { width: 420, height: 860 }, deviceScaleFactor: 2, locale: "pl-PL" });
+  const p = await b.newPage({ viewport: { width: 420, height: 860 }, deviceScaleFactor: +arg("--dpr", 1.5), locale: "pl-PL" });
   p.setDefaultTimeout(120000);
   const bledy = []; p.on("pageerror", (e) => bledy.push(e.message.slice(0, 300))); p.on("dialog", (d) => d.dismiss());
   p.on("console", (m) => { if (m.type() === "error" && !/favicon|429|net::|Failed to load resource/.test(m.text())) bledy.push("konsola: " + m.text().slice(0, 200)); });
@@ -98,7 +98,7 @@ async function przebieg(b, sc, wariant, wynik) {
     await p.evaluate(({ sc, wariant }) => {
       localStorage.clear(); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("muzyka", "0");
       localStorage.setItem("dz_zrzuty_warunki", JSON.stringify(sc.warunki));
-      localStorage.setItem("dz_studio", JSON.stringify({ tv: wariant !== "przed", data: sc.data, godz: sc.godz, jakosc: 3 }));
+      localStorage.setItem("dz_studio", JSON.stringify({ tv: wariant !== "przed", data: sc.data, godz: sc.godz, jakosc: 3, bezWyjscia: true, dtMaks: 0.25 }));
     }, { sc, wariant });
     await p.reload({ timeout: 180000 });
     await p.getByText("Nowa kariera").first().waitFor({ state: "visible", timeout: 120000 });

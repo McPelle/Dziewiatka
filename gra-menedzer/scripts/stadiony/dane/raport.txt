@@ -1,11 +1,13 @@
-Stan: 2026-12-03 12:46
-Klubów w grze: 4069
-Z prawdziwym otoczeniem (OSM): 3432
-Z układem obiektu (OSM): 2895
-Rozmiar danych otoczenia: 8.06 MB (base64)
-Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Stan: 2026-12-03 13:27
+Klubów w grze: 4519
+Z prawdziwym otoczeniem (OSM): 3828
+Z układem obiektu (OSM): 3225
+Rozmiar danych otoczenia: 9.12 MB (base64)
+Nieznalezione / błędy (692) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
+  brak_lokalizacji: AP Deyna Warszawa
+  brak_lokalizacji: AP FFK Warszawa
   brak_lokalizacji: AP Malbork
   brak_lokalizacji: AP Team Gliwice
   brak_lokalizacji: AP Żaki Szczecin
@@ -14,10 +16,13 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Agricola Klimontów
   brak_lokalizacji: Agro-Chmiel Ujeździec
   brak_lokalizacji: Ajaks Częstochowa
+  brak_lokalizacji: Amazonka Wiśniew
+  brak_lokalizacji: Amigos Warszawa
   brak_lokalizacji: Andaluzja Brzozowice-Kamień
   brak_lokalizacji: Anioły II Garczegorze
   brak_lokalizacji: Arka Babice
   brak_lokalizacji: Arka II Gdynia
+  brak_lokalizacji: Armia Żelków
   brak_lokalizacji: Artmax Pikulice
   brak_lokalizacji: Astra Piekoszów
   brak_lokalizacji: Astra Zduny
@@ -34,6 +39,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Bałtyk Sztutowo
   brak_lokalizacji: Beskid Gilowice
   brak_lokalizacji: Biała Gwiazda Krasice
+  brak_lokalizacji: Białe Orły Warszawa
   brak_lokalizacji: Bibiczanka Bibice
   brak_lokalizacji: Borkovia Borek Wielki
   brak_lokalizacji: Borkowianka Borek
@@ -65,6 +71,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Chojniczanka II Chojnice
   brak_lokalizacji: Chojniczanka III Chojnice
   brak_lokalizacji: Chrobry Drzonowo
+  brak_lokalizacji: City Wilanów
   brak_lokalizacji: Clepardia Kraków
   brak_lokalizacji: Cobra Wężerów
   brak_lokalizacji: Cresovia Górowo Iławeckie
@@ -105,7 +112,11 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Dęby Rogowo
   brak_lokalizacji: Eko-Prod Szemud
   brak_lokalizacji: Elektron Dobczyce
+  brak_lokalizacji: EsKadra II Warszawa
+  brak_lokalizacji: EsKadra Warszawa
+  brak_lokalizacji: Escola Varsovia
   brak_lokalizacji: FASE Szczecin
+  brak_lokalizacji: FC Komorów
   brak_lokalizacji: FC Kursko
   brak_lokalizacji: FPT Banino
   brak_lokalizacji: Fairant Kraków
@@ -122,6 +133,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: GKS Iwaniska
   brak_lokalizacji: GKS Kołczygłowy
   brak_lokalizacji: GKS Miastkowo
+  brak_lokalizacji: GKS Pokrzywnica
   brak_lokalizacji: GKS Rudki
   brak_lokalizacji: GKS Straszewo
   brak_lokalizacji: GKS Szczytno
@@ -170,6 +182,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Hejnał Krzyszkowice
   brak_lokalizacji: Herkules Trzebuska
   brak_lokalizacji: Herosi Krzaki-Słomiana
+  brak_lokalizacji: Hubal Chlewiska
   brak_lokalizacji: Hubal Linów
   brak_lokalizacji: Huragan Przedbórz
   brak_lokalizacji: Husaria Łapczyca
@@ -182,6 +195,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Iskra Mokrzesz
   brak_lokalizacji: Iskra Narew
   brak_lokalizacji: Iskra Niedźwiedzice
+  brak_lokalizacji: Iskra Pilawa
   brak_lokalizacji: Iskra Połomia
   brak_lokalizacji: Iskra Radwanowice
   brak_lokalizacji: Iskra Witków Śląski
@@ -199,6 +213,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Jordan Jordanów
   brak_lokalizacji: Jordania Sopot
   brak_lokalizacji: Jurand Barciany
+  brak_lokalizacji: Jutrzenka Cegłów
   brak_lokalizacji: KKS II Koluszki
   brak_lokalizacji: KP Gdynia AP
   brak_lokalizacji: KPT Nawojowa
@@ -227,6 +242,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: KS Radoszyn
   brak_lokalizacji: KS Ropa
   brak_lokalizacji: KS Szyk
+  brak_lokalizacji: KS Teresin
   brak_lokalizacji: KS Wojciechy
   brak_lokalizacji: KS Wołczkowo-Bezrzecze
   brak_lokalizacji: KS Wysoka
@@ -246,6 +262,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Korona Bojanów
   brak_lokalizacji: Korona Brzeźnica
   brak_lokalizacji: Korona Cedry Małe
+  brak_lokalizacji: Korona Karolinowo
   brak_lokalizacji: Korona Lgota
   brak_lokalizacji: Korona Olszany
   brak_lokalizacji: Kosynierzy Łuczyce
@@ -289,6 +306,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: LKS Wojnowice
   brak_lokalizacji: LKS Zagórzany
   brak_lokalizacji: LKS Świniarsko
+  brak_lokalizacji: LUKS Rzakta
   brak_lokalizacji: LUKS Wola Radłowska
   brak_lokalizacji: LUKS Zalipie
   brak_lokalizacji: LZS Cygany
@@ -309,11 +327,14 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Laskovia Laskowa
   brak_lokalizacji: Lech Sulechów
   brak_lokalizacji: Lechia II Strawczyn
+  brak_lokalizacji: Legion II Głowaczów
   brak_lokalizacji: Lesisko Kraków
   brak_lokalizacji: Lew II Lębork
   brak_lokalizacji: Leśna Białystok
   brak_lokalizacji: Lubomir Wiśniowa
   brak_lokalizacji: MK Górnik Katowice
+  brak_lokalizacji: MKKS Błędów
+  brak_lokalizacji: MKL SEMP Siedlce
   brak_lokalizacji: MKS 32 Radziejów
   brak_lokalizacji: MKS Czerwionka
   brak_lokalizacji: MKS Debrzno
@@ -336,7 +357,11 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Mościenko Sienno
   brak_lokalizacji: Mustang Korzystno
   brak_lokalizacji: Młoda Włocławianka Włocławek
+  brak_lokalizacji: Nadbużanka II Słopsk
+  brak_lokalizacji: Nadbużanka Słopsk
   brak_lokalizacji: Nafta Chorkówka
+  brak_lokalizacji: Naprzód II Zielonki
+  brak_lokalizacji: Naprzód Zielonki
   brak_lokalizacji: Nida Oksa
   brak_lokalizacji: Nieszkowianka Nieszkowice Małe
   brak_lokalizacji: Norda Karwia
@@ -350,6 +375,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Ogrodnik II Chróścina Nyska/Czarnolas
   brak_lokalizacji: Okręt II Szczecin
   brak_lokalizacji: Oldboys Kwidzyn
+  brak_lokalizacji: Olimp Ciechanów
   brak_lokalizacji: Olimpia Boratyn
   brak_lokalizacji: Olimpia Boruszowice
   brak_lokalizacji: Olimpia Czaple Wielkie
@@ -364,9 +390,11 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Orkan Szczyrzyc
   brak_lokalizacji: Orlik Okmiany
   brak_lokalizacji: Orlęta Kielce
+  brak_lokalizacji: Orz Goworowo
   brak_lokalizacji: Orzeł Cikowice
   brak_lokalizacji: Orzeł Gołubie
   brak_lokalizacji: Orzeł Głogowo
+  brak_lokalizacji: Orzeł II Unin
   brak_lokalizacji: Orzeł Iwanowice
   brak_lokalizacji: Orzeł Konin Żagański
   brak_lokalizacji: Orzeł Miechowice Małe
@@ -380,6 +408,8 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Orły Jabłonka
   brak_lokalizacji: Orły Osowa
   brak_lokalizacji: Osa Ząbrowo
+  brak_lokalizacji: PKS II Radość Warszawa
+  brak_lokalizacji: PKS Radość Warszawa
   brak_lokalizacji: Pasja Kleosin
   brak_lokalizacji: Pasja Krosno
   brak_lokalizacji: Pasternik Ochojno
@@ -404,6 +434,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Plon Klęczany
   brak_lokalizacji: Podgórze Kraków
   brak_lokalizacji: Pogoń Cieszków
+  brak_lokalizacji: Pogoń III Grodzisk Mazowiecki
   brak_lokalizacji: Pogoń Markocice
   brak_lokalizacji: Pogoń Ryn
   brak_lokalizacji: Pogoń Wojnowice
@@ -414,6 +445,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Polanka Nieszkowice Wielkie
   brak_lokalizacji: Polesie Białków
   brak_lokalizacji: Polesie Wiązownica
+  brak_lokalizacji: Polonez Warszawa
   brak_lokalizacji: Polonia Bielany Wrocławskie
   brak_lokalizacji: Polonia Giżyn
   brak_lokalizacji: Polonia Gościęcin
@@ -433,6 +465,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Powiśle Bolesław
   brak_lokalizacji: Powiśle Pawlice-Rakowiec
   brak_lokalizacji: Prawobrzeże Świnoujście
+  brak_lokalizacji: Progres Warszawa
   brak_lokalizacji: Promień Mikluszowice
   brak_lokalizacji: Promień Szczepanowo
   brak_lokalizacji: Promyk Golasowice
@@ -440,11 +473,14 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Pub Gol Jelenia Góra
   brak_lokalizacji: Płomień Chmielów
   brak_lokalizacji: Płomień Cholerzyn
+  brak_lokalizacji: Płomień Dębe Wielkie
+  brak_lokalizacji: Płomień II Dębe Wielkie
   brak_lokalizacji: Płomień Oleszno
   brak_lokalizacji: Płomień Połomia
   brak_lokalizacji: Płomień Sokolniki
   brak_lokalizacji: Płomień Trześń
   brak_lokalizacji: Płomień Wólka Kłucka
+  brak_lokalizacji: Płudy Warszawa
   brak_lokalizacji: Quo Vadis Makoszowy
   brak_lokalizacji: RKS Grodziec
   brak_lokalizacji: Raba II Książnice
@@ -453,10 +489,13 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Radwan Skomielna Czarna
   brak_lokalizacji: Rakovia Raków
   brak_lokalizacji: Raptus Dzikowice
+  brak_lokalizacji: Relax Radziwiłłów
   brak_lokalizacji: Relax Ryjewo
   brak_lokalizacji: Rokita Kornatka
   brak_lokalizacji: Roztocze Ruda Różaniecka
   brak_lokalizacji: Ruch Steblów
+  brak_lokalizacji: SEMP II Ursynów
+  brak_lokalizacji: SEMP III Ursynów
   brak_lokalizacji: SHR Wojcieszyce
   brak_lokalizacji: SKS Dąbrowa
   brak_lokalizacji: SPZZ Przejazdowo
@@ -464,6 +503,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: San Mrzygłód
   brak_lokalizacji: Sanka Łąkta Górna / Ceramika II Muchówka
   brak_lokalizacji: Sanovia Michałówka
+  brak_lokalizacji: Santoryn Nowinki
   brak_lokalizacji: Santos Kłębowiec
   brak_lokalizacji: Santos Piwoda
   brak_lokalizacji: Sercovia Koluszki
@@ -531,6 +571,8 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: TLG Gdańsk
   brak_lokalizacji: TLG II Gdańsk
   brak_lokalizacji: TS Jodłowa
+  brak_lokalizacji: Talent II Warszawa
+  brak_lokalizacji: Talent Przyłęk
   brak_lokalizacji: Tarant Wójcin
   brak_lokalizacji: Tarnavia Tarnawa
   brak_lokalizacji: Tarnovia Tarnów
@@ -548,6 +590,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Tęcza Zendek
   brak_lokalizacji: UKS Rozwój Iława
   brak_lokalizacji: ULKS Czerteż
+  brak_lokalizacji: ULKS II Gołąbek
   brak_lokalizacji: Ulani Skępsk
   brak_lokalizacji: Unia Ciechanowiec
   brak_lokalizacji: Unia II Dolice
@@ -560,6 +603,10 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Unia Susz
   brak_lokalizacji: Unia Sędziszów
   brak_lokalizacji: Unia Wrocław
+  brak_lokalizacji: Ursus II Warszawa
+  brak_lokalizacji: Ursus III Warszawa
+  brak_lokalizacji: Ursus IV Warszawa
+  brak_lokalizacji: Ursus Warszawa
   brak_lokalizacji: Victoria II Czermin
   brak_lokalizacji: Victoria II Żyrowa
   brak_lokalizacji: Victoria Woźniki
@@ -576,6 +623,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Wembley Mosty
   brak_lokalizacji: Wiar Sierakośce
   brak_lokalizacji: Wiarusy Igołomia
+  brak_lokalizacji: Wicher Cieszewo
   brak_lokalizacji: Wicher Mogilno
   brak_lokalizacji: Wicher Staw
   brak_lokalizacji: Wicher Stróża
@@ -592,11 +640,14 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Wilkowianka Wilków
   brak_lokalizacji: Wisła Borusowa
   brak_lokalizacji: Wisła Czarny Dunajec
+  brak_lokalizacji: Wisła Jabłonna
   brak_lokalizacji: Wisła Korzeniewo
+  brak_lokalizacji: Wisła Nowy Duninów
   brak_lokalizacji: Wisłok Strzyżów
   brak_lokalizacji: Witniczanka Witnica
   brak_lokalizacji: Witów Mszana Górna
   brak_lokalizacji: Wiślanie Wola Przemykowska
+  brak_lokalizacji: Wkra Radzanów
   brak_lokalizacji: Wojak Kramarzówka
   brak_lokalizacji: Wojownik Wabcz
   brak_lokalizacji: Wola Wola Chojnata
@@ -624,6 +675,7 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Zielonka Wrząsowice
   brak_lokalizacji: Znicz Jankowice
   brak_lokalizacji: Znicz Radziłów
+  brak_lokalizacji: Zodiak Sucha
   brak_lokalizacji: Zorza Grzmiąca
   brak_lokalizacji: Zorza Zaczarnie
   brak_lokalizacji: Zorza Żarowo
@@ -631,6 +683,8 @@ Nieznalezione / błędy (638) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Zryw Książki
   brak_lokalizacji: Zryw Ożegów
   brak_lokalizacji: Złotsan Kuryłówka
+  brak_lokalizacji: ŁDK II Łosice
+  brak_lokalizacji: ŁKS II Łochów
   brak_lokalizacji: Łazowianka Łazy (Podkarpackie)
   brak_lokalizacji: Łokietek II Brześć Kujawski
   brak_lokalizacji: Łysica Bodzentyn

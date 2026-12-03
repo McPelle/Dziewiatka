@@ -465,7 +465,7 @@ export const PRZYJAZNIE: ParaDerbowa[] = [
   { a: "KP Starogard Gdański", b: "Pomezania Malbork", nazwa: "Przyjaźń kibiców" },
   { a: "KP Starogard Gdański", b: "Stomil Olsztyn", nazwa: "Przyjaźń kibiców" },
   { a: "KS Bytów", b: "Start Miastko", nazwa: "Przyjaźń kibiców" },
-  { a: "KS Wysoka", b: "Przemsza Siewierz", nazwa: "Przyjaźń kibiców" },
+  { a: "KS Wysoka (k. Łaz)", b: "Przemsza Siewierz", nazwa: "Przyjaźń kibiców" },
   { a: "KS Śniadowo", b: "Mazur Pisz", nazwa: "Przyjaźń kibiców" },
   { a: "KS Śniadowo", b: "Sparta 1951 Szepietowo", nazwa: "Przyjaźń kibiców" },
   { a: "KS Śniadowo", b: "ŁKS Łomża", nazwa: "Przyjaźń kibiców" },

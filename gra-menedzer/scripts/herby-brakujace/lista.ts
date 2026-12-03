@@ -41,7 +41,9 @@ for (const [k, v] of Object.entries(HERBY)) {
   md5Klucza.set(k, h);
   const z = kluczeMd5.get(h) ?? new Set<string>(); z.add(k); kluczeMd5.set(h, z);
 }
-const zaslepka = (k?: string) => { const h = k ? md5Klucza.get(k) : undefined; return !!h && (ZASLEPKI_MD5.has(h) || (kluczeMd5.get(h)?.size ?? 0) >= 8); };
+const bezPliku = new Set(Object.entries(HERBY).filter(([, v]) => { const f = (v as { uri?: string })?.uri; return !!f && !existsSync(f); }).map(([k]) => k));
+if (bezPliku.size) console.log(`UWAGA: ${bezPliku.size} kluczy herbów wskazuje NIEISTNIEJĄCY plik (build gry się nie uda): ${[...bezPliku].slice(0, 12).join(", ")}${bezPliku.size > 12 ? ", …" : ""}\n`);
+const zaslepka = (k?: string) => { if (k && bezPliku.has(k)) return true; const h = k ? md5Klucza.get(k) : undefined; return !!h && (ZASLEPKI_MD5.has(h) || (kluczeMd5.get(h)?.size ?? 0) >= 8); };
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
 const plikJson = arg("--json");

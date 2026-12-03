@@ -142,6 +142,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     // obiektyw TV po mapowaniu tonów: grading wg pory i pogody, winieta, rozmycie ruchu kamery, krople na szkle, grafika powtórki
     const [kolTv1, kolTv2] = barwyKlubu(kd.nazwa);
     const obiektyw: ObiektywTV | undefined = tvObraz && !ust.lekka ? obiektywTV({ pogoda: ust.pogoda, pora: osw?.pora ?? (ust.noc ? "noc" : wieczor ? "zlota" : "dzien"), kol1: kolTv1 ?? "#c8102e", kol2: kolTv2 ?? "#ffffff", lekka: ust.lekka }) : undefined;
+    if (tvObraz) { bloom.threshold = ust.noc ? 0.93 : 0.97; bloom.strength = ust.noc ? 0.6 : 0.2; } // obraz TV: kwitną światła (poświata HDR, LED), nie białe stroje
     if (obiektyw) { composer.addPass(obiektyw.pass); obiektyw.rozmiar(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio()); }
     // pogoda
     // opady animowane w shaderze (bufor statyczny, czas jako uniform) — bez przesuwania tysięcy punktów na CPU co klatkę
@@ -330,7 +331,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const torba = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.18), new THREE.MeshLambertMaterial({ color: 0xc81818 })); wDloni(fizjo, 1, torba, 0.12);
     fizjo.g.visible = false; scena.add(fizjo.g);
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
-    let wyjscie = m.min === 0 && !m.koniec ? 10 : 0;
+    let wyjscie = m.min === 0 && !m.koniec && !studio?.bezWyjscia ? 10 : 0;
     // stałe fragmenty jako sceny (karny, rożny, aut): gra stoi, zawodnicy ustawiają się, potem wykonanie; opóźnienie wznowienia po aucie/wybiciu
     const spray = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); spray.rotation.x = -Math.PI / 2; spray.position.y = 0.025; spray.visible = false; scena.add(spray);
     let staly: { typ: "karny" | "rozny" | "aut"; t: number; poz: THREE.Vector3; atak?: "dom" | "gosc"; wyk?: string } | null = null, koniecOpozn = 0, sprayT = 0;
@@ -767,7 +768,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       raf = requestAnimationFrame(petla);
       const teraz = performance.now(); const dtReal = Math.min(1, (teraz - ostatni) / 1000); ostatni = teraz; zapisKlatki(teraz);
       if (!stan.current.aktywny) return; // przerwa z szatnią 3D — jedna scena WebGL naraz
-      let dt = Math.min(0.05, dtReal); czas += dt; klatkaNr++;
+      let dt = Math.min(studio?.dtMaks ?? 0.05, dtReal); czas += dt; klatkaNr++; // studio: większy krok przy programowym renderze (zrzuty z gry, nie z tunelu)
       // auto-jakość z prawdziwego czasu klatki: najpierw głębia ostrości, potem bloom, cienie i rozdzielczość; z histerezą w górę
       fpsAcc += dtReal; fpsN++;
       if (fpsAcc >= 2) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; perf.fps = fps;

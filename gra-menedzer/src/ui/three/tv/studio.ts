@@ -6,7 +6,7 @@
 // window.__studio: perf() (FPS, czasy klatek, wywołania), kamera(tryb), ujecie(poz, cel), klatki(n) — dane do raportu studia.
 import type * as THREE from "three";
 
-export interface UstawieniaStudia { tv?: boolean; data?: string; godz?: string; jakosc?: number }
+export interface UstawieniaStudia { tv?: boolean; data?: string; godz?: string; jakosc?: number; /** bez wyjścia z tunelu */ bezWyjscia?: boolean; /** maks. krok czasu sceny [s] (domyślnie 0,05) */ dtMaks?: number }
 
 export const ustawieniaStudia = (): UstawieniaStudia | null => {
   try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_studio") : null; return t ? JSON.parse(t) as UstawieniaStudia : null; } catch { return null; }

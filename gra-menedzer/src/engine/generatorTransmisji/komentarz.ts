@@ -1,6 +1,7 @@
 // Komentarz na żywo: czyta przyrost zdarzeń meczu (gole, kartki, urazy, zmiany, statystyki, wpisy silnika)
 // i składa wypowiedzi dwóch głosów w stylu medium. Nie zmienia przebiegu meczu — tylko go opowiada.
 import { haszDna } from "../dna";
+import { czytajKod } from "../generatorAkcji/tla";
 import { przerwa, tekstMinuty, type Komentarz, type MeczLive } from "../meczNaZywo";
 import type { StanGry, Zawodnik } from "../types";
 import * as F from "./frazy";
@@ -119,9 +120,14 @@ function zapiszLinie(t: StanTransmisji, l: LiniaTransmisji[]) {
 }
 
 /** Rodzaj gola z tekstu silnika. */
-function rodzajGola(tekst: string | undefined, typ: string): string {
+function rodzajGola(tekst: string | undefined, typ: string, akcja?: string): string {
   if (typ === "karny") return "karny";
   if (typ === "samoboj") return "samoboj";
+  if (akcja) { // kod akcji z silnika (generatorAkcji/tla.ts) — pewniejszy niż tekst
+    const k = czytajKod(akcja);
+    if (k.rodzaj === "karny" || k.rodzaj === "wolny" || k.rodzaj === "rozny") return k.rodzaj;
+    return k.finisz === "dalekie" ? "dystans" : k.finisz === "glowka" ? "glowka" : k.finisz === "samnasam" ? "samnasam" : "pole";
+  }
   const t = tekst ?? "";
   if (/rzutu wolnego/.test(t)) return "wolny";
   if (/rożnym/.test(t)) return "rozny";
@@ -184,7 +190,9 @@ function kontekstMinuty(P: Pisarz, minuta: number): string | null {
 
 function komentujGol(P: Pisarz, idx: number, tekstSilnika: string | undefined, minTxt: string) {
   const g = P.m.gole[idx]; const z = P.s.zawodnicy[g.strzelec];
-  const rodz = rodzajGola(tekstSilnika, g.typ);
+  const rodz = rodzajGola(tekstSilnika, g.typ, g.akcja);
+  const kod = g.akcja ? czytajKod(g.akcja) : null;
+  const budowa = kod && F.BUDOWA_GOLA[kod.rodzaj] ? kod.rodzaj : null; // jak powstała akcja (kontra, skrzydło, pressing…)
   const strzKlub = g.typ === "samoboj" ? P.rywalId(g.klubId) : g.klubId;
   const sl: Record<string, string | number | undefined> = P.slo({
     ...slotyDr(P, g.klubId), ...slotyZaw("zaw", z), ...slotyZaw("asy", g.asysta ? P.s.zawodnicy[g.asysta] : undefined),
@@ -197,6 +205,8 @@ function komentujGol(P: Pisarz, idx: number, tekstSilnika: string | undefined, m
     let l1 = `${okrzyk(P, g.klubId)} ${P.L.wez(`og.${rodz}`, F.OPIS_GOLA[rodz])}`;
     if (g.asysta && rodz !== "karny" && P.L.szansa(0.7)) l1 += ` ${P.L.wez("asysta", F.ASYSTA)}`;
     P.dodaj("s", wstaw(l1, sl), "gol", minTxt);
+    if (budowa && P.L.szansa(0.8)) P.dodaj(P.L.szansa(0.4) ? "e" : "s", wstaw(P.L.wez(`bg.${budowa}`, F.BUDOWA_GOLA[budowa]), sl), "gol", minTxt);
+    if (kod?.blad && P.L.szansa(0.75)) P.dodaj("e", wstaw(P.L.wez("bg.blad", F.BLAD_BRAMKARZA_GOL), sl), "gol", minTxt);
     const cz: string[] = [kontekstWyniku(P, g.klubId, minuta)];
     const km = kontekstMinuty(P, minuta); if (km && P.L.szansa(0.7)) cz.push(km);
     const kz = z ? kontekstZawodnika(P, z, g.klubId, minuta, g.typ) : null;
@@ -213,7 +223,7 @@ function komentujGol(P: Pisarz, idx: number, tekstSilnika: string | undefined, m
     if (P.t.ekipa.s.charakter !== "rzeczowy" && !P.L.uzyty("powiedzonko:s") && P.L.szansa(0.18)) { P.L.zapamietaj("powiedzonko:s"); P.dodaj("s", P.t.ekipa.s.powiedzonko, "gol", minTxt); }
     return;
   }
-  const jak = P.L.wez(`jak.${rodz}`, F.JAK_GOL[rodz]);
+  const jak = P.L.wez(`jak.${rodz}`, F.JAK_GOL[rodz]) + (budowa && rodz !== "karny" && rodz !== "wolny" && rodz !== "rozny" && P.L.szansa(0.6) ? ` (${F.JAK_BUDOWA[budowa]})` : "");
   if (P.med === "tekst") {
     let l = P.L.wez(nasi ? "tg.n" : "tg.o", nasi ? F.TEKST_GOL_NASI : F.TEKST_GOL_ONI);
     const kz = z && nasi ? kontekstZawodnika(P, z, g.klubId, minuta, g.typ) : null;
@@ -287,6 +297,10 @@ function komentujWpis(P: Pisarz, c: Komentarz) {
     return;
   }
   if (c.tekst.includes("SŁUPEK") && P.mowa) { P.dodaj("s", wstaw(P.L.wez("slupek", F.SLUPEK), sl), "akcja", c.min); return; }
+  // budowanie akcji (linia „🔁” silnika z kodem budowy) — gdy akcja nie skończyła się golem (gol ma własny opis budowy)
+  if (c.tekst.startsWith("🔁") && c.akcja && P.mowa && !P.m.komentarz.some((k) => k.typ === "gol" && k.min === c.min) && P.L.szansa(0.35)) {
+    const pula = F.BUDOWA_AKCJI[c.akcja]; if (pula) P.dodaj("s", wstaw(P.L.wez(`ba.${c.akcja}`, pula), sl), "akcja", c.min);
+  }
 }
 
 function wypelniacz(P: Pisarz) {

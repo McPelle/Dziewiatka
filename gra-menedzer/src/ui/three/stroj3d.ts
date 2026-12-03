@@ -1,0 +1,267 @@
+// Stroje 3D (studio graficzne): komplet meczowy jako zdjęcie produktowe „na niewidzialnym manekinie” — koszulka, spodenki,
+// getry i korki z siatki piłkarza z Blendera (ta sama co w meczu 3D i scenach), w pozie spoczynkowej, bez ciała (widać wnętrze
+// kołnierza i rękawów). Materiał PBR z tkaninami (dzianina, splot, fałdy, szwy — zasoby/tkaniny.ts), projekt graficzny
+// z wzorStroju.ts rzutowany na tkaninę (wzór, herb, producent, sponsorzy w wersji jednokolorowej, naszywka ligi, nazwisko
+// i numer) — nadruk ma światło, fałdy i splot materiału. Z kolorem skóry (zdjęcie drużyny) widać ręce i nogi postaci.
+// Jeden współdzielony WebGLRenderer (offscreen), kolejka renderów, pamięć RAM + IndexedDB — lista wielu strojów nie
+// renderuje się co klatkę, tylko raz na komplet. Bez WebGL — stroj3d() zwraca null i UI zostaje przy StrojSvg.
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { PILKARZ_GLB } from "./modelPilkarza";
+import { nalozTkanine } from "./zasoby/tkaniny";
+import { malujProjekt, RZUT, type NaszywkaProjektu, type ProjektStroju, type WzorProjektu } from "./wzorStroju";
+import { kluczSponsorow, type SponsorzyStroju } from "../sponsorzyStroju";
+
+const WERSJA = 1;
+export interface OpcjeStroju3D {
+  baza: string; dodatek: string; wzor: string; spodenki?: string; getry?: string;
+  bramkarz?: boolean; tylkoKoszulka?: boolean; tyl?: boolean; numer?: number | string; nazwisko?: string;
+  herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
+  /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
+}
+
+const rgb = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const ok = (h: unknown, d: string) => (typeof h === "string" && /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : d);
+/** Krój kołnierza stały dla kompletu (jak w StrojSvg — deterministyczny z kolorów); bramkarz — okrągły. */
+export function kolnierzStroju(baza: string, dodatek: string, bramkarz?: boolean): "okragly" | "V" | "polo" {
+  return bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgb(baza).reduce((x, y) => x + y, 0) + rgb(dodatek)[1] * 3) % 5];
+}
+export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
+  const baza = ok(o.baza, "#1f7a43"), dodatek = ok(o.dodatek, "#ffffff");
+  return {
+    baza, dodatek, wzor: (o.wzor as WzorProjektu) || "jednolity", spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
+    bramkarz: o.bramkarz, kolnierz: kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
+    nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy,
+  };
+}
+export function kluczStroju(o: OpcjeStroju3D): string {
+  return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? 1 : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.numer ?? "", o.nazwisko ?? "",
+    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? ""].join("|");
+}
+
+// ————————————————————————————— model —————————————————————————————
+interface Czesc { nazwa: string; geo: THREE.BufferGeometry; macierz: THREE.Matrix4 }
+let czesci: Promise<Czesc[] | null> | null = null;
+function ladujCzesci(): Promise<Czesc[] | null> {
+  czesci ??= new Promise((done) => {
+    try {
+      const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      new GLTFLoader().parse(buf.buffer, "", (g) => {
+        const lista: Czesc[] = []; g.scene.updateMatrixWorld(true);
+        g.scene.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material];
+          lista.push({ nazwa: mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone() }); });
+        done(lista);
+      }, () => done(null));
+    } catch { done(null); }
+  });
+  return czesci;
+}
+
+// ————————————————————————————— materiał tkaniny z projektem —————————————————————————————
+const KOLNIERZ_GLSL = /* glsl */ `
+// gładki dekolt (z przodu niżej, z tyłu wyżej); V — wcięcie z przodu; ściągacz w kolorze dodatku; powyżej — brak materiału
+float kolnierzD(vec3 p, float typ){
+  float kat = atan(p.x, p.z - 0.005);
+  float yd = 1.566 + 0.042 * (1.0 - cos(kat)) * 0.5 - 0.012 * exp(-kat * kat * 9.0);
+  if (typ > 0.5 && typ < 1.5) yd -= 0.05 * exp(-kat * kat * 14.0);
+  if (typ > 1.5) yd += 0.008;
+  return p.y - yd;
+}`;
+
+function materialProjektu(rodzaj: "koszulka" | "spodenki", tex: THREE.Texture, p: ProjektStroju): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, side: THREE.DoubleSide });
+  const R = rodzaj === "koszulka" ? RZUT.koszulka : RZUT.spodenki;
+  const uni = {
+    uWzorTex: { value: tex }, uRzut: { value: new THREE.Vector3(R.x0, R.y1, R.s) }, uWiersz: { value: rodzaj === "koszulka" ? 0 : 1 },
+    uDod: { value: new THREE.Color(p.dodatek) }, uKol: { value: p.kolnierz === "V" ? 1 : p.kolnierz === "polo" ? 2 : 0 }, uKosz: { value: rodzaj === "koszulka" ? 1 : 0 },
+  };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uni);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSP; varying vec3 vSN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSP = position; vSN = normal;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>
+varying vec3 vSP; varying vec3 vSN; uniform sampler2D uWzorTex; uniform vec3 uRzut; uniform float uWiersz; uniform vec3 uDod; uniform float uKol; uniform float uKosz;
+${KOLNIERZ_GLSL}`)
+      .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+float kD = uKosz > 0.5 && abs(vSP.x) < 0.17 && vSP.y > 1.44 ? kolnierzD(vSP, uKol) : -1.0;
+if (kD > 0.0) discard;`)
+      .replace("#include <color_fragment>", `#include <color_fragment>
+{
+  vec3 nS = normalize(vSN);
+  float przod = smoothstep(-0.3, 0.3, nS.z * 1.4 + (vSP.z - 0.02) * 3.0);
+  vec2 uP = vec2((vSP.x - uRzut.x) / uRzut.z, (uRzut.y - vSP.y) / uRzut.z);
+  vec2 uT = vec2((-vSP.x - uRzut.x) / uRzut.z, uP.y);
+  uP = clamp(uP, 0.002, 0.998); uT = clamp(uT, 0.002, 0.998);
+  vec3 cP = texture2D(uWzorTex, vec2(uP.x * 0.5, 1.0 - (uWiersz + uP.y) * 0.5)).rgb;
+  vec3 cT = texture2D(uWzorTex, vec2(0.5 + uT.x * 0.5, 1.0 - (uWiersz + uT.y) * 0.5)).rgb;
+  diffuseColor.rgb = mix(cT, cP, przod);
+  if (kD > -0.02) { float sc = smoothstep(-0.021, -0.017, kD); diffuseColor.rgb = mix(diffuseColor.rgb, uDod * 0.92, sc); }
+  if (!gl_FrontFacing) diffuseColor.rgb *= 0.38; // wnętrze (lewa strona dzianiny w cieniu)
+}`);
+  };
+  m.customProgramCacheKey = () => "stroj3d-" + rodzaj;
+  nalozTkanine(m, rodzaj, { faldy: 1 });
+  return m;
+}
+
+function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  const uT = { value: new THREE.Color(trim) };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTrim = uT;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYG = position.y;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYG; uniform vec3 uTrim;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\nif (vYG > 0.472 || (vYG > 0.43 && vYG < 0.445)) diffuseColor.rgb = uTrim;\nif (!gl_FrontFacing) diffuseColor.rgb *= 0.35;");
+  };
+  m.customProgramCacheKey = () => "stroj3d-getry";
+  nalozTkanine(m, "getry", { faldy: 0.6 });
+  return m;
+}
+
+// ————————————————————————————— silnik —————————————————————————————
+const SZ = 320;
+interface Silnik { renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; grupa: THREE.Group; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture }
+let silnik: Silnik | null = null, brak = false;
+
+export function webglDostepny(): boolean {
+  if (brak) return false;
+  if (typeof document === "undefined" || typeof window === "undefined") return false;
+  if (silnik) return true;
+  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); if (!g) { brak = true; return false; } (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { brak = true; return false; }
+}
+
+function zbuduj(): Silnik | null {
+  if (silnik) return silnik; if (!webglDostepny()) return null;
+  try {
+    const canvas = document.createElement("canvas"); canvas.width = SZ; canvas.height = SZ * 1.5;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: "low-power" });
+    renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zwolnij(); });
+    const scena = new THREE.Scene();
+    const pm = new THREE.PMREMGenerator(renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = 0.45; pm.dispose();
+    // światło studyjne: miękki klucz z lewej-góry, wypełnienie z prawej, kontra od tyłu (obrys materiału)
+    const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scena.add(l); };
+    sw(-1.2, 2.2, 2.0, 0xfff4e6, 2.1); sw(1.6, 1.0, 1.4, 0xdfe8ff, 0.7); sw(0.3, 1.8, -2.2, 0xffffff, 1.3); scena.add(new THREE.HemisphereLight(0xdfe7f2, 0x30343c, 0.55));
+    const kamera = new THREE.PerspectiveCamera(16, 1, 0.5, 20);
+    const grupa = new THREE.Group(); scena.add(grupa);
+    const plotno = document.createElement("canvas");
+    const tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
+    silnik = { renderer, scena, kamera, grupa, plotno, tex };
+    return silnik;
+  } catch { brak = true; return null; }
+}
+function zwolnij() {
+  const s = silnik; silnik = null; if (!s) return;
+  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }
+}
+
+/** Tkaniny (mapy normalnych i ORM) dekodują się asynchronicznie — pierwszy render czeka na nie (najwyżej 3 s). */
+function gotoweTekstury(ms: THREE.MeshStandardMaterial[]): Promise<void> {
+  const t = ms.flatMap((m) => [m.normalMap, m.roughnessMap]).filter(Boolean) as THREE.Texture[];
+  const t0 = Date.now();
+  return new Promise((ok) => { const k = () => { if (t.every((x) => (x.image as HTMLImageElement | undefined)?.width) || Date.now() - t0 > 3000) ok(); else setTimeout(k, 30); }; k(); });
+}
+const ODCIEN_SKORY = (h: string) => new THREE.Color(h);
+
+/** Renderuje komplet (dataURL WebP/PNG z przezroczystym tłem). */
+async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
+  const s = zbuduj(); if (!s) return null;
+  const lista = await ladujCzesci(); if (!lista) return null;
+  const p = projektZOpcji(o);
+  await malujProjekt(p, 1024, s.plotno); s.tex.needsUpdate = true;
+  // scena: nowe materiały dla tego kompletu (stare zwalniane)
+  for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material; m.dispose(); }
+  const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);
+  const trimG = p.getry.toLowerCase() === p.dodatek.toLowerCase() ? p.baza : p.dodatek;
+  const getry = materialGetrow(p.getry, trimG);
+  const skora = o.skora ? new THREE.MeshStandardMaterial({ color: ODCIEN_SKORY(o.skora), roughness: 0.6 }) : null;
+  if (skora) skora.onBeforeCompile = (sh) => { // skóra tylko poniżej dekoltu (głowę dokłada portret)
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYS;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYS = position.y;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYS;").replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vYS > 1.56) discard;");
+  };
+  const buty = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.32, metalness: 0.05 });
+  await gotoweTekstury([kosz, spod, getry]);
+  const tylko = !!o.tylkoKoszulka;
+  const podniesienie = tylko || o.skora ? 0 : 0.2; // getry i korki bliżej spodenek (kompozycja zdjęcia produktowego)
+  for (const c of lista) {
+    let mat: THREE.Material | null = null, dy = 0;
+    switch (c.nazwa) {
+      case "Koszulka": mat = kosz; break;
+      case "Przedramie": mat = p.bramkarz ? kosz : skora; break; // bramkarz: długi rękaw
+      case "Spodenki": mat = tylko ? null : spod; break;
+      case "Getry": mat = tylko ? null : getry; dy = podniesienie; break;
+      case "Skarpety": mat = tylko ? null : getry; dy = podniesienie; break;
+      case "Buty": mat = tylko ? null : buty; dy = podniesienie; break;
+      case "Dlonie": mat = p.bramkarz ? new THREE.MeshStandardMaterial({ color: p.dodatek, roughness: 0.7 }) : skora; break;
+      case "Skora": mat = skora && !tylko ? skora : null; break;
+      default: mat = null;
+    }
+    if (!mat) continue;
+    const mesh = new THREE.Mesh(c.geo, mat); mesh.matrixAutoUpdate = false; mesh.matrix.copy(c.macierz); if (dy) mesh.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, dy, 0));
+    mesh.frustumCulled = false; s.grupa.add(mesh);
+  }
+  // kadr: lekko z boku (bryła), przód albo plecy
+  const W = SZ, H = tylko ? Math.round(SZ * 0.8) : Math.round(SZ * 1.5);
+  s.renderer.setSize(W, H, false); s.kamera.aspect = W / H;
+  const yC = tylko ? 1.31 : o.skora ? 1.0 : 1.1, wys = tylko ? 0.74 : o.skora ? 1.66 : 1.5;
+  const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * 1.04;
+  const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : 0.2);
+  s.kamera.position.set(Math.sin(kat) * odl, yC + 0.12, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix();
+  s.renderer.setClearColor(0x000000, 0); s.renderer.clear();
+  s.renderer.render(s.scena, s.kamera);
+  try { const c = s.renderer.domElement; const w = c.toDataURL("image/webp", 0.9); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); } catch { return null; }
+}
+
+// ————————————————————————————— kolejka i pamięć —————————————————————————————
+const PAMIEC_MAX = 160, IDB_MAX = 600;
+const pamiec = new Map<string, string>();
+const oczekujace = new Map<string, Promise<string | null>>();
+let lancuch: Promise<unknown> = Promise.resolve();
+function zapamietaj(k: string, v: string) { if (pamiec.has(k)) pamiec.delete(k); pamiec.set(k, v); if (pamiec.size > PAMIEC_MAX) pamiec.delete(pamiec.keys().next().value as string); }
+let baza: Promise<IDBDatabase | null> | null = null;
+function idb(): Promise<IDBDatabase | null> {
+  baza ??= new Promise((ok) => {
+    try {
+      if (typeof indexedDB === "undefined") return ok(null);
+      const r = indexedDB.open("dziewiatka-stroje3d", 1);
+      r.onupgradeneeded = () => { const s = r.result.createObjectStore("s"); s.createIndex("t", "t"); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
+    } catch { ok(null); }
+  });
+  return baza;
+}
+function idbCzytaj(k: string): Promise<string | null> {
+  return idb().then((db) => new Promise((ok) => { if (!db) return ok(null); try { const r = db.transaction("s", "readonly").objectStore("s").get(k); r.onsuccess = () => ok((r.result as { d?: string } | undefined)?.d ?? null); r.onerror = () => ok(null); } catch { ok(null); } }));
+}
+let zapisy = 0;
+function idbZapisz(k: string, d: string) {
+  void idb().then((db) => {
+    if (!db) return;
+    try {
+      const tx = db.transaction("s", "readwrite"); const s = tx.objectStore("s"); s.put({ d, t: Date.now() }, k);
+      if (++zapisy % 40 === 0) { const c = s.count(); c.onsuccess = () => { let n = c.result - IDB_MAX; if (n <= 0) return; n += 60; const kur = s.index("t").openCursor(); kur.onsuccess = () => { const cur = kur.result; if (!cur || n-- <= 0) return; cur.delete(); cur.continue(); }; }; }
+    } catch { /* pełna pamięć */ }
+  });
+}
+
+/** Obraz kompletu z pamięci RAM (synchronicznie). */
+export function stroj3dZPamieci(o: OpcjeStroju3D): string | null { return pamiec.get(kluczStroju(o)) ?? null; }
+/** Obraz kompletu 3D (dataURL z przezroczystym tłem) albo null (brak WebGL / błąd). Rendery idą po kolei, jeden na klatkę. */
+export function stroj3d(o: OpcjeStroju3D): Promise<string | null> {
+  const k = kluczStroju(o);
+  const m = pamiec.get(k); if (m) return Promise.resolve(m);
+  const w = oczekujace.get(k); if (w) return w;
+  if (!webglDostepny()) return Promise.resolve(null);
+  const pr = idbCzytaj(k).then((z) => {
+    if (z) { zapamietaj(k, z); return z; }
+    const zad = lancuch.then(() => new Promise<void>((r) => (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(() => r()) : setTimeout(r, 16))))
+      .then(() => renderuj(o)).catch(() => null)
+      .then((u) => { if (u) { zapamietaj(k, u); idbZapisz(k, u); } return u; });
+    lancuch = zad; return zad;
+  }).finally(() => oczekujace.delete(k));
+  oczekujace.set(k, pr);
+  return pr;
+}
+/** Do testów: render bez pamięci. */
+export function stroj3dTeraz(o: OpcjeStroju3D): Promise<string | null> { return renderuj(o); }

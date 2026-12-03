@@ -23,12 +23,13 @@ const PALETY: [string, string][] = [
   ["#d62828", "#003049"], ["#0f4c5c", "#e36414"], ["#22223b", "#c9ada7"], ["#005f73", "#94d2bd"], ["#bc4749", "#386641"], ["#212529", "#e9c46a"],
 ];
 const KROJE = [
-  { r: "'Arial Black', 'Helvetica Neue', Arial, sans-serif", w: 900, sz: 0.62 },
-  { r: "'Trebuchet MS', 'Segoe UI', Arial, sans-serif", w: 700, sz: 0.56 },
-  { r: "Georgia, 'Times New Roman', serif", w: 700, sz: 0.55 },
-  { r: "Verdana, Tahoma, Arial, sans-serif", w: 700, sz: 0.6 },
-  { r: "'Arial Narrow', 'Helvetica Neue', Arial, sans-serif", w: 700, sz: 0.48 },
-  { r: "Tahoma, Verdana, Arial, sans-serif", w: 800, sz: 0.58 },
+  // sz — średnia szerokość wersalika w em (do układu; napis i tak jest dociągany do tej szerokości atrybutem textLength)
+  { r: "'Arial Black', 'Helvetica Neue', Arial, sans-serif", w: 900, sz: 0.84 },
+  { r: "'Trebuchet MS', 'Segoe UI', Arial, sans-serif", w: 700, sz: 0.66 },
+  { r: "Georgia, 'Times New Roman', serif", w: 700, sz: 0.74 },
+  { r: "Verdana, Tahoma, Arial, sans-serif", w: 700, sz: 0.76 },
+  { r: "'Arial Narrow', 'Helvetica Neue', Arial, sans-serif", w: 700, sz: 0.56 },
+  { r: "Tahoma, Verdana, Arial, sans-serif", w: 800, sz: 0.68 },
 ];
 
 /** Parametry marki z nazwy — stałe dla danej nazwy (DNA logo). */
@@ -90,8 +91,8 @@ function znakSvg(nazwa: string, d: ReturnType<typeof dnaLogo>, k1: string, k2: s
 
 /** Szerokość napisu (przybliżenie metryk kroju) — do układu bez pomiaru w przeglądarce. */
 function szerokoscNapisu(t: string, sz: number, d: ReturnType<typeof dnaLogo>): number {
-  let w = 0; for (const c of t) w += /[MWŚŻĆ@]/.test(c) ? 0.86 : /[IJ1.!,' ]/.test(c) ? 0.34 : /[a-ząęółżźćń]/.test(c) ? 0.56 : 0.7;
-  return w * sz * (d.kroj.w >= 900 ? 1.1 : 1) * (d.kroj.sz < 0.5 ? 0.82 : 1) + t.length * d.rozstaw * sz;
+  let w = 0; for (const c of t) w += /[MWŚŻĆ@]/.test(c) ? 1.22 : /[IJ1.!,' ]/.test(c) ? 0.42 : /[a-ząęółżźćńfrt]/.test(c) ? (/[ilj]/.test(c) ? 0.42 : 0.82) : 1;
+  return w * sz * d.kroj.sz + t.length * d.rozstaw * sz;
 }
 
 /** Logo sponsora jako SVG. Domyślnie układ poziomy, kolor, przezroczyste tło. */
@@ -101,8 +102,6 @@ export function logoSponsora(nazwa: string, o: OpcjeLogo = {}): LogoSvg {
   const k1 = mono ?? d.kolor, k2 = mono ? mono : d.akcent;
   // w wersji jednokolorowej wycięcia są przezroczyste (maska) — na koszulce prześwituje materiał
   const kt = mono ? "none" : o.tlo ?? "#ffffff";
-  const ciecie = mono ? `fill-opacity="0"` : "";
-  void ciecie;
   const napis = esc(d.wersaliki ? nazwa.toUpperCase() : nazwa);
   const H = 100;
   const sz = 54 * d.proporcja;
@@ -113,7 +112,8 @@ export function logoSponsora(nazwa: string, o: OpcjeLogo = {}): LogoSvg {
   const txt = (x: number, y: number, anchor: string, s = sz) => {
     // akcent: pierwsza litera w kolorze akcentu (część marek), kreska pod napisem (część marek)
     const tt = d.akcentLitera && !mono && napis.length > 2 ? `<tspan fill="${kolAk}">${napis.slice(0, 1)}</tspan>${napis.slice(1)}` : napis;
-    return `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${d.kroj.r}" font-weight="${d.kroj.w}" font-size="${f(s)}"${ls} fill="${kolNapisu}">${tt}</text>`;
+    const dl = szerokoscNapisu(d.wersaliki ? nazwa.toUpperCase() : nazwa, s, d);
+    return `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${d.kroj.r}" font-weight="${d.kroj.w}" font-size="${f(s)}"${ls} textLength="${f(dl)}" lengthAdjust="spacingAndGlyphs" fill="${kolNapisu}">${tt}</text>`;
   };
   let w: number, h: number, body: string;
   if (uklad === "znak") { w = 100; h = 100; body = znak(0, 0, 100); }
