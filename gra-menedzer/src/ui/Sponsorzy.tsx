@@ -9,6 +9,7 @@ import type { Sponsor, SponsorTyp, StanGry } from "../engine/types";
 import { LogoMarki } from "./LogoMarki";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { mnoznikOferty, NAZWA_MIEJSCA, reklamyStroju } from "../engine/generatorReklamStroju";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const potwierdz = (t: string, ok: () => void) => {
@@ -22,6 +23,15 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const klub = s.kluby[s.mojKlub];
   const wszystkie = SPONSOR_GRUPY.flatMap((g) => g.typy);
   const aktywne = wszystkie.filter((t) => umowaSponsora(s, t)).length;
+  // gdzie eksponowany każdy sponsor (generatorReklamStroju): mecz ligowy i — gdy klub gra w Europie — mecz UEFA
+  const rekLiga = reklamyStroju(s, null, s.mojKlub);
+  const rekUefa = s.europa && s.europa.faza === "w_toku" ? reklamyStroju(s, `${{ LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferencji" }[s.europa.rozgrywki]} — ${s.europa.nazwaRundy}`, s.mojKlub) : null;
+  const gdzie = (nazwa: string) => {
+    const e = rekLiga.ekspozycja.find((x) => x.nazwa === nazwa); if (!e) return null;
+    const u = rekUefa?.ekspozycja.find((x) => x.nazwa === nazwa);
+    const dod = e.dodatkowe.filter((m) => m !== e.miejsce).map((m) => NAZWA_MIEJSCA[m]);
+    return `📍 ${NAZWA_MIEJSCA[e.miejsce]}${dod.length ? ` + ${dod.join(", ")}` : ""}${u && e.naStroju && !u.naStroju ? ` · w meczach UEFA bez koszulki (${NAZWA_MIEJSCA[u.miejsce]})` : ""}`;
+  };
 
   const pokazOferty = (typ: SponsorTyp) => {
     if (otwarty === typ) { setOtwarty(null); return; }
@@ -66,6 +76,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       ) : (
                         <Text style={{ color: K.czerwony }}>wolne miejsce — podpisz partnera</Text>
                       )}
+                      {sp && gdzie(sp.nazwa) ? <Text style={[st.maly, { fontSize: 10, color: K.szary }]}>{gdzie(sp.nazwa)}</Text> : null}
                       {sp ? <Text style={[st.maly, { fontSize: 10 }]}>Zerwanie przed terminem: kara {zl(kara)}</Text> : null}
                     </View>
                   </View>
@@ -85,6 +96,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 {otwarty === typ && (
                   <View style={{ marginTop: 6, backgroundColor: K.karta, borderRadius: 8, padding: 6 }}>
                     {sp ? <Text style={[st.maly, { color: M.akcent, marginBottom: 4 }]}>⚠ Trwa umowa z {sp.nazwa} — nowa oferta oznacza karę {zl(kara)}.</Text> : null}
+                    {(() => { const mo = mnoznikOferty(s, typ); return mo.powody.length ? <Text style={[st.maly, { fontSize: 10, color: K.szary, marginBottom: 4 }]}>Wycena ×{mo.mnoznik.toFixed(2)}: {mo.powody.join("; ")}.</Text> : null; })()}
                     {oferty.length === 0 && <Text style={st.maly}>Brak ofert w tej kategorii — spróbuj ponownie po kolejnej kolejce (lepsze wyniki i frekwencja przyciągają sponsorów).</Text>}
                     {oferty.map((o, i) => (
                       <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, gap: 6 }]}>
@@ -104,6 +116,14 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           })}
         </View>
       ))}
+      <View style={{ marginTop: 10, backgroundColor: K.karta, borderRadius: 8, padding: 8 }}>
+        <Text style={[st.maly, { color: M.akcent, fontWeight: "800" }]}>EKSPOZYCJA W MECZU LIGOWYM ({rekLiga.rozgrywki.nazwa})</Text>
+        <Text style={st.maly}>Koszulka: {rekLiga.ekspozycja.filter((e) => e.naStroju).map((e) => `${e.napis} — ${NAZWA_MIEJSCA[e.miejsce]}`).join("; ") || "brak"}.</Text>
+        <Text style={st.maly}>Stadion i program: {rekLiga.ekspozycja.filter((e) => !e.naStroju).map((e) => `${e.napis} — ${NAZWA_MIEJSCA[e.miejsce]}`).join("; ") || "brak"}.</Text>
+        {rekLiga.konflikty.map((k) => <Text key={k.sponsor} style={[st.maly, { color: K.szary }]}>⚖ {k.sponsor}: {k.skutek}</Text>)}
+        {rekLiga.zablokowani.map((k) => <Text key={k.nazwa} style={[st.maly, { color: K.czerwony }]}>⛔ {k.nazwa}: {k.powod}</Text>)}
+        <Text style={[st.maly, { fontSize: 10, color: K.szary, marginTop: 2 }]}>{rekLiga.zasady.opis}.</Text>
+      </View>
       <Text style={[st.maly, { marginTop: 6 }]}>Kluczowi sponsorzy odnawiają się co sezon automatycznie; partnerów dodatkowych pozyskujesz sam. Zerwanie trwającej umowy kosztuje 50% wartości pozostałych sezonów.</Text>
     </View>
   );
