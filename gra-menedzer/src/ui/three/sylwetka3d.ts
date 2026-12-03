@@ -64,9 +64,10 @@ function nalozSkale(korzen: THREE.Object3D, cel: Record<string, V3>) {
 }
 
 /** Budowa osoby do 3D: podana wprost (scena zna zawodnika i ligę) albo z DNA i roli (kibic, steward, sędzia…). */
-export function budowaDo3D(o: { budowa?: BudowaCiala; dna?: number; rola?: RolaOsoby; osoba?: string; seed?: number }, h0: number): BudowaCiala {
+export function budowaDo3D(o: { budowa?: BudowaCiala; dna?: number; rola?: RolaOsoby; osoba?: string; seed?: number; cywil?: boolean }, h0: number): BudowaCiala {
   if (o.budowa) return o.budowa;
-  try { return budowaOsoby({ dna: o.dna ?? h0, id: o.osoba ?? `seed:${o.seed ?? 0}` }, rolaBudowy(o.rola)); }
+  // bez roli: postać w cywilu (prezes, rzecznik, dziennikarz, asystent społeczny) = przekrój dorosłych; w stroju = zawodnik
+  try { return budowaOsoby({ dna: o.dna ?? h0, id: o.osoba ?? `seed:${o.seed ?? 0}` }, o.rola == null && o.cywil ? "kibic" : rolaBudowy(o.rola)); }
   catch { return { wzrost: 180, waga: 76, bmi: 23.5, somatotyp: "mezomorfik", szerokosc: 0.4 }; }
 }
 

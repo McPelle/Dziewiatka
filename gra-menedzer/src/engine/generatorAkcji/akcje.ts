@@ -264,6 +264,9 @@ export function budujAkcje(w: WejscieAkcji): OpisAkcji {
   if (nawierz && L.szansa(0.12)) cz.push(L.wez(nawierz));
   else if (budowa !== "prostopadla" && budowa !== "klepka" && budowa !== "wyrzutAutu" && L.szansa(0.4)) cz.push(wybierzFrag(c, SRODEK, cz[cz.length - 1]).t);
   if (!(budowa === "prostopadla" && w.finisz === "samnasam" && L.szansa(0.3)) && !(budowa === "klepka")) cz.push(wybierzFrag(c, OSTATNIE[w.finisz], cz[cz.length - 1]).t);
+  // budowa ciała (engine/budowa.ts): „wieża” wygrywa główkę, mały technik zaskakuje wyskokiem — z umiarem
+  { const wz = w.finisz === "glowka" ? w.aktorzy.strzelec?.wzrost : undefined;
+    if (wz && (wz >= 189 || wz <= 173) && L.szansa(0.3)) cz.push(wz >= 189 ? `${A.strzelec.M} (${wz} cm) wygrywa główkę z obrońcą` : `${A.strzelec.M}, choć ma ${wz} cm, wyskakuje najwyżej w polu karnym`); }
   // złożenie zdania: różne łączniki (bez powtórzenia tego samego łącznika)
   let tekst = cz[0]; const uzyte: string[] = [];
   for (let i = 1; i < cz.length; i++) { const l = L.wez([", ", " — ", ", a potem ", "; ", ", a "].filter((x) => !uzyte.includes(x) && !(x.startsWith(", a") && (cz[i].includes(", a ") || uzyte.some((u) => u.startsWith(", a")))))); uzyte.push(l); tekst += l + cz[i]; }

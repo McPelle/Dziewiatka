@@ -81,6 +81,10 @@ export const IKONY: Record<string, [string, string?]> = {
   rekawica: ["M7 21v-4L4.5 12V7.5a1.5 1.5 0 013 0V11M7.5 9V4.5a1.5 1.5 0 013 0V10M10.5 9.5V3.5a1.5 1.5 0 013 0V10M13.5 9.5v-5a1.5 1.5 0 013 0v6M16.5 10.5l1.2-1.4a1.5 1.5 0 012.3 1.9L16 17v4z", "M7 17h9v4H7z"],
   zegar: [o(12, 12, 9) + "M12 7v5l3 2"],
   autobus: ["M5 4h14v13H5zM5 11h14M7.5 17v2.5M16.5 17v2.5M8 14.2h.5M15.5 14.2h.5", "M5 4h14v7H5z"],
+  // budowa ciała (engine/budowa.ts): miarka wzrostu z sylwetką, waga łazienkowa, sylwetka (typ budowy)
+  wzrost: ["M17 3v18M15 3h4M15 21h4M17 7h2M17 11h2M17 15h2" + o(8.5, 5, 2) + "M8.5 8v6.5M5 10.5l3.5-1.5 3.5 1.5M8.5 14.5L6.5 21M8.5 14.5l2 6.5", o(8.5, 5, 2)],
+  waga: ["M4 6h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zM7.5 12a4.5 4.5 0 019 0M12 12l2-2.5M9 16.5h6", "M7.5 12a4.5 4.5 0 019 0z"],
+  sylwetka: [o(12, 4.5, 2.2) + "M8 9h8l1 6h-2l-.5 6.5h-5L9 15H7z", "M8 9h8l1 6h-2l-.5 6.5h-5L9 15H7z"],
 };
 
 /** Emoji używane w interfejsie → ikona wektorowa (wariant z „️” jest normalizowany). */
@@ -93,7 +97,7 @@ export const EMOJI: Record<string, keyof typeof IKONY> = {
   "📌": "pinezka", "📍": "pinezka", "📐": "ekierka", "🧭": "kompas", "🤖": "robot", "🗣": "megafon", "📣": "megafon", "📢": "megafon", "🕸": "radar", "🏋": "hantel", "💪": "hantel",
   "🎟": "bilet", "🎫": "bilet", "©": "copyright", "🚑": "krzyz", "🩺": "krzyz", "🔍": "lupa", "🔎": "lupa", "⭐": "gwiazda", "🌟": "gwiazda", "📰": "gazeta", "🗞": "gazeta",
   "📋": "schowek", "⚙": "zebatka", "🛠": "zebatka", "🗺": "mapa", "🎙": "mikrofon", "🎤": "mikrofon", "⚠": "ostrzezenie", "✅": "zaznacz", "✔": "zaznacz", "🏠": "dom", "🏡": "dom",
-  "💾": "dyskietka", "⚡": "blyskawica", "🚩": "flaga", "🏁": "flaga", "❤": "serce", "🔥": "ogien", "🏥": "szpital", "🧤": "rekawica", "🕐": "zegar", "⏰": "zegar", "🚌": "autobus",
+  "💾": "dyskietka", "⚡": "blyskawica", "🚩": "flaga", "🏁": "flaga", "❤": "serce", "🔥": "ogien", "🏥": "szpital", "🧤": "rekawica", "🕐": "zegar", "⏰": "zegar", "🚌": "autobus", "📏": "wzrost", "⚖": "waga",
 };
 
 const norm = (z: string) => z.replace(/[︎️]/g, "").trim();

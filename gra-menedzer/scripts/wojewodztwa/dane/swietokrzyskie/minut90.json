@@ -411,5 +411,362 @@
    "wymiary": "102 x 68 m",
    "oswietlenie": "brak"
   }
+ },
+ "1488": {
+  "id": "1930",
+  "nazwa90": "Lechia Strawczyn",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1930&id_sezon=109",
+   "rok": 1995,
+   "zalozenie": "21 czerwca 1995",
+   "barwy": "czerwono-niebieskie",
+   "pojemnosc": 1700,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9863": {
+  "id": "12055",
+  "nazwa90": "Pogoń 1945 Staszów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12055&id_sezon=109",
+   "barwy": "żółto-zielono-czarne",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1489": {
+  "id": "14367",
+  "nazwa90": "GOKiS Masłów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14367&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8432": {
+  "id": "24338",
+  "nazwa90": "Dziki Skarżysko-Kamienna",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24338&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8430": {
+  "id": "1932",
+  "nazwa90": "Zryw Łopuszno",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1932&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8051": {
+  "id": "13583",
+  "nazwa90": "Moravia II Morawica",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13583&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6670": {
+  "id": "19225",
+  "nazwa90": "Granat Borki",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19225&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 550,
+   "oswietlenie": "brak"
+  }
+ },
+ "6297": {
+  "id": "18312",
+  "nazwa90": "KS Smyków",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18312&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5296": {
+  "id": "12727",
+  "nazwa90": "Sokół Rykoszyn",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12727&id_sezon=109",
+   "barwy": "czarno-zielono-żółte",
+   "pojemnosc": 150,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5294": {
+  "id": "1921",
+  "nazwa90": "Nidzianka Bieliny",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1921&id_sezon=109",
+   "barwy": "błękitno-biało-czarne",
+   "pojemnosc": 2000,
+   "wymiary": "108 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5292": {
+  "id": "8426",
+  "nazwa90": "Gród Ćmińsk",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8426&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5253": {
+  "id": "1935",
+  "nazwa90": "GKS Fałków",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1935&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5252": {
+  "id": "16013",
+  "nazwa90": "Płomień Wólka Kłucka",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16013&id_sezon=109",
+   "barwy": "czarno-żółto-czerwone",
+   "wymiary": "98 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5208": {
+  "id": "1561",
+  "nazwa90": "Skała Tumlin",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1561&id_sezon=109",
+   "rok": 1950,
+   "zalozenie": "15 września 1950",
+   "barwy": "żółto-zielono-czerwone",
+   "pojemnosc": 350,
+   "wymiary": "95 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5248": {
+  "id": "304",
+  "nazwa90": "Polonia Białogon (Kielce)",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce I",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=304&id_sezon=109",
+   "barwy": "żółto-czerwono-białe",
+   "pojemnosc": 800,
+   "wymiary": "100 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9619": {
+  "id": "27799",
+  "nazwa90": "Płomień Oleszno",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27799&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5285": {
+  "id": "1944",
+  "nazwa90": "Piast Stopnica",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1944&id_sezon=109",
+   "barwy": "czarno-biało-czerwone",
+   "wymiary": "101 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5280": {
+  "id": "1924",
+  "nazwa90": "Zryw Skroniów",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1924&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "5276": {
+  "id": "14365",
+  "nazwa90": "Nida Sobków",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14365&id_sezon=109",
+   "barwy": "czerwono-biało-złote",
+   "pojemnosc": 560,
+   "wymiary": "100 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5273": {
+  "id": "1378",
+  "nazwa90": "Piaskowianka Piaski",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1378&id_sezon=109",
+   "barwy": "czerwono-białe",
+   "pojemnosc": 500,
+   "wymiary": "100 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5269": {
+  "id": "13582",
+  "nazwa90": "Nidzica Dobiesławice",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13582&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "5266": {
+  "id": "1949",
+  "nazwa90": "Wisła Nowy Korczyn",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1949&id_sezon=109",
+   "barwy": "biało-czerwono-niebieskie",
+   "wymiary": "92 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5262": {
+  "id": "1942",
+  "nazwa90": "Polanie Pierzchnica",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1942&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 400,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5259": {
+  "id": "1943",
+  "nazwa90": "Gród Wiślica",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1943&id_sezon=109",
+   "barwy": "czerwono-biało-zielone",
+   "pojemnosc": 500,
+   "wymiary": "102 x 69 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5244": {
+  "id": "10656",
+  "nazwa90": "LKS Bolmin",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10656&id_sezon=109",
+   "rok": 2004,
+   "zalozenie": "26 listopada 2004",
+   "barwy": "zielono-biało-żółte",
+   "oswietlenie": "brak"
+  }
+ },
+ "5240": {
+  "id": "859",
+  "nazwa90": "Bucovia Bukowa",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=859&id_sezon=109",
+   "barwy": "czerwono-białe",
+   "pojemnosc": 500,
+   "wymiary": "110 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5238": {
+  "id": "8424",
+  "nazwa90": "Nida Oksa",
+  "grupa90": "Klasa A 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8424&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "18 października 2003",
+   "oswietlenie": "brak"
+  }
+ },
+ "8997": {
+  "id": "25881",
+  "nazwa90": "Hubal Linów",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25881&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8005": {
+  "id": "23245",
+  "nazwa90": "Instal Michałów",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23245&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5293": {
+  "id": "1955",
+  "nazwa90": "Stal Kunów",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1955&id_sezon=109",
+   "barwy": "żółto-białe",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
  }
 }

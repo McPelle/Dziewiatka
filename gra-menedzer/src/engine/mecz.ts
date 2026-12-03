@@ -11,6 +11,7 @@ import { sedziaDoSymulacji, sedziaNaZywo } from "./generatorSedziow/obsada";
 import { bonusRol, wagaRoli } from "../data/role";
 import { bonusInstrukcji, efektTaktyki, kluczZnajomosci, kryjNajEfekt, NAST_MN, planNaWynik, starcieKsztaltow, udzialyGoli, wagaStrzelcaInstr, type EfektTaktyki } from "./taktyka";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
+import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
 /** Umiejętność szczegółowa zawodnika (1–99). */
 const U = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
 
@@ -427,7 +428,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     if (szansa(KALIBRACJA.urazy.meczBaza * kontuzjaMn * (d.klubId === s.mojKlub ? modKontuzja(s) : 1))) {
       // Wybór poszkodowanego ważony PODATNOŚCIĄ na urazy — „szklani" zawodnicy łapią kontuzje częściej.
       const kandydaci = d.sklad.map((id) => s.zawodnicy[id]).filter(Boolean);
-      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1) * ryzykoNawrotu(s, p) * (1.15 - U(p, "spraw") / 330)) : undefined;
+      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1) * ryzykoNawrotu(s, p) * (1.15 - U(p, "spraw") / 330) * ryzykoUrazuBudowy(p)) : undefined; // budowa: wysokie BMI/nadwaga
       if (z) {
         const pod = z.podatnosc ?? 1;
         const ciezka = szansa(0.15 * Math.min(1.6, pod)); // podatni częściej łapią poważny uraz
@@ -673,7 +674,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       let strzelec: Zawodnik;
       if (karny) strzelec = wyk("karne");
       else if (wolny) strzelec = wyk("wolne");
-      else if (rodz === "glowa") strzelec = wybierzWazone(zs, (z) => ({ OBR: rozny ? 3 : 1.2, NAP: rozny ? 3.2 : 4, POM: rozny ? 1 : 1.4, BR: 0 })[z.poz] * Math.max(5, U(z, "glow") * 0.6 + U(z, "skocz") * 0.4) * mn(z, "glowki"));
+      else if (rodz === "glowa") strzelec = wybierzWazone(zs, (z) => ({ OBR: rozny ? 3 : 1.2, NAP: rozny ? 3.2 : 4, POM: rozny ? 1 : 1.4, BR: 0 })[z.poz] * Math.max(5, U(z, "glow") * 0.6 + U(z, "skocz") * 0.4) * wagaGlowkiBudowy(z, rozny) * mn(z, "glowki")); // wzrost: „wieże” i wysocy stoperzy w polu karnym
       else if (rodz === "dystans") strzelec = wybierzWazone(zs, (z) => ({ NAP: 2.2, POM: 3, OBR: 0.7, BR: 0.01 })[z.poz] * Math.max(5, U(z, "dyst")) * mn(z, "strzaly"));
       else strzelec = wybierzWazone(zs, (z) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * Math.max(5, U(z, "wyk") * 0.55 + U(z, "bezP") * 0.25 + U(z, "opan") * 0.2) * mn(z, "strzaly"));
       // Asysta z rożnego dla wykonawcy dośrodkowań.

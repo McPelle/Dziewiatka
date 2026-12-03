@@ -108,36 +108,71 @@ export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: 
   return p;
 }
 
+// Pamięć strażnika: DNA → osoba (wynik ostatniego pełnego przebiegu) i numer przebiegu, w którym ją ostatnio widziano.
+// Pozwala w kolejnych dniach jednym tanim przejściem stwierdzić „nic nowego” (brak osób bez DNA, nowych obiektów,
+// duplikatów i podwójnych odwiedzin) i pominąć budowę zbioru użytych DNA — wynik identyczny jak pełny przebieg.
+const _wlasciciele = new WeakMap<object, { mapa: Map<number, { o: object; p: number }>; przebieg: number }>();
+
+/** Osoby pilnowane przez strażnika: faza A — zawodnicy, sztaby, juniorzy; faza B (po sędziach puli) — kadra sędziów, organy,
+ *  ludzie klubu. Kolejność jak w pełnym przebiegu (od niej zależy, kto przy duplikacie dostaje nowe DNA). */
+function odwiedzOsoby(s: object, lista: ({ dna?: number } | undefined)[] | undefined, f: (o: { dna?: number }) => boolean, faza: "A" | "B" | "AB"): boolean {
+  const st = s as { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; juniorzy?: unknown; kadraSedziow?: unknown; dyscyplina?: { osoby?: unknown }; zycieKlubu?: { osoby?: unknown } };
+  // juniorzy akademii (różne struktury w zapisie) — każdy obiekt z imieniem i nazwiskiem dostaje DNA
+  const odwiedz = (x: unknown, gl: number): boolean => {
+    if (!x || typeof x !== "object" || gl > 4) return true;
+    if (Array.isArray(x)) { for (const e of x) if (!odwiedz(e, gl + 1)) return false; return true; }
+    const o = x as Record<string, unknown>;
+    if (typeof o.imie === "string" && typeof o.nazwisko === "string" && !f(o as { dna?: number })) return false;
+    for (const v of Object.values(o)) if (v && typeof v === "object" && !odwiedz(v, gl + 1)) return false;
+    return true;
+  };
+  if (faza !== "B") {
+    for (const z of lista ?? Object.values(st.zawodnicy ?? {})) if (z && !f(z)) return false;
+    for (const k of Object.values(st.kluby ?? {})) for (const p of Object.values(k?.sztab ?? {})) if (p && !f(p)) return false;
+    if (!odwiedz(st.juniorzy, 0)) return false;
+  }
+  return faza === "A" || (odwiedz(st.kadraSedziow, 0) // sędziowie kolegium ZPN (engine/generatorSedziow) — DNA z ziarna, tu tylko pilnowanie unikalności
+    && odwiedz(st.dyscyplina?.osoby, 0) // składy orzekające (generatorDyscypliny) — DNA z trwałego id
+    && odwiedz(st.zycieKlubu?.osoby, 0)); // ludzie klubu gracza (generatorZyciaKlubu) — DNA z trwałego id
+}
+
 /**
  * Strażnik unikalności: nadaje DNA każdej osobie w stanie gry, która go jeszcze nie ma (stare zapisy, nowe województwa,
  * nowe generatory, juniorzy z akademii, wolni zawodnicy, sztaby, trener gracza). Woła się go przy wczytaniu gry
  * i przy przejściu dnia — dzięki temu KAŻDA nowa osoba automatycznie dostaje własny wygląd i ruch.
- * Koszt: jeden przebieg po obiektach, tylko przypisanie liczby (szybko nawet dla dziesiątek tysięcy osób).
+ * Koszt: dzień bez nowych osób = jedno przejście z odczytem mapy (bez budowy zbioru); pełny przebieg tylko, gdy pojawiła się
+ * nowa osoba, osoba bez DNA albo duplikat. `lista` = gotowe Object.values(s.zawodnicy) (dzień liczy je raz dla strażników).
  */
-export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; trenerDna?: number; juniorzy?: unknown }): number {
+export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; trenerDna?: number; juniorzy?: unknown }, lista?: ({ dna?: number } | undefined)[]): number {
   let n = 0;
-  const uzyte = new Set<number>();
-  const nadaj = (o: { dna?: number }) => {
-    if (o.dna == null || uzyte.has(o.dna)) { let d = noweDna(); while (uzyte.has(d)) d = noweDna(); o.dna = d; n++; }
-    uzyte.add(o.dna);
+  const pam = _wlasciciele.get(s);
+  let bezZmian = false;
+  if (pam) {
+    const p = ++pam.przebieg;
+    // osoba „jak wczoraj”: ma DNA, jest właścicielem tego DNA i nie była jeszcze odwiedzona w tym przejściu
+    bezZmian = odwiedzOsoby(s, lista, (o) => { if (o.dna == null) return false; const w = pam.mapa.get(o.dna); if (!w || w.o !== o || w.p === p) return false; w.p = p; return true; }, "AB");
+  }
+  const sedziowiePuli = () => { // sędziowie puli świata: DNA z trwałego klucza (imię+nazwisko+okręg) — stare zapisy bez pola dna
+    for (const grupa of Object.values((s as { sedziowie?: Record<string, { imie: string; nazwisko: string; region?: string; klasa?: string; dna?: number }[]> }).sedziowie ?? {}))
+      for (const o of Array.isArray(grupa) ? grupa : []) if (o && o.dna == null) { o.dna = dnaSedziego(o); n++; }
   };
-  for (const z of Object.values(s.zawodnicy ?? {})) if (z) nadaj(z);
-  for (const k of Object.values(s.kluby ?? {})) for (const p of Object.values(k?.sztab ?? {})) if (p) nadaj(p);
-  // juniorzy akademii (różne struktury w zapisie) — każdy obiekt z imieniem i nazwiskiem dostaje DNA
-  const odwiedz = (x: unknown, gl: number) => {
-    if (!x || typeof x !== "object" || gl > 4) return;
-    if (Array.isArray(x)) { for (const e of x) odwiedz(e, gl + 1); return; }
-    const o = x as Record<string, unknown>;
-    if (typeof o.imie === "string" && typeof o.nazwisko === "string") nadaj(o as { dna?: number });
-    for (const v of Object.values(o)) if (v && typeof v === "object") odwiedz(v, gl + 1);
-  };
-  odwiedz(s.juniorzy, 0);
-  // sędziowie puli świata: DNA z trwałego klucza (imię+nazwisko+okręg) — stare zapisy bez pola dna
-  for (const grupa of Object.values((s as { sedziowie?: Record<string, { imie: string; nazwisko: string; region?: string; klasa?: string; dna?: number }[]> }).sedziowie ?? {}))
-    for (const o of Array.isArray(grupa) ? grupa : []) if (o && o.dna == null) { o.dna = dnaSedziego(o); n++; }
-  odwiedz((s as { kadraSedziow?: unknown }).kadraSedziow, 0); // sędziowie kolegium ZPN (engine/generatorSedziow) — DNA z ziarna, tu tylko pilnowanie unikalności
-  odwiedz((s as { dyscyplina?: { osoby?: unknown } }).dyscyplina?.osoby, 0); // składy orzekające (generatorDyscypliny) — DNA z trwałego id
-  odwiedz((s as { zycieKlubu?: { osoby?: unknown } }).zycieKlubu?.osoby, 0); // ludzie klubu gracza (generatorZyciaKlubu) — DNA z trwałego id
+  if (bezZmian) sedziowiePuli(); // osoby A/B mają DNA, więc sędziowie puli (tylko bez DNA) ich nie dotyczą
+  else {
+    const uzyte = new Set<number>();
+    const mapa = new Map<number, { o: object; p: number }>();
+    let zmiana = 0;
+    const nadaj = (o: { dna?: number }) => {
+      if (o.dna == null || uzyte.has(o.dna)) { let d = noweDna(); while (uzyte.has(d)) d = noweDna(); o.dna = d; zmiana++; }
+      uzyte.add(o.dna); mapa.set(o.dna, { o, p: 0 });
+      return true;
+    };
+    odwiedzOsoby(s, lista, nadaj, "A");
+    sedziowiePuli();
+    odwiedzOsoby(s, lista, nadaj, "B");
+    n += zmiana;
+    // szybka ścieżka tylko po przebiegu bez zmian (stan stabilny: każda osoba odwiedzona raz, DNA unikalne)
+    if (zmiana) _wlasciciele.delete(s); else _wlasciciele.set(s, { mapa, przebieg: 0 });
+  }
   if (s.trenerDna == null) { s.trenerDna = noweDna(); n++; }
   // trenerzy klubów (AI): trwałe id osoby + DNA z niego — nowy trener w klubie = nowa twarz, chód i charakter
   for (const k of Object.values(s.kluby ?? {}) as { trenerImie?: string; trenerNazwisko?: string; trenerKraj?: string; trenerId?: string; trenerDna?: number }[]) {

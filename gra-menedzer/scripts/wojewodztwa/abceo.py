@@ -162,7 +162,8 @@ def scal(woj):
         if not v["pierwsza"]:
             continue
         u = a["url"]
-        if not c.get("rok") and a.get("rok"):
+        rn = re.search(r"\b(18[89]\d|19\d\d|20[0-2]\d)\b", c["nazwaZrodlo"])  # rok w nazwie („OKS 1926”) — reaktywacja ≠ założenie
+        if not c.get("rok") and a.get("rok") and (not rn or int(rn.group(1)) == a["rok"]):
             c["rok"] = a["rok"]; c["rokZ"] = f"futbolowe.abceo.pl: {u} („Rok założenia: {a.get('rokOpis', a['rok'])}”)"; licz["rok"] += 1
         if not c.get("barwy") and a.get("barwy") and barwy_z_opisu(a["barwy"]):
             c["barwy"] = barwy_z_opisu(a["barwy"]); c["barwyZ"] = f"futbolowe.abceo.pl: {u} („{a['barwy']}”; odcienie przybliżone wg opisu)"; licz["barwy"] += 1

@@ -19,6 +19,7 @@ import { modKontuzja } from "../sztab";
 import { INTENSYWNOSCI, przezGenerator, tempoNauki } from "../trening";
 import { mnoznikSesji } from "../treningLive";
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "../urazy";
+import { ryzykoUrazuBudowy, treningNadwagi } from "../budowaGra";
 import { DEF_UM, IDX, KLUCZE_UM, WAGI_POZ, detale, pozSZaw, rozwinUmiejetnosc, type KluczUm } from "../umiejetnosci";
 import { rozwinAtrybuty } from "../atrybuty";
 import type { StanGry, Zawodnik } from "../types";
@@ -158,7 +159,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
       if (ses.ryzyko > 0 && obcDnia > 0) {
         const p = KALIBRACJA.urazy.treningAINaSesje * sesjiRyzykaDzis * (ses.ryzyko * ses.obc / obcDnia) * obciazenieDnia
           * intens.kontuzja * mnUrazNaw(ses.miejsce.nawierzchnia) * (plan.boisko.kod === "zmrozony" || plan.boisko.kod === "twardy" ? 1.25 : plan.boisko.kod === "grzaski" ? 1.1 : 1)
-          * (plan.pogoda.temp <= 0 ? 1.15 : 1) * modKontuzja(s) * (z.podatnosc ?? 1) * (z.wiek >= 30 ? 1.3 : 1) * ryzykoNawrotu(s, z) * (z.kondycja < 55 ? 1.3 : 1);
+          * (plan.pogoda.temp <= 0 ? 1.15 : 1) * modKontuzja(s) * (z.podatnosc ?? 1) * (z.wiek >= 30 ? 1.3 : 1) * ryzykoNawrotu(s, z) * (z.kondycja < 55 ? 1.3 : 1) * ryzykoUrazuBudowy(z);
         if (r() < p) {
           const ur = losujUraz(s, z, { lekki: r() < 0.75, murawa: ses.miejsce.nawierzchnia === "sztuczna" ? "sztuczna" : ses.miejsce.nawierzchnia === "podgrzewana" ? "podgrzewana" : "naturalna" });
           nadajUraz(s, z, ur.typ, ur.dni, ur.ciezki); z.urazy = (z.urazy ?? 0) + 1;
@@ -172,6 +173,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   // —— zmęczenie (≈ dawne −1/−2 na dzień, rozłożone wg obciążenia sesji) ——
   const obcSuma = plan.sesje.reduce((a, x) => a + x.obc * (x.typ === "silownia" ? 0.7 : x.typ === "boisko" || x.typ === "sala" ? 1 : 0), 0);
   for (const z of obecni) if (!zdjeci.has(z.id)) z.kondycja = Math.max(40, z.kondycja - Math.min(4, obcSuma / 6) * (intens.zmeczenie * 0.6 + 0.4));
+  const nadw = treningNadwagi(obecni.filter((z) => !zdjeci.has(z.id)), obcSuma); // budowa: nadwaga męczy bardziej (engine/budowaGra.ts)
   // —— raport ——
   const naglowek = `🗓 ${plan.faza} · ${pogT}${plan.ciemno ? " · po zmroku, przy sztucznym świetle" : ""}${(plan.boisko.kod !== "dobry" || plan.boisko.opis.includes("odśnież")) && !plan.przeniesienie ? ` · ${plan.boisko.opis}` : ""}`;
   wpisy.push(naglowek);
@@ -187,6 +189,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   } else wpisy.push(`👥 Komplet: ${plan.obecni.length} zawodników na zajęciach.`);
   for (const sp of plan.spoznieni.slice(0, 2)) wpisy.push(`⏱ ${s.zawodnicy[sp.id] ? skrot(s.zawodnicy[sp.id]) : "?"} spóźniony ${sp.min} min — ${sp.powod}.`);
   for (const t of plan.rehabilitacja) wpisy.push(`🩹 ${t}`);
+  wpisy.push(...nadw);
   const g = gps(plan, obecni, r); if (g) wpisy.push(g);
   // zdarzenia
   const zdrowiObecni = obecni.filter((z) => z.kontuzja === 0 && !zdjeci.has(z.id));

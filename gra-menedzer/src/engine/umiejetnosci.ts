@@ -13,7 +13,8 @@
 // • Edytor zawodnika (zmienia stare 9 atrybutów) — przy najbliższym `zapewnijDetale` różnica grupy rozkłada się na
 //   jej umiejętności („synchronizacja z podsumowaniem”).
 import type { Atrybuty, Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "./types";
-import { haszDna, losDna, profilWygladu } from "./dna";
+import { haszDna, losDna } from "./dna";
+import { budowaOsoby, czynnikiFizyczne } from "./budowa";
 
 export type GrupaUm = "tech" | "ment" | "fiz" | "br" | "ukr";
 
@@ -261,11 +262,11 @@ export function wyprowadzDetale(z: Zawodnik): Float64Array {
   let maxW = 0; for (let i = 0; i < N_UM; i++) maxW = Math.max(maxW, w[i]);
   const wiek = z.wiek ?? 25, L = z.umiej ?? 40;
   const cechy = new Set(z.cechy ?? []);
-  // wzrost: prawdziwy (cm) albo z DNA postury (ten sam, który widać w 3D)
-  let h: number;
-  if (z.wzrost) h = (z.wzrost - (br ? 189 : 181)) / 6;
-  else { const p = profilWygladu(z.dna ?? haszDna("zawodnik:" + z.id), br ? "bramkarz" : "zawodnik"); h = (p.postura.wzrost - (br ? 1.04 : 1.0)) / 0.03; }
-  h = klamp(h, -2.5, 2.5);
+  // budowa ciała: prawdziwy/zapisany wzrost i waga, inaczej z DNA (engine/budowa.ts — te same liczby co w 3D i w profilu)
+  const bud = budowaOsoby({ id: z.id, dna: z.dna, wzrost: z.wzrost, waga: z.wagaMeczowa ?? z.waga }, br ? "bramkarz" : "zawodnik", { wiek, pozycja: z.pozS ?? z.poz, kraj: z.kraj });
+  const h = klamp((bud.wzrost - (br ? 189 : 181)) / 6, -2.5, 2.5);
+  const fz = czynnikiFizyczne(bud, br);
+  const masa = klamp((bud.waga - (br ? 85 : 76.5)) / 7.5 - h * 0.55, -2, 2); // masa ponad typową dla wzrostu (krępy/„szczypiorek”)
   const sk = klamp((55 - L) / 7, -2, 4); // niższe ligi: słabsza technika i decyzje, relatywnie lepsza „fizyka”
   const off = new Float64Array(N_UM);
   for (let i = 0; i < N_UM; i++) {
@@ -282,6 +283,9 @@ export function wyprowadzDetale(z: Zawodnik): Float64Array {
     if (k === "glow") o += 2.2 * h; if (k === "skocz") o += 1.5 * h; if (k === "sila") o += 1.6 * h;
     if (k === "przed" || k === "chwyt") o += 1.5 * h;
     if (k === "zwin") o -= 1.6 * h; if (k === "przysp") o -= 1.0 * h; if (k === "rown") o -= 0.8 * h; if (k === "dryb") o -= 0.6 * h;
+    // masa i tusza: krępy = silny w starciach i stabilny, „szczypiorek” = zwinny, ale przegrywa bark w bark; nadwaga męczy
+    if (k === "sila") o += 1.4 * masa; if (k === "rown") o += 0.5 * masa; if (k === "zwin") o -= 0.7 * masa; if (k === "przysp") o -= 0.5 * masa;
+    if (k === "wytrz") o += 1.5 * fz.wytrzymalosc; if (k === "szyb") o += 1.5 * fz.szybkosc;
     // cechy specjalne
     if (cechy.has("egzekutor")) { if (k === "karne") o += 12; if (k === "wolne") o += 4; if (k === "opan") o += 3; }
     if (cechy.has("szybki") && (k === "szyb" || k === "przysp")) o += 8;

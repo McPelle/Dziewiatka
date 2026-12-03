@@ -11,6 +11,7 @@ import { jezykKraju, PO_JEZYKU } from "./jezyki";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { losujIncydent } from "./bezpieczenstwo";
 import { krokZadymy, moznaZadyma, startZadymy } from "./zadyma";
+import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
@@ -511,7 +512,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       const wr = wykonawca(s, atak, "rozne"); const ta = atak.klubId === s.mojKlub ? s.taktyka.sfg : undefined, tb = obr.klubId === s.mojKlub ? s.taktyka.sfg : undefined;
       sek.push({ x: X(100), y: szansa(0.5) ? 0 : 100, nosnik: wr?.id, zdarzenie: "rozny" });
       // rzut rożny: wykonawca + główki (gra głową, skoczność) vs obrona rywala i bramkarz (przedpole, chwytanie); wariant i krycie
-      const glowkarz = wybierzZ(s, atak.naBoisku.filter((x) => x !== wr?.id), (z) => (z.poz === "BR" ? 0 : z.poz === "POM" ? 0.6 : 1.5) * Math.max(5, uMix(z, [["glow", 0.6], ["skocz", 0.4]])) ** 2);
+      const glowkarz = wybierzZ(s, atak.naBoisku.filter((x) => x !== wr?.id), (z) => (z.poz === "BR" ? 0 : z.poz === "POM" ? 0.6 : 1.5) * Math.max(5, uMix(z, [["glow", 0.6], ["skocz", 0.4]])) ** 2 * wagaGlowkiBudowy(z, true)); // wysocy stoperzy idą pod bramkę rywala
       const obronca = wybierzZ(s, obr.naBoisku, (z) => (z.poz === "OBR" ? 2 : z.poz === "BR" ? 0 : 0.5) * Math.max(5, uMix(z, [["glow", 0.6], ["skocz", 0.4]])));
       const gk = bramkarz(s, obr);
       let f = 1 + (uMix(glowkarz, [["glow", 0.6], ["skocz", 0.4]]) - uMix(obronca, [["glow", 0.5], ["skocz", 0.3], ["kryc", 0.2]])) / 40 + (u(wr, "rozne") - uMix(gk, [["przed", 0.6], ["chwyt", 0.4]])) / 60;
@@ -526,6 +527,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
           m.staty.celne[i]++;
           zapiszGol(s, m, atak, strona, glowkarz.id, wr?.id, "gol", minZap, minTxt, stripP(tekstGolaZRoznego(G, wRoz, wr ? formy(wr) : null, formy(glowkarz))), kodAkcjiNaZywo({ rodzaj: "rozny", wariant: wRoz, asystent: wr?.id }));
           sek.push({ x: X(100), y: wBramce(), h: 2.2, hk: los(0.4, 2), nosnik: glowkarz.id, zdarzenie: "gol" }); gol = true;
+          if ((glowkarz.wzrost ?? 0) >= 189 && Math.random() < 0.45) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: `📏 ${nz(s, glowkarz.id)} wygrał pojedynek w powietrzu — ${glowkarz.wzrost} cm wzrostu robią swoje.` });
+          else if ((glowkarz.wzrost ?? 200) <= 175 && Math.random() < 0.45) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: `📏 Ma tylko ${glowkarz.wzrost} cm, a ${nz(s, glowkarz.id)} wyskoczył najwyżej ze wszystkich!` });
         } else { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.2); sek.push({ x: X(99), y: wBramce(), h: 2, hk: los(0.5, 2), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: tekstObronyRoznego(G, wRoz, formy(glowkarz), gk ? formy(gk) : { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }) }); }
       } else { sek.push({ x: X(92), y: los(40, 60), h: 2.5 }); sek.push({ x: X(78), y: los(30, 70) }); }
     }
@@ -587,7 +590,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     }
     // urazy
     if (szansa(KAL.urazy.naZywoNaMinute) && z.naBoisku.length) {
-      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330))!.id, ciezka = szansa(0.15);
+      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330) * ryzykoUrazuBudowy(p))!.id, ciezka = szansa(0.15);
       const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka });
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis });
