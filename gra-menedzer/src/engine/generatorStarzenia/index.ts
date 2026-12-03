@@ -1,0 +1,32 @@
+// Generator starzenia — starzenie WSZYSTKICH postaci w grze (zawodnicy, juniorzy, trenerzy, sztab, sędziowie, działacze, prezesi,
+// dziennikarze, kibice, ochrona, policja, tłum na trybunach), deterministycznie z DNA osoby (engine/dna.ts) i jej wieku w dniu gry.
+//
+// Moduły:
+//  • geny.ts   — geny starzenia z DNA (początek i tempo siwienia, Norwood, palenie, słońce, tycie, opadanie tkanek, dojrzewanie)
+//  • twarz.ts  — twarz i włosy w danym wieku (siwizna głowy/brody/brwi, Norwood, zmarszczki wg regionów, plamy, opadanie, morfy)
+//  • cialo.ts  — postawa i chód (studio ruchu), przybieranie na wadze po karierze
+//  • czas.ts   — wiek w dniu gry, przedział wieku (klucz pamięci portretów), droga życia, portret z epoki
+//  • tlo.ts    — wiek osób bez danych (tło, sceny), tłum na trybunach (GLSL)
+//  • rejestr.ts — DNA → wiek dla scen bez stanu gry
+//  • typy.ts   — katalog typów postaci i ich drogi przez generator
+// Podpięcie: ui/three/twarzParametry.ts (parametryTwarzy), ui/three/twarz3d.ts (shader: uStarz), ui/three/pilkarzModel.ts (stylZDna),
+// engine/budowaGra.ts (osobaTla), ui/three/zasoby/kibic3d.ts (tłum). Tester: scripts/starzenie/tester.ts; arkusz: scripts/starzenie/arkusz.mjs.
+import type { RolaOsoby } from "../dna";
+import { starzenieCiala, type StarzenieCiala } from "./cialo";
+import { starzenieTwarzy, type StarzenieTwarzy } from "./twarz";
+
+export { genyStarzenia, type GenyStarzenia } from "./geny";
+export { starzenieTwarzy, norwoodWWieku, type StarzenieTwarzy, type ZmarszczkiRegiony, type KontekstStarzenia } from "./twarz";
+export { starzenieCiala, type StarzenieCiala, type KontekstCiala } from "./cialo";
+export { wiekWDniu, przedzialWieku, rolaWZyciu, wiekWEpoce, osobaWEpoce, type DataGry } from "./czas";
+export { wiekTla, plecTla, wiekDomyslny, wiekKibicaZUlamka, ulamekTla, GLSL_STARZENIE_KIBICA, type RolaTla } from "./tlo";
+export { zapamietajWiek, wiekZRejestru } from "./rejestr";
+export { TYPY_POSTACI, type TypPostaci, type Droga } from "./typy";
+
+/** Wersja generatora — wchodzi do klucza pamięci portretów (zmiana = przerysowanie). */
+export const WERSJA_STARZENIA = 1;
+
+/** Starzenie osoby: twarz + ciało w jednym (np. do testów, podglądów, opisów). */
+export function starzenieOsoby(o: { dna: number; wiek: number; plec?: "M" | "K"; rola?: RolaOsoby; koniecKariery?: number; bylyZawodnik?: boolean }): { twarz: StarzenieTwarzy; cialo: StarzenieCiala } {
+  return { twarz: starzenieTwarzy(o.dna, o.wiek, { plec: o.plec, rola: o.rola }), cialo: starzenieCiala(o.dna, o.wiek, { plec: o.plec, rola: o.rola, koniecKariery: o.koniecKariery, bylyZawodnik: o.bylyZawodnik }) };
+}

@@ -10,7 +10,8 @@
 // transferów (lista „Przyszli/Odeszli” — start i po symulacji); z --scisle także w karierach i kadrach.
 import "../herby-brakujace/png";
 import "../../src/data/sciezki";
-import { existsSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
+import { join } from "path";
 import { nowaGra } from "../../src/engine/swiat";
 import { nowySezon, rozpocznijKariere } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
@@ -31,17 +32,23 @@ const out = (t = "") => console.log("§" + t);
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const SEZONY = Number(arg("--sezony") ?? 1), SYM = !process.argv.includes("--bez-symulacji"), LISTA = process.argv.includes("--lista"), SCISLE = process.argv.includes("--scisle");
 
-type Kat = ZrodloHerbu["typ"] | "barwyPL" | "dziura";
+// Świadome przypadki: kluby sprawdzone w źródłach (Wikidane, DBpedia, en.wikipedia), dla których barw nie opublikowano —
+// emblemat z nazwy jest dla nich poprawnym wynikiem (nie blokuje bramki). Format: { "nazwa": "co sprawdzono" }.
+const SWIADOME: Record<string, string> = existsSync(join(__dirname, "dane/bez_barw.json")) ? JSON.parse(readFileSync(join(__dirname, "dane/bez_barw.json"), "utf8")) : {};
+type Kat = ZrodloHerbu["typ"] | "barwyPL" | "dziura" | "swiadomy";
 function kat(h: ZrodloHerbu): Kat {
   if (h.typ === "plik") { const f = (HERBY[h.klucz] as { uri?: string } | undefined)?.uri; return f && existsSync(f) ? "plik" : "dziura"; }
   if (h.typ === "barwy") return h.zagraniczny ? "barwy" : "barwyPL";
   return h.typ;
 }
+function katNazwy(h: ZrodloHerbu, nazwa?: string): Kat {
+  const k = kat(h); return k === "nieznany" && nazwa && SWIADOME[nazwa] ? "swiadomy" : k;
+}
 interface Zbior { wiersze: number; kat: Record<string, number>; braki: Map<string, number>; dziury: Map<string, number>; plBezPliku: Map<string, number> }
 const nowy = (): Zbior => ({ wiersze: 0, kat: {}, braki: new Map(), dziury: new Map(), plBezPliku: new Map() });
 const inc = (m: Map<string, number>, n: string) => m.set(n, (m.get(n) ?? 0) + 1);
 function licz(z: Zbior, s: Pick<StanGry, "kluby"> | undefined, nazwa: string | undefined, brak: Parameters<typeof herbDlaNazwy>[2] = "bezKlubu") {
-  const h = herbDlaNazwy(s, nazwa, brak); const k = kat(h);
+  const h = herbDlaNazwy(s, nazwa, brak); const k = katNazwy(h, nazwa);
   z.wiersze++; z.kat[k] = (z.kat[k] ?? 0) + 1;
   if (k === "nieznany") inc(z.braki, nazwa!);
   if (k === "dziura") inc(z.dziury, nazwa ?? "(brak nazwy)");
@@ -51,7 +58,7 @@ const lista = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1]).sli
 function raport(tytul: string, z: Zbior) {
   const k = z.kat;
   out(`\n=== ${tytul} ===`);
-  out(`wierszy ${z.wiersze} · klub świata ${k.klub ?? 0} · plik herbu ${k.plik ?? 0} · emblemat w prawdziwych barwach: spoza świata ${k.barwy ?? 0}, PL bez pliku ${k.barwyPL ?? 0} · ikona bez klubu ${k.bez ?? 0} · EMBLEMAT Z NAZWY ${k.nieznany ?? 0} (${z.braki.size} nazw) · DZIURA ${k.dziura ?? 0}`);
+  out(`wierszy ${z.wiersze} · klub świata ${k.klub ?? 0} · plik herbu ${k.plik ?? 0} · emblemat w prawdziwych barwach: spoza świata ${k.barwy ?? 0}, PL bez pliku ${k.barwyPL ?? 0} · ikona bez klubu ${k.bez ?? 0} · świadomie bez barw ${k.swiadomy ?? 0} · EMBLEMAT Z NAZWY ${k.nieznany ?? 0} (${z.braki.size} nazw) · DZIURA ${k.dziura ?? 0}`);
   if (z.dziury.size) out(`  DZIURY: ${lista(z.dziury)}`);
   if (z.braki.size) out(`  emblemat z nazwy (brak barw w danych): ${lista(z.braki)}`);
   if (LISTA && z.plBezPliku.size) out(`  PL bez pliku herbu (emblemat w barwach klubu): ${lista(z.plBezPliku)}`);

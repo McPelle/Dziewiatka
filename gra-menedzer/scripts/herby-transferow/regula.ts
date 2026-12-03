@@ -12,7 +12,7 @@ const WZORCE: [RegExp, string][] = [
   [/`(z|do): \$\{/, "„z:/do:” klubu w transferze"],
   [/wyp\. z:/, "wypożyczony z"],
   [/\{x\.od\}\s*→|→\s*\{x\.do\}/, "ruch zagraniczny od → do"],
-  [/\{(w|h|k|kk|wpis)\.klub\}/, "klub z historii kariery / kadry"],
+  [/(?<![=$])\{(w|h|k|kk|wpis)\.klub\}/, "klub z historii kariery / kadry"], // nie: prop `klub={w.klub}`, klucz `${w.klub}`
   [/\$\{o\.zagr\}|\{o\.zagr\}/, "oferta z zagranicy"],
   [/\{z\.wypozyczonyZ\}|\$\{z\.wypozyczonyZ\}/, "wypożyczony z"],
 ];
@@ -32,12 +32,16 @@ export function sprawdzHerbyNazw(korzen: string): Naruszenie[] {
       if (!/\.tsx$/.test(w.name)) continue;
       const rel = path.relative(korzen, p).split(path.sep).join("/");
       if (POMIN.some((r) => r.test(rel))) continue;
-      const linie = fs.readFileSync(p, "utf8").split("\n");
+      const tekst = fs.readFileSync(p, "utf8"); const linie = tekst.split("\n");
+      // komponenty z tego pliku, które same rysują HerbKlubuNazwa (np. „Miniatura” z herbem i koszulką) — liczą się jak herb
+      const owijki = tekst.split(/^(?=(?:export )?function \w+)/m).filter((b) => /HerbKlubuNazwa|<Herb\s/.test(b))
+        .map((b) => b.match(/^(?:export )?function (\w+)/)?.[1]).filter((x): x is string => !!x && x !== "HerbKlubuNazwa");
+      const herbWOknie = new RegExp(`HerbKlubuNazwa|<Herb\\s|<HerbEuro\\s${owijki.map((o) => `|<${o}\\s`).join("")}`);
       linie.forEach((l, i) => {
         if (/herb-nazwy:\s*ok/.test(l) || /^\s*(\/\/|\*)/.test(l)) return;
         const traf = WZORCE.find(([r]) => r.test(l)); if (!traf) return;
         const okno = linie.slice(Math.max(0, i - 8), i + 3).join("\n");
-        if (/HerbKlubuNazwa|<Herb\s|<HerbEuro\s/.test(okno)) return;
+        if (herbWOknie.test(okno)) return;
         wyn.push({ plik: rel, linia: i + 1, tekst: `${traf[1]} bez herbu (użyj <HerbKlubuNazwa nazwa={…} />)${ZNANE_HAKI[rel] ? ` — hak: ${ZNANE_HAKI[rel]}` : ""}`, znany: !!ZNANE_HAKI[rel] });
       });
     }

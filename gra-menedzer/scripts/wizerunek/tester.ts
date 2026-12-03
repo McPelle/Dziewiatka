@@ -31,6 +31,21 @@ async function main() {
   sprawdz(blond.wlosyIdx === 6 || blond.wlosyIdx === 9 || blond.wlosyIdx === 5, "blond włosy → paleta jasnych włosów");
   sprawdz(ciemna.wlosyIdx <= 1, "czarne włosy → indeks 0–1");
 
+  // ——— A2. fryzura i zarost z obrysu + natywny odczyt JPEG bez canvasu (wzorce: syntetyczne rysunki, nie prawdziwe osoby) ———
+  console.log("A2. Fryzura i zarost z obrysu (dekoder JPEG bez canvasu)");
+  const { jpegDoMalego, doKwadratu } = await import("../../src/ui/wizerunek/jpegMaly");
+  const wz = (n: string) => { const m = jpegDoMalego(new Uint8Array(fs.readFileSync(path.join(__dirname, "wzorce", n)))); return m ? { m, k: analizujKolory(doKwadratu(m, 64), 64, 64) } : null; };
+  const lb = wz("lysy_broda.jpg"), db = wz("dlugie_blond.jpg"), af = wz("afro_ciemna.jpg"), kr = wz("krotkie.jpg");
+  for (const [n, x] of [["łysy z brodą", lb], ["długie blond", db], ["afro", af], ["krótkie", kr]] as const) console.log(`   ${n}: ${x ? `${x.m.w}×${x.m.h}, skóra ${x.k.skora} (${x.k.skoraIdx}), włosy ${x.k.wlosy} (${x.k.wlosyIdx}), styl ${x.k.stylIdx}, zarost ${x.k.zarostIdx}, obrys ${JSON.stringify(x.k.obrys)}` : "—"}`);
+  sprawdz(lb && lb.m.w === 32 && lb.k.skoraIdx <= 3, "JPEG baseline 4:2:0 → obraz 1/8 i karnacja (bez canvasu)");
+  sprawdz(db && db.k.skoraIdx <= 2, "JPEG 4:4:4 → jasna karnacja");
+  sprawdz(jpegDoMalego(new Uint8Array(fs.readFileSync(path.join(__dirname, "wzorce", "progresywny.jpg")))) === null, "progresywny JPEG → null (kolory domyślne)");
+  sprawdz(lb?.k.stylIdx === 3, "łysy → fryzura 3 (ogolona)");
+  sprawdz(lb && lb.k.zarostIdx >= 2, "broda → zarost 2–3");
+  sprawdz(db?.k.stylIdx === 5, "włosy po bokach poniżej oczu → dłuższa fryzura (5)");
+  sprawdz(af?.k.stylIdx === 4, "wysoka objętość → fryzura 4 (afro/objętość)");
+  sprawdz(kr && [0, 1, 2].includes(kr.k.stylIdx) && kr.k.zarostIdx === 0, "krótkie włosy bez zarostu → 0–2, zarost 0");
+
   // ——— B. rejestr, klucze, zapis/odczyt, eksport/import ———
   console.log("B. Rejestr wizerunków");
   const W = await import("../../src/ui/wizerunek");
@@ -81,6 +96,7 @@ async function main() {
   sprawdz(!zapisDanych.length, `żaden ekran nie zapisuje surowego zdjęcia do stanu${zapisDanych.length ? ": " + zapisDanych.join(", ") : ""}`);
   sprawdz(/nalozWizerunekNaModel\(root, osoba\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "3D: hak w ustawTwarz (każda scena: mecz, ławka, konferencja, rozmowa, szatnia, zdjęcie drużyny)");
   sprawdz(/typ: "trener"/.test(czytaj("src/ui/three/Mecz3D.tsx")), "Mecz3D: ujęcia trenera przy linii (gol, zmiana, kartka)");
+  sprawdz((czytaj("src/ui/MeczNaZywo.tsx").match(/<TwarzZawodnika /g) ?? []).length >= 3, "plansze transmisji (składy, zmiana/kartka, gol) z portretami przez Twarz");
   const z = czytaj("src/ui/zapis.ts");
   sprawdz(/migrujWizerunki\(s\)/.test(z) && /zEksportemWizerunkow\(s\)/.test(z), "zapis: migracja kluczy + eksport/schowek ze zdjęciami");
   sprawdz(/wizerunekPoDna/.test(czytaj("src/ui/zdjecie/opis.ts")), "zdjęcie drużyny 3D: klucz obrazu zmienia się ze zdjęciem gracza");
