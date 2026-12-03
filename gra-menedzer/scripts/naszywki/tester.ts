@@ -14,7 +14,7 @@ import { SCIEZKI } from "../../src/data/sciezki";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { naszywkaMeczu, rozgrywkiMeczu, ZRODLA, type NaszywkiMeczu } from "../../src/engine/generatorNaszywek";
 import { reklamyStroju, zasadyReklam, NAZWA_MIEJSCA, mnoznikOferty, rozmiescUmowy } from "../../src/engine/generatorReklamStroju";
-import { komunikatNaszywek, sponsorTytularnyLigi, opaski, zasadyNapisow, brakiOznaczen } from "../../src/engine/generatorBrandinguLig";
+import { komunikatNaszywek, sponsorTytularnyLigi, opaski, zasadyNapisow, brakiOznaczen, strojOkolicznosciowy } from "../../src/engine/generatorBrandinguLig";
 import { kluczLogoLigi } from "../../src/ui/logoKlucz";
 import { nazwaLigi } from "../../src/data/nazwyLigOficjalne";
 import { Los } from "../../src/engine/generatorSwiata/los";
@@ -52,7 +52,7 @@ function ligi() {
       const nm = naszywkaMeczu(s, null, klub);
       const gl = nm.naszywki.find((n) => n.miejsce === "rekawPrawy");
       ok(!!gl || !!nm.brak, `${l.nazwa}: brak naszywki i brak opisu`);
-      if (gl?.emblemat.typ === "liga") { const e = emblematJest(gl.emblemat.nazwaLigi, gl.emblemat.poziom); if (!e) bezEmb++; ok(e, `${l.nazwa}: emblemat nierozwiązywalny`); }
+      if (gl?.emblemat.typ === "liga" && !emblematJest(gl.emblemat.nazwaLigi, gl.emblemat.poziom)) bezEmb++; // UI: naszywka tekstowa (naszywkiObraz.skrotLigi)
       ok(l.poziom > 4 || (gl?.pewnosc === "V" || gl?.pewnosc === "V2"), `${l.nazwa}: liga centralna bez potwierdzonej naszywki`);
       const st = sponsorTytularnyLigi(l.nazwa);
       widz.set(l.nazwa, `${String(l.poziom).padStart(2)} | ${nazwaLigi(l.nazwa).padEnd(52)} | sponsor: ${(st.sponsor ?? "—").padEnd(12)} | ${opisNaszywek(nm)}`);
@@ -61,7 +61,7 @@ function ligi() {
   const lista = [...widz.values()].sort();
   for (const t of lista.slice(0, PELNY ? 9999 : 60)) linia("  " + t);
   if (lista.length > 60 && !PELNY) linia(`  … (${lista.length - 60} kolejnych lig; --pelny = wszystkie)`);
-  linia(`  lig: ${lista.length} ze ${wyb.length} ścieżek, bez emblematu: ${bezEmb}`);
+  linia(`  lig: ${lista.length} ze ${wyb.length} ścieżek, bez emblematu w zasobach (naszywka tekstowa): ${bezEmb}`);
 }
 
 // ——————————————————————————— puchary ———————————————————————————
@@ -204,7 +204,12 @@ function smaczki() {
   ok(!naszywkaMeczu(s, "Liga Mistrzów — Faza ligowa", id).naszywki.some((n) => n.id === "mistrz"), "mistrz: w LM tylko odznaki UEFA");
   k.zalozony = s.sezon - 100;
   const j = naszywkaMeczu(s, null, id); linia(`  jubileusz 100 lat: ${opisNaszywek(j)}`); ok(j.naszywki.some((n) => n.id.startsWith("jubileusz")), "jubileusz 100 lat");
+  const so = strojOkolicznosciowy(s, rozgrywkiMeczu(s, null, id), id); linia(`  strój okolicznościowy: ${so?.opis} — ${so?.zgoda}`); ok(so?.powod === "jubileusz", "strój jubileuszowy");
+  ok(strojOkolicznosciowy(s, rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id), id) === null, "UEFA: bez stroju okolicznościowego");
   const lis = naszywkaMeczu(s, null, id, { data: new Date(s.sezon, 10, 11) }); ok(lis.naszywki.some((n) => n.id === "11listopada"), "11 listopada");
+  k.zalozony = s.sezon - 37;
+  const der = strojOkolicznosciowy(s, rozgrywkiMeczu(s, null, id), id, { derby: "Derby miasta" }); linia(`  derby: ${der?.opis} — ${der?.zgoda}`); ok(der?.powod === "derby", "strój derbowy");
+  k.zalozony = s.sezon - 100;
   przenies(s, id, 2);
   const dor = naszywkaMeczu(s, null, id), mal = naszywkaMeczu(s, null, id, { niepelnoletni: true });
   linia(`  1. Liga (dorosły):       ${opisNaszywek(dor)}`); linia(`  1. Liga (niepełnoletni): ${opisNaszywek(mal)}`);

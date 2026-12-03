@@ -70,3 +70,18 @@ export function opaski(r: Rozgrywki, o: { zaloba?: boolean } = {}): { kapitan: {
       : { kolor: "#ffd200", napis: "C", opis: "opaska klubowa (brak przepisu ligowego — Podręcznik PZPN i IX/140 nie regulują)", pewnosc: "V" };
   return { kapitan, zaloba: o.zaloba ? { kolor: "#111111", opis: "czarna opaska na lewym ramieniu (minuta ciszy) — za zgodą organizatora rozgrywek" } : undefined };
 }
+
+/** Wersja okolicznościowa stroju (derby, jubileusz, 11 listopada) — opis i warunek zgody. `derby` = nazwa derbów
+ *  (engine/derby.ts → jestDerby — przekazuje wołający, bez importu: derby.ts ciągnie swiat.ts, ryzyko cyklu z sezon.ts).
+ *  Podręcznik 2025/26 art. 6 ust. 3: koszulka okolicznościowa tylko za zgodą PZPN/PLP (ligi PZPN); UEFA — wyłącznie
+ *  zgłoszone stroje (art. 6); ligi ZPN — brak przepisu, swoboda klubu. */
+export function strojOkolicznosciowy(s: S, r: Rozgrywki, klubId: string, o: { derby?: string | null; data?: Date } = {}): { powod: string; opis: string; zgoda: string; zrodlo: string } | null {
+  if (r.rodzaj === "uefa" || r.rodzaj === "reprezentacja") return null;
+  const zgoda = r.poziom <= 4 ? "wymaga zgody organizatora (PZPN / Ekstraklasa S.A.) przed meczem" : "liga ZPN — brak przepisu, decyzja klubu";
+  const z = r.poziom <= 4 ? zrodlo("pmBetclic2526") : zrodlo("ix140");
+  const k = s.kluby[klubId]; const jub = jubileusz(k, s.sezon);
+  if (jub) return { powod: "jubileusz", opis: `koszulka jubileuszowa na ${jub}-lecie (${k!.zalozony}–${s.sezon}): barwy z roku założenia, naszywka „${jub} LAT” nad herbem`, zgoda, zrodlo: z };
+  if (o.derby) return { powod: "derby", opis: `koszulka derbowa (${o.derby}): wzór nawiązujący do historii klubu, naszywki rozgrywek bez zmian`, zgoda, zrodlo: z };
+  const d = o.data; if (d && d.getMonth() === 10 && d.getDate() >= 7 && d.getDate() <= 15) return { powod: "11listopada", opis: "kolejka niepodległościowa: biało-czerwona naszywka „11.11” nad herbem", zgoda, zrodlo: z };
+  return null;
+}

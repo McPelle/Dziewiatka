@@ -53,7 +53,7 @@ for (const sc of sciezki) {
   for (const o of n) {
     const nz = `${o.imie} ${o.nazwisko}`;
     if (nazwy.has(nz)) bledy.push(`${sc.nazwa}: powtórzone nazwisko w kadrze: ${nz}`);
-    if (realne.has(nz)) bledy.push(`${sc.nazwa}: generowany sędzia nosi nazwisko realnego: ${nz}`);
+    if (o.real == null && realne.has(nz)) bledy.push(`${sc.nazwa}: generowany sędzia nosi nazwisko realnego: ${nz}`);
     if (dna.has(o.dna)) bledy.push(`${sc.nazwa}: powtórzone DNA ${nz}`);
     nazwy.add(nz); dna.add(o.dna);
   }

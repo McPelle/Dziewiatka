@@ -40,7 +40,7 @@ export interface ObsadaMeczu {
   klucz: string;
   szczebel: Szczebel;
   sklad: SkladObsady;
-  /** dzień meczu w kolejce (konflikty obsad): 0–3 pt–pn (szczebel centralny), 5/6 sobota/niedziela (niżej), 9 — środek tygodnia (puchar) */
+  /** dzień meczu w kolejce (konflikty obsad): 0 pt, 1 sob, 2 nd, 3 pn; 9 — środek tygodnia (puchar) */
   dzien: number;
   /** średnia tendencja puli głównego (do przeliczenia profilu przy innej presji) */
   norma?: { kartki: number; karne: number };
@@ -95,11 +95,11 @@ let PAMIEC = new WeakMap<StanGry, Map<string, ObsadaMeczu>>();
 let KOLEJKI = new WeakMap<StanGry, Map<string, Map<string, ObsadaMeczu>>>();
 
 function hashTekst(t: string): number { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-/** Dzień meczu w tygodniu kolejki (konflikty obsad). Niżej — jak dzienMeczuTygodnia (kalendarz.ts): 5 sobota / 6 niedziela. */
+/** Dzień meczu w tygodniu kolejki (konflikty obsad): 0 piątek, 1 sobota, 2 niedziela, 3 poniedziałek. */
 export function dzienMeczuObsady(domId: string, poziom: number, kolejka: number): number {
   let h = 0; for (const c of domId) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  if (poziom <= 3) return (h + kolejka) % 4; // piątek–poniedziałek (szczebel centralny)
-  return (h + (poziom <= 3 ? kolejka : 0)) % 2 === 0 ? 5 : 6;
+  if (poziom <= 3) return (h + kolejka) % 4; // 0 piątek, 1 sobota, 2 niedziela, 3 poniedziałek (szczebel centralny)
+  return h % 2 === 0 ? 1 : 2; // niżej: sobota / niedziela — ta sama skala dni (sędzia z listy KS bywa też na liście ZPN)
 }
 
 /** Obsada meczu — deterministyczna i zapamiętana (wołana wielokrotnie: zapowiedź, mecz na żywo, wynik, 3D).

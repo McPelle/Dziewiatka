@@ -17,13 +17,21 @@ export function uriNaszywkiTekstowej(tekst: string, tlo: string, kolor: string):
   return { uri: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), prop: w / h };
 }
 
+/** Krótka nazwa rozgrywek na tekstową naszywkę („Klasa B, grupa 3” → „KLASA B”). */
+export function skrotLigi(n: string): string {
+  return n.replace(/[,(—–].*$/, "").replace(/\s+(grupa|gr\.).*$/i, "").trim().toUpperCase().slice(0, 18);
+}
+
 /** Obraz emblematu (uri + proporcja) albo null. */
 export function obrazEmblematu(e: Emblemat): { uri: string; prop: number } | null {
   if (e.typ === "tekst") return uriNaszywkiTekstowej(e.tekst, e.tlo, e.kolor);
   if (e.typ === "sponsor") return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 };
   const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn);
   const uri = z ? uriZasobu(z.src) : undefined;
-  return uri && z ? { uri, prop: z.prop } : null;
+  if (uri && z) return { uri, prop: z.prop };
+  // liga bez emblematu w zasobach (np. ogólne „Klasa B” regionu losowego) — tekstowa naszywka z nazwą rozgrywek
+  if (e.typ === "liga") return uriNaszywkiTekstowej(skrotLigi(e.nazwaLigi), "#ffffff", "#1d3557");
+  return null;
 }
 
 /** Naszywka → element projektu 3D (wzorStroju). */

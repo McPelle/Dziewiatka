@@ -31,8 +31,10 @@ export function sponsorTytularnyLigi(nazwaWewn: string): SponsorTytularny {
   let sponsor: string | null = null;
   if (baza !== handlowa) {
     const wb = new Set(baza.split(/[\s,"„”:]+/).filter(Boolean));
-    sponsor = handlowa.split(/[\s,"„”:]+/).filter((w) => w && !wb.has(w)).join(" ").trim() || null;
+    sponsor = handlowa.split(/[\s,"„”:]+/).filter((w) => w && !wb.has(w) && /[\p{L}\d]/u.test(w)).join(" ").trim() || null;
   }
+  // nazwy ogólne szczebli PZPN (region losowy: „III liga”) — w danych 2026/27 1.–3. Liga mają sponsora Betclic
+  if (!sponsor && !zEpoki && /^(I|II|III|1\.|2\.|3\.) liga$/i.test(handlowa.trim())) sponsor = "Betclic";
   return { sponsor, prawdziwy: !zEpoki, nazwaHandlowa: handlowa, branza: sponsor ? branzaMarki(sponsor) : "inna" };
 }
 

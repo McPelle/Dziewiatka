@@ -1,5 +1,7 @@
 // Niebo studia pogody i światła: kopuła wokół kamery (1 wywołanie, rysowana na dalekiej płaszczyźnie po bryłach — piksele
-// zasłonięte trybunami odrzuca test głębi), gradient z wysokości słońca (dzień, złota godzina, zmierzch cywilny, noc),
+// zasłonięte trybunami odrzuca test głębi). Drogie liczenie (gradient, fbm chmur) jest PIECZONE do małej tekstury
+// równoprostokątnej (telefon 256×128, komputer 512×256) co ~2 s czasu sceny — chmury dryfują, a piksel nieba kosztuje
+// jedno próbkowanie tekstury; na żywo tylko tarcza słońca i gwiazdy. Treść: gradient z wysokości słońca (dzień, złota godzina, zmierzch cywilny, noc),
 // proceduralne chmury (fbm na płaszczyźnie chmur, pokrycie z zachmurzenia generatora pogody, dryf z wiatrem, srebrzyste
 // brzegi pod słońce, ciemne podstawy przy deszczu), tarcza słońca i poświata, gwiazdy przy pogodnej nocy, łuna miasta
 // i jupiterów na niskich chmurach. Wszystko z planu (DNA dnia) — bez losowania.
@@ -32,25 +34,24 @@ export function koloryNieba(p: PlanPogodySwiatla): KoloryNieba {
   return { zenit, horyzont, slonce: sl, chmury, podstawa, luna };
 }
 
-const VERT = /* glsl */ `
-varying vec3 vKier;
-void main() {
-  vKier = normalize(position);
-  vec4 p = projectionMatrix * viewMatrix * vec4(cameraPosition + position * 500.0, 1.0);
-  gl_Position = p.xyww; // daleka płaszczyzna: rysowane tylko tam, gdzie nic nie zasłania
-}`;
-
-const FRAG = (oktawy: number) => /* glsl */ `
-uniform vec3 uZenit, uHoryzont, uSlonceKol, uChmury, uPodstawa, uLuna, uSlonce;
-uniform float uZachm, uCzas, uGwiazdy, uSilaSlonca, uZiarno, uMgla;
-uniform vec2 uWiatr;
-varying vec3 vKier;
+const SZUM = /* glsl */ `
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float sz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+  return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }`;
+
+const UNIF = /* glsl */ `
+uniform vec3 uZenit, uHoryzont, uSlonceKol, uChmury, uPodstawa, uLuna, uSlonce;
+uniform float uZachm, uCzas, uGwiazdy, uSilaSlonca, uZiarno, uMgla;
+uniform vec2 uWiatr;`;
+
+/** Pieczenie: piksel tekstury → kierunek (długość/szerokość) → gradient, poświata, chmury, zamglenie. Wynik liniowy (HDR). */
+const FRAG_PIECZ = (oktawy: number) => /* glsl */ `${UNIF}
+varying vec2 vUv;
+${SZUM}
 float fbm(vec2 p) { float a = 0.0, w = 0.5; for (int i = 0; i < ${oktawy}; i++) { a += sz(p) * w; p = mat2(1.6, 1.2, -1.2, 1.6) * p; w *= 0.5; } return a; }
 void main() {
-  vec3 d = normalize(vKier);
+  float lon = (vUv.x - 0.5) * 6.2831853, lat = (vUv.y - 0.5) * 3.1415927;
+  vec3 d = vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon));
   float y = max(d.y, 0.0);
   // gradient: zenit → horyzont (krzywa jak rozpraszanie Rayleigha — szybkie rozjaśnienie tuż nad horyzontem)
   vec3 kol = mix(uHoryzont, uZenit, pow(y, 0.45));
@@ -67,17 +68,38 @@ void main() {
   kc += uSlonceKol * pow(cs, 6.0) * (1.0 - gr) * 0.6 * uSilaSlonca; // srebrzyste brzegi pod słońce
   kc += uLuna * (0.5 + 0.5 * y);
   float zanik = smoothstep(0.0, 0.18, d.y); // przy horyzoncie chmury giną w zamgleniu
-  kol = mix(kol, kc, pokr * zanik);
-  // tarcza słońca (gdy nad horyzontem i przez luki w chmurach)
-  float tarcza = smoothstep(0.99985, 0.99995, cs) * step(0.0, uSlonce.y + 0.01);
-  kol += uSlonceKol * tarcza * 18.0 * (1.0 - pokr) * uSilaSlonca;
-  // gwiazdy: pogodna noc, deterministyczna siatka kierunków
-  if (uGwiazdy > 0.0 && d.y > 0.05) { vec2 g = d.xz / (d.y + 0.3) * 160.0; vec2 c = floor(g); float r = h2(c + 7.0);
-    float st = step(0.985, r) * smoothstep(0.42, 0.0, length(fract(g) - 0.5 - (h2(c) - 0.5) * 0.4)) * (0.6 + 0.4 * sin(uCzas * (2.0 + r * 3.0) + r * 40.0));
-    kol += vec3(0.9, 0.92, 1.0) * st * uGwiazdy * (1.0 - pokr) * smoothstep(0.05, 0.25, d.y); }
+  pokr *= zanik;
+  kol = mix(kol, kc, pokr);
   // pod horyzontem: kolor mgły (ziemia za stadionem i tak zasłonięta)
   kol = mix(kol, uHoryzont, smoothstep(0.02, -0.08, d.y));
   kol = mix(kol, uHoryzont, uMgla);
+  gl_FragColor = vec4(kol, pokr); // alfa = pokrycie chmurami (zasłania słońce i gwiazdy)
+}`;
+
+const VERT = /* glsl */ `
+varying vec3 vKier;
+void main() {
+  vKier = normalize(position);
+  vec4 p = projectionMatrix * viewMatrix * vec4(cameraPosition + position * 500.0, 1.0);
+  gl_Position = p.xyww; // daleka płaszczyzna: rysowane tylko tam, gdzie nic nie zasłania
+}`;
+
+const FRAG = /* glsl */ `${UNIF}
+uniform sampler2D uNiebo;
+varying vec3 vKier;
+${SZUM}
+void main() {
+  vec3 d = normalize(vKier);
+  vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5);
+  vec4 t = texture2D(uNiebo, uv);
+  vec3 kol = t.rgb;
+  float cs = max(dot(d, uSlonce), 0.0);
+  // tarcza słońca (gdy nad horyzontem i przez luki w chmurach)
+  kol += uSlonceKol * smoothstep(0.99985, 0.99995, cs) * step(0.0, uSlonce.y + 0.01) * 18.0 * (1.0 - t.a) * uSilaSlonca * (1.0 - uMgla);
+  // gwiazdy: pogodna noc, deterministyczna siatka kierunków, migotanie
+  if (uGwiazdy > 0.0 && d.y > 0.05) { vec2 g = d.xz / (d.y + 0.3) * 160.0; vec2 c = floor(g); float r = h2(c + 7.0);
+    float st = step(0.985, r) * smoothstep(0.42, 0.0, length(fract(g) - 0.5 - (h2(c) - 0.5) * 0.4)) * (0.6 + 0.4 * sin(uCzas * (2.0 + r * 3.0) + r * 40.0));
+    kol += vec3(0.9, 0.92, 1.0) * st * uGwiazdy * (1.0 - t.a) * smoothstep(0.05, 0.25, d.y); }
   gl_FragColor = vec4(kol, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -85,8 +107,8 @@ void main() {
 
 export interface Niebo { mesh: THREE.Mesh; kolory: KoloryNieba; aktualizuj: (czas: number) => void }
 
-/** Kopuła nieba (zastępuje scena.background). `oktawy` — z profilu jakości (telefon 3, komputer 5). */
-export function zbudujNiebo(scena: THREE.Scene, p: PlanPogodySwiatla, oktawy = p.profil.oktawy): Niebo {
+/** Kopuła nieba (zastępuje scena.background). `oktawy` — z profilu jakości (telefon 3, komputer 5); `renderer` — do pieczenia. */
+export function zbudujNiebo(scena: THREE.Scene, p: PlanPogodySwiatla, renderer: THREE.WebGLRenderer, oktawy = p.profil.oktawy): Niebo {
   const k = koloryNieba(p);
   const wiatrMs = p.wiatr.kmh / 3.6;
   const U = {
@@ -95,12 +117,28 @@ export function zbudujNiebo(scena: THREE.Scene, p: PlanPogodySwiatla, oktawy = p
     uGwiazdy: { value: p.wysSt < -8 && p.zachm < 0.55 && p.pogoda === "slonce" ? 1 - p.zachm : 0 },
     uSilaSlonca: { value: Math.max(0, Math.min(1, (p.wysSt + 3) / 8)) }, uMgla: { value: p.pogoda === "mgla" ? Math.min(0.85, p.mgla.gestosc) : 0 },
     uWiatr: { value: new THREE.Vector2(p.wiatr.kier[0] * wiatrMs, p.wiatr.kier[1] * wiatrMs) },
+    uNiebo: { value: null as THREE.Texture | null },
   };
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG(Math.max(2, Math.min(6, oktawy))), side: THREE.BackSide, depthWrite: false, fog: false });
+  // ——— pieczenie do tekstury (równoprostokątna; HalfFloat na WebGL2 — bez pasów w gradiencie) ———
+  const duza = p.profil.nazwa === "komputer";
+  const rt = new THREE.WebGLRenderTarget(duza ? 512 : 256, duza ? 256 : 128, { type: renderer.capabilities.isWebGL2 ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, wrapS: THREE.RepeatWrapping, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  U.uNiebo.value = rt.texture;
+  const matP = new THREE.ShaderMaterial({ uniforms: U, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: FRAG_PIECZ(Math.max(2, Math.min(6, oktawy))), depthTest: false, depthWrite: false, toneMapped: false });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), matP); quad.frustumCulled = false;
+  const scP = new THREE.Scene(); scP.add(quad); const kamP = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const piecz = () => {
+    const pop = renderer.getRenderTarget(), auto = renderer.autoClear, xr = renderer.xr.enabled; renderer.xr.enabled = false; renderer.autoClear = true;
+    renderer.setRenderTarget(rt); renderer.render(scP, kamP); renderer.setRenderTarget(pop); renderer.autoClear = auto; renderer.xr.enabled = xr;
+  };
+  piecz();
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), mat);
   mesh.name = "nieboStudia"; mesh.frustumCulled = false; mesh.renderOrder = 900; // po bryłach nieprzezroczystych (wczesne odrzucenie)
+  mesh.userData.sprzatnij = () => { rt.dispose(); matP.dispose(); quad.geometry.dispose(); };
+  mesh.addEventListener("removed", () => mesh.userData.sprzatnij());
   scena.add(mesh);
   (scena.background as THREE.Texture | null)?.dispose?.(); scena.background = null;
   if (scena.fog instanceof THREE.Fog) scena.fog.color.copy(k.horyzont);
-  return { mesh, kolory: k, aktualizuj: (czas) => { U.uCzas.value = czas; } };
+  let ostP = 0;
+  return { mesh, kolory: k, aktualizuj: (czas) => { U.uCzas.value = czas; if (Math.abs(czas - ostP) >= 2) { ostP = czas; piecz(); } } };
 }

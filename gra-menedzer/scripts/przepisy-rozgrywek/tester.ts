@@ -118,7 +118,6 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
       const poziomPrzed = new Map(Object.values(s.kluby).map((k) => [k.id, k.poziom]));
       nowySezon(s);
       const tag = `sezon ${se + 1}`;
-      if (process.env.DBGT) process.stderr.write(`FLOW ${tag} ` + s.ligi.map((l, i) => { const pz = przed[i]; const up = pz.filter((id) => (s.kluby[id]?.poziom ?? 99) < i + 1).length; const dn = pz.filter((id) => (s.kluby[id]?.poziom ?? 0) > i + 1 && !s.kluby[id]?.pozaPiramida).length; const out = pz.filter((id) => s.kluby[id]?.pozaPiramida).length; return `${i + 1}:${l.nazwa.slice(0, 22)} ↑${up} ↓${dn} x${out} (${pz.length}→${l.kluby.length})`; }).join('\n  ') + '\n');
       const po = s.ligi.map((l) => new Set(l.kluby));
       wyn.rozmiary.push(s.ligi.map((l) => l.kluby.length).join("/"));
       // liczebność stała (każda liga, każdy szczebel)
@@ -133,7 +132,7 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
       // regulamin ZPN: bezpośrednie awanse i minimum spadków
       for (let i = 4; i + 1 < s.ligi.length; i++) {
         const r = reg[i]; if (!r) continue;
-        const dolnaT = przed[i + 1].filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= Math.min(poziomPrzed.get(k.rezerwaDla) ?? 99, s.kluby[k.rezerwaDla]?.poziom ?? 99))); });
+        const dolnaT = przed[i + 1].filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= Math.max(poziomPrzed.get(k.rezerwaDla) ?? 0, s.kluby[k.rezerwaDla]?.poziom ?? 0)) /* I zespół przed lub po przejściu (spadł w tym samym sezonie) */); });
         const bezp = dolnaT.slice(0, r.awans);
         const wszedzie = new Set(wsz);
         const nieAw = bezp.filter((id) => !po[i].has(id) && wszedzie.has(id) && !s.kluby[id]?.wycofany && !(s.kluby[id]?.rezerwaDla && po[i].has(s.kluby[id].rezerwaDla!)));
@@ -151,7 +150,6 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
           const k = s.kluby[id];
           if (!k || k.rezerwaDla || k.wycofany || k.polaczonyZ || p0 + 1 > Math.floor(przed[i].length / 2)) return;
           if ((k.poziom ?? 0) > i + 1 && !k.pozaPiramida) wyn.bledy.push(`${tag}: ${l.nazwa} — spadek z górnej połowy: ${k.nazwa} z ${p0 + 1}. miejsca → poziom ${k.poziom}`);
-          if ((k.poziom ?? 0) > i + 1 && process.env.DBGT) process.stderr.write(`DBG ${l.nazwa} lower=${s.ligi[i+1].nazwa}: ${przed[i].map((x, q) => `${q + 1}.${s.kluby[x]?.nazwa}→${s.kluby[x]?.poziom}${s.kluby[x]?.wycofany ? 'W' : ''}${s.kluby[x]?.pozaPiramida ? 'P' : ''}`).join(' | ')}\nLOWER ${przed[i+1].map((x, q) => `${q + 1}.${s.kluby[x]?.nazwa}→${s.kluby[x]?.poziom}`).join(' | ')}\nUPPER ${przed[i-1].map((x, q) => `${q + 1}.${s.kluby[x]?.nazwa}→${s.kluby[x]?.poziom}`).join(' | ')}\n`);
         });
       });
       // strefy tabeli muszą mieścić się w lidze

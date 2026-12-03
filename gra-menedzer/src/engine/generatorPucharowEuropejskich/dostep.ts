@@ -20,9 +20,9 @@ export function miejscaLigowe(n: number, eps = false): Miejsce[] {
   // wicemistrz
   out.push(n <= 6 ? M("LM", "LP") : n <= 9 ? M("LM", "Q3L") : n <= 15 ? M("LM", "Q2L") : n <= 33 ? M("LK", "Q2L") : M("LK", "Q1"));
   // 3. miejsce
-  if (n <= 50) out.push(n <= 5 ? M("LM", "LP") : n === 6 ? M("LM", "Q3L") : n <= 12 ? M("LE", "Q2") : n <= 29 ? M("LK", "Q2L") : M("LK", "Q1"));
+  if (n <= 50) out.push(n <= 5 ? M("LM", "LP") : n === 6 ? M("LM", "Q3L") : n <= 12 ? M("LE", "Q2M") : n <= 29 ? M("LK", "Q2L") : M("LK", "Q1"));
   // 4. miejsce
-  if (n <= 15) out.push(n <= 4 ? M("LM", "LP") : n === 5 ? M("LM", "Q3L") : n === 6 ? M("LE", "Q2") : M("LK", "Q2L"));
+  if (n <= 15) out.push(n <= 4 ? M("LM", "LP") : n === 5 ? M("LM", "Q3L") : n === 6 ? M("LE", "Q2M") : M("LK", "Q2L"));
   // 5. miejsce
   if (n <= 6) out.push(n <= 5 ? M("LE", "LP") : M("LK", "Q2L"));
   // 6. miejsce

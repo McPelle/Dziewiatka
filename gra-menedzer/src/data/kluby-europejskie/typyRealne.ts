@@ -1,0 +1,39 @@
+// Rozszerzenia wspólnego formatu klubów zagranicznych (typy.ts) — dane agenta „prawdziwe kluby europejskie”
+// (scripts/kluby-europejskie/README.md). Pliki z danymi (kadry.ts, historia.ts, szczegoly.ts, otoczenie.ts) są ŁADOWANE LENIWIE
+// przez src/engine/klubyEuropejskieRealne (import()). Brak danych w źródłach = pole puste.
+
+/** Zwięzły wiersz kadry (kadry.ts): [imię, nazwisko, data ur. RRRR-MM-DD, kraj (PL), pozycja, poz. szczegółowa, numer, wzrost, waga].
+ *  Puste = "" / 0. */
+export type WierszKadryEuro = [string, string, string, string, "BR" | "OBR" | "POM" | "NAP", string, number, number, number];
+
+/** Wpis kariery: [klub, od, do (0 = nadal), mecze (-1 = brak), gole (-1 = brak)]. */
+export type WpisKarieryEuro = [string, number, number, number, number];
+/** Kariera klubowa (h) i reprezentacyjna (r) zawodnika — Wikidane (P54 z kwalifikatorami P580/P582/P1350/P1351). */
+export interface HistoriaZawodnikaEuro { h: WpisKarieryEuro[]; r?: WpisKarieryEuro[] }
+
+export interface OsobaSztabuEuro { rola: string; imie: string; nazwisko: string; dataUr?: string; kraj?: string }
+
+/** Parametry kompletu z infoboksu en.wikipedii (kolory części + nazwy nakładek wzoru z Commons). */
+export interface KitInfoboksu {
+  pattern_la?: string; pattern_b?: string; pattern_ra?: string; pattern_sh?: string; pattern_so?: string;
+  leftarm?: string; body?: string; rightarm?: string; shorts?: string; socks?: string;
+}
+
+export interface SzczegolyKlubuEuro {
+  /** udział w pucharach 2026/27 (LM/LE/LK; „faza ligowa” albo „wejście: <runda>”) — wg en.wikipedia (strony rozgrywek) */
+  udzial: { puchar: "LM" | "LE" | "LK"; etap: string }[];
+  pelnaNazwa?: string | null;
+  /** współczynnik klubowy UEFA (5 sezonów, stan z comp.uefa.com) i miejsce w rankingu */
+  wspUefa?: number; pozUefa?: number;
+  /** położenie stadionu (Wikidane P625) */
+  lat?: number; lon?: number;
+  otwarcie?: number | null;
+  przydomki?: string[];
+  sztab?: OsobaSztabuEuro[];
+  /** „nazwisko|data ur.” → wypożyczenie / kapitan (z listy kadry en.wikipedii) */
+  uwagiKadry?: Record<string, { wypozyczonyZ?: string; kapitan?: boolean }>;
+  kity?: Record<string, KitInfoboksu>;
+  /** układ obiektu z OSM (scripts/stadiony/analiza.py): wymiary boiska, trybuny, bieżnia, maszty */
+  uklad?: { boisko?: { dl: number; sz: number; nawierzchnia?: string; osm?: number }; trybuny?: { bok: string; d: number; pole: number; dach?: boolean }[]; bieznia?: boolean; maszty?: number };
+  zrodla: { dane: string; wikidane: string; stroje: string[] };
+}

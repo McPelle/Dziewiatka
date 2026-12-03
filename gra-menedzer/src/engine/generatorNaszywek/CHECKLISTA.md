@@ -1,0 +1,11 @@
+# CHECKLISTA — generator naszywek
+- [x] Każdy szczebel ligowy (1–10) ma naszywkę albo udokumentowany brak (tester `ligi`, `--pelny` = wszystkie ścieżki).
+- [x] Puchary: STS PP (obie strony, od 1/4 stadion czysty), PP ZPN, Superpuchar, superpuchar ZPN (brak), sparing (brak).
+- [x] UEFA LM/LE/LK od eliminacji (odznaka ≤50 cm²), od fazy ligowej + RESPECT.
+- [x] Reprezentacje wg UEFA (odznaki tekstowe, bez reklam).
+- [x] Kariera B → Ekstraklasa → spadek: zmiana z sezonem, komunikat (tester `kariera`).
+- [x] Tydzień: el. LM → Ekstraklasa → STS PP — trzy różne zestawy (tester `tydzien`).
+- [x] Emblematy przez zasoby gry; liga bez emblematu → naszywka tekstowa.
+- [x] Deterministycznie (bez Math.random).
+- [ ] Gdy PZPN opublikuje Regulamin Strojów Ekstraklasy — podnieść pewność V2 → V i sprawdzić wymiary.
+- [ ] Bramkarz w pozie A (długie rękawy) — siatka statyczna; poprawka osobnym zadaniem 3D.

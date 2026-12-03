@@ -52,7 +52,7 @@ export function studioPogodySwiatla(o: {
 }): StudioPogody {
   const { scena, renderer, sw, plan: p } = o;
   // ——— niebo (gradient + chmury) i mgła sceny ———
-  const niebo = zbudujNiebo(scena, p);
+  const niebo = zbudujNiebo(scena, p, renderer);
   if (sw.gwiazdy) sw.gwiazdy.visible = false; // gwiazdy rysuje niebo (deterministycznie, tylko przy pogodnej nocy)
   if (scena.fog instanceof THREE.Fog) {
     const f = scena.fog;
@@ -106,7 +106,7 @@ export function studioPogodySwiatla(o: {
 /** Tło menu (Stadion3DMenu): niebo, słońce/księżycowa poświata, opady i ekspozycja z planu — bez cieni i bez łańcucha efektów. */
 export function swiatloMenu(scena: THREE.Scene, renderer: THREE.WebGLRenderer, p: PlanPogodySwiatla): { aktualizuj: (czas: number, kam: THREE.Camera) => void; hemi: THREE.HemisphereLight; slonce: THREE.DirectionalLight } {
   scena.fog = new THREE.Fog(0xc4def3, 160, 560);
-  const niebo = zbudujNiebo(scena, p, Math.min(3, p.profil.oktawy));
+  const niebo = zbudujNiebo(scena, p, renderer, Math.min(3, p.profil.oktawy));
   const f = scena.fog as THREE.Fog;
   if (p.pogoda === "mgla") { f.near = 20; f.far = Math.max(160, p.mgla.widocznosc + 60); } else if (p.opad.rodzaj !== "brak") { f.near = 90; f.far = 420; } else f.far = 640;
   const k = niebo.kolory, dzien = p.wysSt > 3, zmierzch = p.wysSt > -6;
