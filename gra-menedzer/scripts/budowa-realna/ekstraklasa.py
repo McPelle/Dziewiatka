@@ -95,7 +95,7 @@ def zawodnicy() -> dict[str, list[dict]]:
         for r in ros.get(klub, []):
             d = data_z(r[3]) if r[3] else None
             lista.append({"imie": r[0], "nazwisko": r[1], "data": d, "dataTxt": r[3], "wzrostGra": r[9] or None, "klub": klub,
-                          "klucz": f"{r[0]} {r[1]}|{r[3]}", "kand": []})
+                          "klucz": f"{r[0]} {r[1]}".strip() + f"|{r[3]}", "kand": []})
         wynik[klub] = lista
     return wynik
 
@@ -235,12 +235,14 @@ def _latin2(s: str) -> bytes:
         return norm(s).encode("ascii")
 
 
-def szukaj_90(fraza: str) -> list[tuple[int, str]]:
+def szukaj_90(fraza: str) -> list[tuple[int, str]] | None:
     body = b"tekst=" + urllib.parse.quote_from_bytes(_latin2(fraza)).encode() + b"&submit=zawodnik"
     h = pobierz(M90 + "/szukaj.php", post=body, kodowanie="iso-8859-2")
     if not h:
         return []
-    return [(int(i), _html.unescape(n)) for i, n in re.findall(r'kariera\.php\?id=(\d+)"[^>]*>([^<]+)</a>', h)]
+    if "więcej niż 100 rezultatów" in h:
+        return None  # za dużo wyników — trzeba podać imię i nazwisko
+    return [(int(i), tekst(n)) for i, n in re.findall(r'kariera\.php\?id=(\d+)"[^>]*>(.*?)</a>', h, re.S)]
 
 
 def kariera_90(id_: int):
@@ -273,19 +275,22 @@ def kariera_90(id_: int):
 def zrodlo_90minut(z: dict):
     if not z["data"]:
         return
-    frazy = [z["nazwisko"]]
-    ost = z["nazwisko"].split()[-1]
-    if ost != z["nazwisko"]:
+    pelne = f'{z["imie"]} {z["nazwisko"]}'.strip()
+    frazy = [z["nazwisko"].strip() or z["imie"].strip()]
+    ost = frazy[0].split()[-1] if frazy[0] else ""
+    if ost and ost != frazy[0]:
         frazy.append(ost)
-    if norm(z["nazwisko"]) != z["nazwisko"].lower():
-        frazy.append(norm(z["nazwisko"]))
+    if pelne not in frazy:
+        frazy.append(pelne)
     widziane = set()
     for fr in frazy:
         wyniki = szukaj_90(fr)
+        if wyniki is None:
+            continue  # >100 wyników — następna fraza (pełne imię i nazwisko)
         # najpierw wyniki z pasującym imieniem, potem reszta (max 6 profili na frazę)
         im = norm(z["imie"]).split()[:1]
         wyniki.sort(key=lambda x: 0 if im and im[0] in norm(x[1]).split() else 1)
-        for id_, nazwa in wyniki[:6]:
+        for id_, nazwa in wyniki[:8]:
             if id_ in widziane:
                 continue
             widziane.add(id_)
@@ -293,8 +298,6 @@ def zrodlo_90minut(z: dict):
             if kar and kar["data"] == z["data"]:
                 if przypisz([z], kar["data"], kar["nazwa"] + " " + nazwa, kar["w"], kar["k"], kar["url"], "90minut"):
                     return
-        if widziane:
-            break
 
 
 # ───────────────────────────── Wikipedia ─────────────────────────────

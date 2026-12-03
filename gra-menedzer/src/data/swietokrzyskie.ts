@@ -1,6 +1,6 @@
 // WYGENEROWANE przez scripts/wojewodztwa/generuj.py — nie edytuj ręcznie (zmiany: konfig/<woj>.json lub dane źródłowe, potem ponowne uruchomienie).
 // Województwo ŚWIĘTOKRZYSKIE — piramida IV liga → klasa B (sezon 2026/2027). Składy grup: tabele regiowyniki.pl
-// (stan z dnia pobrania); stadiony i adresy: protokoły meczów domowych regiowyniki.pl; zawodnicy generowani. Regulaminy: Regulamin PP ŚZPN 2025/26 (projekt 28.07.2025, szpnkielce.pl), komunikat WG ŚZPN nr 24/2024-25 (baraże o okręgówkę); regulamin rozgrywek 2026/27 opublikowany tylko przez skracacz tiny.pl (Cloudflare 403) — niedostępny.
+// (stan z dnia pobrania); stadiony i adresy: protokoły meczów domowych regiowyniki.pl; zawodnicy generowani. Regulaminy: Regulamin PP ŚZPN 2026/27 (szpnkielce.pl, skan — OCR), komunikat WG ŚZPN nr 24/2024-25 (baraże o okręgówkę); Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (szpnkielce.pl, PDF z 07.2026).
 // Przydział grup (niższa → wyższa): nazwa podokręgu i położenie klubów (patrz komentarz na końcu pliku).
 import { type KlubDane, type Sciezka } from "./kluby";
 import { GORA_KRAJOWA } from "./pomorskie";
@@ -181,8 +181,8 @@ export const SWK_S3: Sciezka = {
 // Klasa B — świętokrzyska (Kielce I) → Klasa A — świętokrzyska (Kielce I)  [ta sama nazwa grupy]
 // Klasa B — świętokrzyska (Kielce II) → Klasa A — świętokrzyska (Kielce II)  [ta sama nazwa grupy]
 // Klasa B — świętokrzyska (Sandomierz) → Klasa A — świętokrzyska (Sandomierz)  [ta sama nazwa grupy]
-// Awanse/spadki: IV liga 1. → III liga gr. IV (uchwała PZPN VI/85, baraż wicemistrzów); okręgowa 1. → IV liga; klasa A: mistrzowie 3 grup + baraż
-// (półfinały i finał, dogrywka) o okręgówkę — kom. WG ŚZPN 24/2024-25; klasa B: mistrzowie grup. Regulamin 2026/27 niedostępny (tiny.pl → Cloudflare 403).
+// Awanse/spadki 2026/27 wg Regulaminu Rozgrywek ŚZPN § 20: IV liga 1. → III liga gr. 4 (2. — baraż PZPN, uchwała VI/85), spadają 16.–18.; okręgowa 1. → IV liga + baraż miejsc 2.–5. (uchwała 76/VII/2026), spadają 13.–16.;
+// klasa A: mistrzowie 3 grup + baraż wicemistrzów; spadki gr. I 12., gr. II 12.–13., gr. III 12.–13.; klasa B: awansują 1.–2. każdej grupy, bez spadków. Źródło: https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf
 // [Ekstra↔I, I↔II, II↔III, III↔IV, IV↔…]
 const WYMIANA = [3, 3, 2, 2, 2, 2, 1];
 export const SWK_REGIONY: Sciezka[] = [SWK_S1, SWK_S2, SWK_S3].map((sc) => ({ ...sc, wymiana: WYMIANA }));

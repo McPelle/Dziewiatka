@@ -1,0 +1,3291 @@
+{
+ "opis": "Prawdziwe flagi kibiców (napisy, kolory, układ) — źródła publiczne, bez logowania. Każdy wpis: zrodlo (URL), data_zrodla (data meczu/stan karty), odczyt (data odczytu), wyglad (z czego odczytano wygląd). Gra używa tylko danych (src/data/flagiKibicow.ts); zdjęć nie kopiujemy — flagi rysuje generator.",
+ "odczyt": "2026-12-03",
+ "kluby": {
+  "Arka Gdynia": [
+   {
+    "t": "HFA (Hooligans From Arka)",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Arka Gdynia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Avia Świdnik": [
+   {
+    "t": "Naughty By Nature",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/avia-swidnik/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Lotnicy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/avia-swidnik/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "BKS Stal Bielsko-Biała": [
+   {
+    "t": "No Ultra 98",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-żółto-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "South Boys 99",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-żółto-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Bialska Stal",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#f6d10a",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-żółto-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Barycz Sułów": [
+   {
+    "t": "Sułowscy Fanatycy - SF'47 (u/h)",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/barycz-sulow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#f07d00"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-pomarańczowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Bałtyk Gdynia": [
+   {
+    "t": "Odczuwalni’18",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/baltyk-gdynia/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Bałtyk Gdynia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/baltyk-gdynia/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Beskid Andrychów": [
+   {
+    "t": "Ultras Beskid'08 (u/h)",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/beskid-andrychow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Bielawianka Bielawa": [
+   {
+    "t": "MB - Młoda Bielawianka",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bielawianka-bielawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Broń Radom": [
+   {
+    "t": "MG'04 - Młoda Gwardia",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bron-radom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "MB'12",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bron-radom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Broń Radom",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bron-radom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Bruk-Bet Termalica Nieciecza": [
+   {
+    "t": "NF'09 - Nieliczni Fanatyczni",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/bruk-bet-termalica-nieciecza/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f07d00",
+     "#f6d10a",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („pomarańczowo-żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Brzozovia Brzozów": [
+   {
+    "t": "Brzozowscy Fanatycy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/brzozovia-brzozow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Chemik Kędzierzyn-Koźle": [
+   {
+    "t": "ChB - Chemical Brothers",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/chemik-kedzierzyn-kozle/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Chełmianka Chełm": [
+   {
+    "t": "YFC’06 - Young Fighters Clan’06",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Robotnicy",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Spiryt Brigade",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Chojniczanka Chojnice": [
+   {
+    "t": "FZGT - Fanatycy z Grodu Tura (h&u)",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/chojniczanka-chojnice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Chrobry Głogów": [
+   {
+    "t": "Głogowscy Hooltaje",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/chrobry-glogow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f07d00"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („pomarańczowo-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Chrobry",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/chrobry-glogow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f07d00",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („pomarańczowo-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Cracovia": [
+   {
+    "t": "Opravcy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/cracovia/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Czuwaj Przemyśl": [
+   {
+    "t": "Zasańscy Wojownicy",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/czuwaj-przemysl/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Group Zasanie",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/czuwaj-przemysl/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#f6d10a",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Dozamet Nowa Sól": [
+   {
+    "t": "Młoda Wiara",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/dozamet-nowa-sol/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Ekoball Stal Sanok": [
+   {
+    "t": "Ludzie ze Stali",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-sanok/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "YoungBlood’11",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-sanok/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Elana Toruń": [
+   {
+    "t": "GTW - Grupa Trzymająca Władzę",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/elana-torun/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Elana Toruń",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/elana-torun/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Flota Świnoujście": [
+   {
+    "t": "Brygada Uznam",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/flota-swinoujscie/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młodzi Fanatycy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/flota-swinoujscie/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "GKS 62 Jastrzębie": [
+   {
+    "t": "Ultras Jastrzębie",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-jastrzebie/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "GKS Bełchatów": [
+   {
+    "t": "Valiant Boys",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "BP’08 – Bełchatowscy Patrioci",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#111111"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Nieformalni Fanatycy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#111111"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "GKS Katowice": [
+   {
+    "t": "Persona Non Grata",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-katowice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras GieKSa'03",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-katowice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#14883b",
+     "#111111"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "GKS Sompolno": [
+   {
+    "t": "SB'12 - Sao Boys (u/h)",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-sompolno/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "GKS Tychy": [
+   {
+    "t": "YRH – Young Rats Hooligans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-tychy/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "TNG’03 - Tyszanie Net Group",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-tychy/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Glinik Gorlice": [
+   {
+    "t": "Młoda Banda'19",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/glinik-gorlice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Glinik Fans'04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/glinik-gorlice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Goplania Inowrocław": [
+   {
+    "t": "UG'24 - Ultras Goplania",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/goplania-inowroclaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Sportowa Goplania",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/goplania-inowroclaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Gryf Słupsk": [
+   {
+    "t": "Tricolores Hooligans Gryf",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gryf-slupsk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Wiara Gryfa",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gryf-slupsk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Gryf Słupsk",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gryf-slupsk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Gwardia Koszalin": [
+   {
+    "t": "Ekipa Młodzieżowa’99",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gwardia-koszalin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Malefactors Brigade",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gwardia-koszalin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Gwardia Koszalin",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gwardia-koszalin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Górnik Konin": [
+   {
+    "t": "HGK – Hooligans Górnik Konin",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-konin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Konin",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-konin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Górnik Wałbrzych": [
+   {
+    "t": "Albicelestes",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-walbrzych/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Górnik Wałbrzych",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-walbrzych/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Górnik Zabrze": [
+   {
+    "t": "Torcida Górnik",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-zabrze/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Górnik Zabrze",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-zabrze/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Górnik Łęczna": [
+   {
+    "t": "Eastsiders’04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-leczna/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Hetman Zamość": [
+   {
+    "t": "HWK – Hetman Wielki Koronny",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Stadionowi Artyści’02",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Hutnik Kraków": [
+   {
+    "t": "Butchers'98",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-błękitno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Fighters",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-błękitno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Warriors'01",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-błękitno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Hutnik'23",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#4fa8e8",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-błękitno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Igloopol Dębica": [
+   {
+    "t": "Brygada Morsy",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Morsy’06",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "JKS 1909 Jarosław": [
+   {
+    "t": "Świrlandia",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jks-jaroslaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młody JKS",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jks-jaroslaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Black Blue Ultras",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jks-jaroslaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Jagiellonia Białystok": [
+   {
+    "t": "UJB – Ultras Jagiellonia Białystok",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jagiellonia-bialystok/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "KSZO Ostrowiec Świętokrzyski": [
+   {
+    "t": "Świętokrzyscy Rozbójnicy",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kszo-ostrowiec-swietokrzyski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f07d00"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („pomarańczowo-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Karpaty Krosno": [
+   {
+    "t": "Chuligani Miasta Szkła",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/karpaty-krosno/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Korona Kielce": [
+   {
+    "t": "YBH’01 – Young Boys Hooligans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultrasi ’04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Kotwica Kołobrzeg": [
+   {
+    "t": "Młoda Kotwica",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kotwica-kolobrzeg/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UK'10 - Ultras Kotwa",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kotwica-kolobrzeg/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Lech Poznań": [
+   {
+    "t": "Young Freaks’98",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Terrormachine",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Lech Poznań Ultras",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Lechia Gdańsk": [
+   {
+    "t": "CHWM - Chuligani Wolnego Miasta",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lechia-gdansk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "ULG - Ultras Lechia Gdańsk",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lechia-gdansk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Legia Chełmża": [
+   {
+    "t": "Dynamit Boys'05",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-chelmza/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-zielono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "MB'13 - Młoda Banda",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-chelmza/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#14883b",
+     "#ffffff"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-zielono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Legia Warszawa": [
+   {
+    "t": "Teddy Boys'95",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Turyści'97",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Nieznani Sprawcy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UZaLeżnieni",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Dobrzy Ludzie",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "MKS Ciechanów": [
+   {
+    "t": "BZ'03 - Brygaza Zamek",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mks-ciechanow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Wiara",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mks-ciechanow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "MKS Mazur Ełk": [
+   {
+    "t": "Młody Mazur",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazur-elk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-bordowo-granatowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Mazur Ełk",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazur-elk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#7a1630",
+     "#16295e"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-bordowo-granatowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "MKS Myszków": [
+   {
+    "t": "Myszkowianie (h)",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/ks-myszkow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "FC Ruchu Chorzów",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/ks-myszkow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "MKS Radymno": [
+   {
+    "t": "Ultras Radka",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mks-radymno/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Miedź Legnica": [
+   {
+    "t": "Cuprum Invictus",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UML - Ultras Miedź Legnica",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Motor Lublin": [
+   {
+    "t": "Banda Motor",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/motor-lublin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Naprzód Jędrzejów": [
+   {
+    "t": "MG'99 - Młodzi Gniewni",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/naprzod-jedrzejow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "MW’23 - Młoda Wiara",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/naprzod-jedrzejow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Nasza Dyskobolia Grodzisk Wielkopolski": [
+   {
+    "t": "Young Bastards'04",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Dyskobolia Grodzisk",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Dyskobolia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Nielba Wągrowiec": [
+   {
+    "t": "CZK'12 - Chłopcy z Kościuszki",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/nielba-wagrowiec/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Nielba",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/nielba-wagrowiec/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Odra Opole": [
+   {
+    "t": "VoS'98 – Vikings of South",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/odra-opole/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UGO - Underground Odra",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/odra-opole/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Okocimski KS Brzesko": [
+   {
+    "t": "BF - Brzescy Fanatycy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/okocimski-ks-brzesko/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Olimpia Elbląg": [
+   {
+    "t": "Bully Boys’98",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-elblag/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Olimpia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-elblag/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Olimpia Grudziądz": [
+   {
+    "t": "ChzM'05 - Chłopcy z Marginesu",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-grudziadz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "GKS Olimpia Hooligans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-grudziadz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "BZF'07 - Biało-Zieloni Fanatycy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-grudziadz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Olimpia Pogoń Staszów": [
+   {
+    "t": "Green Hunters",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-staszow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-zielono-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Pogoń",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-staszow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-zielono-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Pogoń",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-staszow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#f6d10a"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-zielono-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Orzeł Przeworsk": [
+   {
+    "t": "MPOP'07 - Młode Pokolenie Orzeł Przeworsk",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/orzel-przeworsk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "MWOP - Młoda Wiara Orzeł Przeworsk",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/orzel-przeworsk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Piast Gliwice": [
+   {
+    "t": "HPG - Hooligans Piast Gliwice",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młode Gliwice",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "ASP - Anonimowi Sympatycy Piasta",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Piast Żmigród": [
+   {
+    "t": "Ultras Piast’13",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-zmigrod/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Podbeskidzie Bielsko-Biała": [
+   {
+    "t": "Wiecznie Młodzi (u)",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/podbeskidzie-bielsko-biala/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Podlasie Biała Podlaska": [
+   {
+    "t": "Wschodnie Charaktery",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/azs-podlasie-biala-podlaska/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Pogoń Grodzisk Mazowiecki": [
+   {
+    "t": "Mad Boys",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-grodzisk-mazowiecki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Young Fans",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-grodzisk-mazowiecki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Pogoń Leżajsk": [
+   {
+    "t": "Bootboys",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-lezajsk/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Pogoń Lębork": [
+   {
+    "t": "ChML - Chuligani Miasta Lwa",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-lebork/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UPL - Ultras Pogoń Lębork",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-lebork/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Pogoń Siedlce": [
+   {
+    "t": "PSH - Pogoń Siedlce Hooligans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-siedlce/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Blue Brigade '03",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-siedlce/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Pogoń Szczecin": [
+   {
+    "t": "LFS - Lads From Szczecin",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#16295e"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („granatowo-bordowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UPS - Ultras Pogoń Szczecin",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#16295e",
+     "#7a1630"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („granatowo-bordowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Polonia Bydgoszcz": [
+   {
+    "t": "UFP - Ultras From Polonia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bydgoszcz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Polonia Bytom": [
+   {
+    "t": "Desperados",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "MCHPB – Młodzi Chuligani Polonii Bytom",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "TNT-Ultras",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Polonia Przemyśl": [
+   {
+    "t": "Przemyskie Bractwo",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-przemysl/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Polonia Warszawa": [
+   {
+    "t": "Crazy Group’01",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-warszawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-biało-czerwono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Enigma",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-warszawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff",
+     "#d01c1f",
+     "#111111"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-biało-czerwono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Polonia-Stal Świdnica": [
+   {
+    "t": "Legion Sudety",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-swidnica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Polonia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-swidnica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Promień Żary": [
+   {
+    "t": "Ultras Promień Żary",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/promien-zary/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-zielono-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Sekcja Sportowa",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/promien-zary/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-zielono-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Puszcza Niepołomice": [
+   {
+    "t": "Puszcza Fans",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/puszcza-niepolomice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "RKS Radomsko": [
+   {
+    "t": "Banditenstadt",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "YBB'03 - Yellow Blue Brigade",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "ROW 1964 Rybnik": [
+   {
+    "t": "Gladiators",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młody ROW Rybnik",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Verdeneri'02",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Radomiak Radom": [
+   {
+    "t": "Radomscy Chuligani",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Radomiak",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Raków Częstochowa": [
+   {
+    "t": "Berzowcy'98",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Red Blue Youngs",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Cosa Nostra'03",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Resovia": [
+   {
+    "t": "Leśne Ludki",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/resovia/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Sovia Group",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/resovia/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Ruch Chorzów": [
+   {
+    "t": "PF - Psycho Fans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/ruch-chorzow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Niebiescy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/ruch-chorzow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Ruch Radzionków": [
+   {
+    "t": "South Inferno'04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/ruch-radzionkow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Sandecja Nowy Sącz": [
+   {
+    "t": "Travel Gang'04",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sandencja-nowy-sacz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Nowe Pokolenie'07",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sandencja-nowy-sacz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Young Group’04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sandencja-nowy-sacz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Siarka Tarnobrzeg": [
+   {
+    "t": "STH – Siarka Tarnobrzeg Hooligans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/siarka-tarnobrzeg/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Group Siarka",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/siarka-tarnobrzeg/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Sokół Sieniawa": [
+   {
+    "t": "DC'08 - Dzielne Chłopaki'08",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "MWS - Młoda Wiara Sokół",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Sparta Brodnica": [
+   {
+    "t": "Spartanie",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sparta-brodnica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto–czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Gialloneri",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sparta-brodnica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto–czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Stal Gorzyce": [
+   {
+    "t": "Young Bandits’99",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-gorzyce/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UltraStal’03",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-gorzyce/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Stal Mielec": [
+   {
+    "t": "USM’08 – Ultras Stal Mielec",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-mielec/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Stal Rzeszów": [
+   {
+    "t": "Wojownicy z ulicy’03",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Thieves Gang Hooligans’02",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Elite Ultras Group’04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Stal Stalowa Wola": [
+   {
+    "t": "STF - Stalówka The Firm",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Stalówka",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Star Starachowice": [
+   {
+    "t": "Młody Star",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/star-starachowice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Wiara Stara",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/star-starachowice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Stilon Gorzów Wielkopolski": [
+   {
+    "t": "Stilon Fighters'06",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stilon-gorzow-wielkopolski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młody Stilon",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stilon-gorzow-wielkopolski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Stilon Tasmanian Devils'07",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stilon-gorzow-wielkopolski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Stomil Olsztyn": [
+   {
+    "t": "Denaturat Boys",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "HooliGang’00",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Hałastra",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Szombierki Bytom": [
+   {
+    "t": "ZH - Zielona Hołota",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/szombierki-bytom/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy klubu w grze; wygląd nieodczytany"
+   }
+  ],
+  "Tarnovia Tarnów": [
+   {
+    "t": "Młodzi Gniewni",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/tarnovia-tarnow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Unia Oświęcim": [
+   {
+    "t": "Unia Oświęcim Hooligans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-oswiecim/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Unia'08",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-oswiecim/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Unia Skierniewice": [
+   {
+    "t": "Unici",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-skierniewice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#f6d10a"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebiesko-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Unia Tarnów": [
+   {
+    "t": "UTSC - Unia Tarnów Sportowe Charaktery",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Warmia Grajewo": [
+   {
+    "t": "Fanatycy Warmii (u/h)",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/warmia-grajewo/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Warta Poznań": [
+   {
+    "t": "Ultras Warta",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/warta-poznan/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Widzew Łódź": [
+   {
+    "t": "DHW'95 – Destroyers Hooligans Widzew",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Widzew",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Wigry Suwałki": [
+   {
+    "t": "Vis Maior'99",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wigry-suwalki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Lucyfers'04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wigry-suwalki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Wisła Kraków": [
+   {
+    "t": "Wisła Devils",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Ferajna",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultra Wisła",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Wisła Puławy": [
+   {
+    "t": "Crazy Fans’03",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-pulawy/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Zachodnia Strona Miasta",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-pulawy/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Wisła Płock": [
+   {
+    "t": "Patoloyoung",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Dogs Band",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Wisła Płock Ultras",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Wisła Sandomierz": [
+   {
+    "t": "Obrońcy Siedmiu Wzgórz",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młode Pokolenie",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Wisłoka Dębica": [
+   {
+    "t": "ŁHE'03 - Łowcy Hordy Edwarda",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisloka-debica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Wisłoka",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisloka-debica/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Włocłavia Włocławek": [
+   {
+    "t": "GOC'04 - Gang of Chopina",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Włocłavia Group",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Zagłębie Lubin": [
+   {
+    "t": "HZL – Hooligans Zagłębie Lubin",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („miedziano-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "OCB’03 – Orange City Boys’03",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („miedziano-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Zagłębie Sosnowiec": [
+   {
+    "t": "Barra Bravas",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-sosnowiec/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-zielono-białe oraz biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Nuovi Ultras'19",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-sosnowiec/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#14883b",
+     "#ffffff",
+     "#ffffff",
+     "#111111"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-zielono-białe oraz biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Wiara",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-sosnowiec/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#14883b",
+     "#ffffff",
+     "#ffffff",
+     "#111111"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-zielono-białe oraz biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Zawisza Bydgoszcz": [
+   {
+    "t": "Bydgoscy Chuligani",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "WKS’10 – Wysokiej Klasy Specjaliści",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Znicz Pruszków": [
+   {
+    "t": "Pruszkowscy Fanatycy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/znicz-pruszkow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "ŁKS Łomża": [
+   {
+    "t": "Export Boys",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lks-lomza/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "ŁKS Łódź": [
+   {
+    "t": "Uliczni Wojownicy",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lks-lodz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Galera Warriors",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lks-lodz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Łada Biłgoraj": [
+   {
+    "t": "ŁBH - Łada Biłgoraj Hooligans",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Swans Team'06",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Śląsk Wrocław": [
+   {
+    "t": "Ave Silesia",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Łaziory'99",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultravaganza",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Świt Nowy Dwór Mazowiecki": [
+   {
+    "t": "MKS Stoned Hunters",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/swit-nowy-dwor-mazowiecki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Świt",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/swit-nowy-dwor-mazowiecki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ]
+ },
+ "pominiete": []
+}

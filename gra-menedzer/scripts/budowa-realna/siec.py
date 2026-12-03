@@ -9,7 +9,7 @@ import gzip, hashlib, os, sys, time, urllib.error, urllib.parse, urllib.request
 KATALOG = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(KATALOG, "cache")
 UA = "DziewiatkaBudowaRealna/1.0 (zbieranie wzrostu i wagi pilkarzy do gry hobbystycznej; zapytania z opoznieniem i pamiecia podreczna)"
-ODSTEP = {"www.90minut.pl": 1.6, "pl.wikipedia.org": 1.5, "en.wikipedia.org": 1.5}
+ODSTEP = {"www.90minut.pl": 1.6, "pl.wikipedia.org": 3.0, "en.wikipedia.org": 3.0}
 ODSTEP_DOMYSLNY = 1.5
 _ostatnio: dict[str, float] = {}
 ZABLOKOWANE: set[str] = set()
@@ -53,6 +53,14 @@ def pobierz(url: str, post: bytes | None = None, kodowanie: str = "utf-8", odswi
                 f.write(b)
             return b.decode(kodowanie, errors="replace")
         except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and proba < 2:
+                ra = e.headers.get("Retry-After", "")
+                czekaj = int(ra) if ra.isdigit() else 30 * (proba + 1)
+                if czekaj <= 120:  # uszanuj limit serwera: poczekaj i spróbuj jeszcze raz (to nie jest obchodzenie)
+                    log(f"[limit] {e.code} {host} — czekam {czekaj} s")
+                    ODSTEP[host] = max(ODSTEP.get(host, ODSTEP_DOMYSLNY), 4.0)
+                    time.sleep(czekaj)
+                    continue
             if e.code in (403, 429, 503):
                 log(f"[blokada] {e.code} {host} — pomijam host (nie obchodzimy blokad)")
                 ZABLOKOWANE.add(host)

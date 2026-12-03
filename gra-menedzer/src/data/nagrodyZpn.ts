@@ -299,14 +299,15 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
     ],
     uwagi: "Nagrody za mistrzostwa lig — brak potwierdzonych źródeł. Superpuchar Podkarpackiego ZPN — nie znaleziono (wyszukiwarka podkarpackizpn.pl: tylko futsal; 03.12.2026).",
   },
-  // Świętokrzyskie — w grze od generatora województw (scripts/wojewodztwa); nagrody PP wg regulaminu ŚZPN 2025/26 (wersja 2026/27 niedostępna).
+  // Świętokrzyskie — w grze od generatora województw (scripts/wojewodztwa); nagrody PP wg regulaminu PP ŚZPN 2026/27 (skan, odczyt OCR).
   swietokrzyskie: {
     woj: "świętokrzyskie", zpn: "Świętokrzyski ZPN", kod: "SWK", status: "czesciowe",
     ligi: [],
     pucharWoj: { nazwa: "Puchar Polski na szczeblu Świętokrzyskiego ZPN", model3d: "zpn", trofeumOpis: "Wygląd trofeum nieustalony (model ogólny ZPN). Zwycięzca reprezentuje ŚZPN w PP szczebla centralnego.",
       premiaZwyciezca: 15_000, premiaFinalista: 10_000, premiaPolfinalista: 3_000, pewnosc: "potwierdzone",
-      zrodla: [{ url: "https://szpnkielce.pl/wp-content/uploads/2025/08/Projekt-Regulaminu-Pucharu-Polski-SZPN-2025-2026-z-dn-28.07.2025.pdf", opis: "Regulamin PP ŚZPN 2025/26 (projekt), § 17: 15 000 / 10 000 / 2 × 3 000 zł" }] },
-    uwagi: "Nagrody za mistrzostwa lig (KEEZA 4 Liga, okręgowa, klasy A/B) — brak potwierdzonych źródeł; strona ŚZPN za wyzwaniem anty-botowym.",
+      zrodla: [{ url: "https://szpnkielce.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-Pucharu-Polski-na-szczeblu-SZPN-sezon-2026-2027.pdf", opis: "Regulamin PP na szczeblu ŚZPN 2026/27 (skan): finał — zwycięzca 15 000 zł, pokonany 10 000 zł, przegrani półfinałów po 3 000 zł" },
+        { url: "https://szpnkielce.pl/wp-content/uploads/2025/08/Projekt-Regulaminu-Pucharu-Polski-SZPN-2025-2026-z-dn-28.07.2025.pdf", opis: "Regulamin PP ŚZPN 2025/26 (projekt), § 17 — te same kwoty" }] },
+    uwagi: "Nagrody za mistrzostwa lig (KEEZA 4 Liga, okręgowa, klasy A/B) — brak w Regulaminie Rozgrywek ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf: § 20 tylko awanse/spadki, bez trofeów i nagród); Superpuchar ŚZPN — nie znaleziono (wyszukiwarka szpnkielce.pl, 03.12.2026).",
   },
 };
 

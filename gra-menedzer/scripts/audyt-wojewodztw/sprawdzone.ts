@@ -16,7 +16,7 @@ export const SPRAWDZONE: Record<string, Record<string, Sprawdzone>> = {
     podlaskie: PP_BEZ_PODOKREGOW("jeden cykl wojewódzki bez etapu podokręgów (Regulamin PP Podlaskiego ZPN 2026/27)", "https://podlaskizpn.org/wp-content/uploads/2026/07/Regulamin-rozgrywek-Pucharu-Polski-na-sezon-2026-2027-poprawkiRakowski-.pdf"),
     "warmińsko-mazurskie": PP_BEZ_PODOKREGOW("rundy w grupach terytorialnych, bez podokręgów (Regulamin WPP WMZPN 2026/27)"),
     zachodniopomorskie: PP_BEZ_PODOKREGOW("rundy z losowaniem terytorialnym w drabince wojewódzkiej (Regulamin PP ZZPN 2026/27)", "https://zzpn.pl/images/WGiE/regulaminy/2026_2027/REGULAMIN_ROZGRYWEK_O_PUCHAR_POLSKI_2026__2027_v1.pdf"),
-    "świętokrzyskie": PP_BEZ_PODOKREGOW("rundy I–IV w drabince wojewódzkiej (Regulamin PP ŚZPN 2025/26 §5–§10)", "https://szpnkielce.pl/wp-content/uploads/2025/08/Projekt-Regulaminu-Pucharu-Polski-SZPN-2025-2026-z-dn-28.07.2025.pdf"),
+    "świętokrzyskie": PP_BEZ_PODOKREGOW("jeden cykl wojewódzki — losowanie par przez Wydział Gier ŚZPN od I rundy, bez etapu podokręgów (Regulamin PP na szczeblu ŚZPN 2026/27, art. 3, § 5–6)", "https://szpnkielce.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-Pucharu-Polski-na-szczeblu-SZPN-sezon-2026-2027.pdf"),
   },
   "superpuchar ZPN": {
     "kujawsko-pomorskie": { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono — ponownie 03.12.2026: wyszukiwarka wpisów kpzpn.pl (wp-json) „superpuchar”, „super puchar”, „superpucharu” — tylko Superpuchar Polski (futsal kobiet, sędziowie, bilety); pl.wikipedia — brak", zrodlo: "https://kpzpn.pl/wp-json/wp/v2/posts?search=superpuchar" },

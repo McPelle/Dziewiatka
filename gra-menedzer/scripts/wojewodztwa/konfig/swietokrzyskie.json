@@ -17,7 +17,7 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie świętokrzyskim"
   ],
-  "zrodlaOpis": "Regulaminy: Regulamin PP ŚZPN 2025/26 (projekt 28.07.2025, szpnkielce.pl), komunikat WG ŚZPN nr 24/2024-25 (baraże o okręgówkę); regulamin rozgrywek 2026/27 opublikowany tylko przez skracacz tiny.pl (Cloudflare 403) — niedostępny.",
+  "zrodlaOpis": "Regulaminy: Regulamin PP ŚZPN 2026/27 (szpnkielce.pl, skan — OCR), komunikat WG ŚZPN nr 24/2024-25 (baraże o okręgówkę); Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (szpnkielce.pl, PDF z 07.2026).",
   "nazwyOficjalne": {
     "IV": "KEEZA 4 Liga Świętokrzyska",
     "OKR": "Świętokrzyska KEEZA Klasa Okręgowa",
@@ -37,9 +37,9 @@
       "Sandomierz"
     ],
     "mlodziezowcy": {
-      "IV": 1,
-      "OKR": 1,
-      "A": 0,
+      "IV": 2,
+      "OKR": 2,
+      "A": 1,
       "B": 0
     },
     "spozaUE": {
@@ -49,25 +49,33 @@
       "B": 1
     },
     "zmiany": {
-      "IV": 5,
-      "OKR": 5,
-      "A": 5,
-      "B": 5
+      "IV": 7,
+      "OKR": 7,
+      "A": 7,
+      "B": 7
     },
     "dogrywkaPuchar": "final",
     "dogrywkaBaraz": true,
-    "zrodlo": "ŚZPN: puchar — regulamin PP ŚZPN 2025/26 §5 (obowiązkowo III/IV liga i okręgowa, 1 zawodnik spoza UE na boisku, bez obowiązku młodzieżowca), §10 (do półfinałów od razu karne, finał — dogrywka); baraże o okręgówkę — kom. 24/2024-25 (dogrywka i karne, 5 zmian, 1 młodzieżowiec). Młodzieżowcy/zmiany/spoza UE w lidze 2026/27 — PRZYJĘTO wg baraży 2024/25 (regulamin 2026/27 niedostępny)."
+    "zrodlo": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawodnik spoza UE, nie dotyczy obywateli Ukrainy), § 10 ust. 16a (wymiana 7 zawodników, w przerwie i ≤ 5 przerwach w grze). Puchar: Regulamin PP ŚZPN 2026/27 art. 2 (obowiązkowo III/IV liga i okręgowa), § 7 (do półfinałów od razu karne, finał — dogrywka), 7 zmian; baraże — dogrywka i karne."
   },
   "reguly": {
     "IV>OKR": {
       "awans": 1,
-      "spadekMin": 0,
-      "opis": "Mistrz Świętokrzyskiej Klasy Okręgowej awansuje do KEEZA 4 Ligi (jedna grupa okręgowa); liczba spadkowiczów z IV ligi zależy od spadków z III ligi gr. IV i awansu wicemistrza przez baraże PZPN (tak, by liga liczyła 18 drużyn; regulamin ŚZPN 2026/27 niedostępny)."
+      "spadekMin": 3,
+      "opis": "Mistrz Klasy Okręgowej awansuje bezpośrednio do IV ligi; drużyny z miejsc 2.–5. okręgówki grają dwuetapowe baraże o 1 miejsce (uchwała 76/VII/2026 Zarządu ŚZPN). Z IV ligi spadają 16.–18. (3 drużyny; liga po sezonie liczy 16), liczba może wzrosnąć przy spadkach z III ligi gr. 4 (Regulamin ŚZPN 2026/27 § 20 ust. 1b, 2a).",
+      "baraz": {
+        "od": 2,
+        "do": 5,
+        "format": "turniej",
+        "dogrywka": true,
+        "uczestnikow": 4,
+        "awansuje": 1
+      }
     },
     "OKR>A": {
       "awans": 1,
-      "spadekMin": 3,
-      "opis": "Mistrzowie 3 grup klasy A awansują; drużyny z kolejnych miejsc grają baraż (półfinały i finał, remis → dogrywka i karne) o 1 miejsce w okręgówce (kom. WG ŚZPN 24/2024-25).",
+      "spadekMin": 4,
+      "opis": "Mistrzowie 3 grup klasy A awansują do okręgówki; wicemistrzowie grup grają baraże o awans (uchwała Zarządu ŚZPN). Z okręgówki spadają 13.–16. (4 drużyny), liczba może wzrosnąć przy spadkach z III ligi gr. 4 (Regulamin ŚZPN 2026/27 § 20 ust. 1c, 2b).",
       "baraz": {
         "od": 2,
         "do": 2,
@@ -78,14 +86,22 @@
       }
     },
     "A>B": {
-      "awans": 1,
-      "spadekMin": 2,
-      "opis": "Mistrz grupy klasy B awansuje do klasy A swojego podokręgu (Kielce / Sandomierz); spadek z klasy A zmienny."
+      "awans": 2,
+      "spadekMin": 1,
+      "opis": "Z każdej grupy klasy B awansują 1. i 2. drużyna do klasy A swojej grupy; z klasy A gr. I (Kielce I) i gr. II (Kielce II) spada 12. drużyna (gr. II: „12. i 13.” — grupa liczy 12), z gr. III (Sandomierz) 12. i 13.; z klasy B brak spadków (Regulamin ŚZPN 2026/27 § 20 ust. 1d, 2c–2f).",
+      "podokregi": [
+        {
+          "wzor": "Sandomierz",
+          "awans": 2,
+          "spadekMin": 2,
+          "opis": "Klasa A gr. III (Sandomierz): spadają 12. i 13. drużyna; z klasy B awansują 1. i 2. (Regulamin ŚZPN 2026/27 § 20 ust. 1d, 2e)."
+        }
+      ]
     }
   },
   "regulyOpis": [
-    "Awanse/spadki: IV liga 1. → III liga gr. IV (uchwała PZPN VI/85, baraż wicemistrzów); okręgowa 1. → IV liga; klasa A: mistrzowie 3 grup + baraż",
-    "(półfinały i finał, dogrywka) o okręgówkę — kom. WG ŚZPN 24/2024-25; klasa B: mistrzowie grup. Regulamin 2026/27 niedostępny (tiny.pl → Cloudflare 403)."
+    "Awanse/spadki 2026/27 wg Regulaminu Rozgrywek ŚZPN § 20: IV liga 1. → III liga gr. 4 (2. — baraż PZPN, uchwała VI/85), spadają 16.–18.; okręgowa 1. → IV liga + baraż miejsc 2.–5. (uchwała 76/VII/2026), spadają 13.–16.;",
+    "klasa A: mistrzowie 3 grup + baraż wicemistrzów; spadki gr. I 12., gr. II 12.–13., gr. III 12.–13.; klasa B: awansują 1.–2. każdej grupy, bez spadków. Źródło: https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf"
   ],
   "wymiana": [
     3,
@@ -134,20 +150,20 @@
     "dogI": false,
     "dogIIod": 3,
     "nazwaEtapuI": "rundy I–IV (drabinka wojewódzka)",
-    "zmiany": 5,
-    "zrodlo": "Regulamin PP ŚZPN 2025/26 (projekt z 28.07.2025) §5–§10; rundy I–IV wg terminarza regiowyniki.pl 2026/27"
+    "zmiany": 7,
+    "zrodlo": "Regulamin PP na szczeblu ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-Pucharu-Polski-na-szczeblu-SZPN-sezon-2026-2027.pdf, skan — odczyt OCR): art. 2 ust. 1 (obowiązkowo III i IV liga oraz okręgowa), ust. 9 (bez obowiązku młodzieżowca), § 7 (do półfinałów remis → od razu karne, finał — dogrywka 2×15 i karne), wymiana 7 zawodników; rundy I–IV wg terminarza regiowyniki.pl 2026/27"
   },
   "zmianyTab": {
-    "IV": 5,
-    "OKR": 5,
-    "A": 5,
-    "B": 5,
-    "zrodlo": "ŚZPN — przyjęto 5 (jak w barażach 2024/25, kom. 24/2024-25); regulamin 2026/27 niedostępny"
+    "IV": 7,
+    "OKR": 7,
+    "A": 7,
+    "B": 7,
+    "zrodlo": "Regulamin Rozgrywek ŚZPN 2026/27 § 10 ust. 16a — wymiana 7 zawodników (IV liga, okręgowa, klasy A i B)"
   },
   "zmianyPuchar": {
-    "limit": 5,
+    "limit": 7,
     "dogr": 0,
-    "zrodlo": "Regulamin PP ŚZPN 2025/26 — przyjęto 5 zmian"
+    "zrodlo": "Regulamin PP na szczeblu ŚZPN 2026/27 — wymiana 7 zawodników"
   },
   "media": {
     "gazeta": "Echo Dnia",
@@ -164,9 +180,8 @@
     "odlewnia"
   ],
   "braki": [
-    "Regulamin rozgrywek ŚZPN 2026/27 (młodzieżowiec, zmiany, limit spoza UE, dokładne spadki) — niedostępny bez obchodzenia Cloudflare; wartości przyjęte i opisane w zpn.zrodlo.",
     "Strona szpnkielce.pl wyświetla wyzwanie anty-botowe — użyto tylko bezpośrednich plików PDF i publicznego API wpisów WordPress.",
-    "90minut.pl — brak połączenia z sieci generatora (nieużyte)."
+    "Regulamin PP ŚZPN 2026/27 opublikowany jako skan (PDF bez warstwy tekstowej) — odczytany OCR (tesseract), sprawdzone ręcznie: uczestnicy, dogrywka, zmiany, nagrody."
   ],
   "nazwyFutbolowo": {
     "Olimpia Pogoń Staszów": "Pogoń Staszów"
