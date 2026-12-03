@@ -25,7 +25,10 @@
      "wykonawca": "wydajność (paczka, 3D)",
      "propozycja": "wydzielić dane lig/klubów niższych szczebli do części leniwych; pokazać menu przed dociągnięciem świata; pasek postępu z realnym %"
     }
-   ]
+   ],
+   "dhash": {
+    "001_menu_menu.png": "20ab1568413f3f3f"
+   }
   },
   "menu/nowa_kariera": {
    "ocena": 7,
@@ -50,7 +53,12 @@
      "wykonawca": "dane świata (ligi, kluby)",
      "propozycja": "dokończyć generator województw (scripts/wojewodztwa) dla 3 brakujących ZPN"
     }
-   ]
+   ],
+   "dhash": {
+    "002_menu_nowa_kariera.png": "7c6b7e3722ffff67",
+    "003_menu_nowa_kariera_2.png": "7c3f7ebf3e3f3e3f",
+    "004_menu_nowa_kariera_3.png": "7c3f3eff3fffaf3f"
+   }
   },
   "menu/region_slaskie": {
    "ocena": 6,
@@ -75,7 +83,10 @@
      "wykonawca": "herby i logotypy",
      "propozycja": "logo ZPN/podokręgu albo generowany znak szczebla w stylu logo IV ligi"
     }
-   ]
+   ],
+   "dhash": {
+    "005_menu_region_slaskie.png": "7c3f7c3f3fffbc06"
+   }
   },
   "menu/liga_klasaB": {
    "ocena": 6,
@@ -99,7 +110,11 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "dodać herb podokręgu/ZPN i „14 klubów · podokręg X” jak w innych listach"
     }
-   ]
+   ],
+   "dhash": {
+    "006_menu_liga_klasaB.png": "7c7f5e3f7e7f7e7f",
+    "007_menu_liga_klasaB_2.png": "7c7f7c7f7f7f7e7f"
+   }
   },
   "menu/klub_ekstraklasa": {
    "ocena": 8,
@@ -113,7 +128,11 @@
     "plynnosc": null
    },
    "uwagi": "Herby wyraźne, OVR czytelny, przycisk „Wybierz ›” konsekwentny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "008_menu_klub_ekstraklasa.png": "7c1f30313bf131f1",
+    "009_menu_klub_ekstraklasa_2.png": "7c1f3b39397933f1"
+   }
   },
   "menu/kreator_klubu": {
    "ocena": 7,
@@ -127,7 +146,11 @@
     "plynnosc": null
    },
    "uwagi": "Kreator czytelny, herb generowany schludnie; dużo zakładek, ale logiczne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "010_menu_kreator_klubu.png": "7c7f298e8e7bfd3a",
+    "011_menu_kreator_klubu_2.png": "7c965c5563979729"
+   }
   },
   "menu/szybki_mecz": {
    "ocena": 6,
@@ -152,7 +175,11 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "zwijany wybór regionu albo wyszukiwarka na górze"
     }
-   ]
+   ],
+   "dhash": {
+    "012_menu_szybki_mecz.png": "792b0b1f554c3e4e",
+    "013_menu_szybki_mecz_2.png": "5e69673e2c38e8f8"
+   }
   },
   "menu/wyzwania": {
    "ocena": 7,
@@ -166,7 +193,11 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne, ten sam wybór regionu co w szybkim meczu (etykiety poprawione).",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "014_menu_wyzwania.png": "7b191baf666c673f",
+    "015_menu_wyzwania_2.png": "3f797f7f59517f79"
+   }
   },
   "kariera/samouczek": {
    "ocena": 8,
@@ -180,7 +211,10 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne okno, dobre przyciemnienie tła.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "001_kariera_samouczek.png": "38b93f1f2b2b57b6"
+   }
   },
   "kariera/klub": {
    "ocena": 7,
@@ -205,7 +239,14 @@
      "wykonawca": "silnik kariery (engine)",
      "propozycja": "startowa licencja zależna od szczebla (Ekstraklasa: UEFA Pro lub „licencja tymczasowa + dyrektor techniczny”), sztab startowy spełniający wymogi"
     }
-   ]
+   ],
+   "dhash": {
+    "002_kariera_klub.png": "38b93f7d7d2b5bb6",
+    "003_kariera_klub_2.png": "38777b5d59590fb7",
+    "004_kariera_klub_3.png": "38111f7b677939b6",
+    "005_kariera_klub_4.png": "38397f7f7f3f3db6",
+    "006_kariera_klub_5.png": "39557f7b7f7f6fb6"
+   }
   },
   "kariera/sklad_kadra": {
    "ocena": 7,
@@ -219,7 +260,19 @@
     "plynnosc": null
    },
    "uwagi": "Lista kadry czytelna, ale wiersze z kontraktem ucięte wielokropkiem.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "007_kariera_sklad_kadra.png": "39554f797b7f7b37",
+    "008_kariera_sklad_kadra_2.png": "397d5b575d7d5f36",
+    "009_kariera_sklad_kadra_3.png": "39575d5d574d5536",
+    "010_kariera_sklad_kadra_4.png": "39577d5d5d575d37",
+    "011_kariera_sklad_kadra_5.png": "395d5b5f5d5d5d36",
+    "006_kariera_sklad_kadra.png": "38557f7f6f5d5a36",
+    "007_kariera_sklad_kadra_2.png": "3846564e5e5c6e36",
+    "008_kariera_sklad_kadra_3.png": "38665a46696e4e36",
+    "009_kariera_sklad_kadra_4.png": "384c4c7d565c5c36",
+    "010_kariera_sklad_kadra_5.png": "386a4e4e5c7e2f36"
+   }
   },
   "kariera/sklad_taktyka": {
    "ocena": 6,
@@ -243,7 +296,17 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "tekst zależny od szczebla; startowe zgranie z ostatniego sezonu klubu"
     }
-   ]
+   ],
+   "dhash": {
+    "012_kariera_sklad_taktyka.png": "39554f4f3f773f37",
+    "013_kariera_sklad_taktyka_2.png": "397f555b777f7737",
+    "014_kariera_sklad_taktyka_3.png": "3977737f1f6f3d37",
+    "015_kariera_sklad_taktyka_4.png": "393d5d677f4d5f37",
+    "011_kariera_sklad_taktyka.png": "38557f5f4fbf5f37",
+    "012_kariera_sklad_taktyka_2.png": "385b6f63271f4736",
+    "013_kariera_sklad_taktyka_3.png": "38771d7f6f1d5736",
+    "014_kariera_sklad_taktyka_4.png": "38775f7b3b5b7f36"
+   }
   },
   "kariera/sklad_ustawienia": {
    "ocena": 7,
@@ -257,7 +320,13 @@
     "plynnosc": null
    },
    "uwagi": "Poprawne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "016_kariera_sklad_ustawienia.png": "39554f431f0f5f36",
+    "017_kariera_sklad_ustawienia_2.png": "392f5f671b7f6b36",
+    "015_kariera_sklad_ustawienia.png": "38557f7b2fff7336",
+    "016_kariera_sklad_ustawienia_2.png": "387d0bff3d677736"
+   }
   },
   "kariera/profil_zawodnika": {
    "ocena": 8,
@@ -271,7 +340,19 @@
     "plynnosc": null
    },
    "uwagi": "Profil efektowny: portret, koszulka z numerem, radar umiejętności, porównanie ze średnią ligi. Portret 2D trochę komiksowy przy realistycznym stylu reszty.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "018_kariera_profil_zawodnika.png": "3c39191f7349494f",
+    "019_kariera_profil_zawodnika_2.png": "3c4f552b2f33657f",
+    "020_kariera_profil_zawodnika_3.png": "3c7f67673f677f3b",
+    "021_kariera_profil_zawodnika_4.png": "3c3b79717d3b7d49",
+    "022_kariera_profil_zawodnika_5.png": "3c69713f535b2318",
+    "017_kariera_profil_zawodnika.png": "3c59192d4d590f0f",
+    "018_kariera_profil_zawodnika_2.png": "3c0f1739677f6767",
+    "019_kariera_profil_zawodnika_3.png": "3c6667672971797d",
+    "020_kariera_profil_zawodnika_4.png": "3c7d7979415b565a",
+    "021_kariera_profil_zawodnika_5.png": "3c576737233d3577"
+   }
   },
   "kariera/rozmowa_3d": {
    "ocena": 6,
@@ -296,7 +377,11 @@
      "wykonawca": "studio rozmów (rozmowy/konferencje 3D)",
      "propozycja": "wspólne parametry DNA twarzy 2D/3D; strój treningowy/dres klubowy poza meczem; kadr na twarz rozmówcy (plan średni)"
     }
-   ]
+   ],
+   "dhash": {
+    "023_kariera_rozmowa_3d.png": "3d5931234f712727",
+    "022_kariera_rozmowa_3d.png": "3c5939236f59394d"
+   }
   },
   "kariera/rozmowa_opcje": {
    "ocena": 7,
@@ -310,7 +395,11 @@
     "plynnosc": null
    },
    "uwagi": "Opcje czytelne; scena 3D nad listą identyczna jak wyżej.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "024_kariera_rozmowa_opcje.png": "3d5939230f712727",
+    "023_kariera_rozmowa_opcje.png": "3c5939276e59394d"
+   }
   },
   "kariera/tabela": {
    "ocena": 8,
@@ -324,7 +413,11 @@
     "plynnosc": null
    },
    "uwagi": "Czytelna tabela, herby, forma. Zakładki lig ucięte na krawędzi (przewijane) — akceptowalne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "025_kariera_tabela.png": "394bc5353d7d7536",
+    "024_kariera_tabela.png": "388fed3133301896"
+   }
   },
   "kariera/tabela_strzelcy": {
    "ocena": 7,
@@ -338,7 +431,11 @@
     "plynnosc": null
    },
    "uwagi": "Pusty stan ładnie opisany.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "026_kariera_tabela_strzelcy.png": "394be74f83aef7b6",
+    "025_kariera_tabela_strzelcy.png": "382f270f81bbeb96"
+   }
   },
   "kariera/tabela_xi": {
    "ocena": 7,
@@ -352,7 +449,11 @@
     "plynnosc": null
    },
    "uwagi": "Pusty stan ładnie opisany.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "027_kariera_tabela_xi.png": "394de70f4faef7b6",
+    "026_kariera_tabela_xi.png": "380e1f0f83bbeb96"
+   }
   },
   "kariera/terminarz": {
    "ocena": 8,
@@ -366,7 +467,15 @@
     "plynnosc": null
    },
    "uwagi": "Czytelny, z oknem reprezentacyjnym.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "028_kariera_terminarz.png": "390f1f1d1f0f1d37",
+    "029_kariera_terminarz_2.png": "390f0d0d0d1f1f36",
+    "030_kariera_terminarz_3.png": "391f0d5f5f1f1d36",
+    "027_kariera_terminarz.png": "381d3d1d5f0f1fa6",
+    "028_kariera_terminarz_2.png": "381f1b1d1d191fa6",
+    "029_kariera_terminarz_3.png": "381f1d5b1f9f1da6"
+   }
   },
   "kariera/transfery": {
    "ocena": 6,
@@ -390,7 +499,13 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "skrócony format daty (06/2027) i pensja w osobnej kolumnie"
     }
-   ]
+   ],
+   "dhash": {
+    "031_kariera_transfery.png": "397f593939195933",
+    "032_kariera_transfery_2.png": "3919591939195f33",
+    "030_kariera_transfery.png": "387f1d1d393939b3",
+    "031_kariera_transfery_2.png": "38313939715f6fb3"
+   }
   },
   "kariera/transfery_kluby": {
    "ocena": 7,
@@ -404,7 +519,11 @@
     "plynnosc": null
    },
    "uwagi": "Filtry czytelne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "033_kariera_transfery_kluby.png": "396f777f7b6d3f33",
+    "032_kariera_transfery_kluby.png": "38797d3f1d7fed33"
+   }
   },
   "kariera/wiecej": {
    "ocena": 8,
@@ -418,7 +537,15 @@
     "plynnosc": null
    },
    "uwagi": "Ładne kafelki centrum klubu.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "036_kariera_wiecej.png": "3957417777777336",
+    "037_kariera_wiecej_2.png": "39d7777777777736",
+    "038_kariera_wiecej_3.png": "393778f47777e336",
+    "035_kariera_wiecej.png": "38477777e767e7b6",
+    "036_kariera_wiecej_2.png": "386777e7e7f863b6",
+    "037_kariera_wiecej_3.png": "387777772d1f7f36"
+   }
   },
   "kariera/trening": {
    "ocena": 7,
@@ -432,7 +559,14 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne chipy fokusu; dużo przycisków, ale logicznie.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "039_kariera_trening.png": "3f4f7d6f773c6f38",
+    "040_kariera_trening_2.png": "377f7f5b592c3723",
+    "041_kariera_trening_3.png": "3f7f3e5b5e372b31",
+    "038_kariera_trening.png": "3c0ff74777464e7f",
+    "039_kariera_trening_2.png": "3e4f7f1b790f0831"
+   }
   },
   "kariera/akademia": {
    "ocena": 8,
@@ -446,7 +580,13 @@
     "plynnosc": null
    },
    "uwagi": "Dobrze — wychowankowie z OVR i potencjałem.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "042_kariera_akademia.png": "3f7f135f3d39793d",
+    "043_kariera_akademia_2.png": "3d1d1d5d19793931",
+    "040_kariera_akademia.png": "3c7733673c383058",
+    "041_kariera_akademia_2.png": "3e7c1c7c1c387031"
+   }
   },
   "kariera/sztab": {
    "ocena": 6,
@@ -470,7 +610,15 @@
      "wykonawca": "silnik kariery (engine)",
      "propozycja": "generować startowy sztab z wymaganymi licencjami dla szczebla"
     }
-   ]
+   ],
+   "dhash": {
+    "046_kariera_sztab.png": "3c2f5f7b6b4f7333",
+    "047_kariera_sztab_2.png": "39333f5b7b3b3f73",
+    "048_kariera_sztab_3.png": "3c7b2b3f5b733f3f",
+    "044_kariera_sztab.png": "3c4f5f7f7739793f",
+    "045_kariera_sztab_2.png": "3c3f79397b793d5b",
+    "046_kariera_sztab_3.png": "3c1b393f793f7939"
+   }
   },
   "kariera/skauting": {
    "ocena": 7,
@@ -484,7 +632,15 @@
     "plynnosc": null
    },
    "uwagi": "Karty skautów czytelne. Nazwa prawdziwych platform analitycznych w opisie analityka — usunięta (sztab.ts).",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "049_kariera_skauting.png": "3c730b3f733b3f2f",
+    "050_kariera_skauting_2.png": "3c2f577f3f370f6f",
+    "051_kariera_skauting_3.png": "3d6f2b574b7b3f37",
+    "047_kariera_skauting.png": "3c3f79397939716f",
+    "048_kariera_skauting_2.png": "3c4f5f3d271b6b57",
+    "049_kariera_skauting_3.png": "3c57577b4f733737"
+   }
   },
   "kariera/stroje": {
    "ocena": 8,
@@ -498,7 +654,11 @@
     "plynnosc": null
    },
    "uwagi": "Stroje wyglądają dobrze, sponsorzy fikcyjni.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "052_kariera_stroje.png": "395d4df94d4d77b6",
+    "050_kariera_stroje.png": "387f69f869b7ebb6"
+   }
   },
   "kariera/finanse": {
    "ocena": 7,
@@ -512,7 +672,17 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne kwoty; nagłówek „Struktura budżetu (plan sezon…” ucięty.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "053_kariera_finanse.png": "3c7f333b3b3b3f2f",
+    "054_kariera_finanse_2.png": "3c2f2f7959695979",
+    "055_kariera_finanse_3.png": "3c79794d79713d79",
+    "056_kariera_finanse_4.png": "3c7179793979797b",
+    "051_kariera_finanse.png": "3c1f77573d336b5d",
+    "052_kariera_finanse_2.png": "3c5d7919392d697f",
+    "053_kariera_finanse_3.png": "3c17797171797979",
+    "054_kariera_finanse_4.png": "3c3f797139715f7f"
+   }
   },
   "kariera/ustawienia_muzyka": {
    "ocena": 8,
@@ -526,7 +696,13 @@
     "plynnosc": null
    },
    "uwagi": "Ładny odtwarzacz.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "057_kariera_ustawienia_muzyka.png": "394e7f0f3f5a7e36",
+    "058_kariera_ustawienia_muzyka_2.png": "395d3f336f0f7bb6",
+    "055_kariera_ustawienia_muzyka.png": "38471b7f7e3a0fb6",
+    "056_kariera_ustawienia_muzyka_2.png": "38797e7e3b7f1db6"
+   }
   },
   "kariera/historia_transferow": {
    "ocena": 6,
@@ -550,7 +726,13 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "2 linie albo krótszy opis („prawdziwy ruch”)"
     }
-   ]
+   ],
+   "dhash": {
+    "059_kariera_historia_transferow.png": "394762542f5f7eb6",
+    "060_kariera_historia_transferow_2.png": "39471efe1fb6beb6",
+    "057_kariera_historia_transferow.png": "384f406e5ffc1f36",
+    "058_kariera_historia_transferow_2.png": "386360fea7fe97b6"
+   }
   },
   "kariera/sponsorzy": {
    "ocena": 6,
@@ -574,7 +756,15 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "generator fikcyjnych logotypów marek (znak + krój) deterministyczny z nazwy"
     }
-   ]
+   ],
+   "dhash": {
+    "061_kariera_sponsorzy.png": "394d31f88ddd3d34",
+    "062_kariera_sponsorzy_2.png": "395dfdfd8d3d3d34",
+    "063_kariera_sponsorzy_3.png": "394dcdfd81b54db6",
+    "059_kariera_sponsorzy.png": "385bf8fc84bc7cb4",
+    "060_kariera_sponsorzy_2.png": "384c1cfeacbcfcb6",
+    "061_kariera_sponsorzy_3.png": "386dbcfc84bc3db6"
+   }
   },
   "kariera/sklep": {
    "ocena": 6,
@@ -588,7 +778,15 @@
     "plynnosc": null
    },
    "uwagi": "Główny przycisk „Uruchom sprzedaż (pierwsza seria 700 zł)” łamie się na 2 linie w dużym przycisku; szalik ładny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "064_kariera_sklep.png": "394e7b33434b4b36",
+    "065_kariera_sklep_2.png": "394f4b4b7b7f0f36",
+    "066_kariera_sklep_3.png": "394f6f4f6b796f36",
+    "062_kariera_sklep.png": "38477f7f6d2d1536",
+    "063_kariera_sklep_2.png": "3856573f4f6f73b6",
+    "064_kariera_sklep_3.png": "384b532d3f7f7fb6"
+   }
   },
   "kariera/album_kart": {
    "ocena": 8,
@@ -602,7 +800,13 @@
     "plynnosc": null
    },
    "uwagi": "Efektowne złote karty.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "067_kariera_album_kart.png": "394c5d6933212132",
+    "068_kariera_album_kart_2.png": "394d33292b312532",
+    "065_kariera_album_kart.png": "38475b5725695736",
+    "066_kariera_album_kart_2.png": "3857254757253b36"
+   }
   },
   "kariera/dziennik": {
    "ocena": 7,
@@ -616,7 +820,11 @@
     "plynnosc": null
    },
    "uwagi": "Czytelny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "069_kariera_dziennik.png": "3d77774f4d773731",
+    "067_kariera_dziennik.png": "3ce7e7d72a572731"
+   }
   },
   "kariera/muzeum_trofea": {
    "ocena": 7,
@@ -630,7 +838,13 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne, legendy klubu z liczbą meczów.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "070_kariera_muzeum_trofea.png": "3f55552f3f3c5c3c",
+    "071_kariera_muzeum_trofea_2.png": "3f3c3c3c7c6d1831",
+    "068_kariera_muzeum_trofea.png": "3f07551f6f7c3c1c",
+    "069_kariera_muzeum_trofea_2.png": "372f1c141c1c5831"
+   }
   },
   "kariera/zdjecia": {
    "ocena": 6,
@@ -644,7 +858,11 @@
     "plynnosc": null
    },
    "uwagi": "Zdjęcie drużyny z małych figurek — nieczytelne twarze; lista nazwisk ścianą tekstu.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "072_kariera_zdjecia.png": "3d0f17172b533f31",
+    "070_kariera_zdjecia.png": "3c677f0f2ba7e331"
+   }
   },
   "kariera/moj_klub": {
    "ocena": 7,
@@ -669,7 +887,17 @@
      "wykonawca": "silnik kariery (engine)",
      "propozycja": "domyslnyTrener() i generator sztabu wykluczają zajęte imię+nazwisko w klubie"
     }
-   ]
+   ],
+   "dhash": {
+    "073_kariera_moj_klub.png": "3f47417c775f6f1f",
+    "074_kariera_moj_klub_2.png": "2f5f2f6f677b7d73",
+    "075_kariera_moj_klub_3.png": "3d6f6e3f7fe6a636",
+    "076_kariera_moj_klub_4.png": "3f1f363e6f4d6d69",
+    "071_kariera_moj_klub.png": "3c4fc13f777f7b6f",
+    "072_kariera_moj_klub_2.png": "3f6f6f6f6d716e7f",
+    "073_kariera_moj_klub_3.png": "3c777e2f9e363e7f",
+    "074_kariera_moj_klub_4.png": "3e6b69494d1b3635"
+   }
   },
   "kariera/kronika": {
    "ocena": 7,
@@ -683,7 +911,11 @@
     "plynnosc": null
    },
    "uwagi": "Stroje i sponsorzy ładnie powtórzone.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "077_kariera_kronika.png": "3d1f4d194d4b3f75",
+    "075_kariera_kronika.png": "3c3f69696918e97d"
+   }
   },
   "kariera/stadion": {
    "ocena": 5,
@@ -708,7 +940,11 @@
      "wykonawca": "studio stadionów",
      "propozycja": "tekstury elewacji/dachu w wyższej rozdzielczości, otoczenie z OSM (budynki, drogi, parkingi), światło słoneczne z cieniem"
     }
-   ]
+   ],
+   "dhash": {
+    "078_kariera_stadion.png": "3f05631f3f273c6f",
+    "076_kariera_stadion.png": "3e29733f3f1e7873"
+   }
   },
   "kariera/stadion_2d": {
    "ocena": 6,
@@ -722,7 +958,11 @@
     "plynnosc": null
    },
    "uwagi": "Plan 2D czytelny, ale schematyczny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "079_kariera_stadion_2d.png": "3f730f0b1d5e3e18",
+    "077_kariera_stadion_2d.png": "3e7317495d4f385f"
+   }
   },
   "kariera/kariera_trenera_trofea": {
    "ocena": 5,
@@ -756,7 +996,13 @@
      "wykonawca": "agent nagród (trofea, muzeum)",
      "propozycja": "krótsze etykiety („Muzeum”, „Zdjęcia”) albo 2 rzędy"
     }
-   ]
+   ],
+   "dhash": {
+    "080_kariera_kariera_trenera_trofea.png": "3f0f0f6f3f7f5575",
+    "081_kariera_kariera_trenera_trofea_2.png": "3555e13967411731",
+    "078_kariera_kariera_trenera_trofea.png": "3e0f0f9f7f5d55e1",
+    "079_kariera_kariera_trenera_trofea_2.png": "3c15e90f17c07f31"
+   }
   },
   "kariera/trofea": {
    "ocena": 5,
@@ -770,7 +1016,11 @@
     "plynnosc": null
    },
    "uwagi": "Jak wyżej — pusta szafa 3D.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "082_kariera_trofea.png": "3f0f0f6f3f7f5575",
+    "080_kariera_trofea.png": "3e0f0f9f7f5d55e1"
+   }
   },
   "kariera/puchar": {
    "ocena": 7,
@@ -784,7 +1034,13 @@
     "plynnosc": null
    },
    "uwagi": "Drabinka czytelna. Kontrola: przycisk „‹ Wstecz” wystaje poza lewą krawędź (−15 px).",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "083_kariera_puchar.png": "395d5f3f3d7f7f36",
+    "084_kariera_puchar_2.png": "395d3f7f6f4f7f36",
+    "081_kariera_puchar.png": "385d7f7e7f775fb6",
+    "082_kariera_puchar_2.png": "385d5f7e5f5f37b6"
+   }
   },
   "kariera/wszystkie_ligi": {
    "ocena": 8,
@@ -798,7 +1054,13 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "085_kariera_wszystkie_ligi.png": "4f3f7e3f7f7e7f7f",
+    "086_kariera_wszystkie_ligi_2.png": "5f7f5e7f7f7f7f7f",
+    "083_kariera_wszystkie_ligi.png": "5f3efe7f7f667f7f",
+    "084_kariera_wszystkie_ligi_2.png": "5e7f7e7f7fffff7f"
+   }
   },
   "kariera/encyklopedia": {
    "ocena": 7,
@@ -812,7 +1074,11 @@
     "plynnosc": null
    },
    "uwagi": "Czytelna.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "087_kariera_encyklopedia.png": "3d7778f417637f31",
+    "085_kariera_encyklopedia.png": "3ce7f8f007375f31"
+   }
   },
   "kariera/autorzy": {
    "ocena": 7,
@@ -826,7 +1092,11 @@
     "plynnosc": null
    },
    "uwagi": "Ściana tekstu, ale to strona źródeł.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "088_kariera_autorzy.png": "3c073313236b792d",
+    "086_kariera_autorzy.png": "3c0f6f6b6f57755b"
+   }
   },
   "kariera/wiecej_otoczenie": {
    "ocena": 7,
@@ -840,7 +1110,11 @@
     "plynnosc": null
    },
    "uwagi": "Mapa i osiągnięcia czytelne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "089_kariera_wiecej_otoczenie.png": "392f1f7f611b3f36",
+    "087_kariera_wiecej_otoczenie.png": "382f7f77e3073326"
+   }
   },
   "kariera/mapa": {
    "ocena": 6,
@@ -864,7 +1138,11 @@
      "wykonawca": "studio map",
      "propozycja": "etykiety miast nad znacznikami z kolizjami (ukrywanie mniej ważnych), skrót tylko przy oddaleniu"
     }
-   ]
+   ],
+   "dhash": {
+    "090_kariera_mapa.png": "3971133f1b454736",
+    "088_kariera_mapa.png": "38571f2f174d6fb6"
+   }
   },
   "kariera/ustawienia_grafika": {
    "ocena": 7,
@@ -878,7 +1156,11 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne przełączniki; stopka „Dziewiątka · wersja beta” wystaje poza ekran (kontrola).",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "091_kariera_ustawienia_grafika.png": "394d6d73395d35b6",
+    "089_kariera_ustawienia_grafika.png": "387c686c787a7eb6"
+   }
   },
   "kariera/klub_sezon": {
    "ocena": 7,
@@ -892,7 +1174,15 @@
     "plynnosc": null
    },
    "uwagi": "Czytelne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "092_kariera_klub_sezon.png": "394333310f3f77b6",
+    "093_kariera_klub_sezon_2.png": "39772939557f3fb6",
+    "094_kariera_klub_sezon_3.png": "397f7f2d5b331fb6",
+    "090_kariera_klub_sezon.png": "38576d711d7f67b6",
+    "091_kariera_klub_sezon_2.png": "386739775f6b7bb6",
+    "092_kariera_klub_sezon_3.png": "386f7f3f1d773fb6"
+   }
   },
   "kariera/scouting_rywala": {
    "ocena": 7,
@@ -906,7 +1196,11 @@
     "plynnosc": null
    },
    "uwagi": "Czytelny; „Hit Ekstraklasy” dobrze.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "096_kariera_scouting_rywala.png": "3d7f2b4f613c3431",
+    "094_kariera_scouting_rywala.png": "3c4d2b4f0f7c3031"
+   }
   },
   "kariera/klub_po_meczu": {
    "ocena": 8,
@@ -920,7 +1214,17 @@
     "plynnosc": null
    },
    "uwagi": "Relacja minuta po minucie z kartkami i opisami — dobra.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "097_kariera_klub_po_meczu.png": "39713b5f073b4737",
+    "098_kariera_klub_po_meczu_2.png": "39175f3d0f5d0d27",
+    "099_kariera_klub_po_meczu_3.png": "390f0f1f59594d36",
+    "100_kariera_klub_po_meczu_4.png": "394d5d6d1d1f0f37",
+    "095_kariera_klub_po_meczu.png": "3869373f373b1ba6",
+    "096_kariera_klub_po_meczu_2.png": "38470f9e0f0e1ba6",
+    "097_kariera_klub_po_meczu_3.png": "387d5c585ca91da6",
+    "098_kariera_klub_po_meczu_4.png": "381f191d4d171da6"
+   }
   },
   "kariera/tabela_po_1_kolejce": {
    "ocena": 8,
@@ -934,7 +1238,11 @@
     "plynnosc": null
    },
    "uwagi": "Dobrze.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "101_kariera_tabela_po_1_kolejce.png": "394bc53971713b36",
+    "099_kariera_tabela_po_1_kolejce.png": "388fed3b71303196"
+   }
   },
   "kariera/przed_meczem2_okno1": {
    "ocena": 8,
@@ -948,7 +1256,10 @@
     "plynnosc": null
    },
    "uwagi": "Konferencja: ścianka sponsorska 3D z fikcyjnymi markami, pytania czytelne — dobry klimat.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "102_kariera_przed_meczem2_okno1.png": "3d2b736f7b5f5f5f"
+   }
   },
   "mecz3d_ekstraklasa_dzien/przedmecz": {
    "ocena": 8,
@@ -962,7 +1273,11 @@
     "plynnosc": null
    },
    "uwagi": "Przedmecz czytelny, cytat trenera rywala, stroje wg uchwały PZPN.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "002_mecz3d_ekstraklasa_dzien_przedmecz.png": "e82b373d6f695f57",
+    "003_mecz3d_ekstraklasa_dzien_przedmecz_2.png": "e86f797f572f6d15"
+   }
   },
   "mecz3d_ekstraklasa_dzien/start": {
    "ocena": 5,
@@ -995,7 +1310,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "podnieść kamerę/przesunąć za ławkę albo ukryć ławkę w kadrze prezentacji"
     }
-   ]
+   ],
+   "dhash": {
+    "005_mecz3d_ekstraklasa_dzien_start.png": "e8bb58b95e535b77"
+   }
   },
   "mecz3d_ekstraklasa_dzien/kamera_rezyser": {
    "ocena": 5,
@@ -1009,7 +1327,10 @@
     "plynnosc": null
    },
    "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "006_mecz3d_ekstraklasa_dzien_kamera_rezyser.png": "e8d56cb15e535b77"
+   }
   },
   "mecz3d_ekstraklasa_dzien/kamera_tv": {
    "ocena": 5,
@@ -1023,7 +1344,10 @@
     "plynnosc": null
    },
    "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "007_mecz3d_ekstraklasa_dzien_kamera_tv.png": "e8c56cb15e535b77"
+   }
   },
   "mecz3d_ekstraklasa_dzien/kamera_zza_bramki": {
    "ocena": 4,
@@ -1047,7 +1371,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
     }
-   ]
+   ],
+   "dhash": {
+    "008_mecz3d_ekstraklasa_dzien_kamera_zza_bramki.png": "a88f4fb95e6b576f"
+   }
   },
   "mecz3d_ekstraklasa_dzien/kamera_z_gory": {
    "ocena": 4,
@@ -1071,7 +1398,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
     }
-   ]
+   ],
+   "dhash": {
+    "009_mecz3d_ekstraklasa_dzien_kamera_z_gory.png": "a8d012b95e6b576f"
+   }
   },
   "mecz3d_ekstraklasa_dzien/kamera_zblizenie": {
    "ocena": 4,
@@ -1095,7 +1425,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
     }
-   ]
+   ],
+   "dhash": {
+    "010_mecz3d_ekstraklasa_dzien_kamera_zblizenie.png": "a89b78b95e6b576f"
+   }
   },
   "mecz3d_ekstraklasa_dzien/kamera_kamera_zawodnika": {
    "ocena": 4,
@@ -1119,7 +1452,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "kamera trzecioosobowa 6–8 m za i nad zawodnikiem przy piłce, płynne przejęcie przy podaniu"
     }
-   ]
+   ],
+   "dhash": {
+    "011_mecz3d_ekstraklasa_dzien_kamera_kamera_zawodnika.png": "a8013cb95e6b576f"
+   }
   },
   "mecz3d_ekstraklasa_dzien/kamera_obrotowa": {
    "ocena": 5,
@@ -1133,7 +1469,10 @@
     "plynnosc": null
    },
    "uwagi": "Obrotowa: boisko w kadrze, ale pusto (1–2 zawodników) — mało widowiskowo.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "012_mecz3d_ekstraklasa_dzien_kamera_obrotowa.png": "e83909b95e3b672f"
+   }
   },
   "mecz3d_ekstraklasa_dzien/widok_2d": {
    "ocena": 7,
@@ -1158,7 +1497,10 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "kolor kropki = kolor koszulki z wybranego kompletu, kontrastowy obrys"
     }
-   ]
+   ],
+   "dhash": {
+    "013_mecz3d_ekstraklasa_dzien_widok_2d.png": "eb4d4d142e5b2f73"
+   }
   },
   "mecz3d_ekstraklasa_noc/przedmecz": {
    "ocena": 8,
@@ -1172,7 +1514,11 @@
     "plynnosc": null
    },
    "uwagi": "Przedmecz czytelny, cytat trenera rywala, stroje wg uchwały PZPN.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "002_mecz3d_ekstraklasa_noc_przedmecz.png": "a82b3b3d6f695f67",
+    "003_mecz3d_ekstraklasa_noc_przedmecz_2.png": "a86f797f676f4715"
+   }
   },
   "mecz3d_ekstraklasa_noc/start": {
    "ocena": 4,
@@ -1206,7 +1552,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "ciemniejsze otoczenie + punktowe światła masztów, bloom, podwójne cienie zawodników, jasna murawa tylko w snopach"
     }
-   ]
+   ],
+   "dhash": {
+    "005_mecz3d_ekstraklasa_noc_start.png": "a80f59a95e535b7b"
+   }
   },
   "mecz3d_ekstraklasa_noc/kamera_rezyser": {
    "ocena": 4,
@@ -1220,7 +1569,10 @@
     "plynnosc": null
    },
    "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne. Noc wygląda jak dzień.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "006_mecz3d_ekstraklasa_noc_kamera_rezyser.png": "a80fecb15e535b7b"
+   }
   },
   "mecz3d_ekstraklasa_noc/kamera_tv": {
    "ocena": 4,
@@ -1234,7 +1586,10 @@
     "plynnosc": null
    },
    "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne. Noc wygląda jak dzień.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "007_mecz3d_ekstraklasa_noc_kamera_tv.png": "a80fecb15e535b7b"
+   }
   },
   "mecz3d_ekstraklasa_noc/kamera_zza_bramki": {
    "ocena": 4,
@@ -1258,7 +1613,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
     }
-   ]
+   ],
+   "dhash": {
+    "008_mecz3d_ekstraklasa_noc_kamera_zza_bramki.png": "a80fecb15e535b7b"
+   }
   },
   "mecz3d_ekstraklasa_noc/kamera_z_gory": {
    "ocena": 4,
@@ -1282,7 +1640,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
     }
-   ]
+   ],
+   "dhash": {
+    "009_mecz3d_ekstraklasa_noc_kamera_z_gory.png": "a80fecb15e535b7b"
+   }
   },
   "mecz3d_ekstraklasa_noc/kamera_zblizenie": {
    "ocena": 4,
@@ -1306,7 +1667,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
     }
-   ]
+   ],
+   "dhash": {
+    "010_mecz3d_ekstraklasa_noc_kamera_zblizenie.png": "a82d1eb95e695319"
+   }
   },
   "mecz3d_ekstraklasa_noc/kamera_kamera_zawodnika": {
    "ocena": 4,
@@ -1330,7 +1694,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "kamera trzecioosobowa 6–8 m za i nad zawodnikiem przy piłce, płynne przejęcie przy podaniu"
     }
-   ]
+   ],
+   "dhash": {
+    "011_mecz3d_ekstraklasa_noc_kamera_kamera_zawodnika.png": "a83d49b95e695319"
+   }
   },
   "mecz3d_ekstraklasa_noc/kamera_obrotowa": {
    "ocena": 5,
@@ -1344,7 +1711,10 @@
     "plynnosc": null
    },
    "uwagi": "Obrotowa: boisko w kadrze, ale pusto (1–2 zawodników) — mało widowiskowo.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "012_mecz3d_ekstraklasa_noc_kamera_obrotowa.png": "a85532b95e695319"
+   }
   },
   "mecz3d_ekstraklasa_noc/widok_2d": {
    "ocena": 7,
@@ -1369,7 +1739,10 @@
      "wykonawca": "studio graficzne (UI 2D)",
      "propozycja": "kolor kropki = kolor koszulki z wybranego kompletu, kontrastowy obrys"
     }
-   ]
+   ],
+   "dhash": {
+    "013_mecz3d_ekstraklasa_noc_widok_2d.png": "e82d4b142e5b3b4b"
+   }
   },
   "mecz3d_klasaB_deszcz/wybor": {
    "ocena": 6,
@@ -1383,7 +1756,10 @@
     "plynnosc": null
    },
    "uwagi": "Lista klubów klasy B pod długą chmurą chipów; herby małe, ale są.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "001_mecz3d_klasaB_deszcz_wybor.png": "53ab2673ecf83898"
+   }
   },
   "mecz3d_klasaB_deszcz/przedmecz": {
    "ocena": 8,
@@ -1397,7 +1773,11 @@
     "plynnosc": null
    },
    "uwagi": "Dobrze: boisko LKS, godzina 15:00, herby.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "002_mecz3d_klasaB_deszcz_przedmecz.png": "e82b773f6f715f3f",
+    "003_mecz3d_klasaB_deszcz_przedmecz_2.png": "e86f797f3b2f6715"
+   }
   },
   "mecz3d_klasaB_deszcz/start": {
    "ocena": 7,
@@ -1421,7 +1801,10 @@
      "wykonawca": "silnik kariery (engine)",
      "propozycja": "dla poziomów ≥ 7 (okręgówka i niżej) bez klatki: „kilku kibiców gości stoi za barierką przy linii”"
     }
-   ]
+   ],
+   "dhash": {
+    "005_mecz3d_klasaB_deszcz_start.png": "e8e8796d567f6b37"
+   }
   },
   "mecz3d_klasaB_deszcz/kamera_rezyser": {
    "ocena": 6,
@@ -1435,7 +1818,10 @@
     "plynnosc": null
    },
    "uwagi": "Szeroki kadr z deszczem; zawodnicy drobni, ale czytelni.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "006_mecz3d_klasaB_deszcz_kamera_rezyser.png": "e84d4b6d567f6b37"
+   }
   },
   "mecz3d_klasaB_deszcz/kamera_tv": {
    "ocena": 6,
@@ -1449,7 +1835,10 @@
     "plynnosc": null
    },
    "uwagi": "Kadr TV z deszczem, czytelny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "007_mecz3d_klasaB_deszcz_kamera_tv.png": "e84d4bbd567f6b37"
+   }
   },
   "mecz3d_klasaB_deszcz/kamera_zza_bramki": {
    "ocena": 5,
@@ -1473,7 +1862,10 @@
      "wykonawca": "studio obrazu meczu (3D)",
      "propozycja": "smugi deszczu skośne, gęstsze przy kamerze, rzadsze w dali; lekka mgła/przyciemnienie zamiast szumu"
     }
-   ]
+   ],
+   "dhash": {
+    "008_mecz3d_klasaB_deszcz_kamera_zza_bramki.png": "e84d4ba5567f6b37"
+   }
   },
   "mecz3d_klasaB_deszcz/kamera_z_gory": {
    "ocena": 6,
@@ -1487,7 +1879,10 @@
     "plynnosc": null
    },
    "uwagi": "Z góry poprawnie.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "009_mecz3d_klasaB_deszcz_kamera_z_gory.png": "e84d6aa9566f7f5b"
+   }
   },
   "mecz3d_klasaB_deszcz/kamera_zblizenie": {
    "ocena": 6,
@@ -1501,7 +1896,10 @@
     "plynnosc": null
    },
    "uwagi": "Zbliżenie pod bramką — dobry kadr.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "010_mecz3d_klasaB_deszcz_kamera_zblizenie.png": "e84bcc19566f7f5b"
+   }
   },
   "mecz3d_klasaB_deszcz/kamera_kamera_zawodnika": {
    "ocena": 6,
@@ -1515,7 +1913,10 @@
     "plynnosc": null
    },
    "uwagi": "Kamera zza pleców zawodnika działa; modele kanciaste z bliska (głowy, dłonie).",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "011_mecz3d_klasaB_deszcz_kamera_kamera_zawodnika.png": "e8d7411d566f7f5b"
+   }
   },
   "mecz3d_klasaB_deszcz/kamera_obrotowa": {
    "ocena": 6,
@@ -1529,7 +1930,10 @@
     "plynnosc": null
    },
    "uwagi": "Poprawnie.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "012_mecz3d_klasaB_deszcz_kamera_obrotowa.png": "e803d9b1566b694f"
+   }
   },
   "kariery_1liga/wybor_klubu": {
    "ocena": 8,
@@ -1543,7 +1947,10 @@
     "plynnosc": null
    },
    "uwagi": "Lista 1. Ligi czytelna, herby dobre.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "501_kariery_1liga_wybor_klubu.png": "5c3f713539713131"
+   }
   },
   "kariery_1liga/klub": {
    "ocena": 8,
@@ -1568,7 +1975,10 @@
      "wykonawca": "herby i logotypy",
      "propozycja": "jasna poświata/obrys herbu, gdy luminancja herbu bliska tłu"
     }
-   ]
+   ],
+   "dhash": {
+    "502_kariery_1liga_klub.png": "3d7f6f6f7d3f33b7"
+   }
   },
   "kariery_1liga/sklad_kadra": {
    "ocena": 7,
@@ -1582,7 +1992,10 @@
     "plynnosc": null
    },
    "uwagi": "Wymogi PZPN (młodzieżowiec, spoza UE) czytelnie pokazane — duży plus realizmu.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "503_kariery_1liga_sklad_kadra.png": "3d554f797b7f7f37"
+   }
   },
   "kariery_1liga/profil_zawodnika": {
    "ocena": 8,
@@ -1596,7 +2009,10 @@
     "plynnosc": null
    },
    "uwagi": "Spójny z motywem klubu.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "504_kariery_1liga_profil_zawodnika.png": "3c1d3d170d4d1d2f"
+   }
   },
   "kariery_1liga/tabela": {
    "ocena": 8,
@@ -1610,7 +2026,10 @@
     "plynnosc": null
    },
    "uwagi": "Czytelna.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "505_kariery_1liga_tabela.png": "3dcbd17d55757d36"
+   }
   },
   "kariery_1liga/terminarz": {
    "ocena": 8,
@@ -1624,7 +2043,10 @@
     "plynnosc": null
    },
    "uwagi": "Czytelny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "506_kariery_1liga_terminarz.png": "3d2d1f0d0f0f1f37"
+   }
   },
   "kariery_1liga/mapa": {
    "ocena": 6,
@@ -1648,7 +2070,10 @@
      "wykonawca": "studio map",
      "propozycja": "domyślnie „Twoja liga”"
     }
-   ]
+   ],
+   "dhash": {
+    "507_kariery_1liga_mapa.png": "3d711b170b4d4736"
+   }
   },
   "kariery_malopolskie_okregowa/wybor_klubu": {
    "ocena": 6,
@@ -1673,7 +2098,10 @@
      "wykonawca": "wydajność (paczka, 3D)",
      "propozycja": "build-strona: sprawdzać, czy każdy /assets/… z JS istnieje (inaczej przerwać build); Herb.tsx: przy błędzie ładowania pokazać herb z HerbGen zamiast pustki"
     }
-   ]
+   ],
+   "dhash": {
+    "541_kariery_malopolskie_okregowa_wybor_klubu.png": "5c3f39353d753739"
+   }
   },
   "kariery_malopolskie_okregowa/klub": {
    "ocena": 7,
@@ -1687,7 +2115,10 @@
     "plynnosc": null
    },
    "uwagi": "Motyw czerwono-żółty Eklera spójny. Na karcie inauguracji przy meczu u siebie podawane było miasto rywala („· Pilica”) — poprawione (miasto gospodarza).",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "542_kariery_malopolskie_okregowa_klub.png": "2c776f7f7d3f33b7"
+   }
   },
   "kariery_malopolskie_okregowa/sklad_kadra": {
    "ocena": 7,
@@ -1701,7 +2132,10 @@
     "plynnosc": null
    },
    "uwagi": "Poprawnie; tekst „jak w FIFie” (prawdziwa marka) — poprawione.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "543_kariery_malopolskie_okregowa_sklad_kadra.png": "2c554f797b7f7b36"
+   }
   },
   "kariery_malopolskie_okregowa/profil_zawodnika": {
    "ocena": 7,
@@ -1715,7 +2149,10 @@
     "plynnosc": null
    },
    "uwagi": "Spójny; bramkarz 18 lat w okręgówce — realne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "544_kariery_malopolskie_okregowa_profil_zawodnika.png": "2c491d5349494d4d"
+   }
   },
   "kariery_malopolskie_okregowa/tabela": {
    "ocena": 6,
@@ -1729,7 +2166,10 @@
     "plynnosc": null
    },
    "uwagi": "Tabela: wiersz Jutrzenki bez herbu; „Proszowianka Pros…” ucięta.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "545_kariery_malopolskie_okregowa_tabela.png": "2cdb6d7d5d596d36"
+   }
   },
   "kariery_pomorskie_a/klub": {
    "ocena": 7,
@@ -1743,7 +2183,10 @@
     "plynnosc": null
    },
    "uwagi": "Bałtyk II Gdynia w klasie A — herb i motyw OK.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "562_kariery_pomorskie_a_klub.png": "3d7d2f7f7d2b33b7"
+   }
   },
   "kariery_pomorskie_a/sklad_kadra": {
    "ocena": 4,
@@ -1768,7 +2211,10 @@
      "wykonawca": "silnik kariery (engine)",
      "propozycja": "sprawdzić dostępność bramkarzy rezerw (kontuzja/wypożyczenie/nieobecność na starcie); generator kadr: min. 2 dostępnych bramkarzy w każdej drużynie; autoSklad przed startem kariery"
     }
-   ]
+   ],
+   "dhash": {
+    "563_kariery_pomorskie_a_sklad_kadra.png": "3d554f797b7f5736"
+   }
   },
   "kariery_pomorskie_a/profil_zawodnika": {
    "ocena": 8,
@@ -1782,7 +2228,10 @@
     "plynnosc": null
    },
    "uwagi": "Spójny; cechy „Egzekutor karnych”, „Podatny na kontuzje” czytelne.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "564_kariery_pomorskie_a_profil_zawodnika.png": "3c19591f4f4d0d2b"
+   }
   },
   "kariery_pomorskie_a/tabela": {
    "ocena": 7,
@@ -1796,7 +2245,10 @@
     "plynnosc": null
    },
    "uwagi": "Czytelna; „Sopocka Akademia …” ucięta.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "565_kariery_pomorskie_a_tabela.png": "3dcb2d7d7d597d36"
+   }
   },
   "kariery_pomorskie_a/terminarz": {
    "ocena": 8,
@@ -1810,7 +2262,10 @@
     "plynnosc": null
    },
    "uwagi": "Czytelny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "566_kariery_pomorskie_a_terminarz.png": "3d3f1d0d1f0f0d36"
+   }
   },
   "kariery_podkarpackie_b/wybor_klubu": {
    "ocena": 8,
@@ -1824,7 +2279,10 @@
     "plynnosc": null
    },
    "uwagi": "Klasa B podokręgu Dębica — prawdziwe wiejskie kluby z herbami; świetny realizm.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "581_kariery_podkarpackie_b_wybor_klubu.png": "5c3f31353f317711"
+   }
   },
   "kariery_podkarpackie_b/klub": {
    "ocena": 8,
@@ -1838,7 +2296,10 @@
     "plynnosc": null
    },
    "uwagi": "Budżet 3 200 zł, pensja trenera 1 300 zł/sezon — wiarygodne dla klasy B.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "582_kariery_podkarpackie_b_klub.png": "3d334f797d3b33b7"
+   }
   },
   "kariery_podkarpackie_b/sklad_kadra": {
    "ocena": 8,
@@ -1852,7 +2313,10 @@
     "plynnosc": null
    },
    "uwagi": "Komunikat o limicie spoza UE (Ukraińcy się nie liczą do limitu ZPN) — świetny detal.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "583_kariery_podkarpackie_b_sklad_kadra.png": "3d555f797b1f7f37"
+   }
   },
   "kariery_podkarpackie_b/profil_zawodnika": {
    "ocena": 7,
@@ -1866,7 +2330,10 @@
     "plynnosc": null
    },
    "uwagi": "Bramkarz OVR 24 z plakietką „Profesjonalista” w klasie B — dziwne zestawienie.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "584_kariery_podkarpackie_b_profil_zawodnika.png": "3d19591b0f693d1f"
+   }
   },
   "kariery_podkarpackie_b/tabela": {
    "ocena": 8,
@@ -1880,7 +2347,10 @@
     "plynnosc": null
    },
    "uwagi": "Czytelna, opis awansu.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "585_kariery_podkarpackie_b_tabela.png": "3dcb757d755d3db6"
+   }
   },
   "kariery_lodzkie_iv/wybor_klubu": {
    "ocena": 6,
@@ -1905,7 +2375,10 @@
      "wykonawca": "herby i logotypy",
      "propozycja": "podmienić plik herbu GKS Bełchatów; dodać brakujące herby IV ligi łódzkiej"
     }
-   ]
+   ],
+   "dhash": {
+    "521_kariery_lodzkie_iv_wybor_klubu.png": "5c3f75353f351d77"
+   }
   },
   "kariery_lodzkie_iv/klub": {
    "ocena": 8,
@@ -1919,7 +2392,10 @@
     "plynnosc": null
    },
    "uwagi": "Zielony motyw AKS SMS Łódź spójny; budżet 128 100 zł dla IV ligi wiarygodny.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "522_kariery_lodzkie_iv_klub.png": "3d575f7f7d3b33b7"
+   }
   },
   "kariery_lodzkie_iv/sklad_kadra": {
    "ocena": 8,
@@ -1933,7 +2409,10 @@
     "plynnosc": null
    },
    "uwagi": "Wymóg młodzieżowców 2/2 OK czytelnie.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "523_kariery_lodzkie_iv_sklad_kadra.png": "3d554f797b1f7f37"
+   }
   },
   "kariery_lodzkie_iv/tabela": {
    "ocena": 7,
@@ -1947,7 +2426,10 @@
     "plynnosc": null
    },
    "uwagi": "Wiersz Concordii bez herbu, „Concordia Piotrków…” ucięta.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "525_kariery_lodzkie_iv_tabela.png": "3dcb917d1d757536"
+   }
   },
   "kariery_lodzkie_iv/mapa": {
    "ocena": 8,
@@ -1961,7 +2443,10 @@
     "plynnosc": null
    },
    "uwagi": "Mapa województwa z reliefem i rzekami — bardzo ładna.",
-   "poprawki": []
+   "poprawki": [],
+   "dhash": {
+    "527_kariery_lodzkie_iv_mapa.png": "3d490b0f4b1d6736"
+   }
   }
  }
 }

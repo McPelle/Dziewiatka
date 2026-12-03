@@ -22,22 +22,20 @@ async function main() {
   console.log(`Klipy studia (styl neutralny): ${nazwy.length}; zapętlone: ${RUCH_STUDIO_PETLE.length}`);
   for (const [gr, lista] of Object.entries(RUCH_STUDIO_GRUPY)) console.log(`  ${gr.padEnd(10)} ${lista.join(", ")}`);
   // próbkowanie wszystkich klipów: każdy kanał skończony, czas > 0
-  const r0 = sztucznyRig(1); let bledy = 0, warianty = 0;
+  let bledy = 0;
   const mod = await import("../../src/ui/three/zasoby/ruchStudioKlipy");
   const bin = Buffer.from(mod.RUCH_STUDIO_GLB, "base64");
   console.log(`Paczka: ${(bin.length / 1024).toFixed(0)} KB glb, ${(mod.RUCH_STUDIO_GLB.length / 1024).toFixed(0)} KB base64 (fragment ładowany leniwie)`);
   for (const n of nazwy) {
-    for (const sfx of ["", "@dynamiczny", "@oszczedny"]) {
-      const r = sztucznyRig(7);
-      const a = (klipStudia as unknown as (r: Rig, p: string, k: string | undefined, l: boolean, v: number) => string | undefined)(r, n, undefined, false, 0);
-      if (!a) { console.log("  brak akcji dla", n); bledy++; break; }
-      const nm = n + sfx; void nm; warianty++;
-      const akc = r.akcje[a]; akc.play();
-      for (let t = 0; t < 3; t++) { r.mixer.update(0.2); for (const k of KOSCI) { const b = r.korzen.getObjectByName(k)!; if (![b.quaternion.x, b.quaternion.w, b.position.x].every(Number.isFinite)) { console.log("  NaN w", a, k); bledy++; } } }
-      break;
+    const r = sztucznyRig(7);
+    const a = klipStudia(r, n, undefined, false, 0);
+    if (!a || !r.akcje[a]) { console.log("  brak akcji dla", n); bledy++; continue; }
+    r.akcje[a].play();
+    for (let t = 0; t < 3; t++) {
+      r.mixer.update(0.2);
+      for (const k of KOSCI) { const b = r.korzen.getObjectByName(k)!; if (![b.quaternion.x, b.quaternion.w, b.position.x].every(Number.isFinite)) { console.log("  NaN w", a, k); bledy++; } }
     }
   }
-  void r0; void warianty;
   // wybór z DNA
   const licz = (poza: string, gk = false, ud: Record<string, unknown> = {}) => {
     const h: Record<string, number> = {};
