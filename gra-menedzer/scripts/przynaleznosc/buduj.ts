@@ -33,6 +33,8 @@ const RECZNE: Record<string, { terc: string; zrodlo: string }> = {
   "LKS Zagórzany": { terc: "1205042", zrodlo: "Zagórzany (gm. Gorlice, pow. gorlicki) — okręgówka Nowy Sącz-Gorlice" },
   "Orkan Niedźwiedź": { terc: "1207102", zrodlo: "Niedźwiedź (pow. limanowski) — okręgówka Limanowa-Podhale" },
   "Dunajec Zbylitowska Góra": { terc: "1216092", zrodlo: "Zbylitowska Góra (gm. Tarnów, pow. tarnowski) — okręgówka Żabno-Tarnów" },
+  "Babia Góra Sucha Beskidzka": { terc: "1215021", zrodlo: "Sucha Beskidzka (pow. suski) — miejscowość w danych skrócona do „Beskidzka”" },
+  "Czarni Czarny Dunajec": { terc: "1211032", zrodlo: "Czarny Dunajec (pow. nowotarski) — miejscowość w danych skrócona do „Dunajec”" },
   "MKP Szlachta": { terc: "2213072", zrodlo: "Szlachta (gm. Osieczna, pow. starogardzki)" },
 };
 
@@ -57,6 +59,9 @@ for (const sc of SCIEZKI) {
     }
   });
 }
+// rodzic grupy (od IV ligi w dół każda grupa ma w danych dokładnie jedną ligę nadrzędną)
+const rodzic = new Map<string, string>();
+for (const sc of SCIEZKI) sc.ligi.forEach((l, i) => { if (i >= 5) rodzic.set(l.nazwa, sc.ligi[i - 1].nazwa); });
 const sciezkiLigi = new Map<string, string[]>();
 for (const sc of SCIEZKI) for (const l of sc.ligi) { const a = sciezkiLigi.get(l.nazwa) ?? []; if (!a.includes(sc.nazwa)) a.push(sc.nazwa); sciezkiLigi.set(l.nazwa, a); }
 
@@ -96,7 +101,12 @@ for (const k of kluby.values()) {
 // ——— 2. jednostki wskazane nazwą grupy ———
 const tokeny = (k: Klub): string[] => {
   const p = podzialWoj(k.woj); if (!p || k.poz < 5) return [];
-  const t = jednostkiZNazwy(k.woj, k.liga, sciezkiLigi.get(k.liga) ?? []);
+  // grupa bez jednostki w nazwie (np. „Klasa A — łódzka (gr. VII)”) należy do jednostki ligi nadrzędnej (okręgówki), do której awansuje
+  let liga: string | undefined = k.liga; let t: string[] = [];
+  for (let i = 0; i < 4 && liga; i++) {
+    t = jednostkiZNazwy(k.woj, liga, sciezkiLigi.get(liga) ?? []); if (t.length) break;
+    const r = rodzic.get(liga); if (!r || !["OKR", "A", "B", "C"].includes(rodzajLigi(r) ?? "")) break; liga = r;
+  }
   return t.length ? rozwin(p, t) : [];
 };
 function wiekszosci(): { gm: Map<string, Map<string, number>>; pw: Map<string, Map<string, number>> } {

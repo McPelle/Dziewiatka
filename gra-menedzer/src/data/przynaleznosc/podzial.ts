@@ -244,6 +244,8 @@ export const PODZIAL_ZPN: PodzialZpn[] = [
     ],
     reguly: [
       { rodzaje: NIZSZE, wzor: /\(Gdańsk\b/, jednostki: ["POM/Gdańsk"] },
+      // V liga gr. Gdańsk II obejmuje też okręg Malbork (Pomezania Malbork, Żuławy Nowy Dwór Gdański, Pogoń Prabuty — terminarz 2026/27)
+      { rodzaje: ["OKR"], wzor: /\(Gdańsk II\)/, jednostki: ["POM/Malbork"] },
       { rodzaje: NIZSZE, wzor: /\(Malbork\b/, jednostki: ["POM/Malbork"] },
       { rodzaje: NIZSZE, wzor: /\(Słupsk\b/, jednostki: ["POM/Słupsk"] },
     ],

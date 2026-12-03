@@ -72,3 +72,7 @@ LOD: sylwetki dalekich postaci (zawodnicy > 95 m, służby > 45–52 m), mikser 
 * SwiftShader (kontener) renderuje programowo — FPS bezwzględne są wielokrotnie niższe niż na telefonie; porównywać warianty
   i poziomy między sobą, a „logika”/„rysowanie” (czas wątku JS na klatkę) przy CPU 4× traktować jako budżet procesora iPhone'a.
 * Wariant „przed” to ta sama kompilacja z `dz_studio.tv=false` (dawne światło, bez obiektywu, ruchu wtórnego i nowej reżyserii).
+* Stroje w meczu = ekran Stroje: `wzorStroju.malujProjekt` (wspólna tekstura drużyny, osobno bramkarz, 512 px) rzutowana w
+  shaderze koszulki (`pilkarzModel.materialStroju`, panele `RZUT`); sponsorzy z `sponsorzyStroju(s, klub)`; bandy bez gotowej
+  tekstury marki — logo z `logoSponsora/uriLogo`. Hak na naszywkę rękawa: `OpcjeModelu.sponsorzy` (miejsce `rekaw`).
+* Mała murawa (pojemność < 1500): kamera TV na rusztowaniu tuż za linią (drzewa i płoty nie zasłaniają kadru).

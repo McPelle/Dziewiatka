@@ -8,7 +8,7 @@ import { kolorNapisu, polaFlagi, proporcjaFlagi, wygladFlagi } from "./flagaRysu
 
 export function FlagaRys({ f, x, y, w, h }: { f: Flaga; x: number; y: number; w: number; h: number }) {
   const wy = wygladFlagi(f), kn = kolorNapisu(wy), t = f.tekst.slice(0, 40);
-  const sym = wy.sym ? h * 0.9 : 0;
+  const rs = Math.min(h * 0.36, w * 0.07), sym = wy.sym ? w * 0.02 + rs * 2.3 : 0;
   const rozm = Math.min(h * (wy.ks === "transparent" ? 0.62 : 0.5), ((w - sym) * 0.94) / Math.max(4, t.length * 0.62));
   return (
     <G>
@@ -18,8 +18,8 @@ export function FlagaRys({ f, x, y, w, h }: { f: Flaga; x: number; y: number; w:
           ? <G key={i}><Rect x={x} y={y + h * 0.4} width={w} height={h * 0.2} fill={p.kolor} /><Rect x={x + w * 0.3} y={y} width={w * 0.08} height={h} fill={p.kolor} /></G>
           : <Rect key={i} x={x + p.x * w} y={y + p.y * h} width={p.w * w + 0.05} height={p.h * h + 0.05} fill={p.kolor} />)}
       {f.kolory2 && !f.wyglad ? <Rect x={x + w / 2} y={y} width={w / 2} height={h} fill={f.kolory2[0]} /> : null}
-      {wy.sym ? <Path d={`M${x + h * 0.2} ${y + h * 0.15}h${h * 0.6}v${h * 0.4}q0 ${h * 0.3} -${h * 0.3} ${h * 0.4}q-${h * 0.3} -${h * 0.1} -${h * 0.3} -${h * 0.4}z`} fill={wy.k[1] ?? "#fff"} stroke="#111" strokeWidth={h * 0.04} /> : null}
-      <SvgText x={x + sym + (w - sym) / 2} y={y + h * 0.5 + rozm * 0.36} fontSize={rozm} fontWeight="bold" fill={kn} textAnchor="middle">{t}</SvgText>
+      {wy.sym ? <Path d={`M${x + w * 0.02 + rs * 0.35} ${y + h / 2 - rs * 0.85}h${rs * 1.5}v${rs * 0.95}q0 ${rs * 0.65} -${rs * 0.75} ${rs * 0.9}q-${rs * 0.75} -${rs * 0.25} -${rs * 0.75} -${rs * 0.9}z`} fill={wy.k[1] ?? kn} stroke="#111" strokeWidth={rs * 0.1} /> : null}
+      <SvgText x={x + sym + (w - sym) / 2} y={y + h * 0.5 + rozm * 0.36} fontSize={rozm} fontWeight="bold" fill={kn} stroke={wy.u.startsWith("pasy") ? "#111" : undefined} strokeWidth={wy.u.startsWith("pasy") ? rozm * 0.08 : 0} textAnchor="middle">{t}</SvgText>
     </G>
   );
 }

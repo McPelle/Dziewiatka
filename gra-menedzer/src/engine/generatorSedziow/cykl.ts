@@ -57,7 +57,8 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
   }
   // 2) ranking w grupach (klasa × rola, w niższych klasach — w kolegium)
   const grupy = new Map<string, SedziaGen[]>();
-  for (const o of aktywni(k)) { const g = grupaRankingu(o); (grupy.get(g) ?? grupy.set(g, []).get(g)!).push(o); }
+  // prawdziwi sędziowie z list kolegiów (realniZpn.ts) — klasa wg listy; gra nie decyduje o ich awansach/spadkach
+  for (const o of aktywni(k)) { if (o.real != null) continue; const g = grupaRankingu(o); (grupy.get(g) ?? grupy.set(g, []).get(g)!).push(o); }
   const zmiany: { o: SedziaGen; d: "awans" | "spadek" | "centralny" | "koniec"; powod?: string }[] = [];
   for (const lista of grupy.values()) {
     const kl = lista[0].klasa; const idx = KLASY.indexOf(kl);
@@ -101,7 +102,7 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
     const cel = docelowo(zpnD, kl, rola, okreg);
     const wKlasie = aktywni(k).filter((o) => o.klasa === kl && o.rola === rola && (!okreg || o.okreg === okreg));
     const nadmiar = wKlasie.length - cel; if (nadmiar <= 0) continue;
-    const kand = wKlasie.filter((o) => o.odSezonu <= sezon).sort((a, b) => (wyniki.get(a.id)?.sr ?? 8.2) - (wyniki.get(b.id)?.sr ?? 8.2)).slice(0, nadmiar);
+    const kand = wKlasie.filter((o) => o.odSezonu <= sezon && o.real == null).sort((a, b) => (wyniki.get(a.id)?.sr ?? 8.2) - (wyniki.get(b.id)?.sr ?? 8.2)).slice(0, nadmiar);
     for (const o of kand) {
       const sr = wyniki.get(o.id)?.sr ?? 8.2; const m = wyniki.get(o.id)?.m ?? 0;
       const h = o.hist?.[o.hist.length - 1];

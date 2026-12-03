@@ -156,7 +156,8 @@ def kandydaci(lat, lon, r):
                 if o['t'].get('leisure') == 'stadium': b['stadion'] = True
         b['nazwy'] = ' '.join(x for x in nz if x)
         b['trybuny'] = sum(1 for c in trybuny if odl(b['c'][0], b['c'][1], c[0], c[1]) < 95)
-        b['miejsce'] = min(miejsca, key=lambda m: odl(b['c'][0], b['c'][1], m[0], m[1]), default=None)
+        # najbliższa MIEJSCOWOŚĆ (osiedla/dzielnice pomijamy — w mieście boisko jest zwykle bliżej węzła osiedla niż centrum)
+        b['miejsce'] = min((m for m in miejsca if m[3] in ('city', 'town', 'village', 'hamlet')), key=lambda m: odl(b['c'][0], b['c'][1], m[0], m[1]), default=None)
     return boiska, obiekty, miejsca
 
 def czysc_adres(a):
@@ -219,6 +220,8 @@ def punkt_adresu(k, miasto, srodek):
     bez = re.sub(r'\d\d-\d\d\d\s*', '', re.sub(r'^(ul\.|al\.|os\.|pl\.)\s*', '', ad, flags=re.I)).strip(' ,')
     if bez != ad: pyt.append(bez)
     if norm(miasto) not in norm(bez): pyt.append(f'{bez}, {miasto}')
+    r = re.match(r'^(?:(?:ul|al|os|pl)\.?\s+)?((?:[\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ.]+\s+)+?)([\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+)\s+(\d+\w?)\b', ad)
+    if r: pyt.append(f'{r.group(2)} {r.group(3)}, {miasto}')  # „Kardynała Stefana Wyszyńskiego 8” → „Wyszyńskiego 8, Zambrów”
     def dobre(r): return [x for x in r if not (x.get('class') == 'place' and x.get('type') in MIEJSCA) and x.get('class') != 'boundary']
     for q in pyt:
         r = dobre(siec.nominatim(q, srodek, okno=0.5))

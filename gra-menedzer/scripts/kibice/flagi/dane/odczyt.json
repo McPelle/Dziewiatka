@@ -393,5 +393,621 @@
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ]
+ },
+ "Chojniczanka Chojnice": {
+  "flagi": [
+   {
+    "t": "PRZECHLEWO",
+    "typ": "fanklub",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/chojniczanka-chojnice-zawisza-bydgoszcz-14-11-2026/",
+    "data_zrodla": "14.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/Chojniczanka-Chojnice-%E2%80%93-Zawisza-Bydgoszcz-14.11.2026DSC_7339.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "CZERSK",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/chojniczanka-chojnice-zawisza-bydgoszcz-14-11-2026/",
+    "data_zrodla": "14.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/Chojniczanka-Chojnice-%E2%80%93-Zawisza-Bydgoszcz-14.11.2026DSC_7339.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "CHOJNICKI STYL",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "ramka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/chojniczanka-chojnice-zawisza-bydgoszcz-14-11-2026/",
+    "data_zrodla": "14.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/Chojniczanka-Chojnice-%E2%80%93-Zawisza-Bydgoszcz-14.11.2026DSC_7339.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "MzM'23",
+    "typ": "grupa",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/chojniczanka-chojnice-zawisza-bydgoszcz-14-11-2026/",
+    "data_zrodla": "14.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/Chojniczanka-Chojnice-%E2%80%93-Zawisza-Bydgoszcz-14.11.2026DSC_7339.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "KP Starogard Gdański": {
+  "flagi": [
+   {
+    "t": "KP STAROGARD",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/chojniczanka-chojnice-zawisza-bydgoszcz-14-11-2026/",
+    "data_zrodla": "14.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/Chojniczanka-Chojnice-%E2%80%93-Zawisza-Bydgoszcz-14.11.2026DSC_7339.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "GKS Tychy": {
+  "flagi": [
+   {
+    "t": "BYŁ BĘDZIE JEST TYSKI GKS",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/gks-tychy-ruch-chorzow-10-05-2026/",
+    "data_zrodla": "10.05.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/GKS-Tychy-%E2%80%93-Ruch-Chorzow-10.05.20269O3A6438ab.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Sandecja Nowy Sącz": {
+  "flagi": [
+   {
+    "t": "Kilińskiego 47",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
+    "data_zrodla": "25.07.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/07/Sandecja-Nowy-Sacz-%E2%80%93-Hutnik-Krakow-25.07.2026Sandecja-Hutnik-Krakow-6.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "SANDECJA NOWY SĄCZ",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
+    "data_zrodla": "25.07.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/07/Sandecja-Nowy-Sacz-%E2%80%93-Hutnik-Krakow-25.07.2026Sandecja-Hutnik-Krakow-6.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "SĄCZERSI",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
+    "data_zrodla": "25.07.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/07/Sandecja-Nowy-Sacz-%E2%80%93-Hutnik-Krakow-25.07.2026Sandecja-Hutnik-Krakow-6.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "SANDECJA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
+    "data_zrodla": "25.07.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/07/Sandecja-Nowy-Sacz-%E2%80%93-Hutnik-Krakow-25.07.2026Sandecja-Hutnik-Krakow-6.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "ULTRAS SANDECJA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
+    "data_zrodla": "25.07.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/07/Sandecja-Nowy-Sacz-%E2%80%93-Hutnik-Krakow-25.07.2026Sandecja-Hutnik-Krakow-6.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Zawisza Bydgoszcz": {
+  "flagi": [
+   {
+    "t": "Wojowniczy Klub Sportowy",
+    "typ": "haslo",
+    "k": [
+     "#16295e"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/zawisza-bydgoszcz-elana-torun-18-10-2025/",
+    "data_zrodla": "18.10.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/10/Zawisza-Bydgoszcz-%E2%80%93-Elana-Torun-18.10.2025DSC_5470.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "Bydgoszcz Chuligani",
+    "typ": "ekipa",
+    "k": [
+     "#16295e"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/zawisza-bydgoszcz-elana-torun-18-10-2025/",
+    "data_zrodla": "18.10.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/10/Zawisza-Bydgoszcz-%E2%80%93-Elana-Torun-18.10.2025DSC_5470.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "JKS 1909 Jarosław": {
+  "flagi": [
+   {
+    "t": "ŚWIRLANDIA",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/jks-jaroslaw-karpaty-krosno-09-11-2024/",
+    "data_zrodla": "09.11.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/11/JKS-Jaroslaw-%E2%80%93-Karpaty-Krosno-09.11.2024JKS-Karpaty-9.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "KKS 1925 Kalisz": {
+  "flagi": [
+   {
+    "t": "Kaliski Klub Sportowy",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#16295e",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/kks-kalisz-flota-swinoujscie-21-11-2026/",
+    "data_zrodla": "21.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/1-25-3.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "BANDA ŚWIRÓW",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/kks-kalisz-flota-swinoujscie-21-11-2026/",
+    "data_zrodla": "21.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/1-25-3.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Elana Toruń": {
+  "flagi": [
+   {
+    "t": "Elanowcy",
+    "typ": "haslo",
+    "k": [
+     "#f6d10a"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/kks-kalisz-flota-swinoujscie-21-11-2026/",
+    "data_zrodla": "21.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/1-35-3.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Unia Oświęcim": {
+  "flagi": [
+   {
+    "t": "KS UNIA OŚWIĘCIM",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "obszycie",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/kks-kalisz-flota-swinoujscie-21-11-2026/",
+    "data_zrodla": "21.11.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/11/1-35-3.webp",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "ROW 1964 Rybnik": {
+  "flagi": [
+   {
+    "t": "MŁODY ROW",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "ks": "kij",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/row-rybnik-zaglebie-sosnowiec-16-08-2026/",
+    "data_zrodla": "16.08.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/08/image_ROW-Rybnik-Zaglebie-Sosnowiec-16.08.2026DSC_00107.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Star Starachowice": {
+  "flagi": [
+   {
+    "t": "SKS STAR",
+    "typ": "klub",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/star-starachowice-kszo-ostrowiec-28-03-2026/",
+    "data_zrodla": "28.03.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/03/Star-Starachowice-%E2%80%93-KSZO-Ostrowiec-28.03.2026DSC_0180.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "ŁKS Łomża": {
+  "flagi": [
+   {
+    "t": "WIZNA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "ramka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
+    "data_zrodla": "16.11.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/11/a1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "ŁOMŻYCA",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
+    "data_zrodla": "16.11.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/11/a1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "CHICAGO",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "ramka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
+    "data_zrodla": "16.11.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/11/a1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "PIĄTNICA",
+    "typ": "fanklub",
+    "k": [
+     "#9e1b2c"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
+    "data_zrodla": "16.11.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/11/a1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Czarni 1910 Jasło": {
+  "flagi": [
+   {
+    "t": "Black Army",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/czarni-1910-jaslo-stal-sanok-01-05-2026/",
+    "data_zrodla": "01.05.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/Czarni-1910-Jaslo-Stal-Sanok-01.05.2026Czarni-Stal-Sanok-01.05-17.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "Czarni 1910 Jasło",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/czarni-1910-jaslo-stal-sanok-01-05-2026/",
+    "data_zrodla": "01.05.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/Czarni-1910-Jaslo-Stal-Sanok-01.05.2026Czarni-Stal-Sanok-01.05-5.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Granica Kętrzyn": {
+  "flagi": [
+   {
+    "t": "KĘTRZYNIACY",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/granica-ketrzyn-stomil-olsztyn-18-10-2025/",
+    "data_zrodla": "18.10.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/10/565150963_122197953074368759_4559633320225808668_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "GRANICA",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/granica-ketrzyn-stomil-olsztyn-18-10-2025/",
+    "data_zrodla": "18.10.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/10/565150963_122197953074368759_4559633320225808668_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Kotwica Kołobrzeg": {
+  "flagi": [
+   {
+    "t": "KOTWICA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "obszycie",
+    "ks": "sektorowka",
+    "zrodlo": "https://stadionowioprawcy.net/kotwica-kolobrzeg-gwardia-koszalin-27-09-2026/",
+    "data_zrodla": "27.09.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/09/Kotwica-Kolobrzeg-%E2%80%93-Gwardia-Koszalin-27.09.202616-1.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "ŚWIDWIN",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/kotwica-kolobrzeg-gwardia-koszalin-27-09-2026/",
+    "data_zrodla": "27.09.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/09/Kotwica-Kolobrzeg-%E2%80%93-Gwardia-Koszalin-27.09.202683.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "MKS Mazur Ełk": {
+  "flagi": [
+   {
+    "t": "Byliśmy, jesteśmy, BĘDZIEMY!",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/mazur-elk-stomil-olsztyn-04-10-2025/",
+    "data_zrodla": "04.10.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/10/Mazur-Elk-%E2%80%93-Stomil-Olsztyn-04.10.2025DSC_1340.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Polonia-Stal Świdnica": {
+  "flagi": [
+   {
+    "t": "POLONIA ŚWIDNICA",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#d4a72c"
+    ],
+    "n": "#14883b",
+    "u": "ramka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/polonia-swidnica-bielawianka-bielawa-21-03-2026/",
+    "data_zrodla": "21.03.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/03/Polonia-Swidnica-%E2%80%93-Bielawianka-Bielawa-21.03.2026DSC_0736.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Orzeł Przeworsk": {
+  "flagi": [
+   {
+    "t": "ULTRAS ORZEŁ",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/orzel-przeworsk-sokol-sieniawa-18-04-2026/",
+    "data_zrodla": "18.04.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/04/672681355_941600111825435_3114310684357903007_n-1024x547-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
  }
 }

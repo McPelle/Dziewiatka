@@ -34,7 +34,6 @@ export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR
   const dost = wszyscy.filter((k) => {
     if (k.kontuzja) { pominieci.push({ k, powod: "kontuzja" }); return false; }
     if (zaj.has(k.id)) { pominieci.push({ k, powod: "powołany do starszej kadry" }); return false; }
-    if (k.zaw && k.zaw.zawieszenie > 0 && k.zaw.klubId === s.mojKlub && false) return false;
     return true;
   });
   const oc = new Map(dost.map((k) => [k.id, ocenaKandydata(k, zg.kat)]));

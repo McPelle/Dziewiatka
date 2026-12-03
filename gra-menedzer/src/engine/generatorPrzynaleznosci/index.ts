@@ -40,6 +40,7 @@ interface Wezel {
   nazwa: string; poziom: number; woj?: string; rodzaj: RodzajLigi | null;
   dzieci: string[]; rodzice: string[]; kluby: string[];
   S: Set<string>;                 // jednostki obejmowane przez ligę (najdrobniejsze), z poddrzewem
+  T: Set<string>;                 // jednostki wskazane nazwą grupy (puste — nazwa nic nie mówi, np. IV liga, „gr. 3”)
   ligiPod: Set<string>;           // ligi poddrzewa (z samą ligą)
   gm: Map<string, number>;        // `${terc}|${jedn}` → liczba klubów poddrzewa
   pw: Map<string, number>;        // `${powiat}|${jedn}` → …
@@ -96,7 +97,7 @@ function drzewo(): Map<string, Wezel> {
     if (sc.nazwa === "Losowy region") continue;
     sc.ligi.forEach((l, i) => {
       let w = m.get(l.nazwa);
-      if (!w) { w = { nazwa: l.nazwa, poziom: i + 1, rodzaj: i >= 4 ? rodzajLigi(l.nazwa) : null, dzieci: [], rodzice: [], kluby: [], S: new Set(), ligiPod: new Set(), gm: new Map(), pw: new Map(), jn: new Map(), pkt: [] }; m.set(l.nazwa, w); }
+      if (!w) { w = { nazwa: l.nazwa, poziom: i + 1, rodzaj: i >= 4 ? rodzajLigi(l.nazwa) : null, dzieci: [], rodzice: [], kluby: [], S: new Set(), T: new Set(), ligiPod: new Set(), gm: new Map(), pw: new Map(), jn: new Map(), pkt: [] }; m.set(l.nazwa, w); }
       w.poziom = Math.min(w.poziom, i + 1);
       const dz = sc.ligi[i + 1]?.nazwa; if (dz && !w.dzieci.includes(dz)) w.dzieci.push(dz);
       const ro = sc.ligi[i - 1]?.nazwa; if (ro && !w.rodzice.includes(ro)) w.rodzice.push(ro);
@@ -120,7 +121,7 @@ function drzewo(): Map<string, Wezel> {
     for (const d of w.dzieci) { for (const x of zbierz(d, stos)) out.add(x); for (const x of m.get(d)!.ligiPod) w.ligiPod.add(x); for (const x of m.get(d)!.S) w.S.add(x); }
     stos.delete(n);
     for (const nz of w.kluby) w.S.add(kd.get(nz)!.jedn);
-    if (w.woj && w.poziom >= 5) for (const j of rozwin(jednostkiZNazwy(w.woj, n, sciezkiLigi.get(n) ?? []))) w.S.add(j);
+    if (w.woj && w.poziom >= 5) for (const j of rozwin(jednostkiZNazwy(w.woj, n, sciezkiLigi.get(n) ?? []))) { w.S.add(j); w.T.add(j); }
     if (w.poziom >= 4) for (const nz of out) {
       const k = kd.get(nz)!; const inc = (mp: Map<string, number>, kl: string) => mp.set(kl, (mp.get(kl) ?? 0) + 1);
       inc(w.gm, `${k.terc}|${k.jedn}`); inc(w.pw, `${k.terc.slice(0, 4)}|${k.jedn}`); inc(w.jn, k.jedn);
@@ -213,7 +214,7 @@ export function opisPrzynaleznosci(k: KlubWe): string {
 const ETYKIETA: Record<RodzajLigi, string> = { IV: "IV liga", V: "V liga", OKR: "Klasa okręgowa", A: "Klasa A", B: "Klasa B", C: "Klasa C" };
 
 /** Wybór jednej grupy spośród dzieci ligi dla klubu (stała reguła ZPN: jednostka → gmina → powiat → najbliższa). */
-function wybierzDziecko(w: Wezel, p: PrzynaleznoscZapis, jedn: Set<string>, kotwica?: string): { n: string; powod: string } | null {
+function wybierzDziecko(w: Pick<Wezel, "dzieci">, p: PrzynaleznoscZapis, jedn: Set<string>, kotwica?: string, scisle = false): { n: string; powod: string } | null {
   const W = drzewo();
   const dz = w.dzieci.map((n) => W.get(n)!);
   if (kotwica) {
@@ -222,7 +223,12 @@ function wybierzDziecko(w: Wezel, p: PrzynaleznoscZapis, jedn: Set<string>, kotw
     const wyb = (zKj.length ? zKj : zK)[0];
     if (wyb) return { n: wyb.nazwa, powod: wyb.nazwa === kotwica ? "liga klubu 2026/27" : "nad ligą klubu 2026/27" };
   }
-  const ok = dz.filter((x) => [...jedn].some((j) => x.S.has(j)));
+  // grupy jednostki klubu: najpierw wskazane nazwą (np. „Klasa B (Kraków II)”), potem bez jednostki w nazwie, ale obejmujące ją
+  // składem/poddrzewem; grupa z nazwą INNEJ jednostki — tylko gdy innej drogi nie ma (realne przejścia między podokręgami z danych)
+  const maJ = (x: Wezel) => [...jedn].some((j) => x.S.has(j));
+  const zNazwa = dz.filter((x) => [...jedn].some((j) => x.T.has(j)));
+  const bezNazwy = dz.filter((x) => !x.T.size && maJ(x));
+  const ok = zNazwa.length ? zNazwa : bezNazwy.length ? bezNazwy : scisle ? [] : dz.filter(maJ);
   if (!ok.length) return null;
   if (ok.length === 1) return { n: ok[0].nazwa, powod: dz.length === 1 ? "jedyna grupa niżej" : "jedyna grupa jednostki" };
   const ile = (mp: Map<string, number>, pref: string | undefined) => { if (!pref) return 0; let c = 0; for (const j of jedn) c += mp.get(`${pref}|${j}`) ?? 0; return c; };
@@ -266,7 +272,16 @@ export function liniaKlubu(k: KlubWe): DocelowaLiga[] | null {
   if (cur) out.push({ poziom: 1, nazwa: cur.nazwa, wGrze: true, jednostka: p.jednostka, powod: kotwica === cur.nazwa ? "liga klubu 2026/27" : "liga centralna" });
   while (cur && cur.dzieci.length) {
     const kot: string | undefined = kotwica && cur.ligiPod.has(kotwica) && cur.nazwa !== kotwica ? kotwica : undefined;
-    const wyb = wybierzDziecko(cur, p, jedn, kot);
+    let wyb = wybierzDziecko(cur, p, jedn, kot);
+    if (!wyb && cur.poziom >= 5) {
+      // liga nadrzędna nie ma grupy jednostki klubu (np. okręgówka „Kraków III / Myślenice” ma w danych tylko klasę A Myślenice):
+      // spadkowicz trafia do grupy SWOJEJ jednostki tej samej klasy, choć ta podlega innej lidze nadrzędnej (regulaminy ZPN —
+      // przydział do grup wg przynależności terytorialnej)
+      const r = W.get(cur.dzieci[0])!.rodzaj; const c: Wezel = cur;
+      const wszystkie = [...W.values()].filter((x) => x.poziom === c.poziom + 1 && x.woj === p.woj && x.rodzaj === r).map((x) => x.nazwa).sort();
+      const w2 = wybierzDziecko({ dzieci: wszystkie }, p, jedn, undefined, true);
+      if (w2) wyb = { n: w2.n, powod: `grupa jednostki spod innej ligi nadrzędnej (${w2.powod})` };
+    }
     if (!wyb) {
       const r = W.get(cur.dzieci[0])!.rodzaj; const j = jednostkaZpn(p.jednostka);
       out.push({ poziom: cur.poziom + 1, nazwa: `${r ? ETYKIETA[r] : `Liga ${cur.poziom + 1}. poziomu`} — ${j?.nazwa ?? p.jednostka}`, wGrze: false, jednostka: p.jednostka, powod: "brak grupy jednostki w danych gry (grupa wirtualna)" });

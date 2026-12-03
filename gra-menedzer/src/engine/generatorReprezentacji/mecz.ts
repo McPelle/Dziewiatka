@@ -68,7 +68,7 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
   }
   // zmiany: 3–5 z ławki (w młodszych kadrach więcej)
   const ileZmian = Math.min(lawka.length, kat === "A" || kat === "U21" ? r.int(3, def.zmiany) : r.int(4, def.zmiany));
-  const zmiennicy = lawka.filter((o) => o.poz !== "BR").slice(0, ileZmian + 2).sort(() => r.f() - 0.5).slice(0, ileZmian);
+  const zmiennicy = r.tasuj(lawka.filter((o) => o.poz !== "BR").slice(0, ileZmian + 2)).slice(0, ileZmian);
   const grali = [...xi, ...zmiennicy];
   m.sklad = grali.map((o) => o.id);
   const nasze = plDom ? m.gd! : m.gg!;

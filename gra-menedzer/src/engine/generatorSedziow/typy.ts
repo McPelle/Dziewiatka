@@ -35,6 +35,11 @@ export interface SedziaGen {
   koniec?: number;          // sezon zakończenia kariery (emerytura / awans do grupy centralnej)
   obserwator?: boolean;     // po karierze — obserwator kolegium
   wzrost?: number; waga?: number; // budowa ciała (engine/budowaGra.ts; sędziowie wysportowani — testy kondycyjne)
+  /** PRAWDZIWY sędzia z publicznej listy kolegium ZPN 2026/27 (indeks źródła w data/sedziowieZpnRealni.ts ZRODLA_ZPN).
+   *  Klasa wg listy — gra nie przypisuje mu błędów ani spadków (jak realnym z list KS PZPN); rok urodzenia — modelowy (DNA). */
+  real?: number;
+  /** Szczebel z listy kolegium (np. „V liga”, „kadet 2026”) — do wizytówki. */
+  szczebel?: string;
 }
 
 export interface MeczSedziego { sezon: number; kolejka: number; glowny: string; rywal: string; ocena?: number; wynik: "W" | "R" | "P"; zolte: number; czerwone: number; karne: number }
@@ -50,6 +55,8 @@ export interface KadraSedziow {
   /** Ostatnie rozliczenie sezonu (komunikat kolegium). */
   rozliczono?: number;
   komunikat?: { sezon: number; awanse: string[]; spadki: string[]; koniec: string[]; nowi: number };
+  /** Wersja wstrzykniętych prawdziwych list kolegium ZPN (realniZpn.ts) — brak = jeszcze nie wstrzyknięto (stare zapisy). */
+  realni?: string;
 }
 
 /** Profil sędziego na konkretny mecz — mnożniki silnika (średnio ≈ 1, więc kalibracja ligowa się nie rozjeżdża). */

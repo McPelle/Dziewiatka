@@ -11,6 +11,16 @@ import { KS_PZPN } from "../../data/sedziowieKs";
 import { zpnGracza, ZPN, type DaneZpn } from "../zpn";
 import type { StanGry } from "../types";
 import { KLASY, type KadraSedziow, type KlasaSedziego, type SedziaGen } from "./typy";
+import { wstrzyknijRealnych, WERSJA_REALNYCH, realniZpnWczytani } from "./realniZpn";
+
+/** Kolegium (podokręg) gracza z nazwy ścieżki: „Małopolska — Żabno / Tarnów” → „Tarnów” (pierwsza część pasująca do listy kolegiów). */
+export function podokregGracza(s: StanGry, okregi: string[]): string | undefined {
+  const r = (s as unknown as { sciezka?: string }).sciezka ?? ""; const i = r.indexOf(" — "); if (i < 0) return undefined;
+  const czesci = r.slice(i + 3).replace(/\s+[IVX]+$/, "").split(/\s*[/,]\s*/).map((x) => x.replace(/\s+[IVX]+$/, "").trim());
+  const norm = (x: string) => x.toLowerCase().replace(/\./g, "");
+  for (const c of czesci) { const o = okregi.find((x) => norm(x) === norm(c) || norm(x).startsWith(norm(c)) || norm(c).startsWith(norm(x))); if (o) return o; }
+  return undefined;
+}
 
 /** Klasy liczone per kolegium (podokręg): ranking, awanse/spadki i limity miejsc w obrębie kolegium. */
 export const perOkreg = (k: KlasaSedziego) => k === "okregowa" || k === "A" || k === "B";
@@ -51,7 +61,12 @@ export function kadraSedziow(s: StanGry): KadraSedziow {
   if (!k || k.wersja !== 1 || k.zpn !== zpn.kod) {
     k = { wersja: 1, zpn: zpn.kod, ziarno: ziarnoKariery(s), licznik: 0, osoby: {}, moje: [] };
     z[KLUCZ] = k;
+    // prawdziwe listy kolegium najpierw (jeśli wczytane) — generator uzupełnia tylko braki do liczebności klas
+    wstrzyknijRealnych(k, zpn.okregi, podokregGracza(s, zpn.okregi), s.sezon);
     uzupelnijKadre(s, k, s.sezon, true);
+  } else if (k.realni !== WERSJA_REALNYCH && realniZpnWczytani()) {
+    // stary zapis albo dane wczytane po utworzeniu kadry — dopisz prawdziwych (generowani zostają, imiennicy ustępują)
+    wstrzyknijRealnych(k, zpn.okregi, podokregGracza(s, zpn.okregi), s.sezon);
   }
   return k;
 }
@@ -109,7 +124,7 @@ export function uzupelnijKadre(s: StanGry, k: KadraSedziow, sezon: number, start
         // poza startem: klasa B — absolwenci kursu; wyżej — najlepszy kandydat z klasy niżej (z tego samego kolegium)
         if (!start && klasa !== "B") {
           const nizej = KLASY[KLASY.indexOf(klasa) + 1];
-          const kand = aktywni(k).filter((o) => o.klasa === nizej && (o.rola === rola || rola === "asystent") && (!okreg || o.okreg === okreg) && o.odSezonu <= sezon - 1)
+          const kand = aktywni(k).filter((o) => o.real == null && o.klasa === nizej && (o.rola === rola || rola === "asystent") && (!okreg || o.okreg === okreg) && o.odSezonu <= sezon - 1)
             .sort((a, b) => sredniaHist(b) - sredniaHist(a))[0];
           if (kand) { kand.klasa = klasa; kand.rola = rola; kand.odSezonu = sezon; continue; }
         }
@@ -135,4 +150,4 @@ export function sedziaPoNazwie(s: StanGry, pelne: string): SedziaGen | undefined
 }
 
 /** Etykieta kolegium: „KS WMZPN — Elbląg”. */
-export const kolegium = (k: KadraSedziow, o: SedziaGen) => `KS ${daneZpnKadry(k).skrot} — ${o.okreg}`;
+export const kolegium = (k: KadraSedziow, o: SedziaGen) => o.okreg ? `KS ${daneZpnKadry(k).skrot} — ${o.okreg}` : `KS ${daneZpnKadry(k).skrot}`;

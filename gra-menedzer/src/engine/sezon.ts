@@ -1852,7 +1852,7 @@ function awanseZRodzenstwa(s: StanGry, i: number, n: number, extra = 0, juzDodan
   const out: string[] = [];
   const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby), ...juzDodani].map((id) => s.kluby[id]?.nazwa)); // także kluby dodane w tym przebiegu (bez duplikatów)
   for (const grupa of rodzenstwo(nazwaG, nazwaD)) {
-    const dane = klubyLigiZDanych(grupa).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
+    const dane = klubyLigiZDanych(grupa).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa) && !wycofanyKlub(s, d.nazwa));
     const ile = Math.max(1, Math.min(n, 3)) + (extra > 0 ? 1 : 0); if (extra > 0) extra--; // awanse wg regulaminu + zwycięzcy baraży z innych grup
     for (const d of tasuj(dane).slice(0, ile)) {
       const id = wprowadzKlub(s, d, i + 2);
@@ -2124,13 +2124,17 @@ function opuscPiramide(s: StanGry, id: string) {
 /** Nazwy klubów wprowadzonych w bieżącym przebiegu nowySezon (jeszcze nie w s.ligi) — bez dublowania tego samego klubu. */
 let wprowadzoneTeraz = new Set<string>();
 let zarzadPrzedOcena = 50;
+/** generatorAwansowSpadkow (IX/140 § 19): klub wycofany z rozgrywek nie wraca przez uzupełnianie lig przed terminem reaktywacji. */
+function wycofanyKlub(s: StanGry, nazwa: string): boolean {
+  return Object.values(s.kluby).some((k) => k.nazwa === nazwa && k.pozaPiramida && !!k.wycofany);
+}
 function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   const nazwa = s.ligi[ost].nazwa;
   // generatorAwansowSpadkow (IX/140 § 2 ust. 7): rezerwy nie wchodzą do klasy, w której (albo niżej) gra ich pierwszy zespół
   const rezerwyKolizja = (n: string) => { const baza = n.replace(/\s(II|III|IV)(?=\s|$)/, ""); if (baza === n) return false; const p = Object.values(s.kluby).find((k) => k.nazwa === baza && !k.pozaPiramida); return !!p && p.poziom >= ost + 1; };
   const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
   const kandydaci = [...klubyLigiZDanych(nazwa), ...(s.ligi[ost - 1] ? rodzenstwo(s.ligi[ost - 1].nazwa, nazwa).flatMap((g) => klubyLigiZDanych(g)) : [])]
-    .filter((d) => !wGrze.has(d.nazwa) && trafiaDo(d, s.ligi[ost - 1]?.nazwa ?? nazwa, nazwa) && !rezerwyKolizja(d.nazwa));
+    .filter((d) => !wGrze.has(d.nazwa) && trafiaDo(d, s.ligi[ost - 1]?.nazwa ?? nazwa, nazwa) && !rezerwyKolizja(d.nazwa) && !wycofanyKlub(s, d.nazwa));
   const out: string[] = [];
   for (const d of tasuj(kandydaci).slice(0, ile)) { out.push(wprowadzKlub(s, d, ost + 1)); wprowadzoneTeraz.add(d.nazwa); }
   while (out.length < ile) {

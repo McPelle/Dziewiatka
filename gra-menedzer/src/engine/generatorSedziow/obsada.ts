@@ -14,7 +14,7 @@ import { Los } from "../generatorSwiata/los";
 import { KS_PZPN, type SedziaKs } from "../../data/sedziowieKs";
 import { szczebelPoziomu, tylkoSedziaGlowny, type Szczebel } from "../obsadaSedziowska";
 import type { StanGry, Wynik } from "../types";
-import { aktywni, daneZpnKadry, kadraSedziow, kolegium, sredniaHist, trendSedziego } from "./kadra";
+import { aktywni, daneZpnKadry, kadraSedziow, kolegium, podokregGracza, sredniaHist, trendSedziego } from "./kadra";
 import { bazaKarnych, bazaKartek, profilMeczowy, stylZDna } from "./styl";
 import { DOP_KLASY, type KlasaSedziego, type OsobaObsady, type ProfilMeczowy, type SedziaGen } from "./typy";
 
@@ -66,14 +66,7 @@ function odsunieci(s: StanGry): Set<string> {
 
 const klasaSzczebla = (sz: Szczebel): KlasaSedziego => sz === "3liga" ? "3liga" : sz === "4liga" || sz === "5liga" ? "4liga" : sz === "okregowa" ? "okregowa" : sz === "A" ? "A" : "B";
 
-/** Kolegium (podokręg) gracza z nazwy ścieżki: „Małopolska — Żabno / Tarnów” → „Tarnów” (pierwsza część pasująca do listy kolegiów). */
-export function podokregGracza(s: StanGry, okregi: string[]): string | undefined {
-  const r = (s as unknown as { sciezka?: string }).sciezka ?? ""; const i = r.indexOf(" — "); if (i < 0) return undefined;
-  const czesci = r.slice(i + 3).replace(/\s+[IVX]+$/, "").split(/\s*[/,]\s*/).map((x) => x.replace(/\s+[IVX]+$/, "").trim());
-  const norm = (x: string) => x.toLowerCase().replace(/\./g, "");
-  for (const c of czesci) { const o = okregi.find((x) => norm(x) === norm(c) || norm(x).startsWith(norm(c)) || norm(c).startsWith(norm(x))); if (o) return o; }
-  return undefined;
-}
+export { podokregGracza } from "./kadra";
 
 let PAMIEC = new WeakMap<StanGry, Map<string, ObsadaMeczu>>();
 

@@ -66,12 +66,13 @@ export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: 
     g.fillStyle = "#ffffff"; g.fillRect(W / 2 - 3, 0, 6, H);
   }
   let x0 = 0;
-  if (w.sym) { const r = H * 0.36; symbol(g, w.sym, H * 0.5, H * 0.5, r, w.k[0], w.k[1] ?? "#ffffff"); x0 = H * 0.9; }
+  if (w.sym) { const r = Math.min(H * 0.36, W * 0.07); symbol(g, w.sym, W * 0.02 + r * 1.1, H * 0.5, r, w.k[0], w.k[1] ?? kolorNapisu(w)); x0 = W * 0.02 + r * 2.3; }
   const t = f.tekst.slice(0, 40), sz = W - x0 - W * 0.04;
   let r = Math.round(H * (w.ks === "transparent" ? 0.62 : 0.5));
   const font = () => `bold ${r}px Arial, sans-serif`;
   g.font = font(); while (g.measureText(t).width > sz && r > 8) { r -= 1; g.font = font(); }
   g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-  const kn = kolorNapisu(w); g.lineWidth = Math.max(1.5, r * 0.08); g.strokeStyle = jasnosc(kn) > 0.55 ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.45)";
+  // obwódka liter: grubsza na flagach w pasy (napis przechodzi przez pola różnych kolorów — jak obszyte litery na prawdziwych flagach)
+  const kn = kolorNapisu(w); g.lineWidth = Math.max(1.5, r * (w.u === "pasy_poziom" || w.u === "pasy_pion" || w.u === "szachownica" ? 0.16 : 0.08)); g.strokeStyle = jasnosc(kn) > 0.55 ? "rgba(0,0,0,0.75)" : "rgba(255,255,255,0.5)";
   const cx = x0 + (W - x0) / 2; g.strokeText(t, cx, H * 0.53); g.fillStyle = kn; g.fillText(t, cx, H * 0.53);
 }

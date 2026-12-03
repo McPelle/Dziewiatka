@@ -3,6 +3,7 @@
 import { SCIEZKI } from "../data/sciezki";
 import { MIASTA } from "../data/miasta";
 import type { Klub, StanGry } from "./types";
+import { liniaKlubu, poziomLigi, trafiaDoLigi } from "./generatorPrzynaleznosci";
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 export type Woj =
@@ -112,7 +113,10 @@ export function zgodnyPodokreg(gorna: string, dolna: string): boolean {
   const a = podokregLigi(gorna), b = podokregLigi(dolna);
   return !a || !b || a === b;
 }
-export function grupaSpadku(k: Pick<Klub, "nazwa" | "miasto">, gorna: string): string | null {
+export function grupaSpadku(k: Pick<Klub, "nazwa" | "miasto"> & { woj?: string; przynaleznosc?: Klub["przynaleznosc"] }, gorna: string): string | null {
+  // generatorPrzynaleznosci: stała przynależność klubu (ZPN / podokręg / gmina) wyznacza jego grupę na każdym szczeblu
+  const poz = poziomLigi(gorna); const linia = poz ? liniaKlubu(k) : null;
+  if (poz && linia) return linia[poz]?.nazwa ?? null;
   const klucz = `${k.nazwa}|${k.miasto}|${gorna}`;
   if (_grupa.has(klucz)) return _grupa.get(klucz)!;
   const woj = wojKlubu(k);
@@ -145,11 +149,13 @@ export function grupaSpadku(k: Pick<Klub, "nazwa" | "miasto">, gorna: string): s
   return wynik;
 }
 /** Czy klub, spadając z ligi `gorna`, trafia (regionalnie) do ligi `dolna` (dokładnie jednej z jej podgrup). */
-export function trafiaDo(k: Pick<Klub, "nazwa" | "miasto">, gorna: string, dolna: string): boolean {
+export function trafiaDo(k: Pick<Klub, "nazwa" | "miasto"> & { woj?: string; przynaleznosc?: Klub["przynaleznosc"] }, gorna: string, dolna: string): boolean {
   const wd = wojLigi(dolna);
   const woj = wojKlubu(k);
   if (wd) {
     if (!woj || !wd.includes(woj)) return false;      // inne województwo — nigdy
+    const t = trafiaDoLigi(k, dolna);                 // generatorPrzynaleznosci: grupa jego podokręgu i gminy na tym szczeblu
+    if (t !== null) return t;
     return grupaSpadku(k, gorna) === dolna;
   }
   return true; // liga centralna niżej — każdy klub

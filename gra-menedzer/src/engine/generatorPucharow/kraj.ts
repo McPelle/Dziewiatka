@@ -121,6 +121,13 @@ function rundyZKariery(s: StanGry, faza: "regionalny" | "glowny"): RundaPuch[] {
       const d = druzynaZNazwy(s, s.kluby[x.dom].nazwa, s.kluby[x.dom].poziom), g = druzynaZNazwy(s, s.kluby[x.gosc].nazwa, s.kluby[x.gosc].poziom);
       return { id: `K|${i}|${n}`, data: "", dom: d, gosc: g, gd: 0, gg: 0, zwyciezca: zw.has(x.gosc) && !zw.has(x.dom) ? g.klucz : d.klucz, widzowie: 0, zKariery: true, wynikTekst: x.wynik };
     });
+    const moj = (p.sciezka ?? []).find((x) => x.nazwa === h.nazwa); // mecz gracza (w historii są tylko pary pozostałych)
+    if (moj && s.kluby[moj.przeciwnik] && s.kluby[s.mojKlub]) {
+      const ja = druzynaZNazwy(s, s.kluby[s.mojKlub].nazwa, s.kluby[s.mojKlub].poziom), on = druzynaZNazwy(s, s.kluby[moj.przeciwnik].nazwa, s.kluby[moj.przeciwnik].poziom);
+      const [d, g] = moj.uSiebie ? [ja, on] : [on, ja];
+      const tekst = moj.uSiebie ? moj.wynik : moj.wynik.replace(/(\d+):(\d+)/g, (_, a, b) => `${b}:${a}`); // wynik z perspektywy gospodarza
+      mecze.unshift({ id: `K|${i}|moj`, data: "", dom: d, gosc: g, gd: 0, gg: 0, zwyciezca: moj.awans ? ja.klucz : on.klucz, widzowie: 0, zKariery: true, wynikTekst: tekst });
+    }
     out.push({ nazwa: h.nazwa, etap: faza === "glowny" ? "centralny" : /etap|podokr|stref|runda/i.test(h.nazwa) && !/Pucharu Polski/.test(h.nazwa) ? "podokreg" : "woj", data: "", wchodza: [], wolnyLos: [], mecze, dogrywka: true });
   });
   return out;
@@ -140,7 +147,8 @@ export function sezonPucharow(s: StanGry, sezon = s.sezon): SezonPucharow {
     // terminy: rundy okręgu gracza i etapu wojewódzkiego z kalendarza ZPN (wyrównane do końca)
     const daty = w.rundy.filter((r) => r.etap === "woj" || r.okreg === okreg).map((r) => r.data);
     kar.forEach((r, i) => { r.data = daty[i - (kar.length - daty.length)] ?? daty[0] ?? ""; });
-    return { ...w, rundy: [...inne, ...kar], zwyciezca: zw, finalista: undefined };
+    const fin = [...kar].reverse().find((r) => r.etap === "woj" && /^Finał/.test(r.nazwa))?.mecze[0];
+    return { ...w, rundy: [...inne, ...kar], zwyciezca: zw, finalista: fin && zw ? (fin.dom.nazwa === zw.nazwa ? fin.gosc : fin.dom) : undefined };
   });
   let sts = baza.sts;
   const karG = rundyZKariery(s, "glowny");
@@ -148,7 +156,9 @@ export function sezonPucharow(s: StanGry, sezon = s.sezon): SezonPucharow {
     const dni = new Map(baza.sts.rundy.map((r) => [r.nazwa, r]));
     for (const r of karG) { const nr = RUNDY_STS.findIndex((x) => r.nazwa.startsWith(x) || (x === "I runda" && /1\/32/.test(r.nazwa))); const b = dni.get(RUNDY_STS[nr]); if (b) { r.data = b.data; r.daty = b.daty; r.nazwa = RUNDY_STS[nr]; } }
     const zg = p.zdobywcaGlowny ?? (p.fazaGry === "glowny" ? (p as { zdobywcaAI?: string }).zdobywcaAI : undefined);
-    sts = { ...baza.sts, rundy: karG, zwyciezca: zg && s.kluby[zg] ? druzynaZNazwy(s, s.kluby[zg].nazwa, s.kluby[zg].poziom) : undefined, finalista: undefined };
+    const fin = karG.find((r) => r.nazwa === "Finał")?.mecze[0];
+    const zwS = zg && s.kluby[zg] ? druzynaZNazwy(s, s.kluby[zg].nazwa, s.kluby[zg].poziom) : undefined;
+    sts = { ...baza.sts, rundy: karG, zwyciezca: zwS, finalista: fin && zwS ? (fin.dom.nazwa === zwS.nazwa ? fin.gosc : fin.dom) : undefined };
   }
   return { ...baza, wojewodzkie, sts };
 }
