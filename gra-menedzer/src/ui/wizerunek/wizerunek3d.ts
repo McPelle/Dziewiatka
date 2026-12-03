@@ -5,7 +5,7 @@
 // w szerokim ujęciu meczu (mała głowa) GPU bierze niższy poziom mipmapy (niższy LOD), ale to nadal zdjęcie, nie zamiennik.
 import * as THREE from "three";
 import { KADR } from "./kolory";
-import { OSOBA_TRENERA, wizerunekOsoby, wizerunekPoDna, type Wizerunek } from "./index";
+import { OSOBA_TRENERA, wizerunekOsoby, wizerunekPoDna, type Wizerunek } from "./rejestr"; // czysty rejestr (bez react-native) — kod 3D nie dociąga UI
 
 const tekstury = new Map<string, THREE.Texture>();
 /** Tekstura zdjęcia (ładowana raz; wspólna). */

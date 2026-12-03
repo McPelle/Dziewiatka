@@ -2,7 +2,7 @@
 // wersja 512 px do 3D i dużych portretów, miniatura 128 px do list, analiza kolorów, automatyczny kadr przez FaceDetector
 // (Shape Detection API przeglądarki — działa lokalnie). Żadnych zewnętrznych modeli ani zapytań sieciowych.
 import { analizujKolory, KADR } from "./kolory";
-import type { RekordWizerunku } from "./magazyn";
+import type { RekordWizerunku } from "./rejestr";
 
 export const ROZMIAR_DUZY = 512, ROZMIAR_MINI = 128;
 /** Kadr: przesunięcie środka zdjęcia (ułamek boku kadru), przybliżenie (1 = zdjęcie wypełnia kadr), obrót w stopniach. */

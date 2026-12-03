@@ -4,9 +4,14 @@ import type { Klub } from "../types";
 
 export const NARODOWY = { nazwa: "PGE Narodowy", miasto: "Warszawa", pojemnosc: 58_000 } as const;
 
-/** Pseudo-klub z obiektem neutralnym (gdy mecz ma `puchar.obiekt` = PGE Narodowy), inaczej undefined. */
-export function stadionNeutralny(m: { puchar?: { obiekt?: string } }, gosp: Klub | undefined): Klub | undefined {
+/** Obiekt meczu pucharowego inny niż stadion gospodarza: PGE Narodowy (pseudo-klub) albo stadion klubu świata gry,
+ *  na który przeniesiono mecz (pkt 13.6 — za mały obiekt gospodarza); inaczej undefined. */
+export function stadionNeutralny(m: { puchar?: { obiekt?: string } }, gosp: Klub | undefined, kluby?: Record<string, Klub>): Klub | undefined {
   const ob = m.puchar?.obiekt;
-  if (!gosp || !ob || !ob.includes(NARODOWY.nazwa)) return undefined;
-  return { ...gosp, nazwa: NARODOWY.nazwa, miasto: NARODOWY.miasto, pojemnosc: NARODOWY.pojemnosc, poziom: 1, murawa: "podgrzewana", oswietlenie: true } as Klub;
+  if (!gosp || !ob) return undefined;
+  if (!ob.includes(NARODOWY.nazwa)) {
+    const nazwa = ob.split(",")[0].trim();
+    return kluby ? Object.values(kluby).find((k) => k.id !== gosp.id && !!k.stadion && k.stadion === nazwa) : undefined;
+  }
+  return { ...gosp, id: "neutralny:pge-narodowy", nazwa: NARODOWY.nazwa, stadion: NARODOWY.nazwa, miasto: NARODOWY.miasto, pojemnosc: NARODOWY.pojemnosc, poziom: 1, murawa: "podgrzewana", oswietlenie: true } as Klub;
 }

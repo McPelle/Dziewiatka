@@ -807,7 +807,7 @@ export const RELACJE_KIBICOW: RelacjaKibicow[] = [
   "a": "Elana Toruń",
   "b": "Zagłębie Lubin",
   "typ": "kosa",
-  "nazwa": "Kosa Elana Toruń – Zagłębie Lubin [tylko Wikipedia, brak na stadionowioprawcy.net]"
+  "nazwa": "Kosa Elana Toruń – Zagłębie Lubin"
  },
  {
   "a": "Elana Toruń",
@@ -1161,13 +1161,13 @@ export const RELACJE_KIBICOW: RelacjaKibicow[] = [
   "a": "Hutnik Kraków",
   "b": "Korona Kielce",
   "typ": "kosa",
-  "nazwa": "Kosa Hutnik Kraków – Korona Kielce [tylko Wikipedia, brak na stadionowioprawcy.net]"
+  "nazwa": "Kosa Hutnik Kraków – Korona Kielce"
  },
  {
   "a": "Hutnik Kraków",
   "b": "Resovia",
   "typ": "kosa",
-  "nazwa": "Kosa Hutnik Kraków – Resovia [tylko Wikipedia, brak na stadionowioprawcy.net]"
+  "nazwa": "Kosa Hutnik Kraków – Resovia"
  },
  {
   "a": "Hutnik Kraków",
@@ -1305,7 +1305,7 @@ export const RELACJE_KIBICOW: RelacjaKibicow[] = [
   "a": "Korona Kielce",
   "b": "Motor Lublin",
   "typ": "kosa",
-  "nazwa": "Kosa Korona Kielce – Motor Lublin [tylko Wikipedia, brak na stadionowioprawcy.net]"
+  "nazwa": "Kosa Korona Kielce – Motor Lublin"
  },
  {
   "a": "Korona Kielce",
@@ -1797,7 +1797,7 @@ export const RELACJE_KIBICOW: RelacjaKibicow[] = [
   "a": "Polonia Bytom",
   "b": "Ruch Chorzów",
   "typ": "kosa",
-  "nazwa": "Kosa Polonia Bytom – Ruch Chorzów (Derby Śląska) [tylko Wikipedia, brak na stadionowioprawcy.net]"
+  "nazwa": "Kosa Polonia Bytom – Ruch Chorzów (Derby Śląska)"
  },
  {
   "a": "Polonia Warszawa",

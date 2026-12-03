@@ -132,14 +132,14 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
     // tryb deweloperski: test dużego stadionu (window.__mecz3dStadion = fragment nazwy klubu, __mecz3dWidzowie = liczba widzów)
     const testS = typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__ ? (window as any).__mecz3dStadion as string | undefined : undefined;
-    const kdS = (testS && Object.values(s.kluby).find((k) => k.nazwa.includes(testS))) || stadionNeutralny(m, kd) || kd; // finał STS PP — PGE Narodowy
+    const kdS = (testS && Object.values(s.kluby).find((k) => k.nazwa.includes(testS))) || stadionNeutralny(m, kd, s.kluby) || kd; // finał STS PP — PGE Narodowy; mecz przeniesiony — stadion zastępczy
     if (kdS !== kd && kdS.nazwa === "PGE Narodowy" && !testS) { ust = { ...ust, widzowie: Math.max(ust.widzowie ?? 0, Math.round(kdS.pojemnosc * 0.85)) }; } // finał na neutralnym obiekcie: pełny Narodowy
-    else if (kdS !== kd) { ust = { ...ust, widzowie: (window as any).__mecz3dWidzowie ?? Math.round(kdS.pojemnosc * 0.9), derby: true, wieczor: true }; m.sektorGosci = 1200; }
+    else if (kdS !== kd && testS) { ust = { ...ust, widzowie: (window as any).__mecz3dWidzowie ?? Math.round(kdS.pojemnosc * 0.9), derby: true, wieczor: true }; m.sektorGosci = 1200; }
     // studio pogody i światła (pogodaSwiatlo/): plan z daty gry, godziny, miasta klubu i generatora pogody — śnieg tylko zimą, jupitery tylko z masztami
     const pogPlan = tvObraz && !studio?.pogodaSwiatlo?.wylacz ? planMeczu(s, kdS, dataMeczu, studio?.godz ?? ust.godz, { pogoda: ust.pogoda, noc: ust.noc, lekka: ust.lekka, telefon: typeof navigator !== "undefined" && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? ""), nadpisz: studio?.pogodaSwiatlo }) : undefined;
     if (pogPlan) { ust = { ...ust, pogoda: pogPlan.pogoda }; if (pogPlan.jupitery.wlaczone && !ust.noc) wieczor = true; }
     const swS = swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
-    const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: m.dom.klubId === s.mojKlub ? s.budowy : undefined,
+    const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: kdS === kd && m.dom.klubId === s.mojKlub ? s.budowy : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
       goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D

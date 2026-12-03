@@ -5,16 +5,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
-/** Rekord wizerunku: duża wersja (512 px, do 3D i dużych portretów), miniatura (128 px, listy), kolory i kadr. */
-export interface RekordWizerunku {
-  klucz: string;
-  /** data URI JPEG 512×512 (kadr na twarz) */ duze: string;
-  /** data URI JPEG 128×128 */ mini: string;
-  /** średnia karnacja i kolor włosów (#rrggbb) oraz indeksy palet modelu 3D */
-  skora: string; wlosy: string; skoraIdx: number; wlosyIdx: number;
-  /** kadr wybrany w edytorze (do ponownej edycji) */ kadr?: { x: number; y: number; zoom: number; obrot: number; auto?: boolean };
-  utworzono: number;
-}
+import type { RekordWizerunku } from "./rejestr";
+export type { RekordWizerunku } from "./rejestr";
 
 const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
 const BAZA = "dziewiatka-wizerunki", MAGAZYN = "wiz", PREFIKS_NATYWNY = "dz-wiz:";

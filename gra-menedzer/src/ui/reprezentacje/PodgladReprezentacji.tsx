@@ -3,6 +3,7 @@
 // generatorem strojów 3D (bez logo producentów i reklam), historia (turnieje, rekordziści, bilans z Polską, mecze w grze),
 // federacja i ranking FIFA (źródła tylko w danych, nie w UI). Najbliższy mecz z Polską: stroje kontrastujące, sędziowie z listy UEFA (generatorSedziow),
 // naszywka rozgrywek (generatorNaszywek). Ładowany LENIWIE (EkranReprezentacji → modal). Dane: engine/reprezentacjeZagraniczne.
+import { bezZrodel } from "../../engine/bezZrodel";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
@@ -58,7 +59,7 @@ function Kadra({ r, kat, kit }: { r: ReprezentacjaPelnaZ; kat: KatZ; kit?: Kompl
   if (!k.zawodnicy.length) return <Text style={[st.maly, { marginTop: 8 }]}>Kadra {NAZWA_KAT[kat]}: lista powołanych nie została jeszcze ogłoszona.</Text>;
   return (
     <View>
-      {k.powolanie ? <Text style={[st.maly, { marginTop: 6 }]}>{k.powolanie}</Text> : null}
+      {k.powolanie && bezZrodel(k.powolanie) ? <Text style={[st.maly, { marginTop: 6 }]}>{bezZrodel(k.powolanie)}</Text> : null}
       {k.stan ? <Text style={[st.maly, { color: K.szary }]}>Stan kadry: {k.stan}</Text> : null}
       {(["BR", "OBR", "POM", "NAP", ""] as const).map((p) => {
         const l = k.zawodnicy.filter((z) => (z.poz ?? "") === p);

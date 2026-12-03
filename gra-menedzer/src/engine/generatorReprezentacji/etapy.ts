@@ -149,7 +149,44 @@ function zaplanujTowarzyskie(st: StanReprezentacji, rJ: number) {
   oknaSezonu(rJ).forEach((w, i) => { const d = plusDni(w.od, -28); if (!st.zadania.some((z) => z.typ === "tow" && z.data === d)) st.zadania.push({ data: d, typ: "tow", rok: rJ, arg: String(i) }); });
 }
 
+/** Liga Narodów od 2028/29 (koncepcja UEFA z 20.05.2026): 3 dywizje po 18 drużyn, 3 grupy po 6; 3 koszyki po 6, w grupie po 2 z koszyka.
+ *  Każdy gra 6 meczów: dwumecz z drużyną z własnego koszyka + po jednym meczu z 4 pozostałymi (z każdego koszyka jeden u siebie, jeden na wyjeździe). */
+const ZASADY_LN18: Record<string, string> = {
+  A: "1. i 2. miejsce oraz dwie najlepsze 3. drużyny — ćwierćfinał (dwumecz w marcu) i Final Four (czerwiec); 4. i 5. — baraż o utrzymanie z 2./3. drużyną Dywizji B; 6. — spadek.",
+  B: "1. miejsce — awans do Dywizji A; 2. i 3. — baraż o Dywizję A; 4. i 5. — baraż o utrzymanie z 2./3. drużyną Dywizji C; 6. — spadek.",
+  C: "1. miejsce — awans do Dywizji B; 2. i 3. — baraż o Dywizję B (z 4./5. drużyną Dywizji B).",
+};
+function terminarzLN18(grupa: string[], kos: number[], r: Rng): [string, string][][] {
+  // grupa: 6 drużyn, kos[i] — koszyk drużyny i (po dwie z każdego koszyka)
+  const pary = [0, 1, 2].map((k) => grupa.filter((_, i) => kos[i] === k));
+  const mecze: [string, string][] = [];
+  for (const [a, b] of pary) { mecze.push([a, b], [b, a]); }
+  for (let x = 0; x < 3; x++) for (let y = x + 1; y < 3; y++) {
+    const [a1, a2] = pary[x], [b1, b2] = pary[y];
+    mecze.push([a1, b1], [a2, b2], [b1, a2], [b2, a1]);
+  }
+  // 6 kolejek po 3 mecze (każdy gra raz w kolejce); dwumecz z tym samym rywalem nie w kolejnych kolejkach — przeszukiwanie z nawrotami
+  const tas = r.tasuj(mecze);
+  for (let proba = 0; proba < 50; proba++) {
+    const rd: [string, string][][] = Array.from({ length: 6 }, () => []);
+    const ukl = (i: number): boolean => {
+      if (i === tas.length) return true;
+      const [a, b] = tas[i];
+      for (let k = 0; k < 6; k++) {
+        if (rd[k].length >= 3 || rd[k].some(([x, y]) => x === a || y === a || x === b || y === b)) continue;
+        if ([k - 1, k + 1].some((j) => rd[j]?.some(([x, y]) => (x === b && y === a)))) continue;
+        rd[k].push(tas[i]); if (ukl(i + 1)) return true; rd[k].pop();
+      }
+      return false;
+    };
+    if (ukl(0)) return rd;
+    tas.push(tas.shift()!);
+  }
+  return kolejkiKolowe(grupa.slice(0, 4), true, r); // awaryjnie (nie powinno się zdarzyć)
+}
+
 function utworzLN(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
+  if (rJ >= 2028) return utworzLN18(s, st, rJ, r);
   const dyw = st.ln?.dywizja ?? "B";
   const ranking = UEFA.filter((n) => n !== "Polska").sort((a, b) => silaKraju(b) - silaKraju(a));
   const idx = { A: 0, B: 16, C: 32, D: 48 }[dyw] ?? 16;
@@ -160,6 +197,27 @@ function utworzLN(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
     grupy: [{ nazwa: `${dyw}${r.int(1, 4)}`, druzyny: grupa }], zasady: ZASADY_LN.map((t) => t.replace("Dywizja B", `Dywizja ${dyw}`).replace(/^1\. miejsce.*$/, ZASADY_DYW[dyw] ?? "$&").replace(/2026|2027/g, (y) => String(Number(y) + rJ - 2026))) });
   const okna = oknaSezonu(rJ); const daty = [...okna[0].dni, ...okna[1].dni];
   kolejkiKolowe(grupa, true, r).forEach((rd, i) => rd.forEach(([a, b]) => meczPL(st, roz, daty[i], a, b, `Liga Narodów ${roz.grupy[0].nazwa} — ${i + 1}. kolejka`, { miejsce: a === "Polska" ? stadionPL(s, "A", r) : undefined })));
+  roz.stan = "trwa"; zgrupowaniaDla(st, roz);
+}
+
+function utworzLN18(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
+  const dyw = st.ln?.dywizja === "A" ? "A" : st.ln?.dywizja === "B" ? "B" : "C"; // Dywizja D zlikwidowana
+  const ranking = UEFA.filter((n) => n !== "Polska").sort((a, b) => silaKraju(b) - silaKraju(a));
+  const idx = { A: 0, B: 18, C: 36 }[dyw];
+  const pula = ranking.slice(idx, idx + 17);
+  const wszyscy = [...pula, "Polska"].sort((a, b) => silaKraju(b) - silaKraju(a)); // Polska rozstawiona wg siły
+  const koszyki = [wszyscy.slice(0, 6), wszyscy.slice(6, 12), wszyscy.slice(12, 18)];
+  const grupa: string[] = [], kos: number[] = [];
+  koszyki.forEach((k, i) => {
+    const z = k.includes("Polska") ? ["Polska", r.wybierz(k.filter((x) => x !== "Polska"))] : r.tasuj(k).slice(0, 2);
+    for (const d of z) { grupa.push(d); kos.push(i); }
+  });
+  const roz = rozgrywki(st, { id: `ln${rJ + 1}`, kat: "A", typ: "liga-narodow", rodzaj: "LN", rok: rJ + 1, sezon: rJ, nazwa: `Liga Narodów UEFA ${rJ}/${String(rJ + 1).slice(2)} — Dywizja ${dyw}`, skrot: "Liga Narodów", dywizja: dyw,
+    grupy: [{ nazwa: `${dyw}${r.int(1, 3)}`, druzyny: grupa }],
+    zasady: [`Dywizja ${dyw}: 18 drużyn, 3 grupy po 6 (po dwie z każdego koszyka); 6 kolejek, wrzesień–listopad ${rJ}.`, "Dwumecz z drużyną z tego samego koszyka i po jednym meczu z czterema pozostałymi — z każdego koszyka jeden mecz u siebie i jeden na wyjeździe.",
+      ZASADY_LN18[dyw], `Baraże i ćwierćfinały: dwumecze w marcu ${rJ + 1}.`, "Kartki: zawieszenie po 3. żółtej (i 5., 7.…); niezrealizowane żółte wygasają po fazie ligowej.", "Kadra meczowa: 23 zawodników, 5 zmian w 3 przerwach (+ przerwa)."] });
+  const okna = oknaSezonu(rJ); const daty = [...okna[0].dni, ...okna[1].dni];
+  terminarzLN18(grupa, kos, r).forEach((rd, i) => rd.forEach(([a, b]) => meczPL(st, roz, daty[i], a, b, `Liga Narodów ${roz.grupy[0].nazwa} — ${i + 1}. kolejka`, { miejsce: a === "Polska" ? stadionPL(s, "A", r) : undefined })));
   roz.stan = "trwa"; zgrupowaniaDla(st, roz);
 }
 
@@ -412,6 +470,15 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
   switch (roz.rodzaj) {
     case "LN": { // regulamin LN 2026/27 + system awansów/spadków UEFA z 15.09.2026 (regulaminy.ts: ln2627, lnAwanse)
       const dyw = roz.dywizja ?? "B"; const gora = { A: "A", B: "A", C: "B", D: "C" }[dyw]!, dol = { A: "B", B: "C", C: "D", D: "D" }[dyw]!;
+      if (roz.grupy[0].druzyny.length === 6) { // format od 2028/29: 3 × 18
+        if (dyw === "A" && (msc <= 2 || (msc === 3 && pkt >= 10))) { wynik = `${msc}. miejsce${msc === 3 ? ` (${pkt} pkt — wśród dwóch najlepszych trzecich)` : ""} — ćwierćfinał Ligi Narodów (dwumecz w marcu).`; koLN(s, st, roz, msc, r); }
+        else if (dyw !== "A" && msc === 1) { st.ln = { dywizja: gora }; wynik = `1. miejsce — awans do Dywizji ${gora}!`; }
+        else if (dyw !== "A" && msc <= 3) { wynik = `${msc}. miejsce — baraż o Dywizję ${gora} (marzec).`; barazLN(s, st, roz, "awans", r); }
+        else if (dyw !== "C" && (msc === 4 || msc === 5)) { wynik = `${msc}. miejsce — baraż o utrzymanie w Dywizji ${dyw} (marzec).`; barazLN(s, st, roz, "utrzymanie", r); }
+        else if (dyw !== "C" && msc === 6) { st.ln = { dywizja: dol }; wynik = `6. miejsce — spadek do Dywizji ${dol}.`; }
+        else wynik = `${msc}. miejsce — Polska zostaje w Dywizji ${dyw}.`;
+        break;
+      }
       if (dyw === "D") { st.ln = { dywizja: "C" }; wynik = `${msc}. miejsce — cała Dywizja D awansuje do Dywizji C (ostatnia edycja z Dywizją D).`; }
       else if (dyw === "A" && msc <= 2) { wynik = `${msc}. miejsce — ćwierćfinał Ligi Narodów (dwumecz w marcu, rewanż u zwycięzcy grupy).`; koLN(s, st, roz, msc, r); }
       else if (msc === 1) { st.ln = { dywizja: gora }; wynik = `1. miejsce — awans do Dywizji ${gora}!`; }

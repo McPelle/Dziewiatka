@@ -617,7 +617,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Potok Więckowice": { stadion: "Stadion LKS Potok Więckowice", adres: "Sportowa 1, Więckowice" },
   "Power Chodecz": { stadion: "Stadion Miejski im. rotmistrza Witolda Pileckiego", adres: "Warszawska 17, Chodecz" },
   "Powiśle Bolesław": { stadion: "Boisko sportowe w Bolesławie", adres: "Bolesław 22" },
-  "Prawobrzeże Świnoujście": { stadion: "Stadion OSiR", adres: "Białoruska 2, 72-602" }, // stadion: https://regiowyniki.pl/mecz/305169/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
+  "Prawobrzeże Świnoujście": { stadion: "Stadion OSiR", adres: "Białoruska 2, 72-602 Świnoujście" }, // stadion: https://regiowyniki.pl/mecz/305169/Pilka_Nozna/Zachodniopomorskie/Klasa_okregowa/
   "Promień II Kowalewo Pomorskie": { stadion: "Stadion LKS Promień", adres: "Chopina 26, Kowalewo Pomorskie" },
   "Promień Kowalewo Pomorskie": { stadion: "Stadion LKS Promień", adres: "Chopina 26, Kowalewo Pomorskie" },
   "Promień Mikluszowice": { stadion: "Boisko piłkarskie", adres: "Mikluszowice 32, 32-708 Mikluszowice" }, // stadion: https://regiowyniki.pl/mecz/298052/Pilka_Nozna/Malopolskie/Klasa_B/

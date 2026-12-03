@@ -61,7 +61,8 @@ export function bezZrodel(tekst: string | undefined | null): string {
   if (!tekst) return "";
   let t = String(tekst);
   if (!PRZYPIS.test(t) && !/\{\{|<ref/i.test(t)) return t;
-  t = t.replace(/<ref[^>]*>[\s\S]*?<\/ref>|<ref[^>]*\/>/gi, "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[https?:[^\]]*\]/g, "");
+  t = t.replace(/<ref[^>]*>[\s\S]*?<\/ref>|<ref[^>]*\/>/gi, "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[https?:[^\]]*\]/g, "")
+    .replace(/\s*\{\{[^}]*$/, "").replace(/\s*\[https?:[^\]]*$/, ""); // ucięte szablony/linki wiki na końcu
   t = czyscNawiasy(t);
   // zdania-notatki z researchu (po wycięciu nawiasów, żeby nie tracić zdań z przypisem w nawiasie)
   t = t.split(/(?<=[^\d\s.][.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"])/).map((z) => {
