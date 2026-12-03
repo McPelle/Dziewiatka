@@ -22,7 +22,7 @@ import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — tylko do migracji starych zapisów (odjęcie jej liczb)
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
 import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
-import { naprawKariere } from "./generatorKarier/sciezka";
+import { naprawKariere, tenSamKlub } from "./generatorKarier/sciezka";
 
 const ROSTERY = ROSTERY_JSON as unknown as Record<string, [string, string][]>;
 // Realne składy z pozycjami (herb → [imię, nazwisko, kategoria BR/OBR/POM/NAP]); źródło: Wikipedia.
@@ -416,14 +416,24 @@ export function generujKariere(s: StanGry, z: Zawodnik, aktualnyKlub: string): W
 
 /** Wpis obecnego klubu (otwarty etap) albo undefined. */
 export function wpisKarieryOtwarty(z: Zawodnik): WpisKariery | undefined {
-  const o = z.kariera[z.kariera.length - 1];
-  return o && o.do === null ? o : undefined;
+  // otwarte wypożyczenie ma pierwszeństwo; etap nie musi być ostatni (prawdziwe dane: wypożyczenia zagnieżdżone)
+  const k = z.kariera ?? [];
+  for (let i = k.length - 1; i >= 0; i--) if (k[i].do === null && k[i].wypozyczenie) return k[i];
+  for (let i = k.length - 1; i >= 0; i--) if (k[i].do === null) return k[i];
+  return undefined;
 }
 
 /** Dolicza statystyki sezonu do obecnego etapu kariery. */
-export function naliczSezonDoKariery(z: Zawodnik) {
+export function naliczSezonDoKariery(z: Zawodnik, sezon?: number) {
   const o = wpisKarieryOtwarty(z);
-  if (o) { o.mecze += z.mecze; o.gole += z.gole; }
+  if (!o) return;
+  o.mecze += z.mecze; o.gole += z.gole;
+  if (z.poz === "BR" && z.czysteKonta) o.ck = (o.ck ?? 0) + z.czysteKonta;
+  if (z.meczeRezerwy) o.rez = { mecze: (o.rez?.mecze ?? 0) + z.meczeRezerwy, gole: o.rez?.gole ?? 0 };
+  // sezon rozegrany w grze (profil: rozwinięcie etapu) — raz na sezon, bez pustych wpisów
+  if (sezon !== undefined && (z.mecze || z.gole) && !(o.sez ?? []).some((x) => x[0] === sezon)) {
+    (o.sez ??= []).push([sezon, z.mecze, z.gole, ...(z.poz === "BR" ? [z.czysteKonta ?? 0] : [])] as [number, number, number, number?]);
+  }
 }
 
 /** Zawodnik przechodzi do klubu: zamyka poprzedni etap (z doliczeniem sezonu) i otwiera nowy. */
@@ -435,13 +445,15 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
     if (p && cel && cel.nazwa === klubNazwa && (cel.id === s.mojKlub || z.macierzysty === s.mojKlub || cel.poziom <= 2)) wiadomoscKoszulki(s, p);
   }
   if (o) {
-    naliczSezonDoKariery(z);
+    naliczSezonDoKariery(z, s.sezon);
     o.do = s.sezon;
   }
   z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; // sezonowa tabelka startuje w nowym klubie
   z.zgranie = 30; // nowy w zespole — chemia z drużyną niska, odbuduje się z meczami (C3)
-  const naWyp = !!z.macierzysty && !!z.klubId && z.macierzysty !== z.klubId && s.kluby[z.klubId]?.nazwa === klubNazwa; // etap wypożyczenia (profil: „wypożyczenie”)
-  z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0, ...(naWyp ? { wypozyczenie: true } : {}) }];
+  const wlasc = z.macierzysty ? s.kluby[z.macierzysty]?.nazwa : undefined;
+  // etap wypożyczenia (profil: „wypożyczenie z …”); do własnych rezerw to nie wypożyczenie (generatorKarier/sciezka.ts, R5)
+  const naWyp = !!z.macierzysty && !!z.klubId && z.macierzysty !== z.klubId && s.kluby[z.klubId]?.nazwa === klubNazwa && !(wlasc && tenSamKlub(wlasc, klubNazwa));
+  z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0, ...(naWyp ? { wypozyczenie: true, ...(wlasc ? { z: wlasc } : {}) } : {}) }];
   // Numer na koszulce w nowym klubie: zachowuje dotychczasowy, jeśli wolny; inaczej typowy dla pozycji (nadawany zawsze, od razu).
   // SIL-038: nazwy klubów nie są unikalne — najpierw klub, do którego zawodnik już należy (klubId), po nazwie tylko awaryjnie
   const wg = z.klubId ? s.kluby[z.klubId] : undefined;

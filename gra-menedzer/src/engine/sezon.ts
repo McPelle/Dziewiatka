@@ -2836,7 +2836,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const pozaGra = (k.pozaPiramida || k.pozaLiga || k.wycofany) && k.id !== s.mojKlub;
     for (const id of [...k.zawodnicy]) {
       const z = s.zawodnicy[id];
-      naliczSezonDoKariery(z); // zapisz sezon w historii zanim wyzeruję
+      naliczSezonDoKariery(z, s.sezon); // zapisz sezon w historii zanim wyzeruję
       if (!z.rozwoj) z.rozwoj = []; // próbka umiejętności na koniec sezonu (do wykresu rozwoju)
       z.rozwoj.push(Math.round(z.umiej * 10) / 10);
       // R015 (UEFA — „zawodnik wyszkolony w klubie”): 3 pełne sezony w klubie między 15. a 21. rokiem życia → wychowanek
