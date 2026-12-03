@@ -213,7 +213,7 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
  *  eliminacje 25, turniej finałowy — faza grupowa 50, od 1/8 — 60. W rzutach karnych: zwycięzca 0,75, przegrany 0,5. */
 function rankingPoMeczu(st: StanReprezentacji, m: MeczR, roz: RozgrywkiR, rywal: string, pl: number, ry: number) {
   if (m.realny && m.data <= RANKING_START.data) return; // ranking startowy już uwzględnia rozegrane mecze
-  const I = roz.rodzaj === "TOW" ? 10 : roz.rodzaj === "LN" ? 15 : roz.rodzaj === "LN_BARAZ" || roz.rodzaj === "BARAZ" || roz.rodzaj.startsWith("EL_") ? 25 : m.pucharowy ? 60 : 50;
+  const I = roz.rodzaj === "TOW" ? 10 : roz.rodzaj === "LN" ? 15 : roz.rodzaj === "LN_BARAZ" || roz.rodzaj === "LN_KO" || roz.rodzaj === "BARAZ" || roz.rodzaj.startsWith("EL_") ? 25 : m.pucharowy ? 60 : 50;
   const pR = KRAJ[rywal]?.fifa ?? 1506.49 + (silaKraju(rywal) - 79) * 40;
   const we = 1 / (10 ** (-(st.ranking.pkt - pR) / 600) + 1);
   let W = pl > ry ? 1 : pl < ry ? 0 : 0.5;

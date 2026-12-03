@@ -74,7 +74,7 @@ export function decyzjePZPN(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR):
     return sukces ? `👏 Zarząd PZPN chwali selekcjonera: ${w} Ocena pracy: ${Math.round(g.ocena)}/100.` : porazka ? `📰 Media: „Czas na zmiany w kadrze ${KADRY[roz.kat].nazwa}?” — ${w} Ocena pracy: ${Math.round(g.ocena)}/100.` : null;
   }
   if (!porazka) return null;
-  const waga = roz.kat === "A" ? (roz.rodzaj === "EL_EURO" || roz.rodzaj === "EL_MS" || roz.rodzaj === "BARAZ" ? 0.7 : roz.rodzaj === "LN_BARAZ" ? 0.2 : 0) : roz.typ === "eliminacje" || roz.typ === "turniej" ? 0.2 : 0;
+  const waga = roz.kat === "A" ? (roz.rodzaj === "EL_EURO" || roz.rodzaj === "EL_MS" || roz.rodzaj === "BARAZ" ? 0.7 : roz.rodzaj === "LN_BARAZ" || roz.rodzaj === "LN_KO" ? 0.2 : 0) : roz.typ === "eliminacje" || roz.typ === "turniej" ? 0.2 : 0;
   if (!r.szansa(waga)) return null;
   return wakat(s, st, roz.kat, roz.kat === "A" ? `Po nieudanych rozgrywkach (${w.replace(/\.$/, "")}) federacja szuka nowego selekcjonera.` : `Po rozgrywkach „${roz.nazwa}” zmiana trenera kadry.`);
 }
