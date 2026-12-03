@@ -17,6 +17,7 @@
 // w spodniach dresowych (IFAB 4.4). Wybór warstw deterministyczny z osoby (preferencja z hasza id) i wieku — nigdy per klatka.
 import { zrodloUbioru } from "./zrodla";
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
+export * from "./lawka";
 
 export type RolaUbioru = "pole" | "bramkarz" | "rezerwowy" | "rezerwowyBramkarz" | "rozgrzewka" | "trening" | "portret";
 export type Opad = "deszcz" | "snieg" | null;
@@ -35,6 +36,8 @@ export interface StrojUbioru {
 }
 export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string }
 
+export type RodzajWierzchu = "parka" | "kurtka" | "przeciwdeszczowa" | "bluza" | "bezrekawnik" | "znacznik";
+export interface Wierzch { rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
 export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka";
 export interface Ubior {
   rola: RolaUbioru;
@@ -46,7 +49,8 @@ export interface Ubior {
   getry: { kolor: string; bezStopy: true; tasma: string | null };
   skarpety: { kolor: string; antyposlizgowe: true; widoczne: true; zasada: string };
   komin: false;
-  /** wierzch rezerwowego (kurtka/bezrękawnik) albo znacznik na rozgrzewce */ wierzch: { rodzaj: "kurtka" | "bezrekawnik" | "znacznik"; kolor: string } | null;
+  /** wierzch rezerwowego (parka/kurtka/przeciwdeszczowa/bluza/bezrękawnik, z herbem) albo znacznik na rozgrzewce */ wierzch: Wierzch | null;
+  /** drobiazgi na ławce: ręcznik i bidon w upale, koc w mrozie */ akcesoria: ("recznik" | "bidon" | "koc")[];
   /** preferencja zawodnika (dla opisu): zmarzluch / twardziel / zwykly */ typ: "zmarzluch" | "twardziel" | "zwykly";
   uwagi: string[];
 }
@@ -78,8 +82,24 @@ export function temperaturaOdczuwalna(w: WarunkiUbioru): number {
   return w.temp - (w.opad === "deszcz" ? 3 : w.opad === "snieg" ? 2 : 0) - Math.max(0, (w.wiatr ?? 0) - 4) * 0.5;
 }
 
-/** Kolor wierzchu rezerwowych (kurtka/bezrękawnik) — barwy klubu, ciemniejszy wariant gdy koszulka jasna. */
-function kolorWierzchu(st: StrojUbioru): string { return jasnosc(st.koszulka) > 0.75 ? st.dodatek : st.koszulka; }
+/** Kolor wierzchu rezerwowych (parki, kurtki) — barwy klubu; przy jasnej koszulce wariant w kolorze dodatkowym (kurtki ławkowe
+ *  bywają ciemne — brud, deszcz), wykończenie drugim kolorem klubu. Herb na piersi (UEFA 44.02: ≤100 cm²). */
+export function kolorWierzchu(st: StrojUbioru): { kolor: string; dodatek: string } {
+  const jasna = jasnosc(st.koszulka) > 0.75;
+  return jasna ? { kolor: st.dodatek, dodatek: st.koszulka } : { kolor: st.koszulka, dodatek: roznica(st.dodatek, st.koszulka) > 90 ? st.dodatek : "#f2f2f2" };
+}
+/** Wierzch rezerwowego wg pogody: mróz → parka do kolan, chłód → kurtka (część w bluzach), deszcz → przeciwdeszczowa,
+ *  umiarkowanie → bluza / bezrękawnik, upał (≥24°C) → sama koszulka meczowa (ręcznik, bidon). Deterministyczne z osoby. */
+export function wierzchRezerwowego(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru): Wierzch | null {
+  const T = temperaturaOdczuwalna(w), k = kolorWierzchu(st), x = u(osoba, "wierzch");
+  const w0 = (rodzaj: RodzajWierzchu, dlugi: boolean, rekaw: Wierzch["rekaw"] = "dlugi"): Wierzch => ({ rodzaj, kolor: k.kolor, dodatek: k.dodatek, herb: true, dlugi, rekaw });
+  if (w.temp >= 24) return null;
+  if (T < 4) return x < 0.85 ? w0("parka", true) : w0("kurtka", false);
+  if (w.opad === "deszcz" || w.opad === "snieg") return x < 0.7 ? w0("przeciwdeszczowa", false) : w0("parka", true);
+  if (T < 10) return x < 0.55 ? w0("kurtka", false) : x < 0.85 ? w0("parka", true) : w0("bluza", false);
+  if (T < 17) return x < 0.6 ? w0("bluza", false) : w0("bezrekawnik", false, "brak");
+  return x < 0.35 ? w0("bezrekawnik", false, "brak") : null;
+}
 /** Znacznik na rozgrzewkę: kontrast do koszulki; w UEFA bez fluorescencyjnej żółci i pomarańczu (art. 47.04). */
 export function kolorZnacznika(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizator">): string {
   const kand = w.organizator === "UEFA" ? ["#1e88e5", "#2e7d32", "#6a1b9a", "#c62828", "#37474f"] : ["#d4ff1e", "#ff6d00", "#1e88e5", "#ff3d8b"];
@@ -124,14 +144,17 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   const sk = kolorSkarpety(st, w);
   const tasma = u(osoba, "tasma") < 0.22 ? st.getry : null; // część zawodników podtrzymuje getry taśmą — w kolorze getra (IFAB 4.2)
   // ——— wierzch: rezerwowi i rozgrzewka ———
-  let wierzch: Ubior["wierzch"] = null;
-  if (rola === "rezerwowy" || rola === "rezerwowyBramkarz") wierzch = { rodzaj: T < 14 || w.opad ? "kurtka" : "bezrekawnik", kolor: kolorWierzchu(st) };
-  else if (rola === "rozgrzewka") wierzch = { rodzaj: "znacznik", kolor: kolorZnacznika(st, w) };
+  let wierzch: Ubior["wierzch"] = null; const akcesoria: Ubior["akcesoria"] = [];
+  if (rola === "rezerwowy" || rola === "rezerwowyBramkarz") {
+    wierzch = wierzchRezerwowego(osoba, w, st);
+    if (w.temp >= 24) akcesoria.push("bidon"); if (w.temp >= 27 && u(osoba, "recznik") < 0.6) akcesoria.push("recznik");
+    if (T < 0 && u(osoba, "koc") < 0.55) akcesoria.push("koc");
+  } else if (rola === "rozgrzewka") wierzch = { rodzaj: "znacznik", kolor: kolorZnacznika(st, w), dodatek: kolorZnacznika(st, w), herb: false, dlugi: false, rekaw: "brak" };
   if (upal && (rola === "pole" || rola === "bramkarz")) uwagi.push("upał: bez warstw, przerwy na schłodzenie");
   return {
     rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr }, termo, lajkry, spodnieBramkarza, rekawiczki,
     getry: { kolor: st.getry, bezStopy: true, tasma }, skarpety: { kolor: sk.kolor, antyposlizgowe: true, widoczne: true, zasada: sk.zasada },
-    komin: false, wierzch, typ, uwagi,
+    komin: false, wierzch, akcesoria, typ, uwagi,
   };
 }
 
@@ -190,6 +213,7 @@ export function przerwaNaSchlodzenie(w: WarunkiUbioru): { minuty: number[]; czas
   return { minuty: [], czas: "", rodzaj: null, zrodlo: zrodloUbioru("ifab7") };
 }
 
+export const NAZWA_WIERZCHU: Record<RodzajWierzchu, string> = { parka: "parka ławkowa", kurtka: "kurtka", przeciwdeszczowa: "kurtka przeciwdeszczowa", bluza: "bluza", bezrekawnik: "bezrękawnik", znacznik: "znacznik" };
 /** Krótki opis ubioru (podpowiedź w UI). */
 export function opisUbioru(ub: Ubior): string {
   const t: string[] = [];
@@ -199,6 +223,6 @@ export function opisUbioru(ub: Ubior): string {
   if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
   if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
   if (ub.getry.tasma) t.push("taśma na getrach");
-  if (ub.wierzch) t.push(ub.wierzch.rodzaj === "kurtka" ? "kurtka" : ub.wierzch.rodzaj === "bezrekawnik" ? "bezrękawnik" : "znacznik");
+  if (ub.wierzch) t.push(NAZWA_WIERZCHU[ub.wierzch.rodzaj]);
   return t.join(", ");
 }
