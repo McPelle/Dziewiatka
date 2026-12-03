@@ -13,7 +13,7 @@
 import { HERBY } from "../data/herby";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { BARWY_KLUBOW, BARWY_WLASNE, barwyKlubu } from "../data/barwy";
-import { ALIASY_KLUBOW, KLUBY_SPOZA_SWIATA } from "../data/herbyZagraniczne";
+import { ALIASY_KLUBOW, HERBY_DODATKOWE, KLUBY_SPOZA_SWIATA } from "../data/herbyZagraniczne";
 import { MIEJSCOWOSCI } from "../data/nazwy";
 import { narodowoscKraju } from "../data/narodowosci";
 import type { Klub, StanGry } from "../engine/types";
@@ -33,7 +33,7 @@ export function zlozNazwe(n: string): string {
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
 const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez", "academy", "akademia", "juvenil", "youth", "talang", "a"]);
-const OGOLNE = new Set(["fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
+const OGOLNE = new Set(["cks", "mzks", "fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
   "lks", "gks", "mlks", "ulks", "glks", "lzs", "kks", "uks", "rks", "wks", "oks", "ts", "kp", "aks", "gwks", "mgks", "mzks", "gts", "kts", "sks", "wts"]);
 /** Klucz z nazwy bez znaczników rezerw (II, B, U-21, Castilla, Jong…). */
 export function bezRezerwKlucz(k: string): string { return k.split(" ").filter((t, i) => !REZ.has(t) || (i === 0 && t !== "jong")).join(" "); } // „B 1903”, „C…” na początku to nie rezerwy
@@ -47,7 +47,7 @@ const OPIS = /^(klub\b|beniaminek\b|wyjazd do pracy\b|zespół\b|drużyna\b|niż
 
 interface Indeks { dokl: Map<string, string>; rez: Map<string, string>; luz: Map<string, string> }
 /** Indeks danych statycznych (pliki herbów, barwy, kluby spoza świata) — budowany raz. */
-let _stat: { herb: Indeks; spoza: Map<string, [string, string, string, number]>; spozaLuz: Map<string, [string, string, string, number]>; aliasy: Map<string, string> } | null = null;
+let _stat: { herb: Indeks; klucz: Record<string, string>; spoza: Map<string, [string, string, string, number]>; spozaLuz: Map<string, [string, string, string, number]>; aliasy: Map<string, string> } | null = null;
 function dodaj(ix: Indeks, nazwa: string, cel: string) {
   const k = zlozNazwe(nazwa); if (!k) return;
   if (!ix.dokl.has(k)) ix.dokl.set(k, cel);
@@ -58,7 +58,9 @@ function dodaj(ix: Indeks, nazwa: string, cel: string) {
 function statyczne() {
   if (_stat) return _stat;
   const herb: Indeks = { dokl: new Map(), rez: new Map(), luz: new Map() };
+  const klucz: Record<string, string> = { ...HERBY_DODATKOWE, ...HERB_PO_NAZWIE }; // + kluby regionów ładowanych leniwie (klasy A/B)
   for (const [n, kl] of Object.entries(HERB_PO_NAZWIE)) if (HERBY[kl]) dodaj(herb, n, n);
+  for (const [n, kl] of Object.entries(HERBY_DODATKOWE)) if (HERBY[kl]) dodaj(herb, n, n);
   const spoza = new Map<string, [string, string, string, number]>(), spozaLuz = new Map<string, [string, string, string, number]>();
   const niejedn = new Set<string>();
   for (const w of KLUBY_SPOZA_SWIATA) {
@@ -69,7 +71,7 @@ function statyczne() {
   }
   for (const l of niejedn) spozaLuz.delete(l);
   const aliasy = new Map(Object.entries(ALIASY_KLUBOW).map(([a, b]) => [zlozNazwe(a), b]));
-  return (_stat = { herb, spoza, spozaLuz, aliasy });
+  return (_stat = { herb, klucz, spoza, spozaLuz, aliasy });
 }
 /** Indeks klubów świata gry (po nazwie) — przeliczany, gdy zmieni się liczba klubów. */
 const _swiat = new WeakMap<object, { n: number; ix: Indeks; poId: Map<string, Klub> }>();
@@ -194,7 +196,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   const proba = (nn: string): ZrodloHerbu | undefined => {
     const k = zlozNazwe(nn); if (!k) return undefined;
     if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
-    const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: HERB_PO_NAZWIE[h], nazwa: h };
+    const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
     const z = st.spoza.get(k) ?? st.spoza.get(bezRezerwKlucz(k));
     if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;
@@ -203,7 +205,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   const luzno = (nn: string): ZrodloHerbu | undefined => {
     const k = zlozNazwe(nn); if (!k) return undefined;
     if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, true); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
-    const h = szukaj(st.herb, k, true); if (h) return { typ: "plik", klucz: HERB_PO_NAZWIE[h], nazwa: h };
+    const h = szukaj(st.herb, k, true); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
     const z = st.spozaLuz.get(luznyKlucz(k));
     if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;

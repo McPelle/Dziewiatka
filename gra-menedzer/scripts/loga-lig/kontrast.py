@@ -4,7 +4,7 @@ plakietki, na którym logo nigdy nie zlewa się z interfejsem (WCAG ≥ 3:1 wzgl
 
   python3 -I scripts/loga-lig/kontrast.py            # zapis src/data/kontrastLogoLig.ts (atomowo; bez zmian = bez zapisu)
   python3 -I scripts/loga-lig/kontrast.py --raport   # dodatkowo tabela: plik, tło, min. kontrast, pokrycie
-  python3 -I scripts/loga-lig/kontrast.py --arkusz K # arkusz kontrolny K/kontrast_logo.png (logo na dobranych plakietkach)
+  python3 -I scripts/loga-lig/kontrast.py --arkusz K # arkusz kontrolny K/kontrast_logo.png (logo bez tła na granacie UI: bez / z poświatą)
   python3 -I scripts/loga-lig/kontrast.py --sprawdz  # kod wyjścia 1, gdy jakieś logo nie ma wpisu albo kontrast < 3:1
 
 Uruchamiany automatycznie na końcu scripts/herby-logotypy/logotypy.py (nowe emblematy od razu dostają wpis).
@@ -33,6 +33,7 @@ KANDYDACI = [  # (kolor, jasny?) — kolejność = pierwszeństwo przy remisie
     ("#262c36", False),  # grafit
 ]
 PROG = 3.0
+TLO_UI = "#0f1a2e"  # ciemne tło interfejsu (nagłówek, karty, listy)
 UDZIAL = 0.06
 
 
@@ -103,8 +104,16 @@ def dobierz(kk):
     _, mn, pok, _, h, jasne = wyniki[0]
     # wśród jasnych/ciemnych zostaje miękka barwa (kość słoniowa / granat), jeśli też spełnia próg
     wpis = {"tlo": h, "obrys": "rgba(15,26,46,0.55)" if jasne else "rgba(255,255,255,0.45)", "k": round(mn, 2), "jasne": jasne, "pokrycie": round(pok, 3)}
-    if mn < PROG:
-        wpis["halo"] = "#0f1a2e" if jasne else "#ffffff"
+    # POŚWIATA (decyzja gracza: emblematy w UI zawsze BEZ TŁA) — liczona względem ciemnego tła interfejsu, nie plakietki:
+    # sylwetka i całość muszą mieć ≥ 3:1 z granatem UI; inaczej jasna poświata wokół sylwetki, tym mocniejsza, im ciemniejsze logo
+    ui = hex2rgb(TLO_UI)
+    pk = sum(u for c, u in kr if kontrast(c, ui) >= PROG) if kr else 1
+    pa = sum(u for c, u in kol if kontrast(c, ui) >= PROG)
+    wpis["ui"] = round(min(pk, pa), 3)
+    if pk < 0.9 or pa < 0.75:
+        p = min(pk, pa)
+        wpis["halo"] = "rgba(255,255,255,0.9)" if p < 0.5 else "rgba(255,255,255,0.75)"
+        wpis["hs"] = 3 if p < 0.3 else 2 if p < 0.6 else 1
     return wpis
 
 
@@ -128,12 +137,13 @@ def main():
     naz, wz, kl = mapy()
     w = ["// WYGENEROWANE przez scripts/loga-lig/kontrast.py — NIE EDYTOWAĆ RĘCZNIE (python3 -I scripts/loga-lig/kontrast.py).",
          "// Tło i obrys plakietki emblematu ligi: kontrast WCAG ≥ 3:1 względem dominujących kolorów logo (k = osiągnięty minimum).",
-         "// halo: logo dwubiegunowe (biel + czerń) — poświata w barwie przeciwnej do tła. Klucz = plik assets/ligi/<klucz>.png.",
-         "export interface KontrastLogo { tlo: string; obrys: string; k: number; jasne: boolean; halo?: string }", "",
+         "// tlo/obrys: plakietka (naszywki na strojach). halo/hs: poświata logo BEZ TŁA na ciemnym UI (gdy sylwetka < 3:1 z granatem; hs = siła 1–3).",
+         "// Klucz = plik assets/ligi/<klucz>.png.",
+         "export interface KontrastLogo { tlo: string; obrys: string; k: number; jasne: boolean; halo?: string; hs?: number }", "",
          "export const KONTRAST_LOGO_LIG: Record<string, KontrastLogo> = {"]
     for p in pliki:
         e = wyn[p]
-        w.append(f"  {js(p)}: {{ tlo: {js(e['tlo'])}, obrys: {js(e['obrys'])}, k: {e['k']}, jasne: {'true' if e['jasne'] else 'false'}" + (f", halo: {js(e['halo'])}" if e.get("halo") else "") + " },")
+        w.append(f"  {js(p)}: {{ tlo: {js(e['tlo'])}, obrys: {js(e['obrys'])}, k: {e['k']}, jasne: {'true' if e['jasne'] else 'false'}" + (f", halo: {js(e['halo'])}, hs: {e['hs']}" if e.get("halo") else "") + " },")
     w += ["};", "", "/** Dokładna nazwa ligi (LOGA_LIG_GEN) → plik emblematu. */", "export const PLIK_LOGO_NAZWY: Record<string, string> = {"]
     w += [f"  {js(k)}: {js(v)}," for k, v in naz.items()] + ["};", "", "/** Źródło wzoru (RegExp.source z LOGA_LIG_WZORY) → plik emblematu. */", "export const PLIK_LOGO_WZORU: Record<string, string> = {"]
     w += [f"  {js(k)}: {js(v)}," for k, v in wz.items()] + ["};", "", "/** Klucz zasobu LogoLigi (ekstraklasa, l1, zpnSla…) → plik emblematu. */", "export const PLIK_LOGO_KLUCZA: Record<string, string> = {"]
@@ -145,25 +155,33 @@ def main():
     else:
         print(f"{os.path.relpath(CEL, GRA)} bez zmian ({len(pliki)} emblematów)")
     braki = [p for p in set(naz.values()) | set(wz.values()) | set(kl.values()) if p not in wyn]
-    slabe = [p for p in pliki if wyn[p]["k"] < PROG]
+    slabe = [p for p in pliki if wyn[p].get("halo")]
     if "--raport" in sys.argv:
         for p in pliki:
             e = wyn[p]
-            print(f"  {p:34} {'jasne' if e['jasne'] else 'ciemne'} {e['tlo']}  min {e['k']:5.2f}  pokrycie {e['pokrycie']:.2f}" + ("  HALO" if e.get("halo") else ""))
-    print(f"logo z min. kontrastem < {PROG}:1 (dostają halo): {len(slabe)}" + (f" — {', '.join(slabe)}" if slabe else ""))
+            print(f"  {p:34} {'jasne' if e['jasne'] else 'ciemne'} {e['tlo']}  min {e['k']:5.2f}  pokrycie {e['pokrycie']:.2f}" + (f"  UI {e['ui']:.2f}") + (f"  POŚWIATA×{e['hs']}" if e.get("halo") else ""))
+    print(f"logo z poświatą na ciemnym UI (sylwetka < {PROG}:1 z {TLO_UI}): {len(slabe)}" + (f" — {', '.join(slabe)}" if slabe else ""))
     if braki:
         print("BRAK PLIKÓW:", ", ".join(sorted(braki)))
-    if "--arkusz" in sys.argv:
+    if "--arkusz" in sys.argv:  # logo BEZ TŁA na granacie UI: lewo bez poświaty, prawo z poświatą z generatora (symulacja drop-shadow)
         kat = sys.argv[sys.argv.index("--arkusz") + 1]; os.makedirs(kat, exist_ok=True)
-        B = 96; kol_n = 8; rz = (len(pliki) + kol_n - 1) // kol_n
-        ark = Image.new("RGBA", (kol_n * (B + 24), rz * (B + 40)), (6, 10, 17, 255))
+        B = 56; kol_n = 6; K = 2 * B + 30; rz = (len(pliki) + kol_n - 1) // kol_n
+        ark = Image.new("RGBA", (kol_n * K, rz * (B + 30)), hex2rgb(TLO_UI) + (255,))
         d = ImageDraw.Draw(ark)
         for i, p in enumerate(pliki):
-            e = wyn[p]; x, y = (i % kol_n) * (B + 24) + 12, (i // kol_n) * (B + 40) + 8
-            d.rounded_rectangle([x, y, x + B, y + B], radius=14, fill=e["tlo"], outline=(15, 26, 46) if e["jasne"] else (180, 190, 205), width=2)
-            im = Image.open(os.path.join(KAT, p + ".png")).convert("RGBA"); im.thumbnail((B - 16, B - 16))
-            ark.alpha_composite(im, (x + (B - im.width) // 2, y + (B - im.height) // 2))
-            d.text((x, y + B + 4), f"{p[:16]}", fill=(230, 230, 230)); d.text((x, y + B + 16), f"{e['k']}:1", fill=(255, 120, 120) if e["k"] < PROG else (140, 220, 140))
+            e = wyn[p]; x, y = (i % kol_n) * K + 8, (i // kol_n) * (B + 30) + 6
+            im = Image.open(os.path.join(KAT, p + ".png")).convert("RGBA"); im.thumbnail((B, B))
+            ox, oy = (B - im.width) // 2, (B - im.height) // 2
+            ark.alpha_composite(im, (x + ox, y + oy))
+            if e.get("halo"):
+                r = e["hs"] + 1  # CSS: (hs+1) × drop-shadow 0,7 px przy DPR ≈ 2–3
+                m = Image.new("L", (im.width + 4 * r, im.height + 4 * r), 0); m.paste(im.getchannel("A"), (2 * r, 2 * r))
+                m = m.filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(0.8)).point(lambda v: int(v * 0.9))
+                h = Image.new("RGBA", m.size, (255, 255, 255, 0)); h.putalpha(m)
+                ark.alpha_composite(h, (x + B + 12 + ox - 2 * r, y + oy - 2 * r))
+            ark.alpha_composite(im, (x + B + 12 + ox, y + oy))
+            d.text((x, y + B + 4), p[:22], fill=(230, 230, 230))
+            d.text((x, y + B + 15), f"UI {e['ui']:.2f}" + (f" poświata×{e['hs']}" if e.get("halo") else " bez poświaty"), fill=(255, 200, 120) if e.get("halo") else (140, 220, 140))
         ark.save(os.path.join(kat, "kontrast_logo.png"))
     if "--sprawdz" in sys.argv and braki:
         sys.exit(1)

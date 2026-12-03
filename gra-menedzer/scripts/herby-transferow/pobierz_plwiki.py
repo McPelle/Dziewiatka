@@ -71,7 +71,7 @@ def pobierz(tytul: str) -> str:
             if odmowy >= 5:
                 raise SystemExit("błędy sieci — przerwano")
     if b.lstrip().startswith("<!DOCTYPE") or b.lstrip().startswith("<html"):
-        b = ""  # strona błędu zamiast wikitekstu
+        return ""  # strona błędu zamiast wikitekstu — nie zapisujemy w pamięci podręcznej
     os.makedirs(CACHE, exist_ok=True)
     with gzip.open(plik, "wb") as f:
         f.write(b.encode())

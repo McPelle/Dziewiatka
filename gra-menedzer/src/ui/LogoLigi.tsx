@@ -77,10 +77,14 @@ export function nazwaLogoSzczebla(grupy: string[], zapas: string): string {
 }
 /** Plakietka logo: tło i obrys z generatora kontrastu (scripts/loga-lig/kontrast.py → src/data/kontrastLogoLig.ts), żeby emblemat
  *  NIGDY nie zlewał się z tłem interfejsu. `plakietka`: true = zaokrąglony kafelek, "kolo" = okrągła odznaka (np. róg herbu). */
+const BEZ_TLA = true;
 export type RodzajPlakietki = boolean | "kolo";
 function Plakietka({ plik, src, rodzaj, szer, wys, rozmiar, cien, children }: { plik?: string; src: unknown; rodzaj: RodzajPlakietki; szer: number; wys: number; rozmiar: number; cien?: boolean; children: (halo?: string) => ReactNode }) {
   const k = useKontrastLogo(plik, src, !!rodzaj);
   if (!rodzaj) return <>{children()}</>;
+  // Decyzja gracza: emblematy lig i ZPN zawsze BEZ TŁA (jak oryginały wycięte z tła). Kontrast z tłem interfejsu daje tylko
+  // cienka poświata wokół sylwetki (halo z generatora kontrastu; logo ciemne → jasna poświata). Kafelek poniżej nieużywany.
+  if (BEZ_TLA) return <>{children(k.halo ?? (k.jasne ? "rgba(255,255,255,0.8)" : undefined))}</>;
   const pad = Math.max(2, Math.round(rozmiar * 0.16));
   const kolo = rodzaj === "kolo";
   const bok = kolo ? Math.max(szer, wys) * 1.18 + pad * 2 : 0; // koło mieści prostokąt logo (przekątna ≈ 1,2 × dłuższy bok dla logo ~kwadratowych)
