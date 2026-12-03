@@ -214,7 +214,7 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
   const intens: Intensywnosc = (d.akt?.rodzaj === "trening" && d.akt.intens) || s.treningIntensywnosc || "normalny";
   const { md, mdPo } = slot ?? odlegloscOdMeczu(tydzien, d.idx);
   const f = o.przygotowania
-    ? { opis: o.oboz ? `obóz przygotowawczy (${o.oboz}) — dwa treningi dziennie` : sz === "amator" ? "okres przygotowawczy — kondycja, siła i gierki" : `okres przygotowawczy — ${(d.data.getDate() + d.idx) % 2 ? "wytrzymałość i duże gry" : "siła, szybkość i małe gry"}`, tagi: (d.idx % 2 ? ["wytrz", "takt"] : ["sila", "szybk"]) as Tag[] }
+    ? { opis: o.oboz ? `obóz przygotowawczy (${o.oboz}) — dwa treningi dziennie` : sz === "amator" ? "okres przygotowawczy — kondycja, siła i gierki" : `okres przygotowawczy — ${d.data.getDate() % 2 ? "wytrzymałość i duże gry" : "siła, szybkość i małe gry"}`, tagi: (d.data.getDate() % 2 ? ["wytrz", "takt"] : ["sila", "szybk"]) as Tag[] }
     : faza(md, mdPo, sz, nrSesji, ileSesjiTyg);
   const godz = godzinaGlowna(k.poziom, d.data, r);
   const wieczor = godz >= 17;
@@ -262,7 +262,7 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
   if (miejsceGl.przen) baza.przeniesienie = miejsceGl.przen;
   const M = miejsca(k, sz);
   const ktx = (gdzie: Gdzie, m: Miejsce, rr: Los): KtxCw => ({
-    r: rr, n, br, miejsce: m, gdzie, pogoda: pog, formacja: s.taktyka?.formacja ?? "4-4-2", rywal: rywal(s), szczebel: sz,
+    r: rr, n, br, miejsce: m, gdzie, pogoda: pog, formacja: s.taktyka?.formacja ?? "4-4-2", rywal: o.przygotowania ? undefined : rywal(s), szczebel: sz,
     trenerBr: poziomSztabu(s, "bramkarzy") > 0, kondycyjny: poziomSztabu(s, "kondycja") > 0, analityk: poziomSztabu(s, "analityk") > 0, md, wykonawcy: pozycjeWykonawcow(obecni),
   });
   const sesje: Sesja[] = [];

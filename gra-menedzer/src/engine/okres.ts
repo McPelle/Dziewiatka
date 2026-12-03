@@ -209,8 +209,8 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
       const frac = 0.1 + (ob?.rozwoj ?? 0) * 0.1;
       for (const z of kadra) { if (z.kontuzja === 0) rozwojTreningowy(s, z, frac, kontekstTreningu(s, z), (m) => wpisy.push(m)); }
       for (const z of kadra) { z.kondycja = Math.min(100, z.kondycja + 1.5 + (ob?.kondycja ?? 0)); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (ob?.zgranie ?? 0) * 0.3); z.morale = Math.min(100, z.morale + (ob?.morale ?? 0) * 0.2); }
-      wpisy.push(ob ? `${ob.nazwa}: dzień ${o.dzien - o.oboz!.od + 1}/${o.oboz!.dni} — ${ob.opis}` : "Trening przygotowawczy: wytrzymałość, siła, gierki.");
-      if (generatorTreninguAktywny()) { try { wpisy.push(...opisDniaPrzygotowan(s, dataOkresu(s), ob?.nazwa)); } catch { /* opis zajęć (generator treningów) — tylko tekst */ } }
+      let opis: string[] = []; if (generatorTreninguAktywny()) { try { opis = opisDniaPrzygotowan(s, dataOkresu(s), ob?.nazwa); } catch { /* opis zajęć (generator treningów) — tylko tekst */ } }
+      wpisy.push(ob ? `${ob.nazwa}: dzień ${o.dzien - o.oboz!.od + 1}/${o.oboz!.dni} — ${ob.opis}` : opis.length ? "Trening przygotowawczy:" : "Trening przygotowawczy: wytrzymałość, siła, gierki.", ...opis);
     }
     if ((o.dzien + 1) % 7 === 0) wpisy.push(`📊 Kondycja drużyny: ${Math.round(kadra.reduce((a, z) => a + z.kondycja, 0) / Math.max(1, kadra.length))}% · zgranie ${Math.round(kadra.reduce((a, z) => a + (z.zgranie ?? 70), 0) / Math.max(1, kadra.length))}%`);
     wynik ??= { tytul: sp ? `Sparing: ${sp.rywal}` : ob ? `Obóz — ${ob.nazwa}` : `Przygotowania (dzień ${o.dzien - o.dniUrlopu + 1}/${o.dniPrzygotowan})`, ikona: sp ? "🤝" : ob ? "⛺" : "🏃", wpisy };

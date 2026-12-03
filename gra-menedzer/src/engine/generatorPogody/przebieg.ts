@@ -138,7 +138,7 @@ function krok(lok: Lokalizacja, z: number, nr: number, st: Stan): DzienPogody {
   g = Math.max(0, Math.min(1, g));
   // przemarznięcie gruntu (indeks °C·dni): śnieg izoluje, odwilż i deszcz rozmrażają
   let mr = st.mrozGleby;
-  if (tSr < 0) mr = mr * 0.93 + tSr * (st.pokrywa > 8 ? 0.3 : 1);
+  if (tSr < 0) mr = mr * 0.95 + tSr * (st.pokrywa > 8 ? 0.2 : 0.6); // darń i śnieg izolują — grunt marznie wolniej niż powietrze
   else mr = Math.min(0, mr + tSr * 0.8 + opad * 0.15);
   st.pokrywa = pok; st.gleba = g; st.mrozGleby = mr;
   st.opady.push(opad); if (st.opady.length > 3) st.opady.shift();

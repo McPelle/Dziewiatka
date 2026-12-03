@@ -51,7 +51,7 @@ export function golNieuznany(k: KontekstSedziego, strzelec: Formy): { powod: Pow
 /** Gol uznany po sprawdzeniu / mimo protestów (null = bez komentarza). */
 export function golUznanySporny(k: KontekstSedziego, strzelec: Formy): string | null {
   const L = k.L;
-  if (k.var) return L.wez([
+  if (k.var) return L.szansa(0.5) ? `📺 ${L.wez(["Krótka weryfikacja VAR", "Sygnał z wozu VAR", "Sędzia przykłada palec do słuchawki", "Analiza VAR przed wznowieniem"])} — ${L.wez([`sprawdzany spalony ${strzelec.D}`, "sprawdzana możliwa ręka przy przyjęciu", "sprawdzany kontakt z obrońcą przed strzałem", "sprawdzane, czy piłka nie wyszła wcześniej za linię"])}… ${L.wez(["bramka uznana", "wszystko w porządku, gol uznany", "decyzja boiskowa utrzymana — gol", "środek boiska, gol się liczy"])}.` : L.wez([
     "📺 Krótka weryfikacja VAR — bramka uznana.",
     `📺 VAR sprawdza możliwy spalony przy podaniu do ${strzelec.D} — linie pokazują, że był w porządku. Gol uznany.`,
     "📺 Sprawdzają rękę w polu karnym — nic z tego, gol uznany.",

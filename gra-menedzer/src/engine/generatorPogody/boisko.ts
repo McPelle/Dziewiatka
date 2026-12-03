@@ -84,7 +84,8 @@ export function stanBoiska(pr: ProfilBoiska, d: DzienPogody, poziom: number, ods
 
   if (naw === "sztuczna") {
     if (snieg >= 3) return s("zasniezona", Math.max(0, 1 - snieg / 9), { opis: `${Math.round(snieg)} cm śniegu na sztucznej trawie — bez odśnieżarki nie da się wyznaczyć linii`, gole: 0.85, kontuzje: 1.15, zmeczenie: 4 });
-    if (d.tMin < -1 && d.tMax < 2 && (d.opad > 0.5 || d.gleba > 0.65)) return s("oblodzona", 0.3, { opis: "woda zamarzła między włóknami — sztuczna trawa jak lodowisko", kontuzje: 1.4, gole: 0.88 });
+    const sniezy = d.rodzaj === "snieg" || d.rodzaj === "sniezyca";
+    if (d.tMin < -1 && d.tMax < 2 && ((d.opad > 0.5 && !sniezy) || (d.gleba > 0.65 && d.swiezySnieg < 1))) return s("oblodzona", 0.3, { opis: "woda zamarzła między włóknami — sztuczna trawa jak lodowisko", kontuzje: 1.4, gole: 0.88 });
     if (d.tMax >= 28) return s("nagrzana", 0.95, { opis: `sztuczna trawa nagrzana w słońcu do ok. ${Math.round(d.tMax * 1.9)}°C — parzy przez korki`, kontuzje: 1.1, zmeczenie: 4 });
     if (d.opad >= 2) return s("mokra", 0.98, { opis: "mokra sztuczna trawa — piłka ślizga się i przyspiesza", mokro: true, gole: 1.03 });
     return s("dobra", 1, { opis: "równa sztuczna nawierzchnia", kontuzje: 1.02 });
@@ -92,7 +93,7 @@ export function stanBoiska(pr: ProfilBoiska, d: DzienPogody, poziom: number, ods
 
   // —— naturalna trawa bez podgrzewania ——
   if (snieg >= 3) return s("zasniezona", 1 - snieg / 9, { opis: `${Math.round(snieg)} cm śniegu na murawie${pr.sprzet === "brak" ? " — klub nie ma czym odśnieżyć" : ""}`, gole: 0.82, kontuzje: 1.2, zmeczenie: 5, atut: 1.04 });
-  if (mr < -3 && d.tMin < 0 && (d.rodzaj === "marznacy" || (d.opad > 1 && d.tMax < 1.5))) return s("oblodzona", 0.2, { opis: "marznący deszcz — murawa pokryta szklanką lodu", kontuzje: 1.5, gole: 0.85 });
+  if (mr < -3 && d.tMin < 0 && (d.rodzaj === "marznacy" || (d.opad > 1 && d.tMax < 1.5 && (d.rodzaj === "deszcz" || d.rodzaj === "deszczSnieg" || d.rodzaj === "mzawka")))) return s("oblodzona", 0.2, { opis: d.rodzaj === "marznacy" ? "marznący deszcz — murawa pokryta szklanką lodu" : "deszcz na zmarznięty grunt — murawa pokryta skorupą lodu", kontuzje: 1.5, gole: 0.85 });
   if (mr < -8 && d.tMax < 3) {
     const g = 0.62 - (-mr - 8) / 28;
     return s("zmrozona", g, { opis: mr < -16 ? "grunt przemarznięty na kamień — koleiny i grudy jak beton" : "zmrożona murawa — twarda, nierówna, piłka skacze", kontuzje: 1.35, gole: 0.9, atut: 1.03 });

@@ -74,7 +74,7 @@ export function klasyfikuj(lok: Lokalizacja, d: DzienPogody, godz: number, ziarn
   if (temp <= -10) return { kod: "mroz", nazwa: "Siarczysty mróz", pada, temp, mglaMecz };
   if (temp <= -4 || d.tMax <= -3) return { kod: "mroz", nazwa: "Mróz", pada, temp, mglaMecz };
   if (d.halny && d.porywy >= 55) return { kod: "wiatr", nazwa: "Halny", pada, temp, mglaMecz };
-  if (d.porywy >= 52) return { kod: "wiatr", nazwa: morze ? "Silny wiatr od morza" : "Silny wiatr", pada, temp, mglaMecz };
+  if (d.porywy >= 45) return { kod: "wiatr", nazwa: morze ? "Silny wiatr od morza" : "Silny wiatr", pada, temp, mglaMecz };
   if (d.opad >= 1) return { kod: "pochmurno", nazwa: "Po opadach, pochmurno", pada, temp, mglaMecz };
   if (d.opad > 0) return { kod: "pochmurno", nazwa: "Mżawka", pada, temp, mglaMecz };
   if (d.zachm < 0.35) return { kod: "slonce", nazwa: temp <= 3 ? "Pogodnie i mroźno" : temp >= 24 ? "Ciepło i słonecznie" : "Słonecznie", pada, temp, mglaMecz };
@@ -88,6 +88,8 @@ export function organRozgrywek(poziom: number, zpnSkrot?: string): string {
   if (poziom <= 3) return "Wydział Rozgrywek PZPN";
   return `Wydział Gier ${zpnSkrot ?? "ZPN"}`;
 }
+/** Końcówka czasownika w czasie przeszłym zgodna z rodzajem organu („Komisja wyznaczyła", „Wydział wyznaczył"). */
+const zr = (organ: string, m: string, z: string) => (/^Komisja/.test(organ) ? z : m);
 
 export interface ParametryMeczu {
   ziarno: number; lok: Lokalizacja; nr: number; godz: string;
@@ -180,7 +182,7 @@ export function terminZastepczy(p: ParametryMeczu, nrMeczu: number): Pick<Decyzj
   const d0 = dataNr(nrMeczu), m = d0.getMonth(), dz = d0.getDate();
   const organ = organRozgrywek(p.poziom, p.zpnSkrot);
   const pozno = (m === 10 && dz >= 12) || m === 11;
-  if (pozno && p.poziom >= 4) return { naWiosne: true, termin: "wiosna", tekstTerminu: `${organ} przeniósł zaległy mecz na wiosnę — termin zostanie wyznaczony przed startem rundy rewanżowej.` };
+  if (pozno && p.poziom >= 4) return { naWiosne: true, termin: "wiosna", tekstTerminu: `${organ} ${zr(organ, "przeniósł", "przeniosła")} zaległy mecz na wiosnę — termin zostanie wyznaczony przed startem rundy rewanżowej.` };
   const profil = profilBoiska(p.klubId, p.poziom, p.murawa);
   const kand: number[] = [];
   for (let k = 3; k <= 12; k++) { const dd = dataNr(nrMeczu + k); if (dd.getDay() === 3 || (dd.getDay() === 4 && p.poziom >= 4)) kand.push(nrMeczu + k); }
@@ -190,7 +192,7 @@ export function terminZastepczy(p: ParametryMeczu, nrMeczu: number): Pick<Decyzj
     const b = stanBoiska(profil, d, p.poziom);
     if (b.grywalnosc >= 0.5) {
       const t = fmtNr(nr);
-      return { termin: t, terminNr: nr, tekstTerminu: `${organ} wyznaczył termin zastępczy: ${t}${p.poziom <= 3 ? ", 18:00" : ", 16:00"}.` };
+      return { termin: t, terminNr: nr, tekstTerminu: `${organ} ${zr(organ, "wyznaczył", "wyznaczyła")} termin zastępczy: ${t}${p.poziom <= 3 ? ", 18:00" : ", 16:00"}.` };
     }
   }
   return { naWiosne: p.poziom >= 3 && (m >= 9 || m <= 1), termin: "do ustalenia", tekstTerminu: `${organ}: termin zastępczy zostanie wyznaczony, gdy pozwolą warunki — boisko wciąż nie nadaje się do gry.` };

@@ -229,7 +229,8 @@ function wybierzFrag(c: Ctx, pula: Frag[], poprzedni?: string): { f: Frag; t: st
   const wolne = pam ? pula.filter((f) => !pam.includes(f.id)) : pula;
   let f = c.L.wez(wolne.length ? wolne : pula), t = f.t(c);
   const pp = poprzedni ? podmiot(poprzedni, c.A) : undefined;
-  for (let i = 0; i < 4 && pp && (t.startsWith(pp) || (poprzedni && t.split(pp).length > 1 && poprzedni.split(pp).length > 2)); i++) { f = c.L.wez(pula); t = f.t(c); }
+  const zly = (x: string) => { const p = podmiot(x, c.A); return !!poprzedni && ((!!pp && x.startsWith(pp)) || (!!p && poprzedni.includes(p))); };
+  for (let i = 0; i < 6 && zly(t); i++) { f = c.L.wez(pula); t = f.t(c); }
   if (pam) { pam.push(f.id); if (pam.length > 24) pam.shift(); }
   return { f, t };
 }
@@ -265,7 +266,7 @@ export function budujAkcje(w: WejscieAkcji): OpisAkcji {
   if (!(budowa === "prostopadla" && w.finisz === "samnasam" && L.szansa(0.3)) && !(budowa === "klepka")) cz.push(wybierzFrag(c, OSTATNIE[w.finisz], cz[cz.length - 1]).t);
   // złożenie zdania: różne łączniki (bez powtórzenia tego samego łącznika)
   let tekst = cz[0]; const uzyte: string[] = [];
-  for (let i = 1; i < cz.length; i++) { const l = L.wez([", ", " — ", ", a potem ", "; ", ", a "].filter((x) => !uzyte.includes(x) && !(cz[i].includes(", a ") && x.startsWith(", a")))); uzyte.push(l); tekst += l + cz[i]; }
+  for (let i = 1; i < cz.length; i++) { const l = L.wez([", ", " — ", ", a potem ", "; ", ", a "].filter((x) => !uzyte.includes(x) && !(x.startsWith(", a") && (cz[i].includes(", a ") || uzyte.some((u) => u.startsWith(", a")))))); uzyte.push(l); tekst += l + cz[i]; }
   tekst = tekst.replace(/\s+/g, " ").replace(/!,/g, "!").trim();
   tekst = tekst[0].toUpperCase() + tekst.slice(1) + (/[.!?]$/.test(tekst) ? "" : ".");
   // nie powtarzaj tego samego nazwiska trzy razy pod rząd („X – X – X”) — gdy brak aktorów, podmiany ról już tego pilnują
