@@ -127,6 +127,11 @@ def zrob(klucz, p):
 # Źródło: plik ("url"), plik z archiwum ZIP ("url" + "zip": nazwa pliku w archiwum) albo pobrany wcześniej zwykłym żądaniem
 # (strony za wyzwaniem anty-botowym: "lokalny" w dane/cache_reczne — tylko pliki pobrane bez obchodzenia blokad).
 # "dokladnie": nazwy lig w grze; "wzor": wyrażenie regularne na nazwę ligi (jeden emblemat na cały szczebel).
+def slug_(s):
+    from wspolne import slug
+    return slug(s)
+
+
 _MZ = "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-"
 _MZK = "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-"
 _MZ_GR = {"Ciechanów-Ostrołęka": "Ciechanow Ostroleka", "Płock": "Plock", "Radom": "Radom", "Radom I": "Radom I", "Radom II": "Radom II",
@@ -171,11 +176,6 @@ EMBLEMATY = [
        "url": _SL + k + ".png", "strona": "https://slzpn.pl/"} for k in sorted(set(_SL_POD.values()))],
 ]
 ZRODLO_LIGI = "patrz pole „strona” przy każdym emblemacie"
-
-
-def slug_(s):
-    from wspolne import slug
-    return slug(s)
 
 
 def popraw_naroznik(im: Image.Image) -> Image.Image:
