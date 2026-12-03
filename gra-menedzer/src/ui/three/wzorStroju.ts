@@ -68,13 +68,18 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
 }
 
 /** Logo sponsora jako nadruk jednokolorowy, wpasowany w prostokąt (środek cx, cy; szerokość/wysokość w metrach). */
-async function nadruk(P: Panel, nazwa: string | undefined, tlo: string, cx: number, cy: number, w: number, h: number, uklad: "poziomy" | "napis" = "poziomy") {
+async function nadruk(P: Panel, nazwa: string | undefined, tlo: string, cx: number, cy: number, w: number, h: number, uklad: "poziomy" | "napis" = "poziomy", obwodka = false) {
   if (!nazwa) return;
-  const kol = kolorNadruku(tlo, nazwa);
+  const kol = obwodka ? (jasnosc(tlo) > 0.58 ? "#151515" : "#ffffff") : kolorNadruku(tlo, nazwa);
   const im = await obraz(uriLogo(nazwa, { uklad, mono: kol })); if (!im) return;
   const W = m2p(P, w), H = m2p(P, h), a = im.naturalWidth / Math.max(1, im.naturalHeight);
   let dw = W, dh = W / a; if (dh > H) { dh = H; dw = H * a; }
-  P.g.drawImage(im, px(P, cx) - dw / 2, py(P, cy) - dh / 2, dw, dh);
+  const x = px(P, cx) - dw / 2, y = py(P, cy) - dh / 2;
+  if (obwodka) { // strój wzorzysty (pasy, obręcze…): nadruk z konturem w kontrze — czytelny na obu barwach
+    const ob = await obraz(uriLogo(nazwa, { uklad, mono: jasnosc(kol) > 0.5 ? "#141414" : "#ffffff" }));
+    if (ob) { const r = Math.max(1, dh * 0.045); for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2; P.g.drawImage(ob, x + Math.cos(t) * r, y + Math.sin(t) * r, dw, dh); } }
+  }
+  P.g.drawImage(im, x, y, dw, dh);
 }
 
 function napis(P: Panel, t: string, cx: number, cy: number, wys: number, maxW: number, kol: string, obw: string | null, grubObw = 0.12) {
@@ -105,7 +110,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
     const im = await obraz(uriLogo(sp.producent, { uklad: "znak", mono: kol }));
     if (im) { const s = m2p(przod, 0.045); g.drawImage(im, px(przod, -0.088) - s / 2, py(przod, 1.465) - s / 2, s, s); }
   }
-  await nadruk(przod, sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105);
+  await nadruk(przod, sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105, "poziomy", wzorzysty);
   if (p.naszywka) {
     const im = await obraz(p.naszywka.uri);
     const H = m2p(przod, 0.072), W = H * p.naszywka.prop, x = px(przod, -0.275), y = py(przod, 1.47), r = m2p(przod, 0.072 * p.naszywka.promien / 8);
@@ -118,11 +123,11 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const kolRekawa = p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza;
   await nadruk(przod, sp.rekaw, kolRekawa, 0.275, 1.475, 0.09, 0.05, "napis");
   // ——— tył: kark, sponsor nad nazwiskiem, nazwisko, numer, sponsor pod numerem ———
-  await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis");
+  await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
   if (p.nazwisko) napis(tyl, p.nazwisko.toUpperCase(), 0, 1.5, 0.05, 0.3, kolN, wzorzysty ? obwNapisu : null, 0.16);
-  await nadruk(tyl, sp.plecyGora, p.baza, 0, p.nazwisko ? 1.552 : 1.53, 0.17, 0.034, "napis");
+  await nadruk(tyl, sp.plecyGora, p.baza, 0, p.nazwisko ? 1.552 : 1.53, 0.17, 0.034, "napis", wzorzysty);
   if (p.numer) napis(tyl, p.numer, 0, 1.335, 0.2, 0.3, kolN, obwNapisu, 0.13);
-  await nadruk(tyl, sp.plecyDol, p.baza, 0, 1.175, 0.2, 0.05, "napis");
+  await nadruk(tyl, sp.plecyDol, p.baza, 0, 1.175, 0.2, 0.05, "napis", wzorzysty);
   // ——— spodenki: lampas i pas, numer na prawej nogawce, sponsor na lewej ———
   const sPrz: Panel = { g, R, ox: 0, oy: R, x0: S.x0, y1: S.y1, s: S.s, tyl: false };
   const sTyl: Panel = { g, R, ox: R, oy: R, x0: S.x0, y1: S.y1, s: S.s, tyl: true };

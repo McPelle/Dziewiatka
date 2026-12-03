@@ -204,10 +204,11 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   // kadr: lekko z boku (bryła), przód albo plecy
   const W = SZ, H = tylko ? Math.round(SZ * 0.8) : Math.round(SZ * 1.5);
   s.renderer.setSize(W, H, false); s.kamera.aspect = W / H;
-  const yC = tylko ? 1.31 : o.skora ? 1.0 : 1.1, wys = tylko ? 0.74 : o.skora ? 1.66 : 1.5;
-  const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * 1.04;
-  const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : 0.2);
-  s.kamera.position.set(Math.sin(kat) * odl, yC + 0.12, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix();
+  // postać (zdjęcie drużyny): kadr jak StrojSvg — górna krawędź barków przy 3% wysokości, szerokość ~ rękawy; komplet: od korków po kołnierz
+  const wys = tylko ? (p.bramkarz ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;
+  const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * (o.skora ? 1 : 1.04);
+  const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
+  s.kamera.position.set(Math.sin(kat) * odl, yC + dyK, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix();
   s.renderer.setClearColor(0x000000, 0); s.renderer.clear();
   s.renderer.render(s.scena, s.kamera);
   try { const c = s.renderer.domElement; const w = c.toDataURL("image/webp", 0.9); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); } catch { return null; }

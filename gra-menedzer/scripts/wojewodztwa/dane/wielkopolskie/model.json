@@ -4741,7 +4741,7 @@
   },
   "7376": {
    "id": "7376",
-   "nazwa": "KKS II Kalisz",
+   "nazwa": "KKS 1925 II Kalisz",
    "nazwaZrodlo": "KKS II Kalisz",
    "kolizja": false,
    "miasto": "Kalisz",
@@ -6072,6 +6072,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -6785,6 +6786,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -6910,6 +6912,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -6990,6 +6993,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -7970,6 +7974,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -8149,6 +8154,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -8402,6 +8408,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -8479,6 +8486,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -8502,6 +8510,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -9105,6 +9114,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10533,6 +10543,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10556,6 +10567,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10657,6 +10669,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10987,11 +11000,12 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": "3637",
+   "herbZ": "herb pierwszej drużyny (Iskra Krajenka)",
    "barwyHerbu": [
     "#f01010",
     "#f0f0f0"
-   ],
-   "herb": "3637"
+   ]
   },
   "3886": {
    "id": "3886",
@@ -11035,6 +11049,8 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": "7271",
+   "herbZ": "herb pierwszej drużyny (KP Piła)",
    "barwyHerbu": [
     "#101010",
     "#f01010"
@@ -11042,8 +11058,7 @@
    "barwy": [
     "#d7141a",
     "#000000"
-   ],
-   "herb": "7271"
+   ]
   },
   "9505": {
    "id": "9505",
@@ -11117,6 +11132,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -11193,6 +11209,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -11240,6 +11257,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -11610,6 +11628,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -11633,6 +11652,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -12029,6 +12049,8 @@
    "rok": 1924,
    "przydomek": null,
    "wiki": null,
+   "herb": "3603",
+   "herbZ": "herb pierwszej drużyny (Obra Zbąszyń)",
    "barwyHerbu": [
     "#b01010",
     "#907050"
@@ -12036,8 +12058,7 @@
    "barwy": [
     "#0057b8",
     "#d7141a"
-   ],
-   "herb": "3603"
+   ]
   },
   "3683": {
    "id": "3683",
@@ -12057,6 +12078,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -12260,6 +12282,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -12361,6 +12384,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -12384,6 +12408,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -12542,6 +12567,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -12626,8 +12652,8 @@
    "nazwaZrodlo": "Maratończyk Brzeźno",
    "kolizja": false,
    "miasto": "Brzeźno",
-   "lat": 52.6349,
-   "lon": 17.104,
+   "lat": 52.3784,
+   "lon": 17.3441,
    "stadion": "Boisko Brzeźno, Maratończyk Brzeźno",
    "adres": "Długa, Brzeźno",
    "pojemnosc": 250,
@@ -12715,6 +12741,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -13034,6 +13061,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -13288,6 +13316,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -13464,6 +13493,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -13903,6 +13933,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -13956,6 +13987,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -14127,6 +14159,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -14179,6 +14212,7 @@
    "rok": 1929,
    "przydomek": "Asterka",
    "wiki": "Astra Krotoszyn",
+   "herb": "1470",
    "stroje": [
     {
      "nazwa": "Domowy",
@@ -14198,6 +14232,7 @@
     }
    ],
    "strojeZ": "pl.wikipedia (infoboks): Astra Krotoszyn",
+   "herbZ": "herb pierwszej drużyny (Astra Krotoszyn)",
    "barwyHerbu": [
     "#f0f0f0",
     "#303050"
@@ -14205,8 +14240,7 @@
    "barwy": [
     "#0057b8",
     "#ffffff"
-   ],
-   "herb": "1470"
+   ]
   },
   "3760": {
    "id": "3760",
@@ -14601,6 +14635,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -14805,6 +14840,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -14853,6 +14889,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -15105,6 +15142,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -15186,6 +15224,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -15209,6 +15248,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -15358,9 +15398,8 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": "3806",
+   "herb": "9982",
    "nazwaZ": "nazwa jak 1. zespół (OKS 1926 Ostrów Wielkopolski) + II",
-   "herbZ": "herb pierwszej drużyny (OKS Ostrów Wielkopolski)",
    "barwyHerbu": [
     "#f0f0f0",
     "#305090"
@@ -15458,6 +15497,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -15481,6 +15521,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"

@@ -216,7 +216,9 @@ function komentujGol(P: Pisarz, idx: number, tekstSilnika: string | undefined, m
     if (P.L.szansa(0.85)) {
       const ch = P.t.ekipa.e.charakter as CharakterE;
       const pula = g.typ === "karny" ? F.EKSPERT_KARNY_GOL : g.typ === "samoboj" ? F.EKSPERT_SAMOBOJ : F.EKSPERT_GOL[ch];
-      let e = P.L.wez(`eg.${g.typ === "gol" ? ch : g.typ}`, pula);
+      // zgodność z kodem akcji: „pressing się opłacił” tylko po odbiorze pressingiem, nie po rzucie wolnym itd.
+      const zgodne = kod ? pula.filter((l) => F.EKSPERT_BUDOWA.every(([re, b]) => !re.test(l) || b.includes(kod.rodzaj))) : pula;
+      let e = P.L.wez(`eg.${g.typ === "gol" ? ch : g.typ}`, zgodne.length ? zgodne : pula);
       if (!P.L.uzyty("powiedzonko:e") && P.L.szansa(0.2)) { P.L.zapamietaj("powiedzonko:e"); e = `${P.t.ekipa.e.powiedzonko} ${e}`; }
       P.dodaj("e", wstaw(e, sl), "gol", minTxt);
     }

@@ -2012,6 +2012,7 @@ export const HERBY_GEN: Record<string, ImageSourcePropType> = {
   "9977": require("../../assets/herby/9977.png"),
   "9978": require("../../assets/herby/9978.png"),
   "9979": require("../../assets/herby/9979.png"),
+  "9982": require("../../assets/herby/9982.png"),
   "10019": require("../../assets/herby/10019.png"),
   "10021": require("../../assets/herby/10021.png"),
   "10025": require("../../assets/herby/10025.png"),

@@ -1,7 +1,10 @@
 // Grafika kompletu meczowego (SVG, projekt wektorowy jak w Inkscape): koszulka z rękawami, kołnierzem, mankietami
 // i wzorem (jednolity, pasy pionowe, obręcze, rękawy w drugim kolorze, szarfa, połówki, szachownica), spodenki z lampasem,
 // getry z wywinięciem i korkami. Bramkarz — długie rękawy, łokciówki i rękawice. Kolory zgodnie z danymi strojów (strojeDane.ts).
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
+import { Image, Platform, View } from "react-native";
+import { stroj3d, stroj3dZPamieci, webglDostepny, type OpcjeStroju3D } from "./leniwe/stroj3d";
+import type { SponsorzyStroju } from "./sponsorzyStroju";
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
 
 export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
@@ -34,8 +37,14 @@ const NASZYWKI: Record<number, NaszywkaLigi> = {
 export function naszywkaLigi(poziom: number): NaszywkaLigi | null { return NASZYWKI[poziom] ?? null; }
 
 /** Komplet (koszulka + spodenki + getry) albo sama koszulka (`tylkoKoszulka`). Szerokość w px; wysokość wynika z proporcji. */
-export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor, skora }: { kit: StrojRysunek; szer?: number; bramkarz?: boolean; tylkoKoszulka?: boolean; numer?: number | string; tyl?: boolean;
-  /** nazwisko na plecach (zawsze mieści się w całości) */ nazwisko?: string; /** kolor skóry: rysuje ręce i kolana (postać na zdjęciu drużyny) */ skora?: string; /** naszywka ligi na rękawie (naszywkaLigi(poziom)) */ naszywka?: NaszywkaLigi | null; /** napis sponsora na froncie */ sponsor?: string }) {
+export interface PropsStroju { kit: StrojRysunek; szer?: number; bramkarz?: boolean; tylkoKoszulka?: boolean; numer?: number | string; tyl?: boolean;
+  /** nazwisko na plecach (zawsze mieści się w całości) */ nazwisko?: string; /** kolor skóry: rysuje ręce i kolana (postać na zdjęciu drużyny) */ skora?: string; /** naszywka ligi na rękawie (naszywkaLigi(poziom)) */ naszywka?: NaszywkaLigi | null; /** napis sponsora na froncie */ sponsor?: string;
+  /** (3D) sponsorzy na miejscach stroju — sponsorzyStroju(s, klub); brak → tylko `sponsor` na piersi */ sponsorzy?: SponsorzyStroju;
+  /** (3D) herb klubu na piersi — obraz (uri) */ herb?: string | null;
+  /** wymuś grafikę wektorową (bez 3D) */ plaski?: boolean }
+
+/** Grafika wektorowa kompletu (zapas bez WebGL i do pierwszego wyrenderowania stroju 3D). */
+export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor, skora }: PropsStroju) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const wz = (kit.wzorSvg ?? kit.wzor) as WzorStroju;
   const b = kit.baza, d = kit.dodatek;
@@ -229,4 +238,39 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
       )}
     </Svg>
   );
+}
+
+/** Adres obrazka z require() / { uri } / { default } (web) — do tekstur 3D. */
+export function uriZasobu(src: unknown): string | undefined {
+  if (!src) return undefined;
+  if (typeof src === "string") return src;
+  if (typeof src === "number") { try { const r = (Image as unknown as { resolveAssetSource?: (n: number) => { uri?: string } | null }).resolveAssetSource?.(src); return r?.uri; } catch { return undefined; } }
+  const o = src as { uri?: string; default?: unknown };
+  return o.uri ?? (o.default != null ? uriZasobu(o.default) : undefined);
+}
+
+const stroje3d = Platform.OS === "web";
+/** Komplet meczowy: render 3D (stroj3d.ts — tkanina, fałdy, nadruki wtopione w materiał; pamięć podręczna obrazów),
+ *  a do czasu wyrenderowania i bez WebGL — grafika wektorowa (StrojSvgPlaski). Te same właściwości co dawniej. */
+export function StrojSvg(p: PropsStroju) {
+  const { kit, szer = 60, tylkoKoszulka } = p;
+  const uzyj = stroje3d && !p.plaski && webglDostepny();
+  const o: OpcjeStroju3D | null = uzyj ? {
+    baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzorSvg ?? kit.wzor, spodenki: kit.spodenki, getry: kit.getry, bramkarz: p.bramkarz, tylkoKoszulka, tyl: p.tyl,
+    numer: p.numer, nazwisko: p.nazwisko, herb: p.herb ?? null, skora: p.skora,
+    sponsorzy: p.sponsorzy ?? (p.sponsor ? { piers: p.sponsor } : undefined),
+    naszywka: p.naszywka ? (() => { const u = uriZasobu(p.naszywka!.logo); return u ? { uri: u, tlo: p.naszywka!.tlo, obwodka: p.naszywka!.obwodka, prop: p.naszywka!.prop, promien: p.naszywka!.promien } : null; })() : null,
+  } : null;
+  const klucz = o ? JSON.stringify(o) : "";
+  const [obraz, setObraz] = useState<string | null>(() => (o ? stroj3dZPamieci(o) : null));
+  useEffect(() => {
+    if (!o) { setObraz(null); return; }
+    const z = stroj3dZPamieci(o); setObraz(z); if (z) return;
+    let zyje = true;
+    stroj3d(o).then((u) => { if (zyje && u) setObraz(u); }).catch(() => undefined);
+    return () => { zyje = false; };
+  }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!obraz) return <StrojSvgPlaski {...p} />;
+  const h = (szer * (tylkoKoszulka ? 80 : 150)) / 100;
+  return <View style={{ width: szer, height: h }}><Image source={{ uri: obraz }} style={{ width: szer, height: h }} resizeMode="contain" /></View>;
 }

@@ -37,13 +37,14 @@ for (const poziom of POZ) {
     out(`  ${k.nazwa.padEnd(28)} ${(`${k.trenerImie ?? ""} ${k.trenerNazwisko ?? "—"}`).padEnd(24)} DNA ${String(dnaTreneraKlubu(s, id)).padStart(10)}  styl: ${ch.styl}/${ch.styl2}, ${ch.temperament}, ryzyko ${ch.ryzyko.toFixed(2)}, elast. ${ch.elastycznosc.toFixed(2)}, goni od ${ch.ofensywaOd}', broni od ${ch.obronaOd}' — ${ch.opis}`);
   }
   // mecze na żywo
-  const budowy: Record<string, number> = {}; let akcjeTxt = 0; const unik = new Set<string>(); let gole = 0, bladBr = 0, varLinie = 0, sporne = 0, trenerLinie = 0;
+  const budowy: Record<string, number> = {}; let akcjeTxt = 0; const unik = new Set<string>(); let gole = 0, bladBr = 0, varLinie = 0, sporne = 0, trenerLinie = 0, zKodem = 0, bezKodu = 0;
   const pary = liga.terminarz.flat().filter(([d, g]) => d !== PAUZA && g !== PAUZA && d !== s.mojKlub && g !== s.mojKlub);
   for (let n = 0; n < MECZE && n < pary.length; n++) {
     const [d, g] = pary[n];
     const m = rozpocznijMeczNaZywo(s, d, g);
     dograjDoKonca(s, m);
     gole += m.gole.length;
+    for (const g of m.gole) if (g.typ !== "samoboj") { if (g.akcja) zKodem++; else bezKodu++; } // kod akcji (ScenGol.akcja → Zdarzenie.akcja)
     for (const c of m.komentarz) {
       if (c.tekst.startsWith("🔁")) { akcjeTxt++; unik.add(c.tekst); }
       if (c.typ === "var" && c.tekst.includes("VAR")) varLinie++;
@@ -55,13 +56,15 @@ for (const poziom of POZ) {
     if (n < POKAZ) {
       out(`\n— relacja: ${s.kluby[d].nazwa} ${m.gd}:${m.gg} ${s.kluby[g].nazwa}`);
       for (const c of [...m.komentarz].reverse()) if (["gol", "akcja", "var", "karny", "stały", "taktyka"].includes(c.typ) && !/^(Spokojniejszy|Kamera)/.test(c.tekst)) out(`  ${c.min.padStart(6)} ${c.tekst}`);
+      for (const g of m.gole) if (g.akcja) out(`         kod gola ${g.min}': ${g.akcja} → ${etykietaAkcji(g.akcja)}`);
     }
   }
   // rozkład budowy (generator, bez silnika — 3000 losowań na szczeblu)
   const kad = s.kluby[liga.kluby[1]].zawodnicy.map((id) => s.zawodnicy[id]);
   for (let i = 0; i < 3000; i++) { const L = new Los(`rozklad|${poziom}|${i}`); const b = budujAkcje({ L, poziom, finisz: L.wez(["pole", "pole", "dalekie", "samnasam", "glowka"] as const), aktorzy: { strzelec: L.wez(kad), asystent: L.wez(kad) } }).budowa; budowy[b] = (budowy[b] ?? 0) + 1; }
   out(`\n— rodzaje budowy akcji (generator, 3000 prób): ${(Object.entries(budowy) as [Budowa, number][]).sort((a, b) => b[1] - a[1]).map(([b, n]) => `${NAZWA_BUDOWY[b]} ${(n / 30).toFixed(0)}%`).join(", ")}`);
-  out(`— na żywo (${MECZE} meczów): gole ${gole}, opisów akcji ${akcjeTxt} (unikalnych ${unik.size}, ${(100 * unik.size / Math.max(1, akcjeTxt)).toFixed(0)}%), goli po błędzie bramkarza ${bladBr} (${(100 * bladBr / Math.max(1, gole)).toFixed(1)}%), linii VAR ${varLinie}, spornych ${sporne}, reakcji trenerów ${trenerLinie}`);
+  out(`— na żywo (${MECZE} meczów): gole ${gole}, opisów akcji ${akcjeTxt} (unikalnych ${unik.size}, ${(100 * unik.size / Math.max(1, akcjeTxt)).toFixed(0)}%), goli po błędzie bramkarza ${bladBr} (${(100 * bladBr / Math.max(1, gole)).toFixed(1)}%), linii VAR ${varLinie}, spornych ${sporne}, reakcji trenerów ${trenerLinie}, gole z kodem akcji ${zKodem}/${zKodem + bezKodu}`);
+  if (bezKodu) { bledy++; out(`  ✗ ${bezKodu} goli na żywo bez kodu akcji`); }
   // mecze tła — opisy goli
   out("— mecze tła (zwykła symulacja), opisy goli składane leniwie z kodu:");
   let pok = 0;

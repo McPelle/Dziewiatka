@@ -84,7 +84,8 @@ const NAZW_WYJ: Record<string, [string, string]> = {
   Wróbel: ["Wróbla", "Wróblem"], Węgiel: ["Węgla", "Węglem"], Kozioł: ["Kozła", "Kozłem"], Kocioł: ["Kotła", "Kotłem"], Kowal: ["Kowala", "Kowalem"],
   Kwiecień: ["Kwietnia", "Kwietniem"], Pierścień: ["Pierścienia", "Pierścieniem"], Jeleń: ["Jelenia", "Jeleniem"], Kisiel: ["Kisiela", "Kisielem"],
   Szczygieł: ["Szczygła", "Szczygłem"], Wieprzek: ["Wieprzka", "Wieprzkiem"], Owies: ["Owsa", "Owsem"], Pies: ["Psa", "Psem"], Mech: ["Mchu", "Mchem"],
-  Orzeł: ["Orła", "Orłem"], Kocieł: ["Kotła", "Kotłem"],
+  Orzeł: ["Orła", "Orłem"], Kocieł: ["Kotła", "Kotłem"], Mróz: ["Mroza", "Mrozem"], Sokół: ["Sokoła", "Sokołem"], Kłós: ["Kłosa", "Kłosem"],
+  Bór: ["Bora", "Borem"], Dziób: ["Dzioba", "Dziobem"], Gród: ["Grodu", "Grodem"], Wół: ["Wołu", "Wołem"], Dół: ["Doła", "Dołem"],
 };
 const MIEKCZ: Record<string, string> = { s: "ś", z: "ź", c: "ć", n: "ń", dz: "dź" };
 /** Ruchome e w nazwiskach: -ień, -ieł/-eł, -iec/-ec. null — wzorzec nie pasuje. */
@@ -108,8 +109,7 @@ function odmienNazwisko(w: string, i: 0 | 1): string {
   // ruchome e: Stępień → Stępnia, Grzesień → Grześnia, Kozieł → Kozła, Orzeł → Orła, Kowalec → Kowalca, Kosiec → Kośca
   { const r = ruchomeE(w); if (r) return i === 0 ? r.d : r.n; }
   if (/(ew|ąb|ęb)$/.test(w)) return w; // Lew, Dąb… (pewne formy tylko ze słownika NAZW_WYJ)
-  if (/ó[zżrsbdgłnt]$/.test(w) && !/ów$/.test(w)) { const rdz = w.slice(0, -2) + "o" + w.slice(-1); return i === 0 ? rdz + "a" : rdz + (/[kg]$/.test(rdz) ? "iem" : "em"); } // Mróz → Mroza, Sokół → Sokoła
-  if (/ó.$/.test(w)) return w; // pozostałe wymiany ó→o — bez ryzyka
+  if (/ów$/.test(w)) return w; // Pawłów… — bez ryzyka (wymiany ó→o: Mróz → Mroza, Sokół → Sokoła — tylko ze słownika NAZW_WYJ; Król → Króla bez wymiany)
   // miękkie zakończenia: Kmieć → Kmiecia, Łabędź → Łabędzia, Jeleń → Jelenia, Gąś → Gąsia
   { const m = /(dź|ć|ń|ś|ź)$/.exec(w); if (m) { const rdz = w.slice(0, -m[1].length) + ({ "dź": "dzi", "ć": "ci", "ń": "ni", "ś": "si", "ź": "zi" } as Record<string, string>)[m[1]]; return i === 0 ? rdz + "a" : rdz + "em"; } }
   if (/ia$/.test(w)) return i === 0 ? w.slice(0, -1) : w.slice(0, -1) + "ą"; // Kandzia → Kandzi, Kandzią

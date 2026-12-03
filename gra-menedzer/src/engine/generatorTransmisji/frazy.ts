@@ -357,29 +357,29 @@ export const KIBIC_ZMIANA: Pula = ["Zmiana, wchodzi {we}.", "{sch} schodzi, wcho
 // ——— Budowanie akcji (kod akcji z generatorAkcji: Zdarzenie.akcja / ScenGol.akcja, linie „🔁” silnika) ———
 /** Jak powstała bramka — zdanie komentatora PO okrzyku, zgodne ze sposobem zdobycia (budowa akcji). */
 export const BUDOWA_GOLA: Record<string, Pula> = {
-  odBramkarza: ["A zaczęło się od bramkarza — {dr} wyszli spokojnie, podanie po podaniu.", "Cierpliwe wyprowadzenie od własnej bramki i tak to się kończy!", "Rozegranie od tyłu, przez całe boisko — modelowo."],
-  krotkieWymiany: ["Atak pozycyjny, cierpliwe granie i wreszcie luka w obronie {rwD}.", "Długo klepali przed polem karnym, aż znalazła się dziura.", "Cierpliwość {drD} nagrodzona — rozmontowali obronę podaniami."],
+  odBramkarza: ["A zaczęło się od bramkarza — spokojne wyjście, podanie po podaniu.", "Cierpliwe wyprowadzenie od własnej bramki i tak to się kończy!", "Rozegranie od tyłu, przez całe boisko — modelowo."],
+  krotkieWymiany: ["Atak pozycyjny, cierpliwe granie i wreszcie luka w obronie {rwD}.", "Długo klepali przed polem karnym, aż znalazła się dziura.", "Cierpliwość {drD} nagrodzona — obrona rozmontowana podaniami."],
   skrzydlo: ["Wszystko poszło skrzydłem — rywale nie zdążyli zamknąć boku.", "Akcja bokiem boiska, dogranie i jest!", "Skrzydło znów robi różnicę — obrona {rwD} rozciągnięta."],
   dlugaPilka: ["Jedno długie podanie i cała obrona {rwD} do tyłu!", "Laga do przodu, zgranie — prosto, ale skutecznie.", "Długa piłka za linię obrony, bez kombinowania."],
-  kontra: ["Klasyczna kontra! {rw} nie zdążyli wrócić.", "Szybki kontratak, trzy podania i piłka w siatce!", "Strata {rwD} pod polem karnym rywala i błyskawiczna odpowiedź!"],
+  kontra: ["Klasyczna kontra! Obrona {rwD} nie zdążyła wrócić.", "Szybki kontratak, trzy podania i piłka w siatce!", "Strata {rwD} pod polem karnym rywala i błyskawiczna odpowiedź!"],
   odbiorPressing: ["Pressing popłacił — odbiór wysoko i od razu strzał!", "Doskok, odbiór na połowie {rwD} i natychmiast kara!", "Wysoki pressing {drD} — rywale sami się podłożyli."],
   drybling: ["Indywidualna akcja — minął jednego, drugiego i zrobił to sam!", "Rajd z piłką przy nodze, obrońcy tylko się przyglądali.", "Popis dryblingu i taki finał!"],
   przerzut: ["Zmiana strony gry jednym podaniem i obrona {rwD} przesunięta za późno.", "Przerzut na drugą flankę — tam było pełno miejsca.", "Piłka z jednej strony na drugą i rywale rozjechani."],
   prostopadla: ["Prostopadłe podanie rozcięło obronę jak nóż!", "Jedno podanie w tempo, między stoperów — i po sprawie.", "Kluczowe było to prostopadłe zagranie — linia obrony za wysoko."],
-  bladRywala: ["Prezent od obrony {rwD}! Takich błędów się nie wybacza.", "Błąd w rozegraniu {rwD} i {dr} korzystają bez litości.", "Niefrasobliwość w defensywie rywali — i kara natychmiast."],
+  bladRywala: ["Prezent od obrony {rwD}! Takich błędów się nie wybacza.", "Błąd w rozegraniu {rwD} i kara bez litości.", "Niefrasobliwość w defensywie rywali — i kara natychmiast."],
   zbieranie: ["Druga piłka zebrana przed polem karnym i od razu z tego gol.", "Wybili, ale niedaleko — zebrana piłka i bramka!", "Walka o drugą piłkę wygrana i jest efekt."],
-  wyrzutAutu: ["Wszystko po wyrzucie z autu — rywale zaspali!", "Długi aut w pole karne i zamieszanie zakończone golem.", "Aut, zgranie, gol — {rw} nie upilnowali stałego fragmentu."],
+  wyrzutAutu: ["Wszystko po wyrzucie z autu — rywale zaspali!", "Długi aut w pole karne i zamieszanie zakończone golem.", "Aut, zgranie, gol — w szeregach {rwD} nikt nie upilnował stałego fragmentu."],
   klepka: ["Gra na jeden kontakt — ściana, druga ściana i gol!", "Klepka w polu karnym, obrońcy tylko patrzyli.", "Szybka wymiana podań z pierwszej piłki, piękne!"],
 };
 /** Gol po błędzie bramkarza (kod „!b”) — dopowiedzenie. */
 export const BLAD_BRAMKARZA_GOL: Pula = ["Ale tu bramkarz musi wziąć to na siebie…", "{br} powinien to obronić, nie ma co ukrywać.", "Niestety dla {rwD} — {br} pomógł.", "Ten gol obciąża {brD}."];
 /** Groźna akcja w trakcie budowania (linia „🔁” bez gola) — krótka zapowiedź komentatora. */
 export const BUDOWA_AKCJI: Record<string, Pula> = {
-  kontra: ["{dr} z kontrą!", "Szybki atak {drD}, rywale wracają!"], odbiorPressing: ["Odbiór wysoko — {dr} od razu atakują!", "Pressing {drD} i strata rywala!"],
-  skrzydlo: ["Akcja {drD} skrzydłem…", "{dr} atakują bokiem boiska…"], dlugaPilka: ["Długa piłka do przodu…", "{dr} grają długim podaniem…"],
-  prostopadla: ["Prostopadłe podanie!", "Podanie za plecy obrońców!"], bladRywala: ["Błąd w obronie {rwD}!", "{rw} tracą piłkę pod własną bramką!"],
+  kontra: ["{dr} z kontrą!", "Szybki atak {drD}, rywale wracają sprintem!"], odbiorPressing: ["Odbiór wysoko i od razu atak {drD}!", "Pressing {drD} i strata rywala!"],
+  skrzydlo: ["Akcja {drD} skrzydłem…", "Atak {drD} bokiem boiska…"], dlugaPilka: ["Długa piłka do przodu…", "Długie podanie w wykonaniu {drD}…"],
+  prostopadla: ["Prostopadłe podanie!", "Podanie za plecy obrońców!"], bladRywala: ["Błąd w obronie {rwD}!", "Strata {rwD} pod własną bramką!"],
   drybling: ["Indywidualna akcja!", "Jeden na jeden z obrońcą…"], przerzut: ["Zmiana strony gry…", "Przerzut na drugą stronę…"],
-  odBramkarza: ["{dr} rozgrywają od bramkarza…"], krotkieWymiany: ["{dr} cierpliwie budują atak…", "Atak pozycyjny {drD}…"],
+  odBramkarza: ["Rozegranie {drD} od bramkarza…"], krotkieWymiany: ["Cierpliwe budowanie ataku {drD}…", "Atak pozycyjny {drD}…"],
   zbieranie: ["Druga piłka zebrana przez {drD}…"], wyrzutAutu: ["Aut w pole karne…"], klepka: ["Gra na jeden kontakt!"],
 };
 /** Krótka etykieta budowy do relacji tekstowej („Kowalski z bliska (po kontrze)”). */
@@ -388,3 +388,8 @@ export const JAK_BUDOWA: Record<string, string> = {
   kontra: "po kontrze", odbiorPressing: "po odbiorze pressingiem", drybling: "po indywidualnej akcji", przerzut: "po zmianie strony gry",
   prostopadla: "po prostopadłym podaniu", bladRywala: "po błędzie rywali", zbieranie: "po zebranej drugiej piłce", wyrzutAutu: "po wyrzucie z autu", klepka: "po grze na jeden kontakt",
 };
+/** Zdania ekspertów o golu, które opisują konkretny sposób budowy — mówimy je tylko, gdy kod akcji się zgadza (albo go brak). */
+export const EKSPERT_BUDOWA: [RegExp, readonly string[]][] = [
+  [/[Pp]ressing|odbiór wysoko/, ["odbiorPressing", "bladRywala"]], [/Druga piłka/, ["zbieranie"]],
+  [/Boczny obrońca|przeniesienie gry/, ["skrzydlo", "przerzut"]], [/Trzy podania/, ["kontra", "klepka", "prostopadla", "odbiorPressing"]],
+];
