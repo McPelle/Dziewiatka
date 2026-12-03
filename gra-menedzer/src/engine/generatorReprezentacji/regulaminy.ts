@@ -3,6 +3,7 @@
 // "NV" — format jeszcze nieogłoszony / uproszczenie gry (opisane w `uproszczenie`).
 import type { RodzajR } from "./typy";
 
+/** Teksty `zasady` są dla gracza: bez numerów artykułów, nazw dokumentów i źródeł (te tylko w `zrodla`, nie wyświetlane). */
 export interface Regulamin {
   id: string; nazwa: string; organizator: "UEFA" | "FIFA" | "PZPN" | "IFAB";
   rodzaje: RodzajR[];
@@ -16,7 +17,7 @@ export const REGULAMINY: Regulamin[] = [
     zasady: [
       "Dywizje A, B, C po 16 drużyn (4 grupy po 4), Dywizja D — 6 drużyn (2 grupy po 3); mecz i rewanż, wrzesień–listopad 2026.",
       "Dywizja A: 1. i 2. miejsca — ćwierćfinały (dwumecz w marcu 2027, zwycięzca grupy gra rewanż u siebie), zwycięzcy — Final Four (półfinały, mecz o 3. miejsce, finał).",
-      "Awanse/spadki (system z 15.09.2026, pod 3 dywizje po 18 drużyn od 2028/29): zwycięzcy grup B i C oraz cała D awansują; dwie najsłabsze ostatnie drużyny A spadają.",
+      "Awanse i spadki (przed zmianą na 3 dywizje po 18 drużyn od edycji 2028/29): zwycięzcy grup B i C oraz cała D awansują; dwie najsłabsze ostatnie drużyny A spadają.",
       "Baraże (marzec 2027, dwumecz): dwie najsłabsze trzecie i dwie najlepsze ostatnie z A — z wiceliderami B; ostatnie z B — z wiceliderami C.",
       "Dwumecz: rewanż u drużyny wyżej w rankingu; remis — dogrywka i karne, bez reguły bramek wyjazdowych.",
       "Kartki: pauza po 3. żółtej i każdej kolejnej nieparzystej; żółte wygasają po fazie ligowej; kadra meczowa 23, 5 zmian w 3 przerwach.",
@@ -53,7 +54,7 @@ export const REGULAMINY: Regulamin[] = [
     zasady: ["Turniej towarzyski 8 federacji, każdy z każdym (jeden mecz), w oknach FIFA; bez awansu."],
     zrodla: ["https://en.wikipedia.org/wiki/2026%E2%80%9327_Under_20_Elite_League"] },
   { id: "rstp", nazwa: "Zwalnianie zawodników (okna FIFA)", organizator: "FIFA", rodzaje: ["TOW"], pewnosc: "V",
-    zasady: ["Zał. 1 RSTP: klub musi zwolnić zawodnika do reprezentacji w oknach międzynarodowych i na turnieje finałowe; poza oknami — zgoda klubu.", "Zawodnik musi stawić się najpóźniej 48 h przed meczem i wrócić do klubu najpóźniej 24 h po ostatnim meczu okna.", "Mecze towarzyskie reprezentacji: do 6 zmian (11 zawodników na ławce) za zgodą stron."],
+    zasady: ["Klub musi zwolnić zawodnika do reprezentacji w oknach międzynarodowych i na turnieje finałowe; poza oknami — zgoda klubu.", "Zawodnik musi stawić się najpóźniej 48 h przed meczem i wrócić do klubu najpóźniej 24 h po ostatnim meczu okna.", "Mecze towarzyskie reprezentacji: do 6 zmian (11 zawodników na ławce) za zgodą stron."],
     zrodla: ["https://inside.fifa.com/legal/documents", "https://en.wikipedia.org/wiki/FIFA_International_Match_Calendar", "https://www.theifab.com/laws/latest/the-players/"] },
   { id: "ranking", nazwa: "Ranking FIFA (metoda SUM)", organizator: "FIFA", rodzaje: [], pewnosc: "V",
     zasady: ["P = P_przed + I × (W − We); We = 1 / (10^(−dr/600) + 1).", "Waga I: towarzyski poza oknem 5, w oknie 10, LN faza ligowa 15, LN baraże/finały 25, eliminacje 25, turniej finałowy do 1/4 50, od 1/4 60.", "Karne: zwycięzca 0,75, przegrany 0,5; w fazie pucharowej turnieju finałowego brak ujemnych punktów."],

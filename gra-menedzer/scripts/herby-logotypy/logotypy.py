@@ -342,6 +342,8 @@ def main():
     zr["_ligi"] = ligi()
     cel = os.path.join(TU, "dane", "zrodla_logotypow.json")
     json.dump(zr, open(cel + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(cel + ".tmp", cel)
+    # kontrast plakietek (scripts/loga-lig/kontrast.py): każde nowe/odświeżone logo od razu dostaje tło i obrys w src/data/kontrastLogoLig.ts
+    subprocess.run([sys.executable, "-I", os.path.join(GRA, "scripts", "loga-lig", "kontrast.py")], check=False)
     if "--podglad" in sys.argv and gotowe:
         c = Image.new("RGBA", (220 * len(gotowe), 220), (14, 29, 69, 255))
         for i, (_, im) in enumerate(gotowe):

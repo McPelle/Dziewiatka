@@ -1596,7 +1596,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         else { tryb = "trybunaTV"; kadrTrybuny(golSd, Math.min(1, (celebrT - 3.9) / 3)); } // trybuna strzelców: młyn z flagami (przelot)
       }
       else if (scK && autoKam) { const p = scK.g.position; camPoz.set(p.x * 0.85, 4.5, Math.min(SZ / 2 + 6, p.z + 11)); camCel.set(p.x, 1.2, p.z); } // cieszynka strzelca w kadrze
-      else if (przebitka && autoKam && powtorka <= 0) {
+      else if (przebitka && !((przebitka.czekaj ?? 0) > 0) && autoKam && powtorka <= 0) {
         if (przebitka.typ === "sedzia") { const p = sedzia.g.position; camPoz.set(p.x + 3, 2.6, p.z + 6); camCel.set(p.x, 1.8, p.z); }
         else if (przebitka.typ === "trener") { const tr = trenerzy.find((x) => x.sd === przebitka!.sd)?.t.g.position ?? tmp.set(przebitka.sd === "gosc" ? 9 : -9, 0, SZ / 2 + 1.2); camPoz.set(tr.x + 0.9, 1.75, tr.z - 3.1); camCel.set(tr.x, 1.55, tr.z); } // zbliżenie: trener w strefie technicznej
         else { const x = przebitka.sd === "gosc" ? 9 : -9; camPoz.set(x + 2, 2.4, SZ / 2 - 6); camCel.set(x, 1.2, SZ / 2 + 2); }

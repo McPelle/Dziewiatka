@@ -538,10 +538,10 @@ function finalyA(s: StanGry, st: StanReprezentacji, rok: number, euro: boolean) 
   const pula = euro ? UEFA : KRAJE.map((k) => k.n);
   turniej(s, st, euro
     ? { id: `euro${rok}`, kat: "A", rodzaj: "EURO", rok, nazwa: rok === 2028 ? "EURO 2028 (Anglia, Szkocja, Walia, Irlandia)" : `EURO ${rok}`, skrot: `EURO ${rok}`, pula,
-      zasady: ["24 drużyny, 6 grup; dwie pierwsze z grup i 4 najlepsze trzecie → 1/8 finału.", "Kadra 26-osobowa; pojedyncze żółte kartki anulowane po ćwierćfinałach.", "FIFA/UEFA: klub otrzymuje świadczenie za każdy dzień pobytu zawodnika na turnieju (program świadczeń dla klubów)."],
+      zasady: ["24 drużyny, 6 grup; dwie pierwsze z grup i 4 najlepsze trzecie → 1/8 finału.", "Kadra 26-osobowa; pojedyncze żółte kartki anulowane po ćwierćfinałach.", "Kluby dostają od UEFA świadczenie za każdy dzień pobytu zawodnika na turnieju."],
       def: { druzyn: 24, grup: 6, wychodzi: 2, trzecie: 4, start: `${rok}-06-09`, dniGrup: [3, 8, 12], dniKO: [17, 22, 26, 30], nazwaKO: ["1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: "—" } }
     : { id: `ms${rok}`, kat: "A", rodzaj: "MS", rok, nazwa: `Mistrzostwa Świata ${rok}`, skrot: `MŚ ${rok}`, pula,
-      zasady: ["48 drużyn, 12 grup; dwie pierwsze i 8 najlepszych trzecich → 1/16 finału.", "Kadra 26-osobowa.", "FIFA Club Benefits Programme: świadczenie dla klubów za każdy dzień zawodnika na turnieju (2026: min. 5000 USD/dzień)."],
+      zasady: ["48 drużyn, 12 grup; dwie pierwsze i 8 najlepszych trzecich → 1/16 finału.", "Kadra 26-osobowa.", "Kluby dostają od FIFA świadczenie za każdy dzień pobytu zawodnika na turnieju (w 2026 r. co najmniej 5000 USD dziennie)."],
       def: { druzyn: 48, grup: 12, wychodzi: 2, trzecie: 8, start: `${rok}-06-11`, dniGrup: [3, 8, 13], dniKO: [18, 23, 27, 32, 36], nazwaKO: ["1/16 finału", "1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: "—" } });
 }
 
@@ -549,7 +549,7 @@ function finalyA(s: StanGry, st: StanReprezentacji, rok: number, euro: boolean) 
 function mistrzostwaSwiata(s: StanGry, st: StanReprezentacji, kat: "U20" | "U17", rok: number) {
   const pula = KRAJE.map((k) => k.n);
   if (kat === "U20") return turniej(s, st, { id: `msu20-${rok}`, kat, rodzaj: "MS_U20", rok, nazwa: `MŚ U-20 ${rok}`, skrot: "MŚ U-20", pula,
-    zasady: ["24 drużyny, 6 grup; dwie pierwsze i 4 najlepsze trzecie → 1/8 finału.", "Turniej poza oknami FIFA — kluby nie mają obowiązku zwalniania zawodników (zał. 1 RSTP)."],
+    zasady: ["24 drużyny, 6 grup; dwie pierwsze i 4 najlepsze trzecie → 1/8 finału.", "Turniej poza oknami FIFA — kluby nie mają obowiązku zwalniania zawodników."],
     def: { druzyn: 24, grup: 6, wychodzi: 2, trzecie: 4, start: `${rok}-09-24`, dniGrup: [0, 3, 6], dniKO: [10, 14, 18, 22], nazwaKO: ["1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: "—" } });
   return turniej(s, st, { id: `msu17-${rok}`, kat, rodzaj: "MS_U17", rok, nazwa: `MŚ U-17 ${rok} (Katar)`, skrot: "MŚ U-17", pula,
     zasady: ["48 drużyn, 12 grup; dwie pierwsze i 8 najlepszych trzecich → 1/16 finału. Turniej coroczny w Katarze (2025–2029)."],

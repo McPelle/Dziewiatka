@@ -50,7 +50,7 @@ export function scenariuszPrezentacji(s: StanGry, z: Zawodnik, kwota?: number): 
   // numer
   const nr = z.numer ?? 0; const wyb = z.koszulka?.wybor?.klubId === k.id ? z.koszulka.wybor : undefined; // engine/koszulkaTransferu
   const powod = wyb?.powod === "powrot" ? `To mój numer. Grałem tu z nim i cieszę się, że na mnie czekał.`
-    : wyb?.powod === "wariant" && wyb.preferowany && wyb.zajetyPrzez ? `Chciałem ${wyb.preferowany}, ale nosi go ${wyb.zajetyPrzez}. Nie będę nikomu zabierał — biorę ${nr}, ulubiona cyfra została.`
+    : wyb?.powod === "wariant" && wyb.preferowany && wyb.zajetyPrzez ? `Chciałem ${wyb.preferowany}, ale nosi go ${wyb.zajetyPrzez}. Nie będę nikomu zabierał — biorę ${nr}.`
     : wyb?.powod === "wariant" && wyb.preferowany ? `${wyb.preferowany} jest zastrzeżony po legendzie klubu. Szacunek — biorę ${nr}.`
     : wyb?.powod === "komplet" && wyb.preferowany ? `Grałem z ${wyb.preferowany}, ale tu jest jeden komplet do 22. Kierownik dał mi ${nr} i tyle.`
     : POWODY_NUMERU[nr] ?? (nr ? `${nr}? Był wolny, a ja nie jestem przesądny.` : "Numer wybiorę po rozmowie z kitmanem.");

@@ -2,7 +2,7 @@
 // Ten sam kod co gra: stworzPostac → stworzModel → sylwetka3d (wzrost w cm, szerokość z wagi/BMI i somatotypu).
 import * as THREE from "three";
 import { ladujModele, klatkaRig } from "../../../src/ui/three/pilkarzModel";
-import { stworzPostac, animuj, type Postac } from "../../../src/ui/three/zawodnik3d";
+import { stworzPostac, animuj, ustawPozeZdjecia, type Postac, type PozaZdjecia } from "../../../src/ui/three/zawodnik3d";
 import { budowaOsoby, opisBudowy, type RolaBudowy } from "../../../src/engine/budowa";
 import { dnaOsoby, type RolaOsoby } from "../../../src/engine/dna";
 import { nalozSylwetke, type Sylwetka } from "../../../src/ui/three/sylwetka3d";
@@ -65,11 +65,14 @@ export async function start() {
   if (widok.startsWith("jeden")) { const i = +(par.get("i") ?? 0), x = x0 + i * odst; cam.fov = 1.1; cam.updateProjectionMatrix(); cam.position.set(x + 8, 1.2, 57); cam.lookAt(x, 0.85, 0); }
   // animacja: stanie (pozy) albo bieg / główka
   const t0 = performance.now();
-  const ileKl = widok === "glowka" ? 7 : 40;
+  // zdjęcie drużyny: poza ustawiona od razu, JEDNA klatka bez pętli animacji (jak render zdjęcia) — kontrola braku pozy T
+  const POZY: PozaZdjecia[] = ["stoi", "rekeZaPlecami", "rekeSkrzyz", "rekeNaBiodrach", "siedzi", "siedziRekeSkrzyz", "trzymaSzal", "stoi", "rekeZaPlecami"];
+  if (widok === "zdjecie") postacie.forEach((p, i) => { ustawPozeZdjecia(p, POZY[i % POZY.length], i * 0.13); if (/^siedzi/.test(POZY[i % POZY.length])) { const kr = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.43 * p.g.scale.y, 0.45), new THREE.MeshStandardMaterial({ color: 0x777777 })); kr.position.set(p.g.position.x, 0.215 * p.g.scale.y, -0.08); scena.add(kr); } etykiety[i] += "<br>poza: " + POZY[i % POZY.length]; });
+  const ileKl = widok === "zdjecie" ? 1 : widok === "glowka" ? 7 : 40;
   for (let k = 0; k < ileKl; k++) {
     for (const p of postacie) {
       if (widok === "bieg" || widok === "sprint") { p.g.rotation.y = Math.PI / 2; p.g.position.x += (widok === "sprint" ? 6.5 : 3.2) / 30 * (k === ileKl - 1 ? 0.37 : 1); } // ruch wzdłuż kierunku twarzy, krok fazy z drogi
-      animuj(p, widok === "bieg" ? 3.2 : widok === "sprint" ? 6.5 : 0, 1 / 30); if ((widok === "bieg" || widok === "sprint") && p.rig) klatkaRig(p.rig);
+      if (widok !== "zdjecie") animuj(p, widok === "bieg" ? 3.2 : widok === "sprint" ? 6.5 : 0, 1 / 30); if ((widok === "bieg" || widok === "sprint") && p.rig) klatkaRig(p.rig);
       if (widok === "glowka" && k === 2) { p.poza = "glowka"; p.pozaT = 1; }
       if (widok === "glowka" && k === ileKl - 1 && p.rig?.jednorazowa) { const a = p.rig.akcje[p.rig.jednorazowa]; if (a) a.time = 0.66; p.rig.ost = performance.now() / 1000; klatkaRig(p.rig); } // szczyt lotu w klipie
     }

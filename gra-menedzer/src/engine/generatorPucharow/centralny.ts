@@ -5,6 +5,7 @@
 // • 1/16: 27 zwycięzców + 5 drużyn UEFA, jeden koszyk; od I rundy gospodarz — drużyna z niższej klasy (sezon bieżący), równe — pierwsza wylosowana;
 // • finał 2 maja na PGE Narodowym, formalny gospodarz — zwycięzca pierwszej pary półfinałowej (pkt 10.2–10.3);
 // • remis → dogrywka 2×15 i karne (12.1); 5 zmian, szósta w dogrywce (12.2); kartki 12.4–12.10; nagrody 14.1–14.5.
+import { losujPary } from "./losowanie";
 import { dostawcaKadr } from "./kadry";
 import { tabeleArchiwum, pucharyWojewodztwa } from "../../data/archiwum/index";
 import { PREMIE_PP_CENTRALNY } from "../../data/nagrodyCentralne";
@@ -106,16 +107,14 @@ export function stsPP(s: StanGry, sezon: number, ziarno: number, sklad: SkladSts
   const poWst = gr(0, sklad.wstepna, sklad.wstepna.flat());
   // I runda — koszyk I (zdobywcy PP ZPN, gospodarze) + koszyk II
   const r1 = rng(ziarno, "sts1", sezon);
-  const k2 = tasuj([...poWst, ...sklad.pierwsza], r1); const pary1: [Druzyna, Druzyna][] = [];
-  for (const z of tasuj(sklad.zpn, r1)) { const g = k2.shift(); if (g) pary1.push([z, g]); }
-  for (let i = 0; i + 1 < k2.length; i += 2) pary1.push(gospodarz(k2[i], k2[i + 1]));
-  let pole = gr(1, pary1, [...sklad.zpn, ...sklad.pierwsza]);
+  const zpnK = new Set(sklad.zpn.map((d) => d.klucz)); const klasa = (d: Druzyna) => d.poziom;
+  const los1 = losujPary([...sklad.zpn, ...poWst, ...sklad.pierwsza], r1, { klasa, koszykI: (d) => zpnK.has(d.klucz) }); // losowanie.ts — ten sam kod co w silniku gry
+  let pole = gr(1, los1.pary, [...sklad.zpn, ...sklad.pierwsza], los1.wolny ? [los1.wolny] : []);
   pole = [...pole, ...sklad.uefa];
   for (let i = 2; i <= 6 && pole.length >= 2; i++) {
-    const r = rng(ziarno, "sts", sezon, i); const l = tasuj(pole, r); const pary: [Druzyna, Druzyna][] = [];
-    for (let j = 0; j + 1 < l.length; j += 2) pary.push(i === 6 ? [l[j], l[j + 1]] : gospodarz(l[j], l[j + 1]));
+    const r = rng(ziarno, "sts", sezon, i); const los = losujPary(pole, r, { klasa, final: i === 6 }); const pary = los.pary;
     if (i === 6) { const pf = rundy[5]?.mecze[0]; const gosp = pf ? pf.zwyciezca : undefined; if (pary[0] && gosp && pary[0][1].klucz === gosp) pary[0] = [pary[0][1], pary[0][0]]; } // formalny gospodarz finału (pkt 10.2)
-    pole = gr(i, pary, i === 2 ? sklad.uefa : [], l.length % 2 ? [l[l.length - 1]] : []);
+    pole = gr(i, pary, i === 2 ? sklad.uefa : [], los.wolny ? [los.wolny] : []);
   }
   const fin = rundy[6]?.mecze[0];
   return {

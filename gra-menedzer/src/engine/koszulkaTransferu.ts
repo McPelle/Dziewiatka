@@ -81,8 +81,10 @@ export function tekstNumeru(z: Pick<Zawodnik, "imie" | "nazwisko">, klub: Pick<K
   if (w.zastrzezony) return `👕 Numer ${w.preferowany} jest w klubie zastrzeżony po legendzie — ${kto} ${w.powod === "wariant" ? `bierze ${w.numer}, „żeby było blisko”` : `dostaje ${w.numer}`}.`;
   if (w.zajetyPrzez) {
     if (w.powod === "wariant") {
-      const jak = w.numer === w.preferowany * 11 ? "podwójną" : w.numer === w.preferowany + 10 ? "z dziesiątką z przodu" : "przestawioną";
-      return `👕 ${kto} chciał dalej grać z „${w.preferowany}”, ale ten numer nosi ${w.zajetyPrzez}. Wybrał ${w.numer} — ulubiona cyfra, tylko ${jak}.`;
+      const p = w.preferowany, n = w.numer;
+      const jak = n === p * 11 ? "ulubiona cyfra, tylko podwójnie" : p < 10 && n === p + 10 ? "ulubiona cyfra z jedynką z przodu" : p < 10 && n % 10 === p ? "ulubiona cyfra została na końcu"
+        : String(n) === String(p).split("").reverse().join("") ? "te same cyfry, tylko przestawione" : n % 10 === p % 10 ? "końcówka się zgadza" : "najbliżej starego, jak się dało";
+      return `👕 ${kto} chciał dalej grać z „${p}”, ale ten numer nosi ${w.zajetyPrzez}. Wybrał ${n} — ${jak}.`;
     }
     return `👕 Numer ${w.preferowany} nosi w klubie ${w.zajetyPrzez} — ${kto} dostaje ${w.numer}.`;
   }
@@ -121,5 +123,5 @@ export function ciekawostkaPowrotu(s: StanGry, z: Zawodnik, klubNazwa: string): 
   const wychowanek = z.wychowanek === klubNazwa;
   const ile = lat >= 2 ? ` po ${lat} latach` : lat === 1 ? " po roku" : "";
   if (wychowanek) return `🏡 Powrót do domu: wychowanek ${kto} wraca${ile} do ${dopKlubu(klubNazwa)}. Na trybunach jeszcze pamiętają go z juniorów.`;
-  return `🔙 Powrót: ${kto} wraca${ile} do ${dopKlubu(klubNazwa)}, gdzie grał ${ost.od === ost.do ? `w sezonie ${ost.od}` : `w latach ${ost.od}–${ost.do}`} (${odm(ost.mecze, "mecz", "mecze", "meczów")}, ${odm(ost.gole, "gol", "gole", "goli")}).`;
+  return `🔙 Powrót: ${kto} wraca${ile} do ${dopKlubu(klubNazwa)}, gdzie grał ${ost.od === ost.do ? `w sezonie ${ost.od}` : `w latach ${ost.od}–${ost.do}`}${ost.mecze > 0 ? ` (${odm(ost.mecze, "mecz", "mecze", "meczów")}${ost.gole > 0 ? `, ${odm(ost.gole, "gol", "gole", "goli")}` : ""})` : ""}.`;
 }

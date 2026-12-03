@@ -209,7 +209,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   const nz = Object.values(NAGRODY_ZPN).find((x) => x.kod === zpn.kod);
   const nag = (nz?.ligi ?? []).filter((x) => x.szczebel.includes(sz as never) && (!x.podokreg || new RegExp(x.podokreg, "i").test(sciezka)));
   p.nagrody = nag.length ? nag.map((x) => `${x.nazwa}${x.medale ? " + medale" : ""}${x.voucher ? ` + voucher ${zl(x.voucher)}` : ""}${x.pucharZaAwans ? " + puchar za awans" : ""}${x.kiedy ? ` (${x.kiedy})` : ""}.`)
-    : [`Tytuł mistrza ${SZCZ_NAZWA[sz]}${podokreg ? ` (${podokreg})` : ""} — ${nz?.uwagi ?? "forma nagrody (puchar/medale) nieustalona w źródłach ZPN"}`];
+    : [`Tytuł mistrza ${SZCZ_NAZWA[sz]}${podokreg ? ` (${podokreg})` : ""} — dekoracja na ostatnim meczu sezonu, z udziałem przedstawiciela związku.`]; // nz.uwagi = notatki badawcze, nie do UI
   return p;
 }
 

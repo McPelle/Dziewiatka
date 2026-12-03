@@ -196,9 +196,11 @@ def kontrola(kluby, obiekty, status, a):
         n = k['nazwa']; o = obiekty.get(n)
         if os.path.exists(os.path.join(DANE, 'STOP')): break
         if not o or 'lat' not in o or o.get('dziedziczy'): continue
-        d = lokalizacja.podejrzany(k, o['lat'], o['lon'])
-        if d is None: continue
-        z = lokalizacja.lokalizuj(k, ile.get(n, 1))
+        try:
+            d = lokalizacja.podejrzany(k, o['lat'], o['lon'])
+            if d is None: continue
+            z = lokalizacja.lokalizuj(k, ile.get(n, 1))
+        except siec.NominatimNiedostepny: wiersze.append(f'Nominatim niedostępny — pominięty: {n}'); continue
         if z == 'blad_sieci': wiersze.append(f'błąd sieci: {n}'); continue
         dz = lokalizacja.podejrzany(k, z['lat'], z['lon']) if z else None
         blisko_starego = z and _odl((z['lat'], z['lon']), (o['lat'], o['lon'])) < 2500
@@ -277,6 +279,7 @@ def main():
         if koniec and time.time() > koniec or os.path.exists(os.path.join(DANE, 'STOP')): return  # plik dane/STOP = łagodne zatrzymanie
         zr = a.zrodlo if a.zrodlo != 'mieszane' else ('api' if hash(k['nazwa']) % 2 == 0 else 'overpass')
         try: st = przetworz_klub(k, obiekty, status, ile.get(k['nazwa'], 1), zr, a.odswiez or bool(a.kluby), po_nazwie, popraw=a.popraw_uklad)
+        except siec.NominatimNiedostepny: st = 'blad' if not a.popraw_uklad else 'ok'
         except Exception as e:
             import traceback; log('wyjątek', k['nazwa'], str(e)[:120], traceback.format_exc().splitlines()[-3][:120]); st = 'blad' if not a.popraw_uklad else 'ok'
         with _zapis:

@@ -26,6 +26,20 @@ def get(url, delay=1.1, data=None, timeout=120, proby=4):
             log('błąd sieci', h, str(e)[:80]); time.sleep(8)
     return None, 0
 
+class NominatimNiedostepny(Exception):
+    """Nominatim odmawia (limit/blokada) — klub NIE jest „nieznaleziony”, tylko do ponowienia."""
+import contextlib, fcntl
+@contextlib.contextmanager
+def _nom_wspolny():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.cache', 'nominatim.lock')
+    with open(p, 'a+') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            f.seek(0); t = float(f.read() or 0); d = time.time() - t
+            if d < 1.2: time.sleep(1.2 - d)
+            yield
+        finally:
+            f.seek(0); f.truncate(); f.write(str(time.time())); f.flush(); fcntl.flock(f, fcntl.LOCK_UN)
 _NOM = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.cache', 'nominatim')
 def nominatim(q, gps=None, okno=1.0, limit=8):
     """Nominatim (polityka OSMF: ≤1 zapytanie/s, uczciwy User-Agent, pamięć podręczna na dysku — to samo zapytanie nie idzie
@@ -37,10 +51,15 @@ def nominatim(q, gps=None, okno=1.0, limit=8):
     if os.path.exists(pc):
         try: return json.load(open(pc, encoding='utf-8'))
         except ValueError: pass
-    b, kod = get(url, delay=1.15)
-    try: r = json.loads(b) if b else None
-    except ValueError: r = None
-    if r is None: return []
+    r = None
+    for proba in range(4):
+        with _nom_wspolny():  # ≤1 zapytanie/s łącznie dla wszystkich procesów pipeline'u (blokada plikowa)
+            b, kod = get(url, delay=1.2, proby=1)
+        try: r = json.loads(b) if b else None
+        except ValueError: r = None
+        if r is not None: break
+        log('nominatim niedostępny', kod, '— czekam'); time.sleep(60 * (proba + 1))
+    if r is None: raise NominatimNiedostepny(str(kod))
     tmp = pc + '.tmp'; json.dump(r, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False); os.replace(tmp, pc)
     return r
 

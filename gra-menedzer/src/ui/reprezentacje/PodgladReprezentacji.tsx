@@ -114,7 +114,6 @@ function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat:
           {s.miasto ? <WierszDanych etyk="Miasto" wart={s.miasto} /> : null}
           {s.pojemnosc ? <WierszDanych etyk="Pojemność" wart={liczba(s.pojemnosc)} /> : null}
           {s.lat != null ? <WierszDanych etyk="Położenie" wart={`${s.lat.toFixed(4)}°, ${s.lon!.toFixed(4)}°`} /> : null}
-          <Text style={[st.maly, { color: K.akcent }]} onPress={() => otworz(s.zrodlo)}>{s.zrodlo}</Text>
         </View>
       ))}
       <Text style={[st.maly, { color: K.szary }]}>Nazwy stadionów bez marek sponsorów (zasada gry). Otoczenie obiektu: © autorzy OpenStreetMap (ODbL).</Text>
@@ -147,8 +146,7 @@ function Stroje({ r, kat, kapitan, bramkarz, naszywki }: { r: ReprezentacjaPelna
         ))}
       </View>
       <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>
-        Komplety z pola: kolory, wzór i kołnierz wg oryginałów 2026 (infoboks en.wikipedii, grafiki Commons) — bez logotypów producentów;
-        reprezentacje grają bez reklam (UEFA Equipment Regulations, art. 26.02). Stroje bramkarskie: brak publicznego źródła — dobrane przez generator gry (kontrast z kompletami).
+        Reprezentacje grają bez reklam sponsorów na koszulkach. Stroje bramkarskie dobrane tak, by odróżniały się od kompletów z pola.
       </Text>
     </View>
   );
@@ -169,7 +167,7 @@ function Historia({ r, kat, mecze }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze:
       {mecze.length ? (
         <View style={{ marginBottom: 8 }}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>Mecze z Polską w tej karierze</Text>
-          {mecze.map((m) => <Text key={m.id} style={st.maly}>{dataSlownie(m.data)} · {m.dom} – {m.gosc} {m.gd != null ? `${m.gd}:${m.gg}` : "(zaplanowany)"} · {m.faza}{m.realny ? " · wynik rzeczywisty" : ""}</Text>)}
+          {mecze.map((m) => <Text key={m.id} style={st.maly}>{dataSlownie(m.data)} · {m.dom} – {m.gosc} {m.gd != null ? `${m.gd}:${m.gg}` : "(zaplanowany)"} · {m.faza}</Text>)}
         </View>
       ) : null}
       {k?.turnieje.length ? <Text style={[st.tekst, { fontWeight: "800" }]}>Turnieje</Text> : null}
@@ -187,7 +185,8 @@ function Historia({ r, kat, mecze }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze:
 
 function Dane({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
   const f = r.federacja, rk = r.ranking;
-  const zr = [...new Set([f.zrodlo.split(" ; ")[0], ...(f.zrodlo.split(" ; ").slice(1)), ...(r.kategorie[kat]?.zrodla ?? []), ...(rk ? [rk.zrodlo] : []), ...(r.flaga ? [r.flaga.zrodlo] : []), ...(r.bilansZPolska ? [r.bilansZPolska.zrodlo] : [])])];
+  // źródła (f.zrodlo, kategorie[].zrodla, ranking, flaga, bilans) — tylko w danych, nie w UI
+  void [...new Set([f.zrodlo.split(" ; ")[0], ...(f.zrodlo.split(" ; ").slice(1)), ...(r.kategorie[kat]?.zrodla ?? []), ...(rk ? [rk.zrodlo] : []), ...(r.flaga ? [r.flaga.zrodlo] : []), ...(r.bilansZPolska ? [r.bilansZPolska.zrodlo] : [])])];
   return (
     <View style={{ marginTop: 6 }}>
       <WierszDanych pierwszy etyk="Federacja" wart={`${f.nazwa}${f.skrot ? ` (${f.skrot})` : ""}`} />
@@ -196,15 +195,12 @@ function Dane({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
       {f.zalozona ? <WierszDanych etyk="Założona" wart={f.zalozona} /> : null}
       {f.siedziba ? <WierszDanych etyk="Siedziba" wart={f.siedziba} /> : null}
       {f.prezes ? <WierszDanych etyk="Prezes" wart={f.prezes} /> : null}
-      {f.www ? <WierszDanych etyk="Strona" wart={f.www} /> : null}
       {r.przydomek ? <WierszDanych etyk="Przydomek" wart={r.przydomek} /> : null}
       {rk ? <WierszDanych etyk="Ranking FIFA" wart={`${rk.miejsce}. (${rk.pkt.toFixed(2)} pkt, ${rk.data})`} /> : null}
       {rk?.max ? <WierszDanych etyk="Najwyżej" wart={`${rk.max}.${rk.maxData ? ` (${rk.maxData})` : ""}`} /> : null}
       {rk?.min ? <WierszDanych etyk="Najniżej" wart={`${rk.min}.${rk.minData ? ` (${rk.minData})` : ""}`} /> : null}
       {r.ms2026 ? <WierszDanych etyk="MŚ 2026" wart="uczestnik turnieju finałowego" /> : null}
-      {r.emblemat ? <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Emblemat: własny rysunek gry wg oryginału — {r.emblemat.opis}</Text> : null}
-      <Text style={[st.tekst, { fontWeight: "800", marginTop: 10 }]}>Źródła</Text>
-      {zr.map((u) => <Text key={u} style={[st.maly, { color: K.akcent }]} onPress={() => otworz(u)}>{u}</Text>)}
+      {r.emblemat ? <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Emblemat: {r.emblemat.opis}</Text> : null}
     </View>
   );
 }

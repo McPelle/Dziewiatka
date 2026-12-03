@@ -52,7 +52,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     const kolor = !gr || !pl ? K.tekst : nasze! > ich! || (m.karne && (m.dom === "Polska" ? m.karne[0] > m.karne[1] : m.karne[1] > m.karne[0])) ? K.zielony : nasze! < ich! ? K.czerwony : M.akcent;
     return <View key={m.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
       <Text onPress={pl ? () => setRywal(m.dom === "Polska" ? m.gosc : m.dom) : undefined} style={[st.tekst, { fontSize: 14, color: kolor, fontWeight: pl ? "700" : "400" }]}>{m.dom} – {m.gosc} {gr ? `${m.gd}:${m.gg}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : ""}` : ""}</Text>
-      <Text style={st.maly}>{dataSlownie(m.data)}{m.orient && !gr ? " (termin orientacyjny)" : ""} · {m.faza}{m.miejsce ? ` · ${m.miejsce}` : ""}{m.realny ? " · wynik rzeczywisty" : ""}</Text>
+      <Text style={st.maly}>{dataSlownie(m.data)}{m.orient && !gr ? " (termin orientacyjny)" : ""} · {m.faza}{m.miejsce ? ` · ${m.miejsce}` : ""}</Text>
       {gr && [...(m.sd ?? []), ...(m.sg ?? [])].length > 0 && <Text style={[st.maly, { fontSize: 12 }]}>⚽ {[...(m.sd ?? []), ...(m.sg ?? [])].join(", ")}</Text>}
       {gr && (m.sklad ?? []).some(moj) && <Text style={[st.maly, { fontSize: 12, color: M.akcent }]}>Twoi: {(m.sklad ?? []).filter(moj).map(nazwa).join(", ")}</Text>}
       {m.stroje && <Text style={[st.maly, { fontSize: 11.5 }]}>👕 Polska: {KOMPLETY_2026.find((k) => k.id === m.stroje!.pl)?.nazwa} (bramkarz: {KOMPLETY_2026.find((k) => k.id === m.stroje!.gk)?.nazwa}) · rywal w komplecie {m.stroje.rywal === "domowy" ? "domowym" : m.stroje.rywal === "wyjazdowy" ? "wyjazdowym" : "trzecim"}</Text>}
@@ -68,7 +68,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
       <Naglowek ikona="👥" t={d.pelna} />
       <Text style={st.tekst}>Selekcjoner: <Text style={{ fontWeight: "800" }}>{selekcjoner(st0, kat)}</Text>{st0.gracz?.kat === kat ? " (Ty)" : ""}</Text>
       <Text style={[st.maly, { marginTop: 4 }]}>{d.opis}</Text>
-      <Text style={[st.maly, { marginTop: 4 }]}>Sezon {rJ}/{String((rJ + 1) % 100).padStart(2, "0")}: {r ? `rocznik ${r} i młodsi` : "bez limitu wieku"} · kadra {d.kadra}, w protokole {d.meczowa}, zmiany {d.zmiany} · licencja UEFA {d.licencja === "PRO" ? "Pro" : "A"}</Text>
+      <Text style={[st.maly, { marginTop: 4 }]}>Sezon {rJ}/{String((rJ + 1) % 100).padStart(2, "0")}: {r ? `rocznik ${r} i młodsi` : "bez limitu wieku"} · kadra {d.kadra}, w protokole {d.meczowa}, zmiany {d.zmiany} · selekcjoner z licencją UEFA {d.licencja === "PRO" ? "Pro" : "A"}</Text>
       {!st0.selekcjonerzy?.[kat] && <View style={{ marginTop: 8 }}>{sz.sztab.map(([rola, kto], i) => <Text key={i} style={[st.maly, { fontSize: 12.5 }]}>{rola}: {kto}</Text>)}</View>}
       {kat === "A" && st0.kapitan && <Text style={[st.maly, { marginTop: 6 }]}>Kapitan: {nazwa(st0.kapitan)}</Text>}
     </View>;
