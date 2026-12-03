@@ -11,6 +11,13 @@ SPECJALNE = {  # nazwy plików Commons odbiegające od „Flag of <en>.svg”
     "COD": ["Flag of the Democratic Republic of the Congo.svg"], "CIV": ["Flag of Côte d'Ivoire.svg"], "KOR": ["Flag of South Korea.svg"],
     "MKD": ["Flag of North Macedonia.svg"], "WAL": ["Flag of Wales.svg", "Flag of Wales (1959–present).svg"], "CPV": ["Flag of Cape Verde.svg", "Flag of Cabo Verde.svg"],
     "BIH": ["Flag of Bosnia and Herzegovina.svg"], "TUR": ["Flag of Turkey.svg"],
+    "BAH": ["Flag of the Bahamas.svg"], "GAM": ["Flag of The Gambia.svg"], "CTA": ["Flag of the Central African Republic.svg"], "COM": ["Flag of the Comoros.svg"],
+    "CAY": ["Flag of the Cayman Islands.svg"], "TCA": ["Flag of the Turks and Caicos Islands.svg"], "VIR": ["Flag of the United States Virgin Islands.svg"],
+    "VGB": ["Flag of the British Virgin Islands.svg"], "COK": ["Flag of the Cook Islands.svg"], "SOL": ["Flag of the Solomon Islands.svg"],
+    "DOM": ["Flag of the Dominican Republic.svg"], "PHI": ["Flag of the Philippines.svg"], "MDV": ["Flag of Maldives.svg"],
+    "CHN": ["Flag of the People's Republic of China.svg"], "TPE": ["Flag of Chinese Taipei for Olympic games.svg"], "CGO": ["Flag of the Republic of the Congo.svg"],
+    "TAH": ["Flag of French Polynesia.svg"], "TLS": ["Flag of East Timor.svg", "Flag of Timor-Leste.svg"], "PLE": ["Flag of Palestine.svg"],
+    "STP": ["Flag of São Tomé and Príncipe.svg"], "NCL": [], "KGZ": ["Flag of Kyrgyzstan.svg"],
 }
 os.makedirs(f"{B}/flagi", exist_ok=True)
 wyn = {}
