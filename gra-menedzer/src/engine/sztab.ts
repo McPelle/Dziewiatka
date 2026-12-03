@@ -277,7 +277,7 @@ export function kwalifikacjaSztabu(p: Pracownik): string {
     case "bramkarzy": return ["kurs trenera bramkarzy (ZPN)", "Grassroots C + kurs bramkarski", "UEFA GK B", "UEFA GK A", "UEFA GK A + staże zagraniczne"][l - 1] ?? "UEFA GK B";
     case "fizjo": return ["masażysta sportowy", "technik fizjoterapii", "mgr fizjoterapii (PWZFz)", "mgr fizjoterapii + terapia manualna", "fizjoterapeuta sportowy (kadra/klub zagr.)"][l - 1] ?? "mgr fizjoterapii";
     case "kondycja": return ["instruktor przygotowania", "trener przyg. motorycznego (AWF)", "trener przyg. motorycznego PZPN", "specjalista S&C (UEFA)", "S&C + analiza GPS"][l - 1] ?? "AWF";
-    case "analityk": return ["analityk-amator (wideo)", "kurs analizy PZPN", "certyfikat Analityk PZPN", "analityk danych (Wyscout/InStat)", "Head of Analysis"][l - 1] ?? "kurs PZPN";
+    case "analityk": return ["analityk-amator (wideo)", "kurs analizy PZPN", "certyfikat Analityk PZPN", "analityk danych (platformy scoutingowe)", "Head of Analysis"][l - 1] ?? "kurs PZPN";
     case "skaut": return ["obserwator lokalny", "kurs skautingu ZPN", "skaut PZPN (certyfikat)", "skaut międzynarodowy", "główny skaut / dyrektor skautingu"][l - 1] ?? "kurs ZPN";
     default: return "";
   }

@@ -174,6 +174,13 @@ EMBLEMATY = [
     # Żywiec ma własne emblematy klas (aZyw/bZyw), okręgówki łączą podokręgi → znak Śl. ZPN
     *[{"woj": "sla", "klucz": "sla_pod_" + k, "wzor": r"^Klasa [ABC] — śląska \((" + "|".join(re.escape(g) for g, kk in _SL_POD.items() if kk == k) + r")\)$",
        "url": _SL + k + ".png", "strona": "https://slzpn.pl/"} for k in sorted(set(_SL_POD.values()))],
+    # PODKARPACKIE — okręgówki i klasy A/B prowadzą podokręgi PZPN: oryginalne znaki podokręgów z wektorowej „rodziny znaków”
+    # Podkarpackiego ZPN (podkarpackizpn.pl/logo/, PDF 2022-09-28, strona 3 — wersja na granatowe tło; tło usunięte w wektorze)
+    *[{"woj": "pkr", "klucz": "pkr_pod_" + slug_(g), "wzor": r"^(Klasa okręgowa|Klasa [AB]) — podkarpacka \\(" + g + r"\\b",
+       "url": "https://podkarpackizpn.pl/wp-content/uploads/2023/01/Podkarpacki-ZPN-rodzina-znakow-2022-09-28.pdf",
+       "pdf_wektor": {"strona": 3, "tlo": "M 57.578125 537.429688 ", "okno": [x0, 318.0, x0 + 63.5, 384.5]},
+       "strona": "https://podkarpackizpn.pl/logo/"}
+      for g, x0 in [("Rzeszów", 60.0), ("Dębica", 172.9), ("Jarosław", 281.5), ("Krosno", 398.9), ("Stalowa Wola", 501.7)]],
 ]
 ZRODLO_LIGI = "patrz pole „strona” przy każdym emblemacie"
 
@@ -185,6 +192,32 @@ def popraw_naroznik(im: Image.Image) -> Image.Image:
     k = int(0.12 * w)
     a[h - k:, :k, 3] = np.minimum(a[h - k:, :k, 3], a[h - k:, w - k:, 3][:, ::-1])
     return Image.fromarray(a, "RGBA")
+
+
+_WEKTOR = {}
+
+
+def _pdf_wektor(b: bytes, w: dict) -> Image.Image:
+    """Strona PDF → SVG (pdftocairo) bez prostokąta tła → PNG 1000 dpi (Inkscape) → wycinek okna [pt] przycięty do alfy."""
+    import subprocess, tempfile
+    klucz = (hash(b), w["strona"], w["tlo"])
+    if klucz not in _WEKTOR:
+        with tempfile.TemporaryDirectory() as t:
+            open(f"{t}/a.pdf", "wb").write(b)
+            subprocess.run(["pdftocairo", "-svg", "-f", str(w["strona"]), "-l", str(w["strona"]), f"{t}/a.pdf", f"{t}/a.svg"], check=True)
+            svg = open(f"{t}/a.svg", encoding="utf-8").read()
+            svg2 = re.sub(r'<path[^>]*d="' + re.escape(w["tlo"]) + r'[^"]*"\s*/>', "", svg, count=1)
+            if svg2 == svg:
+                raise ValueError("nie znaleziono prostokąta tła w PDF")
+            open(f"{t}/b.svg", "w", encoding="utf-8").write(svg2)
+            subprocess.run(["inkscape", f"{t}/b.svg", "--export-type=png", "--export-dpi=1000", "--export-background-opacity=0", "-o", f"{t}/b.png"],
+                           check=True, capture_output=True)
+            _WEKTOR[klucz] = Image.open(f"{t}/b.png").convert("RGBA")
+    im = _WEKTOR[klucz]
+    k = 1000 / 72
+    x0, y0, x1, y1 = w["okno"]
+    wyc = im.crop((round(x0 * k), round(y0 * k), round(x1 * k), round(y1 * k)))
+    return wyc.crop(wyc.getbbox())
 
 
 def _bajty(e):
@@ -213,7 +246,7 @@ def ligi():
         b = _bajty(e)
         if not b:
             log(f"  ! {e['klucz']}: brak pliku {e['url']} {e.get('zip', '')}"); continue
-        im = Image.open(io.BytesIO(b)).convert("RGBA")
+        im = _pdf_wektor(b, e["pdf_wektor"]) if e.get("pdf_wektor") else Image.open(io.BytesIO(b)).convert("RGBA")
         if e.get("naroznik"):
             im = popraw_naroznik(im)
         a = np.array(im)

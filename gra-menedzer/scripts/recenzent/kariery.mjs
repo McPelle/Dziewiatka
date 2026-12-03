@@ -27,7 +27,7 @@ export async function fotografujKariery(chromium, { url, wy, rozmiary, dpr = 2, 
       let nrK = nrStart; const r0 = rekordy.length, n0 = nawigacja.length;
       for (let t = 0; t < 240 && wolnaPamiec() < 3000; t++) await new Promise((r) => setTimeout(r, 5000));
       const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-      const ctx = await b.newContext({ viewport: { width: szer, height: wys }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, locale: "pl-PL", timezoneId: "Europe/Warsaw" });
+      const ctx = await b.newContext({ viewport: { width: szer, height: wys }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
       const p = await ctx.newPage(); let konsola = [];
       p.on("console", (m) => { if (m.type() === "error") konsola.push(m.text().replace(/\s+/g, " ").slice(0, 240)); });
       p.on("pageerror", (e) => konsola.push("pageerror: " + String(e.message).slice(0, 240)));

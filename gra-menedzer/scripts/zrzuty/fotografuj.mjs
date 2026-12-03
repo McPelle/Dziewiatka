@@ -70,7 +70,9 @@ function grupuj(us) {
 async function sesjaRaz(szer, wys, nazwaSekcji, cialo) {
   const rozmiar = `${szer}x${wys}`;
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
-  const kontekst = await b.newContext({ viewport: { width: szer, height: wys }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true, locale: "pl-PL", timezoneId: "Europe/Warsaw" });
+  const kontekst = await b.newContext({ viewport: { width: szer, height: wys }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true, locale: "pl-PL", timezoneId: "Europe/Warsaw",
+    // build strony (PWA): service worker przy pierwszej instalacji przeładowuje stronę i dociąga ~140 MB w tle — do zrzutów zbędny
+    serviceWorkers: "block" });
   const p = await kontekst.newPage();
   let konsola = [];
   p.on("console", (m) => { if (m.type() === "error") konsola.push(m.text().replace(/\s+/g, " ").slice(0, 240)); });
@@ -158,11 +160,12 @@ async function sesjaRaz(szer, wys, nazwaSekcji, cialo) {
     },
     async start(czyscic = true) {
       await p.goto(URL_GRY, { timeout: 180000 });
+      await p.waitForLoadState("load").catch(() => {});
       // czysty stan (bez zapisu), pełna grafika 3D, bez muzyki (wyskakujący pasek „Teraz gra” zasłaniałby treść)
-      await p.evaluate(async (czyscic) => {
+      for (let i = 0; i < 3; i++) try { await p.evaluate(async (czyscic) => {
         if (czyscic) { localStorage.clear(); try { for (const d of (await indexedDB.databases?.()) ?? []) indexedDB.deleteDatabase(d.name); } catch { /* */ } }
         localStorage.setItem("dz_lekka", "0"); localStorage.setItem("muzyka", "0");
-      }, czyscic);
+      }, czyscic); break; } catch { await p.waitForTimeout(2000); await p.waitForLoadState("load").catch(() => {}); } // przeładowanie w trakcie — ponów
       await p.reload({ timeout: 180000 });
       await p.getByText("Nowa kariera").first().waitFor({ state: "visible", timeout: 90000 }).catch(() => {});
       await czekaj(2500); konsola = [];

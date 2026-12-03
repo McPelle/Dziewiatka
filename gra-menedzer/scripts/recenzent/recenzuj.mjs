@@ -75,7 +75,17 @@ if (!arg("--zrzuty")) {
   await new Promise((ok) => { const p = spawn("node", opcje, { cwd: GRA, stdio: "inherit" }); p.on("exit", ok); });
 }
 const raportZrzutow = JSON.parse(fs.readFileSync(path.join(ZRZUTY, "raport.json"), "utf8"));
-let rekordy = raportZrzutow.zrzuty; const nawigacja = [...(raportZrzutow.nawigacja ?? [])];
+let rekordy = raportZrzutow.zrzuty; let nawigacja = [...(raportZrzutow.nawigacja ?? [])];
+// --dolacz katalog[,katalog…]: dołącza zrzuty z innych przebiegów generatora (np. powtórzona sekcja --tylko mecz3d);
+// ich pliki są kopiowane do katalogu zrzutów, a rekordy tych samych sekcji i rozmiarów zastępują dotychczasowe
+for (const kat of (arg("--dolacz") ?? "").split(",").filter(Boolean).map((k) => path.resolve(k))) {
+  const r = JSON.parse(fs.readFileSync(path.join(kat, "raport.json"), "utf8"));
+  const sekcje = new Set(r.zrzuty.map((z) => z.sekcja + "|" + z.rozmiar));
+  rekordy = rekordy.filter((z) => !sekcje.has(z.sekcja + "|" + z.rozmiar));
+  nawigacja = nawigacja.filter((n) => !sekcje.has(n.krok.split("/")[0] + "|" + n.rozmiar));
+  for (const z of r.zrzuty) { fs.mkdirSync(path.dirname(path.join(ZRZUTY, z.plik)), { recursive: true }); fs.copyFileSync(path.join(kat, z.plik), path.join(ZRZUTY, z.plik)); }
+  rekordy.push(...r.zrzuty); nawigacja.push(...(r.nawigacja ?? [])); log(`• dołączono ${r.zrzuty.length} zrzutów z ${kat}`);
+}
 
 if (!flaga("--bez-kariery") && !(arg("--zrzuty") && fs.existsSync(path.join(ZRZUTY, "kariery.json")))) {
   await uruchomSerwer();

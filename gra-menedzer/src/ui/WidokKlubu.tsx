@@ -113,7 +113,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 <Info etyk="Pojemność" wart={`${liczba(real?.pojemnosc ?? klub.pojemnosc)} miejsc`} />
                 {klub.murawa ? <Info etyk="Murawa" wart={klub.murawa === "podgrzewana" ? "naturalna (podgrzewana)" : klub.murawa === "sztuczna" ? "sztuczna" : "naturalna"} /> : null}
                 {(real?.adres || klub.adres) ? <Info etyk="Adres" wart={real?.adres ?? klub.adres} /> : null}
-                {(real?.rok || klub.zalozony) ? <Info etyk="Rok założenia" wart={String(real?.rok ?? klub.zalozony)} /> : null}
+                {(klub.zalozony || real?.rok) ? <Info etyk="Rok założenia" wart={String(klub.zalozony ?? real?.rok)} /> : null}
               </View>
 
               <View style={{ marginTop: 14 }}>

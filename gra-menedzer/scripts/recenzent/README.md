@@ -76,6 +76,7 @@ zapisze odciski obrazów, względem których ocena była wystawiona (`--nadpisz-
 | `--buduj` | najpierw build strony (expo export + build-strona) do `<tmp>/recenzja/build/` |
 | `--strona katalog` / `--url adres` | gotowy build strony / działający serwer gry |
 | `--zrzuty katalog` | nie fotografuje — ocenia gotowy przebieg generatora zrzutów |
+| `--dolacz katalog[,…]` | dołącza zrzuty z innych przebiegów generatora (np. powtórzone `--tylko mecz3d`); zastępują te same sekcje i rozmiary |
 | `--bez-kariery`, `--kariery 1liga,pomorskie_a` | bez dodatkowych karier / tylko wybrane |
 | `--rozmiary`, `--tylko`, `--scenariusze`, `--wiecej`, `--dpr`, `--szybko` | przekazywane do `scripts/zrzuty/fotografuj.mjs` |
 | `--baza katalog`, `--wyjscie katalog` | katalog recenzji / konkretnego przebiegu |
