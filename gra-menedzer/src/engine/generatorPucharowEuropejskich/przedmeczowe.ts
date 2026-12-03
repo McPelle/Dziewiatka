@@ -28,6 +28,8 @@ export const PULA_GOSCI = 0.05;
 const NAZWA: Record<Rozg, string> = { LM: "Ligi Mistrzów", LE: "Ligi Europy", LK: "Ligi Konferencji" };
 const NAZWA_EN: Record<Rozg, string> = { LM: "Champions League", LE: "Europa League", LK: "Conference League" };
 
+const DALEKO = ["ISL", "KAZ", "AZE", "ARM", "GEO", "CYP", "ISR", "POR", "ESP", "FRO", "MLT", "IRL", "NIR", "SCO", "WAL", "ENG", "TUR", "GIB", "AND"];
+const loty = (n: number) => (n === 1 ? "lot czarterowy" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} loty czarterowe` : `${n} lotów czarterowych`);
 const w = <T,>(R: Rng, t: readonly T[]): T => t[Math.floor(R() * t.length) % t.length];
 const idGry = (k: string) => (k.startsWith("pl:") ? k.slice(3) : undefined);
 
@@ -38,7 +40,7 @@ function pojemnosc(s: StanGry, sz: SezonUefa, k: string): number {
 }
 function miasto(s: StanGry, sz: SezonUefa, k: string): string {
   const id = idGry(k); if (id && s.kluby[id]) return s.kluby[id].miasto;
-  return klubPoId(k)?.miasto ?? KRAJE[sz.uczestnicy[k]?.kraj ?? ""]?.nazwa ?? "";
+  return (klubPoId(k)?.miasto ?? KRAJE[sz.uczestnicy[k]?.kraj ?? ""]?.nazwa ?? "").replace(/^[Gg]mina /, "");
 }
 
 /** Komunikaty przedmeczowe dla meczów klubu gracza; wołane codziennie z dzienUefa (idempotentnie: sz.zapowiedzi). */
@@ -66,7 +68,8 @@ export function tekstBiletow(s: StanGry, sz: SezonUefa, m: MeczU): string {
   }
   if (uSiebie) {
     const poj = moj?.pojemnosc ?? 15000; const pula = Math.max(300, Math.round(poj * PULA_GOSCI));
-    const kraj = KRAJE[ryw?.kraj ?? ""]?.nazwa ?? ""; const przyjedzie = Math.round(pula * (0.25 + R() * 0.75));
+    const kraj = KRAJE[ryw?.kraj ?? ""]?.nazwa ?? ""; const daleko = DALEKO.includes(ryw?.kraj ?? "");
+    const przyjedzie = Math.max(30, Math.round(Math.min(pula, pula * (0.25 + R() * 0.75) * (daleko ? 0.2 : 1) * (0.6 + Math.min(1, (ryw?.sila ?? 60) / 80)))));
     const zamkniety = (moj?.sankcje?.sektorGosciZamkniety ?? 0) > 0;
     return zamkniety
       ? `🎟️ ${etap} ${NAZWA[m.r]}: sektor gości zamknięty (kara) — kibice ${ryw?.nazwa ?? "rywala"} nie dostaną biletów.`
@@ -74,15 +77,15 @@ export function tekstBiletow(s: StanGry, sz: SezonUefa, m: MeczU): string {
   }
   // wyjazd
   const zakaz = (moj?.sankcje?.zakazWyjazdowy ?? 0) > 0;
-  const recydywa = Object.values(sz.mecze).filter((x) => x.pirotechnika && (x.d === sz.mojKlub || x.g === sz.mojKlub)).length >= 2;
+  const recydywa = Object.values(sz.mecze).filter((x) => x.pirotechnika && x.data < m.data && (x.d === sz.mojKlub || x.g === sz.mojKlub)).length >= 2;
   if (zakaz || recydywa) return `🎟️ ⛔ ${etap} ${NAZWA[m.r]}: ${recydywa ? "po kolejnej karze za pirotechnikę UEFA zakazała sprzedaży biletów naszym kibicom na mecz wyjazdowy" : "obowiązuje zakaz wyjazdowy"} — sektor gości na stadionie rywala${miasto(s, sz, m.d) ? ` (${miasto(s, sz, m.d)})` : ""} pozostanie pusty. Klub apeluje, by nie kupować biletów w innych sektorach.`;
   const poj = m.widzowie ? Math.max(m.widzowie, pojemnosc(s, sz, m.d)) : pojemnosc(s, sz, m.d);
   const pula = Math.max(200, Math.round(poj * PULA_GOSCI));
   const zaufanie = s.zaufanieKibicow ?? 60; const kraj = ryw?.kraj ?? "";
-  const daleko = ["ISL", "KAZ", "AZE", "ARM", "GEO", "CYP", "ISR", "POR", "ESP", "FRO", "MLT", "IRL", "NIR", "SCO", "WAL", "ENG", "TUR"].includes(kraj);
+  const daleko = DALEKO.includes(kraj);
   const popyt = pula * (0.35 + (zaufanie / 100) * 0.9 + (["LP", "KPO", "R16", "QF", "SF"].includes(m.e) ? 0.6 : 0) - (daleko ? 0.35 : 0) + R() * 0.5);
   const sprzedane = Math.min(pula, Math.max(40, Math.round(popyt)));
-  const czarter = sprzedane > 400 && R() < 0.6 ? ` Stowarzyszenie kibiców organizuje ${Math.max(1, Math.round(sprzedane / 180))} lotów czarterowych${daleko ? "" : " i autokary"}.` : daleko ? " Większość jedzie z przesiadkami — część przez okoliczne lotniska." : " Kibice jadą autokarami i pociągiem.";
+  const czarter = sprzedane > 400 && R() < 0.6 ? ` Stowarzyszenie kibiców organizuje ${loty(Math.max(1, Math.round(sprzedane / 180)))}${daleko ? "" : " i autokary"}.` : daleko ? " Większość jedzie z przesiadkami — część przez okoliczne lotniska." : " Kibice jadą autokarami i pociągiem.";
   return `🎟️ ${etap} ${NAZWA[m.r]}: pula dla naszych kibiców na wyjeździe${miasto(s, sz, m.d) ? ` (${miasto(s, sz, m.d)})` : ""} — ${pula.toLocaleString("pl-PL")} biletów (5% pojemności), cena maks. ${cena} €. ${sprzedane >= pula ? "Wyprzedane w kilka godzin." : `Sprzedano ${sprzedane.toLocaleString("pl-PL")}.`}${czarter} Bilety imienne — tylko dla osób z kartą kibica klubu.`;
 }
 
@@ -96,7 +99,7 @@ const lotnisko = (miasto: string) => `czarterem ${LOTNISKA.find(([r]) => r.test(
 export function tekstyMD1(s: StanGry, sz: SezonUefa, m: MeczU): string[] {
   const R = rng(sz.ziarno, m.id, "md1"); const moj = s.kluby[s.mojKlub]; const uSiebie = m.d === sz.mojKlub;
   const rywK = uSiebie ? m.g : m.d; const ryw = sz.uczestnicy[rywK]; const rywN = ryw?.nazwa ?? "rywal";
-  const gdzie = uSiebie ? moj?.miasto ?? "" : miasto(s, sz, m.d); const obiekt = m.e === "F" ? m.obiekt ?? "stadion finału" : uSiebie ? moj?.stadion ?? "nasz stadion" : (m.obiekt ?? klubPoId(m.d)?.stadion ?? "stadion rywala");
+  const gdzie = uSiebie ? moj?.miasto ?? "" : miasto(s, sz, m.d); const obiekt = m.e === "F" ? m.obiekt ?? "stadion finału" : uSiebie ? moj?.stadion ?? "nasz stadion" : (m.obiekt ?? klubPoId(m.d)?.stadion ?? "stadion rywala").replace(/[Gg]mina /, "");
   const godzT = w(R, ["18:00", "18:30", "19:00", "19:45", "20:00"]); const godzK = w(R, ["17:00", "17:15", "17:45", "18:15"]);
   const out: string[] = [];
   if (m.e === "F") out.push(`✈️ Obie drużyny są już na miejscu finału (${obiekt}). Oficjalny trening na stadionie finału o ${godzT} — pierwsze 15 minut otwarte dla mediów, później za zamkniętymi drzwiami.`);
@@ -116,7 +119,7 @@ export function tekstyMD1(s: StanGry, sz: SezonUefa, m: MeczU): string[] {
   const pyt: [string, string][] = [
     [`Czego spodziewa się pan po jutrzejszym rywalu — ${rywN}?`, `What do you expect from ${rywN}?`],
     [`Jak wygląda sytuacja kadrowa przed meczem?`, `How is the squad ahead of the game?`],
-    [`Co oznacza dla klubu ${etap.toLowerCase()} ${NAZWA[m.r]}?`, `What does this ${NAZWA_EN[m.r]} tie mean for the club?`],
+    [`Co oznacza dla klubu ${m.e === "LP" ? "faza ligowa" : etap} ${NAZWA[m.r]}?`, `What does this ${NAZWA_EN[m.r]} tie mean for the club?`],
     [`Czy liga w weekend wpłynie na wyjściowy skład?`, `Will the weekend league fixture affect your line-up?`],
   ];
   const odp: [string, string][] = [

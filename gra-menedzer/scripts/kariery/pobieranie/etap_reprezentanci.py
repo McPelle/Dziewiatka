@@ -35,10 +35,17 @@ def mecze_sezonu(sezon: int) -> dict:
     wyn = {}
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", h, re.S):
         t = m90.txt(row)
-        d = data_iso(t)
-        m = re.search(r"Polska\s*-\s*([^0-9(]+?)\s+\d+-\d+|([^0-9]+?)\s*-\s*Polska\s+\d+-\d+", t)
-        if d and m:
-            wyn.setdefault(d, (m.group(1) or m.group(2)).strip())
+        m = re.match(r"(\d{4}-\d{2}-\d{2}) \d{1,2}:\d{2} (.*?) (\d+)-(\d+)\s*(.*)$", t)
+        if not m or len(t) > 200 or "Polska" not in t:
+            continue
+        przed, po = m.group(2), m.group(5).strip()
+        if po.startswith("Polska"):
+            k = re.search(r"\s(?:LN|tow\.|el\.\S+|f\.\S+|bar\.\S*|[a-zA-ZŚ]+\.[A-ZŚ]\S*)\s(.+)$", przed)
+            rywal = k.group(1).strip() if k else None
+        else:
+            rywal = re.sub(r"\s+(pd\.|k\.|dogr\.).*$", "", po).strip()
+        if rywal:
+            wyn.setdefault(m.group(1), rywal)
     return wyn
 
 
