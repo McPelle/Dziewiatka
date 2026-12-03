@@ -176,7 +176,7 @@ EMBLEMATY = [
        "url": _SL + k + ".png", "strona": "https://slzpn.pl/"} for k in sorted(set(_SL_POD.values()))],
     # PODKARPACKIE — okręgówki i klasy A/B prowadzą podokręgi PZPN: oryginalne znaki podokręgów z wektorowej „rodziny znaków”
     # Podkarpackiego ZPN (podkarpackizpn.pl/logo/, PDF 2022-09-28, strona 3 — wersja na granatowe tło; tło usunięte w wektorze)
-    *[{"woj": "pkr", "klucz": "pkr_pod_" + slug_(g), "wzor": r"^(Klasa okręgowa|Klasa [AB]) — podkarpacka \\(" + g + r"\\b",
+    *[{"woj": "pkr", "klucz": "pkr_pod_" + slug_(g), "wzor": r"^(Klasa okręgowa|Klasa [AB]) — podkarpacka \(" + g + r"[ )]",
        "url": "https://podkarpackizpn.pl/wp-content/uploads/2023/01/Podkarpacki-ZPN-rodzina-znakow-2022-09-28.pdf",
        "pdf_wektor": {"strona": 3, "tlo": "M 57.578125 537.429688 ", "okno": [x0, 318.0, x0 + 63.5, 384.5]},
        "strona": "https://podkarpackizpn.pl/logo/"}
@@ -220,8 +220,13 @@ def _pdf_wektor(b: bytes, w: dict) -> Image.Image:
     return wyc.crop(wyc.getbbox())
 
 
+_PAMIEC = {}
+
+
 def _bajty(e):
-    b = pobierz(e["url"], CACHE, binarny=True)
+    if e["url"] not in _PAMIEC:  # duże archiwa ZIP: jedno rozpakowanie z cache na cały przebieg
+        _PAMIEC[e["url"]] = pobierz(e["url"], CACHE, binarny=True)
+    b = _PAMIEC[e["url"]]
     if not b:
         return None
     if b[:2] == b"<!" or b[:5].lower() == b"<html":

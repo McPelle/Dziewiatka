@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { Image, Platform, Text, View } from "react-native";
+import { uriLogo } from "./logoSponsora";
 import { hashNazwy } from "./barwy";
 
 // Wygenerowane logo marki (oryginalne, deterministyczne z nazwy) — bez znaków towarowych.
@@ -14,7 +15,11 @@ function monogram(nazwa: string): string {
   return nazwa.slice(0, 2).toUpperCase();
 }
 
-export function LogoMarki({ nazwa, rozmiar = 22 }: { nazwa: string; rozmiar?: number }) {
+export function LogoMarki({ nazwa, rozmiar = 22, pelne }: { nazwa: string; rozmiar?: number; /** logo poziome (znak + napis) zamiast samego znaku */ pelne?: boolean }) {
+  // studio graficzne: znak marki z DNA nazwy (logoSponsora.ts) — wektor, ostry w każdej rozdzielczości
+  if (Platform.OS === "web") {
+    return <Image source={{ uri: uriLogo(nazwa, { uklad: pelne ? "poziomy" : "znak", tlo: "#ffffff" }) }} style={{ width: pelne ? rozmiar * 3.4 : rozmiar, height: rozmiar }} resizeMode="contain" accessibilityLabel={nazwa} />;
+  }
   const h = hashNazwy(nazwa);
   const [tlo, akcent] = PALETA[h % PALETA.length];
   const ksztalt = h % 3; // 0 koło, 1 kwadrat, 2 tarcza
