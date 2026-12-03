@@ -56,6 +56,7 @@ SO: Unia Gniewkowo — „Apator Toruń” (zgoda): brak w grze / niejednoznaczn
 SO: Rodło Kwidzyn — „Szajka Kwidzyn” (kosa): brak w grze / niejednoznaczne
 SO: Kaszubia Kościerzyna — „Wisła Tczew” (zgoda): brak w grze / niejednoznaczne
 SPRZECZNOŚĆ kart SO: Goplania Inowrocław – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
+NIEPOTWIERDZONE (wiadomość 2024-10-15: uklad, obie karty SO 2026 bez tej relacji): KKS 1925 Kalisz – Ruch Chorzów
 SPRZECZNOŚĆ kart SO: Kujawiak Kowal – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
 SPRZECZNOŚĆ kart SO: Legia Chełmża – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
 NAZWA SPOZA GRY w dotychczasowych danych: Apator Toruń (powiązania: Elana Toruń)

@@ -3,13 +3,13 @@
  "zapis": "2026-12-03",
  "statystyka": {
   "aktualne": 775,
-  "byle": 174,
+  "byle": 186,
   "zgody": 133,
   "uklady": 42,
   "kosy": 600,
   "byle_brak_na_kartach": 141,
   "derby": 0,
-  "zagraniczne": 39,
+  "zagraniczne": 32,
   "aliasy_nazw": 75,
   "kart_SO_w_grze": 165,
   "linkow_wiki": 0
@@ -101,6 +101,16 @@
     "odczyt": "2026-12-03",
     "do": 2019,
     "uwaga": "koniec 03.11.2019"
+   },
+   {
+    "zr": "news",
+    "strona": "Arka Gdynia",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-arki-z-gornikiem-walbrzych/",
+    "odczyt": "2026-12-03",
+    "do": 2019,
+    "data": "2019-11-03"
    }
   ],
   "Arka Gdynia | Jagiellonia Białystok": [
@@ -374,6 +384,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Astra Krotoszyn",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-astra-jarota/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-01-19"
    }
   ],
   "Astra Krotoszyn | KKS 1925 Kalisz": [
@@ -540,6 +560,18 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "BKS Stal Bielsko-Biała | Legia Warszawa": [
+   {
+    "zr": "news",
+    "strona": "BKS Stal Bielsko-Biała",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-ukladu-na-linii-bks-stal-bielsko-biala-legia-warszawa/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-06-15"
    }
   ],
   "BKS Stal Bielsko-Biała | Miedź Legnica": [
@@ -1270,6 +1302,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/chemik-kedzierzyn-kozle/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Raków Częstochowa",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowa-zgoda-rakow-chemik/",
+    "odczyt": "2026-12-03",
+    "od": 2016,
+    "data": "2016-02-27"
    }
   ],
   "Chełmianka Chełm | Górnik Łęczna": [
@@ -1328,6 +1370,16 @@
     "odczyt": "2026-12-03",
     "do": 2018,
     "uwaga": "koniec 06.05.2018"
+   },
+   {
+    "zr": "news",
+    "strona": "Motor Lublin",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-motoru-z-chelmianka/",
+    "odczyt": "2026-12-03",
+    "do": 2018,
+    "data": "2018-05-06"
    }
   ],
   "Chełmianka Chełm | Podlasie Biała Podlaska": [
@@ -1772,6 +1824,16 @@
     "odczyt": "2026-12-03",
     "do": 2017,
     "uwaga": "koniec 19.10.2017"
+   },
+   {
+    "zr": "news",
+    "strona": "Cracovia",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-linii-cracovia-polonia-warszawa/",
+    "odczyt": "2026-12-03",
+    "do": 2017,
+    "data": "2017-10-19"
    }
   ],
   "Cracovia | Ruch Chorzów": [
@@ -1938,6 +2000,18 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/czarni-jaslo/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Czarni 1910 Jasło | Orzeł Przeworsk": [
+   {
+    "zr": "news",
+    "strona": "Czarni 1910 Jasło",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-czarni-jaslo-orzel-przeworsk/",
+    "odczyt": "2026-12-03",
+    "do": 2015,
+    "data": "2015-05-16"
    }
   ],
   "Czarni 1910 Jasło | Polonia Przemyśl": [
@@ -2510,6 +2584,18 @@
     "odczyt": "2026-12-03"
    }
   ],
+  "Ekoball Stal Sanok | Unia Tarnów": [
+   {
+    "zr": "news",
+    "strona": "Unia Tarnów",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-ukladu-unii-tarnow-ze-stala-sanok/",
+    "odczyt": "2026-12-03",
+    "do": 2020,
+    "data": "2020-07-31"
+   }
+  ],
   "Elana Toruń | GKS Bełchatów": [
    {
     "zr": "so",
@@ -2558,6 +2644,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/kks-1925-kalisz/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Elana Toruń",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/zgoda-elany-torun-i-kks-u-kalisz/",
+    "odczyt": "2026-12-03",
+    "od": 2019,
+    "data": "2019-05-19"
    }
   ],
   "Elana Toruń | Kujawiak Kowal": [
@@ -2716,6 +2812,16 @@
     "odczyt": "2026-12-03",
     "do": 2025,
     "uwaga": "koniec 01.10.2025"
+   },
+   {
+    "zr": "news",
+    "strona": "Ruch Chorzów",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-ruchu-chorzow-i-elany-torun/",
+    "odczyt": "2026-12-03",
+    "do": 2025,
+    "data": "2025-10-01"
    }
   ],
   "Elana Toruń | Sparta Brodnica": [
@@ -2748,6 +2854,26 @@
     "odczyt": "2026-12-03",
     "do": 2025,
     "uwaga": "koniec 03.10.2025"
+   },
+   {
+    "zr": "news",
+    "strona": "Elana Toruń",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibolskiej-mapie-polski-2/",
+    "odczyt": "2026-12-03",
+    "od": 2018,
+    "data": "2018-08-23"
+   },
+   {
+    "zr": "news",
+    "strona": "Stal Rzeszów",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-ukladu-na-linii-stal-rzeszow-elana-torun/",
+    "odczyt": "2026-12-03",
+    "do": 2025,
+    "data": "2025-10-03"
    }
   ],
   "Elana Toruń | Widzew Łódź": [
@@ -2768,6 +2894,16 @@
     "url": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
     "odczyt": "2026-12-03",
     "uwaga": "0d 01.09.2018"
+   },
+   {
+    "zr": "news",
+    "strona": "Widzew Łódź",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/zgoda-widzewa-z-elana/",
+    "odczyt": "2026-12-03",
+    "od": 2018,
+    "data": "2018-09-01"
    }
   ],
   "Elana Toruń | Włocłavia Włocławek": [
@@ -3066,6 +3202,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "GKS 62 Jastrzębie",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-w-wojewodztwie-slaskim/",
+    "odczyt": "2026-12-03",
+    "od": 2018,
+    "data": "2018-05-12"
    }
   ],
   "GKS 62 Jastrzębie | Polonia Bytom": [
@@ -3150,6 +3296,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Hutnik Kraków",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibolskiej-mapie-polski-3/",
+    "odczyt": "2026-12-03",
+    "od": 2018,
+    "data": "2018-10-28"
    }
   ],
   "GKS Bełchatów | Olimpia Pogoń Staszów": [
@@ -3288,6 +3444,16 @@
     "odczyt": "2026-12-03",
     "do": 2025,
     "uwaga": "koniec 13.12.2025"
+   },
+   {
+    "zr": "news",
+    "strona": "GKS Katowice",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-slaskiej-trojcy/",
+    "odczyt": "2026-12-03",
+    "do": 2025,
+    "data": "2025-12-13"
    }
   ],
   "GKS Katowice | JKS 1909 Jarosław": [
@@ -3390,6 +3556,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "GKS Katowice",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-kibolskiej-mapie-polski/",
+    "odczyt": "2026-12-03",
+    "od": 2017,
+    "data": "2017-11-04"
    }
   ],
   "GKS Katowice | Ruch Chorzów": [
@@ -4148,6 +4324,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/gwardia-koszalin/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Gryf Wejherowo",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowe-zgody-na-kibicowskiej-mapie-polski/",
+    "odczyt": "2026-12-03",
+    "od": 2022,
+    "data": "2022-09-20"
    }
   ],
   "Gryf Wejherowo | Kaszubia Kościerzyna": [
@@ -4246,6 +4432,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/gwardia-koszalin/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Górnik Konin",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-gornika-konin-z-gwardia-koszalin/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-11-06"
    }
   ],
   "Gwardia Koszalin | Górnik Wałbrzych": [
@@ -4258,6 +4454,16 @@
     "odczyt": "2026-12-03",
     "do": 2019,
     "uwaga": "koniec 03.11.2019"
+   },
+   {
+    "zr": "news",
+    "strona": "Górnik Wałbrzych",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/gornik-walbrzych-zakonczyl-zgode-z-gwardia/",
+    "odczyt": "2026-12-03",
+    "do": 2019,
+    "data": "2019-11-03"
    }
   ],
   "Gwardia Koszalin | Kotwica Kołobrzeg": [
@@ -4420,6 +4626,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/ostrovia-ostrow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Górnik Konin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowa-zgoda-na-kibicowskiej-mapie-polski/",
+    "odczyt": "2026-12-03",
+    "od": 2021,
+    "data": "2021-08-28"
    }
   ],
   "Górnik Konin | Włocłavia Włocławek": [
@@ -4438,6 +4654,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Włocłavia Włocławek",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibicowskiej-mapie-polski/",
+    "odczyt": "2026-12-03",
+    "od": 2017,
+    "data": "2017-06-11"
    }
   ],
   "Górnik Wałbrzych | Karkonosze Jelenia Góra": [
@@ -4656,6 +4882,16 @@
     "odczyt": "2026-12-03",
     "do": 2025,
     "uwaga": "koniec 13.12.2025"
+   },
+   {
+    "zr": "news",
+    "strona": "ROW 1964 Rybnik",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-slaskiej-trojcy/",
+    "odczyt": "2026-12-03",
+    "do": 2025,
+    "data": "2025-12-13"
    }
   ],
   "Górnik Zabrze | Raków Częstochowa": [
@@ -4856,6 +5092,18 @@
     "odczyt": "2026-12-03"
    }
   ],
+  "Górnik Łęczyca | Nasza Dyskobolia Grodzisk Wielkopolski": [
+   {
+    "zr": "news",
+    "strona": "Nasza Dyskobolia Grodzisk Wielkopolski",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-dyskobolia-grodzisk-wielkopolski-gornik-leczyca/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-09-28"
+   }
+  ],
   "Hetman Zamość | Motor Lublin": [
    {
     "zr": "so",
@@ -4876,6 +5124,16 @@
     "odczyt": "2026-12-03",
     "od": 2026,
     "uwaga": "od 04.07.2026, wcześniej układ od 28.04.2018"
+   },
+   {
+    "zr": "news",
+    "strona": "Motor Lublin",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibolskiej-mapie-polski/",
+    "odczyt": "2026-12-03",
+    "od": 2018,
+    "data": "2018-04-29"
    }
   ],
   "Hetman Zamość | Podlasie Biała Podlaska": [
@@ -5064,6 +5322,18 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Igloopol Dębica | Unia Oświęcim": [
+   {
+    "zr": "news",
+    "strona": "Unia Oświęcim",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/uklad-unii-i-igloopolu-przechodzi-do-historii/",
+    "odczyt": "2026-12-03",
+    "do": 2019,
+    "data": "2019-08-24"
    }
   ],
   "Igloopol Dębica | Wisłoka Dębica": [
@@ -5256,6 +5526,16 @@
     "odczyt": "2026-12-03",
     "od": 2019,
     "uwaga": "od 17.08.2019"
+   },
+   {
+    "zr": "news",
+    "strona": "Jagiellonia Białystok",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowa-zgoda-kibicow-jagiellonii/",
+    "odczyt": "2026-12-03",
+    "od": 2019,
+    "data": "2019-08-18"
    }
   ],
   "Jagiellonia Białystok | Stomil Olsztyn": [
@@ -5460,6 +5740,16 @@
     "odczyt": "2026-12-03",
     "od": 2023,
     "uwaga": "od 28.05.2023"
+   },
+   {
+    "zr": "news",
+    "strona": "KKS 1925 Kalisz",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowa-zgoda-na-kibicowskiej-mapie-polski-2/",
+    "odczyt": "2026-12-03",
+    "od": 2023,
+    "data": "2023-05-29"
    }
   ],
   "KKS 1925 Kalisz | Lech Poznań": [
@@ -5526,6 +5816,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/kks-1925-kalisz/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Widzew Łódź",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibicowskiej-mapie-polski-2/",
+    "odczyt": "2026-12-03",
+    "od": 2018,
+    "data": "2018-06-12"
    }
   ],
   "KP Starogard Gdański | Kaszubia Kościerzyna": [
@@ -5826,6 +6126,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Stal Rzeszów",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowa-zgoda-gornik-zabrze-hajduk-split/",
+    "odczyt": "2026-12-03",
+    "od": 2016,
+    "data": "2016-02-20"
    }
   ],
   "Karpaty Krosno | Stal Stalowa Wola": [
@@ -6004,6 +6314,28 @@
     "odczyt": "2026-12-03",
     "do": 2018,
     "uwaga": "koniec 23.12.2018"
+   },
+   {
+    "zr": "news",
+    "strona": "Sandecja Nowy Sącz",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-sandecji-z-korona-kielce/",
+    "odczyt": "2026-12-03",
+    "do": 2018,
+    "data": "2018-12-23"
+   }
+  ],
+  "Korona Kielce | Stal Mielec": [
+   {
+    "zr": "news",
+    "strona": "Korona Kielce",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-korony-ze-stala-mielec/",
+    "odczyt": "2026-12-03",
+    "do": 2017,
+    "data": "2017-07-22"
    }
   ],
   "Korona Kielce | Stal Stalowa Wola": [
@@ -6076,6 +6408,36 @@
     "odczyt": "2026-12-03",
     "od": 2019,
     "uwaga": "od 18.10.2019 do 07.07.2026"
+   },
+   {
+    "zr": "news",
+    "strona": "Kotwica Kołobrzeg",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/kotwica-i-pogon-oficjalnie-z-ukladem/",
+    "odczyt": "2026-12-03",
+    "od": 2017,
+    "data": "2017-05-15"
+   },
+   {
+    "zr": "news",
+    "strona": "Pogoń Szczecin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/pogon-i-kotwica-jako-zgodowicze/",
+    "odczyt": "2026-12-03",
+    "od": 2019,
+    "data": "2019-10-19"
+   },
+   {
+    "zr": "news",
+    "strona": "Pogoń Szczecin",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-pogoni-szczecin-i-kotwicy-kolobrzeg/",
+    "odczyt": "2026-12-03",
+    "do": 2026,
+    "data": "2026-07-08"
    }
   ],
   "Kotwica Kołobrzeg | Stilon Gorzów Wielkopolski": [
@@ -6484,6 +6846,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Wisła Kraków",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-wisla-krakow-lechia-gdansk/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-06-20"
    }
   ],
   "Lechia Gdańsk | Zagłębie Lubin": [
@@ -6674,6 +7046,18 @@
     "odczyt": "2026-12-03"
    }
   ],
+  "Legia Warszawa | Pogoń Szczecin": [
+   {
+    "zr": "news",
+    "strona": "Pogoń Szczecin",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-neutralnych-stosunkow-na-linii-pogon-legia/",
+    "odczyt": "2026-12-03",
+    "do": 2013,
+    "data": "2024-07-20"
+   }
+  ],
   "Legia Warszawa | Polonia Warszawa": [
    {
     "zr": "so",
@@ -6700,6 +7084,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Legia Warszawa",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/zgoda-kibicow-legii-radomiaka-radom/",
+    "odczyt": "2026-12-03",
+    "od": 2017,
+    "data": "2017-11-27"
    }
   ],
   "Legia Warszawa | Ruch Chorzów": [
@@ -7276,6 +7670,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/promien-zary/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Miedź Legnica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/uklad-zmienia-sie-w-zgode/",
+    "odczyt": "2026-12-03",
+    "od": 2019,
+    "data": "2019-09-29"
    }
   ],
   "Miedź Legnica | Ruch Chorzów": [
@@ -8218,6 +8622,18 @@
     "odczyt": "2026-12-03"
    }
   ],
+  "Orzeł Przeworsk | Pogoń Leżajsk": [
+   {
+    "zr": "news",
+    "strona": "Orzeł Przeworsk",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-orzel-przeworsk-pogon-lezajsk/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-03-15"
+   }
+  ],
   "Orzeł Przeworsk | Sokół Sieniawa": [
    {
     "zr": "so",
@@ -8657,6 +9073,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/pogon-lebork/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Zawisza Bydgoszcz",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/zgoda-zawiszy-i-pogoni/",
+    "odczyt": "2026-12-03",
+    "od": 2022,
+    "data": "2022-09-26"
    }
   ],
   "Pogoń Prabuty | Rodło Kwidzyn": [
@@ -8883,6 +9309,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Zagłębie Lubin",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-zaglebie-lubin-polonia-bytom/",
+    "odczyt": "2026-12-03",
+    "od": 2016,
+    "data": "2016-06-30"
    }
   ],
   "Polonia Bytom | Zagłębie Sosnowiec": [
@@ -9007,6 +9443,16 @@
     "odczyt": "2026-12-03",
     "do": 2025,
     "uwaga": "koniec 30.07.2025"
+   },
+   {
+    "zr": "news",
+    "strona": "Wisła Kraków",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-wisly-i-polonii/",
+    "odczyt": "2026-12-03",
+    "do": 2025,
+    "data": "2025-07-30"
    }
   ],
   "Polonia Przemyśl | Wisłoka Dębica": [
@@ -9067,6 +9513,16 @@
     "odczyt": "2026-12-03",
     "do": 2023,
     "uwaga": "koniec 14.05.2023"
+   },
+   {
+    "zr": "news",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-polonia-warszawa-sandecja-nowy-sacz/",
+    "odczyt": "2026-12-03",
+    "do": 2023,
+    "data": "2023-05-14"
    }
   ],
   "Polonia Warszawa | Victoria Sulejówek": [
@@ -9445,6 +9901,16 @@
     "url": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
     "odczyt": "2026-12-03",
     "uwaga": "zakończony 12.11.2016"
+   },
+   {
+    "zr": "news",
+    "strona": "Resovia",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-ukladu-na-linii-resovia-unia-tarnow/",
+    "odczyt": "2026-12-03",
+    "do": 2019,
+    "data": "2019-04-30"
    }
   ],
   "Resovia | Widzew Łódź": [
@@ -9455,6 +9921,30 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/resovia/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Resovia | Wisła Kraków": [
+   {
+    "zr": "news",
+    "strona": "Wisła Kraków",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-kontaktow-wisly-resovia/",
+    "odczyt": "2026-12-03",
+    "do": 2018,
+    "data": "2018-02-19"
+   }
+  ],
+  "Resovia | ŁKS Łódź": [
+   {
+    "zr": "news",
+    "strona": "ŁKS Łódź",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-lks-lodz-resovia-rzeszow/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-07-12"
    }
   ],
   "Rodło Kwidzyn | Sparta Brodnica": [
@@ -9512,6 +10002,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/ruch-chorzow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Wisła Kraków",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowe-zgody-na-kibicowskiej-mapie-polski/",
+    "odczyt": "2026-12-03",
+    "od": 2022,
+    "data": "2022-09-20"
    }
   ],
   "Ruch Chorzów | Włocłavia Włocławek": [
@@ -10140,6 +10640,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Wisła Płock",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowa-zgoda-wisla-plock-stomil-olsztyn/",
+    "odczyt": "2026-12-03",
+    "od": 2016,
+    "data": "2016-07-17"
    }
   ],
   "Stomil Olsztyn | Zawisza Bydgoszcz": [
@@ -10170,6 +10680,16 @@
     "odczyt": "2026-12-03",
     "od": 2017,
     "uwaga": "od 22.04.2017"
+   },
+   {
+    "zr": "news",
+    "strona": "ŁKS Łomża",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/lks-lomza-z-nowa-zgoda-i-nowym-ukladem/",
+    "odczyt": "2026-12-03",
+    "od": 2017,
+    "data": "2017-04-23"
    }
   ],
   "Szydłowianka Szydłowiec | Świt Nowy Dwór Mazowiecki": [
@@ -10296,6 +10816,26 @@
     "odczyt": "2026-12-03",
     "od": 2004,
     "uwaga": "od 2004 roku zakończony 12.11.2016"
+   },
+   {
+    "zr": "news",
+    "strona": "Wisła Kraków",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-ukladu-wisly-krakow-z-unia-tarnow/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-11-12"
+   },
+   {
+    "zr": "news",
+    "strona": "Wisła Kraków",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/dwie-malopolskie-ekipy-odnowily-uklad/",
+    "odczyt": "2026-12-03",
+    "od": 2021,
+    "data": "2021-11-09"
    }
   ],
   "Unia Tarnów | Wisłoka Dębica": [
@@ -10428,6 +10968,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "news",
+    "strona": "Widzew Łódź",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://stadionowioprawcy.net/nowy-uklad-widzew-lodz-wisla-krakow/",
+    "odczyt": "2026-12-03",
+    "od": 2016,
+    "data": "2016-08-27"
    }
   ],
   "Widzew Łódź | Włocłavia Włocławek": [
@@ -10636,6 +11186,16 @@
     "odczyt": "2026-12-03",
     "do": 2016,
     "uwaga": "koniec 21.06.2016"
+   },
+   {
+    "zr": "news",
+    "strona": "Śląsk Wrocław",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-slask-wroclaw-wisla-krakow/",
+    "odczyt": "2026-12-03",
+    "do": 2016,
+    "data": "2016-06-21"
    }
   ],
   "Wisła Płock | Zawisza Bydgoszcz": [
@@ -13090,7 +13650,7 @@
     "klub": "Banik Ostrava",
     "kraj": "Czechy",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/gks-katowice/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13099,7 +13659,7 @@
     "klub": "Hajduk Split",
     "kraj": "Chorwacja",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/gornik-zabrze/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13108,7 +13668,7 @@
     "klub": "ADO Den Haag",
     "kraj": "Holandia",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13117,21 +13677,21 @@
     "klub": "Feyenoord Rotterdam",
     "kraj": "Holandia",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
     "odczyt": "2026-12-03"
    },
    {
     "klub": "BFC Dynamo",
     "kraj": "Niemcy",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
     "odczyt": "2026-12-03"
    },
    {
     "klub": "NK Osijek",
     "kraj": "Chorwacja",
     "typ": "uklad",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13140,7 +13700,7 @@
     "klub": "BATE Borysów",
     "kraj": "Białoruś",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13149,14 +13709,14 @@
     "klub": "Lazio Rzym",
     "kraj": "Włochy",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
     "odczyt": "2026-12-03"
    },
    {
     "klub": "Slovan Bratysława",
     "kraj": "Słowacja",
     "typ": "uklad",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13165,7 +13725,7 @@
     "klub": "Videoton Szekesfehervar",
     "kraj": "Węgry",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13174,14 +13734,14 @@
     "klub": "SFC Opava",
     "kraj": "Czechy",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
     "odczyt": "2026-12-03"
    },
    {
     "klub": "Ferencváros",
     "kraj": "Węgry",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13190,23 +13750,16 @@
     "klub": "CSKA Moskwa",
     "kraj": "Rosja",
     "typ": "uklad",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
     "odczyt": "2026-12-03"
    }
   ],
   "Resovia": [
    {
     "klub": "Spartacus Nyíregyháza",
-    "kraj": null,
+    "kraj": "Węgry",
     "typ": "uklad",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
-    "odczyt": "2026-12-03"
-   },
-   {
-    "klub": "Spartacus Nyíregyháza",
-    "kraj": null,
-    "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/resovia/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13215,21 +13768,7 @@
     "klub": "Inter Mediolan – Curva Nord Milano",
     "kraj": "Włochy",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
-    "odczyt": "2026-12-03"
-   },
-   {
-    "klub": "Inter Mediolan",
-    "kraj": "Włochy",
-    "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
-    "odczyt": "2026-12-03"
-   },
-   {
-    "klub": "Inter Mediolan - Curva Nord Milano",
-    "kraj": "Włochy",
-    "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13238,7 +13777,7 @@
     "klub": "Atletico Madryt",
     "kraj": "Hiszpania",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/ruch-chorzow/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13258,28 +13797,14 @@
     "typ": "uklad",
     "url": "https://stadionowioprawcy.net/ekipy/polonia-warszawa/",
     "odczyt": "2026-12-03"
-   },
-   {
-    "klub": "Ligallo Fondo Norte",
-    "kraj": "Hiszpania",
-    "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
-    "odczyt": "2026-12-03"
-   },
-   {
-    "klub": "Ligallo Fondo Norte - Real Saragossa",
-    "kraj": "Hiszpania",
-    "typ": "uklad",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
-    "odczyt": "2026-12-03"
    }
   ],
   "Unia Tarnów": [
    {
     "klub": "ETO Győr",
-    "kraj": null,
+    "kraj": "Węgry",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13298,13 +13823,6 @@
     "kraj": "Serbia",
     "typ": "zgoda",
     "url": "https://stadionowioprawcy.net/ekipy/lks-lomza/",
-    "odczyt": "2026-12-03"
-   },
-   {
-    "klub": "FK Voždovac Belgrad",
-    "kraj": "Serbia",
-    "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13340,7 +13858,7 @@
     "klub": "Energie Cottbus",
     "kraj": "Niemcy",
     "typ": "zgoda",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
+    "url": "https://stadionowioprawcy.net/ekipy/beskid-andrychow/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13360,13 +13878,6 @@
     "typ": "zgoda",
     "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
     "odczyt": "2026-12-03"
-   },
-   {
-    "klub": "FC Magdeburg",
-    "kraj": null,
-    "typ": "uklad",
-    "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
-    "odczyt": "2026-12-03"
    }
   ],
   "Odra Opole": [
@@ -13381,7 +13892,7 @@
   "Stal Rzeszów": [
    {
     "klub": "FC VSS Košice",
-    "kraj": null,
+    "kraj": "Słowacja",
     "typ": "uklad",
     "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)",
     "odczyt": "2026-12-03"

@@ -161,7 +161,7 @@ export function obiektywTV(o: { pogoda: string; pora: "dzien" | "zlota" | "zmier
       if (opad && poziom >= 2) { krople = Math.min(1, krople + dt * (o.pogoda === "deszcz" ? 0.025 : 0.012)); splyw += dt * 0.004; }
       u.uKrople.value = opad && poziom >= 2 ? krople : 0; u.uSplyw.value = splyw;
       const dl = ruch.length();
-      if (poziom >= 3 && dl > 0.006) u.uRuch.value.copy(ruch).multiplyScalar(Math.min(1, (dl - 0.006) / dl) * 1.4).clampLength(0, 0.05); else u.uRuch.value.set(0, 0);
+      if (poziom >= 3 && dl > 0.006) u.uRuch.value.copy(ruch).multiplyScalar(Math.min(1, (dl - 0.006) / dl) * 0.8).clampLength(0, 0.022); // migawka ~180°: smuga tylko przy szybkiej panoramie (mocniej rozmywało cały kadr) else u.uRuch.value.set(0, 0);
       if (wipe >= 0) { wipe += dt / 0.6; if (wipe > 1) wipe = -1; } u.uWipe.value = wipe;
       grafA += (grafCel - grafA) * Math.min(1, dt * 6); u.uGrafA.value = grafA < 0.01 ? 0 : grafA;
     },

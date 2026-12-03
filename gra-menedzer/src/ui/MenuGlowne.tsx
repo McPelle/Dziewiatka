@@ -3,7 +3,7 @@ import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { mojaLiga } from "../engine/sezon";
 import { SCIEZKI } from "../data/sciezki";
 import type { StanGry } from "../engine/types";
-import { HerbGry, PlakietkaBeta } from "./Grafika";
+import { HerbGry } from "./Grafika";
 import { Herb } from "./Herb";
 import { Ikona } from "./Ikona";
 import { TloStadion } from "./TloStadion";
@@ -51,7 +51,6 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           {/* logo gry (Inkscape): tarcza z „9” i napis */}
           <Image source={{ uri: LOGO_TARCZA }} style={{ width: 132, height: 132 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
           <Image source={{ uri: LOGO_NAPIS }} style={{ width: 300, height: 300 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 8 }} resizeMode="contain" />
-          <View style={{ marginTop: 12 }}><PlakietkaBeta /></View>
         </View>
       </View>
 
@@ -129,7 +128,10 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
 
         {stan && <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 12, opacity: 0.8, fontFamily: CZCIONKA }}>Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają).</Text>}
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 22, opacity: 0.55, fontFamily: CZCIONKA }}>
-          wersja beta · {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && (window as any).__WERSJA ? ` · v.${(window as any).__WERSJA}` : ""}{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
+          {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && (window as any).__WERSJA ? ` · v.${(window as any).__WERSJA}` : ""}{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
+        </Text>
+        <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 6, marginBottom: 8, opacity: 0.55, fontFamily: CZCIONKA }}>
+          © {new Date().getFullYear()} McPelle. All rights reserved. · A McPelle project
         </Text>
       </ScrollView>
     </View>

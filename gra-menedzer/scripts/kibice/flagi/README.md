@@ -1,0 +1,45 @@
+# Prawdziwe flagi kibiców na trybunach
+
+Zbieranie i wpięcie do gry **prawdziwych flag kibiców** (nazwy grup ultras/ekip, fankluby z miejscowości, hasła flag,
+barwy i układ pól, kształt, symbole) dla klubów gry — od Ekstraklasy do najniższej klasy, 16 województw.
+Relacje kibiców (zgody/układy/kosy/derby) to osobny etap (`scripts/kibice/*.py`, `lista.ts`) — tu ich nie zmieniamy.
+
+## Kroki
+
+```
+npx tsx scripts/kibice/lista.ts                                   # lista klubów gry (dane/kluby.json, wspólna z relacjami)
+npx tsx scripts/kibice/flagi/stan.ts [stan.json]                  # 1. stan: % klubów z grupami/fanklubami/flagami/wyglądem per województwo i szczebel
+python3 -I scripts/kibice/flagi/pobierz_so.py                     # 2a. strony stadionowioprawcy.net do cache (karty ekip, oprawy, raporty meczowe)
+python3 -I scripts/kibice/flagi/wyciagnij.py                      # 2b. wyciąg: karty ekip, opisy flag w raportach, zdjęcia klubu w raporcie → dane/wyciag.json
+python3 -I scripts/kibice/flagi/arkusze.py <katalog_roboczy>      # 2c. arkusze zdjęć 2×2 do odczytu wyglądu flag (zdjęcia tylko w katalogu roboczym)
+#    odczyt wyglądu → dane/odczyt.json (ręcznie / narzędziem: napis, kolory, układ, kształt, symbol + adresy źródła)
+python3 -I scripts/kibice/flagi/zapisz.py                         # 3. scalenie → scripts/kibice/flagi_zrodla.json + src/data/flagiKibicow.ts
+node scripts/kibice/flagi/zrzuty.mjs <katalog> "Klub A;Klub B"    # 4. zrzuty 3D (płot młyna) i 2D (pas flag) wybranych klubów
+npx tsx scripts/kibice/flagi/test.ts                              # kontrola danych (filtr treści, kolory, układy, rezerwy, determinizm)
+```
+
+## Źródła i zasady
+
+- **stadionowioprawcy.net** (publiczne strony, mapa strony z robots.txt): karty ekip (grupy u/h/fc, barwy), raporty meczowe
+  (opisy flag w cudzysłowie, sekcje zdjęć klubu). Uczciwy User-Agent, odstęp ≥ 1,2 s, cache gzip (`dane/cache/flagi_so`).
+  ultras-tifo.net — strona z blokadą dla automatów (nie obchodzimy); kibice.net — dziś głównie newsy bez danych o flagach.
+- **Zdjęć nie kopiujemy do gry.** Ze zdjęcia odczytujemy napis, kolory, układ, kształt i symbol; flagę rysuje generator
+  (`src/ui/flagaRysunek.ts` — canvas dla 3D, `src/ui/FlagaSvg.tsx` — 2D).
+- Nazwy grup tylko jako napisy flag. Zdania o zdarzeniach (skrojenie/spalenie flagi, zajścia, zakazy) pomijane w całości —
+  grupom nie przypisujemy żadnych incydentów. Filtr treści (`wspolne_flagi.dozwolony`): polityka, rasizm, antysemityzm,
+  homofobia, wulgaryzmy, symbole zakazane, przemoc, upamiętnienia osób (nazwiska) — odrzucane. Grupy „anty-…” i nieaktywne pomijane.
+- Każdy wpis w `scripts/kibice/flagi_zrodla.json`: `zrodlo` (URL), `data_zrodla` (data meczu / stan karty), `odczyt`
+  (data odczytu), `wyglad` (z czego odczytano: zdjęcie / opis / barwy z karty). W grze tylko dane (`src/data/flagiKibicow.ts`).
+- Kluby o tej samej nazwie w różnych województwach: dopasowanie po miejscowości/województwie (`wspolne_flagi.Dopasowanie`),
+  niejednoznaczne — pomijane. Rezerwy nie mają wpisów: w grze dziedziczą flagi pierwszej drużyny (`engine/flagiRealne.ts`).
+
+## W grze
+
+- `src/data/flagiKibicow.ts` (generowany) — ładowany **leniwie** (`import()` w `engine/flagiRealne.ts`), poza paczką startową.
+- `engine/flagi.ts → kulturaTrybun`: klub z prawdziwymi flagami ma na płocie WYŁĄCZNIE prawdziwe flagi (ekipy, nazwa klubu,
+  grupy, hasła, fankluby) + flagi zgód; wymyślone flagi dzielnic/fanklubów z okolicy są tylko u klubów bez danych.
+  `Flaga.wyglad` = układ (`gladka`, `pasy_poziom`, `pasy_pion`, `obszycie`, `ramka`, `pol_pion`, `ukos`, `krzyz`, `szachownica`),
+  kolory pól, kolor napisu, kształt (`plot`, `sektorowka`, `transparent`, `kij`), symbol (`herb`, `korona`, `gwiazda`, `kotwica`).
+- 2D: pas flag nad/pod boiskiem w podglądzie 2D meczu (`MeczNaZywo → PlotFlag2D`), lista flag w widoku klubu (`FlagaSvg`).
+- 3D: `Mecz3D.flagaMesh` bierze `tekst` i `kolory`; pełny wygląd po haku: w `flagaMesh` zamiast ręcznego rysowania tła/napisu
+  wywołać `rysujFlage(g, f, 384, 96)` z `src/ui/flagaRysunek.ts` (agent 3D).

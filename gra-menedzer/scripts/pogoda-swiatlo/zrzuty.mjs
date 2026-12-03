@@ -64,10 +64,11 @@ async function przebieg(b, sc, wariant) {
     await p.getByText("Nowa kariera").first().waitFor({ state: "visible", timeout: 120000 });
     await czekaj(2500);
     if (wariant === "po") { await czekaj(6000); const f = path.join(kat, "po_00_menu.png"); try { await p.screenshot({ path: f, timeout: 90000 }); st.zrzuty.menu = path.relative(WY, f); } catch { /* */ } }
-    const klikDo = async (t, oczek, opc = {}) => { for (let i = 0; i < 4; i++) { await klik(t, opc); try { await p.getByText(oczek, { exact: !oczek.startsWith("PKO") && !oczek.startsWith("Betclic") }).first().waitFor({ state: "visible", timeout: 20000 }); return true; } catch { /* */ } } return false; };
+    const dokl = (t) => !t.startsWith("PKO") && !t.startsWith("Betclic") && !t.startsWith("Klasa"); // nazwy lig regionalnych mają dopisek grupy
+    const klikDo = async (t, oczek, opc = {}) => { for (let i = 0; i < 4; i++) { await klik(t, opc); try { await p.getByText(oczek, { exact: dokl(oczek) }).first().waitFor({ state: "visible", timeout: 20000 }); return true; } catch { /* */ } } return false; };
     await klikDo("Szybki mecz", sc.woj ?? sc.liga);
     if (sc.woj) await klikDo(sc.woj, sc.liga, { dokladnie: true });
-    await klik(sc.liga, { dokladnie: !sc.liga.startsWith("PKO") && !sc.liga.startsWith("Betclic") }); await czekaj(1500);
+    await klik(sc.liga, { dokladnie: dokl(sc.liga) }); await czekaj(1500);
     if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
     else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }).filter({ hasText: sc.liga }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
     await klik("▶ Graj mecz", { dokladnie: true, ostatni: false }); await czekaj(8000);

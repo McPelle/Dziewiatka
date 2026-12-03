@@ -63,6 +63,10 @@ pokazujemy znak związku, jak wcześniej dla podlaskiego/lubuskiego. Naszywek li
 - śląskie: klasy A/B/C — znak podokręgu Śl. ZPN (slzpn.pl, 150 px), Żywiec — własne emblematy klas;
 - podkarpackie: okręgówki i klasy A/B — znaki podokręgów Rzeszów/Dębica/Jarosław/Krosno/Stalowa Wola z wektorowej
   „rodziny znaków” Podkarpackiego ZPN (podkarpackizpn.pl/logo/, PDF, str. 3: prostokąt tła usuwany w SVG, render 1000 dpi).
+- małopolskie: HAL-MONT Małopolska 5. Liga (obie grupy, malopolskizpn.pl 2026-07); okręgówki/klasy A/B — znaki podokręgów
+  Bochnia, Chrzanów, Myślenice, Limanowa, Podhale (znak wycięty z logo poziomego, `okno`), Żabno ze stron *.malopolskizpn.pl;
+  Kraków, Nowy Sącz, Gorlice (i Brzesko) nie publikują własnego znaku → znak MZPN. `paleta: true` — PNG 256 kolorów z alfą.
+  Pełna lista lig i pochodzenia emblematów: `scripts/loga-lig/` (lista.ts, arkusz.py).
 
 Pliki archiwów i dużych PNG są pobierane raz (pamięć `_PAMIEC`); strony z wyzwaniem anty-botowym są odrzucane.
 

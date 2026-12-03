@@ -257,6 +257,25 @@ def wikidata(nazwy: list[str], rodzaj: str) -> dict[str, list[dict]]:
     return wynik
 
 
+def rozstrzygnij(log: dict, wybrane: dict, dob: str | None) -> None:
+    """Sprzeczne wzrosty (różnica > 2 cm) między źródłami tej samej osoby: wygrywa wartość z wyraźną większością
+    (co najmniej 2 źródła i więcej niż każda inna); bez większości — wzrost odrzucony jako niepewny."""
+    kand = [c for c in log["kandydaci"] if c["w"] and c.get("trenerski", True) is not False and (not dob or not c["dob"] or c["dob"] == dob)]
+    wz = sorted({c["w"] for c in kand})
+    if not wz or wz[-1] - wz[0] <= 2:
+        return
+    log["konflikt"] = wz
+    glosy = {w: sum(1 for c in kand if abs(c["w"] - w) <= 1) for w in wz}
+    naj = max(glosy.values()); zwyciezcy = [w for w, g in glosy.items() if g == naj]
+    if naj >= 2 and len(zwyciezcy) == 1 and all(g < naj for w, g in glosy.items() if abs(w - zwyciezcy[0]) > 1):
+        w = zwyciezcy[0]
+        zr = next(c["zrodlo"] for c in kand if c["w"] == w and "90minut" in c["zrodlo"]) if any(c["w"] == w and "90minut" in c["zrodlo"] for c in kand) else next(c["zrodlo"] for c in kand if c["w"] == w)
+        wybrane["w"], wybrane["zw"] = w, zr
+        log["rozstrzygniete"] = w
+    else:
+        wybrane.pop("w", None); wybrane.pop("zw", None)
+
+
 # ───────────────────────── trenerzy ─────────────────────────
 def slowa_klubu(klub: str) -> list[str]:
     pomin = {"ks", "fc", "gks", "mks", "ii", "kraków", "warszawa", "łódź", "poznań"}
@@ -274,7 +293,7 @@ def trenerzy() -> tuple[dict, list]:
         # 90minut: tylko profil, który sam wiąże osobę z pracą trenerską (wiadomość „<Nazwa> trenerem …”).
         m90 = None
         for sc, n in m90_szukaj(nazwa, "zawodnik"):
-            if norm(n) != norm(nazwa) or not sc.startswith("/kariera"):
+            if norm(re.sub(r"\s*\(.*\)$|\s+(?:I{1,3}|IV)$", "", n)) != norm(nazwa) or not sc.startswith("/kariera"):
                 continue
             p = m90_profil(sc)
             trenerski = bool(re.search(re.escape(nazwa) + r"\s+(?:\w+\s+)?(?:trenerem|szkoleniowcem|nowym trenerem|zostanie trenerem|pierwszym trenerem)", p["tekst"]))
@@ -312,10 +331,7 @@ def trenerzy() -> tuple[dict, list]:
             if x["k"] and "k" not in wybrane:
                 wybrane["k"], wybrane["zk"] = x["k"], x["url"]
         # sprzeczności wzrostu między źródłami > 2 cm → odrzuć (niepewne)
-        wz = {c["w"] for c in log["kandydaci"] if c["w"] and (not dob or not c["dob"] or c["dob"] == dob) and (c.get("trenerski", True))}
-        if wz and max(wz) - min(wz) > 2:
-            log["konflikt"] = sorted(wz)
-            wybrane.pop("w", None); wybrane.pop("zw", None)
+        rozstrzygnij(log, wybrane, dob)
         log["wybrane"] = wybrane; log["dob"] = dob
         dziennik.append(log)
         if wybrane:
@@ -362,9 +378,7 @@ def sedziowie() -> tuple[dict, list]:
                 wybrane["w"], wybrane["zw"] = x["w"], x["url"]
             if x["k"] and "k" not in wybrane:
                 wybrane["k"], wybrane["zk"] = x["k"], x["url"]
-        wz = {c["w"] for c in log["kandydaci"] if c["w"] and (not dob or not c["dob"] or c["dob"] == dob)}
-        if wz and max(wz) - min(wz) > 2:
-            log["konflikt"] = sorted(wz); wybrane.pop("w", None); wybrane.pop("zw", None)
+        rozstrzygnij(log, wybrane, dob)
         log["wybrane"] = wybrane; log["dob"] = dob
         dziennik.append(log)
         if wybrane:

@@ -1,0 +1,3074 @@
+[
+ {
+  "woj": "(ścieżka domyślna)",
+  "nazwa": "IV liga",
+  "oficjalna": "IV liga",
+  "poziom": 5,
+  "plik": null,
+  "zrodlo": "generowany"
+ },
+ {
+  "woj": "(ścieżka domyślna)",
+  "nazwa": "Klasa okręgowa",
+  "oficjalna": "Klasa okręgowa",
+  "poziom": 6,
+  "plik": null,
+  "zrodlo": "generowany"
+ },
+ {
+  "woj": "(ścieżka domyślna)",
+  "nazwa": "Klasa A",
+  "oficjalna": "Klasa A",
+  "poziom": 7,
+  "plik": null,
+  "zrodlo": "generowany"
+ },
+ {
+  "woj": "(ścieżka domyślna)",
+  "nazwa": "Klasa B",
+  "oficjalna": "Klasa B",
+  "poziom": 8,
+  "plik": null,
+  "zrodlo": "generowany"
+ },
+ {
+  "woj": "(ścieżka domyślna)",
+  "nazwa": "Klasa C",
+  "oficjalna": "Klasa C",
+  "poziom": 9,
+  "plik": null,
+  "zrodlo": "generowany"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "IV liga dolnośląska",
+  "oficjalna": "Koleje Dolnośląskie IV Liga",
+  "poziom": 5,
+  "plik": "assets/ligi/4liga_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa okręgowa — dolnośląska (Jelenia Góra)",
+  "oficjalna": "JAKO Klasa Okręgowa – Jelenia Góra",
+  "poziom": 6,
+  "plik": "assets/ligi/okr_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa okręgowa — dolnośląska (Legnica)",
+  "oficjalna": "JAKO Klasa Okręgowa – Legnica",
+  "poziom": 6,
+  "plik": "assets/ligi/okr_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa okręgowa — dolnośląska (Wałbrzych)",
+  "oficjalna": "JAKO Klasa Okręgowa – Wałbrzych",
+  "poziom": 6,
+  "plik": "assets/ligi/okr_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa okręgowa — dolnośląska (Wrocław)",
+  "oficjalna": "JAKO Klasa Okręgowa – Wrocław",
+  "poziom": 6,
+  "plik": "assets/ligi/okr_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Jelenia Góra 1)",
+  "oficjalna": "Decathlon A-Klasa – Jelenia Góra, gr. 1",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Jelenia Góra 2)",
+  "oficjalna": "Decathlon A-Klasa – Jelenia Góra, gr. 2",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Jelenia Góra 3)",
+  "oficjalna": "Decathlon A-Klasa – Jelenia Góra, gr. 3",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Legnica 1)",
+  "oficjalna": "Decathlon A-Klasa – Legnica, gr. 1",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Legnica 2)",
+  "oficjalna": "Decathlon A-Klasa – Legnica, gr. 2",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Legnica 3)",
+  "oficjalna": "Decathlon A-Klasa – Legnica, gr. 3",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Wałbrzych 1)",
+  "oficjalna": "Decathlon A-Klasa – Wałbrzych, gr. 1",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Wałbrzych 2)",
+  "oficjalna": "Decathlon A-Klasa – Wałbrzych, gr. 2",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Wałbrzych 3)",
+  "oficjalna": "Decathlon A-Klasa – Wałbrzych, gr. 3",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Wrocław 1)",
+  "oficjalna": "Decathlon A-Klasa – Wrocław, gr. 1",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Wrocław 2)",
+  "oficjalna": "Decathlon A-Klasa – Wrocław, gr. 2",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Wrocław 3)",
+  "oficjalna": "Decathlon A-Klasa – Wrocław, gr. 3",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa A — dolnośląska (Wrocław 4)",
+  "oficjalna": "Decathlon A-Klasa – Wrocław, gr. 4",
+  "poziom": 7,
+  "plik": "assets/ligi/a_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Jelenia Góra 1)",
+  "oficjalna": "Keeza B-Klasa – Jelenia Góra, gr. 1",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Jelenia Góra 2)",
+  "oficjalna": "Keeza B-Klasa – Jelenia Góra, gr. 2",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Jelenia Góra 3)",
+  "oficjalna": "Keeza B-Klasa – Jelenia Góra, gr. 3",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Jelenia Góra 4)",
+  "oficjalna": "Keeza B-Klasa – Jelenia Góra, gr. 4",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Jelenia Góra 5)",
+  "oficjalna": "Keeza B-Klasa – Jelenia Góra, gr. 5",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Legnica 1)",
+  "oficjalna": "Keeza B-Klasa – Legnica, gr. 1",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Legnica 2)",
+  "oficjalna": "Keeza B-Klasa – Legnica, gr. 2",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Legnica 3)",
+  "oficjalna": "Keeza B-Klasa – Legnica, gr. 3",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Legnica 4)",
+  "oficjalna": "Keeza B-Klasa – Legnica, gr. 4",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Legnica 5)",
+  "oficjalna": "Keeza B-Klasa – Legnica, gr. 5",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wałbrzych 1)",
+  "oficjalna": "Keeza B-Klasa – Wałbrzych, gr. 1",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wałbrzych 2)",
+  "oficjalna": "Keeza B-Klasa – Wałbrzych, gr. 2",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wałbrzych 3)",
+  "oficjalna": "Keeza B-Klasa – Wałbrzych, gr. 3",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wałbrzych 4)",
+  "oficjalna": "Keeza B-Klasa – Wałbrzych, gr. 4",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wałbrzych 5)",
+  "oficjalna": "Keeza B-Klasa – Wałbrzych, gr. 5",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 1)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 1",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 2)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 2",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 3)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 3",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 4)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 4",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 5)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 5",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 6)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 6",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 7)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 7",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 8)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 8",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "dolnośląskie",
+  "nazwa": "Klasa B — dolnośląska (Wrocław 9)",
+  "oficjalna": "Keeza B-Klasa – Wrocław, gr. 9",
+  "poziom": 8,
+  "plik": "assets/ligi/b_dolnoslaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "IV liga kujawsko-pomorska",
+  "oficjalna": "Unisport IV liga K-PZPN",
+  "poziom": 5,
+  "plik": "assets/ligi/4liga_kujawsko.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa okręgowa — kujawsko-pomorska I",
+  "oficjalna": "Klasa okręgowa gr. 1 (K-PZPN)",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa okręgowa — kujawsko-pomorska II",
+  "oficjalna": "Klasa okręgowa gr. 2 (K-PZPN)",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa A — Bydgoszcz I",
+  "oficjalna": "A klasa gr. I (Bydgoszcz)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa A — Bydgoszcz II",
+  "oficjalna": "A klasa gr. II (Bydgoszcz)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa A — Toruń",
+  "oficjalna": "A klasa gr. III (Toruń)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa A — Włocławek",
+  "oficjalna": "A klasa gr. IV (Włocławek)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Bydgoszcz I",
+  "oficjalna": "B klasa gr. 1 Bydgoszcz",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Bydgoszcz II",
+  "oficjalna": "B klasa gr. 2 Bydgoszcz",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Bydgoszcz III",
+  "oficjalna": "B klasa gr. 3 Bydgoszcz",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Bydgoszcz IV",
+  "oficjalna": "B klasa gr. 4 Bydgoszcz",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Bydgoszcz V",
+  "oficjalna": "B klasa gr. 5 Bydgoszcz",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Toruń I",
+  "oficjalna": "B klasa Toruń gr. I",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Toruń II",
+  "oficjalna": "B klasa Toruń gr. II",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "kujawsko-pomorskie",
+  "nazwa": "Klasa B — Włocławek",
+  "oficjalna": "B klasa Włocławek",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_kujawsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "IV liga lubelska",
+  "oficjalna": "Macron 4. Liga",
+  "poziom": 5,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa okręgowa — lubelska (Biała Podlaska)",
+  "oficjalna": "Klasa okręgowa Biała Podlaska",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa okręgowa — lubelska (Chełm)",
+  "oficjalna": "Klasa okręgowa Chełm",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa okręgowa — lubelska (Lublin)",
+  "oficjalna": "Klasa okręgowa Lublin",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa okręgowa — lubelska (Zamość)",
+  "oficjalna": "Klasa okręgowa Zamość",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa A — lubelska (Biała Podlaska)",
+  "oficjalna": "Klasa A Biała Podlaska",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa A — lubelska (Chełm)",
+  "oficjalna": "Klasa A Chełm",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa A — lubelska (Lublin I)",
+  "oficjalna": "Klasa A Lublin, grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa A — lubelska (Lublin II)",
+  "oficjalna": "Klasa A Lublin, grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa A — lubelska (Lublin III)",
+  "oficjalna": "Klasa A Lublin, grupa 3",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa A — lubelska (Zamość)",
+  "oficjalna": "Klasa A Zamość",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Biała Podlaska I)",
+  "oficjalna": "Klasa B Biała Podlaska, grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Biała Podlaska II)",
+  "oficjalna": "Klasa B Biała Podlaska, grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Chełm)",
+  "oficjalna": "Klasa B Chełm",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Lublin I)",
+  "oficjalna": "Klasa B Lublin, grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Lublin II)",
+  "oficjalna": "Klasa B Lublin, grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Lublin III)",
+  "oficjalna": "Klasa B Lublin, grupa 3",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Lublin IV)",
+  "oficjalna": "Klasa B Lublin, grupa 4",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Zamość I)",
+  "oficjalna": "Klasa B Zamość, grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubelskie",
+  "nazwa": "Klasa B — lubelska (Zamość II)",
+  "oficjalna": "Klasa B Zamość, grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "IV liga lubuska",
+  "oficjalna": "KEEZA IV liga",
+  "poziom": 5,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa okręgowa — lubuska (Gorzów Wlkp.)",
+  "oficjalna": "KEEZA Klasa Okręgowa Gorzów Wlkp.",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa okręgowa — lubuska (Zielona Góra)",
+  "oficjalna": "KEEZA Klasa Okręgowa Zielona Góra",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa A — lubuska (Gorzów Wlkp. 1)",
+  "oficjalna": "KEEZA Klasa A Gorzów Wlkp. gr. 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa A — lubuska (Gorzów Wlkp. 2)",
+  "oficjalna": "KEEZA Klasa A Gorzów Wlkp. gr. 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa A — lubuska (Zielona Góra 1)",
+  "oficjalna": "KEEZA Klasa A Zielona Góra gr. 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa A — lubuska (Zielona Góra 2)",
+  "oficjalna": "KEEZA Klasa A Zielona Góra gr. 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa A — lubuska (Zielona Góra 3)",
+  "oficjalna": "KEEZA Klasa A Zielona Góra gr. 3",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Gorzów Wlkp. 1)",
+  "oficjalna": "KEEZA Klasa B Gorzów Wlkp. gr. 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Gorzów Wlkp. 2)",
+  "oficjalna": "KEEZA Klasa B Gorzów Wlkp. gr. 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Gorzów Wlkp. 3)",
+  "oficjalna": "KEEZA Klasa B Gorzów Wlkp. gr. 3",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Zielona Góra Krosno Odrzańskie)",
+  "oficjalna": "KEEZA Klasa B Krosno Odrzańskie",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Zielona Góra Nowa Sól)",
+  "oficjalna": "KEEZA Klasa B Nowa Sól",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Zielona Góra Świebodzin)",
+  "oficjalna": "KEEZA Klasa B Świebodzin",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Zielona Góra Zielona Góra)",
+  "oficjalna": "KEEZA Klasa B Zielona Góra",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Zielona Góra Żagań)",
+  "oficjalna": "KEEZA Klasa B Żagań",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "lubuskie",
+  "nazwa": "Klasa B — lubuska (Zielona Góra Żary)",
+  "oficjalna": "KEEZA Klasa B Żary",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lubuski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "IV liga łódzka",
+  "oficjalna": "IV Liga (ŁZPN)",
+  "poziom": 5,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa okręgowa — łódzka (Łódź)",
+  "oficjalna": "Klasa okręgowa \"Decathlon\" Grupa 1 (Łódź)",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
+  "oficjalna": "Klasa okręgowa \"Decathlon\" Grupa 2 (Piotrków Trybunalski)",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa okręgowa — łódzka (Sieradz)",
+  "oficjalna": "Klasa okręgowa \"Decathlon\" Grupa 3 (Sieradz)",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa okręgowa — łódzka (Skierniewice)",
+  "oficjalna": "Klasa okręgowa \"Decathlon\" Grupa 4 (Skierniewice)",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. I)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 1 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. II)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 2 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. III)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 3 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. IV)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 4 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. V)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 5 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. VI)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 6 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. VII)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 7 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa A — łódzka (gr. VIII)",
+  "oficjalna": "Klasa A \"Decathlon\" Grupa 8 (ŁZPN)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. I)",
+  "oficjalna": "Klasa B Grupa 1 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. II)",
+  "oficjalna": "Klasa B Grupa 2 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. III)",
+  "oficjalna": "Klasa B Grupa 3 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. IV)",
+  "oficjalna": "Klasa B Grupa 4 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. IX)",
+  "oficjalna": "Klasa B Grupa 9 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. V)",
+  "oficjalna": "Klasa B Grupa 5 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. VI)",
+  "oficjalna": "Klasa B Grupa 6 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. VII)",
+  "oficjalna": "Klasa B Grupa 7 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. VIII)",
+  "oficjalna": "Klasa B Grupa 8 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. X)",
+  "oficjalna": "Klasa B Grupa 10 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. XI)",
+  "oficjalna": "Klasa B Grupa 11 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "łódzkie",
+  "nazwa": "Klasa B — łódzka (gr. XII)",
+  "oficjalna": "Klasa B Grupa 12 (ŁZPN)",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "IV liga TEXOM małopolska",
+  "oficjalna": "TEXOM Małopolska 4. Liga",
+  "poziom": 5,
+  "plik": "assets/ligi/4liga_malopolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "V liga (wschód)",
+  "oficjalna": "Małopolska 5. Liga Wschód",
+  "poziom": 6,
+  "plik": "assets/ligi/mal_v.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "V liga (zachód)",
+  "oficjalna": "Małopolska 5. Liga Zachód",
+  "poziom": 6,
+  "plik": "assets/ligi/mal_v.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Bochnia-Brzesko)",
+  "oficjalna": "Bochnia: Klasa okręgowa",
+  "poziom": 7,
+  "plik": "assets/ligi/mal_pod_bochnia.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Chrzanów)",
+  "oficjalna": "Chrzanów: Klasa okręgowa \"Małopolska Zachodnia\"",
+  "poziom": 7,
+  "plik": "assets/ligi/mal_pod_chrzanow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Kraków I)",
+  "oficjalna": "Kraków: Klasa okręgowa Grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Kraków II)",
+  "oficjalna": "Kraków: Klasa okręgowa Grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Kraków III / Myślenice)",
+  "oficjalna": "Myślenice: Klasa okręgowa",
+  "poziom": 7,
+  "plik": "assets/ligi/mal_pod_myslenice.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Limanowa-Podhale)",
+  "oficjalna": "Podhalański: Klasa okręgowa",
+  "poziom": 7,
+  "plik": "assets/ligi/mal_pod_podhale.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Nowy Sącz-Gorlice)",
+  "oficjalna": "Nowy Sącz: Klasa okręgowa",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa okręgowa (Żabno-Tarnów)",
+  "oficjalna": "Żabno: Klasa okręgowa \"Żabno-Tarnów\"",
+  "poziom": 7,
+  "plik": "assets/ligi/mal_pod_zabno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Bochnia)",
+  "oficjalna": "Bochnia: Klasa A",
+  "poziom": 8,
+  "plik": "assets/ligi/mal_pod_bochnia.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Chrzanów)",
+  "oficjalna": "Chrzanów: Klasa A \"MAGIC SPORT\"",
+  "poziom": 8,
+  "plik": "assets/ligi/mal_pod_chrzanow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Kraków I)",
+  "oficjalna": "Kraków: Klasa A \"Keeza Grupa 1\"",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Kraków II)",
+  "oficjalna": "Kraków: Klasa A \"Keeza Grupa 2\"",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Limanowa)",
+  "oficjalna": "Limanowa: Klasa A",
+  "poziom": 8,
+  "plik": "assets/ligi/mal_pod_limanowa.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Myślenice)",
+  "oficjalna": "Myślenice: Klasa A",
+  "poziom": 8,
+  "plik": "assets/ligi/mal_pod_myslenice.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Nowy Sącz-Gorlice)",
+  "oficjalna": "Gorlice: Klasa A",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa A (Żabno)",
+  "oficjalna": "Żabno: Klasa A",
+  "poziom": 8,
+  "plik": "assets/ligi/mal_pod_zabno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Bochnia)",
+  "oficjalna": "Bochnia: Klasa B",
+  "poziom": 9,
+  "plik": "assets/ligi/mal_pod_bochnia.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Chrzanów)",
+  "oficjalna": "Chrzanów: Klasa B \"MAGIC SPORT\"",
+  "poziom": 9,
+  "plik": "assets/ligi/mal_pod_chrzanow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Kraków I)",
+  "oficjalna": "Kraków: Klasa B \"Keeza Grupa 1\"",
+  "poziom": 9,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Kraków II)",
+  "oficjalna": "Kraków: Klasa B \"Keeza Grupa 2\"",
+  "poziom": 9,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Limanowa)",
+  "oficjalna": "Limanowa: Klasa B",
+  "poziom": 9,
+  "plik": "assets/ligi/mal_pod_limanowa.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Myślenice)",
+  "oficjalna": "Myślenice: Klasa B",
+  "poziom": 9,
+  "plik": "assets/ligi/mal_pod_myslenice.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Nowy Sącz)",
+  "oficjalna": "Nowy Sącz: Klasa B",
+  "poziom": 9,
+  "plik": "assets/ligi/zpn_malopolski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "małopolskie",
+  "nazwa": "Klasa B (Żabno)",
+  "oficjalna": "Żabno: Klasa B",
+  "poziom": 9,
+  "plik": "assets/ligi/mal_pod_zabno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "IV liga mazowiecka",
+  "oficjalna": "Decathlon IV Liga Mazowiecka",
+  "poziom": 5,
+  "plik": "assets/ligi/maz_iv.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "V liga — mazowiecka (gr. I)",
+  "oficjalna": "Decathlon V Liga Mazowiecka, gr. 1",
+  "poziom": 6,
+  "plik": "assets/ligi/maz_v1.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "V liga — mazowiecka (gr. II)",
+  "oficjalna": "Decathlon V Liga Mazowiecka, gr. 2",
+  "poziom": 6,
+  "plik": "assets/ligi/maz_v2.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)",
+  "oficjalna": "Keeza Liga Okręgowa (Ciechanów-Ostrołęka)",
+  "poziom": 7,
+  "plik": "assets/ligi/maz_okr_ciechanow-ostroleka.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa okręgowa — mazowiecka (Płock)",
+  "oficjalna": "Keeza Liga Okręgowa (Płock)",
+  "poziom": 7,
+  "plik": "assets/ligi/maz_okr_plock.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa okręgowa — mazowiecka (Radom)",
+  "oficjalna": "Keeza Liga Okręgowa (Radom)",
+  "poziom": 7,
+  "plik": "assets/ligi/maz_okr_radom.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa okręgowa — mazowiecka (Siedlce)",
+  "oficjalna": "Keeza Liga Okręgowa (Siedlce)",
+  "poziom": 7,
+  "plik": "assets/ligi/maz_okr_siedlce.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa okręgowa — mazowiecka (Warszawa I)",
+  "oficjalna": "Keeza Liga Okręgowa (Warszawa I)",
+  "poziom": 7,
+  "plik": "assets/ligi/maz_okr_warszawa-i.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa okręgowa — mazowiecka (Warszawa II)",
+  "oficjalna": "Keeza Liga Okręgowa (Warszawa II)",
+  "poziom": 7,
+  "plik": "assets/ligi/maz_okr_warszawa-ii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Ciechanów-Ostrołęka)",
+  "oficjalna": "Keeza Klasa A (Ciechanów-Ostrołęka)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_ciechanow-ostroleka.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Płock)",
+  "oficjalna": "Keeza Klasa A (Płock)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_plock.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Radom I)",
+  "oficjalna": "Keeza Klasa A (Radom I)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_radom-i.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Radom II)",
+  "oficjalna": "Keeza Klasa A (Radom II)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_radom-ii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Siedlce)",
+  "oficjalna": "Keeza Klasa A (Siedlce)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_siedlce.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Warszawa I)",
+  "oficjalna": "Keeza Klasa A (Warszawa I)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_warszawa-i.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Warszawa II)",
+  "oficjalna": "Keeza Klasa A (Warszawa II)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_warszawa-ii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Warszawa III)",
+  "oficjalna": "Keeza Klasa A (Warszawa III)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_warszawa-iii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa A — mazowiecka (Warszawa IV)",
+  "oficjalna": "Keeza Klasa A (Warszawa IV)",
+  "poziom": 8,
+  "plik": "assets/ligi/maz_a_warszawa-iv.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Ciechanów)",
+  "oficjalna": "Keeza Klasa B (Ciechanów)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_ciechanow.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Ostrołęka)",
+  "oficjalna": "Keeza Klasa B (Ostrołęka)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_ostroleka.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Płock)",
+  "oficjalna": "Keeza Klasa B (Płock)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_plock.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Radom I)",
+  "oficjalna": "Keeza Klasa B (Radom I)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_radom-i.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Radom II)",
+  "oficjalna": "Keeza Klasa B (Radom II)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_radom-ii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Siedlce I)",
+  "oficjalna": "Keeza Klasa B (Siedlce I)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_siedlce-i.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Siedlce II)",
+  "oficjalna": "Keeza Klasa B (Siedlce II)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_siedlce-ii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa I)",
+  "oficjalna": "Keeza Klasa B (Warszawa I)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_warszawa-i.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa II)",
+  "oficjalna": "Keeza Klasa B (Warszawa II)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_warszawa-ii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa III)",
+  "oficjalna": "Keeza Klasa B (Warszawa III)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_warszawa-iii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa IV)",
+  "oficjalna": "Keeza Klasa B (Warszawa IV)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_warszawa-iv.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa V)",
+  "oficjalna": "Keeza Klasa B (Warszawa V)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_warszawa-v.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa VI)",
+  "oficjalna": "Keeza Klasa B (Warszawa VI)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_warszawa-vi.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa VII)",
+  "oficjalna": "Keeza Klasa B (Warszawa VII)",
+  "poziom": 9,
+  "plik": "assets/ligi/maz_b_warszawa-vii.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "mazowieckie",
+  "nazwa": "Klasa B — mazowiecka (Warszawa VIII)",
+  "oficjalna": "Keeza Klasa B (Warszawa VIII)",
+  "poziom": 9,
+  "plik": "assets/ligi/zpn_mazowiecki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "IV liga opolska",
+  "oficjalna": "Bank Spółdzielczy w Leśnicy 4. Liga Opolska",
+  "poziom": 5,
+  "plik": "assets/ligi/4liga_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa okręgowa — opolska gr. 1",
+  "oficjalna": "Football World Klasa Okręgowa, grupa 1",
+  "poziom": 6,
+  "plik": "assets/ligi/okr_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa okręgowa — opolska gr. 2",
+  "oficjalna": "Football World Klasa Okręgowa, grupa 2",
+  "poziom": 6,
+  "plik": "assets/ligi/okr_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa A — opolska gr. 1",
+  "oficjalna": "Klasa A, grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/klasaA_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa A — opolska gr. 2",
+  "oficjalna": "Klasa A, grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/klasaA_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa A — opolska gr. 3",
+  "oficjalna": "Klasa A, grupa 3",
+  "poziom": 7,
+  "plik": "assets/ligi/klasaA_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa A — opolska gr. 4",
+  "oficjalna": "Klasa A, grupa 4",
+  "poziom": 7,
+  "plik": "assets/ligi/klasaA_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 1",
+  "oficjalna": "Klasa B, grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 10",
+  "oficjalna": "Klasa B, grupa 10",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 11",
+  "oficjalna": "Klasa B, grupa 11",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 12",
+  "oficjalna": "Klasa B, grupa 12",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 13",
+  "oficjalna": "Klasa B, grupa 13",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 2",
+  "oficjalna": "Klasa B, grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 3",
+  "oficjalna": "Klasa B, grupa 3",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 4",
+  "oficjalna": "Klasa B, grupa 4",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 5",
+  "oficjalna": "Klasa B, grupa 5",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 6",
+  "oficjalna": "Klasa B, grupa 6",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 7",
+  "oficjalna": "Klasa B, grupa 7",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 8",
+  "oficjalna": "Klasa B, grupa 8",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "opolskie",
+  "nazwa": "Klasa B — opolska gr. 9",
+  "oficjalna": "Klasa B, grupa 9",
+  "poziom": 8,
+  "plik": "assets/ligi/klasaB_opolska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "IV liga podkarpacka",
+  "oficjalna": "IV liga podkarpacka",
+  "poziom": 5,
+  "plik": "assets/ligi/zpn_podkarpacki.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa okręgowa — podkarpacka (Dębica)",
+  "oficjalna": "Klasa Okręgowa — Podokręg Dębica",
+  "poziom": 6,
+  "plik": "assets/ligi/pkr_pod_debica.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa okręgowa — podkarpacka (Jarosław)",
+  "oficjalna": "Klasa Okręgowa — Podokręg Jarosław",
+  "poziom": 6,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa okręgowa — podkarpacka (Krosno)",
+  "oficjalna": "Klasa Okręgowa — Podokręg Krosno",
+  "poziom": 6,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa okręgowa — podkarpacka (Rzeszów)",
+  "oficjalna": "Klasa Okręgowa — Podokręg Rzeszów",
+  "poziom": 6,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa okręgowa — podkarpacka (Stalowa Wola)",
+  "oficjalna": "Klasa Okręgowa — Podokręg Stalowa Wola",
+  "poziom": 6,
+  "plik": "assets/ligi/pkr_pod_stalowa-wola.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Dębica)",
+  "oficjalna": "Klasa A — Podokręg Dębica",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_debica.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Jarosław I)",
+  "oficjalna": "Klasa A Grupa 1 — Podokręg Jarosław",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Jarosław II (Przemyśl))",
+  "oficjalna": "Klasa A Grupa 2 — Podokręg Jarosław",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Jarosław III (Przeworsk))",
+  "oficjalna": "Klasa A Grupa 3 — Podokręg Jarosław",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Jarosław IV (Lubaczów))",
+  "oficjalna": "Klasa A Grupa 4 — Podokręg Jarosław",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Krosno I)",
+  "oficjalna": "Klasa A Grupa 1 — Podokręg Krosno",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Krosno II)",
+  "oficjalna": "Klasa A Grupa 2 — Podokręg Krosno",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Krosno III)",
+  "oficjalna": "Klasa A Grupa 3 — Podokręg Krosno",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Rzeszów I)",
+  "oficjalna": "Klasa A Grupa 1 — Podokręg Rzeszów",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Rzeszów II (Łańcut))",
+  "oficjalna": "Klasa A Grupa 2 — Podokręg Rzeszów",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Rzeszów III (Mielec))",
+  "oficjalna": "Klasa A Grupa 3 — Podokręg Rzeszów",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Stalowa Wola I)",
+  "oficjalna": "Klasa A Grupa 1 — Podokręg Stalowa Wola",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_stalowa-wola.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa A — podkarpacka (Stalowa Wola II)",
+  "oficjalna": "Klasa A Grupa 2 — Podokręg Stalowa Wola",
+  "poziom": 7,
+  "plik": "assets/ligi/pkr_pod_stalowa-wola.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Dębica I)",
+  "oficjalna": "Klasa B Grupa 1 — Podokręg Dębica",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_debica.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Dębica II)",
+  "oficjalna": "Klasa B Grupa 2 — Podokręg Dębica",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_debica.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Jarosław I)",
+  "oficjalna": "Klasa B Grupa 1 — Podokręg Jarosław",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
+  "oficjalna": "Klasa B Grupa 2 — Podokręg Jarosław",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
+  "oficjalna": "Klasa B Grupa 3 — Podokręg Jarosław",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Jarosław IV (Lubaczów))",
+  "oficjalna": "Klasa B Grupa 4 — Podokręg Jarosław",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Krosno I)",
+  "oficjalna": "Klasa B Grupa 1 — Podokręg Krosno",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Krosno II)",
+  "oficjalna": "Klasa B Grupa 2 — Podokręg Krosno",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Krosno III)",
+  "oficjalna": "Klasa B Grupa 3 — Podokręg Krosno",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Krosno IV)",
+  "oficjalna": "Klasa B Grupa 4 — Podokręg Krosno",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Krosno V)",
+  "oficjalna": "Klasa B Grupa 5 — Podokręg Krosno",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_krosno.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Rzeszów I)",
+  "oficjalna": "Klasa B Grupa 1 — Podokręg Rzeszów",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Rzeszów II (Strzyżów))",
+  "oficjalna": "Klasa B Grupa 2 — Podokręg Rzeszów",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Rzeszów III (Łańcut))",
+  "oficjalna": "Klasa B Grupa 3 — Podokręg Rzeszów",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Rzeszów IV (Łańcut))",
+  "oficjalna": "Klasa B Grupa 4 — Podokręg Rzeszów",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Rzeszów V (Mielec))",
+  "oficjalna": "Klasa B Grupa 5 — Podokręg Rzeszów",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
+  "oficjalna": "Klasa B Grupa 6 — Podokręg Rzeszów",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
+  "oficjalna": "Klasa B Grupa 7 — Podokręg Rzeszów",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_rzeszow.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Stalowa Wola I)",
+  "oficjalna": "Klasa B Grupa 1 — Podokręg Stalowa Wola",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_stalowa-wola.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Stalowa Wola II)",
+  "oficjalna": "Klasa B Grupa 2 — Podokręg Stalowa Wola",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_stalowa-wola.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podkarpackie",
+  "nazwa": "Klasa B — podkarpacka (Stalowa Wola III)",
+  "oficjalna": "Klasa B Grupa 3 — Podokręg Stalowa Wola",
+  "poziom": 8,
+  "plik": "assets/ligi/pkr_pod_stalowa-wola.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "podlaskie",
+  "nazwa": "IV liga podlaska",
+  "oficjalna": "IV Liga Bank Spółdzielczy Bielsk Podlaski",
+  "poziom": 5,
+  "plik": "assets/ligi/zpn_podlaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "podlaskie",
+  "nazwa": "Klasa okręgowa — podlaska",
+  "oficjalna": "Klasa Okręgowa",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_podlaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "podlaskie",
+  "nazwa": "Klasa A — podlaska gr. 1",
+  "oficjalna": "Klasa A Grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_podlaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "podlaskie",
+  "nazwa": "Klasa A — podlaska gr. 2",
+  "oficjalna": "Klasa A Grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_podlaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "podlaskie",
+  "nazwa": "Klasa A — podlaska gr. 3",
+  "oficjalna": "Klasa A Grupa 3",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_podlaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "IV liga pomorska",
+  "oficjalna": "IV Liga \"RWS Investment Group\"",
+  "poziom": 5,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "V liga pomorska (Gdańsk I)",
+  "oficjalna": "Gdańsk: Klasa okręgowa \"R-GOL.com\" Grupa 1",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "V liga pomorska (Gdańsk II)",
+  "oficjalna": "Gdańsk: Klasa okręgowa \"R-GOL.com\" Grupa 2",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "V liga pomorska (Słupsk)",
+  "oficjalna": "Słupsk: Klasa okręgowa \"R-GOL.com\"",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa A pomorska (Gdańsk I)",
+  "oficjalna": "Gdańsk: Klasa A \"R-GOL.com\" Grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa A pomorska (Gdańsk II)",
+  "oficjalna": "Gdańsk: Klasa A \"R-GOL.com\" Grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa A pomorska (Gdańsk III)",
+  "oficjalna": "Gdańsk: Klasa A \"R-GOL.com\" Grupa 3",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa A pomorska (Malbork IV)",
+  "oficjalna": "Malbork: Klasa A \"R-GOL.com\" Grupa 4",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa A pomorska (Słupsk I)",
+  "oficjalna": "Słupsk: Klasa A \"R-GOL.com\" Grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa A pomorska (Słupsk II)",
+  "oficjalna": "Słupsk: Klasa A \"R-GOL.com\" Grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Gdańsk I)",
+  "oficjalna": "Gdańsk: Klasa B \"R-GOL.com\" Grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Gdańsk II)",
+  "oficjalna": "Gdańsk: Klasa B \"R-GOL.com\" Grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Gdańsk III)",
+  "oficjalna": "Gdańsk: Klasa B \"R-GOL.com\" Grupa 3",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Gdańsk IV)",
+  "oficjalna": "Gdańsk: Klasa B \"R-GOL.com\" Grupa 4",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Gdańsk V)",
+  "oficjalna": "Gdańsk: Klasa B \"R-GOL.com\" Grupa 5",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Gdańsk VI)",
+  "oficjalna": "Gdańsk: Klasa B \"R-GOL.com\" Grupa 6",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Malbork VII)",
+  "oficjalna": "Malbork: Klasa B \"R-GOL.com\" Grupa 7",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Malbork VIII)",
+  "oficjalna": "Malbork: Klasa B \"R-GOL.com\" Grupa 8",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Słupsk I)",
+  "oficjalna": "Słupsk: Klasa B \"R-GOL.com\" Grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "pomorskie",
+  "nazwa": "Klasa B pomorska (Słupsk II)",
+  "oficjalna": "Słupsk: Klasa B \"R-GOL.com\" Grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_pomorski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "IV liga śląska",
+  "oficjalna": "I Liga Śląska – InterHall",
+  "poziom": 5,
+  "plik": "assets/ligi/4liga_slaska.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "V liga — śląska (południe)",
+  "oficjalna": "II Liga Śląska, gr. 2",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "V liga — śląska (północ)",
+  "oficjalna": "II Liga Śląska, gr. 1",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa okręgowa — śląska (Bielsko-Biała-Tychy)",
+  "oficjalna": "III Liga Śląska V (Bielsko-Biała-Tychy)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa okręgowa — śląska (Bytom-Zabrze)",
+  "oficjalna": "III Liga Śląska I (Bytom-Zabrze)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa okręgowa — śląska (Częstochowa-Lubliniec)",
+  "oficjalna": "III Liga Śląska II (Częstochowa-Lubliniec)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa okręgowa — śląska (Katowice-Sosnowiec)",
+  "oficjalna": "III Liga Śląska IV (Katowice-Sosnowiec)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa okręgowa — śląska (Racibórz-Rybnik)",
+  "oficjalna": "III Liga Śląska III (Racibórz-Rybnik)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa okręgowa — śląska (Skoczów-Żywiec)",
+  "oficjalna": "III Liga Śląska VI (Skoczów-Żywiec)",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_slaski.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Bielsko-Biała)",
+  "oficjalna": "Klasa A Bielsko-Biała",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_bb.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Bytom)",
+  "oficjalna": "Klasa A Bytom",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_byt.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Częstochowa 1)",
+  "oficjalna": "Klasa A Częstochowa, gr. 1",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_cz.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Częstochowa 2)",
+  "oficjalna": "Klasa A Częstochowa, gr. 2",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_cz.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Katowice)",
+  "oficjalna": "Klasa A Katowice",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_kat.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Lubliniec)",
+  "oficjalna": "Klasa A Lubliniec",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_lub.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Racibórz)",
+  "oficjalna": "Klasa A Keeza Racibórz",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_rac.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Rybnik 1)",
+  "oficjalna": "Klasa A Rybnik, gr. 1",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_ryb.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Rybnik 2)",
+  "oficjalna": "Klasa A Rybnik, gr. 2",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_ryb.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Skoczów)",
+  "oficjalna": "Klasa A Keeza Skoczów",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_sko.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Sosnowiec)",
+  "oficjalna": "Klasa A Keeza Sosnowiec",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_sos.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Tychy)",
+  "oficjalna": "Klasa A Tychy",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_ty.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Zabrze)",
+  "oficjalna": "Majer Klasa A Zabrze",
+  "poziom": 8,
+  "plik": "assets/ligi/sla_pod_zab.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa A — śląska (Żywiec)",
+  "oficjalna": "Instal Max Klasa A Żywiec",
+  "poziom": 8,
+  "plik": "assets/ligi/a_zywiec.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Bielsko-Biała)",
+  "oficjalna": "Klasa B Bielsko-Biała",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_bb.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Bytom)",
+  "oficjalna": "Klasa B Bytom",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_byt.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Częstochowa 1)",
+  "oficjalna": "Klasa B Częstochowa, gr. 1",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_cz.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Częstochowa 2)",
+  "oficjalna": "Klasa B Częstochowa, gr. 2",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_cz.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Katowice)",
+  "oficjalna": "Klasa B Katowice",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_kat.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Lubliniec)",
+  "oficjalna": "Klasa B Lubliniec",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_lub.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Racibórz)",
+  "oficjalna": "Klasa B Keeza Racibórz",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_rac.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Rybnik 1)",
+  "oficjalna": "Klasa B Rybnik, gr. 1",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_ryb.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Rybnik 2)",
+  "oficjalna": "Klasa B Rybnik, gr. 2",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_ryb.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Skoczów)",
+  "oficjalna": "Klasa B Keeza Skoczów",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_sko.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Sosnowiec)",
+  "oficjalna": "Klasa B Keeza Sosnowiec",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_sos.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Tychy)",
+  "oficjalna": "Klasa B Tychy",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_ty.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Zabrze)",
+  "oficjalna": "Eurotech Klasa B Zabrze",
+  "poziom": 9,
+  "plik": "assets/ligi/sla_pod_zab.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa B — śląska (Żywiec)",
+  "oficjalna": "Instal Max Klasa B Żywiec",
+  "poziom": 9,
+  "plik": "assets/ligi/b_zywiec.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa C — śląska (Racibórz 1)",
+  "oficjalna": "Klasa C Racibórz, gr. 1",
+  "poziom": 10,
+  "plik": "assets/ligi/sla_pod_rac.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa C — śląska (Racibórz 2)",
+  "oficjalna": "Klasa C Racibórz, gr. 2",
+  "poziom": 10,
+  "plik": "assets/ligi/sla_pod_rac.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "śląskie",
+  "nazwa": "Klasa C — śląska (Zabrze)",
+  "oficjalna": "Eurokan Klasa C Zabrze",
+  "poziom": 10,
+  "plik": "assets/ligi/sla_pod_zab.png",
+  "zrodlo": "znak podokręgu"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "IV liga świętokrzyska",
+  "oficjalna": "KEEZA 4 Liga Świętokrzyska",
+  "poziom": 5,
+  "plik": "assets/ligi/swk_iv.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "Klasa okręgowa — świętokrzyska",
+  "oficjalna": "Świętokrzyska KEEZA Klasa Okręgowa",
+  "poziom": 6,
+  "plik": "assets/ligi/swk_okr.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "Klasa A — świętokrzyska (Kielce I)",
+  "oficjalna": "Świętokrzyska KEEZA Klasa A, Grupa 1 (Kielce I)",
+  "poziom": 7,
+  "plik": "assets/ligi/swk_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "Klasa A — świętokrzyska (Kielce II)",
+  "oficjalna": "Świętokrzyska KEEZA Klasa A, Grupa 2 (Kielce II)",
+  "poziom": 7,
+  "plik": "assets/ligi/swk_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "Klasa A — świętokrzyska (Sandomierz)",
+  "oficjalna": "Świętokrzyska KEEZA Klasa A, Grupa 3 (Sandomierz)",
+  "poziom": 7,
+  "plik": "assets/ligi/swk_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "Klasa B — świętokrzyska (Kielce I)",
+  "oficjalna": "Świętokrzyska KEEZA Klasa B (Kielce I)",
+  "poziom": 8,
+  "plik": "assets/ligi/swk_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "Klasa B — świętokrzyska (Kielce II)",
+  "oficjalna": "Świętokrzyska KEEZA Klasa B (Kielce II)",
+  "poziom": 8,
+  "plik": "assets/ligi/swk_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "świętokrzyskie",
+  "nazwa": "Klasa B — świętokrzyska (Sandomierz)",
+  "oficjalna": "Świętokrzyska KEEZA Klasa B (Sandomierz)",
+  "poziom": 8,
+  "plik": "assets/ligi/swk_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "IV liga warmińsko-mazurska",
+  "oficjalna": "Superscore IV Liga",
+  "poziom": 5,
+  "plik": "assets/ligi/4liga_warminsko.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa okręgowa — warmińsko-mazurska gr. 1",
+  "oficjalna": "Klasa Okręgowa Grupa 1",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa okręgowa — warmińsko-mazurska gr. 2",
+  "oficjalna": "Klasa Okręgowa Grupa 2",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa A — warmińsko-mazurska gr. 1",
+  "oficjalna": "Klasa A Grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa A — warmińsko-mazurska gr. 2",
+  "oficjalna": "Klasa A Grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa A — warmińsko-mazurska gr. 3",
+  "oficjalna": "Klasa A Grupa 3",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa A — warmińsko-mazurska gr. 4",
+  "oficjalna": "Klasa A Grupa 4",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa B — warmińsko-mazurska gr. 1",
+  "oficjalna": "Klasa B Grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa B — warmińsko-mazurska gr. 2",
+  "oficjalna": "Klasa B Grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa B — warmińsko-mazurska gr. 3",
+  "oficjalna": "Klasa B Grupa 3",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa B — warmińsko-mazurska gr. 4",
+  "oficjalna": "Klasa B Grupa 4",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "warmińsko-mazurskie",
+  "nazwa": "Klasa B — warmińsko-mazurska gr. 5",
+  "oficjalna": "Klasa B Grupa 5",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_warminsko.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "IV liga wielkopolska",
+  "oficjalna": "MetaLaser IV Liga",
+  "poziom": 5,
+  "plik": "assets/ligi/wlkp_iv.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "V liga — wielkopolska (gr. I)",
+  "oficjalna": "REDBOX V Liga, grupa 1",
+  "poziom": 6,
+  "plik": "assets/ligi/wlkp_v.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "V liga — wielkopolska (gr. II)",
+  "oficjalna": "REDBOX V Liga, grupa 2",
+  "poziom": 6,
+  "plik": "assets/ligi/wlkp_v.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "V liga — wielkopolska (gr. III)",
+  "oficjalna": "REDBOX V Liga, grupa 3",
+  "poziom": 6,
+  "plik": "assets/ligi/wlkp_v.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa okręgowa — wielkopolska (gr. I)",
+  "oficjalna": "REDBOX Klasa Okręgowa, grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/wlkp_okr.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa okręgowa — wielkopolska (gr. II)",
+  "oficjalna": "REDBOX Klasa Okręgowa, grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/wlkp_okr.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa okręgowa — wielkopolska (gr. III)",
+  "oficjalna": "REDBOX Klasa Okręgowa, grupa 3",
+  "poziom": 7,
+  "plik": "assets/ligi/wlkp_okr.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa okręgowa — wielkopolska (gr. IV)",
+  "oficjalna": "REDBOX Klasa Okręgowa, grupa 4",
+  "poziom": 7,
+  "plik": "assets/ligi/wlkp_okr.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa okręgowa — wielkopolska (gr. V)",
+  "oficjalna": "REDBOX Klasa Okręgowa, grupa 5",
+  "poziom": 7,
+  "plik": "assets/ligi/wlkp_okr.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa okręgowa — wielkopolska (gr. VI)",
+  "oficjalna": "REDBOX Klasa Okręgowa, grupa 6",
+  "poziom": 7,
+  "plik": "assets/ligi/wlkp_okr.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. I)",
+  "oficjalna": "PROTON A Klasa, grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. II)",
+  "oficjalna": "PROTON A Klasa, grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. III)",
+  "oficjalna": "PROTON A Klasa, grupa 3",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. IV)",
+  "oficjalna": "PROTON A Klasa, grupa 4",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. IX)",
+  "oficjalna": "PROTON A Klasa, grupa 9",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. V)",
+  "oficjalna": "PROTON A Klasa, grupa 5",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. VI)",
+  "oficjalna": "PROTON A Klasa, grupa 6",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. VII)",
+  "oficjalna": "PROTON A Klasa, grupa 7",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa A — wielkopolska (gr. VIII)",
+  "oficjalna": "PROTON A Klasa, grupa 8",
+  "poziom": 8,
+  "plik": "assets/ligi/wlkp_a.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. I)",
+  "oficjalna": "PROTON B Klasa, grupa 1",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. II)",
+  "oficjalna": "PROTON B Klasa, grupa 2",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. III)",
+  "oficjalna": "PROTON B Klasa, grupa 3",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. IV)",
+  "oficjalna": "PROTON B Klasa, grupa 4",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. IX)",
+  "oficjalna": "PROTON B Klasa, grupa 9",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. V)",
+  "oficjalna": "PROTON B Klasa, grupa 5",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. VI)",
+  "oficjalna": "PROTON B Klasa, grupa 6",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. VII)",
+  "oficjalna": "PROTON B Klasa, grupa 7",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. VIII)",
+  "oficjalna": "PROTON B Klasa, grupa 8",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. X)",
+  "oficjalna": "PROTON B Klasa, grupa 10",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. XI)",
+  "oficjalna": "PROTON B Klasa, grupa 11",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. XII)",
+  "oficjalna": "PROTON B Klasa, grupa 12",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. XIII)",
+  "oficjalna": "PROTON B Klasa, grupa 13",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "wielkopolskie",
+  "nazwa": "Klasa B — wielkopolska (gr. XIV)",
+  "oficjalna": "PROTON B Klasa, grupa 14",
+  "poziom": 9,
+  "plik": "assets/ligi/wlkp_b.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "IV liga zachodniopomorska",
+  "oficjalna": "KEEZA 4 Liga ZZPN",
+  "poziom": 5,
+  "plik": "assets/ligi/4liga_zachodnio.png",
+  "zrodlo": "oryginał ligi"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa okręgowa zachodniopomorska — grupa I",
+  "oficjalna": "KEEZA Klasa Okręgowa, Grupa 1",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa okręgowa zachodniopomorska — grupa II",
+  "oficjalna": "KEEZA Klasa Okręgowa, Grupa 2",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa okręgowa zachodniopomorska — grupa III",
+  "oficjalna": "KEEZA Klasa Okręgowa, Grupa 3",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa okręgowa zachodniopomorska — grupa IV",
+  "oficjalna": "KEEZA Klasa Okręgowa, Grupa 4",
+  "poziom": 6,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa I",
+  "oficjalna": "KEEZA A Klasa, Grupa 1",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa II",
+  "oficjalna": "KEEZA A Klasa, Grupa 2",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa III",
+  "oficjalna": "KEEZA A Klasa, Grupa 3",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa IV",
+  "oficjalna": "KEEZA A Klasa, Grupa 4",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa V",
+  "oficjalna": "KEEZA A Klasa, Grupa 5",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa VI",
+  "oficjalna": "KEEZA A Klasa, Grupa 6",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa VII",
+  "oficjalna": "KEEZA A Klasa, Grupa 7",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa A zachodniopomorska — grupa VIII",
+  "oficjalna": "KEEZA A Klasa, Grupa 8",
+  "poziom": 7,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa I",
+  "oficjalna": "KEEZA B Klasa, Grupa 1",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa II",
+  "oficjalna": "KEEZA B Klasa, Grupa 2",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa III",
+  "oficjalna": "KEEZA B Klasa, Grupa 3",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa IV",
+  "oficjalna": "KEEZA B Klasa, Grupa 4",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa IX",
+  "oficjalna": "KEEZA B Klasa, Grupa 9",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa V",
+  "oficjalna": "KEEZA B Klasa, Grupa 5",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa VI",
+  "oficjalna": "KEEZA B Klasa, Grupa 6",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa VII",
+  "oficjalna": "KEEZA B Klasa, Grupa 7",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ },
+ {
+  "woj": "zachodniopomorskie",
+  "nazwa": "Klasa B zachodniopomorska — grupa VIII",
+  "oficjalna": "KEEZA B Klasa, Grupa 8",
+  "poziom": 8,
+  "plik": "assets/ligi/zpn_zachodnio.png",
+  "zrodlo": "znak ZPN"
+ }
+]

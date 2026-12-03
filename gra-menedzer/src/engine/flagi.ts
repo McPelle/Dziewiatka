@@ -118,8 +118,9 @@ export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = ba
   if (fr?.length) {
     // prawdziwe flagi (napis, barwy, układ ze źródeł) — bez flag wymyślonych: ekipy, klub, grupy, hasła, fankluby, potem zgody
     const juz = new Set<string>(), fl: Flaga[] = [];
-    const dodaj = (f: Flaga) => { const x = klucz(f.tekst); if (x && !juz.has(x)) { juz.add(x); fl.push(f); } };
     const z = fr.map((f) => flagaZDanych(f, kolory)), wg = (t: string) => z.filter((f) => f.typ === t);
+    const zKlucz = new Map(z.map((f) => [klucz(f.tekst), f])); // ten sam napis z grupyKibicow.ts → wersja z wyglądem ze źródła
+    const dodaj = (f0: Flaga) => { const x = klucz(f0.tekst), f = zKlucz.get(x) ?? f0; if (x && !juz.has(x)) { juz.add(x); fl.push(f); } };
     for (const f of wg("ekipa")) dodaj(f);
     for (const g of real?.chuligani ?? []) dodaj({ tekst: g.toUpperCase(), typ: "ekipa", kolory: ["#0b0b0b", kolory[0]], realna: true });
     for (const f of wg("klub")) dodaj(f);

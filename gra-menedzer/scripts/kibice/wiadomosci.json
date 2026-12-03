@@ -1,0 +1,519 @@
+{
+ "opis": "Zmiany relacji kibicowskich z wiadomości stadionowioprawcy.net (tytuł i pierwszy akapit; bez treści o zdarzeniach). Ręcznie przepisane pary — każde z URL i datą publikacji.",
+ "odczyt": "2026-12-03",
+ "zdarzenia": [
+  {
+   "a": "Czarni Jasło",
+   "b": "Orzeł Przeworsk",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2015,
+   "data": "2015-05-16",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-czarni-jaslo-orzel-przeworsk/"
+  },
+  {
+   "a": "Astra Krotoszyn",
+   "b": "Jarota Jarocin",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-01-19",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-astra-jarota/"
+  },
+  {
+   "a": "Raków Częstochowa",
+   "b": "Chemik Kędzierzyn-Koźle",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2016,
+   "data": "2016-02-27",
+   "url": "https://stadionowioprawcy.net/nowa-zgoda-rakow-chemik/"
+  },
+  {
+   "a": "Orzeł Przeworsk",
+   "b": "Pogoń Leżajsk",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-03-15",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-orzel-przeworsk-pogon-lezajsk/"
+  },
+  {
+   "a": "BKS Stal Bielsko-Biała",
+   "b": "Legia Warszawa",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-06-15",
+   "url": "https://stadionowioprawcy.net/koniec-ukladu-na-linii-bks-stal-bielsko-biala-legia-warszawa/"
+  },
+  {
+   "a": "Wisła Kraków",
+   "b": "Lechia Gdańsk",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-06-20",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-wisla-krakow-lechia-gdansk/"
+  },
+  {
+   "a": "Śląsk Wrocław",
+   "b": "Wisła Kraków",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-06-21",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-slask-wroclaw-wisla-krakow/"
+  },
+  {
+   "a": "Zagłębie Lubin",
+   "b": "Polonia Bytom",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2016,
+   "data": "2016-06-30",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-zaglebie-lubin-polonia-bytom/"
+  },
+  {
+   "a": "ŁKS Łódź",
+   "b": "Resovia Rzeszów",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-07-12",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-lks-lodz-resovia-rzeszow/"
+  },
+  {
+   "a": "Wisła Płock",
+   "b": "Stomil Olsztyn",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2016,
+   "data": "2016-07-17",
+   "url": "https://stadionowioprawcy.net/nowa-zgoda-wisla-plock-stomil-olsztyn/"
+  },
+  {
+   "a": "Widzew Łódź",
+   "b": "Wisła Kraków",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2016,
+   "data": "2016-08-27",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-widzew-lodz-wisla-krakow/"
+  },
+  {
+   "a": "Dyskobolia Grodzisk Wielkopolski",
+   "b": "Górnik Łęczyca",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-09-28",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-dyskobolia-grodzisk-wielkopolski-gornik-leczyca/"
+  },
+  {
+   "a": "Górnik Konin",
+   "b": "Gwardia Koszalin",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-11-06",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-gornika-konin-z-gwardia-koszalin/"
+  },
+  {
+   "a": "Wisła Kraków",
+   "b": "Unia Tarnów",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2016,
+   "data": "2016-11-12",
+   "url": "https://stadionowioprawcy.net/koniec-ukladu-wisly-krakow-z-unia-tarnow/"
+  },
+  {
+   "a": "ŁKS Łomża",
+   "b": "Stomil Olsztyn",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2017,
+   "data": "2017-04-23",
+   "url": "https://stadionowioprawcy.net/lks-lomza-z-nowa-zgoda-i-nowym-ukladem/"
+  },
+  {
+   "a": "Kotwica Kołobrzeg",
+   "b": "Pogoń Szczecin",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2017,
+   "data": "2017-05-15",
+   "url": "https://stadionowioprawcy.net/kotwica-i-pogon-oficjalnie-z-ukladem/"
+  },
+  {
+   "a": "Włocłavia Włocławek",
+   "b": "Górnik Konin",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2017,
+   "data": "2017-06-11",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibicowskiej-mapie-polski/"
+  },
+  {
+   "a": "Stal Rzeszów",
+   "b": "Karpaty Krosno",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2016,
+   "data": "2016-02-20",
+   "url": "https://stadionowioprawcy.net/nowa-zgoda-gornik-zabrze-hajduk-split/"
+  },
+  {
+   "a": "Korona Kielce",
+   "b": "Stal Mielec",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2017,
+   "data": "2017-07-22",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-korony-ze-stala-mielec/"
+  },
+  {
+   "a": "Cracovia",
+   "b": "Polonia Warszawa",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2017,
+   "data": "2017-10-19",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-linii-cracovia-polonia-warszawa/"
+  },
+  {
+   "a": "GKS Katowice",
+   "b": "ROW Rybnik",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2017,
+   "data": "2017-11-04",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-kibolskiej-mapie-polski/"
+  },
+  {
+   "a": "Legia Warszawa",
+   "b": "Radomiak Radom",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2017,
+   "data": "2017-11-27",
+   "url": "https://stadionowioprawcy.net/zgoda-kibicow-legii-radomiaka-radom/"
+  },
+  {
+   "a": "Wisła Kraków",
+   "b": "Resovia Rzeszów",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2018,
+   "data": "2018-02-19",
+   "url": "https://stadionowioprawcy.net/koniec-kontaktow-wisly-resovia/"
+  },
+  {
+   "a": "Motor Lublin",
+   "b": "Hetman Zamość",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2018,
+   "data": "2018-04-29",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibolskiej-mapie-polski/"
+  },
+  {
+   "a": "Motor Lublin",
+   "b": "Chełmianka Chełm",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2018,
+   "data": "2018-05-06",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-motoru-z-chelmianka/"
+  },
+  {
+   "a": "GKS Jastrzębie",
+   "b": "Piast Gliwice",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2018,
+   "data": "2018-05-12",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-w-wojewodztwie-slaskim/"
+  },
+  {
+   "a": "Widzew Łódź",
+   "b": "KKS Kalisz",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2018,
+   "data": "2018-06-12",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibicowskiej-mapie-polski-2/"
+  },
+  {
+   "a": "Elana Toruń",
+   "b": "Stal Rzeszów",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2018,
+   "data": "2018-08-23",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibolskiej-mapie-polski-2/"
+  },
+  {
+   "a": "Widzew Łódź",
+   "b": "Elana Toruń",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2018,
+   "data": "2018-09-01",
+   "url": "https://stadionowioprawcy.net/zgoda-widzewa-z-elana/"
+  },
+  {
+   "a": "Hutnik Kraków",
+   "b": "GKS Bełchatów",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2018,
+   "data": "2018-10-28",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-na-kibolskiej-mapie-polski-3/"
+  },
+  {
+   "a": "Sandecja Nowy Sącz",
+   "b": "Korona Kielce",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2018,
+   "data": "2018-12-23",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-sandecji-z-korona-kielce/"
+  },
+  {
+   "a": "Resovia Rzeszów",
+   "b": "Unia Tarnów",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2019,
+   "data": "2019-04-30",
+   "url": "https://stadionowioprawcy.net/koniec-ukladu-na-linii-resovia-unia-tarnow/"
+  },
+  {
+   "a": "Elana Toruń",
+   "b": "KKS Kalisz",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2019,
+   "data": "2019-05-19",
+   "url": "https://stadionowioprawcy.net/zgoda-elany-torun-i-kks-u-kalisz/"
+  },
+  {
+   "a": "Jagiellonia Białystok",
+   "b": "Mazur Ełk",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2019,
+   "data": "2019-08-18",
+   "url": "https://stadionowioprawcy.net/nowa-zgoda-kibicow-jagiellonii/"
+  },
+  {
+   "a": "Unia Oświęcim",
+   "b": "Igloopol Dębica",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2019,
+   "data": "2019-08-24",
+   "url": "https://stadionowioprawcy.net/uklad-unii-i-igloopolu-przechodzi-do-historii/"
+  },
+  {
+   "a": "Miedź Legnica",
+   "b": "Promień Żary",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2019,
+   "data": "2019-09-29",
+   "url": "https://stadionowioprawcy.net/uklad-zmienia-sie-w-zgode/"
+  },
+  {
+   "a": "Pogoń Szczecin",
+   "b": "Kotwica Kołobrzeg",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2019,
+   "data": "2019-10-19",
+   "url": "https://stadionowioprawcy.net/pogon-i-kotwica-jako-zgodowicze/"
+  },
+  {
+   "a": "Arka Gdynia",
+   "b": "Górnik Wałbrzych",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2019,
+   "data": "2019-11-03",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-arki-z-gornikiem-walbrzych/"
+  },
+  {
+   "a": "Górnik Wałbrzych",
+   "b": "Gwardia Koszalin",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2019,
+   "data": "2019-11-03",
+   "url": "https://stadionowioprawcy.net/gornik-walbrzych-zakonczyl-zgode-z-gwardia/"
+  },
+  {
+   "a": "Unia Tarnów",
+   "b": "Stal Sanok",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2020,
+   "data": "2020-07-31",
+   "url": "https://stadionowioprawcy.net/koniec-ukladu-unii-tarnow-ze-stala-sanok/"
+  },
+  {
+   "a": "Górnik Konin",
+   "b": "Ostrovia Ostrów Wielkopolski",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2021,
+   "data": "2021-08-28",
+   "url": "https://stadionowioprawcy.net/nowa-zgoda-na-kibicowskiej-mapie-polski/"
+  },
+  {
+   "a": "Wisła Kraków",
+   "b": "Unia Tarnów",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2021,
+   "data": "2021-11-09",
+   "url": "https://stadionowioprawcy.net/dwie-malopolskie-ekipy-odnowily-uklad/"
+  },
+  {
+   "a": "Wisła Kraków",
+   "b": "Ruch Chorzów",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2022,
+   "data": "2022-09-20",
+   "url": "https://stadionowioprawcy.net/nowe-zgody-na-kibicowskiej-mapie-polski/"
+  },
+  {
+   "a": "Gryf Wejherowo",
+   "b": "Gwardia Koszalin",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2022,
+   "data": "2022-09-20",
+   "url": "https://stadionowioprawcy.net/nowe-zgody-na-kibicowskiej-mapie-polski/"
+  },
+  {
+   "a": "Zawisza Bydgoszcz",
+   "b": "Pogoń Lębork",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2022,
+   "data": "2022-09-26",
+   "url": "https://stadionowioprawcy.net/zgoda-zawiszy-i-pogoni/"
+  },
+  {
+   "a": "Polonia Warszawa",
+   "b": "Sandecja Nowy Sącz",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2023,
+   "data": "2023-05-14",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-na-linii-polonia-warszawa-sandecja-nowy-sacz/"
+  },
+  {
+   "a": "KKS Kalisz",
+   "b": "Kotwica Kołobrzeg",
+   "typ": "zgoda",
+   "zdarzenie": "nowa",
+   "rok": 2023,
+   "data": "2023-05-29",
+   "url": "https://stadionowioprawcy.net/nowa-zgoda-na-kibicowskiej-mapie-polski-2/"
+  },
+  {
+   "a": "Pogoń Szczecin",
+   "b": "Legia Warszawa",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2013,
+   "data": "2024-07-20",
+   "url": "https://stadionowioprawcy.net/koniec-neutralnych-stosunkow-na-linii-pogon-legia/"
+  },
+  {
+   "a": "KKS Kalisz",
+   "b": "Ruch Chorzów",
+   "typ": "uklad",
+   "zdarzenie": "nowa",
+   "rok": 2024,
+   "data": "2024-10-15",
+   "url": "https://stadionowioprawcy.net/nowy-uklad-kibicowski/"
+  },
+  {
+   "a": "Wisła Kraków",
+   "b": "Polonia Przemyśl",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2025,
+   "data": "2025-07-30",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-wisly-i-polonii/"
+  },
+  {
+   "a": "Ruch Chorzów",
+   "b": "Elana Toruń",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2025,
+   "data": "2025-10-01",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-ruchu-chorzow-i-elany-torun/"
+  },
+  {
+   "a": "Stal Rzeszów",
+   "b": "Elana Toruń",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2025,
+   "data": "2025-10-03",
+   "url": "https://stadionowioprawcy.net/koniec-ukladu-na-linii-stal-rzeszow-elana-torun/"
+  },
+  {
+   "a": "GKS Katowice",
+   "b": "Górnik Zabrze",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2025,
+   "data": "2025-12-13",
+   "url": "https://stadionowioprawcy.net/koniec-slaskiej-trojcy/"
+  },
+  {
+   "a": "ROW Rybnik",
+   "b": "Górnik Zabrze",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2025,
+   "data": "2025-12-13",
+   "url": "https://stadionowioprawcy.net/koniec-slaskiej-trojcy/"
+  },
+  {
+   "a": "Pogoń Szczecin",
+   "b": "Kotwica Kołobrzeg",
+   "typ": "zgoda",
+   "zdarzenie": "koniec",
+   "rok": 2026,
+   "data": "2026-07-08",
+   "url": "https://stadionowioprawcy.net/koniec-zgody-pogoni-szczecin-i-kotwicy-kolobrzeg/"
+  },
+  {
+   "a": "Korona Kielce",
+   "b": "Spartak Trnava",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2021,
+   "data": "2021-10-11",
+   "url": "https://stadionowioprawcy.net/koniec-ukladu-na-linii-korona-spartak-trnava/"
+  },
+  {
+   "a": "Cracovia",
+   "b": "Ajax Amsterdam",
+   "typ": "uklad",
+   "zdarzenie": "koniec",
+   "rok": 2018,
+   "data": "2018-12-02",
+   "url": "https://stadionowioprawcy.net/uklad-cracovii-z-ajaxem-przechodzi-do-historii/"
+  }
+ ]
+}

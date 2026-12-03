@@ -36,7 +36,7 @@ KRAJE = {"czechy", "słowacja", "węgry", "holandia", "niemcy", "austria", "litw
          "portugalia", "turcja", "estonia", "czarnogóra", "albania", "izrael", "mołdawia", "luksemburg", "cypr", "gruzja", "armenia", "kazachstan", "usa"}
 ALIAS_SO = {"GKS Jastrzębie": "GKS 62 Jastrzębie", "Resovia Rzeszów": "Resovia", "AZS Podlasie Biała Podlaska": "Podlasie Biała Podlaska", "Dolcan Ząbki": "Ząbkovia Ząbki",
             "Dyskobolia Grodzisk Wielkopolski": "Nasza Dyskobolia Grodzisk Wielkopolski", "RKS Radomski": "RKS Radomsko", "Grys Słupsk": "Gryf Słupsk", "Beskid Anrychów": "Beskid Andrychów", "Mławska Wiara": "Mławianka Mława"}
-ZAGRANICZNE_ZNANE = {"Banik Ostrawa": "Czechy", "Banik Ostrava": "Czechy", "1. FC Magdeburg": "Niemcy", "Atletico Madryt": "Hiszpania", "CSKA Moskwa": "Rosja", "Energie Cottbus": "Niemcy",
+ZAGRANICZNE_ZNANE = {"FC VSS Košice": "Słowacja", "Banik Ostrawa": "Czechy", "Banik Ostrava": "Czechy", "1. FC Magdeburg": "Niemcy", "Atletico Madryt": "Hiszpania", "CSKA Moskwa": "Rosja", "Energie Cottbus": "Niemcy",
                      "Feyenoord Rotterdam": "Holandia", "Hajduk Split": "Chorwacja", "Inter Mediolan": "Włochy", "Inter Mediolan - Curva Nord Milano": "Włochy", "Lazio Rzym": "Włochy",
                      "Ligallo Fondo Norte": "Hiszpania", "Ligallo Fondo Norte - Real Saragossa": "Hiszpania", "SFC Opava": "Czechy", "Slovan Bratysława": "Słowacja",
                      "Videoton Szekesfehervar": "Węgry", "NK Osijek": "Chorwacja", "Pelister Bitola": "Macedonia", "BATE Borysów": "Białoruś", "Spartak Trnava": "Słowacja", "Inter Mediolan – Curva Nord Milano": "Włochy", "BFC Dynamo": "Niemcy", "Ferencváros": "Węgry", "FK Voždovac Belgrad": "Serbia", "Sporting Charleroi": "Belgia", "FC Sopron": "Węgry", "ADO Den Haag": "Holandia"}
@@ -194,6 +194,20 @@ def main():
                 dowod(x, y, zr="so", typ=typ, stan=stan, url=c["url"], odczyt=so["odczyt"], od=it.get("od"), do=it.get("do"), uwaga=it.get("dopisek"))
     karty_klubow = set(so_klub.values())
 
+    # ——— wiadomości o zmianach relacji (wiadomosci.json: ręcznie przepisane pary z tytułów/leadów, z URL i datą) ———
+    wiad = json.load(open(os.path.join(TU, "wiadomosci.json"), encoding="utf-8")) if os.path.exists(os.path.join(TU, "wiadomosci.json")) else {"zdarzenia": []}
+    koniec_zagr = set()
+    for z in wiad["zdarzenia"]:
+        a = dop(ALIAS_SO.get(z["a"], z["a"])); b = dop(ALIAS_SO.get(z["b"], z["b"]), kluby[a]["woj"] if a else None)
+        if a and not b and z["zdarzenie"] == "koniec":
+            koniec_zagr.add((a, z["b"])); continue
+        if not a or not b:
+            raport.append(f"WIADOMOŚĆ: {z['a']} – {z['b']}: klubu nie ma w grze ({z['url']})"); continue
+        dowod(a, b, zr="news", typ=z["typ"], stan="byla" if z["zdarzenie"] == "koniec" else "aktualna", data=z["data"],
+              **({"do": z["rok"]} if z["zdarzenie"] == "koniec" else {"od": z["rok"]}), url=z["url"], odczyt=wiad.get("odczyt"))
+    for x in list(zagr):
+        zagr[x] = [q for q in zagr[x] if (x, q["klub"]) not in koniec_zagr]
+
     # ——— Wikipedia ———
     tytul_klub = {v["tytul"]: n for n, v in wk["artykuly"].items()}
 
@@ -222,6 +236,18 @@ def main():
         so_ev = [e for e in lst if e["zr"] == "so" and e["stan"] == "aktualna"]
         so_byle = [e for e in lst if e["zr"] == "so" and e["stan"] == "byla"]
         wi = [e for e in lst if e["zr"] == "wiki" and e["typ"] != "derby"]
+        nw = sorted([e for e in lst if e["zr"] == "news"], key=lambda e: e["data"])
+        ost = nw[-1] if nw else None
+        if ost and ost["stan"] == "byla" and ost["data"] >= "2025-01-01":  # świeże zerwanie — karta mogła nie zdążyć
+            so_ev = [e for e in so_ev if e["typ"] != ost["typ"]]
+            so_byle = so_byle + [ost]
+        if ost and not so_ev and not so_byle:  # bez karty: najnowsza wiadomość rozstrzyga (przed Wikipedią)
+            if ost["stan"] == "byla":
+                so_byle = [ost]
+            elif not (a in karty_klubow and b in karty_klubow):
+                so_ev = [ost]
+            else:
+                raport.append(f"NIEPOTWIERDZONE (wiadomość {ost['data']}: {ost['typ']}, obie karty SO 2026 bez tej relacji): {a} – {b}")
         if any(e["zr"] == "wiki" and e["typ"] == "derby" for e in lst):
             derby.append({"a": a, "b": b, "nazwa": f"Derby {a} – {b}"})
         wpisy = []
@@ -230,9 +256,9 @@ def main():
             if "kosa" in typy and typy & {"zgoda", "uklad"}:
                 raport.append(f"SPRZECZNOŚĆ kart SO: {a} – {b}: {sorted(typy)} — pominięte"); continue
             typ = "kosa" if typy == {"kosa"} else ("uklad" if "uklad" in typy else "zgoda")
-            od = next((e.get("od") for e in so_ev if e["typ"] == typ and e.get("od")), None) or next((e.get("od") for e in wi if e["typ"] == typ and e.get("od") and e["stan"] == "aktualna"), None)
+            od = next((e.get("od") for e in so_ev if e["typ"] == typ and e.get("od")), None) or next((e["od"] for e in reversed(nw) if e["stan"] == "aktualna" and e["typ"] == typ), None) or next((e.get("od") for e in wi if e["typ"] == typ and e.get("od") and e["stan"] == "aktualna"), None)
             wpisy.append({"typ": typ, "stan": "aktualna", **({"od": od} if od else {})})
-            for e in so_byle + wi:  # była relacja innego typu (np. zerwana zgoda, dziś kosa) — informacyjnie
+            for e in so_byle + [e for e in reversed(nw) if e["stan"] == "byla"] + wi:  # była relacja innego typu (np. zerwana zgoda, dziś kosa) — informacyjnie
                 if e["stan"] == "byla" and e["typ"] != typ:
                     wpisy.append({"typ": e["typ"], "stan": "byla", **({"do": e["do"]} if e.get("do") else {})}); break
         elif so_byle:  # karta SO: „Byłe zgody/układy” (z datą końca) — ważniejsze niż Wikipedia
@@ -258,7 +284,7 @@ def main():
         for w in wpisy:
             rel.append({"a": a, "b": b, **w})
         if wpisy:
-            zrodla[f"{a} | {b}"] = [{k: e[k] for k in ("zr", "strona", "typ", "stan", "url", "odczyt", "od", "do", "sekcja", "uwaga") if e.get(k) is not None} for e in lst]
+            zrodla[f"{a} | {b}"] = [{k: e[k] for k in ("zr", "strona", "typ", "stan", "url", "odczyt", "od", "do", "sekcja", "uwaga", "data") if e.get(k) is not None} for e in lst]
 
     # ——— dane gry sprzed sieci: zgody/układy niepotwierdzone przez obie karty SO 2026 → „była” ———
     jest = {para(r["a"], r["b"]) for r in rel}
@@ -322,8 +348,18 @@ def main():
     rezerwy = {n: v["pierwsza"] for n, v in kluby.items() if v.get("pierwsza") and v["pierwsza"] in kluby}
     istn_derby = {para(d["a"], d["b"]) for d in baza["derby"]}
     derby = [d for d in derby if para(d["a"], d["b"]) not in istn_derby and not any(para(r["a"], r["b"]) == para(d["a"], d["b"]) and r["typ"] != "kosa" and r["stan"] == "aktualna" for r in rel)]
-    for x in zagr:
-        zagr[x] = list({(z["klub"], z["typ"]): z for z in zagr[x]}.values())
+    def klucz_zagr(n):
+        n = re.split(r"\s[–-]\s", n)[0]
+        return " ".join(w for w in norm(n).split() if w not in {"1", "fc", "fk", "sc", "afc"})
+    for x in zagr:  # pierwszy wpis (karta SO 2026) wygrywa; kraj uzupełniany z innych wpisów
+        un = {}
+        for z in zagr[x]:
+            k = klucz_zagr(z["klub"])
+            if k not in un:
+                un[k] = dict(z)
+            elif not un[k].get("kraj") and z.get("kraj"):
+                un[k]["kraj"] = z["kraj"]
+        zagr[x] = list(un.values())
     st_alias = len(aliasy)
 
     # ——— zapis ———

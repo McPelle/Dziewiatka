@@ -166,7 +166,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <Reprezentacja s={s} />
         {Platform.OS === "web" && <UstawieniaGrafiki klub={s.kluby[s.mojKlub]} />}
         <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 20, opacity: 0.7, fontFamily: CZCIONKA }}>
-          Dziewiątka · wersja beta
+          Dziewiątka · © {new Date().getFullYear()} McPelle. All rights reserved.
         </Text>
       </ScrollView>
 

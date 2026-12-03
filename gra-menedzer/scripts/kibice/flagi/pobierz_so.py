@@ -59,7 +59,7 @@ def adresy(galerie=False):
     # raporty meczowe (data w adresie) i wpisy o flagach/oprawach; pomijamy wpisy o kradzieżach flag i zajściach
     zle = re.compile(r"skroj|stracon|zadym|bojk|ustawk|zatrzym|policj|areszt|wyrok|zakaz|atak|napad|pobi|zgin|smierc|zmarl")
     raporty = [u for u in posty if (re.search(r"-\d{2}-\d{2}-\d{4}(-\d+)?/$", u) or re.search(r"flag|opraw|transparent", u[len(SO):])) and not zle.search(u[len(SO):])]
-    out = ekipy + oprawy + raporty
+    out = ekipy + oprawy + raporty[::-1]  # najnowsze raporty najpierw (aktualne flagi)
     if galerie:
         out += [u for i in range(1, 5) for u in mapa(f"posts-galeria-{i}")]
     return out
