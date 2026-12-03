@@ -768,5 +768,91 @@
    "wymiary": "100 x 65 m",
    "oswietlenie": "brak"
   }
+ },
+ "5284": {
+  "id": "1596",
+  "nazwa90": "Sparta Dwikozy",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1596&id_sezon=109",
+   "barwy": "zielono-żółte-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5268": {
+  "id": "1959",
+  "nazwa90": "Zryw Zbigniewice",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1959&id_sezon=109",
+   "barwy": "czarno-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "5263": {
+  "id": "1941",
+  "nazwa90": "Zorza Tempo Pacanów",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1941&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 550,
+   "wymiary": "104 x 82 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5260": {
+  "id": "1951",
+  "nazwa90": "Baszta Rytwiany",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1951&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 400,
+   "wymiary": "95 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5258": {
+  "id": "15233",
+  "nazwa90": "KSZO 1929 II Ostrowiec Świętokrzyski",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15233&id_sezon=109",
+   "barwy": "pomarańczowo-czarne",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "5229": {
+  "id": "1391",
+  "nazwa90": "Piast Osiek",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1391&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "110 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5224": {
+  "id": "17079",
+  "nazwa90": "UKS Baćkowice",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17079&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "oswietlenie": "brak"
+  }
  }
 }

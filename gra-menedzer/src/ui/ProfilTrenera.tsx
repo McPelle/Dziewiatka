@@ -8,6 +8,8 @@ import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { Twarz } from "./Twarz";
 import { zl } from "./format";
+import { BudowaInfo } from "./BudowaInfo";
+import { budowaTreneraGracza } from "../engine/budowaGra";
 
 const Pole = ({ et, v, set, ph }: { et: string; v: string; set: (x: string) => void; ph?: string }) => (
   <View style={{ marginTop: 8 }}>
@@ -22,10 +24,14 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
   const [imie, setImie] = useState(im0); const [nazwisko, setNazwisko] = useState(nz0);
   const [dataUr, setDataUr] = useState(s.trenerDataUr ?? ""); const [miasto, setMiasto] = useState(s.trenerMiasto ?? "");
   const [narod, setNarod] = useState(s.trenerNarodowosc ?? "Polska"); const [pilkarz, setPilkarz] = useState(s.trenerBylyPilkarz ?? "");
+  const [wzr, setWzr] = useState(s.trenerWzrost ? String(s.trenerWzrost) : ""); const [kg, setKg] = useState(s.trenerWaga ? String(Math.round(s.trenerWaga)) : "");
   const [info, setInfo] = useState<string | null>(null);
   if (!widoczny) return null;
   const lic = stanLicencji(s); const upr = uprawnieniaLicencji(s); const nast = nastepnaLicencja(s);
-  const zapisz = () => { const b = zmienDaneTrenera(s, { imie, nazwisko, dataUr: dataUr || undefined, miasto, narodowosc: narod, pilkarz }); setInfo(b ?? "✔ Zapisano. Dane trenera zaktualizowane w klubie i w ewidencji związku."); odswiez(); };
+  const zapisz = () => {
+    const w = Number(wzr), k = Number(kg.replace(",", ".")); // budowa ciała trenera (kreator) — puste = z DNA
+    if (w >= 150 && w <= 215) s.trenerWzrost = Math.round(w); if (k >= 45 && k <= 160) s.trenerWaga = Math.round(k * 10) / 10;
+    const b = zmienDaneTrenera(s, { imie, nazwisko, dataUr: dataUr || undefined, miasto, narodowosc: narod, pilkarz }); setInfo(b ?? "✔ Zapisano. Dane trenera zaktualizowane w klubie i w ewidencji związku."); odswiez(); };
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
@@ -41,6 +47,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
                   <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: akcentA(0.16), borderWidth: 1, borderColor: M.akcent }}><Text style={{ color: M.akcent, fontSize: 11.5, fontWeight: "900" }}>UEFA {s.trenerLicencja ?? "C"}</Text></View>
                   <Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]} numberOfLines={1}>{s.kluby[s.mojKlub]?.nazwa}</Text>
                 </View>
+                <BudowaInfo b={budowaTreneraGracza(s)} maly />
               </View>
             </View>
             <Text style={[st.naglowek, { marginTop: 14 }]}>Dane osobowe</Text>
@@ -51,6 +58,10 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
             <Pole et="Miejsce urodzenia / pochodzenia" v={miasto} set={setMiasto} ph="np. Gdańsk" />
             <Pole et="Narodowość" v={narod} set={setNarod} />
             <Pole et="Kariera zawodnicza (opcjonalnie)" v={pilkarz} set={setPilkarz} ph="np. obrońca, IV liga pomorska" />
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <View style={{ flex: 1 }}><Pole et="Wzrost (cm)" v={wzr} set={setWzr} ph="np. 181" /></View>
+              <View style={{ flex: 1 }}><Pole et="Waga (kg)" v={kg} set={setKg} ph="np. 84" /></View>
+            </View>
             {info && <Text style={[st.maly, { marginTop: 8, color: info.startsWith("✔") ? K.zielony : K.czerwony }]}>{info}</Text>}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12 }]} onPress={zapisz}><Text style={st.przyciskTekst}>Zapisz dane</Text></Pressable>
 

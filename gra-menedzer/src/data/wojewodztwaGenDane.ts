@@ -2692,7 +2692,6 @@ export const ZALOZENIE_GEN: Record<string, number> = {
   "Noteć Miasteczko Krajeńskie": 1946,
   "Noteć Rosko": 1948,
   "Novi Nosówka": 1987,
-  "OKS 1926 Ostrów Wielkopolski": 2010,
   "OKS Opatów": 1925,
   "OKS Start II Otwock": 1924,
   "OKS Start Otwock": 1924,

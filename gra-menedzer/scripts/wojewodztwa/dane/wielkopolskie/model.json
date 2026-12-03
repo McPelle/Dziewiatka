@@ -6915,15 +6915,14 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-%C5%9Bwieligowie/stadion-98524.html",
    "wymiary": null,
-   "rok": 2010,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "3806",
    "barwyHerbu": [
     "#f0f0f0",
     "#305090"
-   ],
-   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/ostrow-wielkopolski („Rok założenia: 2010”)"
+   ]
   },
   "1477": {
    "id": "1477",
@@ -15773,7 +15772,7 @@
   "zrodlo": "futbolowe.abceo.pl (karty klubów)",
   "par": 209,
   "uzupelniono": {
-   "rok": 61,
+   "rok": 60,
    "barwy": 9
   }
  }

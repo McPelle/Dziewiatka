@@ -356,10 +356,13 @@ export function zapewnijDetale(z: Zawodnik): void {
   if (zmiana) zapisz(z, a);
   else if (c) c.ref = z.atrybuty;
 }
-/** Przebieg po całym świecie (wczytanie gry, nowy dzień): każdy zawodnik ma umiejętności szczegółowe. */
-export function zapewnijUmiejetnosci(s: StanGry): number {
+/** Czy zapewnijDetale(z) nic by nie zrobiło: umiejętności zdekodowane w pamięci i podsumowania nietknięte od zapisu. */
+const detaleAktualne = (z: Zawodnik): boolean => { const t = z.at; if (!t || !z.atrybuty) return false; const c = CACHE.get(z); return !!c && c.src === t && c.ref === z.atrybuty; };
+/** Przebieg po całym świecie (wczytanie gry, nowy dzień): każdy zawodnik ma umiejętności szczegółowe.
+ *  `lista` = gotowe Object.values(s.zawodnicy) (dzień liczy je raz dla wszystkich strażników). */
+export function zapewnijUmiejetnosci(s: StanGry, lista?: (Zawodnik | undefined)[]): number {
   let n = 0;
-  for (const z of Object.values(s.zawodnicy ?? {})) { if (!z) continue; if (!z.at) n++; zapewnijDetale(z); }
+  for (const z of lista ?? Object.values(s.zawodnicy ?? {})) { if (!z) continue; if (!z.at) n++; if (!detaleAktualne(z)) zapewnijDetale(z); }
   return n;
 }
 

@@ -89,20 +89,20 @@ export function utworzKotwice(s: StanGry, z: Zawodnik, ix: IndeksMiejsc, pamiec 
  * Strażnik: każdy zawodnik w świecie (istniejący przy migracji, juniorzy akademii, regeny, wolni, nowe województwa)
  * dostaje kotwicę biografii. Indeks miejscowości budowany tylko, gdy ktoś jej nie ma. Zwraca liczbę nowych kotwic.
  */
-export function zapewnijBiografie(s: StanGry): number {
+export function zapewnijBiografie(s: StanGry, lista?: (Zawodnik | undefined)[]): number {
   let ix: IndeksMiejsc | null = null;
-  const pamiec = new Map<string, unknown>();
+  let pamiec: Map<string, unknown> | null = null;
   let n = 0;
-  const nowi = new Set<string>();
-  for (const z of Object.values(s.zawodnicy ?? {})) {
+  let nowi: Set<string> | null = null;
+  for (const z of lista ?? Object.values(s.zawodnicy ?? {})) {
     if (!z || z.bio) continue;
     ix ??= indeksMiejsc(s);
-    z.bio = utworzKotwice(s, z, ix, pamiec);
-    nowi.add(z.id);
+    z.bio = utworzKotwice(s, z, ix, pamiec ??= new Map());
+    (nowi ??= new Set()).add(z.id);
     n++;
   }
   // nowi zawodnicy (np. ze świata budowanego od góry): fikcyjne kluby w karierze → prawdziwe kluby z regionu, blisko domu
-  if (nowi.size) uregulujKarieryFikcyjne(s, nowi);
+  if (nowi) uregulujKarieryFikcyjne(s, nowi);
   return n;
 }
 

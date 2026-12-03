@@ -46,7 +46,7 @@ import { naTorze, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type Za
 import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
 import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
-import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun } from "../dzwiek/zgodnosc";
+import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot";
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }
@@ -765,6 +765,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     let lezacyUraz: Postac | undefined, urazT = 0, urazCiezki = false;
     const nosze = new THREE.Mesh(new THREE.BoxGeometry(2, 0.08, 0.62), new THREE.MeshLambertMaterial({ color: 0xe8e8e8 })); nosze.visible = false; scena.add(nosze);
     const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), osObr = new THREE.Vector3();
+    const _kamD: [number, number, number] = [0, 0, 0], _celD: [number, number, number] = [0, 0, 0]; // dźwięk przestrzenny (bez alokacji co klatkę)
     const _rozm = new THREE.Vector2(), _ruchK = new THREE.Vector2(), _srodekPop = new THREE.Vector3(), _ndc = new THREE.Vector3(); let trybPop = "", camPop = new THREE.Vector3(), srodekOk = false;
     // start auto-jakości: telefon od poziomu 2 (bez szarpania pierwszych sekund), komputer od 3; studio może wymusić poziom
     const telefon = typeof navigator !== "undefined" && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? "");
@@ -1548,6 +1549,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // obraz TV: kaskada cieni wokół kadru, ruch kamery na ekranie (rozmycie panoramy), czas obiektywu
       if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 75 : zblizenie || tryb === "zawodnik" ? 18 : tryb === "bramka" ? 38 : 40, czas, jakosc, cam);
       pogStudio?.aktualizuj(czas, cam, celKamery);
+      // dźwięk przestrzenny: słuchacz = kamera (co 3. klatkę; po cięciu od razu)
+      if (klatkaNr % 3 === 0 || ciecie) { _kamD[0] = cam.position.x; _kamD[1] = cam.position.y; _kamD[2] = cam.position.z; _celD[0] = celKamery.x; _celD[1] = celKamery.y; _celD[2] = celKamery.z; ustawKamereDzwieku(_kamD, _celD); }
       if (obiektyw) {
         cam.updateMatrixWorld(); _ruchK.set(0, 0);
         if (srodekOk && !ciecie) { _ndc.copy(_srodekPop).project(cam); _ruchK.set(-_ndc.x * 0.5, -_ndc.y * 0.5).multiplyScalar(dtReal > 0 ? Math.min(1, (1 / 30) / dtReal) : 1); } // przesunięcie punktu ze środka poprzedniej klatki (na 1/30 s)

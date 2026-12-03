@@ -33,6 +33,8 @@ import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
 import { BiografiaZawodnika } from "./BiografiaZawodnika";
+import { BudowaInfo, opisSylwetkiDlugi } from "./BudowaInfo";
+import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
@@ -225,8 +227,15 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 </View>
                 <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
                   <Text style={[st.maly, { marginTop: 0 }]}>
-                    {z.numer ? <Text style={{ color: K.tekst, fontWeight: "900" }}>#{z.numer} · </Text> : null}ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""} · noga {NOGA_NAZWA[z.noga]}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
+                    {z.numer ? <Text style={{ color: K.tekst, fontWeight: "900" }}>#{z.numer} · </Text> : null}ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}) · noga {NOGA_NAZWA[z.noga]}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
+                  {(() => { // budowa ciała (engine/budowa.ts): wzrost, waga, BMI, typ sylwetki — prawdziwe dane albo DNA
+                    const b = budowaZawodnika(z, z.klubId ? s.kluby[z.klubId]?.poziom : undefined);
+                    return (<View>
+                      <BudowaInfo b={b} grajacy nadwaga={nadwaga(z)} wiek={z.wiek} />
+                      <Text style={[st.maly, { marginTop: 2, fontSize: 11 }]}>{opisSylwetkiDlugi(b, true, { wiek: z.wiek })}{z.wagaMeczowa ? ` Waga meczowa: ${Math.round(z.wagaMeczowa)} kg.` : ""}</Text>
+                    </View>);
+                  })()}
                   {z.kraj && z.kraj !== "Polska" && (
                     <View style={{ marginTop: 4 }}>
                       <Text style={[st.maly]}>🗣 Język ojczysty: <Text style={{ color: K.tekst, fontWeight: "700" }}>{NAZWA_JEZYKA[jezykZawodnika(z)]}</Text>{mowiPoAngielskuZamiastOjczystego(z) ? " (w szatni po angielsku)" : ""} · polski: <Text style={{ color: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? M.akcent : K.czerwony, fontWeight: "700" }}>{Math.round(polski(z))}% — {NAZWA_POZIOMU[poziom(polski(z))]}</Text></Text>
