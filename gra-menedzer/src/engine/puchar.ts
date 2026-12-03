@@ -18,6 +18,8 @@ import { zpnSciezki, zpnZnany } from "./zpn";
 import { regPP, gra, planEtapuI, kwotaOkregu, dogrywkaPP, warstwaKlubu, klasaPP, dobrowolny } from "./ppZpn";
 import { premiaOdpadniecieCentralny, premiePodokregu, premiePucharuWoj, trofeumPucharu } from "./nagrody";
 import { PREMIE_PP_CENTRALNY } from "../data/nagrodyCentralne";
+// Generator pucharów (src/engine/generatorPucharow): skład STS PP wg regulaminu 2026/27, terminy rund, zwycięzcy innych podokręgów
+import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
 // Poziomy 5+ (IV liga i niżej) grają najpierw wojewódzki (regionalny) Puchar Polski — nazwa zależna od regionu.
@@ -116,7 +118,7 @@ export function jestRezerwa(s: StanGry, id: string): boolean {
 
 // Krajowy puchar: oficjalna nazwa sezonu 2026/27 to „STS Puchar Polski" (sponsor tytularny STS, umowa z PZPN na 3 sezony od 2025/26).
 // 2026/27 (uchwała PZPN VI/79): 70 drużyn — runda wstępna (22 drużyny), 1/32 … finał 2.05.2027 na PGE Narodowym (zwycięzca 5 mln zł).
-export const NAZWY_GLOWNY = ["Runda wstępna STS Pucharu Polski", "1/32 STS Pucharu Polski", "1/16 STS Pucharu Polski", "1/8 STS Pucharu Polski", "Ćwierćfinał STS Pucharu Polski", "Półfinał STS Pucharu Polski", "Finał STS Pucharu Polski"];
+export const NAZWY_GLOWNY = ["Runda wstępna STS Pucharu Polski", "I runda STS Pucharu Polski", "1/16 STS Pucharu Polski", "1/8 STS Pucharu Polski", "Ćwierćfinał STS Pucharu Polski", "Półfinał STS Pucharu Polski", "Finał STS Pucharu Polski"];
 
 /** Runda wejścia do STS Pucharu Polski (regulamin PZPN 2026/27, uchwała VI/79, wg tabel POPRZEDNIEGO sezonu):
  *  0 = runda wstępna (drużyny 2. ligi + miejsca 15–18 1. ligi), 1 = I runda (Ekstraklasa, miejsca 1–14 1. ligi, 16 zdobywców PP ZPN),
@@ -124,6 +126,7 @@ export const NAZWY_GLOWNY = ["Runda wstępna STS Pucharu Polski", "1/32 STS Puch
 export function startCentralny(s: StanGry, id: string): number {
   if (id === s.mojKlub && s.europa) return 2;
   if (id === s.mojKlub && s.kwalifikacjaPP === s.sezon) return 1;
+  const rw = rundaWejscia(s, id); if (rw !== null) return rw; // skład wg regulaminu (generatorPucharow/centralny.ts); 99 = bez prawa startu w tym sezonie
   const t = (s as unknown as { _ppPoprz?: { e: string[]; l1: string[]; l2: string[] } })._ppPoprz;
   if (t && (t.e.length || t.l1.length)) {
     if (t.e.includes(id)) return 1;
@@ -134,6 +137,14 @@ export function startCentralny(s: StanGry, id: string): number {
   if (k.poziom === 1) return 1;
   if (k.poziom === 2) { const l = s.ligi[1]?.kluby ?? []; const slabi = [...l].sort((a, b) => (s.kluby[a]?.renoma ?? 0) - (s.kluby[b]?.renoma ?? 0)).slice(0, 4); return slabi.includes(id) ? 0 : 1; }
   return 0;
+}
+
+/** Uczestnicy szczebla centralnego: skład wg regulaminu PP 2026/27 (z klubami-gośćmi: zdobywcy PP ZPN, drużyny spoza świata gry,
+ *  rezerwy dopuszczone — pkt 3), a bez tabel poprzedniego sezonu — kluby lig 1–3 (bez rezerw, jak dawniej). */
+function kandydaciCentralni(s: StanGry): string[] {
+  const u = uczestnicyCentralni(s);
+  if (u.length) return u.map((x) => x.id);
+  return s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => !jestRezerwa(s, id));
 }
 
 /** Pełna drabinka (lista rund) Twojej drogi w pucharze — amator gra regionalny + główny, zawodowiec tylko główny. */
@@ -213,14 +224,21 @@ export function nowyPuchar(s: StanGry): Puchar {
     const start = startCentralny(s, s.mojKlub);
     p.runda = start; p.nazwaRundy = NAZWY_GLOWNY[start];
     // rundy rozegrane przed wejściem gracza (np. runda wstępna, gdy klub startuje od I rundy) — zwycięzcy są już w polu
-    let pole = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && startCentralny(s, id) === 0);
+    const kand = kandydaciCentralni(s); sprzatnijGosci(s, new Set(kand));
+    let pole = kand.filter((id) => id !== s.mojKlub && startCentralny(s, id) === 0);
+    if (start === 99) { // klub bez prawa startu w tym sezonie (np. beniaminek 2. ligi — pkt 2.2: uprawnieni uczestnicy lig z poprzedniego sezonu)
+      p.faza = "odpadl"; p.fazaGry = "glowny"; p.rundaAI = 0; p.pole = pole; p.nazwaRundy = NAZWY_GLOWNY[0];
+      p.harmonogram = harmonogramWgDat(s, true, 0, NAZWY_GLOWNY.length, 0) ?? harmonogramRund(NAZWY_GLOWNY.length, kolejek);
+      wiadomosc(s, `📋 STS Puchar Polski ${s.sezon}/${(s.sezon + 1) % 100}: Wasz klub nie ma prawa startu w tej edycji — na szczeblu centralnym grają drużyny Ekstraklasy, 1. i 2. ligi z POPRZEDNIEGO sezonu oraz 16 zdobywców PP ZPN (regulamin PZPN 2026/27, pkt 2.2). Drabinkę śledzisz w zakładce Puchary.`);
+      return p;
+    }
     for (let r = 0; r < start; r++) {
-      if (r > 0) pole = [...pole, ...s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && startCentralny(s, id) === r)];
-      const { zw, pary } = rozegrajRunde(s, pole, true, false);
+      if (r > 0) pole = [...pole, ...kand.filter((id) => id !== s.mojKlub && startCentralny(s, id) === r)];
+      const { zw, pary } = rozegrajRunde(s, pole, true, false, r);
       p.historia!.push({ nazwa: NAZWY_GLOWNY[r], faza: "glowny", pary }); pole = zw;
     }
-    p.pole = tasuj([...pole, ...s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && start > 0 && startCentralny(s, id) === start)]);
-    p.harmonogram = harmonogramRund(NAZWY_GLOWNY.length - start, kolejek);
+    p.pole = tasuj([...pole, ...kand.filter((id) => id !== s.mojKlub && start > 0 && startCentralny(s, id) === start)]);
+    p.harmonogram = harmonogramWgDat(s, true, start, NAZWY_GLOWNY.length - start, 0) ?? harmonogramRund(NAZWY_GLOWNY.length - start, kolejek); // terminarz PZPN
     return p;
   }
   // ——— Puchar Polski na szczeblu ZPN (regulamin związku: engine/ppZpn.ts) ———
@@ -248,7 +266,7 @@ export function nowyPuchar(s: StanGry): Puchar {
   if (startI >= plan.length) przejdzDoEtapuII(s, p);
   const nazwy = nazwyRegion(s, p);
   p.nazwaRundy = nazwy[0];
-  p.harmonogram = harmonogramRund(nazwy.length, kolejek);
+  p.harmonogram = harmonogramWgDat(s, false, 0, nazwy.length, ileWstepnych(s, p)) ?? harmonogramRund(nazwy.length, kolejek); // kalendarz ZPN (środy)
   return p;
 }
 /** Rundy rozłożone na sezon (co ~2–3 kolejki; przy długiej drabince także w środku tygodnia). */
@@ -261,8 +279,8 @@ function harmonogramRund(ile: number, kolejek: number): number[] {
   return Array.from({ length: ile }, (_, i) => Math.min(kolejek - 1, start + i));
 }
 /** Rozegranie całej rundy (pary losowane, gospodarz — niższa klasa); nieparzysta liczba — wolny los. */
-function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny: boolean): { zw: string[]; pary: { dom: string; gosc: string; wynik: string }[] } {
-  const lista = tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
+function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny: boolean, rundaSts?: number): { zw: string[]; pary: { dom: string; gosc: string; wynik: string }[] } {
+  const lista = rundaSts != null ? ulozPary(s, rundaSts, tasuj([...pole])) : tasuj([...pole]); // STS PP: schemat rundy wstępnej, koszyki I rundy const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   return { zw, pary };
@@ -279,7 +297,9 @@ function przejdzDoEtapuII(s: StanGry, p: Puchar & { okreg?: string; etap2?: bool
     const kandydaci = s.ligi.filter((l) => l.poziom > POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && wRegionie(s, id) && gra(s, id) && !grali.has(id) && !pole.includes(id) && !(r.wejscieII ?? []).includes(klasaPP(s, id) ?? "B"));
     const okregi = new Map<string, string[]>();
     for (const id of kandydaci) { const o = okregPP(s, id); if (!o || o === p.okreg) continue; okregi.set(o, [...(okregi.get(o) ?? []), id]); }
-    for (const [o, ids] of okregi) {
+    let zGen: string[] = []; try { zGen = awansZInnychOkregow(s, p.okreg); } catch { zGen = []; } // zwycięzcy podokręgów wg generatora pucharów
+    if (zGen.length) inni.push(...zGen.filter((id) => id !== s.mojKlub && !pole.includes(id)));
+    else for (const [o, ids] of okregi) {
       const q = Math.min(ids.length, kwotaOkregu(r, o));
       const wybrani = [...ids].sort((a, b) => (silaKlubu(s, b) + Math.random() * 12) - (silaKlubu(s, a) + Math.random() * 12)).slice(0, q); // wyłonieni w etapie I swoich podokręgów
       inni.push(...wybrani);
@@ -325,10 +345,15 @@ function losujRywala(s: StanGry, faza: "regionalny" | "glowny", runda: number): 
   let poleAkt = (s.puchar?.pole ?? []).filter((id) => id !== moj && (faza === "regionalny" || !jestRezerwa(s, id)));
   if (faza === "glowny" && s.puchar) { // I runda: dochodzą Ekstraklasa i 1. liga (1–14); 1/16: kluby z pucharów UEFA (uchwała VI/79)
     const grali = new Set((s.puchar.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
-    const doch = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== moj && !jestRezerwa(s, id) && startCentralny(s, id) === runda && !poleAkt.includes(id) && !grali.has(id));
+    const doch = kandydaciCentralni(s).filter((id) => id !== moj && startCentralny(s, id) === runda && !poleAkt.includes(id) && !grali.has(id));
     if (doch.length) { s.puchar.pole = [...poleAkt, ...doch]; poleAkt = s.puchar.pole; }
   }
   if (faza === "regionalny" && s.puchar) { przygotujRunde(s, s.puchar, runda); poleAkt = (s.puchar.pole ?? []).filter((id) => id !== moj); }
+  if (poleAkt.length && faza === "glowny") { // STS PP: losowanie wg regulaminu (pkt 4.2, 11.2–11.3) — bez „dobierania” rywali
+    if (runda === 0) { const pw = paraWstepna(s, moj); const r = pw ? (pw[0] === moj ? pw[1] : pw[0]) : undefined; if (r && poleAkt.includes(r)) return r; }
+    if (runda === 1 && zdobywcaZpnWStsPP(s, moj)) { const k2 = poleAkt.filter((id) => !zdobywcaZpnWStsPP(s, id)); if (k2.length) return wybierz(k2); }
+    return wybierz(poleAkt);
+  }
   if (poleAkt.length) {
     const mojaR = s.kluby[moj].renoma;
     return wybierzWazone(poleAkt, (id) => {
@@ -451,6 +476,15 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     }
   }
   p.ostatniMecz = w;
+  { // statystyki pucharowe zawodników klubu gracza (zakładka Puchary — generatorPucharow)
+    const st = ((p as Puchar & { statystyki?: Record<string, { m: number; g: number; z: number; c: number }> }).statystyki ??= {});
+    const mojeId = new Set(s.kluby[s.mojKlub].zawodnicy);
+    for (const id of moj.sklad) if (mojeId.has(id)) (st[id] ??= { m: 0, g: 0, z: 0, c: 0 }).m++;
+    for (const e of w.zdarzenia ?? []) if (e.zawodnikId && mojeId.has(e.zawodnikId)) {
+      const x = (st[e.zawodnikId] ??= { m: 0, g: 0, z: 0, c: 0 });
+      if (e.typ === "gol") x.g++; else if (e.typ === "zolta") x.z++; else if (e.typ === "czerwona") x.c++; else if (e.typ === "zmiana") x.m++;
+    }
+  }
   // #80 Zmęczenie po meczu pucharowym w środku tygodnia — mniej czasu na regenerację przed ligą (dogrywka męczy mocniej)
   { const zm = dogrywka ? 12 : 7; let ile = 0; for (const id of moj.sklad) { const z0 = s.zawodnicy[id]; if (z0) { z0.kondycja = Math.max(45, z0.kondycja - zm); ile++; } }
     if (ile && s.kluby[s.mojKlub].poziom <= 6) wiadomosc(s, `🔋 Mecz pucharowy w tygodniu${dogrywka ? " z dogrywką" : ""} kosztował siły — wyjściowa jedenastka straciła ok. ${zm} pkt kondycji przed kolejką ligową. Rozważ rotację.`); }
@@ -497,7 +531,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
 
   // Pełne losowanie par rundy: mój mecz + pozostałe pary z pola uczestników (rozegrane szybko), zwycięzcy → kolejna runda.
   {
-    const pozostali = tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub));
+    const pozostali = p.faza === "glowny" ? ulozPary(s, p.runda, tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub))) : tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub));
     const pary: { dom: string; gosc: string; wynik: string }[] = [{ dom: uSiebie ? s.mojKlub : rywalId, gosc: uSiebie ? rywalId : s.mojKlub, wynik: wynikTekst }];
     const zwyciezcy: string[] = [awans ? s.mojKlub : rywalId];
     for (let i = 0; i + 1 < pozostali.length; i += 2) {
@@ -579,7 +613,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
   if (p.fazaGry === "regionalny") { const f0 = p.faza; p.faza = "regionalny"; przygotujRunde(s, p, p.rundaAI ?? 0); p.faza = f0; pole = p.pole ?? []; }
   if (p.fazaGry === "glowny") {
     const r0 = p.rundaAI ?? 0; const grali = new Set((p.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
-    const doch = s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub && !jestRezerwa(s, id) && startCentralny(s, id) === r0 && !pole.includes(id) && !grali.has(id));
+    const doch = kandydaciCentralni(s).filter((id) => id !== s.mojKlub && startCentralny(s, id) === r0 && !pole.includes(id) && !grali.has(id));
     pole = [...pole, ...doch];
   }
   if (pole.length < 2) return false;
@@ -589,7 +623,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
   // SIL-046: finał wyznacza liczba drużyn (2), nie numer rundy — przy większym polu rundy trwają aż zostanie jeden zwycięzca
   const fin = pole.length === 2;
   const r = fin ? nazwy.length - 1 : Math.max(0, Math.min(p.rundaAI ?? 0, nazwy.length - 2)); const nazwa = nazwy[r];
-  const lista = tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
+  const lista = p.fazaGry === "glowny" ? ulozPary(s, rundaPrzed, tasuj([...pole])) : tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   for (let i = 0; i + 1 < lista.length; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
@@ -619,7 +653,7 @@ export function etapPucharu(s: StanGry): string {
   if (p.faza === "regionalny") return `${pucharRegion(s).nom} — ${p.nazwaRundy}`;
   if (p.faza === "glowny") return p.nazwaRundy;
   if (p.faza === "zdobyty") return "Zdobywca STS Pucharu Polski 🏆";
-  if (p.faza === "kwalifikacja") return `Zdobywca ${pucharRegion(s).gen} 🏆 — w przyszłym sezonie 1/32 STS PP`;
+  if (p.faza === "kwalifikacja") return `Zdobywca ${pucharRegion(s).gen} 🏆 — w przyszłym sezonie I runda STS PP`;
   return "Odpadliście z pucharu";
 }
 
@@ -631,7 +665,9 @@ function losowanieMojegoMeczu(s: StanGry, p: Puchar): { rywal: string; uSiebie: 
   // Finał głównego PP na neutralnym obiekcie (PGE Narodowy). Regulaminy PP (PZPN/ZPN): gospodarzem jest drużyna z NIŻSZEJ klasy; przy równych — losowanie.
   const finalGlowny = p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1;
   const pM = s.kluby[s.mojKlub].poziom, pR = s.kluby[rywal].poziom;
-  const uSiebie = finalGlowny ? false : pM > pR ? true : pM < pR ? false : szansa(0.5);
+  let uSiebie = finalGlowny ? false : pM > pR ? true : pM < pR ? false : szansa(0.5);
+  if (p.faza === "glowny" && p.runda === 0) { const pw = paraWstepna(s, s.mojKlub); if (pw) uSiebie = pw[0] === s.mojKlub; } // schemat rundy wstępnej (pkt 4.3)
+  if (p.faza === "glowny" && p.runda === 1 && zdobywcaZpnWStsPP(s, s.mojKlub)) uSiebie = true; // zdobywca PP ZPN zawsze gospodarzem (pkt 5.2a)
   p.najblizszy = { sezon: s.sezon, kolejka: s.kolejka, runda: p.runda, faza: p.faza, rywal, uSiebie };
   return p.najblizszy;
 }

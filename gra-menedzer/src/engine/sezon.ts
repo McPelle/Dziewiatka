@@ -2513,6 +2513,7 @@ function nowySezonWlasciwy(s: StanGry) {
   {
     const ost = s.ligi.length - 1;
     const rez = nowe[ost].filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && nowe[ost].includes(k.rezerwaDla); });
+    if (process.env.DBG_AS) console.error('[DBG rez]', s.sezon, Object.values(s.kluby).filter((k) => /Poznań FC/.test(k.nazwa)).map((k) => k.nazwa + ':' + k.id + ' rez=' + (k.rezerwaDla ?? '-') + ' lig=' + nowe.findIndex((l) => l.includes(k.id))).join(' | '));
     if (rez.length) {
       nowe[ost] = nowe[ost].filter((x) => !rez.includes(x));
       for (const id of rez) {

@@ -32,7 +32,7 @@ def obraz(url, kat):
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40) as r:
                 b = r.read()
             im = Image.open(io.BytesIO(b)).convert("RGB")
-            im.thumbnail((640, 640))
+            im.thumbnail((1600, 1600))  # do przybliżeń (wycinki płotu)
             im.save(p, quality=82)
             return p
         except urllib.error.HTTPError:
@@ -44,7 +44,11 @@ def obraz(url, kat):
 
 
 def arkusz(pliki, cel):
-    ims = [Image.open(p) for p in pliki][:4]
+    ims = []
+    for p in pliki[:4]:
+        im = Image.open(p)
+        im.thumbnail((640, 640))
+        ims.append(im)
     W, H = 640, max(i.size[1] for i in ims)
     out = Image.new("RGB", (W * 2, H * ((len(ims) + 1) // 2)), "white")
     for i, im in enumerate(ims):
@@ -82,6 +86,16 @@ def main():
         nr += 1
         json.dump(indeks, open(ip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print(nr, n, poz, flush=True)
+
+
+def wycinek(plik, x0, y0, x1, y1, cel, szer=1280):
+    """Przybliżenie fragmentu zdjęcia (współrzędne 0..1) — do odczytu napisów na płocie."""
+    im = Image.open(plik)
+    W, H = im.size
+    w = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
+    if w.size[0] < szer:
+        w = w.resize((szer, int(w.size[1] * szer / w.size[0])))
+    w.save(cel, quality=85)
 
 
 if __name__ == "__main__":
