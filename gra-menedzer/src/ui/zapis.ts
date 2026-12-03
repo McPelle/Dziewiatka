@@ -6,6 +6,7 @@ import { stanDyscypliny } from "../engine/generatorDyscypliny";
 import { zapewnijKronikeSwiata } from "../engine/generatorSwiata";
 import { zapewnijEpoke } from "../engine/generatorEpoki";
 import { zapewnijDna } from "../engine/dna";
+import { migrujKalendarz } from "../engine/kalendarz";
 import { kadraSedziow } from "../engine/generatorSedziow/kadra";
 import { zapewnijPamiecRozmow } from "../engine/generatorRozmow/pamiec";
 import { uregulujKarieryFikcyjne, zapewnijBiografie } from "../engine/generatorKarier";
@@ -227,6 +228,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("rozmowy", () => { zapewnijPamiecRozmow(s); }); // pamięć rozmów (obietnice, echa, kształty) — stare zapisy dostają pustą pamięć + przeniesione obietnice
   krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
   krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
+  krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
   krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
   krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)

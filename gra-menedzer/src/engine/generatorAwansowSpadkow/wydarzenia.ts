@@ -4,10 +4,11 @@
 //
 // Przepisy:
 //  • walkower (nieprzybycie / brak składu) — weryfikacja 3:0 dla rywala przez Wydział Gier ZPN (PZPN IX/140; regulaminy ZPN),
-//  • drużyna, która z własnej winy nie rozegra trzech meczów, zostaje skreślona z rozgrywek (regulaminy rozgrywek ZPN — zapis
-//    o wycofaniu/skreśleniu drużyny, np. K-PZPN, WMZPN, OZPN; PZPN IX/140 § 19); skreślenie w rundzie jesiennej — wyniki
-//    z jej udziałem anuluje się, w rundzie wiosennej — pozostałe mecze weryfikuje się jako walkowery 3:0 dla rywali,
-//    a drużyna zajmuje ostatnie miejsce i jest pierwszym spadkowiczem (uchwała PZPN XII/183).
+//  • drużyna, która z własnej winy nie rozegra trzech wyznaczonych spotkań, zostaje automatycznie wyeliminowana z rozgrywek
+//    (Regulamin 1., 2. i 3. Ligi 2026/27, uchwała PZPN VI/78, art. 12 ust. 3 — kara 8000 zł w 1. Lidze, 5000 zł w 2./3. Lidze,
+//    degradacja o dwie klasy; kara za każde niestawienie się: 100 000 / 30 000 / 10 000 zł — art. 12 ust. 1); regulaminy ZPN
+//    przenoszą tę zasadę na IV ligę i klasy niższe. Weryfikacja (art. 12 ust. 4): rozegrała mniej niż 50% spotkań — wyniki
+//    anuluje się; 50% lub więcej — wyniki z boiska zostają, w pozostałych meczach walkowery dla przeciwników.
 import type { Liga, StanGry } from "../types";
 
 export interface WpisBarazu { sezon: number; liga: string; etap: string; dom: string; gosc: string; wynik: string; zwyciezca: string; dogrywka: boolean; karne: boolean; gracza?: boolean }
@@ -47,18 +48,19 @@ const szansa = (p: number) => Math.random() < p;
  *  dla gracza (tylko jego liga). */
 export function poKolejceLigi(s: StanGry, liga: Liga, r: number): string[] {
   const out: string[] = [];
-  if (!RODZAJ_AC.test(liga.nazwa) && liga.poziom < 7) return out;
+  if (liga.poziom < 2) return out; // Ekstraklasa — osobny regulamin (III/45)
+  const ac = RODZAJ_AC.test(liga.nazwa) || liga.poziom >= 7;
   const w = wydarzenia(s);
   const wyniki = liga.wyniki[r] ?? [];
   const moja = liga.kluby.includes(s.mojKlub);
-  const pol = Math.ceil(liga.terminarz.length / 2);
+  const pol = Math.ceil(liga.terminarz.length / 2); // 50% spotkań (VI/78 art. 12 ust. 4)
   // 1) mecze drużyn skreślonych wcześniej
   for (const sk of w.skresleni) if (sk.liga === liga.nazwa) for (const m of wyniki) if (m.dom === sk.id || m.gosc === sk.id) {
     if (sk.jesien) { m.gd = 0; m.gg = 0; m.anulowany = true; } else { m.gd = m.dom === sk.id ? 0 : 3; m.gg = m.dom === sk.id ? 3 : 0; }
     m.walkower = true;
   }
   // 2) losowy walkower w innej grupie niż gracza (w jego grupie — realia.ts)
-  if (!moja && szansa(0.04)) {
+  if (ac && !moja && szansa(0.04)) {
     const kand = wyniki.filter((m) => !m.walkower && !m.anulowany && m.dom !== s.mojKlub && m.gosc !== s.mojKlub);
     const m = kand.length ? kand[Math.floor(Math.random() * kand.length)] : undefined;
     if (m) { m.gd = 3; m.gg = 0; m.walkower = true; }
@@ -79,7 +81,9 @@ export function poKolejceLigi(s: StanGry, liga: Liga, r: number): string[] {
     const jesien = r < pol;
     w.skresleni.push({ id: winny, liga: liga.nazwa, od: r + 1, jesien });
     if (jesien) for (const kol of liga.wyniki) for (const x of kol ?? []) if (x.dom === winny || x.gosc === winny) { x.gd = 0; x.gg = 0; x.walkower = true; x.anulowany = true; }
-    if (moja) out.push(`⛔ Wydział Gier: ${s.kluby[winny]?.nazwa ?? winny} nie rozegrał z własnej winy trzeciego meczu — drużyna skreślona z rozgrywek (${liga.nazwa}). ${jesien ? "Runda jesienna: wszystkie wyniki z jej udziałem anulowane." : "Runda wiosenna: pozostałe mecze zweryfikowane jako walkowery 3:0 dla rywali."} Zajmie ostatnie miejsce i będzie pierwszym spadkowiczem (regulamin ZPN, PZPN XII/183).`);
+    const kara = liga.poziom === 2 ? 8000 : liga.poziom <= 4 ? 5000 : 0;
+    if (kara && s.kluby[winny]) s.kluby[winny].kasa -= kara;
+    if (moja) out.push(`⛔ ${liga.poziom <= 4 ? "DRK PZPN" : "Wydział Gier"}: ${s.kluby[winny]?.nazwa ?? winny} nie rozegrał z własnej winy trzeciego meczu — drużyna wyeliminowana z rozgrywek (${liga.nazwa})${kara ? `, kara ${kara.toLocaleString("pl")} zł i degradacja o dwie klasy` : ""}. ${jesien ? "Rozegrała mniej niż połowę spotkań — wszystkie wyniki z jej udziałem anulowane." : "Rozegrała co najmniej połowę spotkań — wyniki z boiska zostają, pozostałe mecze to walkowery dla rywali."} (Regulamin 1./2./3. Ligi VI/78 art. 12 ust. 3–4; regulaminy ZPN).`);
   }
   return out;
 }

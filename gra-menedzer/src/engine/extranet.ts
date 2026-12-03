@@ -23,7 +23,7 @@
 // • „z zagranicy" = cudzoziemiec, którego poprzedni klub w karierze nie jest klubem z polskiej piramidy gry
 //   (albo bez historii klubowej w Polsce);
 // • zasady dotyczą tylko Twojego klubu (kluby AI pilnują dokumentów same).
-import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla } from "./kalendarz";
+import { dateKolejki, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
 import { losInt, szansa, zl } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
 
@@ -47,14 +47,15 @@ export const extranetStan = (s: StanGry) => (s as SX).extranet;
 const PREFIKS = "📋 Extranet:";
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
 
-/** Data „dziś" w kalendarzu gry (okres przygotowawczy albo tydzień kolejki: poniedziałek = mecz − 5 dni + dzień tygodnia). */
+/** Data „dziś" w kalendarzu gry (okres przygotowawczy albo tydzień kolejki: poniedziałek tygodnia kolejki + dzień tygodnia). */
 export function dataGry(s: StanGry): Date {
   if (s.okres) { const d = new Date(s.okres.start); d.setDate(d.getDate() + s.okres.dzien); return d; }
   const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
   const n = Math.max(1, lg?.terminarz.length ?? 30);
   const d = dateKolejki(s.sezon, n, Math.min(s.kolejka, n - 1), kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
-  d.setDate(d.getDate() - (s.kolejka < n ? dzienMeczuTygodnia(s) : 5) + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0)); // poniedziałek = mecz − dzień meczu (sobota/niedziela), jak planTygodnia
-  return d;
+  // poniedziałek prawdziwego tygodnia kolejki (jak planTygodnia); mecz gracza w sobotę lub niedzielę (dzienMeczuTygodnia — także przełożenia z powodu pucharów UEFA)
+  const pon = poniedzialekTygodnia(d); pon.setDate(pon.getDate() + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0));
+  return pon;
 }
 export const nrDnia = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 export function ustawAutoBadania(s: StanGry, wl: boolean) { const e = extranetStan(s); if (e) e.autoBadania = wl; }

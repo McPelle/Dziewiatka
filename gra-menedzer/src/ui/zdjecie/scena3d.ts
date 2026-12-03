@@ -10,7 +10,7 @@ import { stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { kolorNapisow, malujProjekt, projektZOpcji, RZUT } from "../three/wzorStroju";
 import { zwolnijWidok } from "../three/sprzatanie";
 import { PILKA_TEX } from "../three/zasoby/pilka";
-import { dnaOsoby } from "../../engine/dna";
+import { dnaOsoby, type RolaOsoby } from "../../engine/dna";
 import type { Kit } from "../strojeDane";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, WejscieZdjecia3D, WynikZdjecia3D } from "./typy";
 
@@ -153,7 +153,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
       const siedzi = rzad === "przod";
       if (m.typ === "zawodnik") {
         const o = m.o, br = o.poz === "BR", z = m.z;
-        const w = z ? wyglad3D(z, { poziom: we.poziom }) : (() => { const dna = dnaOsoby("zawodnik", o.id); return { dna, osoba: o.id, rola: br ? "bramkarz" as const : "zawodnik" as const, twarzOs: { dna, seed: o.imie + o.nazwisko, kraj: o.kraj, rola: br ? "bramkarz" : "zawodnik", cechy: o.twarz } }; })();
+        const w = z ? wyglad3D(z, { poziom: we.poziom }) : (() => { const dna = dnaOsoby("zawodnik", o.id); return { dna, osoba: o.id, rola: br ? "bramkarz" as const : "zawodnik" as const, twarzOs: { dna, seed: o.imie + o.nazwisko, kraj: o.kraj, rola: (br ? "bramkarz" : "zawodnik") as RolaOsoby, cechy: o.twarz } }; })();
         const km = br ? kBr : o.kapitan && kKap ? kKap : kPole;
         const h = hasz(o.id);
         p = stworzPostac({ ...w, koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,

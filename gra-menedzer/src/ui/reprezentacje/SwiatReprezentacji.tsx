@@ -17,6 +17,7 @@ import { PustyStan } from "../komponenty";
 import { K, st } from "../styl";
 import { M } from "../motyw";
 import { FlagaKraju } from "./FlagaKraju";
+import { MeczSwiata } from "./MeczSwiata";
 
 type Zak = "rozgrywki" | "ranking" | "terminarz" | "archiwum" | "powolania" | "ciekawostki";
 const ZAK: [Zak, string, string][] = [["rozgrywki", "Rozgrywki", "🏆"], ["ranking", "Ranking FIFA", "🌍"], ["terminarz", "Terminarz", "📅"], ["archiwum", "Archiwum", "📖"], ["powolania", "Powołania", "📋"], ["ciekawostki", "Ciekawostki", "💡"]];
@@ -42,20 +43,23 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
   const [ed, setEd] = useState<string | null>(null);
   const [kobiet, setKobiet] = useState(false);
   const [ile, setIle] = useState(50);
+  const [otw, setOtw] = useState<string | null>(null); // rozwinięta karta meczu (stroje, naszywki, sędziowie, stadion 3D, pogoda/światło)
+  const [meczeGr, setMeczeGr] = useState(false);
   const dzis = isoD(dataGry(s));
   const sw = stanSwiata(s);
   const edycje = useMemo(() => edycjeSwiata(s), [s, sw.dzien]);
 
-  const wiersz = (m: MeczS, i: number) => {
-    const zn = wynikZnany(m, dzis); const pl = m.a === "POL" || m.b === "POL";
-    return <View key={`${m.d}${m.a}${m.b}${i}`} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
+  const wiersz = (m: MeczS, i: number, e?: Edycja) => {
+    const zn = wynikZnany(m, dzis); const pl = m.a === "POL" || m.b === "POL"; const klucz = `${e?.id}|${m.d}|${m.a}|${m.b}`;
+    return <Pressable key={`${m.d}${m.a}${m.b}${i}`} onPress={() => e && setOtw(otw === klucz ? null : klucz)} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
       <View style={[st.wiersz, { gap: 6 }]}>
         <View style={{ flex: 1 }}><Kraj kod={m.a} pl={m.a === "POL"} /></View>
         <Text style={[st.tekst, { fontSize: 14, fontWeight: "800", minWidth: 54, textAlign: "center" }]}>{zn ? `${m.ga}:${m.gb}` : "–:–"}</Text>
         <View style={{ flex: 1, alignItems: "flex-end" }}><Kraj kod={m.b} pl={m.b === "POL"} /></View>
       </View>
       <Text style={[st.maly, { fontSize: 11.5 }]}>{dataSlownie(m.d)} · {m.f}{zn && m.dg ? " · po dogrywce" : ""}{zn && m.k ? ` · karne ${m.k[0]}:${m.k[1]}` : ""}{m.real ? " · wynik rzeczywisty" : ""}{m.st ? ` · ${m.st}` : ""}{m.w ? ` · widzów: ${m.w.toLocaleString("pl-PL")}` : ""}{pl && m.pl ? " · mecz kadry PZPN" : ""}</Text>
-    </View>;
+      {e && otw === klucz ? <MeczSwiata s={s} e={e} m={m} dzis={dzis} /> : null}
+    </Pressable>;
   };
   const tabelaW = (e: Edycja, g: string) => {
     const t = tabelaGrupyS(e, g); const znane = e.mecze.filter((m) => m.ga != null && m.d > dzis).length === 0;
@@ -91,8 +95,12 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
         {e.awans && !e.mistrz && e.stan === "koniec" && <Text style={[st.maly, { marginBottom: 6 }]}>Awans: {e.awans.map(nazwaKraju).join(", ")}</Text>}
         {e.losowanie && <Text style={[st.maly, { marginBottom: 6 }]}>Losowanie: {dataSlownie(e.losowanie.data)}{e.losowanie.miejsce ? ` (${e.losowanie.miejsce})` : ""}</Text>}
         {grupy.map((g) => tabelaW(e, g.n))}
-        {ko.length > 0 && <><Naglowek ikona="⚽" t="Faza pucharowa / baraże" />{ko.slice(-40).map(wiersz)}</>}
-        <Text style={[st.maly, { fontSize: 12, marginTop: 8 }]}>{e.zasady.join(" ")}</Text>
+        {ko.length > 0 && <><Naglowek ikona="⚽" t="Faza pucharowa / baraże" />{ko.slice(-40).map((m, i) => wiersz(m, i, e))}</>}
+        {e.mecze.length > ko.length && <Pressable onPress={() => setMeczeGr(!meczeGr)} style={{ minHeight: 36, justifyContent: "center" }}><Text style={[st.maly, { color: K.niebieski }]}>{meczeGr ? "▾ ukryj" : "▸ pokaż"} mecze fazy grupowej / ligowej ({e.mecze.length - ko.length})</Text></Pressable>}
+        {meczeGr && e.mecze.filter((m) => !ko.includes(m)).slice(0, 200).map((m, i) => wiersz(m, i, e))}
+        <Text style={[st.maly, { fontSize: 11.5, color: K.szary, marginTop: 4 }]}>Dotknij meczu: stroje z naszywką rozgrywek, sędziowie, stadion w 3D, pogoda i światło.</Text>
+        <Naglowek ikona="📜" t="Regulamin, historia i ciekawostki" />
+        {e.zasady.map((z, i) => <Text key={i} style={[st.maly, { fontSize: 12, marginTop: 2 }]}>• {z}</Text>)}
         <Zrodla u={e.zrodla} />
       </View>;
     }
@@ -113,7 +121,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
   } else if (zak === "terminarz") {
     const t = terminarzSwiata(s, dzis, 21);
     tresc = <View style={st.karta}><Naglowek ikona="📅" t="Najbliższe 3 tygodnie — kadry A" />
-      {t.length ? t.slice(0, 80).map(({ e, m }, i) => <View key={i}><Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>{e.skrot}</Text>{wiersz(m, i)}</View>) : <PustyStan maly ikona="📅" tytul="Brak meczów reprezentacji" podpowiedz="Mecze kadr grane są w oknach FIFA i w turniejach finałowych." />}
+      {t.length ? t.slice(0, 80).map(({ e, m }, i) => <View key={i}><Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>{e.skrot}</Text>{wiersz(m, i, e)}</View>) : <PustyStan maly ikona="📅" tytul="Brak meczów reprezentacji" podpowiedz="Mecze kadr grane są w oknach FIFA i w turniejach finałowych." />}
     </View>;
   } else if (zak === "archiwum") {
     const a = [...sw.archiwum].sort((x, y) => y.rok - x.rok || x.nazwa.localeCompare(y.nazwa));

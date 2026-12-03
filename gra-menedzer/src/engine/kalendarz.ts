@@ -18,9 +18,10 @@ export function rokJesieni(sezon: number): number {
 /** Start rundy w roku `rok` wyrównany do dnia tygodnia z sezonu 2026/27 (jesień 2026, wiosna 2027; przesunięcie o maks. ±3 dni):
  *  ligi grają w te same dni tygodnia co roku (Ekstraklasa — weekend), a nie w „ten sam dzień miesiąca” (2028: 25.07 = wtorek).
  *  Sezon 2026/27 bez zmian. Potrzebne m.in. puchary europejskie (wt/śr/czw) — bez kolizji z kolejkami w kolejnych latach. */
+let staryKalendarz = false; // tylko migracja zapisu: liczy daty po staremu (bez wyrównania), by porównać
 export function startRundy(rok: number, m: number, d: number, wiosna: boolean): Date {
   const x = new Date(rok, m - 1, d); const bazowy = wiosna ? 2027 : 2026;
-  if (rok === bazowy) return x;
+  if (rok === bazowy || staryKalendarz) return x;
   let roz = (new Date(bazowy, m - 1, d).getDay() - x.getDay() + 7) % 7; if (roz > 3) roz -= 7;
   x.setDate(x.getDate() + roz); return x;
 }
@@ -221,5 +222,49 @@ export function dzienMeczuTygodnia(s: StanGry): number {
   const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
   if (!para) return 5;
   let h = 0; for (const c of para[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return (h + (liga.poziom <= 3 ? s.kolejka : 0)) % 2 === 0 ? 5 : 6;
+  const baza = (h + (liga.poziom <= 3 ? s.kolejka : 0)) % 2 === 0 ? 5 : 6;
+  return przelozenieZPowoduPucharow(s, liga, baza);
+}
+/** Poniedziałek tygodnia, w którym wypada data (tydzień kolejki: pon–niedz). */
+export function poniedzialekTygodnia(d: Date): Date { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const pamiecPrzelozen = new WeakMap<object, { klucz: string; wynik: number }>();
+/** Przełożenie meczu ligowego klubu gracza z powodu pucharów UEFA (wniosek klubu, decyzja organizatora ligi — praktyka
+ *  Ekstraklasy SA): mecz w Europie w czwartek (lub piątek) → mecz ligowy w niedzielę; mecz LM we wtorek następnego tygodnia
+ *  → mecz ligowy w sobotę. Pozostałe mecze kolejki bez zmian (kolejka w różne dni). Decyzja zapisana w s.uefa.przelozenia,
+ *  więc nie zmienia się w trakcie tygodnia. Odczyt stanu bez importu generatora (bez cykli). */
+function przelozenieZPowoduPucharow(s: StanGry, liga: StanGry["ligi"][number], baza: number): number {
+  const sz = s.uefa; if (!sz?.mojKlub || sz.pozno || liga.poziom > 2 || s.okres) return baza;
+  const klucz = `${s.sezon}:${s.kolejka}`; const zap = sz.przelozenia?.[klucz]; if (zap != null) return zap;
+  const p = pamiecPrzelozen.get(sz); const kp = `${klucz}:${baza}:${sz.przetworzono ?? ""}:${Object.keys(sz.mecze).length}`; if (p?.klucz === kp) return p.wynik;
+  const pon = poniedzialekTygodnia(dateKolejki(s.sezon, liga.terminarz.length, s.kolejka, kalendarzSzczebla(liga.nazwa, liga.poziom)));
+  const dzien = (n: number) => { const d = new Date(pon); d.setDate(d.getDate() + n); return isoD(d); };
+  const k = sz.mojKlub; const daty = new Set<string>(); for (const m of Object.values(sz.mecze)) if (m.d === k || m.g === k) daty.add(m.data);
+  let wynik = baza;
+  if (baza === 5 && (daty.has(dzien(3)) || daty.has(dzien(4)))) wynik = 6;
+  else if (baza === 6 && daty.has(dzien(8))) wynik = 5;
+  if (wynik !== baza) (sz.przelozenia ??= {})[klucz] = wynik;
+  pamiecPrzelozen.set(sz, { klucz: kp, wynik });
+  return wynik;
+}
+
+/** Migracja zapisu (wersja kalendarza 2): tydzień kolejki od prawdziwego poniedziałku (mecz w niedzielę = niedziela), start rund
+ *  od 2027/28 wyrównany do dnia tygodnia z 2026/27, przełożenia meczów z powodu pucharów UEFA. Stan gry liczony jest z dat
+ *  (generatory dzienne nadrabiają/pomijają dni idempotentnie), więc migracja nie przelicza wyników — tylko odnotowuje zmianę
+ *  daty „dziś” i zwraca komunikat dla gracza (null, gdy data się nie zmienia). */
+export function migrujKalendarz(s: StanGry): string | null {
+  const x = s; if ((x.wersjaKalendarza ?? 1) >= 2) return null;
+  x.wersjaKalendarza = 2;
+  if (s.okres || !s.ligi?.length || !s.kluby?.[s.mojKlub]) return null;
+  const lg = s.ligi[(s.kluby[s.mojKlub].poziom ?? 1) - 1]; if (!lg) return null;
+  const n = Math.max(1, lg.terminarz.length); const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); const kol = Math.min(s.kolejka, n - 1);
+  const para = lg.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
+  let h = 0; if (para) for (const c of para[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const dm = !para ? 5 : (h + (lg.poziom <= 3 ? s.kolejka : 0)) % 2 === 0 ? 5 : 6;
+  staryKalendarz = true; let stara: Date; try { stara = dateKolejki(s.sezon, n, kol, kal); } finally { staryKalendarz = false; }
+  stara.setDate(stara.getDate() - (s.kolejka < n ? dm : 5) + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0));
+  const nowa = poniedzialekTygodnia(dateKolejki(s.sezon, n, kol, kal)); nowa.setDate(nowa.getDate() + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0));
+  const roz = Math.round((nowa.getTime() - stara.getTime()) / 864e5);
+  if (!roz) return null;
+  return `📅 Kalendarz uporządkowany: tydzień kolejki liczony od poniedziałku, mecze niedzielne grane w niedzielę, od sezonu 2027/28 kolejki w stałe dni tygodnia, a mecze ligowe klubów grających w pucharach UEFA przekładane na niedzielę/sobotę. Dzisiejsza data przesunęła się o ${Math.abs(roz)} ${Math.abs(roz) === 1 ? "dzień" : "dni"} (${fmt(stara)} → ${fmt(nowa)}) — wyniki i postępy bez zmian.`;
 }

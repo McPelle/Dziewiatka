@@ -17,7 +17,7 @@ import { pucharyKrajuDzien } from "./generatorPucharow/dzien"; // puchary kraju:
 import { meczUefaDnia, uefaDzien } from "./generatorPucharowEuropejskich/most"; // LM/LE/LK — silnik ładowany leniwie (most)
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
-import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
 import { ileKolejek, kontekstTreningu, rozwojTreningowy, zagrajKolejke } from "./sezon";
@@ -50,7 +50,7 @@ export function planTygodnia(s: StanGry): Dzien[] {
   const mecz = dzienMeczu(s);
   const lg = s.ligi[s.kluby[s.mojKlub].poziom - 1];
   const dMeczu = dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
-  const pon = new Date(dMeczu); pon.setDate(pon.getDate() - mecz);
+  const pon = poniedzialekTygodnia(dMeczu); // prawdziwy poniedziałek tygodnia kolejki (mecz w sobotę albo w niedzielę — dzienMeczu)
   const puchar = moznaPuchar(s);
   const plan: Dzien[] = [];
   let treningow = 0;

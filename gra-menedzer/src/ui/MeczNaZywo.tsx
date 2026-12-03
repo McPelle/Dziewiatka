@@ -11,7 +11,8 @@ import { pilkaMeczu } from "../engine/pilki";
 import { jestDerby } from "../engine/derby";
 import { godzinaMeczu } from "../engine/zywySwiat";
 import type { Nastawienie, StanGry } from "../engine/types";
-import { Herb } from "./Herb";
+import { Herb, kluczHerbu } from "./Herb";
+import { HERBY } from "../data/herby";
 import { LogoLigi } from "./LogoLigi";
 import { CZCIONKA, K, st, G, web } from "./styl";
 import { dobierzStroje, dostepneStroje, kity, type Kit } from "./strojeDane";
@@ -40,7 +41,7 @@ import { wlaczDzwiekPrzestrzenny } from "./leniwe/dzwiekPrzestrzenny";
 import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
 import { liczba, dec, zl } from "./format";
 import { potwierdz } from "./okna";
-import { krokTransmisji, podpisGlosu, startTransmisji } from "../engine/generatorTransmisji";
+import { grafikaStacji, krokTransmisji, podpisGlosu, startTransmisji } from "../engine/generatorTransmisji";
 import type { OprawaMeczu } from "../engine/generatorPucharow/oprawa";
 
 type Zakl = "relacja" | "transmisja" | "staty" | "sklady" | "taktyka" | "zmiany";
@@ -316,9 +317,9 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
             ) : <View>
               <Text style={[st.maly, { color: K.czerwony, marginBottom: 4 }]}>⚠ Grafika 3D niedostępna na tym urządzeniu (brak WebGL lub awaria karty graficznej) — awaryjny podgląd 2D.</Text>
-              {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2D kultura={m.kultura} /> : null}
+              {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2D kultura={m.kultura} herb={kd ? HERBY[kluczHerbu(kd) ?? ""] : undefined} /> : null}
               <Boisko2D s={s} m={m} />
-              {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2DGosci kultura={m.kultura} /> : null}
+              {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2DGosci kultura={m.kultura} herb={kg ? HERBY[kluczHerbu(kg) ?? ""] : undefined} /> : null}
             </View>}
             {(() => {
               const k = m.kartki[m.kartki.length - 1], z = m.zmianyLog[m.zmianyLog.length - 1];
@@ -338,6 +339,18 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
                   ) : (
                     <Text style={{ color: "#fff", fontSize: 13, fontWeight: "900", paddingHorizontal: 8, paddingVertical: 6 }}>{k.typ === "czerwona" ? "🟥" : "🟨"} {s.zawodnicy[k.id]?.nazwisko?.toUpperCase()} <Text style={{ color: "#bbb", fontWeight: "600", fontSize: 11 }}>{k.opis}</Text></Text>
                   )}
+                </View>
+              );
+            })()}
+            {(() => { // grafika stacji (generatorTransmisji.grafikaStacji): logo w prawym górnym rogu obrazu + belka rozgrywek/rundy
+              const g = m.transmisja?.ekipa ? grafikaStacji(m.transmisja.ekipa, m.puchar && !/sparing/i.test(m.puchar.nazwa) ? m.puchar.nazwa : undefined) : null; if (!g || bez3D) return null;
+              return (
+                <View pointerEvents="none" style={{ position: "absolute", top: 8, right: 8, alignItems: "flex-end" }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: g.tlo, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: g.akcent, opacity: 0.92 }}>
+                    <Text style={{ color: g.akcent, fontWeight: "900", fontSize: 11, letterSpacing: 0.5 }}>{g.skrot}</Text>
+                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 9, marginLeft: 5 }}>● NA ŻYWO</Text>
+                  </View>
+                  {g.belka && <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.65)", borderLeftWidth: 3, borderLeftColor: g.akcent, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 9.5, fontWeight: "800" }}>{g.belka}</Text></View>}
                 </View>
               );
             })()}

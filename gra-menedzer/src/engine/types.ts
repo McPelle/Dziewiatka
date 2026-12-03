@@ -541,6 +541,7 @@ export interface StanGry {
   treningLive?: import("./treningLive").SesjaTreningu; // trening obejrzany na żywo — rozliczany w raporcie dnia
   meczLiveSparing?: import("./meczNaZywo").MeczLive; // sparing obejrzany na żywo — wynik przejmuje rozliczenie sparingu
   meczLiveUefa?: import("./meczNaZywo").MeczLive; // mecz UEFA obejrzany na żywo — rozlicza go generatorPucharowEuropejskich
+  wersjaKalendarza?: number; // 2 — tydzień kolejki od poniedziałku, stałe dni od 2027/28, przełożenia z powodu pucharów (kalendarz.ts: migrujKalendarz)
   uefa?: import("./generatorPucharowEuropejskich/typy").SezonUefa; // bieżący sezon LM/LE/LK (generatorPucharowEuropejskich)
   uefaHist?: import("./generatorPucharowEuropejskich/typy").HistoriaUefa; // współczynniki, zwycięzcy, polskie kluby w Europie
   meczLivePuchar?: import("./meczNaZywo").MeczLive; // mecz pucharowy obejrzany na żywo — rozliczany z rundą pucharu

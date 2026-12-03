@@ -46,7 +46,7 @@ def pobierz_wikidata(woj, kf):
         sys.exit("Wikidata: nie znaleziono elementu województwa")
     wd = r[0]["w"]["value"].rsplit("/", 1)[-1]
     q = f"""SELECT ?k ?kL ?art ?inc ?kolL ?ob ?obL ?poj ?mL WHERE {{
-  ?k wdt:P31 wd:Q476028; wdt:P131* wd:{wd}.
+  ?k wdt:P31 wd:Q476028; wdt:P17 wd:Q36. FILTER EXISTS {{ {{ ?k wdt:P131* wd:{wd} }} UNION {{ ?k wdt:P159/wdt:P131* wd:{wd} }} UNION {{ ?k wdt:P115/wdt:P131* wd:{wd} }} }}
   OPTIONAL {{ ?k wdt:P571 ?inc }}
   OPTIONAL {{ ?k wdt:P6364 ?kol. ?kol rdfs:label ?kolL FILTER(lang(?kolL)="pl") }}
   OPTIONAL {{ ?k wdt:P115 ?ob. ?ob rdfs:label ?obL FILTER(lang(?obL)="pl") OPTIONAL {{ ?ob wdt:P1083 ?poj }} }}

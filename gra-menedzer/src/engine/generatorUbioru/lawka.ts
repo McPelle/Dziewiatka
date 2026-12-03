@@ -1,0 +1,205 @@
+// ŁAWKA REZERWOWYCH I SZTAB — część generatora ubioru. Ten sam jeden moduł mówi: ilu rezerwowych i osób funkcyjnych siedzi
+// na ławce (regulamin rozgrywek), ilu rezerwowych rozgrzewa się naraz i w jakich znacznikach, w co ubrany jest każdy członek
+// sztabu (trener: garnitur/płaszcz/dres, asystenci: dres sztabu, lekarz i fizjoterapeuta: oznaczenie medyczne i torba),
+// jak wygląda ławka (wiata, krzesełka, podgrzewane fotele, koce, bidony, tablet analityka) i jakie są zasady strefy
+// technicznej (jedna osoba naraz instruuje, kartki dla sztabu, odesłanie na trybuny). Deterministycznie z osoby i meczu.
+//
+// Źródła (zrodla.ts): IFAB 1.9 (strefa techniczna), 4.5 (komunikacja elektroniczna), 5.3 (kartki dla osób funkcyjnych),
+// UEFA LM 2026/27 art. 57 (ławka 12+15, rozgrzewka 5/3), UEFA Equipment 44 (odzież niemeczowa: herb ≤100 cm²), 47 (znaczniki),
+// Regulamin Ekstraklasy art. 29 (9 rezerwowych + trener + 6, rozgrzewka 3–7 + trener), PZPN 1.–3. Liga 2025/26 art. 6,
+// regulamin ZPN (przykład: Lubuski ZPN 2025/26 — 9 rezerwowych + 7 osób).
+import type { WarunkiUbioru, StrojUbioru, OsobaUbioru, Organizator } from "./index";
+import { temperaturaOdczuwalna, kolorZnacznika } from "./index";
+import { zrodloUbioru, type KluczZrodlaUbioru } from "./zrodla";
+import { h32, jasnosc, roznica } from "./wspolne";
+
+const u = (id: string, cecha: string) => (h32(`${id}:${cecha}`) % 10000) / 10000;
+
+// ————————————————————————————— regulamin ławki —————————————————————————————
+export type RozgrywkiLawki = "uefa" | "reprezentacja" | "ekstraklasa" | "1liga" | "2liga" | "3liga" | "zpn" | "sparing";
+export interface RegulaminLawki {
+  rozgrywki: RozgrywkiLawki;
+  /** rezerwowi wpisani do protokołu */ rezerwowych: number;
+  /** osoby funkcyjne na ławce łącznie z trenerem */ osobFunkcyjnych: number;
+  /** dodatkowe miejsca dla sztabu za zgodą sędziego (poza strefą, ≥5 m) */ dodatkoweMiejsca: number;
+  /** rezerwowi rozgrzewający się jednocześnie (zasada) i maksimum, gdy sędzia pozwoli */ rozgrzewkaNaraz: number; rozgrzewkaMaks: number;
+  /** kto z rozgrzewającymi */ trenerRozgrzewki: string;
+  /** zmiana z tablicą sędziego technicznego (niższe klasy — bez tablicy, sędzia pokazuje ręką) */ tablica: boolean;
+  /** tablet analityka na ławce (komunikacja elektroniczna wg IFAB 4.5) — typowo w rozgrywkach zawodowych */ tablet: boolean;
+  zrodlo: string; pewnosc: "wysoka" | "srednia" | "niska"; uwagi: string[];
+}
+
+/** Rozgrywki z kontekstu meczu (szczebel jak w obsadaSedziowska: ekstraklasa, 1liga… okregowa, A, B, C). */
+export function rozgrywkiLawki(szczebel: string, o: { uefa?: boolean; reprezentacja?: boolean; sparing?: boolean } = {}): RozgrywkiLawki {
+  if (o.reprezentacja) return "reprezentacja"; if (o.uefa) return "uefa"; if (o.sparing) return "sparing";
+  return szczebel === "ekstraklasa" || szczebel === "1liga" || szczebel === "2liga" || szczebel === "3liga" ? szczebel : "zpn";
+}
+
+export function regulaminLawki(r: RozgrywkiLawki): RegulaminLawki {
+  const z = (k: KluczZrodlaUbioru) => zrodloUbioru(k);
+  switch (r) {
+    case "uefa": return { rozgrywki: r, rezerwowych: 12, osobFunkcyjnych: 15, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 5, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener przygotowania fizycznego z protokołu", tablica: true, tablet: true, zrodlo: z("uefaLM57"), pewnosc: "wysoka", uwagi: ["sędzia może ograniczyć rozgrzewkę do 3 na drużynę", "rezerwowi i lekarz drużyny siedzą na ławce", "znaczniki bez fluorescencyjnej żółci i pomarańczu (UEFA 47.04)"] };
+    case "reprezentacja": return { rozgrywki: r, rezerwowych: 12, osobFunkcyjnych: 15, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 5, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener przygotowania fizycznego", tablica: true, tablet: true, zrodlo: z("uefaLM57"), pewnosc: "srednia", uwagi: ["mecze reprezentacji: przyjęto limity UEFA jak w rozgrywkach klubowych (EURO/LN mają własne regulaminy)"] };
+    case "ekstraklasa": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 3, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: true, zrodlo: z("ekstraklasa29"), pewnosc: "srednia", uwagi: ["regulamin Ekstraklasy pobrany w wersji 2020/21 — liczby takie same jak w regulaminie 1. i 2. Ligi 2025/26 (9 + trener + 6)"] };
+    case "1liga": case "2liga": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 5, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: r === "1liga", zrodlo: z("pzpnLigi123"), pewnosc: "wysoka", uwagi: ["rozgrzewka 3–7 jak w Ekstraklasie (regulamin 1.–3. Ligi nie podaje liczby — ustala sędzia na odprawie)"] };
+    case "3liga": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener lub asystent", tablica: false, tablet: false, zrodlo: z("pzpnLigi123"), pewnosc: "wysoka", uwagi: ["III liga bez sędziego technicznego — zmiany sygnalizuje sędzia asystent / główny"] };
+    case "zpn": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 9, trenerRozgrzewki: "zwykle nikt — rezerwowi sami za bramką", tablica: false, tablet: false, zrodlo: z("zpnLubuski"), pewnosc: "srednia", uwagi: ["regulaminy wojewódzkich ZPN różnią się — przyjęto wzór Lubuskiego ZPN 2025/26 (9 + 7)"] };
+    default: return { rozgrywki: "sparing", rezerwowych: 14, osobFunkcyjnych: 8, dodatkoweMiejsca: 4, rozgrzewkaNaraz: 6, rozgrzewkaMaks: 14, trenerRozgrzewki: "trener przygotowania fizycznego", tablica: false, tablet: false, zrodlo: "sparing — limity ustalają kluby i sędzia przed meczem", pewnosc: "niska", uwagi: ["w sparingach często zmiany hokejowe i szersze ławki"] };
+  }
+}
+
+// ————————————————————————————— znaczniki rozgrzewki —————————————————————————————
+/** Znaczniki obu drużyn: każdy w kolorze wyraźnie innym od koszulek obu drużyn, obu bramkarzy, sędziów i znaczników rywala.
+ *  W UEFA bez fluorescencyjnej żółci i pomarańczu (art. 47.04). */
+export function znacznikiMeczu(dom: StrojUbioru, gosc: StrojUbioru, unikaj: string[], org: Organizator | undefined): { dom: string; gosc: string } {
+  const uefa = org === "UEFA";
+  const kand = uefa ? ["#1e88e5", "#2e7d32", "#6a1b9a", "#c62828", "#37474f", "#00838f", "#ad1457"] : ["#d4ff1e", "#ff6d00", "#1e88e5", "#ff3d8b", "#2e7d32", "#6a1b9a", "#00b8d4"];
+  const wszystkie = [dom.koszulka, dom.dodatek, gosc.koszulka, gosc.dodatek, ...unikaj];
+  const ocena = (k: string) => Math.min(...wszystkie.map((x) => roznica(k, x)));
+  const ranking = [...kand].sort((a, b) => ocena(b) - ocena(a) || kand.indexOf(a) - kand.indexOf(b));
+  const d = ranking[0]; const g = ranking.find((k) => k !== d && roznica(k, d) > 200) ?? ranking[1];
+  return { dom: d, gosc: g };
+}
+export { kolorZnacznika };
+
+/** Kto się rozgrzewa (indeksy ławki): z regulaminu, rośnie po przerwie; deterministycznie od minuty (bez losowania w klatce). */
+export function rozgrzewajacy(lawka: string[], minuta: number, reg: RegulaminLawki, zmianyZostalo = 5): string[] {
+  if (minuta < 30 || zmianyZostalo <= 0) return [];
+  const ile = Math.min(lawka.length, minuta < 45 ? Math.min(2, reg.rozgrzewkaNaraz) : minuta < 60 ? reg.rozgrzewkaNaraz : Math.min(reg.rozgrzewkaMaks, reg.rozgrzewkaNaraz + 1), zmianyZostalo + 1);
+  return lawka.slice(0, Math.max(0, ile));
+}
+
+// ————————————————————————————— sztab —————————————————————————————
+export type RolaSztabuLawki = "trener" | "asystent" | "asystent2" | "trenerBramkarzy" | "trenerPrzygotowania" | "analityk" | "lekarz" | "fizjoterapeuta" | "masazysta" | "kierownik" | "sprzetowy";
+export const NAZWA_ROLI_SZTABU: Record<RolaSztabuLawki, string> = { trener: "trener", asystent: "asystent trenera", asystent2: "drugi asystent", trenerBramkarzy: "trener bramkarzy", trenerPrzygotowania: "trener przygotowania fizycznego", analityk: "analityk", lekarz: "lekarz", fizjoterapeuta: "fizjoterapeuta", masazysta: "masażysta", kierownik: "kierownik drużyny", sprzetowy: "kierownik sprzętu" };
+/** Kolejność obsady ławki (lista a–j regulaminu PZPN; w ZPN: trener, asystent, kierownik, lekarz, masażysta). */
+const KOLEJNOSC: RolaSztabuLawki[] = ["trener", "asystent", "lekarz", "kierownik", "fizjoterapeuta", "trenerBramkarzy", "trenerPrzygotowania", "asystent2", "analityk", "masazysta", "sprzetowy"];
+const KOLEJNOSC_ZPN: RolaSztabuLawki[] = ["trener", "asystent", "kierownik", "masazysta", "lekarz", "trenerBramkarzy", "sprzetowy"];
+
+/** Skład sztabu na ławce w limicie regulaminu. W ZPN część klubów nie ma lekarza ani trenera bramkarzy (z hasza klubu). */
+export function sztabNaLawce(klubId: string, reg: RegulaminLawki): RolaSztabuLawki[] {
+  const lista = reg.rozgrywki === "zpn" || reg.rozgrywki === "3liga" ? KOLEJNOSC_ZPN : KOLEJNOSC;
+  const out = lista.filter((r) => !(reg.rozgrywki === "zpn" && ((r === "lekarz" && u(klubId, "lekarz") < 0.55) || (r === "trenerBramkarzy" && u(klubId, "trBr") < 0.6) || (r === "sprzetowy" && u(klubId, "sprz") < 0.7))));
+  // analityk na ławce tylko tam, gdzie jest tablet (rozgrywki zawodowe) — w niższych siedzi na trybunie, jeśli w ogóle jest
+  return out.filter((r) => r !== "analityk" || reg.tablet).slice(0, reg.osobFunkcyjnych);
+}
+
+export type GoraSztabu = "garnitur" | "plaszcz" | "kurtkaSztabu" | "dres" | "bluzaSztabu" | "polo" | "kamizelkaMedyczna" | "kurtkaMedyczna";
+export interface UbiorSztabu {
+  rola: RolaSztabuLawki;
+  gora: GoraSztabu; kolor: string; dodatek: string; spodnie: string;
+  /** herb na piersi (odzież niemeczowa — UEFA 44.02) */ herb: boolean;
+  /** napis identyfikujący (np. LEKARZ / FIZJOTERAPEUTA na kamizelce) */ napis?: string;
+  czapka: "brak" | "zimowa" | "z daszkiem";
+  szalik: boolean; rekawiczki: boolean;
+  akcesoria: ("torbaMedyczna" | "tablet" | "notatnik" | "bidony" | "koc" | "parasol" | "tablicaTaktyczna")[];
+  /** krawat do garnituru (kolor), gdy garnitur */ krawat?: string;
+  zrodla: string[];
+}
+
+/** Kolor odzieży sztabu: barwy klubu, ale wyraźnie inny od koszulek zawodników (obu drużyn i bramkarzy) i sędziów — żeby
+ *  sędziowie i transmisja nie pomylili osoby funkcyjnej z zawodnikiem (zasada rozróżnialności IFAB 4 / UEFA 9.01 — przepisy nie
+ *  podają koloru stroju sztabu wprost; przyjęto kontrast ≥ 160 w sumie RGB, inaczej klubowy granat/grafit/czerń). */
+export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedziowie: string[]): { kolor: string; dodatek: string } {
+  const ciemny = (h: string) => { const x = h.replace("#", ""); const n = parseInt(x.slice(0, 6), 16) || 0; const f = (v: number) => Math.round(v * 0.45).toString(16).padStart(2, "0"); return `#${f((n >> 16) & 255)}${f((n >> 8) & 255)}${f(n & 255)}`; };
+  const kand = [ciemny(barwy[0]), ciemny(barwy[1]), "#1b2233", "#2a2d33", "#111317", barwy[0], barwy[1]];
+  const unikaj = [...zawodnicy, ...sedziowie];
+  const ok = kand.find((k) => unikaj.every((x) => roznica(k, x) >= 160)) ?? kand.reduce((a, b) => (Math.min(...unikaj.map((x) => roznica(b, x))) > Math.min(...unikaj.map((x) => roznica(a, x))) ? b : a));
+  const dod = [barwy[0], barwy[1], "#f2f2f2"].find((k) => roznica(k, ok) > 150) ?? "#f2f2f2";
+  return { kolor: ok, dodatek: dod };
+}
+
+/** Ubiór członka sztabu. Trener w Ekstraklasie i pucharach UEFA: garnitur albo płaszcz (z osoby i pogody), część w dresie
+ *  klubowym; w niższych ligach dres klubowy / kurtka. Asystenci, trener bramkarzy, analityk: dres lub kurtka sztabu. Lekarz i
+ *  fizjoterapeuta: kamizelka (zawodowe rozgrywki) albo kurtka sztabu z napisem i torba medyczna. Kierownik: kurtka sztabu, notatnik. */
+export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: WarunkiUbioru, reg: RegulaminLawki, kolory: { kolor: string; dodatek: string }): UbiorSztabu {
+  const T = temperaturaOdczuwalna(w), x = u(osoba.id, "styl"), y = u(osoba.id, "warstwa");
+  const zawodowe = reg.rozgrywki === "uefa" || reg.rozgrywki === "reprezentacja" || reg.rozgrywki === "ekstraklasa";
+  const zimno = T < 6, chlodno = T < 13, upal = w.temp >= 26, deszcz = w.opad === "deszcz";
+  const zr = [zrodloUbioru("uefa44")];
+  const baza = (gora: GoraSztabu, k = kolory.kolor): UbiorSztabu => ({ rola, gora, kolor: k, dodatek: kolory.dodatek, spodnie: k, herb: true, czapka: zimno && y < 0.45 ? "zimowa" : "brak", szalik: zimno && y < 0.3, rekawiczki: T < 2 && y < 0.5, akcesoria: [], zrodla: zr });
+  let ub: UbiorSztabu;
+  if (rola === "trener") {
+    if (zawodowe && x < 0.62) { // garnitur (krawat albo bez), w zimnie płaszcz na garnitur
+      const plaszcz = chlodno && y < 0.8;
+      ub = { ...baza(plaszcz ? "plaszcz" : upal ? "polo" : "garnitur", ["#1c1f26", "#2b2f38", "#14161b", "#3a3530"][h32(osoba.id) % 4]), herb: !plaszcz && upal, spodnie: "#1c1f26" };
+      if (!plaszcz && !upal && u(osoba.id, "krawat") < 0.45) ub.krawat = kolory.dodatek;
+    } else if (zawodowe && x < 0.8) ub = baza(zimno ? "kurtkaSztabu" : upal ? "polo" : "bluzaSztabu");
+    else ub = baza(zimno || deszcz ? "kurtkaSztabu" : upal ? "polo" : "dres");
+    if (x > 0.9 && !zimno) ub.czapka = "z daszkiem";
+    ub.akcesoria = u(osoba.id, "tablica") < 0.2 ? ["tablicaTaktyczna"] : [];
+  } else if (rola === "lekarz" || rola === "fizjoterapeuta" || rola === "masazysta") {
+    const napis = rola === "lekarz" ? "LEKARZ" : rola === "fizjoterapeuta" ? "FIZJOTERAPEUTA" : "MASAŻYSTA";
+    ub = { ...baza(zawodowe && rola !== "masazysta" ? "kamizelkaMedyczna" : zimno || deszcz ? "kurtkaMedyczna" : "dres"), napis };
+    ub.akcesoria = rola === "masazysta" ? ["bidony"] : ["torbaMedyczna"];
+  } else if (rola === "analityk") { ub = baza(chlodno ? "kurtkaSztabu" : "bluzaSztabu"); ub.akcesoria = reg.tablet ? ["tablet"] : ["notatnik"]; }
+  else if (rola === "kierownik") { ub = baza(chlodno || deszcz ? "kurtkaSztabu" : "polo"); ub.akcesoria = ["notatnik"]; }
+  else if (rola === "sprzetowy") { ub = baza(chlodno ? "kurtkaSztabu" : "dres"); ub.akcesoria = ["bidony"]; }
+  else { ub = baza(zimno || deszcz ? "kurtkaSztabu" : upal ? "polo" : "dres"); if (rola === "asystent" && u(osoba.id, "notes") < 0.6) ub.akcesoria = reg.tablet && u(osoba.id, "tab") < 0.4 ? ["tablet"] : ["notatnik"]; }
+  if (deszcz && (rola === "trener" || rola === "kierownik") && ub.gora !== "plaszcz" && ub.gora !== "kurtkaSztabu" && ub.gora !== "kurtkaMedyczna") ub.gora = "kurtkaSztabu";
+  if (T < -2 && rola !== "trener") ub.akcesoria.push("koc");
+  if (ub.gora === "kamizelkaMedyczna" || ub.gora === "kurtkaMedyczna") ub.zrodla = [...zr, "oznaczenie personelu medycznego: praktyka rozgrywek (UEFA wymaga, by lekarz drużyny siedział na ławce — art. 57.01); przepisu o kolorze kamizelki nie znaleziono"];
+  return ub;
+}
+
+// ————————————————————————————— ławka (wyposażenie wg stadionu) —————————————————————————————
+export interface WyposazenieLawki {
+  typ: "lawkaDrewniana" | "wiataProsta" | "wiataAkrylowa" | "foteleStadionowe";
+  zadaszona: boolean; podgrzewane: boolean; miejsc: number;
+  koce: number; bidony: number; tablet: boolean; skrzynkaNapojow: boolean;
+  opis: string;
+}
+/** Ławka wg rozgrywek i pogody: Ekstraklasa/UEFA — akrylowa wiata z kubełkowymi fotelami (w mrozie podgrzewane), niższe
+ *  ligi — prosta wiata z ławką, w klasach okręgowych bywa ławka bez dachu (regulaminy ZPN wymagają zadaszonych miejsc). */
+export function wyposazenieLawki(reg: RegulaminLawki, w: WarunkiUbioru, klucz: string): WyposazenieLawki {
+  const T = temperaturaOdczuwalna(w), miejsc = reg.rezerwowych + reg.osobFunkcyjnych;
+  const zaw = reg.rozgrywki === "uefa" || reg.rozgrywki === "reprezentacja" || reg.rozgrywki === "ekstraklasa";
+  const typ: WyposazenieLawki["typ"] = zaw ? "foteleStadionowe" : reg.rozgrywki === "1liga" || reg.rozgrywki === "2liga" ? "wiataAkrylowa" : reg.rozgrywki === "zpn" && u(klucz, "lawka") < 0.25 ? "lawkaDrewniana" : "wiataProsta";
+  const podgrzewane = zaw && T < 8;
+  const koce = T < 3 ? Math.round(reg.rezerwowych * (podgrzewane ? 0.35 : 0.7)) : 0;
+  const bidony = w.temp >= 25 ? reg.rezerwowych + 4 : Math.max(6, Math.round(reg.rezerwowych * 0.8));
+  const opis = `${typ === "foteleStadionowe" ? `wiata z kubełkowymi fotelami${podgrzewane ? " (podgrzewane)" : ""}` : typ === "wiataAkrylowa" ? "akrylowa wiata z krzesełkami" : typ === "wiataProsta" ? "prosta wiata z ławką" : "drewniana ławka"}, ${miejsc} miejsc${koce ? `, ${koce} koców` : ""}, ${bidony} bidonów${reg.tablet ? ", tablet analityka" : ""}`;
+  return { typ, zadaszona: typ !== "lawkaDrewniana", podgrzewane, miejsc, koce, bidony, tablet: reg.tablet, skrzynkaNapojow: true, opis };
+}
+
+// ————————————————————————————— strefa techniczna —————————————————————————————
+export const ZASADY_STREFY = [
+  { zasada: "Tylko jedna osoba naraz może przekazywać wskazówki taktyczne ze strefy technicznej.", zrodlo: "ifab1_9" as KluczZrodlaUbioru },
+  { zasada: "Strefa sięga 1 m za siedziska z boków i do 1 m od linii bocznej; liczbę osób określa regulamin rozgrywek.", zrodlo: "ifab1_9" as KluczZrodlaUbioru },
+  { zasada: "Sędzia karze osoby funkcyjne żółtą i czerwoną kartką (od 2019/20); wykluczony idzie na trybuny. Gdy winnego nie da się wskazać, kartkę dostaje pierwszy trener.", zrodlo: "ifab5" as KluczZrodlaUbioru },
+  { zasada: "Komunikacja elektroniczna osób funkcyjnych dozwolona w sprawach zdrowia zawodników i taktyki — tylko małe urządzenia (tablet, słuchawki).", zrodlo: "ifab4_5" as KluczZrodlaUbioru },
+  { zasada: "Zmiana przy linii środkowej; w rozgrywkach z sędzią technicznym — z elektroniczną tablicą, niżej sygnalizuje sędzia.", zrodlo: "ifab1_9" as KluczZrodlaUbioru },
+] as const;
+
+/** Kto instruuje w danej chwili (jedna osoba naraz — IFAB 1.9): zwykle trener, czasem asystent (gdy trener siedzi/rozmawia). */
+export function instruujacy(klubId: string, minuta: number): "trener" | "asystent" {
+  return u(klubId, `instr${Math.floor(minuta / 6)}`) < 0.82 ? "trener" : "asystent";
+}
+
+/** Zdarzenie ze strefy (deterministyczne z meczu i minuty, rzadkie): upomnienie, żółta lub czerwona kartka dla sztabu. */
+export function zdarzenieStrefy(klucz: string, klubId: string, minuta: number, emocje = 0.5): { typ: "upomnienie" | "zolta" | "czerwona"; kto: RolaSztabuLawki; tekst: string; zrodlo: string } | null {
+  const x = u(`${klucz}:${klubId}`, `strefa${minuta}`);
+  const p = 0.0016 + emocje * 0.0024; if (x >= p) return null;
+  const y = x / p, kto: RolaSztabuLawki = u(klucz, `kto${minuta}`) < 0.7 ? "trener" : "asystent";
+  const typ = y < 0.12 ? "czerwona" : y < 0.55 ? "zolta" : "upomnienie";
+  const kt = NAZWA_ROLI_SZTABU[kto];
+  const tekst = typ === "czerwona" ? `${kt[0].toUpperCase() + kt.slice(1)} wyrzucony ze strefy technicznej — czerwona kartka, mecz dokończy z trybun.` : typ === "zolta" ? `Żółta kartka dla ${kto === "trener" ? "trenera" : "asystenta trenera"} za wyjście ze strefy technicznej i protesty.` : `Sędzia technik upomina ławkę — tylko jedna osoba może instruować ze strefy.`;
+  return { typ, kto, tekst, zrodlo: zrodloUbioru("ifab5") };
+}
+
+/** Pełny opis ławki jednej drużyny na mecz (do 3D, zdjęcia drużyny i transmisji). */
+export interface LawkaDruzyny {
+  regulamin: RegulaminLawki; sztab: { rola: RolaSztabuLawki; id: string; ubior: UbiorSztabu }[];
+  kolorSztabu: { kolor: string; dodatek: string }; znacznik: string; wyposazenie: WyposazenieLawki;
+}
+export function lawkaDruzyny(o: { klubId: string; barwy: [string, string]; stroj: StrojUbioru; rywal: StrojUbioru; sedziowie: string[]; bramkarze?: string[]; warunki: WarunkiUbioru; szczebel: string; uefa?: boolean; reprezentacja?: boolean; sparing?: boolean; uSiebie?: boolean; klucz?: string; osobySztabu?: Partial<Record<RolaSztabuLawki, { id: string; wiek?: number; dna?: number }>> }): LawkaDruzyny {
+  const reg = regulaminLawki(rozgrywkiLawki(o.szczebel, o));
+  const zaw = [o.stroj.koszulka, o.rywal.koszulka, ...(o.bramkarze ?? [])];
+  const ks = kolorSztabu(o.barwy, zaw, o.sedziowie);
+  const zn = znacznikiMeczu(o.uSiebie === false ? o.rywal : o.stroj, o.uSiebie === false ? o.stroj : o.rywal, [...o.sedziowie, ...(o.bramkarze ?? [])], o.warunki.organizator);
+  const sztab = sztabNaLawce(o.klubId, reg).map((rola) => { const os = o.osobySztabu?.[rola] ?? { id: `${o.klubId}:${rola}` }; return { rola, id: os.id, ubior: ubiorSztabu(os, rola, o.warunki, reg, ks) }; });
+  return { regulamin: reg, sztab, kolorSztabu: ks, znacznik: o.uSiebie === false ? zn.gosc : zn.dom, wyposazenie: wyposazenieLawki(reg, o.warunki, o.klucz ?? o.klubId) };
+}
+
+/** Jasność koloru (pomocniczo dla UI: kolor napisu na kamizelce). */
+export const napisNaKolorze = (k: string) => (jasnosc(k) > 0.55 ? "#111111" : "#f4f4f4");

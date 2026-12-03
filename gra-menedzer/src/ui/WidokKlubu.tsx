@@ -29,7 +29,8 @@ import { jezykKraju, NAZWA_JEZYKA } from "../engine/jezyki";
 import type { Obiekty, RolaSztabu, StanGry } from "../engine/types";
 import { NAZWA_ROLI } from "../engine/sztab";
 import { EdytorKlubu } from "./EdytorKlubu";
-import { Herb } from "./Herb";
+import { Herb, kluczHerbu } from "./Herb";
+import { HERBY } from "../data/herby";
 import { przydomek } from "../data/przydomki";
 import { stazTrenera, trenerKlubu } from "../data/trenerzy";
 import { Twarz, dnaOsoby } from "./Twarz";
@@ -197,7 +198,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   </>); })()}
                   <Text style={[st.maly, { marginTop: 4 }]}>🚩 Flagi na płocie ({kt.flagi.length}){kt.realne ? " — prawdziwe flagi kibiców" : ""}:</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 3 }}>
-                    {kt.flagi.map((f, i) => <FlagaSvg key={i} f={f} wys={20} />)}
+                    {kt.flagi.map((f, i) => <FlagaSvg key={i} f={f} wys={20} herb={HERBY[kluczHerbu(klub) ?? ""]} />)}
                   </View>
                   <Text style={[st.maly, { marginTop: 4 }]}>🎆 Opraw pokazanych przez kibiców: {(s.oprawyUzyte?.[klub.nazwa] ?? []).length} (żadna się nie powtarza)</Text>
                   {sank.map((t, i) => <Text key={i} style={[st.maly, { color: K.czerwony }]}>{t}</Text>)}

@@ -71,7 +71,7 @@ function symbol(g: CanvasRenderingContext2D, sym: string, cx: number, cy: number
 }
 
 /** Rysuje flagę na kontekście canvas 2D w prostokącie W×H (od 0,0). */
-export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: number) {
+export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: number, herb?: HTMLImageElement | null) {
   const w = wygladFlagi(f);
   for (const p of polaFlagi(w)) {
     g.fillStyle = p.kolor;
@@ -84,7 +84,14 @@ export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: 
     g.fillStyle = "#ffffff"; g.fillRect(W / 2 - 3, 0, 6, H);
   }
   let x0 = 0;
-  if (w.sym) { const r = Math.min(H * 0.36, W * 0.07); symbol(g, w.sym, W * 0.02 + r * 1.1, H * 0.5, r, w.k[0], w.k[1] ?? kolorNapisu(w)); x0 = W * 0.02 + r * 2.3; }
+  if (w.sym) {
+    const r = Math.min(H * 0.36, W * 0.07), cx = W * 0.02 + r * 1.1;
+    if (w.sym === "herb" && herb && herb.naturalWidth > 0) { // herb klubu z assets (ten sam plik co w grze), gdy na zdjęciu flaga ma herb
+      const a = herb.naturalWidth / herb.naturalHeight, s = r * 2, hw = a > 1 ? s : s * a, hh = a > 1 ? s / a : s;
+      g.drawImage(herb, cx - hw / 2, H * 0.5 - hh / 2, hw, hh);
+    } else symbol(g, w.sym, cx, H * 0.5, r, w.k[0], w.k[1] ?? kolorNapisu(w));
+    x0 = W * 0.02 + r * 2.3;
+  }
   const t = f.tekst.slice(0, 64), sz = W - x0 - W * 0.04;
   let r = Math.round(H * (w.ks === "transparent" ? 0.62 : 0.5));
   const rodz = rodzinaFontu(w.font); if (rodz && !fontyGotowe) void wczytajFontyFlag();
@@ -104,4 +111,10 @@ export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: 
   const kn = kolorNapisu(w); g.lineWidth = Math.max(1.5, r * (w.u === "pasy_poziom" || w.u === "pasy_pion" || w.u === "szachownica" ? 0.16 : 0.08)); g.strokeStyle = jasnosc(kn) > 0.55 ? "rgba(0,0,0,0.75)" : "rgba(255,255,255,0.5)";
   const cx = x0 + (W - x0) / 2; g.fillStyle = kn;
   linie.forEach((l, i) => { const y = linie.length === 1 ? H * 0.53 : H * (i ? 0.7 : 0.36); g.strokeText(l, cx, y); g.fillText(l, cx, y); });
+}
+
+/** Herb klubu do flagi z symbolem „herb” (odczytanym ze zdjęcia): wczytuje obrazek z assets i woła cb po załadowaniu. */
+export function naHerbFlagi(f: Flaga, uri: string | undefined, cb: (im: HTMLImageElement) => void) {
+  if (!uri || f.wyglad?.sym !== "herb" || typeof Image === "undefined") return;
+  const im = new Image(); im.onload = () => cb(im); im.src = uri;
 }

@@ -592,6 +592,7 @@ export { SCIEZKA_DOMYSLNA };
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
   const s: StanGry = {
     wersja: 1,
+    wersjaKalendarza: 2, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu
     trener,
     sciezka: sciezka.nazwa,
     wymiana: wymianaSciezki(sciezka),

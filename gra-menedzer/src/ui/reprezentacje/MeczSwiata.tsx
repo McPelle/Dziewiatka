@@ -40,6 +40,8 @@ function slonce(dIso: string, lat: number, lon: number): [string, string] | null
   const fmt = (min: number) => { const m = ((Math.round(min) % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
   return [fmt(720 - 4 * (lon + h) - eqt), fmt(720 - 4 * (lon - h) - eqt)];
 }
+/** Mecz wieczorny przy sztucznym świetle: zachód słońca (czas słoneczny miejsca ≈ UTC + dł./15) przed typową godziną 20:45. */
+const wieczor = (sw: [string, string] | null, lon?: number) => { if (!sw || lon == null) return false; const [h, mi] = sw[1].split(":").map(Number); const lok = (h * 60 + mi + (lon / 15) * 60 + 1440) % 1440; return lok < 20 * 60 + 45; };
 function klubStadionu(r: ReprezentacjaPelnaZ, kat: KatZ, s: { nazwa: string; miasto?: string; pojemnosc?: number }): Klub {
   return { id: `swiat-stadion:${r.kod}:${kat}`, nazwa: r.kraj, skrot: r.kod, miasto: s.miasto ?? r.kraj, poziom: 1, renoma: 0.8, kasa: 0, zawodnicy: [], prawdziwy: true,
     stadion: s.nazwa, pojemnosc: s.pojemnosc ?? 10000, adres: "", murawa: "naturalna", obiekty: { gastronomia: 2, parking: 2, sklep: 1 } } as unknown as Klub;
@@ -83,7 +85,7 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
         : <Text style={[st.maly, { color: K.szary, marginTop: 4 }]}>{uefa ? "Sędziowie: wczytywanie listy UEFA…" : "Sędziowie: obsada z listy FIFA konfederacji — gra ma tylko listę UEFA (brak danych do obsady)."}</Text>}
       {stadion && dane.a && kat ? (
         <View style={{ height: 200, borderRadius: 8, overflow: "hidden", marginTop: 6 }}>
-          <Stadion3DWidok s={null} swiat={s} klub={klubStadionu(dane.a, kat, stadion)} wysokosc={200} />
+          <Stadion3DWidok s={null} swiat={s} klub={klubStadionu(dane.a, kat, stadion)} wysokosc={200} noc={wieczor(sw, stadion.lon)} />
         </View>
       ) : null}
     </View>
