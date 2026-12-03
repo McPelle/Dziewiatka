@@ -43,11 +43,14 @@ export function losujFazeLigowa(kosz: string[][], kraj: Record<string, string>, 
     const licz: Record<string, Record<string, number>> = {}; // drużyna → federacja → liczba rywali
     const mozna = (a: string, b: string) => !zakazana(kraj[a], kraj[b]) && (licz[a]?.[kraj[b]] ?? 0) < 2 && (licz[b]?.[kraj[a]] ?? 0) < 2;
     const dodaj = (a: string, b: string) => { (licz[a] ??= {})[kraj[b]] = (licz[a][kraj[b]] ?? 0) + 1; (licz[b] ??= {})[kraj[a]] = (licz[b][kraj[a]] ?? 0) + 1; };
+    // limit 2 rywali z federacji także wewnątrz dobieranej grupy (np. dwaj rywale z koszyka + wcześniejsi)
+    const grupa = (m: Mecz[]) => { const x: Record<string, Record<string, number>> = {}; const ile = (a: string, b: string) => (x[a] ??= {})[kraj[b]] = (x[a][kraj[b]] ?? licz[a]?.[kraj[b]] ?? 0) + 1;
+      return m.every(([a, b]) => ile(a, b) <= 2 && ile(b, a) <= 2); };
     const mecze: Mecz[] = []; let ok = true;
     const kp = kosz.length;
     for (let i = 0; i < kp && ok; i++) for (let j = i; j < kp && ok; j++) {
       const A = kosz[i], B = kosz[j];
-      const wynik = lk ? parujLK(A, B, i === j, mozna, r) : parujLM(A, B, i === j, mozna, r);
+      const wynik = lk ? parujLK(A, B, i === j, mozna, r, grupa) : parujLM(A, B, i === j, mozna, r, grupa);
       if (!wynik) { ok = false; break; }
       for (const [a, b] of wynik) { dodaj(a, b); mecze.push([a, b]); }
     }
@@ -56,34 +59,34 @@ export function losujFazeLigowa(kosz: string[][], kraj: Record<string, string>, 
   return null;
 }
 /** LM/LE: koszyki i≠j — dwie permutacje σ1 (u siebie), σ2 (na wyjeździe), σ1(x)≠σ2(x); i=j — permutacja bez punktów stałych i 2-cykli. */
-function parujLM(A: string[], B: string[], ten: boolean, mozna: (a: string, b: string) => boolean, r: Rng): Mecz[] | null {
+function parujLM(A: string[], B: string[], ten: boolean, mozna: (a: string, b: string) => boolean, r: Rng, grupa: (m: Mecz[]) => boolean): Mecz[] | null {
   for (let p = 0; p < 300; p++) {
     if (ten) {
       const s = tasuj(A, r); const out: Mecz[] = []; let ok = true;
       // cykl Hamiltona w losowej kolejności: x_i gości x_{i+1} — brak 2-cykli dla n ≥ 3
       for (let i = 0; i < s.length && ok; i++) { const a = s[i], b = s[(i + 1) % s.length]; if (!mozna(a, b)) ok = false; else out.push([a, b]); }
-      if (ok && pary(out, mozna)) return out;
+      if (ok && pary(out) && grupa(out)) return out;
       continue;
     }
     const s1 = tasuj(B, r), s2 = tasuj(B, r); let ok = true; const out: Mecz[] = [];
     for (let i = 0; i < A.length && ok; i++) { if (s1[i] === s2[i] || !mozna(A[i], s1[i]) || !mozna(A[i], s2[i])) ok = false; else out.push([A[i], s1[i]], [s2[i], A[i]]); }
-    if (ok && pary(out, mozna)) return out;
+    if (ok && pary(out) && grupa(out)) return out;
   }
   return null;
 }
 /** LK: koszyki i≠j — permutacja; i=j — skojarzenie doskonałe w koszyku (3 pary). Strony meczu ustala orientacja Eulera. */
-function parujLK(A: string[], B: string[], ten: boolean, mozna: (a: string, b: string) => boolean, r: Rng): Mecz[] | null {
+function parujLK(A: string[], B: string[], ten: boolean, mozna: (a: string, b: string) => boolean, r: Rng, grupa: (m: Mecz[]) => boolean): Mecz[] | null {
   for (let p = 0; p < 300; p++) {
     const out: Mecz[] = []; let ok = true;
     if (ten) { const s = tasuj(A, r); for (let i = 0; i + 1 < s.length && ok; i += 2) { if (!mozna(s[i], s[i + 1])) ok = false; else out.push([s[i], s[i + 1]]); } }
     else { const s = tasuj(B, r); for (let i = 0; i < A.length && ok; i++) { if (!mozna(A[i], s[i])) ok = false; else out.push([A[i], s[i]]); } }
-    if (ok && pary(out, mozna)) return out;
+    if (ok && pary(out) && grupa(out)) return out;
   }
   return null;
 }
-/** Sprawdza limit „maks. 2 rywali z jednej federacji” także wewnątrz dobieranej grupy meczów. */
-function pary(m: Mecz[], mozna: (a: string, b: string) => boolean): boolean {
-  void mozna; const k: Record<string, Set<string>> = {};
+/** Bez meczów z samym sobą i powtórzonych par. */
+function pary(m: Mecz[]): boolean {
+  const k: Record<string, Set<string>> = {};
   for (const [a, b] of m) { if (a === b) return false; const x = `${a}|${b}`, y = `${b}|${a}`; if (k[x] || k[y]) return false; k[x] = new Set(); }
   return true;
 }

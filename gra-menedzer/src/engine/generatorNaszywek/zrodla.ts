@@ -21,6 +21,16 @@ export const ZRODLA = {
     url: "https://www.pzpn.pl/public/system/files/site_content/635/7380-Regulamin%201.%20Ligi%202.%20Ligi%20i%203.%20Ligi%20na%20sezon%202026-2027.pdf",
     fragment: "art. 6 (dwa komplety strojów, stałe numery w 1. Lidze, odesłanie do Uchwały IX/140); art. 20 (Podręcznik Marketingowy PZPN integralną częścią regulaminu)",
   },
+  uefaArt10_11: {
+    tytul: "UEFA Equipment Regulations 2026 — art. 10 (numery), 11 (nazwiska), 14.04 (herb jubileuszowy), 32 (logo charytatywne), 42.01h (opaska kapitana)",
+    url: "https://rfef.es/sites/default/files/pdf/circulares/Circ_81_con_anexos_-_Equipment.pdf",
+    fragment: "10.05 numery na przodzie spodenek, dowolna nogawka, 10–15 cm; 11.04 nazwisko jednym kolorem, alfabet łaciński (wielkie i/lub małe litery); 11.06 litery ≤7,5 cm; 14.04 za zgodą UEFA herb jubileuszowy zamiast zwykłego, z literami/liczbami/laurem, łącznie ≤100 cm²; 32.01–32.05 jedno logo charytatywne (organizacja non-profit, apolityczna, bez wynagrodzenia) — kark ≤20 cm², pod numerem ≤100 cm², miejsce sponsora na piersi (łącznie ≤200 cm²) albo lewy rękaw ≤100 cm²; 42.01h opaska kapitana: jedno oznaczenie drużyny ≤50 cm², bez ozdób poza słowem „captain”, UEFA może dostarczyć opaski kampanii",
+  },
+  ifabPrawo4: {
+    tytul: "IFAB — Przepisy gry, Przepis 4 (Ubiór zawodników), pkt 5 Hasła, oświadczenia, wizerunki i reklamy",
+    url: "https://www.theifab.com/laws/latest/the-players-equipment/",
+    fragment: "Ubiór nie może zawierać haseł, oświadczeń ani wizerunków o charakterze politycznym, religijnym lub osobistym; opaska kapitana — część obowiązkowego ubioru kapitana",
+  },
   regEkstra2627: {
     tytul: "Regulamin Rozgrywek Piłkarskich o Mistrzostwo Ekstraklasy 2026/2027 i następne (Uchwała VI/77, sprawozdanie Zarządu PZPN V–VI/2026)",
     url: "https://pzpn.pl/public/system/files/site_content/635/7375-Sprawozdanie%20z%20posiedzenia%20Zarz%C4%85du%20V.2026.pdf",
