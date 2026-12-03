@@ -49,10 +49,14 @@ function przytnijKlipy(g: GLTF) {
 }
 
 /** Model cywila (kurtka) miał własną pozę „stoi” z rozkraczonymi nogami (uda w pozie A) i ugiętymi kolanami — sylwetka
- *  pochylona do przodu. Szkielet jest ten sam (nazwy i poza spoczynkowa kości), więc cywil stoi klipem „stoi” piłkarza. */
-function zastapStanieCywila(c: GLTF, p: GLTF) {
-  const st = p.animations.find((a) => a.name === "stoi"); const i = c.animations.findIndex((a) => a.name === "stoi");
-  if (st && i >= 0) c.animations[i] = st.clone();
+ *  pochylona do przodu — i sztywny dawny trucht. Szkielet, poza spoczynkowa i wiązanie skóry są te same co u piłkarza,
+ *  więc cywil (kibic, ochrona, policja, trener) stoi i biega klipami lokomocji piłkarza (z nimi ta sama logika faz kroku). */
+function zastapRuchCywila(c: GLTF, p: GLTF) {
+  for (const n of [...LOKO, "przyspieszenie", "hamowanie"]) {
+    const st = p.animations.find((a) => a.name === n); if (!st) continue;
+    const i = c.animations.findIndex((a) => a.name === n);
+    if (i >= 0) c.animations[i] = st.clone(); else c.animations.push(st.clone());
+  }
 }
 
 /** Wczytuje model raz na całą grę (base64 w paczce — działa offline i w aplikacji PWA). */
@@ -65,7 +69,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
         przytnijKlipy(g); gltf = g; ok(true);
-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapStanieCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }
   });

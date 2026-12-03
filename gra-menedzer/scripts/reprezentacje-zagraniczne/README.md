@@ -1,0 +1,118 @@
+# Reprezentacje rywali Polski (dane prawdziwe)
+
+Kadry U-15 … A rywali Polski w tej samej jakości co kadry PZPN. Obejmuje 55 federacji UEFA i 32 pozaeuropejskich uczestników MŚ 2026, razem 87 krajów (z Polską jako punktem odniesienia).
+
+Dla każdego kraju zbieramy:
+
+- federację: nazwę, skrót, rok założenia, siedzibę, prezesa i stronę WWW;
+- ranking FIFA;
+- bilans meczów z Polską i rekordzistów;
+- turnieje (ME, MŚ, młodzieżowe);
+- sztab: selekcjonera z asystentami;
+- kadry, czyli zawodników: imię, nazwisko, datę urodzenia, klub, pozycję, wzrost i wagę (gdy są w źródle), mecze i gole;
+- stadiony domowe: nazwę, miasto, pojemność, położenie i otoczenie OSM;
+- stroje 2026: komplety z pola i 3 bramkarskie;
+- flagę (SVG z Wikimedia Commons, symbol państwowy w domenie publicznej);
+- emblemat federacji (własny rysunek według zasad herbów gry).
+
+**Nic nie jest zgadywane: gdy źródło nie podaje danej, pole zostaje puste.**
+
+## Pliki
+
+| | |
+|---|---|
+| `src/data/reprezentacje-zagraniczne/typy.ts` | typy danych |
+| `src/data/reprezentacje-zagraniczne/kraje.ts`, `kadry.ts`, `flagi.ts`, `otoczenie.ts` | dane, wygenerowane, ładowane **leniwie** (`import()`) |
+| `src/data/reprezentacje-zagraniczne/stadiony.ts` | mały, synchroniczny spis stadionów domowych dla terminarza |
+| `src/engine/reprezentacjeZagraniczne/index.ts` | API (patrz niżej) |
+| `src/ui/reprezentacje/PodgladReprezentacji.tsx` | podgląd rywala: kadra, sztab, stadion, stroje 3D, historia, federacja, najbliższy mecz z Polską |
+| `src/ui/reprezentacje/emblematSvg.ts`, `EmblematFederacji.tsx`, `FlagaKraju.tsx` | emblemat (SVG z opisu) i flaga |
+| `src/ui/reprezentacje/strojeReprezentacji.ts` | 3 komplety bramkarskie oraz dobór kontrastujących strojów na mecz (`strojeMeczuZ`) |
+| `scripts/reprezentacje-zagraniczne/emblematy.json` | opisy emblematów: kształt, barwy, motyw, napis, gwiazdy, opis oryginału |
+
+## API (`src/engine/reprezentacjeZagraniczne`)
+
+- `krajeZ()`, `reprezentacjaZ(kraj)`: dane kraju (async, leniwie). `reprezentacjaZTeraz(kraj)` działa po wcześniejszym wczytaniu.
+- `wczytajReprezentacjeZ(kraj, dzis)`: pełne kadry. Zawodnicy i ludzie sztabu mają stałe id (`repz:kraj:kat:nazwisko:dataUr`) i DNA (`dnaOsoby`).
+- `zawodnicyZ(kraj, kat, dzis)`, `kompletyZ(r, kat)`: komplety z pola w formacie generatora strojów 3D. Młodzieżówka bez własnych strojów dostaje stroje kadry A, z oznaczeniem.
+- `stadionRywala(kraj, kat)` (synchronicznie): „Nazwa, Miasto” głównego stadionu domowego. Korzysta z niego generator reprezentacji (`etapy.ts` → `meczPL`) przy meczach domowych rywala.
+- `flagaSvg(kraj)`, `otoczenieStadionuZ(id)`, `pokrycieZ()`.
+
+Nazwy krajów są takie jak w `generatorReprezentacji/kraje.ts` (mianownik).
+
+### Integracja z innymi generatorami
+
+- Sędziowie meczów: `generatorSedziow` (`obsadaUefa`).
+- Naszywki rozgrywek: `generatorNaszywek` (`naszywkaMeczu`) oraz `naszywkiObraz.naszywkiProjektu`.
+- Stroje 3D: `StrojSvg` / `stroj3d`.
+- Reklamy: brak, bo UEFA Equipment Regulations art. 26.02 zabrania reklam na strojach reprezentacji.
+- Logo producentów: nie są rysowane.
+
+## Źródła
+
+Przy każdym zbiorze zapisany jest URL. Korzystamy tylko z publicznego dostępu: bez udawania przeglądarki, bez proxy i bez scrapowania wyszukiwarek.
+
+- **en.wikipedia.org** (API, wikitekst):
+  - infoboksy reprezentacji;
+  - kadry (`nat fs g player`);
+  - sztaby;
+  - parametry strojów (`Football kit`);
+  - turnieje i rekordziści;
+  - tabela „head-to-head” w artykule *Poland national football team*;
+  - ranking FIFA (`Module:SportsRankings/data/FIFA World Rankings`).
+- **Wikidata** (SPARQL) dostarcza:
+  - dane osób: data urodzenia P569, wzrost P2048, waga P2067;
+  - federacje: założenie P571, siedziba P159, aktualny prezes P488 bez P582, WWW P856;
+  - stadiony: P115, pojemność P1083, miasto P131, położenie P625.
+- **uefa.com**, publiczne API:
+  - `match.uefa.com/v5/matches`: stadiony rzeczywistych meczów domowych kadr A, U-21, U-19 i U-17 w sezonach 2026 i 2027 (kraj stadionu = kraj drużyny);
+  - `comp.uefa.com/v2/players`: kadry zgłoszone do rozgrywek UEFA 2026/27, używane dla U-21, U-19 i U-17 oraz dla kadr A bez kadry w Wikipedii;
+  - `comp.uefa.com/v2/teams`: kluby.
+- **Wikimedia Commons**: flagi SVG oraz parametry strojów (szablony kit).
+- **OpenStreetMap** (Overpass, © autorzy OSM, ODbL): otoczenie stadionów. Używamy modułów `scripts/stadiony` bez ich modyfikacji.
+
+## Emblematy
+
+Logo federacji to znaki chronione, więc ich **nie kopiujemy**. `emblematy.json` zawiera ręczny opis każdego znaku po obejrzeniu oryginału: kształt tarczy, barwy, motyw (np. lew, kogut, orzeł, krzyż, tryzub), skrót federacji, gwiazdy za tytuły i rok założenia. Na tej podstawie `emblematSvg` rysuje emblemat z własnych kształtów gry.
+
+## Stroje
+
+- **Komplety z pola (2026)**: barwy, wzór, kołnierz i spodenki z parametrów `Football kit` w Wikipedii. Domowy, wyjazdowy i trzeci, jeśli występuje.
+- **Komplety bramkarskie**: publicznego źródła brak, więc są **generowane**. Dostajemy 3 komplety kontrastujące z kompletami z pola, oznaczone `zrodlo: "generowany"`.
+- **Mecz**: gospodarz gra w kompletcie domowym, gość w pierwszym kontrastującym, a bramkarze kontrastują z obiema drużynami (Przepisy gry, prawidło 4).
+
+## Nazwy bez marek
+
+Nazwy sponsorów stadionów są zastępowane przez „Stadion (Miasto)”. Lista marek znajduje się w `buduj.py` (`nazwa_stadionu`).
+
+## Odświeżenie danych
+
+Dane robocze trafiają do `.dane/` (gitignore).
+
+```
+cd scripts/reprezentacje-zagraniczne
+python3 -I pobierz.py        # wikitekst artykułów (cache, limit zapytań)
+python3 -I parsuj.py         # → .dane/parsed.json, kluby_wiki.json, ranking.json
+python3 -I wikidane.py       # → .dane/wikidane.json
+python3 -I flagi.py          # → .dane/flagi/*.svg
+python3 -I uefa.py           # → .dane/uefa_*.json
+KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity.py && KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity_klas.py   # grafiki strojów (Commons) → kity_klas.json
+python3 -I buduj.py          # → src/data/reprezentacje-zagraniczne/*.ts + .dane/osm_wej.json
+KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/osm.py .dane/osm_wej.json 50   # otoczenie OSM (limit minut)
+python3 -I buduj.py          # ponownie, z otoczeniem
+```
+
+## Tester
+
+```
+npx tsx scripts/reprezentacje-zagraniczne/tester.ts [--pelny]
+```
+
+Sprawdza:
+
+- pokrycie: kraje, kategorie i wszystkich rywali z generatora reprezentacji;
+- URL-e źródeł;
+- komplety z pola i 3 bramkarskie;
+- flagi, emblematy (poprawny SVG) i selekcjonerów;
+- nazwy stadionów bez marek;
+- DNA osób i determinizm (id i DNA takie same przy dwóch wczytaniach).

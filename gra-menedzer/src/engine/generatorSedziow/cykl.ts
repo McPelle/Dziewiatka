@@ -12,6 +12,7 @@ import type { StanGry, Wynik } from "../types";
 import { aktywni, daneZpnKadry, docelowo, perOkreg, kadraSedziow, kolegium, sedziaPoNazwie, uzupelnijKadre, wiekSedziego } from "./kadra";
 import { ocenaObserwatora, sredniaSezonu } from "./oceny";
 import { stylZDna } from "./styl";
+import { komunikatEgzaminow, limitWieku, przegladPoRundzie, sedziaKolejki, smaczkiPoMeczu } from "./smaczki";
 import { DOP_KLASY, KLASY, NAZWA_KLASY, type KadraSedziow, type SedziaGen } from "./typy";
 
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
@@ -26,6 +27,7 @@ export function sedziowiePoKolejce(s: StanGry, w: Wynik | undefined, kolejka: nu
   if (!w?.sedzia?.glowny || w.walkower) return;
   const k = kadraSedziow(s);
   if (k.moje.some((m) => m.sezon === s.sezon && m.kolejka === kolejka)) return;
+  try { sedziaKolejki(s, kolejka); przegladPoRundzie(s, kolejka); } catch { /* smaczki nie mogą zatrzymać kolejki */ }
   const dom = w.dom === s.mojKlub; const my = dom ? w.gd : w.gg, oni = dom ? w.gg : w.gd;
   const z = w.zdarzenia ?? [];
   const oc = ocenaObserwatora(s, w, kolejka);
@@ -33,6 +35,7 @@ export function sedziowiePoKolejce(s: StanGry, w: Wynik | undefined, kolejka: nu
     wynik: my > oni ? "W" : my < oni ? "P" : "R", zolte: z.filter((e) => e.typ === "zolta").length, czerwone: z.filter((e) => e.typ === "czerwona").length, karne: z.filter((e) => e.typ === "karny").length });
   k.moje = k.moje.slice(-80);
   const o = sedziaPoNazwie(s, w.sedzia.glowny);
+  try { smaczkiPoMeczu(s, w, kolejka, oc, o); } catch { /* j.w. */ }
   if (o && !oc.real) { o.oc = [(o.oc?.[0] ?? 0) + oc.ocena, (o.oc?.[1] ?? 0) + 1]; przerwaPoOcenie(s, o, oc.ocena, kolejka); }
 }
 
@@ -63,6 +66,7 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
     const egz = los.f() >= (0.06 - st.konsekwencja * 0.05) * 0.5;
     wyniki.set(o.id, { sr, m, test, egz });
   }
+  komunikatEgzaminow(s, k, wyniki, sezon);
   // 2) ranking w grupach (klasa × rola, w niższych klasach — w kolegium)
   const grupy = new Map<string, SedziaGen[]>();
   // prawdziwi sędziowie z list kolegiów (realniZpn.ts) — klasa wg listy; gra nie decyduje o ich awansach/spadkach
@@ -93,8 +97,9 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
     for (const o of lista) {
       if (ruchomi.has(o.id)) continue;
       const wiek = wiekSedziego(o, sezon); const los = new Los(o.dna, "koniec", sezon);
-      const p = wiek >= 50 ? 1 : wiek >= 45 ? 0.3 : kl === "B" && wiek < 25 ? 0.12 : 0.04;
-      if (los.f() < p) { zmiany.push({ o, d: "koniec", powod: wiek >= 45 ? "wiek" : los.z(["praca zawodowa", "sprawy rodzinne", "przeprowadzka", "kontuzja"]) }); ruchomi.add(o.id); }
+      const lim = limitWieku(o); // § 41 Konwencji Sędziowskiej PZPN (III liga: 45), klasy ZPN — model 50
+      const p = wiek >= lim ? 1 : wiek >= lim - 3 ? 0.3 : kl === "B" && wiek < 25 ? 0.12 : 0.04;
+      if (los.f() < p) { zmiany.push({ o, d: "koniec", powod: wiek >= lim ? `granica wieku (${lim} lat)` : wiek >= lim - 3 ? "wiek" : los.z(["praca zawodowa", "sprawy rodzinne", "przeprowadzka", "kontuzja"]) }); ruchomi.add(o.id); }
     }
   }
   // 3) zastosuj decyzje

@@ -20,6 +20,8 @@ const START = "2026-07-01";
 export const LIMIT_TYG_S = 3;
 export const sluchaczeSwiata: ((tekst: string, s: StanGry) => void)[] = [];
 let _aktywny = true;
+/** Haki dnia (powołania, smaczki) — rejestrowane przez moduły (bez cykli importów). */
+export const hakiDnia: ((s: StanGry, sw: StanSwiata, t: string, cichy: boolean) => void)[] = [];
 /** Włącz/wyłącz (tester porównujący czas dnia). */
 export function ustawSwiat(wl: boolean) { _aktywny = wl; }
 
@@ -112,6 +114,7 @@ function dzienS(s: StanGry, sw: StanSwiata, t: string, cichy: boolean) {
   // 5) publikacja rankingu FIFA: 3 dni po oknie, po wielkich turniejach (koniec lipca) i 25.12
   const ok = okna(Number(t.slice(0, 4))).find((o) => plus(o.do, 3) === t);
   if (ok || t.endsWith("-07-25") || t.endsWith("-12-20")) publikuj(c, t);
+  for (const h of hakiDnia) h(s, sw, t, cichy);
   // 6) porządki: stare edycje (po 3 latach) — tylko faza pucharowa i mecze Polski
   if (t.endsWith("-08-01")) przytnij(sw, Number(t.slice(0, 4)));
 }
@@ -213,7 +216,8 @@ function towarzyskieOkna(c: Ctx, t: string) {
   for (const pm of Object.values(c.pzpn?.mecze ?? {})) if (pm.kat === "A" && pm.data >= o.od && pm.data <= o.do) zajete.POL = (zajete.POL ?? new Set()).add(pm.data);
   const wszyscy = Object.values(PO_KODZIE).filter((k) => k.fifa && !k.zawieszony && k.kod !== "POL").map((k) => k.kod);
   for (const off of dni) {
-    const d = plus(o.od, off); const tyg = (x: string) => [...(zajete[x] ?? [])].some((z) => Math.abs(zIso(z) - zIso(d)) <= 2);
+    // drużyna z meczem o stawkę w tym oknie nie gra sparingów (kolejne rundy pucharowe powstają dopiero po poprzednich)
+    const d = plus(o.od, off); const tyg = (x: string) => (zajete[x]?.size ?? 0) > 0;
     const wolni = r.tasuj(wszyscy.filter((x) => !tyg(x)));
     // ~70% wolnych drużyn gra sparing (reszta — zgrupowanie bez meczu / brak rywala)
     const graja = wolni.slice(0, Math.floor(wolni.length * 0.7));

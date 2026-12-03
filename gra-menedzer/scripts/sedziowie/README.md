@@ -88,13 +88,18 @@ npx tsx scripts/sedziowie/kalibracja.ts --mecze 3000 --na-zywo 300   # przed/po 
 * `ui/MeczNaZywo.tsx` — `stroje = zKompletemSedziow(dobierzStroje(...), liga, poziom, puchar?.nazwa)` → komplet sędziów z rozgrywek
   (Mecz3D bierze `stroje.sedzia` — kolor koszulki działa od razu).
 
-### Haki DO ZROBIENIA (pliki z innym właścicielem — nie edytowane)
-* `src/ui/three/Mecz3D.tsx` ~l. 290 (`const kS = …`): zamiast stałych `"#111111"` użyć
-  `parametrySedziego3d((stroje as {kompletSedziow?}).kompletSedziow ?? …, dlugiSedz)` z `ui/three/strojSedziego3d.ts` (UEFA: getry w kolorze koszulki).
-* Mecz3D ~l. 288: `spoleczni = obsSedz?.spoleczni ?? tylkoSedziaGlowny(...)` (asystenci klubowi z przydziału kolejki) i stroje
-  klubowych z `parametryKlubowegoAsystenta3d(barwa)`; widoczność technicznego z `!!obsSedz?.techniczny` zamiast szczebla
-  (III liga — bez technicznego); od 2026/27 VAR nie stoi przy stadionie (centrum VAR PZPN) — monitor OFR przy linii zostaje.
-* Rozmowy/konferencje (`generatorRozmow/`, `konferencje.ts`): przy wypowiedzi krytykującej sędziego wołać
-  `karaZaKrytyke(s, { kto: "trener X", klubId, ostrosc: 1|2|3, klucz: <id wypowiedzi> })` (idempotentne; płaci klub, wiadomość).
+### Haki podpięte 3.12 (Mecz3D, konferencje, smaczki)
+* `ui/three/Mecz3D.tsx` (blok sędziów): kolory z `parametrySedziego3d(kompletSedziow, dlugi)`, asystenci klubowi z przydziału
+  kolejki (`obsSedz.spoleczni`) w dresie klubu (`parametryKlubowegoAsystenta3d`), techniczny widoczny tylko, gdy jest w obsadzie;
+  VAR/AVAR — centrum VAR PZPN (przy stadionie tylko monitor OFR).
+* `engine/sezon.ts` `odpowiedzKonferencja` — `ostroscKrytyki(kontekst, tekst)` (kary.ts) → `karaZaKrytyke` (idempotentne per kolejka).
+* `cykl.ts` → `smaczki.ts`: ocena obserwatora po Twoim meczu (realni: „dokument wewnętrzny”; prawdziwy obserwator z listy nie jest
+  podpisywany pod fikcyjną ocenę), Extranet kolegium — sędzia kolejki (generowani, ocena ≥ 8,5), klasyfikacja po rundzie +
+  nabór na zimowy kurs, debiut po awansie / po kursie, mecz pożegnalny przed granicą wieku, komunikat egzaminów (test FIFA
+  6×40 m + 40×75/25 m, Przepisy Gry). Granice wieku: Konwencja Sędziowska § 41 (uchwała VII/94): III liga 45, klasy ZPN — model 50;
+  osiągnięcie granicy = koniec kariery po sezonie. Debiutów w Ekstraklasie realnych sędziów gra nie wymyśla (listy KS nie podają
+  debiutów; generowani z III ligi odchodzą na listę szczebla centralnego).
+
+### Haki DO ZROBIENIA
 * Transmisja/komentarz: nazwiska są w `Wynik.sedzia` i `sedziaNaZywo(s,m).obsada`; `opisStatystyk(statystykiSedziow(s).find(...))`
   daje zdanie o kartkach na mecz.

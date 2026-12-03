@@ -8,7 +8,7 @@ import { stanRynku } from "../generatorRynku/stan";
 import { rokJesieni } from "../kalendarz";
 import type { StanGry } from "../types";
 import { KADRY, RANKING_START, SZTABY } from "./dane";
-import { powolaniaZagraniczne } from "./rejestrPowolan";
+import { powolaniaZagraniczne, ZRODLA_POWOLAN } from "./rejestrPowolan";
 import { kompletNaMecz } from "./stroje";
 import { rozstrzygnij, start2026, wykonajZadanie, wynikRealny, zaplanujSezon, zgrupowaniaDla } from "./etapy";
 import { KRAJ, silaKraju, zKrajem } from "./kraje";
@@ -253,8 +253,9 @@ function zakonczZgrupowanie(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR,
       wiadR(s, st, `💶 Program świadczeń dla klubów (${roz.skrot}): ${moi.length} Twoich zawodników × ${dni} dni na turnieju — na konto klubu wpływa ${Math.round(kw).toLocaleString("pl-PL")} zł.`, true);
     }
   }
-  // obcokrajowcy z Twojego klubu w swoich kadrach (okna FIFA kadry A)
-  if (zg.kat === "A" && zg.obowiazkowe) {
+  // obcokrajowcy z Twojego klubu w swoich kadrach (okna FIFA kadry A) — uproszczenie; gdy działa generator świata reprezentacji
+  // (źródło powołań „swiat”), powołania, mecze, zmęczenie i świadczenia obcokrajowców liczy on (bez dublowania)
+  if (zg.kat === "A" && zg.obowiazkowe && !ZRODLA_POWOLAN.has("swiat")) {
     const r = losStaly(s, `obcy|${zg.id}`);
     const lista: string[] = [];
     for (const id of s.kluby[s.mojKlub]?.zawodnicy ?? []) {

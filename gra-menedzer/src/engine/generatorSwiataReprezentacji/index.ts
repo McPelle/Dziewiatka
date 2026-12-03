@@ -13,7 +13,7 @@ export { poMeczu, PRZYKLAD_FIFA, WAGI, oczekiwany, tabelaRankingu, miejsca } fro
 export { PO_KODZIE, KRAJE_SWIATA, KONFEDERACJE, NAZWA_KONF, nazwaKraju, dopKraju, kodKraju, silaZPunktow, RANKING_DATA, type Konf, type KrajSwiat } from "./kraje";
 export { oknoDnia, okna, isoZNr, zIso, plus, dataSlownie, dataKr, OKNA_REALNE, type OknoFifa } from "./kalendarz";
 export { ZRODLA_SWIATA, zrodlo } from "./zrodla";
-export { powolaniaSwiata, progPowolania, podrozKadry, SWIADCZENIA } from "./powolania";
+export { powolaniaSwiata, progPowolania, podrozKadry, SWIADCZENIA, wniosekOPrzelozenie, powolaniWInnychKlubach } from "./powolania";
 export * from "./smaczki";
 export type { Edycja, MeczS, GrupaS, StanSwiata, KatS, Publikacja } from "./typy";
 export type { Wiersz };

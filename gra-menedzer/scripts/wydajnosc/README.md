@@ -75,7 +75,25 @@ Hak `src/ui/pomiarWydajnosci.ts` działa tylko, gdy narzędzie ustawi `window.__
 * `dalejDzien` liczy `Object.values(s.zawodnicy)` raz i podaje listę strażnikom (`zapewnijUmiejetnosci`, `zapewnijDna`,
   `zapewnijBiografie`); `zapewnijDna` w dniu bez nowych osób robi tylko przejście sprawdzające (mapa DNA → osoba
   z ostatniego pełnego przebiegu; nowa osoba / brak DNA / duplikat → pełny przebieg w tej samej kolejności co dawniej).
+  (Runda 3: mapę zastąpiło sprawdzenie unikalności DNA w buforze Float64Array — generatory tworzą obiekty osób co dzień
+  od nowa, więc mapa po tożsamości obiektu prawie nigdy nie trafiała.)
 * `autoSklad` / `przydzielSloty`: wartości par (ocena × dopasowanie) liczone raz do macierzy, sortowanie indeksów tym
   samym porównaniem (stabilne — identyczna kolejność), młodzieżowiec / spoza UE raz na zawodnika.
 * `historiaKlubu`: część stała (media, legendy, ludzie, tradycje, sezony, puchary i rekordy z archiwum) w pamięci po
   faktach klubu i rozegranych sezonach; co kolejkę tylko rywalizacje, rekordy kadry, trofea i wstęp.
+
+## Runda 3 (nowe generatory, start gry, paczka startowa)
+
+* `zapewnijBudowe(s, { lista })` — `dalejDzien` podaje tę samą listę osób co pozostałym strażnikom.
+* `zapewnijDna`: szybkie sprawdzenie = DNA wszystkich osób do bufora, sortowanie, szukanie duplikatów (bez alokacji);
+  pełny przebieg tylko przy nowej osobie / braku DNA / duplikacie (12,8 → 5,2 ms/dzień).
+* Nowa gra: `klubDoKariery` (generatorKarier/klubyKariery) odrzuca kluby po różnicy szerokości geograficznej przed
+  liczeniem odległości (ścisła dolna granica — wynik ten sam), `umiejetnosci.zapisz` nie dekoduje świeżo zakodowanego
+  napisu, `wydarzeniaZycia` pamięta hasze id.
+* Puchary krajowe (`pucharyKrajuDzien`): ~1 s w PIERWSZYM dniu rozstrzygnięć to jednorazowe dekodowanie statycznych
+  danych okręgów/podokręgów, nie koszt dzienny.
+* Paczka startowa: dane przynależności (`src/data/przynaleznosc/wszystkie.ts`, ~0,43 MB) są osobną częścią ładowaną przez
+  `import()`. `ui/zapis.ts → wczytajDaneGry()` (przynależność + prawdziwe flagi kibiców) jest czekane przed wczytaniem
+  zapisu, a App.tsx pokazuje „Wczytywanie danych gry…” poza menu, dopóki dane nie dojdą. W node (narzędzia, testy) dane
+  wczytują się synchronicznie (`module.require`) przy pierwszym użyciu.
+* `relacjeKibicowSiec` (0,12 MB) zostaje w paczce startowej: przy imporcie modyfikuje bazowe dane derbów/relacji.

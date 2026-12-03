@@ -6,6 +6,7 @@ import { BEZ_SPARINGOW, KRAJE, mlodziezowaSila, silaKraju, wKraju } from "./kraj
 import { iso, kolejkiKolowe, losStaly, losujGrupy, miejsce, nowyMecz, nrIso, oknaSezonu, plusDni, szybkaGrupa, szybkaGrupaPkt, tabelaGrupy, zIso } from "./rozgrywki";
 import type { Kat, MeczR, RodzajR, RozgrywkiR, StanReprezentacji, TypRozgrywek, ZgrupowanieR } from "./typy";
 import type { Rng } from "../generatorWydarzen/los";
+import { stadionRywala } from "../reprezentacjeZagraniczne";
 
 const UEFA = KRAJE.filter((k) => k.konf === "UEFA").map((k) => k.n);
 /** Pary rozdzielane w losowaniach UEFA (decyzje Komitetu Wykonawczego UEFA dot. bezpieczeństwa). */
@@ -54,7 +55,9 @@ export function zgrupowaniaDla(st: StanReprezentacji, roz: RozgrywkiR) {
 }
 
 function meczPL(st: StanReprezentacji, roz: RozgrywkiR, data: string, dom: string, gosc: string, faza: string, extra: Partial<MeczR> = {}): MeczR {
-  return nowyMecz(st, roz, { data, dom, gosc, faza, ...extra });
+  // mecz domowy rywala bez podanego miejsca → prawdziwy stadion domowy jego kadry w tej kategorii (reprezentacjeZagraniczne; brak w źródłach → bez miejsca)
+  const miejsceRywala = !extra.miejsce && !extra.neutralny && dom !== "Polska" ? stadionRywala(dom, roz.kat) : undefined;
+  return nowyMecz(st, roz, { data, dom, gosc, faza, ...extra, ...(miejsceRywala ? { miejsce: miejsceRywala } : {}) });
 }
 
 // ——— Sezon 2026/27: prawdziwe dane ———

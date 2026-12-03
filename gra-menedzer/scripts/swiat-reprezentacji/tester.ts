@@ -4,6 +4,7 @@
 //   npx tsx scripts/swiat-reprezentacji/tester.ts --lata 6    # dłużej (cykl 2031+)
 //   npx tsx scripts/swiat-reprezentacji/tester.ts --gra 1     # pełna gra (dalejDzien) przez 1 sezon: przerwy ligowe w oknach FIFA,
 //                                                             # powołani nie grają w klubie, wnioski o przełożenie (I–III liga)
+//   npx tsx scripts/swiat-reprezentacji/tester.ts --gra 1 --liga 2  # jw., Twój klub w I lidze (wnioski o przełożenie, art. 18)
 //   npx tsx scripts/swiat-reprezentacji/tester.ts --pokaz ms2030   # wypisz edycję (grupy, drabinka)
 //
 // Sprawdza: liczby drużyn i podział miejsc konfederacji w turniejach, formułę SUM (przykład FIFA 1300/1500 → 1317/1483),
@@ -16,16 +17,17 @@ import { ustawAutoBadania, dataGry, nrDnia } from "../../src/engine/extranet";
 import { reprezentacjeDo } from "../../src/engine/generatorReprezentacji";
 import { powolaniNaDzien } from "../../src/engine/generatorReprezentacji/powolaniaApi";
 import type { StanGry } from "../../src/engine/types";
+import { dateKolejki, kalendarzSzczebla } from "../../src/engine/kalendarz";
 import { PO_KODZIE, poMeczu, PRZYKLAD_FIFA, sluchaczeSwiata, stanSwiata, swiatDo, ustawSwiat, oknoDnia, isoZNr, nazwaKraju, tabelaGrupyS, type Edycja, type StanSwiata } from "../../src/engine/generatorSwiataReprezentacji";
 
 const argv = process.argv.slice(2);
 const opt = (n: string, d?: string) => { const i = argv.indexOf(`--${n}`); return i < 0 ? d : argv[i + 1]; };
-const LATA = Number(opt("lata", "4")); const GRA = Number(opt("gra", "0")); const POKAZ = opt("pokaz");
+const LATA = Number(opt("lata", "4")); const LIGA = Number(opt("liga", "1")); const GRA = Number(opt("gra", "0")); const POKAZ = opt("pokaz");
 console.warn = () => {};
 process.env.SWIAT_DEBUG = "1";
 const bledy: string[] = []; const uwagi: string[] = [];
 const ok = (w: boolean, t: string) => { if (!w) bledy.push(t); };
-const nowyStan = (): StanGry => { const s = nowaGra("Tester"); rozpocznijKariere(s, s.ligi[0].kluby[3]); return s; };
+const nowyStan = (): StanGry => { const s = nowaGra("Tester"); rozpocznijKariere(s, (s.ligi.find((l) => l.poziom === LIGA) ?? s.ligi[0]).kluby[3]); return s; };
 const wiad: string[] = []; sluchaczeSwiata.push((t) => wiad.push(t));
 
 // —— 1) formuła SUM ——
@@ -47,33 +49,48 @@ function przebieg(s: StanGry, lata: number, swiat = true) {
 }
 
 if (GRA > 0) {
-  // —— pełna gra: przerwy ligowe i powołani w klubie ——
+  // —— pełna gra: przerwy ligowe w oknach FIFA i powołani w klubach ——
   const s = nowyStan(); let dni = 0; const tPocz = performance.now();
-  const meczeWOknie: Record<number, number> = {}; const meczeRazem: Record<number, number> = {}; const powolaniGrali: string[] = [];
-  const poziomKlubu = (id: string) => s.ligi.find((l) => l.kluby.includes(id))?.poziom ?? 0;
+  const wOknie: Record<number, number> = {}; const razem: Record<number, number> = {}; const grali: string[] = []; let sprawdzonych = 0, pozniej = 0;
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   for (let sz = 0; sz < GRA; sz++) {
     while (!s.koniecSezonu && dni++ < 900) {
       s.zarzad = Math.max(s.zarzad, 70); s.zwolniony = false; ustawAutoBadania(s, true);
-      const t = isoZNr(nrDnia(dataGry(s))); const przed = new Set(Object.keys((s as unknown as { wyniki?: Record<string, unknown> }).wyniki ?? {}));
-      const pow = powolaniNaDzien(s, t).filter((p) => !p.rezerwowy && !p.zwolniony && p.obowiazkowe);
-      const kolejkaPrzed = s.kolejka; const grajacy = new Set<string>();
+      const k0 = s.kolejka; const mecze0: Record<string, number> = {}; for (const z of Object.values(s.zawodnicy)) mecze0[z.id] = z.mecze;
+      // powołania znane w chwili rozgrywania kolejki (gra rozgrywa kolejkę wszystkich lig naraz — w dniu kalendarza Twojej ligi;
+      // powołanie ogłoszone później nie może jeszcze wyłączyć zawodnika)
+      const znane = new Map<string, Set<string>>();
+      for (const l of s.ligi) { if (!l.terminarz?.length || k0 >= l.terminarz.length) continue; const d = iso(dateKolejki(s.sezon, l.terminarz.length, k0, kalendarzSzczebla(l.nazwa, l.poziom))); if (!znane.has(d)) znane.set(d, new Set(powolaniNaDzien(s, d).map((p) => p.zawodnikId))); }
+      const t = isoZNr(nrDnia(dataGry(s)));
       try { dalejDzien(s); } catch (e) { bledy.push(`dalejDzien ${t}: ${(e as Error).stack?.split("\n").slice(0, 5).join(" | ")}`); break; }
-      void przed;
-      if (s.kolejka !== kolejkaPrzed) {
-        // kolejka rozegrana dziś: liczymy mecze w oknach na poziom
-        const okno = oknoDnia(t);
-        for (const l of s.ligi) { meczeRazem[l.poziom] = (meczeRazem[l.poziom] ?? 0) + 1; if (okno) meczeWOknie[l.poziom] = (meczeWOknie[l.poziom] ?? 0) + 1; }
-        const ost = s.ostatniMecz as unknown as { sklad?: string[]; skladDom?: string[]; skladGosc?: string[] } | undefined;
-        for (const id of [...(ost?.sklad ?? []), ...(ost?.skladDom ?? []), ...(ost?.skladGosc ?? [])]) grajacy.add(id);
-        for (const p of pow) if (grajacy.has(p.zawodnikId) && s.zawodnicy[p.zawodnikId]?.klubId === s.mojKlub) powolaniGrali.push(`${t} ${p.zawodnikId} (${p.kraj})`);
+      if (s.kolejka === k0) continue;
+      const sw = stanSwiata(s);
+      for (const l of s.ligi) {
+        if (!l.terminarz?.length || k0 >= l.terminarz.length) continue;
+        const d = iso(dateKolejki(s.sezon, l.terminarz.length, k0, kalendarzSzczebla(l.nazwa, l.poziom)));
+        razem[l.poziom] = (razem[l.poziom] ?? 0) + 1;
+        if (!oknoDnia(d)) continue;
+        wOknie[l.poziom] = (wOknie[l.poziom] ?? 0) + 1;
+        if (l.poziom === 1) bledy.push(`Ekstraklasa gra w oknie FIFA: kolejka ${k0 + 1}, ${d}`);
+        const zgoda = (sw.wnioski ?? []).some((w) => w.mecz.endsWith(`|${k0}`) && w.zgoda);
+        for (const p of powolaniNaDzien(s, d)) {
+          if (p.rezerwowy || p.zwolniony || !p.obowiazkowe) continue; const z = s.zawodnicy[p.zawodnikId]; if (!z || !l.kluby.includes(z.klubId ?? "")) continue;
+          if (z.klubId === s.mojKlub && zgoda) continue; sprawdzonych++;
+          if (z.mecze > (mecze0[z.id] ?? 0)) { if (znane.get(d)?.has(z.id) || z.klubId === s.mojKlub) grali.push(`${d} ${z.nazwisko} (${p.kraj} ${p.kat}, poziom ${l.poziom})`); else pozniej++; }
+        }
       }
     }
     try { nowySezon(s); } catch (e) { bledy.push(`nowySezon: ${(e as Error).message}`); }
   }
   const sw = stanSwiata(s);
-  console.log(`pełna gra: ${dni} dni, ${((performance.now() - tPocz) / dni).toFixed(1)} ms/dzień; mecze w oknach FIFA wg poziomu:`, JSON.stringify(meczeWOknie), "razem:", JSON.stringify(meczeRazem));
-  ok(!powolaniGrali.length, `powołani grali w klubie w oknie: ${powolaniGrali.slice(0, 5).join("; ")}`);
-  console.log(`wnioski o przełożenie (art. 18): ${(sw.wnioski ?? []).length}`, (sw.wnioski ?? []).slice(0, 4));
+  console.log(`pełna gra: ${dni} dni, ${((performance.now() - tPocz) / dni).toFixed(1)} ms/dzień (całość gry)`);
+  console.log(`kolejki w oknach FIFA wg poziomu ligi: ${JSON.stringify(wOknie)} / wszystkie: ${JSON.stringify(razem)}`);
+  ok(Object.keys(wOknie).some((p) => Number(p) >= 2), "niższe ligi nie grają w oknach FIFA (powinny — art. 18 regulaminów 1./2./3. ligi)");
+  console.log(`powołani (obowiązkowo) w kolejkach w oknach: ${sprawdzonych} sprawdzonych, zagrało w klubie: ${grali.length}`);
+  ok(!grali.length, `powołani grali w klubie: ${grali.slice(0, 5).join("; ")}`);
+  if (pozniej) uwagi.push(`${pozniej} powołanych ogłoszono dopiero po rozegraniu kolejki ich ligi (gra rozgrywa kolejkę wszystkich lig naraz w dniu Twojej ligi; niższe ligi mają termin w oknie FIFA)`);
+  console.log(`powołania świata (zapis): ${sw.powolania.length}; wnioski o przełożenie (art. 18): ${(sw.wnioski ?? []).length}`, JSON.stringify((sw.wnioski ?? []).slice(0, 3)));
+  console.log(`wiadomości świata: ${wiad.length}`); for (const w of wiad.slice(0, 8)) console.log("  ·", w.slice(0, 300));
 } else {
   // —— szybki: 4 lata ——
   const s = nowyStan(); const kopia = structuredClone(s);
@@ -104,15 +121,17 @@ function sprawdzEdycje(sw: StanSwiata) {
   const oczek: [string, number, number][] = [["pa2027", 24, 6], ["pna2027", 24, 6], ["gc2027", 16, 2], ["meu21-2027", 16, 4], ["meu19-2027", 8, 2], ["meu17-2027", 8, 2], ["msk2027", 32, 8], ["msu20-2027", 24, 6], ["msu17-2027", 48, 12], ["euro2028", 24, 6], ["copa2028", 16, 4], ["io2028", 12, 3], ["ofc2028", 8, 2], ["pna2028", 24, 6], ["eleuro2028", 54, 12], ["ln2027", 54, 14], ["ln2029", 54, 9], ["ms2030", 48, 12]];
   for (const [id, n, g] of oczek) {
     const e = E[id]; if (!e) { if (LATA >= 4 || !/2030/.test(id)) bledy.push(`brak edycji ${id}`); continue; }
+    if (e.rok <= 2026 + LATA - 4) continue; // edycje sprzed > 3 lat są przycięte (zostaje faza pucharowa i mecze Polski)
     const u = ucz(e); ok(u.length === n, `${id}: ${u.length} drużyn zamiast ${n}`); ok(e.grupy.length === g, `${id}: ${e.grupy.length} grup zamiast ${g}`);
     ok(e.stan === "koniec" || e.rok > 2026 + LATA - 1 || id.startsWith("ms2030"), `${id}: nie zakończony (${e.etap})`);
     if (e.mistrz) ok(u.includes(e.mistrz) || e.def === "ln" , `${id}: mistrz spoza uczestników`);
   }
-  // podział miejsc
-  if (E.euro2028) { const k = konfy(ucz(E.euro2028)); ok(k.UEFA === 24, `EURO 2028: ${JSON.stringify(k)}`); }
-  if (E.copa2028) { const k = konfy(ucz(E.copa2028)); ok(k.CONMEBOL === 10 && k.CONCACAF === 6, `Copa 2028: ${JSON.stringify(k)}`); }
-  if (E.io2028) { const k = konfy(ucz(E.io2028)); ok(k.UEFA === 3 && k.AFC === 2 && k.CAF === 2 && k.CONMEBOL === 2 && k.OFC === 1 && k.CONCACAF === 2, `IO 2028: ${JSON.stringify(k)}`); }
-  if (E.ms2030) { const k = konfy(ucz(E.ms2030)); console.log("MŚ 2030 — podział:", JSON.stringify(k));
+  // podział miejsc (edycje nieprzycięte)
+  const pelna = (id: string) => (E[id]?.rok ?? 0) > 2026 + LATA - 4;
+  if (E.euro2028 && pelna("euro2028")) { const k = konfy(ucz(E.euro2028)); ok(k.UEFA === 24, `EURO 2028: ${JSON.stringify(k)}`); }
+  if (E.copa2028 && pelna("copa2028")) { const k = konfy(ucz(E.copa2028)); ok(k.CONMEBOL === 10 && k.CONCACAF === 6, `Copa 2028: ${JSON.stringify(k)}`); }
+  if (E.io2028 && pelna("io2028")) { const k = konfy(ucz(E.io2028)); ok(k.UEFA === 3 && k.AFC === 2 && k.CAF === 2 && k.CONMEBOL === 2 && k.OFC === 1 && k.CONCACAF === 2, `IO 2028: ${JSON.stringify(k)}`); }
+  if (E.ms2030 && pelna("ms2030")) { const k = konfy(ucz(E.ms2030)); console.log("MŚ 2030 — podział:", JSON.stringify(k));
     ok(k.UEFA === 16 && k.CONMEBOL >= 6 && k.CONMEBOL <= 7 && k.CAF >= 9 && k.CAF <= 10 && k.AFC >= 8 && k.AFC <= 9 && k.CONCACAF >= 6 && k.CONCACAF <= 7 && k.OFC >= 1 && k.OFC <= 2, `MŚ 2030: podział ${JSON.stringify(k)}`);
     for (const g of E.ms2030.grupy) { const kk = konfy(g.d); for (const [c, v] of Object.entries(kk)) ok(v <= (c === "UEFA" ? 2 : 1), `MŚ 2030 grupa ${g.n}: ${c} × ${v}`); } }
   for (const id of ["elms2030-uefa", "elms2030-conmebol", "elms2030-concacaf", "elms2030-caf", "elms2030-afc", "elms2030-ofc", "ic2030"]) { const e = E[id]; if (!e) { bledy.push(`brak ${id}`); continue; } ok(e.stan === "koniec", `${id}: nie zakończone (${e.etap})`); console.log(`${id}: awans ${(e.awans ?? []).length} (${(e.awans ?? []).join(" ")}) baraż ${(e.inne?.baraz ?? []).join(" ")}`); }
@@ -126,10 +145,11 @@ function sprawdzEdycje(sw: StanSwiata) {
       if (!m.real && !turniej && !["ln", "ln18"].includes(e.def) || (["ln", "ln18"].includes(e.def) && !m.real && !/finał|o 3\./.test(m.f))) {
         if (!(e.def === "ln" || e.def === "ln18") || !/półfinał|finał|3\. miejsce/.test(m.f)) ok(!!oknoDnia(m.d) || e.def === "cnl" || e.def === "finalissima" && !!oknoDnia(m.d), `${e.id}: mecz ${m.a}–${m.b} (${m.f}) ${m.d} poza oknem FIFA`);
       }
-      for (const k of [m.a, m.b]) (dniDruzyny[k] ??= []).push(m.d);
+      for (const k of [m.a, m.b]) (dniDruzyny[k] ??= []).push(`${m.d}|${e.id}${m.pl ? "|pl" : ""}`);
     }
   }
-  let kol = 0; for (const [k, d] of Object.entries(dniDruzyny)) { const s = [...d].sort(); for (let i = 1; i < s.length; i++) if ((Date.parse(s[i]) - Date.parse(s[i - 1])) / 864e5 < 2) { kol++; if (kol < 6) bledy.push(`kolizja: ${k} gra ${s[i - 1]} i ${s[i]}`); } }
+  // kolizja z meczem z terminarza generatora PZPN (lustro grupy Polski) — uwaga dla generatora PZPN, nie błąd świata
+  let kol = 0; for (const [k, d] of Object.entries(dniDruzyny)) { const s = [...d].sort(); for (let i = 1; i < s.length; i++) if ((Date.parse(s[i].slice(0, 10)) - Date.parse(s[i - 1].slice(0, 10))) / 864e5 < 2) { kol++; const t = `kolizja: ${k} gra ${s[i - 1]} i ${s[i]}`; if (/\|pl/.test(s[i] + s[i - 1]) || (/eleuro2028/.test(s[i] + s[i - 1]) && /generatora/.test(E.eleuro2028?.losowanie?.miejsce ?? ""))) uwagi.push(t); else if (kol < 12) bledy.push(t); } }
   console.log(`kolizje terminów (mecz co < 2 dni): ${kol}`);
 }
 function pokaz(e?: Edycja) {

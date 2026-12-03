@@ -56,6 +56,8 @@ export interface KadraSedziow {
   moje: MeczSedziego[];
   /** Ostatnie rozliczenie sezonu (komunikat kolegium). */
   rozliczono?: number;
+  /** Sezon, w którym ogłoszono klasyfikację po rundzie i nabór na kurs (smaczki.ts). */
+  runda?: number;
   komunikat?: { sezon: number; awanse: string[]; spadki: string[]; koniec: string[]; nowi: number };
   /** Wersja wstrzykniętych prawdziwych list kolegium ZPN (realniZpn.ts) — brak = jeszcze nie wstrzyknięto (stare zapisy). */
   realni?: string;

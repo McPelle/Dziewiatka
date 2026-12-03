@@ -27,6 +27,7 @@ import { dotacjaGminy, kosztBusa, poMeczu, wyjazdBusem } from "./zywySwiat";
 import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu } from "./region";
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { naKadrzePrzedSkladem, reprezentacjeAktywne, reprezentacjeDo, reprezentacjeNowySezon } from "./generatorReprezentacji";
+import { powolaniWInnychKlubach, wniosekOPrzelozenie } from "./generatorSwiataReprezentacji";
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
@@ -480,6 +481,7 @@ export function przygotujKolejke(s: StanGry) {
   sezonoweNieobecnosci(s, ileKolejek(s)); nieobecnosciListy2(s, ileKolejek(s)); for (const w of nieobecnosciListy2o(s, ileKolejek(s))) wiadomosc(s, w); przedKolejkaListy2(s); przedKolejkaListy2b(s); // żniwa, matura, wesela, praca sezonowa
   pzpnPrzedSkladem(s); // Extranet: badania lekarskie, ITC, potwierdzenia — niedostępni
   naKadrzePrzedSkladem(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // Twoi zawodnicy na zgrupowaniu kadry — niedostępni
+  wniosekOPrzelozenie(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // I–III liga: wniosek o przełożenie meczu w oknie FIFA (art. 18 regulaminów; generatorSwiataReprezentacji)
   const zle = s.taktyka.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id) || !dostepny(s, s.zawodnicy[id]));
   if (s.taktyka.auto) {
     const przed = [...s.taktyka.sklad];
@@ -938,6 +940,7 @@ let zawieszeniPrzed = new Set<string>(), kontuzjowaniPrzed = new Set<string>();
 export function zagrajKolejke(s: StanGry) {
   if (s.koniecSezonu || s.zwolniony) return;
   pzpnPrzedKolejka(s); // wpisowe / wycofania
+  try { powolaniWInnychKlubach(s); } catch { /* generatorSwiataReprezentacji: powołani zawodnicy klubów AI (okna FIFA, turnieje) — niedostępni */ }
   for (const t of synchronizujUrazy(s)) wiadomosc(s, t); // urazy w dniach: powroty wg kalendarza (engine/urazy.ts)
   const r = s.kolejka;
   // Kto pauzuje/leczy się PRZED tą kolejką (kara odbywana tylko w meczu, który klub faktycznie rozgrywa; nowe kary od następnej).

@@ -36,7 +36,7 @@ export const Biuro3D = leniwy<Props<typeof Biuro.Biuro3D>>(() => import("../thre
 
 // ——— mecz, szatnia, rozgrzewka/trening ———
 // prawdziwe otoczenie stadionów rywali zagranicznych (puchary, reprezentacje) — wczytywane razem ze sceną (osobny kawałek)
-const zagraniczne = () => import("../three/otoczenieZagraniczne").then((m) => m.przygotujOtoczenieZagraniczne()).catch(() => undefined);
+const zagraniczne = () => import("../reprezentacje/otoczenieRywali").catch(() => undefined).then(() => import("../three/otoczenieZagraniczne")).then((m) => m.przygotujOtoczenieZagraniczne()).catch(() => undefined);
 export const Mecz3D = leniwy<Props<typeof Mecz.Mecz3D>>(() => Promise.all([import("../three/Mecz3D"), zagraniczne()]).then(([m]) => m.Mecz3D), {
   zastepczy: () => <Wczytywanie wysokosc={260} napis="Wczytywanie stadionu 3D…" />,
   naBlad: (p) => p.onBlad?.(), // brak kawałka (offline bez pamięci) → mecz w 2D, jak przy awarii WebGL

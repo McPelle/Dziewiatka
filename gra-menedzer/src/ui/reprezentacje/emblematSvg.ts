@@ -91,6 +91,10 @@ function motywSvg(typ: MotywEmblematu, kolor: string, kolor2 = "#ffffff"): strin
     case "harfa": return L(HARFA, kolor, 3.5);
     case "pilka": return `<circle cx="50" cy="50" r="34" fill="${kolor2}" stroke="${kolor}" stroke-width="4"/>` + P("M50 36 L62 45 L57.5 59 L42.5 59 L38 45 Z") +
       L("M50 36 V18 M62 45 L80 40 M57.5 59 L68 74 M42.5 59 L32 74 M38 45 L20 40", kolor, 3);
+    case "krzyzPodwojny": return P("M45 10 H55 V28 H72 V37 H55 V48 H78 V57 H55 V90 H45 V57 H22 V48 H45 V37 H28 V28 H45 Z");
+    case "trojzab": return P("M46 12 H54 V58 C58 50 60 40 58 30 L66 24 C72 40 70 58 60 70 L56 76 H54 V82 H46 V76 H44 L40 70 C30 58 28 40 34 24 L42 30 C40 40 42 50 46 58 Z M20 26 L28 22 C28 44 34 62 44 72 L40 80 C26 70 20 50 20 26 Z M80 26 L72 22 C72 44 66 62 56 72 L60 80 C74 70 80 50 80 26 Z M40 84 H60 V90 H40 Z");
+    case "krzyzCeltycki": return `<circle cx="50" cy="50" r="22" fill="none" stroke="${kolor}" stroke-width="7"/>` + P("M43 8 H57 V43 H92 V57 H57 V92 H43 V57 H8 V43 H43 Z");
+    case "ocila": return P(KRZYZ) + [[28, 28], [72, 28], [28, 72], [72, 72]].map(([x, y]) => `<path d="M${x - 9} ${y - 9} h7 v18 h-7 z M${x + 2} ${y - 9} h7 v18 h-7 z" fill="${kolor}"/>`).join("");
     case "barwy": case "monogram": return "";
   }
   return "";
@@ -110,7 +114,12 @@ function podzialSvg(e: EmblematZ, klip: string): string {
     case "krzyzSkand": s += R(30, 0, 18, 120, b) + R(0, 50, 100, 18, b); if (e.tlo.length > 2) s += R(34, 0, 10, 120, c) + R(0, 54, 100, 10, c); break;
     case "szachownica": for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) if ((x + y) % 2) s += R(x * 20, y * 20, 20, 20, b); break;
     case "skos": s += `<path d="M0 0 L100 120 L100 0 Z" fill="${b}"/>`; break;
+    case "trzyPion": s += R(33.3, 0, 33.4, 120, b) + R(66.7, 0, 33.3, 120, c); break;
+    case "trzyPoz": s += R(0, 40, 100, 40, b) + R(0, 80, 100, 40, c); break;
+    case "szewron": s += `<path d="M0 120 L50 62 L100 120 V96 L50 38 L0 96 Z" fill="${b}"/>`; break;
+    case "dol": s += R(0, 78, 100, 42, b); break;
   }
+  if (e.pasGorny) s += R(0, 0, 100, 30, e.pasGorny);
   return `<g clip-path="url(#${klip})">${s}</g>`;
 }
 
@@ -132,11 +141,12 @@ export function emblematSvg(e: EmblematZ, id = "e"): string {
   }
   if (e.tekst) {
     const t = esc(e.tekst.t);
-    const fs = Math.min(e.motyw && e.motyw.typ !== "monogram" ? 15 : 30, 70 / Math.max(2, t.length * 0.62));
-    const y = e.tekst.miejsce === "gora" ? 26 : e.tekst.miejsce === "srodek" || !e.motyw || e.motyw.typ === "monogram" ? (e.motyw && e.motyw.typ !== "monogram" ? 92 : 66) : e.ksztalt === "kolo" ? 96 : 96;
-    if (e.tekst.miejsce === "pasDol") s += `<rect x="12" y="${y - fs * 0.95}" width="76" height="${fs * 1.35}" fill="${e.obwodka}" clip-path="url(#${klip})"/>`;
+    const gora = e.tekst.miejsce === "gora", fs = Math.min(gora ? 14 : e.motyw && e.motyw.typ !== "monogram" ? 15 : 30, (e.ksztalt === "romb" ? 40 : gora || e.ksztalt.startsWith("tarcza") ? 58 : 70) / Math.max(2, t.length * 0.62));
+    const y = e.tekst.miejsce === "gora" ? (e.pasGorny ? 24 : 26) : e.tekst.miejsce === "srodek" || !e.motyw || e.motyw.typ === "monogram" ? (e.motyw && e.motyw.typ !== "monogram" ? 92 : 66) : e.ksztalt === "kolo" ? 96 : 96;
+    if (e.tekst.miejsce === "pasDol" || e.tekst.tlo) s += `<rect x="6" y="${y - fs * 0.95}" width="88" height="${fs * 1.3}" fill="${e.tekst.tlo ?? e.obwodka}"${kontur ? ` clip-path="url(#${klip})"` : ""}/>`;
     s += `<text x="50" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="${fs.toFixed(1)}" fill="${e.tekst.kolor}" letter-spacing="0.5">${t}</text>`;
   }
+  if (e.rok) s += `<text x="50" y="${e.ksztalt === "kolo" ? 104 : 106}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" fill="${e.rok.kolor}">${esc(e.rok.t)}</text>`;
   if (e.gwiazdy?.n) {
     const n = e.gwiazdy.n, w = Math.min(14, 70 / n), y0 = e.ksztalt === "bez" ? 6 : 1;
     for (let i = 0; i < n; i++) {
@@ -148,5 +158,6 @@ export function emblematSvg(e: EmblematZ, id = "e"): string {
     s += `<path d="${kontur}" fill="none" stroke="${e.obwodka}" stroke-width="5"/>`;
     if (e.obwodka2) s += `<path d="${kontur}" fill="none" stroke="${e.obwodka2}" stroke-width="1.6"/>`;
   }
+  if (e.korona) s += `<g transform="translate(36 0) scale(0.28 0.16)">${motywSvg("korona", e.korona, e.korona)}</g>`;
   return s + `</svg>`;
 }

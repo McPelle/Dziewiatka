@@ -43,6 +43,7 @@ export async function start() {
   }
   const postacie: Postac[] = [];
   const etykiety: string[] = [];
+  if (par.has("cywile")) { OSOBY.length = 0; OSOBY.push({ opis: "piłkarz 180", rola: "zawodnik", rb: "zawodnik", wzrost: 180, waga: 75, kol: "#c8102e" }, { opis: "cywil-rola zaw.", rola: "zawodnik", rb: "zawodnik", wzrost: 180, waga: 75, cywil: true, kol: "#3d5a8a" }, { opis: "cywil kibic", rola: "kibic", rb: "kibic", wzrost: 180, waga: 75, cywil: true, kol: "#3d5a8a" }, { opis: "cywil trener", rola: "trener", rb: "trener", wzrost: 180, waga: 75, cywil: true, kol: "#1d2536" }); }
   OSOBY.forEach((o, i) => {
     const id = `budowa3d-${i}`, dna = dnaOsoby(o.rola, id);
     const budowa = budowaOsoby({ wzrost: o.wzrost, waga: o.waga, dna, id }, o.rb, { poziom: o.poziom, pozycja: o.rola === "bramkarz" ? "BR" : undefined });
@@ -72,6 +73,7 @@ export async function start() {
       if (widok === "glowka" && k === 2) { p.poza = "glowka"; p.pozaT = 1; }
       if (widok === "glowka" && k === ileKl - 1 && p.rig?.jednorazowa) { const a = p.rig.akcje[p.rig.jednorazowa]; if (a) a.time = 0.66; p.rig.ost = performance.now() / 1000; klatkaRig(p.rig); } // szczyt lotu w klipie
     }
+    if (par.has("bezMorf")) for (const p of postacie) p.g.traverse((o) => { const m = o as THREE.Mesh; if (m.morphTargetInfluences) m.morphTargetInfluences.fill(0); }); // diagnostyka: twarz bez morfów
     renderer.render(scena, cam);
     await new Promise((r) => setTimeout(r, widok === "glowka" ? 11 : 30));
   }
@@ -86,8 +88,11 @@ export async function start() {
   const div = document.createElement("div"); div.style.cssText = `display:grid;grid-template-columns:repeat(${OSOBY.length},1fr);width:${W}px;text-align:center;font-size:11px`;
   div.innerHTML = etykiety.map((e, i) => `<div>${e}<br>czubek głowy ${pomiary[i]} cm</div>`).join("");
   document.body.appendChild(div);
-  const r0 = postacie[0].rig; const wagi = r0 ? Object.fromEntries(Object.entries(r0.akcje).filter(([, a]) => a.getEffectiveWeight() > 0.01).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)])) : {};
-  (window as unknown as { wynik: unknown }).wynik = { msSylwetkaNaPostac: msSyl, ms, pomiary, wagi, gen: r0?.gen, faza: r0?.faza, jedn: r0?.jednorazowa, poza: postacie[0].poza, vAkt: r0?.vAkt, tr: r0?.akcje.trucht?.weight, trE: r0?.akcje.trucht?.enabled, trR: r0?.akcje.trucht?.isRunning(), cykl: postacie.map((p) => +(((p.rig?.Lkroku ?? 0) * p.g.scale.y)).toFixed(2)), klipy: r0 ? Object.keys(r0.akcje).length : 0 };
+  const r0 = postacie[0].rig;
+  const wagi = postacie.map((p) => p.rig ? Object.fromEntries(Object.entries(p.rig.akcje).filter(([, a]) => a.isRunning() && a.getEffectiveWeight() > 0.01).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)])) : {});
+  // pochylenie kości w świecie (kąt osi Y kości od pionu, w stopniach) — kontrola postawy
+  const pochyl = postacie.map((p) => Object.fromEntries(["pelvis", "spine_03", "neck_01", "thigh_l", "calf_l"].map((n) => { const b = p.rig?.korzen.getObjectByName(n); if (!b) return [n, null]; const q = new THREE.Quaternion(); b.getWorldQuaternion(q); const y = new THREE.Vector3(0, 1, 0).applyQuaternion(q); return [n, Math.round(Math.acos(Math.min(1, Math.abs(y.y))) * 180 / Math.PI)]; })));
+  (window as unknown as { wynik: unknown }).wynik = { msSylwetkaNaPostac: msSyl, ms, pomiary, wagi, pochyl, gen: r0?.gen, faza: r0?.faza, jedn: r0?.jednorazowa, poza: postacie[0].poza, vAkt: r0?.vAkt, tr: r0?.akcje.trucht?.weight, trE: r0?.akcje.trucht?.enabled, trR: r0?.akcje.trucht?.isRunning(), cykl: postacie.map((p) => +(((p.rig?.Lkroku ?? 0) * p.g.scale.y)).toFixed(2)), klipy: r0 ? Object.keys(r0.akcje).length : 0 };
   (window as unknown as { gotowe: boolean }).gotowe = true;
 }
 start();

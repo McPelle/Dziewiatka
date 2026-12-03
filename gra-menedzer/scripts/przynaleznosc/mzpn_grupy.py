@@ -63,15 +63,17 @@ MULTI = ["English Football", "Hot Boys", "For Fun", "Trzy Buki", "Trzy Korony", 
 # miejscowość, gdy nazwa klubu jej wprost nie daje (siedziba wg regiowyniki/OSM)
 MIASTO = {
     "LKS Mszalnica-Kamionka Wielka": "Kamionka Wielka", "Dłubnia Trzyciąż/Jangrot": "Trzyciąż", "Spartak Wielkanoc-Gołcza": "Gołcza",
-    "Tuchovia II Tuchów/Biała Lubaszowa": "Tuchów", "Znicz Sułkowice Bolęcina": "Sułkowice-Bolęcina", "AM Cracovia": "Kraków",
+    "Tuchovia II Tuchów/Biała Lubaszowa": "Tuchów", "Znicz Sułkowice Bolęcina": "Sułkowice", "AM Cracovia": "Kraków",
     "Skałka Rogoźnik-Stare Bystre": "Rogoźnik", "Zaskawianka Zaskawie (Wadowice)": "Wadowice", "LKS Olszyny (k. Ołpin)": "Olszyny",
     "Dragoons Kraków": "Kraków", "Hot Boys Wolbrom": "Wolbrom", "English Football Zakliczyn": "Zakliczyn",
 }
 
 # ta sama nazwa wsi co w innym podokręgu / u klubu już w grze — w nazwie miejscowości dopisany powiat (współrzędne się nie mylą)
 ROZROZNIJ = {"Lawina Spytkowice", "Bór Dębno", "Nadwiślanka Brzeźnica", "Iskra Łęki", "Orzeł Stróże"}
+RANGA = {"city": 0, "town": 0, "village": 0, "municipality": 0, "administrative": 0,
+         "suburb": 1, "quarter": 1, "city_district": 1, "neighbourhood": 1, "hamlet": 1, "residential": 1, "locality": 1, "isolated_dwelling": 2}
 # wynik geokodera musi zawierać ten fragment (kilka wsi o tej nazwie w jednym podokręgu)
-FILTR = {"LKS Olszyny (k. Ołpin)": "gmina Rzepiennik Strzyżewski"}
+FILTR = {"LKS Olszyny (k. Ołpin)": "gmina Rzepiennik Strzyżewski", "Znicz Sułkowice Bolęcina": "gmina Andrychów"}
 
 
 def miasto(n):
@@ -167,8 +169,9 @@ def main():
         for cid, n in dr:
             m = baza = miasto(n)
             # położenie miejscowości w powiatach podokręgu
-            wyb = None
-            for zap in (f"{m}, województwo małopolskie, Polska", f"{m}, Polska"):
+            # kandydaci: miejscowości (nie szczyty/cieki) w powiatach podokręgu; pierwszeństwo: miasto/wieś > część wsi, potem kolejność
+            kand = []
+            for zi, zap in enumerate((f"{m}, województwo małopolskie, Polska", f"{m}, Polska")):
                 if zap not in geocache and sieci:
                     q = urllib.parse.urlencode({"q": zap, "format": "json", "limit": 10, "countrycodes": "pl"})
                     try:
@@ -178,15 +181,17 @@ def main():
                         pass
                     time.sleep(1.1)
                     json.dump(geocache, open(geocache_f, "w"), ensure_ascii=False)
-                for res in geocache.get(zap, []):
+                for ri, res in enumerate(geocache.get(zap, [])):
                     if n in FILTR and FILTR[n] not in res.get("display_name", ""):
+                        continue
+                    ranga = RANGA.get(res.get("addresstype"))
+                    if ranga is None:
                         continue
                     lat, lon = float(res["lat"]), float(res["lon"])
                     pw = powiat(lat, lon)
                     if pw and pw[:4] in POW[ppn]:
-                        wyb = (round(lat, 4), round(lon, 4)); break
-                if wyb:
-                    break
+                        kand.append((ranga, zi, ri, (round(lat, 4), round(lon, 4))))
+            wyb = min(kand)[3] if kand else None
             if wyb and n in FILTR:
                 m = f"{baza} ({FILTR[n].replace('gmina ', 'gm. ')})"
             elif wyb and n in ROZROZNIJ:

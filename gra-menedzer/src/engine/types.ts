@@ -496,6 +496,7 @@ export interface StanGry {
   kadraOkna?: string[]; // przerwy FIFA już rozegrane („sezon-miesiąc")
   kadraMecze?: import("./reprezentacje").MeczKadry[]; // ostatnie mecze reprezentacji
   reprezentacjePZPN?: import("./generatorReprezentacji/typy").StanReprezentacji; // generator reprezentacji (kadry PZPN, rozgrywki, powołania, ranking FIFA)
+  swiatReprezentacji?: import("./generatorSwiataReprezentacji/typy").StanSwiata; // świat reprezentacji (rozgrywki wszystkich federacji, ranking FIFA SUM, powołania obcokrajowców)
   tlumacz?: boolean; // tłumacz klubowy (szatnia, konferencje, rozmowy)
   ochrona?: import("./bezpieczenstwo").UstawieniaOchrony; // firma ochroniarska i obsada meczów u siebie
   licencjaAwans?: { sezon: number; przyznana: boolean; zastepczyId?: string }; // R101: decyzja licencyjna na wyższy szczebel (klub gracza)

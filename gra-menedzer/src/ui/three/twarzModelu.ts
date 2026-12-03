@@ -37,6 +37,39 @@ export const EMOCJE: Record<string, EmocjaTwarzy> = {
 
 const oczyszczone = new WeakSet<THREE.BufferGeometry>();
 
+/** Zdecymowany model ma dziury w powierzchni twarzy wokół oczu, przez które widać wnętrze oczodołu (powierzchnie powiek
+ *  i gałki 1–3 cm za twarzą, z normalnymi w dół/do tyłu) — poszarpane ciemne plamy pod okiem, oczy „wybałuszone” w ciemnej obwódce.
+ *  Wierzchołki wnętrza oczodołu przesuwamy tuż za powierzchnię twarzy z normalną do przodu: dziury zalepia równo oświetlona skóra
+ *  (oko malowane w shaderze). Raz na geometrię (wspólna dla klonów). */
+const zalepione = new WeakSet<THREE.BufferGeometry>();
+function zalepOczodoly(geo: THREE.BufferGeometry) {
+  if (zalepione.has(geo)) return; zalepione.add(geo);
+  const pos = geo.getAttribute("position") as THREE.BufferAttribute | undefined, nor = geo.getAttribute("normal") as THREE.BufferAttribute | undefined;
+  if (!pos || !nor) return;
+  const n = new THREE.Vector3();
+  const tw = (i: number) => [(pos.getX(i) - DOPAS_T.x) * DOPAS_S, (pos.getY(i) - DOPAS_T.y) * DOPAS_S, (pos.getZ(i) - DOPAS_T.z) * DOPAS_S];
+  const wOku = (x: number, y: number) => Math.abs(x) > 0.011 && Math.abs(x) < 0.042 && y > -0.02 && y < 0.008;
+  // powierzchnia twarzy przy oku (z ≥ 1,1 cm przed środkiem dopasowania) i wnętrze oczodołu (głębiej)
+  const twarz: number[][] = [], wnetrze: number[] = [];
+  for (let i = 0; i < pos.count; i++) { const [x, y, z] = tw(i); if (!wOku(x, y) || z < -0.02) continue; if (z >= 0.011) twarz.push([x, y, z, i]); else wnetrze.push(i); }
+  // wnętrze: 2 mm za najbliższą powierzchnią twarzy (zalepia dziury, nie wystaje przed policzek), normalna do przodu
+  for (const i of wnetrze) {
+    const [x, y] = tw(i); let zMin = 1, d2 = 1;
+    for (const [fx, fy, fz] of twarz) { if (Math.sign(fx) !== Math.sign(x)) continue; const d = (fx - x) ** 2 + (fy - y) ** 2; if (d < 0.007 ** 2) zMin = Math.min(zMin, fz); else if (zMin > 0.5 && d < d2) { d2 = d; zMin = Math.min(zMin, fz) ; } }
+    if (zMin > 0.5) continue;
+    pos.setZ(i, (zMin - 0.002) / DOPAS_S + DOPAS_T.z);
+    n.set(Math.sign(x) * Math.max(0, Math.abs(x) - 0.025) * 18, 0.05, 1).normalize(); nor.setXYZ(i, n.x, n.y, n.z);
+  }
+  // dolna powieka: normalne skierowane w dół (pas cienia pod okiem) — ku przodowi
+  for (const [x, y, , i] of twarz) {
+    if (y > 0.002 || y < -0.017) continue;
+    n.fromBufferAttribute(nor, i); if (n.y > -0.4 && n.z > 0.3) continue;
+    const c = new THREE.Vector3(Math.sign(x) * Math.max(0, Math.abs(x) - 0.025) * 18, -0.25, 1).normalize();
+    n.lerp(c, 0.65).normalize(); nor.setXYZ(i, n.x, n.y, n.z);
+  }
+  pos.needsUpdate = true; nor.needsUpdate = true;
+}
+
 const GLSL_TWARZ = /* glsl */ `
 uniform vec3 uWlosyT; uniform float uSiwT;
 uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
@@ -103,18 +136,39 @@ vec3 twarzKolor(vec3 alb){
   float gr = (0.0028 + 0.002 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
   float br = smoothstep(gr * 1.15, gr * 0.25, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * step(-0.02, p.z);
   alb = mix(alb, mix(uWlosyT * uWlosyT * 0.75, vec3(0.3), uSiwT * 0.45), br * 0.62 * mix(0.75, 1.0, szumT(p * 600.0))); // brwi w kolorze włosów (jak portret), z przerwami między włoskami
-  // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, cień powieki)
+  // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, powieki, cień oczodołu)
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
-  float dE = length(qo / vec2(0.0122, 0.0052));
-  float bial = smoothstep(1.0, 0.82, dE) * step(0.0, p.z + 0.01);
-  float tecz = smoothstep(0.0058, 0.0048, length(qo));
-  float zr = smoothstep(0.0024, 0.0017, length(qo));
-  vec3 oko = mix(vec3(0.46, 0.44, 0.42), uOkoT * uOkoT * 0.75, tecz); // białko lekko przygaszone (małe oko z daleka nie „świeci”)
+  // zamknięty oczodół ma trójkąty z ciemnym fragmentem tekstury MakeHuman (rzęsy, wnętrze oka) — poszarpane plamy pod okiem i pas
+  // przez nasadę nosa; w obrębie oczodołu tekstura wygładzana do koloru skóry (tylko ciemne plamy — reszta skóry bez zmian)
+  if (uSkoraP.r > 0.0) {
+    float oczodol = smoothstep(1.0, 0.7, length(vec2(qo.x / 0.0205, (qo.y + 0.0016) / 0.0098)));
+    float nasada = smoothstep(0.019, 0.012, ax) * smoothstep(0.006, 0.002, abs(p.y + 0.0045)) * step(0.0, p.z + 0.01);
+    vec3 gladka = mix(max(alb, uSkoraP * 0.88), uSkoraP * 0.93, 0.8);
+    alb = mix(alb, gladka, max(oczodol, nasada * 0.8));
+    // głębia: fałd górnej powieki pod łukiem brwiowym, cień w kąciku przyśrodkowym — oko osadzone w oczodole, nie „na wierzchu”
+    float faldG = exp(-pow(qo.x / 0.0125, 2.0) - pow((qo.y - 0.0066) / 0.0016, 2.0));
+    float powieka = smoothstep(0.0058, 0.0035, qo.y) * smoothstep(0.0015, 0.0035, qo.y) * smoothstep(0.016, 0.009, abs(qo.x));
+    float kacik = exp(-pow((qo.x + 0.0135) / 0.0035, 2.0) - pow(qo.y / 0.0035, 2.0));
+    float podOk = exp(-pow(qo.x / 0.012, 2.0) - pow((qo.y + 0.0078) / 0.0022, 2.0));
+    alb *= 1.0 - faldG * 0.22 - powieka * 0.1 - kacik * 0.18 - podOk * 0.07;
+  }
+  // szpara powiekowa w kształcie migdała (wys./szer. ≈ 0,33 jak u człowieka): górny łuk wyżej i spłaszczony ku skroni, dolny płytszy
+  float hG = 0.0042 - 0.0006 * clamp(qo.x / 0.0122, 0.0, 1.0), hD = 0.0034;
+  float dE = length(vec2(qo.x / 0.0122, qo.y / (qo.y > 0.0 ? hG : hD)));
+  float bial = smoothstep(1.0, 0.8, dE) * step(0.0, p.z + 0.01);
+  // tęczówka (r ≈ 5,4 mm portretu) większa niż szpara — przykryta górną powieką i dotyka dolnej: spokojne spojrzenie bez białka nad/pod
+  vec2 qt = qo - vec2(0.0, 0.0006);
+  float tecz = smoothstep(0.0054, 0.0046, length(qt));
+  float zr = smoothstep(0.0021, 0.0015, length(qt));
+  vec3 oko = mix(vec3(0.42, 0.40, 0.38), uOkoT * uOkoT * 0.75, tecz); // białko przygaszone (małe oko z daleka nie „świeci”)
   oko = mix(oko, vec3(0.02), zr);
-  oko *= 1.0 - smoothstep(-0.001, 0.0052, qo.y) * 0.45; // cień górnej powieki
-  // linia rzęs: tylko wąski pas wokół górnej krawędzi oka (wcześniej przyciemniała całą górę twarzy)
-  float rzesy = (1.0 - smoothstep(0.0, 0.25, abs(dE - 1.0))) * smoothstep(-0.002, 0.001, qo.y) * step(0.0, p.z + 0.01);
-  alb *= 1.0 - rzesy * 0.45;
+  oko *= 1.0 - smoothstep(-0.0015, hG, qo.y) * 0.5; // cień górnej powieki i rzęs na gałce
+  oko *= 1.0 - smoothstep(0.75, 1.0, abs(qo.x) / 0.0122) * 0.25; // kąciki w cieniu (kulista gałka)
+  // linia rzęs: wąski pas wzdłuż górnej krawędzi szpary; dolna powieka — delikatniejsza linia
+  float brzeg = 1.0 - smoothstep(0.0, 0.22, abs(dE - 1.0));
+  float rzesy = brzeg * smoothstep(-0.0015, 0.001, qo.y) * step(0.0, p.z + 0.01);
+  float dolna = brzeg * smoothstep(0.001, -0.0015, qo.y) * step(0.0, p.z + 0.01);
+  alb *= 1.0 - rzesy * 0.55 - dolna * 0.15;
   alb = mix(alb, oko, bial);
   // zarost
   float zs = uZarT.x;
@@ -175,7 +229,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS;");
     sh.fragmentShader = GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n");
   };
-  mat.customProgramCacheKey = () => "twarzModelu5";
+  mat.customProgramCacheKey = () => "twarzModelu6";
   mat.userData.twarz = uni;
   return mat;
 }
@@ -220,6 +274,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const objetosc = !lysy && [2, 4, 5, 6, 7].includes(p.fryzura % 10) && p.lysina < 0.3;
   const skoraPlaska = kolorSkory3D(p).multiplyScalar(0.93); // skóra pod włosami bez tekstury — jasność jak czoło z teksturą
   if (skoraM) {
+    zalepOczodoly(skoraM.geometry);
     const mm = skoraM.material as THREE.MeshStandardMaterial;
     if (!mm.userData.twarz) { if ("color" in mm) mm.color.copy(skoraKol); /* dłonie/przedramiona tej postaci */ const nm = przygotujMaterial(mm, p, objetosc ? 1.25 : 1, krajC, skoraPlaska) as THREE.MeshStandardMaterial; nm.color.copy(skoraKol); nowe.push(nm); skoraM.material = nm; matSkory = nm; }
     else { mm.color.copy(skoraKol); matSkory = mm; }
@@ -242,7 +297,11 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     if (glowa) {
       const ok = zbudujOkulary(p.okulary); (ok.userData.mat as THREE.MeshStandardMaterial).color.setRGB(p.kolorOkularow[0], p.kolorOkularow[1], p.kolorOkularow[2]);
       ok.scale.setScalar(1 / DOPAS_S); ok.position.set(0, -0.0052, 0.03).divideScalar(DOPAS_S).add(DOPAS_T);
-      root.add(ok); root.updateMatrixWorld(true); glowa.attach(ok);
+      // położenie w układzie kości głowy z macierzy wiązania skóry (poza spoczynkowa siatki), a nie z bieżącej pozy: skale kości
+      // (długość tułowia i wielkość głowy z budowy ciała — sylwetka3d.ts) przesuwają głowę, a okulary mają zostać na oczach
+      const sm = skoraM as THREE.SkinnedMesh | undefined, ik = sm?.isSkinnedMesh ? sm.skeleton.bones.indexOf(glowa as THREE.Bone) : -1;
+      if (sm && ik >= 0) { ok.updateMatrix(); glowa.add(ok); sm.skeleton.boneInverses[ik].clone().multiply(sm.bindMatrix).multiply(ok.matrix).decompose(ok.position, ok.quaternion, ok.scale); }
+      else { root.add(ok); root.updateMatrixWorld(true); glowa.attach(ok); }
       ok.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !nowe.includes(m)) nowe.push(m); });
     }
   }

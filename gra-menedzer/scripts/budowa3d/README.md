@@ -30,3 +30,12 @@ node scripts/budowa3d/szereg.mjs glowka jeden:0       # szczyt wyskoku do głów
 
 Zrzuty: `scratchpad/budowa3d/szereg_<widok>.png` (albo `$BUDOWA3D_TMP`). Czerwone kreski = deklarowany wzrost,
 pod postaciami: budowa, skala, szerokość, bezwładność, wyskok i zmierzony czubek głowy.
+
+Widoki: `przod`, `bok`, `tyl`, `blisko`, `jeden:<i>`, `twarz:<i>` (zbliżenie oczu), `bieg` (3,2 m/s), `sprint` (6,5 m/s), `glowka`.
+Diagnostyka (zmienne środowiska): `CYWILE=1` — piłkarz obok modelu cywila (rola zawodnika, kibic, trener) do porównania
+postawy; `BEZMORF=1` — twarze bez morfów. Wynik JSON zawiera m.in. `pochyl` (kąt kości od pionu, stopnie), `cykl`
+(długość cyklu kroku w m), wagi klipów.
+
+Oczy i okulary (`twarzModelu.ts`): zdecymowany model ma dziury w powierzchni twarzy wokół oczu — wnętrze oczodołu
+jest przesuwane tuż za twarz (`zalepOczodoly`), oko malowane w shaderze ma szparę w kształcie migdała z powiekami;
+okulary są osadzane w układzie kości głowy z macierzy wiązania (skale kości z budowy ciała ich nie przesuwają).

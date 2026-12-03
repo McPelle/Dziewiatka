@@ -132,6 +132,9 @@ export function wydarzenieZawodnika(s: StanGry, z: Zawodnik, dzien: number, d: s
 }
 
 /** Raz dziennie (z dalejDzien): każdy zawodnik sprawdzany raz w tygodniu. Wiadomości tylko o Twoich zawodnikach. Zwraca liczbę wydarzeń. */
+// hasz id zawodnika (stały) — liczony raz, nie przy każdym z ~3000 zawodników każdego dnia
+const _haszId = new Map<string, number>();
+const haszId = (id: string) => { let h = _haszId.get(id); if (h === undefined) { if (_haszId.size > 100000) _haszId.clear(); h = haszDna(id); _haszId.set(id, h); } return h; };
 export function wydarzeniaZycia(s: StanGry): number {
   const dzien = s.licznikDni ?? 0;
   let d: string;
@@ -142,7 +145,7 @@ export function wydarzeniaZycia(s: StanGry): number {
   let n = 0;
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z?.bio || z.realny) continue;
-    if ((haszDna(z.id) + dzien) % 7 !== 0) continue;
+    if ((haszId(z.id) + dzien) % 7 !== 0) continue;
     const w = wydarzenieZawodnika(s, z, dzien, d);
     if (!w) continue;
     const wpis: WpisZycia = w.arg ? [d, w.kod, w.arg] : [d, w.kod];

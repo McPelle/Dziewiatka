@@ -3,7 +3,7 @@
 // formatów (oznaczony „orientacyjnie”). Uczestnicy turniejów — z rozstrzygnięć eliminacji w grze; tam, gdzie eliminacje
 // toczą się poza modelem (np. PNA 2028), awans wg siły z czynnikiem losowym (oznaczone w zasadach).
 import { EURO2028_KOSZYKI, EURO2028_TERMINY, ME_U21_2027_GRUPY } from "../generatorReprezentacji/dane";
-import { dniOdDo, dniOkna, okna, plus } from "./kalendarz";
+import { dniOdDo, dniOkna, okna, plus, zIso } from "./kalendarz";
 import { kodKraju, krajeKonf, PO_KODZIE, type Konf } from "./kraje";
 import { mecz, pkt, type Ctx } from "./kontekst";
 import { dalejKO, dwumecz, grupaPolskiPZPN, LITERY, lustroGrupy, nowaEdycja, poGrupachTurnieju, terminarzGrupy, utworzTurniej, zwyciezcaDwumeczu, type DefTurnieju } from "./formaty";
@@ -11,7 +11,7 @@ import { MECZE_REALNE_2026, PUCHAR_AZJI_2027 } from "./dane/realne";
 import { grupa12, grupa6, grupa8 } from "./rozplan";
 import { koszyki, losujGrupy, rankingMiejsca, tabela, zwyciezca, type Rng } from "./silnik";
 import { zrodlo } from "./zrodla";
-import type { Edycja, KatS } from "./typy";
+import type { Edycja, KatS, MeczS } from "./typy";
 
 export interface Wpis { id: string; data: string; utworz: (c: Ctx) => Edycja | null; dalej: (c: Ctx, e: Edycja) => void }
 
@@ -71,6 +71,7 @@ function dalejLN2027(c: Ctx, e: Edycja) {
   }
   if (e.etap === "marzec") {
     const pol = zwycFazy(e, "ćwierćfinał");
+    zamienQF(c, e);
     e.inne!.qfPrzegrani = ["QF1", "QF2", "QF3", "QF4"].map((k) => { const m = e.mecze.find((x) => x.dw === k)!; const w = zwyciezcaDwumeczu(e, k); return w === m.a ? m.b : m.a; });
     e.inne!.ab = ["AB1", "AB2", "AB3", "AB4"].map((k) => zwyciezcaDwumeczu(e, k)!); e.inne!.bc = ["BC1", "BC2", "BC3", "BC4"].map((k) => zwyciezcaDwumeczu(e, k)!);
     e.inne!.abPrz = ["AB1", "AB2", "AB3", "AB4"].map((k) => { const m = e.mecze.find((x) => x.dw === k)!; const w = zwyciezcaDwumeczu(e, k); return w === m.a ? m.b : m.a; });
@@ -155,6 +156,55 @@ function dalejLN(c: Ctx, e: Edycja) {
   e.inne!.koncowy = [...A, ...B, ...C];
 }
 
+const QF_LN27 = ["ESP", "FRA", "NOR", "ENG", "NED", "POR", "BEL", "GER"];
+const QF_PARY: [string, string][] = [["ESP", "FRA"], ["NOR", "ENG"], ["NED", "POR"], ["BEL", "GER"]];
+/** Drużyny zajęte w marcu 2027 (ćwierćfinały i baraże Ligi Narodów 2026/27). */
+const zajeciWMarcu = (c: Ctx) => [...QF_LN27, ...(c.sw.edycje[LN27]?.mecze ?? []).filter((m) => /^(AB|BC)/.test(m.dw ?? "")).flatMap((m) => [m.a, m.b])];
+/** Losowanie el. EURO 2028 wg ograniczeń UEFA: grupy A–F po 4 (koszyki 1–4), G–L po 5 (koszyki 1–5); para ćwierćfinału LN:
+ *  „zwycięzca” do grupy 4-zespołowej, „pokonany” do 5-zespołowej (w grze: tymczasowo wg kolejności pary, po ćwierćfinałach —
+ *  zamiana); w grupie 5-zespołowej najwyżej jedna drużyna zajęta w marcu; gospodarze i Irlandia Płn. osobno; pary zakazane;
+ *  najwyżej dwie drużyny „zimowe” w grupie. */
+function losujEuro2028(r: Rng, kos: string[][], zajeci: string[]): string[][] {
+  const zimowe = ["EST", "FRO", "FIN", "ISL", "LVA", "LTU", "NOR"]; const gosp = ["ENG", "IRL", "SCO", "WAL", "NIR"];
+  const zw = QF_PARY.map((p) => p[0]), pok = QF_PARY.map((p) => p[1]);
+  for (let proba = 0; proba < 500; proba++) {
+    const g: string[][] = Array.from({ length: 12 }, () => []); const wz = g.map(() => new Set<number>()); let ok = true;
+    kos.forEach((k, ki) => {
+      if (!ok) return;
+      // najpierw drużyny z ograniczeniami (para LN, zajęci), potem reszta
+      const lista = r.tasuj(k).sort((a, b) => Number(QF_LN27.includes(b) || zajeci.includes(b)) - Number(QF_LN27.includes(a) || zajeci.includes(a)));
+      for (const d of lista) {
+        const mozna = g.map((_, i) => i).filter((i) => {
+          const cap = i < 6 ? 4 : 5; if (g[i].length >= cap || wz[i].has(ki)) return false;
+          if (ki === 4 && i < 6) return false;
+          if (zw.includes(d) && i >= 6) return false; if (pok.includes(d) && i < 6) return false;
+          if (i >= 6 && zajeci.includes(d) && g[i].some((x) => zajeci.includes(x))) return false;
+          if (UEFA_ZAKAZ.some((p) => p.includes(d) && g[i].some((x) => p.includes(x) && x !== d))) return false;
+          if (gosp.includes(d) && g[i].some((x) => gosp.includes(x))) return false;
+          if (zimowe.includes(d) && g[i].filter((x) => zimowe.includes(x)).length >= 2) return false;
+          return true;
+        });
+        if (!mozna.length) { ok = false; return; }
+        const min = Math.min(...mozna.map((j) => g[j].length)); const i = r.wybierz(mozna.filter((j) => g[j].length === min)); g[i].push(d); wz[i].add(ki);
+      }
+    });
+    if (ok) return g;
+  }
+  return losujGrupy(r, kos, 12, { rozdziel: UEFA_ZAKAZ, maks: 5 });
+}
+/** Po ćwierćfinałach LN 2026/27: zwycięzca pary trafia do grupy 4-zespołowej, pokonany do 5-zespołowej (zamiana miejsc w
+ *  terminarzu el. EURO 2028 — żaden z ich meczów nie został jeszcze rozegrany). Grupy z lustrem Polski bez zmian. */
+function zamienQF(c: Ctx, ln: Edycja) {
+  const el = c.sw.edycje.eleuro2028; if (!el) return;
+  QF_PARY.forEach((_, i) => {
+    const m = ln.mecze.find((x) => x.dw === `QF${i + 1}`)!; const w = zwyciezcaDwumeczu(ln, `QF${i + 1}`); if (!w) return; const p = w === m.a ? m.b : m.a;
+    const gw = el.grupy.find((g) => g.d.includes(w)), gp = el.grupy.find((g) => g.d.includes(p)); if (!gw || !gp) return;
+    if (gw.d.length === 4 || gp.d.length === 5 && gw.d.length === 5) return;
+    if (el.mecze.some((x) => (x.pl && [x.a, x.b].some((k) => k === w || k === p)) || ((x.a === w || x.b === w || x.a === p || x.b === p) && x.ga != null))) return;
+    const zam = (k: string) => (k === w ? p : k === p ? w : k);
+    gw.d = gw.d.map(zam); gp.d = gp.d.map(zam); for (const x of el.mecze) { x.a = zam(x.a); x.b = zam(x.b); }
+  });
+}
 // ════════ UEFA: eliminacje EURO 2028 (12 grup, prawdziwe koszyki i terminy) + baraże (marzec 2028) ════════
 function utworzElEuro2028(c: Ctx): Edycja {
   const r = c.los("eleuro2028");
@@ -167,18 +217,24 @@ function utworzElEuro2028(c: Ctx): Edycja {
   e.losowanie = { data: "2026-12-06", miejsce: "Belfast", koszyki: EURO2028_KOSZYKI.map((k) => k.map(K)) };
   const pl = grupaPolskiPZPN(c, "eleuro2028");
   let grupy: string[][];
-  if (pl?.wszystkie && pl.wszystkie.length === 12) grupy = pl.wszystkie;
-  else {
-    const kos = EURO2028_KOSZYKI.map((k) => k.map(K));
-    const zimowe = ["EST", "FRO", "FIN", "ISL", "LVA", "LTU", "NOR"];
-    grupy = losujGrupy(r, kos, 12, { rozdziel: [...UEFA_ZAKAZ, ["ENG", "IRL", "SCO", "WAL", "NIR"], ...zimowe.flatMap((a, i) => zimowe.slice(i + 1).map((b) => [a, b]))].map((p) => p) , maks: 5 });
-  }
+  if (pl?.wszystkie && pl.wszystkie.length === 12) { grupy = pl.wszystkie; e.losowanie.miejsce = "Belfast (grupy z generatora reprezentacji Polski)"; }
+  else grupy = losujEuro2028(r, EURO2028_KOSZYKI.map((k) => k.map(K)), zajeciWMarcu(c));
   // grupy 4-zespołowe (A–F) na początek
   grupy.sort((a, b) => a.length - b.length);
   e.grupy = grupy.map((g, i) => ({ n: LITERY[i], d: g }));
   for (const g of e.grupy) {
     if (pl && g.d.includes("POL")) { lustroGrupy(e, g, pl.mecze); continue; }
-    terminarzGrupy(e, g, g.d.length === 5 ? EURO2028_TERMINY : EURO2028_TERMINY.slice(2), r, { dwumecz: true });
+    terminarzGrupy(e, g, g.d.length === 5 ? EURO2028_TERMINY : EURO2028_TERMINY.slice(4), r, { dwumecz: true }); // grupy 4-zespołowe: kolejki 5–10 (od września)
+    // regulamin losowania: ćwierćfinalista LN (zajęty w marcu 2027) w grupie 5-zespołowej pauzuje w obu marcowych kolejkach
+    const zajeci = zajeciWMarcu(c);
+    const qf = g.d.find((k) => zajeci.includes(k));
+    if (qf && g.d.length === 5) {
+      const mg = e.mecze.filter((m) => m.f.startsWith(`Grupa ${g.n} —`)); const kol = (m: MeczS) => Number(/— (\d+)\./.exec(m.f)![1]);
+      const rundy = [...new Set(mg.map(kol))].sort((a, b) => a - b); const daty = rundy.map((k) => mg.find((m) => kol(m) === k)!.d);
+      const wolne = rundy.filter((k) => !mg.some((m) => kol(m) === k && (m.a === qf || m.b === qf)));
+      const kolejnosc = [...wolne, ...rundy.filter((k) => !wolne.includes(k))];
+      for (const m of mg) { const i = kolejnosc.indexOf(kol(m)); m.d = daty[i]; m.f = `Grupa ${g.n} — ${i + 1}. kolejka`; }
+    }
   }
   return e;
 }
@@ -249,7 +305,7 @@ function elimUefaLigi(c: Ctx, id: string, rok: number, nazwa: string, cel: strin
       "Szczegóły awansu i baraży UEFA ogłosi na przełomie 2026/27 — w grze (założenie): 3 najlepsze drużyny każdej grupy Ligi 1 awansują bezpośrednio; baraże (półfinał i finał, mecz) — 4.–8. miejsca Ligi 1, zwycięzcy grup i dwie najlepsze drugie drużyny Ligi 2.",
       "Waga w rankingu FIFA: I = 25."],
     zrodla: zrodla("ms2030Uefa", "ln2028") });
-  const daty = dniOdDo(start, plus(start, 75));
+  const daty = dniOdDo(start, plus(start, 90));
   const kos = koszyki(L1, 12); const g1: string[][] = [[], [], []];
   for (const k of kos) { const t = r.tasuj(k); for (let i = 0; i < 12; i++) g1[i % 3].push(t[i]); }
   g1.forEach((g, i) => { const gr = { n: `L1-${LITERY[i]}`, d: g }; e.grupy.push(gr); grupa12(g).forEach((rd, k) => rd.forEach(([a, b]) => mecz(e, { d: daty[k] ?? daty[daty.length - 1], a, b, f: `Liga 1, grupa ${LITERY[i]} — ${k + 1}. kolejka` }))); });
@@ -264,9 +320,11 @@ function dalejUefaLigi(c: Ctx, e: Edycja) {
   const marz = okna(e.rok).find((o) => o.od.startsWith(`${e.rok}-03`)) ?? okna(e.rok)[0]; const [d1, d2] = dniOkna(marz);
   if (e.etap === "grupy") {
     const L1 = e.grupy.filter((g) => g.n.startsWith("L1")), L2 = e.grupy.filter((g) => g.n.startsWith("L2"));
-    const bezp = L1.flatMap((g) => tabela(g, e.mecze).slice(0, 3).map((x) => x.d)).filter((d) => !gospAuto.includes(d));
-    const wolne = miejsc - gospAuto.length - bezp.length; const sciezek = Math.max(1, wolne);
+    // trzy najlepsze drużyny (bez gospodarzy z awansem z urzędu — ich miejsce przechodzi na kolejną drużynę grupy)
+    const bezp = L1.flatMap((g) => tabela(g, e.mecze).map((x) => x.d).filter((d) => !gospAuto.includes(d)).slice(0, 3));
+    const wolne = miejsc - gospAuto.length - bezp.length;
     const kand = [...L1.flatMap((g) => tabela(g, e.mecze).slice(3, 9).map((x) => x.d)), ...L2.flatMap((g) => tabela(g, e.mecze).slice(0, 2).map((x) => x.d))].filter((d) => !gospAuto.includes(d) && !bezp.includes(d));
+    const sciezek = Math.max(1, Math.min(wolne, Math.floor(kand.length / 4)));
     const uczest = kand.sort((a, b) => pkt(c, b) - pkt(c, a)).slice(0, sciezek * 4);
     e.awans = [...gospAuto, ...bezp]; e.inne = { ...e.inne, baraze: uczest };
     const sc = uczest.slice(0, sciezek), reszta = r.tasuj(uczest.slice(sciezek));
@@ -401,7 +459,7 @@ function dalejOfc(c: Ctx, e: Edycja) {
   const wrz = dniOkna(okna(e.rok - 1).find((o) => o.mecze === 4)!, "inne");
   if (e.etap === "grupy") { const [a1, b1] = rankingMiejsca(e.grupy, e.mecze, 1).map((x) => x.d); const [a2, b2] = rankingMiejsca(e.grupy, e.mecze, 2).map((x) => x.d); mecz(e, { d: wrz[0], a: a1, b: b2, f: "półfinał", ko: 1, n: 1 }); mecz(e, { d: wrz[0], a: b1, b: a2, f: "półfinał", ko: 1, n: 1 }); e.etap = "sf"; return; }
   if (e.etap === "sf") { const [a, b] = e.mecze.filter((m) => m.f === "półfinał").map((m) => zwyciezca(m)!); mecz(e, { d: wrz[1], a, b, f: "finał", ko: 1, n: 1 }); e.etap = "f"; return; }
-  const f = e.mecze.find((m) => m.f === "finał")!; const w = zwyciezca(f)!; e.awans = [w]; e.inne!.baraz = [w === f.a ? f.b : f.a]; koniec(e);
+  const f = e.mecze.find((m) => m.f === "finał")!; const w = zwyciezca(f)!; e.awans = [w]; e.inne = { ...e.inne, baraz: [w === f.a ? f.b : f.a] }; koniec(e);
 }
 // CONMEBOL: bez trzech współgospodarzy — pozostałe 7 drużyn, mecz i rewanż; 3 pierwsze → MŚ, 4. → baraż (założenie).
 function utworzConmebol(c: Ctx, rok: number, gosp: string[]): Edycja {
@@ -431,10 +489,18 @@ function dalejIC(e: Edycja) {
   e.awans = e.mecze.filter((m) => m.f === "finał").map((m) => zwyciezca(m)!); koniec(e);
 }
 
+/** Start turnieju po czerwcowym oknie FIFA (eliminacje MŚ grają w oknie — turniej konfederacji zaczyna się po nim). */
+const poCzerwcowymOknie = (rok: number) => { const o = okna(rok).find((x) => x.od >= `${rok}-05-20` && x.od < `${rok}-07-01`); return o ? plus(o.do, 4) : `${rok}-06-16`; };
+
 // ════════ Katalog ════════
 const turniejWpis = (d: DefTurnieju, data: string, ucz: (c: Ctx, r: Rng) => string[], po?: (c: Ctx, e: Edycja) => void): Wpis => ({
   id: d.id, data,
-  utworz: (c) => utworzTurniej(c, d, ucz(c, c.los(`ucz|${d.id}`))),
+  utworz: (c) => {
+    const r = c.los(`ucz|${d.id}`); let u = [...new Set(ucz(c, r))]; const n = d.grup * 4;
+    // uzupełnienie (np. brak rankingu kobiet / kadr młodzieżowych w małej konfederacji) — kolejne drużyny wg siły z innych konfederacji
+    if (!d.grupyStale) for (const k of ["UEFA", "CONMEBOL", "AFC", "CAF", "CONCACAF", "OFC"] as Konf[]) { if (u.length >= n) break; u = [...u, ...wgSily(c, k, n - u.length, r, u, 0, d.kat)]; }
+    return utworzTurniej(c, d, u.slice(0, d.grupyStale ? undefined : n));
+  },
   dalej: (c, e) => { if (e.etap === "grupy") { poGrupachTurnieju(c, e); return; } if (dalejKO(c, e)) po?.(c, e); },
 });
 
@@ -444,7 +510,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
   // —— 2026/27: kontynuacja rzeczywistości ——
   add({ id: LN27, data: "2026-07-01", utworz: () => utworzLN2027(), dalej: dalejLN2027 });
   add({ id: "eleuro2028", data: "2026-12-06", utworz: utworzElEuro2028, dalej: (c, e) => { dalejElEuro(c, e, ["ENG", "IRL", "SCO", "WAL"], 24, c.sw.edycje[LN27], dniOkna(okna(2028)[0])); oznaczKO(e); } });
-  add({ id: "cnl2027", data: "2026-07-01", utworz: (c) => utworzCnl2027(c), dalej: (c, e) => { dalejKO(c, e); } });
+  add({ id: "cnl2027", data: "2026-07-01", utworz: (c) => utworzCnl2027(c), dalej: (c, e) => { if (e.etap.startsWith("ko")) dalejKO(c, e); else koniec(e); } });
   add(turniejWpis(T({ id: "pa2027", def: "turniej", nazwa: "Puchar Azji 2027 (Arabia Saudyjska)", skrot: "Puchar Azji", konf: "AFC", rok: 2027, start: "2027-12-23", grup: 6, trzecie: 4, ko: [["1/8 finału", 14], ["ćwierćfinał", 19], ["półfinał", 23], ["finał", 29]], gosp: ["KSA"],
     grupyStale: PUCHAR_AZJI_2027, zasady: ["24 drużyny, 6 grup po 4; dwie pierwsze + 4 najlepsze trzecie → 1/8 finału.", "Turniej przełożony z 7.01–5.02.2027 na 23.12.2027–21.01.2028 (decyzja AFC).", "Grupy z losowania (rzeczywiste).", "Waga FIFA: I = 35 (do ćwierćfinału), 40 (od ćwierćfinału)."], zrodla: zrodla("pa2027") }), "2026-07-01", () => Object.values(PUCHAR_AZJI_2027).flat()));
   add(turniejWpis(T({ id: "pna2027", nazwa: "Puchar Narodów Afryki 2027 (Kenia, Tanzania, Uganda)", skrot: "PNA", konf: "CAF", rok: 2027, start: "2027-06-19", grup: 6, trzecie: 4, ko: [["1/8 finału", 13], ["ćwierćfinał", 18], ["półfinał", 22], ["finał", 28]], mecz3: 27, gosp: ["KEN", "TAN", "UGA"],
@@ -496,7 +562,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
     "2030-04-01", (c) => [...GOSP_2030, ...["uefa", "conmebol", "concacaf", "caf", "afc", "ofc"].flatMap((k) => c.sw.edycje[`elms2030-${k}`]?.awans ?? []), ...(c.sw.edycje.ic2030?.awans ?? [])].filter((x, i, t) => t.indexOf(x) === i).concat(krajeKonf("UEFA", (k) => pkt(c, k))).filter((x, i, t) => t.indexOf(x) === i).slice(0, 48)));
   add(turniejWpis(T({ id: "gc2029x", nazwa: "", skrot: "", rok: 2099, start: "2099-01-01", grup: 1, ko: [] }), "2099-01-01", () => []));
   add({ id: "gc2029", data: "2029-04-05", utworz: (c) => utworzGoldCup(c, 2029, "2029-06-16"), dalej: dalejGoldCup });
-  add({ id: "finalissima2029", data: "2028-12-01", utworz: (c) => utworzFinalissima(c, 2029), dalej: (c, e) => { e.mistrz = zwyciezca(e.mecze[0]); e.finalista = e.mistrz === e.mecze[0].a ? e.mecze[0].b : e.mecze[0].a; koniec(e); } });
+  add({ id: "finalissima2029", data: "2029-04-02", utworz: (c) => utworzFinalissima(c, 2029), dalej: (c, e) => { e.mistrz = zwyciezca(e.mecze[0]); e.finalista = e.mistrz === e.mecze[0].a ? e.mecze[0].b : e.mecze[0].a; koniec(e); } });
   // —— cykl od 2029 (formaty jak wyżej; oznaczone „orientacyjnie”) ——
   for (let rok = 2029; rok <= rokDo + 1; rok++) {
     if (rok % 2 === 1) add(turniejWpis(T({ id: `meu21-${rok}`, nazwa: `ME U-21 ${rok}`, skrot: "ME U-21", kat: "U21", rok, start: `${rok}-06-15`, grup: 4, ko: KO16, lustro: `meu21-${rok}`, I: [0, 0], orient: true, zasady: ["16 drużyn, 4 grupy po 4 → ćwierćfinały (format 2027); eliminacje w tle, gospodarz nieustalony."], zrodla: zrodla("meU21") }), `${rok}-01-15`, (c, r) => wgSily(c, "UEFA", 16, r, [], 150, "U21")));
@@ -511,7 +577,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
       add({ id: `eleuro${rok + 1}`, data: `${rok}-07-01`, utworz: (c) => elimUefaLigi(c, `eleuro${rok + 1}`, rok + 1, `Eliminacje EURO ${rok + 1}`, `EURO ${rok + 1}`, rok + 1 === 2032 ? ["ITA", "TUR"] : [], 24, `${rok}-09-01`), dalej: dalejUefaLigi });
       add(turniejWpis(T({ id: `euro${rok + 1}`, nazwa: rok + 1 === 2032 ? "EURO 2032 (Włochy i Turcja)" : `EURO ${rok + 1}`, skrot: `EURO ${rok + 1}`, rok: rok + 1, start: `${rok + 1}-06-11`, grup: 6, trzecie: 4, ko: KO24, gosp: rok + 1 === 2032 ? ["ITA", "TUR"] : [], lustro: `euro${rok + 1}`, orient: true, zasady: ["24 drużyny, 6 grup po 4 → 1/8 finału.", "Termin orientacyjny."], zrodla: zrodla("euro2032") }),
         `${rok + 1}-04-01`, (c, r) => zElim(c, `eleuro${rok + 1}`, "UEFA", 24, r).slice(0, 24)));
-      add(turniejWpis(T({ id: `copa${rok + 1}`, nazwa: `Copa América ${rok + 1}`, skrot: "Copa América", konf: "CONMEBOL", rok: rok + 1, start: `${rok + 1}-06-12`, grup: 3, trzecie: 2, ko: KO12, mecz3: 18, orient: true, zasady: ["Turniej co cztery lata; format i gospodarz orientacyjne (10 drużyn CONMEBOL + 2 zaproszone)."], zrodla: zrodla("copa") }),
+      add(turniejWpis(T({ id: `copa${rok + 1}`, nazwa: `Copa América ${rok + 1}`, skrot: "Copa América", konf: "CONMEBOL", rok: rok + 1, start: poCzerwcowymOknie(rok + 1), grup: 3, trzecie: 2, ko: KO12, mecz3: 18, orient: true, zasady: ["Turniej co cztery lata; format i gospodarz orientacyjne (10 drużyn CONMEBOL + 2 zaproszone)."], zrodla: zrodla("copa") }),
         `${rok + 1}-02-01`, (c, r) => [...krajeKonf("CONMEBOL", (k) => pkt(c, k)), ...wgSily(c, "CONCACAF", 2, r, [], 60)]));
       add(turniejWpis(T({ id: `pa${rok + 1}`, nazwa: `Puchar Azji ${rok + 1}`, skrot: "Puchar Azji", konf: "AFC", rok: rok + 1, start: `${rok + 1}-01-08`, grup: 6, trzecie: 4, ko: [["1/8 finału", 14], ["ćwierćfinał", 19], ["półfinał", 23], ["finał", 29]], orient: true, zasady: ["AFC przenosi turniej na lata parzyste — termin i gospodarz orientacyjne.", "24 drużyny, eliminacje w tle."], zrodla: zrodla("pa2027") }), `${rok}-10-01`, (c, r) => wgSily(c, "AFC", 24, r, [], 80)));
     }
@@ -548,8 +614,20 @@ function utworzCnl2027(c: Ctx): Edycja {
   const qf = e.mecze.filter((m) => m.f === "ćwierćfinał"); const klucze: Record<string, string> = {};
   qf.forEach((m) => { const k = [m.a, m.b].sort().join("-"); klucze[k] ??= `QF${Object.keys(klucze).length + 1}`; m.dw = klucze[k]; });
   for (const k of Object.values(klucze)) { const p = qf.filter((m) => m.dw === k).sort((a, b) => a.d.localeCompare(b.d)); if (p[1]) p[1].ko = 1; }
-  const zw = Object.values(klucze).map((k) => zwyciezcaDwumeczu(e, k)).filter(Boolean) as string[];
+  // zwycięzcy (reguła bramek na wyjeździe obowiązywała w ćwierćfinałach LN CONCACAF 2026/27 — Meksyk awansował z Jamajką 3:3 dzięki niej)
+  const st: Record<string, [number, number, number, number]> = {}; // pkt, bilans, gole, gole na wyjeździe — ranking półfinalistów
+  const zw: string[] = [];
+  for (const k of Object.values(klucze)) {
+    const [m1, m2] = qf.filter((m) => m.dw === k).sort((a, b) => a.d.localeCompare(b.d));
+    const a = m1.a, b = m1.b; const ga = m1.ga! + m2.gb!, gb = m1.gb! + m2.ga!; const wyjA = m2.gb!, wyjB = m1.gb!;
+    const w = ga !== gb ? (ga > gb ? a : b) : wyjA !== wyjB ? (wyjA > wyjB ? a : b) : (zwyciezcaDwumeczu(e, k) ?? a);
+    zw.push(w);
+    const pk = (x: MeczS, kto: string) => { const g1 = x.a === kto ? x.ga! : x.gb!, g2 = x.a === kto ? x.gb! : x.ga!; return g1 > g2 ? 3 : g1 === g2 ? 1 : 0; };
+    st[w] = [pk(m1, w) + pk(m2, w), w === a ? ga - gb : gb - ga, w === a ? ga : gb, w === a ? wyjA : wyjB];
+  }
+  zw.sort((x, y) => st[y][0] - st[x][0] || st[y][1] - st[x][1] || st[y][2] - st[x][2] || st[y][3] - st[x][3]);
   e.par = { ko: [["półfinał", "2027-03-25"], ["mecz o 3. miejsce", "2027-03-28"], ["finał", "2027-03-28"]], neutral: true };
+  e.zasady.push("Półfinały: drużyny uszeregowane wg wyników ćwierćfinałów — 1. z 4., 2. z 3. (regulamin LN CONCACAF); w ćwierćfinałach obowiązywała reguła bramek na wyjeździe.");
   if (zw.length === 4) { mecz(e, { d: "2027-03-25", a: zw[0], b: zw[3], f: "półfinał", ko: 1, n: 1 }); mecz(e, { d: "2027-03-25", a: zw[1], b: zw[2], f: "półfinał", ko: 1, n: 1 }); e.etap = "ko0"; }
   e.awans = zw; return e;
 }
@@ -583,8 +661,10 @@ function dalejGoldCup(c: Ctx, e: Edycja) {
 function utworzFinalissima(c: Ctx, rok: number): Edycja | null {
   const eu = c.sw.edycje[`euro${rok - 1}`]?.mistrz, ca = c.sw.edycje[`copa${rok - 1}`]?.mistrz; if (!eu || !ca) return null;
   const e = nowaEdycja({ id: `finalissima${rok}`, def: "finalissima", nazwa: `Finalissima ${rok}`, skrot: "Finalissima", kat: "A", konf: "UEFA-CONMEBOL", rok, I: [10, 10], orient: true,
-    zasady: ["Mecz mistrza Europy z mistrzem Ameryki Południowej (CONMEBOL–UEFA); edycja 2026 (Argentyna–Hiszpania) odwołana.", "Termin i miejsce orientacyjne (okno marcowe, teren neutralny); w razie remisu — rzuty karne (bez dogrywki).", "Waga w rankingu — w grze jak mecz towarzyski w oknie (I = 10; FIFA nie publikuje osobnej wagi)."],
+    zasady: ["Mecz mistrza Europy z mistrzem Ameryki Południowej (CONMEBOL–UEFA); edycja 2026 (Argentyna–Hiszpania) odwołana.", "Termin i miejsce orientacyjne (wolny dzień okna czerwcowego — jak Finalissima 2022, 1 czerwca; teren neutralny); w razie remisu — rzuty karne (bez dogrywki).", "Waga w rankingu — w grze jak mecz towarzyski w oknie (I = 10; FIFA nie publikuje osobnej wagi)."],
     zrodla: zrodla("finalissima") });
-  const d = dniOkna(okna(rok).find((o) => o.od.startsWith(`${rok}-03`))!)[0];
+  const zaj = (k: string, d: string) => Object.values(c.sw.edycje).some((x) => x.kat === "A" && x.def !== "tow" && x.mecze.some((m) => (m.a === k || m.b === k) && Math.abs(zIso(m.d) - zIso(d)) <= 2));
+  const dni = okna(rok).filter((o) => o.od > `${rok}-04-01` && o.od < `${rok}-07-01`).flatMap((o) => { const t: string[] = []; for (let x = o.od; x <= o.do; x = plus(x, 1)) t.push(x); return t; });
+  const d = dni.find((x) => !zaj(eu, x) && !zaj(ca, x)) ?? dni[0];
   mecz(e, { d, a: eu, b: ca, f: "finał", ko: 1, n: 1 }); e.etap = "f"; return e;
 }

@@ -1,5 +1,5 @@
-Stan: 2026-12-03 17:24
-Klubów w grze: 5231
+Stan: 2026-12-03 18:10
+Klubów w grze: 5497
 Z prawdziwym otoczeniem (OSM): 4548 (własne dane: 4546; rezerwy na obiekcie pierwszej drużyny: 2)
 Z układem obiektu (OSM): 3810 (kształty trybun: 873, wpisy obiektów: 3810)
 Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 5
@@ -13,7 +13,7 @@ kujawsko-pomorskie        203        178     164     25
 lubelskie                 256        231     190     25
 lubuskie                  231        203     165     28
 mazowieckie               465        414     336     51
-małopolskie               398        259     225    139
+małopolskie               664        259     225    405
 opolskie                  269        245     209     24
 podkarpackie              544        451     321     93
 podlaskie                  76         60      48     16
@@ -33,8 +33,8 @@ szczebel                kluby  otoczenie   układ   brak
 5                         275        269     247      6
 6                         682        662     577     20
 7                        1479       1292    1104    187
-8                        1990       1637    1357    353
-9                         648        533     449    115
+8                        2130       1637    1357    493
+9                         774        533     449    241
 10                         31         29      27      2
 
 Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (5):
@@ -43,7 +43,9 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (5):
   adres_bez_boiska: Pogoń Cieszków
   adres_bez_boiska: Relax Ryjewo
   miejscowosc_bez_boiska: Start Lisie Jamy
-Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (0):
+Nieznalezione / błędy (949) — w grze dostają otoczenie proceduralne z DNA stadionu:
+  brak: AM Cracovia
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
   brak_lokalizacji: AP Cassubian Bolszewo
@@ -53,65 +55,97 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: AP Team Gliwice
   brak_lokalizacji: AP Żaki Szczecin
   brak_lokalizacji: AS Nowy Dwór Gdański
+  brak: ATP Binczarowa
   brak_lokalizacji: Agricola Klimontów
   brak_lokalizacji: Agro-Chmiel Ujeździec
   brak_lokalizacji: Ajaks Częstochowa
+  brak: Albertus Kraków
+  brak: Alfa Siedliska
+  brak: Amator Babica
+  brak: Amator Paszyn
   brak_lokalizacji: Amazonka Wiśniew
   brak_lokalizacji: Amigos Warszawa
   brak_lokalizacji: Andaluzja Brzozowice-Kamień
   brak_lokalizacji: Anioły II Garczegorze
   brak_lokalizacji: Arka Babice
   brak_lokalizacji: Arka II Gdynia
+  brak: Arkadia Olszyny
   brak_lokalizacji: Armaty Stoczek Łukowski
   brak_lokalizacji: Armia Żelków
   brak_lokalizacji: Artmax Pikulice
   brak_lokalizacji: As Czempiń
+  brak: Astra Spytkowice
   brak_lokalizacji: Astra Zduny
   brak_lokalizacji: Athletic Wrocław
   brak_lokalizacji: Atlantic Chałupki Dębniańskie
   brak_lokalizacji: Atut II Podborze
   brak_lokalizacji: Ava Grądy
+  brak: BCS Zawoja
+  brak: Babia Góra II Lipnica Wielka
   brak_lokalizacji: Babia Góra Sucha Beskidzka
   brak_lokalizacji: Barciczanka Barcice
   brak_lokalizacji: Barton Barcino
+  brak: Batory Wola Batorska
   brak_lokalizacji: Bazalt Piotrowice
   brak_lokalizacji: Bazalt Sulików
   brak_lokalizacji: Bałtyk Gostyń
   brak_lokalizacji: Bałtyk Sztutowo
+  brak: Biali Biały Dunajec
   brak_lokalizacji: Biała Gwiazda Krasice
   brak_lokalizacji: Bibiczanka Bibice
+  brak: Bieżanowianka II Kraków
+  brak: Bieżanowianka Kraków
+  brak: Bolesław Bukowno
   brak_lokalizacji: Borkovia Borek Wielki
   brak_lokalizacji: Borkowianka Borek
+  brak: Borkowianka Borek Szlachecki
+  brak: Borowik Bachowice
+  brak: Bratniak Kraków
   brak_lokalizacji: Brda Rytel
   brak_lokalizacji: Brzózki Brzozowo
   brak_lokalizacji: Burza Bystrzyca
   brak_lokalizacji: Burza Dębina
+  brak: Burza II Roczyny
+  brak: Burza Roczyny
   brak_lokalizacji: Bystrzyca Borki
   brak_lokalizacji: Bytyń Nakielno
   brak_lokalizacji: Bór Dąbie
+  brak: Bór Dębno
   brak_lokalizacji: Błażowianka II Błażowa
   brak_lokalizacji: Błysk Aleksandrów
+  brak: Błysk Zederman
   brak_lokalizacji: Błyskawica Lipie Góry
+  brak: Błyskawica Marcówka
   brak_lokalizacji: Błyskawica Proszówki
   brak_lokalizacji: Błyskawica Rozbórz
   brak_lokalizacji: Błyskawica Rożniatów
   brak_lokalizacji: Błyskawica Szewce
+  brak: Błyskawica Wyciąże
+  brak: Błękitni 1947 Tarnów
   brak_lokalizacji: Błękitni Ciosny
   brak_lokalizacji: Błękitni Dobiegniew
   brak_lokalizacji: Błękitni Jerzmanowo
   brak_lokalizacji: Błękitni Krzeczów
   brak_lokalizacji: Błękitni Maćkówka
+  brak: Błękitni Przyborów
   brak_lokalizacji: Błękitni Stary Jarosław
   brak_lokalizacji: CKS Zduny
+  brak: Cedron Brody
+  brak: Cedronka Wola Radziszowska
+  brak: Centuria Chechło
   brak_lokalizacji: Ceramik Łubiana
   brak_lokalizacji: Ceramika Harasiuki
   brak_lokalizacji: Ceramika Muchówka
+  brak: Chełm Stryszów
   brak_lokalizacji: Chełmianka Gdańsk
   brak_lokalizacji: Chojniczanka III Chojnice
   brak_lokalizacji: Chrobry Drzonowo
+  brak: Chruślice Nowy Sącz
   brak_lokalizacji: City Wilanów
+  brak: Ciężkowianka Ciężkowice
   brak_lokalizacji: Clepardia Kraków
   brak_lokalizacji: Cobra Wężerów
+  brak: Contra Sułków
   brak_lokalizacji: Cosmos Józefów
   brak_lokalizacji: Cresovia Górowo Iławeckie
   brak_lokalizacji: Cresovia Kalników
@@ -124,18 +158,25 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Czarni II Żagań
   brak_lokalizacji: Czarni Kalinów/Kalinowice
   brak_lokalizacji: Czarni Kobyle
+  brak: Czarni Koziniec
   brak_lokalizacji: Czarni Przemysław
   brak_lokalizacji: Czarni Przybymierz
   brak_lokalizacji: Czarni Rudzienice
+  brak: Czarni Staniątki
   brak_lokalizacji: Czarni Szczecin
   brak_lokalizacji: Czarnovia Czarna
   brak_lokalizacji: Czcibor Bielin
   brak_lokalizacji: Czuwaj II Przemyśl
+  brak: Delta Pieniążkowice
   brak_lokalizacji: Dolina Speranda Niepoględzie
   brak_lokalizacji: Dolomit Bogoria
   brak_lokalizacji: Dragon Glinik Nowy
+  brak: Dragoons Kraków
   brak_lokalizacji: Dromader Chrząstów
   brak_lokalizacji: Drzewiarz Świerczyna
+  brak: Dunajec II Zbylitowska Góra
+  brak: Dunajec Mikołajowice
+  brak: Dunajec Ostrowsko
   brak_lokalizacji: Dunajec Ujście Jezuickie
   brak_lokalizacji: Dunajec Zakliczyn
   brak_lokalizacji: Dunajec Zbylitowska Góra
@@ -143,10 +184,17 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Dziecanovia Dziekanowice
   brak_lokalizacji: Dąb II Dębowa Kłoda
   brak_lokalizacji: Dąb II Przybyszów
+  brak: Dąb Paszkówka
+  brak: Dąb Sidzina
+  brak: Dąb Tomice
+  brak: Dąb Zabierzów Bocheński
   brak_lokalizacji: Dąbrovia II Dąbrowa Tarnowska
   brak_lokalizacji: Dąbrowiak Dąbrówka
+  brak: Dąbski KS Kraków
   brak_lokalizacji: Dęby Rogowo
+  brak: Dłubnia Trzyciąż/Jangrot
   brak_lokalizacji: Elektron Dobczyce
+  brak: English Football Zakliczyn
   brak_lokalizacji: EsKadra II Warszawa
   brak_lokalizacji: EsKadra Warszawa
   brak_lokalizacji: FASE Szczecin
@@ -156,12 +204,14 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Fairant Kraków
   brak_lokalizacji: Fenix Leszno
   brak_lokalizacji: Flota II Świnoujście
+  brak: For Fun Lipnica Wielka
   brak_lokalizacji: Fortuna Wyry
   brak_lokalizacji: Fuks Wielowicz
   brak_lokalizacji: GAS Grodków
   brak_lokalizacji: GKS Fabianki
   brak_lokalizacji: GKS Gietrzwałd/Unieszewo
   brak_lokalizacji: GKS Groble
+  brak: GKS II Wierzchosławice
   brak_lokalizacji: GKS II Zarzecze-Dębowiec
   brak_lokalizacji: GKS III Bełchatów
   brak_lokalizacji: GKS Iwaniska
@@ -183,70 +233,107 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: GTS Rotmanka
   brak_lokalizacji: Gabry Łukowe
   brak_lokalizacji: Garbarnia Kępice
+  brak: Garbarz Zembrzyce
   brak_lokalizacji: Gdovia Gdów
+  brak: Gdovia II Gdów
   brak_lokalizacji: Getbol Podjuchy
   brak_lokalizacji: Gladiatorzy Pieruszyce
+  brak: Gorc Ochotnica
   brak_lokalizacji: Gościbia Sułkowice
   brak_lokalizacji: Grab Janówka
   brak_lokalizacji: Grabniak Hucisko
   brak_lokalizacji: Granica II Kętrzyn
+  brak: Granit Czarna Góra
   brak_lokalizacji: Granit Rogoźnica
   brak_lokalizacji: Grodzisko Raciechowice
   brak_lokalizacji: Grom Cykarzew
   brak_lokalizacji: Grom Czacz
+  brak: Grom Grzechynia
   brak_lokalizacji: Grom II Nowy Staw
   brak_lokalizacji: Grom Kleszczewo
   brak_lokalizacji: Grom Kryniczno - Ligota Piękna
   brak_lokalizacji: Grom Krzemienica
+  brak: Grom Sufczyn
+  brak: Gronie Zagórnik
+  brak: Gronik Gronków
   brak_lokalizacji: Groń Bujaków
+  brak: Grybovia Grybów
   brak_lokalizacji: Gryf Chronów
   brak_lokalizacji: Gryf Gmina Zamość
   brak_lokalizacji: Gryf Goręczyno
   brak_lokalizacji: Gryf Stargard
+  brak: Gród Grodzisko
   brak_lokalizacji: Grębałowianka Kraków
   brak_lokalizacji: Guzikówka Krosno
   brak_lokalizacji: Gwiazda Bydgoszcz
+  brak: Gwiazda II Brzegi
   brak_lokalizacji: Górka Szczereż
   brak_lokalizacji: Górki Myślenice
+  brak: Górnik Brzeszcze
+  brak: Górnik II Wieliczka
   brak_lokalizacji: Górnik Wierzbinek
   brak_lokalizacji: Górzanka Nawojowa Góra
+  brak: Halniak II Maków Podhalański
   brak_lokalizacji: Harnaś Tymbark
   brak_lokalizacji: Harpagan Gliwice
+  brak: Hart Tęgoborze
   brak_lokalizacji: Hattrick Białystok
+  brak: Hejnał II Kęty
   brak_lokalizacji: Hejnał Krzyszkowice
+  brak: Hejnał Kęty
   brak_lokalizacji: Herosi Krzaki-Słomiana
+  brak: Hetman Dłużec
   brak_lokalizacji: Hetman II Gołąb
   brak_lokalizacji: Hetman Żółkiewka
+  brak: Hot Boys Wolbrom
   brak_lokalizacji: Hubal Chlewiska
   brak_lokalizacji: Hubal Linów
   brak_lokalizacji: Huragan Przedbórz
+  brak: Huragan Skawica
   brak_lokalizacji: Husaria Łapczyca
   brak_lokalizacji: Hutnik Tur
   brak_lokalizacji: Igliczna Cisew
   brak_lokalizacji: Instal Michałów
   brak_lokalizacji: Iskierka II Szczecin
   brak_lokalizacji: Iskierka Szczecin
+  brak: Iskra Brzezinka
   brak_lokalizacji: Iskra Dąbrówki Breńskie
+  brak: Iskra Klecza Dolna
+  brak: Iskra Krzęcin
   brak_lokalizacji: Iskra Mokrzesz
   brak_lokalizacji: Iskra Narew
   brak_lokalizacji: Iskra Niedźwiedzice
   brak_lokalizacji: Iskra Pilawa
   brak_lokalizacji: Iskra Połomia
   brak_lokalizacji: Iskra Radwanowice
+  brak: Iskra Tarnów
   brak_lokalizacji: Iskra Witków Śląski
   brak_lokalizacji: Iskra Zamość-Rynarzewo
+  brak: Iskra Łęki
+  brak: Iva Iwkowa
   brak_lokalizacji: Iwonka II Iwonicz
   brak_lokalizacji: JKS Jasionów
   brak_lokalizacji: JKS Zelków
   brak_lokalizacji: JSS Toruń
+  brak: Jadowniczanka II Jadowniki
+  brak: Janosik Sieniawa
   brak_lokalizacji: Jantaria Pobłocie
+  brak: Jarmuta Szczawnica
+  brak: Jasienianka Jasień
   brak_lokalizacji: Jasiołka Jaśliska
   brak_lokalizacji: Jasiołka Świerzowa
+  brak: Jastrząb Łoniowa
+  brak: Jastrzębianka Jastrzębia
+  brak: Jałowiec Stryszawa
+  brak: Jedność Nowy Sącz
+  brak: Jedność Paleśnica
   brak_lokalizacji: Jedność Zakrzewo
   brak_lokalizacji: Jeziorak II Szczecin
   brak_lokalizacji: Jeziorak Szczecin
+  brak: Jordan II Jordanów
   brak_lokalizacji: Jordan Jordanów
   brak_lokalizacji: Jordania Sopot
+  brak: Jubilat Izdebnik
   brak_lokalizacji: Jurand Barciany
   brak_lokalizacji: Jurand Koziegłowy
   brak_lokalizacji: Jutrzenka Cegłów
@@ -259,24 +346,35 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: KS Bystra (k. Wadowic)
   brak_lokalizacji: KS Bytonia
   brak_lokalizacji: KS Bytów
+  brak: KS Chabówka
   brak_lokalizacji: KS Czernin
   brak_lokalizacji: KS Dobroszów
   brak_lokalizacji: KS II Arłamów
+  brak: KS II Chełmek
+  brak: KS II Koszyce Wielkie
   brak_lokalizacji: KS II Wołczkowo-Bezrzecze
   brak_lokalizacji: KS Kamienica Królewska
+  brak: KS Koszyce Wielkie
   brak_lokalizacji: KS Krościna Wielka
   brak_lokalizacji: KS Kurów
   brak_lokalizacji: KS Legion II Pilzno
   brak_lokalizacji: KS Mroczno
   brak_lokalizacji: KS Narewka
   brak_lokalizacji: KS Niwka
+  brak: KS Olkusz
   brak_lokalizacji: KS Pawłokoma
   brak_lokalizacji: KS Pełnatycze
+  brak: KS Radlna
   brak_lokalizacji: KS Radoszyn
   brak_lokalizacji: KS Ropa
+  brak: KS Rożnowa
+  brak: KS Ryglice
+  brak: KS Rzepiennik Strzyżewski
   brak_lokalizacji: KS Szyk
   brak_lokalizacji: KS Sękowo
+  brak: KS Tarnowiec
   brak_lokalizacji: KS Teresin
+  brak: KS US Śmigno
   brak_lokalizacji: KS Uniszowice
   brak_lokalizacji: KS Wojciechy
   brak_lokalizacji: KS Wysoka
@@ -284,6 +382,8 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: KS Węgierka
   brak_lokalizacji: KS Zakopane
   brak_lokalizacji: KS Zaleskie
+  brak: KS Łapsze Niżne
+  brak: KS Łękawica
   brak_lokalizacji: KS Żupawa
   brak_lokalizacji: KS Żychlin
   brak_lokalizacji: Karpaty Krosno
@@ -291,30 +391,43 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Kick Off Szczecin
   brak_lokalizacji: Kluczevia II Stargard
   brak_lokalizacji: Kobra Leźnica Wielka
+  brak: Kolejarz/Prokocim II Kraków
+  brak: Korona Beskidu Tylicz
   brak_lokalizacji: Korona Bojanów
   brak_lokalizacji: Korona Brzeźnica
   brak_lokalizacji: Korona Cedry Małe
+  brak: Korona Harmęże
   brak_lokalizacji: Korona Karolinowo
   brak_lokalizacji: Korona Lgota
+  brak: Korona Niedzieliska
   brak_lokalizacji: Korona Olszany
+  brak: Korona Skawinki
   brak_lokalizacji: Kosynierzy Łuczyce
   brak_lokalizacji: Krajan Podróżna
   brak_lokalizacji: Krajna Sławianowo
+  brak: Krakus Swoszowice
   brak_lokalizacji: Krokus II Przyszowa
   brak_lokalizacji: Krokus Przyszowa
   brak_lokalizacji: Kujawiak Sukowy
   brak_lokalizacji: Kujawy Kozy
   brak_lokalizacji: Kwisa Trzebów
   brak_lokalizacji: Kłos Kamienny Jaz
+  brak: Kłos Łysa Góra
   brak_lokalizacji: LKP Nowa Karczma
   brak_lokalizacji: LKS 35 Gierałtowice
   brak_lokalizacji: LKS Baborówko
+  brak: LKS Bieńkówka
+  brak: LKS Bulowice
   brak_lokalizacji: LKS Dąbrówka
   brak_lokalizacji: LKS Głowienka
   brak_lokalizacji: LKS II Niedźwiedź
   brak_lokalizacji: LKS II Pustków
   brak_lokalizacji: LKS II Różnowo
+  brak: LKS II Szaflary
+  brak: LKS II Szynwałd
   brak_lokalizacji: LKS II Wierzchowiska
+  brak: LKS II Śledziejowice
+  brak: LKS Jawiszowice
   brak_lokalizacji: LKS Jezioro Żywieckie Zarzecze
   brak_lokalizacji: LKS Jodłownik
   brak_lokalizacji: LKS Kalinowa
@@ -326,29 +439,41 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: LKS Miękisz Nowy
   brak_lokalizacji: LKS Modlna
   brak_lokalizacji: LKS Mogilany
+  brak: LKS Mszalnica-Kamionka Wielka
   brak_lokalizacji: LKS Munina
   brak_lokalizacji: LKS Nowa Jastrząbka
   brak_lokalizacji: LKS Odrzechowa
   brak_lokalizacji: LKS Olszynka
+  brak: LKS Olszyny (k. Ołpin)
+  brak: LKS Palczowice
+  brak: LKS Piotrowice
+  brak: LKS Poręba Spytkowska
   brak_lokalizacji: LKS Płowce/Stróże Małe
   brak_lokalizacji: LKS Rudnik (k. Myślenic)
   brak_lokalizacji: LKS Rupniów
   brak_lokalizacji: LKS Rybie
+  brak: LKS Rzuchowa
   brak_lokalizacji: LKS Sadków
+  brak: LKS Szynwałd
   brak_lokalizacji: LKS Trzciana 2000
   brak_lokalizacji: LKS Trzebunia
   brak_lokalizacji: LKS Trześniów
+  brak: LKS Uszew
   brak_lokalizacji: LKS Warzyce
   brak_lokalizacji: LKS Wesoła
   brak_lokalizacji: LKS Wietrzychowice
   brak_lokalizacji: LKS Wojnowice
   brak_lokalizacji: LKS Zagórzany
+  brak: LKS Zgłobice
   brak_lokalizacji: LKS Świniarsko
+  brak: LUKS II Skrzyszów
   brak_lokalizacji: LUKS Rzakta
   brak_lokalizacji: LUKS Wola Radłowska
   brak_lokalizacji: LUKS Zalipie
   brak_lokalizacji: LZS Cygany
+  brak: LZS Czarnochowice
   brak_lokalizacji: LZS Grodziec
+  brak: LZS II Czarnochowice
   brak_lokalizacji: LZS II Lipa
   brak_lokalizacji: LZS Kamienica Nyska
   brak_lokalizacji: LZS Karłowice Wielkie
@@ -360,18 +485,28 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: LZS Wola Rzeczycka
   brak_lokalizacji: LZS Zawada
   brak_lokalizacji: LZS Żabno
+  brak: Lachy Lachowice
   brak_lokalizacji: Laktoza II Łyszkowice
   brak_lokalizacji: Laskovia Laskowa
   brak_lokalizacji: Laskowia Baranów
+  brak: Laskowianka Laski
+  brak: Lawina Spytkowice
   brak_lokalizacji: Lechia II Strawczyn
+  brak: Ledniczanka Lednica Górna
+  brak: Legion Bydlin
   brak_lokalizacji: Legion II Głowaczów
+  brak: Lepietnica Klikuszowa
   brak_lokalizacji: Lesisko Kraków
+  brak: Leskowiec Rzyki
   brak_lokalizacji: Lew II Lębork
+  brak: Leńczanka Leńcze
   brak_lokalizacji: Leśna Białystok
   brak_lokalizacji: Leśni Zawada
   brak_lokalizacji: Leśnik Świętno
+  brak: Liwocz Szerzyny
   brak_lokalizacji: Lotnik-1997 Poznań
   brak_lokalizacji: Lubomir Wiśniowa
+  brak: Luboń Skomielna Biała
   brak_lokalizacji: MK Górnik Katowice
   brak_lokalizacji: MKKS Błędów
   brak_lokalizacji: MKL SEMP Siedlce
@@ -401,9 +536,15 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Młoda Włocławianka Włocławek
   brak_lokalizacji: Nadbużanka II Słopsk
   brak_lokalizacji: Nadbużanka Słopsk
+  brak: Nadwiślan II Kraków
+  brak: Nadwiślan Kraków
+  brak: Nadwiślanka Brzeźnica
+  brak: Nadwiślanka Nowe Brzesko
   brak_lokalizacji: Nafta Chorkówka
   brak_lokalizacji: Naprzód II Zielonki
+  brak: Naprzód Ochmanów
   brak_lokalizacji: Naprzód Zielonki
+  brak: Nawoj Nawojowa
   brak_lokalizacji: Nida Oksa
   brak_lokalizacji: Nieszkowianka Nieszkowice Małe
   brak_lokalizacji: Noteć Inowrocław
@@ -420,34 +561,54 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Olimp Ciechanów
   brak_lokalizacji: Olimpia Boratyn
   brak_lokalizacji: Olimpia Boruszowice
+  brak: Olimpia Bucze
   brak_lokalizacji: Olimpia Czaple Wielkie
   brak_lokalizacji: Olimpia Huta Stara
   brak_lokalizacji: Olimpia II Pysznica
+  brak: Olimpia Kąty
   brak_lokalizacji: Olimpia Osowa
+  brak: Olimpia Wojnicz
   brak_lokalizacji: Olimpia Wtelno
+  brak: Olimpia Zebrzydowice
+  brak: Olimpik Powroźnik
+  brak: Olszynka Ołpiny
+  brak: Opatkowianka Opatkowice
+  brak: Orawa II Jabłonka
   brak_lokalizacji: Orkan Dalewo
   brak_lokalizacji: Orkan Niedźwiedź
   brak_lokalizacji: Orkan Szczyrzyc
   brak_lokalizacji: Orlik Okmiany
+  brak: Orlik Szczurowa
   brak_lokalizacji: Orz Goworowo
   brak_lokalizacji: Orzeł Cikowice
   brak_lokalizacji: Orzeł Gołubie
+  brak: Orzeł II Dębno
   brak_lokalizacji: Orzeł II Unin
   brak_lokalizacji: Orzeł II Urzędów
   brak_lokalizacji: Orzeł Iwanowice
   brak_lokalizacji: Orzeł Konin Żagański
+  brak: Orzeł Kwaśniów Górny
+  brak: Orzeł Lisia Góra
   brak_lokalizacji: Orzeł Miechowice Małe
   brak_lokalizacji: Orzeł Mrzeżyno
+  brak: Orzeł Niedzica
   brak_lokalizacji: Orzeł Otyń
   brak_lokalizacji: Orzeł Ptaszkowa
+  brak: Orzeł Radocza
+  brak: Orzeł Stróże
   brak_lokalizacji: Orzeł Subkowy
   brak_lokalizacji: Orzeł Szlichtyngowa
   brak_lokalizacji: Orzeł Trzcinna
+  brak: Orzeł Wieprz
+  brak: Orzeł Witkowice
+  brak: Orzeł Wojnarowa
   brak_lokalizacji: Orły Jabłonka
   brak_lokalizacji: Orły Osowa
   brak_lokalizacji: Osa Ząbrowo
+  brak: Ospel Wierbka
   brak_lokalizacji: PKS II Radość Warszawa
   brak_lokalizacji: PKS Radość Warszawa
+  brak: Pagen II Gnojnik
   brak_lokalizacji: Pasja Kleosin
   brak_lokalizacji: Pasja Krosno
   brak_lokalizacji: Pasternik Ochojno
@@ -457,6 +618,7 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Perła Deszkowice
   brak_lokalizacji: Perła Rudnik
   brak_lokalizacji: Piast Białystok
+  brak: Piast Czchów
   brak_lokalizacji: Piast Czerwona Woda
   brak_lokalizacji: Piast II Nowa Ruda
   brak_lokalizacji: Piast II Wadowice Górne
@@ -466,22 +628,30 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Piast Nowosielce
   brak_lokalizacji: Piast Opole
   brak_lokalizacji: Piast Ruda
+  brak: Piast Łapanów
   brak_lokalizacji: Piomar Tarnów-Przywory
   brak_lokalizacji: Pionier Szczecin
   brak_lokalizacji: Pionier Ujejsce
   brak_lokalizacji: Pionier Żarnowo
   brak_lokalizacji: Piątkovia Łęg
   brak_lokalizacji: Plon Klęczany
+  brak: Podgórki Krauszów
   brak_lokalizacji: Podgórze Kraków
+  brak: Pogoria Pogórska Wola
+  brak: Pogoń Biadoliny Radłowskie
+  brak: Pogoń II Miechów
   brak_lokalizacji: Pogoń III Grodzisk Mazowiecki
   brak_lokalizacji: Pogoń Markocice
   brak_lokalizacji: Pogoń Ryn
   brak_lokalizacji: Pogoń Wojnowice
+  brak: Pogórze Gierałtowice
   brak_lokalizacji: Pogórze Husów
+  brak: Pogórze Pleśna
   brak_lokalizacji: Pogórze Rokietnica
   brak_lokalizacji: Pojezierze Prostki
   brak_lokalizacji: Polana Gardzko
   brak_lokalizacji: Polanka Nieszkowice Wielkie
+  brak: Polany Berest
   brak_lokalizacji: Polesie Białków
   brak_lokalizacji: Polesie Wiązownica
   brak_lokalizacji: Polonez Warszawa
@@ -503,18 +673,30 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Powiśle Bolesław
   brak_lokalizacji: Prawobrzeże Świnoujście
   brak_lokalizacji: Progres Warszawa
+  brak: Prokocim Kraków
   brak_lokalizacji: Promień Mikluszowice
+  brak: Promień Przeginia
   brak_lokalizacji: Promień Szczepanowo
   brak_lokalizacji: Promyk Golasowice
+  brak: Przeciszovia II Przeciszów
+  brak: Przeciszovia Przeciszów
   brak_lokalizacji: Przemsza Okradzionów
+  brak: Przełęcz Kossowa
+  brak: Przełęcz Łopuszna
+  brak: Prądniczanka II Kraków
+  brak: Prądnik Sułoszowa
   brak_lokalizacji: Pub Gol Jelenia Góra
+  brak: Puls Broszkowice
+  brak: Pychowianka Kraków
   brak_lokalizacji: Płomień Chmielów
   brak_lokalizacji: Płomień Cholerzyn
   brak_lokalizacji: Płomień Dębe Wielkie
   brak_lokalizacji: Płomień II Dębe Wielkie
+  brak: Płomień II Kostrze
   brak_lokalizacji: Płomień Oleszno
   brak_lokalizacji: Płomień Połomia
   brak_lokalizacji: Płomień Sokolniki
+  brak: Płomień Sosnowice
   brak_lokalizacji: Płomień Trześń
   brak_lokalizacji: Płomień Wólka Kłucka
   brak_lokalizacji: Płudy Warszawa
@@ -525,13 +707,17 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Rada Orzechowce
   brak_lokalizacji: Radość Staropole
   brak_lokalizacji: Radwan Skomielna Czarna
+  brak: Radziszowianka II Radziszów
   brak_lokalizacji: Rakovia Raków
   brak_lokalizacji: Raptus Dzikowice
+  brak: Relaks Wysoka
   brak_lokalizacji: Relax Radziwiłłów
   brak_lokalizacji: Rokita Kornatka
   brak_lokalizacji: Roztocze Ruda Różaniecka
   blad: Ruch Popkowice
   brak_lokalizacji: Ruch Steblów
+  brak: Rylovia II Rylowa
+  brak: Rzozovia Rzozów
   brak_lokalizacji: SEMP II Ursynów
   brak_lokalizacji: SEMP III Ursynów
   brak_lokalizacji: SHR Wojcieszyce
@@ -549,14 +735,24 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Sawena II Sawin
   brak_lokalizacji: Sercovia Koluszki
   brak_lokalizacji: Silesia Szymanów
+  brak: Skalni Zaskale
+  brak: Skawa II Wadowice
+  brak: Skawa Jaroszowice
+  brak: Skawianin Skawa
+  brak: Skawinka Skawina
+  brak: Skałka Rogoźnik-Stare Bystre
   brak_lokalizacji: Skra Kończewice
   brak_lokalizacji: Snajper Rogowo
+  brak: Sokolica Krościenko nad Dunajcem
   brak_lokalizacji: Sokół Borzęta
+  brak: Sokół Chorągwica
+  brak: Sokół Frydrychowice
   brak_lokalizacji: Sokół Grodzisko
   brak_lokalizacji: Sokół II Popów
   brak_lokalizacji: Sokół Kaszewice
   brak_lokalizacji: Sokół Maszkienice
   brak_lokalizacji: Sokół Orzech
+  brak: Sokół Przytkowice
   brak_lokalizacji: Sokół Rykoszyn
   brak_lokalizacji: Sokół Skromnica
   brak_lokalizacji: Sokół Suliszewo
@@ -564,7 +760,11 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Sokół Zblewo
   brak_lokalizacji: Sokół Zbrosławice
   brak_lokalizacji: Solar Władysławowo
+  brak: Solavia Grojec
+  brak: Sosnowianka Stanisław Dolny
   brak_lokalizacji: Sowianka Sowno
+  brak: Soła Oświęcim
+  brak: Soła Łęki
   brak_lokalizacji: Sparta Bełchatów
   brak_lokalizacji: Sparta Brody
   brak_lokalizacji: Sparta Górka
@@ -576,15 +776,22 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Sparta Łubianka
   brak_lokalizacji: Sparta Żory
   brak_lokalizacji: Spartak Charsznica
+  brak: Spartak Skawce
+  brak: Spartak Wielkanoc-Gołcza
   brak_lokalizacji: Spartakus Radgoszcz
   brak_lokalizacji: Spartan Marszowice
+  brak: Spisz Krempachy
   brak_lokalizacji: Sporting Leźno
   brak_lokalizacji: Sporting Wrocław
   brak_lokalizacji: Sportowiec Modlniczka
   brak_lokalizacji: Sprint Wierzchowiska
+  brak: Spółdzielca II Grabno
+  brak: Spływ Sromowce Wyżne
   brak_lokalizacji: Stal Gorzyce
   brak_lokalizacji: Stal Grobniki
   brak_lokalizacji: Stal II Sulęcin
+  brak: Start Biadoliny Szlacheckie
+  brak: Start Brzezie
   brak_lokalizacji: Start Gózd
   brak_lokalizacji: Start Kamień
   brak_lokalizacji: Start Kozłowo
@@ -595,12 +802,20 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Stradomka Skrzydlna
   brak_lokalizacji: Strażak Goszcza
   brak_lokalizacji: Strażak II Pielgrzymowice
+  brak: Strażak Kokotów
   brak_lokalizacji: Strażak Lubzina
+  brak: Strażak Mokrzyska
   brak_lokalizacji: Strażak-Pajda II Rączna
   brak_lokalizacji: Strażak-Pajda Rączna
+  brak: Strumień Polanka Wielka
+  brak: Strumyk Zarzecze
+  brak: Strzelec Budzów
   brak_lokalizacji: Supra Kwidzyn
+  brak: Sygnał Włosienica
   brak_lokalizacji: Szansa Siemianice
   brak_lokalizacji: Szarotka Nowosielce
+  brak: Szarotka Rokiciny Podhalańskie
+  brak: Szczyt Murzasichle
   brak_lokalizacji: Szreniawa Nowy Wiśnicz
   brak_lokalizacji: Sztorm Szczecin
   brak_lokalizacji: Szyszła Tarnoszyn
@@ -613,29 +828,44 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Talent II Warszawa
   brak_lokalizacji: Talent Przyłęk
   brak_lokalizacji: Tarant Wójcin
+  brak: Targowianka Targowisko
   brak_lokalizacji: Tarnavia Tarnawa
+  brak: Tarnovia II Tarnów
+  brak: Temida Złota
+  brak: Tempo II Białka
   brak_lokalizacji: Tempo Ramsowo Wipsowo
   brak_lokalizacji: Tempo Stolarzowice
   brak_lokalizacji: Topola Łupice
+  brak: Topór Toporzysko
+  brak: Tramwaj II Kraków
   brak_lokalizacji: Traper Chichy
   brak_lokalizacji: Trzciana 2000 II
+  brak: Trzebol Wielkie Drogi
+  brak: Trzy Buki Wierzchowisko
+  brak: Trzy Korony Żarnowiec
   brak_lokalizacji: Trątnowianka Trątnowice
+  brak: Tuchovia II Tuchów/Biała Lubaszowa
   brak_lokalizacji: Turośnianka Turośń Kościelna
   brak_lokalizacji: Tylko Lechia II Gdańsk
   brak_lokalizacji: Tymon Tymowa
   brak_lokalizacji: Tytan Konieczkowa
   brak_lokalizacji: Tęcza Brusy
   brak_lokalizacji: Tęcza Szropy
+  brak: Tęcza Słomiróg
   brak_lokalizacji: Tęcza Zendek
   brak_lokalizacji: UKS Rozwój Iława
+  brak: UKS Sygneczów
   brak_lokalizacji: ULKS Czerteż
   brak_lokalizacji: ULKS II Gołąbek
   brak_lokalizacji: Ulani Skępsk
   brak_lokalizacji: Unia Ciechanowiec
   brak_lokalizacji: Unia II Dolice
+  brak: Unia II Oświęcim
   brak_lokalizacji: Unia II Skierniewice
+  brak: Unia Jaroszowiec
   brak_lokalizacji: Unia Klawkowo
   brak_lokalizacji: Unia Leszcze
+  brak: Unia Naprawa
   brak_lokalizacji: Unia Oświęcim
   brak_lokalizacji: Unia Raszowa-Daniec
   brak_lokalizacji: Unia Susz
@@ -644,40 +874,58 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Ursus II Warszawa
   brak_lokalizacji: Ursus III Warszawa
   brak_lokalizacji: Ursus IV Warszawa
+  brak: Victoria Bielcza
   brak_lokalizacji: Victoria II Czermin
   brak_lokalizacji: Victoria II Żyrowa
+  brak: Victoria Koszyce Małe
+  brak: Victoria Nidek
+  brak: Victoria Porąbka Uszewska
+  brak: Victoria Witowice Dolne
   brak_lokalizacji: Victoria Woźniki
   brak_lokalizacji: Victoria Zabostów Duży
   brak_lokalizacji: Vielgovia Szczecin
   brak_lokalizacji: Vineta Wolin
+  brak: WKS Siemiechów
   brak_lokalizacji: WSS Obrzynowo
   brak_lokalizacji: Walawianka Walawa
   brak_lokalizacji: Walter Opaka
   brak_lokalizacji: Wanda Kraków
   brak_lokalizacji: Warmia II Grajewo
   brak_lokalizacji: Wataha Kolno
+  brak: Wawel Kraków
   brak_lokalizacji: Wawrzynianka Wawrzeńczyce
   brak_lokalizacji: Wembley Mosty
+  brak: Westovia Tarnów
   brak_lokalizacji: Wiar Sierakośce
+  brak: Wiarusy II Igołomia
   brak_lokalizacji: Wiarusy Igołomia
+  brak: Wiatr Ludźmierz
   brak_lokalizacji: Wicher Cieszewo
   brak_lokalizacji: Wicher Mogilno
   brak_lokalizacji: Wicher Staw
   brak_lokalizacji: Wicher Stróża
   brak_lokalizacji: Widok II Skierniewice
+  brak: Wieliczanka Wieliczka
   brak_lokalizacji: Wielim Szczecinek
+  brak: Wielmożanka II Wielmoża
+  brak: Wielmożanka Wielmoża
   brak_lokalizacji: Wieniec Gowino
+  brak: Wierchy Lasek
   brak_lokalizacji: Wierchy Pasierbiec
   brak_lokalizacji: Wierna II Małogoszcz
   brak_lokalizacji: Wierzbowianka Wierzbno
   brak_lokalizacji: Wierzyca Stara Kiszewa
+  brak: Wikliniarz Woźniki
   brak_lokalizacji: Wilczek Wilkowo
+  brak: Wilga Golkowice
   brak_lokalizacji: Wilga Koźmice Wielkie
   brak_lokalizacji: Wilkowianka II Wilków
   brak_lokalizacji: Wisła Borusowa
+  brak: Wisła II Czarny Dunajec
   brak_lokalizacji: Wisła Jabłonna
   brak_lokalizacji: Wisła Korzeniewo
   brak_lokalizacji: Wisła Nowy Duninów
+  brak: Wisła Łączany
   brak_lokalizacji: Wisłok Strzyżów
   brak_lokalizacji: Witniczanka Witnica
   brak_lokalizacji: Witów Mszana Górna
@@ -686,10 +934,13 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Wojak Kramarzówka
   brak_lokalizacji: Wojownik Wabcz
   brak_lokalizacji: Wola Wola Chojnata
+  brak: Wolania II Wola Rzędzińska
   brak_lokalizacji: Wolania Wola Żelichowska
   brak_lokalizacji: Wratislavia II Wrocław
   brak_lokalizacji: Wrzos Borne Sulinowo
   brak_lokalizacji: Włókniarz Białystok
+  brak: ZOR Frydman
+  brak: Zaborzanka Zaborze
   brak_lokalizacji: Zachód Sobótka
   brak_lokalizacji: Zacisze Trześń
   brak_lokalizacji: Zagłębiak Tucznawa
@@ -698,32 +949,48 @@ Nieznalezione / błędy (683) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Zalew Myczkowce
   brak_lokalizacji: Zamczysko Marcinkowice
   brak_lokalizacji: Zamek Zamek Bierzgłowski
+  brak: Zaskawianka Zaskawie (Wadowice)
   brak_lokalizacji: Zatoka Gdańsk
+  brak: Zatorzanka Zator
+  brak: Zawada Nowy Sącz
+  brak: Zawrat Bukowina Tatrzańska
   brak_lokalizacji: Zew Sosnowiec
   brak_lokalizacji: Zgoda II Zarszyn
+  brak: Zgoda Malec
   brak_lokalizacji: Zieloni II Zielin
+  brak: Zieloni Niegowić
   brak_lokalizacji: Zieloni Zalesie
   brak_lokalizacji: Zieloni Łagów
   brak_lokalizacji: Zielonka Wrząsowice
   brak_lokalizacji: Znicz Jankowice
   brak_lokalizacji: Znicz Radziłów
+  brak: Znicz Sułkowice Bolęcina
   brak_lokalizacji: Zodiak Sucha
   brak_lokalizacji: Zorza Grzmiąca
   brak_lokalizacji: Zorza Zaczarnie
   brak_lokalizacji: Zorza Żarowo
   brak_lokalizacji: Zryw Królówka
   brak_lokalizacji: Zryw Książki
+  brak: Zryw Lanckorona
   brak_lokalizacji: Zryw Ożegów
   brak_lokalizacji: Zryw Sypniewo
+  brak: Zryw Szarów
+  brak: Zryw Wielka Wieś
+  brak: Zwierzyniecki KS Kraków
+  brak: Złote Piaski Kraków
   brak_lokalizacji: Złotsan Kuryłówka
   brak_lokalizacji: ŁDK II Łosice
   brak_lokalizacji: ŁKS II Łochów
   brak_lokalizacji: Łazowianka Łazy (Podkarpackie)
   brak_lokalizacji: Łokietek II Brześć Kujawski
+  brak: Łęgi Nowa Biała
   brak_lokalizacji: Łęgovia II Łęg Tarnowski
   brak_lokalizacji: Łęgovia Łęg Tarnowski
   brak_lokalizacji: Ślęza II Wrocław
+  brak: Świt Osielec
   brak_lokalizacji: Żak Jamielnik
+  brak: Żarek Barwałd Górny
+  brak: Żarek Stronie
   brak_lokalizacji: Żelki Żelkowo
   brak_lokalizacji: Żubr Drohiczyn
   brak_lokalizacji: Żubr Gawłówek

@@ -142,6 +142,34 @@ void (async () => {
   const del = terminyLM(2026).flatMap(([d, e]) => delegacjePolakow(2026, d, e));
   if (!del.length) bledy.push("brak delegacji polskich sędziów UEFA w sezonie");
   if (!cicho) { console.log(`\n📰 Delegacje Polaków w sezonie 2026/27: ${del.length}, np.:`); for (const t of del.slice(0, 3)) console.log(`  ${t}`); }
+  // smaczki (smaczki.ts) i krytyka sędziego (kary.ts)
+  {
+    const { smaczkiPoMeczu, limitWieku } = await import("../../src/engine/generatorSedziow/smaczki");
+    const { ostroscKrytyki } = await import("../../src/engine/generatorSedziow/kary");
+    const { rozliczSezonSedziow } = await import("../../src/engine/generatorSedziow/cykl");
+    if (ostroscKrytyki("Sędzia", "Skandaliczna decyzja, wypaczyła mecz!") !== 2) bledy.push("krytyka: ostra wypowiedź o sędzi nie rozpoznana");
+    if (ostroscKrytyki(undefined, "Zagraliśmy słabo w drugiej połowie.") !== 0) bledy.push("krytyka: neutralna wypowiedź uznana za krytykę");
+    if (limitWieku({ klasa: "3liga", rola: "asystent" }) !== 45) bledy.push("limit wieku III ligi ≠ 45 (§ 41 Konwencji)");
+    const sc = sciezki.find((x) => x) ?? SCIEZKI[0];
+    const s = nowaGra("Tester", sc); const dol = s.ligi[s.ligi.length - 1]; rozpocznijKariere(s, dol.kluby[1] ?? dol.kluby[0]);
+    const k = kadraSedziow(s); const gen = aktywni(k).filter((o) => o.real == null);
+    const o = gen.find((x) => x.klasa !== "B");
+    if (o) {
+      o.hist = [{ s: s.sezon - 1, k: o.klasa, sr: 8.4, m: 12, d: "awans" }]; o.odSezonu = s.sezon; o.oc = undefined;
+      const przed = s.wiadomosci.length;
+      smaczkiPoMeczu(s, { dom: s.mojKlub, gosc: s.mojKlub, gd: 1, gg: 0, sedzia: { glowny: pelne(o), asystenci: [] } } as never, 0, { ocena: 8.6, uwagi: ["test"], etykieta: "bardzo dobra", real: false, obserwator: "Jan Testowy" }, o);
+      const nowe = s.wiadomosci.slice(0, s.wiadomosci.length - przed).map((x) => x.tekst);
+      if (!nowe.some((t) => t.includes("Debiut"))) bledy.push("smaczki: brak debiutu po awansie");
+      if (!nowe.some((t) => t.includes("Ocena obserwatora"))) bledy.push("smaczki: brak oceny obserwatora");
+    }
+    const realni = new Set(aktywni(k).filter((x) => x.real != null).map(pelne));
+    const przed = s.wiadomosci.length; rozliczSezonSedziow(s);
+    const nowe = s.wiadomosci.slice(0, s.wiadomosci.length - przed).map((x) => x.tekst);
+    if (!nowe.some((t) => t.includes("test kondycyjny wg FIFA"))) bledy.push("smaczki: brak komunikatu egzaminów");
+    for (const t of nowe.filter((x) => x.startsWith("🏃"))) for (const r of realni) if (t.includes(r)) bledy.push(`smaczki: prawdziwa osoba w wynikach egzaminów (${r})`);
+    for (const x of aktywni(k)) if (x.real == null && x.odSezonu <= s.sezon && s.sezon - x.rokUr >= limitWieku(x)) bledy.push(`limit wieku: ${pelne(x)} (${s.sezon - x.rokUr} l.) nadal w kadrze`);
+    if (!cicho) console.log(`\n🎭 Smaczki — przykłady:\n${nowe.slice(0, 3).map((t) => "  " + t.slice(0, 220)).join("\n")}`);
+  }
   // podsumowanie
   console.log(`\nMeczów ligowych sprawdzonych: ${meczow}; UEFA: ${uefaN} (osób generowanych w zespołach: ${gen}); koszt ryczałtów (wszystkie ligi): ${Math.round(koszt).toLocaleString("pl-PL")} zł; stroje bez pełnego kontrastu (1. kolejka): ${kontrastBrak}`);
   for (const [sz, st] of statSzczebli) console.log(`  ${sz.padEnd(12)} meczów ${String(st.m).padStart(6)} · z asystentami klubowymi ${(100 * st.kl / st.m).toFixed(0)}% · z technicznym ${(100 * st.t / st.m).toFixed(0)}% · z VAR ${(100 * st.v / st.m).toFixed(0)}%`);

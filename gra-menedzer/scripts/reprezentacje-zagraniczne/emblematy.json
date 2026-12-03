@@ -1,0 +1,1608 @@
+{
+ "ALB": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#e41e20"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#111111",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FSHF",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "rok": {
+   "t": "1930",
+   "kolor": "#ffffff"
+  },
+  "opis": "czerwona tarcza z białą obwódką, czarno-biała piłka, napis FSHF i rok 1930"
+ },
+ "AND": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#d52b1e",
+  "obwodka2": "#fedf00",
+  "tekst": {
+   "t": "FAF",
+   "kolor": "#0032a0",
+   "miejsce": "srodek"
+  },
+  "opis": "białe koło w niebiesko-żółto-czerwonych łukach (barwy Andory), niebieski napis FAF"
+ },
+ "ARM": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#0033a0",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#0033a0",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FFA",
+   "kolor": "#d90012",
+   "miejsce": "dol"
+  },
+  "opis": "biały krąg z niebieskim napisem federacji, piłka nad czerwonym masywem Araratu, skrót federacji na czerwono"
+ },
+ "AUT": {
+  "ksztalt": "bez",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#ed2939",
+  "tekst": {
+   "t": "ÖFB",
+   "kolor": "#ed2939",
+   "miejsce": "srodek"
+  },
+  "rok": {
+   "t": "1904",
+   "kolor": "#ed2939"
+  },
+  "opis": "znak słowny ÖFB z rokiem 1904 w barwie czerwonej"
+ },
+ "AZE": {
+  "ksztalt": "owal",
+  "tlo": [
+   "#00b5e2",
+   "#ef3340",
+   "#509e2f"
+  ],
+  "podzial": "trzyPoz",
+  "obwodka": "#00b5e2",
+  "motyw": {
+   "typ": "polksiezyc",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "AFFA",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "płomień w barwach flagi (niebieski, czerwony, zielony) z białym półksiężycem i gwiazdą, piłka, napis AFFA"
+ },
+ "BEL": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#111111",
+   "#fdda24",
+   "#ef3340"
+  ],
+  "podzial": "trzyPion",
+  "obwodka": "#c9a227",
+  "korona": "#c9a227",
+  "tekst": {
+   "t": "RBFA",
+   "kolor": "#c9a227",
+   "miejsce": "gora"
+  },
+  "rok": {
+   "t": "1895",
+   "kolor": "#c9a227"
+  },
+  "opis": "tarcza w pionowe pasy czarny-żółty-czerwony, złota obwódka i korona królewska, ROYAL BELGIAN FA 1895",
+  "pasGorny": "#111111"
+ },
+ "BIH": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#fecb00"
+  ],
+  "obwodka": "#002395",
+  "obwodka2": "#ffffff",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#002395",
+   "kolor2": "#fecb00"
+  },
+  "tekst": {
+   "t": "N/FSBiH",
+   "kolor": "#002395",
+   "miejsce": "dol"
+  },
+  "opis": "niebieski pierścień z nazwą federacji, żółta piłka z niebieskim konturem kraju"
+ },
+ "BLR": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#4aa657",
+  "obwodka2": "#c8313e",
+  "motyw": {
+   "typ": "slonce",
+   "kolor": "#c8313e"
+  },
+  "tekst": {
+   "t": "АБФФ",
+   "kolor": "#c8313e",
+   "miejsce": "dol"
+  },
+  "opis": "zielono-biała piłka z czerwonym płomieniem, czerwony napis АБФФ"
+ },
+ "BUL": {
+  "ksztalt": "szesciokat",
+  "tlo": [
+   "#1d3a2c"
+  ],
+  "obwodka": "#d4a74a",
+  "obwodka2": "#d62612",
+  "tekst": {
+   "t": "BFU",
+   "kolor": "#d4a74a",
+   "miejsce": "srodek"
+  },
+  "opis": "ciemnozielony wielobok ze złotym obramowaniem i złotym monogramem BFU, akcent biało-zielono-czerwony"
+ },
+ "CRO": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#ff0000"
+  ],
+  "podzial": "szachownica",
+  "pasGorny": "#171796",
+  "obwodka": "#c8a24a",
+  "tekst": {
+   "t": "HNS",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#8a5a1a",
+   "kolor2": "#d9a54a"
+  },
+  "opis": "czerwono-biała szachownica (šahovnica), niebieski pas z napisem HNS, złota piłka u dołu"
+ },
+ "CYP": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#0c5ca8",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#0c5ca8",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "ΚΟΠ CFA",
+   "kolor": "#0c5ca8",
+   "miejsce": "dol"
+  },
+  "opis": "niebieskie koło z białym zarysem wyspy i falami, napis ΚΟΠ CFA"
+ },
+ "CZE": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#11457e",
+  "obwodka2": "#d7141a",
+  "motyw": {
+   "typ": "lew",
+   "kolor": "#d7141a",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FAČR",
+   "kolor": "#11457e",
+   "miejsce": "gora"
+  },
+  "opis": "biała tarcza z czerwonym lwem czeskim, niebiesko-czerwona obwódka, napis FAČR, piłka"
+ },
+ "DEN": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#c8102e"
+  ],
+  "obwodka": "#ffffff",
+  "obwodka2": "#c8102e",
+  "tekst": {
+   "t": "DBU",
+   "kolor": "#ffffff",
+   "miejsce": "srodek"
+  },
+  "rok": {
+   "t": "1889",
+   "kolor": "#ffffff"
+  },
+  "opis": "czerwone koło z białym pierścieniem DANSK BOLDSPIL-UNION, monogram DBU, rok 1889"
+ },
+ "ENG": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff"
+  ],
+  "pasGorny": "#1b2a6b",
+  "obwodka": "#1b2a6b",
+  "motyw": {
+   "typ": "lwy3",
+   "kolor": "#1b2a6b"
+  },
+  "tekst": {
+   "t": "The FA",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "biała tarcza z trzema niebieskimi lwami i czerwonymi różami Tudorów, granatowy pas z napisem The FA"
+ },
+ "ESP": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#c60b1e"
+  ],
+  "obwodka": "#ffc400",
+  "tekst": {
+   "t": "RFEF",
+   "kolor": "#ffc400",
+   "miejsce": "srodek"
+  },
+  "opis": "okrągły znak z literami RFEF (wersja w barwach Hiszpanii)"
+ },
+ "EST": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#0072ce"
+  ],
+  "obwodka": "#ffffff",
+  "obwodka2": "#0072ce",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#0072ce",
+   "kolor2": "#ffffff"
+  },
+  "opis": "niebieskie koło z białym napisem EESTI JALGPALLI LIIT i białą piłką"
+ },
+ "FIN": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#002f6c"
+  ],
+  "podzial": "krzyzSkand",
+  "obwodka": "#c8a24a",
+  "pasGorny": "#002f6c",
+  "tekst": {
+   "t": "SPL",
+   "kolor": "#ffffff",
+   "miejsce": "gora",
+   "tlo": "#002f6c"
+  },
+  "opis": "biała tarcza z niebieskim krzyżem skandynawskim, złota obwódka, napis SUOMEN PALLOLIITTO"
+ },
+ "FRA": {
+  "ksztalt": "tarczaOstra",
+  "tlo": [
+   "#1b2a5b"
+  ],
+  "obwodka": "#ffffff",
+  "obwodka2": "#1b2a5b",
+  "motyw": {
+   "typ": "kogut",
+   "kolor": "#ffffff",
+   "kolor2": "#1b2a5b"
+  },
+  "tekst": {
+   "t": "FFF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 2,
+   "kolor": "#d4af37"
+  },
+  "opis": "granatowa tarcza z białym kogutem galijskim, napis FFF, dwie złote gwiazdy (mistrzostwa świata 1998, 2018)"
+ },
+ "FRO": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#003897",
+  "obwodka2": "#d72828",
+  "tekst": {
+   "t": "FSF",
+   "kolor": "#d72828",
+   "miejsce": "srodek"
+  },
+  "rok": {
+   "t": "1979",
+   "kolor": "#003897"
+  },
+  "opis": "biało-niebieska tarcza z czerwonym kołem i literą S, rok 1979"
+ },
+ "GEO": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff",
+   "#e8112d"
+  ],
+  "podzial": "krzyz",
+  "obwodka": "#5b6069",
+  "tekst": {
+   "t": "GFF",
+   "kolor": "#ffffff",
+   "miejsce": "srodek",
+   "tlo": "#e8112d"
+  },
+  "opis": "szary pierścień, biały krąg z czerwonym krzyżem (flaga Gruzji), napis GFF na czerwonym pasie"
+ },
+ "GER": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#1f5a44",
+  "tekst": {
+   "t": "DFB",
+   "kolor": "#1f5a44",
+   "miejsce": "srodek"
+  },
+  "opis": "ciemnozielony pierścień i monogram DFB"
+ },
+ "GIB": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#da291c",
+   "#ffffff"
+  ],
+  "podzial": "szewron",
+  "obwodka": "#ffffff",
+  "obwodka2": "#da291c",
+  "tekst": {
+   "t": "GIBRALTAR",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "czerwona tarcza z białym szewronem, napis GIBRALTAR FOOTBALL ASSOCIATION"
+ },
+ "GRE": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#0d5eaf",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#0d5eaf",
+   "kolor2": "#ffffff"
+  },
+  "opis": "niebieski pierścień z nazwą ΕΛΛΗΝΙΚΗ ΠΟΔΟΣΦΑΙΡΙΚΗ ΟΜΟΣΠΟΝΔΙΑ, piłka z mapą Grecji"
+ },
+ "HUN": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#cd2a3e",
+   "#ffffff"
+  ],
+  "podzial": "pasyPoz",
+  "obwodka": "#43a047",
+  "obwodka2": "#ffffff",
+  "motyw": {
+   "typ": "krzyzPodwojny",
+   "kolor": "#ffffff"
+  },
+  "rok": {
+   "t": "1901",
+   "kolor": "#ffffff"
+  },
+  "opis": "zielony pierścień MAGYAR LABDARÚGÓ SZÖVETSÉG, tarcza w czerwono-białe pasy z podwójnym krzyżem, piłka, 1901"
+ },
+ "IRL": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#1f7a3a",
+   "#ff883e"
+  ],
+  "podzial": "dol",
+  "obwodka": "#ffffff",
+  "tekst": {
+   "t": "FAI",
+   "kolor": "#ffffff",
+   "miejsce": "srodek"
+  },
+  "opis": "zielone koło z białym napisem FAI i trójkolorowym (zielony, biały, pomarańczowy) łukiem u dołu"
+ },
+ "ISL": {
+  "ksztalt": "kwadrat",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#ffffff",
+  "tekst": {
+   "t": "KSÍ",
+   "kolor": "#0048e0",
+   "miejsce": "srodek"
+  },
+  "motyw": {
+   "typ": "barwy",
+   "kolor": "#dc1e35"
+  },
+  "opis": "niebieski pochylony znak słowny KSÍ z czerwonym akcentem"
+ },
+ "ISR": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#0038b8",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#0038b8",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "ISRAEL",
+   "kolor": "#0038b8",
+   "miejsce": "gora"
+  },
+  "opis": "biało-niebieska tarcza z piłką z wstęgami, napis ISRAEL Football Association"
+ },
+ "ITA": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#009246",
+   "#ffffff",
+   "#ce2b37"
+  ],
+  "podzial": "trzyPion",
+  "obwodka": "#c8a24a",
+  "tekst": {
+   "t": "FIGC",
+   "kolor": "#1d3a6e",
+   "miejsce": "srodek"
+  },
+  "gwiazdy": {
+   "n": 4,
+   "kolor": "#d4af37"
+  },
+  "opis": "tarcza w barwach trikoloru z napisem FIGC, złota obwódka, cztery gwiazdy (mistrzostwa świata)"
+ },
+ "KAZ": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#00205b"
+  ],
+  "obwodka": "#ffc72c",
+  "motyw": {
+   "typ": "slonce",
+   "kolor": "#ffc72c"
+  },
+  "tekst": {
+   "t": "KFF",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "granatowe koło ze złotym słońcem i stepowym orłem, napisy KFF i KAZAKHSTAN"
+ },
+ "KVX": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#244aa5"
+  ],
+  "obwodka": "#d0a650",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#244aa5",
+   "kolor2": "#d0a650"
+  },
+  "tekst": {
+   "t": "FFK",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "gwiazdy": {
+   "n": 6,
+   "kolor": "#ffffff"
+  },
+  "opis": "niebieska tarcza ze złotym konturem kraju, sześć białych gwiazd, piłka, napis FFK"
+ },
+ "LIE": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#ce1126"
+  ],
+  "podzial": "dol",
+  "pasGorny": "#002b7f",
+  "obwodka": "#c8a24a",
+  "korona": "#c8a24a",
+  "tekst": {
+   "t": "LIECHTENSTEIN",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#ce1126",
+   "kolor2": "#ffffff"
+  },
+  "opis": "tarcza z koroną księstwa, niebieski pas z napisem LIECHTENSTEIN, czerwono-biała piłka"
+ },
+ "LTU": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff"
+  ],
+  "pasGorny": "#111111",
+  "obwodka": "#111111",
+  "tekst": {
+   "t": "LFF",
+   "kolor": "#111111",
+   "miejsce": "srodek"
+  },
+  "motyw": {
+   "typ": "barwy",
+   "kolor": "#fdb913"
+  },
+  "opis": "czarno-biała tarcza LIETUVOS FUTBOLO FEDERACIJA z monogramem LFF i wstęgą żółto-zielono-czerwoną"
+ },
+ "LUX": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#6ec3e8"
+  ],
+  "podzial": "dol",
+  "obwodka": "#ed2939",
+  "motyw": {
+   "typ": "lew",
+   "kolor": "#ed2939"
+  },
+  "tekst": {
+   "t": "FLF",
+   "kolor": "#ffffff",
+   "miejsce": "pasDol",
+   "tlo": "#6ec3e8"
+  },
+  "opis": "biała tarcza w czerwonej obwódce z czerwonym lwem (zarys), piłka, błękitny pas z napisem FLF"
+ },
+ "LVA": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#c8a24a",
+  "obwodka2": "#9e3039",
+  "tekst": {
+   "t": "LFF",
+   "kolor": "#9e3039",
+   "miejsce": "srodek"
+  },
+  "gwiazdy": {
+   "n": 3,
+   "kolor": "#c8a24a"
+  },
+  "opis": "złoty pierścień LATVIJAS FUTBOLA FEDERĀCIJA, zielone gałązki, monogram LFF, piłka i trzy gwiazdy"
+ },
+ "MDA": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff"
+  ],
+  "pasGorny": "#0046ae",
+  "obwodka": "#cc092f",
+  "obwodka2": "#ffd200",
+  "motyw": {
+   "typ": "orzel",
+   "kolor": "#cc092f",
+   "kolor2": "#0046ae"
+  },
+  "tekst": {
+   "t": "MOLDOVA",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "tarcza z pasem w barwach flagi i napisem MOLDOVA, czerwono-niebieski orzeł"
+ },
+ "MKD": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#d20000"
+  ],
+  "obwodka": "#ffe600",
+  "motyw": {
+   "typ": "slonce",
+   "kolor": "#ffe600"
+  },
+  "tekst": {
+   "t": "ФФМ",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "czerwona tarcza z żółto-pomarańczowym słońcem-piłką, napis ФФМ"
+ },
+ "MLT": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#111111",
+  "motyw": {
+   "typ": "krzyzMaltanski",
+   "kolor": "#111111"
+  },
+  "tekst": {
+   "t": "MALTA FA",
+   "kolor": "#111111",
+   "miejsce": "gora"
+  },
+  "rok": {
+   "t": "1900",
+   "kolor": "#111111"
+  },
+  "opis": "koło z krzyżem maltańskim w promieniach, napis MALTA FA, rok 1900"
+ },
+ "MNE": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#d3121f"
+  ],
+  "obwodka": "#dbaf3d",
+  "motyw": {
+   "typ": "orzelDwuglowy",
+   "kolor": "#dbaf3d",
+   "kolor2": "#d3121f"
+  },
+  "tekst": {
+   "t": "FSCG",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "czerwona tarcza w złotej obwódce, złoty dwugłowy orzeł, piłka, napis FS CG"
+ },
+ "NED": {
+  "ksztalt": "romb",
+  "tlo": [
+   "#f36c21"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "lew",
+   "kolor": "#ffffff",
+   "kolor2": "#f36c21"
+  },
+  "tekst": {
+   "t": "KNVB",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "pomarańczowy romb z białym koronowanym lwem i napisem KNVB"
+ },
+ "NIR": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#1d4794",
+  "motyw": {
+   "typ": "krzyzCeltycki",
+   "kolor": "#1d4794"
+  },
+  "tekst": {
+   "t": "IFA",
+   "kolor": "#1d4794",
+   "miejsce": "dol"
+  },
+  "opis": "niebieski krzyż celtycki z pierścieniem, koniczyny, napis IRISH FOOTBALL ASSOCIATION – NORTHERN IRELAND"
+ },
+ "NOR": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#00205b",
+  "obwodka2": "#ba0c2f",
+  "tekst": {
+   "t": "NFF",
+   "kolor": "#ba0c2f",
+   "miejsce": "srodek"
+  },
+  "rok": {
+   "t": "1902",
+   "kolor": "#00205b"
+  },
+  "opis": "biały krąg z czerwonym monogramem NFF, granatowy łuk NORGES FOTBALLFORBUND, rok 1902"
+ },
+ "POL": {
+  "ksztalt": "bez",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#9b1b1f",
+  "motyw": {
+   "typ": "orzel",
+   "kolor": "#9b1b1f",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "PZPN",
+   "kolor": "#9b1b1f",
+   "miejsce": "dol"
+  },
+  "opis": "stylizowany czerwony orzeł z koroną z linii przypominających piłkę, napis PZPN"
+ },
+ "POR": {
+  "ksztalt": "bez",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#c8102e",
+  "motyw": {
+   "typ": "krzyzMaltanski",
+   "kolor": "#c8102e"
+  },
+  "tekst": {
+   "t": "FPF",
+   "kolor": "#c8102e",
+   "miejsce": "gora"
+  },
+  "opis": "czerwony krzyż Zakonu Chrystusa z tarczą (pięć kwin), napis FPF"
+ },
+ "ROU": {
+  "ksztalt": "tarczaOstra",
+  "tlo": [
+   "#002b7f",
+   "#fcd116",
+   "#ce1126"
+  ],
+  "podzial": "trzyPion",
+  "obwodka": "#ffffff",
+  "tekst": {
+   "t": "FRF",
+   "kolor": "#002b7f",
+   "miejsce": "srodek",
+   "tlo": "#ffffff"
+  },
+  "opis": "znak w barwach flagi (niebieski, żółty, czerwony) z napisem FRF na białym polu"
+ },
+ "RUS": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff",
+   "#0039a6",
+   "#d52b1e"
+  ],
+  "podzial": "trzyPoz",
+  "obwodka": "#0039a6",
+  "tekst": {
+   "t": "RFS",
+   "kolor": "#0039a6",
+   "miejsce": "gora",
+   "tlo": "#ffffff"
+  },
+  "opis": "znak Rosyjskiego Związku Piłki Nożnej (RFS) w barwach flagi — reprezentacja zawieszona przez UEFA i FIFA (od 2022)"
+ },
+ "SCO": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#fbd116"
+  ],
+  "pasGorny": "#0b2b5c",
+  "obwodka": "#0b2b5c",
+  "motyw": {
+   "typ": "lew",
+   "kolor": "#d5232f",
+   "kolor2": "#0b2b5c"
+  },
+  "tekst": {
+   "t": "SCOTTISH FA",
+   "kolor": "#fbd116",
+   "miejsce": "gora"
+  },
+  "opis": "żółta tarcza z czerwonym lwem wspiętym i ostami, granatowy pas z napisem SCOTTISH FA"
+ },
+ "SMR": {
+  "ksztalt": "kwadrat",
+  "tlo": [
+   "#5eb6e4"
+  ],
+  "obwodka": "#ffffff",
+  "tekst": {
+   "t": "FSGC",
+   "kolor": "#ffffff",
+   "miejsce": "srodek"
+  },
+  "rok": {
+   "t": "1931",
+   "kolor": "#ffffff"
+  },
+  "opis": "monogram FSGC z piłką, rok 1931, napis SAN MARINO (na błękitnym polu)"
+ },
+ "SRB": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#c6363c"
+  ],
+  "pasGorny": "#ffffff",
+  "obwodka": "#c8a24a",
+  "motyw": {
+   "typ": "ocila",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "СРБИЈА",
+   "kolor": "#0c4076",
+   "miejsce": "gora"
+  },
+  "opis": "czerwona tarcza z białym krzyżem serbskim i czterema krzesiwami (ocila), piłka w środku, napis СРБИЈА"
+ },
+ "SUI": {
+  "ksztalt": "kwadrat",
+  "tlo": [
+   "#d52b1e"
+  ],
+  "obwodka": "#d52b1e",
+  "tekst": {
+   "t": "SFV ASF",
+   "kolor": "#ffffff",
+   "miejsce": "srodek"
+  },
+  "opis": "znak ASF-SFV z sylwetką strzelającego piłkarza (na czerwonym polu)"
+ },
+ "SVK": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#0b4ea2"
+  ],
+  "obwodka": "#ffffff",
+  "obwodka2": "#0b4ea2",
+  "motyw": {
+   "typ": "krzyzPodwojny",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "SFZ",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "niebieskie koło z napisem SLOVENSKÝ FUTBALOVÝ ZVÄZ, orbity i tarcza z podwójnym krzyżem, SFZ"
+ },
+ "SVN": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#7ab929",
+  "motyw": {
+   "typ": "barwy",
+   "kolor": "#7ab929"
+  },
+  "tekst": {
+   "t": "NZS",
+   "kolor": "#2f8e3c",
+   "miejsce": "srodek"
+  },
+  "opis": "zielone kręgi układające się w sylwetkę zawodnika, napis NZS – Nogometna zveza Slovenije",
+  "obwodka2": "#2f8e3c"
+ },
+ "SWE": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#006aa7",
+   "#fecc02"
+  ],
+  "podzial": "krzyz",
+  "obwodka": "#fecc02",
+  "korona": "#fecc02",
+  "tekst": {
+   "t": "SvFF",
+   "kolor": "#fecc02",
+   "miejsce": "gora",
+   "tlo": "#006aa7"
+  },
+  "opis": "niebieska tarcza z żółtym krzyżem, złota obwódka, korona z piłką, napis SvFF"
+ },
+ "TUR": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#e30a17"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "polksiezyc",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "TFF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "rok": {
+   "t": "1923",
+   "kolor": "#ffffff"
+  },
+  "opis": "czerwona tarcza z białym półksiężycem i gwiazdą, piłka, rok 1923, napis TFF"
+ },
+ "UKR": {
+  "ksztalt": "tarczaOstra",
+  "tlo": [
+   "#0057b7"
+  ],
+  "obwodka": "#ffd700",
+  "motyw": {
+   "typ": "trojzab",
+   "kolor": "#ffd700"
+  },
+  "tekst": {
+   "t": "UAF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "złoty tryzub z piłką na niebieskim tle, napis UKRAINIAN ASSOCIATION OF FOOTBALL"
+ },
+ "WAL": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#c8102e"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "smok",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "WALES",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "smok walijski (Y Ddraig Goch) z napisem WALES — w wersji na czerwonym polu"
+ },
+ "AUS": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#00843d"
+  ],
+  "obwodka": "#ffcd00",
+  "motyw": {
+   "typ": "kangur",
+   "kolor": "#ffcd00"
+  },
+  "tekst": {
+   "t": "FA",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "zielono-złoty znak Football Australia z kangurem (rysunek uproszczony)"
+ },
+ "IRN": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#239f40",
+   "#ffffff",
+   "#da0000"
+  ],
+  "obwodka": "#239f40",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#111111",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FFIRI",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "podzial": "trzyPoz",
+  "opis": "znak federacji Iranu w barwach flagi z piłką (rysunek uproszczony)"
+ },
+ "IRQ": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#007a3d"
+  ],
+  "obwodka": "#ce1126",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#111111",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "IFA",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "zielone koło z piłką, napis IFA (Iracki Związek Piłki Nożnej) (rysunek uproszczony)"
+ },
+ "JPN": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#f6c600"
+  ],
+  "obwodka": "#0b2a6f",
+  "motyw": {
+   "typ": "sokol",
+   "kolor": "#111111",
+   "kolor2": "#f6c600"
+  },
+  "tekst": {
+   "t": "JFA",
+   "kolor": "#0b2a6f",
+   "miejsce": "dol"
+  },
+  "pasGorny": "#0b2a6f",
+  "opis": "tarcza z czarnym trójnogim krukiem Yatagarasu trzymającym piłkę, napis JFA (rysunek uproszczony)"
+ },
+ "JOR": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#111111",
+   "#ffffff",
+   "#007a3d"
+  ],
+  "obwodka": "#ce1126",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#ce1126"
+  },
+  "tekst": {
+   "t": "JFA",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "podzial": "trzyPoz",
+  "opis": "znak federacji Jordanii w barwach flagi z siedmioramienną gwiazdą (rysunek uproszczony)"
+ },
+ "QAT": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#8a1538"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#8a1538",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "QFA",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "bordowy znak Katarskiego Związku Piłki Nożnej z piłką (rysunek uproszczony)"
+ },
+ "KSA": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#006c35"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#006c35",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "SAFF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "zielony znak SAFF z piłką (rysunek uproszczony)"
+ },
+ "KOR": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#c60c30"
+  ],
+  "obwodka": "#003478",
+  "motyw": {
+   "typ": "jaguar",
+   "kolor": "#ffffff",
+   "kolor2": "#003478"
+  },
+  "tekst": {
+   "t": "KFA",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "tarcza z białym tygrysem, barwy czerwona i niebieska, napis KFA (rysunek uproszczony)"
+ },
+ "UZB": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#0099b5",
+   "#ffffff",
+   "#1eb53a"
+  ],
+  "obwodka": "#ce1126",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#0099b5",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "UFA",
+   "kolor": "#0099b5",
+   "miejsce": "gora"
+  },
+  "podzial": "trzyPoz",
+  "opis": "znak federacji Uzbekistanu w barwach flagi z piłką (rysunek uproszczony)"
+ },
+ "ALG": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#006633"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "polksiezyc",
+   "kolor": "#d21034"
+  },
+  "tekst": {
+   "t": "FAF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 2,
+   "kolor": "#d4af37"
+  },
+  "opis": "zielone koło z czerwonym półksiężycem i gwiazdą, napis FAF, dwie gwiazdy (Puchar Narodów Afryki 1990, 2019) (rysunek uproszczony)"
+ },
+ "CPV": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#003893"
+  ],
+  "obwodka": "#f7d116",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#003893",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FCF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 10,
+   "kolor": "#f7d116"
+  },
+  "opis": "niebieska tarcza z kręgiem dziesięciu gwiazd (jak na fladze), piłka, FCF (rysunek uproszczony)"
+ },
+ "COD": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#007fff"
+  ],
+  "obwodka": "#f7d618",
+  "motyw": {
+   "typ": "jaguar",
+   "kolor": "#f7d618",
+   "kolor2": "#ce1021"
+  },
+  "tekst": {
+   "t": "FECOFA",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "niebieskie koło z lampartem, napis FECOFA (rysunek uproszczony)"
+ },
+ "EGY": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ce1126"
+  ],
+  "obwodka": "#c09300",
+  "motyw": {
+   "typ": "orzel",
+   "kolor": "#c09300",
+   "kolor2": "#ce1126"
+  },
+  "tekst": {
+   "t": "EFA",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 7,
+   "kolor": "#c09300"
+  },
+  "opis": "czerwona tarcza ze złotym orłem Saladyna, siedem gwiazd (Puchar Narodów Afryki) (rysunek uproszczony)"
+ },
+ "GHA": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#006b3f",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#111111"
+  },
+  "tekst": {
+   "t": "GFA",
+   "kolor": "#006b3f",
+   "miejsce": "dol"
+  },
+  "obwodka2": "#fcd116",
+  "opis": "biały krąg w barwach Ghany z czarną gwiazdą (Black Stars), napis GFA (rysunek uproszczony)"
+ },
+ "CIV": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#f77f00"
+  ],
+  "obwodka": "#009e60",
+  "motyw": {
+   "typ": "slon",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "FIF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 3,
+   "kolor": "#d4af37"
+  },
+  "opis": "pomarańczowe koło ze słoniem, napis FIF, trzy gwiazdy (Puchar Narodów Afryki 1992, 2015, 2023) (rysunek uproszczony)"
+ },
+ "MAR": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#c1272d"
+  ],
+  "obwodka": "#006233",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#006233"
+  },
+  "tekst": {
+   "t": "FRMF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 1,
+   "kolor": "#d4af37"
+  },
+  "korona": "#d4af37",
+  "opis": "czerwone koło z zieloną gwiazdą (pentagram), korona królewska, napis FRMF, gwiazda (Puchar Narodów Afryki 1976) (rysunek uproszczony)"
+ },
+ "SEN": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#00853f"
+  ],
+  "obwodka": "#fdef42",
+  "motyw": {
+   "typ": "lew",
+   "kolor": "#fdef42",
+   "kolor2": "#00853f"
+  },
+  "tekst": {
+   "t": "FSF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 1,
+   "kolor": "#d4af37"
+  },
+  "opis": "zielona tarcza z żółtym lwem, napis FSF, gwiazda (Puchar Narodów Afryki 2021) (rysunek uproszczony)"
+ },
+ "RSA": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#007749"
+  ],
+  "obwodka": "#ffb81c",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#007749",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "SAFA",
+   "kolor": "#ffb81c",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 1,
+   "kolor": "#ffb81c"
+  },
+  "opis": "zielona tarcza SAFA z piłką, gwiazda (Puchar Narodów Afryki 1996) (rysunek uproszczony)"
+ },
+ "TUN": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#e70013"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "sokol",
+   "kolor": "#ffffff",
+   "kolor2": "#e70013"
+  },
+  "tekst": {
+   "t": "FTF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 1,
+   "kolor": "#d4af37"
+  },
+  "opis": "czerwone koło z białym orłem, napis FTF, gwiazda (Puchar Narodów Afryki 2004) (rysunek uproszczony)"
+ },
+ "CAN": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#d80621"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "lisc",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "CANADA",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "opis": "czerwona tarcza z białym liściem klonu, napis CANADA SOCCER (rysunek uproszczony)"
+ },
+ "CUW": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#002b7f"
+  ],
+  "obwodka": "#f9e814",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "FFK",
+   "kolor": "#f9e814",
+   "miejsce": "dol"
+  },
+  "opis": "niebieska tarcza z białą gwiazdą i żółtym pasem (barwy Curaçao), napis FFK (rysunek uproszczony)"
+ },
+ "HAI": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#00209f",
+   "#d21034"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#00209f",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FHF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "podzial": "poziomy",
+  "opis": "znak federacji Haiti w barwach flagi (niebieski, czerwony) z piłką (rysunek uproszczony)"
+ },
+ "MEX": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#006847"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "orzel",
+   "kolor": "#c8a24a",
+   "kolor2": "#006847"
+  },
+  "tekst": {
+   "t": "FMF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "zielona tarcza ze złotym orłem, napis FMF (rysunek uproszczony)"
+ },
+ "PAN": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#d21034"
+  ],
+  "obwodka": "#005293",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#005293"
+  },
+  "tekst": {
+   "t": "FEPAFUT",
+   "kolor": "#005293",
+   "miejsce": "dol"
+  },
+  "podzial": "pionowy",
+  "opis": "tarcza w barwach Panamy z gwiazdą, napis FEPAFUT (rysunek uproszczony)"
+ },
+ "USA": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#bf0d3e"
+  ],
+  "obwodka": "#0a3161",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#0a3161"
+  },
+  "tekst": {
+   "t": "USA",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "podzial": "pasyPion",
+  "pasGorny": "#0a3161",
+  "opis": "tarcza z czerwono-białymi pasami, granatowe pole, napis USA (rysunek uproszczony)"
+ },
+ "ARG": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#75aadb"
+  ],
+  "obwodka": "#1c2c5b",
+  "tekst": {
+   "t": "AFA",
+   "kolor": "#1c2c5b",
+   "miejsce": "srodek"
+  },
+  "gwiazdy": {
+   "n": 3,
+   "kolor": "#d4af37"
+  },
+  "podzial": "pasyPion",
+  "opis": "tarcza w błękitno-białe pasy, napis AFA, trzy gwiazdy (mistrzostwa świata 1978, 1986, 2022) (rysunek uproszczony)"
+ },
+ "BRA": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#1a3b8f"
+  ],
+  "obwodka": "#ffdf00",
+  "motyw": {
+   "typ": "krzyz",
+   "kolor": "#ffdf00"
+  },
+  "tekst": {
+   "t": "CBF",
+   "kolor": "#ffdf00",
+   "miejsce": "gora"
+  },
+  "gwiazdy": {
+   "n": 5,
+   "kolor": "#ffdf00"
+  },
+  "opis": "niebieska tarcza z żółtym krzyżem i napisem CBF, pięć gwiazd (mistrzostwa świata) (rysunek uproszczony)"
+ },
+ "COL": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#fcd116",
+   "#003893",
+   "#ce1126"
+  ],
+  "obwodka": "#003893",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#003893",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FCF",
+   "kolor": "#003893",
+   "miejsce": "gora"
+  },
+  "podzial": "trzyPoz",
+  "opis": "znak FCF w barwach flagi Kolumbii z piłką (rysunek uproszczony)"
+ },
+ "ECU": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffdd00",
+   "#034ea2",
+   "#ed1c24"
+  ],
+  "obwodka": "#034ea2",
+  "tekst": {
+   "t": "FEF",
+   "kolor": "#ffffff",
+   "miejsce": "srodek"
+  },
+  "podzial": "trzyPoz",
+  "opis": "tarcza w barwach Ekwadoru z napisem FEF (rysunek uproszczony)"
+ },
+ "PAR": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#d52b1e",
+   "#ffffff",
+   "#0038a8"
+  ],
+  "obwodka": "#0038a8",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#d4af37"
+  },
+  "tekst": {
+   "t": "APF",
+   "kolor": "#0038a8",
+   "miejsce": "srodek"
+  },
+  "podzial": "trzyPoz",
+  "opis": "tarcza w barwach Paragwaju z gwiazdą i napisem APF (rysunek uproszczony)"
+ },
+ "URU": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#5cbfeb"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "slonce",
+   "kolor": "#fcd116"
+  },
+  "tekst": {
+   "t": "AUF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 4,
+   "kolor": "#d4af37"
+  },
+  "opis": "błękitna tarcza ze Słońcem Majowym, napis AUF, cztery gwiazdy (MŚ 1930, 1950, igrzyska 1924, 1928) (rysunek uproszczony)"
+ },
+ "NZL": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#111111"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "lisc",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "NZF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "czarne koło z białym liściem paproci srebrzystej, napis NZF (rysunek uproszczony)"
+ }
+}

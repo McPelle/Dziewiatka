@@ -21,3 +21,8 @@ Co pilnują:
   „kilku kibiców stoi za barierką przy linii”, bez akcji klatki/sektora gości i bez wyjazdów pociągiem/oklejania miasta.
 - **Liczebność grup** (`sezon.ts`, po przesunięciach rezerw IX/140 §2): najniższa klasa rośnie najwyżej o 2 drużyny na sezon
   (i nie ponad typową +2 oraz limit ZPN z `liczebnoscGrupZpn.ts`); nadmiar odpada z dołu minionej tabeli.
+- **Przydział nadmiaru** (`sezon.ts`, blok „Wydział gier” + `generatorPrzynaleznosci.inneGrupyJednostki`): drużyna usunięta
+  z przepełnionej najniższej grupy trafia do innej grupy tej samej klasy w swoim podokręgu (gdy ta ma miejsce: limit ZPN albo 14
+  wg danych 2026/27), inaczej nie zostaje dopuszczona; gracz z tej grupy dostaje komunikat „📋 Wydział Gier ZPN: …”.
+- **Miejsce stadionu w relacjach kibiców** (`kibice.ts: gdzieStadion`, pole `gdzie` w `akcjeKatalog.Ctx`): z prawdziwego adresu
+  klubu — „przy ul. Sportowej”, „przy ul. Reymonta”, a dla adresu „wieś + numer” — „w Ujanowicach” (`wMiejscowosci`).

@@ -215,18 +215,38 @@ for (const p of PODZIAL_ZPN) {
   const ile = new Map<string, number>(); for (const w of lista) ile.set(w.jedn, (ile.get(w.jedn) ?? 0) + 1);
   statystyki.push(`${p.skrot.padEnd(18)} ${String(lista.length).padStart(4)}  ` + p.jednostki.filter((j) => ile.get(j.id)).map((j) => `${j.id.split("/")[1]} ${ile.get(j.id)}`).join(", "));
 }
-writeFileSync(join(WYJ, "index.ts"), `// WYGENEROWANE: npx tsx scripts/przynaleznosc/buduj.ts — rejestr danych przynależności terytorialnej klubów (16 ZPN).\n` +
-  `// Dane każdego województwa to napis JSON parsowany dopiero przy pierwszym użyciu (leniwie).\n` +
+// dane wszystkich ZPN — osobna część paczki (import() w index.ts), nie ma jej w paczce startowej (scripts/paczka/graf.mjs)
+writeFileSync(join(WYJ, "wszystkie.ts"), `// WYGENEROWANE: npx tsx scripts/przynaleznosc/buduj.ts — dane wszystkich 16 ZPN w jednej części ładowanej leniwie (import()).\n` +
   pliki.map((f, i) => `import { DANE as D${i} } from "./${f.replace(/\.ts$/, "")}";`).join("\n") + "\n" +
+  `export const SUROWE: Record<string, string> = { ${PODZIAL_ZPN.map((p, i) => `${JSON.stringify(p.woj)}: D${i}`).join(", ")} };\n`);
+writeFileSync(join(WYJ, "index.ts"), `// WYGENEROWANE: npx tsx scripts/przynaleznosc/buduj.ts — rejestr danych przynależności terytorialnej klubów (16 ZPN).\n` +
+  `// Dane (wszystkie.ts) są OSOBNĄ częścią paczki ładowaną przez import() — nie ma ich w paczce startowej. Gra czeka na\n` +
+  `// wczytajPrzynaleznosc() przed nową grą / wczytaniem zapisu (App.tsx, ui/zapis.ts); w node (narzędzia, testy) dane\n` +
+  `// wczytują się synchronicznie przy pierwszym użyciu. Każde województwo to napis JSON parsowany dopiero przy pierwszym użyciu.\n` +
   `export { PODZIAL_ZPN, podzialWoj, jednostkaZpn, jednostkiZNazwy, rodzajLigi } from "./podzial";\n` +
   `export type { PodzialZpn, JednostkaZpn, RegulaNazwy, RodzajLigi, TypJednostki } from "./podzial";\n` +
   `export interface DanePrzynaleznosciWoj { j: string[]; g: Record<string, string>; p: Record<string, string>; t: Record<string, string[]>; w: Record<string, string>; k: Record<string, [string, number, string, string?]> }\n` +
-  `const SUROWE: Record<string, string> = { ${PODZIAL_ZPN.map((p, i) => `${JSON.stringify(p.woj)}: D${i}`).join(", ")} };\n` +
+  `declare const module: { require?: (p: string) => { SUROWE: Record<string, string> } } | undefined;\n` +
+  `let SUROWE: Record<string, string> | null = null;\n` +
+  `let obietnica: Promise<void> | null = null;\n` +
+  `/** Wczytuje dane (raz); bezpieczne do wielokrotnego wołania. */\n` +
+  `export function wczytajPrzynaleznosc(): Promise<void> {\n` +
+  `  if (SUROWE) return Promise.resolve();\n` +
+  `  return (obietnica ??= import("./wszystkie").then((m) => { SUROWE ??= m.SUROWE; }, (e) => { obietnica = null; throw e; }));\n` +
+  `}\n` +
+  `export const przynaleznoscWczytana = () => SUROWE !== null;\n` +
+  `function surowe(): Record<string, string> {\n` +
+  `  if (SUROWE) return SUROWE;\n` +
+  `  // node (tsx: narzędzia, testy-gry, strażnik): wczytanie synchroniczne; module.require nie jest widoczne dla Metro (bez dołączania do paczki startowej)\n` +
+  `  const wymagaj = typeof module !== "undefined" ? (module as unknown as { require?: (p: string) => { SUROWE: Record<string, string> } }).require : undefined;\n` +
+  `  if (typeof wymagaj === "function") return (SUROWE = wymagaj.call(module, "./wszystkie").SUROWE);\n` +
+  `  throw new Error("Dane przynależności nie są jeszcze wczytane (wczytajPrzynaleznosc).");\n` +
+  `}\n` +
   `const cache = new Map<string, DanePrzynaleznosciWoj>();\n` +
   `/** Dane przynależności klubów województwa (leniwie). */\n` +
   `export function danePrzynaleznosci(woj: string): DanePrzynaleznosciWoj | undefined {\n` +
-  `  let d = cache.get(woj); if (d) return d;\n  const s = SUROWE[woj]; if (!s) return undefined;\n  d = JSON.parse(s) as DanePrzynaleznosciWoj; cache.set(woj, d); return d;\n}\n` +
-  `export const WOJ_PRZYNALEZNOSCI = Object.keys(SUROWE);\n` +
+  `  let d = cache.get(woj); if (d) return d;\n  const s = surowe()[woj]; if (!s) return undefined;\n  d = JSON.parse(s) as DanePrzynaleznosciWoj; cache.set(woj, d); return d;\n}\n` +
+  `export const WOJ_PRZYNALEZNOSCI: string[] = [${PODZIAL_ZPN.map((p) => JSON.stringify(p.woj)).join(", ")}];\n` +
   `export const WOJ_Z_TERC: Record<string, string> = ${JSON.stringify(WOJ_TERC)};\n`);
 
 const sk = new Map<string, number>(); for (const w of wyniki.values()) sk.set(w.skad, (sk.get(w.skad) ?? 0) + 1);

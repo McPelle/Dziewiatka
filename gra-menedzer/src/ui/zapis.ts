@@ -26,6 +26,8 @@ import { migrujZycieKlubu } from "../engine/generatorZyciaKlubu";
 import { migrujReprezentacje } from "../engine/generatorReprezentacji";
 import { migrujNazwyKlubow } from "../data/zmianyNazwKlubow";
 import { zapewnijPrzynaleznosc } from "../engine/generatorPrzynaleznosci";
+import { wczytajPrzynaleznosc } from "../data/przynaleznosc";
+import { wczytajFlagiKibicow } from "../engine/flagiRealne";
 
 const KLUCZ = "menedzer-zapis-1";
 
@@ -88,7 +90,17 @@ async function usun(k: string): Promise<void> {
   await idb("readwrite", (st) => st.delete(k));
 }
 
+/** Dane gry w osobnych częściach paczki (przynależność klubów, prawdziwe flagi kibiców) — silnik używa ich synchronicznie,
+ *  więc MUSZĄ być wczytane przed nową grą i przed wczytaniem zapisu (App.tsx czeka na nie poza menu). Trzy próby. */
+export async function wczytajDaneGry(): Promise<void> {
+  for (let i = 0; ; i++) {
+    try { await Promise.all([wczytajPrzynaleznosc(), wczytajFlagiKibicow()]); return; }
+    catch (e) { if (i >= 2) throw e; await new Promise((r) => setTimeout(r, 400 * (i + 1))); }
+  }
+}
+
 export async function wczytaj(): Promise<StanGry | null> {
+  await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
   try {
     const t = await pobierz(KLUCZ);
     if (!t) return null;
@@ -230,6 +242,7 @@ function przygotuj(s: StanGry): StanGry {
 }
 
 export async function wczytajSlot(id: string): Promise<StanGry | null> {
+  await wczytajDaneGry();
   try {
     const t = await pobierz(SLOT(id));
     if (!t) return null;
@@ -289,7 +302,9 @@ export async function kopiujZapisDoSchowka(s: StanGry): Promise<string> {
 /** Wczytuje zapis wklejony ze schowka. */
 export async function wklejZapisZeSchowka(): Promise<StanGry> {
   if (Platform.OS !== "web" || !navigator.clipboard) throw new Error("Schowek niedostępny w tej przeglądarce.");
-  return zapisZTekstu(await navigator.clipboard.readText());
+  const t = await navigator.clipboard.readText();
+  await wczytajDaneGry();
+  return zapisZTekstu(t);
 }
 /** Otwiera wybór pliku i wczytuje zapis (web). Na iPhonie pole musi być w dokumencie i bez zawężania typu (pliki .json z Udostępnij często nie mają rozpoznanego typu). */
 export function importujZPliku(): Promise<StanGry> {
@@ -305,7 +320,7 @@ export function importujZPliku(): Promise<StanGry> {
       sprzataj();
       if (!f) { zle(new Error("Nie wybrano pliku.")); return; }
       const czytaj = (f as File & { text?: () => Promise<string> }).text ? f.text() : new Promise<string>((r, e) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result)); fr.onerror = () => e(fr.error); fr.readAsText(f); });
-      czytaj.then((t) => ok(zapisZTekstu(t))).catch((e) => zle(e instanceof Error ? e : new Error("Nie udało się odczytać pliku.")));
+      czytaj.then(async (t) => { await wczytajDaneGry(); ok(zapisZTekstu(t)); }).catch((e) => zle(e instanceof Error ? e : new Error("Nie udało się odczytać pliku.")));
     };
     inp.click();
   });

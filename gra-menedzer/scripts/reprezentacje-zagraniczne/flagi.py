@@ -9,7 +9,7 @@ SPECJALNE = {  # nazwy plików Commons odbiegające od „Flag of <en>.svg”
     "CZE": ["Flag of the Czech Republic.svg"], "NED": ["Flag of the Netherlands.svg"], "FRO": ["Flag of the Faroe Islands.svg"],
     "IRL": ["Flag of Ireland.svg"], "NIR": ["Flag of Northern Ireland (1953–1972).svg"], "USA": ["Flag of the United States.svg"],
     "COD": ["Flag of the Democratic Republic of the Congo.svg"], "CIV": ["Flag of Côte d'Ivoire.svg"], "KOR": ["Flag of South Korea.svg"],
-    "MKD": ["Flag of North Macedonia.svg"], "WAL": ["Flag of Wales.svg", "Flag of Wales (1959–present).svg"], "CPV": ["Flag of Cape Verde.svg"],
+    "MKD": ["Flag of North Macedonia.svg"], "WAL": ["Flag of Wales.svg", "Flag of Wales (1959–present).svg"], "CPV": ["Flag of Cape Verde.svg", "Flag of Cabo Verde.svg"],
     "BIH": ["Flag of Bosnia and Herzegovina.svg"], "TUR": ["Flag of Turkey.svg"],
 }
 os.makedirs(f"{B}/flagi", exist_ok=True)

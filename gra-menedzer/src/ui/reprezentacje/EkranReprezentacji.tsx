@@ -2,7 +2,7 @@
 // tabele grup, powołani na zgrupowania, ranking FIFA, historia i archiwum, ścieżka szkolenia PZPN (kadry wojewódzkie)
 // oraz tryb selekcjonera (oferta PZPN, ręczne powołania). Dane: engine/generatorReprezentacji.
 import { useMemo, useState, type ReactNode } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { KADRY, KATEGORIE, KOMPLETY_2026, emblematRozgrywek, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOfertePZPN, przyjmijOfertePZPN, rezygnujZKadry,
   selekcjoner, stanReprezentacji, tabelaGrupy, ustawPowolania, type Kat, type MeczR } from "../../engine/generatorReprezentacji";
@@ -13,10 +13,13 @@ import { K, st } from "../styl";
 import { M } from "../motyw";
 import { ProfilZawodnika } from "../ProfilZawodnika";
 import { ZakladkaRegulaminy, ZakladkaStroje, ZakladkaSztab } from "./StrojeKadry";
+import { PodgladReprezentacji } from "./PodgladReprezentacji";
+import { leniwy } from "../leniwe/leniwy";
+const SwiatReprezentacji = leniwy(() => import("./SwiatReprezentacji").then((m) => m.SwiatReprezentacji)); // generatorSwiataReprezentacji: rozgrywki świata, ranking, archiwum
 
-type Zakladka = "kadry" | "stroje" | "sztab" | "terminarz" | "tabele" | "powolani" | "ranking" | "historia" | "sciezka" | "regulaminy" | "selekcjoner";
+type Zakladka = "kadry" | "stroje" | "sztab" | "terminarz" | "tabele" | "powolani" | "ranking" | "historia" | "sciezka" | "regulaminy" | "selekcjoner" | "swiat";
 const ZAKLADKI: [Zakladka, string, string][] = [["kadry", "Kadry", "👥"], ["stroje", "Stroje", "👕"], ["sztab", "Sztab", "🧑‍💼"], ["terminarz", "Terminarz", "📅"], ["tabele", "Tabele", "📊"], ["powolani", "Powołani", "📋"],
-  ["ranking", "Ranking FIFA", "🌍"], ["historia", "Historia", "📖"], ["sciezka", "Ścieżka PZPN", "🎓"], ["regulaminy", "Regulaminy", "📘"], ["selekcjoner", "Selekcjoner", "🎯"]];
+  ["ranking", "Ranking FIFA", "🌍"], ["historia", "Historia", "📖"], ["sciezka", "Ścieżka PZPN", "🎓"], ["regulaminy", "Regulaminy", "📘"], ["selekcjoner", "Selekcjoner", "🎯"], ["swiat", "Świat reprezentacji", "🌐"]];
 const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 function Chip({ t, aktywny, onPress }: { t: string; aktywny: boolean; onPress: () => void }) {
@@ -32,6 +35,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
   const [kat, setKat] = useState<Kat>("A");
   const [profil, setProfil] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [rywal, setRywal] = useState<string | null>(null); // podgląd reprezentacji rywala (dane ładowane leniwie)
   const [, setT] = useState(0);
   const st0 = stanReprezentacji(s);
   const dzis = isoD(dataGry(s));
@@ -47,7 +51,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     const nasze = m.dom === "Polska" ? m.gd : m.gg, ich = m.dom === "Polska" ? m.gg : m.gd;
     const kolor = !gr || !pl ? K.tekst : nasze! > ich! || (m.karne && (m.dom === "Polska" ? m.karne[0] > m.karne[1] : m.karne[1] > m.karne[0])) ? K.zielony : nasze! < ich! ? K.czerwony : M.akcent;
     return <View key={m.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
-      <Text style={[st.tekst, { fontSize: 14, color: kolor, fontWeight: pl ? "700" : "400" }]}>{m.dom} – {m.gosc} {gr ? `${m.gd}:${m.gg}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : ""}` : ""}</Text>
+      <Text onPress={pl ? () => setRywal(m.dom === "Polska" ? m.gosc : m.dom) : undefined} style={[st.tekst, { fontSize: 14, color: kolor, fontWeight: pl ? "700" : "400" }]}>{m.dom} – {m.gosc} {gr ? `${m.gd}:${m.gg}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : ""}` : ""}</Text>
       <Text style={st.maly}>{dataSlownie(m.data)}{m.orient && !gr ? " (termin orientacyjny)" : ""} · {m.faza}{m.miejsce ? ` · ${m.miejsce}` : ""}{m.realny ? " · wynik rzeczywisty" : ""}</Text>
       {gr && [...(m.sd ?? []), ...(m.sg ?? [])].length > 0 && <Text style={[st.maly, { fontSize: 12 }]}>⚽ {[...(m.sd ?? []), ...(m.sg ?? [])].join(", ")}</Text>}
       {gr && (m.sklad ?? []).some(moj) && <Text style={[st.maly, { fontSize: 12, color: M.akcent }]}>Twoi: {(m.sklad ?? []).filter(moj).map(nazwa).join(", ")}</Text>}
@@ -74,6 +78,8 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     tresc = <ZakladkaSztab kat={kat} dzis={dzis} />;
   } else if (zak === "regulaminy") {
     tresc = <ZakladkaRegulaminy />;
+  } else if (zak === "swiat") {
+    tresc = <SwiatReprezentacji s={s} />;
   } else if (zak === "terminarz") {
     const mecze = Object.values(st0.mecze).filter((m) => m.kat === kat && (m.dom === "Polska" || m.gosc === "Polska")).sort((a, b) => a.data.localeCompare(b.data));
     const przysz = mecze.filter((m) => m.gd == null).slice(0, 12), ost = mecze.filter((m) => m.gd != null).slice(-12).reverse();
@@ -94,7 +100,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
           <Text style={[st.maly, { flex: 1, fontSize: 11.5 }]}>drużyna</Text>{["M", "Z", "R", "P", "bramki", "pkt"].map((h) => <Text key={h} style={[st.maly, { width: h === "bramki" ? 48 : 26, textAlign: "center", fontSize: 11.5 }]}>{h}</Text>)}
         </View>
         {tabelaGrupy(st0, r, g).map((w, i) => <View key={w.d} style={[st.wiersz, { paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
-          <Text style={[st.tekst, { flex: 1, fontSize: 13.5, fontWeight: w.d === "Polska" ? "900" : "400", color: w.d === "Polska" ? M.akcent : K.tekst }]} numberOfLines={1}>{i + 1}. {w.d}</Text>
+          <Text onPress={w.d !== "Polska" ? () => setRywal(w.d) : undefined} style={[st.tekst, { flex: 1, fontSize: 13.5, fontWeight: w.d === "Polska" ? "900" : "400", color: w.d === "Polska" ? M.akcent : K.tekst }]} numberOfLines={1}>{i + 1}. {w.d}</Text>
           {[w.m, w.w, w.r, w.p].map((x, j) => <Text key={j} style={[st.tekst, { width: 26, textAlign: "center", fontSize: 13 }]}>{x}</Text>)}
           <Text style={[st.tekst, { width: 48, textAlign: "center", fontSize: 13 }]}>{w.bz}:{w.bs}</Text>
           <Text style={[st.tekst, { width: 26, textAlign: "center", fontSize: 13, fontWeight: "900" }]}>{w.pkt}</Text>
@@ -189,13 +195,19 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>{ZAKLADKI.map(([k, t]) => <Chip key={k} t={t} aktywny={zak === k} onPress={() => { setZak(k); setInfo(null); }} />)}</ScrollView>
-        {zak !== "ranking" && zak !== "sciezka" && zak !== "selekcjoner" && zak !== "regulaminy" && wyborKat}
+        {zak !== "ranking" && zak !== "sciezka" && zak !== "selekcjoner" && zak !== "regulaminy" && zak !== "swiat" && wyborKat}
         <Text style={[st.maly, { fontSize: 12 }]}>Ranking FIFA: {st0.ranking.miejsce}. · selekcjoner kadry A: {selekcjoner(st0, "A")}</Text>
         {info && <Text style={[st.maly, { color: M.akcent, marginTop: 4 }]}>{info}</Text>}
       </View>
       {tresc}
     </ScrollView>
     <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />
+    <Modal visible={!!rywal} animationType="slide" onRequestClose={() => setRywal(null)}>
+      <View style={{ flex: 1, backgroundColor: K.tlo }}>
+        <Pressable onPress={() => setRywal(null)} style={{ padding: 12 }}><Text style={[st.tekst, { color: M.akcent, fontWeight: "700" }]}>← Zamknij podgląd rywala</Text></Pressable>
+        {rywal && <PodgladReprezentacji s={s} kraj={rywal} katStart={kat} />}
+      </View>
+    </Modal>
   </View>;
 }
 

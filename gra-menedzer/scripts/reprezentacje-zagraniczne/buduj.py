@@ -11,9 +11,67 @@ WD = json.load(open(f"{B}/wikidane.json")) if os.path.exists(f"{B}/wikidane.json
 KITY = json.load(open(f"{B}/kity_klas.json")) if os.path.exists(f"{B}/kity_klas.json") else {}
 RANK = json.load(open(f"{B}/ranking.json"))
 FL = json.load(open(f"{B}/flagi.json")) if os.path.exists(f"{B}/flagi.json") else {}
-OSM = json.load(open(f"{B}/osm_z.json")) if os.path.exists(f"{B}/osm_z.json") else {}
+OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}  # wynik scripts/kluby-europejskie/osm.py uruchomionego z KE_DANE=.dane
 EMB = json.load(open(os.path.join(TU, "emblematy.json"))) if os.path.exists(os.path.join(TU, "emblematy.json")) else {}
 D = os.path.join(GRA, "src", "data", "reprezentacje-zagraniczne")
+
+# ——— UEFA (publiczne API uefa.com): stadiony meczów domowych i zgłoszone kadry w bieżących rozgrywkach ———
+UM = json.load(open(f"{B}/uefa_mecze.json")) if os.path.exists(f"{B}/uefa_mecze.json") else []
+UZ = json.load(open(f"{B}/uefa_zawodnicy.json")) if os.path.exists(f"{B}/uefa_zawodnicy.json") else []
+UT = json.load(open(f"{B}/uefa_druzyny.json")) if os.path.exists(f"{B}/uefa_druzyny.json") else {}
+U_KOD = {"KOS": "KVX"}
+U_TYP = {"NATIONAL_MEN_TEAM_A": "A", "NATIONAL_MEN_U21": "U21", "NATIONAL_MEN_U19": "U19", "NATIONAL_MEN_U17": "U17"}
+U_POZ = {"GOALKEEPER": "BR", "DEFENDER": "OBR", "MIDFIELDER": "POM", "FORWARD": "NAP"}
+U_STAD = {}   # (kod, kat) → {id: [stadion, liczba, rozgrywki]}
+for m in UM:
+    st, kat = m.get("stadion") or {}, U_TYP.get(m.get("typDom") or "", m.get("kat"))
+    dom = U_KOD.get(m["dom"], m["dom"])
+    if not st.get("nazwa") or U_KOD.get(st.get("kraj"), st.get("kraj")) != dom:
+        continue   # mecz na neutralnym terenie / u siebie poza krajem — nie „dom”
+    e = U_STAD.setdefault((dom, kat), {}).setdefault(st["id"], [st, 0, set()])
+    e[1] += 1; e[2].add(m["roz"])
+U_KADRA = {}  # (kod, kat) → [zawodnik] — najnowszy sezon
+for z in UZ:
+    t = UT.get(z.get("nationalTeamId") or "")
+    if not t or t["teamTypeDetail"] not in U_TYP:
+        continue
+    kod_, kat_ = U_KOD.get(t["teamCode"], t["teamCode"]), U_TYP[t["teamTypeDetail"]]
+    for kk, rok in z["_roz"]:
+        if kk == kat_:
+            U_KADRA.setdefault((kod_, kat_, rok), []).append(z)
+
+
+def bez_ak(x):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", x) if unicodedata.category(c) != "Mn").lower()
+
+
+def u_dziel(z):
+    """Imię / nazwisko z internationalName; granica wg nazwiska na koszulce (nationalShirtName), inaczej ostatni wyraz."""
+    n = z.get("internationalName") or ""
+    import unicodedata
+    bez = lambda x: "".join(c for c in unicodedata.normalize("NFD", x) if unicodedata.category(c) != "Mn").lower()
+    sh = (z.get("nationalShirtName") or z.get("clubShirtName") or "").strip()
+    cz = n.split()
+    if sh and len(cz) > 1:
+        for i in range(1, len(cz)):
+            if bez(" ".join(cz[i:])) == bez(sh):
+                return " ".join(cz[:i]), " ".join(cz[i:])
+    return (" ".join(cz[:-1]), cz[-1]) if len(cz) > 1 else ("", n)
+
+
+def u_stadiony(kod, kat):
+    out = []
+    for q, (st, n, roz) in sorted(U_STAD.get((kod, kat), {}).items(), key=lambda kv: -kv[1][1]):
+        nm, neutr = nazwa_stadionu({"nazwa": st["nazwa"], "miasto": st.get("miasto")})
+        if not nm:
+            continue
+        x = {"id": f"uefa:{q}", "nazwa": nm, "zrodlo": f"https://www.uefa.com (mecze domowe: {', '.join(sorted(roz))}; {n}×)" + (" (nazwa bez marki sponsora)" if neutr else "")}
+        if st.get("miasto"): x["miasto"] = miasto_c(st["miasto"])
+        if st.get("pojemnosc"): x["pojemnosc"] = st["pojemnosc"]
+        if st.get("lat") is not None: x["lat"], x["lon"] = st["lat"], st["lon"]
+        out.append(x)
+    return out
 os.makedirs(D, exist_ok=True)
 
 KRAJ_KOD = dict(re.findall(r'\{ kod: "([A-Z]{3})", nazwa: "([^"]+)"', open(os.path.join(GRA, "src/data/kluby-europejskie/kraje.ts"), encoding="utf-8").read()))
@@ -160,13 +218,23 @@ MARKI = re.compile(r"\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Mercedes-B
 NEUTR = {"Strawberry Arena": "Nationalarenan", "Friends Arena": "Nationalarenan"}
 
 
+def miasto_c(m):
+    if not m:
+        return m
+    if m.startswith("London Borough") or m == "City of London":
+        return "London"
+    return re.sub(r"\s+(Municipality|Municipal District|District|Urban Municipality)$|^City of |^Municipality of ", "", m).strip()
+
+
 def nazwa_stadionu(s):
     n = s.get("npl") or s.get("nazwa") or ""
+    if re.match(r"(lista |list of )", n, re.I):
+        return None, False
     n = NEUTR.get(n, n)
     if re.search(r"\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Mercedes-Benz|Volkswagen|Veltins|PreZero|Strawberry|Telia|Ziraat|Rams|Vodafone|Türk Telekom|Ülker|Aviva|"
                  r"Groupama|Orange|MetLife|SoFi|AT&T|Hard Rock|Lumen|BMO|Huawei|Wanda|Cívitas|Ghelamco|Lotto|PGE|Energa|Polsat|Tauron|Unibet|Doosan|Gazprom|Ziggo|Philips|"
-                 r"AFAS|Mapei|Dacia|Bolt|OlyBet|A\. Le Coq|Le Coq|Coca|Pepsi|Hyundai|Samsung|Toyota|Kia|Elisa|Tele2|Telenor|Unity|Borås Arena)\b", n):
-        return f"Stadion narodowy, {s.get('miasto')}" if s.get("miasto") else None, True
+                 r"AFAS|Air Albania|Emir Hotels|First National Bank|Opus Arena|Itaka|Josko|Mustapekka|Dalga Arena|Mapei|Dacia|Bolt|OlyBet|A\. Le Coq|Le Coq|Coca|Pepsi|Hyundai|Samsung|Toyota|Kia|Elisa|Tele2|Telenor|Unity)\b", n):
+        return f"Stadion ({s.get('miasto')})" if s.get("miasto") else None, True
     return n, False
 
 
@@ -186,7 +254,7 @@ def stadiony(kod, kat, d):
             continue
         x = {"id": q, "nazwa": n, "zrodlo": f"https://www.wikidata.org/wiki/{q}" + (" (nazwa bez marki sponsora)" if neutr else "")}
         if s.get("miasto"):
-            x["miasto"] = s["miasto"]
+            x["miasto"] = miasto_c(s["miasto"])
         if s.get("pojemnosc"):
             x["pojemnosc"] = s["pojemnosc"]
         if s.get("lat") is not None:
@@ -257,8 +325,22 @@ for kod, k in P.items():
         sv = re.sub(r"(\d+\.\d{2})\d+", r"\1", sv)  # precyzja 2 miejsc — mniejszy plik, bez widocznej różnicy
         flagi[kraj] = re.sub(r">\s+<", "><", sv).strip()
     stad_sync[kraj] = {}
-    for kat, d in k["kat"].items():
-        x = {"sztab": [], "stadiony": stadiony(kod, kat, d), "pole": [], "turnieje": turnieje(d.get("turnieje") or {}), "zawodnikow": 0, "zrodla": [d["url"]]}
+    kats = dict(k["kat"])
+    for kat_ in ("A", "U21", "U19", "U17"):
+        if kat_ not in kats and ((kod, kat_, 2027) in U_KADRA or (kod, kat_) in U_STAD):
+            kats[kat_] = {"url": "https://www.uefa.com", "sztab": [], "kadra": [], "turnieje": {}}
+    for kat in [c for c in ("A", "U21", "U20", "U19", "U18", "U17", "U16", "U15") if c in kats]:
+        d = kats[kat]
+        st_w, st_u = stadiony(kod, kat, d), u_stadiony(kod, kat)
+        # młodzieżówki: najpierw obiekty z rzeczywistych meczów UEFA (zwykle mniejsze), kadra A: najpierw stadion narodowy z Wikidata
+        st_all = (st_u + st_w) if kat != "A" else (st_w + st_u)
+        st_ok, nazwy = [], set()
+        for s_ in st_all:
+            kl = re.sub(r"\W", "", s_["nazwa"].lower())
+            if kl in nazwy or any(abs(s_.get("lat", 99) - o.get("lat", -99)) < 0.004 and abs(s_.get("lon", 99) - o.get("lon", -99)) < 0.004 for o in st_ok):
+                continue
+            nazwy.add(kl); st_ok.append(s_)
+        x = {"sztab": [], "stadiony": st_ok[:6], "pole": [], "turnieje": turnieje(d.get("turnieje") or {}), "zawodnikow": 0, "zrodla": [d["url"]]}
         if d.get("trener"):
             tr = re.split(r";", d["trener"])[0].strip()
             if not re.search(r"team \d{4}", tr, re.I):
@@ -285,10 +367,29 @@ for kod, k in P.items():
             if c:
                 x["pole"].append(c); staty["kity"] += 1
         x["zrodla"] += sorted({s["zrodlo"].split(" ")[0] for s in x["stadiony"] if s["zrodlo"].startswith("https://www.wikidata")})
+        if any(s["id"].startswith("uefa:") for s in x["stadiony"] if s.get("id")):
+            x["zrodla"].append("https://match.uefa.com/v5/matches (stadiony meczów domowych)")
         if x["pole"]:
             x["zrodla"].append("https://commons.wikimedia.org/wiki/Category:Football_kit_templates (parametry strojów)")
         wiersze = []
-        for z in d["kadra"]:
+        WIKI_OS = {}   # zawodnik z Wikipedii (dowolna kategoria tego kraju) → Wikidane (wzrost/waga) po dacie urodzenia + nazwisku
+        for d2 in kats.values():
+            for z2 in d2.get("kadra", []):
+                if z2.get("dataUr") and z2.get("art") and z2["art"] in WD["osoby"]:
+                    WIKI_OS[(z2["dataUr"], bez_ak(dziel(z2["nazwa"], z2.get("sort", ""))[1]).split()[-1] if z2["nazwa"] else "")] = WD["osoby"][z2["art"]]
+        uk = U_KADRA.get((kod, kat, 2027)) if kat in ("U21", "U19", "U17") or not d["kadra"] else None
+        if uk:   # kadra zgłoszona do bieżących rozgrywek UEFA (sezon 2026/27) — aktualniejsza niż Wikipedia dla młodzieżówek
+            for z in sorted(uk, key=lambda z: (["BR", "OBR", "POM", "NAP"].index(U_POZ.get(z.get("nationalFieldPosition"), "NAP")), int(z.get("nationalJerseyNumber") or 99))):
+                imie, nazw = u_dziel(z)
+                kl = UT.get(z.get("clubId") or "")
+                w = WIKI_OS.get((z.get("birthDate") or "", bez_ak(nazw).split()[-1] if nazw else ""), {})
+                wiersze.append([int(z.get("nationalJerseyNumber") or 0), U_POZ.get(z.get("nationalFieldPosition"), ""), imie, nazw, z.get("birthDate") or "",
+                                kl["internationalName"] if kl else "", U_KOD.get(kl["countryCode"], kl["countryCode"]) if kl else "", w.get("wzrost", 0), w.get("waga", 0), -1, -1, 0])
+                staty["wzrost"] += 1 if w.get("wzrost") else 0
+            x["zrodla"].append(f"https://comp.uefa.com/v2/players (zgłoszeni do rozgrywek UEFA 2026/27, kategoria {kat})")
+            x["stan"] = "zgłoszenia UEFA, sezon 2026/27"
+            staty["uefa"] = staty.get("uefa", 0) + len(wiersze)
+        for z in ([] if uk else d["kadra"]):
             imie, nazw = dziel(z["nazwa"], z.get("sort", ""))
             w = WD["osoby"].get(z.get("art") or "", {})
             data = z.get("dataUr") or w.get("dataUr") or ""
@@ -298,7 +399,7 @@ for kod, k in P.items():
         if wiersze:
             kadry.setdefault(kraj, {})[kat] = wiersze
             x["zawodnikow"] = len(wiersze); staty["zaw"] += len(wiersze)
-            if any(w_.get("wzrost") for w_ in (WD["osoby"].get(z.get("art") or "", {}) for z in d["kadra"])):
+            if not uk and any(w_.get("wzrost") for w_ in (WD["osoby"].get(z.get("art") or "", {}) for z in d["kadra"])):
                 x["zrodla"].append("https://query.wikidata.org (wzrost P2048, waga P2067)")
         r["kategorie"][kat] = x
         if x["stadiony"]:
@@ -323,12 +424,34 @@ with open(f"{D}/flagi.ts", "w", encoding="utf-8") as f:
     f.write("export const FLAGI: Record<string, string> = {\n" + "".join(f"  {js(k)}: {js(v)},\n" for k, v in flagi.items()) + "};\n")
 with open(f"{D}/stadiony.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Mały, SYNCHRONICZNY spis stadionów domowych kadr rywali (kraj → kategoria → [„Nazwa, Miasto”…]) — dla terminarza generatora\n"
-            "// reprezentacji (miejsce meczów domowych rywala). Źródło: Wikidane P115 / infoboks en.wikipedii (szczegóły w kraje.ts).\n")
+            "// reprezentacji (miejsce meczów domowych rywala). Źródło: mecze domowe UEFA (match.uefa.com), Wikidane P115, infoboks en.wikipedii (szczegóły w kraje.ts).\n")
     f.write('import type { KatZ } from "./typy";\n\nexport const STADIONY_RYWALI: Record<string, Partial<Record<KatZ, string[]>>> = {\n')
     f.write("".join(f"  {js(k)}: {js(v)},\n" for k, v in stad_sync.items()) + "};\n")
 with open(f"{D}/otoczenie.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Otoczenie stadionów reprezentacji z OpenStreetMap (© autorzy OSM, ODbL) — format binarny jak src/data/otoczenieOsm.ts. Ładowane LENIWIE.\n")
     f.write("export const OTOCZENIE_Z: Record<string, string> = {\n" + "".join(f"  {js(k)}: {js(v['ot'])},\n" for k, v in OSM.items() if "ot" in v) + "};\n")
+    # nazwy, pod którymi szukane jest otoczenie w scenie meczu (ui/three/otoczenieZagraniczne): kraj (stadion kadry A), „kraj Ukat”, nazwa stadionu
+    nz = {}
+    for r in wynik.values():
+        if r["kod"] == "POL":
+            continue
+        for kat, x in r["kategorie"].items():
+            s0 = next((s for s in x["stadiony"] if s.get("id") in OSM and "ot" in OSM[s["id"]]), None)
+            if not s0:
+                continue
+            l = nz.setdefault(s0["id"], [])
+            l += ([r["kraj"]] if kat == "A" else []) + [f"{r['kraj']} {kat}", s0["nazwa"]]
+    f.write("/** id stadionu → nazwy (kraj = kadra A, „kraj U21”…, nazwa stadionu). */\nexport const NAZWY_OTOCZENIA_Z: Record<string, string[]> = " + json.dumps({k: sorted(set(v)) for k, v in nz.items()}, ensure_ascii=False) + ";\n")
+# mały, synchroniczny spis strojów z pola (dla generatora reprezentacji: rejestrujStrojeRywali → kompletNaMecz)
+with open(f"{D}/stroje.ts", "w", encoding="utf-8") as f:
+    f.write(NAGL + "// Komplety z pola kadr rywali (2026; Wikipedia „Football kit”) — mały spis SYNCHRONICZNY dla wyboru strojów na mecz\n"
+            "// (src/engine/reprezentacjeZagraniczne/stroje.ts → generatorReprezentacji.rejestrujStrojeRywali). Kategorii brak = stroje kadry A. Pełne dane: kraje.ts (leniwie).\n"
+            "import type { KompletEuro } from \"../kluby-europejskie/typy\";\nimport type { KatZ } from \"./typy\";\n\n")
+    sp = {}
+    for r in wynik.values():
+        m = {kat: [{kk: vv for kk, vv in c.items() if kk in ("koszulka", "spodenki", "getry", "kolor2", "wzor", "kolnierz")} for c in x["pole"]] for kat, x in r["kategorie"].items() if x["pole"]}
+        sp[r["kraj"]] = {kat: v for kat, v in m.items() if kat == "A" or v != m.get("A")}   # młodzieżówka w strojach kadry A → tylko A
+    f.write("export const STROJE_RYWALI: Record<string, Partial<Record<KatZ, KompletEuro[]>>> = JSON.parse(" + js(json.dumps({k: v for k, v in sp.items() if v}, ensure_ascii=False, separators=(",", ":"))) + ");\n")
 # wejście dla osm.py: główne stadiony (z położeniem)
 wej = {}
 for r in wynik.values():
@@ -338,4 +461,4 @@ for r in wynik.values():
                 wej[s["id"]] = {"id": s["id"], "nazwa": s["nazwa"], "lat": s["lat"], "lon": s["lon"]}
 json.dump(list(wej.values()), open(f"{B}/osm_wej.json", "w"), ensure_ascii=False)
 print("kraje", len(wynik), "zawodnicy", staty["zaw"], "z wzrostem", staty["wzrost"], "komplety z pola", staty["kity"], "flagi", len(flagi),
-      "emblematy", sum(1 for r in wynik.values() if "emblemat" in r), "stadiony do OSM", len(wej), "otoczenie", sum(1 for v in OSM.values() if "ot" in v))
+      "emblematy", sum(1 for r in wynik.values() if "emblemat" in r), "stadiony do OSM", len(wej), "otoczenie", sum(1 for v in OSM.values() if "ot" in v), "z UEFA", staty.get("uefa", 0))

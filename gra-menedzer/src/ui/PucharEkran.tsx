@@ -18,6 +18,7 @@ import { K, st, web } from "./styl";
 import { M } from "./motyw";
 import { liczba } from "./format";
 import { leniwy } from "./leniwe/leniwy";
+import { dataGry } from "../engine/extranet";
 // Puchary kraju (generatorPucharow): wszystkie drabinki sezonu, terminarz, regulaminy ze źródłami, archiwum — kawałek ładowany leniwie
 const PucharyKraju = leniwy(() => import("./PucharyKraju").then((m) => m.PucharyKraju), { ladujGdy: (p: { widoczny: boolean }) => p.widoczny });
 // Europejskie puchary (generatorPucharowEuropejskich): LM / LE / LK — eliminacje, faza ligowa 36, drabinka, premie, ranking UEFA
@@ -26,8 +27,13 @@ const EuropejskiePuchary = leniwy(() => import("./EuropejskiePuchary").then((m) 
 // Podgląd prawdziwego klubu europejskiego (skład, sztab, stadion, stroje 3D, dane) — kawałek i dane ładowane leniwie
 const PodgladKlubuEuro = leniwy(() => import("./PodgladKlubuEuro").then((m) => m.PodgladKlubuEuro));
 
+/** Bieżąca data gry „RRRR-MM-DD” (wiek zawodników rywala liczony na dziś w grze, nie na sztywną datę). */
+function dzisISO(s: StanGry): string | undefined {
+  try { const d = dataGry(s); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; } catch { return undefined; }
+}
+
 /** Karta z prawdziwymi danymi europejskiego rywala (bez herbu — oryginalny emblemat); dotknięcie — pełny podgląd klubu. */
-function KartaRywala({ r }: { r: EuroRywal }) {
+function KartaRywala({ r, dzis }: { r: EuroRywal; dzis?: string }) {
   const [podglad, setPodglad] = useState(false);
   return (
     <View style={{ marginTop: 8, padding: 8, borderWidth: 1, borderColor: K.linia, borderRadius: 8 }}>
@@ -40,7 +46,7 @@ function KartaRywala({ r }: { r: EuroRywal }) {
         </View>
         <Text style={[st.maly, { color: K.akcent }]}>{podglad ? "zwiń" : "skład ›"}</Text>
       </Pressable>
-      {podglad ? <PodgladKlubuEuro nazwa={r.nazwa} /> : null}
+      {podglad ? <PodgladKlubuEuro nazwa={r.nazwa} dzis={dzis} /> : null}
     </View>
   );
 }
@@ -64,7 +70,7 @@ function Europa({ s }: { s: StanGry }) {
       {e.faza === "w_toku" && e.przeciwnikDane && !e.nazwaRundy.includes("Faza ligowa") && (
         <>
           <Text style={[st.maly, { marginTop: 8 }]}>Najbliższy rywal · {e.nazwaRundy}</Text>
-          <KartaRywala r={e.przeciwnikDane} />
+          <KartaRywala r={e.przeciwnikDane} dzis={dzisISO(s)} />
         </>
       )}
 

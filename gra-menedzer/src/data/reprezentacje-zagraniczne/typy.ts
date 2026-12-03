@@ -42,16 +42,19 @@ export interface BilansZ { mecze: number; z: number; r: number; p: number; bz: n
 export interface EmblematZ {
   ksztalt: "tarcza" | "tarczaOstra" | "tarczaHiszp" | "kolo" | "owal" | "kwadrat" | "romb" | "szesciokat" | "bez";
   tlo: string[];                 // 1 kolor = jednolite; 2–3 = podział
-  podzial?: "pionowy" | "poziomy" | "pasyPion" | "pasyPoz" | "krzyz" | "krzyzSkand" | "szachownica" | "skos" | "gora";
+  podzial?: "pionowy" | "poziomy" | "pasyPion" | "pasyPoz" | "trzyPion" | "trzyPoz" | "krzyz" | "krzyzSkand" | "szachownica" | "skos" | "gora" | "szewron" | "dol";
+  /** pas u góry tarczy (np. ze skrótem federacji) */ pasGorny?: string;
+  /** korona nad tarczą (kolor) */ korona?: string;
   obwodka: string; obwodka2?: string;
   motyw?: { typ: MotywEmblematu; kolor: string; kolor2?: string };
-  tekst?: { t: string; kolor: string; miejsce: "gora" | "dol" | "srodek" | "pasDol" };
+  tekst?: { t: string; kolor: string; miejsce: "gora" | "dol" | "srodek" | "pasDol"; tlo?: string };
+  /** drugi napis (np. rok założenia) */ rok?: { t: string; kolor: string };
   gwiazdy?: { n: number; kolor: string };
   opis: string;                  // opis oryginału (to, co rysunek oddaje)
 }
 export type MotywEmblematu = "orzel" | "orzelDwuglowy" | "lew" | "lwy3" | "kogut" | "krzyz" | "krzyzMaltanski" | "gwiazda" | "pilka" | "smok" | "korona"
   | "lilia" | "sokol" | "kwiat" | "lisc" | "slonce" | "polksiezyc" | "wilk" | "orzelGlowa" | "trojnog" | "kozica" | "wieza" | "harfa" | "oset" | "byk" | "kangur"
-  | "jaguar" | "lewWstajacy" | "rak" | "czapla" | "slon" | "kon" | "gryf" | "barwy" | "monogram";
+  | "jaguar" | "lewWstajacy" | "rak" | "czapla" | "slon" | "kon" | "gryf" | "krzyzPodwojny" | "trojzab" | "krzyzCeltycki" | "ocila" | "barwy" | "monogram";
 
 export interface ReprezentacjaZ {
   kraj: string; en: string; kod: string; konf: Konfederacja; ms2026: boolean;

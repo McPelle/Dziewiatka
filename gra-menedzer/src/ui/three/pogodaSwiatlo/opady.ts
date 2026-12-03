@@ -87,7 +87,9 @@ void main() {
   float d = -mv.z;
   vec3 q = abs((p - uSrodek) / (uRozmiar * 0.5));
   vA = smoothstep(2.0, 6.0, d) * (1.0 - smoothstep(0.75, 1.0, max(q.x, max(q.y, q.z)))) * step(aLos, uGest);
-  gl_PointSize = clamp((0.014 + aLos * 0.016) * uSkala / max(d, 0.1), 1.0, 5.5); // płatek ~1,5–3 cm; z bliska nie „kule”
+  float px = (0.014 + aLos * 0.016) * uSkala / max(d, 0.1); // płatek ~1,5–3 cm
+  gl_PointSize = clamp(px, 1.6, 5.5); // dalekie płatki: min. 1,6 px, za to bledsze (jasność ∝ powierzchnia) — gęsta „zasłona” jak w TV
+  vA *= clamp(px * px / 2.56, 0.35, 1.0);
   gl_Position = projectionMatrix * mv;
 }`,
     fragmentShader: /* glsl */ `uniform vec3 uKolor; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.35, 1.0, d)) * vA * 0.88; if (a < 0.01) discard; gl_FragColor = vec4(uKolor, a); }`,

@@ -9,6 +9,7 @@ import { dnaOsoby } from "../dna";
 import type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ } from "../../data/reprezentacje-zagraniczne/typy";
 import { STADIONY_RYWALI } from "../../data/reprezentacje-zagraniczne/stadiony";
 import { kompletDoGry, type KompletGry } from "../klubyEuropejskieRealne";
+import "./stroje"; // rejestracja prawdziwych strojów rywali w generatorze reprezentacji (dane leniwe)
 
 export type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ, KompletGry };
 export type { BilansZ, EmblematZ, StadionZ, TurniejZ } from "../../data/reprezentacje-zagraniczne/typy";
