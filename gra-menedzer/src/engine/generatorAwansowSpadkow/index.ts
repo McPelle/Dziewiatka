@@ -136,8 +136,8 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   if (sz === "1L" || sz === "2L") {
     const jedynka = sz === "1L";
     p.organizator = "PZPN — Departament Rozgrywek Krajowych";
-    p.liczebnosc = "18 drużyn w jednej grupie, mecz i rewanż ( ust. " + (jedynka ? "1" : "2") + ").";
-    p.awans = [`1. i 2. miejsce — awans do ${jedynka ? "Ekstraklasy" : "1. Ligi"}.`, `3.–6. miejsce — baraże o 1 miejsce w ${jedynka ? "Ekstraklasie" : "1. Lidze"} ( ${jedynka ? "I" : "II"} ust. 2).`];
+    p.liczebnosc = "18 drużyn w jednej grupie, mecz i rewanż.";
+    p.awans = [`1. i 2. miejsce — awans do ${jedynka ? "Ekstraklasy" : "1. Ligi"}.`, `3.–6. miejsce — baraże o 1 miejsce w ${jedynka ? "Ekstraklasie" : "1. Lidze"}.`];
     p.baraze.oAwans = [
       { etap: "Półfinały", uczestnicy: "3. vs 6. oraz 4. vs 5.", format: "mecz", gospodarz: "3. i 4. drużyna tabeli", remis: "dogrywka 2×15, potem rzuty karne" },
       { etap: "Finał", uczestnicy: "zwycięzcy półfinałów", format: "mecz", gospodarz: "drużyna wyżej sklasyfikowana w tabeli", remis: "dogrywka 2×15, potem rzuty karne" },

@@ -16,7 +16,7 @@ export interface HakiOdrealnienia {
 
 /** Nowa tożsamość zawodnika (imię, nazwisko; przy pełnej wymianie także DNA i dane prawdziwej osoby). */
 export function nowaTozsamoscZawodnika(s: StanGry, z: Zawodnik, klub: Klub, zajete: Set<string>, pelna: boolean): void {
-  const t = nowaTozsamosc(s, klub, `anon:${z.id}`, { wiek: z.wiek, kraj: z.kraj, rola: "zawodnik", zajete });
+  const t = nowaTozsamosc(s, klub, `anon:${z.id}`, { wiek: z.wiek, kraj: z.kraj, rola: "zawodnik", zajete, nazwisko: pelna ? undefined : z.nazwisko });
   const stare = `${z.imie} ${z.nazwisko}`;
   z.imie = t.imie; z.nazwisko = t.nazwisko;
   if (pelna) { z.dna = t.dna; delete z.realny; delete z.dataUr; delete z.wartoscReal; delete z.kadry; } // nowa osoba = nowa twarz (unikalność: zapewnijDna)
@@ -53,7 +53,7 @@ export function odrealnijKluby(s: StanGry, tryb: TrybOdrealnienia, haki: HakiOdr
       if (k.trenerReal && tryb !== "start" && haki.realnyTrener) { haki.realnyTrener(k); zmiana = true; }
       if (k.trenerReal || czyRealnaOsoba(k.trenerImie, k.trenerNazwisko)) {
         zmiana = true;
-        const t = nowaTozsamosc(s, k, `trener:${k.id}:${s.sezon}`, { wiek: k.trenerWiek ?? 48, kraj: k.trenerKraj, rola: "trener" });
+        const t = nowaTozsamosc(s, k, `trener:${k.id}:${s.sezon}`, { wiek: k.trenerWiek ?? 48, kraj: k.trenerKraj, rola: "trener", nazwisko: k.trenerReal ? undefined : k.trenerNazwisko });
         k.trenerImie = t.imie; k.trenerNazwisko = t.nazwisko; // DNA trenera wynika z osoby (zapewnijDna: trenerId)
         if (k.trenerReal) { k.trenerReal = false; k.trenerHistoria = []; }
       }
@@ -61,7 +61,7 @@ export function odrealnijKluby(s: StanGry, tryb: TrybOdrealnienia, haki: HakiOdr
     }
     for (const [rola, p] of Object.entries(k.sztab ?? {})) {
       if (!p || !czyRealnaOsoba(p.imie, p.nazwisko)) continue;
-      const t = nowaTozsamosc(s, k, `sztab:${k.id}:${rola}:${p.id ?? ""}`, { wiek: p.wiek ?? 45, kraj: p.kraj, rola: "sztab" });
+      const t = nowaTozsamosc(s, k, `sztab:${k.id}:${rola}:${p.id ?? ""}`, { wiek: p.wiek ?? 45, kraj: p.kraj, rola: "sztab", nazwisko: p.nazwisko });
       p.imie = t.imie; p.nazwisko = t.nazwisko; p.dna = haszDna(`sztab:gen:${k.id}:${rola}:${t.imie} ${t.nazwisko}`); rap.sztab++;
     }
   }

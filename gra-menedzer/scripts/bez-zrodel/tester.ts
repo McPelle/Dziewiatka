@@ -33,6 +33,7 @@ function pliki(): string[] {
 // Pliki z samymi rekordami źródeł / dokumentacją dla programistów (nie czyta ich żaden ekran) i ekran licencji.
 const POMIN_PLIKI = [
   /src\/ui\/AutorzyZdjec\.tsx$/,
+  /src\/engine\/bezZrodel\.ts$/,   // wzorce wykrywania (nie tekst)
   /\/zrodla\.ts$/,               // katalogi źródeł generatorów (komentarzowe rekordy dla programistów)
   /src\/ui\/dzwiek\/workerKod\.ts$/, // skompilowany kod workera (nie tekst)
 ];
@@ -68,7 +69,7 @@ const WZORCE: [string, RegExp][] = [
 ];
 
 // Wartości tych pól to dane źródeł/techniczne (UI ich nie wyświetla — sprawdza to część A).
-const KLUCZ_DANYCH = /^(zrodl\w*|faktyZrodla|url\w*|urle|link\w*|wiki\w*|qid|osm\w*|commons|licencja|autor|plik|sciezka|src|uri|svg|kod|infobox\w*|pewnosc|dowod\w*|weryfikacja|uwagiZrodla|przypis\w*|podstawa\w*|regulamin(Id|Url|Kod)?|dokument\w*|artykul\w*|zrodloOpisu)$/i;
+const KLUCZ_DANYCH = /^(zrodl\w*|faktyZrodla|url\w*|urle|link\w*|wiki\w*|qid|osm\w*|commons|licencja|autor|plik|sciezka|src|uri|svg|kod|infobox\w*|pewnosc|dowod\w*|weryfikacja|uwagiZrodla|przypis\w*|podstawa\w*|regulamin(Id|Url|Kod)?|dokument\w*|artykul\w*|zrodloOpisu|paragraf\w*)$/i;
 const ZMIENNA_DANYCH = /^(ZRODL|ZR_|URL|LINK|WIKI|SVG_NS|ZRODLA_)/i;
 
 // Część A: pola źródeł renderowane w UI.
@@ -96,6 +97,7 @@ function wDanychZrodla(n: ts.Node): boolean {
       const k = nazwaWlasciwosci(a.name); if (k && KLUCZ_DANYCH.test(k)) return true;
     }
     if (ts.isVariableDeclaration(a) && ts.isIdentifier(a.name) && ZMIENNA_DANYCH.test(a.name.text)) return true;
+    if (ts.isBinaryExpression(a) && a.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(a.left) && KLUCZ_DANYCH.test(a.left.name.text)) return true;
     if (ts.isFunctionDeclaration(a) && a.name && /^zrodl/i.test(a.name.text)) return true;
     if (ts.isJsxAttribute(a)) { const k = a.name.getText(); if (/^(testID|nativeID|key|href|source|uri|accessibilityRole)$/.test(k)) return true; }
     if (ts.isSourceFile(a)) break;

@@ -3161,6 +3161,7 @@ export const HERBY: Record<string, ImageSourcePropType> = {
   "9604": require("../../assets/herby/9604.png"),
   "9652": require("../../assets/herby/9652.png"),
   "9662": require("../../assets/herby/9662.png"),
+  "hb-malopolskie-skawianin-skawa": require("../../assets/herby/hb-malopolskie-skawianin-skawa.png"),
 };
 for (const k in HERBY_GEN) if (!(k in HERBY)) HERBY[k] = HERBY_GEN[k]; // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 Object.assign(HERBY, HERBY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — herbyOryginaly.ts

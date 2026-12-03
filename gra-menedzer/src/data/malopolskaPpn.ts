@@ -210,7 +210,7 @@ const G: Record<string, GrupaPpn> = {
     { nazwa: "Gorc Ochotnica", skrot: "GO", miasto: "Ochotnica", herb: "5461" },
     { nazwa: "Jarmuta Szczawnica", skrot: "JS", miasto: "Szczawnica", herb: "5708" },
     { nazwa: "Granit Czarna Góra", skrot: "GCG", miasto: "Czarna Góra", herb: "5714" },
-    { nazwa: "Skawianin Skawa", skrot: "SS", miasto: "Skawa" },
+    { nazwa: "Skawianin Skawa", skrot: "SS", miasto: "Skawa", herb: "hb-malopolskie-skawianin-skawa" },
     { nazwa: "Gronik Gronków", skrot: "GG", miasto: "Gronków", herb: "5340" },
     { nazwa: "Skalni Zaskale", skrot: "SZ", miasto: "Zaskale", herb: "5720" },
     { nazwa: "Sokolica Krościenko nad Dunajcem", skrot: "SKN", miasto: "Krościenko nad Dunajcem", herb: "5464" },

@@ -14,7 +14,11 @@ const TMP = process.env.BUDOWA3D_TMP || (fs.existsSync(SCR) ? path.join(SCR, "bu
 fs.mkdirSync(TMP, { recursive: true });
 const widoki = process.argv.slice(2).length ? process.argv.slice(2) : ["przod"];
 const js = path.join(TMP, "szereg.js");
-execFileSync(path.join(GRA, "node_modules/.bin/esbuild"), [path.join(TU, "podglad/szereg.ts"), "--bundle", "--format=iife", `--outfile=${js}`, "--loader:.png=dataurl", "--loader:.jpg=dataurl", "--loader:.webp=dataurl", "--loader:.json=json", "--alias:react-native=react-native-web", "--define:__DEV__=false", "--define:process.env.NODE_ENV=\"production\"", "--log-level=error"], { cwd: GRA, stdio: "inherit" });
+// esbuild (API): wizerunek gracza (src/ui/wizerunek — react-native, AsyncStorage) zastąpiony zaślepką — w gołej stronie testowej
+// inicjalizacja react-native-web wywraca kartę Chromium (Target crashed); sylwetki i twarze modelu go nie potrzebują
+await require(path.join(GRA, "node_modules/esbuild")).build({ entryPoints: [path.join(TU, "podglad/szereg.ts")], bundle: true, format: "iife", outfile: js, absWorkingDir: GRA, logLevel: "error",
+  loader: { ".png": "dataurl", ".jpg": "dataurl", ".webp": "dataurl", ".json": "json" },
+  plugins: [{ name: "zaslepka-wizerunku", setup(b) { b.onResolve({ filter: /wizerunek\/wizerunek3d$/ }, () => ({ path: "wizerunek3d", namespace: "zaslepka" })); b.onLoad({ filter: /.*/, namespace: "zaslepka" }, () => ({ contents: "export function nalozWizerunekNaModel() { return false; }", loader: "js" })); } }] });
 const html = path.join(TMP, "szereg.html");
 fs.writeFileSync(html, `<!doctype html><meta charset="utf-8"><body><script src="szereg.js"></script>`);
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--allow-file-access-from-files"] });

@@ -20,6 +20,13 @@ import { klubyEuropejskie } from "../../src/data/kluby-europejskie";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, oknaFifa } from "../../src/engine/kalendarz";
 import type { HistoriaUefa, MeczU, Rozg, SezonUefa, Etap } from "../../src/engine/generatorPucharowEuropejskich/typy";
 
+import { KADRY } from "../../src/data/kluby-europejskie/kadry";
+import { ALIASY_DANYCH } from "../../src/data/kluby-europejskie";
+import type { Silnik } from "../../src/engine/generatorPucharowEuropejskich/symulacja";
+import { kadraZastepcza } from "../../src/engine/generatorPucharowEuropejskich/skladyZastepcze";
+import { krolowieStrzelcow } from "../../src/engine/generatorPucharowEuropejskich/symulacja";
+// silnik testu: prawdziwe kadry klubów zagranicznych (jak gra.ts → kadraDoSkladu), polskie — bez kadr (świat gry nie jest tu tworzony)
+const SILNIK_TEST: Silnik = { kadra: (k, sz) => { const w = KADRY[k] ?? KADRY[ALIASY_DANYCH[k]]; return w?.length ? w.map(([im, nz, , , poz, , nr]) => ({ n: im ? `${im[0]}. ${nz}` : nz, poz, ...(nr ? { nr } : {}) })) : kadraZastepcza(k, sz.uczestnicy[k]?.kraj ?? "", sz.rok); } };
 const argv = process.argv.slice(2);
 let bledy = 0, ok = 0;
 const sprawdz = (warunek: boolean, opis: string, szczegoly?: unknown) => {
@@ -79,7 +86,7 @@ function sezon(rok: number, h: HistoriaUefa, ziarno: number, przesun = 0): { sz:
   const { wejscie, przydzialPL } = obsadaSezonu(rok, ziarno, h, { tabela: t, zdobywcaPP: t[(rok + przesun) % 7] });
   const sz = utworzSezon(wejscie); sz.przydzialPL = przydzialPL; // jak gra.ts (nowySezonGry)
   // migawka fazy ligowej po losowaniu (referencje — wyniki dopisują się w trakcie; po zamknięciu tabeli mecze zagraniczne znikają z zapisu)
-  przetworzDo(sz, `${rok}-09-05`);
+  przetworzDo(sz, `${rok}-09-05`, SILNIK_TEST);
   const migawkaLP = Object.fromEntries(ROZG.map((r) => [r, (sz.rozg[r].lpMecze ?? []).map((id) => sz.mecze[id])])) as Record<Rozg, MeczU[]>;
   // wszystkie mecze sezonu (w tym usuwane później): śledzimy daty po drodze
   return { sz, migawkaLP };
@@ -94,7 +101,7 @@ for (const rok of [2026, 2027, 2028]) {
   const mecze = new Map<string, MeczU>();
   const zbierz = () => { for (const m of Object.values(sz.mecze)) { mecze.set(m.id, m); for (const k of [m.d, m.g]) { const a = terminyDruzyn.get(k) ?? []; if (!a.includes(`${m.data}|${m.id}`)) a.push(`${m.data}|${m.id}`); terminyDruzyn.set(k, a); } } };
   zbierz();
-  for (const d of ["10-01", "11-15", "12-20", "01-31", "03-01", "04-01", "05-01", "06-30"]) { przetworzDo(sz, `${d < "07" ? rok + 1 : rok}-${d}`); zbierz(); }
+  for (const d of ["10-01", "11-15", "12-20", "01-31", "03-01", "04-01", "05-01", "06-30"]) { przetworzDo(sz, `${d < "07" ? rok + 1 : rok}-${d}`, SILNIK_TEST); zbierz(); }
   sezony.push(sz);
   const pl = Object.values(sz.uczestnicy).filter((u) => u.kraj === "POL");
   console.log(`  ${rok}/${String(rok + 1).slice(2)}: Polska ${sz.ranking.indexOf("POL") + 1}. · ${pl.map((u) => `${u.nazwa} ${u.start!.r} ${u.start!.e}`).join(" · ")} · mistrzowie: ${ROZG.map((r) => sz.uczestnicy[sz.rozg[r].mistrz!]?.nazwa).join(" / ")}`);
@@ -200,6 +207,16 @@ for (const rok of [2026, 2027, 2028]) {
   // rozmiar zapisu
   const kb = JSON.stringify(sz).length / 1024;
   sprawdz(kb < 260, `${rok}: rozmiar sezonu w zapisie < 260 KB`, `${kb.toFixed(0)} KB`);
+  // strzelcy (kadry prawdziwe): klasyfikacja od fazy ligowej, suma goli zgodna z meczami
+  for (const r of ROZG) {
+    const top = krolowieStrzelcow(sz, r, 3);
+    const lpGole = [...mecze.values()].filter((m) => m.r === r && ["LP", "KPO", "R16", "QF", "SF", "F"].includes(m.e)).reduce((a, m) => a + (m.gd ?? 0) + (m.gg ?? 0), 0);
+    const wpisane = Object.values(sz.strzelcy?.[r] ?? {}).reduce((a, g) => a + g, 0);
+    sprawdz(top.length > 0 && wpisane > 0.9 * lpGole && wpisane <= lpGole, `${rok} ${r}: klasyfikacja strzelców z prawdziwych kadr`, { top, wpisane, lpGole });
+    if (rok === 2026) console.log(`  ${r} — król strzelców: ${top.map((x) => `${x.nazwa} (${x.klub}) ${x.gole}`).join(", ")}`);
+  }
+  const zStrz = Object.values(sz.mecze).filter((m) => m.strz?.length);
+  sprawdz(zStrz.every((m) => m.strz!.filter((x) => x[1] === 0).length <= m.gd! && m.strz!.filter((x) => x[1] === 1).length <= m.gg!), `${rok}: strzelcy zgodni z wynikiem meczu`);
   archiwizuj(h, sz);
   sprawdz(h.polska[rok]?.wsp === wspSezonuKraju(sz, "POL"), `${rok}: archiwum — współczynnik Polski`);
 }
@@ -234,13 +251,13 @@ sekcja("A8. Współczynnik federacji z wyników gry zmienia listę dostępu");
 // ================================================================ A9. determinizm ================================================================
 sekcja("A9. Determinizm");
 {
-  const pelny = (z: number) => { const t = tabelaPL(); const { wejscie } = obsadaSezonu(2027, z, h, { tabela: t, zdobywcaPP: t[3] }); const sz = utworzSezon(wejscie); przetworzDo(sz, "2028-06-30"); return JSON.stringify(sz); };
+  const pelny = (z: number) => { const t = tabelaPL(); const { wejscie } = obsadaSezonu(2027, z, h, { tabela: t, zdobywcaPP: t[3] }); const sz = utworzSezon(wejscie); przetworzDo(sz, "2028-06-30", SILNIK_TEST); return JSON.stringify(sz); };
   const a = pelny(77), b = pelny(77), c = pelny(78);
   sprawdz(a === b, "to samo ziarno → identyczny sezon");
   sprawdz(a !== c, "inne ziarno → inny sezon");
   // przetwarzanie w kawałkach = jednym ciągiem (nadrabianie dni po ładowaniu leniwym)
   const t = tabelaPL(); const { wejscie } = obsadaSezonu(2027, 77, h, { tabela: t, zdobywcaPP: t[3] });
-  const sz = utworzSezon(wejscie); for (let d = new Date("2027-06-01T12:00:00"); d <= new Date("2028-06-30T12:00:00"); d.setDate(d.getDate() + 3)) przetworzDo(sz, d.toISOString().slice(0, 10)); przetworzDo(sz, "2028-06-30");
+  const sz = utworzSezon(wejscie); for (let d = new Date("2027-06-01T12:00:00"); d <= new Date("2028-06-30T12:00:00"); d.setDate(d.getDate() + 3)) przetworzDo(sz, d.toISOString().slice(0, 10), SILNIK_TEST); przetworzDo(sz, "2028-06-30", SILNIK_TEST);
   sprawdz(JSON.stringify(sz) === a, "przetwarzanie dzień po dniu = jednym ciągiem (idempotentne nadrabianie)");
 }
 

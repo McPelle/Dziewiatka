@@ -108,7 +108,7 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
     kolizja = true; g0 = 0;
     const nd = wolny(kd.pole, [kg.pole[0]], d0 + 1);
     d0 = nd >= 0 ? nd : d0;
-    uwagi.push(`⚠ Kolizja strojów: ${gosc.nazwa} nie przywiózł kompletu w innych barwach. Na polecenie sędziego ${dom.nazwa} zmienia stroje (§ 13 ust. 2 uchwały PZPN IX/140) — odpowiedzialność dyscyplinarną ponosi drużyna gości.`);
+    uwagi.push(`⚠ Kolizja strojów: ${gosc.nazwa} nie przywiózł kompletu w innych barwach. Na polecenie sędziego ${dom.nazwa} zmienia stroje — odpowiedzialność dyscyplinarną ponosi drużyna gości.`);
   }
   const pola = [kd.pole[d0], kg.pole[g0]];
   // § 13 ust. 3: bramkarze kontrastują z obiema drużynami (i ze sobą nawzajem)

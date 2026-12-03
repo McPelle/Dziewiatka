@@ -43,7 +43,7 @@ export interface NowaTozsamosc { imie: string; nazwisko: string; dna: number }
  * `zajete` — klucze osób, z którymi nie może się powtórzyć (np. koledzy z kadry). Nigdy nie zwraca prawdziwej osoby.
  */
 export function nowaTozsamosc(s: Pick<StanGry, "sezon" | "sciezka">, klub: Pick<Klub, "nazwa" | "miasto"> & { woj?: string } | undefined, klucz: string,
-  o: { wiek?: number; kraj?: string; rola?: "zawodnik" | "trener" | "sztab"; zajete?: Set<string> } = {}): NowaTozsamosc {
+  o: { wiek?: number; kraj?: string; rola?: "zawodnik" | "trener" | "sztab"; zajete?: Set<string>; nazwisko?: string } = {}): NowaTozsamosc {
   const woj = klub ? wojKlubu(klub) : undefined;
   const rokUr = s.sezon - (o.wiek ?? 25);
   const obcy = o.kraj && o.kraj !== "Polska" ? narodowoscKraju(o.kraj) : undefined;
@@ -55,8 +55,10 @@ export function nowaTozsamosc(s: Pick<StanGry, "sezon" | "sciezka">, klub: Pick<
     else {
       // zawodnicy: imiona roczników 1990+; trenerzy i sztab (starsi): imiona pokoleń (generatorSwiata)
       imie = rokUr >= 1986 ? imieRocznika(rokUr, r) : noweImie(new Los(`imie:${dna}`), "M", rokUr, woj);
-      nazwisko = nazwiskoRegionu(s.sciezka, woj ?? klub?.miasto, r);
+      nazwisko = nazwiskoRegionu(s.sciezka, woj, r);
     }
+    // zbieżność z prawdziwą osobą: najpierw inne imię przy tym samym nazwisku (częstość nazwisk w regionie się nie zmienia)
+    if (o.nazwisko && p < 20) nazwisko = o.nazwisko;
     const k = kluczOsoby(imie, nazwisko);
     if (czyRealnaOsoba(imie, nazwisko) || o.zajete?.has(k)) continue;
     o.zajete?.add(k);

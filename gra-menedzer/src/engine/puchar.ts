@@ -240,7 +240,7 @@ function nowyPucharWew(s: StanGry): Puchar {
     if (start === 99) { // klub bez prawa startu w tym sezonie (np. beniaminek 2. ligi — pkt 2.2: uprawnieni uczestnicy lig z poprzedniego sezonu)
       p.faza = "odpadl"; p.fazaGry = "glowny"; p.rundaAI = 0; p.pole = pole; p.nazwaRundy = NAZWY_GLOWNY[0];
       p.harmonogram = harmonogramWgDat(s, true, 0, NAZWY_GLOWNY.length, 0) ?? harmonogramRund(NAZWY_GLOWNY.length, kolejek);
-      wiadomosc(s, `📋 STS Puchar Polski ${s.sezon}/${(s.sezon + 1) % 100}: Wasz klub nie ma prawa startu w tej edycji — na szczeblu centralnym grają drużyny Ekstraklasy, 1. i 2. ligi z POPRZEDNIEGO sezonu oraz 16 zdobywców PP ZPN (regulamin PZPN 2026/27, pkt 2.2). Drabinkę śledzisz w zakładce Puchary.`);
+      wiadomosc(s, `📋 STS Puchar Polski ${s.sezon}/${(s.sezon + 1) % 100}: Wasz klub nie ma prawa startu w tej edycji — na szczeblu centralnym grają drużyny Ekstraklasy, 1. i 2. ligi z POPRZEDNIEGO sezonu oraz 16 zdobywców PP ZPN. Drabinkę śledzisz w zakładce Puchary.`);
       return p;
     }
     for (let r = 0; r < start; r++) {
@@ -743,6 +743,6 @@ export function wycofajZgloszenie(s: StanGry): string | null {
   const kod = zpnSciezki(s.sciezka).kod; const kl = klasaPP(s, s.mojKlub);
   const kara = kod === "WM" ? ({ III: 3000, IV: 2500, OKR: 2000 } as Record<string, number>)[kl ?? ""] ?? 500 : 0;
   if (kara) s.kluby[s.mojKlub].kasa -= kara;
-  wiadomosc(s, `📝 Klub wycofał zgłoszenie do ${pucharRegion(s).gen} przed rozpoczęciem rozgrywek${kara ? ` — kara ${zl(kara)} (regulamin WPP WMZPN, pkt 10.2).` : " — bez kar (udział Twojej klasy jest dobrowolny)."}`);
+  wiadomosc(s, `📝 Klub wycofał zgłoszenie do ${pucharRegion(s).gen} przed rozpoczęciem rozgrywek${kara ? ` — kara ${zl(kara)} za wycofanie zgłoszenia.` : " — bez kar (udział Twojej klasy jest dobrowolny)."}`);
   return null;
 }
