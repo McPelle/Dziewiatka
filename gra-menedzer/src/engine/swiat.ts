@@ -411,7 +411,8 @@ export function generujKariere(s: StanGry, z: Zawodnik, aktualnyKlub: string): W
     for (let n = 0; n < sezonyDoNaliczenia; n++) { const m = losInt(14, 28); mecze += m; gole += goleNaSezon(z.poz, m); }
     wpisy.push({ klub: klubNazwa, od, do: biezacy ? null : rok, mecze, gole });
   }
-  return wpisy;
+  // reguły spójności (generatorKarier/sciezka.ts): rosnąco, bez nakładania, rezerwy w ramach klubu, jeden otwarty etap
+  return naprawKariere(wpisy, { sezon, rokUr: sezon - z.wiek, obecnyKlub: aktualnyKlub });
 }
 
 /** Wpis obecnego klubu (otwarty etap) albo undefined. */

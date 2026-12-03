@@ -137,7 +137,7 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
    BRAK: Zasady awansów klas A/B: pobrano uchwałę Podokręgu Rzeszów (2026/27) i zasady Krosno/Dębica 2025/26; Jarosław i Stalowa Wola — brak opublikowanych PDF (przydział grup wg nazwy podokręgu i położenia klubów).
    BRAK: Nagrody za mistrzostwa lig — brak potwierdzonych źródeł (tylko nagrody PP wg regulaminu).
 
-6. STADIONY 3D (OSM, scripts/stadiony): 442/535 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 483/535 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | podkarpackie
@@ -148,7 +148,7 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    3%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    2%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |    2%
-   stadion 3D (OSM)          84%    80%    71%    56%    77%    66%    53%    72%    80%    87%    71%  |   59%
+   stadion 3D (OSM)          86%    84%    73%    71%    79%    77%    63%    79%    87%    90%    75%  |   65%
    (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 535)
 
 BŁĘDY KRYTYCZNE: 0
