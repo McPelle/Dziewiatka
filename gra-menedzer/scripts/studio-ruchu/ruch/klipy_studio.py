@@ -15,6 +15,7 @@ def katalog(styl, nazwa_stylu):
         st = dict(styl, kadencja=1.0) if kontakt else styl  # klipy z kontaktem piłki: tempo stałe (gra czeka na kontakt po 0,43 s)
         k = KlipMocap(nazwa + sfx, wz, styl=st, opis=opis, **kw); k.grupa = grupa; K.append(k)
         k.kontakt_s = (kontakt / k.T) if kontakt else None
+        if kontakt: k.prog_skoku = 70  # stopa przy kontakcie ~12–13 m/s (nagranie): duże obroty stopy na klatkę są prawdziwe
         return k
     # —— strzały: trzy wykonania z nagrań (różni wykonawcy) — gra wybiera z DNA
     M('strzalPodbicie', 'strzal_10_02', 'strzal', 'strzał podbiciem — mocap: ostatni krok, noga postawna obok piłki, zamach, kontakt, wybrzmienie', kontakt=0.43)
@@ -31,7 +32,7 @@ def katalog(styl, nazwa_stylu):
     M('lawkaWstaje', 'lawka_wstaje', 'lawka', 'wstawanie z ławki (mocap)', tempo=1.15)
     M('trenerZlosc', 'zlosc', 'lawka', 'trener/rezerwowy: gestykulacja ze złością (mocap)')
     # —— cieszynki
-    M('radoscGwiazda', 'gwiazda', 'cieszynka', 'cieszynka: gwiazda (mocap)', slizg_dozwolony=True)
+    M('radoscGwiazda', 'gwiazda', 'cieszynka', 'cieszynka: gwiazda (mocap)', slizg_dozwolony=True); K[-1].prog_skoku = 90; K[-1].lezy = True
     K += katalog_pilkarz(styl, sfx)
     K += katalog_bramkarz(styl, sfx)
     K += katalog_sedzia_lawka(styl, sfx)

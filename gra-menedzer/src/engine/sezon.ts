@@ -2407,10 +2407,12 @@ function nowySezonWlasciwy(s: StanGry) {
     const ost = s.ligi.length - 1;
     if (/klasa (b|c)\b/i.test(s.ligi[ost].nazwa)) {
       const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
+      // Sufit grupy: typowa +2 i najwyżej +2 względem minionego sezonu (ZPN nie powiększa grupy skokowo w jedno lato).
+      const sufit = Math.min(typowa + 2, tabele[ost].length + 2);
       // Reaktywacje: kluby wycofane z rozgrywek wracają pod tą samą nazwą (herb, barwy, stadion, historia) — od najniższej klasy.
       const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && k.wycofany.powrot <= s.sezon + 1 && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
       for (const k of doReaktywacji.slice(0, 2)) {
-        if (nowe[ost].length >= typowa + 2) break;
+        if (nowe[ost].length >= sufit) break;
         const przerwa = s.sezon + 1 - k.wycofany!.sezon;
         k.wycofany = undefined;
         const id = wprowadzKlub(s, { nazwa: k.nazwa, skrot: k.skrot, miasto: k.miasto, herb: k.herb }, ost + 1);
@@ -2418,7 +2420,7 @@ function nowySezonWlasciwy(s: StanGry) {
         wiadomosc(s, `🔁 Reaktywacja! ${k.nazwa} wraca do gry po ${przerwa} ${przerwa === 1 ? "sezonie" : "sezonach"} przerwy — długi spłacone, klub startuje w rozgrywkach: ${s.ligi[ost].nazwa}.`);
       }
       let ile = (szansa(0.45) ? 1 : 0) + (szansa(0.15) ? 1 : 0);
-      ile = Math.min(ile, Math.max(0, typowa + 2 - nowe[ost].length));
+      ile = Math.min(ile, Math.max(0, sufit - nowe[ost].length));
       for (let j = 0; j < ile; j++) {
         const id = zalozNowyKlub(s, ost);
         if (id) nowe[ost].push(id);

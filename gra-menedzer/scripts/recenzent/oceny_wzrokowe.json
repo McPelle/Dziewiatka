@@ -1026,17 +1026,17 @@
    "poprawki": []
   },
   "mecz3d_ekstraklasa_dzien/kamera_zza_bramki": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 5,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
     "realizm": 5,
-    "bledy": 3,
+    "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "uwagi": "Przy 390×844 (prezentacja drużyn) wybrana kamera ignorowana — obraz identyczny jak TV, przycisk podświetlony. Przy 430×932 (już po prezentacji) kamera działa, ale kadr zbliżenia jest daleki, a zawodnicy drobni i kanciaści.",
    "poprawki": [
     {
      "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
@@ -1050,17 +1050,17 @@
    ]
   },
   "mecz3d_ekstraklasa_dzien/kamera_z_gory": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 5,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
     "realizm": 5,
-    "bledy": 3,
+    "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "uwagi": "Przy 390×844 (prezentacja drużyn) wybrana kamera ignorowana — obraz identyczny jak TV, przycisk podświetlony. Przy 430×932 (już po prezentacji) kamera działa, ale kadr zbliżenia jest daleki, a zawodnicy drobni i kanciaści.",
    "poprawki": [
     {
      "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
@@ -1074,17 +1074,17 @@
    ]
   },
   "mecz3d_ekstraklasa_dzien/kamera_zblizenie": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 5,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
     "realizm": 5,
-    "bledy": 3,
+    "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "uwagi": "Przy 390×844 (prezentacja drużyn) wybrana kamera ignorowana — obraz identyczny jak TV, przycisk podświetlony. Przy 430×932 (już po prezentacji) kamera działa, ale kadr zbliżenia jest daleki, a zawodnicy drobni i kanciaści.",
    "poprawki": [
     {
      "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
@@ -1098,20 +1098,20 @@
    ]
   },
   "mecz3d_ekstraklasa_dzien/kamera_kamera_zawodnika": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 4,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
-    "realizm": 4,
+    "realizm": 5,
     "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "„Kamera zawodnika” pokazuje widok z góry na środek pustego boiska — zawodnicy jako kropki przy krawędziach; to nie jest kamera zza zawodnika.",
+   "uwagi": "Przy 390×844 „Kamera zawodnika” pokazała widok z góry na środek pustego boiska (zawodnicy jako kropki przy krawędziach); przy 430×932 — wysoki kadr zza zawodnika. Zachowanie niestabilne.",
    "poprawki": [
     {
-     "problem": "„Kamera zawodnika” w Ekstraklasie (1. min) = widok z góry na pustą murawę; w klasie B działa poprawnie (zza pleców) — błąd zależny od stanu/rozpoczęcia",
+     "problem": "„Kamera zawodnika” czasem (390×844, 1. min Ekstraklasy) = widok z góry na pustą murawę; w innych przebiegach poprawnie zza pleców — błąd zależny od chwili przełączenia (np. tuż po rozpoczęciu/w trakcie prezentacji)",
      "priorytet": 1,
      "pliki": [
       "src/ui/three/Mecz3D.tsx"
@@ -1237,17 +1237,17 @@
    "poprawki": []
   },
   "mecz3d_ekstraklasa_noc/kamera_zza_bramki": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 5,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
     "realizm": 5,
-    "bledy": 3,
+    "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "uwagi": "Przy 390×844 (prezentacja drużyn) wybrana kamera ignorowana — obraz identyczny jak TV, przycisk podświetlony. Przy 430×932 (już po prezentacji) kamera działa, ale kadr zbliżenia jest daleki, a zawodnicy drobni i kanciaści.",
    "poprawki": [
     {
      "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
@@ -1261,17 +1261,17 @@
    ]
   },
   "mecz3d_ekstraklasa_noc/kamera_z_gory": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 5,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
     "realizm": 5,
-    "bledy": 3,
+    "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "uwagi": "Przy 390×844 (prezentacja drużyn) wybrana kamera ignorowana — obraz identyczny jak TV, przycisk podświetlony. Przy 430×932 (już po prezentacji) kamera działa, ale kadr zbliżenia jest daleki, a zawodnicy drobni i kanciaści.",
    "poprawki": [
     {
      "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
@@ -1285,17 +1285,17 @@
    ]
   },
   "mecz3d_ekstraklasa_noc/kamera_zblizenie": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 5,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
     "realizm": 5,
-    "bledy": 3,
+    "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "uwagi": "Przy 390×844 (prezentacja drużyn) wybrana kamera ignorowana — obraz identyczny jak TV, przycisk podświetlony. Przy 430×932 (już po prezentacji) kamera działa, ale kadr zbliżenia jest daleki, a zawodnicy drobni i kanciaści.",
    "poprawki": [
     {
      "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
@@ -1309,20 +1309,20 @@
    ]
   },
   "mecz3d_ekstraklasa_noc/kamera_kamera_zawodnika": {
-   "ocena": 3,
+   "ocena": 4,
    "data": "2026-12-03",
    "kryteria": {
     "czytelnosc": 4,
-    "spojnosc": 4,
+    "spojnosc": 5,
     "grafika": 5,
-    "realizm": 4,
+    "realizm": 5,
     "bledy": 4,
     "plynnosc": null
    },
-   "uwagi": "„Kamera zawodnika” pokazuje widok z góry na środek pustego boiska — zawodnicy jako kropki przy krawędziach; to nie jest kamera zza zawodnika.",
+   "uwagi": "Przy 390×844 „Kamera zawodnika” pokazała widok z góry na środek pustego boiska (zawodnicy jako kropki przy krawędziach); przy 430×932 — wysoki kadr zza zawodnika. Zachowanie niestabilne.",
    "poprawki": [
     {
-     "problem": "„Kamera zawodnika” w Ekstraklasie (1. min) = widok z góry na pustą murawę; w klasie B działa poprawnie (zza pleców) — błąd zależny od stanu/rozpoczęcia",
+     "problem": "„Kamera zawodnika” czasem (390×844, 1. min Ekstraklasy) = widok z góry na pustą murawę; w innych przebiegach poprawnie zza pleców — błąd zależny od chwili przełączenia (np. tuż po rozpoczęciu/w trakcie prezentacji)",
      "priorytet": 1,
      "pliki": [
       "src/ui/three/Mecz3D.tsx"
@@ -1664,14 +1664,14 @@
    "uwagi": "Prawdziwe kluby krakowskiej okręgówki — świetnie; ale „Jutrzenka Giebułtów” bez herbu (puste miejsce).",
    "poprawki": [
     {
-     "problem": "Brak herbu klubu (puste pole) — np. Jutrzenka Giebułtów (okręgówka Kraków)",
+     "problem": "Puste miejsce zamiast herbu (Jutrzenka Giebułtów): HTTP 404 na /assets/assets/herby/5941.<hash>.png — bundle wskazuje inny hash niż plik w buildzie (herb podmieniony w trakcie expo export)",
      "priorytet": 2,
      "pliki": [
-      "src/ui/Herb.tsx",
-      "scripts/herby-logotypy/"
+      "scripts/build-strona.mjs",
+      "src/ui/Herb.tsx"
      ],
-     "wykonawca": "herby i logotypy",
-     "propozycja": "herb z generatora HerbGen jako zastępstwo zamiast pustego miejsca + dopisać do listy braków"
+     "wykonawca": "wydajność (paczka, 3D)",
+     "propozycja": "build-strona: sprawdzać, czy każdy /assets/… z JS istnieje (inaczej przerwać build); Herb.tsx: przy błędzie ładowania pokazać herb z HerbGen zamiast pustki"
     }
    ]
   },
@@ -1893,10 +1893,10 @@
     "bledy": 7,
     "plynnosc": null
    },
-   "uwagi": "IV liga łódzka: Concordia Piotrków Trybunalski bez herbu (puste miejsce), herb GKS Bełchatów wygląda jak wycinek zdjęcia (stadion/budynek) zamiast herbu.",
+   "uwagi": "IV liga łódzka: Concordia Piotrków Trybunalski bez herbu (puste miejsce — prawdopodobnie ten sam błąd 404 buildu co Jutrzenka), herb GKS Bełchatów wygląda jak wycinek zdjęcia (stadion/budynek) zamiast herbu.",
    "poprawki": [
     {
-     "problem": "Herb GKS Bełchatów to fragment zdjęcia (zły plik), Concordia Piotrków Tryb. bez herbu",
+     "problem": "Herb GKS Bełchatów to fragment zdjęcia (zły plik)",
      "priorytet": 2,
      "pliki": [
       "scripts/herby-logotypy/",

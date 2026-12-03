@@ -79,7 +79,11 @@ export function odtworzNazwyLig(s: StanGry): void {
 const klasaZmienna = (n: string) => /klasa (a|b|c)\b/i.test(n) && !/okręgow/i.test(n);
 
 /** Decyzje ZPN o liczebności grup klas A/B/C (komunikaty wydziałów gier: grupy 12–16 drużyn). Zmienia typową liczebność
- *  grupy (s.rozmiaryStart) — silnik dopełnia/zmniejsza grupę przy najbliższych awansach i spadkach. */
+ *  grupy (s.rozmiaryStart) — silnik dopełnia/zmniejsza grupę przy najbliższych awansach i spadkach.
+ *  Zmiana w jednym sezonie najwyżej o 2 drużyny: ZPN dobiera drużyny z nowych zgłoszeń, reaktywacji i spadkowiczów
+ *  (regulaminy rozgrywek: „liczbę drużyn w grupach ustala wydział gier” po zakończeniu zgłoszeń) — nie skacze z 10 do 14
+ *  w jedno lato; mała grupa rośnie stopniowo przez kolejne sezony (np. 10 → 12 → 14). */
+const KROK_GRUPY = 2;
 export function liczebnoscGrup(s: StanGry, e: StanEpoki, ziarno: number): { liga: string; z: number; na: number }[] {
   const out: { liga: string; z: number; na: number }[] = [];
   if (!s.rozmiaryStart) return out;
@@ -89,9 +93,9 @@ export function liczebnoscGrup(s: StanGry, e: StanEpoki, ziarno: number): { liga
     const ile = s.ligi[i].kluby.length, typ = s.rozmiaryStart[i] ?? ile;
     const los = new Los(ziarno, "grupy", n, s.sezon);
     let na = typ;
-    if (ile <= 10 && typ < 14 && los.szansa(0.5)) na = 14;                      // za mała grupa — ZPN łączy/uzupełnia (min. 12)
-    else if (i === ost && ile >= 16 && typ > 14 && los.szansa(0.35)) na = 14;    // przerośnięta najniższa grupa — podział
-    else if (i === ost && ile <= 12 && typ <= 12 && los.szansa(0.08)) na = typ + 2; // napływ nowych zgłoszeń
+    if (ile <= 10 && typ < 14 && los.szansa(0.5)) na = Math.min(14, typ + KROK_GRUPY);        // za mała grupa — ZPN uzupełnia stopniowo (cel 12–14)
+    else if (i === ost && ile >= 16 && typ > 14 && los.szansa(0.35)) na = Math.max(14, typ - KROK_GRUPY); // przerośnięta najniższa grupa — mniej drużyn
+    else if (i === ost && ile <= 12 && typ <= 12 && los.szansa(0.08)) na = typ + (los.szansa(0.5) ? 1 : KROK_GRUPY); // napływ nowych zgłoszeń
     if (na !== typ) {
       s.rozmiaryStart[i] = na;
       out.push({ liga: n, z: typ, na });

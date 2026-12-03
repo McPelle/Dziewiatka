@@ -1,5 +1,5 @@
 # Dodatkowe metryki studia (uzupełniają scripts/silnik/ruch/metryki.py):
-#  • przeprost łokcia: kąt zgięcia ze znakiem (oś zawiasu z pozy spoczynkowej) — ujemny = łokieć wygięty „na zewnątrz”;
+#  • przeprost łokcia: kąt zgięcia ze znakiem (kierunek zgięcia w układzie ramienia, kalibrowany pozą wzorcową) — ujemny = łokieć wygięty „na zewnątrz”;
 #  • penetracja ciała: stawy (kolana, łokcie, dłonie, miednica, klatka, głowa) z promieniem ciała nie mogą wejść pod murawę
 #    (ważne w upadkach, paradach, wślizgach, wstawaniu);
 #  • zakres miednicy w pionie i największa prędkość dłoni/stopy (kontrola dynamiki: strzał ~15–20 m/s stopy, rzut ~12–15 m/s dłoni).
@@ -15,11 +15,18 @@ def analizuj(sz, k, klatki):
     plan = getattr(k, 'p', None)
     S = (lambda t: plan.S(t)) if plan is not None else (lambda t: Vector())
     lok_min = 999.0; pen = 0.0; pen_gdzie = ''; v_dlon = 0.0; v_stopa = 0.0; prev = None
-    # oś zawiasu łokcia w spoczynku
-    n0 = {}
+    # kierunek zgięcia łokcia w układzie ramienia, kalibrowany pozą wzorcową generatora (ręka wzdłuż ciała, łokieć 90°,
+    # przedramię do przodu) — oś zawiasu z samej pozy spoczynkowej jest nieokreślona (ręka prawie prosta)
+    fref = {}
+    zap = (dict(sz.lok), sz.loc_m.copy() if hasattr(sz.loc_m, 'copy') else sz.loc_m)
+    sz.reset()
     for st in 'lr':
-        S0 = sz.rest['upperarm_' + st].translation; E0 = sz.rest['lowerarm_' + st].translation; W0 = sz.rest['hand_' + st].translation
-        n0[st] = (E0 - S0).cross(W0 - E0)
+        sz.reka_fk(st, 52, 0, 0, 90)
+        sz._M = None
+        D = sz.delta('upperarm_' + st).inverted()
+        u = D @ (sz.pozycja('lowerarm_' + st) - sz.pozycja('upperarm_' + st)); c = D @ (sz.pozycja('hand_' + st) - sz.pozycja('lowerarm_' + st))
+        fref[st] = (c - u * (c.dot(u) / u.length_squared)).normalized()
+    sz.lok, sz.loc_m = zap; sz._M = None
     for i, (lok, loc) in enumerate(klatki):
         sz.lok = dict(lok); sz.lok.setdefault('Root', Quaternion()); sz.loc_m = loc; sz._M = None
         pts = {}
@@ -27,8 +34,9 @@ def analizuj(sz, k, klatki):
             Sh = sz.pozycja('upperarm_' + st); E = sz.pozycja('lowerarm_' + st); W = sz.pozycja('hand_' + st)
             u, c = E - Sh, W - E
             kat = math.degrees(u.angle(c)) if u.length > 1e-6 and c.length > 1e-6 else 0.0
-            os_ = sz.delta('upperarm_' + st) @ n0[st]
-            if u.cross(c).dot(os_) < 0 and kat > 3: kat = -kat
+            D = sz.delta('upperarm_' + st).inverted(); ul, cl = D @ u, D @ c
+            perp = cl - ul * (cl.dot(ul) / max(ul.length_squared, 1e-9))
+            if kat > 8 and perp.length > 1e-6 and perp.normalized().dot(fref[st]) < -0.3: kat = -kat  # zgięcie „do tyłu” względem zawiasu
             lok_min = min(lok_min, kat)
             pts['hand_' + st] = sz.pozycja('hand_' + st, ogon=True); pts['toe_' + st] = sz.pozycja('ball_' + st, ogon=True)
         for n, r in PROMIEN.items():

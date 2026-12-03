@@ -9,6 +9,7 @@ import { PILKARZ_GLB } from "./modelPilkarza";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { haszDna, losDna, profilWygladu, type RolaOsoby } from "../../engine/dna";
+import { klipStudia } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 
 let gltf: GLTF | null = null;
 let gltfCywil: GLTF | null = null;
@@ -548,6 +549,7 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     const k2 = (r.g?.userData.paradaWysoka ? "paradaWysoka" : "paradaNiska") + (klip === "paradaP" ? "P" : "L"); if (r.akcje[k2]) klip = k2;
   }
   if (klip === "radosc" && r.styl && r.jednorazowa !== klip) { const k2 = CIESZYNKI[r.styl.cieszynka % CIESZYNKI.length]; if (r.akcje[k2]) klip = k2; }
+  klip = klipStudia(r, poza, klip, lustro, v) ?? klip; // wariant ze studia ruchu (DNA osoby), gdy paczka już wczytana
   if (klip && r.akcje[klip]) {
     if (r.jednorazowa !== klip) {
       // płynne przejście: pozy sceniczne (rozmowa, szatnia) przenikają się dłużej niż akcje meczowe
@@ -557,7 +559,7 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
       for (const n of LOKO) r.akcje[n]?.fadeOut(fade);
       for (const n of ["przyspieszenie", "hamowanie"]) if (r.auto?.n === n) { r.akcje[n]?.fadeOut(fade); r.auto = undefined; }
       r.jednorazowa = klip;
-      r.korzen.scale.x = (lustro && klip === "parada" && !r.akcje.paradaL) || (r.styl?.lewonozny && (klip === "strzal" || klip === "podanie")) ? -1 : 1; // lewonożni — lustrzany strzał/podanie
+      r.korzen.scale.x = (lustro && klip === "parada" && !r.akcje.paradaL) || (r.styl?.lewonozny && /^(strzal|podanie)/.test(klip)) ? -1 : 1; // lewonożni — lustrzany strzał/podanie
     }
   } else {
     if (r.jednorazowa) {

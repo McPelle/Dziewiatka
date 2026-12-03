@@ -64,11 +64,11 @@ def piastkowanie(T):
         (0.18, dict(pz=-0.10, ppitch=6, s_pitch=6, L_gy=-0.30, L_gx=0.14, R_gx=-0.14, R_gy=0.05, R_pitch=25, L_pitch=0, L_abd=40, R_abd=40, L_sw=20, R_sw=20, L_el=60, R_el=60, L_tw=0, R_tw=0)),
         (0.30, dict(pz=-0.20, ppitch=10, L_pitch=0, R_lift=0.05, R_gy=-0.10, L_piesc=1, R_piesc=1)),
         (0.40, dict(pz=0.0, ppitch=-2, s_pitch=-6, R_w=1, R_bx=-0.12, R_by=-0.40, R_bz=-0.40, R_pitch=40, R_kpe=50, L_pitch=40,
-                    L_ik=1, R_ik=1, L_hx=0.10, R_hx=-0.10, L_hy=-0.25, R_hy=-0.25, L_hz=1.55, R_hz=1.55, L_ex=1, R_ex=-1, L_ez=-0.5, R_ez=-0.5, h_pitch=-30, stab=0.0)),
-        (0.50, dict(L_hy=-0.55, R_hy=-0.55, L_hz=2.35, R_hz=2.35, s_pitch=-12, h_pitch=-36)),  # uderzenie pięściami
-        (0.64, dict(L_ik=0.6, R_ik=0.6, L_hy=-0.40, R_hy=-0.40, L_hz=1.9, R_hz=1.9, R_bz=-0.55)),
+                    L_abd=30, R_abd=30, L_sw=-55, R_sw=-55, L_el=130, R_el=130, L_tw=20, R_tw=20, h_pitch=-30, stab=0.0)),
+        (0.50, dict(L_abd=-115, R_abd=-115, L_sw=-55, R_sw=-55, L_el=5, R_el=5, L_tw=0, R_tw=0, s_pitch=-12, h_pitch=-36)),  # uderzenie pięściami
+        (0.64, dict(L_abd=-60, R_abd=-60, L_sw=-40, R_sw=-40, L_el=50, R_el=50, R_bz=-0.55)),
         (0.74, dict(R_w=0, R_gy=-0.10, R_gx=-0.16, R_lift=0, R_pitch=0, R_kpe=0, L_pitch=0, pz=-0.02)),
-        (0.84, dict(pz=-0.16, ppitch=10, L_ik=0, R_ik=0, L_abd=35, R_abd=35, L_sw=-20, R_sw=-20, L_el=50, R_el=50, h_pitch=0, stab=0.8)),
+        (0.84, dict(pz=-0.16, ppitch=10, L_abd=35, R_abd=35, L_sw=-20, R_sw=-20, L_el=50, R_el=50, h_pitch=0, stab=0.8)),
         (1.00, dict(GOTOWY, L_piesc=0, R_piesc=0, L_gy=-0.28, R_gy=-0.12)),
     ]
     return pozy, lot_balistyczny(0.38, 0.74, T, z0=-0.02, stopy=0.0)
@@ -80,12 +80,12 @@ def wyjscie_do_dosrodkowania(T):
         (0.14, dict(pz=-0.08, ppitch=6, s_pitch=6, R_gy=-0.20, R_gx=-0.14, L_gx=0.14, R_pitch=0, L_gy=0.02, L_pitch=20, L_abd=40, R_abd=40, L_sw=10, R_sw=10, L_el=40, R_el=40, L_tw=0, R_tw=0, h_pitch=-20, stab=0.4)),
         (0.28, dict(pz=-0.18, L_gy=-0.36, L_pitch=0, R_pitch=25, L_sw=30, R_sw=30)),
         (0.38, dict(pz=0.0, ppitch=-2, s_pitch=-8, R_w=1, R_bx=-0.12, R_by=-0.42, R_bz=-0.36, R_pitch=40, R_kpe=55, L_pitch=40,
-                    L_ik=1, R_ik=1, L_hx=0.12, R_hx=-0.12, L_hy=-0.30, R_hy=-0.30, L_hz=2.25, R_hz=2.25, L_ex=1, R_ex=-1, L_ez=-0.2, R_ez=-0.2, h_pitch=-40, stab=0.0)),
-        (0.50, dict(L_hy=-0.38, R_hy=-0.38, L_hz=2.45, R_hz=2.45, L_hx=0.08, R_hx=-0.08)),  # chwyt w najwyższym punkcie
-        (0.64, dict(L_hy=-0.28, R_hy=-0.28, L_hz=1.40, R_hz=1.40, L_hx=0.10, R_hx=-0.10, R_bz=-0.55, h_pitch=0)),  # piłka do klatki
+                    L_abd=-110, R_abd=-110, L_sw=-40, R_sw=-40, L_el=30, R_el=30, L_tw=0, R_tw=0, h_pitch=-40, stab=0.0)),
+        (0.50, dict(L_abd=-128, R_abd=-128, L_sw=-35, R_sw=-35, L_el=18, R_el=18)),  # chwyt w najwyższym punkcie
+        (0.64, dict(L_abd=30, R_abd=30, L_sw=-50, R_sw=-50, L_el=120, R_el=120, L_tw=30, R_tw=30, R_bz=-0.55, h_pitch=0)),  # piłka do klatki
         (0.72, dict(R_w=0, R_gy=-0.12, R_gx=-0.16, R_lift=0, R_pitch=0, R_kpe=0, L_pitch=0, pz=-0.02)),
-        (0.84, dict(pz=-0.18, ppitch=12, s_pitch=14, L_hz=1.25, R_hz=1.25, h_pitch=14, stab=0.8)),
-        (1.00, koniec(L_gy=-0.38, R_gy=-0.14, **pilka_w_rekach(-0.26, 1.25))),
+        (0.84, dict(pz=-0.18, ppitch=12, s_pitch=14, L_el=125, R_el=125, h_pitch=14, stab=0.8)),
+        (1.00, koniec(L_gy=-0.38, R_gy=-0.14, L_abd=30, R_abd=30, L_sw=-50, R_sw=-50, L_el=120, R_el=120, L_tw=30, R_tw=30)),
     ]
     return pozy, lot_balistyczny(0.36, 0.72, T, z0=-0.02, stopy=0.0)
 
@@ -111,11 +111,11 @@ def chwyt_niski():
     return [
         (0.00, dict(GOTOWY)),
         (0.22, dict(pz=-0.40, ppitch=30, s_pitch=26, L_gy=-0.22, L_pitch=0, R_gy=0.12, R_pitch=50, R_yaw=-40, h_pitch=30, stab=0.5,
-                    L_ik=1, R_ik=1, L_hx=0.10, R_hx=-0.10, L_hy=-0.46, R_hy=-0.46, L_hz=0.20, R_hz=0.20, L_ex=1, R_ex=-1, L_ez=-0.2, R_ez=-0.2)),
-        (0.40, dict(pz=-0.48, R_w=0.8, R_bx=-0.10, R_by=0.30, R_bz=-0.40, R_pitch=70, L_hy=-0.40, R_hy=-0.40, L_hz=0.14, R_hz=0.14)),  # kontakt
-        (0.58, dict(pz=-0.40, ppitch=24, s_pitch=10, L_hy=-0.22, R_hy=-0.22, L_hz=0.95, R_hz=0.95, L_hx=0.08, R_hx=-0.08, h_pitch=18)),
-        (0.78, dict(pz=-0.12, ppitch=8, s_pitch=10, R_w=0, R_gy=-0.10, R_gx=-0.14, R_pitch=0, R_yaw=-6, L_hy=-0.24, R_hy=-0.24, L_hz=1.20, R_hz=1.20, h_pitch=8)),
-        (1.00, koniec(**pilka_w_rekach(-0.24, 1.25))),
+                    L_abd=35, R_abd=35, L_sw=-55, R_sw=-55, L_el=20, R_el=20, L_tw=0, R_tw=0)),
+        (0.40, dict(pz=-0.48, R_w=0.8, R_bx=-0.10, R_by=0.30, R_bz=-0.40, R_pitch=70, L_sw=-62, R_sw=-62, L_el=15, R_el=15)),  # kontakt
+        (0.58, dict(pz=-0.40, ppitch=24, s_pitch=10, L_abd=30, R_abd=30, L_sw=-55, R_sw=-55, L_el=90, R_el=90, L_tw=20, R_tw=20, h_pitch=18)),
+        (0.78, dict(pz=-0.12, ppitch=8, s_pitch=10, R_w=0, R_gy=-0.10, R_gx=-0.14, R_pitch=0, R_yaw=-6, L_sw=-50, R_sw=-50, L_el=120, R_el=120, L_tw=30, R_tw=30, h_pitch=8)),
+        (1.00, koniec(L_abd=30, R_abd=30, L_sw=-50, R_sw=-50, L_el=120, R_el=120, L_tw=30, R_tw=30)),
     ]
 
 

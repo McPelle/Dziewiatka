@@ -30,14 +30,14 @@ def karny():
 
 def kartka():
     return [(0.0, dict()),
-            (0.18, dict(R_ik=1, R_hx=0.06, R_hy=-0.12, R_hz=1.32, R_ex=-1, R_ez=-0.6, h_pitch=10)),  # dłoń do kieszonki na piersi
-            (0.32, dict(R_ik=0, **ramie('r', -150, -18, 3), s_pitch=-3, h_pitch=-6)),  # kartka w górę
+            (0.18, dict(**ramie('r', 45, -35, 125, 35), h_pitch=10)),  # dłoń do kieszonki na piersi
+            (0.32, dict(**ramie('r', -150, -18, 3, 0), s_pitch=-3, h_pitch=-6)),  # kartka w górę
             (0.80, dict(**ramie('r', -155, -16, 3))), (1.0, koniec())]
 
 
 def gwizdek():
-    return [(0.0, dict()), (0.25, dict(R_ik=1, R_hx=-0.03, R_hy=-0.16, R_hz=1.60, R_ex=-1, R_ez=-0.4, h_pitch=-6, stab=0.6)),
-            (0.40, dict(s_pitch=-4, pz=-0.02)), (0.55, dict(s_pitch=2, pz=-0.01)), (0.75, dict(R_hz=1.60)), (1.0, koniec())]
+    return [(0.0, dict()), (0.25, dict(**ramie('r', 35, -60, 145, 25), h_pitch=-6, stab=0.6)),
+            (0.40, dict(s_pitch=-4, pz=-0.02)), (0.55, dict(s_pitch=2, pz=-0.01)), (0.75, dict(R_el=146)), (1.0, koniec())]
 
 
 def korzysc():
@@ -67,9 +67,9 @@ def lawka_radosc(T):
 
 
 def za_glowe():
-    rece = dict(L_ik=1, R_ik=1, L_hx=0.10, R_hx=-0.10, L_hy=-0.02, R_hy=-0.02, L_hz=1.78, R_hz=1.78, L_ex=1, R_ex=-1, L_ez=0.6, R_ez=0.6)
+    rece = dict(**ramie('l', -95, -25, 135), **ramie('r', -95, -25, 135))  # dłonie na głowie (FK — łokieć zawsze w zawiasie)
     return [(0.0, dict()), (0.18, dict(rece, s_pitch=-10, h_pitch=-20, stab=0.3, py=0.04)), (0.40, dict(s_pitch=-14, h_pitch=-26, pyaw=10, s_yaw=6)),
-            (0.62, dict(s_pitch=8, h_pitch=20, pyaw=-6, s_yaw=-4, L_hz=1.74, R_hz=1.74)), (0.85, dict(s_pitch=4, h_pitch=10, pyaw=0, s_yaw=0)), (1.0, koniec())]
+            (0.62, dict(s_pitch=8, h_pitch=20, pyaw=-6, s_yaw=-4, L_el=138, R_el=138)), (0.85, dict(s_pitch=4, h_pitch=10, pyaw=0, s_yaw=0)), (1.0, koniec())]
 
 
 def siedzi_nerwy():

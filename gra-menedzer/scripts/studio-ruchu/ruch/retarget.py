@@ -11,6 +11,7 @@ from mathutils import Quaternion, Vector, Matrix
 from szkielet import X, Y, Z, Q, PODLOGA
 from chod import Sprezyna, nad_murawa, opusc_miednice
 
+PROMIEN_CIALA = {'pelvis': 0.075, 'spine_03': 0.095, 'head': 0.095, 'hand_l': 0.025, 'hand_r': 0.025, 'lowerarm_l': 0.04, 'lowerarm_r': 0.04}
 KAT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'wzorce')
 
 
@@ -156,7 +157,10 @@ class KlipMocap:
                 du = Quaternion(q.axis, ang) @ dn if q.angle > 1e-4 else du
             sz.celuj('upperarm_' + st, du, baza=Dc @ Vector((sg, 0, 0)))
             sz.celuj('lowerarm_' + st, p['k']['przedramie_' + st])
-            sz.celuj('hand_' + st, p['k']['dlon_' + st])
+            # dłoń zostaje w osi przedramienia (celowanie dłonią z nagrania dawało przeskoki przy obrotach przedramienia)
+        # —— nic poza stopami nie wchodzi pod murawę (leżenie, wstawanie, gwiazda): miednica w górę o największy niedobór
+        nizej = min(sz.pozycja(n, ogon=(n == 'head')).z - r - PODLOGA for n, r in PROMIEN_CIALA.items())
+        if nizej < 0: sz.loc_m = sz.loc_m + Vector((0, 0, -nizej)); sz._M = None
         # —— nogi
         cele = []
         for st in 'lr':

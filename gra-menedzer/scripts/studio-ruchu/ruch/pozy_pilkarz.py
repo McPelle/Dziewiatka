@@ -27,12 +27,37 @@ def koniec(**kw):
     d = dict(STOI); d.update(kw); return d
 
 
+def kroki(pozy):
+    """Automatyczne kroki: gdy stopa stojąca na murawie (lift 0, tryb murawy) ma się przesunąć o > 2 cm między pozami, w połowie
+    odcinka wstawiany jest klucz z uniesieniem stopy (prześwit 3 cm + 25 % długości kroku, maks. 9 cm) — zamiast szurania po
+    murawie (metryka ŚLIZG). Następna poza dostaje jawnie lift = 0 (stopa ląduje dokładnie w docelowym punkcie)."""
+    from akcje import NEUTRAL
+    biez = dict(NEUTRAL); out = []
+    for i, (t, p) in enumerate(pozy):
+        nast = dict(biez); nast.update(p)
+        if out:
+            t0 = out[-1][0]; wstaw = {}
+            for S in 'LR':
+                dx = nast[S + '_gx'] - biez[S + '_gx']; dy = nast[S + '_gy'] - biez[S + '_gy']; d = (dx * dx + dy * dy) ** 0.5
+                if d > 0.02 and biez[S + '_lift'] < 0.005 and nast[S + '_lift'] < 0.005 and biez[S + '_w'] < 0.5 and nast[S + '_w'] < 0.5:
+                    wstaw.update({S + '_lift': min(0.09, 0.03 + 0.25 * d), S + '_gx': biez[S + '_gx'] + dx * 0.5, S + '_gy': biez[S + '_gy'] + dy * 0.5,
+                                  S + '_pitch': max(biez[S + '_pitch'], 10)})
+                    p = dict(p); p.setdefault(S + '_lift', 0.0); p.setdefault(S + '_pitch', nast[S + '_pitch'])
+            if wstaw:  # pozostałe parametry w połowie drogi (klucz nie może „zamrażać” reszty ciała)
+                for k_, v_ in nast.items():
+                    if k_ not in wstaw and v_ != biez[k_]: wstaw[k_] = biez[k_] + (v_ - biez[k_]) * 0.5
+                out.append(((t0 + t) / 2, wstaw))
+        out.append((t, p)); biez = nast
+    return out
+
+
 class Kat:
     """Zbieracz klipów: nazwa + sufiks stylu, grupa, opcjonalnie lustro (…L / …P)."""
     def __init__(self, styl, sfx):
         self.s, self.sfx, self.K = styl, sfx, []
 
     def a(self, nazwa, klatki, pozy, grupa, opis, petla=False, nadpisz=None, lustrzane=False, kontakt=None, **kw):
+        pozy = kroki(pozy)
         if lustrzane:
             for strona, pz in (('L', pozy), ('P', lustro(pozy))):
                 k = Akcja(nazwa + strona + self.sfx, klatki, pz, petla=petla, nadpisz=nadpisz, styl=self.s, opis=opis + (' (w lewo)' if strona == 'L' else ' (w prawo)'), **kw)
@@ -231,9 +256,9 @@ def upadek_faul(T):
         (0.26, dict(pz=-0.30, ppitch=40, s_pitch=16, py=-0.10, L_gy=-0.36, L_pitch=35, R_gy=0.10, R_lift=0.25, L_abd=-40, R_abd=-40, L_sw=-70, R_sw=-70, L_el=20, R_el=20, h_pitch=-30)),
         (0.40, dict(pz=-0.55, ppitch=60, py=-0.18, L_w=1, R_w=1, L_bx=0.13, R_bx=-0.13, L_by=0.45, R_by=0.45, L_bz=-0.55, R_bz=-0.55, L_pitch=60, R_pitch=60,
                     L_abd=-60, R_abd=-60, L_sw=-55, R_sw=-55, L_el=15, R_el=15)),  # kolana i dłonie przy murawie
-        (0.56, dict(pz=-0.78, ppitch=82, s_pitch=4, L_by=0.70, R_by=0.70, L_bz=-0.45, R_bz=-0.45, L_abd=-90, R_abd=-90, L_sw=-20, R_sw=-20, L_el=70, R_el=70, h_pitch=-40)),
-        (0.74, dict(pz=-0.86, ppitch=88, L_by=0.85, R_by=0.85, L_bz=-0.25, R_bz=-0.25, L_pitch=70, R_pitch=70, L_abd=-110, R_abd=-110, L_el=95, R_el=95, h_pitch=-30, h_yaw=30)),
-        (1.00, dict(pz=-0.87, ppitch=89, L_bz=-0.20, R_bz=-0.20, L_abd=-115, R_abd=-115, L_el=100, R_el=100, h_pitch=-25, h_yaw=35)),
+        (0.56, dict(pz=-0.74, ppitch=82, s_pitch=4, L_by=0.70, R_by=0.70, L_bz=-0.45, R_bz=-0.45, L_abd=-90, R_abd=-90, L_sw=-20, R_sw=-20, L_el=70, R_el=70, h_pitch=-40)),
+        (0.74, dict(pz=-0.80, ppitch=88, L_by=0.85, R_by=0.85, L_bz=-0.25, R_bz=-0.25, L_pitch=70, R_pitch=70, L_abd=-110, R_abd=-110, L_el=95, R_el=95, h_pitch=-30, h_yaw=30)),
+        (1.00, dict(pz=-0.80, ppitch=89, L_bz=-0.20, R_bz=-0.20, L_abd=-115, R_abd=-115, L_el=100, R_el=100, h_pitch=-25, h_yaw=35)),
     ]
 
 
@@ -248,7 +273,7 @@ def lezy_bol():
 def radosc_ucho():
     return [
         (0.00, dict(L_abd=40, R_abd=40)),
-        (0.25, dict(R_ik=1, R_hx=-0.20, R_hy=-0.04, R_hz=1.66, R_ex=-1.0, R_ez=0.3, L_abd=-30, L_sw=-10, L_el=30, h_roll=-12, h_yaw=-15, s_roll=-4, stab=0.4)),
+        (0.25, dict(R_abd=-35, R_sw=-15, R_el=150, R_tw=0, L_abd=-30, L_sw=-10, L_el=30, h_roll=-12, h_yaw=-15, s_roll=-4, stab=0.4)),
         (0.45, dict(px=0.02, proll=2, h_yaw=-25)), (0.65, dict(px=-0.02, proll=-2, h_yaw=-10)), (0.80, dict(h_yaw=-20)),
         (1.00, koniec()),
     ]
@@ -284,9 +309,9 @@ def radosc_na_kolana():
 def radosc_herb():
     return [
         (0.00, dict(L_abd=40, R_abd=40)),
-        (0.30, dict(R_ik=1, R_hx=0.07, R_hy=-0.16, R_hz=1.30, R_ex=-1.0, R_ez=-0.6, L_abd=-20, L_sw=-20, L_el=25, s_pitch=10, h_pitch=40, stab=0.0)),  # pocałunek herbu
+        (0.30, dict(R_abd=45, R_sw=-45, R_el=130, R_tw=40, L_abd=-20, L_sw=-20, L_el=25, s_pitch=10, h_pitch=40, stab=0.0)),  # pocałunek herbu
         (0.55, dict(s_pitch=2, h_pitch=-20, L_abd=-120, L_el=10, L_piesc=1)),
-        (0.80, dict(R_hz=1.32)),
+        (0.80, dict(R_el=132)),
         (1.00, koniec()),
     ]
 
@@ -294,8 +319,8 @@ def radosc_herb():
 def radosc_salut():
     return [
         (0.00, dict(L_abd=40, R_abd=40)),
-        (0.25, dict(pz=-0.005, s_pitch=-2, R_ik=1, R_hx=-0.10, R_hy=-0.12, R_hz=1.72, R_ex=-1.0, R_ez=0.1, L_abd=56, L_el=4, h_pitch=-4)),
-        (0.80, dict(R_hz=1.73)),
+        (0.25, dict(pz=-0.005, s_pitch=-2, R_abd=-25, R_sw=-45, R_el=140, R_tw=10, L_abd=56, L_el=4, h_pitch=-4)),
+        (0.80, dict(R_el=141)),
         (1.00, koniec()),
     ]
 

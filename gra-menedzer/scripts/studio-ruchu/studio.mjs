@@ -35,7 +35,16 @@ function generuj() {
   for (const f of ["--style", "--klipy", "--dna", "--podglad-klipy"]) if (wart(f)) args.push(f, wart(f));
   if (reszta.includes("--podglad")) args.push("--podglad");
   console.log("• Blender:", BLENDER, "\n• baza:", BAZA, "\n• czekam na blokadę", LOCK);
-  const r = spawnSync("flock", [LOCK, BLENDER, ...args], { encoding: "utf8", maxBuffer: 256 << 20 });
+  // Wydanie ma pierwszeństwo: dopóki istnieje scratchpad/wydanie.prio, nie bierzemy blokady (sprawdzane też już pod blokadą).
+  // Jeden przebieg Blendera = jedno wzięcie blokady, z obniżonym priorytetem (nice -n 10).
+  const PRIO = path.join(SCR, "wydanie.prio");
+  const czekaj = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  let r;
+  for (;;) {
+    while (fs.existsSync(PRIO)) { console.log("• wydanie.prio istnieje — czekam 30 s"); czekaj(30000); }
+    r = spawnSync("flock", [LOCK, "sh", "-c", '[ -e "$0" ] && exit 75; shift; exec nice -n 10 "$@"', PRIO, "_", BLENDER, ...args], { encoding: "utf8", maxBuffer: 256 << 20 });
+    if (r.status !== 75) break;
+  }
   const log = (r.stdout || "") + (r.stderr || "");
   fs.writeFileSync(path.join(WY, "blender.log"), log);
   for (const l of log.split("\n")) if (/^(KLIP|GLB|POZY|PODGLAD|KONIEC|BRAK)|Error|Traceback|line \d+/.test(l)) console.log(l.slice(0, 260));
