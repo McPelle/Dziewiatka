@@ -19,7 +19,8 @@ export interface KompletR {
   baza: string; dodatek: string; wzor: WzorK; spodenki: string; getry: string;
   /** szczegóły prawdziwego kompletu (opis) */
   koszulka: string; kolnierz: string; mankiety: string; numery: string; detale: string;
-  /** czego generator 3D nie odda (uczciwie) */ ograniczenia?: string;
+  /** opis dla gracza (naturalny, bez źródeł i kodów) */ opis: string;
+  /** czego generator 3D nie odda (notatka techniczna — nie wyświetlać) */ ograniczenia?: string;
   producent: string; sezon: string; zrodla: string[]; pewnosc: Pewnosc;
 }
 
@@ -43,46 +44,51 @@ export const ZRODLA_STROJOW = Z;
 // Uwaga techniczna: krój kołnierza w generatorze 3D wynika deterministycznie z kolorów (kolnierzStroju) — odcienie dodatków dobrano tak,
 // by wyszedł dekolt w serek (V), jak w szablonie Nike 2026 (dodatek domowy: G ≡ 2 mod 5; wyjazdowy: G ≡ 0 mod 5 — patrz tester).
 export const KOMPLETY_2026: KompletR[] = [
-  { id: "pl26-dom", nazwa: "Domowy 2026", rola: "domowy", bramkarz: false, baza: "#ffffff", dodatek: "#d7112b", wzor: "jednolity", spodenki: "#d7112b", getry: "#ffffff",
+  { id: "pl26-dom", opis: "Biała koszulka z czerwonym dekoltem w serek i jasnoszarymi rękawami z delikatnym wzorem piór orła, czerwone spodenki, białe getry. Na piersi herb z białym orłem.", nazwa: "Domowy", rola: "domowy", bramkarz: false, baza: "#ffffff", dodatek: "#d7112b", wzor: "jednolity", spodenki: "#d7112b", getry: "#ffffff",
     koszulka: "biała (White), rękawy jasnoszare (Field Silver) z marmurkowym wzorem piór orła, chmur i błyskawic", kolnierz: "czerwony dekolt w serek (V)", mankiety: "białe, bez lamówki",
     numery: "czerwone (Sport Red), krój federacyjny Nike 2026 (w grze — krój blokowy)", detale: "czerwone zakrzywione panele po bokach (szablon Nike 2026); herb na lewej piersi, znak producenta czerwony na prawej; motyw legendy o Lechu, Czechu i Rusie",
     ograniczenia: "generator 3D nie rysuje wzoru piór na rękawach (rękawy białe) i numerów w kolorze czerwonym (zasada kontrastu napisów: ciemne na jasnym)",
     producent: "Nike (2009–2026) — w grze bez znaku marki", sezon: "2026 (premiera 23.03.2026)", zrodla: [Z.nikeHome, Z.fhHome, Z.enA, Z.plA], pewnosc: "V" },
-  { id: "pl26-wyj", nazwa: "Wyjazdowy 2026", rola: "wyjazdowy", bramkarz: false, baza: "#8b1a2e", dodatek: "#b8283c", wzor: "jednolity", spodenki: "#c60000", getry: "#c60000",
+  { id: "pl26-wyj", opis: "Ciemnoczerwona koszulka z jaśniejszym, marmurkowym wzorem i dekoltem w serek, czerwone spodenki, czerwone getry, białe numery.", nazwa: "Wyjazdowy", rola: "wyjazdowy", bramkarz: false, baza: "#8b1a2e", dodatek: "#b8283c", wzor: "jednolity", spodenki: "#c60000", getry: "#c60000",
     koszulka: "ciemnoczerwona (Noble Red) z jaśniejszym wzorem przypominającym żyłki marmuru (orzeł i błyskawice)", kolnierz: "dekolt w serek w barwie koszulki (szablon jak w domowym)", mankiety: "w barwie koszulki",
     numery: "białe (White)", detale: "spodenki i getry czerwone (Sport Red); herb na lewej piersi, znak producenta biały",
     ograniczenia: "wzór marmuru oddany jaśniejszymi wstawkami bocznymi",
     producent: "Nike — w grze bez znaku marki", sezon: "2026 (premiera 23.03.2026)", zrodla: [Z.nikeAway, Z.fhAway, Z.enA], pewnosc: "V" },
-  { id: "pl26-gk1", nazwa: "Bramkarski 2026 (1)", rola: "bramkarz1", bramkarz: true, baza: "#1f8f3a", dodatek: "#e8e337", wzor: "rekaw", spodenki: "#1f8f3a", getry: "#1f8f3a",
+  // Trzeci komplet z pola: w cyklu 2026 nie zaprezentowano trzeciego wzoru (źródła: Z.fhHome, Z.enA). Gra dodaje komplet rezerwowy
+  // w tradycyjnej „całej bieli” (jak domowy 1982 i 2014–2015 — pl.wikipedia, sekcja strojów), używany tylko przy braku kontrastu.
+  { id: "pl26-3", opis: "Cała biała: biała koszulka z czerwonym dekoltem w serek, białe spodenki i białe getry z czerwonym paskiem — nawiązanie do strojów z lat 1982 i 2014–2015.", nazwa: "Rezerwowy (cały biały)", rola: "trzeci", bramkarz: false, baza: "#ffffff", dodatek: "#d7112b", wzor: "jednolity", spodenki: "#ffffff", getry: "#ffffff",
+    koszulka: "biała", kolnierz: "czerwony dekolt w serek (V)", mankiety: "białe", numery: "czerwone", detale: "białe spodenki i getry",
+    producent: "—", sezon: "2026", zrodla: [Z.plA, Z.fhHome], pewnosc: "brak" },
+  { id: "pl26-gk1", opis: "Zielona koszulka z zygzakowatym wzorem w odcieniach zieleni i żółci na rękawach i barkach, zielone spodenki i getry.", nazwa: "Bramkarski zielony", rola: "bramkarz1", bramkarz: true, baza: "#1f8f3a", dodatek: "#e8e337", wzor: "rekaw", spodenki: "#1f8f3a", getry: "#1f8f3a",
     koszulka: "zielona z zygzakowatym wzorem na rękawach i barkach w odcieniach zieleni i żółci", kolnierz: "okrągły", mankiety: "zielone",
     numery: "białe/czarne (kontrast)", detale: "spodenki i getry zielone (przyjęte — źródło opisuje tylko koszulkę)",
     ograniczenia: "zygzak oddany żółtymi rękawami",
     producent: "Nike — w grze bez znaku marki", sezon: "2026", zrodla: [Z.gk1], pewnosc: "NV" },
-  { id: "pl26-gk2", nazwa: "Bramkarski 2026 (2) — zastępczy", rola: "bramkarz2", bramkarz: true, baza: "#1c1c22", dodatek: "#6b6f78", wzor: "rekaw", spodenki: "#1c1c22", getry: "#1c1c22",
+  { id: "pl26-gk2", opis: "Czarna koszulka z grafitowymi rękawami, czarne spodenki i getry, białe numery.", nazwa: "Bramkarski czarny", rola: "bramkarz2", bramkarz: true, baza: "#1c1c22", dodatek: "#6b6f78", wzor: "rekaw", spodenki: "#1c1c22", getry: "#1c1c22",
     koszulka: "brak publicznych danych o drugim komplecie bramkarskim 2026 — komplet zastępczy gry (czarny)", kolnierz: "okrągły", mankiety: "—", numery: "białe", detale: "—",
     producent: "—", sezon: "2026", zrodla: [Z.ifab4], pewnosc: "brak" },
-  { id: "pl26-gk3", nazwa: "Bramkarski 2026 (3) — zastępczy", rola: "bramkarz3", bramkarz: true, baza: "#f26b1d", dodatek: "#1c1c22", wzor: "rekaw", spodenki: "#f26b1d", getry: "#f26b1d",
+  { id: "pl26-gk3", opis: "Pomarańczowa koszulka z czarnymi rękawami, pomarańczowe spodenki i getry, czarne numery.", nazwa: "Bramkarski pomarańczowy", rola: "bramkarz3", bramkarz: true, baza: "#f26b1d", dodatek: "#1c1c22", wzor: "rekaw", spodenki: "#f26b1d", getry: "#f26b1d",
     koszulka: "brak publicznych danych o trzecim komplecie bramkarskim 2026 — komplet zastępczy gry (pomarańczowy)", kolnierz: "okrągły", mankiety: "—", numery: "czarne", detale: "—",
     producent: "—", sezon: "2026", zrodla: [Z.ifab4], pewnosc: "brak" },
 ];
 
 /** Trzeci komplet z pola: w cyklu 2026 nie wydano (producent i PZPN zaprezentowali tylko domowy i wyjazdowy). */
-export const TRZECI_2026 = { istnieje: false, uwaga: "W cyklu 2026 reprezentacja ma dwa komplety z pola (domowy i wyjazdowy) — trzeciego nie zaprezentowano.", zrodla: [Z.fhHome, Z.enA] };
+export const TRZECI_2026 = { istnieje: false, opis: "Trzeci komplet z pola — cały biały — zakładany wtedy, gdy oba podstawowe zlewają się z barwami rywala.", uwaga: "W cyklu 2026 reprezentacja ma dwa komplety z pola (domowy i wyjazdowy) — trzeciego nie zaprezentowano.", zrodla: [Z.fhHome, Z.enA] };
 
 /** Kolejny cykl: od 2027 nowy dostawca strojów (umowa 8-letnia, wg prasy); projekty kompletów 2027 nieopublikowane — gra używa kompletów 2026. */
-export const NASTEPNY_CYKL = { od: 2027, uwaga: "Od 2027 nowy dostawca strojów (umowa na 8 lat wg doniesień prasowych z 4.09.2026; tabela dostawców w Wikipedii: „2027–”). Projekty kompletów nie są jeszcze znane — do ich publikacji gra używa kompletów 2026.", zrodla: [Z.adidas, Z.plA], pewnosc: "V2" as Pewnosc };
+export const NASTEPNY_CYKL = { od: 2027, opis: "Od 2027 roku reprezentacja zmienia dostawcę strojów — nowe wzory poznamy wraz z ich prezentacją; do tego czasu kadry grają w kompletach 2026.", uwaga: "Od 2027 nowy dostawca strojów (umowa na 8 lat wg doniesień prasowych z 4.09.2026; tabela dostawców w Wikipedii: „2027–”). Projekty kompletów nie są jeszcze znane — do ich publikacji gra używa kompletów 2026.", zrodla: [Z.adidas, Z.plA], pewnosc: "V2" as Pewnosc };
 
 /** Kadry młodzieżowe grają w tych samych wzorach co kadra A (infoboksy Wikipedii U-21 i U-17: wzory `_pol26h`/`_pol26a`;
  *  U-19 — infobox nieaktualny (wzór 2022), przyjęto komplety 2026 jak w pozostałych kadrach). */
-export const STROJE_KADR: Record<Kat, { zrodla: string[]; pewnosc: Pewnosc; uwaga: string }> = {
-  A: { zrodla: [Z.enA, Z.nikeHome, Z.nikeAway], pewnosc: "V", uwaga: "Komplety 2026 (domowy biało-czerwono-biały, wyjazdowy czerwony)." },
-  U21: { zrodla: [Z.enU21], pewnosc: "V2", uwaga: "Wzory jak kadra A (infobox: _pol26h / _pol26a): domowy biały, czerwone spodenki, białe getry; wyjazdowy cały czerwony." },
-  U20: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Brak osobnego opisu — przyjęto komplety kadry A (praktyka PZPN: wspólny dostawca dla wszystkich kadr)." },
-  U19: { zrodla: [Z.enU19], pewnosc: "NV", uwaga: "Infobox Wikipedii pokazuje jeszcze wzór 2022 (wyjazdowy z białymi spodenkami) — przyjęto komplety 2026." },
-  U18: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Przyjęto komplety kadry A." },
-  U17: { zrodla: [Z.enU17], pewnosc: "V2", uwaga: "Wzory jak kadra A (infobox: _pol26h / _pol26a)." },
-  U16: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Przyjęto komplety kadry A." },
-  U15: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Przyjęto komplety kadry A." },
+export const STROJE_KADR: Record<Kat, { zrodla: string[]; pewnosc: Pewnosc; /** notatka źródłowa — nie wyświetlać */ uwaga: string; /** opis dla gracza */ opis: string }> = {
+  A: { zrodla: [Z.enA, Z.nikeHome, Z.nikeAway], pewnosc: "V", uwaga: "Komplety 2026 (domowy biało-czerwono-biały, wyjazdowy czerwony).", opis: "Kadra A gra w biało-czerwonych barwach: u siebie białe koszulki i czerwone spodenki, na wyjazdach cała w czerwieni." },
+  U21: { zrodla: [Z.enU21], pewnosc: "V2", uwaga: "Wzory jak kadra A (infobox: _pol26h / _pol26a): domowy biały, czerwone spodenki, białe getry; wyjazdowy cały czerwony.", opis: "Młodzieżówka gra w tych samych wzorach co pierwsza reprezentacja: u siebie biała koszulka, czerwone spodenki i białe getry, na wyjeździe cała czerwona." },
+  U20: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Brak osobnego opisu — przyjęto komplety kadry A (praktyka PZPN: wspólny dostawca dla wszystkich kadr).", opis: "Kadra U-20 występuje w tych samych kompletach co pierwsza reprezentacja: u siebie biało-czerwono, na wyjeździe na czerwono." },
+  U19: { zrodla: [Z.enU19], pewnosc: "NV", uwaga: "Infobox Wikipedii pokazuje jeszcze wzór 2022 (wyjazdowy z białymi spodenkami) — przyjęto komplety 2026.", opis: "Kadra U-19 występuje w tych samych kompletach co pierwsza reprezentacja: u siebie biało-czerwono, na wyjeździe na czerwono." },
+  U18: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Przyjęto komplety kadry A.", opis: "Kadra U-18 występuje w tych samych kompletach co pierwsza reprezentacja: u siebie biało-czerwono, na wyjeździe na czerwono." },
+  U17: { zrodla: [Z.enU17], pewnosc: "V2", uwaga: "Wzory jak kadra A (infobox: _pol26h / _pol26a).", opis: "Kadra U-17 występuje w tych samych kompletach co pierwsza reprezentacja: u siebie biało-czerwono, na wyjeździe na czerwono." },
+  U16: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Przyjęto komplety kadry A.", opis: "Kadra U-16 występuje w tych samych kompletach co pierwsza reprezentacja: u siebie biało-czerwono, na wyjeździe na czerwono." },
+  U15: { zrodla: [Z.enA], pewnosc: "NV", uwaga: "Przyjęto komplety kadry A.", opis: "Kadra U-15 występuje w tych samych kompletach co pierwsza reprezentacja: u siebie biało-czerwono, na wyjeździe na czerwono." },
 };
 
 export const strojeKadry = (_kat: Kat): KompletR[] => KOMPLETY_2026;

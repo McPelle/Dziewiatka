@@ -30,7 +30,7 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
   let out: ZawodnikPP[] = [];
   const k = d.id ? s.kluby[d.id] : undefined;
   const centralny = (k?.poziom ?? d.poziom) <= 3; // prawdziwe osoby tylko w Ekstraklasie, 1. i 2. Lidze; III liga i niżej — generowani (z DNA)
-  const wlasni = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !(z.kontuzja > 0) && (centralny || !z.realny)) : [];
+  const wlasni = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && (centralny || !z.realny)) : [];
   if (k && wlasni.length >= 11) {
     const zz = wlasni; const sr = zz.reduce((a, z) => a + (z.umiej || 50), 0) / Math.max(1, zz.length);
     out = ulozXI(zz.map((z) => ({ imie: z.imie, nazwisko: z.nazwisko, poz: z.poz, nr: z.numer ?? 0, dna: z.dna ?? haszDna(`zawodnik:${z.id}`), q: Math.max(0.6, Math.min(1.5, (z.umiej || sr) / sr)), id: z.id, realny: !!z.realny })));

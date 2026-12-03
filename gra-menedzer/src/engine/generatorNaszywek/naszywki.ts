@@ -74,8 +74,33 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
     if (n.id === "mistrz") { const i = out.findIndex((x) => x.id === "ekstraklasa"); if (i >= 0) out[i] = n; else out.unshift(n); }
     else out.push(n);
   }
-  if (!out.length && !brak) brak = r.poziom >= 5 ? "Brak emblematu rozgrywek w zasobach gry." : "Brak naszywki.";
-  return { rozgrywki: r, wersja, naszywki: out, brak, klucz: [r.rodzaj, ...out.map((n) => n.id)].join("|") };
+  const jedno = deduplikujNaszywki(out);
+  if (!jedno.length && !brak) brak = r.poziom >= 5 ? "Brak emblematu rozgrywek w zasobach gry." : "Brak naszywki.";
+  return { rozgrywki: r, wersja, naszywki: jedno, brak, klucz: [r.rodzaj, ...jedno.map((n) => n.id)].join("|") };
+}
+
+/** Pojemność miejsc na koszulce: każde miejsce przyjmuje najwyżej tyle elementów (rękawy, śliniak, plecy — jeden; nad herbem
+ *  — dwa różne znaki, np. jubileusz i 11.11). */
+export const POJEMNOSC_MIEJSC: Record<Naszywka["miejsce"], number> = { rekawPrawy: 1, rekawPrawyPod: 1, rekawLewy: 1, sliniak: 1, plecyNadNazwiskiem: 1, piersNadHerbem: 2 };
+/** Klucz obrazu naszywki (ten sam znak = duplikat, nawet pod innym id). */
+export function kluczObrazuNaszywki(n: Pick<Naszywka, "emblemat">): string {
+  const e = n.emblemat; return e.typ === "zasob" ? `z:${e.klucz}` : e.typ === "liga" ? `l:${e.nazwaLigi}` : e.typ === "sponsor" ? `s:${e.nazwa}` : `t:${e.tekst}`;
+}
+/** JEDNO miejsce deduplikacji naszywek w całej grze: pierwszy element wygrywa; to samo id nigdy dwa razy; w każdym miejscu
+ *  najwyżej POJEMNOSC_MIEJSC; ten sam znak nie może się powtórzyć na tym samym rękawie (prawy + pod nim) ani na piersi.
+ *  Jedyny wyjątek regulaminowy: logo STS Pucharu Polski na OBU rękawach (prawy i lewy to dwa różne miejsca). */
+export function deduplikujNaszywki(lista: Naszywka[]): Naszywka[] {
+  const ids = new Set<string>(), ile = new Map<string, number>(), znakiStrefy = new Map<string, Set<string>>();
+  const strefa = (m: Naszywka["miejsce"]) => (m === "rekawPrawy" || m === "rekawPrawyPod" ? "rekawPrawy" : m);
+  const out: Naszywka[] = [];
+  for (const n of lista) {
+    if (ids.has(n.id)) continue;
+    const zajete = ile.get(n.miejsce) ?? 0; if (zajete >= (POJEMNOSC_MIEJSC[n.miejsce] ?? 1)) continue;
+    const st = strefa(n.miejsce), zn = kluczObrazuNaszywki(n), zbior = znakiStrefy.get(st) ?? new Set<string>();
+    if (zbior.has(zn)) continue;
+    ids.add(n.id); ile.set(n.miejsce, zajete + 1); zbior.add(zn); znakiStrefy.set(st, zbior); out.push(n);
+  }
+  return out;
 }
 
 /** API dla meczu (MeczLive, nazwa rozgrywek albo opis jawny) — naszywki klubu `klubId` w TYM meczu. */

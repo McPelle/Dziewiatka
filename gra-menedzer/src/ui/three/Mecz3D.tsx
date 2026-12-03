@@ -706,7 +706,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     let segs: Seg[] = [], si = 0, czekaNaKrok = false, koniecSeg = false;
     let celebracja = 0, celebrT = 0, strzelec: string | undefined, golSd: "dom" | "gosc" = "dom", cieszynka = 0, powtorka = 0, powtT0 = 0, powtT1 = 0, powtT = 0;
     let emD = 0, emG = 0, czas = 0, czasGry = 0, rezyser: Kamera = "tv", rezT = 0, zblizenieT = 0;
-    let przebitka: { typ: "sedzia" | "lawka"; t: number; sd?: "dom" | "gosc" } | null = null;
+    type Przebitka = { typ: "sedzia" | "lawka" | "trener"; t: number; sd?: "dom" | "gosc"; czekaj?: number; potem?: Przebitka };
+    let przebitka: Przebitka | null = null; // „trener”: zbliżenie na trenera przy linii (gol, zmiana, kartka) — twarz ze zdjęcia gracza (src/ui/wizerunek)
     // obraz TV: powtórka z kilku ujęć (każde odtwarza akcję od nowa: zza bramki, niska kamera „szynowa” przy linii, obrotowa z bliska),
     // reakcje zawodników i ławki na zmarnowaną okazję (ręce na głowie)
     let ujPowt: { kam: "bramka" | "szyna" | "powtObrot"; od: number; tempo: number }[] = [], ujI = 0, ujStop = 0, powtTempo = 0.5;
@@ -1104,6 +1105,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 const domGol = m.karne ? m.pilka.strona === "dom" : sg.p.x > 50; golSd = domGol ? "dom" : "gosc"; strzelec = sg.p.nosnik; celebracja = m.karne ? 1.3 : 4.2; celebrT = 0; if (!m.karne) gwizdek();
                 { const scP = strzelec ? postacie.get(strzelec) : undefined; cieszynka = scP ? (stylPostaci(scP)?.cieszynka ?? [...strzelec!].reduce((a, c) => a + c.charCodeAt(0), 0) % 6) : 0; } // firmowa cieszynka zawodnika
                 radoscTrenera = golSd; radoscT = 4; if (domGol && race) raceT = 7; if (tvObraz && !m.karne) celebracja = 5.4; // obraz TV: czas na przebitki ławki i trybun
+                if (!tvObraz && !m.karne && stan.current.kamera === "auto") przebitka = { typ: "trener", t: 2.4, sd: golSd, czekaj: celebracja }; // po cieszynce: trener strzelców przy linii
                 for (const u of ukladCache) { const p = postacie.get(u.id); if (p) emocja(p, u.id === strzelec ? "gol" : u.sd === golSd ? "radosc" : "porazka", 0.25); } // mimika: strzelec krzyczy z radości, rywale zawiedzeni
                 // trybuny wg strony: gol gospodarzy — ryk stadionu; gol gości — cisza na trybunach gospodarzy, szaleje klatka gości
                 if (domGol) { reakcjaTrybun("gol", true, 1); emD = 1; }
@@ -1313,7 +1315,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const ps = postacie.get(x.schodzi); if (ps) ps.g.userData.doLinii = true;
           if (pw) { pw.g.position.set(1.2, 0, SZ / 2 + 1.1); pw.g.userData.czekaDo = czas + 3.4; } // wchodzący czeka przy linii obok sędziego technicznego
           kolejkaTab.push(() => rysujTab(String(s.zawodnicy[x.schodzi]?.numer ?? ""), String(s.zawodnicy[x.wchodzi]?.numer ?? "")));
-          przebitka = stan.current.kamera === "auto" ? { typ: "lawka", t: 2.5, sd: x.klubId === m.dom.klubId ? "dom" : "gosc" } : przebitka;
+          przebitka = stan.current.kamera === "auto" ? { typ: "trener", t: 2.5, sd: x.klubId === m.dom.klubId ? "dom" : "gosc", potem: { typ: "lawka", t: 1.6, sd: x.klubId === m.dom.klubId ? "dom" : "gosc" } } : przebitka;
         }
         for (const [id, p] of postacie) {
           if (naBoiskuTeraz.has(p) || lawkowiSet.has(p) || rozgrzewka.has(p) || p === lezacy || !p.g.visible) continue;
@@ -1395,7 +1397,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           obrocDo(sedzia.g, Math.atan2(bx - sedzia.g.position.x, bz - sedzia.g.position.z), dt, 6); anim(sedzia, Math.min(8, vS / Math.max(1e-3, dt)), dt); }
         // kartki (kolejka): sędzia podbiega do winnego i unosi kartkę prostą ręką
         while (ostKartek < m.kartki.length) kolejkaKartek.push(m.kartki[ostKartek++]);
-        if (kartkaT <= 0 && kolejkaKartek.length) { const kk = kolejkaKartek.shift()!; (kartka.material as THREE.MeshBasicMaterial).color.set(kk.typ === "czerwona" ? 0xe01010 : 0xffd600); kartkaT = 2.4; kartkaDla = postacie.get(kk.id); gwizdek(); if (stan.current.kamera === "auto") przebitka = { typ: "sedzia", t: 2.2 }; }
+        if (kartkaT <= 0 && kolejkaKartek.length) { const kk = kolejkaKartek.shift()!; (kartka.material as THREE.MeshBasicMaterial).color.set(kk.typ === "czerwona" ? 0xe01010 : 0xffd600); kartkaT = 2.4; kartkaDla = postacie.get(kk.id); gwizdek(); if (stan.current.kamera === "auto") przebitka = { typ: "sedzia", t: 2.2, potem: { typ: "trener", t: 2.0, sd: s.zawodnicy[kk.id]?.klubId === m.gosc.klubId ? "gosc" : "dom" } }; }
         kartkaT = Math.max(0, kartkaT - dt); kartka.visible = kartkaT > 0;
         if (kartkaT > 0) {
           if (kartkaDla) { const d = sedzia.g.position.distanceTo(kartkaDla.g.position); if (d > 2.2) sedzia.g.position.lerp(kartkaDla.g.position, Math.min(1, dt * 1.5)); sedzia.g.rotation.y = Math.atan2(kartkaDla.g.position.x - sedzia.g.position.x, kartkaDla.g.position.z - sedzia.g.position.z); }
@@ -1564,7 +1566,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       uFlagi.value = czas * (1 + Math.min(1, doping) * 0.6);
       // ——— kamera (reżyser) ———
       rezT -= dt; zblizenieT = Math.max(0, zblizenieT - dt);
-      if (przebitka) { przebitka.t -= dt; if (przebitka.t <= 0) przebitka = null; }
+      if (przebitka) { if ((przebitka.czekaj ?? 0) > 0) przebitka.czekaj = (przebitka.czekaj ?? 0) - dt; else { przebitka.t -= dt; if (przebitka.t <= 0) przebitka = przebitka.potem ?? null; } }
       const sgK = segs[si];
       // zbliżenie dopiero przy samym strzale (ostatni odcinek do bramki) i chwilę po nim
       if (sgK && sgK.strzal && !czekaNaKrok && sgK.t > 0) { rezyser = "blisko"; zblizenieT = 2.5; }
@@ -1596,6 +1598,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       else if (scK && autoKam) { const p = scK.g.position; camPoz.set(p.x * 0.85, 4.5, Math.min(SZ / 2 + 6, p.z + 11)); camCel.set(p.x, 1.2, p.z); } // cieszynka strzelca w kadrze
       else if (przebitka && autoKam && powtorka <= 0) {
         if (przebitka.typ === "sedzia") { const p = sedzia.g.position; camPoz.set(p.x + 3, 2.6, p.z + 6); camCel.set(p.x, 1.8, p.z); }
+        else if (przebitka.typ === "trener") { const tr = trenerzy.find((x) => x.sd === przebitka!.sd)?.t.g.position ?? tmp.set(przebitka.sd === "gosc" ? 9 : -9, 0, SZ / 2 + 1.2); camPoz.set(tr.x + 0.9, 1.75, tr.z - 3.1); camCel.set(tr.x, 1.55, tr.z); } // zbliżenie: trener w strefie technicznej
         else { const x = przebitka.sd === "gosc" ? 9 : -9; camPoz.set(x + 2, 2.4, SZ / 2 - 6); camCel.set(x, 1.2, SZ / 2 + 2); }
       }
       else if (tryb === "tv" || tryb === "auto") { // kamera TV: stały punkt na trybunie głównej, panorama za piłką i zoom wg odległości

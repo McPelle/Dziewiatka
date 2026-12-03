@@ -128,23 +128,27 @@ const WIDZ = [0, 9000, 3200, 1500, 700, 320, 190, 110, 70, 45, 30];
 /** Deterministyczny mecz pucharowy: 90 min z siły (+ atut boiska), przy remisie dogrywka (gdy przewiduje regulamin) i karne. */
 const WAGA_POZ: Record<ZawodnikPP["poz"], number> = { BR: 0.01, OBR: 0.5, POM: 1.3, NAP: 3 };
 const skrotOsoby = (z: ZawodnikPP) => `${z.imie[0]}. ${z.nazwisko}`;
-/** Gole drużyny ze składu: każdy zawodnik wyjściowej jedenastki (i zmiennicy od 60. min) ma własny proces Poissona
- *  λ·waga(pozycja)·forma/Σ — suma po zawodnikach ma ten sam rozkład co gole drużyny (bez zmiany kalibracji), a wynik meczu
- *  JEST sumą goli zawodników. Osobno: rzuty karne (stały wykonawca) i samobóje (obrońca rywala). */
-function goleZeSkladu(lam: number, strona: "dom" | "gosc", kadra: ZawodnikPP[], rywal: ZawodnikPP[], od: number, doMin: number, r: () => number): GolPP[] {
-  const out: GolPP[] = []; if (lam <= 0 || !kadra.length) return out;
-  const xi = kadra.slice(0, 11), lawka = kadra.slice(11, 16);
-  const zm = doMin > 60 ? lawka.slice(0, 3) : [];
-  const odZm = Math.max(60, od); // zmiennicy wchodzą ok. 60. minuty
+/** Gole drużyny ze składu (proces Poissona drużyny rozszczepiony na zawodników — twierdzenie o rozszczepieniu: to ten sam
+ *  rozkład co niezależne procesy Poissona każdego zawodnika λ·waga(pozycja)·forma/Σ). Każdy gol w symulacji dostaje
+ *  autora ze składu: wyjściowa jedenastka, zmiennicy od ok. 60. minuty, stały wykonawca karnych (11%), samobój obrońcy
+ *  rywala (4%). Liczba goli drużyny losowana jak dotąd (stałe wyniki przy zmianach kadr — transfer nie przepisuje historii). */
+function goleZeSkladu(n: number, strona: "dom" | "gosc", kadra: ZawodnikPP[], rywal: ZawodnikPP[], od: number, doMin: number, r: () => number): GolPP[] {
+  const out: GolPP[] = []; if (n <= 0) return out;
+  const xi = kadra.slice(0, 11), zm = doMin > 60 ? kadra.slice(11, 14) : [];
+  const odZm = Math.max(60, od);
   const wagi = [...xi.map((z) => ({ z, w: WAGA_POZ[z.poz] * z.q, od })), ...zm.map((z) => ({ z, w: WAGA_POZ[z.poz] * z.q * 0.5 * Math.max(0, doMin - odZm) / (doMin - od), od: odZm }))];
-  const suma = wagi.reduce((a, x) => a + x.w, 0) || 1;
+  const suma = wagi.reduce((a, x) => a + x.w, 0);
   const kar = xi.find((z) => z.poz === "NAP") ?? xi[xi.length - 1];
   const obr = rywal.slice(0, 11).filter((z) => z.poz === "OBR");
   const minuta = (a: number) => a + 1 + Math.floor(r() * (doMin - a));
-  const lGry = lam * 0.85, lKarne = lam * 0.11, lSam = lam * 0.04;
-  for (const { z, w, od: a } of wagi) { const n = poisson(lGry * w / suma, r); for (let i = 0; i < n; i++) out.push({ min: minuta(a), strona, kto: skrotOsoby(z), nr: z.nr, id: z.id, dna: z.dna }); }
-  if (kar) { const n = poisson(lKarne, r); for (let i = 0; i < n; i++) out.push({ min: minuta(od), strona, kto: skrotOsoby(kar), nr: kar.nr, id: kar.id, dna: kar.dna, karny: true }); }
-  { const n = poisson(lSam, r); for (let i = 0; i < n; i++) { const z = obr[Math.floor(r() * obr.length)] ?? rywal[0]; if (z) out.push({ min: minuta(od), strona, kto: `${skrotOsoby(z)} (sam.)`, nr: z.nr, samoboj: true }); } }
+  for (let i = 0; i < n; i++) {
+    const x = r();
+    if (x < 0.04 && (obr.length || rywal.length)) { const z = obr[Math.floor(r() * obr.length)] ?? rywal[0]; out.push({ min: minuta(od), strona, kto: `${skrotOsoby(z)} (sam.)`, nr: z.nr, samoboj: true }); continue; }
+    if (x < 0.15 && kar) { out.push({ min: minuta(od), strona, kto: skrotOsoby(kar), nr: kar.nr, id: kar.id, dna: kar.dna, karny: true }); continue; }
+    if (!suma) { out.push({ min: minuta(od), strona, kto: "?" }); continue; }
+    let y = r() * suma, w = wagi[0]; for (const q of wagi) { y -= q.w; if (y <= 0) { w = q; break; } }
+    out.push({ min: minuta(w.od), strona, kto: skrotOsoby(w.z), nr: w.z.nr, id: w.z.id, dna: w.z.dna });
+  }
   return out;
 }
 
@@ -158,15 +162,11 @@ export function zagraj(id: string, dom: Druzyna, gosc: Druzyna, data: string, o:
     const nie = r() < 0.6 ? gosc : dom; m.walkower = nie === dom ? "dom" : "gosc"; [m.gd, m.gg] = nie === dom ? [0, 3] : [3, 0];
     m.zwyciezca = nie === dom ? gosc.klucz : dom.klucz; return m;
   }
-  if (o.kadra) { // symulacja ze składami: wynik = suma goli zawodników (strzelcy z kadr, minuty, karne, samobóje)
+  const g90d = poisson(ld, r), g90g = poisson(lg, r); m.gd = g90d; m.gg = g90g;
+  let etd = 0, etg = 0; if (m.gd === m.gg && o.dogrywka) { m.dogrywka = true; etd = poisson(ld * 0.3, r); etg = poisson(lg * 0.3, r); m.gd += etd; m.gg += etg; }
+  if (o.kadra) { // strzelcy ze składów (osobny strumień losowy — wynik meczu niezależny od zmian kadr)
     const kd = o.kadra(dom), kg = o.kadra(gosc); const rs = rng(o.ziarno, "sklad", id);
-    const gole = [...goleZeSkladu(ld, "dom", kd, kg, 0, 90, rs), ...goleZeSkladu(lg, "gosc", kg, kd, 0, 90, rs)];
-    const ile = (st: "dom" | "gosc") => gole.filter((g) => g.strona === st).length;
-    if (ile("dom") === ile("gosc") && o.dogrywka) { m.dogrywka = true; gole.push(...goleZeSkladu(ld * 0.3, "dom", kd, kg, 90, 120, rs), ...goleZeSkladu(lg * 0.3, "gosc", kg, kd, 90, 120, rs)); }
-    m.gole = gole.sort((a, b) => a.min - b.min); m.gd = ile("dom"); m.gg = ile("gosc");
-  } else {
-    m.gd = poisson(ld, r); m.gg = poisson(lg, r);
-    if (m.gd === m.gg && o.dogrywka) { m.dogrywka = true; m.gd += poisson(ld * 0.3, r); m.gg += poisson(lg * 0.3, r); }
+    m.gole = [...goleZeSkladu(g90d, "dom", kd, kg, 0, 90, rs), ...goleZeSkladu(g90g, "gosc", kg, kd, 0, 90, rs), ...goleZeSkladu(etd, "dom", kd, kg, 90, 120, rs), ...goleZeSkladu(etg, "gosc", kg, kd, 90, 120, rs)].sort((a, b) => a.min - b.min);
   }
   if (m.gd === m.gg) {
     let a = 0, b = 0; const pa = 0.76 + Math.max(-0.05, Math.min(0.05, roz / 200)), pb = 0.76;

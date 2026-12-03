@@ -16,6 +16,7 @@ import { PodsumowanieSezonu } from "./PodsumowanieSezonu";
 import { KartaWyzwania } from "./Wyzwania";
 import { KafelkiPulpitu } from "./KafelkiPulpitu";
 import { MeczNaZywo } from "./MeczNaZywo";
+import { FinalUefaPoSezonie } from "./FinalUefaPoSezonie"; // finały LM/LE/LK po zakończeniu ligi (na żywo)
 import { barazDoRozegrania, symulujBarazGracza, zapiszBaraz, kalMojejLigi } from "../engine/sezon";
 import { nowiWKlubie, Prezentacja } from "./Prezentacja";
 import { prognozaMeczu } from "../engine/pogoda";
@@ -348,6 +349,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       {barazLive && (() => { const nast = barazDoRozegrania(s); return <MeczNaZywo s={s} para={barazLive} puchar={{ nazwa: `${s.barazeGracza?.nazwa ?? "Baraż"} — ${nast?.runda ?? ""}`, dogrywka: nast?.noga === 1 ? false : s.barazeGracza?.dogrywka ?? true, neutralny: false,
           remis: nast?.noga === 1, bilans: nast?.noga === 2 ? (() => { const n1 = s.barazeGracza!.mecze.find((x) => x.noga === 1)!; return { d: n1.gg ?? 0, g: n1.gd ?? 0 }; })() : undefined }} onAnuluj={() => setBarazLive(null)}
         onKoniec={(m) => { setBarazLive(null); zapiszBaraz(s, m.gd, m.gg, m.polowa >= 3, m.karne?.zwyciezca ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : undefined); odswiez(); }} />; })()}
+      {s.koniecSezonu && <FinalUefaPoSezonie s={s} odswiez={odswiez} />}
       {s.koniecSezonu && <Pressable style={[st.przyciskMaly, { marginHorizontal: 12, marginTop: 10 }]} onPress={() => setMagazyn(true)}><Text style={st.przyciskMalyTekst}>📺 Magazyn — podsumowanie sezonu</Text></Pressable>}
       {s.koniecSezonu ? (
         <Pressable style={st.przycisk} onPress={() => { const sezKon = s.sezon; nowySezon(s); const h = s.historia?.[s.historia.length - 1]; const tr = trofeaSezonuGracza(s, sezKon).filter((t) => !t.juniorzy && (t.model3d || t.medal)); const gl = glowneTrofeum(tr);
