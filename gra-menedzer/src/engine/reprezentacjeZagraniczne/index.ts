@@ -103,13 +103,15 @@ export function stadionRywala(kraj: string, kat: KatZ | string): string | undefi
 /** Wszystkie znane stadiony domowe kadry (sync). */
 export function stadionyRywala(kraj: string, kat: KatZ | string): string[] { return STADIONY_RYWALI[kraj]?.[kat as KatZ] ?? []; }
 
+/** Komplet do rysowania (StrojSvg/3D): + wygląd z danych (ui/three/wzorStroju.WygladKompletu — typ strukturalny, bez importu z UI). */
+export type KompletGryZ = KompletGry & { wyglad?: { rekawy?: { kolor?: string } } };
 /** Komplety z pola kadry (domowy/wyjazdowy/trzeci) w formacie generatora strojów 3D; brak → stroje kadry A (ta sama federacja
  *  i producent — młodzieżówki grają w kompletach seniorów; oznaczone w nazwie). */
-export function kompletyZ(r: ReprezentacjaZ, kat: KatZ): KompletGry[] {
+export function kompletyZ(r: ReprezentacjaZ, kat: KatZ): KompletGryZ[] {
   const nazwa = { domowy: "Domowy", wyjazdowy: "Wyjazdowy", trzeci: "Trzeci" } as const;
   const wlasne = r.kategorie[kat]?.pole ?? [];
   const src = wlasne.length ? wlasne : r.kategorie.A?.pole ?? [];
-  return src.map((c) => kompletDoGry(c, `${nazwa[c.rodzaj]}${c.sezon ? ` ${c.sezon}` : ""}${c.zBarwNarodowych ? " (barwy narodowe)" : ""}${!wlasne.length && kat !== "A" ? " (jak kadra A)" : ""}`));
+  return src.map((c) => ({ ...kompletDoGry(c, `${nazwa[c.rodzaj]}${c.sezon ? ` ${c.sezon}` : ""}${c.zBarwNarodowych ? " (barwy narodowe)" : ""}${!wlasne.length && kat !== "A" ? " (jak kadra A)" : ""}`), ...(c.rekawy ? { wyglad: { rekawy: { kolor: c.rekawy } } } : {}) }));
 }
 
 /** Pokrycie danych (tester, raport). */

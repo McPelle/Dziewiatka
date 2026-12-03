@@ -152,6 +152,8 @@ def komplet(klucz, st, nr):
         c["kolor2"] = k2
     if kl.get("kolnierz"):
         c["kolnierz"] = kl["kolnierz"]
+    if la and rozne(la, kos) and wz in (None, "rekawy"):   # rękawy w innym kolorze (infoboks: leftarm) → wygląd 3D
+        c["rekawy"] = la
     c["spodenki"] = kl.get("spodenki") or sh or kos
     c["getry"] = kl.get("getry") or so or c["spodenki"]
     m = re.search(r"_[a-z]{2,4}(\d{2})", st.get("pattern_b") or st.get("pattern_la") or "")
@@ -543,7 +545,7 @@ with open(f"{D}/stroje.ts", "w", encoding="utf-8") as f:
             "import type { KompletEuro } from \"../kluby-europejskie/typy\";\nimport type { KatZ } from \"./typy\";\n\n")
     sp = {}
     for r in wynik.values():
-        m = {kat: [{kk: vv for kk, vv in c.items() if kk in ("koszulka", "spodenki", "getry", "kolor2", "wzor", "kolnierz")} for c in x["pole"]] for kat, x in r["kategorie"].items() if x["pole"]}
+        m = {kat: [{kk: vv for kk, vv in c.items() if kk in ("koszulka", "spodenki", "getry", "kolor2", "wzor", "kolnierz", "rekawy")} for c in x["pole"]] for kat, x in r["kategorie"].items() if x["pole"]}
         sp[r["kraj"]] = {kat: v for kat, v in m.items() if kat == "A" or v != m.get("A")}   # młodzieżówka w strojach kadry A → tylko A
     f.write("export const STROJE_RYWALI: Record<string, Partial<Record<KatZ, KompletEuro[]>>> = JSON.parse(" + js(json.dumps({k: v for k, v in sp.items() if v}, ensure_ascii=False, separators=(",", ":"))) + ");\n")
 # wejście dla osm.py: główne stadiony (z położeniem)
