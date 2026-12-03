@@ -86,7 +86,6 @@ sprzeczne źródła, różnice ≥ 3 cm względem rosteru gry) w `scripts/budowa
    dla zawodników spoza kadry — wyszukiwarka 90minut (funkcje z `ekstraklasa.py`).
 3. **Wikipedia pl/en** — tylko artykuły o dokładnym tytule „Imię Nazwisko” / „… (piłkarz)” / „… (footballer)”, pobierane
    paczkami po 50 tytułów; data urodzenia w infoboksie musi się zgadzać.
-4. **stalstalowawola.pl** (strona kibiców Stali Stalowa Wola, nieoficjalna) — tylko gdy nic wyżej nie dało wyniku.
 
 Dopasowanie: ta sama data urodzenia + zbliżone imię/nazwisko (z uwzględnieniem transliteracji). Wartości spoza
 150–215 cm / 50–120 kg są odrzucane. Pamięć podręczna: `.cache/90minut/` (karty i kadry 90minut) i `cache/` (`siec.py`).

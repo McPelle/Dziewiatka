@@ -242,6 +242,8 @@ def dopasuj_klubowe(r, klubowe, kadra):
             ok = sim >= 0.95 and sum(1 for x in kadra if podobne(f"{x[0]} {x[1]}", o["nazwa"]) >= 0.95) == 1
         if ok:
             traf.append(o)
+    if len(traf) > 1:  # bliźniacy — rozstrzyga imię
+        traf = [o for o in traf if norm(r[0])[:1] and norm(r[0])[0] in norm(o["nazwa"])]
     return traf[0] if len(traf) == 1 else None
 
 
@@ -323,6 +325,9 @@ def main():
                 kand = [p for p in profile if p.get("data") == data]
                 kand = [(podobne(pelne, f"{p['imie']} {p['nazwisko']}"), p) for p in kand]
                 kand = [x for x in kand if x[0] >= 0.6]
+                if len(kand) > 1:  # np. bliźniacy w jednym klubie — rozstrzyga imię
+                    im = [x for x in kand if norm(imie)[:1] and norm(imie)[0] in norm(x[1]["imie"])]
+                    kand = im if len(im) == 1 else kand
                 p = kand[0][1] if len(kand) == 1 else {}
                 # kandydaci w kolejności pierwszeństwa: (źródło, w, k, url)
                 lista = []

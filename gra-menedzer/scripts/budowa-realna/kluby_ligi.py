@@ -8,7 +8,8 @@ Sprawdzone i pominięte (stan 12.2026): lechia.pl, stalmielec.com, uniaskierniew
 hutnikkrakow.pl, gkstychy.info, termalica.pl, chrobry-glogow.pl, poloniabytom.com.pl, rekord.com.pl,
 podhalenowytarg.pl, zawiszabydgoszcz.pl — brak wzrostu/wagi w HTML albo brak kadry; odraopole.pl — 403
 (nie obchodzimy); miedzlegnica.eu, ruchchorzow.com.pl, resovia.pl, chojniczanka.pl, zniczpruszkow.pl,
-olimpiagrudziadz.pl, aviaswidnik.pl — niedostępne z tej sieci.
+olimpiagrudziadz.pl, aviaswidnik.pl — niedostępne z tej sieci. stalstalowawola.pl to strona KIBICÓW ze starą
+kadrą (żaden zawodnik nie pasuje datą do kadry gry) — nie używamy.
 """
 from __future__ import annotations
 
@@ -135,20 +136,6 @@ def arka(kadra):
                     r'href="((?:https://arka\.gdynia\.pl)?/druzyny/pierwszy-zespol-1-liga/[a-z0-9-]+)"', kadra, parse)
 
 
-def stal_stalowa_wola_kibice(_kadra):
-    """stalstalowawola.pl — strona KIBICÓW (nieoficjalna): używana tylko, gdy brak innych źródeł."""
-    url = "http://stalstalowawola.pl/kadra.html"
-    h = siec.pobierz(url) or ""
-    out = []
-    for linia in re.split(r"<br\s*/?>|</p>", h):
-        t = _html.unescape(re.sub(r"<[^>]+>", "", linia)).strip()
-        m = re.match(r"([^,]+), (\d{1,2} \w+ \d{4}), .*?(\d{3}|-+) cm / (\d{2,3}|-+) kg", t)
-        if m:
-            out.append({"nazwa": m[1].strip(), "data": _data_slowna(m[2]), "wiek": None,
-                        "w": int(m[3]) if m[3].isdigit() else None, "k": int(m[4]) if m[4].isdigit() else None, "url": url})
-    return out
-
-
 # klub w grze → (funkcja, rodzaj źródła). „klub” ma pierwszeństwo przed 90minut, „kibice” jest ostatnie.
 ZRODLA = {
     "Podbeskidzie Bielsko-Biała": (podbeskidzie, "klub"),
@@ -157,5 +144,4 @@ ZRODLA = {
     "Sokół Kleczew": (sokol_kleczew, "klub"),
     "Sandecja Nowy Sącz": (sandecja, "klub"),
     "Arka Gdynia": (arka, "klub"),
-    "Stal Stalowa Wola": (stal_stalowa_wola_kibice, "kibice"),
 }

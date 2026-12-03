@@ -19,15 +19,21 @@
  },
  "Adam Deja|24.06.1993": {
   "w": 185,
-  "zw": "http://www.90minut.pl/kariera.php?id=19914",
+  "zw": "https://gornikleczna.pl/players/adam-deja/7",
   "k": 82,
-  "zk": "http://www.90minut.pl/kariera.php?id=19914"
+  "zk": "https://gornikleczna.pl/players/adam-deja/7"
  },
  "Adam Frączczak|07.08.1987": {
   "w": 180,
   "zw": "http://www.90minut.pl/kariera.php?id=8948",
   "k": 76,
   "zk": "http://www.90minut.pl/kariera.php?id=8948"
+ },
+ "Adam Matysek|30.05.2007": {
+  "w": 190,
+  "zw": "https://gornikleczna.pl/players/adam-matysek/121",
+  "k": 89,
+  "zk": "https://gornikleczna.pl/players/adam-matysek/121"
  },
  "Adam Ratajczyk|12.06.2002": {
   "w": 176,
@@ -42,10 +48,10 @@
   "zk": "http://www.90minut.pl/kariera.php?id=27222"
  },
  "Adam Wójcik|23.03.2005": {
-  "w": 187,
-  "zw": "http://www.90minut.pl/kariera.php?id=47056",
-  "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=47056"
+  "w": 188,
+  "zw": "https://sokolkleczew.pl/zawodnicy/adam-wojcik/",
+  "k": 77,
+  "zk": "https://sokolkleczew.pl/zawodnicy/adam-wojcik/"
  },
  "Adam Ładziak|24.12.1996": {
   "w": 170,
@@ -55,9 +61,9 @@
  },
  "Adrian Danek|01.08.1994": {
   "w": 183,
-  "zw": "http://www.90minut.pl/kariera.php?id=22757",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Adrian-Danek~t3225",
   "k": 74,
-  "zk": "http://www.90minut.pl/kariera.php?id=22757"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Adrian-Danek~t3225"
  },
  "Adrian Kazimierczak|31.10.2004": {
   "w": 181,
@@ -66,10 +72,20 @@
   "zk": "http://www.90minut.pl/kariera.php?id=47422"
  },
  "Adrian Lis|28.05.1992": {
-  "w": 192,
-  "zw": "http://www.90minut.pl/kariera.php?id=14114",
-  "k": 78,
-  "zk": "http://www.90minut.pl/kariera.php?id=14114"
+  "w": 193,
+  "zw": "https://sokolkleczew.pl/zawodnicy/adrian-lis/",
+  "k": 90,
+  "zk": "https://sokolkleczew.pl/zawodnicy/adrian-lis/"
+ },
+ "Aleksander Kubacki|25.02.2005": {
+  "w": 175,
+  "zw": "https://sokolkleczew.pl/zawodnicy/aleksander-kubacki/",
+  "k": 76,
+  "zk": "https://sokolkleczew.pl/zawodnicy/aleksander-kubacki/"
+ },
+ "Aleksander Wyganowski|11.06.2009": {
+  "w": 173,
+  "zw": "http://www.90minut.pl/kariera.php?id=50411"
  },
  "Alex Kolasa|03.10.2006": {
   "w": 178,
@@ -113,11 +129,21 @@
   "k": 74,
   "zk": "http://www.90minut.pl/kariera.php?id=36448"
  },
+ "Bartosz Korżynski|23.03.2009": {
+  "w": 179,
+  "zw": "http://www.90minut.pl/kariera.php?id=50850"
+ },
+ "Bartosz Kosiba|26.09.2006": {
+  "w": 180,
+  "zw": "https://sokolkleczew.pl/zawodnicy/bartosz-kosiba/",
+  "k": 72,
+  "zk": "https://sokolkleczew.pl/zawodnicy/bartosz-kosiba/"
+ },
  "Bartosz Szeliga|10.01.1993": {
   "w": 184,
-  "zw": "http://www.90minut.pl/kariera.php?id=17648",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Bartosz-Szeliga~t3883",
   "k": 74,
-  "zk": "http://www.90minut.pl/kariera.php?id=17648"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Bartosz-Szeliga~t3883"
  },
  "Bartosz Zbiciak|17.01.2001": {
   "w": 192,
@@ -131,23 +157,35 @@
   "k": 67,
   "zk": "http://www.90minut.pl/kariera.php?id=45116"
  },
+ "Bartłomiej Juszczyk|13.05.2005": {
+  "w": 185,
+  "zw": "https://sokolkleczew.pl/zawodnicy/bartlomiej-juszczyk/",
+  "k": 76,
+  "zk": "https://sokolkleczew.pl/zawodnicy/bartlomiej-juszczyk/"
+ },
  "Bartłomiej Kasprzak|12.01.1993": {
   "w": 172,
-  "zw": "http://www.90minut.pl/kariera.php?id=19969",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Bartlomiej-Kasprzak~t2842",
   "k": 65,
-  "zk": "http://www.90minut.pl/kariera.php?id=19969"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Bartlomiej-Kasprzak~t2842"
  },
  "Bartłomiej Korbecki|23.02.2002": {
   "w": 178,
-  "zw": "http://www.90minut.pl/kariera.php?id=41575",
+  "zw": "https://gornikleczna.pl/players/bartlomiej-korbecki/55",
   "k": 68,
-  "zk": "http://www.90minut.pl/kariera.php?id=41575"
+  "zk": "https://gornikleczna.pl/players/bartlomiej-korbecki/55"
+ },
+ "Bartłomiej Zieliński|19.04.2007": {
+  "w": 186,
+  "zw": "https://sokolkleczew.pl/zawodnicy/bartlomiej-zielinski/",
+  "k": 78,
+  "zk": "https://sokolkleczew.pl/zawodnicy/bartlomiej-zielinski/"
  },
  "Bekzod Akhmedov|29.04.2000": {
   "w": 176,
-  "zw": "http://www.90minut.pl/kariera.php?id=46819",
+  "zw": "https://gornikleczna.pl/players/bekzod-akhmedov/19",
   "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=46819"
+  "zk": "https://gornikleczna.pl/players/bekzod-akhmedov/19"
  },
  "Błażej Szczepanek|20.03.2001": {
   "w": 177,
@@ -203,6 +241,12 @@
   "k": 87,
   "zk": "http://www.90minut.pl/kariera.php?id=14535"
  },
+ "Damian Warchoł|19.07.1995": {
+  "w": 183,
+  "zw": "http://www.90minut.pl/kariera.php?id=22762",
+  "k": 72,
+  "zk": "http://www.90minut.pl/kariera.php?id=22762"
+ },
  "Damian Zbozien|25.04.1989": {
   "w": 186,
   "zw": "http://www.90minut.pl/kariera.php?id=8957",
@@ -211,9 +255,9 @@
  },
  "Daniel Dudziński|07.03.2002": {
   "w": 181,
-  "zw": "http://www.90minut.pl/kariera.php?id=36384",
+  "zw": "https://sokolkleczew.pl/zawodnicy/daniel-dudzinski/",
   "k": 72,
-  "zk": "http://www.90minut.pl/kariera.php?id=36384"
+  "zk": "https://sokolkleczew.pl/zawodnicy/daniel-dudzinski/"
  },
  "Daniel Hoyo-Kowalski|12.07.2003": {
   "w": 193,
@@ -384,10 +428,16 @@
   "zk": "http://www.90minut.pl/kariera.php?id=37784"
  },
  "Eryk Marcinkowski|17.08.2005": {
-  "w": 187,
-  "zw": "http://www.90minut.pl/kariera.php?id=46843",
-  "k": 77,
-  "zk": "http://www.90minut.pl/kariera.php?id=46843"
+  "w": 188,
+  "zw": "https://sokolkleczew.pl/zawodnicy/eryk-marcinkowski/",
+  "k": 79,
+  "zk": "https://sokolkleczew.pl/zawodnicy/eryk-marcinkowski/"
+ },
+ "Filip Adamski|21.05.2007": {
+  "w": 173,
+  "zw": "https://sokolkleczew.pl/zawodnicy/filip-adamski/",
+  "k": 72,
+  "zk": "https://sokolkleczew.pl/zawodnicy/filip-adamski/"
  },
  "Filip Jania|28.06.2004": {
   "w": 175,
@@ -409,9 +459,9 @@
  },
  "Filip Piszczek|26.05.1995": {
   "w": 190,
-  "zw": "http://www.90minut.pl/kariera.php?id=26942",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Filip-Piszczek~t2757",
   "k": 85,
-  "zk": "http://www.90minut.pl/kariera.php?id=26942"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Filip-Piszczek~t2757"
  },
  "Filip Wilak|06.08.2003": {
   "w": 180,
@@ -439,9 +489,9 @@
  },
  "Grzegorz Rogala|12.10.1995": {
   "w": 183,
-  "zw": "http://www.90minut.pl/kariera.php?id=25958",
+  "zw": "https://gornikleczna.pl/players/grzegorz-rogala/57",
   "k": 72,
-  "zk": "http://www.90minut.pl/kariera.php?id=25958"
+  "zk": "https://gornikleczna.pl/players/grzegorz-rogala/57"
  },
  "Gédéon Nongo|27.12.2007": {
   "w": 180,
@@ -457,9 +507,9 @@
  },
  "Hubert Antkowiak|12.09.1996": {
   "w": 189,
-  "zw": "http://www.90minut.pl/kariera.php?id=24453",
+  "zw": "https://gornikleczna.pl/players/hubert-antkowiak/58",
   "k": 81,
-  "zk": "http://www.90minut.pl/kariera.php?id=24453"
+  "zk": "https://gornikleczna.pl/players/hubert-antkowiak/58"
  },
  "Hubert Muszyński|25.04.1995": {
   "w": 183,
@@ -492,10 +542,10 @@
   "zk": "http://www.90minut.pl/kariera.php?id=21463"
  },
  "Igor Ławrynowicz|14.03.2003": {
-  "w": 179,
-  "zw": "http://www.90minut.pl/kariera.php?id=36666",
-  "k": 73,
-  "zk": "http://www.90minut.pl/kariera.php?id=36666"
+  "w": 178,
+  "zw": "https://sokolkleczew.pl/zawodnicy/igor-lawrynowicz/",
+  "k": 76,
+  "zk": "https://sokolkleczew.pl/zawodnicy/igor-lawrynowicz/"
  },
  "Ivan Tsyupa|25.06.1993": {
   "w": 180,
@@ -505,21 +555,21 @@
  },
  "Iwo Świerkot|23.12.2004": {
   "w": 183,
-  "zw": "http://www.90minut.pl/kariera.php?id=47142",
-  "k": 74,
-  "zk": "http://www.90minut.pl/kariera.php?id=47142"
+  "zw": "https://gornikleczna.pl/players/iwo-swierkot/71",
+  "k": 80,
+  "zk": "https://gornikleczna.pl/players/iwo-swierkot/71"
  },
  "Jacek Tkaczyk|26.09.2003": {
   "w": 176,
-  "zw": "http://www.90minut.pl/kariera.php?id=36582",
+  "zw": "https://sokolkleczew.pl/zawodnicy/jacek-tkaczyk/",
   "k": 73,
-  "zk": "http://www.90minut.pl/kariera.php?id=36582"
+  "zk": "https://sokolkleczew.pl/zawodnicy/jacek-tkaczyk/"
  },
  "Jakub Antczak|29.04.2004": {
   "w": 173,
-  "zw": "http://www.90minut.pl/kariera.php?id=41631",
+  "zw": "https://sokolkleczew.pl/zawodnicy/jakub-antczak/",
   "k": 64,
-  "zk": "http://www.90minut.pl/kariera.php?id=41631"
+  "zk": "https://sokolkleczew.pl/zawodnicy/jakub-antczak/"
  },
  "Jakub Banach|16.01.1999": {
   "w": 184,
@@ -529,9 +579,9 @@
  },
  "Jakub Bednarczyk|02.01.1999": {
   "w": 184,
-  "zw": "http://www.90minut.pl/kariera.php?id=35593",
+  "zw": "https://gornikleczna.pl/players/jakub-bednarczyk/126",
   "k": 70,
-  "zk": "http://www.90minut.pl/kariera.php?id=35593"
+  "zk": "https://gornikleczna.pl/players/jakub-bednarczyk/126"
  },
  "Jakub Bursztyn|25.03.1998": {
   "w": 186,
@@ -565,9 +615,9 @@
  },
  "Jakub Myszor|07.06.2002": {
   "w": 175,
-  "zw": "http://www.90minut.pl/kariera.php?id=41385",
+  "zw": "https://gornikleczna.pl/players/jakub-myszor/51",
   "k": 66,
-  "zk": "http://www.90minut.pl/kariera.php?id=41385"
+  "zk": "https://gornikleczna.pl/players/jakub-myszor/51"
  },
  "Jakub Mądrzyk|04.12.2003": {
   "w": 194,
@@ -618,10 +668,14 @@
   "zk": "http://www.90minut.pl/kariera.php?id=24893"
  },
  "Jan Andrzejewski|08.04.1998": {
-  "w": 172,
-  "zw": "http://www.90minut.pl/kariera.php?id=29914",
-  "k": 71,
-  "zk": "http://www.90minut.pl/kariera.php?id=29914"
+  "w": 173,
+  "zw": "https://sokolkleczew.pl/zawodnicy/jan-andrzejewski/",
+  "k": 78,
+  "zk": "https://sokolkleczew.pl/zawodnicy/jan-andrzejewski/"
+ },
+ "Jan Bienduga|10.08.2008": {
+  "w": 189,
+  "zw": "http://www.90minut.pl/kariera.php?id=50842"
  },
  "Jan Ciućka|19.06.2003": {
   "w": 182,
@@ -667,9 +721,9 @@
  },
  "Joan Román|18.05.1993": {
   "w": 175,
-  "zw": "http://www.90minut.pl/kariera.php?id=32295",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Joan-Roman~t3773",
   "k": 65,
-  "zk": "http://www.90minut.pl/kariera.php?id=32295"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Joan-Roman~t3773"
  },
  "Josip Eskinja|10.12.1998": {
   "w": 183,
@@ -756,10 +810,10 @@
   "zk": "http://www.90minut.pl/kariera.php?id=27734"
  },
  "Kacper Śpiewak|30.05.2000": {
-  "w": 185,
-  "zw": "http://www.90minut.pl/kariera.php?id=33057",
-  "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=33057"
+  "w": 188,
+  "zw": "https://sokolkleczew.pl/zawodnicy/kacper-spiewak/",
+  "k": 86,
+  "zk": "https://sokolkleczew.pl/zawodnicy/kacper-spiewak/"
  },
  "Kacper Żendełek|05.03.2006": {
   "w": 191,
@@ -775,9 +829,9 @@
  },
  "Kamil Kruk|13.03.2000": {
   "w": 185,
-  "zw": "http://www.90minut.pl/kariera.php?id=36469",
+  "zw": "https://gornikleczna.pl/players/kamil-kruk/42",
   "k": 78,
-  "zk": "http://www.90minut.pl/kariera.php?id=36469"
+  "zk": "https://gornikleczna.pl/players/kamil-kruk/42"
  },
  "Kamil Kumoch|10.11.2000": {
   "w": 176,
@@ -787,9 +841,9 @@
  },
  "Kamil Ogorzały|05.09.2000": {
   "w": 178,
-  "zw": "http://www.90minut.pl/kariera.php?id=36305",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Kamil-Ogorzaly~t2841",
   "k": 70,
-  "zk": "http://www.90minut.pl/kariera.php?id=36305"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Kamil-Ogorzaly~t2841"
  },
  "Kamil Rozmus|13.01.1994": {
   "w": 179,
@@ -799,9 +853,9 @@
  },
  "Kamil Słaby|12.09.1993": {
   "w": 186,
-  "zw": "http://www.90minut.pl/kariera.php?id=17647",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Kamil-Slaby~t29",
   "k": 78,
-  "zk": "http://www.90minut.pl/kariera.php?id=17647"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Kamil-Slaby~t29"
  },
  "Kamil Wojtkowski|26.02.1998": {
   "w": 173,
@@ -817,15 +871,15 @@
  },
  "Karol Smajdor|16.01.2001": {
   "w": 179,
-  "zw": "http://www.90minut.pl/kariera.php?id=33431",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Karol-Smajdor~t24",
   "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=33431"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Karol-Smajdor~t24"
  },
  "Karol Szymkowiak|24.01.2000": {
   "w": 192,
-  "zw": "http://www.90minut.pl/kariera.php?id=37033",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Karol-Szymkowiak~t3264",
   "k": 85,
-  "zk": "http://www.90minut.pl/kariera.php?id=37033"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Karol-Szymkowiak~t3264"
  },
  "Karol Turek|23.06.2000": {
   "w": 185,
@@ -967,15 +1021,21 @@
  },
  "Maciej Żurawski|22.12.2000": {
   "w": 184,
-  "zw": "http://www.90minut.pl/kariera.php?id=33317",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Maciej-Zurawski~t3244",
   "k": 77,
-  "zk": "http://www.90minut.pl/kariera.php?id=33317"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Maciej-Zurawski~t3244"
  },
  "Maksymilian Hebel|04.01.1997": {
   "w": 184,
   "zw": "http://www.90minut.pl/kariera.php?id=29722",
   "k": 70,
   "zk": "http://www.90minut.pl/kariera.php?id=29722"
+ },
+ "Maksymilian Stangret|15.04.2005": {
+  "w": 187,
+  "zw": "http://www.90minut.pl/kariera.php?id=45706",
+  "k": 78,
+  "zk": "http://www.90minut.pl/kariera.php?id=45706"
  },
  "Maksymilian Tkocz|26.01.2002": {
   "w": 187,
@@ -1039,9 +1099,9 @@
  },
  "Marko Kolar|31.05.1995": {
   "w": 178,
-  "zw": "http://www.90minut.pl/kariera.php?id=33789",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Marko-Kolar~t3704",
   "k": 72,
-  "zk": "http://www.90minut.pl/kariera.php?id=33789"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Marko-Kolar~t3704"
  },
  "Mateusz Abramowicz|08.11.1992": {
   "w": 186,
@@ -1063,9 +1123,9 @@
  },
  "Mateusz Gawlik|13.08.1991": {
   "w": 188,
-  "zw": "http://www.90minut.pl/kariera.php?id=12890",
+  "zw": "https://sokolkleczew.pl/zawodnicy/mateusz-gawlik/",
   "k": 91,
-  "zk": "http://www.90minut.pl/kariera.php?id=12890"
+  "zk": "https://sokolkleczew.pl/zawodnicy/mateusz-gawlik/"
  },
  "Mateusz Geniec|16.12.2000": {
   "w": 181,
@@ -1075,9 +1135,9 @@
  },
  "Mateusz Holownia|06.05.1998": {
   "w": 184,
-  "zw": "http://www.90minut.pl/kariera.php?id=27788",
+  "zw": "https://gornikleczna.pl/players/mateusz-holownia/123",
   "k": 70,
-  "zk": "http://www.90minut.pl/kariera.php?id=27788"
+  "zk": "https://gornikleczna.pl/players/mateusz-holownia/123"
  },
  "Mateusz Klichowicz|28.09.1991": {
   "w": 175,
@@ -1110,10 +1170,10 @@
   "zk": "http://www.90minut.pl/kariera.php?id=10033"
  },
  "Mateusz Piotrowski|30.01.2001": {
-  "w": 184,
-  "zw": "http://www.90minut.pl/kariera.php?id=35618",
-  "k": 78,
-  "zk": "http://www.90minut.pl/kariera.php?id=35618"
+  "w": 183,
+  "zw": "https://sokolkleczew.pl/zawodnicy/mateusz-piotrowski/",
+  "k": 81,
+  "zk": "https://sokolkleczew.pl/zawodnicy/mateusz-piotrowski/"
  },
  "Mateusz Radecki|02.04.1993": {
   "w": 187,
@@ -1139,6 +1199,12 @@
   "k": 76,
   "zk": "http://www.90minut.pl/kariera.php?id=36232"
  },
+ "Mateusz Szczepaniak|05.01.2007": {
+  "w": 179,
+  "zw": "http://www.90minut.pl/kariera.php?id=47078",
+  "k": 68,
+  "zk": "http://www.90minut.pl/kariera.php?id=47078"
+ },
  "Mateusz Szwoch|19.03.1993": {
   "w": 173,
   "zw": "http://www.90minut.pl/kariera.php?id=16555",
@@ -1146,10 +1212,10 @@
   "zk": "http://www.90minut.pl/kariera.php?id=16555"
  },
  "Mateusz Wypych|10.01.1998": {
-  "w": 194,
-  "zw": "http://www.90minut.pl/kariera.php?id=28567",
-  "k": 83,
-  "zk": "http://www.90minut.pl/kariera.php?id=28567"
+  "w": 190,
+  "zw": "https://sokolkleczew.pl/zawodnicy/mateusz-wypych/",
+  "k": 86,
+  "zk": "https://sokolkleczew.pl/zawodnicy/mateusz-wypych/"
  },
  "Matija Horvat|07.05.1999": {
   "w": 180,
@@ -1230,16 +1296,16 @@
   "zk": "http://www.90minut.pl/kariera.php?id=24714"
  },
  "Michał Walski|27.02.1997": {
-  "w": 169,
-  "zw": "http://www.90minut.pl/kariera.php?id=24677",
+  "w": 168,
+  "zw": "https://gornikleczna.pl/players/michal-walski/56",
   "k": 62,
-  "zk": "http://www.90minut.pl/kariera.php?id=24677"
+  "zk": "https://gornikleczna.pl/players/michal-walski/56"
  },
  "Michał Zimmer|08.03.2000": {
-  "w": 177,
-  "zw": "http://www.90minut.pl/kariera.php?id=34802",
-  "k": 72,
-  "zk": "http://www.90minut.pl/kariera.php?id=34802"
+  "w": 178,
+  "zw": "https://sokolkleczew.pl/zawodnicy/michal-zimmer/",
+  "k": 69,
+  "zk": "https://sokolkleczew.pl/zawodnicy/michal-zimmer/"
  },
  "Mikolaj Staniak|23.10.2002": {
   "w": 196,
@@ -1289,6 +1355,12 @@
   "k": 61,
   "zk": "http://www.90minut.pl/kariera.php?id=50504"
  },
+ "Oskar Dari|24.07.2006": {
+  "w": 174,
+  "zw": "https://sokolkleczew.pl/zawodnicy/oskar-dari/",
+  "k": 70,
+  "zk": "https://sokolkleczew.pl/zawodnicy/oskar-dari/"
+ },
  "Oskar Kordykiewicz|04.05.2000": {
   "w": 176,
   "zw": "http://www.90minut.pl/kariera.php?id=34572",
@@ -1301,6 +1373,12 @@
   "k": 90,
   "zk": "http://www.90minut.pl/kariera.php?id=42831"
  },
+ "Oskar Osipiuk|04.03.2003": {
+  "w": 185,
+  "zw": "https://gornikleczna.pl/players/oskar-osipiuk/43",
+  "k": 75,
+  "zk": "https://gornikleczna.pl/players/oskar-osipiuk/43"
+ },
  "Oskar Wojtczak|15.06.2004": {
   "w": 184,
   "zw": "http://www.90minut.pl/kariera.php?id=47418",
@@ -1309,9 +1387,9 @@
  },
  "Patryk Kieliś|02.09.2000": {
   "w": 185,
-  "zw": "http://www.90minut.pl/kariera.php?id=41831",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Patryk-Kielis~t3656",
   "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=41831"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Patryk-Kielis~t3656"
  },
  "Patryk Konik|06.03.2001": {
   "w": 180,
@@ -1324,6 +1402,12 @@
   "zw": "http://www.90minut.pl/kariera.php?id=45070",
   "k": 78,
   "zk": "http://www.90minut.pl/kariera.php?id=45070"
+ },
+ "Patryk Sokołowski|25.09.1994": {
+  "w": 181,
+  "zw": "http://www.90minut.pl/kariera.php?id=25048",
+  "k": 73,
+  "zk": "http://www.90minut.pl/kariera.php?id=25048"
  },
  "Patryk Stępiński|16.01.1995": {
   "w": 178,
@@ -1345,9 +1429,9 @@
  },
  "Paweł Jaroszyński|02.10.1994": {
   "w": 184,
-  "zw": "http://www.90minut.pl/kariera.php?id=20787",
+  "zw": "https://gornikleczna.pl/players/pawel-jaroszynski/124",
   "k": 77,
-  "zk": "http://www.90minut.pl/kariera.php?id=20787"
+  "zk": "https://gornikleczna.pl/players/pawel-jaroszynski/124"
  },
  "Paweł Olkowski|13.02.1990": {
   "w": 184,
@@ -1375,9 +1459,9 @@
  },
  "Piotr Janczukowicz|29.01.2000": {
   "w": 183,
-  "zw": "http://www.90minut.pl/kariera.php?id=36726",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Piotr-Janczukowicz~t3717",
   "k": 76,
-  "zk": "http://www.90minut.pl/kariera.php?id=36726"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Piotr-Janczukowicz~t3717"
  },
  "Piotr Krawczyk|29.12.1994": {
   "w": 188,
@@ -1396,6 +1480,10 @@
   "zw": "http://www.90minut.pl/kariera.php?id=20778",
   "k": 85,
   "zk": "http://www.90minut.pl/kariera.php?id=20778"
+ },
+ "Przemyslaw Mazan|10.04.2010": {
+  "w": 180,
+  "zw": "http://www.90minut.pl/kariera.php?id=52869"
  },
  "Przemysław Bargiel|26.03.2000": {
   "w": 179,
@@ -1417,9 +1505,9 @@
  },
  "Przemysław Skałecki|07.07.2000": {
   "w": 180,
-  "zw": "http://www.90minut.pl/kariera.php?id=33583",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Przemyslaw-Skalecki~t2014",
   "k": 76,
-  "zk": "http://www.90minut.pl/kariera.php?id=33583"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Przemyslaw-Skalecki~t2014"
  },
  "Przemysław Stolc|03.07.1994": {
   "w": 186,
@@ -1481,11 +1569,17 @@
   "k": 81,
   "zk": "http://www.90minut.pl/kariera.php?id=47202"
  },
+ "Samuel Kovacik|28.05.2007": {
+  "w": 177,
+  "zw": "http://www.90minut.pl/kariera.php?id=48849",
+  "k": 68,
+  "zk": "http://www.90minut.pl/kariera.php?id=48849"
+ },
  "Samuel Quainoo|27.08.2006": {
   "w": 190,
-  "zw": "http://www.90minut.pl/kariera.php?id=49229",
+  "zw": "https://gornikleczna.pl/players/samuel-quainoo/59",
   "k": 80,
-  "zk": "http://www.90minut.pl/kariera.php?id=49229"
+  "zk": "https://gornikleczna.pl/players/samuel-quainoo/59"
  },
  "Sebastian Golak|28.09.1999": {
   "w": 190,
@@ -1541,6 +1635,12 @@
   "k": 80,
   "zk": "http://www.90minut.pl/kariera.php?id=31544"
  },
+ "Szymon Rygiel|03.10.2003": {
+  "w": 194,
+  "zw": "http://www.90minut.pl/kariera.php?id=43735",
+  "k": 87,
+  "zk": "http://www.90minut.pl/kariera.php?id=43735"
+ },
  "Szymon Sobczak|07.12.1992": {
   "w": 181,
   "zw": "http://www.90minut.pl/kariera.php?id=17723",
@@ -1549,9 +1649,9 @@
  },
  "Tobias Divis|02.12.2003": {
   "w": 178,
-  "zw": "http://www.90minut.pl/kariera.php?id=53677",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Tobias-Divis~t3754",
   "k": 74,
-  "zk": "http://www.90minut.pl/kariera.php?id=53677"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Tobias-Divis~t3754"
  },
  "Tobiasz Kubik|29.01.2003": {
   "w": 173,
@@ -1567,9 +1667,9 @@
  },
  "Tomasz Kołbon|11.06.1994": {
   "w": 180,
-  "zw": "http://www.90minut.pl/kariera.php?id=36783",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Tomasz-Kolbon~t43",
   "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=36783"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Tomasz-Kolbon~t43"
  },
  "Tymon Proczek|11.01.2003": {
   "w": 175,
@@ -1621,21 +1721,21 @@
  },
  "Wiktor Niewiarowski|22.09.2001": {
   "w": 177,
-  "zw": "http://www.90minut.pl/kariera.php?id=41962",
+  "zw": "https://gornikleczna.pl/players/wiktor-niewiarowski/65",
   "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=41962"
+  "zk": "https://gornikleczna.pl/players/wiktor-niewiarowski/65"
  },
  "Wiktor Pleśnierowicz|29.03.2001": {
   "w": 184,
-  "zw": "http://www.90minut.pl/kariera.php?id=33269",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Wiktor-Plesnierowicz~t3042",
   "k": 75,
-  "zk": "http://www.90minut.pl/kariera.php?id=33269"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Wiktor-Plesnierowicz~t3042"
  },
  "Wojciech Błyszko|05.10.1999": {
   "w": 197,
-  "zw": "http://www.90minut.pl/kariera.php?id=35629",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Wojciech-Blyszko~t2777",
   "k": 89,
-  "zk": "http://www.90minut.pl/kariera.php?id=35629"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Wojciech-Blyszko~t2777"
  },
  "Wojciech Kalinowski|09.09.1993": {
   "w": 179,
@@ -1675,9 +1775,9 @@
  },
  "Łukasz Gerstenstein|06.10.2004": {
   "w": 175,
-  "zw": "http://www.90minut.pl/kariera.php?id=43068",
+  "zw": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Lukasz-Gerstenstein~t3687",
   "k": 68,
-  "zk": "http://www.90minut.pl/kariera.php?id=43068"
+  "zk": "https://sandecja.pl/Druzyny/Pierwsza-Druzyna/Lukasz-Gerstenstein~t3687"
  },
  "Łukasz Góra|04.10.1993": {
   "w": 188,
