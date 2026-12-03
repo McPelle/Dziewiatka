@@ -30,7 +30,7 @@ import {
   aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
   minutyZmian, odpowiedzNaTaktyke, opisBleduBramkarza, przedstawTrenera, stylAkcjiTrenera, sytuacjaSporna, szansaBleduBramkarza, tekstGolaZRoznego,
   tekstGolaZWolnego, tekstKarnegoGol, tekstKarnegoObrona, tekstKarnegoPudlo, tekstObronyRoznego, tekstTrenera, tekstWolnegoMur, tekstWolnegoObrona,
-  wariantKarnego, wariantRoznego, wariantWolnego, ziarnoMeczu, type Finisz,
+  wariantKarnego, wariantRoznego, wariantWolnego, ziarnoMeczu, kodAkcjiNaZywo, type Finisz,
 } from "./generatorAkcji";
 
 export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boolean; lawka: number; opis: string }
@@ -478,7 +478,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
         const blad = !samo && rodz !== "samnasam" && !!gk && G.szansa(szansaBleduBramkarza(m.poziom, gk, finisz));
         const asG = samo ? undefined : szansa(0.75) ? asystent?.id : undefined;
         zapiszGol(s, m, atak, strona, sid, asG, samo ? "samoboj" : "gol", minZap, minTxt,
-          samo ? `⚽ GOL SAMOBÓJCZY! ${nz(s, sid)} niefortunnie pakuje piłkę do własnej siatki` : `⚽ GOOOL! ${nz(s, st.id)} — ${nazwaSyt}${asystent ? ` (asysta: ${nz(s, asystent.id)})` : ""}${blad && gk ? `, ale to prezent: ${opisBleduBramkarza(G, formy(gk), finisz, m.poziom)}` : ""}`);
+          samo ? `⚽ GOL SAMOBÓJCZY! ${nz(s, sid)} niefortunnie pakuje piłkę do własnej siatki` : `⚽ GOOOL! ${nz(s, st.id)} — ${nazwaSyt}${asG ? ` (asysta: ${nz(s, asG)})` : ""}${blad && gk ? `, ale to prezent: ${opisBleduBramkarza(G, formy(gk), finisz, m.poziom)}` : ""}`,
+          samo ? undefined : kodAkcjiNaZywo({ rodzaj: "zGry", budowa: opisA.budowa, finisz, asystent: asG, blad: blad && !!gk }));
         if (blad && gk) { ocena(m, gk.id, -0.7); pamiec(m, gk.id, -0.5, s, minTxt); if (G.szansa(0.6)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona: strona === "dom" ? "gosc" : "dom", tekst: `🧤 ${komentarzBledu(G, formy(gk), m.poziom)}` }); }
         if (m.var && szansa(0.25)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "📺 Krótka weryfikacja VAR — bramka uznana." });
         else if (bs && szansa(bs.spalonyUznany)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "🚩 Protesty!" });

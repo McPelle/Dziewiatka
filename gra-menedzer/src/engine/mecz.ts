@@ -27,7 +27,7 @@ function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
 import { modKontuzja, modZmeczenie, poziomSztabu, skrocenieKontuzji } from "./sztab";
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
 import { regulaZmian } from "./zmiany";
-import { charakterTrenera, kodAkcjiGola, opisVarTla } from "./generatorAkcji";
+import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
 import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
@@ -846,7 +846,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     z.gole++; z.goleKariera = (z.goleKariera ?? 0) + 1; z.forma = Math.min(5, z.forma + 0.6);
     const pr = [25000, 12000, 5000, 2000][s.kluby[g.klubId].poziom - 1] ?? 0; if (pr) { s.kluby[g.klubId].kasa -= pr; z.morale = Math.min(100, z.morale + 1); }
     goleM.set(z.id, (goleM.get(z.id) ?? 0) + 1);
-    zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "gol", zawodnikId: z.id, opis: g.typ === "karny" ? "rzut karny" : "" });
+    zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "gol", zawodnikId: z.id, opis: g.typ === "karny" ? "rzut karny" : opisSposobuZKodu(g.akcja), ...(g.akcja ? { akcja: g.akcja } : {}) }); // kod akcji z relacji na żywo (generatorAkcji/tla.ts)
     if (g.typ === "karny") zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "karny", zawodnikId: z.id, opis: "wykorzystany" });
     if (g.asysta && s.zawodnicy[g.asysta]) { s.zawodnicy[g.asysta].asysty++; asyM.set(g.asysta, (asyM.get(g.asysta) ?? 0) + 1); }
   }

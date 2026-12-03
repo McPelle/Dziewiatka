@@ -1,6 +1,6 @@
 // Generator testów gry — przechodzi grę headless na prawdziwym silniku i wyłapuje błędy.
 //   npx tsx scripts/testy-gry/uruchom.ts [--sezony N] [--kariery K] [--szybko] [--ziarno Z] [--rownolegle P]
-//        [--scenariusz "<kod>"] [--wyjscie <katalog>] [--limit-zawieszenia <s>] [--prog-dnia <ms>]
+//        [--scenariusz "<kod>[,<kod>…]"] [--wyjscie <katalog>] [--limit-zawieszenia <s>] [--prog-dnia <ms>]
 //        [--przegladarka] [--tylko-przegladarka] [--url <adres>] [--dist <katalog builda>] [--html <plik>]
 // Każda kariera to osobny proces (kariera.ts) — zawieszenie wykrywa strażnik (brak pulsu przez --limit-zawieszenia s).
 import "./srodowisko";
@@ -28,7 +28,7 @@ const wyjscie = path.resolve(arg("wyjscie", process.env.TESTY_GRY_WYJSCIE ?? pat
 const opcje: Opcje = { sezony, szybko, progDniaMs: Number(arg("prog-dnia", "4000")) };
 const tylkoPrzegl = flaga("tylko-przegladarka");
 
-const lista: Scenariusz[] = tylkoPrzegl ? [] : arg("scenariusz") ? [zKodu(arg("scenariusz")!)] : scenariusze(ileKarier, ziarno);
+const lista: Scenariusz[] = tylkoPrzegl ? [] : arg("scenariusz") ? arg("scenariusz")!.split(",").map((k, i) => zKodu(k.trim(), i)) : scenariusze(ileKarier, ziarno);
 const TSX = path.join(__dirname, "..", "..", "node_modules", ".bin", "tsx");
 const KARIERA = path.join(__dirname, "kariera.ts");
 

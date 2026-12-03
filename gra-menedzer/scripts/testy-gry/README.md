@@ -23,7 +23,7 @@ npx tsx scripts/testy-gry/uruchom.ts --tylko-przegladarka --dist /ścieżka/do/d
 | `--kariery K` | liczba karier (domyślnie: liczba województw, `--szybko`: 6) |
 | `--szybko` | krótki przebieg; pełne kontrole stanu co 14 dni zamiast co 7 |
 | `--ziarno Z` | ziarno bazowe (domyślnie z zegara — wypisywane w raporcie) |
-| `--scenariusz KOD` | jedna kariera z kodu `ziarno:ścieżka:poziom:typ:tryb:klub` (z raportu) |
+| `--scenariusz KOD[,KOD…]` | kariera (lub kilka, po przecinku) z kodu `ziarno:ścieżka:poziom:typ:tryb:klub` (z raportu) |
 | `--rownolegle P` | ile karier naraz (osobne procesy; domyślnie liczba rdzeni − 1, maks. 6) |
 | `--wyjscie KATALOG` | gdzie zapisać raport (domyślnie `$TESTY_GRY_WYJSCIE` albo `/tmp/dziewiatka-testy-gry`) |
 | `--limit-zawieszenia S` | po ilu sekundach bez postępu proces kariery uznajemy za zawieszony (domyślnie 180) |
