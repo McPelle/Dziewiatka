@@ -156,7 +156,10 @@ const RDZEN: [RegExp, string][] = [
   [/assistant (?:head )?(?:coach|manager)|assistent|technical assistant/, "Asystent trenera"],
   [/head coach|^manager$/, "Trener"], [/coach|trainer/, "Trener drużyny"], [/manager/, "Kierownik"],
 ];
+const POLSKIE = new Set<string>();
 export function rolaPl(r: string): string {
+  if (!POLSKIE.size) { for (const v of Object.values(ROLE)) POLSKIE.add(v); for (const [, v] of RDZEN) POLSKIE.add(v); for (const v of ["Prezes", "Członek sztabu", "Kierownik"]) POLSKIE.add(v); }
+  if (POLSKIE.has(r) || /—\s*szef działu$|\(asystent\)$/.test(r)) return r; // już po polsku (ludzie[] z wczytajKlubEuro)
   const n = r.toLowerCase().replace(/\((?:e?s|assistance)\)|:/g, "").trim();
   if (ROLE[n]) return ROLE[n];
   const pierwsza = n.split(/\s*(?:\/|&| and |;)\s*/)[0] || n;

@@ -1,7 +1,7 @@
 // Tester danych prawdziwych klubów europejskich: pokrycie uczestników LM/LE/LK 2026/27 (faza ligowa + eliminacje),
 // źródła, kadry (kompletność pól, wiek, numery), trenerzy, stadiony (+ OSM), stroje (3 komplety + bramkarze), historia.
 // Użycie:  npx tsx scripts/kluby-europejskie/tester.ts [--klub "Real Madryt"] [--szczegoly]
-import { kadraKlubuEuro, kompletyPola, pokrycieEuro, wczytajKlubEuro, historiaZawodnikaEuro, wiekNaDzien } from "../../src/engine/klubyEuropejskieRealne";
+import { kadraKlubuEuro, kompletyPola, rolaPl, pokrycieEuro, wczytajKlubEuro, historiaZawodnikaEuro, wiekNaDzien } from "../../src/engine/klubyEuropejskieRealne";
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const proc = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)}%` : "—");
@@ -83,7 +83,7 @@ async function main() {
   for (const m of k.szczegoly?.smaczki?.meczeZPolska ?? []) console.log(`  vs PL: ${m.sezon} ${m.rozgrywki} ${m.runda} — ${m.rywal}: ${m.wyniki.join(" / ")}`);
   for (const x of k.szczegoly?.smaczki?.sukcesyEuropa ?? []) console.log(`  sukces: ${x}`);
   if (k.szczegoly?.smaczki?.legendy) console.log(`  legendy: ${k.szczegoly.smaczki.legendy.join(", ")}`);
-  console.log(`  ludzie: ${k.ludzie.map((o) => `${o.rola}: ${o.imie} ${o.nazwisko}`).join(" · ")}`);
+  console.log(`  ludzie: ${k.ludzie.map((o) => `${rolaPl(o.rola)}: ${o.imie} ${o.nazwisko}`).join(" · ")}`);
   const unik = new Set([...k.zawodnicy, ...k.ludzie].map((o) => o.dna));
   if (unik.size !== k.zawodnicy.length + k.ludzie.length) bledy.push(`${k.id}: powtórzone DNA`);
   // zgodność z formatem generatora pucharów

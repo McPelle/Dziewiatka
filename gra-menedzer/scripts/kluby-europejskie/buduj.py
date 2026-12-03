@@ -454,10 +454,10 @@ for k in L:
         rf = st0.get("rekordFrekwencji", "")
         mm = re.search(r"\d{1,3}(?:[ ,.\u00a0]\d{3})+|\d{4,6}", rf)
         if mm and not re.search(r"concert|tour|koncert|boxing|rugby|NFL|music", rf, re.I):
-            n = int(re.sub(r"\D", "", mm.group(0)))
+            widzow = int(re.sub(r"\D", "", mm.group(0)))
             rok_r = re.findall(r"(?:18|19|20)\d{2}", rf[mm.end():] or rf)
-            if 1000 <= n <= 200000:
-                so["rekordFrekwencji"] = f"{n:,}".replace(",", " ") + (f" widzów ({rok_r[0]})" if rok_r else " widzów")
+            if 1000 <= widzow <= 200000:
+                so["rekordFrekwencji"] = f"{widzow:,}".replace(",", " ") + (f" widzów ({rok_r[0]})" if rok_r else " widzów")
         if st0.get("architekt"):
             so["architekt"] = re.sub(r"\s*\(.*?\)", "", st0["architekt"]).replace(";", ",").strip(" ,")
         NAW = {"grass": "trawa naturalna", "natural grass": "trawa naturalna", "hybrid": "trawa hybrydowa", "hybrid grass": "trawa hybrydowa",

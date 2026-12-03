@@ -122,7 +122,9 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
   for (const kl of KLASY) for (const rola of ["glowny", "asystent"] as const) for (const okreg of perOkreg(kl) ? zpnD.okregi : [undefined]) {
     const cel = docelowo(zpnD, kl, rola, okreg);
     const wKlasie = aktywni(k).filter((o) => o.klasa === kl && o.rola === rola && (!okreg || o.okreg === okreg));
-    const nadmiar = wKlasie.length - cel; if (nadmiar <= 0) continue;
+    // prawdziwi z list bez kolegium (okreg "") liczą się proporcjonalnie do każdego kolegium — tak samo jak w uzupelnijKadre
+    const bezOkr = okreg ? aktywni(k).filter((o) => o.klasa === kl && o.rola === rola && o.okreg === "").length : 0;
+    const nadmiar = wKlasie.length + Math.floor(bezOkr / Math.max(1, zpnD.okregi.length)) - cel; if (nadmiar <= 0) continue;
     const kand = wKlasie.filter((o) => o.odSezonu <= sezon && o.real == null).sort((a, b) => (wyniki.get(a.id)?.sr ?? 8.2) - (wyniki.get(b.id)?.sr ?? 8.2)).slice(0, nadmiar);
     for (const o of kand) {
       const sr = wyniki.get(o.id)?.sr ?? 8.2; const m = wyniki.get(o.id)?.m ?? 0;
