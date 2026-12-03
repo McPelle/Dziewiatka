@@ -640,6 +640,7 @@ export interface StanGry {
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)
   superpuchar?: { sezon: number; zwyciezca: string; przegrany: string; wynik: string }; // ostatni Superpuchar Polski (mistrz vs zdobywca PP)
+  superpucharMecz?: { sezon: number; dom: string; gosc: string; data: string }; // Superpuchar z udziałem klubu gracza — czeka na rozegranie na żywo (lipiec; engine/superpucharNaZywo.ts)
   wykonawcy?: { karne?: string; wolne?: string; rozne?: string }; // wyznaczeni wykonawcy stałych fragmentów (id zawodników klubu gracza)
   trening: Trening; // ukierunkowanie treningu klubowego
   treningIntensywnosc?: Intensywnosc; // intensywność treningu (rozwój vs zmęczenie/kontuzje)
