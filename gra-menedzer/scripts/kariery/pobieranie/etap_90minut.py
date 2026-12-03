@@ -1,8 +1,8 @@
 """Etap 90minut: dopasowanie zawodników gry (assets/rostery-pelne.json — Ekstraklasa, I i II liga) do profili 90minut,
-pobranie stron kariery i (opcjonalnie) stron występów w sezonach.
+pobranie stron kariery.
 
   python3 scripts/kariery/pobieranie/etap_90minut.py            # kadry + strony kariery
-  python3 scripts/kariery/pobieranie/etap_90minut.py --wystepy  # + strony występów (dużo zapytań, wznawialne)
+  (strony występów w sezonach: etap_wystepy.py — osobno, wznawialnie)
   --offline  tylko pamięć podręczna
 
 Dopasowanie: ta sama data urodzenia + podobne imię i nazwisko (kadra klubu z 2026/27); gdy brak w kadrze — wyszukiwarka
@@ -17,7 +17,6 @@ import m90, siec  # noqa: E402
 GRA = siec.GRA
 DANE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".dane")
 os.makedirs(DANE, exist_ok=True)
-WYSTEPY = "--wystepy" in sys.argv
 
 
 def dob_krotka(d: str) -> str:
@@ -88,14 +87,6 @@ def main():
             if dob and k.get("dob") and k["dob"] != dob:
                 niejedn.append(f"{klucz} ({klub}): profil {pid} ma inną datę ({k['dob']}) — odrzucony")
                 continue
-            if WYSTEPY:
-                k["wyst"] = {}
-                for ids in k["sezony_wyst"]:
-                    w = m90.wystepy(pid, ids, k["bramkarz"])
-                    if w is not None:
-                        k["wyst"][str(m90.rok_sezonu_90(ids))] = w
-            elif stary.get(klucz, {}).get("wyst"):
-                k["wyst"] = stary[klucz]["wyst"]
             wynik[klucz] = k
         json.dump(wynik, open(wyj_p, "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(wynik, open(wyj_p, "w", encoding="utf-8"), ensure_ascii=False)
