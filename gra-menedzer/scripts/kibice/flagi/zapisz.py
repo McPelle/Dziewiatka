@@ -19,7 +19,7 @@ from wspolne_flagi import DANE, GRA, TU, barwy, dozwolony, kluby_gry, kolor, nor
 ZRODLA = os.path.join(os.path.dirname(TU), "flagi_zrodla.json")
 PLIK_TS = os.path.join(GRA, "src", "data", "flagiKibicow.ts")
 DZIS = datetime.date.today().isoformat()
-TYP_GRUPY = {"u": "grupa", "h": "ekipa", "fc": "fanklub"}
+TYP_GRUPY = {"u": "grupa", "h": "ekipa", "fc": "fanklub", "u/h": "grupa", "h/u": "grupa"}
 UKLADY = {"gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica"}
 KSZTALTY = {"plot", "sektorowka", "transparent", "kij"}
 
@@ -34,8 +34,10 @@ def z_karty(k):
     for g in k.get("grupy", []):
         if re.search(r"nieaktywn|rozwiązan|rozwiazan|była|dawn", g, re.I):
             continue
-        m = re.match(r"(.*?)\s*\((u|h|fc)\)\s*$", g.strip())
-        nazwa, typ = (m.group(1).strip(), TYP_GRUPY[m.group(2)]) if m else (g.strip(), "grupa")
+        m = re.match(r"(.*?)((?:\s*\([uhfc&/ ]+\))+)\s*$", g.strip())
+        typy = set(re.findall(r"fc|u|h", m.group(2))) if m else set()
+        nazwa = m.group(1).strip() if m else g.strip()
+        typ = "fanklub" if typy == {"fc"} else "ekipa" if typy == {"h"} else "grupa"
         nazwa = re.sub(r"\s*\[.*?\]\s*", " ", nazwa).strip()
         if not nazwa or re.match(r"(?i)anty", nazwa) or not dozwolony(nazwa):
             continue

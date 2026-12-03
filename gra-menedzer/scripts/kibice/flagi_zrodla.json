@@ -102,7 +102,7 @@
   ],
   "Barycz Sułów": [
    {
-    "t": "Sułowscy Fanatycy - SF'47 (u/h)",
+    "t": "Sułowscy Fanatycy - SF'47",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/barycz-sulow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -145,7 +145,7 @@
   ],
   "Beskid Andrychów": [
    {
-    "t": "Ultras Beskid'08 (u/h)",
+    "t": "Ultras Beskid'08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/beskid-andrychow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -247,6 +247,37 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "CKS Czeladź": [
+   {
+    "t": "Fanatyczna Czeladź",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/cks-czeladz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Carina Gubin": [
+   {
+    "t": "Ultras Obuwnicy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/carina-gubin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Chemik Kędzierzyn-Koźle": [
    {
     "t": "ChB - Chemical Brothers",
@@ -305,7 +336,7 @@
   ],
   "Chojniczanka Chojnice": [
    {
-    "t": "FZGT - Fanatycy z Grodu Tura (h&u)",
+    "t": "FZGT - Fanatycy z Grodu Tura",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/chojniczanka-chojnice/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -462,6 +493,21 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Energetyk Gryfino": [
+   {
+    "t": "FZR '14 - Fanatycy znad Regalicy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/energetyk-gryfino/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Flota Świnoujście": [
    {
     "t": "Brygada Uznam",
@@ -580,7 +626,7 @@
   ],
   "GKS Sompolno": [
    {
-    "t": "SB'12 - Sao Boys (u/h)",
+    "t": "SB'12 - Sao Boys",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-sompolno/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -818,6 +864,21 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Górnik Wojkowice": [
+   {
+    "t": "Fanatyczne Wojkowice 1925",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-wojkowice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Górnik Zabrze": [
    {
     "t": "Torcida Górnik",
@@ -1030,6 +1091,50 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Jeziorak Iława": [
+   {
+    "t": "ZNW - Zdecydowani Na Wszystko",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jeziorak-ilawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UFJ'06 - Ultras Fans Jeziorak",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jeziorak-ilawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "KP Starogard Gdański": [
+   {
+    "t": "KF'18 - Kocborowo Fans",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kp-starogard-gdanski/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#ffffff"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "KSZO Ostrowiec Świętokrzyski": [
    {
     "t": "Świętokrzyscy Rozbójnicy",
@@ -1183,6 +1288,21 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Lechia Zielona Góra": [
+   {
+    "t": "Ultras Lechia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/lechia-zielona-gora/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Legia Chełmża": [
@@ -1344,7 +1464,7 @@
   ],
   "MKS Myszków": [
    {
-    "t": "Myszkowianie (h)",
+    "t": "Myszkowianie",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/ks-myszkow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1385,6 +1505,94 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Mazovia Mińsk Mazowiecki": [
+   {
+    "t": "EP'11",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazovia-minsk-mazowiecki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "MM'15",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazovia-minsk-mazowiecki/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Mazur Pisz": [
+   {
+    "t": "GF - Grupa Fanatyków'04",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazur-pisz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwono-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Gwardia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazur-pisz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#14883b"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwono-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Mazur Radzymin": [
+   {
+    "t": "Młody Mazur",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazur-radzymin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Nowe Pokolenie'13",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/mazur-radzymin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Miedź Legnica": [
    {
     "t": "Cuprum Invictus",
@@ -1412,6 +1620,22 @@
     ],
     "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Motor Lubawa": [
+   {
+    "t": "Motorowcy",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/motor-lubawa/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Motor Lublin": [
@@ -1455,6 +1679,21 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Narew Ostrołęka": [
+   {
+    "t": "NU - Narew Ultras'12",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/narew-ostroleka/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Nasza Dyskobolia Grodzisk Wielkopolski": [
@@ -1524,6 +1763,34 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Odra Chojna": [
+   {
+    "t": "FCh'92",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/odra-chojna/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ultras Odra Chojna'22",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/odra-chojna/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Odra Opole": [
@@ -1769,17 +2036,33 @@
   ],
   "Podbeskidzie Bielsko-Biała": [
    {
-    "t": "Wiecznie Młodzi (u)",
-    "typ": "ekipa",
+    "t": "Wiecznie Młodzi",
+    "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/podbeskidzie-bielsko-biala/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
     "odczyt": "2026-12-03",
     "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Podhale Nowy Targ": [
+   {
+    "t": "Młode Podhale",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/podhale-nowy-targ/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
      "#111111",
-     "#d01c1f"
+     "#f6d10a"
     ],
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Podlasie Biała Podlaska": [
@@ -2052,6 +2335,22 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Pomezania Malbork": [
+   {
+    "t": "Malborscy Lechiści",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pomezania-malbork/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Promień Żary": [
@@ -2741,9 +3040,70 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Unia Wąbrzeźno": [
+   {
+    "t": "Młoda Unia",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-wabrzezno/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Victoria 1918 Jaworzno": [
+   {
+    "t": "LSM - Lepsza Strona Miasta",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/victoria-jaworzno/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#111111"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Victoria Sulejówek": [
+   {
+    "t": "Victoria Sulejówek Ultras",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/victoria-sulejowek/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Młoda Victoria Sulejówek",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/victoria-sulejowek/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Warmia Grajewo": [
    {
-    "t": "Fanatycy Warmii (u/h)",
+    "t": "Fanatycy Warmii",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/warmia-grajewo/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",

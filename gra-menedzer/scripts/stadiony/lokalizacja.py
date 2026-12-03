@@ -13,11 +13,11 @@ import siec
 
 OGOLNE = set('''ks lks gks mks uks luks klks sks kks tks zks lzs ap akademia pilkarska pilkarski sportowa sportowy sportowe klub
 stowarzyszenie fc sp sa spolka miejski miejska gminny gminna gminne stadion stadionu boisko boiska sportowe sportowego obiekt
-centrum osrodek osrodka orlik kompleks im imienia w we na przy pod nad i z ze ul ulica al os the team football soccer gornik
+centrum osrodek osrodka orlik kompleks boczne glowne treningowe treningowa im imienia w we na przy pod nad i z ze ul ulica al os the team football soccer gornik
 ii iii iv rezerwy junior juniorzy mlodziezowy mlodziez szkola sms ss'''.split())
 SLABE = {'gornik', 'orzel', 'start', 'sokol', 'iskra', 'unia', 'polonia', 'wisla', 'odra', 'warta', 'lech', 'victoria', 'lechia',
          'pogon', 'olimpia', 'zryw', 'grom', 'huragan', 'burza', 'piast', 'czarni', 'blekitni', 'zieloni', 'orleta', 'tecza', 'jutrzenka',
-         'promien', 'błysk', 'blysk', 'blyskawica', 'gwiazda', 'kolejarz', 'ludowy', 'rolnik', 'strazak', 'hetman', 'granica', 'zorza'}
+         'promien', 'arena', 'park', 'błysk', 'blysk', 'blyskawica', 'gwiazda', 'kolejarz', 'ludowy', 'rolnik', 'strazak', 'hetman', 'granica', 'zorza'}
 
 def norm(s):
     s = (s or '').replace('ł', 'l').replace('Ł', 'L')
@@ -179,9 +179,14 @@ def punkt_adresu(k, miasto, srodek):
     bez = re.sub(r'\d\d-\d\d\d\s*', '', re.sub(r'^(ul\.|al\.|os\.|pl\.)\s*', '', ad, flags=re.I)).strip(' ,')
     if bez != ad: pyt.append(bez)
     if norm(miasto) not in norm(bez): pyt.append(f'{bez}, {miasto}')
+    def dobre(r): return [x for x in r if not (x.get('class') == 'place' and x.get('type') in MIEJSCA) and x.get('class') != 'boundary']
     for q in pyt:
-        r = siec.nominatim(q, srodek, okno=0.5)
-        r = [x for x in r if not (x.get('class') == 'place' and x.get('type') in MIEJSCA) and x.get('class') != 'boundary']
+        r = dobre(siec.nominatim(q, srodek, okno=0.5))
+        if r:
+            x = r[0]
+            return float(x['lat']), float(x['lon']), int(x.get('place_rank', 26) or 26), x
+    if miejscowosc_z_adresu(ad, miasto):  # stadion w sąsiedniej miejscowości (np. akademia z Warszawy gra w Ząbkach)
+        r = [x for x in dobre(siec.nominatim(ad, None, okno=0, limit=5)) if odl(srodek[0], srodek[1], float(x['lat']), float(x['lon'])) < 30000]
         if r:
             x = r[0]
             return float(x['lat']), float(x['lon']), int(x.get('place_rank', 26) or 26), x
@@ -237,7 +242,7 @@ def lokalizuj(k, ile_w_miescie):
     pm = punkt_miejscowosci(k, miasto, blisko)
     srodek = (pm[0], pm[1]) if pm else (tuple(k['gps']) if k.get('gps') else None)
     if not srodek: return None
-    jedyny = ile_w_miescie <= 1
+    jedyny = ile_w_miescie <= 1 or bool(blisko)  # „(k. X)” odróżnia klub od imienników z innej miejscowości
     duze_miasto = pm and pm[2] in ('city',) or not jedyny and ile_w_miescie >= 4
     pa = punkt_adresu(k, miasto, srodek)
     if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) > (15000 if duze_miasto else 8000): pa = None  # adres z innej miejscowości

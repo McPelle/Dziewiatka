@@ -1685,6 +1685,237 @@
    },
    "opisy": [],
    "raporty": []
+  },
+  "CKS Czeladź": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/cks-czeladz/",
+    "nazwa": "CKS Czeladź",
+    "barwy": "czerwono-biało-zielone",
+    "grupy": [
+     "Fanatyczna Czeladź (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Górnik Wojkowice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gornik-wojkowice/",
+    "nazwa": "Górnik Wojkowice",
+    "barwy": "zielono-czarne",
+    "grupy": [
+     "Fanatyczne Wojkowice 1925 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "KP Starogard Gdański": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/kp-starogard-gdanski/",
+    "nazwa": "KP Starogard Gdański",
+    "barwy": "biało-zielono-białe",
+    "grupy": [
+     "KF'18 - Kocborowo Fans (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Victoria Sulejówek": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/victoria-sulejowek/",
+    "nazwa": "Victoria Sulejówek",
+    "barwy": "żółto-biało-niebieskie",
+    "grupy": [
+     "Victoria Sulejówek Ultras (u)",
+     "Młoda Victoria Sulejówek (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Podhale Nowy Targ": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/podhale-nowy-targ/",
+    "nazwa": "Podhale Nowy Targ",
+    "barwy": "żółto-niebiesko-czerwone",
+    "grupy": [
+     "Młode Podhale (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Pomezania Malbork": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/pomezania-malbork/",
+    "nazwa": "Pomezania Malbork",
+    "barwy": "biało-czarno-żółte",
+    "grupy": [
+     "Malborscy Lechiści (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Odra Chojna": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/odra-chojna/",
+    "nazwa": "Odra Chojna",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "FCh'92 (u/h)",
+     "Ultras Odra Chojna'22 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Energetyk Gryfino": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/energetyk-gryfino/",
+    "nazwa": "Energetyk Gryfino",
+    "barwy": "niebiesko-czerwone",
+    "grupy": [
+     "FZR '14 - Fanatycy znad Regalicy (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Motor Lubawa": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/motor-lubawa/",
+    "nazwa": "Motor Lubawa",
+    "barwy": "biało-zielono-czerwone",
+    "grupy": [
+     "Motorowcy (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Jeziorak Iława": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/jeziorak-ilawa/",
+    "nazwa": "Jeziorak Iława",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "ZNW - Zdecydowani Na Wszystko (h)",
+     "UFJ'06 - Ultras Fans Jeziorak (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Lechia Zielona Góra": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/lechia-zielona-gora/",
+    "nazwa": "Lechia Zielona Góra",
+    "barwy": "niebiesko-żółte",
+    "grupy": [
+     "Ultras Lechia (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Carina Gubin": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/carina-gubin/",
+    "nazwa": "Carina Gubin",
+    "barwy": "czarno-zielone",
+    "grupy": [
+     "Ultras Obuwnicy (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Narew Ostrołęka": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/narew-ostroleka/",
+    "nazwa": "Narew Ostrołęka",
+    "barwy": "niebiesko-czerwone",
+    "grupy": [
+     "NU - Narew Ultras'12 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Victoria 1918 Jaworzno": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/victoria-jaworzno/",
+    "nazwa": "Victoria Jaworzno",
+    "barwy": "biało-zielono-czarne",
+    "grupy": [
+     "LSM - Lepsza Strona Miasta (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Mazur Pisz": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/mazur-pisz/",
+    "nazwa": "Mazur Pisz",
+    "barwy": "niebiesko-czerwono-zielone",
+    "grupy": [
+     "GF - Grupa Fanatyków'04 (u/h)",
+     "Młoda Gwardia (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Mazovia Mińsk Mazowiecki": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/mazovia-minsk-mazowiecki/",
+    "nazwa": "Mazovia Mińsk Mazowiecki",
+    "barwy": "czerwono-biało-niebieskie",
+    "grupy": [
+     "EP'11",
+     "MM'15"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Ząbkovia Ząbki": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/dolcan-zabki/",
+    "nazwa": "Dolcan Ząbki",
+    "barwy": "biało-czerwono-granatowe"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Unia Wąbrzeźno": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/unia-wabrzezno/",
+    "nazwa": "Unia Wąbrzeźno",
+    "barwy": "niebiesko-białe",
+    "grupy": [
+     "Młoda Unia (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Mazur Radzymin": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/mazur-radzymin/",
+    "nazwa": "Mazur Radzymin",
+    "barwy": "biało-czarne",
+    "grupy": [
+     "Młody Mazur (u/h)",
+     "Nowe Pokolenie'13 (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
   }
  },
  "niedopasowane": {
@@ -1693,6 +1924,9 @@
   "GKM Grudziądz": "https://stadionowioprawcy.net/ekipy/gkm-grudziadz/",
   "Unia Leszno": "https://stadionowioprawcy.net/ekipy/unia-leszno/",
   "Stal Gorzów Wielkopolski": "https://stadionowioprawcy.net/ekipy/stal-gorzow-wielkopolski/",
-  "MKS Karlino": "https://stadionowioprawcy.net/ekipy/mks-karlino/"
+  "MKS Karlino": "https://stadionowioprawcy.net/ekipy/mks-karlino/",
+  "Hejnał Kęty": "https://stadionowioprawcy.net/ekipy/hejnal-kety/",
+  "Szczakowianka Jaworzno": "https://stadionowioprawcy.net/ekipy/szczakowianka-jaworzno/",
+  "Start Gniezno": "https://stadionowioprawcy.net/ekipy/start-gniezno/"
  }
 }
