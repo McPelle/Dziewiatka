@@ -2364,7 +2364,11 @@ function nowySezonWlasciwy(s: StanGry) {
     }
     // Baraż z drużyną ligi wyższej przegrany przez nią — spada w miejsce najwyżej sklasyfikowanego spadkowicza.
     if (bz?.uratowani?.length) spadaja = spadaja.filter((id) => !bz.uratowani.includes(id));
-    for (const id of bz?.wymuszonySpadek ?? []) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
+    // generatorAwansowSpadkow: rywal z ligi wyższej, który w międzyczasie wycofał się z rozgrywek (albo awansował) — jego miejsce
+    // w barażu „zajmuje” najniżej sklasyfikowana drużyna nad strefą spadku (XII/183 § 1 ust. 2); inaczej liga rosła o 1 (raport zgodności).
+    const wymuszone = (bz?.wymuszonySpadek ?? []).map((id) => kandydaci.includes(id) ? id : [...kandydaci].reverse().find((x) => !spadaja.includes(x) && x !== s.mojKlub)).filter((x): x is string => !!x);
+    if (bz) bz.wymuszonySpadek = wymuszone;
+    for (const id of wymuszone) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
     if (s.mojKlub && awansBaraz.includes(s.mojKlub)) wiadomosc(s, "🎉 Awans przez baraże!");
     if (s.mojKlub && spadekBaraz.includes(s.mojKlub)) wiadomosc(s, "💔 Spadek po przegranym barażu o utrzymanie.");
     // Podział spadkowiczów: do Twojej ligi niżej tylko ci z tego regionu; reszta — do swoich lig (poza symulacją).

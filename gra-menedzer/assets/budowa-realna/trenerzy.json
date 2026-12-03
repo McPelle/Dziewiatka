@@ -12,6 +12,8 @@
   "zk": "https://www.90minut.pl/kariera.php?id=1469"
  },
  "Aleksandar Vuković|25.08.1979": {
+  "w": 186,
+  "zw": "https://www.90minut.pl/kariera.php?id=3804",
   "k": 82,
   "zk": "https://www.90minut.pl/kariera.php?id=3804"
  },
@@ -20,6 +22,12 @@
   "zw": "https://www.90minut.pl/kariera.php?id=12621",
   "k": 68,
   "zk": "https://www.90minut.pl/kariera.php?id=12621"
+ },
+ "Dariusz Kantor|04.05.1987": {
+  "w": 182,
+  "zw": "https://www.90minut.pl/kariera.php?id=9987",
+  "k": 77,
+  "zk": "https://www.90minut.pl/kariera.php?id=9987"
  },
  "Dawid Pędziałek|10.12.1997": {
   "w": 190,
@@ -44,6 +52,12 @@
   "zw": "https://www.90minut.pl/kariera.php?id=19147",
   "k": 68,
   "zk": "https://www.90minut.pl/kariera.php?id=19147"
+ },
+ "Jacek Zieliński|22.03.1961": {
+  "w": 182,
+  "zw": "https://www.90minut.pl/kariera.php?id=2506",
+  "k": 74,
+  "zk": "https://www.90minut.pl/kariera.php?id=2506"
  },
  "John Carver|16.01.1965": {
   "w": 185,
@@ -182,8 +196,8 @@
   "zk": "https://www.90minut.pl/kariera.php?id=458"
  },
  "Óscar García Junyent|26.04.1973": {
-  "w": 182,
-  "zw": "https://en.wikipedia.org/wiki/%C3%93scar_Garc%C3%ADa_%28footballer%2C_born_1973%29",
+  "w": 184,
+  "zw": "https://de.wikipedia.org/wiki/%C3%93scar_Garc%C3%ADa_%28Fu%C3%9Fballspieler%29",
   "k": 77,
   "zk": "https://www.wikidata.org/entity/Q293353"
  },

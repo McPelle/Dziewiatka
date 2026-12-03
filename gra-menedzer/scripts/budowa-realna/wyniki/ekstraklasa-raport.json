@@ -2,11 +2,12 @@
  "kluby": {
   "Lech Poznań": {
    "zawodnikow": 30,
-   "wzrost": 19,
-   "waga": 17,
+   "wzrost": 24,
+   "waga": 20,
    "wzrostRosterGry": 27,
    "trafienZrodel": {
-    "90minut": 19
+    "90minut": 22,
+    "wiki-pl": 2
    }
   },
   "Górnik Zabrze": {
@@ -16,43 +17,43 @@
    "wzrostRosterGry": 28,
    "trafienZrodel": {
     "klub": 26,
-    "90minut": 22
+    "90minut": 23
    }
   },
   "Jagiellonia Białystok": {
    "zawodnikow": 37,
-   "wzrost": 24,
-   "waga": 21,
+   "wzrost": 27,
+   "waga": 24,
    "wzrostRosterGry": 35,
    "trafienZrodel": {
-    "90minut": 24
+    "90minut": 27
    }
   },
   "Raków Częstochowa": {
    "zawodnikow": 30,
-   "wzrost": 22,
-   "waga": 20,
+   "wzrost": 24,
+   "waga": 22,
    "wzrostRosterGry": 30,
    "trafienZrodel": {
-    "90minut": 22
+    "90minut": 24
    }
   },
   "GKS Katowice": {
    "zawodnikow": 28,
-   "wzrost": 23,
-   "waga": 23,
+   "wzrost": 24,
+   "waga": 24,
    "wzrostRosterGry": 27,
    "trafienZrodel": {
-    "90minut": 23
+    "90minut": 24
    }
   },
   "Legia Warszawa": {
    "zawodnikow": 31,
-   "wzrost": 24,
-   "waga": 22,
+   "wzrost": 26,
+   "waga": 24,
    "wzrostRosterGry": 31,
    "trafienZrodel": {
-    "90minut": 22,
+    "90minut": 24,
     "klub": 7
    }
   },
@@ -68,47 +69,47 @@
   },
   "Wisła Płock": {
    "zawodnikow": 31,
-   "wzrost": 25,
-   "waga": 24,
+   "wzrost": 28,
+   "waga": 27,
    "wzrostRosterGry": 31,
    "trafienZrodel": {
-    "90minut": 25
+    "90minut": 28
    }
   },
   "Pogoń Szczecin": {
    "zawodnikow": 32,
-   "wzrost": 23,
-   "waga": 23,
+   "wzrost": 24,
+   "waga": 24,
    "wzrostRosterGry": 30,
    "trafienZrodel": {
-    "90minut": 23
+    "90minut": 24
    }
   },
   "Radomiak Radom": {
    "zawodnikow": 32,
-   "wzrost": 20,
-   "waga": 20,
+   "wzrost": 27,
+   "waga": 27,
    "wzrostRosterGry": 31,
    "trafienZrodel": {
-    "90minut": 20
+    "90minut": 27
    }
   },
   "Korona Kielce": {
    "zawodnikow": 30,
-   "wzrost": 20,
-   "waga": 20,
+   "wzrost": 22,
+   "waga": 22,
    "wzrostRosterGry": 29,
    "trafienZrodel": {
-    "90minut": 20
+    "90minut": 22
    }
   },
   "Motor Lublin": {
    "zawodnikow": 26,
-   "wzrost": 16,
-   "waga": 13,
+   "wzrost": 21,
+   "waga": 18,
    "wzrostRosterGry": 26,
    "trafienZrodel": {
-    "90minut": 16
+    "90minut": 21
    }
   },
   "Cracovia": {
@@ -123,38 +124,38 @@
   },
   "Widzew Łódź": {
    "zawodnikow": 29,
-   "wzrost": 25,
-   "waga": 23,
+   "wzrost": 28,
+   "waga": 26,
    "wzrostRosterGry": 28,
    "trafienZrodel": {
-    "90minut": 25
+    "90minut": 28
    }
   },
   "Piast Gliwice": {
    "zawodnikow": 25,
-   "wzrost": 18,
-   "waga": 18,
+   "wzrost": 21,
+   "waga": 21,
    "wzrostRosterGry": 25,
    "trafienZrodel": {
-    "90minut": 18
+    "90minut": 21
    }
   },
   "Wisła Kraków": {
    "zawodnikow": 28,
-   "wzrost": 23,
-   "waga": 23,
+   "wzrost": 24,
+   "waga": 24,
    "wzrostRosterGry": 28,
    "trafienZrodel": {
-    "90minut": 23
+    "90minut": 24
    }
   },
   "Śląsk Wrocław": {
    "zawodnikow": 30,
-   "wzrost": 22,
-   "waga": 20,
+   "wzrost": 23,
+   "waga": 21,
    "wzrostRosterGry": 30,
    "trafienZrodel": {
-    "90minut": 22
+    "90minut": 23
    }
   },
   "Wieczysta Kraków": {
@@ -164,44 +165,38 @@
    "wzrostRosterGry": 26,
    "trafienZrodel": {
     "klub": 24,
-    "90minut": 21
+    "90minut": 23
    }
   }
  },
  "braki": {
   "Lech Poznań": [
-   "Mateusz Lis|27.02.1997 (brak wzrostu i wagi)",
    "Aleks Olsztyn|23.02.2010 (brak wzrostu i wagi)",
    "Wiktor Obremski|08.03.2008 (brak wagi)",
    "Wojciech Mońka|18.01.2007 (brak wzrostu i wagi)",
    "Hubert Janyszka|18.03.2009 (brak wagi)",
-   "Michał Gurgul|30.01.2006 (brak wzrostu i wagi)",
-   "João Moutinho|12.01.1998 (brak wzrostu i wagi)",
+   "Michał Gurgul|30.01.2006 (brak wagi)",
    "Piotr Bartczak|19.01.2009 (brak wzrostu i wagi)",
-   "Joel Pereira|28.09.1996 (brak wzrostu i wagi)",
    "Karol Delikat|11.03.2008 (brak wzrostu i wagi)",
-   "Daniel Håkans|26.10.2000 (brak wzrostu i wagi)",
+   "Daniel Håkans|26.10.2000 (brak wagi)",
    "Eryk Śledziński|24.06.2008 (brak wzrostu i wagi)",
    "Patrik Wålemark|14.10.2001 (brak wzrostu i wagi)"
   ],
   "Górnik Zabrze": [
-   " Josema|06.06.1996 (brak wzrostu i wagi)"
+   "Josema|06.06.1996 (brak wzrostu i wagi)"
   ],
   "Jagiellonia Białystok": [
    "Michał Perchel|27.06.2007 (brak wzrostu i wagi)",
    "Adrian Damasiewicz|09.09.2008 (brak wagi)",
    "Jakub Rabiczko|21.02.2008 (brak wzrostu i wagi)",
-   "Bernardo Vital|29.12.2000 (brak wzrostu i wagi)",
    "Bartłomiej Krasiewicz|26.11.2005 (brak wzrostu i wagi)",
    "Olaf Pankiewicz|20.04.2007 (brak wzrostu i wagi)",
-   "Guilherme Montóia|14.09.2003 (brak wzrostu i wagi)",
    "Rodrigo Conceição|02.01.2000 (brak wzrostu i wagi)",
    "Maciej Kuczyński|01.02.2007 (brak wzrostu i wagi)",
    "Eryk Kozłowski|27.09.2006 (brak wagi)",
    "Antoni Kozłowski|30.08.2008 (brak wzrostu i wagi)",
    "Dawid Drachal|31.01.2005 (brak wagi)",
    "Jakub Kucharski|03.11.2008 (brak wzrostu i wagi)",
-   "Ousmane Sow|05.07.2000 (brak wzrostu i wagi)",
    "Paweł Pakieła|11.02.2007 (brak wzrostu i wagi)",
    "Maksim Kononov|14.04.2006 (brak wzrostu i wagi)"
   ],
@@ -212,15 +207,12 @@
    "Nikodem Całko|10.11.2008 (brak wzrostu i wagi)",
    "Vladyslav Kochergin|30.04.1996 (brak wzrostu i wagi)",
    "Karol Struski|18.01.2001 (brak wagi)",
-   " Adriano|15.02.2002 (brak wzrostu i wagi)",
-   "Jean Carlos Silva|10.05.1996 (brak wzrostu i wagi)",
    "Oliwier Kwiatkowski|02.05.2005 (brak wzrostu i wagi)",
    "Adam Basse|04.11.2007 (brak wagi)"
   ],
   "GKS Katowice": [
    "Wojciech Monica|17.11.2009 (brak wzrostu i wagi)",
    "Mateusz Kowalczyk|16.04.2004 (brak wzrostu i wagi)",
-   "Bartosz Nowak|25.08.1993 (brak wzrostu i wagi)",
    "Ilya Shkurin|17.08.1999 (brak wzrostu i wagi)",
    "Jakub Kokosiński|12.06.2007 (brak wzrostu i wagi)"
   ],
@@ -228,9 +220,7 @@
    "Jan Bienduga|10.08.2008 (brak wagi)",
    "Robert Deziel Jr.|30.06.2005 (brak wzrostu i wagi)",
    "Bartosz Korżynski|23.03.2009 (brak wagi)",
-   "Henrique Arreiol|21.06.2005 (brak wzrostu i wagi)",
    "Filip Przybyłko|04.08.2008 (brak wzrostu i wagi)",
-   "Rúben Vinagre|09.04.1999 (brak wzrostu i wagi)",
    "Erik Mikanovich|22.10.2007 (brak wzrostu i wagi)",
    "Vahan Bichakhchyan|09.07.1999 (brak wzrostu i wagi)",
    "Bogdan Viunnyk|21.05.2002 (brak wzrostu i wagi)"
@@ -246,11 +236,8 @@
   ],
   "Wisła Płock": [
    "Szymon Wadas|08.03.2007 (brak wzrostu i wagi)",
-   "Afonso Silva|28.04.2004 (brak wzrostu i wagi)",
    "Matvey Bokhno|14.10.2007 (brak wzrostu i wagi)",
-   "Sidnei Tavares|29.09.2001 (brak wzrostu i wagi)",
    "Gleb Kuchko|03.06.2005 (brak wzrostu i wagi)",
-   "Jorge Jiménez|20.05.1999 (brak wzrostu i wagi)",
    "Marcin Kościelecki|18.08.2006 (brak wagi)"
   ],
   "Pogoń Szczecin": [
@@ -258,7 +245,6 @@
    "Hubert Renka|13.07.2009 (brak wzrostu i wagi)",
    "Antoni Fojut|12.08.2010 (brak wzrostu i wagi)",
    "Andrzej Ossowski|06.03.2009 (brak wzrostu i wagi)",
-   "Hussein Ali|01.03.2002 (brak wzrostu i wagi)",
    "Isaiah Eichie|24.09.2007 (brak wzrostu i wagi)",
    "Mor Ndiaye|22.11.2000 (brak wzrostu i wagi)",
    "Jacek Czapliński|05.08.2006 (brak wzrostu i wagi)",
@@ -267,16 +253,9 @@
   "Radomiak Radom": [
    "Cezary Wołowiec|26.05.2008 (brak wzrostu i wagi)",
    "Szymon Kilianek|14.02.2006 (brak wzrostu i wagi)",
-   " Conrado|03.04.1997 (brak wzrostu i wagi)",
    "Oskar Markiewicz|10.12.1999 (brak wzrostu i wagi)",
-   "Romário Baró|25.01.2000 (brak wzrostu i wagi)",
-   " Luquinhas|28.09.1996 (brak wzrostu i wagi)",
-   "Ronaldo Lumungo|11.07.2001 (brak wzrostu i wagi)",
-   "Elves Baldé|02.10.1999 (brak wzrostu i wagi)",
-   " Manu|09.11.2005 (brak wzrostu i wagi)",
-   "Nikolas Dohojda|26.07.2005 (brak wzrostu i wagi)",
-   "Guilherme Luiz|25.04.2005 (brak wzrostu i wagi)",
-   "Ruan Índio|10.08.2006 (brak wzrostu i wagi)"
+   "Manu|09.11.2005 (brak wzrostu i wagi)",
+   "Nikolas Dohojda|26.07.2005 (brak wzrostu i wagi)"
   ],
   "Korona Kielce": [
    "Michał Mikielewicz|26.09.2008 (brak wzrostu i wagi)",
@@ -285,24 +264,17 @@
    "Konrad Ciszek|04.10.2007 (brak wzrostu i wagi)",
    "Hubert Zwoźny|17.11.2003 (brak wzrostu i wagi)",
    "Kamil Jakubczyk|10.08.2004 (brak wzrostu i wagi)",
-   " Nono|28.05.1991 (brak wzrostu i wagi)",
    "Kacper Minuczyc|22.04.2008 (brak wzrostu i wagi)",
-   "Kornel Toboła|25.09.2006 (brak wzrostu i wagi)",
-   "Daniel Bąk|10.10.2005 (brak wzrostu i wagi)"
+   "Kornel Toboła|25.09.2006 (brak wzrostu i wagi)"
   ],
   "Motor Lublin": [
    "Borys Mołdach|17.02.2009 (brak wzrostu i wagi)",
-   "Marek Bartos|13.10.1996 (brak wzrostu i wagi)",
    "Paskal Meyer|25.06.2005 (brak wagi)",
    "Artem Akatov|21.07.2007 (brak wzrostu i wagi)",
-   "Thomas Santos|10.10.1998 (brak wzrostu i wagi)",
    "Marcel Złomańczuk|09.02.2005 (brak wagi)",
-   "Ivo Rodrigues|30.03.1995 (brak wzrostu i wagi)",
    "Christopher Simon|06.12.1999 (brak wagi)",
-   "Fábio Ronaldo|28.04.2001 (brak wzrostu i wagi)",
    "Makan Aïko|07.01.2001 (brak wzrostu i wagi)",
    "Mbaye Ndiaye|10.10.2003 (brak wzrostu i wagi)",
-   "Rony Lopes|28.12.1995 (brak wzrostu i wagi)",
    "Dominik Gregorski|01.07.2006 (brak wzrostu i wagi)"
   ],
   "Cracovia": [
@@ -316,25 +288,18 @@
   ],
   "Widzew Łódź": [
    "Franciszek Golański|15.04.2010 (brak wagi)",
-   "Mario García|02.10.2003 (brak wzrostu i wagi)",
    "Juljan Shehu|06.09.1998 (brak wagi)",
-   "Dani Silva|11.04.2000 (brak wzrostu i wagi)",
-   "Paulinho Bóia|26.06.1998 (brak wzrostu i wagi)",
    "Ioan Vermeșan|18.10.2006 (brak wzrostu i wagi)"
   ],
   "Piast Gliwice": [
    "Jakub Grelich|25.05.2008 (brak wzrostu i wagi)",
    "Oliwier Maziarz|12.05.2006 (brak wzrostu i wagi)",
-   "Ivan Lima|13.01.2005 (brak wzrostu i wagi)",
-   "Jorge Félix|22.08.1991 (brak wzrostu i wagi)",
-   "Leandro Sanca|04.01.2000 (brak wzrostu i wagi)",
    "Samuel Ntamack|27.04.2001 (brak wzrostu i wagi)",
    "Maciej Kucharski|17.04.2009 (brak wzrostu i wagi)"
   ],
   "Wisła Kraków": [
    "Jakub Stępak|20.03.2006 (brak wzrostu i wagi)",
    "Maksym Tsymbalyuk|08.05.2007 (brak wzrostu i wagi)",
-   "Frederico Duarte|30.03.1999 (brak wzrostu i wagi)",
    "Maciej Kuziemka|19.03.2006 (brak wzrostu i wagi)",
    "Oliwier Pławiński|31.01.2009 (brak wzrostu i wagi)"
   ],
@@ -343,7 +308,6 @@
    "Dominik Klint|21.05.2009 (brak wzrostu i wagi)",
    "Yegor Matsenko|23.01.2002 (brak wzrostu i wagi)",
    "Dominik Szala|24.04.2006 (brak wagi)",
-   "Lamine Ba|24.08.1997 (brak wzrostu i wagi)",
    "Adrian Żulewski|26.04.2007 (brak wzrostu i wagi)",
    "Dorian Markowski|17.12.2007 (brak wzrostu i wagi)",
    "Przemyslaw Mazan|10.04.2010 (brak wagi)",
@@ -495,6 +459,32 @@
     {
      "wartosc": 179,
      "url": "http://www.90minut.pl/kariera.php?id=22795"
+    }
+   ]
+  },
+  {
+   "zawodnik": "Paulo Bernardo|24.01.2002",
+   "klub": "Górnik Zabrze",
+   "pole": "wzrost",
+   "wybrano": 180,
+   "zrodlo": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/paulo-bernardo",
+   "inne": [
+    {
+     "wartosc": 184,
+     "url": "http://www.90minut.pl/kariera.php?id=44508"
+    }
+   ]
+  },
+  {
+   "zawodnik": "Paulo Bernardo|24.01.2002",
+   "klub": "Górnik Zabrze",
+   "pole": "waga",
+   "wybrano": 72,
+   "zrodlo": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/paulo-bernardo",
+   "inne": [
+    {
+     "wartosc": 78,
+     "url": "http://www.90minut.pl/kariera.php?id=44508"
     }
    ]
   },
@@ -993,6 +983,19 @@
    ]
   },
   {
+   "zawodnik": "Lucas Piazón|20.01.1994",
+   "klub": "Wieczysta Kraków",
+   "pole": "wzrost",
+   "wybrano": 184,
+   "zrodlo": "https://kswieczysta.com/kadra",
+   "inne": [
+    {
+     "wartosc": 182,
+     "url": "http://www.90minut.pl/kariera.php?id=24392"
+    }
+   ]
+  },
+  {
    "zawodnik": "Petar Pusic|25.01.1999",
    "klub": "Wieczysta Kraków",
    "pole": "waga",
@@ -1039,6 +1042,13 @@
    "roster": 191,
    "zrodlo": 186,
    "url": "http://www.90minut.pl/kariera.php?id=31875"
+  },
+  {
+   "zawodnik": "João Moutinho|12.01.1998",
+   "klub": "Lech Poznań",
+   "roster": 183,
+   "zrodlo": 185,
+   "url": "http://www.90minut.pl/kariera.php?id=49038"
   },
   {
    "zawodnik": "Robert Gumny|04.06.1998",
@@ -1188,6 +1198,13 @@
    "url": "http://www.90minut.pl/kariera.php?id=22767"
   },
   {
+   "zawodnik": "Rúben Vinagre|09.04.1999",
+   "klub": "Legia Warszawa",
+   "roster": 174,
+   "zrodlo": 177,
+   "url": "http://www.90minut.pl/kariera.php?id=37565"
+  },
+  {
    "zawodnik": "Samuel Kovacik|28.05.2007",
    "klub": "Legia Warszawa",
    "roster": 179,
@@ -1214,6 +1231,13 @@
    "roster": 187,
    "zrodlo": 184,
    "url": "https://www.zaglebie.com/Druzyna/filip-szymczak_t19991"
+  },
+  {
+   "zawodnik": "Afonso Silva|28.04.2004",
+   "klub": "Wisła Płock",
+   "roster": 185,
+   "zrodlo": 187,
+   "url": "http://www.90minut.pl/kariera.php?id=53893"
   },
   {
    "zawodnik": "Przemysław Misiak|29.08.2003",
@@ -1279,6 +1303,13 @@
    "url": "http://www.90minut.pl/kariera.php?id=42773"
   },
   {
+   "zawodnik": "Ronaldo Lumungo|11.07.2001",
+   "klub": "Radomiak Radom",
+   "roster": 178,
+   "zrodlo": 170,
+   "url": "http://www.90minut.pl/kariera.php?id=53678"
+  },
+  {
    "zawodnik": "Ché Nunnely|04.02.1999",
    "klub": "Radomiak Radom",
    "roster": 170,
@@ -1291,6 +1322,13 @@
    "roster": 180,
    "zrodlo": 177,
    "url": "http://www.90minut.pl/kariera.php?id=42632"
+  },
+  {
+   "zawodnik": "Ruan Índio|10.08.2006",
+   "klub": "Radomiak Radom",
+   "roster": 191,
+   "zrodlo": 189,
+   "url": "http://www.90minut.pl/kariera.php?id=54076"
   },
   {
    "zawodnik": "Slobodan Rubežić|21.03.2000",
@@ -1312,6 +1350,13 @@
    "roster": 182,
    "zrodlo": 176,
    "url": "http://www.90minut.pl/kariera.php?id=34275"
+  },
+  {
+   "zawodnik": "Daniel Bąk|10.10.2005",
+   "klub": "Korona Kielce",
+   "roster": 189,
+   "zrodlo": 187,
+   "url": "http://www.90minut.pl/kariera.php?id=47148"
   },
   {
    "zawodnik": "Patryk Kukulski|03.07.2004",
@@ -1431,6 +1476,20 @@
    "roster": 185,
    "zrodlo": 181,
    "url": "http://www.90minut.pl/kariera.php?id=51433"
+  },
+  {
+   "zawodnik": "Ivan Lima|13.01.2005",
+   "klub": "Piast Gliwice",
+   "roster": 174,
+   "zrodlo": 178,
+   "url": "http://www.90minut.pl/kariera.php?id=52591"
+  },
+  {
+   "zawodnik": "Jorge Félix|22.08.1991",
+   "klub": "Piast Gliwice",
+   "roster": 175,
+   "zrodlo": 172,
+   "url": "http://www.90minut.pl/kariera.php?id=35231"
   },
   {
    "zawodnik": "Marcel Lubik|19.05.2004",
