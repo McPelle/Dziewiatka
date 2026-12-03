@@ -1,0 +1,170 @@
+{
+ "zrodlo": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_officials",
+ "zespoly": [
+  {
+   "glowny": "Espen Eskås",
+   "kraj": "Norway",
+   "asystenci": [
+    "Jan Erik Engan",
+    "Isaak Bashevkin"
+   ]
+  },
+  {
+   "glowny": "Alejandro Hernández Hernández",
+   "kraj": "Spain",
+   "asystenci": [
+    "José Enrique Naranjo Pérez",
+    "Diego Sánchez Rojo"
+   ]
+  },
+  {
+   "glowny": "István Kovács",
+   "kraj": "Romania",
+   "asystenci": [
+    "Mihai Marius Marica",
+    "Ferencz Tunyogi"
+   ]
+  },
+  {
+   "glowny": "François Letexier",
+   "kraj": "France",
+   "asystenci": [
+    "Cyril Mugnier",
+    "Mehdi Rahmouni"
+   ]
+  },
+  {
+   "glowny": "Danny Makkelie",
+   "kraj": "Netherlands",
+   "asystenci": [
+    "Hessel Steegstra",
+    "Jan de Vries"
+   ]
+  },
+  {
+   "glowny": "Szymon Marciniak",
+   "kraj": "Poland",
+   "asystenci": [
+    "Tomasz Listkiewicz",
+    "Adam Kupsik"
+   ]
+  },
+  {
+   "glowny": "Maurizio Mariani",
+   "kraj": "Italy",
+   "asystenci": [
+    "Daniele Bindoni",
+    "Alberto Tegoni"
+   ]
+  },
+  {
+   "glowny": "Glenn Nyberg",
+   "kraj": "Sweden",
+   "asystenci": [
+    "Mahbod Beigi",
+    "Andreas Söderkvist"
+   ]
+  },
+  {
+   "glowny": "Michael Oliver",
+   "kraj": "England",
+   "asystenci": [
+    "Stuart Burt",
+    "James Mainwaring"
+   ]
+  },
+  {
+   "glowny": "João Pinheiro",
+   "kraj": "Portugal",
+   "asystenci": [
+    "Bruno Jesus",
+    "Luciano Maia"
+   ]
+  },
+  {
+   "glowny": "Sandro Schärer",
+   "kraj": "Switzerland",
+   "asystenci": [
+    "Stéphane De Almeida"
+   ]
+  },
+  {
+   "glowny": "Anthony Taylor",
+   "kraj": "England",
+   "asystenci": [
+    "Gary Beswick",
+    "Adam Nunn"
+   ]
+  },
+  {
+   "glowny": "Clément Turpin",
+   "kraj": "France",
+   "asystenci": [
+    "Nicolas Danos",
+    "Benjamin Pagès"
+   ]
+  },
+  {
+   "glowny": "Slavko Vinčić",
+   "kraj": "Slovenia",
+   "asystenci": [
+    "Tomaž Klančnik",
+    "Andraž Kovačič"
+   ]
+  },
+  {
+   "glowny": "Felix Zwayer",
+   "kraj": "Germany",
+   "asystenci": [
+    "Robert Kempter",
+    "Christian Dietz"
+   ]
+  }
+ ],
+ "var": [
+  {
+   "var": "Jérôme Brisard",
+   "kraj": "France"
+  },
+  {
+   "var": "Willy Delajod",
+   "kraj": "France"
+  },
+  {
+   "var": "Bastian Dankert",
+   "kraj": "Germany"
+  },
+  {
+   "var": "Carlos del Cerro Grande",
+   "kraj": "Spain"
+  },
+  {
+   "var": "Marco Di Bello",
+   "kraj": "Italy"
+  },
+  {
+   "var": "Ivan Bebek",
+   "kraj": "Croatia"
+  },
+  {
+   "var": "Jarred Gillett",
+   "kraj": "England"
+  },
+  {
+   "var": "Dennis Higler",
+   "kraj": "Netherlands"
+  },
+  {
+   "var": "Tomasz Kwiatkowski",
+   "kraj": "Poland"
+  },
+  {
+   "var": "Bram Van Driessche",
+   "kraj": "Belgium"
+  },
+  {
+   "var": "Fedayi San",
+   "kraj": "Switzerland"
+  }
+ ]
+}

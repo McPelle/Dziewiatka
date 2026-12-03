@@ -85,13 +85,10 @@ def raport(url, t):
     opisy = []
     for p in akap:
         x = tekst(p)
-        lab = tekst(re.sub(r"<img[^>]*>", "", p)).rstrip(":").strip()
-        if lab and len(lab) < 60 and (re.sub(r"<img[^>]*>", "", p).strip().endswith(":") or re.search(r":\s*(<br\s*/?>)", p)):
-            nl = lab.lower()
-            if any(r in nl for r in ra) and not any(r in nl for r in rb):
-                druz = a
-            elif any(r in nl for r in rb) and not any(r in nl for r in ra):
-                druz = b
+        bez = tekst(re.sub(r"<img[^>]*>", "", p))
+        if bez.endswith(":") and len(bez) < 70:  # etykieta sekcji zdjęć: „Górnik Zabrze:”, „Relacja Korony Kielce:”
+            nl = bez.lower()
+            druz = a if any(r in nl for r in ra) and not any(r in nl for r in rb) else b if any(r in nl for r in rb) and not any(r in nl for r in ra) else None
         for im in re.findall(r'<img[^>]+src="([^"]+)"', p):
             if druz and ("/foto/" in im or "wp-content/uploads" in im) and not re.search(r"logo|baner|rek|-\d+x\d+\.", im):
                 zdj[druz].append(im)

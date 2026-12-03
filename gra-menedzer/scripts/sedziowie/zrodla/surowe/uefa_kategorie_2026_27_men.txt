@@ -1,0 +1,378 @@
+                UEFA Referees Categories for the first half of season 2026/27
+
+
+                                          Men Elite
+         NA     Surname                          First Name
+   1    BEL     Lambrechts                       Erik
+   2    BIH     Peljto                           Irfan
+   3    ENG     Kavanagh                         Christopher
+   4    ENG     Oliver                           Michael
+   5    ENG     Taylor                           Anthony
+   6    ESP     Gil Manzano                      Jesús
+   7    ESP     Hernandez Hernandez              Alejandro Jose
+   8    ESP     Sanchez Martínez                 José María
+   9    FRA     Bastien                          Benoît
+  10    FRA     Letexier                         François
+  11    FRA     Turpin                           Clément
+  12    GER     Jablonski                        Sven
+  13    GER     Siebert                          Daniel
+  14    GER     Stieler                          Tobias
+  15    GER     Zwayer                           Felix
+  16     ISR    Grinfeeld                        Orel
+  17    ITA     Guida                            Marco
+  18    ITA     Mariani                          Maurizio
+  19    ITA     Massa                            Davide
+  20    LTU     Rumsas                           Donatas
+  21    NED     Gozubuyuk                        Serdar
+  22    NED     Makkelie                         Danny
+  23    NOR     Eskås                            Espen
+  24    POL     Marciniak                        Szymon
+  25    POR     Silva Pinheiro                   Joao Pedro
+  26    ROU     Kovacs                           Istvan
+  27    RUS     Karasev                          Sergei
+  28    SCO     Walsh                            Nicolas
+  29    SRB     Jovanovic                        Srdjan
+  30    SUI     Schärer                          Sandro
+  31    SVK     Kruzliak                         Ivan
+  32    SVN     Obrenovic                        Rade
+  33    SVN     Vincic                           Slavko
+  34    SWE     Nyberg                           Glenn
+  35    TUR     Meler                            Halil Umut
+
+
+
+
+As of 1 July 2026                             1/8
+                           UEFA Referees Categories for the first half of season 2026/27
+
+
+
+                                                   Men First
+                     NA    Surname                         First Name
+            1       ALB    Jorgji                          Enea
+            2       ALB    Xhaja                           Juxhin
+            3       AUT    Gishamer                        Sebastian
+            4       AUT    Weinberger                      Julian
+            5       AZE    Aghayev                         Aliyar
+            6       AZE    Masiyev                         Elchin
+            7       BEL    Vergoote                        Jasper
+            8       BEL    Visser                          Lawrence
+            9       BUL    Gidzhenov                       Radoslav
+           10       BUL    Kabakov                         Georgi
+           11       CRO    Kolaric                         Patrik
+           12       CRO    Pajac                           Igor
+           13       CZE    Berka                           Ondrej
+           14       DEN    Kehlet                          Jakob
+           15       DEN    Krogh                           Morten
+           16       ENG    Brooks                          John
+           17       ESP    Alberola Rojas                  Javier
+           18       ESP    De Burgos Bengoechea            Ricardo
+           19       ESP    Martinez Munuera                Juan
+           20       EST    Tohver                          Kristo
+           21       FIN    Al-Emara                        Mohammed
+           22       FRA    Brisard                         Jérôme
+           23       FRA    Delajod                         Willy
+           24       FRA    Pignard                         Jérémie
+           25       GEO    Kikacheishvili                  Goga
+           26       GEO    Kruashvili                      Giorgi
+           27       GER    Osmers                          Harm
+           28       GER    Schlager                        Daniel
+           29       GER    Stegemann                       Sascha
+           30       GRE    Fotias                          Vasileios
+           31       GRE    Papapetrou                      Anastasios
+           32       HUN    Berke                           Balázs
+           33       HUN    Bognár                          Tamás
+           34        IRL   Hennessy                        Rob
+           35       ISR    Frid                            Yigal
+           36       ITA    Colombo                         Andrea
+           37       ITA    Sozza                           Simone
+           38       LTU    Lukjancukas                     Manfredas
+           39       LVA    Malcevs                         Edgars
+           40       LVA    Treimanis                       Andris
+
+
+
+As of 1 July 2026                                      2/8
+                          UEFA Referees Categories for the first half of season 2026/27
+
+
+
+                                                  Men First
+                     NA   Surname                         First Name
+           41       MLT   Barbara                         Ishmael
+           42       MNE   Dabanovic                       Nikola
+           43       NED   Lindhout                        Allard
+           44       NED   van der Eijk                    Sander
+           45       NOR   Saggi                           Rohit
+           46       POL   Raczkowski                      Pawel
+           47       POL   Sylwestrzak                     Damian
+           48       POR   Carvalho Nobre                  Antonio Emanuel
+           49       POR   Godinho                         Luis
+           50       ROU   Barbu                           Marian Alexandru
+           51       ROU   Fesnic                          Horatiu Mircea
+           52       ROU   Petrescu                        Radu Marian
+           53       RUS   Ivanov                          Sergei
+           54       SRB   Milanovic                       Milos
+           55       SRB   Minakovic                       Nenad
+           56       SUI   Schnyder                        Urs
+           57       SVK   Ocenáš                          Michal
+           58       SVN   Matoša                          Martin
+           59       SWE   Al-Hakim                        Mohammed
+           60       UKR   Balakin                         Mykola
+           61       UKR   Derevinskyi                     Oleksii
+
+
+
+
+As of 1 July 2026                                     3/8
+                          UEFA Referees Categories for the first half of season 2026/27
+
+
+
+                                                 Men Second
+                     NA   Surname                         First Name
+            1       ALB   Hamiti                          Eldorjan
+            2       ALB   Lata                            Florian
+            3       AND   Chiaramonti                     Antoine Paul
+            4       AND   Vilanova Simarro                Andrés
+            5       ARM   Gasparyan                       Artem
+            6       ARM   Ghaltakhchyan                   Ashot
+            7       ARM   Mahtesyan                       Yura
+            8       ARM   Nalbandyan                      Henrik
+            9       AUT   Altmann                         Walter
+           10       AUT   Ciochirca                       Christian-Petru
+           11       AUT   Ebner                           Stefan
+           12       AUT   Semler                          Jakob
+           13       AUT   Talic                           Arnes
+           14       AZE   Kurbanov                        Tural
+           15       AZE   Umudlu                          Kamal
+           16       BEL   Bourdeaud'hui                   Simon
+           17       BEL   D'Hondt                         Lothar
+           18       BEL   Van Driessche                   Bram
+           19       BEL   Verboomen                       Nathan
+           20       BIH   Bandic                          Antoni
+           21       BIH   Bilbija                         Luka
+           22       BIH   Gigovic                         Miloš
+           23       BLR   Kourgheli                       Amine
+           24       BLR   Lashuk                          Anton
+           25       BLR   Shumilau                        Ihar
+           26       BLR   Shymusik                        Viktar
+           27       BUL   Chinkov                         Volen
+           28       BUL   Ginchev                         Georgi
+           29       BUL   Minev                           Vasil
+           30       BUL   Velikov                         Martin Zhivkov
+           31       CRO   Bel                             Dario
+           32       CRO   Culina                          Ante
+           33       CRO   Erceg                           Mateo
+           34       CRO   Strukan                         Duje
+           35       CYP   Antoniou                        Menelaos
+           36       CYP   Athanasiou                      Kyriakos
+           37       CYP   Christodoulou                   Ioannis
+           38       CYP   Fellas                          Konstantinos
+           39       CZE   Cerný                           Dalibor
+           40       CZE   Radina                          Marek
+
+
+
+
+As of 1 July 2026                                     4/8
+                          UEFA Referees Categories for the first half of season 2026/27
+
+
+
+                                                 Men Second
+                     NA   Surname                         First Name
+           41       CZE   Roucek                          Karel
+           42       CZE   Stary                           Dominik
+           43       CZE   Všetečka                        Jan
+           44       DEN   Graagaard                       Lasse Læbel
+           45       DEN   Karlsen                         Jacob
+           46       DEN   Putros                          Sandi
+           47       DEN   Redder                          Mikkel
+           48       DEN   Sundberg                        Jakob Alexander
+           49       ENG   Attwell                         Stuart
+           50       ENG   Barrott                         Sam
+           51       ENG   England                         Darren
+           52       ENG   Gillett                         Jarred
+           53       ENG   Jones                           Robert
+           54       ENG   Madley                          Andrew
+           55       ESP   Busquets Ferrer                 Mateo
+           56       ESP   Cuadra Fernandez                Guillermo
+           57       ESP   Muñiz Ruiz                      Alejandro
+           58       ESP   Munuera Montero                 José Luis
+           59       EST   Jaanovits                       Joonas
+           60       EST   Koppel                          Karl
+           61       FIN   Hyytiä                          Joni
+           62       FIN   Reitala                         Oliver
+           63       FIN   Simani                          Peiman
+           64       FRA   Dechepy                         Bastien
+           65       FRA   Lissorgue                       Romain
+           66       FRA   Vernice                         Mathieu
+           67       FRA   Wattellier                      Eric
+           68       FRO   Ellefsen                        Jóhan Hendrik
+           69       FRO   Restorff Viðoy                  Heini Ziska
+           70       GEO   Aptsiauri                       Aleko
+           71       GEO   Avazashvili                     Giorgi
+           72       GER   Badstübner                      Florian
+           73       GER   Brand                           Benjamin
+           74       GER   Jöllenbeck                      Matthias
+           75       GIB   Sheehan-Galia                   Seth Charles
+           76       GRE   Polychrónis                     Fótios
+           77       GRE   Tsakalidis                      Alexandros
+           78       GRE   Vergetis                        Christos
+           79       HUN   Bogár                           Gergo
+           80       HUN   Csonka                          Bence
+
+
+
+
+As of 1 July 2026                                     5/8
+                       UEFA Referees Categories for the first half of season 2026/27
+
+
+
+                                              Men Second
+                 NA    Surname                         First Name
+           81   HUN    Káprály                         Mihály
+           82   HUN    Rúsz                            Márton
+           83    IRL   Harvey                          Robert
+           84    IRL   O'Dowd                          Aaron
+           85    IRL   O'Sullivan                      Kevin
+           86    ISL   Jónasson                        Helgi Mikael
+           87    ISL   Jonsson                         Johann Ingi
+           88    ISL   Kristjansson                    Ivar Orri
+           89    ISL   Thorarinsson                    Vilhjalmur Alvar
+           90   ISR    Fuxman                          David
+           91   ISR    Leibovitz                       Gal
+           92   ISR    Levi                            Gal
+           93   ISR    Levy                            Snir
+           94   ITA    Chiffi                          Daniele
+           95   ITA    Marcenaro                       Matteo
+           96   ITA    Marchetti                       Matteo
+           97   ITA    Pairetto                        Luca
+           98   ITA    Zufferli                        Luca
+           99   KAZ    Ismuratov                       Arman
+          100   KAZ    Karabayev                       Sayat
+          101   KAZ    Sakhi                           Daniyar
+          102   KAZ    Sariyev                         Bulat
+          103   KOS    Bejtullahu                      Mervan
+          104   KOS    Kastrati                        Visar
+          105   KOS    Nuza                            Genc
+          106   LTU    Paulauskas                      Vilius
+          107   LTU    Švėgžda                         Dovydas
+          108   LUX    Mueller                         Jérémy
+          109   LUX    Sabotic                         Jasmin
+          110   LUX    Thomas                          Loïc
+          111   LVA    Ratnieks                        Kristaps
+          112   LVA    Spasjonnikovs                   Vitalijs
+          113   MDA    Bosca                           Igor
+          114   MDA    Jitari                          Roman
+          115   MDA    Muntean                         Dumitru
+          116   MDA    Orlic                           Ion
+          117   MKD    Ilioski                         Vlatko
+          118   MKD    Stojchevski                     Igor
+          119   MKD    Trpchevski                      Stojancho
+          120   MLT    De Gabriele                     Matthew
+
+
+
+
+As of 1 July 2026                                  6/8
+                          UEFA Referees Categories for the first half of season 2026/27
+
+
+
+                                                 Men Second
+                    NA    Surname                         First Name
+          121       MLT   Farrugia                        Philip
+          122       MLT   Johnson                         Alex
+          123       MNE   Boškovic                        Miloš
+          124       MNE   Savovic                         Milos
+          125       NED   Hensgens                        Robin
+          126       NED   Kooij                           Joey
+          127       NED   Nagtegaal                       Marinus Johannis
+          128       NIR   Marshall                        Tim
+          129       NIR   McMaster                        Benjamin
+          130       NIR   McNabb                          Ian
+          131       NIR   Robinson                        Jamie
+          132       NOR   Aslam                           Mohammad Usman
+          133       NOR   Grøtta                          Marius Hansen
+          134       NOR   Higraff                         Daniel
+          135       NOR   Kringstad                       Sigurd
+          136       NOR   Støfringshaug                   Mathias
+          137       POL   Gryckiewicz                     Patryk
+          138       POL   Kos                             Damian
+          139       POL   Kuzma                           Lukasz
+          140       POL   Myc                             Wojciech
+          141       POR   Bertolo Nogueira                Miguel
+          142       POR   Costa Verissimo                 Fabio Jose
+          143       POR   Fernandes Correia               Gustavo
+          144       POR   Ferreira Gonçalves              João António
+          145       POR   Oliveira da Silva               David Rafael
+          146       POR   Ruivo Pereira                   Cláudio Filipe
+          147       ROU   Chivulete                       Andrei Florin
+          148       ROU   Kovacs                          Szabolcs Roland
+          149       ROU   Vidican                         Rares George
+          150       RUS   Cheban                          Sergey
+          151       RUS   Egorov                          Egor
+          152       RUS   Kukuliak                        Evgenii
+          153       RUS   Levnikov                        Kirill
+          154       RUS   Moskalev                        Vladimir
+          155       RUS   Shafeev                         Rafael
+          156       RUS   Sukhoi                          Aleksei
+          157       SCO   Dickinson                       David
+          158       SCO   Hardie                          Ross Shearer
+          159       SCO   Lee                             Ryan
+          160       SCO   MacDermid                       Matthew
+
+
+
+
+As of 1 July 2026                                     7/8
+                           UEFA Referees Categories for the first half of season 2026/27
+
+
+
+                                                  Men Second
+                     NA    Surname                         First Name
+          161       SCO    Nicolson                        Duncan
+          162       SCO    Robertson                       Donald
+          163       SMR    Beltrano                        Michele
+          164       SRB    Ilic                            Pavle
+          165       SRB    Nikolic                         Danilo
+          166       SRB    Simovic                         Novak
+          167        SUI   Cibelli                         Luca
+          168        SUI   Dudic                           Alessandro
+          169        SUI   Fähndrich                       Lukas
+          170        SUI   Kanagasingam                    Anojen
+          171        SUI   Wolfensberger                   Sven
+          172       SVK    Dzivjak                         Lukáš
+          173       SVK    Glova                           Filip
+          174       SVK    Kišš                            Bálint
+          175       SVN    Šmajc                           David
+          176       SVN    Tozan                           Mateo
+          177       SWE    Johnson                         Oscar
+          178       SWE    Karlsson                        Kristoffer
+          179       SWE    Ladebäck                        Adam
+          180       SWE    Maqedonci                       Granit
+          181       SWE    Sars                            Joakim
+          182       TUR    Aydın                           Cihan
+          183       TUR    Çakir                           Oguzhan
+          184       TUR    Ergün                           Ozan
+          185       TUR    Karaoglan                       Atilla
+          186       TUR    Saglam                          Kadir
+          187       TUR    Türkmen                         Mehmet
+          188       UKR    Kopiievskyi                     Viktor
+          189       UKR    Kubriak                         Dmytro
+          190       UKR    Panchyshyn                      Dmytro
+          191       UKR    Shurman                         Denys
+          192       UKR    Zabroda                         Klym
+          193       WAL    Griffith                        Iwan Arwel
+          194       WAL    Jones                           Aaron Wyn
+          195       WAL    Owen                            Thomas Gary
+
+
+
+
+As of 1 July 2026                                      8/8
+

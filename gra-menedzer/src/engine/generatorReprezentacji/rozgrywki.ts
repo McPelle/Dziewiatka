@@ -105,13 +105,15 @@ export function meczeRozgrywek(st: StanReprezentacji, roz: RozgrywkiR): MeczR[] 
 export const rozegrane = (st: StanReprezentacji, roz: RozgrywkiR) => meczeRozgrywek(st, roz).every((m) => m.gd != null);
 
 /** Szybka symulacja grupy bez zapisywania meczów (pozostałe grupy eliminacji / turnieju) — zwraca kolejność. */
-export function szybkaGrupa(r: Rng, druzyny: string[], kat: Kat, dwumecz: boolean): string[] {
+export function szybkaGrupa(r: Rng, druzyny: string[], kat: Kat, dwumecz: boolean): string[] { return szybkaGrupaPkt(r, druzyny, kat, dwumecz).map((x) => x[0]); }
+export function szybkaGrupaPkt(r: Rng, druzyny: string[], kat: Kat, dwumecz: boolean): [string, number, number, number][] {
   const pkt: Record<string, number> = Object.fromEntries(druzyny.map((d) => [d, 0])); const bil: Record<string, number> = { ...pkt };
   for (const rd of kolejkiKolowe(druzyny, dwumecz)) for (const [a, b] of rd) {
     const w = symulujWynik(r, mlodziezowaSila(a, kat), mlodziezowaSila(b, kat));
     pkt[a] += w.gd > w.gg ? 3 : w.gd === w.gg ? 1 : 0; pkt[b] += w.gg > w.gd ? 3 : w.gd === w.gg ? 1 : 0; bil[a] += w.gd - w.gg; bil[b] += w.gg - w.gd;
   }
-  return [...druzyny].sort((a, b) => pkt[b] - pkt[a] || bil[b] - bil[a] || a.localeCompare(b));
+  const mecze = (druzyny.length - 1) * (dwumecz ? 2 : 1);
+  return [...druzyny].sort((a, b) => pkt[b] - pkt[a] || bil[b] - bil[a] || a.localeCompare(b)).map((d) => [d, pkt[d], bil[d], mecze] as [string, number, number, number]);
 }
 
 /** Losowanie grup z koszyków: z każdego koszyka po jednej drużynie do grupy (`polska` trafia do grupy z indeksem wylosowanym). */

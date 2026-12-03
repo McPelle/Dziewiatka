@@ -2126,9 +2126,11 @@ let wprowadzoneTeraz = new Set<string>();
 let zarzadPrzedOcena = 50;
 function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   const nazwa = s.ligi[ost].nazwa;
+  // generatorAwansowSpadkow (IX/140 § 2 ust. 7): rezerwy nie wchodzą do klasy, w której (albo niżej) gra ich pierwszy zespół
+  const rezerwyKolizja = (n: string) => { const baza = n.replace(/\s(II|III|IV)(?=\s|$)/, ""); if (baza === n) return false; const p = Object.values(s.kluby).find((k) => k.nazwa === baza && !k.pozaPiramida); return !!p && p.poziom >= ost + 1; };
   const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
   const kandydaci = [...klubyLigiZDanych(nazwa), ...(s.ligi[ost - 1] ? rodzenstwo(s.ligi[ost - 1].nazwa, nazwa).flatMap((g) => klubyLigiZDanych(g)) : [])]
-    .filter((d) => !wGrze.has(d.nazwa) && trafiaDo(d, s.ligi[ost - 1]?.nazwa ?? nazwa, nazwa));
+    .filter((d) => !wGrze.has(d.nazwa) && trafiaDo(d, s.ligi[ost - 1]?.nazwa ?? nazwa, nazwa) && !rezerwyKolizja(d.nazwa));
   const out: string[] = [];
   for (const d of tasuj(kandydaci).slice(0, ile)) { out.push(wprowadzKlub(s, d, ost + 1)); wprowadzoneTeraz.add(d.nazwa); }
   while (out.length < ile) {
@@ -2513,7 +2515,6 @@ function nowySezonWlasciwy(s: StanGry) {
   {
     const ost = s.ligi.length - 1;
     const rez = nowe[ost].filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && nowe[ost].includes(k.rezerwaDla); });
-    if (process.env.DBG_AS) console.error('[DBG rez]', s.sezon, Object.values(s.kluby).filter((k) => /Poznań FC/.test(k.nazwa)).map((k) => k.nazwa + ':' + k.id + ' rez=' + (k.rezerwaDla ?? '-') + ' lig=' + nowe.findIndex((l) => l.includes(k.id))).join(' | '));
     if (rez.length) {
       nowe[ost] = nowe[ost].filter((x) => !rez.includes(x));
       for (const id of rez) {

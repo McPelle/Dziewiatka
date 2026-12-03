@@ -17,7 +17,7 @@ export function skladBiezacy(s: StanGry): SkladSts | null {
   const k = `${ziarnoPucharow(s)}|${s.sezon}|${s.mojKlub}`; if (cache.has(k)) return cache.get(k)!;
   let out: SkladSts | null = null;
   try {
-    const zpPoprz = zapisKraju(s)[rokJesieni(s.sezon) - 1]?.sts?.zw ?? (rokJesieni(s.sezon) === 2026 ? "Górnik Zabrze" : s.superpuchar && rokJesieni(s.superpuchar.sezon) === rokJesieni(s.sezon) - 1 ? undefined : undefined);
+    const zpPoprz = zapisKraju(s)[rokJesieni(s.sezon) - 1]?.sts?.zw ?? (rokJesieni(s.sezon) === 2026 ? "Górnik Zabrze" : undefined);
     const sk = skladSts(s, s.sezon, zdobywcyZpnDoSts(s, s.sezon), zpPoprz);
     out = sk.wstepna.length === 11 && sk.zpn.length >= 1 ? sk : null;
   } catch { out = null; }
@@ -51,8 +51,11 @@ export function klubDlaDruzyny(s: StanGry, d: Druzyna): string {
 }
 /** Usuwa kluby-gości z poprzednich sezonów (z ich zawodnikami), których nie ma w bieżących pucharach. */
 export function sprzatnijGosci(s: StanGry, zostaw: Set<string>) {
+  const wLigach = new Set(s.ligi.flatMap((l) => l.kluby));
   for (const [id, k] of Object.entries(s.kluby)) {
     const g = (k as Klub & { goscPP?: number }).goscPP; if (g == null || g === s.sezon || zostaw.has(id) || id === s.mojKlub) continue;
+    if (!k.pozaPiramida || wLigach.has(id)) { delete (k as Klub & { goscPP?: number }).goscPP; continue; } // gość awansował do piramidy (sezon.ts) — zostaje
+    if (s.zawodnicy && Object.values(s.trofeaKlubow ?? {}).length && (s.trofeaKlubow?.[id]?.length ?? 0) > 0) continue; // ma trofea w historii — zostaje (archiwum)
     for (const z of k.zawodnicy) if (s.zawodnicy[z]?.klubId === id && !s.wolni.includes(z)) delete s.zawodnicy[z];
     delete s.kluby[id];
   }

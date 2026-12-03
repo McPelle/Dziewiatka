@@ -194,6 +194,7 @@ export interface Klub {
   polaczonyZ?: string; // #22: klub połączył się z innym (fuzja) — id klubu, który przejął jego zawodników; nie reaktywuje się
   wlasny?: boolean; // klub stworzony przez gracza
   woj?: string; // województwo klubu (ustalone przy tworzeniu z danych ligi — nazwy wsi powtarzają się w różnych województwach)
+  przynaleznosc?: { woj: string; jednostka: string; terc?: string; liga?: string }; // stała przynależność terytorialna: ZPN, podokręg (id jednostki), gmina TERYT, liga 2026/27 (engine/generatorPrzynaleznosci)
   barwyWlasne?: [string, string]; // barwy klubu gracza (podstawowa, dodatkowa)
   pozaPiramida?: boolean; // klub spadł/awansował do ligi swojego regionu poza symulowaną piramidą (gra dalej, ale nie w Twoich ligach)
   pozaLiga?: boolean; // drużyna spoza rozgrywek ligowych (zgłoszona tylko do regionalnego Pucharu Polski)

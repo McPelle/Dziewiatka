@@ -119,5 +119,7 @@ export interface StanReprezentacji {
   oferta?: OfertaPZPN;
   selekcjonerzy?: Partial<Record<Kat, string>>; // zmiany selekcjonerów w trakcie gry (domyślnie — prawdziwi z danych)
   n: number; // licznik losowań
+  zadania: { data: string; typ: string; rok: number; arg?: string }[]; // losowania / utworzenie rozgrywek w danym dniu
+  ln?: { dywizja: string }; // dywizja Polski w Lidze Narodów (B po edycji 2026/27)
   tydzMsg?: { tydz: number; ile: number };
 }

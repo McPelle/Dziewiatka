@@ -280,7 +280,8 @@ function harmonogramRund(ile: number, kolejek: number): number[] {
 }
 /** Rozegranie całej rundy (pary losowane, gospodarz — niższa klasa); nieparzysta liczba — wolny los. */
 function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny: boolean, rundaSts?: number): { zw: string[]; pary: { dom: string; gosc: string; wynik: string }[] } {
-  const lista = rundaSts != null ? ulozPary(s, rundaSts, tasuj([...pole])) : tasuj([...pole]); // STS PP: schemat rundy wstępnej, koszyki I rundy const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
+  const lista = rundaSts != null ? ulozPary(s, rundaSts, tasuj([...pole])) : tasuj([...pole]); // STS PP: schemat rundy wstępnej, koszyki I rundy
+  const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   return { zw, pary };

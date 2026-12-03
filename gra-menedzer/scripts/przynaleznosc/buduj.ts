@@ -36,6 +36,11 @@ const RECZNE: Record<string, { terc: string; zrodlo: string }> = {
   "MKP Szlachta": { terc: "2213072", zrodlo: "Szlachta (gm. Osieczna, pow. starogardzki)" },
 };
 
+// Ręczne poprawki jednostki (gdy grupa obejmuje kilka jednostek, a gmina leży w podokręgu spoza tej grupy).
+const RECZNE_JEDN: Record<string, { jedn: string; zrodlo: string }> = {
+  "Jordan Jordanów": { jedn: "MZPN/Podhale", zrodlo: "Jordanów (pow. suski) gra w okręgówce Limanowa-Podhale — podokręg Podhale (najbliższy z grupy)" },
+};
+
 type Klub = { nazwa: string; miasto: string; woj: string; poz: number; liga: string; sciezki: string[] };
 const kluby = new Map<string, Klub>();
 const dzieci = new Map<string, Set<string>>();
@@ -124,6 +129,8 @@ const wsp = (terc: string) => terc; void wsp;
 for (const w of wyniki.values()) {
   const p = podzialWoj(w.k.woj);
   if (!p) { w.jedn = ""; w.skad = "brak ZPN"; continue; }
+  const rj = RECZNE_JEDN[w.k.nazwa];
+  if (rj) { w.jedn = rj.jedn; w.skad = "ręcznie"; w.uwagi.push(rj.zrodlo); continue; }
   const t = tokeny(w.k);
   if (t.length === 1) {
     w.jedn = t[0]; w.skad = "grupa";

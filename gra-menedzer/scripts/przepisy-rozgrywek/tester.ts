@@ -42,6 +42,7 @@ interface Wiersz { woj: string; szczebel: string; warianty: Map<string, { opis: 
 const macierz = new Map<string, Map<string, Wiersz>>();
 const SZ_KOL = ["E", "1L", "2L", "3L", "IV", "V", "OKR", "A", "B", "C"];
 let ligOpisanych = 0;
+const kompakt = new Map<string, Map<string, Set<string>>>();
 for (const [klucz, woj] of WOJ16) {
   if (TYLKO && !TYLKO.includes(klucz)) continue;
   const sc = SCIEZKI.filter((x) => wojSciezki(x.nazwa) === woj);
@@ -73,6 +74,14 @@ for (const [klucz, woj] of WOJ16) {
           if (r.awans > nD) blad(`${x.nazwa}: ${nazwy[p]} — awans ${r.awans} > liczebność ${nD}`);
           if (r.baraz && (r.baraz.do > nD || r.baraz.od < 1)) blad(`${x.nazwa}: ${nazwy[p]} — baraż z miejsc ${r.baraz.od}–${r.baraz.do} poza grupą (${nD})`);
         }
+      }
+      { // skrót do macierzy: awans bezpośredni (+ baraż) / minimum spadków
+        const rG = p >= 6 ? regulaGranicy(st, p - 2) : null, rD = p >= 5 && p < nazwy.length ? regulaGranicy(st, p - 1) : null;
+        const bz = (r: typeof rG) => r?.baraz ? `+B(${r.baraz.format === "dwumecz" ? "2m" : r.baraz.format === "turniej" ? "T" : "1m"}${r.baraz.vsWyzsza ? "↔wyż" : ""})` : "";
+        const sk = p <= 4 ? ({ 1: "↓16–18", 2: "1–2↑ +B(3–6) / ↓16–18", 3: "1–2↑ +B(3–6) / B(13–14)↓ / ↓15–18", 4: "1↑ +B(2.) / ↓15–18+zal." } as Record<number, string>)[p]
+          : `${p === 5 ? "1↑ +B(VI/85)" : rG ? `${rG.awans}↑${bz(rG)}` : "?"} / ${rD ? `↓≥${rD.spadekMin}${rD.baraz?.vsWyzsza ? "+B" : ""}` : p === nazwy.length ? "—" : "?"}`;
+        const km = kompakt.get(woj) ?? new Map<string, Set<string>>(); kompakt.set(woj, km);
+        (km.get(pr.szczebel) ?? km.set(pr.szczebel, new Set()).get(pr.szczebel)!).add(sk);
       }
       const kol = pr.szczebel; let w = wiersze.get(kol); if (!w) { w = { woj, szczebel: kol, warianty: new Map() }; wiersze.set(kol, w); }
       const opis = `${pr.awans.join(" ")} ${pr.spadek[0] ?? ""}`.replace(/\s+/g, " ").trim();
@@ -155,6 +164,10 @@ if (!BEZ_SYM) {
 
 // ——— raport ———
 const md: string[] = ["# Przepisy rozgrywek 2026/27 — 16 województw × szczeble", "", `Wygenerowano: ${new Date().toISOString()} · lig opisanych: ${ligOpisanych} · ścieżek w symulacji: ${symulacje.length} × ${SEZONY} sezonów · błędów: ${bledy.length}`, ""];
+md.push("## Macierz skrócona (awans bezpośredni ↑, +B baraż: 1m mecz, 2m dwumecz, T turniej, ↔wyż z drużyną ligi wyższej; ↓≥N minimum spadków + spadki zależne)", "",
+  `| województwo | ${SZ_KOL.join(" | ")} |`, `|---|${SZ_KOL.map(() => "---").join("|")}|`);
+for (const [woj, km] of kompakt) md.push(`| ${woj} | ${SZ_KOL.map((sz) => [...(km.get(sz) ?? [])].join("<br>") || "—").join(" | ")} |`);
+md.push("");
 for (const [woj, wiersze] of macierz) {
   md.push(`## ${woj}`, "", "| szczebel | zasady (awans · spadek) | ścieżek | źródło |", "|---|---|---|---|");
   for (const sz of SZ_KOL) { const w = wiersze.get(sz); if (!w) continue; for (const v of w.warianty.values()) md.push(`| ${sz} | ${v.opis.replace(/\|/g, "/")} | ${v.sciezki} | ${v.zrodlo.replace(/\|/g, "/")} |`); }
