@@ -75,6 +75,14 @@ RANGA = {"city": 0, "town": 0, "village": 0, "municipality": 0, "administrative"
 # wynik geokodera musi zawierać ten fragment (kilka wsi o tej nazwie w jednym podokręgu)
 FILTR = {"LKS Olszyny (k. Ołpin)": "gmina Rzepiennik Strzyżewski", "Znicz Sułkowice Bolęcina": "gmina Andrychów"}
 
+# herby spoza regiowyniki (tam zaślepka flags/0): plik źródłowy, strona źródła, tolerancja usuwania kolorowego tła (herby_tlo.bez_tla)
+HERBY_INNE = {
+    "Skawianin Skawa": ("https://futbolowe.abceo.pl/images/kluby/skawianin-skawa.png", "https://futbolowe.abceo.pl/klub/skawianin-skawa", 110),
+}
+# sprawdzone bez wyniku (12.2026) dla pozostałych klubów bez herbu: regiowyniki (strony drużyn — flags/0), futbolowe.abceo.pl
+# (gminy pow. nowotarskiego, tatrzańskiego, nowosądeckiego, olkuskiego, Krakowa), futbolowo.pl (subdomeny z nazwy),
+# bazaherbow.pl (wyszukiwarka), pl.wikipedia i Wikimedia Commons (wyszukiwarka)
+
 
 def miasto(n):
     if n in MIASTO:
@@ -215,6 +223,18 @@ def main():
                         im = H.wytnij(b)
                         if im is not None:
                             H.zapisz(im, png); herb = cid; nowe_herby.append(cid)
+            if not herb and n in HERBY_INNE:
+                import herby_tlo as HT
+                url_h, _, tol = HERBY_INNE[n]
+                klucz_h = "hb-malopolskie-" + re.sub(r"[^a-z0-9]+", "-", n.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz"))).strip("-")
+                png = os.path.join(herby_dir, f"{klucz_h}.png")
+                if not os.path.exists(png):
+                    b = pobierz(url_h, os.path.join(a.cache, klucz_h + os.path.splitext(url_h)[1]), sieci)
+                    im = (HT.bez_tla(b, tol) or H.wytnij(b)) if b else None
+                    if im is not None:
+                        H.zapisz(im, png); nowe_herby.append(klucz_h)
+                if os.path.exists(png):
+                    herb = klucz_h
             if not herb:
                 glowny = " ".join(t for t in n.split() if t not in ("II", "III", "IV"))
                 if glowny != n:
@@ -262,7 +282,7 @@ def main():
     # herby.ts — wpisy require() dla nowych herbów
     hp = os.path.join(ROOT, "src", "data", "herby.ts")
     ht = open(hp, encoding="utf-8").read()
-    dopisz = [c for c in sorted(set(nowe_herby) | {k.get("herb") for (_, ks) in ligi_out.values() for k in ks if k.get("herb", "").isdigit()}) if f'"{c}": require' not in ht]
+    dopisz = [c for c in sorted(set(nowe_herby) | {k.get("herb") for (_, ks) in ligi_out.values() for k in ks if k.get("herb", "").isdigit() or k.get("herb", "").startswith("hb-malopolskie-")}) if f'"{c}": require' not in ht]
     if dopisz:
         i = ht.index("\n};\n")
         ht = ht[:i] + "".join(f'\n  "{c}": require("../../assets/herby/{c}.png"),' for c in dopisz) + ht[i:]

@@ -86,25 +86,38 @@ function Zasady({ roz }: { roz: Rozgrywki }) {
   );
 }
 
-/** Losowanie na żywo następnej rundy: kule z koszyka (od 1/16 finału jeden koszyk — regulamin PP pkt 11.3), pary odsłaniane po kolei. */
+/** Losowanie na żywo następnej rundy. Rozgrywki z klubem gracza: CAŁA runda losowana teraz przez silnik gry (koszyki wg regulaminu:
+ *  schemat rundy wstępnej, koszyk I/II w I rundzie STS PP, potem jeden koszyk; gospodarz — niższa klasa) i zapisana — z tego
+ *  losowania biorą się mecz gracza i wszystkie pozostałe pary. Pozostałe rozgrywki — losowanie kraju tym samym kodem. */
 function Losowanie({ roz, s, moj, dzis }: { roz: Rozgrywki; s: StanGry; moj: string; dzis: string }) {
+  const p = s.puchar; const mojKod = zpnSciezki(s.sciezka).kod;
+  const nasze = !!p && ((roz.kod === "STS" && p.faza === "glowny") || (roz.kod === mojKod && p.faza === "regionalny"));
   const i = roz.rundy.findIndex((r) => r.etap !== "podokreg" && r.mecze.length > 1 && (r.daty?.[0] ?? r.data) > dzis);
   const r = roz.rundy[i];
-  const poprzOk = i <= 0 || (() => { const p = roz.rundy[i - 1]; const d = p.daty?.[p.daty.length - 1] ?? p.data; return !d || d <= dzis; })();
-  const pary = useMemo(() => (r && poprzOk ? paryLosowania(s, roz, i, moj) : []), [roz, i, poprzOk]);
+  const poprzOk = i <= 0 || (() => { const pr = roz.rundy[i - 1]; const d = pr.daty?.[pr.daty.length - 1] ?? pr.data; return !d || d <= dzis; })();
+  const [wynik, setWynik] = useState<{ pary: { dom: string; gosc: string; nasz?: boolean }[]; nazwa: string; koszyki: string } | null>(null);
   const [ile, setIle] = useState(-1);
-  useEffect(() => { if (ile < 0 || ile >= pary.length) return; const t = setTimeout(() => setIle(ile + 1), 650); return () => clearTimeout(t); }, [ile, pary.length]);
-  if (!r) return null;
-  if (!poprzOk) return <Text style={[st.maly, { marginTop: 6 }]}>🎱 Losowanie rundy „{r.nazwa}” — po zakończeniu rundy „{roz.rundy[i - 1].nazwa}”.</Text>;
+  useEffect(() => { if (ile < 0 || !wynik || ile >= wynik.pary.length) return; const t = setTimeout(() => setIle(ile + 1), 650); return () => clearTimeout(t); }, [ile, wynik]);
+  const losuj = () => {
+    if (nasze) {
+      const l = losowanieNaZywo(s); if (!l) return;
+      const n = (id: string) => s.kluby[id]?.nazwa ?? id;
+      setWynik({ nazwa: l.nazwa, koszyki: l.los.koszyki.map((k) => `${k.nazwa} (${k.ile})`).join(" · "), pary: [...l.los.pary.map(([a, b]) => ({ dom: n(a), gosc: n(b), nasz: a === s.mojKlub || b === s.mojKlub })), ...(l.los.wolny ? [{ dom: n(l.los.wolny), gosc: "wolny los" }] : [])] });
+    } else if (r && poprzOk) setWynik({ nazwa: r.nazwa, koszyki: roz.kod === "STS" && i === 1 ? "koszyk I (zdobywcy PP ZPN) · koszyk II" : "jeden koszyk", pary: paryLosowania(s, roz, i) });
+    setIle(0);
+  };
+  if (!nasze && !r) return null;
+  if (!nasze && !poprzOk) return <Text style={[st.maly, { marginTop: 6 }]}>🎱 Losowanie rundy „{r.nazwa}” — po zakończeniu rundy „{roz.rundy[i - 1].nazwa}”.</Text>;
   return (
     <View style={{ marginTop: 8, borderWidth: 1, borderColor: M.akcent, borderRadius: 8, padding: 8 }}>
-      <Text style={[st.tekst, { fontWeight: "800" }]}>🎱 Losowanie: {r.nazwa} ({dataPl(r.daty?.[0] ?? r.data)})</Text>
-      {ile < 0 ? (
-        <Pressable onPress={() => setIle(0)} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 4 }]}><Text style={st.przyciskMalyTekst}>▶ Losuj na żywo ({pary.length} par)</Text></Pressable>
+      <Text style={[st.tekst, { fontWeight: "800" }]}>🎱 Losowanie{wynik ? `: ${wynik.nazwa}` : r ? `: ${r.nazwa} (${dataPl(r.daty?.[0] ?? r.data)})` : ""}</Text>
+      {!wynik ? (
+        <Pressable onPress={losuj} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 4 }]}><Text style={st.przyciskMalyTekst}>▶ Losuj na żywo{nasze ? " — z Twoim klubem w koszyku" : ""}</Text></Pressable>
       ) : (
         <View>
-          {pary.slice(0, ile).map((p, k) => <Text key={k} style={[st.maly, { color: p.nasz ? M.akcent : K.tekst, fontWeight: p.nasz ? "800" : "400" }]}>{k + 1}. {p.dom} – {p.gosc}{p.czeka ? "  (rywal z koszyka — losowanie pary Twojego klubu w tygodniu meczu)" : ""}</Text>)}
-          {ile < pary.length ? <Text style={[st.maly, { color: K.szary }]}>🔵 kula {ile + 1}…  <Text onPress={() => setIle(pary.length)} style={{ color: K.niebieski }}>pokaż wszystko</Text></Text> : <Text style={[st.maly, { color: K.szary }]}>Koniec losowania. Gospodarzem — pierwsza wylosowana drużyna, chyba że regulamin wskazuje niższą klasę.</Text>}
+          <Text style={[st.maly, { color: K.szary }]}>{wynik.koszyki}</Text>
+          {wynik.pary.slice(0, Math.max(0, ile)).map((x, k) => <Text key={k} style={[st.maly, { color: x.nasz ? M.akcent : K.tekst, fontWeight: x.nasz ? "800" : "400" }]}>{k + 1}. {x.dom} – {x.gosc}</Text>)}
+          {ile < wynik.pary.length ? <Text style={[st.maly, { color: K.szary }]}>🔵 kula {ile + 1}…  <Text onPress={() => setIle(wynik.pary.length)} style={{ color: K.niebieski }}>pokaż wszystko</Text></Text> : <Text style={[st.maly, { color: K.szary }]}>Koniec losowania. Gospodarz: drużyna z niższej klasy, przy równych — wylosowana jako pierwsza.</Text>}
         </View>
       )}
     </View>
@@ -127,7 +140,7 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
     const i = roz.rundy.indexOf(r); const kop = kopciuszek(roz, i); const ns = niespodzianki(r).length;
     return [kop && r.mecze.length >= 2 ? `👠 Kopciuszek: ${kop.d.nazwa} (${NAZWA_KLASY[kop.d.klasa] ?? kop.d.klasa})` : "", ns >= 2 ? `⚡ niespodzianki: ${ns}` : "", r.mecze.some((m) => m.przeniesiony) ? `🏟 przeniesione: ${r.mecze.filter((m) => m.przeniesiony).length}` : ""].filter(Boolean).join(" · ") || undefined;
   };
-  const [krolOtw, setKrolOtw] = useState(false);
+  const [krolOtw, setKrolOtw] = useState(false); const pokaz = useContext(PokazZawodnika);
   const krol = useMemo(() => (krolOtw ? krolowieStrzelcow(s, roz.rundy.filter(rozegrana).flatMap((r) => r.mecze), 10) : []), [krolOtw, roz]);
   const pog = useMemo(() => pogromcy(roz, roz.rundy.filter(rozegrana).length - 1), [roz]);
   return (
@@ -160,8 +173,8 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
       {pog.length > 0 && <Text style={[st.maly, { marginTop: 6 }]}>🗡 Pogromcy faworytów: {pog.slice(0, 3).map((p) => `${p.d.nazwa} (${NAZWA_KLASY[p.d.klasa] ?? p.d.klasa}) — ${p.ofiary.map((o) => o.nazwa).join(", ")}`).join(" · ")}</Text>}
       {rundy.some((r) => r.mecze.length) && (
         <View style={{ marginTop: 6 }}>
-          <Pressable onPress={() => setKrolOtw(!krolOtw)}><Text style={[st.maly, { fontWeight: "800" }]}>{krolOtw ? "▾" : "▸"} 👟 Król strzelców (mecze rozegrane do dziś; bez meczów Twojego klubu — te w statystykach pucharu)</Text></Pressable>
-          {krolOtw && (krol.length ? krol.map((k, i) => <Text key={k.kto + k.klub} style={st.maly}>{i + 1}. {k.kto} ({k.klub}) — {k.gole}</Text>) : <Text style={st.maly}>Jeszcze nikt nie strzelił.</Text>)}
+          <Pressable onPress={() => setKrolOtw(!krolOtw)}><Text style={[st.maly, { fontWeight: "800" }]}>{krolOtw ? "▾" : "▸"} 👟 Król strzelców (mecze rozegrane do dziś; dotknij nazwiska — profil, skauting, transfer)</Text></Pressable>
+          {krolOtw && (krol.length ? krol.map((k, i) => <Text key={k.kto + k.klub} style={st.maly} onPress={() => pokaz(k.druzyna, k)}>{i + 1}. <Text style={{ color: K.niebieski }}>{k.kto}</Text> ({k.klub}) — {k.gole}</Text>) : <Text style={st.maly}>Jeszcze nikt nie strzelił.</Text>)}
         </View>
       )}
       <Zasady roz={roz} />
@@ -233,8 +246,11 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
   const [kod, setKod] = useState<string>(mojKod);
   const sp = useMemo(() => (widoczny ? sezonPucharow(s) : null), [widoczny, s, s.licznikDni, s.sezon]);
   const moj = s.kluby[s.mojKlub]?.nazwa ?? "";
+  const [profil, setProfil] = useState<string | null>(null); const [, setT] = useState(0);
+  const pokaz = (d: Druzyna, g: { dna?: number; id?: string; kto: string }) => { const id = zawodnikZKadry(s, d, { dna: g.dna ?? -1, id: g.id, nazwisko: g.kto.replace(/^\S+\s/, "").replace(/ \(sam\.\)$/, "") }); if (id) setProfil(id); };
   if (!widoczny) return null;
   return (
+    <PokazZawodnika.Provider value={pokaz}>
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
@@ -296,6 +312,8 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
           </ScrollView>
         </View>
       </View>
+      <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />
     </Modal>
+    </PokazZawodnika.Provider>
   );
 }
