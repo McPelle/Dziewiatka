@@ -37,7 +37,7 @@ import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
-import { nrZespolu, powolaniaAI, zespolyKlubu } from "./rezerwy";
+import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { autoSklad, raportAsystenta, skladZPlanu, dostepny, FORMACJE, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
@@ -390,6 +390,8 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   rozpocznijOkres(s, "lato"); if (s.okres) { const st0 = new Date(s.okres.start); st0.setDate(st0.getDate() + s.okres.dniUrlopu); s.okres.start = st0.toISOString(); s.okres.dniUrlopu = 0; } // nowa kariera zaczyna się od okresu przygotowawczego
   // Start kariery w okresie przygotowawczym: zdarzenia „przed meczem" z przygotowania 1. kolejki nie dotyczą jeszcze tego dnia.
   if (s.okres) { s.konferencja = undefined; s.niedostepni = {}; s.extranet = undefined; aktualizujExtranet(s); /* Extranet od nowa z datą okresu (zastane karty są w porządku) */ }
+  // Nieobecności z przygotowania 1. kolejki wyczyszczone — asystent układa skład od nowa (inaczej w XI zostaje dziura po bramkarzu).
+  if (s.okres && s.taktyka.auto) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = true; }
   }
   zasiejAkademie(s);          // startowy skład akademii U-19/U-17
   if (poczatek || !s.juniorRozgrywki) inicjujRozgrywkiJun(s);     // ligi i puchary juniorów w regionie (w trakcie sezonu — bez restartu)
@@ -401,6 +403,31 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   wiadomosc(s, `Witaj w klubie ${k.nazwa}! Cel zarządu: „${s.cel}”. Budżet: ${zl(k.kasa)}.`);
   wiadomosc(s, `🏷 Właściciel klubu: ${opisWlasciciela(w)}${w === "inwestor" ? " — pieniądze są, ale inwestor patrzy na wyniki." : w === "stowarzyszenie" ? " — kasy mało, ale kibice stoją za Wami murem." : w === "samorzad" ? " — stabilna dotacja, bez wielkich ambicji." : " — profesjonalne zarządzanie i stabilne wpływy."}`);
   if (s.celDlugo) wiadomosc(s, `🎯 Długofalowy cel zarządu: ${s.celDlugo.opis}.`);
+}
+
+/** Skład Twojego zespołu bez dostępnego bramkarza w kadrze: asystent powołuje zmiennika-bramkarza z innego zespołu klubu
+ *  (PZPN IX/140 §4), a gdy go nie ma — bramkarza z akademii (16+). Dopiero gdy nie ma nikogo, zostaje ostrzeżenie. */
+function zapewnijBramkarza(s: StanGry) {
+  const mk = s.kluby[s.mojKlub]; if (!mk || s.taktyka.sklad.length === 0) return;
+  if (s.taktyka.sklad.some((id) => s.zawodnicy[id]?.poz === "BR")) return;
+  if (mk.zawodnicy.some((id) => { const z = s.zawodnicy[id]; return z?.poz === "BR" && dostepny(s, z); })) { // bramkarz jest — asystent układa od nowa
+    s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = true; return;
+  }
+  const wstaw = (id: string) => {
+    const sk = s.taktyka.sklad; // ze slotami — pierwszy slot każdej formacji to BR; bez slotów — za najsłabszego
+    const i = s.taktyka.reczneSloty ? 0 : sk.reduce((m, x, j) => ((s.zawodnicy[x]?.umiej ?? 0) < (s.zawodnicy[sk[m]]?.umiej ?? 0) ? j : m), 0);
+    if (s.taktyka.sklad.length >= 11) s.taktyka.sklad[i] = id; else s.taktyka.sklad.unshift(id);
+  };
+  const zajeci = new Set(zespolyKlubu(s, s.mojKlub).filter((k) => k.id !== s.mojKlub).flatMap((k) => s.ostatnieSklady?.[k.id] ?? []));
+  const br = bramkarzZInnegoZespolu(s, s.mojKlub, zajeci);
+  if (br && !powolajZZespolu(s, br)) {
+    const z = s.zawodnicy[br]; wstaw(br);
+    wiadomosc(s, `🧤 Asystent: w kadrze nie ma dostępnego bramkarza — na mecz powołany ${z.imie} ${z.nazwisko} z ${dopKlubu(s.kluby[z.klubId!]?.nazwa ?? "drugiego zespołu")}.`);
+    return;
+  }
+  const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "BR" && z.wiek >= 16 && dostepny(s, z)).sort((a, b) => b.umiej - a.umiej)[0];
+  if (jun && !promujJuniora(s, jun.id)) { wstaw(jun.id); return; }
+  wiadomosc(s, "⚠️ Asystent: nie mamy żadnego dostępnego bramkarza — w bramce stanie zawodnik z pola. Ściągnij bramkarza (transfery, wolni zawodnicy, akademia).");
 }
 
 /** Losuje nieobecności amatorów (klasa okręgowa i niżej) przed kolejką i ustawia skład. */
@@ -464,6 +491,7 @@ export function przygotujKolejke(s: StanGry) {
     s.taktyka.sklad = [...zostaja, ...(maBR ? dop.filter((id) => s.zawodnicy[id]?.poz !== "BR") : [...(brAuto ? [brAuto] : []), ...dop.filter((id) => id !== brAuto && s.zawodnicy[id]?.poz !== "BR")])].slice(0, 11);
     s.taktyka.reczneSloty = false;
   }
+  zapewnijBramkarza(s); // nigdy zawodnik z pola w bramce, gdy klub ma kogo powołać
   // Przepis PZPN o młodzieżowcu: gdy po zmianach w składzie brakuje wymaganych U-21, asystent wstawia dostępnego młodzieżowca
   // w miejsce najsłabszego zawodnika z pola (bez tego mecz zostałby zweryfikowany jako walkower 0:3).
   { const wym = wymogMlodziezowca(poziom, s.sciezka, s.ligi[poziom - 1]?.nazwa); const mlodzi = () => s.taktyka.sklad.filter((id) => liczySieJakoMlodziezowiec(s.zawodnicy[id], poziom, s.sciezka)).length;
@@ -1338,7 +1366,11 @@ function autoSkladAI(s: StanGry, klubId: string) {
   const powolani = kk.rezerwaDla && zespolyKlubu(s, klubId).length > 1
     ? powolaniaAI(s, klubId, new Set(zespolyKlubu(s, klubId).filter((z) => nrZespolu(z) < nrZespolu(kk)).flatMap((z) => s.ostatnieSklady?.[z.id] ?? [])))
     : undefined;
-  const sklad = autoSklad(s, klubId, formacjaAI(klubId), powolani);
+  let sklad = autoSklad(s, klubId, formacjaAI(klubId), powolani);
+  if (!sklad.some((id) => s.zawodnicy[id]?.poz === "BR")) { // brak dostępnego bramkarza: zmiennik z innego zespołu klubu (IX/140)
+    const br = bramkarzZInnegoZespolu(s, klubId, new Set(zespolyKlubu(s, klubId).filter((z) => z.id !== klubId).flatMap((z) => s.ostatnieSklady?.[z.id] ?? [])));
+    if (br && s.zawodnicy[br].klubId !== s.mojKlub) { s.niedostepni[br] = `powołany do ${dopKlubu(kk.nazwa)}`; sklad = [br, ...sklad.slice(1)]; }
+  }
   if (kk.rezerwaDla || kk.rezerwaId) {
     (s.ostatnieSklady ??= {})[klubId] = [...sklad];
     if (kk.rezerwaDla) for (const id of sklad) { const z = s.zawodnicy[id]; if (z) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; }

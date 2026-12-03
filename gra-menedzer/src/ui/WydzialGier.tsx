@@ -7,6 +7,8 @@ import { K, st } from "./styl";
 import { M } from "./motyw";
 
 import { dec, zl } from "./format";
+import { BudowaInfo } from "./BudowaInfo";
+import { budowaSedziegoPoNazwie } from "../engine/budowaGra";
 const STATUS: Record<string, string> = { mozliwy: "możesz złożyć", zlozony: "⏳ rozpatrywany", uwzgledniony: "✅ uwzględniony — walkower 3:0", odrzucony: "❌ oddalony", przepadl: "⌛ termin minął" };
 
 export function WydzialGier({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -37,6 +39,7 @@ export function WydzialGier({ s, odswiez }: { s: StanGry; odswiez: () => void })
               <Text style={[st.tekst, { flex: 1 }]} numberOfLines={1}>{o.sedzia} · vs {o.rywal}</Text>
               <Text style={{ color: o.ocena >= 8.2 ? K.zielony : o.ocena < 7.6 ? K.czerwony : M.akcent, fontWeight: "900" }}>{dec(o.ocena, 1)}</Text>
             </View>
+            <BudowaInfo b={budowaSedziegoPoNazwie(s, o.sedzia)} maly />
             {o.uwagi.length > 0 && <Text style={st.maly}>{o.uwagi.join(" · ")}</Text>}
             {o.skarga ? <Text style={st.maly}>Skarga: {o.skarga === "zlozona" ? "⏳ rozpatrywana" : o.skarga === "uznana" ? "✅ uznana" : "❌ oddalona"}</Text>
               : i < 2 && <Pressable onPress={() => { setInfo(zlozSkarge(s, i)); odswiez(); }} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 4 }]}><Text style={st.przyciskMalyTekst}>📝 Skarga do Kolegium ({zl(oplataSkargi(mk.poziom))})</Text></Pressable>}

@@ -149,7 +149,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/4_Liga/swietokrzyska/"
   ],
-  "stadion": null
+  "stadion": "Stadion GOK Perła",
+  "idMeczowe": "7250",
+  "stadionId": "1331",
+  "miejscowoscStadionu": "Nowiny",
+  "ulica": "Perłowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/281881/Pilka_Nozna/Swietokrzyskie/4_Liga/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5270": {
   "id": "5270",
@@ -277,7 +283,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_okregowa/swietokrzyska/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "653",
+  "miejscowoscStadionu": "Staszów",
+  "ulica": "Koszarowa 7",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303722/Pilka_Nozna/Swietokrzyskie/Klasa_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5204": {
   "id": "5204",
@@ -549,7 +561,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Kielce_II/"
   ],
-  "stadion": null
+  "stadion": "Słoneczna Arena",
+  "idMeczowe": "0",
+  "stadionId": "5360",
+  "miejscowoscStadionu": "Oleszno",
+  "ulica": "Słoneczna 34",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297169/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5262": {
   "id": "5262",
@@ -725,7 +743,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1143",
+  "miejscowoscStadionu": "Połaniec",
+  "ulica": "Sportowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304328/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5293": {
   "id": "5293",
@@ -805,7 +829,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
   ],
-  "stadion": null
+  "stadion": "Stadion OKS Instal Michałów",
+  "idMeczowe": "0",
+  "stadionId": "4130",
+  "miejscowoscStadionu": "Starachowice",
+  "ulica": "Ostrowiecka 102a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304483/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8997": {
   "id": "8997",
@@ -813,7 +843,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_A/Sandomierz/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1312",
+  "miejscowoscStadionu": "Ożarów",
+  "ulica": "Leśna 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300210/Pilka_Nozna/Swietokrzyskie/Klasa_A/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5263": {
   "id": "5263",
@@ -857,7 +893,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "788",
+  "miejscowoscStadionu": "Końskie",
+  "ulica": "Sportowa 13",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301669/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9639": {
   "id": "9639",
@@ -865,7 +907,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
   ],
-  "stadion": null
+  "stadion": "Centrum Sportowo-Rekreacyjne OLIMPIC",
+  "idMeczowe": "0",
+  "stadionId": "2199",
+  "miejscowoscStadionu": "Strawczyn",
+  "ulica": "Turystyczna 6",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/303589/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5278": {
   "id": "5278",
@@ -921,7 +969,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Kielce_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion GOSiR",
+  "idMeczowe": "0",
+  "stadionId": "2183",
+  "miejscowoscStadionu": "Miedziana Góra",
+  "ulica": "Stadionowa 3",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302195/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6300": {
   "id": "6300",
@@ -1145,7 +1199,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
   ],
-  "stadion": null
+  "stadion": "Piłkarski Ośrodek Treningowy",
+  "idMeczowe": "10045",
+  "stadionId": "1513",
+  "miejscowoscStadionu": "Ostrowiec Świętokrzyski",
+  "ulica": "Kolejowa 20c",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282345/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9283": {
   "id": "9283",
@@ -1153,7 +1213,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Swietokrzyskie/Klasa_B/Sandomierz/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "653",
+  "miejscowoscStadionu": "Staszów",
+  "ulica": "Koszarowa 7",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299420/Pilka_Nozna/Swietokrzyskie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5257": {
   "id": "5257",

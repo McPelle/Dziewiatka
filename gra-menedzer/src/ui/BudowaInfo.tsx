@@ -1,6 +1,7 @@
 // Budowa ciała w interfejsie: wzrost, waga, BMI i typ sylwetki z ikonami Studia graficznego (Ikona: wzrost/waga/sylwetka).
 // Dane: engine/budowa.ts (generator) i engine/budowaGra.ts (zawodnik/trener/sztab/sędzia w stanie gry).
-import { Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import { Ikona } from "./Ikona";
 import { K } from "./styl";
 import { M } from "./motyw";
@@ -38,4 +39,31 @@ export function opisSylwetkiDlugi(b: BudowaCiala, grajacy = true, o: { wiek?: nu
     "proporcjonalny": "Proporcjonalna, typowo piłkarska sylwetka.",
   };
   return OPIS[t] ?? `Sylwetka: ${t}.`;
+}
+
+/** Suwak liczby (kreator: wzrost/waga) — dotknięcie toru ustawia wartość, przyciski −/+ dostrajają o krok. */
+export function SuwakBudowy({ et, ikona, v, min, max, krok = 1, jedn, ustaw }: { et: string; ikona: "wzrost" | "waga"; v: number; min: number; max: number; krok?: number; jedn: string; ustaw: (x: number) => void }) {
+  const [szer, setSzer] = useState(1);
+  const ogr = (x: number) => Math.max(min, Math.min(max, Math.round(x / krok) * krok));
+  const proc = Math.max(0, Math.min(1, (v - min) / (max - min)));
+  return (
+    <View style={{ marginTop: 10 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Ikona nazwa={ikona} rozmiar={15} kolor={M.akcent} />
+        <Text style={{ color: K.szary, fontSize: 12, fontWeight: "700", flex: 1 }}>{et}</Text>
+        <Text style={{ color: K.tekst, fontSize: 14, fontWeight: "900" }}>{krok < 1 ? pl(v) : v} {jedn}</Text>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
+        <Pressable onPress={() => ustaw(ogr(v - krok))} accessibilityLabel={`${et} mniej`} style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center" }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "800" }}>−</Text></Pressable>
+        <Pressable onLayout={(e) => setSzer(Math.max(1, e.nativeEvent.layout.width))} onPress={(e) => ustaw(ogr(min + (e.nativeEvent.locationX / szer) * (max - min)))} accessibilityLabel={et}
+          style={{ flex: 1, height: 24, justifyContent: "center" }}>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.15)" }}>
+            <View style={{ width: `${proc * 100}%`, height: 6, borderRadius: 3, backgroundColor: M.akcent }} />
+          </View>
+          <View style={{ position: "absolute", left: `${proc * 100}%`, marginLeft: -8, width: 16, height: 16, borderRadius: 8, backgroundColor: K.tekst, borderWidth: 2, borderColor: M.akcent }} />
+        </Pressable>
+        <Pressable onPress={() => ustaw(ogr(v + krok))} accessibilityLabel={`${et} więcej`} style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center" }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "800" }}>+</Text></Pressable>
+      </View>
+    </View>
+  );
 }

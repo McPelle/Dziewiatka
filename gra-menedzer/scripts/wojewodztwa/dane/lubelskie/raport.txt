@@ -63,7 +63,7 @@ RAPORT GENERATORA — lubelskie (sezon 2026/2027)
    BRAK: Wysokość nagród finansowych za finały PP LZPN/Oddziałów — ustala Zarząd LZPN (kwot nie opublikowano w regulaminie).
    BRAK: Strona new.lzpn.pl niedostępna — użyto lzpn.pl (regulaminy 2026/27).
 
-6. STADIONY 3D (OSM, scripts/stadiony): 159/250 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 210/250 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | lubelskie
@@ -74,7 +74,7 @@ RAPORT GENERATORA — lubelskie (sezon 2026/2027)
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    4%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    8%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |    5%
-   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    52%    72%    78%    86%    67%  |   53%
+   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    52%    72%    78%    86%    67%  |   70%
    (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 250)
 
 BŁĘDY KRYTYCZNE: 0

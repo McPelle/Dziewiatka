@@ -6,23 +6,11 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { zapewnijDna } from "../../src/engine/dna";
 import { zapewnijUmiejetnosci } from "../../src/engine/umiejetnosci";
 import { zapewnijBiografie } from "../../src/engine/generatorKarier/biografia";
-import { zarejestrujFormacjeWlasne } from "../../src/engine/taktyka";
 const s = startKariery(zKodu("20261203:slaskie-b-bytom:4:istniejacy:kariera:0"));
 for (let i = 0; i < 50; i++) dalejDzien(s);
 const N = 200;
-for (const [n, f] of [["dna", () => zapewnijDna(s as any)], ["umiej", () => zapewnijUmiejetnosci(s)], ["bio", () => zapewnijBiografie(s)], ["form", () => zarejestrujFormacjeWlasne(s)]] as const) {
-  f(); const t = performance.now(); for (let i = 0; i < N; i++) f(); console.log(n, ((performance.now() - t) / N).toFixed(3), "ms");
+const nowe = typeof (zapewnijDna as any).length === "number" && (zapewnijDna as any).length >= 2;
+for (const [n, f] of [["stare-styl", () => { zapewnijUmiejetnosci(s); zapewnijDna(s as any); zapewnijBiografie(s); }], ["lista", () => { const o = Object.values(s.zawodnicy); zapewnijUmiejetnosci(s, o as any); (zapewnijDna as any)(s, o); (zapewnijBiografie as any)(s, o); }]] as const) {
+  f(); const t = performance.now(); for (let i = 0; i < N; i++) f(); console.log(n, ((performance.now() - t) / N).toFixed(3), "ms", nowe);
 }
 ustawZiarno(0);
-{
-  const { detale } = require("../../src/engine/umiejetnosci");
-  let bezBio = 0; for (const z of Object.values(s.zawodnicy)) if (!z.bio) bezBio++;
-  console.log("bezBio", bezBio, "zaw", Object.keys(s.zawodnicy).length);
-  let t = performance.now(); for (let i = 0; i < N; i++) for (const z of Object.values(s.zawodnicy)) detale(z); console.log("detale only", ((performance.now() - t) / N).toFixed(3));
-  t = performance.now(); let x = 0; for (let i = 0; i < N; i++) for (const z of Object.values(s.zawodnicy)) if (z.bio) x++; console.log("values loop", ((performance.now() - t) / N).toFixed(3));
-}
-{
-  let t = performance.now(); let x = 0; for (let i = 0; i < N; i++) x += Object.values(s.zawodnicy).length; console.log("values only", ((performance.now() - t) / N).toFixed(3));
-  t = performance.now(); for (let i = 0; i < N; i++) x += Object.keys(s.zawodnicy).length; console.log("keys only", ((performance.now() - t) / N).toFixed(3));
-  t = performance.now(); for (let i = 0; i < N; i++) for (const k in s.zawodnicy) x++; console.log("for in", ((performance.now() - t) / N).toFixed(3));
-}

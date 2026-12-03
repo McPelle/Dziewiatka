@@ -191,9 +191,10 @@ def wiki_dob(t: str) -> str | None:
 
 def wiki_osoba(nazwa: str, rodzaj: str, slowa: list[str]) -> list[dict]:
     """Strony Wikipedii o osobie: tytuł wprost i z dopiskiem. `slowa` — znormalizowane fragmenty, z których co najmniej jeden musi wystąpić."""
-    dopiski = {"pl": ["", " (piłkarz)", " (trener)"] if rodzaj == "trener" else ["", " (sędzia piłkarski)", " (sędzia)"],
-               "en": ["", " (footballer)", " (football manager)"] if rodzaj == "trener" else ["", " (referee)"],
-               "de": ["", " (Fußballspieler)", " (Fußballtrainer)"] if rodzaj == "trener" else ["", " (Schiedsrichter)"]}
+    if rodzaj == "trener":
+        dopiski = {"pl": ["", " (piłkarz)", " (trener)"], "en": ["", " (footballer)", " (football manager)"], "de": ["", " (Fußballspieler)", " (Fußballtrainer)"]}
+    else:  # sędziowie: mniej zapytań (ponad 250 osób) — dopiski tylko na plwiki
+        dopiski = {"pl": ["", " (sędzia piłkarski)"], "en": [""], "de": [""]}
     znak_zaw = {"trener": ["pilk", "football", "fussball"], "sedzia": ["sedzia", "referee", "schiedsrichter"]}[rodzaj]
     wynik = []
     for jez, lista in dopiski.items():

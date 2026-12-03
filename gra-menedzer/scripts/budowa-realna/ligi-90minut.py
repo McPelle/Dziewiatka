@@ -19,6 +19,8 @@ Uruchomienie (z katalogu gra-menedzer):
                                                            # assets/budowa-realna/i-liga.json, ii-liga.json
   python3 scripts/budowa-realna/ligi-90minut.py --odswiez  # ignoruje pamięć podręczną kadr (nowe transfery)
   python3 scripts/budowa-realna/ligi-90minut.py --klub="Odra Opole"   # tylko jeden klub (test)
+  --bez-uzupelnien  bez drugiej rundy (wyszukiwarka 90minut + Wikipedia przez ekstraklasa.py)
+  --bez-wiki        druga runda bez Wikipedii
 Raport pokrycia: scripts/budowa-realna/.cache/raport-ligi.txt (i na stdout).
 """
 import hashlib, json, os, re, sys, time, unicodedata, urllib.request, urllib.error
@@ -50,6 +52,37 @@ ALIASY = {
 }
 
 ODSWIEZ = "--odswiez" in sys.argv
+UZUPELNIJ = "--bez-uzupelnien" not in sys.argv
+BEZ_WIKI = "--bez-wiki" in sys.argv
+_eks = []
+
+
+def ekstraklasa_mod():
+    """Moduł agenta Ekstraklasy (ekstraklasa.py): wyszukiwarka 90minut + Wikipedia — używamy go do uzupełnień."""
+    if not _eks:
+        sys.path.insert(0, KAT)
+        import ekstraklasa  # noqa: E402  (z tego samego katalogu; ma własny cache w scripts/budowa-realna/cache/)
+        _eks.append(ekstraklasa)
+    return _eks[0]
+
+
+def uzupelnij(r, klub, szukaj_90):
+    """Druga runda dla zawodnika bez danych: wyszukiwarka 90minut (gdy nie było go w kadrze sezonu) i Wikipedia pl/en.
+    Zwraca listę kandydatów {zr, w, k, url} — każdy po zgodnej dacie urodzenia i nazwisku (logika z ekstraklasa.py)."""
+    e = ekstraklasa_mod()
+    d = e.data_z(r[3]) if r[3] else None
+    if not d:
+        return []
+    z = {"imie": r[0], "nazwisko": r[1], "data": d, "dataTxt": r[3], "wzrostGra": r[9] or None, "klub": klub,
+         "klucz": f"{r[0]} {r[1]}|{r[3]}", "kand": []}
+    if szukaj_90:
+        e.zrodlo_90minut(z)
+    if not BEZ_WIKI:
+        for jez in ("pl", "en"):
+            if any(c["w"] for c in z["kand"]) and any(c["k"] for c in z["kand"]):
+                break
+            e.zrodlo_wiki(z, jez)
+    return z["kand"]
 TYLKO = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--klub=")), None)
 _ostatni = [0.0]
 
@@ -208,30 +241,41 @@ def main():
             profile = [p for p in (profil(pid) for pid in ids) if p]
             n_w = n_k = 0
             braki = []
+            zrodla = {}
             for r in kadra:
                 imie, nazw, data = r[0], r[1], r[3]
                 pelne = f"{imie} {nazw}".strip()
                 kand = [p for p in profile if p.get("data") == data]
                 kand = [(podobne(pelne, f"{p['imie']} {p['nazwisko']}"), p) for p in kand]
                 kand = [x for x in kand if x[0] >= 0.6]
-                if len(kand) != 1:
-                    braki.append(pelne + (" (niejednoznaczne)" if len(kand) > 1 else ""))
-                    continue
-                p = kand[0][1]
-                if "w" not in p and "k" not in p:
-                    braki.append(pelne + " (90minut bez wzrostu/wagi)")
-                    continue
+                p = kand[0][1] if len(kand) == 1 else {}
                 wpis = {}
                 if "w" in p:
-                    wpis["w"] = p["w"]; wpis["zw"] = p["url"]; n_w += 1
+                    wpis["w"] = p["w"]; wpis["zw"] = p["url"]
                 if "k" in p:
-                    wpis["k"] = p["k"]; wpis["zk"] = p["url"]; n_k += 1
+                    wpis["k"] = p["k"]; wpis["zk"] = p["url"]
+                if UZUPELNIJ and ("w" not in wpis or "k" not in wpis):
+                    # nie było w kadrze sezonu → szukaj w 90minut; był, ale bez danych → tylko Wikipedia
+                    for c in uzupelnij(r, klub, szukaj_90=not p):
+                        if c.get("w") and "w" not in wpis:
+                            wpis["w"] = c["w"]; wpis["zw"] = c["url"]; zrodla[c["zr"]] = zrodla.get(c["zr"], 0) + 1
+                        if c.get("k") and "k" not in wpis:
+                            wpis["k"] = c["k"]; wpis["zk"] = c["url"]
+                n_w += "w" in wpis; n_k += "k" in wpis
+                if not wpis:
+                    braki.append(pelne + (" (niejednoznaczne)" if len(kand) > 1 else " (jest w 90minut, bez wzrostu/wagi)" if p else " (nie znaleziono)"))
+                    continue
+                if "k" not in wpis:
+                    braki.append(pelne + " (tylko wzrost)")
+                if "w" in wpis and "zw" in wpis and "90minut" in wpis["zw"] and p:
+                    zrodla["90minut-kadra"] = zrodla.get("90minut-kadra", 0) + 1
+                p = {"w": wpis["w"]} if "w" in wpis else {}
                 rozn = f" [gra miała {r[9]} cm]" if r[9] and "w" in p and abs(r[9] - p["w"]) >= 3 else ""
                 if rozn:
                     raport.append(f"   różnica wzrostu: {pelne} {data}: 90minut {p['w']} cm{rozn}")
                 wynik[f"{pelne}|{data}"] = wpis
             suma["zaw"] += len(kadra); suma["w"] += n_w; suma["k"] += n_k
-            raport.append(f"{klub} (90minut: {nazwa90}, id {kid}): wzrost {n_w}/{len(kadra)}, waga {n_k}/{len(kadra)}")
+            raport.append(f"{klub} (90minut: {nazwa90}, id {kid}): wzrost {n_w}/{len(kadra)}, waga {n_k}/{len(kadra)}; źródła wzrostu {zrodla}")
             if braki:
                 raport.append("   braki: " + "; ".join(braki))
             print(f"{klub}: wzrost {n_w}/{len(kadra)}, waga {n_k}/{len(kadra)}", flush=True)

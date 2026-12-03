@@ -20,6 +20,7 @@ import { K, KOLOR_POZ, st, web } from "./styl";
 import { M } from "./motyw";
 import { OcenaOVR, PlakietkaPoz, PustyStan } from "./komponenty";
 import { Herb } from "./Herb";
+import { Ikona } from "./Ikona";
 import { dzwiekUI } from "./muzyka";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
@@ -34,7 +35,11 @@ const CENA_OPCJE: [string, string, number | null][] = [
   ["dowolna", "Każda cena", null], ["darmo", "Za darmo", 0], ["100", "do 100 tys.", 100000],
   ["250", "do 250 tys.", 250000], ["500", "do 500 tys.", 500000], ["1000", "do 1 mln", 1000000], ["budzet", "W budżecie", -1],
 ];
-const SORT_OPCJE: [string, string][] = [["ovr", "OVR"], ["pot", "Potencjał"], ["mlodzi", "Najmłodsi"], ["tanio", "Najtańsi"], ["talent", "Talent"]];
+const SORT_OPCJE: [string, string][] = [["ovr", "OVR"], ["pot", "Potencjał"], ["mlodzi", "Najmłodsi"], ["tanio", "Najtańsi"], ["talent", "Talent"], ["wysocy", "Najwyżsi"]];
+/** Filtr wzrostu (skauting): „wieża” do pola karnego albo mały technik na skrzydło. */
+const WZROST_OPCJE: [string, string, [number, number]][] = [
+  ["dowolny", "Każdy wzrost", [0, 999]], ["n175", "≤175 cm", [0, 175]], ["176", "176–184", [176, 184]], ["185", "185+", [185, 999]], ["190", "190+", [190, 999]],
+];
 
 function FChip({ akt, label, onPress }: { akt: boolean; label: string; onPress: () => void }) {
   return (
@@ -50,6 +55,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [kat, setKat] = useState<Pozycja | "wszyscy">("wszyscy");
   const [pozS, setPozS] = useState<PozycjaSzczegolowa | null>(null);
   const [wiekKey, setWiekKey] = useState("dowolny");
+  const [wzrostKey, setWzrostKey] = useState("dowolny");
   const [cenaKey, setCenaKey] = useState("dowolna");
   const [tylkoWygasa, setTylkoWygasa] = useState(false);
   const [sort, setSort] = useState("ovr");
@@ -60,6 +66,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const wyp = zrodlo === "wypozyczenia";
   const sprzedaz = zrodlo === "sprzedaz";
   const [, , wiekZakres] = WIEK_OPCJE.find((o) => o[0] === wiekKey)!;
+  const [, , wzrostZakres] = WZROST_OPCJE.find((o) => o[0] === wzrostKey)!;
   const cenaMax = CENA_OPCJE.find((o) => o[0] === cenaKey)![2];
 
   const cenaZa = (z: Zawodnik): number => {
@@ -78,6 +85,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     if (kat !== "wszyscy" && z.poz !== kat) return false;
     if (pozS && z.pozS !== pozS) return false;
     if (z.wiek < wiekZakres[0] || z.wiek > wiekZakres[1]) return false;
+    if (wzrostKey !== "dowolny" && ((z.wzrost ?? 0) < wzrostZakres[0] || (z.wzrost ?? 0) > wzrostZakres[1])) return false;
     if (!sprzedaz && cenaMax !== null) {
       const c = cenaZa(z);
       if (cenaMax === 0 && c !== 0) return false;
@@ -90,7 +98,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   // Sortowanie.
   const klucz: Record<string, (z: Zawodnik) => number> = {
     ovr: (z) => -z.umiej, pot: (z) => -z.potencjal, mlodzi: (z) => z.wiek,
-    tanio: (z) => cenaZa(z), talent: (z) => -(z.potencjal - z.umiej),
+    tanio: (z) => cenaZa(z), talent: (z) => -(z.potencjal - z.umiej), wysocy: (z) => -(z.wzrost ?? 0),
   };
   const LIMIT_LISTY = 120;
   const znalezionych = lista.length; // przed przycięciem — gracz widzi, że lista jest ucięta
@@ -270,6 +278,11 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {WIEK_OPCJE.map(([id, n]) => <FChip key={id} akt={wiekKey === id} label={n} onPress={() => setWiekKey(id)} />)}
         </View>
 
+        <View style={[st.wiersz, { gap: 6, marginTop: 4, marginBottom: 4 }]}><Ikona nazwa="wzrost" rozmiar={14} kolor={K.szary} /><Text style={[st.maly, { color: K.szary, marginTop: 0, fontWeight: "700" }]}>WZROST</Text></View>
+        <View style={[st.wiersz, { flexWrap: "wrap" }]}>
+          {WZROST_OPCJE.map(([id, n]) => <FChip key={id} akt={wzrostKey === id} label={n} onPress={() => setWzrostKey(id)} />)}
+        </View>
+
         {!sprzedaz && (
           <>
             <Text style={[st.maly, { color: K.szary, marginTop: 4, marginBottom: 4, fontWeight: "700" }]}>CENA</Text>
@@ -336,7 +349,7 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
           <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
             <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
             {parent ? <Herb klub={parent} rozmiar={14} /> : null}
-            <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l. · {parent ? parent.nazwa : "wolny zawodnik"}</Text>
+            <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l.{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? `/${Math.round(z.waga)} kg` : ""} · {parent ? parent.nazwa : "wolny zawodnik"}</Text>
           </View>
           <Text style={[st.maly, { marginTop: 3 }]} numberOfLines={1}>
             <Text style={{ color: cena ? M.akcent : K.zielony, fontWeight: "800" }}>{wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")}</Text> · pensja {zl(z.pensja)}/kol.

@@ -125,10 +125,11 @@ function raportMedyczny(s: StanGry): string[] {
 
 /** Przejdź do następnego dnia. Zwraca true, jeśli tego dnia rozegrano mecz Twojej drużyny (UI pokazuje relację). */
 export function dalejDzien(s: StanGry): boolean {
-  zapewnijUmiejetnosci(s); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
-  zapewnijDna(s as any); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu
+  const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
+  zapewnijUmiejetnosci(s, osoby); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
+  zapewnijDna(s as any, osoby); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
   zapewnijBudowe(s); // nowe osoby — wzrost i waga (engine/budowaGra.ts)
-  zapewnijBiografie(s); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię
+  zapewnijBiografie(s, osoby); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię
   if (s.koniecSezonu || s.zwolniony) return false;
   for (const t of synchronizujUrazy(s)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // urazy liczone w dniach
   zakonczMisjeJesliCzas(s); // raporty skautów po realnej liczbie dni

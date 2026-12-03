@@ -18,6 +18,8 @@ import { Twarz, dnaOsoby } from "./Twarz";
 import { SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { BudowaInfo } from "./BudowaInfo";
+import { budowaPracownika } from "../engine/budowaGra";
 import { potwierdz } from "./okna";
 import { sezonTxt } from "./format";
 
@@ -82,6 +84,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                           <View style={{ flex: 1 }}>
                             <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(czlonek.kraj)?.flaga ?? "🇵🇱"} {czlonek.imie} {czlonek.nazwisko}</Text>
                             <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(czlonek.id ?? czlonek.imie + czlonek.nazwisko, czlonek.wiek, s.sezon)}{czlonek.kraj && czlonek.kraj !== "Polska" ? ` · ${czlonek.kraj} · ${NAZWA_JEZYKA[jezykKraju(czlonek.kraj)]}, polski ${Math.round(czlonek.polski ?? 0)}%${(czlonek.polski ?? 0) < 55 ? " — bez tłumacza pracuje słabiej" : ""}` : ""}</Text>
+                            <BudowaInfo b={budowaPracownika(czlonek)} maly />
                             <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(czlonek.poziom)}</Text> · {zl(czlonek.pensja)}/kol.</Text>
                             {(() => { const ch = charakterOsoby(czlonek); return <Text style={[st.maly, { fontSize: 11, color: "#c9d6e6" }]}>🧠 {ch.temperament} · {ch.styl}{"\n"}➕ {ch.mocna} · ➖ {ch.slaba}</Text>; })()}
                             <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...czlonek, rola: r.rola })}{czlonek.specjalizacja ? ` · specjalizacja: ${czlonek.specjalizacja}` : ""}</Text>
@@ -129,6 +132,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                             <View style={{ flex: 1 }}>
                               <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(kand.kraj)?.flaga ?? "🇵🇱"} {kand.imie} {kand.nazwisko}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(kand.id ?? kand.imie + kand.nazwisko, kand.wiek, s.sezon)}{kand.kraj && kand.kraj !== "Polska" ? ` · ${NAZWA_JEZYKA[jezykKraju(kand.kraj)]}, polski ${Math.round(kand.polski ?? 0)}%` : ""}</Text>
+                              <BudowaInfo b={budowaPracownika(kand)} maly />
                               <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(kand.poziom)}</Text> · {zl(kand.pensja)}/kol. · podpis {zl(kand.pensja * 4)}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...kand, rola: r.rola })}{kand.specjalizacja ? ` · ${kand.specjalizacja}` : ""}</Text>
                             </View>

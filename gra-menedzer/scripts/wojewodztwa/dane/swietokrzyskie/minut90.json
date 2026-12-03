@@ -854,5 +854,440 @@
    "barwy": "niebiesko-czerwone",
    "oswietlenie": "brak"
   }
+ },
+ "5215": {
+  "id": "1961",
+  "nazwa90": "KS Tarłów",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1961&id_sezon=109",
+   "barwy": "pomarańczowo-granatowe",
+   "wymiary": "98 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "10025": {
+  "id": "28625",
+  "nazwa90": "Czarni II Połaniec",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28625&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9640": {
+  "id": "10663",
+  "nazwa90": "Ester Wojciechowice",
+  "grupa90": "Klasa A 2026/2027, grupa: Sandomierz",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10663&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 100,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9639": {
+  "id": "10657",
+  "nazwa90": "Lechia II Strawczyn",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10657&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9281": {
+  "id": "13553",
+  "nazwa90": "Wicher II Miedziana Góra",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13553&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7845": {
+  "id": "22545",
+  "nazwa90": "Wodnik Styków",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22545&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6302": {
+  "id": "18315",
+  "nazwa90": "Top-Spin Promnik",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18315&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6300": {
+  "id": "17296",
+  "nazwa90": "Radiators Stąporków",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17296&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5286": {
+  "id": "1938",
+  "nazwa90": "Samson Samsonów",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1938&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 350,
+   "wymiary": "104 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5278": {
+  "id": "1937",
+  "nazwa90": "Tęcza Gowarczów",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1937&id_sezon=109",
+   "barwy": "niebiesko-czerwono-niebieskie",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "5255": {
+  "id": "12722",
+  "nazwa90": "Orlicz II Suchedniów",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12722&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5250": {
+  "id": "12724",
+  "nazwa90": "ULKS Łączna",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12724&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5226": {
+  "id": "26834",
+  "nazwa90": "Spartakus II Daleszyce",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26834&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "10041": {
+  "id": "28656",
+  "nazwa90": "Neptun II Końskie",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28656&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5272": {
+  "id": "1923",
+  "nazwa90": "Politechnika Świętokrzyska Kielce",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce I",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1923&id_sezon=109",
+   "barwy": "biało-zielone",
+   "wymiary": "110 x 85 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9735": {
+  "id": "28234",
+  "nazwa90": "AKS 1947 II Busko Zdrój",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28234&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6911": {
+  "id": "20007",
+  "nazwa90": "GKS Imielno",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20007&id_sezon=109",
+   "rok": 2016,
+   "zalozenie": "25 lutego 2016",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 96,
+   "oswietlenie": "brak"
+  }
+ },
+ "6301": {
+  "id": "10655",
+  "nazwa90": "Wierna II Małogoszcz",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10655&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1400,
+   "wymiary": "106 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6295": {
+  "id": "18294",
+  "nazwa90": "LZS Czarnocin (k. Kazimierzy Wielkiej)",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18294&id_sezon=109",
+   "barwy": "zielono-żółto-czerwone",
+   "wymiary": "98 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6251": {
+  "id": "8651",
+  "nazwa90": "Strzelec Chroberz",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8651&id_sezon=109",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "98 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5279": {
+  "id": "1849",
+  "nazwa90": "Zieleń Żelisławice",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1849&id_sezon=109",
+   "rok": 1950,
+   "zalozenie": "21 kwietnia 1950",
+   "barwy": "zielono-białe",
+   "wymiary": "110 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5245": {
+  "id": "1927",
+  "nazwa90": "Start Słupia Jędrzejowska",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1927&id_sezon=109",
+   "barwy": "czerwono-zielono-czarne",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "5236": {
+  "id": "1928",
+  "nazwa90": "Dąb Nagłowice",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1928&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7150": {
+  "id": "20101",
+  "nazwa90": "Vitalpol Solec Zdrój",
+  "grupa90": "Klasa B 2026/2027, grupa: Kielce II",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20101&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9618": {
+  "id": "27803",
+  "nazwa90": "Klimontowianka II Klimontów",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27803&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9284": {
+  "id": "26836",
+  "nazwa90": "Dolomit Bogoria",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26836&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9283": {
+  "id": "26837",
+  "nazwa90": "Sparta Koniemłoty",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26837&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8801": {
+  "id": "10100",
+  "nazwa90": "Polesie Wiązownica",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10100&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6660": {
+  "id": "1957",
+  "nazwa90": "GKS Iwaniska",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1957&id_sezon=109",
+   "barwy": "czerwono-biało-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6305": {
+  "id": "896",
+  "nazwa90": "Cukrownik Włostów",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=896&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 600,
+   "oswietlenie": "brak"
+  }
+ },
+ "5261": {
+  "id": "1920",
+  "nazwa90": "GKS Świniary",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1920&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 500,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5257": {
+  "id": "1954",
+  "nazwa90": "Koprzywianka Koprzywnica",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1954&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "5233": {
+  "id": "14372",
+  "nazwa90": "GTS Raków",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14372&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "5222": {
+  "id": "1220",
+  "nazwa90": "Marol Jacentów",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1220&id_sezon=109",
+   "rok": 1993,
+   "zalozenie": "12 września 1993",
+   "barwy": "biało-zielone",
+   "pojemnosc": 500,
+   "wymiary": "110 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5214": {
+  "id": "15979",
+  "nazwa90": "GKS Obrazów",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15979&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "5210": {
+  "id": "195",
+  "nazwa90": "ŁKS Łagów",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=195&id_sezon=109",
+   "barwy": "niebiesko-czerwono-żółte",
+   "pojemnosc": 300,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "10045": {
+  "id": "28660",
+  "nazwa90": "KSZO 1929 III Ostrowiec Świętokrzyski",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28660&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5267": {
+  "id": "1947",
+  "nazwa90": "GKS Łoniów",
+  "grupa90": "Klasa B 2026/2027, grupa: Sandomierz",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1947&id_sezon=109",
+   "barwy": "biało-czarne",
+   "pojemnosc": 200,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
  }
 }

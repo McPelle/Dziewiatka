@@ -1,0 +1,81 @@
+// Budowa 3D — podgląd sylwetek obok siebie (bundlowany esbuildem przez scripts/budowa3d/szereg.mjs).
+// Ten sam kod co gra: stworzPostac → stworzModel → sylwetka3d (wzrost w cm, szerokość z wagi/BMI i somatotypu).
+import * as THREE from "three";
+import { ladujModele } from "../../../src/ui/three/pilkarzModel";
+import { stworzPostac, animuj, type Postac } from "../../../src/ui/three/zawodnik3d";
+import { budowaOsoby, opisBudowy, type RolaBudowy } from "../../../src/engine/budowa";
+import { dnaOsoby, type RolaOsoby } from "../../../src/engine/dna";
+import type { Sylwetka } from "../../../src/ui/three/sylwetka3d";
+
+type Os = { opis: string; rola: RolaOsoby; rb: RolaBudowy; wzrost?: number; waga?: number; cywil?: boolean; kol: string; poziom?: number; skocz?: number };
+const OSOBY: Os[] = [
+  { opis: "160/80", rola: "zawodnik", rb: "zawodnik", wzrost: 160, waga: 80, kol: "#c8102e", poziom: 8 },
+  { opis: "165/58", rola: "zawodnik", rb: "zawodnik", wzrost: 165, waga: 58, kol: "#c8102e" },
+  { opis: "180/75", rola: "zawodnik", rb: "zawodnik", wzrost: 180, waga: 75, kol: "#c8102e" },
+  { opis: "193/72", rola: "zawodnik", rb: "zawodnik", wzrost: 193, waga: 72, kol: "#c8102e" },
+  { opis: "195/95", rola: "zawodnik", rb: "zawodnik", wzrost: 195, waga: 95, kol: "#c8102e" },
+  { opis: "BR 198", rola: "bramkarz", rb: "bramkarz", wzrost: 198, kol: "#1fa34a" },
+  { opis: "sędzia", rola: "sedzia", rb: "sedzia", kol: "#f2c230" },
+  { opis: "kibic", rola: "kibic", rb: "kibic", wzrost: 176, waga: 104, cywil: true, kol: "#3d5a8a" },
+  { opis: "ochrona", rola: "steward", rb: "porzadkowy", cywil: true, kol: "#ff8a00" },
+];
+
+export async function start() {
+  const par = new URLSearchParams(location.search);
+  const widok = par.get("widok") ?? "przod"; // przod | bok | bieg | glowka
+  await ladujModele();
+  await new Promise((r) => setTimeout(r, 300));
+  const W = 1600, H = 900;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  document.body.style.cssText = "margin:0;background:#0b1220;font:13px system-ui;color:#dfe8f2";
+  document.body.appendChild(renderer.domElement);
+  const scena = new THREE.Scene(); scena.background = new THREE.Color(0x9fb3c8);
+  scena.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+  const sl = new THREE.DirectionalLight(0xffffff, 1.6); sl.position.set(3, 6, 8); scena.add(sl);
+  // podłoga i miara (co 10 cm, grubsze 160/180/200)
+  const pod = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), new THREE.MeshLambertMaterial({ color: 0x4f7a3e })); pod.rotation.x = -Math.PI / 2; scena.add(pod);
+  const odst = widok === "bok" ? 0.6 : 0.66, x0 = -((OSOBY.length - 1) * odst) / 2;
+  for (let cm = 150; cm <= 210; cm += 10) {
+    const gr = cm % 20 === 0 ? 0.008 : 0.003;
+    const l = new THREE.Mesh(new THREE.BoxGeometry(OSOBY.length * odst + 0.6, gr, 0.002), new THREE.MeshBasicMaterial({ color: cm === 180 ? 0xffffff : 0x223344 }));
+    l.position.set(0, cm / 100, -0.6); scena.add(l);
+  }
+  const postacie: Postac[] = [];
+  const etykiety: string[] = [];
+  OSOBY.forEach((o, i) => {
+    const id = `budowa3d-${i}`, dna = dnaOsoby(o.rola, id);
+    const budowa = budowaOsoby({ wzrost: o.wzrost, waga: o.waga, dna, id }, o.rb, { poziom: o.poziom, pozycja: o.rola === "bramkarz" ? "BR" : undefined });
+    const p = stworzPostac({ budowa, dna, rola: o.rola, osoba: id, koszulka: o.kol, dodatek: "#ffffff", spodenki: o.cywil ? "#1d2536" : "#111111", getry: o.kol, nr: o.cywil ? 0 : 7 + i, seed: i * 31 + 5, model: true, cywil: o.cywil, napis: o.rb === "porzadkowy" ? "OCHRONA" : undefined, naszywka: o.rola === "sedzia", skocz: o.skocz });
+    p.g.position.set(x0 + i * odst, 0, 0);
+    if (widok === "bok") p.g.rotation.y = Math.PI / 2;
+    if (widok === "tyl") p.g.rotation.y = Math.PI;
+    scena.add(p.g); postacie.push(p);
+    const s = p.g.userData.sylwetka as Sylwetka | undefined;
+    etykiety.push(`${o.opis}<br>${opisBudowy(budowa, o.rb === "zawodnik" || o.rb === "bramkarz")}<br>k=${s?.k.toFixed(3)} szer=${s?.szer.toFixed(2)} bezwł=${s?.bezwl.toFixed(2)}`);
+  });
+  // kamera z daleka (teleobiektyw) — proporcje bez zniekształceń perspektywy
+  const cam = new THREE.PerspectiveCamera(2.35, W / H, 1, 200);
+  cam.position.set(0, 1.02, 58); cam.lookAt(0, 1.02, 0);
+  // animacja: stanie (pozy) albo bieg / główka
+  const t0 = performance.now();
+  for (let k = 0; k < 40; k++) {
+    for (const p of postacie) {
+      if (widok === "bieg") { p.g.position.z += 0.05; p.g.rotation.y = Math.PI / 2; }
+      animuj(p, widok === "bieg" ? 3.2 : 0, 1 / 30);
+      if (widok === "glowka" && k === 2) { p.poza = "glowka"; p.pozaT = 1; }
+    }
+    renderer.render(scena, cam);
+    await new Promise((r) => setTimeout(r, widok === "glowka" ? 11 : 30));
+  }
+  const ms = performance.now() - t0;
+  // pomiar wysokości czubka głowy w świecie (kości) — kontrola „wzrost = cm”
+  const v = new THREE.Vector3(), sv = new THREE.Vector3();
+  const pomiary = postacie.map((p) => { const h = p.rig?.korzen.getObjectByName("head"); if (!h) return 0; h.getWorldPosition(v); h.getWorldScale(sv); return Math.round((v.y + 0.115 * sv.y - 0.012) * 1000) / 10; });
+  const div = document.createElement("div"); div.style.cssText = `display:grid;grid-template-columns:repeat(${OSOBY.length},1fr);width:${W}px;text-align:center;font-size:11px`;
+  div.innerHTML = etykiety.map((e, i) => `<div>${e}<br>czubek głowy ${pomiary[i]} cm</div>`).join("");
+  document.body.appendChild(div);
+  (window as unknown as { wynik: unknown }).wynik = { ms, pomiary };
+  (window as unknown as { gotowe: boolean }).gotowe = true;
+}
+start();

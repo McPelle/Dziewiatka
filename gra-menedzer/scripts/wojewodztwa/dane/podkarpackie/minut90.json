@@ -1,0 +1,99 @@
+{
+ "994": {
+  "id": "984",
+  "nazwa90": "Górnik Strachocina",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=984&id_sezon=109",
+   "barwy": "czerwono-czarno-zielone",
+   "pojemnosc": 300,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "972": {
+  "id": "15043",
+  "nazwa90": "KS Wiązownica",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15043&id_sezon=109",
+   "rok": 1979,
+   "zalozenie": "28 lipca 1979",
+   "barwy": "czerwono-białe",
+   "pojemnosc": 1050,
+   "wymiary": "105 x 69 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "956": {
+  "id": "4377",
+  "nazwa90": "Wisłok Wiśniowa",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4377&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 220,
+   "wymiary": "102 x 57 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "954": {
+  "id": "843",
+  "nazwa90": "Błękitni Ropczyce",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=843&id_sezon=109",
+   "rok": 1963,
+   "zalozenie": "22 czerwca 1963",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1984,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "953": {
+  "id": "125",
+  "nazwa90": "Igloopol Dębica",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=125&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 12000,
+   "wymiary": "110 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "948": {
+  "id": "287",
+  "nazwa90": "Pogoń Leżajsk",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=287&id_sezon=109",
+   "barwy": "niebiesko-zółto-czerwone",
+   "pojemnosc": 860,
+   "wymiary": "112 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "940": {
+  "id": "23157",
+  "nazwa90": "Legion Pilzno",
+  "grupa90": "IV liga 2026/2027, grupa: podkarpacka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23157&id_sezon=109",
+   "rok": 1995,
+   "zalozenie": "3 listopada 1995",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 700,
+   "wymiary": "98 x 58 m",
+   "oswietlenie": "zainstalowane"
+  }
+ }
+}

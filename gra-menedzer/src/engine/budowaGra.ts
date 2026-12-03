@@ -54,6 +54,16 @@ export function budowaSedziego(o: { imie: string; nazwisko: string; dna?: number
     { wiek, plec: (o.plec ?? plecZImienia(o.imie)) === "K" ? "k" : "m" });
 }
 
+/** Sędzia po imieniu i nazwisku (pula świata → kolegium ZPN → prawdziwe dane/DNA z nazwy) — karty ocen, obsada. */
+export function budowaSedziegoPoNazwie(s: StanGry, nazwa: string): BudowaCiala {
+  const [imie, ...r] = nazwa.trim().split(/\s+/); const nazwisko = r.join(" ");
+  for (const grupa of Object.values((s.sedziowie ?? {}) as Record<string, SedziaOsoba[]>))
+    for (const o of Array.isArray(grupa) ? grupa : []) if (o && o.imie === imie && o.nazwisko === nazwisko) return budowaSedziego(o, s.sezon);
+  const kad = (s as { kadraSedziow?: { osoby?: Record<string, { imie: string; nazwisko: string; dna: number; plec: "M" | "K"; rokUr: number; wzrost?: number; waga?: number }> } }).kadraSedziow;
+  for (const o of Object.values(kad?.osoby ?? {})) if (o && o.imie === imie && o.nazwisko === nazwisko) return budowaSedziego(o, s.sezon);
+  return budowaSedziego({ imie: imie ?? "", nazwisko }, s.sezon);
+}
+
 /** Osoba tła (kibic, steward/ochrona, policjant) bez trwałego id — płeć, wiek i budowa z DNA sceny. */
 export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: string, nr: number): { dna: number; plec: "m" | "k"; wiek: number; budowa: BudowaCiala } {
   const rolaDna: RolaOsoby = rola === "kibic" ? "kibic" : rola === "porzadkowy" ? "steward" : "policjant";

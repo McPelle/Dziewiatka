@@ -702,5 +702,45 @@
   "wymiary": "? x ?",
   "oswietlenie": "",
   "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4123/informacje/Boisko_GKS_Obrazow/"
+ },
+ "653": {
+  "miejscowosc": "Staszów",
+  "ulica": "Koszarowa 7",
+  "pojemnosc": 2000,
+  "wymiary": "105 x 68",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/653/informacje/Stadion_Miejski/"
+ },
+ "5360": {
+  "miejscowosc": "Oleszno",
+  "ulica": "Słoneczna 34",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/5360/informacje/Sloneczna_Arena/"
+ },
+ "1143": {
+  "miejscowosc": "Połaniec",
+  "ulica": "Sportowa 1",
+  "pojemnosc": 900,
+  "wymiary": "100 x 7",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1143/informacje/Stadion_Miejski/"
+ },
+ "4130": {
+  "miejscowosc": "Starachowice",
+  "ulica": "Ostrowiecka 102a",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/4130/informacje/Stadion_OKS_Instal_Michalow/"
+ },
+ "1513": {
+  "miejscowosc": "Ostrowiec Świętokrzyski",
+  "ulica": "Kolejowa 20c",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Swietokrzyskie/1513/informacje/Pilkarski_Osrodek_Treningowy/"
  }
 }

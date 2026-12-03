@@ -25,7 +25,7 @@ export const SPRAWDZONE: Record<string, Record<string, Sprawdzone>> = {
     "małopolskie": { status: "nie-znaleziono", powod: "brak w danych i w wyszukiwarce malopolskizpn.pl (strona zwraca stronę zastępczą)" },
     pomorskie: { status: "nie-znaleziono", powod: "pomorskifutbol.pl bez wyszukiwarki; brak relacji w wynikach wyszukiwania" },
     opolskie: { status: "nie-znaleziono", powod: "pilkaopolska.pl niedostępna (HTTP 503)" },
-    "świętokrzyskie": { status: "nie-znaleziono", powod: "strona ŚZPN za wyzwaniem anty-botowym; brak w wynikach wyszukiwania" },
+    "świętokrzyskie": { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono (wyszukiwarka szpnkielce.pl, 03.12.2026: „superpuchar” — 0 wyników; „puchar” — tylko Puchar Polski ŚZPN i futsal)", zrodlo: "https://szpnkielce.pl/?s=superpuchar" },
   },
   plebiscyty: {
     "dolnośląskie": PL("dzpn.pl: „plebiscyt”, „gala” — tylko gala 80-lecia DZPN"), "kujawsko-pomorskie": PL("kpzpn.pl"), podlaskie: PL("podlaskizpn.org"),

@@ -126,6 +126,14 @@ function RadarProfilu({ s, z }: { s: StanGry; z: Zawodnik }) {
       prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }}><Text style={{ color: porown ? M.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
       <RadarUmiejetnosci osie={osie.map((o) => o.etykieta)} wartosci={v} porownanie={sr} klucz={`${z.id}${drugi ?? ""}`} rozmiar={250}
         podpisPorownania={kolega ? `${kolega.imie} ${kolega.nazwisko} (OVR ${Math.floor(kolega.umiej)})` : sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
+      {(() => { // porównanie budowy ciała: z kolegą albo ze średnią pozycji w lidze (wzrost, waga)
+        const ref = kolega ? [kolega] : pula.filter((x) => x.wzrost);
+        if (!z.wzrost || !ref.length) return null;
+        const sw = ref.reduce((a, x) => a + (x.wzrost ?? 0), 0) / ref.length, sk = ref.reduce((a, x) => a + (x.waga ?? 0), 0) / ref.length;
+        const dw = z.wzrost - sw, dk = (z.waga ?? sk) - sk;
+        const zn = (d: number) => `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1).replace(".", ",")}`;
+        return <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>📏 {z.wzrost} cm ({zn(dw)} cm) · ⚖ {Math.round(z.waga ?? 0)} kg ({zn(dk)} kg) względem {kolega ? kolega.nazwisko : "średniej pozycji w lidze"}</Text>;
+      })()}
       {koledzy.length > 0 && (
         <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
           <Text style={[st.maly, { fontSize: 11 }]}>Porównaj z:</Text>

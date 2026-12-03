@@ -116,3 +116,20 @@ export function powolaniaAI(s: StanGry, klubId: string, xiWyzszych: Set<string>)
   }
   return out;
 }
+
+/** Bramkarz z innego zespołu klubu (I/II/III), gdy w zespole `klubId` nie ma żadnego dostępnego bramkarza na najbliższy mecz.
+ *  Zgodnie z IX/140 §4: w górę bez ograniczeń, w dół wg limitów (`blokadaPowolania`). Nie bierze bramkarza, który gra
+ *  w swoim zespole w tej kolejce (`zajeci`), ani niedostępnego — preferuje rezerwowego (nie pierwszego) bramkarza zespołu. */
+export function bramkarzZInnegoZespolu(s: StanGry, klubId: string, zajeci: Set<string> = new Set()): string | null {
+  const kand: Zawodnik[] = [];
+  for (const k of zespolyKlubu(s, klubId)) {
+    if (k.id === klubId) continue;
+    const brK = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "BR" && z.wiek >= 16 && z.kontuzja === 0 && z.zawieszenie === 0 && !s.niedostepni[z.id] && !zajeci.has(z.id));
+    // pierwszy bramkarz zespołu (najlepszy) zostaje w swojej drużynie — oddajemy tylko zmiennika
+    brK.sort((a, b) => b.umiej - a.umiej);
+    const doWziecia = brK.slice(1);
+    for (const z of doWziecia) if (!blokadaPowolania(s, z, klubId)) kand.push(z);
+  }
+  kand.sort((a, b) => b.umiej - a.umiej);
+  return kand[0]?.id ?? null;
+}

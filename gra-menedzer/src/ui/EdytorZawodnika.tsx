@@ -15,6 +15,8 @@ import { NARODOWOSCI } from "../data/narodowosci";
 import { wybierzZdjecie } from "./zdjecie";
 import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
+import { SuwakBudowy, opisSylwetkiDlugi } from "./BudowaInfo";
+import { budowaZawodnika } from "../engine/budowaGra";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
@@ -80,6 +82,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const [noga, setNoga] = useState<Noga>("prawa");
   const [wiek, setWiek] = useState("");
   const [wzrost, setWzrost] = useState("");
+  const [waga, setWaga] = useState(0); // kg (0 = jeszcze nie ustawiona — z DNA)
   const [numer, setNumer] = useState("");
   const [atr, setAtr] = useState<Atrybuty>({ br: 30, obr: 40, czy: 40, pod: 40, dry: 40, str: 40, szy: 40, fiz: 40, prz: 40 });
   const [potencjal, setPotencjal] = useState("");
@@ -95,7 +98,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   useEffect(() => {
     if (!z) return;
     setImie(nowy ? "" : z.imie); setNazwisko(nowy ? "" : z.nazwisko); setPozS(z.pozS ?? (z.poz === "BR" ? "BR" : z.poz === "OBR" ? "SO" : z.poz === "NAP" ? "NAP" : "SP"));
-    setDodatkowe(z.pozycjeDodatkowe ?? []); setNoga(z.noga); setWiek(String(z.wiek)); setWzrost(z.wzrost ? String(z.wzrost) : "");
+    setDodatkowe(z.pozycjeDodatkowe ?? []); setNoga(z.noga); setWiek(String(z.wiek)); { const b = budowaZawodnika(z); setWzrost(String(z.wzrost ?? b.wzrost)); setWaga(Math.round(z.wagaMeczowa ?? z.waga ?? b.waga)); }
     setNumer(String(z.numer || "")); setAtr(z.atrybuty ?? generujAtrybuty(z.poz, z.umiej, z.wiek)); setPotencjal(String(Math.round(z.potencjal)));
     setCechyZ(z.cechy ?? []); setKontraktDo(String(z.kontraktDo)); setKontraktTyp(z.kontraktTyp); setPensja(String(z.pensja ?? 0));
     setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie); setTwarz(wKreatorze(z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj)));
@@ -137,6 +140,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     z.pozS = pozS; z.poz = poz; z.pozycjeDodatkowe = dodatkowe.filter((p) => p !== pozS);
     z.noga = noga; z.wiek = liczba(wiek, 15, 45, z.wiek);
     const wz = liczba(wzrost, 150, 210, 0); if (wz) z.wzrost = wz;
+    if (waga >= 45 && waga <= 140) { const d = (z.waga ?? waga) - (z.wagaMeczowa ?? waga); z.wagaMeczowa = waga; z.waga = Math.round((waga + Math.max(0, d)) * 10) / 10; } // kreator: waga meczowa (nadwaga z urlopu zostaje)
     { const nr = liczba(numer, 1, 99, z.numer || 0); if (!nowy && z.klubId && nr !== z.numer) { const e = zmienNumer(s, z.id, nr, true); if (e) komunikat(e); } else z.numer = nr; } // zajęty → zamiana z kolegą
     z.atrybuty = { ...atr }; z.umiej = overall(poz, atr);
     z.potencjal = Math.max(z.umiej, liczba(potencjal, 1, 99, Math.round(z.potencjal)));
@@ -192,9 +196,13 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                 </View>
                 <View style={[st.wiersz, { gap: 10 }]}>
                   <View style={{ flex: 1 }}><Pole etyk="Wiek" wartosc={wiek} onZmien={setWiek} numer ph="15–45" /></View>
-                  <View style={{ flex: 1 }}><Pole etyk="Wzrost (cm)" wartosc={wzrost} onZmien={setWzrost} numer ph="np. 182" /></View>
                   <View style={{ flex: 1 }}><Pole etyk="Numer" wartosc={numer} onZmien={setNumer} numer ph="1–99" /></View>
                 </View>
+                {/* budowa ciała (engine/budowa.ts): suwaki wzrostu i wagi + podgląd BMI i typu sylwetki */}
+                <SuwakBudowy et="Wzrost" ikona="wzrost" v={Number(wzrost) || 180} min={155} max={205} jedn="cm" ustaw={(x) => setWzrost(String(x))} />
+                <SuwakBudowy et="Waga meczowa" ikona="waga" v={waga || 75} min={50} max={115} jedn="kg" ustaw={setWaga} />
+                {(() => { const h = (Number(wzrost) || 180) / 100, kg = waga || 75; const b = { wzrost: Number(wzrost) || 180, waga: kg, bmi: Math.round((kg / (h * h)) * 10) / 10, somatotyp: "mezomorfik" as const, szerokosc: 0.5 };
+                  return <Text style={[st.maly, { marginTop: 6 }]}>BMI {String(b.bmi).replace(".", ",")} · {opisSylwetkiDlugi(b, true, { wiek: Number(wiek) || 25 })}</Text>; })()}
                 <Text style={[st.naglowek, { marginTop: 12 }]}>Narodowość</Text>
                 <View style={[st.wiersz, { flexWrap: "wrap" }]}>
                   {(pokazKraje ? KRAJE : KRAJE.slice(0, 12)).map((k) => <Chip key={k} akt={kraj === k} t={k} onP={() => setKraj(k)} />)}

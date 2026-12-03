@@ -1,1 +1,664 @@
-{}
+{
+ "Ajdin Hasic|07.10.2001": {
+  "w": 177,
+  "zw": "https://cracovia.pl/players/ajdin-hasic/18",
+  "k": 70,
+  "zk": "https://cracovia.pl/players/ajdin-hasic/18"
+ },
+ "Aleks Lawniczak|05.05.1999": {
+  "w": 190,
+  "zw": "https://www.zaglebie.com/Druzyna/aleks-lawniczak_t12494",
+  "k": 88,
+  "zk": "https://www.zaglebie.com/Druzyna/aleks-lawniczak_t12494"
+ },
+ "Aleksander Bobek|07.04.2004": {
+  "w": 196,
+  "zw": "https://cracovia.pl/players/aleksander-bobek/331"
+ },
+ "Amir Al-Ammari|27.07.1997": {
+  "w": 184,
+  "zw": "https://cracovia.pl/players/amir-al-ammari/13",
+  "k": 71,
+  "zk": "https://cracovia.pl/players/amir-al-ammari/13"
+ },
+ "Antoni Mikułko|11.02.2005": {
+  "w": 189,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 79,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Antonio Milic|10.03.1994": {
+  "w": 190,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 81,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Arkadiusz Woźniak|01.06.1990": {
+  "w": 184,
+  "zw": "https://www.zaglebie.com/Druzyna/arkadiusz-wozniak_t13271",
+  "k": 86,
+  "zk": "https://www.zaglebie.com/Druzyna/arkadiusz-wozniak_t13271"
+ },
+ "Bartosz Bialek|11.11.2001": {
+  "w": 191,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 84,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Bartosz Kapustka|23.12.1996": {
+  "w": 180,
+  "zw": "https://legia.com/players/bartosz-kapustka-4",
+  "k": 72,
+  "zk": "https://legia.com/players/bartosz-kapustka-4"
+ },
+ "Ben Lederman|08.05.2000": {
+  "w": 182,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 75,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Beno Selan|02.01.2005": {
+  "w": 186,
+  "zw": "https://cracovia.pl/players/beno-selan/240",
+  "k": 74,
+  "zk": "https://cracovia.pl/players/beno-selan/240"
+ },
+ "Brahim Traoré|04.02.2004": {
+  "w": 191,
+  "zw": "https://cracovia.pl/players/brahim-traore/32",
+  "k": 90,
+  "zk": "https://cracovia.pl/players/brahim-traore/32"
+ },
+ "Bruno Durdov|11.12.2007": {
+  "w": 175,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/bruno-durdov",
+  "k": 65,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/bruno-durdov"
+ },
+ "Christopher Lungoyi|04.07.2000": {
+  "w": 182,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 74,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Cyprian Popielec|07.03.2007": {
+  "w": 178,
+  "zw": "https://www.zaglebie.com/Druzyna/cyprian-popielec_t15475",
+  "k": 65,
+  "zk": "https://www.zaglebie.com/Druzyna/cyprian-popielec_t15475"
+ },
+ "Damian Dabrowski|27.08.1992": {
+  "w": 182,
+  "zw": "https://www.zaglebie.com/Druzyna/damian-dabrowski_t15126",
+  "k": 84,
+  "zk": "https://www.zaglebie.com/Druzyna/damian-dabrowski_t15126"
+ },
+ "Damian Michalski|17.05.1998": {
+  "w": 190,
+  "zw": "https://www.zaglebie.com/Druzyna/damian-michalski_t18028",
+  "k": 90,
+  "zk": "https://www.zaglebie.com/Druzyna/damian-michalski_t18028"
+ },
+ "David Colina|19.07.2000": {
+  "w": 174,
+  "zw": "https://www.zaglebie.com/Druzyna/david-colina_t19990",
+  "k": 68,
+  "zk": "https://www.zaglebie.com/Druzyna/david-colina_t19990"
+ },
+ "Dijon Kameri|20.04.2004": {
+  "w": 181,
+  "zw": "https://cracovia.pl/players/dijon-kameri/21",
+  "k": 76,
+  "zk": "https://cracovia.pl/players/dijon-kameri/21"
+ },
+ "Dominik Baumgartner|20.07.1996": {
+  "w": 188,
+  "zw": "https://cracovia.pl/players/dominik-baumgartner/256",
+  "k": 72,
+  "zk": "https://cracovia.pl/players/dominik-baumgartner/256"
+ },
+ "Dominik Hladun|17.09.1995": {
+  "w": 190,
+  "zw": "https://www.zaglebie.com/Druzyna/dominik-hladun_t17137",
+  "k": 77,
+  "zk": "https://www.zaglebie.com/Druzyna/dominik-hladun_t17137"
+ },
+ "Dominik Piła|06.05.2001": {
+  "w": 187,
+  "zw": "https://cracovia.pl/players/dominik-pila/34",
+  "k": 78,
+  "zk": "https://cracovia.pl/players/dominik-pila/34"
+ },
+ "Duje Dujmovic|15.12.2003": {
+  "w": 188,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 84,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Efthymios Koulouris|06.03.1996": {
+  "w": 184,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 81,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Erik Janza|21.06.1993": {
+  "w": 175,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/erik-janza",
+  "k": 72,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/erik-janza"
+ },
+ "Erik Prekop|08.10.1997": {
+  "w": 185,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/erik-prekop",
+  "k": 70,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/erik-prekop"
+ },
+ "Filip Kocaba|13.11.2004": {
+  "w": 184,
+  "zw": "https://www.zaglebie.com/Druzyna/filip-kocaba_t12615",
+  "k": 78,
+  "zk": "https://www.zaglebie.com/Druzyna/filip-kocaba_t12615"
+ },
+ "Filip Marchwiński|10.01.2002": {
+  "w": 185,
+  "zw": "https://cracovia.pl/players/filip-marchwinski/254",
+  "k": 72,
+  "zk": "https://cracovia.pl/players/filip-marchwinski/254"
+ },
+ "Filip Szymczak|06.05.2002": {
+  "w": 184,
+  "zw": "https://www.zaglebie.com/Druzyna/filip-szymczak_t19991",
+  "k": 76,
+  "zk": "https://www.zaglebie.com/Druzyna/filip-szymczak_t19991"
+ },
+ "Franciszek Stępniewski|05.01.2010": {
+  "w": 180,
+  "zw": "https://legia.com/players/franciszek-stepniewski",
+  "k": 77,
+  "zk": "https://legia.com/players/franciszek-stepniewski"
+ },
+ "Gustav Henriksson|03.02.1998": {
+  "w": 190,
+  "zw": "https://cracovia.pl/players/gustav-henriksson/24",
+  "k": 77,
+  "zk": "https://cracovia.pl/players/gustav-henriksson/24"
+ },
+ "Igor Orlikowski|09.02.2006": {
+  "w": 180,
+  "zw": "https://www.zaglebie.com/Druzyna/igor-orlikowski_t15275",
+  "k": 80,
+  "zk": "https://www.zaglebie.com/Druzyna/igor-orlikowski_t15275"
+ },
+ "Jakub Chrapusta|16.04.2009": {
+  "w": 187,
+  "zw": "https://cracovia.pl/players/jakub-chrapusta/159"
+ },
+ "Jakub Kolan|03.08.2004": {
+  "w": 177,
+  "zw": "https://www.zaglebie.com/Druzyna/jakub-kolan_t13934",
+  "k": 73,
+  "zk": "https://www.zaglebie.com/Druzyna/jakub-kolan_t13934"
+ },
+ "Jakub Sypek|07.04.2001": {
+  "w": 180,
+  "zw": "https://www.zaglebie.com/Druzyna/jakub-sypek_t18710",
+  "k": 72,
+  "zk": "https://www.zaglebie.com/Druzyna/jakub-sypek_t18710"
+ },
+ "Jakub Wilczek|26.12.2006": {
+  "w": 185,
+  "zw": "https://cracovia.pl/players/jakub-wilczek/62"
+ },
+ "Jan Kuchta|08.01.1997": {
+  "w": 184,
+  "zw": "https://legia.com/players/jan-kuchta-2",
+  "k": 80,
+  "zk": "https://legia.com/players/jan-kuchta-2"
+ },
+ "Janis Antiste|18.08.2002": {
+  "w": 183,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/janis-antiste",
+  "k": 75,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/janis-antiste"
+ },
+ "Jarosław Kubicki|07.08.1995": {
+  "w": 180,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/jaroslaw-kubicki",
+  "k": 69,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/jaroslaw-kubicki"
+ },
+ "Jasmin Buric|18.02.1987": {
+  "w": 195,
+  "zw": "https://www.zaglebie.com/Druzyna/jasmin-buric_t12484",
+  "k": 88,
+  "zk": "https://www.zaglebie.com/Druzyna/jasmin-buric_t12484"
+ },
+ "Josip Corluka|03.03.1995": {
+  "w": 184,
+  "zw": "https://www.zaglebie.com/Druzyna/josip-corluka_t18060",
+  "k": 80,
+  "zk": "https://www.zaglebie.com/Druzyna/josip-corluka_t18060"
+ },
+ "José Antonio de la Rosa|28.07.2004": {
+  "w": 175,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 68,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Kacper Urbański|07.09.2004": {
+  "w": 183,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/kacper-urbanski",
+  "k": 72,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/kacper-urbanski"
+ },
+ "Kacper Zagrodzki|31.07.2005": {
+  "w": 182,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 76,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Kacper Śmiglewski|07.01.2005": {
+  "w": 190,
+  "zw": "https://cracovia.pl/players/kacper-smiglewski/255"
+ },
+ "Kahveh Zahiroleslam|13.06.2002": {
+  "w": 193,
+  "zw": "https://cracovia.pl/players/kahveh-zahiroleslam/11",
+  "k": 77,
+  "zk": "https://cracovia.pl/players/kahveh-zahiroleslam/11"
+ },
+ "Kamil Dankowski|22.07.1996": {
+  "w": 177,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 78,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Kamil Glik|03.02.1988": {
+  "w": 190,
+  "zw": "https://cracovia.pl/players/kamil-glik/25",
+  "k": 80,
+  "zk": "https://cracovia.pl/players/kamil-glik/25"
+ },
+ "Kamil Pestka|22.08.1998": {
+  "w": 189,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 83,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Karol Fila|13.06.1998": {
+  "w": 182,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 79,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Karol Knap|12.09.2001": {
+  "w": 180,
+  "zw": "https://cracovia.pl/players/karol-knap/19",
+  "k": 71,
+  "zk": "https://cracovia.pl/players/karol-knap/19"
+ },
+ "Konrad Cymerys|22.09.2008": {
+  "w": 191,
+  "zw": "https://cracovia.pl/players/konrad-cymerys/37",
+  "k": 83,
+  "zk": "https://cracovia.pl/players/konrad-cymerys/37"
+ },
+ "Ksawery Semik|30.08.2008": {
+  "w": 190,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/ksawery-semik",
+  "k": 65,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/ksawery-semik"
+ },
+ "Lasse Nordås|10.02.2002": {
+  "w": 194,
+  "zw": "https://cracovia.pl/players/lasse-nordas/329"
+ },
+ "Levente Szabó|06.06.1999": {
+  "w": 195,
+  "zw": "https://www.zaglebie.com/Druzyna/levente-szabo_t19460",
+  "k": 89,
+  "zk": "https://www.zaglebie.com/Druzyna/levente-szabo_t19460"
+ },
+ "Lisandro Semedo|12.03.1996": {
+  "w": 175,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 73,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Lucas Piazón|20.01.1994": {
+  "w": 184,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 75,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Lukas Sadilek|23.05.1996": {
+  "w": 179,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/lukas-sadilek",
+  "k": 64,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/lukas-sadilek"
+ },
+ "Maksym Khlan|27.01.2003": {
+  "w": 170,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/maksym-khlan",
+  "k": 65,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/maksym-khlan"
+ },
+ "Malthe Højholt|16.04.2001": {
+  "w": 182,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/malthe-hojholt",
+  "k": 65,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/malthe-hojholt"
+ },
+ "Marcel Kalemba|06.06.2005": {
+  "w": 182,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/marcel-kalemba",
+  "k": 74,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/marcel-kalemba"
+ },
+ "Marcel Reguła|26.10.2006": {
+  "w": 181,
+  "zw": "https://www.zaglebie.com/Druzyna/marcel-regula_t17132",
+  "k": 73,
+  "zk": "https://www.zaglebie.com/Druzyna/marcel-regula_t17132"
+ },
+ "Martin Minchev|22.04.2001": {
+  "w": 185,
+  "zw": "https://cracovia.pl/players/martin-minchev/10",
+  "k": 70,
+  "zk": "https://cracovia.pl/players/martin-minchev/10"
+ },
+ "Mateusz Dziewiatowski|28.06.2007": {
+  "w": 185,
+  "zw": "https://www.zaglebie.com/Druzyna/mateusz-dziewiatowski_t16353",
+  "k": 75,
+  "zk": "https://www.zaglebie.com/Druzyna/mateusz-dziewiatowski_t16353"
+ },
+ "Mateusz Grzybek|30.03.1996": {
+  "w": 180,
+  "zw": "https://www.zaglebie.com/Druzyna/mateusz-grzybek_t14250",
+  "k": 77,
+  "zk": "https://www.zaglebie.com/Druzyna/mateusz-grzybek_t14250"
+ },
+ "Mateusz Klich|13.06.1990": {
+  "w": 183,
+  "zw": "https://cracovia.pl/players/mateusz-klich/20",
+  "k": 73,
+  "zk": "https://cracovia.pl/players/mateusz-klich/20"
+ },
+ "Mateusz Kochalski|25.07.2000": {
+  "w": 189,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 88,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Mateusz Lauryn|28.03.2008": {
+  "w": 187,
+  "zw": "https://legia.com/players/mateusz-lauryn",
+  "k": 80,
+  "zk": "https://legia.com/players/mateusz-lauryn"
+ },
+ "Mateusz Praszelik|26.09.2000": {
+  "w": 184,
+  "zw": "https://cracovia.pl/players/mateusz-praszelik/14",
+  "k": 74,
+  "zk": "https://cracovia.pl/players/mateusz-praszelik/14"
+ },
+ "Mateusz Skoczylas|20.09.2006": {
+  "w": 181,
+  "zw": "https://cracovia.pl/players/mateusz-skoczylas/23",
+  "k": 70,
+  "zk": "https://cracovia.pl/players/mateusz-skoczylas/23"
+ },
+ "Mateusz Tabisz|02.12.2007": {
+  "w": 181,
+  "zw": "https://cracovia.pl/players/mateusz-tabisz/66"
+ },
+ "Mateusz Wieteska|11.02.1997": {
+  "w": 187,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 77,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Mauro Perkovic|22.03.2003": {
+  "w": 185,
+  "zw": "https://cracovia.pl/players/mauro-perkovic/31",
+  "k": 73,
+  "zk": "https://cracovia.pl/players/mauro-perkovic/31"
+ },
+ "Maximilian Dietz|09.02.2002": {
+  "w": 189,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/maximilian-dietz",
+  "k": 75,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/maximilian-dietz"
+ },
+ "Michal Nalepa|22.01.1993": {
+  "w": 190,
+  "zw": "https://www.zaglebie.com/Druzyna/michal-nalepa_t15241",
+  "k": 86,
+  "zk": "https://www.zaglebie.com/Druzyna/michal-nalepa_t15241"
+ },
+ "Michal Sacek|19.09.1996": {
+  "w": 180,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/michal-sacek",
+  "k": 63,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/michal-sacek"
+ },
+ "Michalis Kosidis|09.02.2002": {
+  "w": 191,
+  "zw": "https://www.zaglebie.com/Druzyna/michalis-kosidis_t18801",
+  "k": 80,
+  "zk": "https://www.zaglebie.com/Druzyna/michalis-kosidis_t18801"
+ },
+ "Mihael Mlinaric|16.06.2000": {
+  "w": 181,
+  "zw": "https://www.zaglebie.com/Druzyna/mihael-mlinaric_t19485",
+  "k": 75,
+  "zk": "https://www.zaglebie.com/Druzyna/mihael-mlinaric_t19485"
+ },
+ "Miki Villar|19.09.1996": {
+  "w": 173,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 67,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Mikkel Maigaard|20.09.1995": {
+  "w": 180,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 75,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Mohamed Berte|25.03.2002": {
+  "w": 175,
+  "zw": "https://cracovia.pl/players/mohamed-berte/326",
+  "k": 65,
+  "zk": "https://cracovia.pl/players/mohamed-berte/326"
+ },
+ "Nikola Cavlina|02.06.2002": {
+  "w": 192,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 82,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Nikola Knezevic|10.03.2003": {
+  "w": 180,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 82,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Ondrej Zmrzly|22.04.1999": {
+  "w": 185,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/ondrej-zmrzly",
+  "k": 77,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/ondrej-zmrzly"
+ },
+ "Otar Kakabadze|27.06.1995": {
+  "w": 186,
+  "zw": "https://cracovia.pl/players/otar-kakabadze/30",
+  "k": 79,
+  "zk": "https://cracovia.pl/players/otar-kakabadze/30"
+ },
+ "Patryk Warczak|03.10.2003": {
+  "w": 182,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/patryk-warczak",
+  "k": 79,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/patryk-warczak"
+ },
+ "Paulo Bernardo|24.01.2002": {
+  "w": 180,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/paulo-bernardo",
+  "k": 72,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/paulo-bernardo"
+ },
+ "Paweł Bochniewicz|30.01.1996": {
+  "w": 194,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/pawel-bochniewicz",
+  "k": 85,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/pawel-bochniewicz"
+ },
+ "Paweł Wszołek|30.04.1992": {
+  "w": 186,
+  "zw": "https://legia.com/players/pawel-wszolek-4",
+  "k": 77,
+  "zk": "https://legia.com/players/pawel-wszolek-4"
+ },
+ "Petar Pusic|25.01.1999": {
+  "w": 171,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 64,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Peter Federico|25.07.2002": {
+  "w": 180,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/peter-federico-gonzalez-carmona",
+  "k": 71,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/peter-federico-gonzalez-carmona"
+ },
+ "Philipp Schulze|29.01.2003": {
+  "w": 190,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/philipp-schulze",
+  "k": 82,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/philipp-schulze"
+ },
+ "Piotr Pietryga|25.10.2002": {
+  "w": 187,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/piotr-pietryga",
+  "k": 75,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/piotr-pietryga"
+ },
+ "Rafał Augustyniak|14.10.1993": {
+  "w": 185,
+  "zw": "https://legia.com/players/rafal-augustyniak-4",
+  "k": 82,
+  "zk": "https://legia.com/players/rafal-augustyniak-4"
+ },
+ "Rafał Janicki|05.07.1992": {
+  "w": 191,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/rafal-janicki",
+  "k": 82,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/rafal-janicki"
+ },
+ "Roman Yakuba|23.04.2001": {
+  "w": 191,
+  "zw": "https://www.zaglebie.com/Druzyna/roman-yakuba_t18708",
+  "k": 83,
+  "zk": "https://www.zaglebie.com/Druzyna/roman-yakuba_t18708"
+ },
+ "Sayfallah Ltaief|22.04.2000": {
+  "w": 178,
+  "zw": "https://cracovia.pl/players/sayfallah-ltaief/327",
+  "k": 77,
+  "zk": "https://cracovia.pl/players/sayfallah-ltaief/327"
+ },
+ "Sebastian Kerk|17.04.1994": {
+  "w": 182,
+  "zw": "https://www.zaglebie.com/Druzyna/sebastian-kerk_t19992",
+  "k": 74,
+  "zk": "https://www.zaglebie.com/Druzyna/sebastian-kerk_t19992"
+ },
+ "Sebastian Madejski|02.01.1997": {
+  "w": 189,
+  "zw": "https://cracovia.pl/players/sebastian-madejski/35",
+  "k": 78,
+  "zk": "https://cracovia.pl/players/sebastian-madejski/35"
+ },
+ "Shinnosuke Fukuda|04.09.2000": {
+  "w": 174,
+  "zw": "https://legia.com/players/shinnosuke-fukuda",
+  "k": 68,
+  "zk": "https://legia.com/players/shinnosuke-fukuda"
+ },
+ "Siem Eyob-Abraha|01.03.2008": {
+  "w": 169,
+  "zw": "https://cracovia.pl/players/siem-eyob-abraha/328"
+ },
+ "Sondre Liseth|30.09.1997": {
+  "w": 182,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/sondre-liseth",
+  "k": 72,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/sondre-liseth"
+ },
+ "Stefan Feiertag|18.12.2001": {
+  "w": 186,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 84,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Szymon Łyczko|10.02.2006": {
+  "w": 178,
+  "zw": "https://www.zaglebie.com/Druzyna/szymon-lyczko_t19993",
+  "k": 70,
+  "zk": "https://www.zaglebie.com/Druzyna/szymon-lyczko_t19993"
+ },
+ "Tobias Christensen|11.05.2000": {
+  "w": 180,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 73,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Tobiasz Mras|10.06.2007": {
+  "w": 176,
+  "zw": "https://kswieczysta.com/kadra",
+  "k": 76,
+  "zk": "https://kswieczysta.com/kadra"
+ },
+ "Tomasz Loska|26.01.1996": {
+  "w": 190,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/tomasz-loska",
+  "k": 79,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/tomasz-loska"
+ },
+ "Vincent Burlet|23.09.2005": {
+  "w": 180,
+  "zw": "https://cracovia.pl/players/vincent-burlet/257"
+ },
+ "Wiktor Bogacz|14.07.2004": {
+  "w": 193,
+  "zw": "https://cracovia.pl/players/wiktor-bogacz/244",
+  "k": 80,
+  "zk": "https://cracovia.pl/players/wiktor-bogacz/244"
+ },
+ "Wiktor Kania|19.07.2009": {
+  "w": 192,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/wiktor-kania",
+  "k": 75,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/wiktor-kania"
+ },
+ "Yvan Ikia Dimi|26.09.2004": {
+  "w": 175,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/yvan-ikia-dimi",
+  "k": 55,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/yvan-ikia-dimi"
+ },
+ "Zeidane Inoussa|13.05.2002": {
+  "w": 177,
+  "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/zeidane-inoussa",
+  "k": 69,
+  "zk": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/zeidane-inoussa"
+ },
+ "Zlatan Alomerovic|15.06.1991": {
+  "w": 187,
+  "zw": "https://www.zaglebie.com/Druzyna/zlatan-alomerovic_t19996",
+  "k": 85,
+  "zk": "https://www.zaglebie.com/Druzyna/zlatan-alomerovic_t19996"
+ }
+}

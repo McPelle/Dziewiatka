@@ -40,6 +40,8 @@ import { opisSankcji } from "../engine/bezpieczenstwo";
 import { Stroje } from "./Stroje";
 import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
+import { BudowaInfo } from "./BudowaInfo";
+import { budowaTreneraGracza, budowaTreneraKlubu } from "../engine/budowaGra";
 
 const STADIONY = STADIONY_JSON as Record<string, { stadion?: string; pojemnosc?: number; adres?: string; pelna?: string; rok?: number }>;
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -144,6 +146,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     ) : (
                       <Text style={st.maly}>{klub.trenerReal ? "" : `🎂 ${urodzony(`${klub.trenerImie}${klub.trenerNazwisko}`, klub.trenerWiek, s.sezon)}`}{klub.trenerKraj ? `${klub.trenerReal ? "" : " · "}${narodowoscKraju(klub.trenerKraj)?.flaga ?? "🌍"} ${klub.trenerKraj} · ${NAZWA_JEZYKA[jezykKraju(klub.trenerKraj)]}, polski ${Math.round(klub.trenerPolski ?? 0)}%` : `${klub.trenerReal ? "" : " · "}🇵🇱 Polska`}</Text>
                     )}
+                    <BudowaInfo b={moj ? budowaTreneraGracza(s) : budowaTreneraKlubu(klub)} maly />
                   </View>
                 </View>
                 {!moj && klub.trenerHistoria && klub.trenerHistoria.length ? (
