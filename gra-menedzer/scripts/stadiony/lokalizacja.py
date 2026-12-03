@@ -74,11 +74,11 @@ def w_wielokacie(p, poly):
 
 MIEJSCA = ('city', 'town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling', 'borough')
 
-KAFEL = 0.25  # stopnie; kafle danych sportowych OSM (boiska, stadiony, ośrodki, trybuny, miejscowości) — raz na przebieg i na dysku
+KAFEL = 1.0  # stopnie; kafle danych sportowych OSM (boiska, stadiony, ośrodki, trybuny, miejscowości) — raz na przebieg i na dysku
 _KAFLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.cache', 'kafle'); _kafle_mem = {}; _kafle_lock = threading.Lock(); _kafel_locks = {}
 def kafel(i, j):
     """Wszystkie boiska/obiekty sportowe i miejscowości w kaflu (i, j) — jedno zapytanie Overpass zamiast jednego na klub."""
-    key = f'{i}_{j}'
+    key = f'{KAFEL:g}_{i}_{j}'
     with _kafle_lock:
         if key in _kafle_mem: return _kafle_mem[key]
         lk = _kafel_locks.setdefault(key, threading.Lock())
@@ -90,17 +90,17 @@ def kafel(i, j):
             except ValueError: el = None
         if el is None:
             b = f'{i * KAFEL:.4f},{j * KAFEL:.4f},{(i + 1) * KAFEL:.4f},{(j + 1) * KAFEL:.4f}'
-            zap = f'''[out:json][timeout:180];(
+            zap = f'''[out:json][timeout:290];(
 way["leisure"="pitch"][!"sport"]({b});way["leisure"="pitch"]["sport"~"soccer|football"]({b});
 way["leisure"~"^(stadium|sports_centre)$"]({b});relation["leisure"~"^(stadium|sports_centre|pitch)$"]({b});
 way["building"~"^(grandstand|stadium)$"]({b});way["leisure"="bleachers"]({b});
 node["place"~"^({'|'.join(MIEJSCA)})$"]({b});
 );out tags geom;'''
             js = None
-            for proba in range(5):  # lustra Overpass bywają chwilowo przeciążone
-                js = siec.overpass_json(zap)
+            for proba in range(8):  # lustra Overpass bywają chwilowo przeciążone (504 — brak wolnego miejsca w kolejce)
+                js = siec.overpass_json(zap, timeout=320)
                 if js is not None: break
-                time.sleep(15 * (proba + 1))
+                time.sleep(10 + 10 * proba)
             if js is None: return None
             el = js.get('elements', [])
             for e in el:  # do szybkiego filtrowania: obrys → bounds

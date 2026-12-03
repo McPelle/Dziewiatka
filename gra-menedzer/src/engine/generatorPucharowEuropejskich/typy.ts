@@ -85,7 +85,10 @@ export interface SezonUefa {
   gotowy?: boolean;                    // sezon zakończony (finały rozegrane)
   mojKlub?: string;                    // klucz klubu gracza w tym sezonie (jeśli gra)
   przesuniecia: string[];              // przesunięcia listy dostępu (obrońcy tytułów, nieparzyste liczby drużyn) — do UI/testów
-  wyplacono?: number;                  // ile premii klubu gracza zaksięgowano już w kasie
+  wyplacono?: Record<string, number>;  // ile premii (indeks w premie[k]) zaksięgowano już w kasie klubu gracza
+  wyslano?: number;                    // ile wpisów dziennika przekazano do wiadomości gry
+  pozno?: boolean;                     // sezon utworzony po starcie eliminacji (stary zapis) — klub gracza grany przez model, bez premii
+  kadraGracza?: import("./kadra").KadraUefa; // zgłoszenie UEFA (lista A/B) klubu gracza
   kartki?: { zolte: Record<string, number>; pauza: Record<string, number> }; // osobna ewidencja kartek UEFA (zawodnicy gracza)
 }
 

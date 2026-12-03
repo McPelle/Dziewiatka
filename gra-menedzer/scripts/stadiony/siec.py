@@ -87,13 +87,13 @@ node["man_made"~"^(water_tower|chimney|mast|tower|communications_tower|floodligh
 node["historic"~"^(wayside_shrine|wayside_cross|memorial)$"]({b});node["highway"~"^(street_lamp|bus_stop)$"]({b});
 node["amenity"~"^(bench|waste_basket|bicycle_parking)$"]({b});node["leisure"="playground"]({b});node["light_source"]({b});
 );out tags geom;'''
-def overpass_json(zap):
+def overpass_json(zap, timeout=90):
     """Surowa odpowiedź Overpass (dict) dla gotowego zapytania — lustra po kolei; None, gdy żadne nie odpowiedziało."""
     with _ovp:
         for i in range(len(OVERPASS)):
             url = OVERPASS[(_ovp_ok[0] + i) % len(OVERPASS)]
             if _martwe.get(url, 0) >= 2: continue
-            raw, kod = get(url, delay=0.5, data={'data': zap}, timeout=90, proby=1)
+            raw, kod = get(url, delay=0.5, data={'data': zap}, timeout=timeout, proby=1)
             if not raw and kod == 0: _martwe[url] = _martwe.get(url, 0) + 1
             if not raw: log('overpass', urllib.parse.urlparse(url).netloc, 'kod', kod)
             if raw:
