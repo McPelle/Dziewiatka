@@ -234,7 +234,7 @@ def main():
             raport.append(f"{klub} (90minut: {nazwa90}, id {kid}): wzrost {n_w}/{len(kadra)}, waga {n_k}/{len(kadra)}")
             if braki:
                 raport.append("   braki: " + "; ".join(braki))
-            print(raport[-2] if braki else raport[-1], flush=True)
+            print(f"{klub}: wzrost {n_w}/{len(kadra)}, waga {n_k}/{len(kadra)}", flush=True)
         os.makedirs(WYJ, exist_ok=True)
         with open(sciezka_wyj, "w", encoding="utf-8") as f:
             json.dump(dict(sorted(wynik.items())), f, ensure_ascii=False, indent=1)

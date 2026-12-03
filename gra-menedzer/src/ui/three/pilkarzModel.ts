@@ -9,6 +9,8 @@ import { PILKARZ_GLB } from "./modelPilkarza";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { haszDna, losDna, profilWygladu, type RolaOsoby } from "../../engine/dna";
+import { budowaDo3D, nalozSylwetke, type Sylwetka } from "./sylwetka3d";
+import type { BudowaCiala } from "../../engine/budowa";
 import { klipStudia } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 
 let gltf: GLTF | null = null;
@@ -92,6 +94,7 @@ export interface Rig {
   /** LOD: części postaci (siatki) i stan „daleko” */ czesci?: THREE.Mesh[]; lodDal?: boolean;
   /** Ruch wtórny (studio obrazu): wysiłek 0..1 (średnia prędkości z ~10 s), faza oddechu, licznik wydechów (para z ust),
    *  falowanie koszulki (x — czas, y — amplituda [m]) jako uniform shadera. */
+  /** Sylwetka z budowy ciała (sylwetka3d.ts): skala, bezwładność (ciężsi wolniej ruszają), wyskok do główki. */ syl?: Sylwetka;
   wysilek?: number; oddechF?: number; wydechy?: number; pozOdd?: THREE.Vector3; vOdd?: number; falowanie?: { value: THREE.Vector2 };
 }
 
@@ -249,6 +252,9 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   r.mixer.update(dt);
   if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapQ[i].copy(r.zapK[i].quaternion); // wynik miksera — do przywrócenia
   r.czasW = (r.czasW ?? 0) + dt;
+  // wyskok do główki: skoczność i waga osoby (sylwetka3d) — szczyt w chwili kontaktu (~0,33 s klipu); korzeń nie ma ścieżek klipu
+  { const j = r.jednorazowa, a = j && /^glowka/.test(j) ? r.akcje[j] : undefined, sk = r.syl?.skok ?? 0;
+    r.korzen.position.y = a && sk > 0 ? sk * Math.sin(Math.PI * Math.min(1, a.time / 0.66)) : 0; }
   const st = r.styl, kk = r.kosci;
   if (st) {
     // fazy klipów: bieg (trucht/sprint) i stanie — offsety modulowane fazą kroku
@@ -405,7 +411,7 @@ const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r *
 
 // korki w realnych kolorach kolekcji producentów: czarne, białe, neonowe, pomarańczowe, różowe, niebieskie, czerwone, złote, srebrne, turkusowe
 const KORKI = ["#111111", "#f4f4f4", "#d4ff1e", "#ff5a1f", "#ff3d8b", "#1e88e5", "#d81e2a", "#c9a227", "#b9bec4", "#14c8c0", "#111111", "#f4f4f4", "#6a2cd8", "#ffe600"];
-export interface OpcjeModelu { /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
+export interface OpcjeModelu { /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
 
 /** Tworzy postać z modelu (zwraca null, gdy model nie jest jeszcze wczytany). */
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
@@ -497,19 +503,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   const gen = !!akcje.chod; // klipy z generatora ruchu (faza z drogi); model cywila ma dawne klipy — dawna logika
   for (const n of gen ? LOKO : ["stoi", "trucht", "sprint", "biegTylem"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = ((h0 >>> 9) % 1000) / 1000 * a.getClip().duration; if (gen && V_PROJ[n]) a.timeScale = 0; } }
-  // każda postać inna: wzrost 1,68–1,96 m i budowa (smukła ↔ krępa) z nasionka osoby
-  const wz = styl.wz, bud = styl.bud;
-  g.scale.set(wz * bud, wz, wz * (0.96 + (bud - 0.92) * 0.6));
-  // unikalna sylwetka: skale kości z nasionka (głowa, barki, klatka, brzuch, ręce, nogi) — animacje nie ruszają skali
-  { // proporcje (kości; klipy nie mają już kanałów skali, więc mikser ich nie nadpisuje)
-    const sk = (n: string, x: number, y: number, z: number) => { const b = korzen.getObjectByName(n); if (b) b.scale.set(x, y, z); };
-    sk("head", styl.glowa, styl.glowa, styl.glowa);
-    sk("spine_03", styl.barki, styl.tulowY, 0.96 + (styl.tusza - 0.94) * 0.5);
-    sk("spine_02", 1, styl.tulowY, 1);
-    sk("spine_01", styl.tusza, 1, styl.tusza);
-    for (const st of ["l", "r"]) { sk("thigh_" + st, 0.97 + (styl.tusza - 0.94) * 0.4, styl.nogi, 0.97 + (styl.tusza - 0.94) * 0.4); sk("calf_" + st, 1, 0.98 + (styl.nogi - 0.95) * 0.5, 1); sk("upperarm_" + st, 0.97 + (styl.tusza - 0.94) * 0.3, styl.rece, 0.97 + (styl.tusza - 0.94) * 0.3); }
-    sk("neck_01", 0.96 + (styl.tusza - 0.94) * 0.4, 1, 0.96 + (styl.tusza - 0.94) * 0.4);
-  }
+  // sylwetka z prawdziwej budowy ciała (engine/budowa.ts): wzrost co do centymetra (1 j. = 1 m), szerokość z wagi/BMI i somatotypu
+  // (barki, klatka, talia/brzuszek, biodra, uda, łydki, ramiona), głowa bez liniowego wzrostu — sylwetka3d.ts. Proporcje osobnicze z DNA.
+  const syl = nalozSylwetke(g, korzen, budowaDo3D(o, h0), { barki: styl.barki, nogi: styl.nogi, rece: styl.rece }, o.skocz);
   const kosci: Record<string, THREE.Bone | undefined> = {};
   for (const n of KOSCI_DYN) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
   const postawa: [THREE.Object3D, THREE.Quaternion][] = [];
@@ -524,7 +520,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); }
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) dodajFalowanie(matKosz, falowanie);
-  const rig: Rig = { gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr }, falowanie };
+  const rig: Rig = { syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr }, falowanie };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend, _s, cam) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } }; }
@@ -615,7 +611,7 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
   const vp = r.vPop ?? v; r.vPop = vp + (v - vp) * (dt > 0 ? 1 - Math.exp(-dt / 0.25) : 0);
   if (!r.auto && !tyl) {
     const n = vp < 0.6 && v > 2.2 && A.przyspieszenie ? "przyspieszenie" : vp > 5 && v < 1.6 && A.hamowanie ? "hamowanie" : "";
-    if (n) { const a = A[n]; a.reset(); a.setEffectiveWeight(0); a.play(); r.auto = { n, t: 0, dl: n === "przyspieszenie" ? 0.8 : 0.9 }; }
+    if (n) { const bz = r.syl?.bezwl ?? 1, a = A[n]; a.reset(); a.setEffectiveWeight(0); a.timeScale = 1 / bz; a.play(); r.auto = { n, t: 0, dl: (n === "przyspieszenie" ? 0.8 : 0.9) * bz }; } // ciężsi dłużej się rozpędzają i hamują (bezwładność z masy)
   }
   let wAuto = 0;
   if (r.auto) { r.auto.t += dt; const t = r.auto.t; wAuto = Math.min(1, t / 0.1) * (1 - rampa(t, r.auto.dl - 0.25, r.auto.dl)); A[r.auto.n]?.setEffectiveWeight(wAuto); if (t >= r.auto.dl) { A[r.auto.n]?.stop(); r.auto = undefined; } }

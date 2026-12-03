@@ -74,7 +74,9 @@ export interface Zawodnik {
   wiek: number;
   realny?: boolean; // prawdziwy zawodnik (Ekstraklasa → II liga) — oryginalne dane osobowe i numer
   dataUr?: string; // prawdziwa data urodzenia „DD.MM.RRRR" (zawodnicy Ekstraklasa → II liga; źródło: Transfermarkt)
-  wzrost?: number; // wzrost w cm (prawdziwy, gdy znany)
+  wzrost?: number; // wzrost w cm (prawdziwy, gdy znany; inaczej z DNA — engine/budowa.ts; juniorzy rosną co sezon)
+  waga?: number; // aktualna waga w kg (urlop, uraz, „po weselu” ją podnoszą; trening zbija) — engine/budowaGra.ts
+  wagaMeczowa?: number; // optymalna waga meczowa w kg (prawdziwa, gdy znana; zmienia się z wiekiem)
   wartoscReal?: number; // realna wartość rynkowa w EUR w chwili startu gry (Transfermarkt) — tylko informacyjnie
   umiej: number; // OVERALL 1–100 — liczony z atrybutów (ułamki = postęp treningu)
   potencjal: number;
@@ -242,6 +244,9 @@ export interface Klub {
   trenerId?: string; // trwałe id trenera klubu (imię nazwisko [|kraj]) — DNA idzie za osobą (engine/generatorAkcji/trenerAI.ts)
   trenerDna?: number; // DNA trenera klubu (engine/dna.ts, rola „trener”): wygląd, mimika, chód, charakter i styl taktyczny
   trenerPensja?: number; // zł/kolejkę
+  trenerWzrost?: number; // wzrost trenera klubu (cm) — prawdziwy (budowa-realna) albo z DNA (engine/budowaGra.ts)
+  trenerWaga?: number; // waga trenera klubu (kg)
+  trenerCialoId?: string; // id trenera, dla którego policzono wzrost/wagę (zmiana trenera = nowe liczby)
 }
 
 export interface Wynik {
@@ -538,6 +543,10 @@ export interface StanGry {
   wersja: 1;
   trener: string;
   trenerDataUr?: string; // data urodzenia trenera gracza (DD.MM.RRRR)
+  trenerWzrost?: number; // wzrost trenera gracza (cm; kreator/DNA)
+  trenerWaga?: number; // waga trenera gracza (kg)
+  budowaWersja?: number; // liczba wpisów prawdziwych danych budowy przy ostatnim uzupełnieniu (nowe dane = aktualizacja)
+  budowaWesele?: number; // licznikDni ostatniego „po weselu” (z umiarem)
   trenerDna?: number; // „DNA wyglądu” trenera gracza (engine/dna.ts)
   trenerSeed?: string; // stałe „ziarno” wyglądu trenera (twarz nie zmienia się po edycji nazwiska)
   trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza
@@ -644,7 +653,7 @@ export interface StanGry {
 
 /** Role w sztabie szkoleniowym. */
 /** Jeden sędzia w kadrze świata: imię/nazwisko, klasa uprawnień (szczebel PZPN), region kolegium, odznaka FIFA. */
-export interface SedziaOsoba { imie: string; nazwisko: string; klasa: string; region: "centralny" | "pomorskie" | "malopolskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie" | RegionZpnGen; fifa?: boolean; dna?: number; } // dna: dnaSedziego() — trwałe (imię+nazwisko+okręg)
+export interface SedziaOsoba { imie: string; nazwisko: string; klasa: string; region: "centralny" | "pomorskie" | "malopolskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie" | RegionZpnGen; fifa?: boolean; dna?: number; wzrost?: number; waga?: number; } // dna: dnaSedziego() — trwałe (imię+nazwisko+okręg)
 /** Kadra sędziowska świata. Szczebel centralny = realni (Ekstraklasa/I/II liga + Puchar Polski); region = generowani (III liga→B klasa + puchary wojewódzkie). */
 export interface Sedziowie {
   ekstraklasa: SedziaOsoba[]; // sędziowie główni Ekstraklasy (realni)
@@ -695,6 +704,8 @@ export interface Pracownik {
   kraj?: string; // narodowość (brak = Polska)
   polski?: number; // znajomość polskiego 0–100 (cudzoziemiec w sztabie)
   specjalizacja?: string; // specjalizacja (skaut: młodzież / seniorzy / bramkarze / zagranica / region)
+  wzrost?: number; // cm (engine/budowaGra.ts)
+  waga?: number; // kg
 }
 /** Sztab szkoleniowy klubu — po jednym etacie na rolę (pusty = wakat). Każdy klub (Ekstraklasa→B klasa) ma swój. */
 export type Sztab = Partial<Record<RolaSztabu, Pracownik>>;

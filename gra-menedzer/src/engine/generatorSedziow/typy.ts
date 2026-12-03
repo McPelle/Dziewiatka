@@ -34,6 +34,7 @@ export interface SedziaGen {
   hist?: { s: number; k: KlasaSedziego; sr: number; m: number; d: "awans" | "spadek" | "utrzymanie" | "centralny" | "koniec" }[];
   koniec?: number;          // sezon zakończenia kariery (emerytura / awans do grupy centralnej)
   obserwator?: boolean;     // po karierze — obserwator kolegium
+  wzrost?: number; waga?: number; // budowa ciała (engine/budowaGra.ts; sędziowie wysportowani — testy kondycyjne)
 }
 
 export interface MeczSedziego { sezon: number; kolejka: number; glowny: string; rywal: string; ocena?: number; wynik: "W" | "R" | "P"; zolte: number; czerwone: number; karne: number }

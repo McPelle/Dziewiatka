@@ -1,0 +1,131 @@
+// Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, szerokość).
+// 1 jednostka = 1 m: postać ma DOKŁADNIE swój wzrost (czubek głowy nad podeszwą), a szerokość barków, klatki, talii, bioder,
+// ud, łydek i ramion wynika z BMI i somatotypu — skalowanie kości (model nie ma morfów ciała, tylko twarzy).
+//
+// Zasady:
+// • Głowa nie rośnie liniowo ze wzrostem (allometria ~wzrost^0,3) — 160 cm ma względnie większą głowę niż 198 cm.
+// • Nogi skalują się dokładnie jak cała postać (animacje przesuwają miednicę w jednostkach modelu, więc stopy dalej stoją
+//   na murawie); osobnicze proporcje nogi/tułów z DNA idą w długość tułowia, a wzrost i tak wychodzi co do centymetra.
+// • Kość dziecka dziedziczy skalę rodzica — każda kość dostaje skalę „docelową” w świecie, a lokalna jest dzielona przez to,
+//   co narzuca rodzic (z rzeczywistej orientacji kości w pozie spoczynkowej). Bez tego gruby brzuch pogrubiał też głowę i ręce.
+// • Brzuszek (wysokie BMI, endomorfik): talia i dolna klatka głębsze niż szersze; „szczypiorek” (ektomorfik): smukłe kończyny.
+import * as THREE from "three";
+import { budowaOsoby, type BudowaCiala, type RolaBudowy } from "../../engine/budowa";
+import type { RolaOsoby } from "../../engine/dna";
+
+/** Wysokość czubka głowy (skóra) modelu bazowego nad podłożem [m] i kości głowy — z glb (scripts/budowa3d/mierz). */
+const KORONA_MODELU = 1.843, GLOWA_NAD_KOSCIA = 0.115;
+/** BMI modelu bazowego (wysportowany 184 cm, ~78 kg). */
+const BMI_MODELU = 23;
+/** Podeszwa buta — wzrost mierzy się boso, postać stoi w butach. */
+const PODESZWA = 0.012;
+
+/** Rola z DNA (engine/dna.ts) → rola budowy ciała. Prezes, dziennikarz, agent, „inna” — przekrój dorosłej populacji. */
+export function rolaBudowy(r?: RolaOsoby): RolaBudowy {
+  switch (r) {
+    case "bramkarz": return "bramkarz";
+    case "zawodnik": case "junior": case undefined: return "zawodnik";
+    case "trener": return "trener";
+    case "sztab": return "sztab";
+    case "sedzia": return "sedzia";
+    case "steward": return "porzadkowy";
+    case "policjant": return "policja";
+    default: return "kibic";
+  }
+}
+
+/** Parametry sylwetki zapisane na postaci (g.userData.sylwetka) — cień, kolizje, animacja. */
+export interface Sylwetka {
+  budowa: BudowaCiala;
+  /** skala całej postaci (g.scale) — długość nóg względem modelu bazowego */ k: number;
+  /** poprzeczny mnożnik masy (1 = model bazowy) */ szer: number;
+  /** promień obrysu ciała w poziomie [m] — cień, kolizje, odstęp w murze */ promien: number;
+  /** bezwładność: ciężsi wolniej przyspieszają i hamują (1 = 78 kg) */ bezwl: number;
+  /** dodatkowy wyskok do główki [m] (skoczność, waga) */ skok: number;
+}
+
+type V3 = [number, number, number];
+const _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+/** Skale docelowe kości (w ich własnych osiach: Y wzdłuż kości, X/Z poprzecznie) → skale lokalne z kompensacją rodzica. */
+function nalozSkale(korzen: THREE.Object3D, cel: Record<string, V3>) {
+  const idz = (o: THREE.Object3D, rodzic: V3) => {
+    let ef: V3 = rodzic;
+    if ((o as THREE.Bone).isBone) {
+      const c = cel[o.name];
+      // długości osi kości po skali rodzica (orientacja z pozy spoczynkowej; mikser zmienia tylko kwaterniony)
+      _q.copy(o.quaternion);
+      const L: V3 = [0, 0, 0];
+      for (let i = 0; i < 3; i++) { _v.set(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).applyQuaternion(_q); L[i] = Math.hypot(_v.x * rodzic[0], _v.y * rodzic[1], _v.z * rodzic[2]); }
+      if (c) { o.scale.set(c[0] / L[0], c[1] / L[1], c[2] / L[2]); ef = c; } else { o.scale.set(1, 1, 1); ef = L; }
+    }
+    for (const d of o.children) idz(d, ef);
+  };
+  idz(korzen, [1, 1, 1]);
+}
+
+/** Budowa osoby do 3D: podana wprost (scena zna zawodnika i ligę) albo z DNA i roli (kibic, steward, sędzia…). */
+export function budowaDo3D(o: { budowa?: BudowaCiala; dna?: number; rola?: RolaOsoby; osoba?: string; seed?: number }, h0: number): BudowaCiala {
+  if (o.budowa) return o.budowa;
+  try { return budowaOsoby({ dna: o.dna ?? h0, id: o.osoba ?? `seed:${o.seed ?? 0}` }, rolaBudowy(o.rola)); }
+  catch { return { wzrost: 180, waga: 76, bmi: 23.5, somatotyp: "mezomorfik", szerokosc: 0.4 }; }
+}
+
+/**
+ * Nakłada sylwetkę na świeży klon modelu (kości w pozie spoczynkowej). `prop` — osobnicze proporcje z DNA (StylOsoby:
+ * barki, nogi, ręce; ~0,92–1,1), `skocz` — skoczność 1–100 (zawodnicy). Zwraca parametry zapisane też w g.userData.sylwetka.
+ */
+export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: BudowaCiala, prop: { barki: number; nogi: number; rece: number }, skocz?: number): Sylwetka {
+  const H = b.wzrost / 100 + PODESZWA, bmi = b.bmi;
+  const endo = b.somatotyp === "endomorfik" ? 1 : 0, ekto = b.somatotyp === "ektomorfik" ? 1 : 0, mezo = b.somatotyp === "mezomorfik" ? 1 : 0;
+  const tluszcz = Math.max(0, Math.min(1.3, (bmi - 24.5) / 7)) * (0.55 + 0.45 * endo); // brzuszek: rośnie z BMI, mocniej u endomorfików
+  const glowa = Math.pow(H / KORONA_MODELU, 0.3); // głowa w świecie (allometria)
+  const dlNog = Math.max(0.94, Math.min(1.06, prop.nogi)); // długonogi = krótszy tułów
+  const tulY = Math.max(0.9, Math.min(1.1, 1 / dlNog));
+  let k = H / KORONA_MODELU;
+  for (let it = 0; it < 3; it++) {
+    // przekrój poprzeczny: izometryczne skalowanie o k daje BMI = BMI_MODELU·k; reszta masy idzie w szerokość i głębokość
+    const w = Math.max(0.8, Math.min(1.42, Math.sqrt(bmi / (BMI_MODELU * k))));
+    const wKon = w * (1 - 0.07 * ekto + 0.03 * mezo); // kończyny: szczypiorek smuklejszy niż tułów, mezomorfik umięśniony
+    const bark = Math.max(0.9, Math.min(1.12, prop.barki)) * (1 + 0.05 * mezo - 0.04 * ekto) * Math.pow(w, 0.45);
+    const t = tluszcz;
+    const cel: Record<string, V3> = {
+      pelvis: [w * (1 + 0.1 * t), tulY, w * (1 + 0.16 * t)],
+      spine_01: [w * (1 + 0.14 * t) * (1 - 0.03 * mezo), tulY, w * (1 + 0.5 * t)], // brzuch: głębokość
+      spine_02: [w * (1 + 0.1 * t), tulY, w * (1 + 0.36 * t)],
+      spine_03: [w * (1 + 0.04 * mezo - 0.03 * ekto) * (1 + 0.04 * t), tulY, w * (1 + 0.12 * t + 0.03 * mezo)],
+      neck_01: [w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto), 1, w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto)],
+      head: [glowa / k, glowa / k, glowa / k],
+    };
+    const rece = Math.max(0.95, Math.min(1.05, prop.rece));
+    for (const s of ["l", "r"]) {
+      cel["clavicle_" + s] = [w, bark, w];
+      cel["upperarm_" + s] = [wKon * (1 + 0.12 * t + 0.04 * mezo), rece, wKon * (1 + 0.12 * t + 0.04 * mezo)];
+      cel["lowerarm_" + s] = [wKon * (1 + 0.05 * t), rece, wKon * (1 + 0.05 * t)];
+      cel["hand_" + s] = [Math.pow(w, 0.35), 1, Math.pow(w, 0.35)];
+      cel["thigh_" + s] = [wKon * (1 + 0.16 * t), 1, wKon * (1 + 0.16 * t)];
+      cel["calf_" + s] = [wKon * (1 + 0.06 * t) * 0.99, 1, wKon * (1 + 0.06 * t) * 0.99];
+      cel["foot_" + s] = [Math.pow(w, 0.3), 1, 1];
+    }
+    nalozSkale(korzen, cel);
+    // zmierz czubek głowy przy skali 1 i dobierz k tak, by wzrost był co do centymetra
+    const sk0 = g.scale.clone(); g.scale.set(1, 1, 1); g.updateMatrixWorld(true);
+    const kosc = korzen.getObjectByName("head");
+    let korona = KORONA_MODELU;
+    if (kosc) { kosc.getWorldPosition(_v); g.worldToLocal(_v); korona = _v.y + GLOWA_NAD_KOSCIA * (glowa / k); }
+    g.scale.copy(sk0);
+    k = H / korona;
+  }
+  g.scale.setScalar(k);
+  const w = Math.max(0.8, Math.min(1.42, Math.sqrt(bmi / (BMI_MODELU * k))));
+  const syl: Sylwetka = {
+    budowa: b, k, szer: w,
+    promien: 0.3 * k * w * (1 + 0.15 * tluszcz),
+    bezwl: Math.max(0.8, Math.min(1.6, Math.pow(b.waga / 78, 0.7) * (1 + Math.max(0, bmi - 25) * 0.04))),
+    skok: Math.max(0, Math.min(0.32, 0.05 + ((skocz ?? 50) - 45) / 55 * 0.2 - Math.max(0, bmi - 24) * 0.02)),
+  };
+  g.userData.sylwetka = syl;
+  return syl;
+}
+
+/** Sylwetka postaci (lub undefined dla postaci proceduralnej). */
+export const sylwetka = (g: THREE.Object3D | undefined): Sylwetka | undefined => g?.userData.sylwetka as Sylwetka | undefined;
