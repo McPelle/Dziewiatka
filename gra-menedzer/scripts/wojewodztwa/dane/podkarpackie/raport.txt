@@ -92,21 +92,21 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
 3. KOMPLETNOŚĆ (535 klubów)
    miejscowość                   535/535  (100%)
    współrzędne miejscowości      535/535  (100%)
-   stadion (nazwa)               465/535  (86%)
-   adres obiektu                 465/535  (86%)
-   pojemność                     161/535  (30%)
-   wymiary boiska                 93/535  (17%)
-   rok założenia                 133/535  (24%)
+   stadion (nazwa)               531/535  (99%)
+   adres obiektu                 531/535  (99%)
+   pojemność                     167/535  (31%)
+   wymiary boiska                101/535  (18%)
+   rok założenia                 175/535  (32%)
    artykuł Wikipedii              30/535  (5%)
    barwy (Wikipedia)             169/535  (31%)
    barwy z herbu                 338/535  (63%)
    komplety strojów               17/535  (3%)
    przydomek                      15/535  (2%)
-   herb                          507/535  (94%)
+   herb                          526/535  (98%)
    BEZ miejscowości: —
    bez współrzędnych: —
-   bez herbu: ['AP Wisłok Strzyżów', 'Błękitni Maćkówka', 'Cresovia Kalników', 'Dragon Glinik Nowy', 'GAS Baranów Sandomierski', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'KP Zarzecze', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Munina', 'LKS Olszynka', 'OKS Mokrzyszów', 'Olimpia Boratyn', 'Pasja Krosno', 'Piastovia Miejsce Piastowe', 'Potok Dobrynin', 'San Mrzygłód', 'TS Jodłowa', 'ULKS Czerteż', 'Wiar Sierakośce', 'Łazowianka Łazy (Podkarpackie)']
-   bez stadionu w protokołach: ['AP Wisłok Strzyżów', 'Apollo Dulcza Mała', 'Atlantic Chałupki Dębniańskie', 'Atut II Podborze', 'Błażowianka II Błażowa', 'Błyskawica Rozbórz', 'Błękitni Maćkówka', 'Ceramika Harasiuki', 'Cresovia Kalników', 'Czardasz Osiek Jasielski', 'Dragon Glinik Nowy', 'GAS Baranów Sandomierski', 'GKS Groble', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Gabry Łukowe', 'Grabniak Hucisko', 'Grom Krzemienica', 'Herosi Krzaki-Słomiana', 'Iwonka II Iwonicz', 'JKS Jasionów', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'Jasiołka Jaśliska', 'Jasiołka Świerzowa', 'Jutrzenka Jaćmierz', 'KS II Arłamów', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Golcowa', 'LKS II Pustków', 'LKS Miękisz Nowy', 'LKS Munina', 'LKS Odrzechowa', 'LKS Olszynka', 'LKS Płowce/Stróże Małe', 'LKS Warzyce', 'Madras Goleszów', 'Nafta Chorkówka', 'Olimpia Boratyn', 'Olimpia II Pysznica', 'Orkan Markowce', 'Pasja Krosno', 'Piast II Wadowice Górne', 'Piast Nowosielce', 'Piastovia Miejsce Piastowe', 'Pogórze Husów', 'Potok Dobrynin', 'Rada Orzechowce', 'Roztocze Ruda Różaniecka', 'San Mrzygłód', 'Sanovia Michałówka', 'Santos Piwoda', 'Słowianin II Grębów', 'TS Jodłowa', 'Tytan Konieczkowa', 'ULKS Czerteż', 'Victoria II Czermin', 'Walawianka Walawa', 'Wesoła Zadąbrowie', 'Wiar Sierakośce', 'Wisłoka Borowa', 'Wisłoka Błażkowa', 'Wojak Kramarzówka', 'Zalew Myczkowce', 'Zgoda II Zarszyn']
+   bez herbu: ['AP Wisłok Strzyżów', 'GAS Baranów Sandomierski', 'GKS Trzebownisko/KS Stobierna II', 'KS Pełnatycze', 'Korona Bojanów', 'LKS Olszynka', 'Olimpia Boratyn', 'Pasja Krosno', 'Wiar Sierakośce']
+   bez stadionu w protokołach: ['Piast Nowosielce', 'Pogórze Husów', 'Santos Piwoda', 'Wisłoka Borowa']
 
 4. ŚCIEŻKI KARIERY (21)
    Podkarpackie — Dębica I                       IV liga podkarpacka → Klasa okręgowa — podkarpacka (Dębica) → Klasa A — podkarpacka (Dębica) → Klasa B — podkarpacka (Dębica I)
@@ -137,18 +137,18 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
    BRAK: Zasady awansów klas A/B: pobrano uchwałę Podokręgu Rzeszów (2026/27) i zasady Krosno/Dębica 2025/26; Jarosław i Stalowa Wola — brak opublikowanych PDF (przydział grup wg nazwy podokręgu i położenia klubów).
    BRAK: Nagrody za mistrzostwa lig — brak potwierdzonych źródeł (tylko nagrody PP wg regulaminu).
 
-6. STADIONY 3D (OSM, scripts/stadiony): 436/535 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 437/535 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | podkarpackie
-   herb                      99%    98%   100%    99%    99%   100%   100%   100%    99%    99%     0%  |   94%
-   rok założenia             58%    83%    79%    91%    58%    81%    68%    76%    90%    65%     0%  |   24%
-   pojemność                 99%    75%    99%    76%    47%    97%    74%    95%    99%    77%     0%  |   30%
-   barwy                     46%    86%    65%    98%    54%    71%    81%    73%    91%    58%     0%  |   94%
+   herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%     0%  |   98%
+   rok założenia             60%    83%    79%    91%    60%    81%    62%    76%    90%    65%     0%  |   32%
+   pojemność                 99%    75%    99%    76%    59%    97%    68%    95%    99%    77%     0%  |   31%
+   barwy                     61%    86%    65%    98%    59%    71%    74%    73%    91%    58%     0%  |   94%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    3%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    2%
-   kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    11%    17%    10%     6%     1%  |    2%
-   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    58%    72%    79%    86%    67%  |   58%
+   kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |    2%
+   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    52%    72%    78%    86%    67%  |   58%
    (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 535)
 
 BŁĘDY KRYTYCZNE: 0

@@ -103,6 +103,9 @@ export const haszOsoby = (klucz: string): number => haszDna(klucz);
 /** DNA trenera gracza (StanGry.trenerDna) — zapamiętywane przez sceny ze stanem gry, używane przez sceny bez niego. */
 let dnaTreneraGracza: number | undefined;
 export function ustawDnaTrenera(dna: number | undefined) { if (dna != null) dnaTreneraGracza = dna; }
+/** Budowa ciała trenera gracza (engine/budowaGra: budowaTreneraGracza) — jak DNA: zapamiętana przez sceny ze stanem gry. */
+let budowaTreneraGracza: BudowaCiala | undefined;
+export function ustawBudoweTrenera(b: BudowaCiala | undefined) { if (b) budowaTreneraGracza = b; }
 /** Postura i mechanika ruchu osoby: ciągłe parametry z hasza (praktycznie żadne dwie osoby nie są takie same). Zakresy dobrane tak, by nie wykręcać ciał. */
 export interface StylOsoby {
   wz: number; bud: number; nogi: number; tulowY: number; barki: number; tusza: number; glowa: number; rece: number; // proporcje
@@ -421,6 +424,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const g = new THREE.Group();
   const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen);
   if (o.dna == null && o.osoba === "trener-moj" && dnaTreneraGracza != null) o = { ...o, dna: dnaTreneraGracza }; // sceny bez stanu gry (konferencja, rozmowa)
+  if (!o.budowa && o.osoba === "trener-moj" && budowaTreneraGracza) o = { ...o, budowa: budowaTreneraGracza };
   const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola);
   const lekka = !!o.lekka;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;

@@ -227,6 +227,7 @@ export function typSylwetki(b: { wzrost: number; bmi: number; somatotyp?: Somato
   if (w <= 173 && bmi >= 24.3) return "krępy";
   if (w <= 171) return grajacy ? "mały technik" : "niski";
   if (bmi >= (grajacy ? 25.5 : 28)) return grajacy ? "masywny" : "puszysty";
+  if (!grajacy && bmi >= 26.5) return "przy kości";
   if (bmi < 21.3) return "chudy";
   if (w >= 190) return "wysoki";
   if (bmi >= 24 && grajacy) return "atletyczny";

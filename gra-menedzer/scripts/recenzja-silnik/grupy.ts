@@ -1,5 +1,5 @@
 // Sonda: liczebność najniższej ligi ścieżki przez kilka sezonów (sztuczne tabele jak scripts/zgodnosc/sprawdz.ts).
-import "./srodowisko";
+import "../testy-gry/srodowisko";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
 import { nowySezon, rozpocznijKariere } from "../../src/engine/sezon";

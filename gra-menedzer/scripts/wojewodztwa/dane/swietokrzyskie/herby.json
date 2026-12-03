@@ -174,10 +174,15 @@
  "5964": {
   "status": "nowy",
   "klucz": "5964",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5964.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/08/NidaPinczow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/nida-pinczow/",
+  "opis": "bazaherbow.pl: „Nida Pińczów” (Powiat pińczowski)",
+  "podobienstwo": 0.896,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/5964.jpg",
   "kolory": [
-   "#f0f030",
-   "#103090"
+   "#f0f010",
+   "#7070f0"
   ]
  },
  "5203": {

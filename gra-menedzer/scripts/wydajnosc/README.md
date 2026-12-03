@@ -65,3 +65,17 @@ Hak `src/ui/pomiarWydajnosci.ts` działa tylko, gdy narzędzie ustawi `window.__
   Do oceny optymalizacji silnika używaj `profilSilnika.ts` naprzemiennie przed/po na tej samej migawce kodu i porównuj
   **odcisk** — musi być identyczny (czyste przyspieszenie, ten sam przebieg gry).
 * Service worker jest w pomiarze zablokowany (inaczej w tle pobierałby wszystkie części gry i herby).
+* **Determinizm**: moduł silnika nie może zapamiętać `Math.random` przy imporcie (`const los = Math.random`) — taka
+  referencja omija ziarno ustawiane później (`testy-gry/srodowisko` → `ustawZiarno`, `generatorTreningu/los` → `zLosem`)
+  i daje rzadki inny odcisk przy tym samym ziarnie (tak było w `engine/wydzialGier.ts`: protest po meczu losowany „naprawdę”).
+  Zawsze `() => Math.random()`.
+
+## Runda 2 (strażnicy dnia, autoskład, historia klubu)
+
+* `dalejDzien` liczy `Object.values(s.zawodnicy)` raz i podaje listę strażnikom (`zapewnijUmiejetnosci`, `zapewnijDna`,
+  `zapewnijBiografie`); `zapewnijDna` w dniu bez nowych osób robi tylko przejście sprawdzające (mapa DNA → osoba
+  z ostatniego pełnego przebiegu; nowa osoba / brak DNA / duplikat → pełny przebieg w tej samej kolejności co dawniej).
+* `autoSklad` / `przydzielSloty`: wartości par (ocena × dopasowanie) liczone raz do macierzy, sortowanie indeksów tym
+  samym porównaniem (stabilne — identyczna kolejność), młodzieżowiec / spoza UE raz na zawodnika.
+* `historiaKlubu`: część stała (media, legendy, ludzie, tradycje, sezony, puchary i rekordy z archiwum) w pamięci po
+  faktach klubu i rozegranych sezonach; co kolejkę tylko rywalizacje, rekordy kadry, trofea i wstęp.

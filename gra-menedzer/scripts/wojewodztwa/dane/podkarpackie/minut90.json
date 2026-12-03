@@ -4822,5 +4822,1011 @@
    "wymiary": "97 x 63 m",
    "oswietlenie": "brak"
   }
+ },
+ "10021": {
+  "id": "28572",
+  "nazwa90": "KS II Arłamów",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28572&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "10020": {
+  "id": "28573",
+  "nazwa90": "Czuwaj II Przemyśl",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28573&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1168": {
+  "id": "10685",
+  "nazwa90": "San Hurko/Hureczko",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10685&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 300,
+   "wymiary": "100 x 54 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9049": {
+  "id": "25789",
+  "nazwa90": "KS Pełnatycze",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25789&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6730": {
+  "id": "18133",
+  "nazwa90": "Wojak Kramarzówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18133&id_sezon=109",
+   "barwy": "biało-zielone",
+   "wymiary": "98 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6169": {
+  "id": "22583",
+  "nazwa90": "KS Kisielów",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22583&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1338": {
+  "id": "5381",
+  "nazwa90": "Błękitni Maćkówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5381&id_sezon=109",
+   "barwy": "błękitne",
+   "pojemnosc": 300,
+   "wymiary": "93 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1333": {
+  "id": "5383",
+  "nazwa90": "Gacovia Gać",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5383&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "1249": {
+  "id": "5407",
+  "nazwa90": "Huragan Rozbórz Długi",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5407&id_sezon=109",
+   "barwy": "czarno-białe",
+   "pojemnosc": 144,
+   "wymiary": "95 x 58 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1244": {
+  "id": "5405",
+  "nazwa90": "Błękitni Wierzbna",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5405&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 250,
+   "wymiary": "100 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1194": {
+  "id": "5387",
+  "nazwa90": "Piast Nowosielce",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5387&id_sezon=109",
+   "barwy": "biało-zielone",
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1193": {
+  "id": "1803",
+  "nazwa90": "Wisłok Świętoniowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1803&id_sezon=109",
+   "barwy": "biało-czarne",
+   "pojemnosc": 600,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1191": {
+  "id": "8626",
+  "nazwa90": "PKS UNUM Babice",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8626&id_sezon=109",
+   "rok": 2004,
+   "zalozenie": "19 lipca 2004",
+   "barwy": "żółto-biało-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "95 x 61 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "1190": {
+  "id": "5415",
+  "nazwa90": "Żuraw Żurawiczki",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5415&id_sezon=109",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "96 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1186": {
+  "id": "5384",
+  "nazwa90": "Wisłoczanka Tryńcza",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5384&id_sezon=109",
+   "barwy": "żółto-czerwono-zielone",
+   "pojemnosc": 250,
+   "wymiary": "100 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1182": {
+  "id": "5413",
+  "nazwa90": "Zorza Jagiełła",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5413&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 350,
+   "oswietlenie": "brak"
+  }
+ },
+ "1059": {
+  "id": "5400",
+  "nazwa90": "Iskra Cieszacin Wielki",
+  "grupa90": "Klasa B 2026/2027, grupa: Przeworsk",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5400&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1315": {
+  "id": "11929",
+  "nazwa90": "Tanew Wola Wielka",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11929&id_sezon=109",
+   "rok": 2006,
+   "zalozenie": "7 października 2006",
+   "barwy": "niebieskie",
+   "pojemnosc": 400,
+   "wymiary": "94 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1312": {
+  "id": "7064",
+  "nazwa90": "Błękitni Zalesie",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7064&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "wymiary": "95 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1311": {
+  "id": "5368",
+  "nazwa90": "Walter Opaka",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5368&id_sezon=109",
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1309": {
+  "id": "1719",
+  "nazwa90": "Unia Łukawiec",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1719&id_sezon=109",
+   "rok": 1983,
+   "zalozenie": "17 kwietnia 1983",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "1308": {
+  "id": "7069",
+  "nazwa90": "Leśnik Płazów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7069&id_sezon=109",
+   "barwy": "zielono-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "1256": {
+  "id": "7065",
+  "nazwa90": "LKS Mołodycz",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7065&id_sezon=109",
+   "barwy": "zielono-żółto-czerwone",
+   "pojemnosc": 200,
+   "wymiary": "101 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1254": {
+  "id": "12141",
+  "nazwa90": "LKS Korzenica",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12141&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1108": {
+  "id": "6745",
+  "nazwa90": "Błękitni Futory",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6745&id_sezon=109",
+   "rok": 2001,
+   "zalozenie": "1 października 2001",
+   "barwy": "błękitno-białe",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
+  }
+ },
+ "1104": {
+  "id": "5361",
+  "nazwa90": "Roztocze Ruda Różaniecka",
+  "grupa90": "Klasa B 2026/2027, grupa: Lubaczów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5361&id_sezon=109",
+   "barwy": "zielono-czarno-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "95 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9456": {
+  "id": "27609",
+  "nazwa90": "Strug II Tyczyn",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27609&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8618": {
+  "id": "24211",
+  "nazwa90": "KS II Przybyszówka (Rzeszów)",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24211&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7847": {
+  "id": "10489",
+  "nazwa90": "Korona II Rzeszów",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10489&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "6139": {
+  "id": "5734",
+  "nazwa90": "Mrowlanka Mrowla",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5734&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6137": {
+  "id": "11740",
+  "nazwa90": "Rudzik Rudna Mała",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11740&id_sezon=109",
+   "barwy": "pomarańczowo-czarne",
+   "pojemnosc": 500,
+   "wymiary": "96 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6136": {
+  "id": "7338",
+  "nazwa90": "Dąb Dąbrowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7338&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6131": {
+  "id": "7336",
+  "nazwa90": "Rudnianka Rudna Wielka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7336&id_sezon=109",
+   "barwy": "czarno-czerwono-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "6115": {
+  "id": "15168",
+  "nazwa90": "Start Borek Stary",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15168&id_sezon=109",
+   "barwy": "biało-czarne",
+   "pojemnosc": 200,
+   "wymiary": "102 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1200": {
+  "id": "4379",
+  "nazwa90": "LKS Hermanowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4379&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "pojemnosc": 2000,
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1197": {
+  "id": "5689",
+  "nazwa90": "Bratek Bratkowice",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5689&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "pojemnosc": 600,
+   "wymiary": "102 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "947": {
+  "id": "5699",
+  "nazwa90": "Wisłok Strzyżów",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5699&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 302,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "300 lx"
+  }
+ },
+ "6322": {
+  "id": "18031",
+  "nazwa90": "Grunwald Połomia",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18031&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6128": {
+  "id": "5690",
+  "nazwa90": "Start Lubenia",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5690&id_sezon=109",
+   "pojemnosc": 500,
+   "wymiary": "96 x 52 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "6127": {
+  "id": "7295",
+  "nazwa90": "Albatros Szufnarowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7295&id_sezon=109",
+   "barwy": "niebieskie",
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6126": {
+  "id": "7330",
+  "nazwa90": "Grom Mogielnica",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7330&id_sezon=109",
+   "rok": 1999,
+   "zalozenie": "27 kwietnia 1999",
+   "oswietlenie": "brak"
+  }
+ },
+ "6123": {
+  "id": "7300",
+  "nazwa90": "Huragan Kozłówek",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7300&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6122": {
+  "id": "9027",
+  "nazwa90": "Korona Dobrzechów",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9027&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 300,
+   "wymiary": "105 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1209": {
+  "id": "7292",
+  "nazwa90": "Sokół Grodzisko",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7292&id_sezon=109",
+   "rok": 1996,
+   "zalozenie": "12 września 1996",
+   "pojemnosc": 1000,
+   "wymiary": "95 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1202": {
+  "id": "5694",
+  "nazwa90": "Granit Wysoka Strzyżowska",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5694&id_sezon=109",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "10022": {
+  "id": "28521",
+  "nazwa90": "AP Wisłok Strzyżów",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów II - Strzyżów",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28521&id_sezon=109",
+   "rok": 2023,
+   "zalozenie": "15 czerwca 2023",
+   "barwy": "niebiesko-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "7392": {
+  "id": "20900",
+  "nazwa90": "HALO Hyżne",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów III - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20900&id_sezon=109",
+   "rok": 2017,
+   "zalozenie": "19 lipca 2017",
+   "pojemnosc": 200,
+   "wymiary": "102 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6124": {
+  "id": "7554",
+  "nazwa90": "Galicja Chmielnik",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów III - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7554&id_sezon=109",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 300,
+   "wymiary": "80 x 50 m",
+   "oswietlenie": "70 lx"
+  }
+ },
+ "6119": {
+  "id": "7544",
+  "nazwa90": "Pogórze Husów",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów III - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7544&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "103 x 57 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6112": {
+  "id": "12753",
+  "nazwa90": "Orzeł Harta",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów III - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12753&id_sezon=109",
+   "rok": 2005,
+   "zalozenie": "15 lipca 2005",
+   "barwy": "niebiesko-zółto-czarno-białe",
+   "pojemnosc": 250,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1164": {
+  "id": "7279",
+  "nazwa90": "Czarni Kraczkowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów III - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7279&id_sezon=109",
+   "barwy": "czarno-białe",
+   "pojemnosc": 500,
+   "wymiary": "90 x 52 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1158": {
+  "id": "11742",
+  "nazwa90": "Arka Albigowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów III - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11742&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "10023": {
+  "id": "12740",
+  "nazwa90": "Błażowianka II Błażowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów III - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12740&id_sezon=109",
+   "barwy": "zielono-biało-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "8681": {
+  "id": "24213",
+  "nazwa90": "Włókniarz II Rakszawa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24213&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6157": {
+  "id": "7552",
+  "nazwa90": "Wisłok Czarna",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7552&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 300,
+   "wymiary": "102 x 58 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6118": {
+  "id": "12751",
+  "nazwa90": "Orzeł Wysoka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12751&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "23 stycznia 2003",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "97 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6107": {
+  "id": "24212",
+  "nazwa90": "Budovia Budy Łańcuckie",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24212&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6105": {
+  "id": "7545",
+  "nazwa90": "Brzeg Białobrzegi",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7545&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 350,
+   "wymiary": "90 x 52 m",
+   "oswietlenie": "120 lx"
+  }
+ },
+ "6104": {
+  "id": "7277",
+  "nazwa90": "Dąb Kosina",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7277&id_sezon=109",
+   "barwy": "czarno-bordowe",
+   "pojemnosc": 500,
+   "wymiary": "96 x 54 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1162": {
+  "id": "7548",
+  "nazwa90": "Wola Dalsza",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7548&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 500,
+   "wymiary": "96 x 58 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "1161": {
+  "id": "10079",
+  "nazwa90": "ŁKS Łukawiec",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10079&id_sezon=109",
+   "rok": 2005,
+   "zalozenie": "24 maja 2005",
+   "barwy": "granatowo-bordowe",
+   "pojemnosc": 300,
+   "wymiary": "106 x 68 m",
+   "oswietlenie": "300 lx"
+  }
+ },
+ "1160": {
+  "id": "5411",
+  "nazwa90": "Szarotka Rogóżno",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5411&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1157": {
+  "id": "5692",
+  "nazwa90": "Leśna Wólka Podleśna",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5692&id_sezon=109",
+   "barwy": "czerwono-niebiesko-zielone",
+   "pojemnosc": 250,
+   "wymiary": "100 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1156": {
+  "id": "7551",
+  "nazwa90": "Palkovia Palikówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7551&id_sezon=109",
+   "barwy": "biało-niebiesko-czarne",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "1155": {
+  "id": "7595",
+  "nazwa90": "Start Brzóza Stadnicka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7595&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1500,
+   "wymiary": "101 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "10047": {
+  "id": "28722",
+  "nazwa90": "GKS II Trzebownisko",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów IV - Łańcut",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28722&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9460": {
+  "id": "27615",
+  "nazwa90": "Victoria II Czermin",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27615&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9262": {
+  "id": "26593",
+  "nazwa90": "Strażak II Grochowe",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26593&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8135": {
+  "id": "23268",
+  "nazwa90": "Grom Krzemienica",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23268&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6099": {
+  "id": "8073",
+  "nazwa90": "Wisła Gliny Małe",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8073&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 450,
+   "oswietlenie": "brak"
+  }
+ },
+ "6096": {
+  "id": "9280",
+  "nazwa90": "Rzędzian Rzędzianowice",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9280&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "6095": {
+  "id": "12042",
+  "nazwa90": "Grunwald Padew Narodowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12042&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "100 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6094": {
+  "id": "9278",
+  "nazwa90": "Błysk Górki",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9278&id_sezon=109",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
+  }
+ },
+ "6093": {
+  "id": "9279",
+  "nazwa90": "Wisłoka Borowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9279&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "6083": {
+  "id": "8072",
+  "nazwa90": "Wiśnia Trzciana",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8072&id_sezon=109",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1151": {
+  "id": "1579",
+  "nazwa90": "Sokół Malinie",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1579&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1148": {
+  "id": "8079",
+  "nazwa90": "Pitmark Jaślany",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8079&id_sezon=109",
+   "barwy": "niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "1146": {
+  "id": "1062",
+  "nazwa90": "Jutrzenka Ławnica",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów V - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1062&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "wymiary": "96 x 46 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9461": {
+  "id": "27616",
+  "nazwa90": "Piast II Wadowice Górne",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27616&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9264": {
+  "id": "26594",
+  "nazwa90": "Atut II Podborze",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26594&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8682": {
+  "id": "24214",
+  "nazwa90": "KS SMP Tuszyma",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24214&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8134": {
+  "id": "7273",
+  "nazwa90": "Madras Goleszów",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7273&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7866": {
+  "id": "22352",
+  "nazwa90": "Janovia Janowiec",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22352&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "7865": {
+  "id": "22359",
+  "nazwa90": "Sokół Pień",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22359&id_sezon=109",
+   "barwy": "niebiesko-pomarańczowe",
+   "oswietlenie": "brak"
+  }
  }
 }

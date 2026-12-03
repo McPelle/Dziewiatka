@@ -1,0 +1,249 @@
+# Lokalizacja obiektu klubu (v2) — boisko-centryczna: najpierw ustalamy PEWNY punkt zaczepienia (miejscowość z Nominatim
+# z podpowiedziami z danych gry: województwo, „(k. X)”, kod/miejscowość z adresu; dokładny adres stadionu z danych gry),
+# potem w OSM (Overpass) szukamy narysowanych boisk piłkarskich (leisure=pitch + sport=soccer / bez sportu, leisure=stadium,
+# sports_centre) w promieniu i wybieramy:
+#   1. boisko/obiekt, którego nazwa (albo nazwa obejmującego stadionu/ośrodka, operator, klub) pasuje do klubu lub stadionu,
+#   2. najbliższe duże boisko przy dokładnym adresie stadionu (numer domu) albo ulicy,
+#   3. w miejscowości z jednym klubem — duże boisko, którego najbliższą miejscowością w OSM jest właśnie ta miejscowość
+#      (nie boisko sąsiedniej wsi); przy kilku — z trybunami/stadionem, potem największe i najbliższe centrum,
+#   4. bez narysowanego boiska, gdy miejscowość jest pewna — wolne miejsce przy centrum (otoczenie z OSM, obiekt z profilu).
+# Zwraca słownik jak w dane/obiekty.json: lat, lon, zapytanie, typ, pewnosc (+ 'osm' boiska do analizy) albo None.
+import math, re, unicodedata
+import siec
+
+OGOLNE = set('''ks lks gks mks uks luks klks sks kks tks zks lzs ap akademia pilkarska pilkarski sportowa sportowy sportowe klub
+stowarzyszenie fc sp sa spolka miejski miejska gminny gminna gminne stadion stadionu boisko boiska sportowe sportowego obiekt
+centrum osrodek osrodka orlik kompleks im imienia w we na przy pod nad i z ze ul ulica al os the team football soccer gornik
+ii iii iv rezerwy junior juniorzy mlodziezowy mlodziez szkola sms ss'''.split())
+SLABE = {'gornik', 'orzel', 'start', 'sokol', 'iskra', 'unia', 'polonia', 'wisla', 'odra', 'warta', 'lech', 'victoria', 'lechia',
+         'pogon', 'olimpia', 'zryw', 'grom', 'huragan', 'burza', 'piast', 'czarni', 'blekitni', 'zieloni', 'orleta', 'tecza', 'jutrzenka',
+         'promien', 'błysk', 'blysk', 'blyskawica', 'gwiazda', 'kolejarz', 'ludowy', 'rolnik', 'strazak', 'hetman', 'granica', 'zorza'}
+
+def norm(s):
+    s = (s or '').replace('ł', 'l').replace('Ł', 'L')
+    s = ''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn').lower()
+    return re.sub(r'[^a-z0-9]+', ' ', s).strip()
+
+def miejscowosc(k):
+    """Nazwa miejscowości bez dopisków: „Zawada (k. Opola)” → („Zawada”, „Opola”); błędne „Myślenic)” z nazwy klubu."""
+    m = k['miasto']; blisko = None
+    r = re.search(r'\(k\.\s*([^)]+)\)', k['nazwa'] + ' ' + m)
+    if r: blisko = r.group(1).strip()
+    if m.endswith(')') and '(' not in m or (blisko and norm(m).startswith(norm(blisko)[:5])):
+        przed = k['nazwa'].split('(')[0].split()
+        m = przed[-1] if przed else m
+    m = re.sub(r'\s*\(.*?\)\s*', ' ', m).strip()
+    return m, blisko
+
+def tokeny(k, miasto):
+    """Charakterystyczne słowa klubu i stadionu (bez nazwy miejscowości i słów ogólnych) — do porównania z nazwami w OSM."""
+    mw = set(norm(miasto).split())
+    def slowa(s): return [w for w in norm(s).split() if len(w) >= 4 and w not in OGOLNE and w not in mw and not w.isdigit()]
+    klub = slowa(re.sub(r'\(.*?\)', '', k['nazwa']))
+    stad = [w for w in slowa(k.get('stadion', '')) if w not in klub]
+    return klub, stad
+
+def pasuje(tok, tekst):
+    """Słowo pasuje z dokładnością do odmiany (Polonia/Polonii, Hutnik/Hutnika): wspólny przedrostek ≥ długość−2 (min. 4)."""
+    for w in norm(tekst).split():
+        n = 0
+        for a, b in zip(tok, w):
+            if a != b: break
+            n += 1
+        if n >= max(4, min(len(tok), len(w)) - 2): return True
+    return False
+
+def odl(a, b, c, d): return math.hypot((d - b) * 111320 * math.cos(math.radians(a)), (c - a) * 110540)
+
+def pole_m2(pts):
+    if len(pts) < 3: return 0
+    la0 = pts[0][0]; xy = [((q[1] - pts[0][1]) * 111320 * math.cos(math.radians(la0)), (q[0] - la0) * 110540) for q in pts]
+    a = 0
+    for i in range(len(xy)): x1, y1 = xy[i]; x2, y2 = xy[(i + 1) % len(xy)]; a += x1 * y2 - x2 * y1
+    return abs(a) / 2
+
+def w_wielokacie(p, poly):
+    x, y = p[1], p[0]; w = False; j = len(poly) - 1
+    for i in range(len(poly)):
+        yi, xi = poly[i]; yj, xj = poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi: w = not w
+        j = i
+    return w
+
+MIEJSCA = ('city', 'town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling', 'borough')
+
+def kandydaci(lat, lon, r):
+    """Boiska piłkarskie w promieniu r m wraz z nazwami obejmujących obiektów, trybunami i miejscowościami w okolicy."""
+    zap = f'''[out:json][timeout:80];(
+way["leisure"="pitch"](around:{r},{lat:.6f},{lon:.6f});
+way["leisure"~"^(stadium|sports_centre)$"](around:{r},{lat:.6f},{lon:.6f});
+relation["leisure"~"^(stadium|sports_centre|pitch)$"](around:{r},{lat:.6f},{lon:.6f});
+way["building"~"^(grandstand|stadium)$"](around:{r},{lat:.6f},{lon:.6f});
+way["leisure"="bleachers"](around:{r},{lat:.6f},{lon:.6f});
+node["place"~"^({'|'.join(MIEJSCA)})$"](around:{r + 2500},{lat:.6f},{lon:.6f});
+);out tags geom;'''
+    js = siec.overpass_json(zap)
+    if js is None: return None
+    boiska, obiekty, trybuny, miejsca = [], [], [], []
+    for e in js.get('elements', []):
+        t = e.get('tags', {})
+        if e['type'] == 'node':
+            if t.get('place') and t.get('name'): miejsca.append((e['lat'], e['lon'], t['name'], t['place']))
+            continue
+        if e['type'] == 'way': pierscienie = [[(g['lat'], g['lon']) for g in e.get('geometry') or [] if g]]
+        else: pierscienie = [[(g['lat'], g['lon']) for g in m.get('geometry') or [] if g] for m in e.get('members', []) if m.get('type') == 'way' and m.get('role', 'outer') in ('outer', '')]
+        pierscienie = [p for p in pierscienie if len(p) >= 3]
+        if not pierscienie: continue
+        pts = max(pierscienie, key=len)
+        c = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        if t.get('leisure') == 'pitch' and e['type'] == 'way':
+            sp = t.get('sport', '')
+            if sp and 'soccer' not in sp and 'football' not in sp: continue
+            boiska.append({'id': str(e['id']), 'c': c, 'pole': pole_m2(pts[:-1] if pts[0] == pts[-1] else pts), 'tags': t, 'pts': pts})
+        elif t.get('leisure') in ('stadium', 'sports_centre', 'pitch'): obiekty.append({'t': t, 'pier': pierscienie, 'c': c})
+        else: trybuny.append(c)
+    for b in boiska:
+        nz = [b['tags'].get(x, '') for x in ('name', 'official_name', 'alt_name', 'operator', 'club', 'description', 'addr:street')]
+        b['stadion'] = False
+        for o in obiekty:
+            if any(w_wielokacie(b['c'], p) for p in o['pier']):
+                nz += [o['t'].get(x, '') for x in ('name', 'official_name', 'alt_name', 'operator', 'club', 'addr:street')]
+                if o['t'].get('leisure') == 'stadium': b['stadion'] = True
+        b['nazwy'] = ' '.join(x for x in nz if x)
+        b['trybuny'] = sum(1 for c in trybuny if odl(b['c'][0], b['c'][1], c[0], c[1]) < 95)
+        b['miejsce'] = min(miejsca, key=lambda m: odl(b['c'][0], b['c'][1], m[0], m[1]), default=None)
+    return boiska, obiekty, miejsca
+
+def czysc_adres(a):
+    a = re.sub(r'\s*(lok\.?|m\.|lokal)\s*\d+\w*', '', a, flags=re.I)
+    a = re.sub(r'(\d+[a-zA-Z]?)\s*/\s*\d+\w*', r'\1', a)
+    return a.strip(' ,')
+
+def punkt_miejscowosci(k, miasto, blisko):
+    """Środek miejscowości (place) z Nominatim: najpierw w oknie wokół współrzędnych z gry, potem w województwie
+    (z podpowiedzią „k. X” / miejscowością z adresu). Zwraca (lat, lon, typ_miejsca) albo None."""
+    gps = k.get('gps'); woj = k.get('woj') or ''
+    podp = [norm(x)[:max(4, len(norm(x)) - 2)] for x in ([blisko] if blisko else [])]
+    ad = k.get('adres') or ''
+    r = re.search(r'\d\d-\d\d\d\s+([^,]+)', ad)
+    if r and norm(r.group(1)) != norm(miasto): podp.append(norm(r.group(1))[:max(4, len(norm(r.group(1))) - 2)])
+    def miejsca(wyn):
+        return [x for x in wyn if (x.get('class') == 'place' and x.get('type') in MIEJSCA) or (x.get('class') == 'boundary' and x.get('type') == 'administrative' and x.get('place_rank', 0) >= 14)]
+    def ocena(x):
+        dn = norm(x.get('display_name', '')); s = 0
+        if norm(x.get('name', '') or x['display_name'].split(',')[0]) == norm(miasto): s -= 50
+        if woj and norm(woj) in dn: s -= 20
+        s -= 30 * sum(1 for p in podp if p in dn)
+        if gps: s += odl(gps[0], gps[1], float(x['lat']), float(x['lon'])) / 1000
+        return s
+    kand = []
+    if gps and not blisko: kand = miejsca(siec.nominatim(miasto, gps, okno=0.6))
+    if not kand: kand = miejsca(siec.nominatim(f'{miasto}, województwo {woj}' if woj else miasto, None, okno=0, limit=12))
+    kand = [x for x in kand if norm(x.get('name', '') or x['display_name'].split(',')[0]) == norm(miasto)] or []
+    if not kand: return None
+    x = min(kand, key=ocena)
+    if gps and not podp and odl(gps[0], gps[1], float(x['lat']), float(x['lon'])) > 40000: return None  # inna miejscowość o tej nazwie
+    return float(x['lat']), float(x['lon']), x.get('type', '')
+
+def punkt_adresu(k, miasto, srodek):
+    """Dokładny adres stadionu (z danych gry) w Nominatim, w oknie wokół miejscowości. (lat, lon, ranga) albo None."""
+    ad = czysc_adres(k.get('adres') or '')
+    if not ad or not re.search(r'[A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ]{3}', ad): return None
+    pyt = [ad]
+    bez = re.sub(r'\d\d-\d\d\d\s*', '', re.sub(r'^(ul\.|al\.|os\.|pl\.)\s*', '', ad, flags=re.I)).strip(' ,')
+    if bez != ad: pyt.append(bez)
+    if norm(miasto) not in norm(bez): pyt.append(f'{bez}, {miasto}')
+    for q in pyt:
+        r = siec.nominatim(q, srodek, okno=0.5)
+        r = [x for x in r if not (x.get('class') == 'place' and x.get('type') in MIEJSCA) and x.get('class') != 'boundary']
+        if r:
+            x = r[0]
+            return float(x['lat']), float(x['lon']), int(x.get('place_rank', 26) or 26), x
+    return None
+
+def wolne_miejsce(lat, lon, m, maks=230):
+    """Miejsce na boisko przy centrum miejscowości bez narysowanego boiska: ≥55 m od budynków, nie w wodzie ani w lesie,
+    jak najbliżej środka. (lat, lon) albo None."""
+    nodes, ways, _ = m
+    bud = []; zakaz = []
+    for refs, t in ways.values():
+        pts = [nodes[r][:2] for r in refs if r in nodes]
+        if not pts: continue
+        if t.get('building'): bud += pts
+        elif (t.get('natural') in ('water', 'wood', 'wetland') or t.get('landuse') in ('forest', 'reservoir', 'cemetery', 'industrial')) and len(pts) > 3: zakaz.append(pts)
+    kx = 111320 * math.cos(math.radians(lat)); ky = 110540
+    bxy = [((b[1] - lon) * kx, (b[0] - lat) * ky) for b in bud]
+    naj = None
+    for dx in range(-maks, maks + 1, 15):
+        for dy in range(-maks, maks + 1, 15):
+            d = math.hypot(dx, dy)
+            if d > maks or (naj and d >= naj[0]): continue
+            if any(abs(bx - dx) < 55 and abs(by - dy) < 55 and math.hypot(bx - dx, by - dy) < 55 for bx, by in bxy): continue
+            p = (lat + dy / ky, lon + dx / kx)
+            if any(w_wielokacie(p, z) for z in zakaz): continue
+            naj = (d, p)
+    return naj[1] if naj else None
+
+def lokalizuj(k, ile_w_miescie, rezerwy_tej_miejscowosci=0):
+    """Lokalizacja v2 (opis na górze pliku). ile_w_miescie — kluby gry w tej miejscowości (rezerwy tego klubu się nie liczą)."""
+    miasto, blisko = miejscowosc(k)
+    pm = punkt_miejscowosci(k, miasto, blisko)
+    srodek = (pm[0], pm[1]) if pm else (tuple(k['gps']) if k.get('gps') else None)
+    if not srodek: return None
+    jedyny = ile_w_miescie - rezerwy_tej_miejscowosci <= 1
+    duze_miasto = pm and pm[2] in ('city',) or not jedyny and ile_w_miescie >= 4
+    pa = punkt_adresu(k, miasto, srodek)
+    if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) > (15000 if duze_miasto else 8000): pa = None  # adres z innej miejscowości
+    kt, ks = tokeny(k, miasto)
+    R = 6000 if duze_miasto else 2200
+    kc = kandydaci(srodek[0], srodek[1], R)
+    if kc is None: return 'blad_sieci'
+    boiska, _, miejsca = kc
+    if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) > R - 400:
+        kc2 = kandydaci(pa[0], pa[1], 900)
+        if kc2: boiska += kc2[0]
+    duze = [b for b in boiska if b['pole'] > 3300]
+    def wynik(b, typ, pewn, q):
+        return {'lat': b['c'][0], 'lon': b['c'][1], 'zapytanie': q, 'typ': typ, 'pewnosc': pewn, 'osm': b['id']}
+    # 1. nazwa (klubu → silnie; stadionu → silnie, gdy słowo nie jest pospolite)
+    def trafienie(b):
+        s = 0
+        for t in kt:
+            if pasuje(t, b['nazwy']): s += 40 if t in SLABE else 100
+        for t in ks:
+            if pasuje(t, b['nazwy']): s += 30 if t in SLABE else 70
+        return s
+    naz = []
+    for b in boiska:
+        s = trafienie(b)
+        if s < 60 or b['pole'] < 1500: continue
+        d = odl(srodek[0], srodek[1], b['c'][0], b['c'][1])
+        if pa: d = min(d, odl(pa[0], pa[1], b['c'][0], b['c'][1]) * 0.5)
+        naz.append((s + min(b['pole'] / 1000, 8) + 10 * b['stadion'] + 3 * min(b['trybuny'], 3) - d / 150, b))
+    if naz:
+        naz.sort(key=lambda x: -x[0]); b = naz[0][1]
+        return wynik(b, 'nazwa_osm', 'pewna', b['nazwy'][:60])
+    # 2. adres stadionu → najbliższe duże boisko (numer domu: 350 m; ulica: 450 m — punkt ulicy to jej środek)
+    if pa:
+        lim = 350 if pa[2] >= 28 else 450
+        bl = sorted(((odl(pa[0], pa[1], b['c'][0], b['c'][1]), b) for b in duze), key=lambda x: x[0])
+        if bl and bl[0][0] < lim and (len(bl) == 1 or bl[1][0] > bl[0][0] + 60 or pa[2] >= 28):
+            return wynik(bl[0][1], 'adres_boisko', 'pewna' if pa[2] >= 28 else 'dobra', czysc_adres(k['adres']))
+        x = pa[3]
+        if x.get('class') == 'leisure' and x.get('type') in ('stadium', 'pitch', 'sports_centre'):
+            return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'adres_obiekt', 'pewnosc': 'pewna'}
+    # 3. miejscowość z jednym klubem: duże boisko tej miejscowości (najbliższa miejscowość w OSM = nasza)
+    if jedyny and pm and not duze_miasto:
+        nm = norm(miasto)
+        nasze = [b for b in duze if b['miejsce'] and norm(b['miejsce'][2]) == nm and odl(srodek[0], srodek[1], b['c'][0], b['c'][1]) < 2000]
+        if not nasze and not any(norm(m[2]) == nm for m in miejsca):  # brak węzła miejscowości w OSM (np. tylko granica) — blisko środka
+            nasze = [b for b in duze if odl(srodek[0], srodek[1], b['c'][0], b['c'][1]) < 1000]
+        if nasze:
+            nasze.sort(key=lambda b: (-(b['stadion'] or b['trybuny'] > 0), -min(b['pole'], 7000) // 1500, odl(srodek[0], srodek[1], b['c'][0], b['c'][1])))
+            return wynik(nasze[0], 'boisko_miejscowosci' if len(nasze) == 1 else 'boisko_miejscowosci_wybor', 'dobra', miasto)
+    # 4. bez narysowanego boiska: dokładny adres albo pewna miejscowość z jednym klubem → wolne miejsce (obiekt z profilu)
+    if pa and pa[2] >= 28: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'adres_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
+    if jedyny and pm and pm[2] in ('village', 'hamlet', 'town', 'suburb', 'isolated_dwelling', 'neighbourhood', 'quarter') and not duze_miasto:
+        if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) < 1500: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'ulica_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
+        return {'lat': srodek[0], 'lon': srodek[1], 'zapytanie': miasto, 'typ': 'miejscowosc_bez_boiska', 'pewnosc': 'miejscowosc', 'wolne': True}
+    return None

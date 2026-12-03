@@ -43,10 +43,15 @@
  "994": {
   "status": "nowy",
   "klucz": "994",
-  "zrodlo": "https://static.regiowyniki.pl/flags/994.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/01/GornikStrachocina.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/gornik-strachocina/",
+  "opis": "bazaherbow.pl: „Górnik Strachocina” (Powiat sanocki)",
+  "podobienstwo": 0.949,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/994.jpg",
   "kolory": [
-   "#107010",
-   "#d01010"
+   "#f01010",
+   "#101010"
   ]
  },
  "1010": {
@@ -157,16 +162,26 @@
  "956": {
   "status": "nowy",
   "klucz": "956",
-  "zrodlo": "https://static.regiowyniki.pl/flags/956.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/WislokWisniowa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wislok-wisniowa/",
+  "opis": "bazaherbow.pl: „Wisłok Wiśniowa” (Powiat strzyżowski)",
+  "podobienstwo": 0.619,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/956.jpg",
   "kolory": [
-   "#1070b0",
+   "#1090b0",
    "#f0f0f0"
   ]
  },
  "1002": {
   "status": "nowy",
   "klucz": "1002",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1002.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2025/04/Strug_Tyczyn.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/strug-tyczyn/",
+  "opis": "bazaherbow.pl: „Strug Tyczyn” (Powiat rzeszowski)",
+  "podobienstwo": 0.803,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1002.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -202,19 +217,29 @@
  "959": {
   "status": "nowy",
   "klucz": "959",
-  "zrodlo": "https://static.regiowyniki.pl/flags/959.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LechiaSM.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lechia-sedziszow-malopolski/",
+  "opis": "bazaherbow.pl: „Lechia Sędziszów Małopolski” (Powiat ropczycko-sędziszowski)",
+  "podobienstwo": 0.75,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/959.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d03050"
+   "#d0d0d0"
   ]
  },
  "944": {
   "status": "nowy",
   "klucz": "944",
-  "zrodlo": "https://static.regiowyniki.pl/flags/944.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/05/KKS_Kolbuszowianka.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/kolbuszowianka-kolbuszowa/",
+  "opis": "bazaherbow.pl: „Kolbuszowianka Kolbuszowa” (Powiat kolbuszowski)",
+  "podobienstwo": 0.607,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/944.jpg",
   "kolory": [
-   "#d05010",
-   "#109030"
+   "#f01030",
+   "#f0f0f0"
   ]
  },
  "1045": {
@@ -247,10 +272,15 @@
  "6087": {
   "status": "nowy",
   "klucz": "6087",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6087.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/AtutPodborze.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/atut-podborze/",
+  "opis": "bazaherbow.pl: „Atut Podborze” (Powiat mielecki)",
+  "podobienstwo": 0.712,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6087.jpg",
   "kolory": [
    "#1050b0",
-   "#1090d0"
+   "#5090d0"
   ]
  },
  "8938": {
@@ -279,10 +309,15 @@
  "1144": {
   "status": "nowy",
   "klucz": "1144",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1144.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/PiastWG.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/piast-wadowice-gorne/",
+  "opis": "bazaherbow.pl: „Piast Wadowice Górne” (Powiat mielecki)",
+  "podobienstwo": 0.75,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1144.jpg",
   "kolory": [
    "#109050",
-   "#303070"
+   "#f0f0f0"
   ]
  },
  "965": {
@@ -678,9 +713,14 @@
  "1004": {
   "status": "nowy",
   "klucz": "1004",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1004.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/WlokniarzRakszawa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wlokniarz-rakszawa/",
+  "opis": "bazaherbow.pl: „Włókniarz Rakszawa” (Powiat łańcucki)",
+  "podobienstwo": 0.745,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1004.jpg",
   "kolory": [
-   "#1090d0",
+   "#30b0f0",
    "#f0f0f0"
   ]
  },
@@ -795,7 +835,12 @@
  "1011": {
   "status": "nowy",
   "klucz": "1011",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1011.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/BlazowiankaBlazowa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blazowianka-blazowa/",
+  "opis": "bazaherbow.pl: „Błażowianka Błażowa” (Powiat rzeszowski)",
+  "podobienstwo": 0.836,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1011.jpg",
   "kolory": [
    "#101010",
    "#109010"
@@ -804,10 +849,15 @@
  "6158": {
   "status": "nowy",
   "klucz": "6158",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6158.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/ZorzaTrzebos.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zorza-trzebos/",
+  "opis": "bazaherbow.pl: „Zorza Trzeboś” (Powiat rzeszowski)",
+  "podobienstwo": 0.847,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6158.jpg",
   "kolory": [
    "#f0f0f0",
-   "#101010"
+   "#f01010"
   ]
  },
  "1196": {
@@ -958,10 +1008,15 @@
  "1117": {
   "status": "nowy",
   "klucz": "1117",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1117.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2025/06/LegStany.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/leg-stany/",
+  "opis": "bazaherbow.pl: „Łęg Stany” (Powiat stalowowolski)",
+  "podobienstwo": 0.841,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1117.jpg",
   "kolory": [
    "#f0f0f0",
-   "#105010"
+   "#109050"
   ]
  },
  "6147": {
@@ -1042,7 +1097,12 @@
  "1037": {
   "status": "nowy",
   "klucz": "1037",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1037.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/ProgresKaweczyn.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/progres-kaweczyn/",
+  "opis": "bazaherbow.pl: „Progres Kawęczyn” (Powiat ropczycko-sędziszowski)",
+  "podobienstwo": 0.918,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1037.jpg",
   "kolory": [
    "#f0f0f0",
    "#f07010"
@@ -1311,10 +1371,15 @@
  "1172": {
   "status": "nowy",
   "klucz": "1172",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1172.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/BCKaszyce.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/bialo-czerwoni-kaszyce/",
+  "opis": "bazaherbow.pl: „Biało-Czerwoni Kaszyce” (Powiat przemyski)",
+  "podobienstwo": 0.852,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1172.jpg",
   "kolory": [
    "#f0f0f0",
-   "#f0d0d0"
+   "#d03030"
   ]
  },
  "1176": {
@@ -1629,7 +1694,12 @@
  "1310": {
   "status": "nowy",
   "klucz": "1310",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1310.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/ZalewSL.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zalew-stary-lubliniec/",
+  "opis": "bazaherbow.pl: „Zalew Stary Lubliniec” (Powiat lubaczowski)",
+  "podobienstwo": 0.819,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1310.jpg",
   "kolory": [
    "#1090d0",
    "#f0f0f0"
@@ -1974,10 +2044,15 @@
  "1279": {
   "status": "nowy",
   "klucz": "1279",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1279.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/Sparta_Osobnica.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sparta-osobnica/",
+  "opis": "bazaherbow.pl: „Sparta Osobnica” (Powiat jasielski)",
+  "podobienstwo": 0.867,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1279.jpg",
   "kolory": [
-   "#f0f010",
-   "#f0f090"
+   "#f0f030",
+   "#507090"
   ]
  },
  "989": {
@@ -2058,7 +2133,12 @@
  "1301": {
   "status": "nowy",
   "klucz": "1301",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1301.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/GuzikowkaKrosno.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/guzikowka-krosno/",
+  "opis": "bazaherbow.pl: „Guzikówka Krosno” (Powiat krośnieński)",
+  "podobienstwo": 0.6,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1301.jpg",
   "kolory": [
    "#101010",
    "#d03010"
@@ -2194,10 +2274,15 @@
  "1201": {
   "status": "nowy",
   "klucz": "1201",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1201.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/KoronaRzeszow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/korona-rzeszow/",
+  "opis": "bazaherbow.pl: „Korona Rzeszów” (Powiat rzeszowski)",
+  "podobienstwo": 0.861,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1201.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d03030"
+   "#b01030"
   ]
  },
  "6132": {
@@ -2330,19 +2415,29 @@
  "1012": {
   "status": "nowy",
   "klucz": "1012",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1012.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/GrodziszczankaGD.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/grodziszczanka-grodzisko-dolne/",
+  "opis": "bazaherbow.pl: „Grodziszczanka Grodzisko Dolne” (Powiat leżajski)",
+  "podobienstwo": 0.83,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1012.jpg",
   "kolory": [
    "#101010",
-   "#d01010"
+   "#f01010"
   ]
  },
  "1163": {
   "status": "nowy",
   "klucz": "1163",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1163.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/PlantatorNienadowka.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/plantator-nienadowka/",
+  "opis": "bazaherbow.pl: „Plantator Nienadówka” (Powiat rzeszowski)",
+  "podobienstwo": 0.776,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1163.jpg",
   "kolory": [
    "#f01010",
-   "#b0d0f0"
+   "#70b0d0"
   ]
  },
  "6111": {
@@ -2424,9 +2519,14 @@
  "7862": {
   "status": "nowy",
   "klucz": "7862",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7862.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StrazakGrochowe.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/strazak-grochowe/",
+  "opis": "bazaherbow.pl: „Strażak Grochowe” (Powiat mielecki)",
+  "podobienstwo": 0.946,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7862.jpg",
   "kolory": [
-   "#109050",
+   "#10b050",
    "#f0f0f0"
   ]
  },
@@ -2465,19 +2565,29 @@
  "6075": {
   "status": "nowy",
   "klucz": "6075",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6075.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/08/Werynianka_Werynia.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/werynianka-werynia/",
+  "opis": "bazaherbow.pl: „Werynianka Werynia” (Powiat kolbuszowski)",
+  "podobienstwo": 0.676,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6075.jpg",
   "kolory": [
    "#f0f0f0",
-   "#101010"
+   "#f01030"
   ]
  },
  "964": {
   "status": "nowy",
   "klucz": "964",
-  "zrodlo": "https://static.regiowyniki.pl/flags/964.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StartWM.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/start-wola-mielecka/",
+  "opis": "bazaherbow.pl: „Start Wola Mielecka” (Powiat mielecki)",
+  "podobienstwo": 0.867,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/964.jpg",
   "kolory": [
-   "#301070",
-   "#f0f050"
+   "#101050",
+   "#f0f010"
   ]
  },
  "6086": {
@@ -2643,10 +2753,15 @@
  "1025": {
   "status": "nowy",
   "klucz": "1025",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1025.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/WisanSkopanie.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wisan-skopanie/",
+  "opis": "bazaherbow.pl: „Wisan Skopanie” (Powiat tarnobrzeski)",
+  "podobienstwo": 0.979,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1025.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "1113": {
@@ -2792,10 +2907,15 @@
  "7859": {
   "status": "nowy",
   "klucz": "7859",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7859.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LechiaSM.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lechia-sedziszow-malopolski/",
+  "opis": "bazaherbow.pl: „Lechia Sędziszów Małopolski” (Powiat ropczycko-sędziszowski)",
+  "podobienstwo": 0.75,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7859.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d03050"
+   "#d0d0d0"
   ]
  },
  "1203": {
@@ -2949,7 +3069,12 @@
  "1231": {
   "status": "nowy",
   "klucz": "1231",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1231.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/DabZdzary.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/dab-zdzary/",
+  "opis": "bazaherbow.pl: „Dąb Żdżary” (Powiat dębicki)",
+  "podobienstwo": 0.97,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1231.jpg",
   "kolory": [
    "#f07010",
    "#f0f0f0"
@@ -2958,10 +3083,15 @@
  "7389": {
   "status": "nowy",
   "klucz": "7389",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7389.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/KamieniarzGolemki.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/kamieniarz-golemki/",
+  "opis": "bazaherbow.pl: „Kamieniarz Golemki” (Powiat dębicki)",
+  "podobienstwo": 0.784,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7389.jpg",
   "kolory": [
    "#f0f010",
-   "#50b0d0"
+   "#101010"
   ]
  },
  "1230": {
@@ -2999,7 +3129,12 @@
  "1240": {
   "status": "nowy",
   "klucz": "1240",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1240.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/VictoriaKidalowice.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/victoria-kidalowice/",
+  "opis": "bazaherbow.pl: „Victoria Kidałowice” (Powiat jarosławski)",
+  "podobienstwo": 0.811,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1240.jpg",
   "kolory": [
    "#d03010",
    "#f0f0f0"
@@ -3091,19 +3226,42 @@
   ]
  },
  "10016": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "10016",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/c/17ee5811f185bf1e9dba26d02fa7b40482e2e3.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://lazy-lazowianka.futbolowo.pl/club/38549",
+  "opis": "futbolowo.pl: LKS Munina (klub 38549, B Klasa Jarosław 2026/27); ten sam znak co Delin Munina w bazaherbow.pl (poprzednia nazwa), napis LKS MUNINA",
+  "kolory": [
+   "#f0f0f0",
+   "#105090"
+  ]
  },
  "1248": {
   "status": "nowy",
   "klucz": "1248",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1248.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/PrzedmiescieJaroslaw.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/przedmiescie-jaroslaw/",
+  "opis": "bazaherbow.pl: „Przedmieście Jarosław” (Powiat jarosławski)",
+  "podobienstwo": 0.815,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1248.jpg",
   "kolory": [
    "#101010",
-   "#f01010"
+   "#d01010"
   ]
  },
  "1258": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1258",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/e/dcd9f95e4b5c7f9480d8b2a9f833c56c8533a2.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://lazy-lazowianka.futbolowo.pl/",
+  "opis": "futbolowo.pl: Łazowianka Łazy (k. Jarosławia) — strona klubu, B Klasa Jarosław 2026/27 (z LKS Munina, Olimpia Boratyn). UWAGA: wyszukiwarka futbolowo daje Łazowiankę Łazy (1923) z Łaz k. Zawiercia (B Klasa Sosnowiec) — inny klub",
+  "kolory": [
+   "#f01030",
+   "#f0f0f0"
+  ]
  },
  "1062": {
   "status": "nowy",
@@ -3150,10 +3308,15 @@
  "1268": {
   "status": "nowy",
   "klucz": "1268",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1268.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/10/PogorzeSG.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/pogorze-srogow-gorny/",
+  "opis": "bazaherbow.pl: „Pogórze Srogów Górny” (Powiat sanocki)",
+  "podobienstwo": 0.944,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1268.jpg",
   "kolory": [
-   "#109030",
-   "#f07010"
+   "#f07010",
+   "#109050"
   ]
  },
  "6014": {
@@ -3168,10 +3331,15 @@
  "995": {
   "status": "nowy",
   "klucz": "995",
-  "zrodlo": "https://static.regiowyniki.pl/flags/995.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/LesnikBaligrod.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lesnik-baligrod/",
+  "opis": "bazaherbow.pl: „Leśnik Baligród” (Powiat leski)",
+  "podobienstwo": 0.943,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/995.jpg",
   "kolory": [
    "#f0f0f0",
-   "#103070"
+   "#303090"
   ]
  },
  "1276": {
@@ -3506,10 +3674,15 @@
  "1295": {
   "status": "nowy",
   "klucz": "1295",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1295.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2025/08/Huragan_Jasionka.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/huragan-jasionka/",
+  "opis": "bazaherbow.pl: „Huragan Jasionka” (Powiat krośnieński)",
+  "podobienstwo": 0.969,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1295.jpg",
   "kolory": [
    "#101010",
-   "#505050"
+   "#f0d030"
   ]
  },
  "5985": {
@@ -3648,7 +3821,12 @@
  "5984": {
   "status": "nowy",
   "klucz": "5984",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5984.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/08/JasiolkaSzebnie.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jasiolka-szebnie/",
+  "opis": "bazaherbow.pl: „Jasiołka Szebnie” (Powiat jasielski)",
+  "podobienstwo": 0.669,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/5984.jpg",
   "kolory": [
    "#f0f0f0",
    "#1090d0"
@@ -3947,7 +4125,12 @@
  "1191": {
   "status": "nowy",
   "klucz": "1191",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1191.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/UNUMBabice.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/unum-babice/",
+  "opis": "bazaherbow.pl: „UNUM Babice” (Powiat przemyski)",
+  "podobienstwo": 0.913,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1191.jpg",
   "kolory": [
    "#f01010",
    "#f0f010"
@@ -3956,10 +4139,15 @@
  "1249": {
   "status": "nowy",
   "klucz": "1249",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1249.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/HuraganRD.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/huragan-rozborz-dlugi/",
+  "opis": "bazaherbow.pl: „Huragan Rozbórz Długi” (Powiat jarosławski)",
+  "podobienstwo": 0.78,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1249.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "1338": {
@@ -3989,9 +4177,14 @@
  "1108": {
   "status": "nowy",
   "klucz": "1108",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1108.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/BlekitniFutory.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blekitni-futory/",
+  "opis": "bazaherbow.pl: „Błękitni Futory” (Powiat lubaczowski)",
+  "podobienstwo": 0.893,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1108.jpg",
   "kolory": [
-   "#f0f0f0",
+   "#105090",
    "#1090f0"
   ]
  },
@@ -4181,19 +4374,29 @@
  "7847": {
   "status": "nowy",
   "klucz": "7847",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7847.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/KoronaRzeszow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/korona-rzeszow/",
+  "opis": "bazaherbow.pl: „Korona Rzeszów” (Powiat rzeszowski)",
+  "podobienstwo": 0.861,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7847.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d03030"
+   "#b01030"
   ]
  },
  "947": {
   "status": "nowy",
   "klucz": "947",
-  "zrodlo": "https://static.regiowyniki.pl/flags/947.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/WislokStrzyzow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wislok-strzyzow/",
+  "opis": "bazaherbow.pl: „Wisłok Strzyżów” (Powiat strzyżowski)",
+  "podobienstwo": 0.759,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/947.jpg",
   "kolory": [
    "#909090",
-   "#1090f0"
+   "#f0f0f0"
   ]
  },
  "6126": {
@@ -4278,7 +4481,12 @@
  "1164": {
   "status": "nowy",
   "klucz": "1164",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1164.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/05/Czarni_Kraczkowa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czarni-kraczkowa/",
+  "opis": "bazaherbow.pl: „Czarni Kraczkowa” (Powiat łańcucki)",
+  "podobienstwo": 0.97,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1164.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -4349,7 +4557,12 @@
  "6157": {
   "status": "nowy",
   "klucz": "6157",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6157.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/WislokCzarna.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wislok-czarna/",
+  "opis": "bazaherbow.pl: „Wisłok Czarna” (Powiat łańcucki)",
+  "podobienstwo": 0.936,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6157.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -4358,9 +4571,14 @@
  "8681": {
   "status": "nowy",
   "klucz": "8681",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8681.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/WlokniarzRakszawa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wlokniarz-rakszawa/",
+  "opis": "bazaherbow.pl: „Włókniarz Rakszawa” (Powiat łańcucki)",
+  "podobienstwo": 0.745,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8681.jpg",
   "kolory": [
-   "#1090d0",
+   "#30b0f0",
    "#f0f0f0"
   ]
  },
@@ -4370,9 +4588,14 @@
  "6104": {
   "status": "nowy",
   "klucz": "6104",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6104.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/06/DabKosina.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/dab-kosina/",
+  "opis": "bazaherbow.pl: „Dąb Kosina” (Powiat łańcucki)",
+  "podobienstwo": 0.923,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6104.jpg",
   "kolory": [
-   "#f0f010",
+   "#f0d010",
    "#f0f0f0"
   ]
  },
@@ -4471,19 +4694,29 @@
  "1151": {
   "status": "nowy",
   "klucz": "1151",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1151.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SokolMalinie.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-malinie/",
+  "opis": "bazaherbow.pl: „Sokół Malinie” (Powiat mielecki)",
+  "podobienstwo": 0.888,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1151.jpg",
   "kolory": [
    "#f0f0f0",
-   "#3070b0"
+   "#105070"
   ]
  },
  "6095": {
   "status": "nowy",
   "klucz": "6095",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6095.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/01/Grunwald_PN.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/grunwald-padew-narodowa/",
+  "opis": "bazaherbow.pl: „Grunwald Padew Narodowa” (Powiat mielecki)",
+  "podobienstwo": 0.818,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6095.jpg",
   "kolory": [
    "#f0f0f0",
-   "#107010"
+   "#d03030"
   ]
  },
  "6083": {
@@ -4507,9 +4740,14 @@
  "9262": {
   "status": "nowy",
   "klucz": "9262",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9262.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StrazakGrochowe.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/strazak-grochowe/",
+  "opis": "bazaherbow.pl: „Strażak Grochowe” (Powiat mielecki)",
+  "podobienstwo": 0.946,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9262.jpg",
   "kolory": [
-   "#109050",
+   "#10b050",
    "#f0f0f0"
   ]
  },
@@ -4543,10 +4781,15 @@
  "1148": {
   "status": "nowy",
   "klucz": "1148",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1148.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/PitmarkJaslany.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/pitmark-jaslany/",
+  "opis": "bazaherbow.pl: „Pitmark Jaślany” (Powiat mielecki)",
+  "podobienstwo": 0.722,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1148.jpg",
   "kolory": [
    "#f0f0f0",
-   "#5090d0"
+   "#1090d0"
   ]
  },
  "6099": {
@@ -4584,7 +4827,12 @@
  "7865": {
   "status": "nowy",
   "klucz": "7865",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7865.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SokolPien.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-pien/",
+  "opis": "bazaherbow.pl: „Sokół Pień” (Powiat mielecki)",
+  "podobienstwo": 0.962,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7865.jpg",
   "kolory": [
    "#f0f0f0",
    "#1070b0"
@@ -4617,10 +4865,15 @@
  "1229": {
   "status": "nowy",
   "klucz": "1229",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1229.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/10/Jamnica_DW.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jamnica-dulcza-wielka/",
+  "opis": "bazaherbow.pl: „Jamnica Dulcza Wielka” (Powiat mielecki)",
+  "podobienstwo": 0.696,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1229.jpg",
   "kolory": [
-   "#f03010",
-   "#f0d030"
+   "#101010",
+   "#f0f010"
   ]
  },
  "7393": {
@@ -4709,10 +4962,15 @@
  "6078": {
   "status": "nowy",
   "klucz": "6078",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6078.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/05/KKS_Kolbuszowianka.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/kolbuszowianka-kolbuszowa/",
+  "opis": "bazaherbow.pl: „Kolbuszowianka Kolbuszowa” (Powiat kolbuszowski)",
+  "podobienstwo": 0.61,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6078.jpg",
   "kolory": [
-   "#d05010",
-   "#109030"
+   "#f01030",
+   "#f0f0f0"
   ]
  },
  "962": {
@@ -4773,10 +5031,15 @@
  "1147": {
   "status": "nowy",
   "klucz": "1147",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1147.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/WilgaWidelka.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wilga-widelka/",
+  "opis": "bazaherbow.pl: „Wilga Widełka” (Powiat kolbuszowski)",
+  "podobienstwo": 0.96,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1147.jpg",
   "kolory": [
-   "#301010",
-   "#f0f0f0"
+   "#101010",
+   "#109030"
   ]
  },
  "1140": {
@@ -4805,10 +5068,15 @@
  "1150": {
   "status": "nowy",
   "klucz": "1150",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1150.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/MarmuryPrzylek.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/marmury-przylek/",
+  "opis": "bazaherbow.pl: „Marmury Przyłęk” (Powiat kolbuszowski)",
+  "podobienstwo": 0.664,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1150.jpg",
   "kolory": [
-   "#d03010",
-   "#109030"
+   "#f0f0f0",
+   "#f01010"
   ]
  },
  "6059": {
@@ -4927,10 +5195,15 @@
  "1112": {
   "status": "nowy",
   "klucz": "1112",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1112.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/UniaSkowierzyn.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/unia-skowierzyn/",
+  "opis": "bazaherbow.pl: „Unia Skowierzyn” (Powiat stalowowolski)",
+  "podobienstwo": 0.78,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1112.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
+   "#303030",
+   "#f0f0f0"
   ]
  },
  "1031": {

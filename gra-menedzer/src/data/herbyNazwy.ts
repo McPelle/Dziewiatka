@@ -3112,6 +3112,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Górnik Lubin": "aw-3095",
   "GLKS Jeżów Sudecki-Czernica": "aw-2641",
   "Tarnovia Tarnów (k. Ząbkowic Śląskich)": "hb-dol-tarnovia-tarnow-zabkowice", // https://tarnovia-tarnow.futbolowo.pl/ (herb https://static.futbolowo.pl/assets/300/1/2/0220654d7c88d12f9948c16c969587081d98df.png) — ten sam znak w tabeli regiowyniki.pl (flags/3023.jpg, Klasa B Wałbrzych III)
+  "KS Wysoka (k. Łaz)": "hb-sla-ks-wysoka-laz", // https://lazowiankab.futbolowo.pl/tabela (B Klasa Sosnowiec, derby z Łazowianką II Łazy; herb https://static.futbolowo.pl/assets/300/2/c/35c1f2abf878a37bce037eb1dbb59fb6ee08db.jpg) — barwy żółto-czarne jak w grze
   "AP Olimpia Grudziądz": "326", // https://akademia.olimpiagrudziadz.com/ — akademia Olimpii Grudziądz S.A. używa herbu GKS „Olimpia” Grudziądz (logo strony akademii)
 };
 uzupelnij(HERB_PO_NAZWIE, HERB_NAZWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

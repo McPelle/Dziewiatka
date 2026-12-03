@@ -5,7 +5,7 @@ import { ladujModele, klatkaRig } from "../../../src/ui/three/pilkarzModel";
 import { stworzPostac, animuj, type Postac } from "../../../src/ui/three/zawodnik3d";
 import { budowaOsoby, opisBudowy, type RolaBudowy } from "../../../src/engine/budowa";
 import { dnaOsoby, type RolaOsoby } from "../../../src/engine/dna";
-import type { Sylwetka } from "../../../src/ui/three/sylwetka3d";
+import { nalozSylwetke, type Sylwetka } from "../../../src/ui/three/sylwetka3d";
 
 type Os = { opis: string; rola: RolaOsoby; rb: RolaBudowy; wzrost?: number; waga?: number; cywil?: boolean; kol: string; poziom?: number; skocz?: number };
 const OSOBY: Os[] = [
@@ -75,6 +75,8 @@ export async function start() {
     await new Promise((r) => setTimeout(r, widok === "glowka" ? 11 : 30));
   }
   const ms = performance.now() - t0;
+  // koszt nałożenia sylwetki (raz przy tworzeniu postaci): 100× na istniejącej postaci
+  let msSyl = 0; { const p = postacie[0], s0 = p.g.userData.sylwetka as Sylwetka; if (p.rig) { const t1 = performance.now(); for (let i = 0; i < 100; i++) nalozSylwetke(p.g, p.rig.korzen, s0.budowa, { barki: 1, nogi: 1, rece: 1 }); msSyl = (performance.now() - t1) / 100; } }
   // pomiar wysokości czubka głowy w świecie (kości) — kontrola „wzrost = cm”
   const v = new THREE.Vector3(), sv = new THREE.Vector3();
   const pomiary = postacie.map((p) => { const h = p.rig?.korzen.getObjectByName("head"); if (!h) return 0; h.getWorldPosition(v); h.getWorldScale(sv); return Math.round((v.y + 0.115 * sv.y - 0.012) * 1000) / 10; });
@@ -82,7 +84,7 @@ export async function start() {
   div.innerHTML = etykiety.map((e, i) => `<div>${e}<br>czubek głowy ${pomiary[i]} cm</div>`).join("");
   document.body.appendChild(div);
   const r0 = postacie[0].rig; const wagi = r0 ? Object.fromEntries(Object.entries(r0.akcje).filter(([, a]) => a.getEffectiveWeight() > 0.01).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)])) : {};
-  (window as unknown as { wynik: unknown }).wynik = { ms, pomiary, wagi, gen: r0?.gen, faza: r0?.faza, jedn: r0?.jednorazowa, poza: postacie[0].poza, vAkt: r0?.vAkt, tr: r0?.akcje.trucht?.weight, trE: r0?.akcje.trucht?.enabled, trR: r0?.akcje.trucht?.isRunning(), klipy: r0 ? Object.keys(r0.akcje).length : 0 };
+  (window as unknown as { wynik: unknown }).wynik = { msSylwetkaNaPostac: msSyl, ms, pomiary, wagi, gen: r0?.gen, faza: r0?.faza, jedn: r0?.jednorazowa, poza: postacie[0].poza, vAkt: r0?.vAkt, tr: r0?.akcje.trucht?.weight, trE: r0?.akcje.trucht?.enabled, trR: r0?.akcje.trucht?.isRunning(), klipy: r0 ? Object.keys(r0.akcje).length : 0 };
   (window as unknown as { gotowe: boolean }).gotowe = true;
 }
 start();

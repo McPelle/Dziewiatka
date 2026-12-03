@@ -64,13 +64,13 @@
  "8634": {
   "status": "nowy",
   "klucz": "8634",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8634.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/1/331582f2c95c90f42bd3f89bad2e6a0fd14031.png",
   "zrodloTyp": "reczne",
-  "strona": "https://regiowyniki.pl/",
-  "opis": "regiowyniki.pl — herb GKS Bełchatów; plik z infoboksu Wikipedii („Stadion GKS Bełchatów (Poland).JPG”) to zdjęcie, nie herb",
-  "poprzednieZrodlo": "pl.wikipedia: GKS Bełchatów — plik Stadion GKS Bełchatów (Poland).JPG",
+  "strona": "https://ksparadyz.futbolowo.pl/club/52",
+  "opis": "futbolowo.pl: GKS Bełchatów (klub 52) — herb klubu 300 px (ten sam plik co GKS II/III); wcześniej regiowyniki flags/8634 (100 px, znak Fundacji Akademia GKS — nie herb klubu); infoboks Wikipedii to zdjęcie stadionu",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8634.jpg",
   "kolory": [
-   "#109030",
+   "#f0f010",
    "#f0f0f0"
   ]
  },

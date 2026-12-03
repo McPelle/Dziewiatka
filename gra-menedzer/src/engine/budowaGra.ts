@@ -107,7 +107,7 @@ export function zapewnijBudowe(s: StanGry, o: { przelicz?: boolean } = {}): numb
     if (!z) continue;
     if (z.wzrost != null && z.waga != null && z.wagaMeczowa != null && !(nowaWersja && z.realny)) continue;
     const real = realnyZawodnik(s, z);
-    if (real?.w && z.wzrost !== real.w) z.wzrost = real.w;
+    if (real?.w && z.wzrost !== real.w && (z.wiek >= 21 || z.wzrost == null || z.wzrost < real.w)) z.wzrost = real.w; // junior, który już urósł w grze, nie „maleje” do danych ze startu
     if (real?.k && (z.wagaMeczowa == null || nowaWersja)) { const d = (z.waga ?? real.k) - (z.wagaMeczowa ?? real.k); z.wagaMeczowa = real.k; z.waga = Math.round((real.k + d) * 10) / 10; }
     if (z.wzrost != null && z.waga != null && z.wagaMeczowa != null) continue;
     const swiezy = z.wzrost == null || z.waga == null;
@@ -223,7 +223,7 @@ export function dzienBudowy(s: StanGry, data: Date): string[] {
       if (z) {
         const kg = Math.round((1.2 + r() * 1.3) * 10) / 10;
         z.waga = Math.round(((z.waga ?? 0) + kg) * 100) / 100; z.forma = Math.max(-5, z.forma - 0.3); s.budowaWesele = dzien;
-        const kto = ["kuzyna", "brata", "kolegi z pracy", "siostry", "szwagra", "kolegi z drużyny juniorów"][Math.floor(r() * 6)];
+        const kto = ["kuzyna", "brata", "kolegi z pracy", "siostry", "szwagra", "przyjaciela z liceum"][Math.floor(r() * 6)];
         out.push(r() < 0.5
           ? `💒 ${z.imie} ${z.nazwisko} wrócił z wesela ${kto} — dwa dni stołu, poprawiny i +${pl(kg)} kg. Trener po rozruchu: „Dziś biegasz z nami, jutro biegasz za nas”.`
           : `💒 Po weselu ${kto} ${z.imie} ${z.nazwisko} na treningu wyraźnie cięższy (+${pl(kg)} kg). Koledzy w szatni nie mieli litości, trener dorzucił mu dodatkowe kółka.`);
@@ -250,9 +250,9 @@ export function wazeniePoUrlopie(s: StanGry, wytrz: (z: Zawodnik) => number): st
   const roz = kadra.map((z) => ({ z, d: (z.waga ?? 0) - (z.wagaMeczowa ?? 0) })).sort((a, b) => b.d - a.d);
   const sr = roz.reduce((a, x) => a + x.d, 0) / roz.length;
   const ciezcy = roz.filter((x) => x.d >= 2);
-  wp.push(`⚖ Ważenie po urlopie: średnio ${sr >= 0 ? "+" : ""}${pl(sr)} kg względem wagi meczowej.${ciezcy.length ? ` Najwięcej przywieźli: ${ciezcy.slice(0, 4).map((x) => `${x.z.nazwisko} +${pl(x.d)} kg`).join(", ")}.` : " Nikt nie przesadził — szatnia w formie."}`);
+  if (Math.abs(sr) >= 0.25 || ciezcy.length) wp.push(`⚖ Ważenie po urlopie: średnio ${sr >= 0 ? "+" : ""}${pl(sr)} kg względem wagi meczowej.${ciezcy.length ? ` Najwięcej przywieźli: ${ciezcy.slice(0, 4).map((x) => `${x.z.nazwisko} +${pl(x.d)} kg`).join(", ")}.` : " Nikt nie przesadził — szatnia w formie."}`);
   const wzorowi = roz.filter((x) => x.d <= 0.3);
-  if (wzorowi.length >= 3) wp.push(`   Wzorowo: ${wzorowi.slice(-3).map((x) => x.z.nazwisko).join(", ")} — waga meczowa trzymana także na wakacjach.`);
+  if (wp.length && wzorowi.length >= 3) wp.push(`   Wzorowo: ${wzorowi.slice(-3).map((x) => x.z.nazwisko).join(", ")} — waga meczowa trzymana także na wakacjach.`);
   if (ciezcy.length) {
     const kara = karaZaKg(k.poziom);
     wp.push(`   Regulamin wewnętrzny: ${kara.includes("skarbonki") ? kara : `${kara} kary`} za każdy kilogram ponad normę (próg 2 kg)${k.poziom >= 6 ? " — kapitan już liczy, na ile starczy na wspólną kolację" : ""}. Dieta i dodatkowe zajęcia u trenera przygotowania fizycznego.`);
@@ -261,8 +261,8 @@ export function wazeniePoUrlopie(s: StanGry, wytrz: (z: Zawodnik) => number): st
   const vo2 = kadra.map((z) => {
     const b = budowaZawodnika(z, k.poziom);
     // Ekstraklasa ~56–60, II liga ~53, okręgówka ~49, klasa B ~46 (amatorzy po pracy); wytrzymałość, nadwaga, BMI, wiek
-    const v = 57 - (k.poziom - 1) * 1.35 + (wytrz(z) - 50) * 0.12 - nadwaga(z) * 0.9 - Math.max(0, b.bmi - 24.5) * 1.1 - Math.max(0, z.wiek - 30) * 0.3;
-    return { z, v: klamra(v, 37, 67) };
+    const v = 59 - (k.poziom - 1) * 1.35 + (wytrz(z) - 50) * 0.12 - nadwaga(z) * 0.9 - Math.max(0, b.bmi - 24.5) * 1.1 - Math.max(0, z.wiek - 30) * 0.3;
+    return { z, v: klamra(v, 36, 67) };
   }).sort((a, b) => b.v - a.v);
   const srV = vo2.reduce((a, x) => a + x.v, 0) / vo2.length;
   wp.push(`🫁 Badania wydolnościowe (bieżnia, VO₂max): średnio ${pl(srV)} ml/kg/min · najlepszy ${vo2[0].z.nazwisko} (${pl(vo2[0].v)}), najsłabszy ${vo2[vo2.length - 1].z.nazwisko} (${pl(vo2[vo2.length - 1].v)}).`);

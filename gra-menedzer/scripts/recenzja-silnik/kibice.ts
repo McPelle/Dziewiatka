@@ -1,4 +1,4 @@
-import { ustawZiarno } from "./srodowisko";
+import { ustawZiarno } from "../testy-gry/srodowisko";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
 import { akcjeKibicow } from "../../src/engine/kibice";
