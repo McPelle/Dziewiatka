@@ -94,6 +94,7 @@ def z_url(url):
         b = open(kl, "rb").read()
     else:
         import time
+        b = None
         for proba in range(8):
             czek = wiki._ost[0] + wiki.ODSTEP - time.time()
             if czek > 0:
@@ -192,6 +193,8 @@ def main():
         zrobione = False
         try:
             for c in kandydaci(k):
+                if re.search(r"/(?:\d+px-)?(?:Flag|Flagge|Drapeau|Bandera|Bandeira|Flaga)_", c["url"]):
+                    continue  # flaga państwowa (np. przekierowanie pliku) — to nie herb federacji
                 im = z_url(c["url"])
                 if im is None:
                     continue
@@ -211,6 +214,10 @@ def main():
             print("ok", kod, META[kod]["zrodlo"], flush=True)
         else:
             brak += 1
+            if ODSWIEZ and kod in META:   # dawny wybór był błędny (flaga / biała wersja) — usuwamy; gra pokaże emblemat zastępczy
+                META.pop(kod)
+                if os.path.exists(cel):
+                    os.remove(cel)
             print("BRAK", kod, flush=True)
         json.dump(META, open(META_P, "w"), ensure_ascii=False, indent=0)
     print("herby", ok, "brak", brak, flush=True)

@@ -282,7 +282,7 @@ export class Widok360 {
       if (e.button > 0) return;
       this.dotknal(); this.trzyma = true; this.v = 0; this.ruszyl = 0;
       try { h.setPointerCapture(e.pointerId); } catch { /* nic */ }
-      const p = xy(e); this.wsk.set(e.pointerId, p); this.ostX = p.x; this.ostY = p.y; this.ostT = performance.now();
+      const p = xy(e); this.wsk.set(e.pointerId, p); this.ostX = p.x; this.ostY = p.y; this.ostT = e.timeStamp;
       if (this.wsk.size === 2) { const [a, b] = [...this.wsk.values()]; this.pinchD = Math.hypot(a.x - b.x, a.y - b.y); }
       h.style.cursor = "grabbing"; this.budz();
     });
@@ -295,7 +295,7 @@ export class Widok360 {
         if (this.pinchD > 0 && d > 0) this.zoomuj(d / this.pinchD, (a.y + b.y) / 2);
         this.pinchD = d; this.ruszyl += 10; e.preventDefault(); return;
       }
-      const t = performance.now(), dt = Math.max(1, t - this.ostT) / 1000;
+      const t = e.timeStamp, dt = Math.max(4, t - this.ostT) / 1000; // czas zdarzeń (nie obsługi) — rzut działa też przy wolnej klatce
       const dx = p.x - this.ostX, dy = p.y - this.ostY; this.ostX = p.x; this.ostY = p.y; this.ostT = t; this.ruszyl += Math.abs(dx) + Math.abs(dy);
       const dk = (dx / W) * PI2 * 0.85; // pełna szerokość widoku ≈ 300°
       this.kat += dk; this.v = 0.6 * this.v + 0.4 * (dk / dt);
@@ -310,7 +310,7 @@ export class Widok360 {
       if (!this.wsk.has(e.pointerId)) return;
       this.wsk.delete(e.pointerId); if (this.wsk.size) { const [a] = [...this.wsk.values()]; this.ostX = a.x; this.ostY = a.y; this.pinchD = 0; return; }
       this.trzyma = false; h.style.cursor = "grab";
-      if (performance.now() - this.ostT > 90) this.v = 0; // palec stał przed puszczeniem — bez rzutu
+      if (e.timeStamp - this.ostT > 140) this.v = 0; // palec stał przed puszczeniem — bez rzutu
       this.v = ogr(this.v, -14, 14);
       // podwójne stuknięcie (dotyk) = reset
       if (e.type === "pointerup" && this.ruszyl < 8) {

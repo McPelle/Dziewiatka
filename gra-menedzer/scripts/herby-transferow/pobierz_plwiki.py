@@ -10,7 +10,7 @@ Z sekcji 0 artykułu ({{Klub piłkarski infobox}}, {{Klub sportowy infobox}} …
   python3 -I scripts/herby-transferow/pobierz_plwiki.py braki.json   → scripts/herby-transferow/dane/plwiki.json (dopisuje)
 
 Zasady: index.php?action=raw (zwykły odczyt źródła strony, jedno zapytanie naraz), uczciwy User-Agent, odstęp ≥ 1 s,
-pamięć podręczna .dane/cache_plwiki (poza repo), przy 429/503 czekamy Retry-After; po 5 odmowach z rzędu kończymy.
+pamięć podręczna .dane/cache_plwiki (poza repo), przy 429/503 czekamy Retry-After, ale nie krócej niż 5, 10, 20… s; po 9 odmowach z rzędu kończymy.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ KAT = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(KAT, ".dane", "cache_plwiki")
 WYJ = os.path.join(KAT, "dane", "plwiki.json")
 UA = "DziewiatkaHerbyTransferow/1.0 (barwy klubow do gry hobbystycznej; zapytania z opoznieniem i pamiecia podreczna)"
-ODSTEP = float(os.environ.get("ODSTEP", "1.0"))
+ODSTEP = float(os.environ.get("ODSTEP", "1.5"))
 _ost = [0.0]
 
 SLOWNIK = [  # rdzeń przymiotnika → kolor (kolejność: dłuższe najpierw)
@@ -60,11 +60,11 @@ def pobierz(tytul: str) -> str:
                 b = ""; break
             if e.code in (429, 503):
                 odmowy += 1
-                if odmowy >= 5:
+                if odmowy >= 9:
                     raise SystemExit("limit Wikipedii — przerwano (dane częściowe zapisane)")
                 ra = e.headers.get("Retry-After", "") if getattr(e, "headers", None) else ""
-                cz = int(ra) if str(ra).isdigit() else 60
-                log(f"[limit] {e.code} — czekam {cz} s ({odmowy}/5)"); time.sleep(min(cz, 180)); continue
+                cz = max(int(ra) if str(ra).isdigit() else 0, 5 * 2 ** (odmowy - 1))  # wspólny adres IP — czekamy coraz dłużej
+                log(f"[limit] {e.code} — czekam {min(cz, 300)} s ({odmowy}/9)"); time.sleep(min(cz, 300)); continue
             log(f"[błąd] {e.code} {tytul}"); return ""
         except Exception as e:  # noqa
             odmowy += 1; log(f"[błąd] {e}"); time.sleep(15)

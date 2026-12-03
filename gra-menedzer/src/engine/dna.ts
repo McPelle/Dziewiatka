@@ -145,6 +145,14 @@ function odwiedzOsoby(s: object, lista: ({ dna?: number } | undefined)[] | undef
  * Koszt: zwykły dzień = jedno przejście zbierające DNA do tablicy + sortowanie liczb; pełny przebieg (zbiór, nowe DNA) tylko,
  * gdy jest osoba bez DNA albo duplikat. `lista` = gotowe Object.values(s.zawodnicy) (dzień liczy je raz dla strażników).
  */
+/** DNA wszystkich osób świata gry (zawodnicy, juniorzy, sztaby, sędziowie, …) — dla generatorów, które nadają DNA z ziarna i muszą
+ *  ominąć zajęte (inaczej zapewnijDna musiałoby je potem podmieniać). */
+export function zajeteDna(s: object): Set<number> {
+  const z = new Set<number>();
+  odwiedzOsoby(s, undefined, (o) => { if (typeof o.dna === "number") z.add(o.dna); return true; }, "AB");
+  return z;
+}
+
 export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; trenerDna?: number; juniorzy?: unknown }, lista?: ({ dna?: number } | undefined)[]): number {
   let n = 0;
   let ile = 0;

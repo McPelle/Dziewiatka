@@ -4,7 +4,7 @@
 //
 // Liczebności (główni na kolegium) są modelem gry — realnie ZPN ma kilkaset sędziów; w grze trzymamy tylu,
 // ilu potrzeba do sensownej rotacji obsad i rankingu awansów/spadków (kilkaset osób na województwo, mało danych w zapisie).
-import { haszDna } from "../dna";
+import { haszDna, zajeteDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
 import { KS_PZPN } from "../../data/sedziowieKs";
@@ -63,11 +63,11 @@ export function kadraSedziow(s: StanGry): KadraSedziow {
     k = { wersja: 1, zpn: zpn.kod, ziarno: ziarnoKariery(s), licznik: 0, osoby: {}, moje: [] };
     z[KLUCZ] = k;
     // prawdziwe listy kolegium najpierw (jeśli wczytane) — generator uzupełnia tylko braki do liczebności klas
-    wstrzyknijRealnych(k, zpn.okregi, podokregGracza(s, zpn.okregi), s.sezon);
+    wstrzyknijRealnych(k, zpn.okregi, podokregGracza(s, zpn.okregi), s.sezon, zajeteDna(s));
     uzupelnijKadre(s, k, s.sezon, true);
   } else if (k.realni !== WERSJA_REALNYCH && realniZpnWczytani()) {
     // stary zapis albo dane wczytane po utworzeniu kadry — dopisz prawdziwych (generowani zostają, imiennicy ustępują)
-    wstrzyknijRealnych(k, zpn.okregi, podokregGracza(s, zpn.okregi), s.sezon);
+    wstrzyknijRealnych(k, zpn.okregi, podokregGracza(s, zpn.okregi), s.sezon, zajeteDna(s));
   }
   return k;
 }
@@ -115,7 +115,7 @@ function nowySedzia(s: StanGry, k: KadraSedziow, klasa: KlasaSedziego, rola: "gl
 export function uzupelnijKadre(s: StanGry, k: KadraSedziow, sezon: number, start: boolean): number {
   const zpn = daneZpnKadry(k);
   const okregi = zpn.okregi.length ? zpn.okregi : [zpn.mian];
-  const zaj = zajete(k); const dnaZaj = new Set(Object.values(k.osoby).map((o) => o.dna));
+  const zaj = zajete(k); const dnaZaj = zajeteDna(s); for (const o of Object.values(k.osoby)) dnaZaj.add(o.dna); // unikalne w całym świecie gry
   let nowi = 0;
   for (const klasa of KLASY) for (const rola of ["glowny", "asystent"] as const) {
     const per = perOkreg(klasa);

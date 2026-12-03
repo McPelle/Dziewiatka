@@ -48,13 +48,13 @@ const WIEK: Record<KlasaSedziego, [number, number]> = { "3liga": [25, 40], "4lig
  * Dopisuje prawdziwych sędziów ZPN do kadry (idempotentne — wersja w k.realni). `okregi` — kolegia ZPN w grze,
  * `podokreg` — kolegium gracza (klasy per-okręg), `sezon` — bieżący sezon. Zwraca liczbę dopisanych osób.
  */
-export function wstrzyknijRealnych(k: KadraSedziow, okregi: string[], podokreg: string | undefined, sezon: number): number {
+export function wstrzyknijRealnych(k: KadraSedziow, okregi: string[], podokreg: string | undefined, sezon: number, dnaSwiata?: Set<number>): number {
   if (!DANE || k.realni === WERSJA_REALNYCH) return 0;
   const lista = DANE.REALNI_ZPN[k.zpn];
   k.realni = WERSJA_REALNYCH;
   if (!lista?.length) return 0;
   const zajeteNazwy = new Map<string, SedziaGen>(Object.values(k.osoby).map((o) => [`${o.imie} ${o.nazwisko}`, o]));
-  const dnaZaj = new Set(Object.values(k.osoby).map((o) => o.dna));
+  const dnaZaj = new Set([...(dnaSwiata ?? []), ...Object.values(k.osoby).map((o) => o.dna)]); // DNA zajęte w świecie gry — bez kolizji z innymi osobami
   const okrDlaGracza = podokreg ?? okregi[0];
   let n = 0;
   lista.forEach((r, i) => {

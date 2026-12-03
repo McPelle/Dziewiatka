@@ -113,9 +113,10 @@ for (const sc of sciezki) {
     if (!p || p.includes(PAUZA)) continue;
     const ob = obsadaNaMecz(s, p[0], p[1]);
     if (pokaz && r < 3) { console.log(`\n  📋 K${r + 1}: ${zapowiedzObsady(s, p[0], p[1])}`); console.log(`  🎙 ${wstepNaZywo(s, ob)}`); }
-    const i = glowni.lastIndexOf(ob.wynik.glowny);
-    if (i >= 0 && glowni.length - i < 4) bledy.push(`${sc.nazwa}: ten sam sędzia ${ob.wynik.glowny} co ${glowni.length - i} kolejki`);
-    glowni.push(ob.wynik.glowny);
+    // reguła rotacji liczy KOLEJKI (pauza drużyny też jest kolejką), nie mecze
+    const ost = glowni.lastIndexOf(ob.wynik.glowny);
+    if (ost >= 0 && r - ost < 4) bledy.push(`${sc.nazwa}: ten sam sędzia ${ob.wynik.glowny} co ${r - ost} kolejki`);
+    glowni[r] = ob.wynik.glowny;
     sedziowiePoKolejce(s, sztucznyWynik(s, p[0], p[1], r * 13 + 1), r);
   }
   // ——— rozliczenia sezonów: awanse/spadki ———
