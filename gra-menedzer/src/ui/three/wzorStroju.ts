@@ -15,6 +15,28 @@ export interface ProjektStroju {
   numer?: string; nazwisko?: string; herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
 }
 
+/** Opcje kompletu (strój 3D i koszulka portretu). */
+export interface OpcjeStroju3D {
+  baza: string; dodatek: string; wzor: string; spodenki?: string; getry?: string;
+  bramkarz?: boolean; tylkoKoszulka?: boolean; tyl?: boolean; numer?: number | string; nazwisko?: string;
+  herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
+  /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
+}
+const rgbK = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const ok = (h: unknown, d: string) => (typeof h === "string" && /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : d);
+/** Krój kołnierza stały dla kompletu (jak w StrojSvg — deterministyczny z kolorów); bramkarz — okrągły. */
+export function kolnierzStroju(baza: string, dodatek: string, bramkarz?: boolean): "okragly" | "V" | "polo" {
+  return bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgbK(baza).reduce((x, y) => x + y, 0) + rgbK(dodatek)[1] * 3) % 5];
+}
+export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
+  const baza = ok(o.baza, "#1f7a43"), dodatek = ok(o.dodatek, "#ffffff");
+  return {
+    baza, dodatek, wzor: (o.wzor as WzorProjektu) || "jednolity", spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
+    bramkarz: o.bramkarz, kolnierz: kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
+    nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy,
+  };
+}
+
 /** Obszary rzutu paneli (metry w układzie modelu): lewy górny róg (x0, y1) i bok kwadratu s. */
 export const RZUT = { koszulka: { x0: -0.37, y1: 1.68, s: 0.74 }, spodenki: { x0: -0.25, y1: 1.1, s: 0.5 } } as const;
 

@@ -4,7 +4,7 @@
 import type { Zawodnik } from "../types";
 import { detale, IDX, type KluczUm } from "../umiejetnosci";
 import { Los } from "./los";
-import { formy, type Formy } from "./osoby";
+import { bier, formy, type Formy } from "./osoby";
 import { profilSzczebla } from "./profil";
 import type { StylAkcji } from "./trenerAI";
 
@@ -97,7 +97,7 @@ const POCZATEK: Record<Budowa, Frag[]> = {
   skrzydlo: [
     { id: "sk1", t: (c) => `${c.A.skrzydlowy.M} dostaje piłkę na ${strona(c)} stronie i rusza na obrońcę` },
     { id: "sk2", t: (c) => `${c.A.boczny.M} podłącza się do ataku ${S(c)} i dobiega do linii końcowej` },
-    { id: "sk3", t: (c) => `${c.A.skrzydlowy.M} ogrywa ${c.A.rywal.D} przy linii bocznej` },
+    { id: "sk3", t: (c) => `${c.A.skrzydlowy.M} ogrywa ${bier(c.A.rywal)} przy linii bocznej` },
     { id: "sk4", t: (c) => `akcja ${S(c)}: ${c.A.boczny.M} zagrywa do ${c.A.skrzydlowy.D}, ten przyspiesza wzdłuż linii` },
     { id: "sk5", t: (c) => `${c.A.skrzydlowy.M} z ${c.A.boczny.N} rozgrywają ścianę na ${strona(c)} flance` },
   ],
@@ -122,9 +122,9 @@ const POCZATEK: Record<Budowa, Frag[]> = {
     { id: "op4", t: (c) => `pułapka pressingowa przy linii bocznej — ${c.A.rywal.M} zamknięty, piłka odebrana` },
   ],
   drybling: [
-    { id: "dr1", t: (c) => `${c.A.strzelec.M} bierze grę na siebie: zwód, drugi i mija ${c.A.rywal.D}` },
+    { id: "dr1", t: (c) => `${c.A.strzelec.M} bierze grę na siebie: zwód, drugi i mija ${bier(c.A.rywal)}` },
     { id: "dr2", t: (c) => `rajd ${c.A.strzelec.D} ${S(c)} — gubi po drodze dwóch rywali` },
-    { id: "dr3", t: (c) => `${c.A.strzelec.M} przekłada piłkę na lepszą nogę i gubi ${c.A.rywal.D}` },
+    { id: "dr3", t: (c) => `${c.A.strzelec.M} przekłada piłkę na lepszą nogę i gubi ${bier(c.A.rywal)}` },
     { id: "dr4", t: (c) => `${c.A.strzelec.M} zakręca ${c.A.rywal.N} przy linii pola karnego` },
   ],
   przerzut: [
@@ -142,7 +142,7 @@ const POCZATEK: Record<Budowa, Frag[]> = {
     { id: "br1", t: (c) => `${c.A.rywal.M} fatalnie podaje do tyłu` },
     { id: "br2", t: (c) => `nieporozumienie w obronie rywala — ${c.A.rywal.M} i bramkarz zostawiają sobie piłkę` },
     { id: "br3", t: (c) => `${c.A.rywal.M} pośliznął się przy przyjęciu` },
-    { id: "br4", t: (c) => `źle wybita piłka przez ${c.A.rywal.D} spada pod nogi ${c.A.pomocnik.D}` },
+    { id: "br4", t: (c) => `źle wybita piłka przez ${bier(c.A.rywal)} spada pod nogi ${c.A.pomocnik.D}` },
   ],
   zbieranie: [
     { id: "zb1", t: (c) => `walka w środku pola, piłka odbija się od kilku nóg i spada pod nogi ${c.A.pomocnik.D}` },
@@ -237,11 +237,11 @@ function wybierzFrag(c: Ctx, pula: Frag[], poprzedni?: string): { f: Frag; t: st
 
 /** Gdy brak konkretnego zawodnika — opis roli w trzech przypadkach. */
 const ROLA_DOM: Record<Rola, Formy> = {
-  bramkarz: { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }, obronca: { M: "obrońca", D: "obrońcy", N: "obrońcą" },
+  bramkarz: { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }, obronca: { M: "obrońca", D: "obrońcy", N: "obrońcą", B: "obrońcę" },
   boczny: { M: "boczny obrońca", D: "bocznego obrońcy", N: "bocznym obrońcą" }, pomocnik: { M: "pomocnik", D: "pomocnika", N: "pomocnikiem" },
   skrzydlowy: { M: "skrzydłowy", D: "skrzydłowego", N: "skrzydłowym" }, napastnik: { M: "napastnik", D: "napastnika", N: "napastnikiem" },
   strzelec: { M: "napastnik", D: "napastnika", N: "napastnikiem" }, asystent: { M: "partner", D: "partnera", N: "partnerem" },
-  rywal: { M: "obrońca rywali", D: "obrońcy rywali", N: "obrońcą rywali" }, rywalBramkarz: { M: "bramkarz rywali", D: "bramkarza rywali", N: "bramkarzem rywali" },
+  rywal: { M: "obrońca rywali", D: "obrońcy rywali", N: "obrońcą rywali", B: "obrońcę rywali" }, rywalBramkarz: { M: "bramkarz rywali", D: "bramkarza rywali", N: "bramkarzem rywali" },
 };
 
 /** Wymyśla budowę akcji prowadzącej do sytuacji (strzału/gola). Deterministyczne z losownika. */

@@ -10,31 +10,14 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { nalozTkanine } from "./zasoby/tkaniny";
-import { malujProjekt, RZUT, type NaszywkaProjektu, type ProjektStroju, type WzorProjektu } from "./wzorStroju";
-import { kluczSponsorow, type SponsorzyStroju } from "../sponsorzyStroju";
+import { malujProjekt, projektZOpcji, RZUT, type ProjektStroju } from "./wzorStroju";
+export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
+import { kluczSponsorow } from "../sponsorzyStroju";
 
 const WERSJA = 1;
-export interface OpcjeStroju3D {
-  baza: string; dodatek: string; wzor: string; spodenki?: string; getry?: string;
-  bramkarz?: boolean; tylkoKoszulka?: boolean; tyl?: boolean; numer?: number | string; nazwisko?: string;
-  herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
-  /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
-}
+import type { OpcjeStroju3D } from "./wzorStroju";
+export type { OpcjeStroju3D } from "./wzorStroju";
 
-const rgb = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const ok = (h: unknown, d: string) => (typeof h === "string" && /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : d);
-/** Krój kołnierza stały dla kompletu (jak w StrojSvg — deterministyczny z kolorów); bramkarz — okrągły. */
-export function kolnierzStroju(baza: string, dodatek: string, bramkarz?: boolean): "okragly" | "V" | "polo" {
-  return bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgb(baza).reduce((x, y) => x + y, 0) + rgb(dodatek)[1] * 3) % 5];
-}
-export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
-  const baza = ok(o.baza, "#1f7a43"), dodatek = ok(o.dodatek, "#ffffff");
-  return {
-    baza, dodatek, wzor: (o.wzor as WzorProjektu) || "jednolity", spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
-    bramkarz: o.bramkarz, kolnierz: kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
-    nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy,
-  };
-}
 export function kluczStroju(o: OpcjeStroju3D): string {
   return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? 1 : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.numer ?? "", o.nazwisko ?? "",
     (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? ""].join("|");

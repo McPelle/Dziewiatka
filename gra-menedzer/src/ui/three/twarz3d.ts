@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
 import { WLOSY_BIN, WLOSY_META, WLOSY_TEX } from "./zasoby/wlosy3d";
 import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
+import { kolnierzStroju, malujProjekt, projektZOpcji, RZUT } from "./wzorStroju";
 
 export type { OsobaTwarzy } from "./twarzParametry";
 export const ROZMIAR_PORTRETU = 256;
@@ -340,6 +342,48 @@ void main(){ vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
   gl_FragColor = vec4(tonuj(kol), 1.0); }
 `;
 
+// ——— koszulka na portrecie: siatka tułowia/ramion z tej samej głowy (wierzchołki poniżej dekoltu, odsunięte po normalnej) —
+// szyja wchodzi w kołnierz bez szczeliny; projekt stroju (wzór, herb, sponsor) z wzorStroju.ts rzutowany jak na modelu piłkarza
+const KOL_GLSL = /* glsl */ `
+float kolnierzY(vec3 p, float typ){
+  float kat = atan(p.x, p.z + 0.075);
+  float y = -0.19 + 0.032 * (1.0 - cos(kat)) * 0.5 - 0.006 * exp(-kat * kat * 9.0);
+  if (typ > 0.5 && typ < 1.5) y -= 0.04 * exp(-kat * kat * 14.0);
+  return y;
+}`;
+const FS_KOSZULKA = /* glsl */ `
+uniform sampler2D tWzor, tSplot; uniform vec3 uDod; uniform float uKolTyp, uDY;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
+${GLSL_SZUM}
+${GLSL_SWIATLO}
+${KOL_GLSL}
+void main(){
+  vec3 p = vRest;
+  float d = p.y - kolnierzY(p, uKolTyp);
+  if (d > 0.0) discard;
+  vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  // rzut projektu: układ modelu piłkarza (metry), dekolt głowy ↔ dekolt koszulki modelu
+  vec3 b = vec3(p.x * 1.08, p.y + uDY, p.z);
+  float przod = smoothstep(-0.25, 0.25, n.z * 1.3 + (p.z + 0.075) * 4.0);
+  vec2 uP = clamp(vec2((b.x - ${RZUT.koszulka.x0.toFixed(3)}) / ${RZUT.koszulka.s.toFixed(3)}, (${RZUT.koszulka.y1.toFixed(3)} - b.y) / ${RZUT.koszulka.s.toFixed(3)}), 0.002, 0.998);
+  vec2 uT = clamp(vec2((-b.x - ${RZUT.koszulka.x0.toFixed(3)}) / ${RZUT.koszulka.s.toFixed(3)}, uP.y), 0.002, 0.998);
+  vec3 kP = texture2D(tWzor, vec2(uP.x * 0.5, 1.0 - uP.y)).rgb, kT = texture2D(tWzor, vec2(0.5 + uT.x * 0.5, 1.0 - uP.y)).rgb;
+  vec3 alb = pow(mix(kT, kP, przod), vec3(2.2));
+  // ściągacz kołnierza (prążek) w kolorze dodatku
+  float sc = smoothstep(-0.0145, -0.011, d);
+  vec3 dod = pow(uDod, vec3(2.2)) * (0.9 + 0.1 * sin(atan(p.x, p.z + 0.075) * 220.0));
+  alb = mix(alb, dod, sc);
+  // dzianina: mapa normalnych splotu (kafel) + miękkie fałdy (szum) — nadruk dostaje to samo światło co materiał
+  vec3 tn = texture2D(tSplot, vec2(p.x, p.y) * 34.0).xyz * 2.0 - 1.0;
+  float f1 = szum(p * vec3(28.0, 16.0, 28.0)) - 0.5, f2 = szum(p * vec3(28.0, 16.0, 28.0) + 9.0) - 0.5;
+  n = normalize(n + vec3(tn.xy * 0.22, 0.0) + vec3(f1, f2 * 0.6, 0.0) * 0.35 * (1.0 - sc));
+  float ao = mix(0.55, 1.0, smoothstep(-0.03, -0.004, d)) * (gl_FrontFacing ? 1.0 : 0.35); // cień pod kołnierzem i wnętrze
+  if (!gl_FrontFacing) n = -n;
+  vec3 kol = swiatloSkory(n, v, alb, 0.12, 0.85, ao, 0.0);
+  gl_FragColor = vec4(tonuj(kol), 1.0);
+}
+`;
+
 const VS_WLOSY = /* glsl */ `
 attribute vec3 aRest; attribute float aD;
 varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD;
@@ -383,6 +427,7 @@ void main(){ vec2 q = vP * 0.5 + 0.5;
 interface Silnik {
   renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; geo: THREE.BufferGeometry; pos: Float32Array; nor: Float32Array;
   matSkora: THREE.ShaderMaterial; matOko: THREE.ShaderMaterial; okulary: THREE.Group[]; kolczyki: THREE.Mesh[]; kok: THREE.Mesh; glowa: THREE.Mesh; fryzury: Map<string, FryzuraSiatka>; matWlosy: THREE.ShaderMaterial;
+  kosz: KoszulkaSiatka;
 }
 let silnik: Silnik | null = null;
 let brakWebGL = false;
@@ -470,9 +515,49 @@ function zbuduj(): Silnik | null {
       // kolor zastępowany (pokrycie robi alpha-to-coverage), alfa sumowana: na tle zostaje 1 (JPEG bez ciemnych obwódek), w trybie bez tła = alfa włosów
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
       uniforms: { tW: { value: null }, uKol: { value: new THREE.Color() }, uSiw: { value: 0 }, uZiarno: { value: 0 }, uObciecie: { value: -1 }, ...uniSwiatla() } });
-    silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa, fryzury: new Map(), matWlosy };
+    const kosz = zbudujKoszulke(d); scena.add(kosz.mesh);
+    silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa, fryzury: new Map(), matWlosy, kosz };
     return silnik;
   } catch { brakWebGL = true; return null; }
+}
+
+interface KoszulkaSiatka { mesh: THREE.Mesh; geo: THREE.BufferGeometry; pos: Float32Array; nor: Float32Array; v: Uint32Array; mat: THREE.ShaderMaterial; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture; klucz: string }
+const kolY = (x: number, y: number, z: number) => { void y; const k = Math.atan2(x, z + 0.075); return -0.19 + 0.032 * (1 - Math.cos(k)) * 0.5 - 0.006 * Math.exp(-k * k * 9); };
+/** Koszulka portretu: trójkąty skóry poniżej dekoltu (z zapasem na wycięcie V), własne wierzchołki (odsuwane po normalnej przy każdym renderze). */
+function zbudujKoszulke(d: GlowaDane): KoszulkaSiatka {
+  const B = d.base, nSk = d.grupy[0][1];
+  const mapa = new Map<number, number>(); const vs: number[] = []; const ind: number[] = [];
+  for (let t = 0; t < nSk; t += 3) {
+    const a = d.idx[t], b = d.idx[t + 1], c = d.idx[t + 2];
+    if (![a, b, c].some((v) => B[v * 3 + 1] < kolY(B[v * 3], B[v * 3 + 1], B[v * 3 + 2]) + 0.012)) continue;
+    for (const v of [a, b, c]) { let j = mapa.get(v); if (j == null) { j = vs.length; mapa.set(v, j); vs.push(v); } ind.push(j); }
+  }
+  const v = Uint32Array.from(vs), n = v.length;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), rest = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) rest[i * 3 + k] = B[v[i] * 3 + k];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute("aRest", new THREE.BufferAttribute(rest, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  geo.setIndex(n > 65535 ? new THREE.BufferAttribute(Uint32Array.from(ind), 1) : new THREE.BufferAttribute(Uint16Array.from(ind), 1));
+  const plotno = document.createElement("canvas"); plotno.width = plotno.height = 4;
+  const tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 4;
+  const splot = new THREE.Texture(); splot.wrapS = splot.wrapT = THREE.RepeatWrapping; splot.colorSpace = THREE.NoColorSpace;
+  const im = new Image(); im.onload = () => { splot.image = im; splot.needsUpdate = true; }; im.src = TK_KOSZULKA_N;
+  const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_KOSZULKA, side: THREE.DoubleSide,
+    uniforms: { tWzor: { value: tex }, tSplot: { value: splot }, uDod: { value: new THREE.Color() }, uKolTyp: { value: 0 }, uDY: { value: 1.744 }, ...uniSwiatla() } });
+  const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.visible = false;
+  return { mesh, geo, pos, nor, v, mat, plotno, tex, klucz: "" };
+}
+/** Ustawia koszulkę portretu za głową (pozycje po morfach + grubość materiału). */
+function ulozKoszulke(k: KoszulkaSiatka, pos: Float32Array, nor: Float32Array) {
+  const d = daneGlowy(), B = d.base;
+  for (let i = 0; i < k.v.length; i++) {
+    const v = k.v[i] * 3; const yk = kolY(B[v], B[v + 1], B[v + 2]); const dy = B[v + 1] - yk;
+    // grubość: 4 mm, przy kołnierzu prążek odstaje do 7 mm (szyja „wchodzi” w kołnierz), wyżej nad dekoltem schodzi do skóry
+    const off = 0.004 + 0.003 * Math.exp(-(((dy + 0.008) / 0.008) ** 2)) - Math.max(0, dy) * 0.25;
+    for (let j = 0; j < 3; j++) { k.pos[i * 3 + j] = pos[v + j] + nor[v + j] * off; k.nor[i * 3 + j] = nor[v + j]; }
+  }
+  (k.geo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; (k.geo.getAttribute("normal") as THREE.BufferAttribute).needsUpdate = true;
 }
 
 /** Okulary (oprawki + szkła) w skali głowy portretowej — także dla modeli w scenach 3D (twarzModelu.ts). */
@@ -586,11 +671,23 @@ function renderuj(o: OsobaTwarzy): string | null {
       const sw = p.siwizna; (s.matWlosy.uniforms.uKol.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]); s.matWlosy.uniforms.uSiw.value = sw; s.matWlosy.uniforms.uZiarno.value = p.ziarno;
     }
   }
-  // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona
-  const a = p.odchylenie, cel = new THREE.Vector3(0, -0.036, -0.04), odl = 1.04;
+  // koszulka (portret z tłem): projekt stroju przygotowany wcześniej (przygotujStroj — płótno z nadrukami)
+  const bezTla = !!o.przezroczyste;
+  const ks = s.kosz; ks.mesh.visible = false;
+  if (!bezTla) {
+    const pr = projekty.get(kluczStrojuPortretu(o));
+    if (pr) {
+      ulozKoszulke(ks, s.pos, s.nor);
+      if (ks.klucz !== pr.klucz) { ks.tex.image = pr.plotno; ks.tex.needsUpdate = true; ks.klucz = pr.klucz; }
+      (ks.mat.uniforms.uDod.value as THREE.Color).set(pr.dodatek); ks.mat.uniforms.uKolTyp.value = pr.kolnierz === "V" ? 1 : pr.kolnierz === "polo" ? 2 : 0;
+      ks.mesh.visible = true;
+    }
+  }
+  // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona w koszulce z kołnierzem
+  const a = p.odchylenie, cel = new THREE.Vector3(0, bezTla ? -0.036 : -0.052, -0.04), odl = bezTla ? 1.04 : 1.12;
   s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
   // tryb bez tła (zdjęcie drużyny): przezroczyste tło, obcięta szyja (bez gołych ramion), PNG/WebP z alfą
-  const bez = !!o.przezroczyste;
+  const bez = bezTla;
   const tlo = s.scena.getObjectByName("tlo"); if (tlo) tlo.visible = !bez;
   const ob = bez ? -0.142 : -1; s.matSkora.uniforms.uObciecie.value = ob; s.matWlosy.uniforms.uObciecie.value = bez ? -0.16 : -1;
   s.renderer.setClearColor(0x000000, 0);
@@ -636,6 +733,23 @@ let fryzuryGotowe: Promise<void> | null = null;
 function ladujFryzury(): Promise<void> {
   fryzuryGotowe ??= Promise.all(Object.entries(WLOSY_TEX).map(([n, u]) => new Promise<void>((ok) => { const im = new Image(); im.onload = () => { obrazyWlosow.set(n, im); ok(); }; im.onerror = () => ok(); im.src = u; }))).then(() => undefined);
   return fryzuryGotowe;
+}
+
+// ————————————————————————————— strój na portrecie —————————————————————————————
+const projekty = new Map<string, { klucz: string; plotno: HTMLCanvasElement; dodatek: string; kolnierz: string }>();
+function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}` : "brak"; }
+/** Płótno projektu koszulki dla portretu (asynchronicznie: obrazy herbu i logo sponsora). Domyślnie — zielona treningowa. */
+async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
+  if (o.przezroczyste) return;
+  const k = kluczStrojuPortretu(o); if (projekty.has(k)) return;
+  const st = o.stroj ?? { baza: "#1f7a43", dodatek: "#ffffff", wzor: "jednolity" };
+  const p = projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined });
+  const plotno = document.createElement("canvas");
+  await malujProjekt(p, 512, plotno);
+  // tylko górny wiersz (koszulka) — portret nie pokazuje spodenek
+  const c2 = document.createElement("canvas"); c2.width = plotno.width; c2.height = plotno.height / 2; c2.getContext("2d")!.drawImage(plotno, 0, 0);
+  projekty.set(k, { klucz: k, plotno: c2, dodatek: p.dodatek, kolnierz: kolnierzStroju(p.baza, p.dodatek, false) });
+  if (projekty.size > 64) projekty.delete(projekty.keys().next().value as string);
 }
 
 // ————————————————————————————— kolejka i pamięć —————————————————————————————
@@ -720,11 +834,11 @@ export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
   if (!webglDostepny()) return Promise.resolve(null);
   const pr = idbCzytaj(k).then((z) => {
     if (z) { zapamietaj(k, z); return z; }
-    return laduj().then(ladujFryzury).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
+    return laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
   }).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
   return pr;
 }
 
 /** Do testów/arkuszy: render bez kolejki i pamięci. */
-export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); return renderuj(norm(o)); }
+export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); await przygotujStroj(o); return renderuj(norm(o)); }

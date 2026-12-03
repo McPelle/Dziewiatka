@@ -22,6 +22,8 @@ export interface OsobaTwarzy {
   nastroj?: number;
   /** dotychczasowe cechy awatara (edytor / zapis gry): skóra 0–7, kolor włosów 0–9, styl 0–7, zarost 0–3 */
   cechy?: { skora?: number; wlosy?: number; stylWlosow?: number; zarost?: number };
+  /** strój na portrecie (koszulka 3D z kołnierzem): barwy i wzór kompletu, sponsor na piersi, herb (uri) */
+  stroj?: { baza: string; dodatek: string; wzor?: string; sponsor?: string; herb?: string };
 }
 
 export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#bd825a", "#9f6842", "#7f4f31", "#5e3922"];
@@ -142,7 +144,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 8; // 8: studio graficzne — oczy z refleksem, brwi, miękka linia włosów, tło studyjne
+const WERSJA = 9; // 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
@@ -339,5 +341,6 @@ export function dnaTwarzy(o: OsobaTwarzy): number { return o.dna != null ? o.dna
 export function kluczPortretu(o: OsobaTwarzy): string {
   const n = o.nastroj ?? 0, nb = n > 0.35 ? 1 : n < -0.35 ? -1 : 0;
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
-  return `v${WERSJA}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+  const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length : ""}` : "";
+  return `v${WERSJA}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }

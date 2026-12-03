@@ -20,6 +20,12 @@ Tester wypisuje: trenerów AI (DNA → styl, temperament, ryzyko, minuty reakcji
 🔁, sytuacje sporne 🤔/📺, karne, stałe fragmenty, reakcje trenerów 📋), rozkład rodzajów budowy akcji na szczeblu,
 odsetek goli po błędzie bramkarza, różnorodność opisów oraz opisy goli meczów tła (kod w zapisie → pełny opis).
 Kontrole: brak VAR poniżej 1. Ligi, determinizm opisów.
+Kontrola: każdy gol meczu na żywo ma kod akcji (`ScenGol.akcja` → `meczZeScenariusza` → `Zdarzenie.akcja`).
+
+Kod akcji (`generatorAkcji/tla.ts`): `budowa[~s|~g|~d][@asystentId][!b]`, `rozny:wariant[@id]`, `wolny:wariant[!b]`, `karny:wariant`
+(`~s` sam na sam, `~g` główka, `~d` z dystansu, `!b` błąd bramkarza). Na żywo kod tworzy `kodAkcjiNaZywo`, czyta go `czytajKod`.
+Transmisja (`generatorTransmisji/komentarz.ts`) bierze z kodu rodzaj gola i budowę akcji (frazy `BUDOWA_GOLA`, `JAK_BUDOWA`,
+`BLAD_BRAMKARZA_GOL`), a z linii „🔁” (pole `Komentarz.akcja`) — krótkie zapowiedzi groźnych akcji (`BUDOWA_AKCJI`).
 
 Zasada: generator NIE używa `Math.random` — ma własny losownik z ziarna (mecz, minuta, wynik, zawodnik), więc nie
 zmienia przebiegu symulacji. Statystyki sprawdza laboratorium: `npx tsx scripts/laboratorium/symuluj.ts`.

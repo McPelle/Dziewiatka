@@ -3,7 +3,9 @@
 import { dopOsoby, narzOsoby } from "../odmiana";
 import type { Zawodnik } from "../types";
 
-export interface Formy { M: string; D: string; N: string }
+export interface Formy { M: string; D: string; N: string; /** biernik, gdy inny niż dopełniacz („obrońcę”); u zawodników = D */ B?: string }
+/** Biernik („mija K. Nowaka”, „mija obrońcę rywali”). */
+export const bier = (f: Formy) => f.B ?? f.D;
 export const NIKT: Formy = { M: "zawodnik", D: "zawodnika", N: "zawodnikiem" };
 
 export function formy(z: Zawodnik | undefined): Formy {
