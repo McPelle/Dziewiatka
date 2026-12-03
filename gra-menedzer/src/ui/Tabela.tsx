@@ -1,6 +1,6 @@
 import { strefyTabeli } from "../engine/sezon";
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { silaKlubu, tabelaLigi } from "../engine/swiat";
 import type { StanGry, Zawodnik } from "../engine/types";
@@ -29,6 +29,9 @@ export function Tabela({ s }: { s: StanGry }) {
   const [, setT] = useState(0);
   const [xiIdx, setXiIdx] = useState<number | null>(null);
   const [pelna, setPelna] = useState(false); // widok kolumn: skrót (M, +/−, forma, pkt) albo pełny (OVR, W, R, P, bramki)
+  // pasek lig: od razu przewinięty do ligi wybranej (np. własnej IV ligi), żeby nie trzeba było jej szukać za Ekstraklasą
+  const pasekLig = useRef<ScrollView>(null), pozycjeLig = useRef<Record<number, number>>({}), przewinieto = useRef(false);
+  useEffect(() => { const x = pozycjeLig.current[poziom]; if (x != null) pasekLig.current?.scrollTo({ x: Math.max(0, x - 12), animated: true }); }, [poziom]);
   const liga = s.ligi[poziom - 1];
   const tabela = tabelaLigi(s, liga);
   const strefy = strefyTabeli(s, poziom, tabela.length);
@@ -43,11 +46,11 @@ export function Tabela({ s }: { s: StanGry }) {
     <View style={st.ekran}>
       {/* wybór ligi — osobny pasek z logo ligi */}
       <View style={{ flexShrink: 0, backgroundColor: "rgba(0,0,0,0.25)", borderBottomWidth: 1, borderBottomColor: K.linia }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 58, minHeight: 58 }} contentContainerStyle={{ paddingHorizontal: 12, height: 58, gap: 8, alignItems: "center" }}>
+        <ScrollView ref={pasekLig} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 58, minHeight: 58 }} contentContainerStyle={{ paddingHorizontal: 12, height: 58, gap: 8, alignItems: "center" }}>
           {s.ligi.map((l) => {
             const ak = l.poziom === poziom;
             return (
-              <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)}
+              <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)} onLayout={(e) => { pozycjeLig.current[l.poziom] = e.nativeEvent.layout.x; if (l.poziom === poziom && !przewinieto.current) { przewinieto.current = true; pasekLig.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 12), animated: false }); } }}
                 style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: ak ? M.akcent : K.linia, backgroundColor: ak ? "rgba(255,196,0,0.16)" : "rgba(255,255,255,0.04)" }}>
                 <LogoLigi nazwa={l.nazwa} poziom={l.poziom} rozmiar={16} plakietka />
                 <Text style={{ color: ak ? M.akcent : K.tekst, fontWeight: ak ? "900" : "700", fontSize: 13 }}>{nazwaLigi(l.nazwa)}</Text>

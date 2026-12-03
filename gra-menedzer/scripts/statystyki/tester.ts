@@ -81,7 +81,8 @@ function przebieg(region: number) {
       ustawAutoBadania(s, true); dalejDzien(s);
       const goleZawDnia = new Map<string, number>(), zTransferem = new Set<string>();
       for (const z of Object.values(s.zawodnicy)) {
-        const p = przed.get(z.id); if (!p) continue; const n = migawka(z);
+        const n = migawka(z);
+        const p = przed.get(z.id) ?? { k: n.k, g: 0, m: 0, a: 0, ck: 0, mR: 0, gR: 0 }; // nowy zawodnik (dołożony do kadry tego dnia)
         if (p.k !== n.k || n.g < p.g || n.m < p.m || n.mR < p.mR || n.gR < p.gR) { // transfer / wypożyczenie / koniec sezonu — dzień pominięty
           for (const k of [p.k, n.k]) if (k) zTransferem.add(rodz(k));
           continue;
@@ -97,6 +98,7 @@ function przebieg(region: number) {
         if (z.klubId && (dg || dgR)) { const r = rodz(z.klubId); goleZawDnia.set(r, (goleZawDnia.get(r) ?? 0) + dg + dgR); }
         if (z.klubId && dg) dodaj(goleZawSzczebel, String(s.kluby[z.klubId]?.poziom ?? 0), dg);
       }
+      for (const [id, p] of przed) if (!s.zawodnicy[id] && p.k) zTransferem.add(rodz(p.k)); // zawodnik usunięty ze świata tego dnia
       for (const r of new Set([...goleZawDnia.keys(), ...goleKlubu.keys()])) {
         if (zTransferem.has(r)) continue;
         const g = goleZawDnia.get(r) ?? 0, druz = goleKlubu.get(r) ?? 0;
