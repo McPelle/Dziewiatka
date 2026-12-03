@@ -1,5 +1,5 @@
 import { DERBY_GEN, AFILIACJE_GEN, dolozPary, uzupelnij } from "./wojewodztwaGenDane";
-import { DERBY_SIECI, stosujNazwy, stosujPrzyjaznie } from "./kibiceSiec";
+import { DERBY_SIECI, stosujAfiliacje, stosujNazwy, stosujPrzyjaznie } from "./kibiceSiec";
 // Mecze derbowe / podwyższonego ryzyka — pary zwaśnionych klubów (prawdziwe polskie derby).
 // Nazwy muszą dokładnie pasować do nazw klubów w danych (KLUBY_PRAWDZIWE / Małopolska).
 // Dla niższych lig (amatorzy) derby są dodatkowo wykrywane po tym samym mieście (lib/derby.ts).
@@ -699,4 +699,4 @@ export const AFILIACJE: Record<string, string> = {
 dolozPary(DERBY, DERBY_GEN); uzupelnij(AFILIACJE, AFILIACJE_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 /** Przyjaźnie przed relacjami z sieci — wejście dla scripts/kibice. */
 export const PRZYJAZNIE_BAZA: readonly ParaDerbowa[] = PRZYJAZNIE.slice();
-stosujNazwy(DERBY); dolozPary(DERBY, DERBY_SIECI); stosujPrzyjaznie(PRZYJAZNIE); // derby i aktualność przyjaźni wg relacji z całego kraju (scripts/kibice)
+stosujNazwy(DERBY); dolozPary(DERBY, DERBY_SIECI); stosujPrzyjaznie(PRZYJAZNIE); stosujAfiliacje(AFILIACJE); // derby i aktualność przyjaźni wg relacji z całego kraju (scripts/kibice)

@@ -181,6 +181,27 @@ EMBLEMATY = [
        "pdf_wektor": {"strona": 3, "tlo": "M 57.578125 537.429688 ", "okno": [x0, 318.0, x0 + 63.5, 384.5]},
        "strona": "https://podkarpackizpn.pl/logo/"}
       for g, x0 in [("Rzeszów", 60.0), ("Dębica", 172.9), ("Jarosław", 281.5), ("Krosno", 398.9), ("Stalowa Wola", 501.7)]],
+    # MAŁOPOLSKIE — HAL-MONT Małopolska 5. Liga (partner tytularny 2026/27, malopolskizpn.pl 2026-07; obie grupy pod jednym znakiem)
+    {"woj": "mal", "klucz": "mal_v", "dokladnie": ["V liga (wschód)", "V liga (zachód)"], "paleta": True,
+     "url": "https://malopolskizpn.pl/wp-content/uploads/2026/07/Logo-5-liga-Hal-Mont.png", "strona": "https://malopolskizpn.pl/"},
+    # okręgówki i klasy A/B prowadzą podokręgi MZPN — oficjalne znaki podokręgów z ich stron (sieć *.malopolskizpn.pl);
+    # Kraków, Nowy Sącz i Gorlice nie publikują własnego znaku (tylko logo MZPN) → znak MZPN; Brzesko używa logo MZPN
+    *[{"woj": "mal", "klucz": "mal_pod_" + k, "dokladnie": ligi_, "url": u, "strona": s_, "paleta": True, **dod}
+      for k, ligi_, u, s_, dod in [
+          ("bochnia", ["Klasa okręgowa (Bochnia-Brzesko)", "Klasa A (Bochnia)", "Klasa B (Bochnia)"],
+           "https://bochnia.malopolskizpn.pl/wp-content/uploads/sites/7/2025/11/PPN-BOCHNIA-LOGO.png", "https://bochnia.malopolskizpn.pl/", {}),
+          ("chrzanow", ["Klasa okręgowa (Chrzanów)", "Klasa A (Chrzanów)", "Klasa B (Chrzanów)"],
+           "https://chrzanow.malopolskizpn.pl/wp-content/uploads/sites/8/2025/12/logo-podokreg-chrzanow.png", "https://chrzanow.malopolskizpn.pl/", {}),
+          ("myslenice", ["Klasa okręgowa (Kraków III / Myślenice)", "Klasa A (Myślenice)", "Klasa B (Myślenice)"],
+           "https://myslenice.malopolskizpn.pl/wp-content/uploads/sites/11/2025/12/myslenice-logo.png", "https://myslenice.malopolskizpn.pl/", {}),
+          ("limanowa", ["Klasa A (Limanowa)", "Klasa B (Limanowa)"],
+           "https://limanowa.malopolskizpn.pl/wp-content/uploads/sites/9/2026/02/logo-lppn-white.png", "https://limanowa.malopolskizpn.pl/", {}),
+          ("podhale", ["Klasa okręgowa (Limanowa-Podhale)"],  # „Podhalański: Klasa okręgowa” — znak z logo poziomego (bez napisu)
+           "https://podhale.malopolskizpn.pl/wp-content/uploads/sites/15/2026/11/PPPN_logo-poziomo_kolor-scaled.jpg", "https://podhale.malopolskizpn.pl/",
+           {"okno": [200, 980, 810, 1740]}),
+          ("zabno", ["Klasa okręgowa (Żabno-Tarnów)", "Klasa A (Żabno)", "Klasa B (Żabno)"],
+           "https://zabno.malopolskizpn.pl/wp-content/uploads/sites/16/2026/01/ppn-zabno-logo.png", "https://zabno.malopolskizpn.pl/", {}),
+      ]],
 ]
 ZRODLO_LIGI = "patrz pole „strona” przy każdym emblemacie"
 
@@ -220,9 +241,12 @@ def _pdf_wektor(b: bytes, w: dict) -> Image.Image:
     return wyc.crop(wyc.getbbox())
 
 
-def zapisz_png(im: Image.Image, cel: str) -> None:
-    """Zapis atomowy (tymczasowy plik + rename) i tylko przy zmianie treści: trwający `expo export` nie złapie połowy pliku,
+def zapisz_png(im: Image.Image, cel: str, paleta: bool = False) -> None:
+    """paleta: 256 kolorów z alfą (bez ditheringu) — 4–6× mniejszy plik, wizualnie bez różnicy (emblematy podokręgów MZPN).
+    Zapis atomowy (tymczasowy plik + rename) i tylko przy zmianie treści: trwający `expo export` nie złapie połowy pliku,
     a niezmieniony emblemat zachowuje hash assetu w paczce (bez 404 przy budowie w trakcie odświeżania logotypów)."""
+    if paleta:
+        im = im.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     bb = io.BytesIO(); im.save(bb, "PNG", optimize=True); b = bb.getvalue()
     if os.path.exists(cel) and open(cel, "rb").read() == b:
         return
@@ -268,6 +292,8 @@ def ligi():
             im = Image.open(os.path.join(GRA, plik)).convert("RGBA"); b = None
         else:
             im = _pdf_wektor(b, e["pdf_wektor"]) if e.get("pdf_wektor") else Image.open(io.BytesIO(b)).convert("RGBA")
+            if e.get("okno"):  # znak wycięty z większej grafiki (np. logo poziome z napisem) — okno w pikselach pliku
+                im = im.crop(tuple(e["okno"])); b = do_bajtow(im.convert("RGB") if np.array(im)[..., 3].min() == 255 else im)
         if b is not None:
             if e.get("naroznik"):
                 im = popraw_naroznik(im)
@@ -278,7 +304,7 @@ def ligi():
                 im = kadruj_alfa(im)
             else:
                 im = z_bialego(b)
-            zapisz_png(im, os.path.join(GRA, plik))
+            zapisz_png(im, os.path.join(GRA, plik), paleta=e.get("paleta", False))
         prop = round(im.width / im.height, 3)
         wyn[e["klucz"]] = {"plik": plik, "zrodlo": e["url"] + (f" → {e['zip']}" if e.get("zip") else ""), "strona": e.get("strona"),
                            "ligi": e.get("dokladnie") or e.get("wzor"), "rozmiar": list(im.size), "proporcja": prop}

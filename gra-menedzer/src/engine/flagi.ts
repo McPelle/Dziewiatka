@@ -7,6 +7,9 @@ import type { Klub, StanGry } from "./types";
 import { barwyKlubu } from "../data/barwy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
+import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
+import type { FlagaRealna, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
+void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
 
 export const DZIELNICE: Record<string, string[]> = {
   Gdańsk: ["Wrzeszcz", "Oliwa", "Przymorze", "Zaspa", "Chełm", "Orunia", "Stogi", "Morena", "Siedlce", "Brzeźno", "Nowy Port", "Osowa"],
@@ -63,7 +66,16 @@ function rng(seed: string) { let h = 2166136261; for (const c of seed) h = Math.
 const krot = (k: Klub) => k.nazwa.split(" ").filter((w) => w.length > 2 && !/^(KS|MKS|GKS|LKS|LZS|TS|SKS|KP|MZKS|ZKS|FC|II|III|Sp)$/.test(w))[0] ?? k.nazwa;
 
 export type TypFlagi = "klub" | "ekipa" | "dzielnica" | "fanklub" | "grupa" | "zgoda" | "haslo";
-export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */ }
+/** Wygląd prawdziwej flagi odczytany ze źródła (układ pól, kolory, kolor napisu, kształt, symbol) — rysuje ui/flagaRysunek.ts. */
+export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string }
+export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */; wyglad?: WygladFlagi; realna?: boolean }
+const klucz = (t: string) => t.toUpperCase().replace(/[^0-9A-ZĄĆĘŁŃÓŚŹŻ]/g, "");
+/** Prawdziwa flaga z danych → Flaga gry (kolory brzegowe dla starych rysowników: tło + pasy). */
+function flagaZDanych(f: FlagaRealna, kolory: [string, string]): Flaga {
+  const k = f.k?.length ? f.k : f.typ === "ekipa" ? ["#0b0b0b", kolory[0]] : f.typ === "fanklub" ? [kolory[1], kolory[0]] : [kolory[0], kolory[1]];
+  const u: UkladFlagi = f.u ?? (k.length >= 3 ? "pasy_poziom" : "obszycie");
+  return { tekst: f.t, typ: f.typ as TypFlagi, kolory: [k[0], k[1] ?? k[0]], wyglad: { u, k, n: f.n, ks: f.ks, sym: f.sym }, realna: true };
+}
 export interface KulturaTrybun { mlyn: string; gniazdowy: boolean; grupy: string[]; flagi: Flaga[]; pirotechnika: number /* 0–1 skłonność */; zgody?: string[]; realne?: boolean }
 
 // Miejscowości 3–45 km od miasta klubu (stałe — MIASTA uzupełniane tylko przy starcie modułów). Liczone raz na miasto:
@@ -100,7 +112,26 @@ export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = ba
     const inny = r.a === k.nazwa ? r.b : r.a;
     return { tekst: `${r.typ === "zgoda" ? "ZGODA" : "UKŁAD"} ${krot(k).toUpperCase()} – ${inny.split(" ").filter((w) => w.length > 2)[0]?.toUpperCase() ?? inny.toUpperCase()}`, typ: "zgoda" as TypFlagi, kolory, kolory2: barwyKlubu(inny) };
   });
-  const real = GRUPY_KIBICOW[k.nazwa];
+  const p1 = pierwszaDruzyna(k.nazwa), rezerwa = !!p1 && !GRUPY_KIBICOW[k.nazwa]; // rezerwy dziedziczą flagi pierwszej drużyny
+  const real = GRUPY_KIBICOW[k.nazwa] ?? (p1 ? GRUPY_KIBICOW[p1] : undefined);
+  const fr = flagiRealneKlubu(k.nazwa);
+  if (fr?.length) {
+    // prawdziwe flagi (napis, barwy, układ ze źródeł) — bez flag wymyślonych: ekipy, klub, grupy, hasła, fankluby, potem zgody
+    const juz = new Set<string>(), fl: Flaga[] = [];
+    const dodaj = (f: Flaga) => { const x = klucz(f.tekst); if (x && !juz.has(x)) { juz.add(x); fl.push(f); } };
+    const z = fr.map((f) => flagaZDanych(f, kolory)), wg = (t: string) => z.filter((f) => f.typ === t);
+    for (const f of wg("ekipa")) dodaj(f);
+    for (const g of real?.chuligani ?? []) dodaj({ tekst: g.toUpperCase(), typ: "ekipa", kolory: ["#0b0b0b", kolory[0]], realna: true });
+    for (const f of wg("klub")) dodaj(f);
+    if (!wg("klub").length) dodaj({ tekst: k.nazwa.toUpperCase(), typ: "klub", kolory });
+    for (const f of [...wg("grupa"), ...wg("haslo"), ...wg("dzielnica")]) dodaj(f);
+    for (const g of [...(real?.ultras ?? []), ...(real?.flagi ?? [])]) dodaj({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]], realna: true });
+    for (const f of wg("fanklub")) dodaj(f);
+    for (const g of real?.fanklub ?? []) dodaj({ tekst: g.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]], realna: true });
+    for (const n of s.noweFlagi?.[k.nazwa] ?? []) dodaj({ tekst: n.tekst, typ: n.typ as TypFlagi, kolory: n.typ === "grupa" ? ["#111111", kolory[0]] : kolory });
+    const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...fr.filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)];
+    return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
+  }
   if (real) {
     // prawdziwe nazwy z danych: trybuna, grupy (ultras + ekipy), fankluby, zgody — flagi na płocie
     const gr = [...(real.ultras ?? []), ...(real.chuligani ?? [])];
@@ -109,10 +140,9 @@ export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = ba
     for (const g of real.ultras ?? []) fl.push({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]] });
     for (const f of real.flagi ?? []) fl.push({ tekst: f.toUpperCase(), typ: "grupa", kolory });
     for (const f of real.fanklub ?? []) fl.push({ tekst: f.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]] });
-    for (const d of dz) fl.push({ tekst: d.toUpperCase(), typ: "dzielnica", kolory });
-    for (const m of okolica.slice(0, 10)) fl.push({ tekst: `FANKLUB ${m.toUpperCase()}`, typ: "fanklub", kolory: [kolory[1], kolory[0]] });
+    // bez wymyślonych flag dzielnic i fanklubów z okolicy — klub ma prawdziwe (dane z grupyKibicow.ts)
     for (const n of s.noweFlagi?.[k.nazwa] ?? []) fl.push({ tekst: n.tekst, typ: n.typ as TypFlagi, kolory: n.typ === "grupa" ? ["#111111", kolory[0]] : kolory });
-    return { mlyn: real.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: true, grupy: gr.length ? gr : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real.zgody, realne: true };
+    return { mlyn: real.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? gr : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real.zgody, realne: true };
   }
   const lista = [...flagi.slice(0, Math.max(1, nFlag + 1)), ...(s.noweFlagi?.[k.nazwa] ?? []).map((n) => ({ tekst: n.tekst, typ: n.typ as TypFlagi, kolory: (n.typ === "grupa" ? ["#111111", kolory[0]] : kolory) as [string, string] }))];
   return { mlyn, gniazdowy: sl > 0.18, grupy, flagi: [...lista.slice(0, 1), ...flagiZgod, ...lista.slice(1)].slice(0, 46), pirotechnika: Math.min(0.9, sl * 1.1) };

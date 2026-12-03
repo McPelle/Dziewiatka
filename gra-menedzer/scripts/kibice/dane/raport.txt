@@ -1,0 +1,96 @@
+SO: karta „Apator Toruń” (https://stadionowioprawcy.net/ekipy/apator-torun/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Falubaz Zielona Góra” (https://stadionowioprawcy.net/ekipy/falubaz-zielona-gora/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „GKM Grudziądz” (https://stadionowioprawcy.net/ekipy/gkm-grudziadz/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Unia Leszno” (https://stadionowioprawcy.net/ekipy/unia-leszno/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Stal Gorzów Wielkopolski” (https://stadionowioprawcy.net/ekipy/stal-gorzow-wielkopolski/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „MKS Karlino” (https://stadionowioprawcy.net/ekipy/mks-karlino/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Hejnał Kęty” (https://stadionowioprawcy.net/ekipy/hejnal-kety/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Szczakowianka Jaworzno” (https://stadionowioprawcy.net/ekipy/szczakowianka-jaworzno/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Start Gniezno” (https://stadionowioprawcy.net/ekipy/start-gniezno/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Anwil Włocławek” (https://stadionowioprawcy.net/ekipy/anwil-wloclawek/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Stal Ostrów Wielkopolski” (https://stadionowioprawcy.net/ekipy/stal-ostrow-wielkopolski/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: karta „Czarni Słupsk” (https://stadionowioprawcy.net/ekipy/czarni-slupsk/) — klubu nie ma w grze (żużel/inna dyscyplina albo spoza lig gry)
+SO: Elana Toruń — „Apator Toruń” (kosa): brak w grze / niejednoznaczne
+SO: Chrobry Głogów — „Falubaz Zielona Góra” (kosa): brak w grze / niejednoznaczne
+SO: Podlasie Biała Podlaska — „Warszawianka Warszawa” (zgoda): brak w grze / niejednoznaczne
+SO: Korona Kielce — „Spartak Trnava” (uklad): brak w grze / niejednoznaczne
+SO: Zagłębie Lubin — „Falubaz Zielona Góra” (zgoda): brak w grze / niejednoznaczne
+SO: Kotwica Kołobrzeg — „MKS Karlino” (zgoda): brak w grze / niejednoznaczne
+SO: Zawisza Bydgoszcz — „GKM Grudziądz” (kosa): brak w grze / niejednoznaczne
+SO: Stilon Gorzów Wielkopolski — „Stal Gorzów Wielkopolski” (kosa): brak w grze / niejednoznaczne
+SO: Polonia Bydgoszcz — „GKM Grudziądz” (zgoda): brak w grze / niejednoznaczne
+SO: Polonia Bydgoszcz — „Apator Toruń” (kosa): brak w grze / niejednoznaczne
+SO: Polonia Bydgoszcz — „Falubaz Zielona Góra” (kosa): brak w grze / niejednoznaczne
+SO: Polonia Bydgoszcz — „Wybrzeże Gdańsk” (kosa): brak w grze / niejednoznaczne
+SO: Dozamet Nowa Sól — „Falubaz Zielona Góra” (kosa): brak w grze / niejednoznaczne
+SO: Włocłavia Włocławek — „Anwil Włocławek” (kosa): brak w grze / niejednoznaczne
+SO: WTS Odra Wodzisław Śląski — „Włókniarz Kietrz” (zgoda): brak w grze / niejednoznaczne
+SO: Pogoń Lębork — „Czarni Słupsk” (kosa): brak w grze / niejednoznaczne
+SO: Flota Świnoujście — „Falubaz Zielona Góra” (zgoda): brak w grze / niejednoznaczne
+SO: Góral 1956 Żywiec — „Hejnał Kęty” (kosa): brak w grze / niejednoznaczne
+SO: Gryf Słupsk — „Czarni Słupsk” (kosa): brak w grze / niejednoznaczne
+SO: Nasza Dyskobolia Grodzisk Wielkopolski — „Start Gniezno” (zgoda): brak w grze / niejednoznaczne
+SO: Nasza Dyskobolia Grodzisk Wielkopolski — „Apator Toruń” (uklad): brak w grze / niejednoznaczne
+SO: Nasza Dyskobolia Grodzisk Wielkopolski — „Falubaz Zielona Góra” (kosa): brak w grze / niejednoznaczne
+SO: Nasza Dyskobolia Grodzisk Wielkopolski — „Unia Leszno” (kosa): brak w grze / niejednoznaczne
+SO: Ruch Radzionków — „Szczakowianka Jaworzno” (kosa): brak w grze / niejednoznaczne
+SO: Beskid Andrychów — „Hejnał Kęty” (kosa): brak w grze / niejednoznaczne
+SO: Unia Oświęcim — „Hejnał Kęty” (zgoda): brak w grze / niejednoznaczne
+SO: Barycz Sułów — „PKS Wołów” (zgoda): brak w grze / niejednoznaczne
+SO: Promień Żary — „Stal Jasień” (uklad): brak w grze / niejednoznaczne
+SO: Promień Żary — „Falubaz Zielona Góra” (kosa): brak w grze / niejednoznaczne
+SO: Promień Żary — „Polmo Kożuchów” (kosa): brak w grze / niejednoznaczne
+SO: CKS Czeladź — „Szczakowianka Jaworzno” (kosa): brak w grze / niejednoznaczne
+SO: KP Starogard Gdański — „Wisła Tczew” (kosa): brak w grze / niejednoznaczne
+SO: Pomezania Malbork — „Wisła Tczew” (kosa): brak w grze / niejednoznaczne
+SO: Odra Chojna — „Falubaz Zielona Góra” (kosa): brak w grze / niejednoznaczne
+SO: Narew Ostrołęka — „AZS AWF Warszawa” (zgoda): brak w grze / niejednoznaczne
+SO: Victoria 1918 Jaworzno — „Szczakowianka Jaworzno” (kosa): brak w grze / niejednoznaczne
+SO: Victoria 1918 Jaworzno — „Górnik Libiąż” (kosa): brak w grze / niejednoznaczne
+SO: Victoria 1918 Jaworzno — „Walcownia Czechowice-Dziedzice” (kosa): brak w grze / niejednoznaczne
+SO: Kujawiak Kowal — „Anwil Włocławek” (uklad): brak w grze / niejednoznaczne
+SO: Jarota Jarocin — „Start Gniezno” (kosa): brak w grze / niejednoznaczne
+SO: Polonia Chodzież — „Polonia Piła” (uklad): brak w grze / niejednoznaczne
+SO: Unia Gniewkowo — „Anwil Włocławek” (zgoda): brak w grze / niejednoznaczne
+SO: Unia Gniewkowo — „Apator Toruń” (zgoda): brak w grze / niejednoznaczne
+SO: Rodło Kwidzyn — „Szajka Kwidzyn” (kosa): brak w grze / niejednoznaczne
+SO: Kaszubia Kościerzyna — „Wisła Tczew” (zgoda): brak w grze / niejednoznaczne
+SPRZECZNOŚĆ kart SO: Goplania Inowrocław – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
+SPRZECZNOŚĆ kart SO: Kujawiak Kowal – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
+SPRZECZNOŚĆ kart SO: Legia Chełmża – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
+NAZWA SPOZA GRY w dotychczasowych danych: Apator Toruń (powiązania: Elana Toruń)
+NAZWA SPOZA GRY w dotychczasowych danych: Astoria Bydgoszcz (powiązania: Noteć Inowrocław)
+NAZWA SPOZA GRY w dotychczasowych danych: Cukrownik Chełmica (powiązania: Wzgórze Raciążek)
+NAZWA SPOZA GRY w dotychczasowych danych: Czarni Słupsk (powiązania: Bytovia Bytów)
+NAZWA SPOZA GRY w dotychczasowych danych: Darzbór Szczecinek (powiązania: Wielim Szczecinek, Światowid 63 Łobez)
+NAZWA SPOZA GRY w dotychczasowych danych: Falubaz Zielona Góra (powiązania: Chrobry Głogów, Flota Świnoujście)
+NAZWA SPOZA GRY w dotychczasowych danych: GKM Grudziądz (powiązania: Polonia Bydgoszcz, Zawisza Bydgoszcz)
+NAZWA SPOZA GRY w dotychczasowych danych: Grybovia Grybów (powiązania: Kolejarz Stróże)
+NAZWA SPOZA GRY w dotychczasowych danych: Górnik Brzeszcze (powiązania: MKS Libiąż)
+NAZWA SPOZA GRY w dotychczasowych danych: Hejnał Kęty (powiązania: Unia Oświęcim)
+NAZWA SPOZA GRY w dotychczasowych danych: Jagiellonka Nieszawa (powiązania: Wzgórze Raciążek, Zdrój Ciechocinek)
+NAZWA SPOZA GRY w dotychczasowych danych: KS Glisno (powiązania: Lubniewiczanka Lubniewice)
+NAZWA SPOZA GRY w dotychczasowych danych: KS Olkusz (powiązania: MKS Libiąż, Przebój Wolbrom)
+NAZWA SPOZA GRY w dotychczasowych danych: Kujawiak Włocławek (powiązania: Notecianka Pakość)
+NAZWA SPOZA GRY w dotychczasowych danych: LZS Leśnica (powiązania: Ruch Zdzieszowice)
+NAZWA SPOZA GRY w dotychczasowych danych: MKS Karlino (powiązania: Spójnia Świdwin)
+NAZWA SPOZA GRY w dotychczasowych danych: Meblarz Nowe Miasteczko (powiązania: Korona II Kożuchów, Odra Bytom Odrzański, Polmo Kożuchów)
+NAZWA SPOZA GRY w dotychczasowych danych: PKS Wołów (powiązania: Barycz Sułów)
+NAZWA SPOZA GRY w dotychczasowych danych: PUKS Maksymilian Gorzów (powiązania: Iskra Gorzów Wielkopolski)
+NAZWA SPOZA GRY w dotychczasowych danych: Pogoń Banie Mazurskie (powiązania: Rominta Gołdap)
+NAZWA SPOZA GRY w dotychczasowych danych: Pogoń Skwierzyna (powiązania: Budowlani Murzynowo, Warta Gorzów Wielkopolski)
+NAZWA SPOZA GRY w dotychczasowych danych: Polmo Kożuchów (powiązania: BKS Bolesławiec, Chojnowianka Chojnów, Czarni II Żagań, Czarni Żagań, Meblarz Nowe Miasteczko, Miedź Legnica, Promień Ża)
+NAZWA SPOZA GRY w dotychczasowych danych: Płomień Ełk (powiązania: MKS Mazur Ełk)
+NAZWA SPOZA GRY w dotychczasowych danych: Skra Częstochowa (powiązania: Raków Częstochowa)
+NAZWA SPOZA GRY w dotychczasowych danych: Sokół Mogilno (powiązania: Czarni Nakło nad Notecią)
+NAZWA SPOZA GRY w dotychczasowych danych: Spartak Wielkanoc (powiązania: Pogoń Miechów)
+NAZWA SPOZA GRY w dotychczasowych danych: Spójnia Stargard (powiązania: Noteć Inowrocław)
+NAZWA SPOZA GRY w dotychczasowych danych: Stal Gorzów Wlkp. (powiązania: Lubniewiczanka Lubniewice, Orzeł Międzyrzecz)
+NAZWA SPOZA GRY w dotychczasowych danych: Stal Jasień (powiązania: Dozamet Nowa Sól, Korona II Kożuchów, Polmo Kożuchów, Promień Żary)
+NAZWA SPOZA GRY w dotychczasowych danych: Szczakowianka Jaworzno (powiązania: MKS Libiąż, Zgoda Byczyna)
+NAZWA SPOZA GRY w dotychczasowych danych: Unia Tułowice (powiązania: Unia Krapkowice)
+NAZWA SPOZA GRY w dotychczasowych danych: Warmia Olsztyn (powiązania: Stomil Olsztyn)
+NAZWA SPOZA GRY w dotychczasowych danych: Warszawianka Warszawa (powiązania: Podlasie Biała Podlaska)
+NAZWA SPOZA GRY w dotychczasowych danych: Wisła Tczew (powiązania: Kaszubia Kościerzyna)
+NAZWA SPOZA GRY w dotychczasowych danych: Włókniarz Kietrz (powiązania: Odra Opole, Ruch Chorzów, Unia Racibórz, WTS Odra Wodzisław Śląski)
+NAZWA SPOZA GRY w dotychczasowych danych: Ziemowit Osięciny (powiązania: Start Radziejów, Wisła Dobrzyń nad Wisłą, Łokietek Brześć Kujawski)

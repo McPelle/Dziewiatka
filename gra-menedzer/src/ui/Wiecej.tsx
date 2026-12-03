@@ -215,7 +215,7 @@ function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
   return (
     <View style={[st.karta, { marginTop: 10 }]}>
       <Text style={st.naglowek}>🎨 Grafika</Text>
-      <Prz t="Grafika 3D" opis="Stadion 3D w menu i w zakładce klubu, mecz na żywo w 3D." v={g3d} on={() => { const n = !g3d; ls?.setItem("dz_3d", n ? "1" : "0"); setG3d(n); }} />
+      <Prz t="Grafika 3D" opis="Stadion 3D w menu i w zakładce klubu, szatnia w przerwie. Mecz jest zawsze w 3D (na słabszym telefonie z niższą jakością obrazu)." v={g3d} on={() => { const n = !g3d; ls?.setItem("dz_3d", n ? "1" : "0"); setG3d(n); }} />
       <Text style={[st.maly, { marginTop: 8 }]}>🗣 Polskie głosy w tym urządzeniu: {liczbaGlosow().M} męskie, {liczbaGlosow().K} damskie{liczbaGlosow().inne ? `, ${liczbaGlosow().inne} inne` : ""}. Mężczyźni mówią męskim głosem, kobiety damskim; każda postać ma własny ton. Więcej głosów (iPhone): Ustawienia → Dostępność → Treść mówiona → Głosy → Polski — pobierz wszystkie, gra użyje ich sama.</Text>
       <Prz t="Animacja zmiany dnia" opis="Kartka kalendarza po „Dalej” (ok. 1 s). Wyłącz, by przechodzić od razu." v={animDnia} on={() => { const n = !animDnia; ls?.setItem("dz_animDnia", n ? "1" : "0"); setAnimDnia(n); }} />
       <Prz t="Motyw w barwach klubu" opis="W karierze: akcenty, nagłówki, paski, zakładki, przyciski i tło w barwach Twojego klubu (menu gry bez zmian)." v={mot} on={() => { const n = !mot; ustawMotywKlubu(n); setMot(n); zastosujMotyw(klub ?? null); }} />

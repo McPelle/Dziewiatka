@@ -756,6 +756,107 @@
     512
    ],
    "proporcja": 0.949
+  },
+  "mal_v": {
+   "plik": "assets/ligi/mal_v.png",
+   "zrodlo": "https://malopolskizpn.pl/wp-content/uploads/2026/07/Logo-5-liga-Hal-Mont.png",
+   "strona": "https://malopolskizpn.pl/",
+   "ligi": [
+    "V liga (wschód)",
+    "V liga (zachód)"
+   ],
+   "rozmiar": [
+    332,
+    512
+   ],
+   "proporcja": 0.648
+  },
+  "mal_pod_bochnia": {
+   "plik": "assets/ligi/mal_pod_bochnia.png",
+   "zrodlo": "https://bochnia.malopolskizpn.pl/wp-content/uploads/sites/7/2025/11/PPN-BOCHNIA-LOGO.png",
+   "strona": "https://bochnia.malopolskizpn.pl/",
+   "ligi": [
+    "Klasa okręgowa (Bochnia-Brzesko)",
+    "Klasa A (Bochnia)",
+    "Klasa B (Bochnia)"
+   ],
+   "rozmiar": [
+    412,
+    512
+   ],
+   "proporcja": 0.805
+  },
+  "mal_pod_chrzanow": {
+   "plik": "assets/ligi/mal_pod_chrzanow.png",
+   "zrodlo": "https://chrzanow.malopolskizpn.pl/wp-content/uploads/sites/8/2025/12/logo-podokreg-chrzanow.png",
+   "strona": "https://chrzanow.malopolskizpn.pl/",
+   "ligi": [
+    "Klasa okręgowa (Chrzanów)",
+    "Klasa A (Chrzanów)",
+    "Klasa B (Chrzanów)"
+   ],
+   "rozmiar": [
+    387,
+    387
+   ],
+   "proporcja": 1.0
+  },
+  "mal_pod_myslenice": {
+   "plik": "assets/ligi/mal_pod_myslenice.png",
+   "zrodlo": "https://myslenice.malopolskizpn.pl/wp-content/uploads/sites/11/2025/12/myslenice-logo.png",
+   "strona": "https://myslenice.malopolskizpn.pl/",
+   "ligi": [
+    "Klasa okręgowa (Kraków III / Myślenice)",
+    "Klasa A (Myślenice)",
+    "Klasa B (Myślenice)"
+   ],
+   "rozmiar": [
+    512,
+    512
+   ],
+   "proporcja": 1.0
+  },
+  "mal_pod_limanowa": {
+   "plik": "assets/ligi/mal_pod_limanowa.png",
+   "zrodlo": "https://limanowa.malopolskizpn.pl/wp-content/uploads/sites/9/2026/02/logo-lppn-white.png",
+   "strona": "https://limanowa.malopolskizpn.pl/",
+   "ligi": [
+    "Klasa A (Limanowa)",
+    "Klasa B (Limanowa)"
+   ],
+   "rozmiar": [
+    512,
+    418
+   ],
+   "proporcja": 1.225
+  },
+  "mal_pod_podhale": {
+   "plik": "assets/ligi/mal_pod_podhale.png",
+   "zrodlo": "https://podhale.malopolskizpn.pl/wp-content/uploads/sites/15/2026/11/PPPN_logo-poziomo_kolor-scaled.jpg",
+   "strona": "https://podhale.malopolskizpn.pl/",
+   "ligi": [
+    "Klasa okręgowa (Limanowa-Podhale)"
+   ],
+   "rozmiar": [
+    420,
+    512
+   ],
+   "proporcja": 0.82
+  },
+  "mal_pod_zabno": {
+   "plik": "assets/ligi/mal_pod_zabno.png",
+   "zrodlo": "https://zabno.malopolskizpn.pl/wp-content/uploads/sites/16/2026/01/ppn-zabno-logo.png",
+   "strona": "https://zabno.malopolskizpn.pl/",
+   "ligi": [
+    "Klasa okręgowa (Żabno-Tarnów)",
+    "Klasa A (Żabno)",
+    "Klasa B (Żabno)"
+   ],
+   "rozmiar": [
+    494,
+    512
+   ],
+   "proporcja": 0.965
   }
  }
 }

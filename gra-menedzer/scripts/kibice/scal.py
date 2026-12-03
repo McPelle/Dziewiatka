@@ -34,6 +34,12 @@ FORMY.discard("ruch")
 KRAJE = {"czechy", "słowacja", "węgry", "holandia", "niemcy", "austria", "litwa", "łotwa", "ukraina", "białoruś", "serbia", "chorwacja", "bośnia", "bułgaria", "rumunia", "grecja",
          "włochy", "hiszpania", "anglia", "szkocja", "walia", "irlandia", "francja", "belgia", "szwecja", "dania", "norwegia", "finlandia", "szwajcaria", "słowenia", "macedonia", "rosja",
          "portugalia", "turcja", "estonia", "czarnogóra", "albania", "izrael", "mołdawia", "luksemburg", "cypr", "gruzja", "armenia", "kazachstan", "usa"}
+ALIAS_SO = {"GKS Jastrzębie": "GKS 62 Jastrzębie", "Resovia Rzeszów": "Resovia", "AZS Podlasie Biała Podlaska": "Podlasie Biała Podlaska", "Dolcan Ząbki": "Ząbkovia Ząbki",
+            "Dyskobolia Grodzisk Wielkopolski": "Nasza Dyskobolia Grodzisk Wielkopolski", "RKS Radomski": "RKS Radomsko", "Grys Słupsk": "Gryf Słupsk", "Beskid Anrychów": "Beskid Andrychów", "Mławska Wiara": "Mławianka Mława"}
+ZAGRANICZNE_ZNANE = {"Banik Ostrawa": "Czechy", "Banik Ostrava": "Czechy", "1. FC Magdeburg": "Niemcy", "Atletico Madryt": "Hiszpania", "CSKA Moskwa": "Rosja", "Energie Cottbus": "Niemcy",
+                     "Feyenoord Rotterdam": "Holandia", "Hajduk Split": "Chorwacja", "Inter Mediolan": "Włochy", "Inter Mediolan - Curva Nord Milano": "Włochy", "Lazio Rzym": "Włochy",
+                     "Ligallo Fondo Norte": "Hiszpania", "Ligallo Fondo Norte - Real Saragossa": "Hiszpania", "SFC Opava": "Czechy", "Slovan Bratysława": "Słowacja",
+                     "Videoton Szekesfehervar": "Węgry", "NK Osijek": "Chorwacja", "Pelister Bitola": "Macedonia", "BATE Borysów": "Białoruś", "Spartak Trnava": "Słowacja", "Inter Mediolan – Curva Nord Milano": "Włochy", "BFC Dynamo": "Niemcy", "Ferencváros": "Węgry", "FK Voždovac Belgrad": "Serbia", "Sporting Charleroi": "Belgia", "FC Sopron": "Węgry", "ADO Den Haag": "Holandia"}
 REZ_PRAWDZIWE = re.compile(r"\s+(II|III|IV)(?=\s|$)")
 
 
@@ -154,7 +160,7 @@ def main():
 
     # ——— karty SO ———
     for sl, c in so["karty"].items():
-        x = dop(c["nazwa"])
+        x = dop(ALIAS_SO.get(c["nazwa"], c["nazwa"]))
         if x:
             so_klub[sl] = x
         else:
@@ -163,19 +169,29 @@ def main():
         x = so_klub.get(sl)
         if not x:
             continue
-        for pole, typ in (("zgody", "zgoda"), ("uklady", "uklad"), ("kosy", "kosa")):
+        for pole, typ in (("zgody", "zgoda"), ("uklady", "uklad"), ("kosy", "kosa"), ("byle_zgody", "zgoda"), ("byle_uklady", "uklad"), ("byle_kosy", "kosa")):
+            stan = "byla" if pole.startswith("byle") else "aktualna"
             for it in c.get(pole, []):
+                if re.match(r"(Fan ?Club|Fanklub)\b", it["nazwa"], re.I) or (re.match(r"FC\b", it["nazwa"]) and not it.get("slug")):
+                    continue  # fankluby innego klubu na karcie — to nie relacja między klubami
+                it = {**it, "nazwa": ALIAS_SO.get(it["nazwa"], it["nazwa"])}
+                kn = re.match(r"(.*?)\s*\(([^)]*)\)\s*$", it["nazwa"])
+                if kn and kn.group(2).lower() in KRAJE:  # „BFC Dynamo (Niemcy)” z dopiskiem daty
+                    it = {**it, "nazwa": kn.group(1), "dopisek": kn.group(2)}
                 y = so_klub.get(it["slug"]) if it.get("slug") else None
                 if not y and it.get("slug") and it["slug"] in so["karty"]:
-                    y = dop(so["karty"][it["slug"]]["nazwa"], kluby[x]["woj"])
+                    nk = so["karty"][it["slug"]]["nazwa"]
+                    y = dop(ALIAS_SO.get(nk, nk), kluby[x]["woj"])
                 kraj = (it.get("dopisek") or "").strip()
-                if not y and kraj.lower() in KRAJE:
+                if not y and kraj.lower() not in KRAJE and it["nazwa"] in ZAGRANICZNE_ZNANE:
+                    kraj = ZAGRANICZNE_ZNANE[it["nazwa"]]
+                if not y and kraj.lower() in KRAJE and stan == "aktualna":
                     zagr.setdefault(x, []).append({"klub": it["nazwa"], "kraj": kraj, "typ": typ, "url": c["url"]}); continue
                 if not y:
                     y = dop(it["nazwa"], kluby[x]["woj"])
                 if not y:
                     raport.append(f"SO: {x} — „{it['nazwa']}” ({typ}): brak w grze / niejednoznaczne"); continue
-                dowod(x, y, zr="so", typ=typ, stan="aktualna", url=c["url"], odczyt=so["odczyt"])
+                dowod(x, y, zr="so", typ=typ, stan=stan, url=c["url"], odczyt=so["odczyt"], od=it.get("od"), do=it.get("do"), uwaga=it.get("dopisek"))
     karty_klubow = set(so_klub.values())
 
     # ——— Wikipedia ———
@@ -203,7 +219,8 @@ def main():
     rel, derby, zrodla = [], [], {}
     for p, lst in sorted(ev.items()):
         a, b = p
-        so_ev = [e for e in lst if e["zr"] == "so"]
+        so_ev = [e for e in lst if e["zr"] == "so" and e["stan"] == "aktualna"]
+        so_byle = [e for e in lst if e["zr"] == "so" and e["stan"] == "byla"]
         wi = [e for e in lst if e["zr"] == "wiki" and e["typ"] != "derby"]
         if any(e["zr"] == "wiki" and e["typ"] == "derby" for e in lst):
             derby.append({"a": a, "b": b, "nazwa": f"Derby {a} – {b}"})
@@ -213,11 +230,14 @@ def main():
             if "kosa" in typy and typy & {"zgoda", "uklad"}:
                 raport.append(f"SPRZECZNOŚĆ kart SO: {a} – {b}: {sorted(typy)} — pominięte"); continue
             typ = "kosa" if typy == {"kosa"} else ("uklad" if "uklad" in typy else "zgoda")
-            od = next((e.get("od") for e in wi if e["typ"] == typ and e.get("od") and e["stan"] == "aktualna"), None)
+            od = next((e.get("od") for e in so_ev if e["typ"] == typ and e.get("od")), None) or next((e.get("od") for e in wi if e["typ"] == typ and e.get("od") and e["stan"] == "aktualna"), None)
             wpisy.append({"typ": typ, "stan": "aktualna", **({"od": od} if od else {})})
-            for e in wi:  # była relacja innego typu (np. zerwana zgoda, dziś kosa) — informacyjnie
+            for e in so_byle + wi:  # była relacja innego typu (np. zerwana zgoda, dziś kosa) — informacyjnie
                 if e["stan"] == "byla" and e["typ"] != typ:
                     wpisy.append({"typ": e["typ"], "stan": "byla", **({"do": e["do"]} if e.get("do") else {})}); break
+        elif so_byle:  # karta SO: „Byłe zgody/układy” (z datą końca) — ważniejsze niż Wikipedia
+            e = next((x for x in so_byle if x.get("do")), so_byle[0])
+            wpisy.append({"typ": e["typ"], "stan": "byla", **({"do": e["do"]} if e.get("do") else {})})
         elif wi:
             byle = [e for e in wi if e["stan"] == "byla"]
             akt = [e for e in wi if e["stan"] == "aktualna"]
@@ -238,7 +258,7 @@ def main():
         for w in wpisy:
             rel.append({"a": a, "b": b, **w})
         if wpisy:
-            zrodla[f"{a} | {b}"] = [{k: e[k] for k in ("zr", "strona", "typ", "stan", "url", "odczyt", "od", "do", "sekcja") if e.get(k) is not None} for e in lst]
+            zrodla[f"{a} | {b}"] = [{k: e[k] for k in ("zr", "strona", "typ", "stan", "url", "odczyt", "od", "do", "sekcja", "uwaga") if e.get(k) is not None} for e in lst]
 
     # ——— dane gry sprzed sieci: zgody/układy niepotwierdzone przez obie karty SO 2026 → „była” ———
     jest = {para(r["a"], r["b"]) for r in rel}
@@ -260,44 +280,84 @@ def main():
             continue
         if kluby.get(a, {}).get("pierwsza") or kluby.get(b, {}).get("pierwsza"):
             continue
+        if baza.get("afiliacje", {}).get(a) == b or baza.get("afiliacje", {}).get(b) == a:
+            continue  # patronat kibicowski (mniejszy klub „trzyma” z większym) — nie jest zgodą na karcie, zostaje
+        if not all(any(so["karty"][s].get(f) for f in ("zgody", "uklady")) and len(so["karty"][s].get("kosy", [])) >= 2 for s, n in so_klub.items() if n in (a, b)):
+            continue  # karta bez żadnej zgody/układu — nieprowadzona, brak wpisu niczego nie dowodzi
         sa = next(s for s, n in so_klub.items() if n == a); sb = next(s for s, n in so_klub.items() if n == b)
-        rel.append({"a": a, "b": b, "typ": typ, "stan": "byla", "nazwa": f"{'Była zgoda' if typ == 'zgoda' else 'Były układ'} {a} – {b} (brak na kartach ekip 2026)"})
+        rel.append({"a": a, "b": b, "typ": typ, "stan": "byla", "niepotwierdzona": True})
         zrodla[f"{a} | {b}"] = [{"zr": "so", "stan": "byla", "uwaga": "relacja z dotychczasowych danych gry; obie karty ekip (stan 2026) jej nie wymieniają", "url": so["karty"][s]["url"], "odczyt": so["odczyt"]} for s in (sa, sb)]
         n_byle_so += 1
+
+    # ——— nazwy w dotychczasowych danych relacji, których nie ma w grze → nazwa klubu gry albo klub zagraniczny ———
+    aliasy = {}
+    partner = {}
+    for r in baza["relacje"] + baza["przyjaznie"] + baza["derby"]:
+        partner.setdefault(r["a"], []).append((r["b"], r.get("typ", "zgoda"))); partner.setdefault(r["b"], []).append((r["a"], r.get("typ", "zgoda")))
+    for k, zg, ko in baza["grupy"]:
+        for y in zg: partner.setdefault(y, []).append((k, "zgoda"))
+        for y in ko: partner.setdefault(y, []).append((k, "kosa"))
+    for n, lst in sorted(partner.items()):
+        if n in kluby:
+            continue
+        czyste = re.sub(r"\s*\(.*?\)\s*$", "", re.sub(r"\s*\((?:układ|zgoda|kosa)\)\s*$", "", n)).strip()
+        czyste = ALIAS_SO.get(czyste, czyste)
+        if czyste in kluby:
+            aliasy[n] = czyste; continue
+        typ_z = re.search(r"\((układ|zgoda|kosa)\)\s*$", n)
+        kraj = ZAGRANICZNE_ZNANE.get(czyste) or (None if not re.search(r"[žčřšěůőűüöäßñçãéáíú]|^(FC|FK|SK|AC|NK|HNK|KF|SC|AS|SV|VfB|VfL|TSV|BSC|MFK|FC|ŠK|AFC|CF)\s|\s(FC|SK|BC)$", czyste) else "?")
+        if kraj and (czyste in ZAGRANICZNE_ZNANE or not re.search(r"[ąćęłńśźż]", czyste.lower())):
+            aliasy[n] = ""
+            for (y, typ) in lst:
+                if y in kluby:
+                    zagr.setdefault(y, []).append({"klub": czyste, "kraj": None if kraj == "?" else kraj, "typ": ("uklad" if typ_z and typ_z.group(1) == "układ" else typ) if typ in ("zgoda", "uklad", "kosa") else "zgoda", "url": "dotychczasowe dane gry (relacjeKibicow.ts/grupyKibicow.ts)"})
+            continue
+        woj = next((kluby[y]["woj"] for y, _ in lst if y in kluby), None)
+        y = czyste if czyste in kluby else dop(czyste, woj)
+        if y and y != n:
+            aliasy[n] = y
+        else:
+            raport.append(f"NAZWA SPOZA GRY w dotychczasowych danych: {n} (powiązania: {', '.join(sorted({x for x, _ in lst}))[:120]})")
 
     rezerwy = {n: v["pierwsza"] for n, v in kluby.items() if v.get("pierwsza") and v["pierwsza"] in kluby}
     istn_derby = {para(d["a"], d["b"]) for d in baza["derby"]}
     derby = [d for d in derby if para(d["a"], d["b"]) not in istn_derby and not any(para(r["a"], r["b"]) == para(d["a"], d["b"]) and r["typ"] != "kosa" and r["stan"] == "aktualna" for r in rel)]
     for x in zagr:
         zagr[x] = list({(z["klub"], z["typ"]): z for z in zagr[x]}.values())
+    st_alias = len(aliasy)
 
     # ——— zapis ———
     def js(o):
         return json.dumps(o, ensure_ascii=False)
     linie = ["// PLIK GENEROWANY — scripts/kibice/scal.py (nie edytować ręcznie). Źródła i daty odczytu: scripts/kibice/zrodla.json.",
              f"// Karty ekip stadionowioprawcy.net (odczyt {so['odczyt']}), sekcje „Kibice” pl.wikipedia (odczyt {wk.get('odczyt')}). Tylko relacje — bez nazw grup i zdarzeń.",
-             'export interface RelacjaSieci { a: string; b: string; typ: "zgoda" | "uklad" | "kosa"; stan: "aktualna" | "byla"; od?: number; do?: number; nazwa?: string }',
+             'export interface RelacjaSieci { a: string; b: string; typ: "zgoda" | "uklad" | "kosa"; stan: "aktualna" | "byla"; od?: number; do?: number; nazwa?: string; /** zgoda z dawnych danych gry, której nie wymienia żadna z kart ekip 2026 */ niepotwierdzona?: boolean }',
              "export const RELACJE_SIECI: RelacjaSieci[] = ["]
     linie += [" " + js(r) + "," for r in sorted(rel, key=lambda r: (r["a"], r["b"], r["stan"]))]
     linie += ["];", "/** Relacje z klubami spoza gry (zagraniczne) — tylko tekst informacyjny. */",
-              'export const RELACJE_ZAGRANICZNE: Record<string, { klub: string; kraj?: string; typ: "zgoda" | "uklad" | "kosa" }[]> = ' + js({k: [{"klub": z["klub"], "kraj": z["kraj"], "typ": z["typ"]} for z in v] for k, v in sorted(zagr.items())}) + ";",
+              'export const RELACJE_ZAGRANICZNE: Record<string, { klub: string; kraj?: string; typ: "zgoda" | "uklad" | "kosa" }[]> = ' + js({k: [{"klub": z["klub"], "kraj": z["kraj"], "typ": z["typ"]} for z in v] for k, v in sorted(zagr.items())}).replace('"kraj": null, ', "") + ";",
               "export const DERBY_SIECI: { a: string; b: string; nazwa: string }[] = [", *[" " + js(d) + "," for d in derby], "];",
               "/** Rezerwy → pierwsza drużyna (dziedziczenie relacji). */",
-              "export const REZERWY_SIECI: Record<string, string> = " + js(dict(sorted(rezerwy.items()))) + ";", ""]
+              "export const REZERWY_SIECI: Record<string, string> = " + js(dict(sorted(rezerwy.items()))) + ";",
+              '/** Nazwa w danych relacji → nazwa klubu w grze ("" = klub zagraniczny, para przeniesiona do RELACJE_ZAGRANICZNE). */',
+              "export const ALIASY_SIECI: Record<string, string> = " + js(dict(sorted(aliasy.items()))) + ";", ""]
     st = {"aktualne": sum(r["stan"] == "aktualna" for r in rel), "byle": sum(r["stan"] == "byla" for r in rel), "zgody": sum(r["typ"] == "zgoda" and r["stan"] == "aktualna" for r in rel),
           "uklady": sum(r["typ"] == "uklad" and r["stan"] == "aktualna" for r in rel), "kosy": sum(r["typ"] == "kosa" and r["stan"] == "aktualna" for r in rel), "byle_brak_na_kartach": n_byle_so,
-          "derby": len(derby), "zagraniczne": sum(len(v) for v in zagr.values()), "kart_SO_w_grze": len(karty_klubow), "linkow_wiki": n_wiki}
+          "derby": len(derby), "zagraniczne": sum(len(v) for v in zagr.values()), "aliasy_nazw": len(aliasy), "kart_SO_w_grze": len(karty_klubow), "linkow_wiki": n_wiki}
     print(json.dumps(st, ensure_ascii=False))
     raport += [f"NIEJEDNOZNACZNE: {x}" for x in sorted(set(dop.niejedn))]
     if sucho:
-        print("\n".join(raport[:80])); return
+        print("\n".join(raport))
+        for r in rel:
+            if r.get("niepotwierdzona"): print("BYŁA-BRAK:", r["a"], "–", r["b"], r["typ"])
+        return
     cel = os.path.join(GRA, "src/data/relacjeKibicowSiec.ts")
     with open(cel + ".tmp", "w", encoding="utf-8") as f:
         f.write("\n".join(linie))
     os.replace(cel + ".tmp", cel)
     zapisz_json(os.path.join(TU, "zrodla.json"), {"opis": "Źródła relacji kibicowskich w grze (src/data/relacjeKibicowSiec.ts): para → dowody (URL, data odczytu).",
                                                   "zapis": time.strftime("%Y-%m-%d"), "statystyka": st, "relacje": zrodla,
-                                                  "zagraniczne": {k: [{"klub": z["klub"], "kraj": z["kraj"], "typ": z["typ"], "url": z["url"], "odczyt": so["odczyt"]} for z in v] for k, v in zagr.items()},
+                                                  "aliasy": aliasy, "zagraniczne": {k: [{"klub": z["klub"], "kraj": z["kraj"], "typ": z["typ"], "url": z["url"], "odczyt": so["odczyt"]} for z in v] for k, v in zagr.items()},
                                                   "derby": {f"{d['a']} | {d['b']}": [e for e in ev[para(d['a'], d['b'])] if e["typ"] == "derby"] for d in derby}})
     with open(os.path.join(D, "raport.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(raport) + "\n")

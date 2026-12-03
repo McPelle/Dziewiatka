@@ -21,19 +21,35 @@ CACHE = os.path.join(TU, "dane", "cache")
 
 
 def _pozycje(seg):
-    """Segment HTML pola → [(nazwa, slug karty|None, dopisek z nawiasu|None)]."""
-    out = []
-    for m in re.finditer(r'<a href="https://stadionowioprawcy\.net/ekipy/([^/"]+)/?"[^>]*>(.*?)</a>|<p>(.*?)</p>|([^<>,]+)', seg, re.S):
-        if m.group(1):
-            nazwa, sl = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip(), m.group(1)
+    """Segment HTML pola → [{nazwa, slug karty|None, dopisek z nawiasu|None, od, do}] — przecinki w nawiasach nie dzielą."""
+    seg = re.sub(r'<a href="https://stadionowioprawcy\.net/ekipy/([^/"]+)/?"[^>]*>(.*?)</a>', lambda m: f"\x01{m.group(1)}\x02{m.group(2)}\x03", seg, flags=re.S)
+    seg = html.unescape(re.sub(r"<[^>]+>", " ", seg)).replace("\xa0", " ")
+    czesci, gl, bie = [], 0, ""
+    for ch in seg:
+        gl += ch == "("; gl -= ch == ")"
+        if ch == "," and gl <= 0:
+            czesci.append(bie); bie = ""
         else:
-            nazwa, sl = html.unescape(re.sub(r"<[^>]+>", "", m.group(3) or m.group(4) or "")).strip(), None
-        for kawalek in ([nazwa] if sl else [x for x in nazwa.split(",")]):
-            kawalek = kawalek.strip(" ,;\n\t")
-            if not kawalek or len(kawalek) < 3:
-                continue
-            dop = re.search(r"\(([^)]*)\)\s*$", kawalek)
-            out.append({"nazwa": re.sub(r"\s*\([^)]*\)\s*$", "", kawalek).strip(), "slug": sl, "dopisek": dop.group(1).strip() if dop else None})
+            bie += ch
+    czesci.append(bie)
+    out = []
+    for c in czesci:
+        c = re.sub(r"\s+", " ", c).strip(" ,;")
+        if len(c) < 3:
+            continue
+        m = re.match(r"\x01([^\x02]+)\x02([^\x03]*)\x03\s*(.*)$", c)
+        sl, nazwa, reszta = (m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip(), m.group(3)) if m else (None, c, "")
+        if not m:
+            d = re.search(r"\(([^)]*)\)\s*$", c)
+            nazwa, reszta = (c[:d.start()].strip(), d.group(0)) if d else (c, "")
+        dop = re.sub(r"[\x01-\x03]|^\(|\)$", "", reszta.strip()).strip() or None
+        poz = {"nazwa": nazwa, "slug": sl, "dopisek": dop}
+        if dop:
+            od = re.search(r"\bod (?:\d\d?\.\d\d?\.)?((?:19|20)\d\d)", dop)
+            ko = re.search(r"koniec (?:\d\d?\.\d\d?\.)?((?:19|20)\d\d)", dop)
+            if od: poz["od"] = int(od.group(1))
+            if ko: poz["do"] = int(ko.group(1))
+        out.append(poz)
     return out
 
 
@@ -44,11 +60,12 @@ def karta(url):
     i = t.find('single__ekipa__content')
     if i < 0:
         return None
-    blok = t[i:t.find("</div>", i) + 6] if t.find("</div>", i) > 0 else t[i:i + 6000]
+    j = t.find("single__ekipa__mainimg", i)
+    blok = t[i:j if j > 0 else i + 8000]
     nz = re.search(r'single__ekipa__header__club__name">([^<]+)<', t)
     out = {"url": url, "nazwa": html.unescape(nz.group(1)).strip() if nz else ""}
-    for pole, etyk in (("zgody", "Zgody"), ("uklady", "Układy"), ("kosy", "Kosy")):
-        x = re.search(etyk + r":(.*?)(?=<span class=\"fa[rs] |</div>)", blok, re.S)
+    for pole, etyk in (("zgody", "(?<!Byłe )Zgody"), ("uklady", "(?<!Byłe )Układy"), ("kosy", "(?<!Byłe )Kosy"), ("byle_zgody", "Byłe zgody"), ("byle_uklady", "Byłe układy"), ("byle_kosy", "Byłe kosy")):
+        x = re.search(etyk + r":(.*?)(?=<span class=\"fa[rs] |<div class=\"byle|</div>)", blok, re.S)
         if x:
             p = _pozycje(x.group(1).replace("<br>", ""))
             if p:

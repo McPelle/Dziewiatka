@@ -10,7 +10,7 @@ import { wojSciezki } from "../../src/engine/regiony";
 import { GRUPY_KIBICOW } from "../../src/data/grupyKibicow";
 import { RELACJE_KIBICOW, RELACJE_KIBICOW_BAZA } from "../../src/data/relacjeKibicow";
 import { ZGODY_KOSY_BAZA } from "../../src/data/grupyKibicow";
-import { DERBY, PRZYJAZNIE, PRZYJAZNIE_BAZA } from "../../src/data/derby";
+import { AFILIACJE, DERBY, PRZYJAZNIE, PRZYJAZNIE_BAZA } from "../../src/data/derby";
 
 const WYJ = process.argv[2] ?? join(__dirname, "dane/kluby.json");
 const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/; // jak ui/Herb.tsx i audyt
@@ -48,7 +48,7 @@ for (const [n, k] of Object.entries(kluby)) {
 }
 mkdirSync(dirname(WYJ), { recursive: true });
 // stan danych przed relacjami z sieci (wejście scal.py — żeby oznaczenie „była” nie znikało przy kolejnym przebiegu)
-const baza = { relacje: RELACJE_KIBICOW_BAZA.map((r) => ({ a: r.a, b: r.b, typ: r.typ, nazwa: r.nazwa })), grupy: ZGODY_KOSY_BAZA, przyjaznie: PRZYJAZNIE_BAZA.map((p) => ({ a: p.a, b: p.b, nazwa: p.nazwa })), derby: DERBY.map((d) => ({ a: d.a, b: d.b })) };
+const baza = { relacje: RELACJE_KIBICOW_BAZA.map((r) => ({ a: r.a, b: r.b, typ: r.typ, nazwa: r.nazwa })), grupy: ZGODY_KOSY_BAZA, przyjaznie: PRZYJAZNIE_BAZA.map((p) => ({ a: p.a, b: p.b, nazwa: p.nazwa })), derby: DERBY.map((d) => ({ a: d.a, b: d.b })), afiliacje: AFILIACJE };
 writeFileSync(WYJ, JSON.stringify({ kluby, stan, baza }, null, 1));
 const proc = (a: number, b: number) => (b ? Math.round((100 * a) / b) : 0);
 console.log(`klubów w grze: ${Object.keys(kluby).length}`);

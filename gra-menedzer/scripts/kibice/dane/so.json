@@ -1,0 +1,8984 @@
+{
+ "odczyt": "2026-12-03",
+ "zrodlo": "https://stadionowioprawcy.net/wp-sitemap-posts-ekipy-1.xml",
+ "karty": {
+  "motor-lublin": {
+   "url": "https://stadionowioprawcy.net/ekipy/motor-lublin/",
+   "nazwa": "Motor Lublin",
+   "zgody": [
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hetman Zamość",
+     "slug": "hetman-zamosc",
+     "dopisek": "od 04.07.2026, wcześniej układ od 28.04.2018",
+     "od": 2026
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Avia Świdnik",
+     "slug": "avia-swidnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": "koniec 06.05.2018",
+     "do": 2018
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Banda Motor (h)"
+   ],
+   "rok": 1950,
+   "barwy": "żółto-biało-niebieskie"
+  },
+  "gks-belchatow": {
+   "url": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
+   "nazwa": "GKS Bełchatów",
+   "zgody": [
+    {
+     "nazwa": "Wisła Sandomierz",
+     "slug": "wisla-sandomierz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pelister Bitola",
+     "slug": null,
+     "dopisek": "Macedonia"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Hutnik Kraków",
+     "slug": "hutnik-krakow",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "RKS Radomski",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Valiant Boys (h)",
+    "BP’08 – Bełchatowscy Patrioci (u)",
+    "Nieformalni Fanatycy (u)"
+   ],
+   "rok": 1977,
+   "barwy": "biało-zielono-czarne"
+  },
+  "gks-jastrzebie": {
+   "url": "https://stadionowioprawcy.net/ekipy/gks-jastrzebie/",
+   "nazwa": "GKS Jastrzębie",
+   "zgody": [
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Gliwice",
+     "slug": "piast-gliwice",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "RKS Radomsko",
+     "slug": "rks-radomsko",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Góral Żywiec",
+     "slug": "goral-zywiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Banik Ostrawa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Jastrzębie (u)"
+   ],
+   "rok": 1962,
+   "barwy": "zielono-czarno-żółte"
+  },
+  "elana-torun": {
+   "url": "https://stadionowioprawcy.net/ekipy/elana-torun/",
+   "nazwa": "Elana Toruń",
+   "zgody": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": "0d 01.09.2018"
+    },
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": "od 19.05.2019",
+     "od": 2019
+    },
+    {
+     "nazwa": "KS Myszków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": "koniec 01.10.2025",
+     "do": 2025
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": "koniec 03.10.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "GTW - Grupa Trzymająca Władzę (h)",
+    "Młoda Elana (h) [nieaktywna]",
+    "Ultras Elana Toruń (u)"
+   ],
+   "rok": 1968,
+   "barwy": "żółto-niebieskie"
+  },
+  "czuwaj-przemysl": {
+   "url": "https://stadionowioprawcy.net/ekipy/czuwaj-przemysl/",
+   "nazwa": "Czuwaj Przemyśl",
+   "zgody": [
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "MKS Radymno",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Zasańscy Wojownicy (h)",
+    "Ultras Group Zasanie (u)"
+   ],
+   "rok": 1918,
+   "barwy": "biało-żółto-czerwone"
+  },
+  "cracovia": {
+   "url": "https://stadionowioprawcy.net/ekipy/cracovia/",
+   "nazwa": "Cracovia",
+   "zgody": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Tarnovia Tarnów",
+     "slug": "tarnovia-tarnow",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": "koniec 19.10.2017",
+     "do": 2017
+    }
+   ],
+   "grupy": [
+    "Jude Gang (h)",
+    "Anty-wisła (h)",
+    "Opravcy (u)"
+   ],
+   "rok": 1906,
+   "barwy": "biało-czerwone"
+  },
+  "chrobry-glogow": {
+   "url": "https://stadionowioprawcy.net/ekipy/chrobry-glogow/",
+   "nazwa": "Chrobry Głogów",
+   "zgody": [
+    {
+     "nazwa": "Stilon Gorzów Wielkopolski",
+     "slug": "stilon-gorzow-wielkopolski",
+     "dopisek": "od 09.03.2012",
+     "od": 2012
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Głogowscy Hooltaje (h)",
+    "Ultras Chrobry (u)"
+   ],
+   "rok": 1957,
+   "barwy": "pomarańczowo-czarne"
+  },
+  "chojniczanka-chojnice": {
+   "url": "https://stadionowioprawcy.net/ekipy/chojniczanka-chojnice/",
+   "nazwa": "Chojniczanka Chojnice",
+   "zgody": [
+    {
+     "nazwa": "KP Starogard Gdański",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Słupsk",
+     "slug": null,
+     "dopisek": "od 31.07.2021",
+     "od": 2021
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Wierzyca Pelplin",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "FZGT - Fanatycy z Grodu Tura (h&u)"
+   ],
+   "rok": 1930,
+   "barwy": "żółto-biało-czerwone"
+  },
+  "chelmianka-chelm": {
+   "url": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
+   "nazwa": "Chełmianka Chełm",
+   "zgody": [
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Hetman Zamość",
+     "slug": "hetman-zamosc",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Avia Świdnik",
+     "slug": "avia-swidnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Łada Biłgoraj",
+     "slug": "lada-bilgoraj",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Hrubieszów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": "koniec 06.05.2018",
+     "do": 2018
+    }
+   ],
+   "grupy": [
+    "YFC’06 - Young Fighters Clan’06 (h)",
+    "Robotnicy (h)",
+    "Spiryt Brigade"
+   ],
+   "rok": 1955,
+   "barwy": "biało-zielone"
+  },
+  "bks-stal-bielsko-biala": {
+   "url": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
+   "nazwa": "BKS Stal Bielsko-Biała",
+   "zgody": [
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Podbeskidzie Bielsko-Biała",
+     "slug": "podbeskidzie-bielsko-biala",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Góral Żywiec",
+     "slug": "goral-zywiec",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "No Ultra 98 (h)",
+    "South Boys 99 (h)",
+    "Ultras Bialska Stal (u)"
+   ],
+   "rok": 1922,
+   "barwy": "czerwono-żółto-zielone"
+  },
+  "azs-podlasie-biala-podlaska": {
+   "url": "https://stadionowioprawcy.net/ekipy/azs-podlasie-biala-podlaska/",
+   "nazwa": "AZS Podlasie Biała Podlaska",
+   "zgody": [
+    {
+     "nazwa": "Warszawianka Warszawa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Pogoń Siedlce",
+     "slug": "pogon-siedlce",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Orlęta Radzyń Podlaski",
+     "slug": "orleta-radzyn-podlaski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hetman Zamość",
+     "slug": "hetman-zamosc",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Orlęta Łuków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Wschodnie Charaktery (h)"
+   ],
+   "rok": 1957,
+   "barwy": "biało-zielone"
+  },
+  "avia-swidnik": {
+   "url": "https://stadionowioprawcy.net/ekipy/avia-swidnik/",
+   "nazwa": "Avia Świdnik",
+   "uklady": [
+    {
+     "nazwa": "Łada Biłgoraj",
+     "slug": "lada-bilgoraj",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Orlęta Radzyń Podlaski",
+     "slug": "orleta-radzyn-podlaski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hetman Zamość",
+     "slug": "hetman-zamosc",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Naughty By Nature (h)",
+    "Ultras Lotnicy (u)"
+   ],
+   "rok": 1952,
+   "barwy": "żółto-niebieskie"
+  },
+  "baltyk-gdynia": {
+   "url": "https://stadionowioprawcy.net/ekipy/baltyk-gdynia/",
+   "nazwa": "Bałtyk Gdynia",
+   "kosy": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Odczuwalni’18 (h)",
+    "Ultras Bałtyk Gdynia (u)"
+   ],
+   "rok": 1930,
+   "barwy": "biało-niebieskie"
+  },
+  "apator-torun": {
+   "url": "https://stadionowioprawcy.net/ekipy/apator-torun/",
+   "nazwa": "Apator Toruń",
+   "uklady": [
+    {
+     "nazwa": "Dyskobolia Grodzisk Wielkopolski",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Leszno",
+     "slug": "unia-leszno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Gorzów Wielkopolski",
+     "slug": "stal-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Włókniarz Częstochowa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Start Gniezno",
+     "slug": null,
+     "dopisek": "koniec 04.03.2026",
+     "do": 2026
+    }
+   ],
+   "grupy": [
+    "SNA’01 – Skazani Na Apator (h) [zawieszona 14.01.2015]",
+    "UF’08  – Młody Apator 2016 (h)",
+    "Ultra Familiares'08 (u)"
+   ],
+   "rok": 1962,
+   "barwy": "żółto-niebiesko-białe"
+  },
+  "siarka-tarnobrzeg": {
+   "url": "https://stadionowioprawcy.net/ekipy/siarka-tarnobrzeg/",
+   "nazwa": "Siarka Tarnobrzeg",
+   "zgody": [
+    {
+     "nazwa": "Wisła Sandomierz",
+     "slug": "wisla-sandomierz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": "od 10.11.2007",
+     "od": 2007
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Mielec",
+     "slug": "stal-mielec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "STH – Siarka Tarnobrzeg Hooligans (h)",
+    "Ultras Group Siarka (u)"
+   ],
+   "rok": 1957,
+   "barwy": "zielono-czarno-żółte"
+  },
+  "arka-gdynia": {
+   "url": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
+   "nazwa": "Arka Gdynia",
+   "zgody": [
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": "koniec 03.11.2019",
+     "do": 2019
+    }
+   ],
+   "grupy": [
+    "HFA (Hooligans From Arka) (h)",
+    "Ultras Arka Gdynia (u)"
+   ],
+   "rok": 1929,
+   "barwy": "żółto-niebieskie"
+  },
+  "gks-katowice": {
+   "url": "https://stadionowioprawcy.net/ekipy/gks-katowice/",
+   "nazwa": "GKS Katowice",
+   "zgody": [
+    {
+     "nazwa": "Banik Ostrava",
+     "slug": null,
+     "dopisek": "Czechy"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ROW Rybnik",
+     "slug": "row-rybnik",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Jastrzębie",
+     "slug": "gks-jastrzebie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Gliwice",
+     "slug": "piast-gliwice",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": "koniec 13.12.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Persona Non Grata (h)",
+    "Ultras GieKSa'03 (u)"
+   ],
+   "rok": 1964,
+   "barwy": "żółto-zielono-czarne"
+  },
+  "gks-tychy": {
+   "url": "https://stadionowioprawcy.net/ekipy/gks-tychy/",
+   "nazwa": "GKS Tychy",
+   "zgody": [
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "BKS Stal Bielsko-Biała",
+     "slug": "bks-stal-bielsko-biala",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "YRH – Young Rats Hooligans (h)",
+    "TNG’03 - Tyszanie Net Group (u)"
+   ],
+   "rok": 1971,
+   "barwy": "zielono-czarno-czerwone"
+  },
+  "gornik-konin": {
+   "url": "https://stadionowioprawcy.net/ekipy/gornik-konin/",
+   "nazwa": "Górnik Konin",
+   "zgody": [
+    {
+     "nazwa": "Ostrovia Ostrów Wielkopolski",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Włocłavia Włocławek",
+     "slug": "wloclavia-wloclawek",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "HGK – Hooligans Górnik Konin (h)",
+    "Ultras Konin (u)"
+   ],
+   "rok": 1957,
+   "barwy": "biało-niebieskie"
+  },
+  "gornik-walbrzych": {
+   "url": "https://stadionowioprawcy.net/ekipy/gornik-walbrzych/",
+   "nazwa": "Górnik Wałbrzych",
+   "zgody": [
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Świdnica",
+     "slug": "polonia-swidnica",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karkonosze Jelenia Góra",
+     "slug": "karkonosze-jelenia-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Nysa Zgorzelec",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Bielawianka Bielawa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": "koniec 03.11.2019",
+     "do": 2019
+    },
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": "koniec 03.11.2019",
+     "do": 2019
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Dozamet Nowa Sól",
+     "slug": "dozamet-nowa-sol",
+     "dopisek": "koniec 03.01.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Albicelestes (h)",
+    "Ultras Górnik Wałbrzych (u)"
+   ],
+   "rok": 1946,
+   "barwy": "biało-niebieskie"
+  },
+  "gornik-zabrze": {
+   "url": "https://stadionowioprawcy.net/ekipy/gornik-zabrze/",
+   "nazwa": "Górnik Zabrze",
+   "zgody": [
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hajduk Split",
+     "slug": null,
+     "dopisek": "Chorwacja"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Gliwice",
+     "slug": "piast-gliwice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": "koniec 13.12.2025",
+     "do": 2025
+    },
+    {
+     "nazwa": "ROW Rybnik",
+     "slug": "row-rybnik",
+     "dopisek": "koniec 13.12.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Torcida Górnik (h)",
+    "Ultras Górnik Zabrze (u)"
+   ],
+   "rok": 1948,
+   "barwy": "biało-niebiesko-czerwone"
+  },
+  "gornik-leczna": {
+   "url": "https://stadionowioprawcy.net/ekipy/gornik-leczna/",
+   "nazwa": "Górnik Łęczna",
+   "zgody": [
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Avia Świdnik",
+     "slug": "avia-swidnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Eastsiders’04 (u)"
+   ],
+   "rok": 1979,
+   "barwy": "zielono-czarne"
+  },
+  "gryf-wejherowo": {
+   "url": "https://stadionowioprawcy.net/ekipy/gryf-wejherowo/",
+   "nazwa": "Gryf Wejherowo",
+   "zgody": [
+    {
+     "nazwa": "Kaszubia Kościerzyna",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Orkan Rumia",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": "od 19.06.2026",
+     "od": 2026
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Pogoń Lębork",
+     "slug": "pogon-lebork",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Słupsk",
+     "slug": "gryf-slupsk",
+     "dopisek": null
+    }
+   ],
+   "rok": 1921,
+   "barwy": "żółto-czarne"
+  },
+  "gwardia-koszalin": {
+   "url": "https://stadionowioprawcy.net/ekipy/gwardia-koszalin/",
+   "nazwa": "Gwardia Koszalin",
+   "zgody": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Wejherowo",
+     "slug": "gryf-wejherowo",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Górnik Konin",
+     "slug": "gornik-konin",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Flota Świnoujście",
+     "slug": "flota-swinoujscie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Grys Słupsk",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ekipa Młodzieżowa’99 (h)",
+    "Malefactors Brigade (h)",
+    "Ultras Gwardia Koszalin (u)"
+   ],
+   "rok": 1946,
+   "barwy": "czerwono-biało-niebieskie"
+  },
+  "hetman-zamosc": {
+   "url": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
+   "nazwa": "Hetman Zamość",
+   "zgody": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": "od 04.07.2026, wcześniej układ od 28.04.2018",
+     "od": 2026
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Avia Świdnik",
+     "slug": "avia-swidnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Łada Biłgoraj",
+     "slug": "lada-bilgoraj",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "HWK – Hetman Wielki Koronny (h)",
+    "Stadionowi Artyści’02 (u)"
+   ],
+   "rok": 1934,
+   "barwy": "biało-zielono-czerwone"
+  },
+  "jagiellonia-bialystok": {
+   "url": "https://stadionowioprawcy.net/ekipy/jagiellonia-bialystok/",
+   "nazwa": "Jagiellonia Białystok",
+   "zgody": [
+    {
+     "nazwa": "Mazur Ełk",
+     "slug": "mazur-elk",
+     "dopisek": "od 17.08.2019",
+     "od": 2019
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "ŁKS Łomża",
+     "slug": "lks-lomza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wigry Suwałki",
+     "slug": "wigry-suwalki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "UJB – Ultras Jagiellonia Białystok (u)"
+   ],
+   "rok": 1932,
+   "barwy": "żółto-czerwone"
+  },
+  "jks-jaroslaw": {
+   "url": "https://stadionowioprawcy.net/ekipy/jks-jaroslaw/",
+   "nazwa": "JKS Jarosław",
+   "uklady": [
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Nowa Sarzyna",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Mielec",
+     "slug": "stal-mielec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Stal Sanok",
+     "slug": null,
+     "dopisek": "koniec 04.01.2026",
+     "do": 2026
+    }
+   ],
+   "grupy": [
+    "Świrlandia (h)",
+    "Młody JKS (h)",
+    "Black Blue Ultras (u)"
+   ],
+   "rok": 1938,
+   "barwy": "czarno-niebieskie"
+  },
+  "korona-kielce": {
+   "url": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
+   "nazwa": "Korona Kielce",
+   "uklady": [
+    {
+     "nazwa": "Naprzód Jędrzejów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Radomiak Radom",
+     "slug": "radomiak-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": null,
+     "dopisek": "koniec 23.12.2018",
+     "do": 2018
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Spartak Trnava",
+     "slug": null,
+     "dopisek": "od 28.10.2018 do 11.10.2021",
+     "od": 2018
+    }
+   ],
+   "grupy": [
+    "YBH’01 – Young Boys Hooligans (h)",
+    "Ultrasi ’04 (u)"
+   ],
+   "rok": 1973,
+   "barwy": "żółto-czerwone"
+  },
+  "karpaty-krosno": {
+   "url": "https://stadionowioprawcy.net/ekipy/karpaty-krosno/",
+   "nazwa": "Karpaty Krosno",
+   "zgody": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Glinik Gorlice",
+     "slug": "glinik-gorlice",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Łada Biłgoraj",
+     "slug": "lada-bilgoraj",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Sanok",
+     "slug": "stal-sanok",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Jasło",
+     "slug": "czarni-jaslo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Nowa Sarzyna",
+     "slug": "unia-nowa-sarzyna",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Chuligani Miasta Szkła (h)"
+   ],
+   "rok": 1928,
+   "barwy": "biało-niebieskie"
+  },
+  "kszo-ostrowiec-swietokrzyski": {
+   "url": "https://stadionowioprawcy.net/ekipy/kszo-ostrowiec-swietokrzyski/",
+   "nazwa": "KSZO Ostrowiec Świętokrzyski",
+   "zgody": [
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Wisła Sandomierz",
+     "slug": "wisla-sandomierz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Powiślanka Lipsko",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Radomiak Radom",
+     "slug": "radomiak-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hutnik Kraków",
+     "slug": "hutnik-krakow",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Świętokrzyscy Rozbójnicy (h)"
+   ],
+   "rok": 1929,
+   "barwy": "pomarańczowo-czarne"
+  },
+  "lech-poznan": {
+   "url": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
+   "nazwa": "Lech Poznań",
+   "zgody": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": "od 30.09.2017",
+     "od": 2017
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Young Freaks’98 (h)",
+    "Terrormachine (h)",
+    "Lech Poznań Ultras (u)"
+   ],
+   "rok": 1922,
+   "barwy": "niebiesko-białe"
+  },
+  "lechia-gdansk": {
+   "url": "https://stadionowioprawcy.net/ekipy/lechia-gdansk/",
+   "nazwa": "Lechia Gdańsk",
+   "zgody": [
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Słupsk",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Raków Częstochowa",
+     "slug": "rakow-czestochowa",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": "koniec 20.06.2016",
+     "do": 2016
+    }
+   ],
+   "grupy": [
+    "CHWM - Chuligani Wolnego Miasta (h)",
+    "ULG - Ultras Lechia Gdańsk (u)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-zielone"
+  },
+  "legia-warszawa": {
+   "url": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
+   "nazwa": "Legia Warszawa",
+   "zgody": [
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Radomiak Radom",
+     "slug": "radomiak-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ADO Den Haag",
+     "slug": null,
+     "dopisek": "Holandia"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Jagiellonia Białystok",
+     "slug": "jagiellonia-bialystok",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Teddy Boys'95 (h)",
+    "Turyści'97 (h)",
+    "Nieznani Sprawcy (u)",
+    "UZaLeżnieni (u)",
+    "Dobrzy Ludzie (u)"
+   ],
+   "rok": 1916,
+   "barwy": "czerwono-biało-zielone"
+  },
+  "mazur-elk": {
+   "url": "https://stadionowioprawcy.net/ekipy/mazur-elk/",
+   "nazwa": "Mazur Ełk",
+   "zgody": [
+    {
+     "nazwa": "Warmia Grajewo",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Jagiellonia Białystok",
+     "slug": "jagiellonia-bialystok",
+     "dopisek": "od 17.08.2019",
+     "od": 2019
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wigry Suwałki",
+     "slug": "wigry-suwalki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łomża",
+     "slug": "lks-lomza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Augustów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młody Mazur (h)",
+    "Ultras Mazur Ełk (u)"
+   ],
+   "rok": 1946,
+   "barwy": "biało-bordowo-granatowe"
+  },
+  "miedz-legnica": {
+   "url": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
+   "nazwa": "Miedź Legnica",
+   "zgody": [
+    {
+     "nazwa": "BKS Stal Bielsko-Biała",
+     "slug": "bks-stal-bielsko-biala",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Promień Żary",
+     "slug": null,
+     "dopisek": "od 29.09.2019",
+     "od": 2019
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Odra Opole",
+     "slug": "odra-opole",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Cuprum Invictus (h)",
+    "UML - Ultras Miedź Legnica (u)"
+   ],
+   "rok": 1971,
+   "barwy": "zielono-niebiesko-czerwone"
+  },
+  "odra-opole": {
+   "url": "https://stadionowioprawcy.net/ekipy/odra-opole/",
+   "nazwa": "Odra Opole",
+   "zgody": [
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "FC Sopron",
+     "slug": null,
+     "dopisek": "Węgry"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Raków Częstochowa",
+     "slug": "rakow-czestochowa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chemik Kędzierzyn-Koźle",
+     "slug": "chemik-kedzierzyn-kozle",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "VoS'98 – Vikings of South (h)",
+    "UGO - Underground Odra (u)"
+   ],
+   "rok": 1945,
+   "barwy": "niebiesko-czerwone"
+  },
+  "olimpia-elblag": {
+   "url": "https://stadionowioprawcy.net/ekipy/olimpia-elblag/",
+   "nazwa": "Olimpia Elbląg",
+   "zgody": [
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Bully Boys’98 (h)",
+    "Ultras Olimpia (u)"
+   ],
+   "rok": 1945,
+   "barwy": "żółto-biało-niebieskie"
+  },
+  "orleta-radzyn-podlaski": {
+   "url": "https://stadionowioprawcy.net/ekipy/orleta-radzyn-podlaski/",
+   "nazwa": "Orlęta Radzyń Podlaski",
+   "kosy": [
+    {
+     "nazwa": "AZS Podlasie Biała Podlaska",
+     "slug": "azs-podlasie-biala-podlaska",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Avia Świdnik",
+     "slug": "avia-swidnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Orlęta Łuków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1924,
+   "barwy": "biało-zielone"
+  },
+  "bruk-bet-termalica-nieciecza": {
+   "url": "https://stadionowioprawcy.net/ekipy/bruk-bet-termalica-nieciecza/",
+   "nazwa": "Bruk-Bet Termalica Nieciecza",
+   "grupy": [
+    "NF'09 - Nieliczni Fanatyczni (u)"
+   ],
+   "rok": 1922,
+   "barwy": "pomarańczowo-żółto-niebieskie"
+  },
+  "pogon-szczecin": {
+   "url": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
+   "nazwa": "Pogoń Szczecin",
+   "zgody": [
+    {
+     "nazwa": "Feyenoord Rotterdam",
+     "slug": null,
+     "dopisek": "Holandia"
+    },
+    {
+     "nazwa": "BFC Dynamo (Niemcy)",
+     "slug": null,
+     "dopisek": "od 15.02.2026",
+     "od": 2026
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "NK Osijek",
+     "slug": null,
+     "dopisek": "Chorwacja"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": "od 18.10.2019 do 07.07.2026",
+     "od": 2019
+    }
+   ],
+   "grupy": [
+    "LFS - Lads From Szczecin (h)",
+    "UPS - Ultras Pogoń Szczecin (u)"
+   ],
+   "rok": 1948,
+   "barwy": "granatowo-bordowe"
+  },
+  "piast-gliwice": {
+   "url": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
+   "nazwa": "Piast Gliwice",
+   "zgody": [
+    {
+     "nazwa": "GKS Jastrzębie",
+     "slug": "gks-jastrzebie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "BATE Borysów",
+     "slug": null,
+     "dopisek": "Białoruś"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "RKS Radomsko",
+     "slug": "rks-radomsko",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ROW Rybnik",
+     "slug": "row-rybnik",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "HPG - Hooligans Piast Gliwice (h)",
+    "Młode Gliwice (h)",
+    "ASP - Anonimowi Sympatycy Piasta (u)"
+   ],
+   "rok": 1945,
+   "barwy": "niebiesko-czerwone"
+  },
+  "piast-zmigrod": {
+   "url": "https://stadionowioprawcy.net/ekipy/piast-zmigrod/",
+   "nazwa": "Piast Żmigród",
+   "zgody": [
+    {
+     "nazwa": "Barycz Sułów",
+     "slug": "barycz-sulow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Kowary",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Świdnica",
+     "slug": "polonia-swidnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Dzierżoniów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Piast’13 (u)"
+   ],
+   "rok": 1946,
+   "barwy": "biało-czerwono-zielone"
+  },
+  "wisla-plock": {
+   "url": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
+   "nazwa": "Wisła Płock",
+   "zgody": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Hutnik Kraków",
+     "slug": "hutnik-krakow",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Patoloyoung (h)",
+    "Dogs Band (h)",
+    "Wisła Płock Ultras (u)"
+   ],
+   "rok": 1947,
+   "barwy": "niebiesko-biało-niebieskie"
+  },
+  "wisla-krakow": {
+   "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
+   "nazwa": "Wisła Kraków",
+   "zgody": [
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lazio Rzym",
+     "slug": null,
+     "dopisek": "Włochy"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": "odnowiony od 07.11.2021",
+     "od": 2021
+    },
+    {
+     "nazwa": "Slovan Bratysława",
+     "slug": null,
+     "dopisek": "Słowacja"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hutnik Kraków",
+     "slug": "hutnik-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "BKS Stal Bielsko-Biała",
+     "slug": "bks-stal-bielsko-biala",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": "koniec 30.07.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Wisła Devils (h)",
+    "Młoda Ferajna (h)",
+    "Ultra Wisła (u)"
+   ],
+   "rok": 1906,
+   "barwy": "niebiesko-biało-czerwone"
+  },
+  "rakow-czestochowa": {
+   "url": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
+   "nazwa": "Raków Częstochowa",
+   "zgody": [
+    {
+     "nazwa": "Chemik Kędzierzyn-Koźle",
+     "slug": "chemik-kedzierzyn-kozle",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Videoton Szekesfehervar",
+     "slug": null,
+     "dopisek": "Węgry"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Gliwice",
+     "slug": "piast-gliwice",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Berzowcy'98 (h)",
+    "Red Blue Youngs (h)",
+    "Cosa Nostra'03 (h)"
+   ],
+   "rok": 1921,
+   "barwy": "czerwono-niebieskie"
+  },
+  "radomiak-radom": {
+   "url": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
+   "nazwa": "Radomiak Radom",
+   "zgody": [
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Broń Radom",
+     "slug": "bron-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Radomscy Chuligani (h)",
+    "Ultras Radomiak (u)"
+   ],
+   "rok": 1910,
+   "barwy": "zielono-biało-zielone"
+  },
+  "slask-wroclaw": {
+   "url": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
+   "nazwa": "Śląsk Wrocław",
+   "zgody": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "SFC Opava",
+     "slug": null,
+     "dopisek": "Czechy"
+    },
+    {
+     "nazwa": "Ferencváros (Węgry)",
+     "slug": null,
+     "dopisek": "od 20.07.2021",
+     "od": 2021
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": "koniec 21.06.2016",
+     "do": 2016
+    }
+   ],
+   "grupy": [
+    "Ave Silesia (h)",
+    "Łaziory'99 (h)",
+    "Ultravaganza (u)"
+   ],
+   "rok": 1947,
+   "barwy": "zielono-biało-czerwone"
+  },
+  "stal-mielec": {
+   "url": "https://stadionowioprawcy.net/ekipy/stal-mielec/",
+   "nazwa": "Stal Mielec",
+   "zgody": [
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Jasło",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "USM’08 – Ultras Stal Mielec (u)"
+   ],
+   "rok": 1939,
+   "barwy": "biało-niebieskie"
+  },
+  "zaglebie-lubin": {
+   "url": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
+   "nazwa": "Zagłębie Lubin",
+   "zgody": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Odra Opole",
+     "slug": "odra-opole",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": "koniec 30.07.2019",
+     "do": 2019
+    }
+   ],
+   "grupy": [
+    "HZL – Hooligans Zagłębie Lubin (h)",
+    "OCB’03 – Orange City Boys’03 (u)"
+   ],
+   "rok": 1946,
+   "barwy": "miedziano-biało-zielone"
+  },
+  "widzew-lodz": {
+   "url": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
+   "nazwa": "Widzew Łódź",
+   "zgody": [
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": "0d 01.09.2018"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-kalisz",
+     "dopisek": "od 09.06.2018",
+     "od": 2018
+    },
+    {
+     "nazwa": "CSKA Moskwa",
+     "slug": null,
+     "dopisek": "Rosja"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "DHW'95 – Destroyers Hooligans Widzew (h)",
+    "Ultras Widzew (u)"
+   ],
+   "rok": 1910,
+   "barwy": "czerwono-biało-czerwone"
+  },
+  "podbeskidzie-bielsko-biala": {
+   "url": "https://stadionowioprawcy.net/ekipy/podbeskidzie-bielsko-biala/",
+   "nazwa": "Podbeskidzie Bielsko-Biała",
+   "kosy": [
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "BKS Stal Bielsko-Biała",
+     "slug": "bks-stal-bielsko-biala",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Wiecznie Młodzi (u) (h)"
+   ],
+   "rok": 1995,
+   "barwy": "czerwono-biało-niebieskie"
+  },
+  "sandencja-nowy-sacz": {
+   "url": "https://stadionowioprawcy.net/ekipy/sandencja-nowy-sacz/",
+   "nazwa": "Sandecja Nowy Sącz",
+   "zgody": [
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Mielec",
+     "slug": "stal-mielec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Jasło",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Glinik Gorlice",
+     "slug": "glinik-gorlice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Okocimski KS Brzesko",
+     "slug": "okocimski-ks-brzesko",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": "koniec 23.12.2018",
+     "do": 2018
+    },
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": "koniec 14.05.2023",
+     "do": 2023
+    }
+   ],
+   "grupy": [
+    "Travel Gang'04 (h)",
+    "Nowe Pokolenie'07 (h)",
+    "Young Group’04 (u)"
+   ],
+   "rok": 1910,
+   "barwy": "biało-czarne"
+  },
+  "lks-lodz": {
+   "url": "https://stadionowioprawcy.net/ekipy/lks-lodz/",
+   "nazwa": "ŁKS Łódź",
+   "zgody": [
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": "od 30.09.2017",
+     "od": 2017
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Uliczni Wojownicy (h)",
+    "Galera Warriors (u)"
+   ],
+   "rok": 1908,
+   "barwy": "biało-czerwono-białe"
+  },
+  "resovia": {
+   "url": "https://stadionowioprawcy.net/ekipy/resovia/",
+   "nazwa": "Resovia Rzeszów",
+   "uklady": [
+    {
+     "nazwa": "Stal Sanok",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Spartacus Nyíregyháza",
+     "slug": null,
+     "dopisek": "Węgry"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": "12.11.2016 – 30.04.2019"
+    }
+   ],
+   "grupy": [
+    "Leśne Ludki (h)",
+    "Ultras Sovia Group (u)"
+   ],
+   "rok": 1905,
+   "barwy": "biało-czerwone"
+  },
+  "zaglebie-sosnowiec": {
+   "url": "https://stadionowioprawcy.net/ekipy/zaglebie-sosnowiec/",
+   "nazwa": "Zagłębie Sosnowiec",
+   "zgody": [
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "BKS Stal Bielsko-Biała",
+     "slug": "bks-stal-bielsko-biala",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": "od 24.06.2023",
+     "od": 2023
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Odra Opole",
+     "slug": "odra-opole",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Barra Bravas (h)",
+    "Nuovi Ultras'19 (u)",
+    "Młoda Wiara"
+   ],
+   "rok": 1906,
+   "barwy": "czerwono-zielono-białe oraz biało-czarne"
+  },
+  "puszcza-niepolomice": {
+   "url": "https://stadionowioprawcy.net/ekipy/puszcza-niepolomice/",
+   "nazwa": "Puszcza Niepołomice",
+   "zgody": [
+    {
+     "nazwa": "Garbarnia Kraków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Puszcza Fans"
+   ],
+   "rok": 1923,
+   "barwy": "żółto-biało-zielone"
+  },
+  "stomil-olsztyn": {
+   "url": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
+   "nazwa": "Stomil Olsztyn",
+   "zgody": [
+    {
+     "nazwa": "Wisła Płock",
+     "slug": "wisla-plock",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Hutnik Kraków",
+     "slug": "hutnik-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łomża",
+     "slug": "lks-lomza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Jagiellonia Białystok",
+     "slug": "jagiellonia-bialystok",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Denaturat Boys (h)",
+    "HooliGang’00 (h)",
+    "Ultras Hałastra (u)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-niebieskie"
+  },
+  "stal-rzeszow": {
+   "url": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
+   "nazwa": "Stal Rzeszów",
+   "zgody": [
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Łada Biłgoraj",
+     "slug": "lada-bilgoraj",
+     "dopisek": null
+    },
+    {
+     "nazwa": "FC VSS Košice",
+     "slug": null,
+     "dopisek": "Słowacja"
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Mielec",
+     "slug": "stal-mielec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Sanok",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": "koniec 03.10.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Wojownicy z ulicy’03 (h)",
+    "Thieves Gang Hooligans’02 (h)",
+    "Elite Ultras Group’04 (u)"
+   ],
+   "rok": 1944,
+   "barwy": "biało-niebieskie"
+  },
+  "stal-stalowa-wola": {
+   "url": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
+   "nazwa": "Stal Stalowa Wola",
+   "zgody": [
+    {
+     "nazwa": "GKS Jastrzębie",
+     "slug": "gks-jastrzebie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Łada Biłgoraj",
+     "slug": "lada-bilgoraj",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Inter Mediolan – Curva Nord Milano",
+     "slug": null,
+     "dopisek": "od 10.10.2020",
+     "od": 2020
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hutnik Kraków",
+     "slug": "hutnik-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Mielec",
+     "slug": "stal-mielec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "STF - Stalówka The Firm (h)",
+    "Ultras Stalówka (u)"
+   ],
+   "rok": 1938,
+   "barwy": "zielono-czarne"
+  },
+  "lada-bilgoraj": {
+   "url": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
+   "nazwa": "Łada Biłgoraj",
+   "zgody": [
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Hetman Zamość",
+     "slug": "hetman-zamosc",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "ŁBH - Łada Biłgoraj Hooligans (h)",
+    "Swans Team'06 (u)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-niebieskie"
+  },
+  "ruch-chorzow": {
+   "url": "https://stadionowioprawcy.net/ekipy/ruch-chorzow/",
+   "nazwa": "Ruch Chorzów",
+   "zgody": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Atletico Madryt",
+     "slug": null,
+     "dopisek": "Hiszpania"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Raków Częstochowa",
+     "slug": "rakow-czestochowa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ROW Rybnik",
+     "slug": "row-rybnik",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": "koniec 01.10.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "PF - Psycho Fans (h)",
+    "Ultras Niebiescy (u)"
+   ],
+   "rok": 1920,
+   "barwy": "niebiesko-białe"
+  },
+  "kotwica-kolobrzeg": {
+   "url": "https://stadionowioprawcy.net/ekipy/kotwica-kolobrzeg/",
+   "nazwa": "Kotwica Kołobrzeg",
+   "zgody": [
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": "od 28.05.2023",
+     "od": 2023
+    },
+    {
+     "nazwa": "MKS Karlino",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Gryf Słupsk",
+     "slug": "gryf-slupsk",
+     "dopisek": "od 07.06.2026",
+     "od": 2026
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Flota Świnoujście",
+     "slug": "flota-swinoujscie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Wejherowo",
+     "slug": "gryf-wejherowo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Błękitni Stargard",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": "od 18.10.2019 do 07.07.2026",
+     "od": 2019
+    }
+   ],
+   "grupy": [
+    "Młoda Kotwica (h)",
+    "UK'10 - Ultras Kotwa (u)"
+   ],
+   "rok": 1946,
+   "barwy": "biało-niebieskie"
+  },
+  "warta-poznan": {
+   "url": "https://stadionowioprawcy.net/ekipy/warta-poznan/",
+   "nazwa": "Warta Poznań",
+   "byle_zgody": [
+    {
+     "nazwa": "Obra Kościan",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Szamotuły",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Victoria Września",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zatoka Braniewo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Warta (u)"
+   ],
+   "rok": 1912,
+   "barwy": "zielono-białe"
+  },
+  "kks-1925-kalisz": {
+   "url": "https://stadionowioprawcy.net/ekipy/kks-1925-kalisz/",
+   "nazwa": "KKS Kalisz",
+   "zgody": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": "od 28.05.2023",
+     "od": 2023
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "FK Zemun",
+     "slug": null,
+     "dopisek": "Serbia"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Konin",
+     "slug": "gornik-konin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ostrovia Ostrów Wielkopolski",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Astra Krotoszyn",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1925,
+   "barwy": "niebiesko-biało-zielone"
+  },
+  "polonia-warszawa": {
+   "url": "https://stadionowioprawcy.net/ekipy/polonia-warszawa/",
+   "nazwa": "Polonia Warszawa",
+   "uklady": [
+    {
+     "nazwa": "Ligallo Fondo Norte – Real Saragossa",
+     "slug": null,
+     "dopisek": "Hiszpania"
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": "koniec 19.10.2017",
+     "do": 2017
+    },
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": "koniec 14.05.2023",
+     "do": 2023
+    }
+   ],
+   "grupy": [
+    "Crazy Group’01 (h)",
+    "Ultras Enigma (u)"
+   ],
+   "rok": 1911,
+   "barwy": "czarno-biało-czerwono-czarne"
+  },
+  "wisla-pulawy": {
+   "url": "https://stadionowioprawcy.net/ekipy/wisla-pulawy/",
+   "nazwa": "Wisła Puławy",
+   "zgody": [
+    {
+     "nazwa": "Pogoń Siedlce",
+     "slug": "pogon-siedlce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Fan Club Legii Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Orlęta Łuków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Crazy Fans’03 (h)",
+    "Zachodnia Strona Miasta"
+   ],
+   "rok": 1923,
+   "barwy": "biało-niebieskie"
+  },
+  "pogon-siedlce": {
+   "url": "https://stadionowioprawcy.net/ekipy/pogon-siedlce/",
+   "nazwa": "Pogoń Siedlce",
+   "zgody": [
+    {
+     "nazwa": "Wisła Puławy",
+     "slug": "wisla-pulawy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Dolcan Ząbki",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazovia Mińsk Mazowiecki",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "AZS Podlasie Biała Podlaska",
+     "slug": "azs-podlasie-biala-podlaska",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Motor Lublin",
+     "slug": "motor-lublin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Łęczna",
+     "slug": "gornik-leczna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełmianka Chełm",
+     "slug": "chelmianka-chelm",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "PSH - Pogoń Siedlce Hooligans (h)",
+    "Blue Brigade '03 (u)"
+   ],
+   "rok": 1944,
+   "barwy": "biało-niebieskie"
+  },
+  "hutnik-krakow": {
+   "url": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
+   "nazwa": "Hutnik Kraków",
+   "uklady": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Płock",
+     "slug": "wisla-plock",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Bełchatów",
+     "slug": "gks-belchatow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "FC Magdeburg",
+     "slug": null,
+     "dopisek": "Niemcy"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Butchers'98 (h)",
+    "Fighters (h)",
+    "Warriors'01 (h)",
+    "Ultras Hutnik'23 (u)"
+   ],
+   "rok": 1950,
+   "barwy": "biało-błękitno-niebieskie"
+  },
+  "bron-radom": {
+   "url": "https://stadionowioprawcy.net/ekipy/bron-radom/",
+   "nazwa": "Broń Radom",
+   "zgody": [
+    {
+     "nazwa": "Powiślanka Lipsko",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Radomiak Radom",
+     "slug": "radomiak-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "MG'04 - Młoda Gwardia (h)",
+    "MB'12 (h)",
+    "Ultras Broń Radom (u)"
+   ],
+   "rok": 1926,
+   "barwy": "biało-czerwono-niebieskie"
+  },
+  "olimpia-grudziadz": {
+   "url": "https://stadionowioprawcy.net/ekipy/olimpia-grudziadz/",
+   "nazwa": "Olimpia Grudziądz",
+   "zgody": [
+    {
+     "nazwa": "Wigry Suwałki",
+     "slug": "wigry-suwalki",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chojniczanka Chojnice",
+     "slug": "chojniczanka-chojnice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Chełmża",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Drwęca Nowe Miasto Lubawskie",
+     "slug": null,
+     "dopisek": "koniec 22.03.2026",
+     "do": 2026
+    }
+   ],
+   "grupy": [
+    "ChzM'05 - Chłopcy z Marginesu (h)",
+    "GKS Olimpia Hooligans (h)",
+    "BZF'07 - Biało-Zieloni Fanatycy (u)"
+   ],
+   "rok": 1923,
+   "barwy": "biało-zielone"
+  },
+  "zawisza-bydgoszcz": {
+   "url": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
+   "nazwa": "Zawisza Bydgoszcz",
+   "zgody": [
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Lębork",
+     "slug": "pogon-lebork",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKM Grudziądz",
+     "slug": "gkm-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Bydgoscy Chuligani (h)",
+    "WKS’10 – Wysokiej Klasy Specjaliści (u)"
+   ],
+   "rok": 1946,
+   "barwy": "niebiesko-czarne"
+  },
+  "polonia-bytom": {
+   "url": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
+   "nazwa": "Polonia Bytom",
+   "zgody": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Odra Opole",
+     "slug": "odra-opole",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Góral Żywiec",
+     "slug": "goral-zywiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Wejherowo",
+     "slug": "gryf-wejherowo",
+     "dopisek": "od 19.06.2026",
+     "od": 2026
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "BKS Stal Bielsko-Biała",
+     "slug": "bks-stal-bielsko-biala",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Desperados (h)",
+    "MCHPB – Młodzi Chuligani Polonii Bytom (h)",
+    "TNT-Ultras (u)"
+   ],
+   "rok": 1920,
+   "barwy": "niebiesko-czerwone"
+  },
+  "stilon-gorzow-wielkopolski": {
+   "url": "https://stadionowioprawcy.net/ekipy/stilon-gorzow-wielkopolski/",
+   "nazwa": "Stilon Gorzów Wielkopolski",
+   "zgody": [
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stal Gorzów Wielkopolski",
+     "slug": "stal-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Flota Świnoujście",
+     "slug": "flota-swinoujscie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Stilon Fighters'06 (h)",
+    "Młody Stilon (h)",
+    "Ultras Stilon Tasmanian Devils'07 (u)"
+   ],
+   "rok": 1947,
+   "barwy": "niebiesko-białe"
+  },
+  "sparta-brodnica": {
+   "url": "https://stadionowioprawcy.net/ekipy/sparta-brodnica/",
+   "nazwa": "Sparta Brodnica",
+   "zgody": [
+    {
+     "nazwa": "Legia Chełmża",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mławska Wiara",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Drwęca Nowe Miasto Lubawskie",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Wąbrzeźno",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Rodło Kwidzyn",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Spartanie (h)",
+    "Gialloneri (u)"
+   ],
+   "rok": 1913,
+   "barwy": "żółto–czarne"
+  },
+  "polonia-bydgoszcz": {
+   "url": "https://stadionowioprawcy.net/ekipy/polonia-bydgoszcz/",
+   "nazwa": "Polonia Bydgoszcz",
+   "zgody": [
+    {
+     "nazwa": "GKM Grudziądz",
+     "slug": "gkm-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Włocłavia Włocławek",
+     "slug": "wloclavia-wloclawek",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wybrzeże Gdańsk",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "WRB - White Red Brothers (h)",
+    "UFP - Ultras From Polonia (u)"
+   ],
+   "rok": 1920,
+   "barwy": "biało-czerwone"
+  },
+  "dozamet-nowa-sol": {
+   "url": "https://stadionowioprawcy.net/ekipy/dozamet-nowa-sol/",
+   "nazwa": "Dozamet Nowa Sól",
+   "kosy": [
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stilon Gorzów Wielkopolski",
+     "slug": "stilon-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Promień Żary",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Żagań",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": "koniec 03.01.2025",
+     "do": 2025
+    },
+    {
+     "nazwa": "Polonia Świdnica",
+     "slug": "polonia-swidnica",
+     "dopisek": "koniec 03.01.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Młoda Wiara (u)"
+   ],
+   "rok": 1946,
+   "barwy": "biało-czerwone"
+  },
+  "wloclavia-wloclawek": {
+   "url": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
+   "nazwa": "Włocłavia Włocławek",
+   "uklady": [
+    {
+     "nazwa": "Górnik Konin",
+     "slug": "gornik-konin",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Chełmża",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Anwil Włocławek",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "GOC'04 - Gang of Chopina (h)",
+    "Ultras Włocłavia Group (u)"
+   ],
+   "rok": 1946,
+   "barwy": "niebiesko-biało-czerwone"
+  },
+  "odra-wodzislaw-slaski": {
+   "url": "https://stadionowioprawcy.net/ekipy/odra-wodzislaw-slaski/",
+   "nazwa": "Odra Wodzisław Śląski",
+   "zgody": [
+    {
+     "nazwa": "Włókniarz Kietrz",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "ROW Rybnik",
+     "slug": "row-rybnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Jastrzębie",
+     "slug": "gks-jastrzebie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Gliwice",
+     "slug": "piast-gliwice",
+     "dopisek": null
+    }
+   ],
+   "rok": 1922,
+   "barwy": "niebiesko-czerwone"
+  },
+  "wisloka-debica": {
+   "url": "https://stadionowioprawcy.net/ekipy/wisloka-debica/",
+   "nazwa": "Wisłoka Dębica",
+   "zgody": [
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ROW Rybnik",
+     "slug": "row-rybnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stal Mielec",
+     "slug": "stal-mielec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Igloopol Dębica",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "ŁHE'03 - Łowcy Hordy Edwarda (h)",
+    "Ultras Wisłoka (u)"
+   ],
+   "rok": 1908,
+   "barwy": "biało-zielone"
+  },
+  "unia-tarnow": {
+   "url": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
+   "nazwa": "Unia Tarnów",
+   "zgody": [
+    {
+     "nazwa": "ETO Győr",
+     "slug": null,
+     "dopisek": "Węgry"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": "odnowiony od 07.11.2021",
+     "od": 2021
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Tarnovia Tarnów",
+     "slug": "tarnovia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hutnik Kraków",
+     "slug": "hutnik-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": "od 18.11.1985 roku do końca sezonu 1993/1994",
+     "od": 1985
+    },
+    {
+     "nazwa": "Okocimski KS Brzesko",
+     "slug": "okocimski-ks-brzesko",
+     "dopisek": "koniec 16.02.2023",
+     "do": 2023
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": "od 2004 roku zakończony 12.11.2016",
+     "od": 2004
+    },
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": null,
+     "dopisek": "zakończony 12.11.2016"
+    }
+   ],
+   "grupy": [
+    "UTSC - Unia Tarnów Sportowe Charaktery (h)",
+    "WBF - White Blue Fans (u)"
+   ],
+   "rok": 1928,
+   "barwy": "biało-niebieskie"
+  },
+  "wisla-sandomierz": {
+   "url": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
+   "nazwa": "Wisła Sandomierz",
+   "zgody": [
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Bełchatów",
+     "slug": "gks-belchatow",
+     "dopisek": "od 2013 roku",
+     "od": 2013
+    },
+    {
+     "nazwa": "Diósgyőri VTK",
+     "slug": null,
+     "dopisek": "Węgry"
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Gorzyce",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Staszów",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Star Starachowice",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Powiślanka Lipsko",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Obrońcy Siedmiu Wzgórz (h)",
+    "Młode Pokolenie"
+   ],
+   "rok": 1925,
+   "barwy": "niebiesko-biało-czerwone"
+  },
+  "polonia-swidnica": {
+   "url": "https://stadionowioprawcy.net/ekipy/polonia-swidnica/",
+   "nazwa": "Polonia Świdnica",
+   "zgody": [
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karkonosze Jelenia Góra",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Moto-Jelcz Oława",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Nowa Ruda",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Dozamet Nowa Sól",
+     "slug": "dozamet-nowa-sol",
+     "dopisek": "koniec 03.01.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Legion Sudety (h)",
+    "Ultras Polonia (u)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-zielone"
+  },
+  "karkonosze-jelenia-gora": {
+   "url": "https://stadionowioprawcy.net/ekipy/karkonosze-jelenia-gora/",
+   "nazwa": "Karkonosze Jelenia Góra",
+   "kosy": [
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Świdnica",
+     "slug": "polonia-swidnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Dozamet Nowa Sól",
+     "slug": "dozamet-nowa-sol",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "White Hunters Brigade (h)"
+   ],
+   "rok": 1953,
+   "barwy": "biało-niebieskie"
+  },
+  "glinik-gorlice": {
+   "url": "https://stadionowioprawcy.net/ekipy/glinik-gorlice/",
+   "nazwa": "Glinik Gorlice",
+   "zgody": [
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Tarnovia Tarnów",
+     "slug": "tarnovia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Okocimski KS Brzesko",
+     "slug": "okocimski-ks-brzesko",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Jasło",
+     "slug": "czarni-jaslo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Beskid Anrychów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Podhale Nowy Targ",
+     "slug": "podhale-nowy-targ",
+     "dopisek": "koniec 06.12.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Młoda Banda'19 (h)",
+    "Glinik Fans'04"
+   ],
+   "rok": 1921,
+   "barwy": "biało-niebieskie"
+  },
+  "okocimski-ks-brzesko": {
+   "url": "https://stadionowioprawcy.net/ekipy/okocimski-ks-brzesko/",
+   "nazwa": "Okocimski KS Brzesko",
+   "kosy": [
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Tarnovia Tarnów",
+     "slug": "tarnovia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Glinik Gorlice",
+     "slug": "glinik-gorlice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Podhale Nowy Targ",
+     "slug": "podhale-nowy-targ",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": "koniec 16.02.2023",
+     "do": 2023
+    }
+   ],
+   "grupy": [
+    "BF - Brzescy Fanatycy (u)"
+   ],
+   "rok": 1933,
+   "barwy": "biało-zielone"
+  },
+  "tarnovia-tarnow": {
+   "url": "https://stadionowioprawcy.net/ekipy/tarnovia-tarnow/",
+   "nazwa": "Tarnovia Tarnów",
+   "zgody": [
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Glinik Gorlice",
+     "slug": "glinik-gorlice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młodzi Gniewni (h)"
+   ],
+   "rok": 1909,
+   "barwy": "biało-czerwone"
+  },
+  "row-rybnik": {
+   "url": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
+   "nazwa": "ROW Rybnik",
+   "zgody": [
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Naprzód Rydułtowy",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Concordia Knurów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "GKS Jastrzębie",
+     "slug": "gks-jastrzebie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Odra Wodzisław Śląski",
+     "slug": "odra-wodzislaw-slaski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Tychy",
+     "slug": "gks-tychy",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Gliwice",
+     "slug": "piast-gliwice",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": "koniec 13.12.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Gladiators (h)",
+    "Młody ROW Rybnik (h)",
+    "Verdeneri'02 (u)"
+   ],
+   "rok": 1964,
+   "barwy": "zielono-czarne"
+  },
+  "falubaz-zielona-gora": {
+   "url": "https://stadionowioprawcy.net/ekipy/falubaz-zielona-gora/",
+   "nazwa": "Falubaz Zielona Góra",
+   "zgody": [
+    {
+     "nazwa": "Flota Świnoujście",
+     "slug": "flota-swinoujscie",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stilon Gorzów Wielkopolski",
+     "slug": "stilon-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Gorzów Wielkopolski",
+     "slug": "stal-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Leszno",
+     "slug": "unia-leszno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKM Grudziądz",
+     "slug": "gkm-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Start Gniezno",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Promień Żary",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": null,
+     "dopisek": "do 30.07.2019"
+    }
+   ],
+   "grupy": [
+    "FhZG'06 - Falubaz Hooligans Zielona Góra (h)",
+    "YF'08 - Young Falubaz (h)",
+    "FNF'02 - Fanatycy Naszego Falubazu (u)"
+   ],
+   "rok": 1946,
+   "barwy": "żółto-biało-zielone"
+  },
+  "lks-lomza": {
+   "url": "https://stadionowioprawcy.net/ekipy/lks-lomza/",
+   "nazwa": "ŁKS Łomża",
+   "zgody": [
+    {
+     "nazwa": "Sparta Szepietowo",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Vozdovac Belgrad (Serbia)",
+     "slug": null,
+     "dopisek": "od 22.04.2017",
+     "od": 2017
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": "od 22.04.2017",
+     "od": 2017
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Jagiellonia Białystok",
+     "slug": "jagiellonia-bialystok",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazur Ełk",
+     "slug": "mazur-elk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wigry Suwałki",
+     "slug": "wigry-suwalki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Warmia Grajewo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Export Boys (u)"
+   ],
+   "rok": 1926,
+   "barwy": "biało-czerwone"
+  },
+  "pogon-lebork": {
+   "url": "https://stadionowioprawcy.net/ekipy/pogon-lebork/",
+   "nazwa": "Pogoń Lębork",
+   "zgody": [
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chojniczanka Chojnice",
+     "slug": "chojniczanka-chojnice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Słupsk",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Słupsk",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "ChML - Chuligani Miasta Lwa (h)",
+    "UPL - Ultras Pogoń Lębork (u)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-niebiesko-czerwone"
+  },
+  "wigry-suwalki": {
+   "url": "https://stadionowioprawcy.net/ekipy/wigry-suwalki/",
+   "nazwa": "Wigry Suwałki",
+   "zgody": [
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Granica Kętrzyn",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "ŁKS Łomża",
+     "slug": "lks-lomza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazur Ełk",
+     "slug": "mazur-elk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Jagiellonia Białystok",
+     "slug": "jagiellonia-bialystok",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Warmia Grajewo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Vis Maior'99 (h)",
+    "Lucyfers'04 (u)"
+   ],
+   "rok": 1947,
+   "barwy": "biało-niebieskie"
+  },
+  "gkm-grudziadz": {
+   "url": "https://stadionowioprawcy.net/ekipy/gkm-grudziadz/",
+   "nazwa": "GKM Grudziądz",
+   "zgody": [
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młody GKM (h)",
+    "YBB'13 - Yellow Blue Brothers (u)"
+   ],
+   "rok": 1979,
+   "barwy": "żółto-niebieskie"
+  },
+  "unia-leszno": {
+   "url": "https://stadionowioprawcy.net/ekipy/unia-leszno/",
+   "nazwa": "Unia Leszno",
+   "kosy": [
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Gorzów Wielkopolski",
+     "slug": "stal-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lech Poznań",
+     "slug": "lech-poznan",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Wrocław",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Łobuzerka'17 (h)",
+    "Ultras Unia Leszno (u)"
+   ]
+  },
+  "stal-gorzow-wielkopolski": {
+   "url": "https://stadionowioprawcy.net/ekipy/stal-gorzow-wielkopolski/",
+   "nazwa": "Stal Gorzów Wielkopolski",
+   "kosy": [
+    {
+     "nazwa": "Stilon Gorzów Wielkopolski",
+     "slug": "stilon-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Leszno",
+     "slug": "unia-leszno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": "koniec 27.06.2016",
+     "do": 2016
+    }
+   ],
+   "grupy": [
+    "Młoda Stal (h)",
+    "Ultras Stal Gorzów (u)"
+   ]
+  },
+  "flota-swinoujscie": {
+   "url": "https://stadionowioprawcy.net/ekipy/flota-swinoujscie/",
+   "nazwa": "Flota Świnoujście",
+   "zgody": [
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Wejherowo",
+     "slug": "gryf-wejherowo",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Brygada Uznam (h)",
+    "Młodzi Fanatycy (u)"
+   ],
+   "rok": 1957,
+   "barwy": "biało-niebieskie"
+  },
+  "goral-zywiec": {
+   "url": "https://stadionowioprawcy.net/ekipy/goral-zywiec/",
+   "nazwa": "Góral Żywiec",
+   "zgody": [
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "MŠK Žilina",
+     "slug": null,
+     "dopisek": "Słowacja"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "BKS Stal Bielsko-Biała",
+     "slug": "bks-stal-bielsko-biala",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Jastrzębie",
+     "slug": "gks-jastrzebie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hejnał Kęty",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1956,
+   "barwy": "żółto-biało-zielone"
+  },
+  "chemik-kedzierzyn-kozle": {
+   "url": "https://stadionowioprawcy.net/ekipy/chemik-kedzierzyn-kozle/",
+   "nazwa": "Chemik Kędzierzyn-Koźle",
+   "zgody": [
+    {
+     "nazwa": "Raków Częstochowa",
+     "slug": "rakow-czestochowa",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Odra Opole",
+     "slug": "odra-opole",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "ChB - Chemical Brothers (h)"
+   ],
+   "rok": 1947,
+   "barwy": "niebiesko-biało-czerwone"
+  },
+  "ks-myszkow": {
+   "url": "https://stadionowioprawcy.net/ekipy/ks-myszkow/",
+   "nazwa": "KS Myszków",
+   "zgody": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Raków Częstochowa",
+     "slug": "rakow-czestochowa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Myszkowianie (h) (u)",
+    "FC Ruchu Chorzów"
+   ],
+   "rok": 1947,
+   "barwy": "niebiesko-białe"
+  },
+  "lechia-tomaszow-mazowiecki": {
+   "url": "https://stadionowioprawcy.net/ekipy/lechia-tomaszow-mazowiecki/",
+   "nazwa": "Lechia Tomaszów Mazowiecki",
+   "kosy": [
+    {
+     "nazwa": "Świt Nowy Dwór Mazowiecki",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1923,
+   "barwy": "zielono-czerwone"
+  },
+  "polonia-przemysl": {
+   "url": "https://stadionowioprawcy.net/ekipy/polonia-przemysl/",
+   "nazwa": "Polonia Przemyśl",
+   "zgody": [
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Łada Biłgoraj",
+     "slug": "lada-bilgoraj",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "RKS Radomsko",
+     "slug": "rks-radomsko",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Sanok",
+     "slug": "stal-sanok",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": "koniec 30.07.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Przemyskie Bractwo (h)"
+   ],
+   "rok": 1909,
+   "barwy": "biało-czerwono-niebieskie"
+  },
+  "stal-sanok": {
+   "url": "https://stadionowioprawcy.net/ekipy/stal-sanok/",
+   "nazwa": "Stal Sanok",
+   "uklady": [
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": "polonia-przemysl",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": "koniec 04.01.2026",
+     "do": 2026
+    }
+   ],
+   "grupy": [
+    "Ludzie ze Stali (h)",
+    "YoungBlood’11 (u)"
+   ],
+   "rok": 1946,
+   "barwy": "żółto-niebieskie"
+  },
+  "igloopol-debica": {
+   "url": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
+   "nazwa": "Igloopol Dębica",
+   "kosy": [
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Sanok",
+     "slug": "stal-sanok",
+     "dopisek": null
+    },
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Jasło",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Brygada Morsy (h)",
+    "Ultras Morsy’06 (u)"
+   ],
+   "rok": 1978,
+   "barwy": "biało-niebieskie"
+  },
+  "czarni-jaslo": {
+   "url": "https://stadionowioprawcy.net/ekipy/czarni-jaslo/",
+   "nazwa": "Czarni Jasło",
+   "zgody": [
+    {
+     "nazwa": "Stal Mielec",
+     "slug": "stal-mielec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Tatran Presov",
+     "slug": null,
+     "dopisek": "Słowacja"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Karpaty Krosno",
+     "slug": "karpaty-krosno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Rzeszów",
+     "slug": "stal-rzeszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Glinik Gorlice",
+     "slug": "glinik-gorlice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": "polonia-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Stalowa Wola",
+     "slug": "stal-stalowa-wola",
+     "dopisek": null
+    }
+   ],
+   "rok": 1910,
+   "barwy": "biało-czarne"
+  },
+  "mks-radymno": {
+   "url": "https://stadionowioprawcy.net/ekipy/mks-radymno/",
+   "nazwa": "MKS Radymno",
+   "zgody": [
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": "polonia-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Radka (u)"
+   ],
+   "rok": 1934,
+   "barwy": "biało-niebieskie"
+  },
+  "unia-nowa-sarzyna": {
+   "url": "https://stadionowioprawcy.net/ekipy/unia-nowa-sarzyna/",
+   "nazwa": "Unia Nowa Sarzyna",
+   "zgody": [
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Pogoń Leżajsk",
+     "slug": "pogon-lezajsk",
+     "dopisek": null
+    }
+   ],
+   "rok": 1951,
+   "barwy": "czerwono-biało-niebieskie"
+  },
+  "pogon-lezajsk": {
+   "url": "https://stadionowioprawcy.net/ekipy/pogon-lezajsk/",
+   "nazwa": "Pogoń Leżajsk",
+   "kosy": [
+    {
+     "nazwa": "Unia Nowa Sarzyna",
+     "slug": "unia-nowa-sarzyna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Bootboys (h)"
+   ],
+   "rok": 1962,
+   "barwy": "niebiesko-żółto-czerwone"
+  },
+  "rks-radomsko": {
+   "url": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
+   "nazwa": "RKS Radomsko",
+   "uklady": [
+    {
+     "nazwa": "Piast Gliwice",
+     "slug": "piast-gliwice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Jastrzębie",
+     "slug": "gks-jastrzebie",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "GKS Bełchatów",
+     "slug": "gks-belchatow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Piotrków Trybunalski",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Banditenstadt (h)",
+    "YBB'03 - Yellow Blue Brigade (u)"
+   ],
+   "rok": 1979,
+   "barwy": "żółto-niebieskie"
+  },
+  "star-starachowice": {
+   "url": "https://stadionowioprawcy.net/ekipy/star-starachowice/",
+   "nazwa": "Star Starachowice",
+   "zgody": [
+    {
+     "nazwa": "Granat Skarżysko-Kamienna",
+     "slug": "granat-skarzysko-kamienna",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Sandomierz",
+     "slug": "wisla-sandomierz",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młody Star (h)",
+    "Wiara Stara (u)"
+   ],
+   "rok": 1926,
+   "barwy": "zielono-czarne"
+  },
+  "naprzod-jedrzejow": {
+   "url": "https://stadionowioprawcy.net/ekipy/naprzod-jedrzejow/",
+   "nazwa": "Naprzód Jędrzejów",
+   "kosy": [
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Star Starachowice",
+     "slug": "star-starachowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Granat Skarżysko-Kamienna",
+     "slug": "granat-skarzysko-kamienna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Staszów",
+     "slug": "pogon-staszow",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "MG'99 - Młodzi Gniewni (h)",
+    "MW’23 - Młoda Wiara (h)"
+   ],
+   "rok": 1928,
+   "barwy": "żółto-czarne"
+  },
+  "pogon-staszow": {
+   "url": "https://stadionowioprawcy.net/ekipy/pogon-staszow/",
+   "nazwa": "Pogoń Staszów",
+   "kosy": [
+    {
+     "nazwa": "Wisła Sandomierz",
+     "slug": "wisla-sandomierz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Bełchatów",
+     "slug": "gks-belchatow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Naprzód Jędrzejów",
+     "slug": "naprzod-jedrzejow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Połaniec",
+     "slug": "czarni-polaniec",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Green Hunters (h)",
+    "Młoda Pogoń (h)",
+    "Ultras Pogoń (u)"
+   ],
+   "rok": 1945,
+   "barwy": "czarno-zielono-żółte"
+  },
+  "czarni-polaniec": {
+   "url": "https://stadionowioprawcy.net/ekipy/czarni-polaniec/",
+   "nazwa": "Czarni Połaniec",
+   "kosy": [
+    {
+     "nazwa": "Pogoń Staszów",
+     "slug": "pogon-staszow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Star Starachowice",
+     "slug": "star-starachowice",
+     "dopisek": null
+    }
+   ],
+   "rok": 1948,
+   "barwy": "żółto-czarne"
+  },
+  "granat-skarzysko-kamienna": {
+   "url": "https://stadionowioprawcy.net/ekipy/granat-skarzysko-kamienna/",
+   "nazwa": "Granat Skarżysko-Kamienna",
+   "zgody": [
+    {
+     "nazwa": "Star Starachowice",
+     "slug": "star-starachowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ceramika Opoczno",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Naprzód Jędrzejów",
+     "slug": "naprzod-jedrzejow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Sandomierz",
+     "slug": "wisla-sandomierz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hetman Włoszczowa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "EGWGR'16 - Emigranci Granatu Wspierają Granat Razem"
+   ],
+   "rok": 1928,
+   "barwy": "niebiesko-biało-czerwone"
+  },
+  "stal-gorzyce": {
+   "url": "https://stadionowioprawcy.net/ekipy/stal-gorzyce/",
+   "nazwa": "Stal Gorzyce",
+   "kosy": [
+    {
+     "nazwa": "Wisła Sandomierz",
+     "slug": "wisla-sandomierz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Nowa Sarzyna",
+     "slug": "unia-nowa-sarzyna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Young Bandits’99 (h)",
+    "UltraStal’03 (u)"
+   ],
+   "rok": 1951,
+   "barwy": "biało-niebieskie"
+  },
+  "orzel-przeworsk": {
+   "url": "https://stadionowioprawcy.net/ekipy/orzel-przeworsk/",
+   "nazwa": "Orzeł Przeworsk",
+   "kosy": [
+    {
+     "nazwa": "JKS Jarosław",
+     "slug": "jks-jaroslaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Nowa Sarzyna",
+     "slug": "unia-nowa-sarzyna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "MKS Radymno",
+     "slug": "mks-radymno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Sanok",
+     "slug": "stal-sanok",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sokół Sieniawa",
+     "slug": "sokol-sieniawa",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "MPOP'07 - Młode Pokolenie Orzeł Przeworsk (h)",
+    "MWOP - Młoda Wiara Orzeł Przeworsk"
+   ],
+   "rok": 1945,
+   "barwy": "biało-czerwono-białe"
+  },
+  "sokol-sieniawa": {
+   "url": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
+   "nazwa": "Sokół Sieniawa",
+   "kosy": [
+    {
+     "nazwa": "Orzeł Przeworsk",
+     "slug": "orzel-przeworsk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "MKS Kanczuga",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "DC'08 - Dzielne Chłopaki'08",
+    "MWS - Młoda Wiara Sokół"
+   ],
+   "rok": 1960,
+   "barwy": "biało-niebieskie"
+  },
+  "brzozovia-brzozow": {
+   "url": "https://stadionowioprawcy.net/ekipy/brzozovia-brzozow/",
+   "nazwa": "Brzozovia Brzozów",
+   "kosy": [
+    {
+     "nazwa": "Orzeł Przeworsk",
+     "slug": "orzel-przeworsk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sanovia Lesko",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sokół Nisko",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Brzozowscy Fanatycy (u)"
+   ],
+   "rok": 1953,
+   "barwy": "biało-czerwono-zielone"
+  },
+  "znicz-pruszkow": {
+   "url": "https://stadionowioprawcy.net/ekipy/znicz-pruszkow/",
+   "nazwa": "Znicz Pruszków",
+   "zgody": [
+    {
+     "nazwa": "Pogoń Grodzisk Mazowiecki",
+     "slug": "pogon-grodzisk-mazowiecki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ursus Warszawa",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "GLKS Nadarzyn",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Płock",
+     "slug": "wisla-plock",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Podbeskidzie Bielsko-Biała",
+     "slug": "podbeskidzie-bielsko-biala",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Pruszkowscy Fanatycy"
+   ],
+   "rok": 1923,
+   "barwy": "żółto-czerwone"
+  },
+  "pogon-grodzisk-mazowiecki": {
+   "url": "https://stadionowioprawcy.net/ekipy/pogon-grodzisk-mazowiecki/",
+   "nazwa": "Pogoń Grodzisk Mazowiecki",
+   "zgody": [
+    {
+     "nazwa": "Znicz Pruszków",
+     "slug": "znicz-pruszkow",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Broń Radom",
+     "slug": "bron-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Mad Boys",
+    "Young Fans"
+   ],
+   "rok": 1922,
+   "barwy": "czerwono-białe"
+  },
+  "gryf-slupsk": {
+   "url": "https://stadionowioprawcy.net/ekipy/gryf-slupsk/",
+   "nazwa": "Gryf Słupsk",
+   "zgody": [
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chojniczanka Chojnice",
+     "slug": "chojniczanka-chojnice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pomezania Malbork",
+     "slug": "pomezania-malbork",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": "od 07.06.2026",
+     "od": 2026
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Pogoń Lębork",
+     "slug": "pogon-lebork",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Szczecin",
+     "slug": "pogon-szczecin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gryf Wejherowo",
+     "slug": "gryf-wejherowo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Słupsk",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Tricolores Hooligans Gryf (h)",
+    "Młoda Wiara Gryfa (h)",
+    "Ultras Gryf Słupsk (u)"
+   ],
+   "rok": 1946,
+   "barwy": "czerwono-biało-niebieskie"
+  },
+  "dyskobolia-grodzisk-wielkopolski": {
+   "url": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
+   "nazwa": "Dyskobolia Grodzisk Wielkopolski",
+   "zgody": [
+    {
+     "nazwa": "Start Gniezno",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Leszno",
+     "slug": "unia-leszno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Konin",
+     "slug": "gornik-konin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Szamotuły",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Young Bastards'04 (h)",
+    "Ultras Dyskobolia Grodzisk (u)",
+    "Młoda Dyskobolia"
+   ],
+   "rok": 1922,
+   "barwy": "biało-zielone"
+  },
+  "ruch-radzionkow": {
+   "url": "https://stadionowioprawcy.net/ekipy/ruch-radzionkow/",
+   "nazwa": "Ruch Radzionków",
+   "uklady": [
+    {
+     "nazwa": "Podbeskidzie Bielsko-Biała",
+     "slug": "podbeskidzie-bielsko-biala",
+     "dopisek": "dobre relacje"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Szombierki Bytom",
+     "slug": "szombierki-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "CKS Czeladź",
+     "slug": "cks-czeladz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Szczakowianka Jaworzno",
+     "slug": "szczakowianka-jaworzno",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "South Inferno'04 (u)"
+   ],
+   "rok": 1919,
+   "barwy": "żółto-czarne"
+  },
+  "warmia-grajewo": {
+   "url": "https://stadionowioprawcy.net/ekipy/warmia-grajewo/",
+   "nazwa": "Warmia Grajewo",
+   "zgody": [
+    {
+     "nazwa": "Mazur Ełk",
+     "slug": "mazur-elk",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "ŁKS Łomża",
+     "slug": "lks-lomza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wigry Suwałki",
+     "slug": "wigry-suwalki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Granica Kętrzyn",
+     "slug": "granica-ketrzyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Augustów",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Szepietowo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Fanatycy Warmii (u/h)"
+   ],
+   "rok": 1924,
+   "barwy": "niebiesko-czerwone"
+  },
+  "ostrovia-ostrow": {
+   "url": "https://stadionowioprawcy.net/ekipy/ostrovia-ostrow/",
+   "nazwa": "Ostrovia Ostrów",
+   "zgody": [
+    {
+     "nazwa": "Górnik Konin",
+     "slug": "gornik-konin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Vasas SC Budapeszt",
+     "slug": null,
+     "dopisek": "Węgry"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Oświęcim",
+     "slug": "unia-oswiecim",
+     "dopisek": null
+    }
+   ],
+   "rok": 1909,
+   "barwy": "biało-czerwone"
+  },
+  "nielba-wagrowiec": {
+   "url": "https://stadionowioprawcy.net/ekipy/nielba-wagrowiec/",
+   "nazwa": "Nielba Wągrowiec",
+   "zgody": [
+    {
+     "nazwa": "Polonia Chodzież",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Noteć Czarnków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Jarota Jarocin",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "LKS Czarnylas",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "CZK'12 - Chłopcy z Kościuszki (h)",
+    "Ultras Nielba (u)"
+   ],
+   "rok": 1925,
+   "barwy": "żółto-czarne"
+  },
+  "granica-ketrzyn": {
+   "url": "https://stadionowioprawcy.net/ekipy/granica-ketrzyn/",
+   "nazwa": "Granica Kętrzyn",
+   "zgody": [
+    {
+     "nazwa": "Wigry Suwałki",
+     "slug": "wigry-suwalki",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stomil Olsztyn",
+     "slug": "stomil-olsztyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazur Ełk",
+     "slug": "mazur-elk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łomża",
+     "slug": "lks-lomza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Warmia Grajewo",
+     "slug": "warmia-grajewo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Jeziorak Iława",
+     "slug": "jeziorak-ilawa",
+     "dopisek": null
+    }
+   ],
+   "rok": 1947,
+   "barwy": "biało-niebiesko-zielone"
+  },
+  "powislanka-lipsko": {
+   "url": "https://stadionowioprawcy.net/ekipy/powislanka-lipsko/",
+   "nazwa": "Powiślanka Lipsko",
+   "zgody": [
+    {
+     "nazwa": "Broń Radom",
+     "slug": "bron-radom",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "KSZO Ostrowiec Świętokrzyski",
+     "slug": "kszo-ostrowiec-swietokrzyski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zwolenianka Zwoleń",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Radomiak Radom",
+     "slug": "radomiak-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Korona Kielce",
+     "slug": "korona-kielce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Proch Pionki",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Szydłowianka Szydłowiec",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1964,
+   "barwy": "biało-zielono-czerwone"
+  },
+  "drweca-nowe-miasto-lubawskie": {
+   "url": "https://stadionowioprawcy.net/ekipy/drweca-nowe-miasto-lubawskie/",
+   "nazwa": "Drwęca Nowe Miasto Lubawskie",
+   "kosy": [
+    {
+     "nazwa": "Motor Lubawa",
+     "slug": "motor-lubawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": "sparta-brodnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Świt Nowy Dwór Mazowiecki",
+     "slug": "swit-nowy-dwor-mazowiecki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sokół Ostróda",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": "koniec 22.03.2026",
+     "do": 2026
+    }
+   ],
+   "rok": 1919,
+   "barwy": "biało-niebieskie"
+  },
+  "beskid-andrychow": {
+   "url": "https://stadionowioprawcy.net/ekipy/beskid-andrychow/",
+   "nazwa": "Beskid Andrychów",
+   "zgody": [
+    {
+     "nazwa": "Energie Cottbus",
+     "slug": null,
+     "dopisek": "Niemcy"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Glinik Gorlice",
+     "slug": "glinik-gorlice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Tarnów",
+     "slug": "unia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ROW Rybnik",
+     "slug": "row-rybnik",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Przemyśl",
+     "slug": "polonia-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Kraków",
+     "slug": "wisla-krakow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Oświęcim",
+     "slug": "unia-oswiecim",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Hejnał Kęty",
+     "slug": "hejnal-kety",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Beskid'08 (u/h)"
+   ],
+   "rok": 1919,
+   "barwy": "biało-czerwone"
+  },
+  "unia-oswiecim": {
+   "url": "https://stadionowioprawcy.net/ekipy/unia-oswiecim/",
+   "nazwa": "Unia Oświęcim",
+   "zgody": [
+    {
+     "nazwa": "Hejnał Kęty",
+     "slug": "hejnal-kety",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Unia Oświęcim Hooligans (h)",
+    "Ultras Unia'08 (u)"
+   ],
+   "rok": 1946,
+   "barwy": "biało-niebieskie"
+  },
+  "szombierki-bytom": {
+   "url": "https://stadionowioprawcy.net/ekipy/szombierki-bytom/",
+   "nazwa": "Szombierki Bytom",
+   "kosy": [
+    {
+     "nazwa": "Polonia Bytom",
+     "slug": "polonia-bytom",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "ZH - Zielona Hołota"
+   ],
+   "barwy": "1919"
+  },
+  "gks-sompolno": {
+   "url": "https://stadionowioprawcy.net/ekipy/gks-sompolno/",
+   "nazwa": "GKS Sompolno",
+   "kosy": [
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Nielba Wągrowiec",
+     "slug": "nielba-wagrowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Błękitni Mąkolno",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Chodzież",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "SB'12 - Sao Boys (u/h)"
+   ],
+   "rok": 1954,
+   "barwy": "biało-niebieskie"
+  },
+  "barycz-sulow": {
+   "url": "https://stadionowioprawcy.net/ekipy/barycz-sulow/",
+   "nazwa": "Barycz Sułów",
+   "zgody": [
+    {
+     "nazwa": "Piast Żmigród",
+     "slug": "piast-zmigrod",
+     "dopisek": null
+    },
+    {
+     "nazwa": "PKS Wołów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Świdnica",
+     "slug": "polonia-swidnica",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Sułowscy Fanatycy - SF'47 (u/h)"
+   ],
+   "rok": 1947,
+   "barwy": "biało-pomarańczowe"
+  },
+  "promien-zary": {
+   "url": "https://stadionowioprawcy.net/ekipy/promien-zary/",
+   "nazwa": "Promień Żary",
+   "zgody": [
+    {
+     "nazwa": "Miedź Legnica",
+     "slug": "miedz-legnica",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Stal Jasień",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Dozamet Nowa Sól",
+     "slug": "dozamet-nowa-sol",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Świdnica",
+     "slug": "polonia-swidnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polmo Kożuchów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Promień Żary (u)",
+    "Sekcja Sportowa (h)"
+   ],
+   "rok": 1946,
+   "barwy": "czarno-zielono-czerwone"
+  },
+  "unia-skierniewice": {
+   "url": "https://stadionowioprawcy.net/ekipy/unia-skierniewice/",
+   "nazwa": "Unia Skierniewice",
+   "zgody": [
+    {
+     "nazwa": "Lechia Tomaszów Mazowiecki",
+     "slug": "lechia-tomaszow-mazowiecki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pelikan Łowicz",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "ŁKS Łódź",
+     "slug": "lks-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Świt Nowy Dwór Mazowiecki",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazowsze Grójec",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Victoria Sulejówek",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Unici (u)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-niebiesko-żółte"
+  },
+  "mks-karlino": {
+   "url": "https://stadionowioprawcy.net/ekipy/mks-karlino/",
+   "nazwa": "MKS Karlino",
+   "zgody": [
+    {
+     "nazwa": "Kotwica Kołobrzeg",
+     "slug": "kotwica-kolobrzeg",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Drawa Drawsko Pomorskie",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Iskra Białogard",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Karlino'11 (u)"
+   ],
+   "rok": 1957,
+   "barwy": "czarno-zielone"
+  },
+  "bielawianka-bielawa": {
+   "url": "https://stadionowioprawcy.net/ekipy/bielawianka-bielawa/",
+   "nazwa": "Bielawianka Bielawa",
+   "zgody": [
+    {
+     "nazwa": "Moto-Jelcz Oława",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Nowa Ruda",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Orzeł Ząbkowice Śląskie",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Rokita Brzeg Dolny",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Górnik Wałbrzych",
+     "slug": "gornik-walbrzych",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Świdnica",
+     "slug": "polonia-swidnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Lubin",
+     "slug": "zaglebie-lubin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Dzierżoniów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "MB - Młoda Bielawianka"
+   ],
+   "rok": 1946,
+   "barwy": "biało-niebieskie"
+  },
+  "goplania-inowroclaw": {
+   "url": "https://stadionowioprawcy.net/ekipy/goplania-inowroclaw/",
+   "nazwa": "Goplania Inowrocław",
+   "kosy": [
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": "sparta-brodnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Chełmża",
+     "slug": "legia-chelmza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Wąbrzeźno",
+     "slug": "unia-wabrzezno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Gniewkowo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "UG'24 - Ultras Goplania (u)",
+    "Sportowa Goplania (h)"
+   ],
+   "barwy": "biało-niebieskie"
+  },
+  "legia-chelmza": {
+   "url": "https://stadionowioprawcy.net/ekipy/legia-chelmza/",
+   "nazwa": "Legia Chełmża",
+   "zgody": [
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": "sparta-brodnica",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Włocłavia Włocławek",
+     "slug": "wloclavia-wloclawek",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Konin",
+     "slug": "gornik-konin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Wąbrzeźno",
+     "slug": "unia-wabrzezno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Gniewkowo",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kujawiak Kowal",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Dynamit Boys'05 (h)",
+    "MB'13 - Młoda Banda"
+   ],
+   "rok": 1928,
+   "barwy": "czerwono-zielono-białe"
+  },
+  "swit-nowy-dwor-mazowiecki": {
+   "url": "https://stadionowioprawcy.net/ekipy/swit-nowy-dwor-mazowiecki/",
+   "nazwa": "Świt Nowy Dwór Mazowiecki",
+   "zgody": [
+    {
+     "nazwa": "MKS Ciechanów",
+     "slug": "mks-ciechanow",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Legionovia Legionowo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Broń Radom",
+     "slug": "bron-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Skierniewice",
+     "slug": "unia-skierniewice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pelikan Łowicz",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Szydłowianka Szydłowiec",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "MKS Stoned Hunters (h)",
+    "Ultras Świt (u)"
+   ],
+   "rok": 1935,
+   "barwy": "biało-zielone"
+  },
+  "mks-ciechanow": {
+   "url": "https://stadionowioprawcy.net/ekipy/mks-ciechanow/",
+   "nazwa": "MKS Ciechanów",
+   "zgody": [
+    {
+     "nazwa": "Świt Nowy Dwór Mazowiecki",
+     "slug": "swit-nowy-dwor-mazowiecki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Bug Wyszków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Wisła Płock",
+     "slug": "wisla-plock",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kasztelan Sierpc",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mławianka Mława",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "BZ'03 - Brygaza Zamek (u)",
+    "Młoda Wiara (h)"
+   ],
+   "rok": 1927,
+   "barwy": "zielono-biało-czerwone"
+  },
+  "cks-czeladz": {
+   "url": "https://stadionowioprawcy.net/ekipy/cks-czeladz/",
+   "nazwa": "CKS Czeladź",
+   "zgody": [
+    {
+     "nazwa": "Górnik Wojkowice",
+     "slug": "gornik-wojkowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Dolcan Ząbki",
+     "slug": "dolcan-zabki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Warszawa",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Preußen Munster",
+     "slug": null,
+     "dopisek": "Niemcy"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Szombierki Bytom",
+     "slug": "szombierki-bytom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Radzionków",
+     "slug": "ruch-radzionkow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KS Myszków",
+     "slug": "ks-myszkow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Zabrze",
+     "slug": "gornik-zabrze",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Katowice",
+     "slug": "gks-katowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Chorzów",
+     "slug": "ruch-chorzow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Szczakowianka Jaworzno",
+     "slug": "szczakowianka-jaworzno",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Fanatyczna Czeladź (u/h)"
+   ],
+   "rok": 1924,
+   "barwy": "czerwono-biało-zielone"
+  },
+  "gornik-wojkowice": {
+   "url": "https://stadionowioprawcy.net/ekipy/gornik-wojkowice/",
+   "nazwa": "Górnik Wojkowice",
+   "zgody": [
+    {
+     "nazwa": "CKS Czeladź",
+     "slug": "cks-czeladz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Warszawa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Szombierki Bytom",
+     "slug": "szombierki-bytom",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Fanatyczne Wojkowice 1925 (u)"
+   ],
+   "rok": 1925,
+   "barwy": "zielono-czarne"
+  },
+  "kp-starogard-gdanski": {
+   "url": "https://stadionowioprawcy.net/ekipy/kp-starogard-gdanski/",
+   "nazwa": "KP Starogard Gdański",
+   "zgody": [
+    {
+     "nazwa": "Chojniczanka Chojnice",
+     "slug": "chojniczanka-chojnice",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kaszubia Kościerzyna",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Tczew",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "KF'18 - Kocborowo Fans (u)"
+   ],
+   "rok": 2008,
+   "barwy": "biało-zielono-białe"
+  },
+  "victoria-sulejowek": {
+   "url": "https://stadionowioprawcy.net/ekipy/victoria-sulejowek/",
+   "nazwa": "Victoria Sulejówek",
+   "zgody": [
+    {
+     "nazwa": "Józefovia Józefów",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Płomień Dębe Wielkie",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Victoria Kałuszyn",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "KS Warka",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Unia Skierniewice",
+     "slug": "unia-skierniewice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": "widzew-lodz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Powiślanka Lipsko",
+     "slug": "powislanka-lipsko",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Broń Radom",
+     "slug": "bron-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pelikan Łowicz",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Victoria Sulejówek Ultras (u)",
+    "Młoda Victoria Sulejówek (u)"
+   ],
+   "rok": 1957,
+   "barwy": "żółto-biało-niebieskie"
+  },
+  "podhale-nowy-targ": {
+   "url": "https://stadionowioprawcy.net/ekipy/podhale-nowy-targ/",
+   "nazwa": "Podhale Nowy Targ",
+   "kosy": [
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Tarnovia Tarnów",
+     "slug": "tarnovia-tarnow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Beskid Andrychów",
+     "slug": "beskid-andrychow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Okocimski KS Brzesko",
+     "slug": "okocimski-ks-brzesko",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cracovia",
+     "slug": "cracovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Oświęcim",
+     "slug": "unia-oswiecim",
+     "dopisek": null
+    }
+   ],
+   "byle_zgody": [
+    {
+     "nazwa": "Glinik Gorlice",
+     "slug": "glinik-gorlice",
+     "dopisek": "koniec 06.12.2025",
+     "do": 2025
+    }
+   ],
+   "grupy": [
+    "Młode Podhale (h)"
+   ],
+   "rok": 2009,
+   "barwy": "żółto-niebiesko-czerwone"
+  },
+  "pomezania-malbork": {
+   "url": "https://stadionowioprawcy.net/ekipy/pomezania-malbork/",
+   "nazwa": "Pomezania Malbork",
+   "zgody": [
+    {
+     "nazwa": "Gryf Słupsk",
+     "slug": "gryf-slupsk",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Rodło Kwidzyn",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Tczew",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Malborscy Lechiści (u/h)"
+   ],
+   "rok": 1990,
+   "barwy": "biało-czarno-żółte"
+  },
+  "odra-chojna": {
+   "url": "https://stadionowioprawcy.net/ekipy/odra-chojna/",
+   "nazwa": "Odra Chojna",
+   "zgody": [
+    {
+     "nazwa": "Energetyk Gryfino",
+     "slug": "energetyk-gryfino",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Dąb Dębno",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Barlinek",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stilon Gorzów Wielkopolski",
+     "slug": "stilon-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Flota Świnoujście",
+     "slug": "flota-swinoujscie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimp Złocieniec",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "FCh'92 (u/h)",
+    "Ultras Odra Chojna'22 (u)"
+   ],
+   "rok": 1946,
+   "barwy": "biało-zielone"
+  },
+  "energetyk-gryfino": {
+   "url": "https://stadionowioprawcy.net/ekipy/energetyk-gryfino/",
+   "nazwa": "Energetyk Gryfino",
+   "zgody": [
+    {
+     "nazwa": "Odra Chojna",
+     "slug": "odra-chojna",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Barlinek",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Dąb Dębno",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Stilon Gorzów Wielkopolski",
+     "slug": "stilon-gorzow-wielkopolski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Flota Świnoujście",
+     "slug": "flota-swinoujscie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Błękitni Stargard",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "FZR '14 - Fanatycy znad Regalicy (u/h)"
+   ],
+   "rok": 1945,
+   "barwy": "niebiesko-czerwone"
+  },
+  "motor-lubawa": {
+   "url": "https://stadionowioprawcy.net/ekipy/motor-lubawa/",
+   "nazwa": "Motor Lubawa",
+   "zgody": [
+    {
+     "nazwa": "Błękitni Orneta",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Drwęca Nowe Miasto Lubawskie",
+     "slug": "drweca-nowe-miasto-lubawskie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Granica Kętrzyn",
+     "slug": "granica-ketrzyn",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Jeziorak Iława",
+     "slug": "jeziorak-ilawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zatoka Braniewo",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Olecko",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sokół Ostróda",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Motorowcy (u/h)"
+   ],
+   "rok": 1968,
+   "barwy": "biało-zielono-czerwone"
+  },
+  "jeziorak-ilawa": {
+   "url": "https://stadionowioprawcy.net/ekipy/jeziorak-ilawa/",
+   "nazwa": "Jeziorak Iława",
+   "kosy": [
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lubawa",
+     "slug": "motor-lubawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zatoka Braniewo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "ZNW - Zdecydowani Na Wszystko (h)",
+    "UFJ'06 - Ultras Fans Jeziorak (u)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-niebieskie"
+  },
+  "lechia-zielona-gora": {
+   "url": "https://stadionowioprawcy.net/ekipy/lechia-zielona-gora/",
+   "nazwa": "Lechia Zielona Góra",
+   "kosy": [
+    {
+     "nazwa": "Carina Gubin",
+     "slug": "carina-gubin",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Lechia (u)"
+   ],
+   "rok": 1946,
+   "barwy": "niebiesko-żółte"
+  },
+  "carina-gubin": {
+   "url": "https://stadionowioprawcy.net/ekipy/carina-gubin/",
+   "nazwa": "Carina Gubin",
+   "kosy": [
+    {
+     "nazwa": "Lechia Zielona Góra",
+     "slug": "lechia-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chrobry Głogów",
+     "slug": "chrobry-glogow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Karkonosze Jelenia Góra",
+     "slug": "karkonosze-jelenia-gora",
+     "dopisek": null
+    }
+   ],
+   "byle_uklady": [
+    {
+     "nazwa": "Nielba Wągrowiec",
+     "slug": "nielba-wagrowiec",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Obuwnicy (u/h)"
+   ],
+   "rok": 1950,
+   "barwy": "czarno-zielone"
+  },
+  "hejnal-kety": {
+   "url": "https://stadionowioprawcy.net/ekipy/hejnal-kety/",
+   "nazwa": "Hejnał Kęty",
+   "zgody": [
+    {
+     "nazwa": "Unia Oświęcim",
+     "slug": "unia-oswiecim",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Beskid Andrychów",
+     "slug": "beskid-andrychow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sandecja Nowy Sącz",
+     "slug": "sandencja-nowy-sacz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Góral Żywiec",
+     "slug": "goral-zywiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czuwaj Przemyśl",
+     "slug": "czuwaj-przemysl",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zagłębie Sosnowiec",
+     "slug": "zaglebie-sosnowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Libiąż",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1921,
+   "barwy": "biało-fioletowe"
+  },
+  "narew-ostroleka": {
+   "url": "https://stadionowioprawcy.net/ekipy/narew-ostroleka/",
+   "nazwa": "Narew Ostrołęka",
+   "zgody": [
+    {
+     "nazwa": "KS Piaseczno",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "AZS AWF Warszawa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Płock",
+     "slug": "wisla-plock",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazur Karczew",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Szydłowianka Szydłowiec",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "NU - Narew Ultras'12 (u)"
+   ],
+   "rok": 1962,
+   "barwy": "niebiesko-czerwone"
+  },
+  "victoria-jaworzno": {
+   "url": "https://stadionowioprawcy.net/ekipy/victoria-jaworzno/",
+   "nazwa": "Victoria Jaworzno",
+   "zgody": [
+    {
+     "nazwa": "Fablok Chrzanów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Szczakowianka Jaworzno",
+     "slug": "szczakowianka-jaworzno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Libiąż",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Walcownia Czechowice-Dziedzice",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "LSM - Lepsza Strona Miasta (u)"
+   ],
+   "rok": 1918,
+   "barwy": "biało-zielono-czarne"
+  },
+  "szczakowianka-jaworzno": {
+   "url": "https://stadionowioprawcy.net/ekipy/szczakowianka-jaworzno/",
+   "nazwa": "Szczakowianka Jaworzno",
+   "zgody": [
+    {
+     "nazwa": "Zgoda Byczyna",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Victoria Jaworzno",
+     "slug": "victoria-jaworzno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Oświęcim",
+     "slug": "unia-oswiecim",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Wojkowice",
+     "slug": "gornik-wojkowice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "CKS Czeladź",
+     "slug": "cks-czeladz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Radzionków",
+     "slug": "ruch-radzionkow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Fablok Chrzanów",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Górnik Brzeszcze",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Fanatyczni Drwale (u)"
+   ],
+   "rok": 1923,
+   "barwy": "biało-czerwone"
+  },
+  "mazur-pisz": {
+   "url": "https://stadionowioprawcy.net/ekipy/mazur-pisz/",
+   "nazwa": "Mazur Pisz",
+   "zgody": [
+    {
+     "nazwa": "Mławianka Mława",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Mazur Ełk",
+     "slug": "mazur-elk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Warmia Grajewo",
+     "slug": "warmia-grajewo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Znicz Biała Piska",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Orlęta Reszel",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "GF - Grupa Fanatyków'04 (u/h)",
+    "Młoda Gwardia (u)"
+   ],
+   "rok": 1951,
+   "barwy": "niebiesko-czerwono-zielone"
+  },
+  "mazovia-minsk-mazowiecki": {
+   "url": "https://stadionowioprawcy.net/ekipy/mazovia-minsk-mazowiecki/",
+   "nazwa": "Mazovia Mińsk Mazowiecki",
+   "zgody": [
+    {
+     "nazwa": "Pogoń Siedlce",
+     "slug": "pogon-siedlce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "AZS Podlasie Biała Podlaska",
+     "slug": "azs-podlasie-biala-podlaska",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Dolcan Ząbki",
+     "slug": "dolcan-zabki",
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Hutnik Huta Czechy",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "EP'11",
+    "MM'15"
+   ],
+   "rok": 1925,
+   "barwy": "czerwono-biało-niebieskie"
+  },
+  "dolcan-zabki": {
+   "url": "https://stadionowioprawcy.net/ekipy/dolcan-zabki/",
+   "nazwa": "Dolcan Ząbki",
+   "zgody": [
+    {
+     "nazwa": "Pogoń Siedlce",
+     "slug": "pogon-siedlce",
+     "dopisek": null
+    },
+    {
+     "nazwa": "CKS Czeladź",
+     "slug": "cks-czeladz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazovia Mińsk Mazowiecki",
+     "slug": "mazovia-minsk-mazowiecki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazur Radzymin",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKP Targówek",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "ŁKS Łomża",
+     "slug": "lks-lomza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wigry Suwałki",
+     "slug": "wigry-suwalki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "RKS Radomsko",
+     "slug": "rks-radomsko",
+     "dopisek": null
+    }
+   ],
+   "rok": 1927,
+   "barwy": "biało-czerwono-granatowe"
+  },
+  "unia-wabrzezno": {
+   "url": "https://stadionowioprawcy.net/ekipy/unia-wabrzezno/",
+   "nazwa": "Unia Wąbrzeźno",
+   "kosy": [
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": "sparta-brodnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zawisza Bydgoszcz",
+     "slug": "zawisza-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Chełmża",
+     "slug": "legia-chelmza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Goplania Inowrocław",
+     "slug": "goplania-inowroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Chełminianka Chełmno",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kujawiak Kowal",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młoda Unia (h)"
+   ],
+   "rok": 1950,
+   "barwy": "niebiesko-białe"
+  },
+  "start-gniezno": {
+   "url": "https://stadionowioprawcy.net/ekipy/start-gniezno/",
+   "nazwa": "Start Gniezno",
+   "zgody": [
+    {
+     "nazwa": "Dyskobolia Grodzisk Wielkopolski",
+     "slug": "dyskobolia-grodzisk-wielkopolski",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Unia Leszno",
+     "slug": "unia-leszno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Falubaz Zielona Góra",
+     "slug": "falubaz-zielona-gora",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKM Grudziądz",
+     "slug": "gkm-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Astra Krotoszyn",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Start Gniezno Hooligans - SGH (h)",
+    "SGIF (u)",
+    "Ultras Start (u)"
+   ],
+   "rok": 1952,
+   "barwy": "czerwono-czarne"
+  },
+  "mazur-radzymin": {
+   "url": "https://stadionowioprawcy.net/ekipy/mazur-radzymin/",
+   "nazwa": "Mazur Radzymin",
+   "zgody": [
+    {
+     "nazwa": "Dolcan Ząbki",
+     "slug": "dolcan-zabki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKP Targówek",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Orły Zielonka",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Bóbr Tłuszcz",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młody Mazur (u/h)",
+    "Nowe Pokolenie'13 (u/h)"
+   ],
+   "rok": 1923,
+   "barwy": "biało-czarne"
+  },
+  "pelikan-lowicz": {
+   "url": "https://stadionowioprawcy.net/ekipy/pelikan-lowicz/",
+   "nazwa": "Pelikan Łowicz",
+   "zgody": [
+    {
+     "nazwa": "Unia Skierniewice",
+     "slug": "unia-skierniewice",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Lechia Tomaszów Mazowiecki",
+     "slug": "lechia-tomaszow-mazowiecki",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "GKS Bełchatów",
+     "slug": "gks-belchatow",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Świt Nowy Dwór Mazowiecki",
+     "slug": "swit-nowy-dwor-mazowiecki",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Warszawa",
+     "slug": "legia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Radomiak Radom",
+     "slug": "radomiak-radom",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Victoria Sulejówek",
+     "slug": "victoria-sulejowek",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Bug Wyszków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Pelikan Łowicz 1945 - Duma i Tradycja (u)",
+    "Green Birds (h)"
+   ],
+   "rok": 1945,
+   "barwy": "biało-zielone"
+  },
+  "anwil-wloclawek": {
+   "url": "https://stadionowioprawcy.net/ekipy/anwil-wloclawek/",
+   "nazwa": "Anwil Włocławek",
+   "uklady": [
+    {
+     "nazwa": "Kujawiak Kowal",
+     "slug": null,
+     "dopisek": "dobre relacje"
+    },
+    {
+     "nazwa": "Włocłavia Włocławek",
+     "slug": null,
+     "dopisek": "dobre relacje"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Słupsk",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Astoria Bydgoszcz",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Twarde Pierniki Toruń",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Stal Ostrów Wielkopolski",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Turów Zgorzelec",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Zastal Zielona Góra",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młody Anwil (u/h)",
+    "Anwil Ultras (u)"
+   ],
+   "rok": 1990,
+   "barwy": "niebiesko-biało-zielone"
+  },
+  "stal-ostrow-wielkopolski": {
+   "url": "https://stadionowioprawcy.net/ekipy/stal-ostrow-wielkopolski/",
+   "nazwa": "Stal Ostrów Wielkopolski",
+   "kosy": [
+    {
+     "nazwa": "Anwil Włocławek",
+     "slug": "anwil-wloclawek",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Śląsk Wrocław",
+     "slug": "slask-wroclaw",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "USO'07 - Ultras Stal Ostrów (u)",
+    "YBB'23 - Yellow Blue Boys '23"
+   ],
+   "rok": 1947,
+   "barwy": "żółto-niebieskie"
+  },
+  "kujawiak-kowal": {
+   "url": "https://stadionowioprawcy.net/ekipy/kujawiak-kowal/",
+   "nazwa": "Kujawiak Kowal",
+   "zgody": [
+    {
+     "nazwa": "Start Pruszcz",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Anwil Włocławek",
+     "slug": null,
+     "dopisek": "dobre relacje"
+    },
+    {
+     "nazwa": "Włocłavia Włocławek",
+     "slug": null,
+     "dopisek": "dobre relacje"
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": "sparta-brodnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Wąbrzeźno",
+     "slug": "unia-wabrzezno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Elana Toruń",
+     "slug": "elana-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Chełmża",
+     "slug": "legia-chelmza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Bydgoszcz",
+     "slug": "polonia-bydgoszcz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Dobrzyń nad Wisłą",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Unia Gniewkowo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "KF'18 - Kowal Fans (u/h)"
+   ],
+   "rok": 1954,
+   "barwy": "biało-zielone"
+  },
+  "jarota-jarocin": {
+   "url": "https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
+   "nazwa": "Jarota Jarocin",
+   "zgody": [
+    {
+     "nazwa": "LKS Czarnylas",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "GKS Jaraczewo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Astra Krotoszyn",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "KKS Kalisz",
+     "slug": "kks-1925-kalisz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Start Gniezno",
+     "slug": "start-gniezno",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Nielba Wągrowiec",
+     "slug": "nielba-wagrowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Obra Kościan",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Piast Kobylin",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Polonia Chodzież",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Noteć Czarnków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Young Boys (h)",
+    "JF'24 - Jarota Fanatics'24 (u)"
+   ],
+   "rok": 1998,
+   "barwy": "żółto-czerwono-niebieskie"
+  },
+  "polonia-chodziez": {
+   "url": "https://stadionowioprawcy.net/ekipy/polonia-chodziez/",
+   "nazwa": "Polonia Chodzież",
+   "zgody": [
+    {
+     "nazwa": "Nielba Wągrowiec",
+     "slug": "nielba-wagrowiec",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Noteć Czarnków",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Polonia Piła",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Pogoń Łobżenica",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Grom Nowy Staw",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras Polonia (u/h)"
+   ],
+   "rok": 1924,
+   "barwy": "niebiesko-czerwono-żółte"
+  },
+  "unia-gniewkowo": {
+   "url": "https://stadionowioprawcy.net/ekipy/unia-gniewkowo/",
+   "nazwa": "Unia Gniewkowo",
+   "zgody": [
+    {
+     "nazwa": "Anwil Włocławek",
+     "slug": "anwil-wloclawek",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Apator Toruń",
+     "slug": "apator-torun",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Brodnica",
+     "slug": "sparta-brodnica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Legia Chełmża",
+     "slug": "legia-chelmza",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kujawiak Kowal",
+     "slug": "kujawiak-kowal",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Goplania Inowrocław",
+     "slug": "goplania-inowroclaw",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Noteć Łabiszyn",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1995,
+   "barwy": "czerwono-zielono-czarne"
+  },
+  "rodlo-kwidzyn": {
+   "url": "https://stadionowioprawcy.net/ekipy/rodlo-kwidzyn/",
+   "nazwa": "Rodło Kwidzyn",
+   "kosy": [
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pomezania Malbork",
+     "slug": "pomezania-malbork",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Widzew Łódź",
+     "slug": null,
+     "dopisek": "FC Grudziądz"
+    },
+    {
+     "nazwa": "Pogoń Prabuty",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Szajka Kwidzyn",
+     "slug": null,
+     "dopisek": "FC Widzewa"
+    },
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": null,
+     "dopisek": "FC Prabuty"
+    },
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": null,
+     "dopisek": "FC Kwidzyn"
+    }
+   ],
+   "grupy": [
+    "Ultras Rodło (u/h)"
+   ],
+   "rok": 1946,
+   "barwy": "żółto-czarne"
+  },
+  "sokol-nisko": {
+   "url": "https://stadionowioprawcy.net/ekipy/sokol-nisko/",
+   "nazwa": "Sokół Nisko",
+   "zgody": [
+    {
+     "nazwa": "Stal Nowa Dęba",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "KP Zarzecze",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Siarka Tarnobrzeg",
+     "slug": "siarka-tarnobrzeg",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Leżajsk",
+     "slug": "pogon-lezajsk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Czarni Jasło",
+     "slug": "czarni-jaslo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisłoka Dębica",
+     "slug": "wisloka-debica",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Resovia Rzeszów",
+     "slug": "resovia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Kolbuszowianka Kolbuszowa",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Elita z Ulicy (h)"
+   ],
+   "rok": 1919,
+   "barwy": "czerwono-zielone"
+  },
+  "czarni-slupsk": {
+   "url": "https://stadionowioprawcy.net/ekipy/czarni-slupsk/",
+   "nazwa": "Czarni Słupsk",
+   "uklady": [
+    {
+     "nazwa": "Bytovia Bytów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Arka Gdynia",
+     "slug": "arka-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Bałtyk Gdynia",
+     "slug": "baltyk-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Gwardia Koszalin",
+     "slug": "gwardia-koszalin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Pogoń Lębork",
+     "slug": "pogon-lebork",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Słupska Elita (u/h)",
+    "Młoda Banda (h)"
+   ],
+   "rok": 1945,
+   "barwy": "niebiesko-czarno-czerwone"
+  },
+  "kaszubia-koscierzyna": {
+   "url": "https://stadionowioprawcy.net/ekipy/kaszubia-koscierzyna/",
+   "nazwa": "Kaszubia Kościerzyna",
+   "zgody": [
+    {
+     "nazwa": "Gryf Wejherowo",
+     "slug": "gryf-wejherowo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Wisła Tczew",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "uklady": [
+    {
+     "nazwa": "Orkan Rumia",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Lechia Gdańsk",
+     "slug": "lechia-gdansk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Bałtyk Gdynia",
+     "slug": "baltyk-gdynia",
+     "dopisek": null
+    },
+    {
+     "nazwa": "KP Starogard Gdański",
+     "slug": "kp-starogard-gdanski",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Cartusia Kartuzy",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Bytovia Bytów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Młoda Kaszubia (h)",
+    "Stara Gwardia (h)",
+    "UKK (u)"
+   ],
+   "rok": 1946,
+   "barwy": "bordowo-białe"
+  },
+  "sokol-ostroda": {
+   "url": "https://stadionowioprawcy.net/ekipy/sokol-ostroda/",
+   "nazwa": "Sokół Ostróda",
+   "kosy": [
+    {
+     "nazwa": "Drwęca Nowe Miasto Lubawskie",
+     "slug": "drweca-nowe-miasto-lubawskie",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Elbląg",
+     "slug": "olimpia-elblag",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Grudziądz",
+     "slug": "olimpia-grudziadz",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazur Ełk",
+     "slug": "mazur-elk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Warmia Grajewo",
+     "slug": "warmia-grajewo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Motor Lubawa",
+     "slug": "motor-lubawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Granica Kętrzyn",
+     "slug": "granica-ketrzyn",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "Ultras'11 (u)",
+    "Ekipa z Pika"
+   ],
+   "rok": 1945,
+   "barwy": "czerwono-biało-niebieskie"
+  },
+  "nadnarwianka-pultusk": {
+   "url": "https://stadionowioprawcy.net/ekipy/nadnarwianka-pultusk/",
+   "nazwa": "Nadnarwianka Pułtusk",
+   "zgody": [
+    {
+     "nazwa": "GKP Targówek",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    }
+   ],
+   "rok": 1921,
+   "barwy": "niebiesko-żółto-czerwone"
+  },
+  "gkp-targowek": {
+   "url": "https://stadionowioprawcy.net/ekipy/gkp-targowek/",
+   "nazwa": "GKP Targówek",
+   "zgody": [
+    {
+     "nazwa": "Nadnarwianka Pułtusk",
+     "slug": "nadnarwianka-pultusk",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Mazur Radzymin",
+     "slug": "mazur-radzymin",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Dolcan Ząbki",
+     "slug": "dolcan-zabki",
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Polonia Warszawa",
+     "slug": "polonia-warszawa",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Broń Radom",
+     "slug": "bron-radom",
+     "dopisek": null
+    }
+   ],
+   "grupy": [
+    "UTZH'08 - Ultras Targówek Zielona Horda (u)"
+   ],
+   "rok": 1953,
+   "barwy": "zielono-białe"
+  },
+  "orzel-kolno": {
+   "url": "https://stadionowioprawcy.net/ekipy/orzel-kolno/",
+   "nazwa": "Orzeł Kolno",
+   "zgody": [
+    {
+     "nazwa": "KS Śniadowo",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "kosy": [
+    {
+     "nazwa": "Warmia Grajewo",
+     "slug": "warmia-grajewo",
+     "dopisek": null
+    },
+    {
+     "nazwa": "Tur Bielsk Podlaski",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Olimpia Zambrów",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Ruch Wysokie Mazowieckie",
+     "slug": null,
+     "dopisek": null
+    },
+    {
+     "nazwa": "Sparta Augustów",
+     "slug": null,
+     "dopisek": null
+    }
+   ],
+   "rok": 1926,
+   "barwy": "zielono-biało-czerwone"
+  }
+ }
+}

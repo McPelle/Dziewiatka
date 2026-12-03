@@ -1,0 +1,77 @@
+// Rysowanie flag kibiców generatorem (oryginalny rysunek, żadnych zdjęć): układ pól, kolory, napis, symbol.
+// Wspólne dla 3D (canvas → tekstura w Mecz3D/flagaMesh) i 2D (FlagaSvg.tsx używa geometriiFlagi).
+// Dane: engine/flagi.ts → Flaga.wyglad (prawdziwe flagi ze scripts/kibice/flagi) albo tło + obszycie w barwach klubu.
+import type { Flaga, WygladFlagi } from "../engine/flagi";
+
+export interface Pole { x: number; y: number; w: number; h: number; kolor: string; ksztalt?: "prost" | "ukos" | "krzyz" }
+/** Proporcje (szer./wys.) wg kształtu: płot 4:1, transparent 6:1, sektorówka 3:2, kij 3:2. */
+export const proporcjaFlagi = (f: Pick<Flaga, "wyglad">) => ({ plot: 4, transparent: 6, sektorowka: 1.5, kij: 1.5 })[f.wyglad?.ks ?? "plot"];
+
+/** Wygląd z danych albo domyślny (tło kolory[0], obszycie kolory[1], połowa w barwach zgody). */
+export function wygladFlagi(f: Flaga): WygladFlagi {
+  if (f.wyglad) return f.wyglad;
+  return { u: "obszycie", k: [f.kolory[0], f.kolory[1]] };
+}
+
+/** Pola flagi w jednostkach 0..1 (x, y od lewego górnego rogu) — prostokąty; ukos/krzyż jako pola specjalne. */
+export function polaFlagi(w: WygladFlagi): Pole[] {
+  const k = w.k.length ? w.k : ["#ffffff"], a = k[0], b = k[1] ?? k[0];
+  const P = (x: number, y: number, ww: number, h: number, kolor: string): Pole => ({ x, y, w: ww, h, kolor });
+  switch (w.u) {
+    case "gladka": return [P(0, 0, 1, 1, a)];
+    case "pasy_poziom": return k.map((c, i) => P(0, i / k.length, 1, 1 / k.length, c));
+    case "pasy_pion": return k.map((c, i) => P(i / k.length, 0, 1 / k.length, 1, c));
+    case "pol_pion": return [P(0, 0, 0.5, 1, a), P(0.5, 0, 0.5, 1, b)];
+    case "ramka": return [P(0, 0, 1, 1, b), P(0.04, 0.12, 0.92, 0.76, a)];
+    case "szachownica": { const o: Pole[] = []; for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) o.push(P(x / 8, y / 2, 1 / 8, 1 / 2, (x + y) % 2 ? b : a)); return o; }
+    case "ukos": return [P(0, 0, 1, 1, a), { ...P(0, 0, 1, 1, b), ksztalt: "ukos" }];
+    case "krzyz": return [P(0, 0, 1, 1, a), { ...P(0, 0, 1, 1, b), ksztalt: "krzyz" }];
+    case "obszycie": default: return [P(0, 0, 1, 1, a), P(0, 0, 1, 0.17, b), P(0, 0.83, 1, 0.17, b)];
+  }
+}
+
+const jasnosc = (hex: string) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim()); if (!m) return 0.5; const v = parseInt(m[1], 16); return (((v >> 16) & 255) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11) / 255; };
+/** Kolor napisu: z danych albo kontrastowy do pola pod napisem (środek flagi). */
+export function kolorNapisu(w: WygladFlagi): string {
+  if (w.n) return w.n;
+  const pola = polaFlagi(w).filter((p) => !p.ksztalt && p.x <= 0.5 && p.x + p.w >= 0.5 && p.y <= 0.5 && p.y + p.h >= 0.5);
+  const tlo = pola.length ? pola[pola.length - 1].kolor : w.k[0];
+  return jasnosc(tlo) > 0.55 ? "#111111" : "#ffffff";
+}
+
+function symbol(g: CanvasRenderingContext2D, sym: string, cx: number, cy: number, r: number, k1: string, k2: string) {
+  g.save(); g.translate(cx, cy); g.lineWidth = Math.max(1, r * 0.08); g.strokeStyle = "#111";
+  g.beginPath();
+  if (sym === "gwiazda") { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.42 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fillStyle = k2; g.fill(); g.stroke(); }
+  else if (sym === "korona") { g.moveTo(-r, r * 0.5); g.lineTo(-r, -r * 0.4); g.lineTo(-r * 0.5, r * 0.05); g.lineTo(0, -r * 0.7); g.lineTo(r * 0.5, r * 0.05); g.lineTo(r, -r * 0.4); g.lineTo(r, r * 0.5); g.closePath(); g.fillStyle = "#e8c23a"; g.fill(); g.stroke(); }
+  else if (sym === "kotwica") { g.strokeStyle = k2; g.lineWidth = r * 0.18; g.moveTo(0, -r * 0.8); g.lineTo(0, r * 0.8); g.moveTo(-r * 0.4, -r * 0.45); g.lineTo(r * 0.4, -r * 0.45); g.moveTo(-r * 0.8, r * 0.2); g.quadraticCurveTo(-r * 0.6, r * 0.9, 0, r * 0.8); g.quadraticCurveTo(r * 0.6, r * 0.9, r * 0.8, r * 0.2); g.stroke(); g.beginPath(); g.arc(0, -r * 0.85, r * 0.15, 0, Math.PI * 2); g.stroke(); }
+  else { // herb / tarcza w barwach klubu (oryginalny uproszczony znak — nie kopia herbu)
+    g.moveTo(-r * 0.75, -r * 0.85); g.lineTo(r * 0.75, -r * 0.85); g.lineTo(r * 0.75, r * 0.1); g.quadraticCurveTo(r * 0.7, r * 0.75, 0, r); g.quadraticCurveTo(-r * 0.7, r * 0.75, -r * 0.75, r * 0.1); g.closePath();
+    g.fillStyle = k1; g.fill(); g.save(); g.clip(); g.fillStyle = k2; g.fillRect(-r, -r, r, r * 2); g.restore(); g.stroke();
+  }
+  g.restore();
+}
+
+/** Rysuje flagę na kontekście canvas 2D w prostokącie W×H (od 0,0). */
+export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: number) {
+  const w = wygladFlagi(f);
+  for (const p of polaFlagi(w)) {
+    g.fillStyle = p.kolor;
+    if (p.ksztalt === "ukos") { g.beginPath(); g.moveTo(W * 0.15, 0); g.lineTo(W * 0.35, 0); g.lineTo(W * 0.85, H); g.lineTo(W * 0.65, H); g.closePath(); g.fill(); }
+    else if (p.ksztalt === "krzyz") { g.fillRect(0, H * 0.4, W, H * 0.2); g.fillRect(W * 0.3, 0, W * 0.08, H); }
+    else g.fillRect(p.x * W, p.y * H, p.w * W + 1, p.h * H + 1);
+  }
+  if (f.kolory2 && !f.wyglad) { // flaga zgody — druga połowa w barwach zgody
+    g.fillStyle = f.kolory2[0]; g.fillRect(W / 2, 0, W / 2, H); g.fillStyle = f.kolory2[1]; g.fillRect(W / 2, 0, W / 2, H * 0.17); g.fillRect(W / 2, H * 0.83, W / 2, H * 0.17);
+    g.fillStyle = "#ffffff"; g.fillRect(W / 2 - 3, 0, 6, H);
+  }
+  let x0 = 0;
+  if (w.sym) { const r = H * 0.36; symbol(g, w.sym, H * 0.5, H * 0.5, r, w.k[0], w.k[1] ?? "#ffffff"); x0 = H * 0.9; }
+  const t = f.tekst.slice(0, 40), sz = W - x0 - W * 0.04;
+  let r = Math.round(H * (w.ks === "transparent" ? 0.62 : 0.5));
+  const font = () => `bold ${r}px Arial, sans-serif`;
+  g.font = font(); while (g.measureText(t).width > sz && r > 8) { r -= 1; g.font = font(); }
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  const kn = kolorNapisu(w); g.lineWidth = Math.max(1.5, r * 0.08); g.strokeStyle = jasnosc(kn) > 0.55 ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.45)";
+  const cx = x0 + (W - x0) / 2; g.strokeText(t, cx, H * 0.53); g.fillStyle = kn; g.fillText(t, cx, H * 0.53);
+}

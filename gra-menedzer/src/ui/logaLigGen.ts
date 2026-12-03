@@ -35,6 +35,23 @@ export const LOGA_LIG_GEN: Record<string, { src: ImageSourcePropType; prop: numb
   "Klasa B — mazowiecka (Warszawa V)": { src: require("../../assets/ligi/maz_b_warszawa-v.png"), prop: 0.562 },
   "Klasa B — mazowiecka (Warszawa VI)": { src: require("../../assets/ligi/maz_b_warszawa-vi.png"), prop: 0.562 },
   "Klasa B — mazowiecka (Warszawa VII)": { src: require("../../assets/ligi/maz_b_warszawa-vii.png"), prop: 0.562 },
+  "V liga (wschód)": { src: require("../../assets/ligi/mal_v.png"), prop: 0.648 },
+  "V liga (zachód)": { src: require("../../assets/ligi/mal_v.png"), prop: 0.648 },
+  "Klasa okręgowa (Bochnia-Brzesko)": { src: require("../../assets/ligi/mal_pod_bochnia.png"), prop: 0.805 },
+  "Klasa A (Bochnia)": { src: require("../../assets/ligi/mal_pod_bochnia.png"), prop: 0.805 },
+  "Klasa B (Bochnia)": { src: require("../../assets/ligi/mal_pod_bochnia.png"), prop: 0.805 },
+  "Klasa okręgowa (Chrzanów)": { src: require("../../assets/ligi/mal_pod_chrzanow.png"), prop: 1.0 },
+  "Klasa A (Chrzanów)": { src: require("../../assets/ligi/mal_pod_chrzanow.png"), prop: 1.0 },
+  "Klasa B (Chrzanów)": { src: require("../../assets/ligi/mal_pod_chrzanow.png"), prop: 1.0 },
+  "Klasa okręgowa (Kraków III / Myślenice)": { src: require("../../assets/ligi/mal_pod_myslenice.png"), prop: 1.0 },
+  "Klasa A (Myślenice)": { src: require("../../assets/ligi/mal_pod_myslenice.png"), prop: 1.0 },
+  "Klasa B (Myślenice)": { src: require("../../assets/ligi/mal_pod_myslenice.png"), prop: 1.0 },
+  "Klasa A (Limanowa)": { src: require("../../assets/ligi/mal_pod_limanowa.png"), prop: 1.225 },
+  "Klasa B (Limanowa)": { src: require("../../assets/ligi/mal_pod_limanowa.png"), prop: 1.225 },
+  "Klasa okręgowa (Limanowa-Podhale)": { src: require("../../assets/ligi/mal_pod_podhale.png"), prop: 0.82 },
+  "Klasa okręgowa (Żabno-Tarnów)": { src: require("../../assets/ligi/mal_pod_zabno.png"), prop: 0.965 },
+  "Klasa A (Żabno)": { src: require("../../assets/ligi/mal_pod_zabno.png"), prop: 0.965 },
+  "Klasa B (Żabno)": { src: require("../../assets/ligi/mal_pod_zabno.png"), prop: 0.965 },
 };
 
 export const LOGA_LIG_WZORY: [RegExp, { src: ImageSourcePropType; prop: number }][] = [

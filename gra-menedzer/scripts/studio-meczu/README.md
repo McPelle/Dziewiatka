@@ -46,6 +46,14 @@ i trener), cienie od jupiterów z prawdziwych masztów, ubiór z temperatury mec
 (średnia prędkości z ~10 s — zadyszka po sprincie), przenoszenie ciężaru w staniu (kontrapost przy IK stóp), falowanie koszulki
 w shaderze (luźniej dół i rękawy, mocniej w biegu). W `stadion3d.ts`: `swiatla()` zwraca uchwyty świateł.
 
+Reżyseria (poprawki po recenzji AAA): wybrana kamera działa też w czasie prezentacji drużyn (kadr reżysera tylko w trybie
+„auto”, podniesiony ponad ławki i sztab); „Kamera zawodnika” w obrazie TV — trzecioosobowa ~6 m za i ~3 m nad zawodnikiem
+najbliżej piłki, bez zawodników na boisku kadr na piłkę (wcześniej zostawał stary widok z góry); kamera TV ciaśniej (~40 m kadru).
+Dźwięk przestrzenny: co 3. klatkę (i po cięciu) `ustawKamereDzwieku(pozycja, cel)` z `src/ui/dzwiek/zgodnosc`.
+
+Mecz zawsze w 3D (`MeczNaZywo.tsx`): bez przełącznika na 2D; podgląd 2D tylko awaryjnie (brak WebGL / awaria kontekstu lub
+kawałka 3D) z komunikatem i przyciskiem „Spróbuj ponownie 3D”. Słabszy telefon = niższy poziom auto-jakości, nie 2D.
+
 ## Auto-jakość (cel ≥ 30 FPS na iPhonie)
 
 Telefon startuje od poziomu 2 (komputer 3); co 2 s średni FPS: < 31 → poziom niżej, > 50 → wyżej.

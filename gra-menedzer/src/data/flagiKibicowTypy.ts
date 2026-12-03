@@ -1,0 +1,28 @@
+// Typy danych prawdziwych flag kibiców (src/data/flagiKibicow.ts) — osobno, żeby kod startowy nie wciągał danych.
+/** Układ pól flagi: kolory `k` liczone od góry (pasy poziome) albo od lewej (pasy pionowe, połówki). */
+export type UkladFlagi =
+  | "gladka" // jedno tło k[0]
+  | "pasy_poziom" // pasy poziome k[0], k[1], … (np. biało-niebiesko-białe)
+  | "pasy_pion" // pasy pionowe
+  | "obszycie" // tło k[0], pas górny i dolny k[1] (typowa flaga na płot)
+  | "ramka" // tło k[0], obramowanie k[1]
+  | "pol_pion" // dwie połowy pionowo
+  | "ukos" // pas ukośny k[1] na tle k[0]
+  | "krzyz" // krzyż k[1] na tle k[0]
+  | "szachownica"; // szachownica k[0]/k[1]
+/** Kształt / rodzaj: płot (podłużna na ogrodzenie), sektorówka (duża, nad sektorem), transparent (napis na płótnie), kij (flaga na drzewcu). */
+export type KsztaltFlagi = "plot" | "sektorowka" | "transparent" | "kij";
+export type TypFlagiRealnej = "ekipa" | "grupa" | "fanklub" | "haslo" | "klub" | "dzielnica";
+export interface FlagaRealna {
+  /** napis dokładnie jak na fladze (pisownia, wielkość liter); wulgaryzmy zamaskowane */
+  t: string;
+  typ: TypFlagiRealnej;
+  /** kolory pól (hex) w kolejności układu; brak = barwy klubu */
+  k?: string[];
+  /** kolor napisu; brak = kontrastowy */
+  n?: string;
+  u?: UkladFlagi;
+  ks?: KsztaltFlagi;
+  /** symbol na fladze rysowany generatorem: herb klubu, korona, gwiazda, kotwica, gryf… */
+  sym?: string;
+}

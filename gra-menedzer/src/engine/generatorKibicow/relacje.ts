@@ -25,7 +25,8 @@ export function relacjaMeczu(s: StanGry, kd: Klub, kg: Klub): RelacjaMeczu {
   return { typ: "neutralna", napiecie: kd.poziom >= 6 ? 0.05 : 0.15, wspolnyDoping: false };
 }
 
-const opisBylej = (r: RelacjaSieci) => `${r.typ === "kosa" ? "Dawna kosa" : r.typ === "uklad" ? "Były układ" : "Była zgoda"} ${r.a} – ${r.b}${r.do ? ` (do ${r.do})` : r.od ? ` (od ${r.od})` : ""}`;
+const opisBylej = (r: RelacjaSieci) => r.niepotwierdzona ? `Dawne sympatie kibiców ${r.a} i ${r.b} (dziś bez zgody)`
+  : `${r.typ === "kosa" ? "Dawna kosa" : r.typ === "uklad" ? "Były układ" : "Była zgoda"} ${r.a} – ${r.b}${r.do ? ` (zerwana ${r.do})` : ""}`;
 const ZNAK: Record<string, string> = { zgoda: "zgoda", uklad: "układ", kosa: "kosa" };
 /** Relacje kibicowskie klubu do opisu (widok klubu): aktualne wg typu, byłe, z klubami zagranicznymi; rezerwy wg 1. drużyny. */
 export function relacjeKlubuOpis(s: StanGry, k: Klub): { zgody: string[]; uklady: string[]; kosy: string[]; byle: string[]; zagraniczne: string[] } {
@@ -34,7 +35,7 @@ export function relacjeKlubuOpis(s: StanGry, k: Klub): { zgody: string[]; uklady
   for (const r of RELACJE_KIBICOW) if (r.a === n || r.b === n) (r.typ === "kosa" ? kosy : r.typ === "uklad" ? uklady : zgody).add(r.a === n ? r.b : r.a);
   for (const r of s.relacjeDyn ?? []) if (r.a === n || r.b === n) { const i = r.a === n ? r.b : r.a; zgody.delete(i); uklady.delete(i); kosy.delete(i); (r.typ === "kosa" ? kosy : r.typ === "uklad" ? uklady : zgody).add(i); }
   const byle = RELACJE_BYLE.filter((r) => (r.a === p || r.b === p) && !zgody.has(r.a === p ? r.b : r.a) && !uklady.has(r.a === p ? r.b : r.a) && !kosy.has(r.a === p ? r.b : r.a))
-    .map((r) => `${r.a === p ? r.b : r.a} (${r.typ === "kosa" ? "dawna kosa" : "była " + ZNAK[r.typ]}${r.do ? `, do ${r.do}` : ""})`);
+    .map((r) => `${r.a === p ? r.b : r.a} (${r.niepotwierdzona ? "dawniej " + ZNAK[r.typ] + ", dziś niepotwierdzona" : r.typ === "kosa" ? "dawna kosa" : (r.typ === "uklad" ? "były " : "była ") + ZNAK[r.typ]}${r.do ? `, koniec ${r.do}` : ""})`);
   const zagraniczne = (RELACJE_ZAGRANICZNE[p] ?? []).map((z) => `${z.klub}${z.kraj ? ` (${z.kraj})` : ""} — ${ZNAK[z.typ]}`);
   return { zgody: [...zgody], uklady: [...uklady], kosy: [...kosy], byle, zagraniczne };
 }

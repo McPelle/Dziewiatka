@@ -46121,6 +46121,21 @@
     "a": "Polonia Przemyśl",
     "b": "Czuwaj Przemyśl"
    }
-  ]
+  ],
+  "afiliacje": {
+   "Gryf Wejherowo": "Arka Gdynia",
+   "Kaszubia Kościerzyna": "Arka Gdynia",
+   "Gryf Słupsk": "Lechia Gdańsk",
+   "Bytovia Bytów": "Lechia Gdańsk",
+   "Chojniczanka II Chojnice": "Lechia Gdańsk",
+   "Chojniczanka III Chojnice": "Lechia Gdańsk",
+   "Pomezania Malbork": "Lechia Gdańsk",
+   "KP Starogard Gdański": "Lechia Gdańsk",
+   "Sandecja Nowy Sącz": "Cracovia",
+   "Tarnovia Tarnów": "Cracovia",
+   "Unia Tarnów": "Wisła Kraków",
+   "Gwardia Koszalin": "Arka Gdynia",
+   "Polonia Przemyśl": "Wisła Kraków"
+  }
  }
 }

@@ -24,6 +24,7 @@ import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
 import { barwyKlubu } from "../data/barwy";
 import { kulturaTrybun } from "../engine/flagi";
+import { PlotFlag2D, PlotFlag2DGosci } from "./FlagaSvg";
 import { doGlosu } from "../engine/przyspiewki";
 import { pogodaWDniuMeczu } from "../engine/pogoda";
 import { reakcjaKlubu } from "../engine/zadyma";
@@ -165,7 +166,9 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   const [autoPauza, setAutoPauza] = useState(true);
   const [powt, setPowt] = useState(false);
   const [powtAkcji, setPowtAkcji] = useState<PowtorkaAkcji | null>(null); // powtórka na żądanie (bez rozgrywania minuty)
-  const [bez3D, setBez3D] = useState(Platform.OS !== "web");
+  // mecz zawsze w 3D (każdy szczebel, sparingi, puchary, skróty); 2D wyłącznie awaryjnie — brak WebGL albo awaria kontekstu/kawałka 3D.
+  // Słabsze telefony: auto-jakość w Mecz3D obniża poziom obrazu (cienie, efekty, rozdzielczość), zamiast przełączać na 2D.
+  const [bez3D, setBez3D] = useState(() => Platform.OS !== "web" || !webglDostepny());
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
@@ -307,7 +310,12 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           <View>
             {!bez3D ? (
               <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
-            ) : <Boisko2D s={s} m={m} />}
+            ) : <View>
+              <Text style={[st.maly, { color: K.czerwony, marginBottom: 4 }]}>⚠ Grafika 3D niedostępna na tym urządzeniu (brak WebGL lub awaria karty graficznej) — awaryjny podgląd 2D.</Text>
+              {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2D kultura={m.kultura} /> : null}
+              <Boisko2D s={s} m={m} />
+              {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2DGosci kultura={m.kultura} /> : null}
+            </View>}
             {(() => {
               const k = m.kartki[m.kartki.length - 1], z = m.zmianyLog[m.zmianyLog.length - 1];
               const swiezaK = k && m.min - k.min <= 1 && !m.koniec, swiezaZ = z && m.min - z.min <= 1 && !m.koniec;
@@ -354,8 +362,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               <Btn t={tylkoAkcje ? "⚡ Tylko akcje ✓" : "⚡ Tylko akcje"} on={() => setTylkoAkcje(!tylkoAkcje)} akt={tylkoAkcje} />
               <Btn t={autoPauza ? "⏯ Auto-pauza ✓" : "⏯ Auto-pauza"} on={() => setAutoPauza(!autoPauza)} akt={autoPauza} />
               {glosDostepny() && <Btn t={glosKom ? "🎙 Komentator ✓" : "🎙 Komentator"} on={() => { ustawGlos(!glosKom); setGlosKom(!glosKom); }} akt={glosKom} />}
-              {!bez3D && Platform.OS === "web" && <Btn t="🗺 Widok 2D" on={() => setBez3D(true)} />}
-              {bez3D && Platform.OS === "web" && <Btn t="🏟 Widok 3D" on={() => setBez3D(false)} />}
+              {bez3D && Platform.OS === "web" && webglDostepny() && <Btn t="🏟 Spróbuj ponownie 3D" on={() => setBez3D(false)} />}
             </View>
           )}
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
@@ -472,7 +479,15 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   );
 }
 
-/** Lekki widok 2D (słabsze telefony / bez WebGL): boisko z kropkami w miejscu akcji. */
+/** Czy przeglądarka da kontekst WebGL (sprawdzane raz). Bez niego mecz pokazuje awaryjny podgląd 2D. */
+let _webgl: boolean | null = null;
+function webglDostepny(): boolean {
+  if (_webgl != null) return _webgl;
+  try { const c = typeof document !== "undefined" ? document.createElement("canvas") : null; const gl = c ? (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null : null; _webgl = !!gl; gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch { _webgl = false; } // próbny kontekst od razu zwalniany (limit kontekstów w Safari)
+  return _webgl;
+}
+
+/** Awaryjny widok 2D (tylko bez WebGL / po awarii 3D): boisko z kropkami w miejscu akcji. */
 function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
   const b = m.pilka;
   return (

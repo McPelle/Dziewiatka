@@ -36,6 +36,8 @@ export function stosujRelacje<T extends { a: string; b: string; typ: Typ; nazwa?
   const akt = new Map(AKTUALNE.map((r) => [para(r.a, r.b), r] as const));
   const byle = new Set(RELACJE_BYLE.filter((r) => !akt.has(para(r.a, r.b))).map((r) => para(r.a, r.b) + "\n" + r.typ));
   const juz = new Set<string>();
+  const widziane = new Set<string>(); // duplikaty par z różnych plików danych — zostaje pierwszy wpis
+  for (let i = 0; i < lista.length; i++) { const k = para(lista[i].a, lista[i].b) + "\n" + lista[i].typ; if (widziane.has(k)) lista.splice(i--, 1); else widziane.add(k); }
   for (let i = lista.length - 1; i >= 0; i--) {
     const x = lista[i], k = para(x.a, x.b);
     if (byle.has(k + "\n" + x.typ) || (byle.has(k + "\nzgoda") && x.typ === "uklad")) { lista.splice(i, 1); continue; }
@@ -83,6 +85,22 @@ export function stosujGrupy(rec: Record<string, { zgody?: string[]; kosy?: strin
     const l = (g[pole] ??= []);
     if (!l.some((z) => bezDopisku(z) === y)) l.push(y);
   }
+  symetriaGrup(rec);
+}
+
+/** Symetria list zgód/kos w GRUPY_KIBICOW: A ma B ⇒ B (jeśli ma wpis) ma A na tej samej liście — chyba że B ma A
+ * na liście przeciwnej (sprzeczność zostaje do kontroli w scripts/kibice/sprawdz.ts). Wpis pod nazwą spoza gry
+ * („KKS Kalisz”) dokłada się do wpisu pod nazwą gry (ALIASY_SIECI). */
+function symetriaGrup(rec: Record<string, { zgody?: string[]; kosy?: string[] }>): void {
+  for (const [n, y] of Object.entries(ALIASY_SIECI)) if (y && rec[n] && rec[y] && n !== y) for (const pole of ["zgody", "kosy"] as const)
+    for (const x of rec[n][pole] ?? []) if (!(rec[y][pole] ??= []).includes(x)) rec[y][pole]!.push(x);
+  for (const [n, g] of Object.entries(rec)) for (const pole of ["zgody", "kosy"] as const) for (const x0 of g[pole] ?? []) {
+    const x = bezDopisku(x0), gb = rec[x];
+    if (!gb || x === n) continue;
+    const inne = pole === "kosy" ? "zgody" : "kosy";
+    if ([...(gb.zgody ?? []), ...(gb.kosy ?? [])].some((z) => bezDopisku(z) === n) || (gb[inne] ?? []).some((z) => bezDopisku(z) === n)) continue;
+    (gb[pole] ??= []).push(n);
+  }
 }
 
 /** Przyjaźnie z derby.ts: para, która wg sieci jest dziś kosą albo byłą zgodą, przestaje być meczem przyjaźni. */
@@ -94,6 +112,13 @@ export function stosujPrzyjaznie<T extends { a: string; b: string }>(lista: T[])
     const k = para(lista[i].a, lista[i].b), r = akt.get(k);
     if (r ? r.typ === "kosa" : byla.has(k)) lista.splice(i, 1);
   }
+}
+
+/** Patronaty kibicowskie (AFILIACJE): klub, którego zgoda z patronem jest wg sieci była albo dziś jest kosą, traci patronat. */
+export function stosujAfiliacje(rec: Record<string, string>): void {
+  const akt = new Map(AKTUALNE.map((r) => [para(r.a, r.b), r] as const));
+  const byla = new Set(RELACJE_BYLE.filter((r) => r.typ !== "kosa" && !r.niepotwierdzona).map((r) => para(r.a, r.b)));
+  for (const [k, p] of Object.entries(rec)) { const r = akt.get(para(k, p)); if (r ? r.typ === "kosa" : byla.has(para(k, p))) delete rec[k]; }
 }
 
 /** Była relacja pary (dla opisu meczu), jeśli brak aktualnej. */

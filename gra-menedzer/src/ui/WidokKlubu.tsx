@@ -36,6 +36,7 @@ import { dnaTreneraKlubu } from "../engine/generatorAkcji/trenerAI";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
 import { kulturaTrybun } from "../engine/flagi";
+import { FlagaSvg } from "./FlagaSvg";
 import { relacjeKlubuOpis } from "../engine/generatorKibicow/relacje";
 import { opisSankcji } from "../engine/bezpieczenstwo";
 import { Stroje } from "./Stroje";
@@ -192,9 +193,9 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     {rk.byle.length ? <Text style={st.maly}>🕰️ Dawniej: {rk.byle.join(", ")}</Text> : null}
                     {rk.zagraniczne.length ? <Text style={st.maly}>🌍 Za granicą: {rk.zagraniczne.join(", ")}</Text> : null}
                   </>); })()}
-                  <Text style={[st.maly, { marginTop: 4 }]}>🚩 Flagi na płocie ({kt.flagi.length}):</Text>
+                  <Text style={[st.maly, { marginTop: 4 }]}>🚩 Flagi na płocie ({kt.flagi.length}){kt.realne ? " — prawdziwe flagi kibiców" : ""}:</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 3 }}>
-                    {kt.flagi.map((f, i) => <View key={i} style={{ backgroundColor: f.kolory[0], borderColor: f.kolory[1], borderWidth: 2, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: jasnyKolor(f.kolory[0]) ? "#0b1622" : "#fff", fontSize: 10.5, fontWeight: "800", textShadowColor: jasnyKolor(f.kolory[0]) ? "transparent" : "#000", textShadowRadius: 2 }}>{f.tekst}</Text></View>)}
+                    {kt.flagi.map((f, i) => <FlagaSvg key={i} f={f} wys={20} />)}
                   </View>
                   <Text style={[st.maly, { marginTop: 4 }]}>🎆 Opraw pokazanych przez kibiców: {(s.oprawyUzyte?.[klub.nazwa] ?? []).length} (żadna się nie powtarza)</Text>
                   {sank.map((t, i) => <Text key={i} style={[st.maly, { color: K.czerwony }]}>{t}</Text>)}
