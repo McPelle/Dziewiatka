@@ -10,6 +10,8 @@ const q = new URLSearchParams(location.search);
   (window as any).start = performance.now();
   const t0 = performance.now();
   const we = wejscieZdjecia3D(s, z, rzedyZdjecia(z), w * dpr);
+  // podgląd bez naszywkiObraz (zaślepka) nie ma opaski z regulaminu — tu przykładowa, żeby sprawdzić generator rękawów
+  if (!we.opaskaKapitana && q.get("opaska") !== "0") we.opaskaKapitana = { kapitan: { kolor: "#ffd400", napis: "C" } };
   let podgladMs: number | null = null;
   const odepnij = sluchajPodgladu(we, () => { podgladMs ??= Math.round(performance.now() - t0); }); // render progresywny (okno czeka)
   const u = await zdjecie3D(we); odepnij();

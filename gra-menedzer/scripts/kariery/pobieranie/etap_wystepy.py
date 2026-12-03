@@ -6,7 +6,7 @@ czyste konta (bramkarze: pełny mecz bez straconego gola). Zapis co 10 zawodnik�
 
 Kolejność: najpierw Ekstraklasa, potem I i II liga (wg kolejności klubów w rostery-pelne.json).
 """
-import json, os, sys
+import glob, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m90, siec  # noqa: E402
@@ -17,6 +17,9 @@ LIMIT = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--limit="))
 CZ = next((a.split("=")[1] for a in sys.argv if a.startswith("--czesc=")), "0/1")
 CZ_I, CZ_N = (int(x) for x in CZ.split("/"))
 WSZYSTKO = "--wszystko" in sys.argv
+# --odwrotnie: ta sama część od końca (drugi proces dla wolniejszej części po zakończeniu innej; osobny plik wyniku,
+# wspólna pamięć podręczna — strony pobrane przez drugi proces nie są pobierane ponownie)
+ODWROTNIE = "--odwrotnie" in sys.argv
 
 
 def potrzebne(k: dict, kadrowicz: bool) -> list[int]:
@@ -44,6 +47,8 @@ def main():
     p = os.path.join(DANE, "m90_wystepy.json")
     if CZ_N > 1:
         p = p.replace(".json", f"_{CZ_I}.json")
+    if ODWROTNIE:
+        p = p.replace(".json", "_r.json")
     wyn = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
     kadr = set()
     try:
@@ -52,9 +57,19 @@ def main():
     except (OSError, ValueError):
         pass
     n = 0
-    for nr, (klucz, k) in enumerate(kar.items()):
+    inne = {}
+    for q in glob.glob(os.path.join(DANE, "m90_wystepy*.json")):
+        if os.path.abspath(q) != os.path.abspath(p):
+            try:
+                inne.update(json.load(open(q, encoding="utf-8")))
+            except (OSError, ValueError):
+                pass
+    pozycje = list(enumerate(kar.items()))
+    for nr, (klucz, k) in (reversed(pozycje) if ODWROTNIE else pozycje):
         if nr % CZ_N != CZ_I:
             continue
+        if ODWROTNIE and klucz in inne:
+            continue  # już zrobione przez proces „do przodu” (stan z chwili startu; dalej chroni pamięć podręczna)
         lista = potrzebne(k, k["id"] in kadr)
         if klucz in wyn and all(str(m90.rok_sezonu_90(i)) in wyn[klucz] for i in lista):
             continue
