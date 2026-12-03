@@ -4,13 +4,11 @@
 // ustalona przez wydział gier na sezon). Gra trzyma więc liczebność KAŻDEJ grupy stałą: rozmiar grupy z danych 2026/27 (pierwszy
 // sezon kariery, s.rozmiaryStart), ograniczony limitem ZPN (liczebnoscGrupZpn.ts). Luki po wycofaniach uzupełniają kolejne
 // drużyny ligi niżej / nowe zgłoszenia (PZPN XII/183), nadmiar w najniższej klasie przechodzi do innej grupy podokręgu.
-import { maksGrupyZpn } from "../liczebnoscGrupZpn";
-
 /** Stała liczebność grup (true) — wcześniej klasy A/B/C losowo „pływały” o ±1–2 drużyny co sezon (klasa B ŁZPN gr. I: 10 → 14). */
 export const LICZEBNOSC_STALA = true;
 
-/** Regulaminowa liczebność grupy: rozmiar z danych 2026/27 (pierwszy sezon) z limitem ZPN, gdy regulamin go podaje. */
-export function liczebnoscRegulaminowa(nazwaLigi: string, rozmiarStart: number): number {
-  const mx = maksGrupyZpn(nazwaLigi);
-  return mx ? Math.min(mx, rozmiarStart) || rozmiarStart : rozmiarStart;
+/** Regulaminowa liczebność grupy: rozmiar z danych 2026/27 (pierwszy sezon). Limit ZPN (liczebnoscGrupZpn.ts) ogranicza tylko
+ *  wzrost, a przy stałej liczebności grupa nie rośnie wcale — rozmiar z danych jest więc zawsze zgodny z limitem. */
+export function liczebnoscRegulaminowa(rozmiarStart: number): number {
+  return rozmiarStart;
 }

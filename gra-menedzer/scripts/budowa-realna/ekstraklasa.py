@@ -402,7 +402,7 @@ def main():
                         break
                     zrodlo_wiki(z, jez)
 
-    wynik, raport = {}, {"kluby": {}, "braki": {}, "sprzecznosci": [], "roznice_z_rosterem": [], "zablokowane": sorted(siec.ZABLOKOWANE),
+    wynik, raport = {}, {"kluby": {}, "braki": {}, "sprzecznosci": [], "roznice_z_rosterem": [], "odrzucone": [], "zablokowane": sorted(siec.ZABLOKOWANE),
                          "zrodla_klubowe": sorted(KLUBY_ZRODLA)}
     for klub, kadra in kadry.items():
         n = len(kadra)
@@ -416,6 +416,21 @@ def main():
                     raport["sprzecznosci"].append({"zawodnik": z["klucz"], "klub": klub, **s})
             if w and z["wzrostGra"] and abs(w - z["wzrostGra"]) >= 2:
                 raport["roznice_z_rosterem"].append({"zawodnik": z["klucz"], "klub": klub, "roster": z["wzrostGra"], "zrodlo": w, "url": zw})
+            # Niepewne: karta spoza strony klubu różni się od wzrostu w rosterze gry o ≥5 cm (często nieaktualna karta
+            # juniora) — odrzucamy wzrost i wagę z tej karty (to samo źródło).
+            if w and zw and not any(c["zr"] == "klub" and c["url"] == zw for c in z["kand"]) and z["wzrostGra"] and abs(w - z["wzrostGra"]) >= 5:
+                raport["odrzucone"].append({"zawodnik": z["klucz"], "klub": klub, "powod": f"wzrost {w} cm ze źródła spoza klubu vs {z['wzrostGra']} cm w rosterze gry",
+                                            "url": zw})
+                if zk == zw:
+                    k = zk = None
+                w = zw = None
+            # Niepewne: źródła różnią się o ≥10 kg, a wybrana waga daje BMI spoza 19–27,5.
+            if k and w:
+                wagi = [c["k"] for c in z["kand"] if c["k"]]
+                bmi = k / (w / 100) ** 2
+                if max(wagi) - min(wagi) >= 10 and not 19 <= bmi <= 27.5:
+                    raport["odrzucone"].append({"zawodnik": z["klucz"], "klub": klub, "powod": f"waga {k} kg (BMI {bmi:.1f}), inne źródła: {sorted(set(wagi))}", "url": zk})
+                    k = zk = None
             if not (w or k):
                 raport["braki"].setdefault(klub, []).append(z["klucz"] + " (brak wzrostu i wagi)")
                 continue
@@ -449,7 +464,7 @@ def main():
     tk = sum(r["waga"] for r in raport["kluby"].values())
     tn = sum(r["zawodnikow"] for r in raport["kluby"].values())
     print(f"RAZEM {tn} zawodników: wzrost {tw}, waga {tk}; wpisów {len(wynik)}; sprzeczności {len(raport['sprzecznosci'])}; "
-          f"różnice z rosterem ≥2 cm: {len(raport['roznice_z_rosterem'])}; zablokowane: {raport['zablokowane']}; sieć {siec.STAT}")
+          f"różnice z rosterem ≥2 cm: {len(raport['roznice_z_rosterem'])}; odrzucone: {len(raport['odrzucone'])}; zablokowane: {raport['zablokowane']}; sieć {siec.STAT}")
 
 
 if __name__ == "__main__":

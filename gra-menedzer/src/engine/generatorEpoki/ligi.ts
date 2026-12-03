@@ -4,6 +4,7 @@
 import { NAZWY_EPOKI, NAZWY_OFICJALNE } from "../../data/nazwyLigOficjalne";
 import { Los } from "../generatorSwiata/los";
 import { wojLigi } from "../regiony";
+import { LICZEBNOSC_STALA } from "../generatorAwansowSpadkow/liczebnosc";
 import { ograniczWzrostGrupy } from "../liczebnoscGrupZpn";
 import type { StanGry } from "../types";
 import { bezSponsora, nazwaZeSponsorem, sponsorKrajowy, sponsorLigiRegionalnej } from "./nazwy";
@@ -87,7 +88,7 @@ const klasaZmienna = (n: string) => /klasa (a|b|c)\b/i.test(n) && !/okręgow/i.t
 const KROK_GRUPY = 2;
 export function liczebnoscGrup(s: StanGry, e: StanEpoki, ziarno: number): { liga: string; z: number; na: number }[] {
   const out: { liga: string; z: number; na: number }[] = [];
-  if (!s.rozmiaryStart) return out;
+  if (!s.rozmiaryStart || LICZEBNOSC_STALA) return out; // generatorAwansowSpadkow: liczebność grup stała wg regulaminu 2026/27
   const ost = s.ligi.length - 1;
   for (let i = 5; i < s.ligi.length; i++) {
     const n = s.ligi[i].nazwa; if (!klasaZmienna(n)) continue;

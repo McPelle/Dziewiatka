@@ -30,6 +30,7 @@ import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
+import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
@@ -2337,7 +2338,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const bilansSurowy = awansuja.length + wirtualni.length + (bz?.uratowani?.length ?? 0) + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych);
     let ileSpada = Math.max(0, Math.min(gorna.length - 2, bilansSurowy));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
-    if (klasaZmienna(s.ligi[i].nazwa)) {
+    if (klasaZmienna(s.ligi[i].nazwa) && !LICZEBNOSC_STALA) { // generatorAwansowSpadkow: liczebność stała wg regulaminu
       const d = szansa(0.3) ? (szansa(0.5) ? 1 : -1) : 0;
       const poRoz = gorna.length - (ileSpada + d) + awansuja.length + wirtualni.length + zGory[i].length - wGore[i].length;
       if (poRoz >= 10 && poRoz <= 18 && ileSpada + d >= 0) ileSpada += d;
@@ -2357,7 +2358,7 @@ function nowySezonWlasciwy(s: StanGry) {
     // o tę różnicę — inaczej liga o stałej liczebności traciła drużynę (raport scripts/zgodnosc; K-PZPN zał. 7 pkt 2–5,
     // WMZPN zał. 7 pkt 8, LZPN § 21: miejsce uzupełnia kolejna drużyna z ligi niżej).
     const bilansSpadkow = Math.min(ileSpada, bilansSurowy);
-    if (reg && !spadajaPZPN && !klasaZmienna(s.ligi[i].nazwa) && spadaja.length > bilansSpadkow) {
+    if (reg && !spadajaPZPN && (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
       const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 2 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - bilansSpadkow);
       if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
         if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }
@@ -2420,6 +2421,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (klasaZmienna(s.ligi[ost].nazwa) && szansa(0.4)) docel += szansa(0.5) ? 1 : -1; // nowe zgłoszenia / wycofania
     docel = Math.max(Math.max(8, typowaOst - 2), Math.min(Math.max(16, typowaOst), typowaOst + 2, docel));
     docel = ograniczWzrostGrupy(s.ligi[ost].nazwa, docel, tabele[ost].length); // limit liczebności grupy wg regulaminu ZPN (liczebnoscGrupZpn.ts)
+    if (LICZEBNOSC_STALA) docel = liczebnoscRegulaminowa(typowaOst); // generatorAwansowSpadkow: grupa stała wg regulaminu (rozmiar z danych 2026/27)
     let lista = nowe[ost].filter((id) => !wGore[ost].includes(id));
     // Nadmiar odpada z DOŁU tabeli tej ligi (nie spadkowicze, którzy właśnie do niej trafili) — jak wycofania/degradacje w ZPN.
     const kolejnoscOst = tabele[ost];
@@ -2440,6 +2442,7 @@ function nowySezonWlasciwy(s: StanGry) {
     // Ligi o stałej liczebności (IV liga, V liga, okręgówki): luka uzupełniana do pełnego składu (regulaminy ZPN: „tyle, aby liga
     // liczyła N drużyn”); klasy A/B/C — tolerancja ±1 jak dotąd.
     if (!klasaZmienna(s.ligi[i].nazwa)) { if (nowe[i].length < typowa) nowe[i] = nowe[i].concat(uzupelnijLige(s, i, typowa - nowe[i].length)); }
+    else if (LICZEBNOSC_STALA) { if (nowe[i].length < typowa) nowe[i] = nowe[i].concat(uzupelnijLige(s, i, typowa - nowe[i].length)); }
     else if (nowe[i].length < typowa - 1) nowe[i] = nowe[i].concat(uzupelnijLige(s, i, typowa - 1 - nowe[i].length + (szansa(0.5) ? 1 : 0)));
   }
   // Nowo założone kluby: każdy nowy klub w Polsce zaczyna od najniższej klasy (B, a gdzie jest — C). Co sezon w grupie
@@ -2450,7 +2453,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (/klasa (b|c)\b/i.test(s.ligi[ost].nazwa)) {
       const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
       // Sufit grupy: typowa +2 i najwyżej +2 względem minionego sezonu (ZPN nie powiększa grupy skokowo w jedno lato).
-      const sufit = ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
+      const sufit = LICZEBNOSC_STALA ? liczebnoscRegulaminowa(typowa) : ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
       // Reaktywacje: kluby wycofane z rozgrywek wracają pod tą samą nazwą (herb, barwy, stadion, historia) — od najniższej klasy.
       const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && k.wycofany.powrot <= s.sezon + 1 && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
       for (const k of doReaktywacji.slice(0, 2)) {
@@ -2482,7 +2485,7 @@ function nowySezonWlasciwy(s: StanGry) {
         k.poziom = i + 2;
         wiadomosc(s, `⚖ ${k.nazwa} przesunięty do ${dopKlubu(s.ligi[i + 1].nazwa)} — przepis PZPN: dwa zespoły klubu nie mogą grać w jednej klasie.`);
         // zwolnione miejsce zajmuje najwyżej sklasyfikowana drużyna ligi niżej, która nie awansowała (liga trzyma rozmiar)
-        if (!klasaZmienna(s.ligi[i].nazwa)) {
+        if (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) {
           const nast = (tabele[i + 1] ?? []).find((x) => x !== id && nowe[i + 1].includes(x) && !wychodza.includes(x) && !s.kluby[x]?.wycofany && x !== s.mojKlub && /* SIL-044 */ !(s.kluby[x]?.rezerwaDla && (s.kluby[s.kluby[x].rezerwaDla!]?.poziom ?? 99) <= i + 1));
           if (nast) { nowe[i + 1] = nowe[i + 1].filter((x) => x !== nast); nowe[i] = [...nowe[i], nast]; s.kluby[nast].poziom = i + 1; s.kluby[nast].renoma = Math.min(1, s.kluby[nast].renoma + 0.05); }
         }
@@ -2496,7 +2499,7 @@ function nowySezonWlasciwy(s: StanGry) {
   if (klasaZmienna(s.ligi[s.ligi.length - 1].nazwa)) {
     const ost = s.ligi.length - 1;
     const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
-    const sufit = ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
+    const sufit = LICZEBNOSC_STALA ? liczebnoscRegulaminowa(typowa) : ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
     const chronieni = new Set([s.mojKlub]);
     const kolejka = [...[...tabele[ost]].reverse(), ...nowe[ost].filter((x) => !tabele[ost].includes(x) && !s.kluby[x]?.rezerwaDla).reverse()];
     for (const ofiara of kolejka) {
