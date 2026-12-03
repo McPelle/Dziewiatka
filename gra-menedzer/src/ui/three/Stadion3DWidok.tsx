@@ -1,6 +1,7 @@
 // Stadion 3D do oglądania: w zakładce klubu (obracanie palcem, widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
 import { useEffect, useRef, useState } from "react";
+import { dzisiaj } from "../../engine/dzien";
 import { TloStadion } from "../TloStadion";
 import { Text, View } from "react-native";
 import * as THREE from "three";
@@ -56,10 +57,11 @@ export function Stadion3DWidok({ s, klub, tlo, wysokosc, noc }: { s: StanGry | n
     const jestNoc = noc ?? (godz >= 19 || godz < 6); const jestWieczor = noc === undefined && godz >= 17 && godz < 19;
     const scena = new THREE.Scene();
     swiatla(scena, jestNoc, false, lekka, jestWieczor);
-    const mies = new Date().getMonth() + 1;
+    let dataGry = new Date(); try { if (s) dataGry = dzisiaj(s).data; } catch { /* brak kalendarza */ }
+    const mies = dataGry.getMonth() + 1; // pora roku z daty gry, nie z zegara telefonu
     etap.current = "budowa stadionu";
     let stad: ReturnType<typeof zbudujStadion>;
-    try { stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: mies === 12 || mies <= 2 ? new Date().getDate() % 3 === 0 : false, deszcz: false, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearTimeout(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    try { stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: mies === 12 || mies <= 2 ? dataGry.getDate() % 3 === 0 : false, deszcz: false, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearTimeout(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
     scena.add(stad.grupa);
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.5, 1000);

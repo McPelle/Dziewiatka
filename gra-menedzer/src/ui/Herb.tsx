@@ -1,4 +1,5 @@
-import { Image, Platform, View } from "react-native";
+import { useState } from "react";
+import { Image, Platform, View, type ImageSourcePropType } from "react-native";
 import { HERBY } from "../data/herby";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { barwyKlubu } from "../data/barwy";
@@ -35,7 +36,7 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
     return (
       // na webie box-shadow rysował jasny kwadrat wokół pola herbu — tam poświata idzie po kształcie (drop-shadow wg kanału alfa)
       <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : Platform.OS === "web" ? ({ filter: "drop-shadow(0 0 1.5px rgba(255,255,255,0.45))" } as object) : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
-        <Image source={zrodlo} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
+        <HerbObraz zrodlo={zrodlo} klub={klub} rozmiar={rozmiar} />
       </View>
     );
   }
@@ -43,4 +44,20 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
   const nazwa = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa; // rezerwy bez pliku — ten sam emblemat co pierwsza drużyna
   const [tlo, akcent] = barwyKlubu(nazwa);
   return <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />;
+}
+
+/** Obraz herbu z ponowieniem: gdy pobranie się nie uda (np. chwilowy limit serwera), próbuje jeszcze 3 razy z przerwą,
+ *  a potem pokazuje herb proceduralny w barwach klubu — nigdy puste pole. */
+function HerbObraz({ zrodlo, klub, rozmiar }: { zrodlo: ImageSourcePropType; klub: Klub; rozmiar: number }) {
+  const [proba, setProba] = useState(0);
+  if (proba > 3) {
+    const nazwa = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa;
+    const [tlo, akcent] = barwyKlubu(nazwa);
+    return <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />;
+  }
+  const src: ImageSourcePropType = proba > 0 && typeof zrodlo === "object" && zrodlo && "uri" in (zrodlo as object)
+    ? { ...(zrodlo as { uri: string }), uri: (zrodlo as { uri: string }).uri + ((zrodlo as { uri: string }).uri.includes("?") ? "&" : "?") + "p=" + proba }
+    : zrodlo;
+  return <Image key={proba} source={src} style={{ width: "100%", height: "100%" }} resizeMode="contain"
+    onError={() => setTimeout(() => setProba((p) => p + 1), 1500 * (proba + 1))} />;
 }
