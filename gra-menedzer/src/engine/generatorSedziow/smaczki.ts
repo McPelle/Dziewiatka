@@ -16,16 +16,14 @@ import type { StanGry, Wynik } from "../types";
 import { aktywni, daneZpnKadry, kadraSedziow, kolegium, sedziaPoNazwie, wiekSedziego } from "./kadra";
 import { ocenaObserwatora, sredniaSezonu, type OcenaObserwatora } from "./oceny";
 import { DOP_KLASY, NAZWA_KLASY, type KadraSedziow, type SedziaGen } from "./typy";
+import { limitWieku } from "./wiek";
 
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
 const przec = (x: number) => x.toFixed(2).replace(".", ",");
 const pelne = (o: SedziaGen) => `${o.imie} ${o.nazwisko}`;
 const sezonTxt = (sz: number) => `${sz}/${String((sz + 1) % 100).padStart(2, "0")}`;
 
-/** Granica wieku sędziego generowanego (§ 41 Konwencji Sędziowskiej PZPN; klasy ZPN — model 50). */
-export function limitWieku(o: Pick<SedziaGen, "klasa" | "rola">): number {
-  return o.klasa === "3liga" ? 45 : 50;
-}
+export { limitWieku } from "./wiek";
 
 const generowany = (o: SedziaGen | undefined): o is SedziaGen => !!o && o.real == null;
 
@@ -53,8 +51,9 @@ export function smaczkiPoMeczu(s: StanGry, w: Wynik, kolejka: number, oc: OcenaO
   // 3) mecz pożegnalny: ostatnia kolejka sezonu, sędzia osiąga granicę wieku
   const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 0) - 1];
   const ost = (liga?.terminarz.length ?? 0) - 1;
-  if (ost >= 0 && kolejka >= ost && wiekSedziego(o, s.sezon) >= limitWieku(o))
-    wiad(s, `👋 Mecz pożegnalny: ${pelne(o)} (${NAZWA_KLASY[o.klasa]}, ${wiekSedziego(o, s.sezon)} lat) kończy karierę — osiąga granicę wieku ${limitWieku(o)} lat. Obie drużyny ustawiły szpaler.`);
+  const lim = limitWieku(o, k.zpn);
+  if (ost >= 0 && kolejka >= ost && lim != null && wiekSedziego(o, s.sezon) >= lim)
+    wiad(s, `👋 Mecz pożegnalny: ${pelne(o)} (${NAZWA_KLASY[o.klasa]}, ${wiekSedziego(o, s.sezon)} lat) kończy karierę — osiąga granicę wieku ${lim} lat. Obie drużyny ustawiły szpaler.`);
 }
 
 /** Extranet kolegium — „sędzia kolejki”: najwyższa ocena obserwatora wśród generowanych sędziów w kolejce Twojej ligi. */

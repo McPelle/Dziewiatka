@@ -98,9 +98,9 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
     for (const o of lista) {
       if (ruchomi.has(o.id)) continue;
       const wiek = wiekSedziego(o, sezon); const los = new Los(o.dna, "koniec", sezon);
-      const lim = limitWieku(o); // § 41 Konwencji Sędziowskiej PZPN (III liga: 45), klasy ZPN — model 50
-      const p = wiek >= lim ? 1 : wiek >= lim - 3 ? 0.3 : kl === "B" && wiek < 25 ? 0.12 : 0.04;
-      if (los.f() < p) { zmiany.push({ o, d: "koniec", powod: wiek >= lim ? `granica wieku (${lim} lat)` : wiek >= lim - 3 ? "wiek" : los.z(["praca zawodowa", "sprawy rodzinne", "przeprowadzka", "kontuzja"]) }); ruchomi.add(o.id); }
+      const lim = limitWieku(o, k.zpn); // III liga: Konwencja § 41; klasy ZPN — uchwały ZPN (smaczki.ts LIMITY_ZPN); null = bez granicy
+      const p = lim == null ? (wiek >= 60 ? 0.5 : wiek >= 50 ? 0.15 : kl === "B" && wiek < 25 ? 0.12 : 0.04) : wiek >= lim ? 1 : wiek >= lim - 3 ? 0.3 : kl === "B" && wiek < 25 ? 0.12 : 0.04;
+      if (los.f() < p) { zmiany.push({ o, d: "koniec", powod: lim != null && wiek >= lim ? `granica wieku (${lim} lat)` : wiek >= (lim ?? 50) - 3 ? "wiek" : los.z(["praca zawodowa", "sprawy rodzinne", "przeprowadzka", "kontuzja"]) }); ruchomi.add(o.id); }
     }
   }
   // 3) zastosuj decyzje

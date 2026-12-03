@@ -12,6 +12,7 @@ import { zpnGracza, ZPN, type DaneZpn } from "../zpn";
 import type { StanGry } from "../types";
 import { KLASY, type KadraSedziow, type KlasaSedziego, type SedziaGen } from "./typy";
 import { wstrzyknijRealnych, WERSJA_REALNYCH, realniZpnWczytani } from "./realniZpn";
+import { limitWieku } from "./wiek";
 
 /** Kolegium (podokręg) gracza z nazwy ścieżki: „Małopolska — Żabno / Tarnów” → „Tarnów” (pierwsza część pasująca do listy kolegiów). */
 export function podokregGracza(s: StanGry, okregi: string[]): string | undefined {
@@ -87,7 +88,8 @@ function nowySedzia(s: StanGry, k: KadraSedziow, klasa: KlasaSedziego, rola: "gl
   const zpn = daneZpnKadry(k);
   const nr = k.licznik++;
   const los = new Los(k.ziarno, "sedzia", nr);
-  const [wMin, wMax] = WIEK[klasa];
+  const lim = limitWieku({ klasa, rola }, k.zpn); // granica wieku kolegium (wiek.ts) — nowy sędzia zawsze poniżej
+  const wMax = lim == null ? WIEK[klasa][1] : Math.min(WIEK[klasa][1], lim - 1), wMin = Math.min(WIEK[klasa][0], wMax);
   const wiek = start ? los.int(wMin, wMax) : klasa === "B" ? los.int(17, 26) + (los.szansa(0.15) ? los.int(5, 15) : 0) : los.int(wMin, wMax);
   const rokUr = sezon - wiek;
   const plec: "M" | "K" = los.szansa(klasa === "B" || klasa === "A" ? 0.07 : 0.04) ? "K" : "M";

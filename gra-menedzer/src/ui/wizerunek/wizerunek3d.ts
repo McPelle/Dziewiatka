@@ -5,7 +5,7 @@
 // w szerokim ujęciu meczu (mała głowa) GPU bierze niższy poziom mipmapy (niższy LOD), ale to nadal zdjęcie, nie zamiennik.
 import * as THREE from "three";
 import { KADR } from "./kolory";
-import { wizerunekPoDna } from "./index";
+import { OSOBA_TRENERA, wizerunekOsoby, wizerunekPoDna, type Wizerunek } from "./index";
 
 const tekstury = new Map<string, THREE.Texture>();
 /** Tekstura zdjęcia (ładowana raz; wspólna). */
@@ -57,9 +57,10 @@ export function maZdjecie3D(dna?: number | null): boolean { return !!wizerunekPo
  * Nakłada zdjęcie osoby na głowę modelu (materiał skóry z twarzModelu.ustawTwarz — rozpoznawany po userData.twarz).
  * Zwraca true, gdy osoba ma zdjęcie (hak może wtedy pominąć okulary z DNA itp.). Bezpieczne wielokrotnie.
  */
-export function nalozWizerunekNaModel(root: THREE.Object3D, osoba: { dna?: number }): boolean {
-  const w = wizerunekPoDna(osoba.dna);
-  if (!w) return false;
+export function nalozWizerunekNaModel(root: THREE.Object3D, osoba: { dna?: number; seed?: string }): boolean {
+  let w: Wizerunek | null = wizerunekPoDna(osoba.dna);
+  if (!w && osoba.dna == null && osoba.seed === "trener-moj") w = wizerunekOsoby(OSOBA_TRENERA); // scena bez DNA w opcjach (trener gracza)
+  if (!w || w.rodzaj !== "zdjecie") return false;
   const tex = teksturaWizerunku(w.klucz, w.duze);
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;

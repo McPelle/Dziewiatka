@@ -15,6 +15,7 @@ import { pobierzZRocznika, poziomAkad, profilZLosu, szansaPerelki } from "./rocz
 import { rocznikZawodnika } from "./kategorie";
 import type { KanalTalentu, KotwicaTalentu, ProfilRozwoju } from "./typy";
 import { km } from "../generatorKarier/miejsca";
+import { czyRealnaOsoba } from "../osobyGenerowane/realne";
 
 export const ziarnoZawodnika = (z: Zawodnik) => (z.dna ?? haszDna(`zawodnik:${z.id}`)) >>> 0;
 const polak = (z: Zawodnik) => !z.kraj || z.kraj === "Polska";
@@ -53,6 +54,8 @@ export function profilujTalent(s: StanGry, z: Zawodnik, k: Klub | undefined, wej
   const r = (c: string) => losT(x, c);
   // 2) imię z epoki (nowyZawodnik losuje z puli wszystkich pokoleń — 16-latek „Przemysław” to dziś rzadkość)
   if (zmienStaty && !m && polak(z) && z.wiek <= 21) z.imie = imieRocznika(rocznik, r("imie"));
+  // osoba generowana nigdy nie nosi imienia i nazwiska prawdziwej osoby z danych gry (osobyGenerowane/realne)
+  if (zmienStaty && polak(z) && !z.realny) for (let p = 1; p < 20 && czyRealnaOsoba(z.imie, z.nazwisko); p++) z.imie = imieRocznika(rocznik, r(`imie${p}`));
   rw ??= profilZLosu(r("rozw"));
   const ix = indeksTalentow(s);
   if (!m) {

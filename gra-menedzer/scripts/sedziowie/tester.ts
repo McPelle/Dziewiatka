@@ -170,7 +170,7 @@ void (async () => {
     const nowe = s.wiadomosci.slice(0, s.wiadomosci.length - przed).map((x) => x.tekst);
     if (!nowe.some((t) => t.includes("test kondycyjny wg FIFA"))) bledy.push("smaczki: brak komunikatu egzaminów");
     for (const t of nowe.filter((x) => x.startsWith("🏃"))) for (const r of realni) if (t.includes(r)) bledy.push(`smaczki: prawdziwa osoba w wynikach egzaminów (${r})`);
-    for (const x of aktywni(k)) if (x.real == null && x.odSezonu <= s.sezon && s.sezon - x.rokUr >= limitWieku(x)) bledy.push(`limit wieku: ${pelne(x)} (${s.sezon - x.rokUr} l.) nadal w kadrze`);
+    for (const x of aktywni(k)) { const lw = limitWieku(x, k.zpn); if (x.real == null && x.odSezonu <= s.sezon && lw != null && s.sezon - x.rokUr >= lw) bledy.push(`limit wieku: ${pelne(x)} (${s.sezon - x.rokUr} l.) nadal w kadrze`); }
     if (!cicho) console.log(`\n🎭 Smaczki — przykłady:\n${nowe.slice(0, 3).map((t) => "  " + t.slice(0, 220)).join("\n")}`);
   }
   // podsumowanie

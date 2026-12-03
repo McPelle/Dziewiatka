@@ -22,11 +22,12 @@ const PRZYPIS = new RegExp([
 ].join("|"), "i");
 
 /** Zdania, które są notatką z researchu, a nie treścią gry — usuwane w całości. */
-const NOTATKA = /źródł(?![a-ząęółśżźćń]*\s+(?:finansowani|przychod|dochod|utrzymani|wpływ))|zrodl|wyszukiwark|nie znaleziono|\b(?:nie)?potwierdzon\w*\b(?!\s+w\s+Extranecie)|infobo|wikipedi|wikidan|serwer nie wysyła|certyfikat\w* pośredni/i;
+const NOTATKA = /źródł(?![a-ząęółśżźćń]*\s+(?:finansowani|przychod|dochod|utrzymani|wpływ))|zrodl|wyszukiwark|nie znaleziono|\b(?:nie)?potwierdzon\w*\b(?!\s+w\s+Extranecie)|infobo|wikipedi|wikidan|serwer nie wysyła|\bz haseł\s|certyfikat\w* pośredni/i;
 
 /** Gołe przypisy w tekście (bez nawiasów): „— art. 6 ust. 3”, „§ 13 ust. 1”, „uchwała IX/140”, „wg pzpn.pl”, URL-e. */
 function czyscPrzypisy(t: string): string {
-  t = t.replace(new RegExp(`\\s*[,;—–-]?\\s*\\bwg\\s+(?:${SERWISY}|${DOMENA})(?:\\s*\\([^)]*\\))?`, "gi"), "");
+  t = t.replace(new RegExp(`;\\s*[^;.()]*\\bwg\\s+(?:${SERWISY}|${DOMENA})(?=\\s*(?:[.;]|$))`, "gi"), "");
+  t = t.replace(new RegExp(`\\s*[,;—–-]?\\s*\\bwg\\s+(?:${SERWISY}|${DOMENA})`, "gi"), "");
   t = t.replace(new RegExp(`\\s*[—–-]\\s*(?:${ARTYKUL}|${PARAGRAF}|${NR_UEFA})(?=\\s*[.;,)]|\\s*$)`, "gi"), "");
   t = t.replace(new RegExp(`(?:\\s*,)?\\s*(?:${ARTYKUL})(?:\\s*:)?`, "gi"), "");
   t = t.replace(new RegExp(`\\s*${PARAGRAF}`, "g"), "");
