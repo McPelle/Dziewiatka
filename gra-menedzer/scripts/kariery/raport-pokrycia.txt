@@ -13,8 +13,8 @@ Poziom 1 (Ekstraklasa): 539 zawodników
 Poziom 2 (I liga): 534 zawodników
   bramkarze: 64 (12.0%)
   bramkarze-ck-pelne: 11 (2.1%)
-  staty-czesciowe: 308 (57.7%)
-  staty-pelne: 219 (41.0%)
+  staty-czesciowe: 302 (56.6%)
+  staty-pelne: 225 (42.1%)
   z-reprezentacja: 182 (34.1%)
   zrodlo:90minut: 522 (97.8%)
   zrodlo:brak: 7 (1.3%)
@@ -23,15 +23,15 @@ Poziom 2 (I liga): 534 zawodników
 Poziom 3 (II liga): 507 zawodników
   bramkarze: 54 (10.7%)
   bramkarze-ck-pelne: 7 (1.4%)
-  staty-czesciowe: 396 (78.1%)
-  staty-pelne: 106 (20.9%)
+  staty-czesciowe: 394 (77.7%)
+  staty-pelne: 108 (21.3%)
   z-reprezentacja: 98 (19.3%)
   zrodlo:90minut: 493 (97.2%)
   zrodlo:brak: 5 (1.0%)
   zrodlo:dawna-baza: 8 (1.6%)
   zrodlo:wiki-pl: 1 (0.2%)
 
-ZAWODNICY Z UWAGAMI (835):
+ZAWODNICY Z UWAGAMI (826):
 Maciej Urbański|24.05.2007 [Zagłębie Lubin] — KS Raszyn 2023–2024: brak liczb meczów w dostępnych źródłach
 Patryk Dziekoński|30.12.2008 [Zagłębie Lubin] — Korona Dobrzyniewo Duże 2024–2024: brak liczb meczów w dostępnych źródłach; Turośnianka Turośń Kościelna 2025–2025: brak liczb meczów w dostępnych źródłach
 David Colina|19.07.2000 [Zagłębie Lubin] — AS Monaco FC 2018–2019: brak liczb meczów w dostępnych źródłach
@@ -176,32 +176,26 @@ Andreu Arasa|21.05.1999 [ŁKS Łódź] — RCD Mallorca 2018–2020: brak liczb 
 Karol Podliński|06.11.1997 [ŁKS Łódź] — Mławianka Mława 2015–2016: brak liczb meczów w dostępnych źródłach
 Kacper Prusiński|27.12.2004 [ŁKS Łódź] — MKS Piaseczno 2021–2022: brak liczb meczów w dostępnych źródłach
 Patryk Janasik|25.08.1997 [Polonia Warszawa] — Błękitni Wronki 2014–2014: brak liczb meczów w dostępnych źródłach
-Oliwier Wojciechowski|05.04.2005 [Polonia Warszawa] — Polonia Warszawa 2023–: brak liczb meczów w dostępnych źródłach
-Jakub Paszkowski|16.09.2006 [Polonia Warszawa] — Wigry Suwałki 2022–2025: brak liczb za sezony 2021/22
-Dani Vega|11.01.1997 [Polonia Warszawa] — Real Valladolid CF 2014–2018: brak liczb za sezony 2015/16, 2016/17, 2017/18; RC Celta de Vigo 2018–2020: brak liczb meczów w dostępnych źródłach; Polonia Warszawa 2024–: brak liczb meczów w dostępnych źródłach
-Antoni Kapusta|05.09.2009 [Polonia Warszawa] — Polonia Warszawa 2025–: brak liczb meczów w dostępnych źródłach; Ząbkovia Ząbki 2026–2026: brak liczb meczów w dostępnych źródłach
+Dani Vega|11.01.1997 [Polonia Warszawa] — Real Valladolid CF 2014–2018: brak liczb za sezony 2015/16, 2016/17, 2017/18; RC Celta de Vigo 2018–2020: brak liczb meczów w dostępnych źródłach
 Robert Dadok|24.12.1996 [Polonia Warszawa] — Stadion Śląski Chorzów 2013–2015: brak liczb meczów w dostępnych źródłach
-Krystian Tabara|04.08.2001 [Polonia Warszawa] — Znicz Pruszków 2019–2026: brak liczb za sezony 2019/20, 2020/21, 2021/22, 2022/23, 2023/24, 2024/25, 2025/26
-Kacper Kostorz|21.08.1999 [Polonia Warszawa] — Polonia Warszawa: liczby z infoboksu (2026-08-29) mogą obejmować początek sezonu 2026/27
-Filip Andrzejczak|01.06.2008 [Puszcza Niepołomice] — Warta Gorzów Wielkopolski 2023–2026: brak liczb meczów w dostępnych źródłach
+Filip Andrzejczak|01.06.2008 [Puszcza Niepołomice] — Warta Gorzów Wielkopolski 2023–2026: brak liczb za sezony 2022/23, 2023/24
 Wiktor Kowal|25.01.2006 [Puszcza Niepołomice] — AKS SMS Łódź 2022–2023: brak liczb meczów w dostępnych źródłach; Włókniarz Zelów 2024–2024: brak liczb meczów w dostępnych źródłach
 Szymon Gaweł|14.11.2005 [Puszcza Niepołomice] — Wiarusy Igołomia 2024–2025: brak liczb meczów w dostępnych źródłach
 Kacper Wołowiec|15.10.2007 [Puszcza Niepołomice] — Lech Poznań 2024–2025: brak liczb za sezony 2024/25, 2025/26; Sokół Kolbuszowa Dolna 2026–2026: brak liczb meczów w dostępnych źródłach
-Konrad Kasolik|29.09.1997 [Puszcza Niepołomice] — Soła Oświęcim 2015–2019: brak liczb meczów w dostępnych źródłach; Motor Lublin 2018–2018: brak liczb meczów w dostępnych źródłach; Rekord Bielsko-Biała 2018–2018: brak liczb meczów w dostępnych źródłach; Ruch Chorzów 2019–2023: brak liczb za sezony 2019/20, 2020/21, 2021/22, 2022/23; Wieczysta Kraków 2024–2025: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
+Konrad Kasolik|29.09.1997 [Puszcza Niepołomice] — Soła Oświęcim 2015–2019: brak liczb za sezony 2015/16
 Adrian Piekarski|24.05.1998 [Puszcza Niepołomice] — Wigry Suwałki 2016–2021: brak liczb za sezony 2017/18, 2018/19, 2019/20, 2020/21; Bytovia Bytów 2020–2020: brak liczb meczów w dostępnych źródłach; Olimpia Elbląg 2021–2023: brak liczb meczów w dostępnych źródłach; Polonia Bytom 2023–2025: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
-Kacper Przybyłko|05.02.2005 [Puszcza Niepołomice] — Warta Poznań 2023–2025: brak liczb za sezony 2024/25; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
 Filip Szabaciuk|08.04.2003 [Puszcza Niepołomice] — Podlasie Biała Podlaska 2020–2020: brak liczb meczów w dostępnych źródłach; Stomil Olsztyn 2021–2024: brak liczb meczów w dostępnych źródłach; Górnik Łęczna 2024–2026: brak liczb meczów w dostępnych źródłach
 Omar Kocar|06.06.2001 [Puszcza Niepołomice] — GNK Dinamo II (Zagrzeb) 2019–2020: brak liczb meczów w dostępnych źródłach; FK Mačva (Šabac) 2021–2021: brak liczb meczów w dostępnych źródłach; NK Rudar (Velenje) 2021–2023: brak liczb meczów w dostępnych źródłach; NK Aluminij (Kidričevo) 2024–2026: brak liczb meczów w dostępnych źródłach
 Filipe Nascimento|07.01.1995 [Puszcza Niepołomice] — Radomiak Radom 2021–2022: brak liczb za sezony 2020/21; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
 Filip Cisak|17.02.2010 [Puszcza Niepołomice] — brak profilu w źródłach (juniorzy bez seniorskich występów albo zawodnik spoza baz)
-Filip Jaworski|06.10.2007 [Puszcza Niepołomice] — Unia Tarnów 2023–2026: brak liczb meczów w dostępnych źródłach
+Filip Jaworski|06.10.2007 [Puszcza Niepołomice] — Unia Tarnów 2023–2026: brak liczb za sezony 2022/23, 2023/24, 2025/26
 Szymon Mendalski|12.07.2009 [Puszcza Niepołomice] — brak profilu w źródłach (juniorzy bez seniorskich występów albo zawodnik spoza baz)
 Olaf Korczakowski|11.11.2003 [Puszcza Niepołomice] — Pogoń Szczecin 2020–2025: brak liczb za sezony 2021/22, 2022/23; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
 Mateusz Cholewiak|05.02.1990 [Puszcza Niepołomice] — UKS SMS Bałucz 2007–2007: brak liczb meczów w dostępnych źródłach
 Wiktor Kamiński|23.02.2004 [Puszcza Niepołomice] — Legia Warszawa 2021–2022: brak liczb za sezony 2020/21; Sandecja Nowy Sącz 2024–2024: brak liczb meczów w dostępnych źródłach; Śląsk Wrocław 2024–2026: brak liczb meczów w dostępnych źródłach
-Kosei Iwao|24.07.1997 [Puszcza Niepołomice] — Ilanka Rzepin 2020–2021: brak liczb meczów w dostępnych źródłach; Wigry Suwałki 2021–2022: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2022–2023: brak liczb meczów w dostępnych źródłach; Siarka Tarnobrzeg 2024–2025: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
+Kosei Iwao|24.07.1997 [Puszcza Niepołomice] — Ilanka Rzepin 2020–2021: brak liczb meczów w dostępnych źródłach
 Amarildo Gjoni|25.07.1999 [Puszcza Niepołomice] — GSD San Giuseppe Abano Terme 2017–2018: brak liczb meczów w dostępnych źródłach; Polisportiva Aurora Legnaro ASD 2018–2019: brak liczb meczów w dostępnych źródłach; US Arcella 2019–2020: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2026–: brak liczb meczów w dostępnych źródłach
-Bartosz Kurzeja|12.08.2003 [Puszcza Niepołomice] — Sokół Stary Sącz 2019–2022: brak liczb meczów w dostępnych źródłach; Poprad Muszyna 2022–2023: brak liczb meczów w dostępnych źródłach; Barciczanka Barcice 2023–2024: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2024–2026: brak liczb meczów w dostępnych źródłach
+Bartosz Kurzeja|12.08.2003 [Puszcza Niepołomice] — Sokół Stary Sącz 2019–2022: brak liczb meczów w dostępnych źródłach; Poprad Muszyna 2022–2023: brak liczb meczów w dostępnych źródłach; Barciczanka Barcice 2023–2024: brak liczb meczów w dostępnych źródłach
 Oskar Gerstenstein|16.01.2007 [Puszcza Niepołomice] — Śląsk Wrocław 2024–2026: brak liczb meczów w dostępnych źródłach
 Bartosz Sławiński|31.07.2009 [Puszcza Niepołomice] — brak profilu w źródłach (juniorzy bez seniorskich występów albo zawodnik spoza baz)
 Antoni Wodzicki|13.02.2005 [Unia Skierniewice] — SEMP Ursynów (Warszawa) 2020–2020: brak liczb meczów w dostępnych źródłach; Legia Warszawa 2021–2022: brak liczb za sezony 2020/21; Cagliari Calcio 2022–2024: brak liczb meczów w dostępnych źródłach
@@ -252,21 +246,20 @@ Jakub Bielecki|28.10.2000 [Ruch Chorzów] — Ruch Chorzów 2016–: brak liczb 
 Marcel Potoczny|29.06.2006 [Ruch Chorzów] — Ruch Chorzów 2023–: brak liczb za sezony 2024/25, 2025/26; Pniówek Pawłowice 2025–2025: brak liczb meczów w dostępnych źródłach; Karkonosze Jelenia Góra 2025–2025: brak liczb meczów w dostępnych źródłach
 Nikodem Leśniak-Paduch|12.01.2006 [Ruch Chorzów] — Skra Częstochowa 2024–2025: brak liczb meczów w dostępnych źródłach; Ruch Chorzów 2025–: brak liczb meczów w dostępnych źródłach
 Andrej Lukic|02.04.1994 [Ruch Chorzów] — HNK Cibalia (Vinkovci) 2014–2014: brak liczb meczów w dostępnych źródłach; NK Hrvatski dragovoljac (Zagrzeb) 2021–2021: brak liczb meczów w dostępnych źródłach; Ruch Chorzów 2024–: brak liczb meczów w dostępnych źródłach
-Jakub Domagała|25.08.2004 [Ruch Chorzów] — Ruch Chorzów 2021–: brak liczb za sezony 2022/23; LKS Goczałkowice Zdrój 2023–2025: brak liczb meczów w dostępnych źródłach
+Jakub Domagała|25.08.2004 [Ruch Chorzów] — LKS Goczałkowice Zdrój 2023–2025: brak liczb meczów w dostępnych źródłach
 Abraham del Moral|05.07.2001 [Ruch Chorzów] — Córdoba CF 2018–2019: brak liczb meczów w dostępnych źródłach; Villarreal CF 2022–2023: brak liczb meczów w dostępnych źródłach
 Mateusz Bąk|17.09.2001 [Ruch Chorzów] — AKS Mikołów 2019–2021: brak liczb meczów w dostępnych źródłach; Gwarek Tarnowskie Góry 2021–2024: brak liczb meczów w dostępnych źródłach; LKS Goczałkowice Zdrój 2024–2025: brak liczb meczów w dostępnych źródłach; GKS Jastrzębie (Jastrzębie Zdrój) 2026–2026: brak liczb meczów w dostępnych źródłach; Ruch Chorzów 2026–: brak liczb meczów w dostępnych źródłach
 Filip Wójcik|11.04.1997 [Ruch Chorzów] — Tarnovia Tarnów 2013–2013: brak liczb meczów w dostępnych źródłach
 Martin Konczkowski|14.09.1993 [Ruch Chorzów] — Wawel Wirek (Ruda Śląska) 2009–2010: brak liczb meczów w dostępnych źródłach
 Mateusz Rosół|11.06.2008 [Ruch Chorzów] — Ruch Chorzów 2025–: brak liczb meczów w dostępnych źródłach
 Denis Ventura|01.08.1995 [Ruch Chorzów] — Ruch Chorzów 2024–: brak liczb meczów w dostępnych źródłach
-Kamil Lipiński|14.01.2005 [Ruch Chorzów] — Ruch Chorzów 2020–: brak liczb za sezony 2020/21, 2023/24, 2024/25; Podlasie Biała Podlaska 2025–2025: brak liczb meczów w dostępnych źródłach
+Kamil Lipiński|14.01.2005 [Ruch Chorzów] — Ruch Chorzów 2020–: brak liczb za sezony 2020/21, 2024/25; Podlasie Biała Podlaska 2025–2025: brak liczb meczów w dostępnych źródłach
 Krystian Wachowiak|19.10.2001 [Ruch Chorzów] — Chojniczanka Chojnice 2018–2020: brak liczb meczów w dostępnych źródłach; Wisła Kraków 2021–2022: brak liczb za sezony 2022/23; GKS Tychy 2022–2022: brak liczb meczów w dostępnych źródłach; Stal Rzeszów 2023–2026: brak liczb meczów w dostępnych źródłach
 Teddy Sutherland|28.03.2000 [Ruch Chorzów] — FC Cartagena 2017–2023: brak liczb za sezony 2017/18, 2022/23; Club Atlético de Madrid 2021–2022: brak liczb meczów w dostępnych źródłach
 Kacper Laskowski|04.10.2001 [Ruch Chorzów] — Zagłębie Lubin 2017–2025: brak liczb meczów w dostępnych źródłach; Carina Gubin 2022–2023: brak liczb meczów w dostępnych źródłach; Wisła Płock 2023–2024: brak liczb meczów w dostępnych źródłach; Chrobry Głogów 2025–2026: brak liczb meczów w dostępnych źródłach
 Krystian Rostek|08.03.2008 [Ruch Chorzów] — Śląsk Wrocław 2024–2026: brak liczb meczów w dostępnych źródłach
 Max Pawłowski|07.01.2007 [Ruch Chorzów] — Raków Częstochowa 2023–2025: brak liczb meczów w dostępnych źródłach; Olimpia Grudziądz 2025–2026: brak liczb meczów w dostępnych źródłach
 Seweryn Cieślak|21.04.2008 [Ruch Chorzów] — Skra Częstochowa 2024–2026: brak liczb za sezony 2023/24, 2025/26
-Robert Łukowiak|13.06.2007 [Ruch Chorzów] — Ruch Chorzów 2023–: brak liczb za sezony 2023/24
 Axel Holewiński|22.02.2006 [Lechia Gdańsk] — Pogoń Szczecin 2022–2026: brak liczb za sezony 2021/22, 2022/23; Polonia Bytom 2024–2025: brak liczb meczów w dostępnych źródłach
 Wojciech Buła|12.02.2008 [Lechia Gdańsk] — FASE Szczecin 2023–2024: brak liczb meczów w dostępnych źródłach
 Danylo Malov|28.01.2007 [Lechia Gdańsk] — NK Olimpija (Lublana) 2024–2026: brak liczb meczów w dostępnych źródłach
@@ -488,7 +481,7 @@ Bartłomiej Juszczyk|13.05.2005 [Sokół Kleczew] — Lech Poznań 2022–2024: 
 Jakub Tetyk|02.11.2007 [Resovia] — Gedania Gdańsk 2022–2024: brak liczb meczów w dostępnych źródłach; Resovia 2024–: brak liczb meczów w dostępnych źródłach
 Bartosz Gacek|20.06.2007 [Resovia] — Resovia 2025–: brak liczb meczów w dostępnych źródłach
 Jakub Banach|16.01.1999 [Resovia] — Stadion Śląski Chorzów 2017–2017: brak liczb meczów w dostępnych źródłach; Elana Toruń 2017–2019: brak liczb meczów w dostępnych źródłach; Sokół Kleczew 2019–2019: brak liczb meczów w dostępnych źródłach; Sokół Ostróda 2020–2020: brak liczb meczów w dostępnych źródłach; Stal Brzeg 2020–2021: brak liczb meczów w dostępnych źródłach; Garbarnia Kraków 2021–2022: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2023–2025: brak liczb meczów w dostępnych źródłach; Resovia 2025–: brak liczb meczów w dostępnych źródłach
-Bartosz Grasza|01.06.2000 [Resovia] — UKS SMS Łódź 2017–2017: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2018–2023: brak liczb meczów w dostępnych źródłach; Łada 1945 Biłgoraj 2019–2020: brak liczb meczów w dostępnych źródłach; Sokół Sieniawa 2020–2022: brak liczb meczów w dostępnych źródłach; Wisłoka Dębica 2023–2024: brak liczb meczów w dostępnych źródłach; Resovia 2025–: brak liczb meczów w dostępnych źródłach
+Bartosz Grasza|01.06.2000 [Resovia] — UKS SMS Łódź 2017–2017: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2018–2023: brak liczb za sezony 2018/19, 2022/23; Łada 1945 Biłgoraj 2019–2020: brak liczb meczów w dostępnych źródłach; Sokół Sieniawa 2020–2022: brak liczb meczów w dostępnych źródłach; Wisłoka Dębica 2023–2024: brak liczb meczów w dostępnych źródłach; Resovia 2025–: brak liczb meczów w dostępnych źródłach
 Mateusz Geniec|16.12.2000 [Resovia] — Resovia 2017–2021: brak liczb meczów w dostępnych źródłach; Sokół Sieniawa 2022–2023: brak liczb meczów w dostępnych źródłach; Sandecja Nowy Sącz 2023–2023: brak liczb meczów w dostępnych źródłach; Wisłoka Dębica 2024–2025: brak liczb meczów w dostępnych źródłach; Resovia 2025–: brak liczb meczów w dostępnych źródłach
 Myles Asei Dantoni|28.03.2007 [Resovia] — Resovia 2024–: brak liczb meczów w dostępnych źródłach
 Jakub Letniowski|13.11.2000 [Resovia] — Jaguar Gdańsk 2017–2017: brak liczb meczów w dostępnych źródłach; GKS Przodkowo 2018–2018: brak liczb meczów w dostępnych źródłach; Bałtyk Gdynia 2018–2019: brak liczb meczów w dostępnych źródłach; Chojniczanka Chojnice 2019–2019: brak liczb meczów w dostępnych źródłach; Radunia Stężyca 2019–2023: brak liczb meczów w dostępnych źródłach; ŁKS Łódź 2023–2024: brak liczb za sezony 2024/25; Resovia 2025–: brak liczb meczów w dostępnych źródłach
@@ -639,7 +632,7 @@ Damian Nowacki|28.03.1998 [Chojniczanka Chojnice] — ŁKS Łódź 2015–2017: 
 Adrian Czyżewski|09.03.2007 [Chojniczanka Chojnice] — Chojniczanka Chojnice 2024–: brak liczb za sezony 2025/26
 Filip Mosek|28.04.2008 [Chojniczanka Chojnice] — Chojniczanka Chojnice 2024–: brak liczb meczów w dostępnych źródłach
 Mateusz Bąkowicz|29.07.2001 [Chojniczanka Chojnice] — Warta Działoszyn 2017–2018: brak liczb meczów w dostępnych źródłach; Lechia Tomaszów Mazowiecki 2019–2020: brak liczb meczów w dostępnych źródłach; ŁKS Łódź 2020–2024: brak liczb za sezony 2020/21, 2021/22, 2022/23; Chojniczanka Chojnice 2024–: brak liczb meczów w dostępnych źródłach
-Jakub Sobeczko|14.10.2006 [Chojniczanka Chojnice] — Stadion Śląski Chorzów 2022–2023: brak liczb meczów w dostępnych źródłach; Ruch Chorzów 2024–2025: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2026–2026: brak liczb meczów w dostępnych źródłach
+Jakub Sobeczko|14.10.2006 [Chojniczanka Chojnice] — Stadion Śląski Chorzów 2022–2023: brak liczb meczów w dostępnych źródłach; Ruch Chorzów 2024–2025: brak liczb za sezony 2024/25, 2025/26; Stal Stalowa Wola 2026–2026: brak liczb meczów w dostępnych źródłach
 Kacper Stoklosa|15.05.2004 [Chojniczanka Chojnice] — LKS Trzciana 2000 2019–2020: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2019–2022: brak liczb meczów w dostępnych źródłach; Wisła Sandomierz 2023–2023: brak liczb meczów w dostępnych źródłach; GKS Drwinia 2023–2023: brak liczb meczów w dostępnych źródłach
 Błażej Szczepanek|20.03.2001 [Chojniczanka Chojnice] — Odra Wodzisław Śląski 2018–2019: brak liczb meczów w dostępnych źródłach; Stal Rzeszów 2019–2021: brak liczb meczów w dostępnych źródłach; Sandecja Nowy Sącz 2021–2022: brak liczb meczów w dostępnych źródłach; Chojniczanka Chojnice 2023–: brak liczb meczów w dostępnych źródłach
 Maciej Famulak|18.11.1999 [Chojniczanka Chojnice] — Mamry Giżycko 2017–2017: brak liczb meczów w dostępnych źródłach; MKS Ełk 2018–2018: brak liczb meczów w dostępnych źródłach; Mazur Ełk 2018–2019: brak liczb meczów w dostępnych źródłach; Znicz Biała Piska 2019–2022: brak liczb meczów w dostępnych źródłach; Olimpia Elbląg 2022–2024: brak liczb meczów w dostępnych źródłach; Wisła Płock 2024–2025: brak liczb meczów w dostępnych źródłach; Pogoń Siedlce 2025–2026: brak liczb meczów w dostępnych źródłach
@@ -692,13 +685,12 @@ Michał Steszuk|13.04.2006 [Górnik Łęczna] — Górnik Łęczna 2022–: brak
 Samuel Quainoo|27.08.2006 [Górnik Łęczna] — Górnik Zabrze 2024–2026: brak liczb za sezony 2024/25, 2025/26
 Hubert Antkowiak|12.09.1996 [Górnik Łęczna] — Jarota Jarocin 2013–2017: brak liczb meczów w dostępnych źródłach; Warta Poznań 2017–2017: brak liczb meczów w dostępnych źródłach; MKS Kluczbork 2018–2018: brak liczb meczów w dostępnych źródłach; KKS 1925 Kalisz 2018–2019: brak liczb meczów w dostępnych źródłach; Miedź Legnica 2019–2019: brak liczb meczów w dostępnych źródłach; Resovia 2020–2020: brak liczb meczów w dostępnych źródłach; Elana Toruń 2020–2021: brak liczb meczów w dostępnych źródłach; Polonia Środa Wielkopolska 2021–2021: brak liczb meczów w dostępnych źródłach; Olimpia Grudziądz 2022–2022: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2022–2023: brak liczb meczów w dostępnych źródłach; ŁKS Łomża 2024–2026: brak liczb meczów w dostępnych źródłach
 Maciej Styrczula|06.04.2001 [Podhale Nowy Targ] — KS Zakopane 2016–2017: brak liczb meczów w dostępnych źródłach; Victoria Chróścice 2018–2019: brak liczb meczów w dostępnych źródłach; Wierchy Rabka Zdrój 2019–2020: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2020–: brak liczb meczów w dostępnych źródłach; Ruch Chorzów 2021–2021: brak liczb meczów w dostępnych źródłach
-Dorian Frątczak|25.05.1997 [Podhale Nowy Targ] — Hutnik Nowa Huta (Kraków) 2014–2016: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2017–2018: brak liczb meczów w dostępnych źródłach; KSZO 1929 Ostrowiec Świętokrzyski 2019–2019: brak liczb meczów w dostępnych źródłach; Garbarnia Kraków 2019–2022: brak liczb meczów w dostępnych źródłach; Wisła Kraków 2022–2023: brak liczb za sezony 2023/24; Hutnik Kraków 2024–2025: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2025–: brak liczb meczów w dostępnych źródłach
+Dorian Frątczak|25.05.1997 [Podhale Nowy Targ] — Hutnik Nowa Huta (Kraków) 2014–2016: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2017–2018: brak liczb meczów w dostępnych źródłach; KSZO 1929 Ostrowiec Świętokrzyski 2019–2019: brak liczb meczów w dostępnych źródłach; Garbarnia Kraków 2019–2022: brak liczb meczów w dostępnych źródłach; Wisła Kraków 2022–2023: brak liczb za sezony 2023/24; Hutnik Kraków 2024–2025: brak liczb meczów w dostępnych źródłach
 Krzysztof Salak|26.01.2001 [Podhale Nowy Targ] — Slough Town FC 2020–2020: brak liczb meczów w dostępnych źródłach; Podlasie Biała Podlaska 2021–2024: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2024–: brak liczb meczów w dostępnych źródłach
 Radosław Seweryś|10.01.2004 [Podhale Nowy Targ] — Korona Kielce 2019–2026: brak liczb za sezony 2020/21, 2021/22, 2024/25, 2025/26; Wisła Puławy 2023–2024: brak liczb meczów w dostępnych źródłach; Polonia Bytom 2024–2024: brak liczb meczów w dostępnych źródłach
 Łukasz Seweryn|29.03.2002 [Podhale Nowy Targ] — Stal Mielec 2018–2021: brak liczb za sezony 2018/19, 2019/20; ŁKS Łagów 2022–2022: brak liczb meczów w dostępnych źródłach; Resovia 2023–2023: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2023–2024: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2024–: brak liczb meczów w dostępnych źródłach
 Marcin Michota|08.07.1997 [Podhale Nowy Targ] — Motor Lublin 2014–2022: brak liczb meczów w dostępnych źródłach; Lublinianka Lublin 2022–2022: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2023–: brak liczb meczów w dostępnych źródłach
 Peter Vosko|17.08.2000 [Podhale Nowy Targ] — Podhale Nowy Targ 2025–: brak liczb meczów w dostępnych źródłach
-Artur Łukasz|11.09.2008 [Podhale Nowy Targ] — Podhale Nowy Targ 2025–: brak liczb meczów w dostępnych źródłach
 Rastislav Vaclavik|28.02.1997 [Podhale Nowy Targ] — Podhale Nowy Targ 2024–: brak liczb meczów w dostępnych źródłach
 Kamil Kumoch|10.11.2000 [Podhale Nowy Targ] — Motor Lublin 2018–2021: brak liczb meczów w dostępnych źródłach; Broń Radom 2021–2022: brak liczb meczów w dostępnych źródłach; Legionovia Legionowo 2022–2023: brak liczb meczów w dostępnych źródłach; Wisła Puławy 2023–2025: brak liczb meczów w dostępnych źródłach; Warta Poznań 2025–2026: brak liczb meczów w dostępnych źródłach
 Bartosz Mikołajczyk|09.02.2005 [Podhale Nowy Targ] — Świt Nowy Dwór Mazowiecki 2023–2025: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2025–: brak liczb meczów w dostępnych źródłach
@@ -808,7 +800,7 @@ Kamil Soberka|05.04.2006 [Stal Stalowa Wola] — Unia Skierniewice 2025–2025: 
 Mikołaj Smyłek|26.01.1995 [Stal Stalowa Wola] — Legia Warszawa 2012–2014: brak liczb meczów w dostępnych źródłach; Legionovia Legionowo 2014–2018: brak liczb meczów w dostępnych źródłach; MVV (Maastricht) 2016–2018: brak liczb meczów w dostępnych źródłach; Unia Skierniewice 2019–2019: brak liczb meczów w dostępnych źródłach; Pogoń Siedlce 2020–2020: brak liczb meczów w dostępnych źródłach; Pogoń Grodzisk Mazowiecki 2021–2021: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2021–: brak liczb meczów w dostępnych źródłach
 Krystian Harciński|19.03.2007 [Stal Stalowa Wola] — Jodła Jedlnia-Letnisko 2024–2024: brak liczb meczów w dostępnych źródłach
 Bogumił Abramowicz|09.06.2004 [Stal Stalowa Wola] — Victoria Sulejówek 2020–2021: brak liczb meczów w dostępnych źródłach; Tygrys Huta Mińska 2022–2023: brak liczb meczów w dostępnych źródłach; Unia Tarnów 2024–2025: brak liczb meczów w dostępnych źródłach; MKS Piaseczno 2026–2026: brak liczb meczów w dostępnych źródłach
-Łukasz Furtak|28.10.1995 [Stal Stalowa Wola] — Puszcza Niepołomice 2013–2020: brak liczb meczów w dostępnych źródłach; Bocheński KS 2014–2014: brak liczb meczów w dostępnych źródłach; Garbarnia Kraków 2018–2018: brak liczb meczów w dostępnych źródłach; Elana Toruń 2020–2021: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2021–2022: brak liczb meczów w dostępnych źródłach; Raków Częstochowa 2022–2023: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2023–: brak liczb meczów w dostępnych źródłach
+Łukasz Furtak|28.10.1995 [Stal Stalowa Wola] — Puszcza Niepołomice 2013–2020: brak liczb za sezony 2013/14, 2014/15, 2015/16, 2016/17, 2017/18, 2018/19, 2019/20; Bocheński KS 2014–2014: brak liczb meczów w dostępnych źródłach; Garbarnia Kraków 2018–2018: brak liczb meczów w dostępnych źródłach; Elana Toruń 2020–2021: brak liczb meczów w dostępnych źródłach; Podhale Nowy Targ 2021–2022: brak liczb meczów w dostępnych źródłach; Raków Częstochowa 2022–2023: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2023–: brak liczb meczów w dostępnych źródłach
 Piotr Żemło|10.07.1995 [Stal Stalowa Wola] — Wisła Kraków 2011–2018: brak liczb za sezony 2011/12; Wisła Puławy 2017–2018: brak liczb meczów w dostępnych źródłach; Odra Opole 2018–2025: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2025–: brak liczb meczów w dostępnych źródłach
 Szymon Kwapisz|21.08.2007 [Stal Stalowa Wola] — Górnik Polkowice 2024–2026: brak liczb meczów w dostępnych źródłach
 Marcin Grabowski|21.05.2000 [Stal Stalowa Wola] — Bruk-Bet Termalica Nieciecza 2020–2023: brak liczb za sezony 2019/20, 2020/21, 2022/23
@@ -816,7 +808,7 @@ Mateusz Radecki|02.04.1993 [Stal Stalowa Wola] — Radomiak Radom 2011–2016: b
 Kamil Kort|12.10.2002 [Stal Stalowa Wola] — Pogoń Szczecin 2019–2022: brak liczb za sezony 2020/21, 2021/22; Kotwica Kołobrzeg 2022–2025: brak liczb meczów w dostępnych źródłach; Flota Świnoujście 2025–2025: brak liczb meczów w dostępnych źródłach; KKS 1925 Kalisz 2026–2026: brak liczb meczów w dostępnych źródłach
 Mateusz Solarz|08.02.2005 [Stal Stalowa Wola] — Górnik Polkowice 2024–2026: brak liczb meczów w dostępnych źródłach
 Gédéon Nongo|27.12.2007 [Stal Stalowa Wola] — AS Otohô 2024–2025: brak liczb meczów w dostępnych źródłach
-Jakub Saj|28.08.2007 [Stal Stalowa Wola] — Stal Stalowa Wola 2023–: brak liczb meczów w dostępnych źródłach; Sokół Kamień 2024–2025: brak liczb meczów w dostępnych źródłach; Karpaty Krosno 2025–2026: brak liczb meczów w dostępnych źródłach
+Jakub Saj|28.08.2007 [Stal Stalowa Wola] — Stal Stalowa Wola 2023–: brak liczb za sezony 2022/23; Sokół Kamień 2024–2025: brak liczb meczów w dostępnych źródłach; Karpaty Krosno 2025–2026: brak liczb meczów w dostępnych źródłach
 Kuba Nawrocki|03.04.2007 [Stal Stalowa Wola] — Escola Varsovia Warszawa 2024–2024: brak liczb meczów w dostępnych źródłach
 Maksymilian Hebel|04.01.1997 [Stal Stalowa Wola] — Arka Gdynia 2015–2016: brak liczb meczów w dostępnych źródłach; KS Chwaszczyno 2016–2017: brak liczb meczów w dostępnych źródłach; Bytovia Bytów 2017–2019: brak liczb meczów w dostępnych źródłach; Gryf Wejherowo 2019–2019: brak liczb meczów w dostępnych źródłach; Resovia 2020–2025: brak liczb meczów w dostępnych źródłach; Wieczysta Kraków 2022–2023: brak liczb meczów w dostępnych źródłach; Odra Opole 2023–2024: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2025–: brak liczb meczów w dostępnych źródłach
 Jarosław Czerwik|16.06.2008 [Stal Stalowa Wola] — Miedź Legnica 2024–2024: brak liczb meczów w dostępnych źródłach; GKS Jastrzębie (Jastrzębie Zdrój) 2025–2025: brak liczb meczów w dostępnych źródłach; Unia Skierniewice 2025–2025: brak liczb meczów w dostępnych źródłach; Podbeskidzie Bielsko-Biała 2026–2026: brak liczb meczów w dostępnych źródłach
@@ -825,8 +817,7 @@ Dariusz Kamiński|25.11.1998 [Stal Stalowa Wola] — Gwarek Zabrze 2015–2017: 
 Dawid Wolny|28.07.1994 [Stal Stalowa Wola] — Groszmal Opole 2010–2011: brak liczb meczów w dostępnych źródłach; Odra Opole 2010–2017: brak liczb meczów w dostępnych źródłach; Piast Strzelce Opolskie 2014–2014: brak liczb meczów w dostępnych źródłach; MKS Kluczbork 2017–2017: brak liczb meczów w dostępnych źródłach; Ruch Zdzieszowice 2018–2018: brak liczb meczów w dostępnych źródłach; Kotwica Kołobrzeg 2018–2019: brak liczb meczów w dostępnych źródłach; Skra Częstochowa 2019–2020: brak liczb meczów w dostępnych źródłach; Sokół Ostróda 2020–2021: brak liczb meczów w dostępnych źródłach; Sandecja Nowy Sącz 2021–2021: brak liczb meczów w dostępnych źródłach; Polonia Bytom 2022–2024: brak liczb meczów w dostępnych źródłach; Odra Opole 2024–2025: brak liczb meczów w dostępnych źródłach; Stal Stalowa Wola 2025–: brak liczb meczów w dostępnych źródłach
 Modou Keita|02.01.2006 [Stal Stalowa Wola] — Miedź Legnica 2025–2026: brak liczb meczów w dostępnych źródłach
 Jakub Jeleń|04.09.2003 [Stal Stalowa Wola] — CKS Piast Cieszyn 2019–2024: brak liczb meczów w dostępnych źródłach; Unia Turza Śląska 2024–2024: brak liczb meczów w dostępnych źródłach; Górnik Zabrze 2025–2025: brak liczb meczów w dostępnych źródłach; KKS 1925 Kalisz 2026–2026: brak liczb meczów w dostępnych źródłach
-Kamil Książek|19.09.2007 [Stal Stalowa Wola] — Stal Stalowa Wola 2024–: brak liczb za sezony 2023/24
-Adrian Piotrowski|22.09.2007 [Stal Stalowa Wola] — Stal Stalowa Wola 2023–: brak liczb za sezony 2023/24, 2024/25
+Adrian Piotrowski|22.09.2007 [Stal Stalowa Wola] — Stal Stalowa Wola 2023–: brak liczb za sezony 2024/25
 Karol Szymkowiak|24.01.2000 [Sandecja Nowy Sącz] — Miedź Legnica 2017–2020: brak liczb za sezony 2019/20; KSZO 1929 Ostrowiec Świętokrzyski 2020–2022: brak liczb meczów w dostępnych źródłach; Skra Częstochowa 2022–2023: brak liczb meczów w dostępnych źródłach; Polonia Bytom 2024–2025: brak liczb meczów w dostępnych źródłach; Sokół Kleczew 2025–2025: brak liczb meczów w dostępnych źródłach; Sandecja Nowy Sącz 2026–: brak liczb meczów w dostępnych źródłach
 Bartosz Głogowski|29.10.2005 [Sandecja Nowy Sącz] — Śląsk Wrocław 2021–2026: brak liczb za sezony 2022/23, 2025/26
 Piotr Kowalik|19.06.2006 [Sandecja Nowy Sącz] — Sandecja Nowy Sącz 2022–: brak liczb za sezony 2023/24, 2024/25, 2025/26; Stal Mielec 2025–2025: brak liczb meczów w dostępnych źródłach

@@ -601,7 +601,8 @@ def main():
                 if e.get("wyp"):
                     x["w"] = 1
                     if e.get("wl_f"):
-                        x["z"] = nazwa(e["wl_f"], e["wl_f"])
+                        wl = next((y for y in etapy if not y["wyp"] and zgodne(y["f"], e["wl_f"])), None)
+                        x["z"] = wl["k"] if wl else nazwa(e["wl_f"], e["wl_f"])
                 if e.get("r"):
                     x["r"] = e["r"]
                 if e.get("cz"):
