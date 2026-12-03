@@ -22,7 +22,7 @@ import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — tylko do migracji starych zapisów (odjęcie jej liczb)
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
 import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
-import { naprawKariere, tenSamKlub } from "./generatorKarier/sciezka";
+import { naprawKariere, tenSamKlub, uporzadkujKariery } from "./generatorKarier/sciezka";
 
 const ROSTERY = ROSTERY_JSON as unknown as Record<string, [string, string][]>;
 // Realne składy z pozycjami (herb → [imię, nazwisko, kategoria BR/OBR/POM/NAP]); źródło: Wikipedia.
@@ -790,6 +790,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
   generujPuleSedziow(s); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); // prawdziwe transfery z letniego okna sezonu startowego
   odrealnijKluby(s, "start"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
+  uporzadkujKariery(s); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
   zapewnijDna(s); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA

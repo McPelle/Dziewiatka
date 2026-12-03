@@ -16,7 +16,7 @@
 //  R8 kariera seniorska nie zaczyna się przed 15. rokiem życia ani po bieżącym sezonie.
 // Sumy: każdy mecz liczony raz — etap właściciela NIE zawiera meczów z wypożyczeń, `rez` jest osobno, a bieżący sezon
 // (z.mecze/z.gole) dolicza się wyłącznie do otwartego etapu.
-import type { WpisKariery } from "../types";
+import type { StanGry, WpisKariery, Zawodnik } from "../types";
 
 /** Rdzeń nazwy klubu bez oznaczeń zespołu rezerw/młodzieży: „ŁKS Łódź II” i „Legia II Warszawa” → rodzina „łks łódź”. */
 export function rodzinaKlubu(nazwa: string): string {
@@ -200,4 +200,25 @@ export function naprawKariere(wej: WpisKariery[], ctx: KontekstKariery): WpisKar
   for (let i = 0; i < k.length; i++) { const w = k[i]; if (w.wypozyczenie) { const wl2 = wlascicielWypozyczenia(k, i, S); if (!wl2 || tenSamKlub(wl2.klub, w.klub)) { delete w.wypozyczenie; delete w.z; } } }
   const otwL = k.filter((w) => w.do === null && w.wypozyczenie); for (const w of otwL.slice(0, -1)) w.do = Math.max(w.od, S);
   return k;
+}
+
+/** Kontekst kariery zawodnika ze stanu gry (bieżący sezon, rok urodzenia, obecny i macierzysty klub). */
+export function kontekstZawodnika(s: Pick<StanGry, "sezon" | "kluby">, z: Zawodnik): KontekstKariery {
+  const rokUr = z.dataUr && /\d{4}$/.test(z.dataUr) ? Number(z.dataUr.slice(-4)) : s.sezon - z.wiek;
+  const ctx: KontekstKariery = { sezon: s.sezon, rokUr };
+  if (z.klubId && s.kluby[z.klubId]) ctx.obecnyKlub = s.kluby[z.klubId].nazwa;
+  if (z.macierzysty && s.kluby[z.macierzysty]) ctx.macierzysty = s.kluby[z.macierzysty].nazwa;
+  return ctx;
+}
+
+/** Stare zapisy i strażnik: każda kariera w świecie zgodna z regułami (naprawa tylko tam, gdzie są naruszenia). */
+export function uporzadkujKariery(s: Pick<StanGry, "sezon" | "kluby" | "zawodnicy">): number {
+  let n = 0;
+  for (const z of Object.values(s.zawodnicy ?? {})) {
+    if (!z) continue;
+    const ctx = kontekstZawodnika(s, z);
+    if (!Array.isArray(z.kariera)) z.kariera = [];
+    if (sprawdzKariere(z.kariera, ctx).length) { z.kariera = naprawKariere(z.kariera, ctx); n++; }
+  }
+  return n;
 }
