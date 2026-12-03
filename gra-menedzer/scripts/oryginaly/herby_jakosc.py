@@ -18,7 +18,7 @@ from PIL import Image
 
 PROG_DUPLIKATU = 22          # bity różnicy (z 256) — ten sam obraz po przeskalowaniu/kompresji/wycięciu tła
 MIN_EFEKTYWNA = 160          # poniżej: źródło ~100 px (jak tabele regiowyniki) — rozmyty względem herbów z Wikipedii/stron klubów
-MAX_BIALA_OBWODKA = 0.45     # o ile zewnętrzny pierścień (1 px) jest bielszy niż pierścień 4–5 px głębiej (cienka biała ramka po tle)
+MAX_BIALA_OBWODKA = 0.6      # o ile zewnętrzny pierścień (1 px) jest bielszy niż pierścień 4–5 px głębiej (cienka biała ramka po tle)
 MIN_PRZEZROCZYSTE = 0.03     # herb bez żadnego przezroczystego tła = tło niewycięte
 
 
@@ -68,7 +68,7 @@ def _efektywna(rgb: np.ndarray, maska: np.ndarray) -> int:
     rgb = np.asarray(im).astype(np.float32)
     for s in (64, 80, 96, 112, 128, 160, 192, 224):
         r = np.asarray(im.resize((s, s), Image.LANCZOS).resize((256, 256), Image.LANCZOS)).astype(np.float32)
-        if np.abs(r - rgb)[maska].mean() < 1.5:
+        if np.abs(r - rgb).mean() < 1.5:  # cały kwadrat (jak przy kalibracji)
             return s
     return 256
 
@@ -120,7 +120,7 @@ def slaby(o: dict) -> list[str]:
     if o["przezroczyste"] < MIN_PRZEZROCZYSTE and o["narozniki_przezroczyste"] < 2:
         p.append("tło niewycięte")
     if o["biala_obwodka"] > MAX_BIALA_OBWODKA:
-        p.append(f"biała obwódka {round(100 * o['biala_obwodka'])}%")
+        p.append(f"biała obwódka? {round(100 * o['biala_obwodka'])}% (do obejrzenia — bywa elementem herbu)")
     if o["bok"] < 96:
         p.append(f"mały plik {o['bok']} px")
     if o["efektywna"] < MIN_EFEKTYWNA:

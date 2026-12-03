@@ -5,7 +5,10 @@
 
 Kolejność źródeł (tylko publiczne strony bez logowania, uczciwy User-Agent, pamięć podręczna dane/<woj>/cache):
  1. futbolowo.pl — herb z profilu klubu zebranego przez etap `futbolowo` (futbolowo.json), gdy etap `herby` go nie przetworzył,
- 2. herby_reczne.json (ten katalog) — źródła znalezione ręcznie (strona klubu/gminy, Wikimedia Commons, baza herbów ZPN,
+ 2. wyszukiwarka futbolowo.pl (publiczne pole „Znajdź stronę swojego klubu”: futbolowo.pl/search/<nazwa>) — tylko trafienia,
+    których nazwa po odjęciu form prawnych (KS/LKS/GKS…) ma DOKŁADNIE te same słowa co nazwa drużyny (z miejscowością);
+    herb 500 px z magazynu futbolowo (ten sam plik co na stronie klubu),
+ 3. herby_reczne.json (ten katalog) — źródła znalezione ręcznie (strona klubu/gminy, Wikimedia Commons, baza herbów ZPN,
     serwisy wyników), KAŻDE z adresem pliku i strony, na której herb jest opublikowany jako herb tego klubu.
 Obróbka: ten sam proces co w grze (scripts/wojewodztwa/herby.py: wytnij — białe tło od krawędzi, kadrowanie, premultiplikacja
 alfy, 256 px, PNG assets/herby/<id>.png); SVG → Inkscape. Zaślepki/jednolite obrazy odrzucane.
@@ -44,6 +47,45 @@ def obrob(b: bytes, url: str):
     return herbylib.wytnij(b)
 
 
+FORMY = {"ks", "lks", "gks", "mks", "kks", "uks", "luks", "lzs", "glks", "mlks", "ulks", "sks", "oks", "zks", "gzs", "rks", "kp", "fc", "tks",
+         "mkks", "akp", "aks", "ts", "gls", "mgks", "klks", "lkss", "ssr", "kts", "sts", "mluks", "glzs", "ap", "kkp", "mkp", "pks", "wks", "gss"}
+_PL = str.maketrans("ąćęłńóśźż", "acelnoszz")
+
+
+def tokeny(n: str):
+    n = re.sub(r"\(.*?\)", " ", n.lower()).translate(_PL)
+    n = re.sub(r"\b(ii|iii|iv)\b", " ", n)
+    return frozenset(w for w in re.split(r"[^a-z0-9]+", n) if w and w not in FORMY)
+
+
+def futbolowo_szukaj(nazwa: str, cache: str):
+    """[(url herbu 500 px, url strony klubu, nazwa na futbolowo)] — tylko jednoznaczne trafienia o identycznym zbiorze słów."""
+    import urllib.parse
+    tk = tokeny(nazwa)
+    if len(tk) < 2:
+        return []
+    zap = " ".join(w for w in re.split(r"\s+", re.sub(r"\b(II|III|IV)\b", " ", nazwa)) if w and w.lower().translate(_PL) not in FORMY)
+    t = pobierz("https://futbolowo.pl/search/" + urllib.parse.quote(zap), cache)
+    try:
+        d = json.loads(t or "{}").get("data") or {}
+    except ValueError:
+        return []
+    wyn = d.get("results") or {}
+    assets = d.get("assets") or {}
+    traf = []
+    for r in (wyn.values() if isinstance(wyn, dict) else []):
+        if r.get("type") != "club" or tokeny(r.get("name", "")) != tk:
+            continue
+        a = assets.get(r.get("asset") or "") if isinstance(assets, dict) else None
+        if not a:
+            continue
+        a = re.sub(r"/assets/\d+/", "/assets/500/", a.replace("\\/", "/"))
+        sites = r.get("sites") or []
+        strona = f"https://{sites[0]['domain']}.{sites[0].get('suffix', 'futbolowo.pl')}/" if sites else None
+        traf.append((a, strona, r.get("name")))
+    return traf if len({x[0] for x in traf}) == 1 else []
+
+
 def zapisz_wpis(woj, fid, wpis, im):
     herbylib.zapisz(im, os.path.join(GRA, "assets/herby", f"{fid}.png"))
     p = os.path.join(DANE, woj, "herby.json")
@@ -76,8 +118,11 @@ def main():
             if fid in r and r[fid].get("url"):
                 e = r[fid]
                 kand.append((e["url"], {"zrodloTyp": "reczne", "strona": e.get("strona"), "opis": e.get("opis")}))
-            for u in (fw.get(fid) or {}).get("herb", [])[:1]:
+            for u in (fw.get(fid) or {}).get("herb", []):
                 kand.append((u, {"zrodloTyp": "futbolowo", "strona": (fw.get(fid) or {}).get("url")}))
+            if not kand or (fid not in r):
+                for u, strona, nz in futbolowo_szukaj(x["nazwa"], c)[:1]:
+                    kand.append((u, {"zrodloTyp": "futbolowo-szukaj", "strona": strona, "opis": f"futbolowo.pl: klub „{nz}”"}))
             for u, meta in kand:
                 b = pobierz(u, c, binarny=True)
                 if not b:

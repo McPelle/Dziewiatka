@@ -74,10 +74,10 @@ export function karnyPodyktowany(k: KontekstSedziego, faulujacy: Formy, druzynaD
   const L = k.L;
   const rodzaj: RodzajKarnego = faulujeBramkarz && L.szansa(0.7) ? "bramkarz" : L.wazone<RodzajKarnego>(["podciecie", "reka", "trzymanie", "wslizg", "pchniecie", "nadepniecie"], (r) => ({ podciecie: 4, reka: k.var ? 2.2 : 1.2, trzymanie: 1.5, wslizg: 2, pchniecie: 1.2, nadepniecie: k.var ? 0.8 : 0.3, bramkarz: 0 })[r]);
   const opis: Record<RodzajKarnego, string[]> = {
-    podciecie: [`${faulujacy.M} podcina rywala w polu karnym`, `${faulujacy.M} spóźniony, zahacza nogę napastnika`, `${faulujacy.M} kopie po nogach zamiast w piłkę`],
+    podciecie: [`${faulujacy.M} podcina rywala w polu karnym`, `${faulujacy.M} spóźniony, zahacza nogę napastnika`, `${faulujacy.M} kopie po nogach zamiast w piłkę`, `napastnik zakłada ${faulujacy.D} „siatkę” i pada po kontakcie`, `${faulujacy.M} wchodzi od tyłu w nogi rywala tuż przy linii pola karnego`, `${faulujacy.M} zatrzymuje dryblującego rywala kolanem`],
     reka: [`piłka trafia w odstawioną rękę ${faulujacy.D}`, `${faulujacy.M} blokuje strzał ręką powyżej barku`, `zagranie ręką ${faulujacy.D} przy dośrodkowaniu`],
     trzymanie: [`${faulujacy.M} trzyma rywala za koszulkę przy rzucie rożnym`, `${faulujacy.M} obejmuje napastnika jak w zapasach`],
-    wslizg: [`${faulujacy.M} wjeżdża wślizgiem i trafia tylko w nogi`, `nieudany wślizg ${faulujacy.D} w polu karnym`],
+    wslizg: [`${faulujacy.M} wjeżdża wślizgiem i trafia tylko w nogi`, `nieudany wślizg ${faulujacy.D} w polu karnym`, `${faulujacy.M} ratuje się wślizgiem, ale najpierw trafia w kostkę`],
     bramkarz: [`${faulujacy.M} wychodzi z bramki i taranuje napastnika`, `${faulujacy.M} spóźniony przy wyjściu — trafia rywala zamiast piłki`],
     pchniecie: [`${faulujacy.M} wypycha rywala w plecy przy główce`, `${faulujacy.M} oburącz popycha napastnika`],
     nadepniecie: [`${faulujacy.M} nadeptuje rywalowi na stopę przy przyjęciu`],
@@ -87,7 +87,7 @@ export function karnyPodyktowany(k: KontekstSedziego, faulujacy: Formy, druzynaD
   const tekst = zVar
     ? `❗ ${L.wez(["Sędzia początkowo każe grać", "Gra toczy się dalej"])}, ale VAR wzywa do monitora: ${cz}. Po analizie — RZUT KARNY dla ${druzynaD}!`
     : k.sedziaSam && L.szansa(0.3)
-      ? `❗ ${cz[0].toUpperCase() + cz.slice(1)} — sędzia, choć stał daleko, bez wahania wskazuje na wapno. RZUT KARNY dla ${druzynaD}!`
+      ? `❗ ${cz[0].toUpperCase() + cz.slice(1)} — ${L.wez(["sędzia, choć stał daleko, bez wahania wskazuje na wapno", "arbiter biegnie do linii i pokazuje jedenasty metr", "gwizdek z trzydziestu metrów, ale stanowczy"])}. RZUT KARNY dla ${druzynaD}!`
       : `❗ ${L.wez(["Faul w polu karnym — ", "Jest kontakt w szesnastce — ", "Gwizdek! ", ""])}${cz}. RZUT KARNY dla ${druzynaD}!`;
   const powodKartki = rodzaj === "reka" ? "zagranie ręką" : rodzaj === "trzymanie" ? "przytrzymywanie" : "faul w polu karnym";
   return { rodzaj, tekst: tekst.replace(/— ([a-ząćęłńóśźż])/, (_, x) => `— ${x}`), zVar, powodKartki };

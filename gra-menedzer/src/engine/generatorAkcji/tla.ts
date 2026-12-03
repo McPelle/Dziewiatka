@@ -76,7 +76,7 @@ export function opisGolaTla(s: StanGry, w: Wynik, z: Zdarzenie): string | null {
     const P = budujAkcje({ L, poziom, finisz, budowa: k.rodzaj as Budowa, aktorzy: akt });
     const fs = formy(st), juz = P.tekst.includes(fs.M) || P.tekst.includes(fs.D) || P.tekst.includes(fs.N);
     const kto = juz ? "" : `${fs.M} `; // strzelec już wymieniony — bez powtarzania nazwiska
-    const fin = finisz === "glowka" ? `${kto}${L.wez(juz ? ["uderza głową do siatki", "trąca piłkę głową do bramki", "wygrywa walkę w powietrzu i trafia"] : ["głową do siatki", "trąca piłkę głową", "wygrywa walkę w powietrzu"])}` : finisz === "dalekie" ? `${kto}${L.wez(["uderza z dystansu", "huknął zza pola karnego", "strzela z dwudziestu metrów"])}` : finisz === "samnasam" ? `${kto}${L.wez(["mija bramkarza", "pewnie wykańcza sam na sam", "przerzuca piłkę nad bramkarzem"])}` : `${kto}${L.wez(["wykańcza z bliska", "strzela po ziemi w róg", "dopada do piłki i trafia"])}`;
+    const fin = finisz === "glowka" ? `${kto}${L.wez(juz ? ["uderza głową do siatki", "trąca piłkę głową do bramki", "wygrywa walkę w powietrzu i trafia"] : ["głową do siatki", "trąca piłkę głową", "wygrywa walkę w powietrzu"])}` : finisz === "dalekie" ? `${kto}${L.wez(["uderza z dystansu", "huknął zza pola karnego", "strzela z dwudziestu metrów"])}` : finisz === "samnasam" ? `${kto}${L.wez(["mija bramkarza", "pewnie wykańcza sam na sam", "lobuje wychodzącego bramkarza"])}` : `${kto}${L.wez(["wykańcza z bliska", "strzela po ziemi w róg", "dopada do piłki i trafia"])}`;
     t = `${P.tekst.replace(/\.$/, "")} — ${fin}.`;
   }
   if (k.blad && br) t += ` Ale to prezent: ${opisBleduBramkarza(L, formy(br), k.rodzaj === "wolny" ? "wolny" : "pole", poziom)}. ${komentarzBledu(L, formy(br), poziom)}`;

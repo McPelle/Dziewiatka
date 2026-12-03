@@ -107,8 +107,8 @@ export function agentZPuli(pula: string, i: number): string {
 /** Nowy (wymyślony) agent dla zawodnika: szczebel centralny — ogólnopolskie agencje (mała pula, wielu klientów),
  *  niżej — agenci regionalni (pula na województwo; bez województwa — pula krajowa). */
 export function nowyAgent(poziom?: number, woj?: string, los: () => number = Math.random): string {
-  if (poziom != null && poziom <= 3) return agentZPuli("centrala", Math.floor(los() * 36));
-  if (woj) return agentZPuli(`woj|${woj}`, Math.floor(los() * 14));
+  if (poziom != null && poziom <= 3) return agentZPuli("centrala", Math.floor(los() * 60));
+  if (woj) return agentZPuli(`woj|${woj}`, Math.floor(los() * 30));
   return agentZPuli("kraj", Math.floor(los() * 120));
 }
 

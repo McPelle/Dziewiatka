@@ -34,7 +34,7 @@ export function wiesc(s: StanGry, kanal: KanalWiesci, tekst: string, wymus = fal
 export function migrujRynek(s: StanGry): number {
   stanRynku(s);
   let n = 0;
-  const zamien = (stary: string) => agentZPuli("centrala", Math.floor(losStaly(`migracja|${stary}`).f() * 36));
+  const zamien = (stary: string) => agentZPuli("centrala", Math.floor(losStaly(`migracja|${stary}`).f() * 60));
   for (const z of Object.values(s.zawodnicy ?? {})) if (agentRealny(z.agent)) { z.agent = zamien(z.agent!); n++; }
   if (agentRealny(s.trenerAgent)) { s.trenerAgent = zamien(s.trenerAgent!); n++; }
   return n;

@@ -60,7 +60,7 @@ const PRZEGRYWA = ["Nie poddawać się! {M} jest z wami!", "Walczyć, trenować,
 const ZLOSC = ["Grać, a nie spacerować!", "Ambicji! Ambicji!", "Za te barwy się walczy!", "Ruszcie się, panowie!", "Chcemy walki, nie wymówek!"];
 const GOL = ["{S}! {S}! {S}!", "Kto strzelił gola? {S}!", "Ole, ole, {S}!", "{S} — cała trybuna śpiewa dla ciebie!", "Jeeest! {K}! {K}!"];
 const ZGODA_D = ["{K} i {R} — zgoda na wieki!", "Przyjaźń, przyjaźń — {M} i {MR}!", "Pozdrawiamy przyjaciół z {MRD}!", "Hej, {R}! Hej, {K}! Razem zawsze, razem wszędzie!"];
-const DERBY_D = ["Nic was nie słychać!", "Coście tak cicho?", "Gdzie jest doping gości?", "{M} to my!", "Derby są nasze!", "To nasze miasto!", "Głośniej niż sąsiedzi!"];
+const DERBY_D = ["Nic was nie słychać!", "Coście tak cicho?", "Gdzie jest doping gości?", "{M} to my!", "Ten mecz jest nasz!", "Tu rządzi {K}!", "Głośniej niż sąsiedzi!"];
 const KONIEC_W = ["Dziękujemy! Dziękujemy!", "Zwycięstwo! {K}!", "Mistrzowie dzisiejszego wieczoru!", "Do szatni z podniesioną głową!"];
 const KONIEC_P = ["Wstydu oszczędźcie!", "Za te barwy trzeba walczyć!", "Następnym razem — z sercem!", "Mimo wszystko — {K} zawsze!"];
 

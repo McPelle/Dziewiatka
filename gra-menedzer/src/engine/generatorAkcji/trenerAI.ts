@@ -30,8 +30,10 @@ export interface CharakterTrenera {
   zmianyPrzesun: number;
   /** skłonność do zmiany w przerwie (mnożnik) */
   przerwaMn: number;
-  /** opis do relacji: „zwolennik gry z kontry” */
+  /** opis do relacji: „zwolennik gry z kontry, opanowany” */
   opis: string;
+  /** krótka cecha temperamentu („opanowany”, „hazardzista”) — do wtrąceń w nawiasie */
+  cecha: string;
 }
 
 /** Trwałe id trenera klubu (imię + nazwisko [+ kraj]) — DNA idzie za osobą. */
@@ -103,8 +105,9 @@ export function charakterTrenera(s: StanGry, klubId: string): CharakterTrenera {
   const zmianyPrzesun = Math.round((r() - 0.5) * 10 + (temperament === "nerwowy" ? -3 : temperament === "uparty" ? 3 : 0));
   const przerwaMn = Math.max(0.4, Math.min(1.8, 0.7 + r() * 0.6 + (temperament === "nerwowy" ? 0.35 : temperament === "spokojny" ? -0.2 : 0)));
   const nazwisko = formyNazwiska(k?.trenerNazwisko, k?.trenerKraj);
-  const opis = `${OPIS_STYLU[style[0]][Math.floor(r() * 3)]}, ${OPIS_TEMP[temperament][Math.floor(r() * 3)]}`;
-  const ch: CharakterTrenera = { klubId, id: idTrenera(k ?? {}) ?? `klub:${klubId}`, dna, nazwisko, styl: style[0], styl2: style[1], ryzyko, temperament, elastycznosc, ofensywaOd, obronaOd, zmianyPrzesun, przerwaMn, opis };
+  const cecha = OPIS_TEMP[temperament][Math.floor(r() * 3)];
+  const opis = `${OPIS_STYLU[style[0]][Math.floor(r() * 3)]}, ${cecha}`;
+  const ch: CharakterTrenera = { klubId, id: idTrenera(k ?? {}) ?? `klub:${klubId}`, dna, nazwisko, styl: style[0], styl2: style[1], ryzyko, temperament, elastycznosc, ofensywaOd, obronaOd, zmianyPrzesun, przerwaMn, opis, cecha };
   if (CACHE.size > 4000) CACHE.clear();
   CACHE.set(klucz, ch);
   return ch;
@@ -135,12 +138,12 @@ export function minutyZmian(ch: CharakterTrenera): number[] {
 }
 
 // ——— teksty trenera (kompozycyjne) ———
-function kto(ch: CharakterTrenera, s: StanGry, L: Los): string {
+function kto(ch: CharakterTrenera, s: StanGry, L: Los, bezLinii = false): string {
   const k = s.kluby[ch.klubId];
   const n = k?.trenerNazwisko ? ch.nazwisko.M : null;
-  return L.wez(n ? [`Trener ${n}`, `${n}`, `Szkoleniowiec ${dopKlubu(k.nazwa)}`, `${n} przy linii bocznej`, `Trener ${n}`] : [`Trener ${dopKlubu(k?.nazwa ?? "rywali")}`, `Ławka ${dopKlubu(k?.nazwa ?? "rywali")}`]);
+  return L.wez(n ? [`Trener ${n}`, `${n}`, `Szkoleniowiec ${dopKlubu(k.nazwa)}`, ...(bezLinii ? [] : [`${n} przy linii bocznej`]), `Trener ${n}`] : [`Trener ${dopKlubu(k?.nazwa ?? "rywali")}`, `Ławka ${dopKlubu(k?.nazwa ?? "rywali")}`]);
 }
-const dopisek = (ch: CharakterTrenera, L: Los, p = 0.35) => (L.szansa(p) ? ` (${ch.opis.split(", ")[L.int(0, 1)]})` : "");
+const dopisek = (ch: CharakterTrenera, L: Los, p = 0.35) => (L.szansa(p) && ch.cecha.split(" ").length <= 3 ? ` (${ch.cecha})` : "");
 
 export type RodzajReakcji = "goni" | "broni" | "przerwa" | "zmiana" | "gol_stracony" | "gol_strzelony" | "decyzja" | "upor";
 const CZYNNOSC: Record<RodzajReakcji, Record<Temperament | "ogol", string[]>> = {
@@ -215,7 +218,8 @@ export function tekstTrenera(s: StanGry, ch: CharakterTrenera, rodzaj: RodzajRea
   // realia szczebla: sędzia techniczny tylko w ligach centralnych, tablety i analitycy nie w klasie A
   const ok = (t: string) => !(poziom > 3 && /techniczn|czwart/.test(t)) && !(poziom >= 6 && /tablet|analityk|krótkofalówk|laptop/.test(t));
   const pula = [...(CZYNNOSC[rodzaj][ch.temperament] ?? []), ...(CZYNNOSC[rodzaj][ch.temperament] ?? []), ...CZYNNOSC[rodzaj].ogol].filter(ok);
-  return `📋 ${kto(ch, s, L)}${dopisek(ch, L, rodzaj === "goni" || rodzaj === "broni" ? 0.3 : 0.12)} ${L.wez(pula.length ? pula : CZYNNOSC[rodzaj].ogol)}.`;
+  const cz = L.wez(pula.length ? pula : CZYNNOSC[rodzaj].ogol);
+  return `📋 ${kto(ch, s, L, /lini/.test(cz))}${dopisek(ch, L, rodzaj === "goni" || rodzaj === "broni" ? 0.3 : 0.12)} ${cz}.`;
 }
 /** Przedstawienie trenera rywala przed meczem. */
 export function przedstawTrenera(s: StanGry, ch: CharakterTrenera, L: Los): string {
@@ -235,7 +239,7 @@ export const NAZWA_STYLU: Record<StylTrenera, string> = { posiadanie: "posiadani
 export function odpowiedzNaTaktyke(s: StanGry, ch: CharakterTrenera, ja: { formacja: string; nastawienie: Nastawienie; f?: { OBR: number; POM: number; NAP: number } }, ai: { formacja: string; nastawienie: Nastawienie; f?: { OBR: number; POM: number; NAP: number } }, roznicaAI: number, L: Los): { formacja?: string; nastawienie?: Nastawienie; tekst: string } | null {
   if (!L.szansa(0.35 + ch.elastycznosc * 0.65)) return L.szansa(0.6) ? { tekst: tekstTrenera(s, ch, "upor", L) } : null;
   const fj = ja.f, fa = ai.f;
-  const t = (x: string) => `📋 ${kto(ch, s, L)}${dopisek(ch, L, 0.2)} ${x}`;
+  const t = (x: string) => `📋 ${kto(ch, s, L, /lini/.test(x))}${dopisek(ch, L, 0.2)} ${x}`;
   if (fj && fa && fj.NAP >= 3 && fa.OBR < 5) {
     if (ch.temperament === "hazardzista" && roznicaAI <= 0) return { nastawienie: "ofensywne", tekst: t("odpowiada na Waszych trzech napastników… atakiem. Będzie wymiana ciosów!") };
     const f = fa.NAP >= 2 ? "5-3-2" : "5-4-1";

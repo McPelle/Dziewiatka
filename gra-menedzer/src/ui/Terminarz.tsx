@@ -16,6 +16,7 @@ const KOLOR_OCENY = (o: number) => (o >= 8.5 ? K.zielony : o >= 7 ? K.akcent : o
 /** Relacja z ostatniego meczu + terminarz sezonu. */
 import { oknoFifa } from "../engine/realia5";
 import { dataKolejki, kalendarzSzczebla } from "../engine/kalendarz";
+import { opisGolaTla } from "../engine/generatorAkcji/tla";
 export function Terminarz({ s }: { s: StanGry }) {
   const liga = mojaLiga(s);
   const ostatni = ostatniMecz(s);
@@ -120,10 +121,13 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
               : z.typ === "zolta" && z.opis.includes(" — rezerwowy") ? `${ikona} ${nazw} (${z.opis.split(" — ").slice(1).join(" — ")})` // #38 kartka dla rezerwowego
               : `${ikona} ${nazw}`;
             return (
-              <View key={i} style={[st.wiersz, { paddingVertical: 3 }]}>
+              <View key={i}>
+              <View style={[st.wiersz, { paddingVertical: 3 }]}>
                 <Text style={[st.tekst, { flex: 1, textAlign: "right", opacity: lewo ? 1 : 0.25 }]}>{lewo ? opis : ""}</Text>
                 <Text style={[st.maly, { width: 58, textAlign: "center" }]}>{z.min}'{z.typ === "gol" ? <Text style={{ color: M.akcent, fontWeight: "800" }}>{wynikTxt}</Text> : null}</Text>
                 <Text style={[st.tekst, { flex: 1, opacity: lewo ? 0.25 : 1 }]}>{lewo ? "" : opis}</Text>
+              </View>
+              {(() => { const ak = z.typ === "gol" ? opisGolaTla(s, w, z) : null; return ak ? <Text style={[st.maly, { textAlign: lewo ? "left" : "right", fontStyle: "italic", opacity: 0.8, marginBottom: 2 }]}>{ak}</Text> : null; })() /* generator akcji: jak padł gol */}
               </View>
             );
           });

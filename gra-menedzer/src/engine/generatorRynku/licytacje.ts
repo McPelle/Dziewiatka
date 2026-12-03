@@ -7,7 +7,7 @@
 import { realnyTransfer } from "../rynekRealia";
 import { ekwiwalentPZPN } from "../sezon";
 import { chronieniZawodnicy, wartosc, zakresUmiej } from "../swiat";
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, dopOsoby } from "../odmiana";
 import { zl } from "../losuj";
 import { profilAgenta } from "./agenci";
 import { jestAmatorem } from "./amatorzy";
@@ -132,7 +132,7 @@ function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng)
     .sort((a, b) => wartoscOferty(s, z, b) - wartoscOferty(s, z, a));
   if (!akcept.length) {
     l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false);
-    if (l.of.length && wMojejLidze(s, sprz)) wiesc(s, "l", `🚫 ${sprz.nazwa} nie sprzedał ${z.imie} ${z.nazwisko} — ${l.of.length > 1 ? "żadna z ofert nie była wystarczająca" : `oferta ${dopKlubu(s.kluby[l.of[0].k]?.nazwa ?? "klubu")} za niska`}.`);
+    if (l.of.length && wMojejLidze(s, sprz)) wiesc(s, "l", `🚫 ${z.imie} ${z.nazwisko} zostaje w ${sprz.nazwa.split(" ").length ? "klubie " + sprz.nazwa : sprz.nazwa} — ${l.of.length > 1 ? "żadna z ofert nie była wystarczająca" : `oferta ${dopKlubu(s.kluby[l.of[0].k]?.nazwa ?? "klubu")} za niska`}.`);
     return;
   }
   // wybór zawodnika/agenta wśród ofert w granicach 10% najlepszej
@@ -141,12 +141,12 @@ function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng)
   const interes = z.agent ? profilAgenta(z.agent).interes : "wyzej";
   const wyb = r.wazone(bliskie, (o) => { const k = s.kluby[o.k]!; return 1 + (interes === "wyzej" ? (sprz.poziom - k.poziom) * 1.5 : 0) + (interes === "region" && (k.woj ?? "") === (sprz.woj ?? "") ? 2 : 0) + (interes === "pieniadze" ? (o.kw / Math.max(1, najl)) * 2 : 0) + k.renoma; }) ?? bliskie[0];
   const kupiec = s.kluby[wyb.k]!;
-  const w: WarunkiAI = { kwota: wyb.kw, typ: jestAmatorem(z) ? (wyb.kw > 0 && z.wiek <= 23 ? "ekwiwalent" : wyb.kw > 0 ? "kupno" : "wolny") : wyb.kw > 0 ? "kupno" : "wolny", ...(wyb.ods ? { ods: wyb.ods } : {}), ...(wyb.raty ? { raty: wyb.raty } : {}), ...(wyb.bon ? { bonus: { kwota: wyb.bon, war: wyb.bw ?? "mecze", prog: wyb.bw === "awans" ? undefined : 15 } } : {}) };
+  const w: WarunkiAI = { kwota: wyb.kw, typ: jestAmatorem(z) ? (wyb.kw > 0 && z.wiek <= 23 ? "ekwiwalent" : wyb.kw > 0 ? "zgoda" : "wolny") : wyb.kw > 0 ? "kupno" : "wolny", ...(wyb.ods ? { ods: wyb.ods } : {}), ...(wyb.raty ? { raty: wyb.raty } : {}), ...(wyb.bon ? { bonus: { kwota: wyb.bon, war: wyb.bw ?? "mecze", prog: wyb.bw === "awans" ? undefined : 15 } } : {}) };
   wykonajTransferAI(s, z, sprz, kupiec, w, r);
   l.wyn = kupiec.id; rozstrzygnijPlotki(s, l.id, true);
   const glosny = wyb.kw >= 400_000 || l.of.length >= 3;
   const dod = [wyb.ods ? `${wyb.ods}% od następnego transferu` : "", wyb.raty ? `w ${wyb.raty} ratach` : "", wyb.bon ? `bonus ${zl(wyb.bon)} za ${wyb.bw === "awans" ? "awans" : "występy"}` : ""].filter(Boolean).join(", ");
-  const t = `🔨 ${l.of.length >= 2 ? `Licytację o ${z.imie} ${z.nazwisko} (${l.of.length} oferty) wygrał ${kupiec.nazwa}` : `${z.imie} ${z.nazwisko} przechodzi z ${dopKlubu(sprz.nazwa)} do ${dopKlubu(kupiec.nazwa)}`} — ${wyb.kw > 0 ? kwotaPlotki(wyb.kw).replace(/^ok\. /, "") : "bez kwoty odstępnego"}${dod ? ` (${dod})` : ""}.`;
+  const t = `🔨 ${l.of.length >= 2 ? `Licytację o ${dopOsoby(z)} (${l.of.length} ${l.of.length >= 5 ? "ofert" : "oferty"}) wygrywa ${kupiec.nazwa}` : `${z.imie} ${z.nazwisko} przechodzi z ${dopKlubu(sprz.nazwa)} do ${dopKlubu(kupiec.nazwa)}`} — ${wyb.kw > 0 ? kwotaPlotki(wyb.kw).replace(/^ok\. /, "") : "bez kwoty odstępnego"}${dod ? ` (${dod})` : ""}.`;
   if (wMojejLidze(s, sprz) || wMojejLidze(s, kupiec)) wiesc(s, "l", t); else if (glosny) wiesc(s, "sw", t);
 }
 
@@ -159,7 +159,7 @@ function doOfertGracza(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub): void 
     ...(o.ods ? { odsprzedazProc: o.ods } : {}), ...(o.bon ? { bonus: { kwota: o.bon, war: o.bw ?? "mecze", ...(o.bw === "awans" ? {} : { prog: 15 }) } } : {}) });
   const naj = [...of].sort((a, b) => b.kw - a.kw)[0];
   wiesc(s, "g", of.length >= 2
-    ? `🔨 Licytacja o ${z.imie} ${z.nazwisko}: ${of.length} oferty (${of.map((o) => s.kluby[o.k]!.nazwa).join(", ")}) — najwyższa ${zl(naj.kw)}. Decyzja w zakładce Transfery.`
+    ? `🔨 Licytacja o ${dopOsoby(z)}: ${of.length} ${of.length >= 5 ? "ofert" : "oferty"} (${of.map((o) => s.kluby[o.k]!.nazwa).join(", ")}) — najwyższa ${zl(naj.kw)}. Decyzja w zakładce Transfery.`
     : `📨 ${s.kluby[naj.k]!.nazwa} składa ofertę za ${z.imie} ${z.nazwisko}: ${zl(naj.kw)}${naj.ods ? ` + ${naj.ods}% od następnego transferu` : ""}${naj.bon ? ` + bonus ${zl(naj.bon)}` : ""}. Decyzja w zakładce Transfery.`, true);
 }
 

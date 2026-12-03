@@ -1,0 +1,122 @@
+// Rysowanie opraw z generatora kibiców (engine/generatorKibicow → OprawaGen.render, format wersja 1):
+// warstwy płótna (tło w układzie barw, motyw, herb, napis, liczba, kartoniada, folie, flagi, szaliki, pas dolny)
+// na teksturze canvas oraz flagi na kijach jako rekwizyty 3D (rekwizytyKibicow) rozstawione w obrysie młyna.
+import * as THREE from "three";
+import type { OprawaRender, WarstwaOprawy } from "../../../engine/generatorKibicow/typy";
+import { rekwizytyKibicow, type Rekwizyty } from "./flagi";
+import type { Obrys } from "./naTrybunie";
+
+const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
+const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
+const CZCIONKI: Record<string, string> = { blok: "900 {r}px Arial, sans-serif", gotyk: "bold {r}px 'Times New Roman', serif", pismo: "italic bold {r}px Georgia, serif", szablon: "bold {r}px Impact, 'Arial Black', sans-serif" };
+
+function tlo(g: CanvasRenderingContext2D, W: number, H: number, uklad: string, kol: string[], y0 = 0, h0 = H) {
+  const a = kol[0], b = kol[1] ?? kol[0], c = kol[2];
+  const naprz = (i: number) => (c && i % 3 === 2 ? c : i % 2 ? a : b);
+  g.save(); g.beginPath(); g.rect(0, y0, W, h0); g.clip();
+  g.fillStyle = a; g.fillRect(0, y0, W, h0);
+  if (uklad === "pasy_pion") for (let i = 0; i < 16; i++) { g.fillStyle = naprz(i); g.fillRect(i * W / 16, y0, W / 16 + 1, h0); }
+  else if (uklad === "pasy_poziom") for (let i = 0; i < 6; i++) { g.fillStyle = naprz(i); g.fillRect(0, y0 + i * h0 / 6, W, h0 / 6 + 1); }
+  else if (uklad === "szachownica") for (let x = 0; x < 16; x++) for (let y = 0; y < 4; y++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * W / 16, y0 + y * h0 / 4, W / 16 + 1, h0 / 4 + 1); }
+  else if (uklad === "ukos") { g.fillStyle = b; for (let i = -6; i < 24; i += 2) { g.beginPath(); g.moveTo(i * 64, y0); g.lineTo(i * 64 + 64, y0); g.lineTo(i * 64 + 64 - h0, y0 + h0); g.lineTo(i * 64 - h0, y0 + h0); g.fill(); } }
+  else if (uklad === "promienie") { g.fillStyle = b; for (let i = 0; i < 24; i += 2) { g.beginPath(); g.moveTo(W / 2, y0 + h0 / 2); g.arc(W / 2, y0 + h0 / 2, W, (i / 24) * Math.PI * 2, ((i + 1) / 24) * Math.PI * 2); g.fill(); } }
+  else if (uklad === "fale") { g.fillStyle = b; for (let y = y0; y < y0 + h0; y += 40) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 32) g.lineTo(x, y + Math.sin(x / 60) * 12); g.lineTo(W, y + 18); g.lineTo(0, y + 18); g.fill(); } }
+  else { g.fillStyle = b; g.fillRect(0, y0 + h0 * 0.25, W, h0 * 0.5); }
+  g.restore();
+}
+
+function napis(g: CanvasRenderingContext2D, W: number, H: number, tekst: string, x: number, y: number, wys: number, kolor: string, czc: string, tloN?: string) {
+  const t = tekst.toUpperCase();
+  let r = Math.round(H * wys); const f = () => (CZCIONKI[czc] ?? CZCIONKI.blok).replace("{r}", String(r));
+  g.font = f(); while (g.measureText(t).width > W * 0.9 && r > 14) { r -= 2; g.font = f(); }
+  const sz = g.measureText(t).width;
+  if (tloN) { g.fillStyle = tloN; g.fillRect(x * W - sz / 2 - r * 0.3, y * H - r * 0.75, sz + r * 0.6, r * 1.5); }
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  g.lineWidth = Math.max(2, r * 0.1); g.strokeStyle = kolor === "#ffffff" ? "rgba(0,0,0,0.6)" : "rgba(255,255,255,0.5)"; g.strokeText(t, x * W, y * H);
+  g.fillStyle = kolor; g.fillText(t, x * W, y * H);
+}
+
+/** Maska napisu/liczby/kształtu w siatce kartonów (true = kolor 2). */
+function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string): (cx: number, cy: number) => boolean {
+  if (wzor === "pasy") return (cx) => Math.floor(cx / Math.max(1, Math.round(kol / 10))) % 2 === 1;
+  if (wzor === "szachownica") return (cx, cy) => (Math.floor(cx / 3) + Math.floor(cy / 3)) % 2 === 1;
+  if (wzor === "serce" || wzor === "herb") return (cx, cy) => {
+    const x = (cx / kol - 0.5) * 2.4 * (kol / wie) / 3, y = (cy / wie - 0.45) * -2.4;
+    return wzor === "serce" ? (x * x + y * y - 1) ** 3 - x * x * y * y * y <= 0 : Math.abs(x) < 0.8 && y < 0.9 && y > -1 + Math.abs(x) * 0.6;
+  };
+  // napis / liczba — rasteryzacja na małym canvasie
+  const c = document.createElement("canvas"); c.width = kol; c.height = wie; const g = c.getContext("2d")!;
+  const t = (tekst ?? "").toUpperCase(); let r = wie * 0.8; g.font = `900 ${r}px Arial`; while (g.measureText(t).width > kol * 0.94 && r > 4) { r -= 1; g.font = `900 ${r}px Arial`; }
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(t, kol / 2, wie / 2);
+  const d = g.getImageData(0, 0, kol, wie).data;
+  return (cx, cy) => d[(cy * kol + cx) * 4 + 3] > 100;
+}
+
+function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaOprawy, r: () => number, maTlo: boolean, herb: (x: number, y: number, s: number) => void) {
+  switch (w.typ) {
+    case "tlo": tlo(g, W, H, w.uklad, w.kolory); break;
+    case "napis": napis(g, W, H, w.tekst, w.x, w.y, w.wys, w.kolor, w.czcionka, w.tlo); break;
+    case "liczba": napis(g, W, H, w.tekst, w.x, w.y, w.wys, w.kolor, "blok"); break;
+    case "herb": herb(w.x * W, w.y * H, w.rozmiar * H); break;
+    case "motyw": {
+      const R = (w.rozmiar * H) / 2;
+      g.fillStyle = w.kolor; g.beginPath(); g.arc(w.x * W, w.y * H, R * 0.95, 0, Math.PI * 2); g.fill();
+      if (w.obrys) { g.strokeStyle = w.obrys; g.lineWidth = Math.max(3, R * 0.06); g.stroke(); }
+      g.font = `${Math.round(R * 1.3)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(w.emoji, w.x * W, w.y * H + R * 0.05);
+      break;
+    }
+    case "kartony": { // dwupoziomowa: kartony w dolnych 38% pod sektorówką
+      const y0 = maTlo ? H * 0.62 : 0, h0 = maTlo ? H * 0.38 : H;
+      const cw = W / w.kolumny, ch = h0 / w.wiersze, m = maskaKartonow(w.wzor, w.kolumny, w.wiersze, w.tekst);
+      g.fillStyle = "#222"; g.fillRect(0, y0, W, h0);
+      for (let cy = 0; cy < w.wiersze; cy++) for (let cx = 0; cx < w.kolumny; cx++) {
+        g.fillStyle = r() < 0.015 ? "#777" : m(cx, cy) ? (w.kolory[1] ?? "#fff") : w.kolory[0]; // pojedyncze „dziury” — ktoś nie podniósł kartonu
+        g.fillRect(cx * cw + 0.6, y0 + cy * ch + 0.6, cw - 1.2, ch - 1.2);
+      }
+      break;
+    }
+    case "folie": for (let k = 0; k < 140; k++) { g.fillStyle = `rgba(255,255,255,${0.1 + r() * 0.25 * w.blysk})`; g.fillRect(r() * W, r() * H, 20 + r() * 40, 3 + r() * 4); } break;
+    case "flagi": { // tło pod flagami 3D: kibice w barwach, gęsto
+      for (let k = 0; k < 220; k++) { const x = r() * W, y = r() * H, s = 18 + r() * 26; g.fillStyle = w.kolory[k % w.kolory.length]; g.fillRect(x, y, s, s * 0.66); g.fillStyle = "#3a3a3a"; g.fillRect(x - 2, y, 3, s * 1.3); }
+      break;
+    }
+    case "szaliki": {
+      const rz = 7, hh = H / rz;
+      g.fillStyle = "#1a1a1a"; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < rz; i++) for (let x = (i % 2) * 30; x < W; x += 60) {
+        g.save(); g.translate(x, i * hh + hh / 2); g.rotate(w.uklad === "kreci" ? (r() - 0.5) * 1.2 : w.uklad === "w_gorze" ? -0.15 : 0);
+        for (let p = 0; p < 6; p++) { g.fillStyle = w.kolory[p % w.kolory.length]; g.fillRect(-26 + p * 9, -hh * 0.18, 9, hh * 0.36); }
+        g.restore();
+      }
+      break;
+    }
+  }
+}
+
+/** Płótno oprawy (w × h metrów) jako siatka z teksturą. `herbUri` — obrazek herbu klubu (opcjonalnie). */
+export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: string | null): THREE.Mesh {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = Math.max(64, Math.round((1024 * h) / w)); const g = c.getContext("2d")!; const W = c.width, H = c.height;
+  const rnd = los(hasz(r.podpis));
+  const maTlo = r.warstwy.some((x) => x.typ === "tlo");
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const herb = (x: number, y: number, s: number) => {
+    g.fillStyle = "#ffffff"; g.strokeStyle = "#111"; g.lineWidth = 4; g.beginPath(); g.moveTo(x - s * 0.4, y - s * 0.45); g.lineTo(x + s * 0.4, y - s * 0.45); g.lineTo(x + s * 0.4, y + s * 0.05); g.quadraticCurveTo(x, y + s * 0.55, x, y + s * 0.5); g.quadraticCurveTo(x, y + s * 0.55, x - s * 0.4, y + s * 0.05); g.closePath(); g.fill(); g.stroke();
+    if (herbUri && typeof Image !== "undefined") { const im = new Image(); im.onload = () => { g.drawImage(im, x - s / 2, y - s / 2, s, s); tex.needsUpdate = true; }; im.src = herbUri; }
+  };
+  for (const x of r.warstwy) warstwa(g, W, H, x, rnd, maTlo, herb);
+  if (r.pasDolny) { const ph = H * 0.16; g.fillStyle = r.pasDolny.tlo; g.fillRect(0, H - ph, W, ph); napis(g, W, H, r.pasDolny.tekst, 0.5, 1 - 0.08, 0.1, r.pasDolny.kolor, "blok"); }
+  tex.needsUpdate = true;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+}
+
+/** Flagi na kijach (warstwa „flagi”) jako rekwizyty 3D rozstawione po obrysie młyna; null, gdy oprawa ich nie ma. */
+export function flagiOprawy(r: OprawaRender, ob: Obrys, ziarno = 1): Rekwizyty | null {
+  const f = r.warstwy.find((x): x is Extract<WarstwaOprawy, { typ: "flagi" }> => x.typ === "flagi"); if (!f) return null;
+  const n = Math.min(140, Math.max(6, Math.round(f.ile / 3))), rnd = los(hasz(r.podpis) ^ ziarno), poz: number[] = [];
+  const osX = ob.max.x - ob.min.x < ob.max.z - ob.min.z; // trybuna wzdłuż Z (za linią boczną X) — głębokość w osi X
+  const [p0, p1] = osX ? (ob.srX < 0 ? [ob.max.x, ob.min.x] : [ob.min.x, ob.max.x]) : (ob.srZ < 0 ? [ob.max.z, ob.min.z] : [ob.min.z, ob.max.z]);
+  for (let i = 0; i < n; i++) { const t = 0.08 + rnd() * 0.8, gl = p0 + t * (p1 - p0), wz = rnd(); // głębokość trybuny: dalej od boiska = wyżej
+    const y = ob.min.y + t * (ob.max.y - ob.min.y) + 0.9;
+    if (osX) poz.push(gl, y, ob.min.z + wz * (ob.max.z - ob.min.z)); else poz.push(ob.min.x + wz * (ob.max.x - ob.min.x), y, gl); }
+  return rekwizytyKibicow({ pozycje: poz, kolory: [f.kolory[0], f.kolory[1] ?? f.kolory[0]], rodzaj: "drzewce", ziarno: hasz(r.podpis) });
+}

@@ -38,7 +38,7 @@ export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Kl
     const d = zgodaNaZmiane(s, z, kupiec, r);
     if (!d.zgoda) return null;
     if (d.ekwiwalent > 0) return { kwota: d.ekwiwalent, typ: "ekwiwalent", opis: d.powod };
-    return { kwota: d.porozumienie, typ: d.porozumienie > 0 ? "kupno" : "wolny", opis: d.powod };
+    return { kwota: d.porozumienie, typ: d.porozumienie > 0 ? "zgoda" : "wolny", opis: d.powod };
   }
   const kwota = Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100;
   const w: WarunkiAI = { kwota, typ: kwota > 0 ? "kupno" : "wolny" };

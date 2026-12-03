@@ -5,7 +5,7 @@ import type { StanGry, Zawodnik } from "./types";
 
 export type TypTransferu =
   | "kupno" | "wolny" | "wypozyczenie" | "powrot" | "klauzula" | "bosman" | "koniec" | "rozwiazanie"
-  | "akademia" | "testy" | "wyroznienie" | "skauting" | "umowaWstepna" | "ekwiwalent" | "nowy" | "transfer";
+  | "akademia" | "testy" | "wyroznienie" | "skauting" | "umowaWstepna" | "ekwiwalent" | "nowy" | "transfer" | "zgoda";
 
 export interface WpisTransferu {
   s: number;            // sezon
@@ -27,13 +27,14 @@ export const OPIS_TYPU: Record<TypTransferu, string> = {
   klauzula: "klauzula odstępnego", bosman: "koniec kontraktu (Bosman)", koniec: "koniec kontraktu", rozwiazanie: "rozwiązanie umowy",
   akademia: "z akademii", testy: "po testach", wyroznienie: "wyróżniony w sparingu", skauting: "z obserwacji skautów",
   umowaWstepna: "umowa wstępna (wolny transfer)", ekwiwalent: "ekwiwalent za wyszkolenie", nowy: "nabór z niższych lig", transfer: "transfer (prawdziwy ruch z okna)",
+  zgoda: "za zgodą klubu (amator, porozumienie)",
 };
 export const IKONA_TYPU: Record<TypTransferu, string> = {
   kupno: "💰", wolny: "🆓", wypozyczenie: "🔁", powrot: "↩️", klauzula: "📜", bosman: "📄", koniec: "📄", rozwiazanie: "✂️",
-  akademia: "🎓", testy: "🧪", wyroznienie: "👀", skauting: "🔭", umowaWstepna: "✈️", ekwiwalent: "🎓", nowy: "🆕", transfer: "➡️",
+  akademia: "🎓", testy: "🧪", wyroznienie: "👀", skauting: "🔭", umowaWstepna: "✈️", ekwiwalent: "🎓", nowy: "🆕", transfer: "➡️", zgoda: "🤝",
 };
 
-const TYPY: TypTransferu[] = ["kupno", "wolny", "wypozyczenie", "powrot", "klauzula", "bosman", "koniec", "rozwiazanie", "akademia", "testy", "wyroznienie", "skauting", "umowaWstepna", "ekwiwalent", "nowy", "transfer"];
+const TYPY: TypTransferu[] = ["kupno", "wolny", "wypozyczenie", "powrot", "klauzula", "bosman", "koniec", "rozwiazanie", "akademia", "testy", "wyroznienie", "skauting", "umowaWstepna", "ekwiwalent", "nowy", "transfer", "zgoda"]; // nowe typy tylko NA KOŃCU (indeksy w zapisie)
 /** Krotka: [sezon, okno 0=lato/1=zima, kiedy (−1 okres przygotowawczy, −2 po sezonie, −3 przed startem gry, n = kolejka),
  *  id zawodnika, imię i nazwisko, pozycja, wiek, OVR, klub od (indeks w słowniku, −1 brak), klub do (−1 brak), typ (indeks), kwota]. */
 type Krotka = [number, 0 | 1, number, string, string, string, number, number, number, number, number, number];

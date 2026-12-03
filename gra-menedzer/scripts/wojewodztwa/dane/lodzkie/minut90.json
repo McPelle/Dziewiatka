@@ -1462,5 +1462,492 @@
    "barwy": "Adres:",
    "oswietlenie": "brak"
   }
+ },
+ "9242": {
+  "id": "26822",
+  "nazwa90": "UKS II Galewice",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26822&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "6936": {
+  "id": "19869",
+  "nazwa90": "GKS Sędziejowice",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19869&id_sezon=109",
+   "barwy": "niebiesko-białe"
+  }
+ },
+ "6491": {
+  "id": "19191",
+  "nazwa90": "Centra Walichnowy",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19191&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6457": {
+  "id": "18397",
+  "nazwa90": "Olimpia II Karsznice (Zduńska Wola)",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18397&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4188": {
+  "id": "17214",
+  "nazwa90": "KS Osiek",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17214&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4164": {
+  "id": "4525",
+  "nazwa90": "Iskra Stolec",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4525&id_sezon=109",
+   "barwy": "Adres: Leszczyn 9, 98-270 Złoczew",
+   "oswietlenie": "brak"
+  }
+ },
+ "4071": {
+  "id": "4573",
+  "nazwa90": "Prosna Wyszanów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4573&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4060": {
+  "id": "4526",
+  "nazwa90": "UKS Ustków",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4526&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4058": {
+  "id": "26994",
+  "nazwa90": "GKS Gruszczyce",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26994&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4057": {
+  "id": "4550",
+  "nazwa90": "Ostrovia Ostrówek",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4550&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4002": {
+  "id": "1142",
+  "nazwa90": "LGKS Charłupia Mała",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1142&id_sezon=109",
+   "rok": 1950,
+   "zalozenie": "26 marca 1950",
+   "barwy": "czerwono-czarne"
+  }
+ },
+ "4046": {
+  "id": "6921",
+  "nazwa90": "GKS Goszczanów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 0.6,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6921&id_sezon=109",
+   "barwy": "biało-niebieskie"
+  }
+ },
+ "4044": {
+  "id": "9698",
+  "nazwa90": "Sommer Zapole",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": 0.6,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9698&id_sezon=109",
+   "barwy": "żółto-czarne"
+  }
+ },
+ "4012": {
+  "id": "4548",
+  "nazwa90": "Widavia Widawa",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4548&id_sezon=109",
+   "rok": 2002,
+   "zalozenie": "15 lipca 2002",
+   "barwy": "niebiesko-czerwono-zielone"
+  }
+ },
+ "6578": {
+  "id": "8418",
+  "nazwa90": "Orion Olewin",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8418&id_sezon=109",
+   "barwy": "czerwono-zielone"
+  }
+ },
+ "4203": {
+  "id": "8643",
+  "nazwa90": "KS Radoszewice",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8643&id_sezon=109",
+   "barwy": "żółto-zielono-białe"
+  }
+ },
+ "4202": {
+  "id": "4564",
+  "nazwa90": "Płomień Makowiska",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4564&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "4199": {
+  "id": "7420",
+  "nazwa90": "LZS Kiełczygłów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7420&id_sezon=109",
+   "barwy": "czerwono-niebieskie"
+  }
+ },
+ "4190": {
+  "id": "4549",
+  "nazwa90": "LZS Staw",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4549&id_sezon=109",
+   "barwy": "Adres: Staw 24, 98-310 Czarnożyły",
+   "oswietlenie": "brak"
+  }
+ },
+ "4076": {
+  "id": "4563",
+  "nazwa90": "LZS Łaszew",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4563&id_sezon=109",
+   "barwy": "czerwono-czarno-białe"
+  }
+ },
+ "4072": {
+  "id": "4554",
+  "nazwa90": "Victoria Skomlin",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4554&id_sezon=109",
+   "barwy": "zielono-biało-czerwone"
+  }
+ },
+ "4069": {
+  "id": "4558",
+  "nazwa90": "GLKS Biała",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4558&id_sezon=109",
+   "barwy": "Adres: 98-350 Biała",
+   "oswietlenie": "brak"
+  }
+ },
+ "4066": {
+  "id": "4568",
+  "nazwa90": "LKS Wierzchlas",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4568&id_sezon=109",
+   "barwy": "Adres: Szkolna 79, 98-324 Wierzchlas"
+  }
+ },
+ "4064": {
+  "id": "4557",
+  "nazwa90": "GKS Czastary",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4557&id_sezon=109",
+   "rok": 2000,
+   "zalozenie": "15 lipca 2000",
+   "barwy": "czarno-żółto-niebieskie"
+  }
+ },
+ "4063": {
+  "id": "10769",
+  "nazwa90": "Słowian Dworszowice",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10769&id_sezon=109",
+   "barwy": "biało-zielone"
+  }
+ },
+ "4014": {
+  "id": "4575",
+  "nazwa90": "Start Łubnice",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4575&id_sezon=109",
+   "barwy": "Adres: Łąkowa 2, 98-432 Łubnice",
+   "oswietlenie": "brak"
+  }
+ },
+ "4010": {
+  "id": "4565",
+  "nazwa90": "GLKS Strzelce Wielkie",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4565&id_sezon=109",
+   "barwy": "Adres: Częstochowska 14, 98-337 Strzelce Wielkie",
+   "oswietlenie": "brak"
+  }
+ },
+ "3965": {
+  "id": "4537",
+  "nazwa90": "Czarni Rząśnia",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4537&id_sezon=109",
+   "barwy": "czarno-biało-czerwone"
+  }
+ },
+ "9657": {
+  "id": "27865",
+  "nazwa90": "SAP Andrespolia II Wiśniowa Góra",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27865&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "8718": {
+  "id": "25105",
+  "nazwa90": "Zryw II Wygoda",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25105&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "6571": {
+  "id": "13014",
+  "nazwa90": "LKS II Gałkówek",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13014&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4154": {
+  "id": "4140",
+  "nazwa90": "Victoria Bielawy",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4140&id_sezon=109",
+   "barwy": "żółto-niebieskie"
+  }
+ },
+ "4148": {
+  "id": "4051",
+  "nazwa90": "Naprzód Jamno",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4051&id_sezon=109",
+   "barwy": "Adres: Jamno 104, 99-400 Łowicz",
+   "oswietlenie": "brak"
+  }
+ },
+ "4121": {
+  "id": "4292",
+  "nazwa90": "Błękitni Dmosin",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4292&id_sezon=109",
+   "barwy": "Adres:"
+  }
+ },
+ "4120": {
+  "id": "4290",
+  "nazwa90": "Sokół Popów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4290&id_sezon=109",
+   "barwy": "Adres: Popów, 95-015 Głowno",
+   "oswietlenie": "brak"
+  }
+ },
+ "4119": {
+  "id": "4288",
+  "nazwa90": "Zjednoczeni II Stryków",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4288&id_sezon=109",
+   "barwy": "Adres: Plac Łukasińskiego 4, 95-010 Stryków (klub); Brzezińska 24 (stadion)",
+   "oswietlenie": "brak"
+  }
+ },
+ "4107": {
+  "id": "8188",
+  "nazwa90": "GKS Bedlno",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8188&id_sezon=109",
+   "rok": 2002,
+   "zalozenie": "23 sierpnia 2002",
+   "barwy": "czarno-biało-czerwone"
+  }
+ },
+ "4040": {
+  "id": "4151",
+  "nazwa90": "Dar Placencja",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4151&id_sezon=109",
+   "barwy": "żółto-czarne"
+  }
+ },
+ "4024": {
+  "id": "898",
+  "nazwa90": "Czarni Bednary",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=898&id_sezon=109",
+   "barwy": "Adres: Bednary-Wieś 58, 99-416 Bednary"
+  }
+ },
+ "4018": {
+  "id": "1375",
+  "nazwa90": "Pelikan II Łowicz",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1375&id_sezon=109",
+   "barwy": "biało-zielone"
+  }
+ },
+ "6909": {
+  "id": "8120",
+  "nazwa90": "Nowosolna Łódź",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8120&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "8121": {
+  "id": "15990",
+  "nazwa90": "MKS Żychlin",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 0.6,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15990&id_sezon=109",
+   "rok": 2015,
+   "zalozenie": "27 lipca 2015",
+   "barwy": "biało-czarne"
+  }
+ },
+ "9239": {
+  "id": "26820",
+  "nazwa90": "LZS II Justynów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26820&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "6585": {
+  "id": "824",
+  "nazwa90": "Białka Biała Rawska",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=824&id_sezon=109",
+   "barwy": "Adres: Wojska Polskiego 9, 96-230 Biała Rawska",
+   "oswietlenie": "brak"
+  }
+ },
+ "4150": {
+  "id": "1063",
+  "nazwa90": "Jutrzenka Mokra Prawa",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1063&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
  }
 }
