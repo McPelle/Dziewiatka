@@ -8,7 +8,7 @@ import { haszDna, losDna } from "../dna";
 import type { Klub, StanGry, Zawodnik } from "../types";
 
 interface KK { nazwa: string; poziom: number; lat: number; lon: number }
-const PAMIEC = new WeakMap<object, { n: number; lista: KK[]; nazwy: Set<string> }>();
+const PAMIEC = new WeakMap<object, { n: number; lista: KK[]; nazwy: Set<string>; maxP: number; poziomy: Set<number> }>();
 
 function lista(s: StanGry) {
   const kl = s.kluby ?? {};
@@ -23,10 +23,11 @@ function lista(s: StanGry) {
     const w = wspolrzedneMiasta(k.miasto, k.woj);
     if (w) out.push({ nazwa: k.nazwa, poziom: k.poziom, lat: w[0], lon: w[1] });
   }
-  const v = { n, lista: out, nazwy };
+  const v = { n, lista: out, nazwy, maxP: Math.max(...out.map((x) => x.poziom)), poziomy: new Set(out.map((x) => x.poziom)) };
   PAMIEC.set(kl, v);
   return v;
 }
+const KM_NA_STOPIEN = 6371 * Math.PI / 180;
 function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
   const R = 6371, rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
   const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
@@ -44,26 +45,29 @@ const punkt = (m: string | undefined, woj?: string) => { if (!m) return undefine
  * weterani częściej schodzą z wyższych. Zwraca undefined, gdy w okolicy nie ma pasującego klubu (wtedy stara logika).
  */
 export function klubDoKariery(s: StanGry, z: Zawodnik, aktualny: string, uzyte: Set<string>, i: number, ile: number, r: () => number = Math.random): string | undefined {
-  const { lista: kl } = lista(s);
+  const { lista: kl, maxP, poziomy } = lista(s);
   if (!kl.length) return undefined;
   const k = klubZawodnika(s, z, aktualny);
   const P = k?.poziom ?? 7;
-  const maxP = Math.max(...kl.map((x) => x.poziom));
   const f = (i + 1) / Math.max(1, ile);
   let t: number;
   if (z.wiek <= 24) t = P + Math.round((1 - f) * (r() * 2.4));
   else if (z.wiek >= 30) t = P - (r() < 0.35 ? 1 : 0) + (r() < 0.2 ? 1 : 0);
   else t = P + [-1, 0, 0, 1, 1][Math.floor(r() * 5)];
   t = Math.max(1, Math.min(maxP, t));
-  if (!kl.some((x) => x.poziom === t)) return undefined; // szczebel jeszcze nie istnieje (świat w budowie) — uzupełni zapewnijBiografie
+  if (!poziomy.has(t)) return undefined; // szczebel jeszcze nie istnieje (świat w budowie) — uzupełni zapewnijBiografie
   const dom = punkt(z.bio?.m, z.bio?.wj);
   const pk = k ? punkt(k.miasto, k.woj) : undefined;
   const srodek = (i === 0 ? dom ?? pk : r() < 0.5 ? dom ?? pk : pk ?? dom);
   for (const mn of [1, 2.5, 6]) {
     const R = (t >= 7 ? 30 : t >= 5 ? 60 : t >= 4 ? 120 : 9999) * mn;
     const kand: [string, number][] = [];
+    // odległość po kole wielkim ≥ różnica szerokości × promień Ziemi — kluby na pewno dalej niż R pomijamy bez liczenia km
+    // (z zapasem na zaokrąglenia; dla pozostałych km liczone jak dotąd — te same kandydatki i wagi)
+    const maxDLat = (R * 1.000001 + 1e-6) / KM_NA_STOPIEN;
     for (const x of kl) {
       if (Math.abs(x.poziom - t) > 1 || x.nazwa === aktualny || uzyte.has(x.nazwa)) continue;
+      if (srodek && Math.abs(x.lat - srodek.lat) > maxDLat) continue;
       const d = srodek ? km(srodek, x) : 50;
       if (d > R) continue;
       kand.push([x.nazwa, (x.poziom === t ? 1 : x.poziom > t ? 0.5 : 0.15) / (1 + d / Math.min(R / 2, 150))]); // wyżej — rzadziej (skok w dół kariery to wyjątek)

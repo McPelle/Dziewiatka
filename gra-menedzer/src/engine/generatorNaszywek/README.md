@@ -50,5 +50,5 @@ i odznaki reprezentacji — naszywki tekstowe.
 
 ## Ograniczenia
 Regulamin Strojów Meczowych Ekstraklasy (zał. 2) niepubliczny; podręcznik marketingowy PP 2026/27 niepubliczny (użyty 2012/13);
-uefa.com niedostępne z sieci — UEFA Eq. Reg. 2026 z okólnika RFEF i documents.uefa.com. Bramkarz z długimi rękawami w pozie A
-(siatka statyczna w `stroj3d.ts`) wygląda jak z rozłożonymi rękami — poprawka nietrywialna, poza tym zadaniem.
+uefa.com niedostępne z sieci — UEFA Eq. Reg. 2026 z okólnika RFEF i documents.uefa.com. Bramkarz z długimi rękawami: w `stroj3d.ts`
+ręce opuszczone wzdłuż tułowia (siatka skórowana, kości ramion obrócone) — naszywki jadą z rękawem.

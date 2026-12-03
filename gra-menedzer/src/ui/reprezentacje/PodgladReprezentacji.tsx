@@ -1,0 +1,269 @@
+// Podgląd reprezentacji rywala — jak polskiej kadry: kadra (prawdziwi zawodnicy z DNA: wiek, klub, wzrost/waga, występy, gole)
+// w każdej kategorii U-15…A, sztab i selekcjoner, stadiony domowe (Wikidane / uefa.com, otoczenie OSM), stroje 2026 rysowane
+// generatorem strojów 3D (bez logo producentów i reklam), historia (turnieje, rekordziści, bilans z Polską, mecze w grze),
+// federacja i ranking FIFA, źródła. Najbliższy mecz z Polską: stroje kontrastujące, sędziowie z listy UEFA (generatorSedziow),
+// naszywka rozgrywek (generatorNaszywek). Ładowany LENIWIE (EkranReprezentacji → modal). Dane: engine/reprezentacjeZagraniczne.
+import { useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import type { StanGry } from "../../engine/types";
+import { dataGry } from "../../engine/extranet";
+import { KATEGORIE_Z, NAZWA_KAT, kompletyZ, reprezentacjaZ, wczytajReprezentacjeZ, type KatZ, type KompletGry, type ReprezentacjaPelnaZ, type ReprezentacjaZ, type ZawodnikZ } from "../../engine/reprezentacjeZagraniczne";
+import { stanReprezentacji, dataSlownie, type MeczR } from "../../engine/generatorReprezentacji";
+import { naszywkaMeczu } from "../../engine/generatorNaszywek";
+import { obsadaUefa, opisObsadyUefa, wczytajSedziowUefa, sedziowieUefaWczytani } from "../../engine/generatorSedziow";
+import { naszywkiProjektu } from "../naszywkiObraz";
+import { StrojSvg } from "../StrojSvg";
+import { Twarz } from "../Twarz";
+import { WierszDanych, PlakietkaPoz } from "../komponenty";
+import { K, st } from "../styl";
+import { liczba } from "../format";
+import { FlagaKraju } from "./FlagaKraju";
+import { EmblematFederacji } from "./EmblematFederacji";
+import { bramkarzeZ, strojeMeczuZ } from "./strojeReprezentacji";
+
+type Zakladka = "kadra" | "sztab" | "stadion" | "stroje" | "historia" | "dane";
+const ZAK: [Zakladka, string][] = [["kadra", "Kadra"], ["sztab", "Sztab"], ["stadion", "Stadion"], ["stroje", "Stroje"], ["historia", "Historia"], ["dane", "Federacja"]];
+const POZ: Record<string, string> = { BR: "Bramkarze", OBR: "Obrońcy", POM: "Pomocnicy", NAP: "Napastnicy", "": "Bez podanej pozycji" };
+const KONF: Record<string, string> = { UEFA: "UEFA (Europa)", CONMEBOL: "CONMEBOL (Ameryka Płd.)", CAF: "CAF (Afryka)", AFC: "AFC (Azja)", CONCACAF: "CONCACAF (Ameryka Płn. i Środk.)", OFC: "OFC (Oceania)" };
+const dataPl = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split("-").reverse().join(".") : "—");
+const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const otworz = (u: string) => /^https?:/.test(u) && Linking.openURL(u.split(" ")[0]).catch(() => undefined);
+
+function Chip({ t, aktywny, onPress, wyl }: { t: string; aktywny: boolean; onPress: () => void; wyl?: boolean }) {
+  return <Pressable onPress={onPress} style={[st.chip, { marginRight: 6, marginBottom: 6, paddingHorizontal: 10, borderWidth: 1, borderColor: K.linia, backgroundColor: K.karta2, opacity: wyl ? 0.45 : 1 }, aktywny && st.chipAktywny]}>
+    <Text style={[{ color: K.tekst, fontSize: 12.5, fontWeight: "700" }, aktywny && st.chipTekstAktywny]}>{t}</Text></Pressable>;
+}
+
+function Zawodnik({ z, kit }: { z: ZawodnikZ; kit?: KompletGry }) {
+  return (
+    <View style={[st.wiersz, { alignItems: "center", gap: 8, paddingVertical: 5, borderBottomWidth: 1, borderColor: K.linia }]}>
+      <Text style={[st.tekst, { width: 24, textAlign: "right", fontWeight: "800" }]}>{z.nr ?? ""}</Text>
+      <Twarz seed={z.id} dna={z.dna} rola={z.poz === "BR" ? "bramkarz" : (z.wiek ?? 20) < 19 ? "junior" : "zawodnik"} rozmiar={34} wiek={z.wiek} jersey={kit?.baza} dodatek={kit?.dodatek} wzor={kit?.wzor} />
+      <View style={{ flex: 1 }}>
+        <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.kapitan ? " (K)" : ""}</Text>
+        <Text style={st.maly} numberOfLines={2}>
+          {z.wiek != null ? `${z.wiek} l. (${dataPl(z.dataUr)})` : "data ur. —"}{z.klub ? ` · ${z.klub}` : ""}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${z.waga} kg` : ""}
+          {z.mecze != null ? ` · ${z.mecze} m.${z.gole != null ? `/${z.gole} g.` : ""}` : ""}
+        </Text>
+      </View>
+      {z.poz ? <PlakietkaPoz poz={z.poz} maly /> : null}
+    </View>
+  );
+}
+
+function Kadra({ r, kat, kit }: { r: ReprezentacjaPelnaZ; kat: KatZ; kit?: KompletGry }) {
+  const k = r.kategorie[kat];
+  if (!k) return <Text style={[st.maly, { marginTop: 8 }]}>Brak opublikowanych danych tej kadry w źródłach (en.wikipedia, uefa.com) — nie wymyślamy składu.</Text>;
+  if (!k.zawodnicy.length) return <Text style={[st.maly, { marginTop: 8 }]}>Kadra {NAZWA_KAT[kat]}: brak opublikowanej listy powołanych w źródłach.</Text>;
+  return (
+    <View>
+      {k.powolanie ? <Text style={[st.maly, { marginTop: 6 }]}>{k.powolanie}</Text> : null}
+      {k.stan ? <Text style={[st.maly, { color: K.szary }]}>Stan kadry: {k.stan}</Text> : null}
+      {(["BR", "OBR", "POM", "NAP", ""] as const).map((p) => {
+        const l = k.zawodnicy.filter((z) => (z.poz ?? "") === p);
+        return l.length ? (
+          <View key={p} style={{ marginTop: 8 }}>
+            <Text style={[st.tekst, { fontWeight: "800", color: K.akcent }]}>{POZ[p]} ({l.length})</Text>
+            {l.map((z) => <Zawodnik key={z.id} z={z} kit={kit} />)}
+          </View>
+        ) : null;
+      })}
+    </View>
+  );
+}
+
+function Sztab({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
+  const k = r.kategorie[kat];
+  if (!k?.ludzie.length) return <Text style={[st.maly, { marginTop: 8 }]}>Brak danych o selekcjonerze i sztabie tej kadry w źródłach.</Text>;
+  return (
+    <View style={{ marginTop: 6 }}>
+      {k.ludzie.map((o) => (
+        <View key={o.id} style={[st.wiersz, { alignItems: "center", gap: 8, paddingVertical: 5, borderBottomWidth: 1, borderColor: K.linia }]}>
+          <Twarz seed={o.id} dna={o.dna} rola={o.rola === "Selekcjoner" ? "trener" : "sztab"} rozmiar={34} jersey="#22252b" />
+          <View style={{ flex: 1 }}>
+            <Text style={[st.tekst, { fontWeight: "700" }]}>{o.imie} {o.nazwisko}</Text>
+            <Text style={st.maly}>{o.rola}{o.kraj ? ` · ${o.kraj}` : ""}{o.dataUr ? ` · ur. ${dataPl(o.dataUr)}` : ""}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Stadion({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
+  const l = r.kategorie[kat]?.stadiony ?? [];
+  if (!l.length) return <Text style={[st.maly, { marginTop: 8 }]}>Brak w źródłach stadionu domowego kadry {NAZWA_KAT[kat]} — mecze domowe bez przypisanego obiektu.</Text>;
+  return (
+    <View style={{ marginTop: 6 }}>
+      {l.map((s, i) => (
+        <View key={i} style={{ marginBottom: 8 }}>
+          <WierszDanych pierwszy etyk={i === 0 ? "Główny stadion" : "Także"} wart={s.nazwa} />
+          {s.miasto ? <WierszDanych etyk="Miasto" wart={s.miasto} /> : null}
+          {s.pojemnosc ? <WierszDanych etyk="Pojemność" wart={liczba(s.pojemnosc)} /> : null}
+          {s.lat != null ? <WierszDanych etyk="Położenie" wart={`${s.lat.toFixed(4)}°, ${s.lon!.toFixed(4)}°`} /> : null}
+          <Text style={[st.maly, { color: K.akcent }]} onPress={() => otworz(s.zrodlo)}>{s.zrodlo}</Text>
+        </View>
+      ))}
+      <Text style={[st.maly, { color: K.szary }]}>Nazwy stadionów bez marek sponsorów (zasada gry). Otoczenie obiektu: © autorzy OpenStreetMap (ODbL).</Text>
+    </View>
+  );
+}
+
+function Stroje({ r, kat, kapitan, bramkarz, naszywki }: { r: ReprezentacjaPelnaZ; kat: KatZ; kapitan?: ZawodnikZ; bramkarz?: ZawodnikZ; naszywki?: ReturnType<typeof naszywkiProjektu> }) {
+  const pole = useMemo(() => kompletyZ(r as unknown as ReprezentacjaZ, kat), [r, kat]);
+  const br = useMemo(() => bramkarzeZ(r.kraj, pole), [r.kraj, pole]);
+  if (!pole.length) return <Text style={[st.maly, { marginTop: 8 }]}>Brak opublikowanych strojów w źródłach.</Text>;
+  return (
+    <View>
+      <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 6 }]}>
+        {pole.map((c, i) => (
+          <View key={i} style={{ alignItems: "center", width: 104 }}>
+            <StrojSvg kit={c} szer={92} naszywki={naszywki} />
+            <Text style={[st.maly, { fontWeight: "700", textAlign: "center" }]}>{c.nazwa}</Text>
+            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.nr ?? 10} nazwisko={kapitan?.nazwisko} />
+          </View>
+        ))}
+      </View>
+      <Text style={[st.tekst, { fontWeight: "800", marginTop: 10 }]}>Bramkarze</Text>
+      <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6 }]}>
+        {br.map((c, i) => (
+          <View key={i} style={{ alignItems: "center", width: 104 }}>
+            <StrojSvg kit={c} szer={80} bramkarz numer={bramkarz?.nr ?? 1} naszywki={naszywki} />
+            <Text style={st.maly}>{c.nazwa}</Text>
+          </View>
+        ))}
+      </View>
+      <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>
+        Komplety z pola: kolory, wzór i kołnierz wg oryginałów 2026 (infoboks en.wikipedii, grafiki Commons) — bez logotypów producentów;
+        reprezentacje grają bez reklam (UEFA Equipment Regulations, art. 26.02). Stroje bramkarskie: brak publicznego źródła — dobrane przez generator gry (kontrast z kompletami).
+      </Text>
+    </View>
+  );
+}
+
+function Historia({ r, kat, mecze }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze: MeczR[] }) {
+  const k = r.kategorie[kat], b = r.bilansZPolska;
+  return (
+    <View style={{ marginTop: 6 }}>
+      {kat === "A" && b ? (
+        <View style={{ marginBottom: 8 }}>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>Bilans z Polską</Text>
+          {b.mecze ? <Text style={st.tekst}>{b.mecze} meczów: {r.kraj} {b.z} zw. · {b.r} rem. · {b.p} por. · bramki {b.bz}:{b.bs}{b.lacznieZ ? ` (łącznie z ${b.lacznieZ.join(", ")})` : ""}</Text>
+            : <Text style={st.tekst}>Nigdy nie grali z Polską (pełne zestawienie PZPN).</Text>}
+          <Text style={[st.maly, { color: K.szary }]}>Stan: {b.stan}</Text>
+        </View>
+      ) : null}
+      {mecze.length ? (
+        <View style={{ marginBottom: 8 }}>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>Mecze z Polską w tej karierze</Text>
+          {mecze.map((m) => <Text key={m.id} style={st.maly}>{dataSlownie(m.data)} · {m.dom} – {m.gosc} {m.gd != null ? `${m.gd}:${m.gg}` : "(zaplanowany)"} · {m.faza}{m.realny ? " · wynik rzeczywisty" : ""}</Text>)}
+        </View>
+      ) : null}
+      {k?.turnieje.length ? <Text style={[st.tekst, { fontWeight: "800" }]}>Turnieje</Text> : null}
+      {k?.turnieje.map((t, i) => <Text key={i} style={st.maly}>{t.nazwa}: {t.udzialy ? `${t.udzialy} udz.` : ""}{t.pierwszy ? ` · pierwszy: ${t.pierwszy}` : ""}{t.najlepszy ? ` · najlepiej: ${t.najlepszy}` : ""}</Text>)}
+      {k?.najwiecejMeczow ? <WierszDanych etyk="Najwięcej meczów" wart={`${k.najwiecejMeczow.nazwa}${k.najwiecejMeczow.liczba ? ` (${k.najwiecejMeczow.liczba})` : ""}`} /> : null}
+      {k?.krolStrzelcow ? <WierszDanych etyk="Najlepszy strzelec" wart={`${k.krolStrzelcow.nazwa}${k.krolStrzelcow.liczba ? ` (${k.krolStrzelcow.liczba})` : ""}`} /> : null}
+      {k?.kapitan ? <WierszDanych etyk="Kapitan" wart={k.kapitan} /> : null}
+      {k?.pierwszyMecz ? <WierszDanych etyk="Pierwszy mecz" wart={k.pierwszyMecz} /> : null}
+      {k?.najwyzszeZwyciestwo ? <WierszDanych etyk="Najwyższe zwycięstwo" wart={k.najwyzszeZwyciestwo} /> : null}
+      {k?.najwyzszaPorazka ? <WierszDanych etyk="Najwyższa porażka" wart={k.najwyzszaPorazka} /> : null}
+      {!k?.turnieje.length && !k?.najwiecejMeczow && !b ? <Text style={st.maly}>Brak danych historycznych tej kadry w źródłach.</Text> : null}
+    </View>
+  );
+}
+
+function Dane({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
+  const f = r.federacja, rk = r.ranking;
+  const zr = [...new Set([f.zrodlo.split(" ; ")[0], ...(f.zrodlo.split(" ; ").slice(1)), ...(r.kategorie[kat]?.zrodla ?? []), ...(rk ? [rk.zrodlo] : []), ...(r.flaga ? [r.flaga.zrodlo] : []), ...(r.bilansZPolska ? [r.bilansZPolska.zrodlo] : [])])];
+  return (
+    <View style={{ marginTop: 6 }}>
+      <WierszDanych pierwszy etyk="Federacja" wart={`${f.nazwa}${f.skrot ? ` (${f.skrot})` : ""}`} />
+      {f.nazwaPl ? <WierszDanych etyk="Po polsku" wart={f.nazwaPl} /> : null}
+      <WierszDanych etyk="Konfederacja" wart={KONF[r.konf] ?? r.konf} />
+      {f.zalozona ? <WierszDanych etyk="Założona" wart={f.zalozona} /> : null}
+      {f.siedziba ? <WierszDanych etyk="Siedziba" wart={f.siedziba} /> : null}
+      {f.prezes ? <WierszDanych etyk="Prezes" wart={f.prezes} /> : null}
+      {f.www ? <WierszDanych etyk="Strona" wart={f.www} /> : null}
+      {r.przydomek ? <WierszDanych etyk="Przydomek" wart={r.przydomek} /> : null}
+      {rk ? <WierszDanych etyk="Ranking FIFA" wart={`${rk.miejsce}. (${rk.pkt.toFixed(2)} pkt, ${rk.data})`} /> : null}
+      {rk?.max ? <WierszDanych etyk="Najwyżej" wart={`${rk.max}.${rk.maxData ? ` (${rk.maxData})` : ""}`} /> : null}
+      {rk?.min ? <WierszDanych etyk="Najniżej" wart={`${rk.min}.${rk.minData ? ` (${rk.minData})` : ""}`} /> : null}
+      {r.ms2026 ? <WierszDanych etyk="MŚ 2026" wart="uczestnik turnieju finałowego" /> : null}
+      {r.emblemat ? <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Emblemat: własny rysunek gry wg oryginału — {r.emblemat.opis}</Text> : null}
+      <Text style={[st.tekst, { fontWeight: "800", marginTop: 10 }]}>Źródła</Text>
+      {zr.map((u) => <Text key={u} style={[st.maly, { color: K.akcent }]} onPress={() => otworz(u)}>{u}</Text>)}
+    </View>
+  );
+}
+
+/** Najbliższy mecz rywala z Polską (z generatora reprezentacji): stroje kontrastujące, sędziowie UEFA, naszywka rozgrywek. */
+function NajblizszyMecz({ s, r, m, kat, pol }: { s: StanGry; r: ReprezentacjaZ; m: MeczR; kat: KatZ; pol: ReprezentacjaZ | null }) {
+  const [sedziowie, setSedziowie] = useState(sedziowieUefaWczytani());
+  useEffect(() => { if (!sedziowie) wczytajSedziowUefa().then(() => setSedziowie(true), () => undefined); }, []);
+  const stroje = useMemo(() => strojeMeczuZ({ r: m.dom === "Polska" ? pol : r, kraj: m.dom }, { r: m.gosc === "Polska" ? pol : r, kraj: m.gosc }, kat), [m.id, pol, r]);
+  const obsada = sedziowie && kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: "Faza ligowa", krajDom: m.dom, krajGosc: m.gosc, klucz: `repr:${m.id}` }) : undefined;
+  return (
+    <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
+      <Text style={[st.tekst, { fontWeight: "800" }]}>Najbliższy mecz z Polską: {m.dom} – {m.gosc}</Text>
+      <Text style={st.maly}>{dataSlownie(m.data)} · {m.faza}{m.miejsce ? ` · ${m.miejsce}` : ""}</Text>
+      {stroje ? (
+        <View style={[st.wiersz, { justifyContent: "center", gap: 10, marginTop: 6 }]}>
+          {[[m.dom, stroje.dom, stroje.brDom], [m.gosc, stroje.gosc, stroje.brGosc]].map(([n, k, b]) => (
+            <View key={n as string} style={{ alignItems: "center" }}>
+              <View style={[st.wiersz, { gap: 4 }]}><StrojSvg kit={k as KompletGry} szer={56} /><StrojSvg kit={b as KompletGry} szer={44} bramkarz /></View>
+              <Text style={st.maly}>{n as string}: {(k as KompletGry).nazwa}</Text>
+            </View>
+          ))}
+        </View>
+      ) : <Text style={st.maly}>Brak danych strojów jednej z drużyn.</Text>}
+      {stroje?.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: K.szary }]}>{u}</Text>)}
+      {obsada ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie (lista UEFA, kraj neutralny — {obsada.kraj}): {opisObsadyUefa(obsada)}</Text> : null}
+    </View>
+  );
+}
+
+export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; kraj: string; katStart?: KatZ }) {
+  const dzis = isoD(dataGry(s));
+  const [r, setR] = useState<ReprezentacjaPelnaZ | null | undefined>(undefined);
+  const [pol, setPol] = useState<ReprezentacjaZ | null>(null);
+  const [kat, setKat] = useState<KatZ>(katStart);
+  const [z, setZ] = useState<Zakladka>("kadra");
+  useEffect(() => { let ok = true; wczytajReprezentacjeZ(kraj, dzis).then((x) => ok && setR(x), () => ok && setR(null)); reprezentacjaZ("Polska").then((x) => ok && setPol(x), () => undefined); return () => { ok = false; }; }, [kraj]);
+  const st0 = stanReprezentacji(s);
+  const mecze = useMemo(() => Object.values(st0.mecze).filter((m) => m.kat === kat && ((m.dom === kraj && m.gosc === "Polska") || (m.gosc === kraj && m.dom === "Polska"))).sort((a, b) => a.data.localeCompare(b.data)), [st0, kraj, kat]);
+  const nast = mecze.find((m) => m.gd == null);
+  const repr = nast && nast.faza ? (/Narodów/.test(nast.faza) ? "ligaNarodow" : /MŚ/.test(nast.faza) ? "eliminacjeMS" : /el\./.test(nast.faza) ? "eliminacjeME" : /towarzysk/.test(nast.faza) ? "towarzyski" : "turniej") : "towarzyski";
+  const naszywki = useMemo(() => { try { return naszywkiProjektu(naszywkaMeczu(s, { rodzaj: "reprezentacja", repr, nazwa: nast?.faza ?? "" }, s.mojKlub)); } catch { return undefined; } }, [nast?.id]);
+  if (r === undefined) return <ActivityIndicator style={{ margin: 12 }} />;
+  if (!r) return <Text style={[st.maly, { margin: 8 }]}>Brak danych reprezentacji „{kraj}” w bazie (scripts/reprezentacje-zagraniczne).</Text>;
+  const k = r.kategorie[kat];
+  const kit = kompletyZ(r as unknown as ReprezentacjaZ, kat)[0];
+  const kapitan = k?.zawodnicy.find((x) => x.kapitan) ?? k?.zawodnicy.find((x) => x.poz && x.poz !== "BR");
+  const bramkarz = k?.zawodnicy.find((x) => x.poz === "BR");
+  return (
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>
+      <View style={[st.wiersz, { alignItems: "center", gap: 10, marginTop: 8 }]}>
+        <EmblematFederacji emblemat={r.emblemat} kod={r.kod} rozmiar={44} barwy={kit ? [kit.baza, kit.dodatek] : undefined} />
+        <View style={{ flex: 1 }}>
+          <View style={[st.wiersz, { gap: 6, alignItems: "center" }]}><FlagaKraju kraj={r.kraj} kod={r.kod} wys={16} /><Text style={[st.tekst, { fontWeight: "900", fontSize: 17 }]}>{r.kraj}</Text></View>
+          <Text style={st.maly} numberOfLines={1}>{r.federacja.nazwa}{r.federacja.skrot ? ` (${r.federacja.skrot})` : ""}</Text>
+          {k?.trener ? <Text style={st.maly}>Selekcjoner: {k.trener.imie} {k.trener.nazwisko}{k.trener.kraj && k.trener.kraj !== r.kraj ? ` (${k.trener.kraj})` : ""}</Text> : null}
+          {r.ranking ? <Text style={st.maly}>Ranking FIFA: {r.ranking.miejsce}. · {r.ranking.pkt.toFixed(2)} pkt</Text> : null}
+        </View>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+        {KATEGORIE_Z.map((x) => <Chip key={x} t={NAZWA_KAT[x]} aktywny={kat === x} wyl={!r.kategorie[x]} onPress={() => setKat(x)} />)}
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        {ZAK.map(([x, t]) => <Chip key={x} t={t} aktywny={z === x} onPress={() => setZ(x)} />)}
+      </ScrollView>
+      {nast ? <NajblizszyMecz s={s} r={r as unknown as ReprezentacjaZ} m={nast} kat={kat} pol={pol} /> : null}
+      {z === "kadra" && <Kadra r={r} kat={kat} kit={kit} />}
+      {z === "sztab" && <Sztab r={r} kat={kat} />}
+      {z === "stadion" && <Stadion r={r} kat={kat} />}
+      {z === "stroje" && <Stroje r={r} kat={kat} kapitan={kapitan} bramkarz={bramkarz} naszywki={naszywki} />}
+      {z === "historia" && <Historia r={r} kat={kat} mecze={mecze} />}
+      {z === "dane" && <Dane r={r} kat={kat} />}
+    </ScrollView>
+  );
+}

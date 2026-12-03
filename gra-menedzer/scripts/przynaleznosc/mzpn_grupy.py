@@ -68,6 +68,11 @@ MIASTO = {
     "Dragoons Kraków": "Kraków", "Hot Boys Wolbrom": "Wolbrom", "English Football Zakliczyn": "Zakliczyn",
 }
 
+# ta sama nazwa wsi co w innym podokręgu / u klubu już w grze — w nazwie miejscowości dopisany powiat (współrzędne się nie mylą)
+ROZROZNIJ = {"Lawina Spytkowice", "Bór Dębno", "Nadwiślanka Brzeźnica", "Iskra Łęki", "Orzeł Stróże"}
+# wynik geokodera musi zawierać ten fragment (kilka wsi o tej nazwie w jednym podokręgu)
+FILTR = {"LKS Olszyny (k. Ołpin)": "gmina Rzepiennik Strzyżewski"}
+
 
 def miasto(n):
     if n in MIASTO:
@@ -128,6 +133,7 @@ def main():
     os.makedirs(a.cache, exist_ok=True)
     from shapely.geometry import shape, Point
     pow_geom = [(f["properties"]["terc"], shape(f["geometry"])) for f in json.load(open(a.powiaty))["features"]]
+    nazwa_pow = {f["properties"]["terc"]: f["properties"]["name"] for f in json.load(open(a.powiaty))["features"]}
     def powiat(lat, lon):
         p = Point(lon, lat)
         for t, g in pow_geom:
@@ -159,7 +165,7 @@ def main():
     for nazwa, (url, dr, ppn) in tabele.items():
         kluby = []
         for cid, n in dr:
-            m = miasto(n)
+            m = baza = miasto(n)
             # położenie miejscowości w powiatach podokręgu
             wyb = None
             for zap in (f"{m}, województwo małopolskie, Polska", f"{m}, Polska"):
@@ -173,13 +179,21 @@ def main():
                     time.sleep(1.1)
                     json.dump(geocache, open(geocache_f, "w"), ensure_ascii=False)
                 for res in geocache.get(zap, []):
+                    if n in FILTR and FILTR[n] not in res.get("display_name", ""):
+                        continue
                     lat, lon = float(res["lat"]), float(res["lon"])
                     pw = powiat(lat, lon)
                     if pw and pw[:4] in POW[ppn]:
                         wyb = (round(lat, 4), round(lon, 4)); break
                 if wyb:
                     break
+            if wyb and n in FILTR:
+                m = f"{baza} ({FILTR[n].replace('gmina ', 'gm. ')})"
+            elif wyb and n in ROZROZNIJ:
+                m = f"{baza} (pow. {nazwa_pow[powiat(*wyb)]})"
             if wyb:
+                if m in wsp and abs(wsp[m][0] - wyb[0]) + abs(wsp[m][1] - wyb[1]) > 0.06:
+                    braki.append(f"{n} ({m}, PPN {ppn}): ta sama nazwa miejscowości, inne położenie — dopisz do ROZROZNIJ")
                 wsp[m] = wsp.get(m, wyb)
             else:
                 braki.append(f"{n} ({m}, PPN {ppn})")
@@ -233,7 +247,10 @@ def main():
     L.append("")
     L.append("/** Współrzędne miejscowości klubów nowych grup (województwo małopolskie). */")
     L.append("export const MIASTA_PPN: Record<string, [number, number]> = {")
+    znane = set(re.findall(r'miasto: "([^"]+)"', open(os.path.join(ROOT, "src", "data", "malopolska.ts"), encoding="utf-8").read()))
     for m in sorted(wsp):
+        if m in znane:
+            continue  # współrzędne już w grze (src/data/miasta*.ts)
         L.append(f'  "{esc(m)}": [{wsp[m][0]}, {wsp[m][1]}],')
     L.append("};")
     open(os.path.join(ROOT, "src", "data", "malopolskaPpn.ts"), "w", encoding="utf-8").write("\n".join(L) + "\n")

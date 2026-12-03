@@ -10,7 +10,10 @@ wszystko ze źródłami (`generatorNaszywek/zrodla.ts`) i zintegrowane z naszywk
 | `naszywkiSponsoraLigi(r, {niepelnoletni})` | śliniak / pola sponsora rozgrywek (1.–3. Liga) |
 | `konfliktySponsorow(r, umowy)` | konflikt branżowy (wyłączność) i skutek dla umowy |
 | `naszywkiOkolicznosciowe(s, r, klubId, o)` | mistrz Polski (złota), jubileusz (co 25 lat od założenia), 11.11 |
-| `strojOkolicznosciowy(s, r, klubId, {derby, data})` | wersja okolicznościowa (jubileusz / derby / 11.11) z warunkiem zgody |
+| `edycjeMeczu` / `edycjaMeczu(s, r, klubId, {derby, data, u_siebie, barwy, wzor})` | edycja specjalna stroju w meczu: PROJEKT koszulki + warunek zgody (edycje.ts) |
+| `katalogEdycji(s, r, klubId, {barwy, wzor, derby})` | edycje klubu w sezonie z terminami (ekran Stroje) |
+| `opaskaKapitana(r, {data, barwy})`, `opaskaZalobna(powod)` | opaski (rysowane na rękawie: wzorStroju `opaski`) |
+| `nazwiskoNaKoszulce`, `numerNaSpodenkach`, `fairPlay` | napisy z polskimi znakami, numer na spodenkach, Fair Play |
 | `brakiOznaczen`, `zasadyNapisow`, `opaski` | udokumentowane braki (gwiazdki, PP), numery/nazwiska, opaski |
 | `komunikatNaszywek(s)` | hak w `sezon.ts` → `nowySezon`: „🧵 Nowe naszywki ligowe na koszulkach: …” gdy zestaw ligowy się zmienił |
 
@@ -41,7 +44,7 @@ bukmacherskich. Skutek w grze: brak zakazu, mniej nośników (bez ścianek ligow
 | jubileusz (rok założenia) | „N LAT” nad herbem ≤12 cm² w roku jubileuszu (co 25 lat) | Podręcznik: koszulka okolicznościowa za zgodą PZPN/PLP |
 | 11 listopada | „11.11” nad herbem 7–15.11 | jw. |
 | Respect | odznaka kampanii UEFA pod odznaką rozgrywek | UEFA art. 36.01b |
-| derby / jubileusz / 11.11 — strój okolicznościowy | `strojOkolicznosciowy(s, r, klubId, {derby: jestDerby(...)})` → opis + warunek zgody (ligi PZPN: zgoda PZPN/PLP; ZPN: decyzja klubu; UEFA: brak) | Podręcznik art. 6 ust. 3 |
+| stroje okolicznościowe | prawdziwe projekty — tabela niżej | Podręcznik art. 6 ust. 3–5, UEFA 14.04, 32 |
 | numery i nazwiska | 1–99 stałe na sezon, nazwisko 5,5–7,5 cm, font ligowy; ligi ZPN — wg protokołu | Podręcznik art. 6, Regulamin Ekstraklasy art. 33.1, UEFA art. 10 |
 | opaska kapitana | Ekstraklasa — w barwach ligi; UEFA — opaska UEFA; reszta — klubowa | UEFA art. 42.01h |
 | opaska żałobna | dozwolona za zgodą organizatora | UEFA Eq. Reg. / Podręcznik |
@@ -49,3 +52,23 @@ bukmacherskich. Skutek w grze: brak zakazu, mniej nośników (bez ścianek ligow
 ## Tester
 `npx tsx scripts/naszywki/tester.ts kariera` (B → Ekstraklasa → spadek, komunikat), `smaczki` (mistrz, jubileusz, 11.11,
 niepełnoletni, konflikty, napisy, opaski).
+
+## Edycje specjalne (edycje.ts) — projekt koszulki + zgoda
+| edycja | kiedy | projekt (rysuje wzorStroju) | zgoda |
+|---|---|---|---|
+| jubileusz (co 25 lat, rok z `Klub.zalozony` albo data/zalozenie) | mecze u siebie w sezonie jubileuszu | kołnierz polo, złoty ściągacz i mankiety, herb w złotym wieńcu z latami, „1926 · 2026” na karku; w UEFA tylko herb jubileuszowy (≤100 cm², art. 14.04) | Ekstraklasa S.A. (NV) / PZPN-PLP art. 6 ust. 3 (V) / ZPN — brak przepisu / UEFA 14.04 |
+| derby | derby u siebie (`jestDerby`) | wzór z historii klubu (szarfa / połówki / pasy / obręcze — inny niż zwykły), hasło lokalne na karku | jw. |
+| niepodległościowa | 7–15 listopada | biało-czerwone mankiety, flaga i „NIEPODLEGŁA” na karku; gdy biel i czerwień dałyby >3 kolory (art. 6 ust. 5) — tylko flaga | jw. |
+| retro | rok 25./50. rocznicy mistrzostwa | kopia koszulki mistrzowskiej: jednolita, polo, „MISTRZ 2001” | jw. |
+| charytatywna | jedna kolejka u siebie (z hasza klubu) | logo fikcyjnej fundacji „{miasto} Pomaga” zamiast sponsora na piersi (sponsor odstępuje 1 mecz) | jw.; UEFA art. 32 (fundacja non-profit, apolityczna) |
+| profilaktyczna („różowa”) | 2. połowa października, część klubów | różowe numery, nazwiska, mankiety (gdy numer nadal kontrastuje — art. 6 ust. 12) | jw. |
+Sparing, reprezentacja, mecze wyjazdowe (jubileusz, derby) — bez edycji. Wszystkie napisy bez treści politycznych/religijnych (IFAB Przepis 4 pkt 5).
+
+## Opaski, napisy, numery, Fair Play
+- **Opaska kapitana** (lewy rękaw): UEFA eliminacje — klubowa (art. 42.01h: ≤50 cm², bez ozdób), UEFA od fazy ligowej — kampanii UEFA (RESPECT), Ekstraklasa — ligowa (NV), kolejka 11.11 — biało-czerwona (gra), reszta — klubowa. Żadnych opasek z przekazem politycznym/światopoglądowym (IFAB Przepis 4 pkt 5; UEFA 42.01h).
+- **Czarna opaska żałobna**: cała drużyna (lewy rękaw; kapitan — prawy); w meczu 3D przy okazji „pamięć zmarłego kibica” (generatorKibicow/okazje).
+- **Nazwiska**: WIELKIE litery z polskimi znakami (`toLocaleUpperCase("pl-PL")`; UEFA 11.04 — alfabet łaciński), dopuszczalny pseudonim (Podręcznik art. 6 ust. 13).
+- **Numer na spodenkach**: przód prawej nogawki 10–12 cm (Podręcznik art. 6 ust. 11; UEFA 10.05: dowolna nogawka 10–15 cm), herb na lewej nogawce (art. 6 ust. 19), prawa nogawka bez logotypów (art. 6 ust. 27).
+- **Fair Play**: brak naszywki w ligach (klasyfikacja Fair Play kończy się nagrodą — Regulamin Ekstraklasy art. 36); w UEFA rolę pełni odznaka RESPECT.
+- **Krój kołnierza z danych** (`OpcjeStroju3D.kolnierz`, `Kit.kolnierz`, `StrojRysunek.kolnierz`: okragly / v / polo / stojka→polo); brak pola — gra dobiera krój sama.
+- **Bramkarz w 3D** (stroj3d.ts): siatka skórowana, ręce opuszczone wzdłuż tułowia (`rekaWzdluzTulowia`), nadruk liczony z pozy spoczynkowej — jedzie z rękawem; `rozlozoneRece: true` przywraca pozę A.

@@ -8,4 +8,4 @@
 - [x] Emblematy przez zasoby gry; liga bez emblematu → naszywka tekstowa.
 - [x] Deterministycznie (bez Math.random).
 - [ ] Gdy PZPN opublikuje Regulamin Strojów Ekstraklasy — podnieść pewność V2 → V i sprawdzić wymiary.
-- [ ] Bramkarz w pozie A (długie rękawy) — siatka statyczna; poprawka osobnym zadaniem 3D.
+- [x] Bramkarz z rękami wzdłuż tułowia (stroj3d.ts, skinning).

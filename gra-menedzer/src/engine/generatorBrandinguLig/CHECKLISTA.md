@@ -5,4 +5,9 @@
 - [x] Konflikty branżowe: brak zakazu (źródło), niższa wycena.
 - [x] Mistrz (złota naszywka), jubileusz, 11.11, braki (gwiazdki, PP) udokumentowane.
 - [x] Numery/nazwiska i opaski ze źródłami.
-- [ ] Osobny projekt koszulki derbowej/jubileuszowej (na razie naszywka + opis).
+- [x] Edycje specjalne jako projekty koszulki (jubileusz, derby, 11.11, retro, charytatywna, różowa) z warunkiem zgody i limitem 3 kolorów.
+- [x] Opaski: kapitańska wg rozgrywek, czarna żałobna — rysowane na rękawie (stroje, mecz 3D: osobna tekstura kapitana).
+- [x] Nazwiska z polskimi znakami, numer na spodenkach 10–12 cm + herb na lewej nogawce, Fair Play (brak naszywki — udokumentowane).
+- [x] Bramkarz z rękami wzdłuż tułowia (stroj3d.ts, skinning).
+- [x] Krój kołnierza z danych (kolnierz).
+- [ ] Żałoba po zdarzeniach z życia klubu (śmierć zasłużonego działacza) — gdy generator życia klubu będzie je generował.
