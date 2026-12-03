@@ -26842,6 +26842,7 @@
 },
 "FK Goražde": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FK_Goražde",
 "kraj": "Bośnia i Hercegowina",
 "logo": "",
@@ -26990,14 +26991,18 @@
 "q": ""
 },
 "FK Ibar": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffffff"
+],
 "enwiki": "FK_Ibar",
 "kraj": "Czarnogóra",
 "logo": "",
 "q": "Q5426164",
 "rok": 1938,
 "typ": "Q476028",
-"wariant": "FK Ibar"
+"wariant": "FK Ibar",
+"zrodloBarw": "enwiki"
 },
 "FK Igalo 1929": {
 "barwy": [
@@ -27027,14 +27032,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Inđija": {
-"barwy": [],
+"barwy": [
+"#008000"
+],
 "enwiki": "FK_Inđija",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q591746",
 "rok": 1933,
 "typ": "Q476028",
-"wariant": "FK Inđija"
+"wariant": "FK Inđija",
+"zrodloBarw": "enwiki"
 },
 "FK Iskra Danilovgrad": {
 "barwy": [
@@ -27118,14 +27126,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Jedinstvo Užice": {
-"barwy": [],
+"barwy": [
+"#0000aa"
+],
 "enwiki": "FK_Jedinstvo_Putevi",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q5426189",
 "rok": 1961,
 "typ": "Q476028",
-"wariant": "FK Jedinstvo Užice"
+"wariant": "FK Jedinstvo Užice",
+"zrodloBarw": "enwiki"
 },
 "FK Jelgava": {
 "barwy": [
@@ -27342,14 +27353,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Krasnodar": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#0000ff"
+],
 "enwiki": "FC_Krasnodar",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q220854",
 "rok": 2008,
 "typ": "Q476028",
-"wariant": "FK Krasnodar"
+"wariant": "FK Krasnodar",
+"zrodloBarw": "enwiki"
 },
 "FK Krumowgrad": {
 "barwy": [
@@ -27613,14 +27628,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Mladost Apatin": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "OFK_Mladost_APA",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q1388994",
 "rok": 1928,
 "typ": "Q476028",
-"wariant": "FK Mladost Apatin"
+"wariant": "FK Mladost Apatin",
+"zrodloBarw": "enwiki"
 },
 "FK Mladost Doboj Kakanj": {
 "barwy": [
@@ -27784,14 +27802,17 @@
 "q": ""
 },
 "FK Niżny Nowogród": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "FC_Nizhny_Novgorod",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q20740338",
 "rok": 2015,
 "typ": "Q476028",
-"wariant": "FK Niżny Nowogród"
+"wariant": "FK Niżny Nowogród",
+"zrodloBarw": "enwiki"
 },
 "FK Novi Pazar": {
 "barwy": [
@@ -27908,14 +27929,17 @@
 "wariant": "FK Otrant Ulcinj"
 },
 "FK Otrant-Olympic": {
-"barwy": [],
+"barwy": [
+"#094ca1"
+],
 "enwiki": "FK_Otrant-Olympic",
 "kraj": "Czarnogóra",
 "logo": "",
 "q": "Q5426288",
 "rok": 1921,
 "typ": "Q476028",
-"wariant": "FK Otrant-Olympic"
+"wariant": "FK Otrant-Olympic",
+"zrodloBarw": "enwiki"
 },
 "FK Ozren Sokobanja": {
 "barwy": [
@@ -28024,14 +28048,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Pobeda (2010)": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "GFK_Pobeda",
 "kraj": "Macedonia Północna",
 "logo": "",
 "q": "Q222874",
 "rok": 1941,
 "typ": "Q476028",
-"wariant": "FK Pobeda"
+"wariant": "FK Pobeda",
+"zrodloBarw": "enwiki"
 },
 "FK Poddubce": {
 "q": ""
@@ -28438,14 +28466,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Rudar (Pljevlja)": {
-"barwy": [],
+"barwy": [
+"#00008b"
+],
 "enwiki": "FK_Rudar_Pljevlja",
 "kraj": "Czarnogóra",
 "logo": "",
 "q": "Q850258",
 "rok": 1920,
 "typ": "Q476028",
-"wariant": "FK Rudar Pljevlja"
+"wariant": "FK Rudar Pljevlja",
+"zrodloBarw": "enwiki"
 },
 "FK Rudar Kakanj": {
 "barwy": [
@@ -28461,14 +28492,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Rudar Pljevlja": {
-"barwy": [],
+"barwy": [
+"#00008b"
+],
 "enwiki": "FK_Rudar_Pljevlja",
 "kraj": "Czarnogóra",
 "logo": "",
 "q": "Q850258",
 "rok": 1920,
 "typ": "Q476028",
-"wariant": "FK Rudar Pljevlja"
+"wariant": "FK Rudar Pljevlja",
+"zrodloBarw": "enwiki"
 },
 "FK Rudar Prijedor": {
 "barwy": [
@@ -28515,14 +28549,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Sewastopol": {
-"barwy": [],
+"barwy": [
+"#0018a8"
+],
 "enwiki": "FC_Sevastopol_(2014)",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q17577095",
 "rok": 2014,
 "typ": "Q476028",
-"wariant": "FK Sewastopol"
+"wariant": "FK Sewastopol",
+"zrodloBarw": "enwiki"
 },
 "FK Sewastopol-2": {
 "barwy": [],
@@ -28685,14 +28722,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Sloga Doboj": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "FK_Sloga_Doboj",
 "kraj": "Bośnia i Hercegowina",
 "logo": "",
 "q": "Q3443529",
 "rok": 1945,
 "typ": "Q476028",
-"wariant": "FK Sloga Doboj"
+"wariant": "FK Sloga Doboj",
+"zrodloBarw": "enwiki"
 },
 "FK Sloga Kraljevo": {
 "barwy": [
@@ -28708,14 +28748,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Sloga Meridian": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "FK_Sloga_Doboj",
 "kraj": "Bośnia i Hercegowina",
 "logo": "",
 "q": "Q3443529",
 "rok": 1945,
 "typ": "Q476028",
-"wariant": "FK Sloga Meridian"
+"wariant": "FK Sloga Meridian",
+"zrodloBarw": "enwiki"
 },
 "FK Slovan Duslo Šaľa": {
 "barwy": [
@@ -28821,14 +28864,18 @@
 "wariant": "FK Spartaks Jūrmala"
 },
 "FK Srem Jakovo": {
-"barwy": [],
+"barwy": [
+"#3e8ede",
+"#ffffff"
+],
 "enwiki": "FK_Srem_Jakovo",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q5426431",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "FK Srem Jakovo"
+"wariant": "FK Srem Jakovo",
+"zrodloBarw": "enwiki"
 },
 "FK Strogino": {
 "barwy": [
@@ -29010,6 +29057,7 @@
 },
 "FK Teteks": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FK_Teteks",
 "kraj": "Macedonia Północna",
 "logo": "",
@@ -29242,14 +29290,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Vora": {
-"barwy": [],
+"barwy": [
+"#fe0000",
+"#87cefa"
+],
 "enwiki": "Vora_FK",
 "kraj": "Albania",
 "logo": "",
 "q": "Q13384986",
 "rok": 2011,
 "typ": "Q476028",
-"wariant": "FK Vora"
+"wariant": "FK Vora",
+"zrodloBarw": "enwiki"
 },
 "FK Voska Sport": {
 "barwy": [
@@ -29452,6 +29504,7 @@
 },
 "FK Čadca": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FK_Čadca",
 "kraj": "Słowacja",
 "logo": "",
@@ -29513,14 +29566,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Čáslav": {
-"barwy": [],
+"barwy": [
+"#000055"
+],
 "enwiki": "FK_Čáslav",
 "kraj": "Czechy",
 "logo": "",
 "q": "Q248345",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "FK Čáslav"
+"wariant": "FK Čáslav",
+"zrodloBarw": "enwiki"
 },
 "FK Łuck": {
 "q": ""
@@ -29553,14 +29609,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Šumadija Aranđelovac": {
-"barwy": [],
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
 "enwiki": "FK_Šumadija_Aranđelovac",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q5426490",
 "rok": 1929,
 "typ": "Q476028",
-"wariant": "FK Šumadija Aranđelovac"
+"wariant": "FK Šumadija Aranđelovac",
+"zrodloBarw": "enwiki"
 },
 "FK Žalgiris": {
 "barwy": [
@@ -29679,6 +29739,7 @@
 },
 "FO ŽP Šport Podbrezová": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FK_Železiarne_Podbrezová",
 "kraj": "Słowacja",
 "logo": "",
@@ -29792,14 +29853,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FV Illertissen": {
-"barwy": [],
+"barwy": [
+"#0033ff"
+],
 "enwiki": "FV_Illertissen",
 "kraj": "Niemcy",
 "logo": "",
 "q": "Q479321",
 "rok": 1921,
 "typ": "Q847017",
-"wariant": "FV Illertissen"
+"wariant": "FV Illertissen",
+"zrodloBarw": "enwiki"
 },
 "FV Illertissen 1921": {
 "q": ""
@@ -29821,14 +29885,18 @@
 "q": ""
 },
 "Fablok Chrzanów": {
-"barwy": [],
+"barwy": [
+"#0000ff",
+"#ffd700"
+],
 "enwiki": "Fablok_Chrzanów",
 "kraj": "Polska",
 "logo": "",
 "q": "Q5427952",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "Fablok Chrzanów"
+"wariant": "Fablok Chrzanów",
+"zrodloBarw": "enwiki"
 },
 "Fagiano Okayama": {
 "barwy": [
@@ -29871,27 +29939,35 @@
 "zrodloBarw": "dbpedia"
 },
 "Falkirk F.C.": {
-"barwy": [],
+"barwy": [
+"#000066",
+"#ff0000"
+],
 "enwiki": "Falkirk_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q219241",
 "rok": 1876,
 "typ": "Q476028",
-"wariant": "Falkirk F.C."
+"wariant": "Falkirk F.C.",
+"zrodloBarw": "enwiki"
 },
 "Falu FK": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "Falu_BS_Fotboll",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q848442",
 "rok": 2006,
 "typ": "Q476028",
-"wariant": "Falu FK"
+"wariant": "Falu FK",
+"zrodloBarw": "enwiki"
 },
 "Falubaz Zielona Góra": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "ZKŻ_Zielona_Góra",
 "kraj": "Polska",
 "logo": "Falubaz 2023 logo.png",
@@ -29957,14 +30033,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Farsley Celtic F.C.": {
-"barwy": [],
+"barwy": [
+"#008000",
+"#009746"
+],
 "enwiki": "F.C._Farsley",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q18316",
 "rok": 1908,
 "typ": "Q476028",
-"wariant": "Farsley Celtic F.C."
+"wariant": "Farsley Celtic F.C.",
+"zrodloBarw": "enwiki"
 },
 "Farul Constanța": {
 "q": ""
@@ -30247,14 +30327,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Fimleikafélag Hafnarfjarðar": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000000"
+],
 "enwiki": "FH_(women's_football)",
 "kraj": "Islandia",
 "logo": "",
 "q": "Q97574733",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Fimleikafélag Hafnarfjarðar"
+"wariant": "Fimleikafélag Hafnarfjarðar",
+"zrodloBarw": "enwiki"
 },
 "Finishparkiet Drwęca Nowe Miasto Lubawskie": {
 "q": ""
@@ -30361,14 +30445,18 @@
 "wariant": "Fleetwood Town F.C."
 },
 "Flint Town United F.C.": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffffff"
+],
 "enwiki": "Flint_Town_United_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q3073748",
 "rok": 1886,
 "typ": "Q476028",
-"wariant": "Flint Town United F.C."
+"wariant": "Flint Town United F.C.",
+"zrodloBarw": "enwiki"
 },
 "Floridsdorfer AC": {
 "barwy": [
@@ -30493,6 +30581,7 @@
 },
 "Football Bourg-en-Bresse Péronnas 01": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Football_Bourg-en-Bresse_Péronnas_01",
 "kraj": "Francja",
 "logo": "Football club Bourg-Péronnas.svg",
@@ -30502,17 +30591,21 @@
 "wariant": "Football Bourg-en-Bresse Péronnas 01"
 },
 "Football Club 93 Bobigny-Bagnolet-Gagny": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "FC_93_Bobigny-Bagnolet-Gagny",
 "kraj": "Francja",
 "logo": "",
 "q": "Q60745975",
 "rok": 1955,
 "typ": "Q476028",
-"wariant": "Football Club 93 Bobigny-Bagnolet-Gagny"
+"wariant": "Football Club 93 Bobigny-Bagnolet-Gagny",
+"zrodloBarw": "enwiki"
 },
 "Football Club Atletico Montichiari": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "AC_Montichiari",
 "kraj": "Włochy",
 "logo": "",
@@ -30577,14 +30670,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Fortaleza C.E.I.F.": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Fortaleza_F.C.",
 "kraj": "Kolumbia",
 "logo": "",
 "q": "Q5472511",
 "rok": 2010,
 "typ": "Q476028",
-"wariant": "Fortaleza CEIF"
+"wariant": "Fortaleza CEIF",
+"zrodloBarw": "enwiki"
 },
 "Fortaleza EC": {
 "barwy": [
@@ -30671,6 +30767,7 @@
 },
 "Fotbal Comuna Recea": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "CS_Academica_Recea",
 "kraj": "Rumunia",
 "logo": "",
@@ -30684,6 +30781,7 @@
 },
 "Foz do Iguaçu Futebol Clube": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Foz_do_Iguaçu_Futebol_Clube",
 "kraj": "Brazylia",
 "logo": "",
@@ -31025,6 +31123,7 @@
 },
 "GC Lucciana": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "GC_Lucciana",
 "kraj": "Francja",
 "logo": "",
@@ -31230,14 +31329,17 @@
 "zrodloBarw": "dbpedia"
 },
 "GOAL FC": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "GOAL_FC",
 "kraj": "Francja",
 "logo": "Grand Ouest Association Lyonnaise Football Club (logo).svg",
 "q": "Q3323135",
 "rok": 2000,
 "typ": "Q476028",
-"wariant": "GOAL FC"
+"wariant": "GOAL FC",
+"zrodloBarw": "enwiki"
 },
 "GPS Portland Phoenix": {
 "barwy": [],
@@ -31334,14 +31436,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Gala Fairydean Rovers F.C.": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffffff"
+],
 "enwiki": "Gala_Fairydean_Rovers_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q5517754",
 "rok": 2013,
 "typ": "Q476028",
-"wariant": "Gala Fairydean Rovers F.C."
+"wariant": "Gala Fairydean Rovers F.C.",
+"zrodloBarw": "enwiki"
 },
 "Galata SK (wyp.)": {
 "barwy": [],
@@ -31505,6 +31611,7 @@
 },
 "Gazişehir Gaziantep FK": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Gaziantep_F.K.",
 "kraj": "Turcja",
 "logo": "GFK-Official-Logo.png",
@@ -31617,24 +31724,30 @@
 "wariant": "Gençlerbirliği"
 },
 "Gençlerbirliği S.K.": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Gençlerbirliği_S.K.",
 "kraj": "Turcja",
 "logo": "",
 "q": "Q641373",
 "rok": 1923,
 "typ": "Q476028",
-"wariant": "Gençlerbirliği S.K."
+"wariant": "Gençlerbirliği S.K.",
+"zrodloBarw": "enwiki"
 },
 "Gençlerbirliği SK": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Gençlerbirliği_S.K.",
 "kraj": "Turcja",
 "logo": "",
 "q": "Q641373",
 "rok": 1923,
 "typ": "Q476028",
-"wariant": "Gençlerbirliği SK"
+"wariant": "Gençlerbirliği SK",
+"zrodloBarw": "enwiki"
 },
 "Gençlik Gücü T.S.K.": {
 "q": ""
@@ -31805,6 +31918,7 @@
 },
 "Gimpo FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Gimpo_FC",
 "kraj": "Korea Południowa",
 "logo": "",
@@ -31815,6 +31929,7 @@
 },
 "Giresunspor": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Giresunspor",
 "kraj": "Turcja",
 "logo": "",
@@ -31825,6 +31940,7 @@
 },
 "Giresunspor Kulübü": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Giresunspor",
 "kraj": "Turcja",
 "logo": "",
@@ -31920,14 +32036,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Glacis United F.C.": {
-"barwy": [],
+"barwy": [
+"#800030",
+"#99ccee"
+],
 "enwiki": "Glacis_United_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q3108385",
 "rok": 1965,
 "typ": "Q476028",
-"wariant": "Glacis United F.C."
+"wariant": "Glacis United F.C.",
+"zrodloBarw": "enwiki"
 },
 "Glenavon F.C.": {
 "barwy": [
@@ -31958,6 +32078,7 @@
 },
 "Gloria Buzău": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Gloria_Buzău",
 "kraj": "Rumunia",
 "logo": "",
@@ -32255,14 +32376,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Greenwich Borough F.C.": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ff0000"
+],
 "enwiki": "Greenwich_Borough_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q5291161",
 "rok": 1928,
 "typ": "Q476028",
-"wariant": "Greenwich Borough F.C."
+"wariant": "Greenwich Borough F.C.",
+"zrodloBarw": "enwiki"
 },
 "Greifswalder FC": {
 "barwy": [
@@ -32306,6 +32431,7 @@
 },
 "Gretna F.C. 2008": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Gretna_F.C._2008",
 "kraj": "Wielka Brytania",
 "logo": "",
@@ -32610,14 +32736,18 @@
 "q": ""
 },
 "Guernsey F.C.": {
-"barwy": [],
+"barwy": [
+"#32cd32",
+"#ffffff"
+],
 "enwiki": "Guernsey_F.C.",
 "kraj": "Guernsey",
 "logo": "",
 "q": "Q5327751",
 "rok": 2011,
 "typ": "Q476028",
-"wariant": "Guernsey F.C."
+"wariant": "Guernsey F.C.",
+"zrodloBarw": "enwiki"
 },
 "Guidonia Montecelio 1937 FC": {
 "barwy": [
@@ -32746,14 +32876,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Gyulai FC": {
-"barwy": [],
+"barwy": [
+"#000080"
+],
 "enwiki": "Gyulai_Termál_FC",
 "kraj": "Węgry",
 "logo": "",
 "q": "Q20439938",
 "rok": 1920,
 "typ": "Q476028",
-"wariant": "Gyulai FC"
+"wariant": "Gyulai FC",
+"zrodloBarw": "enwiki"
 },
 "Győri ETO FC": {
 "barwy": [

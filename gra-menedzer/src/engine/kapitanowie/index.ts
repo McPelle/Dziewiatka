@@ -160,7 +160,7 @@ export function przekazanieOpaski(s: StanGry, z: ZespolZOpaska, schodzi: string,
       : wybierzH([`©️ ${st} schodzi, opaskę kapitańską przejmuje ${kto}.`, `©️ Zmiana kapitana na boisku: opaskę po ${stD} zakłada ${kto}.`, `©️ Opaska wędruje dalej — od teraz nosi ją ${kto}.`], kl);
   const bramkarz = s.zawodnicy[nowy]?.poz === "BR" && (s.kluby[z.klubId]?.poziom ?? 9) <= 3;
   const roz = bramkarz ? rozmowcaZSedzia(s, z.klubId, z.naBoisku, nowy) : null;
-  return roz && roz !== nowy ? `${t} Kapitanem jest bramkarz, więc do rozmów z sędzią drużyna wskazuje ${krotko(s.zawodnicy[roz])}.` : t;
+  return roz && roz !== nowy ? `${t} Kapitanem jest bramkarz, więc do rozmów z sędzią drużyna wskazuje ${formy(s.zawodnicy[roz]).D}.` : t;
 }
 
 // ——— przed meczem: losowanie ———

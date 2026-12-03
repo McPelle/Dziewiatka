@@ -33,7 +33,7 @@ export function zlozNazwe(n: string): string {
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
 const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez", "academy", "akademia", "juvenil", "youth", "talang", "a"]);
-const OGOLNE = new Set(["cks", "mzks", "kulubu", "koninklijke", "ao", "ae", "aps", "gs", "ags", "pae", "mgs", "asd", "polisportiva", "vbv", "dvv", "kvv", "cs", "csm", "acs", "kfc", "rsc", "tsg", "fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
+const OGOLNE = new Set(["pfk", "krc", "kaa", "rsca", "ksc", "kas", "cks", "mzks", "kulubu", "koninklijke", "ao", "ae", "aps", "gs", "ags", "pae", "mgs", "asd", "polisportiva", "vbv", "dvv", "kvv", "cs", "csm", "acs", "kfc", "rsc", "tsg", "fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
   "lks", "gks", "mlks", "ulks", "glks", "lzs", "kks", "uks", "rks", "wks", "oks", "ts", "kp", "aks", "gwks", "mgks", "mzks", "gts", "kts", "sks", "wts"]);
 /** Klucz z nazwy bez znaczników rezerw (II, B, U-21, Castilla, Jong…). */
 export function bezRezerwKlucz(k: string): string { return k.split(" ").filter((t, i) => !REZ.has(t) || (i === 0 && t !== "jong")).join(" "); } // „B 1903”, „C…” na początku to nie rezerwy
@@ -62,14 +62,16 @@ function statyczne() {
   for (const [n, kl] of Object.entries(HERB_PO_NAZWIE)) if (HERBY[kl]) dodaj(herb, n, n);
   for (const [n, kl] of Object.entries(HERBY_DODATKOWE)) if (HERBY[kl]) dodaj(herb, n, n);
   const spoza = new Map<string, [string, string, string, number]>(), spozaLuz = new Map<string, [string, string, string, number]>();
-  const niejedn = new Set<string>();
+  const niejedn = new Set<string>(), kanon = new Set<string>();
   for (const w of KLUBY_SPOZA_SWIATA) {
     const k = zlozNazwe(w[0]); if (!spoza.has(k)) spoza.set(k, w);
     if (bezRezerwKlucz(k) !== k) continue; // rezerwy („Juventus U-23”) nie wchodzą do klucza luźnego — dziedziczą po pierwszej drużynie
     const l = luznyKlucz(k); const b = spozaLuz.get(l);
+    if (zlozNazwe(w[0]) === l) { spozaLuz.set(l, w); kanon.add(l); continue; } // „Galatasaray” — nazwa równa kluczowi rozstrzyga
+    if (kanon.has(l)) continue;
     if (b && b[0] !== w[0] && (b[1] !== w[1] || b[2] !== w[2])) niejedn.add(l); else if (!b) spozaLuz.set(l, w);
   }
-  for (const l of niejedn) spozaLuz.delete(l);
+  for (const l of niejedn) if (!kanon.has(l)) spozaLuz.delete(l);
   const aliasy = new Map(Object.entries(ALIASY_KLUBOW).map(([a, b]) => [zlozNazwe(a), b]));
   return (_stat = { herb, klucz, spoza, spozaLuz, aliasy });
 }
@@ -140,10 +142,26 @@ const MIASTA: [RegExp, string][] = [
   [/\bMińsk\b(?! Mazowiecki)/u, "Minsk"], [/\bMariupol\b/u, "Mariupol"], [/\bOdessa\b/u, "Odesa"], [/\bDonieck\b/u, "Donetsk"],
   [/\bLizbona\b/u, "Lisboa"], [/\bSewilla\b/u, "Sevilla"], [/\bWalencja\b/u, "Valencia"], [/\bKolonia\b/u, "Köln"], [/\bBruksela\b/u, "Bruxelles"],
   [/\bAntwerpia\b/u, "Antwerp"], [/\bKopenhaga\b/u, "København"], [/\bSztokholm\b/u, "Stockholm"], [/\bBazylea\b/u, "Basel"], [/\bGenewa\b/u, "Genève"],
+  [/\bBratysława\b/u, "Bratislava"], [/\bGałacz\b/u, "Galați"], [/\bBraszów\b/u, "Brașov"], [/\bPoniewież\b/u, "Panevėžys"], [/\bKowno\b/u, "Kaunas"],
+  [/\bRyga\b/u, "Riga"], [/\bErywań\b/u, "Yerevan"], [/\bTel Awiw\b/u, "Tel Aviv"], [/\bHajfa\b/u, "Haifa"], [/\bNiżny Nowogród\b/u, "Nizhny Novgorod"],
+  [/\bKluż(?:-Napoka)?\b/u, "Cluj"], [/\bJassy\b/u, "Iași"], [/\bKonstanca\b/u, "Constanța"], [/\bTyraspol\b/u, "Tiraspol"], [/\bKiszyniów\b/u, "Chișinău"],
   [/\bLucerna\b/u, "Luzern"], [/\bJanina\b/u, "Ioannina"], [/\bStambuł\b/u, "İstanbul"], [/\bTbilisi\b/u, "Tbilisi"], [/\bWilno\b/u, "Vilnius"],
 ];
 /** Warianty nazwy do ponownej próby: [nazwa, czy wolno szukać luźno]. Kolejność: akademia → klub macierzysty, miasto,
  *  człony łączone („Pogoń-Ekolog”, „Wulkan/MKS”), nazwa sponsorska na początku („Finishparkiet Drwęca …”, „Mieszko Piast …”). */
+/** Angielskie dopiski drużyn młodzieżowych/rezerw z Wikipedii („Tottenham Hotspur F.C. Reserves and Academy”,
+ *  „Celtic F.C. B Team and Academy”, „… Junior Team”, „… Under-23s”) — herb pierwszej drużyny. */
+const DOPISEK_EN = /\s+(?:Reserves and (?:Youth )?Academy|Development Squad and Academy|B Team and Academy|Youth Academy|Junior Team|Development Squad|Reserves|Academy|Under-?\d\ds?|U-?\d\ds?)$/u;
+/** Angielskie / rodzime nazwy miast → polskie egzonimy używane w danych gry („PFC CSKA Moscow” → „CSKA Moskwa”). */
+const MIASTA_PL: [RegExp, string][] = [
+  [/\bMoscow\b/u, "Moskwa"], [/\bKyiv\b|\bKiev\b/u, "Kijów"], [/\bKharkiv\b/u, "Charków"], [/\bLviv\b/u, "Lwów"], [/\bBucharest\b|\bBucureşti\b|\bBucurești\b/u, "Bukareszt"],
+  [/\bPrague\b|\bPraha\b/u, "Praga"], [/\bBelgrade\b|\bBeograd\b/u, "Belgrad"], [/\bZagreb\b/u, "Zagrzeb"], [/\bAthens\b/u, "Ateny"], [/\bVienna\b|\bWien\b/u, "Wiedeń"],
+  [/\bMunich\b|\bMünchen\b/u, "Monachium"], [/\bSaint Petersburg\b|\bSt\.? Petersburg\b/u, "Petersburg"], [/\bDonetsk\b/u, "Donieck"], [/\bTel Aviv\b/u, "Tel Awiw"],
+  [/\bBratislava\b/u, "Bratysława"], [/\bLisbon\b/u, "Lizbona"], [/\bTurin\b/u, "Turyn"], [/\bMilan\b/u, "Mediolan"], [/\bRome\b/u, "Rzym"], [/\bNaples\b/u, "Neapol"],
+  [/\bSeville\b/u, "Sewilla"], [/\bThessaloniki\b/u, "Saloniki"], [/\bZurich\b|\bZürich\b/u, "Zurych"], [/\bGeneva\b/u, "Genewa"], [/\bBasel\b/u, "Bazylea"],
+  [/\bCopenhagen\b/u, "Kopenhaga"], [/\bSofia\b/u, "Sofia"], [/\bMinsk\b/u, "Mińsk"], [/\bOdesa\b|\bOdessa\b/u, "Odessa"], [/\bRazgrad\b/u, "Razgrad"],
+  [/\bTbilisi\b/u, "Tbilisi"], [/\bVilnius\b/u, "Wilno"], [/\bRiga\b/u, "Ryga"], [/\bTallinn\b/u, "Tallinn"], [/\bYerevan\b/u, "Erywań"], [/\bBaku\b/u, "Baku"],
+];
 export function wariantyNazwy(n: string): [string, boolean, boolean, boolean][] {
   const w: [string, boolean, boolean, boolean][] = []; const byl = new Set([n]);
   /** luz — wolno szukać luźno (bez FC/KS, po początku nazwy); pl — przyjmujemy tylko klub ze świata / plik herbu (polskie kluby) */
@@ -151,6 +169,12 @@ export function wariantyNazwy(n: string): [string, boolean, boolean, boolean][] 
   const dodajW = (v: string, luz: boolean, pl = false, obciety = false) => { v = v.replace(/\s+/g, " ").trim(); if (v.split(" ").length >= 2 && !byl.has(v)) { byl.add(v); w.push([v, luz, pl, obciety]); } };
   let m = n; for (const [re, z] of MIASTA) m = m.replace(re, z);
   dodajW(m, true);
+  let mp = n; for (const [re, z] of MIASTA_PL) mp = mp.replace(re, z);
+  dodajW(mp, true);
+  const bezDop = n.replace(DOPISEK_EN, "").replace(DOPISEK_EN, "");
+  if (bezDop !== n) { dodajW(bezDop, true); let b2 = bezDop; for (const [re, z] of MIASTA_PL) b2 = b2.replace(re, z); dodajW(b2, true); }
+  if (/\bSt\.? (?=\p{Lu})/u.test(n)) dodajW(n.replace(/\bSt\.? (?=\p{Lu})/u, "Sankt "), true);       // „FC St. Gallen” → „FC Sankt Gallen”
+  else if (/\bSankt (?=\p{Lu})/u.test(n)) dodajW(n.replace(/\bSankt (?=\p{Lu})/u, "St. "), true);
   for (const baza of [n, m]) {
     const a = baza.replace(AKAD_PRZED, "").replace(AKAD_SROD, "");
     if (a !== baza) dodajW(a, true);
@@ -246,7 +270,8 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   };
   const aliasDla = (nn: string) => st.aliasy.get(zlozNazwe(nn)) ?? st.aliasy.get(bezRezerwKlucz(zlozNazwe(nn)));
   const alias = aliasDla(n);
-  const wynik = proba(n) ?? (alias ? proba(alias) ?? luzno(alias) : undefined) ?? luzno(n);
+  const pelna = (nazwa ?? "").trim();
+  const wynik = (pelna !== n ? proba(pelna) : undefined) ?? proba(n) ?? (alias ? proba(alias) ?? luzno(alias) : undefined) ?? luzno(n);
   if (wynik) return wynik;
   if (zapas) { const h = herbDlaNazwy(s, zapas, rodzajBrak); if (h.typ !== "nieznany") return h; } // „Astana (Kazachstan)” → „Astana”
   // szkoła / akademia klubu, nazwa sponsorska lub łączona, dawna nazwa miasta, polski egzonim → klub macierzysty / właściwy

@@ -38,6 +38,6 @@ liczy kolory sylwetki (pierścień ~3 px przy krawędzi alfy) i całego logo i s
 `hs` 1–3 (na webie `(hs+1) × drop-shadow 0,7 px`). Dodatkowo dobiera tło/obrys plakietki (kość słoniowa/biel/granat/grafit,
 ≥ 3:1) — używane tylko przez naszywki na strojach (`tloNaszywki` w `src/ui/naszywkiObraz.ts`). Zapis:
 `src/data/kontrastLogoLig.ts` (atomowo) + mapy nazwa ligi / wzór / klucz zasobu → plik. Uruchamiany automatycznie na końcu
-`scripts/herby-logotypy/logotypy.py`. W grze: `<LogoLigi … plakietka />` (w `LogoLigi.tsx` stała `BEZ_TLA = true` → samo logo
+`scripts/herby-logotypy/logotypy.py`. W grze: `<LogoLigi … plakietka />` (w `LogoLigi.tsx` plakietka = samo logo bez kafelka, pilnuje strażnik „herb-tlo” → samo logo
 + poświata); logo bez wpisu mierzone w przeglądarce canvasem (`src/ui/kontrastLogo.ts`, cache), a gdy się nie da — jasna poświata.
 `--arkusz` rysuje każde logo na granacie UI bez i z poświatą.

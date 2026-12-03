@@ -218,7 +218,7 @@ export class Widok360 {
       post.g.traverse((x) => {
         const m = x as THREE.Mesh; const cz = m.userData?.czesc as string | undefined;
         if (!m.isMesh) return;
-        if (!cz) { if (!(m.geometry instanceof THREE.CircleGeometry)) m.visible = false; return; } // dodatki postaci (numer z tyłu itp.)
+        if (!cz) { m.visible = false; return; } // dodatki postaci (numer z tyłu itp.)
         if (cz === "Skora" || cz === "Wlosy" || cz === "Lajkry" || cz === "Skarpety" || ((cz === "Przedramie" || cz === "Dlonie") && !br)) m.visible = false;
         else if (cz === "Koszulka" || cz === "Przedramie") bezCiala(m.material as THREE.Material, true);
         else if (cz === "Spodenki") bezCiala(m.material as THREE.Material, false);
@@ -227,7 +227,8 @@ export class Widok360 {
     }
     // poza: spokojne stanie (studio ruchu) — bez pozy T/A już w pierwszej klatce; dalej oddech i mikroruchy z klipu
     try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); } catch { /* postać proceduralna */ }
-    post.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.userData?.czesc) m.castShadow = true; });
+    // decyzja gracza: sam strój, bez tła — bez plamy cienia kontaktowego pod stopami (stworzPostac dokłada ją dla scen)
+    post.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh) return; if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) m.visible = false; else if (m.userData?.czesc) m.castShadow = true; });
     // stara postać → zwolnienie (geometrie modelu są współdzielone; dispose zwalnia tylko bufory GPU)
     if (this.postac) { this.obrotnica.remove(this.postac.g); try { zwolnijScene(this.postac.g); } catch { /* nic */ } }
     for (const t of this.tekstury) t.dispose();
