@@ -28,7 +28,8 @@ def main():
         im = Image.open(io.BytesIO(b)).convert("RGBA")
         if max(im.size) > 1600:
             s = 1600 / max(im.size); im = L._premul(im, (round(im.width * s), round(im.height * s)))
-        im = L.z_bialego(L.do_bajtow(im))
+        bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im)  # przezroczysty margines + biała karta → jedno tło
+        im = L.z_bialego(L.do_bajtow(bg))
         plik = f"assets/ligi/{e['klucz']}.png"
         prop = round(im.width / im.height, 3)
         przezr = float((np.array(im)[..., 3] < 16).mean())

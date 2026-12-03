@@ -300,7 +300,8 @@ def ligi():
             if e.get("bialeTlo"):  # emblemat na białej karcie (Keeza MZPN: okręgówka, A, B) — karta to tło, jak w IV/V lidze MZPN
                 if max(im.size) > 1600:  # zalewanie tła w Pythonie — najpierw rozsądny rozmiar (wynik i tak ≤ MAKS)
                     s = 1600 / max(im.size); im = _premul(im, (round(im.width * s), round(im.height * s)))
-                im = z_bialego(do_bajtow(im))
+                bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im)  # przezroczysty margines + biała karta → jedno tło
+                im = z_bialego(do_bajtow(bg))
             a = np.array(im)
             if (a[..., 3] < 250).mean() > 0.05:
                 if max(im.size) > 2400:  # pliki drukarskie (np. 3640×6579) — najpierw zmniejszyć

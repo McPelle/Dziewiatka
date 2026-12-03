@@ -2,6 +2,7 @@
 // Wszystko wpływa na mecz: mowa → motywacja na cały mecz, rozgrzewka → kondycja, „wejście w mecz" i ryzyko urazu.
 import { los, losInt, szansa, wybierz } from "./losuj";
 import type { MeczLive } from "./meczNaZywo";
+import { opaskaNaBoisku } from "./kapitanowie";
 import type { StanGry, Zawodnik } from "./types";
 import { jezykZawodnika, PO_JEZYKU, polski, rozumienie, type Kat } from "./jezyki";
 
@@ -41,7 +42,7 @@ export function rozmowySzatni(s: StanGry, m: MeczLive, etap: "przebranie" | "wyj
   const k = kontekst(s, m);
   const xi = moj(m).naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const law = moj(m).lawka.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
-  const kap = s.zawodnicy[s.kapitan ?? ""] && xi.some((z) => z.id === s.kapitan) ? s.zawodnicy[s.kapitan!] : [...xi].sort((a, b) => (b.atrybuty?.prz ?? b.umiej) - (a.atrybuty?.prz ?? a.umiej))[0];
+  const kap = s.zawodnicy[moj(m).opaska ?? opaskaNaBoisku(s, moj(m).klubId, moj(m).naBoisku) ?? ""] ?? [...xi].sort((a, b) => (b.atrybuty?.prz ?? b.umiej) - (a.atrybuty?.prz ?? a.umiej))[0]; // opaska: hierarchia kapitanów (engine/kapitanowie)
   const br = xi.find((z) => z.poz === "BR");
   const mlody = [...xi, ...law].filter((z) => z.wiek <= 20).sort((a, b) => a.wiek - b.wiek)[0];
   const weteran = [...xi].filter((z) => z.wiek >= 30 || z.cechy?.includes("weteran")).sort((a, b) => b.wiek - a.wiek)[0];
@@ -90,7 +91,7 @@ export function mowaPrzedMeczem(s: StanGry, m: MeczLive, t: MowaPrzed, opcje?: {
   const xi = moj(m).naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const morale = xi.reduce((a, z) => a + z.morale, 0) / Math.max(1, xi.length);
   const nerwowi = xi.filter((z) => z.cechy?.includes("nerwowy")).length;
-  const kap = s.zawodnicy[s.kapitan ?? ""] ?? [...xi].sort((a, b) => (b.atrybuty?.prz ?? b.umiej) - (a.atrybuty?.prz ?? a.umiej))[0];
+  const kap = s.zawodnicy[moj(m).opaska ?? opaskaNaBoisku(s, moj(m).klubId, moj(m).naBoisku) ?? ""] ?? s.zawodnicy[s.kapitan ?? ""] ?? [...xi].sort((a, b) => (b.atrybuty?.prz ?? b.umiej) - (a.atrybuty?.prz ?? a.umiej))[0];
   let e = 0, tekst = "";
   switch (t) {
     case "motywacja": e = k.underdog ? 0.05 : k.faworyt ? 0.01 : 0.03; tekst = `Panowie! ${k.underdog ? `Nikt w nas nie wierzy — ${k.on.nazwa} przyjechał po trzy punkty. ` : ""}Zostawcie dziś serce na tym boisku. Każdy pojedynek, każda piłka — nasza!`; break;

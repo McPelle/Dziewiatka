@@ -29,6 +29,7 @@ import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu }
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { naKadrzePrzedSkladem, reprezentacjeAktywne, reprezentacjeDo, reprezentacjeNowySezon } from "./generatorReprezentacji";
 import { powolaniWInnychKlubach, wniosekOPrzelozenie } from "./generatorSwiataReprezentacji";
+import { hierarchiaKapitanow, kapitanowieNowySezon, utrwalKapitanow } from "./kapitanowie";
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
@@ -411,7 +412,9 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   if (poczatek || !s.juniorRozgrywki) inicjujRozgrywkiJun(s);     // ligi i puchary juniorów w regionie (w trakcie sezonu — bez restartu)
   if (zmianaKlubu || poczatek) s.sponsorzy = sponsorzyStartowi(s); // umowy sponsorskie należą do klubu
   // Kapitan: największe przywództwo (prz) + cecha lider; pomocniczo doświadczenie i jakość.
-  s.kapitan = [...s.kluby[klubId].zawodnicy].sort((a, b) => kapitanScore(s.zawodnicy[b]) - kapitanScore(s.zawodnicy[a]))[0] ?? null;
+  // Hierarchia (kapitan, wice, 3.) — prawdziwa w Ekstraklasie/1./2. Lidze, inaczej AI (engine/kapitanowie); stary wybór gracza z innego klubu nie przechodzi.
+  if (s.kapitan && !s.kluby[klubId].zawodnicy.includes(s.kapitan)) s.kapitan = null;
+  s.kapitan = utrwalKapitanow(s, klubId)[0] ?? [...s.kluby[klubId].zawodnicy].sort((a, b) => kapitanScore(s.zawodnicy[b]) - kapitanScore(s.zawodnicy[a]))[0] ?? null;
   const k = s.kluby[klubId];
   const w = ustalWlasciciela(s, k);
   wiadomosc(s, `Witaj w klubie ${k.nazwa}! Cel zarządu: „${s.cel}”. Budżet: ${zl(k.kasa)}.`);
@@ -3057,6 +3060,7 @@ function nowySezonWlasciwy(s: StanGry) {
   } else {
     wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${s.ligi[nowyPoziom - 1].nazwa}. Cel zarządu: ${s.cel}.`);
   }
+  try { kapitanowieNowySezon(s); } catch (e) { console.warn("kapitanowie — nowy sezon", e); } // odejścia kapitanów: wicekapitan awansuje, AI dobiera kolejnych
   epokaPoSezonie(s, migEpoki); // historia alternatywna świata: nazwy, sponsorzy lig, stadiony, trenerzy, sędziowie, legendy, strażnik piramidy
   przygotujKolejke(s);
   aktualizujKronike(s);
@@ -3800,7 +3804,7 @@ export function radaDruzyny(s: StanGry, klubId: string): Zawodnik[] {
 }
 /** Wicekapitanowie klubu gracza (rada bez kapitana, maks. 2). */
 export function wicekapitanowie(s: StanGry): Zawodnik[] {
-  return radaDruzyny(s, s.mojKlub).filter((z) => z.id !== s.kapitan).slice(0, 2);
+  return hierarchiaKapitanow(s, s.mojKlub).slice(1, 3).map((id) => s.zawodnicy[id]).filter(Boolean); // engine/kapitanowie: wicekapitan i 3. kapitan
 }
 
 // ——— Wykonawcy stałych fragmentów gry ———

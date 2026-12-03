@@ -2,6 +2,7 @@ import { dlaczegoNieGra, wymogiPrzedMeczem } from "../engine/asystentPrzepisow";
 import { czyUE, limitSpozaUE } from "../engine/mecz";
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { ZespolyKlubu } from "./ZespolyKlubu";
+import { KapitanowieWybor } from "./KapitanowieWybor";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { zl } from "./format";
@@ -9,7 +10,7 @@ import { tekstRocznika } from "./wiekOsoby";
 import { autoSklad, FORMACJE, POZYCJE, przydzielSloty, silaSkladu } from "../engine/mecz";
 import { SKROT_POZ } from "../data/pozycje";
 import { dataKontraktu, jestMlodziezowcem, liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../engine/swiat";
-import { domyslnyWykonawca, poziomAkademii, treningiMoje, ustawWykonawca, wicekapitanowie, wykonawca, zwolnijZawodnika } from "../engine/sezon";
+import { domyslnyWykonawca, poziomAkademii, treningiMoje, ustawWykonawca, wykonawca, zwolnijZawodnika } from "../engine/sezon";
 import type { StanGry, Zawodnik } from "../engine/types";
 import { Akademia } from "./Akademia";
 import { BoiskoEdytor } from "./BoiskoEdytor";
@@ -189,12 +190,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           </Pressable>
         </Sekcja>
         <Sekcja tytul="Kapitan i stałe fragmenty" ikona="©️">
-          {s.kapitan && s.zawodnicy[s.kapitan] && (
-            <Text style={[st.maly, { marginTop: 4 }]}>Kapitan: <Text style={{ color: M.akcent, fontWeight: "700" }}>{s.zawodnicy[s.kapitan].imie} {s.zawodnicy[s.kapitan].nazwisko}</Text> (zmienisz w profilu zawodnika)</Text>
-          )}
-          {(() => { const wice = wicekapitanowie(s); return wice.length ? (
-            <Text style={[st.maly, { marginTop: 2 }]}>Rada drużyny (wicekapitanowie): {wice.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")}</Text>
-          ) : null; })()}
+          <KapitanowieWybor s={s} odswiez={odswiez} />
           <View style={{ marginTop: 6 }}>
             <Text style={st.maly}>⚽ Stałe fragmenty gry (wykonawcy):</Text>
             {([["karne", "Rzuty karne"], ["wolne", "Rzuty wolne"], ["rozne", "Rzuty rożne"]] as const).map(([r, etyk]) => {

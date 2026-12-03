@@ -133,6 +133,7 @@ export class Widok360 {
   private ostX = 0; private ostY = 0; private ostT = 0; private pinchD = 0; private tapT = 0; private tapXY = [0, 0]; private ruszyl = 0;
   private fpsT = 0; private fpsN = 0; private pomin = false; private tryb: Tryb360 = "postac";
   onDotyk?: () => void; onGotowy?: (ok: boolean) => void;
+  /** pojedyncze stuknięcie (bez przeciągania) — true: obsłużone na zewnątrz (np. otwarcie okna), bez dwukliku-resetu */ onStukniecie?: () => boolean;
 
   constructor(private host: HTMLElement, private o: { pelny: boolean }) {
     staty.widoki++;
@@ -311,9 +312,11 @@ export class Widok360 {
       if (!this.wsk.has(e.pointerId)) return;
       this.wsk.delete(e.pointerId); if (this.wsk.size) { const [a] = [...this.wsk.values()]; this.ostX = a.x; this.ostY = a.y; this.pinchD = 0; return; }
       this.trzyma = false; h.style.cursor = "grab";
-      if (e.timeStamp - this.ostT > 140) this.v = 0; // palec stał przed puszczeniem — bez rzutu
+      // palec stał przed puszczeniem — bez rzutu; próg 250 ms: przy wolnej klatce (słabe GPU) zdarzenie puszczenia przychodzi później niż ruch
+      if (e.timeStamp - this.ostT > 250) this.v = 0;
       this.v = ogr(this.v, -14, 14);
       // podwójne stuknięcie (dotyk) = reset
+      if (e.type === "pointerup" && this.ruszyl < 8 && this.onStukniecie?.()) { this.budz(); return; }
       if (e.type === "pointerup" && this.ruszyl < 8) {
         const t = performance.now(), p = xy(e);
         if (t - this.tapT < 320 && Math.hypot(p.x - this.tapXY[0], p.y - this.tapXY[1]) < 30) { this.tapT = 0; this.reset(); } else { this.tapT = t; this.tapXY = [p.x, p.y]; }

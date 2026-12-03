@@ -23662,14 +23662,17 @@
 "wariant": "FC Progrès Niedercorn"
 },
 "FC Progrès Niederkorn": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "FC_Progrès_Niederkorn",
 "kraj": "Luksemburg",
 "logo": "",
 "q": "Q933046",
 "rok": 1919,
 "typ": "Q15944511",
-"wariant": "FC Progrès Niederkorn"
+"wariant": "FC Progrès Niederkorn",
+"zrodloBarw": "enwiki"
 },
 "FC Prykarpattia Ivano-Frankivsk (1998)": {
 "barwy": [
@@ -23715,6 +23718,7 @@
 },
 "FC Rapid Ghidighici": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Rapid_Ghidighici_(2005–2008)",
 "kraj": "Mołdawia",
 "logo": "",
@@ -23766,6 +23770,7 @@
 },
 "FC Ripensia Timișoara": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Ripensia_Timișoara",
 "kraj": "Rumunia",
 "logo": "",
@@ -23775,14 +23780,17 @@
 "wariant": "FC Ripensia Timișoara"
 },
 "FC Rodina Moscow": {
-"barwy": [],
+"barwy": [
+"#0042ff"
+],
 "enwiki": "FC_Rodina_Moscow",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q66210522",
 "rok": 2015,
 "typ": "Q476028",
-"wariant": "FC Rodina Moscow"
+"wariant": "FC Rodina Moscow",
+"zrodloBarw": "enwiki"
 },
 "FC Rosengård 1917": {
 "barwy": [
@@ -23893,14 +23901,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Ruggell": {
-"barwy": [],
+"barwy": [
+"#008000",
+"#ffffff"
+],
 "enwiki": "FC_Ruggell",
 "kraj": "Liechtenstein",
 "logo": "",
 "q": "Q1387600",
 "rok": 1958,
 "typ": "Q847017",
-"wariant": "FC Ruggell"
+"wariant": "FC Ruggell",
+"zrodloBarw": "enwiki"
 },
 "FC Rukh Lviv": {
 "barwy": [
@@ -23961,6 +23973,7 @@
 },
 "FC Saint-Louis Neuweg": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Saint-Louis_Neuweg",
 "kraj": "Francja",
 "logo": "Logo FC Saint-Louis Neuweg - 2020.svg",
@@ -23971,6 +23984,7 @@
 },
 "FC Saksan": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Saksan",
 "kraj": "Mołdawia",
 "logo": "",
@@ -24024,14 +24038,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Sankt Pauli": {
-"barwy": [],
+"barwy": [
+"#3d2e27"
+],
 "enwiki": "FC_St._Pauli",
 "kraj": "Niemcy",
 "logo": "",
 "q": "Q6463",
 "rok": 1910,
 "typ": "Q476028",
-"wariant": "FC Sankt Pauli"
+"wariant": "FC Sankt Pauli",
+"zrodloBarw": "enwiki"
 },
 "FC Santboià": {
 "barwy": [
@@ -24051,6 +24068,7 @@
 },
 "FC Sasco Tbilisi": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Sasco_Tbilisi",
 "kraj": "Gruzja",
 "logo": "",
@@ -24061,6 +24079,7 @@
 },
 "FC Saxan": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Saksan",
 "kraj": "Mołdawia",
 "logo": "",
@@ -24111,14 +24130,18 @@
 "q": ""
 },
 "FC Sellier & Bellot Vlašim": {
-"barwy": [],
+"barwy": [
+"#27408b",
+"#0841a9"
+],
 "enwiki": "FC_Sellier_&_Bellot_Vlašim",
 "kraj": "Czechy",
 "logo": "",
 "q": "Q1138206",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "FC Sellier & Bellot Vlašim"
+"wariant": "FC Sellier & Bellot Vlašim",
+"zrodloBarw": "enwiki"
 },
 "FC Seoul": {
 "barwy": [
@@ -24166,6 +24189,7 @@
 },
 "FC Sevastopol-2": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Sevastopol-2",
 "kraj": "Ukraina",
 "logo": "",
@@ -24322,6 +24346,7 @@
 },
 "FC Slavia Karlovy Vary": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Slavia_Karlovy_Vary",
 "kraj": "Czechy",
 "logo": "",
@@ -24359,17 +24384,22 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Slivnishki Geroy": {
-"barwy": [],
+"barwy": [
+"#ee6611",
+"#000000"
+],
 "enwiki": "FC_Slivnishki_Geroy_Slivnitsa",
 "kraj": "Bułgaria",
 "logo": "",
 "q": "Q5423722",
 "rok": 1924,
 "typ": "Q476028",
-"wariant": "FC Slivnishki Geroy"
+"wariant": "FC Slivnishki Geroy",
+"zrodloBarw": "enwiki"
 },
 "FC Slovan Hlohovec": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Slovan_Hlohovec",
 "kraj": "Słowacja",
 "logo": "",
@@ -24417,6 +24447,7 @@
 },
 "FC Sochaux-Montbéliard": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Sochaux-Montbéliard",
 "kraj": "Francja",
 "logo": "",
@@ -24427,6 +24458,7 @@
 },
 "FC Sochaux-Montbéliard II": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Sochaux-Montbéliard",
 "kraj": "Francja",
 "logo": "",
@@ -24528,34 +24560,44 @@
 "zrodloBarw": "dbpedia"
 },
 "FC St. Gallen": {
-"barwy": [],
+"barwy": [
+"#087b57",
+"#ffffff"
+],
 "enwiki": "FC_St._Gallen",
 "kraj": "Szwajcaria",
 "logo": "FC St. Gallen logo.svg",
 "q": "Q659212",
 "rok": 1879,
 "typ": "Q476028",
-"wariant": "FC St. Gallen"
+"wariant": "FC St. Gallen",
+"zrodloBarw": "enwiki"
 },
 "FC St. Pauli": {
-"barwy": [],
+"barwy": [
+"#3d2e27"
+],
 "enwiki": "FC_St._Pauli",
 "kraj": "Niemcy",
 "logo": "",
 "q": "Q6463",
 "rok": 1910,
 "typ": "Q476028",
-"wariant": "FC St. Pauli"
+"wariant": "FC St. Pauli",
+"zrodloBarw": "enwiki"
 },
 "FC St. Pauli II": {
-"barwy": [],
+"barwy": [
+"#3d2e27"
+],
 "enwiki": "FC_St._Pauli",
 "kraj": "Niemcy",
 "logo": "",
 "q": "Q6463",
 "rok": 1910,
 "typ": "Q476028",
-"wariant": "FC St. Pauli"
+"wariant": "FC St. Pauli",
+"zrodloBarw": "enwiki"
 },
 "FC St. Veit": {
 "barwy": [
@@ -24637,6 +24679,7 @@
 },
 "FC Suhareka": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Suhareka",
 "kraj": "Kosowo",
 "logo": "",
@@ -24690,6 +24733,7 @@
 },
 "FC Sète 34": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "SC_Sète",
 "kraj": "Francja",
 "logo": "",
@@ -24717,6 +24761,7 @@
 },
 "FC Tavria-Skif Rozdol": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Tavria-Skif_Rozdol",
 "kraj": "Ukraina",
 "logo": "",
@@ -24726,14 +24771,17 @@
 "wariant": "FC Tavria-Skif Rozdol"
 },
 "FC Telavi": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "FC_Telavi",
 "kraj": "Gruzja",
 "logo": "",
 "q": "Q60658427",
 "rok": 2016,
 "typ": "Q476028",
-"wariant": "FC Telavi"
+"wariant": "FC Telavi",
+"zrodloBarw": "enwiki"
 },
 "FC Thalwil": {
 "barwy": [],
@@ -24799,14 +24847,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Torpedo Armavir": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000000"
+],
 "enwiki": "FC_Armavir_(Russia)",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q4461295",
 "rok": 1959,
 "typ": "Q476028",
-"wariant": "FC Torpedo Armavir"
+"wariant": "FC Torpedo Armavir",
+"zrodloBarw": "enwiki"
 },
 "FC Torpedo Moscow": {
 "barwy": [
@@ -24849,14 +24901,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Trollhättan": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "FC_Trollhättan",
 "kraj": "Szwecja",
 "logo": "FC Trollhättan logo.svg",
 "q": "Q942443",
 "rok": 2001,
 "typ": "Q476028",
-"wariant": "FC Trollhättan"
+"wariant": "FC Trollhättan",
+"zrodloBarw": "enwiki"
 },
 "FC Tsarsko Selo Sofia": {
 "barwy": [
@@ -24970,6 +25025,7 @@
 },
 "FC Unirea Constanța": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Unirea_Constanța",
 "kraj": "Rumunia",
 "logo": "",
@@ -24992,6 +25048,7 @@
 },
 "FC Ural Yekaterinburg": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Ural_Yekaterinburg",
 "kraj": "Rosja",
 "logo": "",
@@ -25002,6 +25059,7 @@
 },
 "FC Ural-2 Yekaterinburg": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Ural-2_Yekaterinburg",
 "kraj": "Rosja",
 "logo": "",
@@ -25055,6 +25113,7 @@
 },
 "FC Uzhhorod": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Uzhhorod",
 "kraj": "Ukraina",
 "logo": "",
@@ -25120,6 +25179,7 @@
 },
 "FC Vaslui": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Vaslui",
 "kraj": "Rumunia",
 "logo": "",
@@ -25130,6 +25190,7 @@
 },
 "FC Vaulx-en-Velin": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Vaulx-en-Velin",
 "kraj": "Francja",
 "logo": "",
@@ -25224,6 +25285,7 @@
 },
 "FC Veszprém": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Veszprém",
 "kraj": "Węgry",
 "logo": "",
@@ -25271,6 +25333,7 @@
 },
 "FC Viitorul Constanța": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Viitorul_Constanța",
 "kraj": "Rumunia",
 "logo": "FC Viitorul 2017 badge.svg",
@@ -25312,6 +25375,7 @@
 },
 "FC Viktoria Otrokovice": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Zlínsko",
 "kraj": "Czechy",
 "logo": "",
@@ -25646,14 +25710,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Yunist Chernihiv": {
-"barwy": [],
+"barwy": [
+"#00dddd",
+"#3b444b"
+],
 "enwiki": "FC_Yunist_Chernihiv",
 "kraj": "Ukraina",
 "logo": "",
 "q": "Q104857256",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "FC Yunist Chernihiv"
+"wariant": "FC Yunist Chernihiv",
+"zrodloBarw": "enwiki"
 },
 "FC Zalău": {
 "barwy": [
@@ -25915,14 +25983,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FCM Traiskirchen": {
-"barwy": [],
+"barwy": [
+"#5b92d2",
+"#000000"
+],
 "enwiki": "FCM_Traiskirchen",
 "kraj": "Austria",
 "logo": "",
 "q": "Q27870240",
 "rok": 2008,
 "typ": "Q476028",
-"wariant": "FCM Traiskirchen"
+"wariant": "FCM Traiskirchen",
+"zrodloBarw": "enwiki"
 },
 "FCM Târgu Mureș": {
 "barwy": [
@@ -25997,6 +26069,7 @@
 },
 "FCV Farul II Constanța": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FCV_Farul_II_Constanța",
 "kraj": "Rumunia",
 "logo": "",
@@ -26038,14 +26111,18 @@
 "q": ""
 },
 "FH (men's football)": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000000"
+],
 "enwiki": "FH_(men's_football)",
 "kraj": "Islandia",
 "logo": "",
 "q": "Q97516218",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "FH men's football"
+"wariant": "FH men's football",
+"zrodloBarw": "enwiki"
 },
 "FH Hafnarfjörður": {
 "barwy": [
@@ -26061,14 +26138,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FH men's football": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000000"
+],
 "enwiki": "FH_(men's_football)",
 "kraj": "Islandia",
 "logo": "",
 "q": "Q97516218",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "FH men's football"
+"wariant": "FH men's football",
+"zrodloBarw": "enwiki"
 },
 "FK 11 Oktomvri": {
 "barwy": [
@@ -26351,6 +26432,7 @@
 },
 "FK Blansko": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FK_Blansko",
 "kraj": "Czechy",
 "logo": "",
@@ -26373,27 +26455,35 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Bor 1919": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000000"
+],
 "enwiki": "FK_Bor_1919",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q2123289",
 "rok": 1919,
 "typ": "Q476028",
-"wariant": "FK Bor 1919"
+"wariant": "FK Bor 1919",
+"zrodloBarw": "enwiki"
 },
 "FK Borac 1926": {
 "q": ""
 },
 "FK Borac Čačak": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#ff0000"
+],
 "enwiki": "FK_Borac_1926",
 "kraj": "Serbia",
 "logo": "",
 "q": "Q754310",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "FK Borac Čačak"
+"wariant": "FK Borac Čačak",
+"zrodloBarw": "enwiki"
 },
 "FK Borec": {
 "barwy": [
@@ -26473,14 +26563,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Buxoro": {
-"barwy": [],
+"barwy": [
+"#000066"
+],
 "enwiki": "FC_Bukhara",
 "kraj": "Uzbekistan",
 "logo": "",
 "q": "Q1263906",
 "rok": 1989,
 "typ": "Q476028",
-"wariant": "FK Buxoro"
+"wariant": "FK Buxoro",
+"zrodloBarw": "enwiki"
 },
 "FK Cement Beočin": {
 "barwy": [
@@ -26552,6 +26645,7 @@
 },
 "FK Csíkszereda Miercurea Ciuc": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FK_Csíkszereda_Miercurea_Ciuc",
 "kraj": "Rumunia",
 "logo": "",
@@ -26561,14 +26655,17 @@
 "wariant": "FK Csíkszereda Miercurea Ciuc"
 },
 "FK Czernomoriec Sewastopol": {
-"barwy": [],
+"barwy": [
+"#0018a8"
+],
 "enwiki": "FC_Sevastopol_(2014)",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q17577095",
 "rok": 2014,
 "typ": "Q476028",
-"wariant": "FK Czernomoriec Sewastopol"
+"wariant": "FK Czernomoriec Sewastopol",
+"zrodloBarw": "enwiki"
 },
 "FK Czyta": {
 "barwy": [
@@ -26628,14 +26725,18 @@
 "wariant": "FK Dolní Němčí"
 },
 "FK Donji Srem Pećinci": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#000000"
+],
 "enwiki": "FK_Donji_Srem_2015",
 "kraj": "Serbia",
 "logo": "Logo FK Donji Srem.svg",
 "q": "Q1388862",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "FK Donji Srem Pećinci"
+"wariant": "FK Donji Srem Pećinci",
+"zrodloBarw": "enwiki"
 },
 "FK Dubnica": {
 "q": ""
@@ -26700,6 +26801,7 @@
 },
 "FK Fauske/Sprint": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Sprint",
 "kraj": "Norwegia",
 "logo": "",
@@ -26712,24 +26814,31 @@
 "q": ""
 },
 "FK Fyllingsdalen": {
-"barwy": [],
+"barwy": [
+"#8d38c9"
+],
 "enwiki": "FK_Fyllingsdalen",
 "kraj": "Norwegia",
 "logo": "",
 "q": "Q5426142",
 "rok": 2011,
 "typ": "Q476028",
-"wariant": "FK Fyllingsdalen"
+"wariant": "FK Fyllingsdalen",
+"zrodloBarw": "enwiki"
 },
 "FK Gjøvik-Lyn": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#000000"
+],
 "enwiki": "SK_Gjøvik-Lyn",
 "kraj": "Norwegia",
 "logo": "",
 "q": "Q2408120",
 "rok": 1902,
 "typ": "Q476028",
-"wariant": "FK Gjøvik-Lyn"
+"wariant": "FK Gjøvik-Lyn",
+"zrodloBarw": "enwiki"
 },
 "FK Goražde": {
 "barwy": [],
