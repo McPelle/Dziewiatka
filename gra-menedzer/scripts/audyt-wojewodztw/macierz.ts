@@ -40,9 +40,10 @@ mkdirSync(WYJ, { recursive: true });
 const proc = (a: number, b: number) => b ? Math.round((100 * a) / b) : 0;
 const czytaj = (p: string) => readFileSync(join(KORZEN, p), "utf8");
 
-// ——— Herby: klucz → plik (herby.ts i herbyGen.ts parsowane tekstowo — require() PNG nie działa w Node) ———
+// ——— Herby: klucz → plik (herby.ts, herbyGen.ts i herbyOryginaly.ts parsowane tekstowo — require() PNG nie działa w Node) ———
+// herbyOryginaly.ts: herby `or-*` z publicznych źródeł (scripts/oryginaly) — w grze dołączane do HERBY (Object.assign w herby.ts).
 const PLIK_HERBU: Record<string, string> = {};
-for (const f of ["src/data/herby.ts", "src/data/herbyGen.ts"])
+for (const f of ["src/data/herby.ts", "src/data/herbyGen.ts", "src/data/herbyOryginaly.ts"])
   for (const m of czytaj(f).matchAll(/"([^"]+)":\s*require\("([^"]+)"\)/g)) PLIK_HERBU[m[1]] = join(KORZEN, "src/data", m[2]);
 const herbIstnieje = (klucz?: string) => !!klucz && !!PLIK_HERBU[klucz] && existsSync(PLIK_HERBU[klucz]);
 const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/; // jak ui/Herb.tsx

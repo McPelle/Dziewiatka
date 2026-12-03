@@ -33,14 +33,15 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
     el.appendChild(renderer.domElement);
     const war = warunkiWidokuStadionu(s, klub, { noc }); // pora roku i aura z daty gry + generatora pogody
-    const jestNoc = war.noc, jestWieczor = war.wieczor;
     const scena = new THREE.Scene();
     // studio pogody i światła (pogodaSwiatlo/): niebo z chmurami, słońce z DATY GRY i szerokości geograficznej miasta klubu
     // (godzina — z zegara telefonu, jak dotąd pora tła), aura z generatora pogody (opady, mgła, zachmurzenie), ekspozycja;
     // lekkie światło bez spotów i cieni
     const teraz = new Date(), dataS = (() => { try { const d = s?.ligi?.length ? dataGry(s) : null; return d && !isNaN(+d) ? d : new Date(2026, 8, 15); } catch { return new Date(2026, 8, 15); } })();
     let ziarno: number | undefined; try { ziarno = s ? ziarnoPogody({ ...s } as StanGry) : undefined; } catch { ziarno = undefined; }
-    const planS = planPogodySwiatla({ data: dataS, godz: noc ? 21 : teraz.getHours() + teraz.getMinutes() / 60, klub, ziarno, noc: jestNoc, telefon: /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? ""), lekka });
+    const planS = planPogodySwiatla({ data: dataS, godz: noc ? 21 : teraz.getHours() + teraz.getMinutes() / 60, klub, ziarno, noc, telefon: /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? ""), lekka });
+    // noc / wieczór z położenia słońca w dniu gry (w czerwcu o 20:00 jeszcze jasno, w grudniu o 16:30 już ciemno)
+    const jestNoc = noc ?? planS.wysSt < -4, jestWieczor = !jestNoc && planS.wysSt < 8;
     const swiatlo = swiatloMenu(scena, renderer, planS);
     const stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka, budowy: s?.budowy });
     // materiały „lekkie" (Lambert): wygląd prawie ten sam, a iPhone przygotowuje je w ułamku sekundy
