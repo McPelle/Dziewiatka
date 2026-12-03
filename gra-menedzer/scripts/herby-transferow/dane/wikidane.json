@@ -61420,6 +61420,7 @@
 },
 "Tistedalens TIF": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Tistedalens_TIF",
 "kraj": "Norwegia",
 "logo": "",
@@ -61469,14 +61470,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Tokyo Verdy": {
-"barwy": [],
+"barwy": [
+"#008000"
+],
 "enwiki": "Tokyo_Verdy",
 "kraj": "Japonia",
 "logo": "TOKYO VERDY Club emblem.png",
 "q": "Q620499",
 "rok": 1969,
 "typ": "Q476028",
-"wariant": "Tokyo Verdy"
+"wariant": "Tokyo Verdy",
+"zrodloBarw": "enwiki"
 },
 "Toledo Colônia Work": {
 "barwy": [
@@ -61539,20 +61543,25 @@
 "wariant": "Tomori Berat"
 },
 "Tonbridge Angels F.C.": {
-"barwy": [],
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
 "enwiki": "Tonbridge_Angels_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q2564389",
 "rok": 1947,
 "typ": "Q476028",
-"wariant": "Tonbridge Angels F.C."
+"wariant": "Tonbridge Angels F.C.",
+"zrodloBarw": "enwiki"
 },
 "Tondela": {
 "q": ""
 },
 "Tonnerre d’Abomey FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Tonnerre_d'Abomey_FC",
 "kraj": "Benin",
 "logo": "",
@@ -61727,14 +61736,17 @@
 "wariant": "Tottenham Hotspur"
 },
 "Tottenham Hotspur F.C. Reserves and Academy": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Tottenham_Hotspur_F.C._Under-21s_and_Academy",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q7828451",
 "rok": 1882,
 "typ": "Q476028",
-"wariant": "Tottenham Hotspur F.C. Reserves and Academy"
+"wariant": "Tottenham Hotspur F.C. Reserves and Academy",
+"zrodloBarw": "enwiki"
 },
 "Toulouse FC": {
 "barwy": [
@@ -61832,6 +61844,7 @@
 },
 "Training Center of Racing Club of Strasbourg": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "RC_Strasbourg_Alsace_Academy",
 "kraj": "Francja",
 "logo": "",
@@ -61912,14 +61925,18 @@
 "q": ""
 },
 "Tritium Calcio 1908": {
-"barwy": [],
+"barwy": [
+"#2358d5",
+"#ffffff"
+],
 "enwiki": "Tritium_Calcio_1908",
 "kraj": "Włochy",
 "logo": "",
 "q": "Q2273813",
 "rok": 1908,
 "typ": "Q476028",
-"wariant": "Tritium Calcio 1908"
+"wariant": "Tritium Calcio 1908",
+"zrodloBarw": "enwiki"
 },
 "Trollhättans FK": {
 "barwy": [],
@@ -61947,6 +61964,7 @@
 },
 "Tropical Coriano": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "ASD_Tropical_Coriano",
 "kraj": "Włochy",
 "logo": "",
@@ -61957,6 +61975,7 @@
 },
 "Troyes AC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "ES_Troyes_AC",
 "kraj": "Francja",
 "logo": "ES Troyes AC.svg",
@@ -61984,6 +62003,7 @@
 },
 "Trélissac-Antonne Périgord FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Trélissac-Antonne_Périgord_FC",
 "kraj": "Francja",
 "logo": "",
@@ -62058,54 +62078,71 @@
 "q": ""
 },
 "Tuzlaspor": {
-"barwy": [],
+"barwy": [
+"#ffd800"
+],
 "enwiki": "Beykoz_Anadoluspor",
 "kraj": "Turcja",
 "logo": "",
 "q": "Q15060070",
 "rok": 1954,
 "typ": "Q476028",
-"wariant": "Tuzlaspor"
+"wariant": "Tuzlaspor",
+"zrodloBarw": "enwiki"
 },
 "Tvøroyrar Bóltfelag": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Tvøroyrar_Bóltfelag",
 "kraj": "Wyspy Owcze",
 "logo": "",
 "q": "Q778858",
 "rok": 1892,
 "typ": "Q476028",
-"wariant": "Tvøroyrar Bóltfelag"
+"wariant": "Tvøroyrar Bóltfelag",
+"zrodloBarw": "enwiki"
 },
 "Täby FK": {
-"barwy": [],
+"barwy": [
+"#0033ff",
+"#000000"
+],
 "enwiki": "Täby_FK",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q74122744",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Täby FK"
+"wariant": "Täby FK",
+"zrodloBarw": "enwiki"
 },
 "Tërbuni Pukë": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "KF_Tërbuni",
 "kraj": "Albania",
 "logo": "",
 "q": "Q1965073",
 "rok": 1939,
 "typ": "Q476028",
-"wariant": "Tërbuni Pukë"
+"wariant": "Tërbuni Pukë",
+"zrodloBarw": "enwiki"
 },
 "Tölö IF": {
-"barwy": [],
+"barwy": [
+"#3eb489",
+"#000000"
+],
 "enwiki": "Tölö_IF",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q7862336",
 "rok": 1932,
 "typ": "Q476028",
-"wariant": "Tölö IF"
+"wariant": "Tölö IF",
+"zrodloBarw": "enwiki"
 },
 "Türkgücü München": {
 "barwy": [],
@@ -62131,14 +62168,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Tłoki Gorzyce": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "Stal_Gorzyce",
 "kraj": "Polska",
 "logo": "",
 "q": "Q7862605",
 "rok": 1951,
 "typ": "Q476028",
-"wariant": "Tłoki Gorzyce"
+"wariant": "Tłoki Gorzyce",
+"zrodloBarw": "enwiki"
 },
 "U.C. Sampdoria": {
 "barwy": [
@@ -62377,6 +62417,7 @@
 },
 "U.S. Siracusa": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "US_Siracusa",
 "kraj": "Włochy",
 "logo": "",
@@ -62415,6 +62456,7 @@
 },
 "U.S.C. Paredes": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "U.S.C._Paredes",
 "kraj": "Portugalia",
 "logo": "",
@@ -62454,14 +62496,18 @@
 "q": ""
 },
 "UB Lebrijana": {
-"barwy": [],
+"barwy": [
+"#87ceeb",
+"#ffffff"
+],
 "enwiki": "UB_Lebrijana",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q55642449",
 "rok": 1928,
 "typ": "Q847017",
-"wariant": "UB Lebrijana"
+"wariant": "UB Lebrijana",
+"zrodloBarw": "enwiki"
 },
 "UC AlbinoLeffe": {
 "barwy": [
@@ -62509,6 +62555,7 @@
 },
 "UCD A.F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "University_College_Dublin_A.F.C.",
 "kraj": "Irlandia",
 "logo": "",
@@ -62822,14 +62869,18 @@
 "zrodloBarw": "dbpedia"
 },
 "UD Tegueste": {
-"barwy": [],
+"barwy": [
+"#4cbb17",
+"#ffffff"
+],
 "enwiki": "UD_Tegueste",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q7864301",
 "rok": 1958,
 "typ": "Q476028",
-"wariant": "UD Tegueste"
+"wariant": "UD Tegueste",
+"zrodloBarw": "enwiki"
 },
 "UD Vecindario": {
 "barwy": [
@@ -62889,6 +62940,7 @@
 },
 "UE Engordany": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "UE_Engordany",
 "kraj": "Andora",
 "logo": "",
@@ -62898,14 +62950,18 @@
 "wariant": "UE Engordany"
 },
 "UE Figueres": {
-"barwy": [],
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
 "enwiki": "UE_Figueres",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q742953",
 "rok": 1919,
 "typ": "Q476028",
-"wariant": "UE Figueres"
+"wariant": "UE Figueres",
+"zrodloBarw": "enwiki"
 },
 "UE Llagostera": {
 "barwy": [],
@@ -62945,14 +63001,18 @@
 "q": ""
 },
 "UE Rapitenca": {
-"barwy": [],
+"barwy": [
+"#6495ed",
+"#ffffff"
+],
 "enwiki": "UE_Rapitenca",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q2921286",
 "rok": 1930,
 "typ": "Q476028",
-"wariant": "UE Rapitenca"
+"wariant": "UE Rapitenca",
+"zrodloBarw": "enwiki"
 },
 "UE Sant Andreu": {
 "barwy": [
@@ -63092,14 +63152,17 @@
 "q": ""
 },
 "UM Escobedo": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "UM_Escobedo",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q943938",
 "rok": 1917,
 "typ": "Q476028",
-"wariant": "UM Escobedo"
+"wariant": "UM Escobedo",
+"zrodloBarw": "enwiki"
 },
 "UMF Grindavík": {
 "barwy": [],
@@ -63177,24 +63240,32 @@
 "q": ""
 },
 "US Avellino": {
-"barwy": [],
+"barwy": [
+"#3d8776",
+"#008000"
+],
 "enwiki": "US_Avellino_1912",
 "kraj": "Włochy",
 "logo": "",
 "q": "Q298217",
 "rok": 1912,
 "typ": "Q15944511",
-"wariant": "US Avellino"
+"wariant": "US Avellino",
+"zrodloBarw": "enwiki"
 },
 "US Avellino 1912": {
-"barwy": [],
+"barwy": [
+"#3d8776",
+"#008000"
+],
 "enwiki": "US_Avellino_1912",
 "kraj": "Włochy",
 "logo": "",
 "q": "Q298217",
 "rok": 1912,
 "typ": "Q15944511",
-"wariant": "US Avellino 1912"
+"wariant": "US Avellino 1912",
+"zrodloBarw": "enwiki"
 },
 "US Avranches": {
 "barwy": [
@@ -63212,6 +63283,7 @@
 },
 "US Boulogne": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "US_Boulogne",
 "kraj": "Francja",
 "logo": "",
@@ -63222,6 +63294,7 @@
 },
 "US Boulogne Côte d'Opale": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "US_Boulogne",
 "kraj": "Francja",
 "logo": "",
@@ -63285,14 +63358,17 @@
 "zrodloBarw": "dbpedia"
 },
 "US Colomiers Football": {
-"barwy": [],
+"barwy": [
+"#003cd8"
+],
 "enwiki": "US_Colomiers_Football",
 "kraj": "Francja",
 "logo": "",
 "q": "Q3550486",
 "rok": 1932,
 "typ": "Q476028",
-"wariant": "US Colomiers Football"
+"wariant": "US Colomiers Football",
+"zrodloBarw": "enwiki"
 },
 "US Concarneau": {
 "barwy": [
@@ -63321,20 +63397,24 @@
 "zrodloBarw": "dbpedia"
 },
 "US Créteil-Lusitanos": {
-"barwy": [],
+"barwy": [
+"#0000dd"
+],
 "enwiki": "Union_Sportive_Créteil_Football",
 "kraj": "Francja",
 "logo": "",
 "q": "Q492159",
 "rok": 1936,
 "typ": "Q476028",
-"wariant": "US Créteil-Lusitanos"
+"wariant": "US Créteil-Lusitanos",
+"zrodloBarw": "enwiki"
 },
 "US Goëlly": {
 "q": ""
 },
 "US Granville": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "US_Granville",
 "kraj": "Francja",
 "logo": "",
@@ -63422,14 +63502,17 @@
 "wariant": "US Livorno 1915"
 },
 "US Luksemburg": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "Union_Luxembourg",
 "kraj": "Luksemburg",
 "logo": "",
 "q": "Q730907",
 "rok": 1925,
 "typ": "Q476028",
-"wariant": "US Luksemburg"
+"wariant": "US Luksemburg",
+"zrodloBarw": "enwiki"
 },
 "US Monastir": {
 "barwy": [
@@ -63599,6 +63682,7 @@
 },
 "US Sarre-Union": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "US_Sarre-Union",
 "kraj": "Francja",
 "logo": "",
@@ -63625,6 +63709,7 @@
 },
 "US Thionville Lusitanos": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "US_Thionville_Lusitanos",
 "kraj": "Francja",
 "logo": "",
@@ -63666,6 +63751,7 @@
 },
 "USC Kita": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "USC_Kita",
 "kraj": "",
 "logo": "",
@@ -63751,6 +63837,7 @@
 },
 "USV Eschen/Mauren": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Mauren",
 "kraj": "Liechtenstein",
 "logo": "",
@@ -63760,14 +63847,18 @@
 "wariant": "USV Eschen/Mauren"
 },
 "USV Hercules": {
-"barwy": [],
+"barwy": [
+"#000080",
+"#000000"
+],
 "enwiki": "USV_Hercules",
 "kraj": "Holandia",
 "logo": "",
 "q": "Q4489033",
 "rok": 1882,
 "typ": "Q847017",
-"wariant": "USV Hercules"
+"wariant": "USV Hercules",
+"zrodloBarw": "enwiki"
 },
 "USV Scheiblingkirchen-Warth": {
 "barwy": [],
@@ -63842,17 +63933,22 @@
 "q": ""
 },
 "Ullareds IK": {
-"barwy": [],
+"barwy": [
+"#0000ff",
+"#000000"
+],
 "enwiki": "Ullareds_IK",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q7879140",
 "rok": 1929,
 "typ": "Q476028",
-"wariant": "Ullareds IK"
+"wariant": "Ullareds IK",
+"zrodloBarw": "enwiki"
 },
 "Ullensaker/Kisa IL": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Kisa_IL",
 "kraj": "Norwegia",
 "logo": "",
@@ -63998,6 +64094,7 @@
 },
 "Union Sankt Florian": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Union_St._Florian",
 "kraj": "Austria",
 "logo": "",
@@ -64008,6 +64105,7 @@
 },
 "Union St. Florian": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Union_St._Florian",
 "kraj": "Austria",
 "logo": "",
@@ -64030,14 +64128,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Union Touarga": {
-"barwy": [],
+"barwy": [
+"#f0b52a"
+],
 "enwiki": "UTS_Rabat",
 "kraj": "Maroko",
 "logo": "",
 "q": "Q3550032",
 "rok": 1969,
 "typ": "Q476028",
-"wariant": "Union Touarga"
+"wariant": "Union Touarga",
+"zrodloBarw": "enwiki"
 },
 "Unionistas de Salamanca CF": {
 "barwy": [
@@ -64055,6 +64156,7 @@
 },
 "Unirea Alba Iulia": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "CSM_Unirea_Alba_Iulia",
 "kraj": "Rumunia",
 "logo": "",
@@ -64064,14 +64166,17 @@
 "wariant": "Unirea Alba Iulia"
 },
 "Unirea Slobozia": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "AFC_Unirea_Slobozia",
 "kraj": "Rumunia",
 "logo": "",
 "q": "Q5425216",
 "rok": 1955,
 "typ": "Q476028",
-"wariant": "Unirea Slobozia"
+"wariant": "Unirea Slobozia",
+"zrodloBarw": "enwiki"
 },
 "United FC (Dubai)": {
 "barwy": [
@@ -64094,14 +64199,18 @@
 "q": ""
 },
 "Universidad Católica Quito": {
-"barwy": [],
+"barwy": [
+"#96c8e2",
+"#96c7e2"
+],
 "enwiki": "C.D._Universidad_Católica_(Ecuador)",
 "kraj": "Ekwador",
 "logo": "UCatólica.png",
 "q": "Q2308911",
 "rok": 1963,
 "typ": "Q476028",
-"wariant": "Universidad Católica Quito"
+"wariant": "Universidad Católica Quito",
+"zrodloBarw": "enwiki"
 },
 "Universidad César Vallejo Trujillo": {
 "barwy": [
@@ -64232,6 +64341,7 @@
 },
 "University College Dublin A.F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "University_College_Dublin_A.F.C.",
 "kraj": "Irlandia",
 "logo": "",
@@ -64258,6 +64368,7 @@
 },
 "União Leiria": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "U.D._Leiria",
 "kraj": "Portugalia",
 "logo": "",
@@ -64282,6 +64393,7 @@
 },
 "União de Santarém": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "União_de_Santarém",
 "kraj": "Portugalia",
 "logo": "",
@@ -64388,14 +64500,18 @@
 "q": ""
 },
 "VCD Athletic F.C.": {
-"barwy": [],
+"barwy": [
+"#008000",
+"#ffffff"
+],
 "enwiki": "VCD_Athletic_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q5290925",
 "rok": 1916,
 "typ": "Q476028",
-"wariant": "VCD Athletic F.C."
+"wariant": "VCD Athletic F.C.",
+"zrodloBarw": "enwiki"
 },
 "VIFK Vaasa": {
 "q": ""

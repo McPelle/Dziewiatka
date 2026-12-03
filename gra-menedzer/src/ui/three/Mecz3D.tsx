@@ -4,6 +4,8 @@
 // kibice reagujący na akcje i dźwięk przestrzenny.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeczR } from "../../engine/generatorReprezentacji";
+import { opaskaNaBoisku } from "../../engine/kapitanowie";
+import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
@@ -288,7 +290,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const naszywkiSd = { dom: smDom.projekt, gosc: smGosc.projekt };
     // kapitan: klub gracza — wybrany kapitan; rywal — najstarszy z wyjściowej jedenastki
     const kapitanSd = { dom: "", gosc: "" };
-    for (const sd of ["dom", "gosc"] as const) { const zz = m[sd]; kapitanSd[sd] = zz.klubId === s.mojKlub && s.kapitan && zz.start.includes(s.kapitan) ? s.kapitan : [...zz.start].sort((a, b) => (s.zawodnicy[b]?.wiek ?? 0) - (s.zawodnicy[a]?.wiek ?? 0) || a.localeCompare(b))[0] ?? ""; }
+    for (const sd of ["dom", "gosc"] as const) { const zz = m[sd]; kapitanSd[sd] = (zz as { opaska?: string }).opaska ?? opaskaNaBoisku(s, zz.klubId, zz.start) ?? (zz.klubId === s.mojKlub && s.kapitan && zz.start.includes(s.kapitan) ? s.kapitan : [...zz.start].sort((a, b) => (s.zawodnicy[b]?.wiek ?? 0) - (s.zawodnicy[a]?.wiek ?? 0) || a.localeCompare(b))[0] ?? ""); }
     const projekty = new Map<string, ProjektTekstura>(); const rekawyTex = new Map<string, THREE.Texture>();
     const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false): ProjektTekstura | undefined => {
       if (ust.lekka || typeof document === "undefined") return undefined;
@@ -375,7 +377,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     for (const [zz, sd] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) zz.lawka.slice(0, 7).forEach((id, i) => posadz(postac(id, sd), sd, i));
     const trenerzy = (["dom", "gosc"] as const).map((sd) => {
       const kTr = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
-      const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka });
+      const ubT = s.kluby[kTr] ? ubiorSztabuKlubu(s, s.kluby[kTr], "trener", kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`) : undefined;
+      const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka, ...(ubT ? opcjePostaciSztabu(ubT) : {}) });
+      if (ubT) dodajAkcesoriaSztabu(t, ubT);
       t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; if (t.rig) t.rig.maniera = true; scena.add(t.g); return { t, sd };
     });
     // sędzia techniczny przy linii środkowej z elektroniczną tablicą (doliczony czas, numery przy zmianach)
