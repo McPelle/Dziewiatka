@@ -93,8 +93,9 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   const endo = b.somatotyp === "endomorfik" ? 1 : 0, ekto = b.somatotyp === "ektomorfik" ? 1 : 0, mezo = b.somatotyp === "mezomorfik" ? 1 : 0;
   const tluszcz = Math.max(0, Math.min(1.3, (bmi - 24.5) / 7)) * (0.55 + 0.45 * endo); // brzuszek: rośnie z BMI, mocniej u endomorfików
   const glowa = Math.pow(H / KORONA_MODELU, 0.3); // głowa w świecie (allometria)
-  const dlNog = Math.max(0.94, Math.min(1.06, prop.nogi)); // długonogi = krótszy tułów
-  const tulY = Math.max(0.9, Math.min(1.1, 1 / dlNog));
+  // długonogi = krótszy tułów; zmienność proporcji jak w populacji (wskaźnik siedzeniowy ±~3%), żeby nogi rosły ze wzrostem
+  const dlNog = 1 + Math.max(-0.06, Math.min(0.06, prop.nogi - 1)) * 0.5;
+  const tulY = 1 / dlNog;
   let k = H / KORONA_MODELU;
   for (let it = 0; it < 3; it++) {
     // przekrój poprzeczny: izometryczne skalowanie o k daje BMI = BMI_MODELU·k; reszta masy idzie w szerokość i głębokość
