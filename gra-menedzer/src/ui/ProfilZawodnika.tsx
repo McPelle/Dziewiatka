@@ -235,7 +235,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     })()}
                   </View>
                 </View>
-                {z.klubId && s.kluby[z.klubId] && (
+                {z.klubId && s.kluby[z.klubId] && !(s.kluby[z.klubId].juniorzy ?? []).includes(z.id) && ( // junior akademii: bez numeru i kompletu meczowego (gra w stroju akademii)
                   <StrojZawodnika s={s} klub={s.kluby[z.klubId]} numer={z.numer} nazwisko={z.nazwisko} bramkarz={z.poz === "BR"} />
                 )}
                 </View>

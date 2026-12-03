@@ -9,14 +9,13 @@ import { uriLogo } from "./logoSponsora";
 import type { EdycjaProjektu, NaszywkaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
 import { edycjaMeczu, opaskaKapitana, opaskaZalobna, type EdycjaStroju, type Opaska } from "../engine/generatorBrandinguLig/edycje";
 import { uriZasobu } from "./uriZasobu";
+import { uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-/** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji) jako SVG. */
+/** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji, plakietka ligi) — oryginalne odznaki z generatora odznakaRekawa. */
 export function uriNaszywkiTekstowej(tekst: string, tlo: string, kolor: string): { uri: string; prop: number } {
-  const w = Math.max(60, 14 + tekst.length * 11), h = 40;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" rx="6" fill="${tlo}"/><text x="${w / 2}" y="27" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="18" fill="${kolor}">${esc(tekst)}</text></svg>`;
-  return { uri: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), prop: w / h };
+  return uriOdznakiTekstowej(tekst, tlo, kolor);
 }
 
 /** Krótka nazwa rozgrywek na tekstową naszywkę („Klasa B, grupa 3” → „KLASA B”). */
