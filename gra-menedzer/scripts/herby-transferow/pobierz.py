@@ -19,7 +19,7 @@ KAT = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(KAT, ".dane", "cache")
 WYJ = os.path.join(KAT, "dane", "wikidane.json")
 UA = "DziewiatkaHerbyTransferow/1.0 (barwy klubow do gry hobbystycznej; zapytania z opoznieniem i pamiecia podreczna)"
-ODSTEP = 2.0
+ODSTEP = float(os.environ.get("ODSTEP", "61"))  # WDQS ogranicza teraz do 1 zapytania na minutę
 _ost = [0.0]
 
 
@@ -79,7 +79,8 @@ def warianty(n: str) -> list[str]:
     return list(dict.fromkeys(w))
 
 
-JEZYKI = ["pl", "en", "de", "es", "it", "fr", "pt", "nl", "cs", "sk", "hr", "sr", "sl", "hu", "ro", "tr", "el", "da", "sv", "nb", "uk", "ru", "bg", "lt", "lv", "et", "fi"]
+JEZYKI = ["pl", "en"]  # nazwy w karierach to etykiety pl/en z Wikidanych (P54)
+PARTIA = int(os.environ.get("PARTIA", "80"))
 
 
 def zapytanie(nazwy: list[str]) -> str:
@@ -99,13 +100,15 @@ def zapytanie(nazwy: list[str]) -> str:
 def main():
     nazwy = json.load(open(sys.argv[1]))
     wynik = json.load(open(WYJ)) if os.path.exists(WYJ) else {}
+    if len(sys.argv) > 2:
+        nazwy = nazwy[: int(sys.argv[2])]
     do = [n for n in nazwy if n not in wynik]
     log(f"nazw {len(nazwy)}, do sprawdzenia {len(do)}")
     war = {n: warianty(n) for n in do}
     wszystkie = sorted({x for v in war.values() for x in v})
     po_etykiecie: dict[str, dict] = {}
-    for i in range(0, len(wszystkie), 25):
-        partia = wszystkie[i:i + 25]
+    for i in range(0, len(wszystkie), PARTIA):
+        partia = wszystkie[i:i + PARTIA]
         r = sparql(zapytanie(partia))
         if not r:
             continue
@@ -122,7 +125,7 @@ def main():
                 e["kraj"] = b["kraj"]["value"]
             if "enw" in b and not e["enwiki"]:
                 e["enwiki"] = urllib.parse.unquote(b["enw"]["value"].rsplit("/", 1)[1])
-        log(f"  {min(i + 25, len(wszystkie))}/{len(wszystkie)} · znalezionych etykiet {len(po_etykiecie)}")
+        log(f"  {min(i + PARTIA, len(wszystkie))}/{len(wszystkie)} · znalezionych etykiet {len(po_etykiecie)}")
     for n, ws in war.items():
         best = None
         for x in ws:

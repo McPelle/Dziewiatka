@@ -33,6 +33,24 @@ export function kopciuszek(roz: Rozgrywki, i: number): { d: Druzyna; ilu: number
   return k && ranga(k) >= 4 ? { d: k, ilu: r.mecze.length + r.wolnyLos.length } : undefined;
 }
 
+/** „Pucharowy Kopciuszek” edycji — drużyna z najniższej klasy (III liga i niżej), która zaszła NAJDALEJ (do rundy `doRundy`):
+ *  runda, do której dotarła, czy wciąż gra, i wyeliminowani rywale z wyższych klas. */
+export function pucharowyKopciuszek(roz: Rozgrywki, doRundy = roz.rundy.length - 1): { d: Druzyna; runda: string; wGrze: boolean; ofiary: Druzyna[]; wygrane: number } | undefined {
+  const st = new Map<string, { d: Druzyna; ost: number; wGrze: boolean; ofiary: Druzyna[]; wygrane: number }>();
+  roz.rundy.slice(0, doRundy + 1).forEach((r, i) => {
+    for (const m of r.mecze) {
+      const w = zwyciezcaMeczu(m), p = przegranyMeczu(m);
+      const ew = st.get(w.klucz) ?? { d: w, ost: i, wGrze: true, ofiary: [], wygrane: 0 }; ew.ost = i + 1; ew.wGrze = true; ew.wygrane++; if (!m.walkower && ranga(p) < ranga(w)) ew.ofiary.push(p); st.set(w.klucz, ew);
+      const ep = st.get(p.klucz) ?? { d: p, ost: i, wGrze: false, ofiary: [], wygrane: 0 }; ep.ost = i; ep.wGrze = false; st.set(p.klucz, ep);
+    }
+  });
+  const k = [...st.values()].filter((e) => ranga(e.d) >= 4 && e.wygrane >= 2 && e.ofiary.length >= 1)
+    .sort((a, b) => b.ost - a.ost || ranga(b.d) - ranga(a.d) || b.ofiary.length - a.ofiary.length)[0];
+  if (!k) return undefined;
+  const r = roz.rundy[Math.min(k.ost, roz.rundy.length - 1)];
+  return { d: k.d, runda: k.ost >= roz.rundy.length ? "zdobywca trofeum" : r?.nazwa ?? "", wGrze: k.wGrze, ofiary: k.ofiary, wygrane: k.wygrane };
+}
+
 /** „Pogromcy” — drużyny, które w ≥ 2 rundach wyeliminowały rywala z wyższej klasy (do rundy `doRundy` włącznie). */
 export function pogromcy(roz: Rozgrywki, doRundy = roz.rundy.length - 1): { d: Druzyna; ofiary: Druzyna[] }[] {
   const m = new Map<string, { d: Druzyna; ofiary: Druzyna[] }>();

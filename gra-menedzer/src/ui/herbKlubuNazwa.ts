@@ -12,26 +12,28 @@
 // spójna ikona ze studia graficznego (ui/Ikona.tsx), nie pusty kwadrat.
 import { HERBY } from "../data/herby";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
-import { BARWY_KLUBOW, BARWY_WLASNE } from "../data/barwy";
+import { BARWY_KLUBOW, BARWY_WLASNE, barwyKlubu } from "../data/barwy";
 import { ALIASY_KLUBOW, KLUBY_SPOZA_SWIATA } from "../data/herbyZagraniczne";
+import { MIEJSCOWOSCI } from "../data/nazwy";
 import type { Klub, StanGry } from "../engine/types";
 
 export type RodzajBezKlubu = "akademia" | "bezKlubu" | "nizsze" | "zagranica" | "praca" | "koniecKariery" | "reprezentacja";
 export type ZrodloHerbu =
   | { typ: "klub"; klub: Klub }                                             // klub ze świata gry → <Herb klub>
   | { typ: "plik"; klucz: string; nazwa: string }                           // plik herbu po nazwie (klub spoza regionu gry)
-  | { typ: "barwy"; nazwa: string; barwy: [string, string]; rok?: number; zagraniczny: boolean } // emblemat gry w prawdziwych barwach
+  | { typ: "barwy"; nazwa: string; barwy: [string, string]; rok?: number; zagraniczny: boolean; fikcyjny?: boolean } // emblemat gry w barwach klubu
   | { typ: "bez"; rodzaj: RodzajBezKlubu; kraj?: string }                    // brak klubu → ikona
   | { typ: "nieznany"; nazwa: string };                                      // emblemat z nazwy (dane do uzupełnienia)
 
 const ZNAKI: Record<string, string> = { ł: "l", ø: "o", æ: "ae", ß: "ss", đ: "d", ı: "i", þ: "th", ð: "d", œ: "oe", ŀ: "l", ħ: "h" };
 /** „FK Bodø/Glimt” → „fk bodo glimt”: małe litery, bez diakrytyków i interpunkcji. */
 export function zlozNazwe(n: string): string {
-  return n.toLowerCase().replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[̀-ͯ]/g, "")
+  return n.toLowerCase().replace(/\bu[- ]?(\d\d)\b/g, "u$1").replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
 const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez"]);
-const OGOLNE = new Set(["fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real"]);
+const OGOLNE = new Set(["fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
+  "lks", "gks", "mlks", "ulks", "glks", "lzs", "kks", "uks", "rks", "wks", "oks", "ts", "kp", "aks", "gwks", "mgks", "mzks", "gts", "kts", "sks", "wts"]);
 /** Klucz z nazwy bez znaczników rezerw (II, B, U-21, Castilla, Jong…). */
 export function bezRezerwKlucz(k: string): string { return k.split(" ").filter((t) => !REZ.has(t)).join(" "); }
 /** Klucz luźny: bez rezerw, bez ogólnych skrótów (FC, FK, KS…) i bez roku w nazwie — do klubów zagranicznych i aliasów. */
@@ -79,11 +81,31 @@ function swiat(kluby: Record<string, Klub>) {
   for (const k of l) if (k.rezerwaDla) { const kk = zlozNazwe(k.nazwa); if (!ix.dokl.has(kk)) ix.dokl.set(kk, k.id); }
   const w = { n, ix, poId }; _swiat.set(kluby, w); return w;
 }
+const _prefiksy = new WeakMap<Indeks, Map<string, string>>();
+/** Nazwa bez miejscowości („Chojniczanka”, „Jagiellonia II”) → jedyny klub, którego nazwa tak się zaczyna. */
+function poPrefiksie(ix: Indeks, k: string): string | undefined {
+  let c = _prefiksy.get(ix); if (!c) { c = new Map(); _prefiksy.set(ix, c); }
+  const r = bezRezerwKlucz(k); if (!r) return undefined;
+  if (c.has(r)) return c.get(r) || undefined;
+  let traf = ""; const p = r + " ";
+  for (const [kk, cel] of ix.rez) if (kk.startsWith(p)) { if (traf && traf !== cel) { traf = ""; break; } traf = cel; }
+  c.set(r, traf); return traf || undefined;
+}
 function szukaj(ix: Indeks, k: string, luzno: boolean): string | undefined {
   const d = ix.dokl.get(k); if (d) return d;
   const r = ix.rez.get(bezRezerwKlucz(k)); if (r) return r;
   if (!luzno) return undefined;
-  const l = ix.luz.get(luznyKlucz(k)); return l || undefined;
+  const l = ix.luz.get(luznyKlucz(k)); if (l) return l;
+  return bezRezerwKlucz(k).split(" ").length <= 2 ? poPrefiksie(ix, k) : undefined;
+}
+const RDZEN = new Set(["Orzeł", "Sokół", "Victoria", "Pogoń", "Start", "Unia", "Naprzód", "Polonia", "Piast", "Wisła"]);
+let _miejsc: Set<string> | null = null;
+/** Nazwa ze starego generatora karier („Piast Pcim”: rdzeń + miejscowość) — klub fikcyjny, bez prawdziwego herbu
+ *  (jak generatorKarier/klubyKariery.ts: fikcyjnyKlub). */
+export function nazwaFikcyjna(n: string): boolean {
+  const i = n.indexOf(" "); if (i < 0) return false;
+  _miejsc ??= new Set(MIEJSCOWOSCI as readonly string[]);
+  return RDZEN.has(n.slice(0, i)) && _miejsc.has(n.slice(i + 1));
 }
 
 /** Herb dla nazwy klubu. `rodzajBrak` — co pokazać, gdy klubu nie ma (z typu transferu). */
@@ -123,6 +145,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   })();
   if (wynik) return wynik;
   const baza = n.replace(/\s+(II|III|IV|B|2)(?=\s|$)/, "").trim();
+  if (nazwaFikcyjna(baza)) { const [t, a] = barwyKlubu(baza); return { typ: "barwy", nazwa: baza, barwy: [t, a], zagraniczny: false, fikcyjny: true }; }
   const b = BARWY_KLUBOW[n] ?? BARWY_KLUBOW[baza] ?? (alias ? BARWY_KLUBOW[alias] : undefined);
   if (b) return { typ: "barwy", nazwa: BARWY_KLUBOW[n] ? n : baza, barwy: b, zagraniczny: false };
   return { typ: "nieznany", nazwa: baza || n };

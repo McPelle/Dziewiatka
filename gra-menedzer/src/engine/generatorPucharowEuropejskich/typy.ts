@@ -94,6 +94,7 @@ export interface SezonUefa {
   goscie?: Record<string, string>;     // klucz klubu zagranicznego → id klubu-gościa w s.kluby (rywale klubu gracza)
   przelozeniaOgl?: string[];           // przełożenia ogłoszone w wiadomościach
   strzelcy?: Partial<Record<Rozg, Record<string, number>>>; // „klucz klubu|zawodnik” → gole od fazy ligowej (klasyfikacja strzelców UEFA)
+  zapowiedzi?: string[];               // wysłane komunikaty przedmeczowe klubu gracza („id meczu:b” bilety D-10, „:md1” przyjazd/trening/konferencja)
   przelozenia?: Record<string, number>; // „sezon:kolejka” → dzień meczu ligowego gracza (5 sobota, 6 niedziela) po przełożeniu z powodu pucharów
 }
 

@@ -3,6 +3,7 @@ import { MIASTA_WOJ_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // Źródło: OpenStreetMap Nominatim (geokodowanie nazwy + województwa). Używane, gdy klub ma zapisane województwo.
 export const MIASTA_WOJ: Record<string, [number, number]> = {
   "dolnośląskie|Brzeźnica": [50.5383, 16.7315],
+  "małopolskie|Sulechów": [50.1284, 20.0967], // pow. krakowski (OSM, photon.komoot.io) — Zawisza Sulechów
   "dolnośląskie|Chociwel": [50.7963, 17.0942],
   "dolnośląskie|Góra": [51.6681, 16.5389],
   "dolnośląskie|Kościelec": [51.1486, 16.1378],

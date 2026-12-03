@@ -33,13 +33,16 @@ function biografiaGenerowana(s: StanGry, z: Zawodnik, klub: Klub, zGry: boolean)
   const start = sezonStartu(s);
   const stara = z.kariera ?? [];
   const wGrze = stara.filter((w) => w.od >= start);
-  const spinajacy = stara.find((w) => w.od < start && (w.do == null || w.do >= start));
+  const spinajacy = stara.find((w) => w.od < start && (w.do == null || w.do > start)); // klub z chwili startu gry (spell trwał dalej w grze)
   const klubStartu = spinajacy?.klub ?? wGrze[0]?.klub ?? klub.nazwa;
   const wiekStart = Math.max(16, z.wiek - (s.sezon - start));
   const gen = generujKariere({ ...s, sezon: start } as StanGry, { ...z, wiek: wiekStart } as Zawodnik, klubStartu);
   const ost = gen[gen.length - 1];
   const przed = gen.slice(0, -1);
-  return spinajacy ? [...przed, { ...spinajacy, od: ost?.od ?? spinajacy.od }, ...wGrze] : [...przed, ...(wGrze.length ? wGrze : [ost])];
+  if (spinajacy) return [...przed, { ...spinajacy, od: ost?.od ?? spinajacy.od }, ...wGrze];
+  if (!wGrze.length) return [...przed, ost];
+  const [pierwszy, ...reszta] = wGrze; // klub z chwili startu gry: spell od wygenerowanego roku (bez luki w biografii)
+  return [...przed, pierwszy.klub === ost?.klub && pierwszy.od === start ? { ...pierwszy, od: ost.od } : pierwszy, ...reszta];
 }
 
 /**

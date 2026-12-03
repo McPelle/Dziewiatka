@@ -33,6 +33,7 @@ export function pucharWojewodzki(s: StanGry, kod: string, sezon: number, ziarno:
   const reg = regZpn(kod); const z = ZPN[kod as KodZpn];
   const wszystkie = druzynyWojewodztwa(s, kod);
   const uczestnicy = [...niezrzeszeni(kod, sezon, ziarno, wszystkie), ...wszystkie].filter((d) => zgloszona(s, kod, d, sezon));
+  const kadra = dostawcaKadr(s, sezon); // rejestr występów drużyn tego samego klubu (rezerwy) — regulamin PP pkt 3
   const obronca = reg.obronca === "1/8" && o.obronca ? uczestnicy.find((d) => d.nazwa === o.obronca) : undefined;
   const warstwa = (d: Druzyna) => {
     if (reg.wejscieII?.includes(d.klasa as never)) return 99;
@@ -67,7 +68,7 @@ export function pucharWojewodzki(s: StanGry, kod: string, sezon: number, ziarno:
       alive = [...wolni, ...graja.map(([a]) => a)]; // tymczasowo — zwycięzców ustala symulacja niżej (zastępujemy po rozegraniu)
       // rozegranie od razu (deterministyczne) — potrzebne do kolejnych losowań
       const nr = plan.length - 1; const mecze: MeczPuch[] = [];
-      for (const [d, gs] of graja) mecze.push(zagraj(`${kod}|${sezon}|${g}|${nr}|${d.klucz}|${gs.klucz}`, d, gs, "", { dogrywka: reg.dogI, ziarno, walkowery: true, kadra: dostawcaKadr(s, sezon) }));
+      for (const [d, gs] of graja) mecze.push(zagraj(`${kod}|${sezon}|${g}|${nr}|${d.klucz}|${gs.klucz}`, d, gs, "", { dogrywka: reg.dogI, ziarno, walkowery: true, kadra }));
       const zw = new Set(mecze.map((m) => m.zwyciezca));
       alive = [...wolni, ...graja.flat().filter((x) => zw.has(x.klucz))];
       (meczeGrupy.get(g) ?? meczeGrupy.set(g, []).get(g)!).push(mecze);
@@ -114,7 +115,7 @@ export function pucharWojewodzki(s: StanGry, kod: string, sezon: number, ziarno:
     const { graja, wolni } = losuj(pole, Math.min(mecze, Math.floor(pole.length / 2)), r2);
     const dog = nr >= 0 && nr >= reg.dogIIod || (reg.dogIIod === 0 && k < elim);
     const neutr = final && NEUTRALNY_FINAL.has(kod);
-    const wyn = graja.map(([d, g]) => zagraj(`${kod}|${sezon}|II|${k}|${d.klucz}|${g.klucz}`, d, g, daty[ileI + k], { dogrywka: dog, ziarno, kadra: dostawcaKadr(s, sezon), neutralny: neutr, obiekt: neutr ? "stadion wyznaczony przez Zarząd związku" : undefined }));
+    const wyn = graja.map(([d, g]) => zagraj(`${kod}|${sezon}|II|${k}|${d.klucz}|${g.klucz}`, d, g, daty[ileI + k], { dogrywka: dog, ziarno, kadra, neutralny: neutr, obiekt: neutr ? "stadion wyznaczony przez Zarząd związku" : undefined }));
     if (final) for (const m of wyn) m.widzowie = Math.round(m.widzowie * 2.5 / 10) * 10;
     const zw = new Set(wyn.map((m) => m.zwyciezca));
     rundy.push({ nazwa, etap: "woj", data: daty[ileI + k], wchodza: k === 0 ? [...odII, ...(obronca ? [obronca] : [])].map((d) => d.klucz) : [], wolnyLos: wolni.map((d) => d.klucz), mecze: wyn, dogrywka: dog });
@@ -142,6 +143,7 @@ export function zasadyWoj(kod: string): string[] {
   const dog = r.dogI ? "w każdym meczu dogrywka 2×15, potem karne" : r.dogIIod >= 99 ? "zawsze od razu rzuty karne (bez dogrywki)" : r.dogIIod === 0 ? "etap I — od razu karne; etap wojewódzki — dogrywka i karne" : `do rundy „${r.rundyII[r.dogIIod - 1] ?? r.rundyII[0]}” od razu karne, od „${r.rundyII[r.dogIIod] ?? "Finał"}” dogrywka 2×15 i karne`;
   return [
     `Obowiązkowo: ${r.obow.join(", ")}${r.dobr.length ? `; dobrowolnie (zgłoszenie): ${r.dobr.join(", ")}` : ""}${r.nz ? "; dopuszczone drużyny niezrzeszone" : ""}. Drużyny rezerw (II zespoły) grają na równi z innymi.`,
+    "Kilka drużyn jednego klubu (I zespół i rezerwy): zawodnik, który wystąpił w jednej z nich, nie gra w meczach drugiej; po odpadnięciu jednej drużyny najwyżej 3 jej zawodników może zagrać w tej, która przeszła dalej (jak w regulaminie PZPN).",
     `Etap I: ${r.nazwaEtapuI}${r.kwoty ? ` — awans: ${Object.entries(r.kwoty).map(([o, n]) => `${o} ${n}`).join(", ")}` : r.etapI === "podokreg" ? " — z każdego okręgu 1 drużyna" : ""}. Klasy wchodzą warstwami: ${r.warstwy.map((w) => w.join("+")).join(" → ")}${r.wejscieII?.length ? `; ${r.wejscieII.join(", ")} od etapu wojewódzkiego` : ""}${r.obronca === "1/8" ? "; obrońca trofeum od 1/8" : ""}.`,
     `Etap wojewódzki: ${r.rundyII.join(" → ")}. Gospodarzem jest drużyna niższej klasy, przy równych — wylosowana jako pierwsza.`,
     `Rozstrzygnięcie: ${dog}. Wymiany: ${r.zmiany ?? z?.zmiany.IV ?? 5} zawodników.`,

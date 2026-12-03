@@ -30,6 +30,7 @@ import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMecz
 import { fmtEur, zl } from "./premie";
 import { finalSezonu } from "./terminy";
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
+import { przedMeczemUefa } from "./przedmeczowe";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -86,7 +87,7 @@ export function dzienUefa(s: StanGry, data: Date) {
   sz.mojKlub = !sz.pozno && sz.uczestnicy[mk] ? mk : undefined;
   if (sz.mojKlub) zgloszenia(s, sz, dzis);
   przetworzDo(sz, dzis, silnikGry(s));
-  if (sz.mojKlub) { przygotujGosci(s, sz, dzis); ogloszPrzelozenie(s, sz); }
+  if (sz.mojKlub) { przygotujGosci(s, sz, dzis); ogloszPrzelozenie(s, sz); przedMeczemUefa(s, sz, dzis, (t) => wiad(s, t)); }
   ksieguj(s, sz); doWiadomosci(s, sz); synchronizujEuropa(s, sz);
 }
 /** Przełożenie meczu ligowego z powodu pucharów (kalendarz.ts: dzienMeczuTygodnia) — komunikat organizatora ligi. */

@@ -1,0 +1,458 @@
+{
+"1. FC Kaiserslautern": {
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"enwiki": "1._FC_Kaiserslautern",
+"kraj": "Niemcy",
+"logo": "Logo 1 FC Kaiserslautern.svg",
+"q": "Q8466",
+"rok": 1900,
+"typ": "Q476028",
+"wariant": "1. FC Kaiserslautern"
+},
+"AC Monza": {
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"enwiki": "AC_Monza",
+"kraj": "Włochy",
+"logo": "Logo of AC Monza.png",
+"q": "Q289482",
+"rok": 1912,
+"typ": "Q15944511",
+"wariant": "AC Monza"
+},
+"AEK Larnaka": {
+"barwy": [
+"#ffff00",
+"#00ff00"
+],
+"enwiki": "AEK_Larnaca_FC",
+"kraj": "Cypr",
+"logo": "",
+"q": "Q291447",
+"rok": 1994,
+"typ": "Q103229495",
+"wariant": "AEK Larnaka"
+},
+"BK Häcken": {
+"barwy": [],
+"enwiki": "BK_Häcken",
+"kraj": "Szwecja",
+"logo": "",
+"q": "Q639723",
+"rok": 1940,
+"typ": "Q476028",
+"wariant": "BK Häcken"
+},
+"Blackburn Rovers": {
+"barwy": [
+"#0000ff",
+"#ff0000",
+"#ffffff"
+],
+"enwiki": "Blackburn_Rovers_F.C.",
+"kraj": "Wielka Brytania",
+"logo": "",
+"q": "Q19446",
+"rok": 1875,
+"typ": "Q476028",
+"wariant": "Blackburn Rovers"
+},
+"Brøndby IF": {
+"barwy": [
+"#0000ff"
+],
+"enwiki": "Brøndby_IF",
+"kraj": "Dania",
+"logo": "",
+"q": "Q211906",
+"rok": 1964,
+"typ": "Q476028",
+"wariant": "Brøndby IF"
+},
+"CD Tondela": {
+"barwy": [],
+"enwiki": "C.D._Tondela",
+"kraj": "Portugalia",
+"logo": "CD Tondela (logo).svg",
+"q": "Q1023227",
+"rok": 1933,
+"typ": "Q476028",
+"wariant": "CD Tondela"
+},
+"Djurgårdens IF": {
+"barwy": [],
+"enwiki": "Djurgårdens_IF_Fotboll",
+"kraj": "Szwecja",
+"logo": "Djurgardens IF logo.svg",
+"q": "Q622430",
+"rok": 1899,
+"typ": "Q476028",
+"wariant": "Djurgårdens IF"
+},
+"Eintracht Brunszwik": {
+"barwy": [],
+"enwiki": "Eintracht_Braunschweig",
+"kraj": "Niemcy",
+"logo": "600px Giallo e Blu con stemma Eintracht Braunschweig.png",
+"q": "Q154053",
+"rok": 1895,
+"typ": "Q476028",
+"wariant": "Eintracht Brunszwik"
+},
+"Estrela Amadora": {
+"barwy": [],
+"enwiki": "C.F._Estrela_da_Amadora",
+"kraj": "Portugalia",
+"logo": "Símbolo Estrela da Amadora.svg",
+"q": "Q838134",
+"rok": 1932,
+"typ": "Q476028",
+"wariant": "Estrela Amadora"
+},
+"FC Dordrecht": {
+"barwy": [],
+"enwiki": "FC_Dordrecht",
+"kraj": "Holandia",
+"logo": "",
+"q": "Q1045811",
+"rok": 1883,
+"typ": "Q476028",
+"wariant": "FC Dordrecht"
+},
+"FC Košice": {
+"barwy": [],
+"enwiki": "FC_Košice",
+"kraj": "Słowacja",
+"logo": "",
+"q": "Q5426448",
+"rok": 1921,
+"typ": "Q476028",
+"wariant": "FC Košice"
+},
+"FC Metz": {
+"barwy": [
+"#ffffff",
+"#800000",
+"#c32148"
+],
+"enwiki": "FC_Metz",
+"kraj": "Francja",
+"logo": "FC Metz 2021 Logo.svg",
+"q": "Q221525",
+"rok": 1932,
+"typ": "Q476028",
+"wariant": "FC Metz"
+},
+"Felgueiras": {
+"q": ""
+},
+"Ferencvárosi TC": {
+"barwy": [
+"#00ff00",
+"#ffffff"
+],
+"enwiki": "Ferencvárosi_TC",
+"kraj": "Węgry",
+"logo": "Ftclogo2020.png",
+"q": "Q208396",
+"rok": 1899,
+"typ": "Q476028",
+"wariant": "Ferencvárosi TC"
+},
+"Genoa CFC": {
+"barwy": [
+"#0000ff",
+"#ff0000"
+],
+"enwiki": "Genoa_CFC",
+"kraj": "Włochy",
+"logo": "",
+"q": "Q2074",
+"rok": 1893,
+"typ": "Q103229495",
+"wariant": "Genoa CFC"
+},
+"Girondins Bordeaux": {
+"barwy": [
+"#000080"
+],
+"enwiki": "FC_Girondins_de_Bordeaux",
+"kraj": "Francja",
+"logo": "Current logo of Girondins de Bordeaux.png",
+"q": "Q172476",
+"rok": 1881,
+"typ": "Q476028",
+"wariant": "Girondins Bordeaux"
+},
+"Göztepe SK": {
+"barwy": [],
+"enwiki": "Göztepe_S.K.",
+"kraj": "Turcja",
+"logo": "",
+"q": "Q1423118",
+"rok": 1925,
+"typ": "Q847017",
+"wariant": "Göztepe SK"
+},
+"HNK Gorica": {
+"barwy": [],
+"enwiki": "HNK_Gorica",
+"kraj": "Chorwacja",
+"logo": "",
+"q": "Q918425",
+"rok": 2009,
+"typ": "Q476028",
+"wariant": "HNK Gorica"
+},
+"Jong Essevee": {
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"enwiki": "SV_Zulte_Waregem",
+"kraj": "Belgia",
+"logo": "",
+"q": "Q376635",
+"rok": 2001,
+"typ": "Q476028",
+"wariant": "Essevee"
+},
+"KVC Westerlo": {
+"barwy": [
+"#ffff00",
+"#0000ff"
+],
+"enwiki": "KVC_Westerlo",
+"kraj": "Belgia",
+"logo": "",
+"q": "Q849544",
+"rok": 1933,
+"typ": "Q476028",
+"wariant": "KVC Westerlo"
+},
+"Kozármisleny SE": {
+"barwy": [],
+"enwiki": "Kozármisleny_FC",
+"kraj": "Węgry",
+"logo": "",
+"q": "Q610881",
+"rok": 1989,
+"typ": "Q476028",
+"wariant": "Kozármisleny SE"
+},
+"Kristiansund BK": {
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
+"enwiki": "Kristiansund_BK",
+"kraj": "Norwegia",
+"logo": "",
+"q": "Q496190",
+"rok": 2003,
+"typ": "Q476028",
+"wariant": "Kristiansund BK"
+},
+"NK Osijek": {
+"barwy": [],
+"enwiki": "NK_Osijek",
+"kraj": "Chorwacja",
+"logo": "",
+"q": "Q738876",
+"rok": 1947,
+"typ": "Q476028",
+"wariant": "NK Osijek"
+},
+"New York Red Bulls": {
+"barwy": [],
+"enwiki": "New_York_Red_Bulls",
+"kraj": "Stany Zjednoczone",
+"logo": "NYRB wordmark 2line color dkbg.svg",
+"q": "Q204220",
+"rok": 1995,
+"typ": "Q15944511",
+"wariant": "New York Red Bulls"
+},
+"Oxford United": {
+"barwy": [
+"#ffff00",
+"#0000ff"
+],
+"enwiki": "Oxford_United_F.C.",
+"kraj": "Wielka Brytania",
+"logo": "",
+"q": "Q48946",
+"rok": 1893,
+"typ": "Q476028",
+"wariant": "Oxford United"
+},
+"Pisa SC": {
+"barwy": [
+"#0000ff",
+"#000000"
+],
+"enwiki": "Pisa_SC",
+"kraj": "Włochy",
+"logo": "Logo Pisa Sporting Club.svg",
+"q": "Q289613",
+"rok": 1909,
+"typ": "Q15944511",
+"wariant": "Pisa SC"
+},
+"RC Strasbourg B": {
+"barwy": [],
+"enwiki": "RC_Strasbourg_Alsace",
+"kraj": "Francja",
+"logo": "Racing Club de Strasbourg contre Racing Lens décembre 2016 .jpg",
+"q": "Q126334",
+"rok": 1906,
+"typ": "Q476028",
+"wariant": "RC Strasbourg"
+},
+"Real Valladolid": {
+"barwy": [
+"#800080"
+],
+"enwiki": "Real_Valladolid",
+"kraj": "Hiszpania",
+"logo": "",
+"q": "Q10319",
+"rok": 1928,
+"typ": "Q20639856",
+"wariant": "Real Valladolid"
+},
+"Royal Charleroi": {
+"barwy": [
+"#ffffff",
+"#000000"
+],
+"enwiki": "Royal_Charleroi_SC",
+"kraj": "Belgia",
+"logo": "",
+"q": "Q19585",
+"rok": 1904,
+"typ": "Q476028",
+"wariant": "Royal Charleroi"
+},
+"SC Heerenveen": {
+"barwy": [],
+"enwiki": "SC_Heerenveen",
+"kraj": "Holandia",
+"logo": "",
+"q": "Q200321",
+"rok": 1920,
+"typ": "Q476028",
+"wariant": "SC Heerenveen"
+},
+"SC Verl": {
+"barwy": [],
+"enwiki": "SC_Verl",
+"kraj": "Niemcy",
+"logo": "SC Verl Logo.svg",
+"q": "Q666010",
+"rok": 1924,
+"typ": "Q476028",
+"wariant": "SC Verl"
+},
+"SM Caen": {
+"barwy": [],
+"enwiki": "Stade_Malherbe_Caen",
+"kraj": "Francja",
+"logo": "",
+"q": "Q193377",
+"rok": 1913,
+"typ": "Q476028",
+"wariant": "SM Caen"
+},
+"Sheffield Wednesday F.C.": {
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
+"enwiki": "Sheffield_Wednesday_F.C.",
+"kraj": "Wielka Brytania",
+"logo": "",
+"q": "Q19498",
+"rok": 1867,
+"typ": "Q476028",
+"wariant": "Sheffield Wednesday F.C."
+},
+"Slovan Bratysława": {
+"barwy": [],
+"enwiki": "ŠK_Slovan_Bratislava",
+"kraj": "Słowacja",
+"logo": "SK Slovan Bratislava logo.svg",
+"q": "Q192253",
+"rok": 1919,
+"typ": "Q476028",
+"wariant": "Slovan Bratysława"
+},
+"SpVgg Greuther Fürth": {
+"barwy": [],
+"enwiki": "",
+"kraj": "Niemcy",
+"logo": "",
+"q": "Q97905976",
+"rok": 0,
+"typ": "Q103229495",
+"wariant": "SpVgg Greuther Fürth"
+},
+"Swansea City": {
+"barwy": [
+"#ffffff",
+"#000000"
+],
+"enwiki": "Swansea_City_A.F.C.",
+"kraj": "Wielka Brytania",
+"logo": "",
+"q": "Q18659",
+"rok": 1912,
+"typ": "Q476028",
+"wariant": "Swansea City"
+},
+"UC Sampdoria": {
+"barwy": [
+"#0000ff",
+"#ff0000",
+"#ffffff",
+"#000000"
+],
+"enwiki": "UC_Sampdoria",
+"kraj": "Włochy",
+"logo": "Flag of Sampdoria.svg",
+"q": "Q1457",
+"rok": 1946,
+"typ": "Q103229495",
+"wariant": "UC Sampdoria"
+},
+"Wolos NPS": {
+"barwy": [
+"#0000ff",
+"#ff0000"
+],
+"enwiki": "Volos_F.C.",
+"kraj": "Grecja",
+"logo": "",
+"q": "Q43375974",
+"rok": 2017,
+"typ": "Q476028",
+"wariant": "Wolos NPS"
+},
+"Újpest FC": {
+"barwy": [
+"#800080"
+],
+"enwiki": "Újpest_FC",
+"kraj": "Węgry",
+"logo": "Újpest FC logó 2017 - .jpg",
+"q": "Q244595",
+"rok": 1885,
+"typ": "Q476028",
+"wariant": "Újpest FC"
+}
+}

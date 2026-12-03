@@ -90,10 +90,11 @@ function transmisja(runda: number, nr: number, ile: number): string {
 export function stsPP(s: StanGry, sezon: number, ziarno: number, sklad: SkladSts): Rozgrywki {
   const okna = oknaSts(sezon); const dni = (i: number) => { const [a, b] = okna[i]; const out: string[] = []; for (const x = new Date(a); x <= b; x.setDate(x.getDate() + 1)) out.push(iso(x)); return out; };
   const rundy: RundaPuch[] = [];
+  const kadra = dostawcaKadr(s, sezon); // jeden rejestr występów na całe rozgrywki (pkt 3 — kilka drużyn klubu)
   const gr = (i: number, pary: [Druzyna, Druzyna][], wchodza: Druzyna[], wolni: Druzyna[] = []): Druzyna[] => {
     const d = dni(i); const fin = i === 6;
     const mecze: MeczPuch[] = pary.map(([a, b], n) => {
-      const m = zagraj(`STS|${sezon}|${i}|${a.klucz}|${b.klucz}`, a, b, d[n % d.length], { dogrywka: true, ziarno, kadra: dostawcaKadr(s, sezon), neutralny: fin, obiekt: fin ? "PGE Narodowy, Warszawa" : undefined });
+      const m = zagraj(`STS|${sezon}|${i}|${a.klucz}|${b.klucz}`, a, b, d[n % d.length], { dogrywka: true, ziarno, kadra, neutralny: fin, obiekt: fin ? "PGE Narodowy, Warszawa" : undefined });
       m.transmisja = transmisja(i, n, pary.length);
       if (fin) m.widzowie = 44000 + Math.round(rng(ziarno, "fin", sezon)() * 9000 / 10) * 10; // finały 2023–2026: 44,7–51,2 tys. (encyklopedia)
       else if (i >= 4) m.widzowie = Math.round(m.widzowie * 1.8 / 10) * 10;
@@ -137,6 +138,7 @@ export const ZASADY_STS = [
   "Runda wstępna: 2. liga + miejsca 15–18 1. ligi, pary wg stałego schematu (15.–18. z 1. ligi u siebie z 18.–15. z 2. ligi; 1.–7. z 2. ligi z 14.–8.) (pkt 4.1–4.3).",
   "I runda: losowanie z dwóch koszyków — zdobywcy PP ZPN dostają rywali z koszyka II i zawsze są gospodarzami; 5 drużyn z pucharów UEFA dołącza w 1/16 (pkt 5, 6.1, 11.2).",
   "Od 1/16 jeden koszyk; gospodarz — drużyna z niższej klasy w bieżącym sezonie, przy równych — wylosowana jako pierwsza (pkt 6.2–9.2).",
+  "Drużyny tego samego klubu: zawodnik, który zagrał w jednej, nie może grać w innej; po odpadnięciu jednej drużyny najwyżej 3 jej zawodników może grać w tej, która przeszła dalej; I drużyna — ta z najwyższej klasy (pkt 3).",
   "Finał: 2 maja na PGE Narodowym w Warszawie; formalny gospodarz — zwycięzca pierwszej pary półfinałowej (pkt 10.2–10.3).",
   "Remis: dogrywka 2×15 min, potem rzuty karne (pkt 12.1). Wymiany: 5 zawodników, szósta tylko w dogrywce, w maks. 3 przerwach w grze (pkt 12.2).",
   "Kartki: 2. żółta — 1 mecz pauzy, 4. — 2 mecze, każda kolejna parzysta — 2 mecze; kary odbywane w pucharze; żółte zerowane po ćwierćfinałach; żółte z etapu ZPN anulowane (pkt 12.4–12.10).",

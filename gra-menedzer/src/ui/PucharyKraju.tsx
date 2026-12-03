@@ -14,7 +14,7 @@ import { ProfilZawodnika } from "./ProfilZawodnika";
 import { zpnSciezki } from "../engine/zpn";
 import { dataGry } from "../engine/extranet";
 import { krolowieStrzelcow, strzelcyMeczu, tekstGola } from "../engine/generatorPucharow/kadry";
-import { bezPrzypisow, kopciuszek, NAZWA_KLASY, niespodzianki, paryLosowania, pogromcy, premieRund, rekordyFrekwencji } from "../engine/generatorPucharow/smaczki";
+import { bezPrzypisow, kopciuszek, pucharowyKopciuszek, NAZWA_KLASY, niespodzianki, paryLosowania, pogromcy, premieRund, rekordyFrekwencji } from "../engine/generatorPucharow/smaczki";
 import { LogoLigi } from "./LogoLigi";
 import { zl } from "./format";
 import { K, st } from "./styl";
@@ -143,6 +143,7 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
   const [krolOtw, setKrolOtw] = useState(false); const pokaz = useContext(PokazZawodnika);
   const krol = useMemo(() => (krolOtw ? krolowieStrzelcow(s, roz.rundy.filter(rozegrana).flatMap((r) => r.mecze), 10) : []), [krolOtw, roz]);
   const pog = useMemo(() => pogromcy(roz, roz.rundy.filter(rozegrana).length - 1), [roz]);
+  const kopE = useMemo(() => pucharowyKopciuszek(roz, roz.rundy.filter(rozegrana).length - 1), [roz]);
   return (
     <View style={st.karta}>
       <View style={[st.wiersz, { gap: 12, alignItems: "center" }]}>
@@ -153,6 +154,12 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
           {roz.zwyciezca && <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {roz.zwyciezca.nazwa}{roz.finalista ? <Text style={st.maly}>  (finalista: {roz.finalista.nazwa})</Text> : null}</Text>}
         </View>
       </View>
+      {kopE && (
+        <View style={{ marginTop: 8, padding: 8, borderRadius: 8, backgroundColor: K.karta2, borderLeftWidth: 3, borderLeftColor: "#e0a3c8" }}>
+          <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>👠 Pucharowy Kopciuszek: {kopE.d.nazwa} ({NAZWA_KLASY[kopE.d.klasa] ?? kopE.d.klasa})</Text>
+          <Text style={st.maly}>{kopE.runda === "zdobywca trofeum" ? "Zdobył trofeum!" : kopE.wGrze ? `Wciąż w grze — ${kopE.runda}` : `Dotarł do rundy: ${kopE.runda}`} · {kopE.wygrane} {kopE.wygrane < 5 ? "wygrane" : "wygranych"} · wyeliminował: {kopE.ofiary.map((o) => `${o.nazwa} (${NAZWA_KLASY[o.klasa] ?? o.klasa})`).join(", ")}</Text>
+        </View>
+      )}
       {okregi.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
           <View style={[st.wiersz, { gap: 6 }]}>

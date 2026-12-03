@@ -50,7 +50,7 @@ const EMBLEMAT_UEFA: Record<RozgrywkiUefa, string> = {
   LK: "emblemat rozgrywek: zielony pierścień (własny wzór gry)",
 };
 
-const PZPN_ZRODLO = "MODEL: kolory kompletów KS PZPN 2026/27 niepublikowane";
+const PZPN_ZRODLO = "MODEL: kolory kompletów KS PZPN 2026/27 niepublikowane (krój i zasady — Postanowienia PZPN do Przepisów Gry 2026/27 pkt 37, 40–41)";
 const pzpn = (nazwa: string, baza: string, dodatek: string): KompletSedziego =>
   ({ nazwa, baza, dodatek, wzor: "rekaw", spodenki: "#111111", getry: "#111111", kroj: "koszulka z kołnierzykiem, kontrastowe rękawy", naszywka: "", potwierdzony: false, zrodlo: PZPN_ZRODLO });
 /** Paleta KS PZPN (Ekstraklasa–III liga, STS Puchar Polski od 1/32, Superpuchar) — model, bez potwierdzenia na 2026/27. */

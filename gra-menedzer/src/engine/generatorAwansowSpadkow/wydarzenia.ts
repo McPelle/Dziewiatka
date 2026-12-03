@@ -100,7 +100,7 @@ export function medaleLigi(poziom: number): { miejsce: 1 | 2 | 3; kolor: "złote
     { miejsce: 2, kolor: "srebrne", medali: 45, zrodlo: "Regulamin Ekstraklasy (III/45), art. 6" },
     { miejsce: 3, kolor: "brązowe", medali: 45, zrodlo: "Regulamin Ekstraklasy (III/45), art. 6" },
   ];
-  const zr = poziom <= 4 ? "Regulamin 1., 2. i 3. Ligi 2026/27 — nagrody PZPN dla drużyn z podium" : "regulamin rozgrywek ZPN 2026/27 — puchar i dyplomy/medale dla drużyn z podium";
+  const zr = poziom <= 4 ? "Regulamin 1., 2. i 3. Ligi 2026/27 (PZPN VI/78) — nagrody PZPN dla drużyn z podium" : "regulamin rozgrywek ZPN 2026/27 — puchar i dyplomy/medale dla drużyn z podium";
   const n = poziom <= 4 ? 40 : 30;
   return [
     { miejsce: 1, kolor: "złote", medali: n, trofeum: poziom <= 4 ? "Puchar za zwycięstwo w lidze" : "Puchar mistrza ligi (ZPN)", zrodlo: zr },

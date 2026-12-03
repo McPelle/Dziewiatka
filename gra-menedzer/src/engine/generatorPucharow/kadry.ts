@@ -59,8 +59,49 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
 export function strzelcyMeczu(_s: StanGry, m: MeczPuch, _sezon?: number): GolPP[] {
   return m.zKariery || m.walkower ? [] : m.gole ?? [];
 }
-/** Dostawca kadr do symulacji (zagraj → o.kadra). */
-export const dostawcaKadr = (s: StanGry, sezon: number) => (d: Druzyna) => kadraDruzyny(s, d, sezon);
+/** Klub macierzysty drużyny (rezerwy „Widzew II Łódź”, „Sokół III” → „Widzew Łódź”, „Sokół”). */
+export const klubMacierzysty = (nazwa: string) => nazwa.replace(/\s+(II|III|IV)(?=\s|$)/g, "").replace(/\s+/g, " ").trim();
+
+/** Dostawca kadr do symulacji JEDNYCH rozgrywek (zagraj → o.kadra) z zasadami regulaminu PP (pkt 3) dla kilku drużyn klubu:
+ *  a) zawodnik, który wystąpił w meczu jednej drużyny klubu, nie gra w meczach innej drużyny tego klubu w tych rozgrywkach;
+ *  b) po odpadnięciu jednej drużyny najwyżej 3 zawodników, którzy w niej wystąpili, może grać w drużynie, która przeszła dalej.
+ *  Wystąpienie = jedenastka + 3 zmiennicy z meczu (model.ts goleZeSkladu). Deterministyczny (kolejność meczów symulacji). */
+export function dostawcaKadr(s: StanGry, sezon: number): ((d: Druzyna) => ZawodnikPP[]) & { po: (m: MeczPuch, kd: ZawodnikPP[], kg: ZawodnikPP[]) => void; przesuniecia: () => { z: string; do: string; ile: number }[] } {
+  const wyst = new Map<string, Map<number, string>>(); // klub macierzysty → dna → klucz drużyny, w której wystąpił
+  const zwolnieni = new Map<string, ZawodnikPP[]>(); // klucz drużyny → zawodnicy przesunięci z wyeliminowanej drużyny klubu (≤ 3)
+  const log: { z: string; do: string; ile: number }[] = [];
+  const druzynyKlubu = new Map<string, Map<string, Druzyna>>();
+  const f = (d: Druzyna): ZawodnikPP[] => {
+    const baza = kadraDruzyny(s, d, sezon); const kl = klubMacierzysty(d.nazwa);
+    (druzynyKlubu.get(kl) ?? druzynyKlubu.set(kl, new Map()).get(kl)!).set(d.klucz, d);
+    const w = wyst.get(kl); const extra = zwolnieni.get(d.klucz) ?? [];
+    if (!w?.size && !extra.length) return baza;
+    const moze = (z: ZawodnikPP) => { const gdzie = w?.get(z.dna); return !gdzie || gdzie === d.klucz; };
+    const wlasni = baza.filter(moze);
+    if (!extra.length) return wlasni;
+    return [...wlasni.slice(0, 11), ...extra, ...wlasni.slice(11)]; // przesunięci — na ławce (wchodzą od 60. minuty)
+  };
+  return Object.assign(f, {
+    po: (m: MeczPuch, kd: ZawodnikPP[], kg: ZawodnikPP[]) => {
+      for (const [d, k] of [[m.dom, kd], [m.gosc, kg]] as const) {
+        const kl = klubMacierzysty(d.nazwa); const mapa = wyst.get(kl) ?? wyst.set(kl, new Map()).get(kl)!;
+        for (const z of k.slice(0, 14)) if (!mapa.has(z.dna)) mapa.set(z.dna, d.klucz);
+      }
+      const przeg = m.zwyciezca === m.dom.klucz ? m.gosc : m.dom; const kl = klubMacierzysty(przeg.nazwa);
+      const inne = [...(druzynyKlubu.get(kl)?.values() ?? [])].filter((x) => x.klucz !== przeg.klucz);
+      if (!inne.length) return;
+      const mapa = wyst.get(kl)!; const kadraP = (przeg === m.dom ? kd : kg).slice(0, 14);
+      const najlepsi = kadraP.filter((z) => mapa.get(z.dna) === przeg.klucz).sort((a, b) => b.q - a.q).slice(0, 3);
+      for (const x of inne) { // pkt 3b: najwyżej 3 zawodników wyeliminowanej drużyny — zostaje im prawo gry w drużynie, która przeszła dalej
+        if (zwolnieni.has(x.klucz)) continue;
+        zwolnieni.set(x.klucz, najlepsi); for (const z of najlepsi) mapa.set(z.dna, x.klucz);
+        log.push({ z: przeg.nazwa, do: x.nazwa, ile: najlepsi.length });
+        break;
+      }
+    },
+    przesuniecia: () => log,
+  });
+}
 /** Król strzelców rozgrywek (bez meczów rozegranych przez silnik gry). */
 export function krolowieStrzelcow(s: StanGry, mecze: MeczPuch[], ile = 10, sezon = s.sezon): { kto: string; klub: string; gole: number; druzyna: Druzyna; dna?: number; id?: string }[] {
   const m = new Map<string, { kto: string; klub: string; gole: number; druzyna: Druzyna; dna?: number; id?: string }>();

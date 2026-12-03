@@ -152,7 +152,7 @@ function goleZeSkladu(n: number, strona: "dom" | "gosc", kadra: ZawodnikPP[], ry
   return out;
 }
 
-export function zagraj(id: string, dom: Druzyna, gosc: Druzyna, data: string, o: { dogrywka: boolean; neutralny?: boolean; obiekt?: string; ziarno: number; walkowery?: boolean; kadra?: (d: Druzyna) => ZawodnikPP[] }): MeczPuch {
+export function zagraj(id: string, dom: Druzyna, gosc: Druzyna, data: string, o: { dogrywka: boolean; neutralny?: boolean; obiekt?: string; ziarno: number; walkowery?: boolean; kadra?: ((d: Druzyna) => ZawodnikPP[]) & { po?: (m: MeczPuch, kd: ZawodnikPP[], kg: ZawodnikPP[]) => void } }): MeczPuch {
   const r = rng(o.ziarno, "mecz", id);
   const roz = dom.sila - gosc.sila + (o.neutralny ? 0 : 2.5);
   const ld = Math.min(5, 1.3 * Math.exp(roz / 19)), lg = Math.min(5, 1.15 * Math.exp(-roz / 19));
@@ -164,8 +164,9 @@ export function zagraj(id: string, dom: Druzyna, gosc: Druzyna, data: string, o:
   }
   const g90d = poisson(ld, r), g90g = poisson(lg, r); m.gd = g90d; m.gg = g90g;
   let etd = 0, etg = 0; if (m.gd === m.gg && o.dogrywka) { m.dogrywka = true; etd = poisson(ld * 0.3, r); etg = poisson(lg * 0.3, r); m.gd += etd; m.gg += etg; }
+  let skl: [ZawodnikPP[], ZawodnikPP[]] | undefined;
   if (o.kadra) { // strzelcy ze składów (osobny strumień losowy — wynik meczu niezależny od zmian kadr)
-    const kd = o.kadra(dom), kg = o.kadra(gosc); const rs = rng(o.ziarno, "sklad", id);
+    const kd = o.kadra(dom), kg = o.kadra(gosc); skl = [kd, kg]; const rs = rng(o.ziarno, "sklad", id);
     m.gole = [...goleZeSkladu(g90d, "dom", kd, kg, 0, 90, rs), ...goleZeSkladu(g90g, "gosc", kg, kd, 0, 90, rs), ...goleZeSkladu(etd, "dom", kd, kg, 90, 120, rs), ...goleZeSkladu(etg, "gosc", kg, kd, 90, 120, rs)].sort((a, b) => a.min - b.min);
   }
   if (m.gd === m.gg) {
@@ -174,6 +175,7 @@ export function zagraj(id: string, dom: Druzyna, gosc: Druzyna, data: string, o:
     while (a === b) { const x = r() < pa, y = r() < pb; a += +x; b += +y; }
     m.karne = [a, b]; m.zwyciezca = a > b ? dom.klucz : gosc.klucz;
   } else m.zwyciezca = m.gd > m.gg ? dom.klucz : gosc.klucz;
+  if (skl) o.kadra?.po?.(m, skl[0], skl[1]); // rejestr występów (regulamin PP pkt 3: drużyny tego samego klubu)
   // frekwencja: poziom gospodarza, „wielki gość” z wyższej klasy przyciąga tłumy
   const baza = WIDZ[Math.min(10, dom.poziom)] * (0.7 + r() * 0.6);
   const efekt = gosc.poziom < dom.poziom ? 1 + Math.min(4, (dom.poziom - gosc.poziom) * 0.6) : 1;

@@ -180,7 +180,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   const wyzsza = ligi[poziom - 2] ?? "", nizsza = ligi[poziom] ?? "";
   if (sz === "IV") {
     const g = woj ? grupaIIILigi(woj) : undefined;
-    p.awans = [`1. miejsce — awans do 3. Ligi${g ? ` gr. ${g}` : ""} ( ${zr?.dokument ?? "regulamin ZPN"}).`,
+    p.awans = [`1. miejsce — awans do 3. Ligi${g ? ` gr. ${g}` : ""}.`,
       `2. miejsce — baraże wicemistrzów 4. lig województw grupy${g ? ` ${g} (${GRUPY_III_LIGI[g].join(", ")})` : ""} o 1 miejsce w 3. Lidze.`];
     p.baraze.oAwans = [
       { etap: "I etap (półfinały)", uczestnicy: "wicemistrzowie 4. lig 4 województw grupy 3. Ligi (z licencją na 3. Ligę; przy kilku grupach 4. ligi w województwie uczestnika wyłania WZPN) — 2 pary, po 1 meczu", format: "mecz", gospodarz: "układ par i gospodarzy — losowanie", remis: "dogrywka, potem rzuty karne (6. zmiana i 4. przerwa w dogrywce meczu barażowego)" },

@@ -11,7 +11,7 @@ import { finalZpn, oknaSts, dataSuperpucharu } from "./terminy";
 import { sezonPucharow, zapisKraju } from "./kraj";
 import { generatorWylaczony } from "./silnik";
 import type { MeczPuch, Rozgrywki, RundaPuch } from "./typy";
-import { kopciuszek, niespodzianka, niespodzianki, NAZWA_KLASY, noweRekordy, pogromcy, przegranyMeczu, zwyciezcaMeczu } from "./smaczki";
+import { kopciuszek, pucharowyKopciuszek, niespodzianka, niespodzianki, NAZWA_KLASY, noweRekordy, pogromcy, przegranyMeczu, zwyciezcaMeczu } from "./smaczki";
 import { zalegtySuperpuchar } from "../superpucharNaZywo";
 import { krolowieStrzelcow, strzelcyMeczu, tekstGola } from "./kadry";
 
@@ -42,7 +42,9 @@ function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch, i: number): s
     const ns = niespodzianki(r); const kop = kopciuszek(roz, i); const pog = pogromcy(roz, i).filter((p) => p.ofiary.some((o) => r.mecze.some((m) => przegranyMeczu(m).klucz === o.klucz && zwyciezcaMeczu(m).klucz === p.d.klucz)));
     const sm: string[] = [];
     if (ns.length >= 3) sm.push(`seria niespodzianek — ${ns.length} razy górą drużyna z niższej klasy`);
-    if (kop && r.mecze.length >= 4) sm.push(`Kopciuszek rundy: ${kop.d.nazwa} (${NAZWA_KLASY[kop.d.klasa] ?? kop.d.klasa}) — najniżej notowany w stawce, która została w grze`);
+    const kopE = i >= 3 ? pucharowyKopciuszek(roz, i) : undefined;
+    if (kopE?.wGrze) sm.push(`pucharowy Kopciuszek: ${kopE.d.nazwa} (${NAZWA_KLASY[kopE.d.klasa] ?? kopE.d.klasa}) gra dalej — ${kopE.runda}; za burtą już ${kopE.ofiary.map((o) => o.nazwa).join(", ")}`);
+    else     if (kop && r.mecze.length >= 4) sm.push(`Kopciuszek rundy: ${kop.d.nazwa} (${NAZWA_KLASY[kop.d.klasa] ?? kop.d.klasa}) — najniżej notowany w stawce, która została w grze`);
     if (pog[0]) sm.push(`pogromcy faworytów: ${pog[0].d.nazwa} (${NAZWA_KLASY[pog[0].d.klasa] ?? pog[0].d.klasa}) — za burtą już ${pog[0].ofiary.map((o) => o.nazwa).join(", ")}`);
     const rek = noweRekordy(s, r, rokJesieni(s.sezon)); if (rek.length) sm.push(`rekord frekwencji: ${rek.slice(0, 2).join("; ")}`);
     const prz = r.mecze.filter((m) => m.przeniesiony); if (prz.length) sm.push(`przeniesione na większy stadion: ${prz.slice(0, 3).map((m) => `${m.dom.nazwa} – ${m.gosc.nazwa} → ${m.obiekt?.split(" (")[0]}`).join("; ")}`);

@@ -161,6 +161,8 @@ const MALOPOLSKA_REGIONY_RAW: Sciezka[] = [
       { nazwa: "Wawrzynianka Wawrzeńczyce", skrot: "WW", miasto: "Wawrzeńczyce" },
       { nazwa: "Juvenia Prandocin", skrot: "JP", miasto: "Prandocin", herb: "5838" },
       { nazwa: "Podgórze Kraków", skrot: "PK", miasto: "Kraków", herb: "5922", adres: "ul. Dekerta 21, 30-703 Kraków" },
+      // brakowało w danych (12.2026): regiowyniki.pl …/Malopolskie/Klasa_A/Krakow_I/ i 90minut.pl liga15… — 14 drużyn
+      { nazwa: "Zawisza Sulechów", skrot: "ZS", miasto: "Sulechów", herb: "6469" },
     ] },
     { nazwa: "Klasa B (Kraków I)", kluby: [
       { nazwa: "Milenium Radziemice", skrot: "MR", miasto: "Radziemice", herb: "7411" },
