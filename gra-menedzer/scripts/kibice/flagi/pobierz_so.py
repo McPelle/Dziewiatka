@@ -59,7 +59,18 @@ def adresy(galerie=False):
     # raporty meczowe (data w adresie) i wpisy o flagach/oprawach; pomijamy wpisy o kradzieżach flag i zajściach
     zle = re.compile(r"skroj|stracon|zadym|bojk|ustawk|zatrzym|policj|areszt|wyrok|zakaz|atak|napad|pobi|zgin|smierc|zmarl")
     raporty = [u for u in posty if (re.search(r"-\d{2}-\d{2}-\d{4}(-\d+)?/$", u) or re.search(r"flag|opraw|transparent", u[len(SO):])) and not zle.search(u[len(SO):])]
-    out = ekipy + oprawy + raporty[::-1]  # najnowsze raporty najpierw (aktualne flagi)
+    raporty = raporty[::-1]  # najnowsze raporty najpierw (aktualne flagi)
+    if "--nizsze" in sys.argv:  # najpierw raporty z udziałem klubów III liga i niżej (miasto klubu w adresie)
+        sys.path.insert(0, TU)
+        from wspolne_flagi import kluby_gry
+        import unicodedata
+        slug = lambda t: unicodedata.normalize("NFKD", t.lower().replace("ł", "l")).encode("ascii", "ignore").decode().replace(" ", "-")
+        kl = kluby_gry()
+        wyzsze = {slug(n) for n, v in kl.items() if v.get("poziom", 9) <= 3}
+        nazwy = {slug(n) for n, v in kl.items() if v.get("poziom", 9) >= 4 and len(n) > 5} - wyzsze  # pełna nazwa klubu, np. pogon-lebork
+        nizsze = lambda u: any(f"/{m}-" in u or f"-{m}-" in u for m in nazwy)
+        raporty = [u for u in raporty if nizsze(u)] + [u for u in raporty if not nizsze(u)]
+    out = ekipy + oprawy + raporty
     if galerie:
         out += [u for i in range(1, 5) for u in mapa(f"posts-galeria-{i}")]
     return out

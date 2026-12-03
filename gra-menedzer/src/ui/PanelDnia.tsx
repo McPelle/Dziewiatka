@@ -13,6 +13,7 @@ import { KartaDnia } from "./KartaDnia";
 import { paraMojegoMeczu } from "../engine/meczNaZywo";
 import { meczPucharuGracza } from "../engine/puchar";
 import { TreningNaZywo } from "./TreningNaZywo";
+import { PrzyciskUefa } from "./PrzyciskUefa";
 import { dzwiekUI } from "./muzyka";
 
 /** Panel kalendarza na pulpicie: dzisiejszy dzień, plan tygodnia, raport ostatniego dnia, przyciski Dalej / Do meczu. */
@@ -71,9 +72,10 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
           {rozwin && raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>{w}</Text>)}
         </Pressable>
       )}
+      <PrzyciskUefa s={s} data={d.data} odswiez={odswiez} pokazMecz={pokazMecz} />
       {/* główny przycisk na całą szerokość, poboczne akcje pod nim (zawijane) — na 375 px nic się nie ściska */}
-      <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || meczPucharu ? "gwizdek" : "klik"); dalej(); }}>
-        <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : meczPucharu ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
+      <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || d.typ === "europa" || meczPucharu ? "gwizdek" : "klik"); dalej(); }}>
+        <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : d.typ === "europa" ? (s.meczLiveUefa ? "⭐ Zatwierdź wynik meczu UEFA ›" : "⭐ Rozegraj mecz europejski ›") : meczPucharu ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
       </Pressable>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {paraLigi && (
@@ -108,7 +110,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
       <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} />
       {karta !== null && <KartaDnia s={s} data={plan[karta]?.data ?? null} dzis={d.data} odswiez={odswiez}
         wydarzenia={plan[karta] ? [{ ikona: plan[karta].ikona, tekst: plan[karta].tytul }] : []}
-        zablokowany={plan[karta]?.typ === "mecz" ? "Dzień meczu — rozruch i mecz." : plan[karta]?.typ === "puchar" ? "Mecz pucharowy." : karta < d.idx ? "Ten dzień już minął." : null}
+        zablokowany={plan[karta]?.typ === "mecz" ? "Dzień meczu — rozruch i mecz." : plan[karta]?.typ === "puchar" ? "Mecz pucharowy." : plan[karta]?.typ === "europa" ? "Mecz w europejskich pucharach." : karta < d.idx ? "Ten dzień już minął." : null}
         onClose={() => setKarta(null)} />}
       {treningLive && <TreningNaZywo s={s} dzien={d} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), trening: true }; setTreningLive(false); dalejDzien(s); odswiez(); }} />}
       {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { s.meczLivePuchar = m; setPucharLive(null); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}

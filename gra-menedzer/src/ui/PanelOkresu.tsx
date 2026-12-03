@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { KalendarzMiesiac } from "./KalendarzMiesiac";
 import { MeczNaZywo } from "./MeczNaZywo";
+import { PrzyciskUefa } from "./PrzyciskUefa";
 import { zl } from "./format";
 import { dalejDzien, doMeczu, fmtData } from "../engine/dzien";
 import { dataOkresu, dniRazem, kosztObozuPrzyg, nazwaDnia, OBOZY_PRZYG, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, rywaleSparingowi, skrocUrlop, testySzczebel, wybierzOboz, zaplanujSparing } from "../engine/okres";
@@ -131,6 +132,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
           {raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>{w}</Text>)}
         </View>
       )}
+      <PrzyciskUefa s={s} data={d} odswiez={odswiez} />
       <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => {
           const urlop = (x: typeof o) => x.dzien < x.dniUrlopu;
           const stary = { data: d, nazwa: nazwaDnia(d), ikona: urlop(o) ? "🏖" : "🏃", tytul: urlop(o) ? "Urlop" : "Przygotowania" };
