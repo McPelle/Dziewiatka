@@ -103,8 +103,10 @@ async function przebieg(b, sc, wariant, wynik) {
     await p.reload({ timeout: 180000 });
     await p.getByText("Nowa kariera").first().waitFor({ state: "visible", timeout: 120000 });
     await czekaj(2500);
-    await klik("Szybki mecz");
-    if (sc.woj) await klik(sc.woj, { dokladnie: true });
+    // klik z potwierdzeniem: pod obciążeniem pierwszy klik bywa „zjedzony” — powtarzamy, aż pojawi się oczekiwany tekst
+    const klikDo = async (t, oczek, opc = {}) => { for (let i = 0; i < 4; i++) { await klik(t, opc); try { await p.getByText(oczek, { exact: !oczek.startsWith("PKO") }).first().waitFor({ state: "visible", timeout: 20000 }); return true; } catch { /* jeszcze raz */ } } return false; };
+    await klikDo("Szybki mecz", sc.woj ?? sc.liga);
+    if (sc.woj) await klikDo(sc.woj, sc.liga, { dokladnie: true });
     await klik(sc.liga, { dokladnie: !sc.liga.startsWith("PKO") }); await czekaj(1500);
     if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
     else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }).filter({ hasText: sc.liga }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
@@ -113,6 +115,7 @@ async function przebieg(b, sc, wariant, wynik) {
     await klik("Rozpocznij mecz", { limit: 90000 }); await czekaj(10000);
     st.zrzuty.start = await zrzut("00_start");
     const r = await plotno(); if (r) { await p.mouse.click(r.x + r.w / 2, r.y + r.h / 2); await czekaj(5000); }
+    await p.waitForFunction(() => !!window.__studio, null, { timeout: 120000 }).catch(() => {});
     const ma = await p.evaluate(() => !!window.__studio);
     if (!ma) bledy.push("brak uchwytu __studio (scena 3D nie wystartowała?)");
     // ——— kamera TV: zrzut + sekwencja klatek
