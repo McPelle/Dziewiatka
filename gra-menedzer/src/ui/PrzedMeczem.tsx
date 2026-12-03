@@ -160,7 +160,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
     <View>
       <Text style={st.naglowek}>🏃 Rozgrzewka — {ROZGRZEWKI[rozg].nazwa.toLowerCase()} · kibice się schodzą</Text>
       {g3 ? (
-        <Cwiczenia3D s={s} klub={gospodarz} widzowie={Math.round(ust.widzowie * 0.45)} noc={ust.noc} pogoda={ust.pogoda} tempo={rozg === "lekka" ? 0.75 : rozg === "intensywna" ? 1.35 : 1}
+        <Cwiczenia3D s={s} klub={gospodarz} sedziowieMeczu={{ m, stroje }} widzowie={Math.round(ust.widzowie * 0.45)} noc={ust.noc} pogoda={ust.pogoda} tempo={rozg === "lekka" ? 0.75 : rozg === "intensywna" ? 1.35 : 1}
           grupy={[
             { ids: [...mojZ.naBoisku, ...mojZ.lawka.slice(0, 5)], kit, kitBr, strona: moja === "dom" ? -1 : 1, cwiczenie: PLAN_ROZGRZEWKI[cwT % PLAN_ROZGRZEWKI.length] },
             { ids: [...ich.naBoisku, ...ich.lawka.slice(0, 5)], kit: stroje[moja === "dom" ? "gosc" : "dom"].pole, kitBr: stroje[moja === "dom" ? "gosc" : "dom"].br, strona: moja === "dom" ? 1 : -1, cwiczenie: PLAN_ROZGRZEWKI[(cwT + 2) % PLAN_ROZGRZEWKI.length] },

@@ -3,7 +3,7 @@
 // z `s.reprezentacjePZPN` (jedna prawda o wynikach Polski), reszta świata — symulowana tutaj.
 import { kodKraju, PO_KODZIE } from "./kraje";
 import { mecz, pkt, type Ctx } from "./kontekst";
-import { plus } from "./kalendarz";
+import { plus, zIso } from "./kalendarz";
 import { porzadekDrabinki } from "./rozplan";
 import { kolejkiKolowe, losujGrupy, rankingMiejsca, tabela, zwyciezca, type Rng, type Wiersz } from "./silnik";
 import type { Edycja, GrupaS, KatS, MeczS } from "./typy";
@@ -91,6 +91,9 @@ export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edy
     const daty = Array.from({ length: rund }, (_, k) => plus(d.start, k * co + (gi % Math.min(co, d.grup))));
     terminarzGrupy(e, g, daty, r, d.uSiebie ? {} : { neutral: true, gosp: d.gosp });
   });
+  // faza pucharowa najwcześniej 2 dni po ostatnim meczu grupowym (grupy po 3/5 drużyn, przesunięte kolejki)
+  const ost = e.mecze.reduce((x, m) => (m.d > x ? m.d : x), d.start), ko = e.par!.ko!;
+  if (ko.length && ko[0][1] < plus(ost, 2)) { const dl = zIso(plus(ost, 2)) - zIso(ko[0][1]); e.par!.ko = ko.map(([n, x]) => [n, plus(x, dl)]); }
   return e;
 }
 

@@ -562,6 +562,8 @@ function wolnyTermin(c: Ctx, druzyny: string[], od: string, dni: number, kat: Ka
     const kon = plus(d, dni);
     if (omijajOkna && [...okna(Number(d.slice(0, 4))), ...okna(Number(kon.slice(0, 4)))].some((o) => o.od <= kon && o.do >= d)) continue;
     if (Object.values(c.sw.edycje).some((e) => e.kat === kat && e.mecze.some((m) => m.d >= plus(d, -2) && m.d <= plus(kon, 2) && (zaj.has(m.a) || zaj.has(m.b))))) continue;
+    // turnieje w toku: faza pucharowa jeszcze bez meczów — cały okres turnieju zajęty dla jego uczestników
+    if (Object.values(c.sw.edycje).some((e) => e.kat === kat && e.stan !== "koniec" && e.par?.start && e.par.ko?.length && e.par.start <= plus(kon, 2) && e.par.ko[e.par.ko.length - 1][1] >= plus(d, -2) && e.grupy.some((g) => g.d.some((x) => zaj.has(x))))) continue;
     return d;
   }
   return od;

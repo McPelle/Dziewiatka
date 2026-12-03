@@ -14,14 +14,15 @@ import { gwizdek, kopniecie } from "./dzwiek";
 export { CWICZENIA, type Cwiczenie } from "../../engine/treningLive";
 import type { Cwiczenie } from "../../engine/treningLive";
 import { zwolnijWidok } from "./sprzatanie";
+import { CZAS_ROZGRZEWKI, gestRozgrzewkiIK, gestStudia, planRozgrzewki, stanRozgrzewki, zespolRozgrzewki } from "./sedziowie3d"; // rozgrzewka zespołu sędziowskiego
 
 export interface GrupaCw { ids: string[]; kit: Kit; kitBr: Kit; strona: -1 | 1; cwiczenie: Cwiczenie }
 
 interface Zaw { id: string; p: Postac; br: boolean; cel: THREE.Vector3; bieg: number; znacznik: THREE.Mesh; grupa: number; i: number; cien?: THREE.Mesh }
 
-export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyroznij, mowi, wysokosc }: {
+export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyroznij, mowi, wysokosc, sedziowieMeczu }: {
   s: StanGry; klub: Klub; grupy: GrupaCw[]; tempo: number; widzowie: number; noc?: boolean; pogoda?: "slonce" | "deszcz" | "snieg" | "mgla";
-  wyroznij?: string | null; mowi?: boolean; wysokosc?: number;
+  wyroznij?: string | null; mowi?: boolean; wysokosc?: number; /** rozgrzewka przedmeczowa: mecz i stroje → zespół sędziowski z obsady (sedziowie3d.ts) */ sedziowieMeczu?: { m: Parameters<typeof zespolRozgrzewki>[1]; stroje: unknown };
 }) {
   const host = useRef<any>(null);
   const stan = useRef({ grupy, tempo, wyroznij, mowi }); stan.current = { grupy, tempo, wyroznij, mowi };
@@ -65,6 +66,10 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
     const dres = (seed: number, kol: string) => { const t = stworzPostac({ koszulka: kol, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed, model: true, cywil: true }); scena.add(t.g); return t; };
     const sztab = grupy.map((gr) => ({ trener: dres(21 + gr.strona, "#1d2536"), asystent: dres(55 + gr.strona, "#33415c"), tbr: dres(70 + gr.strona, "#2a4a3a"), kond: dres(90 + gr.strona, "#4a2a2a") }));
     sztab.forEach((sz) => { const tab = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.02), new THREE.MeshLambertMaterial({ color: 0xf4f4f4 })); tab.position.set(0, -0.45, 0.12); tab.rotation.x = -0.6; sz.asystent.ramiona[0].add(tab); });
+    // zespół sędziowski: rozgrzewa się razem przy dalszej linii bocznej, w okolicy linii środkowej (trucht, bokiem, ćwiczenia, przyspieszenia)
+    const sedziowie = sedziowieMeczu ? zespolRozgrzewki(s, sedziowieMeczu.m, sedziowieMeczu.stroje) : null;
+    const sedz = (sedziowie?.opcje ?? []).map((o) => { const p = stworzPostac(o); p.g.position.set(-6, 0, -SZ / 2 + 8); scena.add(p.g); return p; });
+    const planS = planRozgrzewki(sedziowie?.dna ?? 1);
     uproscMaterialy(scena);
     const piłkaGrupy = grupy.map(() => [nowaPilka(), nowaPilka()]);
     let czas = 0, ost = performance.now(), raf = 0, ostCw = grupy.map(() => ""), zmianaT = 0, krokT = grupy.map(() => 0), gkT = grupy.map(() => 1), ujecie = 0, ujT = 0;
@@ -176,6 +181,15 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
         // wyróżniony zawodnik — żółta obwódka pod stopami
         if (z.cien) { const mb = z.cien.material as THREE.MeshBasicMaterial; const w = z.id === stan.current.wyroznij; mb.color.set(w ? 0xffd23f : 0x000000); mb.opacity = w ? 0.8 : 0.28; }
       }
+      if (sedz.length) { const r = stanRozgrzewki(planS, (czas * 0.5) % CZAS_ROZGRZEWKI); // scenka w pętli, w połowie tempa (realnie ok. 20 min)
+        sedz.forEach((p, i) => {
+          cel.set(r.x, 0, -SZ / 2 + 8 + (i - (sedz.length - 1) / 2) * 1.6); tmp.subVectors(cel, p.g.position); tmp.y = 0; const d = tmp.length();
+          if (d > 0.05) p.g.position.add(tmp.normalize().multiplyScalar(Math.min(d, Math.max(r.v, 2) * dt)));
+          p.g.rotation.y = r.rotY + Math.PI; // dalsza linia: twarzą do środka boiska (kamery)
+          animuj(p, d > 0.05 ? Math.min(r.v, r.k.rodzaj === "bokiem" ? 2 : 7.5) : 0, dt);
+          const klip = r.klip?.startsWith("BiegBokiem") ? (i === 0 ? "sedzia" : "asystent") + r.klip.replace(/P$/, "L") : r.klip; // obrót o 180° — strona kroku odwrotnie
+          if (!(klip && gestStudia(p, klip, 0.25))) gestRozgrzewkiIK(p, r.k.rodzaj, czas);
+        }); }
       for (const o of pilki) { if (o.t < 1) { o.t = Math.min(1, o.t + dt / o.dur); o.m.position.lerpVectors(o.a, o.b, o.t); o.m.position.y = 0.22 + Math.sin(o.t * Math.PI) * o.h; o.m.rotation.x += dt * 10; } }
       stad.aktualizuj(czas, 0.15);
       // kamera: szeroki plan ↔ zbliżenie na grupę ↔ wyróżniony zawodnik

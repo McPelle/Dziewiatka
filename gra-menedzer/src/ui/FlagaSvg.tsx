@@ -13,7 +13,7 @@ export function FlagaRys({ f, x, y, w, h }: { f: Flaga; x: number; y: number; w:
   const r1 = Math.min(h * (wy.ks === "transparent" ? 0.62 : 0.5), ((w - sym) * 0.94) / Math.max(4, t.length * 0.62));
   // długi napis w dwóch wierszach (jak w flagaRysunek.rysujFlage)
   const sl = t.split(" "); let linie = [t];
-  if (r1 < h * 0.3 && sl.length > 2) { let b = 1, d = Infinity; for (let i = 1; i < sl.length; i++) { const x2 = Math.abs(sl.slice(0, i).join(" ").length - sl.slice(i).join(" ").length); if (x2 < d) { d = x2; b = i; } } linie = [sl.slice(0, b).join(" "), sl.slice(b).join(" ")]; }
+  if (sl.length > 2 && (wy.ks === "transparent" || wy.ks === "sektorowka" ? r1 < h * 0.3 : r1 < h * 0.2)) { let b = 1, d = Infinity; for (let i = 1; i < sl.length; i++) { const x2 = Math.abs(sl.slice(0, i).join(" ").length - sl.slice(i).join(" ").length); if (x2 < d) { d = x2; b = i; } } linie = [sl.slice(0, b).join(" "), sl.slice(b).join(" ")]; }
   const rozm = linie.length === 1 ? r1 : Math.min(h * 0.36, ((w - sym) * 0.94) / Math.max(4, Math.max(...linie.map((l) => l.length)) * 0.62));
   return (
     <G>
@@ -24,7 +24,7 @@ export function FlagaRys({ f, x, y, w, h }: { f: Flaga; x: number; y: number; w:
           : <Rect key={i} x={x + p.x * w} y={y + p.y * h} width={p.w * w + 0.05} height={p.h * h + 0.05} fill={p.kolor} />)}
       {f.kolory2 && !f.wyglad ? <Rect x={x + w / 2} y={y} width={w / 2} height={h} fill={f.kolory2[0]} /> : null}
       {wy.sym ? <Path d={`M${x + w * 0.02 + rs * 0.35} ${y + h / 2 - rs * 0.85}h${rs * 1.5}v${rs * 0.95}q0 ${rs * 0.65} -${rs * 0.75} ${rs * 0.9}q-${rs * 0.75} -${rs * 0.25} -${rs * 0.75} -${rs * 0.9}z`} fill={wy.k[1] ?? kn} stroke="#111" strokeWidth={rs * 0.1} /> : null}
-      {linie.map((l, i) => <SvgText key={i} x={x + sym + (w - sym) / 2} y={y + h * (linie.length === 1 ? 0.5 : i ? 0.72 : 0.32) + rozm * 0.36} fontSize={rozm} fontWeight={rodz ? "normal" : "bold"} fontFamily={rodz ? `${rodz}, Arial` : undefined} fill={kn} stroke={wy.u.startsWith("pasy") ? "#111" : undefined} strokeWidth={wy.u.startsWith("pasy") ? rozm * 0.08 : 0} textAnchor="middle">{l}</SvgText>)}
+      {linie.map((l, i) => <SvgText key={i} x={x + sym + (w - sym) / 2} y={y + h * (linie.length === 1 ? 0.5 : i ? 0.7 : 0.36) + rozm * 0.36} fontSize={rozm} fontWeight={rodz ? "normal" : "bold"} fontFamily={rodz ? `${rodz}, Arial` : undefined} fill={kn} stroke={wy.u.startsWith("pasy") ? "#111" : undefined} strokeWidth={wy.u.startsWith("pasy") ? rozm * 0.08 : 0} textAnchor="middle">{l}</SvgText>)}
     </G>
   );
 }

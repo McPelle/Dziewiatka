@@ -1,13 +1,16 @@
 // Stan testowy zdjęcia drużyny: nowa gra (prawdziwy świat), klub gracza z pełnym sztabem → JSON z minimum danych dla podglądu 3D.
-//   npx tsx scripts/zdjecie-druzyny/stan.ts [plik.json] [indeks-klubu]
+//   npx tsx scripts/zdjecie-druzyny/stan.ts [plik.json] [poziom] [indeks-klubu]
 import fs from "node:fs";
 import { nowaGra } from "../../src/engine/swiat";
+import { rozpocznijKariere } from "../../src/engine/sezon";
 import { kadrZdjecia } from "../../src/engine/zdjeciaDruzyny";
 import { zapewnijDna } from "../../src/engine/dna";
 import type { Pracownik, StanGry } from "../../src/engine/types";
 
 const plik = process.argv[2] ?? "/tmp/zdjecie_stan.json";
 const s: StanGry = nowaGra("Andrzej Mazur");
+const poziom = Number(process.argv[3] ?? 2), liga = s.ligi[Math.min(s.ligi.length, poziom) - 1];
+rozpocznijKariere(s, [...liga.kluby].sort()[Number(process.argv[4] ?? 0) % liga.kluby.length]);
 const kl = s.kluby[s.mojKlub];
 // pełny sztab (klub gracza zwykle startuje bez specjalistów) — do sprawdzenia rozróżnialnych strojów sztabu
 const os = (imie: string, nazwisko: string, rola: Pracownik["rola"], wiek: number): Pracownik => ({ id: `sztab-${nazwisko}`, imie, nazwisko, rola, wiek } as Pracownik);

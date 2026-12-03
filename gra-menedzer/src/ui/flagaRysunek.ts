@@ -91,7 +91,7 @@ export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: 
   const font = () => (rodz ? `${r}px "${rodz}", Arial, sans-serif` : `bold ${r}px Arial, sans-serif`);
   g.font = font(); while (g.measureText(t).width > sz && r > 8) { r -= 1; g.font = font(); }
   // długi napis (hasło na transparencie) — w dwóch wierszach, jak na prawdziwej fladze, zamiast drobnych liter
-  const sl = t.split(" "), dwa = r < H * 0.3 && sl.length > 2;
+  const sl = t.split(" "), dwa = sl.length > 2 && (w.ks === "transparent" || w.ks === "sektorowka" ? r < H * 0.3 : r < H * 0.2);
   let linie = [t];
   if (dwa) {
     let best = 1, roz = Infinity;
@@ -103,5 +103,5 @@ export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: 
   // obwódka liter: grubsza na flagach w pasy (napis przechodzi przez pola różnych kolorów — jak obszyte litery na prawdziwych flagach)
   const kn = kolorNapisu(w); g.lineWidth = Math.max(1.5, r * (w.u === "pasy_poziom" || w.u === "pasy_pion" || w.u === "szachownica" ? 0.16 : 0.08)); g.strokeStyle = jasnosc(kn) > 0.55 ? "rgba(0,0,0,0.75)" : "rgba(255,255,255,0.5)";
   const cx = x0 + (W - x0) / 2; g.fillStyle = kn;
-  linie.forEach((l, i) => { const y = linie.length === 1 ? H * 0.53 : H * (i ? 0.72 : 0.32); g.strokeText(l, cx, y); g.fillText(l, cx, y); });
+  linie.forEach((l, i) => { const y = linie.length === 1 ? H * 0.53 : H * (i ? 0.7 : 0.36); g.strokeText(l, cx, y); g.fillText(l, cx, y); });
 }

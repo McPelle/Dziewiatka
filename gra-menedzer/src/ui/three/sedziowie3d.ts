@@ -7,8 +7,13 @@
 // (krok dostawny, jak w meczu), ćwiczenia dynamiczne (krążenia ramion, skręty, wymachy nóg), przyspieszenia; wzorowane na
 // programach rozgrzewki FIFA (11+) i testach kondycyjnych sędziów. W grze — skrócona scenka przed wyjściem z tunelu.
 // Asystenci klubowi (klasy A/B/C) i techniczny spoza obsady nie rozgrzewają się z sędzią.
+import type { StanGry } from "../../engine/types";
+import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
+import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
+import { budowaSedziego } from "../../engine/budowaGra";
 import { klipyStudia, ruchStudioGotowy } from "./ruchStudio";
-import { gest, type Postac } from "./zawodnik3d";
+import { parametrySedziego3d } from "./strojSedziego3d";
+import { gest, type Postac, type stworzPostac } from "./zawodnik3d";
 
 let zbior: Set<string> | null = null;
 /** Czy studio ruchu ma klip o tej nazwie (paczka wczytana). */
@@ -54,4 +59,18 @@ export function gestRozgrzewkiIK(p: Postac, rodzaj: RodzajRozgrzewki, czas: numb
   if (rodzaj === "krazenia") { const a = czas * 7; gest(p, 0, [-0.2, Math.sin(a), Math.cos(a)]); gest(p, 1, [0.2, Math.sin(a), Math.cos(a)]); }
   else if (rodzaj === "skrety") { const s = Math.sin(czas * 4) * 0.6; gest(p, 0, [-1, 0.15, s]); gest(p, 1, [1, 0.15, -s]); }
   else if (rodzaj === "wymachy") { gest(p, 0, [-1, 0.1, 0.1]); gest(p, 1, [1, 0.1, 0.1]); }
+}
+
+export type OpcjePostaci = Parameters<typeof stworzPostac>[0];
+export interface ZespolRozgrzewki { opcje: OpcjePostaci[]; dna: number }
+
+/** Zespół sędziowski meczu do sceny rozgrzewki (PrzedMeczem → Cwiczenia3D): obsada z generatora sędziów, stroje rozgrywek
+ *  (długi rękaw), budowa ciała z DNA. Asystenci klubowi nie rozgrzewają się z sędzią. null — brak obsady. */
+export function zespolRozgrzewki(s: StanGry, m: Parameters<typeof sedziaNaZywo>[1], stroje: unknown): ZespolRozgrzewki | null {
+  let ob: ReturnType<typeof sedziaNaZywo>["obsada"];
+  try { ob = sedziaNaZywo(s, m).obsada; } catch { return null; }
+  const komplet = (stroje as { kompletSedziow?: KompletSedziego } | undefined)?.kompletSedziow;
+  const kS = komplet ? parametrySedziego3d(komplet, true) : { koszulka: "#111111", spodenki: "#111111", getry: "#111111", dlugiRekaw: true };
+  const osoby = [ob.glowny, ...(ob.spoleczni ? [] : ob.asystenci), ...(ob.techniczny ? [ob.techniczny] : [])];
+  return { dna: ob.glowny.dna, opcje: osoby.map((o, i) => ({ ...kS, dna: o.dna, budowa: budowaSedziego(o, s.sezon), rola: "sedzia" as const, osoba: `rozgrzewka-sedzia-${o.klucz}`, nr: 0, seed: 5 + i * 6, sedzia: i === 0, model: true, lekka: true })) };
 }
