@@ -132,7 +132,7 @@ function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng)
     .sort((a, b) => wartoscOferty(s, z, b) - wartoscOferty(s, z, a));
   if (!akcept.length) {
     l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false);
-    if (l.of.length && wMojejLidze(s, sprz)) wiesc(s, "l", `🚫 ${z.imie} ${z.nazwisko} zostaje w ${sprz.nazwa.split(" ").length ? "klubie " + sprz.nazwa : sprz.nazwa} — ${l.of.length > 1 ? "żadna z ofert nie była wystarczająca" : `oferta ${dopKlubu(s.kluby[l.of[0].k]?.nazwa ?? "klubu")} za niska`}.`);
+    if (l.of.length && wMojejLidze(s, sprz)) wiesc(s, "l", `🚫 ${z.imie} ${z.nazwisko} zostaje w klubie ${sprz.nazwa} — ${l.of.length > 1 ? "żadna z ofert nie była wystarczająca" : `oferta ${dopKlubu(s.kluby[l.of[0].k]?.nazwa ?? "klubu")} za niska`}.`);
     return;
   }
   // wybór zawodnika/agenta wśród ofert w granicach 10% najlepszej

@@ -12,6 +12,8 @@ import { wpisyTransferow } from "../../src/engine/rejestrTransferow";
 import { migrujRynek, profilAgenta, stanRynku, zgodaNaZmiane, deklaracjaWazna, nowyAgent, agencjaAgenta } from "../../src/engine/generatorRynku";
 import { rng } from "../../src/engine/generatorRynku/los";
 import { AGENCI_REAL } from "../../src/data/agenci";
+import { wojKlubu } from "../../src/engine/regiony";
+import type { Licytacja } from "../../src/engine/generatorRynku";
 import type { StanGry } from "../../src/engine/types";
 
 console.log = ((orig) => (...a: unknown[]) => { if (typeof a[0] === "string" && a[0].startsWith("§")) orig(String(a[0]).slice(1), ...a.slice(1)); })(console.log);
@@ -24,7 +26,7 @@ const sciezka = process.env.SCIEZKA != null ? SCIEZKI[Number(process.env.SCIEZKA
 const s: StanGry = sciezka ? nowaGra("Tester", sciezka) : nowaGra("Tester");
 rozpocznijKariere(s, s.ligi[Math.min(POZ, s.ligi.length) - 1].kluby[4]);
 const moj = s.kluby[s.mojKlub];
-out(`Klub: ${moj.nazwa} (${s.ligi[moj.poziom - 1].nazwa}) · województwa w grze: ${new Set(Object.values(s.kluby).map((k) => k.woj).filter(Boolean)).size}`);
+out(`Klub: ${moj.nazwa} (${s.ligi[moj.poziom - 1].nazwa}) · województwa w grze: ${new Set(Object.values(s.kluby).map((k) => wojKlubu(k)).filter(Boolean)).size}`);
 
 // ——— Agenci ———
 out("\n=== AGENCI (próbka) ===");
@@ -50,7 +52,8 @@ out("\n=== AMATOR: ZGODA NA ZMIANĘ KLUBU ===");
 // ——— Symulacja ———
 const rej0 = wpisyTransferow(s).length;
 const wiadRynku: string[] = []; const tygodnie: number[] = []; let tydz = 0, dzT = 0, dni = 0;
-const RYNEK = /^(🔨|🗞|🌍|🛬|✈️|💬|🚫|📨|💰|💸|🔁)/;
+const RYNEK = /^(🔨|🗞|🌍|🛬|✈️ .* wyjeżdża|💬 Transfer|🚫|📨|💰 Bonus|💸 Bonus|🔁 .* (wykup|opcj))/u;
+const archiwum = new Map<string, Licytacja & { opis: string }>();
 for (let n = 0; n < SEZONY; n++) {
   const t0 = Date.now();
   while (!s.koniecSezonu && !s.zwolniony && dni++ < 900) {
@@ -60,6 +63,7 @@ for (let n = 0; n < SEZONY; n++) {
     const nowe: string[] = []; for (const w of s.wiadomosci) { if (w === w0) break; nowe.push(w.tekst); }
     for (const t of nowe.reverse()) if (RYNEK.test(t)) { wiadRynku.push(t); tydz++; }
     if (++dzT === 7) { tygodnie.push(tydz); tydz = 0; dzT = 0; }
+    for (const l of stanRynku(s).lic) if (l.faza === "koniec" && !archiwum.has(l.id)) { const z = s.zawodnicy[l.z]; archiwum.set(l.id, { ...l, of: [...l.of], opis: z ? `${z.imie} ${z.nazwisko} (${Math.floor(z.umiej)}, ${z.wiek} l., ${z.kontraktTyp})` : l.z }); }
   }
   out(`\nSezon ${s.sezon}: ${dni} dni, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (n < SEZONY - 1) nowySezon(s);
@@ -72,9 +76,10 @@ out(`Plotek: ${pl.length} · prawdziwych ${pl.filter((p) => p.p).length} · potw
 for (const p of pl.slice(-PROBKA)) out(`• [${p.p ? "PRAWDA" : "kaczka"}${p.st ? `/${p.st}` : ""} · ${"★".repeat(p.w ?? 1)}] ${p.zr}: ${p.t}`);
 
 out("\n=== LICYTACJE (ostatnie) ===");
-for (const l of st.lic.slice(-8)) {
-  const z = s.zawodnicy[l.z];
-  out(`• ${z ? `${z.imie} ${z.nazwisko}` : l.z} (${s.kluby[l.sprz]?.nazwa}) — chętni: ${l.kl.map((k) => s.kluby[k]?.nazwa).join(", ")} · oferty: ${l.of.map((o) => `${s.kluby[o.k]?.nazwa} ${o.kw} zł${o.ods ? ` +${o.ods}%` : ""}${o.bon ? ` +bonus ${o.bon}` : ""}${o.raty ? ` (${o.raty} raty)` : ""}`).join("; ") || "brak"} → ${l.wyn ? (s.kluby[l.wyn]?.nazwa ?? l.wyn) : l.faza}`);
+const arch = [...archiwum.values()];
+out(`Licytacji: ${arch.length} · z ≥2 ofertami: ${arch.filter((l) => l.of.length >= 2).length} · transfer doszedł: ${arch.filter((l) => l.wyn && s.kluby[l.wyn]).length} · zostaje: ${arch.filter((l) => l.wyn === "zostaje").length} · o Twoich: ${arch.filter((l) => l.gr).length}`);
+for (const l of arch.filter((x) => x.of.length).slice(-10)) {
+  out(`• ${l.opis} (${s.kluby[l.sprz]?.nazwa}) — chętni: ${l.kl.map((k) => s.kluby[k]?.nazwa).join(", ")} · oferty: ${l.of.map((o) => `${s.kluby[o.k]?.nazwa} ${o.kw} zł${o.ods ? ` +${o.ods}%` : ""}${o.bon ? ` +bonus ${o.bon}` : ""}${o.raty ? ` (${o.raty} raty)` : ""}`).join("; ") || "brak"} → ${l.wyn ? (s.kluby[l.wyn]?.nazwa ?? l.wyn) : l.faza}`);
 }
 
 out("\n=== ZAGRANICA ===");

@@ -122,7 +122,8 @@ def main():
                 kand.append((u, {"zrodloTyp": "futbolowo", "strona": (fw.get(fid) or {}).get("url")}))
             if not kand or (fid not in r):
                 for u, strona, nz in futbolowo_szukaj(x["nazwa"], c)[:1]:
-                    kand.append((u, {"zrodloTyp": "futbolowo-szukaj", "strona": strona, "opis": f"futbolowo.pl: klub „{nz}”"}))
+                    for roz in ("500", "300", "150"):  # największy dostępny rozmiar pliku herbu
+                        kand.append((u.replace("/assets/500/", f"/assets/{roz}/"), {"zrodloTyp": "futbolowo-szukaj", "strona": strona, "opis": f"futbolowo.pl: klub „{nz}”"}))
             for u, meta in kand:
                 b = pobierz(u, c, binarny=True)
                 if not b:

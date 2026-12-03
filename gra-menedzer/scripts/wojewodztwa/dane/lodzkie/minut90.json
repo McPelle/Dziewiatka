@@ -1949,5 +1949,210 @@
    "wymiary": "100 x 60 m",
    "oswietlenie": "brak"
   }
+ },
+ "4146": {
+  "id": "16953",
+  "nazwa90": "Mazovia II Rawa Mazowiecka",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16953&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4143": {
+  "id": "4216",
+  "nazwa90": "GKS Głuchów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4216&id_sezon=109",
+   "barwy": "błękitno-granatowe",
+   "oswietlenie": "brak"
+  }
+ },
+ "4141": {
+  "id": "12828",
+  "nazwa90": "Start Pukinin",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12828&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4039": {
+  "id": "4214",
+  "nazwa90": "Manchatan Nowy Kawęczyn",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4214&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone"
+  }
+ },
+ "4037": {
+  "id": "4143",
+  "nazwa90": "Pogoń Godzianów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4143&id_sezon=109",
+   "barwy": "czarno-żółto-zielone"
+  }
+ },
+ "4035": {
+  "id": "1553",
+  "nazwa90": "Sierakowianka Sierakowice",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1553&id_sezon=109",
+   "barwy": "niebiesko-żółte"
+  }
+ },
+ "4034": {
+  "id": "4137",
+  "nazwa90": "GLKS Wołucza",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4137&id_sezon=109",
+   "barwy": "żółto-zielone"
+  }
+ },
+ "4033": {
+  "id": "4148",
+  "nazwa90": "Sokół Regnów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4148&id_sezon=109",
+   "barwy": "Adres: Regnów 68, 96-232 Regnów",
+   "oswietlenie": "brak"
+  }
+ },
+ "4031": {
+  "id": "1214",
+  "nazwa90": "Macovia Maków",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1214&id_sezon=109",
+   "barwy": "zielono-białe"
+  }
+ },
+ "4023": {
+  "id": "11888",
+  "nazwa90": "Olimpia Jeżów",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11888&id_sezon=109",
+   "barwy": "Adres: Kwiatowa 1, 95-047 Jeżów",
+   "oswietlenie": "brak"
+  }
+ },
+ "4020": {
+  "id": "4210",
+  "nazwa90": "Olympic Słupia",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4210&id_sezon=109",
+   "rok": 2001,
+   "zalozenie": "16 kwietnia 2001",
+   "barwy": "Adres: Słupia 133, 96-128 Słupia",
+   "oswietlenie": "brak"
+  }
+ },
+ "9912": {
+  "id": "28555",
+  "nazwa90": "Olimpijczyk Pęczniew",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28555&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "9911": {
+  "id": "28554",
+  "nazwa90": "Metalowiec II Łódź",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28554&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "9910": {
+  "id": "28553",
+  "nazwa90": "Bzura II Ozorków",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28553&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "9569": {
+  "id": "27761",
+  "nazwa90": "SAP II Parzęczew",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27761&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "9567": {
+  "id": "4037",
+  "nazwa90": "Stal II Głowno",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4037&id_sezon=109",
+   "barwy": "niebiesko-żółto-białe"
+  }
+ },
+ "9565": {
+  "id": "27760",
+  "nazwa90": "Boruta III Zgierz",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27760&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "9235": {
+  "id": "26818",
+  "nazwa90": "KAS II Konstantynów Łódzki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26818&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "8445": {
+  "id": "24235",
+  "nazwa90": "Łódzki KS (2)",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24235&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
  }
 }
