@@ -117,7 +117,7 @@ const losAkcji = (s: StanGry, m: MeczLive, klucz = "") => new Los(`${ziarnoMeczu
 /** Kontekst sędziego dla generatora sytuacji spornych: VAR tylko tam, gdzie jest; w klasach A/B/C często sędzia bez asystentów. */
 const kSedz = (s: StanGry, m: MeczLive, L: Los) => ({ L, var: m.var, sedziaSam: !m.var && !!bledySpalonego(s, m.poziom), poziom: m.poziom });
 const stripP = (t: string) => t.replace(/[.!]+$/, "");
-const nz = (s: StanGry, id: string) => { const z = s.zawodnicy[id]; return z ? `${z.imie[0]}. ${z.nazwisko}` : "?"; };
+const nz = (s: StanGry, id: string) => { const z = s.zawodnicy[id]; return z ? (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko) : "?"; };
 /** Dopełniacz „K. Piotrowskiego” (odmiana.ts przez generatorAkcji/osoby) — po „dla”, „strzale”, „minąć”… */
 const nzD = (s: StanGry, id: string) => { const z = s.zawodnicy[id]; return z ? formy(z).D : "?"; };
 const nastAI = (s: StanGry, a: string, b: string): Nastawienie => { const d = s.kluby[a].renoma - s.kluby[b].renoma; return d > 0.25 ? "ofensywne" : d < -0.25 ? "obronne" : "zrownowazone"; };

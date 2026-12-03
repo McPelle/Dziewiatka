@@ -14,7 +14,7 @@ export const ustawieniaStudia = (): UstawieniaStudia | null => {
 
 export interface UchwytStudia {
   renderer: THREE.WebGLRenderer; perf: () => Record<string, unknown>;
-  kamera: (tryb: string | null) => void; zrzut: () => Promise<string>; jakosc: (j: number) => number; powtorka: () => boolean; ujecie: (poz: number[], cel: number[], t?: number) => void;
+  pomiar: (n?: number) => Record<string, number>; kamera: (tryb: string | null) => void; zrzut: () => Promise<string>; jakosc: (j: number) => number; powtorka: () => boolean; ujecie: (poz: number[], cel: number[], t?: number) => void;
 }
 const czasy: number[] = []; let ost = 0;
 /** Rejestruje scenę dla studia (no-op poza studiem). Zwraca funkcję zapisu czasu klatki (wołana z pętli meczu). */

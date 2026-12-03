@@ -140,9 +140,10 @@ async function przebieg(b, sc, wariant, wynik) {
           await p.evaluate((j) => window.__studio.jakosc(j), j); await czekaj(2500);
           await p.evaluate(() => { window.__studio.reset(); window.__silnik?.reset?.(); });
           await czekaj(SEK * 1000);
-          const w = await p.evaluate(() => ({ czasy: window.__studio.czasyKlatek(), perf: window.__studio.perf(), klatki: window.__silnik?.klatki?.() ?? [] }));
+          const w = await p.evaluate(() => ({ czasy: window.__studio.czasyKlatek(), perf: window.__studio.perf(), klatki: window.__silnik?.klatki?.() ?? [], zamr: window.__studio.pomiar ? window.__studio.pomiar(4) : null }));
           const s0 = STATY(w.czasy); const kl = w.klatki.filter((k) => k.renderow > 0);
           st.fps[`cpu${rate}x_j${j}`] = { ...s0, logika_ms: +w.perf.logika.toFixed(2), rysowanie_ms: +w.perf.rysowanie.toFixed(2), dpr: w.perf.dpr,
+            klatka_zamrozona_ms: w.zamr?.ms ?? null, wywolania_zamr: w.zamr?.wywolania ?? null, trojkaty_zamr_tys: w.zamr ? Math.round(w.zamr.trojkaty / 1000) : null,
             wywolania: kl.length ? Math.round(kl.reduce((a, k) => a + k.wywolania, 0) / kl.length) : null, trojkaty_tys: kl.length ? Math.round(kl.reduce((a, k) => a + k.trojkaty, 0) / kl.length / 1000) : null };
           log(`  ${sc.id}/${wariant} CPU ${rate}× jakość ${j}:`, JSON.stringify(st.fps[`cpu${rate}x_j${j}`]));
         }
@@ -167,7 +168,7 @@ function raportHtml(wyniki) {
     for (const k of ["tv", "zblizenie", "zza_bramki", "start"]) wiersze.push(`<div class=r><span>${k}</span>${W.map((w) => img(r[w].zrzuty[k])).join("")}</div>`);
     for (const w of W) { const s = r[w].sekwencje; for (const n of ["tv", "powtorka"]) if (s[n]?.length) wiersze.push(`<div class=s><span>${w}: sekwencja ${n}</span>${s[n].map(img).join("")}</div>`); }
     const klucze = [...new Set(W.flatMap((w) => Object.keys(r[w].fps)))];
-    if (klucze.length) wiersze.push(`<table><tr><th>pomiar</th>${W.map((w) => `<th>${w}: FPS śr / 1% low / ms p95 / logika / rysowanie / wywołania</th>`).join("")}</tr>${klucze.map((k) => `<tr><td>${k}</td>${W.map((w) => { const f = r[w].fps[k]; return `<td>${f ? `${f.fps} / ${f.fps_1proc_low} / ${f.ms_p95} / ${f.logika_ms} / ${f.rysowanie_ms} / ${f.wywolania ?? "—"}` : "—"}</td>`; }).join("")}</tr>`).join("")}</table>`);
+    if (klucze.length) wiersze.push(`<table><tr><th>pomiar</th>${W.map((w) => `<th>${w}: FPS śr / ms p95 / logika JS / klatka zamrożona ms / wywołania / tys. trójkątów</th>`).join("")}</tr>${klucze.map((k) => `<tr><td>${k}</td>${W.map((w) => { const f = r[w].fps[k]; return `<td>${f ? `${f.fps} / ${f.ms_p95} / ${f.logika_ms} / ${f.klatka_zamrozona_ms ?? "—"} / ${f.wywolania_zamr ?? f.wywolania ?? "—"} / ${f.trojkaty_zamr_tys ?? f.trojkaty_tys ?? "—"}` : "—"}</td>`; }).join("")}</tr>`).join("")}</table>`);
   }
   return `<!doctype html><meta charset="utf-8"><title>Studio obrazu meczu</title><style>body{font:14px system-ui;margin:20px;background:#111;color:#ddd}img{width:420px;margin:3px;border-radius:4px}.s img{width:200px}.r span,.s span{display:block;color:#9cf}table{border-collapse:collapse}td,th{border:1px solid #444;padding:3px 6px}.b{color:#f77}</style>
 <h1>Studio obrazu meczu — ${new Date().toISOString().slice(0, 16)}</h1><p>Uwaga: Chromium w kontenerze renderuje programowo (SwiftShader) — bezwzględne FPS są wielokrotnie niższe niż na telefonie; porównuj warianty i poziomy jakości między sobą. „logika” i „rysowanie” to czas wątku głównego JS na klatkę (ms).</p>${wiersze.join("\n")}`;

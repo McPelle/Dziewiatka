@@ -4266,6 +4266,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   if (z.macierzysty) return `${z.nazwisko} jest u Was na wypożyczeniu — nie możesz go sprzedać.`;
   const ulubiony = ulubieniecTrybun(s, z, moj.id); // wychowanek-ulubieniec → sprzedaż rozgniewa trybuny
   const kupiec = s.kluby[o.klubId];
+  if (!kupiec) { s.oferty.splice(idx, 1); return "Oferta nieaktualna — klub kupujący nie istnieje (oferty zagraniczne obsługuje rynek)."; }
   if (s.kapitan === z.id) s.kapitan = null;
   moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id);
   kupiec.zawodnicy.push(z.id);

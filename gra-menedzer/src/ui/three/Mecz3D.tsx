@@ -1568,6 +1568,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
     podlaczSilnik({ renderer, scena, kamera: cam, composer });
     zapisKlatki = podlaczStudio({ renderer, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
+      // pomiar kosztu klatki w zamrożonej scenie: n renderów z synchronizacją GPU (odczyt 1 piksela), wywołania i trójkąty na klatkę
+      pomiar: (n = 4) => { const gl = renderer.getContext(), px = new Uint8Array(4); renderer.info.autoReset = false; renderer.info.reset(); const t0 = performance.now();
+        for (let i = 0; i < n; i++) { if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+        const w = { ms: +((performance.now() - t0) / n).toFixed(1), wywolania: Math.round(renderer.info.render.calls / n), trojkaty: Math.round(renderer.info.render.triangles / n), jakosc, tekstury: renderer.info.memory.textures, geometrie: renderer.info.memory.geometries };
+        renderer.info.autoReset = true; return w; },
       kamera: () => undefined, zrzut: () => new Promise<string>((ok) => { zadanieZrzutu = ok; }), jakosc: (j: number) => { jakosc = Math.max(0, Math.min(3, j)); ustawJakosc(); return jakosc; }, powtorka: () => { if (powtorka > 0 || celebracja > 0) return false; powtStudio = startPowtorki(); return powtStudio; }, ujecie: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; } });
     ulepszObraz({ renderer, scena, kamera: cam, composer }, { kontakt: true });
     { const krazki: THREE.Mesh[] = []; // dawne krążki cieni pod postaciami z modelem (szkielet) — zastąpione cieniami kontaktowymi
