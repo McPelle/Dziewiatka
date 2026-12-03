@@ -12,10 +12,10 @@
 //     licencja i opłaty związkowe, młodzież, administracja.
 import type { Klub, StanGry, WlasnoscKlubu } from "../types";
 import { BILET, WIDZOWIE, tabelaLigi } from "../swiat";
-import { haszDna } from "../dna";
+import { dnaOsoby, haszDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { gminaKlubu, samorzadNazwa } from "./gminy";
-import { firmaDuza, firmaLokalna } from "./firmy";
+import { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
 import { KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, zPoziomu } from "./stawki";
 import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
 
@@ -94,6 +94,12 @@ export function odswiezBudzety(s: StanGry) { PAMIEC.delete(s); }
 const IMIONA_WL = ["Andrzej", "Krzysztof", "Tomasz", "Marek", "Paweł", "Grzegorz", "Jacek", "Dariusz", "Rafał", "Zbigniew", "Mariusz", "Robert", "Janusz", "Wojciech"];
 const NAZW_WL = ["Wilk", "Sobczak", "Ryba", "Gajewski", "Kubacki", "Lewandowicz", "Pasternak", "Zalewski", "Borowiec", "Nawrot", "Grabowiecki", "Kmita", "Piątek", "Stachura"];
 
+/** Właściciel-inwestor klubu jako osoba: trwałe id (klub) → unikalne DNA wyglądu (dna.ts, rola „prezes”). */
+export function osobaWlasciciela(k: Klub): { id: string; imie: string; nazwisko: string; dna: number } {
+  const id = `${k.id}:wlasciciel`; const los = new Los("wlasciciel", k.id);
+  return { id, imie: los.z(IMIONA_WL), nazwisko: los.z(NAZW_WL), dna: dnaOsoby("prezes", id) };
+}
+
 /** Plan finansowy klubu na bieżący sezon (zapamiętany w obrębie sezonu). */
 export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const pm = pamiec(s);
@@ -121,7 +127,8 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const budzet = budzetTyp * zamoznosc;
 
   // — wpływy meczowe i TV (plan) —
-  const widz = Math.min(Math.max(50, k.pojemnosc || 0) * 0.92, zPoziomu(WIDZOWIE, p) * (0.6 + 0.8 * k.renoma));
+  // frekwencja planu ≈ derby.ts: frekwencja (niżej plan ostrożniejszy — deszcz, mecze w tygodniu, rywale bez kibiców)
+  const widz = Math.min(Math.max(50, k.pojemnosc || 0) * 0.92, zPoziomu(WIDZOWIE, p) * (0.6 + 0.8 * k.renoma) * (p <= 3 ? 1 : 0.88));
   const bilety = widz * zPoziomu(BILET, p) * dom;
   const catering = widz * zPoziomu(CATERING_WIDZ, p) * dom;
   const sklepik = widz * zPoziomu(SKLEPIK_WIDZ, p) * dom;
@@ -151,7 +158,8 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
     const dl = 1 + (haszDna(`dl:${k.id}:${i}`) % 4); const przes = haszDna(`prz:${k.id}:${i}`) % dl;
     const epoka = Math.floor((s.sezon + przes) / dl);
     const duza = i === 0 && p <= 4;
-    const f = duza ? firmaDuza(k.id, i, epoka) : firmaLokalna(k.id, i, epoka);
+    const rolaC = p <= 3 && i > 0 ? (["partner techniczny", "partner medyczny", "sponsor stadionu", "partner klubu", "dostawca"][i - 1] ?? "partner klubu") : "";
+    const f = duza ? firmaDuza(k.id, i, epoka) : rolaC ? firmaRoli(rolaC, k.id, i, epoka) : firmaLokalna(k.id, i, epoka);
     const rola = i === 0 ? (p <= 4 ? "sponsor strategiczny" : "sponsor główny") : p <= 3 ? ["partner techniczny", "partner medyczny", "sponsor stadionu", "partner klubu", "dostawca"][i - 1] ?? "partner klubu" : "sponsor lokalny";
     sponsorzy.push({ nazwa: f.nazwa, branza: f.branza, kwota: zaokrPlan(sponsorzyKw * wagi[i] / sw), doSezonu: (epoka + 1) * dl - przes - 1, rola });
   }
@@ -171,14 +179,14 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
 
   // — przychody (pozycje planu) —
   const sam = samorzadNazwa(gmina);
-  const osoba = new Los("wlasciciel", k.id);
-  const opisWlasciciela = wl === "inwestor" ? `właściciel: ${osoba.z(IMIONA_WL)} ${osoba.z(NAZW_WL)} (${firmaDuza(k.id, "wlasciciel").branza})`
+  const wlOsoba = osobaWlasciciela(k);
+  const opisWlasciciela = wl === "inwestor" ? `właściciel: ${wlOsoba.imie} ${wlOsoba.nazwisko} (${firmaDuza(k.id, "wlasciciel").branza})`
     : wl === "spolka" ? `spółka akcyjna (akcjonariusze: ${p <= 3 ? "inwestorzy prywatni i miasto" : "lokalni przedsiębiorcy"})`
     : wl === "samorzad" ? `${p <= 4 ? "spółka miejska" : "klub gminny"} — ${sam}`
     : "stowarzyszenie kultury fizycznej (zarząd społeczny)";
   const przychody: Pozycja<KodPrzychodu>[] = [
     { kod: "dotacja", nazwa: p <= 3 ? `Umowa promocyjna — ${sam}` : `Dotacja — ${sam}`, kwota: zaokrPlan(dotacja), opis: p <= 3 ? "promocja miasta na koszulkach i stadionie" : "konkurs na upowszechnianie kultury fizycznej" },
-    { kod: "sponsorzy", nazwa: `Sponsorzy (${sponsorzy.length} umów)`, kwota: sponsorzy.reduce((a, x) => a + x.kwota, 0) },
+    { kod: "sponsorzy", nazwa: `Sponsorzy (${sponsorzy.length} ${sponsorzy.length >= 2 && sponsorzy.length <= 4 ? "umowy" : "umów"})`, kwota: sponsorzy.reduce((a, x) => a + x.kwota, 0) },
     { kod: "wlasciciel", nazwa: wl === "inwestor" ? "Dopłaty właściciela" : wl === "spolka" ? "Dokapitalizowanie przez akcjonariuszy" : wl === "samorzad" ? "Dopłaty z budżetu gminy (właściciel)" : "Darowizny członków zarządu", kwota: zaokrPlan(wlasciciel), opis: `w razie potrzeby do ${zaokrPlan(limitDoplat).toLocaleString("pl-PL")} zł` },
     { kod: "bilety", nazwa: p <= 5 ? "Bilety i karnety" : "Bilety (cegiełki na mecz)", kwota: zaokrPlan(bilety) },
     { kod: "catering", nazwa: p <= 4 ? "Catering i loże w dniu meczu" : "Bufet / grill (dzierżawa)", kwota: zaokrPlan(catering) },

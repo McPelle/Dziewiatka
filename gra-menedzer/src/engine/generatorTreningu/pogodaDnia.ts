@@ -1,7 +1,7 @@
 // Pogoda w dniu treningu i stan boiska — deterministycznie z daty i miejscowości (klimat Polski wg miesiąca, regiony:
 // wybrzeże, góry, kotliny, biegun zimna). Pogoda ma ciągłość: kilkudniowe „układy” (fronty, wyże), więc deszcz z
 // poprzednich dni rozmięka murawę, a mróz po odwilży ją ścina. Na tej podstawie trener decyduje o przeniesieniu zajęć.
-import { dolina, gorskie, kotlina, mrozne, nadmorskie } from "../pogoda";
+import { dolina, gorskie, kotlina, mrozne, nadmorskie } from "../../data/geografiaPogody"; // nie z ../pogoda — cykl pogoda ↔ generatorPogody
 import type { Klub } from "../types";
 import { losZ, wez } from "./los";
 import type { KodPogody, Miejsce, PogodaDnia, StanBoiska, Szczebel } from "./typy";
@@ -70,8 +70,9 @@ export function stanBoiska(k: Klub, data: Date, pog: PogodaDnia): StanBoiska {
   const o = ostatnieDni(k.miasto, data, k.woj, 3);
   const m = data.getMonth();
   if (murawa === "sztuczna") {
-    if (o.snieg >= 3 && pog.temp <= 2) return { kod: "zasniezony", opis: "sztuczna murawa pod śniegiem" };
-    if (pog.temp <= -3) return { kod: "zmrozony", opis: "sztuczna murawa zmrożona i śliska" };
+    if (o.snieg >= 8 && pog.temp <= 2) return { kod: "zasniezony", opis: "sztuczna murawa pod grubą warstwą śniegu" };
+    if (o.snieg >= 2 && pog.temp <= 2) return { kod: "dobry", opis: "sztuczna murawa odśnieżona przed zajęciami" };
+    if (pog.temp <= -3) return { kod: "twardy", opis: "zmrożona, śliska sztuczna murawa" };
     return { kod: "dobry", opis: "sztuczna murawa w dobrym stanie" };
   }
   if (murawa === "podgrzewana") {
@@ -80,7 +81,7 @@ export function stanBoiska(k: Klub, data: Date, pog: PogodaDnia): StanBoiska {
   }
   if (o.snieg >= 3 && pog.temp <= 2) return { kod: "zasniezony", opis: "boisko pod śniegiem" };
   if (o.minT <= -3 && pog.temp <= 1) return { kod: "zmrozony", opis: "zmarznięta, twarda jak beton murawa" };
-  if (o.opad >= 18 || pog.opad >= 14) return { kod: "zalany", opis: "boisko zalane — kałuże w polu karnym" };
+  if (o.opad >= 16 || pog.opad >= 11) return { kod: "zalany", opis: "boisko zalane — kałuże w polu karnym" };
   if (o.opad >= 8) return { kod: "grzaski", opis: "grząska, rozmiękła murawa" };
   if (m >= 6 && m <= 7 && o.opad < 0.5 && pog.temp >= 26) return { kod: "twardy", opis: "wysuszona, twarda murawa" };
   return { kod: "dobry", opis: "murawa w dobrym stanie" };

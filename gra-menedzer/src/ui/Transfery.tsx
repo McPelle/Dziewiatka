@@ -151,8 +151,8 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               <TwarzZawodnika s={s} z={z} rozmiar={40} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14 }} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
-                <Text style={[st.maly, { color: latDoKonca(s, z) <= 0 ? K.czerwony : K.szary }]} numberOfLines={1}>
-                  <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · OVR {Math.floor(z.umiej)} · {z.wiek} l. · do {dataKontraktu(z.kontraktDo)}{latDoKonca(s, z) <= 0 ? " (wygasła!)" : ""}
+                <Text style={[st.maly, { color: latDoKonca(s, z) <= 0 ? K.czerwony : K.szary }]} numberOfLines={2}>
+                  <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · OVR {Math.floor(z.umiej)} · {z.wiek} l. · do {dataKontraktu(z.kontraktDo)}{latDoKonca(s, z) <= 0 ? " · ostatni sezon!" : ""}
                 </Text>
               </View>
               <Pressable style={st.przyciskMaly} onPress={() => { const b = przedluzKontrakt(s, z.id); odswiez(); if (b) komunikat(b); }}>

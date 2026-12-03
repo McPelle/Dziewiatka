@@ -4,7 +4,7 @@
 // Wszystko deterministyczne z ziarna. Nowe województwa działają automatycznie (miejscowości biorą się z klubów w świecie gry).
 import { haszDna, losDna } from "../dna";
 import { indeksMiejsc, klubZMiejscowosci, wMiejscowosci, type IndeksMiejsc, type Miejscowosc } from "../generatorKarier/miejsca";
-import { wybierzMiejscowosc } from "../generatorKarier/miejsca";
+import { km, polozenieKlubu, wybierzMiejscowosc } from "../generatorKarier/miejsca";
 import { IMIONA, NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../../data/nazwy";
 import { wojKlubu } from "../regiony";
 import type { Klub, StanGry } from "../types";
@@ -73,7 +73,21 @@ export function miejscowoscTalentu(s: StanGry, k: Klub | undefined, wiek: number
   const p = k?.poziom ?? 6;
   // dzieci dojeżdżają blisko; od 14–15 lat najlepsze akademie ściągają z regionu (internat, szkoła mistrzostwa sportowego)
   const efekt = wiek <= 12 ? Math.max(p + 4, 7) : wiek <= 14 ? Math.max(p + 2, 5) : Math.max(p + 1, 4);
-  return wybierzMiejscowosc(ix, k, Math.min(9, efekt), r);
+  const maxKm = efekt >= 7 ? 35 : efekt >= 5 ? 70 : 160;
+  return miejscowoscBlisko(ix, k, Math.min(9, efekt), r, maxKm);
+}
+
+/** Jak wybierzMiejscowosc (generatorKarier), ale dziecko/junior nie pochodzi „z drugiego końca Polski”: wynik dalej niż
+ *  maxKm od klubu albo spoza województwa klubu jest losowany ponownie (najwyżej 4 razy), potem — miasto klubu. */
+export function miejscowoscBlisko(ix: IndeksMiejsc, k: Klub | undefined, poziom: number, r: R, maxKm: number): Miejscowosc | undefined {
+  const baza = polozenieKlubu(ix, k);
+  const woj = k ? wojKlubu(k) : undefined;
+  for (let i = 0; i < 4; i++) {
+    const m = wybierzMiejscowosc(ix, k, poziom, r);
+    if (!m || !baza || !m.lat) return m;
+    if (km(m, baza) <= maxKm && (!woj || !m.woj || m.woj === woj || maxKm > 100)) return m;
+  }
+  return baza;
 }
 
 const RDZEN_UKS = ["Orlik", "Tęcza", "Iskra", "Grom", "Sokolik", "Talent", "Junior", "Huragan", "Błyskawica", "Gol", "Olimpijczyk", "Start", "Żaczek", "Delfin", "Szkółka", "Lider"];

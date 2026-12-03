@@ -5,6 +5,10 @@
 //
 // Źródła (publiczne, sprawdzone przez wyszukiwarkę 12.2026 — treść PDF-ów pzpn.pl i stron ZPN nieosiągalna z serwera,
 // więc wartości pochodzą z fragmentów wyszukiwania; patrz README):
+//  [RD26] Regulamin Dyscyplinarny PZPN — tekst jednolity po zmianach, styczeń 2026 (PDF na slzpn.pl; ZWERYFIKOWANY
+//         w scripts/zgodnosc/zrodla.ts): art. 58 § 1 — napomnienia w lidze 4→1, 8→1, 12→2, 16→2 (każde kolejne czwarte → 2);
+//         art. 58 § 1 zd. 2 — od IV ligi w dół o stosowaniu automatycznej dyskwalifikacji decyduje wojewódzki ZPN;
+//         art. 60 § 1 — puchar: 2→1, 4→2, 6→2.
 //  [RD]   Regulamin Dyscyplinarny PZPN, tekst jednolity obow. od 18.02.2025 i od 1.07.2025 (pzpn.pl, site_content/635).
 //  [RD23] Regulamin Dyscyplinarny PZPN obow. od 1.10.2023 (pzpn.pl).
 //  [RD20] Regulamin Dyscyplinarny PZPN akt. 24.07.2020 (pzpn.pl) — m.in. kary zasadnicze dla osób prawnych.
@@ -18,17 +22,20 @@ import type { TypLigi } from "../regulyZpn";
 export interface Zrodlo { zrodlo: string; pewne: boolean }
 
 // ——— Napomnienia (żółte kartki) w rozgrywkach mistrzowskich ———
-/** [RD] 2025: 4. napomnienie — 1 mecz, 8. — 1 mecz, 12. — 2 mecze, każde kolejne czwarte — 2 mecze. Dotyczy zawodnika
- *  i osoby uprawnionej do przebywania na ławce rezerwowych (także trenera). Bieg kary od meczu następującego. */
+/** [RD26] art. 58 § 1: 4. napomnienie — 1 mecz, 8. — 1 mecz, 12. — 2 mecze, 16. i każde kolejne czwarte — 2 mecze.
+ *  Dotyczy zawodnika i osoby uprawnionej do przebywania na ławce rezerwowych (także trenera). Bieg kary od następnego meczu. */
 export const PAUZA_ZA_NAPOMNIENIA: Zrodlo & { pauza: (n: number) => number } = {
   pauza: (n) => (n > 0 && n % 4 === 0 ? (n >= 12 ? 2 : 1) : 0),
-  zrodlo: "Regulamin Dyscyplinarny PZPN (tekst jednolity 2025) — automatyczna dyskwalifikacja za napomnienia w rozgrywkach mistrzowskich",
+  zrodlo: "Regulamin Dyscyplinarny PZPN (tekst jednolity, styczeń 2026), art. 58 § 1",
   pewne: true,
 };
-/** [RD] rozgrywki pucharowe: 2. napomnienie — 1 mecz (engine/puchar.ts ma już własną ewidencję — tu tylko opis). */
-export const PAUZA_PUCHAR: Zrodlo = { zrodlo: "Regulamin Dyscyplinarny PZPN — w pucharze dyskwalifikacja od 2. napomnienia", pewne: true };
+/** [RD26] art. 60 § 1 — puchar: 2. napomnienie — 1 mecz, 4. — 2, 6. — 2 (engine/puchar.ts ma własną ewidencję — tu opis). */
+export const PAUZA_PUCHAR: Zrodlo & { progi: [number, number][] } = { progi: [[2, 1], [4, 2], [6, 2]], zrodlo: "Regulamin Dyscyplinarny PZPN (styczeń 2026), art. 60 § 1", pewne: true };
+/** Podstawa do tekstów w grze (zweryfikowana) — kary za napomnienia. */
+export const PODSTAWA_ZOLTE = "art. 58 § 1 Regulaminu Dyscyplinarnego PZPN";
 
-/** Odstępstwa wojewódzkie od pauz za żółte (klucz `KOD:typLigi`). Wartość false = brak pauzy, tylko kary pieniężne. */
+/** Odstępstwa wojewódzkie od pauz za żółte (klucz `KOD:typLigi`) — dopuszczalne, bo wg [RD26] art. 58 § 1 zd. 2 od IV ligi
+ *  w dół o stosowaniu automatycznej dyskwalifikacji decyduje wojewódzki ZPN. Brak wpisu = progi 4/8/12/16 (np. DZPN, K-PZPN). */
 export const BEZ_PAUZY_ZA_ZOLTE: Record<string, Zrodlo> = {
   "SLA:OKR": { zrodlo: "Śl. ZPN, Podokręg Katowice — tabela opłat 2025/26: w klasie okręgowej brak dyskwalifikacji za napomnienia (kary pieniężne co 3. ŻK)", pewne: true },
   "SLA:A": { zrodlo: "Śl. ZPN — regulamin klasy A 2025/26: brak kary dyskwalifikacji za napomnienia (kary pieniężne)", pewne: true },

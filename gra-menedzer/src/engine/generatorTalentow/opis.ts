@@ -73,7 +73,7 @@ export function sekcjaTalentu(s: StanGry, z: Zawodnik): { klucz: string; ikona: 
   if (z.wiek <= 21) {
     tekst.push(`Profil rozwoju: ${opisProfilu(t)}.`);
     const m = cechyMentalne(s, z);
-    if (m.length) tekst.push(`Głowa: ${m.map((c) => `${c.nazwa.toLowerCase()} — ${c.opis[0].toLowerCase()}${c.opis.slice(1)}`).join(" ")}`);
+    if (m.length) tekst.push(`Głowa: ${m.map((c) => `${c.nazwa} — ${c.opis[0].toLowerCase()}${c.opis.slice(1)}`).join(" ")}`);
     if (t.zp && !t.e?.some((w) => w[1] === "zp")) tekst.push(`Trenerzy widzą go w przyszłości na innej pozycji: ${ETYKIETA_POZ[t.zp[0]].toLowerCase()}.`);
   }
   if (z.wiek <= 19) tekst.push(...statusMlodego(s, z).opis);
@@ -114,7 +114,7 @@ export function rocznikiAkademii(s: StanGry, k: Klub): WierszRocznika[] {
   const jun = (k.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean);
   for (const kat of KATEGORIE) {
     const rocznik = s.sezon + 1 - kat.u;
-    const rt = losT(haszR(k.id, rocznik), "trener");
+    const rt = losT(haszR(`${k.nazwa}|${k.miasto}`, rocznik), "trener");
     const trener = `${wez(rt, TRENERZY_IM)} ${wez(rt, TRENERZY_NAZ)}`;
     if (kat.u >= 14) {
       const zaw = jun.filter((z) => (z.tal?.r ?? s.sezon - z.wiek) === rocznik || (!z.tal && s.sezon + 1 - (s.sezon - z.wiek) === kat.u)).sort((a, b) => b.potencjal - a.potencjal).map((z) => z.id);

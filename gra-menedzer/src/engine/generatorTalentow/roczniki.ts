@@ -6,8 +6,7 @@
 import { haszDna, losDna } from "../dna";
 import { KADRA } from "../swiat";
 import type { Klub, Pozycja, StanGry } from "../types";
-import { gauss01, imieRocznika, indeksTalentow, losT, losujKanal, nazwiskoRegionu, pierwszaSzkolka, rozmiarMiejscowosci, wojewodztwoKlubu, type R } from "./pochodzenie";
-import { wybierzMiejscowosc } from "../generatorKarier/miejsca";
+import { gauss01, imieRocznika, miejscowoscBlisko, indeksTalentow, losT, losujKanal, nazwiskoRegionu, pierwszaSzkolka, rozmiarMiejscowosci, wojewodztwoKlubu, type R } from "./pochodzenie";
 import type { DzieckoRocznika, ProfilRozwoju, StanTalentow } from "./typy";
 import { uRocznika } from "./kategorie";
 
@@ -39,7 +38,7 @@ export function rocznikKlubu(s: StanGry, k: Klub, rocznik: number): DzieckoRoczn
   let mapa = _cache.get(s); if (!mapa) { mapa = new Map(); _cache.set(s, mapa); }
   const klucz = `${k.id}|${rocznik}|${licznoscRocznika(k)}|${s.sezon}`;
   const juz = mapa.get(klucz); if (juz) return juz;
-  const ziarno = haszDna(`rocznik|${k.id}|${rocznik}`);
+  const ziarno = haszDna(`rocznik|${k.nazwa}|${k.miasto}|${rocznik}`); // z nazwy i miasta — ten sam klub w każdej grze, różne kluby różnie
   const n = licznoscRocznika(k);
   const ix = indeksTalentow(s);
   const woj = wojewodztwoKlubu(k);
@@ -49,7 +48,7 @@ export function rocznikKlubu(s: StanGry, k: Klub, rocznik: number): DzieckoRoczn
     const x = haszDna(`${ziarno}|${i}`);
     const r = (c: string) => losT(x, c);
     const imie = imieRocznika(rocznik, r("imie"));
-    const m = wybierzMiejscowosc(ix, k, 8, r("dom")); // dzieci z gminy i okolicy (~20 km)
+    const m = miejscowoscBlisko(ix, k, 8, r("dom"), 30); // dzieci z gminy i okolicy (~20 km)
     const nazwisko = nazwiskoRegionu(s.sciezka, m?.woj ?? woj, r("nazw"));
     const poz = pozycjaZLosu(r("poz"));
     const rw = profilZLosu(r("rozw"));
@@ -69,7 +68,7 @@ export function rocznikKlubu(s: StanGry, k: Klub, rocznik: number): DzieckoRoczn
 /** Kolejność, w jakiej chłopcy z rocznika trafiają do świata gry (deterministyczna permutacja — nie „od najlepszego”). */
 function kolejnosc(k: Klub, rocznik: number, n: number): number[] {
   // permutacja stałej długości (30) przefiltrowana do liczności — rozbudowa akademii dokłada chłopców, nie przestawia kolejki
-  const r = losDna(haszDna(`kolejnosc|${k.id}|${rocznik}`));
+  const r = losDna(haszDna(`kolejnosc|${k.nazwa}|${k.miasto}|${rocznik}`));
   const t = Array.from({ length: 30 }, (_, i) => i);
   for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
   return t.filter((i) => i < n);

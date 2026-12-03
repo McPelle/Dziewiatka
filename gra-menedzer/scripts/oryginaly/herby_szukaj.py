@@ -25,7 +25,7 @@ DECYZJE = os.path.join(DANE, "decyzje_herbow.json")       # {tożsamość: "tak"
 ZRODLA = os.path.join(DANE, "herby_zrodla.json")           # klucz herbu → {klub, zrodlo, licencja, typ, data, tryb}
 KANDYDACI = os.path.join(DANE, "kandydaci")
 TS = os.path.join(GRA, "src/data/herbyOryginaly.ts")
-WERSJA = 2  # zmiana logiki szukania → ponowne przejście (sieć z pamięci podręcznej)
+WERSJA = 3  # zmiana logiki szukania → ponowne przejście (sieć z pamięci podręcznej)
 KRYTYCZNE = ("generowany", "pusty", "tło", "niska", "zdublowany")
 
 
@@ -78,11 +78,14 @@ def szukaj(cel_map, log=print):
                 k = _kand(z["bajty"], z)
                 if k:
                     kand.append(k)
-        z = zrodla.herb_futbolowo(c["nazwa"], c["miasto"])
-        if z:
-            k = _kand(z["bajty"], z)
-            if k:
-                kand.append(k)
+        for fun in (zrodla.herb_abceo, zrodla.herb_futbolowo):
+            if fun is zrodla.herb_futbolowo and kand:
+                break  # futbolowo (zgadywanie adresów stron, wolne) tylko gdy nic lepszego
+            z = fun(c["nazwa"], c["miasto"])
+            if z:
+                k = _kand(z["bajty"], z)
+                if k:
+                    kand.append(k)
         if not kand and any(x.startswith(("generowany", "pusty")) for x in c["uwagi"]):
             for n in [c["nazwa"]] + c["druzyny"]:
                 z = zrodla.herb_regiowyniki(n, w)

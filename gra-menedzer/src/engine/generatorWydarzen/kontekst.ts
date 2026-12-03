@@ -1,6 +1,6 @@
 // Kontekst żywego stanu kariery (raz na dzień): tabela vs oczekiwania, forma, finanse, nastroje, kadra.
 import { dataGry } from "../extranet";
-import { dzienMeczu } from "../dzien";
+import { dzienMeczuTygodnia as dzienMeczu } from "../kalendarz"; // nie z ../dzien — cykl dzien → generatorWydarzen → kontekst → dzien
 import { tabelaLigi } from "../swiat";
 import { placeTygodnia } from "../budzetZarzadu";
 import type { StanGry, Zawodnik } from "../types";

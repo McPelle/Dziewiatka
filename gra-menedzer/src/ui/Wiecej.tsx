@@ -14,6 +14,7 @@ import { KarieraTrenera, Muzeum } from "./leniwe/trojwymiar"; // ekrany z 3D ła
 import { GaleriaZdjec } from "./ZdjecieDruzyny";
 import { AlbumKart } from "./AlbumKart";
 import { WydzialGier } from "./WydzialGier";
+import { WydzialDyscypliny } from "./WydzialDyscypliny";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import type { Klub, StanGry } from "../engine/types";
@@ -156,6 +157,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <Osiagniecia s={s} odswiez={odswiez} />
         <MapaWojewodztwa s={s} odswiez={odswiez} />
         <WydzialGier s={s} odswiez={odswiez} />
+        <WydzialDyscypliny s={s} odswiez={odswiez} />
         <SerwisKraj s={s} />
         <DniKlubu s={s} odswiez={odswiez} />
         <PrasaKibice s={s} />

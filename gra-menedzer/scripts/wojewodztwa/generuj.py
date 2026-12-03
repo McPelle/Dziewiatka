@@ -651,7 +651,7 @@ def etap_model(woj, kf, odswiez=False):
             kluby[fid] = {"id": fid, "nazwa": d["nazwa"], "nazwaZrodlo": d["nazwa"], "kolizja": False, "miasto": d["miasto"],
                           "lat": gg.get("lat"), "lon": gg.get("lon"), "stadion": d.get("stadion"), "adres": d.get("adres"),
                           "pojemnosc": None, "pojemnoscZ": None, "wymiary": None, "rok": None, "przydomek": None, "wiki": None,
-                          "herb": None, "zrodlo": d.get("zrodlo")}
+                          "herb": (hw.get(fid) or {}).get("klucz"), "zrodlo": d.get("zrodlo")}  # herb dopisany przez scripts/herby-logotypy
             kl.setdefault(fid, {"nazwaZrodlo": d["nazwa"]})
             if not any(t_["id"] == fid for t_ in l["druzyny"]):
                 l["druzyny"].append({"id": fid, "nazwa": d["nazwa"]})

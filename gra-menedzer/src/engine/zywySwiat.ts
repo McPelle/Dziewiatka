@@ -4,7 +4,6 @@ import { odlegloscDrogowa } from "../data/miasta";
 import { mediaRegionu } from "./region";
 import { losInt, szansa, wybierz } from "./losuj";
 import type { StanGry, Wynik } from "./types";
-import { poMeczuSpolecznosc } from "./generatorSpolecznosci";
 
 export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string }
 export interface Wpis { sezon: number; kolejka: number; autor: string; tekst: string; serca: number }
@@ -57,6 +56,8 @@ export function wyjazdBusem(s: StanGry, domId: string): string | null {
 }
 
 /** Artykuł w gazecie i wpisy kibiców po meczu Twojej drużyny. */
+/** Haki po meczu gracza rejestrowane przez moduły (np. generatorSpolecznosci) — bez importu tutaj, żeby nie tworzyć cyklu. */
+export const hakiPoMeczu: ((s: StanGry, w: Wynik) => string | null)[] = [];
 export function poMeczu(s: StanGry, w: Wynik, derby: string | null) {
   const moj = s.kluby[s.mojKlub]; const dom = w.dom === s.mojKlub;
   const my = dom ? w.gd : w.gg, oni = dom ? w.gg : w.gd;
@@ -80,7 +81,7 @@ export function poMeczu(s: StanGry, w: Wynik, derby: string | null) {
   (s.archiwumMeczow ??= []).push({ sezon: s.sezon, kolejka: s.kolejka, rywal: rywal, dom, my, oni, strzelcy: strzelcy.map((id) => s.zawodnicy[id]?.nazwisko ?? "") });
   if (s.archiwumMeczow.length > 600) s.archiwumMeczow = s.archiwumMeczow.slice(-600);
   // kibice w sieci — generator mediów społecznościowych (engine/generatorSpolecznosci): wpisy do s.social + lekki wpływ
-  try { const info = poMeczuSpolecznosc(s, w); if (info) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: info }); } catch { /* sieć milczy */ }
+  for (const hak of hakiPoMeczu) { try { const info = hak(s, w); if (info) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: info }); } catch { /* sieć milczy */ } }
 }
 
 /** Dotacja z gminy na start sezonu (kluby amatorskie żyją z gminy) — zależy od szczebla, wyników i zaufania kibiców. */

@@ -4,7 +4,7 @@
 // morza i przeliczona na wysokość miejscowości (−0,6°C/100 m). Dzięki temu działa dla wszystkich 16 województw i każdej
 // miejscowości z danych gry — także nowych (wystarczą współrzędne albo samo województwo).
 import { wspolrzedneMiasta } from "../../data/miasta";
-import { dolina, gorskie, kotlina, mrozne, nadmorskie } from "../pogoda";
+import { dolina, gorskie, kotlina, mrozne, nadmorskie } from "../../data/geografiaPogody"; // nie z ../pogoda — cykl pogoda ↔ generatorPogody
 import { hashTekstu } from "./szum";
 
 export interface Stacja { nazwa: string; lat: number; lon: number; h: number; T: number[]; P: number[]; wiatr: number }

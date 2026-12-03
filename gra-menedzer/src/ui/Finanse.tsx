@@ -4,6 +4,7 @@ import { aktywniSponsorzy, bilansKolejki, ileKolejek, nazwaSponsora } from "../e
 import type { StanGry } from "../engine/types";
 import { K, st, web } from "./styl";
 import { BudzetZarzadu } from "./BudzetZarzadu";
+import { StrukturaBudzetu } from "./StrukturaBudzetu";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "./komponenty";
 
 /** Centrum finansów klubu (R1): kasa, przychody/koszty na kolejkę, sponsorzy, bilety/karnety, kara PZPN, prognoza sezonu. */
@@ -40,6 +41,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             </View>
 
             <BudzetZarzadu s={s} />
+            <StrukturaBudzetu s={s} />
             <Sekcja tytul="Bilans na kolejkę" ikona="📊" styl={{ marginHorizontal: 0 }}>
             {wiersz("Sponsorzy", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}
             {wiersz("Bilety (dzień meczowy)", `+${zl(Math.round(b.bilety))}`, K.zielony)}

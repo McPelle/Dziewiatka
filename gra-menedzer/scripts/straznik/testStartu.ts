@@ -124,21 +124,26 @@ export async function testStartuApp(katalog: string): Promise<WynikStartu> {
   return pakujIUruchom(kod, "App", katalog);
 }
 
-export async function testStartuModulow(pliki: string[], katalog: string, rownolegle = 3): Promise<WynikStartu[]> {
-  // jedna budowa esbuild z wieloma wejściami (każde to osobna paczka — moduł ładowany jako pierwszy)
-  const t0 = Date.now();
-  const wej = pliki.map((p, i) => ({ in: path.join(KORZEN, p), out: "m" + i }));
-  try { await esbuild.build({ ...OPCJE_BUDOWY, entryPoints: wej, outdir: katalog }); }
-  catch (e: any) { return [{ ok: false, wejscie: "(budowa wszystkich modułów)", typ: "budowanie", blad: bladBudowy(e), ms: Date.now() - t0 }]; }
+export async function testStartuModulow(pliki: string[], katalog: string, rownolegle = 3, paczka = 12): Promise<WynikStartu[]> {
+  // budowy esbuild po kilka wejść naraz (każde wejście to osobna paczka — moduł ładowany jako pierwszy);
+  // małe porcje, bo paczki z danymi są duże (pamięć współdzielona z innymi agentami)
   const wyniki: WynikStartu[] = [];
-  let i = 0;
-  const pracownik = async () => {
-    while (i < pliki.length) {
-      const k = i++;
-      wyniki.push(await uruchom(path.join(katalog, "m" + k + ".mjs"), pliki[k], Date.now()));
-    }
-  };
-  await Promise.all(Array.from({ length: rownolegle }, pracownik));
+  for (let start = 0; start < pliki.length; start += paczka) {
+    const porcja = pliki.slice(start, start + paczka);
+    const t0 = Date.now();
+    const wej = porcja.map((p, i) => ({ in: path.join(KORZEN, p), out: "m" + i }));
+    try { await esbuild.build({ ...OPCJE_BUDOWY, entryPoints: wej, outdir: katalog }); }
+    catch (e: any) { for (const p of porcja) wyniki.push({ ok: false, wejscie: p, typ: "budowanie", blad: bladBudowy(e), ms: Date.now() - t0 }); continue; }
+    let i = 0;
+    const pracownik = async () => {
+      while (i < porcja.length) {
+        const k = i++;
+        wyniki.push(await uruchom(path.join(katalog, "m" + k + ".mjs"), porcja[k], Date.now()));
+      }
+    };
+    await Promise.all(Array.from({ length: rownolegle }, pracownik));
+    for (const f of fs.readdirSync(katalog)) if (/^m\d+\.mjs/.test(f)) fs.rmSync(path.join(katalog, f), { force: true });
+  }
   return wyniki.sort((a, b) => a.wejscie.localeCompare(b.wejscie));
 }
 

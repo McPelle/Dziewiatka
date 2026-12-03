@@ -8,3 +8,8 @@ export { kanalKlubu, wpisyPoMeczu, poMeczuSpolecznosc, profilKlubu, profileZawod
 export { PLATFORMA, autorKibic } from "./autorzy";
 export { maskuj, bezpieczny } from "./styl";
 export type * from "./typy";
+
+// Rejestracja haka po meczu (zywySwiat.poMeczu) — moduł jest ładowany przez UI (Więcej → Kibice w sieci) i zapis gry.
+import { hakiPoMeczu } from "../zywySwiat";
+import { poMeczuSpolecznosc as _hak } from "./kanal";
+if (!hakiPoMeczu.includes(_hak)) hakiPoMeczu.push(_hak);

@@ -31,7 +31,7 @@ export interface ZapisSezonu {
   kasaStart: number; kasaKoniec: number; zarzad: number; kara: number; morale: number;
   zwolniony: boolean; zmianaKlubu: boolean; d: Dziennik;
 }
-export interface WynikKariery { sc: ScenariuszKariery; klubStart: string; poziomStart: number; sezony: ZapisSezonu[]; zwolnienia: number; zmianyKlubu: number; kasaMax: number; kasaMin: number; czasMs: number; blad?: string }
+export interface WynikKariery { sc: ScenariuszKariery; klubStart: string; poziomStart: number; sezony: ZapisSezonu[]; zwolnienia: number; wygasniecia?: number; zmianyKlubu: number; kasaMax: number; kasaMin: number; czasMs: number; blad?: string }
 
 const srednia = (t: number[]) => t.reduce((a, b) => a + b, 0) / Math.max(1, t.length);
 
@@ -56,7 +56,7 @@ function nowaPraca(s: StanGry): boolean {
 }
 
 export function symulujKariere(sc: ScenariuszKariery): WynikKariery {
-  const t0 = Date.now();
+  const t0 = performance.now(); // Date.now jest podmieniony przez ustawZiarno (determinizm)
   const sciezka = SCIEZKI.find((x) => x.id === sc.sciezkaId)!;
   const s = nowaGra("Bot", sciezka);
   const poziom = poziomSzczebla(s.ligi.map((l) => l.nazwa), sc.szczebel) ?? s.ligi.length;
@@ -110,12 +110,12 @@ export function symulujKariere(sc: ScenariuszKariery): WynikKariery {
       const h = s.historia[s.historia.length - 1];
       w.sezony.push({ ...zapis, miejsce: h?.miejsce ?? 0, wynik: h?.wynik ?? "?" });
       if (s.zwolniony && !zwolnieniPrzed) {
-        w.zwolnienia++; w.sezony[w.sezony.length - 1].zwolniony = true;
+        if (s.powodWolny === "wygasl") w.wygasniecia = (w.wygasniecia ?? 0) + 1; else w.zwolnienia++; w.sezony[w.sezony.length - 1].zwolniony = true;
         const stary = s.mojKlub; if (!nowaPraca(s)) { w.blad = "brak pracy po zwolnieniu"; break; }
         if (s.mojKlub !== stary) w.zmianyKlubu++;
       }
     }
   } catch (e) { w.blad = String((e as Error)?.stack ?? e).split("\n").slice(0, 4).join(" | "); }
-  w.czasMs = Date.now() - t0;
+  w.czasMs = Math.round(performance.now() - t0);
   return w;
 }

@@ -41,9 +41,9 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
           <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={1}>{w.n} <Text style={st.maly}>· {w.p} · {w.w} l. · OVR {w.u}</Text></Text>
           <View style={[st.wiersz, { gap: 5, marginTop: 1 }]}>
             {kInny ? <Herb klub={kInny} rozmiar={14} /> : null}
-            <Text style={st.maly} numberOfLines={1}>
+            <Text style={[st.maly, { flex: 1 }]} numberOfLines={2}>
               {kierunek === "in" ? (inny ? `z: ${inny}` : w.t === "akademia" ? "z: własna akademia" : w.t === "nowy" ? "z: niższe ligi / bez klubu" : "z: bez klubu") : (inny ? `do: ${inny}` : "do: bez klubu")}
-              {" · "}{OPIS_TYPU[w.t]}{w.d ? ` · ${w.o === "Z" ? "zima" : "lato"}, ${w.d}` : ""}
+              {" · "}{OPIS_TYPU[w.t]}{w.d ? ` · ${w.d.startsWith(w.o === "Z" ? "zima" : "lato") ? w.d : `${w.o === "Z" ? "zima" : "lato"}, ${w.d}`}` : ""}
             </Text>
           </View>
         </View>

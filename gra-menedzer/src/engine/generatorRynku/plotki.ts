@@ -42,6 +42,8 @@ const SZCZEGOL_WSPOLNY = ["Klub nie komentuje.", "Agent zawodnika „niczego nie
 const SZCZEGOL_PRAWDA = ["Skauci byli na ostatnim meczu.", "Prezes miał już rozmawiać z agentem.", "Klub szuka wzmocnienia na tej pozycji.", "Trener podobno osobiście naciska na ten transfer.", "Rozmowy mają ruszyć w tym tygodniu."];
 const SZCZEGOL_FALSZ = ["Informacja niepotwierdzona.", "Nikt w klubie o tym nie słyszał.", "Źródło nie podaje szczegółów.", "Brzmi to bardziej jak życzenie niż konkret."];
 
+/** Imię i nazwisko bez podwójnej spacji (zawodnicy jednoimienni, np. Brazylijczycy). */
+export const pelne = (z: { imie: string; nazwisko: string }) => [z.imie, z.nazwisko].filter(Boolean).join(" ");
 const cap = (t: string) => t ? t[0].toUpperCase() + t.slice(1) : t;
 /** Dopełniacz klubu zagranicznego: „klubu z ligi cypryjskiej”, „Sparty Praga”, „klubu Real Madryt”. */
 export function dopZagr(n: string): string {
@@ -54,7 +56,7 @@ export function tekstZainteresowania(s: StanGry, z: Zawodnik, klub: Klub | strin
   const nazwaK = typeof klub === "string" ? klub : klub.nazwa;
   const zagr = typeof klub === "string";
   const opis = opisZawodnika(s, z, r);
-  const n = `${z.imie} ${z.nazwisko}`;
+  const n = pelne(z);
   const kDop = zagr ? dopZagr(nazwaK) : dopKlubu(nazwaK);
   const kMian = cap(nazwaK);
   const zdania = faza === "sondaz" ? [
@@ -80,7 +82,7 @@ export function tekstLicytacji(s: StanGry, z: Zawodnik, kluby: string[], r: Rng)
   return r.wybierz([
     `O ${dopOsoby(z)} (${opisZawodnika(s, z, r)}) biją się ${ile}: ${lista}.`,
     `Licytacja o ${dopOsoby(z)}: ${lista}. ${r.wybierz(["Kto da więcej?", "Decyzja należy do klubu i zawodnika.", "Agent zaciera ręce."])}`,
-    `${z.imie} ${z.nazwisko} rozchwytywany — chętnych jest ${ile}: ${lista}.`,
+    `${pelne(z)} rozchwytywany — chętnych jest ${ile}: ${lista}.`,
   ]);
 }
 
@@ -91,9 +93,9 @@ export function tekstPrzecieku(s: StanGry, z: Zawodnik, r: Rng): { t: string; kr
   const krajD = KRAJ_DOP[kraj] ?? kraj;
   const opis = opisZawodnika(s, z, r);
   const t = r.wybierz([
-    () => `${z.imie} ${z.nazwisko} (${opis}) ma „kilka ofert z ${krajD}” — twierdzi jego agent${p ? `, ${p.nazwa} (${p.agencja})` : ""}.`,
+    () => `${pelne(z)} (${opis}) ma „kilka ofert z ${krajD}” — twierdzi jego agent${p ? `, ${p.nazwa} (${p.agencja})` : ""}.`,
     () => `Z otoczenia agenta ${dopOsoby(z)} słychać o zainteresowaniu z ${krajD}. ${r.wybierz(["Konkretów brak.", "Nazwy klubu nie podano.", "Klub zawodnika wzrusza ramionami."])}`,
-    () => `${z.imie} ${z.nazwisko} „może latem zmienić otoczenie” — ${opis} miał być widziany na rozmowach w stolicy.`,
+    () => `${pelne(z)} „może latem zmienić otoczenie” — ${opis} miał być widziany na rozmowach w stolicy.`,
     () => `Agent ${dopOsoby(z)}: „Telefon dzwoni. Zobaczymy, co będzie najlepsze dla chłopaka”.`,
   ])();
   return { t, kraj };

@@ -227,3 +227,56 @@ def herb_regiowyniki(nazwa, woj):
     if not b or herbylib.jest_zaslepka(b, Counter()):
         return None
     return {"bajty": b, "url": u, "zrodlo": f"{u} (tabela {z[2]})", "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze", "typ": "regiowyniki"}
+
+
+ABCEO = "https://futbolowe.abceo.pl"
+wspolne.ODSTEP.setdefault("futbolowe.abceo.pl", 1.0)
+_ABCEO_SLUGI: list = []
+
+
+def _slug(s):
+    from wspolne import slug
+    return slug(s)
+
+
+def herb_abceo(nazwa, miasto=""):
+    """Herb z katalogu klubów futbolowe.abceo.pl (publiczny, sitemap; źródło używane już wcześniej w grze — herbyNazwy.ts).
+    Dopasowanie: adres karty z nazwy klubu, potwierdzone nazwą (ten sam klub: te same słowa bez form prawnych) i miejscowością."""
+    import json as _j
+    from gra import tozsamosc
+    if not _ABCEO_SLUGI:
+        sm = pobierz(ABCEO + "/sitemap.xml") or ""
+        _ABCEO_SLUGI.extend(re.findall(r"<loc>https://futbolowe\.abceo\.pl/klub/([^<]+)</loc>", sm))
+    znane = set(_ABCEO_SLUGI)
+    baza = re.sub(r"\([^)]*\)", " ", nazwa)
+    kand = [_slug(baza), _slug(" ".join(w for w in baza.split() if norm(w) not in FORMY_ABC))]
+    kand += [s for s in _ABCEO_SLUGI if s.endswith("-" + kand[-1]) and len(s) - len(kand[-1]) <= 6]
+    for s in dict.fromkeys(kand):
+        if s not in znane:
+            continue
+        t = pobierz(f"{ABCEO}/klub/{s}") or ""
+        d = {}
+        for blok in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
+            try:
+                x = _j.loads(blok)
+            except Exception:
+                continue
+            if isinstance(x, dict) and x.get("@type") == "SportsTeam":
+                d = x; break
+        if not d or tozsamosc(d.get("name", "")) != tozsamosc(nazwa):
+            continue
+        loc = norm((d.get("address") or {}).get("addressLocality") or "")
+        if miasto and loc and norm(miasto) != loc and norm(miasto) not in norm(nazwa):
+            continue
+        img = re.search(r'src="(/images/kluby/(?:thumb/)?[^"]+\.(?:png|jpg|jpeg|webp))"', t)
+        if not img:
+            continue
+        for u in (ABCEO + img.group(1).replace("/thumb/", "/"), ABCEO + img.group(1)):
+            b = pobierz(u, binarny=True)
+            if b and len(b) > 400:
+                return {"bajty": b, "url": u, "zrodlo": f"{ABCEO}/klub/{s} (herb {u})", "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+                        "typ": "abceo", "nazwaZrodla": d.get("name")}
+    return None
+
+
+FORMY_ABC = {"ks", "lks", "gks", "mks", "uks", "luks", "lzs", "glks", "mlks", "kp", "sks", "rks", "gls", "ulks", "kks", "zks", "oks", "pks", "wks", "klub", "sportowy"}

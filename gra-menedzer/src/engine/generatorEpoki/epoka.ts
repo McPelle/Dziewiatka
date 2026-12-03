@@ -81,7 +81,7 @@ function przejscie(s: StanGry, m: Migawka): PrzejscieEpoki {
   for (const r of p.rekordy) { plus("rekord"); const kl = r.kto.match(/\(([^,)]+)/)?.[1] ?? r.kto; wpis(idPoNazwie.get(kl) ?? idPoNazwie.get(r.kto), { e: "rekord", a: r.etykieta, b: r.kto.replace(/\s*\(.*$/, ""), c: String(r.wartosc) }, 2, 3); }
   for (const g of p.pokolenia) { plus("zlotePokolenie"); wpis(g.klubId, { e: "zlotePokolenie", a: g.ile, b: g.najlepszy }, 2, 2); }
   // 5) stadiony
-  for (const x of stadionyEpoki(s, e, ziarno, legendyDoNazw(s, e))) {
+  for (const x of stadionyEpoki(s, e, ziarno, legendyDoNazw(s, e), m.poziomy)) {
     plus(x.r);
     if (x.r === "stadionNowy") wpis(x.id, { e: "stadionNowy", a: x.stadion, b: x.na ?? 0, c: x.z ?? 0 }, 2, 4);
     else if (x.r === "stadionRozbudowa") wpis(x.id, { e: "stadionRozbudowa", a: x.stadion, b: x.na ?? 0, c: x.z ?? 0, l: x.opis }, 1, 2);

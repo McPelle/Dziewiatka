@@ -151,7 +151,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       </Text>
                       <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
                         <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
-                        <Text style={{ flex: 1, color: brak ? K.czerwony : K.szary, fontSize: 12.5, fontFamily: CZCIONKA }} numberOfLines={1}>
+                        <Text style={{ flex: 1, color: brak ? K.czerwony : K.szary, fontSize: 12.5, lineHeight: 16, fontFamily: CZCIONKA }} numberOfLines={2}>
                           {brak ? brak : `${z.wiek} l. · do ${rok} · ${zl(z.pensja)}/kol.${z.pozycjeDodatkowe?.length ? ` · też ${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")}` : ""}`}
                         </Text>
                       </View>

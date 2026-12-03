@@ -173,7 +173,7 @@ export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): 
   const f = fokus(s);
   const dotyczy = f.mlodziez ? z.wiek <= 21 : f.pozycje === "all" || f.pozycje.includes(z.poz);
   if (dotyczy && baza > 0) {
-    const d = Math.max(0.05, baza * 0.6) * intens;
+    const d = Math.max(wGeneratorze ? 0.15 * frac : 0.05, baza * 0.6) * intens; // generator dzieli dzień na sesje — minimalny przyrost proporcjonalnie (1/3 tygodnia = 0,05, jak dotąd)
     for (const k of f.atrybuty) rozwinAtrybut(z, k, d / f.atrybuty.length);
   }
   // 2) trening indywidualny — szybszy rozwój wskazanego atrybutu (ponad drużynę)

@@ -15,6 +15,7 @@ import { mozeTesty, obserwujTestowanych, odswiezRynekTestow, wezNaTesty } from "
 import type { StanGry, Zawodnik } from "./types";
 import { opisAkt, planNa, wykonajAktywnosc } from "./planDnia";
 import { rozwinAtrybuty } from "./atrybuty";
+import { generatorTreninguAktywny, opisDniaPrzygotowan } from "./generatorTreningu/rozliczenie";
 
 export type FazaOkresu = "urlop" | "przygotowania";
 export interface Sparing { dzien: number; rywal: string; typ: "klub" | "zagraniczny" | "orlik" | "test"; wynik?: string; wyroznieni?: string[] }
@@ -209,6 +210,7 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
       for (const z of kadra) { if (z.kontuzja === 0) rozwojTreningowy(s, z, frac, kontekstTreningu(s, z), (m) => wpisy.push(m)); }
       for (const z of kadra) { z.kondycja = Math.min(100, z.kondycja + 1.5 + (ob?.kondycja ?? 0)); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (ob?.zgranie ?? 0) * 0.3); z.morale = Math.min(100, z.morale + (ob?.morale ?? 0) * 0.2); }
       wpisy.push(ob ? `${ob.nazwa}: dzień ${o.dzien - o.oboz!.od + 1}/${o.oboz!.dni} — ${ob.opis}` : "Trening przygotowawczy: wytrzymałość, siła, gierki.");
+      if (generatorTreninguAktywny()) { try { wpisy.push(...opisDniaPrzygotowan(s, dataOkresu(s), ob?.nazwa)); } catch { /* opis zajęć (generator treningów) — tylko tekst */ } }
     }
     if ((o.dzien + 1) % 7 === 0) wpisy.push(`📊 Kondycja drużyny: ${Math.round(kadra.reduce((a, z) => a + z.kondycja, 0) / Math.max(1, kadra.length))}% · zgranie ${Math.round(kadra.reduce((a, z) => a + (z.zgranie ?? 70), 0) / Math.max(1, kadra.length))}%`);
     wynik ??= { tytul: sp ? `Sparing: ${sp.rywal}` : ob ? `Obóz — ${ob.nazwa}` : `Przygotowania (dzień ${o.dzien - o.dniUrlopu + 1}/${o.dniPrzygotowan})`, ikona: sp ? "🤝" : ob ? "⛺" : "🏃", wpisy };

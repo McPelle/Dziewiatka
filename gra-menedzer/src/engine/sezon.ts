@@ -2297,7 +2297,8 @@ function nowySezonWlasciwy(s: StanGry) {
     // Ilu musi spaść, by liga zachowała rozmiar: przybywają awansujący + zgodni regionalnie z góry, ubywają awansujący wyżej.
     // Baraż z drużyną ligi wyższej (WMZPN zał. 7 pkt 6–7): miejsce barażowe jest „zajęte” niezależnie od wyniku — gdy spadkowicz
     // obroni się w barażu (uratowani), liczy się jak przybysz, inaczej liga rosłaby o jedną drużynę (raport scripts/zgodnosc).
-    let ileSpada = Math.max(0, Math.min(gorna.length - 2, awansuja.length + wirtualni.length + (bz?.uratowani?.length ?? 0) + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych)));
+    const bilansSurowy = awansuja.length + wirtualni.length + (bz?.uratowani?.length ?? 0) + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych);
+    let ileSpada = Math.max(0, Math.min(gorna.length - 2, bilansSurowy));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
     if (klasaZmienna(s.ligi[i].nazwa)) {
       const d = szansa(0.3) ? (szansa(0.5) ? 1 : -1) : 0;
@@ -2315,8 +2316,12 @@ function nowySezonWlasciwy(s: StanGry) {
     if (reg && !spadajaPZPN && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
     // Spadki zależne: gdy obowiązkowych spadkowiczów jest więcej, niż wynika z bilansu (mniej drużyn z regionu spadło z ligi wyżej),
     // wolne miejsce zajmuje kolejna drużyna z ligi niżej — liga zachowuje regulaminowy rozmiar.
-    if (reg && !spadajaPZPN && !klasaZmienna(s.ligi[i].nazwa) && spadaja.length > ileSpada) {
-      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 2 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - ileSpada);
+    // Bilans liczony bez obcięcia do zera: gdy wyżej awansowało więcej drużyn, niż przybyło (bilans ujemny), luka jest większa
+    // o tę różnicę — inaczej liga o stałej liczebności traciła drużynę (raport scripts/zgodnosc; K-PZPN zał. 7 pkt 2–5,
+    // WMZPN zał. 7 pkt 8, LZPN § 21: miejsce uzupełnia kolejna drużyna z ligi niżej).
+    const bilansSpadkow = Math.min(ileSpada, bilansSurowy);
+    if (reg && !spadajaPZPN && !klasaZmienna(s.ligi[i].nazwa) && spadaja.length > bilansSpadkow) {
+      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 2 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - bilansSpadkow);
       if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
         if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }
     }
@@ -2390,7 +2395,10 @@ function nowySezonWlasciwy(s: StanGry) {
   for (let i = 0; i < s.ligi.length - 1; i++) {
     if (!klasaZmienna(s.ligi[i].nazwa) && i < 4) continue; // od IV ligi w dół: luki po wymuszonych spadkach uzupełniają nowe zgłoszenia / kolejne drużyny z regionu
     const typowa = s.rozmiaryStart[i] ?? tabele[i].length;
-    if (nowe[i].length < typowa - 1) nowe[i] = nowe[i].concat(uzupelnijLige(s, i, typowa - 1 - nowe[i].length + (szansa(0.5) ? 1 : 0)));
+    // Ligi o stałej liczebności (IV liga, V liga, okręgówki): luka uzupełniana do pełnego składu (regulaminy ZPN: „tyle, aby liga
+    // liczyła N drużyn”); klasy A/B/C — tolerancja ±1 jak dotąd.
+    if (!klasaZmienna(s.ligi[i].nazwa)) { if (nowe[i].length < typowa) nowe[i] = nowe[i].concat(uzupelnijLige(s, i, typowa - nowe[i].length)); }
+    else if (nowe[i].length < typowa - 1) nowe[i] = nowe[i].concat(uzupelnijLige(s, i, typowa - 1 - nowe[i].length + (szansa(0.5) ? 1 : 0)));
   }
   // Nowo założone kluby: każdy nowy klub w Polsce zaczyna od najniższej klasy (B, a gdzie jest — C). Co sezon w grupie
   // zgłasza się 0–2 świeżo założone drużyny z miejscowości tego okręgu (orlikowe ekipy, akademie, kluby wiejskie).

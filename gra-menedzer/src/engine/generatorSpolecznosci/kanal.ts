@@ -25,6 +25,8 @@ import type { Archetyp, Autor, Komentarz, NotaKibicow, Post, ProfilKlubu, Profil
 
 // ——— pomocnicze ———
 const POZ: Record<string, [string, string]> = { BR: ["bramkarz", "bramkarza"], OBR: ["obrońca", "obrońcę"], POM: ["pomocnik", "pomocnika"], NAP: ["napastnik", "napastnika"] };
+/** Liczebniki porządkowe w miejscowniku („na czternastym miejscu”) — bez kropki, która psułaby wielkie litery. */
+const ORD_MS = ["", "pierwszym", "drugim", "trzecim", "czwartym", "piątym", "szóstym", "siódmym", "ósmym", "dziewiątym", "dziesiątym", "jedenastym", "dwunastym", "trzynastym", "czternastym", "piętnastym", "szesnastym", "siedemnastym", "osiemnastym", "dziewiętnastym", "dwudziestym"];
 const DNI = ["pon.", "wt.", "śr.", "czw.", "pt.", "sob.", "nd."];
 const WAGA_TONU: Record<Ton, number> = { zachwyt: 1, plus: 0.6, humor: 0.2, neutralny: 0, troska: -0.1, ironia: -0.35, zawod: -0.6, zlosc: -1 };
 const nz = (z?: Zawodnik) => (z ? `${z.imie} ${z.nazwisko}` : "");
@@ -50,6 +52,9 @@ function obserwujacyKlubu(s: StanGry, k: Klub): number {
   const h = (haszDna(`obs:${k.id}`) % 1000) / 1000;
   return Math.round(baza * (0.55 + k.renoma * 0.9 + h * 0.5) * (0.8 + (s.zaufanieKibicow ?? 55) / 250));
 }
+
+/** Świeża pamięć fraz dla jednego wpisu (tekst wpisu nie zależy od tego, co jeszcze jest w kanale). */
+const swiezy = (c: Ctx): Ctx => ({ ...c, pamiec: new PamiecFraz(600), teksty: new Set() });
 
 function gen(c: Ctx, los: Los, sloty: Record<string, WartoscSlotu>): Generator {
   return new Generator({ r: () => los.f(), gram: G, sloty, pamiec: c.pamiec });
@@ -98,11 +103,12 @@ function wagaKlucza(a: Archetyp, klucz: string, nastroj: number): number {
   return w * n;
 }
 
-function komentarz(c: Ctx, los: Los, kat: Kat, sloty: Record<string, WartoscSlotu>, autor: Autor, plus: boolean, wymus?: string): Komentarz | null {
+function komentarz(c: Ctx, los: Los, kat: Kat, sloty: Record<string, WartoscSlotu>, autor: Autor, plus: boolean, wymus?: string, dozwolone?: string[]): Komentarz | null {
   const pula = KOM[kat] ?? {};
-  const klucze = Object.keys(pula).filter((k) => !wymus || k === wymus);
+  let klucze = Object.keys(pula).filter((k) => (!wymus || k === wymus) && (!dozwolone || wymus || dozwolone.includes(k)));
+  if (!klucze.length) klucze = Object.keys(pula).filter((k) => !wymus || k === wymus);
   if (!klucze.length) return null;
-  const nastroj = stanSpolecznosci(c.s).nastroj;
+  const nastroj = 50; // celowo stałe: tekst wpisu nie zmienia się wraz z późniejszymi nastrojami
   const g = gen(c, los, sloty);
   for (let proba = 0; proba < 4; proba++) {
     const klucz = los.wazone(klucze, (k) => wagaKlucza(autor.archetyp, k, nastroj) + 0.05);
@@ -118,28 +124,30 @@ function komentarz(c: Ctx, los: Los, kat: Kat, sloty: Record<string, WartoscSlot
 }
 
 function odpowiedz(c: Ctx, los: Los, na: Komentarz, sloty: Record<string, WartoscSlotu>, autor: Autor): Komentarz | null {
-  const rodzaj = na.ton === "zlosc" || na.ton === "ironia" || na.ton === "zawod" ? (autor.archetyp === "optymista" || autor.archetyp === "statystyk" ? "spor" : los.szansa(0.5) ? "zgoda" : "info")
-    : los.szansa(0.6) ? "zgoda" : "info";
+  const mecz = sloty.wynik != null;
+  const rodzaj = na.ton === "zlosc" || na.ton === "ironia" || na.ton === "zawod" ? (autor.archetyp === "optymista" || autor.archetyp === "statystyk" ? "spor" : mecz && los.szansa(0.4) ? "info" : "zgoda")
+    : mecz && los.szansa(0.3) ? "info" : "zgoda";
   const g = gen(c, los, { ...sloty, dopisek: los.z(DOPISKI) });
   const t = g.jedno(ODP[rodzaj]);
   if (!t || !bezpieczny(t)) return null;
   const ton: Ton = rodzaj === "spor" ? "plus" : na.ton;
-  const tekst = stylizuj(`@${na.autor.nick.replace(/\s+/g, "_")} ${t}`, autor, ton, los);
+  const tekst = `@${na.autor.nick.replace(/\s+/g, "_")} ${stylizuj(t, autor, ton, los)}`;
   if (c.teksty.has(tekst)) return null;
   c.teksty.add(tekst);
   return { autor, tekst, ton, polubienia: los.int(0, Math.max(2, Math.round(c.obserw / 400))) };
 }
 
 /** Komentarze pod wpisem: kilka osób, czasem kibic rywala, czasem krótka wymiana zdań. */
-function komentarze(c: Ctx, los: Los, kat: Kat, sloty: Record<string, WartoscSlotu>, o: { ile: number; plus: boolean; rywal?: Klub; pref?: Partial<Record<Archetyp, number>>; lokalnie?: boolean }): Komentarz[] {
+const DYSKUSJA = new Set(["wygrana", "porazka", "remis", "blamaz", "przeciek", "sklad"]);
+function komentarze(c: Ctx, los: Los, kat: Kat, sloty: Record<string, WartoscSlotu>, o: { ile: number; plus: boolean; rywal?: Klub; pref?: Partial<Record<Archetyp, number>>; lokalnie?: boolean; dozwolone?: string[] }): Komentarz[] {
   const out: Komentarz[] = []; const uzyci = new Set<string>();
   for (let i = 0; i < o.ile; i++) {
     const zRywala = o.rywal && i > 0 && los.szansa(0.14) && KOM[kat]?.rywal;
     const a = zRywala ? autorRywala(c.s, c.ziarno, o.rywal!, los) : wybierzAutora(c.s, c.ziarno, c.klub, los, o.pref, uzyci, o.lokalnie);
     uzyci.add(a.klucz);
-    const k = komentarz(c, los, kat, sloty, a, o.plus, zRywala ? "rywal" : undefined);
+    const k = komentarz(c, los, kat, sloty, a, o.plus, zRywala ? "rywal" : undefined, o.dozwolone);
     if (!k) continue;
-    if (out.length >= 1 && los.szansa(0.3)) {
+    if (out.length >= 1 && DYSKUSJA.has(kat) && !/\?\s*\S*$/.test(k.tekst) && los.szansa(0.3)) {
       const b = wybierzAutora(c.s, c.ziarno, c.klub, los, { statystyk: 2, optymista: 2, malkontent: 1.5 }, uzyci, o.lokalnie);
       const od = odpowiedz(c, los, k, sloty, b); if (od) k.odpowiedzi = [od];
     }
@@ -179,7 +187,7 @@ function nowyPost(c: Ctx, los: Los, p: Omit<Post, "polubienia" | "udostepnienia"
 const grupaLokalna = (k: Klub, ziarno: number) => {
   const los = new Los(ziarno, "grupa", k.id);
   const ms = miastoMs(k.miasto);
-  return los.z([`grupa „Mieszkańcy ${ms ? k.miasto : k.miasto} i okolic”`, `grupa „${k.miasto} — ogłoszenia i nie tylko”`, `grupa „Sąsiedzi z ${dopKlubu(k.miasto)}”`.replace(`z ${dopKlubu(k.miasto)}`, `— ${k.miasto}`), `grupa „Kibice i mieszkańcy — ${k.miasto}”`]);
+  return los.z([`grupa „${k.miasto} i okolice — mieszkańcy”`, `grupa „${k.miasto} — ogłoszenia i nie tylko”`, `grupa „Sąsiedzi — ${k.miasto}”`, `grupa „Kibice i mieszkańcy — ${k.miasto}”`, ...(ms ? [`grupa „Co słychać w ${ms}”`] : [])]);
 };
 
 // ——— mecz: sloty i wpisy ———
@@ -208,14 +216,14 @@ function slotyMeczu(c: Ctx, los: Los, m: InfoMeczu): Record<string, WartoscSlotu
   const lawkaOk = lawka && lawka.umiej >= kadraSr + 4 ? lawka : undefined;
   const pozno = gole.find((z) => z.min >= 85);
   const st = w.staty; const ja = m.dom ? 0 : 1;
-  const statystyka = st ? `${st.pos[ja]}% posiadania, ${st.strz[ja]} ${odmL(st.strz[ja], "strzał", "strzały", "strzałów")}${st.celne ? ` (celnych ${st.celne[ja]})` : ""} przy ${st.strz[1 - ja]} rywala` : null;
+  const statystyka = st && k.poziom <= 5 ? `${st.pos[ja]}% posiadania, ${st.strz[ja]} ${odmL(st.strz[ja], "strzał", "strzały", "strzałów")}${st.celne ? ` (celnych ${st.celne[ja]})` : ""} przy ${st.strz[1 - ja]} rywala` : null;
   const nast = nastepnyMecz(s, m.kol + 1);
   return {
     ...slotyKlubu(c, los),
     rywal: klubP(R.nazwa, R.miasto, "M"), rywalD: klubP(R.nazwa, R.miasto, "D"), rywalN: klubP(R.nazwa, R.miasto, "N"), rywalB: klubP(R.nazwa, R.miasto, "B"),
     wynik: `${m.my}:${m.oni}`, my: m.my, oni: m.oni,
     strzelec: strz?.nazwisko, najlepszy: naj?.nazwisko, najgorszy: najg?.nazwisko, lawka: lawkaOk?.nazwisko, lawkaN: lawkaOk ? nazwiskoP(lawkaOk.nazwisko, "N") : null,
-    minuta: pozno?.min, statystyka, nastepny: nast ? nast.rywal.nazwa : null, miejsce: miejsceWTabeli(s)?.miejsce,
+    minuta: pozno?.min, statystyka, nastepny: nast ? nast.rywal.nazwa : null, miejsce: miejsceWTabeli(s, m.kol)?.miejsce,
     typ: nast ? typWyniku(los, s, nast.rywal) : null,
   };
 }
@@ -231,13 +239,13 @@ function nastepnyMecz(s: StanGry, kol: number): { rywal: Klub; dom: boolean; kol
 function typWyniku(los: Los, s: StanGry, r: Klub): string {
   const my = s.kluby[s.mojKlub]; const roz = (my.renoma - r.renoma) * 3 + (los.f() - 0.45) * 2.2;
   const a = cl(Math.round(1.3 + roz * 0.6 + los.f()), 0, 5), b = cl(Math.round(1.1 - roz * 0.5 + los.f() * 0.9), 0, 4);
-  return `${a}:${b}`;
+  return los.szansa(0.25) && a !== b ? `${Math.max(a, b)}:${Math.min(a, b)} dla ${a > b ? "nas" : "nich"}` : `${a}:${b}`;
 }
 
 /** Uproszczona tabela (punkty, bramki) — tylko do komentarzy kibiców; pełne kryteria PZPN są w swiat.tabelaLigi. */
-function tabelaProsta(l: StanGry["ligi"][number]) {
+function tabelaProsta(l: StanGry["ligi"][number], doKol = Infinity) {
   const t = new Map(l.kluby.map((id) => [id, { klubId: id, pkt: 0, w: 0, r: 0, p: 0, bz: 0, bs: 0 }]));
-  for (const kol of l.wyniki) for (const w of kol) {
+  for (const [i, kol] of l.wyniki.entries()) if (i <= doKol) for (const w of kol) {
     if (w.anulowany) continue; const d = t.get(w.dom), g = t.get(w.gosc); if (!d || !g) continue;
     d.bz += w.gd; d.bs += w.gg; g.bz += w.gg; g.bs += w.gd;
     if (w.gd > w.gg) { d.w++; g.p++; d.pkt += 3; } else if (w.gd < w.gg) { g.w++; d.p++; g.pkt += 3; } else { d.r++; g.r++; d.pkt++; g.pkt++; }
@@ -245,9 +253,9 @@ function tabelaProsta(l: StanGry["ligi"][number]) {
   return [...t.values()].sort((a, b) => b.pkt - a.pkt || (b.bz - b.bs) - (a.bz - a.bs) || b.bz - a.bz);
 }
 
-function miejsceWTabeli(s: StanGry): { miejsce: number; pkt: number; bilans: string; druzyn: number; lider: boolean } | null {
+function miejsceWTabeli(s: StanGry, doKol = Infinity): { miejsce: number; pkt: number; bilans: string; druzyn: number; lider: boolean } | null {
   const l = s.ligi[s.kluby[s.mojKlub].poziom - 1]; if (!l) return null;
-  const t = tabelaProsta(l); const i = t.findIndex((x) => x.klubId === s.mojKlub); if (i < 0) return null;
+  const t = tabelaProsta(l, doKol); const i = t.findIndex((x) => x.klubId === s.mojKlub); if (i < 0) return null;
   const x = t[i];
   return { miejsce: i + 1, pkt: x.pkt, bilans: `${x.w}-${x.r}-${x.p}`, druzyn: t.length, lider: i === 0 };
 }
@@ -266,10 +274,11 @@ function postyMeczu(c: Ctx, m: InfoMeczu): Post[] {
   const strzelcyLinia = gole.length ? `⚽ ${gole.map((z) => `${s.zawodnicy[z.zawodnikId]?.nazwisko ?? "?"} ${z.min}'`).join(", ")}\n` : "";
   const dk = s.kluby[w.dom], gk = s.kluby[w.gosc];
   const nast = nastepnyMecz(s, m.kol + 1);
-  const g = gen(c, los, { ...sl, wynikPelny: `${dk.nazwa} ${w.gd}:${w.gg} ${gk.nazwa}`, strzelcyLinia, zKomentarzem: () => g.jedno(POST.komWyniku),
+  c = swiezy(c);
+  const g = gen(c, los, { ...sl, wynikPelny: `${dk.nazwa} ${w.gd}:${w.gg} ${gk.nazwa}`, zKomentarzem: () => g.jedno(POST.komWyniku),
     zwyciestwoOpis: m.my - m.oni >= 3 ? "Wysokie zwycięstwo" : m.my > m.oni ? "Zwycięstwo" : null, nastepnyPelny: nast ? `${nast.dom ? k.nazwa : nast.rywal.nazwa} — ${nast.dom ? nast.rywal.nazwa : k.nazwa}` : null });
   const kat = m.kat === "blamaz" ? "blamaz" : m.kat;
-  const tekst = g.jedno(nizszaLiga(k) ? POST.wynikKlubNisko : POST.wynikKlub) ?? `${dk.nazwa} ${w.gd}:${w.gg} ${gk.nazwa}`;
+  const tekst = [g.jedno(nizszaLiga(k) ? POST.wynikKlubNisko : POST.wynikKlub) ?? `${dk.nazwa} ${w.gd}:${w.gg} ${gk.nazwa}`, strzelcyLinia.trim(), g.jedno(POST.wynikStopka) ?? ""].filter(Boolean).join("\n");
   const ileK = cl(Math.round(3 + Math.log10(c.obserw + 10) * 1.3 + los.f() * 3 + (m.derby ? 2 : 0)), 3, 11);
   const kom = komentarze(c, los, kat, sl, { ile: ileK, plus: plus !== false, rywal: m.rywal });
   if (sl.minuta && plus) { const a = wybierzAutora(s, c.ziarno, k, los, { mlody: 2, optymista: 2 }); const x = komentarz(c, los, "wygrana", sl, a, true, "pozno"); if (x) kom.unshift(x); }
@@ -322,7 +331,7 @@ function postNot(c: Ctx, los: Los, m: InfoMeczu, sl: Record<string, WartoscSlotu
   }).sort((a, b) => b.nota - a.nota);
   const glosy = Math.round(c.obserw * (0.02 + los.f() * 0.04)) + 8;
   const a = autorKlub(s, c.klub);
-  const t = gen(c, los, sl).jedno(["📊 [Noty kibiców|Wasze oceny|Oceny od trybun] po meczu z {rywalN} [— głosowało {glosy} osób|({glosy} głosów)]. [Zgadzacie się?|Kto zasłużył na więcej?|Zawodnik meczu według Was: {mvp}!]"].map((x) => x.replace("{glosy}", String(glosy)).replace("{mvp}", noty[0].nazwisko)))
+  const t = gen(c, los, sl).jedno(["📊 [Noty kibiców|Wasze oceny|Oceny od trybun] po meczu z {rywalN} [— głosowało {glosy} osób|({glosy} głosów)]. [Zgadzacie się?|Kto zasłużył na więcej?|Zawodnik meczu według Was: {mvp}!]", "📊 [Noty kibiców po ostatnim meczu|Wasze oceny za ostatni mecz] ({glosy} głosów). [Zgadzacie się?|Zawodnik meczu według Was: {mvp}!]"].map((x) => x.replace("{glosy}", String(glosy)).replace("{mvp}", noty[0].nazwisko)))
     ?? `📊 Noty kibiców (${glosy} głosów)`;
   const kom = komentarze(c, los, m.kat === "blamaz" ? "blamaz" : m.kat, sl, { ile: los.int(2, 4), plus: m.kat === "wygrana", pref: { statystyk: 3, taktyk: 2, malkontent: 1.5 } });
   return nowyPost(c, los, { id: `mecz:${s.sezon}:${m.kol}:noty`, typ: "oceny", autor: a, tekst: t, noty, hashtagi: hashtagi(c, los, { rywal: m.rywal }), komentarze: kom, sezon: s.sezon, kolejka: m.kol,
@@ -356,7 +365,7 @@ function postZawodnika(c: Ctx, los: Los, z: Zawodnik, rodzaj: string, kol: numbe
   if (!t) return null;
   if (obcy) t = los.z(["Thank you fans! ", "Grazie! ", "Thanks for support! ", "Obrigado! "]) + los.z(["Dziękuję! 🙏", "Dziękuję kibice!", "Dobra drużyna! 💪"]);
   const kom = komentarze(c, los, rodzaj === "kontuzja" ? "kontuzja" : rodzaj === "przyjscie" ? "przyjscie" : rodzaj === "gol" ? "wygrana" : rodzaj === "porazka" ? "porazka" : "remis",
-    { ...sl, zdrowiejKto: `, ${z.imie}` }, { ile: los.int(2, 5), plus: rodzaj !== "porazka", pref: { optymista: 3, rodzina: 2, mlody: 2 } }).filter((x) => x.ton !== "zlosc");
+    { ...sl, zdrowiejKto: `, ${z.imie}` }, { ile: los.int(2, 5), plus: rodzaj !== "porazka", pref: { optymista: 3, rodzina: 2, mlody: 2 }, dozwolone: rodzaj === "porazka" ? ["troska", "weteran", "rodzina"] : rodzaj === "gol" ? ["zachwyt", "plus", "humor", "rodzina", "lokalny"] : undefined }).filter((x) => x.ton !== "zlosc");
   return nowyPost(c, los, { id: `zaw:${z.id}:${c.s.sezon}:${kol}:${rodzaj}`, typ: "zawodnik", autor: a, tekst: stylizuj(t, a, "plus", los), hashtagi: hashtagi(c, los, {}),
     komentarze: kom, sezon: c.s.sezon, kolejka: kol, kiedy: `${DNI[rodzaj === "kontuzja" ? 2 : 6]} ${los.int(9, 23)}:${String(los.int(0, 59)).padStart(2, "0")}`, porzadek: porz, ton: "plus", mnoz: 0.5 + z.umiej / 120, wplywZ: { [z.id]: 1 } });
 }
@@ -459,16 +468,16 @@ function postKroniki(c: Ctx, w: ReturnType<typeof wpisyKlubu>[number]): Post | n
 }
 
 function postTabeli(c: Ctx, kol: number): Post | null {
-  const t = miejsceWTabeli(c.s); if (!t || kol < 3) return null;
+  const t = miejsceWTabeli(c.s, kol - 1); if (!t || kol < 3) return null;
   const id = `tab:${c.s.sezon}:${kol}`; const los = new Los(c.ziarno, id);
   const spadek = t.miejsce > t.druzyn - Math.max(2, Math.round(t.druzyn / 6));
   const kom = t.lider ? "Jesteśmy liderem! 🥇" : t.miejsce <= 3 ? "W czołówce, tak trzymać." : spadek ? "Strefa spadkowa — czas się obudzić." : t.miejsce <= t.druzyn / 2 ? "Górna połowa tabeli." : "Środek stawki, stać nas na więcej.";
   const a = wybierzAutora(c.s, c.ziarno, c.klub, los, { statystyk: 40 });
-  const sl = { ...slotyKlubu(c, los), kol: kol, miejsce: t.miejsce, pkt: t.pkt, bilans: t.bilans, tabelaKomentarz: kom };
+  const sl = { ...slotyKlubu(c, los), kol: kol, miejsce: ORD_MS[t.miejsce] ?? null, pkt: t.pkt, bilans: t.bilans, tabelaKomentarz: kom };
   const tx = gen(c, los, sl).jedno(POST.tabela); if (!tx) return null;
   const plus = t.lider || t.miejsce <= 3;
   return nowyPost(c, los, { id, typ: "tabela", autor: a, tekst: stylizuj(tx, a, plus ? "plus" : spadek ? "zawod" : "neutralny", los), hashtagi: hashtagi(c, los, {}),
-    komentarze: komentarze(c, los, "tabela", sl, { ile: los.int(1, 4), plus, pref: { statystyk: 2, optymista: 2, malkontent: 2 } }).map((k) => (spadek && k.ton === "plus" ? { ...k } : k)),
+    komentarze: komentarze(c, los, "tabela", sl, { ile: los.int(1, 4), plus, pref: { statystyk: 2, optymista: 2, malkontent: 2 }, dozwolone: plus ? ["plus", "neutralny"] : spadek ? ["zawod", "neutralny"] : ["neutralny", "zawod"] }),
     sezon: c.s.sezon, kolejka: kol - 1, kiedy: `${DNI[0]} ${los.int(7, 22)}:${String(los.int(0, 59)).padStart(2, "0")}`, porzadek: (c.s.sezon * 100 + kol - 1) * 100 + 80, ton: plus ? "plus" : spadek ? "zawod" : "neutralny", mnoz: 0.5 });
 }
 
@@ -503,7 +512,7 @@ function postRywala(c: Ctx, kol: number): Post | null {
   const t = gen(c, los, sl).jedno(POST.rywal); if (!t) return null;
   const a = wybierzAutora(c.s, c.ziarno, c.klub, los, { memiarz: 2, mlody: 3, malkontent: 1 });
   return nowyPost(c, los, { id, typ: "rywal", autor: a, tekst: stylizuj(t, a, "humor", los), hashtagi: hashtagi(c, los, { extra: [`#${slug(rdzenKlubu(r))}`] }),
-    komentarze: komentarze(c, los, "rywal", sl, { ile: los.int(1, 4), plus: ich > oni }), sezon: c.s.sezon, kolejka: kol, kiedy: `${DNI[6]} ${los.int(18, 23)}:${String(los.int(0, 59)).padStart(2, "0")}`,
+    komentarze: komentarze(c, los, "rywal", sl, { ile: los.int(1, 4), plus: ich > oni, dozwolone: ich > oni ? ["plus"] : ["humor"] }), sezon: c.s.sezon, kolejka: kol, kiedy: `${DNI[6]} ${los.int(18, 23)}:${String(los.int(0, 59)).padStart(2, "0")}`,
     porzadek: (c.s.sezon * 100 + kol) * 100 + 68, ton: "humor", mnoz: 0.6 + (przeciw ? 0 : 0) });
 }
 const nazwaK = (id: string, c: Ctx) => c.s.kluby[id]?.nazwa ?? "?";
@@ -544,19 +553,19 @@ export function kanalKlubu(s: StanGry, o: OpcjeKanalu = {}): Post[] {
   // chronologicznie: transfery sezonu, potem kolejki (zapowiedź → wynik → reszta), przecieki, prasa, kronika
   const { przyszli, odeszli } = transferyKlubu(s, klub.nazwa, s.sezon);
   const tr = [...przyszli.map((t) => [t, true] as const), ...odeszli.map((t) => [t, false] as const)].filter(([t]) => t.t !== "akademia" || przyszli.length < 4).slice(-8);
-  tr.forEach(([t, p], i) => { const x = postTransferu(c, t, p, i); if (x) posty.push(x); });
+  tr.forEach(([t, p], i) => { const x = postTransferu(swiezy(c), t, p, i); if (x) posty.push(x); });
   for (let k = odKol; k <= s.kolejka; k++) {
-    posty.push(...postyLokalne(c, k));
-    if (k < s.kolejka || !s.koniecSezonu) posty.push(...postZapowiedzi(c, k));
+    posty.push(...postyLokalne(swiezy(c), k));
+    if (k < s.kolejka || !s.koniecSezonu) posty.push(...postZapowiedzi(swiezy(c), k));
     const w = l?.wyniki[k]?.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub);
-    if (w && k < s.kolejka) { const m = infoMeczu(s, w, k); if (m) posty.push(...postyMeczu(c, m)); const r = postRywala(c, k); if (r) posty.push(r); }
-    if (k === s.kolejka && k > 0) { const t = postTabeli(c, k); if (t) posty.push(t); }
+    if (w && k < s.kolejka) { const m = infoMeczu(s, w, k); if (m) posty.push(...postyMeczu(swiezy(c), m)); const r = postRywala(swiezy(c), k); if (r) posty.push(r); }
+    if (k === s.kolejka && k > 0) { const t = postTabeli(swiezy(c), k); if (t) posty.push(t); }
   }
   const pr = zapewnijPamiecRozmow(s);
-  for (const e of pr.e.filter((x) => (x.pr ?? 0) >= 1 || ["awantura", "transfer", "kapitan", "podwyzka"].includes(x.t)).slice(-6)) { const p = postPrzecieku(c, e); if (p) posty.push(p); }
-  (s.prasa ?? []).filter((a) => a.sezon === s.sezon && a.kolejka >= odKol).slice(0, 4).forEach((a, i) => { const p = postPrasy(c, a, i); if (p) posty.push(p); });
-  for (const w of wpisyKlubu(s, klub.id).filter((x) => x.k === klub.id && x.s === s.sezon && x.kol >= odKol).slice(0, 4)) { const p = postKroniki(c, w); if (p) posty.push(p); }
-  posty.push(...postyKontuzji(c));
+  for (const e of pr.e.filter((x) => (x.pr ?? 0) >= 1 || ["awantura", "transfer", "kapitan", "podwyzka"].includes(x.t)).slice(-6)) { const p = postPrzecieku(swiezy(c), e); if (p) posty.push(p); }
+  (s.prasa ?? []).filter((a) => a.sezon === s.sezon && a.kolejka >= odKol).slice(0, 4).forEach((a, i) => { const p = postPrasy(swiezy(c), a, i); if (p) posty.push(p); });
+  for (const w of wpisyKlubu(s, klub.id).filter((x) => x.k === klub.id && x.s === s.sezon && x.kol >= odKol).slice(0, 4)) { const p = postKroniki(swiezy(c), w); if (p) posty.push(p); }
+  posty.push(...postyKontuzji(swiezy(c)));
   const wynik = posty.filter((p) => !o.filtr || o.filtr.includes(p.typ)).sort((a, b) => b.porzadek - a.porzadek);
   return wynik;
 }
@@ -566,7 +575,7 @@ export function wpisyPoMeczu(s: StanGry, w: Wynik, kolejka = s.kolejka): Post[] 
   const klub = s.kluby[s.mojKlub]; if (!klub) return [];
   const c: Ctx = { s, ziarno: stanSwiata(s).ziarno, klub, pamiec: new PamiecFraz(2000), teksty: new Set(), obserw: obserwujacyKlubu(s, klub) };
   const m = infoMeczu(s, w, kolejka); if (!m) return [];
-  return postyMeczu(c, m);
+  return postyMeczu(swiezy(c), m);
 }
 
 /**

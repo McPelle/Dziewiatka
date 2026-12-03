@@ -53,7 +53,9 @@ export function statusMlodego(s: StanGry, z: Zawodnik): StatusMlodego {
   const mlodziezowiecTu = !!k && liczySieJakoMlodziezowiec(z, k.poziom, s.sciezka);
   const seniorzy = z.wiek >= 16 ? "uprawniony do gry w seniorach" : z.wiek === 15 ? "w seniorach tylko wyjątkowo — za zgodą lekarza i rodziców" : "za młody na seniorów (gra w swojej kategorii)";
   const opis: string[] = [];
-  opis.push(`Rocznik ${rocznik} — w sezonie ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${etykietaKategorii(kategoria)}${kategoria.kod !== "S" ? `, gra ${kategoria.format}, ${kategoria.czas}` : ""}.`);
+  const sez = `${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`;
+  if (kategoria.kod === "S" && z.wiek <= 19 && k?.juniorzy?.includes(z.id)) opis.push(`Rocznik ${rocznik} — w sezonie ${sez} formalnie już senior; w akademii dogrywa ostatni sezon jako najstarszy junior.`);
+  else opis.push(`Rocznik ${rocznik} — w sezonie ${sez}: ${etykietaKategorii(kategoria)}${kategoria.kod !== "S" ? `, gra ${kategoria.format}, ${kategoria.czas}` : ""}.`);
   if (mlodziezowiec) opis.push(`Młodzieżowiec — liczy się do wymogu młodzieżowca w seniorach${k && !mlodziezowiecTu && k.poziom > 1 ? " — ale na tym szczeblu nie spełnia wymogu (obywatelstwo)" : ""}.`);
   else if (z.wiek <= WIEK_MLODZIEZOWCA + 2) opis.push("Status młodzieżowca już stracił — teraz musi wygrać miejsce w składzie bez taryfy ulgowej.");
   if (z.wiek <= 17) opis.push(`Seniorzy: ${seniorzy}.`);

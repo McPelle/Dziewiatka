@@ -28,8 +28,9 @@ function dodaj(c: Ctx, k: string, t: TypWpisu, d: WpisKroniki["d"], w: 1 | 2 | 3
   const klub = c.s.kluby[k];
   if (!klub) return;
   if (d.m == null) {
-    const h = historiaKlubu(c.s, k);
-    const m = h ? h.media : mediaKlubu(c.s, faktyKlubu(c.s, klub));
+    // tylko media klubu (= historiaKlubu(...).media) — bez generowania całej historii, której klucz pamięci zmienia się
+    // co kolejkę (rywalizacje, legendy, sezony dla każdego klubu z wpisem: główny koszt dnia meczowego — scripts/wydajnosc)
+    const m = mediaKlubu(c.s, faktyKlubu(c.s, klub));
     const los = new Los(c.st.ziarno, "medium", k, c.s.sezon, kol, t);
     d.m = t === "seria" || t === "seriaP" || t === "tradycja" ? los.z([m.kibice, m.portal]) : t === "rocznica" || t === "jubileuszM" ? los.z([m.gazeta, m.radio]) : los.z([m.gazeta, m.portal, m.gazeta]);
   }

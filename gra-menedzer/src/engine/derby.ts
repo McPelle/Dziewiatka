@@ -3,25 +3,59 @@ import { AFILIACJE, DERBY, PRZYJAZNIE, RYWALE_PATRONOW } from "../data/derby";
 import type { StanGry } from "./types";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { AFILIACJE_DODATKOWE, WROGIE_OBOZY, ZGODNE_OBOZY } from "../data/obozy";
-const afil = (n: string): string | undefined => AFILIACJE_DODATKOWE[n] ?? AFILIACJE[n] ?? (Object.values(AFILIACJE_DODATKOWE).includes(n) || Object.values(AFILIACJE).includes(n) ? n : undefined); // patron sam dla siebie
+// Wydajność (scripts/wydajnosc): jestDerby/jestPrzyjazn są wołane tysiące razy na kolejkę (kronika świata, rywalizacje,
+// frekwencja) — zamiast przeglądać za każdym razem całe listy relacji (~1000 par) i Object.values(AFILIACJE), trzymamy
+// indeksy par. Odbudowa, gdy listy urosną (np. DERBY.push przy własnym klubie) — wynik identyczny z dawnym przeglądem.
+const parA = (a: string, b: string) => (a < b ? a + "\n" + b : b + "\n" + a);
+let _patroni: { n: number; zbior: Set<string> } | null = null;
+const afil = (n: string): string | undefined => {
+  const p = AFILIACJE_DODATKOWE[n] ?? AFILIACJE[n]; if (p !== undefined) return p;
+  const ile = Object.keys(AFILIACJE).length + Object.keys(AFILIACJE_DODATKOWE).length;
+  if (!_patroni || _patroni.n !== ile) _patroni = { n: ile, zbior: new Set([...Object.values(AFILIACJE_DODATKOWE), ...Object.values(AFILIACJE)]) };
+  return _patroni.zbior.has(n) ? n : undefined; // patron sam dla siebie
+};
+type IndeksPar = { klucz: string; derby: Map<string, string>; przyjaznie: Map<string, string>; zgoda: Map<string, { nazwa?: string; typ: string }>; kosa: Map<string, { nazwa?: string }>; wrogie: Set<string>; zgodne: Set<string> };
+let _ix: IndeksPar | null = null;
+function indeks(): IndeksPar {
+  const klucz = `${DERBY.length}|${PRZYJAZNIE.length}|${RELACJE_KIBICOW.length}|${RYWALE_PATRONOW.length}|${WROGIE_OBOZY.length}|${ZGODNE_OBOZY.length}`;
+  if (_ix && _ix.klucz === klucz) return _ix;
+  const ix: IndeksPar = { klucz, derby: new Map(), przyjaznie: new Map(), zgoda: new Map(), kosa: new Map(), wrogie: new Set(), zgodne: new Set() };
+  const pierwszy = <T>(m: Map<string, T>, k: string, v: T) => { if (!m.has(k)) m.set(k, v); };
+  for (const d of DERBY) pierwszy(ix.derby, parA(d.a, d.b), d.nazwa);
+  for (const p of PRZYJAZNIE) pierwszy(ix.przyjaznie, parA(p.a, p.b), p.nazwa);
+  for (const r of RELACJE_KIBICOW) {
+    if (r.typ === "kosa") pierwszy(ix.kosa, parA(r.a, r.b), { nazwa: r.nazwa });
+    else pierwszy(ix.zgoda, parA(r.a, r.b), { nazwa: r.nazwa, typ: r.typ });
+  }
+  for (const [p, q] of [...RYWALE_PATRONOW, ...WROGIE_OBOZY]) ix.wrogie.add(parA(p, q));
+  for (const [p, q] of ZGODNE_OBOZY) ix.zgodne.add(parA(p, q));
+  return (_ix = ix);
+}
+/** Ostatnia dynamiczna relacja kibiców pary (zerwana zgoda / nowy układ) — bez kopiowania listy. */
+function relacjaDyn(s: StanGry, a: string, b: string) {
+  const t = s.relacjeDyn; if (!t) return undefined;
+  for (let i = t.length - 1; i >= 0; i--) { const r = t[i]; if ((r.a === a && r.b === b) || (r.a === b && r.b === a)) return r; }
+  return undefined;
+}
 import { los } from "./losuj";
 import { tabelaLigi, WIDZOWIE } from "./swiat";
 
 /** Czy dwaj patroni (np. Arka vs Lechia) to wrogie obozy kibicowskie. */
 function wrogiePatrony(x: string, y: string): boolean {
-  return [...RYWALE_PATRONOW, ...WROGIE_OBOZY].some(([p, q]) => (p === x && q === y) || (p === y && q === x));
+  return indeks().wrogie.has(parA(x, y));
 }
 
 /** Zwraca nazwę derbów, jeśli mecz dwóch klubów to mecz podwyższonego ryzyka (albo null). */
 export function jestDerby(s: StanGry, domId: string, goscId: string): string | null {
   const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa;
   if (!a || !b) return null;
-  const dyn = (s.relacjeDyn ?? []).filter((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)).slice(-1)[0];
+  const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? `Mecz podwyższonego ryzyka (zerwana zgoda ${a} – ${b})` : null;
   // zgoda / układ wg potwierdzonych relacji ma pierwszeństwo — taki mecz nie jest meczem podwyższonego ryzyka
-  if (RELACJE_KIBICOW.some((r) => r.typ !== "kosa" && ((r.a === a && r.b === b) || (r.a === b && r.b === a)))) return null;
-  for (const d of DERBY) if ((d.a === a && d.b === b) || (d.a === b && d.b === a)) return d.nazwa;
-  for (const r of RELACJE_KIBICOW) if (r.typ === "kosa" && ((r.a === a && r.b === b) || (r.a === b && r.b === a))) return r.nazwa ?? `Mecz podwyższonego ryzyka (kosa kibicowska ${a} – ${b})`;
+  const ix = indeks(), para = parA(a, b);
+  if (ix.zgoda.has(para)) return null;
+  const d = ix.derby.get(para); if (d != null) return d;
+  const kosa = ix.kosa.get(para); if (kosa) return kosa.nazwa ?? `Mecz podwyższonego ryzyka (kosa kibicowska ${a} – ${b})`;
   // Patronat kibicowski: wrogie obozy (np. Arka vs Lechia, Wisła vs Cracovia) = mecz podwyższonego ryzyka.
   const pa = afil(a), pb = afil(b);
   if (pa && pb && pa !== pb && wrogiePatrony(pa, pb)) return `Mecz podwyższonego ryzyka (kibice: ${pa} vs ${pb})`;
@@ -42,14 +76,15 @@ export function jestDerby(s: StanGry, domId: string, goscId: string): string | n
 export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string | null {
   const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa;
   if (!a || !b) return null;
-  const dyn = (s.relacjeDyn ?? []).filter((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)).slice(-1)[0];
+  const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? null : `Nowy układ kibicowski ${a} – ${b}`;
-  for (const p of PRZYJAZNIE) if ((p.a === a && p.b === b) || (p.a === b && p.b === a)) return p.nazwa;
-  for (const r of RELACJE_KIBICOW) if (r.typ !== "kosa" && ((r.a === a && r.b === b) || (r.a === b && r.b === a))) return r.nazwa ?? (r.typ === "zgoda" ? `Zgoda kibicowska ${a} – ${b}` : `Układ kibicowski ${a} – ${b}`);
+  const ix = indeks(), para = parA(a, b);
+  const p = ix.przyjaznie.get(para); if (p != null) return p;
+  const z = ix.zgoda.get(para); if (z) return z.nazwa ?? (z.typ === "zgoda" ? `Zgoda kibicowska ${a} – ${b}` : `Układ kibicowski ${a} – ${b}`);
   // Patronat kibicowski: ten sam obóz (np. oba kluby kibicują Arce) = zgoda kibicowska.
   const pa = afil(a), pb = afil(b);
   if (pa && pb && pa === pb && a !== pb && b !== pa) return `Mecz przyjaźni (wspólny patronat: ${pa})`;
-  if (pa && pb && pa !== pb && ZGODNE_OBOZY.some(([p, q]) => (p === pa && q === pb) || (p === pb && q === pa))) return `Mecz zgodowych obozów (${pa} & ${pb})`;
+  if (pa && pb && pa !== pb && ix.zgodne.has(parA(pa, pb))) return `Mecz zgodowych obozów (${pa} & ${pb})`;
   return null;
 }
 

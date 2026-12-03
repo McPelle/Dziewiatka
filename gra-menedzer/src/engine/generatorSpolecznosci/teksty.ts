@@ -133,21 +133,22 @@ export const KOM: Record<string, Partial<Record<string, string[]>>> = {
 export const ODP: Record<string, string[]> = {
   zgoda: ["[Dokładnie|Święta racja|Podpisuję się|Też tak uważam]{dopisek}", "[Tak jest|No właśnie|Otóż to]{dopisek}"],
   spor: ["[Przesadzasz|Nie zgodzę się|Spokojnie|Bez przesady], [jeden mecz to nie sezon|w tabeli jesteśmy {miejsce}.|ten skład dopiero się zgrywa|trzeba dać czas]", "[A co, ty byś lepiej zagrał?|Łatwo krytykować z trybuny|Na kanapie każdy jest trenerem]😉"],
-  info: ["[Z tego, co wiem|Podobno|Słyszałem, że], [{lawka} trenował normalnie|to decyzja trenera|chodzi o taktykę|rywal grał bardzo nisko]", "[Sprawdzałem|Patrzyłem w tabelę]: {statystyka}"],
+  info: ["[Z tego, co wiem,|Podobno|Słyszałem, że] [{lawka} trenował normalnie|to decyzja trenera|chodzi o taktykę|rywal grał bardzo nisko]", "[Sprawdzałem|Patrzyłem w tabelę]: {statystyka}"],
 };
 export const DOPISKI = ["", "", ".", "!", ", nic dodać", ", nic ująć", " — tak trzeba"];
 
 /** Teksty postów oficjalnych / autorów (wg typu postu). */
 export const POST: Record<string, string[]> = {
   wynikKlub: [
-    "[⏱ KONIEC MECZU|🔚 Koniec spotkania|📣 Po meczu|🏁 Gwizdek końcowy] | {wynikPelny}[|. {zKomentarzem}]\n{strzelcyLinia}[Dziękujemy za doping|Dziękujemy kibicom za wsparcie|Do zobaczenia w następnej kolejce|Dzięki, że byliście z nami]!",
+    "[⏱ KONIEC MECZU|🔚 Koniec spotkania|📣 Po meczu|🏁 Gwizdek końcowy] | {wynikPelny}[|. {zKomentarzem}]",
   ],
   wynikKlubNisko: [
-    "[Wynik|Po meczu|Koniec]: {wynikPelny}. {strzelcyLinia}[Dziękujemy wszystkim, którzy przyszli|Dzięki za doping|Dziękujemy za wsparcie]! [Następny mecz: {nastepnyPelny}.|]",
+    "[Wynik|Po meczu|Koniec]: {wynikPelny}.",
   ],
+  wynikStopka: ["[Dziękujemy za doping|Dziękujemy kibicom za wsparcie|Do zobaczenia w następnej kolejce|Dzięki, że byliście z nami|Dziękujemy wszystkim, którzy przyszli]![| Następny mecz: {nastepnyPelny}.]"],
   komWyniku: ["{zwyciestwoOpis}", "[Ważne|Cenne] trzy punkty", "[Ciężki|Trudny] mecz", "Podział punktów", "Gramy dalej"],
   zapowiedz: [
-    "[🔜 Zapowiedź|📅 Najbliższy mecz|⚽ Dzień meczowy coraz bliżej|📣 Przed nami] | {zapowiedzPara}. [Początek o {godz}|Gramy o {godz}|Start: {godz}]. [{bilety}|] [Widzimy się na trybunach|Przyjdź i wesprzyj drużynę|Liczymy na Was]!",
+    "[🔜 Zapowiedź|📅 Najbliższy mecz|⚽ Dzień meczowy coraz bliżej|📣 Przed nami] | {zapowiedzPara}. [Początek o {godz}|Gramy o {godz}|Start: {godz}]. [{bilety}.|] [Widzimy się na trybunach|Przyjdź i wesprzyj drużynę|Liczymy na Was]!",
   ],
   przyjscie: [
     "[✍️ Witamy|🆕 Nowy zawodnik|🤝 Mamy to|📝 Wzmocnienie]! {imieNazwisko} [dołącza do drużyny|zostaje zawodnikiem {klubD}|podpisał kontrakt z {klubN}]{odKlubu}. [Pozycja: {pozycja}|Gra na pozycji: {pozycja}], wiek: {wiek}. [Powodzenia|Witaj w drużynie|Witaj w {klubMsBez}]!",

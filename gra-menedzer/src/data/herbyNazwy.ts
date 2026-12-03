@@ -1,4 +1,5 @@
 import { HERB_NAZWY_GEN, uzupelnij } from "./wojewodztwaGenDane";
+import { HERB_NAZWY_ORYG } from "./herbyOryginaly";
 // WYGENEROWANE — nazwa klubu (jak w danych gry) → klucz herbu w HERBY (src/data/herby.ts).
 // Dzięki temu oryginalny herb pokazuje się w KAŻDEJ karierze i na każdej liście (nie tylko tam, gdzie dane klubu mają pole `herb`).
 // Kluby bez pliku herbu (brak w nadesłanych herbach) dostają generowany emblemat w barwach klubu.
@@ -3114,3 +3115,4 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "GLKS Jeżów Sudecki-Czernica": "aw-2641",
 };
 uzupelnij(HERB_PO_NAZWIE, HERB_NAZWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+Object.assign(HERB_PO_NAZWIE, HERB_NAZWY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — mają pierwszeństwo

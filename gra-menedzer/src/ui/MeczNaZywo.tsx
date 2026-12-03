@@ -280,9 +280,9 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
         <View style={[st.wiersz, { padding: 10, paddingTop: 14, gap: 8, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.12)" },
           web({ backgroundImage: `linear-gradient(90deg, ${barwyKlubu(kd.nazwa)[0]}99 0%, rgba(11,20,32,0.9) 32%, rgba(11,20,32,0.9) 68%, ${barwyKlubu(kg.nazwa)[0]}99 100%)`, boxShadow: "0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)" })]}>
           <Herb klub={kd} rozmiar={34} />
-          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }} numberOfLines={1}>{kd.nazwa}</Text>
+          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: kd.nazwa.length > 16 ? 11.5 : 13, lineHeight: kd.nazwa.length > 16 ? 14 : undefined, fontFamily: CZCIONKA }} numberOfLines={2}>{kd.nazwa}</Text>
           <View style={[{ backgroundColor: "#000", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }, web({ backgroundImage: "linear-gradient(180deg, #2a2f36 0%, #07090c 55%, #000 100%)", boxShadow: "0 4px 0 #000, 0 8px 16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25)" })]}><Text style={[{ color: "#fff", fontWeight: "900", fontSize: 24, fontFamily: CZCIONKA, letterSpacing: 1 }, web({ textShadow: "0 0 10px rgba(255,255,255,0.35)" })]}>{odslon ? odslon.gd : m.gd}:{odslon ? odslon.gg : m.gg}</Text></View>
-          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: 13, textAlign: "right", fontFamily: CZCIONKA }} numberOfLines={1}>{kg.nazwa}</Text>
+          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: kg.nazwa.length > 16 ? 11.5 : 13, lineHeight: kg.nazwa.length > 16 ? 14 : undefined, textAlign: "right", fontFamily: CZCIONKA }} numberOfLines={2}>{kg.nazwa}</Text>
           <Herb klub={kg} rozmiar={34} />
         </View>
         <View style={[st.wiersz, { justifyContent: "center", gap: 10, paddingVertical: 4, backgroundColor: K.tlo }]}>

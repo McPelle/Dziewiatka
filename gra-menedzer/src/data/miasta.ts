@@ -1,6 +1,6 @@
 // Przybliżone współrzędne miast (pomorskie i małopolskie) do liczenia odległości wyjazdów.
 // Wartości orientacyjne (stopnie) — wystarczające do kosztu/zmęczenia dalekich wyjazdów.
-import { gorskie } from "../engine/pogoda";
+import { gorskie } from "./geografiaPogody";
 import { MIASTA_WOJ } from "./miastaWoj";
 import { MIASTA_DODATKOWE } from "./miastaDodatkowe";
 

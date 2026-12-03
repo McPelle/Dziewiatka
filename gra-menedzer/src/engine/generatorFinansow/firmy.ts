@@ -37,11 +37,6 @@ const NAZWISKA_FIRM = [
   "Szewczyk", "Dudek", "Walczak", "Stępień", "Górecki", "Pietrzak", "Wieczorek", "Jabłoński", "Król", "Majewski", "Olszewski",
   "Jaworski", "Malinowski", "Adamczyk", "Dziedzic", "Kubiak", "Sowa", "Czarnecki", "Nowicki", "Zając", "Lis", "Wilczek",
 ];
-const BRANZE_DUZE = [
-  "deweloper", "producent okien", "sieć hurtowni budowlanych", "producent mebli", "firma logistyczna", "producent żywności",
-  "zakłady mięsne", "producent opakowań", "firma energetyczna", "sieć stacji paliw", "producent maszyn rolniczych", "bank spółdzielczy",
-  "operator telekomunikacyjny", "producent napojów", "sieć marketów", "producent stali", "firma informatyczna", "producent kosmetyków",
-];
 
 export interface Firma { nazwa: string; branza: string }
 
@@ -61,11 +56,44 @@ export function firmaLokalna(...klucz: (string | number)[]): Firma {
   return { nazwa: wypelnij(los, los.z(b.wzory)), branza: b.branza };
 }
 
-/** Większa firma regionalna/krajowa (wymyślona marka) — sponsor strategiczny klubów centralnych. */
+/** Branże dużych sponsorów: rdzenie i końcówki pasujące do branży (nazwa ma „brzmieć” jak firma z tej branży). */
+const BRANZE_DUZE_RDZ: readonly { branza: string; r: readonly string[]; k: readonly string[] }[] = [
+  { branza: "deweloper", r: ["Dom", "Osiedl", "Archi", "Kamien", "Mur"], k: ["bud", "invest", "dom", "park"] },
+  { branza: "producent okien i drzwi", r: ["Okn", "Szyb", "Fasad", "Prog"], k: ["plast", "tech", "pol", "lux"] },
+  { branza: "firma logistyczna", r: ["Spedi", "Kargo", "Ład", "Tranz"], k: ["log", "trans", "pol", "ex"] },
+  { branza: "producent żywności", r: ["Sad", "Zboż", "Miod", "Smak", "Kłos"], k: ["pol", "mar", "ex", "ia"] },
+  { branza: "firma energetyczna", r: ["Ener", "Volt", "Słon", "Hydro", "Prąd"], k: ["gia", "tech", "pol", "ex"] },
+  { branza: "producent maszyn rolniczych", r: ["Agro", "Pług", "Bron", "Siew"], k: ["mech", "tech", "pol", "met"] },
+  { branza: "operator telekomunikacyjny", r: ["Fal", "Sygn", "Zasięg", "Łącz"], k: ["net", "link", "kom", "fon"] },
+  { branza: "producent wody i napojów", r: ["Źródl", "Zdrój", "Kropl", "Rosa"], k: ["vita", "an", "ia", "ex"] },
+  { branza: "firma informatyczna", r: ["Algo", "Kod", "Bajt", "Pikse"], k: ["soft", "sys", "tech", "logic"] },
+  { branza: "producent mebli", r: ["Mebl", "Dęb", "Jod", "Sosn"], k: ["form", "lux", "mar", "pol"] },
+  { branza: "huta i przetwórstwo stali", r: ["Kuź", "Wal", "Odlew", "Hart"], k: ["met", "stal", "pol", "ex"] },
+  { branza: "producent opakowań", r: ["Pak", "Karton", "Foli"], k: ["pak", "plast", "pol", "ex"] },
+  { branza: "sieć hurtowni budowlanych", r: ["Cegł", "Bet", "Pustak", "Dach"], k: ["bud", "mat", "pol", "skład"] },
+  { branza: "producent kosmetyków", r: ["Lili", "Kwiat", "Ziel", "Rumian"], k: ["cos", "ia", "an", "lux"] },
+];
+/** Prawdziwe marki, z którymi wygenerowana nazwa nie może się pokryć (odrzucamy i losujemy dalej). */
+const ZAKAZANE = /orlen|lotos|netia|telekom|polsat|biedronk|lidl|żabk|fortuna|betclic|superbet|enea|energa|tauron|pge|kghm|comarch|asseco|budimex|mlekpol|hortex|tymbark|wedel|atlas|drutex|oknoplast|fakro|selena|kross|cersanit|grupa azoty|amica|inpost|allegro|pzu|warta|plus|play/i;
+
+/** Większa firma regionalna/krajowa (wymyślona marka, nazwa zgodna z branżą) — sponsor strategiczny klubów centralnych. */
 export function firmaDuza(...klucz: (string | number)[]): Firma {
   const los = new Los("firma-duza", ...klucz);
-  const rdzen = los.z(RDZENIE) + los.z(KONCOWKI.filter((k) => !k.includes("-")));
-  const forma = los.z(FORMY_DUZE);
-  const nazwa = forma === "Grupa" || forma === "Holding" ? `${forma} ${rdzen}` : `${rdzen} ${forma}`;
-  return { nazwa, branza: los.z(BRANZE_DUZE) };
+  for (let proba = 0; ; proba++) {
+    const b = los.z(BRANZE_DUZE_RDZ);
+    const rdzen = los.z(b.r) + los.z(b.k);
+    const forma = los.z(FORMY_DUZE);
+    const nazwa = forma === "Grupa" || forma === "Holding" ? `${forma} ${rdzen}` : `${rdzen} ${forma}`;
+    if (!ZAKAZANE.test(nazwa) || proba > 8) return { nazwa, branza: b.branza };
+  }
+}
+
+/** Partner o określonej roli w klubie centralnym (techniczny = marka sprzętu, medyczny = sieć klinik, …). */
+export function firmaRoli(rola: string, ...klucz: (string | number)[]): Firma {
+  const los = new Los("firma-rola", rola, ...klucz);
+  const R = los.z(RDZENIE);
+  if (rola === "partner techniczny") return { nazwa: los.z(["Kolos", "Vigor", "Atleta", "Orkan", "Kondor", "Tarcza", "Grom", "Impuls"]) + los.z(["", " Sport", " Pro", " Team"]), branza: "producent odzieży sportowej" };
+  if (rola === "partner medyczny") return { nazwa: `${los.z(["Centrum Medyczne", "Klinika", "Sieć Przychodni"])} „${los.z(["Ortomed", "Sanus", "Vitalis", "Kinezis", "Medikor", "Arteria"])}”`, branza: "ochrona zdrowia" };
+  if (rola === "dostawca") return { nazwa: `${R}${los.z(["catering", "gastro", "food"])} ${los.z(FORMY_MALE.filter(Boolean))}`.trim(), branza: "catering" };
+  return firmaDuza(rola, ...klucz);
 }

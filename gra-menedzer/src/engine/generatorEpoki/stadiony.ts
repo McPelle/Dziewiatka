@@ -21,8 +21,9 @@ function nazwaNowegoStadionu(los: Los, k: Klub, legenda?: string): string {
 }
 
 /** Raz na sezon. `legendy` — legendy klubów w dopełniaczu (id → „Jana Kowalskiego”) do nazw obiektów. */
-export function stadionyEpoki(s: StanGry, e: StanEpoki, ziarno: number, legendy: Record<string, string>): ZmianaStadionu[] {
+export function stadionyEpoki(s: StanGry, e: StanEpoki, ziarno: number, legendy: Record<string, string>, poziomyPrzed: Record<string, number> = {}): ZmianaStadionu[] {
   const out: ZmianaStadionu[] = [];
+  const pierwszy = e.stat.length === 0; // pierwsze przejście: uzupełnienie braków danych (bez kroniki)
   for (const l of s.ligi) for (const id of l.kluby) {
     const k = s.kluby[id];
     if (!k || id === s.mojKlub || k.wlasny || k.rezerwaDla || k.pozaLiga) continue;
@@ -36,13 +37,16 @@ export function stadionyEpoki(s: StanGry, e: StanEpoki, ziarno: number, legendy:
       continue;
     }
     // 2) oświetlenie (wymóg licencyjny II ligi i wyżej; w III lidze coraz częściej)
-    if (!k.oswietlenie && (k.poziom <= 3 || (k.poziom === 4 && los.szansa(0.25)))) {
-      k.oswietlenie = true; k.kasa = Math.max(0, k.kasa - 250_000);
+    if (!k.oswietlenie && (k.poziom <= 3 || (k.poziom === 4 && los.szansa(0.12)))) {
+      k.oswietlenie = true;
+      const awans = (poziomyPrzed[id] ?? k.poziom) > k.poziom;
+      if (pierwszy || (k.prawdziwy && !awans && k.poziom <= 3)) continue; // istniejące maszty (dane gry bez tej informacji)
+      k.kasa = Math.max(0, k.kasa - 250_000);
       out.push({ id, r: "oswietlenie", opis: "maszty", stadion: k.stadion });
       continue;
     }
     // 3) murawa: podgrzewana w Ekstraklasie/I lidze; sztuczna z programów ministerialnych w niższych ligach
-    if (k.poziom <= 2 && k.murawa !== "podgrzewana") { k.murawa = "podgrzewana"; out.push({ id, r: "murawa", opis: "podgrzewana", stadion: k.stadion }); continue; }
+    if (k.poziom <= 2 && k.murawa !== "podgrzewana") { k.murawa = "podgrzewana"; if (pierwszy || !((poziomyPrzed[id] ?? 9) > k.poziom)) continue; out.push({ id, r: "murawa", opis: "podgrzewana", stadion: k.stadion }); continue; }
     if (k.poziom >= 6 && k.murawa === "naturalna" && los.szansa(0.012)) { k.murawa = "sztuczna"; out.push({ id, r: "murawa", opis: "sztuczna", stadion: k.stadion }); continue; }
     // 4) modernizacja / nowa trybuna (dobre lata, renoma, kasa)
     const sufit = SUFIT[Math.min(SUFIT.length - 1, k.poziom - 1)];

@@ -87,13 +87,14 @@ export function karuzelaTrenerska(s: StanGry, e: StanEpoki, m: Migawka, ziarno: 
     uwolnijTrenera(s, y);
     const lic: Lic = RANGA[(k.trenerLicencja ?? "C") as Lic] >= RANGA[licencjaWymagana(y.poziom)] ? (k.trenerLicencja as Lic) : licencjaWymagana(y.poziom);
     Object.assign(y, {
-      trenerImie: k.trenerImie, trenerNazwisko: k.trenerNazwisko, trenerWiek: k.trenerWiek, trenerLicencja: lic, trenerOd: s.sezon, trenerReal: false,
+      trenerImie: k.trenerImie, trenerNazwisko: k.trenerNazwisko, trenerDna: k.trenerDna, trenerId: (k as { trenerId?: string }).trenerId, // ta sama osoba (DNA) w nowym klubie
+       trenerWiek: k.trenerWiek, trenerLicencja: lic, trenerOd: s.sezon, trenerReal: false,
       trenerHistoria: [{ klub: k.nazwa, od: k.trenerOd ?? s.sezon - 1, do: s.sezon - 1 }, ...(k.trenerHistoria ?? [])].slice(0, 8),
       trenerKontraktTyp: y.poziom <= 3 ? "zawodowy" : y.poziom <= 6 ? "polprofesjonalny" : "amator", trenerKontraktDo: s.sezon + los.int(1, 3),
     });
     if (k.trenerKraj) { y.trenerKraj = k.trenerKraj; y.trenerPolski = k.trenerPolski; } else { delete y.trenerKraj; delete y.trenerPolski; }
     // stary klub szuka następcy (rynek trenerów)
-    k.trenerImie = undefined; k.trenerNazwisko = undefined;
+    k.trenerImie = undefined; k.trenerNazwisko = undefined; k.trenerDna = undefined; delete (k as { trenerId?: string }).trenerId; // następca dostanie własne DNA (zapewnijDna)
     obsadzWakat(s, k);
     ruszeni.add(y.id); ruszeni.add(k.id);
     out.push({ r: "trenerAwans", kto, z: k.nazwa, do: y.nazwa, opis: byl, klubId: y.id });

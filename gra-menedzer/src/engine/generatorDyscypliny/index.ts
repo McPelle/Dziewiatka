@@ -21,7 +21,7 @@ import type { Klub, Liga, StanGry, Wynik, Zawodnik } from "../types";
 import { organyLigi, skladOrganu, typMojejLigi, zwiazekGracza, type Organ } from "./organy";
 import {
   bezPauzyZaZolte, karaNiestawienia, KARY_KLUBOWE, kwotaZaNapomnienie, NIEUPRAWNIONY, ODJECIE_PUNKTOW, oplataOdwolania,
-  PAUZA_ZA_NAPOMNIENIA, PRZEWINIENIA, skalaKar, TERMIN_ODWOLANIA, type Przewinienie,
+  PAUZA_ZA_NAPOMNIENIA, PODSTAWA_ZOLTE, PRZEWINIENIA, skalaKar, TERMIN_ODWOLANIA, type Przewinienie,
 } from "./przepisy";
 import type { KodOrganu, Komunikat, Orzeczenie, ProtestAI, StanDyscypliny } from "./typy";
 
@@ -108,12 +108,12 @@ function zawodnicy(c: Ctx, wynikMoj: Wynik | undefined) {
         z.zawieszenie = Math.max(prev[1], z.zawieszenie - zolta);
         if (moj || kwotaZ) dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: moj, pewne: bezPauzy.pewne, kwota: kwotaZ || undefined,
           tresc: `${z.kartki}. napomnienie w sezonie — bez dyskwalifikacji (w tej klasie rozgrywkowej wyłącznie kary pieniężne${kwotaZ ? `: ${zl(kwotaZ)}` : ""})`,
-          podstawa: `regulamin rozgrywek ${zwiazekGracza(s).dop}` });
+          podstawa: `regulamin rozgrywek ${zwiazekGracza(s).dop} (art. 58 § 1 zd. 2 RD PZPN)` });
         zolta = 0;
       } else if (zolta > 0) {
         dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: moj, pewne: true, wymiar: zolta,
           tresc: `dyskwalifikacja ${mecze(zolta)} — ${z.kartki}. napomnienie w sezonie${kwotaZ ? `; kara pieniężna ${zl(kwotaZ)} (taryfikator)` : ""}`,
-          podstawa: "Regulamin Dyscyplinarny PZPN — automatyczna kara za napomnienia w rozgrywkach mistrzowskich" });
+          podstawa: PODSTAWA_ZOLTE });
       } else if (kwotaZ && moj) {
         dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: true, pewne: true, kwota: kwotaZ,
           tresc: `${z.kartki}. napomnienie w sezonie — kara pieniężna ${zl(kwotaZ)} wg taryfikatora`, podstawa: `taryfikator kar ${zwiazekGracza(s).dop}` });
@@ -188,7 +188,7 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
       D.trener.zakaz += pauza; D.trener.odKolejki = r;
       dodaj(c, { organ: c.org.kod, podmiot: "trener", klubId: mk.id, osoba: "trener pierwszej drużyny", moje: true, pewne: true, wymiar: pauza,
         tresc: `zakaz prowadzenia drużyny z ławki przez ${meczeMian(pauza)} — ${D.trener.zolte}. napomnienie w sezonie`,
-        podstawa: "Regulamin Dyscyplinarny PZPN — napomnienia osób uprawnionych do przebywania na ławce rezerwowych" });
+        podstawa: `${PODSTAWA_ZOLTE} (osoby uprawnione do przebywania na ławce rezerwowych)` });
       out.push(`🟨 Żółta kartka dla Ciebie (${pow}) — to ${D.trener.zolte}. napomnienie w sezonie. Najbliższy mecz poprowadzisz z trybun.`);
     } else out.push(`🟨 Sędzia pokazał Ci żółtą kartkę (${pow}) — ${D.trener.zolte}. napomnienie w sezonie${D.trener.zolte % 4 === 3 ? "; kolejne oznacza mecz na trybunach" : ""}.`);
   }
@@ -386,7 +386,7 @@ function komunikaty(c: Ctx): string[] {
     const dop = organ === "KO" ? c.org.odwolawczyDop : organ === "WG" ? c.org.wydzialGierDop : c.org.dop;
     const osoby = skladOrganu(s, D, `${zwiazekGracza(s).kod}:${organ}:${c.org.kod}`);
     const kom: Komunikat = {
-      id: `kom_${s.sezon}_${r}_${organ}`, sezon: s.sezon, kolejka: r, organ, nazwaOrganu: nazwa, nr: `Komunikat nr ${nk}/${rJ}/${rJ + 1}`, data: fmt(data),
+      id: `kom_${s.sezon}_${r}_${organ}`, sezon: s.sezon, kolejka: r, organ, nazwaOrganu: nazwa, dopOrganu: dop, nr: `Komunikat nr ${nk}/${rJ}/${rJ + 1}`, data: fmt(data),
       sklad: [`przewodnicząc${osoby[0].plec === "K" ? "a" : "y"}: ${osoby[0].imie} ${osoby[0].nazwisko}`, `członkowie: ${osoby[1].imie} ${osoby[1].nazwisko}, ${osoby[2].imie} ${osoby[2].nazwisko}`],
       orzeczenia: lista.map((o) => o.id),
       pouczenie: organ === "KO" ? "Orzeczenia Komisji Odwoławczej są ostateczne w toku postępowania związkowego."
@@ -394,7 +394,7 @@ function komunikaty(c: Ctx): string[] {
     };
     D.komunikaty.unshift(kom);
     const moje = lista.filter((o) => o.moje);
-    if (!moje.length) continue;
+    if (!moje.length || organ === "KO") continue; // decyzje KO — osobna, krótka wiadomość (odwolania)
     const opis = moje.slice(0, 3).map((o) => `${o.podmiot === "zawodnik" ? `${o.osoba}` : o.podmiot === "trener" ? "trener" : o.osoba}: ${o.tresc.split(";")[0]}`).join(" · ");
     const reszta = lista.length - moje.length;
     const odw = moje.some((o) => o.odwolanie?.status === "mozliwe");
@@ -437,7 +437,7 @@ export const orzeczeniaKomunikatu = (s: StanGry, k: Komunikat): Orzeczenie[] => 
 
 /** Pełny tekst komunikatu (jak na stronie związku): nagłówek, skład, uchwały, pouczenie. */
 export function tekstKomunikatu(s: StanGry, k: Komunikat): string {
-  const lin = [`${k.nr} ${k.nazwaOrganu} z dnia ${k.data} r.`, `Skład orzekający — ${k.sklad.join("; ")}.`];
+  const lin = [`${k.nr} ${k.dopOrganu ?? k.nazwaOrganu} z dnia ${k.data} r.`, `Skład orzekający — ${k.sklad.join("; ")}.`];
   for (const o of orzeczeniaKomunikatu(s, k)) {
     const kl = s.kluby[o.klubId]?.nazwa ?? "";
     const kto = o.podmiot === "zawodnik" ? `zawodnik ${o.osoba} (${kl})` : o.podmiot === "trener" ? `trener ${kl}` : o.podmiot === "kibice" ? `${kl} — ${o.osoba}` : `${o.osoba}`;

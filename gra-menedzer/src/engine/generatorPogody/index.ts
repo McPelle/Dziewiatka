@@ -2,7 +2,7 @@
 // (zapisywanego w stanie), daty i miejsca. Ten sam dzień w tym samym mieście zawsze wygląda tak samo — mecz na żywo,
 // wynik, prognoza, relacja i 3D widzą tę samą aurę; sąsiednie miasta mają podobną pogodę, a dni układają się w serie.
 import type { Klub, StanGry } from "../types";
-import type { Pogoda, Prognoza } from "../pogoda";
+import { zarejestrujGeneratorPogody, type Pogoda, type Prognoza } from "../pogoda";
 import { dateKolejki, kalendarzSzczebla } from "../kalendarz";
 import { godzinaMeczu } from "../zywySwiat";
 import { dataGry } from "../extranet";
@@ -140,3 +140,5 @@ export function prognozaTygodnia(s: StanGry): PrognozaDnia[] {
 
 /** Temperatura w godzinie meczu (pomocniczo). */
 export const temperaturaMeczu = (w: WarunkiMeczu) => tempOGodzinie(w.dzien, Number(w.godz.slice(0, 2)) || 15);
+
+zarejestrujGeneratorPogody({ prognoza: prognozaGen, wDniu: pogodaWDniuGen });

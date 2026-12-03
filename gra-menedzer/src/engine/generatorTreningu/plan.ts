@@ -66,7 +66,7 @@ export function rytmTygodnia(s: StanGry, tydzien: Dzien[], dzisLive?: string): S
   const doPodwojenia = sloty.filter((x) => x.boisko && (x.md ?? 9) >= 3 && (x.mdPo ?? 9) >= 2).sort((a, b) => (b.md ?? 9) - (a.md ?? 9));
   for (const x of doPodwojenia) { if (extra <= 0) break; x.boisko = 2; extra--; }
   // siłownia: zawodowcy — jedna z dwóch sesji w dniu siły; III–IV liga — blok siłowy po treningu (w planie dnia)
-  const dzienSily = sloty.filter((x) => x.boisko >= 2).sort((a, b) => (b.md ?? 9) - (a.md ?? 9))[0];
+  const dzienSily = sloty.filter((x) => x.boisko >= 2 && (x.mdPo ?? 9) >= 3).sort((a, b) => (b.md ?? 9) - (a.md ?? 9))[0];
   if (dzienSily && sz === "pro") dzienSily.silownia = true;
   // wideo: zawodowcy (i kluby z analitykiem) — rywal na MD-2 / najbliżej meczu ≥2, po meczu w pierwszym dniu
   const analityk = poziomSztabu(s, "analityk") > 0;
@@ -81,6 +81,15 @@ export function rytmTygodnia(s: StanGry, tydzien: Dzien[], dzisLive?: string): S
   const suma = sloty.reduce((a, x) => a + x.waga, 0) || 1;
   for (const x of sloty) x.udzial = x.waga / suma;
   return sloty;
+}
+
+/** Rytm okresu przygotowawczego: zawodowcy 9–11 jednostek w tygodniu (dwa treningi dziennie), III–IV liga 4–5, amatorzy 2–3. */
+function slotPrzygotowan(s: StanGry, d: Dzien): SlotTyg {
+  const k = s.kluby[s.mojKlub]; const sz = szczebelPoziomu(k.poziom); const i = d.idx; const freq = treningiMoje(s);
+  const boisko = sz === "pro" ? (i <= 4 ? (i % 2 === 0 ? 2 : 1) : i === 5 ? 1 : 0)
+    : sz === "polpro" ? ([0, 1, 3, 4].includes(i) || (freq >= 5 && i === 5) ? 1 : 0)
+      : ((freq >= 3 ? [1, 3, 5] : [1, 3]).includes(i) ? 1 : 0);
+  return { idx: i, data: d.data, md: null, mdPo: null, boisko, silownia: sz === "pro" && (i === 0 || i === 3) && boisko >= 2, wideo: null, odnowa: false, waga: boisko, udzial: 0 };
 }
 
 // ——————————————————— DZIEŃ ———————————————————
@@ -181,13 +190,15 @@ function sesjaBoiskowa(p: KtxCw, tagi: Tag[], fokus: Trening, sz: Szczebel, dlug
   const suma = () => bloki.filter((b) => b.grupa !== "bramkarze").reduce((a, b) => a + b.min, 0);
   let it = 0;
   while (suma() > dlugosc + 5 && it++ < 20) { const b = bloki.filter((x) => x.grupa !== "bramkarze" && x.kat !== "rozgrzewka" && x.kat !== "wyciszenie").sort((a, c) => c.min - a.min)[0]; if (!b || b.min <= 8) break; b.min -= 5; }
-  while (suma() < dlugosc - 10 && it++ < 40) { const b = bloki.filter((x) => x.grupa !== "bramkarze" && x.kat !== "rozgrzewka" && x.kat !== "wyciszenie")[0]; if (!b) break; b.min += 5; }
+  const rosnace = bloki.filter((x) => x.grupa !== "bramkarze" && x.kat !== "rozgrzewka" && x.kat !== "wyciszenie");
+  let ri = 0;
+  while (suma() < dlugosc - 10 && it++ < 40 && rosnace.length) { const b = rosnace[ri++ % rosnace.length]; const lim = Math.min(30, (RODZINA[b.rodzina]?.min[1] ?? 20) * 1.5); if (b.min < lim) b.min += 5; else if (rosnace.every((x) => x.min >= Math.min(30, (RODZINA[x.rodzina]?.min[1] ?? 20) * 1.5))) break; }
   return bloki;
 }
 
 const obcSesji = (bl: Blok[]) => bl.filter((b) => b.grupa !== "bramkarze").reduce((a, b) => a + b.min * b.rpe, 0) / 100;
 
-export interface OpcjeDnia { wymus?: boolean; live?: string }
+export interface OpcjeDnia { wymus?: boolean; live?: string; przygotowania?: boolean; oboz?: string }
 
 /** Generuje plan dnia treningowego Twojej drużyny (bez zmiany stanu gry). */
 export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDnia = {}): DzienTreningu {
@@ -196,13 +207,15 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
   const klucz = kluczDnia(d.data);
   const r = losZ("trening", s.mojKlub, s.sezon, klucz);
   const sloty = rytmTygodnia(s, tydzien, o.live);
-  let slot = sloty.find((x) => x.idx === d.idx);
+  let slot = o.przygotowania ? slotPrzygotowan(s, d) : sloty.find((x) => x.idx === d.idx);
   const ileSesjiTyg = sloty.reduce((a, x) => a + x.boisko, 0);
   const nrSesji = sloty.filter((x) => x.boisko && x.idx < d.idx).length;
   const fokus: Trening = (d.akt?.rodzaj === "trening" && d.akt.fokus) || s.trening;
   const intens: Intensywnosc = (d.akt?.rodzaj === "trening" && d.akt.intens) || s.treningIntensywnosc || "normalny";
   const { md, mdPo } = slot ?? odlegloscOdMeczu(tydzien, d.idx);
-  const f = faza(md, mdPo, sz, nrSesji, ileSesjiTyg);
+  const f = o.przygotowania
+    ? { opis: o.oboz ? `obóz przygotowawczy (${o.oboz}) — dwa treningi dziennie` : sz === "amator" ? "okres przygotowawczy — kondycja, siła i gierki" : `okres przygotowawczy — ${(d.data.getDate() + d.idx) % 2 ? "wytrzymałość i duże gry" : "siła, szybkość i małe gry"}`, tagi: (d.idx % 2 ? ["wytrz", "takt"] : ["sila", "szybk"]) as Tag[] }
+    : faza(md, mdPo, sz, nrSesji, ileSesjiTyg);
   const godz = godzinaGlowna(k.poziom, d.data, r);
   const wieczor = godz >= 17;
   const pog = pogodaDnia(k.miasto, d.data, k.woj, wieczor);

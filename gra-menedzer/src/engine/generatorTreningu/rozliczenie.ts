@@ -71,8 +71,35 @@ function rozwinCele(z: Zawodnik, cele: Map<KluczUm, number>, dodatek: number) {
   if (reszta > 1e-4) rozwinAtrybuty(z, reszta);
 }
 
+export const skrot = (z: Zawodnik) => (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko);
 const NAZWA_UM = (k: string) => DEF_UM[k as KluczUm]?.nazwa ?? k;
 const mnUrazNaw = (n: string | undefined) => (n === "sztuczna" ? 1.1 : n === "parkiet" ? 1.15 : 1);
+
+/** Lista sesji i ćwiczeń planu (do raportu dnia). */
+export function linieSesji(plan: DzienTreningu): string[] {
+  const w: string[] = [];
+  for (const ses of plan.sesje) {
+    const sr = ses.obc * 100 / Math.max(1, ses.min);
+    w.push(`⏰ ${ses.godz} · ${ses.typ === "silownia" ? "siłownia" : ses.typ === "wideo" ? "odprawa wideo" : ses.typ === "odnowa" ? "odnowa" : "trening"} — ${ses.miejsce.nazwa} · ${ses.min} min${ses.typ === "boisko" || ses.typ === "sala" ? ` · obciążenie ${sr >= 6.3 ? "wysokie" : sr >= 4.5 ? "średnie" : "niskie"}` : ""}`);
+    for (const b of ses.bloki) w.push(`   • ${b.nazwa} (${b.min}′)${b.grupa === "bramkarze" ? "" : ` — ${b.cel}`}`);
+  }
+  return w;
+}
+
+/** Opis dnia okresu przygotowawczego (tylko tekst — rozwój i urazy w okresie liczy okres.ts jak dotąd). */
+export function opisDniaPrzygotowan(s: StanGry, data: Date, oboz?: string): string[] {
+  const idx = (data.getDay() + 6) % 7;
+  const d: Dzien = { idx, nazwa: "", data, typ: "trening", tytul: "", ikona: "" };
+  const plan = generujDzien(s, d, [d], { przygotowania: true, oboz });
+  const pogT = `${plan.pogoda.ikona} ${plan.pogoda.nazwa}, ${plan.pogoda.temp}°C`;
+  if (!plan.sesje.length) return [`🗓 Przygotowania: ${plan.brakZajec ?? "dzień bez zajęć"} (${pogT})`];
+  const w = [`🗓 ${plan.faza} · ${pogT}`];
+  if (plan.przeniesienie) w.push(`🔁 ${plan.przeniesienie[0].toUpperCase()}${plan.przeniesienie.slice(1)}.`);
+  w.push(...linieSesji(plan));
+  const zdr = plan.obecni.length + plan.nieobecni.length;
+  w.push(plan.nieobecni.length ? `👥 Na zajęciach ${plan.obecni.length}/${zdr} · nieobecni: ${plan.nieobecni.slice(0, 5).map((n) => `${s.zawodnicy[n.id]?.nazwisko ?? "?"} (${n.powod})`).join(", ")}.` : `👥 Komplet: ${plan.obecni.length} zawodników.`);
+  return w;
+}
 
 /** Trening dnia w kalendarzu (zastępuje dawny treningDnia w dzien.ts). Zwraca wpisy raportu dnia. */
 export function dzienTreningowy(s: StanGry, d: Dzien, tydzien: Dzien[]): string[] {
@@ -146,23 +173,19 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   const obcSuma = plan.sesje.reduce((a, x) => a + x.obc * (x.typ === "silownia" ? 0.7 : x.typ === "boisko" || x.typ === "sala" ? 1 : 0), 0);
   for (const z of obecni) if (!zdjeci.has(z.id)) z.kondycja = Math.max(40, z.kondycja - Math.min(4, obcSuma / 6) * (intens.zmeczenie * 0.6 + 0.4));
   // —— raport ——
-  const naglowek = `🗓 ${plan.faza} · ${pogT}${plan.ciemno ? " · po zmroku, przy sztucznym świetle" : ""}${plan.boisko.kod !== "dobry" && !plan.przeniesienie ? ` · ${plan.boisko.opis}` : ""}`;
+  const naglowek = `🗓 ${plan.faza} · ${pogT}${plan.ciemno ? " · po zmroku, przy sztucznym świetle" : ""}${(plan.boisko.kod !== "dobry" || plan.boisko.opis.includes("odśnież")) && !plan.przeniesienie ? ` · ${plan.boisko.opis}` : ""}`;
   wpisy.push(naglowek);
   if (plan.przeniesienie) wpisy.push(`🔁 ${plan.przeniesienie[0].toUpperCase()}${plan.przeniesienie.slice(1)}.`);
   for (const u of plan.uwagi) wpisy.push(`ℹ ${u}`);
   if (live) wpisy.push(`📺 Byłeś na zajęciach: intensywność ${live.intens} · rozwój ×${mnLive.toFixed(2)}${live.wyroznieni.length ? ` · indywidualnie: ${live.wyroznieni.map((id) => s.zawodnicy[id]?.nazwisko).join(", ")}` : ""}`, ...live.wpisy);
-  for (const ses of plan.sesje) {
-    const nag = `⏰ ${ses.godz} · ${ses.typ === "silownia" ? "siłownia" : ses.typ === "wideo" ? "odprawa wideo" : ses.typ === "odnowa" ? "odnowa" : "trening"} — ${ses.miejsce.nazwa} · ${ses.min} min${ses.typ === "boisko" || ses.typ === "sala" ? ` · obciążenie ${ses.obc >= 7.5 ? "wysokie" : ses.obc >= 5 ? "średnie" : "niskie"}` : ""}`;
-    wpisy.push(nag);
-    for (const b of ses.bloki) wpisy.push(`   • ${b.nazwa} (${b.min}′)${b.grupa === "bramkarze" ? "" : ` — ${b.cel}`}`);
-  }
+  wpisy.push(...linieSesji(plan));
   // frekwencja
   const kadraZdrowa = plan.obecni.length + plan.nieobecni.length;
   if (plan.nieobecni.length) {
-    const lista = plan.nieobecni.slice(0, 6).map((n) => `${s.zawodnicy[n.id]?.nazwisko ?? "?"} (${n.powod})`).join(", ");
+    const lista = plan.nieobecni.slice(0, 6).map((n) => `${s.zawodnicy[n.id] ? skrot(s.zawodnicy[n.id]) : "?"} (${n.powod})`).join(", ");
     wpisy.push(`👥 Na zajęciach ${plan.obecni.length}/${kadraZdrowa} zdrowych · nieobecni: ${lista}${plan.nieobecni.length > 6 ? ` i ${plan.nieobecni.length - 6} innych` : ""}.`);
   } else wpisy.push(`👥 Komplet: ${plan.obecni.length} zawodników na zajęciach.`);
-  for (const sp of plan.spoznieni.slice(0, 2)) wpisy.push(`⏱ ${s.zawodnicy[sp.id]?.nazwisko} spóźniony ${sp.min} min — ${sp.powod}.`);
+  for (const sp of plan.spoznieni.slice(0, 2)) wpisy.push(`⏱ ${s.zawodnicy[sp.id] ? skrot(s.zawodnicy[sp.id]) : "?"} spóźniony ${sp.min} min — ${sp.powod}.`);
   for (const t of plan.rehabilitacja) wpisy.push(`🩹 ${t}`);
   const g = gps(plan, obecni, r); if (g) wpisy.push(g);
   // zdarzenia
@@ -180,7 +203,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
     if (kf.st === 3) wpisy.push(`   Trener po zajęciach: ${r() < 0.5 ? "„Takie rzeczy załatwiamy w szatni, nie na boisku. Kara finansowa dla obu.”" : "„Jeszcze raz i obaj siadają na trybunie.”"}`);
   }
   const an = anegdota(plan, plan.obecni.length, r, obecni.map((z) => z.nazwisko)); if (an) wpisy.push(an);
-  for (const u of kontuzjowani) wpisy.push(`🤕 Uraz na treningu: ${u.z.imie} ${u.z.nazwisko} — ${u.typ} (${u.blok.nazwa.split(/ — |: | \(/)[0].toLowerCase()}), przerwa ok. ${u.dni} ${u.dni === 1 ? "dzień" : "dni"}.`);
+  for (const u of kontuzjowani) wpisy.push(`🤕 Uraz na treningu: ${[u.z.imie, u.z.nazwisko].filter(Boolean).join(" ")} — ${u.typ} (${u.blok.nazwa.split(/ — |: | \(/)[0].toLowerCase()}), przerwa ok. ${u.dni} ${u.dni === 1 ? "dzień" : "dni"}.`);
   // postęp w umiejętnościach (szczegółowych) — kto i w czym poprawił się dziś
   const zmiany = obecni.map((z) => {
     const p = przed.get(z.id)!; const a = detale(z);
@@ -191,7 +214,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   }).filter((x) => x.du > 0.01 || x.atr.length).sort((a, b) => b.du - a.du || (b.atr[0]?.d ?? 0) - (a.atr[0]?.d ?? 0));
   for (const x of zmiany.slice(0, 5)) {
     const atr = x.atr.slice(0, 3).map((a) => `${NAZWA_UM(a.k)} +${pl(a.d)}`).join(", ");
-    wpisy.push(`📈 ${x.z.imie[0]}. ${x.z.nazwisko}: OVR ${pl(x.z.umiej)} (+${pl(Math.max(0, x.du), 2)})${atr ? ` · ${atr}` : ""}`);
+    wpisy.push(`📈 ${skrot(x.z)}: OVR ${pl(x.z.umiej)} (+${pl(Math.max(0, x.du), 2)})${atr ? ` · ${atr}` : ""}`);
   }
   if (!zmiany.length) wpisy.push("📈 Bez wyraźnych postępów — zawodnicy blisko swojego sufitu albo za krótki trening.");
   for (const m of komunikaty) wpisy.push(m);

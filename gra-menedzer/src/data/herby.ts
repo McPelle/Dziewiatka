@@ -1,4 +1,5 @@
 // WYGENEROWANE — mapowanie id herbu → plik. Herby z regiowyniki.pl (użytek prywatny).
+import { HERBY_ORYG } from "./herbyOryginaly";
 import type { ImageSourcePropType } from "react-native";
 
 import { HERBY_GEN } from "./herbyGen";
@@ -2916,3 +2917,4 @@ export const HERBY: Record<string, ImageSourcePropType> = {
   "aw-2641": require("../../assets/herby/aw-2641.png"),
 };
 for (const k in HERBY_GEN) if (!(k in HERBY)) HERBY[k] = HERBY_GEN[k]; // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+Object.assign(HERBY, HERBY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — herbyOryginaly.ts

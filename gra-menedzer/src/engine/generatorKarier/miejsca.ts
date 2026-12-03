@@ -77,8 +77,10 @@ export function wybierzMiejscowosc(ix: IndeksMiejsc, k: Klub | undefined, poziom
   // lepsze kluby ściągają ludzi z daleka — ale nawet w Ekstraklasie połowa to „swoi” z województwa
   const daleko = poziom <= 2 ? r() < 0.5 : poziom <= 4 ? r() < 0.15 : r() < 0.03;
   const kand: [Miejscowosc, number][] = [];
+  const maxDLat = (promien + 0.5) / 111.19; // odległość po kuli ≥ różnica szerokości — tańsze odrzucenie dalekich (scripts/wydajnosc)
   for (const m of ix.miejsca) {
     if (m === baza) continue;
+    if (!daleko && Math.abs(m.lat - baza.lat) > maxDLat) continue;
     const d = km(baza, m);
     if (daleko) { if (d > 40 && (m.klubPoziom ?? 9) <= 8) kand.push([m, 1]); continue; }
     if (d > promien) continue;
@@ -103,6 +105,7 @@ export function klubZMiejscowosci(ix: IndeksMiejsc, m: Miejscowosc | undefined, 
   let best: Klub | undefined, bd = 12;
   for (const [miasto, kl] of ix.klubyMiasta) {
     const p = ix.poNazwie.get(miasto); if (!p) continue;
+    if (Math.abs(p.lat - m.lat) > 0.11) continue; // > 12 km po szerokości — na pewno dalej niż bd
     const d = km(m, p);
     if (d < bd) { const c = kl.filter((k) => k.poziom >= 5); if (c.length) { bd = d; best = c[Math.floor(r() * c.length)]; } }
   }
@@ -150,6 +153,7 @@ function slowoMs(w: string): string | null {
   if (/(ice|yce)$/.test(w)) return w.slice(0, -1) + "ach";
   if (/(ki|ny|ry|wy|ty|dy|ły)$/.test(w)) return null; // liczba mnoga różnie
   if (/ń$/.test(w)) return w.slice(0, -1) + "niu";
+  if (/[^aeiouyąęó]ek$/.test(w)) return w.slice(0, -2) + "ku"; // Chełmek → Chełmku, Rożek → Rożku
   if (/(sk|ck|k|g)$/.test(w)) return w + "u";
   if (/(cz|sz|rz|ż|dz|j)$/.test(w)) return w + "u";
   if (/(in|yn|on|an)$/.test(w)) return w + "ie";

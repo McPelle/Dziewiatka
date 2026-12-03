@@ -26,9 +26,10 @@ function wpis(s: StanGry, id: string, t: TypWpisu | TypWpisu[], okno: number): b
 const szatnia = (s: StanGry) => (s as StanGry & { pamiecRozmow?: StanRozmow }).pamiecRozmow?.szatnia ?? 60;
 const sympatia = (s: StanGry, id: string) => (s as StanGry & { pamiecRozmow?: StanRozmow }).pamiecRozmow?.p?.["z:" + id]?.s ?? 55;
 
+const sk = (z: Zawodnik) => (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko);
 const glowne = (ses: Sesja[]): Blok[] => ses.flatMap((x) => x.bloki).filter((b) => !["rozgrzewka", "wyciszenie", "wideo", "odnowa", "prewencja"].includes(b.kat));
-const krotko = (b: Blok) => b.nazwa.split(/ — |: | \(/)[0].replace(/^Gierka na koniec/, "gierce").toLowerCase();
-const w = (b: Blok) => `w ćwiczeniu „${krotko(b)}”`;
+const krotko = (b: Blok) => b.nazwa.split(/ — |: | \(|, | na polu | w kwadracie /)[0].replace(/^Gierka na koniec/, "gierka").toLowerCase();
+const w = (b: Blok) => (b.rodzina === "gierka_konc" ? "w gierce na koniec" : `w ćwiczeniu „${krotko(b)}”`);
 
 /** Wyróżniony zawodnik dnia (forma, morale, profesjonalizm, dopasowanie do ćwiczeń, motywacja z rozmów). */
 export function wyroznienie(s: StanGry, plan: DzienTreningu, obecni: Zawodnik[], r: Los): { z: Zawodnik; tekst: string } | null {
@@ -42,7 +43,7 @@ export function wyroznienie(s: StanGry, plan: DzienTreningu, obecni: Zawodnik[],
   };
   const z = [...obecni].sort((a, b) => ocena(b) - ocena(a))[0];
   const b = wazone(r, bl.filter((x) => x.grupa !== "bramkarze" || z.poz === "BR"), (x) => (z.poz === "BR" ? (x.kat === "bramkarze" ? 6 : 0.2) : x.kat === "bramkarze" ? 0 : 1)) ?? bl[0];
-  const N = `${z.imie[0]}. ${z.nazwisko}`;
+  const N = sk(z);
   const ile = 2 + Math.floor(r() * 3);
   let t: string;
   switch (b.kat) {
@@ -65,7 +66,7 @@ export function slabszyDzien(plan: DzienTreningu, obecni: Zawodnik[], wyr: strin
   if (obecni.length < 6 || !czy(r, 0.7)) return null;
   const ocena = (z: Zawodnik) => z.forma * 0.5 + (z.morale - 60) * 0.05 + (z.kondycja - 75) * 0.05 + r() * 3 - (plan.szczebel !== "pro" && profil(z).zmiany ? 1.5 : 0);
   const z = [...obecni].filter((x) => x.id !== wyr).sort((a, b) => ocena(a) - ocena(b))[0]; if (!z) return null;
-  const N = `${z.imie[0]}. ${z.nazwisko}`;
+  const N = sk(z);
   if (plan.szczebel !== "pro" && profil(z).zmiany) return `😐 ${N} przyszedł prosto po nocnej zmianie — ledwo ciągnął nogi.`;
   if (z.kondycja < 70) return `😐 ${N} wyraźnie zmęczony — ${plan.szczebel === "pro" ? "sztab zmniejszył mu obciążenie" : "trener kazał mu odpuścić ostatnią serię"}.`;
   if (z.morale < 45) return `😐 ${N} bez energii, z głową gdzie indziej — trener zwrócił mu uwagę.`;
@@ -89,7 +90,7 @@ export function konflikt(s: StanGry, plan: DzienTreningu, obecni: Zawodnik[], r:
   const b = wazone(r, obecni.filter((z) => z.id !== a.id), (z) => (stara.includes(z.id) ? 4 : 1) * (z.poz === a.poz && Math.abs(z.umiej - a.umiej) < 5 ? 2.2 : 1) * (0.6 + iskra(z) / 3));
   if (!b) return null;
   const st = Math.min(3, 1 + (r() < (iskra(a) + iskra(b)) / 9 ? 1 : 0) + (r() < 0.12 * intens ? 1 : 0));
-  const A = `${a.imie[0]}. ${a.nazwisko}`, B = `${b.imie[0]}. ${b.nazwisko}`;
+  const A = sk(a), B = sk(b);
   const blok = wez(r, bl);
   const akcja = st === 1
     ? wez(r, [`ostra wymiana zdań po spornym faulu`, `pretensje o niepodaną piłkę — „byłem wolny!”`, `kłótnia o to, czy piłka wyszła na aut`, `słowne przepychanki po straconej bramce`])

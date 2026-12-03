@@ -83,12 +83,12 @@ export function charakterTrenera(s: StanGry, klubId: string): CharakterTrenera {
   const wiek = k?.trenerWiek ?? 30 + Math.floor(r() * 35);
   // Osoba (DNA) + realia szczebla: wyżej więcej posiadania i pressingu, niżej długa piłka i prostota.
   const wStylu: Record<StylTrenera, number> = {
-    posiadanie: (0.25 + P.technika * 0.9 + (lic === "PRO" ? 0.25 : 0) + (obcy ? 0.2 : 0) + Math.max(0, renoma - 0.5)) * (0.4 + r() * 1.2),
+    posiadanie: (0.12 + P.technika * 0.7 + (lic === "PRO" ? 0.25 : 0) + (obcy ? 0.2 : 0) + Math.max(0, renoma - 0.5)) * (0.4 + r() * 1.2),
     kontra: (0.55 + (1 - renoma) * 0.4) * (0.4 + r() * 1.2),
     dlugie: (0.1 + P.dlugie * 1.3 + (wiek > 55 ? 0.2 : 0)) * (0.4 + r() * 1.2),
-    skrzydla: 0.6 * (0.4 + r() * 1.2),
-    pressing: (0.1 + P.pressing * 0.9 + (wiek < 42 ? 0.25 : 0)) * (0.4 + r() * 1.2),
-    bezposredni: (0.35 + P.dlugie * 0.4) * (0.4 + r() * 1.2),
+    skrzydla: 0.75 * (0.4 + r() * 1.2),
+    pressing: (0.22 + P.pressing * 1.0 + (wiek < 42 ? 0.25 : 0)) * (0.4 + r() * 1.2),
+    bezposredni: (0.45 + P.dlugie * 0.4) * (0.4 + r() * 1.2),
   };
   const style = (Object.keys(wStylu) as StylTrenera[]).sort((a, b) => wStylu[b] - wStylu[a]);
   const ryzyko = Math.max(0.05, Math.min(0.95, (r() + r() + r()) / 3 + (wiek < 40 ? 0.06 : wiek > 58 ? -0.06 : 0)));
@@ -100,15 +100,14 @@ export function charakterTrenera(s: StanGry, klubId: string): CharakterTrenera {
   for (const [t, w] of tempW) { x -= w; if (x <= 0) { temperament = t; break; } }
   const elastycznosc = Math.max(0.05, Math.min(0.98, 0.35 + r() * 0.4 + (lic === "PRO" ? 0.12 : lic === "C" ? -0.1 : 0) + (temperament === "analityk" ? 0.2 : temperament === "uparty" ? -0.3 : 0)));
   // minuty reakcji — średnio jak dotychczasowy silnik (65' gonienie, 78' cofnięcie), rozrzut wg charakteru
-  const ofensywaOd = Math.round(Math.max(52, Math.min(76, 65 + (0.5 - ryzyko) * 20 + (temperament === "hazardzista" ? -4 : temperament === "uparty" ? 4 : 0))));
-  const obronaOd = Math.round(Math.max(70, Math.min(86, 78 + (ryzyko - 0.5) * 14 + (temperament === "pragmatyk" ? -3 : temperament === "hazardzista" ? 3 : 0))));
-  const zmianyPrzesun = Math.round((r() - 0.5) * 10 + (temperament === "nerwowy" ? -3 : temperament === "uparty" ? 3 : 0));
+  const ofensywaOd = Math.round(Math.max(52, Math.min(76, 65 + (0.5 - ryzyko) * 12 + (temperament === "hazardzista" ? -3 : temperament === "uparty" ? 3 : 0))));
+  const obronaOd = Math.round(Math.max(70, Math.min(86, 78 + (ryzyko - 0.5) * 10 + (temperament === "pragmatyk" ? -2 : temperament === "hazardzista" ? 2 : 0))));
+  const zmianyPrzesun = Math.round((r() - 0.5) * 10 + (temperament === "nerwowy" ? -2 : temperament === "uparty" ? 3 : 0));
   const przerwaMn = Math.max(0.4, Math.min(1.8, 0.7 + r() * 0.6 + (temperament === "nerwowy" ? 0.35 : temperament === "spokojny" ? -0.2 : 0)));
   const nazwisko = formyNazwiska(k?.trenerNazwisko, k?.trenerKraj);
   const cecha = OPIS_TEMP[temperament][Math.floor(r() * 3)];
   const opis = `${OPIS_STYLU[style[0]][Math.floor(r() * 3)]}, ${cecha}`;
   const ch: CharakterTrenera = { klubId, id: idTrenera(k ?? {}) ?? `klub:${klubId}`, dna, nazwisko, styl: style[0], styl2: style[1], ryzyko, temperament, elastycznosc, ofensywaOd, obronaOd, zmianyPrzesun, przerwaMn, opis, cecha };
-  if ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.AKCJE_NEUTRAL) Object.assign(ch, { ofensywaOd: 65, obronaOd: 78, zmianyPrzesun: 0, przerwaMn: 1, ryzyko: 0.5 }); // TEMP_AB
   if (CACHE.size > 4000) CACHE.clear();
   CACHE.set(klucz, ch);
   return ch;

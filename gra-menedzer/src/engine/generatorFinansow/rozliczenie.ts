@@ -29,7 +29,8 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
   // luka bieżąca (z oczekiwanymi biletami) — pokrywa właściciel/samorząd do limitu, z jego gotowością
   const luka = place + koszty - wplywy - (bezMeczu ? 0 : b.biletyPlan / n);
   const budzet = Math.max(1, b.przychodyRazem);
-  let doplata = Math.max(0, luka) * b.gotowosc;
+  const plan = (b.przychody.find((x) => x.kod === "wlasciciel")?.kwota ?? 0) / n; // dopłata zapisana w budżecie — płacona w całości
+  let doplata = Math.min(Math.max(0, luka), plan) + Math.max(0, luka - plan) * b.gotowosc; // ponad plan — wg gotowości właściciela
   if (k.kasa < 0) doplata += Math.min(-k.kasa * 0.05, budzet * 0.01) * b.gotowosc; // spłata zaległości (raty od właściciela)
   if (k.kasa > budzet * 0.6) doplata = 0; else if (k.kasa > budzet * 0.3) doplata *= 0.4; // gruba poduszka — właściciel nie dokłada
   doplata = Math.min(doplata, b.limitDoplat / n);
@@ -38,9 +39,20 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
 }
 
 /** Plan klubu gracza zatwierdzony na sezon (dopłata właściciela stała w sezonie — gracz zarządza w jej granicach). */
-export function planGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
+export function planGracza(s: StanGry, informuj = false): NonNullable<StanEkonomii["gracz"]> {
   const e = stanEkonomii(s); const k = s.kluby[s.mojKlub];
-  if (e.gracz && e.gracz.sezon === s.sezon && e.gracz.klubId === s.mojKlub) return e.gracz;
+  if (!(e.gracz && e.gracz.sezon === s.sezon && e.gracz.klubId === s.mojKlub)) e.gracz = ulozPlanGracza(s);
+  if (informuj && !e.gracz.ogloszony) {
+    e.gracz.ogloszony = true;
+    const w = budzetKlubu(s, k).wlasciciel;
+    const kto = w === "inwestor" ? "właściciel" : w === "spolka" ? "akcjonariusze" : w === "samorzad" ? "gmina (właściciel)" : "zarząd stowarzyszenia";
+    wiad(s, `🏛 Budżet na sezon zatwierdzony: dotacja ${zl(e.gracz.dotacja)}, stali partnerzy ${zl(e.gracz.partnerzy)}, ${kto} — ${zl(e.gracz.doplata)}. Pensje i transfery planuj w tych granicach (Finanse → Struktura budżetu).`);
+  }
+  return e.gracz;
+}
+
+function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
+  const k = s.kluby[s.mojKlub];
   const b = budzetKlubu(s, k);
   const kolejek = kolejekKlubu(s, k);
   const sztab = Object.values(k.sztab ?? {}).reduce((a, x) => a + ((x as { pensja?: number } | undefined)?.pensja ?? 0), 0) * kolejek;
@@ -52,12 +64,7 @@ export function planGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   const zaufanie = 0.8 + 0.4 * Math.max(0, Math.min(100, s.zarzad ?? 50)) / 100;
   const planowana = b.przychody.find((x) => x.kod === "wlasciciel")?.kwota ?? 0;
   const doplata = zaokrPlan(Math.min(b.limitDoplat, Math.max(planowana * 0.5, (potrzeby - zrodla) * b.gotowosc) * zaufanie));
-  e.gracz = { sezon: s.sezon, klubId: s.mojKlub, doplata: Math.max(0, doplata), dotacja: b.stale.dotacja, partnerzy };
-  if (s.kolejka <= 1) {
-    const wl = b.wlasciciel === "inwestor" ? "Właściciel" : b.wlasciciel === "spolka" ? "Akcjonariusze" : b.wlasciciel === "samorzad" ? "Gmina (właściciel)" : "Zarząd stowarzyszenia";
-    wiad(s, `🏛 Budżet na sezon zatwierdzony: dotacja ${zl(b.stale.dotacja)}, stali partnerzy ${zl(partnerzy)}, ${wl.toLowerCase()} — ${zl(e.gracz.doplata)}. Pensje i transfery planuj w tych granicach (Finanse → Struktura budżetu).`);
-  }
-  return e.gracz;
+  return { sezon: s.sezon, klubId: s.mojKlub, doplata: Math.max(0, doplata), dotacja: b.stale.dotacja, partnerzy };
 }
 
 /** Roczne stałe wpływy klubu gracza z planu (dotacja + stali partnerzy + dopłata właściciela) — bez TV, biletów i umów sponsorskich. */
@@ -68,6 +75,7 @@ export function wplywyStaleGracza(s: StanGry): number {
 
 /** Jedna kolejka klubu gracza: wpływy z planu + prawa TV (pensje, sztab i resztę liczy sezon.ts). */
 export function wplywyKolejkiGracza(s: StanGry, kolejek: number, tv: number): number {
+  planGracza(s, true); // pierwsza kolejka sezonu: zatwierdzenie budżetu (komunikat dla gracza)
   return (wplywyStaleGracza(s) + tv) / Math.max(1, kolejek);
 }
 

@@ -1,0 +1,41 @@
+# Generator finansów klubów
+
+Każdy klub — od PKO BP Ekstraklasy po klasę C, w każdym województwie (także przyszłych: wszystko liczone z danych klubu) —
+ma **własny, realny plan budżetu na sezon**: skąd ma pieniądze i na co je wydaje. Plan jest deterministyczny
+(ziarno: id klubu + sezon) i oparty na żywym stanie gry (szczebel, renoma, pojemność, akademia, kadra, właściciel, gmina).
+
+## Struktura
+
+| plik | co robi |
+|---|---|
+| `stawki.ts` | stałe ekonomii szczebli: `PENSJA_BAZA` (realne pensje), `SPONSOR_SEZON`, `KASA_START`, `PRAWA_TV`, typowe koszty pozapłacowe, stare stawki do migracji. `swiat.ts` re-eksportuje stąd stałe (moduł bez importów — bez cykli). |
+| `gminy.ts` | wielkość gminy/miasta (tabela miast GUS ≈2023; wsie i miasteczka — szacunek 4–16 tys. z hasza nazwy). |
+| `firmy.ts` | wymyślone firmy-sponsorzy: lokalne (piekarnia, transport, warsztat…) i duże marki (nazwa zgodna z branżą, filtr prawdziwych marek); umowy rotują co 1–4 sezony. |
+| `budzet.ts` | `budzetKlubu(s, k)` — plan: przychody (dotacja gminy/miasta, sponsorzy, właściciel/inwestor/akcjonariusze, bilety i karnety, catering/bufet, sklepik, prawa TV — tylko szczeble centralne, inne, nagrody i transfery „wg wyników”) i koszty (pensje — niżej ryczałty i zwroty kosztów, sztab, obiekt, sędziowie i delegaci, wyjazdy, licencja i opłaty, młodzież, administracja). |
+| `rozliczenie.ts` | co kolejkę: `rozliczKolejkeAI` (kluby AI), `wplywyKolejkiGracza` (klub gracza); przełom sezonu: `przelomSezonuFinanse` (klauzule spadkowe AI, oddłużanie przez gminę/właściciela), `karaZaDlug` (kary PZPN względem budżetu). |
+| `migracja.ts` | `migrujEkonomie` — stare zapisy: pensje, kasa, raty i umowy sponsorskie × stosunek nowych/starych stawek szczebla (znacznik `s.ekonomia.wersja`). |
+| `opis.ts` | opis tekstowy planu (tester, UI). UI: `src/ui/StrukturaBudzetu.tsx` (sekcja w ekranie Finanse). |
+
+## Model
+
+1. Typowy budżet szczebla = fundusz płac średniaka (`KADRA_TYP × PENSJA_BAZA × kolejki`) + koszty pozapłacowe + margines.
+2. Zamożność klubu 0,6–1,6: pozycja renomy w lidze, trwała „zasobność” klubu, wahanie sezonowe, hojny inwestor.
+3. Wpływy meczowe i TV szacowane z frekwencji; reszta dzielona wg właściciela (gmina / stowarzyszenie / inwestor /
+   spółka) — dotacja rośnie z wielkością gminy i maleje, gdy w mieście jest wiele klubów.
+4. Klub AI co kolejkę: stałe wpływy z planu − koszty z planu − pensje bieżącej kadry; właściciel pokrywa lukę: zapisaną
+   w planie dopłatę w całości, ponad plan — wg swojej gotowości (0,62–1) i do limitu. Kto nie domknie budżetu, ma dług.
+   Kasa ponad roczny budżet idzie w inwestycje/spłatę pożyczek (nie rośnie w nieskończoność).
+5. Klub gracza: dotacja + stali partnerzy (70% puli planu) + dopłata właściciela **zatwierdzona na start sezonu**;
+   bilety, bufet, sklep, sztab i koszty dnia meczowego liczą istniejące systemy gry, umowy sponsorskie negocjuje gracz.
+6. Przełom sezonu: kluby AI z kadrą opłacaną ponad stan szczebla (np. po spadku) — klauzula spadkowa (pensje ku stawkom
+   ligi, maks. −35%); zadłużone ≥12% budżetu mogą zostać oddłużone (gmina 55%, inwestor 45%, spółka 40%,
+   stowarzyszenie 30% szans). Potem kary PZPN: −3 pkt przy długu > 20% budżetu, −6 > 40%, −9 > 70%.
+
+## Tester
+
+```bash
+cd gra-menedzer
+npx tsx scripts/finanse/symuluj-finanse.ts --profile 1          # plany budżetów (3 kluby na szczebel), bez symulacji
+npx tsx scripts/finanse/symuluj-finanse.ts --klub "Wisła" --sezony 0
+npx tsx scripts/finanse/symuluj-finanse.ts --sezony 3 --ziarno 7  # pełne sezony: pensje vs referencja, kasa, długi, kary
+```

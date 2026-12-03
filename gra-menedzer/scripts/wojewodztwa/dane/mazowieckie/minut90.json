@@ -925,5 +925,2039 @@
    "pojemnosc": 300,
    "oswietlenie": "brak"
   }
+ },
+ "6597": {
+  "id": "1667",
+  "nazwa90": "Szopen Sanniki",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1667&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "564": {
+  "id": "1714",
+  "nazwa90": "Unia Iłów",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1714&id_sezon=109",
+   "pojemnosc": 200,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "563": {
+  "id": "383",
+  "nazwa90": "Stoczniowiec Płock",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=383&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
+  }
+ },
+ "558": {
+  "id": "2804",
+  "nazwa90": "Skrwa Łukomie",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2804&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "556": {
+  "id": "2857",
+  "nazwa90": "Zryw Bielsk",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2857&id_sezon=109",
+   "barwy": "czerwono-żółto-czarne",
+   "pojemnosc": 192,
+   "wymiary": "100 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "553": {
+  "id": "807",
+  "nazwa90": "Amator Maszewo",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=807&id_sezon=109",
+   "rok": 1976,
+   "zalozenie": "6 września 1976",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 200,
+   "wymiary": "98 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "504": {
+  "id": "1229",
+  "nazwa90": "Mazur Gostynin",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1229&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 3000,
+   "wymiary": "100 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "728": {
+  "id": "2911",
+  "nazwa90": "Centrum Radom",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2911&id_sezon=109",
+   "rok": 1999,
+   "zalozenie": "29 października 1999",
+   "barwy": "zielone-czarne",
+   "pojemnosc": 300,
+   "wymiary": "94 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "724": {
+  "id": "16242",
+  "nazwa90": "Energia II Kozienice",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16242&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "700": {
+  "id": "2854",
+  "nazwa90": "Zodiak Sucha",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2854&id_sezon=109",
+   "barwy": "niebiesko-czarne",
+   "pojemnosc": 800,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "698": {
+  "id": "2722",
+  "nazwa90": "LKS Promna",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2722&id_sezon=109",
+   "pojemnosc": 200,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6613": {
+  "id": "18962",
+  "nazwa90": "KS Stromiec",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18962&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 200,
+   "wymiary": "105 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6210": {
+  "id": "14169",
+  "nazwa90": "Młodzik 18 Radom",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14169&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "582": {
+  "id": "10031",
+  "nazwa90": "Gracja Tczów",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10031&id_sezon=109",
+   "barwy": "biało-czerwono-czarne",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "581": {
+  "id": "2689",
+  "nazwa90": "Iłżanka Kazanów",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2689&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "579": {
+  "id": "2756",
+  "nazwa90": "Oronka Orońsko",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2756&id_sezon=109",
+   "barwy": "żółto-czerwono-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "570": {
+  "id": "1124",
+  "nazwa90": "KS Warka",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1124&id_sezon=109",
+   "barwy": "zielono-żółto-niebieskie",
+   "pojemnosc": 905,
+   "wymiary": "101 x 71 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "569": {
+  "id": "2806",
+  "nazwa90": "Sokół Przytyk",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2806&id_sezon=109",
+   "barwy": "zielono-czerwono-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 75 m",
+   "oswietlenie": "330 lx"
+  }
+ },
+ "517": {
+  "id": "1671",
+  "nazwa90": "Szydłowianka Szydłowiec",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1671&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "515": {
+  "id": "1226",
+  "nazwa90": "Mazowsze Grójec",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1226&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 2000,
+   "wymiary": "102 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "507": {
+  "id": "1458",
+  "nazwa90": "Polonia Iłża",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1458&id_sezon=109",
+   "rok": 1922,
+   "zalozenie": "13 sierpnia 1922",
+   "barwy": "biało-zielone",
+   "pojemnosc": 2555,
+   "wymiary": "96 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4300": {
+  "id": "16897",
+  "nazwa90": "Królewscy Jedlnia",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16897&id_sezon=109",
+   "rok": 2011,
+   "zalozenie": "26 lutego 2011",
+   "barwy": "zielono-purpurowo-złote",
+   "pojemnosc": 500,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "381": {
+  "id": "261",
+  "nazwa90": "Orzeł Wierzbica",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=261&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 78 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "802": {
+  "id": "15288",
+  "nazwa90": "Jastrząb Żeliszew",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15288&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7780": {
+  "id": "1572",
+  "nazwa90": "Podlasie II Sokołów Podlaski",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1572&id_sezon=109",
+   "barwy": "zielono-żółto-czarne",
+   "pojemnosc": 575,
+   "wymiary": "104 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7566": {
+  "id": "21540",
+  "nazwa90": "ŁDK Łosice",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21540&id_sezon=109",
+   "pojemnosc": 504,
+   "wymiary": "103 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "693": {
+  "id": "13534",
+  "nazwa90": "ULKS Gołąbek",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13534&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "692": {
+  "id": "7094",
+  "nazwa90": "Mazovia II Mińsk Mazowiecki",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7094&id_sezon=109",
+   "barwy": "czerwono-biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "691": {
+  "id": "1409",
+  "nazwa90": "Płomień Dębe Wielkie",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1409&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "685": {
+  "id": "2833",
+  "nazwa90": "Watra Mrozy",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2833&id_sezon=109",
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 600,
+   "wymiary": "101 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "684": {
+  "id": "10477",
+  "nazwa90": "Fenix Siennica",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10477&id_sezon=109",
+   "rok": 2006,
+   "zalozenie": "3 stycznia 2006",
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 600,
+   "wymiary": "99 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "598": {
+  "id": "2763",
+  "nazwa90": "Orzeł Unin",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2763&id_sezon=109",
+   "barwy": "zielono-niebieskie",
+   "pojemnosc": 400,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "595": {
+  "id": "2950",
+  "nazwa90": "Zryw Sobolew",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2950&id_sezon=109",
+   "barwy": "czerwono-biało-niebieskie",
+   "pojemnosc": 1200,
+   "wymiary": "104 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "594": {
+  "id": "1550",
+  "nazwa90": "Sęp Żelechów",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1550&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 180,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "592": {
+  "id": "2827",
+  "nazwa90": "Victoria Kałuszyn",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2827&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 800,
+   "wymiary": "105 x 64 m",
+   "oswietlenie": "380 lx"
+  }
+ },
+ "589": {
+  "id": "2840",
+  "nazwa90": "Wilga Miastków Kościelny",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2840&id_sezon=109",
+   "barwy": "niebiesko-żółto-czarne",
+   "pojemnosc": 400,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "584": {
+  "id": "2743",
+  "nazwa90": "Naprzód Skórzec",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2743&id_sezon=109",
+   "barwy": "niebiesko-żółto-biało-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "102 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "499": {
+  "id": "2673",
+  "nazwa90": "Czarni Węgrów",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2673&id_sezon=109",
+   "barwy": "czarno-białe",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 69 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4316": {
+  "id": "1250",
+  "nazwa90": "MKS Małkinia (Małkinia Górna)",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1250&id_sezon=109",
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "9650": {
+  "id": "27838",
+  "nazwa90": "Talent II Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27838&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8024": {
+  "id": "23283",
+  "nazwa90": "AP EsKadra Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23283&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7783": {
+  "id": "22411",
+  "nazwa90": "Madziar Nieporęt",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22411&id_sezon=109",
+   "rok": 2019,
+   "zalozenie": "15 lipca 2019",
+   "barwy": "zielono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "7303": {
+  "id": "17402",
+  "nazwa90": "Orły Zielonka",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17402&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 360,
+   "wymiary": "103 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "675": {
+  "id": "6093",
+  "nazwa90": "Świt II Nowy Dwór Mazowiecki",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6093&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 1500,
+   "wymiary": "97 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "665": {
+  "id": "2658",
+  "nazwa90": "Advit Wiązowna",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2658&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 300,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "661": {
+  "id": "2883",
+  "nazwa90": "Victoria II Sulejówek",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2883&id_sezon=109",
+   "barwy": "żółto-niebiesko-białe",
+   "pojemnosc": 1241,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "600 lx"
+  }
+ },
+ "6245": {
+  "id": "1032",
+  "nazwa90": "Hutnik II Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1032&id_sezon=109",
+   "rok": 1957,
+   "zalozenie": "21 kwietnia 1957",
+   "barwy": "czarno-pomarańczowe",
+   "pojemnosc": 8000,
+   "oswietlenie": "brak"
+  }
+ },
+ "6178": {
+  "id": "927",
+  "nazwa90": "Delta Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=927&id_sezon=109",
+   "rok": 1970,
+   "zalozenie": "20 sierpnia 1970",
+   "barwy": "czerwono-żółte",
+   "pojemnosc": 500,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "615": {
+  "id": "10319",
+  "nazwa90": "KS Wesoła (Warszawa)",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10319&id_sezon=109",
+   "barwy": "zielono-żółto-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "614": {
+  "id": "1247",
+  "nazwa90": "Legionovia II Legionowo",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1247&id_sezon=109",
+   "barwy": "biało-żółto-czerwone",
+   "pojemnosc": 1730,
+   "oswietlenie": "brak"
+  }
+ },
+ "607": {
+  "id": "19243",
+  "nazwa90": "Grom Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19243&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "606": {
+  "id": "1231",
+  "nazwa90": "Mazur Radzymin",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1231&id_sezon=109",
+   "rok": 1923,
+   "zalozenie": "16 czerwca 1923",
+   "barwy": "biało-czarne",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
+  }
+ },
+ "603": {
+  "id": "24175",
+  "nazwa90": "Ząbkovia II Ząbki",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24175&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4270": {
+  "id": "16940",
+  "nazwa90": "Agape Białołęka (Warszawa)",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16940&id_sezon=109",
+   "barwy": "zielono-żółto-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "1500": {
+  "id": "24518",
+  "nazwa90": "KS Halinów",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa I",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24518&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "825": {
+  "id": "4261",
+  "nazwa90": "Orzeł Kampinos",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4261&id_sezon=109",
+   "rok": 1994,
+   "zalozenie": "15 sierpnia 1994",
+   "barwy": "zielono-biało-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "8075": {
+  "id": "13842",
+  "nazwa90": "Polonia III Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13842&id_sezon=109",
+   "barwy": "czarno-biało-czerwono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "7561": {
+  "id": "21533",
+  "nazwa90": "GKS Podolszyn",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21533&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7560": {
+  "id": "21531",
+  "nazwa90": "City Wilanów (Warszawa)",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21531&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "658": {
+  "id": "1092",
+  "nazwa90": "Korona Góra Kalwaria",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1092&id_sezon=109",
+   "barwy": "biało-czerwono-żółte",
+   "pojemnosc": 2000,
+   "oswietlenie": "brak"
+  }
+ },
+ "656": {
+  "id": "2757",
+  "nazwa90": "Orzeł Baniocha",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2757&id_sezon=109",
+   "barwy": "czarno-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "647": {
+  "id": "1056",
+  "nazwa90": "Jedność Żabieniec",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1056&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "636": {
+  "id": "2874",
+  "nazwa90": "Pogoń II Grodzisk Mazowiecki",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2874&id_sezon=109",
+   "barwy": "czerwono-białe",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "632": {
+  "id": "2783",
+  "nazwa90": "Promyk Nowa Sucha",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2783&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 1000,
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "628": {
+  "id": "2717",
+  "nazwa90": "Laura Chylice",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2717&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1100,
+   "wymiary": "110 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "624": {
+  "id": "11730",
+  "nazwa90": "KS Teresin",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11730&id_sezon=109",
+   "barwy": "zielono-zółte",
+   "pojemnosc": 400,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "500 lx"
+  }
+ },
+ "6171": {
+  "id": "15889",
+  "nazwa90": "Unia Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15889&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "551": {
+  "id": "2769",
+  "nazwa90": "Partyzant Leszno",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2769&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 1500,
+   "oswietlenie": "brak"
+  }
+ },
+ "508": {
+  "id": "246",
+  "nazwa90": "Okęcie Warszawa",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=246&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4275": {
+  "id": "2798",
+  "nazwa90": "SEMP Ursynów (Warszawa)",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2798&id_sezon=109",
+   "barwy": "niebiesko-żółto-czerwone",
+   "wymiary": "90 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "386": {
+  "id": "1393",
+  "nazwa90": "Piast Piastów",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1393&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9103": {
+  "id": "26600",
+  "nazwa90": "Makowianka II Maków Mazowiecki",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26600&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8896": {
+  "id": "12719",
+  "nazwa90": "MKS II Przasnysz",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12719&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8299": {
+  "id": "24157",
+  "nazwa90": "PAF II Płońsk",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24157&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7779": {
+  "id": "2846",
+  "nazwa90": "Wkra Cieksyn",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2846&id_sezon=109",
+   "barwy": "zielono-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "770": {
+  "id": "8935",
+  "nazwa90": "Orz Goworowo",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8935&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 400,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "766": {
+  "id": "14340",
+  "nazwa90": "GUKS Krasnosielc",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14340&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 156,
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "743": {
+  "id": "10578",
+  "nazwa90": "Wkra Sochocin",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10578&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "10 października 2003",
+   "barwy": "niebiesko-zielono-białe",
+   "pojemnosc": 500,
+   "wymiary": "100 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6873": {
+  "id": "19849",
+  "nazwa90": "Wymakracz Długosiodło",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19849&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "6869": {
+  "id": "6686",
+  "nazwa90": "Żbik II Nasielsk",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6686&id_sezon=109",
+   "rok": 1964,
+   "zalozenie": "6 stycznia 1964",
+   "barwy": "zielono-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "6485": {
+  "id": "2848",
+  "nazwa90": "Wkra Radzanów",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2848&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "547": {
+  "id": "2948",
+  "nazwa90": "Sona Nowe Miasto",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2948&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 350,
+   "wymiary": "95 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "546": {
+  "id": "1043",
+  "nazwa90": "Iskra Krasne",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1043&id_sezon=109",
+   "rok": 1983,
+   "zalozenie": "14 czerwca 1983",
+   "barwy": "błękitno-białe",
+   "pojemnosc": 200,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "540": {
+  "id": "1806",
+  "nazwa90": "Wkra Bieżuń",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1806&id_sezon=109",
+   "rok": 1985,
+   "zalozenie": "9 maja 1985",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "765": {
+  "id": "4284",
+  "nazwa90": "Bartnik Myszyniec",
+  "grupa90": "Klasa A 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4284&id_sezon=109",
+   "barwy": "czarno-żółte",
+   "pojemnosc": 500,
+   "wymiary": "100 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8897": {
+  "id": "25664",
+  "nazwa90": "Stoczniowiec II Płock",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25664&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "783": {
+  "id": "2666",
+  "nazwa90": "Błyskawica Lucień",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2666&id_sezon=109",
+   "rok": 1999,
+   "zalozenie": "17 kwietnia 1999",
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 200,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "735": {
+  "id": "2856",
+  "nazwa90": "Zorza Szczawin Kościelny",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2856&id_sezon=109",
+   "pojemnosc": 50,
+   "wymiary": "105 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6262": {
+  "id": "1325",
+  "nazwa90": "Orkan Sochaczew",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1325&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 3000,
+   "oswietlenie": "brak"
+  }
+ },
+ "567": {
+  "id": "2777",
+  "nazwa90": "Pogoń Słupia",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2777&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "562": {
+  "id": "2683",
+  "nazwa90": "Huragan Bodzanów",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2683&id_sezon=109",
+   "rok": 1976,
+   "zalozenie": "15 stycznia 1976",
+   "barwy": "zielono-biało-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "560": {
+  "id": "2944",
+  "nazwa90": "Unia Czermno",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2944&id_sezon=109",
+   "barwy": "pomarańczowo-biało-niebieskie",
+   "pojemnosc": 800,
+   "wymiary": "104 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "559": {
+  "id": "1681",
+  "nazwa90": "Świt Staroźreby",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1681&id_sezon=109",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 339,
+   "wymiary": "96 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "554": {
+  "id": "1568",
+  "nazwa90": "Skra Drobin",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1568&id_sezon=109",
+   "rok": 1947,
+   "zalozenie": "30 czerwca 1947",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 296,
+   "oswietlenie": "brak"
+  }
+ },
+ "497": {
+  "id": "27",
+  "nazwa90": "Błękitni Raciąż",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27&id_sezon=109",
+   "barwy": "błękitne",
+   "pojemnosc": 648,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4310": {
+  "id": "8390",
+  "nazwa90": "Wisła Główina-Sobowo",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8390&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4302": {
+  "id": "17244",
+  "nazwa90": "GKS Góra",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17244&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8013": {
+  "id": "23162",
+  "nazwa90": "Gracja II Tczów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23162&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "722": {
+  "id": "14246",
+  "nazwa90": "Iskra Gózd",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14246&id_sezon=109",
+   "rok": 2006,
+   "zalozenie": "14 stycznia 2006",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 700,
+   "wymiary": "97 x 58 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "720": {
+  "id": "8553",
+  "nazwa90": "KS Chomentów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8553&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 500,
+   "wymiary": "102 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "718": {
+  "id": "2714",
+  "nazwa90": "KS Jastrząb",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2714&id_sezon=109",
+   "barwy": "zielono-biało-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "714": {
+  "id": "14314",
+  "nazwa90": "KS Maków",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14314&id_sezon=109",
+   "pojemnosc": 350,
+   "wymiary": "95 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6250": {
+  "id": "14313",
+  "nazwa90": "Proch II Pionki",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14313&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "583": {
+  "id": "9950",
+  "nazwa90": "Skaryszewianka Skaryszew",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9950&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "577": {
+  "id": "2907",
+  "nazwa90": "Legion Głowaczów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2907&id_sezon=109",
+   "barwy": "żółto-zielono-białe",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "576": {
+  "id": "1870",
+  "nazwa90": "Zwolenianka Zwoleń",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1870&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 1300,
+   "wymiary": "105 x 71 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "574": {
+  "id": "2916",
+  "nazwa90": "Zawisza Sienno",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2916&id_sezon=109",
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 600,
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4309": {
+  "id": "16900",
+  "nazwa90": "KP Stanisławice",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16900&id_sezon=109",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4308": {
+  "id": "16898",
+  "nazwa90": "KS Magnuszew",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16898&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4301": {
+  "id": "2782",
+  "nazwa90": "Postęp Łaziska",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2782&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "716": {
+  "id": "2659",
+  "nazwa90": "Akcja I Jastrzębia",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom I",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2659&id_sezon=109",
+   "barwy": "pomarańczowo-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "8352": {
+  "id": "24265",
+  "nazwa90": "LKS II Promna",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24265&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "797": {
+  "id": "10893",
+  "nazwa90": "GKS Belsk Duży",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10893&id_sezon=109",
+   "rok": 2006,
+   "zalozenie": "24 sierpnia 2006",
+   "barwy": "czerwono-niebieskie",
+   "pojemnosc": 300,
+   "wymiary": "100 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7575": {
+  "id": "21545",
+  "nazwa90": "KS Wysokin",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21545&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "726": {
+  "id": "4260",
+  "nazwa90": "Zorza Kowala",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4260&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 200,
+   "wymiary": "102 x 61 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "709": {
+  "id": "8555",
+  "nazwa90": "KS Błotnica Stara",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8555&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "30 listopada 2003",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 201,
+   "wymiary": "98 x 48 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "706": {
+  "id": "2695",
+  "nazwa90": "Jaguar Wolanów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2695&id_sezon=109",
+   "barwy": "czarno-niebieskie",
+   "pojemnosc": 100,
+   "oswietlenie": "brak"
+  }
+ },
+ "705": {
+  "id": "14572",
+  "nazwa90": "Powała Taczów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14572&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "703": {
+  "id": "2758",
+  "nazwa90": "Orzeł Gielniów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2758&id_sezon=109",
+   "barwy": "czerwono-żółto-zielone",
+   "pojemnosc": 500,
+   "wymiary": "100 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "702": {
+  "id": "2715",
+  "nazwa90": "KS Potworów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2715&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 1500,
+   "wymiary": "106 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "701": {
+  "id": "2794",
+  "nazwa90": "Sadownik Błędów",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2794&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 320,
+   "oswietlenie": "brak"
+  }
+ },
+ "6612": {
+  "id": "19046",
+  "nazwa90": "Blask Odrzywół",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19046&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "578": {
+  "id": "2791",
+  "nazwa90": "Ruszcovia Borkowice",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2791&id_sezon=109",
+   "rok": 1994,
+   "zalozenie": "11 lipca 1994",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 800,
+   "wymiary": "114 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "575": {
+  "id": "278",
+  "nazwa90": "Pilica Nowe Miasto nad Pilicą",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=278&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 596,
+   "oswietlenie": "brak"
+  }
+ },
+ "4297": {
+  "id": "2852",
+  "nazwa90": "MKS Wyśmierzyce",
+  "grupa90": "Klasa A 2026/2027, grupa: Radom II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2852&id_sezon=109",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 216,
+   "wymiary": "98 x 58 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "805": {
+  "id": "9714",
+  "nazwa90": "Olimpia Latowicz",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9714&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "804": {
+  "id": "1101",
+  "nazwa90": "Kosovia Kosów Lacki",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1101&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 525,
+   "wymiary": "98 x 70 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "801": {
+  "id": "9676",
+  "nazwa90": "Grodzisk Krzymosze",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9676&id_sezon=109",
+   "barwy": "niebiesko-czerwono-białe",
+   "pojemnosc": 400,
+   "wymiary": "104 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7998": {
+  "id": "23164",
+  "nazwa90": "Tygrys II Huta Mińska",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23164&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7770": {
+  "id": "7447",
+  "nazwa90": "Amazonka Wiśniew",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7447&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "697": {
+  "id": "1061",
+  "nazwa90": "Jutrzenka Cegłów",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1061&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "98 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "696": {
+  "id": "23165",
+  "nazwa90": "GKS Dobre",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23165&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "694": {
+  "id": "2665",
+  "nazwa90": "Błękitni Stoczek",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2665&id_sezon=109",
+   "barwy": "zielono-zółto-niebieskie",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "686": {
+  "id": "9713",
+  "nazwa90": "Tajfun Jartypory",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9713&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6595": {
+  "id": "18958",
+  "nazwa90": "Iskra Zaręby Kościelne",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18958&id_sezon=109",
+   "barwy": "biało-czarne",
+   "pojemnosc": 160,
+   "wymiary": "100 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6594": {
+  "id": "18957",
+  "nazwa90": "GKS Andrzejewo",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18957&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "597": {
+  "id": "1864",
+  "nazwa90": "Zorza Sterdyń",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1864&id_sezon=109",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "95 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "593": {
+  "id": "1029",
+  "nazwa90": "Hutnik Huta Czechy",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1029&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 800,
+   "wymiary": "106 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "587": {
+  "id": "4265",
+  "nazwa90": "Jabłonianka Jabłonna Lacka",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Siedlce",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4265&id_sezon=109",
+   "barwy": "niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9179": {
+  "id": "26675",
+  "nazwa90": "Tornado Dobczyn",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26675&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9175": {
+  "id": "26674",
+  "nazwa90": "Lider Zakroczym",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26674&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8901": {
+  "id": "25693",
+  "nazwa90": "AP FFK Warszawa",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25693&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8749": {
+  "id": "23526",
+  "nazwa90": "Orły II Zielonka",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23526&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8643": {
+  "id": "24964",
+  "nazwa90": "Nadbużanka Słopsk",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24964&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "817": {
+  "id": "2923",
+  "nazwa90": "Mazur II Radzymin",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2923&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7777": {
+  "id": "22330",
+  "nazwa90": "Płudy Warszawa",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22330&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "676": {
+  "id": "2860",
+  "nazwa90": "KS II Łomianki",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2860&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
+  }
+ },
+ "671": {
+  "id": "2674",
+  "nazwa90": "Dąb Wieliszew",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2674&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 100,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "360 lx"
+  }
+ },
+ "629": {
+  "id": "2792",
+  "nazwa90": "Ryś Laski",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2792&id_sezon=109",
+   "barwy": "zielono-biało-czarne",
+   "pojemnosc": 200,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "604": {
+  "id": "853",
+  "nazwa90": "Bóbr Tłuszcz",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=853&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "97 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "591": {
+  "id": "2729",
+  "nazwa90": "ŁKS Łochów",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2729&id_sezon=109",
+   "barwy": "biało-czarne",
+   "pojemnosc": 1500,
+   "wymiary": "102 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4272": {
+  "id": "8375",
+  "nazwa90": "Sokół II Serock",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8375&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4271": {
+  "id": "16938",
+  "nazwa90": "Inter Warszawa",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16938&id_sezon=109",
+   "barwy": "granatowo-czarne",
+   "wymiary": "100 x 100 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9447": {
+  "id": "27569",
+  "nazwa90": "AP EsKadra II Warszawa",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27569&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9419": {
+  "id": "78",
+  "nazwa90": "GKP Targówek (Warszawa)",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=78&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 650,
+   "wymiary": "104 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "852": {
+  "id": "2712",
+  "nazwa90": "KS Glinianka",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2712&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "850": {
+  "id": "2661",
+  "nazwa90": "Amur Wilga",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2661&id_sezon=109",
+   "barwy": "pomarańczowo-zielone",
+   "pojemnosc": 800,
+   "wymiary": "100 x 59 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "849": {
+  "id": "2760",
+  "nazwa90": "Orzeł Parysów",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2760&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "847": {
+  "id": "16023",
+  "nazwa90": "Wilga II Garwolin",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16023&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7565": {
+  "id": "20711",
+  "nazwa90": "Promnik Gończyce",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20711&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "663": {
+  "id": "2885",
+  "nazwa90": "Józefovia II Józefów",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2885&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "662": {
+  "id": "2841",
+  "nazwa90": "Wisła Dziecinów",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2841&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 250,
+   "oswietlenie": "brak"
+  }
+ },
+ "657": {
+  "id": "10602",
+  "nazwa90": "Vulcan Wólka Mlądzka (Otwock)",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10602&id_sezon=109",
+   "barwy": "czarno-czerwone",
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6261": {
+  "id": "2862",
+  "nazwa90": "Mazur II Karczew",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2862&id_sezon=109",
+   "barwy": "czerwono-biało-zielone",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6188": {
+  "id": "10012",
+  "nazwa90": "Drukarz II Warszawa",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10012&id_sezon=109",
+   "barwy": "niebiesko-biało-czarne",
+   "pojemnosc": 1000,
+   "wymiary": "106 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "378": {
+  "id": "379",
+  "nazwa90": "Start Otwock",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=379&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 3000,
+   "wymiary": "98 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "601": {
+  "id": "2774",
+  "nazwa90": "PKS Radość (Warszawa)",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa II",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2774&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 500,
+   "wymiary": "98 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8903": {
+  "id": "25694",
+  "nazwa90": "Ursus III Warszawa",
+  "grupa90": "Keeza Klasa A 2026/2027, grupa: Warszawa III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25694&id_sezon=109",
+   "oswietlenie": "brak"
+  }
  }
 }

@@ -47,6 +47,7 @@ export function metryki(W: WynikKariery[]): Metryki {
   m["awans / sezon"] = sez.filter((z) => z.wynik === "awans").length / Math.max(1, sez.length);
   m["spadek / sezon"] = sez.filter((z) => z.wynik === "spadek").length / Math.max(1, sez.length);
   m["kariery ze zwolnieniem"] = ok.filter((w) => w.zwolnienia > 0).length / Math.max(1, ok.length);
+  m["kariery z wygaśnięciem umowy"] = ok.filter((w) => (w.wygasniecia ?? 0) > 0).length / Math.max(1, ok.length);
   m["zwolnienia / sezon"] = ok.reduce((a, w) => a + w.zwolnienia, 0) / Math.max(1, sez.length);
   m["sezony z bankructwem"] = sez.filter(bankrut).length / Math.max(1, sez.length);
   m["kasa koniec / budżet szczebla (mediana)"] = mediana(sez.map((z) => z.kasaKoniec / referencjaBudzetu(z.poziom)));

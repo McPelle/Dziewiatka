@@ -58,7 +58,11 @@ function ranking(pr: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] }
     t = performance.now(); let g = 0; while (!s.koniecSezonu && g++ < 400) dalejDzien(s); czasy.do_konca_sezonu = performance.now() - t;
     t = performance.now(); nowySezon(s); czasy.nowy_sezon = performance.now() - t;
   }
-  const liczby = { zawodnikow: Object.keys(s.zawodnicy).length, klubow: Object.keys(s.kluby).length, lig: s.ligi.length };
+  // odcisk stanu końcowego: ten sam scenariusz przed/po optymalizacji musi dać identyczny stan (czyste przyspieszenie)
+  let h = 2166136261; const t2 = JSON.stringify(s); for (let i = 0; i < t2.length; i++) h = Math.imul(h ^ t2.charCodeAt(i), 16777619);
+  const odcisk = (h >>> 0).toString(16);
+  if (arg("--zrzut")) fs.writeFileSync(arg("--zrzut")!, t2);
+  const liczby = { odcisk, zawodnikow: Object.keys(s.zawodnicy).length, klubow: Object.keys(s.kluby).length, lig: s.ligi.length };
   console.log(JSON.stringify({ kod, liczby, czasy: Object.fromEntries(Object.entries(czasy).map(([k, v]) => [k, Math.round(v)])) }));
   if (plikProfilu && ZAKRES !== "start") {
     const { profile } = await wyslij<{ profile: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] } }>("Profiler.stop");

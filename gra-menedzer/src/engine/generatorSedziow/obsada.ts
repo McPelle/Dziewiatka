@@ -23,6 +23,9 @@ export interface ObsadaMeczu {
   wynik: WynikSedzia;
   glowny: OsobaObsady; asystenci: OsobaObsady[]; techniczny?: OsobaObsady; varSedzia?: OsobaObsady; avarSedzia?: OsobaObsady;
   profil: ProfilMeczowy;
+  /** Zgodność wsteczna szybkiej symulacji (szczebel centralny): średnia dawnej tendencji z hasza nazwiska w tej puli
+   *  (na niej skalibrowano kalibracja.ts) — średnia kartek ligi zostaje taka jak przed generatorem. */
+  zgodnosc: number;
   spoleczni: boolean;     // ZPN delegował tylko głównego (asystenci społeczni z klubów)
   poziom: number;
   klucz: string;
@@ -99,7 +102,7 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
   const cup = opts.puchar === "polski";
   const centralny = poziom <= 3;
 
-  let norma: { kartki: number; karne: number } | undefined; // średnia tendencja puli, z której losowano głównego
+  let norma: { kartki: number; karne: number } | undefined, zgodnosc = 1; // średnia tendencja puli, z której losowano głównego
   const ustawNorme = <T,>(pula: T[], waga: (x: T) => number, osoba: (x: T) => OsobaObsady) => {
     if (norma || !pula.length) return; let w = 0, a = 0, b = 0;
     for (const x of pula) { const o = osoba(x), q = waga(x); w += q; a += q * bazaKartek(o.styl); b += q * bazaKarnych(o.styl); }
@@ -110,6 +113,7 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
     const src = wolne.length ? wolne : pula.filter((x) => !uzyte.has(pelne(x)));
     if (!src.length) return undefined;
     if (waga) ustawNorme(src, (r) => 1 + (r.mecze ?? 1), osobaRealna);
+    if (waga && zgodnosc === 1) zgodnosc = pula.reduce((a, r) => a + 0.72 + (hashTekst(pelne(r)) % 1000) / 1000 * 0.56, 0) / pula.length;
     const x = waga ? los.wazone(src, (r) => 1 + (r.mecze ?? 1)) : los.z(src);
     uzyte.add(pelne(x)); return osobaRealna(x);
   };
@@ -168,12 +172,12 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
     var: !!varS, avar: !!avarS, varSedzia: varS ? pelne(varS) : undefined, avarSedzia: avarS ? pelne(avarS) : undefined,
     klasa, fifa: fifa || undefined, real: glowny.real, region,
   };
-  return { wynik, glowny, asystenci, techniczny, varSedzia: varS, avarSedzia: avarS, profil, spoleczni, poziom, klucz };
+  return { wynik, glowny, asystenci, techniczny, varSedzia: varS, avarSedzia: avarS, profil, zgodnosc, spoleczni, poziom, klucz };
 }
 
 // ——— haki silnika meczu (mecz.ts / meczNaZywo.ts) ———
 
-const hashTekst = (t: string) => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function hashTekst(t: string): number { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 /** Szybka symulacja (mecz.ts, mecz gracza): obsada + tendencja sędziego. Przy wyłączonym generatorze — zachowanie
  *  sprzed generatora (tendencja z hasza nazwiska + szum szczebla). */
@@ -183,7 +187,7 @@ export function sedziaDoSymulacji(s: StanGry, domId: string, goscId: string, opt
     const sur = Math.max(0.55, Math.min(1.5, 0.72 + (hashTekst(o.wynik.glowny) % 1000) / 1000 * 0.56 + losuj(-jitter, jitter)));
     return { sedzia: { ...o.wynik, styl: sur >= 1.15 ? "surowy" : sur <= 0.85 ? "łagodny" : "normalny" }, sur, dom: 1, gosc: 1, karne: 1 };
   }
-  return { sedzia: o.wynik, sur: o.profil.kartki, dom: o.profil.dom, gosc: o.profil.gosc, karne: o.profil.karne };
+  return { sedzia: o.wynik, sur: Math.max(0.55, Math.min(1.5, o.profil.kartki * o.zgodnosc)), dom: o.profil.dom, gosc: o.profil.gosc, karne: o.profil.karne };
 }
 
 /** Mecz na żywo: profil sędziego (mnożniki minutowe). Neutralny (1) przy wyłączonym generatorze. */

@@ -16,18 +16,22 @@ export interface WynikPanteonu { legendy: Slawa[]; rekordy: RekordEpoki[]; pokol
 export function panteonSezonu(s: StanGry, e: StanEpoki, m: Migawka): WynikPanteonu {
   const legendy: Slawa[] = [], rekordy: RekordEpoki[] = [];
   // ——— legendy: kandydaci (30+, wielki dorobek), których po sezonie nie ma już w świecie gry (koniec kariery) ———
+  // Galeria Sław jest elitarna: tylko wielkie kariery i najwyżej 3 nowe nazwiska na sezon w całym świecie gry.
   const terazWLigach = new Set(s.ligi.flatMap((l) => l.kluby));
-  for (const [id, c] of m.kandydaci) {
-    if (s.zawodnicy[id] || !terazWLigach.has(c.klubId)) continue; // zniknął, bo klub opuścił piramidę — to nie koniec kariery
+  const kand = [...m.kandydaci].filter(([id, c]) => !s.zawodnicy[id] && terazWLigach.has(c.klubId) // zniknął, a klub dalej gra — koniec kariery (nie wyjście klubu z piramidy)
+    && (c.mecze >= 420 || c.gole >= 170 || c.meczeKlub >= 280 || (c.wychowanek && c.meczeKlub >= 230)));
+  const ocena = (c: typeof kand[number][1]) => c.meczeKlub * 1.6 + c.mecze + c.gole * 2.5 + (c.wychowanek ? 120 : 0) + (10 - (m.poziomy[c.klubId] ?? 9)) * 25;
+  for (const [, c] of kand.sort((a, b) => ocena(b[1]) - ocena(a[1])).slice(0, 3)) {
     const kto = `${c.imie} ${c.nazwisko}`;
-    const typ: Slawa["typ"] = c.gole >= 120 || (c.poz === "NAP" && c.goleKlub >= 70) ? "snajper" : "zawodnik";
-    if (!(c.mecze >= 330 || c.gole >= 120 || c.meczeKlub >= 220 || (c.wychowanek && c.meczeKlub >= 160))) continue;
-    const opis = c.wychowanek && c.meczeKlub >= 160 ? `wychowanek, ${c.meczeKlub} meczów i ${c.goleKlub} goli w barwach klubu`
-      : typ === "snajper" ? `${c.gole} goli w karierze (${c.goleKlub} w ostatnim klubie)` : `${c.mecze} meczów w karierze, ${c.meczeKlub} w ostatnim klubie`;
+    const typ: Slawa["typ"] = c.gole >= 170 || (c.poz === "NAP" && c.goleKlub >= 100) ? "snajper" : "zawodnik";
+    const gol = (n: number) => `${n} ${n === 1 ? "gol" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "gole" : "goli"}`;
+    const opis = c.wychowanek && c.meczeKlub >= 230 ? `wychowanek, ${c.meczeKlub} meczów i ${gol(c.goleKlub)} w barwach klubu`
+      : typ === "snajper" ? `${gol(c.gole)} w karierze (${c.goleKlub} w ostatnim klubie)` : `${c.mecze} meczów w karierze, ${c.meczeKlub} w ostatnim klubie`;
     const sl: Slawa = { s: m.sezon, typ, kto, klub: c.klub, opis, mecze: c.mecze, gole: c.gole };
     legendy.push(sl); e.galeria.push(sl);
     zapiszZmiane(e, { s: s.sezon, r: "legenda", k: c.klubId, t: `${kto} (${c.klub}) — ${opis}` });
   }
+  if (e.galeria.length > 400) e.galeria = e.galeria.slice(-400);
   // ——— kronika sezonu: mistrz, ostatni, król strzelców każdej ligi ———
   const sezon: SezonEpoki = { s: m.sezon, l: m.tabele.map((t, i) => {
     const kr = m.krolowie[i];

@@ -66,6 +66,15 @@ export type TypFlagi = "klub" | "ekipa" | "dzielnica" | "fanklub" | "grupa" | "z
 export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */ }
 export interface KulturaTrybun { mlyn: string; gniazdowy: boolean; grupy: string[]; flagi: Flaga[]; pirotechnika: number /* 0–1 skłonność */; zgody?: string[]; realne?: boolean }
 
+// Miejscowości 3–45 km od miasta klubu (stałe — MIASTA uzupełniane tylko przy starcie modułów). Liczone raz na miasto:
+// kulturaTrybun jest wołana dla obu klubów każdego meczu kolejki, a przegląd całej listy miast był jej głównym kosztem.
+const _okolica = new Map<string, string[]>();
+function okolicaMiasta(miasto: string): string[] {
+  let o = _okolica.get(miasto);
+  if (!o) { o = Object.keys(MIASTA).filter((m) => m !== miasto && odlegloscMiast(m, miasto) > 3 && odlegloscMiast(m, miasto) < 45); _okolica.set(miasto, o); }
+  return o;
+}
+
 /** Ile flag / jak „mocna" scena kibicowska wg szczebla i renomy. */
 function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 2 ? 0.75 : k.poziom <= 3 ? 0.55 : k.poziom <= 4 ? 0.4 : k.poziom <= 5 ? 0.25 : k.poziom <= 6 ? 0.15 : 0.07) * (0.6 + (k.renoma ?? 0.5) * 0.8)); }
 
@@ -79,7 +88,7 @@ export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = ba
   const wzory = [() => `Ultras ${K}`, () => `${dz.length ? pick(dz) : k.miasto} Boys '${rok()}`, () => `Młoda Załoga '${rok()}`, () => `${pick(["North", "South", "East", "West"])} Side ${K}`, () => `Old Boys ${rok()}`, () => `Fanatics ${k.miasto}`, () => `${K} Crew '${rok()}`];
   const grupy = [...new Set(Array.from({ length: nGrup }, () => pick(wzory)()))];
   // fanklub z okolicznych miejscowości (do ~45 km)
-  const okolica = Object.keys(MIASTA).filter((m) => m !== k.miasto && odlegloscMiast(m, k.miasto) > 3 && odlegloscMiast(m, k.miasto) < 45).sort(() => r() - 0.5);
+  const okolica = [...okolicaMiasta(k.miasto)].sort(() => r() - 0.5);
   const nFlag = Math.round(2 + sl * 32); // duże sceny: 30+ flag na płotach młyna
   const flagi: Flaga[] = [{ tekst: k.nazwa.toUpperCase(), typ: "klub", kolory }];
   for (const d of [...dz].sort(() => r() - 0.5).slice(0, Math.min(dz.length, Math.ceil(nFlag * 0.35)))) flagi.push({ tekst: d.toUpperCase(), typ: "dzielnica", kolory });

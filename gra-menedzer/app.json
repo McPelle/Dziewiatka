@@ -24,6 +24,11 @@
       "favicon": "./assets/favicon.png"
     },
     "backgroundColor": "#0d1f17",
-    "primaryColor": "#f2c230"
+    "primaryColor": "#f2c230",
+    "experiments": {
+      "chunking": {
+        "mode": "granular"
+      }
+    }
   }
 }

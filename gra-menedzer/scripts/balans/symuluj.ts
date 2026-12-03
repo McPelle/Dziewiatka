@@ -28,6 +28,9 @@ const STYLE_WYB = (opt("style", STYLE.join(","))!.split(",") as Styl[]).filter((
 const JSON_OUT = opt("json");
 const Z_PLIKU = opt("z-pliku");
 const POROWNAJ = opt("porownaj");
+/** --kalibracja '{"rozwojTreningowy":0.5}' — wariant stałych KALIBRACJA tylko w procesach roboczych (bez edycji pliku). */
+const KALIB = opt("kalibracja");
+if (KALIB) { JSON.parse(KALIB); process.env.BALANS_KALIBRACJA = KALIB; }
 const err = (t: string) => process.stderr.write(t + "\n");
 
 /** Siatka scenariuszy: styl × szczebel × trudność (rotacyjnie), województwo i ścieżka z ziarna. */
@@ -81,7 +84,7 @@ async function main() {
     const sc = scenariuszeKarier(KARIERY, SEZONY, ZIARNO);
     err(`Balanser: ${sc.length} karier × ${SEZONY} sezonów, ${WATKI} procesów, ziarno ${ZIARNO}. Style: ${STYLE_WYB.join(", ")}; szczeble: ${SZCZEBLE.join(",")}`);
     W = await uruchom(sc);
-    opis = `${KARIERY} karier × ${SEZONY} sezonów, ziarno ${ZIARNO}`;
+    opis = `${KARIERY} karier × ${SEZONY} sezonów, ziarno ${ZIARNO}${KALIB ? `, kalibracja ${KALIB}` : ""}`;
     if (JSON_OUT) { fs.writeFileSync(JSON_OUT, JSON.stringify(W)); err(`Zapisano ${JSON_OUT}`); }
   }
   console.log(raport(W, opis));

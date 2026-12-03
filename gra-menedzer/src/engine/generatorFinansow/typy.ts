@@ -49,7 +49,7 @@ export interface StanEkonomii {
   /** wersja modelu finansów (1 = generatorFinansow; brak = stary zapis → migracja) */
   wersja: number;
   /** zatwierdzony plan klubu gracza na sezon (dopłata właściciela/samorządu stała w sezonie) */
-  gracz?: { sezon: number; klubId: string; doplata: number; dotacja: number; partnerzy: number };
+  gracz?: { sezon: number; klubId: string; doplata: number; dotacja: number; partnerzy: number; ogloszony?: boolean };
   /** kluby AI ratowane w danym sezonie (oddłużenie) — tylko do raportu */
   ratunki?: { sezon: number; ile: number };
 }

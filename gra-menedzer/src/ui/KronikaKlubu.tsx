@@ -8,15 +8,19 @@ import type { Klub, StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { Twarz } from "./Twarz";
+import { TabelaArchiwum } from "./TabelaArchiwum";
+import type { GrupaArchiwum } from "../data/archiwum";
 
 type Zakladka = "kronika" | "historia" | "legendy" | "rywale" | "ludzie" | "tradycje";
 const ZAKLADKI: [Zakladka, string][] = [["kronika", "📰 Kronika"], ["historia", "📜 Historia"], ["legendy", "★ Legendy"], ["rywale", "⚔ Rywale"], ["ludzie", "👥 Ludzie"], ["tradycje", "🎪 Tradycje"]];
 const Fikcja = () => <Text style={{ color: K.szary, fontSize: 10.5, fontStyle: "italic" }}> · kronika gry</Text>;
+const Archiwum = () => <Text style={{ color: K.szary, fontSize: 10.5 }}> · 90minut.pl</Text>;
 
 export function KronikaKlubu({ s, klub }: { s: StanGry; klub: Klub }) {
   const [otwarte, setOtwarte] = useState(false);
   const [zakl, setZakl] = useState<Zakladka>("kronika");
   const [ile, setIle] = useState(12);
+  const [tabela, setTabela] = useState<{ g: GrupaArchiwum; n?: string } | null>(null);
   const h = useMemo(() => (otwarte ? historiaKlubu(s, klub.id) : null), [otwarte, s, klub.id, s.sezon, s.kolejka]); // eslint-disable-line react-hooks/exhaustive-deps
   const wpisy = useMemo(() => (otwarte ? wpisyKlubu(s, klub.id) : []), [otwarte, s, klub.id, s.sezon, s.kolejka]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -56,18 +60,23 @@ export function KronikaKlubu({ s, klub }: { s: StanGry; klub: Klub }) {
           {h.kalendarium.map((x, i) => (
             <View key={i} style={[st.wiersz, { alignItems: "flex-start", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
               <Text style={{ color: M.akcent, width: 46, fontWeight: "800" }}>{x.rok}</Text>
-              <Text style={[st.maly, { flex: 1, color: K.tekst }]}>{x.tekst}{x.zrodlo === "kronika" ? <Fikcja /> : x.zrodlo === "gra" ? <Text style={{ color: K.szary, fontSize: 10.5 }}> · w grze</Text> : null}</Text>
+              <Text style={[st.maly, { flex: 1, color: K.tekst }]}>{x.tekst}{x.zrodlo === "kronika" ? <Fikcja /> : x.zrodlo === "gra" ? <Text style={{ color: K.szary, fontSize: 10.5 }}> · w grze</Text> : x.zrodlo === "archiwum" ? <Archiwum /> : null}</Text>
             </View>
           ))}
           {h.sezony.length ? <Text style={[st.naglowek, { marginTop: 10 }]}>Sezony</Text> : null}
-          {h.sezony.slice(0, 20).map((x) => (
-            <Text key={x.sezon} style={[st.maly, { paddingVertical: 1 }]}>
-              {x.sezon}/{String((x.sezon + 1) % 100).padStart(2, "0")} · {x.liga} · {x.miejsce}. miejsce{x.wynik === "awans" ? " ⬆️" : x.wynik === "spadek" ? " ⬇️" : x.wynik === "mistrz" ? " 🏆" : ""}{x.zrodlo === "kronika" ? <Fikcja /> : null}
-            </Text>
-          ))}
+          {h.sezony.slice(0, 20).map((x) => {
+            const wiersz = (
+              <Text style={[st.maly, { paddingVertical: 1 }]}>
+                {x.sezon}/{String((x.sezon + 1) % 100).padStart(2, "0")} · {x.zrodlo === "archiwum" && x.tabela?.grupa ? `${x.liga} (${x.tabela.grupa})` : x.liga} · {x.miejsce}. miejsce{x.druzyn ? `/${x.druzyn}` : ""}{x.pkt != null ? ` · ${x.pkt} pkt` : ""}{x.bz != null ? ` · ${x.bz}:${x.bs}` : ""}{x.wynik === "awans" ? " ⬆️" : x.wynik === "spadek" ? " ⬇️" : x.wynik === "mistrz" ? " 🏆" : ""}{x.zrodlo === "kronika" ? <Fikcja /> : x.zrodlo === "archiwum" ? <Archiwum /> : null}
+                {x.tabela ? <Text style={{ color: K.niebieski }}> · tabela ›</Text> : null}
+              </Text>
+            );
+            return x.tabela ? <Pressable key={x.sezon} onPress={() => setTabela({ g: x.tabela!, n: x.nazwaWTabeli })}>{wiersz}</Pressable> : <View key={x.sezon}>{wiersz}</View>;
+          })}
+          {h.sezony.some((x) => x.zrodlo === "archiwum") ? <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Sezony oznaczone „90minut.pl” to prawdziwe tabele końcowe (archiwum sezonów) — dotknij, by zobaczyć całą tabelę.</Text> : null}
           {h.sezony.some((x) => x.zrodlo === "kronika") ? <Text style={[st.maly, { fontSize: 11, marginTop: 4, fontStyle: "italic" }]}>Sezony sprzed startu gry to symulacja wsteczna kroniki gry — nie są to dane historyczne.</Text> : null}
           {h.rekordy.length ? <Text style={[st.naglowek, { marginTop: 10 }]}>Rekordy</Text> : null}
-          {h.rekordy.map((r, i) => <Text key={i} style={[st.maly, { paddingVertical: 1 }]}>🏅 {r.etykieta}: <Text style={{ color: K.tekst, fontWeight: "800" }}>{r.wartosc}</Text>{r.kto ? ` — ${r.kto}` : ""}{r.zrodlo === "kronika" ? <Fikcja /> : null}</Text>)}
+          {h.rekordy.map((r, i) => <Text key={i} style={[st.maly, { paddingVertical: 1 }]}>🏅 {r.etykieta}: <Text style={{ color: K.tekst, fontWeight: "800" }}>{r.wartosc}</Text>{r.kto ? ` — ${r.kto}` : ""}{r.zrodlo === "kronika" ? <Fikcja /> : r.zrodlo === "archiwum" ? <Archiwum /> : null}</Text>)}
         </>)}
 
         {zakl === "legendy" && (<>
@@ -113,6 +122,7 @@ export function KronikaKlubu({ s, klub }: { s: StanGry; klub: Klub }) {
           </View>
         ))}
       </>) : null}
+      <TabelaArchiwum grupa={tabela?.g ?? null} wyrozniona={tabela?.n} onClose={() => setTabela(null)} />
     </View>
   );
 }

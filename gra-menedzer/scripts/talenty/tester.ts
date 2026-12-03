@@ -68,7 +68,8 @@ for (const [woj, sc] of lista) {
     if (m?.woj && m.woj !== wojKlubu(k)) { obce++; out(`  (uwaga: ${z.imie} ${z.nazwisko} — ${m.nazwa}, woj. ${m.woj}, ${f1(pk ? km(m, pk) : 0)} km)`); }
   }
   out(`  miejscowości: mediana ${f1(kw(odl, 0.5))} km, maks ${f1(Math.max(0, ...odl))} km; spoza województwa: ${obce}`);
-  if (obce > jun.length * 0.15) blad(`za dużo miejscowości spoza województwa (${obce})`);
+  if (obce > 0) blad(`miejscowości spoza województwa: ${obce}`);
+  if (k.poziom >= 5 && Math.max(0, ...odl) > 60) blad(`junior klubu regionalnego z miejscowości oddalonej o ${f1(Math.max(...odl))} km`);
   // przykłady
   for (const z of [...jun].sort((a, b) => b.potencjal - a.potencjal).slice(0, ILE)) {
     const kt = kartaTalentu(s, z)!;

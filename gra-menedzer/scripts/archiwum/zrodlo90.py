@@ -200,4 +200,14 @@ def final(lid: int, cache: str):
         if not w or w.group(1) == w.group(2):
             return {"wynik": wynik, "druzyny": [na, nb]}
         ua = int(w.group(1)) > int(w.group(2))
-    return {"zwyciezca": na if ua else nb, "finalista": nb if ua else na, "wynik": wynik}
+    koniec = seg.find("</table>", m.end())
+    reszta = seg[m.end():koniec if koniec > 0 else None]
+    karne = re.search(r"<b>\s*k\.\s*(\d+)\s*-\s*(\d+)\s*</b>", reszta)
+    dogr = re.search(r"po dogr|pd\.|dogrywce", reszta)
+    odwr = lambda x: "-".join(reversed(x.split("-"))) if re.fullmatch(r"\d+-\d+", x) else x
+    w = wynik if ua else odwr(wynik)  # wynik z perspektywy zdobywcy
+    if karne:
+        w += f", k. {karne.group(1)}-{karne.group(2)}" if ua else f", k. {karne.group(2)}-{karne.group(1)}"
+    elif dogr:
+        w += " po dogr."
+    return {"zwyciezca": na if ua else nb, "finalista": nb if ua else na, "wynik": w, "wynikZrodlo": f"{na} {wynik} {nb}"}

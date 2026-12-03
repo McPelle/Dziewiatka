@@ -316,5 +316,157 @@
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-ks-polanica-zdroj.png",
   "artykul": null,
   "kandydat": {}
+ },
+ "polar wroclaw": {
+  "nazwa": "ZKS Polar Wrocław",
+  "miasto": "Wrocław",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "ZKS Polar Wrocław"
+  ],
+  "klucz": "nowy-dol-zks-polar-wroclaw",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zks-polar-wroclaw.png",
+  "artykul": "Polar Wrocław",
+  "kandydat": {}
+ },
+ "swiebodzice victoria": {
+  "nazwa": "Victoria Świebodzice",
+  "miasto": "Świebodzice",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Victoria Świebodzice"
+  ],
+  "klucz": "nowy-dol-victoria-swiebodzice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-victoria-swiebodzice.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "walbrzych zaglebie": {
+  "nazwa": "Zagłębie Wałbrzych",
+  "miasto": "Wałbrzych",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Zagłębie Wałbrzych",
+   "Zagłębie II Wałbrzych"
+  ],
+  "klucz": "nowy-dol-zaglebie-walbrzych",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zaglebie-walbrzych.png",
+  "artykul": "Zagłębie Wałbrzych (piłka nożna)",
+  "kandydat": {}
+ },
+ "aleksandrow kujawski viking": {
+  "nazwa": "Viking Aleksandrów Kujawski",
+  "miasto": "Aleksandrów Kujawski",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Viking Aleksandrów Kujawski"
+  ],
+  "klucz": "nowy4-viking-aleksandrow-kujawski",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-viking-aleksandrow-kujawski.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "brzesc kujawski lokietek": {
+  "nazwa": "Łokietek Brześć Kujawski",
+  "miasto": "Brześć Kujawski",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Łokietek Brześć Kujawski",
+   "Łokietek II Brześć Kujawski"
+  ],
+  "klucz": "kp-lokietek-brzesc-kujawski",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-lokietek-brzesc-kujawski.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "chelminianka chelmno": {
+  "nazwa": "Chełminianka Chełmno",
+  "miasto": "Chełmno",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Chełminianka Chełmno"
+  ],
+  "klucz": "kp-chelminianka-chelmno",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-chelminianka-chelmno.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "ciechocin iskra": {
+  "nazwa": "Iskra Ciechocin",
+  "miasto": "Ciechocin",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Iskra Ciechocin"
+  ],
+  "klucz": "kp-iskra-ciechocin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-iskra-ciechocin.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "cukrownik tuczno": {
+  "nazwa": "Cukrownik Tuczno",
+  "miasto": "Tuczno",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Cukrownik Tuczno"
+  ],
+  "klucz": "kp-cukrownik-tuczno",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-cukrownik-tuczno.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "dabrowa olimpia": {
+  "nazwa": "Olimpia Dąbrowa",
+  "miasto": "Dąbrowa",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Olimpia Dąbrowa"
+  ],
+  "klucz": "kp-olimpia-dabrowa",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-olimpia-dabrowa.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "fuks wielowicz": {
+  "nazwa": "Fuks Wielowicz",
+  "miasto": "Wielowicz",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Fuks Wielowicz"
+  ],
+  "klucz": "kp-fuks-wielowicz",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-fuks-wielowicz.png",
+  "artykul": null,
+  "kandydat": {}
  }
 }

@@ -34,6 +34,7 @@ export interface Komunikat {
   kolejka: number;
   organ: KodOrganu;
   nazwaOrganu: string;
+  dopOrganu?: string;        // dopełniacz: „Komunikat nr 7/… Wydziału Dyscypliny …”
   nr: string;               // „Komunikat nr 7/2026/2027”
   data: string;             // „23.09.2026”
   sklad: string[];          // „przewodniczący: Jan Kowalski”, „członek: …”

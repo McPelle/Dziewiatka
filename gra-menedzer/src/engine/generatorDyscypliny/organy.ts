@@ -52,8 +52,8 @@ export function organyLigi(s: StanGry, poziom: number, nazwaLigi = ""): Organ {
   if (poziom <= 4) return { kod: "KD", nazwa: "Komisja Dyscyplinarna PZPN", dop: "Komisji Dyscyplinarnej PZPN", skrot: "KD", odwolawczy: "Komisja Odwoławcza PZPN", odwolawczyDop: "Komisji Odwoławczej PZPN", wydzialGier: "Departament Rozgrywek Krajowych PZPN", wydzialGierDop: "Departamentu Rozgrywek Krajowych PZPN" };
   const z = zwiazekGracza(s); const typ = typLigi(nazwaLigi);
   // klasy A–C prowadzą zwykle podokręgi (własne wydziały dyscypliny), odwołania — do Komisji Odwoławczej ZPN
-  const pod = (typ === "A" || typ === "B" || typ === "C") ? podokregSciezki(s.sciezka) : "";
-  const przy = pod ? ` ${z.skrot} — Podokręg ${pod}` : ` ${z.dop}`;
+  const pod = (typ === "A" || typ === "B" || typ === "C") ? podokregSciezki(s.sciezka).replace(/^podokręg\s+/i, "").trim() : "";
+  const przy = pod ? ` ${z.dop} — Podokręg ${pod}` : ` ${z.dop}`;
   return {
     kod: "WD", nazwa: `Wydział Dyscypliny${przy}`, dop: `Wydziału Dyscypliny${przy}`, skrot: "WD",
     odwolawczy: `Komisja Odwoławcza ${z.dop}`, odwolawczyDop: `Komisji Odwoławczej ${z.dop}`,

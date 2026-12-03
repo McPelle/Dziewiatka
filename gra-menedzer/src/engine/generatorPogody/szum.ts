@@ -8,23 +8,35 @@ export function hashTekstu(t: string): number {
   return h >>> 0;
 }
 
+/** Jeden krok mieszania (wariant splitmix/murmur finalizer). */
+function mieszaj(h: number, x: number): number {
+  h = Math.imul(h ^ (x | 0), 0x85ebca6b) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+const H0 = 0x9e3779b9;
+
 /** Mieszanie liczb całkowitych (wariant splitmix/murmur finalizer) → [0, 1). */
 export function u01(...k: number[]): number {
-  let h = 0x9e3779b9;
-  for (const x of k) {
-    h = Math.imul(h ^ (x | 0), 0x85ebca6b) >>> 0;
-    h = (h ^ (h >>> 13)) >>> 0;
-    h = Math.imul(h, 0xc2b2ae35) >>> 0;
-    h = (h ^ (h >>> 16)) >>> 0;
-  }
+  let h = H0;
+  for (const x of k) h = mieszaj(h, x);
   return (h >>> 8) / 16777216;
 }
 
-/** Wartość ~N(0,1) w węźle (Box–Muller z dwóch hashy). */
-export function gauss(...k: number[]): number {
-  const a = Math.max(1e-7, u01(...k, 1)), b = u01(...k, 2);
+/** Box–Muller z hasha prefiksu `h` (= ten sam wynik co u01(...k, 1) i u01(...k, 2)). */
+function gaussZHasha(h: number): number {
+  const a = Math.max(1e-7, (mieszaj(h, 1) >>> 8) / 16777216), b = (mieszaj(h, 2) >>> 8) / 16777216;
   return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b);
 }
+/** Wartość ~N(0,1) w węźle (Box–Muller z dwóch hashy). */
+export function gauss(...k: number[]): number {
+  let h = H0;
+  for (const x of k) h = mieszaj(h, x);
+  return gaussZHasha(h);
+}
+/** gauss(a, b, c) bez tablicy argumentów (gorąca ścieżka procesów — scripts/wydajnosc). */
+function gauss3(a: number, b: number, c: number): number { return gaussZHasha(mieszaj(mieszaj(mieszaj(H0, a), b), c)); }
 
 // Interpolacja Catmulla–Roma między węzłami — gładki przebieg bez „schodków" (front przechodzi w 2–3 dni, nie skokiem).
 function cr(p0: number, p1: number, p2: number, p3: number, t: number): number {
@@ -33,10 +45,21 @@ function cr(p0: number, p1: number, p2: number, p3: number, t: number): number {
 // Wariancja interpolowanego szumu Catmulla–Roma z węzłów N(0,1) jest mniejsza niż 1 — średnio ok. 0,7. Kompensujemy.
 const KOMP = 1 / Math.sqrt(0.7);
 
+// Węzły procesu liczone dzień po dniu powtarzają się (ten sam węzeł przez `skala` dni) — pamiętamy ostatnie 4 węzły
+// na (ziarno, kanał). Czysta pamięć podręczna: wynik identyczny, a rok pogody liczy się kilka razy szybciej.
+const _wezly = new Map<number, { z: number; i: number; w: [number, number, number, number] }>();
 /** Gładki proces ~N(0,1) w czasie `t` (dni) o skali korelacji `skala` (dni); `kanal` rozróżnia niezależne procesy. */
 export function proces(ziarno: number, kanal: number, t: number, skala: number): number {
   const x = t / skala, i = Math.floor(x), f = x - i;
-  return cr(gauss(ziarno, kanal, i - 1), gauss(ziarno, kanal, i), gauss(ziarno, kanal, i + 1), gauss(ziarno, kanal, i + 2), f) * KOMP;
+  let c = _wezly.get(kanal);
+  if (!c || c.z !== ziarno || c.i !== i) {
+    const w: [number, number, number, number] = c && c.z === ziarno && c.i === i - 1
+      ? [c.w[1], c.w[2], c.w[3], gauss3(ziarno, kanal, i + 2)]
+      : [gauss3(ziarno, kanal, i - 1), gauss3(ziarno, kanal, i), gauss3(ziarno, kanal, i + 1), gauss3(ziarno, kanal, i + 2)];
+    if (!c && _wezly.size > 20000) _wezly.clear();
+    c = { z: ziarno, i, w }; _wezly.set(kanal, c);
+  }
+  return cr(c.w[0], c.w[1], c.w[2], c.w[3], f) * KOMP;
 }
 
 // Siatka regionalna: komórki ok. 1,4° szerokości × 2,2° długości (≈150 km) — tyle mniej więcej ma „regionalna" pogoda

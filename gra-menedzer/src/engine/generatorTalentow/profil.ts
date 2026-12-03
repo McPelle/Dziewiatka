@@ -74,7 +74,7 @@ export function profilujTalent(s: StanGry, z: Zawodnik, k: Klub | undefined, wej
       const cel = Math.max(zakresUmiej(Math.max(1, (k?.poziom ?? 5) - 3))[1], 66) + r("perla2")() * 10;
       pot = Math.max(pot, cel);
     }
-    z.potencjal = Math.min(94, Math.max(z.umiej + 2, Math.round(pot)));
+    z.potencjal = Math.min(Math.max(94, z.potencjal), Math.max(z.umiej + 2, Math.round(pot))); // limit jak w naborze (do 96)
     if (pr && !z.cechy?.includes("talent")) z.cechy = [...(z.cechy ?? []), "talent"];
   }
   const tal: KotwicaTalentu = { x, r: rocznik, w0: z.wiek, s0: s.sezon, rw, k: kanal };

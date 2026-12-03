@@ -216,11 +216,11 @@ export const INWARIANTY: Inwariant[] = [
         if (roznica < 0) out.push(`kalendarz cofa się o ${-roznica} dni (→ ${iso}, kolejka ${s.kolejka}, okres: ${s.okres?.rodzaj ?? "-"})`);
         else if (roznica > 3 && !(popOkres && !s.okres)) {
           // między tygodniami kolejek (przerwa reprezentacyjna, terminarz szczebla) dni nie są symulowane — ostrzeżenie; w środku tygodnia — błąd
-          const miedzyKolejkami = pamiec.kolejka !== s.kolejka;
+          const miedzyKolejkami = pamiec.kolejka !== s.kolejka || pamiec.klub !== s.mojKlub; // także zmiana klubu przez trenera (nowy klub startuje od przygotowań, bez urlopu)
           out.push(`${miedzyKolejkami ? "[ostrzeżenie] przerwa między kolejkami bez symulowanych dni" : "dziura w kalendarzu"}: ${roznica} dni (→ ${iso}, kolejka ${s.kolejka}, okres: ${s.okres?.rodzaj ?? "-"})`);
         }
       }
-      pamiec.t = t; pamiec.sezon = s.sezon; pamiec.okres = !!s.okres; pamiec.kolejka = s.kolejka;
+      pamiec.t = t; pamiec.sezon = s.sezon; pamiec.okres = !!s.okres; pamiec.kolejka = s.kolejka; pamiec.klub = s.mojKlub;
       return out;
     },
   },

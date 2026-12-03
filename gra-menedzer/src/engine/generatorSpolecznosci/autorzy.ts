@@ -40,7 +40,8 @@ const AWATARY: Record<Archetyp, string[]> = {
 
 const PRZYM = ["Wierny", "Stary", "Młody", "Zielony", "Cichy", "Głośny", "Wieczny", "Szczery", "Nocny", "Zmarznięty", "Kanapowy", "Spokojny"];
 const RZECZ = ["Kibic", "Sektor", "Bębniarz", "Skrzydłowy", "Libero", "Termos", "Szalik", "Gwizdek", "Trybuna", "Rogal", "Słupek", "Karny"];
-const DZIELNICE = ["Osiedle", "Górka", "Dolna", "Kolonia", "Zarzecze", "Podlesie", "Centrum", "Stara Wieś", "Pod Lasem", "Za Torami", "Przy Stawie", "Nowe Domy"];
+/** Części miejscowości w dopełniaczu („Irek z Zarzecza”). */
+const DZIELNICE = ["Osiedla", "Górki", "Kolonii", "Zarzecza", "Podlesia", "Centrum", "Starej Wsi", "Zatorza", "Nowych Domów", "Działek", "Zagórza", "Błoni"];
 
 function stylZ(los: Los, wiek: number, archetyp: Archetyp, temperament: number): StylPisania {
   const mlody = wiek < 30, stary = wiek >= 60;
@@ -66,7 +67,7 @@ function nickZ(los: Los, o: { imie: string; nazwisko: string; plec: "M" | "K"; w
     case "taktyk": return los.z([`Trener_z_kanapy`, `Taktyk_${M}`, `${slug(o.imie)}_od_ustawienia`, `TrenerZTrybuny${r2}`, `Analityk${R}`]);
     case "groundhopper": return los.z([`Hopper_${los.int(120, 640)}_stadionow`, `Boiska_Polski_${slug(o.imie)}`, `GroundTrip${r2}`, `${slug(o.imie)}_jezdzi_po_boiskach`]);
     case "insider": return los.z([`Wróbelek_${M}`, `Ktoś_z_szatni`, `Szeptacz${R}`, `Ucho_przy_ścianie`]).replace(/[ó]/g, "o").replace(/ś/g, "s");
-    case "rodzina": return o.plec === "K" ? los.z([`Ciocia ${zdr}`, `Babcia ${zdr}`, pelne, `Mama_${slug(zdr)}`]) : los.z([`Dziadek ${zdr}`, `Tata_${slug(zdr)}`, pelne]);
+    case "rodzina": return o.plec === "K" ? los.z(o.wiek >= 58 ? [`Babcia ${zdr}`, pelne, `Ciocia ${zdr}`] : [`Ciocia ${zdr}`, pelne, `Mama_${slug(zdr)}`]) : los.z(o.wiek >= 58 ? [`Dziadek ${zdr}`, pelne] : [`Tata_${slug(zdr)}`, `Wujek ${zdr}`, pelne]);
     case "weteran": return los.z([pelne, `${slug(o.imie)}${rok}`, `Kibic_od_${rok + 15}`, `Stary${R}`, `${slug(zdr)}_z_${slug(los.z(DZIELNICE))}`]);
     case "lokalny": return los.z([pelne, pelne, `${slug(zdr)}_${M}`, `${o.imie} z ${los.z(DZIELNICE)}`]);
     case "mlody": return los.z([`${slug(zdr).toLowerCase()}_${r2}`, `${R.toLowerCase()}_${los.int(2, 99)}`, `${slug(los.z(PRZYM))}${slug(los.z(RZECZ))}${los.int(1, 99)}`, `mlody_z_${M.toLowerCase()}`, `${slug(o.nazwisko).toLowerCase()}${r2}`]);
@@ -133,7 +134,8 @@ export function wybierzAutora(s: StanGry, ziarno: number, k: Klub, los: Los, pre
 
 /** Kibic rywala (łagodne docinki — bez obrażania). */
 export function autorRywala(s: StanGry, ziarno: number, rywal: Klub, los: Los): Autor {
-  const a = autorKibic(s, ziarno, rywal, STALI + los.int(0, 99999), "rywal");
+  const a0 = autorKibic(s, ziarno, rywal, STALI + los.int(0, 99999), "rywal");
+  const a = { ...a0, os: { ...a0.os, gwara: null, gwaraSila: 0 } }; // gwara regionu gracza nie pasuje do kibica z innego miasta
   return a.nick.includes(slug(rdzenKlubu(rywal))) ? a : { ...a, nick: los.z([`${slug(rdzenKlubu(rywal))}_fan`, `${slug(rdzenKlubu(rywal))}${2025 - a.wiek}`, `Gość_z_${slug(rywal.miasto)}`.replace("ś", "s"), `${slug(a.imie)}_${slug(rdzenKlubu(rywal))}`]) };
 }
 
