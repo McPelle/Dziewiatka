@@ -116,6 +116,9 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
   // 3b) limit miejsc w klasie (III/IV liga — województwo, niżej — kolegium): nadmiar po awansach z niższej klasy
   //     schodzi niżej (najsłabsze średnie); w klasie B nadmiar = rezygnacje (najsłabiej oceniani kończą z gwizdkiem)
   const zpnD = daneZpnKadry(k);
+  // asystent spadający do klasy bez miejsc dla asystentów (A, B — tam asystenci klubowi) zostaje sędzią głównym tej klasy;
+  // bez tego „asystenci klasy A” odkładali się co sezon poza limitem (spadli w tym sezonie nie podlegają 3b) — naprawia też stare zapisy
+  for (const o of aktywni(k)) if (o.real == null && o.rola === "asystent" && docelowo(zpnD, o.klasa, "asystent", perOkreg(o.klasa) ? o.okreg : undefined) === 0) o.rola = "glowny";
   for (const kl of KLASY) for (const rola of ["glowny", "asystent"] as const) for (const okreg of perOkreg(kl) ? zpnD.okregi : [undefined]) {
     const cel = docelowo(zpnD, kl, rola, okreg);
     const wKlasie = aktywni(k).filter((o) => o.klasa === kl && o.rola === rola && (!okreg || o.okreg === okreg));
@@ -129,6 +132,7 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
         zmiany.push({ o, d: "koniec" }); koniec.push(`${o.imie} ${o.nazwisko} (${DOP_KLASY[kl]}) — rezygnacja z sędziowania`); continue;
       }
       o.klasa = KLASY[KLASY.indexOf(kl) + 1]; o.odSezonu = sezon + 1;
+      if (o.rola === "asystent" && docelowo(zpnD, o.klasa, "asystent", perOkreg(o.klasa) ? o.okreg : undefined) === 0) o.rola = "glowny";
       if (h && h.s === sezon) h.d = "spadek"; else (o.hist ??= []).push({ s: sezon, k: kl, sr, m, d: "spadek" });
       zmiany.push({ o, d: "spadek" });
       spadki.push(`${o.imie} ${o.nazwisko} (${kolegium(k, o)}, śr. ${sr.toFixed(2).replace(".", ",")}): ${NAZWA_KLASY[kl]} → ${NAZWA_KLASY[o.klasa]}`);

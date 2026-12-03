@@ -73,7 +73,7 @@ function progi(K: Kompl[]) {
   const st = K[0].st;
   const udz = (t: number, f: (u: ReturnType<typeof ubiorZawodnika>) => boolean) => osoby.filter((o) => f(ubiorZawodnika(o, { temp: t }, st, "pole"))).length / osoby.length;
   const warstwa = (u: ReturnType<typeof ubiorZawodnika>) => !!u.termo || u.koszulka.rekaw === "dlugi";
-  const lajkryDl = (u: ReturnType<typeof ubiorZawodnika>) => !!u.lajkry && u.lajkry.dlugosc !== "krotkie";
+  const lajkryDl = (u: ReturnType<typeof ubiorZawodnika>) => !!u.lajkry && (u.lajkry.dlugosc === "kolano" || u.lajkry.dlugosc === "lydka"); // „udo” (spodenki kolarskie) bywa też w upale
   const tab: [number, number, number][] = [-6, 2, 7, 12, 18, 25, 32].map((t) => [t, udz(t, warstwa), udz(t, lajkryDl)]);
   for (const [t, a, b] of tab) console.log(`  ${String(t).padStart(3)}°C: warstwa na rękach ${(a * 100).toFixed(0).padStart(3)}%, długie lajkry ${(b * 100).toFixed(0).padStart(3)}%`);
   ok(tab[0][1] > 0.7, "mróz: za mało warstw"); ok(tab[6][1] === 0, "upał: warstwy na rękach"); ok(tab[6][2] === 0, "upał: długie lajkry");

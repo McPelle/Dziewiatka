@@ -16,6 +16,6 @@ const q = new URLSearchParams(location.search);
   const t1 = performance.now();
   const im = document.createElement("img"); im.src = u ?? ""; im.style.width = w + "px"; document.body.appendChild(im);
   await new Promise((r) => (im.complete ? r(0) : (im.onload = r)));
-  (window as any).wynik = { ms: Math.round(t1 - t0), czasy: ostatnieCzasy.wartosc, wym: [we.szer, we.wys], podgladMs };
+  (window as any).wynik = { ms: Math.round(t1 - t0), czasy: ostatnieCzasy.wartosc, wym: [we.szer, we.wys], podgladMs, opaska: we.opaskaKapitana ?? null, kapitan: [...we.przod, ...we.srodek, ...we.tyl].some((m: any) => m.typ === "zawodnik" && m.o.kapitan) };
   (window as any).gotowe = true;
 })().catch((e) => { (window as any).wynik = { blad: String(e && e.stack || e) }; (window as any).gotowe = true; });

@@ -66,6 +66,11 @@ def mecze_z_polska(tx):
                 rest = [czysc(x) for x in w]
                 sezon = next((x for x in rest[:i] if re.search(r"\d{4}", x)), "")
                 rozgr = next((x for x in rest[:i] if re.search(r"Puchar|Liga|Intertoto|Superpuchar|League|Cup|UEFA", x)), "")
+                if not rozgr:  # nazwa rozgrywek tylko w linku sezonu, np. [[Liga Mistrzów UEFA (2016/2017)|2016/17]]
+                    for x in w[:i]:
+                        mm = re.search(r"\[\[([^\]|]*?(?:Puchar|Liga|Intertoto|Superpuchar|League|Cup)[^\]|]*?)\s*(?:\(\d{4}[^)]*\)|\d{4}[–/-]\d{2,4})?\s*(?:\||\]\])", x)
+                        if mm:
+                            rozgr = re.sub(r"\s+UEFA$|\s+w piłce nożnej$", "", mm.group(1).strip()); break
                 runda = rest[i - 1] if i >= 1 and len(rest[i - 1]) <= 12 and rest[i - 1] not in (sezon, rozgr) else ""
                 wyn_k = [wynik(x) for x in w[i + 1:i + 4]]
                 naglowki = nag[i + 1:i + 4] if len(nag) >= i + 4 else []
@@ -151,7 +156,7 @@ def stadion_en(tx):
     for kl, nazwy in (("przydomek", ("nickname",)), ("rekordFrekwencji", ("record_attendance", "attendance_record")),
                       ("otwarcie", ("opened",)), ("architekt", ("architect",)), ("nawierzchnia", ("surface",)), ("dawneNazwy", ("former_names",))):
         for n in nazwy:
-            v = czysc(p.get(n, ""))
+            v = czysc(re.sub(r"\{\{\s*(?:formatnum:|nowrap\|)\s*([^{}|]*)[^{}]*\}\}", r"\1", p.get(n, ""), flags=re.I))
             if v:
                 o[kl] = v[:160]; break
     return o

@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
 import { polSzerokosci, UKLAD } from "./opis";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
-import { kolorNapisow, malujProjekt, projektZOpcji, RZUT } from "../three/wzorStroju";
+import { kolorNapisow, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijWidok } from "../three/sprzatanie";
 import { PILKA_TEX } from "../three/zasoby/pilka";
 import { dnaOsoby, type RolaOsoby } from "../../engine/dna";
@@ -41,14 +41,23 @@ function tabliczkaNa(g: CanvasRenderingContext2D, cyfr: number, x: number, y: nu
   g.lineTo(x0 + rr, y0 + h); g.quadraticCurveTo(x0, y0 + h, x0, y0 + h - rr); g.lineTo(x0, y0 + rr); g.quadraticCurveTo(x0, y0, x0 + rr, y0); g.closePath(); g.fill(); g.restore();
 }
 
-interface Komplet { k: Kit; baza: string; dodatek: string; spodenki: string; getry: string; plotno: HTMLCanvasElement; wzorzysty: boolean }
+interface Komplet { k: Kit; baza: string; dodatek: string; spodenki: string; getry: string; plotno: HTMLCanvasElement; wzorzysty: boolean; rekawy: THREE.Texture | null }
 async function komplet(we: WejscieZdjecia3D, br: boolean, kap: boolean): Promise<Komplet> {
   const k = br ? we.bramkarz : we.pole;
   const p = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzorSvg ?? k.wzor ?? "jednolity", spodenki: k.spodenki, getry: k.getry, kolnierz: k.kolnierz, bramkarz: br,
     herb: we.herb, sponsorzy: we.sponsorzy, naszywki: we.naszywki, edycja: br ? undefined : we.edycja, opaski: kap ? we.opaskaKapitana : undefined });
   const plotno = document.createElement("canvas");
-  try { await malujProjekt(p, R, plotno); } catch { plotno.width = plotno.height = 2 * R; }
-  return { k, baza: p.baza, dodatek: p.dodatek, spodenki: p.spodenki, getry: p.getry, plotno, wzorzysty: p.wzor !== "jednolity" && p.wzor !== "rekaw" };
+  // rękawy osobno (generator rękawów: opaska kapitana zawsze na lewym, naszywka ligi na prawym, sponsor rękawa) — jak w meczu
+  let rekawy: THREE.Texture | null = null;
+  try {
+    const cR = document.createElement("canvas");
+    await Promise.all([malujProjekt(p, R, plotno, { rekawy: "osobno" }), malujRekawy(p, R, cR)]);
+    rekawy = new THREE.CanvasTexture(cR); rekawy.colorSpace = THREE.SRGBColorSpace; rekawy.anisotropy = 4;
+  } catch {
+    rekawy = null;
+    try { await malujProjekt(p, R, plotno); } catch { plotno.width = plotno.height = 2 * R; } // zapas: rękawy w rzucie projektu
+  }
+  return { k, baza: p.baza, dodatek: p.dodatek, spodenki: p.spodenki, getry: p.getry, plotno, wzorzysty: p.wzor !== "jednolity" && p.wzor !== "rekaw", rekawy };
 }
 /** Projekt konkretnego zawodnika: kopia płótna drużyny + numer na piersi (pod sponsorem) i na prawej nogawce spodenek. */
 function projektZawodnika(km: Komplet, numer: number): ProjektTekstura {
@@ -163,6 +172,8 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         const h = hasz(o.id);
         p = stworzPostac({ ...w, koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,
           projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiczki: br ? RAKIWICE[h % RAKIWICE.length] : undefined });
+        const kosz = p.rig?.stroj?.kosz;
+        if (km.rekawy && kosz) wlaczRekawy(kosz, km.rekawy, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
       } else {
         const s = m.p, ub = strojSztabu(s.funkcja, we);
         p = stworzPostac({ ...ub, buty: BUTY_SZTABU[hasz(s.klucz + "|buty") % BUTY_SZTABU.length], dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,

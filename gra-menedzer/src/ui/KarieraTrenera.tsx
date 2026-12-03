@@ -8,6 +8,7 @@ import { dec, sezonTxt, zl } from "./format";
 import { latTrenera, przedluzKontraktTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { TwarzSztabu } from "./Twarz";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { PustyStan, SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
 import { M } from "./motyw";
@@ -135,6 +136,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 return (
                   <View key={i} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
                     <View style={[st.wiersz, { justifyContent: "space-between" }]}>
+                      <HerbKlubuNazwa s={s} nazwa={w.klub} rozmiar={16} />
                       <Text style={[st.tekst, { fontWeight: obecny ? "800" : "600", color: obecny ? K.tekst : K.szary, flex: 1 }]} numberOfLines={1}>{obecny ? "▸ " : ""}{w.klub}</Text>
                       <Text style={st.maly}>{lata}</Text>
                     </View>

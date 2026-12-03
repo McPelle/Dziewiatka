@@ -122,6 +122,8 @@ function Stadion({ k }: { k: KlubEuroPelny }) {
       {u?.maszty ? <WierszDanych etyk="Maszty oświetleniowe" wart={String(u.maszty)} /> : null}
       {s?.smaczki?.stadion?.przydomek ? <WierszDanych etyk="Przydomek obiektu" wart={s.smaczki.stadion.przydomek} /> : null}
       {s?.smaczki?.stadion?.rekordFrekwencji ? <WierszDanych etyk="Rekord frekwencji" wart={s.smaczki.stadion.rekordFrekwencji} /> : null}
+      {!u?.boisko?.nawierzchnia && s?.smaczki?.stadion?.nawierzchnia ? <WierszDanych etyk="Murawa" wart={s.smaczki.stadion.nawierzchnia} /> : null}
+      {!s?.otwarcie && s?.smaczki?.stadion?.otwarcie ? <WierszDanych etyk="Otwarty" wart={s.smaczki.stadion.otwarcie} /> : null}
       {s?.smaczki?.stadion?.architekt ? <WierszDanych etyk="Architekt" wart={s.smaczki.stadion.architekt} /> : null}
       {s?.smaczki?.stadion?.dawneNazwy ? <WierszDanych etyk="Dawne nazwy" wart={s.smaczki.stadion.dawneNazwy} /> : null}
     </View>
@@ -178,7 +180,7 @@ function Smaczki({ k }: { k: KlubEuroPelny }) {
           <Text style={[st.tekst, { fontWeight: "800", marginTop: 10 }]}>Mecze z polskimi klubami</Text>
           {m.meczeZPolska.map((x, i) => (
             <Text key={i} style={st.maly}>
-              {x.sezon} · {x.rozgrywki}{x.runda ? ` (${x.runda})` : ""} — {x.rywal}: {x.wyniki.map((w, j) => (w ? `${w}${x.kolumny[j] ? ` ${ETYK[x.kolumny[j]] ?? x.kolumny[j]}` : ""}` : "")).filter(Boolean).join(" · ")}
+              {[x.sezon, x.rozgrywki].filter(Boolean).join(" · ")}{x.runda ? ` (${x.runda})` : ""} — {x.rywal}: {x.wyniki.map((w, j) => (w ? `${w}${x.kolumny[j] ? ` ${ETYK[x.kolumny[j]] ?? x.kolumny[j]}` : ""}` : "")).filter(Boolean).join(" · ")}
             </Text>
           ))}
           <Text style={[st.maly, { color: K.szary }]}>Wyniki z perspektywy {k.nazwa}.</Text>

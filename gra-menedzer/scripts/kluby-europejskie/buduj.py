@@ -254,7 +254,7 @@ RUNDY = {"1R": "I runda", "2R": "II runda", "3R": "III runda", "1Q": "I runda el
 ROZGR = {"UEFA Champions League": "Liga Mistrzów", "European Cup": "Puchar Europy", "UEFA Cup": "Puchar UEFA", "UEFA Europa League": "Liga Europy",
          "UEFA Europa Conference League": "Liga Konferencji Europy", "UEFA Conference League": "Liga Konferencji Europy", "Liga Konferencji": "Liga Konferencji Europy",
          "European Cup Winners' Cup": "Puchar Zdobywców Pucharów", "UEFA Cup Winners' Cup": "Puchar Zdobywców Pucharów", "UEFA Intertoto Cup": "Puchar Intertoto",
-         "Inter-Cities Fairs Cup": "Puchar Miast Targowych"}
+         "Inter-Cities Fairs Cup": "Puchar Miast Targowych", "Puchar Europy Mistrzów Klubowych": "Puchar Europy", "Puchar": ""}
 GDZIE = {"D": "u siebie", "W": "na wyjeździe", "N": "na neutralnym boisku", "H": "u siebie", "A": "na wyjeździe"}
 
 
@@ -264,9 +264,15 @@ def mecz_pl(x):
     m = re.match(r"(?i)grupa\s+(\w+)$|group\s+(\w+)$", r)
     r = f"faza grupowa, gr. {m.group(1) or m.group(2)}" if m else ("faza ligowa" if re.match(r"(?i)faza ligowa|league phase", r) else RUNDY.get(r, r))
     wyn = [re.sub(r"\s*\(([DWNHA])\)$", lambda g: " " + GDZIE[g.group(1)], w) for w in x["wyniki"]]
+    kol = list(x["kolumny"])
+    for j, w in enumerate(wyn):  # faza grupowa: trzecia kolumna to miejsce w grupie, nie wynik dwumeczu
+        if re.search(r"miejsce|place|\d\.\s*$", w) and not re.search(r"\d–\d", w):
+            wyn[j] = f"w grupie: {w}"
+            if j < len(kol):
+                kol[j] = ""
     rywal = x["rywal"].replace("Warsaw", "Warszawa").replace("Dyskobolia Grodzisk", "Dyskobolia Grodzisk Wlkp.")
     return {"sezon": re.sub(r"^(\d{4})[–-](\d{2})$", r"\1/\2", x["sezon"]), "rozgrywki": ROZGR.get(x["rozgrywki"], x["rozgrywki"]), "runda": r,
-            "rywal": rywal, "wyniki": wyn, "kolumny": x["kolumny"]}
+            "rywal": rywal, "wyniki": wyn, "kolumny": kol}
 
 
 # stadiony brakujące w en.wikipedii i Wikidanych — z infoboksu Wikipedii w języku kraju (źródło w krotce)
@@ -431,9 +437,41 @@ for k in L:
     if smk.get("meczeZPolska"):
         smk["meczeZPolska"] = [mecz_pl(x) for x in smk["meczeZPolska"]]
     if smk.get("sukcesyEuropa"):
-        smk["sukcesyEuropa"] = [re.sub(r"\s*wg źródła", "", x) for x in smk["sukcesyEuropa"]]
+        smk["sukcesyEuropa"] = [re.sub(r"(\d{2})-(\d{2})-(\d{4})", r"\1.\2.\3", re.sub(r"\s*wg źródła", "", x)) for x in smk["sukcesyEuropa"]]
+    if sm.get("legendy"):  # tylko osoby (bez nazw lig, klubów kibica itp.)
+        lg = [x for x in sm["legendy"] if re.match(r"^[A-ZÀ-ÞĀ-ž]", x) and not re.search(r"\b(?:League|Liga|club|Club|Cup|Trophy|Award|FC|national|team|Stadium)\b", x)]
+        if lg:
+            smk["legendy"] = lg
+        else:
+            smk.pop("legendy", None)
     if sm.get("stadion"):
-        smk["stadion"] = {a: b for a, b in sm["stadion"].items() if a != "zr"}
+        st0 = sm["stadion"]
+        so = {}
+        if st0.get("przydomek"):
+            pd = re.sub(r"\s*\(.*?\)|[\"“”„']", "", st0["przydomek"].split(";")[0]).strip(" ,")
+            if pd:
+                so["przydomek"] = pd
+        rf = st0.get("rekordFrekwencji", "")
+        mm = re.search(r"\d{1,3}(?:[ ,.\u00a0]\d{3})+|\d{4,6}", rf)
+        if mm and not re.search(r"concert|tour|koncert|boxing|rugby|NFL|music", rf, re.I):
+            n = int(re.sub(r"\D", "", mm.group(0)))
+            rok_r = re.findall(r"(?:18|19|20)\d{2}", rf[mm.end():] or rf)
+            if 1000 <= n <= 200000:
+                so["rekordFrekwencji"] = f"{n:,}".replace(",", " ") + (f" widzów ({rok_r[0]})" if rok_r else " widzów")
+        if st0.get("architekt"):
+            so["architekt"] = re.sub(r"\s*\(.*?\)", "", st0["architekt"]).replace(";", ",").strip(" ,")
+        NAW = {"grass": "trawa naturalna", "natural grass": "trawa naturalna", "hybrid": "trawa hybrydowa", "hybrid grass": "trawa hybrydowa",
+               "artificial turf": "sztuczna", "artificial grass": "sztuczna", "artificial": "sztuczna", "astroturf": "sztuczna"}
+        nw = NAW.get(re.sub(r"\s*\(.*?\)", "", st0.get("nawierzchnia", "")).strip().lower())
+        if nw:
+            so["nawierzchnia"] = nw
+        ot = re.findall(r"(?:18|19|20)\d{2}", st0.get("otwarcie", ""))
+        if ot:
+            so["otwarcie"] = ot[0]
+        if st0.get("dawneNazwy"):
+            so["dawneNazwy"] = st0["dawneNazwy"].replace(";", ",").strip(" ,")
+        if so:
+            smk["stadion"] = so
     if smk:
         zr = list(dict.fromkeys(sm.get("zrMecze", []) + [x for x in (sm.get("zrSukcesy"), sm.get("zrLegendy"), sm.get("stadion", {}).get("zr")) if x]))
         sz["smaczki"] = dict(smk, zrodla=zr)

@@ -53,11 +53,11 @@ export function regulaminLawki(r: RozgrywkiLawki): RegulaminLawki {
  *  W UEFA bez fluorescencyjnej żółci i pomarańczu (art. 47.04). */
 export function znacznikiMeczu(dom: StrojUbioru, gosc: StrojUbioru, unikaj: string[], org: Organizator | undefined): { dom: string; gosc: string } {
   const uefa = org === "UEFA";
-  const kand = uefa ? ["#1e88e5", "#2e7d32", "#6a1b9a", "#c62828", "#37474f", "#00838f", "#ad1457"] : ["#d4ff1e", "#ff6d00", "#1e88e5", "#ff3d8b", "#2e7d32", "#6a1b9a", "#00b8d4"];
+  const kand = uefa ? ["#1e88e5", "#2e7d32", "#6a1b9a", "#c62828", "#37474f", "#00838f", "#ad1457", "#90caf9", "#f48fb1", "#9e9e9e"] : ["#d4ff1e", "#ff6d00", "#1e88e5", "#ff3d8b", "#2e7d32", "#6a1b9a", "#00b8d4"];
   const wszystkie = [dom.koszulka, dom.dodatek, gosc.koszulka, gosc.dodatek, ...unikaj];
   const ocena = (k: string) => Math.min(...wszystkie.map((x) => roznica(k, x)));
   const ranking = [...kand].sort((a, b) => ocena(b) - ocena(a) || kand.indexOf(a) - kand.indexOf(b));
-  const d = ranking[0]; const g = ranking.find((k) => k !== d && roznica(k, d) > 200) ?? ranking[1];
+  const d = ranking[0]; const g = ranking.find((k) => k !== d && roznica(k, d) > 200 && ocena(k) >= 90) ?? ranking.find((k) => k !== d && roznica(k, d) > 120 && ocena(k) >= 90) ?? ranking[1];
   return { dom: d, gosc: g };
 }
 export { kolorZnacznika };

@@ -21,12 +21,15 @@ z barw klubu). Stroje: bez logotypów producentów; sponsorzy — fikcyjne marki
 | wzór, drugi kolor, kołnierz, kolory spodenek/getr bez parametru | grafiki infoboksu z Commons (upload.wikimedia.org, Kit_body/Kit_left_arm…) — tylko parametry, bez kopiowania grafiki |
 | stroje 2026/27 z artykułów sezonowych (w tym bramkarskie) | en.wikipedia: „2026–27 <klub> season” ({{Football kit}}) |
 | brakujące komplety (głównie trzeci), trener gdy brak w en | infoboksy klubów na es/it/fr/de/pt/uk/ru/tr/nl/pl i w języku kraju klubu — komplet tylko z kodem bieżącego sezonu |
-| wzrost / waga, gdy brak w UEFA i Wikidanych | infoboksy artykułów zawodników: en (height), it (Altezza, Peso), es (altura, peso), de (Größe) |
+| wzrost / waga, gdy brak w UEFA i Wikidanych; kariera (lata, kluby, mecze, gole), gdy pełniejsza niż P54 | infoboksy artykułów zawodników: en (height, years/clubs/caps/goals), it (Altezza, Peso), es (altura, peso), de (Größe) |
+| stadion brakujący w en/Wikidanych | infoboks Wikipedii w języku kraju (np. sr: Železničar Pančevo) |
 | mecze z polskimi klubami, sukcesy w Europie, legendy | pl.wikipedia (tabele „Europejskie puchary”, „… w europejskich pucharach”, szablon „Trofea międzynarodowe”), en.wikipedia („European record”, „Notable players”) |
 | przydomek stadionu, rekord frekwencji, architekt | en.wikipedia — infoboks artykułu stadionu |
 | układ obiektu i otoczenie | OpenStreetMap (API /map) — moduły `scripts/stadiony` (siec, analiza, koduj), © autorzy OSM, ODbL |
 
-Transfermarkt / worldfootball blokują skrypty — **nie używamy**; dlatego **wartości rynkowe są puste**.
+Transfermarkt (wg robots.txt sprawdzony 03.12.2026: strony kadr odpowiadają 405 uczciwemu klientowi) i worldfootball blokują
+skrypty — nie obchodzimy blokad; dlatego **wartości rynkowe są puste** (inne publiczne źródła ich nie podają).
+W grze NIE pokazujemy źródeł (zasada projektu) — URL-e są tylko w danych (`zrodla`, `smaczki.zrodla`) i w tym README.
 Wikipedia bywa limitowana (HTTP 429) — skrypty czekają (Retry-After), pamięć podręczna w `.dane/cache`.
 
 ## Uruchomienie (od zera; kolejne przebiegi korzystają z pamięci podręcznej)
@@ -41,7 +44,7 @@ python3 -I parsuj.py           # infoboksy, kadry, sztaby, stroje
 python3 -I wikidane.py         # SPARQL: osoby, kariery, kluby, stadiony
 python3 -I sezony.py           # artykuły sezonowe 2026–27: komplety + bramkarze (dopisuje do kluby_wiki.json)
 python3 -I kity_jezyki.py      # brakujące komplety i trenerzy z innych wersji językowych
-python3 -I wzrost.py           # wzrost/waga z infoboksów zawodników
+python3 -I wzrost.py           # wzrost/waga (+ kariery z infoboksów en → kariera_wiki.json); --jezyki en,it zawęża języki
 python3 -I smaczki.py          # mecze z polskimi klubami, sukcesy, legendy, stadion
 python3 -I kity.py && python3 -I kity_klas.py              # grafiki strojów → wzór/kolory/kołnierz
 python3 -I buduj.py            # → src/data/kluby-europejskie/{uzupelnienia,kadry,historia,szczegoly,otoczenie}.ts (+ osm_wej.json)
