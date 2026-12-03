@@ -55,6 +55,8 @@ ODSWIEZ = "--odswiez" in sys.argv
 UZUPELNIJ = "--bez-uzupelnien" not in sys.argv
 BEZ_WIKI = "--bez-wiki" in sys.argv
 _eks = []
+sys.path.insert(0, KAT)
+from kluby_ligi import ZRODLA as ZRODLA_KLUBOW  # noqa: E402  oficjalne strony klubów (i jedna strona kibiców)
 
 
 def ekstraklasa_mod():
@@ -185,6 +187,30 @@ def profil(pid):
     return wynik
 
 
+def dopasuj_klubowe(r, klubowe, kadra):
+    """Rekord ze strony klubu dla zawodnika r: data urodzenia + nazwisko; bez daty — wiek ±1 i pełne imię+nazwisko;
+    bez daty i wieku — praktycznie identyczne imię i nazwisko, jednoznaczne w kadrze klubu."""
+    pelne = f"{r[0]} {r[1]}"
+    traf = []
+    for o in klubowe:
+        sim = podobne(pelne, o["nazwa"])
+        if o.get("data"):
+            ok = o["data"] == r[3] and sim >= 0.6
+        elif o.get("wiek") is not None:
+            ok = sim >= 0.85 and r[3] and abs(wiek(r[3]) - o["wiek"]) <= 1
+        else:
+            ok = sim >= 0.95 and sum(1 for x in kadra if podobne(f"{x[0]} {x[1]}", o["nazwa"]) >= 0.95) == 1
+        if ok:
+            traf.append(o)
+    return traf[0] if len(traf) == 1 else None
+
+
+def wiek(d):
+    dd, mm, rr = (int(x) for x in d.split("."))
+    dzis = time.localtime()
+    return dzis.tm_year - rr - ((dzis.tm_mon, dzis.tm_mday) < (mm, dd))
+
+
 def kluby_gry():
     src = open(KLUBY_TS, encoding="utf-8").read()
     out = {}
@@ -239,6 +265,13 @@ def main():
                     if pid not in ids:
                         ids.append(pid)
             profile = [p for p in (profil(pid) for pid in ids) if p]
+            klubowe, rodzaj_klubu = [], None
+            if klub in ZRODLA_KLUBOW:
+                fn, rodzaj_klubu = ZRODLA_KLUBOW[klub]
+                try:
+                    klubowe = fn(kadra)
+                except Exception as e:  # strona klubu zmieniła układ — nie przerywamy całości
+                    raport.append(f"   strona klubu: błąd {e!r}")
             n_w = n_k = 0
             braki = []
             zrodla = {}
@@ -249,30 +282,37 @@ def main():
                 kand = [(podobne(pelne, f"{p['imie']} {p['nazwisko']}"), p) for p in kand]
                 kand = [x for x in kand if x[0] >= 0.6]
                 p = kand[0][1] if len(kand) == 1 else {}
-                wpis = {}
-                if "w" in p:
-                    wpis["w"] = p["w"]; wpis["zw"] = p["url"]
-                if "k" in p:
-                    wpis["k"] = p["k"]; wpis["zk"] = p["url"]
-                if UZUPELNIJ and ("w" not in wpis or "k" not in wpis):
+                # kandydaci w kolejności pierwszeństwa: (źródło, w, k, url)
+                lista = []
+                ko = dopasuj_klubowe(r, klubowe, kadra)
+                if ko and rodzaj_klubu == "klub":
+                    lista.append(("klub", ko.get("w"), ko.get("k"), ko["url"]))
+                if p:
+                    lista.append(("90minut", p.get("w"), p.get("k"), p["url"]))
+                if UZUPELNIJ and not (any(c[1] for c in lista) and any(c[2] for c in lista)):
                     # nie było w kadrze sezonu → szukaj w 90minut; był, ale bez danych → tylko Wikipedia
                     for c in uzupelnij(r, klub, szukaj_90=not p):
-                        if c.get("w") and "w" not in wpis:
-                            wpis["w"] = c["w"]; wpis["zw"] = c["url"]; zrodla[c["zr"]] = zrodla.get(c["zr"], 0) + 1
-                        if c.get("k") and "k" not in wpis:
-                            wpis["k"] = c["k"]; wpis["zk"] = c["url"]
+                        lista.append((c["zr"], c.get("w"), c.get("k"), c["url"]))
+                if ko and rodzaj_klubu == "kibice":
+                    lista.append(("kibice", ko.get("w"), ko.get("k"), ko["url"]))
+                wpis = {}
+                for zr, w, k, url in lista:
+                    if w and "w" not in wpis:
+                        wpis["w"], wpis["zw"] = w, url
+                        zrodla[zr] = zrodla.get(zr, 0) + 1
+                    if k and "k" not in wpis:
+                        wpis["k"], wpis["zk"] = k, url
+                ws = {zr: w for zr, w, k, url in lista if w}
+                if ws and max(ws.values()) - min(ws.values()) >= 3:
+                    raport.append(f"   sprzeczne źródła wzrostu: {pelne} {data}: {ws} → wybrano {wpis['w']}")
                 n_w += "w" in wpis; n_k += "k" in wpis
                 if not wpis:
                     braki.append(pelne + (" (niejednoznaczne)" if len(kand) > 1 else " (jest w 90minut, bez wzrostu/wagi)" if p else " (nie znaleziono)"))
                     continue
                 if "k" not in wpis:
                     braki.append(pelne + " (tylko wzrost)")
-                if "w" in wpis and "zw" in wpis and "90minut" in wpis["zw"] and p:
-                    zrodla["90minut-kadra"] = zrodla.get("90minut-kadra", 0) + 1
-                p = {"w": wpis["w"]} if "w" in wpis else {}
-                rozn = f" [gra miała {r[9]} cm]" if r[9] and "w" in p and abs(r[9] - p["w"]) >= 3 else ""
-                if rozn:
-                    raport.append(f"   różnica wzrostu: {pelne} {data}: 90minut {p['w']} cm{rozn}")
+                if "w" in wpis and r[9] and abs(r[9] - wpis["w"]) >= 3:
+                    raport.append(f"   różnica wzrostu: {pelne} {data}: źródło {wpis['w']} cm [gra miała {r[9]} cm]")
                 wynik[f"{pelne}|{data}"] = wpis
             suma["zaw"] += len(kadra); suma["w"] += n_w; suma["k"] += n_k
             raport.append(f"{klub} (90minut: {nazwa90}, id {kid}): wzrost {n_w}/{len(kadra)}, waga {n_k}/{len(kadra)}; źródła wzrostu {zrodla}")
