@@ -8,7 +8,7 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "r
 import type { StanGry } from "../../engine/types";
 import { dataGry } from "../../engine/extranet";
 import { KATEGORIE_Z, NAZWA_KAT, kompletyZ, reprezentacjaZ, wczytajReprezentacjeZ, type KatZ, type KompletGry, type ReprezentacjaPelnaZ, type ReprezentacjaZ, type ZawodnikZ } from "../../engine/reprezentacjeZagraniczne";
-import { stanReprezentacji, dataSlownie, type MeczR } from "../../engine/generatorReprezentacji";
+import { stanReprezentacji, dataSlownie, kompletNaMecz, type Kat, type KompletR, type MeczR } from "../../engine/generatorReprezentacji";
 import { naszywkaMeczu } from "../../engine/generatorNaszywek";
 import { obsadaUefa, opisObsadyUefa, wczytajSedziowUefa, sedziowieUefaWczytani } from "../../engine/generatorSedziow";
 import { naszywkiProjektu } from "../naszywkiObraz";
@@ -20,6 +20,7 @@ import { liczba } from "../format";
 import { FlagaKraju } from "./FlagaKraju";
 import { EmblematFederacji } from "./EmblematFederacji";
 import { bramkarzeZ, strojeMeczuZ } from "./strojeReprezentacji";
+import { roznicaKolorow } from "../strojeDane";
 
 type Zakladka = "kadra" | "sztab" | "stadion" | "stroje" | "historia" | "dane";
 const ZAK: [Zakladka, string][] = [["kadra", "Kadra"], ["sztab", "Sztab"], ["stadion", "Stadion"], ["stroje", "Stroje"], ["historia", "Historia"], ["dane", "Federacja"]];
@@ -200,7 +201,17 @@ function Dane({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
 function NajblizszyMecz({ s, r, m, kat, pol }: { s: StanGry; r: ReprezentacjaZ; m: MeczR; kat: KatZ; pol: ReprezentacjaZ | null }) {
   const [sedziowie, setSedziowie] = useState(sedziowieUefaWczytani());
   useEffect(() => { if (!sedziowie) wczytajSedziowUefa().then(() => setSedziowie(true), () => undefined); }, []);
-  const stroje = useMemo(() => strojeMeczuZ({ r: m.dom === "Polska" ? pol : r, kraj: m.dom }, { r: m.gosc === "Polska" ? pol : r, kraj: m.gosc }, kat), [m.id, pol, r]);
+  // Polska: jeden mechanizm z generatorem reprezentacji (kompletNaMecz — komplety PZPN 2026 i kontrast z rywalem); rywal: jego prawdziwe komplety
+  const stroje = useMemo(() => {
+    const plDom = m.dom === "Polska", rywal = plDom ? m.gosc : m.dom;
+    const ich = kompletyZ(r, kat); if (!ich.length) return strojeMeczuZ({ r: plDom ? pol : r, kraj: m.dom }, { r: plDom ? r : pol, kraj: m.gosc }, kat);
+    const w = kompletNaMecz(kat as Kat, rywal, plDom);
+    const naGre = (k: KompletR): KompletGry => ({ nazwa: k.nazwa, baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, zrodlo: "realny" });
+    const kr = ich[{ domowy: 0, wyjazdowy: 1, trzeci: 2 }[w.rywalKomplet]] ?? ich[0];
+    const plK = naGre(w.pole), plB = naGre(w.bramkarz);
+    const brR = bramkarzeZ(rywal, ich).sort((a, b) => Math.min(roznicaKolorow(b.baza, plK.baza), roznicaKolorow(b.baza, kr.baza), roznicaKolorow(b.baza, plB.baza)) - Math.min(roznicaKolorow(a.baza, plK.baza), roznicaKolorow(a.baza, kr.baza), roznicaKolorow(a.baza, plB.baza)))[0];
+    return plDom ? { dom: plK, gosc: kr, brDom: plB, brGosc: brR, uwagi: [w.powod] } : { dom: kr, gosc: plK, brDom: brR, brGosc: plB, uwagi: [w.powod] };
+  }, [m.id, pol, r]);
   const obsada = sedziowie && kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: "Faza ligowa", krajDom: m.dom, krajGosc: m.gosc, klucz: `repr:${m.id}` }) : undefined;
   return (
     <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>

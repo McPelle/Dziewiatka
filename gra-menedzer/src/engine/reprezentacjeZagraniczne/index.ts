@@ -6,6 +6,7 @@
 // generatorReprezentacji/kraje.ts, kategorie jak Kat). Wszystko ŁADOWANE LENIWIE (import()); wyjątek: mały, synchroniczny
 // spis stadionów domowych (stadiony.ts) — dla terminarza generatora. Każda osoba ma trwałe id → DNA (engine/dna.ts: dnaOsoby).
 import { dnaOsoby } from "../dna";
+import { budowaOsoby, type BudowaCiala } from "../budowa";
 import type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ } from "../../data/reprezentacje-zagraniczne/typy";
 import { STADIONY_RYWALI } from "../../data/reprezentacje-zagraniczne/stadiony";
 import { kompletDoGry, type KompletGry } from "../klubyEuropejskieRealne";
@@ -18,6 +19,7 @@ export type { BilansZ, EmblematZ, StadionZ, TurniejZ } from "../../data/reprezen
 export interface ZawodnikZ {
   id: string; dna: number; nr?: number; poz?: "BR" | "OBR" | "POM" | "NAP"; imie: string; nazwisko: string; dataUr?: string; wiek?: number;
   klub?: string; klubKraj?: string; wzrost?: number; waga?: number; mecze?: number; gole?: number; kapitan?: boolean;
+  /** budowa ciała dla 3D (generator budowy: prawdziwe cm/kg, gdy są w źródle; reszta z DNA, pozycji, wieku i kraju) */ budowa: BudowaCiala;
 }
 export interface OsobaPelnaZ extends OsobaZ { id: string; dna: number }
 export interface KadraPelnaZ extends KadraZ { kat: KatZ; zawodnicy: ZawodnikZ[]; ludzie: OsobaPelnaZ[] }
@@ -54,7 +56,9 @@ export const idOsobyZ = (kraj: string, kat: string, o: { nazwisko: string; imie?
 function zawodnik(kraj: string, kat: KatZ, w: WierszZ, dzis: string): ZawodnikZ {
   const [nr, poz, imie, nazwisko, dataUr, klub, klubKraj, wzrost, waga, mecze, gole, kap] = w;
   const id = idOsobyZ(kraj, kat, { nazwisko, imie, dataUr });
-  return { id, dna: dnaOsoby(poz === "BR" ? "bramkarz" : "zawodnik", id), imie, nazwisko,
+  const dna = dnaOsoby(poz === "BR" ? "bramkarz" : "zawodnik", id);
+  const budowa = budowaOsoby({ id, dna, ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}) }, poz === "BR" ? "bramkarz" : "zawodnik", { wiek: dataUr ? wiekZ(dataUr, dzis) : undefined, pozycja: poz || undefined, kraj, poziom: 1 });
+  return { id, dna, budowa, imie, nazwisko,
     ...(nr ? { nr } : {}), ...(poz ? { poz } : {}), ...(dataUr ? { dataUr, wiek: wiekZ(dataUr, dzis) } : {}), ...(klub ? { klub } : {}), ...(klubKraj ? { klubKraj } : {}),
     ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}), ...(mecze >= 0 ? { mecze } : {}), ...(gole >= 0 ? { gole } : {}), ...(kap ? { kapitan: true } : {}) };
 }

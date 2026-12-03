@@ -1604,5 +1604,220 @@
    "miejsce": "dol"
   },
   "opis": "czarne koło z białym liściem paproci srebrzystej, napis NZF (rysunek uproszczony)"
+ },
+ "CHI": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#0039a6",
+   "#d52b1e"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "gwiazda",
+   "kolor": "#ffffff"
+  },
+  "tekst": {
+   "t": "FFCH",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "podzial": "poziomy",
+  "opis": "tarcza w barwach Chile (niebieski, czerwony) z białą gwiazdą, skrót federacji (rysunek uproszczony)"
+ },
+ "PER": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#ffffff",
+   "#d91023"
+  ],
+  "obwodka": "#d91023",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#111111",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FPF",
+   "kolor": "#d91023",
+   "miejsce": "gora"
+  },
+  "podzial": "skos",
+  "opis": "biała tarcza z czerwonym skosem (szarfa jak na koszulce), piłka, napis FPF (rysunek uproszczony)"
+ },
+ "BOL": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#d52b1e",
+   "#f9e300",
+   "#007934"
+  ],
+  "obwodka": "#c8a24a",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#111111",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FBF",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "podzial": "trzyPoz",
+  "opis": "tarcza w barwach Boliwii z piłką, napis FBF (rysunek uproszczony)"
+ },
+ "VEN": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#800020"
+  ],
+  "obwodka": "#c8a24a",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#800020",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FVF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "bordowa (vinotinto) tarcza z piłką, napis FVF (rysunek uproszczony)"
+ },
+ "CMR": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#007a5e"
+  ],
+  "obwodka": "#fcd116",
+  "motyw": {
+   "typ": "lew",
+   "kolor": "#fcd116",
+   "kolor2": "#ce1126"
+  },
+  "tekst": {
+   "t": "FECAFOOT",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "gwiazdy": {
+   "n": 5,
+   "kolor": "#fcd116"
+  },
+  "opis": "zielone koło z żółtym lwem (Nieposkromione Lwy), napis FECAFOOT, pięć gwiazd (Puchar Narodów Afryki) (rysunek uproszczony)"
+ },
+ "NGA": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#008751"
+  ],
+  "obwodka": "#ffffff",
+  "motyw": {
+   "typ": "sokol",
+   "kolor": "#ffffff",
+   "kolor2": "#008751"
+  },
+  "tekst": {
+   "t": "NFF",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "opis": "zielona tarcza z białym orłem (Super Eagles), napis NFF (rysunek uproszczony)"
+ },
+ "CRC": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#002b7f",
+   "#ffffff",
+   "#ce1126"
+  ],
+  "obwodka": "#c8a24a",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#111111",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "FCRF",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "podzial": "trzyPoz",
+  "opis": "tarcza w barwach Kostaryki z piłką, napis FCRF (rysunek uproszczony)"
+ },
+ "JAM": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#009b3a"
+  ],
+  "obwodka": "#fed100",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#000000",
+   "kolor2": "#fed100"
+  },
+  "tekst": {
+   "t": "JFF",
+   "kolor": "#fed100",
+   "miejsce": "dol"
+  },
+  "opis": "zielono-złoto-czarny znak JFF z piłką (rysunek uproszczony)"
+ },
+ "MLI": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#14b53a",
+   "#fcd116",
+   "#ce1126"
+  ],
+  "obwodka": "#14b53a",
+  "motyw": {
+   "typ": "slon",
+   "kolor": "#111111"
+  },
+  "tekst": {
+   "t": "FEMAFOOT",
+   "kolor": "#ffffff",
+   "miejsce": "dol"
+  },
+  "podzial": "trzyPion",
+  "opis": "koło w barwach Mali ze słoniem (Orły), napis FEMAFOOT (rysunek uproszczony)"
+ },
+ "UAE": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#00732f",
+   "#ffffff",
+   "#000000"
+  ],
+  "obwodka": "#ff0000",
+  "motyw": {
+   "typ": "sokol",
+   "kolor": "#c8a24a"
+  },
+  "tekst": {
+   "t": "UAEFA",
+   "kolor": "#ffffff",
+   "miejsce": "gora"
+  },
+  "podzial": "trzyPoz",
+  "opis": "tarcza w barwach ZEA z sokołem, napis UAEFA (rysunek uproszczony)"
+ },
+ "CHN": {
+  "ksztalt": "tarcza",
+  "tlo": [
+   "#de2910"
+  ],
+  "obwodka": "#ffde00",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#de2910",
+   "kolor2": "#ffde00"
+  },
+  "tekst": {
+   "t": "CFA",
+   "kolor": "#ffde00",
+   "miejsce": "dol"
+  },
+  "opis": "czerwona tarcza z żółtą piłką, napis CFA (rysunek uproszczony)"
  }
 }
