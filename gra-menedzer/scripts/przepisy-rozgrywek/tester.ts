@@ -150,6 +150,7 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
           const k = s.kluby[id];
           if (!k || k.rezerwaDla || k.wycofany || k.polaczonyZ || p0 + 1 > Math.floor(przed[i].length / 2)) return;
           if ((k.poziom ?? 0) > i + 1 && !k.pozaPiramida) wyn.bledy.push(`${tag}: ${l.nazwa} — spadek z górnej połowy: ${k.nazwa} z ${p0 + 1}. miejsca → poziom ${k.poziom}`);
+          if ((k.poziom ?? 0) > i + 1 && process.env.DBGT) process.stderr.write(`DBG ${l.nazwa} lower=${s.ligi[i+1].nazwa}: ${przed[i].map((x, q) => `${q + 1}.${s.kluby[x]?.nazwa}→${s.kluby[x]?.poziom}${s.kluby[x]?.wycofany ? 'W' : ''}${s.kluby[x]?.pozaPiramida ? 'P' : ''}`).join(' | ')}\nLOWER ${przed[i+1].map((x, q) => `${q + 1}.${s.kluby[x]?.nazwa}→${s.kluby[x]?.poziom}`).join(' | ')}\nUPPER ${przed[i-1].map((x, q) => `${q + 1}.${s.kluby[x]?.nazwa}→${s.kluby[x]?.poziom}`).join(' | ')}\n`);
         });
       });
       // strefy tabeli muszą mieścić się w lidze

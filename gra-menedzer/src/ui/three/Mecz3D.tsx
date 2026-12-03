@@ -35,7 +35,7 @@ import { zwolnijWidok } from "./sprzatanie";
 import { podlaczSilnik } from "./debugSilnika";
 import { ulepszObraz } from "./jakoscObrazu";
 import { ustawStanStroju } from "./zasoby/tkaniny";
-import { sponsorzyStroju } from "../sponsorzyStroju";
+import { strojMeczu } from "../naszywkiObraz";
 import { malujProjekt, projektZOpcji } from "./wzorStroju";
 import type { ProjektTekstura } from "./pilkarzModel";
 import { ustawMurawe } from "./zasoby/murawa";
@@ -254,7 +254,11 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     };
     // stroje jak na ekranie Stroje: projekt kompletu (wzorStroju.malujProjekt — wzór, kołnierz, sponsorzy na miejscach stroju) jako wspólna
     // tekstura drużyny (osobno bramkarz); sponsorzy z sponsorzyStroju (klub gracza — umowy, AI — fikcyjne marki z nazwy klubu)
-    const sponsorzySd = { dom: sponsorzyStroju(s, kd), gosc: sponsorzyStroju(s, kg) };
+    // naszywki rozgrywek TEGO meczu i reklamy wg regulaminu (generatorNaszywek / generatorReklamStroju / generatorBrandinguLig):
+    // liga → naszywka ligi klubu, STS PP → logo PP na obu rękawach, UEFA → odznaka + tylko pierś i lewy rękaw
+    const smDom = strojMeczu(s, m, m.dom.klubId), smGosc = strojMeczu(s, m, m.gosc.klubId);
+    const sponsorzySd = { dom: smDom.reklamy.naKoszulce, gosc: smGosc.reklamy.naKoszulce };
+    const naszywkiSd = { dom: smDom.projekt, gosc: smGosc.projekt };
     const projekty = new Map<string, ProjektTekstura>();
     const projektDruzyny = (sd: "dom" | "gosc", br: boolean): ProjektTekstura | undefined => {
       if (ust.lekka || typeof document === "undefined") return undefined;
@@ -262,7 +266,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
-      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, bramkarz: br, sponsorzy: sponsorzySd[sd] }), 256, c)
+      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd] }), 256, c)
         .then(() => { tex.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
     };
