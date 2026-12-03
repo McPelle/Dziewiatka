@@ -78,13 +78,17 @@ export interface KalibracjaSilnika {
   /** Szansa odejścia (rozwiązanie umowy) zawodnika spadkowicza AI, którego OVR przekracza górną granicę nowej ligi.
    *  Wcześniej 0 — spadkowicze zachowywali pełne kadry i podnosili średni OVR niższych lig o ~1–1,5 pkt/sezon. */
   exodusPoSpadku: number;
+  /** Próg exodusu po spadku wg NOWEGO szczebla: ułamek zakresu OVR ligi (0 = dół, 1 = górna granica). Wcześniej 1 wszędzie —
+   *  od III ligi w dół odchodzili tylko nieliczni (górna granica ~7 OVR ponad średnią), a spadkowicze wnosili do ligi
+   *  ~3–5 OVR ponad jej średnią co sezon (laboratorium: dryf OVR lig III–C +2…+4 w 2 sezony). */
+  exodusProg: readonly number[];
   /** Mnożnik kwoty transferu między klubami AI wg szczebla KUPUJĄCEGO. Wartość rynkowa (swiat.ts: wartosc) zależy tylko od
    *  OVR i wieku, więc w niższych ligach kwoty wychodziły nierealnie wysokie (mediana: 1. Liga ~490 tys. zł, okręgówka ~60 tys.);
    *  realnie: 1. Liga ~50–300 tys., II–IV liga kilka–kilkadziesiąt tys., niżej ekwiwalenty / symboliczne kwoty. Wcześniej: 1. */
   cenaTransferuAI: readonly number[];
   /** Z którego szczebla (względem własnego) pochodzą nowi zawodnicy dobierani przez AI przy letniej przebudowie kadry
    *  (0 = ze środka własnej ligi — tak było wcześniej i powodowało inflację OVR lig o ~2–3 pkt/sezon; 1 = o szczebel niżej). */
-  naborAIOszczebel: number;
+  naborAIOszczebel: readonly number[];
   /** Docelowa liczebność kadry klubu AI po przebudowie letniej (wcześniej 18 na każdym szczeblu; realnie Ekstraklasa
    *  ~26–30 zawodników, I–II liga ~24–26, ligi amatorskie ~18–22 — Transfermarkt / 90minut.pl). */
   kadraAI: readonly number[];
@@ -115,13 +119,14 @@ export const KALIBRACJA: KalibracjaSilnika = {
     treningAINaSesje: 0.006,
   },
   rozwojTreningowy: 0.55,
-  naborAIOszczebel: 1,
+  naborAIOszczebel: [1, 1, 1, 1, 1, 1, 1, 2, 2], // klasy B i C: nabór o dwa szczeble niżej (wcześniej 1 wszędzie — w klasie C nowi byli prawie równi średniej ligi)
   rozwojWiek: { do20: 0.65, do24: 0.85 },
   spadekWiekowy33: 5,
   porzucenieAmatorow: { odPoziomu: 5, szansa: 0.6 },
   rozrzutKlubowGeneratora: 3,
   percentylBezWyceny: [0.12, 0.25, 0.42],
   exodusPoSpadku: 0.6,
+  exodusProg: [1, 1, 1, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7],
   cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
   kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
 };

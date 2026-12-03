@@ -3051,7 +3051,8 @@ function nowySezonWlasciwy(s: StanGry) {
  *  i co sezon „wnosiły” do niższej ligi ~6 OVR ponad jej średnią (diagnoza laboratorium silnika: inflacja OVR lig). */
 function exodusPoSpadku(s: StanGry, k: Klub) {
   if (!k || k.id === s.mojKlub || k.rezerwaDla) return;
-  const hi = zakresUmiej(k.poziom)[1];
+  const [lo, gora] = zakresUmiej(k.poziom);
+  const hi = lo + (gora - lo) * zSzczebla(KALIBRACJA.exodusProg, k.poziom); // od III ligi w dół próg niżej niż górna granica ligi
   for (const id of [...k.zawodnicy]) {
     const z = s.zawodnicy[id];
     if (!z || z.macierzysty || z.umiej <= hi || !szansa(KALIBRACJA.exodusPoSpadku)) continue;
@@ -3065,7 +3066,7 @@ function exodusPoSpadku(s: StanGry, k: Klub) {
  *  a nie graczami ze środka własnej ligi — inaczej co sezon zastąpienie 3 najsłabszych „średniakami” podnosiło średni OVR
  *  ligi o ~1 pkt (inflacja świata wykryta laboratorium silnika). Kontrakt i pensja — wg szczebla klubu. */
 function rekrutAI(s: StanGry, k: Klub, poz: import("./types").Pozycja): Zawodnik {
-  const z = nowyZawodnik(s, k.poziom + KALIBRACJA.naborAIOszczebel, poz);
+  const z = nowyZawodnik(s, k.poziom + zSzczebla(KALIBRACJA.naborAIOszczebel, k.poziom), poz);
   z.klubId = k.id;
   z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom);
   return z;

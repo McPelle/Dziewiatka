@@ -117,6 +117,13 @@ export function sumyKariery(k: WpisKariery[], biezacy?: { mecze: number; gole: n
 /** Naprawa (deterministyczna, bez losowania) — po niej sprawdzKariere zwraca pustą listę dla tego samego kontekstu.
  *  Stosowana do karier generowanych i starych zapisów; prawdziwe dane przechodzą przez nią jako zabezpieczenie. */
 export function naprawKariere(wej: WpisKariery[], ctx: KontekstKariery): WpisKariery[] {
+  let k = naprawRaz(wej, ctx);
+  // kroki naprawy wpływają na siebie (np. zdjęte wypożyczenie tworzy nowe nakładanie) — kilka przebiegów do zbieżności
+  for (let i = 0; i < 4 && sprawdzKariere(k, ctx).length; i++) k = naprawRaz(k, ctx);
+  return k;
+}
+
+function naprawRaz(wej: WpisKariery[], ctx: KontekstKariery): WpisKariery[] {
   const S = ctx.sezon;
   let k: WpisKariery[] = (wej ?? []).filter((w) => w && w.klub).map((w) => {
     const x: WpisKariery = { ...w, mecze: Math.max(0, Math.round(Number(w.mecze) || 0)), gole: Math.max(0, Math.round(Number(w.gole) || 0)) };
