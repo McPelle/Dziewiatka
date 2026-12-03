@@ -241,6 +241,11 @@ function zapisz(z: Zawodnik, a: Float64Array, ovr = true) {
 const FIZ_SZYBKIE: KluczUm[] = ["przysp", "szyb", "zwin"];
 const DOSW: KluczUm[] = ["dec", "opan", "przew", "ust", "konc", "kom", "przyw", "zesp"];
 const TECHNICZNE_POZIOM: KluczUm[] = ["podK", "podD", "przyj", "tech", "dryb", "wizja", "dec", "kreat", "dosr", "wolne"];
+// przynależność umiejętności (po indeksie) policzona raz — wyprowadzDetale jest wołane dla każdego nowego zawodnika
+// (start kariery: tysiące razy), a .includes() na listach w pętli po umiejętnościach było jego głównym kosztem
+const JEST_FIZ_SZ = KLUCZE_UM.map((k) => FIZ_SZYBKIE.includes(k));
+const JEST_DOSW = KLUCZE_UM.map((k) => DOSW.includes(k));
+const JEST_TECH = KLUCZE_UM.map((k) => TECHNICZNE_POZIOM.includes(k));
 
 /** Deterministycznie wyprowadza umiejętności z dotychczasowych atrybutów, pozycji, wieku, wzrostu, cech i DNA.
  *  Wynik: w każdej grupie średnia = dawny atrybut, a OVR na pozycji szczegółowej = dotychczasowy `z.umiej`. */
@@ -266,11 +271,11 @@ export function wyprowadzDetale(z: Zawodnik): Float64Array {
   for (let i = 0; i < N_UM; i++) {
     const k = KLUCZE_UM[i]; const gr = DEF_UM[k].grupa; if (gr === "ukr") continue;
     let o = 9 * (w[i] / maxW);
-    if (FIZ_SZYBKIE.includes(k)) o += wiek <= 20 ? 2 : wiek >= 29 ? -(wiek - 28) * 1.6 : 0;
+    if (JEST_FIZ_SZ[i]) o += wiek <= 20 ? 2 : wiek >= 29 ? -(wiek - 28) * 1.6 : 0;
     if (k === "wytrz" && wiek >= 30) o -= (wiek - 29);
     if (k === "sila") o += wiek <= 19 ? -4 : wiek >= 30 ? 1 : 0;
-    if (DOSW.includes(k)) o += wiek <= 20 ? -6 : wiek <= 23 ? -3 : wiek >= 28 ? Math.min(8, (wiek - 27) * 1.2) : 0;
-    if (TECHNICZNE_POZIOM.includes(k)) o -= sk;
+    if (JEST_DOSW[i]) o += wiek <= 20 ? -6 : wiek <= 23 ? -3 : wiek >= 28 ? Math.min(8, (wiek - 27) * 1.2) : 0;
+    if (JEST_TECH[i]) o -= sk;
     if (k === "sila" || k === "wytrz" || k === "skocz") o += sk * 0.8;
     if (k === "prac") o += sk * 0.5;
     // budowa ciała
@@ -283,17 +288,16 @@ export function wyprowadzDetale(z: Zawodnik): Float64Array {
     if (cechy.has("mur")) { if (k === "kryc" || k === "odb") o += 6; if (k === "glow") o += 4; }
     if (cechy.has("snajper") && (k === "wyk" || k === "opan")) o += 6;
     if (cechy.has("lider") && k === "przyw") o += 6;
-    if (cechy.has("weteran") && DOSW.includes(k)) o += 3;
+    if (cechy.has("weteran") && JEST_DOSW[i]) o += 3;
     o += (k === "wolne" || k === "rozne" || k === "karne" ? 12 : k === "piast" || k === "ekscen" ? 14 : 7) * g();
     off[i] = o;
   }
   const a = new Float64Array(N_UM);
   // zerowa średnia w grupie → podsumowanie grupy = dawny atrybut
-  for (const gk of KOMP_KLUCZE) {
-    const ent = Object.entries(KOMP[gk]) as [KluczUm, number][];
-    let s = 0, ws = 0; for (const [k, x] of ent) { s += off[IDX[k]] * x; ws += x; }
-    const m = s / ws;
-    for (const [k] of ent) a[IDX[k]] = klamp(baza[gk] + off[IDX[k]] - m);
+  for (const { g: gk, i: ix, w: wx, suma } of KOMP_IDX) { // = Object.entries(KOMP[gk]) w tej samej kolejności (wynik identyczny)
+    let s = 0; for (let j = 0; j < ix.length; j++) s += off[ix[j]] * wx[j];
+    const m = s / suma;
+    for (let j = 0; j < ix.length; j++) a[ix[j]] = klamp(baza[gk] + off[ix[j]] - m);
   }
   // poza grupami
   a[IDX.agr] = klamp(45 + 14 * g() + (cechy.has("nerwowy") ? 18 : 0) + (pozS === "SO" || pozS === "DP" ? 6 : 0) - (br ? 10 : 0), 5, 95);
