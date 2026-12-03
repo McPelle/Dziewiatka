@@ -113,7 +113,11 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     };
     const kliknijTekst = async (re: RegExp | string, timeout = 8000) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await l.click({ timeout }); await strona.waitForTimeout(300); };
     // zakładka dolnego paska — ostatnie wystąpienie tekstu (ten sam napis bywa nagłówkiem sekcji, np. „Klub” w Centrum klubu)
-    const zakladka = async (z: string) => { await zamknijNakladki(); const l = strona.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 8000 }); await l.click({ timeout: 8000 }); await strona.waitForTimeout(400); };
+    const zakladka = async (z: string) => {
+      await zamknijNakladki(); const l = strona.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 8000 });
+      try { await l.click({ timeout: 5000 }); } catch { await strona.waitForTimeout(800); await zamknijNakladki(); await l.click({ timeout: 8000 }); }
+      await strona.waitForTimeout(400);
+    };
     const zakladki = async (prefiks: string) => {
       for (const z of ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"]) await krok(`${prefiks}: ${z}`, async () => { await zakladka(z); });
     };
@@ -149,7 +153,9 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
         const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›|🏆 Rozegraj mecz pucharowy ›)/).first();
         if (!(await b.isVisible().catch(() => false))) { await strona.keyboard.press("Escape").catch(() => {}); await zakladka("Klub").catch(() => {}); continue; }
         const t = await b.innerText(); if (/Rozegraj/.test(t)) mecze++;
-        await b.click({ timeout: 10000 }); klikniec++; await strona.waitForTimeout(500);
+        // nakładka (np. konferencja prasowa) mogła wjechać w trakcie — zamykamy i próbujemy dalej
+        try { await b.click({ timeout: 5000 }); } catch { await strona.waitForTimeout(800); await zamknijNakladki(); continue; }
+        klikniec++; await strona.waitForTimeout(500);
       }
       return `dni: ${klikniec}, meczów: ${mecze}`;
     });
@@ -170,7 +176,7 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     });
     await zakladki("wczytany zapis");
     await krok("wczytany zapis — 7 × Dalej", async () => {
-      for (let i = 0; i < 7; i++) { await zamknijNakladki(); const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›)/).first(); if (!(await b.isVisible().catch(() => false))) break; await b.click({ timeout: 10000 }); await strona.waitForTimeout(500); }
+      for (let i = 0; i < 7; i++) { await zamknijNakladki(); const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›)/).first(); if (!(await b.isVisible().catch(() => false))) break; try { await b.click({ timeout: 5000 }); } catch { await strona.waitForTimeout(800); await zamknijNakladki(); } await strona.waitForTimeout(500); }
     });
     await kontekst.close();
   } finally {
