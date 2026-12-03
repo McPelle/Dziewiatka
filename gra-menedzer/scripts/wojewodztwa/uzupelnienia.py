@@ -21,6 +21,7 @@ from wspolne import ODSTEP, katalog_woj, konfig, log, norm, pobierz, wczytaj_jso
 ODSTEP["query.wikidata.org"] = 2.0
 PREF = {"ks", "lks", "gks", "mks", "uks", "luks", "gls", "lzs", "kp", "fc", "sks", "ts", "rks", "mlks", "glks", "ap", "zks", "oks", "pks", "wks",
         "cks", "kks", "ulks", "mgks", "klub", "sportowy", "ogks", "mgls", "gminny", "ludowy", "aks", "kts", "gkp", "sp", "ksp", "umks", "gluks", "mluks"}
+OGOLNY = re.compile(r"^(Stadion( Miejski| Gminny| MOSiR| OSiR)?|Boisko( Gminne| Sportowe| Szkolne| przy Szkole Podstawowej)?)$", re.I)  # jak macierz.ts
 REZ = re.compile(r"\s+(II|III|IV)(?=\s|$)")
 KOLORY = {"biały": "#ffffff", "czarny": "#000000", "czerwony": "#d7141a", "niebieski": "#0057b8", "zielony": "#1b8a3a", "żółty": "#ffd700",
           "pomarańczowy": "#f39200", "granatowy": "#1e2a50", "bordowy": "#800020", "fioletowy": "#6a1b9a", "błękitny": "#5aa9e6", "szary": "#808080",
@@ -126,6 +127,22 @@ def zastosuj(woj):
                 for pole in ("rok", "barwy"):
                     if po[b].get(pole) and not c.get(pole):
                         c[pole] = po[b][pole]
+    # nazwa własna obiektu z karty futbolowe.abceo.pl — tylko gdy obecna nazwa jest ogólna („Stadion Miejski”, „Boisko”)
+    # albo jej brak, adres stadionu na karcie zawiera ulicę/numer z protokołu (ten sam obiekt), a nazwa z karty nie jest ogólna
+    licz["stadionAbceo"] = 0
+    if os.path.exists(os.path.join(d, "abceo.json")):
+        import abceo
+        for fid, v in abceo.pary(woj).items():
+            c, a = m["kluby"][fid], v["karta"]
+            n = (a.get("stadion") or "").strip()
+            if not n or (c.get("stadion") and not OGOLNY.match(c["stadion"].strip())):
+                continue
+            if OGOLNY.match(re.sub(r"\s+(w|we)\s+.*$", "", n)) or re.search(r"orlik|płyta|boczne", n, re.I):
+                continue
+            ul = [w for w in abceo.tok((c.get("adres") or "").split(",")[0]) if len(w) >= 3]
+            if not ul or not all(w in abceo.tok(a.get("adresStadionu", "")) for w in ul):
+                continue
+            c["stadion"] = n; c["stadionZ"] = f"futbolowe.abceo.pl: {a['url']}"; licz["stadionAbceo"] += 1
     # kontrola (bez herbów — kontrola.py usuwa pliki PNG; herby prowadzi osobny etap)
     from kontrola import LIMIT
     from generuj import barwy_z_opisu

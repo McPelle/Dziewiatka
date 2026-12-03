@@ -8727,10 +8727,10 @@
    "lon": 21.615,
    "stadion": "Stadion KS Karpaty",
    "adres": "Legionów 1, Krosno",
-   "pojemnosc": null,
+   "pojemnosc": 5531,
    "oswietlenie": "ja",
    "nawierzchnia": "Naturrasen",
-   "pojemnoscZ": null,
+   "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=141&id_sezon=109",
    "wymiary": "105 x 66 m",
    "rok": 1963,
    "przydomek": "Karpaciarze",
@@ -18336,10 +18336,10 @@
  "model+": {
   "zrodlo": "90minut.pl (karty klubów)",
   "uzupelniono": {
-   "rok": 49,
-   "pojemnosc": 222,
-   "barwy": 254,
-   "wymiary": 266
+   "rok": 0,
+   "pojemnosc": 1,
+   "barwy": 0,
+   "wymiary": 0
   }
  },
  "model+abceo": {

@@ -445,14 +445,25 @@ export function naliczSezonDoKariery(z: Zawodnik, sezon?: number, klubGry?: stri
 /** Zawodnik przechodzi do klubu: zamyka poprzedni etap (z doliczeniem sezonu) i otwiera nowy. */
 export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   const o = wpisKarieryOtwarty(z);
-  if (o?.klub === klubNazwa) return; // już tu jest
-  if (o && !o.wypozyczenie && tenSamKlub(o.klub, klubNazwa) && !(z.macierzysty && z.klubId && z.macierzysty !== z.klubId && !tenSamKlub(s.kluby[z.macierzysty]?.nazwa ?? "", klubNazwa))) {
+  const wlasc = z.macierzysty ? s.kluby[z.macierzysty]?.nazwa : undefined;
+  // etap wypożyczenia (profil: „wypożyczenie z …”); do własnych rezerw to nie wypożyczenie (generatorKarier/sciezka.ts, R5)
+  const naWyp = !!z.macierzysty && !!z.klubId && z.macierzysty !== z.klubId && s.kluby[z.klubId]?.nazwa === klubNazwa && !(wlasc && tenSamKlub(wlasc, klubNazwa));
+  if (o?.klub === klubNazwa && (!o.wypozyczenie || naWyp)) return; // już tu jest
+  const wyzeruj = () => { z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; };
+  const numer = () => { const kl = z.klubId ? s.kluby[z.klubId] : undefined; if (kl && kl.nazwa === klubNazwa) nadajNumerNowemu(s, kl, z); };
+  const wlOtw = z.kariera.find((w) => w.do === null && !w.wypozyczenie);
+  if (o?.wypozyczenie && !naWyp && wlOtw && tenSamKlub(wlOtw.klub, klubNazwa)) {
+    // powrót z wypożyczenia: wypożyczenie się zamyka, etap klubu-właściciela trwa dalej (bez nowego etapu)
+    naliczSezonDoKariery(z, s.sezon); o.do = Math.max(o.od, s.sezon); wyzeruj(); z.zgranie = 30;
+    numer();
+    return;
+  }
+  if (o && !o.wypozyczenie && !naWyp && tenSamKlub(o.klub, klubNazwa)) {
     // pierwszy zespół ↔ rezerwy tego samego klubu: ten sam etap (sciezka.ts, R5) — dotychczasowy dorobek do właściwej rubryki
     naliczSezonDoKariery(z, s.sezon, toRezerwy(klubNazwa) ? undefined : toRezerwy(o.klub) ? undefined : `${o.klub} II`);
     if (toRezerwy(o.klub) && !toRezerwy(klubNazwa)) { o.rez = { mecze: (o.rez?.mecze ?? 0) + o.mecze, gole: (o.rez?.gole ?? 0) + o.gole }; o.mecze = 0; o.gole = 0; delete o.ck; o.klub = klubNazwa; }
-    z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0;
-    const kl = z.klubId ? s.kluby[z.klubId] : undefined;
-    if (kl && kl.nazwa === klubNazwa) nadajNumerNowemu(s, kl, z);
+    wyzeruj();
+    numer();
     return;
   }
   { // engine/koszulkaTransferu: ciekawostka „powrót” (do klubu, w którym już grał) — Twój klub albo szczebel centralny
@@ -461,13 +472,13 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   }
   if (o) {
     naliczSezonDoKariery(z, s.sezon);
-    o.do = s.sezon;
+    o.do = Math.max(o.od, s.sezon);
   }
+  // nowy etap własny zamyka wszystkie otwarte (także etap właściciela po wykupie/transferze z wypożyczenia);
+  // nowe wypożyczenie zamyka tylko inne wypożyczenia — etap właściciela trwa
+  for (const w of z.kariera) if (w.do === null && (!naWyp || w.wypozyczenie)) w.do = Math.max(w.od, s.sezon);
   z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; // sezonowa tabelka startuje w nowym klubie
   z.zgranie = 30; // nowy w zespole — chemia z drużyną niska, odbuduje się z meczami (C3)
-  const wlasc = z.macierzysty ? s.kluby[z.macierzysty]?.nazwa : undefined;
-  // etap wypożyczenia (profil: „wypożyczenie z …”); do własnych rezerw to nie wypożyczenie (generatorKarier/sciezka.ts, R5)
-  const naWyp = !!z.macierzysty && !!z.klubId && z.macierzysty !== z.klubId && s.kluby[z.klubId]?.nazwa === klubNazwa && !(wlasc && tenSamKlub(wlasc, klubNazwa));
   z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0, ...(naWyp ? { wypozyczenie: true, ...(wlasc ? { z: wlasc } : {}) } : {}) }];
   // Numer na koszulce w nowym klubie: zachowuje dotychczasowy, jeśli wolny; inaczej typowy dla pozycji (nadawany zawsze, od razu).
   // SIL-038: nazwy klubów nie są unikalne — najpierw klub, do którego zawodnik już należy (klubId), po nazwie tylko awaryjnie
