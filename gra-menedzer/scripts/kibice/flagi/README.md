@@ -9,7 +9,8 @@ Relacje kibiców (zgody/układy/kosy/derby) to osobny etap (`scripts/kibice/*.py
 ```
 npx tsx scripts/kibice/lista.ts                                   # lista klubów gry (dane/kluby.json, wspólna z relacjami)
 npx tsx scripts/kibice/flagi/stan.ts [stan.json]                  # 1. stan: % klubów z grupami/fanklubami/flagami/wyglądem per województwo i szczebel
-python3 -I scripts/kibice/flagi/pobierz_so.py                     # 2a. strony stadionowioprawcy.net do cache (karty ekip, oprawy, raporty meczowe)
+python3 -I scripts/kibice/flagi/pobierz_so.py [--nizsze]           # 2a. (--nizsze: najpierw raporty klubów III ligi i niżej)
+# strony stadionowioprawcy.net do cache (karty ekip, oprawy, raporty meczowe)
 python3 -I scripts/kibice/flagi/wyciagnij.py                      # 2b. wyciąg: karty ekip, opisy flag w raportach, zdjęcia klubu w raporcie → dane/wyciag.json
 python3 -I scripts/kibice/flagi/arkusze.py <katalog_roboczy>      # 2c. arkusze zdjęć 2×2 do odczytu wyglądu flag (zdjęcia tylko w katalogu roboczym)
 #    odczyt wyglądu → dane/odczyt.json (ręcznie / narzędziem: napis, kolory, układ, kształt, symbol + adresy źródła)
@@ -41,5 +42,6 @@ npx tsx scripts/kibice/flagi/test.ts                              # kontrola dan
   `Flaga.wyglad` = układ (`gladka`, `pasy_poziom`, `pasy_pion`, `obszycie`, `ramka`, `pol_pion`, `ukos`, `krzyz`, `szachownica`),
   kolory pól, kolor napisu, kształt (`plot`, `sektorowka`, `transparent`, `kij`), symbol (`herb`, `korona`, `gwiazda`, `kotwica`).
 - 2D: pas flag nad/pod boiskiem w podglądzie 2D meczu (`MeczNaZywo → PlotFlag2D`), lista flag w widoku klubu (`FlagaSvg`).
-- 3D: `Mecz3D.flagaMesh` bierze `tekst` i `kolory`; pełny wygląd po haku: w `flagaMesh` zamiast ręcznego rysowania tła/napisu
-  wywołać `rysujFlage(g, f, 384, 96)` z `src/ui/flagaRysunek.ts` (agent 3D).
+- 3D (`Mecz3D.tsx`): `flagaMesh(..., f?: Flaga)` rysuje teksturę generatorem `rysujFlage` w proporcji `proporcjaFlagi`
+  (płot młyna, barierka trybuny głównej, płot klatki gości, flagi gości przy wspólnym dopingu). Flagi na kijach: do 8 prawdziwych
+  flag w młynie (najpierw odczytane jako „kij”, potem ekipy/grupy; rozstawione po obrysie młyna) i 2 w klatce gości.
