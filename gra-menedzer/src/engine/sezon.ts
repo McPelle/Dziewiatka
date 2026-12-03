@@ -2322,7 +2322,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (i === 2 && /2\.? ?Liga|II liga/i.test(s.ligi[2].nazwa) && rodzenstwo(s.ligi[2].nazwa, s.ligi[3].nazwa).length) { /* bez grup-rodzeństwa (np. „Losowy region") — ogólny bilans */ const g = granicaIIiIII(s, gorna, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; spadajaPZPN = g.spadaja; }
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     // R101: klub gracza bez licencji na wyższy szczebel nie awansuje — miejsce przechodzi na kolejną drużynę tabeli
-    if (i <= 2 && awansuja.includes(s.mojKlub) && brakLicencjiNaAwans(s)) {
+    if (i <= 3 && awansuja.includes(s.mojKlub) && brakLicencjiNaAwans(s)) { // także licencja na 3. Ligę (IV liga → III liga, proces nadzwyczajny pkt 3.6)
       const kolejny = dolnaE.find((x) => x !== s.mojKlub && !awansuja.includes(x));
       awansuja = awansuja.filter((x) => x !== s.mojKlub).concat(kolejny ? [kolejny] : []);
       wiadomosc(s, `⛔ Brak licencji na ${s.ligi[i].nazwa}: mimo miejsca premiowanego awansem ${s.kluby[s.mojKlub].nazwa} zostaje w ${narzKlubu(s.ligi[i + 1].nazwa)}${kolejny ? ` — awansuje ${s.kluby[kolejny].nazwa}` : ""}.`);
@@ -2359,7 +2359,7 @@ function nowySezonWlasciwy(s: StanGry) {
     // WMZPN zał. 7 pkt 8, LZPN § 21: miejsce uzupełnia kolejna drużyna z ligi niżej).
     const bilansSpadkow = Math.min(ileSpada, bilansSurowy);
     if (reg && !spadajaPZPN && (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
-      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 2 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - bilansSpadkow);
+      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 3 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - bilansSpadkow);
       if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
         if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }
     }

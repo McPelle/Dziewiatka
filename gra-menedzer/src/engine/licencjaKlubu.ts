@@ -40,7 +40,7 @@ export function pojemnoscMeczowa(s: StanGry, k: Klub): number {
  *  wiosną decyzja. Wynik zapisany w s.licencjaAwans (sezon, przyznana, stadion zastępczy). */
 export function proceduraLicencyjna(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
-  const k = s.kluby[s.mojKlub]; if (!k || k.poziom < 2 || k.poziom > 4) return out; // awans na szczebel centralny (ESA, 1. i 2. Liga)
+  const k = s.kluby[s.mojKlub]; if (!k || k.poziom < 2 || k.poziom > 5) return out; // awans na szczebel centralny (ESA, 1., 2. i 3. Liga — IV liga: proces nadzwyczajny, System licencyjny PZPN 2026/27 pkt 3.6)
   const cel = k.poziom - 1, min = minPojemnoscLicencji(cel), ma = k.pojemnosc ?? 0;
   const nazwaCel = s.ligi[cel - 1]?.nazwa ?? `${cel}. poziom`;
   const komisja = "Komisja ds. Licencji Klubowych PZPN";
