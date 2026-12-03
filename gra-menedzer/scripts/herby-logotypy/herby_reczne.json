@@ -150,6 +150,16 @@
    "url": "https://bazaherbow.pl/wp-content/uploads/2024/02/PogonSokol_Lubaczow.png",
    "strona": "https://bazaherbow.pl/",
    "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1258": {
+   "url": "https://static.futbolowo.pl/assets/300/2/e/dcd9f95e4b5c7f9480d8b2a9f833c56c8533a2.png",
+   "strona": "https://lazy-lazowianka.futbolowo.pl/",
+   "opis": "futbolowo.pl: Łazowianka Łazy (k. Jarosławia) — strona klubu, B Klasa Jarosław 2026/27 (z LKS Munina, Olimpia Boratyn)"
+  },
+  "10016": {
+   "url": "https://static.futbolowo.pl/assets/300/3/c/17ee5811f185bf1e9dba26d02fa7b40482e2e3.png",
+   "strona": "https://lazy-lazowianka.futbolowo.pl/club/38549",
+   "opis": "futbolowo.pl: LKS Munina (klub 38549, B Klasa Jarosław 2026/27); ten sam znak co Delin Munina w bazaherbow.pl (poprzednia nazwa), napis LKS MUNINA"
   }
  },
  "wielkopolskie": {
@@ -376,9 +386,9 @@
   },
   "8634": {
    "zastap": true,
-   "url": "https://static.regiowyniki.pl/flags/8634.jpg",
-   "strona": "https://regiowyniki.pl/",
-   "opis": "regiowyniki.pl — herb GKS Bełchatów; plik z infoboksu Wikipedii („Stadion GKS Bełchatów (Poland).JPG”) to zdjęcie, nie herb"
+   "url": "https://static.futbolowo.pl/assets/300/9/1/331582f2c95c90f42bd3f89bad2e6a0fd14031.png",
+   "strona": "https://ksparadyz.futbolowo.pl/club/52",
+   "opis": "futbolowo.pl: GKS Bełchatów (klub 52) — herb klubu 300 px (ten sam plik co GKS II/III); wcześniej regiowyniki flags/8634 (100 px, znak Fundacji Akademia GKS — nie herb klubu); infoboks Wikipedii to zdjęcie stadionu"
   },
   "3979": {
    "zastap": true,

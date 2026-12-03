@@ -10,41 +10,41 @@ const k = (nazwa: string, miasto: string, skrot: string, stadion?: string, adres
 
 // IV liga, grupa podlaska (grupa X) (16) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Podlaskie/4_Liga/podlaska/
 export const POD_IV: KlubDane[] = [
-  k("KS Wasilków", "Wasilków", "KW", "Stadion Miejski", "Supraślska 21, Wasilków"),
+  k("KS Wasilków", "Wasilków", "KW", "Stadion Miejski w Wasilkowie", "Supraślska 21, Wasilków"), // stadion: https://www.europlan-online.de/stadion-miejski-w-wasilkowie/stadion-11557.html
   k("Warmia Grajewo", "Grajewo", "WG", "Stadion im. Witolda Terleckiego", "Piłsudskiego 32, Grajewo"),
-  k("ŁKS II Łomża", "Łomża", "ŁŁ", "Stadion MOSiR", "Zjazd 18, Łomża"),
+  k("ŁKS II Łomża", "Łomża", "ŁŁ", "Stadion Miejski w Łomży", "Zjazd 18, Łomża"), // stadion: https://pl.wikipedia.org/wiki/Stadion_Miejski_w_Łomży
   k("Czarni Czarna Białostocka", "Czarna Białostocka", "CCB", "Stadion Miejski", "Konopnickiej 7, Czarna Białostocka"),
-  k("Tur Bielsk Podlaski", "Bielsk Podlaski", "TBP", "Stadion MOSiR", "Elizy Orzeszkowej 19, Bielsk Podlaski"),
-  k("Ruch Wysokie Mazowieckie", "Wysokie Mazowieckie", "RWM", "Stadion Miejski", "1 Maja 14, Wysokie Mazowieckie"),
-  k("KS Michałowo", "Michałowo", "KM", "Stadion MOSiR", "Henryka Sienkiewicza 21a, Michałowo"),
-  k("Promień Mońki", "Mońki", "PM", "Stadion MOSiR", "Sportowa 1, Mońki"),
-  k("Hetman Tykocin", "Tykocin", "HT", "Stadion Miejski", "Jana Kochanowskiego 1, Tykocin"),
-  k("Wissa Szczuczyn", "Szczuczyn", "WS", "Stadion Miejski", "Majewskiego 13, Szczuczyn"),
+  k("Tur Bielsk Podlaski", "Bielsk Podlaski", "TBP", "Stadion MOSiR w Bielsku Podlaskim", "Elizy Orzeszkowej 19, Bielsk Podlaski"), // stadion: https://pl.wikipedia.org/wiki/Stadion_MOSiR_w_Bielsku_Podlaskim
+  k("Ruch Wysokie Mazowieckie", "Wysokie Mazowieckie", "RWM", "Stadion Miejski w Wysokiem Mazowieckiem", "1 Maja 14, Wysokie Mazowieckie"), // stadion: https://pl.wikipedia.org/wiki/Stadion_Miejski_w_Wysokiem_Mazowieckiem
+  k("KS Michałowo", "Michałowo", "KM", "Stadion Miejski w Michałowie", "Henryka Sienkiewicza 21a, Michałowo"), // stadion: https://www.europlan-online.de/stadion-miejski-micha%2526%2523322owo/stadion-19708.html
+  k("Promień Mońki", "Mońki", "PM", "Stadion MOSiR w Mońkach", "Sportowa 1, Mońki"), // stadion: https://www.europlan-online.de/stadion-mosir/stadion-4785.html
+  k("Hetman Tykocin", "Tykocin", "HT", "Stadion Miejski w Tykocinie", "Jana Kochanowskiego 1, Tykocin"), // stadion: https://www.europlan-online.de/stadion-miejski-w-tykocinie/stadion-19709.html
+  k("Wissa Szczuczyn", "Szczuczyn", "WS", "Stadion Miejski w Szczuczynie", "Majewskiego 13, Szczuczyn"), // stadion: https://www.europlan-online.de/stadion-miejski/stadion-4784.html
   k("Pionier Brańsk", "Brańsk", "PB", "Stadion ZS im. Armii Krajowej", "Armii Krajowej 7, Brańsk"),
   k("LZS Krynki", "Krynki", "LK", "Stadion OSiR", "Kościelna 24, Krynki"),
   k("Supraślanka Supraśl", "Supraśl", "SS", "Stadion Miejski", "Stanisława Konarskiego 2, Supraśl"),
-  k("Pomorzanka Sejny", "Sejny", "PS", "Stadion Miejski", "Konarskiego 12, Sejny"),
+  k("Pomorzanka Sejny", "Sejny", "PS", "Stadion Miejski w Sejnach", "Konarskiego 12, Sejny"), // stadion: https://www.europlan-online.de/stadion-miejski-w-sejnach/stadion-77747.html
   k("Krypnianka Krypno", "Krypno Kościelne", "KK", "Stadion UKS Krypnianka", "48, Krypno Kościelne"),
-  k("KS Śniadowo", "Śniadowo", "KŚ", "Stadion Gminny", "Kolejowa 15b, Śniadowo"),
+  k("KS Śniadowo", "Śniadowo", "KŚ", "Boisko w Śniadowie", "Kolejowa 15b, Śniadowo"), // stadion: https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-%2526%2523346niadowo/stadion-25781.html
 ];
 
 // Klasa okręgowa, grupa podlaska (16) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Podlaskie/Klasa_okregowa/podlaska/
 export const POD_OKR: KlubDane[] = [
-  k("KS II Wasilków", "Wasilków", "KW2", "Stadion Miejski", "Supraślska 21, Wasilków"),
+  k("KS II Wasilków", "Wasilków", "KW2", "Stadion Miejski w Wasilkowie", "Supraślska 21, Wasilków"), // stadion: https://www.europlan-online.de/stadion-miejski-w-wasilkowie/stadion-11557.html
   k("Jagiellonia III Białystok", "Białystok", "JB", "Ośrodek treningowy Jagiellonia", "Elewatorska 4, Białystok"),
   k("MOSP Białystok", "Białystok", "MB", "Stadion MOSP", "Świętokrzyska 15, Białystok"),
-  k("Orzeł Kolno", "Kolno", "OK", "Stadion Miejski", "Wojska Polskiego 40, Kolno"),
+  k("Orzeł Kolno", "Kolno", "OK", "Stadion Miejski w Kolnie", "Wojska Polskiego 40, Kolno"), // stadion: https://www.europlan-online.de/stadion-miejski-w-kolnie/stadion-6670.html
   k("CSP Unia 1976 Ciechanowiec", "Ciechanowiec", "CU1C", "Stadion Miejski", "Stadion 1, Ciechanowiec"),
-  k("Orlęta Czyżew", "Czyżew", "OC", "Stadion Miejski", "Zarzecze 15, Czyżew"),
-  k("Wigry II Suwałki", "Suwałki", "WS2", "Stadion Miejski", "Zarzecze 26, Suwałki"),
+  k("Orlęta Czyżew", "Czyżew", "OC", "Stadion Miejski im. 100-lecia Odzyskania Niepodległości", "Zarzecze 15, Czyżew"), // stadion: https://www.europlan-online.de/stadion-miejski-im-100-lecia-odzyskania-niepodleg%2526%2523322o%2526%2523347ci/stadion-46635.html
+  k("Wigry II Suwałki", "Suwałki", "WS2", "Stadion Miejski OSiR w Suwałkach", "Zarzecze 26, Suwałki"), // stadion: https://pl.wikipedia.org/wiki/Stadion_Miejski_w_Suwałkach
   k("Pogoń Łapy", "Łapy", "PŁ", "Stadion OKF", "Leśnikowska 18a, Łapy"),
-  k("Cresovia Siemiatycze", "Siemiatycze", "CS", "Stadion Miejski", "Nadrzeczna 29, Siemiatycze"),
+  k("Cresovia Siemiatycze", "Siemiatycze", "CS", "Stadion MOSiR w Siemiatyczach", "Nadrzeczna 29, Siemiatycze"), // stadion: https://www.europlan-online.de/stadion-mosir-siemiatycze/stadion-19706.html
   k("Rudnia Zabłudów", "Zabłudów", "RZ", "Stadion KS Rudnia", "Adama Mickiewicza 16, Zabłudów"),
   k("Sparta Augustów", "Augustów", "SA", "Stadion MOSiR", "Tytoniowa 1, Augustów"),
-  k("Sokół Sokółka", "Sokółka", "SS2", "Stadion Miejski", "Mariańska 31, Sokółka"),
-  k("Narew Choroszcz", "Choroszcz", "NC", "Stadion Miejski", "Żółtkowska 1, Choroszcz"),
-  k("Puszcza Hajnówka", "Hajnówka", "PH", "Stadion Miejski", "ks. Antoniego Dziewiatowskiego 2, Hajnówka"),
-  k("Sparta 1951 Szepietowo", "Szepietowo", "S1S", "Stadion Miejski", "Sportowa 5, Szepietowo"),
+  k("Sokół Sokółka", "Sokółka", "SS2", "Stadion OSiR w Sokółce", "Mariańska 31, Sokółka"), // stadion: https://pl.wikipedia.org/wiki/Stadion_OSiR-u_w_Sokółce
+  k("Narew Choroszcz", "Choroszcz", "NC", "Stadion Miejski w Choroszczy", "Żółtkowska 1, Choroszcz"), // stadion: https://www.europlan-online.de/stadion-miejski-w-choroszczy/stadion-77887.html
+  k("Puszcza Hajnówka", "Hajnówka", "PH", "Stadion OSiR w Hajnówce", "ks. Antoniego Dziewiatowskiego 2, Hajnówka"), // stadion: https://www.europlan-online.de/stadion-osir-hajn%25F3wka/stadion-11555.html
+  k("Sparta 1951 Szepietowo", "Szepietowo", "S1S", "Stadion Miejski w Szepietowie", "Sportowa 5, Szepietowo"), // stadion: https://www.europlan-online.de/stadion-miejski-szepietowo/stadion-19707.html
   k("GKS Gródek", "Gródek", "GG", "Stadion Zarzeczany", "Zarzeczany"),
 ];
 
@@ -54,7 +54,7 @@ export const POD_A_1: KlubDane[] = [
   k("GKS Stawiski", "Stawiski", "GS", undefined, "Cedrowska 17, Stawiski"),
   k("GKS Miastkowo", "Miastkowo", "GM", "Stadion Gminny", "Sportowa 1, Miastkowo"),
   k("Warmia II Grajewo", "Grajewo", "WG2"),
-  k("Biebrza Goniądz", "Goniądz", "BG", "Stadion Miejski", "Konstytucji 3 Maja 18, Goniądz"),
+  k("Biebrza Goniądz", "Goniądz", "BG", "Stadion Miejski w Goniądzu", "Konstytucji 3 Maja 18, Goniądz"), // stadion: https://www.europlan-online.de/stadion-miejski-w-goni%2526%2523261dzu/stadion-19710.html
   k("Wissa II Szczuczyn", "Szczuczyn", "WS3", "Boisko Szkolne", "Grunwaldzka 2, Szczuczyn"),
   k("Polonia Raczki", "Raczki", "PR"),
   k("Znicz Radziłów", "Radziłów", "ZR", "Boisko GKS Znicz", "Szkolna 1, Radziłów"),
@@ -62,7 +62,7 @@ export const POD_A_1: KlubDane[] = [
   k("Klonowa Suwałki", "Suwałki", "KS", "Boisko SP5", "Klonowa 51, Suwałki"),
   k("Lider Łomża", "Łomża", "LŁ"),
   k("Skra Wizna", "Wizna", "SW", "Boisko KS Skra", "Nadrzeczna, Wizna"),
-  k("Grab Janówka", "Janówka", "GJ", "Boisko Gminne", "Biernatki"),
+  k("Grab Janówka", "Janówka", "GJ", "Boisko w Biernatkach", "Biernatki"), // stadion: https://www.europlan-online.de/boisko-w-biernatkach/stadion-77750.html
 ];
 
 // Klasa A, grupa II (podlaska II) – Białystok i okolice (powiaty białostocki, sokólski, moniecki) (14) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Podlaskie/Klasa_A/podlaska_II/
@@ -70,13 +70,13 @@ export const POD_A_2: KlubDane[] = [
   k("GKS Grabówka", "Grabówka", "GG2", "Stadion Piłkarski", "Jodłowa 32, Grabówka"),
   k("Kora Korycin", "Korycin", "KK2", "Kora Arena", "Słowiańska, Korycin"),
   k("Korona Dobrzyniewo Duże", "Dobrzyniewo Duże", "KDD", "Stadion Gminny", "Ełcka 34, Dobrzyniewo Duże"),
-  k("Dąb Dąbrowa Białostocka", "Dąbrowa Białostocka", "DDB", "Stadion Miejski", "gen. Nikodema Sulika, Dąbrowa Białostocka"),
-  k("Magnat Juchnowiec Kościelny", "Juchnowiec Kościelny", "MJK", "Stadion Gminny", "Sportowa, Juchnowiec Dolny"),
+  k("Dąb Dąbrowa Białostocka", "Dąbrowa Białostocka", "DDB", "Stadion Miejski w Dąbrowie Białostockiej", "gen. Nikodema Sulika, Dąbrowa Białostocka"), // stadion: https://www.europlan-online.de/stadion-miejski/stadion-4693.html
+  k("Magnat Juchnowiec Kościelny", "Juchnowiec Kościelny", "MJK", "Stadion Gminny w Juchnowcu Dolnym", "Sportowa, Juchnowiec Dolny"), // stadion: https://www.europlan-online.de/stadion-gminny-w-juchnowcu-dolnym/stadion-46811.html
   k("Hetman Białystok", "Białystok", "HB", "Stadion Miejski - boisko boczne", "Słoneczna 1, Białystok"),
   k("Piast Białystok", "Białystok", "PB2", "Stadion Miejski - boisko boczne", "Słoneczna 1, Białystok"),
-  k("Pasja Kleosin", "Kleosin", "PK", "Stadion Gminny", "Sportowa, Juchnowiec Dolny"),
+  k("Pasja Kleosin", "Kleosin", "PK", "Stadion Gminny w Juchnowcu Dolnym", "Sportowa, Juchnowiec Dolny"), // stadion: https://www.europlan-online.de/stadion-gminny-w-juchnowcu-dolnym/stadion-46811.html
   k("Turośnianka Turośń Kościelna", "Turośń Kościelna", "TTK", "Stadion KS Turośnianka", "Kościelna, Turośń Kościelna"),
-  k("Jastrząb Knyszyn", "Knyszyn", "JK", "Stadion Miejski", "Białostocka 54, Knyszyn"),
+  k("Jastrząb Knyszyn", "Knyszyn", "JK", "Stadion Miejski w Knyszynie", "Białostocka 54, Knyszyn"), // stadion: https://www.europlan-online.de/stadion-miejski-w-knyszynie/stadion-77752.html
   k("Hattrick Białystok", "Białystok", "HB2"),
   k("Jasion Jasionówka", "Jasionówka", "JJ", "Boisko GOKSiT Jasion", "Grodzieńska, Jasionówka"),
   k("Leśna Białystok", "Białystok", "LB"),
@@ -90,7 +90,7 @@ export const POD_A_3: KlubDane[] = [
   k("Unia Ciechanowiec", "Ciechanowiec", "UC", "Boisko ZST", "Długa 130, Czartajew"),
   k("Olimpia II Zambrów", "Zambrów", "OZ", "Stadion Miejski / boisko boczne (sztuczna nawierzchnia)", "Stefana Wyszyńskiego 8, Zambrów"),
   k("Iskra Narew", "Narew", "IN", "Stadion LKS Iskra", "Adama Mickiewicza 81a, Narew"),
-  k("Cresovia II Siemiatycze", "Siemiatycze", "CS2", "Stadion Miejski", "Nadrzeczna 29, Siemiatycze"),
+  k("Cresovia II Siemiatycze", "Siemiatycze", "CS2", "Stadion MOSiR w Siemiatyczach", "Nadrzeczna 29, Siemiatycze"), // stadion: https://www.europlan-online.de/stadion-mosir-siemiatycze/stadion-19706.html
   k("Tur II Bielsk Podlaski", "Bielsk Podlaski", "TBP2", "Stadion Piliki", "176, Piliki"),
   k("Kolejarz Czeremcha", "Czeremcha", "KC", "Stadion ŚKS Kolejarz", "Długa, Czeremcha"),
   k("Żubr Drohiczyn", "Drohiczyn", "ŻD", "Boisko przy Zespole Szkół", "Warszawska 51, Drohiczyn"),

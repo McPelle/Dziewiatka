@@ -1,7 +1,7 @@
 // Budowa 3D — podgląd sylwetek obok siebie (bundlowany esbuildem przez scripts/budowa3d/szereg.mjs).
 // Ten sam kod co gra: stworzPostac → stworzModel → sylwetka3d (wzrost w cm, szerokość z wagi/BMI i somatotypu).
 import * as THREE from "three";
-import { ladujModele } from "../../../src/ui/three/pilkarzModel";
+import { ladujModele, klatkaRig } from "../../../src/ui/three/pilkarzModel";
 import { stworzPostac, animuj, type Postac } from "../../../src/ui/three/zawodnik3d";
 import { budowaOsoby, opisBudowy, type RolaBudowy } from "../../../src/engine/budowa";
 import { dnaOsoby, type RolaOsoby } from "../../../src/engine/dna";
@@ -63,12 +63,13 @@ export async function start() {
   if (widok.startsWith("jeden")) { const i = +(par.get("i") ?? 0), x = x0 + i * odst; cam.fov = 1.1; cam.updateProjectionMatrix(); cam.position.set(x + 8, 1.2, 57); cam.lookAt(x, 0.85, 0); }
   // animacja: stanie (pozy) albo bieg / główka
   const t0 = performance.now();
-  const ileKl = widok === "glowka" ? 5 : 40;
+  const ileKl = widok === "glowka" ? 7 : 40;
   for (let k = 0; k < ileKl; k++) {
     for (const p of postacie) {
       if (widok === "bieg") { p.g.position.z += 0.05; p.g.rotation.y = Math.PI / 2; }
       animuj(p, widok === "bieg" ? 3.2 : 0, 1 / 30);
       if (widok === "glowka" && k === 2) { p.poza = "glowka"; p.pozaT = 1; }
+      if (widok === "glowka" && k === ileKl - 1 && p.rig?.jednorazowa) { const a = p.rig.akcje[p.rig.jednorazowa]; if (a) a.time = 0.66; p.rig.ost = performance.now() / 1000; klatkaRig(p.rig); } // szczyt lotu w klipie
     }
     renderer.render(scena, cam);
     await new Promise((r) => setTimeout(r, widok === "glowka" ? 11 : 30));

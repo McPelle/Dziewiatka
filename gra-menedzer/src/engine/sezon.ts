@@ -2484,6 +2484,23 @@ function nowySezonWlasciwy(s: StanGry) {
       }
     }
   }
+  // Najniższa klasa po przesunięciach rezerw (IX/140 §2) i nowych zgłoszeniach: grupa nie rośnie ponad sufit regulaminowy
+  // (typowa +2, najwyżej +2 względem minionego sezonu, limit ZPN). Wcześniej przesunięte rezerwy dochodziły już PO limicie
+  // (np. ŁZPN klasa B gr. I: 10 → 15, gdy AKS SMS II i III zeszły z klasy A za pierwszym zespołem). Nadmiar odpada z dołu
+  // minionej tabeli (przeniesienie do innej grupy podokręgu), dopiero potem — świeże zgłoszenia.
+  if (klasaZmienna(s.ligi[s.ligi.length - 1].nazwa)) {
+    const ost = s.ligi.length - 1;
+    const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
+    const sufit = ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
+    const chronieni = new Set([s.mojKlub]);
+    const kolejka = [...[...tabele[ost]].reverse(), ...nowe[ost].filter((x) => !tabele[ost].includes(x) && !s.kluby[x]?.rezerwaDla).reverse()];
+    for (const ofiara of kolejka) {
+      if (nowe[ost].length <= sufit) break;
+      if (chronieni.has(ofiara) || !nowe[ost].includes(ofiara)) continue;
+      nowe[ost] = nowe[ost].filter((x) => x !== ofiara); if (!wychodza.includes(ofiara)) wychodza.push(ofiara);
+    }
+    if (process.env.DBG_GRUPA) console.error("CAP", sufit, nowe[ost].length, nowe[ost].map((x) => s.kluby[x].nazwa).join(", "));
+  }
   for (const id of wychodza) opuscPiramide(s, id);
   // rywale z baraży spoza symulacji, którzy nie awansowali — wracają do swoich rozgrywek (kadra nie jest już potrzebna)
   for (const id of s.barazeGracza?.sezon === s.sezon ? s.barazeGracza.tymczasowi ?? [] : []) if (s.kluby[id]?.pozaPiramida) opuscPiramide(s, id);
@@ -2806,6 +2823,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (k && (i === s.kluby[s.mojKlub].poziom - 1)) wiadomosc(s, `🗺 ${k.nazwa} gra w rozgrywkach swojego województwa (${wojKlubu(k)}) — korekta Wydziału Gier${nowy ? `; miejsce w ${dopKlubu(s.ligi[i].nazwa)} zajmuje ${s.kluby[nowy].nazwa}` : ""}.`);
     }
   }
+  if (process.env.DBG_GRUPA) console.error("KONIEC", nowe[nowe.length - 1].length, nowe[nowe.length - 1].map((x) => s.kluby[x].nazwa).join(", "));
   for (let i = 0; i < s.ligi.length; i++) {
     const liga = s.ligi[i];
     liga.kluby = nowe[i];

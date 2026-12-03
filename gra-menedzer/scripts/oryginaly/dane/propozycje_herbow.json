@@ -4810,11 +4810,11 @@
   }
  },
  "pomorskie|kolbudy merchel": {
-  "nazwa": "AP Merchel Kolbudy",
+  "nazwa": "Merchel Kolbudy",
   "miasto": "Kolbudy",
   "woj": "pomorskie",
   "druzyny": [
-   "AP Merchel Kolbudy"
+   "Merchel Kolbudy"
   ],
   "klucz": "zn-ap-merchel-kolbudy",
   "uwagi": [
@@ -4822,15 +4822,15 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/ap-merchel-kolbudy.png",
   "artykul": null,
-  "wersja": 4,
+  "wersja": 5,
   "kandydat": {}
  },
  "pomorskie|koleczkowo": {
-  "nazwa": "AP Koleczkowo",
+  "nazwa": "KKS Koleczkowo",
   "miasto": "Koleczkowo",
   "woj": "pomorskie",
   "druzyny": [
-   "AP Koleczkowo"
+   "KKS Koleczkowo"
   ],
   "klucz": "pom-ap-koleczkowo",
   "uwagi": [
@@ -4838,8 +4838,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-ap-koleczkowo.png",
   "artykul": null,
-  "wersja": 4,
-  "kandydat": {}
+  "wersja": 5,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/kks-koleczkowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/koleczkowo (herb https://futbolowe.abceo.pl/images/kluby/koleczkowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/koleczkowo.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 96,
+   "odleglosc": 123,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
  },
  "pomorskie|konarzyny sparta": {
   "nazwa": "Sparta Konarzyny",
@@ -5884,11 +5895,11 @@
   "druzyny": [
    "Czapla Kryry"
   ],
-  "klucz": null,
+  "klucz": "or-czapla-kryry",
   "uwagi": [
-   "generowany"
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
   ],
-  "plik": null,
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/oryginaly/czapla-kryry.png",
   "artykul": null,
   "wersja": 5,
   "kandydat": {}
@@ -6440,11 +6451,11 @@
   "druzyny": [
    "Błękitni Komorów (k. Świdnicy)"
   ],
-  "klucz": "nowy-dol-blekitni-komorow-k-swidnicy",
+  "klucz": null,
   "uwagi": [
-   "zdublowany z: Błękitni Komorów"
+   "generowany"
   ],
-  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-blekitni-komorow-k-swidnicy.png",
+  "plik": null,
   "artykul": null,
   "wersja": 5,
   "kandydat": {}
@@ -6568,6 +6579,50 @@
    "zdublowany z: GKS Waganiec"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/sadownik-waganiec.png",
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "śląskie|siodemka tychy": {
+  "nazwa": "Siódemka Tychy",
+  "miasto": "Tychy",
+  "woj": "śląskie",
+  "druzyny": [
+   "Siódemka Tychy",
+   "Siódemka II Tychy"
+  ],
+  "klucz": "nowy-sla-siodemka-tychy",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-siodemka-tychy.png",
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/siodemka-tychy.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/siodemka-tychy (herb https://futbolowe.abceo.pl/images/kluby/siodemka-tychy.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/siodemka-tychy.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 8,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "pomorskie|as kolbudy": {
+  "nazwa": "AS Kolbudy",
+  "miasto": "Kolbudy",
+  "woj": "pomorskie",
+  "druzyny": [
+   "AS Kolbudy"
+  ],
+  "klucz": "or-as-kolbudy",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/oryginaly/as-kolbudy.png",
   "artykul": null,
   "wersja": 5,
   "kandydat": {}

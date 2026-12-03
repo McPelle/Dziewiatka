@@ -335,7 +335,7 @@ const _stale = new WeakMap<object, Map<string, CzescStala>>();
 function czescStala(s: StanGry, k: Klub, f: FaktyKlubu): CzescStala {
   const st = stanSwiata(s);
   const moj = k.id === s.mojKlub;
-  const klucz = [st.ziarno, st.startSezon, k.id, k.poziom, poziomStartowy(s, k.id), s.sezon, st.meta.sez[k.id]?.length ?? 0, s.ligi.map((l) => l.nazwa).join("/"),
+  const klucz = [st.ziarno, st.startSezon, k.id, k.poziom, poziomStartowy(s, k.id), s.sezon, JSON.stringify(st.meta.sez[k.id] ?? null), s.ligi.map((l) => l.nazwa).join("/"),
     JSON.stringify(f), moj ? JSON.stringify([s.historia ?? null, s.trenerKariera ?? null]) : ""].join("\u0001");
   let mapa = _stale.get(s);
   if (!mapa) { mapa = new Map(); _stale.set(s, mapa); }

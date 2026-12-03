@@ -4,16 +4,6 @@
  "herby": [
   {
    "id": null,
-   "nazwa": "AKS SMS Łódź",
-   "liga": "IV liga łódzka",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
    "nazwa": "GKS Bełchatów",
    "liga": "IV liga łódzka",
    "klucz": "8634",
@@ -101,26 +91,6 @@
     "efektywna": 128,
     "ostrosc": 289.8
    }
-  },
-  {
-   "id": null,
-   "nazwa": "AKS SMS II Łódź",
-   "liga": "Klasa okręgowa — łódzka (Łódź)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "AKS SMS III Łódź",
-   "liga": "Klasa A — łódzka (gr. II)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,
@@ -231,16 +201,6 @@
     "efektywna": 128,
     "ostrosc": 489.5
    }
-  },
-  {
-   "id": null,
-   "nazwa": "MKS Krośniewianka",
-   "liga": "Klasa B — łódzka (gr. II)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,
@@ -773,16 +733,6 @@
     "efektywna": 128,
     "ostrosc": 296.1
    }
-  },
-  {
-   "id": null,
-   "nazwa": "ULKS Zryw Brzeźnio",
-   "liga": "Klasa B — łódzka (gr. VI)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,

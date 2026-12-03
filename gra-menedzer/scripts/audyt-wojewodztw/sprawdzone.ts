@@ -17,7 +17,6 @@ export const SPRAWDZONE: Record<string, Record<string, Sprawdzone>> = {
     "warmińsko-mazurskie": PP_BEZ_PODOKREGOW("rundy w grupach terytorialnych, bez podokręgów (Regulamin WPP WMZPN 2026/27)"),
     zachodniopomorskie: PP_BEZ_PODOKREGOW("rundy z losowaniem terytorialnym w drabince wojewódzkiej (Regulamin PP ZZPN 2026/27)", "https://zzpn.pl/images/WGiE/regulaminy/2026_2027/REGULAMIN_ROZGRYWEK_O_PUCHAR_POLSKI_2026__2027_v1.pdf"),
     "świętokrzyskie": PP_BEZ_PODOKREGOW("rundy I–IV w drabince wojewódzkiej (Regulamin PP ŚZPN 2025/26 §5–§10)", "https://szpnkielce.pl/wp-content/uploads/2025/08/Projekt-Regulaminu-Pucharu-Polski-SZPN-2025-2026-z-dn-28.07.2025.pdf"),
-    opolskie: { status: "nie-znaleziono", powod: "etap terytorialny (6 regionów, po 1 zwycięzcy — uchw. 73/NK/2025) istnieje, ale trofeów/nagród regionów nie potwierdzono: pilkaopolska.pl niedostępna (HTTP 503, 03.12.2026)" },
   },
   "superpuchar ZPN": {
     "kujawsko-pomorskie": { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono — ponownie 03.12.2026: wyszukiwarka wpisów kpzpn.pl (wp-json) „superpuchar”, „super puchar”, „superpucharu” — tylko Superpuchar Polski (futsal kobiet, sędziowie, bilety); pl.wikipedia — brak", zrodlo: "https://kpzpn.pl/wp-json/wp/v2/posts?search=superpuchar" },
@@ -26,17 +25,16 @@ export const SPRAWDZONE: Record<string, Record<string, Sprawdzone>> = {
     "śląskie": SP("slzpn.pl"), "warmińsko-mazurskie": SP("wmzpn.pl"), zachodniopomorskie: SP("zzpn.pl"),
     "małopolskie": { status: "nie-znaleziono", powod: "brak w danych i w wyszukiwarce malopolskizpn.pl (strona zwraca stronę zastępczą)" },
     pomorskie: { status: "nie-znaleziono", powod: "pomorskifutbol.pl bez wyszukiwarki; brak relacji w wynikach wyszukiwania" },
-    opolskie: { status: "nie-znaleziono", powod: "pilkaopolska.pl niedostępna (HTTP 503)" },
+    opolskie: { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono (wyszukiwarka pilkaopolska.pl, 03.12.2026: tylko Superpuchar Polski / futsal; regulamin rozgrywek OZPN 2026/27 go nie przewiduje)", zrodlo: "https://pilkaopolska.pl/?s=superpuchar" },
     "świętokrzyskie": { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono (wyszukiwarka szpnkielce.pl, 03.12.2026: „superpuchar” — 0 wyników; „puchar” — tylko Puchar Polski ŚZPN i futsal)", zrodlo: "https://szpnkielce.pl/?s=superpuchar" },
   },
   plebiscyty: {
     "dolnośląskie": PL("dzpn.pl: „plebiscyt”, „gala” — tylko gala 80-lecia DZPN"), "kujawsko-pomorskie": PL("kpzpn.pl"), podlaskie: PL("podlaskizpn.org"),
     "śląskie": PL("slzpn.pl"), zachodniopomorskie: PL("zzpn.pl; plebiscyty Urzędu Marszałkowskiego i dziennika są wielosportowe"),
     "świętokrzyskie": PL("„Świętokrzyskie Gwiazdy Sportu” — wielosportowy, organizują media"), pomorskie: PL("pomorskifutbol.pl bez wyszukiwarki"),
-    opolskie: PL("pilkaopolska.pl niedostępna, HTTP 503"),
   },
   "baraże": {
     lubuskie: { status: "nie-dotyczy", powod: "Regulamin rozgrywek LZPN 2026/27 art. 17 § 20: awanse bezpośrednie (najlepsi wicemistrzowie wg bilansu), baraż tylko PZPN o III ligę dla wicemistrza IV ligi (obsługiwany centralnie)", zrodlo: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf" },
-    opolskie: { status: "nie-znaleziono", powod: "wpis OZPN:OKR>A opisuje dwumecz 13. drużyn grup okręgowych o utrzymanie (§ 21) — nie potwierdzono ponownie (pilkaopolska.pl HTTP 503); silnik nie ma typu baraż międzygrupowy o utrzymanie (hak: engine/sezon.ts barazZpn)" },
+    opolskie: { status: "nie-dotyczy", powod: "Regulamin rozgrywek OZPN 2026/27 § 21: awanse bezpośrednie (IV liga — mistrz; okręgówka i klasa A — mistrz i wicemistrz; klasa B — mistrz), baraż PZPN o III ligę dla wicemistrza IV ligi (obsługiwany centralnie); jedyny baraż regionalny — dwumecz 13. drużyn grup okręgowych o utrzymanie, tylko przy nieparzystej liczbie spadkowiczów (ust. 5–8) — opisany w regulyZpn OPO:OKR>A (silnik nie ma typu baraż o utrzymanie, hak: engine/sezon.ts barazZpn)", zrodlo: "https://pilkaopolska.pl/download/regulamin-rozgrywek-4-ligi-i-klas-nizszych-2024-2025/?wpdmdl=37243" },
   },
 };

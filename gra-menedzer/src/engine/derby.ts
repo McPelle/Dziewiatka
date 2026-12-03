@@ -14,12 +14,14 @@ const afil = (n: string): string | undefined => {
   if (!_patroni || _patroni.n !== ile) _patroni = { n: ile, zbior: new Set([...Object.values(AFILIACJE_DODATKOWE), ...Object.values(AFILIACJE)]) };
   return _patroni.zbior.has(n) ? n : undefined; // patron sam dla siebie
 };
-type IndeksPar = { klucz: string; derby: Map<string, string>; przyjaznie: Map<string, string>; zgoda: Map<string, { nazwa?: string; typ: string }>; kosa: Map<string, { nazwa?: string }>; wrogie: Set<string>; zgodne: Set<string> };
+type IndeksPar = { klucz: string; dl: number[]; derby: Map<string, string>; przyjaznie: Map<string, string>; zgoda: Map<string, { nazwa?: string; typ: string }>; kosa: Map<string, { nazwa?: string }>; wrogie: Set<string>; zgodne: Set<string> };
 let _ix: IndeksPar | null = null;
 function indeks(): IndeksPar {
-  const klucz = `${DERBY.length}|${PRZYJAZNIE.length}|${RELACJE_KIBICOW.length}|${RYWALE_PATRONOW.length}|${WROGIE_OBOZY.length}|${ZGODNE_OBOZY.length}`;
-  if (_ix && _ix.klucz === klucz) return _ix;
-  const ix: IndeksPar = { klucz, derby: new Map(), przyjaznie: new Map(), zgoda: new Map(), kosa: new Map(), wrogie: new Set(), zgodne: new Set() };
+  // szybki test długości list (bez składania tekstu klucza przy każdym z tysięcy wywołań na kolejkę)
+  if (_ix && _ix.dl[0] === DERBY.length && _ix.dl[1] === PRZYJAZNIE.length && _ix.dl[2] === RELACJE_KIBICOW.length && _ix.dl[3] === RYWALE_PATRONOW.length && _ix.dl[4] === WROGIE_OBOZY.length && _ix.dl[5] === ZGODNE_OBOZY.length) return _ix;
+  const dl = [DERBY.length, PRZYJAZNIE.length, RELACJE_KIBICOW.length, RYWALE_PATRONOW.length, WROGIE_OBOZY.length, ZGODNE_OBOZY.length];
+  const klucz = dl.join("|");
+  const ix: IndeksPar = { klucz, dl, derby: new Map(), przyjaznie: new Map(), zgoda: new Map(), kosa: new Map(), wrogie: new Set(), zgodne: new Set() };
   const pierwszy = <T>(m: Map<string, T>, k: string, v: T) => { if (!m.has(k)) m.set(k, v); };
   for (const d of DERBY) pierwszy(ix.derby, parA(d.a, d.b), d.nazwa);
   for (const p of PRZYJAZNIE) pierwszy(ix.przyjaznie, parA(p.a, p.b), p.nazwa);
