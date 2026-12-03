@@ -443,18 +443,21 @@ export function wpisKarieryOtwarty(z: Zawodnik): WpisKariery | undefined {
 export function naliczSezonDoKariery(z: Zawodnik, sezon?: number, klubGry?: string) {
   const o = wpisKarieryOtwarty(z);
   if (!o) return;
-  if (klubGry && toRezerwy(klubGry) && !toRezerwy(o.klub) && tenSamKlub(klubGry, o.klub)) {
-    o.rez = { mecze: (o.rez?.mecze ?? 0) + z.mecze + (z.meczeRezerwy ?? 0), gole: (o.rez?.gole ?? 0) + z.gole };
-    return;
-  }
-  o.mecze += z.mecze; o.gole += z.gole;
-  // gole bez odnotowanych występów (część meczów niższych lig liczy tylko strzelców) — liczba meczów niepełna („N+”)
-  if (z.gole > Math.max(3, z.mecze * 3)) o.czesciowe = true;
-  if (z.poz === "BR" && z.czysteKonta) o.ck = (o.ck ?? 0) + z.czysteKonta;
-  if (z.meczeRezerwy) o.rez = { mecze: (o.rez?.mecze ?? 0) + z.meczeRezerwy, gole: o.rez?.gole ?? 0 };
+  // Własny zespół (z.mecze/z.gole) i inny zespół klubu (z.meczeRezerwy/z.goleRezerwy — powołania I↔II, engine/mecz.ts → zaliczWystep).
+  // Rubryka „rez” = mecze w zespole rezerw; etap pierwszego zespołu dostaje mecze w pierwszym zespole (R5, sciezka.ts).
+  const gra = klubGry && tenSamKlub(klubGry, o.klub) ? klubGry : o.klub;
+  const rezEtap = toRezerwy(o.klub); // etap nazwany zespołem rezerw — wszystko w jednym etapie
+  const wlasneWRez = !rezEtap && toRezerwy(gra), inneWRez = !rezEtap && !toRezerwy(gra);
+  const mR = z.meczeRezerwy ?? 0, gR = z.goleRezerwy ?? 0;
+  const m = (wlasneWRez ? 0 : z.mecze) + (inneWRez ? 0 : mR), g = (wlasneWRez ? 0 : z.gole) + (inneWRez ? 0 : gR);
+  const rm = (wlasneWRez ? z.mecze : 0) + (inneWRez ? mR : 0), rg = (wlasneWRez ? z.gole : 0) + (inneWRez ? gR : 0);
+  o.mecze += m; o.gole += g;
+  if (g > Math.max(3, m * 3)) o.czesciowe = true; // zabezpieczenie R7 (hat-trick+ w 1 meczu przed transferem) — przy spójnych statystykach praktycznie nie występuje
+  if (rm || rg) o.rez = { mecze: (o.rez?.mecze ?? 0) + rm, gole: (o.rez?.gole ?? 0) + rg };
+  if (z.poz === "BR" && z.czysteKonta && !wlasneWRez) o.ck = (o.ck ?? 0) + z.czysteKonta;
   // sezon rozegrany w grze (profil: rozwinięcie etapu) — raz na sezon, bez pustych wpisów
-  if (sezon !== undefined && (z.mecze || z.gole) && !(o.sez ?? []).some((x) => x[0] === sezon)) {
-    (o.sez ??= []).push([sezon, z.mecze, z.gole, ...(z.poz === "BR" ? [z.czysteKonta ?? 0] : [])] as [number, number, number, number?]);
+  if (sezon !== undefined && (m || g) && !(o.sez ?? []).some((x) => x[0] === sezon)) {
+    (o.sez ??= []).push([sezon, m, g, ...(z.poz === "BR" ? [wlasneWRez ? 0 : z.czysteKonta ?? 0] : [])] as [number, number, number, number?]);
   }
 }
 
@@ -465,7 +468,7 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   // etap wypożyczenia (profil: „wypożyczenie z …”); do własnych rezerw to nie wypożyczenie (generatorKarier/sciezka.ts, R5)
   const naWyp = !!z.macierzysty && !!z.klubId && z.macierzysty !== z.klubId && s.kluby[z.klubId]?.nazwa === klubNazwa && !(wlasc && tenSamKlub(wlasc, klubNazwa));
   if (o?.klub === klubNazwa && (!o.wypozyczenie || naWyp)) return; // już tu jest
-  const wyzeruj = () => { z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; };
+  const wyzeruj = () => { z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.meczeRezerwy = 0; z.goleRezerwy = 0; };
   const numer = () => { const kl = z.klubId ? s.kluby[z.klubId] : undefined; if (kl && kl.nazwa === klubNazwa) nadajNumerNowemu(s, kl, z); };
   const wlOtw = z.kariera.find((w) => w.do === null && !w.wypozyczenie);
   if (o?.wypozyczenie && !naWyp && wlOtw && tenSamKlub(wlOtw.klub, klubNazwa)) {
@@ -493,7 +496,7 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   // nowy etap własny zamyka wszystkie otwarte (także etap właściciela po wykupie/transferze z wypożyczenia);
   // nowe wypożyczenie zamyka tylko inne wypożyczenia — etap właściciela trwa
   for (const w of z.kariera) if (w.do === null && (!naWyp || w.wypozyczenie)) w.do = Math.max(w.od, s.sezon);
-  z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; // sezonowa tabelka startuje w nowym klubie
+  wyzeruj(); // sezonowa tabelka startuje w nowym klubie (także występy w innych zespołach — już doliczone do etapu)
   z.zgranie = 30; // nowy w zespole — chemia z drużyną niska, odbuduje się z meczami (C3)
   z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0, ...(naWyp ? { wypozyczenie: true, ...(wlasc ? { z: wlasc } : {}) } : {}) }];
   // Numer na koszulce w nowym klubie: zachowuje dotychczasowy, jeśli wolny; inaczej typowy dla pozycji (nadawany zawsze, od razu).

@@ -959,7 +959,7 @@ export function zagrajKolejke(s: StanGry) {
   migawkaDyscypliny(s); // generatorDyscypliny: żółte/pauzy ligi przed meczami (różnica po kolejce = nowe kary)
   { const mk = s.kluby[s.mojKlub]; if (mk && (mk.rezerwaDla || mk.rezerwaId)) {
     (s.ostatnieSklady ??= {})[s.mojKlub] = [...s.taktyka.sklad];
-    if (mk.rezerwaDla) for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; }
+    // występy w innym zespole klubu (meczeRezerwy) nalicza sam mecz — engine/mecz.ts → zaliczWystep (tylko ci, którzy zagrali)
   } }
   // Snapshot rozegranych meczów graczy Twojej ligi — po kolejce policzymy XI kolejki z przyrostu.
   const mojaL = mojaLiga(s);
@@ -1402,7 +1402,6 @@ function autoSkladAI(s: StanGry, klubId: string) {
   }
   if (kk.rezerwaDla || kk.rezerwaId) {
     (s.ostatnieSklady ??= {})[klubId] = [...sklad];
-    if (kk.rezerwaDla) for (const id of sklad) { const z = s.zawodnicy[id]; if (z) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; }
   }
   if (poziom >= 7 && szansa(0.5)) {
     const kadra = [...s.kluby[klubId].zawodnicy, ...(powolani ?? [])].filter((id) => !sklad.includes(id) && dostepny(s, s.zawodnicy[id]));
@@ -2867,7 +2866,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (z.rozwoj.length > 15) z.rozwoj = z.rozwoj.slice(-15);
       // Lista 2 #136–#137: rozwój zależny od minut w meczach o stawkę (ograny młody rośnie, „ławkowicz” stoi w miejscu)
       // i „późni” zawodnicy (część rozwija się dopiero po 24. roku życia) — wszystko w granicy potencjału.
-      { const kol = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30); const udzial = (z.mecze ?? 0) / kol; const zapas = z.potencjal - z.umiej;
+      { const kol = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30); const udzial = ((z.mecze ?? 0) + (z.meczeRezerwy ?? 0)) / kol; /* minuty w każdym zespole klubu (rezerwy też ogrywają) */ const zapas = z.potencjal - z.umiej;
         if (zapas > 0.5 && z.wiek <= 23) { if (udzial >= 0.5) rozwinAtrybuty(z, Math.min(zapas, los(0.4, 1.4))); else if (udzial < 0.15 && szansa(0.5)) rozwinAtrybuty(z, -los(0, 0.4)); }
         const pozny = (z.id.charCodeAt(z.id.length - 1) + z.id.length) % 12 === 0; // ok. 8% zawodników — późny rozwój (stała cecha)
         if (pozny && z.wiek >= 24 && z.wiek <= 27 && zapas > 1 && udzial >= 0.3) rozwinAtrybuty(z, Math.min(zapas, los(0.6, 1.8))); }
@@ -2878,7 +2877,7 @@ function nowySezonWlasciwy(s: StanGry) {
       z.asysty = 0;
       z.czysteKonta = 0;
       z.mecze = 0;
-      z.meczeJesien = 0; z.meczeRezerwy = 0;
+      z.meczeJesien = 0; z.meczeRezerwy = 0; z.goleRezerwy = 0;
       if (z.bonusy) z.bonusLicz = { g: 0, m: 0 }; // SIL-034: licznik premii od zera w nowym sezonie
       z.forma = 0;
       z.kondycja = 100;
@@ -2974,7 +2973,7 @@ function nowySezonWlasciwy(s: StanGry) {
     for (const id of ids) {
       const z = s.zawodnicy[id]; if (!z || z.klubId || odkr.has(id)) continue;
       naliczSezonDoKariery(z);
-      z.wiek++; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.mecze = 0; z.meczeJesien = 0; z.meczeRezerwy = 0; z.kartki = 0; z.forma = 0;
+      z.wiek++; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.mecze = 0; z.meczeJesien = 0; z.meczeRezerwy = 0; z.goleRezerwy = 0; z.kartki = 0; z.forma = 0;
       if (z.wiek >= (z.poz === "BR" ? 32 : 30)) rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * (z.poz === "BR" ? 0.55 : 1));
       if (!z.test && !chron.has(id) && konczyKariere(z, mojP)) koniec.add(id);
     }

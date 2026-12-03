@@ -373,6 +373,16 @@ function bonusCech(s: StanGry, linia: string[]): { atak: number; obrona: number 
 const liderNaBoisku = (s: StanGry, linia: string[]) => linia.some((id) => s.zawodnicy[id]?.cechy?.includes("lider"));
 
 /** Stały hash tekstu (FNV-1a) — stała tendencja arbitra z jego nazwiska. */
+/** Obserwatorzy rozegranych meczów (symulacja szybka) — testy spójności statystyk (scripts/statystyki/tester.ts); w grze pusta lista. */
+export const obserwatorzyMeczu: ((m: { dom: string; gosc: string; gd: number; gg: number; zdarzenia: Zdarzenie[]; naBoisku: Record<string, Set<string>> }) => void)[] = [];
+/** Występ zawodnika w meczu zespołu `klubId`: we własnym zespole → z.mecze; w innym zespole klubu (powołanie I↔II↔III,
+ *  PZPN IX/140) → z.meczeRezerwy. Dzięki temu mecze sezonu nie przekraczają meczów własnej drużyny (scripts/statystyki). */
+export function zaliczWystep(z: Zawodnik, klubId: string) {
+  if (z.klubId && z.klubId !== klubId) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; else z.mecze++;
+  z.meczeKariera = (z.meczeKariera ?? 0) + 1;
+}
+/** Gol (i asysta/czyste konto) tylko do tabeli zespołu, w którym zawodnik naprawdę zagrał. */
+const wInnymZespole = (z: Zawodnik, klubId: string) => !!z.klubId && z.klubId !== klubId;
 function hashTekst(t: string): number { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: boolean, opcje?: { domAtut?: number; derby?: boolean; mojTrening?: import("./types").Trening; mojaStrona?: "dom" | "gosc"; pogoda?: number; puchar?: "woj" | "polski"; /** stan boiska z generatora pogody: mnożnik ryzyka kontuzji */ boisko?: number }): Wynik {
@@ -443,14 +453,13 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     for (const id of d.sklad) {
       const z = s.zawodnicy[id];
       if (!z) continue;
-      z.mecze++;
-      z.meczeKariera = (z.meczeKariera ?? 0) + 1;
+      zaliczWystep(z, d.klubId);
       z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2.5); // chemia rośnie z każdym meczem w drużynie (C3)
       // Cechy behawioralne: nerwowy łapie więcej kartek, profesjonalista mniej.
       const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1)
         * (0.75 + U(z, "agr") / 200) * (1.29 - U(z, "temper") / 200) * (1.168 - U(z, "sport") / 333) * efekt(d.klubId).kartki // agresja, temperament, sportowa postawa, taktyka (pressing, krycie)
         * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1) * (sedziaStr[d.klubId] ?? 1); // presja na sędziego (generatorSedziow); kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
-      if (d.klubId === s.mojKlub && z.meczeKariera % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
+      if (d.klubId === s.mojKlub && (z.meczeKariera ?? 0) % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = d.klubId === s.mojKlub ? efekt(d.klubId).zmeczenie : 1; // pressing/tempo (taktyka) — i wytrzymałość zawodnika
         z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
       if (szansa(KK.czerwonaBezposrednia * czerwMn * emo * sedziaMn * kartkaMn)) {
@@ -552,7 +561,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       const zm = bench.splice(idx, 1)[0];
       const debiut = (zm.meczeKariera ?? 0) === 0 && zm.wiek <= 20 && !(zm.kariera ?? []).some((w) => (w.mecze ?? 0) > 0);
       linia[i] = zm.id; naBoisku.add(zm.id); sloty--; if (min > 46) wIIpol++;
-      zm.mecze++; zm.meczeKariera = (zm.meczeKariera ?? 0) + 1; zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(3, 10) * (90 - min) / 45);
+      zaliczWystep(zm, d.klubId); zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(3, 10) * (90 - min) / 45);
       const opisy: Record<string, string> = { kontuzja: out.poz === "BR" ? "za kontuzjowanego bramkarza" : "za kontuzjowanego", przerwa: "zmiana w przerwie", zmeczenie: "zmiana — zmęczenie", kartka: "zmiana — ochrona przed drugą żółtą", ofensywa: "zmiana ofensywna", czas: "zmiana w końcówce (gra na czas)" };
       zdarzenia.push({ min, klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, za: zaId, opis: (opisy[powod] ?? "zmiana") + (rz.powrotne ? " (zmiany powrotne)" : "") + (debiut ? " — DEBIUT" : "") });
       if (debiut && d.klubId === s.mojKlub && zZdarzeniami) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 Debiut! ${zm.imie} ${zm.nazwisko} (${zm.wiek} l.) zagrał pierwszy mecz w seniorskiej piłce — wszedł w ${min}. minucie.` });
@@ -719,7 +728,11 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     if (!zs.length) return; // brak uprawnionych zawodników na boisku (skrajny przypadek) — bez strzelców
     const ef = efekt(d.klubId);
     const kryty = kryj.cel && kryj.cel.klubId === d.klubId ? kryj.cel.id : undefined; // najgroźniejszy kryty indywidualnie
-    const mn = (z: Zawodnik, r: "strzaly" | "glowki" | "asysty") => (z.klubId === s.mojKlub ? wagaRoli(s, z, r) : 1) * (r === "strzaly" ? wagaStrzelcaInstr(s, z) : 1) * (z.id === kryty ? kryj.celWaga : 1);
+    // Kolejny gol tego samego zawodnika w meczu jest coraz mniej prawdopodobny (rywal podwaja krycie, faulowany, zmęczony):
+    // ×0,6 za każdego strzelonego już gola — dublety i hat-tricki zostają, ale „5 goli co mecz” dominatora szczebla już nie
+    // (realne rekordy sezonu: Ekstraklasa ~1 gol/mecz, IV–V liga ~1,5, klasa B ~2,5 — scripts/statystyki/tester.ts, S4).
+    const mn = (z: Zawodnik, r: "strzaly" | "glowki" | "asysty") => (z.klubId === s.mojKlub ? wagaRoli(s, z, r) : 1) * (r === "strzaly" ? wagaStrzelcaInstr(s, z) : 1) * (z.id === kryty ? kryj.celWaga : 1)
+      * (r !== "asysty" ? 0.6 ** (goleM.get(z.id) ?? 0) : 1);
     for (const g of lista) {
       // Gol samobójczy (C1): ~2% bramek — zdobywa je obrońca/bramkarz RYWALA; zaliczone drużynie (gd/gg), bez strzelca z ekipy.
       if (g.typ === "zGry" && szansa(0.028)) {
@@ -742,8 +755,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       else strzelec = wybierzWazone(zs, (z) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * Math.max(5, U(z, "wyk") * 0.55 + U(z, "bezP") * 0.25 + U(z, "opan") * 0.2) * mn(z, "strzaly"));
       // Asysta z rożnego dla wykonawcy dośrodkowań.
       let asystaZRoznego = false;
-      if (rozny) { const as = wyk("rozne"); if (as && as.id !== strzelec.id) { as.asysty++; asyM.set(as.id, (asyM.get(as.id) ?? 0) + 1); asystaZRoznego = true; } }
-      strzelec.gole++;
+      if (rozny) { const as = wyk("rozne"); if (as && as.id !== strzelec.id) { if (!wInnymZespole(as, d.klubId)) as.asysty++; asyM.set(as.id, (asyM.get(as.id) ?? 0) + 1); asystaZRoznego = true; } }
+      if (wInnymZespole(strzelec, d.klubId)) strzelec.goleRezerwy = (strzelec.goleRezerwy ?? 0) + 1; else strzelec.gole++;
       strzelec.goleKariera = (strzelec.goleKariera ?? 0) + 1;
       if (d.klubId === s.mojKlub && [25, 50, 100, 150, 200].includes(strzelec.goleKariera)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚽ Rekord: ${strzelec.imie} ${strzelec.nazwisko} strzelił ${strzelec.goleKariera}. gola w karierze!` });
       strzelec.forma = Math.min(5, strzelec.forma + 0.6); // gol napędza gorącą passę
@@ -760,7 +773,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         if (kandydaci.length) {
           const a = wybierzWazone(kandydaci, (z) => ({ NAP: 3, POM: 4, OBR: rodz === "glowa" ? 2.2 : 1.2, BR: 0.05 })[z.poz] * mn(z, "asysty")
             * Math.max(5, rodz === "glowa" ? U(z, "dosr") * 0.8 + U(z, "podK") * 0.2 : U(z, "podK") * 0.25 + U(z, "wizja") * 0.35 + U(z, "kreat") * 0.15 + U(z, "dosr") * 0.25));
-          a.asysty++; asyM.set(a.id, (asyM.get(a.id) ?? 0) + 1); asystaGola = a;
+          if (!wInnymZespole(a, d.klubId)) a.asysty++; asyM.set(a.id, (asyM.get(a.id) ?? 0) + 1); asystaGola = a;
         }
       }
       // Generator akcji: krótki kod budowy akcji (pełny opis leniwie w relacji) — bez Math.random, przebieg meczu bez zmian.
@@ -770,14 +783,17 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   gole(dom, pD.naBoisku, pG.naBoisku, listaGoli(gd1, gd, uD));
   gole(gosc, pG.naBoisku, pD.naBoisku, listaGoli(gg1, gg, uG));
 
-  const czysteKonto = (linia: string[], stracone: number) => {
+  const czysteKonto = (linia: string[], stracone: number, klubId: string, naBoisku: Set<string>) => {
     if (stracone > 0) return;
-    const br = linia.map((id) => s.zawodnicy[id]).find((z) => z && z.poz === "BR");
-    if (br) br.czysteKonta++;
+    const br = linia.map((id) => s.zawodnicy[id]).find((z) => z && z.poz === "BR" && naBoisku.has(z.id)); // tylko bramkarz, który grał
+    if (br && !wInnymZespole(br, klubId)) br.czysteKonta++;
   };
   // bramkarz z wyjściowego składu (gdy dostał czerwoną kartkę, czyste konto i tak należy do bramkarza, który grał)
-  czysteKonto([...pD.linia, ...dom.sklad], gg);
-  czysteKonto([...pG.linia, ...gosc.sklad], gd);
+  czysteKonto([...pD.linia, ...dom.sklad], gg, dom.klubId, pD.naBoisku);
+  czysteKonto([...pG.linia, ...gosc.sklad], gd, gosc.klubId, pG.naBoisku);
+  // Kluby wielozespołowe: zapamiętaj WSZYSTKICH, którzy zagrali (XI + wchodzący) — rezerwowy wprowadzony w wyższym zespole
+  // nie zagra w tej samej kolejce w niższym (zasada 48 h, engine/rezerwy.ts), więc nie dostanie dwóch występów w kolejce.
+  for (const [d, p] of [[dom, pD], [gosc, pG]] as const) { const k = s.kluby[d.klubId]; if (k && (k.rezerwaDla || k.rezerwaId)) (s.ostatnieSklady ??= {})[d.klubId] = [...p.naBoisku]; }
 
   // Ocena meczu 1–10 dla wszystkich, którzy zagrali (XI + wchodzący).
   const ocenDruzyne = (naBoisku: Set<string>, strzelone: number, stracone: number) => {
@@ -853,6 +869,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     };
   }
   // Obsada sędziowska (sedzia) policzona na początku meczu — patrz C2 wyżej.
+  if (obserwatorzyMeczu.length) for (const f of obserwatorzyMeczu) f({ dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia, naBoisku: { [dom.klubId]: pD.naBoisku, [gosc.klubId]: pG.naBoisku } });
   return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony };
 }
 
@@ -867,7 +884,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     const pz = s.kluby[zesp.klubId].poziom;
     for (const id of zesp.zagrali) {
       const z = s.zawodnicy[id]; if (!z) continue;
-      z.mecze++; z.meczeKariera = (z.meczeKariera ?? 0) + 1; z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2.5);
+      zaliczWystep(z, zesp.klubId); z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2.5);
       z.kondycja = Math.max(30, z.kondycja);
     }
     for (const k of m.kartki.filter((x) => x.klubId === zesp.klubId)) {
@@ -907,14 +924,14 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
   for (const g of m.gole) {
     if (g.typ === "samoboj") { zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "samoboj", zawodnikId: g.strzelec, opis: "gol samobójczy" }); continue; }
     const z = s.zawodnicy[g.strzelec]; if (!z) continue;
-    z.gole++; z.goleKariera = (z.goleKariera ?? 0) + 1; z.forma = Math.min(5, z.forma + 0.6);
+    if (wInnymZespole(z, g.klubId)) z.goleRezerwy = (z.goleRezerwy ?? 0) + 1; else z.gole++; z.goleKariera = (z.goleKariera ?? 0) + 1; z.forma = Math.min(5, z.forma + 0.6);
     const pr = [25000, 12000, 5000, 2000][s.kluby[g.klubId].poziom - 1] ?? 0; if (pr) { s.kluby[g.klubId].kasa -= pr; z.morale = Math.min(100, z.morale + 1); }
     goleM.set(z.id, (goleM.get(z.id) ?? 0) + 1);
     zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "gol", zawodnikId: z.id, opis: g.typ === "karny" ? "rzut karny" : opisSposobuZKodu(g.akcja), ...(g.akcja ? { akcja: g.akcja } : {}) }); // kod akcji z relacji na żywo (generatorAkcji/tla.ts)
     if (g.typ === "karny") zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "karny", zawodnikId: z.id, opis: "wykorzystany" });
-    if (g.asysta && s.zawodnicy[g.asysta]) { s.zawodnicy[g.asysta].asysty++; asyM.set(g.asysta, (asyM.get(g.asysta) ?? 0) + 1); }
+    if (g.asysta && s.zawodnicy[g.asysta]) { if (!wInnymZespole(s.zawodnicy[g.asysta], g.klubId)) s.zawodnicy[g.asysta].asysty++; asyM.set(g.asysta, (asyM.get(g.asysta) ?? 0) + 1); }
   }
-  const czyste = (zesp: typeof m.dom, stracone: number) => { if (stracone) return; const br = zesp.naBoisku.map((id) => s.zawodnicy[id]).find((z) => z?.poz === "BR"); if (br) br.czysteKonta++; };
+  const czyste = (zesp: typeof m.dom, stracone: number) => { if (stracone) return; const br = zesp.naBoisku.map((id) => s.zawodnicy[id]).find((z) => z?.poz === "BR"); if (br && !wInnymZespole(br, zesp.klubId)) br.czysteKonta++; };
   czyste(m.dom, m.gg); czyste(m.gosc, m.gd);
   const ocen = (zesp: typeof m.dom, str: number, stra: number) => {
     const w = str > stra ? 1 : str < stra ? -1 : 0;
