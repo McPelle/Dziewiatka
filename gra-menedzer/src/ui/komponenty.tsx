@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
+import { IkonaLubEmoji } from "./Ikona";
 
 /** Kolor oceny 1–100 w skali „jak w FM”: czerwień → pomarańcz → żółć → zieleń → turkus (elita). */
 export function kolorOceny(v: number): string {
@@ -90,7 +91,7 @@ export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = M.akcent2
     <View style={[st.karta, { padding: 0, overflow: "hidden" }, styl]}>
       <View style={[st.wiersz, { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: "rgba(255,255,255,0.025)", gap: 8 }]}>
         <View style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: akcent }} />
-        {ikona ? <Text style={{ fontSize: 15 }}>{ikona}</Text> : null}
+        {ikona ? <IkonaLubEmoji znak={ikona} rozmiar={17} kolor={akcent} /> : null}
         <Text style={{ flex: 1, color: "#dce8f5", fontSize: 12.5, fontWeight: "900", letterSpacing: 1.4, textTransform: "uppercase", fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
         {prawy}
       </View>
@@ -128,7 +129,7 @@ export function PustyStan({ ikona, tytul, podpowiedz, maly }: { ikona: string; t
   return (
     <View style={{ alignItems: "center", paddingVertical: maly ? 10 : 18, paddingHorizontal: 12 }}>
       <View style={{ width: maly ? 40 : 52, height: maly ? 40 : 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: K.liniaMocna, marginBottom: 8 }}>
-        <Text style={{ fontSize: maly ? 18 : 24, opacity: 0.85 }}>{ikona}</Text>
+        <IkonaLubEmoji znak={ikona} rozmiar={maly ? 20 : 26} kolor="#b9c8da" />
       </View>
       <Text style={{ color: K.tekst, fontSize: 14, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA }}>{tytul}</Text>
       {podpowiedz ? <Text style={{ color: K.szary, fontSize: 12.5, textAlign: "center", marginTop: 3, lineHeight: 17, fontFamily: CZCIONKA }}>{podpowiedz}</Text> : null}
@@ -167,7 +168,7 @@ export function Zakladki<T extends string>({ opcje, wartosc, na, styl }: { opcje
         return (
           <Pressable key={v} onPress={() => na(v)} accessibilityRole="tab" accessibilityState={{ selected: akt }}
             style={[{ flex: 1, minHeight: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }, akt && st.chipAktywny]}>
-            <Text style={{ color: akt ? K.naZlocie : K.szary, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>{et}</Text>
+            <Text style={{ color: akt ? M.naAkcencie : K.szary, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>{et}</Text>
           </Pressable>
         );
       })}

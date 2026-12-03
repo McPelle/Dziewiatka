@@ -8,6 +8,7 @@ API (PIL.Image RGBA na wejściu i wyjściu):
   biel(im, prog=226)                 — tylko biel połączona z brzegiem (jak herby.wytnij), bez skalowania
   grabcut(im, margines=0.01, it=8)   — OpenCV GrabCut: ramka = tło, środek = „prawdopodobnie herb”
   ksztalt(im, rodzaj, ramka)         — maska geometryczna: "kolo"/"elipsa" (tarcze okrągłe) wpisana w ramkę (x0,y0,x1,y1) w ułamkach
+  kolor(im, rgb, tol, mediana)    — tło w zadanym kolorze połączone z ramką (czarne narożniki, kropkowane tło)
   wielokat(im, punkty)               — maska ręczna z wielokąta (punkty w ułamkach szerokości/wysokości)
   wykoncz(im, maska, piorko=1.0)     — alfa z maski (wygładzona krawędź, usunięte drobne wyspy), kadr ciasny + 2% marginesu
 """
@@ -62,6 +63,31 @@ def biel(im, prog=226):
     return ~tlo
 
 
+def kolor(im, rgb=(0, 0, 0), tol=60, mediana=0):
+    """Tło = piksele połączone z ramką obrazu i bliskie zadanemu kolorowi (np. czarne narożniki, kropkowane tło po medianie)."""
+    src = _rgba(im)
+    if mediana:
+        src = src.filter(ImageFilter.MedianFilter(mediana))
+    a = np.asarray(src).astype(np.int32)
+    blisko = (np.abs(a[..., :3] - np.array(rgb)).sum(-1) <= tol) | (a[..., 3] < 16)
+    h, w = blisko.shape
+    tlo = np.zeros_like(blisko)
+    dq = deque()
+    for y in range(h):
+        for x in (0, w - 1):
+            if blisko[y, x] and not tlo[y, x]: tlo[y, x] = True; dq.append((y, x))
+    for x in range(w):
+        for y in (0, h - 1):
+            if blisko[y, x] and not tlo[y, x]: tlo[y, x] = True; dq.append((y, x))
+    while dq:
+        y, x = dq.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and blisko[ny, nx] and not tlo[ny, nx]:
+                tlo[ny, nx] = True; dq.append((ny, nx))
+    return ~tlo
+
+
 def grabcut(im, margines=0.01, it=8, ramka=None):
     import cv2
     a = np.asarray(_rgba(im).convert("RGB"))[..., ::-1].copy()
@@ -93,19 +119,19 @@ def wielokat(im, punkty):
     return np.asarray(m) > 127
 
 
-def _najwieksza(maska):
+def _najwieksza(maska, prog=0.01):
     import cv2
     n, lab, st, _ = cv2.connectedComponentsWithStats(maska.astype(np.uint8), 8)
     if n <= 1:
         return maska
-    duze = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 0.01 * maska.sum()]
+    duze = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= prog * maska.sum()]
     return np.isin(lab, duze)
 
 
-def wykoncz(im, maska, piorko=1.0, wypelnij=True):
+def wykoncz(im, maska, piorko=1.0, wypelnij=True, wyspy=0.01):
     import cv2
     im = _rgba(im)
-    m = _najwieksza(maska)
+    m = _najwieksza(maska, wyspy)
     if wypelnij:  # dziury całkowicie otoczone herbem wracają (tło nie wchodzi do środka tarczy)
         inv = (~m).astype(np.uint8)
         n, lab, st, _ = cv2.connectedComponentsWithStats(inv, 4)

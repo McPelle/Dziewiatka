@@ -17,6 +17,8 @@ from wspolne import DANE, katalog_woj, log, norm, pobierz, slug, wczytaj_json, z
 
 SO = "https://stadionowioprawcy.net"
 REZ = re.compile(r"\s+(II|III|IV)(?=\s|$)")
+# oczywiste literówki na kartach SO (para potwierdzona na karcie drugiej strony)
+ALIAS = {"RKS Radomski": "RKS Radomsko"}
 
 
 def ekipy(c):
@@ -91,7 +93,7 @@ def main():
                     g["flagi"].append(nazwa)
             for pole, typ in (("zgody", "zgoda"), ("uklady", "uklad"), ("kosy", "kosa")):
                 for y in v.get(pole, []):
-                    y2 = w_grze.get(norm(y))
+                    y2 = w_grze.get(norm(ALIAS.get(y, y)))
                     if not y2 or y2 == klub:
                         pom.append(f"{klub} — {y} ({typ}): klubu nie ma w grze"); continue
                     sek = "kosy" if typ == "kosa" else "zgody"

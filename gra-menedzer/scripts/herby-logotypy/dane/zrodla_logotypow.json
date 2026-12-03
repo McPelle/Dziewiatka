@@ -64,5 +64,196 @@
   ],
   "proporcja": 0.988,
   "uwagi": "znak ŁZPN z papieru firmowego związku (obraz 1786×301 w dokumentach lzpn.org); wycięte białe koło pod znakiem (pasy nagłówka poza kołem usunięte); logo w nagłówku lzpn.org ma tylko 63 px wysokości"
+ },
+ "_ligi": {
+  "IV liga mazowiecka": {
+   "plik": "assets/ligi/maz_iv-liga-mazowiecka.png",
+   "klucz": "maz_iv-liga-mazowiecka",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2025/08/4-liga-scaled.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.562
+  },
+  "V liga — mazowiecka (gr. I)": {
+   "plik": "assets/ligi/maz_v-liga-gr-i.png",
+   "klucz": "maz_v-liga-gr-i",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-5Liga-1-sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.562
+  },
+  "V liga — mazowiecka (gr. II)": {
+   "plik": "assets/ligi/maz_v-liga-gr-ii.png",
+   "klucz": "maz_v-liga-gr-ii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-5Liga-2-sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.561
+  },
+  "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)": {
+   "plik": "assets/ligi/maz_klasa-okregowa-ciechanow-ostroleka.png",
+   "klucz": "maz_klasa-okregowa-ciechanow-ostroleka",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Okregowa-Ciechanow-Ostroleka_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.506
+  },
+  "Klasa okręgowa — mazowiecka (Płock)": {
+   "plik": "assets/ligi/maz_klasa-okregowa-plock.png",
+   "klucz": "maz_klasa-okregowa-plock",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Plock_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.545
+  },
+  "Klasa okręgowa — mazowiecka (Radom)": {
+   "plik": "assets/ligi/maz_klasa-okregowa-radom.png",
+   "klucz": "maz_klasa-okregowa-radom",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Radom_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.545
+  },
+  "Klasa okręgowa — mazowiecka (Siedlce)": {
+   "plik": "assets/ligi/maz_klasa-okregowa-siedlce.png",
+   "klucz": "maz_klasa-okregowa-siedlce",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Siedlce_sponsor-1.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.545
+  },
+  "Klasa okręgowa — mazowiecka (Warszawa I)": {
+   "plik": "assets/ligi/maz_klasa-okregowa-warszawa-i.png",
+   "klucz": "maz_klasa-okregowa-warszawa-i",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Warszawa1_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.504
+  },
+  "Klasa okręgowa — mazowiecka (Warszawa II)": {
+   "plik": "assets/ligi/maz_klasa-okregowa-warszawa-ii.png",
+   "klucz": "maz_klasa-okregowa-warszawa-ii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Warszawa2_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.506
+  },
+  "Klasa A — mazowiecka (Ciechanów-Ostrołęka)": {
+   "plik": "assets/ligi/maz_klasa-a-ciechanow-ostroleka.png",
+   "klucz": "maz_klasa-a-ciechanow-ostroleka",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Ciechanow-Ostroleka_sponsor-1.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.562
+  },
+  "Klasa A — mazowiecka (Płock)": {
+   "plik": "assets/ligi/maz_klasa-a-plock.png",
+   "klucz": "maz_klasa-a-plock",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Plock_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.594
+  },
+  "Klasa A — mazowiecka (Radom I)": {
+   "plik": "assets/ligi/maz_klasa-a-radom-i.png",
+   "klucz": "maz_klasa-a-radom-i",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Radom1_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.562
+  },
+  "Klasa A — mazowiecka (Radom II)": {
+   "plik": "assets/ligi/maz_klasa-a-radom-ii.png",
+   "klucz": "maz_klasa-a-radom-ii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Radom2_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.562
+  },
+  "Klasa A — mazowiecka (Siedlce)": {
+   "plik": "assets/ligi/maz_klasa-a-siedlce.png",
+   "klucz": "maz_klasa-a-siedlce",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Siedlce_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.594
+  },
+  "Klasa A — mazowiecka (Warszawa I)": {
+   "plik": "assets/ligi/maz_klasa-a-warszawa-i.png",
+   "klucz": "maz_klasa-a-warszawa-i",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa1_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa A — mazowiecka (Warszawa II)": {
+   "plik": "assets/ligi/maz_klasa-a-warszawa-ii.png",
+   "klucz": "maz_klasa-a-warszawa-ii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa2_sponsor-1.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa A — mazowiecka (Warszawa III)": {
+   "plik": "assets/ligi/maz_klasa-a-warszawa-iii.png",
+   "klucz": "maz_klasa-a-warszawa-iii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa3_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.555
+  },
+  "Klasa A — mazowiecka (Warszawa IV)": {
+   "plik": "assets/ligi/maz_klasa-a-warszawa-iv.png",
+   "klucz": "maz_klasa-a-warszawa-iv",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa4_sponsor-1.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Płock)": {
+   "plik": "assets/ligi/maz_klasa-b-plock.png",
+   "klucz": "maz_klasa-b-plock",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Plock_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.594
+  },
+  "Klasa B — mazowiecka (Radom I)": {
+   "plik": "assets/ligi/maz_klasa-b-radom-i.png",
+   "klucz": "maz_klasa-b-radom-i",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Radom1_sponsor-1.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Radom II)": {
+   "plik": "assets/ligi/maz_klasa-b-radom-ii.png",
+   "klucz": "maz_klasa-b-radom-ii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Radom2_sponsor-1.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Warszawa I)": {
+   "plik": "assets/ligi/maz_klasa-b-warszawa-i.png",
+   "klucz": "maz_klasa-b-warszawa-i",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa1_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Warszawa II)": {
+   "plik": "assets/ligi/maz_klasa-b-warszawa-ii.png",
+   "klucz": "maz_klasa-b-warszawa-ii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa2_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Warszawa III)": {
+   "plik": "assets/ligi/maz_klasa-b-warszawa-iii.png",
+   "klucz": "maz_klasa-b-warszawa-iii",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa3_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Warszawa IV)": {
+   "plik": "assets/ligi/maz_klasa-b-warszawa-iv.png",
+   "klucz": "maz_klasa-b-warszawa-iv",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa4_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Warszawa V)": {
+   "plik": "assets/ligi/maz_klasa-b-warszawa-v.png",
+   "klucz": "maz_klasa-b-warszawa-v",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa5_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  },
+  "Klasa B — mazowiecka (Warszawa VI)": {
+   "plik": "assets/ligi/maz_klasa-b-warszawa-vi.png",
+   "klucz": "maz_klasa-b-warszawa-vi",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa6_sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "proporcja": 0.557
+  }
  }
 }

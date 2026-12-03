@@ -573,5 +573,1761 @@
    "pojemnosc": 800,
    "oswietlenie": "brak"
   }
+ },
+ "3609": {
+  "id": "1081",
+  "nazwa90": "Kłos Zaniemyśl",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1081&id_sezon=109",
+   "wymiary": "101 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3591": {
+  "id": "1565",
+  "nazwa90": "SKP Słupca",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1565&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 69 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3587": {
+  "id": "249",
+  "nazwa90": "Olimpia Koło",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=249&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 1600,
+   "wymiary": "106 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3569": {
+  "id": "799",
+  "nazwa90": "1922 Lechia Kostrzyn",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=799&id_sezon=109",
+   "barwy": "czerwono-biało-zielone",
+   "pojemnosc": 530,
+   "oswietlenie": "brak"
+  }
+ },
+ "3710": {
+  "id": "25777",
+  "nazwa90": "Poznańska 13 Poznań",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25777&id_sezon=109",
+   "pojemnosc": 100,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9369": {
+  "id": "25808",
+  "nazwa90": "Polonia 1912 II/Dąb Zaborowo (Leszno)",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25808&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7376": {
+  "id": "23166",
+  "nazwa90": "KKS 1925 II Kalisz",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23166&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "399": {
+  "id": "1052",
+  "nazwa90": "Jarota Jarocin",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1052&id_sezon=109",
+   "barwy": "żółto-niebiesko-czerwone",
+   "pojemnosc": 2500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3946": {
+  "id": "873",
+  "nazwa90": "Centra Ostrów Wielkopolski",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=873&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 12000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3898": {
+  "id": "9949",
+  "nazwa90": "Korona Wilkowice",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9949&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3804": {
+  "id": "771",
+  "nazwa90": "LKS Jankowy",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=771&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3800": {
+  "id": "1837",
+  "nazwa90": "Zawisza Łęka Opatowska",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1837&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "wymiary": "102 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3778": {
+  "id": "2421",
+  "nazwa90": "Orzeł Kawęczyn",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2421&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3765": {
+  "id": "1097",
+  "nazwa90": "Korona Piaski",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1097&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3758": {
+  "id": "13678",
+  "nazwa90": "Tęcza/Osa Osieczna",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13678&id_sezon=109",
+   "barwy": "czerwono-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3648": {
+  "id": "8526",
+  "nazwa90": "Orla Jutrosin",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8526&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 310,
+   "wymiary": "103 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3644": {
+  "id": "1107",
+  "nazwa90": "Krobianka Krobia",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1107&id_sezon=109",
+   "barwy": "biało-niebiesko-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3642": {
+  "id": "1514",
+  "nazwa90": "Rawia Rawicz",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1514&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1500,
+   "wymiary": "100 x 55 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "3580": {
+  "id": "924",
+  "nazwa90": "Dąbroczanka Pępowo",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=924&id_sezon=109",
+   "barwy": "zielono-czerwono-niebieskie",
+   "pojemnosc": 800,
+   "wymiary": "105 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1482": {
+  "id": "2490",
+  "nazwa90": "Sokół Bralin",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2490&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1478": {
+  "id": "24305",
+  "nazwa90": "Polonia 1908 Marcinki Kępno",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24305&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9006": {
+  "id": "25837",
+  "nazwa90": "KP II Piła",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25837&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6984": {
+  "id": "20005",
+  "nazwa90": "Noteć II Czarnków",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20005&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6805": {
+  "id": "931",
+  "nazwa90": "Drawa Krzyż Wielkopolski",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=931&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1500,
+   "wymiary": "100 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3730": {
+  "id": "2952",
+  "nazwa90": "Unia Ujście",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2952&id_sezon=109",
+   "barwy": "biało-czerwono-czarne",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "3727": {
+  "id": "1282",
+  "nazwa90": "Noteć Rosko",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1282&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 900,
+   "wymiary": "102 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3722": {
+  "id": "2954",
+  "nazwa90": "Noteć Miasteczko Krajeńskie",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2954&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3715": {
+  "id": "1354",
+  "nazwa90": "Orzeł Osiek nad Notecią",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1354&id_sezon=109",
+   "barwy": "niebiesko-biało-czarne",
+   "pojemnosc": 636,
+   "oswietlenie": "brak"
+  }
+ },
+ "3713": {
+  "id": "1578",
+  "nazwa90": "Sokół Kościerzyn Wielki",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1578&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3637": {
+  "id": "2341",
+  "nazwa90": "Iskra Krajenka",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2341&id_sezon=109",
+   "barwy": "niebieskie",
+   "pojemnosc": 3000,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3635": {
+  "id": "1588",
+  "nazwa90": "Sokół Szamocin",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1588&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 700,
+   "oswietlenie": "brak"
+  }
+ },
+ "3634": {
+  "id": "2339",
+  "nazwa90": "Pogoń Łobżenica",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2339&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "pojemnosc": 800,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3633": {
+  "id": "1730",
+  "nazwa90": "Unia Wapno",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1730&id_sezon=109",
+   "barwy": "czarno-zielono-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "99 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3627": {
+  "id": "2344",
+  "nazwa90": "GLKS Wysoka",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2344&id_sezon=109",
+   "barwy": "czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3622": {
+  "id": "2956",
+  "nazwa90": "Płomień Połajewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2956&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3571": {
+  "id": "2351",
+  "nazwa90": "Iskra Szydłowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2351&id_sezon=109",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
+  }
+ },
+ "3568": {
+  "id": "1140",
+  "nazwa90": "Leśnik Margonin",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1140&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1300,
+   "wymiary": "107 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8083": {
+  "id": "23235",
+  "nazwa90": "Koziołek Poznań",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23235&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7103": {
+  "id": "6540",
+  "nazwa90": "Błękitni Owińska",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6540&id_sezon=109",
+   "rok": 1989,
+   "zalozenie": "11 listopada 1989",
+   "barwy": "błękitno-białe",
+   "pojemnosc": 1800,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6835": {
+  "id": "18126",
+  "nazwa90": "LZS Otorowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18126&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6830": {
+  "id": "2340",
+  "nazwa90": "Sokół Mieścisko",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2340&id_sezon=109",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "6807": {
+  "id": "19043",
+  "nazwa90": "Lider Swarzędz",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19043&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3867": {
+  "id": "13650",
+  "nazwa90": "Antares Zalasewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13650&id_sezon=109",
+   "rok": 2008,
+   "zalozenie": "24 listopada 2008",
+   "barwy": "niebiesko-biało-pomarańczowe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3858": {
+  "id": "2979",
+  "nazwa90": "Clescevia Kleszczewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2979&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "3856": {
+  "id": "2966",
+  "nazwa90": "LKS Lipa",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2966&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3851": {
+  "id": "7639",
+  "nazwa90": "Złoci Złotkowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7639&id_sezon=109",
+   "pojemnosc": 300,
+   "wymiary": "96 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3835": {
+  "id": "6800",
+  "nazwa90": "Warta Wartosław",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6800&id_sezon=109",
+   "barwy": "bialo-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "101 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3707": {
+  "id": "5433",
+  "nazwa90": "Przemysław Poznań",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5433&id_sezon=109",
+   "barwy": "biało-zielono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "3698": {
+  "id": "889",
+  "nazwa90": "Concordia Murowana Goślina",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=889&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 1500,
+   "oswietlenie": "brak"
+  }
+ },
+ "3695": {
+  "id": "6793",
+  "nazwa90": "Rzemieślnik Kwilcz",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6793&id_sezon=109",
+   "rok": 1994,
+   "zalozenie": "6 września 1994",
+   "barwy": "żółto-niebieskie",
+   "wymiary": "92 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3691": {
+  "id": "15386",
+  "nazwa90": "Tarnovia II Tarnowo Podgórne",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15386&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3621": {
+  "id": "6539",
+  "nazwa90": "Suchary Suchy Las",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6539&id_sezon=109",
+   "rok": 1995,
+   "zalozenie": "15 sierpnia 1995",
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3619": {
+  "id": "1469",
+  "nazwa90": "Polonia Poznań",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1469&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "105 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9677": {
+  "id": "27834",
+  "nazwa90": "Lampart Poznań",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27834&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6478": {
+  "id": "174",
+  "nazwa90": "Luboński KS",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=174&id_sezon=109",
+   "rok": 1943,
+   "zalozenie": "3 marca 1943",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 300,
+   "wymiary": "105 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3864": {
+  "id": "17060",
+  "nazwa90": "KSGB Manieczki",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17060&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3846": {
+  "id": "17059",
+  "nazwa90": "Canarinhos Skórzewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17059&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3746": {
+  "id": "1015",
+  "nazwa90": "Helios Czempiń",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1015&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "3744": {
+  "id": "8520",
+  "nazwa90": "Dąb Kębłowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8520&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3682": {
+  "id": "9333",
+  "nazwa90": "NKS Niepruszewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9333&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
+  }
+ },
+ "3676": {
+  "id": "5659",
+  "nazwa90": "Promień Opalenica",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5659&id_sezon=109",
+   "rok": 1924,
+   "zalozenie": "7 kwietnia 1924",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 3000,
+   "wymiary": "110 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3671": {
+  "id": "6791",
+  "nazwa90": "Orzeł Granowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6791&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3646": {
+  "id": "1320",
+  "nazwa90": "Orkan Chorzemin",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1320&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 550,
+   "wymiary": "102 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3605": {
+  "id": "1374",
+  "nazwa90": "Patria Buk",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1374&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 1000,
+   "wymiary": "106 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3602": {
+  "id": "358",
+  "nazwa90": "Sokół Rakoniewice",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=358&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 300,
+   "wymiary": "105 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3601": {
+  "id": "6804",
+  "nazwa90": "Spójnia Strykowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6804&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "103 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3596": {
+  "id": "2978",
+  "nazwa90": "Orkan Konarzewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2978&id_sezon=109",
+   "barwy": "niebiesko-pomarańczowe",
+   "wymiary": "116 x 74 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3595": {
+  "id": "5430",
+  "nazwa90": "Wielkopolska Komorniki",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5430&id_sezon=109",
+   "wymiary": "110 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3575": {
+  "id": "798",
+  "nazwa90": "1920 Mosina",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=798&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 4000,
+   "wymiary": "100 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7648": {
+  "id": "12208",
+  "nazwa90": "GKS Jaraczewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12208&id_sezon=109",
+   "barwy": "biało-żółto-czerwono-granatowe",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "7473": {
+  "id": "20885",
+  "nazwa90": "MTS Pawłowice",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20885&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3938": {
+  "id": "2445",
+  "nazwa90": "LZS Cielcza",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2445&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 300,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3895": {
+  "id": "12886",
+  "nazwa90": "Błękitni Kąkolewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12886&id_sezon=109",
+   "barwy": "błękitne",
+   "oswietlenie": "brak"
+  }
+ },
+ "3757": {
+  "id": "3286",
+  "nazwa90": "Ruch Bojanowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3286&id_sezon=109",
+   "rok": 1920,
+   "zalozenie": "1 maja 1920",
+   "pojemnosc": 700,
+   "oswietlenie": "brak"
+  }
+ },
+ "3756": {
+  "id": "10047",
+  "nazwa90": "LUKS Stare Bojanowo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10047&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "3751": {
+  "id": "857",
+  "nazwa90": "Brenewia Wijewo",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=857&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "oswietlenie": "brak"
+  }
+ },
+ "3742": {
+  "id": "3288",
+  "nazwa90": "Helios Bucz",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3288&id_sezon=109",
+   "rok": 1995,
+   "zalozenie": "6 kwietnia 1995",
+   "wymiary": "103 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3708": {
+  "id": "2980",
+  "nazwa90": "Zawisza Dolsk",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2980&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3653": {
+  "id": "7845",
+  "nazwa90": "LZS Stare Oborzyska",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7845&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "wymiary": "100 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3647": {
+  "id": "6868",
+  "nazwa90": "Rydzyniak Rydzyna",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6868&id_sezon=109",
+   "barwy": "bordowo-granatowe",
+   "pojemnosc": 500,
+   "wymiary": "102 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3645": {
+  "id": "2354",
+  "nazwa90": "Wisła Borek Wielkopolski",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2354&id_sezon=109",
+   "rok": 1919,
+   "zalozenie": "12 czerwca 1919",
+   "barwy": "czerwono-biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3640": {
+  "id": "1441",
+  "nazwa90": "Pogoń Śmigiel",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1441&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3588": {
+  "id": "10487",
+  "nazwa90": "PKS Racot",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10487&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "200 lx"
+  }
+ },
+ "1468": {
+  "id": "826",
+  "nazwa90": "Biały Orzeł Koźmin Wielkopolski",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=826&id_sezon=109",
+   "rok": 1926,
+   "zalozenie": "20 czerwca 1926",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "6822": {
+  "id": "3284",
+  "nazwa90": "Piast Nowy Belęcin",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3284&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6981": {
+  "id": "19839",
+  "nazwa90": "Ostrovia 1909 II Ostrów Wielkopolski",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19839&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6980": {
+  "id": "19858",
+  "nazwa90": "Las Kuczków",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19858&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3941": {
+  "id": "3081",
+  "nazwa90": "Huragan Szczury",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3081&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3940": {
+  "id": "2458",
+  "nazwa90": "Ogniwo Łąkociny",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2458&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 100,
+   "wymiary": "95 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3908": {
+  "id": "10855",
+  "nazwa90": "KS Rogaszyce",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10855&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3907": {
+  "id": "2463",
+  "nazwa90": "Płomień Opatów",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2463&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3806": {
+  "id": "16036",
+  "nazwa90": "OKS Ostrów Wielkopolski",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16036&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3802": {
+  "id": "24381",
+  "nazwa90": "KP Słupia",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24381&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3799": {
+  "id": "2470",
+  "nazwa90": "LZS Doruchów",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2470&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3798": {
+  "id": "1222",
+  "nazwa90": "Masovia Kraszewice",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1222&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "oswietlenie": "brak"
+  }
+ },
+ "3582": {
+  "id": "1748",
+  "nazwa90": "Victoria Ostrzeszów",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1748&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 2000,
+   "wymiary": "104 x 69 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1483": {
+  "id": "2479",
+  "nazwa90": "Piast Czekanów",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2479&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1481": {
+  "id": "1288",
+  "nazwa90": "Odolanovia Odolanów",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1288&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "1477": {
+  "id": "2488",
+  "nazwa90": "Czarni Dobrzyca",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2488&id_sezon=109",
+   "barwy": "czarno-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "1469": {
+  "id": "13359",
+  "nazwa90": "Stal Pleszew",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13359&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3797": {
+  "id": "2489",
+  "nazwa90": "Pelikan Grabów nad Prosną",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 0.6,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2489&id_sezon=109",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "8767": {
+  "id": "2412",
+  "nazwa90": "Błękitni Psary Polskie",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2412&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8100": {
+  "id": "25062",
+  "nazwa90": "Orły Zagórów",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25062&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "402": {
+  "id": "19231",
+  "nazwa90": "Tur 1921 Turek",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19231&id_sezon=109",
+   "barwy": "zielono-żółto-czarne",
+   "pojemnosc": 2400,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3819": {
+  "id": "1098",
+  "nazwa90": "Korona/Pogoń Stawiszyn",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1098&id_sezon=109",
+   "barwy": "niebiesko-czerwono-zielone",
+   "pojemnosc": 200,
+   "wymiary": "110 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3817": {
+  "id": "6593",
+  "nazwa90": "CKS Zbiersk",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6593&id_sezon=109",
+   "barwy": "biało-czerwono-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3788": {
+  "id": "2417",
+  "nazwa90": "Czarni Ostrowite (k. Konina)",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2417&id_sezon=109",
+   "barwy": "czarno-żółto-zielone",
+   "pojemnosc": 150,
+   "oswietlenie": "brak"
+  }
+ },
+ "3787": {
+  "id": "2424",
+  "nazwa90": "Strażak Licheń Stary",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2424&id_sezon=109",
+   "rok": 1999,
+   "zalozenie": "21 grudnia 1999",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 100,
+   "wymiary": "95 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3785": {
+  "id": "1855",
+  "nazwa90": "Zjednoczeni Rychwał",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1855&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "106 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3783": {
+  "id": "14352",
+  "nazwa90": "Górnik II Konin",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14352&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "3779": {
+  "id": "6582",
+  "nazwa90": "Teleszyna Przykona",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6582&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "16 lipca 2003",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3768": {
+  "id": "1344",
+  "nazwa90": "Orzeł Grzegorzew",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1344&id_sezon=109",
+   "rok": 1971,
+   "zalozenie": "21 lipca 1971",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "110 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3656": {
+  "id": "964",
+  "nazwa90": "GKS Sompolno",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=964&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1200,
+   "wymiary": "102 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3655": {
+  "id": "840",
+  "nazwa90": "Błękitni Mąkolno",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=840&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1480": {
+  "id": "13664",
+  "nazwa90": "Zieloni Koźminek",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13664&id_sezon=109",
+   "rok": 2008,
+   "zalozenie": "31 marca 2008",
+   "barwy": "zielono-czarno-białe",
+   "pojemnosc": 200,
+   "wymiary": "101 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1479": {
+  "id": "8453",
+  "nazwa90": "KS Opatówek",
+  "grupa90": "Klasa okręgowa Red Box 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8453&id_sezon=109",
+   "barwy": "czerwono-biało-czerwone",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "9163": {
+  "id": "26761",
+  "nazwa90": "Sparta II Złotów",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26761&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8451": {
+  "id": "23253",
+  "nazwa90": "Naprzód Stara Wiśniewka",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23253&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7975": {
+  "id": "22467",
+  "nazwa90": "Piast Skic",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22467&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7476": {
+  "id": "2962",
+  "nazwa90": "Iskra Czernice",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2962&id_sezon=109",
+   "rok": 1954,
+   "zalozenie": "1 września 1954",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "96 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3872": {
+  "id": "2973",
+  "nazwa90": "Błękitni Kuźnica Czarnkowska",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2973&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3735": {
+  "id": "10110",
+  "nazwa90": "KS Leżenica",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10110&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3725": {
+  "id": "2961",
+  "nazwa90": "Iskra Bądecz",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2961&id_sezon=109",
+   "barwy": "niebiesko-czarno-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3723": {
+  "id": "16099",
+  "nazwa90": "Błyskawica Nieżychowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16099&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3721": {
+  "id": "2352",
+  "nazwa90": "Stella Białośliwie",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2352&id_sezon=109",
+   "rok": 1923,
+   "zalozenie": "3 lipca 1923",
+   "barwy": "niebiesko-fioletowe",
+   "wymiary": "120 x 90 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3719": {
+  "id": "1687",
+  "nazwa90": "Tarnovia Tarnówka",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1687&id_sezon=109",
+   "rok": 1948,
+   "zalozenie": "1 stycznia 1948",
+   "barwy": "żółto-zielono-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "104 x 59 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3717": {
+  "id": "2955",
+  "nazwa90": "Zjednoczeni Kaczory",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2955&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 700,
+   "wymiary": "103 x 58 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3716": {
+  "id": "1209",
+  "nazwa90": "Łobzonka Wyrzysk",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1209&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 700,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3712": {
+  "id": "1867",
+  "nazwa90": "Zryw Sypniewo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1867&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "3626": {
+  "id": "1818",
+  "nazwa90": "Włókniarz Okonek",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1818&id_sezon=109",
+   "barwy": "zielono-żółto-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "115 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9511": {
+  "id": "27679",
+  "nazwa90": "Kamile Dobrojewo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27679&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9170": {
+  "id": "12933",
+  "nazwa90": "Sparta II Oborniki",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12933&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9166": {
+  "id": "26763",
+  "nazwa90": "KS Rogoźno",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26763&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8078": {
+  "id": "23232",
+  "nazwa90": "Kłos II Budzyń",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23232&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6985": {
+  "id": "20004",
+  "nazwa90": "Golnica Ryczywół",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20004&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "6477": {
+  "id": "12953",
+  "nazwa90": "Nielba II Wągrowiec",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12953&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 4460,
+   "wymiary": "102 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3853": {
+  "id": "8606",
+  "nazwa90": "Orzeł Słopanowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8606&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3839": {
+  "id": "8331",
+  "nazwa90": "Nałęcz Ostroróg",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8331&id_sezon=109",
+   "rok": 1995,
+   "zalozenie": "13 grudnia 1995",
+   "pojemnosc": 300,
+   "wymiary": "100 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3739": {
+  "id": "11049",
+  "nazwa90": "Iskra Wyszyny",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11049&id_sezon=109",
+   "rok": 2000,
+   "zalozenie": "26 listopada 2000",
+   "barwy": "pomarańczowe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3736": {
+  "id": "11911",
+  "nazwa90": "Gryf Zofiowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11911&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3733": {
+  "id": "948",
+  "nazwa90": "Fortuna Wieleń",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=948&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 2700,
+   "wymiary": "104 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3729": {
+  "id": "2347",
+  "nazwa90": "Radwan Lubasz",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2347&id_sezon=109",
+   "barwy": "niebiesko-biało-żółte",
+   "pojemnosc": 512,
+   "wymiary": "96 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3687": {
+  "id": "6536",
+  "nazwa90": "Orkan Objezierze",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6536&id_sezon=109",
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 500,
+   "wymiary": "102 x 66 m",
+   "oswietlenie": "400 lx"
+  }
+ },
+ "3636": {
+  "id": "3256",
+  "nazwa90": "Orzeł Pęckowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3256&id_sezon=109",
+   "barwy": "pomarańczowo-czarne",
+   "pojemnosc": 800,
+   "wymiary": "98 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9676": {
+  "id": "27835",
+  "nazwa90": "Okoń Skrzynki",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27835&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8770": {
+  "id": "25150",
+  "nazwa90": "Orły Komorniki",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25150&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8769": {
+  "id": "25118",
+  "nazwa90": "Old Boys Sady/Pluton Przeźmierowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25118&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8080": {
+  "id": "6557",
+  "nazwa90": "Huragan Podrzewie",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6557&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6834": {
+  "id": "7654",
+  "nazwa90": "LKS Baborówko",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7654&id_sezon=109",
+   "oswietlenie": "brak"
+  }
  }
 }

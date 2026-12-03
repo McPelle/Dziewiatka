@@ -694,6 +694,18 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       sg.zamach = n.g.position.distanceTo(pilka.position) < 3 ? (n.poza === "strzal" ? 0.43 : n.poza === "glowka" ? 0.33 : n.poza === "aut" ? 0.5 : n.poza === "wybicie" ? 0.42 : 0.4) : 0; // chwile kontaktu zmierzone w klipach (Blender)
       if (sg.zamach === 0) sg.zamach = 0.001;
     };
+    /** Powtórka ostatnich ~3 s z nagrania (po golu; studio — na żądanie). */
+    let powtStudio = false;
+    const startPowtorki = (): boolean => {
+      const ileNagr = Math.min(nagrN, NAGR); if (ileNagr <= 30) return false;
+      const tKon = czasGry, tPocz = Math.max(nagrBuf[((nagrN - ileNagr) % NAGR) * (4 + NAGR_P * 3)], tKon - 3.2);
+      powtT0 = tPocz; powtT1 = tKon; powtT = tPocz; powtorka = (tKon - tPocz) / 0.5 + 0.8; stan.current.onPowtorka(true); rezyser = "bramka";
+      if (tvObraz) { // trzy ujęcia jak w transmisji: całość zza bramki, końcówka z niskiej kamery przy linii, strzał z bliska wokół piłki
+        ujPowt = [{ kam: "bramka", od: tPocz, tempo: 0.6 }, { kam: "szyna", od: Math.max(tPocz, tKon - 1.9), tempo: 0.4 }, { kam: "powtObrot", od: Math.max(tPocz, tKon - 1.1), tempo: 0.28 }];
+        ujI = 0; ujStop = 0; powtorka = 99; obiektyw?.plansza(); obiektyw?.grafika("POWTÓRKA · KAMERA 1");
+      }
+      return true;
+    };
     const nowaSekwencja = (pkt?: PunktAkcji[]) => {
       pkt = pkt ?? (m.sekwencja.length ? m.sekwencja : [{ x: 50, y: 50 }]);
       if (m.karne) pilka.position.set(WX(89), R_PILKI, 0);
@@ -794,7 +806,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           if (powtorka <= 0) { ujPowt = []; obiektyw?.plansza(); obiektyw?.grafika(""); }
         } else powtT = Math.min(powtT1, powtT + dt * 0.5);
         odtworz(powtT, dt);
-        if (powtorka <= 0) { stan.current.onPowtorka(false); rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
+        if (powtorka <= 0 && powtStudio) { powtStudio = false; stan.current.onPowtorka(false); } // powtórka ze studia — mecz toczy się dalej bez zmian
+        else if (powtorka <= 0) { stan.current.onPowtorka(false); rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
       } else if (celebracja > 0) {
         celebracja -= dt; celebrT += dt;
         if (golSd === "dom") emD = Math.max(emD, 1); else emG = Math.max(emG, 1);
@@ -825,15 +838,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         }
         for (const n of stad.siatki) n.scale.x = 1 + Math.sin(czas * 30) * 0.08 * Math.max(0, celebracja - 2);
         if (celebracja <= 0) {
-          const ileNagr = Math.min(nagrN, NAGR);
-          if (ileNagr > 30 && !m.karne) { // powtórka także w trybie lekkim (bez głębi ostrości)
-            const tKon = czasGry, tPocz = Math.max(nagrBuf[((nagrN - ileNagr) % NAGR) * (4 + NAGR_P * 3)], tKon - 3.2);
-            powtT0 = tPocz; powtT1 = tKon; powtT = tPocz; powtorka = (tKon - tPocz) / 0.5 + 0.8; stan.current.onPowtorka(true); rezyser = "bramka";
-            if (tvObraz) { // trzy ujęcia jak w transmisji: całość zza bramki, końcówka z niskiej kamery przy linii, strzał z bliska wokół piłki
-              ujPowt = [{ kam: "bramka", od: tPocz, tempo: 0.6 }, { kam: "szyna", od: Math.max(tPocz, tKon - 1.9), tempo: 0.4 }, { kam: "powtObrot", od: Math.max(tPocz, tKon - 1.1), tempo: 0.28 }];
-              ujI = 0; ujStop = 0; powtorka = 99; obiektyw?.plansza(); obiektyw?.grafika("POWTÓRKA · KAMERA 1");
-            }
-          } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
+          if (!m.karne && startPowtorki()) { /* powtórka także w trybie lekkim (bez głębi ostrości) */ } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
         }
       } else if (wyjscie > 0) {
         // ——— wyjście z tunelu: sędziowie na czele, drużyny parami, ustawienie przy linii środkowej, potem na pozycje ———
@@ -1561,7 +1566,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
     podlaczSilnik({ renderer, scena, kamera: cam, composer });
     zapisKlatki = podlaczStudio({ renderer, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
-      kamera: () => undefined, ujecie: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; } });
+      kamera: () => undefined, jakosc: (j: number) => { jakosc = Math.max(0, Math.min(3, j)); ustawJakosc(); return jakosc; }, powtorka: () => { if (powtorka > 0 || celebracja > 0) return false; powtStudio = startPowtorki(); return powtStudio; }, ujecie: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; } });
     ulepszObraz({ renderer, scena, kamera: cam, composer }, { kontakt: true });
     { const krazki: THREE.Mesh[] = []; // dawne krążki cieni pod postaciami z modelem (szkielet) — zastąpione cieniami kontaktowymi
       scena.traverse((o) => { const c = o as THREE.Mesh; const P = (c.geometry as THREE.CircleGeometry | undefined)?.parameters; if (c.isMesh && c.geometry?.type === "CircleGeometry" && P?.radius === 0.42 && (c.material as THREE.MeshBasicMaterial).color?.getHex() === 0) krazki.push(c); });
@@ -1579,6 +1584,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     };
 
     bloom.enabled = ust.noc || wieczor; // w dzień bloom prawie niewidoczny — szkoda pełnego łańcucha mip
+    if (tvObraz || studio?.jakosc != null) ustawJakosc(); // poziom startowy (telefon 2 / studio) + efekty obrazu TV wg poziomu
     const wersjaRef = { current: wersja };
     (sterowanie.current as any).wersjaRef = wersjaRef;
     if (ust.lekka) uproscMaterialy(scena); // sędziowie, ławki itd.

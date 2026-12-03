@@ -1,0 +1,32 @@
+// WYGENEROWANE przez scripts/herby-logotypy/logotypy.py — oficjalne emblematy poszczególnych lig (źródła: scripts/herby-logotypy/dane/zrodla_logotypow.json).
+import type { ImageSourcePropType } from "react-native";
+
+export const LOGA_LIG_GEN: Record<string, { src: ImageSourcePropType; prop: number }> = {
+  "IV liga mazowiecka": { src: require("../../assets/ligi/maz_iv-liga-mazowiecka.png"), prop: 0.562 },
+  "V liga — mazowiecka (gr. I)": { src: require("../../assets/ligi/maz_v-liga-gr-i.png"), prop: 0.562 },
+  "V liga — mazowiecka (gr. II)": { src: require("../../assets/ligi/maz_v-liga-gr-ii.png"), prop: 0.561 },
+  "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)": { src: require("../../assets/ligi/maz_klasa-okregowa-ciechanow-ostroleka.png"), prop: 0.506 },
+  "Klasa okręgowa — mazowiecka (Płock)": { src: require("../../assets/ligi/maz_klasa-okregowa-plock.png"), prop: 0.545 },
+  "Klasa okręgowa — mazowiecka (Radom)": { src: require("../../assets/ligi/maz_klasa-okregowa-radom.png"), prop: 0.545 },
+  "Klasa okręgowa — mazowiecka (Siedlce)": { src: require("../../assets/ligi/maz_klasa-okregowa-siedlce.png"), prop: 0.545 },
+  "Klasa okręgowa — mazowiecka (Warszawa I)": { src: require("../../assets/ligi/maz_klasa-okregowa-warszawa-i.png"), prop: 0.504 },
+  "Klasa okręgowa — mazowiecka (Warszawa II)": { src: require("../../assets/ligi/maz_klasa-okregowa-warszawa-ii.png"), prop: 0.506 },
+  "Klasa A — mazowiecka (Ciechanów-Ostrołęka)": { src: require("../../assets/ligi/maz_klasa-a-ciechanow-ostroleka.png"), prop: 0.562 },
+  "Klasa A — mazowiecka (Płock)": { src: require("../../assets/ligi/maz_klasa-a-plock.png"), prop: 0.594 },
+  "Klasa A — mazowiecka (Radom I)": { src: require("../../assets/ligi/maz_klasa-a-radom-i.png"), prop: 0.562 },
+  "Klasa A — mazowiecka (Radom II)": { src: require("../../assets/ligi/maz_klasa-a-radom-ii.png"), prop: 0.562 },
+  "Klasa A — mazowiecka (Siedlce)": { src: require("../../assets/ligi/maz_klasa-a-siedlce.png"), prop: 0.594 },
+  "Klasa A — mazowiecka (Warszawa I)": { src: require("../../assets/ligi/maz_klasa-a-warszawa-i.png"), prop: 0.557 },
+  "Klasa A — mazowiecka (Warszawa II)": { src: require("../../assets/ligi/maz_klasa-a-warszawa-ii.png"), prop: 0.557 },
+  "Klasa A — mazowiecka (Warszawa III)": { src: require("../../assets/ligi/maz_klasa-a-warszawa-iii.png"), prop: 0.555 },
+  "Klasa A — mazowiecka (Warszawa IV)": { src: require("../../assets/ligi/maz_klasa-a-warszawa-iv.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Płock)": { src: require("../../assets/ligi/maz_klasa-b-plock.png"), prop: 0.594 },
+  "Klasa B — mazowiecka (Radom I)": { src: require("../../assets/ligi/maz_klasa-b-radom-i.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Radom II)": { src: require("../../assets/ligi/maz_klasa-b-radom-ii.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Warszawa I)": { src: require("../../assets/ligi/maz_klasa-b-warszawa-i.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Warszawa II)": { src: require("../../assets/ligi/maz_klasa-b-warszawa-ii.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Warszawa III)": { src: require("../../assets/ligi/maz_klasa-b-warszawa-iii.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Warszawa IV)": { src: require("../../assets/ligi/maz_klasa-b-warszawa-iv.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Warszawa V)": { src: require("../../assets/ligi/maz_klasa-b-warszawa-v.png"), prop: 0.557 },
+  "Klasa B — mazowiecka (Warszawa VI)": { src: require("../../assets/ligi/maz_klasa-b-warszawa-vi.png"), prop: 0.557 },
+};

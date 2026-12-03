@@ -1156,7 +1156,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Tarnovia Tarnów",
    "Wisła Płock",
    "Wisłoka Dębica",
-   "Zagłębie Sosnowiec"
+   "Zagłębie Sosnowiec",
+   "GKS Bełchatów"
   ]
  },
  "Piast Gliwice": {
@@ -1586,7 +1587,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Tarnów",
    "Warta Sieradz",
    "Wisła Płock",
-   "Zagłębie Sosnowiec"
+   "Zagłębie Sosnowiec",
+   "RKS Radomsko"
   ]
  },
  "Polonia Warszawa": {

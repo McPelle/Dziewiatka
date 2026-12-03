@@ -37,6 +37,7 @@ import { Encyklopedia } from "./Encyklopedia";
 import { AutorzyZdjec } from "./AutorzyZdjec";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 import { M } from "./motyw";
+import { KafelIkony, IkonaLubEmoji } from "./Ikona";
 
 // Hub „Więcej” — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
 type Tryb = "modal" | "inline";
@@ -141,9 +142,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)", transform: pressed ? "translateY(3px)" : "none", transition: "transform 80ms, box-shadow 80ms" }),
                     }]}
                   >
-                    <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna, alignItems: "center", justifyContent: "center", marginBottom: 10, ...web({ backgroundImage: G.ciemny, boxShadow: ("0 3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 10px " + akcentA(0.12)) }) }}>
-                      <Text style={{ fontSize: 22 }}>{w.ikona}</Text>
-                    </View>
+                    <View style={{ marginBottom: 10, alignSelf: "flex-start" }}><KafelIkony znak={w.ikona} kolor={KOLOR_GRUPY[grupa] ?? M.akcent} /></View>
                     <Text style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{w.nazwa}</Text>
                     <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>{w.opis}</Text>
                   </Pressable>
@@ -190,7 +189,8 @@ function PasekPowrotu({ tytul, ikona, onBack }: { tytul: string; ikona: string; 
   return (
     <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
       <PrzyciskWstecz onPress={onBack} />
-      <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "800", marginLeft: 12, fontFamily: CZCIONKA }}>{ikona} {tytul}</Text>
+      <View style={{ marginLeft: 12, marginRight: 8 }}><IkonaLubEmoji znak={ikona} rozmiar={19} kolor={M.akcent} /></View>
+      <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</Text>
     </View>
   );
 }

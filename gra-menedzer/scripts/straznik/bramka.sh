@@ -26,11 +26,13 @@ krok() { # krok "nazwa" komenda...
   local nazwa="$1"; shift
   local t0=$(date +%s)
   echo "── $nazwa …"
-  if "$@" >"$LOG/$nazwa.log" 2>&1; then
+  "$@" >"$LOG/$nazwa.log" 2>&1; local kod=$?
+  if [ "$kod" = 0 ]; then
     WYNIKI+=("OK    $nazwa ($(( $(date +%s) - t0 )) s)")
   else
     ZLE=1
-    WYNIKI+=("BŁĄD  $nazwa ($(( $(date +%s) - t0 )) s) — log: $LOG/$nazwa.log")
+    local uw=""; [ "$kod" = 137 ] && uw=" [zabity — brak pamięci (OOM), to nie błąd kodu; uruchom, gdy inne buildy/tsc się skończą]"
+    WYNIKI+=("BŁĄD  $nazwa (kod $kod, $(( $(date +%s) - t0 )) s)$uw — log: $LOG/$nazwa.log")
     tail -n 40 "$LOG/$nazwa.log" | sed 's/^/   │ /'
   fi
 }
@@ -41,6 +43,13 @@ sed -n '/^PODSUMOWANIE/p' "$LOG/straznik.log"
 if [ "$BUDOWANIE" = 1 ]; then
   if [ -f "$STRONA" ]; then
     krok build_strony_i_start bash "$STRONA"
+    # build Expo bywa zabijany przez brak pamięci (wielu agentów buduje naraz) — jedna ponowna próba
+    if [ "$ZLE" = 1 ] && [ "${WYNIKI[-1]:0:4}" = "BŁĄD" ] && [ "${BRAMKA_PONOW:-1}" = 1 ]; then
+      echo "   (build nie przeszedł — wolna pamięć: $(free -m | awk '/Mem/{print $7}') MB; ponawiam za 60 s)"
+      sleep 60; unset 'WYNIKI[-1]'; ZLE=0
+      printf '%s\n' "${WYNIKI[@]}" | grep -q '^BŁĄD' && ZLE=1
+      krok build_strony_i_start bash "$STRONA"
+    fi
     tail -n 1 "$LOG/build_strony_i_start.log" 2>/dev/null
   else
     ZLE=1; WYNIKI+=("BŁĄD  build — brak skryptu $STRONA (ustaw BRAMKA_STRONA)")

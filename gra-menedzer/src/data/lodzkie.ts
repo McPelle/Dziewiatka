@@ -148,7 +148,7 @@ export const LOD_A_2: KlubDane[] = [
 
 // Klasa A — łódzka (gr. III) (12) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_A/lodzka_III/
 export const LOD_A_3: KlubDane[] = [
-  k("Football Campus Tomaszów Mazowiecki", "Tomaszów Mazowiecki", "FCTM", "Stadion im. Braci Gadajów", "Nowowiejska 9/27, Tomaszów Mazowiecki", "9571"),
+  k("Football Campus Tomaszów Mazowiecki", "Tomaszów Mazowiecki", "FCTM", "Stadion im. Braci Gadajów", "Nowowiejska 9/27, Tomaszów Mazowiecki"),
   k("Kasztelan Żarnów", "Żarnów", "KŻ", "Boisko KS Kasztelan", "Pilichowice 77, Żarnów", "4097"),
   k("Inter Sławno", "Sławno", "IS", "Boisko GLKS Inter", "Zielona 2, Sławno", "9043"),
   k("RKS Rzeczyca", "Rzeczyca", "RR", "Boisko RKS Rzeczyca", "ks. Kitowicza 4, Rzeczyca", "4090"),
@@ -190,7 +190,7 @@ export const LOD_A_5: KlubDane[] = [
   k("Prosna Wyszanów", "Wyszanów", "PW", "Boisko LKS Prosna", "Szkolna 7, Wyszanów", "4071"),
   k("LZS Centra Walichnowy", "Walichnowy", "LCW", "Boisko LZS Centra", "Szkolna 30, Walichnowy", "6491"),
   k("LGKS Charłupia Mała", "Charłupia Mała", "LCM", "Boisko LGKS Charłupia Mała", "Szkolna 17, Charłupia Mała", "4002"),
-  k("KS Osiek", "Osiek", "KO", "Boisko KS Osiek", "Osiek 120", "4188"),
+  k("KS Osiek", "Osiek", "KO", "Boisko KS Osiek", "Osiek 120"),
   k("Widawia Widawa", "Widawa", "WW", "Stadion Gminny", "Ułańska 8, Widawa", "4012"),
   k("UKS II Galewice", "Galewice", "UG", "Boisko UKS Galewice", "Parkowa, Galewice", "9242"),
   k("Ostrovia Ostrówek", "Ostrówek", "OO", "Boisko GOSiR w Ostrówku", "Pojemność, Ostrówek", "4057"),
@@ -206,7 +206,7 @@ export const LOD_A_6: KlubDane[] = [
   k("LZS Staw", "Staw", "LS", "Boisko sportowe Czarnożyły", "Czarnożyły 17A", "4190"),
   k("Słowian Dworszowice", "Dworszowice", "SD", "Boisko LKS Słowianin", "Szkolna 4, Dworszowice Pakoszowe", "4063"),
   k("GKS Czastary", "Czastary", "GC", "Boisko GKS Czastary", "Wolności 40, Czastary", "4064"),
-  k("LZS Kiełczygłów", "Kiełczygłów", "LK", "Boisko sportowe", "Pojemność, Obrów", "4199"),
+  k("LZS Kiełczygłów", "Kiełczygłów", "LK", "Boisko sportowe", "Pojemność, Obrów"),
   k("Orion Olewin", "Olewin", "OO", "Boisko Orion Olewin", "98-300, Olewin", "6578"),
   k("Victoria Skomlin", "Skomlin", "VS", "Stadion KS Victoria", "Kusocińskiego 62, Skomlin", "4072"),
   k("Płomień Makowiska", "Makowiska", "PM", "Boisko LKS Płomień", "Szkolna 43, Makowiska", "4202"),
@@ -261,15 +261,15 @@ export const LOD_B_1: KlubDane[] = [
   k("KAS II Konstantynów Łódzki", "Konstantynów Łódzki", "KKŁ", "Stadion MOSiR", "Plac Wolności 60, Konstantynów Łódzki", "9235"),
   k("Bzura II Ozorków", "Ozorków", "BO", "Boisko w Lesie Miejskim", "Leśna 1, Ozorków", "9910"),
   k("Włókniarz II Konstantynów Łódzki", "Konstantynów Łódzki", "WKŁ", "Stadion MOSiR", "Plac Wolności 60, Konstantynów Łódzki", "7689"),
-  k("Łódzki Klub Sportowy", "Łódź", "ŁKS", "Piłkarski Ośrodek Treningowy UMŁ", "Minerska 19, Łódź", "8445"),
-  k("Olimpijczyk Pęczniew", "Pęczniew", "OP", "Boisko LKS Sazan", "Sportowa 5, Pęczniew", "9912"),
+  k("Łódzki Klub Sportowy", "Łódź", "ŁKS", "Piłkarski Ośrodek Treningowy UMŁ", "Minerska 19, Łódź"),
+  k("Olimpijczyk Pęczniew", "Pęczniew", "OP", "Boisko LKS Sazan", "Sportowa 5, Pęczniew"),
   k("Metalowiec II Łódź", "Łódź", "MŁ", "Stadion MKS Metalowiec", "Jachowicza 1, Łódź", "6916"),
   k("KS Ner Łódzki", "Łódź", "KNŁ", "Stadion SMS im. K. Górskiego", "Milionowa 12, Łódź", "4256"),
 ];
 
 // Klasa B — łódzka (gr. II) (13) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_II/
 export const LOD_B_2: KlubDane[] = [
-  k("MKS Krośniewianka", "Krośniewice", "MK", "Stadion Miejski", "Kolejowa, Krośniewice", "10061"),
+  k("MKS Krośniewianka", "Krośniewice", "MK", "Stadion Miejski", "Kolejowa, Krośniewice"),
   k("Górnik Łęczyca", "Łęczyca", "GŁ", "Stadion Miejski", "Kaliska 15, Łęczyca", "4115"),
   k("Zryw Śliwniki", "Śliwniki", "ZŚ", "Stadion LKS Zryw", "Śliwniki 15a", "4232"),
   k("Malina Piątek", "Piątek", "MP", "Stadion LKS Malina", "Szkolna 1, Piątek", "4124"),
@@ -292,7 +292,7 @@ export const LOD_B_3: KlubDane[] = [
   k("Błękitni Ciosny", "Ciosny", "BC", "Boisko LKS Start", "Kościelna, Szczawin", "7099"),
   k("Polonia Andrzejów", "Andrzejów", "PA", "Boisko LKS Polonia Andrzejów", "Rokicińska 450, Łódź", "3970"),
   k("Powstaniec Dobra", "Lipka", "PD", "Boisko piłkarskie", "Lipka", "4241"),
-  k("Miazga Brójce", "Brójce", "MB", undefined, undefined, "9918"),
+  k("Miazga Brójce", "Brójce", "MB"),
   k("Unia Wzniesień Łódzkich Plichtów", "Plichtów", "UWŁP", "Stadion sportowy Kopanka", "Kopanka 26a", "8447"),
   k("AMII Nowosolna II Łódź", "Łódź", "ANŁ", "Stadion KS Nowosolna", "Grabińska 3b, Łódź", "7852"),
 ];
@@ -306,12 +306,12 @@ export const LOD_B_4: KlubDane[] = [
   k("Pionier Baby", "Baby", "PB", "Boisko LKS Pionier", "Sportowa 42/44, Baby", "4092"),
   k("Zjednoczeni Budziszewice", "Budziszewice", "ZB", "Boisko KS Zjednoczeni", "Józefów Stary, Budziszewice", "4223"),
   k("Inter II Sławno", "Sławno", "IS", "Boisko GLKS Inter", "Zielona 2, Sławno", "9043"),
-  k("Błysk Aleksandrów", "Aleksandrów", "BA", "Stadion LKS Błysk Aleksandrów", "Pojemność, Aleksandrów", "4219"),
+  k("Błysk Aleksandrów", "Aleksandrów", "BA", "Stadion LKS Błysk Aleksandrów", "Pojemność, Aleksandrów"),
   k("LKS Czarnocin", "Czarnocin", "LC", "Boisko LKS Czarnocin", "Juliusza Poniatowskiego 5c, Czarnocin", "4220"),
   k("Tęcza Janków", "Janków", "TJ", "Boisko LZS Tęcza", "Janków 6", "4096"),
   k("LKS Mniszków", "Mniszków", "LM", "Stadion Gminny", "Piotrkowska 72, Mniszków", "3989"),
   k("LKS Atom Januszewice", "Januszewice", "LAJ", "Boisko LKS Atom", "Januszewice", "4095"),
-  k("Inter Gomulin", "Gomulin", "IG", undefined, undefined, "9939"),
+  k("Inter Gomulin", "Gomulin", "IG"),
 ];
 
 // Klasa B — łódzka (gr. V) (13) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_V/
@@ -328,7 +328,7 @@ export const LOD_B_5: KlubDane[] = [
   k("Świt II Kamieńsk", "Kamieńsk", "ŚK", "Stadion im. mjr Antoniego Maszewskiego", "Sportowa 3, Kamieńsk", "4211"),
   k("Ruch Chrzanowice", "Chrzanowice", "RC", "Boisko KS Ruch", "Włodzimierza Łuckiego 45, Chrzanowice", "4087"),
   k("KS Grocholice", "Grocholice", "KG", "Boisko KSG Grocholice", "Poręby 6, Bełchatów", "4212"),
-  k("Sokół Kaszewice", "Kaszewice", "SK", "Boisko KSG Grocholice", "Poręby 6, Bełchatów", "9937"),
+  k("Sokół Kaszewice", "Kaszewice", "SK", "Boisko KSG Grocholice", "Poręby 6, Bełchatów"),
 ];
 
 // Klasa B — łódzka (gr. VI) (10) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VI/
@@ -341,7 +341,7 @@ export const LOD_B_6: KlubDane[] = [
   k("LZS Brąszewice", "Brąszewice", "LB", "Boisko LZS Brąszewice", "Starowiejska 1, Brąszewice", "4007"),
   k("LKS Pyszków", "Pyszków", "LP", "Stadion Gminny", "Szkolna 2, Brzeźnio", "4165"),
   k("Hetman Sieradz", "Sieradz", "HS", "Stadion MOSiR / boisko boczne", "Sportowa 1, Sieradz", "8710"),
-  k("ULKS Zryw Brzeźnio", "Brzeźnio", "UZB", "Stadion Gminny", "Szkolna 2, Brzeźnio", "6583"),
+  k("ULKS Zryw Brzeźnio", "Brzeźnio", "UZB", "Stadion Gminny", "Szkolna 2, Brzeźnio"),
   k("LKS Kamienna", "Kamienna", "LK3", "Boisko LKS Kamienna", "Kamienna Wieś 1", "4169"),
 ];
 
@@ -376,24 +376,24 @@ export const LOD_B_8: KlubDane[] = [
 export const LOD_B_9: KlubDane[] = [
   k("Mogre Mokrsko", "Mokrsko", "MM", "Boisko Mokrsko", "Mokrsko 254", "9241"),
   k("Jaga Lututów", "Lututów", "JL", "Boisko LKS Jaga", "Ogrodowa 9, Lututów", "4073"),
-  k("KKS Kurów", "Kurów", "KK", "Boisko KKS Kurów", "Wieluńska 11, Kurów", "4065"),
+  k("KKS Kurów", "Kurów", "KK", "Boisko KKS Kurów", "Wieluńska 11, Kurów"),
   k("LZS Młynisko", "Młynisko", "LM", "Boisko LZS Młynisko", "Młynisko 1", "4185"),
   k("Zryw Wójcin", "Wójcin", "ZW", "Boisko Sportowe LKS \"Zryw Wójcin\"", "Wieluńska 1, Wójcin", "4184"),
-  k("KS Ożarów", "Ożarów", "KO", "Boisko Gminne w Ożarowie", "Ożarów 1", "9240"),
+  k("KS Ożarów", "Ożarów", "KO", "Boisko Gminne w Ożarowie", "Ożarów 1"),
   k("LKS Masłowice", "Masłowice", "LM2", "Boisko LKS Masłowice", "Sportowa 8, Masłowice", "4062"),
-  k("Start Świątkowice", "Świątkowice", "SŚ", undefined, undefined, "4182"),
+  k("Start Świątkowice", "Świątkowice", "SŚ"),
   k("KS Sokolniki", "Sokolniki", "KS", "Boisko KS Sokolniki", "Kaliska 1, Sokolniki", "8947"),
 ];
 
 // Klasa B — łódzka (gr. X) (10) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_X/
 export const LOD_B_10: KlubDane[] = [
   k("Start II Brzeziny", "Brzeziny", "SB", "Stadion Miejski", "Sportowa 1, Brzeziny", "8138"),
-  k("Sercovia Koluszki", "Koluszki", "SK", "Boisko KS Zjednoczeni", "Józefów Stary, Budziszewice", "9303"),
+  k("Sercovia Koluszki", "Koluszki", "SK", "Boisko KS Zjednoczeni", "Józefów Stary, Budziszewice"),
   k("Korona Stary Dwór", "Konopnica", "KSD", "Boisko KS Sobpol", "Konopnica 46a", "4142"),
   k("Pogoń Rogów", "Rogów", "PR", "Stadion Leśny", "Sportowa, Rogów", "3977"),
-  k("KS 67 Stars Rawa Mazowiecka", "Rawa Mazowiecka", "KSRM", "Boisko GLKS Wołucza", "Wołucza 14", "9934"),
+  k("KS 67 Stars Rawa Mazowiecka", "Rawa Mazowiecka", "KSRM", "Boisko GLKS Wołucza", "Wołucza 14"),
   k("Wola Wola Chojnata", "Chojnata", "WWC", "Boisko MGKS Białka", "Polna 40, Biała Rawska", "4145"),
-  k("KS Jordanów", "Jordanów", "KJ", "Boisko sportowe Gałkówek-Kolonia", "Gałkówek-Kolonia 38", "9570"),
+  k("KS Jordanów", "Jordanów", "KJ", "Boisko sportowe Gałkówek-Kolonia", "Gałkówek-Kolonia 38"),
   k("Białka II Biała Rawska", "Biała Rawska", "BBR", "Boisko MGKS Białka", "Polna 40, Biała Rawska", "9935"),
   k("Sobpol Konopnica", "Konopnica", "SK2", "Boisko KS Sobpol", "Konopnica 46a", "4038"),
   k("Victoria Chrząszczew", "Chrząszczew", "VC", "Boisko MGKS Białka", "Polna 40, Biała Rawska", "4138"),
@@ -402,7 +402,7 @@ export const LOD_B_10: KlubDane[] = [
 // Klasa B — łódzka (gr. XI) (8) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_XI/
 export const LOD_B_11: KlubDane[] = [
   k("Orzeł Nieborów", "Nieborów", "ON", "Stadion LKS Orzeł", "Heleny Radziwiłłowej, Nieborów", "3955"),
-  k("Kalina Domaniewice", "Domaniewice", "KD", "Boisko Gminne", "Główna 13, Domaniewice", "9311"),
+  k("Kalina Domaniewice", "Domaniewice", "KD", "Boisko Gminne", "Główna 13, Domaniewice"),
   k("Pogoń II Bełchów", "Bełchów", "PB", "Stadion LKS Pogoń", "Piaskowa 2a, Bełchów", "9079"),
   k("Laktoza II Łyszkowice", "Łyszkowice", "LŁ", "Boisko GLKS Laktoza", "Cmentarna 1, Łyszkowice", "9577"),
   k("Widok II Skierniewice", "Skierniewice", "WS", "Boisko MLKS Widok", "Nowobielańska 102, Skierniewice", "10060"),

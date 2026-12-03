@@ -213,14 +213,14 @@ fs.writeFileSync(path.join(WY, "do_oceny.json"), JSON.stringify(doOceny, null, 1
 // arkusze kontaktowe dla krytyka: po 8 zrzutów (pełna wysokość, podpisane kluczem ekranu) — szybki przegląd wzrokowy
 if (!flaga("--bez-arkuszy")) {
   const ark = path.join(WY, "arkusze"); fs.mkdirSync(ark, { recursive: true });
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1640, height: 900 } });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1680, height: 900 } });
   const wszystkie = lista.flatMap((e) => e.zrzuty.map((z) => ({ ...z, klucz: e.klucz })));
-  const N = 8;
+  const N = 5;
   for (let i = 0; i < wszystkie.length; i += N) {
     const cz = wszystkie.slice(i, i + N);
-    const html = `<body style="margin:0;background:#111;color:#eee;font:13px system-ui;display:flex;gap:6px;padding:6px;align-items:flex-start">${cz.map((z) => `<div style="width:198px"><div style="height:34px;overflow:hidden"><b>${String(i + cz.indexOf(z) + 1)}</b> ${z.klucz}<br><span style="color:#999">${z.rozmiar} ${path.basename(z.plik).slice(0, 3)}</span></div><img style="width:198px" src="data:image/jpeg;base64,${fs.readFileSync(path.join(WY, z.miniatura)).toString("base64")}"></div>`).join("")}</body>`;
+    const html = `<body style="margin:0;background:#111;color:#eee;font:13px system-ui;"><div id="r" style="display:flex;gap:6px;padding:6px;align-items:flex-start">${cz.map((z) => `<div style="width:324px"><div style="height:34px;overflow:hidden"><b>${String(i + cz.indexOf(z) + 1)}</b> ${z.klucz}<br><span style="color:#999">${z.rozmiar} ${path.basename(z.plik).slice(0, 3)}</span></div><img style="width:324px" src="data:image/jpeg;base64,${fs.readFileSync(path.join(WY, z.miniatura)).toString("base64")}"></div>`).join("")}</div></body>`;
     await p.setContent(html); await p.waitForTimeout(150);
-    const h = await p.evaluate(() => document.body.scrollHeight); await p.setViewportSize({ width: 1640, height: Math.min(h + 10, 1200) });
+    const h = await p.evaluate(() => document.getElementById("r").getBoundingClientRect().height); await p.setViewportSize({ width: 1680, height: Math.ceil(h) + 4 });
     await p.screenshot({ path: path.join(ark, `arkusz_${String(i / N + 1).padStart(2, "0")}.png`) });
   }
   await b.close(); log(`• arkusze kontaktowe → ${ark}`);

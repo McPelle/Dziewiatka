@@ -1,4 +1,5 @@
 import { glowneTrofeum, trofeaSezonuGracza } from "../engine/nagrody";
+import { TekstZIkona } from "./Ikona";
 import { ikonaTrofeum } from "./Trofea";
 import type { WpisTrofeum } from "../engine/types";
 import { ProfilTrenera } from "./ProfilTrenera";
@@ -143,7 +144,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} jersey="#2b2f45"  rola="trener" dna={s.trenerDna} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={[st.tekst, { fontWeight: "800", fontSize: 17 }]} numberOfLines={1}>{s.trener}</Text>
-            {s.trenerLicencja ? <Text style={{ color: M.akcent, fontWeight: "700", marginTop: 1 }}>🎓 Licencja UEFA {s.trenerLicencja}</Text> : null}
+            {s.trenerLicencja ? <View style={{ marginTop: 1 }}><TekstZIkona tekst={`🎓 Licencja UEFA ${s.trenerLicencja}`} styl={{ color: M.akcent, fontWeight: "700", fontSize: 14 }} kolorIkony={M.akcent} /></View> : null}
             <Text style={[st.maly, { marginTop: 1 }]}>Kontrakt do {s.trenerKontraktDo ?? "—"}{latTrenera(s) === 0 ? " (ostatni sezon)" : ""} · {zl(s.trenerPensja ?? 0)}/sezon</Text>
           </View>
           <Text style={{ color: M.akcent, fontSize: 20, fontWeight: "900" }}>›</Text>
@@ -168,12 +169,12 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       </View>
 
       <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setSztabOtw(true)}>
-        <Text style={[st.tekst, { fontWeight: "700" }]}>🧰 Sztab szkoleniowy</Text>
+        <TekstZIkona tekst="🧰 Sztab szkoleniowy" styl={[st.tekst, { fontWeight: "700" }]} />
         <Text style={{ color: M.akcent, fontWeight: "700" }}>Zarządzaj ›</Text>
       </Pressable>
 
       <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setFinanse(true)}>
-        <Text style={[st.tekst, { fontWeight: "700" }]}>💰 Finanse{s.kluby[s.mojKlub]?.karaPunktowa ? "  ⚖️" : ""}</Text>
+        <TekstZIkona tekst={`💰 Finanse${s.kluby[s.mojKlub]?.karaPunktowa ? "  ⚖️" : ""}`} styl={[st.tekst, { fontWeight: "700" }]} />
         <Text style={{ color: M.akcent, fontWeight: "700" }}>Podgląd ›</Text>
       </Pressable>
 

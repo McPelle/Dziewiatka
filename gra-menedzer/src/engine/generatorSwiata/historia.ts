@@ -301,7 +301,7 @@ export function sezonyArchiwum(k: Pick<Klub, "nazwa">, woj: string | undefined, 
 const dopArch = (l: string) => (/^liga okręgowa$/i.test(l) ? "ligi okręgowej" : dopLigi(l));
 /** Wpis kalendarium dla prawdziwego sezonu: mistrzostwo, awans, spadek, 1. miejsce. */
 function tekstSezonuArchiwum(x: SezonHistorii): string {
-  const gr = x.tabela?.grupa ? ` (gr. ${x.tabela.grupa})` : "";
+  const gr = x.tabela?.grupa ? ` (gr. ${x.tabela.grupa.replace(/\s*\((.+)\)$/, " – $1")})` : "";
   const bil = x.bz != null ? `, bramki ${x.bz}:${x.bs}` : "";
   if (x.wynik === "mistrz") return `Mistrzostwo ${dopArch(x.liga)}${gr} w sezonie ${sez(x.sezon)} — ${odm(x.pkt ?? 0, "punkt", "punkty", "punktów")}${bil}.`;
   if (x.wynik === "awans") return `Awans z ${dopArch(x.liga)}${gr} — ${x.miejsce}. miejsce w sezonie ${sez(x.sezon)}${x.pkt != null ? ` (${odm(x.pkt, "punkt", "punkty", "punktów")})` : ""}.`;
@@ -353,7 +353,7 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
     }
   }
   for (const x of sezony.filter((x) => x.zrodlo === "archiwum" && (x.wynik !== "utrzymanie" || x.miejsce === 1))) kal.push({ rok: x.sezon + 1, tekst: tekstSezonuArchiwum(x), zrodlo: "archiwum" });
-  if (!f.wlasny) for (const p of pucharyKlubu(k.nazwa, f.woj)) if (p.rok < st.startSezon) kal.push({ rok: p.rok + 1, tekst: `Puchar Polski na szczeblu ${p.woj === "centralne" ? "centralnym" : "ZPN"} (sezon ${sez(p.rok)}) — w finale ${p.wynik.replace(/(\d+)-(\d+)/g, "$1:$2")} z ${p.finalista}.`, zrodlo: "archiwum" });
+  if (!f.wlasny) for (const p of pucharyKlubu(k.nazwa, f.woj)) if (p.rok < st.startSezon) kal.push({ rok: p.rok + 1, tekst: `Puchar Polski na szczeblu ${p.woj === "centralne" ? "centralnym" : "ZPN"} (sezon ${sez(p.rok)}) — w finale ${p.wynik.replace(/(\d+)-(\d+)/g, "$1:$2")} z ${narzKlubu(p.finalista)}.`, zrodlo: "archiwum" });
   for (const t of s.trofeaKlubow?.[k.id] ?? []) if (!t.juniorzy) kal.push({ rok: t.sezon + 1, tekst: `${t.nazwa} (${t.rozgrywki}).`, zrodlo: "gra" });
   for (const x of sezony.filter((x) => x.zrodlo === "gra" && x.wynik !== "utrzymanie")) kal.push({ rok: x.sezon + 1, tekst: `${x.wynik === "mistrz" ? `Mistrzostwo ${dopLigi(x.liga)}` : x.wynik === "awans" ? `Awans z ${dopLigi(x.liga)}` : `Spadek z ${dopLigi(x.liga)}`} — ${x.miejsce}. miejsce (sezon ${sez(x.sezon)}).`, zrodlo: "gra" });
   if (f.zalozony) {

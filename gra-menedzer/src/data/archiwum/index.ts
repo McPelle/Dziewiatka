@@ -94,7 +94,7 @@ function kluczeKlubu(nazwa: string, woj?: string): string[] {
 
 const sezStr = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 /** Nazwa ligi do wyświetlenia (bez sponsorów): „Klasa okręgowa 2023/24 (Łódź)”. */
-export const nazwaGrupyArchiwum = (g: Pick<GrupaArchiwum, "liga" | "grupa" | "rok">) => `${g.liga} ${sezStr(g.rok)}${g.grupa ? ` (${g.grupa})` : ""}`;
+export const nazwaGrupyArchiwum = (g: Pick<GrupaArchiwum, "liga" | "grupa" | "rok">) => `${g.liga} ${sezStr(g.rok)}${g.grupa ? ` (${g.grupa.replace(/\s*\((.+)\)$/, " – $1")})` : ""}`;
 
 /** Prawdziwe sezony klubu z archiwum (najnowsze pierwsze; jeden wpis na sezon — tabela z największą liczbą meczów). */
 export function archiwumKlubu(nazwa: string, woj?: string): SezonArchiwum[] {

@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+// STUDIO OBRAZU MECZU — pętla: render → pomiar FPS → ocena wzrokowa (zrzuty i sekwencje klatek przed/po) → poprawka.
+//   node scripts/studio-meczu/studio.mjs [--buduj] [--strona katalog] [--scenariusze a,b] [--warianty przed,po] [--sekundy 6]
+//        [--bez-fps] [--bez-throttle] [--wyjscie katalog] [--port 8766]
+// Otwiera BUILD STRONY (folder PWA jak na gh-pages: expo export + scripts/build-strona.mjs) przez lokalny serwer HTTP, wchodzi
+// w „Szybki mecz” z wymuszonymi warunkami (localStorage: dz_zrzuty_warunki — pora i pogoda; dz_studio — data GRY, godzina,
+// obraz TV włączony/wyłączony, poziom jakości) i dla każdego scenariusza robi: zrzuty kamer (TV, zbliżenie), sekwencję klatek
+// kamery TV, sekwencję powtórki (kilka ujęć), pomiar FPS na poziomach jakości 3…0 przy CPU 1× i 4× (CDP), raport HTML + JSON.
+// Wariant „przed” = dotychczasowy obraz (dz_studio.tv=false), „po” = obraz TV — w tej samej kompilacji, te same warunki.
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import { spawn, execSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
+
+const TU = path.dirname(fileURLToPath(import.meta.url));
+const GRA = path.resolve(TU, "../..");
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const flaga = (n) => process.argv.includes(n);
+const TMP = process.env.STUDIO_TMP || (fs.existsSync("/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") ? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad" : path.join(os.tmpdir(), "dziewiatka-studio"));
+const WY = path.resolve(arg("--wyjscie", path.join(TMP, "studio_meczu")));
+const STRONA = path.resolve(arg("--strona", path.join(WY, "strona")));
+const PORT = +arg("--port", 8766);
+const SEK = +arg("--sekundy", 6);
+fs.mkdirSync(WY, { recursive: true });
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Scenariusze: liga/kluby (Szybki mecz), warunki pory i pogody, data GRY i godzina meczu (słońce, pora roku, temperatura). */
+const SCENARIUSZE = [
+  { id: "ekstraklasa_dzien", liga: "PKO BP Ekstraklasa", dom: "Lech Poznań", gosc: "Legia Warszawa", warunki: { noc: false, wieczor: false, pogoda: "slonce" }, data: "2026-08-29", godz: "15:00" },
+  { id: "ekstraklasa_noc", liga: "PKO BP Ekstraklasa", dom: "Górnik Zabrze", gosc: "Raków Częstochowa", warunki: { noc: true, wieczor: false, pogoda: "slonce" }, data: "2026-10-24", godz: "20:30" },
+  { id: "klasaB_deszcz", woj: "Śląskie", liga: "Klasa B", warunki: { noc: false, wieczor: false, pogoda: "deszcz" }, data: "2026-09-26", godz: "16:00" },
+  { id: "zima_snieg", liga: "PKO BP Ekstraklasa", dom: "Jagiellonia Białystok", gosc: "Pogoń Szczecin", warunki: { noc: true, wieczor: false, pogoda: "snieg" }, data: "2027-02-20", godz: "17:30" },
+];
+
+function buduj() {
+  const dist = path.join(WY, "dist");
+  log("• kompilacja strony (expo export + build-strona) →", STRONA);
+  fs.rmSync(dist, { recursive: true, force: true });
+  execSync(`npx expo export --platform web --output-dir ${dist}`, { cwd: GRA, stdio: "ignore", timeout: 1500000 });
+  execSync(`node scripts/build-strona.mjs ${dist} ${STRONA}`, { cwd: GRA, stdio: "ignore" });
+}
+
+// ———————————————————— pomiary w przeglądarce
+const STATY = (czasy) => {
+  const v = czasy.filter((x) => x > 0 && x < 2000).sort((a, b) => a - b); if (!v.length) return null;
+  const q = (p) => +v[Math.min(v.length - 1, Math.floor(v.length * p))].toFixed(1), sr = v.reduce((a, b) => a + b, 0) / v.length;
+  return { klatek: v.length, fps: +(1000 / sr).toFixed(1), ms_p50: q(0.5), ms_p95: q(0.95), fps_1proc_low: +(1000 / q(0.99)).toFixed(1) };
+};
+
+async function przebieg(b, sc, wariant, wynik) {
+  const kat = path.join(WY, sc.id, wariant); fs.mkdirSync(kat, { recursive: true });
+  const p = await b.newPage({ viewport: { width: 420, height: 860 }, deviceScaleFactor: 2, locale: "pl-PL" });
+  const bledy = []; p.on("pageerror", (e) => bledy.push(e.message.slice(0, 300))); p.on("dialog", (d) => d.dismiss());
+  p.on("console", (m) => { if (m.type() === "error" && !/favicon|429|net::/.test(m.text())) bledy.push("konsola: " + m.text().slice(0, 200)); });
+  await p.addInitScript(() => { window.__silnikAudyt = true; });
+  const klik = async (t, { dokladnie = false, limit = 8000, ostatni = dokladnie } = {}) => {
+    const loc = typeof t === "string" ? (dokladnie ? p.getByText(t, { exact: true }) : p.getByText(t)) : t; const el = ostatni ? loc.last() : loc.first();
+    for (let i = 0; i < 2; i++) {
+      try { await el.waitFor({ state: "visible", timeout: limit }); } catch { continue; }
+      try { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); } catch { /* */ }
+      try { await el.click({ timeout: 5000 }); await czekaj(1200); return true; } catch { /* niestabilny (3D) */ }
+      try { const bb = await el.boundingBox(); if (bb) { await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await czekaj(1200); return true; } } catch { /* */ }
+    }
+    log("  ⚠ brak przycisku:", typeof t === "string" ? t : "lokator"); return false;
+  };
+  const plotno = () => p.evaluate(() => { const r = [...document.querySelectorAll("canvas")].map((c) => c.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; });
+  const zrzut = async (n) => { const r = await plotno(); const f = path.join(kat, n + ".png"); if (r && r.w > 50) await p.screenshot({ path: f, clip: { x: r.x, y: r.y, width: r.w, height: r.h } }); else await p.screenshot({ path: f }); return path.relative(WY, f); };
+  const st = { scenariusz: sc.id, wariant, zrzuty: {}, sekwencje: {}, fps: {}, bledy };
+  try {
+    await p.goto(`http://localhost:${PORT}/`, { timeout: 180000 });
+    await p.evaluate(({ sc, wariant }) => {
+      localStorage.clear(); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("muzyka", "0");
+      localStorage.setItem("dz_zrzuty_warunki", JSON.stringify(sc.warunki));
+      localStorage.setItem("dz_studio", JSON.stringify({ tv: wariant !== "przed", data: sc.data, godz: sc.godz, jakosc: 3 }));
+    }, { sc, wariant });
+    await p.reload({ timeout: 180000 });
+    await p.getByText("Nowa kariera").first().waitFor({ state: "visible", timeout: 120000 });
+    await czekaj(2500);
+    await klik("Szybki mecz");
+    if (sc.woj) await klik(sc.woj, { dokladnie: true });
+    await klik(sc.liga, { dokladnie: !sc.liga.startsWith("PKO") }); await czekaj(1500);
+    if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
+    else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }).filter({ hasText: sc.liga }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
+    await klik("▶ Graj mecz", { dokladnie: true, ostatni: false }); await czekaj(8000);
+    if (await klik("Zasymuluj przedmecz", { limit: 20000 })) await czekaj(5000);
+    await klik("Rozpocznij mecz", { limit: 40000 }); await czekaj(10000);
+    st.zrzuty.start = await zrzut("00_start");
+    const r = await plotno(); if (r) { await p.mouse.click(r.x + r.w / 2, r.y + r.h / 2); await czekaj(5000); }
+    const ma = await p.evaluate(() => !!window.__studio);
+    if (!ma) bledy.push("brak uchwytu __studio (scena 3D nie wystartowała?)");
+    // ——— kamera TV: zrzut + sekwencja klatek
+    await klik("TV", { limit: 20000 }); await czekaj(6000);
+    st.zrzuty.tv = await zrzut("01_tv");
+    st.sekwencje.tv = []; for (let i = 0; i < 8; i++) { st.sekwencje.tv.push(await zrzut(`seq_tv_${String(i).padStart(2, "0")}`)); await czekaj(250); }
+    if (await klik("Zbliżenie", { limit: 15000 })) { await czekaj(4000); st.zrzuty.zblizenie = await zrzut("02_zblizenie"); }
+    if (await klik("Zza bramki", { limit: 15000 })) { await czekaj(4000); st.zrzuty.zza_bramki = await zrzut("03_zza_bramki"); }
+    await klik("Reżyser", { limit: 15000 }); await czekaj(3000);
+    // ——— powtórka z nagrania (kilka ujęć w obrazie TV) — sekwencja klatek
+    if (ma && await p.evaluate(() => window.__studio.powtorka())) {
+      st.sekwencje.powtorka = []; for (let i = 0; i < 16; i++) { await czekaj(650); st.sekwencje.powtorka.push(await zrzut(`seq_powt_${String(i).padStart(2, "0")}`)); }
+    }
+    st.perf = ma ? await p.evaluate(() => window.__studio.perf()) : null;
+    // ——— FPS: poziomy jakości 3…0, CPU 1× i 4× (kamera TV)
+    if (ma && !flaga("--bez-fps")) {
+      await klik("TV", { limit: 15000 }); await czekaj(2000);
+      const cdp = await p.context().newCDPSession(p);
+      for (const rate of flaga("--bez-throttle") ? [1] : [1, 4]) {
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate });
+        for (const j of [3, 2, 1, 0]) {
+          await p.evaluate((j) => window.__studio.jakosc(j), j); await czekaj(2500);
+          await p.evaluate(() => { window.__studio.reset(); window.__silnik?.reset?.(); });
+          await czekaj(SEK * 1000);
+          const w = await p.evaluate(() => ({ czasy: window.__studio.czasyKlatek(), perf: window.__studio.perf(), klatki: window.__silnik?.klatki?.() ?? [] }));
+          const s0 = STATY(w.czasy); const kl = w.klatki.filter((k) => k.renderow > 0);
+          st.fps[`cpu${rate}x_j${j}`] = { ...s0, logika_ms: +w.perf.logika.toFixed(2), rysowanie_ms: +w.perf.rysowanie.toFixed(2), dpr: w.perf.dpr,
+            wywolania: kl.length ? Math.round(kl.reduce((a, k) => a + k.wywolania, 0) / kl.length) : null, trojkaty_tys: kl.length ? Math.round(kl.reduce((a, k) => a + k.trojkaty, 0) / kl.length / 1000) : null };
+          log(`  ${sc.id}/${wariant} CPU ${rate}× jakość ${j}:`, JSON.stringify(st.fps[`cpu${rate}x_j${j}`]));
+        }
+      }
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      await p.evaluate(() => window.__studio.jakosc(3));
+    }
+  } catch (e) { bledy.push("wyjątek: " + e.message.split("\n")[0].slice(0, 200)); try { await zrzut("awaria"); } catch { /* */ } }
+  await p.close();
+  wynik.push(st);
+  log(`• ${sc.id}/${wariant}: zrzutów ${Object.keys(st.zrzuty).length}, błędów ${bledy.length}`);
+}
+
+function raportHtml(wyniki) {
+  const img = (f) => f ? `<img src="${f}" loading="lazy">` : "<i>brak</i>";
+  const wiersze = [];
+  for (const sc of SCENARIUSZE) {
+    const r = Object.fromEntries(wyniki.filter((w) => w.scenariusz === sc.id).map((w) => [w.wariant, w])); if (!Object.keys(r).length) continue;
+    wiersze.push(`<h2>${sc.id} — ${sc.data} ${sc.godz}, ${sc.warunki.pogoda}${sc.warunki.noc ? ", jupitery" : ""}</h2>`);
+    const W = Object.keys(r);
+    wiersze.push(`<p>${W.map((w) => `<b>${w}</b>: ${r[w].perf ? `pora ${r[w].perf.pora ?? "—"}, słońce ${r[w].perf.slonceSt ?? "—"}°, temp. ${r[w].perf.temp ?? "—"} °C, data gry ${r[w].perf.data}` : ""} ${r[w].bledy.length ? `<span class=b>błędy: ${r[w].bledy.join(" | ")}</span>` : ""}`).join("<br>")}</p>`);
+    for (const k of ["tv", "zblizenie", "zza_bramki", "start"]) wiersze.push(`<div class=r><span>${k}</span>${W.map((w) => img(r[w].zrzuty[k])).join("")}</div>`);
+    for (const w of W) { const s = r[w].sekwencje; for (const n of ["tv", "powtorka"]) if (s[n]?.length) wiersze.push(`<div class=s><span>${w}: sekwencja ${n}</span>${s[n].map(img).join("")}</div>`); }
+    const klucze = [...new Set(W.flatMap((w) => Object.keys(r[w].fps)))];
+    if (klucze.length) wiersze.push(`<table><tr><th>pomiar</th>${W.map((w) => `<th>${w}: FPS śr / 1% low / ms p95 / logika / rysowanie / wywołania</th>`).join("")}</tr>${klucze.map((k) => `<tr><td>${k}</td>${W.map((w) => { const f = r[w].fps[k]; return `<td>${f ? `${f.fps} / ${f.fps_1proc_low} / ${f.ms_p95} / ${f.logika_ms} / ${f.rysowanie_ms} / ${f.wywolania ?? "—"}` : "—"}</td>`; }).join("")}</tr>`).join("")}</table>`);
+  }
+  return `<!doctype html><meta charset="utf-8"><title>Studio obrazu meczu</title><style>body{font:14px system-ui;margin:20px;background:#111;color:#ddd}img{width:420px;margin:3px;border-radius:4px}.s img{width:200px}.r span,.s span{display:block;color:#9cf}table{border-collapse:collapse}td,th{border:1px solid #444;padding:3px 6px}.b{color:#f77}</style>
+<h1>Studio obrazu meczu — ${new Date().toISOString().slice(0, 16)}</h1><p>Uwaga: Chromium w kontenerze renderuje programowo (SwiftShader) — bezwzględne FPS są wielokrotnie niższe niż na telefonie; porównuj warianty i poziomy jakości między sobą. „logika” i „rysowanie” to czas wątku głównego JS na klatkę (ms).</p>${wiersze.join("\n")}`;
+}
+
+(async () => {
+  if (flaga("--buduj")) buduj();
+  if (!fs.existsSync(path.join(STRONA, "index.html"))) { console.error("Brak builda strony:", STRONA, "— uruchom z --buduj albo podaj --strona"); process.exit(2); }
+  const srv = spawn("python3", ["-m", "http.server", String(PORT)], { cwd: STRONA, stdio: "ignore" });
+  await czekaj(1500);
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const wybrane = arg("--scenariusze") ? arg("--scenariusze").split(",") : SCENARIUSZE.map((s) => s.id);
+  const warianty = (arg("--warianty") ?? "przed,po").split(",");
+  const wyniki = [];
+  const plikJ = path.join(WY, "wyniki.json");
+  try {
+    for (const sc of SCENARIUSZE) if (wybrane.includes(sc.id)) for (const w of warianty) {
+      await przebieg(b, sc, w, wyniki);
+      fs.writeFileSync(plikJ, JSON.stringify(wyniki, null, 1)); fs.writeFileSync(path.join(WY, "raport.html"), raportHtml(wyniki));
+    }
+  } finally { await b.close(); srv.kill(); }
+  log("• raport:", path.join(WY, "raport.html"));
+  const zle = wyniki.filter((w) => w.bledy.some((x) => !x.startsWith("konsola"))); process.exit(zle.length ? 1 : 0);
+})();
