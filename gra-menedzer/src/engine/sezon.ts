@@ -2526,9 +2526,9 @@ function nowySezonWlasciwy(s: StanGry) {
     }
   }
   // Najniższa klasa po przesunięciach rezerw (IX/140 §2) i nowych zgłoszeniach: grupa nie rośnie ponad sufit regulaminowy
-  // (typowa +2, najwyżej +2 względem minionego sezonu, limit ZPN). Wcześniej przesunięte rezerwy dochodziły już PO limicie
-  // (np. ŁZPN klasa B gr. I: 10 → 15, gdy AKS SMS II i III zeszły z klasy A za pierwszym zespołem). Nadmiar odpada z dołu
-  // minionej tabeli (przeniesienie do innej grupy podokręgu), dopiero potem — świeże zgłoszenia.
+  // (stała liczebność regulaminowa albo typowa +2 / +2 względem minionego sezonu i limit ZPN). Wcześniej przesunięte rezerwy
+  // dochodziły już PO limicie (np. ŁZPN klasa B gr. I: 10 → 15, gdy AKS SMS II i III zeszły z klasy A za pierwszym zespołem).
+  // Nadmiar odpada z dołu minionej tabeli, dopiero potem — świeże zgłoszenia; przydział niżej robi blok „Wydział gier”.
   if (klasaZmienna(s.ligi[s.ligi.length - 1].nazwa)) {
     const ost = s.ligi.length - 1;
     const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;

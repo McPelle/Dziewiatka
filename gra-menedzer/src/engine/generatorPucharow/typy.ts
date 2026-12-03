@@ -32,6 +32,10 @@ export interface MeczPuch {
   transmisja?: string;      // wymyślona stacja / platforma (zasada projektu)
   neutralny?: boolean;
   obiekt?: string;
+  godz?: string;            // godzina rozpoczęcia (oprawa.ts: światła / zmrok / TV)
+  swiatla?: boolean;        // mecz przy sztucznym oświetleniu (regulamin PP: min. 800 lx, światła 60 min przed meczem)
+  przeniesiony?: boolean;   // przeniesiony na większy obiekt z licencją (regulamin PP pkt 13.5–13.6)
+  komplet?: boolean;        // nadkomplet — frekwencja ograniczona pojemnością stadionu
   zKariery?: boolean;       // mecz rozegrany przez silnik gry (droga gracza) — nie symulowany przez generator
   wynikTekst?: string;      // wynik zapisany przez silnik gry
 }

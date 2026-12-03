@@ -4,6 +4,7 @@
 import type { Klub, StanGry } from "../types";
 import type { Naszywka, Rozgrywki } from "../generatorNaszywek/typy";
 import { zrodlo } from "../generatorNaszywek/zrodla";
+import { rokZalozenia } from "../../data/zalozenie";
 
 type S = Pick<StanGry, "sezon" | "kluby"> & { trofeaKlubow?: StanGry["trofeaKlubow"] };
 
@@ -37,8 +38,8 @@ export function naszywkiOkolicznosciowe(s: S, r: Rozgrywki, klubId: string, data
   // mistrz Polski: złota naszywka Ekstraklasy — w meczach ligowych sezonu po tytule (praktyka Ekstraklasy S.A.)
   if ((r.rodzaj === "liga" || r.rodzaj === "superpuchar") && r.poziom === 1 && aktualnyMistrzPolski(s, klubId))
     out.push({ id: "mistrz", nazwa: `Mistrz Polski ${s.sezon - 1}/${String(s.sezon).slice(2)}`, emblemat: { typ: "zasob", klucz: "ekstraklasaZnak" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#b8892b", obwodka: "#f3d27a", promien: 1.6, zlota: true }, pewnosc: "V2", zrodla: [zrodlo("wikiEkstra")], uwaga: "złota wersja naszywki ligi zamiast zwykłej — tylko w sezonie po tytule" });
-  const jub = jubileusz(k, s.sezon);
-  if (jub) out.push({ id: `jubileusz:${jub}`, nazwa: `${jub} lat klubu (${k!.zalozony}–${s.sezon})`, emblemat: { typ: "tekst", tekst: `${jub} LAT`, tlo: "#c9a227", kolor: "#1a1a1a" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#7a5c10", promien: 4 }, pewnosc: "V", zrodla: [zrodlo("pmBetclic2526")], uwaga: "koszulka/naszywka okolicznościowa (rocznica powstania klubu) za zgodą PZPN/PLP — art. 6 ust. 3" });
+  const zal = k ? k.zalozony ?? rokZalozenia(k.nazwa) : undefined; const jub = jubileusz({ zalozony: zal }, s.sezon);
+  if (jub) out.push({ id: `jubileusz:${jub}`, nazwa: `${jub} lat klubu (${zal}–${s.sezon})`, emblemat: { typ: "tekst", tekst: `${jub} LAT`, tlo: "#c9a227", kolor: "#1a1a1a" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#7a5c10", promien: 4 }, pewnosc: "V", zrodla: [zrodlo("pmBetclic2526")], uwaga: "koszulka/naszywka okolicznościowa (rocznica powstania klubu) za zgodą PZPN/PLP — art. 6 ust. 3" });
   const d = data;
   if (d && d.getMonth() === 10 && d.getDate() >= 7 && d.getDate() <= 15) // kolejka „niepodległościowa” (tydzień 11 listopada)
     out.push({ id: "11listopada", nazwa: "Narodowe Święto Niepodległości", emblemat: { typ: "tekst", tekst: "11.11", tlo: "#ffffff", kolor: "#d4213d" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#d4213d", promien: 2 }, pewnosc: "NV", zrodla: [zrodlo("pmBetclic2526")], uwaga: "biało-czerwona naszywka w kolejce wokół 11 listopada — jako element okolicznościowy za zgodą ligi (zwyczaj, brak przepisu)" });
@@ -71,17 +72,10 @@ export function opaski(r: Rozgrywki, o: { zaloba?: boolean } = {}): { kapitan: {
   return { kapitan, zaloba: o.zaloba ? { kolor: "#111111", opis: "czarna opaska na lewym ramieniu (minuta ciszy) — za zgodą organizatora rozgrywek" } : undefined };
 }
 
-/** Wersja okolicznościowa stroju (derby, jubileusz, 11 listopada) — opis i warunek zgody. `derby` = nazwa derbów
- *  (engine/derby.ts → jestDerby — przekazuje wołający, bez importu: derby.ts ciągnie swiat.ts, ryzyko cyklu z sezon.ts).
- *  Podręcznik 2025/26 art. 6 ust. 3: koszulka okolicznościowa tylko za zgodą PZPN/PLP (ligi PZPN); UEFA — wyłącznie
- *  zgłoszone stroje (art. 6); ligi ZPN — brak przepisu, swoboda klubu. */
-export function strojOkolicznosciowy(s: S, r: Rozgrywki, klubId: string, o: { derby?: string | null; data?: Date } = {}): { powod: string; opis: string; zgoda: string; zrodlo: string } | null {
-  if (r.rodzaj === "uefa" || r.rodzaj === "reprezentacja") return null;
-  const zgoda = r.poziom <= 4 ? "wymaga zgody organizatora (PZPN / Ekstraklasa S.A.) przed meczem" : "liga ZPN — brak przepisu, decyzja klubu";
-  const z = r.poziom <= 4 ? zrodlo("pmBetclic2526") : zrodlo("ix140");
-  const k = s.kluby[klubId]; const jub = jubileusz(k, s.sezon);
-  if (jub) return { powod: "jubileusz", opis: `koszulka jubileuszowa na ${jub}-lecie (${k!.zalozony}–${s.sezon}): barwy z roku założenia, naszywka „${jub} LAT” nad herbem`, zgoda, zrodlo: z };
-  if (o.derby) return { powod: "derby", opis: `koszulka derbowa (${o.derby}): wzór nawiązujący do historii klubu, naszywki rozgrywek bez zmian`, zgoda, zrodlo: z };
-  const d = o.data; if (d && d.getMonth() === 10 && d.getDate() >= 7 && d.getDate() <= 15) return { powod: "11listopada", opis: "kolejka niepodległościowa: biało-czerwona naszywka „11.11” nad herbem", zgoda, zrodlo: z };
-  return null;
+
+/** Naszywka Fair Play: w ligach PZPN/Ekstraklasy NIE istnieje — klasyfikacja Fair Play daje nagrodę (Regulamin Ekstraklasy
+ *  art. 36), nie oznaczenie na stroju; w UEFA rolę „fair play” pełni odznaka kampanii RESPECT (art. 36.01b) od fazy ligowej. */
+export function fairPlay(r: Rozgrywki): { naszywka: boolean; opis: string; zrodlo: string } {
+  if (r.rodzaj === "uefa") return { naszywka: r.fazaUefa === "ligowa" || r.fazaUefa === "pucharowa" || r.fazaUefa === "final", opis: "odznaka kampanii UEFA (RESPECT) pod odznaką rozgrywek — od fazy ligowej; w eliminacjach brak", zrodlo: zrodlo("uefaEq2026") };
+  return { naszywka: false, opis: "brak naszywki Fair Play — klasyfikacja Fair Play (punkty od delegatów) kończy się nagrodą dla klubu, nie oznaczeniem na koszulce", zrodlo: zrodlo("regEkstra2021") };
 }

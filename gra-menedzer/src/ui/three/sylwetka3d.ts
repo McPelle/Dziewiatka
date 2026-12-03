@@ -19,6 +19,8 @@ const KORONA_MODELU = 1.843, GLOWA_NAD_KOSCIA = 0.115;
 const BMI_MODELU = 23;
 /** Podeszwa buta — wzrost mierzy się boso, postać stoi w butach. */
 const PODESZWA = 0.012;
+/** Wysokość stawu biodrowego modelu (początek tułowia). */
+const BIODRO = 1.03;
 
 /** Rola z DNA (engine/dna.ts) → rola budowy ciała. Prezes, dziennikarz, agent, „inna” — przekrój dorosłej populacji. */
 export function rolaBudowy(r?: RolaOsoby): RolaBudowy {
@@ -95,9 +97,11 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   const glowa = Math.pow(H / KORONA_MODELU, 0.3); // głowa w świecie (allometria)
   // długonogi = krótszy tułów; zmienność proporcji jak w populacji (wskaźnik siedzeniowy ±~3%), żeby nogi rosły ze wzrostem
   const dlNog = 1 + Math.max(-0.06, Math.min(0.06, prop.nogi - 1)) * 0.5;
-  const tulY = 1 / dlNog;
-  let k = H / KORONA_MODELU;
-  for (let it = 0; it < 3; it++) {
+  // nogi rosną dokładnie ze wzrostem (×proporcja osobnicza) — skala postaci stała; do wzrostu co do cm dobierany jest tułów
+  // (u niskich głowa względnie większa, więc tułów krótszy). Wcześniej dobierano skalę całości i brzuch/głowa przesuwały nogi.
+  const k = (H / KORONA_MODELU) * dlNog;
+  let tulY = 1;
+  for (let it = 0; it < 4; it++) {
     // przekrój poprzeczny: izometryczne skalowanie o k daje BMI = BMI_MODELU·k; reszta masy idzie w szerokość i głębokość
     const w = Math.max(0.8, Math.min(1.42, Math.sqrt(bmi / (BMI_MODELU * k))));
     const wKon = w * (1 - 0.07 * ekto + 0.03 * mezo); // kończyny: szczypiorek smuklejszy niż tułów, mezomorfik umięśniony
@@ -128,7 +132,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
     let korona = KORONA_MODELU;
     if (kosc) { kosc.getWorldPosition(_v); g.worldToLocal(_v); korona = _v.y + GLOWA_NAD_KOSCIA * (glowa / k); }
     g.scale.copy(sk0);
-    k = H / korona;
+    tulY = Math.max(0.82, Math.min(1.18, tulY * (H / k - BIODRO) / Math.max(0.3, korona - BIODRO)));
   }
   g.scale.setScalar(k);
   const syl = parametrySylwetki(b, k, skocz);

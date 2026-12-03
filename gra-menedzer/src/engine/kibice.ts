@@ -11,6 +11,7 @@ import { losujAkcje, type Ctx } from "./akcjeKatalog";
 import { jestPrzyjazn } from "./derby";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { wyjazdKibicow } from "./generatorKibicow";
+import { wMiejscowosci } from "./generatorKarier/miejsca";
 
 export interface AkcjaKibicow { min: number; tekst: string; sektor: "gospodarzy" | "gosci"; transparent?: string; kara?: number; doping?: number; szkody?: number; opoznienie?: number; zatrzymani?: number; wizual?: import("./akcjeKatalog").Wizual }
 
@@ -28,7 +29,24 @@ function teren(kd: Klub, kg: Klub): string {
   const m = [kd.miasto, kg.miasto];
   if (m.some((x) => /Gdańsk|Gdynia|Sopot/.test(x)) && m.some((x) => /Gdańsk|Gdynia|Sopot/.test(x)) && kd.miasto !== kg.miasto) return "Trójmiasto";
   if (kd.miasto === kg.miasto) return kd.miasto;
-  return "Ten region";
+  return kd.miasto; // transparent gospodarzy: „KRAKÓW – TWIERDZA” (mianownik, prawdziwa miejscowość klubu)
+}
+/** Okolicznik miejsca stadionu gospodarzy z adresu klubu: „przy ul. Sportowej” (ulica w dopełniaczu/miejscowniku — przymiotnik
+ *  -a → -ej, nazwisko w dopełniaczu bez zmian: „przy ul. Mickiewicza”), a gdy adres to sama wieś z numerem — „w Ujanowicach”. */
+export function gdzieStadion(k: Pick<Klub, "adres" | "miasto">): string {
+  const seg0 = (k.adres ?? "").split(",")[0].replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  const prefiks = /^(al\.|aleja)\s+/i.test(seg0) ? "al." : "ul.";
+  const nazwa = seg0.replace(/^(ul\.|al\.|aleja|ulica)\s*/i, "").replace(/(\s+\d+[a-zA-Z]?(\/\d+)?)+$/, "").trim();
+  const wies = !nazwa || nazwa === k.miasto || /^(pl\.|plac|os\.|osiedle)\b/i.test(nazwa) || (!/^(ul\.|al\.)/i.test(seg0) && !(k.adres ?? "").includes(","));
+  if (wies) return wMiejscowosci(k.miasto);
+  const slowa = nazwa.split(" ");
+  const ost = slowa[slowa.length - 1];
+  if (slowa.length === 1 || /^[a-ząćęłńóśźż]/.test(ost) === false) {
+    // przymiotnikowe nazwy ulic: Sportowa → Sportowej, Długa → Długiej, Zakopiańska → Zakopiańskiej; dopełniacze (Mickiewicza, Chopina) bez zmian
+    const m = (w: string) => /(ga|ka)$/.test(w) ? w.slice(0, -1) + "iej" : /(owa|ewa|[^i]na|ła|wa)$/.test(w) ? w.slice(0, -1) + "ej" : w;
+    if (slowa.length === 1) return `przy ${prefiks} ${m(ost)}`;
+  }
+  return `przy ${prefiks} ${nazwa}`;
 }
 const krotko = (k: Klub) => k.nazwa.split(" ").filter((w) => w.length > 2 && !/^(KS|MKS|GKS|LKS|LZS|TS|SKS|KP|MZKS|ZKS|FC|II|III)$/.test(w))[0] ?? k.nazwa;
 
@@ -59,7 +77,7 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
     out.push({ min: losInt(10, 40), sektor: kto, tekst: `🚩 Sensacja na trybunach: w sektorze ${kto === "gosci" ? "gości" : "gospodarzy"} wywieszono do góry nogami flagę „${fl.tekst}”, skradzioną kibicom ${kto === "gosci" ? kd.nazwa : kg.nazwa}. Drugi sektor wrze — według niepisanych zasad grupa, która straciła flagę, musi ją zwinąć na zawsze.`, transparent: `${fl.tekst} — DO GÓRY NOGAMI`, doping: kto === "gospodarzy" ? 2 : -2 });
   }
   // duży katalog zachowań kibiców (przed meczem, w trakcie, po; trybuna, klatka, dach, murawa, parking, miasto, dworzec)
-  const ctx: Ctx = { D, G, miastoD: kd.miasto, miastoG: kg.miasto, teren: T, flagaD: kd0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? D, flagaG: kg0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? G, mlyn: kd0.mlyn };
+  const ctx: Ctx = { D, G, miastoD: kd.miasto, miastoG: kg.miasto, teren: T, flagaD: kd0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? D, flagaG: kg0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? G, mlyn: kd0.mlyn, gdzie: gdzieStadion(kd) };
   for (const { wzor, min, sektor } of losujAkcje({ dom: Math.min(1, kd0.pirotechnika / 0.9), gosc: Math.min(1, kg0.pirotechnika / 0.9) }, derby, ryzyko, goscie, ctx)) {
     // bez ogrodzonego sektora albo z garstką gości: odpadają akcje „klatki” i sektora gości (sektorówka, krzesełka, siatka…)
     if ((bezKlatki || malaGrupa) && (wzor.miejsce === "klatka" || /klatk|sektor\S* gości/i.test(wzor.tekst(ctx)))) continue;

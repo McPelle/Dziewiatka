@@ -8,6 +8,7 @@ import { pucharyWojewodztwa } from "../../data/archiwum/index";
 import type { StanGry } from "../types";
 import { KODY_ZPN, ziarnoPucharow, zagraj, iso, druzynyWojewodztwa } from "./model";
 import { pucharWojewodzki } from "./wojewodzki";
+import { oprawModel } from "./oprawa";
 import { skladSts, stsPP, zdobywcyZpnArchiwum, druzynaZNazwy, tabelePoprzednie } from "./centralny";
 import { dataSuperpucharu, RUNDY_STS } from "./terminy";
 import { SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, ZRODLA_PP_ZPN } from "./zrodla";
@@ -50,6 +51,7 @@ function bazaSezonu(s: StanGry, sezon: number, zSts = true): SezonPucharow {
     const zpPoprz = zapisKraju(s)[rokJesieni(sezon) - 1]?.sts?.zw ?? (rokJesieni(sezon) === 2026 ? "Górnik Zabrze" : bazaSezonu(s, sezon - 1).sts.zwyciezca?.nazwa);
     sts = stsPP(s, sezon, ziarno, skladSts(s, sezon, zdobywcyZpnDoSts(s, sezon), zpPoprz));
   }
+  for (const r of [...wojewodzkie, sts]) oprawModel(s, r, ziarno); // godziny, światła, przeniesienia, nadkomplety (oprawa.ts)
   const out: SezonPucharow = { sezon, ziarno, wojewodzkie, sts, superpuchar: superpucharPolski(s, sezon, sts), superpucharyRegionalne: superpucharyRegionalne(s, sezon, wojewodzkie) };
   bazowe.set(k, out); if (bazowe.size > 8) bazowe.delete(bazowe.keys().next().value!);
   return out;

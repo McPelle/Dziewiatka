@@ -39,7 +39,7 @@ export const ZRODLA = {
   regEkstra2021: {
     tytul: "Regulamin Ekstraklasy 2020/2021",
     url: "https://www.pzpn.pl/public/system/files/site_content/635/3569-Regulamin%20Ekstraklasa%202020.2021.pdf",
-    fragment: "art. 33–35 (ta sama konstrukcja: Regulamin Strojów Meczowych jako załącznik)",
+    fragment: "art. 33–35 (ta sama konstrukcja: Regulamin Strojów Meczowych jako załącznik); art. 36 Regulamin Fair Play (klasyfikacja na podstawie punktów delegatów, nagroda dla zwycięzcy — bez oznaczenia na stroju)",
   },
   regPP2627: {
     tytul: "Regulamin Pucharu Polski 2026/2027 (Uchwała VI/79 z 14.05.2026)",

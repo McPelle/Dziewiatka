@@ -10,9 +10,10 @@ export type Wizual = "dach" | "dron" | "kukla" | "balony" | "pirotechnika" | "gr
  * Kontekst tekstów:
  * D / G – nazwy gospodarzy / gości, miastoD / miastoG – ich miasta,
  * teren – stadion lub dzielnica gospodarzy, flagaD / flagaG – nazwy grup / głównych flag,
- * mlyn – nazwa sektora najzagorzalszych kibiców gospodarzy.
+ * mlyn – nazwa sektora najzagorzalszych kibiców gospodarzy,
+ * gdzie – okolicznik miejsca stadionu gospodarzy: „przy ul. Sportowej” albo „w Ujanowicach” (z prawdziwego adresu klubu).
  */
-export interface Ctx { D: string; G: string; miastoD: string; miastoG: string; teren: string; flagaD: string; flagaG: string; mlyn: string }
+export interface Ctx { D: string; G: string; miastoD: string; miastoG: string; teren: string; flagaD: string; flagaG: string; mlyn: string; gdzie: string }
 
 export interface WzorAkcji {
   id: string; faza: FazaAkcji; miejsce: MiejsceAkcji; kto: "gospodarzy" | "gosci" | "obie";
@@ -201,7 +202,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "dach_gospodarzy", faza: "przed", miejsce: "dach", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.5, waga: 1, kara: 2, wizual: "dach",
-    tekst: c => `🏚️ Rano okazuje się, że na dachu stadionu przy ${c.teren} ktoś rozwiesił wielką flagę ${c.flagaD}, widoczną z całej okolicy. Ochrona zdejmuje ją przed meczem.`,
+    tekst: c => `🏚️ Rano okazuje się, że na dachu stadionu ${c.gdzie} ktoś rozwiesił wielką flagę ${c.flagaD}, widoczną z całej okolicy. Ochrona zdejmuje ją przed meczem.`,
     transparent: c => U(`${c.teren} – NASZ TEREN`),
   },
   {
@@ -269,7 +270,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "graffiti_dzielnica_rywala", faza: "przed", miejsce: "miasto", kto: "gosci", tylkoRyzyko: true, minSila: 0.4, waga: 4, kara: 0, szkody: 1, wizual: "graffiti",
-    tekst: c => `🎨 W nocy przed meczem mury w okolicy ${c.teren} pokryły się napisami ${c.flagaG}. Mieszkańcy dzwonią na policję, monitoring miejski analizuje nagrania.`,
+    tekst: c => `🎨 W nocy przed meczem mury wokół stadionu ${c.gdzie} pokryły się napisami ${c.flagaG}. Mieszkańcy dzwonią na policję, monitoring miejski analizuje nagrania.`,
     transparent: c => U(`${c.G} BYŁ TU`),
     zatrzymani: [0, 3],
   },
@@ -279,7 +280,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "malowanie_barw", faza: "przed", miejsce: "miasto", kto: "gospodarzy", waga: 4, kara: 0, wizual: "graffiti",
-    tekst: c => `🖌️ Kibice ${c.D} odmalowali barwami klubu słupki i krawężniki na osiedlu przy ${c.teren} – część mieszkańców jest zachwycona, część dzwoni do spółdzielni.`,
+    tekst: c => `🖌️ Kibice ${c.D} odmalowali barwami klubu słupki i krawężniki na osiedlu ${c.gdzie} – część mieszkańców jest zachwycona, część dzwoni do spółdzielni.`,
   },
   {
     id: "wlepki", faza: "przed", miejsce: "miasto", kto: "gosci", waga: 4, kara: 0,
@@ -339,7 +340,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "parking_lusterka", faza: "po", miejsce: "parking", kto: "gosci", tylkoRyzyko: true, waga: 2, kara: 2, szkody: 1,
-    tekst: c => `🚙 Wychodząc ze stadionu kibice ${c.G} urywają lusterka w kilku samochodach zaparkowanych przy ${c.teren}. Właściciele składają zawiadomienia.`,
+    tekst: c => `🚙 Wychodząc ze stadionu kibice ${c.G} urywają lusterka w kilku samochodach zaparkowanych ${c.gdzie}. Właściciele składają zawiadomienia.`,
     zatrzymani: [0, 3],
   },
 
@@ -423,7 +424,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "starcie_z_policja", faza: "po", miejsce: "okolice", kto: "gospodarzy", tylkoRyzyko: true, waga: 3, kara: 3, szkody: 1,
-    tekst: c => `🛡️ Po meczu grupa kibiców ${c.D} próbuje dostać się pod wyjście z sektora gości. Policja używa armatki wodnej i gazu, na ulicach przy ${c.teren} chaos.`,
+    tekst: c => `🛡️ Po meczu grupa kibiców ${c.D} próbuje dostać się pod wyjście z sektora gości. Policja używa armatki wodnej i gazu, na ulicach wokół stadionu ${c.gdzie} chaos.`,
     zatrzymani: [10, 40],
   },
   {
@@ -459,7 +460,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "wywiad_gniazdowego", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, doping: 1, kara: 0,
-    tekst: c => `🎙️ Gniazdowy ${c.flagaD} w lokalnym radiu zapowiada „najgłośniejsze derby od lat” i apeluje o komplet na ${c.teren}.`,
+    tekst: c => `🎙️ Gniazdowy ${c.flagaD} w lokalnym radiu zapowiada „najgłośniejsze derby od lat” i apeluje o komplet na stadionie ${c.gdzie}.`,
   },
   {
     id: "bramka_wywieszona_flaga", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 3, doping: 2, kara: 0,

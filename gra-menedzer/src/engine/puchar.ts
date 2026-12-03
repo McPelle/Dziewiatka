@@ -19,6 +19,8 @@ import { regPP, gra, planEtapuI, kwotaOkregu, dogrywkaPP, warstwaKlubu, klasaPP,
 import { premiaOdpadniecieCentralny, premiePodokregu, premiePucharuWoj, trofeumPucharu } from "./nagrody";
 import { PREMIE_PP_CENTRALNY } from "../data/nagrodyCentralne";
 // Generator pucharów (src/engine/generatorPucharow): skład STS PP wg regulaminu 2026/27, terminy rund, zwycięzcy innych podokręgów
+import { oprawaMeczuGracza, type OprawaMeczu } from "./generatorPucharow/oprawa";
+import { dataGry } from "./extranet";
 import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
@@ -682,13 +684,16 @@ function losowanieMojegoMeczu(s: StanGry, p: Puchar): { rywal: string; uSiebie: 
 }
 
 /** Mój mecz pucharowy w tej kolejce (para gospodarz–gość, nazwa rundy, czy przy remisie jest dogrywka, neutralny obiekt). */
-export function meczPucharuGracza(s: StanGry): { para: [string, string]; nazwa: string; dogrywka: boolean; neutralny: boolean } | null {
+export function meczPucharuGracza(s: StanGry): { para: [string, string]; nazwa: string; dogrywka: boolean; neutralny: boolean; oprawa?: OprawaMeczu } | null {
   const p = s.puchar; if (!p || !moznaPuchar(s)) return null;
   const { rywal, uSiebie } = losowanieMojegoMeczu(s, p);
   (s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP = { ...kartkiPP(p).pauza }; // mecz na żywo: pauzujący za kartki pucharowe niedostępni
   const nazwyFazy = p.faza === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
   const nazwa = `${p.faza === "glowny" ? "STS Puchar Polski" : "Puchar Polski (ZPN)"} — ${nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)]}`;
-  return { para: uSiebie ? [s.mojKlub, rywal] : [rywal, s.mojKlub], nazwa, dogrywka: p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), neutralny: p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1 };
+  const para: [string, string] = uSiebie ? [s.mojKlub, rywal] : [rywal, s.mojKlub];
+  let oprawa: OprawaMeczu | undefined; // oprawa TV rundy, godzina (światła), przeniesienie stadionu — generatorPucharow/oprawa.ts
+  try { if (zGeneratora(s)) { const r = Math.min(p.runda, nazwyFazy.length - 1); oprawa = oprawaMeczuGracza(s, para[0], para[1], { faza: p.faza as "regionalny" | "glowny", runda: p.runda, nazwaRundy: nazwyFazy[r], ostatnia: r === nazwyFazy.length - 1, data: dataGry(s), woj: wojKlubu(s, s.mojKlub) }); } } catch { /* oprawa opcjonalna */ }
+  return { para, nazwa, dogrywka: p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), neutralny: p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1, oprawa };
 }
 
 /** Ewidencja kartek pucharowych zawodników klubu gracza (żółte w sezonie pucharu + mecze pauzy). */

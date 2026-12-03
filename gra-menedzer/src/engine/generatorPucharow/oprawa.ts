@@ -44,7 +44,7 @@ export function oprawModel(s: StanGry, roz: Rozgrywki, ziarno: number) {
     if (fin || m.neutralny || !kd?.pojemnosc) continue;
     if (m.widzowie > kd.pojemnosc) {
       const z = m.gosc.poziom <= 2 && kd.pojemnosc < 2500 ? stadionZastepczy(s, kd, m.widzowie) : undefined;
-      if (z) { m.obiekt = `${z.stadion ?? `stadion ${z.nazwa}`}, ${z.miasto} (przeniesiony — za mały obiekt gospodarza; pkt 13.5–13.6)`; m.przeniesiony = true; m.widzowie = Math.min(m.widzowie, z.pojemnosc ?? m.widzowie); }
+      if (z) { m.obiekt = `${z.stadion || `stadion ${z.nazwa}`}, ${z.miasto} (przeniesiony — za mały obiekt gospodarza; pkt 13.5–13.6)`; m.przeniesiony = true; m.widzowie = Math.min(m.widzowie, z.pojemnosc ?? m.widzowie); }
       else { m.widzowie = kd.pojemnosc; m.komplet = true; }
     }
   }
@@ -83,7 +83,7 @@ export function oprawaMeczuGracza(s: StanGry, domId: string, goscId: string, o: 
     const popyt = Math.round((kd.pojemnosc ?? 500) * 1.6 + (kd.poziom - kg.poziom) * 400 * (kg.poziom <= 2 ? 3 : 1));
     if ((kd.pojemnosc ?? 0) < 2500 && kg.poziom <= 2 && o.faza === "glowny") {
       const z = stadionZastepczy(s, kd, popyt);
-      if (z) { obiekt = `${z.stadion ?? `stadion ${z.nazwa}`}, ${z.miasto}`; pojemnosc = z.pojemnosc; widzowie = Math.min(z.pojemnosc ?? popyt, popyt); opis.push(`🏟 Mecz przeniesiony na ${obiekt} (${(z.pojemnosc ?? 0).toLocaleString("pl-PL")} miejsc) — własny obiekt ${kd.nazwa} za mały na taki mecz; obiekt z licencją (regulamin PP pkt 13.5–13.6).`); }
+      if (z) { obiekt = `${z.stadion || `stadion ${z.nazwa}`}, ${z.miasto}`; pojemnosc = z.pojemnosc; widzowie = Math.min(z.pojemnosc ?? popyt, popyt); opis.push(`🏟 Mecz przeniesiony na ${obiekt} (${(z.pojemnosc ?? 0).toLocaleString("pl-PL")} miejsc) — własny obiekt ${kd.nazwa} za mały na taki mecz; obiekt z licencją (regulamin PP pkt 13.5–13.6).`); }
     }
     if (!widzowie && kd.pojemnosc) { widzowie = Math.min(kd.pojemnosc, popyt); if (popyt >= kd.pojemnosc) opis.push(`🎟 Komplet: ${kd.pojemnosc.toLocaleString("pl-PL")} widzów — przyjazd ${kg.nazwa} to święto w ${kd.miasto}.`); }
   }

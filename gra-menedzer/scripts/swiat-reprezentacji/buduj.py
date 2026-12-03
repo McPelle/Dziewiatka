@@ -95,7 +95,16 @@ for f in FEU:
     if f[0] == 1996: f[4] = True  # złoty gol w dogrywce
 FMS.sort(); FEU.sort()
 print("finały MŚ", len(FMS), FMS[-2:], "EURO", len(FEU), FEU[-2:])
-ZRODLA = {"ranking": "https://inside.fifa.com/fifa-rankings/world-ranking/men (kopia: " + url("en_Module:SportsRankings_data_FIFA_World_Rankings.txt") + ")",
+# ranking kobiet (FIFA Women's World Ranking) — punkty
+tw = czyt("en_Module:SportsRankings_data_FIFA_Women's_World_Rankings.txt")
+aw = dict((b, a) for a, b in re.findall(r'\{\s*"([A-Z]{3})",\s*"([^"]+)"\s*\}', tw.split("data.alias")[1].split("data.confederation")[0])) if "data.alias" in tw else {}
+KOB = {}
+for en, m, _, p in re.findall(r'\{\s*"([^"]+)",\s*(\d+),\s*(-?\d+),\s*([\d.]+)\s*\}', tw.split("data.alias")[0]):
+    k = aw.get(en) or EN2KOD.get(en)
+    if k: KOB[k] = float(p)
+updw = re.search(r"data.updated\s*=\s*\{\s*day = (\d+),\s*month = '(\w+)',\s*year =\s*(\d+)", tw)
+print("kobiety", len(KOB), updw.groups() if updw else None)
+ZRODLA = {"rankingKobiet": url("en_Module:SportsRankings_data_FIFA_Women's_World_Rankings.txt"), "ranking": "https://inside.fifa.com/fifa-rankings/world-ranking/men (kopia: " + url("en_Module:SportsRankings_data_FIFA_World_Rankings.txt") + ")",
           "hymny": ZR_HYMN, "LN": [url(f"en_2026–27_UEFA_Nations_League_{l}.txt") for l in "ABCD"], "CNL": url("en_2026–27_CONCACAF_Nations_League_A.txt"),
           "PA2027": url("en_2027_AFC_Asian_Cup.txt"), "finalyMS": url("en_List_of_FIFA_World_Cup_finals.txt"), "finalyEURO": url("en_List_of_UEFA_European_Championship_finals.txt")}
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
@@ -106,6 +115,7 @@ with open(os.path.join(OUT, "kraje.ts"), "w") as f:
     f.write("/** [kod FIFA, nazwa, dopełniacz, konfederacja, strefa regionalna, miejsce w rankingu, punkty, tytuł hymnu, tytuł po angielsku] */\n")
     f.write("export type KrajSurowy = [string, string, string, string, string, number, number, string, string];\n")
     f.write(f"export const RANKING_DATA = \"2026-11-25\";\nexport const KRAJE_SUROWE: KrajSurowy[] = {J(kraje)};\n")
+    f.write(f"/** Ranking FIFA kobiet ({'-'.join(updw.groups()) if updw else ''}): kod → punkty — {ZRODLA['rankingKobiet']} */\nexport const PUNKTY_KOBIET: Record<string, number> = {J(KOB)};\n")
     f.write(f"/** inne nazwy krajów w danych gry → kod FIFA */\nexport const ALIASY_KRAJOW: Record<string, string> = {J(ali)};\n")
 with open(os.path.join(OUT, "realne.ts"), "w") as f:
     f.write("// WYGENEROWANE: scripts/swiat-reprezentacji/buduj.py — nie edytować ręcznie. Wyniki rzeczywiste (en.wikipedia, raporty meczowe UEFA/CONCACAF).\n")
