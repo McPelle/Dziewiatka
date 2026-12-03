@@ -97,12 +97,12 @@ function dzienS(s: StanGry, sw: StanSwiata, t: string, cichy: boolean) {
     if (e.def === "tow") continue;
     // 3) kolejny etap, gdy wszystko rozegrane (po ostatnim meczu)
     if (gral || !e.mecze.some((m) => m.ga == null)) {
-      for (let i = 0; i < 6 && e.stan !== "koniec" && !e.mecze.some((m) => m.ga == null); i++) {
+      for (let i = 0; i < 6 && !konczy(e) && !e.mecze.some((m) => m.ga == null); i++) {
         const ost = e.mecze.reduce((a, m) => (m.d > a ? m.d : a), "");
         if (ost >= t && !gral) break; if (ost > t) break;
         const w = wpisPoId(e.id); if (!w) { e.stan = "koniec"; break; }
         const n = e.mecze.length; w.dalej(c, e);
-        if (e.stan === "koniec") { poKoncu(c, e); break; }
+        if (konczy(e)) { poKoncu(c, e); break; }
         if (e.mecze.length === n) break; // brak postępu — czekamy (np. kolejny etap w innym dniu)
       }
     }
@@ -115,6 +115,8 @@ function dzienS(s: StanGry, sw: StanSwiata, t: string, cichy: boolean) {
   // 6) porządki: stare edycje (po 3 latach) — tylko faza pucharowa i mecze Polski
   if (t.endsWith("-08-01")) przytnij(sw, Number(t.slice(0, 4)));
 }
+
+const konczy = (e: Edycja) => (e.stan as string) === "koniec";
 
 // —— mecz ——
 function zagraj(c: Ctx, e: Edycja, m: MeczS) {
