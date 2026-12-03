@@ -1,10 +1,10 @@
 // Podgląd reprezentacji rywala — jak polskiej kadry: kadra (prawdziwi zawodnicy z DNA: wiek, klub, wzrost/waga, występy, gole)
 // w każdej kategorii U-15…A, sztab i selekcjoner, stadiony domowe (Wikidane / uefa.com, otoczenie OSM), stroje 2026 rysowane
 // generatorem strojów 3D (bez logo producentów i reklam), historia (turnieje, rekordziści, bilans z Polską, mecze w grze),
-// federacja i ranking FIFA, źródła. Najbliższy mecz z Polską: stroje kontrastujące, sędziowie z listy UEFA (generatorSedziow),
+// federacja i ranking FIFA (źródła tylko w danych, nie w UI). Najbliższy mecz z Polską: stroje kontrastujące, sędziowie z listy UEFA (generatorSedziow),
 // naszywka rozgrywek (generatorNaszywek). Ładowany LENIWIE (EkranReprezentacji → modal). Dane: engine/reprezentacjeZagraniczne.
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
 import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { dataGry } from "../../engine/extranet";
@@ -29,7 +29,6 @@ const POZ: Record<string, string> = { BR: "Bramkarze", OBR: "Obrońcy", POM: "Po
 const KONF: Record<string, string> = { UEFA: "UEFA (Europa)", CONMEBOL: "CONMEBOL (Ameryka Płd.)", CAF: "CAF (Afryka)", AFC: "AFC (Azja)", CONCACAF: "CONCACAF (Ameryka Płn. i Środk.)", OFC: "OFC (Oceania)" };
 const dataPl = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split("-").reverse().join(".") : "—");
 const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const otworz = (u: string) => /^https?:/.test(u) && Linking.openURL(u.split(" ")[0]).catch(() => undefined);
 
 function Chip({ t, aktywny, onPress, wyl }: { t: string; aktywny: boolean; onPress: () => void; wyl?: boolean }) {
   return <Pressable onPress={onPress} style={[st.chip, { marginRight: 6, marginBottom: 6, paddingHorizontal: 10, borderWidth: 1, borderColor: K.linia, backgroundColor: K.karta2, opacity: wyl ? 0.45 : 1 }, aktywny && st.chipAktywny]}>
@@ -55,8 +54,8 @@ function Zawodnik({ z, kit }: { z: ZawodnikZ; kit?: KompletGry }) {
 
 function Kadra({ r, kat, kit }: { r: ReprezentacjaPelnaZ; kat: KatZ; kit?: KompletGry }) {
   const k = r.kategorie[kat];
-  if (!k) return <Text style={[st.maly, { marginTop: 8 }]}>Brak opublikowanych danych tej kadry w źródłach (en.wikipedia, uefa.com) — nie wymyślamy składu.</Text>;
-  if (!k.zawodnicy.length) return <Text style={[st.maly, { marginTop: 8 }]}>Kadra {NAZWA_KAT[kat]}: brak opublikowanej listy powołanych w źródłach.</Text>;
+  if (!k) return <Text style={[st.maly, { marginTop: 8 }]}>Skład tej kadry nie został jeszcze ogłoszony.</Text>;
+  if (!k.zawodnicy.length) return <Text style={[st.maly, { marginTop: 8 }]}>Kadra {NAZWA_KAT[kat]}: lista powołanych nie została jeszcze ogłoszona.</Text>;
   return (
     <View>
       {k.powolanie ? <Text style={[st.maly, { marginTop: 6 }]}>{k.powolanie}</Text> : null}
@@ -76,7 +75,7 @@ function Kadra({ r, kat, kit }: { r: ReprezentacjaPelnaZ; kat: KatZ; kit?: Kompl
 
 function Sztab({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
   const k = r.kategorie[kat];
-  if (!k?.ludzie.length) return <Text style={[st.maly, { marginTop: 8 }]}>Brak danych o selekcjonerze i sztabie tej kadry w źródłach.</Text>;
+  if (!k?.ludzie.length) return <Text style={[st.maly, { marginTop: 8 }]}>Selekcjoner i sztab tej kadry nie zostali jeszcze ogłoszeni.</Text>;
   return (
     <View style={{ marginTop: 6 }}>
       {k.ludzie.map((o) => (
@@ -102,7 +101,7 @@ function klubStadionu(r: ReprezentacjaPelnaZ, kat: KatZ, s: { nazwa: string; mia
 
 function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat: KatZ }) {
   const l = r.kategorie[kat]?.stadiony ?? [];
-  if (!l.length) return <Text style={[st.maly, { marginTop: 8 }]}>Brak w źródłach stadionu domowego kadry {NAZWA_KAT[kat]} — mecze domowe bez przypisanego obiektu.</Text>;
+  if (!l.length) return <Text style={[st.maly, { marginTop: 8 }]}>Kadra {NAZWA_KAT[kat]} nie ma stałego stadionu — mecze domowe rozgrywa w różnych miastach.</Text>;
   return (
     <View style={{ marginTop: 6 }}>
       <View style={{ height: 240, borderRadius: 8, overflow: "hidden", marginBottom: 8 }}>
@@ -124,7 +123,7 @@ function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat:
 function Stroje({ r, kat, kapitan, bramkarz, naszywki }: { r: ReprezentacjaPelnaZ; kat: KatZ; kapitan?: ZawodnikZ; bramkarz?: ZawodnikZ; naszywki?: ReturnType<typeof naszywkiProjektu> }) {
   const pole = useMemo(() => kompletyZ(r as unknown as ReprezentacjaZ, kat), [r, kat]);
   const br = useMemo(() => bramkarzeZ(r.kraj, pole), [r.kraj, pole]);
-  if (!pole.length) return <Text style={[st.maly, { marginTop: 8 }]}>Brak opublikowanych strojów w źródłach.</Text>;
+  if (!pole.length) return <Text style={[st.maly, { marginTop: 8 }]}>Stroje tej kadry nie zostały jeszcze zaprezentowane.</Text>;
   return (
     <View>
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 6 }]}>
@@ -178,15 +177,13 @@ function Historia({ r, kat, mecze }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze:
       {k?.pierwszyMecz ? <WierszDanych etyk="Pierwszy mecz" wart={k.pierwszyMecz} /> : null}
       {k?.najwyzszeZwyciestwo ? <WierszDanych etyk="Najwyższe zwycięstwo" wart={k.najwyzszeZwyciestwo} /> : null}
       {k?.najwyzszaPorazka ? <WierszDanych etyk="Najwyższa porażka" wart={k.najwyzszaPorazka} /> : null}
-      {!k?.turnieje.length && !k?.najwiecejMeczow && !b ? <Text style={st.maly}>Brak danych historycznych tej kadry w źródłach.</Text> : null}
+      {!k?.turnieje.length && !k?.najwiecejMeczow && !b ? <Text style={st.maly}>Ta kadra nie ma jeszcze zapisanej historii występów.</Text> : null}
     </View>
   );
 }
 
 function Dane({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
   const f = r.federacja, rk = r.ranking;
-  // źródła (f.zrodlo, kategorie[].zrodla, ranking, flaga, bilans) — tylko w danych, nie w UI
-  void [...new Set([f.zrodlo.split(" ; ")[0], ...(f.zrodlo.split(" ; ").slice(1)), ...(r.kategorie[kat]?.zrodla ?? []), ...(rk ? [rk.zrodlo] : []), ...(r.flaga ? [r.flaga.zrodlo] : []), ...(r.bilansZPolska ? [r.bilansZPolska.zrodlo] : [])])];
   return (
     <View style={{ marginTop: 6 }}>
       <WierszDanych pierwszy etyk="Federacja" wart={`${f.nazwa}${f.skrot ? ` (${f.skrot})` : ""}`} />

@@ -24,3 +24,18 @@ lzpn.pl (Lublin), lzpn.org (Łódź), kpzpn.pl, wmzpn.pl, pomorski-zpn.pl, zzpn.
 Bez Facebooka, bez logowania, uczciwy User-Agent (`scripts/wojewodztwa/wspolne.py`), pamięć podręczna i odstępy.
 Odrzucone: herby miast na stronach podokręgów LZPN (to nie znaki rozgrywek, 150 px), sam znak firmy sponsora
 (np. Bank Spółdzielczy w Bielsku Podlaskim — logotyp banku, nie emblemat ligi), grafiki-banery z tabelami.
+
+## Kontrast plakietek (logo nigdy nie zlewa się z tłem)
+
+```bash
+python3 -I scripts/loga-lig/kontrast.py [--raport] [--arkusz KATALOG] [--sprawdz]
+```
+
+Dla każdego `assets/ligi/*.png` (oryginały lig, wzory szczebli z `logaLigGen.ts`, znaki ZPN, puchary, UEFA) liczy kolory
+sylwetki (pierścień przy krawędzi alfy) i całego logo, dobiera tło plakietki (kość słoniowa / biel / granat / grafit) z
+kontrastem WCAG ≥ 3:1 (kryterium: udział pikseli ≥ 3:1, potem minimum), obrys kontrastujący z plakietką, a dla logo
+„dwubiegunowych” (biel + czerń) — `halo` (poświata w barwie przeciwnej do tła). Zapis: `src/data/kontrastLogoLig.ts`
+(atomowo, bez zmian = bez zapisu) + mapy nazwa ligi / wzór / klucz zasobu → plik. Uruchamiany automatycznie na końcu
+`scripts/herby-logotypy/logotypy.py`. W grze: `<LogoLigi … plakietka />` (`"kolo"` — okrągła odznaka); logo bez wpisu
+mierzone w przeglądarce canvasem (`src/ui/kontrastLogo.ts`, cache), a gdy się nie da — jasna plakietka z ciemnym obrysem.
+Naszywki ZPN na strojach biorą tło z tego samego generatora (`tloNaszywki` w `src/ui/naszywkiObraz.ts`).

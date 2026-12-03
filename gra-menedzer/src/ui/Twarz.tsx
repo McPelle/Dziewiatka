@@ -9,6 +9,7 @@ import { portret3d, portret3dZPamieci, webglDostepny, type OsobaTwarzy } from ".
 import { dnaTwarzy, zapamietajOsobe } from "./three/twarzParametry";
 import { idPortretuPuli } from "./portretPuli";
 import { dnaOsoby, type RolaOsoby } from "../engine/dna";
+import { obrazPortretu, sluchajWizerunkow, wersjaWizerunkow } from "./wizerunek"; // generator wizerunku: zdjęcie gracza (trener, własni zawodnicy) wszędzie
 export { dnaOsoby } from "../engine/dna";
 
 // Generowany awatar — realistyczny portret wektorowy (światłocień, rysy zależne od wieku, fryzury, zarost).
@@ -67,6 +68,13 @@ function usePortret3d(o: OsobaTwarzy | null): string | null {
   return obraz;
 }
 
+/** Zdjęcie gracza dla portretu (klucz „wiz:…” z pola zdjęcia albo DNA osoby) — odświeża się, gdy zdjęcie wczyta się z pamięci urządzenia. */
+function useWizerunekPortretu(zdjecie: string | undefined, dna: number | undefined, R: number) {
+  const [, setW] = useState(wersjaWizerunkow());
+  useEffect(() => sluchajWizerunkow(() => setW(wersjaWizerunkow())), []);
+  return obrazPortretu(zdjecie, dna, R);
+}
+
 export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb }: {
   seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: string;
   /** portret 3D: sponsor na piersi koszulki i herb klubu (uri) */ sponsor?: string; herb?: string | null;
@@ -76,17 +84,28 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
   // portret 3D także dla twarzy z kreatora (cechy.wektor): kreator przekazuje karnację, kolor włosów, fryzurę i zarost
+  const foto = useWizerunekPortretu(zdjecie, dna, rozmiar);
+  zdjecie = foto?.uri;
   const uzyj3d = portrety3d && !zdjecie && webglDostepny();
   const kolDod = dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55);
   const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined,
     stroj: bezRamki ? undefined : { baza: jersey, dodatek: kolDod, wzor: wzor ?? "jednolity", ...(sponsor ? { sponsor } : {}), ...(herb ? { herb } : {}) } };
   // rejestr: sceny 3D znające tylko DNA (trener na konferencji) biorą stąd imię, wiek i kraj — ta sama twarz co na portrecie
+  if (foto?.cechy && dna != null) zapamietajOsobe({ ...osoba, dna: dna >>> 0, cechy: { ...(cechy ?? {}), ...foto.cechy }, nastroj: undefined, przezroczyste: undefined, stroj: undefined }); // model 3D: karnacja i włosy ze zdjęcia
   if (!zdjecie && !cechy?.wektor) zapamietajOsobe({ ...osoba, dna: dnaTwarzy(osoba), nastroj: undefined, przezroczyste: undefined });
   const obraz3d = usePortret3d(uzyj3d ? osoba : null);
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
   // (prawdziwe zdjęcia z puli ZDJECIA wyłączone — wszystkie twarze są generowane; zostaje tylko zdjęcie wgrane przez gracza)
-  if (zdjecie) return <Image source={{ uri: zdjecie }} style={{ ...ramka }} resizeMode="cover" />;
+  if (zdjecie && bezRamki) // zdjęcie drużyny: owal twarzy bez medalionu (kadr z edytora wizerunku)
+    return <View style={{ width: R, height: R, alignItems: "center" }}><Image source={{ uri: zdjecie }} style={[{ width: R * 0.76, height: R * 0.98, borderRadius: R * 0.38 }, web({ borderRadius: "50%" })]} resizeMode="cover" /></View>;
+  if (zdjecie) return (
+    <View style={ramka}>
+      <Image source={{ uri: zdjecie }} style={{ position: "absolute", left: 0, top: 0, width: R, height: R }} resizeMode="cover" />
+      {Platform.OS === "web" && R >= 30 ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: R, height: R, borderRadius: R / 2,
+        ...web({ boxShadow: `inset 0 ${-R * 0.05}px ${R * 0.12}px rgba(0,0,0,0.3), inset 0 ${Math.max(1, R * 0.02)}px 0 rgba(255,255,255,0.2)` }) }} /> : null}
+    </View>
+  );
 
   const h = hashNazwy(seed || "?");
   const c = { ...domyslneCechy(seed || "?", kraj), ...(cechy ?? {}) };

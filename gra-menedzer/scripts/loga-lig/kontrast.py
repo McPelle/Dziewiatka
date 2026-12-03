@@ -53,6 +53,10 @@ def hex2rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
+def _dane(im):
+    return list(im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata())
+
+
 def _paleta(px, n=8):
     if not px:
         return []
@@ -71,7 +75,7 @@ def kolory(sciezka):
     w, h = im.size
     a = im.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
     wn = a.filter(ImageFilter.MinFilter(7))  # erozja o 3 px
-    rgb = list(im.convert("RGB").getdata()); al = list(a.getdata()); er = list(wn.getdata())
+    rgb = _dane(im.convert("RGB")); al = _dane(a); er = _dane(wn)
     px = [rgb[i] for i in range(len(rgb)) if al[i]]
     if px and len(px) > 0.97 * len(rgb):  # brak przezroczystości: krawędź = ramka obrazka
         kr = [rgb[y * w + x] for y in range(h) for x in range(w) if x < 3 or y < 3 or x >= w - 3 or y >= h - 3]

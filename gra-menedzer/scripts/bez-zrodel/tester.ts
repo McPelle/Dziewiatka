@@ -34,6 +34,18 @@ function pliki(): string[] {
 const POMIN_PLIKI = [
   /src\/ui\/AutorzyZdjec\.tsx$/,
   /\/zrodla\.ts$/,               // katalogi źródeł generatorów (komentarzowe rekordy dla programistów)
+  /src\/ui\/dzwiek\/workerKod\.ts$/, // skompilowany kod workera (nie tekst)
+];
+
+// Słowa z wzorców, które w grze znaczą coś innego (fikcja gry, nazwy własne, finanse) — plik + wzorzec tekstu.
+const WYJATKI: [RegExp, RegExp][] = [
+  [/./, /LKS Źródło|Źródło (Krośnica|Kromołów)|Źródłowa \d/],                       // nazwy klubów, miejscowości i ulic
+  [/./, /źródł\w* (finansowani|przychod|dochod|utrzymani|wpływ)|główne źródło:/i],  // finanse klubu
+  [/./, /R-GOL\.com/],                                                               // oficjalna nazwa ligi (sponsor tytularny)
+  [/generatorSpolecznosci\/teksty\.ts$/, /wróbelek z parkingu|dobrze poinformowanych źródeł|#zrodlo#/], // plotki kibiców w grze
+  [/generatorRynku\/plotki\.ts$/, /Źródło nie podaje|Informacja niepotwierdzona/],   // dziennikarz w grze
+  [/GieldaPlotek\.tsx$/, /potwierdzone/],                                           // status plotki transferowej w grze
+  [/extranet\.ts$/, /potwierdzony w Extranecie/],                                   // procedura w grze
 ];
 
 // Zakazane wzorce w tekście widocznym dla gracza.
@@ -126,16 +138,30 @@ function skanuj(plik: string, wszystko: boolean): Trafienie[] {
   const ui = rel === "App.tsx" || rel.startsWith("src/ui/");
   const out: Trafienie[] = [];
   const linia = (n: ts.Node) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
-  const tekstLiterału = (t: string, n: ts.Node) => {
-    if (t === "http://www.w3.org/2000/svg" || t.includes('xmlns="http://www.w3.org/2000/svg"') && !/https?:\/\/(?!www\.w3\.org)/.test(t)) return;
-    if (!ui && !/\s/.test(t.trim())) return; // w silniku/danych: tylko teksty (proza), nie identyfikatory
-    if (wDanychZrodla(n)) return;
-    for (const [rodzaj, re] of WZORCE) if (re.test(t)) { out.push({ plik: rel, linia: linia(n), rodzaj, tekst: t.replace(/\s+/g, " ").trim().slice(0, 160) }); break; }
+  const sprawdzTekst = (t: string, n: ts.Node, gdzie = "") => {
+    if (WYJATKI.some(([f, re]) => f.test(rel) && re.test(t))) return;
+    for (const [rodzaj, re] of WZORCE) if (re.test(t)) { out.push({ plik: rel, linia: linia(n), rodzaj, tekst: (gdzie ? gdzie + ": " : "") + t.replace(/\s+/g, " ").trim().slice(0, 160) }); break; }
   };
+  /** Teksty w zagnieżdżonym JSON-ie (dane wczytywane JSON.parse) — z pominięciem pól źródeł. */
+  const json = (v: unknown, n: ts.Node, klucz: string) => {
+    if (KLUCZ_DANYCH.test(klucz)) return;
+    if (typeof v === "string") { if (/\s/.test(v.trim())) sprawdzTekst(v, n, klucz); }
+    else if (Array.isArray(v)) v.forEach((x) => json(x, n, klucz));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) json(x, n, k);
+  };
+  const tekstLiterału = (t: string, n: ts.Node, jsx: boolean) => {
+    if (/^data:|^[A-Za-z0-9+/=]{300,}$/.test(t) || /^\s*<svg[\s>]/.test(t)) return; // obrazy (base64, SVG) — nie tekst
+    if (wDanychZrodla(n)) return;
+    if (/^\s*[[{]/.test(t) && t.length > 200) { try { json(JSON.parse(t), n, ""); return; } catch { /* nie JSON */ } }
+    if (t.length > 5000 && !/\s/.test(t.slice(0, 200))) return; // dane spakowane (pary id|nazwa itp.)
+    if (!jsx && !/\s/.test(t.trim())) return; // poza JSX: tylko teksty (proza), nie identyfikatory
+    sprawdzTekst(t, n);
+  };
+  const wJsx = (n: ts.Node) => { for (let a: ts.Node | undefined = n.parent; a; a = a.parent) { if (ts.isJsxExpression(a) || ts.isJsxAttribute(a)) return true; if (ts.isSourceFile(a) || ts.isFunctionLike(a)) return false; } return false; };
   const odwiedz = (n: ts.Node) => {
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) tekstLiterału(n.text, n);
-    else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) tekstLiterału(n.text, n);
-    else if (ts.isJsxText(n)) tekstLiterału(n.text, n);
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) tekstLiterału(n.text, n, ui && wJsx(n));
+    else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) tekstLiterału(n.text, n, ui && wJsx(n));
+    else if (ts.isJsxText(n)) tekstLiterału(n.text, n, true);
     else if (ui && ts.isPropertyAccessExpression(n) && POLA_UI.has(n.name.text) && wyswietlane(n) && !tylkoLogika(n))
       out.push({ plik: rel, linia: linia(n), rodzaj: `UI renderuje pole .${n.name.text}`, tekst: n.parent.getText(sf).replace(/\s+/g, " ").slice(0, 160) });
     else if (ui && ts.isIdentifier(n) && IDENT_UI.has(n.text) && !(ts.isImportSpecifier(n.parent)) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name !== n && false))

@@ -4,6 +4,19 @@
  "kluby": {
   "Arka Gdynia": [
    {
+    "t": "Hooligans From Arka",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/pp-kszo-ostrowiec-swietokrzyski-arka-gdynia-22-09-2016/",
+    "data_zrodla": "22.09.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Na meczu obecnych było około 40 Arkowców, którzy przywieźli ze sobą flagę „Hooligans From Arka”.",
+    "k": [
+     "#f6d10a",
+     "#1f4fb5"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
     "t": "HFA (Hooligans From Arka)",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
@@ -28,6 +41,40 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Astra Krotoszyn": [
+   {
+    "t": "PRAWDZIWA DUMA POWIATU",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/astra-krotoszyn-piast-kobylin-30-04-2017/",
+    "data_zrodla": "30.04.2017",
+    "obraz": "https://stadionowioprawcy.net/foto/01-05-2017/1a88b7f234_1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "1929 Krotoszyn",
+    "typ": "klub",
+    "k": [
+     "#2a3f9e"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "font": "gotyk",
+    "zrodlo": "https://stadionowioprawcy.net/astra-krotoszyn-piast-kobylin-30-04-2017/",
+    "data_zrodla": "30.04.2017",
+    "obraz": "https://stadionowioprawcy.net/foto/01-05-2017/9d1e058988_3.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)"
    }
   ],
   "Avia Świdnik": [
@@ -59,6 +106,20 @@
    }
   ],
   "BKS Stal Bielsko-Biała": [
+   {
+    "t": "No Ultra",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/bks-stal-bielsko-biala-odra-opole-15-05-2016/",
+    "data_zrodla": "15.05.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Wywieszamy trzy flagi „No Ultra”, „Double Trouble”, „South Boys” oraz transparent dla chłopaków z Bielska, Zagłębia, Miedzi oraz Legii.",
+    "k": [
+     "#d01c1f",
+     "#f6d10a",
+     "#14883b"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
    {
     "t": "No Ultra 98",
     "typ": "ekipa",
@@ -399,6 +460,25 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czarno-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Cartusia Kartuzy": [
+   {
+    "t": "CARTUSIANIE",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#2a6fd0"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/cartusia-kartuzy-kaszubia-koscierzyna-12-03-2016/",
+    "data_zrodla": "12.03.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/16-03-2016/63239695a0_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
   "Chemik Kędzierzyn-Koźle": [
    {
     "t": "ChB - Chemical Brothers",
@@ -653,6 +733,24 @@
    }
   ],
   "Czuwaj Przemyśl": [
+   {
+    "t": "LIBERA REGIA CIVITAS",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#f2c21b",
+     "#d42020"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/czuwaj-przemysl-gks-orly-21-08-2016/",
+    "data_zrodla": "21.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/22-08-2016/b47eb7f486_02.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Zasańscy Wojownicy",
     "typ": "ekipa",
@@ -951,6 +1049,20 @@
     "font": "gotyk"
    },
    {
+    "t": "GKS Bełchatów",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/gks-belchatow-rakow-czestochowa-12-08-2016/",
+    "data_zrodla": "12.08.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Z boku, na płocie trybuny południowej wisi nasza największa flaga „GKS Bełchatów”.",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#111111"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
     "t": "Valiant Boys",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
@@ -1081,6 +1193,26 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "GLKS Wysoka": [
+   {
+    "t": "GLKS WYSOKA",
+    "typ": "klub",
+    "k": [
+     "#d42020",
+     "#1f3f9a",
+     "#d42020"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/glks-wysoka-pogon-lobzenica-26-08-2016/",
+    "data_zrodla": "26.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/27-08-2016/00463dab51_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
   "Garbarnia Kraków": [
    {
     "t": "GARBARNIA PANY",
@@ -1101,6 +1233,52 @@
    }
   ],
   "Glinik Gorlice": [
+   {
+    "t": "DZIŚ HONORU MIASTA STRZEŻE BIAŁO NIEBIESKA BANDA",
+    "typ": "haslo",
+    "k": [
+     "#1c2340"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/glinik-gorlice-tarnovia-tarnow-18-03-2017/",
+    "data_zrodla": "18.03.2017",
+    "obraz": "https://stadionowioprawcy.net/foto/19-03-2017/0191701d6e_2.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "GKS GLINIK GORLICE",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2a5fc4"
+    ],
+    "n": "#2a5fc4",
+    "u": "obszycie",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/glinik-gorlice-tarnovia-tarnow-18-03-2017/",
+    "data_zrodla": "18.03.2017",
+    "obraz": "https://stadionowioprawcy.net/foto/19-03-2017/ac5dfbfef0_4.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "GLINIK FANS",
+    "typ": "grupa",
+    "k": [
+     "#2a5fc4"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/glinik-gorlice-tarnovia-tarnow-18-03-2017/",
+    "data_zrodla": "18.03.2017",
+    "obraz": "https://stadionowioprawcy.net/foto/19-03-2017/ac5dfbfef0_4.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Młoda Banda'19",
     "typ": "ekipa",
@@ -1774,6 +1952,17 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-błękitno-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Hutnik Warszawa": [
+   {
+    "t": "CHŁOPCY Z BIELAN",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/hutnik-warszawa-bug-wyszkow-06-05-2017/",
+    "data_zrodla": "06.05.2017",
+    "odczyt": "2026-12-03",
+    "cytat": "Na płocie powieszono flagi „CHŁOPCY Z BIELAN”, bemowskiego Hutnika, reprezentacyjną, a także trans „NAREW NIGDY NIE ZGINIE”.",
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   }
+  ],
   "Igloopol Dębica": [
    {
     "t": "Brygada Morsy",
@@ -1896,6 +2085,32 @@
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    },
    {
+    "t": "MW",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/jarota-jarocin-nielba-wagrowiec-17-10-2015/",
+    "data_zrodla": "17.10.2015",
+    "odczyt": "2026-12-03",
+    "cytat": "Tego dnia wspiera nas 4 braci z LKS-u Czarnylas z flagą „MW”(wielkie dzięki!) My natomiast wywieszamy tylko czarną flagę „Jarota”.",
+    "k": [
+     "#111111"
+    ],
+    "u": "gladka",
+    "wyglad": "napis i kolory z opisu w raporcie meczowym"
+   },
+   {
+    "t": "Jarota",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/jarota-jarocin-nielba-wagrowiec-17-10-2015/",
+    "data_zrodla": "17.10.2015",
+    "odczyt": "2026-12-03",
+    "cytat": "Tego dnia wspiera nas 4 braci z LKS-u Czarnylas z flagą „MW”(wielkie dzięki!) My natomiast wywieszamy tylko czarną flagę „Jarota”.",
+    "k": [
+     "#111111"
+    ],
+    "u": "gladka",
+    "wyglad": "napis i kolory z opisu w raporcie meczowym"
+   },
+   {
     "t": "Young Boys",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
@@ -1921,6 +2136,25 @@
     ],
     "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Jawor Krzemienica": [
+   {
+    "t": "JAWOR",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2f9a3f"
+    ],
+    "n": "#2f9a3f",
+    "u": "pasy_pion",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/jawor-krzemienica-gluchowianka-gluchow-28-08-2016/",
+    "data_zrodla": "28.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/30-08-2016/c7d4c8c83f_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ],
   "Jeziorak Iława": [
@@ -2068,6 +2302,19 @@
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    },
    {
+    "t": "Świętokrzyska Duma",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/kszo-ostrowiec-swietokrzyski-rakow-czestochowa-09-08-2016/",
+    "data_zrodla": "09.08.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Na płocie wywiesiliśmy jedną flagę „Świętokrzyska Duma”.",
+    "k": [
+     "#f07d00",
+     "#111111"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
     "t": "Świętokrzyscy Rozbójnicy",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/kszo-ostrowiec-swietokrzyski/",
@@ -2097,6 +2344,51 @@
    }
   ],
   "Kaszubia Kościerzyna": [
+   {
+    "t": "DUMA KASZUB",
+    "typ": "haslo",
+    "k": [
+     "#b01e2a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/kaszubia-koscierzyna-cartusia-kartuzy-27-08-2016/",
+    "data_zrodla": "27.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/29-08-2016/4091c84850_03.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "BAD BOYS KASZUBIA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "kij",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/kaszubia-koscierzyna-cartusia-kartuzy-27-08-2016/",
+    "data_zrodla": "27.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/29-08-2016/4091c84850_03.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "Ś.P Wierzba",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/kaszubia-koscierzyna-cartusia-kartuzy-27-08-2016/",
+    "data_zrodla": "27.08.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Wywieszamy 2 flagi „Ś.P Wierzba” i „Kaszubscy Patrioci”.",
+    "k": [
+     "#7a1630",
+     "#ffffff"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
    {
     "t": "Młoda Kaszubia",
     "typ": "ekipa",
@@ -2572,6 +2864,40 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Limanovia Limanowa": [
+   {
+    "t": "LIMANOVIA",
+    "typ": "klub",
+    "k": [
+     "#1a1a1a"
+    ],
+    "n": "#f05a28",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "font": "pedzel",
+    "zrodlo": "https://stadionowioprawcy.net/limanovia-limanowa-sokol-slopnice-30-04-2016/",
+    "data_zrodla": "30.04.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/04-05-2016/323f3f9bc8_03.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery malowane pędzlem (font OFL generatora)"
+   },
+   {
+    "t": "TO MY NIECHCIANI, NIELUBIANI Limanovii WIERNI FANI",
+    "typ": "haslo",
+    "k": [
+     "#1a1a1a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "sektorowka",
+    "zrodlo": "https://stadionowioprawcy.net/limanovia-limanowa-sokol-slopnice-30-04-2016/",
+    "data_zrodla": "30.04.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/04-05-2016/601663b87f_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
   "MKS Ciechanów": [
    {
     "t": "BZ'03 - Brygaza Zamek",
@@ -2599,6 +2925,42 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "MKS Kluczbork": [
+   {
+    "t": "Rezydenci",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "font": "gotyk",
+    "zrodlo": "https://stadionowioprawcy.net/mks-kluczbork-gks-katowice-12-03-2016/",
+    "data_zrodla": "12.03.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/12-03-2016/4ef5630d6f_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)"
+   },
+   {
+    "t": "MKS KLUCZBORK",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2a4fa8"
+    ],
+    "n": "#2a4fa8",
+    "u": "obszycie",
+    "ks": "plot",
+    "font": "gotyk",
+    "zrodlo": "https://stadionowioprawcy.net/mks-kluczbork-gks-katowice-12-03-2016/",
+    "data_zrodla": "12.03.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/12-03-2016/4ef5630d6f_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)"
    }
   ],
   "MKS Mazur Ełk": [
@@ -2647,6 +3009,21 @@
   ],
   "MKS Myszków": [
    {
+    "t": "TAM GDZIE PRZYJAŹŃ I ZASADY A NIE KASA I UKŁADY",
+    "typ": "haslo",
+    "k": [
+     "#2a5fc4"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/ks-myszkow-ruch-radzionkow-16-04-2016/",
+    "data_zrodla": "16.04.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/18-04-2016/9a8f6bb3df_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "Myszkowianie",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/ks-myszkow/",
@@ -2673,6 +3050,24 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Mamry Giżycko": [
+   {
+    "t": "MAZURSCY FANI",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d42020"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/mamry-gizycko-unia-susz-09-04-2016/",
+    "data_zrodla": "09.04.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/10-04-2016/cadcf9f0d4_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ],
   "Mazovia Mińsk Mazowiecki": [
@@ -3073,6 +3468,25 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Notecianka Pakość": [
+   {
+    "t": "NOTECIANKA PAKOŚĆ",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2a5fc4"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/notecianka-pakosc-unia-janikowo-19-11-2016/",
+    "data_zrodla": "19.11.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/20-11-2016/d5f98ffffb_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
   "Odra Chojna": [
    {
     "t": "FCh'92",
@@ -3211,6 +3625,20 @@
     "font": "gotyk"
    },
    {
+    "t": "Olimpia",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/rakow-czestochowa-olimpia-elblag-19-11-2016/",
+    "data_zrodla": "19.11.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Przed meczem wieszamy flagę „Olimpia” na plocie, niestety musimy ściągnąć ją, trzymamy ją do końca na trybunie.",
+    "k": [
+     "#f6d10a",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
     "t": "Bully Boys’98",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-elblag/",
@@ -3281,6 +3709,22 @@
   ],
   "Olimpia Pogoń Staszów": [
    {
+    "t": "POGOŃ",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/pp-pogon-staszow-wisla-sandomierz-20-11-2016/",
+    "data_zrodla": "20.11.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/22-11-2016/601bafa77e_2.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "Green Hunters",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-staszow/",
@@ -3337,6 +3781,41 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery malowane pędzlem (font OFL generatora)",
     "font": "pedzel"
+   }
+  ],
+  "Orkan Chorzemin": [
+   {
+    "t": "ORKAN PANY",
+    "typ": "haslo",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#2a4fa8",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/orkan-chorzemin-dab-keblowo-06-11-2016/",
+    "data_zrodla": "06.11.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/09-11-2016/06cdf498ca_4.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
+  "Orzeł Dębno": [
+   {
+    "t": "Biało-Niebieska Zaraza",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "transparent",
+    "font": "gotyk",
+    "zrodlo": "https://stadionowioprawcy.net/orzel-debno-polan-zabno-24-09-2016/",
+    "data_zrodla": "24.09.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/27-09-2016/22b1a5717f_1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)"
    }
   ],
   "Orzeł Przeworsk": [
@@ -3419,6 +3898,32 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: pismo odręczne (skrypt) (font OFL generatora)",
     "font": "skrypt"
+   },
+   {
+    "t": "Ostrovia z herbem",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/elana-torun-ostrovia-ostrow-wielkopolski-04-05-2016/",
+    "data_zrodla": "04.05.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Wieszamy 6 flag „Ostrovia z herbem” „Bażanty” „Ostrovia On Tour” „Najstarsza flagę Ostrovia” „Śp Mazi i Afro” oraz flagę „Gostyńscy fanatycy”.",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
+    "t": "Gostyńscy fanatycy",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/elana-torun-ostrovia-ostrow-wielkopolski-04-05-2016/",
+    "data_zrodla": "04.05.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Wieszamy 6 flag „Ostrovia z herbem” „Bażanty” „Ostrovia On Tour” „Najstarsza flagę Ostrovia” „Śp Mazi i Afro” oraz flagę „Gostyńscy fanatycy”.",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
    }
   ],
   "Pelikan Łowicz": [
@@ -3675,6 +4180,26 @@
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ],
+  "Pogoń Nowe Skalmierzyce": [
+   {
+    "t": "POGOŃ NOWE SKALMIERZYCE",
+    "typ": "klub",
+    "k": [
+     "#2a6fd0",
+     "#ffffff"
+    ],
+    "n": "#1a1a1a",
+    "u": "szachownica",
+    "ks": "transparent",
+    "sym": "herb",
+    "font": "gotyk",
+    "zrodlo": "https://stadionowioprawcy.net/pogon-nowe-skalmierzyce-ostrovia-ostrow-wielkopolski-23-10-2016/",
+    "data_zrodla": "23.10.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/28-10-2016/efe8a74c13_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)"
+   }
+  ],
   "Pogoń Siedlce": [
    {
     "t": "PSH - Pogoń Siedlce Hooligans",
@@ -3760,6 +4285,23 @@
    }
   ],
   "Polonia Bytom": [
+   {
+    "t": "POLONIA BYTOM",
+    "typ": "klub",
+    "k": [
+     "#1f3f9a",
+     "#d42020"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/polonia-bytom-gks-belchatow-19-08-2016/",
+    "data_zrodla": "19.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/20-08-2016/7b0ab0bb18_02.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Desperados",
     "typ": "ekipa",
@@ -3941,7 +4483,40 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Proch Pionki": [
+   {
+    "t": "WARIATY '06",
+    "typ": "grupa",
+    "k": [
+     "#123d22"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/proch-pionki-bron-radom-30-10-2016/",
+    "data_zrodla": "30.10.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/02-11-2016/a0461f58e3_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
   "Promień Żary": [
+   {
+    "t": "RODOWICI ŻARANIE",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#e8d23a",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/promien-zary-amator-bobrowniki-29-04-2017/",
+    "data_zrodla": "29.04.2017",
+    "obraz": "https://stadionowioprawcy.net/foto/29-04-2017/60d9cefeb9_00.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Ultras Promień Żary",
     "typ": "grupa",
@@ -3984,6 +4559,27 @@
     ],
     "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Płomień Dębe Wielkie": [
+   {
+    "t": "PŁOMIEŃ",
+    "typ": "klub",
+    "k": [
+     "#f2c21b",
+     "#d42020",
+     "#2a3f9e",
+     "#f2c21b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/plomien-debe-wielkie-jablonianka-jablonna-lacka-06-11-2016/",
+    "data_zrodla": "06.11.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/10-11-2016/e3a0777b51_02.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ],
   "RKS Radomsko": [
@@ -4172,6 +4768,22 @@
   ],
   "Rodło Kwidzyn": [
    {
+    "t": "MŁODE RODŁO",
+    "typ": "grupa",
+    "k": [
+     "#e6d43a"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "plot",
+    "font": "pedzel",
+    "zrodlo": "https://stadionowioprawcy.net/rodlo-kwidzyn-gks-kolbudy-04-09-2016/",
+    "data_zrodla": "04.09.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/04-09-2016/76f2886758_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery malowane pędzlem (font OFL generatora)"
+   },
+   {
     "t": "Ultras Rodło",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/rodlo-kwidzyn/",
@@ -4214,6 +4826,19 @@
    }
   ],
   "Ruch Radzionków": [
+   {
+    "t": "Ciderland",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/ks-myszkow-ruch-radzionkow-13-08-2016/",
+    "data_zrodla": "13.08.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Było to raczej spowodowane tym, że trwają wakacje i w dodatku mecz w Myszkowie wypadł w długi weekend, jednak Ci co pozostali „na miejscu” wybrali podróż do Myszkowa i w sektorze gości zasiadło 50 kibiców, a na płocie zawisła flaga „Ciderland” oraz małe płótno z przekreślonym sierpem i młotem.",
+    "k": [
+     "#f6d10a",
+     "#111111"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
    {
     "t": "South Inferno'04",
     "typ": "grupa",
@@ -4474,6 +5099,24 @@
   ],
   "Sokół Sieniawa": [
    {
+    "t": "SOKÓŁ SIENIAWA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2a4fa8",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/sokol-sieniawa-igloopol-debica-06-08-2016/",
+    "data_zrodla": "06.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/07-08-2016/2896637a8f_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "DC'08 - Dzielne Chłopaki'08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
@@ -4569,6 +5212,51 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Stal Nowa Dęba": [
+   {
+    "t": "Niżańscy Fanatycy",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/sokol-nisko-stal-nowa-deba-26-03-2016/",
+    "data_zrodla": "26.03.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Debiut zalicza nowa 10m flaga „Niżańscy Fanatycy”.",
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   }
+  ],
+  "Stal Poniatowa": [
+   {
+    "t": "STAL PONIATOWA",
+    "typ": "klub",
+    "k": [
+     "#1f3f9a"
+    ],
+    "n": "#e8c81e",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/stal-poniatowa-tecza-belzyce-30-04-2016/",
+    "data_zrodla": "30.04.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/01-05-2016/7001060fa5_02.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "PONIATOWA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d42020"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/stal-poniatowa-tecza-belzyce-30-04-2016/",
+    "data_zrodla": "30.04.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/01-05-2016/7001060fa5_02.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ],
   "Stal Rzeszów": [
@@ -4717,6 +5405,24 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Start Namysłów": [
+   {
+    "t": "NAMYSŁOWSKI STYL KIBOLSKI",
+    "typ": "haslo",
+    "k": [
+     "#c0201c",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/start-namyslow-chemik-kedzierzyn-kozle-12-03-2016/",
+    "data_zrodla": "12.03.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/13-03-2016/fdb399e7b7_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
   "Stilon Gorzów Wielkopolski": [
    {
     "t": "Stilon Fighters'06",
@@ -4793,6 +5499,32 @@
     "font": "pedzel"
    },
    {
+    "t": "Forza Olimpia",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/zaglebie-sosnowiec-stomil-olsztyn-04-03-2017/",
+    "data_zrodla": "04.03.2017",
+    "odczyt": "2026-12-03",
+    "cytat": "Na płocie oprócz standardowych fan Zagłębia pojawiła się flaga „Forza Olimpia”, która jeszcze tego samego dnia widniała na sektorze gości w Opolu.",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
+    "t": "Stomil",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/zaglebie-sosnowiec-stomil-olsztyn-04-03-2017/",
+    "data_zrodla": "04.03.2017",
+    "odczyt": "2026-12-03",
+    "cytat": "Flaga „Stomil” zaliczyła tego dnia debiut.",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
     "t": "Denaturat Boys",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
@@ -4840,6 +5572,24 @@
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
     "odczyt": "2026-12-03",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy klubu w grze; wygląd nieodczytany"
+   }
+  ],
+  "Sęp Żelechów": [
+   {
+    "t": "SĘP ŻELECHÓW",
+    "typ": "klub",
+    "k": [
+     "#2a6fd0"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/sep-zelechow-mazovia-ii-minsk-mazowiecki-01-05-2016/",
+    "data_zrodla": "01.05.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/05-05-2016/42030d3078_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ],
   "Tarnovia Tarnów": [
@@ -5106,6 +5856,34 @@
    }
   ],
   "Widzew Łódź": [
+   {
+    "t": "WIDZEWSKIE IMPRIUM",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/pelikan-lowicz-widzew-lodz-20-08-2016/",
+    "data_zrodla": "20.08.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Tego dnia nie mogło zabraknąć naszej oficjalnej flagi „WIDZEWSKIE IMPRIUM”, która wisiała na samym środku trybuny fanów RTS-u.",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
+   {
+    "t": "WIDZEWSKIE IMPERIUM",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/widzew-lodz-pelikan-lowicz-25-03-2017/",
+    "data_zrodla": "25.03.2017",
+    "odczyt": "2026-12-03",
+    "cytat": "Oczywiście na płocie nie mogło zabraknąć naszej flagi „WIDZEWSKIE IMPERIUM”.",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+   },
    {
     "t": "DHW'95 – Destroyers Hooligans Widzew",
     "typ": "ekipa",
@@ -5609,6 +6387,22 @@
   ],
   "Znicz Pruszków": [
    {
+    "t": "WPR 1923",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#d42020",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/znicz-pruszkow-stomil-olsztyn-24-08-2016/",
+    "data_zrodla": "24.08.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/30-08-2016/bf5d94c3a9_01.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "Pruszkowscy Fanatycy",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/znicz-pruszkow/",
@@ -5620,6 +6414,22 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Ząbkovia Ząbki": [
+   {
+    "t": "ZĄBKOWSKI DOLCAN",
+    "typ": "haslo",
+    "zrodlo": "https://stadionowioprawcy.net/dolcan-zabki-mazovia-minsk-mazowiecki-05-11-2016/",
+    "data_zrodla": "05.11.2016",
+    "odczyt": "2026-12-03",
+    "cytat": "Odsłaniamy debiutującą tego dnia 26 metrową flagę „ZĄBKOWSKI DOLCAN”, do tego rzucamy serpentyny, machamy flagami na kiju i przede wszystkich odpalamy ponad 60 rac.",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#16295e"
+    ],
+    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
    }
   ],
   "ŁKS Łomża": [
@@ -5750,6 +6560,21 @@
    }
   ],
   "Łada Biłgoraj": [
+   {
+    "t": "OD ZAWSZE NA ZAWSZE",
+    "typ": "haslo",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#2a6fd0",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/lada-bilgoraj-chelmianka-chelm-18-09-2016/",
+    "data_zrodla": "18.09.2016",
+    "obraz": "https://stadionowioprawcy.net/foto/19-09-2016/45d94d878e_02.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "ŁBH - Łada Biłgoraj Hooligans",
     "typ": "ekipa",

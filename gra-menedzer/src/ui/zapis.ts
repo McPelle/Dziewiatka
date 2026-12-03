@@ -29,6 +29,7 @@ import { migrujNazwyKlubow } from "../data/zmianyNazwKlubow";
 import { zapewnijPrzynaleznosc } from "../engine/generatorPrzynaleznosci";
 import { wczytajPrzynaleznosc } from "../data/przynaleznosc";
 import { wczytajFlagiKibicow } from "../engine/flagiRealne";
+import { migrujWizerunki, zEksportemWizerunkow } from "./wizerunek";
 
 const KLUCZ = "menedzer-zapis-1";
 
@@ -229,6 +230,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
   krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
   krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
+  krok("wizerunki", () => { migrujWizerunki(s); }); // generator wizerunku: zdjęcia z pliku eksportu → IndexedDB, stare data URI → klucze „wiz:”, rejestr DNA → zdjęcie (2D i 3D)
   krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
   krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
@@ -270,7 +272,7 @@ export function eksportujDoPliku(s: StanGry): string | null {
   if (Platform.OS !== "web") return "Eksport do pliku działa w wersji przeglądarkowej.";
   const klub = s.kluby?.[s.mojKlub];
   const nazwa = `dziewiatka-${(klub?.nazwa ?? "kariera").replace(/[^\p{L}\p{N}]+/gu, "-")}-sezon-${s.sezon}.json`;
-  const tekst = JSON.stringify(s);
+  const tekst = JSON.stringify(zEksportemWizerunkow(s)); // plik zawiera zdjęcia trenera i własnych zawodników (zapis w pamięci — tylko klucze)
   // iPhone/iPad (szczególnie gra dodana do ekranu początkowego) ignoruje „pobierz plik” — tam okno Udostępnij → „Zachowaj w Plikach”
   try {
     const plik = new File([tekst], nazwa, { type: "application/json" });
@@ -298,7 +300,7 @@ export function zapisZTekstu(t: string): StanGry {
 /** Kopiuje zapis do schowka (zapas, gdy plik nie chce się zapisać/otworzyć — np. przeniesienie przez notatkę lub wiadomość). */
 export async function kopiujZapisDoSchowka(s: StanGry): Promise<string> {
   if (Platform.OS !== "web" || !navigator.clipboard) return "Schowek niedostępny w tej przeglądarce.";
-  await navigator.clipboard.writeText(JSON.stringify(s));
+  await navigator.clipboard.writeText(JSON.stringify(zEksportemWizerunkow(s)));
   return "📋 Zapis skopiowany do schowka — wklej go np. do Notatek, a w nowej grze użyj „Wklej zapis ze schowka”.";
 }
 /** Wczytuje zapis wklejony ze schowka. */

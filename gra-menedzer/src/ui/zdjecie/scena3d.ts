@@ -192,7 +192,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     const ndcY = (p: THREE.Vector3) => p.clone().project(cam).y;
     const stopy = new THREE.Vector3(0, 0, RZ.przod.z + 0.55);
     let lo = -1, hi = 3; // wysokość punktu celowania: bisekcja, aż stopy pierwszego rzędu trafią w 93% wysokości kadru
-    for (let i = 0; i < 24; i++) { const ty = (lo + hi) / 2; cam.position.set(0, 1.7, D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); if (ndcY(stopy) < -0.86) lo = ty; else hi = ty; }
+    for (let i = 0; i < 24; i++) { const ty = (lo + hi) / 2; cam.position.set(0, 1.7, D); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); if (ndcY(stopy) < -0.86) hi = ty; else lo = ty; }
     // tło: płaszczyzna dokładnie w kadrze na głębokości zTla (od murawy do górnej krawędzi kadru)
     const zTla = -2.6;
     const naTle = (ny: number) => { const v = new THREE.Vector3(0, ny, 0.5).unproject(cam).sub(cam.position); const s = (zTla - cam.position.z) / v.z; return cam.position.y + v.y * s; };
@@ -214,7 +214,10 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     renderer.render(scena, cam);
     odc("render");
     // JPEG: kodowanie kilka razy szybsze od WebP (Safari i tak nie koduje WebP), zdjęcie bez przezroczystości
-    const wynik = await new Promise<Blob | null>((ok) => { try { renderer.domElement.toBlob((b) => ok(b), "image/jpeg", 0.9); } catch { ok(null); } });
+    // kopia klatki do płótna 2D (jeden odczyt z GPU), a kodowanie JPEG asynchronicznie poza wątkiem gry
+    const c2 = document.createElement("canvas"); c2.width = we.szer; c2.height = we.wys; c2.getContext("2d")!.drawImage(renderer.domElement, 0, 0);
+    odc("odczyt");
+    const wynik = await new Promise<Blob | null>((ok) => { try { c2.toBlob((b) => ok(b), "image/jpeg", 0.9); } catch { ok(null); } });
     odc("eksport");
     if (!wynik) return null;
     return { uri: URL.createObjectURL(wynik), czasy, blob: wynik };

@@ -40,6 +40,7 @@ export interface PrzepisyLigi {
   zrodla: ZrodloPrzepisu[];
 }
 
+const SZCZ_DOP: Record<Szczebel, string> = { E: "Ekstraklasy", "1L": "1. Ligi", "2L": "2. Ligi", "3L": "3. Ligi", IV: "IV ligi", V: "V ligi", OKR: "klasy okręgowej", A: "klasy A", B: "klasy B", C: "klasy C" };
 const SZCZ_NAZWA: Record<Szczebel, string> = { E: "Ekstraklasa", "1L": "1. Liga", "2L": "2. Liga", "3L": "3. Liga", IV: "IV liga", V: "V liga", OKR: "klasa okręgowa", A: "klasa A", B: "klasa B", C: "klasa C" };
 const zl = (x: number) => `${Math.round(x).toLocaleString("pl-PL")} zł`;
 
@@ -174,7 +175,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   const podokreg = podokregSciezki(sciezka);
   const zr = ZRODLA_ZPN[zpn.kod];
   p.organizator = `${zpn.mian}${podokreg && sz !== "IV" ? ` — ${podokreg}` : ""}`;
-  p.liczebnosc = n ? `${n} drużyn w grupie (stała liczebność wg regulaminu ${zpn.skrot} 2026/27 — „spada tyle drużyn, aby grupa liczyła ${n}”).` : `Liczebność grupy ustala wydział gier ${zpn.skrot} na sezon (stała w trakcie gry).`;
+  p.liczebnosc = n ? `${n} drużyn w grupie — po sezonie spada tyle drużyn, żeby w nowym sezonie grupa znów liczyła ${n}.` : `Liczebność grupy ustala wydział gier ${zpn.skrot} przed sezonem.`;
   const rGora = poziom >= 2 ? regulaGranicy(s, poziom - 2) : null;
   const rDol = regulaGranicy(s, poziom - 1);
   const wyzsza = ligi[poziom - 2] ?? "", nizsza = ligi[poziom] ?? "";
@@ -189,13 +190,13 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
     p.inne = { ...INNE_ZPN, licencja: `Licencja na 3. Ligę — proces nadzwyczajny: wniosek do 5 dni od wezwania po sezonie (System licencyjny 2026/27 pkt 3.6). ${licAwans(4)}` };
     p.zrodla.push(PZPN.vi85, { ...PZPN.regulamin123, paragraf: "art. 1 ust. 3, art. 11 III" }, { ...PZPN.licencje, paragraf: "pkt 3.6" });
   } else if (rGora) {
-    p.awans = [`Awans (do: ${wyzsza}) — bezpośrednio ${rGora.awans === 1 ? "mistrz grupy" : rGora.awans ? `miejsca 1.–${rGora.awans}.` : "przez grupę finałową/baraż"}${rGora.baraz ? ` + baraż (${rGora.baraz.format === "dwumecz" ? "dwumecz" : rGora.baraz.format === "turniej" ? "turniej barażowy" : "mecz"})` : ""}. Regulamin: ${rGora.opis}`];
+    p.awans = [`Do ${wyzsza} ${rGora.awans === 1 ? "awansuje bezpośrednio mistrz grupy" : rGora.awans ? `awansują bezpośrednio drużyny z miejsc 1.–${rGora.awans}.` : "awans wyłania grupa finałowa albo baraż"}${rGora.baraz ? `, a o kolejne miejsce gra się ${rGora.baraz.format === "dwumecz" ? "dwumecz barażowy" : rGora.baraz.format === "turniej" ? "turniej barażowy" : "mecz barażowy"}` : ""}. ${rGora.opis}`];
     if (rGora.baraz && !rGora.baraz.vsWyzsza) p.baraze.oAwans = etapyZpn(rGora, wyzsza, rGora.baraz);
     if (rGora.baraz?.vsWyzsza) p.baraze.oAwans = etapyZpn(rGora, wyzsza, rGora.baraz);
   } else if (wyzsza) p.awans = [`Awans do ${wyzsza} wg regulaminu ${zpn.skrot} (silnik: wymiana ścieżki).`];
   if (rDol) {
     const k = rDol.spadekMin;
-    const sp = `Spadek (do: ${nizsza}) — obowiązkowo ${k ? `co najmniej ${k === 1 ? "ostatnia drużyna" : `${k} ostatnie drużyny`}${n && k > 1 ? ` (${n - k + 1}.–${n}.)` : ""}` : "tylko w ramach spadków zależnych"}. Regulamin: ${rDol.opis}`;
+    const sp = k ? `Do ${nizsza} spada${k === 1 ? " co najmniej ostatnia drużyna" : `ją co najmniej ${k} ostatnie drużyny${n ? ` (${n - k + 1}.–${n}.)` : ""}`}. ${rDol.opis}` : `Do ${nizsza} spada się tylko wtedy, gdy z ligi wyżej spadnie więcej drużyn z okręgu. ${rDol.opis}`;
     p.spadek = [sp, "Spadki zależne: liczba spadkowiczów rośnie o każdego spadkowicza z ligi wyższej z tego okręgu i maleje, gdy z ligi awansuje więcej drużyn (kaskada do najniższej klasy) — liga zachowuje regulaminową liczebność."];
     if (rDol.baraz?.vsWyzsza) p.baraze.oUtrzymanie = etapyZpn(rDol, nazwa, rDol.baraz).slice(-1).map((e) => ({ ...e, etap: "Baraż o utrzymanie" }));
     const bu = rDol.barazUtrzymania;
@@ -209,7 +210,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   const nz = Object.values(NAGRODY_ZPN).find((x) => x.kod === zpn.kod);
   const nag = (nz?.ligi ?? []).filter((x) => x.szczebel.includes(sz as never) && (!x.podokreg || new RegExp(x.podokreg, "i").test(sciezka)));
   p.nagrody = nag.length ? nag.map((x) => `${x.nazwa}${x.medale ? " + medale" : ""}${x.voucher ? ` + voucher ${zl(x.voucher)}` : ""}${x.pucharZaAwans ? " + puchar za awans" : ""}${x.kiedy ? ` (${x.kiedy})` : ""}.`)
-    : [`Tytuł mistrza ${SZCZ_NAZWA[sz]}${podokreg ? ` (${podokreg})` : ""} — dekoracja na ostatnim meczu sezonu, z udziałem przedstawiciela związku.`]; // nz.uwagi = notatki badawcze, nie do UI
+    : [`Tytuł mistrza ${SZCZ_DOP[sz]}${podokreg ? ` (${podokreg})` : ""} — dekoracja na ostatnim meczu sezonu, z udziałem przedstawiciela związku.`]; // nz.uwagi = notatki badawcze, nie do UI
   return p;
 }
 
