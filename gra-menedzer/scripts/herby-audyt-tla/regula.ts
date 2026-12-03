@@ -75,6 +75,7 @@ export function sprawdzKodTla(korzen: string): NaruszenieTla[] {
     }
   };
   idz(path.join(korzen, "src/ui"));
+  for (const f of ["App.tsx"]) if (fs.existsSync(path.join(korzen, f))) wyn.push(...sprawdzTekstTla(f, fs.readFileSync(path.join(korzen, f), "utf8")));
   return wyn;
 }
 

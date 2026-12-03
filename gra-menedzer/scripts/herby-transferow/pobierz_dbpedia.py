@@ -9,7 +9,7 @@ Zasady: partie po 60 artykułów, odstęp ≥ 3 s, uczciwy User-Agent, pamięć 
 """
 from __future__ import annotations
 
-import gzip, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import gzip, hashlib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 KAT = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(KAT, ".dane", "cache_dbpedia")
@@ -65,6 +65,9 @@ def main():
         zb: dict[str, dict[str, list[str]]] = {}
         for b in r["results"]["bindings"]:
             v = b["o"]["value"].strip().lstrip("#")
+            if b["o"].get("datatype", "").endswith(("#integer", "#double", "#decimal", "#float")) or re.fullmatch(r"\d+(\.0+)?", v):
+                # DBpedia czyta kody złożone z samych cyfr jako liczby („027408” → 27408.0) — odtwarzamy 6 cyfr
+                v = str(int(float(v))).zfill(6) if float(v) == int(float(v)) and int(float(v)) < 1000000 else ""
             if len(v) != 6 or any(c not in "0123456789abcdefABCDEF" for c in v):
                 continue
             k = "<" + b["k"]["value"] + ">"

@@ -179,6 +179,10 @@ vec3 twarzKolor(vec3 alb){
   region *= smoothstep(1.0, 1.3, usta);
   float wasy = smoothstep(0.034, 0.022, ax + (szumT(p * 300.0) - 0.5) * 0.006) * smoothstep(-0.067, -0.061, p.y) * smoothstep(-0.045, -0.053, p.y);
   float brodka = smoothstep(0.031, 0.016, ax + (szumT(p * 300.0) - 0.5) * 0.008) * smoothstep(-0.072, -0.085, p.y) * step(-0.14, p.y);
+  // wąsy i bródka tylko z przodu (jak region zarostu): bez tego maska po |x| i y powtarzała się na karku — pas pod linią włosów
+  // i prostokąt „bródki” szerokości szyi (widoczne z tyłu, np. Strój 360°)
+  float przodZ = smoothstep(-0.075, -0.06, p.z);
+  wasy *= przodZ; brodka *= przodZ;
   float z = zs < 0.5 ? 0.0 : zs < 3.5 ? region : zs < 4.5 ? max(brodka, wasy) : zs < 5.5 ? max(region * 0.45, wasy) : wasy;
   float g = zs < 1.5 ? 0.3 : zs < 2.5 ? 0.75 : 0.95;
   float n = mix(0.6, 1.0, szumT(p * 420.0));
@@ -230,7 +234,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS;");
     sh.fragmentShader = GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n");
   };
-  mat.customProgramCacheKey = () => "twarzModelu6";
+  mat.customProgramCacheKey = () => "twarzModelu7";
   mat.userData.twarz = uni;
   return mat;
 }

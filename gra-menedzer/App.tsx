@@ -203,7 +203,7 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
       </Pressable>
       <View style={{ alignItems: "center" }}>
-        <View style={{ borderRadius: 12, padding: 3, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)", ...web({ boxShadow: `0 0 16px ${mot.akcent}55` }) }}>
+        <View style={{ padding: 3, ...web({ filter: `drop-shadow(0 0 6px ${mot.akcent}77)` }) }}>{/* herb bez kafelka — poświata w barwie motywu po kształcie herbu */}
           <Herb klub={klub} rozmiar={36} />
         </View>
         {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 8.5, fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}

@@ -5,8 +5,9 @@ nie został ostatnio nadpisany wersją z tłem (kafelek, prostokąt, obwódka) a
   python3 scripts/herby-audyt-tla/historia.py [--od "3 days ago"] [--wyjscie KATALOG] [--przywroc]
 
 Dla każdego pliku zmienionego od --od: wszystkie wersje z historii (git log --follow) oceniane jak w audyt.py.
-REGRESJA = obecna wersja ma twardą wadę (BRAK_ALFY/PROSTOKAT/SZACHOWNICA) albo obwódkę, a któraś wcześniejsza — nie,
-lub udział przezroczystych pikseli spadł o > 15 pkt proc. przy tym samym kadrze. --przywroc zapisuje najnowszą dobrą wersję.
+REGRESJA = obecna wersja ma twardą wadę (BRAK_ALFY/PROSTOKAT/SZACHOWNICA) albo kryjące narożniki i ramkę („kafelek”),
+a któraś wcześniejsza — nie. Uwaga: wcześniejsza wersja bywa INNYM znakiem (np. herb podmieniony na właściwy) — zawsze obejrzyj
+arkusz regresje.png przed --przywroc (zapisuje najnowszą dobrą wersję). Pełny przebieg ~15 min (git log/show na plik).
 """
 from __future__ import annotations
 
@@ -42,7 +43,7 @@ def ocen_bajty(b):
     return audyt.ocena(a)
 
 
-ZLE = set(audyt.TWARDE) | {"OBWODKA"}
+ZLE = set(audyt.TWARDE)  # OBWODKA i spadek udziału przezroczystości dają głównie fałszywe alarmy (ostrzejsze herby z ciaśniejszym kadrem)
 
 
 def main():
@@ -69,8 +70,9 @@ def main():
             except Exception:  # noqa: BLE001
                 continue
             gorsza = (set(teraz["wady"]) & ZLE) - set(o["wady"])
-            spadek = o["przezroczyste"] - teraz["przezroczyste"] > 0.15 and not (set(o["wady"]) & ZLE)
-            if (gorsza or spadek) and rel not in wyj:
+            # kafelek: obecna wersja ma kryjące narożniki i ramkę, a wcześniejsza nie
+            kafel = teraz.get("rogi", 0) >= 3 and teraz.get("ramka", 0) >= 0.85 and o.get("rogi", 0) < 2
+            if (gorsza or kafel) and rel not in wyj:
                 regresje.append({"plik": rel, "dobra": h, "data": data, "teraz": teraz["wady"], "wtedy": o["wady"],
                                  "przezrTeraz": teraz["przezroczyste"], "przezrWtedy": o["przezroczyste"]})
                 break

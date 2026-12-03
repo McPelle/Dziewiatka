@@ -16,6 +16,7 @@ ALIAS_KIT = {"body": ("color_cuerpo", "corpo", "cuerpo"), "leftarm": ("color_bra
              "shorts": ("color_pantalón", "calções"), "socks": ("color_medias", "meias"), "pattern_b": ("trama_cuerpo",), "pattern_sh": ("trama_pantalón",), "pattern_so": ("trama_medias",)}
 STADION = ("estadio", "stade", "estádio", "stadio", "stadion", "ملعب", "стадион", "home stadium", "sede")
 TRENER = ("director técnico", "técnico", "entrenador", "seleccionador", "sélectionneur", "entraîneur", "treinador", "selecionador", "allenatore", "ct", "trainer", "nationaltrainer", "مدرب", "главный тренер", "тренер", "coach")
+STADION_EN = {"SYR": "Abbasiyyin Stadium"}
 POLA_KIT = ("pattern_la", "pattern_b", "pattern_ra", "pattern_sh", "pattern_so", "leftarm", "body", "rightarm", "shorts", "socks")
 
 
@@ -89,9 +90,9 @@ def main():
                 continue
             url = f"https://{host}/wiki/" + t.replace(" ", "_")
             uzyte = False
-            if brak_kit and "kity" not in x:
+            if brak_kit and len(x.get("kity") or {}) < 2:   # szukamy dalej, aż jakaś wersja poda komplet domowy i wyjazdowy
                 kk = kity(p)
-                if len(kk) > len(a.get("kity") or {}):
+                if len(kk) > max(len(a.get("kity") or {}), len(x.get("kity") or {})):
                     x["kity"] = kk; uzyte = True
             if brak_st and "stadion" not in x:
                 for pole in STADION:
@@ -107,7 +108,7 @@ def main():
                         break
             if uzyte:
                 x["zrodla"].append(url)
-            if (not brak_kit or "kity" in x) and (not brak_st or "stadion" in x) and (not brak_tr or "trener" in x):
+            if (not brak_kit or len(x.get("kity") or {}) >= 2) and (not brak_st or "stadion" in x) and (not brak_tr or "trener" in x):
                 break
         if len(x) > 1:
             wyn[kod] = x
@@ -126,6 +127,8 @@ def stadiony_wd():
             continue
         t, jez = art.rsplit("@", 1)
         q = ((wiki.wikitekst([t], f"{jez}.wikipedia.org").get(t) or (None, None, None))[2])   # QID przez pageprops (z przekierowaniami)
+        if not q and kod in STADION_EN:   # artykuł w innej wersji bez elementu Wikidanych → ten sam obiekt w en.wikipedii
+            q = (wiki.wikitekst([STADION_EN[kod]]).get(STADION_EN[kod]) or (None, None, None))[2]
         if not q:
             continue
         zap = """SELECT ?st ?nazwa ?npl ?poj ?miasto ?coord WHERE { VALUES ?st { wd:%s }

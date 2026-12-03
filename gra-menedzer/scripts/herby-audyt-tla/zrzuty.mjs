@@ -47,11 +47,9 @@ for (const sz of ["Klasa okręgowa", "Klasa A", "Klasa B"]) {
 if (await klik("Klasa B", { dokladnie: true, limit: 5000 })) {
   const grupa = p.locator("text=/Klasa B/").nth(1); if (await grupa.isVisible().catch(() => false)) { await grupa.click().catch(() => {}); await czekaj(1500); }
   await zrzut("kluby_klasy_B");
-  const wyb = p.getByText(/Wybierz|Poprowadź|Rozpocznij/).first();
-  if (await wyb.isVisible().catch(() => false)) { await wyb.click().catch(() => {}); await czekaj(3000); }
-  for (let i = 0; i < 3; i++) { const ok = p.getByText(/Rozpocznij karierę|Zaczynamy|Start|Dalej ›/).first(); if (await ok.isVisible().catch(() => false)) { await ok.click().catch(() => {}); await czekaj(3000); } }
+  await klik("Wybierz ›"); await czekaj(6000);
   if (await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false)) await klik("Pomiń samouczek");
-  for (let i = 0; i < 4; i++) { await p.keyboard.press("Escape"); await czekaj(400); }
+  for (let i = 0; i < 3; i++) { await p.keyboard.press("Escape"); await czekaj(500); }
   await przewin("pulpit", 2);
   if (await klik("Tabela", { dokladnie: true, limit: 6000 })) await przewin("tabela", 2);
   if (await klik("Transfery", { dokladnie: true, limit: 6000 })) await przewin("transfery", 2);

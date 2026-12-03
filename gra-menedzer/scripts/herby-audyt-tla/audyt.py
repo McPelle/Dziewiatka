@@ -155,14 +155,33 @@ def wyjatki() -> dict:
         return {}
 
 
+def uzywane() -> set:
+    """Pliki, które gra pokazuje: require("…/assets/herby|ligi/….png") w src/ (jak reguła strażnika regula.ts)."""
+    import re
+    wyn = set()
+    for f in glob.glob(os.path.join(GRA, "src", "**", "*.ts*"), recursive=True):
+        t = open(f, encoding="utf-8", errors="replace").read()
+        if "assets/" not in t:
+            continue
+        for m in re.finditer(r'require\("([^"]+\.png)"\)', t):
+            rel = os.path.relpath(os.path.normpath(os.path.join(os.path.dirname(f), m[1])), GRA)
+            if rel.startswith(tuple(k + "/" for k in KATALOGI)):
+                wyn.add(rel)
+    return wyn
+
+
 def audyt(pliki):
     wyj = wyjatki()
+    uz = uzywane()
     raport = {}
     for p in pliki:
         try:
             o = ocena(rgba(os.path.join(GRA, p)))
         except Exception as e:  # noqa: BLE001
             o = {"blad": str(e), "wady": ["BRAK_ALFY"]}
+        o["wGrze"] = p in uz
+        if not o["wGrze"] and o["wady"]:
+            o["wady"] = ["NIEUZYWANY:" + x for x in o["wady"]]  # leży w assets, ale gra go nie pokazuje (np. flaga zamiast znaku federacji)
         if p in wyj:
             o["wyjatek"] = wyj[p]
             o["wady"] = [x for x in o["wady"] if x not in TWARDE and x != "KWADRAT"]

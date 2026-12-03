@@ -1,5 +1,6 @@
 {
 "1.FC Slovácko Uherské Hradiště": {},
+"A.D. Municipal Pérez Zeledón": {},
 "AC Boulogne-Billancourt": {},
 "ACS Poli Timișoara": {
 "artykul": "ACS Poli Timișoara",
@@ -16,9 +17,13 @@
 "AE Olympiakós Lefkossías": {},
 "AE Zakakíou": {},
 "AF Gheorghe Hagi Ovidiu": {},
+"AFC Creil": {},
 "AFD Torre": {},
 "AFK Legion Warszawa": {},
+"AFTH Łódź": {},
 "AGS Astéras Trípolis": {},
+"AJEL de Rufisque": {},
+"AKA HIB Liebenau": {},
 "AKA Sankt Pölten": {},
 "AKA Vorarlberg": {},
 "AKF Poznań": {},
@@ -29,11 +34,14 @@
 "AO Panserraïkós": {},
 "AO Triglía Rafínas": {},
 "AO Xánthi": {},
+"AP 11 Legionowo": {},
+"AP 2012 Nowy Sącz": {},
 "AP 21 Kraków": {},
 "AP Dzierżoniów": {},
 "AP Gołcza": {},
 "AP Wieliczka": {},
 "AP Świdnica": {},
+"AP Żyrardów": {},
 "APMM Zielona Góra": {},
 "APN Częstochowa": {},
 "APS Atrómitos Athinón": {},
@@ -51,7 +59,9 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "AS Pomorze Gdańsk": {},
+"AS Pomorze Sopot": {},
 "AS Véria": {},
+"AS Wesoła (Warszawa)": {},
 "ASC Rapid Kapfenberg": {},
 "ASD Cartigliano": {},
 "ASD Cjarlins Muzane": {},
@@ -59,6 +69,7 @@
 "ASK Ebreichsdorf": {},
 "ASU Poli Timișoara": {},
 "ASV Vösendorf": {},
+"ATSV Sebaldsbrück": {},
 "AZS UKW Bydgoszcz": {},
 "Academica Clinceni": {
 "artykul": "Academica Clinceni",
@@ -70,10 +81,20 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "AgriGrein Basztanka": {},
+"Agrykola Warszawa": {},
 "Aix FC": {},
 "Ajax Radom": {},
 "Akademia Talentów Krotoszyn": {},
 "Akademia Techniki Białystok": {},
+"Akademisk BK": {
+"artykul": "Akademisk BK",
+"barwy": [
+"#228b22",
+"#ffffff"
+],
+"rok": 1889,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Akademisk Boldklub": {
 "artykul": "Akademisk BK",
 "barwy": [
@@ -86,7 +107,18 @@
 "Akadiemija ABFF Mińsk": {},
 "Akcja I Jastrzębia": {},
 "Aktiv Pro Wiśniowa": {},
+"Al-Fayha FC": {},
+"Al-Ittihad Dżudda": {},
 "Al-Jabalain FC": {},
+"Al-Nassr": {
+"artykul": "Al-Nassr",
+"barwy": [
+"#ffd700",
+"#0057b8"
+],
+"rok": 1955,
+"zrodloBarw": "plwiki:slowa"
+},
 "Alanyaspor Kulübü": {},
 "Alphense Boys": {},
 "Amico Lubin": {},
@@ -99,8 +131,25 @@
 "rok": 1927,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Anży Machaczkała": {
+"artykul": "Anży Machaczkała",
+"barwy": [
+"#008200",
+"#fee400"
+],
+"rok": 1991,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Apóllon FC": {},
 "Aquila 1902 Montevarchi": {},
+"Arsenał Charków": {
+"artykul": "Arsenał Charków",
+"barwy": [
+"#e30613"
+],
+"rok": 1998,
+"zrodloBarw": "plwiki:slowa"
+},
 "Arsenał Kijów": {
 "artykul": "Arsenał Kijów",
 "barwy": [
@@ -122,6 +171,16 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "Atlético Albacete": {},
+"Atłet Kijów": {
+"artykul": "Atłet Kijów",
+"barwy": [
+"#ffff00",
+"#000000"
+],
+"rok": 2006,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Ałtaj Öskemen": {},
 "BB Erzurumspor Kulübü": {},
 "BKS Bobrzanie Bolesławiec": {
 "artykul": "BKS Bobrzanie Bolesławiec",
@@ -144,6 +203,7 @@
 "rok": 1949,
 "zrodloBarw": "plwiki:slowa"
 },
+"BTS Brzesko": {},
 "BV Borussia 1909 (Dortmund)": {},
 "BV Borussia 1909 II (Dortmund)": {},
 "Barsa Sumy": {
@@ -156,6 +216,8 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "Beniaminek Krosno": {},
+"Betis Deportivo": {},
+"Betis Deportivo Balompié": {},
 "Beyond Limits FA": {},
 "Bocheński KS": {
 "artykul": "Bocheński KS",
@@ -176,6 +238,15 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "Boreale ASD": {},
+"Botafogo de Futebol e Regatas": {
+"artykul": "Botafogo FR",
+"barwy": [
+"#000000",
+"#ffffff"
+],
+"rok": 1894,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Brabrand IF": {},
 "Brazil da Bola Stargard Szczeciński": {},
 "Budapest Honvéd FC": {
@@ -195,6 +266,17 @@
 "rok": 1921,
 "zrodloBarw": "plwiki:slowa"
 },
+"C.D. Marathón": {
+"artykul": "CD Marathón",
+"barwy": [
+"#00a850"
+],
+"rok": 1925,
+"zrodloBarw": "plwiki:colorbox"
+},
+"CD 1º de Agosto": {},
+"CD Gerena": {},
+"CD Laguna de Tenerife": {},
 "CD Maipú": {},
 "CD Tosiria": {},
 "CD Universidad Católica (Santiago de Chile)": {
@@ -205,9 +287,12 @@
 "rok": 1937,
 "zrodloBarw": "plwiki:colorbox"
 },
+"CDC Moscardó": {},
 "CDyS Vida (La Ceiba)": {},
 "CE Farners": {},
+"CE Sant Gabriel": {},
 "CEF Gironès-Sàbat": {},
+"CF Peralada-Girona B": {},
 "CF Trival Valderas Alcorcón": {},
 "CR Foot": {},
 "CS Brétigny Football": {},
@@ -223,8 +308,15 @@
 },
 "CSL Aulnay": {},
 "CWZS Bydgoszcz": {},
+"Cajón del Maipo": {},
 "Cedar Stars Academy": {},
+"Celeirós": {},
+"Central Córdoba de Santiago del Estero": {},
+"ChFKS Charków": {},
 "Champions Katowice": {},
+"Champions Rybnik": {},
+"Chelsea F.C. Development Squad and Academy": {},
+"Chippenham Town F.C.": {},
 "Chojnik Jelenia Góra": {},
 "Chrobry Charbrowo": {},
 "Chrzciciel Tychy": {},
@@ -240,16 +332,70 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "Club Atlético Perines": {},
+"Club Deportivo Universidad Católica": {
+"artykul": "CD Universidad Católica",
+"barwy": [
+"#0066dd"
+],
+"rok": 1937,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Club Recreativo Granada": {},
 "Club Recreativo La Victoria": {},
 "Clube Atlético e Cultural": {},
 "Concordia Wierciny": {},
+"Conrad Gdańsk": {},
+"Corinthians São Paulo": {
+"artykul": "SC Corinthians Paulista",
+"barwy": [
+"#ffffff",
+"#000000"
+],
+"rok": 1910,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Corona 2010 Braszów": {
+"artykul": "ASC Corona 2010 Braszów (piłka nożna)",
+"barwy": [
+"#0000ff"
+],
+"rok": 2007,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Cowdenbeath FC": {},
+"Cruz Azul": {
+"artykul": "Cruz Azul",
+"barwy": [
+"#0061ab"
+],
+"rok": 1927,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Cruzeiro EC": {
+"artykul": "Cruzeiro EC",
+"barwy": [
+"#2b519f",
+"#ffffff"
+],
+"rok": 1921,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Cruzeiro Esporte Clube": {
+"artykul": "Cruzeiro EC",
+"barwy": [
+"#2b519f",
+"#ffffff"
+],
+"rok": 1921,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Czarni-Góral Żywiec": {},
+"Czornomoreć-2 Odesa": {},
 "Czwórka Kostrzyn nad Odrą": {},
 "DAF Dnipro Dniepropietrowsk": {},
 "DAP Kielce": {},
 "DAP Toruń": {},
+"DJuSSz Krasnokutśk": {},
 "DJuSSz-11 Odessa": {},
 "DSV Leoben": {
 "artykul": "DSV Leoben",
@@ -269,6 +415,26 @@
 "zrodloBarw": "plwiki:slowa"
 },
 "De Anza Force": {},
+"Deportivo Aragón": {},
+"Deportivo Rionegro": {
+"artykul": "Itagüí Leones",
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"rok": 1939,
+"zrodloBarw": "plwiki:stroj"
+},
+"Deportivo Toluca F.C.": {},
+"Deportivo de A Coruña": {
+"artykul": "Deportivo de A Coruña",
+"barwy": [
+"#ffffff",
+"#0057b8"
+],
+"rok": 1906,
+"zrodloBarw": "plwiki:slowa"
+},
 "Diament Zduńska Wola": {},
 "Dinamo Brześć": {},
 "Dinaz Wyszhorod": {
@@ -279,6 +445,16 @@
 "#ffffff"
 ],
 "rok": 1999,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Dnipro Dniepropetrowsk": {
+"artykul": "FK Dnipro",
+"barwy": [
+"#00438d",
+"#ffffff",
+"#009fe3"
+],
+"rok": 1918,
 "zrodloBarw": "plwiki:colorbox"
 },
 "Dnipro-1 Dniepropietrowsk": {},
@@ -292,6 +468,8 @@
 "zrodloBarw": "plwiki:slowa"
 },
 "Dwójka MOS Gubin": {},
+"Dwójka Nidzica": {},
+"Dwójka Zakopane": {},
 "Dyskobolia Grodzisk Wielkopolski": {
 "artykul": "Dyskobolia Grodzisk Wielkopolski",
 "barwy": [
@@ -305,14 +483,28 @@
 "Dóxa Katokopiás": {},
 "ES Cannet-Rocheville": {},
 "ES Jamboise": {},
+"ES Troyes AC": {},
+"ES Troyes AC II": {},
 "ES Troyes Aube Champagne": {},
+"Ekranas Poniewież": {
+"artykul": "Ekranas Poniewież",
+"barwy": [
+"#0000ff"
+],
+"rok": 1964,
+"zrodloBarw": "plwiki:stroj"
+},
 "Elite Magic FC": {},
 "Escola Futbolu Pruszcz Gdański": {},
 "FA Dąbrowa Tarnowska": {},
+"FA Leszno": {},
+"FA Opole": {},
 "FA Piła": {},
+"FA Szamotuły": {},
 "FA Szczecin": {},
 "FC Admira Mödling": {},
 "FC Alcarràs": {},
+"FC Ascó": {},
 "FC Astoria Walldorf": {},
 "FC Aurillac Arpajon Cantal Auvergne": {},
 "FC Bourg-Péronnas": {
@@ -335,6 +527,8 @@
 "rok": 1909,
 "zrodloBarw": "plwiki:colorbox"
 },
+"FC Ekeren": {},
+"FC Energetik-BGU Minsk": {},
 "FC Fehérvár": {
 "artykul": "Fehérvár FC",
 "barwy": [
@@ -357,7 +551,9 @@
 "FC Hertha Wels": {},
 "FC Hinwil": {},
 "FC Inter Dragon": {},
+"FC Ismaning": {},
 "FC Kosova Zürich": {},
+"FC La Unión Atlético": {},
 "FC Legnago Salus": {
 "artykul": "Legnago Salus",
 "barwy": [
@@ -387,7 +583,27 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "FC Sankt Pauli": {},
+"FC Seja": {},
 "FC Slovan Hlohovec": {},
+"FC Sochaux-Montbéliard": {
+"artykul": "FC Sochaux-Montbéliard",
+"barwy": [
+"#ffd022",
+"#0b4086"
+],
+"rok": 1928,
+"zrodloBarw": "plwiki:colorbox"
+},
+"FC Sochaux-Montbéliard II": {},
+"FC St. Pauli": {
+"artykul": "FC St. Pauli",
+"barwy": [
+"#7b3f00",
+"#ffffff"
+],
+"rok": 1910,
+"zrodloBarw": "plwiki:slowa"
+},
 "FC Stadlau": {
 "artykul": "FC Stadlau",
 "barwy": [
@@ -398,6 +614,7 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "FC Stätzling": {},
+"FC Vestsjælland": {},
 "FC ViOn Zlaté Moravce": {
 "artykul": "FC ViOn Zlaté Moravce",
 "barwy": [
@@ -445,7 +662,18 @@
 "FFA Warszawa": {},
 "FK Bakı": {},
 "FK Baník Most-Souš": {},
+"FK Donji Srem Pećinci": {},
+"FK Frýdek-Místek": {},
 "FK IMT Novi Beograd (Belgrad)": {},
+"FK Krasnodar": {
+"artykul": "FK Krasnodar",
+"barwy": [
+"#00402b",
+"#000000"
+],
+"rok": 2008,
+"zrodloBarw": "plwiki:colorbox"
+},
 "FK Mariupol": {
 "artykul": "FK Mariupol",
 "barwy": [
@@ -457,6 +685,16 @@
 },
 "FK Meteor Praga VIII": {},
 "FK Niżni Nowogród": {},
+"FK Niżny Nowogród": {
+"artykul": "FK Niżny Nowogród",
+"barwy": [
+"#00bef4",
+"#00427d",
+"#ffffff"
+],
+"rok": 2015,
+"zrodloBarw": "plwiki:colorbox"
+},
 "FK Obrenovac 1905": {},
 "FK Ostrožská Nová Ves": {},
 "FK Poddubce": {},
@@ -495,6 +733,24 @@
 "FSG Wettenberg": {},
 "FSV Witten 07/32": {},
 "FV Illertissen 1921": {},
+"Fablok Chrzanów": {
+"artykul": "Fablok Chrzanów",
+"barwy": [
+"#0057b8",
+"#ffd700"
+],
+"rok": 1926,
+"zrodloBarw": "plwiki:slowa"
+},
+"Falkirk F.C.": {
+"artykul": "Falkirk F.C.",
+"barwy": [
+"#005090",
+"#ffffff"
+],
+"rok": 1876,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Falubaz Zielona Góra": {
 "artykul": "ZKŻ Zielona Góra",
 "barwy": [
@@ -528,11 +784,22 @@
 },
 "Főnix-Gold FC": {},
 "GD Ribeirão": {},
+"GKS Osieck": {},
 "GKS Przodkowo": {},
 "GRAP Pousos": {},
 "GS Apóllon Smýrnis": {},
 "GSD San Giuseppe Abano Terme": {},
+"Galatasaray S.K. (football)": {
+"artykul": "Galatasaray SK (piłka nożna)",
+"barwy": [
+"#ffb300",
+"#a32638"
+],
+"rok": 1905,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Gamba Kadoma": {},
+"Gambinos Stars": {},
 "Gençlerbirliği SK": {
 "artykul": "Gençlerbirliği SK",
 "barwy": [
@@ -540,6 +807,15 @@
 "#000000"
 ],
 "rok": 1923,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Giresunspor": {
+"artykul": "Giresunspor",
+"barwy": [
+"#008000",
+"#ffffff"
+],
+"rok": 1967,
 "zrodloBarw": "plwiki:colorbox"
 },
 "Giresunspor Kulübü": {
@@ -563,7 +839,9 @@
 "Gol Bieruń": {},
 "Gosław-WAP Wodzisław Śląski": {},
 "Grom Plewiska": {},
+"Grom Tychy": {},
 "Gryf Świdnica": {},
+"Grêmio Osasco Audax": {},
 "Gwiazda Ruda Śląska": {
 "artykul": "Gwiazda Ruda Śląska",
 "barwy": [
@@ -575,9 +853,46 @@
 },
 "Génération Foot Dakar": {},
 "Górnik Czerwionka (Czerwionka-Leszczyny)": {},
+"Górnik Jaworzno": {
+"artykul": "Górnik Jaworzno",
+"barwy": [
+"#ffffff",
+"#008a3e",
+"#ffd700"
+],
+"rok": 1954,
+"zrodloBarw": "plwiki:slowa"
+},
+"Górnik Libiąż": {
+"artykul": "Górnik Libiąż",
+"barwy": [
+"#008a3e"
+],
+"rok": 1945,
+"zrodloBarw": "plwiki:slowa"
+},
 "HFK Třebíč": {},
+"HK Kópavogur": {
+"artykul": "Handknattleiksfélag Kópavogs",
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"rok": 1970,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Halny Kamienica": {},
+"Handknattleiksfélag Kópavogs": {
+"artykul": "Handknattleiksfélag Kópavogs",
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"rok": 1970,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Hanover Harps FC": {},
+"Hattrick Głuchołazy": {},
 "Hazowyk-ChHW Charków": {
 "artykul": "Hazowyk-ChHW Charków",
 "barwy": [
@@ -605,8 +920,18 @@
 "rok": 1935,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Howerła Użhorod": {
+"artykul": "Howerła Użhorod",
+"barwy": [
+"#0000ff",
+"#ffff00"
+],
+"rok": 1925,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Huddersfield Town AFC": {},
 "Huragan Przodkowo": {},
+"IFK Aspudden-Tellus": {},
 "IFK Norrköping": {
 "artykul": "IFK Norrköping",
 "barwy": [
@@ -628,6 +953,8 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "Impuls Wawrów": {},
+"Iras Czaplinek": {},
+"JFA Przechlewo": {},
 "JK Kotkas Juuniori": {},
 "Jarud Mariupol": {
 "artykul": "Feniks Mariupol",
@@ -642,10 +969,12 @@
 "Javoria Jawor": {},
 "Jedynka Aleksandrów Kujawski": {},
 "Jedynka Krasnystaw": {},
+"Jedynka Luboń": {},
 "Jedynka Reda": {},
 "Jong FC Groningen": {},
 "Junior Białystok": {},
 "Junior Radom": {},
+"Junior Różanki": {},
 "Junior Zbąszynek": {},
 "Juventus Timișoara": {},
 "KAP Kamienna Góra": {},
@@ -658,8 +987,10 @@
 "rok": 1926,
 "zrodloBarw": "plwiki:slowa"
 },
+"KOLIFKS Kostopol": {},
 "KP Gdynia": {},
 "KP Piaseczno": {},
+"KS Halinów": {},
 "KS Tymbark": {
 "artykul": "KS Tymbark",
 "barwy": [
@@ -674,8 +1005,25 @@
 "KV Woluwe-Zaventem": {},
 "KVK Wemmel": {},
 "KVV Quick Boys": {},
+"Kajrat-Żastar": {
+"artykul": "Kajrat-Żastar",
+"barwy": [
+"#ffd700"
+],
+"rok": 1999,
+"zrodloBarw": "plwiki:slowa"
+},
+"Kaliszanin Kalisz": {},
 "Kallithéa GS": {},
 "Kansai University Hokuyo High School": {},
+"Kaposvári Rákóczi FC": {
+"artykul": "Kaposvári Rákóczi FC",
+"barwy": [
+"#008a3e"
+],
+"rok": 1923,
+"zrodloBarw": "plwiki:slowa"
+},
 "Karol Wadowice": {},
 "Kasta Majowe (Szczecin)": {},
 "Kastrioti Krujë": {
@@ -690,12 +1038,41 @@
 "Kent Lions": {},
 "Keur Madior FC": {},
 "Keçiörengücü SK": {},
+"Kilis Belediyespor": {},
+"Knattspyrnufélagið Þróttur": {
+"artykul": "Knattspyrnufélagið Þróttur",
+"barwy": [
+"#ff0000"
+],
+"rok": 1949,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Koninklijke Diegem Sport": {},
 "Kopernik Poznań": {},
 "Koral Dębnica": {},
+"Korki Biskupiec": {},
+"Korona Ostrołęka": {},
 "Kosa Konstancin (Konstancin-Jeziorna)": {},
 "Krakus Nowa Huta (Kraków)": {},
 "Krumkaczy Mińsk": {},
+"LASK Amateur OÖ": {},
+"LB Châteauroux": {
+"artykul": "LB Châteauroux",
+"barwy": [
+"#ff0000",
+"#0000ff"
+],
+"rok": 1883,
+"zrodloBarw": "plwiki:colorbox"
+},
+"LDU Quito": {
+"artykul": "LDU Quito",
+"barwy": [
+"#ffffff"
+],
+"rok": 1918,
+"zrodloBarw": "plwiki:colorbox"
+},
 "LKS Marcinowice": {},
 "LSG Elmenhorst": {},
 "LZS Olszowa (k. Kępna)": {},
@@ -703,6 +1080,15 @@
 "Legion Pruszków": {},
 "Legion Radom": {},
 "Leśnik Manowo": {},
+"Libertad Asunción": {
+"artykul": "Club Libertad",
+"barwy": [
+"#ffffff",
+"#000000"
+],
+"rok": 1905,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Lidköpings FK": {},
 "Lierse Kempenzonen": {
 "artykul": "Lierse Kempenzonen",
@@ -713,10 +1099,22 @@
 "rok": 1943,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Lommel United": {
+"artykul": "Lommel United",
+"barwy": [
+"#ffffff",
+"#008a3e"
+],
+"rok": 2003,
+"zrodloBarw": "plwiki:slowa"
+},
+"Lotos Gdańsk": {},
 "Lublinianka Wieniawa Lublin": {},
 "Lukam 2010 Skoczów": {},
+"MAF Toruń": {},
 "MCKiS Sokół Jaworzno": {},
 "MDK Król Maciuś Club Płock": {},
+"MFA Mukaczewo": {},
 "MFK Dukla Bańska Bystrzyca": {},
 "MFK Kowel": {
 "artykul": "Kowel-Wołyń Kowel",
@@ -738,6 +1136,7 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "MGS Apóllon Kalamariás": {},
+"MGTS Działoszyce": {},
 "MKS Będzin": {
 "artykul": "MKS Będzin",
 "barwy": [
@@ -759,14 +1158,27 @@
 "rok": 1946,
 "zrodloBarw": "plwiki:slowa"
 },
+"MOSM Tychy": {},
 "MOSiR Bochnia": {},
 "MOSiR Jastrzębie Zdrój": {},
 "MOSiR Jasło": {},
 "MOSiR Mińsk Mazowiecki": {},
 "MOSiR Opole": {},
 "MSP Szamotuły": {},
+"MUKP Dąbrowa Górnicza": {},
+"MUKS 11 Zielona Góra": {},
+"MUKS Kraśnik": {},
 "Maccabi Natanja": {},
 "Macclesfield Town FC": {},
+"Mantova 1911": {
+"artykul": "Mantova 1911",
+"barwy": [
+"#e4272c",
+"#ffffff"
+],
+"rok": 1903,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Marcinki Kępno": {},
 "Mazovia Tomaszów Mazowiecki": {},
 "Mazowsze Miętne": {},
@@ -782,6 +1194,16 @@
 "rok": 1996,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Metałurh Zaporoże": {
+"artykul": "Metałurh Zaporoże",
+"barwy": [
+"#ff0000",
+"#000000",
+"#ffff00"
+],
+"rok": 1935,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Miedzanka Miedzna": {},
 "Mieszko Piast Cieszyn": {
 "artykul": "Piast Cieszyn",
@@ -793,6 +1215,9 @@
 "zrodloBarw": "plwiki:slowa"
 },
 "Mineralni Krynica Zdrój": {},
+"Moorthorpe Rangers JFC": {},
+"Mordowija Sarańsk": {},
+"Młode Orły Pułtusk": {},
 "MŠK Púchov": {
 "artykul": "MŠK Púchov",
 "barwy": [
@@ -802,6 +1227,7 @@
 "rok": 1920,
 "zrodloBarw": "plwiki:colorbox"
 },
+"MŠK Spišské Podhradie": {},
 "NK Adriatic (Split)": {},
 "NK Dubrava (Zagrzeb)": {},
 "NK Kustošija (Zagrzeb)": {},
@@ -814,13 +1240,35 @@
 "rok": 1914,
 "zrodloBarw": "plwiki:colorbox"
 },
+"NK Pušćine": {},
 "NK Tehničar 1974 (Cvetkovec)": {},
+"NK Tondach (Bedekovčina)": {},
 "NK Višnjevac": {},
+"Nashville SC": {
+"artykul": "Nashville SC",
+"barwy": [
+"#eae74e",
+"#231c46"
+],
+"rok": 2016,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Ner Poddębice": {},
+"Nervión": {},
 "Niedźwiadek Chełm": {},
 "Niendorfer TSV": {},
 "OAPN Ostrołęka": {},
 "OGC Nice-Côte d'Azur": {},
+"OH Leuven": {
+"artykul": "Oud-Heverlee Leuven",
+"barwy": [
+"#ffffff",
+"#53a935",
+"#d30012"
+],
+"rok": 2002,
+"zrodloBarw": "plwiki:colorbox"
+},
 "OKS 1945 Olsztyn": {
 "artykul": "Stomil Olsztyn (piłka nożna)",
 "barwy": [
@@ -831,7 +1279,9 @@
 "zrodloBarw": "plwiki:slowa"
 },
 "OSiR Biłgoraj": {},
+"OSiR Sokołów Podlaski": {},
 "Oakwood SC (Glastonbury)": {},
+"Offensywa Książenice": {},
 "Okean Dniepropietrowsk": {},
 "Olimpic Gdańsk": {},
 "Olimpijczyk Kwakowo": {},
@@ -841,7 +1291,12 @@
 "Oranje Sport Poznań": {},
 "Orbita Bukowno": {},
 "Orlen Gdańsk": {},
+"Orlik 14 Radom": {},
 "Orlik Prudnik": {},
+"Orlik Przemyśl": {},
+"Orliki Jezierzyce": {},
+"Orzeł Palowice": {},
+"Orzeł Siemiatycze": {},
 "Orzeł Łódź": {
 "artykul": "Orzeł Łódź (piłka nożna)",
 "barwy": [
@@ -851,6 +1306,8 @@
 "rok": 1926,
 "zrodloBarw": "plwiki:slowa"
 },
+"Orzełek Przeworsk": {},
+"Osasuna B": {},
 "Oud-Heverlee Leuven": {
 "artykul": "Oud-Heverlee Leuven",
 "barwy": [
@@ -861,7 +1318,25 @@
 "rok": 2002,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Oțelul Gałacz": {
+"artykul": "Oțelul Gałacz",
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"rok": 1964,
+"zrodloBarw": "plwiki:stroj"
+},
 "PAE Chaniá": {},
+"PAS Janina": {
+"artykul": "PAS Janina",
+"barwy": [
+"#75aadb",
+"#ffffff"
+],
+"rok": 1966,
+"zrodloBarw": "plwiki:colorbox"
+},
 "PKS Makowiec": {},
 "PKS Łany": {},
 "PSS Targówek (Warszawa)": {},
@@ -869,6 +1344,24 @@
 "Padroense FC": {},
 "Palmeiras FC (Braga)": {},
 "Pandurii Târgu Jiu": {},
+"Partyzan Mińsk": {
+"artykul": "Partyzan Mińsk",
+"barwy": [
+"#dd0000",
+"#ffffff"
+],
+"rok": 2002,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Patro Eisden Maasmechelen": {
+"artykul": "Patro Eisden Maasmechelen",
+"barwy": [
+"#7a497a",
+"#ffffff"
+],
+"rok": 1935,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Pau FC": {
 "artykul": "Pau FC",
 "barwy": [
@@ -879,10 +1372,21 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "Pegaz Drobin": {},
+"Philadelphia Union": {
+"artykul": "Philadelphia Union",
+"barwy": [
+"#012c56",
+"#bfa569"
+],
+"rok": 2008,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Piast Leszczyny (Czerwionka-Leszczyny)": {},
+"Pilica Tomaszów Mazowiecki": {},
 "Piłeczka Pruszcz Gdański": {},
 "Piłkarskie Nadzieje Mielec": {},
 "Pogoń 1945 Staszów": {},
+"Pogoń Józefów": {},
 "Pogoń Kłomnice": {},
 "Pogoń Nowy Bytom (Ruda Śląska)": {
 "artykul": "Pogoń Ruda Śląska",
@@ -895,6 +1399,7 @@
 },
 "Polfa Tarchomin (Warszawa)": {},
 "Polisportiva Aurora Legnaro ASD": {},
+"Polonia Kraków": {},
 "Polonia/Sparta Świdnica": {
 "artykul": "Polonia Świdnica (piłka nożna)",
 "barwy": [
@@ -908,10 +1413,12 @@
 "Poznaniak Poznań": {},
 "Progres Gorzów Wielkopolski": {},
 "Progres Kraków": {},
+"Progress Andrychów": {},
 "Promotor Południe Zabrze": {},
 "RC Deportivo de La Coruña": {},
 "RKP Rybnik": {},
 "RMSK Cidlina Nový Bydžov": {},
+"RSCA Futures": {},
 "Randers FC": {
 "artykul": "Randers FC",
 "barwy": [
@@ -922,7 +1429,25 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "Real SC": {},
+"Real Unión": {
+"artykul": "Real Unión",
+"barwy": [
+"#ffffff",
+"#000000"
+],
+"rok": 1915,
+"zrodloBarw": "plwiki:stroj"
+},
 "Real Unión Club de Irún": {},
+"Real Unión Irún": {
+"artykul": "Real Unión",
+"barwy": [
+"#ffffff",
+"#000000"
+],
+"rok": 1915,
+"zrodloBarw": "plwiki:stroj"
+},
 "Real Zaragoza CD": {},
 "Regal Sport Bukareszt": {},
 "Rodło Opole": {},
@@ -942,7 +1467,19 @@
 ],
 "zrodloBarw": "plwiki:stroj"
 },
+"Runcorn Linnets F.C.": {},
+"S.S. Milazzo": {},
 "SC Arcozelo": {},
+"SC Bastia": {
+"artykul": "SC Bastia",
+"barwy": [
+"#244990",
+"#ffffff"
+],
+"rok": 1905,
+"zrodloBarw": "plwiki:colorbox"
+},
+"SC Bruck/Mur": {},
 "SC Celoricense": {},
 "SC Malesherbois": {},
 "SC Olhanense": {
@@ -954,6 +1491,7 @@
 "rok": 1912,
 "zrodloBarw": "plwiki:stroj"
 },
+"SC Sankt Peter-Freienstein": {},
 "SC Wiener Neustadt": {
 "artykul": "1. Wiener Neustädter SC (2008)",
 "barwy": [
@@ -963,6 +1501,7 @@
 "rok": 2008,
 "zrodloBarw": "plwiki:colorbox"
 },
+"SCDR Galicia de Caranza": {},
 "SD Compostela": {
 "artykul": "SD Compostela",
 "barwy": [
@@ -972,7 +1511,17 @@
 "rok": 1962,
 "zrodloBarw": "plwiki:stroj"
 },
+"SD Leioa": {},
 "SDJuSzOR Mikołajów": {},
+"SE Matonense (Matão)": {
+"artykul": "SE Matonense",
+"barwy": [
+"#ffffff",
+"#0000ff"
+],
+"rok": 1976,
+"zrodloBarw": "plwiki:stroj"
+},
 "SEF Torres 1903": {
 "artykul": "ASD Torres",
 "barwy": [
@@ -1027,6 +1576,8 @@
 },
 "SL16 FC": {},
 "SMP UKS Bródno (Warszawa)": {},
+"SMS Bielsko-Biała": {},
+"SMS Kraków": {},
 "SO Romorantin": {
 "artykul": "SO Romorantin",
 "barwy": [
@@ -1035,6 +1586,7 @@
 "rok": 1930,
 "zrodloBarw": "plwiki:slowa"
 },
+"SP Milicz": {},
 "SPN Szamotuły": {},
 "SS Maceratese 1922": {
 "artykul": "SS Maceratese 1922",
@@ -1057,19 +1609,64 @@
 "SSD Ischia Calcio": {},
 "SV Allerheiligen": {},
 "SV Bommern 05": {},
+"SV Böblingen": {},
 "SV Herbede 1916": {},
+"SV Hinterberg/Leoben": {},
 "SZEOL SC": {},
 "Saint Josephs Boys AFC": {},
 "Saint Mirren FC": {},
+"Salos Częstochowa": {},
+"Seattle Sounders": {
+"artykul": "Seattle Sounders FC",
+"barwy": [
+"#5d983f",
+"#005496"
+],
+"rok": 2007,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Senshu University Tamana High School": {},
 "Sered": {},
 "Silent Dąbrowa Górnicza": {},
 "Silesia Katowice": {},
 "Silesia Piekary Śląskie": {},
 "Silesia Wrocław-Gaj": {},
+"Slovan Bratysława": {
+"artykul": "Slovan Bratysława (piłka nożna)",
+"barwy": [
+"#4aa3df"
+],
+"rok": 1919,
+"zrodloBarw": "plwiki:slowa"
+},
 "Soccer Ropczyce": {},
 "Sochaux": {},
+"Sociedade Esportiva Palmeiras": {
+"artykul": "SE Palmeiras",
+"barwy": [
+"#006434"
+],
+"rok": 1914,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Sokoł Saratów": {
+"artykul": "Sokoł Saratów",
+"barwy": [
+"#0057b8"
+],
+"rok": 1937,
+"zrodloBarw": "plwiki:slowa"
+},
 "South Gloucestershire and Stroud College": {},
+"Soʻgʻdiyona Dżyzak": {
+"artykul": "Soʻgʻdiyona Dżyzak",
+"barwy": [
+"#9c0c0c",
+"#ffffff"
+],
+"rok": 1970,
+"zrodloBarw": "plwiki:colorbox"
+},
 "SpVgg Unterhaching": {
 "artykul": "SpVgg Unterhaching",
 "barwy": [
@@ -1079,6 +1676,8 @@
 "rok": 1925,
 "zrodloBarw": "plwiki:slowa"
 },
+"Sparta Leżajsk": {},
+"Spisz Krempachy": {},
 "Sport Benfica e Castelo Branco": {
 "artykul": "Benfica Castelo Branco",
 "barwy": [
@@ -1087,8 +1686,46 @@
 "rok": 1924,
 "zrodloBarw": "plwiki:stroj"
 },
+"Sport Club Corinthians Paulista Junior Team": {},
 "Sprint Katowice": {},
+"St Mirren F.C.": {
+"artykul": "St. Mirren F.C.",
+"barwy": [
+"#000000",
+"#ffffff"
+],
+"rok": 1877,
+"zrodloBarw": "plwiki:colorbox"
+},
+"St. Mirren F.C.": {
+"artykul": "St. Mirren F.C.",
+"barwy": [
+"#000000",
+"#ffffff"
+],
+"rok": 1877,
+"zrodloBarw": "plwiki:colorbox"
+},
+"Stade Lavallois": {
+"artykul": "Stade Lavallois",
+"barwy": [
+"#ec6607",
+"#000000",
+"#ffffff"
+],
+"rok": 1902,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Stade de Vallauris": {},
+"Stal Dnieprodzierżyńsk": {
+"artykul": "Stal Kamieńskie",
+"barwy": [
+"#1e3878",
+"#ffffff"
+],
+"rok": 1926,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Start Łódź": {
 "artykul": "Start Łódź (piłka nożna)",
 "barwy": [
@@ -1109,6 +1746,7 @@
 "rok": 1945,
 "zrodloBarw": "plwiki:slowa"
 },
+"Szarża Krojanty": {},
 "Szegedi EAC": {
 "artykul": "FK 1899 Szeged",
 "barwy": [
@@ -1117,6 +1755,8 @@
 "rok": 2005,
 "zrodloBarw": "plwiki:slowa"
 },
+"Szigetszentmiklósi TK": {},
+"Szok Bojanowo": {},
 "Szombathelyi Haladás": {
 "artykul": "Szombathelyi Haladás",
 "barwy": [
@@ -1126,9 +1766,12 @@
 "rok": 1919,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Szóstka Śrem": {},
 "Słonim-2017": {},
 "Słowianin Wolibórz": {},
 "Słowik Olkusz": {},
+"TAP Tarnów": {},
+"TJ Baník Stochov": {},
 "TJ Jiskra Domažlice": {},
 "TJ Sokol Rosice nad Labem": {},
 "TOP 54 Biała Podlaska": {},
@@ -1162,6 +1805,7 @@
 "rok": 2013,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Tindastóll (men's football)": {},
 "Torino FC": {
 "artykul": "Torino FC",
 "barwy": [
@@ -1170,8 +1814,27 @@
 "rok": 1906,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Tottenham Hotspur F.C. Reserves and Academy": {},
 "Trepça Mitrovicë": {},
+"Troyes AC": {
+"artykul": "Troyes AC",
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
+"rok": 1986,
+"zrodloBarw": "plwiki:colorbox"
+},
 "TuS Heiligenkreuz am Waasen": {},
+"Tvøroyrar Bóltfelag": {
+"artykul": "TB Tvøroyri",
+"barwy": [
+"#000000",
+"#ffffff"
+],
+"rok": 1892,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Türkgücü München": {
 "artykul": "Türkgücü Monachium",
 "barwy": [
@@ -1199,6 +1862,7 @@
 "rok": 1966,
 "zrodloBarw": "plwiki:colorbox"
 },
+"UD Tegueste": {},
 "UE Engordany": {},
 "UE Llagostera": {},
 "UE Lleida": {
@@ -1229,6 +1893,7 @@
 "UKS Dębno": {},
 "UKS FA Rzeszów": {},
 "UKS GOSiR Stare Babice": {},
+"UKS MOSiR Lipno": {},
 "UKS Pieńsk": {},
 "UKS SMS Bałucz": {},
 "UKS SMS Rzeszów": {},
@@ -1237,6 +1902,15 @@
 "UMKS \"3\" Czechowice-Dziedzice": {},
 "UMKS Piaseczno": {},
 "US Arcella": {},
+"US Avellino": {
+"artykul": "US Avellino 1912",
+"barwy": [
+"#ffffff",
+"#157b30"
+],
+"rok": 1912,
+"zrodloBarw": "plwiki:colorbox"
+},
 "US Boulogne Côte d'Opale": {},
 "US Capistrello": {},
 "US Chauny": {},
@@ -1264,7 +1938,26 @@
 "UVS Leiden": {},
 "Unia Białogard": {},
 "Union Sankt Florian": {},
+"Universidad Católica Quito": {
+"artykul": "CD Universidad Católica (Quito)",
+"barwy": [
+"#000080",
+"#009fff",
+"#ffffff"
+],
+"rok": 1963,
+"zrodloBarw": "plwiki:colorbox"
+},
 "União FC Almeirim": {},
+"União Leiria": {
+"artykul": "União Leiria",
+"barwy": [
+"#ffffff",
+"#e2001a"
+],
+"rok": 1966,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Urał Jekaterynburg": {
 "artykul": "Urał Jekaterynburg",
 "barwy": [
@@ -1293,6 +1986,16 @@
 },
 "VfB 03 Hilden": {},
 "VfL 08 Vichttal": {},
+"ViOn Zlaté Moravce": {
+"artykul": "FC ViOn Zlaté Moravce",
+"barwy": [
+"#ffffff",
+"#eb221b",
+"#07114f"
+],
+"rok": 1995,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Viborg FF": {
 "artykul": "Viborg FF",
 "barwy": [
@@ -1302,8 +2005,26 @@
 "rok": 1896,
 "zrodloBarw": "plwiki:colorbox"
 },
+"Victoria Wałbrzych": {
+"artykul": "Chełmiec Wałbrzych",
+"barwy": [
+"#008a3e",
+"#e30613"
+],
+"rok": 1956,
+"zrodloBarw": "plwiki:slowa"
+},
 "Viitorul Constanța": {},
 "Vision FC": {},
+"Vitrosilicon-Intra Iłowa": {
+"artykul": "Piast Iłowa",
+"barwy": [
+"#0057b8"
+],
+"rok": 1946,
+"zrodloBarw": "plwiki:slowa"
+},
+"Vitória de Sernache": {},
 "WAPN Warszawa": {},
 "WOSiR Wyszków": {},
 "WSP Wodzisław Śląski": {
@@ -1315,6 +2036,7 @@
 "rok": 1997,
 "zrodloBarw": "plwiki:slowa"
 },
+"Waleczni Olszewo-Borki": {},
 "Warmia Olsztyn": {
 "artykul": "KKS_Warmia_Olsztyn",
 "barwy": [
@@ -1331,11 +2053,22 @@
 "Wisełka Fordon (Bydgoszcz)": {},
 "Wiślanie Jaśkowice": {},
 "Wiślanka Grabie": {},
+"Wołga Niżny Nowogród": {
+"artykul": "Wołga Niżny Nowogród",
+"barwy": [
+"#ffffff",
+"#0057b8"
+],
+"rok": 1963,
+"zrodloBarw": "plwiki:slowa"
+},
 "Wulkan/MKS Oława": {},
+"Wyzwolenie Chorzów": {},
 "Yale Bulldogs": {},
 "Yamanashi Gakuin High School": {},
 "Yeovil Town FC": {},
 "Young Reds Antwerp": {},
+"ZAP Zbąszynek": {},
 "ZWAR Międzylesie (Warszawa)": {},
 "Zaborze Zabrze": {},
 "Zamora CF": {
@@ -1357,14 +2090,32 @@
 "zrodloBarw": "plwiki:slowa"
 },
 "Ziomki Rzeszów": {},
+"Zwiazda-BDU Mińsk": {
+"artykul": "Enierhietyk-BDU Mińsk",
+"barwy": [
+"#ff6600",
+"#0000ff"
+],
+"rok": 1996,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Zébra Élites Charleroi": {},
 "Ålborg Boldspilklub": {},
 "Énossis Néon Paralimníou": {},
+"Íþróttabandalag Vestmannaeyja": {},
 "Ümraniyespor Kulübü": {},
 "İstanbulspor Kulübü": {},
 "ŁAF Łódź": {},
 "ŁKS Łopuszno": {},
 "ŁSR Łuków": {},
+"Łucz Mińsk": {
+"artykul": "Łucz Mińsk",
+"barwy": [
+"#170065"
+],
+"rok": 2012,
+"zrodloBarw": "plwiki:stroj"
+},
 "Światowid Łobez": {
 "artykul": "Światowid Łobez",
 "barwy": [
@@ -1384,6 +2135,15 @@
 "zrodloBarw": "plwiki:colorbox"
 },
 "ŻAPN Żywiec": {},
+"Żabbar St. Patrick F.C.": {
+"artykul": "Żabbar St. Patrick FC",
+"barwy": [
+"#fff000",
+"#000000"
+],
+"rok": 1912,
+"zrodloBarw": "plwiki:colorbox"
+},
 "Żaki Szczecin": {},
 "Żuri Football Olsztyn": {}
 }
