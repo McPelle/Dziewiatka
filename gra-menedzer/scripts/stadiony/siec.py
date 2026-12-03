@@ -58,10 +58,31 @@ def nominatim(q, gps=None, okno=1.0, limit=8):
         try: r = json.loads(b) if b else None
         except ValueError: r = None
         if r is not None: break
-        log('nominatim niedostępny', kod, '— czekam'); time.sleep(60 * (proba + 1))
+        r = photon(q, gps if (gps and okno) else None, okno, limit)  # Nominatim chwilowo odmawia — ten sam OSM przez Photon
+        if r is not None: break
+        log('nominatim i photon niedostępne', kod, '— czekam'); time.sleep(60 * (proba + 1))
     if r is None: raise NominatimNiedostepny(str(kod))
     tmp = pc + '.tmp'; json.dump(r, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False); os.replace(tmp, pc)
     return r
+
+_RANGA = {'city': 16, 'town': 16, 'village': 19, 'hamlet': 20, 'suburb': 20, 'quarter': 20, 'neighbourhood': 22, 'isolated_dwelling': 22, 'locality': 25}
+def photon(q, gps=None, okno=1.0, limit=8):
+    """Zapasowy geokoder (Photon, dane OSM) w formacie wyników Nominatim; None, gdy niedostępny. Grzecznie: ≤1/s, cache wyżej."""
+    par = {'q': q, 'limit': limit, 'lang': 'default'}
+    if gps: par['bbox'] = f'{gps[1]-0.09*okno},{gps[0]-0.06*okno},{gps[1]+0.09*okno},{gps[0]+0.06*okno}'
+    b, kod = get('https://photon.komoot.io/api/?' + urllib.parse.urlencode(par), delay=1.1, proby=1)
+    try: js = json.loads(b) if b else None
+    except ValueError: js = None
+    if js is None: return None
+    wyn = []
+    for f in js.get('features', []):
+        p = f.get('properties', {}); lon, lat = f['geometry']['coordinates'][:2]
+        if p.get('countrycode', 'PL') != 'PL': continue
+        kl, ty = p.get('osm_key', ''), p.get('osm_value', '')
+        ranga = 30 if p.get('housenumber') or kl in ('building', 'leisure', 'amenity') else 26 if kl == 'highway' else _RANGA.get(ty, 16 if kl == 'boundary' else 25)
+        dn = ', '.join(x for x in (p.get('name'), p.get('housenumber'), p.get('street'), p.get('district'), p.get('city'), p.get('county'), p.get('state'), p.get('postcode'), 'Polska') if x)
+        wyn.append({'lat': str(lat), 'lon': str(lon), 'class': kl, 'type': ty, 'place_rank': ranga, 'name': p.get('name', ''), 'display_name': dn, 'zrodlo': 'photon'})
+    return wyn
 
 def bbox(lat, lon, r):
     dlat = r / 110540; dlon = r / (111320 * math.cos(math.radians(lat)))

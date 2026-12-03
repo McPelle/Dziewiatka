@@ -913,7 +913,7 @@ function dalejElPna2027(_c: Ctx, e: Edycja) {
 
 // ════════ CONCACAF: ligi B i C Ligi Narodów 2026/27 (rzeczywiste grupy i wyniki, Play-in, turnieje finałowe) ════════
 function utworzCnlBC(lit: "B" | "C"): Edycja {
-  const e = nowaEdycja({ id: `cnl${lit.toLowerCase()}2027`, def: "cnl-bc", nazwa: `Liga Narodów CONCACAF 2026/27 — liga ${lit}`, skrot: `LN CONCACAF ${lit}`, kat: "A", konf: "CONCACAF", rok: 2027, I: [15, 25],
+  const e = nowaEdycja({ id: `cnl${lit.toLowerCase()}2027`, def: "cnl-bc", nazwa: `Liga Narodów CONCACAF, liga ${lit} 2026/27`, skrot: `LN CONCACAF ${lit}`, kat: "A", konf: "CONCACAF", rok: 2027, I: [15, 25],
     zasady: lit === "B"
       ? ["16 drużyn w 4 grupach po 4, mecz i rewanż w centralnych lokalizacjach (wrzesień–listopad 2026).", "Zwycięzcy grup: awans do ligi A 2028/29, Złoty Puchar 2027 i turniej finałowy ligi B (półfinały, mecz o 3. miejsce, finał — marzec 2027).",
         "Dwie najlepsze drużyny z drugich miejsc → eliminacje Złotego Pucharu; czwarte miejsca — spadek do ligi C.", "Wyniki fazy grupowej — rzeczywiste."]

@@ -8,7 +8,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
-import { koniecUmowy, wartosc } from "./swiat";
+import { koniecUmowy, przejscieDoKlubu, wartosc } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
 import { typLigi } from "./regulyZpn";
@@ -318,6 +318,7 @@ export function wykupZWypozyczenia(s: StanGry, zId: string): string | null {
   if (moj.kasa < z.wykup.kwota) return `Brakuje ${zl(z.wykup.kwota - moj.kasa)}.`;
   moj.kasa -= z.wykup.kwota; const par = s.kluby[z.wykup.klubId]; if (par) par.kasa += z.wykup.kwota;
   z.macierzysty = undefined; z.wypozyczenieDo = undefined;
+  przejscieDoKlubu(s, z, moj.nazwa); // ścieżka klubowa: wypożyczenie → etap własny od tego sezonu
   if (z.pensjaPelna) { z.pensja = z.pensjaPelna; z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
   z.kontraktDo = Math.max(z.kontraktDo, s.sezon + 2);
   wiad(s, `✍️ Wykupiony z wypożyczenia: ${z.imie} ${z.nazwisko} za ${zl(z.wykup.kwota)}.`);

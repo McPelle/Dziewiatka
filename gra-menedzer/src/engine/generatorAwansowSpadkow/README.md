@@ -59,4 +59,6 @@ sztuczne ognie i flesze; bez WebGL — sama lista medali.
 Kontrola tekstów UI: `npx tsx scripts/przepisy-rozgrywek/tekst-ui.ts` (każdy tekst `przepisyLigi` bez znaczników źródeł; wynik 0).
 
 Weryfikacja: VI/85 art. 5–6 (baraże wicemistrzów IV lig) przeczytana w sprawozdaniu z posiedzenia Zarządu PZPN VI/2024;
-walkowery/wycofania zgodne z VI/78 art. 12 i regulaminami ZPN (np. ZZPN 2025/26 § 15 — 3 mecze z własnej winy, reguła 50%).
+Regulamin Rozgrywek OZPN 2026/27 (uchwała 14/2026) przeczytany — § 21 ust. 5–8 (dwumecz 13. drużyn okręgówek przy nieparzystej
+liczbie spadkowiczów; przy większej liczbie spadków grają 12.), § 22 (zmiany 6/6/7/powrotne), § 58 (bramki → dogrywka → karne);
+Regulamin ŚZPN 2026/27 przeczytany — § 7–9, § 20 zgodne z silnikiem (wpisy w scripts/zgodnosc/zrodla.ts); walkowery/wycofania zgodne z VI/78 art. 12 i regulaminami ZPN (np. ZZPN 2025/26 § 15 — 3 mecze z własnej winy, reguła 50%).

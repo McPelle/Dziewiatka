@@ -64,6 +64,9 @@ def kolor(w: str, p: str) -> str | None:
 def main():
     d = json.load(open(PLIK))
     do = [(n, v["enwiki"]) for n, v in d.items() if v.get("q") and not v.get("barwy") and v.get("enwiki") and not v.get("bezKitu")]
+    if len(sys.argv) > 1:  # tylko nazwy z pliku (np. braki rejestru transferów — najpierw to, co blokuje bramkę)
+        tylko = set(json.load(open(sys.argv[1])))
+        do = [x for x in do if x[0] in tylko]
     log(f"do sprawdzenia {len(do)} artykułów")
     try:
         for i, (n, t) in enumerate(do):

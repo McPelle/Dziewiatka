@@ -68,7 +68,7 @@ import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
-import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
+import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
 export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
@@ -2182,6 +2182,7 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { straznikKarier(s); } catch { /* ścieżki klubowe po transferach i naborach lata (generatorKarier/sciezka.ts) */ }
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
@@ -2832,6 +2833,7 @@ function nowySezonWlasciwy(s: StanGry) {
   mlodziezowiec20(s); // R001: Młodzieżowiec 2.0 — podział puli wg punktów (przed wyzerowaniem statystyk i starzeniem)
   const chronieni = chronieniZawodnicy(s); // SIL-087
   rozliczPremieKontraktowe(s); // SIL-034: premie za ostatnią kolejkę sezonu, zanim statystyki się wyzerują
+  straznikKarier(s); // ścieżki klubowe: zawodnicy dołożeni w trakcie sezonu, ruchy bez etapu — przed doliczeniem sezonu
   // starzenie, rozwój, emerytury
   for (const k of Object.values(s.kluby)) {
     // SIL-001: kluby poza symulowanymi ligami (poza piramidą, spoza lig, wycofane) nie dostają naboru z akademii ani
@@ -4092,6 +4094,7 @@ function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
     z.macierzysty = undefined; z.wypozyczenieDo = undefined;
     wrocDo.juniorzy = wrocDo.juniorzy ?? [];
     if (!wrocDo.juniorzy.includes(z.id)) wrocDo.juniorzy.push(z.id);
+    przejscieDoKlubu(s, z, wrocDo.nazwa); // ścieżka klubowa: wypożyczenie się zamyka
     return;
   }
   z.juniorMacierzysty = undefined;
@@ -4099,7 +4102,7 @@ function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
   z.macierzysty = undefined;
   z.wypozyczenieDo = undefined;
   nadajNumerNowemu(s, wrocDo, z);
-  if (wrocDo.id === s.mojKlub) przejscieDoKlubu(s, z, wrocDo.nazwa);
+  przejscieDoKlubu(s, z, wrocDo.nazwa); // ścieżka klubowa: wypożyczenie się zamyka, etap właściciela trwa (każdy klub, nie tylko gracza)
 }
 
 /** Powroty z wypożyczeń po sezonie (do klubu macierzystego). */

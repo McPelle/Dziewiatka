@@ -1,5 +1,5 @@
 {
- "wygenerowano": "2026-12-03T21:15:19.745Z",
+ "wygenerowano": "2026-12-03T21:22:40.936Z",
  "sezonySymulacji": 3,
  "mechanizmy": [
   {
@@ -217,7 +217,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 2",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 4",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -242,10 +242,11 @@
        "sezon": 1,
        "granica": "V liga (zachód) ↔ Klasa okręgowa (Kraków I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 5,
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 1,
@@ -253,47 +254,11 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
+       "spadloFakt": 2,
        "zGory": 1
       },
       {
        "sezon": 1,
-       "granica": "Klasa A (Kraków I) ↔ Klasa B (Kraków I)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 2
-      },
-      {
-       "sezon": 2,
-       "granica": "IV liga TEXOM małopolska ↔ V liga (zachód)",
-       "awansBezp": 2,
-       "awansFakt": 2,
-       "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2
-      },
-      {
-       "sezon": 2,
-       "granica": "V liga (zachód) ↔ Klasa okręgowa (Kraków I)",
-       "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 3,
-       "spadloFakt": 7,
-       "zGory": 3
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa okręgowa (Kraków I) ↔ Klasa A (Kraków I)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1
-      },
-      {
-       "sezon": 2,
        "granica": "Klasa A (Kraków I) ↔ Klasa B (Kraków I)",
        "awansBezp": 1,
        "awansFakt": 1,
@@ -302,16 +267,16 @@
        "zGory": 1
       },
       {
-       "sezon": 3,
+       "sezon": 2,
        "granica": "IV liga TEXOM małopolska ↔ V liga (zachód)",
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 0
+       "spadloFakt": 5,
+       "zGory": 2
       },
       {
-       "sezon": 3,
+       "sezon": 2,
        "granica": "V liga (zachód) ↔ Klasa okręgowa (Kraków I)",
        "awansBezp": 1,
        "awansFakt": 1,
@@ -320,10 +285,46 @@
        "zGory": 3
       },
       {
+       "sezon": 2,
+       "granica": "Klasa okręgowa (Kraków I) ↔ Klasa A (Kraków I)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 1,
+       "spadloFakt": 3,
+       "zGory": 1
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa A (Kraków I) ↔ Klasa B (Kraków I)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 2,
+       "zGory": 3
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga TEXOM małopolska ↔ V liga (zachód)",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 1,
+       "spadloFakt": 3,
+       "zGory": 1
+      },
+      {
+       "sezon": 3,
+       "granica": "V liga (zachód) ↔ Klasa okręgowa (Kraków I)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 3,
+       "spadloFakt": 4,
+       "zGory": 1
+      },
+      {
        "sezon": 3,
        "granica": "Klasa okręgowa (Kraków I) ↔ Klasa A (Kraków I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
        "zGory": 1
@@ -332,10 +333,10 @@
        "sezon": 3,
        "granica": "Klasa A (Kraków I) ↔ Klasa B (Kraków I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 2
+       "spadloFakt": 1,
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -363,7 +364,7 @@
        "sezon": 1,
        "granica": "V liga (zachód) ↔ Klasa okręgowa (Kraków I)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 0
@@ -374,7 +375,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 2,
+       "spadloFakt": 3,
        "zGory": 1
       },
       {
@@ -383,9 +384,8 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "spadloFakt": 1,
+       "zGory": 0
       },
       {
        "sezon": 2,
@@ -409,19 +409,21 @@
        "sezon": 2,
        "granica": "Klasa okręgowa (Kraków I) ↔ Klasa A (Olkusz)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 2
+       "spadloFakt": 5,
+       "zGory": 2,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
        "granica": "Klasa A (Olkusz) ↔ Klasa B (Olkusz)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 3
+       "spadloFakt": 3,
+       "zGory": 4,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 3,
@@ -436,16 +438,16 @@
        "sezon": 3,
        "granica": "V liga (zachód) ↔ Klasa okręgowa (Kraków I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 0
+       "spadloFakt": 6,
+       "zGory": 3
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa (Kraków I) ↔ Klasa A (Olkusz)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 2,
        "zGory": 0
@@ -454,10 +456,11 @@
        "sezon": 3,
        "granica": "Klasa A (Olkusz) ↔ Klasa B (Olkusz)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 2,
-       "zGory": 1
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       }
      ],
      "rozmiary": [
@@ -478,7 +481,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 4,
        "zGory": 1
       },
       {
@@ -494,7 +497,7 @@
        "sezon": 1,
        "granica": "Klasa okręgowa (Żabno-Tarnów) ↔ Klasa A (Tarnów IV)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 2,
        "zGory": 0
@@ -514,17 +517,17 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 5,
-       "zGory": 2
+       "spadloFakt": 4,
+       "zGory": 1
       },
       {
        "sezon": 2,
        "granica": "V liga (wschód) ↔ Klasa okręgowa (Żabno-Tarnów)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 6,
-       "zGory": 3
+       "spadloFakt": 5,
+       "zGory": 2
       },
       {
        "sezon": 2,
@@ -533,7 +536,7 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 2,
@@ -541,8 +544,8 @@
        "awansBezp": 3,
        "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 5,
-       "zGory": 1
+       "spadloFakt": 7,
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -550,8 +553,8 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 0
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -566,11 +569,10 @@
        "sezon": 3,
        "granica": "Klasa okręgowa (Żabno-Tarnów) ↔ Klasa A (Tarnów IV)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -578,8 +580,8 @@
        "awansBezp": 3,
        "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 0
+       "spadloFakt": 4,
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -696,7 +698,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 4",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -712,7 +714,7 @@
        "sezon": 1,
        "granica": "IV liga pomorska ↔ V liga pomorska (Gdańsk I)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 4,
        "zGory": 1
@@ -721,17 +723,16 @@
        "sezon": 1,
        "granica": "V liga pomorska (Gdańsk I) ↔ Klasa A pomorska (Gdańsk I)",
        "awansBezp": 1,
-       "awansFakt": 5,
+       "awansFakt": 3,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (5) — spadki zależne od ligi wyżej"
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 1,
        "granica": "Klasa A pomorska (Gdańsk I) ↔ Klasa B pomorska (Gdańsk I)",
        "awansBezp": 1,
-       "awansFakt": 5,
+       "awansFakt": 3,
        "spadekMin": 2,
        "spadloFakt": 2,
        "zGory": 2
@@ -740,29 +741,28 @@
        "sezon": 2,
        "granica": "IV liga pomorska ↔ V liga pomorska (Gdańsk I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "V liga pomorska (Gdańsk I) ↔ Klasa A pomorska (Gdańsk I)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 5,
-       "zGory": 3,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 2,
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa A pomorska (Gdańsk I) ↔ Klasa B pomorska (Gdańsk I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 2,
-       "zGory": 4
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -770,8 +770,8 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 3,
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -828,14 +828,14 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "IV liga pomorska ↔ V liga pomorska (Gdańsk II)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 4,
        "zGory": 1
@@ -846,7 +846,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 2
       },
       {
@@ -862,7 +862,7 @@
        "sezon": 3,
        "granica": "IV liga pomorska ↔ V liga pomorska (Gdańsk II)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 4,
        "zGory": 1
@@ -871,10 +871,10 @@
        "sezon": 3,
        "granica": "V liga pomorska (Gdańsk II) ↔ Klasa A pomorska (Gdańsk III)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 4,
-       "zGory": 1
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -883,7 +883,7 @@
        "awansFakt": 1,
        "spadekMin": 2,
        "spadloFakt": 4,
-       "zGory": 1
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -911,21 +911,19 @@
        "sezon": 1,
        "granica": "V liga pomorska (Słupsk) ↔ Klasa A pomorska (Słupsk II)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 6,
-       "zGory": 3,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 5,
+       "zGory": 3
       },
       {
        "sezon": 1,
        "granica": "Klasa A pomorska (Słupsk II) ↔ Klasa B pomorska (Słupsk II)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "zGory": 3
       },
       {
        "sezon": 2,
@@ -940,7 +938,7 @@
        "sezon": 2,
        "granica": "V liga pomorska (Słupsk) ↔ Klasa A pomorska (Słupsk II)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 2,
        "zGory": 1
@@ -949,9 +947,9 @@
        "sezon": 2,
        "granica": "Klasa A pomorska (Słupsk II) ↔ Klasa B pomorska (Słupsk II)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
+       "spadloFakt": 2,
        "zGory": 2
       },
       {
@@ -960,26 +958,26 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 3,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "V liga pomorska (Słupsk) ↔ Klasa A pomorska (Słupsk II)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "Klasa A pomorska (Słupsk II) ↔ Klasa B pomorska (Słupsk II)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 2
+       "spadloFakt": 1,
+       "zGory": 0
       }
      ],
      "rozmiary": [
@@ -1098,7 +1096,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 1",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -1161,7 +1159,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 0
       },
       {
@@ -1170,26 +1168,27 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 7,
-       "zGory": 4
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa okręgowa zachodniopomorska — grupa II ↔ Klasa A zachodniopomorska — grupa II",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
        "spadloFakt": 4,
        "zGory": 2
       },
       {
        "sezon": 3,
+       "granica": "Klasa okręgowa zachodniopomorska — grupa II ↔ Klasa A zachodniopomorska — grupa II",
+       "awansBezp": 1,
+       "awansFakt": 3,
+       "spadekMin": 2,
+       "spadloFakt": 5,
+       "zGory": 1
+      },
+      {
+       "sezon": 3,
        "granica": "Klasa A zachodniopomorska — grupa II ↔ Klasa B zachodniopomorska — grupa I",
        "awansBezp": 2,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
        "spadloFakt": 4,
-       "zGory": 1
+       "zGory": 3,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       }
      ],
      "rozmiary": [
@@ -1228,26 +1227,26 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 1,
+       "spadloFakt": 2,
        "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "IV liga zachodniopomorska ↔ Klasa okręgowa zachodniopomorska — grupa I",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 8,
+       "spadloFakt": 7,
        "zGory": 4
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa zachodniopomorska — grupa I ↔ Klasa A zachodniopomorska — grupa I",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 5,
-       "zGory": 3
+       "spadloFakt": 4,
+       "zGory": 2
       },
       {
        "sezon": 2,
@@ -1255,7 +1254,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 1,
+       "spadloFakt": 2,
        "zGory": 2
       },
       {
@@ -1265,7 +1264,7 @@
        "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 4,
-       "zGory": 1
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -1273,8 +1272,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -1304,7 +1303,7 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 0
       },
       {
@@ -1322,17 +1321,17 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 6,
-       "zGory": 3
+       "spadloFakt": 7,
+       "zGory": 4
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa zachodniopomorska — grupa III ↔ Klasa A zachodniopomorska — grupa VII",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 4,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -1340,7 +1339,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 1
       },
       {
@@ -1349,8 +1348,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 2,
+       "zGory": 0
       }
      ],
      "rozmiary": [
@@ -1538,7 +1537,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 2",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 1",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -1590,16 +1589,17 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — kujawsko-pomorska I ↔ Klasa A — Bydgoszcz I",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 2
+       "spadloFakt": 4,
+       "zGory": 2,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
        "granica": "Klasa A — Bydgoszcz I ↔ Klasa B — Bydgoszcz I",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 1,
        "zGory": 1
@@ -1610,8 +1610,8 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 6,
+       "zGory": 3
       },
       {
        "sezon": 3,
@@ -1619,18 +1619,17 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 5,
-       "zGory": 3
+       "spadloFakt": 3,
+       "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "Klasa A — Bydgoszcz I ↔ Klasa B — Bydgoszcz I",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "spadloFakt": 2,
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -1660,7 +1659,7 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 4,
        "zGory": 2
       },
       {
@@ -1685,11 +1684,10 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — kujawsko-pomorska II ↔ Klasa A — Bydgoszcz II",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 3,
+       "zGory": 2
       },
       {
        "sezon": 2,
@@ -1697,8 +1695,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 2
+       "spadloFakt": 4,
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -1707,7 +1705,7 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 4,
-       "zGory": 1
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -1791,7 +1789,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 4,
        "zGory": 3
       },
       {
@@ -1800,7 +1798,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 2,
        "zGory": 0
       },
       {
@@ -1809,8 +1807,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1
+       "spadloFakt": 3,
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -2007,9 +2005,9 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
+       "spadloFakt": 3,
        "zGory": 1
       },
       {
@@ -2019,7 +2017,7 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 0
+       "zGory": 1
       },
       {
        "sezon": 2,
@@ -2034,9 +2032,9 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 2,
        "zGory": 1
       },
       {
@@ -2046,7 +2044,7 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 1
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -2055,16 +2053,16 @@
        "awansFakt": 1,
        "spadekMin": 1,
        "spadloFakt": 1,
-       "zGory": 0
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 1,
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -2072,7 +2070,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
+       "spadloFakt": 3,
        "zGory": 1
       }
      ],
@@ -2101,70 +2099,70 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 3",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 1,
        "granica": "Klasa A — warmińsko-mazurska gr. 3 ↔ Klasa B — warmińsko-mazurska gr. 3",
        "awansBezp": 2,
-       "awansFakt": 2,
-       "spadekMin": 1,
-       "spadloFakt": 1,
-       "zGory": 0
-      },
-      {
-       "sezon": 2,
-       "granica": "IV liga warmińsko-mazurska ↔ Klasa okręgowa — warmińsko-mazurska gr. 1",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 2
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 3",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 2
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa A — warmińsko-mazurska gr. 3 ↔ Klasa B — warmińsko-mazurska gr. 3",
-       "awansBezp": 2,
-       "awansFakt": 2,
-       "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2
-      },
-      {
-       "sezon": 3,
-       "granica": "IV liga warmińsko-mazurska ↔ Klasa okręgowa — warmińsko-mazurska gr. 1",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
-       "spadloFakt": 1,
-       "zGory": 0
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 3",
-       "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 0
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa A — warmińsko-mazurska gr. 3 ↔ Klasa B — warmińsko-mazurska gr. 3",
-       "awansBezp": 2,
        "awansFakt": 3,
+       "spadekMin": 1,
+       "spadloFakt": 1,
+       "zGory": 0
+      },
+      {
+       "sezon": 2,
+       "granica": "IV liga warmińsko-mazurska ↔ Klasa okręgowa — warmińsko-mazurska gr. 1",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 3,
+       "zGory": 2
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 3",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 3,
+       "zGory": 2
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa A — warmińsko-mazurska gr. 3 ↔ Klasa B — warmińsko-mazurska gr. 3",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 1,
+       "spadloFakt": 3,
+       "zGory": 2
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga warmińsko-mazurska ↔ Klasa okręgowa — warmińsko-mazurska gr. 1",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 1,
+       "zGory": 0
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 3",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 1,
+       "zGory": 0
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa A — warmińsko-mazurska gr. 3 ↔ Klasa B — warmińsko-mazurska gr. 3",
+       "awansBezp": 2,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 1,
        "zGory": 0
@@ -2195,10 +2193,10 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 3,
+       "zGory": 2
       },
       {
        "sezon": 1,
@@ -2207,15 +2205,15 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 4,
-       "zGory": 1
+       "zGory": 0
       },
       {
        "sezon": 2,
        "granica": "IV liga warmińsko-mazurska ↔ Klasa okręgowa — warmińsko-mazurska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 1,
        "zGory": 1
       },
       {
@@ -2225,7 +2223,7 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 2,
@@ -2242,17 +2240,17 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 1,
-       "zGory": 0
+       "spadloFakt": 2,
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — warmińsko-mazurska gr. 1 ↔ Klasa A — warmińsko-mazurska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 1,
-       "zGory": 0
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -2261,7 +2259,7 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 0
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -2381,7 +2379,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 2",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 3",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -2399,7 +2397,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 1,
+       "spadloFakt": 2,
        "zGory": 1
       },
       {
@@ -2408,17 +2406,17 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1
+       "spadloFakt": 3,
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "IV liga podlaska ↔ Klasa okręgowa — podlaska",
        "awansBezp": 2,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
        "spadloFakt": 5,
-       "zGory": 4
+       "zGory": 3
       },
       {
        "sezon": 2,
@@ -2426,7 +2424,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 6,
+       "spadloFakt": 5,
        "zGory": 5
       },
       {
@@ -2435,17 +2433,18 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1
+       "spadloFakt": 1,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — podlaska ↔ Klasa A — podlaska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 2
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       }
      ],
      "rozmiary": [
@@ -2466,7 +2465,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 1,
+       "spadloFakt": 2,
        "zGory": 1
       },
       {
@@ -2475,8 +2474,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1
+       "spadloFakt": 3,
+       "zGory": 2
       },
       {
        "sezon": 2,
@@ -2484,26 +2483,27 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 2
+       "spadloFakt": 2,
+       "zGory": 1
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa — podlaska ↔ Klasa A — podlaska gr. 2",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 4,
-       "zGory": 3
+       "zGory": 2,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 3,
        "granica": "IV liga podlaska ↔ Klasa okręgowa — podlaska",
        "awansBezp": 2,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2
+       "spadloFakt": 1,
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -2511,8 +2511,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 4
+       "spadloFakt": 2,
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -2540,11 +2540,11 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — podlaska ↔ Klasa A — podlaska gr. 3",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 2,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
@@ -2568,20 +2568,19 @@
        "sezon": 3,
        "granica": "IV liga podlaska ↔ Klasa okręgowa — podlaska",
        "awansBezp": 2,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1
+       "spadloFakt": 1,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — podlaska ↔ Klasa A — podlaska gr. 3",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "spadloFakt": 1,
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -2729,7 +2728,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 5",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 4",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -2765,62 +2764,61 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2
-      },
-      {
-       "sezon": 2,
-       "granica": "IV liga lubuska ↔ Klasa okręgowa — lubuska (Gorzów Wlkp.)",
-       "awansBezp": 2,
-       "awansFakt": 2,
-       "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 1
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa okręgowa — lubuska (Gorzów Wlkp.) ↔ Klasa A — lubuska (Gorzów Wlkp. 1)",
-       "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 3,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa A — lubuska (Gorzów Wlkp. 1) ↔ Klasa B — lubuska (Gorzów Wlkp. 1)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 2
-      },
-      {
-       "sezon": 3,
-       "granica": "IV liga lubuska ↔ Klasa okręgowa — lubuska (Gorzów Wlkp.)",
-       "awansBezp": 2,
-       "awansFakt": 2,
-       "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 1
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa okręgowa — lubuska (Gorzów Wlkp.) ↔ Klasa A — lubuska (Gorzów Wlkp. 1)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 2
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa A — lubuska (Gorzów Wlkp. 1) ↔ Klasa B — lubuska (Gorzów Wlkp. 1)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 1,
        "spadloFakt": 3,
+       "zGory": 2
+      },
+      {
+       "sezon": 2,
+       "granica": "IV liga lubuska ↔ Klasa okręgowa — lubuska (Gorzów Wlkp.)",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 3,
+       "spadloFakt": 3,
+       "zGory": 1
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa okręgowa — lubuska (Gorzów Wlkp.) ↔ Klasa A — lubuska (Gorzów Wlkp. 1)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 2,
+       "zGory": 2
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa A — lubuska (Gorzów Wlkp. 1) ↔ Klasa B — lubuska (Gorzów Wlkp. 1)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 2,
+       "zGory": 1
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga lubuska ↔ Klasa okręgowa — lubuska (Gorzów Wlkp.)",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 3,
+       "spadloFakt": 4,
+       "zGory": 2
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa okręgowa — lubuska (Gorzów Wlkp.) ↔ Klasa A — lubuska (Gorzów Wlkp. 1)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 1,
+       "spadloFakt": 1,
+       "zGory": 0
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa A — lubuska (Gorzów Wlkp. 1) ↔ Klasa B — lubuska (Gorzów Wlkp. 1)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 1,
+       "spadloFakt": 1,
        "zGory": 1
       }
      ],
@@ -2870,7 +2868,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 2
       },
       {
@@ -2895,11 +2893,10 @@
        "sezon": 3,
        "granica": "IV liga lubuska ↔ Klasa okręgowa — lubuska (Zielona Góra)",
        "awansBezp": 2,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 5,
-       "zGory": 1,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 4,
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -2907,8 +2904,8 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 3,
+       "spadloFakt": 3,
+       "zGory": 1,
        "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
@@ -2917,8 +2914,9 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 2,
-       "zGory": 0
+       "spadloFakt": 3,
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       }
      ],
      "rozmiary": [
@@ -2966,17 +2964,18 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa — lubuska (Zielona Góra) ↔ Klasa A — lubuska (Zielona Góra 2)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 6,
-       "zGory": 5
+       "zGory": 4,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
@@ -2984,7 +2983,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 2
       },
       {
@@ -3009,11 +3008,10 @@
        "sezon": 3,
        "granica": "Klasa A — lubuska (Zielona Góra 2) ↔ Klasa B — lubuska (Zielona Góra Zielona Góra)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 2,
        "spadloFakt": 4,
-       "zGory": 1,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -3166,7 +3164,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 4",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 3",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -3212,8 +3210,8 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 6,
-       "zGory": 3
+       "spadloFakt": 4,
+       "zGory": 2
       },
       {
        "sezon": 2,
@@ -3221,18 +3219,17 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 5,
-       "zGory": 3
+       "spadloFakt": 4,
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa A — opolska gr. 1 ↔ Klasa B — opolska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 6,
-       "zGory": 3,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "zGory": 3
       },
       {
        "sezon": 3,
@@ -3249,17 +3246,18 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 5,
-       "zGory": 3
+       "spadloFakt": 4,
+       "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "Klasa A — opolska gr. 1 ↔ Klasa B — opolska gr. 1",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 6,
+       "zGory": 2,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       }
      ],
      "rozmiary": [
@@ -3307,39 +3305,11 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 1
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa okręgowa — opolska gr. 2 ↔ Klasa A — opolska gr. 4",
-       "awansBezp": 2,
-       "awansFakt": 3,
-       "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "zGory": 2
       },
       {
        "sezon": 2,
-       "granica": "Klasa A — opolska gr. 4 ↔ Klasa B — opolska gr. 7",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 3
-      },
-      {
-       "sezon": 3,
-       "granica": "IV liga opolska ↔ Klasa okręgowa — opolska gr. 2",
-       "awansBezp": 2,
-       "awansFakt": 2,
-       "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 0
-      },
-      {
-       "sezon": 3,
        "granica": "Klasa okręgowa — opolska gr. 2 ↔ Klasa A — opolska gr. 4",
        "awansBezp": 2,
        "awansFakt": 2,
@@ -3348,13 +3318,41 @@
        "zGory": 2
       },
       {
+       "sezon": 2,
+       "granica": "Klasa A — opolska gr. 4 ↔ Klasa B — opolska gr. 7",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 3,
+       "spadloFakt": 4,
+       "zGory": 2
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga opolska ↔ Klasa okręgowa — opolska gr. 2",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 2,
+       "spadloFakt": 5,
+       "zGory": 2
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa okręgowa — opolska gr. 2 ↔ Klasa A — opolska gr. 4",
+       "awansBezp": 2,
+       "awansFakt": 3,
+       "spadekMin": 3,
+       "spadloFakt": 6,
+       "zGory": 3,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+      },
+      {
        "sezon": 3,
        "granica": "Klasa A — opolska gr. 4 ↔ Klasa B — opolska gr. 7",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 3,
-       "zGory": 1
+       "zGory": 3
       }
      ],
      "rozmiary": [
@@ -3382,19 +3380,18 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — opolska gr. 2 ↔ Klasa A — opolska gr. 4",
        "awansBezp": 2,
-       "awansFakt": 4,
+       "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
+       "spadloFakt": 3,
+       "zGory": 0
       },
       {
        "sezon": 1,
        "granica": "Klasa A — opolska gr. 4 ↔ Klasa B — opolska gr. 13",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 3,
+       "spadloFakt": 4,
        "zGory": 3
       },
       {
@@ -3421,7 +3418,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 6,
+       "spadloFakt": 5,
        "zGory": 4
       },
       {
@@ -3430,8 +3427,8 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 2,
-       "zGory": 0
+       "spadloFakt": 4,
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -3439,8 +3436,8 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 4,
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -3448,8 +3445,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 5,
-       "zGory": 3
+       "spadloFakt": 3,
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -3614,25 +3611,25 @@
        "sezon": 1,
        "granica": "IV liga dolnośląska ↔ Klasa okręgowa — dolnośląska (Wrocław)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 5,
+       "spadloFakt": 6,
        "zGory": 2
       },
       {
        "sezon": 1,
        "granica": "Klasa okręgowa — dolnośląska (Wrocław) ↔ Klasa A — dolnośląska (Wrocław 1)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 5,
        "spadloFakt": 6,
-       "zGory": 2
+       "zGory": 3
       },
       {
        "sezon": 1,
        "granica": "Klasa A — dolnośląska (Wrocław 1) ↔ Klasa B — dolnośląska (Wrocław 1)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 2
@@ -3641,20 +3638,19 @@
        "sezon": 2,
        "granica": "IV liga dolnośląska ↔ Klasa okręgowa — dolnośląska (Wrocław)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 7,
-       "zGory": 3
+       "spadloFakt": 6,
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa — dolnośląska (Wrocław) ↔ Klasa A — dolnośląska (Wrocław 1)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 5,
-       "spadloFakt": 9,
-       "zGory": 4,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 8,
+       "zGory": 4
       },
       {
        "sezon": 2,
@@ -3663,7 +3659,7 @@
        "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 3,
-       "zGory": 3
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -3678,7 +3674,7 @@
        "sezon": 3,
        "granica": "Klasa okręgowa — dolnośląska (Wrocław) ↔ Klasa A — dolnośląska (Wrocław 1)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 5,
        "spadloFakt": 5,
        "zGory": 1
@@ -3687,7 +3683,7 @@
        "sezon": 3,
        "granica": "Klasa A — dolnośląska (Wrocław 1) ↔ Klasa B — dolnośląska (Wrocław 1)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 2
@@ -3709,7 +3705,7 @@
        "sezon": 1,
        "granica": "IV liga dolnośląska ↔ Klasa okręgowa — dolnośląska (Legnica)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 6,
        "zGory": 2
@@ -3718,72 +3714,73 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — dolnośląska (Legnica) ↔ Klasa A — dolnośląska (Legnica 2)",
        "awansBezp": 1,
+       "awansFakt": 3,
+       "spadekMin": 4,
+       "spadloFakt": 5,
+       "zGory": 2,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+      },
+      {
+       "sezon": 1,
+       "granica": "Klasa A — dolnośląska (Legnica 2) ↔ Klasa B — dolnośląska (Legnica 4)",
+       "awansBezp": 1,
+       "awansFakt": 3,
+       "spadekMin": 2,
+       "spadloFakt": 2,
+       "zGory": 1
+      },
+      {
+       "sezon": 2,
+       "granica": "IV liga dolnośląska ↔ Klasa okręgowa — dolnośląska (Legnica)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 3,
+       "spadloFakt": 6,
+       "zGory": 3
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa okręgowa — dolnośląska (Legnica) ↔ Klasa A — dolnośląska (Legnica 2)",
+       "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 4,
        "spadloFakt": 6,
        "zGory": 2
       },
       {
-       "sezon": 1,
+       "sezon": 2,
+       "granica": "Klasa A — dolnośląska (Legnica 2) ↔ Klasa B — dolnośląska (Legnica 4)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 2,
+       "spadloFakt": 4,
+       "zGory": 3
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga dolnośląska ↔ Klasa okręgowa — dolnośląska (Legnica)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 3,
+       "spadloFakt": 5,
+       "zGory": 2
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa okręgowa — dolnośląska (Legnica) ↔ Klasa A — dolnośląska (Legnica 2)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 4,
+       "spadloFakt": 6,
+       "zGory": 3
+      },
+      {
+       "sezon": 3,
        "granica": "Klasa A — dolnośląska (Legnica 2) ↔ Klasa B — dolnośląska (Legnica 4)",
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
        "spadloFakt": 2,
-       "zGory": 2
-      },
-      {
-       "sezon": 2,
-       "granica": "IV liga dolnośląska ↔ Klasa okręgowa — dolnośląska (Legnica)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 3,
-       "spadloFakt": 7,
-       "zGory": 3
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa okręgowa — dolnośląska (Legnica) ↔ Klasa A — dolnośląska (Legnica 2)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 4,
-       "spadloFakt": 6,
-       "zGory": 3
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa A — dolnośląska (Legnica 2) ↔ Klasa B — dolnośląska (Legnica 4)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 3
-      },
-      {
-       "sezon": 3,
-       "granica": "IV liga dolnośląska ↔ Klasa okręgowa — dolnośląska (Legnica)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 0
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa okręgowa — dolnośląska (Legnica) ↔ Klasa A — dolnośląska (Legnica 2)",
-       "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 4,
-       "spadloFakt": 5,
-       "zGory": 1
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa A — dolnośląska (Legnica 2) ↔ Klasa B — dolnośląska (Legnica 4)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
-       "spadloFakt": 3,
        "zGory": 2
       }
      ],
@@ -3812,7 +3809,7 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — dolnośląska (Jelenia Góra) ↔ Klasa A — dolnośląska (Jelenia Góra 2)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 4,
        "spadloFakt": 4,
        "zGory": 0
@@ -3821,7 +3818,7 @@
        "sezon": 1,
        "granica": "Klasa A — dolnośląska (Jelenia Góra 2) ↔ Klasa B — dolnośląska (Jelenia Góra 5)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 2,
        "zGory": 1
@@ -3839,9 +3836,9 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — dolnośląska (Jelenia Góra) ↔ Klasa A — dolnośląska (Jelenia Góra 2)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 4,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 2
       },
       {
@@ -3859,14 +3856,14 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — dolnośląska (Jelenia Góra) ↔ Klasa A — dolnośląska (Jelenia Góra 2)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 4,
        "spadloFakt": 4,
        "zGory": 0
@@ -3875,10 +3872,10 @@
        "sezon": 3,
        "granica": "Klasa A — dolnośląska (Jelenia Góra 2) ↔ Klasa B — dolnośląska (Jelenia Góra 5)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 2,
        "spadloFakt": 2,
-       "zGory": 2
+       "zGory": 0
       }
      ],
      "rozmiary": [
@@ -4024,7 +4021,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 5",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 3",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -4040,7 +4037,7 @@
        "sezon": 1,
        "granica": "IV liga śląska ↔ V liga — śląska (północ)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 5,
        "zGory": 3
@@ -4051,7 +4048,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 3
       },
       {
@@ -4115,17 +4112,18 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 5,
-       "zGory": 3
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "V liga — śląska (północ) ↔ Klasa okręgowa — śląska (Bytom-Zabrze)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 4,
-       "zGory": 2
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 3,
@@ -4134,16 +4132,16 @@
        "awansFakt": 2,
        "spadekMin": 4,
        "spadloFakt": 5,
-       "zGory": 2
+       "zGory": 3
       },
       {
        "sezon": 3,
        "granica": "Klasa A — śląska (Bytom) ↔ Klasa B — śląska (Bytom)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
        "spadloFakt": 1,
-       "zGory": 1
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -4162,50 +4160,13 @@
        "sezon": 1,
        "granica": "IV liga śląska ↔ V liga — śląska (północ)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 5,
        "zGory": 3
       },
       {
        "sezon": 1,
-       "granica": "V liga — śląska (północ) ↔ Klasa okręgowa — śląska (Katowice-Sosnowiec)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 2
-      },
-      {
-       "sezon": 1,
-       "granica": "Klasa okręgowa — śląska (Katowice-Sosnowiec) ↔ Klasa A — śląska (Sosnowiec)",
-       "awansBezp": 2,
-       "awansFakt": 2,
-       "spadekMin": 3,
-       "spadloFakt": 5,
-       "zGory": 2
-      },
-      {
-       "sezon": 1,
-       "granica": "Klasa A — śląska (Sosnowiec) ↔ Klasa B — śląska (Sosnowiec)",
-       "awansBezp": 2,
-       "awansFakt": 3,
-       "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
-      },
-      {
-       "sezon": 2,
-       "granica": "IV liga śląska ↔ V liga — śląska (północ)",
-       "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 2,
-       "spadloFakt": 2,
-       "zGory": 1
-      },
-      {
-       "sezon": 2,
        "granica": "V liga — śląska (północ) ↔ Klasa okręgowa — śląska (Katowice-Sosnowiec)",
        "awansBezp": 1,
        "awansFakt": 1,
@@ -4214,6 +4175,42 @@
        "zGory": 2
       },
       {
+       "sezon": 1,
+       "granica": "Klasa okręgowa — śląska (Katowice-Sosnowiec) ↔ Klasa A — śląska (Sosnowiec)",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 3,
+       "spadloFakt": 4,
+       "zGory": 1
+      },
+      {
+       "sezon": 1,
+       "granica": "Klasa A — śląska (Sosnowiec) ↔ Klasa B — śląska (Sosnowiec)",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 1,
+       "spadloFakt": 1,
+       "zGory": 1
+      },
+      {
+       "sezon": 2,
+       "granica": "IV liga śląska ↔ V liga — śląska (północ)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 2,
+       "spadloFakt": 3,
+       "zGory": 1
+      },
+      {
+       "sezon": 2,
+       "granica": "V liga — śląska (północ) ↔ Klasa okręgowa — śląska (Katowice-Sosnowiec)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 2,
+       "spadloFakt": 5,
+       "zGory": 3
+      },
+      {
        "sezon": 2,
        "granica": "Klasa okręgowa — śląska (Katowice-Sosnowiec) ↔ Klasa A — śląska (Sosnowiec)",
        "awansBezp": 2,
@@ -4228,42 +4225,42 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 3
       },
       {
        "sezon": 3,
        "granica": "IV liga śląska ↔ V liga — śląska (północ)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 2
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "V liga — śląska (północ) ↔ Klasa okręgowa — śląska (Katowice-Sosnowiec)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 3
+       "spadloFakt": 6,
+       "zGory": 3,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — śląska (Katowice-Sosnowiec) ↔ Klasa A — śląska (Sosnowiec)",
        "awansBezp": 2,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa A — śląska (Sosnowiec) ↔ Klasa B — śląska (Sosnowiec)",
        "awansBezp": 2,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 1,
        "zGory": 1
@@ -4287,7 +4284,7 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 2
       },
       {
@@ -4314,7 +4311,7 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 2,
        "zGory": 2
       },
       {
@@ -4332,27 +4329,26 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 4,
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "V liga — śląska (południe) ↔ Klasa okręgowa — śląska (Racibórz-Rybnik)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 2,
+       "spadloFakt": 4,
+       "zGory": 2
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa okręgowa — śląska (Racibórz-Rybnik) ↔ Klasa A — śląska (Racibórz)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa okręgowa — śląska (Racibórz-Rybnik) ↔ Klasa A — śląska (Racibórz)",
-       "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 1
+       "zGory": 2
       },
       {
        "sezon": 2,
@@ -4360,42 +4356,41 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 3
+       "spadloFakt": 5,
+       "zGory": 5
       },
       {
        "sezon": 2,
        "granica": "Klasa B — śląska (Racibórz) ↔ Klasa C — śląska (Racibórz 2)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 3
+       "spadloFakt": 6,
+       "zGory": 5
       },
       {
        "sezon": 3,
        "granica": "IV liga śląska ↔ V liga — śląska (południe)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "V liga — śląska (południe) ↔ Klasa okręgowa — śląska (Racibórz-Rybnik)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — śląska (Racibórz-Rybnik) ↔ Klasa A — śląska (Racibórz)",
        "awansBezp": 1,
-       "awansFakt": 4,
+       "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 0
@@ -4406,17 +4401,17 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 1,
-       "zGory": 3
+       "spadloFakt": 2,
+       "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "Klasa B — śląska (Racibórz) ↔ Klasa C — śląska (Racibórz 2)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1
+       "spadloFakt": 3,
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -4441,17 +4436,41 @@
     "mlodziezowiec": {
      "status": "OK",
      "opis": "IV 2, OKR 2, A 1, B 0",
-     "zrodlo": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawod"
+     "zrodlo": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawod",
+     "weryfikacja": [
+      {
+       "url": "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf",
+       "dokument": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026), § 8 ust. 1–2",
+       "zgodne": true,
+       "szczegoly": "zgodne — Młodzieżowiec: obywatel polski, rocznik 2006 i młodsi."
+      }
+     ]
     },
     "spozaUE": {
      "status": "OK",
      "opis": "IV 1, OKR 1, A 1, B 1",
-     "zrodlo": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawod"
+     "zrodlo": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawod",
+     "weryfikacja": [
+      {
+       "url": "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf",
+       "dokument": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026), § 7 ust. 3",
+       "zgodne": true,
+       "szczegoly": "zgodne — Na boisku 1 cudzoziemiec spoza UE; nie dotyczy obywateli Ukrainy."
+      }
+     ]
     },
     "zmianyLiga": {
      "status": "OK",
      "opis": "IV 7, OKR 7, A 7, B 7",
-     "zrodlo": "Regulamin Rozgrywek ŚZPN 2026/27 § 10 ust. 16a — wymiana 7 zawodników (IV liga, okręgowa, klasy A i B)"
+     "zrodlo": "Regulamin Rozgrywek ŚZPN 2026/27 § 10 ust. 16a — wymiana 7 zawodników (IV liga, okręgowa, klasy A i B)",
+     "weryfikacja": [
+      {
+       "url": "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf",
+       "dokument": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026), § 13 ust. 16 lit. a",
+       "zgodne": true,
+       "szczegoly": "zgodne — IV liga, klasa okręgowa, A i B: 7 wymian (w przerwie + maks. 5 przerw w grze)."
+      }
+     ]
     },
     "zmianyPuchar": {
      "status": "OK",
@@ -4471,7 +4490,27 @@
     "awanseSpadki": {
      "status": "OK",
      "opis": "granice z regulaminem: IV>OKR, OKR>A, A>B",
-     "zrodlo": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawod"
+     "zrodlo": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawod",
+     "weryfikacja": [
+      {
+       "url": "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf",
+       "dokument": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026), § 20 ust. 1b, 2a",
+       "zgodne": true,
+       "szczegoly": "zgodne — Mistrz okręgówki awansuje; miejsca 2.–5. grają dwuetapowe baraże o 1 miejsce (uchwała 76/VII/2026). Z IV ligi spadają 16.–18.; po sezonie IV liga liczy 16."
+      },
+      {
+       "url": "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf",
+       "dokument": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026), § 20 ust. 1c, 2b",
+       "zgodne": true,
+       "szczegoly": "zgodne — Mistrzowie 3 grup klasy A awansują, wicemistrzowie grają baraże (zasady — osobna uchwała Zarządu ŚZPN, nieopublikowana w regulaminie). Z okręgówki spadają 13.–16."
+      },
+      {
+       "url": "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf",
+       "dokument": "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026), § 20 ust. 1d, 2c–2f",
+       "zgodne": true,
+       "szczegoly": "zgodne — Z klasy B awansują 1. i 2. każdej grupy; z A gr. I spada 12., z gr. II i III 12. i 13. (A: 3 grupy po 12 po sezonie); z B brak spadków."
+      }
+     ]
     },
     "lancuch": {
      "status": "brak",
@@ -4533,7 +4572,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 2",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -4576,19 +4615,20 @@
        "sezon": 2,
        "granica": "IV liga świętokrzyska ↔ Klasa okręgowa — świętokrzyska",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 3
+       "spadloFakt": 5,
+       "zGory": 3,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa — świętokrzyska ↔ Klasa A — świętokrzyska (Kielce I)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 4,
        "spadloFakt": 6,
-       "zGory": 4
+       "zGory": 5
       },
       {
        "sezon": 2,
@@ -4597,25 +4637,26 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 3
+       "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "IV liga świętokrzyska ↔ Klasa okręgowa — świętokrzyska",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
-       "zGory": 3
+       "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — świętokrzyska ↔ Klasa A — świętokrzyska (Kielce I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 3,
        "spadekMin": 4,
        "spadloFakt": 5,
-       "zGory": 3
+       "zGory": 3,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 3,
@@ -4623,7 +4664,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
+       "spadloFakt": 1,
        "zGory": 2
       }
      ],
@@ -4670,7 +4711,7 @@
        "sezon": 2,
        "granica": "IV liga świętokrzyska ↔ Klasa okręgowa — świętokrzyska",
        "awansBezp": 1,
-       "awansFakt": 4,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 1
@@ -4679,7 +4720,7 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — świętokrzyska ↔ Klasa A — świętokrzyska (Kielce II)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 4,
        "spadloFakt": 4,
        "zGory": 3
@@ -4690,14 +4731,14 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
+       "spadloFakt": 3,
        "zGory": 3
       },
       {
        "sezon": 3,
        "granica": "IV liga świętokrzyska ↔ Klasa okręgowa — świętokrzyska",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 2
@@ -4708,7 +4749,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 4,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 3
       },
       {
@@ -4791,10 +4832,10 @@
        "sezon": 3,
        "granica": "IV liga świętokrzyska ↔ Klasa okręgowa — świętokrzyska",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 3
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -4802,17 +4843,17 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 4,
-       "spadloFakt": 6,
-       "zGory": 4
+       "spadloFakt": 4,
+       "zGory": 3
       },
       {
        "sezon": 3,
        "granica": "Klasa A — świętokrzyska (Sandomierz) ↔ Klasa B — świętokrzyska (Sandomierz)",
        "awansBezp": 2,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 2
+       "spadloFakt": 2,
+       "zGory": 0
       }
      ],
      "rozmiary": [
@@ -4929,7 +4970,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 4",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 2",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -4947,7 +4988,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 4,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 1
       },
       {
@@ -4965,7 +5006,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 3,
+       "spadloFakt": 4,
        "zGory": 4
       },
       {
@@ -4974,7 +5015,7 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 4,
-       "spadloFakt": 7,
+       "spadloFakt": 6,
        "zGory": 3
       },
       {
@@ -4983,8 +5024,8 @@
        "awansBezp": 1,
        "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 8,
-       "zGory": 5
+       "spadloFakt": 7,
+       "zGory": 4
       },
       {
        "sezon": 2,
@@ -5008,10 +5049,10 @@
        "sezon": 3,
        "granica": "Klasa okręgowa — łódzka (Łódź) ↔ Klasa A — łódzka (gr. II)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
-       "zGory": 1
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -5019,8 +5060,8 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 3,
+       "spadloFakt": 3,
+       "zGory": 2,
        "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       }
      ],
@@ -5040,7 +5081,7 @@
        "sezon": 1,
        "granica": "IV liga łódzka ↔ Klasa okręgowa — łódzka (Sieradz)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 4,
        "spadloFakt": 6,
        "zGory": 2
@@ -5049,7 +5090,7 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — łódzka (Sieradz) ↔ Klasa A — łódzka (gr. V)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 0
@@ -5060,7 +5101,7 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 2,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 3,
        "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
@@ -5077,10 +5118,10 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — łódzka (Sieradz) ↔ Klasa A — łódzka (gr. V)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 2
+       "zGory": 3
       },
       {
        "sezon": 2,
@@ -5095,29 +5136,28 @@
        "sezon": 3,
        "granica": "IV liga łódzka ↔ Klasa okręgowa — łódzka (Sieradz)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 4,
-       "spadloFakt": 4,
-       "zGory": 0
+       "spadloFakt": 5,
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — łódzka (Sieradz) ↔ Klasa A — łódzka (gr. V)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 0
+       "spadloFakt": 4,
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa A — łódzka (gr. V) ↔ Klasa B — łódzka (gr. VI)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 5,
-       "zGory": 3,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 2,
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -5136,16 +5176,16 @@
        "sezon": 1,
        "granica": "IV liga łódzka ↔ Klasa okręgowa — łódzka (Skierniewice)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 4,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 1
       },
       {
        "sezon": 1,
        "granica": "Klasa okręgowa — łódzka (Skierniewice) ↔ Klasa A — łódzka (gr. VII)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 0
@@ -5154,17 +5194,16 @@
        "sezon": 1,
        "granica": "Klasa A — łódzka (gr. VII) ↔ Klasa B — łódzka (gr. XII)",
        "awansBezp": 1,
-       "awansFakt": 4,
+       "awansFakt": 3,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 2,
        "granica": "IV liga łódzka ↔ Klasa okręgowa — łódzka (Skierniewice)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 4,
        "spadloFakt": 6,
        "zGory": 2
@@ -5176,7 +5215,7 @@
        "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 6,
-       "zGory": 4
+       "zGory": 3
       },
       {
        "sezon": 2,
@@ -5193,17 +5232,17 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 4,
-       "spadloFakt": 5,
-       "zGory": 1
+       "spadloFakt": 4,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — łódzka (Skierniewice) ↔ Klasa A — łódzka (gr. VII)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
-       "zGory": 1
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -5212,7 +5251,7 @@
        "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 2,
-       "zGory": 1
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -5344,7 +5383,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 6",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 4",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -5362,18 +5401,17 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 1
       },
       {
        "sezon": 1,
        "granica": "Klasa okręgowa — lubelska (Biała Podlaska) ↔ Klasa A — lubelska (Biała Podlaska)",
        "awansBezp": 2,
-       "awansFakt": 4,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
+       "spadloFakt": 2,
+       "zGory": 0
       },
       {
        "sezon": 1,
@@ -5382,61 +5420,62 @@
        "awansFakt": 3,
        "spadekMin": 2,
        "spadloFakt": 2,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 2,
+       "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Biała Podlaska)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 3,
+       "spadloFakt": 4,
+       "zGory": 1
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa okręgowa — lubelska (Biała Podlaska) ↔ Klasa A — lubelska (Biała Podlaska)",
+       "awansBezp": 2,
+       "awansFakt": 4,
+       "spadekMin": 1,
+       "spadloFakt": 4,
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa A — lubelska (Biała Podlaska) ↔ Klasa B — lubelska (Biała Podlaska I)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 2,
+       "spadloFakt": 2,
+       "zGory": 3
+      },
+      {
+       "sezon": 3,
        "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Biała Podlaska)",
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 5,
+       "zGory": 1
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa okręgowa — lubelska (Biała Podlaska) ↔ Klasa A — lubelska (Biała Podlaska)",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 1,
+       "spadloFakt": 2,
+       "zGory": 1
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa A — lubelska (Biała Podlaska) ↔ Klasa B — lubelska (Biała Podlaska I)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 2,
+       "spadloFakt": 2,
        "zGory": 2
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa okręgowa — lubelska (Biała Podlaska) ↔ Klasa A — lubelska (Biała Podlaska)",
-       "awansBezp": 2,
-       "awansFakt": 3,
-       "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 1
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa A — lubelska (Biała Podlaska) ↔ Klasa B — lubelska (Biała Podlaska I)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
-       "spadloFakt": 2,
-       "zGory": 3
-      },
-      {
-       "sezon": 3,
-       "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Biała Podlaska)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 0
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa okręgowa — lubelska (Biała Podlaska) ↔ Klasa A — lubelska (Biała Podlaska)",
-       "awansBezp": 2,
-       "awansFakt": 3,
-       "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 1
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa A — lubelska (Biała Podlaska) ↔ Klasa B — lubelska (Biała Podlaska I)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
-       "spadloFakt": 2,
-       "zGory": 3
       }
      ],
      "rozmiary": [
@@ -5455,7 +5494,7 @@
        "sezon": 1,
        "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Lublin)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
        "spadloFakt": 4,
        "zGory": 0
@@ -5464,17 +5503,16 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — lubelska (Lublin) ↔ Klasa A — lubelska (Lublin I)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 0,
        "spadloFakt": 5,
-       "zGory": 3,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "zGory": 3
       },
       {
        "sezon": 1,
        "granica": "Klasa A — lubelska (Lublin I) ↔ Klasa B — lubelska (Lublin II)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 2,
        "spadloFakt": 2,
        "zGory": 1
@@ -5485,54 +5523,54 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 5,
+       "spadloFakt": 6,
        "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa — lubelska (Lublin) ↔ Klasa A — lubelska (Lublin I)",
        "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 0,
-       "spadloFakt": 6,
-       "zGory": 4
-      },
-      {
-       "sezon": 2,
-       "granica": "Klasa A — lubelska (Lublin I) ↔ Klasa B — lubelska (Lublin II)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
-       "spadloFakt": 4,
-       "zGory": 3
-      },
-      {
-       "sezon": 3,
-       "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Lublin)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 1
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa okręgowa — lubelska (Lublin) ↔ Klasa A — lubelska (Lublin I)",
-       "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 0,
-       "spadloFakt": 4,
-       "zGory": 1,
+       "spadloFakt": 8,
+       "zGory": 5,
        "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
-       "sezon": 3,
+       "sezon": 2,
        "granica": "Klasa A — lubelska (Lublin I) ↔ Klasa B — lubelska (Lublin II)",
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
+       "spadloFakt": 4,
+       "zGory": 4
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Lublin)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 3,
+       "spadloFakt": 4,
+       "zGory": 0
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa okręgowa — lubelska (Lublin) ↔ Klasa A — lubelska (Lublin I)",
+       "awansBezp": 1,
+       "awansFakt": 1,
+       "spadekMin": 0,
+       "spadloFakt": 3,
+       "zGory": 1
+      },
+      {
+       "sezon": 3,
+       "granica": "Klasa A — lubelska (Lublin I) ↔ Klasa B — lubelska (Lublin II)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 2,
        "spadloFakt": 2,
-       "zGory": 2
+       "zGory": 0
       }
      ],
      "rozmiary": [
@@ -5553,18 +5591,17 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 1
       },
       {
        "sezon": 1,
        "granica": "Klasa okręgowa — lubelska (Zamość) ↔ Klasa A — lubelska (Zamość)",
        "awansBezp": 3,
-       "awansFakt": 4,
+       "awansFakt": 3,
        "spadekMin": 2,
        "spadloFakt": 4,
-       "zGory": 1,
-       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
+       "zGory": 2
       },
       {
        "sezon": 1,
@@ -5572,8 +5609,8 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 3
+       "spadloFakt": 6,
+       "zGory": 4
       },
       {
        "sezon": 2,
@@ -5581,12 +5618,40 @@
        "awansBezp": 1,
        "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 8,
-       "zGory": 3,
+       "spadloFakt": 6,
+       "zGory": 2,
        "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
+       "granica": "Klasa okręgowa — lubelska (Zamość) ↔ Klasa A — lubelska (Zamość)",
+       "awansBezp": 3,
+       "awansFakt": 4,
+       "spadekMin": 2,
+       "spadloFakt": 4,
+       "zGory": 2,
+       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa A — lubelska (Zamość) ↔ Klasa B — lubelska (Zamość II)",
+       "awansBezp": 2,
+       "awansFakt": 2,
+       "spadekMin": 3,
+       "spadloFakt": 3,
+       "zGory": 3
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Zamość)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 3,
+       "spadloFakt": 4,
+       "zGory": 0
+      },
+      {
+       "sezon": 3,
        "granica": "Klasa okręgowa — lubelska (Zamość) ↔ Klasa A — lubelska (Zamość)",
        "awansBezp": 3,
        "awansFakt": 3,
@@ -5595,38 +5660,10 @@
        "zGory": 1
       },
       {
-       "sezon": 2,
+       "sezon": 3,
        "granica": "Klasa A — lubelska (Zamość) ↔ Klasa B — lubelska (Zamość II)",
        "awansBezp": 2,
        "awansFakt": 2,
-       "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 2
-      },
-      {
-       "sezon": 3,
-       "granica": "IV liga lubelska ↔ Klasa okręgowa — lubelska (Zamość)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 0
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa okręgowa — lubelska (Zamość) ↔ Klasa A — lubelska (Zamość)",
-       "awansBezp": 3,
-       "awansFakt": 4,
-       "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
-      },
-      {
-       "sezon": 3,
-       "granica": "Klasa A — lubelska (Zamość) ↔ Klasa B — lubelska (Zamość II)",
-       "awansBezp": 2,
-       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 2
@@ -5771,9 +5808,9 @@
        "sezon": 1,
        "granica": "V liga — mazowiecka (gr. I) ↔ Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 5,
+       "spadloFakt": 6,
        "zGory": 2
       },
       {
@@ -5783,7 +5820,7 @@
        "awansFakt": 3,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 1,
+       "zGory": 2,
        "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
@@ -5792,7 +5829,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 1,
+       "spadloFakt": 2,
        "zGory": 2
       },
       {
@@ -5817,20 +5854,19 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka) ↔ Klasa A — mazowiecka (Ciechanów-Ostrołęka)",
        "awansBezp": 2,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 1,
-       "zGory": 1
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa A — mazowiecka (Ciechanów-Ostrołęka) ↔ Klasa B — mazowiecka (Ciechanów)",
        "awansBezp": 2,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 1,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 1,
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -5838,17 +5874,17 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 5,
+       "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "V liga — mazowiecka (gr. I) ↔ Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
        "spadloFakt": 6,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -5856,7 +5892,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
+       "spadloFakt": 1,
        "zGory": 2
       },
       {
@@ -5865,8 +5901,8 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 2
+       "spadloFakt": 1,
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -5905,17 +5941,17 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 1,
        "granica": "Klasa A — mazowiecka (Warszawa I) ↔ Klasa B — mazowiecka (Warszawa I)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 2,
-       "zGory": 2
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 2,
@@ -5923,7 +5959,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 1
       },
       {
@@ -5932,8 +5968,8 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 6,
-       "zGory": 2
+       "spadloFakt": 5,
+       "zGory": 1
       },
       {
        "sezon": 2,
@@ -5960,17 +5996,17 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 3,
-       "zGory": 1
+       "spadloFakt": 6,
+       "zGory": 3
       },
       {
        "sezon": 3,
        "granica": "V liga — mazowiecka (gr. I) ↔ Klasa okręgowa — mazowiecka (Warszawa I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 6,
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -5979,15 +6015,15 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 0
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa A — mazowiecka (Warszawa I) ↔ Klasa B — mazowiecka (Warszawa I)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 1,
+       "spadloFakt": 2,
        "zGory": 1
       }
      ],
@@ -6016,9 +6052,9 @@
        "sezon": 1,
        "granica": "V liga — mazowiecka (gr. II) ↔ Klasa okręgowa — mazowiecka (Warszawa II)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 6,
+       "spadloFakt": 5,
        "zGory": 1
       },
       {
@@ -6028,7 +6064,7 @@
        "awansFakt": 2,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 1,
@@ -6052,28 +6088,29 @@
        "sezon": 2,
        "granica": "V liga — mazowiecka (gr. II) ↔ Klasa okręgowa — mazowiecka (Warszawa II)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 6,
+       "spadloFakt": 5,
        "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa — mazowiecka (Warszawa II) ↔ Klasa A — mazowiecka (Warszawa IV)",
        "awansBezp": 2,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2
+       "spadloFakt": 5,
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
        "granica": "Klasa A — mazowiecka (Warszawa IV) ↔ Klasa B — mazowiecka (Warszawa VIII)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
        "spadloFakt": 3,
-       "zGory": 1
+       "zGory": 3
       },
       {
        "sezon": 3,
@@ -6090,8 +6127,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 1
+       "spadloFakt": 5,
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -6106,10 +6143,10 @@
        "sezon": 3,
        "granica": "Klasa A — mazowiecka (Warszawa IV) ↔ Klasa B — mazowiecka (Warszawa VIII)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 1,
-       "zGory": 0
+       "spadloFakt": 2,
+       "zGory": 1
       }
      ],
      "rozmiary": [
@@ -6229,7 +6266,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 3",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 4",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -6245,81 +6282,80 @@
        "sezon": 1,
        "granica": "IV liga podkarpacka ↔ Klasa okręgowa — podkarpacka (Dębica)",
        "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 4,
-       "spadloFakt": 6,
-       "zGory": 2
-      },
-      {
-       "sezon": 1,
-       "granica": "Klasa okręgowa — podkarpacka (Dębica) ↔ Klasa A — podkarpacka (Dębica)",
-       "awansBezp": 1,
-       "awansFakt": 2,
-       "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 3
-      },
-      {
-       "sezon": 1,
-       "granica": "Klasa A — podkarpacka (Dębica) ↔ Klasa B — podkarpacka (Dębica I)",
-       "awansBezp": 1,
-       "awansFakt": 1,
-       "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 3
-      },
-      {
-       "sezon": 2,
-       "granica": "IV liga podkarpacka ↔ Klasa okręgowa — podkarpacka (Dębica)",
-       "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 4,
        "spadloFakt": 7,
        "zGory": 2
       },
       {
-       "sezon": 2,
+       "sezon": 1,
        "granica": "Klasa okręgowa — podkarpacka (Dębica) ↔ Klasa A — podkarpacka (Dębica)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 2,
-       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
+       "spadloFakt": 3,
+       "zGory": 3
       },
       {
-       "sezon": 2,
+       "sezon": 1,
        "granica": "Klasa A — podkarpacka (Dębica) ↔ Klasa B — podkarpacka (Dębica I)",
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 2,
+       "spadloFakt": 4,
        "zGory": 3
       },
       {
-       "sezon": 3,
+       "sezon": 2,
        "granica": "IV liga podkarpacka ↔ Klasa okręgowa — podkarpacka (Dębica)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 4,
        "spadloFakt": 6,
        "zGory": 1
       },
       {
+       "sezon": 2,
+       "granica": "Klasa okręgowa — podkarpacka (Dębica) ↔ Klasa A — podkarpacka (Dębica)",
+       "awansBezp": 1,
+       "awansFakt": 4,
+       "spadekMin": 3,
+       "spadloFakt": 3,
+       "zGory": 1
+      },
+      {
+       "sezon": 2,
+       "granica": "Klasa A — podkarpacka (Dębica) ↔ Klasa B — podkarpacka (Dębica I)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 2,
+       "spadloFakt": 3,
+       "zGory": 3,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+      },
+      {
+       "sezon": 3,
+       "granica": "IV liga podkarpacka ↔ Klasa okręgowa — podkarpacka (Dębica)",
+       "awansBezp": 1,
+       "awansFakt": 2,
+       "spadekMin": 4,
+       "spadloFakt": 7,
+       "zGory": 2
+      },
+      {
        "sezon": 3,
        "granica": "Klasa okręgowa — podkarpacka (Dębica) ↔ Klasa A — podkarpacka (Dębica)",
        "awansBezp": 1,
-       "awansFakt": 5,
+       "awansFakt": 4,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 0,
-       "uwaga": "dodatkowe awanse (5) — spadki zależne od ligi wyżej"
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 3,
        "granica": "Klasa A — podkarpacka (Dębica) ↔ Klasa B — podkarpacka (Dębica I)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 2,
        "spadekMin": 2,
        "spadloFakt": 2,
        "zGory": 3
@@ -6341,16 +6377,17 @@
        "sezon": 1,
        "granica": "IV liga podkarpacka ↔ Klasa okręgowa — podkarpacka (Krosno)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 4,
        "spadloFakt": 7,
-       "zGory": 1
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 1,
        "granica": "Klasa okręgowa — podkarpacka (Krosno) ↔ Klasa A — podkarpacka (Krosno III)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
        "zGory": 0
@@ -6359,7 +6396,7 @@
        "sezon": 1,
        "granica": "Klasa A — podkarpacka (Krosno III) ↔ Klasa B — podkarpacka (Krosno V)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 2,
        "spadloFakt": 2,
        "zGory": 1
@@ -6377,10 +6414,11 @@
        "sezon": 2,
        "granica": "Klasa okręgowa — podkarpacka (Krosno) ↔ Klasa A — podkarpacka (Krosno III)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 6,
-       "zGory": 4
+       "spadloFakt": 7,
+       "zGory": 4,
+       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
@@ -6389,34 +6427,35 @@
        "awansFakt": 1,
        "spadekMin": 2,
        "spadloFakt": 4,
-       "zGory": 3
+       "zGory": 4
       },
       {
        "sezon": 3,
        "granica": "IV liga podkarpacka ↔ Klasa okręgowa — podkarpacka (Krosno)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 4,
-       "spadloFakt": 6,
-       "zGory": 1
+       "spadloFakt": 5,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — podkarpacka (Krosno) ↔ Klasa A — podkarpacka (Krosno III)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 4,
        "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 0
+       "spadloFakt": 4,
+       "zGory": 0,
+       "uwaga": "dodatkowe awanse (4) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 3,
        "granica": "Klasa A — podkarpacka (Krosno III) ↔ Klasa B — podkarpacka (Krosno V)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 2,
        "spadloFakt": 2,
-       "zGory": 1
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -6444,11 +6483,10 @@
        "sezon": 1,
        "granica": "Klasa okręgowa — podkarpacka (Stalowa Wola) ↔ Klasa A — podkarpacka (Stalowa Wola II)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 4,
-       "zGory": 1,
-       "uwaga": "dodatkowe awanse (2) — spadki zależne od ligi wyżej"
+       "spadloFakt": 3,
+       "zGory": 1
       },
       {
        "sezon": 1,
@@ -6456,7 +6494,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 3
       },
       {
@@ -6490,10 +6528,10 @@
        "sezon": 3,
        "granica": "IV liga podkarpacka ↔ Klasa okręgowa — podkarpacka (Stalowa Wola)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 4,
-       "spadloFakt": 9,
-       "zGory": 3
+       "spadloFakt": 5,
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -6510,8 +6548,8 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 2,
-       "spadloFakt": 3,
-       "zGory": 2
+       "spadloFakt": 5,
+       "zGory": 3
       }
      ],
      "rozmiary": [
@@ -6651,7 +6689,7 @@
     },
     "symulacja": {
      "status": "OK",
-     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 1",
+     "opis": "3 ścieżek × 3 sezonów: błędów 0, odstępstw od regulaminu 0, sezonów z dodatkowymi awansami (spadki zależne) 3",
      "zrodlo": "silnik gry: nowySezon() na sztucznych tabelach"
     }
    },
@@ -6703,9 +6741,9 @@
        "sezon": 2,
        "granica": "IV liga wielkopolska ↔ V liga — wielkopolska (gr. I)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 5,
+       "spadloFakt": 4,
        "zGory": 2
       },
       {
@@ -6714,7 +6752,7 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 2
       },
       {
@@ -6740,28 +6778,28 @@
        "sezon": 3,
        "granica": "IV liga wielkopolska ↔ V liga — wielkopolska (gr. I)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 1,
-       "spadloFakt": 4,
-       "zGory": 2
+       "spadloFakt": 3,
+       "zGory": 0
       },
       {
        "sezon": 3,
        "granica": "V liga — wielkopolska (gr. I) ↔ Klasa okręgowa — wielkopolska (gr. I)",
        "awansBezp": 1,
-       "awansFakt": 3,
+       "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 6,
+       "spadloFakt": 3,
        "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — wielkopolska (gr. I) ↔ Klasa A — wielkopolska (gr. I)",
        "awansBezp": 2,
-       "awansFakt": 4,
+       "awansFakt": 3,
        "spadekMin": 3,
        "spadloFakt": 3,
-       "zGory": 2
+       "zGory": 1
       },
       {
        "sezon": 3,
@@ -6769,7 +6807,7 @@
        "awansBezp": 2,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 3,
+       "spadloFakt": 4,
        "zGory": 3
       }
      ],
@@ -6798,9 +6836,9 @@
        "sezon": 1,
        "granica": "V liga — wielkopolska (gr. I) ↔ Klasa okręgowa — wielkopolska (gr. II)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 1,
        "spadekMin": 3,
-       "spadloFakt": 4,
+       "spadloFakt": 3,
        "zGory": 2
       },
       {
@@ -6810,7 +6848,7 @@
        "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 1
+       "zGory": 0
       },
       {
        "sezon": 1,
@@ -6827,26 +6865,27 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 5,
-       "zGory": 3
+       "spadloFakt": 4,
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "V liga — wielkopolska (gr. I) ↔ Klasa okręgowa — wielkopolska (gr. II)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 3
+       "zGory": 2
       },
       {
        "sezon": 2,
        "granica": "Klasa okręgowa — wielkopolska (gr. II) ↔ Klasa A — wielkopolska (gr. III)",
        "awansBezp": 2,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 5,
-       "zGory": 0
+       "spadloFakt": 6,
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 2,
@@ -6855,7 +6894,7 @@
        "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 1
+       "zGory": 2
       },
       {
        "sezon": 3,
@@ -6864,7 +6903,7 @@
        "awansFakt": 1,
        "spadekMin": 1,
        "spadloFakt": 2,
-       "zGory": 1
+       "zGory": 0
       },
       {
        "sezon": 3,
@@ -6872,17 +6911,18 @@
        "awansBezp": 1,
        "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 3,
-       "zGory": 0
+       "spadloFakt": 5,
+       "zGory": 2
       },
       {
        "sezon": 3,
        "granica": "Klasa okręgowa — wielkopolska (gr. II) ↔ Klasa A — wielkopolska (gr. III)",
        "awansBezp": 2,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 5,
-       "zGory": 1
+       "spadloFakt": 6,
+       "zGory": 1,
+       "uwaga": "dodatkowe awanse (3) — spadki zależne od ligi wyżej"
       },
       {
        "sezon": 3,
@@ -6891,7 +6931,7 @@
        "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 1
+       "zGory": 2
       }
      ],
      "rozmiary": [
@@ -6912,7 +6952,7 @@
        "awansBezp": 1,
        "awansFakt": 1,
        "spadekMin": 1,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 3
       },
       {
@@ -6955,9 +6995,9 @@
        "sezon": 2,
        "granica": "V liga — wielkopolska (gr. III) ↔ Klasa okręgowa — wielkopolska (gr. V)",
        "awansBezp": 1,
-       "awansFakt": 2,
+       "awansFakt": 3,
        "spadekMin": 3,
-       "spadloFakt": 5,
+       "spadloFakt": 6,
        "zGory": 2
       },
       {
@@ -6967,7 +7007,7 @@
        "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 3
+       "zGory": 4
       },
       {
        "sezon": 2,
@@ -6991,9 +7031,9 @@
        "sezon": 3,
        "granica": "V liga — wielkopolska (gr. III) ↔ Klasa okręgowa — wielkopolska (gr. V)",
        "awansBezp": 1,
-       "awansFakt": 1,
+       "awansFakt": 2,
        "spadekMin": 3,
-       "spadloFakt": 4,
+       "spadloFakt": 5,
        "zGory": 2
       },
       {
@@ -7003,7 +7043,7 @@
        "awansFakt": 2,
        "spadekMin": 3,
        "spadloFakt": 5,
-       "zGory": 2
+       "zGory": 3
       },
       {
        "sezon": 3,

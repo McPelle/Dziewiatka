@@ -107,7 +107,7 @@ export const WERYFIKACJE: Record<string, Weryfikacja[]> = {
       uwagi: "Klasa A 4×16: spadają 14.–16. + jedna 13. drużyna z najmniejszą liczbą punktów (przy 14 grupach klasy B); z B awansują mistrzowie grup." },
   ],
   swietokrzyskie: [
-    { mech: "zmianyLiga", url: "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf", dokument: "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026)", paragraf: "§ 13 ust. 16 lit. a", pobrano: "2026-12-03",
+    { mech: "zmianyLiga", url: "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf", dokument: "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026)", paragraf: "§ 9 ust. 16 lit. a", pobrano: "2026-12-03",
       wartosci: { IV: 7, OKR: 7, A: 7, B: 7 }, uwagi: "IV liga, klasa okręgowa, A i B: 7 wymian (w przerwie + maks. 5 przerw w grze)." },
     { mech: "mlodziezowiec", url: "https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf", dokument: "Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/2027 (strona „Do pobrania” ŚZPN, PDF z 07.2026)", paragraf: "§ 8 ust. 1–2", pobrano: "2026-12-03",
       wartosci: { IV: 2, OKR: 2, A: 1, B: 0 }, uwagi: "Młodzieżowiec: obywatel polski, rocznik 2006 i młodsi." },

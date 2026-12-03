@@ -46,6 +46,10 @@ for (const e of EURO_WSZYSTKIE) dodaj(e.nazwa, e.kolor, e.kolor2, e.zalozony);
 // 4) Wikidane
 const wd = czytaj<Record<string, { q?: string; barwy?: string[]; rok?: number; wariant?: string }>>(join(KAT, "dane/wikidane.json"), {});
 let zWd = 0;
+// ten sam klub w Wikidanych (to samo Q) pod różnymi nazwami („Brøndbyernes IF” = „Brøndby IF”) — barwy i rok wspólne
+const poQ = new Map<string, { barwy?: string[]; rok?: number }>();
+for (const v of Object.values(wd)) if (v.q && v.barwy?.length && !poQ.has(v.q)) poQ.set(v.q, v);
+for (const v of Object.values(wd)) if (v.q && !v.barwy?.length && poQ.has(v.q)) { v.barwy = poQ.get(v.q)!.barwy; v.rok ||= poQ.get(v.q)!.rok; }
 for (const [n, v] of Object.entries(wd)) if (v.barwy?.length) { const przed = wyn.size; dodaj(n, v.barwy[0], v.barwy[1], v.rok); if (wyn.size > przed) zWd++; }
 for (const [a, b] of Object.entries(czytaj<Record<string, string>>(join(KAT, "dane/aliasy.json"), {}))) if (!a.startsWith("_")) aliasy[a] = b;
 

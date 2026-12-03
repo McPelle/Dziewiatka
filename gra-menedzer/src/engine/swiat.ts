@@ -383,6 +383,16 @@ function dorobekZGry(z: Zawodnik, w: WpisKariery): { mecze: number; gole: number
   return { mecze: Math.max(0, w.mecze - (bazowy?.mecze ?? 0)), gole: Math.max(0, w.gole - (bazowy?.gole ?? 0)) };
 }
 
+/** Strażnik ścieżek klubowych (koniec i start sezonu): zawodnik dołożony do kadry w trakcie gry bez historii dostaje
+ *  wygenerowaną (jak na starcie), a każda kariera niezgodna z regułami jest naprawiana (generatorKarier/sciezka.ts). */
+export function straznikKarier(s: StanGry): number {
+  for (const k of Object.values(s.kluby)) for (const id of k.zawodnicy) {
+    const z = s.zawodnicy[id];
+    if (z && z.klubId === k.id && !z.kariera?.length) z.kariera = generujKariere(s, z, k.nazwa);
+  }
+  return uporzadkujKariery(s);
+}
+
 export function generujKariere(s: StanGry, z: Zawodnik, aktualnyKlub: string): WpisKariery[] {
   const sezon = s.sezon;
   const lat = Math.max(0, z.wiek - losInt(16, 18)); // ile sezonów w seniorskiej piłce
